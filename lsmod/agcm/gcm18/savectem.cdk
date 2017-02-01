@@ -1,0 +1,183 @@
+%COMDECK SAVECTEM 
+C     * Nov 30/2015 - M.Lazare.    Add FCOLGRD.
+C     * Oct 14/2015 - M.Lazare.    New comdeck for gcm19.        
+C     *                            This comes from the last part
+C     *                            of "ctem_cpl.F". "MAXX" has
+C     *                            been changed to the more
+C     *                            appropriate "IP0F". As well,
+C     *                            "LON"->"LON1" and "LAT"->"NLAT"
+C     *                            for the same reasons.
+C
+C          SAVE DAILY CTEM OUTPUT TO NUTM (OUTCM)
+C
+      IF(MYNODE.EQ.0)                                             THEN
+
+C          1. VEGETATION BIOMASS
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CVEG")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CVEGARY,    ibuf,     IP0F)
+
+C          2. LITTER MASS
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CDEB")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CDEBARY,    ibuf,     IP0F)
+
+C          3. SOIL C MASS
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CHUM")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CHUMARY,    ibuf,     IP0F)
+
+C          4. LEAF AREA INDEX
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CLAI")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CLAIARY,    ibuf,     IP0F)
+
+C          5. NET PRIMARY PRODUCTIVITY
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFNP")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFNPARY,    ibuf,     IP0F)
+
+C          6. NET ECOSYSTEM PRODUCTIVITY
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFNE")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFNEARY,    ibuf,     IP0F)
+
+C          7. AUTOTROPHIC RESP. (AR) IS NOW NAMED RV. RESPIRATION FROM
+C             VEGETATION
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFRV")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFARARY,    ibuf,     IP0F)
+
+C          8. GROSS PRIMARY PRODUCTIVITY
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFGP")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFGPARY,    ibuf,     IP0F)
+
+C          9. NET BIOME PRODUCTIVITY
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFNB")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFNBARY,    ibuf,     IP0F)
+
+C          10. FIRE LOSSES FROM VEGETATION
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFFV")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFFVARY,    ibuf,     IP0F)
+
+C          11. FIRE LOSSES FROM LITTER
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFFD")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFFDARY,    ibuf,     IP0F)
+
+C          12. LAND USE CHANGE COMBUSTION LOSSES FROM VEGETATION, CHANGE CFLC TO CFLV
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFLV")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFLCARY,    ibuf,     IP0F)
+
+C          13. LAND USE CHANGE LITTER INPUTS, CHANGE CFLL TO CFLD
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFLD")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFLLARY,    ibuf,     IP0F)
+
+C          14. LAND USE CHANGE SOIL CARBON INPUTS, CHANGE CFLS TO CFLH
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFLH")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFLSARY,    ibuf,     IP0F)
+
+C          15. AREA BURNED
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CBRN")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CBRNARY,    ibuf,     IP0F)
+
+C          16. RESPIRATION FROM SOIL C POOL, CHANGE CFSC TO CFRH
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFRH")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFSCARY,    ibuf,     IP0F)
+
+C          17. HUMIFICATION TRANSFER FROM LITTER TO SOIL C POOL
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFHT")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFHTARY,    ibuf,     IP0F)
+
+C          18. LITTER FALL, CHANGE CFLT TO CFLF
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFLF")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFLTARY,    ibuf,     IP0F)
+
+C          19. LITTER RESPIRATION, CHANGE CFLR TO CFRD
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFRD")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFLRARY,    ibuf,     IP0F)
+C
+C          ADDITIONAL CMIP5 OUTPUT
+C
+C          20. GROWTH RESPIRATION
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFRG")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFRGARY,    ibuf,     IP0F)
+
+C          21. MAINTENANCE RESPIRATION
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFRM")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFRMARY,    ibuf,     IP0F)
+
+C          22. BIOMASS IN LEAVES 
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CVGL")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CVGLARY,    ibuf,     IP0F)
+
+C          23. BIOMASS IN STEM
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CVGS")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CVGSARY,    ibuf,     IP0F)
+
+C          24. BIOMASS IN ROOTS
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CVGR")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CVGRARY,    ibuf,     IP0F)
+
+C          25. NPP OF LEAVES
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFNL")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFNLARY,    ibuf,     IP0F)
+
+C          26. NPP OF STEM
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFNS")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFNSARY,    ibuf,     IP0F)
+
+C          27. NPP OF ROOTS
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CFNR")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CFNRARY,    ibuf,     IP0F)
+
+C          28. CH4 WETLAND EMISSIONS, HETEROTROPHIC RESP. BASED
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CH4H")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CH4HARY,    ibuf,     IP0F)
+
+C          29. CH4 WETLAND EMISSIONS, NPP BASED
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CH4N")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CH4NARY,    ibuf,     IP0F)
+
+C          30. DYNAMIC WETLAND FRACTION
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("WFRA")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, WFRAARY,    ibuf,     IP0F)
+
+C          31. DYNAMIC CH4 WETLAND EMISSIONS, HETEROTROPHIC 
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CW1D")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CW1DARY,    ibuf,     IP0F)
+
+C          32. DYNAMIC CH4 WETLAND EMISSIONS, NPP 
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("CW2D")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, CW2DARY,    ibuf,     IP0F)
+
+C          33. CARBON LAND FLUX
+           CALL SETLAB(ibuf, nc4to8("GRID"), TIMELABEL, nc4to8("FCOL")
+     &                      ,0,LON1,NLAT,0,1)
+           CALL PUTFLD2(NUTM, FCOLGRD,    ibuf,     IP0F)
+
+      ENDIF

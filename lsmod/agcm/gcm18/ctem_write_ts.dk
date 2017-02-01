@@ -1,0 +1,186 @@
+%DECK CTEM_WRITE_TS
+      SUBROUTINE CTEM_WRITE_TS( NF, CSTEP )
+c
+c     * Dec 04, 2015 - Mike Lazare. - {SANDARRY,CLAYARRY,SOILDPTH} now
+c     *                               not written to CTEM restart file,
+c     *                               in conjunction with changes to
+c     *                               ctem_init.dk
+c     * Oct 17, 2015 - Mike Lazare. - remove "ctemmod" switch.
+c     *                             - we "use" {LONSL,NLAT,NTLD} from
+c     *                               MSIZES and these are used
+c     *                               to define LON and LAT in
+c     *                               revised "ctem.h".
+
+C     ==================================================================
+C     * WRITE NEW TS FILE (NEWTS)
+C     ==================================================================
+
+      USE MSIZES, ONLY : LONSL,NLAT,NTLD
+      IMPLICIT NONE
+C
+# include "ctem.h"
+C
+      INTEGER NF                       ! Unit of the NEWTS file
+      INTEGER K
+
+      INTEGER CSTEP                    ! Timestamp to use in output file (YYYYMMDD)
+
+      INTEGER MAXX
+      DATA    MAXX/49344/
+
+      INTEGER IBUF, IDAT
+      COMMON/ICOM/ IBUF(8),IDAT(49344)
+
+      CHARACTER*80 OUTSTRING
+
+      INTEGER, DIMENSION(8) :: ibuf_TBAR, ibuf_FSNOW, ibuf_TCANO,
+     +      ibuf_TCANS, ibuf_TBARC, ibuf_TBARCS, ibuf_TBARG,
+     +      ibuf_TBARGS, ibuf_THLIQC, ibuf_THLIQG, ibuf_ANCS, ibuf_ANCG,
+     +      ibuf_RMLCS, ibuf_RMLCG, ibuf_TA, ibuf_THICEC,
+     +      ibuf_FCANMXARY, ibuf_ZOLNCARY,
+     +      ibuf_AILCARY, ibuf_CMASVGARY, ibuf_ALVISCARY,
+     +      ibuf_ALNIRCARY, ibuf_CURFRAC, ibuf_AILCGARY,
+     +      ibuf_SLAIARY, ibuf_RMATCARY, ibuf_RMATCTMARY,
+     +      ibuf_PAICARY, ibuf_SLAICARY
+
+      COMMON /CTBUF/ 
+     +      ibuf_TBAR,ibuf_FSNOW,ibuf_TCANO,
+     +      ibuf_TCANS, ibuf_TBARC, ibuf_TBARCS, ibuf_TBARG,
+     +      ibuf_TBARGS, ibuf_THLIQC, ibuf_THLIQG, ibuf_ANCS, ibuf_ANCG,
+     +      ibuf_RMLCS, ibuf_RMLCG, ibuf_TA, ibuf_THICEC,
+     +      ibuf_FCANMXARY, ibuf_ZOLNCARY,
+     +      ibuf_AILCARY, ibuf_CMASVGARY, ibuf_ALVISCARY,
+     +      ibuf_ALNIRCARY, ibuf_CURFRAC, ibuf_AILCGARY,
+     +      ibuf_SLAIARY, ibuf_RMATCARY, ibuf_RMATCTMARY,
+     +      ibuf_SLAICARY, ibuf_PAICARY
+
+      INTEGER :: nc4to8
+C-----------------------------------------------------------------------------------
+      OPEN (NF,FILE='NEWTS',FORM='UNFORMATTED')
+
+C       WRITE CTEM VARIABLES TO THE COUPLER RESTART FILE
+C              variable,  its 4 letter name, size
+
+        DO K=1,ICP
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("CSOC")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, SOILCARB(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICP
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("CLTR")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, LITRCARB(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("CRTM")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, ROOTCARB(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("CSTM")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, STEMCARB(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("CGLF")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, GLEAFCAR(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("CBLF")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, BLEAFCAR(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HFHL")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, FALLHARV(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HPAD")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, POSPHOTO(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HLST")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, LEAFSTAT(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HGEF")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, GROWTHEF(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HCST")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, LASTSTEM(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HCRT")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, LASTROOT(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HLAI")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, THISYLAI(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+
+        DO K=6,7
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HSHL")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, STEMHARV(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+
+        DO K=6,7
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HRHL")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, ROOTHARV(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+
+        DO K=1,2
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("HTMP")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, TEMPCOLD(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+
+        DO K=1,IG
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("DELZ")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, DELZARRY(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,IG
+         CALL SETLAB(ibuf, nc4to8("GRID"), CSTEP, nc4to8("ZBOM")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, ZBOTARRY(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+        DO K=1,ICC
+         CALL SETLAB(ibuf, nc4to8("GRID"), LNDCVRYR1, nc4to8("FRAC")
+     &                      ,K,LON,LAT,0,1)
+         CALL PUTFLD2(NF, CURFRAC(:,:,K),    ibuf,     MAXX)
+        ENDDO
+
+      CLOSE(NF)
+
+      RETURN
+      END
+

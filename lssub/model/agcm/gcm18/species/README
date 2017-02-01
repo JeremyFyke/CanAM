@@ -1,0 +1,6 @@
+NOTE! When archiving any routine using modules, use: "MODULES/__.f" as
+the first in the list, followed by "*.f".
+
+For this subdirectory, this currently has to be done for **only**
+duinit1.f and dustemi2.f.
+

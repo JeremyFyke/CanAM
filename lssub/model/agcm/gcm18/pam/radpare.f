@@ -1,0 +1,92 @@
+      SUBROUTINE RADPARE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,
+     1                   PEWETRC,PEDDN,PERE,PEVE,PELOAD,
+     2                   ILGA,LEVA)
+C-----------------------------------------------------------------------
+C     PURPOSE:
+C     --------
+C     RADIATION PARAMETERS (LOAD, EFFECTIVE RADIUS, EFFECTIVE VARIANCE).
+C
+C     HISTORY:
+C     --------
+C     * NOV 21/2012 - K. VON SALZEN    REMOVE INTERNALLY MIXED AEROSOL
+C     * JAN 17/2012 - K. VON SALZEN    BASED ON SSRAD
+C
+C-----------------------------------------------------------------------
+C
+      USE SDPARM
+C
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) ::
+     1                                PENUM,PEMAS,PEWETRC,PEDDN,
+     2                                PEN0,PEPSI,PEPHI0,PEPHIS0,PEDPHI0
+      REAL, INTENT(OUT),  DIMENSION(ILGA,LEVA,KEXT) :: PERE,PEVE,PELOAD
+      REAL,  DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRT
+      REAL,  DIMENSION(ILGA,LEVA) :: TRE,TVE,TLOAD
+C
+C-----------------------------------------------------------------------
+C     * INITIALIZATIONS.
+C
+      IF ( KEXT > 0 ) THEN
+        PELOAD=0.
+        PERE=0.
+        PEVE=0.
+      ENDIF
+C
+C     * EXTERNALLY MIXED SEA SALT AEROSOL.
+C
+      IF ( KEXTSS > 0 ) THEN
+        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,
+     1              PEWETRC,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXSS,
+     2              KEXTSS,ISEXTSS)
+        PELOAD(:,:,KEXTSS)=TLOAD
+        PERE(:,:,KEXTSS)=TRE
+        PEVE(:,:,KEXTSS)=TVE
+      ENDIF
+C
+C     * EXTERNALLY MIXED MINERAL DUST AEROSOL. ONLY CONSIDER
+C     * DRY SIZE DISTRIBUTION (FOR CONSISTENCY WITH RADIATION).
+C
+      IF ( KEXTMD > 0 ) THEN
+        DO IS=1,ISEXTMD
+          ISX=IEXMD(IS)
+          PEWETRT(:,:,ISX)=PEDRYRC(ISX)
+        ENDDO
+        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,
+     1              PEWETRT,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXMD,
+     2              KEXTMD,ISEXTMD)
+        PELOAD(:,:,KEXTMD)=TLOAD
+        PERE(:,:,KEXTMD)=TRE
+        PEVE(:,:,KEXTMD)=TVE
+      ENDIF
+C
+C     * EXTERNALLY MIXED BLACK CARBON AEROSOL.
+C
+      IF ( KEXTBC > 0 ) THEN
+        DO IS=1,ISEXTBC
+          ISX=IEXBC(IS)
+          PEWETRT(:,:,ISX)=PEDRYRC(ISX)
+        ENDDO
+        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,
+     1              PEWETRT,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXBC,
+     2              KEXTBC,ISEXTBC)
+        PELOAD(:,:,KEXTBC)=TLOAD
+        PERE(:,:,KEXTBC)=TRE
+        PEVE(:,:,KEXTBC)=TVE
+      ENDIF
+C
+C     * EXTERNALLY MIXED ORGANIC CARBON AEROSOL.
+C
+      IF ( KEXTOC > 0 ) THEN
+        DO IS=1,ISEXTOC
+          ISX=IEXOC(IS)
+          PEWETRT(:,:,ISX)=PEDRYRC(ISX)
+        ENDDO
+        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,
+     1              PEWETRT,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXOC,
+     2              KEXTOC,ISEXTOC)
+        PELOAD(:,:,KEXTOC)=TLOAD
+        PERE(:,:,KEXTOC)=TRE
+        PEVE(:,:,KEXTOC)=TVE
+      ENDIF
+C
+      END SUBROUTINE RADPARE

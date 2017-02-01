@@ -1,0 +1,160 @@
+%DECK MSIZES
+      MODULE MSIZES
+C=======================================================================
+C     * APR 18,2015 - F. MAJAESS.- ADD "NTLKD" DEFINITION TO BETTER
+C     *                            HANDLE NO LAKE TILES IN TRINFO10
+C     *                            NAMELISTS.
+C     * FEB 12,2015 - M. LAZARE. - ADD TILING DIMENSIONS BASED ON
+C                                  NAMELIST OUTPUT (FOR GCM18+).
+C     *                          - REMOVE ILEVP2 (UNUSED), BACKSTITCHED.
+C     * DEC 15,2003 - M. LAZARE. - PARMS13B SPLIT INTO MSIZES,PSIZES.
+C     * DEC 10,2003 - M. LAZARE. - NINTSW NOW HARD-CODED.    
+C     *                          - $NNODE$ -> $NNODE_A$.
+C     *                          - NTRACN,NTRACA ADDED.
+C     *                          - NTRACA USED INSTEAD OF NTRAC IN NLEV1E.
+C     * DEC 03,2003 - L. SOLHEIM - CONSOLODATION OF "PARMSUB" PARAMETERS
+C                                  INTO A SINGLE MODULE
+C=======================================================================
+C
+C     * number of smp nodes ...use MPI for NNODE>1
+      INTEGER, PARAMETER :: NNODEX = $NNODE_A$
+
+C     * number of tracers
+      INTEGER, PARAMETER :: NTRAC  = $NTRAC$
+      INTEGER, PARAMETER :: NTRACA = $NTRACA$
+      INTEGER, PARAMETER :: NTRACN = $NTRACN$
+C
+C     * number of mosaic tiles per grid cell and
+C     * total number of tiles.
+C
+      INTEGER, PARAMETER :: NTLD=$NTLD$
+      INTEGER, PARAMETER :: NTLK=$NTLK$
+      INTEGER, PARAMETER :: NTWT=$NTWT$
+      INTEGER, PARAMETER :: IM = NTLD+NTLK+NTWT
+      INTEGER, PARAMETER :: NTLKD = MAX(NTLK,1) 
+C
+C     * integer switch to control using fractional land mask
+C     * (IFLM=1) or not (IFLM=0).
+C
+      INTEGER, PARAMETER :: IFLM=$IFLM$
+
+C.....Physical dimension sizes
+
+C     * number of model levels
+      INTEGER, PARAMETER :: ILEV = $L$
+      INTEGER, PARAMETER :: ILEVP1 = ILEV + 1
+
+C     * number of moisture levels
+      INTEGER, PARAMETER :: LEVS = $S$
+
+C     * number of longitudes on the physics grid
+      INTEGER, PARAMETER :: LONSL   = $LONSL$
+      INTEGER, PARAMETER :: ILGSL    = LONSL + 2
+
+C     * number of longitudes on the dynamics grid
+      INTEGER, PARAMETER :: LONSLD = $LONSLD$
+      INTEGER, PARAMETER :: ILGSLD = LONSLD + 2
+
+C     * number of gaussian latitudes on physics grid
+      INTEGER, PARAMETER :: NLAT = $NLAT$
+      INTEGER, PARAMETER :: ILAT  = NLAT/NNODEX
+
+C     * number of gaussian latitudes on dymanics grid
+      INTEGER, PARAMETER :: NLATD = $NLATD$
+      INTEGER, PARAMETER :: ILATD = NLATD/NNODEX
+
+C.....Parameters related to using multi- or sub- latitudes
+
+C     * grid points per slice in physics
+      INTEGER, PARAMETER :: LON = $LON$
+
+C     * grid points per slice in dynamics
+      INTEGER, PARAMETER :: LOND = $LOND$
+
+C     * number of chained physics latitudes or 1 for sublatitude cases
+      INTEGER, PARAMETER :: NLATJ = MAX(LON/LONSL,1)
+
+C     * number of chained dymanics latitudes or 1 for sublatitude cases
+      INTEGER, PARAMETER :: NLATJD = MAX(LOND/LONSLD,1)
+
+      INTEGER, PARAMETER :: NLATJM = MAX(NLATJ,NLATJD)
+
+C     * physics "chained latitude" dimension
+C     * ILG = LON+1         for sublatitude case
+C     * ILG = ILGSL*NLATJ+1 for chained latitude case
+      INTEGER, PARAMETER :: ILG = $I$
+C
+C     * physics tile gathered array dimension
+C
+      INTEGER, PARAMETER :: ILGL = ILG*NTLD
+      INTEGER, PARAMETER :: ILGK = ILG*NTLK
+      INTEGER, PARAMETER :: ILGW = ILG*NTWT
+      INTEGER, PARAMETER :: ILGM = MAX(ILGL,ILGK,ILGW)
+
+C     * dynamics "chained latitude" dimension
+C     * ILGD = LOND+1          for sublatitude case
+C     * ILGD = ILGSLD*NLATJD+1 for chained latitude case
+      INTEGER, PARAMETER :: ILGD = $D$
+
+C     * physics "chained latitude" dimension
+      INTEGER, PARAMETER :: ILG_TP = ILGSL*NLATJ+1
+
+C     * dynamics "chained latitude" dimension
+      INTEGER, PARAMETER :: ILG_TD = ILGSLD*NLATJD+1
+
+C     * used to dimension arrays in "GR1" common
+      INTEGER, PARAMETER :: IDLM = MAX(ILG*ILEV,ILGD*ILEV,ILG_TP*ILEV)
+
+C     * first dimension of physics "pak" arrays
+      INTEGER, PARAMETER :: IP0J = LONSL*ILAT+1
+
+C     * first dimension of dynamics "pak" arrays 
+      INTEGER, PARAMETER :: DP0J = LONSLD*ILATD+1
+
+      INTEGER, PARAMETER :: LON_TP = LONSL*NLATJ
+
+      INTEGER, PARAMETER :: LON_TD = LONSLD*NLATJD
+
+C     * number of itterations in physics lattitude loop
+      INTEGER, PARAMETER :: NTASK_P = LONSL*ILAT/LON
+
+C     * number of itterations in dynamics lattitude loop
+      INTEGER, PARAMETER :: NTASK_D = LONSLD*ILATD/LOND
+
+      INTEGER, PARAMETER :: NTASK_M = MAX(NTASK_P,NTASK_D)
+
+C     * number of itterations in physics lattitude loop for sublatitude case
+      INTEGER, PARAMETER :: NTASK_TP = ILAT/NLATJ
+
+C     * number of itterations in dynamics lattitude loop for sublatitude case
+      INTEGER, PARAMETER :: NTASK_TD = ILATD/NLATJD
+
+C.....Spectral parameters
+
+C     * first dimension of complex (fourier) arrays
+      INTEGER, PARAMETER :: ILH  = ILGSL/2
+      INTEGER, PARAMETER :: ILHD = ILGSLD/2
+
+C     * total spectral triangle sizes
+      INTEGER, PARAMETER :: LMTOTAL = $LMTOTAL$
+      INTEGER, PARAMETER :: LATOTAL = (LMTOTAL+1)*LMTOTAL/2
+      INTEGER, PARAMETER :: IRAM    = LATOTAL+LMTOTAL
+
+C     * local (to each node) spectral sizes
+      INTEGER, PARAMETER :: LM   = LMTOTAL/NNODEX
+      INTEGER, PARAMETER :: LMP1 = LM + 1
+      INTEGER, PARAMETER :: LA   = LATOTAL/NNODEX
+
+C     * complex work space dimensions (local to each node)
+      INTEGER, PARAMETER :: RL = LA*ILEV
+      INTEGER, PARAMETER :: RS = LA*LEVS
+
+C     * length of idat data buffer in common/ICOM/
+      INTEGER, PARAMETER :: 
+     &  IP0F = MAX(MAX(ILGSLD*NLATD,2*LATOTAL),20000) + 8
+
+C     * size of GLL work array
+      INTEGER, PARAMETER :: 
+     &  NGLL = MAX(ILGSLD*NLATD,((ILEV+2)**2)*NLATD)
+
+      END MODULE MSIZES

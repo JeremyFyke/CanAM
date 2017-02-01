@@ -1,0 +1,76 @@
+%DECK MPI_GETCPL2
+      SUBROUTINE MPI_GETCPL2(GGPAK,NLON,NLAT,NL,tag)
+C
+C     * APR 26/10 - M.LAZARE.     New version for GCM15I:
+C     *                           - Remove unnecessary call
+C     *                             to TAGINFO_H.
+C     * SEP 03/04 - D.ROBITAILLE. Original version MPI_GETCPL.
+C
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+C
+      include 'mpif.h'
+C
+      INTEGER tag(3),ibuf(8), K
+
+      REAL GGPAK(1)
+      INTEGER NL
+
+      REAL, ALLOCATABLE :: GG(:)
+
+C
+      COMMON /MPILAT/ ILAT
+
+      INTEGER*4 MYNODE
+      COMMON /MPINFO/ MYNODE
+
+C     * COMMON BLOCK to hold the number of nodes and communicator.
+
+      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
+      INTEGER*4 MY_INT_TYPE
+      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
+     1                 MY_INT_TYPE
+
+      INTEGER*4 SZ, MASTER, IERR
+
+%CALL COUPLING_H
+C-----------------------------------------------------------------------
+
+      MASTER = 0
+      SZ     = tag(3)
+
+      ALLOCATE (GG(tag(3)))
+
+      IF (MYNODE == 0) THEN
+       CALL Recv_fld ( GG, IBUF, coupler, tag )
+
+       IF(IBUF(5).NE.NLON) GO TO 900
+       IF(IBUF(6).NE.NLAT) GO TO 900
+
+      ENDIF
+
+      IF (NNODE  > 1) THEN
+       CALL MPI_BCAST(GG, SZ, MY_REAL_TYPE,
+     &                 MASTER, AGCM_COMMWRLD, IERR)
+      ENDIF
+
+C
+C     * CONVERT TO ORDERED S-N PAIRS.
+C
+      DO K = 1, NL
+        CALL RGTOCG2(GGPAK((K-1)*(NLON-1)*ILAT+1:K*(NLON-1)*ILAT),
+     +                  GG((K-1)*NLON*NLAT+1:K*NLON*NLAT),
+     +                  NLON-1,NLAT,ILAT)
+      ENDDO
+
+      DEALLOCATE(GG)
+
+      RETURN
+C
+C     * ERROR EXIT - STOP IF GRID IS THE WRONG SIZE.
+C
+  900 WRITE(6,6020) IDAY,tag(2),NLON,NLAT
+      CALL XIT('MPI_GETCPL2',-1)
+C-----------------------------------------------------------------------
+ 6020 FORMAT('0GRID',I10,1X,I6,5X,'SIZE',2I6,5X,'NOT FOUND')
+      END

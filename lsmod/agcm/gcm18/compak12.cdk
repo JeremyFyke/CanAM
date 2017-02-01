@@ -1,0 +1,1361 @@
+%COMDECK COMPAK12 
+C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
+C     *                            - Unused {CSTPAL,CLTPAL} removed.
+C     *                            - Add (for NEMO/CICE support):
+C     *                              OBEGPAL,OBWGPAL,BEGOPAL,BWGOPAL,
+C     *                              BEGIPAL,HFLIPAL,
+C     *                              HSEAPAL,RAINSPAL,SNOWSPAL.
+C     *                            - Remove: FTILPAK. 
+C     *                            - Add (for harmonization of field
+C     *                              capacity and wilting point between
+C     *                              CTEM and CLASS): THLWPAT.
+C     *                            - Add (for soil colour index look-up
+C     *                              for land surface albedo):
+C     *                              ALGDVPAT,ALGDNPAT,
+C     *                              ALGWVPAT,ALGWNPAT,SOCIPAT.
+C     *                            - Add (for fractional land/water/ice):
+C     *                              SALBPAT,CSALPAT,EMISPAK,EMISPAT,
+C     *                              WRKAPAL,WRKBPAL,SNOPAKO.
+C     *                            - Add (for PLA):
+C     *                              PSVVPAK,PDEVPAK,PDIVPAK,PREVPAK,
+C     *                              PRIVPAK.
+C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
+C     *                            - NTLD used instead of IM for land-only   
+C     *                              mosaic fields.
+C     *                            - FLAKPAK,FLNDPAK,GTPAT,LICNPAK added.
+C     *                            - {THLQPAK,THICPAK} removed.
+C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
+C     *                                      WTAB,ROFS,ROFB) "PAT" arrays.
+C     * Jul 10/2013 - M.Lazare/    Previous version compak11 for gcm17:
+C     *               K.Vonsalzen/ - FSF added as prognostic field
+C     *               J.Cole/        rather than residual.
+C     *                            - Extra diagnostic microphysics
+C     *                              fields added:
+C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
+C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
+C     *                            - New emission fields:
+C     *                              {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI} and
+C     *                              required altitude field ALTI.
+C     *                            - Many new aerosol diagnostic fields
+C     *                              for PAM, including those for cpp options:
+C     *                              "pfrc", "xtrapla1" and "xtrapla2".
+C     *                            - The following fields were removed
+C     *                              from the "aodpth" cpp option:
+C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
+C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST}, 
+C     *                              (both PAK and PAL).
+C     *                            - Due to the implementation of the mosaic
+C     *                              for CLASS_v3.6, prognostic fields
+C     *                              were changed from PAK/ROW to PAT/ROT,
+C     *                              with an extra "IM" dimension (for
+C     *                              the number of mosaic tiles).
+C     *                            - The instantaneous band-mean values for  
+C     *                              solar fields are now prognostic
+C     *                              as well: {FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
+C     *                            - Removed "histemi" fields.
+C     * NB: The following are intermediate revisions to frozen gcm16 code
+C     *     (upwardly compatible) to support the new CLASS version in development:                
+C     * Oct 19/2011 - M.Lazare.    - Add THR,THM,BI,PSIS,GRKS,THRA,HCPS,TCS,THFC,
+C     *                              PSIW,ALGD,ALGW,ZBTW,ISND,IGDR.
+C     * Oct 07/2011 - M.Lazare.    - Add GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
+C     * Jul 13/2011 - E.Chan.      - For selected variables, add new packed tile
+C     *                              versions (PAT) or convert from PAK to PAT.
+C     *                            - Add TPND, ZPND, TAV, QAV, WSNO, TSFS.
+C     * MAY 07/2012 - M.LAZARE/    PREVIOUS VERSION COMPAK10 FOR GCM16:
+C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
+C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
+C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
+C     *                              SAVE THE APPROPRIATE OUTPUT.
+C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
+C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
+C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
+C     *                              UNDER CONTROL OF "XTRADUST" AND
+C     *                              "AODPTH".
+C     *                            - ADDITIONAL MAM RADIATION OUTPUT
+C     *                              FIELDS {FSAN,FLAN}.
+C     *                            - ADDITIONAL CORRELATED-K OUTPUT
+C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
+C     *                            - "FLGROL_R" IS ACTUAL CALCULATED
+C     *                              RADIATIVE FORCING TERM INSTEAD
+C     *                              OF "FDLROL_R-SIGMA*T**4".
+C     *                            - INCLUDE "ISEED" FOR RANDOM NUMBER
+C     *                              GENERATOR SEED NOW CALCULATED
+C     *                              IN MODEL DRIVER INSTEAD OF PHYSICS.
+C     * MAY 02/2010 - M.LAZARE/    PREVIOUS VERSION COMPAK9I FOR GCM15I:
+C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
+C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
+C     *                              FOR COSP INPUT, MANY FIELDS FOR
+C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
+C     *                              AND REMOVE PREVIOUS DIRECT ISCCP 
+C     *                              FIELDS.
+C     *                            - ADD NEW DIAGNOSTIC FIELDS:
+C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
+C     *                              SWXV,SRH,SRHN,SRHX,FSDC,FSSC,FDLC
+C     *                              AND REMOVE: SWMX.
+C     *                            - FOR CONVECTION, ADD: DMCD,DMCU AND
+C     *                              REMOVE: ACMT,DCMT,SCMT,PCPS,CLDS,
+C     *                              LHRD,LHRS,SHRD,SHRS.
+C     *                            - ADD FIELDS FOR CTEM UNDER CONTROL
+C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
+C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
+C     *                              PHIS,PMSL,XSRF.
+C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
+C     *                              CONVERTED TO CPP: 
+C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
+C     *                              FURTHER CHOICE OF CPP DIRECTIVES
+C     *                              "HISTEMI" FOR HISTORICAL OR
+C     *                              "EMISTS" FOR FUTURE EMISSIONS.
+C     *                              THE "HISTEMI" FIELDS ARE THE
+C     *                              SAME AS PREVIOUSLY. FOR "EMISTS",
+C     *                              THE FOLLOWING ARE ADDED (BOTH PAK/ROW
+C     *                              AND PAL/ROL SINCE INTERPOLATED):
+C     *                              SAIR,SSFC,SSTK,SFIR,OAIR,OSFC,OSTK,OFIR,
+C     *                              BAIR,BSFC,BSTK,BFIR. THE FIRST LETTER
+C     *                              INDICATES THE SPECIES ("B" FOR BLACK
+C     *                              CARBON, "O" FOR ORGANIC CARBON AND
+C     *                              "S" FOR SULFUR), WHILE FOR EACH OF
+C     *                              THESE, THERE ARE "AIR" FOR AIRCRAFT,
+C     *                              "SFC" FOR SURFACE, "STK" FOR STACK
+C     *                              AND "FIR" FOR FIRE, EACH HAVING
+C     *                              DIFFERENT EMISSION HEIGHTS.
+C     *                            - FOR THE CHEMISTRY, THE FOLLOWING
+C     *                              FIELDS HAVE BEEN ADDED:
+C     *                              DDD,DDB,DDO,DDS,WDLD,WDLB,WDLO,WDLS,
+C     *                              WDDD,WDDB,WDDO,WDDS,WDSD,WDSB,WDSO,
+C     *                              WDSS,ESD,ESFS,EAIS,ESTS,EFIS,ESFB,
+C     *                              EAIB,ESTB,EFIB,ESFO,EAIO,ESTO,EFIO
+C     *                              AND THE FOLLOWING HAVE BEEN REMOVED:
+C     *                              ASFS,ASHP,ASO3,AWDS,DAFX,DCFX,DDA,DDC,
+C     *                              ESBT,ESFF,EOFF,EBFF,EOBB,EBBB,ESWF,
+C     *                              SFD,SFS,WDDA,WDDC,WDLA,WDLC,WDSA,WDSC,
+C     *                              CDPH,CLPH,CSPH.
+C     *                            - FAIRPAK/FAIRROW AND FAIRPAL/FAIRROL
+C     *                              ADDED FOR AIRCRAFT EMISSIONS
+C     *                            - O3CPAK/O3CROW AND O3CPAL/O3CROL
+C     *                              ADDED FOR CHEMICAL OZONE INTERPOLATION.
+C     *                            - UPDATE DIRECTIVES TURNED INTO
+C     *                              CPP DIRECTIVES.
+C     * FEB 20/2009 - M.LAZARE.    PREVIOUS VERSION COMPAK9H FOR GCM15H:
+C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
+C     *                              EBFF,EOBB,EBBB.
+C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
+C     *                              CONSERVATION: QTPT,XTPT.
+C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
+C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELDS
+C     *                              (USING OPTICAL DEPTH CUTOFF):
+C     *	                             CLDO (BOTH PAK AND PAL).
+C     *                            - REORGANIZE EMISSION FORCING FIELDS
+C     *                              DEPENDANT WHETHER ARE UNDER
+C     *                              HISTORICAL EMISSIONS (%DF HISTEMI)
+C     *                              OR NOT.
+C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
+C     *                              VTAU AND TROP UNDER CONTROL OF
+C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
+C     *                              AND PAL. 
+C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION COMPAK9G FOR GCM15G:
+C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
+C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
+C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
+C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
+C     *                              TDEM->EDSO (UNDER CONTROL OF
+C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
+C     *                              AND INSTANTANEOUS CLWT,CIDT.
+C     *                            - NEW AEROCOM FORCING FIELDS:
+C     *                              EBWA,EOWA,ESWA,EOST (EACH WITH ACCUMULATED
+C     *                              AND TARGET),ESCV,EHCV,ESEV,EHEV,
+C     *                              EBBT,EOBT,EBFT,EOFT,ESDT,ESIT,ESST,
+C     *                              ESOT,ESPT,ESRT.
+C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
+C     *                              EOC,EOCF,ESO2,EVOL,HVOL. 
+C     * JAN 11/2006 - J.COLE/      PREVIOUS VERSION COMPAK9F FOR GCM15F:
+C     *               M.LAZARE.    - ADD ISCCP SIMULATOR FIELDS FROM JASON.  
+C     * NOV 26/2006 - M.LAZARE.    - TWO EXTRA NEW FIELDS ("DMC" AND "SMC")
+C     *                              UNDER CONTROL OF "%IF DEF,XTRACONV".
+C=========================================================================
+C     * GENERAL PHYSICS ARRAYS.
+C
+      REAL ILSLPAK,JLPAK
+      REAL ILMOPAK,LICNPAK
+      REAL LAMNPAT,LAMXPAT,LNZ0PAT,MVPAT
+      REAL MASKPAK,MVPAK,NO3PAK,NH3PAK,NH4PAK,NO3PAL,NH3PAL,NH4PAL
+      REAL RANDOMPAK
+      REAL*8 RADJPAK,WJPAK
+
+      COMMON /PAK/ ALMCPAK(IP0J,ILEV)
+      COMMON /PAK/ ALMXPAK(IP0J,ILEV)
+      COMMON /PAK/ CICPAK (IP0J,ILEV)
+      COMMON /PAK/ CLCVPAK(IP0J,ILEV)
+      COMMON /PAK/ CLDPAK (IP0J,ILEV)
+      COMMON /PAK/ CLWPAK (IP0J,ILEV)
+      COMMON /PAK/ CSALPAL(IP0J,NBS)
+      COMMON /PAK/ CSALPAT(IP0J,IM,NBS)
+      COMMON /PAK/ CVARPAK(IP0J,ILEV)
+      COMMON /PAK/ CVMCPAK(IP0J,ILEV)
+      COMMON /PAK/ CVSGPAK(IP0J,ILEV)
+      COMMON /PAK/ H2O2PAK(IP0J,ILEV)
+      COMMON /PAK/ H2O2PAL(IP0J,ILEV)
+      COMMON /PAK/ HNO3PAK(IP0J,ILEV)
+      COMMON /PAK/ HNO3PAL(IP0J,ILEV)
+      COMMON /PAK/ HRLPAK (IP0J,ILEV)
+      COMMON /PAK/ HRSPAK (IP0J,ILEV)
+      COMMON /PAK/ NH3PAK (IP0J,ILEV)
+      COMMON /PAK/ NH3PAL (IP0J,ILEV)
+      COMMON /PAK/ NH4PAK (IP0J,ILEV)
+      COMMON /PAK/ NH4PAL (IP0J,ILEV)
+      COMMON /PAK/ NO3PAK (IP0J,ILEV)
+      COMMON /PAK/ NO3PAL (IP0J,ILEV)
+      COMMON /PAK/ O3PAK  (IP0J,ILEV)
+      COMMON /PAK/ O3PAL  (IP0J,ILEV)
+      COMMON /PAK/ O3CPAK (IP0J,LEVOZC)
+      COMMON /PAK/ O3CPAL (IP0J,LEVOZC)
+      COMMON /PAK/ OHPAK  (IP0J,ILEV)
+      COMMON /PAK/ OHPAL  (IP0J,ILEV)
+      COMMON /PAK/ OMETPAK(IP0J,ILEV)
+      COMMON /PAK/ OZPAK  (IP0J,LEVOZ)
+      COMMON /PAK/ OZPAL  (IP0J,LEVOZ)
+      COMMON /PAK/ QWF0PAL(IP0J,ILEV)
+      COMMON /PAK/ QWFMPAL(IP0J,ILEV)
+      COMMON /PAK/ RHPAK  (IP0J,ILEV)
+      COMMON /PAK/ SALBPAL(IP0J,NBS)
+      COMMON /PAK/ SALBPAT(IP0J,IM,NBS)
+      COMMON /PAK/ SCDNPAK(IP0J,ILEV)
+      COMMON /PAK/ SCLFPAK(IP0J,ILEV)
+      COMMON /PAK/ SLWCPAK(IP0J,ILEV)
+      COMMON /PAK/ SO4CPAK(IP0J,ILEV)
+      COMMON /PAK/ SO4CPAL(IP0J,ILEV)
+      COMMON /PAK/ TACNPAK(IP0J,ILEV)
+      COMMON /PAK/ WRKAPAL(IP0J,NBS)
+      COMMON /PAK/ WRKBPAL(IP0J,NBS)
+      COMMON /PAK/ ZDETPAK(IP0J,ILEV)
+      COMMON /PAK/ SFRCPAL(IP0J,ILEV,NTRAC)
+      COMMON /PAK/ ALTIPAK (IP0J,ILEV)
+C
+      COMMON /PAK/ ALLWPAK(IP0J)
+      COMMON /PAK/ ALPHPAK(IP0J)
+      COMMON /PAK/ ALSWPAK(IP0J)
+      COMMON /PAK/ BEGIPAL(IP0J)
+      COMMON /PAK/ BEGOPAL(IP0J)
+      COMMON /PAK/ BEGPAK (IP0J)
+      COMMON /PAK/ BWGOPAL(IP0J)
+      COMMON /PAK/ BWGPAK (IP0J)
+      COMMON /PAK/ CBGOPAK(IP0J)
+      COMMON /PAK/ CBMFPAL(IP0J)
+      COMMON /PAK/ CHFXPAK(IP0J)
+      COMMON /PAK/ CICTPAK(IP0J)
+      COMMON /PAK/ CICTPAL(IP0J)
+      COMMON /PAK/ CLBPAL (IP0J)
+      COMMON /PAK/ CLDTPAK(IP0J)
+      COMMON /PAK/ CLDTPAL(IP0J)
+      COMMON /PAK/ CLDOPAK(IP0J)
+      COMMON /PAK/ CLDOPAL(IP0J)
+      COMMON /PAK/ CLWTPAK(IP0J)
+      COMMON /PAK/ CLWTPAL(IP0J)
+      COMMON /PAK/ CQFXPAK(IP0J)
+      COMMON /PAK/ CSBPAL (IP0J)
+      COMMON /PAK/ CSDPAL (IP0J)
+      COMMON /PAK/ CSFPAL (IP0J)
+      COMMON /PAK/ CSZPAL (IP0J)
+      COMMON /PAK/ DELTPAK(IP0J)
+      COMMON /PAK/ DLONPAK(IP0J)
+      COMMON /PAK/ DMSOPAK(IP0J)
+      COMMON /PAK/ DMSOPAL(IP0J)
+      COMMON /PAK/ EDMSPAK(IP0J)
+      COMMON /PAK/ EDMSPAL(IP0J)
+      COMMON /PAK/ EMISPAK(IP0J)
+      COMMON /PAK/ EMISPAT(IP0J,IM)
+      COMMON /PAK/ ENVPAK (IP0J)
+      COMMON /PAK/ FDLPAK (IP0J)
+      COMMON /PAK/ FDLPAL (IP0J)
+      COMMON /PAK/ FDLCPAK(IP0J)
+      COMMON /PAK/ FDLCPAL(IP0J)
+      COMMON /PAK/ FLAKPAK(IP0J)
+      COMMON /PAK/ FLAMPAK(IP0J)
+      COMMON /PAK/ FLAMPAL(IP0J)
+      COMMON /PAK/ FLANPAK(IP0J)
+      COMMON /PAK/ FLANPAL(IP0J)
+      COMMON /PAK/ FLGCPAK(IP0J)
+      COMMON /PAK/ FLGPAK (IP0J)
+      COMMON /PAK/ FLGPAL (IP0J)
+      COMMON /PAK/ FLNDPAK(IP0J)
+      COMMON /PAK/ FMIPAK (IP0J)
+      COMMON /PAK/ FSAMPAK(IP0J)
+      COMMON /PAK/ FSAMPAL(IP0J)
+      COMMON /PAK/ FSANPAK(IP0J)
+      COMMON /PAK/ FSANPAL(IP0J)
+      COMMON /PAK/ FSDCPAK(IP0J)
+      COMMON /PAK/ FSDPAK (IP0J)
+      COMMON /PAK/ FSDPAL (IP0J)
+      COMMON /PAK/ FSFPAL (IP0J)
+      COMMON /PAK/ FSGCPAK(IP0J)
+      COMMON /PAK/ FSGPAK (IP0J)
+      COMMON /PAK/ FSGPAL (IP0J)
+      COMMON /PAK/ FSIPAL (IP0J)
+      COMMON /PAK/ FSLOPAK(IP0J)
+      COMMON /PAK/ FSLOPAL(IP0J)
+      COMMON /PAK/ FSOPAK (IP0J)
+      COMMON /PAK/ FSOPAL (IP0J)
+      COMMON /PAK/ FSRCPAK(IP0J)
+      COMMON /PAK/ FSRCPAL(IP0J)
+      COMMON /PAK/ FSRPAK (IP0J)
+      COMMON /PAK/ FSRPAL (IP0J)
+      COMMON /PAK/ FSSCPAK(IP0J)
+      COMMON /PAK/ FSSPAK (IP0J)
+      COMMON /PAK/ FSVPAK (IP0J)
+      COMMON /PAK/ FSVPAL (IP0J)
+      COMMON /PAK/ FSDBPAL (IP0J,NBS)
+      COMMON /PAK/ FSFBPAL (IP0J,NBS)
+      COMMON /PAK/ CSDBPAL (IP0J,NBS)
+      COMMON /PAK/ CSFBPAL (IP0J,NBS)
+      COMMON /PAK/ FSSBPAL (IP0J,NBS)
+      COMMON /PAK/ FSSCBPAL(IP0J,NBS)
+      COMMON /PAK/ GAMPAK (IP0J)
+      COMMON /PAK/ GCPAK  (IP0J)
+      COMMON /PAK/ GTAPAK (IP0J)
+      COMMON /PAK/ GTPAK  (IP0J)
+      COMMON /PAK/ GTPAL  (IP0J)
+      COMMON /PAK/ GTPAM  (IP0J)
+      COMMON /PAK/ GTPAT  (IP0J,IM)
+      COMMON /PAK/ HFLIPAL(IP0J)
+      COMMON /PAK/ HFLPAK (IP0J)
+      COMMON /PAK/ HFSPAK (IP0J)
+      COMMON /PAK/ HSEAPAL(IP0J)
+      COMMON /PAK/ ILSLPAK(IP0J)
+      COMMON /PAK/ JLPAK  (IP0J)
+      COMMON /PAK/ LICNPAK(IP0J)
+      COMMON /PAK/ MASKPAK(IP0J)
+      COMMON /PAK/ OBEGPAL(IP0J)
+      COMMON /PAK/ OBWGPAL(IP0J)
+      COMMON /PAK/ OFSGPAL(IP0J)
+      COMMON /PAK/ OLRPAK (IP0J)
+      COMMON /PAK/ OLRPAL (IP0J)
+      COMMON /PAK/ OLRCPAK(IP0J)
+      COMMON /PAK/ OLRCPAL(IP0J)
+      COMMON /PAK/ PARPAL (IP0J)
+      COMMON /PAK/ PBLHPAK(IP0J)
+      COMMON /PAK/ PBLTPAK(IP0J)
+      COMMON /PAK/ PCHFPAK(IP0J)
+      COMMON /PAK/ PCPCPAK(IP0J)
+      COMMON /PAK/ PCPPAK (IP0J)
+      COMMON /PAK/ PHISPAK(IP0J)
+      COMMON /PAK/ PLHFPAK(IP0J)
+      COMMON /PAK/ PMSLPAL(IP0J)
+      COMMON /PAK/ PSAPAK (IP0J)
+      COMMON /PAK/ PSIPAK (IP0J)
+      COMMON /PAK/ PWATPAK(IP0J)
+      COMMON /PAK/ PWATPAM(IP0J)
+      COMMON /PAK/ QFSPAK (IP0J)
+      COMMON /PAK/ QFXPAK (IP0J)
+      COMMON /PAK/ QTPFPAM(IP0J)
+      COMMON /PAK/ QTPHPAM(IP0J)
+      COMMON /PAK/ QTPTPAM(IP0J)
+      COMMON /PAK/ RADJPAK(IP0J)
+      COMMON /PAK/ RAINSPAL(IP0J)
+      COMMON /PAK/ RESPAK (IP0J)
+      COMMON /PAK/ SICNPAK(IP0J)
+      COMMON /PAK/ SICNPAL(IP0J)
+      COMMON /PAK/ SICNPAM(IP0J)
+      COMMON /PAK/ SICPAK (IP0J)
+      COMMON /PAK/ SICPAL (IP0J)
+      COMMON /PAK/ SICPAM (IP0J)
+      COMMON /PAK/ SIGXPAK(IP0J)
+      COMMON /PAK/ SNOPAKO (IP0J)
+      COMMON /PAK/ SNOPAK (IP0J)
+      COMMON /PAK/ SNOPAT (IP0J,IM)
+      COMMON /PAK/ SNOWSPAL(IP0J)
+      COMMON /PAK/ SQPAK  (IP0J)
+      COMMON /PAK/ SRHPAK (IP0J)
+      COMMON /PAK/ SRHNPAK(IP0J)
+      COMMON /PAK/ SRHXPAK(IP0J)
+      COMMON /PAK/ STMNPAK(IP0J)
+      COMMON /PAK/ STMXPAK(IP0J)
+      COMMON /PAK/ STPAK  (IP0J)
+      COMMON /PAK/ SUPAK  (IP0J)
+      COMMON /PAK/ SVPAK  (IP0J)
+      COMMON /PAK/ SWAPAK (IP0J)
+      COMMON /PAK/ SWAPAL (IP0J)
+      COMMON /PAK/ SWXPAK (IP0J)
+      COMMON /PAK/ SWXUPAK(IP0J)
+      COMMON /PAK/ SWXVPAK(IP0J)
+      COMMON /PAK/ TCVPAK (IP0J)
+      COMMON /PAK/ TFXPAK (IP0J)
+      COMMON /PAK/ UFSPAK (IP0J)
+      COMMON /PAK/ UFSPAL (IP0J)
+      COMMON /PAK/ VFSPAK (IP0J)
+      COMMON /PAK/ VFSPAL (IP0J)
+      COMMON /PAK/ WJPAK  (IP0J)
+C
+      COMMON /PAK/ ISEEDPAK(IP0J)
+      COMMON /PAK/ RANDOMPAK(IP0J)
+C
+C     * EMISSIONS.
+C
+      COMMON /PAK/ EOSTPAK(IP0J)
+      COMMON /PAK/ EOSTPAL(IP0J)
+C
+      COMMON /PAK/ ESCVPAK(IP0J)
+      COMMON /PAK/ EHCVPAK(IP0J)
+      COMMON /PAK/ ESEVPAK(IP0J)
+      COMMON /PAK/ EHEVPAK(IP0J)
+C
+#ifndef transient_aerosol_emissions
+      COMMON /PAK/ EBWAPAK(IP0J,LEVWF)
+      COMMON /PAK/ EBWAPAL(IP0J,LEVWF)
+      COMMON /PAK/ EOWAPAK(IP0J,LEVWF)
+      COMMON /PAK/ EOWAPAL(IP0J,LEVWF)
+      COMMON /PAK/ ESWAPAK(IP0J,LEVWF)
+      COMMON /PAK/ ESWAPAL(IP0J,LEVWF)
+C
+      COMMON /PAK/ EBBTPAK(IP0J)
+      COMMON /PAK/ EOBTPAK(IP0J)
+      COMMON /PAK/ EBFTPAK(IP0J)
+      COMMON /PAK/ EOFTPAK(IP0J)
+C
+      COMMON /PAK/ ESDTPAK(IP0J)
+      COMMON /PAK/ ESITPAK(IP0J)
+      COMMON /PAK/ ESSTPAK(IP0J)
+      COMMON /PAK/ ESOTPAK(IP0J)
+      COMMON /PAK/ ESPTPAK(IP0J)
+      COMMON /PAK/ ESRTPAK(IP0J)
+#endif
+#if defined transient_aerosol_emissions
+      COMMON /PAK/ FBBCPAK(IP0J,LEVWF)
+      COMMON /PAK/ FBBCPAL(IP0J,LEVWF)
+      COMMON /PAK/ FAIRPAK(IP0J,LEVAIR)
+      COMMON /PAK/ FAIRPAL(IP0J,LEVAIR)
+#if defined emists
+      COMMON /PAK/  SAIRPAK(IP0J)
+      COMMON /PAK/  SSFCPAK(IP0J)
+      COMMON /PAK/  SBIOPAK(IP0J)
+      COMMON /PAK/  SSHIPAK(IP0J)
+      COMMON /PAK/  SSTKPAK(IP0J)
+      COMMON /PAK/  SFIRPAK(IP0J)
+      COMMON /PAK/  SAIRPAL(IP0J)
+      COMMON /PAK/  SSFCPAL(IP0J)
+      COMMON /PAK/  SBIOPAL(IP0J)
+      COMMON /PAK/  SSHIPAL(IP0J)
+      COMMON /PAK/  SSTKPAL(IP0J)
+      COMMON /PAK/  SFIRPAL(IP0J)
+      COMMON /PAK/  OAIRPAK(IP0J)
+      COMMON /PAK/  OSFCPAK(IP0J)
+      COMMON /PAK/  OBIOPAK(IP0J)
+      COMMON /PAK/  OSHIPAK(IP0J)
+      COMMON /PAK/  OSTKPAK(IP0J)
+      COMMON /PAK/  OFIRPAK(IP0J)
+      COMMON /PAK/  OAIRPAL(IP0J)
+      COMMON /PAK/  OSFCPAL(IP0J)
+      COMMON /PAK/  OBIOPAL(IP0J)
+      COMMON /PAK/  OSHIPAL(IP0J)
+      COMMON /PAK/  OSTKPAL(IP0J)
+      COMMON /PAK/  OFIRPAL(IP0J)
+      COMMON /PAK/  BAIRPAK(IP0J)
+      COMMON /PAK/  BSFCPAK(IP0J)
+      COMMON /PAK/  BBIOPAK(IP0J)
+      COMMON /PAK/  BSHIPAK(IP0J)
+      COMMON /PAK/  BSTKPAK(IP0J)
+      COMMON /PAK/  BFIRPAK(IP0J)
+      COMMON /PAK/  BAIRPAL(IP0J)
+      COMMON /PAK/  BSFCPAL(IP0J)
+      COMMON /PAK/  BBIOPAL(IP0J)
+      COMMON /PAK/  BSHIPAL(IP0J)
+      COMMON /PAK/  BSTKPAL(IP0J)
+      COMMON /PAK/  BFIRPAL(IP0J)
+#endif
+#endif
+#if defined (pla)
+#if defined (pfrc)
+      COMMON /PAK/  AMLDFPAK(IP0J,ILEV)
+      COMMON /PAK/  AMLDFPAL(IP0J,ILEV)
+      COMMON /PAK/  REAMFPAK(IP0J,ILEV)
+      COMMON /PAK/  REAMFPAL(IP0J,ILEV)
+      COMMON /PAK/  VEAMFPAK(IP0J,ILEV)
+      COMMON /PAK/  VEAMFPAL(IP0J,ILEV)
+      COMMON /PAK/  FR1FPAK(IP0J,ILEV)
+      COMMON /PAK/  FR1FPAL(IP0J,ILEV)
+      COMMON /PAK/  FR2FPAK(IP0J,ILEV)
+      COMMON /PAK/  FR2FPAL(IP0J,ILEV)
+      COMMON /PAK/  SSLDFPAK(IP0J,ILEV)
+      COMMON /PAK/  SSLDFPAL(IP0J,ILEV)
+      COMMON /PAK/  RESSFPAK(IP0J,ILEV)
+      COMMON /PAK/  RESSFPAL(IP0J,ILEV)
+      COMMON /PAK/  VESSFPAK(IP0J,ILEV)
+      COMMON /PAK/  VESSFPAL(IP0J,ILEV)
+      COMMON /PAK/  DSLDFPAK(IP0J,ILEV)
+      COMMON /PAK/  DSLDFPAL(IP0J,ILEV)
+      COMMON /PAK/  REDSFPAK(IP0J,ILEV)
+      COMMON /PAK/  REDSFPAL(IP0J,ILEV)
+      COMMON /PAK/  VEDSFPAK(IP0J,ILEV)
+      COMMON /PAK/  VEDSFPAL(IP0J,ILEV)
+      COMMON /PAK/  BCLDFPAK(IP0J,ILEV)
+      COMMON /PAK/  BCLDFPAL(IP0J,ILEV)
+      COMMON /PAK/  REBCFPAK(IP0J,ILEV)
+      COMMON /PAK/  REBCFPAL(IP0J,ILEV)
+      COMMON /PAK/  VEBCFPAK(IP0J,ILEV)
+      COMMON /PAK/  VEBCFPAL(IP0J,ILEV)
+      COMMON /PAK/  OCLDFPAK(IP0J,ILEV)
+      COMMON /PAK/  OCLDFPAL(IP0J,ILEV)
+      COMMON /PAK/  REOCFPAK(IP0J,ILEV)
+      COMMON /PAK/  REOCFPAL(IP0J,ILEV)
+      COMMON /PAK/  VEOCFPAK(IP0J,ILEV)
+      COMMON /PAK/  VEOCFPAL(IP0J,ILEV)
+      COMMON /PAK/  ZCDNFPAK(IP0J,ILEV)
+      COMMON /PAK/  ZCDNFPAL(IP0J,ILEV)
+      COMMON /PAK/  BCICFPAK(IP0J,ILEV)
+      COMMON /PAK/  BCICFPAL(IP0J,ILEV)
+      COMMON /PAK/  BCDPFPAK(IP0J)
+      COMMON /PAK/  BCDPFPAL(IP0J)
+#endif
+#endif
+C
+C     * GENERAL TRACER ARRAYS.
+C
+      COMMON /PAK/ XFSPAK (IP0J,NTRAC)
+      COMMON /PAK/ XSFXPAK(IP0J,NTRAC)
+      COMMON /PAK/ XSFXPAL(IP0J,NTRAC)
+      COMMON /PAK/ XSRFPAK(IP0J,NTRAC)
+      COMMON /PAK/ XSRFPAL(IP0J,NTRAC)
+      COMMON /PAK/ XTPFPAM(IP0J,NTRAC)
+      COMMON /PAK/ XTPHPAM(IP0J,NTRAC)
+      COMMON /PAK/ XTPTPAM(IP0J,NTRAC)
+      COMMON /PAK/ XTVIPAK(IP0J,NTRAC)
+      COMMON /PAK/ XTVIPAM(IP0J,NTRAC)
+      COMMON /PAK/ XWF0PAL(IP0J,ILEV,NTRAC)
+      COMMON /PAK/ XWFMPAL(IP0J,ILEV,NTRAC)
+C
+C     * LAND SURFACE SCHEME ARRAYS.
+C
+      COMMON /PAK/ ALICPAT(IP0J,NTLD,ICAN+1)
+      COMMON /PAK/ ALVCPAT(IP0J,NTLD,ICAN+1)
+      COMMON /PAK/ CLAYPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ CMASPAT(IP0J,NTLD,ICAN) 
+      COMMON /PAK/ DZGPAK (IP0J,IGND)
+      COMMON /PAK/ FCANPAT(IP0J,NTLD,ICAN+1)
+      COMMON /PAK/ GFLXPAK(IP0J,IGND)
+      COMMON /PAK/ HFCGPAK(IP0J,IGND)
+      COMMON /PAK/ HMFGPAK(IP0J,IGND)
+      COMMON /PAK/ LAMNPAT(IP0J,NTLD,ICAN)
+      COMMON /PAK/ LAMXPAT(IP0J,NTLD,ICAN)
+      COMMON /PAK/ LNZ0PAT(IP0J,NTLD,ICAN+1)
+      COMMON /PAK/ ORGMPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ PORGPAK(IP0J,IGND)
+      COMMON /PAK/ FCAPPAK(IP0J,IGND)
+      COMMON /PAK/ DLZWPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ PORGPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ THFCPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ THLWPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ THRPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ THMPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ BIPAT  (IP0J,NTLD,IGND)
+      COMMON /PAK/ PSISPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ GRKSPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ THRAPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ HCPSPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ TCSPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ PSIWPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ ZBTWPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ ISNDPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ QFVGPAK(IP0J,IGND)
+      COMMON /PAK/ ROOTPAT(IP0J,NTLD,ICAN)
+      COMMON /PAK/ SANDPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ TGPAK  (IP0J,IGND)
+      COMMON /PAK/ TGPAT  (IP0J,NTLD,IGND)
+      COMMON /PAK/ THICPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ THLQPAT(IP0J,NTLD,IGND)
+      COMMON /PAK/ WGFPAK (IP0J,IGND)
+      COMMON /PAK/ WGLPAK (IP0J,IGND)
+C
+      COMMON /PAK/ ANPAK  (IP0J)
+      COMMON /PAK/ DPTHPAK(IP0J)
+      COMMON /PAK/ ANPAT  (IP0J,IM)
+      COMMON /PAK/ DPTHPAT(IP0J,NTLD)
+      COMMON /PAK/ ALGDVPAT(IP0J,NTLD)
+      COMMON /PAK/ ALGDNPAT(IP0J,NTLD)
+      COMMON /PAK/ ALGWVPAT(IP0J,NTLD)
+      COMMON /PAK/ ALGWNPAT(IP0J,NTLD)
+      COMMON /PAK/ IGDRPAT(IP0J,NTLD)
+      COMMON /PAK/ DRNPAT (IP0J,NTLD)
+      COMMON /PAK/ DRPAK  (IP0J)
+      COMMON /PAK/ FLGGPAK(IP0J)
+      COMMON /PAK/ FLGNPAK(IP0J)
+      COMMON /PAK/ FLGVPAK(IP0J)
+      COMMON /PAK/ FNPAK  (IP0J)
+      COMMON /PAK/ FSGGPAK(IP0J)
+      COMMON /PAK/ FSGNPAK(IP0J)
+      COMMON /PAK/ FSGVPAK(IP0J)
+      COMMON /PAK/ FVGPAK (IP0J)
+      COMMON /PAK/ FVNPAK (IP0J)
+      COMMON /PAK/ GAPAK  (IP0J)
+      COMMON /PAK/ HBLPAK (IP0J)
+      COMMON /PAK/ HFCNPAK(IP0J)
+      COMMON /PAK/ HFCVPAK(IP0J)
+      COMMON /PAK/ HFLGPAK(IP0J)
+      COMMON /PAK/ HFLNPAK(IP0J)
+      COMMON /PAK/ HFLVPAK(IP0J)
+      COMMON /PAK/ HFSGPAK(IP0J)
+      COMMON /PAK/ HFSNPAK(IP0J)
+      COMMON /PAK/ HFSVPAK(IP0J)
+      COMMON /PAK/ HMFNPAK(IP0J)
+      COMMON /PAK/ HMFVPAK(IP0J)
+      COMMON /PAK/ MVPAK  (IP0J)
+      COMMON /PAK/ ILMOPAK(IP0J)
+      COMMON /PAK/ MVPAT  (IP0J,NTLD)
+      COMMON /PAK/ PCPNPAK(IP0J)
+      COMMON /PAK/ PETPAK (IP0J)
+      COMMON /PAK/ PIVFPAK(IP0J)
+      COMMON /PAK/ PIVLPAK(IP0J)
+      COMMON /PAK/ PIGPAK (IP0J)
+      COMMON /PAK/ PINPAK (IP0J)
+      COMMON /PAK/ QFGPAK (IP0J)
+      COMMON /PAK/ QFNPAK (IP0J)
+      COMMON /PAK/ QFVFPAK(IP0J)
+      COMMON /PAK/ QFVLPAK(IP0J)
+      COMMON /PAK/ RHONPAK(IP0J)
+      COMMON /PAK/ RHONPAT(IP0J,IM)
+      COMMON /PAK/ ROFBPAK(IP0J)
+      COMMON /PAK/ REFPAK(IP0J)     
+      COMMON /PAK/ REFPAT(IP0J,IM)     
+      COMMON /PAK/ BCSNPAK(IP0J)    
+      COMMON /PAK/ BCSNPAT(IP0J,IM)    
+      COMMON /PAK/ ROFNPAK(IP0J)
+      COMMON /PAK/ ROFOPAK(IP0J)
+      COMMON /PAK/ ROFOPAL(IP0J)
+      COMMON /PAK/ ROFPAK (IP0J)
+      COMMON /PAK/ ROFSPAK(IP0J)
+      COMMON /PAK/ ROFVPAK(IP0J)
+      COMMON /PAK/ ROVGPAK(IP0J)
+      COMMON /PAK/ SKYGPAK(IP0J)
+      COMMON /PAK/ SKYNPAK(IP0J)
+      COMMON /PAK/ SMLTPAK(IP0J)
+      COMMON /PAK/ SOCIPAT(IP0J,NTLD)
+      COMMON /PAK/ TBASPAK(IP0J)
+      COMMON /PAK/ TBASPAT(IP0J,NTLD)
+      COMMON /PAK/ TNPAK  (IP0J)
+      COMMON /PAK/ TNPAT  (IP0J,IM)
+      COMMON /PAK/ TTPAK  (IP0J)
+      COMMON /PAK/ TTPAT  (IP0J,NTLD)
+      COMMON /PAK/ TVPAK  (IP0J)
+      COMMON /PAK/ TVPAT  (IP0J,NTLD)
+      COMMON /PAK/ UEPAK  (IP0J)
+      COMMON /PAK/ WTABPAK(IP0J)
+      COMMON /PAK/ WTRGPAK(IP0J)
+      COMMON /PAK/ WTRNPAK(IP0J)
+      COMMON /PAK/ WTRVPAK(IP0J)
+      COMMON /PAK/ WVFPAK (IP0J)
+      COMMON /PAK/ WVFPAT (IP0J,NTLD)
+      COMMON /PAK/ WVLPAK (IP0J)
+      COMMON /PAK/ WVLPAT (IP0J,NTLD)
+      COMMON /PAK/ ZNPAK  (IP0J)
+      COMMON /PAK/ DEPBPAK(IP0J)      
+      COMMON /PAK/ TPNDPAT(IP0J,NTLD)
+      COMMON /PAK/ ZPNDPAK(IP0J)
+      COMMON /PAK/ ZPNDPAT(IP0J,NTLD)
+      COMMON /PAK/ TAVPAT (IP0J,NTLD)
+      COMMON /PAK/ QAVPAT (IP0J,NTLD)
+      COMMON /PAK/ WSNOPAK(IP0J)
+      COMMON /PAK/ WSNOPAT(IP0J,NTLD)
+
+      COMMON /PAK/ FAREPAT(IP0J,IM)
+      COMMON /PAK/ TSFSPAT(IP0J,NTLD,4)
+C
+C     * "DUMMY" ARRAYS TO STORE THE "RIGHT" CHOICE FOR
+C     * CTEM OR NON-CTEM, DEPENDING ON THE SWITCH.
+C     * THESE DO NOT GET WRITTEN TO THE RESTART FILE, BUT
+C     * ARE UNPACKED INTO THE USUAL ROW FIELDS SO THAT THEY
+C     * ARE AVAILABLE FOR SUBSEQUENT USE IN THE PHYSICS.
+C
+      COMMON /PAK/ DALICPAT(IP0J,NTLD,ICANP1) 
+      COMMON /PAK/ DALVCPAT(IP0J,NTLD,ICANP1) 
+      COMMON /PAK/ DCMASPAT(IP0J,NTLD,ICAN)
+      COMMON /PAK/ DFCANPAT(IP0J,NTLD,ICANP1)
+      COMMON /PAK/ DLAMNPAT(IP0J,NTLD,ICAN)
+      COMMON /PAK/ DLAMXPAT(IP0J,NTLD,ICAN)
+      COMMON /PAK/ DLNZ0PAT(IP0J,NTLD,ICANP1)
+      COMMON /PAK/ DROOTPAT(IP0J,NTLD,ICAN)
+
+#if defined coupler_ctem || defined agcm_ctem
+C
+C     * CTEM RELATED VARIABLES
+C
+C     * THESE FIRST SET ARE NOT PACKED/UNPACKED, BUT
+C     * RATHER ARE COPIED INTO THE "GENERIC" PACKED
+C     * ARRAYS, DEPENDING ON WHETHER CTEM IS ACTIVATED.
+C
+      COMMON /PAK/ CFCANPAT  (IP0J,NTLD,ICANP1)
+      COMMON /PAK/ CALVCPAT  (IP0J,NTLD,ICANP1)
+      COMMON /PAK/ CALICPAT  (IP0J,NTLD,ICANP1)
+
+      COMMON /PAK/ ZOLNCPAT  (IP0J,NTLD,ICAN)
+      COMMON /PAK/ CMASCPAT  (IP0J,NTLD,ICAN)
+C
+C     * THESE ARE INPUT-ONLY, SO ONLY UNPACKED.
+C
+      COMMON /PAK/ RMATCPAT  (IP0J,NTLD,ICAN,  IGND)
+      COMMON /PAK/ RTCTMPAT  (IP0J,NTLD,ICTEM, IGND)
+
+      COMMON /PAK/ AILCPAT   (IP0J,NTLD,ICAN)
+      COMMON /PAK/ PAICPAT   (IP0J,NTLD,ICAN)
+      COMMON /PAK/ SLAICPAT  (IP0J,NTLD,ICAN)
+C
+C     * THE REST ARE PACKED/UNPACKED.
+C
+      COMMON /PAK/ FCANCPAT  (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ AILCGPAT  (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ SLAIPAT   (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ CO2CG1PAT (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ CO2CG2PAT (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ CO2CS1PAT (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ CO2CS2PAT (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ ANCGPTL   (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ ANCSPTL   (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ RMLCGPTL  (IP0J,NTLD,ICTEM)
+      COMMON /PAK/ RMLCSPTL  (IP0J,NTLD,ICTEM)
+
+      COMMON /PAK/ FSNOWPAT  (IP0J,NTLD)
+      COMMON /PAK/ FSNOWPTL  (IP0J,NTLD)
+      COMMON /PAK/ TCANOPAT  (IP0J,NTLD)
+      COMMON /PAK/ TCANOPTL  (IP0J,NTLD)
+      COMMON /PAK/ TCANSPAT  (IP0J,NTLD)
+      COMMON /PAK/ TCANSPTL  (IP0J,NTLD)
+      COMMON /PAK/ TAPTL     (IP0J,NTLD)
+      COMMON /PAK/ CFLUXCSPAT(IP0J,NTLD)
+      COMMON /PAK/ CFLUXCGPAT(IP0J,NTLD)
+
+      COMMON /PAK/ TBARPTL   (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARCPAT  (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARCPTL  (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARCSPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARCSPTL (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARGPAT  (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARGPTL  (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARGSPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ TBARGSPTL (IP0J,NTLD,IGND)
+      COMMON /PAK/ THLIQCPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ THLIQCPTL (IP0J,NTLD,IGND)
+      COMMON /PAK/ THLIQGPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ THLIQGPTL (IP0J,NTLD,IGND)
+      COMMON /PAK/ THICECPAT (IP0J,NTLD,IGND)
+      COMMON /PAK/ THICECPTL (IP0J,NTLD,IGND)
+#endif
+#if defined explvol
+      COMMON /PAK/ VTAUPAK(IP0J)
+      COMMON /PAK/ VTAUPAL(IP0J)
+      COMMON /PAK/ TROPPAK(IP0J)
+      COMMON /PAK/ TROPPAL(IP0J)
+#endif
+      COMMON /PAK/ SPOTPAK(IP0J)
+      COMMON /PAK/ ST01PAK(IP0J)
+      COMMON /PAK/ ST02PAK(IP0J)
+      COMMON /PAK/ ST03PAK(IP0J)
+      COMMON /PAK/ ST04PAK(IP0J)
+      COMMON /PAK/ ST06PAK(IP0J)
+      COMMON /PAK/ ST13PAK(IP0J)
+      COMMON /PAK/ ST14PAK(IP0J)
+      COMMON /PAK/ ST15PAK(IP0J)
+      COMMON /PAK/ ST16PAK(IP0J)
+      COMMON /PAK/ ST17PAK(IP0J)
+      COMMON /PAK/ SUZ0PAK(IP0J)
+      COMMON /PAK/ SUZ0PAL(IP0J)
+      COMMON /PAK/ PDSFPAK(IP0J)
+      COMMON /PAK/ PDSFPAL(IP0J)
+#if defined (xtradust)
+      COMMON /PAK/ DUWDPAK(IP0J)
+      COMMON /PAK/ DUSTPAK(IP0J)
+      COMMON /PAK/ DUTHPAK(IP0J) 
+      COMMON /PAK/ USMKPAK(IP0J)
+      COMMON /PAK/ FALLPAK(IP0J)
+      COMMON /PAK/ FA10PAK(IP0J)
+      COMMON /PAK/ FA2PAK(IP0J)
+      COMMON /PAK/ FA1PAK(IP0J)
+      COMMON /PAK/ GUSTPAK(IP0J)
+      COMMON /PAK/ ZSPDPAK(IP0J)
+      COMMON /PAK/ VGFRPAK(IP0J)
+      COMMON /PAK/ SMFRPAK(IP0J)
+#endif
+#if defined radforce
+      COMMON /PAK/ ASNFPAK  (IP0J,ILEV+2)
+      COMMON /PAK/ CSNFPAK  (IP0J,ILEV+2)
+      COMMON /PAK/ ALNFPAK  (IP0J,ILEV+2)
+      COMMON /PAK/ CLNFPAK  (IP0J,ILEV+2)
+      COMMON /PAK/ ASNFPAL  (IP0J,ILEV+2)
+      COMMON /PAK/ CSNFPAL  (IP0J,ILEV+2)
+      COMMON /PAK/ ALNFPAL  (IP0J,ILEV+2)
+      COMMON /PAK/ CLNFPAL  (IP0J,ILEV+2)
+C
+      COMMON /PAK/ ASNFPAK_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ CSNFPAK_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ ALNFPAK_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ CLNFPAK_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ ASNFPAL_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ CSNFPAL_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ ALNFPAL_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ CLNFPAL_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ RDTPAK_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ RDTPAL_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ RDTPAM_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ HRSPAK_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ HRLPAK_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ CSBPAL_R (IP0J,NRFP)
+      COMMON /PAK/ CLBPAL_R (IP0J,NRFP)
+      COMMON /PAK/ FSGPAL_R (IP0J,NRFP)
+      COMMON /PAK/ FLGPAL_R (IP0J,NRFP)
+      COMMON /PAK/ KTHPAL   (IP0J)
+#endif
+#if defined tprhs
+C
+C     * TPRHS defined
+      COMMON /PAK/ TTPPAK (IP0J,ILEV)
+#endif
+#if defined qprhs
+C
+C     * QPRHS defined
+      COMMON /PAK/ QTPPAK (IP0J,ILEV)
+#endif
+#if defined uprhs
+C
+C     * UPRHS defined
+      COMMON /PAK/ UTPPAK (IP0J,ILEV)
+#endif
+#if defined vprhs
+C
+C     * VPRHS defined
+      COMMON /PAK/ VTPPAK (IP0J,ILEV)
+#endif
+#if defined qconsav
+C
+C     * QCONSAV defined
+      COMMON /PAK/ QADDPAK(IP0J,2)
+      COMMON /PAK/ QTPHPAK(IP0J,2)
+      COMMON /PAK/ QTPFPAK(IP0J,ILEV)
+#endif
+#if defined tprhsc
+C
+C     * TPRHSC defined
+      COMMON /PAK/ TTPCPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPKPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPLPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPMPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPNPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPPPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPSPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPVPAK(IP0J,ILEV)
+#endif
+#if defined qprhsc
+C
+C     * QPRHSC defined
+      COMMON /PAK/ QTPCPAK(IP0J,ILEV)
+      COMMON /PAK/ QTPMPAK(IP0J,ILEV)
+      COMMON /PAK/ QTPPPAK(IP0J,ILEV)
+      COMMON /PAK/ QTPVPAK(IP0J,ILEV)
+#endif
+#if defined uprhsc
+C
+C     * UPRHSC defined
+      COMMON /PAK/ UTPCPAK(IP0J,ILEV)
+      COMMON /PAK/ UTPGPAK(IP0J,ILEV)
+      COMMON /PAK/ UTPNPAK(IP0J,ILEV)
+      COMMON /PAK/ UTPSPAK(IP0J,ILEV)
+      COMMON /PAK/ UTPVPAK(IP0J,ILEV)
+#endif
+#if defined vprhsc
+C
+C     * VPRHSC defined
+      COMMON /PAK/ VTPCPAK(IP0J,ILEV)
+      COMMON /PAK/ VTPGPAK(IP0J,ILEV)
+      COMMON /PAK/ VTPNPAK(IP0J,ILEV)
+      COMMON /PAK/ VTPSPAK(IP0J,ILEV)
+      COMMON /PAK/ VTPVPAK(IP0J,ILEV)
+#endif
+#if defined xconsav
+C
+C     * XCONSAV defined
+      COMMON /PAK/ XADDPAK(IP0J,2,NTRAC)
+      COMMON /PAK/ XTPHPAK(IP0J,2,NTRAC)
+      COMMON /PAK/ XTPFPAK(IP0J,ILEV,NTRAC)
+#endif
+#if defined xprhs
+C
+C     * XPRHS defined
+      COMMON /PAK/ XTPPAK(IP0J,ILEV,NTRAC)
+#endif
+#if defined xprhsc
+C
+C     * XPRHSC defined
+      COMMON /PAK/ XTPCPAK(IP0J,ILEV,NTRAC)
+      COMMON /PAK/ XTPMPAK(IP0J,ILEV,NTRAC)
+      COMMON /PAK/ XTPPPAK(IP0J,ILEV,NTRAC)
+      COMMON /PAK/ XTPVPAK(IP0J,ILEV,NTRAC)
+
+#endif
+#if defined xtraconv
+C
+C     * XTRACONV DEFINED
+C
+      COMMON /PAK/ BCDPAK (IP0J)
+      COMMON /PAK/ BCSPAK (IP0J)
+      COMMON /PAK/ CAPEPAK(IP0J)
+      COMMON /PAK/ CDCBPAK(IP0J)
+      COMMON /PAK/ CINHPAK(IP0J)
+      COMMON /PAK/ CSCBPAK(IP0J)
+      COMMON /PAK/ DMCPAK (IP0J,ILEV)
+      COMMON /PAK/ DMCDPAK(IP0J,ILEV)
+      COMMON /PAK/ DMCUPAK(IP0J,ILEV)
+      COMMON /PAK/ SMCPAK (IP0J,ILEV)
+      COMMON /PAK/ TCDPAK (IP0J)
+      COMMON /PAK/ TCSPAK (IP0J)
+#endif
+#if defined xtrachem
+      REAL NOXDPAK
+C
+      COMMON /PAK/ DD4PAK (IP0J)
+      COMMON /PAK/ DOX4PAK(IP0J)
+      COMMON /PAK/ DOXDPAK(IP0J)
+      COMMON /PAK/ ESDPAK (IP0J)
+      COMMON /PAK/ ESFSPAK(IP0J)
+      COMMON /PAK/ EAISPAK(IP0J)
+      COMMON /PAK/ ESTSPAK(IP0J)
+      COMMON /PAK/ EFISPAK(IP0J)
+      COMMON /PAK/ ESFBPAK(IP0J)
+      COMMON /PAK/ EAIBPAK(IP0J)
+      COMMON /PAK/ ESTBPAK(IP0J)
+      COMMON /PAK/ EFIBPAK(IP0J)
+      COMMON /PAK/ ESFOPAK(IP0J)
+      COMMON /PAK/ EAIOPAK(IP0J)
+      COMMON /PAK/ ESTOPAK(IP0J)
+      COMMON /PAK/ EFIOPAK(IP0J)
+      COMMON /PAK/ EDSLPAK(IP0J)
+      COMMON /PAK/ EDSOPAK(IP0J)
+      COMMON /PAK/ ESVCPAK(IP0J)
+      COMMON /PAK/ ESVEPAK(IP0J)
+      COMMON /PAK/ NOXDPAK(IP0J)
+      COMMON /PAK/ WDD4PAK(IP0J)
+      COMMON /PAK/ WDL4PAK(IP0J)
+      COMMON /PAK/ WDS4PAK(IP0J)
+#ifndef pla
+      COMMON /PAK/ DDDPAK (IP0J)
+      COMMON /PAK/ DDBPAK (IP0J)
+      COMMON /PAK/ DDOPAK (IP0J)
+      COMMON /PAK/ DDSPAK (IP0J)
+      COMMON /PAK/ WDLDPAK(IP0J)
+      COMMON /PAK/ WDLBPAK(IP0J)
+      COMMON /PAK/ WDLOPAK(IP0J)
+      COMMON /PAK/ WDLSPAK(IP0J)
+      COMMON /PAK/ WDDDPAK(IP0J)
+      COMMON /PAK/ WDDBPAK(IP0J)
+      COMMON /PAK/ WDDOPAK(IP0J)
+      COMMON /PAK/ WDDSPAK(IP0J)
+      COMMON /PAK/ WDSDPAK(IP0J)
+      COMMON /PAK/ WDSBPAK(IP0J)
+      COMMON /PAK/ WDSOPAK(IP0J)
+      COMMON /PAK/ WDSSPAK(IP0J)
+      COMMON /PAK/ DD6PAK (IP0J)
+      COMMON /PAK/ PHDPAK (IP0J,ILEV)
+      COMMON /PAK/ PHLPAK (IP0J,ILEV)
+      COMMON /PAK/ PHSPAK (IP0J,ILEV)
+      COMMON /PAK/ SDHPPAK(IP0J)
+      COMMON /PAK/ SDO3PAK(IP0J)
+      COMMON /PAK/ SLHPPAK(IP0J)
+      COMMON /PAK/ SLO3PAK(IP0J)
+      COMMON /PAK/ SSHPPAK(IP0J)
+      COMMON /PAK/ SSO3PAK(IP0J)
+      COMMON /PAK/ WDD6PAK(IP0J)
+      COMMON /PAK/ WDL6PAK(IP0J)
+      COMMON /PAK/ WDS6PAK(IP0J)
+#endif
+#endif
+#if defined (pla)
+      COMMON /PAK/ SSLDPAK (IP0J,ILEV)
+      COMMON /PAK/ RESSPAK (IP0J,ILEV)
+      COMMON /PAK/ VESSPAK (IP0J,ILEV)
+      COMMON /PAK/ DSLDPAK (IP0J,ILEV)
+      COMMON /PAK/ REDSPAK (IP0J,ILEV)
+      COMMON /PAK/ VEDSPAK (IP0J,ILEV)
+      COMMON /PAK/ BCLDPAK (IP0J,ILEV)
+      COMMON /PAK/ REBCPAK (IP0J,ILEV)
+      COMMON /PAK/ VEBCPAK (IP0J,ILEV)
+      COMMON /PAK/ OCLDPAK (IP0J,ILEV)
+      COMMON /PAK/ REOCPAK (IP0J,ILEV)
+      COMMON /PAK/ VEOCPAK (IP0J,ILEV)
+      COMMON /PAK/ AMLDPAK (IP0J,ILEV)
+      COMMON /PAK/ REAMPAK (IP0J,ILEV)
+      COMMON /PAK/ VEAMPAK (IP0J,ILEV)
+      COMMON /PAK/ FR1PAK  (IP0J,ILEV)
+      COMMON /PAK/ FR2PAK  (IP0J,ILEV)
+      COMMON /PAK/ ZCDNPAK (IP0J,ILEV)
+      COMMON /PAK/ BCICPAK (IP0J,ILEV)
+      COMMON /PAK/ OEDNPAK (IP0J,ILEV,KEXTT)
+      COMMON /PAK/ OERCPAK (IP0J,ILEV,KEXTT)
+      COMMON /PAK/ OIDNPAK (IP0J,ILEV)
+      COMMON /PAK/ OIRCPAK (IP0J,ILEV)
+      COMMON /PAK/ SVVBPAK (IP0J,ILEV)
+      COMMON /PAK/ PSVVPAK (IP0J,ILEV)
+      COMMON /PAK/ SVMBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ SVCBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ PNVBPAK (IP0J,ILEV,ISAINTT)
+      COMMON /PAK/ PNMBPAK (IP0J,ILEV,ISAINTT,NRMFLD)
+      COMMON /PAK/ PNCBPAK (IP0J,ILEV,ISAINTT,NRMFLD)
+      COMMON /PAK/ PSVBPAK (IP0J,ILEV,ISAINTT,KINTT)
+      COMMON /PAK/ PSMBPAK (IP0J,ILEV,ISAINTT,KINTT,NRMFLD)
+      COMMON /PAK/ PSCBPAK (IP0J,ILEV,ISAINTT,KINTT,NRMFLD)
+      COMMON /PAK/ QNVBPAK (IP0J,ILEV,ISAINTT)
+      COMMON /PAK/ QNMBPAK (IP0J,ILEV,ISAINTT,NRMFLD)
+      COMMON /PAK/ QNCBPAK (IP0J,ILEV,ISAINTT,NRMFLD)
+      COMMON /PAK/ QSVBPAK (IP0J,ILEV,ISAINTT,KINTT)
+      COMMON /PAK/ QSMBPAK (IP0J,ILEV,ISAINTT,KINTT,NRMFLD)
+      COMMON /PAK/ QSCBPAK (IP0J,ILEV,ISAINTT,KINTT,NRMFLD)
+      COMMON /PAK/ QGVBPAK (IP0J,ILEV)
+      COMMON /PAK/ QGMBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ QGCBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ QDVBPAK (IP0J,ILEV)
+      COMMON /PAK/ QDMBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ QDCBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ ONVBPAK (IP0J,ILEV,ISAINTT)
+      COMMON /PAK/ ONMBPAK (IP0J,ILEV,ISAINTT,NRMFLD)
+      COMMON /PAK/ ONCBPAK (IP0J,ILEV,ISAINTT,NRMFLD)
+      COMMON /PAK/ OSVBPAK (IP0J,ILEV,ISAINTT,KINTT)
+      COMMON /PAK/ OSMBPAK (IP0J,ILEV,ISAINTT,KINTT,NRMFLD)
+      COMMON /PAK/ OSCBPAK (IP0J,ILEV,ISAINTT,KINTT,NRMFLD)
+      COMMON /PAK/ OGVBPAK (IP0J,ILEV)
+      COMMON /PAK/ OGMBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ OGCBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ DEVBPAK (IP0J,ILEV,KEXTT)
+      COMMON /PAK/ PDEVPAK (IP0J,ILEV,KEXTT)
+      COMMON /PAK/ DEMBPAK (IP0J,ILEV,KEXTT,NRMFLD)
+      COMMON /PAK/ DECBPAK (IP0J,ILEV,KEXTT,NRMFLD)
+      COMMON /PAK/ DIVBPAK (IP0J,ILEV)
+      COMMON /PAK/ PDIVPAK (IP0J,ILEV)
+      COMMON /PAK/ DIMBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ DICBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ REVBPAK (IP0J,ILEV,KEXTT)
+      COMMON /PAK/ PREVPAK (IP0J,ILEV,KEXTT)
+      COMMON /PAK/ REMBPAK (IP0J,ILEV,KEXTT,NRMFLD)
+      COMMON /PAK/ RECBPAK (IP0J,ILEV,KEXTT,NRMFLD)
+      COMMON /PAK/ RIVBPAK (IP0J,ILEV)
+      COMMON /PAK/ PRIVPAK (IP0J,ILEV)
+      COMMON /PAK/ RIMBPAK (IP0J,ILEV,NRMFLD)
+      COMMON /PAK/ RICBPAK (IP0J,ILEV,NRMFLD)
+#if defined (xtrapla1)
+      COMMON /PAK/ SNCNPAK (IP0J,ILEV)
+      COMMON /PAK/ SSUNPAK (IP0J,ILEV)
+      COMMON /PAK/ SCNDPAK (IP0J,ILEV)
+      COMMON /PAK/ SGSPPAK (IP0J,ILEV)
+      COMMON /PAK/ CCNPAK  (IP0J,ILEV)
+      COMMON /PAK/ CC02PAK (IP0J,ILEV)
+      COMMON /PAK/ CC04PAK (IP0J,ILEV)
+      COMMON /PAK/ CC08PAK (IP0J,ILEV)
+      COMMON /PAK/ CC16PAK (IP0J,ILEV)
+      COMMON /PAK/ CCNEPAK (IP0J,ILEV)
+      COMMON /PAK/ RCRIPAK (IP0J,ILEV)
+      COMMON /PAK/ SUPSPAK (IP0J,ILEV)
+      COMMON /PAK/ HENRPAK (IP0J,ILEV)
+      COMMON /PAK/ O3FRPAK (IP0J,ILEV)
+      COMMON /PAK/ WPARPAK (IP0J,ILEV)
+      COMMON /PAK/ VNCNPAK (IP0J)
+      COMMON /PAK/ VASNPAK (IP0J)
+      COMMON /PAK/ VSCDPAK (IP0J)
+      COMMON /PAK/ VGSPPAK (IP0J)
+      COMMON /PAK/ VOAEPAK (IP0J)
+      COMMON /PAK/ VBCEPAK (IP0J)
+      COMMON /PAK/ VASEPAK (IP0J)
+      COMMON /PAK/ VMDEPAK (IP0J)
+      COMMON /PAK/ VSSEPAK (IP0J)
+      COMMON /PAK/ VOAWPAK (IP0J)
+      COMMON /PAK/ VBCWPAK (IP0J)
+      COMMON /PAK/ VASWPAK (IP0J)
+      COMMON /PAK/ VMDWPAK (IP0J)
+      COMMON /PAK/ VSSWPAK (IP0J)
+      COMMON /PAK/ VOADPAK (IP0J)
+      COMMON /PAK/ VBCDPAK (IP0J)
+      COMMON /PAK/ VASDPAK (IP0J)
+      COMMON /PAK/ VMDDPAK (IP0J)
+      COMMON /PAK/ VSSDPAK (IP0J)
+      COMMON /PAK/ VOAGPAK (IP0J)
+      COMMON /PAK/ VBCGPAK (IP0J)
+      COMMON /PAK/ VASGPAK (IP0J)
+      COMMON /PAK/ VMDGPAK (IP0J)
+      COMMON /PAK/ VSSGPAK (IP0J)
+      COMMON /PAK/ VOACPAK (IP0J)
+      COMMON /PAK/ VBCCPAK (IP0J)
+      COMMON /PAK/ VASCPAK (IP0J)
+      COMMON /PAK/ VMDCPAK (IP0J)
+      COMMON /PAK/ VSSCPAK (IP0J)
+      COMMON /PAK/ VASIPAK (IP0J)
+      COMMON /PAK/ VAS1PAK (IP0J)
+      COMMON /PAK/ VAS2PAK (IP0J)
+      COMMON /PAK/ VAS3PAK (IP0J)
+      COMMON /PAK/ VCCNPAK (IP0J)
+      COMMON /PAK/ VCNEPAK (IP0J)
+#endif
+#if defined (xtrapla2)
+      COMMON /PAK/ CORNPAK (IP0J,ILEV)
+      COMMON /PAK/ CORMPAK (IP0J,ILEV)
+      COMMON /PAK/ RSN1PAK (IP0J,ILEV)
+      COMMON /PAK/ RSM1PAK (IP0J,ILEV)
+      COMMON /PAK/ RSN2PAK (IP0J,ILEV)
+      COMMON /PAK/ RSM2PAK (IP0J,ILEV)
+      COMMON /PAK/ RSN3PAK (IP0J,ILEV)
+      COMMON /PAK/ RSM3PAK (IP0J,ILEV)
+      COMMON /PAK/ SDNUPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SDMAPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SDACPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SDCOPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SSSNPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SMDNPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SIANPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SSSMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SMDMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SEWMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SSUMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SOCMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SBCMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SIWMPAK (IP0J,ILEV,ISDNUM)
+      COMMON /PAK/ SDVLPAK (IP0J,ISDIAG)
+      COMMON /PAK/ VRN1PAK (IP0J)
+      COMMON /PAK/ VRM1PAK (IP0J)
+      COMMON /PAK/ VRN2PAK (IP0J)
+      COMMON /PAK/ VRM2PAK (IP0J)
+      COMMON /PAK/ VRN3PAK (IP0J)
+      COMMON /PAK/ VRM3PAK (IP0J)
+      COMMON /PAK/ DEFAPAK(IP0J)
+      COMMON /PAK/ DEFCPAK(IP0J)
+      COMMON /PAK/ DMACPAK(IP0J,ISDUST)
+      COMMON /PAK/ DMCOPAK(IP0J,ISDUST)
+      COMMON /PAK/ DNACPAK(IP0J,ISDUST)
+      COMMON /PAK/ DNCOPAK(IP0J,ISDUST)
+      COMMON /PAK/ DEFXPAK(IP0J,ISDIAG)
+      COMMON /PAK/ DEFNPAK(IP0J,ISDIAG)
+      COMMON /PAK/ TNSSPAK(IP0J)
+      COMMON /PAK/ TNMDPAK(IP0J)
+      COMMON /PAK/ TNIAPAK(IP0J)
+      COMMON /PAK/ TMSSPAK(IP0J)
+      COMMON /PAK/ TMMDPAK(IP0J)
+      COMMON /PAK/ TMOCPAK(IP0J)
+      COMMON /PAK/ TMBCPAK(IP0J)
+      COMMON /PAK/ TMSPPAK(IP0J)
+      COMMON /PAK/ SNSSPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SNMDPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SNIAPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SMSSPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SMMDPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SMOCPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SMBCPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SMSPPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SIWHPAK(IP0J,ISDNUM)
+      COMMON /PAK/ SEWHPAK(IP0J,ISDNUM)
+#endif
+#endif
+#if defined xtrals
+      REAL MLTIPAK,MLTSPAK
+      COMMON /PAK/ AGGPAK (IP0J,ILEV)
+      COMMON /PAK/ AUTPAK (IP0J,ILEV)
+      COMMON /PAK/ CNDPAK (IP0J,ILEV)
+      COMMON /PAK/ DEPPAK (IP0J,ILEV)
+      COMMON /PAK/ EVPPAK (IP0J,ILEV)
+      COMMON /PAK/ FRHPAK (IP0J,ILEV)
+      COMMON /PAK/ FRKPAK (IP0J,ILEV)
+      COMMON /PAK/ FRSPAK (IP0J,ILEV)
+      COMMON /PAK/ MLTIPAK(IP0J,ILEV)
+      COMMON /PAK/ MLTSPAK(IP0J,ILEV)
+      COMMON /PAK/ RACLPAK(IP0J,ILEV)
+      COMMON /PAK/ RAINPAK(IP0J,ILEV)
+      COMMON /PAK/ SACIPAK(IP0J,ILEV)
+      COMMON /PAK/ SACLPAK(IP0J,ILEV)
+      COMMON /PAK/ SNOWPAK(IP0J,ILEV)
+      COMMON /PAK/ SUBPAK (IP0J,ILEV)
+       COMMON /PAK/ SEDIPAK(IP0J,ILEV)
+       COMMON /PAK/ RLIQPAK(IP0J,ILEV)
+       COMMON /PAK/ RICEPAK(IP0J,ILEV)
+       COMMON /PAK/ RLNCPAK(IP0J,ILEV)
+       COMMON /PAK/ CLIQPAK(IP0J,ILEV)
+       COMMON /PAK/ CICEPAK(IP0J,ILEV)
+
+       COMMON /PAK/ RLIQPAL(IP0J,ILEV)
+       COMMON /PAK/ RICEPAL(IP0J,ILEV)
+       COMMON /PAK/ RLNCPAL(IP0J,ILEV)
+       COMMON /PAK/ CLIQPAL(IP0J,ILEV)
+       COMMON /PAK/ CICEPAL(IP0J,ILEV)
+ 
+C
+      COMMON /PAK/ VAGGPAK(IP0J)
+      COMMON /PAK/ VAUTPAK(IP0J)
+      COMMON /PAK/ VCNDPAK(IP0J)
+      COMMON /PAK/ VDEPPAK(IP0J)
+      COMMON /PAK/ VEVPPAK(IP0J)
+      COMMON /PAK/ VFRHPAK(IP0J)
+      COMMON /PAK/ VFRKPAK(IP0J)
+      COMMON /PAK/ VFRSPAK(IP0J)
+      COMMON /PAK/ VMLIPAK(IP0J)
+      COMMON /PAK/ VMLSPAK(IP0J)
+      COMMON /PAK/ VRCLPAK(IP0J)
+      COMMON /PAK/ VSCIPAK(IP0J)
+      COMMON /PAK/ VSCLPAK(IP0J)
+      COMMON /PAK/ VSUBPAK(IP0J)
+       COMMON /PAK/ VSEDIPAK(IP0J)
+       COMMON /PAK/ RELIQPAK(IP0J)
+       COMMON /PAK/ REICEPAK(IP0J)
+       COMMON /PAK/ CLDLIQPAK(IP0J)
+       COMMON /PAK/ CLDICEPAK(IP0J)
+       COMMON /PAK/ CTLNCPAK(IP0J)
+       COMMON /PAK/ CLLNCPAK(IP0J)
+
+       COMMON /PAK/ RELIQPAL(IP0J)
+       COMMON /PAK/ REICEPAL(IP0J)
+       COMMON /PAK/ CLDLIQPAL(IP0J)
+       COMMON /PAK/ CLDICEPAL(IP0J)
+       COMMON /PAK/ CTLNCPAL(IP0J)
+       COMMON /PAK/ CLLNCPAL(IP0J)
+#endif
+#if defined use_cosp
+! COSP INPUT
+      COMMON /PAK/ RMIXPAK(IP0J,ILEV)
+      COMMON /PAK/ SMIXPAK(IP0J,ILEV)
+      COMMON /PAK/ RREFPAK(IP0J,ILEV)
+      COMMON /PAK/ SREFPAK(IP0J,ILEV)
+#endif
+#if defined (aodpth)
+C
+C     EXxx: EXTINCTION 
+C     ODxx: OPTICAL DEPTH 
+C     OFxx: FINE MODE OPTICAL DEPTH (BULK), OF06: ANGSTROM COEFFICIENT (PLA)
+C     ABxx: ABSORPTION
+C
+C     xxBx: AT BAND 1
+C     xxSx: AT 550 NM
+C
+C     xxx1: SO4, 
+C     xxx2: SS, 
+C     xxx3: DU, 
+C     xxx4: BC, 
+C     xxx5: POM
+C     xxxT: TOTAL
+C
+      COMMON /PAK/ EXB1PAK(IP0J) 
+      COMMON /PAK/ EXB2PAK(IP0J) 
+      COMMON /PAK/ EXB3PAK(IP0J) 
+      COMMON /PAK/ EXB4PAK(IP0J)
+      COMMON /PAK/ EXB5PAK(IP0J)
+      COMMON /PAK/ EXBTPAK(IP0J)
+      COMMON /PAK/ ODB1PAK(IP0J) 
+      COMMON /PAK/ ODB2PAK(IP0J) 
+      COMMON /PAK/ ODB3PAK(IP0J) 
+      COMMON /PAK/ ODB4PAK(IP0J)
+      COMMON /PAK/ ODB5PAK(IP0J)
+      COMMON /PAK/ ODBTPAK(IP0J)
+      COMMON /PAK/ ODBVPAK(IP0J)
+      COMMON /PAK/ OFB1PAK(IP0J) 
+      COMMON /PAK/ OFB2PAK(IP0J) 
+      COMMON /PAK/ OFB3PAK(IP0J) 
+      COMMON /PAK/ OFB4PAK(IP0J)
+      COMMON /PAK/ OFB5PAK(IP0J)
+      COMMON /PAK/ OFBTPAK(IP0J)
+      COMMON /PAK/ ABB1PAK(IP0J) 
+      COMMON /PAK/ ABB2PAK(IP0J) 
+      COMMON /PAK/ ABB3PAK(IP0J) 
+      COMMON /PAK/ ABB4PAK(IP0J)
+      COMMON /PAK/ ABB5PAK(IP0J)
+      COMMON /PAK/ ABBTPAK(IP0J) 
+C
+      COMMON /PAK/ EXB1PAL(IP0J) 
+      COMMON /PAK/ EXB2PAL(IP0J) 
+      COMMON /PAK/ EXB3PAL(IP0J) 
+      COMMON /PAK/ EXB4PAL(IP0J)
+      COMMON /PAK/ EXB5PAL(IP0J) 
+      COMMON /PAK/ EXBTPAL(IP0J) 
+      COMMON /PAK/ ODB1PAL(IP0J) 
+      COMMON /PAK/ ODB2PAL(IP0J) 
+      COMMON /PAK/ ODB3PAL(IP0J) 
+      COMMON /PAK/ ODB4PAL(IP0J)
+      COMMON /PAK/ ODB5PAL(IP0J)
+      COMMON /PAK/ ODBTPAL(IP0J)
+      COMMON /PAK/ ODBVPAL(IP0J)
+      COMMON /PAK/ OFB1PAL(IP0J) 
+      COMMON /PAK/ OFB2PAL(IP0J) 
+      COMMON /PAK/ OFB3PAL(IP0J) 
+      COMMON /PAK/ OFB4PAL(IP0J)
+      COMMON /PAK/ OFB5PAL(IP0J)
+      COMMON /PAK/ OFBTPAL(IP0J)
+      COMMON /PAK/ ABB1PAL(IP0J) 
+      COMMON /PAK/ ABB2PAL(IP0J) 
+      COMMON /PAK/ ABB3PAL(IP0J) 
+      COMMON /PAK/ ABB4PAL(IP0J)
+      COMMON /PAK/ ABB5PAL(IP0J)
+      COMMON /PAK/ ABBTPAL(IP0J) 
+C
+      COMMON /PAK/ EXS1PAK(IP0J) 
+      COMMON /PAK/ EXS2PAK(IP0J) 
+      COMMON /PAK/ EXS3PAK(IP0J) 
+      COMMON /PAK/ EXS4PAK(IP0J)
+      COMMON /PAK/ EXS5PAK(IP0J)
+      COMMON /PAK/ EXSTPAK(IP0J)
+      COMMON /PAK/ ODS1PAK(IP0J) 
+      COMMON /PAK/ ODS2PAK(IP0J) 
+      COMMON /PAK/ ODS3PAK(IP0J) 
+      COMMON /PAK/ ODS4PAK(IP0J)
+      COMMON /PAK/ ODS5PAK(IP0J)
+      COMMON /PAK/ ODSTPAK(IP0J)
+      COMMON /PAK/ ODSVPAK(IP0J)
+      COMMON /PAK/ OFS1PAK(IP0J) 
+      COMMON /PAK/ OFS2PAK(IP0J) 
+      COMMON /PAK/ OFS3PAK(IP0J) 
+      COMMON /PAK/ OFS4PAK(IP0J)
+      COMMON /PAK/ OFS5PAK(IP0J)
+      COMMON /PAK/ OFSTPAK(IP0J) 
+      COMMON /PAK/ ABS1PAK(IP0J) 
+      COMMON /PAK/ ABS2PAK(IP0J) 
+      COMMON /PAK/ ABS3PAK(IP0J) 
+      COMMON /PAK/ ABS4PAK(IP0J)
+      COMMON /PAK/ ABS5PAK(IP0J)
+      COMMON /PAK/ ABSTPAK(IP0J) 
+C
+      COMMON /PAK/ EXS1PAL(IP0J) 
+      COMMON /PAK/ EXS2PAL(IP0J) 
+      COMMON /PAK/ EXS3PAL(IP0J) 
+      COMMON /PAK/ EXS4PAL(IP0J)
+      COMMON /PAK/ EXS5PAL(IP0J)
+      COMMON /PAK/ EXSTPAL(IP0J)
+      COMMON /PAK/ ODS1PAL(IP0J) 
+      COMMON /PAK/ ODS2PAL(IP0J) 
+      COMMON /PAK/ ODS3PAL(IP0J) 
+      COMMON /PAK/ ODS4PAL(IP0J)
+      COMMON /PAK/ ODS5PAL(IP0J)
+      COMMON /PAK/ ODSTPAL(IP0J)
+      COMMON /PAK/ ODSVPAL(IP0J)
+      COMMON /PAK/ OFS1PAL(IP0J) 
+      COMMON /PAK/ OFS2PAL(IP0J) 
+      COMMON /PAK/ OFS3PAL(IP0J) 
+      COMMON /PAK/ OFS4PAL(IP0J)
+      COMMON /PAK/ OFS5PAL(IP0J)
+      COMMON /PAK/ OFSTPAL(IP0J) 
+      COMMON /PAK/ ABS1PAL(IP0J) 
+      COMMON /PAK/ ABS2PAL(IP0J) 
+      COMMON /PAK/ ABS3PAL(IP0J) 
+      COMMON /PAK/ ABS4PAL(IP0J)
+      COMMON /PAK/ ABS5PAL(IP0J)
+      COMMON /PAK/ ABSTPAL(IP0J) 
+C
+#endif
+#if defined x01
+      COMMON /PAK/ X01PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x02
+      COMMON /PAK/ X02PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x03
+      COMMON /PAK/ X03PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x04
+      COMMON /PAK/ X04PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x05
+      COMMON /PAK/ X05PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x06
+      COMMON /PAK/ X06PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x07
+      COMMON /PAK/ X07PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x08
+      COMMON /PAK/ X08PAK (IP0J,ILEV,NTRAC)
+#endif
+#if defined x09
+      COMMON /PAK/ X09PAK (IP0J,ILEV,NTRAC)
+#endif

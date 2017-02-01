@@ -1,0 +1,233 @@
+      SUBROUTINE OZON14(OZ, O3TOP, OZZXJ, PRESSG, SHTJ, SHJ,
+     1                  LEVOZ, LEV, IL1, IL2, ILG, ILAT, JL, IOZTYP)
+  
+C     * THIS ROUTINE INTERPOLATES THE INPUT OZONE VOLUME MIXING RATIO
+C     * FOR THE CURRENT LATITUDE (OZZXJ CORRESPONDING TO PREF GRID) TO
+C     * THE LOCAL PRESSURE GRID. 
+
+C     * MAY 13/2011 - M.LAZARE.      NEW VERSION FOR GCM16:
+C     *                              - UPDATED TO ADD IOZTYP=5 FOR COMBINED
+C     *                                RANDEL/CMAM OZONE.
+C     * JUL 21/2009 - M.LAZARE.      PREVIOUS VERSION OZON13 FOR GCM15I:
+C     *                              - REVISE CALCULATION OF OZONE ABOVE
+C     *                                MODEL TOP ("O3TOP") TO HANDLE
+C     *                                CASE WHERE OZONE DATA DOESN'T
+C     *                                EXIST ABOVE MODEL TOP (IE RANDEL). 
+C     *                              - BUGFIX WHEN PLOC>PREF(LEVOZ).
+C     *                              - UPDATED TO ADD IOZTYP=4 FOR RANDEL
+C     *                                OZONE.
+C     * JAN 31/2007 - M.LAZARE.      PREVIOUS VERSION OZON12 FOR GCM15G/H.
+C     *                              UPDATED TO ADD IOZTYP=3 FOR FORTUIN
+C     *                              AND KELDER (WITH HALOE ABOVE 
+C     *                              0.3 MBS).
+C     * MAY 22/2006 - M.LAZARE.      NEW VERSION FOR GCM15F:
+C     *                              - WORK ARRAYS NOW LOCAL.
+C     * MAY 18/2002. - M.LAZARE, J.LI. PREVIOUS VERSION OZON11 FOR GCM15C->GCM15E.
+C     *                                CALCULATES NEW OUTPUT ARRAY "O3TOP",
+C     *                                REPRESENTING CUMULATIVE OZONE IN
+C     *                                THE MOON LAYER, USED IN ATTENUATING
+C     *                                SOLAR BEAM BEFORE REACHING FIRST
+C     *                                MODEL LAYER IN NEW RADIATION.
+
+      IMPLICIT REAL   (A-H,O-Z),
+     +INTEGER (I-N)
+  
+C     * OUTPUT ARRAY...
+
+      REAL   OZ(ILG,LEV), O3TOP(ILG)
+  
+C     * INPUT ARRAYS... 
+
+      REAL   OZZXJ(ILG,LEVOZ), PRESSG(ILG) 
+      REAL   SHTJ(ILG,LEV), SHJ(ILG,LEV-1)  
+      INTEGER JL(ILG)
+
+C     * LOCAL ARRAY... 
+  
+      REAL   PREF(200), PREF1(37), PREF2(59), PREF3(28), PREF4(24),
+     1       PREF5(45)
+C  
+C     * INTERNAL WORK SPACE. 
+C
+      REAL  ,  DIMENSION(ILG)   :: X,XM,Y,YM,PLOC,RIS
+      REAL  ,  DIMENSION(LEVOZ) :: OREF
+C
+C     * PRESSURE LEVELS OF INPUT OZZX FIELD USED FOR INTERPOLATION.
+C
+      DATA PREF1 /.3, .4, .5, .7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 
+     1     7.0, 10., 15., 20., 30., 40., 50., 70., 100., 150.,
+     2     200., 300., 400., 500., 700., 1000., 1500., 2000., 
+     3     3100., 4400., 8800., 17600., 26000., 37800., 53700., 
+     4     75000., 101325./ 
+C
+      DATA PREF2/  
+     * 2.84191E+01, 3.25350E+01, 3.71936E+01, 4.24615E+01, 4.84153E+01,
+     * 5.51432E+01, 6.27490E+01, 7.13542E+01, 8.11039E+01, 9.21699E+01,
+     * 1.04757E+02, 1.19108E+02, 1.35511E+02, 1.54305E+02, 1.75891E+02,
+     * 2.00739E+02, 2.29403E+02, 2.62529E+02, 3.00884E+02, 3.45369E+02,
+     * 3.97050E+02, 4.57190E+02, 5.27278E+02, 6.09073E+02, 7.04636E+02,
+     * 8.16371E+02, 9.47075E+02, 1.10000E+03, 1.27894E+03, 1.48832E+03,
+     * 1.73342E+03, 2.02039E+03, 2.35659E+03, 2.75066E+03, 3.21283E+03,
+     * 3.75509E+03, 4.39150E+03, 5.13840E+03, 6.01483E+03, 7.04289E+03,
+     * 8.24830E+03, 9.66096E+03, 1.13155E+04, 1.32514E+04, 1.55122E+04,
+     * 1.81445E+04, 2.11947E+04, 2.47079E+04, 2.87273E+04, 3.32956E+04,
+     * 3.84573E+04, 4.42610E+04, 5.07601E+04, 5.80132E+04, 6.60837E+04, 
+     * 7.50393E+04, 8.49521E+04, 9.58981E+04, 1.00369E+05            /
+C
+      DATA PREF3/  
+     &     1.,     1.5,     2.2,     3.2,     4.6,     6.8,      10.,  
+     &    15.,     20.,     30.,     50.,    100.,    200.,     300.,
+     &   500.,    700.,   1000.,   2000.,   3000.,   5000.,    7000.,  
+     & 10000.,  15000.,  20000.,  30000.,  50000.,  70000.,  100000.  /
+C
+      DATA PREF4/
+     &   100.,    150.,    200.,    300.,    500.,    700.,    1000.,
+     &  1500.,   2000.,   3000.,   5000.,   7000.,   8000.,   10000.,  
+     & 15000.,  20000.,  25000.,  30000.,  40000.,  50000.,   60000.,  
+     & 70000.,  85000., 100000.                                     / 
+C
+      DATA PREF5/
+     &     0.10,    0.15,    0.20,    0.30,    0.40,
+     &     0.50,    0.70,    1.00,    1.50,    2.00,
+     &     3.00,    4.00,    5.00,    7.00,    10.0,
+     &     15.0,    20.0,    30.0,    40.0,    50.0,
+     &     70.0,    100.,    150.,    200.,    300., 
+     &     500.,    700.,   1000.,   1500.,   2000.,
+     &    3000.,   5000.,   7000.,   8000.,  10000.,  
+     &   15000.,  20000.,  25000.,  30000.,  40000.,
+     &   50000.,  60000.,  70000.,  85000., 100000.                / 
+C----------------------------------------------------------------------
+C
+C     * DEFINE WORKING PRESSURE LEVEL REFERENCE VERTICAL GRID, BASED ON
+C     * CHOICE OF IOZTYP.
+C
+      IF(IOZTYP.EQ.1)    THEN
+        IF(LEVOZ.NE.37) THEN
+          PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
+          CALL XIT('OZON14',-1)
+        ENDIF
+C
+        DO 100 K=1,37
+          PREF(K)=PREF1(K)
+  100   CONTINUE
+      ELSE IF(IOZTYP.EQ.2) THEN
+        IF(LEVOZ.NE.59) THEN
+          PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
+          CALL XIT('OZON14',-2)
+        ENDIF
+C
+        DO 110 K=1,59
+          PREF(K)=PREF2(K)
+  110   CONTINUE
+      ELSE IF(IOZTYP.EQ.3) THEN
+        IF(LEVOZ.NE.28) THEN
+          PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
+          CALL XIT('OZON14',-3)
+        ENDIF
+C
+        DO 115 K=1,28
+          PREF(K)=PREF3(K)
+  115   CONTINUE
+      ELSE IF(IOZTYP.EQ.4) THEN
+        IF(LEVOZ.NE.24) THEN
+          PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
+          CALL XIT('OZON14',-4)
+        ENDIF
+C
+        DO 118 K=1,24
+          PREF(K)=PREF4(K)
+  118   CONTINUE
+      ELSE IF(IOZTYP.EQ.5) THEN
+        IF(LEVOZ.NE.45) THEN
+          PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
+          CALL XIT('OZON14',-5)
+        ENDIF
+C
+        DO 119 K=1,45
+          PREF(K)=PREF5(K)
+  119   CONTINUE
+      ELSE
+        CALL XIT('OZON14',-6)
+      ENDIF
+C
+C     * LOCATE INDICES FOR INTERPOLATION AT FULL PRESSURE LEVELS. 
+C
+      LSTART = 1
+      DO 180 L = 1, LEV 
+          DO 120 I = IL1, IL2 
+              RIS(I) = 0.
+  120     CONTINUE
+  
+          DO 140 K = LSTART, LEVOZ
+              DO 130 I = IL1, IL2
+                 IF (L.EQ.1) THEN
+                    PLOC(I)=0.5*SHTJ(I,1)*PRESSG(I)
+                 ELSE
+                    PLOC(I)=SHJ(I,L-1)*PRESSG(I)
+                 ENDIF
+
+                 IF ( PREF(1).GE.PLOC(I).AND.RIS(I).EQ.0.) THEN
+                    RIS(I)=1.
+                    X  (I)=PREF(2)
+                    XM (I)=PREF(1)
+                    Y  (I)=OZZXJ(I,1)
+                    YM (I)=OZZXJ(I,1)
+                 ENDIF
+                 IF ( PREF(K).GE.PLOC(I).AND.RIS(I).EQ.0. )THEN
+                    RIS(I)=REAL(K)
+                    X  (I)=PREF(K)
+                    XM (I)=PREF(K-1)
+                    Y  (I)=OZZXJ(I,K)
+                    YM (I)=OZZXJ(I,K-1)
+                 ENDIF    
+                 IF ( PREF(LEVOZ).LE.PLOC(I).AND.RIS(I).EQ.0. ) THEN
+                    RIS(I)=REAL(LEVOZ)
+                    X  (I)=PREF(LEVOZ)
+                    XM (I)=PREF(LEVOZ-1)
+                    Y  (I)=OZZXJ(I,LEVOZ)
+                    YM (I)=OZZXJ(I,LEVOZ)
+                 ENDIF
+  130         CONTINUE
+  140     CONTINUE
+C  
+C         * LINEAR INTERPOLATION (VOLUME MIXING RATIO)
+C
+          LSTART=LEVOZ 
+          DO 160 I=IL1,IL2
+              LSTART = MIN(LSTART, NINT(RIS(I)))
+              SLOPE   = (Y(I) - YM(I)) / (X(I) - XM(I)) 
+              TERCEP  = YM(I) - SLOPE * XM(I) 
+              OZ(I,L) = 48. / 28.97 * (SLOPE * PLOC(I) + TERCEP)
+  160     CONTINUE
+  180 CONTINUE
+C
+C     * CALCULATING THE O3 AVERAGED MIXING RATIO ABOVE MODEL TOP LAYER
+C
+      DO 220 I = IL1, IL2
+        PTOP = SHTJ(I,1) * PRESSG(I)
+C
+        IF(PREF(1) .LE. PTOP)                                       THEN
+          DO 210 K = 1, LEVOZ
+            IF(PREF(K) .LE. PTOP)                                 THEN
+              IF(K .EQ. 1)                                   THEN
+                O3MOON =  OZZXJ(I,K) * PREF(K)
+              ELSE  
+                O3MOON =  O3MOON + 0.5 * (OZZXJ(I,K-1) + 
+     1                    OZZXJ(I,K)) * (PREF(K) - PREF(K-1))
+              ENDIF
+              DP       =  PREF(K)
+            ENDIF
+            O3TOP(I)   = 48. / 28.97 * O3MOON / DP
+  210     CONTINUE
+        ELSE
+C
+C         * ASSUMED LINEAR INTERPOLATION TO SMALL REPRESENTATIVE VALUE AT P=0,
+C         * OBTAINED FROM OUR INITIAL DATA).
+C
+          O3MOON   = 0.5*(OZZXJ(I,1) + 1.E-8)
+          O3TOP(I) = 48. / 28.97 * O3MOON 
+        ENDIF
+  220 CONTINUE
+C
+      RETURN
+      END

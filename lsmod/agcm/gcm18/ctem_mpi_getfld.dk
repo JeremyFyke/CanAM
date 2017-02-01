@@ -1,0 +1,57 @@
+%DECK CTEM_MPI_GETFLD
+      SUBROUTINE CTEM_MPI_GETFLD(GGPAK,GGFLD,NLON,NLAT,NL,tag)
+C
+C     * OCT 18/2015 - M.LAZARE.   New version for GCM19:
+C     *                           Gets individual node fields GGPAK
+C     *                           from full grid of GGFLD. 
+C     *                           This is based on "mpi_getcpl2"
+C     *                           except that no read is done.
+C
+C     * Gets individual node fields GGPAK from full grid of GGFLD. 
+C 
+C
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+C
+      include 'mpif.h'
+C
+      INTEGER tag(3), K
+
+      REAL GGPAK(1),GGFLD(1)
+      INTEGER NLON,NLAT,NL
+C
+      COMMON /MPILAT/ ILAT
+
+      INTEGER*4 MYNODE
+      COMMON /MPINFO/ MYNODE
+
+C     * COMMON BLOCK to hold the number of nodes and communicator.
+
+      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
+      INTEGER*4 MY_INT_TYPE
+      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
+     1                 MY_INT_TYPE
+
+      INTEGER*4 SZ, MASTER, IERR
+
+%CALL COUPLING_H
+C-----------------------------------------------------------------------
+
+      MASTER = 0
+      SZ     = tag(3)
+
+      IF (NNODE  > 1) THEN
+       CALL MPI_BCAST(GGFLD, SZ, MY_REAL_TYPE,
+     &                 MASTER, AGCM_COMMWRLD, IERR)
+      ENDIF
+C
+C     * CONVERT TO ORDERED S-N PAIRS.
+C
+      DO K = 1, NL
+        CALL RGTOCG2(GGPAK((K-1)*(NLON-1)*ILAT+1:K*(NLON-1)*ILAT),
+     +                  GGFLD((K-1)*NLON*NLAT+1:K*NLON*NLAT),
+     +                  NLON-1,NLAT,ILAT)
+      ENDDO
+
+      RETURN
+      END

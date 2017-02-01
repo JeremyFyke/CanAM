@@ -1,0 +1,418 @@
+%COMDECK SAVEINP5 
+C
+C     * Feb 04/2014 - M.Lazare.    New version for gcm18:
+C     *                            - Added FLND,FLAK,LICN to invariant section.
+C     * Jul 10/2013 - M.Lazare/    PREVIOUS VERSION SAVEINP4 FOR GCM17:
+C     *               K.Vonsalzen. - "xtraplafrc" fields added.
+C     *                            - Removed DZG,PORG and added WSNO/ZPND
+C     *                              for new CLASS version.
+C     *                            - ODST and ABST are calculated as
+C     *                              instantaneous results in the radiation
+C     *                              so removed here and put in SAVEINP4
+C     *                              instead.
+C     * MAY 07/2012 - M.LAZARE.    PREVIOUS VERSION SAVEINP3 FOR GCM16:
+C     *                            - SAVE HRS AND HRL.
+C     * MAY 04/2010 - M.LAZARE.    PREVIOUS VERSION SAVEINP2I FOR GCM15I:
+C     *                            - "OMET" NOW SAVED SINCE IS TRUE
+C     *                              VERTICAL VELOCITY.
+C     *                            - "CLDS" REMOVED AND "ZDET","CLCV",
+C     *                              "SFRC" SAVING COMMENTED OUT TO
+C     *                              SAVE SPACE.
+C     *                            - IF RUNNING "SPECIFIED_CO2" EXPERIMENT
+C     *                              FOR CARBON CYCYLE, STORE THE MMR
+C     *                              VALUE OF CO2 INTO THE (0,0) COEFFICIENT
+C     *                              OF THE TRACER ARRAY (CARBON PORTION) AND
+C     *                              ZERO OUT THE OTHER COEFFICIENTS. THIS
+C     *                              WILL ALLOW ALL THE DIAGNOSTICS TO WORK
+C     *                              IN THE SAME MANNER WITH/WITHOUT THE
+C     *                              "SPECIFIED_CO2" SWITCH. 
+C     * MAR 24/2009 - M.LAZARE/    PREVIOUS VERSION SAVEINP2H FOR GCM15H:
+C     *               K.VONSALZEN. - NEW SAVED FIELDS "VTAU" AND "TROP",
+C     *                              UNDER CONTROL OF "%IF DEF,EXPLVOL".
+C     *                            - NEW SAVED FIELD "SFRCPAL" UNDER
+C     *                              CONTROL OF "%IF DEF,XTRACONV". 
+C     *                            - SAVE MASKPAK IN INVARIANT SECTION.
+C     *                            - SAVE DPTHPAK IN INVARIANT SECTION.
+C     * JAN 17/2008 - M.LAZARE/    PREVIOUS VERSION SAVEINP2G FOR GCM15G:
+C     *               K.VONSALZEN. - SAVES NEW ALMX,ALMC FIELDS.
+C     *                            - CODE RELATED TO S/L REMOVED.
+C     *                            - REMOVES SAVING OF: SCLF,SCDN,SLWC,
+C     *                              EBC,EOC,EOCF,EDMS,DMSO.
+C     * SEP 11/2006 - M.LAZARE.    PREVIOUS VERSION SAVEINP2F FOR GCM15F:
+C     *                            - CALLS "NAME2" INSTEAD OF "NAME".
+C     * DEC 15/2005 - M.LAZARE/    PREVIOUS VERSION SAVEINP2D FOR GCM15D/E:
+C     *               K.VONSALZEN. - ADD CVAR FOR NEW STATISTICAL
+C     *                              CLOUD SCHEME.
+C     *                            - ADD SCDN,SCLF,SLWC FOR SHALLOW-CLOUD
+C     *                              EFFECTS ON RADIATION.
+C     * FEB 15,2005 - M.LAZARE.    PREVIOUS VERSION FOR GCM15C:
+C     *                           - ADD MULTI-LEVEL DIAGNOSTIC TERMS
+C     *                             FOR LARGE-SCALE UNDER CONTROL
+C     *                             OF %IF DEF,XTRALS.
+C     *                            - REWIND NUINV AT KOUNT=0 SO
+C     *                              INVARIANT FIELDS SAVED ONLY ONCE.
+C     *                            - SAVE NEW INPUT FIELDS CHFX,CQFX.      
+C     * APR 01,2004 - J.SCINOCCA.  FINAL VERSION OF PREVIOUS SAVEINP2B:  
+C     *                            CALLS NEW PUTNATR3 IN SUPPORT OF
+C     *                            {ITRLVS,ITRLVF} SUBSET OF VERTICAL
+C     *                            DOMAIN FOR NON-ADVECTED TRACERS.
+C     * FEB 16,2004 - M.LAZARE.    "SALB" AND ""OMET" SAVING COMMENTED
+C     *                            OUT AND "ZDET","CLCV" SAVING NOW
+C     *                            OPTIONAL UNDER CONTROL OF "%IF DEF,
+C     *                            XTRACONV" (ALL THESE GENERALLY NOT
+C     *                            NEEDED).  
+C     * DEC 20,2003 - M.LAZARE/    NEW VERSION FOR GCM15B (SAVEINP2B):
+C     *               K.VONSALZEN. - SALBPAL ADDED AND ALSWPAL,ALLWPAL
+C     *                              REMOVED.
+C     *                            - ADD QWF0,QWFM,XWF0,XWFM FIELDS
+C     *                              FOR NEW CONSERVATION.
+C     *                            - ADD NEW FIELDS: TFX,QFX,CBMF,ZDET,
+C     *                              CLCV,OMET,CLDS,ETC. 
+C     *                            - NEW INPUT ARRAYS SAVED UNDER CONTROL
+C     *                              OF UPDATE DIRECTIVE "XTRASULF".
+C     * JAN 05/2004 - M.LAZARE.    PREVIOUS VERSION SAVEINPD FOR GCM13D.
+C===================================================================
+C     * SAVE INVARIANT FIELDS AT FIRST TIMESTEP.
+C
+      IF(KOUNT.EQ.KSTART)                                        THEN
+          K=0
+          REWIND NUINV
+          CALL PUTGGB3(MASKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("MASK"),1,GLL,WRKS)
+          CALL PUTGGB3(DPTHPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("DPTH"),1,GLL,WRKS)
+          CALL PUTGGB3(FLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("FLAK"),1,GLL,WRKS)
+          CALL PUTGGB3(FLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("FLND"),1,GLL,WRKS)
+          CALL PUTGGB3(LICNPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("LICN"),1,GLL,WRKS)
+      ENDIF
+C
+C     * SAVE SPECTRAL FIELDS EVERY ISSP TIMESTEPS.
+C
+      IF (LSSP)                                                  THEN
+        CALL PUTSTG9(NUPR,PS,P,C,T,ES,PHIS,
+     1               KOUNT,LA,LRLMT,ILEV,LEVSPEC,LS,LH,
+     2               LSRTOTAL,LATOTAL,LMTOTAL,GLL)
+      ENDIF
+C
+C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
+C
+      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB")) THEN
+$CSP$   IF(NTRACA.GT.0) THEN
+#if defined carbon
+#if defined specified_co2
+C
+C         * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
+C         * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
+C         * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
+C         * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
+C         * WITHOUT THE INVERSE CALCULATION.
+C
+$CSP$     DO NA=1,NTRSPEC
+$CSP$       N=INDXA(NA)
+$CSP$       IF(N.EQ.ICO2)                                           THEN
+$CSP$         IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+$CSP$1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
+$CSP$           REAL_ZERO = SQRT(2.)*RMCO2
+$CSP$           REAL_REST = 0.
+$CSP$         ELSE
+$CSP$           PINV  = 1./XPOW(N)
+$CSP$           XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV) 
+$CSP$           REAL_ZERO = SQRT(2.)*XXREF
+$CSP$           REAL_REST = XMIN(N)
+$CSP$         ENDIF
+$CSP$         DO L=1,ILEV
+$CSP$           DO I=1,LA
+$CSP$             MNK = (L-1)*LA+I
+$CSP$             TRAC(MNK,NA) = (REAL_REST,0.)
+$CSP$           ENDDO
+$CSP$           IF(MYNODE.EQ.0)                                    THEN
+$CSP$             MNK = (L-1)*LA+1
+$CSP$             TRAC(MNK,NA) = (REAL_ZERO,0.)
+$CSP$           ENDIF 
+$CSP$         ENDDO
+$CSP$       ENDIF           
+$CSP$     ENDDO
+#endif
+#endif
+$CSP$     CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
+$CSP$1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
+$CSP$2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
+$CSP$   ENDIF
+C
+C       * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
+C       * VIA UPDATES IF THIS IS NOT DESIRED.
+C
+        ISAVNA=1
+$CSN$   IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
+$CSN$      CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
+$CSN$1                   LH,KOUNT,LSTR,KHEM,NTRAC,
+$CSN$2                   ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
+$CSN$   ENDIF
+      ENDIF
+C
+C
+      IF (LSGG) THEN
+C
+C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.
+C
+         K=KOUNT
+         CALL PUTGGB3(SICNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICN")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(TBASPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TBAS")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  GCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GC")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  GTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GT")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( GTAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTA")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( SNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SNO")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(WSNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WSNO")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(ZPNDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ZPND")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( REFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" REF")
+     1                       ,1,GLL,WRKS)  
+         CALL PUTGGB3(BCSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BCSN")
+     1                       ,1,GLL,WRKS)  
+         CALL PUTGGB3(DEPBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DEPB")
+     1                       ,1,GLL,WRKS)  
+         CALL PUTGGB3( SICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SIC")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  ANPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  AN")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(RHONPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("RHON")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  TVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TV")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  TNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TN")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  TTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TT")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( WVLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" WVL")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( WVFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" WVF")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  MVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  MV")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( TFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TFX")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( QFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFX")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(CHFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CHFX")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(CQFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CQFX")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(CBMFPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CBML")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(SICNPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SCNL")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(SICNPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SCNM")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( SICPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICL")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( SICPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICM")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  GTPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTL")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(  GTPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTM")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(PBLTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLT")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3( TCVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TCV")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(PBLHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLH")
+     1                       ,1,GLL,WRKS)
+#if defined explvol
+         CALL PUTGGB3(VTAUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VTAU")
+     &                       ,1,GLL,WRKS)
+         CALL PUTGGB3(TROPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TROP")
+     &                       ,1,GLL,WRKS)
+#endif
+#if defined (aodpth)
+         CALL PUTGGB3(ODSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODST")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(ABSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABST")
+     1                       ,1,GLL,WRKS)
+#endif
+
+C        DO L=1,NBS
+C           CALL PUTGGB3(SALBPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C    1                                NC4TO8("SALB"),L,GLL,WRKS)
+C        ENDDO
+
+         DO L=1,IGND
+            CALL PUTGGB3(  TGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("  TG"),LG(L),GLL,WRKS)
+            CALL PUTGGB3( WGLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" WGL"),LG(L),GLL,WRKS)
+            CALL PUTGGB3( WGFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" WGF"),LG(L),GLL,WRKS)
+         ENDDO
+C
+         DO L=1,ILEV
+            CALL PUTGGB3( CLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" CLD"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(TACNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("TACN"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(  RHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("  RH"),LH(L),GLL,WRKS)
+            CALL PUTGGB3( CLWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" CLW"),LH(L),GLL,WRKS)
+            CALL PUTGGB3( CICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" CIC"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(CVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("CVAR"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(ALMXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("ALMX"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(ALMCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("ALMC"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(OMETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("OMET"),LH(L),GLL,WRKS)
+            CALL PUTGGB3( HRLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" HRL"),LH(L),GLL,WRKS)
+            CALL PUTGGB3( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" HRS"),LH(L),GLL,WRKS) 
+
+#if defined qconsav
+            CALL PUTGGB3(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("QWF0"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(QWFMPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("QWFM"),LH(L),GLL,WRKS)
+#endif
+
+         ENDDO
+C
+         DO N=1,NTRAC        
+           IF(ITRSRF(N).NE.0) THEN
+             CALL NAME2(NAM,'XS',N)
+             CALL PUTGGB3(XSFXPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,NAM,
+     1                    1,GLL,WRKS)
+           ENDIF
+         ENDDO
+C
+#if defined xconsav
+         DO N=1,NTRAC
+            CALL NAME2(NAM,'W0',N)
+            DO L=1,ILEV
+               CALL PUTGGB3(XWF0PAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                     NAM,LH(L),GLL,WRKS)
+            ENDDO
+C
+            CALL NAME2(NAM,'WM',N)
+            DO L=1,ILEV
+               CALL PUTGGB3(XWFMPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                     NAM,LH(L),GLL,WRKS)
+            ENDDO
+         ENDDO 
+#endif
+#if defined xtraconv
+
+C        DO L=1,ILEV
+C           CALL PUTGGB3(ZDETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C    1                                NC4TO8(" DET"),LH(L),GLL,WRKS)
+C           CALL PUTGGB3(CLCVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C    1                                NC4TO8(" CCV"),LH(L),GLL,WRKS)
+C        ENDDO
+C        DO N=1,NTRAC
+C           CALL NAME2(NAM,'SF',N)
+C           DO L=1,ILEV
+C              CALL PUTGGB3(SFRCPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C    1                                     NAM,LH(L),GLL,WRKS)
+C           ENDDO
+C        ENDDO
+#endif
+#if defined xtrasulf
+
+         DO L=1,ILEV
+
+            CALL PUTGGB3(  OHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("  OH"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3(H2O2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("H2O2"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3(  O3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("  O3"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3( NO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" NO3"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3(HNO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("HNO3"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3( NH3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" NH3"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3( NH4PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8(" NH4"),LH(L),GLL,WRKS)
+
+            CALL PUTGGB3(SO4CPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("SO4C"),LH(L),GLL,WRKS)
+         ENDDO
+#endif
+C
+#if defined xtrals
+C
+         DO L=1,ILEV
+            CALL PUTGGB3(RAINPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("RAIN"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(SNOWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("SNOW"),LH(L),GLL,WRKS)
+         ENDDO
+#endif
+C
+#if defined (pla)
+#if defined (xtraplafrc)
+          DO L=1,ILEV
+             CALL PUTGGB3(AMLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("AMLD"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(REAMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("REAM"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(VEAMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("VEAM"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(FR1PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8(" FR1"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(FR2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8(" FR2"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(SSLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("SSLD"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(RESSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("RESS"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(VESSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("VESS"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(DSLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("DSLD"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(REDSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("REDS"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(VEDSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("VEDS"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(BCLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("BCLD"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(REBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("REBC"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(VEBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("VEBC"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(OCLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("OCLD"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(REOCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("REOC"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(VEOCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("VEOC"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(BCICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("BCIC"),LH(L),GLL,WRKS)
+          ENDDO
+#endif
+#if (defined(xtraplafrc) || defined(xtrapla1))
+          DO L=1,ILEV
+             CALL PUTGGB3(ZCDNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("ZCDN"),LH(L),GLL,WRKS)
+          ENDDO
+#endif
+#endif
+
+      ENDIF

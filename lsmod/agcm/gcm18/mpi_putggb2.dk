@@ -14,6 +14,9 @@ C     * THE UNPACKED GRID IS SAVED ON FILE NF.
 C     * THE FIRST POINT IN EACH ROW IS COPIED INTO THE LAST POINT.
 C 
 C     * LEVEL 2,GGPAK,GLL 
+#ifdef use_cancpl
+      use com_cpl, only: Send_fld
+#endif
 
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)

@@ -460,11 +460,13 @@ C
  800  CONTINUE
       DO 820 L=MSGG+2,ILEV
       DO 820 IL=1,ILGG
-         IF ( DQDT(IL,L).LT.0. .AND. ISKIP(IL).EQ.0 ) THEN
+            DQDTMIN=-AFS*QG  (IL,L)/DT
+            IF ( DQDT(IL,L).LT.DQDTMIN .AND. ISKIP(IL).EQ.0 ) THEN
             ACOR(IL)=MAX(MIN(-AFS*QG  (IL,L)/(DQDT(IL,L)*DT),
      1                                                   ACOR(IL)),ZERO)
          ENDIF
-         IF ( DTDT(IL,L).LT.0. .AND. ISKIP(IL).EQ.0 ) THEN
+            DTDTMIN=-AFS*DSNG(IL,L)/(CPRES*DT)
+            IF ( DTDT(IL,L).LT.DTDTMIN .AND. ISKIP(IL).EQ.0 ) THEN
             ACOR(IL)=MAX(MIN(-AFS*DSNG(IL,L)/(CPRES*DTDT(IL,L)*DT),
      1                                                   ACOR(IL)),ZERO)
          ENDIF
@@ -478,8 +480,8 @@ C
             IF ( ITRPHS(N).GT.0 ) THEN
                DO 840 L=MSGG+2,ILEV
                DO 840 IL=1,ILGG 
-                  IF ( DXDT(IL,L,N).LT.0. 
-     1           .AND. ISKIP(IL).EQ.0 ) THEN
+                  DXDTMIN=-AFS*XG(IL,L,N)/DT
+                  IF (DXDT(IL,L,N).LT.DXDTMIN .AND. ISKIP(IL).EQ.0) THEN
                      ACORX(IL,N)=MAX(MIN(-AFS*XG(IL,L,N)
      1                             /(DXDT(IL,L,N)*DT),ACORX(IL,N)),ZERO)
                   ENDIF

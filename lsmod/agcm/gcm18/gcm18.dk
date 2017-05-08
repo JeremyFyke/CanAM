@@ -360,8 +360,8 @@ C     *
 C     * ILG  = FIRST DIMENSION OF REAL (GRID) ARRAYS.
 C     * ILH  = FIRST DIMENSION OF COMPLEX (FOURIER) ARRAYS,
 C     *        ILH = ILG/2, EXACTLY.
-C     * LON  = NUMBER OF DISTINCT LONGITUDES.
-C     * LON1 = NUMBER OF LONGITUDES SAVED IN HISTORY FILE, LON1=LON+1.
+C     * LONP = NUMBER OF DISTINCT LONGITUDES.
+C     * LON1 = NUMBER OF LONGITUDES SAVED IN HISTORY FILE, LON1=LONP+1.
 C=====================================================================
 C     * DOCUMENTATION COMDECKS.
 C
@@ -370,7 +370,7 @@ C
 %CALL EMISSIONS_DATA_DOC
 C=====================================================================
 C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-      USE PSIZES_18
+      USE PSIZES_19
 #if defined mam
       USE MAMRAD_SIZES
 #endif
@@ -389,9 +389,15 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 %IF DEF,MPI,OR,DEF,COUPLED
       USE MPI
 %ENDIF
+#ifdef use_cancpl
+      !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
+      use cpl_agcm
+#endif
 %IF DEF,COUPLED
 %CALL COUPLING_H
-*CALL TAGINFO_H4
+#ifndef use_cancpl
+*CALL TAGINFO_H5
+#endif
 C
       INTEGER MSG(8)
       INTEGER*4 MSG_MPI
@@ -403,6 +409,20 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       EXTERNAL CCOPY
+#if defined (agcm_ctem)
+C
+      INTEGER TIMELABEL      ! Timestamp to use in output file (YYYYMMDD)
+#endif
+#if defined agcm_river_routing
+C
+C     * DIMENSIONS FOR RIVER ROUTING.
+C
+      REAL, DIMENSION(LONSL+1,NLAT) :: ROF,ROFO,FLND,FLAK
+      REAL, DIMENSION(LONSL,NLAT)   ::
+     1                        SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,GC,
+     2                        LAT1X,LAT2X,LAT3X,LAT4X,LAT5X,LAT6X,LAT7X,
+     3                        LON1X,LON2X,LON3X,LON4X,LON5X,LON6X,LON7X
+#endif
 #if defined timers
 C
 C     * CONTROL ARRAYS/VARIABLES FOR TIMERS.
@@ -556,7 +576,8 @@ C
 C     * LEVEL INFORMATION FOR CLASS AND OZONE.
 C
       INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC)
-      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEM)
+      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
+     1        LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
       INTEGER LSW(NBS), LLW(NBL)
       INTEGER LSWT(IM*NBS),LLWT(IM*NBL)
       INTEGER LF(LEVWF)
@@ -599,6 +620,7 @@ C
       COMMON /ITRIND/ ICO2
 C
 C
+      COMMON /ISTIND  / IOWAT, IOSIC
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TILES.
 C
@@ -638,6 +660,9 @@ C     * (AGCM) AND THE SEND (CPL_DRIVER) WITH SOMETHING LIKE
 C     * "A_GHG" WITH SUITABLE SIZES)!!!
 C
       REAL GHG(8)
+#endif
+#if defined (agcm_ctem)
+%CALL CTEM_TIME
 #endif
 
 C     * RSMXSZ COMMON BLOCK HOLDS THE MAXIMUM SIZE OF ALL RESTART INPUT
@@ -754,6 +779,23 @@ C
 C     * ALL MPI integers must be INTEGER*4.       
 C
       INTEGER*4 IERR, SZMPI
+#ifdef use_cancpl
+      !--- Temporary space for agcm grid info
+      real(kind=8) :: lon_coord(lonsl), lat_coord(nlat)
+      real(kind=8) :: gauss_wgt(nlat)
+      real(kind=8) :: cell_area(lonsl,nlat)
+#endif
+      real(kind=8), parameter :: earth_radius = 6.37122e6
+#ifdef biogeochem
+      logical, parameter :: with_biogeochem = .true.
+#else
+      logical, parameter :: with_biogeochem = .false.
+#endif
+#ifdef agcm_river_routing
+      logical, parameter :: with_agcm_river_routing = .true.
+#else
+      logical, parameter :: with_agcm_river_routing = .false.
+#endif
 C
 C     * TIME FILTER COEFFICIENTS.
 C
@@ -769,6 +811,12 @@ C
       DATA IDIV   /.TRUE./
       DATA LVECT  /.TRUE./
       DATA ENVELOP/.TRUE./
+#if defined (agcm_ctem)
+C
+      INTEGER START_DAYS_OF_MONTHS(12)
+      DATA START_DAYS_OF_MONTHS /1,32,60,91,121,152,182,213,244,274,
+     &305,335/
+#endif
 #if defined mam
 
 C     * IN MAM MODE GSPONG=TRUE/FALSE MEANS NON-ZONAL SPONG ON/OFF
@@ -867,6 +915,12 @@ C
       call MPI_Comm_size ( MPI_COMM_WORLD, mpiproc, ierr)
 C
 
+#ifdef use_cancpl
+      call define_group('atm', agcm_commwrld, group_member=member)
+      coupler=cpl_master
+      atmos=atm_master
+      ocean=ocn_master
+#else
       atm_rank_min = mpiproc
       atm_rank_max = 0
       ocn_rank_min = mpiproc
@@ -933,6 +987,7 @@ C
  
       call MPI_COMM_SPLIT(MPI_COMM_WORLD,icolor,ikey,
      +                    AGCM_COMMWRLD,IERR)
+#endif
 %ENDIF
 %IF DEF,MPI,OR,DEF,COUPLED
       CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
@@ -1085,6 +1140,42 @@ C     * OPEN A FILE CONTAINING TROPOPAUSE PRESSURE CLIMATOLOGY
 C
       NUTP=NEWUNIT(70)
       OPEN(NUTP,FILE='TROPC',FORM='UNFORMATTED')
+#endif
+C
+#if defined (agcm_ctem)
+C
+C     * OPEN THE INPUT CTEM RESTART FILE.
+C
+      LUTS=NEWUNIT(70)
+      OPEN(LUTS,FILE='OLDTS',FORM='UNFORMATTED')
+C
+C     * OPEN THE CTEM AN FILE.
+C
+      NUCTEMAN=NEWUNIT(70)
+      OPEN(NUCTEMAN,FILE='CTEM_AN_FILE',FORM='UNFORMATTED')
+C
+C     * OPEN THE LAND-USE-CHANGE INPUT FILE.
+C
+      NULUC=NEWUNIT(70)
+      OPEN(NULUC,FILE='LNDCVR18502100',FORM='UNFORMATTED')
+C
+C     * ASSIGN THE OUTPUT CTEM RESTART FILE UNIT NUMBER,
+C     * FOR "OUTTS", IE "..._ts".
+C
+      NUTS=NEWUNIT(70)
+C
+C     * OPEN THE OUTPUT CTEM HISTORY FILE UNIT NUMBER,
+C     * FOR "OUTTM", IE "..._tm".
+C
+      NUTM=NEWUNIT(70)
+      OPEN(NUTM,FILE='OUTTM',FORM='UNFORMATTED')
+#endif
+#if defined agcm_river_routing
+C
+C     * OPEN THE FILE CONTAINING RIVER-ROUTING TARGET INFO.
+C
+      NURT=NEWUNIT(80)
+      OPEN(NURT,FILE='TARGET',FORM='UNFORMATTED')
 #endif
 C---------------------------------------------------------------------
 C     * SECTION 0. READ MODEL CONTROLS AND INITIALIZE CONSTANTS.
@@ -1366,7 +1457,8 @@ C
       IF(MOD(ISRAD,ICSW).NE.0)                     CALL XIT ('GCM', -13)
  
       IF(MOD(ISGG, ICSW).NE.0)                     CALL XIT ('GCM', -14)
-      IF(MOD(KSTEPS, ISRAD).NE.0)              CALL XIT ('GCM', -44)
+      !--- Remove this line in order to couple more frequently than 1 day
+C     IF(MOD(KSTEPS, ISRAD).NE.0)              CALL XIT ('GCM', -44)
 C
 C     * ABORT IF LM IS NOT A MULTIPLE OF "NNODEX", SINCE OTHERWISE THIS WILL
 C     * RESULT IN BAD LOAD-BALANCING FOR THE LEGENDRE TRANSFORM AMONG
@@ -1394,6 +1486,7 @@ C
 C
       KHEM     = 0
       KOUNT    = KSTART
+      KSTARTC  = KSTART
       NLATH    = NLAT/2
       LON1     = LONSL+1
       LEV      = ILEV+1
@@ -1512,6 +1605,16 @@ C     * COMPLETE SET OF LATITUDES (FOR THE LEGENDRE TRANSFORM).
 C     * THE OTHERS APPLY LOCALLY ON EACH NODE ONLY.
 
       CALL GAUSS  (NLATH,SLX,WLX,CLX,RADLX,WOCSLX)
+#ifdef use_cancpl
+      lon_coord = 0.0_8
+      lat_coord = 0.0_8
+      gauss_wgt = 0.0_8
+      cell_area = 0.0_8
+      !--- Initialize lat_coord and gauss_wgt with values from the call to gauss
+      !--- These values are only defined for the lower half of these arrays
+      lat_coord(1:nlat) = radlx(1:nlat)
+      gauss_wgt(1:nlat) = wlx(1:nlat)
+#endif
       CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,
      1             SLX,WLX,CLX,RADLX,WOCSLX,PII)
       CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,
@@ -1550,7 +1653,8 @@ C     * INTEGER LABEL VALUES TO AID IN READING/WRITING RESTART FILE.
 C     * EXTRA CANOPY LEVEL IS FOR "URBAN" SPECIAL CLASS - THE
 C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
 
-      CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,ICANP1,IGND,ICTEM,NTLD)
+      CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
+     1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
       CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)  
 C
 C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
@@ -2134,6 +2238,15 @@ c     get the reanalysis data at this time.
          IF (.NOT.OK)  CALL XIT('GETANAL',-9)
       enddo
 #endif
+#if defined agcm_river_routing
+C 
+C     * GET THE TARGETTING PARAMETERS USED TO MOVE LAND MOISTURE TO OCEANS.
+C
+      CALL GETRPARM(NURT,SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
+     1              LAT1X,LAT2X,LAT3X,LAT4X,LAT5X,LAT6X,LAT7X,
+     2              LON1X,LON2X,LON3X,LON4X,LON5X,LON6X,LON7X,
+     3              GC,LONSL,NLAT)
+#endif
 C---------------------------------------------------------------------
 C     * SECTION 1-A. INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
 C     *              GET GRID PHYSICS FROM NUGG AND
@@ -2307,6 +2420,38 @@ c
           wc_legbp  =0.
 #endif
 
+#if defined (agcm_ctem)
+C
+C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
+C
+C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
+C     TIMELABEL         ! Timestamp to use in restart and output file (YYYYMMDD)
+C
+C
+      MAXC=(LONSL+1)*NLAT
+      MONTH=(IYMDH-1000000*IYEAR)/10000
+      TIMELABEL = IYMDH/100
+C
+C     * READ CTEM AN FILE.
+C
+      CALL GETCTEMAN(NUCTEMAN,PEXFPAK,PFHCPAK,WETFPAK,WETSPAK,LGHTPAK,
+     1               MONTH,LON1,NLAT,IJPAK,GLL)
+C
+C     * READ CTEM RESTART.
+C
+      CALL RESTART_CTEM(+1, LUTS,
+     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
+     2                  LEV, IBUF, IDAT, TIMELABEL, KHEM, GLL)
+C
+C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
+C
+      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
+C
+      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
+     1               MONTH,IYEAR,IDAY,
+     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
+     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
+#endif
           CALL RSTARTH(
      1       +1,   NUSP, 
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
@@ -2352,7 +2497,10 @@ C
 C     * IF A COUPLED OCEAN IS USED, GET THE UPDATED FIELDS FROM THE
 C     * COUPLER. ALSO RESET MDAY FOR INTERPOLATION WITHIN AGCM.
 C
-#if defined coupler_ctem || defined agcm_ctem
+      WHERE (MASKPAK.EQ.2.)
+        MASKPAK=0.
+      ENDWHERE
+#if defined (agcm_ctem)
 C
 C CTEM - INITIALIZE INTERCELLULAR CO2 CONCENTRATIONS TO ZERO
 C
@@ -2373,18 +2521,18 @@ C
            RMLCGPTL = 0.
           THICECPTL = 0.
 
-           FSNOWPAT = 0.
-           TCANOPAT = 0.
-           TCANSPAT = 0.
-           TBARCPAT = 0.
-          TBARCSPAT = 0.
-           TBARGPAT = 0.
-          TBARGSPAT = 0.
-          THLIQCPAT = 0.
-          THLIQGPAT = 0.
-          THICECPAT = 0.
-          FIELDSMPAT= 0.
-          WILTSMPAT = 0.
+#endif
+#ifdef use_cancpl
+      !--- Define AGCM coordinates and grid cell area for use
+      !--- in the coupler
+      call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
+     1                        lonsl,nlat,pii,earth_radius)
+
+      !--- Coupler related initialization
+      call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
+     1     kount,kfinal,delt,maskpak,flndpak,earth_radius,
+     2     lon_coord,lat_coord,gauss_wgt,cell_area,
+     3     with_biogeochem,with_agcm_river_routing)
 #endif
       DO ICOUNT = 1, 9999999
 C
@@ -2396,7 +2544,11 @@ C
 #endif
 C
       IF(MYNODE.EQ.0) THEN
-       call Recv_fld (MSG,  JBUF,   coupler, d_msg)
+#ifdef use_cancpl
+        call recv_data_rec(msg, cpl_master, "MSG")
+#else
+        call Recv_fld (MSG,  JBUF,   coupler, d_msg)
+#endif
       END IF
  
       MSG_MPI = MSG(1)
@@ -2412,38 +2564,42 @@ C
 C
 C     * INITIALIZE COUPLING ACCUMULATION FIELDS.
 C
+      GTPAX=0.
       CALL PKZEROS2(BEGIPAL, IJPAK,   1)     
       CALL PKZEROS2(BEGOPAL, IJPAK,   1)
       CALL PKZEROS2(OBEGPAL, IJPAK,   1)
+      CALL PKZEROS2(BWGIPAL, IJPAK,   1)
       CALL PKZEROS2(BWGOPAL, IJPAK,   1)
       CALL PKZEROS2(OBWGPAL, IJPAK,   1)
       CALL PKZEROS2( UFSPAL, IJPAK,   1)
       CALL PKZEROS2( VFSPAL, IJPAK,   1)
+      CALL PKZEROS2(UFSIPAL,IJPAK,   1)
+      CALL PKZEROS2(VFSIPAL,IJPAK,   1)
+      CALL PKZEROS2(UFSOPAL,IJPAK,   1)
+      CALL PKZEROS2(VFSOPAL,IJPAK,   1)
       CALL PKZEROS2(ROFOPAL, IJPAK,   1)
+      CALL PKZEROS2(FSGIPAL, IJPAK,   1)
+      CALL PKZEROS2(FSGOPAL, IJPAK,   1)
       CALL PKZEROS2(OFSGPAL, IJPAK,   1)
-      CALL PKZEROS2(HFLIPAL, IJPAK,   1)
       CALL PKZEROS2(HSEAPAL, IJPAK,   1)
+      FCOOPAK=0.
       CALL PKZEROS2(RAINSPAL,IJPAK,   1)
       CALL PKZEROS2(SNOWSPAL,IJPAK,   1)
+      CALL PKZEROS2(SLIMPAL, IJPAK,   1)
+      CALL PKZEROS2(SLIMPlw, IJPAK,   1)
+      CALL PKZEROS2(SLIMPsh, IJPAK,   1)
+      CALL PKZEROS2(SLIMPlh, IJPAK,   1)
       CALL PKZEROS2(PMSLPAL, IJPAK,   1)
       CALL PKZEROS2( SWAPAL, IJPAK,   1)
+      CALL PKZEROS2(ROFPAL,  IJPAK,   1)
 
       DO N=1,NTRAC
         CALL PKZEROS2(XSRFPAL(1,N),IJPAK,   1)
       ENDDO
 C
       MDAY=IDAY+NINT(DELT*FLOAT(KSTEPS)/86400.)
-      CALL MPI_GETCPL2(GTPAL,   LON1,NLAT, 1, a_ogt)
-      CALL MPI_GETCPL2(GCPAK,   LON1,NLAT, 1, a_gc  )
-      CALL MPI_GETCPL2(SICPAK,  LON1,NLAT, 1, a_sic )
-      CALL MPI_GETCPL2(SICNPAK, LON1,NLAT, 1, a_sicn)
-      CALL MPI_GETCPL2(SNOPAKO, LON1,NLAT, 1, a_sno )
-#if defined coupler_specified_bc
-      CALL MPI_GETCPL2(   GLL, LON1,NLAT, 1, a_res )
-#else
-      CALL MPI_GETCPL2(RESPAK, LON1,NLAT, 1, a_res )
-#endif
 #if defined coupler_ghg
+      !--- This will never be used
       IF(MYNODE.EQ.0) THEN
        call Recv_fld (GHG,  JBUF,   coupler, d_msg)
       END IF
@@ -2459,155 +2615,34 @@ C
       C11_PPM = GHG(4)
       C12_PPM = GHG(5)
 #endif
-#if defined coupler_ctem
-C
-          DO K = 1, ICANP1
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(CFCANPAT(1,M,K), LON1,NLAT, 1, a_fcanm)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICAN
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(ZOLNCPAT(1,M,K), LON1,NLAT, 1, a_zoln)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICAN
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2( AILCPAT(1,M,K), LON1,NLAT, 1, a_ail)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICAN
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(CMASCPAT(1,M,K), LON1,NLAT, 1, a_cmasv)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICANP1
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(CALVCPAT(1,M,K), LON1,NLAT, 1, a_alvis)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICANP1
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(CALICPAT(1,M,K), LON1,NLAT, 1, a_alnir)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICTEM
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(FCANCPAT(1,M,K), LON1,NLAT, 1, a_curf)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICTEM
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(AILCGPAT(1,M,K), LON1,NLAT, 1, a_ailc)
-          ENDDO
-          ENDDO
-C
-          DO K = 1, ICTEM
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(SLAIPAT(1,M,K), LON1,NLAT, 1, a_slai)
-          ENDDO
-          ENDDO
-C
-          DO L = 1, IGND
-          DO K = 1, ICAN
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(RMATCPAT(1,M,K,L), LON1,NLAT, 1,  a_rmat)
-          ENDDO
-          ENDDO
-          ENDDO
-C
-          DO L = 1, IGND
-          DO K = 1, ICTEM
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(RTCTMPAT(1,M,K,L), LON1,NLAT, 1, a_rmatct)
-          ENDDO
-          ENDDO
-          ENDDO
+      CALL COUPLER_IN(
+     1 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),RESPAK,XSFXPAK,
+     2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
+     3 IGND,ICAN,ICANP1,ICTEM,ICO2)
 
-          DO K = 1, ICAN
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(PAICPAT(1,M,K), LON1,NLAT, 1, a_paic)
-          ENDDO
-          ENDDO
+      DO I=1,LONSL*ILAT
+        XSFXPAK(I,ICO2)=0.
+      ENDDO
+#if defined (carbon)
+#if defined (biogeochem)
 C
-          DO K = 1, ICAN
-          DO M = 1, NTLD
-           CALL MPI_GETCPL2(SLAICPAT(1,M,K), LON1,NLAT, 1, a_slaic)
-          ENDDO
-          ENDDO
+      DO I=1,LONSL*ILAT
+        XSFXPAK(I,ICO2)=FCOOPAK(I)*(1.-FLNDPAK(I))
+      ENDDO
 #endif
-#if defined carbon
+#if defined (agcm_ctem)
 C
-C         * GET COMBINED FLUX FROM OCEAN, LAND, AND/OR ANTHRO. EMISSIONS.
+C     * ADD CO2 FLUX FROM CTEM TO THAT (PASSED FROM THE COUPLER) FOR THE OCEAN.
 C
-          CALL NAME2(NAM,'XS',ICO2)
-          CALL MPI_GETCPL2(XSFXPAK(1,ICO2),LON1,NLAT,1,a_xsfx)
+      DO M=1,NTLD
+      DO I=1,LONSL*ILAT
+        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + 
+     1                    (FCOLPAT(I,M)*0.044011)*FAREPAT(I,M)
+      ENDDO
+      ENDDO      
+#endif
 #endif
 %ENDIF
-C
-C         * CREATE WORKING "PAK" VEGETATION ARRAYS, DEPENDING ON RUNNING
-C         * WITH CTEM OR NOT.
-C
-#if defined coupler_ctem || defined agcm_ctem
-          DO K=1,ICAN
-          DO M=1,NTLD
-          DO I=1,IJPAK
-            DALICPAT(I,M,K)=CALICPAT(I,M,K)
-            DALVCPAT(I,M,K)=CALVCPAT(I,M,K)
-            DCMASPAT(I,M,K)=CMASCPAT(I,M,K)
-            DFCANPAT(I,M,K)=CFCANPAT(I,M,K)
-                IF(SANDPAT(I,M,1).EQ.-4.) DFCANPAT(I,M,K)=0.
-            DLAMNPAT(I,M,K)=0.
-            DLAMXPAT(I,M,K)=0.
-            DLNZ0PAT(I,M,K)=ZOLNCPAT(I,M,K)
-            DROOTPAT(I,M,K)=0.
-          ENDDO
-          ENDDO
-          ENDDO
-C
-          K=ICAN+1
-          DO M=1,NTLD
-          DO I=1,IJPAK
-            DALICPAT(I,M,K)=CALICPAT(I,M,K)
-            DALVCPAT(I,M,K)=CALVCPAT(I,M,K)
-            DFCANPAT(I,M,K)=CFCANPAT(I,M,K)
-                IF(SANDPAT(I,M,1).EQ.-4.) DFCANPAT(I,M,K)=0.
-            DLNZ0PAT(I,M,K)=LNZ0PAT (I,M,K)
-          ENDDO
-          ENDDO
-#else 
-          DO K=1,ICAN
-          DO M=1,NTLD
-          DO I=1,IJPAK
-            DALICPAT(I,M,K)=ALICPAT(I,M,K)
-            DALVCPAT(I,M,K)=ALVCPAT(I,M,K)
-            DCMASPAT(I,M,K)=CMASPAT(I,M,K)
-            DFCANPAT(I,M,K)=FCANPAT(I,M,K)
-            DLAMNPAT(I,M,K)=LAMNPAT(I,M,K)
-            DLAMXPAT(I,M,K)=LAMXPAT(I,M,K)
-            DLNZ0PAT(I,M,K)=LNZ0PAT(I,M,K)
-            DROOTPAT(I,M,K)=ROOTPAT(I,M,K)         
-          ENDDO
-          ENDDO
-          ENDDO
-C
-          K=ICAN+1
-          DO M=1,NTLD
-          DO I=1,IJPAK
-            DALICPAT(I,M,K)=ALICPAT(I,M,K)
-            DALVCPAT(I,M,K)=ALVCPAT(I,M,K)
-            DFCANPAT(I,M,K)=FCANPAT(I,M,K)
-            DLNZ0PAT(I,M,K)=LNZ0PAT(I,M,K)
-          ENDDO
-          ENDDO
-#endif
 C---------------------------------------------------------------------
 #if defined timers
       if (mynode == 0) then
@@ -2698,6 +2733,20 @@ C
       GMT = FLOAT(NSECS)
       DAY = FLOAT(IDAY)+GMT/86400.
       CALL SDET4(MONTH,DAY)
+#if defined (agcm_ctem)
+C
+C     * GET NEW CTEM VEGEGATION FRACTION SET IF HAVE REACHED
+C     * NEW MID-MONTH ON FINAL COUPLING STEP OF DAY.
+C
+      IF(GMT.EQ.0. .AND.
+     1   IDAY.EQ.START_DAYS_OF_MONTHS(MONTH)+14 .AND.
+     2   LNDCVRMOD.EQ.12345)                           THEN
+        CALL GETCTEMF (NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
+     1                 MONTH,IDAY,
+     2                 LNDCVRYR1,LNDCVRYR2,
+     3                 LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
+      ENDIF
+#endif
 #if defined with_solvar
 C
 C     * INTERPOLATE SOLAR CONSTANT VARIABILITY TO CURRENT TIME STEP.
@@ -3561,14 +3610,14 @@ C     * "CORE" PHYSICS LOOP.
 C
 C     * ABORT IF RUNNING WITH SUBLATITUDES.
 C
-      IF(LON.LT.LONSL)   CALL XIT('GCM',-27)
+      IF(LONP.LT.LONSL)   CALL XIT('GCM',-27)
 C
 !$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF)    
       DO J = 1, NTASK_P
-        IOFF=(J-1)*LON
+        IOFF=(J-1)*LONP
         JOFF=(J-1)*NLATJ
         IL1=1
-        IL2=LON
+        IL2=LONP
 #if defined use_cosp
       CALL ALLOCATE_COSP_ACC_ARRAYS(ILG,ILEV,NXLOC,
      1                              NCERES,MISR_N_CTH,
@@ -3957,14 +4006,13 @@ C     * INCREMENT KOUNT,NDAYS AND NSECS.
       IFDIFF = 0
       K      = KOUNT
 C
-#if defined isavdts
 C
 C     * SAVE PREVIOUS VALUE OF "IYMDH" FOR USE IN SAVING
 C     * ACCUMULATED FIELDS AT END OF A DAY IN "YYMMDD24"
 C     * FORMAT IF RUNNING WITH "ISAVDTS".
+C     * THIS IS ALSO USED GENERALLY FOR CTEM OUTPUT AND RESTART DATA.
 C
       IYMDHO=IYMDH
-#endif
       CALL GCMTYM2X(IDAY,KOUNT,NDAYS,NSECS,KFINAL,KTOTAL,
      1              DELT,INCD,LDAY,SEC2)
 C
@@ -4050,6 +4098,82 @@ C                   END OF TIME STEP LOOP.
 C
 C
 %IF DEF,COUPLED
+#if defined agcm_river_routing
+C
+C     * GET MODEL WATER BUDGET FIELDS REQUIRED FOR INPUT ON FULL GRID.
+C
+      CALL CTEM_MPI_PUTFLD(ROF, ROFPAL, LON1,ILAT,NLAT,GLL)
+      CALL CTEM_MPI_PUTFLD(ROFO,ROFOPAL,LON1,ILAT,NLAT,GLL)
+      CALL CTEM_MPI_PUTFLD(FLND,FLNDPAK,LON1,ILAT,NLAT,GLL)
+c     CALL CTEM_MPI_PUTFLD(FLAK,FLAKPAK,LON1,ILAT,NLAT,GLL)
+C-----------------------------------------------------------------------
+C     * ONLY for testing with NEMO/CICE2 until have included lakes,
+C     * at which time FLAK is obtained instead by line above!
+C
+C     * open the fractional lake file. only needs to be done once per job!
+C
+      if(icount.eq.1) then
+        lufl=newunit(70)
+        open(lufl,file='LAKEFILE',form='unformatted')
+        call getfld2(lufl,FLAK,-1,-1,nc4to8("LFRC"),-1,ibuf,ngll,ok)
+        if(.not.ok) then
+          call                                 xit('getlake',-1)
+        endif
+      endif
+c******************************
+c     * deke for now since no inland lakes!!!!
+c
+      flak=0.
+c******************************
+C-----------------------------------------------------------------------
+C
+C     * River Routing Scheme.
+C     * NOTE: Although LON1 is passed in, calculations only
+C     *       go from 1->LONSL, so must add cyclic longitude
+C     *       explicitly afterward on output files!
+C
+      IF(MYNODE.EQ.0) THEN
+        CALL RIVER_ROUTING(RIVOGRD,FOULGRD,RVELGRD,
+     1                     YGWSGRD,YSWSGRD,YSWOGRD,
+     2                     YSWIGRD,YDEPGRD,YGWOGRD,
+     3                     ROF,ROFO,FLND,FLAK,
+     4                     SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
+     5                     LAT1X,LON1X,LAT2X,LON2X,LAT3X,LON3X,
+     6                     LAT4X,LON4X,LAT5X,LON5X,LAT6X,LON6X,
+     7                     LAT7X,LON7X,GC,
+     8                     DELT,ISBEG,LONSL,LON1,NLAT)
+C
+C       * Enforce cyclic conditions on river_routing variables.
+C
+        DO J = 1, NLAT
+          RIVOGRD(LON1,J) = RIVOGRD(1,J)
+          FOULGRD(LON1,J) = FOULGRD(1,J)
+          RVELGRD(LON1,J) = RVELGRD(1,J)
+          YGWOGRD(LON1,J) = YGWOGRD(1,J)
+          YGWSGRD(LON1,J) = YGWSGRD(1,J)
+          YSWOGRD(LON1,J) = YSWOGRD(1,J)
+          YSWSGRD(LON1,J) = YSWSGRD(1,J)
+          YSWIGRD(LON1,J) = YSWIGRD(1,J)
+          YDEPGRD(LON1,J) = YDEPGRD(1,J)
+        END DO
+C
+C       * Save to model output and zero out.
+C
+        CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,1,LONSL+1,NLAT,10,0)
+
+        IBUF(3) = NC4TO8("RIVO")
+        CALL PUTFLD2(NUPR,RIVOGRD,IBUF,IP0F)
+
+        IBUF(3) = NC4TO8("FOUL")
+        CALL PUTFLD2(NUPR,FOULGRD,IBUF,IP0F)
+
+        IBUF(3) = NC4TO8("RVEL")
+        CALL PUTFLD2(NUPR,RVELGRD,IBUF,IP0F)
+C
+        FOULGRD=0.
+        RVELGRD=0.
+      ENDIF
+#endif
 C     * IF A COUPLED OCEAN IS INCLUDED, SAVE REQUIRED FIELDS TO
 C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
 C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
@@ -4059,36 +4183,61 @@ C
      1             NC4TO8("OUFS"),1,GLL,WRKS)
       CALL PUTGGB3( VFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OVFS"),1,GLL,WRKS)
+      CALL PUTGGB3(UFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("UFSI"),1,GLL,WRKS)
+      CALL PUTGGB3(VFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("VFSI"),1,GLL,WRKS)
+      CALL PUTGGB3(UFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("UFSO"),1,GLL,WRKS)
+      CALL PUTGGB3(VFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("VFSO"),1,GLL,WRKS)
       CALL PUTGGB3(BEGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BEGI"),1,GLL,WRKS)
       CALL PUTGGB3(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BEGO"),1,GLL,WRKS)
       CALL PUTGGB3(OBEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OBEG"),1,GLL,WRKS)
+      CALL PUTGGB3(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("BWGI"),1,GLL,WRKS)
       CALL PUTGGB3(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BWGO"),1,GLL,WRKS)
       CALL PUTGGB3(OBWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OBWG"),1,GLL,WRKS)
+      CALL PUTGGB3(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8(" RFL"),1,GLL,WRKS)
       CALL PUTGGB3(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("RFOL"),1,GLL,WRKS)
       CALL PUTGGB3( RESPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" RES"),1,GLL,WRKS) 
-      CALL PUTGGB3(CBGOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("CBGO"),1,GLL,WRKS)
+      CALL PUTGGB3(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("FSGI"),1,GLL,WRKS)
+      CALL PUTGGB3(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("FSGO"),1,GLL,WRKS)
       CALL PUTGGB3(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OFSG"),1,GLL,WRKS)
-      CALL PUTGGB3(HFLIPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("HFLI"),1,GLL,WRKS)
       CALL PUTGGB3(HSEAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("HSEA"),1,GLL,WRKS)
       CALL PUTGGB3(RAINSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("RAIN"),1,GLL,WRKS)
+     1             NC4TO8("ORAI"),1,GLL,WRKS)
       CALL PUTGGB3(SNOWSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("SNOW"),1,GLL,WRKS)
+     1             NC4TO8("OSNO"),1,GLL,WRKS)
       CALL PUTGGB3(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("PSLL"),1,GLL,WRKS)
       CALL PUTGGB3(SWAPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("SWAL"),1,GLL,WRKS)
+      CALL PUTGGB3(SLIMPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("SLIM"),1,GLL,WRKS)
+      CALL PUTGGB3(SLIMPLW ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("SPLW"),1,GLL,WRKS)
+      CALL PUTGGB3(SLIMPLH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("SPLH"),1,GLL,WRKS)
+      CALL PUTGGB3(SLIMPSH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1             NC4TO8("SPSH"),1,GLL,WRKS)
+      DO M=1,IM
+        CALL PUTGGB3(GTPAX(1,M) ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1               NC4TO8(" GTX"),LSWT(M),GLL,WRKS)
+      ENDDO
+      !--- Done in coupler_out --- GTPAX=0.
 C
       DO N=1,NTRAC
          CALL NAME2(NAM,'XL',N)
@@ -4115,210 +4264,34 @@ C
         ENDIF
       ENDDO
 C
-      CALL MPI_PUTGGB2( UFSPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("OUFS"),1,GLL,WRKS,a_oufs)
-      CALL MPI_PUTGGB2( VFSPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("OVFS"),1,GLL,WRKS,a_ovfs)
-      CALL MPI_PUTGGB2(OBEGPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("OBEG"),1,GLL,WRKS,a_obeg)
-      CALL MPI_PUTGGB2(OBWGPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("OBWG"),1,GLL,WRKS,a_obwg)
-      CALL MPI_PUTGGB2(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("ROFO"),1,GLL,WRKS,a_rofo)                   
-      CALL MPI_PUTGGB2(  GCPAK,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("  GC"),1,GLL,WRKS,a_gc  )
-      CALL MPI_PUTGGB2(  GTPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("  GT"),1,GLL,WRKS,a_ogt )
-      CALL MPI_PUTGGB2( SICPAK,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8(" SIC"),1,GLL,WRKS,a_sic )
-      CALL MPI_PUTGGB2(SICNPAK,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("SICN"),1,GLL,WRKS,a_sicn)
-      CALL MPI_PUTGGB2(SNOPAKO,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8(" SNO"),1,GLL,WRKS,a_sno )
-      CALL MPI_PUTGGB2(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("OFSG"),1,GLL,WRKS,a_ofsg)
-#if defined biogeochem
-      CALL MPI_PUTGGB2(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("PMSL"),1,GLL,WRKS,a_pmsl)
-      CALL MPI_PUTGGB2(SWAPAL ,LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NC4TO8("SWMX"),1,GLL,WRKS,a_swmx)
-C
-      CALL NAME2(NAM,'XL',ICO2)
-      CALL MPI_PUTGGB2(XSRFPAL(1,ICO2),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                 NAM,1,GLL,WRKS,a_xsrf)
-#endif
-C
-      CALL PKZEROS2( RESPAK, IJPAK,   1)                             
-      CALL PKZEROS2(CBGOPAK, IJPAK,   1)      
-      CALL PKZEROS2(BEGIPAL, IJPAK,   1)     
-      CALL PKZEROS2(BEGOPAL, IJPAK,   1)
-      CALL PKZEROS2(OBEGPAL, IJPAK,   1)
-      CALL PKZEROS2(BWGOPAL, IJPAK,   1)
-      CALL PKZEROS2(OBWGPAL, IJPAK,   1)
-      CALL PKZEROS2( UFSPAL, IJPAK,   1)
-      CALL PKZEROS2( VFSPAL, IJPAK,   1)
-      CALL PKZEROS2(ROFOPAL, IJPAK,   1)
-      CALL PKZEROS2(OFSGPAL, IJPAK,   1)
-      CALL PKZEROS2(HFLIPAL, IJPAK,   1)
-      CALL PKZEROS2(HSEAPAL, IJPAK,   1)
-      CALL PKZEROS2(RAINSPAL,IJPAK,   1)
-      CALL PKZEROS2(SNOWSPAL,IJPAK,   1)
-      CALL PKZEROS2(PMSLPAL, IJPAK,   1)
-      CALL PKZEROS2( SWAPAL, IJPAK,   1)
+      CALL COUPLER_OUT(
+     1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
+     2 OBEGPAL,OBWGPAL,ROFOPAL,RIVOGRD,
+     3 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
+     4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
+     X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX,
+     5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,
+     6 NTRAC,IJPAK,LON1,ILAT,nlat,mynode,
+     7 LUIA,KHEM,NPGG,K,NGLL,
+     8 NTLD,IGND,ICTEM,ICO2)
 
-      DO N=1,NTRAC
-         CALL PKZEROS2(XSRFPAL(1,N),IJPAK,   1)
-      ENDDO
 C
-#if defined coupler_ctem
+C     ***** DO WE REALLY NEED TO DO THE FOLLOWING? TEST? ******
 C
-C     * MPI CALLS TO SEND CTEM STUFF TO COUPLER.
+      CALL PKZEROS2( RESPAK, IJPAK,   1)
+      KSTARTC = KSTARTC + KSTEPS
+      KTOTAL  = KTOTAL  + KSTEPS
 C
-      DO M = 1, NTLD
-        CALL MPI_PUTGGB2( TAPTL   (1,M),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_ta)
-      ENDDO
-C
-      DO M = 1, NTLD
-        CALL MPI_PUTGGB2( FSNOWPTL(1,M),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_fsnow)
-      ENDDO
-C
-      DO M = 1, NTLD
-        CALL MPI_PUTGGB2( TCANOPTL(1,M),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_tcano)
-      ENDDO
-C
-      DO M = 1, NTLD
-        CALL MPI_PUTGGB2( TCANSPTL(1,M),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_tcans)
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2( TBARPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                     NC4TO8("CTEM"),1,GLL,WRKS,a_tbar)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2( TBARCPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                     NC4TO8("CTEM"),1,GLL,WRKS,a_tbarc)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(TBARCSPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_tbarcs)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2( TBARGPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                     NC4TO8("CTEM"),1,GLL,WRKS,a_tbarg)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(TBARGSPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_tbargs)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(THLIQCPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_thliqc)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(THLIQGPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_thliqg)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, ICTEM
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2( ANCSPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                     NC4TO8("CTEM"),1,GLL,WRKS,a_ancs)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, ICTEM
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2( ANCGPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                     NC4TO8("CTEM"),1,GLL,WRKS,a_ancg)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, ICTEM
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(RMLCSPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_rmlcs)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, ICTEM
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(RMLCGPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_rmlcg)
-      ENDDO
-      ENDDO
-C
-      DO L = 1, IGND
-      DO M = 1, NTLD
-         CALL MPI_PUTGGB2(THICECPTL(1,M,L),LON1,ILAT,KHEM,NPGG,K,LUIA,
-     1                    NC4TO8("CTEM"),1,GLL,WRKS,a_thicec)
-      ENDDO
-      ENDDO
-C
-          TAPTL = 0.
-       FSNOWPTL = 0.
-       TCANOPTL = 0.
-       TCANSPTL = 0.
-        TBARPTL = 0.
-       TBARCPTL = 0.
-      TBARCSPTL = 0.
-       TBARGPTL = 0.
-      TBARGSPTL = 0.
-      THLIQCPTL = 0.
-      THLIQGPTL = 0.
-        ANCSPTL = 0.
-        ANCGPTL = 0.
-       RMLCSPTL = 0.
-       RMLCGPTL = 0.
-      THICECPTL = 0.
-
-       FSNOWPAT = 0.
-       TCANOPAT = 0.
-       TCANSPAT = 0.
-       TBARCPAT = 0.
-      TBARCSPAT = 0.
-       TBARGPAT = 0.
-      TBARGSPAT = 0.
-      THLIQCPAT = 0.
-      THLIQGPAT = 0.
-      THICECPAT = 0.
-#endif
-      KSTART = KSTART + KSTEPS
-      KTOTAL = KTOTAL + KSTEPS
-C
-      IF (KSTART .NE. KFINAL) THEN
-         ! KSTART = KFINAL occurs at the end of a coupled loop, so we want to
-         !  preserve the KTOTAL and KSTEPS; the next loop should exit this module
+      IF (KSTARTC .NE. KFINAL) THEN
+         ! KSTARTC = KFINAL occurs at the end of a coupled loop, so we want to
+         ! preserve the KTOTAL and KSTEPS; the next loop should exit this module
          IF (KTOTAL .GT. KFINAL) THEN
             ! KFINAL is not an even multiple of KSTEPS
             KTOTAL = KFINAL
             KSTEPS = KTOTAL - KSTART
          END IF
       ELSE
-         ! KSTART = KFINAL  therefore we are at month end
+         ! KSTARTC = KFINAL  therefore we are at month end
          LAST_LOOP = .TRUE.
       END IF
 
@@ -4330,9 +4303,15 @@ C
         MSG(2) = NDAYS
         MSG(3) = MONTH
         IF (LAST_LOOP) MSG(4) = nc4to8("DONE")
-        MSG(5) = KSTART
+        MSG(5) = KSTARTC
+        MSG(6) = nint(DELT)
+        MSG(7) = KOUNT
         CALL SETLAB(JBUF,nc4to8("DATA"),1,nc4to8(" MSG"),1,8,1,0,1)
+#ifdef use_cancpl
+        call send_data_rec(msg, cpl_master, "MSG")
+#else
         call Send_fld (MSG, JBUF, coupler, d_msg)
+#endif
       ENDIF
 #if defined timers
       if (mynode == 0) then
@@ -4358,6 +4337,15 @@ C     * READ-BACK X'(T) INTO ARRAYS X BEFORE WRITING RESTART FILE.
       CALL SPTEMP(-1,P, C, T, ES, PS, TRAC,
      1            PMB,CMB,TMB,ESMB,PSMB,TRACMB,
      2               ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
+C
+#if defined (agcm_ctem)
+C
+C     * WRITE OUT CTEM RESTART.
+C
+      CALL RESTART_CTEM(-1, NUTS,
+     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
+     2                  LEV, IBUF, IDAT, TIMELABEL, KHEM, GLL)
+#endif
 
 C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 

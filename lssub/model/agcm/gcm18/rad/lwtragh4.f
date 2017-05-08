@@ -1,8 +1,14 @@
-      SUBROUTINE LWTRAGH4(FU, FD, SLWF, TAUCI, OMCI, TAUAL, TAUG, BF,
-     1                    URBF, CLD, EM0, BS, CUT,
-     2                    IL1, IL2, ILG, LAY, LEV)
+      SUBROUTINE LWTRAGH4(FUT, FDT, 
+     1                    SLWF, TAUCI, OMCI, TAUAL, TAUG, BF,
+     2                    URBF, CLD, EM0T, BST, ITILE, CUT,
+     3                    IL1, IL2, ILG, LAY, LEV,
+     4                    NTILE)
 C
-C     * FEB 11,2009 - J.COLE.   NEW VERSION FOR GCM15H:
+C     * JUN 02,2015 - M.LAZARE/ NEW VERSION FOR GCM19:
+C     *               J.COLE:   - ADD TILED RADIATION CALCULATIONS
+C     *                           (IE "FUT","FDT")
+C     * FEB 11,2009 - J.COLE.  PREVIOUS VERSION LWTRAGH4 FOR GCM15H
+C     *                        THROUGH GCM18:
 C     *                         - CORRECT BUG IN SPECIFICATION OF ABSE0.
 C     *                         - INITIALIZE CLEAR-SKY FX IN TOP LAYER.
 C     *                         - CHANGE ANY WORK ARRAYS HAVING A MIDDLE 
@@ -28,8 +34,8 @@ C     THE EXPONENTIAL SOURCE PLANCK FUNCTION IS USED WHICH IS MORE     C
 C     ACCURATE IN THE REGION ABOVE 200 MB IN COMPARISON WITH LINEAR    C
 C     SOURCE FUNCTION                                                  C
 C                                                                      C
-C     FU:    UPWARD INFRARED FLUX                                      C
-C     FD:    DOWNWARD INFRARED FLUX                                    C
+C    FUT:      TILED UPWARD   INFRARED FLUX                            C
+C    FDT:      TILED DOWNWARD INFRARED FLUX                            C
 C     SLWF:  INPUT SOLAR FLUX AT MODEL TOP LEVEL FOR EACH BAND         C
 C     TAUCI: CLOUD OPTICAL DEPTH FOR THE INFRARED                      C
 C     OMCI:  CLOUD SINGLE SCATTERING ALBEDO TIMES OPTICAL DEPTH        C
@@ -38,16 +44,16 @@ C     TAUG:  GASEOUS OPTICAL DEPTH FOR THE INFRARED                    C
 C     BF:    BLACKBODY INTENSITY INTEGRATED OVER EACH BAND AT EACH     C
 C            LEVEL IN UNITS W / M^2 / SR.                              C
 C     BS:    THE BLACKBODY INTENSITY AT THE SURFACE.                   C
-C     URBF:  U TIMES THE DIFFERENCE OF LOG(BF) FOR TWO NEIGHBOR LEVELS C
+C     BST:    THE BLACKBODY INTENSITY FOR EACH TILED SURFACE.          C
 C            USED FOR EXPONENTIAL SOURCE FUNCTION (LI, 2002 JAS P3302) C
 C     CLD:   CLOUD FRACTION                                            C
-C     EM0:   SURFACE EMISSION                                          C
+C     EM0T:   SURFACE EMISSION FOR EACH TILED SURFACE                  C
 C     XU:    THE EMISSION PART IN THE UPWARD FLUX TRANSMISSION         C
 C            (LI, 2002 JAS P3302)                                      C
 C     XD:    THE EMISSION PART IN THE DOWNWARD FLUX TRANSMISSION       C
 C     DTR:   DIRECT TRANSMISSION                                       C
-C     FY:    UPWARD FLUX FOR PURE CLEAR PORTION (1) AND PURE CLOUD     C
-C            PORTION (2)                                               C
+C     FYT:   UPWARD FLUX FOR PURE CLEAR PORTION (1) AND PURE CLOUD     C
+C            PORTION (2) FOR EACH TILE                                 C
 C     FX:    THE SAME AS FY BUT FOR THE DOWNWARD FLUX                  C
 C----------------------------------------------------------------------C
       IMPLICIT REAL   (A-H,O-Z),
@@ -56,9 +62,13 @@ C
       REAL   FU(ILG,2,LEV), FD(ILG,2,LEV)
       REAL   SLWF(ILG), TAUCI(ILG,LAY), OMCI(ILG,LAY),
      2       TAUAL(ILG,LAY), TAUG(ILG,LAY), BF(ILG,LEV), URBF(ILG,LAY),
-     3       CLD(ILG,LAY), EM0(ILG), BS(ILG)
-      REAL   XU(ILG,2,LAY),XD(ILG,2,LAY),DTR(ILG,2,LAY),FY(ILG,2,LEV),
+     3       CLD(ILG,LAY)
+      REAL   XU(ILG,2,LAY),XD(ILG,2,LAY),DTR(ILG,2,LAY),
      1       FX(ILG,2,LEV)
+      REAL FUT(ILG,NTILE,2,LEV),FDT(ILG,NTILE,2,LEV),
+     1     FYT(ILG,NTILE,2,LEV)
+      REAL EM0T(ILG,NTILE), BST(ILG,NTILE)
+      INTEGER ITILE(ILG,NTILE)
 C
       DATA  RU / 1.6487213 /
 C
@@ -199,55 +209,85 @@ C
   200   CONTINUE
   250 CONTINUE
 C
-      DO 300 I = IL1, IL2
-        EMBS             =  EM0(I) * BS(I)
-        ABSE0            =  1.0 - EM0(I)
-        FU(I,1,LEV)      =  EMBS + ABSE0 * FD(I,1,LEV)
-        FY(I,1,LEV)      =  EMBS + ABSE0 * FX(I,1,LEV)
-        FY(I,2,LEV)      =  EMBS + ABSE0 * FX(I,2,LEV)
-        FU(I,2,LEV)      =  FY(I,1,LEV) +
-     1                      CLD(I,LAY) * (FY(I,2,LEV) - FY(I,1,LEV))
+      DO K = 1, LEV
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  FDT(I,M,1,K) = FD(I,1,K)
+                  FDT(I,M,2,K) = FD(I,2,K)
+               END IF
+            END DO ! I
+         END DO ! M
+      END DO ! K
+
+      DO M = 1, NTILE
+         DO I = IL1, IL2
+            IF (ITILE(I,M) .GT. 0) THEN
+               EMBS             =  EM0T(I,M) * BST(I,M)
+               ABSE0            =  1.0 - EM0T(I,M)
+               FUT(I,M,1,LEV)   =  EMBS + ABSE0 * FDT(I,M,1,LEV)
+               FYT(I,M,1,LEV)   =  EMBS + ABSE0 * FX(I,1,LEV)
+               FYT(I,M,2,LEV)   =  EMBS + ABSE0 * FX(I,2,LEV)
+               FUT(I,M,2,LEV)   =  FYT(I,M,1,LEV) +
+     1                             CLD(I,LAY) * 
+     2                             (FYT(I,M,2,LEV) - FYT(I,M,1,LEV))
 C
-        FU(I,1,LAY)      =  FU(I,1,LEV) * DTR(I,1,LAY) + XU(I,1,LAY)
-        FY(I,1,LAY)      =  FY(I,1,LEV) * DTR(I,1,LAY) + XU(I,1,LAY)
+               FUT(I,M,1,LAY)   =  FUT(I,M,1,LEV) * DTR(I,1,LAY) + 
+     1                             XU(I,1,LAY)
+               FYT(I,M,1,LAY)   =  FYT(I,M,1,LEV) * DTR(I,1,LAY) + 
+     1                             XU(I,1,LAY)
 C
-        IF (CLD(I,LAY) .LT. CUT)                                    THEN
-          FY(I,2,LAY)    =  FY(I,2,LEV) * DTR(I,1,LAY) + XU(I,1,LAY)
-          FU(I,2,LAY)    =  FY(I,1,LAY)
-        ELSE
-          FY(I,2,LAY)    =  FY(I,2,LEV) * DTR(I,2,LAY) + XU(I,2,LAY)
-          FU(I,2,LAY)    =  FY(I,1,LAY) +
-     1                      CLD(I,LAY) * (FY(I,2,LAY) - FY(I,1,LAY))
-        ENDIF
-  300 CONTINUE
-C
-      DO 450 K = LEV - 2, 1, - 1
-        KP1 = K + 1
-        DO 400 I = IL1, IL2
-          FU(I,1,K)      =  FU(I,1,KP1) * DTR(I,1,K) + XU(I,1,K)
-C
-          IF (CLD(I,K) .LT. CUT)                                    THEN
-            FU(I,2,K)    =  FU(I,2,KP1) * DTR(I,1,K) + XU(I,1,K)
-            FY(I,1,K)    =  FU(I,2,K)
-            FY(I,2,K)    =  FU(I,2,K)
-          ELSE
-            IF (CLD(I,K) .LT. CLD(I,KP1))                           THEN
-              FY(I,1,K)  = ( FY(I,2,KP1) + (1.0 - CLD(I,KP1)) /
-     1                     (1.0 - CLD(I,K)) * (FY(I,1,KP1) -
-     2                      FY(I,2,KP1)) ) * DTR(I,1,K) + XU(I,1,K)
-              FY(I,2,K)  =  FY(I,2,KP1) * DTR(I,2,K) + XU(I,2,K)
-            ELSE
-              FY(I,1,K)  =  FY(I,1,KP1) * DTR(I,1,K) + XU(I,1,K)
-              FY(I,2,K)  = ( FY(I,1,KP1) + CLD(I,KP1) / CLD(I,K) *
-     1                     (FY(I,2,KP1) - FY(I,1,KP1)) ) * DTR(I,2,K) +
-     2                      XU(I,2,K)
+               IF (CLD(I,LAY) .LT. CUT)                            THEN
+                  FYT(I,M,2,LAY) =  FYT(I,M,2,LEV) * DTR(I,1,LAY) + 
+     1                              XU(I,1,LAY)
+                  FUT(I,M,2,LAY) =  FYT(I,M,1,LAY)
+               ELSE
+                  FYT(I,M,2,LAY) =  FYT(I,M,2,LEV) * DTR(I,2,LAY) + 
+     1                              XU(I,2,LAY)
+                  FUT(I,M,2,LAY) =  FYT(I,M,1,LAY) +
+     1                              CLD(I,LAY) * 
+     2                              (FYT(I,M,2,LAY) - FYT(I,M,1,LAY))
+               ENDIF
             ENDIF
+         END DO ! I
+      END DO ! M
 C
-            FU(I,2,K)    =  FY(I,1,K) +
-     1                      CLD(I,K) * (FY(I,2,K) - FY(I,1,K))
-          ENDIF
-  400   CONTINUE
-  450 CONTINUE
+      DO K = LEV - 2, 1, - 1
+        KP1 = K + 1
+        DO M = 1, NTILE
+           DO I = IL1, IL2
+              IF (ITILE(I,M) .GT. 0) THEN
+                 FUT(I,M,1,K) = FUT(I,M,1,KP1) * DTR(I,1,K) + XU(I,1,K)
+C
+                 IF (CLD(I,K) .LT. CUT)                             THEN
+                    FUT(I,M,2,K) = FUT(I,M,2,KP1) * DTR(I,1,K) + 
+     1                             XU(I,1,K)
+                    FYT(I,M,1,K) = FUT(I,M,2,K)
+                    FYT(I,M,2,K) = FUT(I,M,2,K)
+                 ELSE
+                    IF (CLD(I,K) .LT. CLD(I,KP1))                   THEN
+                     FYT(I,M,1,K) = (FYT(I,M,2,KP1) + (1.0 - CLD(I,KP1))
+     1                            / (1.0 - CLD(I,K)) * (FYT(I,M,1,KP1)
+     2                            -  FYT(I,M,2,KP1)) ) * DTR(I,1,K)
+     3                            +  XU(I,1,K)
+                     FYT(I,M,2,K) = FYT(I,M,2,KP1) * DTR(I,2,K) + 
+     1                              XU(I,2,K)
+                    ELSE
+                     FYT(I,M,1,K) = FYT(I,M,1,KP1) * DTR(I,1,K) + 
+     1                              XU(I,1,K)
+                     FYT(I,M,2,K) = (FYT(I,M,1,KP1) + CLD(I,KP1) 
+     1                            / CLD(I,K)
+     2                            * (FYT(I,M,2,KP1) - FYT(I,M,1,KP1)))
+     3                            * DTR(I,2,K) + XU(I,2,K)
+                   ENDIF
+C
+                  FUT(I,M,2,K) = FYT(I,M,1,K) +
+     1                           CLD(I,K)*(FYT(I,M,2,K) - FYT(I,M,1,K))
+               ENDIF
+              ENDIF
+            END DO ! I
+         END DO ! M
+      END DO ! K
 C
       RETURN
       END

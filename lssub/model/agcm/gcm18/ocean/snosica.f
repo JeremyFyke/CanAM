@@ -156,7 +156,7 @@ C
                ALBBI(I,1)    =  0.760 + 0.018 * (HICE - 1.0)
                ALBBI(I,2)    =  0.247 + 0.196 * (HICE - 1.0)
             ELSE
-               X             =  LOG (HICE + 1.E-10)
+               X = LOG(MAX(HICE,0.01) + 1.E-10)
                ALBBI(I,1)    =  0.760 + 0.140 * X
                ALBBI(I,2)    =  0.247 + 0.029 * X
             ENDIF

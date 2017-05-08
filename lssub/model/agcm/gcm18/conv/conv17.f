@@ -1100,12 +1100,16 @@ C
   522   CONTINUE
         DO 525 L=MSG+1,ILEV
         DO 525 IL=1,ILGG
-           IF ( DSDT(IL,L).LT.0. ) THEN
+           DSDTMIN= -(AFS *(T(ISHALL(IL),L) 
+     1              +DSFDT(ISHALL(IL),L)*ZTMST))/ZTMST
+           IF ( DSDT(IL,L).LT.DSDTMIN ) THEN
               ACORT=-(AFS*(T(ISHALL(IL),L)
      1             +DSFDT(ISHALL(IL),L)*ZTMST))/(DSDT(IL,L)*ZTMST)
               ACOR(IL)=MAX(MIN(ACOR(IL),ACORT),ZERO)
            END IF
-           IF ( DQDT(IL,L).LT.0. ) THEN
+           DQDTMIN=-(AFS*(Q(ISHALL(IL),L)
+     1             +DQFDT(ISHALL(IL),L)*ZTMST))/ZTMST
+           IF ( DQDT(IL,L).LT.DQDTMIN ) THEN
               ACORT=-(AFS*(Q(ISHALL(IL),L)
      1             +DQFDT(ISHALL(IL),L)*ZTMST))/(DQDT(IL,L)*ZTMST)
               ACOR(IL)=MAX(MIN(ACOR(IL),ACORT),ZERO)
@@ -1116,7 +1120,9 @@ C
             IF (ITRPHS(N).GT.0)                        THEN
              DO 526 L=MSG+1,ILEV
              DO 526 IL=1,ILGG
-              IF ( DXDT(IL,L,N).LT.0. ) THEN
+           DXDTMIN=-(AFS*(X(ISHALL(IL),L,N)
+     1             +DXFDT(ISHALL(IL),L,N)*ZTMST))/ZTMST
+           IF ( DXDT(IL,L,N).LT.DXDTMIN) THEN
                  ACORT=-(AFS*(X(ISHALL(IL),L,N)
      1                +DXFDT(ISHALL(IL),L,N)*ZTMST))
      2                 /(DXDT(IL,L,N)*ZTMST)

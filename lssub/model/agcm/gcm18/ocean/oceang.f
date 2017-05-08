@@ -5,6 +5,7 @@
      4                   FSGGAT,  FLGGAT,  QAGAT,   THLGAT,
      5                   VMODGAT, GUSTGAT,
      6                   ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,
+     +                   DEPBGAT,  SPCPGAT,  RHSIGAT,  PREGAT,
      7                   FSDGAT,  FSFGAT,  CSDGAT,  CSFGAT, 
      8                   WRKAGAT, WRKBGAT, CLDTGAT,
      9                   IWMOS,   JWMOS,
@@ -13,10 +14,11 @@
      C                   REFROT,  BCSNROT, GCROT,
      D                   SNOWROW, TAROW,
      E                   ULROW,   VLROW,   CSZROW,  PRESROW, 
-     F                   FSGROL,  FLGROL,  QAROW,   THLROW,
+     F                   FSGROT,  FLGROT,  QAROW,   THLROW,
      G                   VMODL,   GUSTROL,
      H                   ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW,
-     I                   FSDROL,  FSFROL,  CSDROL,  CSFROL,
+     +                   DEPBROW,  SPCPROW,  RHSIROW,  PREROW,
+     I                   FSDROT,  FSFROT,  CSDROT,  CSFROT,
      J                   WRKAROL, WRKBROL, CLDTROL)
 C
 C     * Mar 03, 2015 - M.Lazare. New version called by sfcproc2
@@ -56,7 +58,7 @@ C     * OCEAN PROGNOSTIC VARIABLES.
 C
       REAL, DIMENSION(NL,NM) ::
      1      SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,   
-     2      REFROT,  BCSNROT, GCROT
+     2      REFROT,  BCSNROT, GCROT, FSGROT, FLGROT
 
       REAL, DIMENSION(ILG)   ::
      1      SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT, 
@@ -64,15 +66,16 @@ C
 C
 C     * ATMOSPHERIC AND GRID-CONSTANT INPUT VARIABLES.
 C
-      REAL, DIMENSION(NL,NBS) :: FSDROL, FSFROL, CSDROL, CSFROL,
-     1                           WRKAROL,WRKBROL
+      REAL, DIMENSION(NL,NM,NBS) :: FSDROT, FSFROT, CSDROT, CSFROT
+      REAL, DIMENSION(NL,NBS)    :: WRKAROL,WRKBROL
 
       REAL, DIMENSION(NL) ::
      1      SNOWROW, TAROW,   
      2      ULROW,   VLROW,   CSZROW,  CLDTROL,
-     3      PRESROW, FSGROL,  FLGROL,  QAROW,
+     3      PRESROW, QAROW,
      4      THLROW,  VMODL,   GUSTROL, 
-     5      ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW
+     5      ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW, DEPBROW,
+     +      SPCPROW, RHSIROW, PREROW
 
       REAL, DIMENSION(ILG,NBS) :: FSDGAT, FSFGAT, CSDGAT, CSFGAT,
      1                            WRKAGAT,WRKBGAT
@@ -82,7 +85,8 @@ C
      2      ULGAT,   VLGAT,   CSZGAT,  CLDTGAT,
      3      PRESGAT, FSGGAT,  FLGGAT,  QAGAT, 
      4      THLGAT,  VMODGAT, GUSTGAT, 
-     5      ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT
+     5      ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT, DEPBGAT,
+     +      SPCPGAT, RHSIGAT, PREGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -97,6 +101,8 @@ C--------------------------------------------------------------------
           REFGAT (K)=REFROT (IWMOS(K),JWMOS(K))  
           BCSNGAT(K)=BCSNROT(IWMOS(K),JWMOS(K))  
           GCGAT  (K)=GCROT  (IWMOS(K),JWMOS(K))
+          FSGGAT (K)=FSGROT (IWMOS(K),JWMOS(K))
+          FLGGAT (K)=FLGROT (IWMOS(K),JWMOS(K))
   100 CONTINUE
 C
       DO 200 K=1,NMW
@@ -107,8 +113,6 @@ C
           CSZGAT (K)=CSZROW (IWMOS(K))
           CLDTGAT(K)=CLDTROL(IWMOS(K))
           PRESGAT(K)=PRESROW(IWMOS(K))
-          FSGGAT (K)=FSGROL (IWMOS(K))
-          FLGGAT (K)=FLGROL (IWMOS(K))
           QAGAT  (K)=QAROW  (IWMOS(K))
           THLGAT (K)=THLROW (IWMOS(K))
           VMODGAT(K)=VMODL  (IWMOS(K))    
@@ -116,15 +120,18 @@ C
           ZRFMGAT(K)=ZRFMROW(IWMOS(K))
           ZRFHGAT(K)=ZRFHROW(IWMOS(K))
           ZDMGAT (K)=ZDMROW (IWMOS(K))
-          ZDHGAT (K)=ZDHROW (IWMOS(K))
+          DEPBGAT  (K)=DEPBROW  (IWMOS(K))
+          SPCPGAT  (K)=SPCPROW  (IWMOS(K))
+          RHSIGAT  (K)=RHSIROW  (IWMOS(K))
+          PREGAT   (K)=PREROW   (IWMOS(K))
   200 CONTINUE
 C
       DO 300 IB=1,NBS
       DO 300 K=1,NMW
-            FSDGAT (K,IB) = FSDROL (IWMOS(K),IB)
-            FSFGAT (K,IB) = FSFROL (IWMOS(K),IB)
-            CSDGAT (K,IB) = CSDROL (IWMOS(K),IB)
-            CSFGAT (K,IB) = CSFROL (IWMOS(K),IB)
+            FSDGAT (K,IB) = FSDROT (IWMOS(K),JWMOS(K),IB)
+            FSFGAT (K,IB) = FSFROT (IWMOS(K),JWMOS(K),IB)
+            CSDGAT (K,IB) = CSDROT (IWMOS(K),JWMOS(K),IB)
+            CSFGAT (K,IB) = CSFROT (IWMOS(K),JWMOS(K),IB)
             WRKAGAT(K,IB) = WRKAROL(IWMOS(K),IB)
             WRKBGAT(K,IB) = WRKBROL(IWMOS(K),IB)
   300 CONTINUE

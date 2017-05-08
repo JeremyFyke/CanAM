@@ -3,13 +3,15 @@
      2                   SNOROT, GTROT,  TCANROT,RCANROT,SCANROT,
      3                   GROROT, CMAIROT,TACROT, QACROT, WSNOROT,
      4                   REFROT, BCSNROT,EMISROT,SALBROT,CSALROT, 
+     4                   CDMROT,  QGROT,  HFSROT, QFSROT,
      5                   ILMOS,JLMOS,
      6                   NML,NL,NT,NM,ILG,IG,IC,ICP1,NBS,
      7                   TBARGAT,THLQGAT,THICGAT,TSFSGAT,TPNDGAT,
      8                   ZPNDGAT,TBASGAT,ALBSGAT,TSNOGAT,RHOSGAT,
      9                   SNOGAT, GTGAT,  TCANGAT,RCANGAT,SCANGAT,
      A                   GROGAT, CMAIGAT,TACGAT, QACGAT, WSNOGAT,
-     B                   REFGAT, BCSNGAT,EMISGAT,SALBGAT,CSALGAT)
+     B                   REFGAT, BCSNGAT,EMISGAT,SALBGAT,CSALGAT,
+     C                   CDMGAT,  QGGAT,  HFSGAT, QFSGAT             )
 C
 C     * Jun 20, 2014 - M.Lazare. New version for gcm18, called 
 C     *                          by new "sfcproc3":
@@ -67,7 +69,8 @@ C
      3        RCANROT(NL,NT),    SCANROT(NL,NT),    GROROT (NL,NT),    
      4        TACROT (NL,NT),    QACROT (NL,NT),    WSNOROT(NL,NT),
      5        CMAIROT(NL,NT),    REFROT (NL,NM),    BCSNROT(NL,NM),
-     6        EMISROT(NL,NM) 
+     6        EMISROT(NL,NM),    CDMROT (NL,NM),    QGROT  (NL,NM),
+     7        HFSROT (NL,NM),    QFSROT (NL,NM)
 C
       REAL    SALBGAT(ILG,NBS),  CSALGAT(ILG,NBS)
 
@@ -81,7 +84,8 @@ C
      3        RCANGAT(ILG),      SCANGAT(ILG),      GROGAT (ILG),  
      4        TACGAT (ILG),      QACGAT (ILG),      WSNOGAT(ILG),   
      5        CMAIGAT(ILG),      REFGAT (ILG),      BCSNGAT(ILG),
-     6        EMISGAT(ILG)
+     6        EMISGAT(ILG),      CDMGAT (ILG),      QGGAT  (ILG),
+     7        HFSGAT (ILG),      QFSGAT (ILG)
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -107,6 +111,10 @@ C----------------------------------------------------------------------
           REFROT (ILMOS(K),JLMOS(K))=REFGAT (K)
           BCSNROT(ILMOS(K),JLMOS(K))=BCSNGAT(K) 
           EMISROT(ILMOS(K),JLMOS(K))=EMISGAT(K) 
+          CDMROT (ILMOS(K),JLMOS(K))=CDMGAT (K)
+          QGROT  (ILMOS(K),JLMOS(K))=QGGAT  (K)
+          HFSROT (ILMOS(K),JLMOS(K))=HFSGAT (K)
+          QFSROT (ILMOS(K),JLMOS(K))=QFSGAT (K)
   100 CONTINUE
 C
       DO 200 L=1,NBS

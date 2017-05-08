@@ -1,12 +1,17 @@
-      SUBROUTINE LWTRAN_MCICA2(FU, FD, SLWF, TAUC, OMC, GC,
-     1                         FL, TAUAL, TAUG, BF, BS, URBF, DBF, EM0,
-     2                         CLD, NCT, LEV1, CUT, MAXC,
-     3                         IL1, IL2, ILG, LAY, LEV)
+      SUBROUTINE LWTRAN_MCICA2(FUT, FDT,
+     1                         SLWF, TAUC, OMC, GC, FL, TAUAL,
+     2                         TAUG, BF, BST, URBF, DBF, EM0T,
+     3                         CLD, NCT, LEV1, CUT, MAXC,
+     4                         ITILE,
+     5                         IL1, IL2, ILG, LAY, LEV,
+     6                         NTILE)
 C
-C     * FEB 11,2009 - J.COLE.  NEW VERSION FOR GCM15H:
-C     *                        - CORRECT BUG IN SPECIFICATION OF 
-C     *                          UPWARD FLUXES, BASED ON NEW INTERNAL
-C     *                          WORK ARRAYS EMBS AND ABSE0. 
+C     * JUN 02,2015 - M.LAZARE/ NEW VERSION FOR GCM19:
+C     *               J.COLE:   - ADD TILED RADIATION CALCULATIONS
+C     *                           (IE "FUT","FDT"), UNDER CONTROL OF
+C     *                           "ITILRAD".
+C     * FEB 11,2009 - J.COLE.  PREVIOUS VERSION LWTRAN_MCICA2 FOR GCM15H
+C     *                        THROUGH GCM18:
 C     * FEB 20/2007 - J. COLE. PREVIOUS VERSION LWTRAN_MCICA FOR GCM15G:
 C     *                        - UPDATE TO MATCH LWTRAN2, AUTOMATIC ARRAYS.
 C     *                        - USED PETRI'S HARD WORK AND MODIFIED TO 
@@ -36,6 +41,8 @@ C      EFFECT + INTERNAL SCATTERING EFFECT  (LI AND FU, JAS 2000)      C
 C----------------------------------------------------------------------C
 C     FU:      UPWARD INFRARED FLUX                                    C
 C     FD:      DOWNWARD INFRARED FLUX                                  C
+C    FUT:      TILED UPWARD   INFRARED FLUX                            C
+C    FDT:      TILED DOWNWARD INFRARED FLUX                            C
 C     SLWF:    INPUT SOLAR FLUX AT MODEL TOP LEVEL FOR EACH BAND       C
 C     TAUCSUB: CLOUD SUBCOLUMN OPTICAL DEPTH FOR THE INFRARED          C
 C     OMCSUB:  CLOUD SUBCOLUMN SINGLE SCATTERING ALBEDO TIMES OPTICAL  C
@@ -47,12 +54,12 @@ C     TAUG:    GASEOUS OPTICAL DEPTH FOR THE INFRARED                  C
 C     BF:      BLACKBODY INTENSITY INTEGRATED OVER EACH BAND AT EACH   C
 C              LEVEL IN UNITS W / M^2 / SR. THEREFOR A PI FACTOR NEEDEDC
 C              FOR FLUX                                                C
-C     BS:      THE BLACKBODY INTENSITY AT THE SURFACE.                 C
+C     BST:     THE BLACKBODY INTENSITY FOR EACH TILED SURFACE.         C
 C     URBF:    U TIMES THE DIFFERENCE OF LOG(BF) FOR TWO NEIGHBOR      C
 C              LEVELS USED FOR EXPONENTIAL SOURCE FUNCTION             C
 C     DBF:     DIFFERENCE OF BF FOR TWO NEIGHBOR LEVELS USED FOR       C
 C              LINEAR SOURCE FUNCTION                                  C
-C     EM0:     SURFACE EMISSION                                        C
+C     EM0T:    SURFACE EMISSION FOR EACH TILED SURFACE                 C
 C     CLDSUB:  SUBCOLUMN CLOUD FRACTION (ASSUMED TO BE 0 OR 1)         C
 C     SCATBK:  BACKWARD SCATTERING                                     C
 C     SCATFW:  FORWARD SCATTERING                                      C
@@ -72,12 +79,14 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL FU(ILG,2,LEV), FD(ILG,2,LEV)
+      REAL FUT(ILG,NTILE,2,LEV), FDT(ILG,NTILE,2,LEV)
       REAL SLWF(ILG), TAUC(ILG,LAY), OMC(ILG,LAY), 
      1     GC(ILG,LAY), FL(ILG,LAY), 
      2     TAUAL(ILG,LAY), TAUG(ILG,LAY), BF(ILG,LEV), 
-     2     BS(ILG), URBF(ILG,LAY), DBF(ILG,LAY), EM0(ILG), 
+     3     URBF(ILG,LAY), DBF(ILG,LAY),
      3     CLD(ILG,LAY)
+      REAL BST(ILG,NTILE), EM0T(ILG,NTILE)
+      INTEGER ITILE(ILG,NTILE)
       REAL SCATSM(ILG,2,LAY), TAUM(ILG,2,LAY),
      2     XD(ILG,2,LAY), XU(ILG,2,LAY), DTR(ILG,2,LAY)
       INTEGER NCT(ILG)
@@ -85,7 +94,8 @@ C
 C     * INTERNAL WORK ARRAYS.
 C
       REAL EMISW(ILG,LAY), SCATBK(ILG,LAY), SCATFW(ILG,LAY)
-      REAL EMBS(ILG), ABSE0(ILG)
+      REAL EMBST(ILG,NTILE), ABSE0T(ILG,NTILE)
+      REAL FD(ILG,2,LEV), FU(ILG,2,LEV)
 C
       DATA  RU / 1.6487213 /
 C=======================================================================
@@ -103,11 +113,25 @@ C
             FD(I,2,K) = 0.
  20      CONTINUE
  10   CONTINUE
-C
-      DO I = IL1, IL2
-         EMBS(I)  = EM0(I) * BS(I)
-         ABSE0(I) = 1.0 - EM0(I)
-      ENDDO
+      DO K = LEV1,LEV
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               FDT(I,M,1,K) = 0.0
+               FUT(I,M,1,K) = 0.0               
+               FDT(I,M,2,K) = 0.0
+               FUT(I,M,2,K) = 0.0
+            END DO ! I
+         END DO ! M
+      END DO ! K
+
+      DO M = 1, NTILE
+         DO I = IL1, IL2
+            IF (ITILE(I,M) .GT. 0) THEN
+               EMBST(I,M)  = EM0T(I,M) * BST(I,M)
+               ABSE0T(I,M) = 1.0 - EM0T(I,M)
+            END IF
+         END DO ! I
+      END DO ! M
 C
 C----------------------------------------------------------------------C
 C     CALCULATE THE DOWNWARD FLUXES FIRST WITHOUT SCATTERING           C 
@@ -140,8 +164,6 @@ C
             UBETA                   =  URBF(I,KM1) / (TAUL1 + 1.E-20)
             EPSD                    =  UBETA + 1.0
             EPSU                    =  UBETA - 1.0
-!            WRITE(*,*) 'BLAH 1', K,I,TAUAL(I,KM1), TAUG(I,KM1),RU,TAUL1,
-!     1                 RTAUL1,DTR(I,1,KM1)
 C
             IF (ABS(EPSD) .GT. 0.001)                               THEN
                XD(I,1,KM1)          = (BF(I,K) - BF(I,KM1) * 
@@ -161,23 +183,39 @@ C
      1                                 XD(I,1,KM1)
  120     CONTINUE
  110  CONTINUE 
+      DO K = LEV1,LEV
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  FDT(I,M,1,K) = FD(I,1,K)
+               END IF 
+            END DO ! I
+         END DO ! M
+      END DO ! K
 
 C----------------------------------------------------------------------C
 C COMPUTATION OF CLEAR-SKY UPWARD FLUXES                               C
 C----------------------------------------------------------------------C
 
-      DO 200 I = IL1,IL2
-         FU(I,1,LEV)               = EMBS(I) + ABSE0(I)*FD(I,1,LEV)
- 200  CONTINUE
+      DO M = 1, NTILE
+         DO I = IL1,IL2
+            IF (ITILE(I,M) .GT. 0) THEN
+               FUT(I,M,1,LEV) = EMBST(I,M) + ABSE0T(I,M)*FDT(I,M,1,LEV)
+            END IF
+         END DO ! I
+      END DO ! M
 
-!      DO 210 K = LEV-1, 1, -1
-      DO 210 K = LEV-1, L1, -1
-         KP1 = K+1      
-         DO 220 I = IL1,IL2
-            FU(I,1,K)               = FU(I,1,KP1) * DTR(I,1,K) + 
+      DO K = LEV-1, L1, -1
+         KP1 = K+1
+         DO M = 1, NTILE
+            DO I = IL1,IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  FUT(I,M,1,K)     = FUT(I,M,1,KP1) * DTR(I,1,K) +
      1                                XU(I,1,K)
- 220     CONTINUE
- 210  CONTINUE
+               END IF
+            END DO ! I
+         END DO ! M
+      END DO ! K
 
 C----------------------------------------------------------------------C
 C ALL-SKY DOWNWARD FLUXES ABOVE THE HIGHEST CLOUD TOP                  C
@@ -247,6 +285,15 @@ C
             ENDIF
  440     CONTINUE
  430  CONTINUE
+      DO K = L1,LEV
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  FDT(I,M,2,K) = FD(I,2,K)
+               END IF 
+            END DO ! I
+         END DO ! M
+      END DO ! K
 
 C----------------------------------------------------------------------C
 C COMPUTATION OF ALL-SKY UPWARD FLUXES                                 C
@@ -254,67 +301,83 @@ C----------------------------------------------------------------------C
 C INITIALIZATION FOR SURFACE                                           C
 C----------------------------------------------------------------------C
       K = LEV - 1
-      DO 500 I = IL1, IL2
-         FU(I,2,LEV)               = EMBS(I) + ABSE0(I)*FD(I,2,LEV)
- 500  CONTINUE
+      DO M = 1, NTILE
+         DO I = IL1, IL2
+            IF (ITILE(I,M) .GT. 0) THEN
+               FUT(I,M,2,LEV) = EMBST(I,M) + ABSE0T(I,M)*FDT(I,M,2,LEV)
+            END IF
+         END DO ! I
+      END DO ! M
 
 C----------------------------------------------------------------------C
 C     ADD THE LAYERS UPWARD FROM THE FIRST LAYER TO MAXC               C
 C     SCATTERING EFFECT FOR UPWARD PATH IS INCLUDED                    C
 C----------------------------------------------------------------------C
 C
-      DO 510 K = LEV - 1, MAXC, - 1
+      DO K = LEV - 1, MAXC, - 1
          KP1 = K + 1
-         DO 520 I = IL1, IL2
-            IF (K .GE. NCT(I))                                 THEN
-               IF (CLD(I,K) .LT. CUT)                           THEN
-                  FU(I,2,K)         =  FU(I,2,KP1) * DTR(I,1,K) + 
-     1                                 XU(I,1,K)
-               ELSE
-                  FU(I,2,K)         =  FU(I,2,KP1) * 
-     1                                (DTR(I,2,K) + SCATFW(I,K)) + 
-     2                                 FD(I,2,K) * SCATBK(I,K) + 
-     3                                 SCATSM(I,2,K) + XU(I,2,K)
-               ENDIF
-            ENDIF 
- 520     CONTINUE
- 510  CONTINUE
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  IF (K .GE. NCT(I)) THEN
+                     IF (CLD(I,K) .LT. CUT) THEN
+                        FUT(I,M,2,K) =  FUT(I,M,2,KP1) * DTR(I,1,K) +
+     1                                  XU(I,1,K)
+                     ELSE
+                        FUT(I,M,2,K) =  FUT(I,M,2,KP1) *
+     1                                 (DTR(I,2,K) + SCATFW(I,K)) +
+     2                                  FDT(I,M,2,K) * SCATBK(I,K) +
+     3                                  SCATSM(I,2,K) + XU(I,2,K)
+                     ENDIF
+                  END IF
+               END IF
+            END DO ! I
+         END DO ! M
+      END DO ! K
 C
 C----------------------------------------------------------------------C
 C     ADD THE LAYERS UPWARD ABOVE THE HIGHEST CLOUD TO THE TOA, NO     C
 C     SCATTERING                                                       C
 C----------------------------------------------------------------------C
 C
-      DO 600 K = LEV - 1, L1, - 1
+      DO K = LEV - 1, L1, - 1
          KP1 = K + 1
-         DO 610 I = IL1, IL2
-            IF (KP1 .LE. NCT(I))                               THEN
-               FU(I,2,K)          =  FU(I,2,KP1) * DTR(I,1,K) + 
-     1                               XU(I,1,K)
-            ENDIF
- 610     CONTINUE
- 600  CONTINUE
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  IF (KP1 .LE. NCT(I)) THEN
+                     FUT(I,M,2,K) = FUT(I,M,2,KP1) * DTR(I,1,K) +
+     1                              XU(I,1,K)
+                  ENDIF
+               END IF
+            END DO ! I
+         END DO ! M 
+      END DO ! K
 C
 C----------------------------------------------------------------------C
 C     SCATTERING EFFECT FOR DOWNWARD PATH IN FROM MAXC TO THE SURFACE  C
 C----------------------------------------------------------------------C
 C
-      DO 700 K = MAXC + 1, LEV
+      DO K = MAXC + 1, LEV
          KM1 = K - 1
-         DO 710 I = IL1, IL2
-            IF (KM1 .GE. NCT(I))                               THEN
-               IF (CLD(I,KM1) .LT. CUT)                         THEN
-                  FD(I,2,K)      =  FD(I,2,KM1) * DTR(I,1,KM1) + 
-     1                              XD(I,1,KM1)
-               ELSE   
-                  FD(I,2,K)      =  FD(I,2,KM1) * 
-     1                             (DTR(I,2,KM1) + SCATFW(I,KM1)) + 
-     2                              FU(I,2,K) * SCATBK(I,KM1) + 
-     3                              SCATSM(I,1,KM1) + XD(I,2,KM1)
-               ENDIF
-            ENDIF
- 710     CONTINUE          
- 700  CONTINUE
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  IF (KM1 .GE. NCT(I)) THEN
+                     IF (CLD(I,KM1) .LT. CUT) THEN
+                        FDT(I,M,2,K) = FDT(I,M,2,KM1) * DTR(I,1,KM1) +
+     1                                 XD(I,1,KM1)
+                     ELSE
+                        FDT(I,M,2,K) = FDT(I,M,2,KM1) *
+     1                                (DTR(I,2,KM1) + SCATFW(I,KM1)) +
+     2                                 FUT(I,M,2,K) * SCATBK(I,KM1) +
+     3                                 SCATSM(I,1,KM1) + XD(I,2,KM1)
+                     ENDIF
+                  ENDIF  
+               END IF
+            END DO ! I
+         END DO ! M
+      END DO ! K
 C
 
       RETURN

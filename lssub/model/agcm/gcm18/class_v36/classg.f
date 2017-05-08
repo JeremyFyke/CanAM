@@ -13,8 +13,8 @@
      C                   WFCIGAT,ALGWVGAT,ALGWNGAT,ALGDVGAT,
      D                   ALGDNGAT,ASVDGAT,ASIDGAT,AGVDGAT,
      E                   AGIDGAT,ISNDGAT,RADJGAT,ZBLDGAT,Z0ORGAT,
-     F                   ZRFMGAT,ZRFHGAT,ZDMGAT, ZDHGAT, FSVHGAT,
-     G                   FSIHGAT,FSDBGAT,FSFBGAT,FSSBGAT,CSZGAT, 
+     F                   ZRFMGAT,ZRFHGAT,ZDMGAT, ZDHGAT, FSVGAT,
+     G                   FSIGAT, FSDBGAT,FSFBGAT,FSSBGAT,CSZGAT,
      H                   FSGGAT, FLGGAT, FDLGAT, ULGAT,  VLGAT,
      I                   TAGAT,  QAGAT,  PRESGAT,PREGAT, PADRGAT,
      J                   VPDGAT, TADPGAT,RHOAGAT,RPCPGAT,TRPCGAT,
@@ -37,9 +37,9 @@
      +                   WFCIROT,ALGWVROT,ALGWNROT,ALGDVROT,
      +                   ALGDNROT,ASVDROT,ASIDROT,AGVDROT,
      +                   AGIDROT,ISNDROT,RADJ   ,ZBLDROW,Z0ORROW,
-     +                   ZRFMROW,ZRFHROW,ZDMROW, ZDHROW, FSVHROW,
-     +                   FSIHROW,FSDBROL,FSFBROL,FSSBROL,CSZROW, 
-     +                   FSGROL, FLGROL, FDLROL, ULROW,  VLROW,
+     +                   ZRFMROW,ZRFHROW,ZDMROW, ZDHROW, FSVROT,
+     +                   FSIROT, FSDBROT,FSFBROT,FSSBROT,CSZROW,
+     +                   FSGROT, FLGROT, FDLROT, ULROW,  VLROW,
      +                   TAROW,  QAROW,  PRESROW,PREROW, PADRROW,
      +                   VPDROW, TADPROW,RHOAROW,RPCPROW,TRPCROW,
      +                   SPCPROW,TSPCROW,RHSIROW,FCLOROW,DLONROW,
@@ -170,8 +170,7 @@ C
 C     * ATMOSPHERIC AND GRID-CONSTANT INPUT VARIABLES.
 C
       REAL  ZRFMROW( NL), ZRFHROW( NL), ZDMROW ( NL), ZDHROW ( NL),
-     1      FSVHROW( NL), FSIHROW( NL), CSZROW ( NL),
-     2      FSGROL ( NL), FLGROL ( NL), FDLROL ( NL), 
+     1      CSZROW ( NL),
      3      ULROW  ( NL), VLROW  ( NL), TAROW  ( NL), QAROW  ( NL), 
      4      PRESROW( NL), PREROW ( NL), PADRROW( NL), VPDROW ( NL), 
      5      TADPROW( NL), RHOAROW( NL), ZBLDROW( NL), Z0ORROW( NL),
@@ -179,10 +178,12 @@ C
      7      RHSIROW( NL), FCLOROW( NL), DLONROW( NL), GGEOROW( NL),
      8      GUSTROL (NL), RADJ   ( NL), VMODL  ( NL), DEPBROW( NL)
 
-      REAL, DIMENSION(NL,NBS) ::  FSDBROL, FSFBROL, FSSBROL
+      REAL, DIMENSION(NL,NM,NBS) ::  FSDBROT, FSFBROT, FSSBROT
+      REAL, DIMENSION(NL,NM)     ::  FSVROT,  FSIROT,  FSGROT,  FLGROT,
+     1                               FDLROT
 C
       REAL  ZRFMGAT(ILG), ZRFHGAT(ILG), ZDMGAT (ILG), ZDHGAT (ILG),
-     1      FSVHGAT(ILG), FSIHGAT(ILG), CSZGAT (ILG),
+     1      FSVGAT (ILG), FSIGAT (ILG), CSZGAT (ILG),
      2      FSGGAT (ILG), FLGGAT (ILG), FDLGAT (ILG), 
      3      ULGAT  (ILG), VLGAT  (ILG), TAGAT  (ILG), QAGAT  (ILG), 
      4      PRESGAT(ILG), PREGAT (ILG), PADRGAT(ILG), VPDGAT (ILG), 
@@ -234,12 +235,12 @@ c         ZPLSGAT(K)=ZPLSROT(ILMOS(K),JLMOS(K))
           ZRFHGAT(K)=ZRFHROW(ILMOS(K))
           ZDMGAT (K)=ZDMROW(ILMOS(K))
           ZDHGAT (K)=ZDHROW(ILMOS(K))
-          FSVHGAT(K)=FSVHROW(ILMOS(K))
-          FSIHGAT(K)=FSIHROW(ILMOS(K))
+          FSVGAT (K)=FSVROT (ILMOS(K),JLMOS(K))
+          FSIGAT (K)=FSIROT (ILMOS(K),JLMOS(K))
           CSZGAT (K)=CSZROW (ILMOS(K))
-          FSGGAT (K)=FSGROL (ILMOS(K))
-          FLGGAT (K)=FLGROL (ILMOS(K))
-          FDLGAT (K)=FDLROL (ILMOS(K))
+          FSGGAT (K)=FSGROT (ILMOS(K),JLMOS(K))
+          FLGGAT (K)=FLGROT (ILMOS(K),JLMOS(K))
+          FDLGAT (K)=FDLROT (ILMOS(K),JLMOS(K))
           ULGAT  (K)=ULROW  (ILMOS(K))
           VLGAT  (K)=VLROW  (ILMOS(K))
           TAGAT  (K)=TAROW  (ILMOS(K))
@@ -316,9 +317,9 @@ c         ACIDGAT(K,L)=ACIDROT(ILMOS(K),JLMOS(K),L)
 C
       DO L = 1, NBS
          DO K = 1, NML
-            FSDBGAT(K,L) = FSDBROL(ILMOS(K),L)
-            FSFBGAT(K,L) = FSFBROL(ILMOS(K),L)
-            FSSBGAT(K,L) = FSSBROL(ILMOS(K),L)
+            FSDBGAT(K,L) = FSDBROT(ILMOS(K),JLMOS(K),L)
+            FSFBGAT(K,L) = FSFBROT(ILMOS(K),JLMOS(K),L)
+            FSSBGAT(K,L) = FSSBROT(ILMOS(K),JLMOS(K),L)
          END DO ! K
       END DO ! L
 

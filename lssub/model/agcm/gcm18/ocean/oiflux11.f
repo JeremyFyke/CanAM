@@ -1,5 +1,5 @@
       SUBROUTINE OIFLUX11(QSENS,  TFLUX,  QEVAP,  EVAP,   QFLUX,        
-     1                    CDH,    CDM,    
+     1                    CDH,    CDM,   SLIM,
      2                    ST,     SU,     SV,     SQ,     SRH,        
      3                    DRAG,   GC,     UGCM,   VGCM,   VMOD, 
      4                    TH,   
@@ -66,7 +66,7 @@ C
 C     * INPUT/OUTPUT ARRAYS.                                            
 C                                                                             
       REAL  , DIMENSION(ILG)  :: QSENS,TFLUX,QEVAP,EVAP,QFLUX,          
-     1                           CDH,CDM,ST,SU,SV,SQ,SRH,DRAG
+     1                           CDH,CDM,SLIM,ST,SU,SV,SQ,SRH,DRAG
 C                                                                             
 C     * INPUT ARRAYS.                                                         
 C                                                                             
@@ -136,6 +136,11 @@ C
           EA=QA(I)*PRESSG(I)/(0.622+0.378*QA(I))                              
           PADRY=PRESSG(I)-EA                                                  
           RHOAIR=PADRY/(RGAS*TA(I))+EA/(RGASV*TA(I))                          
+          SLIM(I)=RHOAIR*CFLUX(I)
+          if (abs(SLIM(I)) > 1e10) then
+            write(6,*)"oiflux11:  SLIM=",SLIM(I),
+     1        "  CFLUX=",CFLUX(I),"  rhoair=",rhoair
+          endif
           QSENS(I)=RHOAIR*SPHAIR*CFLUX(I)*(GT(I)-TA(I))                       
           IF(TA(I).GE.TFREZ) THEN                                              
               A=17.269                                                         

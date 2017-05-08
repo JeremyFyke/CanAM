@@ -6,11 +6,11 @@
      6                     ANCSVEG,  ANCGVEG, RMLCSVEG,  RMLCGVEG,    
      7                       ZBOTW,   THLIQC,   THLIQG,    DELTAT,
      8                        VMOD,  LIGHTNG, PRBFRHUC, 
-     9                    EXTNPROB,   STDALN,     TBAR,     L2MAX,
+     9                    EXTNPROB,     TBAR,    L2MAX,
      A                    NOL2PFTS, PFCANCMX, NFCANCMX,  LNDUSEON,
      B                      THICEC, SOILDPTH, SPINFAST,   TODFRAC,
      C                     WETFRAC,WETFRAC_S,   POPDIN,    DOFIRE,
-     D                     ISAND,
+     D                     ISAND,       AREA,
 C
 C    -------------- INPUTS USED BY CTEM ARE ABOVE THIS LINE ---------
 C
@@ -43,8 +43,13 @@ C
 C             CANADIAN TERRESTRIAL ECOSYSTEM MODEL (CTEM) - V1.1 incomplete
 C
 C
+C     15  JUL 2016  - REMOVED UNUSED "CURLATNO".
+C     12  MAR 2015  - REMOVE ALL CODE RELATED TO CALCULATION OF GRCLAREA
+C     M. LAZARE       AND PASS IN "AREA" ARRAY WHICH HAS ALREADY BEEN
+C                     CALCULATED IN THE AGCM PHYSICS WRAPPER.
+C                   - "STDALN" OPTION REMOVED.
 C     31  OCT 2015  - INPUT {UWIND,VWIND} REPLACED BY VMOD IN CONJUNCTION
-C                     WITH OTHER CHANGES TO USE PROPER WIND MAGNITUDE
+C     M. LAZARE       WITH OTHER CHANGES TO USE PROPER WIND MAGNITUDE
 C                     AND NOT STRESSES. SEE ALSO ROUTINE "DISTURB".
 C     19  SEP. 2001 - THIS IS THE MAIN TERRESTRIAL CARBON MODEL SUBROUTINE
 C     V. ARORA        
@@ -60,6 +65,7 @@ C                MODIFIED BY LAND-USE CHANGE, AND COMPETITION BETWEEN PFTs
 C     FSNOW    - FRACTION OF SNOW SIMULATED BY CLASS
 C     SAND     - PERCENTAGE SAND
 C     CLAY     - PERCENTAGE CLAY
+C     AREA     - FRACTION AREA OF LAND (FOR ROUTINE DISTURB, IE FOR FIRE)
 C     ICC      - NO OF PFTs FOR USE BY CTEM, CURRENTLY 9
 C     IC       - NO OF PFTs FOR USE BY CLASS, CURRENTLY 4
 C     IG       - NO. OF SOIL LAYERS, 3
@@ -93,10 +99,6 @@ C     VMOD     - WIND SPEED, M/S
 C     LIGHTNG  - TOTAL LIGHTNING FREQUENCY, FLASHES/KM2.YEAR
 C     PRBFRHUC - PROBABILITY OF FIRE DUE TO HUMAN CAUSES
 C     EXTNPROB - FIRE EXTINGUSINGING PROBABILITY
-C     STDALN   - AN INTEGER TELLING IF CTEM IS OPERATED WITHIN GCM (=0)
-C                OR IN STAND ALONE MODE (=1). THIS IS USED FOR FIRE
-C                PURPOSES. SEE COMMENTS JUST ABOVE WHERE DISTURB 
-C                SUBROUTINE IS CALLED.
 C     TBAR     - SOIL TEMPERATURE, K
 C     L2MAX    - MAX. NUMBER OF LEVEL 2 CTEM PFTs
 C     NOL2PFTS - NUMBER OF LEVEL 2 CTEM PFTs
@@ -234,24 +236,18 @@ C     PROBFIRE - PROBABILITY OF FIRE FOR EVERY GRID CELL
 C
       IMPLICIT NONE
 C     
-C     SPECIFY GCM RESOLUTION. THIS INFO IS USED TO FIND AREA OF GCM GRID
-C     CELLS WHICH IS USED IN DISTURBANCE SUBROUTINE.
-C
-      INTEGER     LON,      LAT,      KK
-
-      PARAMETER(LAT=64)
-      PARAMETER(LON=128)
+      INTEGER     KK
 
       PARAMETER(KK=12)  ! PRODUCT OF CLASS PFTs AND L2MAX (4 x 3 = 12)
 C
       LOGICAL   DOFIRE, DO_MORTALITY
 
       INTEGER      IC,      ICC,      ILG,      IL1,       IL2,      IG, 
-     1           IDAY,        I,        J,        K,    STDALN,    LATH,
+     1           IDAY,        I,        J,        K,
      2         ICHECK,   ICOUNT,        N,        M, SORT(ICC),   L2MAX,
      3   NOL2PFTS(IC),       K1,       K2, LNDUSEON,  SPINFAST
 C
-      INTEGER       PANDAYS(ILG,ICC), CURLATNO(ILG),    COLDDAYS(ILG,2),
+      INTEGER       PANDAYS(ILG,ICC), COLDDAYS(ILG,2),
      1             LFSTATUS(ILG,ICC), ISAND(ILG,IG)                 
 C
       REAL FSNOW(ILG),  SAND(ILG,IG),  CLAY(ILG,IG),     THLIQC(ILG,IG),
@@ -328,9 +324,7 @@ C
      1     TYMAXLAI(ILG,ICC),   STEMLTRM(ILG,ICC),   ROOTLTRM(ILG,ICC), 
      2     GLEALTRM(ILG,ICC),   GEREMORT(ILG,ICC),   INTRMORT(ILG,ICC)
 C
-      REAL      CURRLAT(ILG),      EDGELAT(LAT+1),             WL(LAT),
-     1             RADL(LAT),          WOSSL(LAT),             SL(LAT),
-     2               CL(LAT),             ML(ILG),       GRCLAREA(ILG)
+      REAL      CURRLAT(ILG),           AREA(ILG),   GRCLAREA(ILG)
 C
       REAL         VMOD(ILG),        LIGHTNG(ILG),
      1         PRBFRHUC(ILG),       EXTNPROB(ILG),   PFTAREAB(ILG,ICC),
@@ -365,29 +359,6 @@ C     NEEDLE LEAF |  EVG       DCD       ---
 C     BROAD LEAF  |  EVG   DCD-CLD   DCD-DRY
 C     CROPS       |   C3        C4       ---
 C     GRASSES     |   C3        C4       ---
-C
-C     LATITUDES OF THE EDGES OF THE GCM GRID CELLS FOR 96x48 RESOLUTION
-
-c     WGL March 13/09 options for different resolutions added
-c     This section could be replaced with code snippet from:
-c          /home/rwl/OGCM/SPHERE_CALCS/print_t63_gaussian_grid_edges.f
-c
-
-      DATA EDGELAT/
-     &    -90.00000, -86.77264, -83.86146, -81.02647, -78.21251,
-     &    -75.40739, -72.60683, -69.80893, -67.01271, -64.21764,
-     &    -61.42337, -58.62969, -55.83645, -53.04355, -50.25091,
-     &    -47.45850, -44.66625, -41.87415, -39.08217, -36.29028,
-     &    -33.49848, -30.70674, -27.91507, -25.12344, -22.33185,
-     &    -19.54030, -16.74878, -13.95728, -11.16580,  -8.37434,
-     &     -5.58289,  -2.79144,   0.00000,   2.79144,   5.58289,
-     &      8.37434,  11.16580,  13.95728,  16.74878,  19.54030,
-     &     22.33185,  25.12344,  27.91507,  30.70674,  33.49848,
-     &     36.29028,  39.08217,  41.87415,  44.66625,  47.45850,
-     &     50.25091,  53.04355,  55.83645,  58.62969,  61.42337,
-     &     64.21764,  67.01271,  69.80893,  72.60683,  75.40739,
-     &     78.21251,  81.02647,  83.86146,  86.77264,  90.00000/
-
 C
 C     GROWTH RESPIRATION COEFFICIENT
       DATA GRESCOEF/0.15, 0.15, 0.00,
@@ -458,57 +429,12 @@ C
 C
 C     FIND AREA OF THE GCM GRID CELLS. THIS IS NEEDED FOR LAND USE CHANGE
 C     AND DISTURBANCE SUBROUTINES
+C     NOTE THE CONVERSION TO KM^2 FROM M^2. THE FORMER IS USED FOR CTEM.
 C
-
-      IF(STDALN.EQ.0)THEN         ! I.E. WHEN OPERATED IN A GCM MODE 
-C
-        DO 50 I = IL1, IL2
-          CURRLAT(I)=RADJ(I)*180.0/PI                             
-          CURLATNO(I)=0
-50     CONTINUE
-C
-C       FIND CURRENT LATITUDE NUMBER
-        DO 60 K = 1, LAT
-          DO 61 I = IL1, IL2
-            IF(CURRLAT(I).GE.EDGELAT(K).AND.
-     &      CURRLAT(I).LT.EDGELAT(K+1))THEN   
-              CURLATNO(I)=K
-            ENDIF
-61        CONTINUE
-60      CONTINUE
-C
-        DO 70 I = IL1, IL2
-          IF(CURLATNO(I).EQ.0)THEN
-            WRITE(6,2000)I
-2000        FORMAT('CANNOT FIND CURRENT LATITUDE NO. FOR I = ',I3)  
-            CALL XIT ('CTEM',-5)
-          ENDIF
-70      CONTINUE
-C
-        LATH = LAT/2
-        CALL GAUSSG(LATH,SL,WL,CL,RADL,WOSSL)
-        CALL TRIGL(LATH,SL,WL,CL,RADL,WOSSL)
-C
-C       WL CONTAINS ZONAL WEIGHTS, LETS FIND MERIDIONAL WEIGHTS
-C
-        DO 80 I = IL1,IL2
-          ML(I) = 1.0/REAL(LON)
-80      CONTINUE 
-C
-        DO 81 I = IL1, IL2
-          GRCLAREA(I) = 4.0*PI*(EARTHRAD**2)*WL(CURLATNO(I))*ML(I)/2.0  !KM^2
-C         DIVIDING BY 2.0 BECAUSE WL(1 TO LAT) ADD TO 2.0 NOT 1.0
-81      CONTINUE  
-C
-      ELSE IF(STDALN.EQ.1)THEN    ! I.E. WHEN OPERATED AT POINT SCALE
-C
-        DO 90 J = 1, ICC
-          DO 91 I = IL1, IL2
-            GRCLAREA(I)=0.01
-91        CONTINUE
-90      CONTINUE
-C
-      ENDIF
+      DO 50 I = IL1, IL2
+        CURRLAT(I)=RADJ(I)*180.0/PI                             
+        GRCLAREA(I) = AREA(I)*1.E-6
+50    CONTINUE
 C
 C     -----------------------------------------------------------------
 C
@@ -532,20 +458,11 @@ C     ---------------------------------------------------------------
 C
 C     FIND PFT AREAS BEFORE (THESE ARE REQUIRED FOR DISTURB SUBROUTINE)
 C
-      IF(STDALN.EQ.0)THEN         ! I.E. WHEN OPERATED IN A GCM MODE 
-        DO 82 J = 1, ICC
-          DO  83 I = IL1, IL2
-            PFTAREAB(I,J)=GRCLAREA(I)*FCANCMX(I,J)   ! AREA IN KM^2
-83        CONTINUE
-82      CONTINUE
-      ELSE IF(STDALN.EQ.1)THEN    ! I.E. WHEN OPERATED AT POINT SCALE
-        DO 92 J = 1, ICC
-          DO 93 I = IL1, IL2
-            GRCLAREA(I)=0.01
-            PFTAREAB(I,J)=0.01*FCANCMX(I,J)      ! 0.01 KM2 = 1 HECTARE
-93        CONTINUE
-92      CONTINUE
-      ENDIF
+      DO 82 J = 1, ICC
+        DO  83 I = IL1, IL2
+          PFTAREAB(I,J)=GRCLAREA(I)*FCANCMX(I,J)   ! AREA IN KM^2
+83      CONTINUE
+82    CONTINUE
 C
 C     GENERATE THE SORT INDEX FOR CORRESPONDENCE BETWEEN 9 PFTs AND THE
 C     12 VALUES IN THE PARAMETER VECTORS
@@ -1016,7 +933,7 @@ C     ------------------------------------------------------------------
 C
 C     ESTIMATE ALLOCATION FRACTIONS FOR LEAF, STEM, AND ROOT COMPONENTS.
 C
-           CALL ALLCAR (LFSTATUS,   THLIQC,    AILCG,     AILCB,
+           CALL ALLCAR (LFSTATUS,   THLIQC,    AILCG,
      1                         ICC,       IG,      ILG,       IL1,
      2                         IL2,     SAND,     CLAY,  RMATCTEM,
      3                    GLEAFMAS, STEMMASS, ROOTMASS,      SORT,

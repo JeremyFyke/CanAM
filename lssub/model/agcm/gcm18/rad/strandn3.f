@@ -1,5 +1,6 @@
-      SUBROUTINE STRANDN3(TRAN, ATTN, ATTNTOP, RMU, DP, DT, O3, O2, 
-     1                    RMU3, IB, IG, LEV1, IL1, IL2, ILG, LAY, LEV)
+      SUBROUTINE STRANDN3(TRANT, ATTN, ATTNTOP, RMU, DP, DT, O3, O2,
+     1                    RMU3,ITILE,
+     2                    IB, IG, LEV1, IL1, IL2, ILG, LAY, LEV, NTILE)
 C
 C     * FEB 09,2009 - J.LI.     NEW VERSION FOR GCM15H:
 C     *                         - O2 PASSED DIRECTLY, THUS NO NEED
@@ -26,9 +27,10 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL   TRAN(ILG,2,LEV), ATTN(ILG), ATTNTOP(ILG), RMU(ILG), 
-     1       DP(ILG,LAY), DT(ILG,LAY), O3(ILG,LAY), O2(ILG,LAY),
-     2       RMU3(ILG)
+      REAL   TRANT(ILG,NTILE,2,LEV), TRAN(ILG,2,LEV), ATTN(ILG), 
+     1       ATTNTOP(ILG), RMU(ILG), DP(ILG,LAY), DT(ILG,LAY), 
+     2       O3(ILG,LAY), O2(ILG,LAY), RMU3(ILG)
+      INTEGER ITILE(ILG,NTILE)
 C
       COMMON /BANDS1/ GW1(6), CS1O3(3,6), CS1O21
 C=======================================================================
@@ -93,6 +95,16 @@ C
           ATTN(I)           =  1.0
   600   CONTINUE
       ENDIF
+              DO K = 1, LEV1
+                 DO IT = 1, NTILE
+                    DO I = IL1, IL2
+                       IF (ITILE(I,IT) .GT. 0) THEN
+                          TRANT(I,IT,1,K) =  TRAN(I,1,K)
+                          TRANT(I,IT,2,K) =  TRAN(I,2,K)
+                       END IF
+                    END DO !I
+                 END DO ! IT
+              END DO ! K
 C
       RETURN
       END

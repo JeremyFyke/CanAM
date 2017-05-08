@@ -36,6 +36,7 @@ C     * AND NOT USED IN COUPLER.
 C
       CALL PKZEROS2(PCHFPAK,IJPAK,   1)
       CALL PKZEROS2(PLHFPAK,IJPAK,   1)
+      CALL PKZEROS2(PSHFPAK,IJPAK,   1)
       CALL PKZEROS2(  DRPAK,IJPAK,   1)
       CALL PKZEROS2( FSOPAK,IJPAK,   1)
       CALL PKZEROS2( FSGPAK,IJPAK,   1)
@@ -72,6 +73,7 @@ C
       CALL PKZEROS2( PCPPAK,IJPAK,   1)
       CALL PKZEROS2(PCPCPAK,IJPAK,   1)
       CALL PKZEROS2(PCPNPAK,IJPAK,   1)
+      CALL PKZEROS2(PCPSPAK,IJPAK,   1)
       CALL PKZEROS2(PIVFPAK,IJPAK,   1)
       CALL PKZEROS2(PIVLPAK,IJPAK,   1)
       CALL PKZEROS2( PINPAK,IJPAK,   1)
@@ -627,6 +629,11 @@ C
       CLBPAL_R (:,:) = 0.0
       FSGPAL_R (:,:) = 0.0
       FLGPAL_R (:,:) = 0.0
+C
+      CSBPAT_R (:,:,:) = 0.0
+      CLBPAT_R (:,:,:) = 0.0
+      FSGPAT_R (:,:,:) = 0.0
+      FLGPAT_R (:,:,:) = 0.0
 #endif
 
 #if defined (use_cosp)

@@ -1,8 +1,10 @@
-      SUBROUTINE SWTRAN_MCICA (REFL, TRAN, UCUMDTR, TRAN0, TAUA, TAUR,
-     1                         TAUG, TAUOMA, TAUOMGA, F1, F2, TAUC, 
-     2                         TAUOMC, TAUOMGC, CLD, RMU, C1, C2, 
-     3                         ALBSUR, CSALB, NCT, CUT, LEV1, 
-     4                         IL1, IL2, ILG, LAY, LEV)
+      SUBROUTINE SWTRAN_MCICA (REFL, TRAN, ITILE,
+     1                         UCUMDTR, TRAN0, TAUA, TAUR, TAUG,
+     2                         TAUOMA, TAUOMGA, F1, F2, TAUC,
+     3                         TAUOMC, TAUOMGC, CLD, RMU, C1, C2,
+     4                         ALBSURT, CSALBT, NCT, CUT, LEV1,
+     5                         IL1, IL2, ILG, LAY, LEV,
+     6                         NTILE)
 C
 C     * Feb 10/2014 - J.LI.    Revised version for gcm18:
 C     *                        - Compute the direct beam using the
@@ -39,8 +41,8 @@ C     SLANTWISE) AND CLOUD SUB-GRID VARIABILITY. THE THEORY FOR ADDING,C
 C     CLOUD OVERLAP LI AND DOBBIE (2003). CLOUD SUB-GRID VARIABILITY   C
 C     SIMILAR TO WITH ADJUSTMENT OF CLOUD OPTICAL DEPTH                C
 C                                                                      C
-C     REFL:      REFLECTIVITY (1) CLEAR SKY; (2) ALL SKY               C
-C     TRAN:      TRANSMITIVITY                                         C
+C     REFLT:     TILED REFLECTIVITY (1) CLEAR SKY; (2) ALL SKY         C
+C     TRANT:     TILED TRANSMITIVITY                                   C
 C     CUMDTR:    DIRECT TRANSMISSION FOR MULT-LAYERS                   C
 C    UCUMDTR:    DIRECT TRANSMISSION FOR MULT-LAYERS USING UNSCALE     C
 C                CLOUD PROPERTIES                                      C
@@ -60,8 +62,9 @@ C     CLD:       CLOUD FRACTION (ASSUMED TO BE 0 OR 1)                 C
 C     RMU:       COS OF SOLAR ZENITH ANGLE                             C
 C     C1 @ C2:   TWO FACTORS NOT DEPENDENT ON IB AND IG CALCULATED     C
 C                OUTSIDE FOR EFFICIENCY                                C
-C     ALBSUR:    SURFACE ALBEDO                                        C
-C     CSALB:     CLEAR SKY SURFACE ALBEDO                              C
+C     ALBSURT:   TILED ALL-SKY SURFACE ALBEDO                          C
+C     CSALBT:    TILED CLEAR-SKY SURFACE ALBEDO                        C
+C     ITILE:     INDICATOR IF CALCULATIONS IS TO BE PERFORMED ON TILE  C
 C     NCT:       THE HIGHEST CLOUD TOP LEVEL                           C
 C     RDF:       LAYER DIFFUSE REFLECTION                              C
 C     TDF:       LAYER DIFFUSE TRANSMISSION                            C
@@ -77,18 +80,21 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL REFL(ILG,2,LEV), TRAN(ILG,2,LEV), CUMDTR(ILG,4,LEV), 
-     1     UCUMDTR(ILG,4,LEV),TRAN0(ILG)
+      REAL CUMDTR(ILG,2,LEV), UCUMDTR(ILG,2,LEV),TRAN0(ILG)
+      REAL REFL(ILG,NTILE,2,LEV), TRAN(ILG,NTILE,2,LEV),
+     1     ALBSURT(ILG,NTILE), CSALBT(ILG,NTILE)
       REAL TAUA(ILG,LAY), TAUR(ILG,LAY), TAUG(ILG,LAY), TAUOMA(ILG,LAY),
      1     TAUOMGA(ILG,LAY), F1(ILG,LAY), F2(ILG,LAY), 
      2     TAUC(ILG,LAY), TAUOMC(ILG,LAY), 
      3     TAUOMGC(ILG,LAY), CLD(ILG,LAY), 
-     3     RMU(ILG), C1(ILG), C2(ILG), ALBSUR(ILG), CSALB(ILG)
+     3     RMU(ILG), C1(ILG), C2(ILG)
       REAL*8 RDF(ILG,2,LAY), TDF(ILG,2,LAY), RDR(ILG,2,LAY),
-     1     TDR(ILG,2,LAY), DTR(ILG,2,LAY), UDTR(ILG,2,LAY), 
-     2     RMDF(ILG,2,LEV), TMDR(ILG,2,LEV), RMUR(ILG,2,LEV), 
-     3     RMUF(ILG,2,LEV)
+     1     TDR(ILG,2,LAY), DTR(ILG,2,LAY), UDTR(ILG,2,LAY)
+     
+      REAL*8 RMDF(ILG,NTILE,2,LEV), TMDR(ILG,NTILE,2,LEV), 
+     1       RMUR(ILG,NTILE,2,LEV), RMUF(ILG,NTILE,2,LEV)
       INTEGER NCT(ILG)
+      INTEGER ITILE(ILG,NTILE)
 
 c
 c     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
@@ -107,13 +113,20 @@ C INITIALIZATIONS
 C-------------------
 
       DO 10 K = LEV1, LEV
-        DO 20 I = IL1,IL2
-          REFL(I,2,K)   = 0.0
-          TRAN(I,2,K)   = 0.0
-          CUMDTR(I,2,K) = 0.0
-          UCUMDTR(I,2,K) = 0.0
- 20     CONTINUE
+         DO 20 I = IL1,IL2 
+            CUMDTR(I,1:2,K)  = 0.0
+            UCUMDTR(I,1:2,K) = 0.0
+ 20      CONTINUE
  10   CONTINUE
+
+      DO K = LEV1, LEV
+         DO M = 1, NTILE
+            DO I = IL1,IL2
+               REFL(I,M,1:2,K)   = 0.0
+               TRAN(I,M,1:2,K)   = 0.0
+            END DO ! I
+         END DO ! M
+      END DO ! K
 
 C     
 C----------------------------------------------------------------------C
@@ -177,53 +190,75 @@ C----------------------------------------------------------------------C
 C     INITIALIZATION FOR THE FIRST LEVEL (LEV1).                       C
 C----------------------------------------------------------------------C
 C
-            TMDR(I,1,LEV1)            =  TRAN0(I)
-            RMDF(I,1,LEV1)            =  1.0 - TRAN0(I)
             CUMDTR(I,1,LEV1)          =  TRAN0(I)
            UCUMDTR(I,1,LEV1)          =  TRAN0(I)
+ 300    CONTINUE
+        
+        DO M = 1, NTILE
+           DO I = IL1, IL2
+              IF (ITILE(I,M) .GT. 0) THEN
+C
+C----------------------------------------------------------------------C
+C     INITIALIZATION FOR THE FIRST LEVEL (LEV1).                       C
+C----------------------------------------------------------------------C
+C        
+                 TMDR(I,M,1,LEV1)            =  TRAN0(I)
+                 RMDF(I,M,1,LEV1)            =  1.0 - TRAN0(I)
 C
 C----------------------------------------------------------------------C
 C     INITIALIZATION FOR THE GROUND LAYER.                             C
 C----------------------------------------------------------------------C
 C
-            RMUR(I,1,LEV)             =  CSALB(I)
-            RMUF(I,1,LEV)             =  CSALB(I)
- 300     CONTINUE
+                 RMUR(I,M,1,LEV)             =  CSALBT(I,M)
+                 RMUF(I,M,1,LEV)             =  CSALBT(I,M)
+              END IF
+           END DO ! I
+        END DO ! M
 C
 C----------------------------------------------------------------------C
 C     ADD THE LAYERS DOWNWARD FROM THE SECOND LAYER TO THE SURFACE.    C
 C----------------------------------------------------------------------C
 C
-         DO 450 K = LEV1 + 1, LEV  
+         DO K = LEV1 + 1, LEV
+            KM1 = K - 1
+            DO I = IL1, IL2
+               CUMDTR(I,1,K)   =  CUMDTR(I,1,KM1) * DTR(I,1,KM1)
+               UCUMDTR(I,1,K)  = UCUMDTR(I,1,KM1) * UDTR(I,1,KM1)
+            END DO ! I
+         END DO ! K
+               
+         DO 451 K = LEV1 + 1, LEV
             KM1 = K - 1
             L = LEV - K + LEV1
             LP1 = L + 1
-            DO 400 I = IL1, IL2
-               DMM                =  TDF(I,1,KM1) / 
-     1                              (1.0 - RDF(I,1,KM1) * RMDF(I,1,KM1))
-               FMM                =  RMDF(I,1,KM1) * DMM
-               TMDR(I,1,K)        =  CUMDTR(I,1,KM1) * (TDR(I,1,KM1) +
-     1                               RDR(I,1,KM1) * FMM) + 
-     2                              (TMDR(I,1,KM1) - CUMDTR(I,1,KM1)) * 
+            DO 450 M = 1, NTILE
+               DO 400 I = IL1, IL2
+                  IF (ITILE(I,M) .GT. 0) THEN
+                     DMM           = TDF(I,1,KM1) /
+     1                              (1.0 - RDF(I,1,KM1)*RMDF(I,M,1,KM1))
+                     FMM           = RMDF(I,M,1,KM1) * DMM
+                     TMDR(I,M,1,K) = CUMDTR(I,1,KM1) * (TDR(I,1,KM1) +
+     1                               RDR(I,1,KM1) * FMM) +
+     2                              (TMDR(I,M,1,KM1) - CUMDTR(I,1,KM1))*
      3                               DMM
-               RMDF(I,1,K)        =  RDF(I,1,KM1) + TDF(I,1,KM1) * FMM
-               CUMDTR(I,1,K)      =  CUMDTR(I,1,KM1) * DTR(I,1,KM1)
-              UCUMDTR(I,1,K)      = UCUMDTR(I,1,KM1) * UDTR(I,1,KM1)
+                     RMDF(I,M,1,K) =  RDF(I,1,KM1) + TDF(I,1,KM1) * FMM
 
 C
 C----------------------------------------------------------------------C
 C     ADD THE LAYERS UPWARD FROM ONE LAYER ABOVE SURFACE TO THE LEV1.  C
 C----------------------------------------------------------------------C
-C
-               UMM                =  TDF(I,1,L) /
-     1                              (1.0 - RDF(I,1,L) * RMUF(I,1,LP1))
-               FMM                =  RMUF(I,1,LP1) * UMM
-               RMUR(I,1,L)        =  RDR(I,1,L) + DTR(I,1,L) *
-     1                               RMUR(I,1,LP1) * UMM + (TDR(I,1,L) -
-     2                               DTR(I,1,L)) * FMM
-               RMUF(I,1,L)        =  RDF(I,1,L) + TDF(I,1,L) * FMM
- 400        CONTINUE
- 450     CONTINUE
+
+                     UMM           = TDF(I,1,L) /
+     1                              (1.0 - RDF(I,1,L) * RMUF(I,M,1,LP1))
+                     FMM           = RMUF(I,M,1,LP1) * UMM
+                     RMUR(I,M,1,L) = RDR(I,1,L) + DTR(I,1,L) *
+     1                               RMUR(I,M,1,LP1) * UMM + 
+     2                              (TDR(I,1,L)-DTR(I,1,L)) * FMM
+                     RMUF(I,M,1,L) = RDF(I,1,L) + TDF(I,1,L) * FMM
+                  END IF
+ 400           CONTINUE
+ 450        CONTINUE
+ 451     CONTINUE
 C
 C----------------------------------------------------------------------C
 C     ADD DOWNWARD TO CALCULATE THE RESULTANT REFLECTANCES AND         C
@@ -232,15 +267,19 @@ C----------------------------------------------------------------------C
 C
          DO 550 K = LEV1, LEV
             KM1 = K - 1
-            DO 500 I = IL1, IL2
-               DMM                =  1.0 /
-     1                              (1.0 - RMUF(I,1,K) * RMDF(I,1,K))
-               X                  =  CUMDTR(I,1,K) * RMUR(I,1,K)
-               Y                  =  TMDR(I,1,K) - CUMDTR(I,1,K)
-               TRAN(I,1,K)        =  CUMDTR(I,1,K) +
-     1                              (X * RMDF(I,1,K) + Y) * DMM
-               REFL(I,1,K)        = (X + Y * RMUF(I,1,K)) * DMM
- 500        CONTINUE
+            DO 551 M = 1, NTILE
+               DO 500 I = IL1, IL2
+                  IF (ITILE(I,M) .GT. 0) THEN
+                     DMM           = 1.0 /
+     1                              (1.0 - RMUF(I,M,1,K)*RMDF(I,M,1,K))
+                     X             = CUMDTR(I,1,K) * RMUR(I,M,1,K)
+                     Y             = TMDR(I,M,1,K) - CUMDTR(I,1,K)
+                     TRAN(I,M,1,K) = CUMDTR(I,1,K) +
+     1                               (X * RMDF(I,M,1,K) + Y) * DMM
+                     REFL(I,M,1,K) = (X + Y * RMUF(I,M,1,K)) * DMM
+                  END IF
+ 500           CONTINUE
+ 551        CONTINUE
  550     CONTINUE
 
 C----------------------------------------------------------------------C
@@ -311,68 +350,101 @@ C----------------------------------------------------------------------C
 C     INITIALIZATION FOR THE FIRST LEVEL (LEV1).                       C
 C----------------------------------------------------------------------C
 C
-               TMDR(I,2,LEV1)          =  TRAN0(I)
-               RMDF(I,2,LEV1)          =  1.0 - TRAN0(I)
                CUMDTR(I,2,LEV1)        =  TRAN0(I)
               UCUMDTR(I,2,LEV1)        =  TRAN0(I)
+
+ 700       CONTINUE
+
+        DO M = 1, NTILE
+           DO I = IL1, IL2
+              IF (ITILE(I,M) .GT. 0) THEN
+C
+C----------------------------------------------------------------------C
+C     INITIALIZATION FOR THE FIRST LEVEL (LEV1).                       C
+C----------------------------------------------------------------------C
+C
+
+                 TMDR(I,M,2,LEV1)     =  TRAN0(I)
+                 RMDF(I,M,2,LEV1)     =  1.0 - TRAN0(I)
 C
 C----------------------------------------------------------------------C
 C     INITIALIZATION FOR THE GROUND LAYER.                             C
 C----------------------------------------------------------------------C
 C
-               RMUR(I,2,LEV)           =  ALBSUR(I)
-               RMUF(I,2,LEV)           =  ALBSUR(I)
- 700        CONTINUE
+                 RMUR(I,M,2,LEV)      =  ALBSURT(I,M)
+                 RMUF(I,M,2,LEV)      =  ALBSURT(I,M)
+              END IF
+           END DO ! I
+        END DO ! M
 C----------------------------------------------------------------------C
 C     ADD THE LAYERS DOWNWARD FROM THE SECOND LAYER TO THE SURFACE.    C
 C----------------------------------------------------------------------C
 C
-            DO 850 K = LEV1 + 1, LEV  
+            DO K = LEV1 + 1, LEV
+               KM1 = K - 1
+               DO I = IL1, IL2
+                  IF (NCT(I) .LE. LAY) THEN
+                     IF (K .LE. NCT(I)) THEN
+                        CUMDTR(I,2,K) = CUMDTR(I,1,K)
+                        UCUMDTR(I,2,K)= UCUMDTR(I,1,K)
+                     ELSE
+                        CUMDTR(I,2,K)  = CUMDTR(I,2,KM1)*DTR(I,2,KM1)
+                        UCUMDTR(I,2,K) = UCUMDTR(I,2,KM1)*UDTR(I,2,KM1)
+                     END IF
+                  ELSE
+                     CUMDTR(I,2,K)  =  0.0
+                     UCUMDTR(I,2,K)  =  0.0
+                  END IF
+               END DO ! I
+            END DO ! K
+
+            DO 851 K = LEV1 + 1, LEV
                KM1 = K - 1
                L = LEV - K + LEV1
                LP1 = L + 1
-               DO 800 I = IL1, IL2
-                IF (NCT(I) .LE. LAY) THEN
-                  IF (K .LE. NCT(I))                                THEN
-                     TMDR(I,2,K)         =  TMDR(I,1,K)
-                     RMDF(I,2,K)         =  RMDF(I,1,K)
-                     CUMDTR(I,2,K)       =  CUMDTR(I,1,K)
-                    UCUMDTR(I,2,K)       =  UCUMDTR(I,1,K)
-                  ELSE
-                     DPP          =  TDF(I,2,KM1) /
-     1                              (1.0 - RMDF(I,2,KM1) * RDF(I,2,KM1))
-                     FPP          =  RMDF(I,2,KM1) * DPP
-                     TMDR(I,2,K)  =  CUMDTR(I,2,KM1) * (TDR(I,2,KM1) +
-     1                               RDR(I,2,KM1) * FPP) +
-     2                              (TMDR(I,2,KM1) - CUMDTR(I,2,KM1))*
-     3                                      DPP
-                     RMDF(I,2,K)   =  RDF(I,2,KM1) + TDF(I,2,KM1) * FPP
-                     CUMDTR(I,2,K) =  CUMDTR(I,2,KM1) * DTR(I,2,KM1)
-                    UCUMDTR(I,2,K) = UCUMDTR(I,2,KM1) * UDTR(I,2,KM1)
-                  ENDIF
+               DO 850 M = 1, NTILE
+                  DO 800 I = IL1, IL2
+                     IF (ITILE(I,M) .GT. 0) THEN
+                        IF (NCT(I) .LE. LAY) THEN
+                           IF (K .LE. NCT(I)) THEN
+                              TMDR(I,M,2,K) =  TMDR(I,M,1,K)
+                              RMDF(I,M,2,K) =  RMDF(I,M,1,K)
+                           ELSE
+                              DPP           = TDF(I,2,KM1) /
+     1                                       (1.0 - RMDF(I,M,2,KM1)*
+     2                                        RDF(I,2,KM1))
+                              FPP           = RMDF(I,M,2,KM1) * DPP
+                              TMDR(I,M,2,K) = CUMDTR(I,2,KM1) * 
+     1                                       (TDR(I,2,KM1) +
+     1                                        RDR(I,2,KM1) * FPP) +
+     2                                       (TMDR(I,M,2,KM1) - 
+     3                                        CUMDTR(I,2,KM1))*DPP
+                              RMDF(I,M,2,K) = RDF(I,2,KM1) + 
+     1                                        TDF(I,2,KM1) * FPP
+                           ENDIF
 C
 C----------------------------------------------------------------------C
 C     ADD THE LAYERS UPWARD FROM ONE LAYER ABOVE SURFACE TO THE LEV1.  C
 C----------------------------------------------------------------------C
 C
-!                  IF (NCT(I) .LE. LAY)                              THEN
-                     UPP          =  TDF(I,2,L) /
-     1                              (1.0 - RMUF(I,2,LP1) * RDF(I,2,L))
-                     FPP          =  RMUF(I,2,LP1) * UPP
-                     RMUR(I,2,L)  =  RDR(I,2,L) + DTR(I,2,L) *
-     1                               RMUR(I,2,LP1) * UPP + (TDR(I,2,L) -
-     2                               DTR(I,2,L)) * FPP
-                     RMUF(I,2,L)  =  RDF(I,2,L) + TDF(I,2,L) * FPP
-                  ELSE
-                     TMDR(I,2,K)    =  1.0
-                     RMDF(I,2,K)    =  0.0
-                     CUMDTR(I,2,K)  =  0.0
-                    UCUMDTR(I,2,K)  =  0.0
-                     RMUR(I,2,L)  =  0.0
-                     RMUF(I,2,L)  =  0.0
-                  ENDIF
- 800           CONTINUE
- 850        CONTINUE
+                           UPP           = TDF(I,2,L) /
+     1                                    (1.0 - RMUF(I,M,2,LP1) *
+     2                                     RDF(I,2,L))
+                           FPP           = RMUF(I,M,2,LP1) * UPP
+                           RMUR(I,M,2,L) = RDR(I,2,L) + DTR(I,2,L) *
+     1                                     RMUR(I,M,2,LP1)*UPP + 
+     2                                    (TDR(I,2,L) - DTR(I,2,L))*FPP
+                           RMUF(I,M,2,L) = RDF(I,2,L) + TDF(I,2,L)*FPP
+                        ELSE
+                           TMDR(I,M,2,K)  =  1.0
+                           RMDF(I,M,2,K)  =  0.0
+                           RMUR(I,M,2,L)  =  0.0
+                           RMUF(I,M,2,L)  =  0.0                     
+                        ENDIF
+                     END IF
+ 800              CONTINUE
+ 850           CONTINUE
+ 851        CONTINUE
 
 C
 C----------------------------------------------------------------------C
@@ -382,20 +454,24 @@ C----------------------------------------------------------------------C
 C
         
             DO 950 K = LEV1, LEV
+            DO 951 M = 1, NTILE
                DO 900 I = IL1, IL2
-                  IF (NCT(I) .LE. LAY)                              THEN
-                     DPP             =  1.0 /
-     1                                 (1.0 - RMUF(I,2,K) * RMDF(I,2,K))
-                     X               =  CUMDTR(I,2,K) * RMUR(I,2,K)
-                     Y               =  TMDR(I,2,K) - CUMDTR(I,2,K)
-                     TRAN(I,2,K)     =  CUMDTR(I,2,K) 
-     *                               +  (X * RMDF(I,2,K) + Y) * DPP
-                     REFL(I,2,K)     =  (X + Y * RMUF(I,2,K)) * DPP 
-                  ELSE
-                     TRAN(I,2,K)     =  TRAN(I,1,K)
-                     REFL(I,2,K)     =  REFL(I,1,K)
-            ENDIF
+                  IF (ITILE(I,M) .GT. 0) THEN
+                     IF (NCT(I) .LE. LAY)                          THEN
+                        DPP          = 1.0 /
+     1                                (1.0-RMUF(I,M,2,K)*RMDF(I,M,2,K))
+                        X             = CUMDTR(I,2,K) * RMUR(I,M,2,K)
+                        Y             = TMDR(I,M,2,K) - CUMDTR(I,2,K)
+                        TRAN(I,M,2,K) = CUMDTR(I,2,K)
+     *                                + (X * RMDF(I,M,2,K) + Y) * DPP
+                        REFL(I,M,2,K) = (X + Y * RMUF(I,M,2,K)) * DPP
+                     ELSE
+                        TRAN(I,M,2,K) = TRAN(I,M,1,K)
+                        REFL(I,M,2,K) = REFL(I,M,1,K)
+                     ENDIF
+                  END IF
   900     CONTINUE
+ 951  CONTINUE
   950   CONTINUE
 
       RETURN

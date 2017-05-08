@@ -1,5 +1,6 @@
-      SUBROUTINE PLANCK3(BF, BS, URBF, BF0, URBF0, DBF, TFULL, GT, IB,
-     1                   IL1, IL2, ILG, LAY, LEV)
+      SUBROUTINE PLANCK3(BF, BST, URBF, BF0, URBF0, DBF, TFULL, GTT, 
+     1                   IB, ITILE,
+     2                   IL1, IL2, ILG, LAY, LEV, NTILE)
 C
 C     * MAY 01,2012 - M.LAZARE. NEW VERSION FOR GCM16:
 C     *                         - ASSUME ISOTHERMAL LAPSE RATE FOR
@@ -12,7 +13,7 @@ C     CALCULATION OF PLANCK FUNCTION IN VALID RANGE 120 - 360 K        C
 C                                                                      C
 C     BF:    BLACKBODY INTENSITY INTEGRATED OVER EACH BAND AT EACH     C
 C            LEVEL IN UNITS W / M^2 / SR.                              C
-C     BS:    THE BLACKBODY INTENSITY AT THE SURFACE.                   C
+C     BS:    THE BLACKBODY INTENSITY AT EACH TILED SURFACE.             C
 C     BF0:   THE BLACKBODY INTENSITY AT THE TOA (ASSUME 210 K).        C
 C     TFULL: TEMPERATURE AT EACH LEVEL                                 C
 C     GT:    TEMPERATURE AT GROUND                                     C
@@ -29,8 +30,10 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL    BF(ILG,LEV), BS(ILG), BF0(ILG), URBF(ILG,LAY), URBF0(ILG),
-     1        DBF(ILG,LAY), TFULL(ILG,LEV), GT(ILG)
+      REAL    BF(ILG,LEV), BF0(ILG), URBF(ILG,LAY), URBF0(ILG),
+     1        DBF(ILG,LAY), TFULL(ILG,LEV)
+      REAL    BST(ILG,NTILE), GTT(ILG,NTILE)
+      INTEGER ITILE(ILG,NTILE)
 C
 C     * INTERNAL WORK ARRAY.
 C
@@ -58,12 +61,6 @@ C
      9   1.1484948E+00,   -1.5975564E+00,    1.7791135E+00 /
 C
       DO 100 I = IL1, IL2
-        DT          =  GT(I) * RTSTAND - 1.0
-        BS(I)       =  EXP( XP(1,IB) +
-     1                            DT * (XP(2,IB) + DT * (XP(3,IB) +
-     2                            DT * (XP(4,IB) + DT * (XP(5,IB) +
-     3                            DT *  XP(6,IB) )))) )
-C
         DT          =  TFULL(I,1) * RTSTAND - 1.0
         XXT         =  XP(1,IB) + DT * (XP(2,IB) + DT * (XP(3,IB) +
      2                            DT * (XP(4,IB) + DT * (XP(5,IB) +
@@ -85,6 +82,17 @@ C
         DBF(I,1)    =  BF(I,2) - BF(I,1)
         URBF(I,1)   =  U * (XX(I,1) - XX0)
   100 CONTINUE
+      DO M = 1, NTILE
+         DO I = IL1, IL2
+            IF (ITILE(I,M) .GT. 0) THEN
+               DT       =  GTT(I,M) * RTSTAND - 1.0
+               BST(I,M) =  EXP( XP(1,IB) +
+     1                     DT * (XP(2,IB) + DT * (XP(3,IB) +
+     2                     DT * (XP(4,IB) + DT * (XP(5,IB) +
+     3                     DT *  XP(6,IB) )))) )  
+            END IF
+         END DO ! I
+      END DO ! M
 C
       DO 205 K = 2, LAY
         KM1 = K - 1

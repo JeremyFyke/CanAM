@@ -1,11 +1,13 @@
       SUBROUTINE OCEANS (SNOROT,  GTROT,   ANROT,   TNROT, 
      1                   RHONROT, BCSNROT, REFROT, EMISROT,
-     2                   SALBROT, CSALROT,
+     2                   CDMROT,  QGROT,   HFSROT,  QFSROT, 
+     +                   SALBROT, CSALROT,
      3                   IWMOS,   JWMOS,
      4                   NMW,NL,NM,ILG,NBS,
      5                   SNOGAT,  GTGAT,   ANGAT,   TNGAT, 
      6                   RHONGAT, BCSNGAT, REFGAT, EMISGAT,
-     7                   SALBGAT, CSALGAT                    )
+     7                   CDMGAT,  QGGAT,   HFSGAT,  QFSGAT, 
+     +                   SALBGAT, CSALGAT)
 C
 C     * Jun 20, 2014 - M.Lazare. New version called by "sfcproc3"
 C     *                          in new model version gcm18. This
@@ -51,11 +53,13 @@ C
 
       REAL, DIMENSION(NL,NM) ::
      1      SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,  
-     2      BCSNROT, REFROT, EMISROT
+     2      BCSNROT, REFROT,  EMISROT,
+     3      CDMROT,  QGROT,   HFSROT,  QFSROT
 
       REAL, DIMENSION(ILG)   ::
      1      SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT,  
-     2      BCSNGAT, REFGAT, EMISGAT
+     2      BCSNGAT, REFGAT,  EMISGAT,
+     3      CDMGAT,  QGGAT,   HFSGAT,  QFSGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -70,6 +74,10 @@ C----------------------------------------------------------------------
           BCSNROT(IWMOS(K),JWMOS(K))=BCSNGAT(K) 
           REFROT (IWMOS(K),JWMOS(K))=REFGAT (K) 
           EMISROT(IWMOS(K),JWMOS(K))=EMISGAT(K) 
+          CDMROT (IWMOS(K),JWMOS(K))=CDMGAT (K)
+          QGROT  (IWMOS(K),JWMOS(K))=QGGAT  (K)
+          HFSROT (IWMOS(K),JWMOS(K))=HFSGAT (K)
+          QFSROT (IWMOS(K),JWMOS(K))=QFSGAT (K)
   100 CONTINUE
 C
       DO 200 L=1,NBS

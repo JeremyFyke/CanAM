@@ -7,6 +7,10 @@
      6                    PAR, CSD, CSF, FSLO, FSAMOON, FLAMOON, FSO,
      7                    FSDB, FSFB, CSDB, CSFB, FSSB, FSSCB,
      8                    WRKA, WRKB,
+     +                    FSGT, FSDT, FSFT, FSVT, FSIT, 
+     +                    FDLT, FLGT, FDLCT, CSBT, CLBT, 
+     +                    PART, CSDT, CSFT,
+     +                    FSDBT, FSFBT, CSDBT, CSFBT, FSSBT, FSSCBT,
      9                    SHTJ, TFULL, SHJ, DSHJ, DZ, T, O3, Q,
      A                    CO2, CH4, AN2O, F11, F12, F113, F114,
      B                    CLD, RH, ANU, ETA, AERIN, IDIMR, IPAM,
@@ -21,13 +25,13 @@
      K                    ISVAOD,IMAM,
      L                    SALB, CSAL, PRESSG, GT, O3TOP, RMU, SOLV,
      M                    IEXPLVOL, VTAU, TROP, 
-     N                    EM0, CLDT, RADJ,
-     O                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY, 
-     P                    WCDW, WCDI, RADEQVW, RADEQVI,
+     N                    EM0, CLDT, RADJ, WCDW,
+     O                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
+     +                    SALBT, CSALT, EM0T, GTT, FARET,
      Q                    COLNUM_SW, COLNUM_LW, MAX_SAM,
      R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
-     S                    SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     T                    MCICA, IRADFORCE, IACTIVE_RT)
+     S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
+     T                    MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
 C
 C     * Feb 10/2015 - M.Lazare/   New version for gcm18:
 C     *               J.Cole/     - KSALB and ZSPD not needed, and
@@ -161,6 +165,30 @@ C
       REAL, DIMENSION(ILG,NBS)  ::   FSDB, FSFB, CSDB, CSFB, FSSB, 
      +                               FSSCB, WRKA, WRKB
 C
+C     * TILED RADIATION ARRAYS.
+C
+C     * INPUT:
+C
+      REAL, DIMENSION(ILG,NTILE,NBS) :: SALBT, CSALT
+      REAL, DIMENSION(ILG,NTILE) :: FARET, EM0T, GTT
+C
+C     * OUTPUT:
+C
+      REAL, DIMENSION(ILG,NTILE) :: FSGT, FSDT, FSFT, FSVT, FSIT,
+     1                              FDLT, FLGT, FDLCT, CSBT, CLBT,
+     2                              CSDT, CSFT, PART
+      REAL, DIMENSION(ILG,NTILE,NBS) :: FSDBT, FSFBT, CSDBT,
+     +                                  CSFBT, FSSBT, FSSCBT
+C
+C     * WORK ARRAYS.
+C
+      REAL  ,  DIMENSION(ILG,NTILE,LEV)     :: FLXUT,FLXDT
+      REAL  ,  DIMENSION(ILG,NTILE,2,LEV)   :: REFLT,TRANT
+      REAL  ,  DIMENSION(ILG,NTILE)         :: ALBSURT, CSALGT
+      REAL  ,  DIMENSION(ILG,NTILE)         :: BST,EM0TL,GTTL, FAREL
+      REAL  ,  DIMENSION(ILG,NTILE,NBS)     :: SALBTL, CSALTL
+      INTEGER, DIMENSION(ILG,NTILE)         :: ITILE, ITILEG
+C
 C     * INPUT ARRAYS.
 C
       REAL, DIMENSION(ILG,LEV)       :: SHTJ, TFULL
@@ -190,9 +218,9 @@ C
      1                                  CIC_SUB
       INTEGER, DIMENSION(ILG) :: NCLDY
 C
-C     * INPUT ARRAYS FOR NO MCICA.
+C     * INPUT ARRAY FOR BC CALCULATIONS.
 C
-      REAL, DIMENSION(ILG,LAY)       :: WCDW, WCDI, RADEQVW, RADEQVI
+      REAL, DIMENSION(ILG,LAY)       :: WCDW
 C
 C     * RADIATIVE FORCING ARRAYS UNDER CONTROL OF SWITCH "IRADFORCE".
 C
@@ -249,7 +277,7 @@ C
       REAL  ,  DIMENSION(ILG,LAY)     :: TAUCSG,TAUOMGC,CLDMG,
      1                                   TG,TAUOMA,TAUOMGA
       REAL  ,  DIMENSION(ILG,LEV)     :: PFULLG
-      REAL  ,  DIMENSION(ILG,4,LEV)   :: CUMDTR
+      REAL  ,  DIMENSION(ILG,2,LEV)   :: CUMDTR
       REAL  ,  DIMENSION(ILG,12)      :: A1G
       REAL  ,  DIMENSION(ILG)         :: O3TOPG,ALBSUR,RMUG,CSALG,
      1                                   WRKAG,WRKBG
@@ -405,6 +433,52 @@ C
         MTOP(I)                 =  0
         ISUN(I)                 =  1
    20 CONTINUE
+C------------------------------------------------------------------------C
+C Create mask indicating if calculation should be performed for current  C
+C tile (1) or not (0).  If ITILERAD=0 (no tiles) it defaults to only one C
+C tile, if ITILERAD=1 it uses FARET to decide if calculation should      C
+C be performed and if ITILERAD=2 then tiles will be randomly sampled,    C
+C as in McICA.                                                           C
+C------------------------------------------------------------------------C
+
+      IF (ITILERAD .EQ. 0) THEN
+! JNSC Add computation of the mean surface emissivity, albedo and skin temperature
+         ITILE(IL1:IL2,1) = 1
+         DO K = 1, NTILE
+            DO I = IL1, IL2
+               IF (K .EQ. 1) THEN
+                  ITILE(I,K) = 1
+                  FAREL(I,K) = 1.0
+               ELSE                  
+                  ITILE(I,K) = 0
+                  FAREL(I,K) = 0.0
+               END IF
+               EM0TL(I,K) = EM0(I)
+               GTTL(I,K)  = GT(I)
+               DO IB = 1, NBS
+                  SALBTL(I,K,IB) = SALB(I,IB)
+                  CSALTL(I,K,IB) = CSAL(I,IB)
+               END DO ! IB
+            END DO ! I
+         END DO ! K
+      ELSEIF (ITILERAD .EQ. 1) THEN
+         DO K = 1, NTILE
+            DO I = IL1, IL2
+               IF (FARET(I,K) .GT. 0.0) THEN
+                  ITILE(I,K) = 1
+               ELSE
+                  ITILE(I,K) = 0
+               END IF
+               EM0TL(I,K) = EM0T(I,K)
+               GTTL(I,K)  = GTT(I,K)
+               FAREL(I,K) = FARET(I,K)
+               DO IB = 1, NBS
+                  SALBTL(I,K,IB) = SALBT(I,K,IB)
+                  CSALTL(I,K,IB) = CSALT(I,K,IB)
+               END DO ! IB             
+            END DO ! I
+         END DO ! K
+      END IF
 C
       DO 30 K = 1, LAY
       DO 30 I = IL1, IL2
@@ -505,25 +579,10 @@ C
 C
 C----------------------------------------------------------------------C
 C DEFINE THE SPECTRAL SAMPLING FOR THE SHORTWAVE AND LONGWAVE.         C
-C NOTE THAT THIS APPLIES ONLY TO MCICA, SO OTHERWISE WE SET            C
-C THE OUTPUT TO UNITY AND ONLY ONE PASS DONE.
 C----------------------------------------------------------------------C
 C
-      IF(MCICA.NE.0)                                                THEN
-        CALL INITSPECSAMPL2(NSAMPLE_SW, NSAMPLE_LW, NBS, NBL, 
-     1                     MAXNG, IVERS, IRADFORCE, MAX_SAM)
-      ELSE
-        DO IGH = 1, 2
-        DO IG = 1, MAXNG
-          DO IB = 1, NBS
-            NSAMPLE_SW(IB,IG,IGH) = 1
-          END DO ! IB
-          DO IB = 1, NBL
-            NSAMPLE_LW(IB,IG,IGH) = 1
-          END DO ! IB
-        END DO ! IG
-        END DO ! IGH
-      ENDIF
+      CALL INITSPECSAMPL2(NSAMPLE_SW, NSAMPLE_LW, NBS, NBL,
+     1                    MAXNG, IVERS, IRADFORCE, MAX_SAM)
 C
 C----------------------------------------------------------------------C
 C     INITIALIZE THE BAND-DEPENDANT OPTICAL PROPERTY ARRAYS            C
@@ -969,7 +1028,11 @@ C
              EXS5(I)=EXS5(I)/LAY
              EXST(I)=EXST(I)/LAY
 C
-             ODSV(I)=VTAU(I)
+      IF(IEXPLVOL.NE.0)                                             THEN
+         ODSV(I)=VTAU(I)
+      ELSE
+         ODSV(I)=0.
+      ENDIF
  110       CONTINUE
         ENDIF
       ELSE
@@ -1249,6 +1312,24 @@ C
       FSSCB(IL1:IL2,1:NBS) = 0.0
       WRKA(IL1:IL2,1:NBS) = 0.0
       WRKB(IL1:IL2,1:NBS) = 0.0
+      CSDT(IL1:IL2,1:NTILE)=0.0
+      CSFT(IL1:IL2,1:NTILE)=0.0
+      CSBT(IL1:IL2,1:NTILE)=0.0
+      FSGT(IL1:IL2,1:NTILE)=0.0
+      FSDT(IL1:IL2,1:NTILE)=0.0
+      FSFT(IL1:IL2,1:NTILE)=0.0
+      FSIT(IL1:IL2,1:NTILE)=0.0
+      FSVT(IL1:IL2,1:NTILE)=0.0
+C
+      CSDBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
+      CSFBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
+      FSDBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
+      FSFBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
+      FSSBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
+      FSSCBT(IL1:IL2,1:NTILE,1:NBS) = 0.0
+C
+      REFLT (IL1:IL2,1:NTILE,1:2,1:LEV)=0.0
+      TRANT (IL1:IL2,1:NTILE,1:2,1:LEV)=0.0
  
 C
       DO I = IL1, IL2
@@ -1404,6 +1485,12 @@ C
      1                            (SHTJ(J,KP1) - SHTJ(J,K))
   250   CONTINUE
   255 CONTINUE
+        DO M = 1, NTILE
+           DO I = IL1G, IL2G
+              J = ISUN(I)
+              ITILEG(I,M) = ITILE(J,M)
+           END DO ! I
+        END DO ! M
 C
 C----------------------------------------------------------------------C
 C     SOLAR: 4 BAND FOR CLOUD, AEROSOL, AND RAYLEIGH,                  C
@@ -1423,6 +1510,8 @@ C     FSR:    REFLECTED ALL-SKY SOLAR FLUX AT TOP.                     C
 C     FSRC:   REFLECTED CLEAR-SKY SOLAR FLUX AT TOP.                   C
 C     FSAMOON:ABSORBED ALL-SKY SOLAR FLUX IN MOON LAYER.               C
 C     CSB:    NET CLEAR SKY FLUX AT SURFACE.                           C
+C     CSD:    DIRECT CLEAR SKY FLUX AT SURFACE.                        C
+C     CSF:    DIFFUSE CLEAR SKY FLUX AT SURFACE.                       C
 C     CSDB:   CLEAR SKY DIRECT DOWNWARD AT THE SURFACE FOR EACH BAND.  C
 C     CSFB:   CLEAR SKY DIFFUSE DOWNWARD AT THE SURFACE FOR EACH BAND. C
 C     FSDB:   ALL SKY DIRECT DOWNWARD AT THE SURFACE FOR EACH BAND.    C
@@ -1430,6 +1519,26 @@ C     FSFB:   ALL SKY DIFFUSE DOWNWARD AT THE SURFACE FOR EACH BAND.   C
 C     FSSB:   ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.           C
 C     FSSCB:  CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.         C
  
+C     FLXUT:  TILED ALL SKY SW UPWARD FLUX.                            C
+C     FLXDT:  TILED ALL SKY SW DOWNWARD FLUX.                          C
+C     FSGT:   TILED DOWNWARD FLUX ABSORBED BY GROUND.                  C
+C     FSDT:   TILED DIRECT DOWNWARD FLUX AT THE SURFACE.               C
+C     FSFT:   TILED DIFFUSE DOWNWARD FLUX AT THE SURFACE.              C
+C     FSVT:   TILED VISIBLE DOWNWARD FLUX AT THE SURFACE.              C
+C     FSIT:   TILED NEAR INFRARED DOWNWARD FLUX AT THE SURFACE.        C
+C     CSBT:   TILED NET CLEAR SKY FLUX AT SURFACE.                     C
+C     CSDT:   TILED DIRECT CLEAR SKY FLUX AT SURFACE.                  C
+C     CSFT:   TILED DIFFUSE CLEAR SKY FLUX AT SURFACE.                 C
+C     CSDBT:  TILED CLEAR SKY DIRECT DOWNWARD AT THE SURFACE           C  
+C             FOR EACH BAND.                                           C
+C     CSFBT:  TILED CLEAR SKY DIFFUSE DOWNWARD AT THE SURFACE          C
+C             FOR EACH BAND.                                           C 
+C     FSDBT:  TILED ALL SKY DIRECT DOWNWARD AT THE SURFACE             C
+C             FOR EACH BAND.                                           C
+C     FSFBT:  TILED ALL SKY DIFFUSE DOWNWARD AT THE SURFACE            C
+C             FOR EACH BAND.                                           C
+C     FSSBT:  TILED ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.     C
+C     FSSCBT: TILED CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.   C
 C----------------------------------------------------------------------C
 C
       IF(IRADFORCE.NE.0)       THEN
@@ -1439,6 +1548,15 @@ C
       ENDIF
 C
       ICOLUMN = 1
+C
+C     * INITIALIZE TILED WORK FIELDS.
+C
+      DO 275 K = 1, LEV
+      DO 275 M = 1,NTILE
+      DO 275 I = IL1G, IL2G
+        FLXUT(I,M,K) = 0.
+        FLXDT(I,M,K) = 0.
+  275 CONTINUE
  
       DO 480 IB = 1, NBS 
 C
@@ -1458,7 +1576,7 @@ C
           X3                    =  X2 * VSCGA(IB)
           TAUOMGA(I,K)          =  EXOMGA(J,K,IB) * DP(I,K) + X3
 C
-          F1(I,K)               =  FA(J,K,IB) + X3 * VSCGA(IB)
+           F1(I,K) = FA(J,K,IB) * DP(I,K) + X3 * VSCGA(IB)
 C 
         ENDDO
         ENDDO
@@ -1472,20 +1590,6 @@ C
           CALL RAYLEI (TAUR, IB, DP, IL1G, IL2G, ILG, LAY)
         ENDIF
 C
-        IF(MCICA.EQ.0)                                              THEN
-          CALL SW_CLD_PROPS4(CLDG, TAUCSG, TAUOMC, TAUOMGC, F2,          ! OUTPUT
-     1                      WRKAG,WRKBG,                           ! OUTPUT 
-     2                      DZ, CLD, WCDW, WCDI, RADEQVW, RADEQVI,       ! INPUT
-     3                      TAUA, TAUOMA, TAUOMGA, F1, ANU,              ! INPUT
-     4                      CLDT, RMUG, ETA, ISUN,                       ! INPUT
-     5                      MCICA, CUT, LENGATH, IL1, IL2, ILG, LAY, IB) ! CONTROL
-C
-          DO I = IL1G, IL2G
-            J = ISUN(I)
-            ALBSUR(I) = SALB(J,IB)
-            CSALG (I) = CSAL(J,IB)
-          ENDDO
-        ENDIF
 C
         DO 460 IGTMP = 1, KGS(IB)+KGSGH(IB)
           
@@ -1505,7 +1609,6 @@ C
           
          DO 450 ISAMPLE = 1, NSAMPLE_SW(IB,IG,IGH)
              
-          IF(MCICA.NE.0)                                            THEN
 C
 C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM 
 C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
@@ -1575,6 +1678,7 @@ C COMPUTE THE SHORTWAVE CLOUD PROPERTIES FOR THIS WAVELENGTH BAND
 C AND CLOUDY SUB-COLUMN
 C----------------------------------------------------------------------C            
 C
+         MCICA=1
           CALL SW_CLD_PROPS4(CLDG, TAUCSG, TAUOMC, TAUOMGC, F2,          ! OUTPUT
      1                      WRKAG,WRKBG,                           ! OUTPUT
      2                      DZ, CF_MCICA, LWC, IWC, REL, REI,            ! INPUT
@@ -1582,16 +1686,17 @@ C
      4                      CLDT, RMUG, ETA, ISUN,                       ! INPUT
      5                      MCICA, CUT, LENGATH, IL1, IL2, ILG, LAY, IB) ! CONTROL
 C
-          DO I = IL1G, IL2G
-            J = ISUN(I)
-            ALBSUR(I) = SALB(J,IB)
-            CSALG (I) = CSAL(J,IB)
-          ENDDO
+          DO K = 1, NTILE
+             DO I = IL1G, IL2G
+                J = ISUN(I)
+                ALBSURT(I,K) = SALBTL(J,K,IB)
+                CSALGT (I,K) = CSALTL(J,K,IB)
+             ENDDO
+          END DO
 C
            DO I = IL1G, IL2G
              NCTG(I)   =  NCT(ISUN(I))
            ENDDO
-         ENDIF
 C
          IF (.NOT. GH) THEN ! Perform integration over these ig values
 
@@ -1624,8 +1729,10 @@ C     THE LOWER REGION                                                 C
 C----------------------------------------------------------------------C
 C
           IF (LEV1 .GT. 1)                                          THEN
-            CALL STRANDN3(TRAN, BS, A1, RMUG, DP, DT, O3G, O2G, A1(1,3),
-     1                    IB, IG, LEV1, IL1G, IL2G, ILG, LAY, LEV)
+            CALL STRANDN3(TRANT, BS, A1, RMUG, DP, DT, O3G, O2G, 
+     1                    A1(1,3),ITILEG,
+     2                    IB, IG, LEV1, IL1G, IL2G, ILG, LAY, LEV, 
+     3                    NTILE)
           ELSE
             DO 330 I = IL1G, IL2G
               BS(I)             =  A1(I,1)
@@ -1636,44 +1743,75 @@ C
      1                  INPTMG, MCONT, OMCI, DT, A1(1,3), LEV1, GH,
      2                  IL1G, IL2G, ILG, LAY)
 C
-          IF(MCICA.EQ.0)                                            THEN
-            CALL SWTRAN2(REFL, TRAN, CUMDTR, BS, TAUA, TAUR, TAUG,
-     1                   TAUOMA, TAUOMGA, F1, F2, TAUCSG, 
-     2                   TAUOMC, TAUOMGC, CLDG, CLDMG, A1G, 
-     3                   RMUG, C1, C2, ALBSUR, CSALG, NBLKG, NCTG,
-     4                   CUT, LEV1, IL1G, IL2G, ILG, LAY, LEV)
+          CALL SWTRAN_MCICA(REFLT, TRANT, ITILEG,
+     1                      CUMDTR, BS, TAUA, TAUR, TAUG,
+     2                      TAUOMA, TAUOMGA, F1, F2, TAUCSG,
+     3                      TAUOMC, TAUOMGC, CLDG,
+     4                      RMUG, C1, C2, ALBSURT, CSALGT, NCTG,
+     5                      CUT, LEV1, IL1G, IL2G, ILG, LAY, LEV,
+     6                      NTILE)
 C
-            IF (LEV1 .GT. 1)                                        THEN
-             CALL STRANUP3(REFL, DP, DT, O3G, O2G, IB, IG, LEV1, 
-     1                     IL1G, IL2G, ILG, LAY, LEV)
-            ENDIF
-          ELSE
-            CALL SWTRAN_MCICA(REFL, TRAN, CUMDTR, BS, TAUA, TAUR, TAUG,
-     1                        TAUOMA, TAUOMGA, F1, F2, TAUCSG, 
-     2                        TAUOMC, TAUOMGC, CLDG, 
-     3                        RMUG, C1, C2, ALBSUR, CSALG, NCTG, 
-     4                        CUT, LEV1, IL1G, IL2G, ILG, LAY, LEV) 
-C
-            IF (LEV1 .GT. 1)                                        THEN
-             CALL STRANUP3(REFL, DP, DT, O3G, O2G, IB, IG, LEV1, 
-     1                     IL1G, IL2G, ILG, LAY, LEV)
-            ENDIF
-C
-C           * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY 
-C           * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
-C 
-            DO K = 1,LEV
-            DO I = IL1G, IL2G
-              J = ISUN(I)
-              IF (CLDT(J).LT.1.0) THEN
-                 REFL(I,2,K) = (1.0 - CLDT(J)) * REFL(I,1,K) +
-     1                         CLDT(J)  * REFL(I,2,K)
-                 TRAN(I,2,K) = (1.0 - CLDT(J)) * TRAN(I,1,K) +
-     1                         CLDT(J)  * TRAN(I,2,K)
-              END IF
-            END DO ! I
-            END DO ! K
+          IF (LEV1 .GT. 1)                                          THEN
+            CALL STRANUP3(REFLT, ITILEG, DP, DT, O3G, O2G, IB, IG, 
+     1                    LEV1, IL1G, IL2G, ILG, LAY, LEV, NTILE)
           ENDIF
+C
+C----------------------------------------------------------------------C
+C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
+C fraction covered by each tile.                                       C
+C----------------------------------------------------------------------C
+C
+          REFL(IL1:IL2,1:2,1:LEV) = 0.0
+          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
+
+          DO K = 1, LEV
+             DO M = 1, NTILE
+                DO I = IL1G, IL2G
+                   J = ISUN(I)
+                   IF (ITILEG(I,M) .GT. 0) THEN
+                      REFL(I,1,K) = REFL(I,1,K) 
+     1                            + REFLT(I,M,1,K)*FAREL(J,M)
+                      REFL(I,2,K) = REFL(I,2,K) 
+     1                            + REFLT(I,M,2,K)*FAREL(J,M)
+                      TRAN(I,1,K) = TRAN(I,1,K) 
+     1                            + TRANT(I,M,1,K)*FAREL(J,M)
+                      TRAN(I,2,K) = TRAN(I,2,K) 
+     1                            + TRANT(I,M,2,K)*FAREL(J,M)
+                   END IF
+                END DO ! I
+             END DO ! M
+          END DO ! K
+
+C         * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
+C         * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C
+          DO K = 1, LEV
+          DO I = IL1G, IL2G
+            J = ISUN(I)
+            IF (CLDT(J).LT.1.0) THEN
+              REFL(I,2,K) = (1.0 - CLDT(J)) * REFL(I,1,K) +
+     1                      CLDT(J)  * REFL(I,2,K)
+              TRAN(I,2,K) = (1.0 - CLDT(J)) * TRAN(I,1,K) +
+     1                      CLDT(J)  * TRAN(I,2,K)
+           END IF
+          END DO ! I
+          END DO ! K
+C
+          DO K = 1, LEV
+             DO M = 1, NTILE
+                DO I = IL1G, IL2G
+                   J = ISUN(I)
+                   IF (ITILEG(I,M) .GT. 0) THEN
+                      IF (CLDT(J).LT.1.0) THEN
+                         REFLT(I,M,2,K) = (1.0-CLDT(J))*REFLT(I,M,1,K)
+     1                                  + CLDT(J)*REFLT(I,M,2,K)
+                         TRANT(I,M,2,K) = (1.0-CLDT(J))*TRANT(I,M,1,K)
+     1                                  + CLDT(J)*TRANT(I,M,2,K)
+                      END IF
+                   END IF
+                END DO ! I
+             END DO ! M
+          END DO ! K
 C
 C----------------------------------------------------------------------C
 C     GATHER BACK THE REQUIRED FIELDS                                  C
@@ -1692,18 +1830,11 @@ C
           END DO ! I
           DO 350 I = IL1G, IL2G
             J = ISUN(I)
-            IF(MCICA.EQ.0)                                          THEN
-              X                 =  A1G(I,7) * CUMDTR(I,1,LEV) +
-     1                             A1G(I,1) * CUMDTR(I,2,LEV) +
-     2                             A1G(I,2) * CUMDTR(I,3,LEV) +
-     3                             A1G(I,3) * CUMDTR(I,4,LEV)
-            ELSE
-              X                 =  (1.0 - CLDT(J)) * CUMDTR(I,1,LEV) +
-     1                             CLDT(J) * CUMDTR(I,2,LEV)
-            ENDIF
+            X                 =  (1.0 - CLDT(J)) * CUMDTR(I,1,LEV) +
+     1                           CLDT(J) * CUMDTR(I,2,LEV)
             A1(I,2)             =  RGW * RMU(J)
-            WRKA(J,IB)          =  WRKA(J,IB) + WRKAG(I)*WWW
-            WRKB(J,IB)          =  WRKB(J,IB) + WRKBG(I)*WWW
+            WRKA(J,IB)          =  WRKA(J,IB)+WRKAG(I)*WWW/REAL(KGS(IB))
+            WRKB(J,IB)          =  WRKB(J,IB)+WRKBG(I)*WWW/REAL(KGS(IB))
             FSD(J)              =  FSD(J) + X * BS(I) * A1(I,2)
             FSR(J)          =  FSR (J) + REFL(I,2,1) * A1(I,1) * A1(I,2)
             FSRC(J)         =  FSRC(J) + REFL(I,1,1) * A1(I,1) * A1(I,2)
@@ -1756,6 +1887,34 @@ C
               ENDIF
   370       CONTINUE
   375     CONTINUE
+C
+          DO M = 1, NTILE
+             DO I = IL1G, IL2G
+                J = ISUN(I)
+                IF (ITILEG(I,M) .GT. 0) THEN
+                   X              = (1.0 - CLDT(J)) * CUMDTR(I,1,LEV) +
+     1                              CLDT(J) * CUMDTR(I,2,LEV)
+                   FLXUT(I,M,LEV) = FLXUT(I,M,LEV) + REFLT(I,M,2,LEV) 
+     1                            * A1(I,2)
+                   FLXDT(I,M,LEV) = FLXDT(I,M,LEV) + TRANT(I,M,2,LEV) *
+     1                              A1(I,2)
+                   FSDT(J,M)      = FSDT(J,M) + X * BS(I) * A1(I,2)
+                   CSBT(J,M)      = CSBT(J,M) + (TRANT(I,M,1,LEV) -
+     1                              REFLT(I,M,1,LEV)) * A1(I,2)
+                   CSDT(J,M)      = CSDT(J,M) +
+     1                              CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
+                   CSFT(J,M)      = CSFT(J,M) + TRANT(I,M,1,LEV)*A1(I,2)
+
+                   FSDBT (J,M,IB) = FSDBT (J,M,IB) + X * BS(I) * A1(I,2)
+                   FSSBT (J,M,IB) = FSSBT (J,M,IB) + TRANT(I,M,2,LEV) *
+     1                              A1(I,2)
+                   CSDBT (J,M,IB) = CSDBT (J,M,IB) +
+     1                              CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
+                   FSSCBT(J,M,IB) = FSSCBT(J,M,IB) + TRANT(I,M,1,LEV) *
+     1                              A1(I,2)
+                END IF
+             ENDDO
+          ENDDO
 C
 C----------------------------------------------------------------------C
 C     FSAMOON IS THE ENERGY ABSORBED BETWEEN TOA AND MODEL TOP LEVEL.  C
@@ -1917,25 +2076,61 @@ C
      1                  PFULLG, A1G(1,12), DT, A1(1,5), INPTG, GH,
      2                  IL1G, IL2G, ILG)
 C
-          CALL STRANDNGH4(TRAN, GWGH, A1, TAUA, TAUOMA, TAUCSG, TAUOMC,
-     1                    CLDG, RMUG, DP, O3G, QG, CO2G, CH4G, O2G, IB, 
-     2                    IG, INPTG, OMCI, DT, LEV1, GH, CUT, 
-     3                    IL1G, IL2G, ILG, LAY, LEV)
-          IF(MCICA.NE.0)                                            THEN
+          CALL STRANDNGH4(TRANT, ITILEG,
+     1                    GWGH, A1, TAUA, TAUOMA, TAUCSG, TAUOMC,
+     2                    CLDG, RMUG, DP, O3G, QG, CO2G, CH4G, O2G, IB,
+     3                    IG, INPTG, OMCI, DT, LEV1, GH, CUT,
+     4                    IL1G, IL2G, ILG, LAY, LEV, NTILE)
 C
-C           * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY 
-C           * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C----------------------------------------------------------------------C
+C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
+C fraction covered by each tile.                                       C
+C----------------------------------------------------------------------C
 C
-            DO K = 1, LEV
-            DO I = IL1G, IL2G
-              J = ISUN(I)
-              IF (CLDT(J).LT.1.0) THEN
-                TRAN(I,2,K) = (1.0 - CLDT(J)) * TRAN(I,1,K) +
-     1                        CLDT(J)  * TRAN(I,2,K)
-              END IF
-            END DO ! I
-            END DO ! K
-          ENDIF
+          REFL(IL1:IL2,1:2,1:LEV) = 0.0
+          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
+
+          DO K = 1, LEV
+             DO M = 1, NTILE
+                DO I = IL1G, IL2G
+                   J = ISUN(I)
+                   IF (ITILEG(I,M) .GT. 0) THEN
+                      TRAN(I,1,K) = TRAN(I,1,K) 
+     1                            + TRANT(I,M,1,K)*FAREL(J,M)
+                      TRAN(I,2,K) = TRAN(I,2,K) 
+     1                            + TRANT(I,M,2,K)*FAREL(J,M)
+                   END IF
+                END DO ! I
+             END DO ! M
+          END DO ! K
+
+C
+C         * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
+C         * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C
+          DO K = 1, LEV
+          DO I = IL1G, IL2G
+            J = ISUN(I)
+            IF (CLDT(J).LT.1.0) THEN
+              TRAN(I,2,K) = (1.0 - CLDT(J)) * TRAN(I,1,K) +
+     1                      CLDT(J)  * TRAN(I,2,K)
+            END IF
+          END DO ! I
+          END DO ! K
+C
+          DO K = 1, LEV
+             DO M = 1, NTILE
+                DO I = IL1G, IL2G
+                   J = ISUN(I)
+                   IF (ITILEG(I,M) .GT. 0) THEN
+                      IF (CLDT(J).LT.1.0) THEN
+                         TRANT(I,M,2,K) = (1.0-CLDT(J))*TRANT(I,M,1,K)
+     1                                  + CLDT(J) * TRANT(I,M,2,K)
+                      END IF
+                   END IF
+                END DO ! I
+             END DO ! M
+          END DO ! K
 
           IF (IB .EQ. 1)                                            THEN
             X       =  SVAR(4 - IG)
@@ -1983,6 +2178,17 @@ C
               ENDIF
   440       CONTINUE
   445     CONTINUE
+C
+      DO M = 1, NTILE
+         DO I = IL1G, IL2G
+            J = ISUN(I)
+            IF (ITILEG(I,M) .GT. 0) THEN
+               FLXDT(I,M,LEV) =  FLXDT(I,M,LEV) + A1(I,2) *
+     1                              TRANT(I,M,2,LEV) 
+               CSBT(J,M)      =  CSBT(J,M) + TRANT(I,M,1,LEV)*A1(I,2)
+            END IF
+         ENDDO ! I
+      ENDDO ! M
           IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C
@@ -2153,6 +2359,17 @@ C
             FSV(ISUN(I))        =  FLXD(I,LEV)
   470    CONTINUE
        ENDIF
+C
+       IF (IB .EQ. 1) THEN
+          DO M = 1, NTILE
+             DO I = IL1G, IL2G
+                J = ISUN(I)
+                IF (ITILEG(I,M) .GT. 0) THEN
+                   FSVT(J,M) =  FLXDT(I,M,LEV)
+                END IF
+             END DO
+          END DO
+       ENDIF
   480 CONTINUE
       ZERO = 0.0
       DO IB = 1, NBS
@@ -2166,6 +2383,16 @@ C
                CALL XIT('RADDRIV10',-10)
             END IF
          END DO ! I
+C
+      DO M = 1, NTILE
+         DO I = IL1G, IL2G
+            J = ISUN(I)
+            IF (ITILEG(I,M) .GT. 0) THEN
+               FSFBT(J,M,IB) = MAX(FSSBT (J,M,IB)-FSDBT(J,M,IB),ZERO)
+               CSFBT(J,M,IB) = MAX(FSSCBT(J,M,IB)-CSDBT(J,M,IB),ZERO)
+            END IF
+         END DO ! I
+      END DO ! M
       END DO ! IB
 C
 C----------------------------------------------------------------------C
@@ -2182,6 +2409,16 @@ C
 C
         CSF(J)                  =  CSF(J) - CSD(J)
   490 CONTINUE
+      DO 495 M = 1, NTILE
+      DO 495 I = IL1G, IL2G
+         J = ISUN(I)
+         IF (ITILEG(I,M) .GT. 0) THEN
+            FSGT(J,M)               =  FLXDT(I,M,LEV) - FLXUT(I,M,LEV)
+            FSIT(J,M)               =  FLXDT(I,M,LEV) - FSVT(J,M)
+            FSFT(J,M)               =  FLXDT(I,M,LEV) - FSDT(J,M)
+            CSFT(J,M)               =  CSFT(J,M) - CSDT(J,M)
+         END IF
+  495     CONTINUE
 C
       IF(IRADFORCE.NE.0)       THEN
         DO K = 1, LEV
@@ -2225,10 +2462,19 @@ C                                                                      C
 C     FLXU: ALL SKY LW UPWARD FLUX.                                    C
 C     FLXD: ALL SKY LW DOWNWARD FLUX.                                  C
 C     FDL:  DOWN LW FLUX RECEIVED AT THE GROUND.                       C
+C     FDLC: DOWN CLEAR-SKY LW FLUX RECEIVED AT THE GROUND.             C
+C     FLG:  NET  LW FLUX RECEIVED AT THE GROUND.                       C
 C     OLR:    ALL-SKY UPWARD L/W FLUX AT THE TOP.                      C
 C     OLRC:   CLEAR-SKY UPWARD L/W FLUX AT THE TOP.                    C
 C     FLAMOON:ABSORBED ALL-SKY LW FLUX IN MOON LAYER.                  C
 C     CLB:  NET CLEAR SKY DOWNWARD FLUX AT THE SURFACE.                C
+C
+C     FLXUT: TILED ALL SKY LW UPWARD FLUX.                             C
+C     FLXTD: TILED ALL SKY LW DOWNWARD FLUX.                           C
+C     FDLT:  TILED DOWN LW FLUX RECEIVED AT THE GROUND.                C
+C     FDLCT: TILED DOWN CLEAR-SKY LW FLUX RECEIVED AT THE GROUND.      C
+C     FLGT:  TILED NET  LW FLUX RECEIVED AT THE GROUND.                C
+C     CLBT:  TILED NET CLEAR SKY DOWNWARD FLUX AT THE SURFACE.         C
 C----------------------------------------------------------------------C
 C
       IF (LCLW)                                                     THEN
@@ -2289,6 +2535,22 @@ C
         FLXD(I,K)               =  0.0
   520 CONTINUE
 C
+      DO 530 M = 1, NTILE
+      DO 530 I = IL1, IL2
+        CLBT (I,M)              =  0.0
+        FDLCT(I,M)              =  0.0
+        FLGT (I,M)              =  0.0
+  530 CONTINUE
+C
+C     * RE-INITIALIZE TILED WORK FIELDS.
+C
+      DO 550 K = 1, LEV
+      DO 550 M = 1, NTILE
+      DO 550 I = IL1, IL2
+        FLXUT(I,M,K) = 0.
+        FLXDT(I,M,K) = 0.
+  550 CONTINUE
+C
 C----------------------------------------------------------------------C
 C     DETERMINATION OF THE INTERPRETATION POINTS IN THE RATIO OF CO2   C
 C     TO WATER VAPOR FOR TLINEHC. REUSE THE SPACE OF PG FOR DIR        C
@@ -2335,14 +2597,10 @@ C----------------------------------------------------------------------C
 C    REUSING SPACE O3G FOR DBF                                         C
 C----------------------------------------------------------------------C
 C
-        CALL PLANCK3(BF, BS, URBF, A1(1,2), A1(1,3), O3G, TFULL, GT, IB,
-     1               IL1, IL2, ILG, LAY, LEV)
+        CALL PLANCK3(BF, BST, URBF, A1(1,2), A1(1,3), O3G, TFULL, GTTL,
+     1               IB, ITILE,
+     2               IL1, IL2, ILG, LAY, LEV, NTILE)
 C
-        IF(MCICA.EQ.0)                                              THEN
-           CALL LW_CLD_PROPS3(CLDG, TAUCI, OMCI, GCI, F2,            ! OUTPUT
-     1                        DZ, CLD, WCDW, WCDI, RADEQVW, RADEQVI, ! INPUT
-     2                        CUT, UU3, IL1, IL2, ILG, LAY, IB)      ! CONTROL
-        ENDIF
 
         DO 875 IGTMP = 1, KGL(IB)+KGLGH(IB)
            
@@ -2360,7 +2618,6 @@ C
 
          DO 850 ISAMPLE = 1, NSAMPLE_LW(IB,IG,IGH)
 
-          IF(MCICA.NE.0)                                            THEN
 C
 C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM 
 C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
@@ -2431,7 +2688,6 @@ C
            CALL LW_CLD_PROPS3(CLDG, TAUCI, OMCI, GCI, F2,       ! OUTPUT
      1                        DZ, CF_MCICA, LWC, IWC, REL, REI, ! INPUT
      2                        CUT, UU3, IL1, IL2, ILG, LAY, IB) ! CONTROL
-          ENDIF
 C
           IF (.NOT. GH) THEN      ! Perform integration over these ig values
 C
@@ -2439,32 +2695,68 @@ C
      1                   F11, F12, F113, F114, INPR, INPTM, MCONT, PG,
      2                   DIP, DT, LEV1, GH, IL1, IL2, ILG, LAY)
 C
-           IF(MCICA.EQ.0)                                           THEN
-            CALL LWTRAN4(REFL, TRAN, C1, TAUCI, OMCI, GCI, 
-     1                   F2, TAUA, TAUG, BF, BS, URBF, O3G, EM0, 
-     2                   CLDG, CLDM, ANU, NCT, NCD, NCU, NCUM, NCDM, 
-     3                   LEV1, CUT, MAXC, 
-     4                   IL1, IL2, ILG, LAY, LEV)
-           ELSE
-            CALL LWTRAN_MCICA2(REFL, TRAN, C1, TAUCI, OMCI, GCI, 
-     1                         F2, TAUA, TAUG, BF, BS, URBF, O3G, EM0, 
-     2                         CLDG, NCT, LEV1, CUT, MAXC, 
-     3                         IL1, IL2, ILG, LAY, LEV)
+           CALL LWTRAN_MCICA2(REFLT, TRANT, 
+     1                        C1, TAUCI, OMCI, GCI, F2, TAUA,
+     2                        TAUG, BF, BST, URBF, O3G, EM0TL,
+     3                        CLDG, NCT, LEV1, CUT, MAXC,
+     4                        ITILE,
+     5                        IL1, IL2, ILG, LAY, LEV,
+     6                        NTILE)
+
 C
-C           * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY 
-C           * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C----------------------------------------------------------------------C
+C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
+C fraction covered by each tile.                                       C
+C----------------------------------------------------------------------C
 C
-            DO K = LEV1,LEV
-            DO I = IL1,IL2
-              IF (CLDT(I).LT.1.0) THEN
-                REFL(I,2,K) = (1.0 - CLDT(I)) * REFL(I,1,K) +
-     1                         CLDT(I)  * REFL(I,2,K)
-                TRAN(I,2,K) = (1.0 - CLDT(I)) * TRAN(I,1,K) +
-     1                         CLDT(I)  * TRAN(I,2,K)
+          REFL(IL1:IL2,1:2,1:LEV) = 0.0
+          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
+          DO K = 1, LEV
+             DO M = 1, NTILE
+                DO I = IL1, IL2
+                   IF (ITILE(I,M) .GT. 0) THEN
+                      TRAN(I,1,K) = TRAN(I,1,K) 
+     1                            + TRANT(I,M,1,K)*FAREL(I,M)
+                      TRAN(I,2,K) = TRAN(I,2,K) 
+     1                            + TRANT(I,M,2,K)*FAREL(I,M)
+                      REFL(I,1,K) = REFL(I,1,K) 
+     1                            + REFLT(I,M,1,K)*FAREL(I,M)
+                      REFL(I,2,K) = REFL(I,2,K) 
+     1                            + REFLT(I,M,2,K)*FAREL(I,M)
+                   END IF
+                END DO ! I
+             END DO ! M
+          END DO ! K
+
+C
+C          * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
+C          * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C
+           DO K = LEV1,LEV
+           DO I = IL1,IL2
+             IF (CLDT(I).LT.1.0) THEN
+               REFL(I,2,K) = (1.0 - CLDT(I)) * REFL(I,1,K) +
+     1                        CLDT(I)  * REFL(I,2,K)
+               TRAN(I,2,K) = (1.0 - CLDT(I)) * TRAN(I,1,K) +
+     1                        CLDT(I)  * TRAN(I,2,K)
+             END IF
+           END DO ! I
+           END DO ! K
+C
+           DO K = LEV1, LEV
+           DO M = 1, NTILE
+           DO I = IL1, IL2
+              IF (ITILE(I,M) .GT. 0) THEN
+                 IF (CLDT(I).LT.1.0) THEN
+                    REFLT(I,M,2,K) = (1.0 - CLDT(I)) * REFLT(I,M,1,K) +
+     1                               CLDT(I)  * REFLT(I,M,2,K)
+                    TRANT(I,M,2,K) = (1.0 - CLDT(I)) * TRANT(I,M,1,K) +
+     1                                CLDT(I)  * TRANT(I,M,2,K)
+                 END IF
               END IF
-            END DO ! I
-            END DO ! K
-           ENDIF
+           END DO ! I
+           END DO ! M
+           END DO ! K
 
            PGW = PI * GW * WWW
 
@@ -2506,6 +2798,24 @@ C
              CLNF(I,LEV) = CLNF(I,LEV)-(TRAN(I,1,LEV)-REFL(I,1,LEV))*PGW
             ENDIF
   660      CONTINUE
+C
+             DO 665 M = 1, NTILE
+             DO 665 I = IL1, IL2
+                IF (ITILE(I,M) .GT. 0) THEN
+                   FLXUT(I,M,LEV)      = FLXUT(I,M,LEV)
+     1                                 + REFLT(I,M,2,LEV)*PGW
+                   FLXDT(I,M,LEV)      = FLXDT(I,M,LEV)
+     1                                 + TRANT(I,M,2,LEV)*PGW
+                   FLGT (I,M)          = FLGT(I,M) -
+     1                               (REFLT(I,M,2,LEV)-TRANT(I,M,2,LEV))
+     2                                 * PGW
+                   FDLCT(I,M)          = FDLCT(I,M) + TRANT(I,M,1,LEV) 
+     1                                 * PGW
+                   CLBT (I,M)          =  CLBT(I,M) -
+     1                               (REFLT(I,M,1,LEV)-TRANT(I,M,1,LEV))
+     2                                 * PGW
+                END IF
+  665        CONTINUE
 C
            IF (LEV1 .GT. 1)                                         THEN
             DO 680 K = LEV1 - 1, 1, - 1
@@ -2620,25 +2930,66 @@ C
             ENDIF
   710      CONTINUE
 C
-           CALL LWTRAGH4(REFL, TRAN, C2, TAUCI, OMCI, TAUA, TAUG, 
-     1                   BF, URBF, CLDG, EM0, BS, CUT, 
-     2                   IL1, IL2, ILG, LAY, LEV) 
-           IF(MCICA.NE.0)                                           THEN
+           CALL LWTRAGH4(REFLT, TRANT, 
+     1                   C2, TAUCI, OMCI, TAUA, TAUG,
+     2                   BF, URBF, CLDG, EM0TL, BST, ITILE, CUT,
+     3                   IL1, IL2, ILG, LAY, LEV,
+     4                   NTILE)
 C
-C           * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY 
-C           * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C----------------------------------------------------------------------C
+C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
+C fraction covered by each tile.                                       C
+C----------------------------------------------------------------------C
 C
-            DO K = 1, LEV
-            DO I = IL1,IL2
-              IF (CLDT(I).LT.1.0) THEN
-                  REFL(I,2,K) = (1.0 - CLDT(I))*REFL(I,1,K)
-     1                           + CLDT(I)  * REFL(I,2,K)
-                  TRAN(I,2,K) = (1.0 - CLDT(I))*TRAN(I,1,K)
-     1                           + CLDT(I)  * TRAN(I,2,K)
+          REFL(IL1:IL2,1:2,1:LEV) = 0.0
+          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
+          
+          DO K = 1, LEV
+             DO M = 1, NTILE
+                DO I = IL1, IL2
+                   IF (ITILE(I,M) .GT. 0) THEN
+                      TRAN(I,1,K) = TRAN(I,1,K) 
+     1                            + TRANT(I,M,1,K)*FAREL(I,M)
+                      TRAN(I,2,K) = TRAN(I,2,K) 
+     1                            + TRANT(I,M,2,K)*FAREL(I,M)
+                      REFL(I,1,K) = REFL(I,1,K) 
+     1                            + REFLT(I,M,1,K)*FAREL(I,M)
+                      REFL(I,2,K) = REFL(I,2,K) 
+     1                            + REFLT(I,M,2,K)*FAREL(I,M)
+                   END IF
+                END DO ! I
+             END DO ! M
+          END DO ! K
+
+C
+C          * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
+C          * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
+C
+           DO K = 1, LEV
+           DO I = IL1,IL2
+             IF (CLDT(I).LT.1.0) THEN
+                 REFL(I,2,K) = (1.0 - CLDT(I))*REFL(I,1,K)
+     1                          + CLDT(I)  * REFL(I,2,K)
+                 TRAN(I,2,K) = (1.0 - CLDT(I))*TRAN(I,1,K)
+     1                          + CLDT(I)  * TRAN(I,2,K)
+             END IF
+           END DO ! I
+           END DO ! K
+C
+           DO K = 1, LEV
+           DO M = 1, NTILE
+           DO I = IL1, IL2
+              IF (ITILE(I,M) .GT. 0) THEN
+                 IF (CLDT(I).LT.1.0) THEN
+                    REFLT(I,M,2,K) = (1.0 - CLDT(I)) * REFLT(I,M,1,K) +
+     1                               CLDT(I)  * REFLT(I,M,2,K)
+                    TRANT(I,M,2,K) = (1.0 - CLDT(I)) * TRANT(I,M,1,K) +
+     1                                CLDT(I)  * TRANT(I,M,2,K)
+                 END IF
               END IF
-            END DO ! I
-            END DO ! K
-           ENDIF
+           END DO ! I
+           END DO ! M
+           END DO ! K
 
            PGW = PI * GWGH * WWW
 C
@@ -2694,11 +3045,9 @@ C
                  TOA_OLR(I,2)    =  REFL(I,2,1) * TRAN0
               ENDIF
               
-              IF(MCICA.NE.0)                                       THEN
-                 IF (CLDT(I).LT.1.0) THEN
-                    TOA_OLR(I,2) = (1.0-CLDT(I))*TOA_OLR(I,1)
-     1                           + CLDT(I)*TOA_OLR(I,2)
-                 END IF
+              IF (CLDT(I).LT.1.0) THEN
+                 TOA_OLR(I,2) = (1.0-CLDT(I))*TOA_OLR(I,1)
+     1                        + CLDT(I)*TOA_OLR(I,2)
               END IF
  720       CONTINUE
  
@@ -2720,6 +3069,22 @@ C
              CLNF(I,LEV) = CLNF(I,LEV)-(TRAN(I,1,LEV)-REFL(I,1,LEV))*PGW
             ENDIF
   750      CONTINUE
+             DO 760 M = 1, NTILE
+             DO 760 I = IL1, IL2
+                IF (ITILE(I,M) .GT. 0) THEN
+                   FLXUT(I,M,LEV) = FLXUT(I,M,LEV)
+     1                            + REFLT(I,M,2,LEV) * PGW
+                   FLXDT(I,M,LEV) = FLXDT(I,M,LEV)
+     1                            + TRANT(I,M,2,LEV) * PGW
+                   FLGT(I,M)      = FLGT(I,M)
+     1                            -(REFLT(I,M,2,LEV)-TRANT(I,M,2,LEV))
+     2                            * PGW
+                   FDLCT(I,M)     = FDLCT(I,M) + TRANT(I,M,1,LEV)* PGW
+                   CLBT(I,M)      = CLBT(I,M)
+     1                            -(REFLT(I,M,1,LEV)-TRANT(I,M,1,LEV))
+     2                            * PGW
+                END IF
+ 760         CONTINUE
           IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C
@@ -2816,6 +3181,13 @@ C
       DO 950 I = IL1, IL2
         FDL(I)                  =  FLXD(I,LEV)
   950 CONTINUE
+C
+        DO 975 M = 1, NTILE
+        DO 975 I = IL1, IL2
+           IF (ITILE(I,M) .GT. 0) THEN
+              FDLT(I,M) = FLXDT(I,M,LEV)
+           END IF
+  975   CONTINUE
           IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C

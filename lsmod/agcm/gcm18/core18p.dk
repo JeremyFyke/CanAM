@@ -200,7 +200,7 @@ C     *                       FOR THIS NODE LATITUDE SET (SIZE
 C     *                       (2,NLEVO,ILAT,ILH)
 C     -------------------------------------------------------------------
 C
-      USE PSIZES_18
+      USE PSIZES_19
 #if defined use_cosp
       USE cosp_defs
 #endif
@@ -260,7 +260,7 @@ C
       REAL, DIMENSION(ILG,ILEV,NTRAC)   :: XADDROL
       REAL, DIMENSION(ILG,ILEV,NTRAC)   :: WTRACG,WTRACTG
       REAL, DIMENSION(ILG,ILEV,NTRAC)   :: XG,XTG,XOROW
-      REAL, DIMENSION(ILG)              :: RADJN
+      REAL, DIMENSION(ILG)              :: RADJN,AREAROW
 C
 C     * LOGICAL SWITCHES.
 C
@@ -318,6 +318,7 @@ C
          WJ(I)      = WJPAK(IOFF+I)
          DLON(I)    = DLONPAK(IOFF+I)
          RADJN(I)   = RADJ(I)
+         AREAROW(I) = 4.0*PI*(A**2)*WJ(I)*FLNDROW(I)/(2.0*REAL(LONSL))  !M^2
       ENDDO
 C
 C     * ZERO OUT PHYSICS TENDENCIES FOR RESULTING ACCUMULATION
@@ -353,16 +354,16 @@ C
      2           IFAX,TRIGS,NLATJ,ILAT,JOFF,
      3           SC(IXP(1)),SC(IXP(2))          )
 
-      CALL IMVRAI2 (UG,VG,PSDLG,PSDPG,COSJ,ILG,LON,ILEV,A)
+      CALL IMVRAI2 (UG,VG,PSDLG,PSDPG,COSJ,ILG,LONP,ILEV,A)
 C
-      DO 120 I=1,LON
+      DO 120 I=1,LONP
           PRESSG(I)=EXP(PRESSG(I))
   120 CONTINUE
       CALL SIGCALH (
      1              DSGJ,DSHJ,DLNSGJ,
      2              D1SGJ,A1SGJ,B1SGJ,
      3              D2SGJ,A2SGJ,B2SGJ,
-     4              ILG, LON, ILEV,
+     4              ILG, LONP, ILEV,
      5              PTOIT,
      6              PRESSG,AG,BG,AH,BH,ALFMOD
      7              )
@@ -628,7 +629,7 @@ C
      +   QOROW,  XOROW,
      2     QTG,    TTG,    XTG,    UTG,    VTG,
      3     SGJ,    SHJ,   SGBJ,   SHTJ,   DSGJ,   DSHJ,  
-     4  RADJN,    ILSL,     JL,   DLON,
+     4  RADJN,    AREAROW,  ILSL,     JL,   DLON,
      5 ENVELOP,   IGWD, GSPONG,GNOGWDS,GNOGWDH,GNOGWDM,  NCDIM,  NADIM,
      6  NAZMTH,   NHAR,
      7    DELT,  DTADV,   IDAY,   LDAY,   MDAY,  MDAYT,   INCD, 
@@ -846,11 +847,11 @@ C
      +             XREF,ITRAC,NTRAC,ITRVAR,  
      3             TFICQJ(1,J),  QADDROL,
      4             PG,CG,TG,UG,VG,PRESSG,
-     5             MOIST,DSGJ,DSHJ,ILG,LON,ILEV,LONSL,WJ,SC(IE(1))  )
+     5             MOIST,DSGJ,DSHJ,ILG,LONP,ILEV,LONSL,WJ,SC(IE(1))  )
 C
 C     * RESCALE TENDENCY TERMS IN OLD TRADITION.
 C
-      CALL VRAIMAP(VTG,UTG,ILG,LON,ILEV,COSJ,A) 
+      CALL VRAIMAP(VTG,UTG,ILG,LONP,ILEV,COSJ,A)
 C
 C     * FOURIER TRANSFORM OF PHYSICS GRID TENDENCIES.
 C  

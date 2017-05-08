@@ -1,6 +1,16 @@
-      SUBROUTINE HYDLABT(LC,LG,LCT,LGT,LCTEM,ICANP1,IGND,ICTEM,NTLD)
+      SUBROUTINE HYDLABT(LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
+     1                   ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
 
-C     * Jan 26/14 - M.Lazare. New version for gcm18:
+C     * Feb 15/16 - M.Lazare. New version for gcm19:
+C     *                       - ICTEMP1 passed in and used to dimension LCTEM
+C     *                         to handle extra "level" for SOILCMAS and LITRCMAS
+C     *                         for CTEM now in CLASS.
+C     *                       - ICAN also passed in to help define new "LCTG"
+C     *                         array, along with IGND and NTLD..
+C     *                       - ICTEM,NTLD,IGND used to define new "LCTEMG" array
+C     *                       - Also, LCTEM is defined the usual non-tiled
+C     *                         way if only one land tile.
+C     * Jan 26/14 - M.Lazare. Previous version for gcm18:
 C     *                       - ICTEM passed in and used to dimension LCTEM.
 C     *                       - IM->NTLD for land-only tiles. 
 C     *                       - Now IMPLICT NONE. 
@@ -14,10 +24,12 @@ C     * CANOPY ARRAY IS EXTENDED TO INCLUDE "URBAN" CLASS.
 C 
       IMPLICIT NONE
 
-      INTEGER ICANP1,IGND,ICTEM,NTLD,L,M,MLC,MLG,MLCT
+      INTEGER ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD,K,L,M,
+     1        MLC,MLG,MLCT,MLCG
 
       INTEGER LC(ICANP1),LG(IGND)
-      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEM)
+      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1)
+      INTEGER LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
 C-----------------------------------------------------------------------
 C     * NON-TILED USUAL INPUT/OUTPUT.
 C
@@ -45,12 +57,47 @@ C
         LGT(MLG) = 1000*L + M 
   200 CONTINUE
 C
-      MLCT=0   
-      DO 300 L=1,ICTEM
-      DO 300 M=1,NTLD
-        MLCT        = MLCT+1
-        LCTEM(MLCT) = 1000*L + M 
-  300 CONTINUE
+      MLCG=0   
+      DO L=1,ICAN
+      DO K=1,IGND
+      DO M=1,NTLD
+        MLCG     = MLCG+1
+        LCTG(MLCG) = 1000*L + K*M
+      ENDDO
+      ENDDO
+      ENDDO
+C
+      IF(NTLD.EQ.1) THEN
+        DO L=1,ICTEMP1 
+          LCTEM(L)=L 
+        ENDDO
+C
+        MLCG=0   
+        DO L=1,ICAN
+        DO K=1,IGND
+          MLCG         = MLCG+1
+          LCTEMG(MLCG) = 1000*L + K
+        ENDDO
+        ENDDO
+      ELSE
+        MLCT=0   
+        DO L=1,ICTEMP1
+        DO M=1,NTLD
+          MLCT        = MLCT+1
+          LCTEM(MLCT) = 1000*L + M 
+        ENDDO
+        ENDDO
+C
+        MLCG=0   
+        DO L=1,ICTEM
+        DO K=1,IGND
+        DO M=1,NTLD
+          MLCG         = MLCG+1
+          LCTEMG(MLCG) = 1000*L + K*M
+        ENDDO
+        ENDDO
+        ENDDO
+      ENDIF
   
       RETURN
-      END 
+      END

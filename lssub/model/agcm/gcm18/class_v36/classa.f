@@ -6,8 +6,8 @@
      5                  FRAICS, FSNOCS, DISP,   DISPS,  ZOMLNC, ZOMLCS, 
      6                  ZOELNC, ZOELCS, ZOMLNG, ZOMLNS, ZOELNG, ZOELNS, 
      7                  CHCAP,  CHCAPS, CMASSC, CMASCS, CWLCAP, CWFCAP,
-     8                  CWLCPS, CWFCPS, RC,     RCS,    RBCOEF, FROOT,  
-     9                  ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW,            
+     8                  CWLCPS, CWFCPS, RC,     RCS,    RBCOEF, FROOT,
+     9                  FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZSNOW,
      A                  WSNOW,  ALVS,   ALIR,   HTCC,   HTCS,   HTC,    
      B                  ALTG,   ALSNO,  TRSNOWC,TRSNOWG,                  
      C                  WTRC,   WTRS,   WTRG,   CMAI,   FSNOW,
@@ -142,7 +142,7 @@ C
 C
       REAL TRSNOWG(ILG,NBS), ALTG(ILG,NBS), ALSNO(ILG,NBS)
 C
-      REAL FROOT (ILG,IG),  HTC   (ILG,IG)
+      REAL FROOT (ILG,IG),  FROOTS(ILG,IG),  HTC   (ILG,IG)
 C
 C     * INPUT ARRAYS DEPENDENT ON LONGITUDE.
 C  
@@ -210,7 +210,8 @@ C
 C
       REAL PSIGND(ILG),     CWCPAV(ILG),     
      1     GROWA (ILG),     GROWN (ILG),     GROWB (ILG),     
-     2     RRESID(ILG),     SRESID(ILG),     FRTOT (ILG),
+     2     RRESID(ILG),     SRESID(ILG),  
+     +     FRTOT (ILG),     FRTOTS(ILG),
      3     TRVS  (ILG),     TRIR  (ILG),     RCT   (ILG),     
      4     GC    (ILG),     PAICAN(ILG),     PAICNS(ILG) 
 C
@@ -272,7 +273,7 @@ C
 
           TRSNOWG(I,1:NBS) = 0.0
           ALTG(I,1:NBS)    = 0.0                                                     
-	  ALSNO(I,1:NBS)   = 0.0
+          ALSNO(I,1:NBS)   = 0.0
 
   100 CONTINUE
 C
@@ -282,9 +283,10 @@ C
      1            FRAINC,FSNOWC,FRAICS,FSNOCS,RAICAN,RAICNS,SNOCAN,
      2            SNOCNS,DISP,DISPS,ZOMLNC,ZOMLCS,ZOELNC,ZOELCS,
      3            ZOMLNG,ZOMLNS, ZOELNG,ZOELNS,CHCAP,CHCAPS,CMASSC,
-     4            CMASCS,CWLCAP,CWFCAP,CWLCPS,CWFCPS,RBCOEF,FROOT,
-     5            ZPLIMC,ZPLIMG,ZPLMCS,ZPLMGS,HTCC,HTCS,HTC,WTRC,
-     6            WTRS,WTRG,CMAI,PAI,PAIS,AIL,FCAN,FCANS,PSIGND,
+     4            CMASCS,CWLCAP,CWFCAP,CWLCPS,CWFCPS,RBCOEF,
+     5            ZPLIMC,ZPLIMG,ZPLMCS,ZPLMGS,HTCC,HTCS,HTC,
+     +            FROOT,FROOTS,
+     6            WTRC,WTRS,WTRG,CMAI,PAI,PAIS,AIL,FCAN,FCANS,PSIGND,
      7            FCANMX,ZOLN,PAIMAX,PAIMIN,CWGTMX,ZRTMAX,
      8            PAIDAT,HGTDAT,THLIQ,THICE,TBAR,RCAN,SNCAN,
      9            TCAN,GROWTH,ZSNOW,TSNOW,FSNOW,RHOSNO,SNO,Z0ORO,
@@ -293,7 +295,7 @@ C
      C            THPOR,THLMIN,PSISAT,BI,PSIWLT,HCPS,ISAND,
      D            ILG,IL1,IL2,JL,IC,ICP1,IG,IDAY,IDISP,IZREF,IWF,
      E            IPAI,IHGT,RMAT,H,HS,CWCPAV,GROWA,GROWN,GROWB,
-     F            RRESID,SRESID,FRTOT,
+     F            RRESID,SRESID,FRTOT,FRTOTS,
      G            FCANCMX,ICTEM,ICTEMMOD,RMATC,
      H            AILC,PAIC,AILCG,L2MAX,NOL2PFTS,
      I            AILCGS,FCANCS,FCANC,SLAIC)
@@ -323,7 +325,7 @@ C
      1            TRVSCS,TRIRCS,RC,RCS,
      2            ALVSC,ALIRC,RSMIN,QA50,VPDA,VPDB,PSIGA,PSIGB,
      3            FC,FCS,FSNOW,FSNOWC,FSNOCS,FCAN,FCANS,PAI,PAIS,
-     4            AIL,PSIGND,FROOT,FCLOUD,COSZS,QSWINV,VPD,TA,
+     4            AIL,PSIGND,FCLOUD,COSZS,QSWINV,VPD,TA,
      5            ACVDAT,ACIDAT,ALVSGC,ALIRGC,ALVSSC,ALIRSC,
      6            ILG,IL1,IL2,JL,IC,ICP1,IG,IALC,
      7            CXTEFF,TRVS,TRIR,RCACC,RCG,RCV,RCT,GC) 

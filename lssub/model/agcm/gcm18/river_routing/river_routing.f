@@ -1,13 +1,39 @@
-      SUBROUTINE RIVER_ROUTING(OBWG,ROFO,SLOPE,WIDTH,LENGTH,DIRECTION,
-     1    GW_DELAY,LAT1,LON1,LAT2,LON2,LAT3,LON3,LAT4,LON4,LAT5,LON5,
-     2    LAT6,LON6,LAT7,LON7,GC,FOUT,FOUT_LAND,VELOCITY,
-     3    YESTERDAYS_GW_STORE,YESTERDAYS_SW_STORE,YESTERDAYS_SW_OUTFLOW,
-     4    YESTERDAYS_SW_INFLOW,YESTERDAYS_DEPTH,YESTERDAYS_GW_OUTFLOW,
-     5    LON,LAT)
-
+      SUBROUTINE RIVER_ROUTING(FOUT,FOUT_LAND,VELOCITY,
+     1    PREVIOUS_GW_STORE,PREVIOUS_SW_STORE,PREVIOUS_SW_OUTFLOW,
+     2    PREVIOUS_SW_INFLOW,PREVIOUS_DEPTH,PREVIOUS_GW_OUTFLOW,
+     3    ROF,ROFO,FLND,FLAK,SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
+     4    LAT1,LON1,LAT2,LON2,LAT3,LON3,LAT4,LON4,LAT5,LON5,
+     5    LAT6,LON6,LAT7,LON7,LANDMASK,
+     6    DELT,ISBEG,LONSL,LON,LAT)
 C=======================================================================
 C 
 C     * RIVER ROUTING ALGORITHM - VIVEK ARORA
+C
+C     * Aug 2/2016   - M. Lazare - LONSL also passed in and used to dimension
+C                                  all arrays except {ROF,ROFO,FLND,FLAK}.
+C                                - All references to "LON-1" (including do-loops)
+C                                  changed to "LONSL".
+C                                - Re-ordering of subroutine statement to
+C                                  better reflect what is output only, input
+C                                  only, I/O and internal.
+C                                - FLAK used as well as FLND to define what is
+C                                  ocean fraction (FOCN=1.-FLND-FLAK) and this is now
+C                                  used instead of "1.-FLND".
+C                                - DELT and ISBEG passed in and used to calculate
+C                                  DTCOUP, which replaces hardcoded 86400. (ie one day).
+C                                  This is also passed to a new version of 
+C                                  DO_SURFACE_ROUTING.
+C                                - "YESTERDAYS" -> "PREVIOUS".
+C     * AUG 2016     - V. ARORA  Changes made by Vivek for switch over to CMIP6
+C                                 setup with NEMO ocean and new coupler.
+C                                 Take out all flinging stuff from closed
+C                                 oceans and lakes. Plus account for fractional
+C                                 land. This code, therefore, now only routes 
+C                                 runoff to produce routed runoff that is dumped
+C                                 into grid cells with land fraction less than 0.49.
+C                                 
+C                                 This routed runoff called FOUT is what will needed
+C                                 to be passed to the coupler. 
 C
 C     * NOV 10/2015 - M.Lazare. Adapted from coupler routine for AGCM:
 C     *                         - no CPP directives.
@@ -21,11 +47,13 @@ C
 C     * S.Tinis
 C         Modified for CGCM3 use
 C 
-C     * INPUT OBWG TOTAL RUNOFF IN KG/M^2/S OVER LAND, AND P-E OVER OCEAN
+C     * INPUT ROF TOTAL RUNOFF IN KG/M^2/S OVER LAND
 C     * INPUT ROFO - OVERLAND RUNOFF IN KG/M^2/S
+C     * INPUT FLND - FRACTION OF LAND IN EACH GRID CELL
+C     * INPUT FLAK - FRACTION OF INLAND LAKE FRACTION
 
 C     * OUTPUT FOUT FLUX IN KGM/M^2/S, AT THE MOUTH OF RIVERS ALL ALONG
-C     * THE CONTINENTAL EDGES.
+C     * THE CONTINENTAL EDGES AND OVER INLAND WATER BODIES.
 C
 C     * FOUT_LAND - OUTPUT FLUX IN  M^3/S OVER LAND, USING THIS WE
 C     * CAN SEE WHAT DOES THE RIVER DISCHARGE LOOKS LIKE AT ANY POINT WITHIN
@@ -34,7 +62,9 @@ C     * ALONG THE CONTINENTAL EDGES, BUT FOUT_LAND CANNOT BE USED TO FIND
 C     * FRESH WATER FLUX (P-E) OVER OCEAN CELLS. THUS THIS QUANTITY IS
 C     * ESSENTIALLY FOR DIAGNOSTICS. THE ACTUAL FRESHWATER FLUX WHICH
 C     * AFFECTS SALINITY IS GIVEN BY FOUT        
+C
 C     * DETAILS OF RIVER ROUTING PARAMETERS
+C
 C     * SLOPE - THE SLOPE BETWEEN THE GRID CELLS FOUND USING THE MEAN
 C     *         ELEVATIONS
 C
@@ -42,13 +72,13 @@ C     * WIDTH - WIDTH OF THE RIVER ALONG THE VARIOUS SECTIONS OF THE
 C     *          DIGITAL RIVER NETWORK AT THE GCM RESOLUTION PARAMETERIZED
 C     *          USING A WIDTH-MEAN ANNUAL DISCHARGE RELATIONSHIP
 C
-C     * LENGTH - DISTANCE BETWEEN THE UPSTREAM AND DOWNSTREAM CELL
+C     * LENGTH - DISTANCE BETWEEN THE UPSTREAM AND DOWNSTREAM CELL IN KM.
 C
 C     * DIRECTION - DIRECTION OF RIVER FLOW
 C     *             1 - NORTH, 2 - NE, 3 - EAST, 4 - SE, 
 C     *             5 - SOUTH, 6 - SW, 7 - WEST, 8 - NW
 C     *             0 - INTERNALLY DRAINED CELL
-C     *            11 - INTERNALLY DRAINED RIVER MOUTH
+C     *             9 - INTERNALLY DRAINED RIVER MOUTH
 C
 C     * GW_DELAY - GROUND WATER DELAY FACTOR FOR THE GCM CELL, FUNCTION
 C     *            OF MAJOR SOIL TYPE IN THE GRID CELL
@@ -58,73 +88,93 @@ C     *                DRAINS ITS WATER INTO THE GIVEN GCM CELL
 C     *               THERE ARE UPTO 7 NEIGHBOURING UPSTREAM CELLS AT 96X48
 C     *               RESOLUTION, THAT IS WHY WE GO UPTO LAT7 & LON7
 C
-C     * GC - GROUND COVER EXTRACTED FROM MY ROUTING PARAMETER FILE, BASED
-C     *      ON WHICH I PERFORM ROUTING. I AM AVOIDING TO USE GC FROM THE
-C     *      MODEL FILES WHICH MIGHT CHANGE AND IF THAT HAPPENS THE SCHEME
-C     *      MIGHT DO FUNNY THINGS, SO BETTER USE MY GC, WHICH OFCOURSE
-C     *      SHOULD BE SAME AS MODEL GC. 
+C     * LANDMASK - GROUND COVER EXTRACTED FROM MY ROUTING PARAMETER FILE, BASED
+C     *      ON WHICH ROUTING IS PERFORMED. THIS IS DIFFERENT FROM ANY GC 
+C     *      IN THE AGCM AND BASED ON 0.49 FRACTIONAL LAND THRESHOLD.
+C     *      ALL GRID CELLS WITH LESS THAN 49% LAND ARE DEEMED WATER/OCEAN
+C     *      AS FAR AS RIVER ROUTING IS CONCERNED.
 C
 C=======================================================================
 
       IMPLICIT NONE 
 
-      INTEGER LON, LAT
-
-      REAL OBWG      (LON,LAT)
-      REAL ROFO      (LON,LAT)
-      REAL SLOPE     (LON,LAT)
-      REAL WIDTH     (LON,LAT)
-      REAL LENGTH    (LON,LAT)
-      REAL DIRECTION (LON,LAT)
-      REAL GW_DELAY  (LON,LAT)
-     
-      REAL GC        (LON,LAT)
-
-      REAL LAT1      (LON,LAT)
-      REAL LAT2      (LON,LAT)
-      REAL LAT3      (LON,LAT)
-      REAL LAT4      (LON,LAT)
-      REAL LAT5      (LON,LAT)
-      REAL LAT6      (LON,LAT)
-      REAL LAT7      (LON,LAT)
-
-      REAL LON1      (LON,LAT)
-      REAL LON2      (LON,LAT)
-      REAL LON3      (LON,LAT)
-      REAL LON4      (LON,LAT)
-      REAL LON5      (LON,LAT)
-      REAL LON6      (LON,LAT)
-      REAL LON7      (LON,LAT)
-
+      INTEGER ISBEG, LONSL, LON, LAT
+C
+C     * OUTPUT.
+C
       REAL FOUT      (LON,LAT)
       REAL FOUT_LAND (LON,LAT)
       REAL VELOCITY  (LON,LAT)
+C
+C     * INPUT/OUTPUT.
+C
+      REAL PREVIOUS_SW_INFLOW   (LON,LAT)
+      REAL PREVIOUS_DEPTH       (LON,LAT)
+      REAL PREVIOUS_SW_STORE    (LON,LAT)
+      REAL PREVIOUS_SW_OUTFLOW  (LON,LAT)
+      REAL PREVIOUS_GW_OUTFLOW  (LON,LAT)
+      REAL PREVIOUS_GW_STORE    (LON,LAT)
+C
+C     * INPUT.
+C
+      REAL ROF       (LON,LAT)
+      REAL ROFO      (LON,LAT)
+      REAL FLND      (LON,LAT)
+      REAL FLAK      (LON,LAT)
 
-      REAL GCM_CELL_AREA  (LON,LAT)
-      REAL PERCOLATION    (LON,LAT)
-      REAL SURFACE_RUNOFF (LON,LAT)
-     
-     
-      REAL SW_INFLOW   (LON,LAT)
-      REAL DEPTH       (LON,LAT)
-      REAL SW_STORE    (LON,LAT)
-      REAL SW_OUTFLOW  (LON,LAT)
-      REAL GW_OUTFLOW  (LON,LAT)
-      REAL GW_STORE    (LON,LAT)
-      REAL GW_INFLOW   (LON,LAT)
+      REAL SLOPE     (LONSL,LAT)
+      REAL WIDTH     (LONSL,LAT)
+      REAL LENGTH    (LONSL,LAT)
+      REAL DIRECTION (LONSL,LAT)
+      REAL GW_DELAY  (LONSL,LAT)
+      REAL LANDMASK  (LONSL,LAT)
 
-      REAL YESTERDAYS_SW_INFLOW   (LON,LAT)
-      REAL YESTERDAYS_DEPTH       (LON,LAT)
-      REAL YESTERDAYS_SW_STORE    (LON,LAT)
-      REAL YESTERDAYS_SW_OUTFLOW  (LON,LAT)
-      REAL YESTERDAYS_GW_OUTFLOW  (LON,LAT)
-      REAL YESTERDAYS_GW_STORE    (LON,LAT)
-      REAL NEIGHBOUR_INFLOW       (LON,LAT)
+      REAL LAT1      (LONSL,LAT)
+      REAL LAT2      (LONSL,LAT)
+      REAL LAT3      (LONSL,LAT)
+      REAL LAT4      (LONSL,LAT)
+      REAL LAT5      (LONSL,LAT)
+      REAL LAT6      (LONSL,LAT)
+      REAL LAT7      (LONSL,LAT)
+
+      REAL LON1      (LONSL,LAT)
+      REAL LON2      (LONSL,LAT)
+      REAL LON3      (LONSL,LAT)
+      REAL LON4      (LONSL,LAT)
+      REAL LON5      (LONSL,LAT)
+      REAL LON6      (LONSL,LAT)
+      REAL LON7      (LONSL,LAT)
+C
+C     * INTERNAL.
+C
+      REAL GCM_CELL_AREA   (LONSL,LAT)
+      REAL PERCOLATION     (LONSL,LAT)
+      REAL SURFACE_RUNOFF  (LONSL,LAT)
+      REAL NEIGHBOUR_INFLOW(LONSL,LAT)
+     
+      REAL SW_INFLOW   (LONSL,LAT)
+      REAL DEPTH       (LONSL,LAT)
+      REAL SW_STORE    (LONSL,LAT)
+      REAL SW_OUTFLOW  (LONSL,LAT)
+      REAL GW_OUTFLOW  (LONSL,LAT)
+      REAL GW_STORE    (LONSL,LAT)
+      REAL GW_INFLOW   (LONSL,LAT)
+
+      INTEGER NEIGHBOUR_LAT(7,LONSL,LAT)
+      INTEGER NEIGHBOUR_LON(7,LONSL,LAT)
+
+      REAL*8 PI
+      REAL*8 WL(LAT),RADL(LAT), WOSSL(LAT)
+      REAL*8 SL(LAT)
+      REAL*8 CL(LAT)
+      REAL*8 ML(LONSL)
      
       REAL EARTH_RADIUS
       REAL CC
+      REAL DELT
      
-      REAL PREVIOUS_DEPTH
+      REAL PREV_DEPTH
+      REAL PREV_GOING_IN
       REAL CUR_SLOPE
       REAL CUR_DISTANCE
       REAL CUR_WIDTH
@@ -132,71 +182,32 @@ C=======================================================================
       REAL CUR_DEPTH
       REAL GOING_IN
       REAL COMING_OUT
-      REAL PREVIOUS_GOING_IN
-     
-
-      REAL*8 PI
-      REAL*8 WL(LAT),RADL(LAT), WOSSL(LAT)
-      REAL*8 SL(LAT)
-      REAL*8 CL(LAT)
-      REAL*8 ML(LON)
-
+      REAL FOCN
+      REAL DTCOUP     
+      REAL FWATER
 
       INTEGER LATH,I,J,DIR,N,N_LAT,N_LON
-
-      INTEGER NEIGHBOUR_LAT(7,LON,LAT)
-      INTEGER NEIGHBOUR_LON(7,LON,LAT)
-
       INTEGER NWDMAX
+
       PARAMETER(NWDMAX=18528)
       PARAMETER(PI=3.1415926535898d0)
       PARAMETER(EARTH_RADIUS=6371.22)                              !KM
-
-C     * ADDED FOR THE GENERALIZATION OF THE GRID-SPECIFIC CALCULATIONS
-C     * BY S. TINIS 01/11/99
-
-      INTEGER      OMAX              ! MAXIMUM NUMBER OF TARGET OCEAN POINTS
-      INTEGER      OLMAX             ! MAXIMUM NUMBER OF LAKES POINTS PER TARGET OCEAN POINT
-      INTEGER      LMAX              ! MAXIMUM NUMBER OF TARGET LAND POINTS
-      INTEGER      LLMAX             ! MAXIMUM NUMBER OF LAKES POINTS PER TARGET LAND POINT
-      INTEGER      GMAX              ! MAXIMUM NUMBER OF GREAT LAKES POINTS
-      INTEGER      GLMAX             ! MAXIMUM NUMBER OF LAND POINTS TARGETTING GREAT LAKES POINTS
-
-      PARAMETER    (OMAX=30,OLMAX=10,LMAX=10,LLMAX=10,GMAX=20,GLMAX=7)
-
-      INTEGER OCEAN_TARGET_I (OMAX)
-      INTEGER OCEAN_TARGET_J (OMAX)
-      INTEGER OCEAN_TARGET_N
-      INTEGER OT_LAKES_I     (OMAX,OLMAX)
-      INTEGER OT_LAKES_J     (OMAX,OLMAX)
-      INTEGER OT_LAKES_N     (OMAX)
-
-      INTEGER GLOCEAN_TARGET_I (OMAX)
-      INTEGER GLOCEAN_TARGET_J (OMAX)
-      INTEGER GLOCEAN_TARGET_N
-      INTEGER OT_GLAKES_I     (OMAX,OLMAX)
-      INTEGER OT_GLAKES_J     (OMAX,OLMAX)
-      INTEGER OT_GLAKES_N     (OMAX)
-
-      INTEGER LAND_TARGET_I  (LMAX)
-      INTEGER LAND_TARGET_J  (LMAX)
-      INTEGER LAND_TARGET_N
-      INTEGER LT_LAKES_I     (LMAX,LLMAX)
-      INTEGER LT_LAKES_J     (LMAX,LLMAX)
-      INTEGER LT_LAKES_N     (LMAX)
-
-      INTEGER GREAT_LAKES_I  (GMAX)
-      INTEGER GREAT_LAKES_J  (GMAX)
-      INTEGER GREAT_LAKES_N
-      INTEGER GL_LAND_I      (GMAX,GLMAX)
-      INTEGER GL_LAND_J      (GMAX,GLMAX)
-      INTEGER GL_LAND_N      (GMAX)
-
-      REAL    GL_DELAY       (GMAX)
-
-      INTEGER IGL, IOT, IGT, IL, JL, ILND, ILNDI, ILNDJ, LI, LJ
 C-----------------------------------------------------------------------
-C     FIRST GET THE GAUSSIAN WEIGHTS INTO WL SO THAT WE CAN FIND THE
+C     CALCULATE COUPLING TIME FREQUENCY IN SECONDS
+
+      DTCOUP=DELT*REAL(ISBEG)
+
+C     FIRST, INITIALIZE VELOCITY, FOUT AND FOUT_LAND TO ZERO
+
+      DO J = 1,LAT
+       DO I = 1,LONSL
+         FOUT     (I,J)=0.0
+         FOUT_LAND(I,J)=0.0
+         VELOCITY (I,J)=0.0
+       ENDDO
+      ENDDO
+
+C     GET THE GAUSSIAN WEIGHTS INTO WL SO THAT WE CAN FIND THE
 C     AREAS OF THE GCM CELLS, WE NEED THESE AREAS BECAUSE THE ROUTING
 C     ALGORITHM FINDS DISCHARGE IN M^3/S WHICH WE WILL LATER CONVERT TO
 C     KG/M^2/S
@@ -207,14 +218,14 @@ C     KG/M^2/S
 
 C     WL CONTAINS ZONAL WEIGHTS, LETS FIND MERIDIONAL WEIGHTS
 
-      DO I = 1,LON-1
-       ML(I) = 1.0/(LON-1)
+      DO I = 1,LONSL
+       ML(I) = 1.0/(REAL(LONSL))
       ENDDO
 
 C     FIND THE AREAS OF GCM CELLS IN KM^2
 
       DO J = 1,LAT
-       DO I = 1,LON-1
+       DO I = 1,LONSL
 
         GCM_CELL_AREA(I,J) = 4*PI*(EARTH_RADIUS**2)*WL(J)*ML(I)/2.0
 
@@ -224,21 +235,10 @@ C       DIVIDING BY 2.0 BECAUSE WL(1 TO LAT) ADD TO 2.0 NOT 1.0
       ENDDO
 
 C     OKAY NOW WE KNOW THE AREA OF GCM CELLS
-
-C     SET VELOCITY, FOUT AND FOUT_LAND TO ZERO
-
-      DO J = 1,LAT
-       DO I = 1,LON
-         FOUT(I,J)=0.0
-         FOUT_LAND(I,J)=0.0
-         VELOCITY(I,J)=0.0
-       ENDDO
-      ENDDO
-
 C     ARRANGE LATS AND LONS OF NEIGHBOURING CELLS IN AN ARRAY
 
       DO J = 1,LAT
-       DO I = 1,LON-1
+       DO I = 1,LONSL
         NEIGHBOUR_LAT(1,I,J)=NINT(LAT1(I,J))
         NEIGHBOUR_LAT(2,I,J)=NINT(LAT2(I,J))
         NEIGHBOUR_LAT(3,I,J)=NINT(LAT3(I,J))
@@ -258,32 +258,34 @@ C     ARRANGE LATS AND LONS OF NEIGHBOURING CELLS IN AN ARRAY
        ENDDO
       ENDDO
 
-C     CALL THE ROUTINE GETLAKES TO READ THE INFORMATION IN THE FILE
-C     CONTAINING THE KEYED TARGETTING INFORMATION FOR SPECIAL POINTS
-C     (UNIT 5)
-
-      CALL GETLAKES(OCEAN_TARGET_I, OCEAN_TARGET_J, OCEAN_TARGET_N,
-     1                  OT_LAKES_I,     OT_LAKES_J,     OT_LAKES_N,
-     2        GLOCEAN_TARGET_I, GLOCEAN_TARGET_J, GLOCEAN_TARGET_N,
-     3             OT_GLAKES_I,        OT_GLAKES_J,    OT_GLAKES_N,
-     2               LAND_TARGET_I,  LAND_TARGET_J,  LAND_TARGET_N,
-     3                  LT_LAKES_I,     LT_LAKES_J,     LT_LAKES_N,
-     4               GREAT_LAKES_I,  GREAT_LAKES_J,  GREAT_LAKES_N,
-     5                   GL_LAND_I,      GL_LAND_J,      GL_LAND_N,
-     6                    GL_DELAY)
-
-
-C     THE LAND SURFACE SCHEME SAVES ROF(OBWG) - TOTAL RUNOFF AND ROFO - THE
-C     OVERLAND RUNOFF. SO WE HAVE TO FIND DEEP SOIL PERCOLATION
+C     THE LAND SURFACE SCHEME SAVES ROF - TOTAL RUNOFF AND ROFO - THE
+C     OVERLAND RUNOFF. SO WE HAVE TO FIND DEEP SOIL PERCOLATION/BASE FLOW
 C     OURSELVES FOR LAND CELLS ONLY
 
       DO J = 1,LAT
-       DO I = 1,LON-1
-        IF(GC(I,J).LT.-0.5)THEN
-         PERCOLATION(I,J) = OBWG(I,J) - ROFO(I,J)
+       DO I = 1,LONSL
+        IF(LANDMASK(I,J).LT.-0.5)THEN
+         PERCOLATION(I,J) = ROF(I,J) - ROFO(I,J)
          IF(PERCOLATION(I,J).LT.0.0)THEN
           PERCOLATION(I,J) = 0.0
          ENDIF
+C        TO DEAL WITH GREAT LAKES, AND ANY LARGE LAKES FOR THAT MATTER,
+C        WHICH AFFECT RIVER FLOW WE NEED A SIMPLE MECHANISM TO INCREASE
+C        THE RESIDENCE TIME OF WATER. E.G. THE RESIDENCE TIME OF WATER IN
+C        LAKE SUPERIOR (THE LARGEST GREAT LAKE IS ~200 YRS) AND IN LAKE
+C        ERIE IS AROUND 2-3 YRS. RESIDENCE TIME IN INLAND LAKES DEPENDS
+C        ON LAKE VOLUME (WHICH, OF COURSE, DEPENDS ON LAKE DEPTH AND AREA).
+C        WE DO HAVE LAKE DEPTH, BUT AREA IS TRICKY BECAUSE A LAKE MAYBE SPREAD 
+C        ACROSS MULTIPLE GRID CELLS.
+C
+C        SO FOR NOW WE JUST ASSUME IF LAKE FRACTION IS GREATER THAN SOME
+C        THRESHOLD THEN WE INCREASE THE GW_DELAY TO SOME RELATIVELY LARGER
+C        NUMBER THAN OUR MAX. VALUE OF 60 DAYS
+C
+         IF (FLAK(I,J) .GT. 0.4) THEN
+           GW_DELAY(I,J)=300.0
+         ENDIF
+
         ENDIF
        ENDDO
       ENDDO
@@ -292,11 +294,12 @@ C     DO THE ROUTING BIT CELL BY CELL FOR EACH LAND CELL
 C     & ADD P-E FOR OCEAN CELLS  
 
       DO J = 1,LAT
-       DO I = 1,LON-1
+       DO I = 1,LONSL
 
 C       Set the temporary variables to zero before each new grid point calculations
 C
-        PREVIOUS_DEPTH = 0.
+        PREV_DEPTH = 0.
+        PREV_GOING_IN = 0.
         CUR_SLOPE = 0.
         CUR_DISTANCE = 0.
         CUR_WIDTH = 0.
@@ -304,20 +307,22 @@ C
         CUR_DEPTH = 0.
         GOING_IN = 0.
         COMING_OUT = 0.
-        PREVIOUS_GOING_IN = 0.
 
-
-        IF(GC(I,J).LT.-0.5)THEN               !DO ROUTING CALCULATION FOR LAND CELLS
+        IF(LANDMASK(I,J).LT.-0.5)THEN               !DO ROUTING CALCULATION FOR LAND CELLS
+C                                             !THIS MASK COMES FROM RIVER PARAMETERS FILE
+C                                             !AND IS BASED ON FRACTIONAL LAND THRESHOLD    
+C                                             !OF 0.49 THAT VIVEK USED. 
          DIR = NINT(DIRECTION(I,J))
 
          IF(DIR.GE.1.AND.DIR.LE.8)THEN        ! Ordinary land grid cells
 
 C         CONVERT KG/M^2/S INTO M^3/S; THE CONVERSION FORMULA IS:
 C           FLOW(M^3/S) = FLUX(KG/M^2/S)*AREA(KM^2)*10^6(M^2/KM^2)/DENSITY(=1000 KG/M^3)
+C                         * FLND
 
-          SURFACE_RUNOFF(I,J) = ROFO(I,J)*
+          SURFACE_RUNOFF(I,J) = ROFO(I,J)*FLND(I,J)*
      /    GCM_CELL_AREA(I,J)*1000.0
-          GW_INFLOW(I,J)=PERCOLATION(I,J)*
+          GW_INFLOW(I,J)=PERCOLATION(I,J)*FLND(I,J)*
      /    GCM_CELL_AREA(I,J)*1000.0
 
 C         SO FAR WE KNOW WHAT IS THE SURFACE RUNOFF AND GW_INFLOW, NOW WE
@@ -330,30 +335,8 @@ C         FAR LOCATED INTERNALLY DRAINED CELLS
            N_LON = NEIGHBOUR_LON(N,I,J)
            IF(N_LAT.NE.0.AND.N_LON.NE.0)THEN
             NEIGHBOUR_INFLOW(I,J)=NEIGHBOUR_INFLOW(I,J)+
-     /      YESTERDAYS_SW_OUTFLOW(N_LON,N_LAT)
+     /      PREVIOUS_SW_OUTFLOW(N_LON,N_LAT)
            ENDIF
-          ENDDO
-
-
-C         TAKE INTO ACCOUNT THE SPECIAL CASE OF LAKE CELL
-C         TARGETTING LAND CELL (ADD OUTFLOW FROM LAKE CELLS)
-
-
-          DO IGL = 1, LAND_TARGET_N
-             IL = LAND_TARGET_I(IGL)
-             JL = LAND_TARGET_J(IGL)
-             IF (I .EQ. IL .AND. J .EQ. JL) THEN
-                WRITE (6,'(A)') ' '
-                WRITE (6,'(A)') ' LAND CELL TARGETTED BY LAKES:'
-                DO ILND = 1, LT_LAKES_N(IGL)
-                   ILNDI = LT_LAKES_I(IGL,ILND)
-                   ILNDJ = LT_LAKES_J(IGL,ILND)
-                   WRITE (6,1000) ' ADDING FLOW(',ILNDI,',',
-     /                         ILNDJ,') TO FLOW(',I,',',J,')'
-                   NEIGHBOUR_INFLOW(I,J) = NEIGHBOUR_INFLOW(I,J) +
-     /                      YESTERDAYS_SW_OUTFLOW(ILNDI,ILNDJ)
-                ENDDO
-             END IF
           ENDDO
 
 
@@ -365,20 +348,20 @@ C         FIND THE GW FACTOR USING THE GW DELAY FACTOR
 
 C         FIND THE GW OUTFLOW AND UPDATE THE GW STORE
 
-          GW_OUTFLOW(I,J)=CC*YESTERDAYS_GW_OUTFLOW(I,J)+
+          GW_OUTFLOW(I,J)=CC*PREVIOUS_GW_OUTFLOW(I,J)+
      /    (1.0-CC)*GW_INFLOW(I,J)
-          GW_STORE(I,J)=YESTERDAYS_GW_STORE(I,J)+GW_INFLOW(I,J)*86400.0
-     /    -GW_OUTFLOW(I,J)*86400.0
+          GW_STORE(I,J)=PREVIOUS_GW_STORE(I,J)+GW_INFLOW(I,J)*DTCOUP
+     /    -GW_OUTFLOW(I,J)*DTCOUP
 
 C         CHECK IF GW STORE GOES BELOW ZERO AND CORRECT ACCORDINGLY
 
           IF(GW_STORE(I,J).LT.0.0)THEN
-           IF(YESTERDAYS_GW_STORE(I,J).GT.0.0)THEN
-            GW_OUTFLOW(I,J)=YESTERDAYS_GW_STORE(I,J)/86400.0+
+           IF(PREVIOUS_GW_STORE(I,J).GT.0.0)THEN
+            GW_OUTFLOW(I,J)=PREVIOUS_GW_STORE(I,J)/DTCOUP+
      /      GW_INFLOW(I,J)-0.05
             IF(GW_OUTFLOW(I,J).LT.0.0)GW_OUTFLOW(I,J)=0.0
-            GW_STORE(I,J)=YESTERDAYS_GW_STORE(I,J)+
-     /      GW_INFLOW(I,J)*86400.0 - GW_OUTFLOW(I,J)*86400.0
+            GW_STORE(I,J)=PREVIOUS_GW_STORE(I,J)+
+     /      GW_INFLOW(I,J)*DTCOUP - GW_OUTFLOW(I,J)*DTCOUP
            ENDIF
           ENDIF
 
@@ -393,10 +376,10 @@ C         PREPARE TO CALL THE SURFACE ROUTING SUBROUTINE
 
 
           GOING_IN = SW_INFLOW(I,J)
-          PREVIOUS_GOING_IN = YESTERDAYS_SW_INFLOW(I,J)
-          PREVIOUS_DEPTH = YESTERDAYS_DEPTH(I,J)
+          PREV_GOING_IN = PREVIOUS_SW_INFLOW(I,J)
+          PREV_DEPTH = PREVIOUS_DEPTH(I,J)
           CUR_SLOPE = SLOPE(I,J)
-          CUR_DISTANCE = LENGTH(I,J)
+          CUR_DISTANCE = LENGTH(I,J)*1000. ! Conversion from Km to m
           CUR_WIDTH = WIDTH(I,J)
 
 C         CHECK FOR -VE INFLOW
@@ -412,10 +395,9 @@ C         CHECK FOR -VE INFLOW
 
 C         CALL THE SURFACE ROUTING SUBROUTINE
 
-          CALL DO_SURFACE_ROUTING(GOING_IN,COMING_OUT,PREVIOUS_DEPTH,
-     /    CUR_SLOPE,CUR_DISTANCE,PREVIOUS_GOING_IN,CUR_DEPTH,VEL,
-     /    CUR_WIDTH)
-
+          CALL DO_SURFACE_ROUTING(GOING_IN,COMING_OUT,PREV_DEPTH,
+     /    CUR_SLOPE,CUR_DISTANCE,PREV_GOING_IN,CUR_DEPTH,VEL,
+     /    CUR_WIDTH,DTCOUP)
 
 C         CHECK FOR -VE OUTFLOW
 
@@ -430,8 +412,8 @@ C         CHECK FOR -VE OUTFLOW
 
           SW_OUTFLOW(I,J) = COMING_OUT
 
-          SW_STORE(I,J) = YESTERDAYS_SW_STORE(I,J)+
-     /    (SW_INFLOW(I,J)-SW_OUTFLOW(I,J))*86400.0 
+          SW_STORE(I,J) = PREVIOUS_SW_STORE(I,J)+
+     /    (SW_INFLOW(I,J)-SW_OUTFLOW(I,J))*DTCOUP
 
 
 C         CHECK IF SW STORE GOES BELOW ZERO, CORRECT SW_OUTFLOW
@@ -439,14 +421,14 @@ C         AND ADJUST THE FLOW DEPTH ACCORDINGLY
 
 
           IF(SW_STORE(I,J).LT.0.0)THEN
-           IF(YESTERDAYS_SW_STORE(I,J).GT.0.0)THEN
-            SW_OUTFLOW(I,J)=YESTERDAYS_SW_STORE(I,J)/86400.0+
+           IF(PREVIOUS_SW_STORE(I,J).GT.0.0)THEN
+            SW_OUTFLOW(I,J)=PREVIOUS_SW_STORE(I,J)/DTCOUP+
      /      SW_INFLOW(I,J)-0.1
             IF(SW_OUTFLOW(I,J).LT.0.0)THEN
              SW_OUTFLOW(I,J)=0.0
             ENDIF
-            SW_STORE(I,J)=YESTERDAYS_SW_STORE(I,J)+
-     /      SW_INFLOW(I,J)*86400.0 - SW_OUTFLOW(I,J)*86400.0
+            SW_STORE(I,J)=PREVIOUS_SW_STORE(I,J)+
+     /      SW_INFLOW(I,J)*DTCOUP - SW_OUTFLOW(I,J)*DTCOUP
 
 C           ALSO ADJUST THE FLOW DEPTH TO MATCH THE CORRECTED OUTFLOW
 C           0.040 IN THE EQN. BELOW IS MANNING N
@@ -467,24 +449,21 @@ C           SAVE THE NEW VELOCITY AS WELL
 
          ENDIF                                ! IF DIR is between 1 and 8 ie ordinary cells
 
-
-
          IF(DIR.EQ.0)THEN                ! IF internally drained cells
 
 C          IF INTERNALLY DRAINED CELL THEN EVERYTHING GOES INTO THE
 C          GROUNDWATER STORE WHICH HAS A TIME DELAY OF 100 DAYS
 
-          GW_INFLOW(I,J) = OBWG(I,J)*
+          GW_INFLOW(I,J) = ROF(I,J)*FLND(I,J)*
      /    GCM_CELL_AREA(I,J)*1000.0
 
-c wgl May 18/04 patch
           NEIGHBOUR_INFLOW(I,J) = 0.0
           DO N = 1,7
            N_LAT = NEIGHBOUR_LAT(N,I,J)
            N_LON = NEIGHBOUR_LON(N,I,J)
            IF(N_LAT.NE.0.AND.N_LON.NE.0)THEN
             NEIGHBOUR_INFLOW(I,J)=NEIGHBOUR_INFLOW(I,J)+
-     /      YESTERDAYS_SW_OUTFLOW(N_LON,N_LAT)
+     /      PREVIOUS_SW_OUTFLOW(N_LON,N_LAT)
            ENDIF
           ENDDO
 
@@ -492,25 +471,24 @@ C          ADD NEIGHBOUR INFLOW TO GW INFLOW AS WELL AND
 C          FIND THE GW OUTFLOW AND UPDATE THE GW STORE
 
           GW_INFLOW(I,J) = GW_INFLOW(I,J) +  NEIGHBOUR_INFLOW(I,J)
-c end wgl May 18/04 patch
 
 C          FIND THE GW OUTFLOW AND UPDATE THE GW STORE
 
           CC = EXP(-1./100.) 
-          GW_OUTFLOW(I,J)=CC*YESTERDAYS_GW_OUTFLOW(I,J)+
+          GW_OUTFLOW(I,J)=CC*PREVIOUS_GW_OUTFLOW(I,J)+
      /    (1.0-CC)*GW_INFLOW(I,J)
-          GW_STORE(I,J)=YESTERDAYS_GW_STORE(I,J)+GW_INFLOW(I,J)*86400.0
-     /    -GW_OUTFLOW(I,J)*86400.0
+          GW_STORE(I,J)=PREVIOUS_GW_STORE(I,J)+GW_INFLOW(I,J)*DTCOUP
+     /    -GW_OUTFLOW(I,J)*DTCOUP
 
 C         CHECK IF GW STORE GOES BELOW ZERO AND CORRECT ACCORDINGLY
 
           IF(GW_STORE(I,J).LT.0.0)THEN
-           IF(YESTERDAYS_GW_STORE(I,J).GT.0.0)THEN
-            GW_OUTFLOW(I,J)=YESTERDAYS_GW_STORE(I,J)/86400.0+
+           IF(PREVIOUS_GW_STORE(I,J).GT.0.0)THEN
+            GW_OUTFLOW(I,J)=PREVIOUS_GW_STORE(I,J)/DTCOUP+
      /      GW_INFLOW(I,J)-0.05
             IF(GW_OUTFLOW(I,J).LT.0.0)GW_OUTFLOW(I,J)=0.0
-            GW_STORE(I,J)=YESTERDAYS_GW_STORE(I,J)+
-     /      GW_INFLOW(I,J)*86400.0 - GW_OUTFLOW(I,J)*86400.0
+            GW_STORE(I,J)=PREVIOUS_GW_STORE(I,J)+
+     /      GW_INFLOW(I,J)*DTCOUP - GW_OUTFLOW(I,J)*DTCOUP
            ENDIF
           ENDIF
 
@@ -526,14 +504,13 @@ C          THIS IS TAKEN ACCOUNT OF - ITS TAKEN ACCOUNT OF IN NEIGHBOURS
          ENDIF                                ! IF DIR is 0 ie internally drained cells
 
 
-
-         IF(DIR.EQ.11)THEN                ! Internally drained river mouth
+         IF(DIR.EQ.9)THEN                ! Internally drained river mouth
 
 C          NOW WE DEAL WITH INTERNALLY DRAINED RIVER MOUTHS, THESE CELLS
 C          GET WATER FROM NEIGHBOURING CELLS AND THERE OWN SURFACE RUNOFF +
 C          DEEP SOIL PERCOLATION BUT EVERYTHING ENDS UP IN THE GW STORE
 
-          GW_INFLOW(I,J) = OBWG(I,J)*
+          GW_INFLOW(I,J) = ROF(I,J)*FLND(I,J)*
      /    GCM_CELL_AREA(I,J)*1000.0
 
           NEIGHBOUR_INFLOW(I,J) = 0.0
@@ -542,7 +519,7 @@ C          DEEP SOIL PERCOLATION BUT EVERYTHING ENDS UP IN THE GW STORE
            N_LON = NEIGHBOUR_LON(N,I,J)
            IF(N_LAT.NE.0.AND.N_LON.NE.0)THEN
             NEIGHBOUR_INFLOW(I,J)=NEIGHBOUR_INFLOW(I,J)+
-     /      YESTERDAYS_SW_OUTFLOW(N_LON,N_LAT)
+     /      PREVIOUS_SW_OUTFLOW(N_LON,N_LAT)
            ENDIF
           ENDDO
 
@@ -552,10 +529,10 @@ C          FIND THE GW OUTFLOW AND UPDATE THE GW STORE
           GW_INFLOW(I,J) = GW_INFLOW(I,J) +  NEIGHBOUR_INFLOW(I,J)
 
           CC = EXP(-1./100.) 
-          GW_OUTFLOW(I,J)=CC*YESTERDAYS_GW_OUTFLOW(I,J)+
+          GW_OUTFLOW(I,J)=CC*PREVIOUS_GW_OUTFLOW(I,J)+
      /    (1.0-CC)*GW_INFLOW(I,J)
-          GW_STORE(I,J)=YESTERDAYS_GW_STORE(I,J)+GW_INFLOW(I,J)*86400.0
-     /    -GW_OUTFLOW(I,J)*86400.0
+          GW_STORE(I,J)=PREVIOUS_GW_STORE(I,J)+GW_INFLOW(I,J)*DTCOUP
+     /    -GW_OUTFLOW(I,J)*DTCOUP
 
 
           SW_OUTFLOW(I,J) = GW_OUTFLOW(I,J)
@@ -565,14 +542,21 @@ C          FIND THE GW OUTFLOW AND UPDATE THE GW STORE
 
          ENDIF                                ! IF DIR is 11 ie internally drained river mouths
 
-        ELSE IF(GC(I,J).GT.-0.5)THEN        !Take care of freshwater flux into the oceans
+        ELSE IF(LANDMASK(I,J).GT.-0.5)THEN        !Take care of freshwater flux into the oceans
+C                                           !THESE ARE GRID CELLS WITH LESS THAN 0.49 LAND
+C                                           !FRACTION USED BY VIVEK TO FIND RIVER PARAMETERS.
+C
+C       THESE GRID CELLS RECEIVE FRESHWASTER FROM ROUTED RUNOFF AT THE CONTINENTAL
+C       EDGES, PLUS THEIR OWN ROF WITHOUT ANY ROUTING. E.G IF ONE OF THE HAWAIIAN 
+C       ISLANDS COVERS 0.48 FRACTION OF A GRID CELL, IT'S RUNOFF CONTRIBUTES TO FRESHWATER
+C       TO THE OCEAN IN THE SAME GRID CELL.
 
-C         IF ITS A OCEAN CELL THEN IT GETS ITS OWN P-E + RUNOFF FROM
-C          THE LAND CELLS + IF THERE ARE ANY, THEN RUNOFF FROM NEARBY        
-C         INTERNALLY DRAINED CELLS AND INTERNALLY DRAINED RIVER MOUTHS
-C         BECAUSE OUR FINAL UNITS ARE KG/M^2/S NOT M^3/S WE WILL NOT TOUCH
-C         P-E PART, HOWEVER, BEFORE ADDING RUNOFF FROM OTHER CELLS, 
-C         CONVERT IT FROM KG/M^2/S TO  M^3/S
+C       THESE CELLS MAY ALSO RECEIVE ROUTED RUNOFF FROM FROM NEARBY        
+C       INTERNALLY DRAINED CELLS AND INTERNALLY DRAINED RIVER MOUTHS. 
+
+C       NOTE THAT WHEN ROUTED RUNOFF (M3/S) IS MOVED TO AN OCEAN CELL
+C       IT NEEDS TO BE CONVERTED TO KG/(M^2.S) BY DIVISION WITH AGCM GRID CELL
+C       AREA INTO WHICH THIS ROUTED RUNOFF IS BEING DUMPED.
 
          NEIGHBOUR_INFLOW(I,J) = 0.0
          DO N = 1,7
@@ -580,143 +564,85 @@ C         CONVERT IT FROM KG/M^2/S TO  M^3/S
           N_LON = NEIGHBOUR_LON(N,I,J)
           IF(N_LAT.NE.0.AND.N_LON.NE.0)THEN
            NEIGHBOUR_INFLOW(I,J)=NEIGHBOUR_INFLOW(I,J)+
-     /     YESTERDAYS_SW_OUTFLOW(N_LON,N_LAT)
+     /     PREVIOUS_SW_OUTFLOW(N_LON,N_LAT)
           ENDIF
          ENDDO
 
 C         THIS TAKES CARE OF EVERYTHING THAT DRAINS INTO THE GIVEN OCEAN
 C         CELL, NOW CONVERT THIS INTO KG/M^2/S BY DIVIDING BY THE GCM CELL
-C         AREA, AND THIS IS WHAT THE GCM FINALLY NEEDS
-         
+C         AREA, AND THIS IS WHAT THE AGCM GRID CELL FINALLY NEEDS.
+C         NOTE THAT THIS WATER NEEDS TO BE SPREAD OVER THE WATER AREA
+C         SO WE NEED TO MULTIPLY WITH (1-FLND-FLAK)
+
+C         THE LOGIC IS THAT WE TRY TO SPREAD THE ROUTED WATER AND ANY
+C         RUNOFF FROM THE SAME GRID CELL OVER THE OCN FRACTION. IN THE
+C         EVENT THERE IS NO OCEAN IN THIS GRID CELL WE SPREAD THE WATER
+C         OVER THE FLAK FRACTION.
+
+         FOCN = MAX(0.,MIN(1.0-FLND(I,J)-FLAK(I,J),1.))
+
+         IF(FOCN.LT.1E-05)THEN ! NO OCEAN IN THIS GRID CELL
+C                              ! SPREAD ROUTED RUNOFF OVER FLAK
+            IF(FLAK(I,J).GT.1E-5)THEN
+               FWATER=FLAK(I,J)
+            ELSE
+              WRITE(*,*)'FOCN(',I,',',J,')=',FOCN
+              WRITE(*,*)'FLAK(',I,',',J,')=',FLAK(I,J)
+              WRITE(*,*)'FLND(',I,',',J,')=',FLND(I,J)
+              WRITE(*,*)'WEIRD GRID CELL WITH LAND LIKELY LESS THAN'
+              WRITE(*,*)'0.49 FRACTION, AND VERY LITTLE FOCN AND'
+              WRITE(*,*)'FLAK.'
+              WRITE(*,*)'AN INDICATION THAT RIVER PARAMETERS FILE'
+              WRITE(*,*)'IS INCONSISTENT WITH FRACTIONAL LAND MASK'
+              CALL                 XIT('RIVER_ROUTING',-4)
+            ENDIF
+         ELSE
+            FWATER=FOCN
+         ENDIF
+
          NEIGHBOUR_INFLOW(I,J) =  NEIGHBOUR_INFLOW(I,J)/
-     /   (GCM_CELL_AREA(I,J)*1000.0)
+     /   (GCM_CELL_AREA(I,J)*1000.0*FWATER)
 
+C        ALSO ADD THIS GRID CELL'S OWN RUNOFF WITHOUT ANY ROUTING
+         FOUT(I,J) = NEIGHBOUR_INFLOW(I,J) + ROF(I,J)*
+     /               FLND(I,J)/FWATER
 
-         FOUT(I,J) = NEIGHBOUR_INFLOW(I,J)
+        ENDIF                                ! This is IF LANDMASK = -1.0 or 0.0 loop
 
-        ENDIF                                ! This is IF GC = -1.0 or 0.0 loop
-
-       ENDDO                                ! This is the DO I = 1,LON-1 loop
+       ENDDO                                ! This is the DO I = 1,LONSL loop
       ENDDO                                 ! This is the DO J = 1,LAT loop
 
-C        TAKE INTO ACCOUNT THE GREAT LAKES CELL
-
-      WRITE (6,'(A)') ' '
-
-      DO IGL = 1, GREAT_LAKES_N
-         WRITE (6,'(A)') ' GREAT LAKES FLOW:'
-         I = GREAT_LAKES_I(IGL)
-         J = GREAT_LAKES_J(IGL)
-         SW_INFLOW(I,J) = 0.
-         DO IL = 1, GL_LAND_N(IGL)
-            LI = GL_LAND_I(IGL,IL)
-            LJ = GL_LAND_J(IGL,IL)
-            WRITE (6,1000) ' ADDING FLOW(',LI,',',LJ,') TO FLOW('
-     /                      ,I,',',J,')'
-          SW_INFLOW(I,J) = SW_INFLOW(I,J) + YESTERDAYS_SW_OUTFLOW(LI,LJ)
-         ENDDO
-         GOING_IN = SW_INFLOW(I,J)
-         CC = EXP(-1./GL_DELAY(IGL))
-         COMING_OUT = CC*YESTERDAYS_SW_OUTFLOW(I,J)+(1.-CC)*GOING_IN
-         SW_STORE(I,J)=YESTERDAYS_SW_STORE(I,J)+(GOING_IN-COMING_OUT)*
-     /   86400.0
-         SW_OUTFLOW(I,J) = COMING_OUT
-      ENDDO
-
-      DO IGL = 1, GREAT_LAKES_N
-         I = GREAT_LAKES_I(IGL)
-         J = GREAT_LAKES_J(IGL)
-         YESTERDAYS_SW_STORE(I,J) = SW_STORE(I,J)
-         YESTERDAYS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
-      ENDDO
-
-C     NOW WE UPDATE ALL YESTERDAYS STORES AND FLOWS
+C     NOW WE UPDATE ALL PREVIOUS STORES AND FLOWS
 
       DO J = 1,LAT
-       DO I = 1,LON-1
-        IF(GC(I,J).LT.-0.5)THEN               !FOR LAND CELLS
+       DO I = 1,LONSL
+        IF(LANDMASK(I,J).LT.-0.5)THEN               !FOR LAND CELLS
          DIR = NINT(DIRECTION(I,J))
 
          IF(DIR.GE.1.AND.DIR.LE.8)THEN        ! Ordinary land grid cells
-          YESTERDAYS_GW_OUTFLOW(I,J) = GW_OUTFLOW(I,J)
-          YESTERDAYS_GW_STORE(I,J) = GW_STORE(I,J)
-          YESTERDAYS_SW_STORE(I,J) = SW_STORE(I,J)
-          YESTERDAYS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
-          YESTERDAYS_SW_INFLOW(I,J) = SW_INFLOW(I,J)
-          YESTERDAYS_DEPTH(I,J) = DEPTH(I,J)
+          PREVIOUS_GW_OUTFLOW(I,J) = GW_OUTFLOW(I,J)
+          PREVIOUS_GW_STORE(I,J) = GW_STORE(I,J)
+          PREVIOUS_SW_STORE(I,J) = SW_STORE(I,J)
+          PREVIOUS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
+          PREVIOUS_SW_INFLOW(I,J) = SW_INFLOW(I,J)
+          PREVIOUS_DEPTH(I,J) = DEPTH(I,J)
          ENDIF                                ! Ordinary land grid cells
 
          IF(DIR.EQ.0)THEN                     ! IF internally drained cells
-          YESTERDAYS_GW_OUTFLOW(I,J) = GW_OUTFLOW(I,J)
-          YESTERDAYS_GW_STORE(I,J) = GW_STORE(I,J)
-          YESTERDAYS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
+          PREVIOUS_GW_OUTFLOW(I,J) = GW_OUTFLOW(I,J)
+          PREVIOUS_GW_STORE(I,J) = GW_STORE(I,J)
+          PREVIOUS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
          ENDIF                                ! IF DIR is 0 ie internally drained cells
 
-         IF(DIR.EQ.11)THEN                    ! Internally drained river mouth
-          YESTERDAYS_GW_OUTFLOW(I,J) = GW_OUTFLOW(I,J)
-          YESTERDAYS_GW_STORE(I,J) = GW_STORE(I,J)
-          YESTERDAYS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
+         IF(DIR.EQ.9)THEN                    ! Internally drained river mouth
+          PREVIOUS_GW_OUTFLOW(I,J)       = GW_OUTFLOW(I,J)
+          PREVIOUS_GW_STORE(I,J) = GW_STORE(I,J)
+          PREVIOUS_SW_OUTFLOW(I,J) = SW_OUTFLOW(I,J)
          ENDIF                                ! IF DIR is 11 ie internally drained river mouths
 
         ENDIF                                 !IF LAND 
-       ENDDO                                ! This is the DO I = 1,LON-1 loop
+       ENDDO                                ! This is the DO I = 1,LONSL loop
       ENDDO                                 ! This is the DO J = 1,LAT loop
-
-
-
-C     AND FINALLY MOVE FOUT(I,J) FROM LAKE CELLS TO THE OPEN OCEAN
-C     CELLS. WE WILL MAKE FOUT(I,J) FOR LAKE CELLS ZERO AND ADD THEIR
-C     FOUT(I,J) TO THEIR TARGET OCEAN CELLS. IN THE NEW LAND MASK
-C     WHICH WARREN CALLS VERSION 5 THERE ARE 15 SUCH CELLS:
-C
-C     * GREAT SLAVE LAKE TO MACKENSIE RIVER DELTA
-C     * ARCTIC ARCHEPELAGO TO HUDSON BAY
-C     * GREAT LAKES TO MOUTH OF ST LAWRENCE
-C     * BALTIC SEA TO ENTRANCE OF BALTIC
-C     * CASPIAN SEA TO NEAREST CELL (MEDITERRANEAN)
-C     * RED SEA (N) TO MEDITERRANEAN
-C     * RED SEA (S) TO MOUTH OF RED SEA
-
-      WRITE (6,'(A)') ' ' 
-      WRITE (6,'(A)') ' TARGETTING P-E TO OCEAN CELLS:'
-
-      DO IOT = 1, OCEAN_TARGET_N
-         WRITE (6,'(A)') ' ' 
-         I = OCEAN_TARGET_I(IOT)
-         J = OCEAN_TARGET_J(IOT)
-         DO IL = 1, OT_LAKES_N(IOT)
-            LI = OT_LAKES_I(IOT,IL)
-            LJ = OT_LAKES_J(IOT,IL)
-            WRITE (6,1000) ' ADDING FOUT(',LI,',',LJ,') TO FOUT('
-     /                      ,I,',',J,')'
-c    WGL May 17/04 Patch below for FOUT as in Viveks May 16/04 email message
-C           FOUT(I,J) =  FOUT(I,J) + FOUT(LI,LJ) + OBWG(LI,LJ)
-            FOUT(I,J) =  FOUT(I,J) + ((FOUT(LI,LJ) +
-     &            OBWG(LI,LJ))*GCM_CELL_AREA(LI,LJ))/GCM_CELL_AREA(I,J)
-
-            FOUT(LI,LJ) = 0.
-         ENDDO
-      ENDDO
-
-C     JUST ADD OBWG FROM THE GREAT LAKE CELLS, OTHERWISE WE WILL ADD RUNOFF
-C     FLOWING THROUGH THE GREAT LAKE CELLS TWICE SINCE WATER GOING OUT OF THE
-C     GREAT LAKES WAS DEALT WITH PREVIOUSLY.
-
-      DO IGT = 1, GLOCEAN_TARGET_N
-         WRITE (6,'(A)') ' '
-         I = GLOCEAN_TARGET_I(IGT)
-         J = GLOCEAN_TARGET_J(IGT)
-         DO IL = 1, OT_GLAKES_N(IGT)
-            LI = OT_GLAKES_I(IGT,IL)
-            LJ = OT_GLAKES_J(IGT,IL)
-            WRITE (6,1000) ' ADDING OBWG(',LI,',',LJ,') TO FOUT('
-     /                      ,I,',',J,')'
-            FOUT(I,J) =  FOUT(I,J) + OBWG(LI,LJ)
-            FOUT(LI,LJ) = 0.
-         ENDDO
-      ENDDO
-
- 1000 FORMAT(A,I2,A,I2,A,I2,A,I2,A)
 
       RETURN
       END

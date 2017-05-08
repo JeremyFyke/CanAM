@@ -1,9 +1,14 @@
-      SUBROUTINE STRANDNGH4 (TRAN, GWGH, ATTEN, TAUA, TAUOMA, TAUCS, 
-     1                       TAUOMC, CLD, RMU, DP, O3, Q, CO2, CH4, O2,
-     2                       IB, IG, INPT, DIP, DT, LEV1, GH, CUT, 
-     3                       IL1, IL2, ILG, LAY, LEV)
+      SUBROUTINE STRANDNGH4 (TRANT, ITILE,
+     1                       GWGH, ATTEN, TAUA, TAUOMA, TAUCS,
+     2                       TAUOMC, CLD, RMU, DP, O3, Q, CO2, CH4, O2,
+     3                       IB, IG, INPT, DIP, DT, LEV1, GH, CUT,
+     4                       IL1, IL2, ILG, LAY, LEV, NTILE)
 C
-C     * FEB 09,2009 - J.LI.     NEW VERSION FOR GCM15H:
+C     * JUN 02,2015 - M.LAZARE/ NEW VERSION FOR GCM19:
+C     *               J.COLE:   - ADD TILED RADIATION CALCULATIONS
+C     *                           (IE "TRANT")
+C     * FEB 09,2009 - J.LI.     PREVIOUS VERSION STRANDNGH4 FOR GCM15H
+C     *                         THROUGH GCM18:
 C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
 C     *                           FOR "TRACE" COMMON BLOCK OR
 C     *                           TEMPORARY WORK ARRAYS TO HOLD
@@ -31,6 +36,8 @@ C     AND BE TREATED SIMPLY                                            C
 C                                                                      C
 C     HRS:   SOLAR HEATING RATE (K / SEC)                              C
 C     TRAN:  DOWNWARD FLUX                                             C
+C    TRANT:  TILED DOWNWARD FLUX                                       C
+C    ITILE:  FLAG INDICATING CALCULATION FOR PARTICULAR TILE.          C
 C     ATTEN: ATTENUATION FACTOR FOR DOWNWARD FLUX FROM TOA TO THE      C
 C            MODEL TOP LEVEL                                           C
 C     TAUCS: CLOUD OPTICAL DEPTH                                       C
@@ -48,15 +55,17 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL TRAN(ILG,2,LEV), ATTEN(ILG), TAUA(ILG,LAY), TAUOMA(ILG,LAY), 
+      REAL ATTEN(ILG), TAUA(ILG,LAY), TAUOMA(ILG,LAY),
      1     TAUCS(ILG,LAY), TAUOMC(ILG,LAY), CLD(ILG,LAY), RMU(ILG), 
      2     DP(ILG,LAY), O3(ILG,LAY), Q(ILG,LAY), CO2(ILG,LAY), 
      3     CH4(ILG,LAY), O2(ILG,LAY), DIP(ILG,LAY), DT(ILG,LAY)
+      REAL TRANT(ILG,NTILE,2,LEV)
+      INTEGER ITILE(ILG,NTILE)
       INTEGER INPT(ILG,LAY)
 C
 C     * INTERNAL WORK ARRAY.
 C
-      REAL TAUG(ILG,LAY)
+      REAL TAUG(ILG,LAY),TRAN(ILG,2,LEV)
       LOGICAL GH
 C
       COMMON /BANDS1GH/ GWS1GH(3), CS1O3GH(3,3),     CS1O2GH3
@@ -258,6 +267,16 @@ C
         GWGH =  GWS4GH(IG)
 C
       ENDIF
+      DO K = 1, LEV
+         DO M = 1, NTILE
+            DO I = IL1, IL2
+               IF (ITILE(I,M) .GT. 0) THEN
+                  TRANT(I,M,1,K) = TRAN(I,1,K)
+                  TRANT(I,M,2,K) = TRAN(I,2,K)
+               END IF
+            END DO ! I
+         END DO ! M
+      END DO ! K
 C
       RETURN
       END

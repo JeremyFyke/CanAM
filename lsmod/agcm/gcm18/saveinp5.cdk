@@ -154,105 +154,19 @@ $CSN$   ENDIF
       ENDIF
 C
 C
+C
       IF (LSGG) THEN
 C
 C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.
 C
          K=KOUNT
-         CALL PUTGGB3(SICNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(TBASPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TBAS")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GC")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GT")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( GTAPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTA")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( SNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SNO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(WSNOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("WSNO")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(ZPNDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ZPND")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( REFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" REF")
-     1                       ,1,GLL,WRKS)  
-         CALL PUTGGB3(BCSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BCSN")
-     1                       ,1,GLL,WRKS)  
-         CALL PUTGGB3(DEPBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("DEPB")
-     1                       ,1,GLL,WRKS)  
-         CALL PUTGGB3( SICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SIC")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  ANPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  AN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(RHONPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("RHON")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  TVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TV")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  TNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  TTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  TT")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( WVLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" WVL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( WVFPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" WVF")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  MVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  MV")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( TFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( QFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(CHFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CHFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(CQFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CQFX")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(CBMFPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CBML")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(SICNPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SCNL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(SICNPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SCNM")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( SICPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( SICPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICM")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GTPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GTPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTM")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(PBLTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLT")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( TCVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" TCV")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(PBLHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLH")
-     1                       ,1,GLL,WRKS)
 #if defined explvol
+C
          CALL PUTGGB3(VTAUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VTAU")
-     &                       ,1,GLL,WRKS)
+     1                       ,1,GLL,WRKS)
          CALL PUTGGB3(TROPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TROP")
-     &                       ,1,GLL,WRKS)
-#endif
-#if defined (aodpth)
-         CALL PUTGGB3(ODSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ODST")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(ABSTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ABST")
      1                       ,1,GLL,WRKS)
 #endif
-
-C        DO L=1,NBS
-C           CALL PUTGGB3(SALBPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-C    1                                NC4TO8("SALB"),L,GLL,WRKS)
-C        ENDDO
-
-         DO L=1,IGND
-            CALL PUTGGB3(  TGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("  TG"),LG(L),GLL,WRKS)
-            CALL PUTGGB3( WGLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" WGL"),LG(L),GLL,WRKS)
-            CALL PUTGGB3( WGFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8(" WGF"),LG(L),GLL,WRKS)
-         ENDDO
 C
          DO L=1,ILEV
             CALL PUTGGB3( CLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
@@ -277,22 +191,12 @@ C
      1                                NC4TO8(" HRL"),LH(L),GLL,WRKS)
             CALL PUTGGB3( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" HRS"),LH(L),GLL,WRKS) 
-
 #if defined qconsav
             CALL PUTGGB3(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("QWF0"),LH(L),GLL,WRKS)
             CALL PUTGGB3(QWFMPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("QWFM"),LH(L),GLL,WRKS)
 #endif
-
-         ENDDO
-C
-         DO N=1,NTRAC        
-           IF(ITRSRF(N).NE.0) THEN
-             CALL NAME2(NAM,'XS',N)
-             CALL PUTGGB3(XSFXPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,NAM,
-     1                    1,GLL,WRKS)
-           ENDIF
          ENDDO
 C
 #if defined xconsav
@@ -355,64 +259,4 @@ C        ENDDO
      1                                NC4TO8("SO4C"),LH(L),GLL,WRKS)
          ENDDO
 #endif
-C
-#if defined xtrals
-C
-         DO L=1,ILEV
-            CALL PUTGGB3(RAINPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("RAIN"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(SNOWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("SNOW"),LH(L),GLL,WRKS)
-         ENDDO
-#endif
-C
-#if defined (pla)
-#if defined (xtraplafrc)
-          DO L=1,ILEV
-             CALL PUTGGB3(AMLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("AMLD"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(REAMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REAM"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(VEAMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEAM"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(FR1PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" FR1"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(FR2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8(" FR2"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(SSLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("SSLD"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(RESSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("RESS"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(VESSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VESS"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(DSLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("DSLD"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(REDSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REDS"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(VEDSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEDS"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(BCLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("BCLD"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(REBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REBC"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(VEBCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEBC"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(OCLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("OCLD"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(REOCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("REOC"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(VEOCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("VEOC"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(BCICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("BCIC"),LH(L),GLL,WRKS)
-          ENDDO
-#endif
-#if (defined(xtraplafrc) || defined(xtrapla1))
-          DO L=1,ILEV
-             CALL PUTGGB3(ZCDNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NC4TO8("ZCDN"),LH(L),GLL,WRKS)
-          ENDDO
-#endif
-#endif
-
       ENDIF

@@ -66,13 +66,13 @@ C     * number of gaussian latitudes on dymanics grid
 C.....Parameters related to using multi- or sub- latitudes
 
 C     * grid points per slice in physics
-      INTEGER, PARAMETER :: LON = $LON$
+      INTEGER, PARAMETER :: LONP = $LON$
 
 C     * grid points per slice in dynamics
       INTEGER, PARAMETER :: LOND = $LOND$
 
 C     * number of chained physics latitudes or 1 for sublatitude cases
-      INTEGER, PARAMETER :: NLATJ = MAX(LON/LONSL,1)
+      INTEGER, PARAMETER :: NLATJ = MAX(LONP/LONSL,1)
 
 C     * number of chained dymanics latitudes or 1 for sublatitude cases
       INTEGER, PARAMETER :: NLATJD = MAX(LOND/LONSLD,1)
@@ -80,7 +80,7 @@ C     * number of chained dymanics latitudes or 1 for sublatitude cases
       INTEGER, PARAMETER :: NLATJM = MAX(NLATJ,NLATJD)
 
 C     * physics "chained latitude" dimension
-C     * ILG = LON+1         for sublatitude case
+C     * ILG = LONP+1        for sublatitude case
 C     * ILG = ILGSL*NLATJ+1 for chained latitude case
       INTEGER, PARAMETER :: ILG = $I$
 C
@@ -116,7 +116,7 @@ C     * first dimension of dynamics "pak" arrays
       INTEGER, PARAMETER :: LON_TD = LONSLD*NLATJD
 
 C     * number of itterations in physics lattitude loop
-      INTEGER, PARAMETER :: NTASK_P = LONSL*ILAT/LON
+      INTEGER, PARAMETER :: NTASK_P = LONSL*ILAT/LONP
 
 C     * number of itterations in dynamics lattitude loop
       INTEGER, PARAMETER :: NTASK_D = LONSLD*ILATD/LOND
@@ -156,5 +156,27 @@ C     * length of idat data buffer in common/ICOM/
 C     * size of GLL work array
       INTEGER, PARAMETER :: 
      &  NGLL = MAX(ILGSLD*NLATD,((ILEV+2)**2)*NLATD)
+C
+C     * ctem parameters from base file.
+C
+C
+C     LNDCVRMOD ! = 12345 means continuously update land cover
+C                   from 1850 to 2100
+C               ! = 1990 or any other year means use land cover
+C               !   for July of that year all the time.
+C
+C     LNDCVR_OFFSET ! = offset to add to model year to get calendar
+C                   !   year to use for land cover when LNDCVRMOD = 12345
+C
+C     INITPOOL  ! = -ve means, initialize pools from coupler restart file
+C               ! = +ve means, initialize pools as below even if there are
+C                   values in the restart file.
+C               ! = 0 means, initialize pools from zero
+C               ! = 1850 or any other value means initialize pools from that year.
+C               !   Of course, the relevant file must be present.
+C
+      INTEGER, PARAMETER :: INITPOOL=$INITPOOL$
+      INTEGER, PARAMETER :: LNDCVRMOD=$LNDCVRMOD$
+      INTEGER, PARAMETER :: LNDCVR_OFFSET=$LNDCVR_OFFSET$
 
       END MODULE MSIZES

@@ -232,6 +232,17 @@ C
         BCSNPAT(:,M) = BCSNPAK
       ENDDO
 C
+C     * zero out snow over non-land.
+C
+      DO M=NTLD+1,IM
+        SNOPAT (:,M) = 0.
+        ANPAT  (:,M) = 0.
+        TNPAT  (:,M) = 0.
+        RHONPAT(:,M) = 0.
+        REFPAT (:,M) = 0.
+        BCSNPAT(:,M) = 0.
+      ENDDO
+C
       DO I=1,LONSL*ILAT
 C
          IF(MASKPAK(I).EQ.-1.) THEN
@@ -308,6 +319,63 @@ C
       ENDDO
       ENDDO
 C
+      DO I=1,IJPAK
+       DO M=1,NTLD
+        CSALPAT(I,M,1)=ALSWPAK(I)
+        SALBPAT(I,M,1)=ALSWPAK(I)
+        CSALPAT(I,M,2)=ALLWPAK(I)
+        SALBPAT(I,M,2)=ALLWPAK(I)
+        CSALPAT(I,M,3)=ALLWPAK(I)
+        SALBPAT(I,M,3)=ALLWPAK(I)
+        CSALPAT(I,M,4)=ALLWPAK(I)
+        SALBPAT(I,M,4)=ALLWPAK(I)
+       ENDDO
+C
+c      DO M=NTLD+1,NTLD+NTLK
+c       IF(LICNPAK(I).GT.0.) THEN
+c         CSALPAT(I,M,1)=0.778
+c         SALBPAT(I,M,1)=0.778
+c         CSALPAT(I,M,2)=0.443
+c         SALBPAT(I,M,2)=0.443
+c         CSALPAT(I,M,3)=0.055
+c         SALBPAT(I,M,3)=0.055
+c         CSALPAT(I,M,4)=0.036
+c         SALBPAT(I,M,4)=0.036
+c       ELSE
+c         CSALPAT(I,M,1)=ALSWPAK(I)
+c         SALBPAT(I,M,1)=ALSWPAK(I)
+c         CSALPAT(I,M,2)=ALLWPAK(I)
+c         SALBPAT(I,M,2)=ALLWPAK(I)
+c         CSALPAT(I,M,3)=ALLWPAK(I)
+c         SALBPAT(I,M,3)=ALLWPAK(I)
+c         CSALPAT(I,M,4)=ALLWPAK(I)
+c         SALBPAT(I,M,4)=ALLWPAK(I)
+c        ENDIF
+c      ENDDO
+C
+       DO M=NTLD+NTLK+1,IM
+        IF(SICNPAK(I).GT.0.) THEN
+          CSALPAT(I,M,1)=0.778
+          SALBPAT(I,M,1)=0.778
+          CSALPAT(I,M,2)=0.443
+          SALBPAT(I,M,2)=0.443
+          CSALPAT(I,M,3)=0.055
+          SALBPAT(I,M,3)=0.055
+          CSALPAT(I,M,4)=0.036
+          SALBPAT(I,M,4)=0.036
+        ELSE
+          CSALPAT(I,M,1)=ALSWPAK(I)
+          SALBPAT(I,M,1)=ALSWPAK(I)
+          CSALPAT(I,M,2)=ALLWPAK(I)
+          SALBPAT(I,M,2)=ALLWPAK(I)
+          CSALPAT(I,M,3)=ALLWPAK(I)
+          SALBPAT(I,M,3)=ALLWPAK(I)
+          CSALPAT(I,M,4)=ALLWPAK(I)
+          SALBPAT(I,M,4)=ALLWPAK(I)
+        ENDIF
+       ENDDO
+      ENDDO
+C
 C     * Set TT for glaciers.
 C
       WHERE(SANDPAT(:,:,1).EQ.-4.) TTPAT=-2.
@@ -317,7 +385,7 @@ C     * of the air in the canopy space, and the vegetation canopy mass.
 C
       TBASPAT = TGPAT(:,:,IGND)
       TAVPAT = TVPAT
-      QAVPAT = 0.5E-2
+      QAVPAT = 0.5E-4
       MVPAT = 0.
 C
 C     * Initialize the temperature of the ground/snow surface
@@ -345,22 +413,34 @@ C
       CALL PKZEROS2(PWATPAM,IJPAK,   1)
       CALL PKZEROS2( WVLPAK,IJPAK,   1)
       CALL PKZEROS2( WVFPAK,IJPAK,   1)
+      CALL PKZEROS2(ROFPAL, IJPAK,   1)
       CALL PKZEROS2(ROFOPAL,IJPAK,   1)
       CALL PKZEROS2( UFSPAL,IJPAK,   1)
       CALL PKZEROS2( VFSPAL,IJPAK,   1)
+      CALL PKZEROS2(UFSIPAL,IJPAK,   1)
+      CALL PKZEROS2(VFSIPAL,IJPAK,   1)
+      CALL PKZEROS2(UFSOPAL,IJPAK,   1)
+      CALL PKZEROS2(VFSOPAL,IJPAK,   1)
       CALL PKZEROS2(BEGIPAL,IJPAK,   1)
       CALL PKZEROS2(BEGOPAL,IJPAK,   1)
       CALL PKZEROS2(OBEGPAL,IJPAK,   1)
+      CALL PKZEROS2(BWGIPAL,IJPAK,   1)
       CALL PKZEROS2(BWGOPAL,IJPAK,   1)
       CALL PKZEROS2(OBWGPAL,IJPAK,   1)
       CALL PKZEROS2( RESPAK,IJPAK,   1)
-      CALL PKZEROS2(CBGOPAK,IJPAK,   1)
       CALL PKZEROS2(OFSGPAL,IJPAK,   1)
+      CALL PKZEROS2(FSGIPAL,IJPAK,   1)
+      CALL PKZEROS2(FSGOPAL,IJPAK,   1)
       CALL PKZEROS2(PMSLPAL,IJPAK,   1)
-      CALL PKZEROS2(HFLIPAL,IJPAK,   1)
       CALL PKZEROS2(HSEAPAL,IJPAK,   1)
+      FCOOPAK=0.
       CALL PKZEROS2(RAINSPAL,IJPAK,  1)
+      GTPAX=0.
       CALL PKZEROS2(SNOWSPAL,IJPAK,  1)
+      CALL PKZEROS2(SLIMPAL,IJPAK,  1)
+      CALL PKZEROS2(SLIMPlw,IJPAK,  1)
+      CALL PKZEROS2(SLIMPsh,IJPAK,  1)
+      CALL PKZEROS2(SLIMPlh,IJPAK,  1)
 
       CALL PKZEROS2(SRHNPAK,IJPAK,   1)
       CALL PKZEROS2(SRHXPAK,IJPAK,   1)
@@ -411,38 +491,56 @@ C
       CALL PKZEROS2(SO4CPAL,IJPAK,ILEV)     
       CALL PKZEROS2(QWF0PAL,IJPAK,ILEV)
       CALL PKZEROS2(QWFMPAL,IJPAK,ILEV)
-#if defined coupler_ctem || defined agcm_ctem
+#if defined (agcm_ctem)
 C
 C     * INITIALIZE CTEM RELATED VARIABLES
 C
-      FSNOWPAT  = 0.
       FSNOWPTL  = 0.
-      TCANOPAT  = 0.
       TCANOPTL  = 0.
-      TCANSPAT  = 0.
       TCANSPTL  = 0.
       TAPTL     = 0.
       TBARPTL   = 0.
-      TBARCPAT  = 0.
       TBARCPTL  = 0.
-      TBARCSPAT = 0.
       TBARCSPTL = 0.
-      TBARGPAT  = 0.
       TBARGPTL  = 0.
-      TBARGSPAT = 0.
       TBARGSPTL = 0.
-      THLIQCPAT = 0.
       THLIQCPTL = 0.
-      THLIQGPAT = 0.
       THLIQGPTL = 0.
-      THICECPAT = 0.
       THICECPTL = 0.
       ANCSPTL   = 0.
       ANCGPTL   = 0.
       RMLCSPTL  = 0.
       RMLCGPTL  = 0.
-      FIELDSMPAT= 0.
-      WILTSMPAT = 0.
+C
+C     * TIME VARYING.
+C
+      SOILCPAT  = 0.
+      LITRCPAT  = 0.
+      ROOTCPAT  = 0.
+      STEMCPAT  = 0.
+      GLEAFCPAT = 0.
+      BLEAFCPAT = 0.
+      FALLHPAT  = 0.
+      POSPHPAT  = 0.
+      LEAFSPAT  = 0.
+      GROWTPAT  = 0.
+      LASTRPAT  = 0.
+      LASTSPAT  = 0.
+      THISYLPAT = 0.
+      STEMHPAT  = 0.
+      ROOTHPAT  = 0.
+      TEMPCPAT  = 0.
+      AILCBPAT  = 0.
+      BMASVPAT  = 0.
+      VEGHPAT   = 0.
+      ROOTDPAT  = 0.
+C
+      PREFPAT   = 0.
+      NEWFPAT   = 0.
+C
+      CVEGPAT   = 0.
+      CDEBPAT   = 0.
+      CHUMPAT   = 0.
 #endif
 
       SFRCPAL = 1.

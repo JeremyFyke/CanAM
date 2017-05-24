@@ -2,6 +2,9 @@
      1                    ILG,IL1,IL2,ILEV,LEVS,
      2                    ZTMST,MOIST,SREF,SPOW)
 
+C     * MAY 24/2017 - M.LAZARE. FOR CONVERSION TO NEW XC40:
+C     *                         - REPLACE IBM INTRINSICS BY GENERIC
+C     *                           FOR PORTABILITY.
 C     * APR 27/2012 - M.LAZARE. NEW VERSION FOR GCM16:
 C     *                         ENSURE MIXING RATIO ("RMROW") IS
 C     *                         POSIIVE-DEFINITE BEFORE CONVERSION
@@ -70,22 +73,17 @@ C
   
       ELSEIF(MOIST.EQ.NC4TO8("QHYB") .OR. MOIST.EQ.NC4TO8("SLQB"))THEN 
 C
-        FACT(1:ILG, 1:LEVS)=1. 
+        FACT (1:ILG, 1:LEVS)=1. 
+        EFACT(1:ILG, 1:LEVS)=0.
         DO L=1,LEVS 
           M = L+MSG
           DO I=IL1,IL2
             RMNEW = RMROW(I,M)
             IF(RMNEW.LE.0.) RMNEW = 10.*RLIM
-            FACT(I,L)=SREF/RMNEW
+            FACT (I,L)=SREF/RMNEW
+            EFACT(I,L)=LOG(FACT(I,L))
           ENDDO
         ENDDO
-C
-        LEN=ILG*LEVS
-        IF (MACHINE.EQ.2) THEN
-         CALL VSLOG(EFACT,FACT,LEN)
-        ELSE
-         CALL VLOG(EFACT,FACT,LEN)
-        ENDIF
 C
         IF(SPOW.EQ.1.) THEN
           DO L=1,LEVS 

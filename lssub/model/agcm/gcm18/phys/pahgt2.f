@@ -1,6 +1,9 @@
       SUBROUTINE PAHGT2(PF,PH,ZF,ZH,THROW,TFROW,SHJ,SHTJ,PRESSG,RGAS,
      1                  GRAV,ILG,ILEV,LEV,IL1,IL2,ILEVP1)
 C
+C     * MAY 24/2017 - M.LAZARE.        FOR CONVERSION TO NEW XC40:
+C     *                                - REPLACE IBM INTRINSICS BY GENERIC
+C     *                                  FOR PORTABILITY.
 C     * KNUT VON SALZEN - JUN 03,2013. NEW VERSION FOR GCM17+ WHICH
 C     *                                ALSO CALCULATES MID-LAYER
 C     *                                INFORMATION (PH,ZH).
@@ -41,12 +44,11 @@ C
       DO L=1,ILEVM
         TERM1(1:ILT,L)=PF(IL1:IL2,L+1)/PF(IL1:IL2,L)
       ENDDO
-      LEN=ILT*ILEVM
-      IF (MACHINE.EQ.2) THEN
-       CALL VSLOG(TERM2,TERM1,LEN)
-      ELSE
-       CALL VLOG(TERM2,TERM1,LEN)
-      ENDIF
+      DO L=1,ILEVM
+        DO I=1,ILT
+          TERM2(I,L) = LOG(TERM1(I,L))
+        ENDDO
+      ENDDO
       DO L=ILEVM,1,-1
         ZF(IL1:IL2,L)=ZF(IL1:IL2,L+1)+ROG*THROW(IL1:IL2,L+2)
      1                                                *TERM2(1:ILT,L)
@@ -54,12 +56,11 @@ C
       DO L=1,ILEVM
         TERM1(1:ILT,L)=PH(IL1:IL2,L+1)/PH(IL1:IL2,L)
       ENDDO
-      LEN=ILT*ILEVM
-      IF (MACHINE.EQ.2) THEN
-       CALL VSLOG(TERM2,TERM1,LEN)
-      ELSE
-       CALL VLOG(TERM2,TERM1,LEN)
-      ENDIF
+      DO L=1,ILEVM
+        DO I=1,ILT
+          TERM2(I,L) = LOG(TERM1(I,L))
+        ENDDO
+      ENDDO
       L=ILEV
       ZH(IL1:IL2,L)=ROG*TFROW(IL1:IL2,L+1)
      1                         *LOG(PRESSG(IL1:IL2)/PH(IL1:IL2,ILEV))

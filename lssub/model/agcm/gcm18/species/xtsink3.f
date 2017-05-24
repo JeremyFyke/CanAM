@@ -2,6 +2,9 @@
      1                   IBCO,IBCY,IOCO,IOCY,ISSC,IDUC,
      2                   ILG,IL1,IL2,ILEV,LEV,NTRAC,ZTMST)
 C
+C     * MAY 24/2017 - M.LAZARE. FOR CONVERSION TO XC40 SUPERCOMPUTER:
+C                               - REPLACE IBM INTRINSICS BY GENERIC
+C                                 FOR PORTABILITY.
 C     * DEC 18/2007 - M.LAZARE. NEW VERSION FOR GCM15G:
 C     *                         PASS IN "ADELT" FROM PHYSICS AS
 C     *                         ZTMST AND USE DIRECTLY, RATHER THAN
@@ -195,21 +198,17 @@ C
        DO 320 IV=1,INC
         CFACTD=RSDMD(IV)*0.01
 C
+        EFACTD(:) = 0.0
+        EFACTS(:) = 0.0
         DO 312 IL=IL1,IL2
-         FACT     = 1.E-4/ZLAMBDA(IL)
-         ZKND (IL)= XD(IL)*FACT
-         ZKNS (IL)= XS(IL)*FACT
-         ZCKND(IL)= ZC*ZKND(IL)
-         ZCKNS(IL)= ZC*ZKNS(IL)
+         FACT       = 1.E-4/ZLAMBDA(IL)
+         ZKND (IL)  = XD(IL)*FACT
+         ZKNS (IL)  = XS(IL)*FACT
+         ZCKND(IL)  = ZC*ZKND(IL)
+         ZCKNS(IL)  = ZC*ZKNS(IL)
+         EFACTD(IL) = EXP(ZCKND(IL))
+         EFACTS(IL) = EXP(ZCKNS(IL))
   312   CONTINUE
-C
-        IF (MACHINE.EQ.2) THEN
-         CALL VSEXP(EFACTD,ZCKND,LEN)
-         CALL VSEXP(EFACTS,ZCKNS,LEN)
-        ELSE
-         CALL VEXP(EFACTD,ZCKND,LEN)
-         CALL VEXP(EFACTS,ZCKNS,LEN)
-        ENDIF
 C
         DO 315 IL=IL1,IL2
          Z2=EXP(-(LOG(ZRS/AWRK(IL,JK+1))/ZSZS3)**2)

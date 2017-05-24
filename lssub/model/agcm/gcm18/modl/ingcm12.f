@@ -2,6 +2,10 @@
      1                   NILEV,NLEVS,NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
      2                   XPP,XP0,XPM,TFICXM,XSRC0,XSRCM,XSCL0,XSCLM) 
 
+C     * MAY 24/2017 - M.LAZARE.  FOR CONVERSION TO XC40:
+C     *                          - REPLACE "DTIME" BY "CPU_TIME".
+C     *                          - XIT IF LEVOZ.NE.INT(F(12)) AND ADJUST
+C     *                            FOLLOWING XIT NUMBERS ACCORDINGLY.
 C     * SEP 28/2006 - F.MAJAESS. NEW VERSION FOR GCM15F, BASED ON INGCM11:
 C     *                          - REPLACE DIRECT BINARY "DATA" RECORD 
 C     *                            READS BY "GETFLD2" CALLS.
@@ -59,7 +63,8 @@ C
       DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,366/ 
 C---------------------------------------------------------------------
 C     CALL CLOCK (SECPU) 
-      SECPU=DTIME(TARRAY)
+C     SECPU=DTIME(TARRAY)
+      SECPU=0.0
 C
       IF(MYNODE.EQ.0)      WRITE(6,6005) 
   
@@ -259,7 +264,7 @@ C
           NDAYS  =INT(F(9))          
           NSECS  =INT(F(10))          
           AVGPS  =F(11)              
-          LEVOZ  =INT(F(12))         
+          IF(LEVOZ.NE.INT(F(12))) CALL XIT('INGCM12',-13)
           QSRCRAT=F(13)              
           QSRCRM1=F(14)              
           QSRC0  =F(15)                                                 
@@ -304,9 +309,9 @@ C
           ENDIF
       ENDIF 
   
-      IF(ILEV.NE.NILEV) CALL                      XIT('INGCM12',-13) 
-      IF(LEVS.NE.NLEVS) CALL                      XIT('INGCM12',-14) 
-      IF(JLATPR.GT.ILAT.OR.JLATPR.LT.0) CALL      XIT('INGCM12',-15) 
+      IF(ILEV.NE.NILEV) CALL                      XIT('INGCM12',-14) 
+      IF(LEVS.NE.NLEVS) CALL                      XIT('INGCM12',-15) 
+      IF(JLATPR.GT.ILAT.OR.JLATPR.LT.0) CALL      XIT('INGCM12',-16) 
 C---------------------------------------------------------------------
       IF(MYNODE.EQ.0)                                          THEN
 C
@@ -328,16 +333,16 @@ C
 
       RETURN
   
-  901 CALL                                        XIT('INGCM12',-16) 
-  902 CALL                                        XIT('INGCM12',-17) 
-  903 CALL                                        XIT('INGCM12',-18) 
-  904 CALL                                        XIT('INGCM12',-19) 
-  905 CALL                                        XIT('INGCM12',-20) 
-  906 CALL                                        XIT('INGCM12',-21) 
-  907 CALL                                        XIT('INGCM12',-22) 
-  908 CALL                                        XIT('INGCM12',-23)
-  909 CALL                                        XIT('INGCM12',-24)
-  910 CALL                                        XIT('INGCM12',-25)
+  901 CALL                                        XIT('INGCM12',-17) 
+  902 CALL                                        XIT('INGCM12',-18) 
+  903 CALL                                        XIT('INGCM12',-19) 
+  904 CALL                                        XIT('INGCM12',-20) 
+  905 CALL                                        XIT('INGCM12',-21) 
+  906 CALL                                        XIT('INGCM12',-22) 
+  907 CALL                                        XIT('INGCM12',-23) 
+  908 CALL                                        XIT('INGCM12',-24)
+  909 CALL                                        XIT('INGCM12',-25)
+  910 CALL                                        XIT('INGCM12',-26)
 C-----------------------------------------------------------------------
  5005 FORMAT(10X,I5,I10,3I5)
  5010 FORMAT(10X,11I5) 

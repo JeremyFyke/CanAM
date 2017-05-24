@@ -1,6 +1,8 @@
       SUBROUTINE GCMTYM2X(IDAY,KOUNT,NDAYS,NSECS,KFINAL,KTOTAL, 
      1                    DELT,INCD,LDAY,SEC2)
 C
+C     * MAY 24/17 - M.LAZARE.  FOR CONVERSION TO XC40:
+C     *                        - REPLACE "DTIME" BY "CPU_TIME".
 C     * JUN 28/04 - L.SOLHEIM. EXPAND NUMBER OF DIGITS FOR PRINTOUT OF
 C     *                        KOUNT.
 C     * SEP 23/03 - M.LAZARE. ADD "MPINFO" COMMON BLOCK TO CONTROL ONLY
@@ -72,10 +74,17 @@ C
 C     SEC1=SEC2 
 C     CALL CLOCK(SEC2) 
 C     CPSEC=SEC2-SEC1 
-      SEC2=DTIME(TARRAY)
-      CPSEC=TARRAY(1)
-      SYSEC=TARRAY(2)
-      SEC2=CPSEC+SYSEC
+C     SEC2=DTIME(TARRAY)
+C     CPSEC=TARRAY(1)
+C     SYSEC=TARRAY(2)
+C     SEC2=CPSEC+SYSEC
+      call flush(6)
+      SEC1=SEC2
+      call cpu_time(sec2)
+      CPSEC=SEC2-SEC1
+C     write(6,*) 'gcmtym2x-aftr- MYNODE,SEC1,SEC2,CPSEC=',
+C    +    MYNODE,SEC1,SEC2,CPSEC
+      call flush(6)
       CALL IDATEC(MONTH,MDAY,IDAY) 
       IF(MYNODE.EQ.0)                                      THEN  
           WRITE(6,6010) KOUNT,NDAYS,CPSEC,IDAY,MONTH,MDAY,HOUR

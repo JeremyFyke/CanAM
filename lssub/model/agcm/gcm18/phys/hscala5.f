@@ -2,6 +2,9 @@
      1                    MOIST, LOWBND, SREF, SPOW,
      2                    RMOON,SMIN)
 C
+C     * MAY 24/2017 - M.LAZARE. FOR CONVERSION TO NEW XC40:
+C     *                         - REPLACE IBM INTRINSICS BY GENERIC
+C     *                           FOR PORTABILITY.
 C     * SEP 13/2007 - M.LAZARE. NEW VERSION FOR GCM15G:
 C     *                         - IL1,IL2 PASSED INSTEAD OF "LON".
 C     *                         - "FACT" AND "EFACT" NOW INTERNAL.
@@ -51,29 +54,25 @@ C
   
       ELSEIF(MOIST.EQ.NC4TO8("QHYB") .OR. MOIST.EQ.NC4TO8("SLQB")) THEN 
 C
-        FACT(1:ILG, 1:ILEV)=0.
+        FACT (1:ILG, 1:ILEV)=0.
+        EFACT(1:ILG, 1:ILEV)=1.
         DO L=MSG+1,ILEV 
           M=L-MSG
           IF(SPOW.EQ.1.)                     THEN  
             DO I=IL1,IL2
               ESVALX = MAX(ES(I,M),SMIN)
               FACT(I,L)=(1.-(SREF/ESVALX))
+              EFACT(I,L) = EXP(FACT(I,L))
             ENDDO
           ELSE
             PINV=1./SPOW
             DO I=IL1,IL2
               ESVALX = MAX(ES(I,M),SMIN)
               FACT(I,L)=PINV*(1.-(SREF/ESVALX)**SPOW)
+              EFACT(I,L) = EXP(FACT(I,L))
             ENDDO
           ENDIF   
         ENDDO
-C
-        LEN=ILG*(ILEV-MSG)
-        IF (MACHINE.EQ.2) THEN
-         CALL VSEXP(EFACT(1,MSG+1),FACT(1,MSG+1),LEN)
-        ELSE
-         CALL VEXP(EFACT(1,MSG+1),FACT(1,MSG+1),LEN)
-        ENDIF
 C
         DO L=MSG+1,ILEV 
           M=L-MSG

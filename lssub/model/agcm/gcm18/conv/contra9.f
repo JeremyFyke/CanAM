@@ -333,10 +333,19 @@ C
                ASSMR=XU(IL,L+1,ISSA)+XU(IL,L+1,ISSC)
                ACONVF=(BETA*ZRHOL+(1.-BETA)*ZRHOH)
      1               /(ALWCVMR(IL,L)*YCOM3L)
-C 
+C
+C            *** INITIAL GUESS FOR PH.
+C
+C              Initial molarities in cloud water.
+C   
+               AMSO3=0.                         ! SO3(2-)
+               AMNH4=AGTNH3 /ALWCVMR(IL,L)      ! NH4(+)
+               AMNO3=AGTHNO3/ALWCVMR(IL,L)      ! NO3(-)
+               AMSO4=AGTSO4 /ALWCVMR(IL,L)      ! SO4(2-)
+C
 C              Calculate molarities of sea salt species assuming a typical
 C              composition of sea water. No anions other than sulphate and
-C              chloride are considered. All cations, except H+, are lumped 
+C              chloride are considered. All cations, except H+, are lumped
 C              together. The pH of the sea water is assumed to be 8.2.
 C              H+ is accounted for in the ion balance and in the calculation
 C              of hydrogen chlorine in the gas phase.
@@ -349,16 +358,7 @@ C
                AMCL=AMSSCL
                AMHCL=AMSSCL*6.31E-09/ACHPA(IL,L,10)
                AGTHCL=(AMSSCL+AMHCL)*ALWCVMR(IL,L)
-C               AGTHCL=AMSSCL*ALWCVMR(IL,L)
-C
-C            *** INITIAL GUESS FOR PH.
-C
-C              Initial molarities in cloud water.
-C   
-               AMSO3=0.                         ! SO3(2-)
-               AMNH4=AGTNH3 /ALWCVMR(IL,L)      ! NH4(+)
-               AMNO3=AGTHNO3/ALWCVMR(IL,L)      ! NO3(-)
-               AMSO4=AGTSO4 /ALWCVMR(IL,L)      ! SO4(2-)
+C              AGTHCL=AMSSCL*ALWCVMR(IL,L)   
 C
 C              Initial guess H+ molarity from initial ion molarities.
 C   

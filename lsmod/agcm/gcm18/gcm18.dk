@@ -2861,16 +2861,15 @@ C
       RMAX_INT = (2D0**30)
       R_ONE = 1D0
       DO L = 1, 4
+
+         CALL RANDOM_NUMBER(RANDUMB)
+         RANDOMPAK(IP0J) = 0.0
+         CALL RGTOCG2(RANDOMPAK,RANDUMB,LONSL,NLAT,ILAT)
+         
          DO I = 1, IP0J
-
-            CALL RANDOM_NUMBER(RANDUMB)
-            RANDOMPAK(IP0J) = 0.0
-            CALL RGTOCG2(RANDOMPAK,RANDUMB,LONSL,NLAT,ILAT)
-
-            DO I = 1, IP0J
-               RANDOM_LOC     = RANDOMPAK(I)*RMAX_INT
-               RANDOM_LOC     = MAX(RANDOM_LOC, R_ONE)
-               ISEEDPAK(I,L)  = MIN(RANDOM_LOC, RMAX_INT)
+            RANDOM_LOC     = RANDOMPAK(I)*RMAX_INT
+            RANDOM_LOC     = MAX(RANDOM_LOC, R_ONE)
+            ISEEDPAK(I,L)  = MIN(RANDOM_LOC, RMAX_INT)
          END DO ! I
       END DO  ! L
 

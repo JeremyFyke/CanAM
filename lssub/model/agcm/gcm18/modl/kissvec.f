@@ -47,4 +47,4 @@
          ran_arr(i) = kiss*2.328306e-10 + 0.5
       end do ! i
 
-      end subroutine kissvec
+      end

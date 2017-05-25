@@ -2,7 +2,7 @@
      1                          ZF, AVG_CF, AVG_QLW, AVG_QIW,
      2                          RLC_CF, RLC_CW, SIGMA_QCW,
      3                          ILG, IL1, IL2, LAY, NX_LOC,
-     4                          ALPHA, RCORR,
+     4                          ALPHA, RCORR, ISEEDROW,
      5                          I_LOC, L_CLD, IPPH, IOVERLAP)
 
 C      * APR 30/2012 - JASON COLE.   NEW VERSION FOR GCM16:
@@ -86,15 +86,20 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
 ! WORK ARRAYS
 !
       
-      REAL :: ! Random number vectors
+      REAL(8) :: ! Random number vectors
      1 X(ILG),
      2 Y(ILG),
      3 X1(ILG),
      4 Y1(ILG),
      5 X2(ILG),
-     6 Y2(ILG),
-     7 ALPHA(ILG,LAY),         ! Fraction of maximum/random cloud overlap 
-     8 RCORR(ILG,LAY)          ! Fraction of maximum/random cloud condensate overlap
+     6 Y2(ILG)
+
+      REAL :: 
+     1 ALPHA(ILG,LAY),         ! Fraction of maximum/random cloud overlap 
+     2 RCORR(ILG,LAY)          ! Fraction of maximum/random cloud condensate overlap
+
+      INTEGER(4) :: 
+     1 ISEEDROW(ILG,4) ! Seed for kissvec RNG
 
       INTEGER ::
      1 I_LOC(ILG) ! Place the new subcolumns into the arrays starting from the front
@@ -209,12 +214,21 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
           DO K = K_TOP, K_BASE
                
              IF (K .EQ. K_TOP) THEN
-                CALL RANDOM_NUMBER(X)
-                CALL RANDOM_NUMBER(Y)
+                CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                       ISEEDROW(1,3),ISEEDROW(1,4),
+     2                       X,IL1,IL2,ILG)
+                CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                       ISEEDROW(1,3),ISEEDROW(1,4),
+     2                       Y,IL1,IL2,ILG)
+
              END IF
-             
-             CALL RANDOM_NUMBER(X1)
-             CALL RANDOM_NUMBER(Y1)
+
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    X1,IL1,IL2,ILG)
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    Y1,IL1,IL2,ILG)
              
              DO IL = IL1, IL2
                 
@@ -276,12 +290,20 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
           DO K = K_TOP, K_BASE
                
              IF (K .EQ. K_TOP) THEN
-                CALL RANDOM_NUMBER(X)
-                CALL RANDOM_NUMBER(Y)
+                CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                       ISEEDROW(1,3),ISEEDROW(1,4),
+     2                       X,IL1,IL2,ILG)
+                CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                       ISEEDROW(1,3),ISEEDROW(1,4),
+     2                       Y,IL1,IL2,ILG)
              END IF
-             
-             CALL RANDOM_NUMBER(X1)
-             CALL RANDOM_NUMBER(Y1)
+
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    X1,IL1,IL2,ILG)
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    Y1,IL1,IL2,ILG)             
              
              DO IL = IL1, IL2
                 IF (X(IL) .LT. 1.0-AVG_CF(IL,K-1)) THEN !It is clear above
@@ -343,16 +365,28 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
           DO K = K_TOP, K_BASE
              
              IF (K .EQ. K_TOP) THEN
-                CALL RANDOM_NUMBER(X)
-                CALL RANDOM_NUMBER(Y)
+                CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                       ISEEDROW(1,3),ISEEDROW(1,4),
+     2                       X,IL1,IL2,ILG)
+                CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                       ISEEDROW(1,3),ISEEDROW(1,4),
+     2                       Y,IL1,IL2,ILG)
              END IF
              
-             CALL RANDOM_NUMBER(X1)
-             CALL RANDOM_NUMBER(Y1)
-             
-             CALL RANDOM_NUMBER(X2)
-             CALL RANDOM_NUMBER(Y2)
-             
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    X1,IL1,IL2,ILG)
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    Y1,IL1,IL2,ILG)
+
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    X2,IL1,IL2,ILG)
+             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                    ISEEDROW(1,3),ISEEDROW(1,4),
+     2                    Y2,IL1,IL2,ILG)
+
              DO IL = IL1, IL2
                 
                 IF (X1(IL) .GT. ALPHA(IL,K-1)) X(IL) = X2(IL)

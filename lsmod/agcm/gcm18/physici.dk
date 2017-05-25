@@ -715,7 +715,7 @@ C
       REAL, DIMENSION(ILG,MAX_SAM) :: COLNUM_SW, COLNUM_LW
 #if (defined(use_mcica) || defined(use_cosp))
          REAL,   DIMENSION(ILG,ILEV)       :: SIGMA_QCW,RLC_CF,RLC_CW
-         REAL,   DIMENSION(ILG)            :: RANDUMB
+         REAL(8),   DIMENSION(ILG)         :: RANDUMB
 #endif
 #if defined (radforce)
 C
@@ -1896,15 +1896,14 @@ C
         ENDIF     
 C
 #if (defined(use_mcica) || defined(use_cosp))
-C     * SEED THE RANDOM NUMBER GENERATOR AT EACH RADIATION TIMESTEP.
-C
-
-         CALL RANDOM_SEED(GENERATOR=2)
-         CALL RANDOM_SEED(SIZE=N_SEED)
-         CALL RANDOM_SEED(PUT=ISEEDROW(1:N_SEED))
+C     * HAVE THE RANDOM NUMBER GENERATOR PRODUCE A FEW NUMBERS BEFORE WE 
+C     * START TO USE IT.  JUST TO AVOID POTENTIAL ISSUES IN THE FIRST
+C     * FEW NUMBERS.
 
          DO II = 1, 30
-            CALL RANDOM_NUMBER(RANDUMB)
+            CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                   ISEEDROW(1,3),ISEEDROW(1,4),
+     2                   RANDUMB,IL1,IL2,ILG)
          END DO
 
 C        * DEFINE THE INFORMATION NEEDED TO DESCRIBE THE SUBGRID-SCALE
@@ -1922,7 +1921,7 @@ C
      1                        RLC_CF, RLC_CW, SIGMA_QCW, ! INPUT
      2                        IPPH, IOVERLAP,            ! INPUT
      3                        CLDROW, SHJ, SHTJ, CLWROW, CICROW,
-     4                        UNOTND, PRESSG,
+     4                        UNOTND, PRESSG, ISEEDROW,
      5                        IL1, IL2, ILG, ILEV, LEV, NXLOC, MTOP)
 
 C        * ALTHOUGH IT WILL INCREASE THE MEMORY USAGE A BIT,
@@ -2123,7 +2122,7 @@ C
      U              EMISROW, CLDTROL, RADJ, WCDW,
      V              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      W              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
-     X              COLNUM_SW, COLNUM_LW, MAX_SAM,
+     X              COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      Z              SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
      +              MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
@@ -2406,7 +2405,7 @@ C
      W              EMISROW, CLDTROL, RADJ, WCDW,
      X              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      Y              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
-     Z           COLNUM_SW, COLNUM_LW, MAX_SAM,
+     Z           COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT, 
      +           MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)

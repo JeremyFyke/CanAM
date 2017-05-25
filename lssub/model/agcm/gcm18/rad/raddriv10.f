@@ -28,7 +28,7 @@
      N                    EM0, CLDT, RADJ, WCDW,
      O                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      +                    SALBT, CSALT, EM0T, GTT, FARET,
-     Q                    COLNUM_SW, COLNUM_LW, MAX_SAM,
+     Q                    COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
      S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
      T                    MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
@@ -229,6 +229,9 @@ C
       !--- Longwave clear-sky (CLNF), Longwave all sky (ALNF)
       REAL, DIMENSION(ILG,LAY+2) :: CSNF,ASNF,CLNF,ALNF
 
+C INOUT arrays used for random number generator
+      INTEGER, DIMENSION(ILG,4) :: ISEEDROW
+
 ! Arrays containing the indices of the subcolumns used for the 
 ! SW and LW radiative transfer calculations
 
@@ -314,7 +317,7 @@ C
 C
 C     * WORK ARRAYS USED BY MCICA
 C
-      REAL, DIMENSION(ILG)            :: RAN_NUM
+      REAL(8), DIMENSION(ILG)         :: RAN_NUM
       REAL, DIMENSION(ILG,LAY)        :: CF_MCICA,LWC,IWC,REL,REI
       INTEGER, DIMENSION(ILG)         :: RAN_INDEX, TMP_COUNT
 C
@@ -1613,7 +1616,9 @@ C
 C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM 
 C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
 C
-           CALL RANDOM_NUMBER(RAN_NUM)
+            CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                   ISEEDROW(1,3),ISEEDROW(1,4),
+     2                   RAN_NUM,IL1,IL2,ILG)
              
            DO I = IL1, IL2
               IND1 = FLOOR(RAN_NUM(I)*REAL(NCLDY(I)))+1
@@ -2622,7 +2627,9 @@ C
 C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM 
 C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
 C
-           CALL RANDOM_NUMBER(RAN_NUM)
+            CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
+     1                   ISEEDROW(1,3),ISEEDROW(1,4),
+     2                   RAN_NUM,IL1,IL2,ILG)
               
            DO I = IL1, IL2
               IND1 = FLOOR(RAN_NUM(I)*REAL(NCLDY(I)))+1

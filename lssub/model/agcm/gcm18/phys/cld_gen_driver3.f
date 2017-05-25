@@ -1,7 +1,7 @@
       SUBROUTINE CLD_GEN_DRIVER3(NCLDY, CLW_SUB,CIC_SUB,                ! OUTPUT
      1                           RLC_CF, RLC_CW, SIGMA_QCW, IPPH,       ! INPUT
      2                           IOVERLAP, CLD, SHJ, SHTJ, CLW, CIC, T,                                  
-     3                           PS,
+     3                           PS, ISEEDROW,
      4                           IL1, IL2, ILG, LAY, LEV, NX_LOC, MTOP )
 
 C      * APR 30/2012 - JASON COLE.   NEW VERSION FOR GCM16:
@@ -99,6 +99,8 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GEN_DRIVER FOR GCM15F.
       LOGICAL ::
      1 L_CLD(ILG)
 
+      INTEGER(4) :: ISEEDROW(ILG,4) ! Seed for kissvec RNG
+
 !
 ! LOCAL DATA (SCALAR)
 !
@@ -184,7 +186,7 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GEN_DRIVER FOR GCM15F.
      1                    ZM, CLD, QC_PROF, QI_PROF,
      2                    RLC_CF, RLC_CW, SIGMA_QCW,
      3                    ILG, IL1, IL2, LAY, NX_LOC,
-     4                    ALPHA, RCORR,
+     4                    ALPHA, RCORR, ISEEDROW,
      5                    I_LOC, L_CLD, IPPH, IOVERLAP)
 
       RETURN

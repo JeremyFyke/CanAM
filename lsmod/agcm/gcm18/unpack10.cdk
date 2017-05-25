@@ -890,9 +890,11 @@ C
         ENDDO
       ENDDO
 C
-      DO I=IL1,IL2
-         ISEEDROW(I) = ISEEDPAK(IOFF+I)
-      END DO ! I
+      DO L = 1, 4
+         DO I=IL1,IL2
+            ISEEDROW(I,L) = ISEEDPAK(IOFF+I,L)
+         END DO ! I
+      END DO ! L
 C
       DO I=IL1,IL2
         SPOTROW(I) = SPOTPAK(IOFF+I) 

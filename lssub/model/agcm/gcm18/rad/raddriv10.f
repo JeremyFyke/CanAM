@@ -1683,7 +1683,6 @@ C COMPUTE THE SHORTWAVE CLOUD PROPERTIES FOR THIS WAVELENGTH BAND
 C AND CLOUDY SUB-COLUMN
 C----------------------------------------------------------------------C            
 C
-         MCICA=1
           CALL SW_CLD_PROPS4(CLDG, TAUCSG, TAUOMC, TAUOMGC, F2,          ! OUTPUT
      1                      WRKAG,WRKBG,                           ! OUTPUT
      2                      DZ, CF_MCICA, LWC, IWC, REL, REI,            ! INPUT

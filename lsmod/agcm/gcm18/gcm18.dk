@@ -393,6 +393,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
 #endif
+      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 %IF DEF,COUPLED
 %CALL COUPLING_H
 #ifndef use_cancpl
@@ -406,8 +407,6 @@ C
       DATA LAST_LOOP /.FALSE./
 %ENDIF
       
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
       EXTERNAL CCOPY
 #if defined (agcm_ctem)
 C
@@ -778,7 +777,6 @@ C
 C
 C     * ALL MPI integers must be INTEGER*4.       
 C
-      INTEGER*4 IERR, SZMPI
 #ifdef use_cancpl
       !--- Temporary space for agcm grid info
       real(kind=8) :: lon_coord(lonsl), lat_coord(nlat)
@@ -899,9 +897,6 @@ C     * DETERMINE WHAT NODE WE ARE ON.
 C
       MYNODE = 0
       NNODE  = 1
-%IF DEF,MPI,OR,DEF,COUPLED
-      CALL MPI_INIT(IERR)
-%ENDIF
 %IF DEF,MPI
 %IF -DEF,COUPLED
       AGCM_COMMWRLD = MPI_COMM_WORLD  

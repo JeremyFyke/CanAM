@@ -53,7 +53,7 @@ C     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
       REAL GG(205120)
 
-      INTEGER*4 SZ, MASTER, IERR
+      INTEGER*4 SZ, MASTER
 C---------------------------------------------------------------------
       IF(ILG1*NLAT.GT.205120) CALL                XIT('MPI_PUTGGB2',-1)
       MASTER = 0

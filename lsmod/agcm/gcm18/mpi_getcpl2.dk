@@ -34,7 +34,7 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
       COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
      1                 MY_INT_TYPE
 
-      INTEGER*4 SZ, MASTER, IERR
+      INTEGER*4 SZ, MASTER
 
 %CALL COUPLING_H
 C-----------------------------------------------------------------------

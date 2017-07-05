@@ -93,6 +93,9 @@ C
      1                                    88, 89, 90, 91, 92 /)
 #endif
 #endif
+%IF DEF,MPI,OR,DEF,COUPLED
+      CALL MPI_INIT(IERR)
+%ENDIF
 C
       OPEN(NUSP,FILE='OLDRS',FORM='UNFORMATTED')
       OPEN(NUGG,FILE='AN',FORM='UNFORMATTED')

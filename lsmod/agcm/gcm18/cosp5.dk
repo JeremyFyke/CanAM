@@ -166,7 +166,7 @@
       logical :: RADAR_SIM_UPDATE_scale_LUTs_flag = .false.
 
       integer,parameter :: N_HYDRO = 9
-      real :: HCLASS_TYPE(N_HYDRO),HCLASS_COL(N_HYDRO),
+      integer :: HCLASS_TYPE(N_HYDRO),HCLASS_COL(N_HYDRO),
      1        HCLASS_PHASE(N_HYDRO),HCLASS_CP(N_HYDRO),
      2        HCLASS_DMIN(N_HYDRO),HCLASS_DMAX(N_HYDRO)
       real :: HCLASS_APM(N_HYDRO),HCLASS_BPM(N_HYDRO),
@@ -9068,7 +9068,7 @@
          implicit none
 
         ! ----- INPUTS -----  
-         type(class_param) :: hp
+         type(class_param), intent(inout) :: hp
 
          integer, intent(in) :: nprof,ngate
          
@@ -9082,7 +9082,7 @@
      1   hm_matrix
          real*8, dimension(hp%nhclass,nprof,ngate), intent(inout) :: 
      1   re_matrix
-         real*8, dimension(hp%nhclass,nprof,ngate), intent(inout) :: 
+         real*8, dimension(hp%nhclass,nprof,ngate), intent(in) :: 
      1   Np_matrix
 
         ! ----- OUTPUTS -----

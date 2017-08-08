@@ -16,6 +16,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Feb 14/2015 - M.Lazare/    New version for gcm18:
 C     *               K.Vonsalzen/ - Uses new PSIZES_18 and calls revised
 C     *               J.Cole.        SFCPROC2 and new INSEMI3,COND11,
@@ -2816,8 +2817,8 @@ C====================================================================
      A                 ZSNM, DZGROW,PORGROW,FCAPROW,
      B                GTROL, SICROL,SICNROL,
      C                GTROM, SICROM,SICNROM,
-     D              BEGIROL,BEGOROL,BEGROW,
-     E              BWGIROL,BWGOROL,BWGROW,
+     D              BEGLROW,BEGIROL,BEGOROL,BEGROW,
+     E              QFSLROW,BWGIROL,BWGOROL,BWGROW,
      +              ROFROL, ROFROW, ROFOROL,ROFOROW,
      +              SLIMROL,SLIMRsh,SLIMRlh,
      F              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,

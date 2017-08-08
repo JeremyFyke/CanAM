@@ -5,6 +5,7 @@ C     *               J.Cole.        HFLIPAL,BEGIPAL,BEGOPAL,BWGOPAL,
 C     *                              HSEAPAL,OBEGPAL,OBWGPAL,RAINSPAL,SNOWSPAL.
 C     *                            - Bugfixes for ISCCP fields and additions
 C     *                              for CALIPSO and MODIS.
+C     * Aug 07/2017 - M.Lazare.    - Git version.
 C     * Jul 10/2013 - M.Lazare/    PREVIOUS VERSION SAVEACC5 FOR GCM17:
 C     *               K.Vonsalzen/ 
 C     *               J.Cole.      
@@ -128,6 +129,12 @@ C
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(FCOOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FCOO")
      1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(QFSLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSL")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(BEGLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGL")
+     1                       ,1,GLL,WRKS)
+         CALL PKZEROS2(QFSLPAK,IJPAK,   1)
+         CALL PKZEROS2(BEGLPAK,IJPAK,   1)
 C
          DO N=1,NTRAC        
            IF(ITRSRF(N).NE.0) THEN

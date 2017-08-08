@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTROL,CLTROL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -256,6 +257,7 @@ C
       DO I=IL1,IL2
         ALPHPAK(IOFF+I) = ALPHROW(I)
         BEGIPAL(IOFF+I) = BEGIROL(I)
+        BEGLPAK(IOFF+I) = BEGLROW(I)
         BEGOPAL(IOFF+I) = BEGOROL(I)
         BEGPAK (IOFF+I) = BEGROW (I)
         BWGIPAL(IOFF+I) = BWGIROL(I)
@@ -355,6 +357,7 @@ C
         PWATPAK(IOFF+I) = PWATROW(I)
         PWATPAM(IOFF+I) = PWATROM(I)
         QFSPAK (IOFF+I) = QFSROW (I)
+        QFSLPAK(IOFF+I) = QFSLROW(I)
         QFXPAK (IOFF+I) = QFXROW (I)
         QTPFPAM(IOFF+I) = QTPFROM(I)
         QTPHPAM(IOFF+I) = QTPHROM(I)

@@ -1,5 +1,6 @@
 %COMDECK INIT12 
 C
+C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Mar 07/2015 - M.Lazare/    Final version for gcm18:
 C     *               K.Vonsalzen. - Define GCPAK for saving at KOUNT=0.
 C     *                            - Define fractional area arrays.
@@ -422,6 +423,7 @@ C
       CALL PKZEROS2(UFSOPAL,IJPAK,   1)
       CALL PKZEROS2(VFSOPAL,IJPAK,   1)
       CALL PKZEROS2(BEGIPAL,IJPAK,   1)
+      CALL PKZEROS2(BEGLPAK,IJPAK,   1)
       CALL PKZEROS2(BEGOPAL,IJPAK,   1)
       CALL PKZEROS2(OBEGPAL,IJPAK,   1)
       CALL PKZEROS2(BWGIPAL,IJPAK,   1)
@@ -450,6 +452,7 @@ C
       CALL PKZEROS2(SWXVPAK,IJPAK,   1)
       CALL PKZEROS2( TFXPAK,IJPAK,   1)
       CALL PKZEROS2( QFXPAK,IJPAK,   1)
+      CALL PKZEROS2(QFSLPAK,IJPAK,   1)
       CALL PKZEROS2(QTPHPAM,IJPAK,   1)
       CALL PKZEROS2(QTPFPAM,IJPAK,   1)
       CALL PKZEROS2(QTPTPAM,IJPAK,   1)

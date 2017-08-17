@@ -1,5 +1,9 @@
 %COMDECK UNPACK10 
-C     * Aug 07/2017 - M.Lazare.    New Git verison.
+C     * Aug 09/2017 - M.Lazare.    - Add FNPAT/FNROT.
+C     *                            - FLAK->{FLKR,FLKU}.  
+C     *                            - LICN->GICN.    
+C     *                            - Add lakes arrays. 
+C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTROL,CLTROL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -280,7 +284,6 @@ C
         FDLCROW(I) = FDLCPAK(IOFF+I)
         FDLROL (I) = FDLPAL (IOFF+I)
         FDLROW (I) = FDLPAK (IOFF+I)
-        FLAKROW(I) = FLAKPAK(IOFF+I) 
         FLAMROL(I) = FLAMPAL(IOFF+I)
         FLAMROW(I) = FLAMPAK(IOFF+I)
         FLANROW(I) = FLANPAK(IOFF+I)
@@ -288,7 +291,9 @@ C
         FLGCROW(I) = FLGCPAK(IOFF+I)
         FLGROL (I) = FLGPAL (IOFF+I)
         FLGROW (I) = FLGPAK (IOFF+I)
-        FLNDROW(I) = FLNDPAK(IOFF+I) 
+        FLKRROW(I) = FLKRPAK(IOFF+I)
+        FLKUROW(I) = FLKUPAK(IOFF+I)
+        FLNDROW(I) = FLNDPAK(IOFF+I)
         FMIROW (I) = FMIPAK (IOFF+I) 
         FSAMROL(I) = FSAMPAL(IOFF+I)
         FSAMROW(I) = FSAMPAK(IOFF+I)
@@ -318,6 +323,7 @@ C
         FSVROW (I) = FSVPAK (IOFF+I)
         GAMROW (I) = GAMPAK (IOFF+I)
         GCROW  (I) = GCPAK  (IOFF+I)
+        GICNROW(I) = GICNPAK(IOFF+I)
         GTAROW (I) = GTAPAK (IOFF+I)
         GTROL  (I) = GTPAL  (IOFF+I)
         GTROM  (I) = GTPAM  (IOFF+I)
@@ -325,7 +331,6 @@ C
         HFLROW (I) = HFLPAK (IOFF+I)
         HFSROW (I) = HFSPAK (IOFF+I)
         HSEAROL(I) = HSEAPAL(IOFF+I)
-        LICNROW(I) = LICNPAK(IOFF+I) 
         MASKROW(I) = MASKPAK(IOFF+I)
         OBEGROL(I) = OBEGPAL(IOFF+I)
         OBWGROL(I) = OBWGPAL(IOFF+I)
@@ -565,6 +570,7 @@ C
       ANROT(IL1:IL2,:)=ANPAT(IOFF+IL1:IOFF+IL2,:)
       DPTHROT(IL1:IL2,:)=DPTHPAT(IOFF+IL1:IOFF+IL2,:)
       DRNROT(IL1:IL2,:)=DRNPAT(IOFF+IL1:IOFF+IL2,:)
+      FNROT(IL1:IL2,:)=FNPAT(IOFF+IL1:IOFF+IL2,:)
       MVROT(IL1:IL2,:)=MVPAT(IOFF+IL1:IOFF+IL2,:)
       QAVROT(IL1:IL2,:)=QAVPAT(IOFF+IL1:IOFF+IL2,:)
       RHONROT(IL1:IL2,:)=RHONPAT(IOFF+IL1:IOFF+IL2,:)
@@ -697,14 +703,61 @@ C
       CW2DROW(IL1:IL2) = CW2DPAK(IOFF+IL1:IOFF+IL2)
       FCOLROW(IL1:IL2) = FCOLPAK(IOFF+IL1:IOFF+IL2)
 #endif
- 
-C
 #if defined explvol
+C
+C     * EXPLOSIVE VOLCANO FIELDS.
+C
       VTAUROW(IL1:IL2) = VTAUPAK(IOFF+IL1:IOFF+IL2)
       VTAUROL(IL1:IL2) = VTAUPAL(IOFF+IL1:IOFF+IL2)
       TROPROW(IL1:IL2) = TROPPAK(IOFF+IL1:IOFF+IL2)
       TROPROL(IL1:IL2) = TROPPAL(IOFF+IL1:IOFF+IL2)
 #endif
+C
+C     * LAKES FIELDS.
+C
+      DO I=IL1,IL2
+        BLAKROW(I) = BLAKPAK(IOFF+I)
+        HLAKROW(I) = HLAKPAK(IOFF+I)
+        LDMXROW(I) = LDMXPAK(IOFF+I)
+        LLAKROW(I) = LLAKPAK(IOFF+I)
+        LRIMROW(I) = LRIMPAK(IOFF+I)
+        LRINROW(I) = LRINPAK(IOFF+I)
+        LUIMROW(I) = LUIMPAK(IOFF+I)
+        LUINROW(I) = LUINPAK(IOFF+I)
+        LZICROW(I) = LZICPAK(IOFF+I)
+#if defined (cslm)
+        DELUROW(I) = DELUPAK(IOFF+I)
+        DTMPROW(I) = DTMPPAK(IOFF+I)
+        EXPWROW(I) = EXPWPAK(IOFF+I)
+        GREDROW(I) = GREDPAK(IOFF+I)
+        NLKLROW(I) = NLKLPAK(IOFF+I)
+        RHOMROW(I) = RHOMPAK(IOFF+I)
+        T0LKROW(I) = T0LKPAK(IOFF+I)
+        TKELROW(I) = TKELPAK(IOFF+I)
+        FLGLROW(I) = FLGLPAK(IOFF+I)
+        FNLROW (I) = FNLPAK (IOFF+I)
+        FSGLROW(I) = FSGLPAK(IOFF+I)
+        HFCLROW(I) = HFCLPAK(IOFF+I)
+        HFLLROW(I) = HFLLPAK(IOFF+I)
+        HFSLROW(I) = HFSLPAK(IOFF+I)
+        HMFLROW(I) = HMFLPAK(IOFF+I)
+        PILROW (I) = PILPAK (IOFF+I)
+        QFLROW (I) = QFLPAK (IOFF+I)
+C
+        DO L=1,NLKLM
+          TLAKROW(I,L) = TLAKPAK(IOFF+I,L)
+        ENDDO
+#endif
+#if defined (flake)
+        LSHPROW(I) = LSHPPAK(IOFF+I)
+        LTAVROW(I) = LTAVPAK(IOFF+I)
+        LTICROW(I) = LTICPAK(IOFF+I)
+        LTMXROW(I) = LTMXPAK(IOFF+I)
+        LTSNROW(I) = LTSNPAK(IOFF+I)
+        LTWBROW(I) = LTWBPAK(IOFF+I)
+        LZSNROW(I) = LZSNPAK(IOFF+I)
+#endif
+      ENDDO
 C
 C     * EMISSION FIELDS.
 C

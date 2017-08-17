@@ -1,5 +1,14 @@
 %COMDECK COMPAK12 
-C     * Aug 07/2017 - M.Lazare.    New Git verison.
+C     * Aug 10/2017 - M.Lazare.    - Add FNPAT.
+C     *                            - FLAK->{FLKR,FLKU}.
+C     *                            - LICN->GICN.
+C     *                            - Add lakes arrays.
+C     *                            - WSNOPAT dimension changed from
+C     *                              to IM to support use over
+C     *                              sea/lake ice.
+C     *                            - Add local RFLNDPAK to pass to
+C     *                              coupler init for non-ocean fraction.
+C     * Aug 07/2017 - M.Lazare.    Initial Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTPAL,CLTPAL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -176,7 +185,17 @@ C=========================================================================
 C     * GENERAL PHYSICS ARRAYS.
 C
       REAL ILSLPAK,JLPAK
-      REAL ILMOPAK,LICNPAK
+C
+      REAL LUINPAK,LUIMPAK,LRINPAK,LRIMPAK
+      REAL ILMOPAK,LLAKPAK,LDMXPAK,LZICPAK
+#if defined (flake)
+      REAL LTAVPAK,LTICPAK,LTSNPAK,LSHPPAK
+      REAL LTMXPAK,LTWBPAK,LZSNPAK
+#endif
+#if defined (cslm)
+      REAL NLKLPAK
+#endif
+C
       REAL LAMNPAT,LAMXPAT,LNZ0PAT,MVPAT
       REAL MASKPAK,MVPAK,NO3PAK,NH3PAK,NH4PAK,NO3PAL,NH3PAL,NH4PAL
       REAL RANDOMPAK
@@ -276,7 +295,6 @@ C
       COMMON /PAK/ FDLCPAK(IP0J)
       COMMON /PAK/ FDLCPAL(IP0J)
       COMMON /PAK/ FDLCPAT(IP0J,IM)
-      COMMON /PAK/ FLAKPAK(IP0J)
       COMMON /PAK/ FLAMPAK(IP0J)
       COMMON /PAK/ FLAMPAL(IP0J)
       COMMON /PAK/ FLANPAK(IP0J)
@@ -285,6 +303,8 @@ C
       COMMON /PAK/ FLGPAK (IP0J)
       COMMON /PAK/ FLGPAL (IP0J)
       COMMON /PAK/ FLGPAT (IP0J,IM)
+      COMMON /PAK/ FLKRPAK(IP0J)
+      COMMON /PAK/ FLKUPAK(IP0J)
       COMMON /PAK/ FLNDPAK(IP0J)
       COMMON /PAK/ FMIPAK (IP0J)
       COMMON /PAK/ FSAMPAK(IP0J)
@@ -332,6 +352,7 @@ C
       COMMON /PAK/ FSSCBPAT(IP0J,IM,NBS)
       COMMON /PAK/ GAMPAK (IP0J)
       COMMON /PAK/ GCPAK  (IP0J)
+      COMMON /PAK/ GICNPAK(IP0J)
       COMMON /PAK/ GTAPAK (IP0J)
       COMMON /PAK/ GTPAK  (IP0J)
       COMMON /PAK/ GTPAL  (IP0J)
@@ -343,7 +364,6 @@ C
       COMMON /PAK/ HSEAPAL(IP0J)
       COMMON /PAK/ ILSLPAK(IP0J)
       COMMON /PAK/ JLPAK  (IP0J)
-      COMMON /PAK/ LICNPAK(IP0J)
       COMMON /PAK/ MASKPAK(IP0J)
       COMMON /PAK/ OBEGPAL(IP0J)
       COMMON /PAK/ OBWGPAL(IP0J)
@@ -416,8 +436,51 @@ C
       COMMON /PAK/ WJPAK  (IP0J)
 C
       COMMON /PAK/ FCOOPAK(IP0J)
+      COMMON /PAK/ RFLNDPAK(IP0J)
       COMMON /PAK/ ISEEDPAK(IP0J)
       COMMON /PAK/ RANDOMPAK(IP0J)
+C
+C     * LAKES.
+C
+      COMMON /PAK/ BLAKPAK(IP0J)
+      COMMON /PAK/ HLAKPAK(IP0J)
+      COMMON /PAK/ LDMXPAK(IP0J)
+      COMMON /PAK/ LLAKPAK(IP0J)
+      COMMON /PAK/ LRIMPAK(IP0J)
+      COMMON /PAK/ LRINPAK(IP0J)
+      COMMON /PAK/ LUIMPAK(IP0J)
+      COMMON /PAK/ LUINPAK(IP0J)
+      COMMON /PAK/ LZICPAK(IP0J)
+#if defined (cslm)
+      COMMON /PAK/ DELUPAK(IP0J)
+      COMMON /PAK/ DTMPPAK(IP0J)
+      COMMON /PAK/ EXPWPAK(IP0J)
+      COMMON /PAK/ GREDPAK(IP0J)
+      COMMON /PAK/ NLKLPAK(IP0J)
+      COMMON /PAK/ RHOMPAK(IP0J)
+      COMMON /PAK/ T0LKPAK(IP0J)
+      COMMON /PAK/ TKELPAK(IP0J)
+      COMMON /PAK/ TLAKPAK(IP0J,NLKLM)
+C
+      COMMON /PAK/ FLGLPAK(IP0J)
+      COMMON /PAK/ FNLPAK (IP0J)
+      COMMON /PAK/ FSGLPAK(IP0J)
+      COMMON /PAK/ HFCLPAK(IP0J)
+      COMMON /PAK/ HFLLPAK(IP0J)
+      COMMON /PAK/ HFSLPAK(IP0J)
+      COMMON /PAK/ HMFLPAK(IP0J)
+      COMMON /PAK/ PILPAK (IP0J)
+      COMMON /PAK/ QFLPAK (IP0J)
+#endif
+#if defined (flake)
+      COMMON /PAK/ LSHPPAK(IP0J)
+      COMMON /PAK/ LTAVPAK(IP0J)
+      COMMON /PAK/ LTICPAK(IP0J)
+      COMMON /PAK/ LTMXPAK(IP0J)
+      COMMON /PAK/ LTSNPAK(IP0J)
+      COMMON /PAK/ LTWBPAK(IP0J)
+      COMMON /PAK/ LZSNPAK(IP0J)
+#endif
 C
 C     * EMISSIONS.
 C
@@ -596,8 +659,8 @@ C
       COMMON /PAK/ WGLPAK (IP0J,IGND)
 C
       COMMON /PAK/ ANPAK  (IP0J)
-      COMMON /PAK/ DPTHPAK(IP0J)
       COMMON /PAK/ ANPAT  (IP0J,IM)
+      COMMON /PAK/ DPTHPAK(IP0J)
       COMMON /PAK/ DPTHPAT(IP0J,NTLD)
       COMMON /PAK/ ALGDVPAT(IP0J,NTLD)
       COMMON /PAK/ ALGDNPAT(IP0J,NTLD)
@@ -610,6 +673,7 @@ C
       COMMON /PAK/ FLGNPAK(IP0J)
       COMMON /PAK/ FLGVPAK(IP0J)
       COMMON /PAK/ FNPAK  (IP0J)
+      COMMON /PAK/ FNPAT  (IP0J,IM)
       COMMON /PAK/ FSGGPAK(IP0J)
       COMMON /PAK/ FSGNPAK(IP0J)
       COMMON /PAK/ FSGVPAK(IP0J)
@@ -684,7 +748,7 @@ C
       COMMON /PAK/ TAVPAT (IP0J,NTLD)
       COMMON /PAK/ QAVPAT (IP0J,NTLD)
       COMMON /PAK/ WSNOPAK(IP0J)
-      COMMON /PAK/ WSNOPAT(IP0J,NTLD)
+      COMMON /PAK/ WSNOPAT(IP0J,IM)
 
       COMMON /PAK/ FAREPAT(IP0J,IM)
       COMMON /PAK/ TSFSPAT(IP0J,NTLD,4)

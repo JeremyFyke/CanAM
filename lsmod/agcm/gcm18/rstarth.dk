@@ -17,6 +17,12 @@ $CSN$9   INDXNA,   TNAP,   TNAM,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * Aug 12/2017 - M.Lazare.    - Add FNPAT.
+C     *                            - Add lakes fields.
+C     *                            - WSNOPAT dimension changed from
+C     *                              to IM to support use over
+C     *                              sea/lake ice.
+C     * Aug 07/2017 - M.Lazare.    - Initial GIT.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {LSI,LHI} removed.
 C     *                            - Unused {CSTPAL,CLTPAL} removed.
@@ -246,7 +252,12 @@ C
      1        LAIR(LEVAIR), LSW(NBS),LLW(NBL)
       INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
      1        LSWT(IM*NBS),LLWT(IM*NBL)
-
+#if defined (cslm)
+C
+C     * INTERNAL WORK ARRAY FOR CSLM LAKE LEVELS FOR TLAKPAK I/O.
+C
+      INTEGER LLAKE(NLKLM)
+#endif
 #if defined radforce
 C
       INTEGER LR(LEVRF)
@@ -526,6 +537,14 @@ C         *************************************************************
             GO TO 500
           ENDIF
 
+          IBUF(3) = NC4TO8("  FN")
+          CALL RPKPHS4(LU,  FNPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,
+     1                 LSWT,GLL,OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
           IBUF(3) = NC4TO8(" SNO")
           CALL RPKPHS4(LU, SNOPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,
      1                 LSWT,GLL,OK)
@@ -720,8 +739,8 @@ C         *************************************************************
           ENDIF
 
           IBUF(3) = NC4TO8("WSNO")   
-          CALL RPKPHS4(LU,WSNOPAT,NTLD,IBUF,LONSL,NLAT,ILAT,LEV,LCT,GLL,
-     1                 OK)       
+          CALL RPKPHS4(LU,WSNOPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,
+     1                 LSWT,GLL,OK)       
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
@@ -768,13 +787,228 @@ C         *************************************************************
             GO TO 500
           ENDIF
 
-          IBUF(3) = NC4TO8("FLAK")
-          CALL RPKPHS4(LU,FLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          IBUF(3) = NC4TO8("FLKR")
+          CALL RPKPHS4(LU,FLKRPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
+
+          IBUF(3) = NC4TO8("FLKU")
+          CALL RPKPHS4(LU,FLKUPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LRIM")
+          CALL RPKPHS4(LU,LRIMPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LRIN")
+          CALL RPKPHS4(LU,LRINPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LUIM")
+          CALL RPKPHS4(LU,LUIMPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LUIN")
+          CALL RPKPHS4(LU,LUINPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("BLAK")
+          CALL RPKPHS4(LU,BLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("HLAK")
+          CALL RPKPHS4(LU,HLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LLAK")
+          CALL RPKPHS4(LU,LLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LDMX")
+          CALL RPKPHS4(LU,LDMXPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LZIC")
+          CALL RPKPHS4(LU,LZICPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+#if defined (cslm)
+
+          IBUF(3) = NC4TO8("DELU")
+          CALL RPKPHS4(LU,DELUPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("DTMP")
+          CALL RPKPHS4(LU,DTMPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("EXPW")
+          CALL RPKPHS4(LU,EXPWPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("GRED")
+          CALL RPKPHS4(LU,GREDPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("NLKL")
+          CALL RPKPHS4(LU,NLKLPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("RHOM")
+          CALL RPKPHS4(LU,RHOMPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("T0LK")
+          CALL RPKPHS4(LU,T0LKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("TKEL")
+          CALL RPKPHS4(LU,TKELPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          DO L=1,NLKLM
+            LLAKE(L)=L
+          ENDDO
+          IBUF(3) = NC4TO8("TLAK")
+          CALL RPKPHS4(LU,TLAKPAK,NLKLM,IBUF,LONSL,NLAT,ILAT,LEV,LLAKE,
+     1                 GLL,OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+#endif
+#if defined (flake)
+
+          IBUF(3) = NC4TO8("LSHP")
+          CALL RPKPHS4(LU,LSHPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LTAV")
+          CALL RPKPHS4(LU,LTAVPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LTIC")
+          CALL RPKPHS4(LU,LTICPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LTMX")
+          CALL RPKPHS4(LU,LTMXPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LTSN")
+          CALL RPKPHS4(LU,LTSNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LTWB")
+          CALL RPKPHS4(LU,LTWBPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("LZSN")
+          CALL RPKPHS4(LU,LZSNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+#endif
 
           IBUF(3) = NC4TO8("MASK")
           CALL RPKPHS4(LU,MASKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -2691,8 +2925,8 @@ c.........End of component fluxes for extra RF radiation calls
             GO TO 500
           ENDIF
 
-          IBUF(3) = NC4TO8("LICN")
-          CALL RPKPHS4(LU,LICNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          IBUF(3) = NC4TO8("GICN")
+          CALL RPKPHS4(LU,GICNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -4367,6 +4601,10 @@ C         *************************************************************
           CALL WPKPHS4(LU,  ANPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
      1                 LEV,LSWT)
 
+          IBUF(3) = NC4TO8("  FN")
+          CALL WPKPHS4(LU,  FNPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
+     1                 LEV,LSWT)
+
           IBUF(3) = NC4TO8(" SNO")
           CALL WPKPHS4(LU, SNOPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
      1                 LEV,LSWT)
@@ -4465,8 +4703,8 @@ C         *************************************************************
      1                 LEV,LCT)
 
           IBUF(3) = NC4TO8("WSNO")   
-          CALL WPKPHS4(LU,WSNOPAT,NTLD,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCT)
+          CALL WPKPHS4(LU,WSNOPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
+     1                 LEV,LSWT)
 
           IBUF(3) = NC4TO8(" REF")              
           CALL WPKPHS4(LU,REFPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
@@ -4488,8 +4726,93 @@ C         *************************************************************
           IBUF(3) = NC4TO8("FLND")
           CALL WPKPHS4(LU,FLNDPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("FLAK")
-          CALL WPKPHS4(LU,FLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+          IBUF(3) = NC4TO8("FLKR")
+          CALL WPKPHS4(LU,FLKRPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("FLKU")
+          CALL WPKPHS4(LU,FLKUPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LRIM")
+          CALL WPKPHS4(LU,LRIMPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LRIN")
+          CALL WPKPHS4(LU,LRINPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LUIM")
+          CALL WPKPHS4(LU,LUIMPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LUIN")
+          CALL WPKPHS4(LU,LUINPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("BLAK")
+          CALL WPKPHS4(LU,BLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("HLAK")
+          CALL WPKPHS4(LU,HLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LLAK")
+          CALL WPKPHS4(LU,LLAKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LDMX")
+          CALL WPKPHS4(LU,LDMXPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LZIC")
+          CALL WPKPHS4(LU,LZICPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+#if defined (cslm)
+
+          IBUF(3) = NC4TO8("DELU")
+          CALL WPKPHS4(LU,DELUPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("DTMP")
+          CALL WPKPHS4(LU,DTMPPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("EXPW")
+          CALL WPKPHS4(LU,EXPWPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("GRED")
+          CALL WPKPHS4(LU,GREDPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("NLKL")
+          CALL WPKPHS4(LU,NLKLPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("RHOM")
+          CALL WPKPHS4(LU,RHOMPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("T0LK")
+          CALL WPKPHS4(LU,T0LKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("TKEL")
+          CALL WPKPHS4(LU,TKELPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          DO L=1,NLKLM
+            LLAKE(L)=L
+          ENDDO
+          IBUF(3) = NC4TO8("TLAK")
+          CALL WPKPHS4(LU,TLAKPAK,NLKLM,IBUF,LONSL,NLAT,ILAT,ILEV,
+     1                 LEV,LLAKE)
+#endif
+#if defined (flake)
+          IBUF(3) = NC4TO8("LSHP")
+          CALL WPKPHS4(LU,LSHPPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LTAV")
+          CALL WPKPHS4(LU,LTAVPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LTIC")
+          CALL WPKPHS4(LU,LTICPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LTMX")
+          CALL WPKPHS4(LU,LTMXPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LTSN")
+          CALL WPKPHS4(LU,LTSNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LTWB")
+          CALL WPKPHS4(LU,LTWBPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("LZSN")
+          CALL WPKPHS4(LU,LZSNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+#endif
 
           IBUF(3) = NC4TO8("MASK")
           CALL WPKPHS4(LU,MASKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
@@ -5329,8 +5652,8 @@ c...........surface values of radiative fluxes
           IBUF(3) = NC4TO8(" CLB")
           CALL WPKPHS4(LU, CLBPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("LICN")
-          CALL WPKPHS4(LU,LICNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+          IBUF(3) = NC4TO8("GICN")
+          CALL WPKPHS4(LU,GICNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("SICN")
           CALL WPKPHS4(LU,SICNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

@@ -2,6 +2,8 @@
       SUBROUTINE TRINFO10(SREF,SPOW,ITRVAR,ITRAFLX,ITRINIT,QMIN,
      1                    NTRACP,IAINDT)
 C
+C     * Aug 10/2017 - M.Lazare.    Add support for lakes.
+C     * Aug 07/2017 - M.Lazare.    Initial GIT version.
 C     * Apr 03/2015 - M.Lazare.    New version for gcm18:
 C     *                            - ITCO2 always part of namelist.
 C     *                            - Add support for tiles with namelists.
@@ -168,15 +170,15 @@ C
       COMMON /ILTILIND/ ILTGEN
 C
       namelist /iktlist/
-     1           IKTGEN
+     1           IKTULK,IKTRWT,IKTRIC
       namelist /namktilist/ KTILNAM
-      COMMON /IKTILIND/ IKTGEN
+      COMMON /IKTILIND/ IKTULK,IKTRWT,IKTRIC
 C
       namelist /iwtlist/
      1           IWTWAT,IWTSIC
       namelist /namwtilist/WTILNAM
       COMMON /IWTILIND/ IWTWAT,IWTSIC
-      COMMON /ISTIND  / IOWAT, IOSIC
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
 C     * TILE ARRAYS IN NAMELISTS PASSED IN/OUT THROUGH COMMON BLOCKS.
 C
@@ -390,6 +392,31 @@ C
          IF(WTILNAM(I).EQ."    ") CALL XIT('TRINFO',-12)
          IWTNAM(I)=NC4TO8(WTILNAM(I))
       ENDDO
+C
+C     * CALCULATE TILE INDEX LOCATIONS FOR BOTH UNRESOLVED AND
+C     * RESOLVED LAKE WATER/ICE TILES REFERENCED BY THE PAT/ROT
+C     * ARRAYS LIKE FAREPAT/FAREROT.
+C
+C     * THESE ARE STORED IN THE "ISTIND" COMMON BLOCK
+C     * WHICH IS USED IN THE PHYSICS.
+C
+      IF(IKTULK.GT.0) THEN
+        IULAK=NTLD+IKTULK
+      ELSE
+        IULAK=0
+      ENDIF
+C
+      IF(IKTRWT.GT.0) THEN
+        IRLWT=NTLD+IKTRWT
+      ELSE
+        IRLWT=0
+      ENDIF
+C
+      IF(IKTRIC.GT.0) THEN
+        IRLIC=NTLD+IKTRIC
+      ELSE
+        IRLIC=0
+      ENDIF
 C
 C     * CALCULATE TILE INDEX LOCATIONS FOR OCEAN
 C     * WATER/ICE TILES REFERENCED BY THE PAT/ROT

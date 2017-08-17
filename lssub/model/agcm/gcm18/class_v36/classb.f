@@ -148,7 +148,7 @@ C
               ENDIF
               ZBOTW(I,M,J)=MAX(0.0,ZBOT(J)-DELZ(J))+DELZW(I,M,J)
 150       CONTINUE
-          IF(SAND(I,M,1).GE.0.0) THEN
+          IF(SAND(I,M,1).GE.-3.5) THEN
               ALGWV(I,M)=ALWV(NINT(SOCI(I,M)))
               ALGWN(I,M)=ALWN(NINT(SOCI(I,M)))
               ALGDV(I,M)=ALDV(NINT(SOCI(I,M)))
@@ -204,7 +204,7 @@ C
               PSIWLT(I,M,J)=PSISAT(I,M,J)*(THLMIN(I,M,J)/
      1            THPOR(I,M,J))**(-BI(I,M,J))
               THLW(I,M,J)=THLMIN(I,M,J)
-          ELSEIF(SAND(I,M,J).GT.0) THEN
+          ELSEIF(SAND(I,M,J).GT.0.) THEN
               THPOR (I,M,J)=(-0.126*SAND(I,M,J)+48.9)/100.0
               THLRET(I,M,J)=0.04
               THLMIN(I,M,J)=0.04

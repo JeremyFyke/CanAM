@@ -1,5 +1,12 @@
 %COMDECK COMROW12 
-C     * Aug 07/2017 - M.Lazare.    New Git verison.
+C     * Aug 10/2017 - M.Lazare.    - Add FNROT.
+C     *                            - FLAK->{FLKR,FLKU}. 
+C     *                            - LICN->GICN. 
+C     *                            - Add lakes arrays.
+C     *                            - WSNOROT dimension changed from
+C     *                              to IM to support use over
+C     *                              sea/lake ice.
+C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTROL,CLTROL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -176,7 +183,15 @@ C     *                            - Remove "buoy" (now in physicff).
 C===================================================================
 C     * GENERAL PHYSICS ARRAYS.
 C
-      REAL ILMOROW,LICNROW
+      REAL LUINROW,LUIMROW,LRINROW,LRIMROW
+      REAL ILMOROW,LLAKROW,LDMXROW,LZICROW
+#if defined (flake)
+      REAL LTAVROW,LTICROW,LTSNROW,LSHPROW
+      REAL LTMXROW,LTWBROW,LZSNROW
+#endif
+#if defined (cslm)
+      REAL NLKLROW
+#endif
       REAL LAMNROT,LAMXROT,LNZ0ROT,MVROT
       REAL MASKROW,MVROW,NO3ROW,NH3ROW,NH4ROW,NO3ROL,NH3ROL,NH4ROL
 
@@ -271,7 +286,6 @@ C
       COMMON /ROW/ FDLROL  (ILG)
       COMMON /ROW/ FDLROT (ILG,IM)
       COMMON /ROW/ FDLROW  (ILG)
-      COMMON /ROW/ FLAKROW (ILG)
       COMMON /ROW/ FLAMROL (ILG)
       COMMON /ROW/ FLAMROW (ILG)
       COMMON /ROW/ FLANROW (ILG)
@@ -280,6 +294,8 @@ C
       COMMON /ROW/ FLGROW  (ILG)
       COMMON /ROW/ FLGROL  (ILG)
       COMMON /ROW/ FLGROT (ILG,IM)
+      COMMON /ROW/ FLKRROW (ILG)
+      COMMON /ROW/ FLKUROW (ILG)
       COMMON /ROW/ FLNDROW (ILG)
       COMMON /ROW/ FMIROW  (ILG)
       COMMON /ROW/ FSAMROL (ILG)
@@ -327,6 +343,7 @@ C
       COMMON /ROW/ FSSCBROT(ILG,IM,NBS)
       COMMON /ROW/ GAMROW  (ILG)
       COMMON /ROW/ GCROW   (ILG)
+      COMMON /ROW/ GICNROW (ILG)
       COMMON /ROW/ GTAROW  (ILG)
       COMMON /ROW/ GTROL   (ILG)
       COMMON /ROW/ GTROM   (ILG)
@@ -336,7 +353,6 @@ C
       COMMON /ROW/ HFLROW  (ILG)
       COMMON /ROW/ HFSROW  (ILG)
       COMMON /ROW/ HSEAROL (ILG)
-      COMMON /ROW/ LICNROW (ILG)
       COMMON /ROW/ MASKROW (ILG)
       COMMON /ROW/ OBEGROL (ILG)
       COMMON /ROW/ OBWGROL (ILG)
@@ -407,6 +423,48 @@ C
       COMMON /ROW/ VFSOROL(ILG)
 
       COMMON /ROW/ ISEEDROW(ILG)
+C
+C     * LAKES.
+C
+      COMMON /ROW/ BLAKROW(ILG)
+      COMMON /ROW/ HLAKROW(ILG)
+      COMMON /ROW/ LDMXROW(ILG)
+      COMMON /ROW/ LLAKROW(ILG)
+      COMMON /ROW/ LRIMROW(ILG)
+      COMMON /ROW/ LRINROW(ILG)
+      COMMON /ROW/ LUIMROW(ILG)
+      COMMON /ROW/ LUINROW(ILG)
+      COMMON /ROW/ LZICROW(ILG)
+#if defined (cslm)
+      COMMON /ROW/ DELUROW(ILG)
+      COMMON /ROW/ DTMPROW(ILG)
+      COMMON /ROW/ EXPWROW(ILG)
+      COMMON /ROW/ GREDROW(ILG)
+      COMMON /ROW/ NLKLROW(ILG)
+      COMMON /ROW/ RHOMROW(ILG)
+      COMMON /ROW/ T0LKROW(ILG)
+      COMMON /ROW/ TKELROW(ILG)
+      COMMON /ROW/ TLAKROW(ILG,NLKLM)
+C
+      COMMON /ROW/ FLGLROW(ILG)
+      COMMON /ROW/ FNLROW (ILG)
+      COMMON /ROW/ FSGLROW(ILG)
+      COMMON /ROW/ HFCLROW(ILG)
+      COMMON /ROW/ HFLLROW(ILG)
+      COMMON /ROW/ HFSLROW(ILG)
+      COMMON /ROW/ HMFLROW(ILG)
+      COMMON /ROW/ PILROW (ILG)
+      COMMON /ROW/ QFLROW (ILG)
+#endif
+#if defined (flake)
+      COMMON /ROW/ LSHPROW (ILG)
+      COMMON /ROW/ LTAVROW (ILG)
+      COMMON /ROW/ LTICROW (ILG)
+      COMMON /ROW/ LTMXROW (ILG)
+      COMMON /ROW/ LTSNROW (ILG)
+      COMMON /ROW/ LTWBROW (ILG)
+      COMMON /ROW/ LZSNROW (ILG)
+#endif
 C
 C     * EMISSIONS.
 C
@@ -599,6 +657,7 @@ C
       COMMON /ROW/ FLGNROW(ILG)
       COMMON /ROW/ FLGVROW(ILG)
       COMMON /ROW/ FNROW  (ILG)
+      COMMON /ROW/ FNROT  (ILG,IM)
       COMMON /ROW/ FSGGROW(ILG)
       COMMON /ROW/ FSGNROW(ILG)
       COMMON /ROW/ FSGVROW(ILG)
@@ -673,7 +732,7 @@ C
       COMMON /ROW/ TAVROT (ILG,NTLD)
       COMMON /ROW/ QAVROT (ILG,NTLD)
       COMMON /ROW/ WSNOROW(ILG)
-      COMMON /ROW/ WSNOROT(ILG,NTLD)
+      COMMON /ROW/ WSNOROT(ILG,IM)
 
       COMMON /ROW/ FAREROT(ILG,IM)
       COMMON /ROW/ TSFSROT(ILG,NTLD,4)

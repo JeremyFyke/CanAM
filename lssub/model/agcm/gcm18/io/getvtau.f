@@ -1,5 +1,10 @@
       subroutine getvtau(vtaupak,vtaupal,nlon1,nlat,
-     &                   iday,kount,ijpak,nuvt,gg)
+     &                   irefyr,irefmn,iday,kount,ijpak,nuvt,gg)
+C
+
+C     * Dec 20, 2016 - J. Cole.    Modified code so it can read the data
+C                                  as fully transient, repeated annual cycle
+C                                  or repeating a particular month.
 C
 C     * April 17, 2015 - M.Lazare.     Cosmetic revision (same name kept)
 C     *                                to have "keeptim" common block
@@ -7,6 +12,7 @@ C     *                                definition line in upper case,
 C     *                                so that "myrssti" does not conflict
 C     *                                with the CPP directive (compiler
 C     *                                warnings generated).
+C
 c***********************************************************************
 c Read monthly averaged Sato et al (1993) stratospheric volcanic aerosol
 c optical depths from a file every mid month day.
@@ -17,6 +23,9 @@ c Larry Solheim Nov,2007
 c***********************************************************************
 
       implicit real (a-h,o-z), integer (i-n) 
+
+      !--- Reference year and month.
+      integer irefyr, irefmn
 
       !--- pak is the interpolated value and pal is the target value
       real vtaupak(ijpak), vtaupal(ijpak)
@@ -42,6 +51,18 @@ c***********************************************************************
      &  mm_dom = (/ 16,14,16,15,16,15,16,16,15,16,15,16 /)
 C----------------------------------------------------------------------
 
+c.....Determine the year for which data is required
+
+      if (irefyr .gt. 0) then
+        !--- When irefyr > 0 read emissions from the data file for
+        !--- a repeated annual cycle of year irefyr
+        curr_year=irefyr
+      else
+        !--- Otherwise read time dependent emissions from the data
+        !--- file using iyear to determine the current year
+        curr_year=iyear
+      endif
+
 c.....check on iday
       if (iday.lt.1 .or. iday.gt.365) then
         if (mynode.eq.0) then
@@ -52,27 +73,33 @@ c.....check on iday
 
 c.....Determine previous and next year/month, relative to iday
       mon_prev=0
-      if (iday.ge.1 .and. iday.lt.mm_doy(1)) then
-        year_prev=iyear-1
-        year_next=iyear
-        mon_prev=12
-        mon_next=1
-      else if (iday.ge.mm_doy(12) .and. iday.le.365) then
-        year_prev=iyear
-        year_next=iyear+1
-        mon_prev=12
-        mon_next=1
+      if (irefmn .lt. 0) then
+         if (iday.ge.1 .and. iday.lt.mm_doy(1)) then
+            year_prev=curr_year-1
+            year_next=curr_year
+            mon_prev=12
+            mon_next=1
+         else if (iday.ge.mm_doy(12) .and. iday.le.365) then
+            year_prev=curr_year
+            year_next=curr_year+1
+            mon_prev=12
+            mon_next=1
+         else
+            do i=2,12
+               if (iday.ge.mm_doy(i-1) .and. iday.lt.mm_doy(i)) then
+                  year_prev=curr_year
+                  year_next=curr_year
+                  mon_prev=i-1
+                  mon_next=i
+                  exit
+               endif
+            enddo
+         endif
       else
-        do i=2,12
-          if (iday.ge.mm_doy(i-1) .and. iday.lt.mm_doy(i)) then
-            year_prev=iyear
-            year_next=iyear
-            mon_prev=i-1
-            mon_next=i
-            exit
-          endif
-        enddo
-      endif
+         !--- The month is not changing.
+         mon_prev = irefmn
+         mon_next = irefmn
+      end if
 
       if (mon_prev.eq.0) then
         if (mynode.eq.0) then

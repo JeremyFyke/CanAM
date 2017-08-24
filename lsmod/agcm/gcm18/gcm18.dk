@@ -582,6 +582,11 @@ C
       INTEGER LF(LEVWF)
       INTEGER LAIR(LEVAIR)
 
+C
+C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
+C
+      INTEGER LSA(LEVSA)
+
 C     * 8 byte variables to hold time in years info used by interpolation
       REAL*8 :: steps_per_year, steps_this_year, curr_time
 
@@ -1124,6 +1129,14 @@ C
       NUTP=0
       IEXPLVOL=0
 #if defined explvol
+C
+C     Hardcoding version of the stratospheric aerosol to use since it
+C     is not clear what magic is done to get a parameter from basefile
+C     into the executable.
+C     NEEDS TO BE FIXED.
+C     IVTAU = 1 is Sato, IVTAU = 2 is ETHZ
+      IVTAU =2
+
       IEXPLVOL=1
 C
 C     * OPEN THE FILE CONTAINING VOLCANIC OPTICAL DEPTH VALUES
@@ -1665,6 +1678,13 @@ C     * APPLIES TO RADIATIVE OZONE.
 C
       IOZTYP4=4
       CALL OZILAB2(LOCHEM,LEVOZC,IOZTYP4)
+
+C
+C     * DEFINE INTEGER LABEL VALUES FOR STRATOSPHERIC AEROSOL TO
+C     * AID IN READING/WRITING RESTART FILE.
+C
+      CALL STRAT_AEROSOL_LAB(LSA,LEVSA,IVTAU)
+
 C
 C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISIION FROM WILD FIRE TO
 C     * AID IN READING/WRITING RESTART FILE.
@@ -2008,20 +2028,57 @@ C
 #endif
       CALL INIT_SURFACE_ALBEDO2 (KSALB)
       CALL INIT_SNOW_RT_LUT()
+
 #if defined explvol
+      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE)
 C
 C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
 C
-          CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                 IDAY,KOUNT,IJPAK,NUVT,GLL)
+      IF (IVTAU .EQ. 1) THEN    ! Sato-like
+         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
+     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
+      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
+         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
+     &                                 SW_EXT_SA_PAL,
+     &                                 SW_SSA_SA_PAK,
+     &                                 SW_SSA_SA_PAL,
+     &                                 SW_G_SA_PAK,
+     &                                 SW_G_SA_PAL,
+     &                                 LW_EXT_SA_PAK,
+     &                                 LW_EXT_SA_PAL,
+     &                                 LW_SSA_SA_PAK,
+     &                                 LW_SSA_SA_PAL,
+     &                                 LW_G_SA_PAK,
+     &                                 LW_G_SA_PAL,
+     &                                 W055_EXT_SA_PAK,
+     &                                 W055_EXT_SA_PAL,
+     &                                 W110_EXT_SA_PAK,
+     &                                 W110_EXT_SA_PAL,
+     &                                 PRESSURE_SA_PAK,
+     &                                 PRESSURE_SA_PAL,
+     &                                 INCD,           ! INPUT
+     &                                 KOUNT,
+     &                                 IREFYRV,
+     &                                 IREFMNV,
+     &                                 IDAY,
+     &                                 ILAT,
+     &                                 NUVT,
+     &                                 IJPAK,
+     &                                 NLAT,
+     &                                 LONSL,
+     &                                 LEVSA,
+     &                                 NBS,
+     &                                 NBL)
+      END IF
+
 C
 C         * INITIALIZE TROPOPAUSE PRESSURE CLIMATOLOGY
 C         * TROPPAL GETS JAN AVERAGE VALUES
 C         * TROPPAK GETS DEC AVERAGE VALUES
 C
-          CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,1,1,GLL)
-          CALL GETGGBX(TROPPAK,NC4TO8("TROP"),NUTP,LON1,NLAT,12,1,GLL)
-          REWIND NUTP
+      CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,1,1,GLL)
+      CALL GETGGBX(TROPPAK,NC4TO8("TROP"),NUTP,LON1,NLAT,12,1,GLL)
+      REWIND NUTP
 #endif
 C
 #ifndef coupler_ghg
@@ -2450,14 +2507,14 @@ C
           CALL RSTARTH(
      1       +1,   NUSP, 
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
 $CSP$8    INDXA,
 $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, 
+     A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES, 
      C       PM,     CM,     TM,    ESM, 
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
@@ -2698,8 +2755,43 @@ C
 C
 C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
 C
-          CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                 IDAY,KOUNT,IJPAK,NUVT,GLL)
+      IF (IVTAU .EQ. 1) THEN ! Sato-like
+         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
+     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
+      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
+         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
+     &                                 SW_EXT_SA_PAL,
+     &                                 SW_SSA_SA_PAK,
+     &                                 SW_SSA_SA_PAL,
+     &                                 SW_G_SA_PAK,
+     &                                 SW_G_SA_PAL,
+     &                                 LW_EXT_SA_PAK,
+     &                                 LW_EXT_SA_PAL,
+     &                                 LW_SSA_SA_PAK,
+     &                                 LW_SSA_SA_PAL,
+     &                                 LW_G_SA_PAK,
+     &                                 LW_G_SA_PAL,
+     &                                 W055_EXT_SA_PAK,
+     &                                 W055_EXT_SA_PAL,
+     &                                 W110_EXT_SA_PAK,
+     &                                 W110_EXT_SA_PAL,
+     &                                 PRESSURE_SA_PAK,
+     &                                 PRESSURE_SA_PAL,
+     &                                 INCD,           ! INPUT
+     &                                 KOUNT,
+     &                                 IREFYRV,
+     &                                 IREFMNV,
+     &                                 IDAY,
+     &                                 ILAT,
+     &                                 NUVT,
+     &                                 IJPAK,
+     &                                 NLAT,
+     &                                 LONSL,
+     &                                 LEVSA,
+     &                                 NBS,
+     &                                 NBL)
+      END IF
+
 C
 C         * GET TROPOPAUSE PRESSURE FOR NEXT MONTH
 C
@@ -3636,8 +3728,8 @@ C
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
  
      4     IL1,    IL2,     LEV,
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, NTRACP,
-     X  IAIND,
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
+     X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR, 
      7   KOUNT,    GMT,     DAY,     DT,
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
@@ -4351,14 +4443,14 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
       CALL RSTARTH(
      1       -1,   NUSP, 
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
 $CSP$8    INDXA,
 $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, 
+     A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES, 
      C       PM,     CM,     TM,    ESM, 
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 

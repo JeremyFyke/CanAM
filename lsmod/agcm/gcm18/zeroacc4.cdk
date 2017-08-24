@@ -135,6 +135,12 @@ C
         CALL PKZEROS2(XTVIPAK(1,N)  ,IJPAK,   1)
       ENDDO
 C
+#if defined (explvol)
+      IF (IVTAU .EQ. 2) THEN
+         CALL PKZEROS2(W055_VTAU_SA_PAK, IJPAK,   1)
+         CALL PKZEROS2(W110_VTAU_SA_PAK, IJPAK,   1)
+      END IF
+#endif
 #if defined (tprhs)
       CALL PKZEROS2( TTPPAK,IJPAK,ILEV)         
 #endif

@@ -701,6 +701,51 @@ C
       VTAUROL(IL1:IL2) = VTAUPAL(IOFF+IL1:IOFF+IL2)
       TROPROW(IL1:IL2) = TROPPAK(IOFF+IL1:IOFF+IL2)
       TROPROL(IL1:IL2) = TROPPAL(IOFF+IL1:IOFF+IL2)
+
+      DO IB = 1, NBS
+         DO L = 1, LEVSA
+            DO I = IL1, IL2
+               SW_EXT_SA_ROW(I,L,IB) = SW_EXT_SA_PAK(IOFF+I,L,IB)
+               SW_EXT_SA_ROL(I,L,IB) = SW_EXT_SA_PAL(IOFF+I,L,IB)
+               SW_SSA_SA_ROW(I,L,IB) = SW_SSA_SA_PAK(IOFF+I,L,IB)
+               SW_SSA_SA_ROL(I,L,IB) = SW_SSA_SA_PAL(IOFF+I,L,IB)
+               SW_G_SA_ROW(I,L,IB)   = SW_G_SA_PAK(IOFF+I,L,IB)
+               SW_G_SA_ROL(I,L,IB)   = SW_G_SA_PAL(IOFF+I,L,IB)
+            END DO ! I
+         END DO ! L
+      END DO ! IB
+
+      DO IB = 1, NBL
+         DO L = 1, LEVSA
+            DO I = IL1, IL2
+               LW_EXT_SA_ROW(I,L,IB) = LW_EXT_SA_PAK(IOFF+I,L,IB)
+               LW_EXT_SA_ROL(I,L,IB) = LW_EXT_SA_PAL(IOFF+I,L,IB)
+               LW_SSA_SA_ROW(I,L,IB) = LW_SSA_SA_PAK(IOFF+I,L,IB)
+               LW_SSA_SA_ROL(I,L,IB) = LW_SSA_SA_PAL(IOFF+I,L,IB)
+               LW_G_SA_ROW(I,L,IB)   = LW_G_SA_PAK(IOFF+I,L,IB)
+               LW_G_SA_ROL(I,L,IB)   = LW_G_SA_PAL(IOFF+I,L,IB)
+            END DO ! I
+         END DO ! L
+      END DO ! IB
+
+      DO L = 1, LEVSA
+         DO I = IL1, IL2
+            W055_EXT_SA_ROW(I,L) = W055_EXT_SA_PAK(IOFF+I,L)
+            W055_EXT_SA_ROL(I,L) = W055_EXT_SA_PAL(IOFF+I,L)
+            W110_EXT_SA_ROW(I,L) = W110_EXT_SA_PAK(IOFF+I,L)
+            W110_EXT_SA_ROL(I,L) = W110_EXT_SA_PAL(IOFF+I,L)
+            PRESSURE_SA_ROW(I,L) = PRESSURE_SA_PAK(IOFF+I,L)
+            PRESSURE_SA_ROL(I,L) = PRESSURE_SA_PAL(IOFF+I,L)
+         END DO ! I
+      END DO ! L
+
+      DO I = IL1, IL2
+         W055_VTAU_SA_ROW(I) = W055_VTAU_SA_PAK(IOFF+I)
+         W055_VTAU_SA_ROL(I) = W055_VTAU_SA_PAL(IOFF+I)
+         W110_VTAU_SA_ROW(I) = W110_VTAU_SA_PAK(IOFF+I)
+         W110_VTAU_SA_ROL(I) = W110_VTAU_SA_PAL(IOFF+I)
+      END DO ! I
+
 #endif
 C
 C     * EMISSION FIELDS.

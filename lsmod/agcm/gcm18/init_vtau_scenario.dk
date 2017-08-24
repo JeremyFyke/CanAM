@@ -1,0 +1,70 @@
+%DECK INIT_VTAU_SCENARIO
+
+      subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode)
+c***********************************************************************
+c Read stratospheric aerosol scenario value from a file named VTAU_SCENARIO
+c
+c Input
+c   integer*4 mynode  ...mpi node (used to restrict I/O to node 0)
+c
+c Output
+c   integer   irefyrv ...Reference year to be used in stratospheric aerosol
+c                        scenario.
+c   integer   irefmnv ...Reference month to be used in stratospheric aerosol
+c                        scenario.
+c
+c Jason Cole 14 December 2016
+c***********************************************************************
+      use vtau_defs
+
+      implicit none
+
+      !--- Input
+      integer*4 :: mynode
+
+      !--- Output
+      integer :: irefyrv, irefmnv
+
+      !--- Local
+      integer :: iu, newunit
+      logical :: ok
+      integer, parameter :: verbose=2
+
+c-----------------------------------------------------------------------
+      !--- Read stratospheric aerosol control parmsub parameters from a namelist
+      inquire(file='VTAU_CONFIG',exist=ok)
+      if (ok) then
+        iu=newunit(0)
+        open(iu,file='VTAU_CONFIG',form='formatted')
+        read(iu,nml=vtau_config)
+        close(iu)
+        if (mynode.eq.0) then
+          write(6,*)' '
+          write(6,vtau_config)
+          write(6,*)' '
+          call flush(6)
+        endif
+      else
+        write(6,*)'Namelist file VTAU_CONFIG is missing.'
+        call xit("INIT_VTAU_SCENARIO",-1)
+      endif
+
+      !--- determine irefyrv from value in namelist.
+      irefyrv=0
+      if(vtau_scn_mode.lt.0)  then
+        irefyrv=(abs(vtau_scn_mode))/100
+        irefmnv=-1
+      elseif (vtau_scn_mode.gt.0)  then
+        irefyrv=(abs(vtau_scn_mode))/100
+        irefmnv=abs(mod(vtau_scn_mode,100))
+      endif
+
+      if (mynode.eq.0 .and. verbose.gt.1) then
+        write(6,*)' '
+        write(6,*)' vtau_scn_mode,irefyrv=',
+     &              vtau_scn_mode,irefyrv
+        write(6,*)' vtau_scn_mode,irefmnv=',
+     &              vtau_scn_mode,irefmnv
+      endif
+
+      end subroutine init_vtau_scenario

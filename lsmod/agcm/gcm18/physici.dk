@@ -1082,7 +1082,7 @@ C
      &                                   LW_SSA_SA_ROL,
      &                                   W055_EXT_SA_ROL,
      &                                   W110_EXT_SA_ROL,
-     &                                   PRESSURE_SA_ROW,
+     &                                   PRESSURE_SA_ROL,
      &                                   ILG,
      &                                   IL1,
      &                                   IL2,

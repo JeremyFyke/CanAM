@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTPAL,CLTPAL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -234,6 +235,7 @@ C
       COMMON /PAK/ ALPHPAK(IP0J)
       COMMON /PAK/ ALSWPAK(IP0J)
       COMMON /PAK/ BEGIPAL(IP0J)
+      COMMON /PAK/ BEGLPAK(IP0J)
       COMMON /PAK/ BEGOPAL(IP0J)
       COMMON /PAK/ BEGPAK (IP0J)
       COMMON /PAK/ BWGIPAL(IP0J)
@@ -367,6 +369,7 @@ C
       COMMON /PAK/ PWATPAK(IP0J)
       COMMON /PAK/ PWATPAM(IP0J)
       COMMON /PAK/ QFSPAK (IP0J)
+      COMMON /PAK/ QFSLPAK(IP0J)
       COMMON /PAK/ QFXPAK (IP0J)
       COMMON /PAK/ QTPFPAM(IP0J)
       COMMON /PAK/ QTPHPAM(IP0J)

@@ -21,6 +21,7 @@
      I                   FSDROT,  FSFROT,  CSDROT,  CSFROT,
      J                   WRKAROL, WRKBROL, CLDTROL)
 C
+C     * Aug 07, 2017 - M.Lazare. New Git version.
 C     * Mar 03, 2015 - M.Lazare. New version called by sfcproc2
 C     *                          in new model version gcm18. This
 C     *                          is modelled on "classg" since
@@ -106,20 +107,21 @@ C--------------------------------------------------------------------
   100 CONTINUE
 C
       DO 200 K=1,NMW
-          SNOWGAT(K)=SNOWROW(IWMOS(K))
-          TAGAT  (K)=TAROW  (IWMOS(K))
-          ULGAT  (K)=ULROW  (IWMOS(K))
-          VLGAT  (K)=VLROW  (IWMOS(K))
-          CSZGAT (K)=CSZROW (IWMOS(K))
-          CLDTGAT(K)=CLDTROL(IWMOS(K))
-          PRESGAT(K)=PRESROW(IWMOS(K))
-          QAGAT  (K)=QAROW  (IWMOS(K))
-          THLGAT (K)=THLROW (IWMOS(K))
-          VMODGAT(K)=VMODL  (IWMOS(K))    
-          GUSTGAT(K)=GUSTROL(IWMOS(K))
-          ZRFMGAT(K)=ZRFMROW(IWMOS(K))
-          ZRFHGAT(K)=ZRFHROW(IWMOS(K))
-          ZDMGAT (K)=ZDMROW (IWMOS(K))
+          SNOWGAT  (K)=SNOWROW  (IWMOS(K))
+          TAGAT    (K)=TAROW    (IWMOS(K))
+          ULGAT    (K)=ULROW    (IWMOS(K))
+          VLGAT    (K)=VLROW    (IWMOS(K))
+          CSZGAT   (K)=CSZROW   (IWMOS(K))
+          CLDTGAT  (K)=CLDTROL  (IWMOS(K))
+          PRESGAT  (K)=PRESROW  (IWMOS(K))
+          QAGAT    (K)=QAROW    (IWMOS(K))
+          THLGAT   (K)=THLROW   (IWMOS(K))
+          VMODGAT  (K)=VMODL    (IWMOS(K))    
+          GUSTGAT  (K)=GUSTROL  (IWMOS(K))
+          ZRFMGAT  (K)=ZRFMROW  (IWMOS(K))
+          ZRFHGAT  (K)=ZRFHROW  (IWMOS(K))
+          ZDMGAT   (K)=ZDMROW   (IWMOS(K))
+          ZDHGAT   (K)=ZDHROW   (IWMOS(K))
           DEPBGAT  (K)=DEPBROW  (IWMOS(K))
           SPCPGAT  (K)=SPCPROW  (IWMOS(K))
           RHSIGAT  (K)=RHSIROW  (IWMOS(K))

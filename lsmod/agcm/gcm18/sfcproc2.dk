@@ -14,8 +14,8 @@
      B              HMFNROL, DZGROW,PORGROW,FCAPROW,
      C                GTROL, SICROL,SICNROL,
      D                GTROM, SICROM,SICNROM,
-     E              BEGIROL,BEGOROL,BEGROW,
-     F              BWGIROL,BWGOROL,BWGROW,
+     E              BEGLROW,BEGIROL,BEGOROL,BEGROW,
+     F              QFSLROW,BWGIROL,BWGOROL,BWGROW,
      +              ROFROL, ROFROW, ROFOROL,ROFOROW,
      +              SLIMROL,SLIMRsh,SLIMRlh,
      G              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
@@ -87,6 +87,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 07/2017 - M.Lazare.   New Git verison.
 C     * Mar 03/2015 - M.Lazare.   Final version for gcm18 with:
 C     *                           - Added diagnostic fields for NEMO/CICE.
 C     *                           - Seaice/snow thermodynamics now
@@ -443,8 +444,8 @@ C
      3      REFROW, BCSNROW, EMISROW, DEPBROW
 
       REAL, DIMENSION(ILG) ::
-     1     BEGIROL,BEGOROL,BEGROW,
-     2     BWGIROL,BWGOROL,BWGROW,
+     1     BEGLROW,BEGIROL,BEGOROL,BEGROW,
+     2     QFSLROW,BWGIROL,BWGOROL,BWGROW,
      3     SLIMROL,SLIMRsh,SLIMRlh
 C
 C     * LOCAL GATHERED ARRAYS.
@@ -452,7 +453,7 @@ C
       REAL, DIMENSION(ILGM) :: PCSNGAT, GCGAT, GTROWBSGAT,
      1                         SFCUBSGAT, SFCVBSGAT, USTARBSGAT,
      2                         TISLGAT, HSEAGAT, DSICGAT,
-     3                         BEGOGAT, BWGOGAT
+     3                         QFSLGAT, BEGLGAT, BEGOGAT, BWGOGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -1357,6 +1358,7 @@ C
       GFLXGAT=0. ; 
 
       ALSWGAT=0. ; ALLWGAT=0. 
+      QFSLGAT=0. ; BEGLGAT=0.
       FSGVGAT=0. ; FSGNGAT=0. ; FSGGGAT=0. ; FLGVGAT=0. ; FLGNGAT=0. 
       FLGGGAT=0. ; HFSVGAT=0. ; HFSNGAT=0. ; HFSGGAT=0. ; HFLVGAT=0. 
       HFLNGAT=0. ; HFLGGAT=0. ; HMFVGAT=0. ; HMFNGAT=0. ; HFCVGAT=0. 
@@ -2228,7 +2230,11 @@ C        * Now the land-specific ones.
 C
          DO L=1,IGND
          DO K=1,NML
-           FAREA=FAREROT(ILMOS(K),JLMOS(K))    
+           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
+             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
+           ELSE
+             FAREA=0.
+           ENDIF
 C
            HMFGROL(ILMOS(K),L) = HMFGROL(ILMOS(K),L) +
      1                           HMFGGAT(K,L)*FAREA
@@ -2246,7 +2252,12 @@ C
          ENDDO
       
          DO K=1,NML
-           FAREA=FAREROT(ILMOS(K),JLMOS(K))
+           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
+             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
+           ELSE
+             FAREA=0.
+           ENDIF
+           FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
 C
            FVGROW (ILMOS(K))=FVGROW (ILMOS(K))+FC     (K)*FAREA*SAVERAD
            FVNROW (ILMOS(K))=FVNROW (ILMOS(K))+FCS    (K)*FAREA*SAVERAD
@@ -2299,6 +2310,8 @@ C
            ILMOROW(ILMOS(K))=ILMOROW(ILMOS(K))+ILMOGAT(K)*FAREA
            UEROW  (ILMOS(K))=UEROW  (ILMOS(K))+UEGAT  (K)*FAREA*SAVERAD
            HBLROW (ILMOS(K))=HBLROW (ILMOS(K))+HBLGAT (K)*FAREA
+           QFSLROW(ILMOS(K))=QFSLROW(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
+           BEGLROW(ILMOS(K))=BEGLROW(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
          ENDDO
 C
 C        * Calculate WGL/WGF and invariant IGND fields.

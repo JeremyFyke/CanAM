@@ -5,9 +5,6 @@
      4                  ZMAT,TMOVE,WMOVE,ZRMDR,TADD,ZMOVE,TBOT,DELZ,
      5                  ISAND,ICONT,IWF,IG,IGP1,IGP2,ILG,IL1,IL2,JL,N)
 C
-C     * FEB 09/15 - D.VERSEGHY. New version for gcm18 and class 3.6:
-C     *                         - Limit snowpack depth to 10 metres,
-C     *                           with remaining converted to runoff.
 C     * DEC 27/07 - D.VERSEGHY. ADD GEOTHERMAL HEAT FLUX; ADD ICE MASS
 C     *                         LOSS TO RUNOFF.
 C     * NOV 01/06 - D.VERSEGHY. ALLOW PONDING OF WATER ON ICE SHEETS.
@@ -288,7 +285,7 @@ C
           ENDIF                                                                       
   400 CONTINUE                                                                
 C
-C     * IF SNOW PACK DEPTH EXCEEDS 10 M OR SNOW DENSITY EXCEEDS 
+C     * IF SNOW PACK EXCEEDS 100 KG M-2 OR SNOW DENSITY EXCEEDS 
 C     * 900 KG M-3, CONVERT EXCESS TO ICE AND MOVE THE LOCATIONS
 C     * OF THE ICE LAYERS ACCORDINGLY.
 C
@@ -298,13 +295,14 @@ C
               SNOCONV=0.
               HTCS(I)=HTCS(I)-FI(I)*(TSNOW(I)+TFREZ)*HCPSNO(I)*
      1                ZSNOW(I)/DELT
-              IF((ZSNOW(I)).GT.10.)                         THEN 
-                  SNOCONV=(ZSNOW(I)-10.0)*RHOSNO(I)
+              IF((RHOSNO(I)*ZSNOW(I)).GT.100.)                THEN                                        
+                  SNOCONV=RHOSNO(I)*ZSNOW(I)-100.
                   WMOVE(I,1)=SNOCONV/RHOICE                                
                   TMOVE(I,1)=TSNOW(I)                                                      
                   WTRS(I)=WTRS(I)-FI(I)*WMOVE(I,1)*RHOICE/DELT
                   WTRG(I)=WTRG(I)+FI(I)*WMOVE(I,1)*RHOICE/DELT
-                  ZSNOW(I)=10.0
+                  ZSNOW(I)=ZSNOW(I)-WMOVE(I,1)                                                
+                  RHOSNO(I)=100.0/ZSNOW(I)
                   HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
      1                (RHOW*ZSNOW(I))
                   ICONT(I)=1

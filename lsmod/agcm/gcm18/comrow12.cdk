@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTROL,CLTROL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -230,6 +231,7 @@ C
 C
       COMMON /ROW/ ALPHROW (ILG)
       COMMON /ROW/ BEGIROL (ILG)
+      COMMON /ROW/ BEGLROW (ILG)
       COMMON /ROW/ BEGOROL (ILG)
       COMMON /ROW/ BEGROW  (ILG)
       COMMON /ROW/ BWGIROL (ILG)
@@ -360,6 +362,7 @@ C
       COMMON /ROW/ PWATROM (ILG)
       COMMON /ROW/ PWATROW (ILG)
       COMMON /ROW/ QFSROW  (ILG)
+      COMMON /ROW/ QFSLROW (ILG)
       COMMON /ROW/ QFXROW  (ILG)
       COMMON /ROW/ QTPFROM (ILG)
       COMMON /ROW/ QTPHROM (ILG)

@@ -1,4 +1,5 @@
 %COMDECK ZEROACC4 
+C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Feb 12/2015 - M.Lazare/    New version for gcm18:        
 C     *               K.Vonsalzen. - Remove initialization of SFAD and
 C     *                              some other PLA fields (not accumulated).
@@ -70,6 +71,7 @@ C
       CALL PKZEROS2( HFLPAK,IJPAK,   1)
       CALL PKZEROS2( HFSPAK,IJPAK,   1)
       CALL PKZEROS2( QFSPAK,IJPAK,   1)
+      CALL PKZEROS2(QFSLPAK,IJPAK,   1)
       CALL PKZEROS2( PCPPAK,IJPAK,   1)
       CALL PKZEROS2(PCPCPAK,IJPAK,   1)
       CALL PKZEROS2(PCPNPAK,IJPAK,   1)
@@ -82,6 +84,7 @@ C
       CALL PKZEROS2( VFSPAK,IJPAK,   1)
       CALL PKZEROS2( BEGPAK,IJPAK,   1)
       CALL PKZEROS2( BWGPAK,IJPAK,   1)
+      CALL PKZEROS2(BEGLPAK,IJPAK,   1)
       CALL PKZEROS2(  STPAK,IJPAK,   1)
       CALL PKZEROS2(  SQPAK,IJPAK,   1)
       CALL PKZEROS2(  SUPAK,IJPAK,   1)

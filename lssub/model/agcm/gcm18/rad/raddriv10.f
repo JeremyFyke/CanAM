@@ -261,15 +261,16 @@ C
       REAL  ,  DIMENSION(9)           :: VOLABS
       INTEGER, DIMENSION(ILG)         :: MTOP
       REAL  ,  DIMENSION(12)          :: SVAR
-      REAL, DIMENSION(ILG,LAY) ::       AM3LOAD, 
-     8                                  REAM3, VEAM3, FR1, FR2, SSLOAD, 
-     9                                  RESS, VESS, DSLOAD, REDS, VEDS, 
-     +                                  BCLOAD, REBC, VEBC, OCLOAD, 
-     +                                  REOC, VEOC, SO4LOAD,
-     +                                  SSLOAD1, SSLOAD2, 
-     +                                  DSLOAD1, DSLOAD2,
-     +                                  BCOLOAD, BCYLOAD, 
-     +                                  OCOLOAD, OCYLOAD
+      REAL  , DIMENSION(ILG,LAY) ::  AM3LOAD, REAM3, VEAM3, FR1, FR2, 
+     +                               SSLOAD, RESS, VESS, DSLOAD, REDS,
+     +                               VEDS, BCLOAD, REBC, VEBC, OCLOAD,
+     +                               REOC, VEOC, SO4LOAD, MSO4LOAD, 
+     +                               SSLOAD1, SSLOAD2, DSLOAD1, 
+     +                               DSLOAD2, BCOLOAD, BCYLOAD, 
+     +                               OCOLOAD, OCYLOAD, MOCOLOAD, 
+     +                               MOCYLOAD, RESO4, VESO4,
+     +                               REBCY, VEBCY, REOCY, VEOCY, 
+     +                               REBCO, VEBCO, REOCO, VEOCO
 C
 C     * GATHERED AND OTHER WORK ARRAYS USED GENERALLY BY SOLAR.
 C
@@ -783,31 +784,52 @@ C
       ENDIF
 C
       IF ( IPAM.EQ.0 ) THEN
-        CALL SULFAERO5 (EXTA, EXOMA, EXOMGA, FA, ABSA,
-     1                  EXTA055, OMA055, GA055, 
-     2                  EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055, 
-     3                  SSA055, ABS055, RH, SO4LOAD, 
-     4                  IL1, IL2, ILG, LAY) 
+        DO K = 1, LAY
+        DO I = IL1, IL2
+          REAM3(I,K)   =  0.166
+          VEAM3(I,K)   =  0.617
+          REBCY(I,K)   =  0.166
+          VEBCY(I,K)   =  0.617
+          REOCY(I,K)   =  0.166
+          VEOCY(I,K)   =  0.617
 C
-C       *  SULFATE AOD
+          RESO4(I,K)   =  0.166
+          VESO4(I,K)   =  0.617
+          REBCO(I,K)   =  0.05
+          VEBCO(I,K)   =  0.617
+          REOCO(I,K)   =  0.1
+          VEOCO(I,K)   =  0.617
+C
+C----------------------------------------------------------------------C
+C  SCALE SO4 TO (NH)4SO4, ORGANIC AEROSOL MASS = 1.4 * OCYLOAD, FOR BLKC
+C----------------------------------------------------------------------C
+C
+          MSO4LOAD(I,K)=  4.12 * SO4LOAD(I,K)    
+          MOCOLOAD(I,K)=  1.40 * OCOLOAD(I,K)
+          MOCYLOAD(I,K)=  1.40 * OCYLOAD(I,K) 
+        ENDDO
+        ENDDO
+C
+        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, 
+     1                  ABSA055, TAUA086, RH, MSO4LOAD, BCOLOAD, 
+     2                  BCYLOAD, MOCOLOAD, MOCYLOAD, REAM3, VEAM3,
+     3                  RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY, 
+     4                  REBCO, VEBCO, REOCO, VEOCO, IL1, IL2, ILG, 
+     5                  LAY)
+C
+C       *  SULFATE/BC/OC AOD
 C
         IF ( ISVAOD.NE.0 ) THEN
           DO 75 K = 1, LAY
           DO 75 I = IL1,IL2
-            BOD1ROL(I,K)=EXTB(I,K,1)*4.12*10000.0*SO4LOAD(I,K)
-            BODTROL(I,K)=BODTROL(I,K)+BOD1ROL(I,K)
-            BXT1ROL(I,K)=EXTB(I,K,1)
-            BOF1ROL(I,K)=ODFB(I,K,1)*4.12*10000.0*SO4LOAD(I,K)
-            BOFTROL(I,K)=BOFTROL(I,K)+BOF1ROL(I,K)
-            BAB1ROL(I,K)=ABSB(I,K,1)
-            BABTROL(I,K)=BABTROL(I,K)+ABSB(I,K,1)
-            SOD1ROL(I,K)=EXTB055(I,K)*4.12*10000.0*SO4LOAD(I,K)
-            SODTROL(I,K)=SODTROL(I,K)+SOD1ROL(I,K)
-            SXT1ROL(I,K)=EXTB055(I,K)
-            SOF1ROL(I,K)=ODF055(I,K)*4.12*10000.0*SO4LOAD(I,K)
-            SOFTROL(I,K)=SOFTROL(I,K)+SOF1ROL(I,K)
-            SAB1ROL(I,K)=ABS055(I,K)
-            SABTROL(I,K)=SABTROL(I,K)+ABS055(I,K)
+            SOD1ROL(I,K) = TAUA055(I,K,1)
+            SOD4ROL(I,K) = TAUA055(I,K,2)
+            SOD5ROL(I,K) = TAUA055(I,K,3)
+            SODTROL(I,K) = SODTROL(I,K) + TAUA055(I,K,4)
+            SAB1ROL(I,K) = ABSA055(I,K,1)
+            SAB4ROL(I,K) = ABSA055(I,K,2)
+            SAB5ROL(I,K) = ABSA055(I,K,3)
+            SABTROL(I,K) = SABTROL(I,K) + ABSA055(I,K,4)
   75      CONTINUE
         ENDIF
 C
@@ -882,80 +904,9 @@ C
   85      CONTINUE
         ENDIF
 C
-C----------------------------------------------------------------------C
-C     CALCULATE THE BC AND OC AEROSOL OPTICAL PROPERTIES,              C
-C----------------------------------------------------------------------C
-        CALL BCAERO4 (EXTA, EXOMA, EXOMGA, FA, ABSA,
-     1                EXTA055, OMA055, GA055,
-     2                EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055, 
-     3                SSA055, ABS055, BCOLOAD, BCYLOAD, CLD, WCDW,
-     4                IL1, IL2, ILG, LAY)   
-C
-C       *  BLACK CARBON AOD
-C
-        IF ( ISVAOD.NE.0 ) THEN
-          DO 90 K = 1, LAY
-          DO 90 I = IL1,IL2
-             BOD4ROL(I,K)=EXTB(I,K,1)*10000.0*
-     &                    (BCOLOAD(I,K)+BCYLOAD(I,K))
-             BODTROL(I,K)=BODTROL(I,K)+BOD4ROL(I,K)
-             BXT4ROL(I,K)=EXTB(I,K,1)
-             BOF4ROL(I,K)=ODFB(I,K,1)*10000.0*1.0*
-     &                    (BCOLOAD(I,K)+BCYLOAD(I,K))           
-             BOFTROL(I,K)=BOFTROL(I,K)+BOF4ROL(I,K)
-             BAB4ROL(I,K)=ABSB(I,K,1)
-             BABTROL(I,K)=BABTROL(I,K)+ABSB(I,K,1)
-             SOD4ROL(I,K)=EXTB055(I,K)*10000.0*
-     &                    (BCOLOAD(I,K)+BCYLOAD(I,K))
-             SODTROL(I,K)=SODTROL(I,K)+SOD4ROL(I,K)
-             SXT4ROL(I,K)=EXTB055(I,K)
-             SOF4ROL(I,K)=ODF055(I,K)*10000.0*1.0*
-     &                    (BCOLOAD(I,K)+BCYLOAD(I,K))
-             SOFTROL(I,K)=SOFTROL(I,K)+SOF4ROL(I,K)
-             SAB4ROL(I,K)=ABS055(I,K)
-             SABTROL(I,K)=SABTROL(I,K)+ABS055(I,K)
-  90       CONTINUE
-         ENDIF
-C
-         CALL OCAERO4 (EXTA, EXOMA, EXOMGA, FA, ABSA, 
-     1                 EXTA055, OMA055, GA055,
-     2                 EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055, 
-     3                 SSA055, ABS055, RH, OCOLOAD, OCYLOAD,
-     4                 IL1, IL2, ILG, LAY) 
-C
-C        *  ORGANIC CARBON AOD
-C
-         IF ( ISVAOD.NE.0 ) THEN
-           DO 95 K = 1, LAY
-           DO 95 I = IL1,IL2
-             BOD5ROL(I,K)=EXTB(I,K,1)*10000.0*
-     &                    (OCOLOAD(I,K)+OCYLOAD(I,K))
-             BODTROL(I,K)=BODTROL(I,K)+BOD5ROL(I,K)
-             APMASS=10000.0*
-     &              (4.12*SO4LOAD(I,K)+SSLOAD1(I,K)+SSLOAD2(I,K)+
-     &              DSLOAD1(I,K)+DSLOAD2(I,K)+BCOLOAD(I,K)+
-     &              BCYLOAD(I,K)+OCOLOAD(I,K)+OCYLOAD(I,K))
-             BXT5ROL(I,K)=EXTB(I,K,1)
-             BXTTROL(I,K)=EXTA(I,K,1)/MAX(APMASS,1.E-15)
-             BOF5ROL(I,K)=ODFB(I,K,1)*10000.0*1.0*
-     &                    (OCOLOAD(I,K)+OCYLOAD(I,K))
-             BOFTROL(I,K)=BOFTROL(I,K)+BOF5ROL(I,K)
-             BAB5ROL(I,K)=ABSB(I,K,1)
-             BABTROL(I,K)=BABTROL(I,K)+ABSB(I,K,1)
-             SOD5ROL(I,K)=EXTB055(I,K)*10000.0*
-     &                    (OCOLOAD(I,K)+OCYLOAD(I,K))
-             SODTROL(I,K)=SODTROL(I,K)+SOD5ROL(I,K)
-             SXT5ROL(I,K)=EXTB055(I,K)
-             SXTTROL(I,K)=EXTA055(I,K)/MAX(APMASS,1.E-15)
-             SOF5ROL(I,K)=ODF055(I,K)*10000.0*1.0*
-     &                    (OCOLOAD(I,K)+OCYLOAD(I,K))
-             SOFTROL(I,K)=SOFTROL(I,K)+SOF5ROL(I,K)
-             SAB5ROL(I,K)=ABS055(I,K)
-             SABTROL(I,K)=SABTROL(I,K)+ABS055(I,K)
-  95       CONTINUE
-C
 C          * GATHER RESULTS FOR AEROSOL OPTICAL PROPERTIES.
 C
+        IF ( ISVAOD.NE.0 ) THEN
            DO 100 K = 1, LAY
            DO 100 I = IL1,IL2
              EXB1(I)=EXB1(I)+BXT1ROL(I,K)
@@ -1031,11 +982,11 @@ C
              EXS5(I)=EXS5(I)/LAY
              EXST(I)=EXST(I)/LAY
 C
-      IF(IEXPLVOL.NE.0)                                             THEN
-         ODSV(I)=VTAU(I)
-      ELSE
-         ODSV(I)=0.
-      ENDIF
+             IF(IEXPLVOL.NE.0)THEN
+               ODSV(I)=VTAU(I)
+             ELSE
+               ODSV(I)=0.
+             ENDIF
  110       CONTINUE
         ENDIF
       ELSE
@@ -1046,95 +997,66 @@ C     SULFATE, BC AND OC. AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT.     C
 C     CONTINOUS SIZE DISTRIBUTION                                      C
 C----------------------------------------------------------------------C
 C 
-        CALL MIX3AERO (EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, EXTA086,
-     1                 SSA055, RH, AM3LOAD, REAM3, VEAM3, FR1, FR2,
-     2                 IL1, IL2, ILG, LAY)
+C
+C     * MASS MIXING RATIOS OF INTERNALLY MIXED AEROSOL SPECIES.
+C
+        DO K = 1, LAY
+        DO I = IL1, IL2
+          FR3          = MIN(MAX((1. - FR1(I,K) - FR2(I,K)), 0.),1.)
+          SO4LOAD(I,K) = FR1(I,K) * AM3LOAD(I,K)
+          BCYLOAD(I,K) = FR2(I,K) * AM3LOAD(I,K)
+          OCYLOAD(I,K) = FR3 * AM3LOAD(I,K)
+C
+C     * MASS MIXING RATIOS OF EXTERNALLY MIXED AEROSOL SPECIES.
+C
+          BCOLOAD(I,K) = BCLOAD(I,K)
+          OCOLOAD(I,K) = OCLOAD(I,K)
+C
+C     * EFFECTIVE RADIUS AND VARIANCE OF HYDROPHILIC SPECIES THAT
+C     * ARE TREATED AS EXTERNALLY MIXED (UNUSED).
+C
+          RESO4(I,K) = REAM3(I,K)
+          REBCY(I,K) = REAM3(I,K)
+          REOCY(I,K) = REAM3(I,K)
+          VESO4(I,K) = VEAM3(I,K)
+          VEBCY(I,K) = VEAM3(I,K)
+          VEOCY(I,K) = VEAM3(I,K)
+        ENDDO
+        ENDDO
+C
+        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, ABSA055, 
+     1                  TAUA086, RH, SO4LOAD, BCOLOAD, BCYLOAD, OCOLOAD,
+     2                  OCYLOAD, REAM3, VEAM3, RESO4, VESO4, REBCY, 
+     3                  VEBCY, REOCY, VEOCY, REBC, VEBC, REOC, VEOC, 
+     4                  IL1, IL2, ILG, LAY)
 C
         IF (ISVAOD .NE. 0)                                          THEN
-          DO K = 1, LAY
-          DO I = IL1, IL2
-            FR3           =  MAX(1.0 - FR1(I,K) - FR2(I,K),0.)
-            AM3LOADS      =  10000.0 * AM3LOAD(I,K) * DP(I,K)
-            X55           =  EXTA055(I,K) * AM3LOADS
-            X86           =  EXTA086(I,K) * AM3LOADS
-C
-            AOD86(I,1)    =  AOD86(I,1) + X86 * FR1(I,K)
-            AOD86(I,4)    =  AOD86(I,4) + X86 * FR2(I,K)
-            AOD86(I,5)    =  AOD86(I,5) + X86 * FR3
-            AODS(I,1)     =  AODS(I,1) + X55 * FR1(I,K)
-            AODS(I,4)     =  AODS(I,4) + X55 * FR2(I,K)
-            AODS(I,5)     =  AODS(I,5) + X55 * FR3
-C
-            MASS(I,1)     =  MASS(I,1) + AM3LOADS * FR1(I,K)
-            MASS(I,4)     =  MASS(I,4) + AM3LOADS * FR2(I,K)
-            MASS(I,5)     =  MASS(I,5) + AM3LOADS * FR3
-C
-            FACT          =  X55 * (1.0 - SSA055(I,K))
-            ABSS(I,1)     =  ABSS(I,1) + FACT * FR1(I,K)
-            ABSS(I,4)     =  ABSS(I,4) + FACT * FR2(I,K)
-            ABSS(I,5)     =  ABSS(I,5) + FACT * FR3
-          ENDDO
-          ENDDO
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE AEROSOL OPTICAL PROPERTIES FOR EXTERNAL MIXING OF  C
-C     BC.                                                              C
-C----------------------------------------------------------------------C
-C 
-        FR1BC=0.
-        FR2BC=1.
-        CALL MIX3AERO (EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, EXTA086,
-     1                 SSA055, RH, BCLOAD, REBC, VEBC, FR1BC, FR2BC,
-     2                 IL1, IL2, ILG, LAY)
-C
-        IF (ISVAOD .NE. 0)                                          THEN
-          DO K = 1, LAY
-          DO I = IL1, IL2
-            BCLOADS       =  10000.0 * BCLOAD(I,K) * DP(I,K)
-            X55           =  EXTA055(I,K) * BCLOADS
-            X86           =  EXTA086(I,K) * BCLOADS
-C
-            AOD86(I,4)    =  AOD86(I,4) + X86
-            AODS(I,4)     =  AODS(I,4) + X55
-C
-            MASS(I,4)     =  MASS(I,4) + BCLOADS
-C
-            FACT          =  X55 * (1.0 - SSA055(I,K))
-            ABSS(I,4)     =  ABSS(I,4) + FACT
-          ENDDO
-          ENDDO
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE AEROSOL OPTICAL PROPERTIES FOR EXTERNAL MIXING OF  C
-C     OC.                                                              C
-C----------------------------------------------------------------------C
-C 
-        FR1OC=0.
-        FR2OC=0.
-        RHOC=0.1
-        CALL MIX3AERO (EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, EXTA086,
-     1                 SSA055, RHOC, OCLOAD, REOC, VEOC, FR1OC, FR2OC,
-     2                 IL1, IL2, ILG, LAY)
-C
-        IF (ISVAOD .NE. 0)                                          THEN
-          DO K = 1, LAY
-          DO I = IL1, IL2
-            OCLOADS       =  10000.0 * OCLOAD(I,K) * DP(I,K)
-            X55           =  EXTA055(I,K) * OCLOADS
-            X86           =  EXTA086(I,K) * OCLOADS
-C
-            AOD86(I,5)    =  AOD86(I,5) + X86
-            AODS(I,5)     =  AODS(I,5) + X55
-C
-            MASS(I,5)     =  MASS(I,5) + OCLOADS
-C
-            FACT          =  X55 * (1.0 - SSA055(I,K))
-            ABSS(I,5)     =  ABSS(I,5) + FACT
-          ENDDO
-          ENDDO
-        ENDIF
+          DO K = 1, LAY                                        
+          DO I = IL1, IL2                                     
+            FR3           =  MIN(MAX((1. - FR1(I,K) - FR2(I,K)),0.), 1.) 
+            AM3LOADS      =  10000. * AM3LOAD(I,K) * DP(I,K)
+C                                                         
+            AODS(I,1)     =  AODS(I,1) +  TAUA055(I,K,1) * DP(I,K)
+            AODS(I,4)     =  AODS(I,4) +  TAUA055(I,K,2) * DP(I,K)
+            AODS(I,5)     =  AODS(I,5) +  TAUA055(I,K,3) * DP(I,K)
+            AODS(I,6)     =  AODS(I,6) +  TAUA055(I,K,4) * DP(I,K)
+            AOD86(I,1)    =  AOD86(I,1) + TAUA086(I,K,1) * DP(I,K)
+            AOD86(I,4)    =  AOD86(I,4) + TAUA086(I,K,2) * DP(I,K)
+            AOD86(I,5)    =  AOD86(I,5) + TAUA086(I,K,3) * DP(I,K)    
+            AOD86(I,6)    =  AOD86(I,6) + TAUA086(I,K,4) * DP(I,K)
+C                                                         
+            MASS(I,1)     =  MASS(I,1) + AM3LOADS * FR1(I,K)  
+            MASS(I,4)     =  MASS(I,4) + AM3LOADS * FR2(I,K) 
+            MASS(I,5)     =  MASS(I,5) + AM3LOADS * FR3     
+            MASS(I,6)     =  MASS(I,6) + AM3LOADS 
+C                                                          
+            ABSS(I,1)     =  ABSS(I,1) + ABSA055(I,K,1) * DP(I,K)
+            ABSS(I,4)     =  ABSS(I,4) + ABSA055(I,K,2) * DP(I,K)
+            ABSS(I,5)     =  ABSS(I,5) + ABSA055(I,K,3) * DP(I,K)    
+            ABSS(I,6)     =  ABSS(I,6) + ABSA055(I,K,4) * DP(I,K)
+          ENDDO                                       
+          ENDDO                                      
+        ENDIF 
 C
 C----------------------------------------------------------------------C
 C     CALCULATE THE SEA SALT (SS) AEROSOL OPTICAL PROPERTIES, THE      C
@@ -1184,19 +1106,17 @@ C
           ENDDO
 C
           DO I = IL1, IL2
-            DO J = 1, 5
-              AODS(I,6)   =  AODS(I,6) + AODS(I,J)
-              ABSS(I,6)   =  ABSS(I,6) + ABSS(I,J)
-              MASS(I,6)   =  MASS(I,6) + MASS(I,J)
-              AOD86(I,6)  =  AOD86(I,6) + AOD86(I,J)
+            AODS(I,6)     =  AODS(I,6) + AODS(I,2) + AODS(I,3)
+            ABSS(I,6)     =  ABSS(I,6) + ABSS(I,2) + ABSS(I,3)
+            MASS(I,6)     =  MASS(I,6) + MASS(I,2) + MASS(I,3)
+            AOD86(I,6)    =  AOD86(I,6) + AOD86(I,2) + AOD86(I,3)
+            DO J = 1, 6
               IF (MASS(I,J) .GT. 0.0)                               THEN
                 EXTS(I,J) =  AODS(I,J) / MASS(I,J)
+              ELSE
+                EXTS(I,J) =  0.0
               ENDIF
             ENDDO
-            IF (MASS(I,6) .GT. 0.0)                                 THEN
-              EXTS(I,6)     =  AODS(I,6) / MASS(I,6)
-            ENDIF
-C
 C----------------------------------------------------------------------C
 C     ANGSTROM PARAMETER, BASED ON 0.55 AND 0.865 UM,                  C
 C     2.20843 = - 1 / LOG (0.55 / 0.865)                               C

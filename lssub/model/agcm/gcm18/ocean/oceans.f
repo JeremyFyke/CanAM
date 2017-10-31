@@ -1,12 +1,12 @@
-      SUBROUTINE OCEANS (SNOROT,  GTROT,   ANROT,   TNROT, 
+      SUBROUTINE OCEANS (SNOROT,  GTROT,   ANROT,   TNROT,
      1                   RHONROT, BCSNROT, REFROT, EMISROT,
-     2                   CDMROT,  QGROT,   HFSROT,  QFSROT, 
+     2                   CDMROT,  QGROT,   HFSROT,  QFSROT, FNROT, 
      +                   SALBROT, CSALROT,
      3                   IWMOS,   JWMOS,
      4                   NMW,NL,NM,ILG,NBS,
-     5                   SNOGAT,  GTGAT,   ANGAT,   TNGAT, 
+     5                   SNOGAT,  GTGAT,   ANGAT,   TNGAT,
      6                   RHONGAT, BCSNGAT, REFGAT, EMISGAT,
-     7                   CDMGAT,  QGGAT,   HFSGAT,  QFSGAT, 
+     7                   CDMGAT,  QGGAT,   HFSGAT,  QFSGAT, FNGAT,
      +                   SALBGAT, CSALGAT)
 C
 C     * Jun 20, 2014 - M.Lazare. New version called by "sfcproc3"
@@ -52,14 +52,14 @@ C
      1      SALBGAT, CSALGAT
 
       REAL, DIMENSION(NL,NM) ::
-     1      SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,  
+     1      SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,
      2      BCSNROT, REFROT,  EMISROT,
-     3      CDMROT,  QGROT,   HFSROT,  QFSROT
+     3      CDMROT,  QGROT,   HFSROT,  QFSROT,  FNROT
 
       REAL, DIMENSION(ILG)   ::
-     1      SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT,  
+     1      SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT,
      2      BCSNGAT, REFGAT,  EMISGAT,
-     3      CDMGAT,  QGGAT,   HFSGAT,  QFSGAT
+     3      CDMGAT,  QGGAT,   HFSGAT,  QFSGAT,  FNGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -78,6 +78,7 @@ C----------------------------------------------------------------------
           QGROT  (IWMOS(K),JWMOS(K))=QGGAT  (K)
           HFSROT (IWMOS(K),JWMOS(K))=HFSGAT (K)
           QFSROT (IWMOS(K),JWMOS(K))=QFSGAT (K)
+          FNROT  (IWMOS(K),JWMOS(K))=FNGAT  (K)
   100 CONTINUE
 C
       DO 200 L=1,NBS

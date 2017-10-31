@@ -1,7 +1,9 @@
 %DECK PSIZES_19
       MODULE PSIZES_19
 C=======================================================================
-C     * Mar 04,2016 - M.Lazare.    New version for gcm19:
+C     * Aug 11,2017 - M.Lazare.    Add size definitions for CSLM.
+C     * Aug 07,2017 - M.Lazare.    Initial GIT version.
+C     * Mar 04,2016 - M.Lazare.    New working version for gcm19:
 C     *                            - Add sizes related to ICTEM+1.
 C     *                            - LON replaced by LONP.
 C     * Feb 12,2015 - M.Lazare.    Previous version for gcm18:
@@ -85,6 +87,10 @@ C
 
       INTEGER, DIMENSION(4), PARAMETER :: NOL2PFTS = (/ 2, 3, 2, 2 /)
       INTEGER, PARAMETER :: L2MAX = 3
+C
+C     * maximum number of lake levels in CSLM.
+C
+      INTEGER, PARAMETER :: NLKLM = 200, IGL=1
 
 C.....Ozone
 

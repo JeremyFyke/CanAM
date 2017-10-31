@@ -16,6 +16,12 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 12/2017 - M.Lazare.    - Pass new FNROT to SFCPROC2.
+C     *                            - Add lakes stuff.
+C     *                            - Modification to ice fraction
+C     *                              passed to DRYDEP6.
+C     *                            - Calculation of FWATROW modified
+C     *                              to account for lakes.
 C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Feb 14/2015 - M.Lazare/    New version for gcm18:
 C     *               K.Vonsalzen/ - Uses new PSIZES_18 and calls revised
@@ -656,13 +662,13 @@ C
      C                                       GUSTROL,CHTOP,PMSL,DUMMY2, 
      D                                       RAINLS,RAINDC,RAINSC,
      E                                       RAIN,SNOW,DEPBROL,     
-     F                                       ZNROL,SMLT,
+     F                                       ZNROL,SMLT,TICN,GTROWI,
      G                                       FC,FG,FCS,FGS,FWATROW
       REAL,   DIMENSION(ILG,IM)           :: CDMROT,QGROT,HFSROT,QFSROT
 C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
-      COMMON /ISTIND  / IOWAT, IOSIC
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
@@ -1002,12 +1008,11 @@ C
       IMAM=0
 #endif
 C==================================================================
-C     * CALCULATE FRACTION OF WATER AS RESIDUAL OF FLND AND FLAK.
+C     * CALCULATE FRACTION OF WATER AS RESIDUAL.
 C
       DO IL=IL1,IL2
-        FWATROW(IL)=1.-FLNDROW(IL)-FLAKROW(IL)
-        IF(FLNDROW(IL).EQ.0. .AND. FLAKROW(IL).EQ.0.) FWATROW(IL)=1.
-        IF(FLNDROW(IL).EQ.1. .OR.  FLAKROW(IL).EQ.1.) FWATROW(IL)=0.
+        FWATROW(IL)=1.-FLNDROW(IL)-FLKRROW(IL)-FLKUROW(IL)
+        FWATROW(IL)=MIN(1.,MAX(0.,FWATROW(IL)))
       ENDDO
 C=======================================================================
 C     * AVERAGE OVER MOSAIC TO GET WORK ARRAYS NEEDED FOR PHYSICS.
@@ -2803,46 +2808,62 @@ C
       ENDDO
 C====================================================================
       CALL SFCPROC2( HFSROL, HFLROL, QFSROL,TFXROW,  QFXROW,
-     +               HFSROT, CDMROT, QGROT, QFSROT,
-     1                QGROW,    CDH,    CDM, EFROW,
-     2                   FC,     FG,    FCS,    FGS,
-     3              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
-     4              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
-     5                GTROT, SNOROT,  ANROT,RHONROT,
-     6                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
-     7               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
-     8              FLNDROW,FLAKROW,FWATROW,
-     9             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-     A                 ZSNM, DZGROW,PORGROW,FCAPROW,
-     B                GTROL, SICROL,SICNROL,
-     C                GTROM, SICROM,SICNROM,
-     D              BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     E              QFSLROW,BWGIROL,BWGOROL,BWGROW,
-     +              ROFROL, ROFROW, ROFOROL,ROFOROW,
-     +              SLIMROL,SLIMRsh,SLIMRlh,
-     F              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
-     G              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
-     H               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
-     I              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     J               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
-     K              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
-     L              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
-     M              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  
-     N              FCANROT,ALVCROT,ALICROT,LNZ0ROT,LAMXROT,LAMNROT,
-     O              CMASROT,ROOTROT,SANDROT,CLAYROT,ORGMROT,
-     P              DLZWROT,PORGROT, THRROT, THMROT,  BIROT,PSISROT,
-     Q              GRKSROT,THRAROT,HCPSROT, TCSROT,THFCROT,PSIWROT,
-     R              THLWROT,SOCIROT,ZBTWROT,ISNDROT,IGDRROT,
-     S              THROW (1,LEV), UREF  (1,ILEV), VREF (1,ILEV),
-     T                 ZSPD,GUSTROL,CO2ROW,DLONROW, 
-     U              BSFRAC,SMFRAC,GTROWL,SNOROWL,FNROL,
-     V               ZSPDSO,ZSPDSBS,GTROWBS,USTARBS,CDML,CDMNL,
+     1               HFSROT, CDMROT, QGROT, QFSROT,
+     2                QGROW,    CDH,    CDM, EFROW,
+     3                   FC,     FG,    FCS,    FGS,
+     4              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
+     5              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
+     6                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
+     7                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
+     8               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
+     9              FLNDROW, FLKRROW, FLKUROW, FWATROW,
+     A              LRINROW, LRIMROW, LUINROW, LUIMROW, 
+     B              HLAKROW, LLAKROW, BLAKROW, 
+     C              LDMXROW, LZICROW,
+#if defined (cslm)
+     +              DELUROW, DTMPROW, EXPWROW, GREDROW,
+     +              NLKLROW, RHOMROW, T0LKROW, TKELROW,
+     +              TLAKROW,
+     +              FLGLROW, FNLROW,  FSGLROW,
+     +              HFCLROW, HFLLROW, HFSLROW, HMFLROW,
+     +              PILROW,  QFLROW,
+#endif
+#if defined (flake)
+     +              LSHPROW, LTICROW, LTSNROW,
+     +              LTAVROW, LTWBROW, LTMXROW,
+     +              LZSNROW, 
+#endif
+     D             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
+     E                 ZSNM, DZGROW,PORGROW,FCAPROW,
+     F                GTROL, SICROL,SICNROL,
+     G                GTROM, SICROM,SICNROM,
+     H              BEGLROW,BEGIROL,BEGOROL,BEGROW,
+     I              QFSLROW,BWGIROL,BWGOROL,BWGROW,
+     J              ROFROL, ROFROW, ROFOROL,ROFOROW,
+     K              SLIMROL,SLIMRsh,SLIMRlh,
+     L              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
+     M              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
+     N               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
+     O              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
+     P               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
+     Q              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
+     R              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
+     S              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  
+     T              FCANROT,ALVCROT,ALICROT,LNZ0ROT,LAMXROT,LAMNROT,
+     U              CMASROT,ROOTROT,SANDROT,CLAYROT,ORGMROT,
+     V              DLZWROT,PORGROT, THRROT, THMROT,  BIROT,PSISROT,
+     W              GRKSROT,THRAROT,HCPSROT, TCSROT,THFCROT,PSIWROT,
+     X              THLWROT,SOCIROT,ZBTWROT,ISNDROT,IGDRROT,
+     Y              THROW (1,LEV), UREF  (1,ILEV), VREF (1,ILEV),
+     Z                 ZSPD,GUSTROL,CO2ROW,DLONROW, 
+     +              BSFRAC,SMFRAC,GTROWL,SNOROWL,FNROL,
+     +               ZSPDSO,ZSPDSBS,GTROWBS,USTARBS,CDML,CDMNL,
      +               FCANROW,LNZ0ROW,
-     W                TSROW,QSROW,  ZREF,ZREF,
-     X               PREROW,   RAIN,   SNOW,DPTHROT, DRNROT,
-     Y              TBASROT,  FNROW,PCPNROW, SMLT,
+     +                TSROW,QSROW,  ZREF,ZREF,
+     +               PREROW,   RAIN,   SNOW,DPTHROT, DRNROT,
+     +              TBASROT,  FNROW,PCPNROW, SMLT,
      +               FSFROL, FDLROL, FSDROL, FSVROL, FSIROL,
-     Z               CSDROL, CSFROL, FSGROL, FLGROL,
+     +               CSDROL, CSFROL, FSGROL, FLGROL,
      +               FSFROT, FDLROT, FSDROT, FSVROT, FSIROT,
      +               CSDROT, CSFROT, FSGROT, FLGROT,
      +               FVGROW, FVNROW,SKYGROW,SKYNROW,HSEAROL,
@@ -2984,10 +3005,36 @@ C
      1             IBCO,IBCY,IOCO,IOCY,ISSC,IDUC,
      2             ILG,IL1,IL2,ILEV,LEV,NTRAC,DTADV               )
 #endif
+C
+C     *  Total ice concentration and average gt over ice now passed in
+C     *  to DRYDEP6.
+C
+      DO I=IL1,IL2
+        TICN(I)=0.
+        GTROWI(I)=273.16  ! dummy value not use in drydep6.      
+        IF(FLNDROW(I).LT.1.)                                     THEN
+          RNUM = FAREROT(I,IOSIC)*GTROT(I,IOSIC)
+          RDEN = FAREROT(I,IOSIC)
+          IF(IULAK.GT.0)                  THEN
+            RNUM = RNUM + FAREROT(I,IULAK)*LUINROW(I)*GTROT(I,IULAK)
+            RDEN = RDEN + FAREROT(I,IULAK)*LUINROW(I)
+          ENDIF
+          IF(IRLIC.GT.0)                  THEN
+            RNUM = RNUM + FAREROT(I,IRLIC)*GTROT(I,IRLIC)
+            RDEN = RDEN + FAREROT(I,IRLIC)
+          ENDIF
+          TICN(I)=RDEN/(1.-FLNDROW(I))   
+C                            
+          IF(RDEN.GT.0.)                  THEN 
+            GTROWI(I)=RNUM/RDEN
+          ENDIF
+        ENDIF
+      ENDDO
+C
       CALL DRYDEP6(XROW,
-     1             FLNDROW,GTROWL,GTROT(1,IOSIC),
+     1             FLNDROW,GTROWL,GTROWI,
      2             PRESSG,DSHJ,THROW(1,2),
-     3             SHJ,SICNROW,SNOROWL,ZSOI,QROW(1,2),ZSNM,
+     3             SHJ,TICN,SNOROWL,ZSOI,QROW(1,2),ZSNM,
      4             ZFOR,DEPBROL,DD4ROW,DD6ROW,
      5             DDDROW,DDBROW,DDOROW,DDSROW,
      6             SAVERAD,ISVCHEM,

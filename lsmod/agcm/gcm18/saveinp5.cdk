@@ -1,5 +1,9 @@
 %COMDECK SAVEINP5 
 C
+C     * Aug 10/2017 - M.Lazare.    - FLAK->{FLKR,FLKU}.
+C     *                            - LICN->GICN.     
+C     *                            - Add lakes arrays.              
+C     * Aug 07/2017 - M.Lazare.    Initial Git verison. 
 C     * Feb 04/2014 - M.Lazare.    New version for gcm18:
 C     *                            - Added FLND,FLAK,LICN to invariant section.
 C     * Jul 10/2013 - M.Lazare/    PREVIOUS VERSION SAVEINP4 FOR GCM17:
@@ -81,12 +85,24 @@ C
      1                 NC4TO8("MASK"),1,GLL,WRKS)
           CALL PUTGGB3(DPTHPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("DPTH"),1,GLL,WRKS)
-          CALL PUTGGB3(FLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("FLAK"),1,GLL,WRKS)
+          CALL PUTGGB3(FLKRPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("FLKR"),1,GLL,WRKS)
+          CALL PUTGGB3(FLKUPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("FLKU"),1,GLL,WRKS)
+          CALL PUTGGB3(BLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("BLAK"),1,GLL,WRKS)
+          CALL PUTGGB3(HLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("HLAK"),1,GLL,WRKS)
+          CALL PUTGGB3(LLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("LLAK"),1,GLL,WRKS)
+#if defined (cslm)
+          CALL PUTGGB3(NLKLPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("NLAK"),1,GLL,WRKS)
+#endif
           CALL PUTGGB3(FLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("FLND"),1,GLL,WRKS)
-          CALL PUTGGB3(LICNPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("LICN"),1,GLL,WRKS)
+          CALL PUTGGB3(GICNPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+     1                 NC4TO8("GICN"),1,GLL,WRKS)
       ENDIF
 C
 C     * SAVE SPECTRAL FIELDS EVERY ISSP TIMESTEPS.

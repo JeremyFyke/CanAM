@@ -1,7 +1,7 @@
       SUBROUTINE GRALB(ALVSG,ALIRG,ALVSGC,ALIRGC,
      1                 ALGWV,ALGWN,ALGDV,ALGDN,
      2                 THLIQ,FSNOW,ALVSU,ALIRU,FCMXU,
-     3                 AGVDAT,AGIDAT,ISAND,
+     3                 AGVDAT,AGIDAT,FG,ISAND,
      4                 ILG,IG,IL1,IL2,JL,IALG)
 C
 C     * FEB 09/15 - D.VERSEGHY. New version for gcm18 and class 3.6:
@@ -62,7 +62,7 @@ C
       REAL THLIQ (ILG,IG)
       REAL ALGWV (ILG),   ALGWN(ILG),  ALGDV(ILG),  ALGDN(ILG),
      2     FSNOW (ILG),   ALVSU (ILG),   ALIRU (ILG),   FCMXU (ILG),
-     1     AGVDAT(ILG),   AGIDAT(ILG)
+     3     AGVDAT(ILG),   AGIDAT(ILG),   FG    (ILG)
 C
       INTEGER    ISAND  (ILG,IG)
 C
@@ -80,7 +80,7 @@ C---------------------------------------------------------------------
       DO 100 I=IL1,IL2
          IF(IALG.EQ.0)                                          THEN
             IF(ISAND(I,1).GE.0)                          THEN
-                FURB=FCMXU(I)
+                FURB=FCMXU(I)*(1.0-FSNOW(I))
                 IF(THLIQ(I,1).GE.0.26) THEN
                    ALVSG(I)=ALGWV(I)
                    ALIRG(I)=ALGWN(I)
@@ -94,16 +94,18 @@ C---------------------------------------------------------------------
      1                    ALGDN(I)-5.50*(ALGWN(I)-ALGDN(I))
                 ENDIF
 C
-                ALVSG(I)=(1.0-FURB)*ALVSG(I)+FURB*ALVSU(I)
-                ALIRG(I)=(1.0-FURB)*ALIRG(I)+FURB*ALIRU(I)
+                IF(FG(I).GT.0.001)                          THEN
+                  ALVSG(I)=((FG(I)-FURB)*ALVSG(I)+FURB*ALVSU(I))/FG(I)
+                  ALIRG(I)=((FG(I)-FURB)*ALIRG(I)+FURB*ALIRU(I))/FG(I)
+                ENDIF
                 IF(ALVSG(I).GT.1.0.OR.ALVSG(I).LT.0.0) IPTBAD=I
                 IF(ALIRG(I).GT.1.0.OR.ALIRG(I).LT.0.0) IPTBAD=I
             ELSE IF(ISAND(I,1).EQ.-4)                    THEN
                 ALVSG(I)=ALVSI
                 ALIRG(I)=ALIRI
             ELSE IF(ISAND(I,1).EQ.-3)                    THEN
-                ALVSG(I)=2.0*ALBRCK/3.0                                                        
-                ALIRG(I)=2.0*ALVSG(I)                                                             
+                ALVSG(I)=ALGDV(I)
+                ALIRG(I)=ALGDN(I)
             ELSE IF(ISAND(I,1).EQ.-2)                    THEN
                 ALVSG(I)=ALVSO
                 ALIRG(I)=ALIRO

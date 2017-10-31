@@ -1,5 +1,10 @@
 %COMDECK ZEROACC4 
-C     * Aug 07/2017 - M.Lazare.    New Git verison.
+C
+C     * Aug 10/2017 - M.Lazare.    {PHLPAK,PHSPAK,PHDPAK) are not
+C     *                            accumulated for now, so zeroing
+C     *                            removed.
+C     *                            Zero out CSLM lake accumulated fields.
+C     * Aug 07/2017 - M.Lazare.    Initial Git verison.
 C     * Feb 12/2015 - M.Lazare/    New version for gcm18:        
 C     *               K.Vonsalzen. - Remove initialization of SFAD and
 C     *                              some other PLA fields (not accumulated).
@@ -131,6 +136,18 @@ C
       CALL PKZEROS2(ROFSPAK,IJPAK,   1)
       CALL PKZEROS2(HMFGPAK,IJPAK,IGND)
       CALL PKZEROS2(ALTIPAK,IJPAK,ILEV)
+C
+#if defined (cslm)
+      FLGLPAK=0.
+      FNLPAK =0.
+      FSGLPAK=0.
+      HFCLPAK=0.
+      HFLLPAK=0.
+      HFSLPAK=0.
+      HMFLPAK=0.
+      PILPAK =0.
+      QFLPAK =0.
+#endif
 C
       DO N=1,NTRAC
         CALL PKZEROS2( XFSPAK(1,N)  ,IJPAK,   1)
@@ -297,9 +314,6 @@ C
       CALL PKZEROS2(WDSBPAK,IJPAK,   1)
       CALL PKZEROS2(WDSOPAK,IJPAK,   1)
       CALL PKZEROS2(WDSSPAK,IJPAK,   1)
-      CALL PKZEROS2( PHLPAK,IJPAK,ILEV)         
-      CALL PKZEROS2( PHSPAK,IJPAK,ILEV)         
-      CALL PKZEROS2( PHDPAK,IJPAK,ILEV)         
 #endif
 #endif
 

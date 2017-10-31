@@ -1,6 +1,11 @@
 %DECK GCM18 
       PROGRAM GCM18
-C     
+C
+C     * Aug 09/2017 - M.Lazare.   Changes for lakes:
+C     *                           - FLAK -> FLKU.
+C     *                           - Add local RFLNDPAK to pass to
+C     *                             coupler init for non-ocean fraction.
+C     * Aug 07/2017 - M.Lazare.   - Initial GIT version.     
 C     * Apr 18/2015 - M.Lazare.   Final version for gcm18:
 C     *                           - Bracket call to "truncflt" by "relax"
 C     *                             CPP directive.
@@ -416,7 +421,7 @@ C
 C
 C     * DIMENSIONS FOR RIVER ROUTING.
 C
-      REAL, DIMENSION(LONSL+1,NLAT) :: ROF,ROFO,FLND,FLAK
+      REAL, DIMENSION(LONSL+1,NLAT) :: ROF,ROFO,FLND,FLKU
       REAL, DIMENSION(LONSL,NLAT)   ::
      1                        SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,GC,
      2                        LAT1X,LAT2X,LAT3X,LAT4X,LAT5X,LAT6X,LAT7X,
@@ -618,8 +623,7 @@ C
 #endif
       COMMON /ITRIND/ ICO2
 C
-C
-      COMMON /ISTIND  / IOWAT, IOSIC
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TILES.
 C
@@ -1355,6 +1359,41 @@ C     * ("ITRPHS").
 C
       CALL TRINFO10(SREF,SPOW,ITRVAR,ITRAFLX,ITRINIT,QMIN,
      1              NTRACP,IAINDT) 
+C
+C     * CONSISTENCY CHECKS FOR LAKES.
+C
+C
+C     * THERE ARE NO LAKE TILES BUT ONE OF LAKE CPP DEFINITIONS IS
+C     * TURNED ON!
+C
+      IF(NTLK.EQ.0) THEN
+#if defined (cslm)
+        CALL XIT('GCM',-35)
+#endif
+#if defined (flake)
+        CALL XIT('GCM',-36)
+#endif
+      ENDIF
+C
+C     * THERE ARE LAKE TILES BUT NEITHER OF THE TWO LAKE CPP
+C     * DEFINITIONS IS ACTIVATED!
+C
+      IF(NTLK.NE.0) THEN
+#if (!defined cslm && !defined flake)
+        CALL XIT('GCM',-37)
+#endif
+      ENDIF
+C
+C     * THERE ARE LAKE TILES AND **BOTH* LAKE CP DEFINITIONS ARE
+C     * ACTIVATED!
+C
+      IF(NTLK.NE.0) THEN
+#if defined (cslm)
+#if defined (flake)
+        CALL XIT('GCM',-38)
+#endif
+#endif
+      ENDIF
 C
 C     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
 C
@@ -2256,14 +2295,16 @@ C     *              SPECTRAL FIELDS FROM NUSP.
      2                ESRTPAK,IJPAK,LON1,NLAT,GLL)
 #endif
           CALL GETGG14(NUGG,TGPAT,THLQPAT,THICPAT,SNOPAK,
-     1                 ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     2                 ALSWPAK,ALLWPAK,MASKPAK,PHISPAK,
-     3                 SANDPAT,CLAYPAT,ORGMPAT,DPTHPAT,DRNPAT,SOCIPAT,
-     4                 FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,
-     5                 LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
-     6                 FLAKPAK,LICNPAK,FLNDPAK,
-     7                 LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
-     8                 LON1,NLAT,IDAY,GLL)
+     1                 LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
+     2                 ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
+     3                 ALSWPAK,ALLWPAK,MASKPAK,PHISPAK,
+     4                 SANDPAT,CLAYPAT,ORGMPAT,DPTHPAT,DRNPAT,SOCIPAT,
+     5                 FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,
+     6                 LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
+     7                 HLAKPAK,LLAKPAK,BLAKPAK,
+     8                 FLKUPAK,FLKRPAK,GICNPAK,FLNDPAK,
+     9                 LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
+     A                 LON1,NLAT,IDAY,GLL)
 
           CALL GETDUE (NUGG,SPOTPAK,ST01PAK,ST02PAK,
      1                 ST03PAK,ST04PAK,ST06PAK,ST13PAK,
@@ -2492,9 +2533,6 @@ C
 C     * IF A COUPLED OCEAN IS USED, GET THE UPDATED FIELDS FROM THE
 C     * COUPLER. ALSO RESET MDAY FOR INTERPOLATION WITHIN AGCM.
 C
-      WHERE (MASKPAK.EQ.2.)
-        MASKPAK=0.
-      ENDWHERE
 #if defined (agcm_ctem)
 C
 C CTEM - INITIALIZE INTERCELLULAR CO2 CONCENTRATIONS TO ZERO
@@ -2524,8 +2562,9 @@ C
      1                        lonsl,nlat,pii,earth_radius)
 
       !--- Coupler related initialization
+      rflndpak=flndpak+flkupak+flkrpak
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
-     1     kount,kfinal,delt,maskpak,flndpak,earth_radius,
+     1     kount,kfinal,delt,maskpak,rflndpak,earth_radius,
      2     lon_coord,lat_coord,gauss_wgt,cell_area,
      3     with_biogeochem,with_agcm_river_routing)
 #endif
@@ -4104,28 +4143,8 @@ C
       CALL CTEM_MPI_PUTFLD(ROF, ROFPAL, LON1,ILAT,NLAT,GLL)
       CALL CTEM_MPI_PUTFLD(ROFO,ROFOPAL,LON1,ILAT,NLAT,GLL)
       CALL CTEM_MPI_PUTFLD(FLND,FLNDPAK,LON1,ILAT,NLAT,GLL)
-c     CALL CTEM_MPI_PUTFLD(FLAK,FLAKPAK,LON1,ILAT,NLAT,GLL)
+c     CALL CTEM_MPI_PUTFLD(FLKU,FLKUPAK,LON1,ILAT,NLAT,GLL)
 C-----------------------------------------------------------------------
-C     * ONLY for testing with NEMO/CICE2 until have included lakes,
-C     * at which time FLAK is obtained instead by line above!
-C
-C     * open the fractional lake file. only needs to be done once per job!
-C
-      if(icount.eq.1) then
-        lufl=newunit(70)
-        open(lufl,file='LAKEFILE',form='unformatted')
-        call getfld2(lufl,FLAK,-1,-1,nc4to8("LFRC"),-1,ibuf,ngll,ok)
-        if(.not.ok) then
-          call                                 xit('getlake',-1)
-        endif
-      endif
-c******************************
-c     * deke for now since no inland lakes!!!!
-c
-      flak=0.
-c******************************
-C-----------------------------------------------------------------------
-C
 C     * River Routing Scheme.
 C     * NOTE: Although LON1 is passed in, calculations only
 C     *       go from 1->LONSL, so must add cyclic longitude
@@ -4135,7 +4154,7 @@ C
         CALL RIVER_ROUTING(RIVOGRD,FOULGRD,RVELGRD,
      1                     YGWSGRD,YSWSGRD,YSWOGRD,
      2                     YSWIGRD,YDEPGRD,YGWOGRD,
-     3                     ROF,ROFO,FLND,FLAK,
+     3                     ROF,ROFO,FLND,FLKU,
      4                     SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
      5                     LAT1X,LON1X,LAT2X,LON2X,LAT3X,LON3X,
      6                     LAT4X,LON4X,LAT5X,LON5X,LAT6X,LON6X,

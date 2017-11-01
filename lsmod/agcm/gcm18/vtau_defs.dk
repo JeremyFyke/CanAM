@@ -1,0 +1,22 @@
+%deck VTAU_DEFS
+      MODULE VTAU_DEFS
+
+      !--- Jason Cole  ...22 Dec 2016
+
+      !-------------------------------------------------------------
+      !--- Set up namelists for stratospheric aerosol run-time options
+      !-------------------------------------------------------------
+
+      !--- Flag to indicate how values are to be interpolated
+      !--- This corresponds to parmsub parameter "vtau_scn_mode"
+      !--- which has the following meaning:
+      !---         =   -1     continuously update stratospheric aerosols form data in the file "vtau"
+      !---         =  YYYYMM  use a constant value from YYYY/MM in the file "vtau"
+      !---         = -YYYYMM  use an annual cycle from year abs(YYYYMM)/100 in the file "vtau"
+      integer :: vtau_scn_mode=-1
+
+      !--- namelist used to read in parmsub parameters
+      !--- This namelist is read in init_ozone_scenario
+      namelist /vtau_config/ vtau_scn_mode
+
+      END MODULE VTAU_DEFS

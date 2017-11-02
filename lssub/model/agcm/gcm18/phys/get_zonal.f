@@ -88,7 +88,8 @@ C
 
 !---------------------------------------------------------------------
 ! This subroutine reads in a zonal variable for a given timestep and
-! "packs" it into a 3D array.
+! "packs" it into an array.  The array can be zonal or full 3D depending
+! on the array sizes passed into the routine.
 !---------------------------------------------------------------------
 
 

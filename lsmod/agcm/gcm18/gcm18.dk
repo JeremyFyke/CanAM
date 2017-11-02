@@ -1500,6 +1500,7 @@ C
       LEV      = ILEV+1
       LTBS     = ILEV-LEVS
       IJPAK    = LONSL*ILAT+1
+      IJPAKZ   = LONSZ*ILAT+1
       DJPAK    = LONSLD*ILATD+1
       NLATHD   = NLATD/2
 C
@@ -2063,9 +2064,9 @@ C
      &                                 IDAY,
      &                                 ILAT,
      &                                 NUVT,
-     &                                 IJPAK,
+     &                                 IJPAKZ,
      &                                 NLAT,
-     &                                 LONSL,
+     &                                 LONSZ,
      &                                 LEVSA,
      &                                 NBS,
      &                                 NBL)
@@ -3709,6 +3710,10 @@ C
         JOFF=(J-1)*NLATJ
         IL1=1
         IL2=LONP
+        IOFFZ=(J-1)*LONSZ
+        JOFFZ=(J-1)*NLATJ
+        IL1Z=1
+        IL2Z=LONSZ
 #if defined use_cosp
       CALL ALLOCATE_COSP_ACC_ARRAYS(ILG,ILEV,NXLOC,
      1                              NCERES,MISR_N_CTH,
@@ -3717,7 +3722,7 @@ C
       CALL ALLOCATE_COSP_SWATH_ACC_ARRAYS(ILG,ILEV,NXLOC,NCERES)
 #endif
 
-        CALL CORE18P (J, IOFF,     JOFF,
+        CALL CORE18P (J, IOFF,     JOFF, IOFFZ, JOFFZ,
 %IF DEF,MPI
      1 FOUR1PJ,   NLEVI,
 %ENDIF
@@ -3727,7 +3732,7 @@ C
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
  
-     4     IL1,    IL2,     LEV,
+     4     IL1,    IL2,     IL1Z, IL2Z, LEV,
      5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
      X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR, 

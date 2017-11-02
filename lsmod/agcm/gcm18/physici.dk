@@ -12,11 +12,13 @@
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
      A    NUPS, KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
-     C     LEV,    IL1,    IL2, JLATPR,
+     C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      D   ITRAC,ITRAFLX, 
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Nov 01/2017 - J. Cole.     - Add code to support CMIP6 stratospheric 
+C     *                              aerosols.
 C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Feb 14/2015 - M.Lazare/    New version for gcm18:
 C     *               K.Vonsalzen/ - Uses new PSIZES_18 and calls revised
@@ -592,8 +594,8 @@ C
 C     * ARRAYS NEEDED TO HANDLE STRATOSPHERIC AEROSOLS.
 C
 #if defined(explvol)
-      REAL, DIMENSION(ILG,ILEV,NBS) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
-      REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA
+      REAL, DIMENSION(ILGZ,ILEV,NBS) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
+      REAL, DIMENSION(ILGZ,ILEV,NBL) :: LW_ABS_SA
 #else
       REAL, DIMENSION(1,1,1) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
       REAL, DIMENSION(1,1,1) :: LW_ABS_SA
@@ -1084,9 +1086,9 @@ C
      &                                   W055_EXT_SA_ROL,
      &                                   W110_EXT_SA_ROL,
      &                                   PRESSURE_SA_ROL,
-     &                                   ILG,
-     &                                   IL1,
-     &                                   IL2,
+     &                                   ILGZ,
+     &                                   IL1Z,
+     &                                   IL2Z,
      &                                   LEVSA,
      &                                   NBS,
      &                                   NBL,
@@ -1938,9 +1940,9 @@ C
      &                                   DZ,
      &                                   TROPROW,
      &                                   PRESSG,
-     &                                   ILG,
-     &                                   IL1,
-     &                                   IL2,
+     &                                   ILGZ,
+     &                                   IL1Z,
+     &                                   IL2Z,
      &                                   LEV,
      &                                   ILEV,
      &                                   LEVSA,
@@ -2212,7 +2214,8 @@ C
      V              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      W              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
      X              COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
-     Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
+     Y              LCSW, LCLW, IL1, IL2, ILG, IL1Z, IL2Z, ILGZ,
+     +              ILEV, LEV, NXLOC, IM,
      Z              SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
      +              MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
 C

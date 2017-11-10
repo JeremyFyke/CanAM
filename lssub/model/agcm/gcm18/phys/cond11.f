@@ -344,8 +344,8 @@ C
         I2NDIE=1
         COAUT=3.
         FACAUT=1.3E+09/1.08E+10
-        FACACC=12.
-        UICEFAC=4800.
+        FACACC=11.
+        UICEFAC=4200.
       ELSE
         I2NDIE=1
         COAUT=3.

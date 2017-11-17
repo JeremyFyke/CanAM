@@ -16,6 +16,12 @@
      F                   IALS, NBS, ISNOALB, IGL, NCOUNT              )
 C
 C=======================================================================
+C     * NOV 09/17 - M.LAZARE.   DEFINE DUMMY ARRAY "ZPONDL", INITIALIZE
+C     *                         IT TO ZERO AND PASS TO TSOLVE IN
+C     *                         APPROPRIATE PLACE.
+C     *                         THIS IS TO SUPPORT COMPATABILITY WITH
+C     *                         THE CHANGES ON THE LAND SIDE FOR INCLUDING
+C     *                         PONDING.                    
 C     * JAN 21/17 - D.VERSEGHY. INCLUDE EFFECTS OF SNOW ICE PRODUCTION
 C     *                         IN ROFN AND HTCS DIAGNOSTICS.
 C     * DEC 19/16 - M.LAZARE/   - DEFINE INTERNAL VARIABLES {THLIQ,THLMIN,DELZW}
@@ -102,7 +108,7 @@ C
       REAL,DIMENSION(ILG) :: Q0,DISS,BFLX,FQU,FSHEAR,FENTRA,TRAN,
      1                       CQ1A, CQ1B, CQ2A, CQ2B, CQ3A, CQ3B,
      2                       CQ1BI, CQ2BI, CQ3BI, FICE, CDHL, CDML,
-     3                       HRPCPL,HSPCPL,HCONV
+     3                       HRPCPL,HSPCPL,HCONV,ZPONDL
       REAL,DIMENSION(ILG) :: TCMIX, VA, QSWIN, G0, F0, USTAR, LKICEH0
       REAL,DIMENSION(NLAKMAX) :: TLAK0
 C
@@ -221,6 +227,7 @@ C-----------------------------------------------------------------------
 C     * ICE COVER AND SNOW PARAMETERS AT BEGINNING OF TIMESTEP
 C---------------------------------------
       DO 120 I=IL1,IL2
+          ZPONDL(I)=0.0
           LKICEH0(I)=LKICEH(I)
           ICELIM=LLAK(I)*1.0E-5        
           FICE(I)=MIN(ICELIM,LKICEH(I))/ICELIM    !Cmdm
@@ -360,7 +367,7 @@ C
      5            ALVSSN,ALIRSN,CRIBS,CPHCHS,CEVAP,TVIRTA,          
      6            ZOSCLH,ZOSCLM,ZRSLFH,ZRSLFM,ZOH,ZOM,FCOR,       
      7            GCONSTS,GCOEFFS,TSTART,PCP,TRSNOWG,FSSB,ALSNO,   
-     +            THLIQ,THLMIN,DELZW,RHOSNO,ZSNOW,
+     +            THLIQ,THLMIN,DELZW,RHOSNO,ZSNOW,ZPONDL,
      8            IWATER,IEVAP,ITERCT,ISAND,                      
      9            ISLFD,ITG,ILG,IGL,IL1,IL2,JL,NBS,ISNOALB,        
      A            TSTEP,TVIRTS,EVBETA,Q0SAT,RESID,                

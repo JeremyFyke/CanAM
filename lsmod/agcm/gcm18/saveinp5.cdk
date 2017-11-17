@@ -1,5 +1,7 @@
 %COMDECK SAVEINP5 
 C
+C     * Nov 08/2017 - M.Lazare.    Add CMPLX intinsic specification for "TRAC"
+C     *                            ICO2 redefinition for specified CO2.
 C     * Aug 10/2017 - M.Lazare.    - FLAK->{FLKR,FLKU}.
 C     *                            - LICN->GICN.     
 C     *                            - Add lakes arrays.              
@@ -142,11 +144,11 @@ $CSP$         ENDIF
 $CSP$         DO L=1,ILEV
 $CSP$           DO I=1,LA
 $CSP$             MNK = (L-1)*LA+I
-$CSP$             TRAC(MNK,NA) = (REAL_REST,0.)
+$CSP$             TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
 $CSP$           ENDDO
 $CSP$           IF(MYNODE.EQ.0)                                    THEN
 $CSP$             MNK = (L-1)*LA+1
-$CSP$             TRAC(MNK,NA) = (REAL_ZERO,0.)
+$CSP$             TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
 $CSP$           ENDIF 
 $CSP$         ENDDO
 $CSP$       ENDIF           

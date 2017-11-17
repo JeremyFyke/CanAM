@@ -17,6 +17,7 @@ $CSN$9   INDXNA,   TNAP,   TNAM,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
 C     * Aug 12/2017 - M.Lazare.    - Add FNPAT.
 C     *                            - Add lakes fields.
 C     *                            - WSNOPAT dimension changed from
@@ -531,14 +532,6 @@ C         *************************************************************
 
           IBUF(3) = NC4TO8("  AN")
           CALL RPKPHS4(LU,  ANPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LSWT,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("  FN")
-          CALL RPKPHS4(LU,  FNPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,
      1                 LSWT,GLL,OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -4599,10 +4592,6 @@ C         *************************************************************
 
           IBUF(3) = NC4TO8("  AN")
           CALL WPKPHS4(LU,  ANPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LSWT)
-
-          IBUF(3) = NC4TO8("  FN")
-          CALL WPKPHS4(LU,  FNPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,
      1                 LEV,LSWT)
 
           IBUF(3) = NC4TO8(" SNO")

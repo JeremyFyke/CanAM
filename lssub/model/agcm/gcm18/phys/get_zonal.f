@@ -88,10 +88,9 @@ C
 
 !---------------------------------------------------------------------
 ! This subroutine reads in a zonal variable for a given timestep and
-! "packs" it into an array.  The array can be zonal or full 3D depending
-! on the array sizes passed into the routine.
+! "reorders" it into an array used by the AGCM.  The array is a zonal,
+! i.e., latitude and height/pressure.
 !---------------------------------------------------------------------
-
 
 !
 !     * Allocate the array needed to read in the data.
@@ -136,7 +135,7 @@ C
          nl=0
 
 !
-!       * CREATE 3-D PACKED FIELDS.
+!       * CREATE REORDERED FIELDS.
 !
          DO j=1,nlatq
            

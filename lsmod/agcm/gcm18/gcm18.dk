@@ -2785,9 +2785,9 @@ C
      &                                 IDAY,
      &                                 ILAT,
      &                                 NUVT,
-     &                                 IJPAK,
+     &                                 IJPAKZ,
      &                                 NLAT,
-     &                                 LONSL,
+     &                                 LONSZ,
      &                                 LEVSA,
      &                                 NBS,
      &                                 NBL)

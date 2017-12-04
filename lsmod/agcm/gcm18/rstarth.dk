@@ -3383,6 +3383,11 @@ C
              !--- and IVTAU=2 are missing and the fields 
              !--- created in Section 0 of the model are used!
            ELSE
+
+! Read zonal fields
+            CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
+     1                  KHEM,0)
+
             DO IB = 1, NBS
 
              WRITE(VNAM,'(A3,I1)') "SWE",IB
@@ -3460,6 +3465,26 @@ C
               IBUFBAD=IBUF(3)
               GO TO 500
             ENDIF
+            
+            IBUF(3) = NC4TO8("PRSP")
+            CALL RPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                                                  LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+            IBUF(3) = NC4TO8("PRSL")
+            CALL RPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                                                  LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+! Read grid fields
+            CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,
+     1                  KHEM,0)
 
             IBUF(3) = NC4TO8("TROP")
             CALL RPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
@@ -3477,21 +3502,6 @@ C
               GO TO 500
             ENDIF
 
-            IBUF(3) = NC4TO8("PRSP")
-            CALL RPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
-
-            IBUF(3) = NC4TO8("PRSL")
-            CALL RPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
            END IF ! JBUF
           ENDIF ! IVTAU
 #endif
@@ -5727,6 +5737,10 @@ C
 
       ELSEIF(IVTAU .EQ. 2) THEN ! ETHZ data
 
+! Write zonal fields
+          CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
+     1                KHEM,0)
+
          DO IB = 1, NBS
 
             WRITE(VNAM,'(A3,I1)') "SWE",IB
@@ -5734,14 +5748,29 @@ C
             CALL WPKPHS4(LU,SW_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   ILEV,LEV,LSA)
 
+            WRITE(VNAM,'(A3,I1)') "SLE",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   ILEV,LEV,LSA)
+
             WRITE(VNAM,'(A3,I1)') "SWS",IB
             IBUF(3) =  NC4TO8(VNAM)
             CALL WPKPHS4(LU,SW_SSA_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "SLS",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_SSA_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   ILEV,LEV,LSA)
 	    
             WRITE(VNAM,'(A3,I1)') "SWG",IB
             IBUF(3) =  NC4TO8(VNAM)
             CALL WPKPHS4(LU,SW_G_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "SLG",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_G_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   ILEV,LEV,LSA)
 	    
          END DO
@@ -5753,14 +5782,29 @@ C
             CALL WPKPHS4(LU,LW_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   ILEV,LEV,LSA)
 
+            WRITE(VNAM,'(A3,I1)') "LLE",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   ILEV,LEV,LSA)
+
             WRITE(VNAM,'(A3,I1)') "LWS",IB
             IBUF(3) =  NC4TO8(VNAM)
             CALL WPKPHS4(LU,LW_SSA_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "LLS",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_SSA_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   ILEV,LEV,LSA)
 	    
             WRITE(VNAM,'(A3,I1)') "LWG",IB
             IBUF(3) =  NC4TO8(VNAM)
             CALL WPKPHS4(LU,LW_G_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "LLG",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_G_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   ILEV,LEV,LSA)
 	    
          END DO
@@ -5769,15 +5813,17 @@ C
           CALL WPKPHS4(LU,W055_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
+          IBUF(3) = NC4TO8("WL55")
+          CALL WPKPHS4(LU,W055_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
+
           IBUF(3) = NC4TO8("W110")
           CALL WPKPHS4(LU,W110_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
-          IBUF(3) = NC4TO8("TROP")
-          CALL WPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("TROL")
-          CALL WPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)          
+          IBUF(3) = NC4TO8("WL11")
+          CALL WPKPHS4(LU,W110_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("PRSP")
           CALL WPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
@@ -5786,6 +5832,16 @@ C
           IBUF(3) = NC4TO8("PRSL")
           CALL WPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)          
+
+! Write grid fields
+          CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,
+     1                KHEM,0)
+
+          IBUF(3) = NC4TO8("TROP")
+          CALL WPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("TROL")
+          CALL WPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)          
 
       END IF ! IVTAU
 

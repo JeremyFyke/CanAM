@@ -3382,6 +3382,22 @@ C
              !--- all fields associated with "%df explvol"
              !--- and IVTAU=2 are missing and the fields 
              !--- created in Section 0 of the model are used!
+             
+             ! To avoid problems set the "pak" arrays to the "pal" arrays.
+
+                SW_EXT_SA_PAK(:,:,:) = SW_EXT_SA_PAL(:,:,:)
+                SW_SSA_SA_PAK(:,:,:) = SW_SSA_SA_PAL(:,:,:)
+                SW_G_SA_PAK(:,:,:)   = SW_G_SA_PAL(:,:,:)
+
+                LW_EXT_SA_PAK(:,:,:) = LW_EXT_SA_PAL(:,:,:)
+                LW_SSA_SA_PAK(:,:,:) = LW_SSA_SA_PAL(:,:,:)
+                LW_G_SA_PAK(:,:,:)   = LW_G_SA_PAL(:,:,:)
+
+                W055_EXT_SA_PAK(:,:) = W055_EXT_SA_PAL(:,:)
+                W110_EXT_SA_PAK(:,:) = W110_EXT_SA_PAL(:,:)
+                PRESSURE_SA_PAK(:,:) = PRESSURE_SA_PAL(:,:)
+
+                TROPPAK(:,:)         = TROPPAL(:,:)
            ELSE
 
 ! Read zonal fields

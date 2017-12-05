@@ -17,6 +17,9 @@
      &                                      dz,
      &                                      trop_pres,
      &                                      pres_sfc,
+     &                                      ilgz,
+     &                                      il1z,
+     &                                      il2z,
      &                                      ilg,
      &                                      il1,
      &                                      il2,
@@ -59,6 +62,9 @@ C     GO FROM BOTTOM TO TOP.
 ! INPUT
 
       INTEGER, INTENT(IN) :: 
+     & ilgz,
+     & il1z,
+     & il2z,
      & ilg,
      & il1,
      & il2,
@@ -69,19 +75,19 @@ C     GO FROM BOTTOM TO TOP.
      & nbl
 
       REAL, INTENT(IN) ::
-     & sw_ext_sa_in(ilg,nlev_sa,nbs), ! (1/km)
-     & sw_ssa_sa_in(ilg,nlev_sa,nbs), ! (unitless)
-     & sw_g_sa_in(ilg,nlev_sa,nbs),   ! (unitless)
-     & lw_ext_sa_in(ilg,nlev_sa,nbl), ! (1/km)
-     & lw_ssa_sa_in(ilg,nlev_sa,nbl), ! (unitless)
-     & w055_ext_sa_in(ilg,nlev_sa),   ! (1/km)
-     & w110_ext_sa_in(ilg,nlev_sa),   ! (1/km)
-     & pres_sa_in(ilg,nlev_sa),       ! (Pa)
-     & trop_pres(ilg),                ! (hPa)
-     & shtj(ilg,nlev_gcm),            ! (unitless)
-     & shj(ilg,nlay_gcm),             ! (unitless)
-     & pres_sfc(ilg),                 ! (hPa)
-     & dz(ilg,nlay_gcm)               ! (meters)
+     & sw_ext_sa_in(ilgz,nlev_sa,nbs), ! (1/km)
+     & sw_ssa_sa_in(ilgz,nlev_sa,nbs), ! (unitless)
+     & sw_g_sa_in(ilgz,nlev_sa,nbs),   ! (unitless)
+     & lw_ext_sa_in(ilgz,nlev_sa,nbl), ! (1/km)
+     & lw_ssa_sa_in(ilgz,nlev_sa,nbl), ! (unitless)
+     & w055_ext_sa_in(ilgz,nlev_sa),   ! (1/km)
+     & w110_ext_sa_in(ilgz,nlev_sa),   ! (1/km)
+     & pres_sa_in(ilgz,nlev_sa),       ! (Pa)
+     & trop_pres(ilg),                 ! (hPa)
+     & shtj(ilg,nlev_gcm),             ! (unitless)
+     & shj(ilg,nlay_gcm),              ! (unitless)
+     & pres_sfc(ilg),                  ! (hPa)
+     & dz(ilg,nlay_gcm)                ! (meters)
 
 ! OUTPUT
       REAL, INTENT(OUT) ::
@@ -93,10 +99,12 @@ C     GO FROM BOTTOM TO TOP.
      & w110_vtau_sa_gcm(ilg)            ! (unitless)
 
 ! LOCAL
+
       INTEGER :: 
      & ilay_sa,
      & ilay_gcm,
      & ilev_gcm,
+     & ilz,
      & il,
      & ib,
      & ip,
@@ -162,13 +170,14 @@ C     GO FROM BOTTOM TO TOP.
          END DO ! il
       END DO ! ilay_gcm
       
-
 !
 ! Loop over the model levels and interpolate the stratospheric aerosols
 ! from the ETHZ levels to the GCM levels.  This is only done for levels
 ! that are above the tropopause.
 !
       
+      ilz = 1
+
       DO ilay_gcm = 1, nlay_gcm
          DO il = il1, il2
             IF (ilay_gcm .LT. lay_ind_trop(il)) THEN
@@ -184,39 +193,39 @@ C     GO FROM BOTTOM TO TOP.
 
                DO ilay_sa = 1, nlev_sa_m1
 
-                  IF (pres_sa_in(il,ilay_sa)   .GT. pres_lev1 .AND.
-     &                pres_sa_in(il,ilay_sa+1) .LT. pres_lev1) THEN
+                  IF (pres_sa_in(ilz,ilay_sa)   .GT. pres_lev1 .AND.
+     &                pres_sa_in(ilz,ilay_sa+1) .LT. pres_lev1) THEN
 
-                     w(2) = pres_sa_in(il,ilay_sa) - pres_lev1
-                     w(1) = pres_lev1 - pres_sa_in(il,ilay_sa+1)
+                     w(2) = pres_sa_in(ilz,ilay_sa) - pres_lev1
+                     w(1) = pres_lev1 - pres_sa_in(ilz,ilay_sa+1)
                      lp(1) = ilay_sa
                      lp(2) = ilay_sa+1
                      sum_wgt = SUM(w)
 
                      DO ip = 1, 2
                         sw_ext(:) = sw_ext(:)
-     &                            + sw_ext_sa_in(il,lp(ip),:)*w(ip)
+     &                            + sw_ext_sa_in(ilz,lp(ip),:)*w(ip)
                         
                         sw_ssa(:) = sw_ssa(:)
-     &                            + sw_ssa_sa_in(il,lp(ip),:)
-     &                             *sw_ext_sa_in(il,lp(ip),:)*w(ip)
+     &                            + sw_ssa_sa_in(ilz,lp(ip),:)
+     &                             *sw_ext_sa_in(ilz,lp(ip),:)*w(ip)
 
                         sw_g(:)   = sw_g(:)
-     &                            + sw_ssa_sa_in(il,lp(ip),:)
-     &                             *sw_ext_sa_in(il,lp(ip),:)
-     &                             *sw_g_sa_in(il,lp(ip),:)*w(ip)
+     &                            + sw_ssa_sa_in(ilz,lp(ip),:)
+     &                             *sw_ext_sa_in(ilz,lp(ip),:)
+     &                             *sw_g_sa_in(ilz,lp(ip),:)*w(ip)
 
                         lw_abs(:) = lw_abs(:)
-     &                            + lw_ext_sa_in(il,lp(ip),:)
-     &                             *(R_ONE-lw_ssa_sa_in(il,lp(ip),:))
+     &                            + lw_ext_sa_in(ilz,lp(ip),:)
+     &                             *(R_ONE-lw_ssa_sa_in(ilz,lp(ip),:))
      &                            *w(ip)
                         
                         w055_ext  = w055_ext
-     &                            + w055_ext_sa_in(il,lp(ip))*w(ip)
+     &                            + w055_ext_sa_in(ilz,lp(ip))*w(ip)
 
 
                         w110_ext  = w110_ext
-     &                            + w110_ext_sa_in(il,lp(ip))*w(ip)
+     &                            + w110_ext_sa_in(ilz,lp(ip))*w(ip)
 
                      END DO ! ip
                  END IF ! pres_sa_in
@@ -244,10 +253,10 @@ C     GO FROM BOTTOM TO TOP.
 !
                dz_loc = dz(il,ilay_gcm)*M2KM ! Layer thickness in km
 
-               w055_vtau_sa_gcm(il) = w055_vtau_sa_gcm(il)
+               w055_vtau_sa_gcm(il) = w055_vtau_sa_gcm(ilz)
      &                              + (w055_ext/sum_wgt)*dz_loc
 
-               w110_vtau_sa_gcm(il) = w110_vtau_sa_gcm(il)
+               w110_vtau_sa_gcm(il) = w110_vtau_sa_gcm(ilz)
      &                              + (w110_ext/sum_wgt)*dz_loc
                
             END IF ! trop

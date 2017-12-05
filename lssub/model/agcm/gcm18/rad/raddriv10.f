@@ -30,8 +30,7 @@
      O                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      +                    SALBT, CSALT, EM0T, GTT, FARET,
      Q                    COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
-     R                    LCSW, LCLW, IL1, IL2, ILG, IL1Z, IL2Z, ILGZ,
-     +                    LAY, LEV, NXLOC,
+     R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
      S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
      T                    MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
 C
@@ -204,8 +203,8 @@ C
       REAL, DIMENSION(ILG)           :: PRESSG, GT, O3TOP, RMU, EM0,
      1                                  CLDT, RADJ
       REAL, DIMENSION(ILG)           :: VTAU,TROP
-      REAL, DIMENSION(ILGZ,LAY,NBS)  :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
-      REAL, DIMENSION(ILGZ,LAY,NBL)  :: LW_ABS_SA
+      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
+      REAL, DIMENSION(ILG,LAY,NBL)   :: LW_ABS_SA
       REAL, DIMENSION(12)            :: SOLV
       REAL, DIMENSION(ILG)     ::  EXB1,EXB2,EXB3,EXB4,EXB5,EXBT, 
      1                             ODB1,ODB2,ODB3,ODB4,ODB5,ODBT,ODBV,
@@ -635,13 +634,12 @@ C
          ELSE IF (IVTAU .EQ. 2) THEN
 
          ! ETHZ dataset that provides vertically and wavelength resolved data.
-            IZ = IL1Z
             DO IB = 1, NBS
                DO  K = 1, LAY
                   DO  I = IL1, IL2
-                     VSTAU(I,K,IB) = SW_EXT_SA(IZ,K,IB)
-                     VSSSA(I,K,IB) = SW_SSA_SA(IZ,K,IB)
-                     VSG(I,K,IB)   = SW_G_SA(IZ,K,IB)
+                     VSTAU(I,K,IB) = SW_EXT_SA(I,K,IB)
+                     VSSSA(I,K,IB) = SW_SSA_SA(I,K,IB)
+                     VSG(I,K,IB)   = SW_G_SA(I,K,IB)
                   END DO ! I
                END DO ! K
             END DO ! IB
@@ -650,7 +648,7 @@ C
             DO IB = 1, NBL
                DO  K = 1, LAY
                   DO  I = IL1Z, IL2Z
-                     VSABS(I,K,IB) = LW_ABS_SA(IZ,K,IB)
+                     VSABS(I,K,IB) = LW_ABS_SA(I,K,IB)
                   END DO ! I
                END DO ! K
             END DO ! IB

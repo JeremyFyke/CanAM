@@ -21,7 +21,7 @@ C     *                        AT START OF MODEL, USED IN LI RADIATION.
 C
 C     * ORIGINAL COMMON BLOCK CONTAININ PPM CONSTANTS.
 C
-      USE PHYS_PARM, ONLY : pp_solar_cont
+      USE PHYS_PARM_DEFS, ONLY : pp_solar_const
 
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)

@@ -9,7 +9,7 @@ c
 c Jason Cole ...8 Dec 2017
 c***********************************************************************
 
-      use phys_parm
+      use phys_parm_defs
 
       implicit none
 

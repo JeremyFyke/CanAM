@@ -21,6 +21,8 @@ C     *                        AT START OF MODEL, USED IN LI RADIATION.
 C
 C     * ORIGINAL COMMON BLOCK CONTAININ PPM CONSTANTS.
 C
+      USE PHYS_PARM, ONLY : pp_solar_cont
+
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
@@ -37,7 +39,7 @@ C     * AT START OF SECTION 2, BASED ON VALUES OF KOUNT,DELT.
 C     * IN THIS CASE, THE MIXING RATIO DERIVATIONS BELOW WOULD
 C     * ** ALSO ** HAVE TO BE RELOCATED TO SECTION 2!
 C
-      SOLAR_C  = 1361.
+      SOLAR_C  = pp_solar_const
       CO2_PPM  = 348.0   * 1.E-6                     
       CH4_PPM  = 1.650   * 1.E-6      
       N2O_PPM  = 0.306   * 1.E-6 

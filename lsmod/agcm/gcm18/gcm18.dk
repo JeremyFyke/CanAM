@@ -2040,6 +2040,8 @@ C
 #endif
       call init_aerosol_scenario(irefyra,mynode)
       call init_ozone_scenario(irefyro,mynode)
+      call init_phys_parm(mynode)
+
 C
 C     * ERROR INCONSISTENCY CHECKS.
 C

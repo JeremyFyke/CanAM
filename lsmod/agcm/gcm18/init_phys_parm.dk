@@ -22,6 +22,8 @@ c***********************************************************************
       integer, parameter :: verbose=2
 
 c-----------------------------------------------------------------------
+      !--- Set the physical parameter defaults
+      pp_solar_const = 1361.0 ! Units => W/m^2
 
       !--- Read physical parameter set in parmsub from a namelist
 

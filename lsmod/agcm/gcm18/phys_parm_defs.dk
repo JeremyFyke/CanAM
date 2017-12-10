@@ -12,7 +12,7 @@
       
       !--- Define defaults.
 
-      real ::  pp_solar_const=1361.0
+      real ::  pp_solar_const
 
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm

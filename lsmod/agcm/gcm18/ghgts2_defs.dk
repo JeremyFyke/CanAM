@@ -34,10 +34,9 @@
       real   :: f114_scn     (max_ghg_scn)
       real*8 :: f114_scn_time(max_ghg_scn)
 
-      !--- Allocate enough space for 800 years of monthly values
       !--- These arrays hold the variables that might be read in
       !--- from a file.
-      integer, parameter :: max_ghg_scn=9602
+
       real   ::  ghgts_time (max_ghg_scn)
       real   ::  ghgts_co2  (max_ghg_scn)
       real   ::  ghgts_ch4  (max_ghg_scn)

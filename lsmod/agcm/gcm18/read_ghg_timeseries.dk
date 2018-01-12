@@ -32,6 +32,8 @@
 
       USE ghgts2_defs
 
+      IMPLICIT NONE
+
 ! INPUT
 
 ! OUTPUT
@@ -40,14 +42,25 @@
 
 ! ARRAY
 
+      REAL :: WRK(MAX_GHG_SCN)
+      INTEGER :: IBUF(8), IDAT(2*MAX_GHG_SCN)
+      COMMON /ICOM/ IBUF,IDAT
+
 ! SCALAR
 
       INTEGER :: 
-     & NUGHG
+     & NUGHG,
+     & NEWUNIT,
+     & NC4TO8
+      
+      LOGICAL :: 
+     & FOUND,
+     & OK
 
 ! Open the file
 
       INQUIRE(FILE=ghgts_fn,EXIST=FOUND)
+
       IF (FOUND) THEN
          NUGHG=NEWUNIT(70)
          OPEN(NUGHG,FILE=ghgts_fn,FORM='UNFORMATTED')
@@ -60,14 +73,14 @@
 
       GHGTS_TIME(:) = 0.0
       CALL GETFLD2(NUGHG,GHGTS_TIME,NC4TO8("TIME"),-1,NC4TO8("YRFR"),
-    &              -1,IBUF,2*MAX_GHG_SCN,OK)
+     &             -1,IBUF,2*MAX_GHG_SCN,OK)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-2)
+      IF (.NOT. OK) CALL XIT('GCM:GHGTS',-2)
 
       IF (IBUF(5) > max_ghg_scn ) THEN
          WRITE(6,*)
-    &        'INCREASE THE VALUE OF MAX_GHG_SCN IN MODULE GHGTS2_DEFS',
-    &        ' TO AT LEAST ',IBUF(5)
+     &       'INCREASE THE VALUE OF MAX_GHG_SCN IN MODULE GHGTS2_DEFS',
+     &       ' TO AT LEAST ',IBUF(5)
          CALL XIT('GCM:GHGTS',-3)
       ENDIF
 
@@ -103,32 +116,31 @@
      &             -1,IBUF,2*MAX_GHG_SCN,OK)
 
       IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
-      GHGTS_N2O(1:n_n2o_scn) = GHG_WRK(1:n_n2o_scn)
 
 ! CE11
-      GHGTS_CE11(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_CE11,NC4TO8("TIME"),-1,NC4TO8(" CE11"),
+      GHGTS_E11(:) = 0.0
+      CALL GETFLD2(NUGHG,GHGTS_E11,NC4TO8("TIME"),-1,NC4TO8("CE11"),
      &             -1,IBUF,2*MAX_GHG_SCN,OK)
 
       IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
 
 ! CF11
-      GHGTS_CF11(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_CF11,NC4TO8("TIME"),-1,NC4TO8(" CF11"),
+      GHGTS_F11(:) = 0.0
+      CALL GETFLD2(NUGHG,GHGTS_F11,NC4TO8("TIME"),-1,NC4TO8("CF11"),
      &             -1,IBUF,2*MAX_GHG_SCN,OK)
 
       IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
 
 ! CF12
-      GHGTS_CF12(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_CF12,NC4TO8("TIME"),-1,NC4TO8(" CF12"),
+      GHGTS_F12(:) = 0.0
+      CALL GETFLD2(NUGHG,GHGTS_F12,NC4TO8("TIME"),-1,NC4TO8("CF12"),
      &             -1,IBUF,2*MAX_GHG_SCN,OK)
 
       IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
 
 ! F113
       GHGTS_F113(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_CF113,NC4TO8("TIME"),-1,NC4TO8("F113"),
+      CALL GETFLD2(NUGHG,GHGTS_F113,NC4TO8("TIME"),-1,NC4TO8("F113"),
      &             -1,IBUF,2*MAX_GHG_SCN,OK)
 
       IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)

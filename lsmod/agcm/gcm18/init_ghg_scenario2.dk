@@ -216,8 +216,8 @@ c-----------------------------------------------------------------------
      &                                + f114_scn_offset
 
       else ! interp_ghgts
-     !--- Do nothing.  The GHG time-series arrays will be returned
-     !--- with all zeros.
+      !--- Do nothing.  The GHG time-series arrays will be returned
+      !--- with all zeros.
       endif
 
       if (verbose.gt.2 .and. mynode.eq.0) then

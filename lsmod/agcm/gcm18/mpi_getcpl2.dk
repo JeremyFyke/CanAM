@@ -35,8 +35,6 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
      1                 MY_INT_TYPE
 
       INTEGER*4 SZ, MASTER
-
-      COMMON /MACHTYP/ MACHINE,INTSIZE
 %CALL COUPLING_H
 C-----------------------------------------------------------------------
 
@@ -54,13 +52,13 @@ C-----------------------------------------------------------------------
       ENDIF
 
       IF (NNODE  > 1) THEN
-        IF(MACHINE.EQ.1)THEN    ! 64-BIT
-          CALL MPI_BCAST(GG, SZ, MY_REAL_TYPE,
-     &                 MASTER, AGCM_COMMWRLD, IERR)
-        ELSE                    ! 32-BIT
+#if defined use_canam_32bit
           CALL MPI_BCAST(GG, SZ, MPI_DOUBLE_PRECISION,
      &                 MASTER, AGCM_COMMWRLD, IERR)
-        ENDIF
+#else
+          CALL MPI_BCAST(GG, SZ, MY_REAL_TYPE,
+     &                 MASTER, AGCM_COMMWRLD, IERR)
+#endif
       ENDIF
 
 C

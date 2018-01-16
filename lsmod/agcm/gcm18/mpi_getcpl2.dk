@@ -36,6 +36,7 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
 
       INTEGER*4 SZ, MASTER
 
+      COMMON /MACHTYP/ MACHINE,INTSIZE
 %CALL COUPLING_H
 C-----------------------------------------------------------------------
 
@@ -53,15 +54,20 @@ C-----------------------------------------------------------------------
       ENDIF
 
       IF (NNODE  > 1) THEN
-       CALL MPI_BCAST(GG, SZ, MY_REAL_TYPE,
+        IF(MACHINE.EQ.1)THEN    ! 64-BIT
+          CALL MPI_BCAST(GG, SZ, MY_REAL_TYPE,
      &                 MASTER, AGCM_COMMWRLD, IERR)
+        ELSE                    ! 32-BIT
+          CALL MPI_BCAST(GG, SZ, MPI_DOUBLE_PRECISION,
+     &                 MASTER, AGCM_COMMWRLD, IERR)
+        ENDIF
       ENDIF
 
 C
 C     * CONVERT TO ORDERED S-N PAIRS.
 C
       DO K = 1, NL
-        CALL RGTOCG2(GGPAK((K-1)*(NLON-1)*ILAT+1:K*(NLON-1)*ILAT),
+        CALL RGTOCG2_CPL(GGPAK((K-1)*(NLON-1)*ILAT+1:K*(NLON-1)*ILAT),
      +                  GG((K-1)*NLON*NLAT+1:K*NLON*NLAT),
      +                  NLON-1,NLAT,ILAT)
       ENDDO
@@ -76,4 +82,108 @@ C
       CALL XIT('MPI_GETCPL2',-1)
 C-----------------------------------------------------------------------
  6020 FORMAT('0GRID',I10,1X,I6,5X,'SIZE',2I6,5X,'NOT FOUND')
+      END
+
+      SUBROUTINE RGTOCG2_CPL(PAKO,PAKI,LON,NLAT,ILAT)
+
+C     * JUNE 30, 2003 - M.LAZARE.
+C
+C     * THIS ROUTINE TAKES A NORMAL S-N GRID FIELD, "PAKI" 
+C     * AND CONVERTS IT INTO ORDERED S-N PAIRS, "PAKO",
+C     * WHICH ARE USED WITHIN THE MODEL ** ON EACH NODE **.
+
+C     * ** NOTE ** THE CYCLIC LONGITUDE IS STRIPPED OFF!
+C     * ** NOTE ** THE VARIABLE "MYNODE" PASSED THROUGH THE
+C     *            COMMON DECK "MPINFO" IS USED TO SELECT THE
+C     *            CHUNK FOR A GIVEN NODE. 
+
+C     * THIS ROUTINE IS TYPICALLY CALLED WHEN READING-IN EXTERNAL
+C     * FIELDS FROM THE "AN" FILE.
+C     * "RGTOCG" SHOULD ** NOT ** BE USED.
+C
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)                                         
+C
+      REAL PAKO(LON*ILAT), PAKI(LON+1,NLAT)
+      INTEGER*4 MYNODE
+      LOGICAL LRCM
+C
+      COMMON /MPINFO/ MYNODE
+      COMMON /MODEL/  LRCM
+C==================================================================
+      IF(.NOT.LRCM)                                  THEN
+C
+C**************************************************************************
+C     * GCM WITH REORGANIZED LATITUDES AND POSSIBLE MPI.
+C**************************************************************************
+C
+C      * "NI" REPRESENTS THE COUNTER FOR EACH GRID POINT WRITTEN INTO "PAKO".
+C      * "NL" REPRESENTS THE COUNTER FOR LATITUDE IN THE MODEL STRUCTURE
+C      * (IE S-N QUARTETS STARTING AT POLES,EQUATOR).
+C 
+       NI=0
+       NL=0
+       IF(MOD(NLAT,4).NE.0)       CALL XIT('RGTOCG2_CPL',-1)
+       NLATH=NLAT/2 
+       NLATQ=NLAT/4
+C
+C      * MPI HOOK.
+C
+       JSTART=MYNODE*ILAT+1
+       JEND  =MYNODE*ILAT+ILAT
+C
+       DO J=1,NLATQ
+         JSP=J
+         NL=NL+1
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+            DO I=1,LON
+               NI=NI+1
+               PAKO(NI) = PAKI (I,JSP)
+            ENDDO
+         ENDIF
+C
+         JNP=NLAT-J+1 
+         NL=NL+1
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+            DO I=1,LON
+               NI=NI+1
+               PAKO(NI) = PAKI (I,JNP)
+            ENDDO
+         ENDIF
+C
+         JSE=NLATH-J+1
+         NL=NL+1
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+            DO I=1,LON
+               NI=NI+1
+               PAKO(NI) = PAKI (I,JSE)
+            ENDDO
+         ENDIF 
+C
+         JNE=NLATH+J
+         NL=NL+1
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+            DO I=1,LON
+               NI=NI+1
+               PAKO(NI) = PAKI (I,JNE)
+            ENDDO
+         ENDIF
+       ENDDO 
+C
+      ELSE
+C
+C**************************************************************************
+C      * RCM WITH USUAL LATITUDES AND NO MPI.
+C**************************************************************************
+C
+       NI=0
+       DO J=1,NLAT
+         DO I=1,LON
+           NI=NI+1
+           PAKO(NI)=PAKI(I,J)
+         ENDDO
+       ENDDO
+      ENDIF
+C
+      RETURN
       END

@@ -418,8 +418,11 @@ C     RADIUS OF EARTH, KM
       REAL, PARAMETER :: EARTHRAD=6371.22
 C
 C     ZERO
-C     DATA ZERO/1.0E-12/   ! 64-BIT
+#if defined use_canam_32bit
+      DATA ZERO/1.0E-12/   ! 64-BIT
+#else
       DATA ZERO/1.0E-06/   ! 32-BIT
+#endif
 C
 C     -----------------------------------------------------------------
 C

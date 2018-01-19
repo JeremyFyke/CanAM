@@ -202,8 +202,11 @@ C     BROADLEAF DECIDUOUS PFT, DEGREES CELCIUS
       DATA ROOTHRSH/15.0/
 C
 C     ZERO
-C     DATA ZERO/1.0E-12/   ! 64-BIT
+#if defined use_canam_32bit
+      DATA ZERO/1.0E-12/   ! 64-BIT
+#else
       DATA ZERO/1.0E-06/   ! 32-BIT
+#endif
 
       REAL, PARAMETER :: PI=3.1415926535898d0
 C

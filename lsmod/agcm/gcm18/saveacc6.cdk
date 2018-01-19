@@ -166,6 +166,26 @@ C
            CALL PUTGGB3(ANPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                  NC4TO8(" ANT"),M,GLL,WRKS)
           ENDDO
+          DO M=1,IM
+           CALL PUTGGB3(FNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" FNT"),M,GLL,WRKS)
+          ENDDO
+          DO M=1,IM
+           CALL PUTGGB3(TNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" TNT"),M,GLL,WRKS)
+          ENDDO
+          DO M=1,IM
+           CALL PUTGGB3(RHONPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("RHNT"),M,GLL,WRKS)
+          ENDDO
+          DO M=1,IM
+           CALL PUTGGB3(BCSNPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("BCNT"),M,GLL,WRKS)
+          ENDDO
+          DO M=1,IM
+           CALL PUTGGB3(REFPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("REFT"),M,GLL,WRKS)
+          ENDDO
       ENDIF
 #endif
       IF (LSGG) THEN
@@ -607,7 +627,7 @@ C
           CALL PKZEROS2( PCPPAK,IJPAK,   1)
           CALL PKZEROS2(PCPCPAK,IJPAK,   1)
           CALL PKZEROS2(PCPNPAK,IJPAK,   1)
-           CALL PKZEROS2(PCPSPAK,IJPAK,   1)
+          CALL PKZEROS2(PCPSPAK,IJPAK,   1)
           CALL PKZEROS2(PIVFPAK,IJPAK,   1)
           CALL PKZEROS2(PIVLPAK,IJPAK,   1)
           CALL PKZEROS2( PINPAK,IJPAK,   1)

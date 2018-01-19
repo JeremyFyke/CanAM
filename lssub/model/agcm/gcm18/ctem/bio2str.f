@@ -211,8 +211,12 @@ C
      &             34.0, 34.0, 0.00,
      &             30.0, 34.0, 0.00/
 C
-C     DATA ZERO/1.0E-12/   ! 64-BIT
+C     ZERO
+#if defined use_canam_32bit
+      DATA ZERO/1.0E-12/   ! 64-BIT
+#else
       DATA ZERO/1.0E-06/   ! 32-BIT
+#endif
 C
 
 C     CLASS' ORIGINAL ROOT PARAMETERIZATION HAS DEEPER ROOTS THAN CTEM'S

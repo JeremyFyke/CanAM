@@ -134,7 +134,8 @@ C     OUR TOLERANCE FOR BALANCING C BUDGET IN Kg C/M2 IN ONE DAY
       DATA TOLRANCE/0.00001/  ! THIS IS 1/100th OF A GRAM OF C
 C
 C     ZERO
-      DATA ZERO/1E-20/
+C     DATA ZERO/1.0E-12/   ! 64-BIT
+      DATA ZERO/1.0E-06/   ! 32-BIT
 C     -----------------------------------------------------------------
 C
       IF(ICC.NE.9)                            CALL XIT('BALCAR',-1)

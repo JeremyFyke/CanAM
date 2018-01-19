@@ -100,7 +100,8 @@ C     OVER WHICH CROPS ARE HARVESTED.
       DATA STMHRSPN/17.0/
 C
 C     ZERO
-      DATA ZERO/1E-20/
+C     DATA ZERO/1.0E-12/   ! 64-BIT
+      DATA ZERO/1.0E-06/   ! 32-BIT
 C
 C     ---------------------------------------------------------------
 C

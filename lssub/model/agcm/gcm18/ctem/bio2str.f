@@ -211,7 +211,8 @@ C
      &             34.0, 34.0, 0.00,
      &             30.0, 34.0, 0.00/
 C
-      DATA ZERO/1.0E-12/
+C     DATA ZERO/1.0E-12/   ! 64-BIT
+      DATA ZERO/1.0E-06/   ! 32-BIT
 C
 
 C     CLASS' ORIGINAL ROOT PARAMETERIZATION HAS DEEPER ROOTS THAN CTEM'S
@@ -602,7 +603,7 @@ C
             RMAT_SUM = RMAT_SUM + RMATCTEM(I,J,K)
 413       CONTINUE
 C
-          IF( ABS(RMAT_SUM-1.0).GT.1E-10) THEN
+          IF( ABS(RMAT_SUM-1.0).GT.ZERO) THEN
            WRITE(6,2300) I,J,RMAT_SUM
 2300       FORMAT(' AT (I) = (',I3,'), PFT=',I2,' FRACTIONS OF ROOTS
      &NOT ADDING TO ONE. SUM  = ',F12.7)

@@ -346,7 +346,7 @@ C         * are read into a single variable here.
                        lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
                     CASE (3)
                        lw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-4)
                  END SELECT
@@ -476,7 +476,7 @@ C
                        lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
                     CASE (3)
                        lw_g_sa_pak(:,:,ib) = idata_pak(:,:)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-6)
                  END SELECT                 

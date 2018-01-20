@@ -3397,7 +3397,7 @@ C
                 W110_EXT_SA_PAK(:,:) = W110_EXT_SA_PAL(:,:)
                 PRESSURE_SA_PAK(:,:) = PRESSURE_SA_PAL(:,:)
 
-                TROPPAK(:,:)         = TROPPAL(:,:)
+                TROPPAK(:)           = TROPPAL(:)
            ELSE
 
 ! Read zonal fields

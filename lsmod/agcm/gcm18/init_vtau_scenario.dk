@@ -1,6 +1,6 @@
 %DECK INIT_VTAU_SCENARIO
 
-      subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode)
+      subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode,ivtau)
 c***********************************************************************
 c Read stratospheric aerosol scenario value from a file named VTAU_SCENARIO
 c
@@ -13,7 +13,8 @@ c                        scenario.
 c   integer   irefmnv ...Reference month to be used in stratospheric aerosol
 c                        scenario.
 c
-c Jason Cole 14 December 2016
+c Jason Cole 21 January 2018 - Added vtau file type
+c Jason Cole 14 December 2016 - Initial version
 c***********************************************************************
       use vtau_defs
 
@@ -23,7 +24,7 @@ c***********************************************************************
       integer*4 :: mynode
 
       !--- Output
-      integer :: irefyrv, irefmnv
+      integer :: irefyrv, irefmnv, ivtau
 
       !--- Local
       integer :: iu, newunit
@@ -48,6 +49,9 @@ c-----------------------------------------------------------------------
         write(6,*)'Namelist file VTAU_CONFIG is missing.'
         call xit("INIT_VTAU_SCENARIO",-1)
       endif
+
+      !--- Set "ivtau" based on vtaufile_type
+      ivtau = vtaufile_type
 
       !--- determine irefyrv from value in namelist.
       irefyrv=0

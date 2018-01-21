@@ -1129,15 +1129,12 @@ C
       NUTP=0
       IEXPLVOL=0
 #if defined explvol
-C
-C     Hardcoding version of the stratospheric aerosol to use since it
-C     is not clear what magic is done to get a parameter from basefile
-C     into the executable.
-C     NEEDS TO BE FIXED.
-C     IVTAU = 1 is Sato, IVTAU = 2 is ETHZ
-      IVTAU =2
-
       IEXPLVOL=1
+
+C     * READ THE STRATOSPHERIC AEROSOL NAMELIST
+
+      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE,IVTAU)
+
 C
 C     * OPEN THE FILE CONTAINING VOLCANIC OPTICAL DEPTH VALUES
 C
@@ -2031,7 +2028,6 @@ C
       CALL INIT_SNOW_RT_LUT()
 
 #if defined explvol
-      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE)
 C
 C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
 C

@@ -480,6 +480,7 @@ C
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-6)
                  END SELECT                 
+
               END DO ! ivar
            END DO ! ib
 
@@ -655,7 +656,7 @@ C
                     CASE (2)
                        lw_ssa_sa_pal(:,:,ib) = idata_pal(:,:)
                     CASE (3)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(:,:)
+                       lw_g_sa_pal(:,:,ib) = idata_pal(:,:)
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-8)
                  END SELECT

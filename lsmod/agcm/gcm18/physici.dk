@@ -596,9 +596,17 @@ C
 #if defined(explvol)
       REAL, DIMENSION(ILG,ILEV,NBS) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
       REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA
+      REAL, DIMENSION(ILG,ILEV,NBS) :: SW_EXT_SA_R,SW_SSA_SA_R,SW_G_SA_R
+      REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA_R
+      
+      REAL, DIMENSION(ILG) :: VTAUROW_R
 #else
       REAL, DIMENSION(1,1,1) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
       REAL, DIMENSION(1,1,1) :: LW_ABS_SA
+      REAL, DIMENSION(1,1,1) :: SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R
+      REAL, DIMENSION(1,1,1) :: LW_ABS_SA_R
+      
+      REAL, DIMENSION(1) :: VTAUROW_R
 #endif
 
 C
@@ -2457,7 +2465,21 @@ C
           AERIN(:,:,8)=XROCO_R(:,2:ILEV+1)
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
 #endif
-      ITILERAD=0
+          
+
+C For "VOL" radiative forcing zero out the optical properties
+
+          IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL') THEN
+             SW_EXT_SA_R(:,:,:)  = 0.0
+             SW_SSA_SA_R(:,:,:)  = 0.0
+             SW_G_SA_R(:,:,:)    = 0.0
+             LW_ABS_SA_R(:,:,:)  = 0.0
+             
+             VTAUROW_R(:,:,:)    = 0.0
+          ENDIF
+
+      ITILERAD=1
+
           CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF), 
      1              HRSH2OROW_R, HRSO3ROW_R, HRSCO2ROW_R, 
      2              HRSO2ROW_R,  HRSCH4ROW_R,
@@ -2495,8 +2517,8 @@ C
      S      ABS1ROL_R,ABS2ROL_R,ABS3ROL_R,ABS4ROL_R,ABS5ROL_R,ABSTROL_R, 
      T           ISVAOD,IMAM,
      U           SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW,
-     +              SOLV, IEXPLVOL_T, IVTAU, VTAUROW, TROPROW,
-     +              SW_EXT_SA, SW_SSA_SA, SW_G_SA, LW_ABS_SA, 
+     +              SOLV, IEXPLVOL_T, IVTAU, VTAUROW_R, TROPROW,
+     +              SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R, LW_ABS_SA_R, 
      W              EMISROW, CLDTROL, RADJ, WCDW,
      X              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      Y              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,

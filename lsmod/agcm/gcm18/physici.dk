@@ -2475,7 +2475,14 @@ C For "VOL" radiative forcing zero out the optical properties
              SW_G_SA_R(:,:,:)    = 0.0
              LW_ABS_SA_R(:,:,:)  = 0.0
              
-             VTAUROW_R(:,:,:)    = 0.0
+             VTAUROW_R(:)        = 0.0
+          ELSE
+             SW_EXT_SA_R(:,:,:)  = SW_EXT_SA(:,:,:)
+             SW_SSA_SA_R(:,:,:)  = SW_SSA_SA(:,:,:)
+             SW_G_SA_R(:,:,:)    = SW_G_SA(:,:,:)
+             LW_ABS_SA_R(:,:,:)  = LW_ABS_SA(:,:,:)
+             
+             VTAUROW_R(:)        = VTAUROW(:)
           ENDIF
 
       ITILERAD=1
@@ -2517,7 +2524,7 @@ C For "VOL" radiative forcing zero out the optical properties
      S      ABS1ROL_R,ABS2ROL_R,ABS3ROL_R,ABS4ROL_R,ABS5ROL_R,ABSTROL_R, 
      T           ISVAOD,IMAM,
      U           SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW,
-     +              SOLV, IEXPLVOL_T, IVTAU, VTAUROW_R, TROPROW,
+     +              SOLV, IEXPLVOL, IVTAU, VTAUROW_R, TROPROW,
      +              SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R, LW_ABS_SA_R, 
      W              EMISROW, CLDTROL, RADJ, WCDW,
      X              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,

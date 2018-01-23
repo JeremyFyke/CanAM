@@ -644,10 +644,9 @@ C
                END DO ! K
             END DO ! IB
 
-            IZ = IL1Z
             DO IB = 1, NBL
                DO  K = 1, LAY
-                  DO  I = IL1Z, IL2Z
+                  DO  I = IL1, IL2
                      VSABS(I,K,IB) = LW_ABS_SA(I,K,IB)
                   END DO ! I
                END DO ! K

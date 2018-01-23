@@ -223,7 +223,6 @@ C     GO FROM BOTTOM TO TOP.
                         w055_ext  = w055_ext
      &                            + w055_ext_sa_in(ilz,lp(ip))*w(ip)
 
-
                         w110_ext  = w110_ext
      &                            + w110_ext_sa_in(ilz,lp(ip))*w(ip)
 

@@ -637,7 +637,7 @@ C
             DO IB = 1, NBS
                DO  K = 1, LAY
                   DO  I = IL1, IL2
-                     VSTAU(I,K,IB) = SW_EXT_SA(I,K,IB)
+                     VSTAU(I,K,IB) = SW_EXT_SA(I,K,IB)*DZ(I,K)
                      VSSSA(I,K,IB) = SW_SSA_SA(I,K,IB)
                      VSG(I,K,IB)   = SW_G_SA(I,K,IB)
                   END DO ! I
@@ -647,7 +647,7 @@ C
             DO IB = 1, NBL
                DO  K = 1, LAY
                   DO  I = IL1, IL2
-                     VSABS(I,K,IB) = LW_ABS_SA(I,K,IB)
+                     VSABS(I,K,IB) = LW_ABS_SA(I,K,IB)*DZ(I,K)
                   END DO ! I
                END DO ! K
             END DO ! IB

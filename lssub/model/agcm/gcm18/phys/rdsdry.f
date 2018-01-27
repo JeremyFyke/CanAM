@@ -16,7 +16,9 @@ C     * INPUT/OUTPUT ARRAYS.
 C     * INPUT ARRAYS.
       REAL, DIMENSION(ILG) :: SNOW,TSNOW,ZSNOW,TZSNOW,RHOSNO,GCROW
                   
-      REAL DELT, KAPPA, TAU, DRDT,GCMIN,GCMAX
+      REAL DELT,GCMIN,GCMAX
+      REAL*8 KAPPA,TAU,DRDT,REFDIF,FACT
+
 C     * DATA ARRAYS.
       REAL, DIMENSION(KMAX,LMAX,MMAX) :: TAUS,KAPPAS,DRDTS
 
@@ -1704,24 +1706,20 @@ C     * DATA ARRAYS.
      &0.792231E+01/
 
       DO 395 I=IL1,IL2
-          IF(GCROW(I).GT.GCMIN.AND.GCROW(I).LT.GCMAX)              THEN 
-             IF(SNOW(I).GT.0.)                                     THEN 
+          IF(GCROW(I).GT.GCMIN.AND.GCROW(I).LT.GCMAX)              THEN
+             IF(SNOW(I).GT.0.)                                     THEN
                REFF(I)=MAX(REFF(I),REFF0)
-               K=FLOOR((TSNOW(I)-220.65)/5.)+1
-               L=FLOOR((TZSNOW(I)+5.)/10.)+1	
-               M=FLOOR((RHOSNO(I)-25.)/50.)+1  
-               IF(K.LT.1)   K=1
-               IF(K.GT.11)  K=11
-               IF(L.LT.1)   L=1
-               IF(L.GT.31)  L=31
-               IF(M.LT.1)   M=1
-               IF(M.GT.8)   M=8       
+               K=MIN(MAX(FLOOR((TSNOW(I)-220.65)/5.)+1,1),KMAX)
+               L=MIN(MAX(FLOOR((TZSNOW(I)+5.)/10.)+1  ,1),LMAX)
+               M=MIN(MAX(FLOOR((RHOSNO(I)-25.)/50.)+1 ,1),MMAX)
+
                KAPPA=KAPPAS(K,L,M)
-               TAU=TAUS(K,L,M)*0.000001
+               TAU=TAUS(K,L,M)*1E-6
                DRDT=DRDTS(K,L,M)*0.1E-7/36.
-               REFF(I)=REFF(I)+DELT*DRDT*
-     1                 (TAU/((REFF(I)-REFF0)+TAU))**(1./KAPPA)
-             ELSE 
+               REFDIF=REFF(I)-REFF0
+               FACT=(TAU/(REFDIF+TAU))**(1./KAPPA)
+               REFF(I)=REFF(I)+DELT*DRDT*FACT
+             ELSE
                REFF(I)=0.0
              ENDIF
           ENDIF

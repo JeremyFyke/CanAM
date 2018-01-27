@@ -919,12 +919,7 @@ C
         IF(SICNROW(I).LT.0. .OR. SNOROW(I).LT.0. .OR.    
      1     SICROW(I).LT.0.)                               THEN    
           PRINT *, '0I,SICN,SNO,SIC = ',I,SICNROW(I),SNOROW(I),SICROW(I)       
-          !DBG This needs to be call xit(..)
-          !DBG CALL ABORT
-!??? Why are there negative values here ???
-          if ( sicnrow(i)<0.0 ) sicnrow(i)=0.0
-          if ( sicrow(i)<0.0 ) sicrow(i)=0.0
-          if ( snorow(i)<0.0 ) snorow(i)=0.0
+          CALL XIT('PHYSICI',-1)
         ENDIF  
        ENDDO         
       ENDIF
@@ -958,9 +953,9 @@ C
         SIGDIFF1=SHJ(IL,L)  -SGJ(IL,L)
         SIGDIFF2=SHJ(IL,L-1)-SGJ(IL,L)
         SIGDIFF3=SHJ(IL,L-1)-SGJ(IL,L-1)
-        IF     (SIGDIFF1.EQ.0. .AND. SIGDIFF3.EQ.0.) THEN
+        IF(ABS(SIGDIFF1).LT.1E-6.AND. ABS(SIGDIFF3).LT.1E-6) THEN
           IUNSTAGG=IUNSTAGG+1
-        ELSE IF(SIGDIFF1.GT.0. .AND. SIGDIFF2.LT.0.) THEN
+        ELSE IF(SIGDIFF1.GT.1E-6.AND. SIGDIFF2.LT.-1E-6) THEN
           ISTAGG=ISTAGG+1
         ELSE
           ILBAD=IL
@@ -977,10 +972,11 @@ c       print *, '0lstag = ',lstag
 C
 C       * SOMETHING IS WRONG. ABORT WITH INFORMATION PRINTOUT.
 C
-        PRINT *, '0IL1,IL2,IUNSTAGG,ISTAGG,IL,SGJ,SHJ,SHJL = ',
+        PRINT *, '0IL1,IL2,IUNSTAGG,ISTAGG,IL,SGJ,SHJ,SHJL,PRESSG = ',
      1             IL1,IL2,IUNSTAGG,ISTAGG,ILBAD,SGJ(ILBAD,ILEV),
-     2             SHJ(ILBAD,ILEV),SHJ(ILBAD,ILEV-1)
-        CALL XIT('PHYSICI',-1)
+     2             SHJ(ILBAD,ILEV),SHJ(ILBAD,ILEV-1),
+     3             PRESSG(ILBAD)
+        CALL XIT('PHYSICI',-2)
       ENDIF
 C=======================================================================
 #if defined (mam)

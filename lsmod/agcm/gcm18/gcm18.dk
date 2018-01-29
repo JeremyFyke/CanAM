@@ -4143,7 +4143,7 @@ C
       CALL CTEM_MPI_PUTFLD(ROF, ROFPAL, LON1,ILAT,NLAT,GLL)
       CALL CTEM_MPI_PUTFLD(ROFO,ROFOPAL,LON1,ILAT,NLAT,GLL)
       CALL CTEM_MPI_PUTFLD(FLND,FLNDPAK,LON1,ILAT,NLAT,GLL)
-c     CALL CTEM_MPI_PUTFLD(FLKU,FLKUPAK,LON1,ILAT,NLAT,GLL)
+      CALL CTEM_MPI_PUTFLD(FLKU,FLKUPAK,LON1,ILAT,NLAT,GLL)
 C-----------------------------------------------------------------------
 C     * River Routing Scheme.
 C     * NOTE: Although LON1 is passed in, calculations only

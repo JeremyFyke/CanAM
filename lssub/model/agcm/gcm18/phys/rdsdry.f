@@ -1714,7 +1714,7 @@ C     * DATA ARRAYS.
                M=MIN(MAX(FLOOR((RHOSNO(I)-25.)/50.)+1 ,1),MMAX)
 
                KAPPA=KAPPAS(K,L,M)
-               TAU=TAUS(K,L,M)*1E-6
+               TAU=TAUS(K,L,M)*1.E-6
                DRDT=DRDTS(K,L,M)*0.1E-7/36.
                REFDIF=REFF(I)-REFF0
                FACT=(TAU/(REFDIF+TAU))**(1./KAPPA)

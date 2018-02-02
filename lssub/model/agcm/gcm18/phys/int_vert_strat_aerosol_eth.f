@@ -181,7 +181,7 @@ C     GO FROM BOTTOM TO TOP.
       DO ilay_gcm = 1, nlay_gcm
          DO il = il1, il2
             IF (ilay_gcm .LT. lay_ind_trop(il)) THEN
-               pres_lev1 = 100.0*pres_sfc(il)*shj(il,ilay_gcm)
+               pres_lev1 =  pres_lay(il,ilay_gcm)
 
                sw_ext(:) = R_ZERO
                sw_ssa(:) = R_ZERO
@@ -193,13 +193,13 @@ C     GO FROM BOTTOM TO TOP.
 
                DO ilay_sa = 1, nlev_sa_m1
 
-                  IF (pres_sa_in(ilz,ilay_sa)   .GT. pres_lev1 .AND.
+                  IF (pres_sa_in(ilz,ilay_sa)   .GE. pres_lev1 .AND.
      &                pres_sa_in(ilz,ilay_sa+1) .LT. pres_lev1) THEN
 
-                     w(2) = pres_sa_in(ilz,ilay_sa) - pres_lev1
-                     w(1) = pres_lev1 - pres_sa_in(ilz,ilay_sa+1)
-                     lp(1) = ilay_sa
-                     lp(2) = ilay_sa+1
+                     w(1)    = pres_lev1 - pres_sa_in(ilz,ilay_sa+1)
+                     w(2)    = pres_sa_in(ilz,ilay_sa) - pres_lev1
+                     lp(1)   = ilay_sa+1
+                     lp(2)   = ilay_sa
                      sum_wgt = SUM(w)
 
                      DO ip = 1, 2

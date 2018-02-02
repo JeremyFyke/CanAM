@@ -141,8 +141,8 @@ C
       DO 300 IL=1,ILGG
          IF ( ISKIP(IL).EQ.0 ) THEN
             L=LCL(IL)
-            ZRHO=100.*PF(IL,L)/(RGAS*TFE(IL,L))
-            ATMP=(MB(IL)/(0.03*ZRHO))**2/(-CAPEN(IL))
+C            ZRHO=100.*PF(IL,L)/(RGAS*TFE(IL,L))
+C            ATMP=(MB(IL)/(0.03*ZRHO))**2/(-CAPEN(IL))
 C
 C         *** SET CLOUD-BASE VELOCITY TO 0.25 M/S.
 C

@@ -103,6 +103,8 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Feb 02/2018 - M.Lazare.   Bugfix: QEVPGAT->HFLGAT in call to
+C     *                           CLASSL. 
 C     * Aug 10/2017 - M.Lazare.   - Add calculations for new FNROT
 C     *                             and FNROW now aggregated over
 C     *                             all tiles in usual manner.
@@ -2592,7 +2594,7 @@ C
      2             EXPWGAT, DTMPGAT, TKELGAT, DELUGAT, GREDGAT, RHOMGAT,
      3             SNOGAT,  RHONGAT, TNGAT,   ANGAT,   WSNOGAT,
      4             CDHGAT,  CDMGAT,  HFSGAT,  TFXGAT,
-     5             QEVPGAT, QFSGAT,  QFXGAT,  PETGAT,
+     5             HFLGAT,  QFSGAT,  QFXGAT,  PETGAT,
      6             EFGAT,   GTGAT,   QGGAT,   DRGAT,   TCSNGAT, GSNOGAT,
      7             SFCTGAT, SFCUGAT, SFCVGAT, SFCQGAT, SFCHGAT,
      8             QLWAVG,  ALSWGAT, ALLWGAT,

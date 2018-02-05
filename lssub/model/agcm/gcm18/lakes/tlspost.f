@@ -2,8 +2,11 @@
      1                  HTCS,HMFN,QFN,EVAPS,RPCN,TRPCN,SPCN,TSPCN,
      2                  GCONSTS,GCOEFFS,T0,ZSNOW,TCSNOW,HCPSNO,QTRANS,
      3                  RPCP,TRPCP,SPCP,TSPCP,TZEROS,RHOSNI,
-     4                  FLS,DELSKIN,ILG,IL1,IL2,JL,N          )
+     4                  FLS,DELSKIN,ILG,IL1,IL2,JL          )
 C
+C     * JAN 30/18 - M.LAZARE.   LAST ELEMENT IN CALL, "N", REMOVED
+C     *                         BECAUSE NOT IN CALL STATEMENT FROM 
+C     *                         ROUTINE CLASSL, AND IS NOT USED.
 C     * SEP 01/15 - D.VERSEGHY. LAKE SNOW TEMPERATURE AND HEAT FLUX
 C     *                         CALCULATIONS (BASED ON CLASS SUBROUTINE
 C     *                         TSPOST); NET SURFACE WATER FLUX TERMS
@@ -13,7 +16,7 @@ C
 C                                                                                 
 C     * INTEGER CONSTANTS.
 C
-      INTEGER ILG,IL1,IL2,JL,I,J,N
+      INTEGER ILG,IL1,IL2,JL,I,J
 C
 C     * OUTPUT ARRAYS.
 C

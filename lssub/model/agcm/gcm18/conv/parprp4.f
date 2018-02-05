@@ -1,9 +1,9 @@
       SUBROUTINE PARPRP4(BUOY,TC,QSTC,HMNC,HMNM,QC,QM,QF,ILEV,ILEVM,
      1                   ILG,ILGG,MSG,LMAG,LCL,FCB,TDRY,ZF,TSTAR,
      2                   WC,DZ,PF,TFE,ISKIP,RRL,GRAV,CPRES,EPS1,EPS2,
-     3                   A,B,RGAS,RGASV,TVFA,ADEF,LTM,MB,PG,FACT,
-     4                   CAPEN)
+     3                   A,B,RGAS,RGASV,TVFA,ADEF,LTM,MB,PG,FACT)
 C-------------------------------------------------------------------------
+C     * FEB 02/2017 - M.LAZARE.    REMOVE (UNUSED) CAPEN.
 C     * MAY 01/2015 - K.VONSALZEN: NEW VERSION FOR GCM18+:
 C     *                            - Loops 250/260 modified to handle
 C     *                              pathalogical case where LCL is
@@ -42,7 +42,7 @@ C
       REAL*8                                  ZERO,P999999
 C
       REAL,    DIMENSION(ILG,ILEV)         :: TFE,PG,FACT
-      REAL,    DIMENSION(ILG)              :: HMNM,QM,MB,CAPEN
+      REAL,    DIMENSION(ILG)              :: HMNM,QM,MB
       INTEGER LMAG(ILG), LCL(ILG), ISKIP(ILG), LTM(ILG)
 C
       DATA ZERO    / 0.     /
@@ -119,19 +119,6 @@ C
          ENDIF
  270  CONTINUE
 C
-C     * NEGATIVE PORTION OF CONVECTIVE AVAILABLE POTENTIAL ENERGY.
-C
-      DO 280 IL=1,ILGG                                                       
-         CAPEN(IL)=0.
- 280  CONTINUE
-      DO 290 L=MSG+2,ILEV                                                       
-      DO 290 IL=1,ILGG                                                       
-         IF ( L.LE.LMAG(IL) .AND. L.GE.LCL(IL) .AND. (ISKIP(IL).EQ.0) 
-     1      ) THEN
-           CAPEN(IL)=CAPEN(IL)+FACT(IL,L)
-         ENDIF
- 290  CONTINUE
-C
 C     * VERTICAL VELOCITY OF PARCEL.  
 C
       DO 295 L=MSG+1,ILEV                                                       
@@ -141,10 +128,8 @@ C
       DO 300 IL=1,ILGG
          IF ( ISKIP(IL).EQ.0 ) THEN
             L=LCL(IL)
-            ZRHO=100.*PF(IL,L)/(RGAS*TFE(IL,L))
-            ATMP=(MB(IL)/(0.03*ZRHO))**2/(-CAPEN(IL))
 C
-C         *** SET CLOUD-BASE VELOCITY TO 0.25 M/S.
+C           *** SET CLOUD-BASE VELOCITY TO 0.25 M/S.
 C
             WC(IL,L+1)=0.25
          ENDIF

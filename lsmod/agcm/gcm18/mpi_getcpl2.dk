@@ -35,6 +35,7 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
      1                 MY_INT_TYPE
 
       INTEGER*4 SZ, MASTER
+
 %CALL COUPLING_H
 C-----------------------------------------------------------------------
 
@@ -86,21 +87,21 @@ C-----------------------------------------------------------------------
 
 C     * JUNE 30, 2003 - M.LAZARE.
 C
-C     * THIS ROUTINE TAKES A NORMAL S-N GRID FIELD, "PAKI" 
+C     * THIS ROUTINE TAKES A NORMAL S-N GRID FIELD, "PAKI"
 C     * AND CONVERTS IT INTO ORDERED S-N PAIRS, "PAKO",
 C     * WHICH ARE USED WITHIN THE MODEL ** ON EACH NODE **.
 
 C     * ** NOTE ** THE CYCLIC LONGITUDE IS STRIPPED OFF!
 C     * ** NOTE ** THE VARIABLE "MYNODE" PASSED THROUGH THE
 C     *            COMMON DECK "MPINFO" IS USED TO SELECT THE
-C     *            CHUNK FOR A GIVEN NODE. 
+C     *            CHUNK FOR A GIVEN NODE.
 
 C     * THIS ROUTINE IS TYPICALLY CALLED WHEN READING-IN EXTERNAL
 C     * FIELDS FROM THE "AN" FILE.
 C     * "RGTOCG" SHOULD ** NOT ** BE USED.
 C
       IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
+     +INTEGER (I-N)
 C
       REAL PAKO(LON*ILAT), PAKI(LON+1,NLAT)
       INTEGER*4 MYNODE
@@ -118,11 +119,11 @@ C
 C      * "NI" REPRESENTS THE COUNTER FOR EACH GRID POINT WRITTEN INTO "PAKO".
 C      * "NL" REPRESENTS THE COUNTER FOR LATITUDE IN THE MODEL STRUCTURE
 C      * (IE S-N QUARTETS STARTING AT POLES,EQUATOR).
-C 
+C
        NI=0
        NL=0
        IF(MOD(NLAT,4).NE.0)       CALL XIT('RGTOCG2_CPL',-1)
-       NLATH=NLAT/2 
+       NLATH=NLAT/2
        NLATQ=NLAT/4
 C
 C      * MPI HOOK.
@@ -133,16 +134,16 @@ C
        DO J=1,NLATQ
          JSP=J
          NL=NL+1
-         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN
             DO I=1,LON
                NI=NI+1
                PAKO(NI) = PAKI (I,JSP)
             ENDDO
          ENDIF
 C
-         JNP=NLAT-J+1 
+         JNP=NLAT-J+1
          NL=NL+1
-         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN
             DO I=1,LON
                NI=NI+1
                PAKO(NI) = PAKI (I,JNP)
@@ -151,22 +152,22 @@ C
 C
          JSE=NLATH-J+1
          NL=NL+1
-         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN
             DO I=1,LON
                NI=NI+1
                PAKO(NI) = PAKI (I,JSE)
             ENDDO
-         ENDIF 
+         ENDIF
 C
          JNE=NLATH+J
          NL=NL+1
-         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN  
+         IF(NL.GE.JSTART .AND. NL.LE.JEND) THEN
             DO I=1,LON
                NI=NI+1
                PAKO(NI) = PAKI (I,JNE)
             ENDDO
          ENDIF
-       ENDDO 
+       ENDDO
 C
       ELSE
 C

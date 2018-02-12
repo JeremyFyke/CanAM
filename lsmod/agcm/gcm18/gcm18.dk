@@ -1848,6 +1848,11 @@ C     * (FROM HERE TO END OF SECTION 0).
 C     * **** ALSO NOTE THAT THE CALL TO "SDET3" OPERATES IN THE SAME MANNER,
 C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! **** 
 C
+C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
+C     * PHYS_PARM NAMELIST VIA THE BASEFILE.
+
+      call init_phys_parm(mynode)
+
 C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
 C
@@ -2083,6 +2088,7 @@ C
 #endif
       call init_aerosol_scenario(irefyra,mynode)
       call init_ozone_scenario(irefyro,mynode)
+
 C
 C     * ERROR INCONSISTENCY CHECKS.
 C

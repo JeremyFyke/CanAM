@@ -1,6 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Feb 06/2018 - M.Lazare/   New changes to support revised GWD from John:
+C     *               J.Scinocca. - New save flags and base {LSB,LHB} for calculations.
 C     * Aug 09/2017 - M.Lazare.   Changes for lakes:
 C     *                           - FLAK -> FLKU.
 C     *                           - Add local RFLNDPAK to pass to
@@ -459,6 +461,10 @@ C
 C     * GET FIELDS.
 C
 %CALL COM15I
+C
+C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
+C
+      REAL LSB(ILEV),LHB(ILEV)
 *CALL COMPAK12
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
@@ -776,6 +782,7 @@ C
       LOGICAL GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, LMAM
       LOGICAL LSSP, LSGG, LSRAD, LSBEG, LSDAY, LSTR, LSHF, LCSW, LCLW,
      +        LSCOSP
+      LOGICAL LSINST_EXTRAGWD 
       LOGICAL IDIV, LTF2
       LOGICAL :: OK
 C
@@ -1671,6 +1678,7 @@ C
       CALL COORDDB (DB ,D2B, BG,BH, ILEV)
 
       CALL SIGLAB2 (LS,LH,SG,SH,ILEV)
+      CALL SIGLAB2 (LSB,LHB,SGB,SHB,ILEV)
 #if defined use_cosp
 ! If use_vgrid=.true. then grid defined in COSP_SIM_DRIVER
 ! If not need to put "flipped" levels in LH into LLIDAR and LRADAR
@@ -4038,11 +4046,18 @@ C
      1                                NC4TO8("FCAP"),LG(L),GLL,WRKS)
           ENDDO
       ENDIF
+C
 C     * INCREMENT KOUNT,NDAYS AND NSECS.
-
+C
       DT     = DELT
       IFDIFF = 0
       K      = KOUNT
+C
+C     * SET FLAG BEFORE KOUNT IS INCREMENTED SO THAT THE EXTRA GWD QTS 
+C     * ARE SAVED AT SAME TIMESTEPS AS SPECTRAL FIELDS WHEN ISRAD=ISSP.
+C
+      KOUNT_INST_EXTRAGWD = KOUNT
+      LSINST_EXTRAGWD = LSRAD
 C
 C
 C     * SAVE PREVIOUS VALUE OF "IYMDH" FOR USE IN SAVING

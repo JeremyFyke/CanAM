@@ -12,7 +12,8 @@
      A                  TSTEP,TVIRTS,EVBETA,Q0SAT,RESID,                
      B                  DCFLXM,CFLUXM,WZERO,TRTOP,A,B,                  
      C                  LZZ0,LZZ0T,FM,FH,ITER,NITER,JEVAP,KF)           
-C                                                                       
+C
+C     * FEB 08/18 - M.LAZARE.   BUGFIX TO "EVPMAX" CALCULATION IN LOOP 50.                                                                       
 C     * OCT 26/16 - D.VERSEGHY. ADD ZPOND TO CALCULATION OF EVPMAX.
 C     * JUL 22/15 - D.VERSEGHY. LIMIT CALCULATED EVAPORATION RATE
 C     *                         ACCORDING TO WATER AVAILABILITY.
@@ -256,8 +257,8 @@ C
                   EVPMAX(I)=RHOSNO(I)*ZSNOW(I)/DELT
               ELSE                                                      
                   KF(I)=6                                               
-                  EVPMAX(I)=RHOW*(ZPOND(I)+THLIQ(I,1)-THLMIN(I,1))*
-     1                      DELZW(I,1)/DELT
+                  EVPMAX(I)=RHOW*(ZPOND(I)+(THLIQ(I,1)-THLMIN(I,1))*
+     1                      DELZW(I,1))/DELT
               ENDIF                                                     
           ENDIF                                                         
    50 CONTINUE                                                          
@@ -569,4 +570,4 @@ C              GZERO(I)=GZERO(I)+0.5*RESID(I)
   350 CONTINUE                                                          
 C                                                                       
       RETURN                                                            
-      END
+      END                                                               

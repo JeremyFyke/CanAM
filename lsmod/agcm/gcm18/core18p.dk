@@ -13,6 +13,8 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
+C     * Jan 29/2018 - M.Lazare.    Initialize angle to due E-W for GSD
+C     *                            launching (PHIEROW) to zero for AGCM.
 C     * Jan 27/2014 - M.Lazare.    New version for gcm18:
 C     *                            - Calls new COMPAK12,COMROW12,
 C     *                              UNPACK10,PACK10,PHYSICI,PSIZES_18.
@@ -621,6 +623,11 @@ C
       ENDDO
       ENDDO
       ENDDO
+C
+C     * INITIALIZE ANGLE TO DUE E-W FOR GWD LAUNCHING TO ZERO FOR AGCM.
+C     * THIS WILL **NOT** BE TRUE FOR RCM WRAPPER! 
+C
+      PHIEROW=0.
 C
 C     * PERFORM PHYSICS CALCULATIONS.
 C

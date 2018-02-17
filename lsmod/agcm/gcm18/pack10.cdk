@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
 C     * Aug 09/2017 - M.Lazare.    - Add FNPAT/FNROT.
 C     *                            - FLAK->{FLKR,FLKU}.  
 C     *                            - LICN->GICN.    
@@ -209,6 +210,8 @@ C
           CVARPAK(IOFF+I,L) = CVARROW(I,L)
           CVMCPAK(IOFF+I,L) = CVMCROW(I,L)
           CVSGPAK(IOFF+I,L) = CVSGROW(I,L)
+          FTOXPAK(IOFF+I,L) = FTOXROW(I,L)
+          FTOYPAK(IOFF+I,L) = FTOYROW(I,L)
           HRLPAK (IOFF+I,L) = HRLROW (I,L)
           HRSPAK (IOFF+I,L) = HRSROW (I,L)
           OMETPAK(IOFF+I,L) = OMETROW(I,L)
@@ -219,6 +222,8 @@ C
           SCLFPAK(IOFF+I,L) = SCLFROW(I,L)
           SLWCPAK(IOFF+I,L) = SLWCROW(I,L)
           TACNPAK(IOFF+I,L) = TACNROW(I,L)
+          TDOXPAK(IOFF+I,L) = TDOXROW(I,L)
+          TDOYPAK(IOFF+I,L) = TDOYROW(I,L)
           ZDETPAK(IOFF+I,L) = ZDETROW(I,L)
         ENDDO
       ENDDO

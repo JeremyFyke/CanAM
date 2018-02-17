@@ -16,6 +16,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Feb 06/2018 - M.Lazare.    - Revised call to revised GWD routine.
 C     * Aug 12/2017 - M.Lazare.    - Pass new FNROT to SFCPROC2.
 C     *                            - Add lakes stuff.
 C     *                            - Modification to ice fraction
@@ -1273,13 +1274,15 @@ C
 #endif
 C
 C     * OROGRAPHIC GRAVITY-WAVE DRAG.
-      CALL GWDFL17(UROW,VROW,TSG,TSGB,ENVROW,GAMROW,PSIROW,               
-     1             ALPHROW,DELTROW,SIGXROW,KOUNT,IDAMP,
-     2             SGJ,SGBJ,DSGJ,PRESSG,NLAT,
-     3             UTENDGW,VTENDGW,UTENDDW,VTENDDW,UTENDLB,VTENDLB,                   
-     4             RGAS,RGOCP,DTADV,ILEV,IL1,IL2,ILG,LONSL,
-     5             ITUNE,LMAM,GSPONG,ENVELOP,IFIZGWD,UGROW,VGROW,
-     6             USROW,VSROW,UNOTND,VNOTND)
+C
+      CALL GWDFL17(UROW,VROW,TSG,TSGB,ENVROW,GAMROW,PSIROW,
+     1             ALPHROW,DELTROW,SIGXROW,PHIEROW,KOUNT,IDAMP,
+     2             ITUNE,SGJ,SGBJ,DSGJ,PRESSG,
+     3             UTENDGW,VTENDGW,UTENDDW,VTENDDW,UTENDLB,VTENDLB,
+     4             FTOXROW,FTOYROW,TDOXROW,TDOYROW,
+     5             RGAS,RGOCP,DTADV,ILEV,IL1,IL2,ILG,LONSL,
+     6             LMAM,GSPONG,ENVELOP,IFIZGWD,UGROW,VGROW,
+     7             USROW,VSROW,UNOTND,VNOTND)
 C
       DO L=1,ILEV
         DO IL=IL1,IL2

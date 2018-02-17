@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
 C     * Aug 10/2017 - M.Lazare.    Add lakes saving.
 C     * Aug 07/2017 - M.Lazare.    Initial Git verison. 
 C     * Aug 10/2017 - M.Lazare.    - Add saving of {FNPAT,TNPAT,RHONPAT,BCSNPAT,REFPAT}
@@ -2492,6 +2493,28 @@ C
           CALL PKZEROS2(ABS4PAK,IJPAK,   1)
           CALL PKZEROS2(ABS5PAK,IJPAK,   1)
 #endif
+      ENDIF
+C
+C     * SAVE GWD DIAGNOSTIC FIELDS UNDER CONTROL OF SWITCH.
+C
+      IF (LSINST_EXTRAGWD) THEN
+        KK = KOUNT_INST_EXTRAGWD
+        DO L=1,ILEV
+          CALL PUTGGB3( FTOXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTOX"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGGB3( FTOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTOY"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGGB3( TDOXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("TDOX"),LH(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGGB3( TDOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("TDOY"),LH(L),GLL,WRKS)
+        ENDDO
       ENDIF
 
 C     * SAVE GRIDS ON FILE NUPR EVERY ISBEG STEPS, IF NO OCEAN MODEL.

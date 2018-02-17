@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
 C     * Aug 10/2017 - M.Lazare.    - Add FNPAT.
 C     *                            - FLAK->{FLKR,FLKU}.
 C     *                            - LICN->GICN.
@@ -249,6 +250,8 @@ C
       COMMON /PAK/ ZDETPAK(IP0J,ILEV)
       COMMON /PAK/ SFRCPAL(IP0J,ILEV,NTRAC)
       COMMON /PAK/ ALTIPAK (IP0J,ILEV)
+      COMMON /PAK/ FTOXPAK(IP0J,ILEV), FTOYPAK(IP0J,ILEV)  
+      COMMON /PAK/ TDOXPAK(IP0J,ILEV), TDOYPAK(IP0J,ILEV)  
 C
       COMMON /PAK/ ALLWPAK(IP0J)
       COMMON /PAK/ ALPHPAK(IP0J)

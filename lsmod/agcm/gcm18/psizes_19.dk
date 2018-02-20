@@ -104,6 +104,14 @@ C     * number of ozone levels
 C     * number of levels in Randel ozone dataset
       INTEGER, PARAMETER :: LEVOZC = 24
 
+C.....Stratospheric aerosols
+C     * number of levels in ETHZ stratospheric aerosols dataset
+#if defined explvol
+      INTEGER, PARAMETER :: LEVSA = 70
+#else
+      INTEGER, PARAMETER :: LEVSA = 1
+#endif
+
 C.....Radiation
 
 C     * number of spectral intervals in shortwave radiation code

@@ -1,22 +1,22 @@
 %DECK INIT_GHG_SCENARIO2
-      subroutine INIT_GHG_SCENARIO2(interp_ghgts,init_mode,mynode)
+      subroutine INIT_GHG_SCENARIO2(interp_ghgts,mynode)
 c***********************************************************************
 c Read GHG scenario values from a file named GHG_SCENARIO
 c
 c Input
-c   integer init_mode ...Flags the type of initialization to be done
-c     init_mode=0 ...zero out arrays
-c     init_mode=1 ...initialize from a file
-c     init_mode=2 ...initialize from internal data
 c   integer*4 mynode  ...mpi node (used to restrict I/O to node 0)
 c
 c Output
 c   logical interp_ghgts ...Flags interpolation of GHG time series in
 c                           the GCM driver.
 c
+c Jason Cole....... Jan 11 2016. Removed initialization from internal
+c                                data statements.  Always from file.
+c                                Removed stuff that seemed unnecessary.
 c Larry Solheim ... Jun 23,2013. Add interpolation of RCP6 and use
 c                                revised module "ghgts2_defs".
 c Larry Solheim  ...Jul 15,2009. Original version init_ghg_scenario.
+c
 c***********************************************************************
       use ghgts2_defs
 
@@ -30,31 +30,17 @@ c***********************************************************************
       logical :: interp_ghgts
 
       !--- Local
-      integer :: iu, newunit, ios, year, mon, nrec, idx1
-      logical :: ok
-      character(len=4) :: name
-      character(len=512) :: line
-      real*8 :: curr_time, year8
       integer, parameter :: verbose=1
 
-      !--- number of days since Jan 1 0:0:0 to the start of each month
-      real*8, parameter, dimension(12) :: som =
-     &  (/   0.d0,  31.d0,  59.d0,  90.d0, 120.d0, 151.d0,
-     &     181.d0, 212.d0, 243.d0, 273.d0, 304.d0, 334.d0 /)
+      integer :: iu, newunit
 
-      !--- number of days since Jan 1 0:0:0 to the end of each month
-      real*8, parameter, dimension(12) :: eom =
-     &  (/  31.d0,  59.d0,  90.d0, 120.d0, 151.d0, 181.d0,
-     &     212.d0, 243.d0, 273.d0, 304.d0, 334.d0, 365.d0 /)
-
-      integer, parameter :: maxx=131328  !--- 256x513
-      real :: wrk(maxx)
-      integer :: ibuf(8), idat(2*maxx)
-      common /icom/ ibuf,idat
+      logical :: ok
 
       !--- GHG constants used by the radiation
+
       real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,
      &        f12_ppm, f113_ppm, f114_ppm
+
       common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,
      &                f12_ppm, f113_ppm, f114_ppm
 c-----------------------------------------------------------------------
@@ -80,7 +66,8 @@ c-----------------------------------------------------------------------
         write(6,*)'f114_scn_default=',f114_scn_default
       endif
 
-      !--- Read ghg_co2, ghg_co2_offset, ... parmsub parameters from a namelist
+      !--- Read ghg_*, ghg_*_offset, ... parmsub parameters from a namelist
+
       inquire(file='GHG_CONFIG',exist=ok)
       if (ok) then
         iu=newunit(0)
@@ -107,8 +94,7 @@ c-----------------------------------------------------------------------
         write(6,*)' f12_scn_offset=',f12_scn_offset
         write(6,*)'f113_scn_offset=',f113_scn_offset
         write(6,*)'f114_scn_offset=',f114_scn_offset
-      endif
-      if (mynode.eq.0 .and. verbose.gt.1) then
+
         write(6,*)' '
         write(6,*)' co2_scn_mode=',co2_scn_mode
         write(6,*)' ch4_scn_mode=',ch4_scn_mode
@@ -120,6 +106,7 @@ c-----------------------------------------------------------------------
       endif
 
       !--- Initialize all arrays to zero
+
       n_co2_scn = 0
       co2_scn(:)      = 0.0
       co2_scn_time(:) = 0.0
@@ -149,8 +136,12 @@ c-----------------------------------------------------------------------
       f114_scn_time(:) = 0.0
 
       !--- If any of the "*_scn_mode" parameters are non zero then
-      !--- interpolation is required, otherwise do not interpolate
+      !--- interpolation is required, and data must be read from a file
+      !--- otherwise do not interpolate and it not necessary to read from
+      !--- a file.
+
       interp_ghgts = .false.
+
       if ( co2_scn_mode.ne.0) interp_ghgts = .true.
       if ( ch4_scn_mode.ne.0) interp_ghgts = .true.
       if ( n2o_scn_mode.ne.0) interp_ghgts = .true.
@@ -159,527 +150,102 @@ c-----------------------------------------------------------------------
       if (f113_scn_mode.ne.0) interp_ghgts = .true.
       if (f114_scn_mode.ne.0) interp_ghgts = .true.
 
-      !--- If there is no interpolation then return after zeroing arrays
-      if (.not. interp_ghgts) return
+      !--- If there is interpolation then we need to read the information
+      !--- from file GHG_SCENARIO" and assign as appropriate.
 
-      if (init_mode.eq.1) then
+      if (interp_ghgts) THEN
 
-        !--- Read GHG values from a file
+      !--- Read GHG values from a file
 
-        !--- It is an error when the file is missing
-        inquire(file='GHG_SCENARIO',exist=ok)
-        if (.not.ok) then
-          write(6,'(a)')
-     &      'INIT_GHG_SCENARIO: GHG_SCENARIO file is missing.'
-          call xit("INIT_GHG_SCENARIO",-1)
-        endif
-        
-        !--- Get the first available unit number > 60 and attach it to
-        !--- the file 'GHG_SCENARIO'
-        iu=newunit(60)
-        open(iu,file='GHG_SCENARIO',form='unformatted',iostat=ios)
-        if (ios.ne.0) call xit("INIT_GHG_SCENARIO",-2)
-        rewind(iu)
+         if (mynode.eq.0) then
+            write(6,*)' '
+            write(6,*)
+     &      'INIT_GHG_SCENARIO: Initializing GHG time series from file.'
+            write(6,*)' '
+         endif
+     
+         CALL read_ghg_timeseries()
 
-        if (mynode.eq.0) then
-          write(6,*)' '
-          write(6,*)
-     &      'INIT_GHG_SCENARIO: Reading GHG time series from a file.'
-          write(6,*)' '
-        endif
-
-        ok=.true.
-        do while (ok)
-          !--- Read a record from the scenario file
-          call getfld2(iu,wrk,-1,-1,-1,-1,ibuf,maxx,ok)
-          if (verbose.gt.10 .and. mynode.eq.0) then
-            write(6,'(a4,1x,i10,1x,a4,1x,5i8)')ibuf(1:8)
-          endif
-          if (.not.ok) exit
-
-          !--- Currently, this must be a single number
-          if (ibuf(5)*ibuf(6) .gt. 1) then
-            write(6,'(a)')'INIT_GHG_SCENARIO: Record length > 1'
-            write(6,'(a4,1x,i10,1x,a4,1x,5i8)')ibuf(1:8)
-            call xit("INIT_GHG_SCENARIO",-3)
-          endif
-
-          !--- Assume ibuf(2) is in YYYYMM format
-          year = ibuf(2)/100
-          mon  = ibuf(2)-100*year
-          if (mon.lt.1 .or. mon.gt.12) then
-            write(6,'(a)')'INIT_GHG_SCENARIO: month is out of range.'
-            write(6,'(a)')'  ibuf(2) must be in YYYYMM format.'
-            write(6,'(a4,1x,i10,1x,a4,1x,5i8)')ibuf(1:8)
-            call xit("INIT_GHG_SCENARIO",-4)
-          endif
-          !--- time in years to the middle of the current month
-          year8 = dble(year)
-          curr_time = year8 + 0.5d0*(som(mon)+eom(mon))/365.d0
-
-          write(name,'(a4)')ibuf(3)
-          select case (trim(adjustl(name)))
-            case ('CO2')
-              n_co2_scn=n_co2_scn+1
-              if (n_co2_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                co2_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                co2_scn_time(1)=year8+som(mon)/365.d0+co2_scn_offset
-                n_co2_scn=2
-              endif
-              co2_scn(n_co2_scn)=wrk(1)
-              co2_scn_time(n_co2_scn)=curr_time + co2_scn_offset
-            case ('CH4')
-              n_ch4_scn=n_ch4_scn+1
-              if (n_ch4_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                ch4_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                ch4_scn_time(1)=year8+som(mon)/365.d0+ch4_scn_offset
-                n_ch4_scn=2
-              endif
-              ch4_scn(n_ch4_scn)=wrk(1)
-              ch4_scn_time(n_ch4_scn)=curr_time + ch4_scn_offset
-            case ('N2O')
-              n_n2o_scn=n_n2o_scn+1
-              if (n_n2o_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                n2o_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                n2o_scn_time(1)=year8+som(mon)/365.d0+n2o_scn_offset
-                n_n2o_scn=2
-              endif
-              n2o_scn(n_n2o_scn)=wrk(1)
-              n2o_scn_time(n_n2o_scn)=curr_time + n2o_scn_offset
-            case ('CF11')
-              n_f11_scn=n_f11_scn+1
-              if (n_f11_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                f11_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                f11_scn_time(1)=year8+som(mon)/365.d0+f11_scn_offset
-                n_f11_scn=2
-              endif
-              f11_scn(n_f11_scn)=wrk(1)
-              f11_scn_time(n_f11_scn)=curr_time + f11_scn_offset
-            case ('CF12')
-              n_f12_scn=n_f12_scn+1
-              if (n_f12_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                f12_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                f12_scn_time(1)=year8+som(mon)/365.d0+f12_scn_offset
-                n_f12_scn=2
-              endif
-              f12_scn(n_f12_scn)=wrk(1)
-              f12_scn_time(n_f12_scn)=curr_time + f12_scn_offset
-            case ('F113')
-              n_f113_scn=n_f113_scn+1
-              if (n_f113_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                f113_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                f113_scn_time(1)=year8+som(mon)/365.d0+f113_scn_offset
-                n_f113_scn=2
-              endif
-              f113_scn(n_f113_scn)=wrk(1)
-              f113_scn_time(n_f113_scn)=curr_time + f113_scn_offset
-            case ('F114')
-              n_f114_scn=n_f114_scn+1
-              if (n_f114_scn.eq.1) then
-                !--- Insert a leading value to allow interpolation
-                !--- to the start of the first year
-                f114_scn(1)=wrk(1)
-                !--- time in years to the start of the current month
-                f114_scn_time(1)=year8+som(mon)/365.d0+f114_scn_offset
-                n_f114_scn=2
-              endif
-              f114_scn(n_f114_scn)=wrk(1)
-              f114_scn_time(n_f114_scn)=curr_time + f114_scn_offset
-            case default
-              write(6,'(3a)')'INIT_GHG_SCENARIO: Invalid name  --> '
-     &          ,trim(name),' <-- found in GHG_SCENARIO file.'
-              call xit("INIT_GHG_SCENARIO",-5)
-          end select
-
-        enddo
-
-        close(iu)
-
-        !--- Insert a trailing value to allow interpolation
-        !--- to the end of the last year
-
-        if (n_co2_scn.gt.0) then
-          n_co2_scn=n_co2_scn+1
-          co2_scn(n_co2_scn) = co2_scn(n_co2_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(co2_scn_time(n_co2_scn-1) - co2_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          co2_scn_time(n_co2_scn) = year8 + 1.d0 + co2_scn_offset
-        endif
-
-        if (n_ch4_scn.gt.0) then
-          n_ch4_scn=n_ch4_scn+1
-          ch4_scn(n_ch4_scn) = ch4_scn(n_ch4_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(ch4_scn_time(n_ch4_scn-1) - ch4_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          ch4_scn_time(n_ch4_scn) = year8 + 1.d0 + ch4_scn_offset
-        endif
-
-        if (n_n2o_scn.gt.0) then
-          n_n2o_scn=n_n2o_scn+1
-          n2o_scn(n_n2o_scn) = n2o_scn(n_n2o_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(n2o_scn_time(n_n2o_scn-1) - n2o_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          n2o_scn_time(n_n2o_scn) = year8 + 1.d0 + n2o_scn_offset
-        endif
-
-        if (n_f11_scn.gt.0) then
-          n_f11_scn=n_f11_scn+1
-          f11_scn(n_f11_scn) = f11_scn(n_f11_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(f11_scn_time(n_f11_scn-1) - f11_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          f11_scn_time(n_f11_scn) = year8 + 1.d0 + f11_scn_offset
-        endif
-
-        if (n_f12_scn.gt.0) then
-          n_f12_scn=n_f12_scn+1
-          f12_scn(n_f12_scn) = f12_scn(n_f12_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(f12_scn_time(n_f12_scn-1) - f12_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          f12_scn_time(n_f12_scn) = year8 + 1.d0 + f12_scn_offset
-        endif
-
-        if (n_f113_scn.gt.0) then
-          n_f113_scn=n_f113_scn+1
-          f113_scn(n_f113_scn) = f113_scn(n_f113_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(f113_scn_time(n_f113_scn-1) - f113_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          f113_scn_time(n_f113_scn) = year8 + 1.d0 + f113_scn_offset
-        endif
-
-        if (n_f114_scn.gt.0) then
-          n_f114_scn=n_f114_scn+1
-          f114_scn(n_f114_scn) = f114_scn(n_f114_scn-1)
-          !--- Determine the year from the last time step value
-          year = int(f114_scn_time(n_f114_scn-1) - f114_scn_offset)
-          year8 = dble(year)
-          !--- time in years to the end of the last year
-          f114_scn_time(n_f114_scn) = year8 + 1.d0 + f114_scn_offset
-        endif
-
-        nrec = n_co2_scn + n_ch4_scn + n_n2o_scn + n_f11_scn
-     &       + n_f12_scn + n_f113_scn + n_f114_scn
-        if (nrec.eq.0) then
-          write(6,'(a)')'INIT_GHG_SCENARIO: No records read from '
-     &      //'GHG_SCENARIO file.'
-          call xit("INIT_GHG_SCENARIO",-6)
-        endif
-
-      else if (init_mode.eq.2) then
-
-        !--- Initialize GHG values from data in ghgts_defs
-
-        if (mynode.eq.0) then
-          write(6,*)' '
-          write(6,*)
-     &    'INIT_GHG_SCENARIO: Initializing GHG time series internally.'
-          write(6,*)' '
-        endif
-
-        if (ghg_internal_init.eq.0) then
-          !--- Initialize with SRES A1B scenario data
+      !--- Put the data just read into the appropriate array
 
           if (mynode.eq.0) then
             write(6,*)'INIT_GHG_SCENARIO: Using SRES A1B scenario.'
           endif
-          n_co2_scn = nt_a1b
-          co2_scn(1:nt_a1b)      = ghgts_a1b(1,1:nt_a1b)
-          co2_scn_time(1:nt_a1b) = years_a1b(1:nt_a1b) + co2_scn_offset
+          
+          co2_scn(1:n_co2_scn)      = ghgts_co2(1:n_co2_scn)
+          co2_scn_time(1:n_co2_scn) = ghgts_time(1:n_co2_scn) 
+     &                              + co2_scn_offset
 
-          n_ch4_scn = nt_a1b
-          ch4_scn(1:nt_a1b)      = ghgts_a1b(2,1:nt_a1b)
-          ch4_scn_time(1:nt_a1b) = years_a1b(1:nt_a1b) + ch4_scn_offset
+          ch4_scn(1:n_ch4_scn)      = ghgts_ch4(1:n_ch4_scn)
+          ch4_scn_time(1:n_ch4_scn) = ghgts_time(1:n_ch4_scn) 
+     &                              + ch4_scn_offset
 
-          n_n2o_scn = nt_a1b
-          n2o_scn(1:nt_a1b)      = ghgts_a1b(3,1:nt_a1b)
-          n2o_scn_time(1:nt_a1b) = years_a1b(1:nt_a1b) + n2o_scn_offset
+          n2o_scn(1:n_n2o_scn)      = ghgts_n2o(1:n_n2o_scn)
+          n2o_scn_time(1:n_n2o_scn) = ghgts_time(1:n_n2o_scn) 
+     &                              + n2o_scn_offset
 
-          n_f11_scn = nt_a1b
-          f11_scn(1:nt_a1b)      = ghgts_a1b(4,1:nt_a1b)
-          f11_scn_time(1:nt_a1b) = years_a1b(1:nt_a1b) + f11_scn_offset
+! For CFC-11 there is an option to use it directly or to use
+! an "effective" CFC-11 that rolls in the effective of many
+! trace gases not explicitly treated in the radiative transfer.
+! Controlled by a switch in the basefile.
 
-          n_f12_scn = nt_a1b
-          f12_scn(1:nt_a1b)      = ghgts_a1b(5,1:nt_a1b)
-          f12_scn_time(1:nt_a1b) = years_a1b(1:nt_a1b) + f12_scn_offset
+#ifdef cfc11_effective
+          f11_scn(1:n_f11_scn)      = ghgts_e11(1:n_f11_scn)
+          f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) 
+     &                              + f11_scn_offset
+#elif
+          f11_scn(1:n_f11_scn)      = ghgts_f11(1:n_f11_scn)
+          f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) 
+     &                              + f11_scn_offset
+#endif
 
-          !--- Note: f113 or f114 are initialized non-zero here but the
-          !--- default mode is "0", that is, by default they will be fixed
-          !--- at a prescribed value, namely the value set in radcons2.
+          f12_scn(1:n_f12_scn)      = ghgts_f12(1:n_f12_scn)
+          f12_scn_time(1:n_f12_scn) = ghgts_time(1:n_f12_scn) 
+     &                              + f12_scn_offset
 
-          n_f113_scn = nt_a1bx
-          f113_scn(1:nt_a1bx) = ghgts_a1bx(3,1:nt_a1bx)
-          f113_scn_time(1:nt_a1bx) = years_a1bx(1:nt_a1bx)
-     &                               + f113_scn_offset
+      !--- Note: f113 or f114 are initialized non-zero here but the
+      !--- default mode is "0", that is, by default they will be fixed
+      !--- at a prescribed value, namely the value set in radcons2.
 
-          n_f114_scn = nt_a1bx
-          f114_scn(1:nt_a1bx) = ghgts_a1bx(4,1:nt_a1bx)
-          f114_scn_time(1:nt_a1bx) = years_a1bx(1:nt_a1bx)
-     &                               + f114_scn_offset
+          f113_scn(1:n_f113_scn)      = ghgts_f113(1:n_f113_scn)
+          f113_scn_time(1:n_f113_scn) = ghgts_time(1:n_f113_scn)
+     &                                + f113_scn_offset
 
-        else if (ghg_internal_init.eq.1) then
-          !--- Initialize with RCP-3PD scenario data
+          f114_scn(1:n_f114_scn)      = ghgts_f113(1:n_f114_scn)
+          f114_scn_time(1:n_f114_scn) = ghgts_time(1:n_f114_scn)
+     &                                + f114_scn_offset
 
-          if (mynode.eq.0) then
-            write(6,*)'INIT_GHG_SCENARIO: Using RCP-3PD scenario.'
-          endif
-          n_co2_scn = nt_rcp3pd
-          co2_scn(1:nt_rcp3pd)      = ghgts_rcp3pd(1,1:nt_rcp3pd)
-          co2_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                + co2_scn_offset
-
-          n_ch4_scn = nt_rcp3pd
-          ch4_scn(1:nt_rcp3pd)      = ghgts_rcp3pd(2,1:nt_rcp3pd)
-          ch4_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                + ch4_scn_offset
-
-          n_n2o_scn = nt_rcp3pd
-          n2o_scn(1:nt_rcp3pd)      = ghgts_rcp3pd(3,1:nt_rcp3pd)
-          n2o_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                + n2o_scn_offset
-
-          n_f11_scn = nt_rcp3pd
-          f11_scn(1:nt_rcp3pd)      = ghgts_rcp3pd(4,1:nt_rcp3pd)
-          f11_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                + f11_scn_offset
-
-          n_f12_scn = nt_rcp3pd
-          f12_scn(1:nt_rcp3pd)      = ghgts_rcp3pd(5,1:nt_rcp3pd)
-          f12_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                + f12_scn_offset
-
-          !--- Note: f113 or f114 are initialized non-zero here but the
-          !--- default mode is "0", that is, by default they will be fixed
-          !--- at a prescribed value, namely the value set in radcons2.
-
-          n_f113_scn = nt_rcp3pd
-          f113_scn(1:nt_rcp3pd) = ghgts_rcp3pd(6,1:nt_rcp3pd)
-          f113_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                 + f113_scn_offset
-
-          n_f114_scn = nt_rcp3pd
-          f114_scn(1:nt_rcp3pd) = ghgts_rcp3pd(7,1:nt_rcp3pd)
-          f114_scn_time(1:nt_rcp3pd) = years_rcp3pd(1:nt_rcp3pd)
-     &                                 + f114_scn_offset
-
-        else if (ghg_internal_init.eq.2) then
-          !--- Initialize with RCP-4.5 scenario data
-
-          if (mynode.eq.0) then
-            write(6,*)'INIT_GHG_SCENARIO: Using RCP-4.5 scenario.'
-          endif
-          n_co2_scn = nt_rcp45
-          co2_scn(1:nt_rcp45)      = ghgts_rcp45(1,1:nt_rcp45)
-          co2_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                               + co2_scn_offset
-
-          n_ch4_scn = nt_rcp45
-          ch4_scn(1:nt_rcp45)      = ghgts_rcp45(2,1:nt_rcp45)
-          ch4_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                               + ch4_scn_offset
-
-          n_n2o_scn = nt_rcp45
-          n2o_scn(1:nt_rcp45)      = ghgts_rcp45(3,1:nt_rcp45)
-          n2o_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                               + n2o_scn_offset
-
-          n_f11_scn = nt_rcp45
-          f11_scn(1:nt_rcp45)      = ghgts_rcp45(4,1:nt_rcp45)
-          f11_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                               + f11_scn_offset
-
-          n_f12_scn = nt_rcp45
-          f12_scn(1:nt_rcp45)      = ghgts_rcp45(5,1:nt_rcp45)
-          f12_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                               + f12_scn_offset
-
-          !--- Note: f113 or f114 are initialized non-zero here but the
-          !--- default mode is "0", that is, by default they will be fixed
-          !--- at a prescribed value, namely the value set in radcons2.
-
-          n_f113_scn = nt_rcp45
-          f113_scn(1:nt_rcp45) = ghgts_rcp45(6,1:nt_rcp45)
-          f113_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                                 + f113_scn_offset
-
-          n_f114_scn = nt_rcp45
-          f114_scn(1:nt_rcp45) = ghgts_rcp45(7,1:nt_rcp45)
-          f114_scn_time(1:nt_rcp45) = years_rcp45(1:nt_rcp45)
-     &                                 + f114_scn_offset
-
-        else if (ghg_internal_init.eq.3) then
-          !--- Initialize with RCP-8.5 scenario data
-
-          if (mynode.eq.0) then
-            write(6,*)'INIT_GHG_SCENARIO: Using RCP-8.5 scenario.'
-          endif
-          n_co2_scn = nt_rcp85
-          co2_scn(1:nt_rcp85)      = ghgts_rcp85(1,1:nt_rcp85)
-          co2_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                               + co2_scn_offset
-
-          n_ch4_scn = nt_rcp85
-          ch4_scn(1:nt_rcp85)      = ghgts_rcp85(2,1:nt_rcp85)
-          ch4_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                               + ch4_scn_offset
-
-          n_n2o_scn = nt_rcp85
-          n2o_scn(1:nt_rcp85)      = ghgts_rcp85(3,1:nt_rcp85)
-          n2o_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                               + n2o_scn_offset
-
-          n_f11_scn = nt_rcp85
-          f11_scn(1:nt_rcp85)      = ghgts_rcp85(4,1:nt_rcp85)
-          f11_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                               + f11_scn_offset
-
-          n_f12_scn = nt_rcp85
-          f12_scn(1:nt_rcp85)      = ghgts_rcp85(5,1:nt_rcp85)
-          f12_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                               + f12_scn_offset
-
-          !--- Note: f113 or f114 are initialized non-zero here but the
-          !--- default mode is "0", that is, by default they will be fixed
-          !--- at a prescribed value, namely the value set in radcons2.
-
-          n_f113_scn = nt_rcp85
-          f113_scn(1:nt_rcp85) = ghgts_rcp85(6,1:nt_rcp85)
-          f113_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                                 + f113_scn_offset
-
-          n_f114_scn = nt_rcp85
-          f114_scn(1:nt_rcp85) = ghgts_rcp85(7,1:nt_rcp85)
-          f114_scn_time(1:nt_rcp85) = years_rcp85(1:nt_rcp85)
-     &                                 + f114_scn_offset
-
-        else if (ghg_internal_init.eq.4) then
-          !--- Initialize with RCP-6.0 scenario data
-
-          if (mynode.eq.0) then
-            write(6,*)'INIT_GHG_SCENARIO: Using RCP-6.0 scenario.'
-          endif
-          n_co2_scn = nt_rcp6
-          co2_scn(1:nt_rcp6)      = ghgts_rcp6(1,1:nt_rcp6)
-          co2_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                               + co2_scn_offset
-
-          n_ch4_scn = nt_rcp6
-          ch4_scn(1:nt_rcp6)      = ghgts_rcp6(2,1:nt_rcp6)
-          ch4_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                               + ch4_scn_offset
-
-          n_n2o_scn = nt_rcp6
-          n2o_scn(1:nt_rcp6)      = ghgts_rcp6(3,1:nt_rcp6)
-          n2o_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                               + n2o_scn_offset
-
-          n_f11_scn = nt_rcp6
-          f11_scn(1:nt_rcp6)      = ghgts_rcp6(4,1:nt_rcp6)
-          f11_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                               + f11_scn_offset
-
-          n_f12_scn = nt_rcp6
-          f12_scn(1:nt_rcp6)      = ghgts_rcp6(5,1:nt_rcp6)
-          f12_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                               + f12_scn_offset
-
-          !--- Note: f113 or f114 are initialized non-zero here but the
-          !--- default mode is "0", that is, by default they will be fixed
-          !--- at a prescribed value, namely the value set in radcons2.
-
-          n_f113_scn = nt_rcp6
-          f113_scn(1:nt_rcp6) = ghgts_rcp6(6,1:nt_rcp6)
-          f113_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                                 + f113_scn_offset
-
-          n_f114_scn = nt_rcp6
-          f114_scn(1:nt_rcp6) = ghgts_rcp6(7,1:nt_rcp6)
-          f114_scn_time(1:nt_rcp6) = years_rcp6(1:nt_rcp6)
-     &                                 + f114_scn_offset
-
-        else
-
-          write(6,'(a,i3)')
-     &      'INIT_GHG_SCENARIO: Invalid ghg_internal_init=',
-     &      ghg_internal_init
-          call xit("INIT_GHG_SCENARIO",-7)
-
-        endif
-
-        if (verbose.gt.1 .and. mynode.eq.0) then
-          write(6,*)'GHGTS time: '
-          write(6,'(1p10e12.4)')co2_scn_time(1:n_co2_scn)
-          write(6,*)'GHGTS CO2: '
-          write(6,'(1p10e12.4)')co2_scn(1:n_co2_scn)
-          write(6,*)'GHGTS CH4: '
-          write(6,'(1p10e12.4)')ch4_scn(1:n_ch4_scn)
-          write(6,*)'GHGTS N2O: '
-          write(6,'(1p10e12.4)')n2o_scn(1:n_n2o_scn)
-          write(6,*)'GHGTS F11: '
-          write(6,'(1p10e12.4)')f11_scn(1:n_f11_scn)
-          write(6,*)'GHGTS F12: '
-          write(6,'(1p10e12.4)')f12_scn(1:n_f12_scn)
-        endif
-
-      else
-
-        write(6,'(a,i3)')'INIT_GHG_SCENARIO: Invalid init_mode=',
-     &    init_mode
-        call xit("INIT_GHG_SCENARIO",-8)
-
+      else ! interp_ghgts
+      !--- Do nothing.  The GHG time-series arrays will be returned
+      !--- with all zeros.
       endif
 
       if (verbose.gt.2 .and. mynode.eq.0) then
-        write(6,*)'CO2: n=',n_co2_scn
-        write(6,'(1p10e12.4)')co2_scn(1:n_co2_scn)
-        write(6,*)'CO2 time: n=',n_co2_scn
-        write(6,'(1p10e12.4)')co2_scn_time(1:n_co2_scn)
-
-        write(6,*)'CH4: n=',n_ch4_scn
-        write(6,'(1p10e12.4)')ch4_scn(1:n_ch4_scn)
-
-        write(6,*)'N2O: n=',n_n2o_scn
-        write(6,'(1p10e12.4)')n2o_scn(1:n_n2o_scn)
-
-        write(6,*)'F11: n=',n_f11_scn
-        write(6,'(1p10e12.4)')f11_scn(1:n_f11_scn)
-
-        write(6,*)'F12: n=',n_f12_scn
-        write(6,'(1p10e12.4)')f12_scn(1:n_f12_scn)
-
-        write(6,*)'F113: n=',n_f113_scn
-        write(6,'(1p10e12.4)')f113_scn(1:n_f113_scn)
-
-        write(6,*)'F114: n=',n_f114_scn
-        write(6,'(1p10e12.4)')f114_scn(1:n_f114_scn)
+         write(6,*)'CO2 time: n=',n_co2_scn
+         write(6,'(1p10e12.4)')co2_scn_time(1:n_co2_scn)
+         
+         write(6,*)'CO2: n=',n_co2_scn
+         write(6,'(1p10e12.4)')co2_scn(1:n_co2_scn)
+         
+         write(6,*)'CH4: n=',n_ch4_scn
+         write(6,'(1p10e12.4)')ch4_scn(1:n_ch4_scn)
+         
+         write(6,*)'N2O: n=',n_n2o_scn
+         write(6,'(1p10e12.4)')n2o_scn(1:n_n2o_scn)
+         
+         write(6,*)'F11: n=',n_f11_scn
+         write(6,'(1p10e12.4)')f11_scn(1:n_f11_scn)
+         
+         write(6,*)'F12: n=',n_f12_scn
+         write(6,'(1p10e12.4)')f12_scn(1:n_f12_scn)
+         
+         write(6,*)'F113: n=',n_f113_scn
+         write(6,'(1p10e12.4)')f113_scn(1:n_f113_scn)
+         
+         write(6,*)'F114: n=',n_f114_scn
+         write(6,'(1p10e12.4)')f114_scn(1:n_f114_scn)
       endif
+
+      return
 
       end subroutine init_ghg_scenario2

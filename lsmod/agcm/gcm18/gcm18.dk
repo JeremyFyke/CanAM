@@ -593,6 +593,11 @@ C
       INTEGER LF(LEVWF)
       INTEGER LAIR(LEVAIR)
 
+C
+C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
+C
+      INTEGER LSA(LEVSA)
+
 C     * 8 byte variables to hold time in years info used by interpolation
       REAL*8 :: steps_per_year, steps_this_year, curr_time
 
@@ -1136,6 +1141,11 @@ C
       IEXPLVOL=0
 #if defined explvol
       IEXPLVOL=1
+
+C     * READ THE STRATOSPHERIC AEROSOL NAMELIST
+
+      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE,IVTAU)
+
 C
 C     * OPEN THE FILE CONTAINING VOLCANIC OPTICAL DEPTH VALUES
 C
@@ -1533,6 +1543,7 @@ C
       LEV      = ILEV+1
       LTBS     = ILEV-LEVS
       IJPAK    = LONSL*ILAT+1
+      IJPAKZ   = LONSZ*ILAT+1
       DJPAK    = LONSLD*ILATD+1
       NLATHD   = NLATD/2
 C
@@ -1712,6 +1723,13 @@ C     * APPLIES TO RADIATIVE OZONE.
 C
       IOZTYP4=4
       CALL OZILAB2(LOCHEM,LEVOZC,IOZTYP4)
+
+C
+C     * DEFINE INTEGER LABEL VALUES FOR STRATOSPHERIC AEROSOL TO
+C     * AID IN READING/WRITING RESTART FILE.
+C
+      CALL STRAT_AEROSOL_LAB(LSA,LEVSA,IVTAU)
+
 C
 C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISIION FROM WILD FIRE TO
 C     * AID IN READING/WRITING RESTART FILE.
@@ -1877,6 +1895,11 @@ C     * (FROM HERE TO END OF SECTION 0).
 C     * **** ALSO NOTE THAT THE CALL TO "SDET3" OPERATES IN THE SAME MANNER,
 C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! **** 
 C
+C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
+C     * PHYS_PARM NAMELIST VIA THE BASEFILE.
+
+      call init_phys_parm(mynode)
+
 C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
 C
@@ -2055,38 +2078,64 @@ C
 #endif
       CALL INIT_SURFACE_ALBEDO2 (KSALB)
       CALL INIT_SNOW_RT_LUT()
+
 #if defined explvol
 C
 C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
 C
-          CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                 IDAY,KOUNT,IJPAK,NUVT,GLL)
+      IF (IVTAU .EQ. 1) THEN    ! Sato-like
+         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
+     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
+      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
+         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
+     &                                 SW_EXT_SA_PAL,
+     &                                 SW_SSA_SA_PAK,
+     &                                 SW_SSA_SA_PAL,
+     &                                 SW_G_SA_PAK,
+     &                                 SW_G_SA_PAL,
+     &                                 LW_EXT_SA_PAK,
+     &                                 LW_EXT_SA_PAL,
+     &                                 LW_SSA_SA_PAK,
+     &                                 LW_SSA_SA_PAL,
+     &                                 LW_G_SA_PAK,
+     &                                 LW_G_SA_PAL,
+     &                                 W055_EXT_SA_PAK,
+     &                                 W055_EXT_SA_PAL,
+     &                                 W110_EXT_SA_PAK,
+     &                                 W110_EXT_SA_PAL,
+     &                                 PRESSURE_SA_PAK,
+     &                                 PRESSURE_SA_PAL,
+     &                                 INCD,           ! INPUT
+     &                                 KOUNT,
+     &                                 IREFYRV,
+     &                                 IREFMNV,
+     &                                 IDAY,
+     &                                 ILAT,
+     &                                 NUVT,
+     &                                 IJPAKZ,
+     &                                 NLAT,
+     &                                 LONSZ,
+     &                                 LEVSA,
+     &                                 NBS,
+     &                                 NBL)
+      END IF
+
 C
 C         * INITIALIZE TROPOPAUSE PRESSURE CLIMATOLOGY
 C         * TROPPAL GETS JAN AVERAGE VALUES
 C         * TROPPAK GETS DEC AVERAGE VALUES
 C
-          CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,1,1,GLL)
-          CALL GETGGBX(TROPPAK,NC4TO8("TROP"),NUTP,LON1,NLAT,12,1,GLL)
-          REWIND NUTP
+      CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,1,1,GLL)
+      CALL GETGGBX(TROPPAK,NC4TO8("TROP"),NUTP,LON1,NLAT,12,1,GLL)
+      REWIND NUTP
 #endif
 C
 #ifndef coupler_ghg
-      !--- Initialize GHG time series arrays
-      inquire(file='GHG_SCENARIO',exist=ok)
-      if (ok) then
-        !--- Read GHG time series from the file GHG_SCENARIO
-        init_ghg_mode=1
-      else
-        !--- Assign GHG time series from internal data
-        init_ghg_mode=2
-      endif
-      !--- NOTE: If interp_ghgts is returned .False. then
-      !--- GHG time series arrays are initializated to zero
-      call init_ghg_scenario2(interp_ghgts, init_ghg_mode, mynode)
+      call init_ghg_scenario2(interp_ghgts, mynode)
 #endif
       call init_aerosol_scenario(irefyra,mynode)
       call init_ozone_scenario(irefyro,mynode)
+
 C
 C     * ERROR INCONSISTENCY CHECKS.
 C
@@ -2499,14 +2548,14 @@ C
           CALL RSTARTH(
      1       +1,   NUSP, 
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
 $CSP$8    INDXA,
 $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, 
+     A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES, 
      C       PM,     CM,     TM,    ESM, 
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
@@ -2745,8 +2794,43 @@ C
 C
 C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
 C
-          CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                 IDAY,KOUNT,IJPAK,NUVT,GLL)
+      IF (IVTAU .EQ. 1) THEN ! Sato-like
+         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
+     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
+      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
+         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
+     &                                 SW_EXT_SA_PAL,
+     &                                 SW_SSA_SA_PAK,
+     &                                 SW_SSA_SA_PAL,
+     &                                 SW_G_SA_PAK,
+     &                                 SW_G_SA_PAL,
+     &                                 LW_EXT_SA_PAK,
+     &                                 LW_EXT_SA_PAL,
+     &                                 LW_SSA_SA_PAK,
+     &                                 LW_SSA_SA_PAL,
+     &                                 LW_G_SA_PAK,
+     &                                 LW_G_SA_PAL,
+     &                                 W055_EXT_SA_PAK,
+     &                                 W055_EXT_SA_PAL,
+     &                                 W110_EXT_SA_PAK,
+     &                                 W110_EXT_SA_PAL,
+     &                                 PRESSURE_SA_PAK,
+     &                                 PRESSURE_SA_PAL,
+     &                                 INCD,           ! INPUT
+     &                                 KOUNT,
+     &                                 IREFYRV,
+     &                                 IREFMNV,
+     &                                 IDAY,
+     &                                 ILAT,
+     &                                 NUVT,
+     &                                 IJPAKZ,
+     &                                 NLAT,
+     &                                 LONSZ,
+     &                                 LEVSA,
+     &                                 NBS,
+     &                                 NBL)
+      END IF
+
 C
 C         * GET TROPOPAUSE PRESSURE FOR NEXT MONTH
 C
@@ -3664,6 +3748,10 @@ C
         JOFF=(J-1)*NLATJ
         IL1=1
         IL2=LONP
+        IOFFZ=(J-1)*LONSZ
+        JOFFZ=(J-1)*NLATJ
+        IL1Z=1
+        IL2Z=LONSZ
 #if defined use_cosp
       CALL ALLOCATE_COSP_ACC_ARRAYS(ILG,ILEV,NXLOC,
      1                              NCERES,MISR_N_CTH,
@@ -3672,7 +3760,7 @@ C
       CALL ALLOCATE_COSP_SWATH_ACC_ARRAYS(ILG,ILEV,NXLOC,NCERES)
 #endif
 
-        CALL CORE18P (J, IOFF,     JOFF,
+        CALL CORE18P (J, IOFF,     JOFF, IOFFZ, JOFFZ,
 %IF DEF,MPI
      1 FOUR1PJ,   NLEVI,
 %ENDIF
@@ -3682,9 +3770,9 @@ C
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
  
-     4     IL1,    IL2,     LEV,
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, NTRACP,
-     X  IAIND,
+     4     IL1,    IL2,     IL1Z, IL2Z, LEV,
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
+     X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR, 
      7   KOUNT,    GMT,     DAY,     DT,
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
@@ -4385,14 +4473,14 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
       CALL RSTARTH(
      1       -1,   NUSP, 
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
 $CSP$8    INDXA,
 $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, 
+     A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES, 
      C       PM,     CM,     TM,    ESM, 
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 

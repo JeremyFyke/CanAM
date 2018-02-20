@@ -2,14 +2,14 @@
       SUBROUTINE RSTARTH(
      1       IN,     LU,  
      2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,   LR,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT, NDAYS,  NSECS,  AVGPS, 
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR, 
 $CSP$8    INDXA,
 $CSN$9   INDXNA,   TNAP,   TNAM,
-     A   ITRLVS, ITRLVF,
+     A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES,                                
      C       PM,     CM,     TM,    ESM,                                
      D       PS,    PSM,   PHIS,   TRAC,  TRACM,   
@@ -250,15 +250,19 @@ C
 
       INTEGER JBUF(8)
       INTEGER LS(ILEV),LH(ILEV),LC(ICANP1),LG(IGND),LO(LEVOZ),LF(LEVWF),
-     1        LAIR(LEVAIR), LSW(NBS),LLW(NBL)
+     1        LAIR(LEVAIR), LSW(NBS),LLW(NBL), LSA(LEVSA)
       INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
      1        LSWT(IM*NBS),LLWT(IM*NBL)
+
 #if defined (cslm)
 C
 C     * INTERNAL WORK ARRAY FOR CSLM LAKE LEVELS FOR TLAKPAK I/O.
 C
       INTEGER LLAKE(NLKLM)
 #endif
+
+      CHARACTER(LEN=4) VNAM
+
 #if defined radforce
 C
       INTEGER LR(LEVRF)
@@ -3559,46 +3563,262 @@ C
           ENDIF
           BACKSPACE (LU)
 
-          IF (JBUF(3).NE.NC4TO8("VTAU")) THEN
-            !--- If VTAU is missing from the restart then 
-            !--- all 4 fields associated with "%df explvol"
-            !--- are missing and the fields created in Section 0
-            !--- of the model are used!
-          ELSE
-            !--- Otherwise read the 4 fields from the restart as usual.
+          IF (IVTAU .EQ. 1) THEN ! Sato-like data
+             
+           IF (JBUF(3).NE.NC4TO8("VTAU")) THEN
+             !--- If VTAU is missing from the restart then 
+             !--- all 4 fields associated with "%df explvol"
+             !--- are missing and the fields created in Section 0
+             !--- of the model are used!
+           ELSE
+             !--- Otherwise read the 4 fields from the restart as usual.
 
-           IBUF(3) = NC4TO8("VTAU")
-           CALL RPKPHS4(LU,VTAUPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                  OK)
-           IF (.NOT.OK )  THEN
-             IBUFBAD=IBUF(3)
-             GO TO 500
-           ENDIF
+            IBUF(3) = NC4TO8("VTAU")
+            CALL RPKPHS4(LU,VTAUPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                   GLL, OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
 
-           IBUF(3) = NC4TO8("VTAL")
-           CALL RPKPHS4(LU,VTAUPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                  OK)
-           IF (.NOT.OK )  THEN
-             IBUFBAD=IBUF(3)
-             GO TO 500
-           ENDIF
+            IBUF(3) = NC4TO8("VTAL")
+            CALL RPKPHS4(LU,VTAUPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                   GLL, OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
 
-           IBUF(3) = NC4TO8("TROP")
-           CALL RPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                  OK)
-           IF (.NOT.OK )  THEN
-             IBUFBAD=IBUF(3)
-             GO TO 500
-           ENDIF
+            IBUF(3) = NC4TO8("TROP")
+            CALL RPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                   GLL, OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
 
-           IBUF(3) = NC4TO8("TROL")
-           CALL RPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                  OK)
-           IF (.NOT.OK )  THEN
-             IBUFBAD=IBUF(3)
-             GO TO 500
-           ENDIF
-          ENDIF
+            IBUF(3) = NC4TO8("TROL")
+            CALL RPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                   GLL, OK)
+            IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+            ENDIF
+           ENDIF ! JBUF
+          ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ data
+           IF (JBUF(3).NE.NC4TO8("SWE1")) THEN
+             !--- If SWE1 is missing from the restart then
+             !--- all fields associated with "%df explvol"
+             !--- and IVTAU=2 are missing and the fields 
+             !--- created in Section 0 of the model are used!
+             
+             ! To avoid problems set the "pak" arrays to the "pal" arrays.
+
+                SW_EXT_SA_PAK(:,:,:) = SW_EXT_SA_PAL(:,:,:)
+                SW_SSA_SA_PAK(:,:,:) = SW_SSA_SA_PAL(:,:,:)
+                SW_G_SA_PAK(:,:,:)   = SW_G_SA_PAL(:,:,:)
+
+                LW_EXT_SA_PAK(:,:,:) = LW_EXT_SA_PAL(:,:,:)
+                LW_SSA_SA_PAK(:,:,:) = LW_SSA_SA_PAL(:,:,:)
+                LW_G_SA_PAK(:,:,:)   = LW_G_SA_PAL(:,:,:)
+
+                W055_EXT_SA_PAK(:,:) = W055_EXT_SA_PAL(:,:)
+                W110_EXT_SA_PAK(:,:) = W110_EXT_SA_PAL(:,:)
+                PRESSURE_SA_PAK(:,:) = PRESSURE_SA_PAL(:,:)
+
+                TROPPAK(:)           = TROPPAL(:)
+           ELSE
+
+! Read zonal fields
+            CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
+     1                  KHEM,0)
+
+            DO IB = 1, NBS
+
+             WRITE(VNAM,'(A3,I1)') "SWE",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,SW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "SLE",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,SW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "SWS",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,SW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "SLS",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,SW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "SWG",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,SW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "SLG",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,SW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+            END DO ! IB
+
+            DO IB = 1, NBL
+
+             WRITE(VNAM,'(A3,I1)') "LWE",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,LW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "LLE",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,LW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "LWS",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,LW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "LLS",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,LW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "LWG",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,LW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+             WRITE(VNAM,'(A3,I1)') "LLG",IB
+             IBUF(3) =  NC4TO8(VNAM)
+             CALL RPKPHS4(LU,LW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+
+            END DO ! IB
+
+            IBUF(3) = NC4TO8("W055")
+            CALL RPKPHS4(LU,W055_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+            IBUF(3) = NC4TO8("WL55")
+            CALL RPKPHS4(LU,W055_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+ 
+            IBUF(3) = NC4TO8("W110")
+            CALL RPKPHS4(LU,W110_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+            IBUF(3) = NC4TO8("WL11")
+            CALL RPKPHS4(LU,W110_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+            
+            IBUF(3) = NC4TO8("PRSP")
+            CALL RPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                                                  LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+            IBUF(3) = NC4TO8("PRSL")
+            CALL RPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                                                  LEV,LSA,GLL,OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+! Read grid fields
+            CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,
+     1                  KHEM,0)
+
+            IBUF(3) = NC4TO8("TROP")
+            CALL RPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                   GLL, OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+            IBUF(3) = NC4TO8("TROL")
+            CALL RPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                   GLL, OK)
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+
+           END IF ! JBUF
+          ENDIF ! IVTAU
 #endif
 
 #if defined (pla)
@@ -5902,7 +6122,7 @@ C
       ENDDO
 
 #if defined explvol
-
+      IF (IVTAU .EQ. 1) THEN ! Sato-like data
           IBUF(3) = NC4TO8("VTAU")
           CALL WPKPHS4(LU,VTAUPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5914,6 +6134,117 @@ C
 
           IBUF(3) = NC4TO8("TROL")
           CALL WPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+      ELSEIF(IVTAU .EQ. 2) THEN ! ETHZ data
+
+! Write zonal fields
+          CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
+     1                KHEM,0)
+
+         DO IB = 1, NBS
+
+            WRITE(VNAM,'(A3,I1)') "SWE",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "SLE",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "SWS",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "SLS",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+	    
+            WRITE(VNAM,'(A3,I1)') "SWG",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "SLG",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,SW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+	    
+         END DO
+
+         DO IB = 1, NBL
+
+            WRITE(VNAM,'(A3,I1)') "LWE",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "LLE",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "LWS",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "LLS",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+	    
+            WRITE(VNAM,'(A3,I1)') "LWG",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+
+            WRITE(VNAM,'(A3,I1)') "LLG",IB
+            IBUF(3) =  NC4TO8(VNAM)
+            CALL WPKPHS4(LU,LW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+     1                   NLAT,ILAT,ILEV,LEV,LSA)
+	    
+         END DO ! IB
+
+          IBUF(3) = NC4TO8("W055")
+          CALL WPKPHS4(LU,W055_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
+
+          IBUF(3) = NC4TO8("WL55")
+          CALL WPKPHS4(LU,W055_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
+
+          IBUF(3) = NC4TO8("W110")
+          CALL WPKPHS4(LU,W110_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
+
+          IBUF(3) = NC4TO8("WL11")
+          CALL WPKPHS4(LU,W110_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
+
+          IBUF(3) = NC4TO8("PRSP")
+          CALL WPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)
+
+          IBUF(3) = NC4TO8("PRSL")
+          CALL WPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                 ILEV,LEV,LSA)          
+
+! Write grid fields
+          CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,
+     1                KHEM,0)
+
+          IBUF(3) = NC4TO8("TROP")
+          CALL WPKPHS4(LU,TROPPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("TROL")
+          CALL WPKPHS4(LU,TROPPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)          
+
+      END IF ! IVTAU
+
 #endif
 
 #if defined (pla)

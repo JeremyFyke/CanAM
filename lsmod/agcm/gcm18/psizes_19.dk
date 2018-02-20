@@ -1,6 +1,7 @@
 %DECK PSIZES_19
       MODULE PSIZES_19
 C=======================================================================
+c     * Feb 18/2018 - M.Lazare.    New support for IOZTYP=6 for CMIP6.
 C     * Aug 11,2017 - M.Lazare.    Add size definitions for CSLM.
 C     * Aug 07,2017 - M.Lazare.    Initial GIT version.
 C     * Mar 04,2016 - M.Lazare.    New working version for gcm19:
@@ -187,6 +188,7 @@ C     * array dimensions for PLA aerosol calculations
 
       SUBROUTINE INPARMS_16(IPID)
 c=======================================================================
+c     * Feb 18/2018 - M.Lazare.  New support for IOZTYP=6 for CMIP6.
 c     * May 08/2012 - M.LAZARE.  New version for gcm16:
 c     *                          - Support IOZTYP=5.
 c     * Dec 21/2007 - M.LAZARE.  New version for gcm15g/h/i:
@@ -209,11 +211,11 @@ c.......Perform consistency checks on parmsub parameters
         IF (NNODEX.LT.1)                 CALL XIT("INPARMS", -1)
 #if defined transient_ozone_concentrations
 C
-C       * ONLY RANDEL OZONE HAS TRANSIENT DATA!
+C       * ONLY RANDEL AND CMIP6 OZONE HAVE TRANSIENT DATA!
 C
-        IF (IOZTYP.NE.4)                 CALL XIT("INPARMS", -2)
+        IF (IOZTYP.NE.4.AND.IOZTYP.NE.6) CALL XIT("INPARMS", -2)
 #endif
-        IF (IOZTYP.LT.1.OR.IOZTYP.GT.5)  CALL XIT("INPARMS", -3)
+        IF (IOZTYP.LT.1.OR.IOZTYP.GT.6)  CALL XIT("INPARMS", -3)
 
         IF (LONP.GE.LONSL) THEN
           IF (MOD(LONP,LONSL).NE.0)      CALL XIT("INPARMS", -4)

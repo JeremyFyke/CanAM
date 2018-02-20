@@ -16,6 +16,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Feb 18/2018 - M.Lazare.    - Revised (two) calls to ozone routine OZON15.
 C     * Feb 06/2018 - M.Lazare.    - Revised call to revised GWD routine.
 C     * Aug 12/2017 - M.Lazare.    - Pass new FNROT to SFCPROC2.
 C     *                            - Add lakes stuff.
@@ -1547,7 +1548,7 @@ c       *         OF CHOICE FOR "IOZTYP" WHICH APPLIES TO RADIATIVE OZONE.
 C
         IOZTYP4=4
         CALL OZON15(DUMMY1,DUMMY2,O3CROW,PRESSG,SHTJ,SHJ,
-     1              LEVOZC,LEV,IL1,IL2,ILG,ILAT,JL,IOZTYP4) 
+     1              LEVOZC,LEV,IL1,IL2,ILG,IOZTYP4) 
         OZCHM(IL1:IL2,1:ILEV) = DUMMY1(IL1:IL2,2:ILEV+1)
       ENDIF
 C
@@ -1869,7 +1870,7 @@ C     * INTERPOLATE RADIATIVE OZONE TO MODEL LEVELS EVERY RADIATION STEP.
 C
       IF(LCSW .OR. LCLW)                                            THEN
         CALL OZON15(OZPHS,OZTOP,OZROW,PRESSG,SHTJ,SHJ,
-     1              LEVOZ,LEV,IL1,IL2,ILG,ILAT,JL,IOZTYP) 
+     1              LEVOZ,LEV,IL1,IL2,ILG,IOZTYP) 
 C
 #if defined (mamchem)
 #ifndef mam

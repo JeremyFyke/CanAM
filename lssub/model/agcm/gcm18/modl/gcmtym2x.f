@@ -109,7 +109,7 @@ C
       ENDIF
       RETURN
 C-------------------------------------------------------------------- 
- 6010 FORMAT(' ---KOUNT =',I9,'  NDAYS =',I6,'  CP SEC= ',F7.2,
+ 6010 FORMAT(' ---KOUNT =',I9,'  NDAYS =',I9,'  CP SEC= ',F7.2,
      1       3X,'IDAY =',I4,49X,A3,I3,F8.2,' HRS')
  6020 FORMAT('0*** NEW PHYSICS FIELDS REQUIRED FOR DAY',I6)
  6030 FORMAT('0NEW IYEAR,IYMDH = ',I5,5X,I10)

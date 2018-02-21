@@ -972,10 +972,11 @@ c       print *, '0lstag = ',lstag
 C
 C       * SOMETHING IS WRONG. ABORT WITH INFORMATION PRINTOUT.
 C
-        write(6,*)'0IL1,IL2,IUNSTAGG,ISTAGG,IL,SGJ,SHJ,SHJL,PRESSG = ',
+        write(6,*)
+     &  '0IL1,IL2,IUNSTAGG,ISTAGG,IL,SGJ,SHJ,SHJL,PRESSG,FLNDROW = ',
      1             IL1,IL2,IUNSTAGG,ISTAGG,ILBAD,SGJ(ILBAD,ILEV),
      2             SHJ(ILBAD,ILEV),SHJ(ILBAD,ILEV-1),
-     3             PRESSG(ILBAD)
+     3             PRESSG(ILBAD),FLNDROW(ILBAD)
         call flush(6)
         CALL XIT('PHYSICI',-2)
       ENDIF

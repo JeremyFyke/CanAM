@@ -17,6 +17,11 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Feb 24/2018 - M.Lazare.    - Add {UTENDCV,VTENDCV} work fields, initialize
+C     *                              to zero at start of routine next to
+C     *                              {UTENDGW,VTENDGW}, pass to convection instead
+C     *                              of {UTENDGW,VTENDGW} and additionally pass into
+C     *                              vertical diffusion.
 C     * Feb 18/2018 - M.Lazare.    - Revised (two) calls to ozone routine OZON15.
 C     * Feb 06/2018 - M.Lazare.    - Revised call to revised GWD routine.
 C     * Nov 01/2017 - J. Cole.     - Add code to support CMIP6 stratospheric
@@ -577,6 +582,7 @@ C
       REAL,   DIMENSION(ILG,ILEV+1)       :: THROW,TFROW,QROW,OZPHS,
      1                                       HROW,DUMMY1,ZFS,THROWX
       REAL,   DIMENSION(ILG,ILEV)         :: UTENDGW,VTENDGW,
+     +                                       UTENDCV,VTENDCV,
      1                                       UTENDDW,VTENDDW,
      2                                       UTENDLB,VTENDLB,
      3                                       ZFEVAP,ZCLF,ZMRATEP,
@@ -1194,12 +1200,14 @@ C     * DEFINE SLICE OF DRY-ADIABATIC LAYER DEFINITION FOR PHYSICS.
      1              ILEV,ILEV+1, ILG, IL1,IL2, RGOCP)
 C
 C     * INITIALIZE MOMENTUM WORK FIELDS (UROW,VROW) TO INCOMING (UG,VG)
-C     * AND INITIALIZE MOMENTUM TENDENCY FIELDS (UTENDGW,VTNDGW).
+C     * AND INITIALIZE MOMENTUM TENDENCY FIELDS.
 C
       UROW   (IL1:IL2, 1:ILEV) = UG(IL1:IL2, 1:ILEV)
       VROW   (IL1:IL2, 1:ILEV) = VG(IL1:IL2, 1:ILEV)
       UTENDGW(IL1:IL2, 1:ILEV) = 0.
       VTENDGW(IL1:IL2, 1:ILEV) = 0.
+      UTENDCV(IL1:IL2, 1:ILEV) = 0.
+      VTENDCV(IL1:IL2, 1:ILEV) = 0.
 
 C     * PREPARE SLICE OF TEMPERATURE.
 
@@ -1777,7 +1785,7 @@ C
       CALL CONV17(THROW(1,2),QROW(1,2),UROW,VROW,RAINDC,
      1           RAINSC,PRESSG,TCVROW,PBLTROW,DSHJ,SHJ,
      2           SHTJ(1,2),TFROW(1,2),WSTROL,
-     3           UTENDGW,VTENDGW,SHTJ,XROW,
+     3           UTENDCV,VTENDCV,SHTJ,XROW,
      4           DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
      5           CO2CHM,OZCHM,SSO3ROW,SSHPROW,
      6           SDO3ROW,SDHPROW, PHSROW, PHDROW,
@@ -3217,7 +3225,7 @@ C
      6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,     
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
      8             FAREROT,    PRESSG,    CHTOP,     ZSPD,
-     9             CQFXROW,    CHFXROW,
+     9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
      B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2), 
      C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,  

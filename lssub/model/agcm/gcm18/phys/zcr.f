@@ -1,5 +1,8 @@
       FUNCTION ZCR(Q1,IMOD)
 C
+C     * FEB 25/2018 - S. KHARIN
+C     * ADJUSTED CODE SO IT HANDLES CASE OF Q1=Q1MIN OR Q1=Q1MAX
+C
 C     * JUN 26/2013 - K.VONSALZEN.
 C
 C     * CALLED BY STATCLD5.
@@ -15,8 +18,11 @@ C
       REAL :: ZCR
       REAL, PARAMETER :: Q1MIN=-2., Q1MAX=2.
       INTEGER, PARAMETER :: INUM=61
-      REAL, DIMENSION(INUM) :: ZCRLD, ZCRKK, ZCRR
-      DATA ZCRLD / 8889.942, 6454.475, 4721.926, 3480.747, 2584.975,
+      REAL, PARAMETER :: Q1DELT=(Q1MAX-Q1MIN)/REAL(INUM-1)
+      REAL, DIMENSION(INUM,2) :: ZCRRR
+      DATA ZCRRR /
+C     IMOD=0
+     &             8889.942, 6454.475, 4721.926, 3480.747, 2584.975,
      1             1934.007, 1457.707, 1106.815,  846.462,  652.041,
      2              505.868,  395.250,  311.001,  246.407,  196.574,
      3              157.888,  127.668,  103.925,   85.150,   70.220,
@@ -28,8 +34,9 @@ C
      9                3.218,    3.032,    2.866,    2.716,    2.582,
      1                2.462,    2.353,    2.254,    2.165,    2.084,
      2                2.011,    1.944,    1.883,    1.827,    1.776,
-     3                1.729 /
-      DATA ZCRKK /  708.636,  560.461,  445.761,  356.524,  286.721,
+     3                1.729,
+C     IMOD=1
+     &              708.636,  560.461,  445.761,  356.524,  286.721,
      1              231.848,  188.502,  154.094,  126.637,  104.629,
      2               86.902,   72.556,   60.895,   51.368,   43.552,
      3               37.112,   31.781,   27.350,   23.650,   20.549,
@@ -43,22 +50,15 @@ C
      2                1.588,    1.551,    1.517,    1.485,    1.457,
      3                1.430 /
 C
-      Q1DELT=(Q1MAX-Q1MIN)/REAL(INUM-1)
-      IF ( IMOD == 0 ) THEN
-        ZCRR=ZCRKK
-      ELSE
-        ZCRR=ZCRLD
-      ENDIF
-C
-      IF ( Q1 < Q1MIN ) THEN
-        ZCR=ZCRR(1)
-      ELSE IF ( Q1 > Q1MAX ) THEN
-        ZCR=ZCRR(INUM)
+      IF ( Q1 <= Q1MIN ) THEN
+        ZCR=ZCRRR(1,IMOD+1)
+      ELSE IF ( Q1 >= Q1MAX ) THEN
+        ZCR=ZCRRR(INUM,IMOD+1)
       ELSE
         Q1V=(Q1-Q1MIN)/Q1DELT+1.
         IND=INT(Q1V)
         WGT=Q1V-REAL(IND)
-        ZCR=WGT*ZCRR(IND+1)+(1.-WGT)*ZCRR(IND)
+        ZCR=WGT*ZCRRR(IND+1,IMOD+1)+(1.-WGT)*ZCRRR(IND,IMOD+1)
       ENDIF
 C
       END FUNCTION ZCR

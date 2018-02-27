@@ -105,6 +105,7 @@ c
       real*8 y,yx,dm,gscw,appgm,apmgm,omarcs,sf2
       real*8 tau2,om2,ssgas2,sdtr,x3,x4,srdf,stdf,srdr,stdr
       real*8 x5,x6,x7,x,lowbnd
+      real*8 dmm,fmm,umm,dpp,fpp,upp
 c
       data lowbnd /1.e-15/
 

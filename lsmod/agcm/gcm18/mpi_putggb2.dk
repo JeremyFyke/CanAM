@@ -26,6 +26,10 @@ C     * LEVEL 2,GGPAK,GLL
 
 %CALL COUPLING_H
 
+#if defined use_canam_32bit
+      INTEGER*4 LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,MOIST
+      REAL*4 PTOIT
+#endif
       COMMON /SIZES/  LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
 
       INTEGER*4 MYNODE 
@@ -76,9 +80,15 @@ C     * GATHER GLL into GBUF (=>XBUF) FROM ALL NBR NODES.
 C
       IF (NNODE  > 1) THEN
         GBUF => XPAK(1:ILG1*NLAT)
-        CALL WRAP_GATHER(GLL   , SZ,            MY_REAL_TYPE, 
-     1                   GBUF  , SZ,            MY_REAL_TYPE,  
-     2                   MASTER, AGCM_COMMWRLD, IERR)
+#if defined use_canam_32bit
+          CALL WRAP_GATHER(GLL   , SZ,            MPI_DOUBLE_PRECISION,
+     1                     GBUF  , SZ,            MPI_DOUBLE_PRECISION,
+     2                     MASTER, AGCM_COMMWRLD, IERR)
+#else
+          CALL WRAP_GATHER(GLL   , SZ,            MY_REAL_TYPE, 
+     1                     GBUF  , SZ,            MY_REAL_TYPE,  
+     2                     MASTER, AGCM_COMMWRLD, IERR)
+#endif
       ELSE
         GBUF => GLL
       ENDIF
@@ -86,7 +96,8 @@ C
       KFLD=IGRID
       NPACK=0 
       IF (MYNODE == 0) THEN
-       CALL CGTORG(GG,GBUF,ILG1,NLAT)
+       NLATX=NLAT
+       CALL CGTORG_CPL(GG,GBUF,ILG1,NLATX)
 
        CALL SETLAB(IBUF,KFLD,KOUNT,tag(2),LEV,ILG1,NLAT,KHEM,0)
        call Send_fld (GG, IBUF, coupler, tag)
@@ -94,5 +105,52 @@ C
       ENDIF
       RETURN
 C---------------------------------------------------------------------
-C6010 FORMAT(' ',71X,A4,I6,2X,A4,5I5,'  TO FILE',I3)
       END 
+
+      SUBROUTINE CGTORG_CPL(PAKO,PAKI,LON1,ILAT)
+
+C     * APRIL 08, 2003 - M.LAZARE.
+C
+C     * THIS ROUTINE TAKES AN ORDERED S-N PAIR GRID FIELD, "PAKI"
+C     * AND CONVERTS IT INTO A NORMAL GRID, "PAKO",
+C     * WHICH IS SUBSEQUENTLY WRITTEN TO OUTPUT.
+C     * THIS ROUTINE IS THE OPPOSITE OPERATION OF "RGTOCG".
+C
+      IMPLICIT REAL (A-H,O-Z),
+     +INTEGER (I-N)
+C
+      REAL PAKO(LON1,ILAT), PAKI(LON1*ILAT)
+C==================================================================
+      NI=0
+      IF(MOD(ILAT,4).NE.0) CALL                    XIT('CGTORG_CPL',-1)
+      ILATH=ILAT/2
+      ILATQ=ILAT/4
+C
+      DO J=1,ILATQ
+          JSP=J
+          DO I=1,LON1
+            NI=NI+1
+            PAKO(I,JSP) = PAKI(NI)
+          ENDDO
+C
+          JNP=ILAT-J+1
+          DO I=1,LON1
+            NI=NI+1
+            PAKO(I,JNP) = PAKI(NI)
+          ENDDO
+C
+          JSE=ILATH-J+1
+          DO I=1,LON1
+            NI=NI+1
+            PAKO(I,JSE) = PAKI(NI)
+          ENDDO
+C
+          JNE=ILATH+J
+          DO I=1,LON1
+            NI=NI+1
+            PAKO(I,JNE) = PAKI(NI)
+          ENDDO
+      ENDDO
+C
+      RETURN
+      END

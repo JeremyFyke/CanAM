@@ -407,7 +407,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 *CALL TAGINFO_H5
 #endif
 C
-      INTEGER MSG(8)
+      INTEGER*8 MSG(8)
       INTEGER*4 MSG_MPI
 C
       LOGICAL LAST_LOOP
@@ -730,6 +730,7 @@ C     * THESE VARIABLES ARE DEFINED IN SECTION 0.
 C
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE
+      INTEGER*8 ILATX
       COMMON /MPILAT/ ILATX
 C
 C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
@@ -894,6 +895,13 @@ C
       REAL, DIMENSION(LONSL+1,NLAT) :: RANDUMB
       INTEGER, DIMENSION(IP0J) :: ISEED
       REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
+C
+C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
+C
+      REAL*8, DIMENSION(IP0J) ::
+     +     GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8
+      REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
+
 C======================================================================
 *CALL COMOPEN10
       open(5,file='modl.dat')
@@ -2616,14 +2624,24 @@ C
       !--- Define AGCM coordinates and grid cell area for use
       !--- in the coupler
       call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
-     1                        lonsl,nlat,pii,earth_radius)
+     1                        lonsl,nlat,real(pii,kind=8),earth_radius)
 
       !--- Coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
-      call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
+#if defined use_canam_32bit
+        call coupler_atm_init(
+     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
+     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
+     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
+     4     real(maskpak,kind=8),real(rflndpak,kind=8),earth_radius,
+     5     lon_coord,lat_coord,gauss_wgt,cell_area,
+     6     with_biogeochem,with_agcm_river_routing)
+#else
+        call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
      1     kount,kfinal,delt,maskpak,rflndpak,earth_radius,
      2     lon_coord,lat_coord,gauss_wgt,cell_area,
      3     with_biogeochem,with_agcm_river_routing)
+#endif
 #endif
       DO ICOUNT = 1, 9999999
 C
@@ -2706,10 +2724,34 @@ C
       C11_PPM = GHG(4)
       C12_PPM = GHG(5)
 #endif
+#if defined use_canam_32bit
+      GTPAL8=GTPAL
+      GCPAK8=GCPAK
+      SICPAK8=SICPAK
+      SICNPAK8=SICNPAK
+      SNOPAT8=SNOPAT(:,IOSIC)
+      RESPAK8=RESPAK
+      XSFXPAK8=XSFXPAK
+      CALL COUPLER_IN(
+     1 GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,XSFXPAK8,
+     2 int(NTRAC,kind=8),int(IJPAK,kind=8),int(LON1,kind=8),
+     3 int(ILAT,kind=8),int(NLAT,kind=8),int(NTLD,kind=8),
+     4 int(KOUNT,kind=8),
+     5 int(IGND,kind=8),int(ICAN,kind=8),int(ICANP1,kind=8),
+     6 int(ICTEM,kind=8),int(ICO2,kind=8))
+      GTPAL=GTPAL8
+      GCPAK=GCPAK8
+      SICPAK=SICPAK8
+      SICNPAK=SICNPAK8
+      SNOPAT(:,IOSIC)=SNOPAT8
+      RESPAK=RESPAK8
+      XSFXPAK=XSFXPAK8
+#else
       CALL COUPLER_IN(
      1 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),RESPAK,XSFXPAK,
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM,ICO2)
+#endif
 
       DO I=1,LONSL*ILAT
         XSFXPAK(I,ICO2)=0.
@@ -4385,7 +4427,30 @@ C
         ENDIF
       ENDDO
 C
-      CALL COUPLER_OUT(
+#if defined use_canam_32bit
+       CALL COUPLER_OUT(
+     1 real(UFSPAL,kind=8),real(VFSPAL,kind=8),real(ufsopal,kind=8),
+     + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
+     2 real(OBEGPAL,kind=8),real(OBWGPAL,kind=8),real(ROFOPAL,kind=8),
+     + real(RIVOGRD,kind=8),
+     3 real(GTPAL,kind=8),real(GCPAK,kind=8),real(SICPAK,kind=8),
+     + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
+     + real(OFSGPAL,kind=8),
+     4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
+     + real(SWAPAL,kind=8),real(XSRFPAL,kind=8),real(SLIMPAL,kind=8),
+     X real(SLIMPlw,kind=8),real(SLIMPsh,kind=8),real(SLIMPlh,kind=8),
+     + real(GTPAX,kind=8),
+     5 real(HSEAPAL,kind=8),real(BEGOPAL,kind=8),real(BEGIPAL,kind=8),
+     + real(RAINSPAL,kind=8),real(SNOWSPAL,kind=8),real(BWGOPAL,kind=8),
+     + real(BWGIPAL,kind=8),
+     6 int(NTRAC,kind=8),int(IJPAK,kind=8),
+     + int(LON1,kind=8),int(ILAT,kind=8),int(nlat,kind=8),mynode,
+     7 int(LUIA,kind=8),int(KHEM,kind=8),int(NPGG,kind=8),
+     + int(K,kind=8),int(NGLL,kind=8),
+     8 int(NTLD,kind=8),int(IGND,kind=8),int(ICTEM,kind=8),
+     + int(ICO2,kind=8))
+#else
+        CALL COUPLER_OUT(
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
      2 OBEGPAL,OBWGPAL,ROFOPAL,RIVOGRD,
      3 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
@@ -4395,7 +4460,7 @@ C
      6 NTRAC,IJPAK,LON1,ILAT,nlat,mynode,
      7 LUIA,KHEM,NPGG,K,NGLL,
      8 NTLD,IGND,ICTEM,ICO2)
-
+#endif
 C
 C     ***** DO WE REALLY NEED TO DO THE FOLLOWING? TEST? ******
 C

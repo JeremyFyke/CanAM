@@ -1,6 +1,11 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Feb 27/2018 - M.Lazare.   - {NUPS,NSUPS} -> {BWGK,QFSO} and scaling
+C     *                             of BWGO to conserve water with lakes included.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Feb 06/2018 - M.Lazare/   New changes to support revised GWD from John:
 C     *               J.Scinocca. - New save flags and base {LSB,LHB} for calculations.
 C     * Aug 09/2017 - M.Lazare.   Changes for lakes:
@@ -767,8 +772,8 @@ C
          REAL    :: SCALJ(ILEV,NTASK_P) 
          REAL    :: TMOMJ(ILEV,NTRAC,NTASK_P)
          REAL    :: TSCALJ(ILEV,NTRAC,NTASK_P)
-         INTEGER :: NUPS(  NTASK_P)
-         INTEGER :: NSUPS( NTASK_P)
+         REAL    :: BWGK(NTASK_P)
+         REAL    :: QFSO(NTASK_P)
       END TYPE XFER_T
       
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
@@ -1083,18 +1088,18 @@ C     * MPI TYPE INFO for TSCALJ
       MPITYP(NUM) = MY_REAL_TYPE
       NUM = NUM+1
 
-C     * MPI TYPE INFO for NUPS
+C     * MPI TYPE INFO for BWGK
 
-      COUNTS(NUM) = NTASK_P*MPI_INT_SZ
+      COUNTS(NUM) = NTASK_P
       ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MPI_INTEGER
+      MPITYP(NUM) = MY_REAL_TYPE
       NUM = NUM+1
 
-C     * MPI TYPE INFO for NSUPS
+C     * MPI TYPE INFO for QFSO
 
-      COUNTS(NUM) = NTASK_P*MPI_INT_SZ
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_INT
-      MPITYP(NUM) = MPI_INTEGER
+      COUNTS(NUM) = NTASK_P
+      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
+      MPITYP(NUM) = MY_REAL_TYPE
       NUM = NUM+1
 C
       CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
@@ -3199,8 +3204,8 @@ C     * INITIALIZATION OF THE PRIVATE (FOR EACH LATITUDE
 C     * SET (TASK)) ACCUMULATORS.
 C
       DO 237 J=1,NTASK_P
-         NUPS (J)  = 0  
-         NSUPS(J)  = 0 
+         BWGK(J)  = 0.  
+         QFSO(J)  = 0. 
 C
          DO 234 L=1,ILEV
             TFICQJ  (L,J)  =0.
@@ -3231,8 +3236,8 @@ C     * INITIALIZATION OF THE TOTAL ACCUMULATORS IN WHICH
 C     * EACH LATITUDE SET (TASK) WILL PARTICIPATE THROUGH
 C     * THEIR PRIVATE CONTRIBUTION.
 C
-      NUPST=0
-      NSUPST=0
+      BWGKT=0.
+      QFSOT=0.
       TFICQ=0.
 C
       DO 238 L=1,ILEV
@@ -3340,7 +3345,7 @@ C     * ABORT IF RUNNING WITH SUBLATITUDES.
 C
       IF(LOND.LT.LONSLD)   CALL XIT('GCM',-25)
 
-!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF)              
+!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ)
       DO J = 1, NTASK_D
         IOFF=(J-1)*LOND
         JOFF=(J-1)*NLATJD
@@ -3883,8 +3888,8 @@ C     * USING MPI_ALLGATHER TO PERFORM THE SAME CALCULATION ON ALL NODES
 C     * IN THE SAME ORDER.      
 C
       DO J = 1, NTASK_P
-        XFER % NUPS(J)   = NUPS(J)
-        XFER % NSUPS(J)  = NSUPS(J)
+        XFER % BWGK(J)  = BWGK(J)
+        XFER % QFSO(J)  = QFSO(J)
 C
         DO L=1,ILEV
            XFER % TOTENERJ(L,1,J) = TOTENERJ(L,1,J) 
@@ -3894,7 +3899,7 @@ C
            XFER % TOTENERJ(L,5,J) = TOTENERJ(L,5,J) 
            XFER % TOTENERJ(L,6,J) = TOTENERJ(L,6,J) 
            XFER % TOTENERJ(L,7,J) = TOTENERJ(L,7,J) 
-           XFER % TFICQJ(L,J) = TFICQJ (L,J) 
+           XFER % TFICQJ  (L,J)   = TFICQJ  (L,J) 
            XFER % QMOMJ   (L,J)   = QMOMJ   (L,J)
            XFER % SCALJ   (L,J)   = SCALJ   (L,J)  
         ENDDO
@@ -3904,8 +3909,8 @@ C
               XFER % TRACOLJ(L,N,J) = TRACOLJ(L,N,J)
               XFER % TMOMJ  (L,N,J) = TMOMJ  (L,N,J)
               XFER % TSCALJ (L,N,J) = TSCALJ (L,N,J)
-                 XFER % TFICXJ (L,N,J) = TFICXJ (L,N,J)
-              XFER % TPHSXJ(L,N,J) = TPHSXJ(L,N,J)
+              XFER % TFICXJ (L,N,J) = TFICXJ (L,N,J)
+              XFER % TPHSXJ (L,N,J) = TPHSXJ (L,N,J)
            ENDDO
         ENDDO
       ENDDO
@@ -3929,8 +3934,8 @@ C
         XF_PTR       => TOTXFER(INODE)
 C
         DO J=1,NTASK_P
-          NUPST  = NUPST  + XF_PTR % NUPS(J)
-          NSUPST = NSUPST + XF_PTR % NSUPS(J)
+          BWGKT = BWGKT + XF_PTR % BWGK(J)
+          QFSOT = QFSOT + XF_PTR % QFSO(J)
 C
           DO  L=1,ILEV
             TOTENER(L,1) = XF_PTR % TOTENERJ(L,1,J) + TOTENER(L,1) 
@@ -3965,12 +3970,6 @@ $CSP$       ENDDO
 C
         ENDDO
       ENDDO
-
-C     * PRINT CONVECTIVE POINT INFO. UNCOMMENT THESE 2 LINES
-C     * TO GET IT PRINTED.
-
-C     WRITE (6,6035) (I,NUPS(I),NSUPS(I), I=1,NTASK_P)
-C     WRITE (6,6040) NUPST,NSUPST
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.
 
@@ -4295,6 +4294,16 @@ C
         RVELGRD=0.
       ENDIF
 #endif
+C
+C     * SCALE BWGOPAL TO CONSERVE TOTAL WATER WITH LAKES.
+C
+      DO IJ=1,LONSL*ILAT
+        BWGOPAL(IJ)=BWGOPAL(IJ)-(BWGKT/QFSOT)*QFSOPAL(IJ)
+      ENDDO
+
+      BWGKPAL=0.
+      QFSOPAL=0.
+C
 C     * IF A COUPLED OCEAN IS INCLUDED, SAVE REQUIRED FIELDS TO
 C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
 C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
@@ -4557,10 +4566,6 @@ C-----------------------------------------------------------------------
  6020 FORMAT (' TIM.FILT.(Z,D,T,PS,ES,X)=',1P,6E12.3)
  6021 FORMAT (' HOR.DIFU.(Z,D,T,ES,X)=',1P,5E12.3,' S CRIT=',E12.3)
  6026 FORMAT (' ',60X,A4,I10,2X,A4,5I6)
- 6035 FORMAT (/,'NB OF UNSTABLE POINTS:   NUPS        NSUPS',/,
-     1        ('LAT GROUP(',I2,') : ',2I13))
- 6040 FORMAT ('                        -----        -----',/,
-     1        'TOTAL         :  NUPST =',I5,' NSUPST=',I5,/) 
 C
       END
 %CALL XIT2

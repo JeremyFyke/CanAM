@@ -1,4 +1,7 @@
 %COMDECK COMPAK12 
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
 C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
 C     *                              aerosols.
@@ -262,10 +265,13 @@ C
       COMMON /PAK/ ALPHPAK(IP0J)
       COMMON /PAK/ ALSWPAK(IP0J)
       COMMON /PAK/ BEGIPAL(IP0J)
-      COMMON /PAK/ BEGLPAK(IP0J)
+      COMMON /PAK/ BEGKPAL(IP0J)
+      COMMON /PAK/ BEGLPAL(IP0J)
       COMMON /PAK/ BEGOPAL(IP0J)
       COMMON /PAK/ BEGPAK (IP0J)
       COMMON /PAK/ BWGIPAL(IP0J)
+      COMMON /PAK/ BWGKPAL(IP0J)
+      COMMON /PAK/ BWGLPAL(IP0J)
       COMMON /PAK/ BWGOPAL(IP0J)
       COMMON /PAK/ BWGPAK (IP0J)
       COMMON /PAK/ CBMFPAL(IP0J)
@@ -397,7 +403,8 @@ C
       COMMON /PAK/ PWATPAK(IP0J)
       COMMON /PAK/ PWATPAM(IP0J)
       COMMON /PAK/ QFSPAK (IP0J)
-      COMMON /PAK/ QFSLPAK(IP0J)
+      COMMON /PAK/ QFSLPAL(IP0J)
+      COMMON /PAK/ QFSOPAL(IP0J)
       COMMON /PAK/ QFXPAK (IP0J)
       COMMON /PAK/ QTPFPAM(IP0J)
       COMMON /PAK/ QTPHPAM(IP0J)

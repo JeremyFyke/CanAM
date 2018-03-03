@@ -11,12 +11,16 @@
      9    LMAM,   LCSW,   LCLW, LSCOSP,
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    NUPS, KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
      C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      D   ITRAC,ITRAFLX, 
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Feb 27/2018 - M.Lazare.   - NUPS removed.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Feb 24/2018 - M.Lazare.    - Add {UTENDCV,VTENDCV} work fields, initialize
 C     *                              to zero at start of routine next to
 C     *                              {UTENDGW,VTENDGW}, pass to convection instead
@@ -1798,7 +1802,7 @@ C
      D           CBMFROL,CQFXROW,CHFXROW,SCLFROW,SCDNROW,SLWCROW,
      E           CVMCROW,DMCROW,SMCROW,DMCUROW,DMCDROW,CINHROW,
      F           TPROW,TCROW,QPROW,QCROW,XPROW,XCROW,
-     G           ILEV,ILEV-1,LEV,ILG,IL1,IL2,NUPS,
+     G           ILEV,ILEV-1,LEV,ILG,IL1,IL2,
      H           RGAS,GRAV,CPRES,DELT,DTADV,JLAT,JLATPR,KOUNT,
      I           ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
      J           NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
@@ -2984,8 +2988,9 @@ C====================================================================
      E                 ZSNM, DZGROW,PORGROW,FCAPROW,
      F                GTROL, SICROL,SICNROL,
      G                GTROM, SICROM,SICNROM,
-     H              BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     I              QFSLROW,BWGIROL,BWGOROL,BWGROW,
+     H              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROW,
+     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROW,
+     I              QFSLROL,QFSOROL,
      J              ROFROL, ROFROW, ROFOROL,ROFOROW,
      K              SLIMROL,SLIMRsh,SLIMRlh,
      L              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,

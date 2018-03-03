@@ -30,8 +30,9 @@
      F              HMFNROL, DZGROW,PORGROW,FCAPROW,
      G                GTROL, SICROL,SICNROL,
      H                GTROM, SICROM,SICNROM,
-     I              BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     J              QFSLROW,BWGIROL,BWGOROL,BWGROW,
+     I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROW,
+     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROW,
+     J              QFSLROL,QFSOROL,
      K              ROFROL, ROFROW, ROFOROL,ROFOROW,
      L              SLIMROL,SLIMRsh,SLIMRlh,
      M              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
@@ -103,6 +104,9 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Feb 02/2018 - M.Lazare.   Bugfix: QEVPGAT->HFLGAT in call to
 C     *                           CLASSL. 
 C     * Aug 10/2017 - M.Lazare.   - Add calculations for new FNROT
@@ -470,16 +474,16 @@ C
      3      REFROW, BCSNROW, EMISROW, DEPBROW
 
       REAL, DIMENSION(ILG) ::
-     1     BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     2     QFSLROW,BWGIROL,BWGOROL,BWGROW,
-     3     SLIMROL,SLIMRsh,SLIMRlh
+     1     BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROW,
+     2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROW,
+     3     QFSLROL,QFSOROL,
+     4     SLIMROL,SLIMRsh,SLIMRlh
 C
 C     * LOCAL GATHERED ARRAYS.
 C
       REAL, DIMENSION(ILGM) :: PCSNGAT, GCGAT, GTROWBSGAT,
      1                         SFCUBSGAT, SFCVBSGAT, USTARBSGAT,
-     2                         TISLGAT, HSEAGAT, DSICGAT,
-     3                         QFSLGAT, BEGLGAT, BEGOGAT, BWGOGAT
+     2                         TISLGAT, HSEAGAT, DSICGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -1456,7 +1460,6 @@ C
       GFLXGAT=0. ; 
 
       ALSWGAT=0. ; ALLWGAT=0. 
-      QFSLGAT=0. ; BEGLGAT=0.
       FSGVGAT=0. ; FSGNGAT=0. ; FSGGGAT=0. ; FLGVGAT=0. ; FLGNGAT=0. 
       FLGGGAT=0. ; HFSVGAT=0. ; HFSNGAT=0. ; HFSGGAT=0. ; HFLVGAT=0. 
       HFLNGAT=0. ; HFLGGAT=0. ; HMFVGAT=0. ; HMFNGAT=0. ; HFCVGAT=0. 
@@ -2401,8 +2404,9 @@ C
            ILMOROW(ILMOS(K))=ILMOROW(ILMOS(K))+ILMOGAT(K)*FAREA
            UEROW  (ILMOS(K))=UEROW  (ILMOS(K))+UEGAT  (K)*FAREA*SAVERAD
            HBLROW (ILMOS(K))=HBLROW (ILMOS(K))+HBLGAT (K)*FAREA
-           QFSLROW(ILMOS(K))=QFSLROW(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
-           BEGLROW(ILMOS(K))=BEGLROW(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
+           QFSLROL(ILMOS(K))=QFSLROL(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
+           BEGLROL(ILMOS(K))=BEGLROL(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
+           BWGLROL(ILMOS(K))=BWGLROL(ILMOS(K))+ROFGAT(K) *FAREA*SAVEBEG
          ENDDO
 C
 C        * Calculate WGL/WGF and invariant IGND fields.
@@ -2954,6 +2958,8 @@ C
           FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
           BEGROW (IKMOS(K))=BEGROW (IKMOS(K))+FACTADD  *FAREA*SAVERAD
           BWGROW (IKMOS(K))=BWGROW (IKMOS(K))+ROFGAT(K)*FAREA*SAVERAD
+          BEGKROL(IKMOS(K))=BEGKROL(IKMOS(K))+FACTADD        *SAVEBEG
+          BWGKROL(IKMOS(K))=BWGKROL(IKMOS(K))+ROFGAT(K)      *SAVEBEG
         ENDDO
 C
         CALL OCEANS (SNOROT,  GTROT,   ANROT,  TNROT,
@@ -3111,7 +3117,7 @@ C
 C       * Initialize ocean-specific gathered work arrays.
 C
         VMODSOGAT=0.; TISLGAT=0.; HSEAGAT=0. ; DSICGAT=0.
-        BEGOGAT=0.  ; BWGOGAT=0.; SLIMGAT=0.
+        SLIMGAT=0.
 C-----------------------------------------------------------------------
 C       * OBTAIN GATHERED FIELDS.
 C
@@ -3408,6 +3414,7 @@ C
            SLIMRlh(IWMOS(K))=SLIMRlh(IWMOS(K))+ SLIMLHFAC      *SAVEBEG
 C
           ELSE IF(GCGAT(K).EQ.0.)                                 THEN
+           QFSOROL(IWMOS(K))=QFSOROL(IWMOS(K))+QFSGAT (K)      *SAVEBEG
            BEGOROL(IWMOS(K))=BEGOROL(IWMOS(K))+FACTADD         *SAVEBEG
            BWGOROL(IWMOS(K))=BWGOROL(IWMOS(K))+PME             *SAVEBEG
           ENDIF

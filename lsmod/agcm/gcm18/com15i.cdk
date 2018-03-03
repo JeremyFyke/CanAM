@@ -1,5 +1,9 @@
 %COMDECK COM15I
-C    
+C
+C     * FEB 27/2018 - M.LAZARE. Replace {NUPS,NSUPS} by {BWGK,QFSO} in
+C     *                         AJUST common block shared between
+C     *                         gcm18.dk and core18p.dk (hence don't have
+C     *                         to be passed in the call).    
 C     * MAY 05/2010 - M.LAZARE. New version for gcm15i:
 C     *                         - Add "MW" array to "IXCONT" common
 C     *                           block (read-in as namelist).
@@ -159,10 +163,10 @@ C
       COMMON /ALPCOMDX/ALPDX   (NLATD,IRAM), DALPDX(NLATD,IRAM)
       COMMON /ALPCOMDX/DELALPDX(NLATD,IRAM)
 C====================================================================
-C     * DRY AND WET CONVECTION COUNTERS ARE DIMENSIONED BY THE
+C     * WATER BUDGET CONSERVATION FIELDS AGGREGATED-UP ARE DIMENSIONED BY THE
 C     * NUMBER OF PHYSICS TASKS.
 C
-      COMMON /AJUST/NUPS(NTASK_P),NSUPS(NTASK_P)
+      COMMON /AJUST/BWGK(NTASK_P),QFSO(NTASK_P)
 C====================================================================
 C     * POINTERS TO SCRATCH ARRAYS USED IN VECTORIZATION. 
 C     * NOW DEFINED IN THE COMMON BLOCK /SCPNT/

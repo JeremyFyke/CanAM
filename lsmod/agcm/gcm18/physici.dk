@@ -1036,6 +1036,8 @@ C
       DO IL=IL1,IL2
         FWATROW(IL)=1.-FLNDROW(IL)-FLKRROW(IL)-FLKUROW(IL)
         FWATROW(IL)=MIN(1.,MAX(0.,FWATROW(IL)))
+        IF(FWATROW(IL).LT.    1.0E-6) FWATROW(IL)=0.
+        IF(FWATROW(IL).GT.1.0-1.0E-6) FWATROW(IL)=1.
       ENDDO
 C=======================================================================
 C     * AVERAGE OVER MOSAIC TO GET WORK ARRAYS NEEDED FOR PHYSICS.

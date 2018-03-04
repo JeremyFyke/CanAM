@@ -98,11 +98,8 @@ C     MAXIMUM MORTALITY WHEN GROWTH EFFICIENCY IS ZERO (1/YEAR)
      &               0.00, 0.00, 0.00/
 C
 C     ZERO
-#if defined use_canam_32bit
-      DATA ZERO/1.0E-12/   ! 64-BIT
-#else
-      DATA ZERO/1.0E-06/   ! 32-BIT
-#endif
+C     DATA ZERO/1.0E-12/        ! 64-BIT
+      DATA ZERO/1.0E-05/        ! 32-BIT
 C
 C     ---------------------------------------------------------------
 C

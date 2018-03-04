@@ -412,17 +412,14 @@ C     ASSUME THAT SLA OF BROWN LEAVES IS THIS FRACTION OF SLA OF
 C     GREEN LEAVES
       DATA FRACBOFG/0.55/
 C
-      REAL, PARAMETER :: PI=3.1415926535898d0
+      REAL, PARAMETER :: PI=3.1415926535898
 C
 C     RADIUS OF EARTH, KM
       REAL, PARAMETER :: EARTHRAD=6371.22
 C
 C     ZERO
-#if defined use_canam_32bit
-      DATA ZERO/1.0E-12/   ! 64-BIT
-#else
-      DATA ZERO/1.0E-06/   ! 32-BIT
-#endif
+C     DATA ZERO/1.0E-12/        ! 64-BIT
+      DATA ZERO/1.0E-05/        ! 32-BIT
 C
 C     -----------------------------------------------------------------
 C

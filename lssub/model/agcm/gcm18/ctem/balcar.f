@@ -131,14 +131,12 @@ C     -----------------------------------------------------------------
 C     CONSTANTS
 C
 C     OUR TOLERANCE FOR BALANCING C BUDGET IN Kg C/M2 IN ONE DAY
-      DATA TOLRANCE/0.00001/  ! THIS IS 1/100th OF A GRAM OF C
+C     DATA TOLRANCE/0.00001/    ! 64-BIT THIS IS 1/100th OF A GRAM OF C
+      DATA TOLRANCE/0.0001/     ! 32-BIT THIS IS 1/10th OF A GRAM OF C
 C
 C     ZERO
-#if defined use_canam_32bit
-      DATA ZERO/1.0E-12/   ! 64-BIT
-#else
-      DATA ZERO/1.0E-06/   ! 32-BIT
-#endif
+C     DATA ZERO/1.0E-12/        ! 64-BIT
+      DATA ZERO/1.0E-05/        ! 32-BIT
 C     -----------------------------------------------------------------
 C
       IF(ICC.NE.9)                            CALL XIT('BALCAR',-1)

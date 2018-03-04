@@ -195,7 +195,7 @@ C     MIN. AND MAX. VEGETATION BIOMASS THRESHOLDS TO INITIATE FIRE, KG C/M^2
 C     DATA BMASTHRS/0.2, 1.0/
       DATA BMASTHRS/0.25, 1.0/
 C
-      REAL, PARAMETER :: PI=3.1415926535898d0
+      REAL, PARAMETER :: PI=3.1415926535898
 C
 C     EXTINCTION MOISTURE CONTENT FOR ESTIMATING FIRE LIKELINESS DUE
 C     TO SOIL MOISTURE
@@ -387,11 +387,8 @@ C     THRESHOLD OF POPULATION DENSITY (PEOPLE/KM2) [Kloster et al., BioGeoSci. 2
       DATA POPDTHRSHLD/300./
 
 C     ZERO
-#if defined use_canam_32bit
-      DATA ZERO/1.0E-12/   ! 64-BIT
-#else
-      DATA ZERO/1.0E-06/   ! 32-BIT
-#endif
+C     DATA ZERO/1.0E-12/        ! 64-BIT
+      DATA ZERO/1.0E-05/        ! 32-BIT
 C
 C     ---------------------------------------------------------------
 C

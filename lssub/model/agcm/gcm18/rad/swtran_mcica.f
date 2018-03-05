@@ -81,7 +81,8 @@ C----------------------------------------------------------------------C
      +INTEGER (I-N)
 C
       REAL CUT
-      REAL CUMDTR(ILG,2,LEV), UCUMDTR(ILG,2,LEV),TRAN0(ILG)
+      REAL*8 CUMDTR(ILG,2,LEV)
+      REAL UCUMDTR(ILG,2,LEV),TRAN0(ILG)
       REAL REFL(ILG,NTILE,2,LEV), TRAN(ILG,NTILE,2,LEV),
      1     ALBSURT(ILG,NTILE), CSALBT(ILG,NTILE)
       REAL TAUA(ILG,LAY), TAUR(ILG,LAY), TAUG(ILG,LAY), TAUOMA(ILG,LAY),

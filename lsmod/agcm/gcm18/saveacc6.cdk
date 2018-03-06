@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
@@ -2543,93 +2544,6 @@ C
         ENDDO
       ENDIF
 
-C     * SAVE GRIDS ON FILE NUPR EVERY ISBEG STEPS, IF NO OCEAN MODEL.
-
-      IF (LSBEG.AND.IOCEAN.EQ.0)                                   THEN
-          K = KOUNT
-          CALL PUTGGB3( UFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OUFS")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3( VFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OVFS")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(UFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("UFSI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(VFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VFSI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(UFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("UFSO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(VFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VFSO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BEGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(OBEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OBEG")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(OBWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OBWG")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3( RESPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" RES")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" RFL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("RFOL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFSG")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(HSEAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HSEA")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGGB3(RAINSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("ORAI"), 1,GLL,WRKS)
-          CALL PUTGGB3(SNOWSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("OSNO"), 1,GLL,WRKS)
-          CALL PUTGGB3(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PSLL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3( SWAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SWAL")
-     1                        ,1,GLL,WRKS)
-C
-          DO N=1,NTRAC
-             CALL NAME2(NAM,'XL',N)
-             CALL PUTGGB3(XSRFPAL(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NAM,1,GLL,WRKS)
-          ENDDO
-
-C         * RESET ACCUMULATED FIELDS TO ZERO AFTER SAVING.
-
-          CALL PKZEROS2( UFSPAL,IJPAK,   1)
-          CALL PKZEROS2( VFSPAL,IJPAK,   1)
-          CALL PKZEROS2(UFSIPAL,IJPAK,   1)
-          CALL PKZEROS2(VFSIPAL,IJPAK,   1)
-          CALL PKZEROS2(UFSOPAL,IJPAK,   1)
-          CALL PKZEROS2(VFSOPAL,IJPAK,   1)
-          CALL PKZEROS2(BEGIPAL,IJPAK,   1)
-          CALL PKZEROS2(BEGOPAL,IJPAK,   1)
-          CALL PKZEROS2(OBEGPAL,IJPAK,   1)
-          CALL PKZEROS2(BWGIPAL,IJPAK,   1)
-          CALL PKZEROS2(BWGOPAL,IJPAK,   1)
-          CALL PKZEROS2(OBWGPAL,IJPAK,   1)
-          CALL PKZEROS2( RESPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFPAL, IJPAK,   1)
-          CALL PKZEROS2(ROFOPAL,IJPAK,   1)
-          CALL PKZEROS2(FSGIPAL,IJPAK,   1)
-          CALL PKZEROS2(FSGOPAL,IJPAK,   1)
-          CALL PKZEROS2(OFSGPAL,IJPAK,   1)
-          CALL PKZEROS2(HSEAPAL,IJPAK,   1)
-          CALL PKZEROS2(RAINSPAL,IJPAK,  1)
-          CALL PKZEROS2(SNOWSPAL,IJPAK,  1)
-          CALL PKZEROS2(PMSLPAL,IJPAK,   1)
-          CALL PKZEROS2( SWAPAL,IJPAK,   1)
-
-          DO N=1,NTRAC
-             CALL PKZEROS2(XSRFPAL(1,N),IJPAK,   1)
-          ENDDO
-      ENDIF
 #if defined radforce
 C
 C     * SAVE LW/SW ALL-SKY/CLEAR-SKY RADIATIVE FLUXES AT EVERY MODEL

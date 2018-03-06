@@ -1,6 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Mar 04/2018 - M.Lazare.   - Zero out ROFPAL after saving, since not passed
+C     *                             in and done in COUPLER_OUT.
 C     * Feb 27/2018 - M.Lazare.   - {NUPS,NSUPS} -> {BWGK,QFSO} and scaling
 C     *                             of BWGO to conserve water with lakes included.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -3345,7 +3347,7 @@ C     * ABORT IF RUNNING WITH SUBLATITUDES.
 C
       IF(LOND.LT.LONSLD)   CALL XIT('GCM',-25)
 
-!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ)
+!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF)
       DO J = 1, NTASK_D
         IOFF=(J-1)*LOND
         JOFF=(J-1)*NLATJD
@@ -3747,7 +3749,7 @@ C     * ABORT IF RUNNING WITH SUBLATITUDES.
 C
       IF(LONP.LT.LONSL)   CALL XIT('GCM',-27)
 C
-!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF)    
+!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ)
       DO J = 1, NTASK_P
         IOFF=(J-1)*LONP
         JOFF=(J-1)*NLATJ
@@ -4374,6 +4376,12 @@ C
          CALL PUTGGB3(XSRFPAL(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                NAM,1,GLL,WRKS)
       ENDDO
+C
+C     * ZERO OUT ROFPAL. IT IS THE ONLY FIELD ACCUMULATED OVER ISBEG
+C     * THAT IS NOT PASSED INTO COUPLER_OUT AND ZEROED THERE. THAT IS
+C     * BECAUSE IT IS USED FOR RIVER_ROUTING ONLY.
+C
+      ROFPAL=0.
 C
 #if defined timers
       if (mynode == 0) then

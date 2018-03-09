@@ -98,8 +98,7 @@ C     MAXIMUM MORTALITY WHEN GROWTH EFFICIENCY IS ZERO (1/YEAR)
      &               0.00, 0.00, 0.00/
 C
 C     ZERO
-C     DATA ZERO/1.0E-12/        ! 64-BIT
-      DATA ZERO/1.0E-05/        ! 32-BIT
+      DATA ZERO/1E-20/
 C
 C     ---------------------------------------------------------------
 C

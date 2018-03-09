@@ -387,8 +387,7 @@ C     THRESHOLD OF POPULATION DENSITY (PEOPLE/KM2) [Kloster et al., BioGeoSci. 2
       DATA POPDTHRSHLD/300./
 
 C     ZERO
-C     DATA ZERO/1.0E-12/        ! 64-BIT
-      DATA ZERO/1.0E-05/        ! 32-BIT
+      DATA ZERO/1E-20/
 C
 C     ---------------------------------------------------------------
 C

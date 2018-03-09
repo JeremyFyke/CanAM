@@ -418,8 +418,7 @@ C     RADIUS OF EARTH, KM
       REAL, PARAMETER :: EARTHRAD=6371.22
 C
 C     ZERO
-C     DATA ZERO/1.0E-12/        ! 64-BIT
-      DATA ZERO/1.0E-05/        ! 32-BIT
+      DATA ZERO/1E-20/
 C
 C     -----------------------------------------------------------------
 C

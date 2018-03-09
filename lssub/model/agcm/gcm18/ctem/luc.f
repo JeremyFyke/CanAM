@@ -91,9 +91,9 @@ C
      1               PAPER(3),      FURNITURE(3),   ABVGMASS(ILG,ICC),
      2            BMASTHRS(2),     GRCLAREA(ILG),   COMBUSTC(ILG,ICC), 
      3        PAPERC(ILG,ICC), FURNTURC(ILG,ICC),   INCRLITR(ILG,ICC),
-     4      INCRSOLC(ILG,ICC),     CHOPEDBM(ILG),             TOLRNCE,
-     5                KM2TOM2,              SUM1,                SUM2,
-     6                   DIFF,              RDIF
+     4      INCRSOLC(ILG,ICC),          TOLRNCE1,            TOLRNCE2,
+     5          CHOPEDBM(ILG),           KM2TOM2,                DIFF,
+     6                   SUM1,              SUM2,                RDIF
 C
       REAL          REDUBMAS1,              TERM,       BAREFRAC(ILG),  
      1          GRSUMCOM(ILG),     GRSUMPAP(ILG),       GRSUMFUR(ILG),
@@ -122,11 +122,10 @@ C     BIOMASS THRESHOLDS FOR DETERMINING IF DEFORESTED AREA IS A FOREST,
 C     A SHRUBLAND, OR A BUSH KG C/M2
       DATA BMASTHRS/4.0, 1.0/
 C
-C     ZERO
-C     DATA ZERO/1.0E-12/        ! 64-BIT
-C     DATA TOLRNCE/1.0E-9/      ! 64-BIT RELATIVE TOLERANCE OF TOTAL C BALANCE
-      DATA ZERO/1.0E-05/        ! 32-BIT
-      DATA TOLRNCE/1.0E-2/      ! 32-BIT RELATIVE TOLERANCE OF TOTAL C BALANCE
+      DATA ZERO/1.0E-20/
+C
+      DATA TOLRNCE1/1.0E-06/    ! 32-BIT FRACTION SUM TOLERANCE
+      DATA TOLRNCE2/1.0E-03/    ! 32-BIT RELATIVE TOLERANCE OF C BALANCE
 C
       DATA KM2TOM2/1.0E+06/ ! CHANGES FROM KM2 TO M2
 C     ---------------------------------------------------------------
@@ -141,14 +140,13 @@ C     TURNED INTO PAPER AND FURNITIRE ADD TO 1.0
 C
       DO 100 K = 1, 3
         SUM1=COMBUST(K)+PAPER(K)+FURNITURE(K)
-        DIFF=ABS(SUM1-1.0)
-        IF( DIFF.GT.ZERO )THEN
+        IF( ABS(SUM1-1.0).GT.TOLRNCE1 )THEN
            WRITE(6,*)'COMBUST + PAPER + FURNITURE DO NOT ADD TO 1.0'
            WRITE(6,*)'COMBUST(',K,')=',COMBUST(K)
            WRITE(6,*)'PAPER(',K,')=',PAPER(K)
            WRITE(6,*)'FURNITURE(',K,')=',FURNITURE(K)
            WRITE(6,*)'SUM(',K,')=',SUM1
-           WRITE(6,*)'DIFF(',K,')=',DIFF
+           WRITE(6,*)'DIFF(',K,')=',ABS(SUM1-1.0)
            CALL XIT('LUC',-3)
         ENDIF
 100   CONTINUE
@@ -164,7 +162,7 @@ C
           FCANCMY(I,J)=PFCANCMX(I,J)+(REAL(IDAY-1)*DELFRAC(I,J)) ! PREVIOUS DAY
 C
           IF(FCANCMX(I,J).LT.0.0)THEN
-            IF(FCANCMX(I,J).GT.-TOLRNCE)THEN
+            IF(FCANCMX(I,J).GT.-TOLRNCE1)THEN
 C             ASSUME THIS IS ROUND-OFF
               FCANCMX(I,J)=0.0
             ELSE
@@ -175,7 +173,7 @@ C             ASSUME THIS IS ROUND-OFF
           ENDIF
 C
           IF(FCANCMY(I,J).LT.0.0)THEN
-            IF(FCANCMY(I,J).GT.-TOLRNCE)THEN    
+            IF(FCANCMY(I,J).GT.-TOLRNCE1)THEN    
 C             ASSUME THIS IS ROUND-OFF
               FCANCMY(I,J)=0.0
             ELSE
@@ -195,7 +193,7 @@ C                                   THEY ARE NOT -VE
           FCANCMY(I,J) = YESFRAC(I,J)   
 
           IF( FCANCMX(I,J).LT.0.0)THEN
-            IF(FCANCMX(I,J).GT.-TOLRNCE)THEN
+            IF(FCANCMX(I,J).GT.-TOLRNCE2)THEN
 C             ASSUME THIS IS ROUND-OFF
               FCANCMX(I,J)=0.0
             ELSE
@@ -206,7 +204,7 @@ C             ASSUME THIS IS ROUND-OFF
           ENDIF
 C
           IF(FCANCMY(I,J).LT.0.0)THEN
-            IF(FCANCMY(I,J).GT.-TOLRNCE)THEN
+            IF(FCANCMY(I,J).GT.-TOLRNCE2)THEN
 C             ASSUME THIS IS ROUND-OFF
               FCANCMY(I,J)=0.0
             ELSE
@@ -375,7 +373,8 @@ C     BARE FRACTIONS CANNOT BE NEGATIVE
 C
       DO 440 I = IL1, IL2
         IF( PBAREFRA(I).LT.0.0)THEN
-          IF(PBAREFRA(I).GT.-TOLRNCE )THEN
+          IF(PBAREFRA(I).GT.-TOLRNCE1 )THEN
+C           ASSUME THIS IS ROUND-OFF
             PBAREFRA(I)=0.0
           ELSE
             WRITE(6,*)'BARE FRACTIONS CANNOT BE NEGATIVE'
@@ -385,7 +384,8 @@ C
         ENDIF
 C
         IF( BAREFRAC(I).LT.0.0)THEN
-          IF(BAREFRAC(I).GT.-TOLRNCE )THEN
+          IF(BAREFRAC(I).GT.-TOLRNCE1 )THEN
+C           ASSUME THIS IS ROUND-OFF
             BAREFRAC(I)=0.0
           ELSE
             WRITE(6,*)'BARE FRACTIONS CANNOT BE NEGATIVE'
@@ -586,8 +586,8 @@ C
       DO 632 I = IL1, IL2
        SUM1=GRSUMCOM(I)+GRSUMPAP(I)+GRSUMFUR(I)
        DIFF=ABS(CHOPEDBM(I)-SUM1)
-       RDIF=DIFF/CHOPEDBM(I)
-       IF(RDIF .GT. TOLRNCE ) THEN
+       RDIF=DIFF/CHOPEDBM(I) ! RELATIVE ACCURACY
+       IF(RDIF .GT. TOLRNCE2 ) THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'CHOPPED BIOMASS DOES NOT EQUALS SUM OF TOTAL'   
            WRITE(6,*)'LUC RELATED EMISSIONS'
@@ -694,8 +694,8 @@ C
       DO 722 I = IL1, IL2
         SUM1=TOTDMAS1(I)+GRSUMPAP(I)
         DIFF=ABS(SUM1-NTOTDMS1(I))
-        RDIF=DIFF/NTOTDMS1(I)
-        IF( RDIF.GT.TOLRNCE )THEN   
+        RDIF=DIFF/NTOTDMS1(I) ! RELATIVE ACCURACY
+        IF( RDIF.GT.TOLRNCE2 )THEN   
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'TOTAL LITTER CARBON DOES NOT BALANCE AFTER LUC'
            WRITE(6,*)'TOTDMAS1(I) = ',TOTDMAS1(I)
@@ -704,7 +704,7 @@ C
            WRITE(6,*)'NTOTDMS1(I) = ',NTOTDMS1(I)
            WRITE(6,*)'ABS. DIFF. = ',DIFF
            WRITE(6,*)'REL. DIFF. = ',RDIF
-           WRITE(6,*)'TOLRNCE = ',TOLRNCE
+           WRITE(6,*)'TOLRNCE2 = ',TOLRNCE2
            CALL XIT('LUC',-14)
         ENDIF
 722   CONTINUE
@@ -715,8 +715,8 @@ C
       DO 730 I = IL1, IL2
         SUM1=NTOTCMAS(I)+GRSUMCOM(I)
         DIFF=ABS(TOTCMASS(I)-SUM1)
-        RDIF=DIFF/TOTCMASS(I)
-        IF( RDIF.GT.TOLRNCE)THEN
+        RDIF=DIFF/TOTCMASS(I) ! RELATIVE ACCURACY
+        IF( RDIF.GT.TOLRNCE2)THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'TOTAL CARBON DOES NOT BALANCE AFTER LUC'
            WRITE(6,*)'TOTCMASS(I) = ',TOTCMASS(I)
@@ -725,7 +725,7 @@ C
            WRITE(6,*)'NTOTCMAS(I) + GRSUMCOM(I) = ',SUM1
            WRITE(6,*)'ABS. DIFF. = ',DIFF
            WRITE(6,*)'REL. DIFF. = ',RDIF
-           WRITE(6,*)'TOLRNCE = ',TOLRNCE
+           WRITE(6,*)'TOLRNCE2 = ',TOLRNCE2
            CALL XIT('LUC',-15)
         ENDIF
 730   CONTINUE
@@ -754,8 +754,8 @@ C
        SUM1=PVGBIOMS(I)+PGAVLTMS(I)+PGAVSCMS(I)
        SUM2=VGBIOMAS(I)+GAVGLTMS(I)+GAVGSCMS(I)+GRDENCOM(I)
        DIFF=ABS(SUM1-SUM2)
-       RDIF=DIFF/SUM1
-       IF( RDIF .GT.TOLRNCE ) THEN
+       RDIF=DIFF/SUM1 ! RELATIVE ACCURACY
+       IF( RDIF .GT.TOLRNCE2 ) THEN
            WRITE(6,*)'IDAY = ',IDAY
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'PBAREFRA(I) = ',PBAREFRA(I)
@@ -774,7 +774,7 @@ C
            WRITE(6,*)'VGBIOMAS + GAVGLTMS + GAVGSCMS + GRDENCOM = ',SUM2
            WRITE(6,*)'ABS. DIFF. = ',DIFF
            WRITE(6,*)'REL. DIFF. = ',RDIF
-           WRITE(6,*)'TOLRNCE = ',TOLRNCE
+           WRITE(6,*)'TOLRNCE2 = ',TOLRNCE2
            CALL XIT('LUC',-16)
        ENDIF
 780   CONTINUE

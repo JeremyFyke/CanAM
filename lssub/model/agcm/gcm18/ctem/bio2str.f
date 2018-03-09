@@ -141,7 +141,7 @@ C
      8       ETMP(ILG,ICC,IG),    TOTALA(ILG,ICC)
 
       REAL             FCOEFF,               ZERO,           FRACBOFG
-      REAL           RMAT_SUM          
+      REAL           RMAT_SUM,            TOLRNCE
 C
 C
       COMMON /CTEM1/ ETA, KAPPA, KN
@@ -212,8 +212,7 @@ C
      &             30.0, 34.0, 0.00/
 C
 C     ZERO
-C      DATA ZERO/1.0E-12/       ! 64-BIT
-       DATA ZERO/1.0E-05/       ! 32-BIT
+      DATA ZERO/1.0E-12/,TOLRNCE/1.0E-06/
 C
 
 C     CLASS' ORIGINAL ROOT PARAMETERIZATION HAS DEEPER ROOTS THAN CTEM'S
@@ -604,11 +603,11 @@ C
             RMAT_SUM = RMAT_SUM + RMATCTEM(I,J,K)
 413       CONTINUE
 C
-          IF( ABS(RMAT_SUM-1.0).GT.ZERO) THEN
+          IF( ABS(RMAT_SUM-1.0).GT.TOLRNCE) THEN
            WRITE(6,2300) I,J,RMAT_SUM
 2300       FORMAT(' AT (I) = (',I3,'), PFT=',I2,' FRACTIONS OF ROOTS
      &NOT ADDING TO ONE. SUM  = ',F12.7)
-           CALL XIT('BIO2STR',-3)
+           CALL XIT('BIO2STR',-4)
           ENDIF
          ENDIF
 412     CONTINUE

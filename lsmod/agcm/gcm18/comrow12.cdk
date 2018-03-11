@@ -1,4 +1,6 @@
 %COMDECK COMROW12 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
@@ -270,12 +272,12 @@ C
       COMMON /ROW/ BEGKROL (ILG)
       COMMON /ROW/ BEGLROL (ILG)
       COMMON /ROW/ BEGOROL (ILG)
-      COMMON /ROW/ BEGROW  (ILG)
+      COMMON /ROW/ BEGROL  (ILG)
       COMMON /ROW/ BWGIROL (ILG)
       COMMON /ROW/ BWGKROL (ILG)
       COMMON /ROW/ BWGLROL (ILG)
       COMMON /ROW/ BWGOROL (ILG)
-      COMMON /ROW/ BWGROW  (ILG)
+      COMMON /ROW/ BWGROL  (ILG)
       COMMON /ROW/ CBMFROL (ILG)
       COMMON /ROW/ CHFXROW (ILG)
       COMMON /ROW/ CICTROL (ILG)

@@ -30,8 +30,8 @@
      F              HMFNROL, DZGROW,PORGROW,FCAPROW,
      G                GTROL, SICROL,SICNROL,
      H                GTROM, SICROM,SICNROM,
-     I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROW,
-     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROW,
+     I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
+     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      J              QFSLROL,QFSOROL,
      K              ROFROL, ROFROW, ROFOROL,ROFOROW,
      L              SLIMROL,SLIMRsh,SLIMRlh,
@@ -104,6 +104,8 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
@@ -270,7 +272,7 @@ C     *               D.Verseghy/   more accurate and
 C     *               V.Aurora.     consistent energy conservation.
 C     *                             BEGROL over water now includes
 C     *                             melting of snowfall, while
-C     *                             BEGROW over land now includes
+C     *                             BEGROL over land now includes
 C     *                             the contribution of all canopy,
 C     *                             snow and ground energy terms.
 C     *                           - Add code for new
@@ -474,8 +476,8 @@ C
      3      REFROW, BCSNROW, EMISROW, DEPBROW
 
       REAL, DIMENSION(ILG) ::
-     1     BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROW,
-     2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROW,
+     1     BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
+     2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      3     QFSLROL,QFSOROL,
      4     SLIMROL,SLIMRsh,SLIMRlh
 C
@@ -2325,8 +2327,8 @@ C
            PME      = CONST*QFXGAT(K)+PREGAT(K)
 C
            FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-           BEGROW (ILMOS(K)) = BEGROW (ILMOS(K))+FACTADD  *FAREA*SAVERAD
-           BWGROW (ILMOS(K)) = BWGROW (ILMOS(K))+ROFGAT(K)*FAREA*SAVERAD
+           BEGROL (ILMOS(K)) = BEGROL (ILMOS(K))+FACTADD  *FAREA*SAVERAD
+C          BWGROL (ILMOS(K)) = BWGROL (ILMOS(K))+ROFGAT(K)*FAREA*SAVERAD
          ENDDO
 C
 C        * Now the land-specific ones.
@@ -2956,8 +2958,8 @@ C
 C         * Energy and water balances.
 C
           FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-          BEGROW (IKMOS(K))=BEGROW (IKMOS(K))+FACTADD  *FAREA*SAVERAD
-          BWGROW (IKMOS(K))=BWGROW (IKMOS(K))+ROFGAT(K)*FAREA*SAVERAD
+          BEGROL (IKMOS(K))=BEGROL (IKMOS(K))+FACTADD  *FAREA*SAVERAD
+C         BWGROL (IKMOS(K))=BWGROL (IKMOS(K))+ROFGAT(K)*FAREA*SAVERAD
           BEGKROL(IKMOS(K))=BEGKROL(IKMOS(K))+FACTADD        *SAVEBEG
           BWGKROL(IKMOS(K))=BWGKROL(IKMOS(K))+ROFGAT(K)      *SAVEBEG
         ENDDO
@@ -3393,8 +3395,8 @@ C
           PME      = PREGAT(K)-QFSGAT(K)
           FACTADD  = FSGGAT(K)+FLGGAT(K)-HFSGAT(K)-HFLGAT(K)
 C
-          BEGROW (IWMOS(K))=BEGROW (IWMOS(K))+FACTADD   *FAREA*SAVERAD
-          BWGROW (IWMOS(K))=BWGROW (IWMOS(K))+PME       *FAREA*SAVERAD
+          BEGROL (IWMOS(K))=BEGROL (IWMOS(K))+FACTADD   *FAREA*SAVERAD
+C         BWGROL (IWMOS(K))=BWGROL (IWMOS(K))+PME       *FAREA*SAVERAD
           IF(GCGAT(K).EQ.1.)                                       THEN
            BEGIROL(IWMOS(K))=BEGIROL(IWMOS(K))+FACTADD         *SAVEBEG
            BWGIROL(IWMOS(K))=BWGIROL(IWMOS(K))+PME             *SAVEBEG

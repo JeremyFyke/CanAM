@@ -1,5 +1,7 @@
 %COMDECK ZEROACC4 
 C
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
@@ -90,8 +92,8 @@ C
       CALL PKZEROS2( PIGPAK,IJPAK,   1)
       CALL PKZEROS2( UFSPAK,IJPAK,   1)
       CALL PKZEROS2( VFSPAK,IJPAK,   1)
-      CALL PKZEROS2( BEGPAK,IJPAK,   1)
-      CALL PKZEROS2( BWGPAK,IJPAK,   1)
+      CALL PKZEROS2( BEGPAL,IJPAK,   1)
+      CALL PKZEROS2( BWGPAL,IJPAK,   1)
       CALL PKZEROS2(RAINSPAL,IJPAK,  1)
       GTPAX=0.
       CALL PKZEROS2(SNOWSPAL,IJPAK,  1)

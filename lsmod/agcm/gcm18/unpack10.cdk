@@ -1,4 +1,6 @@
 %COMDECK UNPACK10 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
@@ -260,12 +262,12 @@ C
         BEGKROL(I) = BEGKPAL(IOFF+I)
         BEGLROL(I) = BEGLPAL(IOFF+I)
         BEGOROL(I) = BEGOPAL(IOFF+I)
-        BEGROW (I) = BEGPAK (IOFF+I)
+        BEGROL (I) = BEGPAL (IOFF+I)
         BWGIROL(I) = BWGIPAL(IOFF+I)
         BWGKROL(I) = BWGKPAL(IOFF+I)
         BWGLROL(I) = BWGLPAL(IOFF+I)
         BWGOROL(I) = BWGOPAL(IOFF+I)
-        BWGROW (I) = BWGPAK (IOFF+I)
+        BWGROL (I) = BWGPAL (IOFF+I)
         CBMFROL(I) = CBMFPAL(IOFF+I)
         CHFXROW(I) = CHFXPAK(IOFF+I)
         CICTROL(I) = CICTPAL(IOFF+I)

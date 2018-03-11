@@ -1,4 +1,6 @@
 %COMDECK SAVEACC6 
+C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
+C     *                             and BWG removed.
 C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
@@ -160,7 +162,7 @@ C        CALL PKZEROS2(QFSOPAL,IJPAK,   1)    ! zeroed out after normalizing BWG
          CALL PKZEROS2(BEGKPAL,IJPAK,   1)
          CALL PKZEROS2(BEGLPAL,IJPAK,   1)
 C        CALL PKZEROS2(BWGKPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
-         CALL PKZEROS2(BWGLPAL,IJPAK,   1)
+C        CALL PKZEROS2(BWGLPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
 C
          DO N=1,NTRAC        
            IF(ITRSRF(N).NE.0) THEN
@@ -499,9 +501,7 @@ C
      1                       , 1,GLL,WRKS)
           CALL PUTGGB3( QFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFS")
      1                       ,1,GLL,WRKS)
-          CALL PUTGGB3( BEGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BEG")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGGB3( BWGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BWG")
+          CALL PUTGGB3( BEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BEG")
      1                       ,1,GLL,WRKS)
           CALL PUTGGB3( FMIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FMI")
      1                       ,1,GLL,WRKS)
@@ -660,8 +660,7 @@ C
           CALL PKZEROS2( PIGPAK,IJPAK,   1)
           CALL PKZEROS2( UFSPAK,IJPAK,   1)
           CALL PKZEROS2( VFSPAK,IJPAK,   1)
-          CALL PKZEROS2( BEGPAK,IJPAK,   1)
-          CALL PKZEROS2( BWGPAK,IJPAK,   1)
+          CALL PKZEROS2( BEGPAL,IJPAK,   1)
           CALL PKZEROS2(  STPAK,IJPAK,   1)
           CALL PKZEROS2(  SQPAK,IJPAK,   1)
           CALL PKZEROS2(  SUPAK,IJPAK,   1)

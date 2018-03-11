@@ -17,6 +17,8 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - NUPS removed.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
@@ -2988,8 +2990,8 @@ C====================================================================
      E                 ZSNM, DZGROW,PORGROW,FCAPROW,
      F                GTROL, SICROL,SICNROL,
      G                GTROM, SICROM,SICNROM,
-     H              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROW,
-     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROW,
+     H              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
+     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      I              QFSLROL,QFSOROL,
      J              ROFROL, ROFROW, ROFOROL,ROFOROW,
      K              SLIMROL,SLIMRsh,SLIMRlh,

@@ -1,4 +1,6 @@
 %COMDECK COMPAK12 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
@@ -268,12 +270,12 @@ C
       COMMON /PAK/ BEGKPAL(IP0J)
       COMMON /PAK/ BEGLPAL(IP0J)
       COMMON /PAK/ BEGOPAL(IP0J)
-      COMMON /PAK/ BEGPAK (IP0J)
+      COMMON /PAK/ BEGPAL (IP0J)
       COMMON /PAK/ BWGIPAL(IP0J)
       COMMON /PAK/ BWGKPAL(IP0J)
       COMMON /PAK/ BWGLPAL(IP0J)
       COMMON /PAK/ BWGOPAL(IP0J)
-      COMMON /PAK/ BWGPAK (IP0J)
+      COMMON /PAK/ BWGPAL (IP0J)
       COMMON /PAK/ CBMFPAL(IP0J)
       COMMON /PAK/ CHFXPAK(IP0J)
       COMMON /PAK/ CICTPAK(IP0J)

@@ -2270,11 +2270,11 @@ C     *              SPECTRAL FIELDS FROM NUSP.
      2                 ST14PAK,ST15PAK,ST16PAK,ST17PAK,
      3                 IJPAK,LON1,NLAT,GLL)
 
-          CALL GETBNDX(  GTPAK,  GTPAL,  GTPAM,
-     1                  SICPAK, SICPAL, SICPAM,
-     2                 SICNPAK,SICNPAL,SICNPAM,
-     3                 MASKPAK,LON1,NLAT,INCD,IDAY,MDAY,
-     4                 KOUNT,NUGC,NUGT,NUSIC,GLL)
+C          CALL GETBNDX(  GTPAK,  GTPAL,  GTPAM,
+C     1                  SICPAK, SICPAL, SICPAM,
+C     2                 SICNPAK,SICNPAL,SICNPAM,
+C     3                 MASKPAK,LON1,NLAT,INCD,IDAY,MDAY,
+C     4                 KOUNT,NUGC,NUGT,NUSIC,GLL)
 C
 C         * GET LDAY VALUE.
 C
@@ -2664,12 +2664,12 @@ C
 C
 C     * NEW MDAY IS SET IN GETBNDX AND MUST NOT BE FURTHER MODIFIED!
 C
-      IF (INCD.NE.0 .AND. IDAY.EQ.MDAY .AND. IOCEAN.EQ.0)
-     1    CALL GETBNDX(  GTPAK,  GTPAL,  GTPAM, 
-     2                  SICPAK, SICPAL, SICPAM, 
-     3                 SICNPAK,SICNPAL,SICNPAM,
-     4                 MASKPAK,LON1,NLAT,INCD,IDAY,MDAY,
-     5                 KOUNT,NUGC,NUGT,NUSIC,GLL)
+C      IF (INCD.NE.0 .AND. IDAY.EQ.MDAY .AND. IOCEAN.EQ.0)
+C     1    CALL GETBNDX(  GTPAK,  GTPAL,  GTPAM, 
+C     2                  SICPAK, SICPAL, SICPAM, 
+C     3                 SICNPAK,SICNPAL,SICNPAM,
+C     4                 MASKPAK,LON1,NLAT,INCD,IDAY,MDAY,
+C     5                 KOUNT,NUGC,NUGT,NUSIC,GLL)
 
       IF (INCD.NE.0 .AND. IDAY.EQ.MDAYT)                    THEN
           CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)

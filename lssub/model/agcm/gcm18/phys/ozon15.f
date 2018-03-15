@@ -1,10 +1,14 @@
       SUBROUTINE OZON15(OZ, O3TOP, OZZXJ, PRESSG, SHTJ, SHJ,
-     1                  LEVOZ, LEV, IL1, IL2, ILG, ILAT, JL, IOZTYP)
-C  
+     1                  LEVOZ, LEV, IL1, IL2, ILG, IOZTYP)
+C
 C     * THIS ROUTINE INTERPOLATES THE INPUT OZONE VOLUME MIXING RATIO
 C     * FOR THE CURRENT LATITUDE (OZZXJ CORRESPONDING TO PREF GRID) TO
-C     * THE LOCAL PRESSURE GRID. 
+C     * THE LOCAL PRESSURE GRID.
 C
+C     * JAN 26/2018 - D.PLUMMER      NEW VERSION FOR GCM18+:
+C     *                               - ADDED CMIP6 OZONE (IOZTYP=6)
+C     *                               - IMPLICIT NONE AND REMOVED ILAT AND JL AS
+C     *                                    THEY WERE NOT BEING USED
 C     * JUN 22/2013 - M.LAZARE.      NEW VERSION FOR GCM17+:
 C     *                              - ADD NEW SWITCH "IOZTGRD" WITH
 C     *                                DEFAULT SET TO ZERO SO THAT
@@ -35,37 +39,37 @@ C     *                                THE MOON LAYER, USED IN ATTENUATING
 C     *                                SOLAR BEAM BEFORE REACHING FIRST
 C     *                                MODEL LAYER IN NEW RADIATION.
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-  
+      implicit none
+C
 C     * OUTPUT ARRAY...
 
-      REAL   OZ(ILG,LEV), O3TOP(ILG)
-  
-C     * INPUT ARRAYS... 
+      REAL, INTENT(out) :: oz(ilg,lev)
+      REAL, INTENT(out) :: o3top(ilg)
 
-      REAL   OZZXJ(ILG,LEVOZ), PRESSG(ILG) 
-      REAL   SHTJ(ILG,LEV), SHJ(ILG,LEV-1)  
-      INTEGER JL(ILG)
+C     * INPUT
 
-C     * LOCAL ARRAY... 
-  
-      REAL   PREF(200), PREF1(37), PREF2(59), PREF3(28), PREF4(24),
-     1       PREF5(45)
-C  
-C     * INTERNAL WORK SPACE. 
-C
-      REAL  ,  DIMENSION(ILG)   :: X,XM,Y,YM,PLOC,RIS
-      REAL  ,  DIMENSION(LEVOZ) :: OREF
+      INTEGER, INTENT(in) :: levoz, lev, il1, il2, ilg, ioztyp
+      REAL, INTENT(in) :: ozzxj(ilg,levoz)
+      REAL, INTENT(in) :: pressg(ilg)
+      REAL, INTENT(in) :: shtj(ilg,lev), shj(ilg,lev-1)
+
+C     * LOCAL WORK SPACE
+
+      INTEGER :: i, k, l, lstart
+      REAL :: ptop, o3moon, slope, tercep, dp
+      REAL, DIMENSION(ILG) :: xa, xm, ya, ym, ploc, ris
+      REAL :: pref(200)
 C
 C     * PRESSURE LEVELS OF INPUT OZZX FIELD USED FOR INTERPOLATION.
 C
+      REAL :: PREF1(37)
       DATA PREF1 /.3, .4, .5, .7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 
      1     7.0, 10., 15., 20., 30., 40., 50., 70., 100., 150.,
      2     200., 300., 400., 500., 700., 1000., 1500., 2000., 
      3     3100., 4400., 8800., 17600., 26000., 37800., 53700., 
      4     75000., 101325./ 
 C
+      REAL :: PREF2(59)
       DATA PREF2/  
      * 2.84191E+01, 3.25350E+01, 3.71936E+01, 4.24615E+01, 4.84153E+01,
      * 5.51432E+01, 6.27490E+01, 7.13542E+01, 8.11039E+01, 9.21699E+01,
@@ -80,18 +84,21 @@ C
      * 3.84573E+04, 4.42610E+04, 5.07601E+04, 5.80132E+04, 6.60837E+04, 
      * 7.50393E+04, 8.49521E+04, 9.58981E+04, 1.00369E+05            /
 C
+      REAL :: PREF3(28)
       DATA PREF3/  
      &     1.,     1.5,     2.2,     3.2,     4.6,     6.8,      10.,  
      &    15.,     20.,     30.,     50.,    100.,    200.,     300.,
      &   500.,    700.,   1000.,   2000.,   3000.,   5000.,    7000.,  
      & 10000.,  15000.,  20000.,  30000.,  50000.,  70000.,  100000.  /
 C
+      REAL :: PREF4(24)
       DATA PREF4/
      &   100.,    150.,    200.,    300.,    500.,    700.,    1000.,
      &  1500.,   2000.,   3000.,   5000.,   7000.,   8000.,   10000.,  
      & 15000.,  20000.,  25000.,  30000.,  40000.,  50000.,   60000.,  
-     & 70000.,  85000., 100000.                                     / 
+     & 70000.,  85000., 100000.                                     /
 C
+      REAL :: PREF5(45)
       DATA PREF5/
      &     0.10,    0.15,    0.20,    0.30,    0.40,
      &     0.50,    0.70,    1.00,    1.50,    2.00,
@@ -101,8 +108,22 @@ C
      &     500.,    700.,   1000.,   1500.,   2000.,
      &    3000.,   5000.,   7000.,   8000.,  10000.,  
      &   15000.,  20000.,  25000.,  30000.,  40000.,
-     &   50000.,  60000.,  70000.,  85000., 100000.                / 
+     &   50000.,  60000.,  70000.,  85000., 100000.                /
 C
+      REAL :: PREF6(49)
+      DATA PREF6/
+     &     0.05,     0.10,    0.20,    0.40,    0.70,
+     &     1.00,     2.00,    4.00,    7.00,    10.0,
+     &     20.0,     40.0,    70.0,   100.0,   150.0,
+     &    200.0,    300.0,   400.0,   500.0,   700.0,
+     &   1000.0,   1500.0,  2000.0,  2500.0,  3000.0,
+     &   3500.0,   4000.0,  5000.0,  6000.0,  7000.0,
+     &   8000.0,   9000.0, 10000.0, 11500.0, 13000.0,
+     &  15000.0,  17000.0, 20000.0, 25000.0, 30000.0,
+     &  35000.0,  40000.0, 50000.0, 60000.0, 70000.0,
+     &  80000.0,  85000.0, 92500.0,100000.0                 /
+C
+      INTEGER :: ioztgrd
       DATA IOZTGRD /0/
 C----------------------------------------------------------------------
 C
@@ -115,47 +136,56 @@ C
           CALL XIT('OZON15',-1)
         ENDIF
 C
-        DO 100 K=1,37
+        DO K=1,37
           PREF(K)=PREF1(K)
-  100   CONTINUE
+        ENDDO
       ELSE IF(IOZTYP.EQ.2) THEN
         IF(LEVOZ.NE.59) THEN
           PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
           CALL XIT('OZON15',-2)
         ENDIF
 C
-        DO 110 K=1,59
+        DO K=1,59
           PREF(K)=PREF2(K)
-  110   CONTINUE
+        ENDDO
       ELSE IF(IOZTYP.EQ.3) THEN
         IF(LEVOZ.NE.28) THEN
           PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
           CALL XIT('OZON15',-3)
         ENDIF
 C
-        DO 115 K=1,28
+        DO K=1,28
           PREF(K)=PREF3(K)
-  115   CONTINUE
+        ENDDO
       ELSE IF(IOZTYP.EQ.4) THEN
         IF(LEVOZ.NE.24) THEN
           PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
           CALL XIT('OZON15',-4)
         ENDIF
 C
-        DO 118 K=1,24
+        DO K=1,24
           PREF(K)=PREF4(K)
-  118   CONTINUE
+        ENDDO
       ELSE IF(IOZTYP.EQ.5) THEN
         IF(LEVOZ.NE.45) THEN
           PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
           CALL XIT('OZON15',-5)
         ENDIF
 C
-        DO 119 K=1,45
+        DO K=1,45
           PREF(K)=PREF5(K)
-  119   CONTINUE
+        ENDDO
+      ELSE IF(IOZTYP.EQ.6) THEN
+        IF(LEVOZ.NE.49) THEN
+          PRINT *, '0WRONG VALUE FOR LEVOZ!: IOZTYP,LEVOZ = ',IOZTYP,LEVOZ
+          CALL XIT('OZON15',-6)
+        ENDIF
+C
+        DO K=1,49
+          PREF(K)=PREF6(K)
+        ENDDO
       ELSE
-        CALL XIT('OZON15',-6)
+        CALL XIT('OZON15',-7)
       ENDIF
 C
 C     * LOCATE INDICES FOR INTERPOLATION AT FULL PRESSURE LEVELS. 
@@ -176,35 +206,35 @@ C
 
                  IF ( PREF(1).GE.PLOC(I).AND.RIS(I).EQ.0.) THEN
                     RIS(I)=1.
-                    X  (I)=PREF(2)
+                    XA (I)=PREF(2)
                     XM (I)=PREF(1)
-                    Y  (I)=OZZXJ(I,1)
+                    YA (I)=OZZXJ(I,1)
                     YM (I)=OZZXJ(I,1)
                  ENDIF
                  IF ( PREF(K).GE.PLOC(I).AND.RIS(I).EQ.0. )THEN
                     RIS(I)=REAL(K)
-                    X  (I)=PREF(K)
+                    XA (I)=PREF(K)
                     XM (I)=PREF(K-1)
-                    Y  (I)=OZZXJ(I,K)
+                    YA (I)=OZZXJ(I,K)
                     YM (I)=OZZXJ(I,K-1)
-                 ENDIF    
+                 ENDIF
                  IF ( PREF(LEVOZ).LE.PLOC(I).AND.RIS(I).EQ.0. ) THEN
                     RIS(I)=REAL(LEVOZ)
-                    X  (I)=PREF(LEVOZ)
+                    XA (I)=PREF(LEVOZ)
                     XM (I)=PREF(LEVOZ-1)
-                    Y  (I)=OZZXJ(I,LEVOZ)
+                    YA (I)=OZZXJ(I,LEVOZ)
                     YM (I)=OZZXJ(I,LEVOZ)
                  ENDIF
   130         CONTINUE
   140     CONTINUE
-C  
+C
 C         * LINEAR INTERPOLATION (VOLUME MIXING RATIO)
 C
-          LSTART=LEVOZ 
+          LSTART=LEVOZ
           DO 160 I=IL1,IL2
               LSTART = MIN(LSTART, NINT(RIS(I)))
-              SLOPE   = (Y(I) - YM(I)) / (X(I) - XM(I)) 
-              TERCEP  = YM(I) - SLOPE * XM(I) 
+              SLOPE   = (YA(I) - YM(I)) / (XA(I) - XM(I))
+              TERCEP  = YM(I) - SLOPE * XM(I)
               OZ(I,L) = 48. / 28.97 * (SLOPE * PLOC(I) + TERCEP)
   160     CONTINUE
   180 CONTINUE
@@ -223,8 +253,8 @@ C
               IF(PREF(K) .LE. PTOP)                               THEN
                 IF(K .EQ. 1)                                   THEN
                   O3MOON =  OZZXJ(I,K) * PREF(K)
-                ELSE  
-                  O3MOON =  O3MOON + 0.5 * (OZZXJ(I,K-1) + 
+                ELSE
+                  O3MOON =  O3MOON + 0.5 * (OZZXJ(I,K-1) +
      1                      OZZXJ(I,K)) * (PREF(K) - PREF(K-1))
                 ENDIF
                 DP       =  PREF(K)
@@ -237,10 +267,10 @@ C           * ASSUMED LINEAR INTERPOLATION TO SMALL REPRESENTATIVE VALUE AT P=0,
 C           * OBTAINED FROM OUR INITIAL DATA).
 C
             O3MOON   = 0.5*(OZZXJ(I,1) + 1.E-8)
-            O3TOP(I) = 48. / 28.97 * O3MOON 
+            O3TOP(I) = 48. / 28.97 * O3MOON
           ENDIF
   220   CONTINUE
-    
+
       ELSE
 C
 C       * ASSUME ZERO VERTICAL GRADIENT FOR LACK OF DEFINITE VERTICAL STRUCTURE

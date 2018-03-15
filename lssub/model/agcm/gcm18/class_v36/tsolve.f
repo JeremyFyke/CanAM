@@ -6,13 +6,15 @@
      5                  ALVISG,ALNIRG,CRIB,CPHCH,CEVAP,TVIRTA,          
      6                  ZOSCLH,ZOSCLM,ZRSLFH,ZRSLFM,ZOH,ZOM,FCOR,       
      7                  GCONST,GCOEFF,TSTART,PCPR,TRSNOWG,FSSB,ALSNO,   
-     8                  THLIQ,THLMIN,DELZW,RHOSNO,ZSNOW,
+     8                  THLIQ,THLMIN,DELZW,RHOSNO,ZSNOW,ZPOND,
      +                  IWATER,IEVAP,ITERCT,ISAND, 
      9                  ISLFD,ITG,ILG,IG,IL1,IL2,JL,NBS,ISNOALB,        
      A                  TSTEP,TVIRTS,EVBETA,Q0SAT,RESID,                
      B                  DCFLXM,CFLUXM,WZERO,TRTOP,A,B,                  
      C                  LZZ0,LZZ0T,FM,FH,ITER,NITER,JEVAP,KF)           
-C                                                                       
+C
+C     * FEB 08/18 - M.LAZARE.   BUGFIX TO "EVPMAX" CALCULATION IN LOOP 50.                                                                       
+C     * OCT 26/16 - D.VERSEGHY. ADD ZPOND TO CALCULATION OF EVPMAX.
 C     * JUL 22/15 - D.VERSEGHY. LIMIT CALCULATED EVAPORATION RATE
 C     *                         ACCORDING TO WATER AVAILABILITY.
 C     * JAN 09/15 - D.VERSEGHY. FIX TO SUPPRESS EVAPORATION FROM ROCK.
@@ -124,7 +126,7 @@ C
      4     ZOSCLH(ILG),    ZOSCLM(ILG),    ZRSLFH(ILG),    ZRSLFM(ILG), 
      5     ZOH   (ILG),    ZOM   (ILG),    GCONST(ILG),    GCOEFF(ILG), 
      6     TSTART(ILG),    FCOR  (ILG),    PCPR  (ILG),
-     7     RHOSNO(ILG),    ZSNOW (ILG)
+     7     RHOSNO(ILG),    ZSNOW (ILG),    ZPOND (ILG)
 C
       REAL THLIQ (ILG,IG), THLMIN(ILG,IG), DELZW (ILG,IG)
 C                                                                       
@@ -255,8 +257,8 @@ C
                   EVPMAX(I)=RHOSNO(I)*ZSNOW(I)/DELT
               ELSE                                                      
                   KF(I)=6                                               
-                  EVPMAX(I)=RHOW*(THLIQ(I,1)-THLMIN(I,1))*DELZW(I,1)/
-     1                      DELT
+                  EVPMAX(I)=RHOW*(ZPOND(I)+(THLIQ(I,1)-THLMIN(I,1))*
+     1                      DELZW(I,1))/DELT
               ENDIF                                                     
           ENDIF                                                         
    50 CONTINUE                                                          
@@ -568,4 +570,4 @@ C              GZERO(I)=GZERO(I)+0.5*RESID(I)
   350 CONTINUE                                                          
 C                                                                       
       RETURN                                                            
-      END
+      END                                                               

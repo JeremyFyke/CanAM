@@ -10,12 +10,23 @@
      8    DELT,  DTADV,   IDAY,   LDAY,   MDAY,  MDAYT,   INCD,
      9    LMAM,   LCSW,   LCLW, LSCOSP,
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
+     +    IVTAU,
      A    NUPS, KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
-     C     LEV,    IL1,    IL2, JLATPR,
+     C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      D   ITRAC,ITRAFLX, 
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Feb 18/2018 - M.Lazare.    - Revised (two) calls to ozone routine OZON15.
+C     * Feb 06/2018 - M.Lazare.    - Revised call to revised GWD routine.
+C     * Nov 01/2017 - J. Cole.     - Add code to support CMIP6 stratospheric
+C     *                              aerosols.
+C     * Aug 12/2017 - M.Lazare.    - Pass new FNROT to SFCPROC2.
+C     *                            - Add lakes stuff.
+C     *                            - Modification to ice fraction
+C     *                              passed to DRYDEP6.
+C     *                            - Calculation of FWATROW modified
+C     *                              to account for lakes.
 C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Feb 14/2015 - M.Lazare/    New version for gcm18:
 C     *               K.Vonsalzen/ - Uses new PSIZES_18 and calls revised
@@ -586,6 +597,26 @@ C     * TO BE PASSED TO CLASS.
 C
       REAL, DIMENSION(ILG) ::      ZREF,  ZRFMROW, ZRFHROW
       REAL, DIMENSION(ILG,ILEV) :: TREF,  QREF,  UREF,  VREF
+
+C
+C     * ARRAYS NEEDED TO HANDLE STRATOSPHERIC AEROSOLS.
+C
+#if defined(explvol)
+      REAL, DIMENSION(ILG,ILEV,NBS) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
+      REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA
+      REAL, DIMENSION(ILG,ILEV,NBS) :: SW_EXT_SA_R,SW_SSA_SA_R,SW_G_SA_R
+      REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA_R
+      
+      REAL, DIMENSION(ILG) :: VTAUROW_R
+#else
+      REAL, DIMENSION(1,1,1) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
+      REAL, DIMENSION(1,1,1) :: LW_ABS_SA
+      REAL, DIMENSION(1,1,1) :: SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R
+      REAL, DIMENSION(1,1,1) :: LW_ABS_SA_R
+      
+      REAL, DIMENSION(1) :: VTAUROW_R
+#endif
+
 C
 C     * THE FOLLOWING USED TO BE "ROW" ARRAYS, BUT NOW ARE PHYSICS WORK
 C     * ARRAYS REPRESENTING AREA ACCUMULATION OVER ALL THE TILES OF
@@ -656,13 +687,13 @@ C
      C                                       GUSTROL,CHTOP,PMSL,DUMMY2, 
      D                                       RAINLS,RAINDC,RAINSC,
      E                                       RAIN,SNOW,DEPBROL,     
-     F                                       ZNROL,SMLT,
+     F                                       ZNROL,SMLT,TICN,GTROWI,
      G                                       FC,FG,FCS,FGS,FWATROW
       REAL,   DIMENSION(ILG,IM)           :: CDMROT,QGROT,HFSROT,QFSROT
 C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
-      COMMON /ISTIND  / IOWAT, IOSIC
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
@@ -1002,12 +1033,11 @@ C
       IMAM=0
 #endif
 C==================================================================
-C     * CALCULATE FRACTION OF WATER AS RESIDUAL OF FLND AND FLAK.
+C     * CALCULATE FRACTION OF WATER AS RESIDUAL.
 C
       DO IL=IL1,IL2
-        FWATROW(IL)=1.-FLNDROW(IL)-FLAKROW(IL)
-        IF(FLNDROW(IL).EQ.0. .AND. FLAKROW(IL).EQ.0.) FWATROW(IL)=1.
-        IF(FLNDROW(IL).EQ.1. .OR.  FLAKROW(IL).EQ.1.) FWATROW(IL)=0.
+        FWATROW(IL)=1.-FLNDROW(IL)-FLKRROW(IL)-FLKUROW(IL)
+        FWATROW(IL)=MIN(1.,MAX(0.,FWATROW(IL)))
       ENDDO
 C=======================================================================
 C     * AVERAGE OVER MOSAIC TO GET WORK ARRAYS NEEDED FOR PHYSICS.
@@ -1040,13 +1070,50 @@ C
 C=======================================================================
 #if defined (explvol)
 C
-C     * INTERPOLATE VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
-C
-      CALL INTFLD(VTAUROW,VTAUROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)       
-C
 C     * INTERPOLATE TROPOPAUSE PRESSURE TO CURRENT TIME STEP
 C
       CALL INTFLD(TROPROW,TROPROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
+
+      IF (IVTAU .EQ. 1) THEN
+C
+C     * INTERPOLATE SATO VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
+C
+         CALL INTFLD(VTAUROW,VTAUROL,IL1,IL2,ILG,DELT,GMT,IDAY,MDAYT)
+
+      ELSE IF (IVTAU .EQ. 2) THEN
+C
+C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
+C
+
+         CALL INT_TIME_STRAT_AEROSOL_ETH(SW_EXT_SA_ROW, ! OUTPUT
+     &                                   SW_SSA_SA_ROW,
+     &                                   SW_G_SA_ROW,
+     &                                   LW_EXT_SA_ROW,
+     &                                   LW_SSA_SA_ROW,
+     &                                   W055_EXT_SA_ROW,
+     &                                   W110_EXT_SA_ROW,
+     &                                   PRESSURE_SA_ROW,
+     &                                   SW_EXT_SA_ROL, ! INPUT
+     &                                   SW_SSA_SA_ROL,
+     &                                   SW_G_SA_ROL,
+     &                                   LW_EXT_SA_ROL,
+     &                                   LW_SSA_SA_ROL,
+     &                                   W055_EXT_SA_ROL,
+     &                                   W110_EXT_SA_ROL,
+     &                                   PRESSURE_SA_ROL,
+     &                                   ILGZ,
+     &                                   IL1Z,
+     &                                   IL2Z,
+     &                                   LEVSA,
+     &                                   NBS,
+     &                                   NBL,
+     &                                   DELT,
+     &                                   GMT,
+     &                                   IDAY,
+     &                                   MDAYT)
+
+      END IF
+
 #endif
 C
       IF(ITRAFLX.NE.0)                                              THEN
@@ -1268,13 +1335,15 @@ C
 #endif
 C
 C     * OROGRAPHIC GRAVITY-WAVE DRAG.
-      CALL GWDFL17(UROW,VROW,TSG,TSGB,ENVROW,GAMROW,PSIROW,               
-     1             ALPHROW,DELTROW,SIGXROW,KOUNT,IDAMP,
-     2             SGJ,SGBJ,DSGJ,PRESSG,NLAT,
-     3             UTENDGW,VTENDGW,UTENDDW,VTENDDW,UTENDLB,VTENDLB,                   
-     4             RGAS,RGOCP,DTADV,ILEV,IL1,IL2,ILG,LONSL,
-     5             ITUNE,LMAM,GSPONG,ENVELOP,IFIZGWD,UGROW,VGROW,
-     6             USROW,VSROW,UNOTND,VNOTND)
+C
+      CALL GWDFL17(UROW,VROW,TSG,TSGB,ENVROW,GAMROW,PSIROW,
+     1             ALPHROW,DELTROW,SIGXROW,PHIEROW,KOUNT,IDAMP,
+     2             ITUNE,SGJ,SGBJ,DSGJ,PRESSG,
+     3             UTENDGW,VTENDGW,UTENDDW,VTENDDW,UTENDLB,VTENDLB,
+     4             FTOXROW,FTOYROW,TDOXROW,TDOYROW,
+     5             RGAS,RGOCP,DTADV,ILEV,IL1,IL2,ILG,LONSL,
+     6             LMAM,GSPONG,ENVELOP,IFIZGWD,UGROW,VGROW,
+     7             USROW,VSROW,UNOTND,VNOTND)
 C
       DO L=1,ILEV
         DO IL=IL1,IL2
@@ -1539,7 +1608,7 @@ c       *         OF CHOICE FOR "IOZTYP" WHICH APPLIES TO RADIATIVE OZONE.
 C
         IOZTYP4=4
         CALL OZON15(DUMMY1,DUMMY2,O3CROW,PRESSG,SHTJ,SHJ,
-     1              LEVOZC,LEV,IL1,IL2,ILG,ILAT,JL,IOZTYP4) 
+     1              LEVOZC,LEV,IL1,IL2,ILG,IOZTYP4) 
         OZCHM(IL1:IL2,1:ILEV) = DUMMY1(IL1:IL2,2:ILEV+1)
       ENDIF
 C
@@ -1861,8 +1930,48 @@ C     * INTERPOLATE RADIATIVE OZONE TO MODEL LEVELS EVERY RADIATION STEP.
 C
       IF(LCSW .OR. LCLW)                                            THEN
         CALL OZON15(OZPHS,OZTOP,OZROW,PRESSG,SHTJ,SHJ,
-     1              LEVOZ,LEV,IL1,IL2,ILG,ILAT,JL,IOZTYP) 
+     1              LEVOZ,LEV,IL1,IL2,ILG,IOZTYP) 
 C
+#if defined (explvol)
+      IF (IVTAU .EQ. 2) THEN
+C=======================================================================
+C     * INTERPOLATE ETHZ STRATOSPHERIC AEROSOLS TO MODEL LEVELS EVERY 
+C     * RADIATION STEP.
+C
+         CALL INT_VERT_STRAT_AEROSOL_ETH(SW_EXT_SA, ! OUTPUT
+     &                                   SW_SSA_SA,
+     &                                   SW_G_SA,
+     &                                   LW_ABS_SA,
+     &                                   W055_VTAU_SA_ROL,
+     &                                   W110_VTAU_SA_ROL,
+     &                                   SW_EXT_SA_ROW, ! INPUT
+     &                                   SW_SSA_SA_ROW,
+     &                                   SW_G_SA_ROW,
+     &                                   LW_EXT_SA_ROW,
+     &                                   LW_SSA_SA_ROW,
+     &                                   W055_EXT_SA_ROW,
+     &                                   W110_EXT_SA_ROW,
+     &                                   PRESSURE_SA_ROW,
+     &                                   SHTJ,
+     &                                   SHJ,
+     &                                   DZ,
+     &                                   TROPROW,
+     &                                   PRESSG,
+     &                                   ILGZ,
+     &                                   IL1Z,
+     &                                   IL2Z,
+     &                                   ILG,
+     &                                   IL1,
+     &                                   IL2,
+     &                                   LEV,
+     &                                   ILEV,
+     &                                   LEVSA,
+     &                                   NBS,
+     &                                   NBL)
+      END IF
+
+#endif
+
 #if defined (mamchem)
 #ifndef mam
 C
@@ -2119,7 +2228,8 @@ C
      Q         ABS1ROL,ABS2ROL,ABS3ROL,ABS4ROL,ABS5ROL,ABSTROL,
      R              ISVAOD,IMAM,
      S              SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW, 
-     T              SOLV, IEXPLVOL, VTAUROW, TROPROW, 
+     T              SOLV, IEXPLVOL, IVTAU, VTAUROW, TROPROW,
+     &              SW_EXT_SA, SW_SSA_SA, SW_G_SA, LW_ABS_SA,
      U              EMISROW, CLDTROL, RADJ, WCDW,
      V              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      W              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
@@ -2364,7 +2474,28 @@ C
           AERIN(:,:,8)=XROCO_R(:,2:ILEV+1)
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
 #endif
-      ITILERAD=0
+          
+
+C For "VOL" radiative forcing zero out the optical properties
+
+          IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL') THEN
+             SW_EXT_SA_R(:,:,:)  = 0.0
+             SW_SSA_SA_R(:,:,:)  = 0.0
+             SW_G_SA_R(:,:,:)    = 0.0
+             LW_ABS_SA_R(:,:,:)  = 0.0
+             
+             VTAUROW_R(:)        = 0.0
+          ELSE
+             SW_EXT_SA_R(:,:,:)  = SW_EXT_SA(:,:,:)
+             SW_SSA_SA_R(:,:,:)  = SW_SSA_SA(:,:,:)
+             SW_G_SA_R(:,:,:)    = SW_G_SA(:,:,:)
+             LW_ABS_SA_R(:,:,:)  = LW_ABS_SA(:,:,:)
+             
+             VTAUROW_R(:)        = VTAUROW(:)
+          ENDIF
+
+      ITILERAD=1
+
           CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF), 
      1              HRSH2OROW_R, HRSO3ROW_R, HRSCO2ROW_R, 
      2              HRSO2ROW_R,  HRSCH4ROW_R,
@@ -2402,7 +2533,8 @@ C
      S      ABS1ROL_R,ABS2ROL_R,ABS3ROL_R,ABS4ROL_R,ABS5ROL_R,ABSTROL_R, 
      T           ISVAOD,IMAM,
      U           SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW,
-     V           SOLV, IEXPLVOL, VTAUROW, TROPROW, 
+     +              SOLV, IEXPLVOL, IVTAU, VTAUROW_R, TROPROW,
+     +              SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R, LW_ABS_SA_R, 
      W              EMISROW, CLDTROL, RADJ, WCDW,
      X              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      Y              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
@@ -2474,6 +2606,18 @@ C
         FSDCROW(IL)= FSDCROW(IL) + (MAX(CSDROL(IL), ZERO)) * SAVERAD
         FDLCROW(IL) = FDLCROW(IL) + FDLCROL(IL) * SAVERAD
       ENDDO
+
+#if defined (explvol)
+      IF (IVTAU .EQ. 2) THEN
+         DO IL = IL1, IL2
+            W055_VTAU_SA_ROW(IL) = W055_VTAU_SA_ROW(IL) 
+     &                           + W055_VTAU_SA_ROL(IL)*SAVERAD
+            W110_VTAU_SA_ROW(IL) = W110_VTAU_SA_ROW(IL) 
+     &                           + W110_VTAU_SA_ROL(IL)*SAVERAD
+         END DO ! IL
+       END IF
+#endif
+
 #if defined (aodpth)
         DO IL=IL1,IL2
             EXB1ROW(IL) = EXB1ROW(IL) + EXB1ROL(IL)*SAVERAD
@@ -2803,46 +2947,62 @@ C
       ENDDO
 C====================================================================
       CALL SFCPROC2( HFSROL, HFLROL, QFSROL,TFXROW,  QFXROW,
-     +               HFSROT, CDMROT, QGROT, QFSROT,
-     1                QGROW,    CDH,    CDM, EFROW,
-     2                   FC,     FG,    FCS,    FGS,
-     3              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
-     4              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
-     5                GTROT, SNOROT,  ANROT,RHONROT,
-     6                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
-     7               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
-     8              FLNDROW,FLAKROW,FWATROW,
-     9             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-     A                 ZSNM, DZGROW,PORGROW,FCAPROW,
-     B                GTROL, SICROL,SICNROL,
-     C                GTROM, SICROM,SICNROM,
-     D              BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     E              QFSLROW,BWGIROL,BWGOROL,BWGROW,
-     +              ROFROL, ROFROW, ROFOROL,ROFOROW,
-     +              SLIMROL,SLIMRsh,SLIMRlh,
-     F              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
-     G              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
-     H               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
-     I              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     J               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
-     K              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
-     L              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
-     M              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  
-     N              FCANROT,ALVCROT,ALICROT,LNZ0ROT,LAMXROT,LAMNROT,
-     O              CMASROT,ROOTROT,SANDROT,CLAYROT,ORGMROT,
-     P              DLZWROT,PORGROT, THRROT, THMROT,  BIROT,PSISROT,
-     Q              GRKSROT,THRAROT,HCPSROT, TCSROT,THFCROT,PSIWROT,
-     R              THLWROT,SOCIROT,ZBTWROT,ISNDROT,IGDRROT,
-     S              THROW (1,LEV), UREF  (1,ILEV), VREF (1,ILEV),
-     T                 ZSPD,GUSTROL,CO2ROW,DLONROW, 
-     U              BSFRAC,SMFRAC,GTROWL,SNOROWL,FNROL,
-     V               ZSPDSO,ZSPDSBS,GTROWBS,USTARBS,CDML,CDMNL,
+     1               HFSROT, CDMROT, QGROT, QFSROT,
+     2                QGROW,    CDH,    CDM, EFROW,
+     3                   FC,     FG,    FCS,    FGS,
+     4              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
+     5              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
+     6                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
+     7                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
+     8               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
+     9              FLNDROW, FLKRROW, FLKUROW, FWATROW,
+     A              LRINROW, LRIMROW, LUINROW, LUIMROW, 
+     B              HLAKROW, LLAKROW, BLAKROW, 
+     C              LDMXROW, LZICROW,
+#if defined (cslm)
+     +              DELUROW, DTMPROW, EXPWROW, GREDROW,
+     +              NLKLROW, RHOMROW, T0LKROW, TKELROW,
+     +              TLAKROW,
+     +              FLGLROW, FNLROW,  FSGLROW,
+     +              HFCLROW, HFLLROW, HFSLROW, HMFLROW,
+     +              PILROW,  QFLROW,
+#endif
+#if defined (flake)
+     +              LSHPROW, LTICROW, LTSNROW,
+     +              LTAVROW, LTWBROW, LTMXROW,
+     +              LZSNROW, 
+#endif
+     D             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
+     E                 ZSNM, DZGROW,PORGROW,FCAPROW,
+     F                GTROL, SICROL,SICNROL,
+     G                GTROM, SICROM,SICNROM,
+     H              BEGLROW,BEGIROL,BEGOROL,BEGROW,
+     I              QFSLROW,BWGIROL,BWGOROL,BWGROW,
+     J              ROFROL, ROFROW, ROFOROL,ROFOROW,
+     K              SLIMROL,SLIMRsh,SLIMRlh,
+     L              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
+     M              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
+     N               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
+     O              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
+     P               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
+     Q              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
+     R              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
+     S              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  
+     T              FCANROT,ALVCROT,ALICROT,LNZ0ROT,LAMXROT,LAMNROT,
+     U              CMASROT,ROOTROT,SANDROT,CLAYROT,ORGMROT,
+     V              DLZWROT,PORGROT, THRROT, THMROT,  BIROT,PSISROT,
+     W              GRKSROT,THRAROT,HCPSROT, TCSROT,THFCROT,PSIWROT,
+     X              THLWROT,SOCIROT,ZBTWROT,ISNDROT,IGDRROT,
+     Y              THROW (1,LEV), UREF  (1,ILEV), VREF (1,ILEV),
+     Z                 ZSPD,GUSTROL,CO2ROW,DLONROW, 
+     +              BSFRAC,SMFRAC,GTROWL,SNOROWL,FNROL,
+     +               ZSPDSO,ZSPDSBS,GTROWBS,USTARBS,CDML,CDMNL,
      +               FCANROW,LNZ0ROW,
-     W                TSROW,QSROW,  ZREF,ZREF,
-     X               PREROW,   RAIN,   SNOW,DPTHROT, DRNROT,
-     Y              TBASROT,  FNROW,PCPNROW, SMLT,
+     +                TSROW,QSROW,  ZREF,ZREF,
+     +               PREROW,   RAIN,   SNOW,DPTHROT, DRNROT,
+     +              TBASROT,  FNROW,PCPNROW, SMLT,
      +               FSFROL, FDLROL, FSDROL, FSVROL, FSIROL,
-     Z               CSDROL, CSFROL, FSGROL, FLGROL,
+     +               CSDROL, CSFROL, FSGROL, FLGROL,
      +               FSFROT, FDLROT, FSDROT, FSVROT, FSIROT,
      +               CSDROT, CSFROT, FSGROT, FLGROT,
      +               FVGROW, FVNROW,SKYGROW,SKYNROW,HSEAROL,
@@ -2984,10 +3144,36 @@ C
      1             IBCO,IBCY,IOCO,IOCY,ISSC,IDUC,
      2             ILG,IL1,IL2,ILEV,LEV,NTRAC,DTADV               )
 #endif
+C
+C     *  Total ice concentration and average gt over ice now passed in
+C     *  to DRYDEP6.
+C
+      DO I=IL1,IL2
+        TICN(I)=0.
+        GTROWI(I)=273.16  ! dummy value not use in drydep6.      
+        IF(FLNDROW(I).LT.1.)                                     THEN
+          RNUM = FAREROT(I,IOSIC)*GTROT(I,IOSIC)
+          RDEN = FAREROT(I,IOSIC)
+          IF(IULAK.GT.0)                  THEN
+            RNUM = RNUM + FAREROT(I,IULAK)*LUINROW(I)*GTROT(I,IULAK)
+            RDEN = RDEN + FAREROT(I,IULAK)*LUINROW(I)
+          ENDIF
+          IF(IRLIC.GT.0)                  THEN
+            RNUM = RNUM + FAREROT(I,IRLIC)*GTROT(I,IRLIC)
+            RDEN = RDEN + FAREROT(I,IRLIC)
+          ENDIF
+          TICN(I)=RDEN/(1.-FLNDROW(I))   
+C                            
+          IF(RDEN.GT.0.)                  THEN 
+            GTROWI(I)=RNUM/RDEN
+          ENDIF
+        ENDIF
+      ENDDO
+C
       CALL DRYDEP6(XROW,
-     1             FLNDROW,GTROWL,GTROT(1,IOSIC),
+     1             FLNDROW,GTROWL,GTROWI,
      2             PRESSG,DSHJ,THROW(1,2),
-     3             SHJ,SICNROW,SNOROWL,ZSOI,QROW(1,2),ZSNM,
+     3             SHJ,TICN,SNOROWL,ZSOI,QROW(1,2),ZSNM,
      4             ZFOR,DEPBROL,DD4ROW,DD6ROW,
      5             DDDROW,DDBROW,DDOROW,DDSROW,
      6             SAVERAD,ISVCHEM,

@@ -74,7 +74,7 @@ C     * DATA FOR CLASS:
      1       /  -4.605,     -6.908,     -6.215,     3.0         /
       
       DATA      ALVSI,      ALIRI,      ALVSO,      ALIRO,      ALBRCK
-     1       /  0.95,       0.73,       0.05,       0.30,       0.27  /
+     1       /  0.95,       0.73,       0.05,       0.30,       0.16  /
 
       DATA      DELTA,      AS,         ASX,        ANGMAX
      1       /  0.608,      12.0,       4.7,        0.85   /

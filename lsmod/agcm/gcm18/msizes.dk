@@ -1,6 +1,7 @@
 %DECK MSIZES
       MODULE MSIZES
 C=======================================================================
+C     * NOV 1,2017  - J. COLE.   - ADD VARIABLES TO HANDLE ZONAL FIELDS
 C     * APR 18,2015 - F. MAJAESS.- ADD "NTLKD" DEFINITION TO BETTER
 C     *                            HANDLE NO LAKE TILES IN TRINFO10
 C     *                            NAMELISTS.
@@ -51,6 +52,9 @@ C     * number of longitudes on the physics grid
       INTEGER, PARAMETER :: LONSL   = $LONSL$
       INTEGER, PARAMETER :: ILGSL    = LONSL + 2
 
+C     * number of longitudes on the zonal gird (obviously 1)
+      INTEGER, PARAMETER :: LONSZ   = 1
+
 C     * number of longitudes on the dynamics grid
       INTEGER, PARAMETER :: LONSLD = $LONSLD$
       INTEGER, PARAMETER :: ILGSLD = LONSLD + 2
@@ -83,6 +87,10 @@ C     * physics "chained latitude" dimension
 C     * ILG = LONP+1        for sublatitude case
 C     * ILG = ILGSL*NLATJ+1 for chained latitude case
       INTEGER, PARAMETER :: ILG = $I$
+
+C     * Zonal mean latitude dimension
+       INTEGER, PARAMETER :: ILGZ = LONSZ+1
+
 C
 C     * physics tile gathered array dimension
 C
@@ -107,6 +115,9 @@ C     * used to dimension arrays in "GR1" common
 
 C     * first dimension of physics "pak" arrays
       INTEGER, PARAMETER :: IP0J = LONSL*ILAT+1
+
+C     * first dimension of zonal "pak" arrays
+      INTEGER, PARAMETER :: IP0JZ = LONSZ*ILAT+1
 
 C     * first dimension of dynamics "pak" arrays 
       INTEGER, PARAMETER :: DP0J = LONSLD*ILATD+1

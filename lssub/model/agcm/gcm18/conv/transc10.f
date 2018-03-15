@@ -9,6 +9,7 @@
      9                    SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,
      A                    SAVERAD)  
 C-------------------------------------------------------------------------
+C     * FEB 02/2017 - M.LAZARE.    REMOVE REFERENCES TO (UNUSED) CAPEN.
 C     * MAY 01/2015 - M.LAZARE.    New version for GCM18:
 C     *                            - Calls new PARPRP4 instead of PARPRP3.
 C     *                            - Unused GCROW removed; this was only
@@ -78,7 +79,6 @@ C  W  * AUTO     GATHERED AUTOCONVERSION RATE IN KG/KG/S.
 C IC  * B        FOR CALCULATION OF SATURATION VAPOUR PRESSURE 
 C                (=5418.).
 C  W  * BUOY     GATHERED BUOYANCY IN M/SEC^2.
-C  W  * CAPEN    GATHERED CONVECTIVE INHIBITION.
 C  W  * COND     GATHERED CONDENSATION RATE IN KG/KG/S.
 C IC  * CPRES    HEAT CAPACITY AT CONSTANT PRESSURE FOR DRY AIR 
 C                (=RGAS/RGOCP).
@@ -287,9 +287,8 @@ C
      3                                    EC,AUTO,DSRC,ZFO,TFE,
      4                                    WRK3,QLCT,COND,PFO,
      5                                    QG,DCT,DSN,MC,DSR,QLWC     
-      REAL, DIMENSION(ILG)             :: HMNMG,QMG,MBG,
-     1                                    CAPEN,ACOR,AMHVAL
-      INTEGER,DIMENSION(ILG)             :: LCL,LNB,LMAG,LTM,ISKIP
+      REAL, DIMENSION(ILG)             :: HMNMG,QMG,MBG,ACOR,AMHVAL
+      INTEGER,DIMENSION(ILG)           :: LCL,LNB,LMAG,LTM,ISKIP
 C
 C     * LOCAL CONSTANTS.
 C
@@ -498,7 +497,7 @@ C
       CALL PARPRP4(BUOY,TC,QSTC,HMNC,HMNMG,QC,QMG,QF,ILEV,ILEVM,
      1             ILG,ILGG,MSGG,LMAG,LCL,FCB,TDRY,ZFG,TSTAR,WC,DZ,
      2             PFG,TFE,ISKIP,RRL,GRAV,CPRES,EPS1,EPS2,A,B,RGAS,
-     3             RGASV,TVFA,ADEF,LTM,MBG,PG,WRK3,CAPEN)
+     3             RGASV,TVFA,ADEF,LTM,MBG,PG,WRK3)
 C
 C     * RESTRICT VERTICAL DOMAIN TO LEVELS WITH CAN BE REACHED BY
 C     * THE UNDILUTED PARCEL (I.E. WC > 0).

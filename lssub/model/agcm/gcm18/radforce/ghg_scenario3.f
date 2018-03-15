@@ -310,7 +310,8 @@ C
          WRITE(6,6010) NRF
          CALL XIT('GHG_SCENARIO',-6)
        endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'TEST') THEN
+      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'TEST' .OR.
+     1         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL') THEN
          if (NRF.eq.1) then
           CO2_PPM_T  = CO2_PPM
           CH4_PPM_T  = CH4_PPM

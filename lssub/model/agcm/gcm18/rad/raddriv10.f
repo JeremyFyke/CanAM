@@ -24,7 +24,8 @@
      J                    ABS1,ABS2,ABS3,ABS4,ABS5,ABST,
      K                    ISVAOD,IMAM,
      L                    SALB, CSAL, PRESSG, GT, O3TOP, RMU, SOLV,
-     M                    IEXPLVOL, VTAU, TROP, 
+     M                    IEXPLVOL, IVTAU, VTAU, TROP,
+     +                    SW_EXT_SA, SW_SSA_SA, SW_G_SA, LW_ABS_SA,
      N                    EM0, CLDT, RADJ, WCDW,
      O                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      +                    SALBT, CSALT, EM0T, GTT, FARET,
@@ -33,6 +34,7 @@
      S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
      T                    MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
 C
+C     * Nov 01/2017 - J. Cole     - Added CMIP6 stratospheric aerosols.
 C     * Feb 10/2015 - M.Lazare/   New version for gcm18:
 C     *               J.Cole/     - KSALB and ZSPD not needed, and
 C     *               J.LI.         also remove PBLT since never used.
@@ -147,6 +149,7 @@ C
      +INTEGER (I-N)
 C
       PARAMETER (NBS = 4, NBL = 9, MAXNG = 10)
+      REAL, PARAMETER :: M2KM = 0.001
 C
 C     * OUTPUT ARRAYS.
 C
@@ -201,6 +204,8 @@ C
       REAL, DIMENSION(ILG)           :: PRESSG, GT, O3TOP, RMU, EM0,
      1                                  CLDT, RADJ
       REAL, DIMENSION(ILG)           :: VTAU,TROP
+      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
+      REAL, DIMENSION(ILG,LAY,NBL)   :: LW_ABS_SA
       REAL, DIMENSION(12)            :: SOLV
       REAL, DIMENSION(ILG)     ::  EXB1,EXB2,EXB3,EXB4,EXB5,EXBT, 
      1                             ODB1,ODB2,ODB3,ODB4,ODB5,ODBT,ODBV,
@@ -255,7 +260,8 @@ C
       REAL  ,  DIMENSION(ILG,2,LEV)   :: REFL,TRAN
       REAL  ,  DIMENSION(ILG,12)      :: A1
       REAL  ,  DIMENSION(ILG)         :: C1,C2,BS
-      REAL  ,  DIMENSION(ILG,LAY)     :: VSTAU
+      REAL  ,  DIMENSION(ILG,LAY,NBS) :: VSTAU,VSSSA,VSG
+      REAL  ,  DIMENSION(ILG,LAY,NBL) :: VSABS
       REAL  ,  DIMENSION(ILG)         :: SUMSIG
       REAL  ,  DIMENSION(4)           :: SWEIGHT, VSSSCA, VSCGA
       REAL  ,  DIMENSION(9)           :: VOLABS
@@ -495,8 +501,26 @@ C     CONSISTENT WITH OTHER GASES                                      C
 C----------------------------------------------------------------------C
 C
         O2(I,K)                 =  0.2315
-        VSTAU(I,K)              =  0.0
    30 CONTINUE
+
+      DO IB = 1, NBS
+         DO K = 1, LAY
+            DO I = IL1, IL2
+               VSTAU(I,K,IB) = 0.0
+               VSSSA(I,K,IB) = 0.0
+               VSG(I,K,IB)   = 0.0
+            END DO ! I
+         END DO ! K
+      END DO ! IB
+
+      DO IB = 1, NBL
+         DO K = 1, LAY
+            DO I = IL1, IL2
+               VSABS(I,K,IB) = 0.0
+            END DO ! I
+         END DO ! K
+      END DO ! IB
+
 C
 C----------------------------------------------------------------------C
 C     DETERMINATION OF THE HIGHEST PRESSURE LEVEL FOR CONTINUUM        C
@@ -558,27 +582,80 @@ C     * GET TOO CONFUSING WITH TOO MANY REFERENCES TO THE
 C     * "IEXPLVOL" SWITCH.
 C
       IF(IEXPLVOL.NE.0)                                             THEN
-        SUMSIG(IL1:IL2)=0.
-        DO K = 1, LAY
-        DO I = IL1, IL2
-          TROPCRIT = 0.01 * TROP(I)
-          PFULLP = 0.01 * PRESSG(I) * SHTJ(I,K+1)
-          IF (PFULL(I,K) .GE. 10. .AND. PFULLP .LE. TROPCRIT)       THEN
-            SUMSIG(I) =  SUMSIG(I) + PFULLP - PFULL(I,K)
-          ENDIF
-        ENDDO
-        ENDDO
-C
-        DO  K = 1, LAY
-        DO  I = IL1, IL2
-          TROPCRIT = 0.01 * TROP(I)
-          IF (PFULL(I,K) .GE. 10. .AND. PFULL(I,K+1) .LE. TROPCRIT) THEN
-            VSTAU(I,K) = VTAU(I) * (PFULL(I,K+1) - PFULL(I,K)) /
-     1                   MAX(SUMSIG(I), 0.01)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
+         IF (IVTAU .EQ. 1) THEN 
+         ! Sato-like dataset providing vertically integrated optical thickness
+         ! at visible wavelength.  Total optical thickness is spread across
+         ! each layer and optical properties at other wavelengths are
+         ! determined.
+
+            SUMSIG(IL1:IL2)=0.
+            DO K = 1, LAY
+               DO I = IL1, IL2
+                  TROPCRIT = 0.01 * TROP(I)
+                  PFULLP = 0.01 * PRESSG(I) * SHTJ(I,K+1)
+                  IF (PFULL(I,K) .GE. 10. .AND. 
+     &                PFULLP .LE. TROPCRIT) THEN
+                     SUMSIG(I) =  SUMSIG(I) + PFULLP - PFULL(I,K)
+                  ENDIF
+               ENDDO ! I
+            ENDDO ! K
+
+            DO IB = 1, NBS
+               DO  K = 1, LAY
+                  DO  I = IL1, IL2
+                     TROPCRIT = 0.01 * TROP(I)
+                     IF (PFULL(I,K) .GE. 10. .AND. 
+     &                   PFULL(I,K+1) .LE. TROPCRIT) THEN
+                        VSTAU(I,K,IB) = VTAU(I) 
+     &                                * (PFULL(I,K+1) - PFULL(I,K))
+     &                                   /MAX(SUMSIG(I), 0.01)
+     &                                * SWEIGHT(IB)
+                        VSSSA(I,K,IB) = VSSSCA(IB)
+                        VSG(I,K,IB)   = VSCGA(IB)
+                     ENDIF ! PFULL
+                  END DO ! I
+               END DO ! K
+            END DO ! IB
+
+            DO IB = 1, NBL
+               DO  K = 1, LAY
+                  DO  I = IL1, IL2
+                     TROPCRIT = 0.01 * TROP(I)
+                     IF (PFULL(I,K) .GE. 10. .AND. 
+     &                   PFULL(I,K+1) .LE. TROPCRIT) THEN
+                        VSABS(I,K,IB) = VTAU(I) 
+     &                                * (PFULL(I,K+1) - PFULL(I,K))
+     &                                   /MAX(SUMSIG(I), 0.01)
+     &                                * VOLABS(IB)
+                     ENDIF ! PFULL
+                  END DO ! I
+               END DO ! K
+            END DO ! IB
+
+         ELSE IF (IVTAU .EQ. 2) THEN
+
+         ! ETHZ dataset that provides vertically and wavelength resolved data.
+            DO IB = 1, NBS
+               DO  K = 1, LAY
+                  DO  I = IL1, IL2
+                     VSTAU(I,K,IB) = SW_EXT_SA(I,K,IB)*DZ(I,K)*M2KM
+                     VSSSA(I,K,IB) = SW_SSA_SA(I,K,IB)
+                     VSG(I,K,IB)   = SW_G_SA(I,K,IB)
+                  END DO ! I
+               END DO ! K
+            END DO ! IB
+
+            DO IB = 1, NBL
+               DO  K = 1, LAY
+                  DO  I = IL1, IL2
+                     VSABS(I,K,IB) = LW_ABS_SA(I,K,IB)*DZ(I,K)*M2KM
+                  END DO ! I
+               END DO ! K
+            END DO ! IB
+
+         ENDIF ! IVTAU
+      ENDIF ! IEXPLVOL
+
 C
 C----------------------------------------------------------------------C
 C DEFINE THE SPECTRAL SAMPLING FOR THE SHORTWAVE AND LONGWAVE.         C
@@ -971,7 +1048,7 @@ C
              ODB4(I)=ODB4(I)+BOD4ROL(I,K) * DP(I,K)
              ODB5(I)=ODB5(I)+BOD5ROL(I,K) * DP(I,K)
              ODBT(I)=ODBT(I)+BODTROL(I,K) * DP(I,K)
-             ODBV(I)=ODBV(I)+VSTAU(I,K)*SWEIGHT(1)
+             ODBV(I)=ODBV(I)+VSTAU(I,K,1)
 C
              OFB1(I)=OFB1(I)+BOF1ROL(I,K) * DP(I,K)
              OFB2(I)=OFB2(I)+BOF2ROL(I,K) * DP(I,K)
@@ -1570,16 +1647,16 @@ C
         DO K = 1, LAY
         DO I = IL1G, IL2G
           J = ISUN(I)
-          X1                    =  VSTAU(J,K) * SWEIGHT(IB)
-          TAUA(I,K)             =  EXTA(J,K,IB) * DP(I,K) + X1
-C
-          X2                    =  X1 * VSSSCA(IB)
-          TAUOMA(I,K)           =  EXOMA(J,K,IB) * DP(I,K) + X2
-C
-          X3                    =  X2 * VSCGA(IB)
-          TAUOMGA(I,K)          =  EXOMGA(J,K,IB) * DP(I,K) + X3
-C
-           F1(I,K) = FA(J,K,IB) * DP(I,K) + X3 * VSCGA(IB)
+          X1            =  VSTAU(J,K,IB)
+          TAUA(I,K)     =  EXTA(J,K,IB) * DP(I,K) + X1
+
+          X2            =  X1 * VSSSA(J,K,IB)
+          TAUOMA(I,K)   =  EXOMA(J,K,IB) * DP(I,K) + X2
+
+          X3            =  X2 * VSG(J,K,IB)
+          TAUOMGA(I,K)  =  EXOMGA(J,K,IB) * DP(I,K) + X3
+
+          F1(I,K)       =  FA(J,K,IB) + X3 * VSG(J,K,IB)
 C 
         ENDDO
         ENDDO
@@ -2593,7 +2670,7 @@ C
         DO K = 1, LAY
         DO I = IL1, IL2
           TAUA(I,K)             =  ABSA(I,K,IB) * DP(I,K) +
-     1                             VSTAU(I,K)   * VOLABS(IB)
+     1                             VSABS(I,K,IB)
         ENDDO
         ENDDO
 C      

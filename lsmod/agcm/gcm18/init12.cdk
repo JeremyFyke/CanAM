@@ -1,5 +1,7 @@
 %COMDECK INIT12 
 C
+C     * Aug 09/2017 - M.Lazare.    Major changes in initialization of tiled
+C     *                            fields.
 C     * Aug 07/2017 - M.Lazare.    New Git verison.
 C     * Mar 07/2015 - M.Lazare/    Final version for gcm18:
 C     *               K.Vonsalzen. - Define GCPAK for saving at KOUNT=0.
@@ -157,18 +159,114 @@ C
       ENDIF
 C
       IF(NTLK.GT.0) THEN
-        DO N=NTLD+1,NTLD+NTLK
-          FAREPAT(:,N)=FLAKPAK(:)
+        DO NT=1,NTLK
+          N=NTLD+NT
+          IF(NTLK.GT.1) THEN
+            IF(IKTNAM(NT).EQ.NC4TO8(" ULK"))      THEN
+              FAREPAT(:,N)=FLKUPAK(:)
+            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RWT"))      THEN
+              FAREPAT(:,N)=(1.-LRINPAK(:))*FLKRPAK(:)
+            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RIC")) THEN
+              FAREPAT(:,N)=LRINPAK(:)*FLKRPAK(:)
+            ELSE
+              CALL XIT('INIT12',-3)
+            ENDIF
+          ELSE
+            CALL XIT('INIT12',-4)
+          ENDIF
         ENDDO
-      ENDIF
+C
+        LDMXPAK = 0.
+        LZICPAK = 0.
+#if defined (cslm)
+        DELUPAK = 0.
+        DTMPPAK = 0.
+        EXPWPAK = 0.
+        GREDPAK = 0.
+        NLKLPAK = 0.
+        RHOMPAK = 0.
+        T0LKPAK = 0.
+        TKELPAK = 0.
+        DO L=1,NLKLM
+          TLAKPAK(:,L) = 0.
+        ENDDO
+#endif
+#if defined (flake)
+        LSHPPAK = 0.
+        LTAVPAK = 0.
+        LTICPAK = 0.
+        LTMXPAK = 0.
+        LTSNPAK = 0.
+        LTWBPAK = 0.
+        LZSNPAK = 0.
+#endif
+        WHERE (FLKUPAK.NE.0.)
+          LZICPAK = LUIMPAK/913.
+#if defined (cslm)
+          BLAKPAK=0.5   ! overrides zero in forcing file for now.
+          HLAKPAK=MIN( MAX(HLAKPAK,3.0), 100.)
+          LLAKPAK=MAX(LLAKPAK,100.)
+          NLKLPAK=REAL(NINT(HLAKPAK/0.50))    ! DELZLK=0.5
+          DELUPAK=0.
+          T0LKPAK=MAX(GTPAL,277.16)
+          TKELPAK=1.0E-12                ! TKEMIN=1.0E-12
+          LDMXPAK(:)=0.5*NINT(NLKLPAK(:))-1
+          DTMPPAK=0.
+C
+C         * INITIAL MIXED LAYER TEMP (CELSIUS), DENSITY, EXPANSIVITY,
+C         * AND REDUCED GRAVITY
+C
+          RHOMPAK(:) = 999.975*
+     1               (1.-8.2545E-6*((T0LKPAK(:)-TFREZ)-3.9816)*
+     2               ((T0LKPAK(:)-TFREZ)-3.9816))
+          EXPWPAK(:) = -1.0*(-2.*999.975*8.2545E-6*
+     1               ((T0LKPAK(:)-TFREZ)-3.9816))/RHOMPAK(:)
+          GREDPAK(:) = GRAV*ABS(RHOW-RHOMPAK(:))/RHOW
+#endif
+#if defined (flake)
+          HLAKPAK = MIN(HLAKPAK,60.)
+          LDMXPAK = MIN(0.25*HLAKPAK,10.)
+          LSHPPAK = 0.5              ! the value used for C_T_min in Flake.
+          LTAVPAK = 283.15
+          LTICPAK = 273.15
+          LTMXPAK = 283.15
+          LTSNPAK = 273.15
+          LTWBPAK = 283.15
+#endif
+        ENDWHERE
+#if defined (cslm)
+C
+C       * ABORT CONDITIONS FOR CSLM.
+C
+        DO I=1,LONSL*ILAT
+          IF(FLKUPAK(I).GT.0.) THEN
+            IF(NLKLPAK(I).GT.REAL(NLKLM)) THEN
+              PRINT *, '0Bad NLAK value: I,NLKLPAK(I),NLKLM = ',
+     1                  I,NLKLPAK(I),NLKLM
+              CALL XIT('GCM18',-12)
+            ENDIF
+C
+            IF (GREDPAK(I).LE.0.)  THEN
+              CALL XIT('GCM18',-14)
+            ENDIF
+C
+            DO L=1,NLKLPAK(I)
+              TLAKPAK(I,L)=MAX(GTPAL(I),277.16)
+            ENDDO
+          ENDIF
+        ENDDO
+#endif
+      ENDIF ! NTLK.gt.0
 C
       DO NT=1,NTWT
         N=NTLD+NTLK+NT
         IF(NTWT.GT.1) THEN
           IF(IWTNAM(NT).EQ.NC4TO8(" WAT"))      THEN
-            FAREPAT(:,N)=(1.-SICNPAK(:))*(1.-FLNDPAK(:)-FLAKPAK(:))
+            FAREPAT(:,N)=(1.-SICNPAK(:))*
+     1                   (1.-FLNDPAK(:)-FLKUPAK(:)-FLKRPAK(:))
           ELSE IF(IWTNAM(NT).EQ.NC4TO8(" SIC")) THEN
-            FAREPAT(:,N)=SICNPAK(:)*(1.-FLNDPAK(:)-FLAKPAK(:))
+            FAREPAT(:,N)=SICNPAK(:)*
+     1                   (1.-FLNDPAK(:)-FLKUPAK(:)-FLKRPAK(:))
           ELSE
             CALL XIT('INIT12',-1)
           ENDIF
@@ -183,14 +281,14 @@ C     * FURTHER MODIFICATIONS.
 C
 C     IF(NTLD.GT.1) THEN
 C       DO N=1,NTLD
-C         IF(ILTNAM(N).EQ.NC4TO8(" LIC"))    THEN
-C            FAREPAT(:,N)=LICNPAK*FLNDPAK
+C         IF(ILTNAM(N).EQ.NC4TO8(" GIC"))    THEN
+C            FAREPAT(:,N)=GICNPAK*FLNDPAK
 C            SANDPAT(:,N,:)=-4.
 C            FCANPAT(:,N,:)=0.
 C            SNOPAT (:,N)=MIN(SNOPAT(:,N),60.)
 C         ELSE
 C            IF(NTLD.EQ.2)                   THEN
-C              FAREPAT(:,N)=(1.-LICNPAK)*FLNDPAK
+C              FAREPAT(:,N)=(1.-GICNPAK)*FLNDPAK
 C            ELSE
 C              CALL XIT('INIT12',-1)
 C            ENDIF
@@ -206,43 +304,20 @@ C
       WHERE (SNOPAK.GT.1.E-3)
         RHONPAK = 300.
         ANPAK = 0.84
+        FNPAK = 1.
         REFPAK = 5.45256270447e-05  
         BCSNPAK= 0.
       ELSEWHERE
         SNOPAK = 0.
         RHONPAK = 0.
         ANPAK = 0.
+        FNPAK = 0.
         REFPAK = 0.   
         BCSNPAK= 0.
       END WHERE
       EMISPAK=1.
-      EMISPAT=1.
 C
       TNPAK = MIN(GTPAK,TZEROC)
-C
-C     * Set PAT fields from initialized read-in PAK fields (getgg13)
-C     * and above.
-C
-      DO M=1,IM     
-        SNOPAT (:,M) = SNOPAK
-        GTPAT  (:,M) = GTPAK
-        ANPAT  (:,M) = ANPAK
-        TNPAT  (:,M) = TNPAK
-        RHONPAT(:,M) = RHONPAK
-        REFPAT (:,M) = REFPAK
-        BCSNPAT(:,M) = BCSNPAK
-      ENDDO
-C
-C     * zero out snow over non-land.
-C
-      DO M=NTLD+1,IM
-        SNOPAT (:,M) = 0.
-        ANPAT  (:,M) = 0.
-        TNPAT  (:,M) = 0.
-        RHONPAT(:,M) = 0.
-        REFPAT (:,M) = 0.
-        BCSNPAT(:,M) = 0.
-      ENDDO
 C
       DO I=1,LONSL*ILAT
 C
@@ -291,90 +366,157 @@ C
          ENDDO
       ENDDO
 C
-      WHERE (SICNPAK.GE.0.15 .OR. SNOPAK.GT.0.)
-        SALBPAL(:,1) = 0.778
-        SALBPAL(:,2) = 0.443
-        SALBPAL(:,3) = 0.055
-        SALBPAL(:,4) = 0.036
-        CSALPAL(:,1) = 0.778
-        CSALPAL(:,2) = 0.443
-        CSALPAL(:,3) = 0.055
-        CSALPAL(:,4) = 0.036
-      ELSEWHERE
-        SALBPAL(:,1) = ALSWPAK
-        SALBPAL(:,2) = ALLWPAK
-        SALBPAL(:,3) = ALLWPAK
-        SALBPAL(:,4) = ALLWPAK
-        CSALPAL(:,1) = ALSWPAK
-        CSALPAL(:,2) = ALLWPAK
-        CSALPAL(:,3) = ALLWPAK
-        CSALPAL(:,4) = ALLWPAK
-      END WHERE
+C     * Other tiled fields which exist over ALL tiles.
 C
-      DO L=1,NBS
-      DO I=1,IJPAK
-      DO M=1,IM
-        CSALPAT(I,M,L)=CSALPAL(I,L)
-        SALBPAT(I,M,L)=SALBPAL(I,L)
-      ENDDO
-      ENDDO
-      ENDDO
+      DO I=1,LONSL*ILAT
 C
-      DO I=1,IJPAK
-       DO M=1,NTLD
-        CSALPAT(I,M,1)=ALSWPAK(I)
-        SALBPAT(I,M,1)=ALSWPAK(I)
-        CSALPAT(I,M,2)=ALLWPAK(I)
-        SALBPAT(I,M,2)=ALLWPAK(I)
-        CSALPAT(I,M,3)=ALLWPAK(I)
-        SALBPAT(I,M,3)=ALLWPAK(I)
-        CSALPAT(I,M,4)=ALLWPAK(I)
-        SALBPAT(I,M,4)=ALLWPAK(I)
-       ENDDO
+C       * GENERAL INITIALIZATION FOR ALL TILES TO START.
 C
-c      DO M=NTLD+1,NTLD+NTLK
-c       IF(LICNPAK(I).GT.0.) THEN
-c         CSALPAT(I,M,1)=0.778
-c         SALBPAT(I,M,1)=0.778
-c         CSALPAT(I,M,2)=0.443
-c         SALBPAT(I,M,2)=0.443
-c         CSALPAT(I,M,3)=0.055
-c         SALBPAT(I,M,3)=0.055
-c         CSALPAT(I,M,4)=0.036
-c         SALBPAT(I,M,4)=0.036
-c       ELSE
-c         CSALPAT(I,M,1)=ALSWPAK(I)
-c         SALBPAT(I,M,1)=ALSWPAK(I)
-c         CSALPAT(I,M,2)=ALLWPAK(I)
-c         SALBPAT(I,M,2)=ALLWPAK(I)
-c         CSALPAT(I,M,3)=ALLWPAK(I)
-c         SALBPAT(I,M,3)=ALLWPAK(I)
-c         CSALPAT(I,M,4)=ALLWPAK(I)
-c         SALBPAT(I,M,4)=ALLWPAK(I)
-c        ENDIF
-c      ENDDO
+        DO M=1,IM
+          EMISPAT(I,M)=0.
+          CSALPAT(I,M,1)=0.
+          SALBPAT(I,M,1)=0.
+          CSALPAT(I,M,2)=0.
+          SALBPAT(I,M,2)=0.
+          CSALPAT(I,M,3)=0.
+          SALBPAT(I,M,3)=0.
+          CSALPAT(I,M,4)=0.
+          SALBPAT(I,M,4)=0.
 C
-       DO M=NTLD+NTLK+1,IM
-        IF(SICNPAK(I).GT.0.) THEN
-          CSALPAT(I,M,1)=0.778
-          SALBPAT(I,M,1)=0.778
-          CSALPAT(I,M,2)=0.443
-          SALBPAT(I,M,2)=0.443
-          CSALPAT(I,M,3)=0.055
-          SALBPAT(I,M,3)=0.055
-          CSALPAT(I,M,4)=0.036
-          SALBPAT(I,M,4)=0.036
-        ELSE
-          CSALPAT(I,M,1)=ALSWPAK(I)
-          SALBPAT(I,M,1)=ALSWPAK(I)
-          CSALPAT(I,M,2)=ALLWPAK(I)
-          SALBPAT(I,M,2)=ALLWPAK(I)
-          CSALPAT(I,M,3)=ALLWPAK(I)
-          SALBPAT(I,M,3)=ALLWPAK(I)
-          CSALPAT(I,M,4)=ALLWPAK(I)
-          SALBPAT(I,M,4)=ALLWPAK(I)
+          GTPAT  (I,M) = 0.
+          SNOPAT (I,M) = 0.
+          ANPAT  (I,M) = 0.
+          FNPAT  (I,M) = 0.
+          TNPAT  (I,M) = 0.
+          RHONPAT(I,M) = 0.
+          REFPAT (I,M) = 0.
+          BCSNPAT(I,M) = 0.
+        ENDDO
+C
+C       * LAND TILES.
+C
+        DO M=1,NTLD
+          IF(FLNDPAK(I).GT.0.) THEN
+C
+C           * Set PAT fields from initialized read-in PAK fields (getgg13)
+C           * and above.
+C
+            GTPAT  (I,M)=GTPAK(I)
+            EMISPAT(I,M)=1.
+            CSALPAT(I,M,1)=ALSWPAK(I)
+            SALBPAT(I,M,1)=ALSWPAK(I)
+            CSALPAT(I,M,2)=ALLWPAK(I)
+            SALBPAT(I,M,2)=ALLWPAK(I)
+            CSALPAT(I,M,3)=ALLWPAK(I)
+            SALBPAT(I,M,3)=ALLWPAK(I)
+            CSALPAT(I,M,4)=ALLWPAK(I)
+            SALBPAT(I,M,4)=ALLWPAK(I)
+C
+            IF(SNOPAK(I).GT.0.) THEN
+              SNOPAT (I,M) = SNOPAK (I)
+              ANPAT  (I,M) = ANPAK  (I)
+              FNPAT  (I,M) = FNPAK  (I)
+              TNPAT  (I,M) = TNPAK  (I)
+              RHONPAT(I,M) = RHONPAK(I)
+              REFPAT (I,M) = REFPAK (I)
+              BCSNPAT(I,M) = BCSNPAK(I)
+            ELSE
+              SNOPAT (I,M) = 0.
+              ANPAT  (I,M) = 0.
+              TNPAT  (I,M) = 0.
+              RHONPAT(I,M) = 0.
+              REFPAT (I,M) = 0.
+              BCSNPAT(I,M) = 0.
+            ENDIF
+          ENDIF
+        ENDDO
+C
+C       * UNRESOLVED LAKES.
+C
+        IF(FLKUPAK(I).GT.0.) THEN
+          IF(LUIMPAK(I).GT.0.) THEN
+            GTPAT  (I,IULAK)  =273.15
+            EMISPAT(I,IULAK)  =1.
+            CSALPAT(I,IULAK,1)=0.778
+            SALBPAT(I,IULAK,1)=0.778
+            CSALPAT(I,IULAK,2)=0.443
+            SALBPAT(I,IULAK,2)=0.443
+            CSALPAT(I,IULAK,3)=0.055
+            SALBPAT(I,IULAK,3)=0.055
+            CSALPAT(I,IULAK,4)=0.036
+            SALBPAT(I,IULAK,4)=0.036
+          ELSE
+            GTPAT  (I,IULAK)  =GTPAK(I)
+            EMISPAT(I,IULAK)  =0.97   ! EMSW
+            CSALPAT(I,IULAK,1)=ALSWPAK(I)
+            SALBPAT(I,IULAK,1)=ALSWPAK(I)
+            CSALPAT(I,IULAK,2)=ALLWPAK(I)
+            SALBPAT(I,IULAK,2)=ALLWPAK(I)
+            CSALPAT(I,IULAK,3)=ALLWPAK(I)
+            SALBPAT(I,IULAK,3)=ALLWPAK(I)
+            CSALPAT(I,IULAK,4)=ALLWPAK(I)
+            SALBPAT(I,IULAK,4)=ALLWPAK(I)
+          ENDIF
         ENDIF
-       ENDDO
+C
+C       * RESOLVED LAKES (ASSUMED NO INITIAL SNOW AND ALL ICE-COVERED).
+C
+        IF(FLKRPAK(I).GT.0.) THEN
+          IF(LRINPAK(I).GT.0.) THEN
+            GTPAT  (I,IRLIC)  =273.15
+            EMISPAT(I,IRLIC)  =1.
+            CSALPAT(I,IRLIC,1)=0.778
+            SALBPAT(I,IRLIC,1)=0.778
+            CSALPAT(I,IRLIC,2)=0.443
+            SALBPAT(I,IRLIC,2)=0.443
+            CSALPAT(I,IRLIC,3)=0.055
+            SALBPAT(I,IRLIC,3)=0.055
+            CSALPAT(I,IRLIC,4)=0.036
+            SALBPAT(I,IRLIC,4)=0.036
+          ENDIF
+          IF(LRINPAK(I).LT.1.) THEN
+            GTPAT  (I,IRLWT)  =GTPAK(I)
+            EMISPAT(I,IRLWT)  =0.97   ! EMSW
+            CSALPAT(I,IRLWT,1)=ALSWPAK(I)
+            SALBPAT(I,IRLWT,1)=ALSWPAK(I)
+            CSALPAT(I,IRLWT,2)=ALLWPAK(I)
+            SALBPAT(I,IRLWT,2)=ALLWPAK(I)
+            CSALPAT(I,IRLWT,3)=ALLWPAK(I)
+            SALBPAT(I,IRLWT,3)=ALLWPAK(I)
+            CSALPAT(I,IRLWT,4)=ALLWPAK(I)
+            SALBPAT(I,IRLWT,4)=ALLWPAK(I)
+          ENDIF
+        ENDIF
+C
+C       * OCEAN TILES (ASSUME NO SNOW AND ICE-COVERED).
+C
+        FWAT=1.-FLNDPAK(I)-FLKUPAK(I)-FLKRPAK(I)
+        IF(FWAT.GT.0.) THEN
+          IF(SICNPAK(I).GT.0.) THEN
+            GTPAT  (I,IOSIC)  =273.15
+            EMISPAT(I,IOSIC)  =1.
+            CSALPAT(I,IOSIC,1)=0.778
+            SALBPAT(I,IOSIC,1)=0.778
+            CSALPAT(I,IOSIC,2)=0.443
+            SALBPAT(I,IOSIC,2)=0.443
+            CSALPAT(I,IOSIC,3)=0.055
+            SALBPAT(I,IOSIC,3)=0.055
+            CSALPAT(I,IOSIC,4)=0.036
+            SALBPAT(I,IOSIC,4)=0.036
+          ENDIF
+          IF(SICNPAK(I).LT.1.) THEN
+            GTPAT  (I,IOWAT)  =GTPAK(I)
+            EMISPAT(I,IOWAT)  =0.97   ! EMSW
+            CSALPAT(I,IOWAT,1)=ALSWPAK(I)
+            SALBPAT(I,IOWAT,1)=ALSWPAK(I)
+            CSALPAT(I,IOWAT,2)=ALLWPAK(I)
+            SALBPAT(I,IOWAT,2)=ALLWPAK(I)
+            CSALPAT(I,IOWAT,3)=ALLWPAK(I)
+            SALBPAT(I,IOWAT,3)=ALLWPAK(I)
+            CSALPAT(I,IOWAT,4)=ALLWPAK(I)
+            SALBPAT(I,IOWAT,4)=ALLWPAK(I)
+          ENDIF
+        ENDIF
       ENDDO
 C
 C     * Set TT for glaciers.

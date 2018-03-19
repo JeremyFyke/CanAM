@@ -13,6 +13,10 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
+C     * Mar 04/2018 - M.Lazare.    Revise quadrature for tile fractions. This
+C     *                            requires adding ISTIND common block.
+C     * Feb 27/2018 - M.Lazare.    Add quadrature for {BWGK,QFSO} for water
+C     *                            conservation with lakes.
 C     * Jan 29/2018 - M.Lazare.    Initialize angle to due E-W for GSD
 C     *                            launching (PHIEROW) to zero for AGCM.
 C     * Nov 01/2017 - J. Cole.     - Add support for CMIP6 stratospheric aerosols.
@@ -290,6 +294,11 @@ C
 C     * THE FOLLOWING EQUIVILENCE IS NECESSARY SINCE DSHJ IS 1-D THROUGH
 C     * COMMON BLOCK /GR/ WHILE 2-D REFERENCE IS NEEDED IN VERTICAL 
 C     * INTEGRATION LOOPS.
+C
+C     * COMMON BLOCK NEEDED FOR TILE INDICES FOR AREAL FRACTIONS IN 
+C     * QUADRATURE FOR LAKES FRESH WATER CONSERVATION.
+C
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
       REAL DEL(ILG,ILEV)
       EQUIVALENCE (DEL(1,1),DSHJ(1))
@@ -646,7 +655,7 @@ C
      8    LMAM,   LCSW,   LCLW, LSCOSP,
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    NUPS, KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
      B     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      C   ITRAC,ITRAFLX, 
      D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
@@ -859,6 +868,15 @@ C
      3             TFICQJ(1,J),  QADDROL,
      4             PG,CG,TG,UG,VG,PRESSG,
      5             MOIST,DSGJ,DSHJ,ILG,LONP,ILEV,LONSL,WJ,SC(IE(1))  )
+C
+C     * DO QUADRATURE FOR BWGK AND QFSO.
+C
+      DO IL=1,LONP
+        WX      = 0.5*WJ(IL)/REAL(LONSL)
+        FAC     = WX/GRAV
+        BWGK(J) = BWGK(J) + PRESSG(IL)*FAC*BWGKROL(IL)*FAREROT(IL,IULAK)
+        QFSO(J) = QFSO(J) + PRESSG(IL)*FAC*QFSOROL(IL)*FAREROT(IL,IOWAT)
+      ENDDO
 C
 C     * RESCALE TENDENCY TERMS IN OLD TRADITION.
 C

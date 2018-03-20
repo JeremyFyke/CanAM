@@ -273,7 +273,6 @@ C     TRANSMITTANCE AT FLUX LEVELS.                                    C
 C----------------------------------------------------------------------C
 C
          DO 550 K = LEV1, LEV
-            KM1 = K - 1
             DO 551 M = 1, NTILE
                DO 500 I = IL1, IL2
                   IF (ITILE(I,M) .GT. 0) THEN

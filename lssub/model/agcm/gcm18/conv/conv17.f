@@ -12,13 +12,14 @@
      B                 CBMF,CQFXROW,CHFXROW,SCLF,SCDN,SLWC,
      C                 CVMCROW,DMCROW,SMCROW,DMCUROW,DMCDROW,CINHROW,
      D                 TTPM,TTPC,QTPM,QTPC,XTPM,XTPC,
-     E                 ILEV,ILEVM,LEV,ILG,IL1,IL2,NUPS,
+     E                 ILEV,ILEVM,LEV,ILG,IL1,IL2,
      F                 RGAS,GRAV,CPRES,DELT,ZTMST,JLAT,JLATPR,KOUNT,
      G                 ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
      H                 NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
      I                 ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
      J                 IOCO,IOCY,IPAM)
 C
+C     * FEB 27/2017 - M.LAZARE.    NUPS removed.
 C     * JUN 24/2013 - K.VONSALZEN/ New routine for gcm18:
 C     *               M.LAZARE.    - GCROW removed (only was in call
 C     *                              to TRANSC9).
@@ -184,7 +185,6 @@ C  WG * MB       CLOUD BASE MASS FLUX.
 C  WG * MC       NET UPWARD (SCALED BY MB) CLOUD MASS FLUX.                   
 C  WG * MD       DOWNWARD CLOUD MASS FLUX (POSITIVE UP).                      
 C  WG * MU       UPWARD   CLOUD MASS FLUX (POSITIVE UP).                      
-C  C  * NUPS     NUMBER OF POINTS UNDERGOING DEEP CONVECTION.                 
 C  W  * P        GRID SLICE OF AMBIENT MID-LAYER PRESSURE IN MBS.             
 C  I  * PBLT     ROW OF PBL TOP INDICES.                                      
 C I/O * PCP      ROW OF PRECIPITABLE WATER IN METRES.                         
@@ -563,7 +563,6 @@ C
         MAXG   (K) = MAXI  (IDEEP(K))                                      
         TLG    (K) = TL    (IDEEP(K))                     
         MB     (K) = CBMF  (IDEEP(K))
-        NUPS       = NUPS + 1                                              
   160 CONTINUE                                                                
 C                                                                             
 C     * CALCULATE SUB-CLOUD LAYER PRESSURE "THICKNESS" FOR USE IN             

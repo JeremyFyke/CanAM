@@ -305,7 +305,8 @@ C
              REWIND NUSP
           ELSE
              IYEAR = INT(F(1))
-             IYMDH = INT(F(2))
+C             IYMDH = INT(F(2))
+             IYMDH = NINT(F(2)/10000)+100 ! ASSUME THAT IDAY=1 AND IHOUR=00
           ENDIF
       ENDIF 
   

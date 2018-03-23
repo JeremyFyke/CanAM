@@ -681,17 +681,15 @@ C
 C     * FLUXES OF TOTAL WATER MIXING RATIO AND LIQUID WATER STATIC ENERGY
 C     * AT CLOUD BASE. POSITIVE SIGN FOR UPWARD FLUXES.
 C
-C     * COMMENT OUT AS SUGGESTED BY JOS/Norm (2018-03-20)
-C
-C      DO 305 K=1,LENGATH                                                  
-C        L=MAXG(K)
-C        CQFXROW(IDEEP(K))=MB(K)*100./GRAV
-C     1      *(MU(K,L)*(QL(K,L)+QU(K,L))+MD(K,L)*QD(K,L)
-C     2      -MC(K,L)*QG(K,L-1))
-C        CHFXROW(IDEEP(K))=MB(K)*100.*CPRES/GRAV
-C     1      *(MU(K,L)*(SU(K,L)-RRL*QL(K,L)/CPRES)+MD(K,L)*SD(K,L)
-C     2      -MC(K,L)*SG(K,L-1))
-C  305 CONTINUE                                                                
+      DO 305 K=1,LENGATH                                                  
+        L=MAXG(K)
+        CQFXROW(IDEEP(K))=MB(K)*100./GRAV
+     1      *(MU(K,L)*(QL(K,L)+QU(K,L))+MD(K,L)*QD(K,L)
+     2      -MC(K,L)*QG(K,L-1))
+        CHFXROW(IDEEP(K))=MB(K)*100.*CPRES/GRAV
+     1      *(MU(K,L)*(SU(K,L)-RRL*QL(K,L)/CPRES)+MD(K,L)*SD(K,L)
+     2      -MC(K,L)*SG(K,L-1))
+  305 CONTINUE                                                                
 C                                                                             
 C     * COMPUTE TEMPERATURE AND MOISTURE CHANGES DUE TO CONVECTION.           
 C                                                                             

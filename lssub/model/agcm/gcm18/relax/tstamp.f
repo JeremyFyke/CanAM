@@ -1,6 +1,7 @@
       subroutine tstamp(kount,iyearst,delt,iyr,imn,idy,ihr,iymdh)
 
-      integer iymdh,kount,iyearst
+      integer*8 iymdh
+      integer kount,iyearst
       integer iyr,imn,idy,ihr
 
       integer kyears,kmonths,kdays,khours

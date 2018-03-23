@@ -114,7 +114,7 @@ C                                  latitude resolved optical properties.
      & ilat,
      & iyear,
      & ivar,
-     & iymdh,
+     & imdh,
      & rssti,
      & isavdts,
      & ijpak_loc
@@ -150,7 +150,7 @@ C                                  latitude resolved optical properties.
       COMMON /mpinfo/ mynode 
 
       !--- keeptime is required for iyear
-      COMMON /keeptim/ iyear,iymdh,rssti,isavdts
+      COMMON /keeptim/ iyear,imdh,rssti,isavdts
 
 C----------------------------------------------------------------------
 C

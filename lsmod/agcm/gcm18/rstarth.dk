@@ -289,7 +289,7 @@ C
 C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
 C     * IN AMIP-LIKE RUNS.
 
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS 
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS 
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 c
@@ -4605,7 +4605,7 @@ C
           IBUF(4) = 3
           IBUF(5) = 2
           F(1)= REAL(IYEAR)
-          F(2)= REAL(IYMDH)
+          F(2)= REAL(IMDH)
           CALL PUTFLD2(LU,F,IBUF,MX)
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)

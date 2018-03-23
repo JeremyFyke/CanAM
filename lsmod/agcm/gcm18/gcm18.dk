@@ -910,6 +910,10 @@ C
       REAL*8, DIMENSION(IP0J) ::
      +     GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8
       REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
+C
+C     32-BIT MODES
+C
+      INTEGER*8 ITSTAMP
 
 C======================================================================
 *CALL COMOPEN10
@@ -2539,6 +2543,7 @@ C     TIMELABEL         ! Timestamp to use in restart and output file (YYYYMMDD)
 C
 C
       MAXC=(LONSL+1)*NLAT
+      IYMDH=1000000*IYEAR+IMDH
       MONTH=(IYMDH-1000000*IYEAR)/10000
       TIMELABEL = IYMDH/100
 C

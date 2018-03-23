@@ -24,7 +24,9 @@ C
       LOGICAL OK
 
       COMMON /IPARIO/  IPIO
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS
+      INTEGER*8 IYMDH
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
+      IYMDH = 1000000*IYEAR + IMDH
 C-------------------------------------------------------------------- 
       MAX=2*LATOTAL
 C

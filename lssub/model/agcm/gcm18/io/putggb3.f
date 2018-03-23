@@ -33,7 +33,8 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
 
       REAL GGPAK(ILAT*(ILG1-1))
       REAL WRKS(1)
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS
+      INTEGER*8 IYMDH
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 
       REAL, TARGET  :: GLL(ILG1*ILAT) 
 C     REAL, TARGET  :: XPAK(NLAT*ILG1)
@@ -59,6 +60,7 @@ C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
 C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
 C
       COMMON /ICOM/ IBUF(8),IDAT(1)
+      IYMDH = 1000000*IYEAR + IMDH
 C---------------------------------------------------------------------
       IF(ILG1*NLAT.GT.205120)            CALL XIT('PUTGGB3',-1)
       IGRID=NC4TO8("GRID")

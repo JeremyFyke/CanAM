@@ -426,7 +426,7 @@ C
       EXTERNAL CCOPY
 #if defined (agcm_ctem)
 C
-      INTEGER TIMELABEL      ! Timestamp to use in output file (YYYYMMDD)
+      INTEGER IYMD      	! Timestamp to use in output file (YYYYMMDD)
 #endif
 #if defined agcm_river_routing
 C
@@ -910,11 +910,6 @@ C
       REAL*8, DIMENSION(IP0J) ::
      +     GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8
       REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
-C
-C     32-BIT MODES
-C
-      INTEGER*8 ITSTAMP
-
 C======================================================================
 *CALL COMOPEN10
       open(5,file='modl.dat')
@@ -2539,13 +2534,12 @@ C
 C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
 C
 C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
-C     TIMELABEL         ! Timestamp to use in restart and output file (YYYYMMDD)
+C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
 C
 C
       MAXC=(LONSL+1)*NLAT
-      IYMDH=1000000*IYEAR+IMDH
-      MONTH=(IYMDH-1000000*IYEAR)/10000
-      TIMELABEL = IYMDH/100
+      MONTH=IMDH/10000
+      IYMD = IYEAR*10000+IMDH/100
 C
 C     * READ CTEM AN FILE.
 C
@@ -2556,7 +2550,7 @@ C     * READ CTEM RESTART.
 C
       CALL RESTART_CTEM(+1, LUTS,
      1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, TIMELABEL, KHEM, GLL)
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
 C
 C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
 C
@@ -4203,7 +4197,7 @@ C     * ACCUMULATED FIELDS AT END OF A DAY IN "YYMMDD24"
 C     * FORMAT IF RUNNING WITH "ISAVDTS".
 C     * THIS IS ALSO USED GENERALLY FOR CTEM OUTPUT AND RESTART DATA.
 C
-      IYMDHO=IYMDH
+      IMDHO=IMDH
       CALL GCMTYM2X(IDAY,KOUNT,NDAYS,NSECS,KFINAL,KTOTAL,
      1              DELT,INCD,LDAY,SEC2)
 C
@@ -4562,7 +4556,7 @@ C     * WRITE OUT CTEM RESTART.
 C
       CALL RESTART_CTEM(-1, NUTS,
      1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, TIMELABEL, KHEM, GLL)
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
 #endif
 
 C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.

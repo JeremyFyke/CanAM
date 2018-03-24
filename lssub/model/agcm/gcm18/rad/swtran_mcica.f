@@ -309,12 +309,12 @@ C----------------------------------------------------------------------C
                   EXTOPT          =  TAUC(I,K) +  TAUA(I,K) +
      1                               TAUR(I,K) + TAUG(I,K)
                   OMARCS          =  TAUOMC(I,K) +TAUR(I,K)
-                  SSALB           =  OMARCS / EXTOPT
+                  SSALB           =  OMARCS / (EXTOPT + 1.E-20)
                   SF2             =  F2(I,K) / OMARCS
                   SF              =  SSALB * SF2
                   TAU2            =  EXTOPT * (ONE - SF)  
                   OM2             = (SSALB - SF) / (ONE - SF)
-                  COW             =  ONE - OM2
+                  COW             =  ONE - OM2 + 1.E-10
                   SSGAS2          = (TAUOMGC(I,K)/ OMARCS - SF2) 
      1                            / (ONE - SF2)
                   COWG            =  ONE - OM2 * SSGAS2

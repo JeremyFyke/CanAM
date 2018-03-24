@@ -1,7 +1,6 @@
       subroutine tstamp(kount,iyearst,delt,iyr,imn,idy,ihr,iymdh)
 
-      integer*8 iymdh
-      integer kount,iyearst
+      integer iymdh,kount,iyearst
       integer iyr,imn,idy,ihr
 
       integer kyears,kmonths,kdays,khours
@@ -28,6 +27,7 @@
       idy=kdays-mthbnd(imn)+1
       ihr=khours
 
+c     * in 32-bit this works only uuntil year 2147
       iymdh=iyr*1000000+imn*10000+idy*100+ihr
 
 

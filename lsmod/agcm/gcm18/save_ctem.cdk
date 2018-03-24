@@ -6,7 +6,7 @@ C     *                          how save normal fields in AGCM.
 C=========================================================================
 C     * SAVE DAILY CTEM OUTPUT TO FILE NUTM (OUTCM).
 
-      K=TIMELABEL
+      K=IYMD
 
 C          1. VEGETATION BIOMASS
            CALL PUTGGB3(CVEGPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,

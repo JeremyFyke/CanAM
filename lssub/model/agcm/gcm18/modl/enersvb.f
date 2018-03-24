@@ -64,7 +64,6 @@ C
 C      
       COMMON /CONSQ/ QSRCRAT,QSRCRM1,WPP,WP0,WPM,TFICQM,QSRC0,QSRCM,
      1               QSCL0,QSCLM,QCTOFF
-      INTEGER*8 IYMDH
       COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
       COMMON /MPINFO/ MYNODE
 
@@ -74,13 +73,13 @@ C
       COMMON /ICOM/ IBUF(8),IDAT(1)
 C
       DATA SMIN / 1.E-09 /    
-      IYMDH = 1000000*IYEAR + IMDH
 C----------------------------------------------------------------------
 C     * DETERMINE PROPER IBUF(2) TO USE FOR SAVED FIELDS, BASED ON
 C     * VALUE OF OPTION SWITCH "ISAVDTS".
 C
       IF(ISAVDTS.NE.0)                   THEN
-         IBUF2=IYMDH
+C        * IN 32-BIT, THIS ONLY WORKS UNTIL IYEAR=2147!
+         IBUF2=1000000*IYEAR + IMDH
       ELSE
          IBUF2=KOUNT
       ENDIF

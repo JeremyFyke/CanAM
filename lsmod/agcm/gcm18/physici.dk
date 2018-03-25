@@ -2008,7 +2008,7 @@ C
         LPTBAD=0
         DO L=1,LEV
           DO IL=IL1,IL2
-            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.360.) THEN
+            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.400.) THEN
               IPTBAD=IL
               LPTBAD=L 
             ENDIF
@@ -2017,8 +2017,9 @@ C
 C
         IF(IPTBAD.NE.0) THEN
           TBAD=THROW(IPTBAD,LPTBAD)
-          PRINT *, '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
-          PRINT *, ' L,IL,THROW = ',LPTBAD,IPTBAD,TBAD
+          WRITE(6,*) '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
+          WRITE(6,*) ' L,IL,THROW = ',LPTBAD,IPTBAD,TBAD
+          CALL FLUSH(6)
           CALL XIT('PHYSICI',-40)
         ENDIF     
 C

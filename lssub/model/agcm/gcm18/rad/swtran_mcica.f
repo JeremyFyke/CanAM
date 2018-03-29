@@ -162,13 +162,13 @@ C----------------------------------------------------------------------C
      1                            (ONE - SF1)
           COWG                  =  ONE - OM1 * SSGAS1
 C
-          DTR(I,1,K)            =  EXP( - TAU1 / RMU(I))
-         UDTR(I,1,K)            =  EXP( - EXTOPT / RMU(I))
-          ALAMD                 =  SQRT(THREE * COW * COWG)
+          DTR(I,1,K)            =  DEXP( - TAU1 / RMU(I))
+         UDTR(I,1,K)            =  DEXP( - EXTOPT / RMU(I))
+          ALAMD                 =  DSQRT(THREE * COW * COWG)
           U                     =  ONE5 * COWG / ALAMD
           U2                    =  U + U
           UU                    =  U * U
-          EFUN                  =  EXP(- ALAMD * TAU1)
+          EFUN                  =  DEXP(- ALAMD * TAU1)
           EFUN2                 =  EFUN * EFUN
           X1                    = (UU - U2 + ONE) * EFUN2
           RN                    =  ONE / (UU + U2 + ONE - X1)
@@ -306,9 +306,9 @@ C----------------------------------------------------------------------C
             DTR(I,2,K)      =  DTR(I,1,K)
            UDTR(I,2,K)      = UDTR(I,1,K)
           ELSE
-            EXTOPT          =  TAUC(I,K) +  TAUA(I,K) +
+            EXTOPT          =  TAUC(I,K) + TAUA(I,K) +
      1                         TAUR(I,K) + TAUG(I,K)
-            OMARCS          =  TAUOMC(I,K) +TAUR(I,K)
+            OMARCS          =  TAUOMC(I,K) + TAUR(I,K)
             SSALB           =  OMARCS / EXTOPT
             SF2             =  F2(I,K) / OMARCS
             SF              =  SSALB * SF2
@@ -318,13 +318,13 @@ C----------------------------------------------------------------------C
             SSGAS2          = (TAUOMGC(I,K)/ OMARCS - SF2) 
      1                        / (ONE - SF2)
             COWG            =  ONE - OM2 * SSGAS2
-            ALAMD           =  SQRT(THREE * COW * COWG)
+            ALAMD           =  DSQRT(THREE * COW * COWG)
             U               =  ONE5 * COWG / ALAMD
             U2              =  U + U
             UU              =  U * U
-            DTR(I,2,K)      =  EXP(- TAU2 / RMU(I))
-           UDTR(I,2,K)      =  EXP(- EXTOPT / RMU(I))
-            EFUN            =  EXP(- ALAMD * TAU2)
+            DTR(I,2,K)      =  DEXP(- TAU2 / RMU(I))
+           UDTR(I,2,K)      =  DEXP(- EXTOPT / RMU(I))
+            EFUN            =  DEXP(- ALAMD * TAU2)
             EFUN2           =  EFUN * EFUN
             X3              = (UU - U2 + ONE) * EFUN2
             RN              =  ONE / (UU + U2 + ONE - X3)
@@ -483,6 +483,7 @@ C
       TRAN(IL1:IL2,1:NTILE,1:2,1:LEV)=TRAN8(IL1:IL2,1:NTILE,1:2,1:LEV)
       REFL(IL1:IL2,1:NTILE,1:2,1:LEV)=REFL8(IL1:IL2,1:NTILE,1:2,1:LEV)
       UCUMDTR(IL1:IL2,1:2,1:LEV)=UCUMDTR8(IL1:IL2,1:2,1:LEV)
+       CUMDTR(IL1:IL2,1:2,1:LEV)= CUMDTR8(IL1:IL2,1:2,1:LEV)
 
       RETURN
       END

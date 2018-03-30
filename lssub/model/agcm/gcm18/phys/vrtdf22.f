@@ -858,9 +858,9 @@ C
           UFSROL (I) = UFSROL (I) + FARE(I)*FACT*SAVEBEG
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
-              UFSOROL(I) = UFSOROL(I) + FACT*SAVEBEG
+              UFSOROL(I) = UFSOROL(I) + (UCVTS(I)+FACT)*SAVEBEG
             ELSE IF(NT.EQ.IOSIC)                           THEN
-              UFSIROL(I) = UFSIROL(I) + FACT*SAVEBEG      
+              UFSIROL(I) = UFSIROL(I) + (UCVTS(I)+FACT)*SAVEBEG      
             ENDIF
           ENDIF
         ENDIF
@@ -882,9 +882,9 @@ C
           VFSROL (I) = VFSROL (I) + FARE(I)*FACT*SAVEBEG
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
-              VFSOROL(I) = VFSOROL(I) + FACT*SAVEBEG
+              VFSOROL(I) = VFSOROL(I) + (VCVTS(I)+FACT)*SAVEBEG
             ELSE IF(NT.EQ.IOSIC)                           THEN
-              VFSIROL(I) = VFSIROL(I) + FACT*SAVEBEG      
+              VFSIROL(I) = VFSIROL(I) + (VCVTS(I)+FACT)*SAVEBEG      
             ENDIF
           ENDIF
         ENDIF

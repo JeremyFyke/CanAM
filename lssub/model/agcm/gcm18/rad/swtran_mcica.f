@@ -77,13 +77,11 @@ C     TMDR:      DIRECT TRANSMISSION FROM MODEL TOP LEVEL              C
 C     RMUR:      DIRECT REFLECTION FROM MODEL BOTTOM LEVEL             C
 C     RMUF:      DIFFUSE REFLECTION FROM MODEL BOTTOM LEVEL            C
 C----------------------------------------------------------------------C
-      IMPLICIT REAL*8 (A-H,O-Z), ! USE REAL*8 FOR ALL EXCEPT FOR INPUT
+      IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
       REAL CUT
-      REAL*8 CUMDTR8(ILG,2,LEV), UCUMDTR8(ILG,2,LEV)
-      REAL*8 REFL8(ILG,NTILE,2,LEV), TRAN8(ILG,NTILE,2,LEV)
-      REAL CUMDTR(ILG,2,LEV),UCUMDTR(ILG,2,LEV),TRAN0(ILG)
+      REAL CUMDTR(ILG,2,LEV), UCUMDTR(ILG,2,LEV),TRAN0(ILG)
       REAL REFL(ILG,NTILE,2,LEV), TRAN(ILG,NTILE,2,LEV),
      1     ALBSURT(ILG,NTILE), CSALBT(ILG,NTILE)
       REAL TAUA(ILG,LAY), TAUR(ILG,LAY), TAUG(ILG,LAY), TAUOMA(ILG,LAY),
@@ -91,30 +89,17 @@ C
      2     TAUC(ILG,LAY), TAUOMC(ILG,LAY), 
      3     TAUOMGC(ILG,LAY), CLD(ILG,LAY), 
      3     RMU(ILG), C1(ILG), C2(ILG)
-      REAL*8 RDF(ILG,2,LAY), TDF(ILG,2,LAY), RDR(ILG,2,LAY),
+      REAL RDF(ILG,2,LAY), TDF(ILG,2,LAY), RDR(ILG,2,LAY),
      1     TDR(ILG,2,LAY), DTR(ILG,2,LAY), UDTR(ILG,2,LAY)
      
-      REAL*8 RMDF(ILG,NTILE,2,LEV), TMDR(ILG,NTILE,2,LEV), 
-     1       RMUR(ILG,NTILE,2,LEV), RMUF(ILG,NTILE,2,LEV)
+      REAL RMDF(ILG,NTILE,2,LEV), TMDR(ILG,NTILE,2,LEV), 
+     1     RMUR(ILG,NTILE,2,LEV), RMUF(ILG,NTILE,2,LEV)
       INTEGER NCT(ILG)
       INTEGER ITILE(ILG,NTILE)
 
-c
-c     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
-c     * from two-stream calculation in clear-sky.
-c
-C *no need to declare since implict REAL*8
-c$$$      real*8 extopt,omars,ssalb,sf1,sf,tau1,om1,cow
-c$$$      real*8 ssgas1,cowg,alamd,u,u2,uu,efun,efun2,x1,rn,x2
-c$$$      real*8 y,yx,dm,gscw,appgm,apmgm,omarcs,sf2
-c$$$      real*8 tau2,om2,ssgas2,sdtr,x3,x4,srdf,stdf,srdr,stdr
-c$$$      real*8 x5,x6,x7,x,lowbnd
-c$$$      real*8 dmm,fmm,umm,dpp,fpp,upp
-c$$$      real*8 zero,half,one,one5,three
-c
-      real lowbnd
-      data lowbnd /1.e-15/
-      data zero/0.0/,half/0.5/,one/1.0/,one5/1.5/,three/3.0/
+      REAL LOWBND
+      DATA LOWBND /1.E-7/
+      DATA ZERO/0.0/,HALF/0.5/,ONE/1.0/,ONE5/1.5/,THREE/3.0/
 
       YBND(Y) =  SIGN( MAX( ABS(Y), LOWBND), Y )
 
@@ -124,16 +109,16 @@ C-------------------
 
       DO 10 K = LEV1, LEV
         DO 20 I = IL1,IL2 
-          CUMDTR8(I,1:2,K) = ZERO
-         UCUMDTR8(I,1:2,K) = ZERO
+          CUMDTR(I,1:2,K) = ZERO
+         UCUMDTR(I,1:2,K) = ZERO
  20     CONTINUE
  10   CONTINUE
 
       DO K = LEV1, LEV
         DO M = 1, NTILE
           DO I = IL1,IL2
-            REFL8(I,M,1:2,K) = ZERO
-            TRAN8(I,M,1:2,K) = ZERO
+            REFL(I,M,1:2,K) = ZERO
+            TRAN(I,M,1:2,K) = ZERO
           END DO ! I
         END DO ! M
       END DO ! K
@@ -164,15 +149,15 @@ C----------------------------------------------------------------------C
      1                            YBND(ONE - SF1)
           COWG                  =  ONE - OM1 * SSGAS1
 C
-          DTR(I,1,K)            =  DEXP( - TAU1 / RMU(I))
-         UDTR(I,1,K)            =  DEXP( - EXTOPT / RMU(I))
+          DTR(I,1,K)            =  EXP( - TAU1 / RMU(I))
+         UDTR(I,1,K)            =  EXP( - EXTOPT / RMU(I))
 
-          ALAMD                 =  DSQRT(THREE * COW * COWG)
+          ALAMD                 =  SQRT(THREE * COW * COWG)
           U                     =  ONE5 * COWG / YBND(ALAMD)
 
           U2                    =  U + U
           UU                    =  U * U
-          EFUN                  =  DEXP(- ALAMD * TAU1)
+          EFUN                  =  EXP(- ALAMD * TAU1)
           EFUN2                 =  EFUN * EFUN
           X1                    = (UU - U2 + ONE) * EFUN2
           RN                    =  ONE / (UU + U2 + ONE - X1)
@@ -202,8 +187,8 @@ C----------------------------------------------------------------------C
 C     INITIALIZATION FOR THE FIRST LEVEL (LEV1).                       C
 C----------------------------------------------------------------------C
 C
-        CUMDTR8(I,1,LEV1)        =  TRAN0(I)
-       UCUMDTR8(I,1,LEV1)        =  TRAN0(I)
+        CUMDTR(I,1,LEV1)        =  TRAN0(I)
+       UCUMDTR(I,1,LEV1)        =  TRAN0(I)
  300  CONTINUE
         
       DO M = 1, NTILE
@@ -234,8 +219,8 @@ C
       DO K = LEV1 + 1, LEV
         KM1 = K - 1
         DO I = IL1, IL2
-           CUMDTR8(I,1,K) =  CUMDTR8(I,1,KM1) *  DTR(I,1,KM1)
-          UCUMDTR8(I,1,K) = UCUMDTR8(I,1,KM1) * UDTR(I,1,KM1)
+           CUMDTR(I,1,K) =  CUMDTR(I,1,KM1) *  DTR(I,1,KM1)
+          UCUMDTR(I,1,K) = UCUMDTR(I,1,KM1) * UDTR(I,1,KM1)
         END DO ! I
       END DO ! K
                
@@ -249,9 +234,9 @@ C
               DMM           = TDF(I,1,KM1) /
      1                        (ONE - RDF(I,1,KM1)*RMDF(I,M,1,KM1))
               FMM           = RMDF(I,M,1,KM1) * DMM
-              TMDR(I,M,1,K) = CUMDTR8(I,1,KM1) * (TDR(I,1,KM1) +
+              TMDR(I,M,1,K) = CUMDTR(I,1,KM1) * (TDR(I,1,KM1) +
      1                        RDR(I,1,KM1) * FMM) +
-     2                        (TMDR(I,M,1,KM1) - CUMDTR8(I,1,KM1))* DMM
+     2                        (TMDR(I,M,1,KM1) - CUMDTR(I,1,KM1))* DMM
               RMDF(I,M,1,K) =  RDF(I,1,KM1) + TDF(I,1,KM1) * FMM
                   
 C
@@ -282,11 +267,11 @@ C
             IF (ITILE(I,M) .GT. 0) THEN
               DMM            = ONE /
      1                        (ONE - RMUF(I,M,1,K)*RMDF(I,M,1,K))
-              X              = CUMDTR8(I,1,K) * RMUR(I,M,1,K)
-              Y              = TMDR(I,M,1,K) - CUMDTR8(I,1,K)
-              TRAN8(I,M,1,K) = CUMDTR8(I,1,K) +
+              X              = CUMDTR(I,1,K) * RMUR(I,M,1,K)
+              Y              = TMDR(I,M,1,K) - CUMDTR(I,1,K)
+              TRAN(I,M,1,K) = CUMDTR(I,1,K) +
      1                        (X * RMDF(I,M,1,K) + Y) * DMM
-              REFL8(I,M,1,K) = (X + Y * RMUF(I,M,1,K)) * DMM
+              REFL(I,M,1,K) = (X + Y * RMUF(I,M,1,K)) * DMM
             END IF
  500      CONTINUE
  551    CONTINUE
@@ -322,13 +307,13 @@ C----------------------------------------------------------------------C
             SSGAS2          = (TAUOMGC(I,K)/ OMARCS - SF2) 
      1                        / YBND(ONE - SF2)
             COWG            =  ONE - OM2 * SSGAS2
-            ALAMD           =  DSQRT(THREE * COW * COWG)
+            ALAMD           =  SQRT(THREE * COW * COWG)
             U               =  ONE5 * COWG / YBND(ALAMD)
             U2              =  U + U
             UU              =  U * U
-            DTR(I,2,K)      =  DEXP(- TAU2 / RMU(I))
-           UDTR(I,2,K)      =  DEXP(- EXTOPT / RMU(I))
-            EFUN            =  DEXP(- ALAMD * TAU2)
+            DTR(I,2,K)      =  EXP(- TAU2 / RMU(I))
+           UDTR(I,2,K)      =  EXP(- EXTOPT / RMU(I))
+            EFUN            =  EXP(- ALAMD * TAU2)
             EFUN2           =  EFUN * EFUN
             X3              = (UU - U2 + ONE) * EFUN2
             RN              =  ONE / (UU + U2 + ONE - X3)
@@ -360,8 +345,8 @@ C----------------------------------------------------------------------C
 C     INITIALIZATION FOR THE FIRST LEVEL (LEV1).                       C
 C----------------------------------------------------------------------C
 C
-        CUMDTR8(I,2,LEV1)        =  TRAN0(I)
-       UCUMDTR8(I,2,LEV1)        =  TRAN0(I)
+        CUMDTR(I,2,LEV1)        =  TRAN0(I)
+       UCUMDTR(I,2,LEV1)        =  TRAN0(I)
 
  700  CONTINUE
 
@@ -395,15 +380,15 @@ C
         DO I = IL1, IL2
           IF (NCT(I) .LE. LAY) THEN
             IF (K .LE. NCT(I)) THEN
-              CUMDTR8(I,2,K) =  CUMDTR8(I,1,K)
-             UCUMDTR8(I,2,K) = UCUMDTR8(I,1,K)
+              CUMDTR(I,2,K) =  CUMDTR(I,1,K)
+             UCUMDTR(I,2,K) = UCUMDTR(I,1,K)
             ELSE
-              CUMDTR8(I,2,K) =  CUMDTR8(I,2,KM1)* DTR(I,2,KM1)
-             UCUMDTR8(I,2,K) = UCUMDTR8(I,2,KM1)*UDTR(I,2,KM1)
+              CUMDTR(I,2,K) =  CUMDTR(I,2,KM1)* DTR(I,2,KM1)
+             UCUMDTR(I,2,K) = UCUMDTR(I,2,KM1)*UDTR(I,2,KM1)
             END IF
           ELSE
-            CUMDTR8(I,2,K) =  ZERO
-           UCUMDTR8(I,2,K) =  ZERO
+            CUMDTR(I,2,K) =  ZERO
+           UCUMDTR(I,2,K) =  ZERO
           END IF
         END DO ! I
       END DO ! K
@@ -424,11 +409,11 @@ C
      1                            (ONE - RMDF(I,M,2,KM1)*
      2                            RDF(I,2,KM1))
                   FPP           = RMDF(I,M,2,KM1) * DPP
-                  TMDR(I,M,2,K) = CUMDTR8(I,2,KM1) * 
+                  TMDR(I,M,2,K) = CUMDTR(I,2,KM1) * 
      1                            (TDR(I,2,KM1) +
      1                            RDR(I,2,KM1) * FPP) +
      2                            (TMDR(I,M,2,KM1) - 
-     3                            CUMDTR8(I,2,KM1))*DPP
+     3                            CUMDTR(I,2,KM1))*DPP
                   RMDF(I,M,2,K) = RDF(I,2,KM1) + 
      1                            TDF(I,2,KM1) * FPP
                 ENDIF
@@ -470,24 +455,19 @@ C
               IF (NCT(I) .LE. LAY)                          THEN
                 DPP          = ONE /
      1                         (ONE-RMUF(I,M,2,K)*RMDF(I,M,2,K))
-                X             = CUMDTR8(I,2,K) * RMUR(I,M,2,K)
-                Y             = TMDR(I,M,2,K) - CUMDTR8(I,2,K)
-                TRAN8(I,M,2,K) = CUMDTR8(I,2,K)
+                X             = CUMDTR(I,2,K) * RMUR(I,M,2,K)
+                Y             = TMDR(I,M,2,K) - CUMDTR(I,2,K)
+                TRAN(I,M,2,K) = CUMDTR(I,2,K)
      *                         + (X * RMDF(I,M,2,K) + Y) * DPP
-                REFL8(I,M,2,K) = (X + Y * RMUF(I,M,2,K)) * DPP
+                REFL(I,M,2,K) = (X + Y * RMUF(I,M,2,K)) * DPP
               ELSE
-                TRAN8(I,M,2,K) = TRAN8(I,M,1,K)
-                REFL8(I,M,2,K) = REFL8(I,M,1,K)
+                TRAN(I,M,2,K) = TRAN(I,M,1,K)
+                REFL(I,M,2,K) = REFL(I,M,1,K)
               ENDIF
             END IF
  900      CONTINUE
  951    CONTINUE
  950  CONTINUE
-
-      TRAN(IL1:IL2,1:NTILE,1:2,1:LEV)=TRAN8(IL1:IL2,1:NTILE,1:2,1:LEV)
-      REFL(IL1:IL2,1:NTILE,1:2,1:LEV)=REFL8(IL1:IL2,1:NTILE,1:2,1:LEV)
-      UCUMDTR(IL1:IL2,1:2,1:LEV)=UCUMDTR8(IL1:IL2,1:2,1:LEV)
-       CUMDTR(IL1:IL2,1:2,1:LEV)= CUMDTR8(IL1:IL2,1:2,1:LEV)
 
       RETURN
       END

@@ -4586,6 +4586,7 @@ C
           CLOSE (NUPR)
           CLOSE (NUTD)
           CLOSE (NUINV)
+          CLOSE (NUTM)
         ENDIF
 %ENDIF
       CALL XIT ('GCM', 0)

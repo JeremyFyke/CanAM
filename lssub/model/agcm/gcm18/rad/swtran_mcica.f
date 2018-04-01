@@ -116,6 +116,8 @@ c
       data lowbnd /1.e-15/
       data zero/0.0/,half/0.5/,one/1.0/,one5/1.5/,three/3.0/
 
+      YBND(Y) =  SIGN( MAX( ABS(Y), LOWBND), Y )
+
 C-------------------
 C INITIALIZATIONS
 C-------------------
@@ -152,21 +154,21 @@ C----------------------------------------------------------------------C
         DO 200 I = IL1, IL2
           EXTOPT                =  TAUA(I,K) + TAUR(I,K) + TAUG(I,K)
           OMARS                 =  TAUOMA(I,K) + TAUR(I,K)
-          SSALB                 =  OMARS / MAX(EXTOPT,LOWBND)
+          SSALB                 =  OMARS / YBND(EXTOPT)
           SF1                   =  F1(I,K) / OMARS
           SF                    =  SSALB * SF1
           TAU1                  =  EXTOPT * (ONE - SF)
-          OM1                   = (SSALB - SF) / (ONE - SF)
+          OM1                   = (SSALB - SF) / YBND(ONE - SF)
           COW                   =  ONE - OM1
           SSGAS1                = (TAUOMGA(I,K) / OMARS - SF1) / 
-     1                            (ONE - SF1)
+     1                            YBND(ONE - SF1)
           COWG                  =  ONE - OM1 * SSGAS1
 C
           DTR(I,1,K)            =  DEXP( - TAU1 / RMU(I))
          UDTR(I,1,K)            =  DEXP( - EXTOPT / RMU(I))
 
           ALAMD                 =  DSQRT(THREE * COW * COWG)
-          U                     =  ONE5 * COWG / MAX(ALAMD,LOWBND)
+          U                     =  ONE5 * COWG / YBND(ALAMD)
 
           U2                    =  U + U
           UU                    =  U * U
@@ -176,7 +178,7 @@ C
           RN                    =  ONE / (UU + U2 + ONE - X1)
           X2                    =  ALAMD * RMU(I) 
           Y                     =  ONE - X2 * X2
-          YX                    =  SIGN( MAX( ABS(Y), LOWBND), Y )
+          YX                    =  YBND(Y)
 C     PR 24042004
 !            if (abs(x2-1.0).lt.1.E-6) x2 = 1.000001
           DM                    =  OM1 / YX !OM1 / (1.0 - X2 * X2)
@@ -311,17 +313,17 @@ C----------------------------------------------------------------------C
             EXTOPT          =  TAUC(I,K) + TAUA(I,K) +
      1                         TAUR(I,K) + TAUG(I,K)
             OMARCS          =  TAUOMC(I,K) + TAUR(I,K)
-            SSALB           =  OMARCS / MAX(EXTOPT,LOWBND)
+            SSALB           =  OMARCS / YBND(EXTOPT)
             SF2             =  F2(I,K) / OMARCS
             SF              =  SSALB * SF2
             TAU2            =  EXTOPT * (ONE - SF)  
-            OM2             = (SSALB - SF) / (ONE - SF)
+            OM2             = (SSALB - SF) / YBND(ONE - SF)
             COW             =  ONE - OM2
             SSGAS2          = (TAUOMGC(I,K)/ OMARCS - SF2) 
-     1                        / (ONE - SF2)
+     1                        / YBND(ONE - SF2)
             COWG            =  ONE - OM2 * SSGAS2
             ALAMD           =  DSQRT(THREE * COW * COWG)
-            U               =  ONE5 * COWG / MAX(ALAMD,LOWBND)
+            U               =  ONE5 * COWG / YBND(ALAMD)
             U2              =  U + U
             UU              =  U * U
             DTR(I,2,K)      =  DEXP(- TAU2 / RMU(I))
@@ -332,7 +334,7 @@ C----------------------------------------------------------------------C
             RN              =  ONE / (UU + U2 + ONE - X3)
             X4              =  ALAMD * RMU(I)
             Y               =  ONE - X4 * X4
-            YX              =  SIGN( MAX( ABS(Y), LOWBND), Y ) 
+            YX              =  YBND(Y)
 C     PR 24042004
 !                  if (abs(x4-1.0).lt.1.E-6) x4 = 1.000001
             DM              =  OM2 / YX !OM2 / (1.0 - X4 * X4)

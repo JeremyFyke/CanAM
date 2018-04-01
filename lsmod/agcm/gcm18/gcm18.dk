@@ -1200,7 +1200,19 @@ C     * OPEN THE OUTPUT CTEM HISTORY FILE UNIT NUMBER,
 C     * FOR "OUTTM", IE "..._tm".
 C
       NUTM=NEWUNIT(70)
+#if defined parallel_io
+      CNAME(1:6)='OUTTM_'
+      IF (MYNODE.LT.10 ) THEN
+        NLNGTH=7
+        WRITE(CNAME(7:NLNGTH),'(I1)')MYNODE
+      ELSE
+        NLNGTH=8
+        WRITE(CNAME(7:NLNGTH),'(I2)')MYNODE
+      ENDIF
+      OPEN(NUTM,FILE=CNAME(1:NLNGTH),FORM='UNFORMATTED')
+#else
       OPEN(NUTM,FILE='OUTTM',FORM='UNFORMATTED')
+#endif
 #endif
 #if defined agcm_river_routing
 C
@@ -4638,6 +4650,7 @@ C
           CLOSE (NUPR)
           CLOSE (NUTD)
           CLOSE (NUINV)
+          CLOSE (NUTM)
         ENDIF
 %ENDIF
       CALL XIT ('GCM', 0)

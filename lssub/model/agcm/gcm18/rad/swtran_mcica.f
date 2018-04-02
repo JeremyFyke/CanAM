@@ -98,9 +98,11 @@ C
       INTEGER ITILE(ILG,NTILE)
 
       REAL LOWBND
-      DATA LOWBND /1.E-7/
+      DATA LOWBND /1.E-15/
       DATA ZERO/0.0/,HALF/0.5/,ONE/1.0/,ONE5/1.5/,THREE/3.0/
-
+C
+C     DEFINE FUNCTION TO AVOID ZERO SINGULARITY
+C
       YBND(Y) =  SIGN( MAX( ABS(Y), LOWBND), Y )
 
 C-------------------
@@ -163,10 +165,7 @@ C
           RN                    =  ONE / (UU + U2 + ONE - X1)
           X2                    =  ALAMD * RMU(I) 
           Y                     =  ONE - X2 * X2
-          YX                    =  YBND(Y)
-C     PR 24042004
-!            if (abs(x2-1.0).lt.1.E-6) x2 = 1.000001
-          DM                    =  OM1 / YX !OM1 / (1.0 - X2 * X2)
+          DM                    =  OM1 / YBND(Y)
           GSCW                  =  SSGAS1 * COW
           APPGM                 = (C1(I) + HALF + 
      1                             GSCW * (C1(I) + C2(I))) * DM
@@ -319,10 +318,7 @@ C----------------------------------------------------------------------C
             RN              =  ONE / (UU + U2 + ONE - X3)
             X4              =  ALAMD * RMU(I)
             Y               =  ONE - X4 * X4
-            YX              =  YBND(Y)
-C     PR 24042004
-!                  if (abs(x4-1.0).lt.1.E-6) x4 = 1.000001
-            DM              =  OM2 / YX !OM2 / (1.0 - X4 * X4)
+            DM              =  OM2 / YBND(Y)
             GSCW            =  SSGAS2 * COW
             APPGM           = (C1(I) + HALF +
      1                        GSCW * (C1(I) + C2(I))) * DM

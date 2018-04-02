@@ -1901,7 +1901,7 @@ C        * 0.97 FOR ICE AND SNOW (CESM1 VALUE)
 C        * 0.93 FOR BARE SOIL (Kuo, 2018, JGR)
 C
          DO K=1,NML
-            EMISGAT(K)=1.0*FC(K)+1.0*FCS(K)+0.97*FGS(K)+0.93*FG(K)
+            EMISGAT(K)=1.0*FC(K)+1.0*FCS(K)+1.0*FGS(K)+1.0*FG(K)
          ENDDO
 C
 C        * SET CLEAR-SKY AND ALL-SKY ALBEDOES TO "ALTG".

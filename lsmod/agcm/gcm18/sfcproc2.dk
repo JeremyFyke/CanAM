@@ -30,8 +30,9 @@
      F              HMFNROL, DZGROW,PORGROW,FCAPROW,
      G                GTROL, SICROL,SICNROL,
      H                GTROM, SICROM,SICNROM,
-     I              BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     J              QFSLROW,BWGIROL,BWGOROL,BWGROW,
+     I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
+     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
+     J              QFSLROL,QFSOROL,
      K              ROFROL, ROFROW, ROFOROL,ROFOROW,
      L              SLIMROL,SLIMRsh,SLIMRlh,
      M              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
@@ -103,6 +104,11 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Feb 02/2018 - M.Lazare.   Bugfix: QEVPGAT->HFLGAT in call to
 C     *                           CLASSL. 
 C     * Aug 10/2017 - M.Lazare.   - Add calculations for new FNROT
@@ -266,7 +272,7 @@ C     *               D.Verseghy/   more accurate and
 C     *               V.Aurora.     consistent energy conservation.
 C     *                             BEGROL over water now includes
 C     *                             melting of snowfall, while
-C     *                             BEGROW over land now includes
+C     *                             BEGROL over land now includes
 C     *                             the contribution of all canopy,
 C     *                             snow and ground energy terms.
 C     *                           - Add code for new
@@ -470,16 +476,16 @@ C
      3      REFROW, BCSNROW, EMISROW, DEPBROW
 
       REAL, DIMENSION(ILG) ::
-     1     BEGLROW,BEGIROL,BEGOROL,BEGROW,
-     2     QFSLROW,BWGIROL,BWGOROL,BWGROW,
-     3     SLIMROL,SLIMRsh,SLIMRlh
+     1     BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
+     2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
+     3     QFSLROL,QFSOROL,
+     4     SLIMROL,SLIMRsh,SLIMRlh
 C
 C     * LOCAL GATHERED ARRAYS.
 C
       REAL, DIMENSION(ILGM) :: PCSNGAT, GCGAT, GTROWBSGAT,
      1                         SFCUBSGAT, SFCVBSGAT, USTARBSGAT,
-     2                         TISLGAT, HSEAGAT, DSICGAT,
-     3                         QFSLGAT, BEGLGAT, BEGOGAT, BWGOGAT
+     2                         TISLGAT, HSEAGAT, DSICGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -1456,7 +1462,6 @@ C
       GFLXGAT=0. ; 
 
       ALSWGAT=0. ; ALLWGAT=0. 
-      QFSLGAT=0. ; BEGLGAT=0.
       FSGVGAT=0. ; FSGNGAT=0. ; FSGGGAT=0. ; FLGVGAT=0. ; FLGNGAT=0. 
       FLGGGAT=0. ; HFSVGAT=0. ; HFSNGAT=0. ; HFSGGAT=0. ; HFLVGAT=0. 
       HFLNGAT=0. ; HFLGGAT=0. ; HMFVGAT=0. ; HMFNGAT=0. ; HFCVGAT=0. 
@@ -2322,8 +2327,8 @@ C
            PME      = CONST*QFXGAT(K)+PREGAT(K)
 C
            FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-           BEGROW (ILMOS(K)) = BEGROW (ILMOS(K))+FACTADD  *FAREA*SAVERAD
-           BWGROW (ILMOS(K)) = BWGROW (ILMOS(K))+ROFGAT(K)*FAREA*SAVERAD
+           BEGROL (ILMOS(K)) = BEGROL (ILMOS(K))+FACTADD  *FAREA*SAVERAD
+C          BWGROL (ILMOS(K)) = BWGROL (ILMOS(K))+ROFGAT(K)*FAREA*SAVERAD
          ENDDO
 C
 C        * Now the land-specific ones.
@@ -2401,8 +2406,9 @@ C
            ILMOROW(ILMOS(K))=ILMOROW(ILMOS(K))+ILMOGAT(K)*FAREA
            UEROW  (ILMOS(K))=UEROW  (ILMOS(K))+UEGAT  (K)*FAREA*SAVERAD
            HBLROW (ILMOS(K))=HBLROW (ILMOS(K))+HBLGAT (K)*FAREA
-           QFSLROW(ILMOS(K))=QFSLROW(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
-           BEGLROW(ILMOS(K))=BEGLROW(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
+           QFSLROL(ILMOS(K))=QFSLROL(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
+           BEGLROL(ILMOS(K))=BEGLROL(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
+           BWGLROL(ILMOS(K))=BWGLROL(ILMOS(K))+ROFGAT(K) *FAREA*SAVEBEG
          ENDDO
 C
 C        * Calculate WGL/WGF and invariant IGND fields.
@@ -2952,8 +2958,10 @@ C
 C         * Energy and water balances.
 C
           FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-          BEGROW (IKMOS(K))=BEGROW (IKMOS(K))+FACTADD  *FAREA*SAVERAD
-          BWGROW (IKMOS(K))=BWGROW (IKMOS(K))+ROFGAT(K)*FAREA*SAVERAD
+          BEGROL (IKMOS(K))=BEGROL (IKMOS(K))+FACTADD  *FAREA*SAVERAD
+C         BWGROL (IKMOS(K))=BWGROL (IKMOS(K))+ROFGAT(K)*FAREA*SAVERAD
+          BEGKROL(IKMOS(K))=BEGKROL(IKMOS(K))+FACTADD        *SAVEBEG
+          BWGKROL(IKMOS(K))=BWGKROL(IKMOS(K))+ROFGAT(K)      *SAVEBEG
         ENDDO
 C
         CALL OCEANS (SNOROT,  GTROT,   ANROT,  TNROT,
@@ -3111,7 +3119,7 @@ C
 C       * Initialize ocean-specific gathered work arrays.
 C
         VMODSOGAT=0.; TISLGAT=0.; HSEAGAT=0. ; DSICGAT=0.
-        BEGOGAT=0.  ; BWGOGAT=0.; SLIMGAT=0.
+        SLIMGAT=0.
 C-----------------------------------------------------------------------
 C       * OBTAIN GATHERED FIELDS.
 C
@@ -3387,8 +3395,8 @@ C
           PME      = PREGAT(K)-QFSGAT(K)
           FACTADD  = FSGGAT(K)+FLGGAT(K)-HFSGAT(K)-HFLGAT(K)
 C
-          BEGROW (IWMOS(K))=BEGROW (IWMOS(K))+FACTADD   *FAREA*SAVERAD
-          BWGROW (IWMOS(K))=BWGROW (IWMOS(K))+PME       *FAREA*SAVERAD
+          BEGROL (IWMOS(K))=BEGROL (IWMOS(K))+FACTADD   *FAREA*SAVERAD
+C         BWGROL (IWMOS(K))=BWGROL (IWMOS(K))+PME       *FAREA*SAVERAD
           IF(GCGAT(K).EQ.1.)                                       THEN
            BEGIROL(IWMOS(K))=BEGIROL(IWMOS(K))+FACTADD         *SAVEBEG
            BWGIROL(IWMOS(K))=BWGIROL(IWMOS(K))+PME             *SAVEBEG
@@ -3408,6 +3416,7 @@ C
            SLIMRlh(IWMOS(K))=SLIMRlh(IWMOS(K))+ SLIMLHFAC      *SAVEBEG
 C
           ELSE IF(GCGAT(K).EQ.0.)                                 THEN
+           QFSOROL(IWMOS(K))=QFSOROL(IWMOS(K))+QFSGAT (K)      *SAVEBEG
            BEGOROL(IWMOS(K))=BEGOROL(IWMOS(K))+FACTADD         *SAVEBEG
            BWGOROL(IWMOS(K))=BWGOROL(IWMOS(K))+PME             *SAVEBEG
           ENDIF

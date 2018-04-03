@@ -304,8 +304,8 @@ C
              IYMDH=0
              REWIND NUSP
           ELSE
-             IYEAR = INT(F(1))
-             IYMDH = INT(F(2))
+             IYEAR = NINT(F(1))
+             IYMDH = NINT(F(2))
           ENDIF
       ENDIF 
   

@@ -1340,6 +1340,11 @@ C
 C             * SET SNOW-RELATED "ROT" FIELDS TO ZERO.
 C
               SNOROT (I,IOSIC)=0.
+              BCSNROT(I,IOSIC)=0.
+              ANROT  (I,IOSIC)=0.
+              TNROT  (I,IOSIC)=0.
+              RHONROT(I,IOSIC)=0.
+              REFROT (I,IOSIC)=0.
             ENDIF
           ENDIF
           GCROW(I)=GCPREV(I)

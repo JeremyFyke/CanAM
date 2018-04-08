@@ -1336,6 +1336,10 @@ C
               GCROT(I,IOWAT)=0.
               GCROT(I,IOSIC)=-999.
               GTROT(I,IOSIC)=GTFSW
+C
+C             * SET SNOW-RELATED "ROT" FIELDS TO ZERO.
+C
+              SNOROT (I,IOSIC)=0.
             ENDIF
           ENDIF
           GCROW(I)=GCPREV(I)

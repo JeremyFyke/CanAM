@@ -16,6 +16,12 @@
      F                   IALS, NBS, ISNOALB, IGL, NCOUNT              )
 C
 C=======================================================================
+C     * APR 06/18 - M.MACKAY.   - RESET SNICEH IF ICE HAS COMPLETELY MELTED;
+C     *                           ENSURE CONSISTENCY BETWEEN FICE AND LKICEH.
+C     *                         - IN SNOW/ICE SECTION, CHANGE CONDITIONS IN THE 
+C     *                           INITIAL IF STATEMENT SO THAT THE CODE IS EXECUTED
+C     *                           ONLY WHEN THE EXISTING LAKE ICE IS LESS THAN THE
+C     *                           MINIMUM OF LAKE DEPTH AND 10.0M.
 C     * NOV 09/17 - M.LAZARE.   DEFINE DUMMY ARRAY "ZPONDL", INITIALIZE
 C     *                         IT TO ZERO AND PASS TO TSOLVE IN
 C     *                         APPROPRIATE PLACE.
@@ -466,7 +472,9 @@ C
           ENDIF
           BBLFAC=1.0                         !non-bubble fraction in snow ice
           ICECAP =LKICEH0(I)*(RHOW-RHOICE)   !snow holding capacity of ice
-          IF (SNO(I).GT.ICECAP .AND. LKICEH0(I).GT.0.0) THEN
+          ZBOT = MIN(10.0, (NLAK(I)-1.)*DELZLK)   !limit snow ice production to 10m or depth of lake (less 0.5m)
+          IF (SNO(I).GT.ICECAP .AND. LKICEH0(I).GT.0.0
+     1       .AND. LKICEH0(I).LE.ZBOT ) THEN
              ICE0=LKICEH0(I)            !initial ice thickness
              SNO0=SNO(I)                     !initial snow mass
              ZSNOW0=SNO(I)/RHOSNO(I)         !initial mean snow depth 
@@ -905,6 +913,13 @@ C--
        HMFL(I) = (LKICEH(I)-LKICEH0(I))*RHOICE*CLHMLT/DELT
 C
        OSW(I) = QSWIN(I) - FLS(I)*(QSWNS(I)-QTRANSL(I)) - FSGL(I)
+C
+C--RESET SNICEH IF ICE HAS COMPLETELY MELTED; ENSURE CONSISTENCY BETWEEN
+C--FICE AND LKICEH
+C
+       IF  (LKICEH(I) .LE. 0.0 ) SNICEH(I)=0.0
+       ICELIM=LLAK(I)*1.0E-5
+       FICE(I)=MIN(ICELIM,LKICEH(I))/ICELIM
 C-----------------------------------------------------------------------
 C ---* WRITE OUTPUT FOR THIS TIMESTEP
 C

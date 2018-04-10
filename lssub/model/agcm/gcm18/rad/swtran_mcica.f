@@ -141,7 +141,7 @@ C----------------------------------------------------------------------C
         DO 200 I = IL1, IL2
           EXTOPT                =  TAUA(I,K) + TAUR(I,K) + TAUG(I,K)
           OMARS                 =  TAUOMA(I,K) + TAUR(I,K)
-          SSALB                 =  OMARS / YBND(EXTOPT)
+          SSALB                 =  MIN(ONE,OMARS / YBND(EXTOPT))
           SF1                   =  F1(I,K) / OMARS
           SF                    =  SSALB * SF1
           TAU1                  =  EXTOPT * (ONE - SF)
@@ -297,7 +297,7 @@ C----------------------------------------------------------------------C
             EXTOPT          =  TAUC(I,K) + TAUA(I,K) +
      1                         TAUR(I,K) + TAUG(I,K)
             OMARCS          =  TAUOMC(I,K) + TAUR(I,K)
-            SSALB           =  OMARCS / YBND(EXTOPT)
+            SSALB           =  MIN(ONE,OMARCS / YBND(EXTOPT))
             SF2             =  F2(I,K) / OMARCS
             SF              =  SSALB * SF2
             TAU2            =  EXTOPT * (ONE - SF)  

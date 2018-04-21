@@ -2008,7 +2008,7 @@ C
         LPTBAD=0
         DO L=1,LEV
           DO IL=IL1,IL2
-            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.400.) THEN
+            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.360.) THEN
               IPTBAD=IL
               LPTBAD=L 
             ENDIF

@@ -5,6 +5,9 @@
      4                  FSD,  FSF,  CSD,  CSF,                     ! INPUT
      5                  ILG, IL1, IL2, NBS, ISNOALB, KSALB)        ! CONTROL
 C
+C     * APR 18/2018 - J. COLE    Adjusted call to lookup table to only 
+C     *                          use the visible optical thickness (wrka,wrkb)
+C     *                          instead of values for each band.
 C     * DEC 02/2014 - M.LAZARE.  New version for gcm18+:
 C     *                          - Band-specific whitecap albedoes
 C     *                            introduced.
@@ -111,10 +114,12 @@ C
           where (wrkb(il1:il2,ib)>25.0) wrkb(il1:il2,ib)=25.0
           IF (ANY(WRKA(IL1:IL2,IB).LT.0.0))  CALL XIT('OCNALB',-1)
           !--- on return from albval wrkc will contain clear sky albedos
-          call albval2(wrkc,ib,wrka(1,ib),csz,vmod,chl,il1,il2,ilg)
+          !--- note for now only passing in the band 1 (visible) optical thickness
+          call albval2(wrkc,ib,wrka(1,1),csz,vmod,chl,il1,il2,ilg)
           IF (ANY(WRKB(IL1:IL2,IB).LT.0.0))  CALL XIT('OCNALB',-2)
           !--- on return from albval wrkd will contain all sky albedos
-          call albval2(wrkd,ib,wrkb(1,ib),csz,vmod,chl,il1,il2,ilg)
+          !--- note for now only passing in the visible (550 nm) optical thickness
+          call albval2(wrkd,ib,wrkb(1,1),csz,vmod,chl,il1,il2,ilg)
           !--- whitecap albedo
           ALWCAP=ALWCAPB(IB)
           DO I = IL1,IL2

@@ -1223,6 +1223,29 @@ C         *************************************************************
             GO TO 500
           ENDIF
 
+          !--- Read the label at the current file pointer then reposition
+          !--- the pointer at the start of this label
+          CALL FBUFFIN (-LU,JBUF,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=JBUF(3)
+            GO TO 500
+          ENDIF
+          BACKSPACE (LU)
+
+           IF (JBUF(3).NE.NC4TO8("CLDA")) THEN
+             !--- If CLDA missing, set to CLDT
+              CLDAPAL(:) = CLDTPAL(:)
+           ELSE
+
+              IBUF(3) = NC4TO8("CLDA")
+              CALL RPKPHS4(LU,CLDAPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                     GLL, OK)
+              IF (.NOT.OK )  THEN
+                 IBUFBAD=IBUF(3)
+                 GO TO 500
+              ENDIF
+           END IF
+
           IBUF(3) = NC4TO8("  GC")
           CALL RPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -5103,6 +5126,9 @@ C         *************************************************************
 
           IBUF(3) = NC4TO8("CLDO")
           CALL WPKPHS4(LU,CLDOPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("CLDA")
+          CALL WPKPHS4(LU,CLDAPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("  GC")
           CALL WPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

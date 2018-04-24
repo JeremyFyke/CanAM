@@ -1342,6 +1342,15 @@ C
               GCROT(I,IOWAT)=0.
               GCROT(I,IOSIC)=-999.
               GTROT(I,IOSIC)=GTFSW
+C
+C             * SET SNOW-RELATED "ROT" FIELDS TO ZERO.
+C
+              SNOROT (I,IOSIC)=0.
+              BCSNROT(I,IOSIC)=0.
+              ANROT  (I,IOSIC)=0.
+              TNROT  (I,IOSIC)=0.
+              RHONROT(I,IOSIC)=0.
+              REFROT (I,IOSIC)=0.
             ENDIF
           ENDIF
           GCROW(I)=GCPREV(I)
@@ -1900,7 +1909,7 @@ C
 C
 C        * DEFINE SURFACE EMISSIVITY OVER LAND.
 C        * THIS WILL BE UPGRADED LATER!!!
-C
+
          DO K=1,NML
             EMISGAT(K)=1.
          ENDDO
@@ -3257,7 +3266,7 @@ C
 C-------------------------------------------------------------
 C       * DEFINE SURFACE EMISSIVITY.
 C       * SURFACE EMISSIVITY IS BASED ON SURFACE WIND OVER OPEN OCEAN.
-C       * FOR SEAICE, IT IS UNITY.
+C       * FOR SEAICE, IT IS 0.97 FOLLOWING CESM1.
 C
         DO K=1,NMW
           IF (GCGAT(K) .EQ. 0.)                               THEN
@@ -3266,7 +3275,7 @@ C
      1                   0.015 * X * X - 0.04196 *
      2                   (1.017 - 0.008 * VMODSOGAT(K)), 1.0), 0.95)
           ELSE
-            EMISGAT(K) = 1.
+            EMISGAT(K) = 0.97
           ENDIF
         ENDDO
 C-------------------------------------------------------------------------

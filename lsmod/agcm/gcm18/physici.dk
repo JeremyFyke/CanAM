@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Apr 26/2018 - J. Cole     - Remove calculation of CLWT,CICT, CLDT by clouds18
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - NUPS removed.
@@ -1690,7 +1691,6 @@ C
 !      IF(LCSW .OR. LCLW)                                            THEN
         CALL CLOUDS18(CCLD, CLDROW, RHROW, CLWROW, CICROW, 
      1                WCDW, WCDI, RADEQVW, RADEQVI, CLDCDD, ETA,
-     2                CLWTROL, CICTROL, CLDTROL,
      3                SHJ, DZ, QLWC, QIWC, THROW(1,2), HROW(1,2),
      4                ZCLF, ZCDN, SCLFROW, SCDNROW, SLWCROW,
 #if defined (pla)

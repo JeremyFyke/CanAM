@@ -912,6 +912,7 @@ C
       REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
 C======================================================================
 *CALL COMOPEN10
+      CALL CPU_TIME(SECM0)
       open(5,file='modl.dat')
 C
 C     * PERFORM CONSISTENCY CHECKS ON "PARMSUB" PARAMETERS AND CALCULATE
@@ -2744,6 +2745,15 @@ C
       C11_PPM = GHG(4)
       C12_PPM = GHG(5)
 #endif
+
+      CALL CPU_TIME(SECM1)
+      IF(MYNODE.EQ.0)THEN
+        IF(ICOUNT.EQ.1)THEN
+          WRITE(6,6010) KOUNT,(SECM1-SECM0)
+        ELSE
+          WRITE(6,6011) KOUNT,(SECM1-SECM4)*1000.
+        ENDIF
+      ENDIF
 #if defined use_canam_32bit
       GTPAL8=GTPAL
       GCPAK8=GCPAK
@@ -2772,6 +2782,10 @@ C
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM,ICO2)
 #endif
+      CALL CPU_TIME(SECM2)
+      IF(MYNODE.EQ.0)THEN
+        WRITE(6,6012) KOUNT,(SECM2-SECM1)*1000.
+      ENDIF
 
       DO I=1,LONSL*ILAT
         XSFXPAK(I,ICO2)=0.
@@ -4465,8 +4479,12 @@ C
         ENDIF
       ENDDO
 C
+      CALL CPU_TIME(SECM3)
+      IF(MYNODE.EQ.0)THEN
+        WRITE(6,6013) KOUNT,(SECM3-SECM2)*1000.
+      ENDIF
 #if defined use_canam_32bit
-       CALL COUPLER_OUT(
+      CALL COUPLER_OUT(
      1 real(UFSPAL,kind=8),real(VFSPAL,kind=8),real(ufsopal,kind=8),
      + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
      2 real(OBEGPAL,kind=8),real(OBWGPAL,kind=8),real(ROFOPAL,kind=8),
@@ -4488,7 +4506,7 @@ C
      8 int(NTLD,kind=8),int(IGND,kind=8),int(ICTEM,kind=8),
      + int(ICO2,kind=8))
 #else
-        CALL COUPLER_OUT(
+      CALL COUPLER_OUT(
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
      2 OBEGPAL,OBWGPAL,ROFOPAL,RIVOGRD,
      3 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
@@ -4499,6 +4517,10 @@ C
      7 LUIA,KHEM,NPGG,K,NGLL,
      8 NTLD,IGND,ICTEM,ICO2)
 #endif
+      CALL CPU_TIME(SECM4)
+      IF(MYNODE.EQ.0)THEN
+        WRITE(6,6014) KOUNT,(SECM4-SECM3)*1000
+      ENDIF
 C
 C     ***** DO WE REALLY NEED TO DO THE FOLLOWING? TEST? ******
 C
@@ -4657,6 +4679,11 @@ C
 C-----------------------------------------------------------------------
 
  6005 FORMAT ('NTRAC,NTRACA = ',2I5)
+ 6010 FORMAT(' ---KOUNT =',I9,' START->COUPLER_IN  SEC= ',F12.4)
+ 6011 FORMAT(' ---KOUNT =',I9,' COUPLER_OUT->IN   MSEC= ',F12.4)
+ 6012 FORMAT(' ---KOUNT =',I9,' IN COUPLER_IN     MSEC= ',F12.4)
+ 6013 FORMAT(' ---KOUNT =',I9,' COUPLER_IN->OUT   MSEC= ',F12.4)
+ 6014 FORMAT(' ---KOUNT =',I9,' IN COUPLER_OUT    MSEC= ',F12.4)
  6015 FORMAT (' LA,LR,LM,KTR,LRLMT=',5I6)
  6020 FORMAT (' TIM.FILT.(Z,D,T,PS,ES,X)=',1P,6E12.3)
  6021 FORMAT (' HOR.DIFU.(Z,D,T,ES,X)=',1P,5E12.3,' S CRIT=',E12.3)

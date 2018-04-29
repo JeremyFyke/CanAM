@@ -99,6 +99,7 @@ C
           CLD (K,J)=0.
           ETA (K,J)=0.
    80 CONTINUE  
+
 C----------------------------------------------------------------------C
 C     * CLOUD AMOUNT AND WATER/ICE CONTENTS.
 C----------------------------------------------------------------------C
@@ -129,8 +130,16 @@ C         * GENERATE LOCAL CLOUDS.
 C
           CVOL=TCLF
           IF(J.GT.LEV1) CCLD(K,J)=MIN(CVOL,ONE) 
+
+C
+C         * ASSIGN CCLD AND H TO CLD AND RH
+C
+          CLD(K,J)  =  CCLD(K,J)
+          RH (K,J)  =  H(K,J)
+
    85   CONTINUE
    95 CONTINUE     
+
 C----------------------------------------------------------------------C
 C     * CLOUD OPTICAL PROPERTIES.
 C----------------------------------------------------------------------C

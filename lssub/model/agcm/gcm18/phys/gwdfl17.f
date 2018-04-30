@@ -1,85 +1,116 @@
-      SUBROUTINE GWDFL17(UROW,VROW,TSG,TSGB,ENV,GAM,PSIM,ALPHA,DELTA,
-     1                SIGX,KOUNT,IDAMP,SGJ,SGBJ,DSGJ,PRESSG,ILAT,
-     2                UTENDGW,VTENDGW,UTENDDW,VTENDDW,UTENDLLB,VTENDLLB,
-     3                RGAS,RGOCP,ZTMST,ILEV,IL1,IL2,ILG,LONSL,
-     4                ITUNE,LMAM,DAMPFAC,ENVELOP,IFIZGWD,UGROW,VGROW,
-     5                USROW,VSROW,UNOTND,VNOTND)
+      SUBROUTINE GWDFL17(UROW,VROW,TSG,TSGB,ENV,GAM,PSIM_EAST,
+     1             ALPHA,DELTA,SIGX,PHIE,KOUNT,IDAMP,
+     2             ITUNE,SGJ,SGBJ,DSGJ,PRESSG,
+     3             UTENDGW,VTENDGW,UTENDDW,VTENDDW,UTENDLLB,VTENDLLB,
+     4             FTOX,FTOY,TDOX,TDOY,
+     5             RGAS,RGOCP,ZTMST,ILEV,IL1,IL2,ILG,LONSL,
+     6             LMAM,DAMPFAC,ENVELOP,IFIZGWD,UGROW,VGROW,
+     7             USROW,VSROW,UNOTND,VNOTND)
+C 
+C     * FEB 2016 - J.SCINOCCA - BACKPORT ALL CHANGES FROM OFFICIAL CODE INTO
+C                               CODE THAT HAS BEEN USED FOR CMAM WORK OVER THE
+C                               PAST 10 YEARS - MOSTLY DIAGNOSTIC OUTPUT
+C                             - CMAM CHANGES INCLUDE EVALUATION OF THE MOMENTUM
+C                               FLUXES ON MOMENTUN BASE LEVELS
+C                             - ADDITIONAL OUTPUT DIAGNOSTICS:
+C     FTOX,FTOY - (ILG,ILEV) VERTICAL PROFILE OF NET EASTWARD AND NORTHWARD GW FLUXES
+C     TAUP_X,TAUP_Y,TAUM_X,TAUM_Y - (ILG,ILEV) VERTICAL PROFILE OF NET EASTWARD AND 
+C                               NORTHWARD GW FLUXES FOR THE "P" AND "M" WAVES IN THE SCHEME
+C     TDOX,TDOY - (ILG,ILEV) VERTICAL PROFILE OF NET EASTWARD AND NORTHWARD GW TENDENCIES
+C                            DUE TO THE FREELY PROPAGATING WAVE COMPONENT 
+C     TNDP_X,TNDP_Y,TNDM_X,TNDM_Y - (ILG,ILEV) VERTICAL PROFILE OF NET EASTWARD AND 
+C                            NORTHWARD GW FLUXES DUE TO THE FREELY PROPAGATING WAVE
+C                            COMPONENT FOR THE "P" AND "M" WAVES IN THE SCHEME 
+C                             - ORIENTATION ANGLE OR REPRESENTATIVE ELLIPSE NOW
+C                               RELATIVE TO DUE EAST RATHER THAN LOCAL ZONAL
+C                               DIRECTION OF NATIVE GRID
 C
-C     * FEB 10/2015 - M.LAXARE.  New version for gcm18:
-C     *                          - Remove unused GCROW.
-C     * APR 29/2012 - J.SCINOCCA/PREVIOUS VERSION GWDFL16 FOR GCM16/GCM17:
-C     *                          - UNUSED CODE REMOVED.
-C     *                          - TUNING ADJUSTMENTS TO GPHIL AND FCRIT.
-C     *                          - DEPOSIT OUTGOING GWD IN TOP LAYER.
-C     * OCT 02/2007 - M.LAZARE.  PREVIOUS VERSION GWDFL15 FOR GCM15H/I:
-C     *                          "COSMETIC" CHANGE TO PASS IN AND
-C     *                          USE ADVECTIVE TIMESCALE ("ZTMST")
-C     *                          RATHER THAN "DELT", TO WORK FOR BOTH
-C     *                          SPECTRAL MODEL (2.*DELT) OR GEM (DELT).
-C     *                          THUS, "DEUX" CAN BE REMOVED.
-C     * JUN 30/2006 - M.LAZARE.  PREVIOUS VERSION GWDFL14 FOR GCM15F/G.
-C     *                          INPUT WIND FIELDS ARE NOW {UROW,VROW}
-C     *                          INSTEAD OF {U,V}, IN CONJUNCTION WITH
-C     *                          CHANGE TO DEFINE {UROW,VROW} IN THE
-C     *                          PHYSICS DRIVER SUCH THAT POSSIBLY
-C     *                          CONVERT FROM NATIVE REAL TO REAL*8.
-C     *                          ALSO CLEANER AND MORE USER-FRIENDLY.
-C     *                          IN ADDITION, INITIALIZATION TO ZERO
-C     *                          OF {UTENDGW,VTENDGW} REMOVED SINCE NOW
-C     *                          DONE EXPLICITLY IN PHYSICS).
-C     * JUN 27/2006 - M.LAZARE.  UNUSED COSJ REMOVED.
-C     * JUN 19/2006 - M.LAZARE.  COSMETIC: USE VARIABLE INSTEAD OF 
-C     *                          CONSTANT IN INTRINSICS SUCH AS "MAX",
-C     *                          SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                          WITH REAL*8.  
-C     * MAY 22/2006 - M.LAZARE.  NEW VERSION FOR GCM15F, BASED ON GWDFL13:
-C     *                          - WORK ARRAYS ARE NOW LOCAL TO THE
-C     *                            ROUTINE, IE NOT PASSED IN WITH
-C     *                            "WRK" POINTERS.
+C     BACKPORTED CHANGES INCLUDE:
+C           * FEB 10/2015 - M.LAXARE.  New version for gcm18:
+C           *                          - Remove unused GCROW.
+C           * APR 29/2012 - J.SCINOCCA/PREVIOUS VERSION GWDFL16 FOR GCM16/GCM17:
+C           *                          - UNUSED CODE REMOVED.
+C           *                          - TUNING ADJUSTMENTS TO GPHIL AND FCRIT.
+C           *                          - DEPOSIT OUTGOING GWD IN TOP LAYER.
+C           * OCT 02/2007 - M.LAZARE.  PREVIOUS VERSION GWDFL15 FOR GCM15H/I:
+C           *                          "COSMETIC" CHANGE TO PASS IN AND
+C           *                          USE ADVECTIVE TIMESCALE ("ZTMST")
+C           *                          RATHER THAN "DELT", TO WORK FOR BOTH
+C           *                          SPECTRAL MODEL (2.*DELT) OR GEM (DELT).
+C           *                          THUS, "DEUX" CAN BE REMOVED.
+C           * JUN 30/2006 - M.LAZARE.  PREVIOUS VERSION GWDFL14 FOR GCM15F/G.
+C           *                          INPUT WIND FIELDS ARE NOW {UROW,VROW}
+C           *                          INSTEAD OF {U,V}, IN CONJUNCTION WITH
+C           *                          CHANGE TO DEFINE {UROW,VROW} IN THE
+C           *                          PHYSICS DRIVER SUCH THAT POSSIBLY
+C           *                          CONVERT FROM NATIVE REAL TO REAL*8.
+C           *                          ALSO CLEANER AND MORE USER-FRIENDLY.
+C           *                          IN ADDITION, INITIALIZATION TO ZERO
+C           *                          OF {UTENDGW,VTENDGW} REMOVED SINCE NOW
+C           *                          DONE EXPLICITLY IN PHYSICS).
+C           * JUN 27/2006 - M.LAZARE.  UNUSED COSJ REMOVED.
+C           * JUN 19/2006 - M.LAZARE.  COSMETIC: USE VARIABLE INSTEAD OF 
+C           *                          CONSTANT IN INTRINSICS SUCH AS "MAX",
+C           *                          SO THAT CAN COMPILE IN 32-BIT MODE
+C           *                          WITH REAL*8.  
+C           * MAY 22/2006 - M.LAZARE.  NEW VERSION FOR GCM15F, BASED ON GWDFL13:
+C           *                          - WORK ARRAYS ARE NOW LOCAL TO THE
+C           *                            ROUTINE, IE NOT PASSED IN WITH
+C           *                            "WRK" POINTERS.
+
+
+C
+C     * MAR 31/04 - J.SCINOCCA.  - DO ROOF DRAG FOR MAM AS WELL IF IN
+C     *                            SPINUP PERIOD ("IDAMP" PASSED IN
+C     *                            AND USED, WITH QVCRIT ADJUSTED LOWER).
+C     *                          - LOWER GPHIL TO 0.5 FOR MAM RUNS.
+C     * FEB  4/00 - J.SCINOCCA.  PREVIOUS VERSION GWDFL12.
+C     * MAY 17/99 - M. LAZARE/   PREVIOUS VERSION GWDFL11 FOR GCM12.
+C     *             J. SCINOCCA. 
 C
 C NEW VERSION OF GRAVITY WAVE DRAG PARAMETERIZATION.  THIS SCHEME REQUIRES 
 C 6 QUANTITIES WHICH CHARACTERIZE THE SUB-GRID TOPOGRAPHY IN EACH
 C GAUSSIAN GRID CELL.  GIVEN A REPRESENTATION OF THE SUB-GRID TOPOGRAPHIC
-C VARIATIONS IN A GG CELL h(x,y) WE CAN DEFINE:
+C VARIATIONS IN A GG CELL H(X,Y) WE CAN DEFINE:
 C
 C
-C ENV   -  RMS DEVIATIONS  (UNITS m) 
+C ENV   -  RMS DEVIATIONS  (UNITS M) 
 C                
-C             ENV = ( < h(x,y)^2 > )^(1/2) 
+C             ENV = ( < H(X,Y)2 > )^(1/2) 
 C 
 C             WHERE THE ANGLE BRACKETS DENOTE AN AVERAGE OVER THE GG CELL
-C             <F(x,y)> = (1/Lx)*(1/Ly)int{int{ F(x,y) dx}dy} 
+C             <F(X,Y)> = (1/LX)*(1/LY)INT{INT{ F(X,Y) DX}DY} 
 C
-C PSIM  -  DIRECTION OF PRINCIPLE AXIS (MINOR AXIS)
-C                    -PI/2 <= PSIM <= PI/2
+C PSIM_EAST  -  DIRECTION OF PRINCIPLE AXIS (MINOR AXIS) realative to due east
+C                    -PI/2 <= PSIM_EAST <= PI/2
 C
-C             PSIM = (1/2) ARCTAN(M/L), 
+C             PSIM_EAST = (1/2) ARCTAN(M/L), 
 C
-C             WHERE  M = < h_x h_y >, AND, L = (1/2)[ <(h_x)^2> - <(h_y)^2>]
+C             WHERE  M = < H_X H_Y >, AND, L = (1/2)[ <(H_X)2> - <(H_Y)2>]
 C
 C GAM   -  ANISOTROPY (OR ECCENTRICITY OF REPRESENTATIVE ELLIPSE)
 C                      0 <= GAM <= 1.
 C
-C             GAM = ( < (h_y')^2 > / < (h_x')^2 > )^(1/2)
+C             GAM = ( < (H_Y')2 > / < (H_X')2 > )^(1/2)
 C
-C             WHERE (x',y') ARE NEW COORDINATES ROTATED SO THAT
-C             x' POINTS IN ALONG PRINCIPLE DIRECTION (MINOR AXIS)
+C             WHERE (X',Y') ARE NEW COORDINATES ROTATED SO THAT
+C             X' POINTS IN ALONG PRINCIPLE DIRECTION (MINOR AXIS)
 C
-C ALPHA -  FRACTION OF ENV^2 WHICH IS 2D 
+C ALPHA -  FRACTION OF ENV2 WHICH IS 2D 
 C                   0 <= ALPHA <= 1
 C
-C             ALPHA = int{ int{ h(x',y') dy'}^2 dx'}    int{ H(x')^2 dx'}
+C             ALPHA = INT{ INT{ H(X',Y') DY'}2 DX'}    INT{ H(X')2 DX'}
 C                     -----------------------------  =  -----------------
-C                     int{ int{ h(x',y')^2 dy'} dx'}          ENV^2
+C                     INT{ INT{ H(X',Y')2 DY'} DX'}          ENV2
 C
-C          FOR ALPHA NON-ZERO, H(x') REPRESENTS THE PROFILE OF THE 2D RIDGE
+C          FOR ALPHA NON-ZERO, H(X') REPRESENTS THE PROFILE OF THE 2D RIDGE
 C
 C DELTA -  DIRECTION ALONG PRINCIPLE AXIS OF INCREASING SLOPE OF 2D TOPOGRAPHY
 C                   -1 <= DELTA <= 1.
 C
-C             DELTA = int{ H_x'(x') dx'}
+C             DELTA = INT{ H_X'(X') DX'}
 C                     ------------------
-C                     int{|H_x'(x')|dx'}
+C                     INT{|H_X'(X')|DX'}
 C
 C             DELTA =  0 => GG 2D RIDGE IS LOCALIZED IN CELL 
 C                   <= 0 => GG 2D RIDGE PREDOMINANTLY
@@ -89,7 +120,7 @@ C                              UPSLOPE ALONG PRINCIPLE AXIS
 C
 C SIGX  - RMS VALUE OF SLOPE ALONG PRINCIPLE AXIS
 C
-C             SIGX = < (h_x')^2 >^(1/2)
+C             SIGX = < (H_X')2 >^(1/2)
 C
 C
 C THE NEW SCHEME HAS THE FOLLOWING THREE PRINCIPLE COMPONENTS:
@@ -100,16 +131,16 @@ C    WAVES CARRIED BY TWO WAVES WITH AMPLITUDES AND DIRECTIONS THAT ARE
 C    DETERMINED FROM LINEAR THEORY OF FLOW OVER A REPRESENTATIVE ELLIPTICAL
 C    BARRIER (PHILLIPS, 1984).  THE ELLIPTICAL BARRIER WHICH REPRESENTS THE
 C    SUB-GRID TOPOGRAPHY IN EACH GAUSSIAN GRID CELL IS SPECIFIED BY:
-C    ENV, GAM, PSIM, AND SIGX
+C    ENV, GAM, PSIM_EAST, AND SIGX
 C
 C    THE MOMENTUM FLUX CARRIED BY EACH WAVE IS DETERMINED BY PERFORMING
 C    THE AZIMUTHAL INTEGRAL OF THE PRESSURE-DRAG DENSITY OVER THE HALF-SPACE
 C    TO EACH SIDE OF THE WIND DIRECTION.  THE HORIZONTAL MOMENTUM FLUX 
 C    PER UNIT AREA IN EACH WAVE AT THE SURFACE IS GIVEN BY VECTORS OF THE FORM:
 C
-C    (TAUP_x,TAUP_y) = - RHO*N*U*GPHIL*b*(2*ENV)**2*(VDP,VTP)/L**2
+C    (TAUP_X,TAUP_Y) = - RHO*N*U*GPHIL*B*(2*ENV)**2*(VDP,VTP)/L**2
 C
-C    (TAUM_x,TAUM_x) = - RHO*N*U*GPHIL*b*(2*ENV)**2*(VDM,VTM)/L**2
+C    (TAUM_X,TAUM_X) = - RHO*N*U*GPHIL*B*(2*ENV)**2*(VDM,VTM)/L**2
 C
 C     WHERE:
 C            RHO - DENSITY
@@ -118,7 +149,7 @@ C              U - MAGNITUDE OF WIND
 C          GPHIL - (EQ 6.6 PHILLIPS, 1984) IS A CONSTANT WHICH DEPENDS
 C                   ON MOUNTAIN SHARPNESS. 
 C                  IT HAS A VALUE IN THE RANGE 1<= GPHIL <=2.
-C              b - MAJOR AXIS LENGTH OF REPRESENTATIVE ELLIPSE
+C              B - MAJOR AXIS LENGTH OF REPRESENTATIVE ELLIPSE
 C          2*ENV - EFFECTIVE HEIGHT OF TOPOGRAPHY
 C      (VDP,VTP) 
 C      (VDM,VTM) - VECTORS REPRESENTING THE AZIMUTHAL INTEGRAL
@@ -133,14 +164,14 @@ C                  IS ALSO OBTAINED FROM THE LOOK_UP TABLE AND IS
 C                  DERIVED FROM SYMMETRY.
 C           L**2 - AREA OF GAUSSIAN GRID BOX
 C
-C    THE ABOVE FORMULAS FOR (TAUP_x,TAUP_y) AND (TAUM_x,TAUM_x) must be
-C    MULTIPLIED BY L**2/4ab - THE NUMBER OF ELLIPSES IN THE GG CELL.
+C    THE ABOVE FORMULAS FOR (TAUP_X,TAUP_Y) AND (TAUM_X,TAUM_X) MUST BE
+C    MULTIPLIED BY L**2/4AB - THE NUMBER OF ELLIPSES IN THE GG CELL.
 C    THIS IS AS IN LOTT AND MILLER (1997).  THIS ALSO REDUCES THE STRESS
-C    FOR THE CASE OF b>>L (ie 2D RIDGE).  THIS REQUIRES THE EVALUATION OF
-C    1/4a FOR THE NORMALIZATION OF (TAUP_x,TAUP_y) AND (TAUM_x,TAUM_x).
-C    WE TAKE a ~ ENV/SIGX
+C    FOR THE CASE OF B>>L (IE 2D RIDGE).  THIS REQUIRES THE EVALUATION OF
+C    1/4A FOR THE NORMALIZATION OF (TAUP_X,TAUP_Y) AND (TAUM_X,TAUM_X).
+C    WE TAKE A ~ ENV/SIGX
 C
-C    GIVEN (TAUP_x,TAUP_y) AND (TAUM_x,TAUM_x), WE DERIVE TWO MONOCHROMATIC
+C    GIVEN (TAUP_X,TAUP_Y) AND (TAUM_X,TAUM_X), WE DERIVE TWO MONOCHROMATIC
 C    WAVES IN THE SAME DIRECTIONS THAT CARRY THE SAME MOMENTUM FLUX.
 C    GIVEN THESE, WE CAN PROPAGATE THEM UPWARDS IN THE SAME MANNER DESCRIBED
 C    BY THE OLD SCHEME.  FOR THE CASE WHEN THE TWO WAVES POINT IN THE
@@ -154,11 +185,11 @@ C    THE FORM OF THE TWO MONOCHROMATIC WAVES ARE:
 C
 C    (TAUP_X,TAUP_Y) = -(MUP/2)*RHO*N*UP*(HP)**2*(XP,YP)
 C
-C    (TAUM_x,TAUM_x) = -(MUM/2)*RHO*N*UM*(HM)**2*(XM,YM)
+C    (TAUM_X,TAUM_X) = -(MUM/2)*RHO*N*UM*(HM)**2*(XM,YM)
 C
 C    WHERE:
 C
-C    (XP,YP),(XM,YM) - unit vectors in (VDP,VTP) AND (VDM,VTM) DIRECTIONS RESP.
+C    (XP,YP),(XM,YM) - UNIT VECTORS IN (VDP,VTP) AND (VDM,VTM) DIRECTIONS RESP.
 C        UP = INNER PRODUCT OF LAUNCH WIND (U,V) AND (XP,YP)
 C        UM = INNER PRODUCT OF LAUNCH WIND (U,V) AND (XM,YM)
 C
@@ -168,8 +199,8 @@ C        N*HP/UP = FR,       N*HM/UM=FR
 C
 C    RESULTING IN:
 C
-C    MUP/2 = (GPHIL/4a)*|(VDP,VTP)|/COS(THP)**3
-C    MUM/2 = (GPHIL/4a)*|(VDM,VTM)|/COS(THM)**3
+C    MUP/2 = (GPHIL/4A)*|(VDP,VTP)|/COS(THP)**3
+C    MUM/2 = (GPHIL/4A)*|(VDM,VTM)|/COS(THM)**3
 C       HP = H*COS(THP)
 C       HM = H*COS(THM)
 C
@@ -181,20 +212,20 @@ C      H - LAUNCH HEIGHT OF TOPOG
 C                  
 C
 C 2) LOW-LEVEL BLOCKING DRAG ASSOCIATED WITH SUB-GRID TOPOGRAPHIC BARRIER.  
-C    THIS PARAMETERIZATION REQUIRES ENV, GAM, PSIM, ALPHA, DELTA and SIGX. 
+C    THIS PARAMETERIZATION REQUIRES ENV, GAM, PSIM_EAST, ALPHA, DELTA AND SIGX. 
 C    THE SURFACE STRESS OF THE LOW-LEVEL BLOCKING IS EVALUATED AS FORM DRAG:
 C
-C               - 0.5*RHO*CDBLK*HBEFF*U*|U| *(b/L^2)*(L^2/4ab)
+C               - 0.5*RHO*CDBLK*HBEFF*U*|U| *(B/L2)*(L2/4AB)
 C
 C    WHERE RHO   - DENSITY
 C          CDBLK - DRAG COEFFICIENT O(1)
 C          HBEFF - HEIGHT OF BLOCKING (AT MOST HBEFF = 2*ENV - FCRIT*UAV/NAV)
 C          U     - MAGNITUDE OF WIND 
-C          a,b   - MAJOR,MINOR AXIS OF ELLIPSE 
-C          L^2   - AREA OF GAUSSIAN GRID CELL
-C          L^2/4ab - NUMBER OF ELLIPSES IN GG BOX
-C                    NOTE: a ~ ENV/SIGX  SO THAT NORMALIZATION FACTOR
-C                    (b/L^2)*(L^2/4ab) = 1/4a ~ 0.25*SIGX/ENV
+C          A,B   - MAJOR,MINOR AXIS OF ELLIPSE 
+C          L2   - AREA OF GAUSSIAN GRID CELL
+C          L2/4AB - NUMBER OF ELLIPSES IN GG BOX
+C                    NOTE: A ~ ENV/SIGX  SO THAT NORMALIZATION FACTOR
+C                    (B/L2)*(L2/4AB) = 1/4A ~ 0.25*SIGX/ENV
 C
 C    THIS DRAG WILL IS APPLIED IN THREE STEPS:
 C    1) THE COMPONENT IF THE FLOW ALONG THE PRINCIPLE AXIS (IE NORMAL
@@ -245,7 +276,7 @@ C                           THIS IS OLD WAY OF DOING GWD (NOT TESTED)
 C             IWFLG >= 0 => MOMENTUM FLUX DETERMINED BY FLOW OVER
 C                           ELLIPSE WHICH IS REPRESENTATIVE OF SUB-GRID
 C                           TOPOGRAPHY.  ELLIPSE SPECIFIED BY GAM,ENV
-C                           PSIM
+C                           PSIM_EAST
 C             =-1 => 1 WAVE COUNTERFLOW DIRECTION
 C             = 0 => 1 WAVE COUNTERFLOW DIRECTION
 C             = 1 => 1 WAVE, DIRECTION DETERMINED BY ORIENTATION OF
@@ -273,7 +304,7 @@ C   DISCONTINUITY WHERE DRAG SWITCHES ON IN THE VERTICAL.  THIS ALSO
 C   ALLOWS US NOT TO USE THE IMPLICIT SCHEME IN THE DEPOSITION.
 C - THE EFFICIENCY FACTOR TAUFAC IS ONLY USED WHEN THE OPTION IWFLG=-1 IS
 C   USED.  OTHERWISE, THE NEW FACTOR OUT FRONT OF THE DRAG IS:
-C                   (L**2/4ab) * (b*GPHIL/L**2) = GPHIL/4a ~ GPHIL*0.25*SIGX/ENV
+C                   (L**2/4AB) * (B*GPHIL/L**2) = GPHIL/4A ~ GPHIL*0.25*SIGX/ENV
 C
 C       WHERE GPHIL (EQ 6.6 PHILLIPS, 1984) IS A CONSTANT WHICH DEPENDS
 C             ON MOUNTAIN SHARPNESS IT HAS A VALUE IN THE RANGE 1<= GPHIL <=2.
@@ -292,63 +323,72 @@ C   THE REYNOLDS STRESS IS ALLOWED TO THEN BEGIN CHANGING VALUE ON THE NEXT
 C   HIGHEST MODEL LEVEL (ALTHOUGH THE 3-POINT VERTICAL SMOOTHER LOWERS THE
 C   TURN-ON OF THE DRAG BY ONE LEVEL).
 
-      IMPLICIT REAL   (A-H,O-Z),
+      IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
       PARAMETER(IWFLG=2,IBFLG=1,IDFLG=1)
   
 C     * I/O ARRAYS PASSED FROM MAIN.
   
-      REAL     UROW(ILG,ILEV),      VROW(ILG,ILEV), 
-     1          TSG(ILG,ILEV),      TSGB(ILG,ILEV), 
-     2          SGJ(ILG,ILEV),      SGBJ(ILG,ILEV),
-     3         DSGJ(ILG,ILEV)
-      REAL       PRESSG(ILG)
+      REAL   UROW(ILG,ILEV),        VROW(ILG,ILEV),      TSG(ILG,ILEV),
+     1       TSGB(ILG,ILEV),        SGJ(ILG,ILEV),   
+     2       SGBJ(ILG,ILEV),      DSGJ(ILG,ILEV),   PRESSG(ILG)
+
+
+      REAL FTOX(ILG,ILEV),FTOY(ILG,ILEV)
+      REAL TDOX(ILG,ILEV),TDOY(ILG,ILEV)
+
+c     keep these as work arrays.  If we want to output them later 
+c     they can be added to the call with pack and row arrays for output
+      REAL TNDP_X(ILG,ILEV),TNDP_Y(ILG,ILEV)
+      REAL TNDM_X(ILG,ILEV),TNDM_Y(ILG,ILEV)
+      REAL TAUP_X(ILG,ILEV),TAUP_Y(ILG,ILEV)
+      REAL TAUM_X(ILG,ILEV),TAUM_Y(ILG,ILEV)
+
+         
 
 C     * ARRAYS WHICH SPECIFY SUB-GRID SCALE TOPOGRAPHY
 
 C     ENV  - SUB-GRID STANDARD DEVIATION FIELD
 C     GAM  - ASPECT RATIO OF REPRESENTATIVE ELLIPSE 0<= GAM <=1
-C     PSIM - ANGLE THAT MINOR AXIS IS ROTATED FROM X AXIS
-C            (IE DUE EAST) -PI/2<= PSIM <= PI/2
+C     PSIM_EAST - ANGLE THAT MINOR AXIS IS ROTATED FROM X AXIS
+C            (IE DUE EAST) -PI/2<= PSIM_EAST <= PI/2
 C     ALPHA - FRACTION OF ENV**2 THAT IS ASSOCIATED WITH 2D RIDGE
-C             WHICH IS NORMAL TO PSIM DIRECTION 0<= ALPHA <=1
+C             WHICH IS NORMAL TO PSIM_EAST DIRECTION 0<= ALPHA <=1
 C     DELTA - NORMALIZED NET SLOPE OF 2D RIDGE  -1 <= DELTA <= 1
 C     SIGX - RMS SLOPE ALONG PRINCIPLE AXIS
 
-      REAL   ENV(ILG),GAM(ILG),PSIM(ILG),ALPHA(ILG),DELTA(ILG),
-     1       SIGX(ILG)
+      REAL ENV(ILG),GAM(ILG),PSIM(ILG),ALPHA(ILG),DELTA(ILG),
+     1     SIGX(ILG),PSIM_EAST(ILG)
+      REAL PHIE(ILG)
 
-      REAL       UTENDGW(ILG,ILEV),  VTENDGW(ILG,ILEV),
-     1           UTENDDW(ILG,ILEV),  VTENDDW(ILG,ILEV),
-     2          UTENDLLB(ILG,ILEV), VTENDLLB(ILG,ILEV)
+      REAL     UTENDGW(ILG,ILEV),  VTENDGW(ILG,ILEV),
+     1         UTENDDW(ILG,ILEV),  VTENDDW(ILG,ILEV),
+     2        UTENDLLB(ILG,ILEV), VTENDLLB(ILG,ILEV),
+     3            UM(ILG,ILEV),     VM(ILG,ILEV)
 
-C     * ARRAYS TO CALCULATE COMPONENT TENDENCIES (ONLY USED IF
+
+C     * WORK ARRAYS TO CALCULATE COMPONENT TENDENCIES (ONLY USED IF
 C     * IFIZGWD=1).
 
-      REAL   UGROW(ILG,ILEV),   VGROW(ILG,ILEV),
-     1       USROW(ILG,ILEV),   VSROW(ILG,ILEV)
-C
-C     * INTERNAL WORK ARRAYS:
-C
+      REAL UGROW(ILG,ILEV),   VGROW(ILG,ILEV),
+     1     USROW(ILG,ILEV),   VSROW(ILG,ILEV)
 
-C     * INITIAL WIND PROFILES USED IN SUBSEQUENT CALCULATIONS
-C     * BEFORE {UROW,VROW} GET UPDATED.
 
-      REAL    U(ILG,ILEV),     V(ILG,ILEV)
+C     * WORK ARRAYS PASSED IN FROM MAIN
 
 C     * VERTICAL ELEVATION ARRAYS
 
-      REAL   PB(ILG,ILEV),    ZB(ILG,ILEV)
-      REAL   ZM(ILG,ILEV) 
-      REAL    P(ILG,ILEV),   GOPS(ILG) 
+      REAL PB(ILG,ILEV),    ZB(ILG,ILEV)
+      REAL ZM(ILG,ILEV) 
+      REAL  P(ILG,ILEV),   GOPS(ILG) 
 
 C     * ARRAYS USED FOR GENERAL TWO-WAVE SPECTRUM
 
-      REAL   UVDP(ILG),  UVDM(ILG),  UVTP(ILG),  UVTM(ILG)
-      REAL     KP(ILG),    KM(ILG),  HPSQ(ILG),  HMSQ(ILG)
-      REAL   PHI,PSI,PIH,PWLO,PWHI,GWLO,GWHI
-      REAL   TAUP(ILG,ILEV),TAUM(ILG,ILEV),WRK1(ILG)
+      REAL UVDP(ILG),  UVDM(ILG),  UVTP(ILG),  UVTM(ILG)
+      REAL   KP(ILG),    KM(ILG),  HPSQ(ILG),  HMSQ(ILG)
+      REAL PHI,PSI,PIH,PWLO,PWHI,GWLO,GWHI
+      REAL TAUP(ILG,ILEV),TAUM(ILG,ILEV),WRK1(ILG)
 
 C     * UPSI - COMPONENT OF (UAV,VAV) WIND ALONG PRINCIPLE AXIS
 C     * TAUW - STRESS DUE TO LOW-LEVEL WAVEBREAKING
@@ -356,7 +396,7 @@ C     * TAUB - STRESS DUE TO LOW-LEVEL BLOCKING
 C     * THIS STRESS IS MADE TO GO TO ZERO AT 3/4 OF A HYDROSTATIC
 C     *  VERTICAL WAVELENGTH, WHICH OCCURS AT LEVEL IZW IN THE MODEL
 
-      REAL   UPSI(ILG),TAUW(ILG,ILEV),TAUB(ILG,ILEV)
+      REAL UPSI(ILG),VPSI(ILG),TAUW(ILG,ILEV),TAUB(ILG,ILEV)
       
 C     * ARRAYS TO DETERMINE NONDIMENSIONAL MOUNTAIN HEIGHT
 C     * EQUAL TO NOUAV*HWAV
@@ -372,25 +412,27 @@ C     * HWAV  - THAT PORTION OF SD2 THAT LAUNCHES WAVES
 C     * HBLK  - THAT PORTION OF SD2 (SD2-HWAV) THAT LIES BELOW LAUNCHING
 C     *         LEVEL.  USEFUL FOR BLOCKING. 
 
-      REAL   NOUAV(ILG),NAV(ILG),UAV(ILG),VAV(ILG),RAV(ILG),SD2(ILG),
-     1       HWAV(ILG),HBLK(ILG)
+      REAL NOUAV(ILG),NAV(ILG),UAV(ILG),VAV(ILG),RAV(ILG),SD2(ILG),
+     1     HWAV(ILG),HBLK(ILG)
 
       INTEGER IZT(ILG),IZB(ILG)
 
 C     * FLAG DRAG(IL)=1. FOR GWD SCHEME ACTIVE AT LONGITUDE IL AND
 C      *     DRAG(IL)=-1.  FOR GWD SCHEME NOT ACTIVE AT LONGITUDE IL
 
-      REAL   DRAG(ILG)
+      REAL DRAG(ILG)
   
 C     * LOGICAL SWITCHES TO CONTROL ROOF DRAG AND ENVELOP GW DRAG.
   
       LOGICAL DAMPFAC, ENVELOP
 
-C     * OTHER WORK ARRAYS.
+C     * WORK ARRAYS (ALSO PASSED FROM MAIN).
   
-      REAL   BVFREQ(ILG,ILEV),  
-     1       UB(ILG),           VB(ILG),
-     2      AMPBSQ(ILG),   HITESQ(ILG),DENFACP(ILG),UMAV(ILG)
+      REAL BVFREQ(ILG,ILEV),  
+     1     UB(ILG),           VB(ILG),
+     2    AMPBSQ(ILG),   HITESQ(ILG),DENFACP(ILG),UMAV(ILG)
+
+      REAL PSIM_SUM(ILG)
 
 C     * LOOK-UP TABLES DP AND TP
 
@@ -415,17 +457,23 @@ C     * EXTRA WORK ARRAYS USED FOR OPTIMIZATION
 C       IZW,UDU,UDV,TV1,TV2,TV3,TV4,TV5,TV6,TF1
 
       INTEGER IZW(ILG)
-      REAL   TV1(ILG),TV2(ILG),TV3(ILG),TV4(ILG),TV5(ILG),TV6(ILG)
-      REAL   TF1(ILG,ILEV)
-      REAL   UDU(ILG),UDV(ILG)
+      REAL TV1(ILG),TV2(ILG),TV3(ILG),TV4(ILG),TV5(ILG),TV6(ILG)
+      REAL TF1(ILG,ILEV)
+      REAL UDU(ILG),UDV(ILG)
 C
-      REAL   UMEAN(ILG,ILEV), VMEAN(ILG,ILEV)
-      REAL   DZAV(ILG,ILEV)
-      REAL   USUM(ILEV), VSUM(ILEV), DSUM(ILEV)
-      REAL   UTSPNG(ILG,ILEV), VTSPNG(ILG,ILEV)
-      REAL   UNOTND(ILG,ILEV),VNOTND(ILG,ILEV)
+      REAL UMEAN(ILG,ILEV), VMEAN(ILG,ILEV)
+      REAL DZAV(ILG,ILEV)
+      REAL USUM(ILEV), VSUM(ILEV), DSUM(ILEV)
+      REAL UTSPNG(ILG,ILEV), VTSPNG(ILG,ILEV)
+      REAL UNOTND(ILG,ILEV),VNOTND(ILG,ILEV)
 C
       LOGICAL LMAM  
+
+C     WORK ARRAYS FOR WINDS ON BASE LEVELS
+      REAL U(ILG,ILEV),V(ILG,ILEV),BVM(ILG,ILEV)
+
+      REAL CPSIM(ILG),SPSIM(ILG)
+
 
 C     * CONSTANTS VALUES DEFINED IN DATA STATEMENT ARE :  
   
@@ -433,26 +481,51 @@ C     * VMIN     = MIMINUM WIND IN THE DIRECTION OF REFERENCE LEVEL
 C     *            WIND BEFORE WE CONSIDER BREAKING TO HAVE OCCURRED.
 C     * DMPSCAL  = DAMPING TIME FOR GW DRAG IN SECONDS. 
 C     * TAUFAC   = 1/(LENGTH SCALE).
-C     * HMIN     = MIMINUM ENVELOPE HEIGHT REQUIRED TO PRODUCE GW DRAG. 
+C     * HMIN     = MIMINUM ENVELOPE HEIGHT REQUIRED TO PRODUCE GW RAG. 
 C     * V0       = VALUE OF WIND THAT APPROXIMATES ZERO.
-C     * RADEA    = RADIUS OF EARTH (m)
+C     * RADEA    = RADIUS OF EARTH (M)
 C     * GPHIL    = MOUNTAIN SHARPNESS NUMBER
 C     * CDBLK    = DRAG COEFFICIENT FOR LOW-LEVEL BLOCKING
   
       DATA    VMIN  /    2.0 /, V0       / 1.E-10 /, 
      1        TAUFAC/ 1.0E-5 /, HMIN     /   3.0 /,
-     2        ZERO  /    0.0 /, UN       /    1.0 /, 
+     2        ZERO  /    0.0 /, UN       /    1.0 /,
      3        GRAV  /9.80616 /, DMPSCAL  / 6.5E+6 /, RADEA /6.37E+6/,
-     4        GPHIL /1.0/, CDBLK2D /1.0/, CDBLK3D /0.5/, ENHANCE /3.0/
+     4        GPHIL /1.0/, CDBLK2D /1.0/, CDBLK3D /0.5/, 
+     5        ENHANCE /3.0/
 C
       DATA    BVFMIN /1.E-10/
 C-----------------------------------------------------------------------
+
+
+C     MC FOR OGW -> FOR CONSERVATION MAKE IMCONS=1 OTHERWISE IMCONS=0
+      IMCONS=1
+      OMEGA2=2.*7.2722E-5
+
+      PIH=PI/2
+
+C     ORIENTATION OF ELLIPSE RELATIVE TO DUE EAST, PSIM_EAST, AND ANGLE OF 
+C     DUE EAST RELATIVE TO THE LOCAL ZONAL DIRECTION, PHIE, USED TO SET THE
+C     THE ORIENTATION ANGLE OF THE ELLIPSE RELATIVE TO THE LOCAL ZONAL DIRECTION
+      PSIM_SUM=PSIM_EAST+PHIE
+      DO IL=IL1,IL2
+         IF(PSIM_SUM(IL).GT.PIH) THEN
+            PSIM(IL)=PSIM_SUM(IL)-PI
+         ELSEIF(PSIM_SUM(IL).LT.-PIH) THEN
+            PSIM(IL)=PSIM_SUM(IL)+PI
+         ELSE
+            PSIM(IL)=PSIM_SUM(IL)
+         ENDIF
+      ENDDO
+
+      
+
 C     * CHOOSE TUNING CONSTANTS BASED ON RESOLUTION BEING RUN:
 C     * ITUNE=1 => T47  ;   ITUNE=2 => T63
 C     * QVCRIT SET TO LOW VALUE IN SPINUP PERIOD FOR MAM RUNS (IDAMP=1).
 C
       IF(IDAMP.EQ.1)    THEN
-        QVCRIT=70.
+        QVCRIT=50.
       ELSE
         IF(ITUNE.EQ.1)    THEN
           QVCRIT=100.
@@ -461,19 +534,45 @@ C
         ENDIF
       ENDIF
 C
+
+
+C
+C     * OVERRIDE GCM13 SETTING OF GPHIL FOR MAM RUNS
+C
+      IF(LMAM) GPHIL=1.0
+C
       ILEVM = ILEV - 1
-      PIH=PI/2
       DPG=DPSI*DGAM
       GRSQ=GRAV**2
 C
-      FCRIT=0.22 
+      FCRIT=0.22
+C     FCRIT=0.375
       FCSQ=FCRIT**2
       BRKLEV=3*PIH
+
+
+C     GET U,V ON MOMENTUM BASE LEVELS
+
+      DO 55 L=1,ILEV-1  
+        DO 50 I=IL1,IL2                                        
+           FCT1=LOG(SGJ (I,L)/SGBJ(I,L))
+           FCT2=LOG(SGBJ(I,L)/SGJ(I,L+1))
+           FCT3=1./LOG(SGJ (I,L)/SGJ(I,L+1))
+           U(I,L) = (UROW(I,L+1)*FCT1+UROW(I,L)*FCT2)*FCT3
+           V(I,L) = (VROW(I,L+1)*FCT1+VROW(I,L)*FCT2)*FCT3
+ 50     CONTINUE
+ 55   CONTINUE                                              
+      DO 60 I=IL1,IL2
+         U(I,ILEV)=U(I,ILEV-1)
+         V(I,ILEV)=V(I,ILEV-1)
+ 60   CONTINUE
+
+
 
 C
 C     * TEST FOR APPLICATION OF GWD SCHEME 
 C     * DRAG REFERENCES THE POINTS WHERE GW CALCULATIONS WILL BE DONE,
-C     * THAT IS (A- remove test for OVER LAND ie gc=-1), B- IF WE
+C     * THAT IS (A- REMOVE TEST FOR OVER LAND IE GC=-1), B- IF WE
 C     * ASK FOR IT AND C- IF ENVELOPE HEIGHT >= HMIN )
 C     * DRAG=1. FOR POINTS THAT SATISFY THE ABOVE, ELSE DRAG=-1.
 C
@@ -496,19 +595,20 @@ C
   110   CONTINUE
       ENDIF
 
+
 C
 C     * INITIALIZE NECESSARY ARRAYS.
 C
 
-      DO 120 L=1,ILEV
-      DO 120 I=IL1,IL2
-        UTENDDW(I,L)  = ZERO
-        VTENDDW(I,L)  = ZERO
-        UTENDLLB(I,L) = ZERO
-        VTENDLLB(I,L) = ZERO
-        U       (I,L) = UROW(I,L)
-        V       (I,L) = VROW(I,L)
-  120 CONTINUE
+      UTENDGW = ZERO
+      VTENDGW = ZERO
+      UTENDDW = ZERO
+      VTENDDW = ZERO
+      UTENDLLB = ZERO
+      VTENDLLB = ZERO
+      UM = UROW
+      VM = VROW
+
 
       IF (LENGW.EQ.0)                                        GO TO 500
 
@@ -529,13 +629,24 @@ C
 
       ROG=RGAS/GRAV
       DO 150 IL=IL1,IL2
-        ZB(IL,ILEV) = ROG*TSG(IL,ILEV)*LOG(PRESSG(IL)/PB(IL,ILEV))
+       ZB(IL,ILEV) = 0.
   150 CONTINUE
 
       DO 160 L=ILEVM,1,-1
       DO 160 IL=IL1,IL2
-        ZB(IL,L) = ZB(IL,L+1) + ROG*TSG(IL,L)*LOG(PB(IL,L+1)/PB(IL,L))
+       ZB(IL,L) = ZB(IL,L+1)+ ROG*TSG(IL,L+1)*LOG(PB(IL,L+1)/PB(IL,L))
   160 CONTINUE
+
+C     GET MID-LEVEL HEIGHTS
+      DO 162 IL=IL1,IL2                                               
+        ZM(IL,ILEV) = ROG*TSGB(IL,ILEV)*LOG(PRESSG(IL)/P(IL,ILEV))    
+ 162  CONTINUE                                                        
+                                                                      
+      DO 165 L=ILEVM,1,-1                                             
+      DO 165 IL=IL1,IL2                                               
+        ZM(IL,L) = ZM(IL,L+1) + ROG*TSGB(IL,L)*LOG(P(IL,L+1)/P(IL,L))
+ 165  CONTINUE                                                        
+      
 
 C
 C     * GET LEVEL INDEX OF BASE (IZT) JUST BELOW SD2
@@ -545,11 +656,12 @@ C
 
       DO 170 L=ILEV-2,2,-1
       DO 170 IL=IL1,IL2
-        IF(DRAG(IL).GT.0..AND.ZB(IL,L).LT.SD2(IL)) THEN
+        IF(DRAG(IL).GT.0..AND.ZM(IL,L+1).LT.SD2(IL)) THEN
            IZT(IL)=L
         ENDIF
   170 CONTINUE
          
+
 
 C      
 C     * CALCULATE  B V FREQUENCY 
@@ -561,48 +673,78 @@ C
           DTDS=-SGJ(I,L)/TSG(I,L)*(TSGB(I,L)-TSGB(I,L-1))/DSGJ(I,L)
      1          +RGOCP
           BVFREQ(I,L)=MAX(GRSQ*(DTDS/(RGAS*TSG(I,L))),BVFMIN)
-          BVFREQ(I,L)=SQRT(BVFREQ(I,L))
-C         ZM(I,L)=BVFREQ(I,L)
+          BVM(I,L)=SQRT(BVFREQ(I,L))
         ENDIF
   180 CONTINUE
       DO 190 I=IL1,IL2
         IF(DRAG(I).GT.0.) THEN
-          BVFREQ(I,1)=BVFREQ(I,2)
-C         ZM(I,1)=BVFREQ(I,2)
+          BVM(I,1)=BVM(I,2)
         ENDIF
   190 CONTINUE
+
+
+
+C     GET BVFREQ ON MOMENTUM BASE LEVELS
+
+      DO 193 L=1,ILEV-1  
+        DO 192 I=IL1,IL2                                        
+           IF(DRAG(I).GT.0.) THEN
+              FCT1=LOG(SGJ (I,L)/SGBJ(I,L))
+              FCT2=LOG(SGBJ(I,L)/SGJ(I,L+1))
+              FCT3=1./LOG(SGJ (I,L)/SGJ(I,L+1))
+              BVFREQ(I,L) = (BVM(I,L+1)*FCT1+BVM(I,L)*FCT2)*FCT3
+           ENDIF
+ 192    CONTINUE
+ 193  CONTINUE                                              
+      DO 195 I=IL1,IL2
+         IF(DRAG(I).GT.0.) THEN
+            BVFREQ(I,ILEV)=BVFREQ(I,ILEV-1)
+         ENDIF
+ 195  CONTINUE
 
       DO 200 L=2,ILEV
       DO 200 I=IL1,IL2
         IF(DRAG(I).GT.0.) THEN
-          RATIO=5.*LOG(SGJ(I,L)/SGJ(I,L-1))
-          BVFREQ(I,L) = (BVFREQ(I,L-1) + RATIO*BVFREQ(I,L))
+         RATIO=5.*LOG(SGBJ(I,L)/SGBJ(I,L-1))
+         BVFREQ(I,L) = (BVFREQ(I,L-1) + RATIO*BVFREQ(I,L))
      1                   /(1.+RATIO)
         ENDIF
   200 CONTINUE
+
+
+
+      DO 202 L=2,ILEV                                         
+      DO 202 I=IL1,IL2                                        
+        IF(DRAG(I).GT.0.) THEN                                
+          RATIO=5.*LOG(SGJ(I,L)/SGJ(I,L-1))                   
+          BVM(I,L) = (BVM(I,L-1) + RATIO*BVM(I,L))   
+     1                   /(1.+RATIO)                          
+        ENDIF                                                 
+ 202  CONTINUE                                                
 
 C
 C     * EVALUATE AVERAGES UP TO HEIGHT SD2
 C
       DO 205 IL=IL1,IL2
         IF(DRAG(IL).GT.0.) THEN
-          UAV(IL)=0.
-          VAV(IL)=0.
-          NAV(IL)=0.
-          RAV(IL)=0.
-          TV1(IL)=0.
+           DZ=ZM(IL,ILEV)                  
+           TV1(IL)=DZ                           
+           UAV(IL)=DZ*U(IL,ILEV)                   
+           VAV(IL)=DZ*V(IL,ILEV)                   
+           NAV(IL)=DZ*BVFREQ(IL,ILEV)              
+           RAV(IL)=DZ*PB(IL,ILEV)/(RGAS*TSGB(IL,ILEV))
         ENDIF
   205 CONTINUE
 
-      DO 210 L=ILEV,2,-1
+      DO 210 L=ILEV-1,2,-1
       DO 210 IL=IL1,IL2
         IF(DRAG(IL).GT.0..AND.L.GE.IZT(IL)) THEN
-          DZ=ZB(IL,L-1)-ZB(IL,L)
+          DZ=ZM(IL,L)-ZM(IL,L+1)
           TV1(IL)=TV1(IL)+DZ
           UAV(IL)=UAV(IL)+DZ*U(IL,L)
           VAV(IL)=VAV(IL)+DZ*V(IL,L)
           NAV(IL)=NAV(IL)+DZ*BVFREQ(IL,L)
-          RAV(IL)=RAV(IL)+DZ*P(IL,L)/(RGAS*TSG(IL,L))
+          RAV(IL)=RAV(IL)+DZ*PB(IL,L)/(RGAS*TSGB(IL,L))
         ENDIF
   210 CONTINUE
 
@@ -616,7 +758,6 @@ C
           NOUAV(IL)=NAV(IL)/SQRT(UAV(IL)**2+VAV(IL)**2)
         ENDIF
   215 CONTINUE
-
 
 
 C      
@@ -636,6 +777,7 @@ C
         ENDIF
   220 CONTINUE
 
+
       IF (LENGW.EQ.0)                                        GO TO 500
 
 C
@@ -649,10 +791,12 @@ C
       DO 230 L=ILEV-2,2,-1 
       DO 230 IL=IL1,IL2
         IF(DRAG(IL).GT.0..AND.
-     1     ZB(IL,L).LT.HBLK(IL)) THEN
+     1     ZM(IL,L+1).LT.HBLK(IL)) THEN
            IZB(IL)=L-1
         ENDIF
  230  CONTINUE
+
+
 
 C
 C     * GET UNIT VECTOR IN DIRECTION OF (UAV,VAV)
@@ -673,6 +817,9 @@ C
           UB(IL)=UAV(IL)/UMAG
           VB(IL)=VAV(IL)/UMAG
           PHI=ATAN2(VB(IL),UB(IL))
+          CPSIM(IL)=COS(PSIM(IL))
+          SPSIM(IL)=SIN(PSIM(IL))
+
 
 C         
 C     * ANGLE OF WIND FROM X-AXIS PHI, AND
@@ -801,6 +948,9 @@ C
   250 CONTINUE
 
 
+
+
+
 C
 C     * FROM HERE ON WE TREAT ONLY SINGLE WAVE MOMENTUM FLUXES
 C     * DETERMINE PROFILES OF (NEGATIVE) MOMENTUM FLUX FOR EACH WAVE 
@@ -825,32 +975,25 @@ C
             TF1(IL,L)=TV1(IL)
           ELSE
             UMAG=MAX(U(IL,L)*UVDP(IL)+V(IL,L)*UVTP(IL),V0)
-            BFAC=UMAG*BVFREQ(IL,L)*P(IL,L)/(RGAS*TSG(IL,L))
+            BFAC=UMAG*BVFREQ(IL,L)*PB(IL,L)/(RGAS*TSGB(IL,L))
             HSQMAX=FCSQ*(UMAG/BVFREQ(IL,L))**2
             RATIO=AMPBSQ(IL)/BFAC
             HSQ=MIN(RATIO*HITESQ(IL),HSQMAX)
             HITESQ(IL)=HSQ
             AMPBSQ(IL)=BFAC
             TF1(IL,L)=KP(IL)*GOPS(IL)*BFAC*HSQ
-          ENDIF
+         ENDIF
         ENDIF
   270 CONTINUE
 
-      DO 280 IL=IL1,IL2
-        IF(DRAG(IL).GT.0.) THEN
-          TAUP(IL,1)=TF1(IL,1)
-          TAUP(IL,ILEV)=TF1(IL,ILEV)
-          TAUP(IL,ILEV-1)=TF1(IL,ILEV-1)
-        ENDIF
-  280 CONTINUE 
-
-
-      DO 300 L=2,ILEV-2
-      DO 300 IL=IL1,IL2
-        IF(DRAG(IL).GT.0.) THEN
-          TAUP(IL,L)=(.25*TF1(IL,L-1)+.5*TF1(IL,L)+.25*TF1(IL,L+1))
-        ENDIF
+      DO 300 L=1,ILEV                                           
+      DO 300 IL=IL1,IL2                                            
+        IF(DRAG(IL).GT.0.) THEN                                    
+          TAUP(IL,L)=TF1(IL,L)
+        ENDIF                                                      
   300 CONTINUE
+           
+ 745  FORMAT(I4,3E24.17)
 
 C
 C     * IF TWO-WAVE SCHEME THEN DETERMINE STRESS FOR SECOND WAVE
@@ -874,7 +1017,7 @@ C
               TF1(IL,L)=TV1(IL)
             ELSE
               UMAG=MAX(U(IL,L)*UVDM(IL)+V(IL,L)*UVTM(IL),V0)
-              BFAC=UMAG*BVFREQ(IL,L)*P(IL,L)/(RGAS*TSG(IL,L))
+              BFAC=UMAG*BVFREQ(IL,L)*PB(IL,L)/(RGAS*TSGB(IL,L))
               HSQMAX=FCSQ*(UMAG/BVFREQ(IL,L))**2
               RATIO=AMPBSQ(IL)/BFAC
               HSQ=MIN(RATIO*HITESQ(IL),HSQMAX)
@@ -885,71 +1028,94 @@ C
           ENDIF
   320   CONTINUE
 
-        DO 330 IL=IL1,IL2
-          IF(DRAG(IL).GT.0.) THEN
-            TAUM(IL,1)=TF1(IL,1)
-            TAUM(IL,ILEV)=TF1(IL,ILEV)
-           TAUM(IL,ILEV-1)=TF1(IL,ILEV-1)
-          ENDIF
-  330   CONTINUE 
-
-
-        DO 350 L=2,ILEV-2
-        DO 350 IL=IL1,IL2
-          IF(DRAG(IL).GT.0.) THEN
-            TAUM(IL,L)=(.25*TF1(IL,L-1)+.5*TF1(IL,L)+.25*TF1(IL,L+1))
-          ENDIF
-  350   CONTINUE
+        DO 350 L=1,ILEV                                           
+        DO 350 IL=IL1,IL2                                           
+          IF(DRAG(IL).GT.0.) THEN                                   
+            TAUM(IL,L)=TF1(IL,L)
+          ENDIF                                                     
+  350   CONTINUE                                                    
 
       ENDIF          
+
+
 
 C
 C     * CALCULATE GW TENDENCIES (TOP AND BOTTOM LAYERS FIRST).
 C     * BOTTOM LAYER KEEPS INITIALIZED VALUE OF ZERO.
-C     * APPLY GW DRAG ON (UROW,VROW) WORK ARRAYS TO BE PASSED TO VRTDFS.
+C     * APPLY GW DRAG ON (UM,VM) WORK ARRAYS TO BE PASSED TO VRTDFS.
 C
   
+
+C     BELOW IS THE DEFAULT FOR IMCONS=0 (I.E NO FORCING IN UPPER LAYER)
       DO 360 I=IL1,IL2
         IF(DRAG(I).GT.0.) THEN
-          DFLXP=TAUP(I,2)
-          DENOM=DSGJ(I,1)
-          TENDFAC=DFLXP/DENOM
-
-          UTENDGW(I,1)=-TENDFAC*UVDP(I) 
-          VTENDGW(I,1)=-TENDFAC*UVTP(I) 
-          IF(IWFLG.EQ.2) THEN
-            DFLXP=TAUM(I,2) 
-            TENDFAC=DFLXP/DENOM
-            UTENDGW(I,1)=UTENDGW(I,1)-TENDFAC*UVDM(I)
-            VTENDGW(I,1)=VTENDGW(I,1)-TENDFAC*UVTM(I)
-          ENDIF
-          UROW(I,1) = UROW(I,1) + ZTMST*UTENDGW(I,1)
-          VROW(I,1) = VROW(I,1) + ZTMST*VTENDGW(I,1) 
+          UTENDGW(I,1)=0.   
+          VTENDGW(I,1)=0.          
         ENDIF 
   360 CONTINUE
   
-      DO 370 L=2,ILEVM 
+
+      TNDP_X(:,1)=0.0
+      TNDP_Y(:,1)=0.0
+      TNDM_X(:,1)=0.0
+      TNDM_Y(:,1)=0.0
+
+      DO 370 L=2,ILEV
       DO 370 I=IL1,IL2
-        IF(DRAG(I).GT.0.) THEN
-          DFLXP=TAUP(I,L+1)-TAUP(I,L)
-          DFLXM=TAUP(I,L)-TAUP(I,L-1)
-          DENOM=2.*DSGJ(I,L)
-          TENDFAC=(DFLXP+DFLXM)/DENOM
-          UTENDGW(I,L) = -TENDFAC*UVDP(I) 
-          VTENDGW(I,L) = -TENDFAC*UVTP(I) 
-          IF(IWFLG.EQ.2) THEN
-            DFLXP=TAUM(I,L+1)-TAUM(I,L)
-            DFLXM=TAUM(I,L)-TAUM(I,L-1)
-            TENDFAC=(DFLXP+DFLXM)/DENOM
-            UTENDGW(I,L) =UTENDGW(I,L) -TENDFAC*UVDM(I)
-            VTENDGW(I,L) =VTENDGW(I,L) -TENDFAC*UVTM(I) 
-          ENDIF
-          UROW(I,L) = UROW(I,L) + ZTMST*UTENDGW(I,L) 
-          VROW(I,L) = VROW(I,L) + ZTMST*VTENDGW(I,L) 
-        ENDIF 
-  370 CONTINUE
+         IF(DRAG(I).GT.0.) THEN
+            DFLX=TAUP(I,L)-TAUP(I,L-1)                   
+            DENOM=SGBJ(I,L)-SGBJ(I,L-1)                       
+            TENDFAC=DFLX/DENOM                
+            UTENDGW(I,L) = -TENDFAC*UVDP(I)               
+            VTENDGW(I,L) = -TENDFAC*UVTP(I)  
+            TNDP_X(I,L)=UTENDGW(I,L)
+            TNDP_Y(I,L)=VTENDGW(I,L)
+            IF(IWFLG.EQ.2) THEN                           
+               DFLX=TAUM(I,L)-TAUM(I,L-1)                   
+               TENDFAC=DFLX/DENOM                
+               UTENDGW(I,L) =UTENDGW(I,L) -TENDFAC*UVDM(I) 
+               VTENDGW(I,L) =VTENDGW(I,L) -TENDFAC*UVTM(I) 
+               TNDM_X(I,L)=-TENDFAC*UVDM(I)
+               TNDM_Y(I,L)=-TENDFAC*UVTM(I)
+            ENDIF                                         
+            UM(I,L) = UM(I,L) + ZTMST*UTENDGW(I,L)
+            VM(I,L) = VM(I,L) + ZTMST*VTENDGW(I,L)
+         ENDIF 
+ 370  CONTINUE
 
 
+
+
+C     DO UPPER LAYER FOR IMCONS=1
+C     IN THIS CASE THE FLUX IS ZERO ABOVE THE HIGHEST MID LEVEL
+C     AND IT IS ASSUMMED THAT THE HORIZONTAL WAVENUMBER IS CONSTANT
+C     THE WKB COMPONENT IS ZERO ON THE UPPER LEVEL
+
+      IF(IMCONS.EQ.1) THEN
+      L=1
+      DO 375 I=IL1,IL2
+         IF(DRAG(I).GT.0.) THEN
+            DFLX=TAUP(I,L)                   
+            DENOM=DSGJ(I,L)                       
+            TENDFAC=DFLX/DENOM                
+            UTENDGW(I,L) = -TENDFAC*UVDP(I)               
+            VTENDGW(I,L) = -TENDFAC*UVTP(I)  
+            TNDP_X(I,L)=UTENDGW(I,L)
+            TNDP_Y(I,L)=VTENDGW(I,L)
+              
+            IF(IWFLG.EQ.2) THEN                           
+               DFLX=TAUM(I,L)                   
+               TENDFAC=DFLX/DENOM                
+               UTENDGW(I,L) =UTENDGW(I,L) -TENDFAC*UVDM(I) 
+               VTENDGW(I,L) =VTENDGW(I,L) -TENDFAC*UVTM(I) 
+               TNDM_X(I,L)=-TENDFAC*UVDM(I)
+               TNDM_Y(I,L)=-TENDFAC*UVTM(I)
+            ENDIF                                         
+            UM(I,L) = UM(I,L) + ZTMST*UTENDGW(I,L)
+            VM(I,L) = VM(I,L) + ZTMST*VTENDGW(I,L)
+         ENDIF 
+ 375  CONTINUE
+      ENDIF
 
 C
 C     * IF REQUIRED, GET WIND ALONG PRINCIPLE 
@@ -960,12 +1126,18 @@ C       SINCE THIS ARRAY IS NOT REQUIRED ANY MORE
 C
 
       IF(IBFLG+IDFLG.GT.0.AND.IWFLG.GE.0) THEN
-        DO 380 IL=IL1,IL2
-          IF(DRAG(IL).GT.0.) THEN
-            UPSI(IL)=UAV(IL)*COS(PSIM(IL))+VAV(IL)*SIN(PSIM(IL))
-            GOPS(IL)=VAV(IL)*COS(PSIM(IL))-UAV(IL)*SIN(PSIM(IL))
-          ENDIF
-  380   CONTINUE
+         DO 380 IL=IL1,IL2
+            IF(DRAG(IL).GT.0.) THEN
+               UPSI(IL)=UAV(IL)*CPSIM(IL)+VAV(IL)*SPSIM(IL)
+               VPSI(IL)=VAV(IL)*CPSIM(IL)-UAV(IL)*SPSIM(IL)
+            ENDIF
+ 380     CONTINUE
+         DO 382 L=ILEV-2,2,-1                                  
+         DO 382 IL=IL1,IL2                                     
+            IF(DRAG(IL).GT.0..AND.ZB(IL,L).LT.SD2(IL)) THEN     
+               IZT(IL)=L                                        
+            ENDIF                                               
+ 382     CONTINUE                                              
       ENDIF
 
 
@@ -1068,15 +1240,15 @@ C
      1    TV1(IL).GT.0.5) THEN
           IF(L.LT.IZT(IL).AND.IZW(IL).EQ.L+1) THEN
             UMAG=MAX(TV3(IL)
-     1      *(U(IL,L)*UDU(IL)+V(IL,L)*UDV(IL)),V0)
-            DZP=(ZB(IL,L)-ZB(IL,L+1))*BVFREQ(IL,L)/UMAG
+     1      *(UROW(IL,L)*UDU(IL)+VROW(IL,L)*UDV(IL)),V0)
+            DZP=(ZB(IL,L)-ZB(IL,L+1))*BVM(IL,L)/UMAG
             TV2(IL)=TV2(IL)+DZP
             IF(TV2(IL).LT.BRKLEV) THEN
               IZW(IL)=L
             ELSE
               ZBREAK=ZB(IL,IZW(IL))
               ZDIFF=BRKLEV-(TV2(IL)-DZP)
-              ZEX=ZDIFF*UMAG/BVFREQ(IL,L)
+              ZEX=ZDIFF*UMAG/BVM(IL,L)
               ZBREAK=ZBREAK+ZEX
               TV4(IL)=TV4(IL)/ZBREAK
 C
@@ -1097,16 +1269,17 @@ C
 
           L=IZW(IL)
           RFCT=RGAS*TSG(IL,L)/P(IL,L)
-          UMAG=MAX(TV3(IL)*(U(IL,L)*UDU(IL)+V(IL,L)*UDV(IL)),V0)
+          UMAG=MAX(TV3(IL)*(UROW(IL,L)*UDU(IL)+VROW(IL,L)*UDV(IL)),V0)
           TND_MAX=UMAG/(ZTMST)
           TND=-RFCT*TV5(IL)
           IF(ABS(TND).GT.TND_MAX) TND=-TV3(IL)*TND_MAX
           UTENDDW(IL,L)=TND*UDU(IL)
           VTENDDW(IL,L)=TND*UDV(IL)
-          UROW(IL,L) = UROW(IL,L) + ZTMST*UTENDDW(IL,L)
-          VROW(IL,L) = VROW(IL,L) + ZTMST*VTENDDW(IL,L)
+          UM(IL,L) = UM(IL,L) + ZTMST*UTENDDW(IL,L)
+          VM(IL,L) = VM(IL,L) + ZTMST*VTENDDW(IL,L)
         ENDIF
   410 CONTINUE
+
 
       DO 420 L=ILEV,1,-1
       DO 420 IL=IL1,IL2
@@ -1115,14 +1288,14 @@ C
 
           IF(L.GT.IZW(IL)) THEN
             RFCT=RGAS*TSG(IL,L)/P(IL,L)
-            UMAG=MAX(TV3(IL)*(U(IL,L)*UDU(IL)+V(IL,L)*UDV(IL)),V0)
+            UMAG=MAX(TV3(IL)*(UROW(IL,L)*UDU(IL)+VROW(IL,L)*UDV(IL)),V0)
             TND_MAX=UMAG/(ZTMST)
             TND=-RFCT*TV4(IL)
             IF(ABS(TND).GT.TND_MAX) TND=-TV3(IL)*TND_MAX
             UTENDDW(IL,L)=TND*UDU(IL)
             VTENDDW(IL,L)=TND*UDV(IL)
-            UROW(IL,L) = UROW(IL,L) + ZTMST*UTENDDW(IL,L)
-            VROW(IL,L) = VROW(IL,L) + ZTMST*VTENDDW(IL,L)
+            UM(IL,L) = UM(IL,L) + ZTMST*UTENDDW(IL,L)
+            VM(IL,L) = VM(IL,L) + ZTMST*VTENDDW(IL,L)
           ENDIF
         ENDIF
   420 CONTINUE
@@ -1180,11 +1353,9 @@ C       STORE NEXT MODEL BASE LEVEL BELOW 3D BLOCKING HEIGHT IN IZB
 
           TFNC=SIGX(IL)*0.25/ENV(IL)
           TV4(IL)=0.5*TFNC*RAV(IL)*UPSI(IL)*ABS(UPSI(IL))
-          TV6(IL)=0.5*TFNC*CDBLK3D*RAV(IL)*GOPS(IL)*ABS(GOPS(IL))
-          UDU(IL)=COS(PSIM(IL))
-          UDV(IL)=SIN(PSIM(IL))
+          TV6(IL)=0.5*TFNC*CDBLK3D*RAV(IL)*VPSI(IL)*ABS(VPSI(IL))
           TV3(IL)=SIGN(UN,UPSI(IL))
-          TV5(IL)=SIGN(UN,GOPS(IL))
+          TV5(IL)=SIGN(UN,VPSI(IL))
           TV1(IL)=HBEFF
           TV2(IL)=HB3D
           IZW(IL)=ILEV
@@ -1232,8 +1403,6 @@ C
           HBEFF=TV1(IL)
           HB3D=TV2(IL)
           HBTOT=HBEFF+HB3D
-          CPSIM=UDU(IL)
-          SPSIM=UDV(IL)
           SPSI=TV3(IL)
 
 C
@@ -1246,7 +1415,7 @@ C
           RFCT=RGAS*TSG(IL,LW)/P(IL,LW)
 
           UMAG=MAX(SPSI
-     1         *(U(IL,LW)*CPSIM+V(IL,LW)*SPSIM),V0)          
+     1         *(UROW(IL,LW)*CPSIM(IL)+VROW(IL,LW)*SPSIM(IL)),V0)
 
 
 C
@@ -1264,8 +1433,8 @@ C     * CHECK TO SEE IF IT EXCEEDS THE MAXIMUM.  IF IT
 C       DOES THEN SET TND TO TND_MAX WITH CORRECT SIGN
 C
           IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-          UTENDLLB(IL,LW)=TND*CPSIM+UTENDLLB(IL,LW)
-          VTENDLLB(IL,LW)=TND*SPSIM+VTENDLLB(IL,LW)
+          UTENDLLB(IL,LW)=TND*CPSIM(IL)+UTENDLLB(IL,LW)
+          VTENDLLB(IL,LW)=TND*SPSIM(IL)+VTENDLLB(IL,LW)
 
 C
 C     * EVALUATE BLOCKING TENDENCY AT TOP AND BOTTOM
@@ -1289,21 +1458,21 @@ C
 
             RFCT=RGAS*TSG(IL,LW)/P(IL,LW)
             UMAG=MAX(SPSI
-     1      *(U(IL,LW)*CPSIM+V(IL,LW)*SPSIM),V0)
+     1      *(UROW(IL,LW)*CPSIM(IL)+VROW(IL,LW)*SPSIM(IL)),V0)
             TND_MAX=UMAG/(ZTMST)
             TND=-RFCT*DRGBOT
             IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-            UTENDLLB(IL,LW)=TND*CPSIM+UTENDLLB(IL,LW)
-            VTENDLLB(IL,LW)=TND*SPSIM+VTENDLLB(IL,LW)
+            UTENDLLB(IL,LW)=TND*CPSIM(IL)+UTENDLLB(IL,LW)
+            VTENDLLB(IL,LW)=TND*SPSIM(IL)+VTENDLLB(IL,LW)
 
             RFCT=RGAS*TSG(IL,LT)/P(IL,LT)
             UMAG=MAX(SPSI
-     1      *(U(IL,LT)*CPSIM+V(IL,LT)*SPSIM),V0)
+     1      *(UROW(IL,LT)*CPSIM(IL)+VROW(IL,LT)*SPSIM(IL)),V0)
             TND_MAX=UMAG/(ZTMST)
             TND=-RFCT*DRGTOP
             IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-            UTENDLLB(IL,LT)=TND*CPSIM+UTENDLLB(IL,LT)
-            VTENDLLB(IL,LT)=TND*SPSIM+VTENDLLB(IL,LT)
+            UTENDLLB(IL,LT)=TND*CPSIM(IL)+UTENDLLB(IL,LT)
+            VTENDLLB(IL,LT)=TND*SPSIM(IL)+VTENDLLB(IL,LT)
 
           ENDIF
 
@@ -1323,12 +1492,12 @@ C
 C     * ROTATE UNIT VECTORS TO POINT NORMAL TO PRINCIPLE AXIS
 C
           UMAG=MAX(SPSI
-     1    *(-U(IL,LB)*SPSIM+V(IL,LB)*CPSIM),V0)
+     1    *(-UROW(IL,LB)*SPSIM(IL)+VROW(IL,LB)*CPSIM(IL)),V0)
           TND_MAX=UMAG/(ZTMST)
           TND=-RFCT*DRGTOP
           IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-          UTENDLLB(IL,LB)=-TND*SPSIM+UTENDLLB(IL,LB)
-          VTENDLLB(IL,LB)=TND*CPSIM+VTENDLLB(IL,LB)
+          UTENDLLB(IL,LB)=-TND*SPSIM(IL)+UTENDLLB(IL,LB)
+          VTENDLLB(IL,LB)=TND*CPSIM(IL)+VTENDLLB(IL,LB)
 
         ENDIF
 
@@ -1346,8 +1515,6 @@ C
           LW=IZW(IL)
           LT=IZT(IL)
           LB=IZB(IL)
-          CPSIM=UDU(IL)
-          SPSIM=UDV(IL)
 
 C
 C     * 2D BLOCKING LAYER TENDENCIES
@@ -1356,13 +1523,13 @@ C
             RFCT=RGAS*TSG(IL,L)/P(IL,L)
             SPSI=TV3(IL)
             UMAG=MAX(SPSI
-     1      *(U(IL,L)*CPSIM+V(IL,L)*SPSIM),V0)
+     1      *(UROW(IL,L)*CPSIM(IL)+VROW(IL,L)*SPSIM(IL)),V0)
             DRGB=CDBLK2D*TV4(IL)
             TND_MAX=UMAG/(ZTMST)
             TND=-RFCT*DRGB
             IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-            UTENDLLB(IL,L)=TND*CPSIM+UTENDLLB(IL,L)
-            VTENDLLB(IL,L)=TND*SPSIM+VTENDLLB(IL,L)
+            UTENDLLB(IL,L)=TND*CPSIM(IL)+UTENDLLB(IL,L)
+            VTENDLLB(IL,L)=TND*SPSIM(IL)+VTENDLLB(IL,L)
           ENDIF
 
 C
@@ -1372,13 +1539,13 @@ C
             RFCT=RGAS*TSG(IL,L)/P(IL,L)
             SPSI=TV3(IL)
             UMAG=MAX(SPSI
-     1      *(U(IL,L)*CPSIM+V(IL,L)*SPSIM),V0)
+     1      *(UROW(IL,L)*CPSIM(IL)+VROW(IL,L)*SPSIM(IL)),V0)
             DRGB=CDBLK3D*TV4(IL)
             TND_MAX=UMAG/(ZTMST)
             TND=-RFCT*DRGB
             IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-            UTENDLLB(IL,L)=TND*CPSIM+UTENDLLB(IL,L)
-            VTENDLLB(IL,L)=TND*SPSIM+VTENDLLB(IL,L)
+            UTENDLLB(IL,L)=TND*CPSIM(IL)+UTENDLLB(IL,L)
+            VTENDLLB(IL,L)=TND*SPSIM(IL)+VTENDLLB(IL,L)
           ENDIF
 
 C
@@ -1389,19 +1556,19 @@ C
             SPSI=TV5(IL)
             DRGB=TV6(IL)
             UMAG=MAX(SPSI
-     1      *(-U(IL,L)*SPSIM+V(IL,L)*CPSIM),V0)
+     1      *(-UROW(IL,L)*SPSIM(IL)+VROW(IL,L)*CPSIM(IL)),V0)
             TND_MAX=UMAG/(ZTMST)
             TND=-RFCT*DRGB
             IF(ABS(TND).GT.TND_MAX) TND=-SPSI*TND_MAX
-            UTENDLLB(IL,L)=-TND*SPSIM+UTENDLLB(IL,L)
-            VTENDLLB(IL,L)=TND*CPSIM+VTENDLLB(IL,L)
+            UTENDLLB(IL,L)=-TND*SPSIM(IL)+UTENDLLB(IL,L)
+            VTENDLLB(IL,L)= TND*CPSIM(IL)+VTENDLLB(IL,L)
           ENDIF
 
 C
-C     * UPDATE UROW AND VROW
+C     * UPDATE UM AND VM
 C
-          UROW(IL,L) = UROW(IL,L) + ZTMST*UTENDLLB(IL,L)
-          VROW(IL,L) = VROW(IL,L) + ZTMST*VTENDLLB(IL,L)
+          UM(IL,L) = UM(IL,L) + ZTMST*UTENDLLB(IL,L)
+          VM(IL,L) = VM(IL,L) + ZTMST*VTENDLLB(IL,L)
 
 
         ENDIF
@@ -1411,11 +1578,53 @@ C
 
   500 CONTINUE
 
+
       DO 510 L=1,ILEV
       DO 510 I=IL1,IL2
-          UTENDGW(I,L)=UTENDGW(I,L)+UTENDDW(I,L)+UTENDLLB(I,L)
-          VTENDGW(I,L)=VTENDGW(I,L)+VTENDDW(I,L)+VTENDLLB(I,L)
+         UTENDGW(I,L)=UTENDGW(I,L)+UTENDDW(I,L)+UTENDLLB(I,L)
+         VTENDGW(I,L)=VTENDGW(I,L)+VTENDDW(I,L)+VTENDLLB(I,L)
   510 CONTINUE
+
+      TDOX=0.0
+      TDOY=0.0
+      FTOX=0.0
+      FTOY=0.0
+      TAUP_X=0.0
+      TAUP_Y=0.0
+      TAUM_X=0.0
+      TAUM_Y=0.0
+      DO L=1,ILEV
+         DO IL=IL1,IL2
+            IF(DRAG(IL).GT.0.) THEN
+            RFT=P(IL,L)/(RGAS*TSG(IL,L))
+            DZ=ZB(IL,L-1)-ZB(IL,L)
+            UNITPX=UVDP(IL)
+            UNITPY=UVTP(IL)
+            UNITMX=UVDM(IL)
+            UNITMY=UVTM(IL)
+            TAUP_X(IL,L)=-(TAUP(IL,L))*UNITPX/GOPS(IL)
+            TAUP_Y(IL,L)=-(TAUP(IL,L))*UNITPY/GOPS(IL)
+            TAUM_X(IL,L)=-(TAUM(IL,L))*UNITMX/GOPS(IL)
+            TAUM_Y(IL,L)=-(TAUM(IL,L))*UNITMY/GOPS(IL)
+            FTOX(IL,L)=TAUM_X(IL,L) + TAUP_X(IL,L)
+            FTOY(IL,L)=TAUM_Y(IL,L) + TAUP_Y(IL,L)
+
+             TDOX(IL,L)=TNDP_X(IL,L)+TNDM_X(IL,L)
+             TDOY(IL,L)=TNDP_Y(IL,L)+TNDM_Y(IL,L)
+            ENDIF
+         ENDDO
+      ENDDO
+
+
+ 1550 FORMAT(I4,5E24.17)
+ 1551 FORMAT(I4,2E24.17)
+
+
+ 124  FORMAT(I4,4E24.17)
+
+
+
+
 
       IF(IFIZGWD.NE.0)                                      THEN
 
@@ -1426,8 +1635,8 @@ C
 
         DO 520 L=1,ILEV
         DO 520 I=IL1,IL2
-          UGROW(I,L)=UROW(I,L)
-          VGROW(I,L)=VROW(I,L)
+          UGROW(I,L)=UM(I,L)
+          VGROW(I,L)=VM(I,L)
   520   CONTINUE
       ENDIF
 
@@ -1436,8 +1645,8 @@ C     * APPLY NON-ORO TENDENCY HERE.
 
       DO 525 L=1,ILEV  
       DO 525 I=IL1,IL2  
-          UROW(I,L) = UROW(I,L) + ZTMST*UNOTND(I,L)
-          VROW(I,L) = VROW(I,L) + ZTMST*VNOTND(I,L)
+          UM(I,L) = UM(I,L) + ZTMST*UNOTND(I,L)
+          VM(I,L) = VM(I,L) + ZTMST*VNOTND(I,L)
           UTENDGW(I,L)=UTENDGW(I,L)+UNOTND(I,L)
           VTENDGW(I,L)=VTENDGW(I,L)+VNOTND(I,L) 
   525 CONTINUE
@@ -1450,10 +1659,12 @@ C
 
         DO 530 L=1,ILEV
         DO 530 I=IL1,IL2
-          USROW(I,L)=UROW(I,L)
-          VSROW(I,L)=VROW(I,L)
+          USROW(I,L)=UM(I,L)
+          VSROW(I,L)=VM(I,L)
   530   CONTINUE
       ENDIF
+
+
 C  
 C     * APPLY ROOF DRAG.
 C  
@@ -1461,15 +1672,16 @@ C
       IF(.NOT.LMAM.OR.(LMAM.AND.IDAMP.EQ.1))       THEN
         DO 310 L=1,ILEV 
         DO 310 I=IL1,IL2
-          VELMOD       = SQRT (UROW(I,L)**2 + VROW(I,L)**2) 
+          VELMOD       = SQRT (UM(I,L)**2 + VM(I,L)**2) 
           IF((L.EQ.1 .OR. SGJ(I,L).LE.0.010) .AND. VELMOD.GT.VMIN)  THEN
+CCC          IF((L.EQ.1 .OR. SGJ(I,L).LE.0.100) .AND. VELMOD.GT.VMIN)  THEN
             VELRAT       = MAX(VELMOD/QVCRIT-1.,ZERO)
             DFAC         = VELRAT/(ZTMST)
             DENOM        = UN + ZTMST*DFAC
-            UROW(I,L)    = UROW(I,L)/DENOM
-            VROW(I,L)    = VROW(I,L)/DENOM
-            UTENDGW(I,L) = UTENDGW(I,L) - DFAC*UROW(I,L)
-            VTENDGW(I,L) = VTENDGW(I,L) - DFAC*VROW(I,L)
+            UM(I,L)    = UM(I,L)/DENOM
+            VM(I,L)    = VM(I,L)/DENOM
+            UTENDGW(I,L) = UTENDGW(I,L) - DFAC*UM(I,L)
+            VTENDGW(I,L) = VTENDGW(I,L) - DFAC*VM(I,L)
           ENDIF 
   310   CONTINUE
 
@@ -1488,6 +1700,7 @@ C       * INITIALIZE ZONAL MEAN WIND TO ZERO.
           DZAV(I,L)  = ZERO
   602   CONTINUE
 
+
 C       * CALCULATE ZONAL MEAN WINDS IF USING NONZONAL SPONGE.
 C       * THE USE OF CHAINED LATITUDES MEANS THAT THE ZONAL AVERAGE 
 C       * MUST BE CALCULATED FOR EACH LATITUDE.
@@ -1501,8 +1714,8 @@ C
             DSUM(L) = ZERO
             DO 605 K=1,LONSL
               I = (J-1)*LONSL+K
-              USUM(L) = USUM(L) + UROW(I,L)
-              VSUM(L) = VSUM(L) + VROW(I,L)
+              USUM(L) = USUM(L) + UM(I,L)
+              VSUM(L) = VSUM(L) + VM(I,L)
               ZSCHT   = MAX(-7.*LOG(SGJ(I,L))-ZSPONG,ZERO)
               DSUM(L) = ZSCHT + DSUM(L)
   605       CONTINUE
@@ -1516,28 +1729,32 @@ C
   615     CONTINUE
   620   CONTINUE
 
+
+
 C       * USE PARABOLIC-SHAPED PROFILE.
 
         DO 630 L=1,ILEV
         DO 630 I=IL1,IL2
             DFAC   = (3.6E-5)*(DZAV(I,L)/20.)**2
             DENOM  = 1.0 + ZTMST*DFAC
-            UROW(I,L)    = ( UROW(I,L)+ZTMST*DFAC*UMEAN(I,L) )
+            UM(I,L)    = ( UM(I,L)+ZTMST*DFAC*UMEAN(I,L) )
      1                      / DENOM
-            VROW(I,L)    = ( VROW(I,L)+ZTMST*DFAC*VMEAN(I,L) )
+            VM(I,L)    = ( VM(I,L)+ZTMST*DFAC*VMEAN(I,L) )
      1                      / DENOM
 
-C           SPONGE AND EVD DRAG applied on NON-ZONAL wind only.
+C           SPONGE AND EVD DRAG APPLIED ON NON-ZONAL WIND ONLY.
 
-            UTSPNG(I,L)  =  - DFAC * ( UROW(I,L)-UMEAN(I,L) )  
-            VTSPNG(I,L)  =  - DFAC * ( VROW(I,L)-VMEAN(I,L) )
+            UTSPNG(I,L)  =  - DFAC * ( UM(I,L)-UMEAN(I,L) )  
+            VTSPNG(I,L)  =  - DFAC * ( VM(I,L)-VMEAN(I,L) )
             UTENDGW(I,L) = UTENDGW(I,L) + UTSPNG(I,L) 
             VTENDGW(I,L) = VTENDGW(I,L) + VTSPNG(I,L)
+ 
   630   CONTINUE
 
       ENDIF
 
       ENDIF 
+
 C-----------------------------------------------------------------------------
       RETURN
       END 

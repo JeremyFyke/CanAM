@@ -2,6 +2,8 @@
      1                    F11, F12, F113, F114, INPTR, INPT, MCONT, 
      2                    DIR, DIP, DT, LEV1, GH, IL1, IL2, ILG, LAY)
 C
+C     * FEB 02/2018 - J.LI. CORRECTS THE WATER VAPOUR CONTINUUM IN BAND 6
+C     *                     WHICH WAS NOT ACCURATE FOR MUCH WARMER TEMPS.
 C     * APR 21/2010 - J.LI.     NEW VERSION FOR GCM15I:
 C     *                         - REVISION OF MANY BANDS FOR GREATER 
 C     *                           ACCURACY.
@@ -78,7 +80,8 @@ C
      1                          CL5CS(5,4,2), CL5CF(5,4,2),
      2                          CL5F11(2), CL5F12(2)
       COMMON /BANDL6/  GW6(3),  CL6H2O(5,18,3), CL6F11(5,18,3),
-     1                          CL6F12(5,18,3), CL6CS(5,4), CL6CF(5,4)
+     1                          CL6F12(5,18,3), CL6CS(5,4,3), 
+     2                          CL6CF(5,4,3)
       COMMON /BANDL7/  GW7(3),  CL7H2OU(5,11,3), CL7H2OD(5,5,7,3),
      1                          CL7CO2U(5,11,3), CL7CO2D(5,5,7,3), 
      2                          CL7N2O(3), CL7O3(3),
@@ -249,11 +252,9 @@ C
      2                 1191. * F113(I,K) + 1098. * F114(I,K) ) * DP(I,K)
   600   CONTINUE 
 C
-      IF (IG .EQ. 1)                                                THEN
         LC =  4
-        CALL TCONTL1(TAUG, CL6CS, CL6CF, Q, DP, DIP, DT, LC, INPT,
-     1               MCONT, GH, IL1, IL2, ILG, LAY)
-      ENDIF
+        CALL TCONTL1 (TAUG, CL6CS(1,1,IG), CL6CF(1,1,IG), Q, DP, DIP,
+     1                DT, LC, INPT, MCONT, GH, IL1, IL2, ILG, LAY)
 C
       GW =  GW6(IG)
 C

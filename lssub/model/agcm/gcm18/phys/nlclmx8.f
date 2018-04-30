@@ -201,7 +201,7 @@ C
      1            +DT*FAC*(SHFLX(IL)-THFLXT)
           QTN (IL)=WEIGH*QT (IL,L+1)+(1.-WEIGH)*QINT(IL)/DSMIX(IL)
      1            +DT*FAC*(SQFLX(IL)-TQFLXT)
-          IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX7',-1)
+          IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX8',-1)
 c       QT(IL,L)=MAX(QT(IL,L),0.) 
 C
           DZ       =Z   (IL,L-1)-Z  (IL,L)
@@ -325,7 +325,7 @@ C
      1            +DT*FAC*SHFLX(IL)
           QTN (IL)=WEIGH*QT (IL,L)+(1.-WEIGH)*QINT(IL)/DSMIX(IL)
      1            +DT*FAC*SQFLX(IL)
-          IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX7',-2)
+          IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX8',-2)
 c         QTN(IL)=MAX(QTN(IL),0.) 
 C
           DZ       =Z   (IL,L-1)-Z  (IL,L)

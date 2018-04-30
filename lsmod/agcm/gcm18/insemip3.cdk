@@ -1,5 +1,7 @@
 %COMDECK INSEMIP3
 C
+C     * Aug 10, 2017 - M.Lazare.     No MASKROW passed in call to XTEMISS10.
+C     * Aug 07, 2017 - M.Lazare.     Initial GIT version.
 C     * FEB 12, 2015 - K.VONSALZEN/  New version for gcm18:
 C     *                M.LAZARE.     - Modified call to new subroutine
 C     *                                XTEMISS10.
@@ -57,7 +59,7 @@ C
      1               JL,LNZ0ROW,FCANROW,ICANP1,THROW(1,2),GTROWBS,
      2               USTARBS,GTROT(1,IOWAT),PRESSG,DSHJ,DMSOROW,EDMSROW,
      3               SHJ,SICNROW,EDSOROW,EDSLROW,ZSPDSO,ZSPDSBS,
-     4               FLNDROW,FWATROW,MASKROW,FNROL,
+     4               FLNDROW,FWATROW,FNROL,
      5               SPOTROW,ST01ROW,
      6               ST02ROW,ST03ROW,ST04ROW,ST06ROW, 
      7               ST13ROW,ST14ROW,ST15ROW,ST16ROW,

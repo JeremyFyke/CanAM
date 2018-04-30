@@ -1,11 +1,11 @@
 %DECK CORE18P 
-      SUBROUTINE CORE18P (J, IOFF,  JOFF,
+      SUBROUTINE CORE18P (J, IOFF,  JOFF, IOFFZ, JOFFZ,
      1   FOUR1P, NLEVI,
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
-     4     IL1,    IL2,     LEV, 
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF, IEXPLVOL, NTRACP, 
-     X  IAIND,
+     4     IL1,    IL2,     IL1Z, IL2Z, LEV, 
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF, IEXPLVOL, IVTAU, 
+     X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR, 
      7   KOUNT,    GMT,     DAY,     DT,
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
@@ -13,6 +13,13 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
+C     * Mar 04/2018 - M.Lazare.    Revise quadrature for tile fractions. This
+C     *                            requires adding ISTIND common block.
+C     * Feb 27/2018 - M.Lazare.    Add quadrature for {BWGK,QFSO} for water
+C     *                            conservation with lakes.
+C     * Jan 29/2018 - M.Lazare.    Initialize angle to due E-W for GSD
+C     *                            launching (PHIEROW) to zero for AGCM.
+C     * Nov 01/2017 - J. Cole.     - Add support for CMIP6 stratospheric aerosols.
 C     * Jan 27/2014 - M.Lazare.    New version for gcm18:
 C     *                            - Calls new COMPAK12,COMROW12,
 C     *                              UNPACK10,PACK10,PHYSICI,PSIZES_18.
@@ -159,6 +166,8 @@ C     * LSCOSP     : LOGICAL  : COSP SIMULATOR SWITCH.
 C     * ALFMOD   : REAL     : WEIGHT USE IN VERTICAL DISCRETIZATION.
 C     * IL1      : INTEGER  : STARTING LONGITUDE INDEX FOR THIS PASS. 
 C     * IL2      : INTEGER  : ENDING   LONGITUDE INDEX FOR THIS PASS.
+C     * IL1Z     : INTEGER  : STARTING ZONAL LONGITUDE INDEX FOR THIS PASS. 
+C     * IL2Z     : INTEGER  : ENDING   ZONAL LONGITUDE INDEX FOR THIS PASS.
 C     * LEV      : INTEGER  : NUMBER OF LEVELS + 1
 C     * ITRVAR   : INTEGER  : TRACER VARIABLE TYPE.
 C     * ITRAFLX  : INTEGER  : SWITCH TO INDICATE SURFACE TRACER FLUX INPUT.
@@ -285,6 +294,11 @@ C
 C     * THE FOLLOWING EQUIVILENCE IS NECESSARY SINCE DSHJ IS 1-D THROUGH
 C     * COMMON BLOCK /GR/ WHILE 2-D REFERENCE IS NEEDED IN VERTICAL 
 C     * INTEGRATION LOOPS.
+C
+C     * COMMON BLOCK NEEDED FOR TILE INDICES FOR AREAL FRACTIONS IN 
+C     * QUADRATURE FOR LAKES FRESH WATER CONSERVATION.
+C
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
       REAL DEL(ILG,ILEV)
       EQUIVALENCE (DEL(1,1),DSHJ(1))
@@ -622,6 +636,11 @@ C
       ENDDO
       ENDDO
 C
+C     * INITIALIZE ANGLE TO DUE E-W FOR GWD LAUNCHING TO ZERO FOR AGCM.
+C     * THIS WILL **NOT** BE TRUE FOR RCM WRAPPER! 
+C
+      PHIEROW=0.
+C
 C     * PERFORM PHYSICS CALCULATIONS.
 C
       CALL PHYSICI (J,
@@ -635,8 +654,9 @@ C
      7    DELT,  DTADV,   IDAY,   LDAY,   MDAY,  MDAYT,   INCD, 
      8    LMAM,   LCSW,   LCLW, LSCOSP,
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
-     A    NUPS, KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
-     B     LEV,    IL1,    IL2, JLATPR,
+     +    IVTAU,
+     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     B     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      C   ITRAC,ITRAFLX, 
      D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
@@ -848,6 +868,14 @@ C
      3             TFICQJ(1,J),  QADDROL,
      4             PG,CG,TG,UG,VG,PRESSG,
      5             MOIST,DSGJ,DSHJ,ILG,LONP,ILEV,LONSL,WJ,SC(IE(1))  )
+C
+C     * DO QUADRATURE FOR BWGK AND QFSO.
+C
+      DO IL=1,LONP
+        WX      = 0.5*WJ(IL)/REAL(LONSL)
+        BWGK(J) = BWGK(J) + WX*BWGKROL(IL)*FAREROT(IL,IULAK)
+        QFSO(J) = QFSO(J) + WX*QFSOROL(IL)*FAREROT(IL,IOWAT)
+      ENDDO
 C
 C     * RESCALE TENDENCY TERMS IN OLD TRADITION.
 C

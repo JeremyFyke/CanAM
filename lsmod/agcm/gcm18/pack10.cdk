@@ -1,5 +1,16 @@
 %COMDECK PACK10 
-C     * Aug 07/2017 - M.Lazare.    New Git verison.
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
+C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
+C     * Nov 01/2017 - J. Cole.     - Update for CMIP6 stratospheric aerosols
+C     * Aug 09/2017 - M.Lazare.    - Add FNPAT/FNROT.
+C     *                            - FLAK->{FLKR,FLKU}.  
+C     *                            - LICN->GICN.    
+C     *                            - Add lakes arrays. 
+C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
 C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
 C     *                            - Unused {CSTROL,CLTROL} removed.
 C     *                            - Add (for NEMO/CICE support):
@@ -205,6 +216,8 @@ C
           CVARPAK(IOFF+I,L) = CVARROW(I,L)
           CVMCPAK(IOFF+I,L) = CVMCROW(I,L)
           CVSGPAK(IOFF+I,L) = CVSGROW(I,L)
+          FTOXPAK(IOFF+I,L) = FTOXROW(I,L)
+          FTOYPAK(IOFF+I,L) = FTOYROW(I,L)
           HRLPAK (IOFF+I,L) = HRLROW (I,L)
           HRSPAK (IOFF+I,L) = HRSROW (I,L)
           OMETPAK(IOFF+I,L) = OMETROW(I,L)
@@ -215,6 +228,8 @@ C
           SCLFPAK(IOFF+I,L) = SCLFROW(I,L)
           SLWCPAK(IOFF+I,L) = SLWCROW(I,L)
           TACNPAK(IOFF+I,L) = TACNROW(I,L)
+          TDOXPAK(IOFF+I,L) = TDOXROW(I,L)
+          TDOYPAK(IOFF+I,L) = TDOYROW(I,L)
           ZDETPAK(IOFF+I,L) = ZDETROW(I,L)
         ENDDO
       ENDDO
@@ -257,12 +272,15 @@ C
       DO I=IL1,IL2
         ALPHPAK(IOFF+I) = ALPHROW(I)
         BEGIPAL(IOFF+I) = BEGIROL(I)
-        BEGLPAK(IOFF+I) = BEGLROW(I)
+        BEGKPAL(IOFF+I) = BEGKROL(I)
+        BEGLPAL(IOFF+I) = BEGLROL(I)
         BEGOPAL(IOFF+I) = BEGOROL(I)
-        BEGPAK (IOFF+I) = BEGROW (I)
+        BEGPAL (IOFF+I) = BEGROL (I)
         BWGIPAL(IOFF+I) = BWGIROL(I)
+        BWGKPAL(IOFF+I) = BWGKROL(I)
+        BWGLPAL(IOFF+I) = BWGLROL(I)
         BWGOPAL(IOFF+I) = BWGOROL(I)
-        BWGPAK (IOFF+I) = BWGROW (I)
+        BWGPAL (IOFF+I) = BWGROL (I)
         CBMFPAL(IOFF+I) = CBMFROL(I)
         CHFXPAK(IOFF+I) = CHFXROW(I)
         CICTPAK(IOFF+I) = CICTROW(I)
@@ -288,7 +306,6 @@ C
         FDLPAL (IOFF+I) = FDLROL (I)
         FDLCPAK(IOFF+I) = FDLCROW(I)
         FDLCPAL(IOFF+I) = FDLCROL(I)
-        FLAKPAK(IOFF+I) = FLAKROW(I)
         FLAMPAL(IOFF+I) = FLAMROL(I)
         FLAMPAK(IOFF+I) = FLAMROW(I)
         FLANPAK(IOFF+I) = FLANROW(I)
@@ -296,7 +313,6 @@ C
         FLGCPAK(IOFF+I) = FLGCROW(I)
         FLGPAK (IOFF+I) = FLGROW (I)
         FLGPAL (IOFF+I) = FLGROL (I)
-        FLNDPAK(IOFF+I) = FLNDROW(I)
         FMIPAK (IOFF+I) = FMIROW (I)
         FSAMPAK(IOFF+I) = FSAMROW(I)
         FSAMPAL(IOFF+I) = FSAMROL(I)
@@ -326,6 +342,7 @@ C
         FSVPAL (IOFF+I) = FSVROL (I)
         GAMPAK (IOFF+I) = GAMROW (I)
         GCPAK  (IOFF+I) = GCROW  (I)
+        GICNPAK(IOFF+I) = GICNROW(I)
         GTAPAK (IOFF+I) = GTAROW (I)
         GTPAK  (IOFF+I) = GTROW  (I)
         GTPAL  (IOFF+I) = GTROL  (I)
@@ -333,7 +350,6 @@ C
         HFLPAK (IOFF+I) = HFLROW (I)
         HFSPAK (IOFF+I) = HFSROW (I)
         HSEAPAL(IOFF+I) = HSEAROL(I) 
-        LICNPAK(IOFF+I) = LICNROW(I)
         MASKPAK(IOFF+I) = MASKROW(I)
         OBEGPAL(IOFF+I) = OBEGROL(I)
         OBWGPAL(IOFF+I) = OBWGROL(I)
@@ -348,16 +364,17 @@ C
         PCHFPAK(IOFF+I) = PCHFROW(I)
         PCPCPAK(IOFF+I) = PCPCROW(I)
         PCPPAK (IOFF+I) = PCPROW (I)
-         PCPSPAK(IOFF+I) = PCPSROW(I)
+        PCPSPAK(IOFF+I) = PCPSROW(I)
         PLHFPAK(IOFF+I) = PLHFROW(I)
         PMSLPAL(IOFF+I) = PMSLROL(I)
         PSAPAK (IOFF+I) = PSAROW (I)
-         PSHFPAK(IOFF+I) = PSHFROW(I)
+        PSHFPAK(IOFF+I) = PSHFROW(I)
         PSIPAK (IOFF+I) = PSIROW (I)
         PWATPAK(IOFF+I) = PWATROW(I)
         PWATPAM(IOFF+I) = PWATROM(I)
         QFSPAK (IOFF+I) = QFSROW (I)
-        QFSLPAK(IOFF+I) = QFSLROW(I)
+        QFSLPAL(IOFF+I) = QFSLROL(I)
+        QFSOPAL(IOFF+I) = QFSOROL(I)
         QFXPAK (IOFF+I) = QFXROW (I)
         QTPFPAM(IOFF+I) = QTPFROM(I)
         QTPHPAM(IOFF+I) = QTPHROM(I)
@@ -448,9 +465,7 @@ C
       END DO
       END DO
 C
- 
 C     * LAND SURFACE ARRAYS.
-C
 C
       DO L=1,IGND
         DO I=IL1,IL2
@@ -541,6 +556,7 @@ C
 C
       ANPAT(IOFF+IL1:IOFF+IL2,:) = ANROT(IL1:IL2,:)
       DRNPAT(IOFF+IL1:IOFF+IL2,:) = DRNROT(IL1:IL2,:)
+      FNPAT(IOFF+IL1:IOFF+IL2,:) = FNROT(IL1:IL2,:)
       MVPAT(IOFF+IL1:IOFF+IL2,:) = MVROT(IL1:IL2,:)
       QAVPAT(IOFF+IL1:IOFF+IL2,:) = QAVROT(IL1:IL2,:)
       RHONPAT(IOFF+IL1:IOFF+IL2,:) = RHONROT(IL1:IL2,:)
@@ -693,13 +709,102 @@ C
       FCOLPAK(IOFF+IL1:IOFF+IL2) = FCOLROW(IL1:IL2)
       CURFPAK(IOFF+IL1:IOFF+IL2,:) = CURFROW(IL1:IL2,:)
 #endif
-C
 #if defined explvol
+C
+C     * EXPLOSIVE VOLCANO FIELDS.
+C
       VTAUPAK(IOFF+IL1:IOFF+IL2) = VTAUROW(IL1:IL2)
       VTAUPAL(IOFF+IL1:IOFF+IL2) = VTAUROL(IL1:IL2)
       TROPPAK(IOFF+IL1:IOFF+IL2) = TROPROW(IL1:IL2)
       TROPPAL(IOFF+IL1:IOFF+IL2) = TROPROL(IL1:IL2)
+
+      DO IB = 1, NBS
+         DO L = 1, LEVSA
+            DO I = IL1Z, IL2Z
+               SW_EXT_SA_PAK(IOFFZ+I,L,IB) = SW_EXT_SA_ROW(I,L,IB)
+               SW_EXT_SA_PAL(IOFFZ+I,L,IB) = SW_EXT_SA_ROL(I,L,IB)
+               SW_SSA_SA_PAK(IOFFZ+I,L,IB) = SW_SSA_SA_ROW(I,L,IB)
+               SW_SSA_SA_PAL(IOFFZ+I,L,IB) = SW_SSA_SA_ROL(I,L,IB)
+               SW_G_SA_PAK(IOFFZ+I,L,IB)   = SW_G_SA_ROW(I,L,IB)
+               SW_G_SA_PAL(IOFFZ+I,L,IB)   = SW_G_SA_ROL(I,L,IB)
+            END DO ! I
+         END DO ! L
+      END DO ! IB
+      
+      DO IB = 1, NBL
+         DO L = 1, LEVSA
+            DO I = IL1Z, IL2Z
+               LW_EXT_SA_PAK(IOFFZ+I,L,IB) = LW_EXT_SA_ROW(I,L,IB)
+               LW_EXT_SA_PAL(IOFFZ+I,L,IB) = LW_EXT_SA_ROL(I,L,IB)
+               LW_SSA_SA_PAK(IOFFZ+I,L,IB) = LW_SSA_SA_ROW(I,L,IB)
+               LW_SSA_SA_PAL(IOFFZ+I,L,IB) = LW_SSA_SA_ROL(I,L,IB)
+               LW_G_SA_PAK(IOFFZ+I,L,IB)   = LW_G_SA_ROW(I,L,IB)
+               LW_G_SA_PAL(IOFFZ+I,L,IB)   = LW_G_SA_ROL(I,L,IB)
+            END DO ! I
+         END DO ! L
+      END DO ! IB
+
+      DO L = 1, LEVSA
+         DO I = IL1Z, IL2Z
+            W055_EXT_SA_PAK(IOFFZ+I,L) = W055_EXT_SA_ROW(I,L)
+            W055_EXT_SA_PAL(IOFFZ+I,L) = W055_EXT_SA_ROL(I,L)
+            W110_EXT_SA_PAK(IOFFZ+I,L) = W110_EXT_SA_ROW(I,L)
+            W110_EXT_SA_PAL(IOFFZ+I,L) = W110_EXT_SA_ROL(I,L)
+            PRESSURE_SA_PAK(IOFFZ+I,L) = PRESSURE_SA_ROW(I,L)
+            PRESSURE_SA_PAL(IOFFZ+I,L) = PRESSURE_SA_ROL(I,L)
+         END DO ! I
+      END DO ! L
+
+      DO I = IL1, IL2
+         W055_VTAU_SA_PAK(IOFF+I) = W055_VTAU_SA_ROW(I)
+         W055_VTAU_SA_PAL(IOFF+I) = W055_VTAU_SA_ROL(I)
+         W110_VTAU_SA_PAK(IOFF+I) = W110_VTAU_SA_ROW(I)
+         W110_VTAU_SA_PAL(IOFF+I) = W110_VTAU_SA_ROL(I)
+      END DO ! I
+
 #endif
+C
+C     * LAKES FIELDS.
+C
+      DO I=IL1,IL2
+        LDMXPAK(IOFF+I) = LDMXROW(I)
+        LRIMPAK(IOFF+I) = LRIMROW(I)
+        LRINPAK(IOFF+I) = LRINROW(I)
+        LUIMPAK(IOFF+I) = LUIMROW(I)
+        LUINPAK(IOFF+I) = LUINROW(I)
+        LZICPAK(IOFF+I) = LZICROW(I)
+#if defined (cslm)
+        DELUPAK(IOFF+I) = DELUROW(I)
+        DTMPPAK(IOFF+I) = DTMPROW(I)
+        EXPWPAK(IOFF+I) = EXPWROW(I)
+        GREDPAK(IOFF+I) = GREDROW(I)
+        RHOMPAK(IOFF+I) = RHOMROW(I)
+        T0LKPAK(IOFF+I) = T0LKROW(I)
+        TKELPAK(IOFF+I) = TKELROW(I)
+        FLGLPAK(IOFF+I) = FLGLROW(I)
+        FNLPAK (IOFF+I) = FNLROW (I)
+        FSGLPAK(IOFF+I) = FSGLROW(I)
+        HFCLPAK(IOFF+I) = HFCLROW(I)
+        HFLLPAK(IOFF+I) = HFLLROW(I)
+        HFSLPAK(IOFF+I) = HFSLROW(I)
+        HMFLPAK(IOFF+I) = HMFLROW(I)
+        PILPAK (IOFF+I) = PILROW (I)
+        QFLPAK (IOFF+I) = QFLROW (I)
+C
+        DO L=1,NLKLM
+          TLAKPAK(IOFF+I,L) = TLAKROW(I,L)
+        ENDDO
+#endif
+#if defined (flake)
+        LSHPPAK(IOFF+I) = LSHPROW(I)
+        LTAVPAK(IOFF+I) = LTAVROW(I)
+        LTICPAK(IOFF+I) = LTICROW(I)
+        LTMXPAK(IOFF+I) = LTMXROW(I)
+        LTSNPAK(IOFF+I) = LTSNROW(I)
+        LTWBPAK(IOFF+I) = LTWBROW(I)
+        LZSNPAK(IOFF+I) = LZSNROW(I)
+#endif
+      ENDDO
 C
 C     * EMISSION FIELDS.
 C

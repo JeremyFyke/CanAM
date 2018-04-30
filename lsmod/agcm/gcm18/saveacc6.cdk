@@ -1,11 +1,27 @@
 %COMDECK SAVEACC6 
+C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
+C     *                             and BWG removed.
+C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
+C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
+C     * Aug 10/2017 - M.Lazare.    Add lakes saving.
+C     * Aug 07/2017 - M.Lazare.    Initial Git verison. 
+C     * Aug 10/2017 - M.Lazare.    - Add saving of {FNPAT,TNPAT,RHONPAT,BCSNPAT,REFPAT}
+C     *                              under cpp control of saving tiled
+C     *                              fields.
+C     *                            - {PHLPAK,PHSPAK,PHDPAK) are not
+C     *                              accumulated for now, so zeroing
+C     *                              removed.
+C     *                            - Add lakes fields.
+C     * Aug 07/2017 - M.Lazare.    - Initial Git version.
 C     * Mar 14/2015 - M.Lazare/    New version for gcm18:        
 C     *               K.Vonsalzen/ - Add (for NEMO/CICE support):
 C     *               J.Cole.        HFLIPAL,BEGIPAL,BEGOPAL,BWGOPAL,
 C     *                              HSEAPAL,OBEGPAL,OBWGPAL,RAINSPAL,SNOWSPAL.
 C     *                            - Bugfixes for ISCCP fields and additions
 C     *                              for CALIPSO and MODIS.
-C     * Aug 07/2017 - M.Lazare.    - Git version.
 C     * Jul 10/2013 - M.Lazare/    PREVIOUS VERSION SAVEACC5 FOR GCM17:
 C     *               K.Vonsalzen/ 
 C     *               J.Cole.      
@@ -129,12 +145,24 @@ C
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(FCOOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FCOO")
      1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(QFSLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSL")
+         CALL PUTGGB3(QFSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSL")
      1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(BEGLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGL")
+         CALL PUTGGB3(QFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSO")
      1                       ,1,GLL,WRKS)
-         CALL PKZEROS2(QFSLPAK,IJPAK,   1)
-         CALL PKZEROS2(BEGLPAK,IJPAK,   1)
+         CALL PUTGGB3(BEGKPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGK")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(BEGLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGL")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(BWGKPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGK")
+     1                       ,1,GLL,WRKS)
+         CALL PUTGGB3(BWGLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGL")
+     1                       ,1,GLL,WRKS)
+         CALL PKZEROS2(QFSLPAL,IJPAK,   1)
+C        CALL PKZEROS2(QFSOPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
+         CALL PKZEROS2(BEGKPAL,IJPAK,   1)
+         CALL PKZEROS2(BEGLPAL,IJPAK,   1)
+C        CALL PKZEROS2(BWGKPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
+C        CALL PKZEROS2(BWGLPAL,IJPAK,   1)    ! zeroed out after normalizing BWGO
 C
          DO N=1,NTRAC        
            IF(ITRSRF(N).NE.0) THEN
@@ -143,31 +171,15 @@ C
      1                    1,GLL,WRKS)
            ENDIF
          ENDDO
-      ENDIF
-#if defined (save_tiled_fields)
-      IF (LSRAD)                                                 THEN
 C
-C        * SAVE TILED FIELDS ON FILE NUPR EVERY ISRAD STEPS.
+C        * SAVE TILES AREA FRACTIONS FARE ON FILE NUPR EVERY ISBEG STEPS.
 C
-          K = KOUNT
-          DO M=1,IM
+         K = KOUNT
+         DO M=1,IM
            CALL PUTGGB3(FAREPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                  NC4TO8("FARE"),M,GLL,WRKS)
-          ENDDO
-          DO M=1,IM
-           CALL PUTGGB3(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" GTT"),M,GLL,WRKS)
-          ENDDO
-          DO M=1,IM
-           CALL PUTGGB3(SNOPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("SNOT"),M,GLL,WRKS)
-          ENDDO
-          DO M=1,IM
-           CALL PUTGGB3(ANPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" ANT"),M,GLL,WRKS)
-          ENDDO
+         ENDDO
       ENDIF
-#endif
       IF (LSGG) THEN
 C
 C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.
@@ -313,6 +325,42 @@ C
           ENDDO
 #endif
 #endif
+C
+C        * SAVE TILED INSTANTENEOUS FIELDS ON FILE NUPR EVERY ISGG STEPS.
+C
+         K = KOUNT
+         DO M=1,IM
+           CALL PUTGGB3(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" GTT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(SNOPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("SNOT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(ANPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" ANT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(FNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" FNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(TNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" TNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(RHONPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("RHNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(BCSNPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("BCNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(REFPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("REFT"),M,GLL,WRKS)
+         ENDDO
 
       ENDIF
 
@@ -328,7 +376,7 @@ C     * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISHF STEPS.
      1                        ,1,GLL,WRKS)
           CALL PKZEROS2(PCHFPAK,IJPAK,   1)
           CALL PKZEROS2(PLHFPAK,IJPAK,   1)
-           CALL PKZEROS2(PSHFPAK,IJPAK,   1)
+          CALL PKZEROS2(PSHFPAK,IJPAK,   1)
       ENDIF
 
 C     * SAVE MONTHLY-SAVED FIELDS ON FILE NUPR EVERY ISMON STEPS.
@@ -453,9 +501,7 @@ C
      1                       , 1,GLL,WRKS)
           CALL PUTGGB3( QFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFS")
      1                       ,1,GLL,WRKS)
-          CALL PUTGGB3( BEGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BEG")
-     1                       ,1,GLL,WRKS)
-          CALL PUTGGB3( BWGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BWG")
+          CALL PUTGGB3( BEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BEG")
      1                       ,1,GLL,WRKS)
           CALL PUTGGB3( FMIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FMI")
      1                       ,1,GLL,WRKS)
@@ -607,15 +653,14 @@ C
           CALL PKZEROS2( PCPPAK,IJPAK,   1)
           CALL PKZEROS2(PCPCPAK,IJPAK,   1)
           CALL PKZEROS2(PCPNPAK,IJPAK,   1)
-           CALL PKZEROS2(PCPSPAK,IJPAK,   1)
+          CALL PKZEROS2(PCPSPAK,IJPAK,   1)
           CALL PKZEROS2(PIVFPAK,IJPAK,   1)
           CALL PKZEROS2(PIVLPAK,IJPAK,   1)
           CALL PKZEROS2( PINPAK,IJPAK,   1)
           CALL PKZEROS2( PIGPAK,IJPAK,   1)
           CALL PKZEROS2( UFSPAK,IJPAK,   1)
           CALL PKZEROS2( VFSPAK,IJPAK,   1)
-          CALL PKZEROS2( BEGPAK,IJPAK,   1)
-          CALL PKZEROS2( BWGPAK,IJPAK,   1)
+          CALL PKZEROS2( BEGPAL,IJPAK,   1)
           CALL PKZEROS2(  STPAK,IJPAK,   1)
           CALL PKZEROS2(  SQPAK,IJPAK,   1)
           CALL PKZEROS2(  SUPAK,IJPAK,   1)
@@ -686,6 +731,94 @@ C
      1                    NC4TO8("ALTI"),LH(L),GLL,WRKS)
           ENDDO
           CALL PKZEROS2(ALTIPAK,IJPAK,ILEV)
+C
+C         * GENERAL LAKE FIELDS.
+C
+          CALL PUTGGB3(LDMXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LDMX"),1,GLL,WRKS)
+          CALL PUTGGB3(LRIMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LRIM"),1,GLL,WRKS)
+          CALL PUTGGB3(LRINPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LRIN"),1,GLL,WRKS)
+          CALL PUTGGB3(LUIMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LUIM"),1,GLL,WRKS)
+          CALL PUTGGB3(LUINPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LUIN"),1,GLL,WRKS)
+          CALL PUTGGB3(LZICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LZIC"),1,GLL,WRKS)
+#if defined (cslm)
+C
+C         * SAMPLED FIELDS.
+C
+          CALL PUTGGB3(DELUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("DELU"),1,GLL,WRKS)
+          CALL PUTGGB3(DTMPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("DTMP"),1,GLL,WRKS)
+          CALL PUTGGB3(EXPWPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("EXPW"),1,GLL,WRKS)
+          CALL PUTGGB3(GREDPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("GRED"),1,GLL,WRKS)
+          CALL PUTGGB3(RHOMPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("RHOM"),1,GLL,WRKS)
+          CALL PUTGGB3(T0LKPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("T0LK"),1,GLL,WRKS)
+          CALL PUTGGB3(TKELPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("TKEL"),1,GLL,WRKS)
+          DO L=1,100
+           CALL PUTGGB3(TLAKPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("TLAK"),L,GLL,WRKS)
+          ENDDO
+C
+C         * ACCUMULATED FIELDS.
+C
+          CALL PUTGGB3(FLGLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FLGL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(FNLPAK, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FNL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(FSGLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(HFCLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFCL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(HFLLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFLL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(HFSLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HFSL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(HMFLPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HMFL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(PILPAK, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" PIL")
+     1                        ,1,GLL,WRKS)
+          CALL PUTGGB3(QFLPAK, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" QFL")
+     1                        ,1,GLL,WRKS)
+C
+          FLGLPAK=0.
+          FNLPAK =0.
+          FSGLPAK=0.
+          HFCLPAK=0.
+          HFLLPAK=0.
+          HFSLPAK=0.
+          HMFLPAK=0.
+          PILPAK =0.
+          QFLPAK =0.
+#endif
+#if defined (flake)
+C
+C        * SAMPLED FIELDS.
+C
+          CALL PUTGGB3(LSHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LSHP"),1,GLL,WRKS)
+          CALL PUTGGB3(LTAVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LTAV"),1,GLL,WRKS)
+          CALL PUTGGB3(LTICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LTIC"),1,GLL,WRKS)
+          CALL PUTGGB3(LTMXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LTMX"),1,GLL,WRKS)
+          CALL PUTGGB3(LTSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LTSN"),1,GLL,WRKS)
+          CALL PUTGGB3(LTWBPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LTWB"),1,GLL,WRKS)
+          CALL PUTGGB3(LZSNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("LZSN"),1,GLL,WRKS)
+#endif
 #if defined xtraconv
 C
           CALL PUTGGB3(CAPEPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CAPE")
@@ -892,9 +1025,6 @@ C
           CALL PKZEROS2(WDSBPAK,IJPAK,   1)
           CALL PKZEROS2(WDSOPAK,IJPAK,   1)
           CALL PKZEROS2(WDSSPAK,IJPAK,   1)
-          CALL PKZEROS2(PHLPAK, IJPAK,ILEV)
-          CALL PKZEROS2(PHSPAK, IJPAK,ILEV)
-          CALL PKZEROS2(PHDPAK, IJPAK,ILEV)
 #endif
 #endif
 #if defined (xtradust)
@@ -2378,95 +2508,41 @@ C
           CALL PKZEROS2(ABS4PAK,IJPAK,   1)
           CALL PKZEROS2(ABS5PAK,IJPAK,   1)
 #endif
+#if defined (explvol)
+      IF (IVTAU .EQ. 2) THEN
+         CALL PUTGGB3( W055_VTAU_SA_PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("W055"),1,GLL,WRKS)
+         CALL PUTGGB3( W110_VTAU_SA_PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                 NC4TO8("W110"),1,GLL,WRKS)
+
+         CALL PKZEROS2( W055_VTAU_SA_PAK,IJPAK,   1)
+         CALL PKZEROS2( W110_VTAU_SA_PAK,IJPAK,   1)
+      END IF ! IVTAU
+#endif
       ENDIF
-
-C     * SAVE GRIDS ON FILE NUPR EVERY ISBEG STEPS, IF NO OCEAN MODEL.
-
-      IF (LSBEG.AND.IOCEAN.EQ.0)                                   THEN
-          K = KOUNT
-          CALL PUTGGB3( UFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OUFS")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3( VFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OVFS")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(UFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("UFSI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(VFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VFSI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(UFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("UFSO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(VFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VFSO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BEGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BEGO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(OBEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OBEG")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("BWGO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(OBWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OBWG")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3( RESPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" RES")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" RFL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("RFOL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGI")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FSGO")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("OFSG")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3(HSEAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("HSEA")
-     1                       , 1,GLL,WRKS)
-          CALL PUTGGB3(RAINSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("ORAI"), 1,GLL,WRKS)
-          CALL PUTGGB3(SNOWSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("OSNO"), 1,GLL,WRKS)
-          CALL PUTGGB3(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PSLL")
-     1                        ,1,GLL,WRKS)
-          CALL PUTGGB3( SWAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SWAL")
-     1                        ,1,GLL,WRKS)
 C
-          DO N=1,NTRAC
-             CALL NAME2(NAM,'XL',N)
-             CALL PUTGGB3(XSRFPAL(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                    NAM,1,GLL,WRKS)
-          ENDDO
-
-C         * RESET ACCUMULATED FIELDS TO ZERO AFTER SAVING.
-
-          CALL PKZEROS2( UFSPAL,IJPAK,   1)
-          CALL PKZEROS2( VFSPAL,IJPAK,   1)
-          CALL PKZEROS2(UFSIPAL,IJPAK,   1)
-          CALL PKZEROS2(VFSIPAL,IJPAK,   1)
-          CALL PKZEROS2(UFSOPAL,IJPAK,   1)
-          CALL PKZEROS2(VFSOPAL,IJPAK,   1)
-          CALL PKZEROS2(BEGIPAL,IJPAK,   1)
-          CALL PKZEROS2(BEGOPAL,IJPAK,   1)
-          CALL PKZEROS2(OBEGPAL,IJPAK,   1)
-          CALL PKZEROS2(BWGIPAL,IJPAK,   1)
-          CALL PKZEROS2(BWGOPAL,IJPAK,   1)
-          CALL PKZEROS2(OBWGPAL,IJPAK,   1)
-          CALL PKZEROS2( RESPAK,IJPAK,   1)
-          CALL PKZEROS2(ROFPAL, IJPAK,   1)
-          CALL PKZEROS2(ROFOPAL,IJPAK,   1)
-          CALL PKZEROS2(FSGIPAL,IJPAK,   1)
-          CALL PKZEROS2(FSGOPAL,IJPAK,   1)
-          CALL PKZEROS2(OFSGPAL,IJPAK,   1)
-          CALL PKZEROS2(HSEAPAL,IJPAK,   1)
-          CALL PKZEROS2(RAINSPAL,IJPAK,  1)
-          CALL PKZEROS2(SNOWSPAL,IJPAK,  1)
-          CALL PKZEROS2(PMSLPAL,IJPAK,   1)
-          CALL PKZEROS2( SWAPAL,IJPAK,   1)
-
-          DO N=1,NTRAC
-             CALL PKZEROS2(XSRFPAL(1,N),IJPAK,   1)
-          ENDDO
+C     * SAVE GWD DIAGNOSTIC FIELDS UNDER CONTROL OF SWITCH.
+C
+      IF (LSINST_EXTRAGWD) THEN
+        KK = KOUNT_INST_EXTRAGWD
+        DO L=1,ILEV
+          CALL PUTGGB3( FTOXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTOX"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGGB3( FTOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("FTOY"),LHB(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGGB3( TDOXPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("TDOX"),LH(L),GLL,WRKS)
+        ENDDO
+        DO L=1,ILEV
+          CALL PUTGGB3( TDOYPAK(1,L),LON1,ILAT,KHEM,NPGG,KK,NUPR, 
+     1                                 NC4TO8("TDOY"),LH(L),GLL,WRKS)
+        ENDDO
       ENDIF
+
 #if defined radforce
 C
 C     * SAVE LW/SW ALL-SKY/CLEAR-SKY RADIATIVE FLUXES AT EVERY MODEL

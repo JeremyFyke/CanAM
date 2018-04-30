@@ -7,6 +7,7 @@
      7                    C0FAC,EPS1,RGAS,GRAV,ROG,ILG,ILEV,IL1G,IL2G,
      8                    MSG,DT,NEQP,ISVCHEM,IPAM)
 C-----------------------------------------------------------------------
+C     * FEB 01/2018 - M.LAZARE.    BUGFIXES TO HANDLE CASES WHERE EUO~DUO. 
 C     * FEB 10/2015 - K.VONSALZEN. New routine for GCM18:
 C     *                            - Scavenging now allowed for SO2.
 C     * JUN 20/2013 - K.VONSALZEN/ PREVIOUS VERSION CONTRA8 FOR GCM17:
@@ -161,11 +162,11 @@ C
          DO IL=IL1G,IL2G
           IF(EPS0(IL).GT.0. .AND. (J.GT.JT(IL) .AND. J.LT.JB(IL)) .AND.
      1       MU(IL,J+1).NE.0. )THEN 
-             IF ( DUO(IL,J).NE.EUO(IL,J) ) THEN
+             IF ( EUO(IL,J).LE.10.*ABS(EUO(IL,J)-DUO(IL,J))) THEN
                 AEXP=EUO(IL,J)/(DUO(IL,J)-EUO(IL,J))
                 ATMP=(ABS(MU(IL,J)/MU(IL,J+1)))**AEXP
              ELSE
-                ATMP=1.
+                ATMP=EXP(-MB(IL)*EUO(IL,J)*DP(IL,J)/MU(IL,J+1))
              END IF
              XU(IL,J,N)=X(IL,J,N)+(XU(IL,J+1,N)-X(IL,J,N))*ATMP
           ENDIF
@@ -204,11 +205,11 @@ C
 C
 C          * UNPERTURBED WIND IN UPDRAFT.
 C
-           IF ( DUO(IL,J).NE.EUO(IL,J) ) THEN
+            IF ( EUO(IL,J).LE.10.*ABS(EUO(IL,J)-DUO(IL,J))) THEN
               AEXP=EUO(IL,J)/(DUO(IL,J)-EUO(IL,J))
               ATMP=(ABS(MU(IL,J)/MU(IL,J+1)))**AEXP
            ELSE
-              ATMP=1.
+              ATMP=EXP(-MB(IL)*EUO(IL,J)*DP(IL,J)/MU(IL,J+1))
            END IF
            XUA(IL,J,N)=XGA(IL,J,N)+(XUA(IL,J+1,N)-XGA(IL,J,N))*ATMP
         ENDIF
@@ -218,11 +219,11 @@ C
       DO 162 IL=IL1G,IL2G
         IF(EPS0(IL).GT.0. .AND. (J.GT.JT(IL) .AND. J.LT.JB(IL)) .AND.
      1     MU(IL,J+1).NE.0. )THEN 
-           IF ( DUO(IL,J).NE.EUO(IL,J) ) THEN
+            IF ( EUO(IL,J).LE.10.*ABS(EUO(IL,J)-DUO(IL,J))) THEN
               AEXP=EUO(IL,J)/(DUO(IL,J)-EUO(IL,J))
               ATMP=(ABS(MU(IL,J)/MU(IL,J+1)))**AEXP
            ELSE
-              ATMP=1.
+              ATMP=EXP(-MB(IL)*EUO(IL,J)*DP(IL,J)/MU(IL,J+1))
            END IF
 C
 C         * WIND IN UPDRAFT FROM PRESSURE GRADIENT FORCE PERTURBATION.
@@ -274,11 +275,11 @@ C
           C0V(IL)=0. 
           IF(      L.GT.JT(IL) .AND. L.LT.JB(IL) .AND. EPS0(IL).GT.0.  
      1      .AND. MU(IL,L).GT.0. ) THEN
-            IF ( DUO(IL,L).NE.EUO(IL,L) ) THEN
+            IF ( EUO(IL,L).LE.10.*ABS(EUO(IL,L)-DUO(IL,L))) THEN
                AEXP=EUO(IL,L)/(DUO(IL,L)-EUO(IL,L))
                ATMP=(ABS(MU(IL,L)/MU(IL,L+1)))**AEXP
             ELSE
-               ATMP=1.
+               ATMP=EXP(-MB(IL)*EUO(IL,L)*DP(IL,L)/MU(IL,L+1))
             END IF
             AFAKT=0.
             ATMPV(IL)=ATMP

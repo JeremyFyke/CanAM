@@ -22,7 +22,8 @@ C     * INTERNAL WORK ARRAYS.
 C----------------------------------------------------------------------
       DO 100 I=IL1,IL2
           IF(GCROW(I).LT.-0.5.AND.SNOW(I).GT.0.)                THEN
-            IF(REFF(I).EQ.0)  REFF(I)=REFF0
+C           IF(REFF(I).EQ.0)  REFF(I)=REFF0
+            REFF(I)=MAX(REFF0,REFF(I))
             REFF(I)=REFF(I)*1.E+6
             FLIQ(I)=WSNOW(I)/(SNOW(I)+WSNOW(I))
             REFF(I)=((0.75E+18*C1/PI)*(FLIQ(I)**3)*DELT

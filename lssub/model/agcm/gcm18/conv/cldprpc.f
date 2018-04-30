@@ -4,6 +4,8 @@
      3                   JB,LEL,JT,MX,J0,JD,WRK,ITRPHS,
      4                   ILEV,ILG,IL1G,IL2G,C0FAC,RD,GRAV,CP,MSG)       
 C
+C     * FEB 02/2017 - M.LAZARE.    LOOP 378 MODIFIED TO SUPPORT BOUNDS
+C     *                            ARRAY CHECKING EXPLICITLY.
 C     * FEB 16/2009 - M.LAZARE.    NEW VERSION FOR GCM15H:
 C     *                            - ADD ACCURACY RESTRICTION ON EPS0. 
 C     * MAR 27/2007 - M.LAZARE.    PREVIOUS VERSION CLDPRPB FOR GCM15G:
@@ -247,7 +249,9 @@ C
 C
         DO 378 IL=IL1G,IL2G                                                   
           IF(F(IL,J0(IL)).LT.1.E-6 .AND. J0(IL).LT.JB(IL) .AND.               
-     1       F(IL,J0(IL)+1) .GT. F(IL,J0(IL)) )       J0(IL)=J0(IL)+1         
+     1       F(IL,MIN(J0(IL)+1,ILEV)) .GT. F(IL,J0(IL)) )          THEN
+             J0(IL)=J0(IL)+1         
+          ENDIF
   378   CONTINUE     
 C
        DO 380 J=MSG+2,ILEV                                                    

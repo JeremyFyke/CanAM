@@ -17,6 +17,7 @@ $CSN$9   INDXNA,   TNAP,   TNAM,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * Apr 19/2018 - M.Lazare.    - Add ECO2 arrays (current and target).
 C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
 C     * Aug 12/2017 - M.Lazare.    - Add FNPAT.
 C     *                            - Add lakes fields.
@@ -3307,6 +3308,47 @@ C
             GO TO 500
           ENDIF
 
+#if defined carbon
+#ifndef specified_co2
+C
+          !--- Read the label at the current file pointer then reposition
+          !--- the pointer at the start of this label
+          CALL FBUFFIN (-LU,JBUF,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=JBUF(3)
+            GO TO 500
+          ENDIF
+          BACKSPACE (LU)
+
+          IF (JBUF(3).NE.NC4TO8("ECO2")) THEN
+            !--- If ECO2 is missing from the restart then 
+            !--- all 2 fields associated with CO2 emissions
+            !--- are missing and the fields are zeroed out (initially).
+            ECO2PAK=0.
+            ECO2PAL=0.
+          ELSE
+            !--- Otherwise read the 2 fields from the restart as usual.
+
+           IBUF(3) = NC4TO8("ECO2")
+           CALL RPKPHS4(LU,ECO2PAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                  GLL, OK)
+           IF (.NOT.OK )  THEN
+             IBUFBAD=IBUF(3)
+             GO TO 500
+           ENDIF
+
+           IBUF(3) = NC4TO8("ECOL")
+           CALL RPKPHS4(LU,ECO2PAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                  GLL, OK)
+           IF (.NOT.OK )  THEN
+             IBUFBAD=IBUF(3)
+             GO TO 500
+           ENDIF
+
+          ENDIF ! JBUF
+#endif
+#endif
+
           IBUF(3) = NC4TO8("QWF0")
           CALL RPKPHS4(LU,QWF0PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -6012,6 +6054,16 @@ c...........surface values of radiative fluxes
 
           IBUF(3) = NC4TO8(" CCV")
           CALL WPKPHS4(LU,CLCVPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+#if defined carbon
+#ifndef specified_co2
+          IBUF(3) = NC4TO8("ECO2")
+          CALL WPKPHS4(LU,ECO2PAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("ECOL")
+          CALL WPKPHS4(LU,ECO2PAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+#endif
+#endif
 
           IBUF(3) = NC4TO8("QWF0")
           CALL WPKPHS4(LU,QWF0PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

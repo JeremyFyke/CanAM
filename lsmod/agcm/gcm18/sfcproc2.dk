@@ -1351,6 +1351,12 @@ C
               TNROT  (I,IOSIC)=0.
               RHONROT(I,IOSIC)=0.
               REFROT (I,IOSIC)=0.
+C
+C             * ZERO ALBEDO AND EMISSIVITY "ROT" FIELDS.
+C
+              EMISROT(I,IOSIC)   = 0.0
+              SALBROT(I,IOSIC,:) = 0.0
+              CSALROT(I,IOSIC,:) = 0.0
             ENDIF
           ENDIF
           GCROW(I)=GCPREV(I)

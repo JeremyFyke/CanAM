@@ -143,8 +143,8 @@ C----------------------------------------------------------------------C
           EXTOPT          =  TAUA(I,K) + TAUR(I,K) + TAUG(I,K)
           OMARS           =  TAUOMA(I,K) + TAUR(I,K)
           SSALB           =  YRNG(OMARS / YPOS(EXTOPT))
-          SF1             =  F1(I,K) / YPOS(OMARS)
-          SF              =  SSALB * SF1
+          SF1             =  YRNG(F1(I,K) / YPOS(OMARS))
+          SF              =  YRNG(SSALB * SF1)
           TAU1            =  EXTOPT * (1.0 - SF)
           OM1             = (SSALB - SF) / YPOS(1.0 - SF)
           COW             =  YRNG(1.0 - OM1)
@@ -297,8 +297,8 @@ C----------------------------------------------------------------------C
      1                       TAUR(I,K) + TAUG(I,K)
           OMARCS          =  TAUOMC(I,K) + TAUR(I,K)
           SSALB           =  YRNG(OMARCS / YPOS(EXTOPT))
-          SF2             =  F2(I,K) / OMARCS
-          SF              =  SSALB * SF2
+          SF2             =  YRNG(F2(I,K) / YPOS(OMARCS))
+          SF              =  YRNG(SSALB * SF2)
           TAU2            =  EXTOPT * (1.0 - SF)
           OM2             = (SSALB - SF) / YPOS(1.0 - SF)
           COW             =  YRNG(1.0 - OM2)

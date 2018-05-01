@@ -1597,7 +1597,6 @@ C
          DO IL=IL1,IL2
             IF(DRAG(IL).GT.0.) THEN
             RFT=P(IL,L)/(RGAS*TSG(IL,L))
-            DZ=ZB(IL,L-1)-ZB(IL,L)
             UNITPX=UVDP(IL)
             UNITPY=UVTP(IL)
             UNITMX=UVDM(IL)

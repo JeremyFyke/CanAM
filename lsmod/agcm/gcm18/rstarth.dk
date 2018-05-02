@@ -234,7 +234,6 @@ C
 C     * WORK FIELD FOR SPECTRAL I/O.
 C
       REAL GLL(*)
-      COMPLEX SWRK(LA)
 
 $CSP$ INTEGER INDXA(NTRACA)
 $CSN$ REAL TNAP(IP0J,ILEV,NTRACN)
@@ -4635,8 +4634,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   P")
              IBUF(4)=LS(L)
-             CALL REC2TRI(SWRK,P(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,P(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4644,8 +4642,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   C")
              IBUF(4)=LS(L)
-             CALL REC2TRI(SWRK,C(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,C(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4653,8 +4650,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   T")
              IBUF(4)=LH(L)
-             CALL REC2TRI(SWRK,T(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,T(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4662,8 +4658,7 @@ C
           DO L=1,LEVS
              IBUF(3)=NC4TO8("  ES")
              IBUF(4)=LH(L+MSG)
-             CALL REC2TRI(SWRK,ES(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,ES(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4671,8 +4666,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8(" PMA")
              IBUF(4)=LS(L)
-             CALL REC2TRI(SWRK,PM(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,PM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4680,8 +4674,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8(" CMA")
              IBUF(4)=LS(L)
-             CALL REC2TRI(SWRK,CM(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,CM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4689,8 +4682,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8(" TMA")
              IBUF(4)=LH(L)
-             CALL REC2TRI(SWRK,TM(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,TM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4698,30 +4690,26 @@ C
           DO L=1,LEVS
              IBUF(3)=NC4TO8("ESMA")
              IBUF(4)=LH(L+MSG)
-             CALL REC2TRI(SWRK,ESM(1,L),LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+             CALL PUTSPN(LU,ESM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
 C
           IBUF(3)=NC4TO8("  PS")
           IBUF(4)=1
-          CALL REC2TRI(SWRK,PS,LA,LSR,LM)
-             CALL PUTSPN(LU,SWRK,LA,
+          CALL PUTSPN(LU,PS,LA,
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
           IBUF(3)=NC4TO8(" PSM")
           IBUF(4)=1
-          CALL REC2TRI(SWRK,PSM,LA,LSR,LM)
-          CALL PUTSPN(LU,SWRK,LA,
+          CALL PUTSPN(LU,PSM,LA,
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
           IBUF(3)=NC4TO8("PHIS")
           IBUF(4)=1
-          CALL REC2TRI(SWRK,PHIS,LA,LSR,LM)
-          CALL PUTSPN(LU,SWRK,LA,
+          CALL PUTSPN(LU,PHIS,LA,
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
@@ -4732,8 +4720,7 @@ $CSP$        CALL NAME2(NAM,'X0',N)
 $CSP$        IBUF(3)=NAM
 $CSP$        DO L=1,ILEV
 $CSP$          IBUF(4)=LH(L)
-$CSP$          CALL REC2TRI(SWRK,TRAC(1,L,NA),LA,LSR,LM)
-$CSP$          CALL PUTSPN(LU,SWRK,LA,
+$CSP$          CALL PUTSPN(LU,TRAC(1,L,NA),LA,
 $CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
 $CSP$2                     IBUF,IP0F,IPIOS,OK)
 $CSP$        ENDDO
@@ -4745,8 +4732,7 @@ $CSP$        CALL NAME2(NAM,'XM',N)
 $CSP$        IBUF(3)=NAM
 $CSP$        DO L=1,ILEV
 $CSP$          IBUF(4)=LH(L)
-$CSP$          CALL REC2TRI(SWRK,TRACM(1,L,NA),LA,LSR,LM)
-$CSP$          CALL PUTSPN(LU,SWRK,LA,
+$CSP$          CALL PUTSPN(LU,TRACM(1,L,NA),LA,
 $CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
 $CSP$2                     IBUF,IP0F,IPIOS,OK)
 $CSP$        ENDDO

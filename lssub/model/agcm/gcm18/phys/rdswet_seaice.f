@@ -1,5 +1,5 @@
       SUBROUTINE RDSWET_SEAICE(SNOW,DENS,REFF,GC,GT,
-     +                         DELT,ILG,IL1,IL2,GC_MIN,GC_MAX)
+     +                         REFF0,DELT,ILG,IL1,IL2,GC_MIN,GC_MAX)
 
 C
 C     * 26 April 2018 - J. Cole -> Modified version of rdswet for sea-ice
@@ -23,7 +23,7 @@ C     * INTERNAL SCALAR VARIABLES
       INTEGER :: I
 
 C     * PARAMETERS 
-      REAL, PARAMETER :: C1=4.22E-13, REFF0=5.452563E-5
+      REAL, PARAMETER :: C1=4.22E-13
       REAL, PARAMETER :: CR_MIN=0.03, CR_MAX=0.1, RHO_T=200.0 ! kg/m^3
       REAL, PARAMETER :: TFREZ_LIM=273.15 ! K
       REAL, PARAMETER :: EPS=1.0E-7

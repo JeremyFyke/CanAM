@@ -1,5 +1,5 @@
       SUBROUTINE RDSDRY(SNOW,TSNOW,ZSNOW,TZSNOW,RHOSNO,REFF,
-     1              GCROW,DELT,ILG,IL1,IL2,GCMIN,GCMAX)  
+     1                  GCROW,REFF0,DELT,ILG,IL1,IL2,GCMIN,GCMAX)  
 C
 C     * FEB 22/2017 - S.KHARIN, M.LAZARE. MODIFIED TO ELIMINATE
 C     *               POSSIBILITY OF NAN'S DEVELOPING DUE TO
@@ -8,11 +8,11 @@ C     *               OPTIMIZATION LEVELS.
 C     * AUG 22/2013 - M.NAMAZI, K.VONSALZEN, M.LAZARE.	 
 
       IMPLICIT NONE
-                                                                                
+
 C     * INTEGER CONSTANTS.
       INTEGER ILG,IL1,IL2,K,I,L,M
+      REAL :: REFF0
       INTEGER, PARAMETER :: KMAX=11,LMAX=31,MMAX=8
-      REAL, PARAMETER :: REFF0 =5.452563E-5
 
 C     * INPUT/OUTPUT ARRAYS.
       REAL, DIMENSION(ILG) :: REFF 

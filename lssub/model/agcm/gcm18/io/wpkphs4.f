@@ -51,7 +51,6 @@ C
      +INTEGER (I-N)
 C
       INTEGER IBUF(8),KBUF(8),LH(NLEV)
-      INTEGER NGRENV(2)
 
       COMMON /ICOM/ JBUF(8), IDAT(1)
       COMMON /MACHTYP/ MACHINE,INTSIZE
@@ -79,7 +78,6 @@ C     * HARD CODE "XBUF" DIMENSION DUE TO PROBLEM WITH "NANS" INITIALIZATION
 C     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
       REAL XBUF(205120),GBUF(205120)
-      DATA MAXX/205120/
       INTEGER*4 SZ, MASTER, IERR
 C----------------------------------------------------------------------
       IF(LON*NLAT.GT.205120) CALL                  XIT('WPKPHS4',-1)
@@ -108,26 +106,28 @@ C
         ENDIF
 C
         IF (NNODE > 1) THEN
-          GBUF => XBUF(1:LON*NLAT)
           CALL WRAP_GATHER(G(JX) , SZ,            MY_INT_TYPE,
      1                     XBUF  , SZ,            MY_INT_TYPE,
-     3                     MASTER, AGCM_COMMWRLD, IERR)
+     2                     MASTER, AGCM_COMMWRLD, IERR)
         ELSE
           XBUF(1:LON*NLAT)= G(JX:JX+ILAT*LON-1)
         ENDIF
-        JX   = JX + (ILAT*LON + 1)
+        JX = JX + (ILAT*LON + 1)
 
         IF (MYNODE == 0) THEN
           DO J=1,NLAT
-            XBUF(J*LON)=XBUF((J-1)*LON+1)
+            DO I=1,LON
+              GBUF((J-1)*LON1+I)=XBUF((J-1)*LON+I)
+            ENDDO
+            GBUF(J*LON1)=GBUF((J-1)*LON1+1)
           ENDDO
 C
           DO 70 I=1,8
             JBUF(I)=KBUF(I)
  70       CONTINUE
 C
-          CALL CGTORG(GBUF,XBUF,JBUF(5),JBUF(6))
-          CALL PUTFLD2(NF,GBUF,JBUF,LON*NLAT)
+          CALL CGTORG(XBUF,GBUF,JBUF(5),JBUF(6))
+          CALL PUTFLD2(NF,XBUF,JBUF,JBUF(5)*JBUF(6))
         ENDIF
  100  CONTINUE
 C

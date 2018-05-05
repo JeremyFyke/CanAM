@@ -1,4 +1,4 @@
-      SUBROUTINE PUTSPN(NF,G,LA,
+      SUBROUTINE PUTSPNR(NF,G,LA,
      1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                  JBUF,MAXJ,IPIOSW,OK)
 

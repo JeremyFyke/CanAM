@@ -29,7 +29,7 @@ C
 C     * INTERNAL WORK FIELDS:                                                          
                  
       REAL  , DIMENSION(ILG,ILEV)  :: FACQ,FACS,DSDS,DQDQ
-      REAL  , DIMENSION(ILG)       :: RL 
+      REAL  , DIMENSION(ILG)       :: RL, ACOR 
 C----------------------------------------------------------------------------  
       RNU=1.
       DO 20 K=MSG+1,ILEV                                                     
@@ -111,7 +111,34 @@ C
      1              *( MU(IL,J)*( QHAT(IL,J)-QU(IL,J))          
      2              +MD(IL,J)*( QHAT(IL,J)-QD(IL,J)) )          
         ENDIF                                                                
-  300 CONTINUE      
+  300 CONTINUE
+
+C
+C rescale tendencies to protect against pathological cases where small
+C humidity values may be made negative because of undershooting negative
+C humidity tendencies. The same scaling must be applied to both humidity
+C and temperature tendencies to preserve conservation constraints
+C
+        DO 320 IL=IL1G,IL2G
+           ACOR (IL)=1.
+  320   CONTINUE
+        DO 325 L=MSG+1,ILEV
+        DO 325 IL=IL1G,IL2G
+           QTEMP=Q(IL,L)+DT*DQDT(IL,L)
+           IF ( QTEMP.LT.0. ) THEN
+              ACORT=-Q(IL,L)/(DQDT(IL,L)*DT)
+              ACOR1=MAX(MIN(ACOR(IL),ACORT),0.)
+              ACOR(IL)=(3.-2.*ACOR1)*ACOR1**3
+           END IF
+  325   CONTINUE
+
+C     
+      DO 330 L=MSG+1,ILEV
+         DO 330 IL=IL1G,IL2G
+            DSDT(IL,L)=DSDT(IL,L)*ACOR(IL)
+            DQDT(IL,L)=DQDT(IL,L)*ACOR(IL)
+ 330  CONTINUE
+      
 C                                                                             
       RETURN                                                                  
       END

@@ -11,7 +11,7 @@ C
      6                      GTROT,  QGROT, CDMROT, QFSROT, HFSROT,     
      7                      GTAGG,  QGAGG, CDMAGG, QFSAGG, HFSAGG,
      8                    FAREROT, PRESSG,    CRH,   ZSPD,
-     9                    CQFXROW,CHFXROW,
+     9                    CQFXROW,CHFXROW,UTENDCV,VTENDCV,
      A                    UTENDGW,VTENDGW,   TSGB,     TF,    SGJ,
      B                       SGBJ, SHTXKJ,  SHXKJ,   SHTJ,   SHBJ, 
      C                        SHJ,   DSGJ,   DSHJ,   CVSG,  ZCLFC,  
@@ -20,6 +20,15 @@ C
      F                       ILEV,    LEV,   LEVS,  NTRAC,   IPAM,
      G                     ISAVLS,SAVERAD,SAVEBEG                )
 C
+C     * MAY 03/2018 - N.MCFARLANE.   Added code to prevent STATCLD crashes.
+C     *                              Removed unused {ESTEFF,HTVOCP} statement functions.
+C     * FEB 24/2018 - M.LAZARE.      Bugfix to ensure convective contribution
+C     *                              is seen in stresses passed to coupler:
+C     *                              - Arrays {UTENDCV,VTENDCV} passed in from
+C     *                                physics and used.
+C     *                              - New internal arrays {UCVTS,VCVTS} defined
+C     *                                and used, to hold vertically-integrated tendencies
+C     *                                due to convection, analagous to {UGWTS,VGWTS}.
 C     * JUN 22/2016 - M.LAZARE.      New tiled version for gcm19:
 C     *                              - {GT,QG,QFS,HFS,CDM} are now tiled
 C     *                                input and {UFSROL,VFSROL} are
@@ -256,6 +265,7 @@ C
       REAL   CQFXROW(ILG),       CHFXROW(ILG)
 
       REAL   UTENDGW(ILG,ILEV),  VTENDGW(ILG,ILEV)
+      REAL   UTENDCV(ILG,ILEV),  VTENDCV(ILG,ILEV)
       REAL   TSGB   (ILG,ILEV),  TF     (ILG,ILEV)
       REAL   SGJ    (ILG,ILEV),  SGBJ   (ILG,ILEV)
       REAL   SHTXKJ (ILG,ILEV),  SHXKJ  (ILG,ILEV)
@@ -285,7 +295,8 @@ C
       REAL  ,  DIMENSION(ILG)   :: QTG,BCR,HMNG,CL,DVDZ,X,PBLTX
       REAL  ,  DIMENSION(ILG)   :: HEAT,RAUS,VINT,XINGLF,TVREF
       REAL  ,  DIMENSION(ILG)   :: CDVLT,ZER,UN,WRKRL,WRKR
-      REAL  ,  DIMENSION(ILG)   :: UGWTS,VGWTS,QCW,ZCLF,ZCRAUT,SSH
+      REAL  ,  DIMENSION(ILG)   :: UCVTS,VCVTS,UGWTS,VGWTS
+      REAL  ,  DIMENSION(ILG)   :: QCW,ZCLF,ZCRAUT,SSH
       REAL  ,  DIMENSION(ILG)   :: ALMIX,DHLDZ,DRWDZ
       REAL  ,  DIMENSION(NTRAC) :: RKXMIN
 
@@ -304,7 +315,7 @@ C
      2          ALU,ALD,FAC,XINGLH,XINGLM,ELH,ELM,EPSSH,EPSSM,
      3          FACTH,FACTM,XH,XM,ATMP,PRANDTL,SCALF,FACTS,RKMN,
      4          RKHMN,RKQMN,TODT,EST,QCWX,DZ,FRACW,FACMOM,UTMP,VTMP,
-     5          QCWI,QCWL,FARETOT
+     5          QCWI,QCWL,FARETOT,ACOR,ACORT,ACOR1
       INTEGER   NTILEND,L,I,IL,ILEVM,LPBL,N,NT,ICVSG,ISUBG,IDUM,ICALL
 C
 C     * COMMON BLOCK SCALARS.
@@ -327,9 +338,6 @@ C
 
       REAL RW1,RW2,RW3,RI1,RI2,RI3
       COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
-
-C     ADD VARIABLES FOR NEGATIVE Q FIX
-      REAL ACOR,ACORT,ACOR1
 C
 C     * THERE MUST BE NO CLOUD WITHIN FIRST "LEV1" LAYERS FOR RADIATION
 C     * TO WORK PROPERLY. THIS IS DEFINED IN THE "TOPLW" SUBROUTINE
@@ -348,19 +356,17 @@ C
 C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
 C     * OVER WATER OR ICE.
 C
-      REAL    TTT,UUU,ESW,ESI,ESTEFF
+      REAL    TTT,UUU,ESW,ESI
       ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
       ESI(TTT)    = EXP(RI1+RI2/TTT)*TTT**RI3
-      ESTEFF(TTT,UUU) = UUU*ESW(TTT) + (1.-UUU)*ESI(TTT)
 C
 C     * COMPUTES THE RATIO OF LATENT HEAT OF VAPORIZATION OF     
 C     * WATER OR ICE TO THE SPECIFIC HEAT OF AIR AT CONSTANT
 C     * PRESSURE CP.     
 C
-      REAL    TW,TI,HTVOCP
+      REAL    TW,TI
       TW(TTT)     = AW-BW*TTT  
       TI(TTT)     = AI-BI*TTT  
-      HTVOCP(TTT,UUU) = UUU*TW(TTT) + (1.-UUU)*TI(TTT)
 C
       REAL    ZERO,ONE,PRANDTL_MIN,PRANDTL_MAX,XLMIN
       DATA ZERO,ONE /0., 1./
@@ -448,6 +454,8 @@ C
       DO I=IL1,IL2
          UGWTS(I)=0.
          VGWTS(I)=0.
+         UCVTS(I)=0.
+         VCVTS(I)=0.
          RAUS (I)=PRESSG(I)/GRAV
          CDVLH(I)=0.
          CDVLT(I)=0.
@@ -458,16 +466,20 @@ C
       DO I=IL1,IL2
          UGWTS(I) = UGWTS(I)+DSGJ(I,L)*UTENDGW(I,L)*RAUS(I)
          VGWTS(I) = VGWTS(I)+DSGJ(I,L)*VTENDGW(I,L)*RAUS(I)
-         UTG(I,L) = UTENDGW(I,L)
-         VTG(I,L) = VTENDGW(I,L)
+         UCVTS(I) = UCVTS(I)+DSGJ(I,L)*UTENDCV(I,L)*RAUS(I)
+         VCVTS(I) = VCVTS(I)+DSGJ(I,L)*VTENDCV(I,L)*RAUS(I)
+         UTG(I,L) = UTENDGW(I,L)+UTENDCV(I,L)
+         VTG(I,L) = VTENDGW(I,L)+VTENDCV(I,L)
       ENDDO
       ENDDO
 C
 C     * INITIALIZE DIAGNOSED STRESSES TO THAT FROM GWD AND CONVECTION ABOVE.
 C
       DO I=IL1,IL2
-         UFS   (I) = UFS   (I) + UGWTS(I)*SAVERAD
-         VFS   (I) = VFS   (I) + VGWTS(I)*SAVERAD
+         UFS   (I) = UFS   (I) + (UGWTS(I)+UCVTS(I))*SAVERAD
+         VFS   (I) = VFS   (I) + (VGWTS(I)+VCVTS(I))*SAVERAD
+         UFSROL(I) = UFSROL(I) + UCVTS(I)*SAVEBEG
+         VFSROL(I) = VFSROL(I) + VCVTS(I)*SAVEBEG
       ENDDO
 C
 C     * INITIALIZE "CHG" ARRAYS.
@@ -846,9 +858,9 @@ C
           UFSROL (I) = UFSROL (I) + FARE(I)*FACT*SAVEBEG
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
-              UFSOROL(I) = UFSOROL(I) + FACT*SAVEBEG
+              UFSOROL(I) = UFSOROL(I) + (UCVTS(I)+FACT)*SAVEBEG
             ELSE IF(NT.EQ.IOSIC)                           THEN
-              UFSIROL(I) = UFSIROL(I) + FACT*SAVEBEG      
+              UFSIROL(I) = UFSIROL(I) + (UCVTS(I)+FACT)*SAVEBEG      
             ENDIF
           ENDIF
         ENDIF
@@ -870,9 +882,9 @@ C
           VFSROL (I) = VFSROL (I) + FARE(I)*FACT*SAVEBEG
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
-              VFSOROL(I) = VFSOROL(I) + FACT*SAVEBEG
+              VFSOROL(I) = VFSOROL(I) + (VCVTS(I)+FACT)*SAVEBEG
             ELSE IF(NT.EQ.IOSIC)                           THEN
-              VFSIROL(I) = VFSIROL(I) + FACT*SAVEBEG      
+              VFSIROL(I) = VFSIROL(I) + (VCVTS(I)+FACT)*SAVEBEG      
             ENDIF
           ENDIF
         ENDIF
@@ -978,26 +990,17 @@ C
 C                                                                              
 C     * NOW APPLY THE TENDENCY COMPUTED IN IMPLVD7:
 C
-cccc      DO L=1,ILEV                                                   
-cccc      DO IL=IL1,IL2                                                  
-cccc        QT(IL,L)=QT(IL,L)+TODT*TEND(IL,L)                  
-cccc        IF ( QT(IL,L).LE.0. ) CALL WRN('VRTDF20',-1)
-ccccc       QT(IL,L)=MAX(QT(IL,L),0.) 
-cccc      ENDDO
-cccc      ENDDO
-
-       DO L=1,ILEV
-       DO IL=IL1,IL2
-         ACOR=1.
-         IF(QT(IL,L)+TODT*TEND(IL,L).LT.0.) THEN
-           ACORT=-QT(IL,L)/(TEND(IL,L)*TODT)
-           ACOR1=MAX(MIN(ACOR,ACORT),0.)
-           ACOR=(3.-2.*ACOR1)*ACOR1**3
-         ENDIF
-         QT(IL,L)=QT(IL,L)+TODT*ACOR*TEND(IL,L)
-       ENDDO
-       ENDDO
-
+      DO L=1,ILEV
+      DO IL=IL1,IL2
+        ACOR=1.
+        IF(QT(IL,L)+TODT*TEND(IL,L).LT.0.) THEN
+        ACORT=-QT(IL,L)/(TEND(IL,L)*TODT)
+        ACOR1=MAX(MIN(ACOR,ACORT),0.)
+        ACOR=(3.-2.*ACOR1)*ACOR1**3
+        ENDIF
+        QT(IL,L)=QT(IL,L)+TODT*ACOR*TEND(IL,L)
+      ENDDO
+      ENDDO
 C
 C     * UNRAVEL LIQUID WATER STATIC ENERGY AND TOTAL WATER TO OBTAIN
 C     * SPECIFIC HUMIDITY, TEMPERATURE, AND CLOUD WATER.

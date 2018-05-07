@@ -9,6 +9,8 @@
      7                   ALMIX,  DHLDZ,   DRWDZ,   HMNMIN,    QTMIN, 
      8                   IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS       )     
 C
+C     * MAY 03/2018 - N.MCFARLANE. Added code to prevent statcld crashes.
+C     *                            Removed unused {ESW,ESI} statement functions.
 C     * FEB 10/2015 - M.LAZARE/      New version for gcm18:
 C     *               K.VONSALZEN:   - Comment-out lower bound on total
 C     *                                water (don't think we need it
@@ -106,6 +108,7 @@ C
      1       TVPPBL (ILG),     TAU    (ILG),     BCR    (ILG)
       REAL   XINT(ILG,NTRAC),SXFLX(ILG,NTRAC)
       REAL   ACOR(ILG)
+
       INTEGER IMXL(ILG)
       INTEGER ITRPHS(NTRAC)
 C
@@ -119,12 +122,6 @@ C
 C
       COMMON /EPS  / A,B,EPS1,EPS2                                     
       COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
-C
-C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
-C     * OVER WATER OR ICE.
-C
-      ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
-      ESI(TTT)    = EXP(RI1+RI2/TTT)*TTT**RI3
 C
       DATA ZERO,ONE /0., 1./
       DATA PZ3  /0.03/
@@ -308,33 +305,33 @@ C
  470    CONTINUE
       ENDIF
 C
+      DO 480 IL=IL1,IL2
+        ACOR(IL)=1.
+ 480  CONTINUE
+
+      DO 485 L=ILEV,MSG+1,-1
+      DO 485 IL=IL1,IL2
+        IF ( L.GE.IMXL(IL) ) THEN
+          FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
+          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+          DQ1=DT*FAC*SQFLX(IL)
+          DQ2=(1.-WEIGH)*(QINT(IL)/DSMIX(IL)-QT(IL,L))
+          DQSUM=DQ1+DQ2
+          IF(DQSUM+QT(IL,L).LT.0.) THEN
+            CALL WRN('NLCLMX8',-3)
+            ACORT=-MAX(QT(IL,L),0.)/DQSUM
+            ACOR1=MAX(MIN(ACOR(IL),ACORT),0.)
+            ACOR(IL)=(3.-2.*ACOR1)*ACOR1**3
+          ENDIF
+        ENDIF
+ 485  CONTINUE
+C
 C=======================================================================
 C     * CALCULATE NEW THERMODYNAMIC VALUES IN MIXED LAYER FOR GIVEN
 C     * MIXED LAYER DEPTH AND SURFACE FLUXES. EFFECTS OF FLUXES
 C     * ACROSS TOP OF MIXED LAYER ARE ACCOUNTED FOR IN PARAMETERIZATIONS
 C     * OF CONVECTION AND THEREFORE DO NOT AFFECT THESE CALCULATION.
 C
-
-       DO 480 IL=IL1,IL2
-          ACOR(IL)=1.
-  480  CONTINUE
-      DO 485 L=ILEV,MSG+1,-1
-         DO 485 IL=IL1,IL2
-            IF ( L.GE.IMXL(IL) ) THEN
-               FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-               WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
-               DQ1=DT*FAC*SQFLX(IL)
-               DQ2=(1.-WEIGH)*(QINT(IL)/DSMIX(IL)-QT(IL,L))
-               DQSUM=DQ1+DQ2
-               IF(DQSUM+QT(IL,L).LT.0.) THEN
-                  CALL WRN('NLCLMX8',-3)
-                  ACORT=-MAX(QT(IL,L),0.)/DQSUM
-                  ACOR1=MAX(MIN(ACOR(IL),ACORT),0.)
-                  ACOR(IL)=(3.-2.*ACOR1)*ACOR1**3
-               ENDIF
-            ENDIF
- 485  CONTINUE
-
       DO 550 L=ILEV,MSG+1,-1
        DO 525 IL=IL1,IL2
         IF ( L.GE.IMXL(IL) ) THEN
@@ -345,12 +342,9 @@ C
           WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
           HMNN(IL)=WEIGH*HMN(IL,L)+(1.-WEIGH)*HINT(IL)/DSMIX(IL)
      1            +DT*FAC*SHFLX(IL)
-cccc          QTN (IL)=WEIGH*QT (IL,L)+(1.-WEIGH)*QINT(IL)/DSMIX(IL)
-cccc     1            +DT*FAC*SQFLX(IL)
           QTNADJ=QT(IL,L)+ACOR(IL)*((1.-WEIGH)*(QINT(IL)/
-     1         DSMIX(IL)-QT(IL,L))+DT*FAC*SQFLX(IL))
+     1           DSMIX(IL)-QT(IL,L))+DT*FAC*SQFLX(IL))
           QTN (IL)=QTNADJ
-
           IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX8',-2)
 c         QTN(IL)=MAX(QTN(IL),0.) 
 C

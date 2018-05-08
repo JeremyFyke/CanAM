@@ -107,7 +107,7 @@ C
 C     * DEFINE TIME LABEL FOR CTEM RESTART AND OUTPUT FILES.
 C     * SAVE CTEM OUTPUT.
 C
-      IYMD = IYEAR*10000+IMDHO/100
+      IYMD = IYEARO*10000+IMDHO/100
       IF (LSDAY)                                                 THEN
 %CALL SAVE_CTEM
       ENDIF

@@ -85,8 +85,8 @@ C
      1                     GBUF  , SZ,            MPI_DOUBLE_PRECISION,
      2                     MASTER, AGCM_COMMWRLD, IERR)
 #else
-          CALL WRAP_GATHER(GLL   , SZ,            MY_REAL_TYPE, 
-     1                     GBUF  , SZ,            MY_REAL_TYPE,  
+          CALL WRAP_GATHER(GLL   , SZ,            MY_REAL_TYPE,
+     1                     GBUF  , SZ,            MY_REAL_TYPE,
      2                     MASTER, AGCM_COMMWRLD, IERR)
 #endif
       ELSE

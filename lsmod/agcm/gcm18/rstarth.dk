@@ -289,7 +289,7 @@ C
 C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
 C     * IN AMIP-LIKE RUNS.
 
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS 
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 c

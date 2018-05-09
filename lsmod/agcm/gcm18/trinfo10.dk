@@ -240,7 +240,8 @@ c
 C
 C     * SET QMIN VALUE.
 C
-      QMIN=SREF*(10.**(-16./REAL(MACHINE)))
+C     QMIN=SREF*(10.**(-16./REAL(MACHINE)))
+      QMIN=SREF*1.E-8
 C
 C     * CHECK TO MAKE SURE ITRSRF IS SET CONSIST WITH CONTRAC
 C     * AND SET ITS VALUE IF CONTRAC IS NONZERO
@@ -289,7 +290,8 @@ C
           XPOW(N)=1.
         ENDIF
 C
-        TMIN (N) = XREF(N)*(10.**(-16./REAL(MACHINE)))
+C       TMIN (N) = XREF(N)*(10.**(-16./REAL(MACHINE)))
+        TMIN (N) = XREF(N)*1.E-8
 C
         IF(XREF(N).EQ.0.) THEN
           XMIN(N) = TMIN(N)

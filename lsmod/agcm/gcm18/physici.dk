@@ -2885,7 +2885,8 @@ C
 C     * DEFINE CRITICAL THRESHOLD OF SEA-ICE CONCENTRATION ABOVE WHICH
 C     * GRID POINT IS CONSIDERED TO BE SEA-ICE.
 C
-      SICN_CRT=tiny(sicn_crt)
+C     SICN_CRT=tiny(sicn_crt)
+      SICN_CRT=1.E-6
 C===================================================================
 C     * CALCULATION OF REFERENCE VALUES.
 C

@@ -20,6 +20,8 @@ C
      F                       ILEV,    LEV,   LEVS,  NTRAC,   IPAM,
      G                     ISAVLS,SAVERAD,SAVEBEG                )
 C
+C     * MAY 03/2018 - N.MCFARLANE.   Added code to prevent STATCLD crashes.
+C     *                              Removed unused {ESTEFF,HTVOCP} statement functions.
 C     * FEB 24/2018 - M.LAZARE.      Bugfix to ensure convective contribution
 C     *                              is seen in stresses passed to coupler:
 C     *                              - Arrays {UTENDCV,VTENDCV} passed in from
@@ -313,7 +315,7 @@ C
      2          ALU,ALD,FAC,XINGLH,XINGLM,ELH,ELM,EPSSH,EPSSM,
      3          FACTH,FACTM,XH,XM,ATMP,PRANDTL,SCALF,FACTS,RKMN,
      4          RKHMN,RKQMN,TODT,EST,QCWX,DZ,FRACW,FACMOM,UTMP,VTMP,
-     5          QCWI,QCWL,FARETOT
+     5          QCWI,QCWL,FARETOT,ACOR,ACORT,ACOR1
       INTEGER   NTILEND,L,I,IL,ILEVM,LPBL,N,NT,ICVSG,ISUBG,IDUM,ICALL
 C
 C     * COMMON BLOCK SCALARS.
@@ -354,19 +356,17 @@ C
 C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
 C     * OVER WATER OR ICE.
 C
-      REAL    TTT,UUU,ESW,ESI,ESTEFF
+      REAL    TTT,UUU,ESW,ESI
       ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
       ESI(TTT)    = EXP(RI1+RI2/TTT)*TTT**RI3
-      ESTEFF(TTT,UUU) = UUU*ESW(TTT) + (1.-UUU)*ESI(TTT)
 C
 C     * COMPUTES THE RATIO OF LATENT HEAT OF VAPORIZATION OF     
 C     * WATER OR ICE TO THE SPECIFIC HEAT OF AIR AT CONSTANT
 C     * PRESSURE CP.     
 C
-      REAL    TW,TI,HTVOCP
+      REAL    TW,TI
       TW(TTT)     = AW-BW*TTT  
       TI(TTT)     = AI-BI*TTT  
-      HTVOCP(TTT,UUU) = UUU*TW(TTT) + (1.-UUU)*TI(TTT)
 C
       REAL    ZERO,ONE,PRANDTL_MIN,PRANDTL_MAX,XLMIN
       DATA ZERO,ONE /0., 1./
@@ -909,6 +909,8 @@ C
           QT(IL,L)=Q(IL,L)*DSR(IL,L)
           HMN(IL,L)=CPM(IL,L)*TH(IL,L)+GRAV*Z(IL,L)
         ENDIF
+        IF (QT(IL,L).LE.0.) CALL WRN('VRTDF20',-1)
+        QT(IL,L)=MAX(QT(IL,L),0.)
       ENDDO
       ENDDO
 C
@@ -988,11 +990,15 @@ C
 C                                                                              
 C     * NOW APPLY THE TENDENCY COMPUTED IN IMPLVD7:
 C
-      DO L=1,ILEV                                                   
-      DO IL=IL1,IL2                                                  
-        QT(IL,L)=QT(IL,L)+TODT*TEND(IL,L)                  
-        IF ( QT(IL,L).LE.0. ) CALL WRN('VRTDF20',-1)
-c       QT(IL,L)=MAX(QT(IL,L),0.) 
+      DO L=1,ILEV
+      DO IL=IL1,IL2
+        ACOR=1.
+        IF(QT(IL,L)+TODT*TEND(IL,L).LT.0.) THEN
+        ACORT=-QT(IL,L)/(TEND(IL,L)*TODT)
+        ACOR1=MAX(MIN(ACOR,ACORT),0.)
+        ACOR=(3.-2.*ACOR1)*ACOR1**3
+        ENDIF
+        QT(IL,L)=QT(IL,L)+TODT*ACOR*TEND(IL,L)
       ENDDO
       ENDDO
 C

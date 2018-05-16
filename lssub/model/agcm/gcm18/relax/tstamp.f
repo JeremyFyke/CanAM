@@ -27,7 +27,7 @@
       idy=kdays-mthbnd(imn)+1
       ihr=khours
 
-c     * in 32-bit this works only uuntil year 2147
+c     * in 32-bit this works only until year 2147
       iymdh=iyr*1000000+imn*10000+idy*100+ihr
 
 

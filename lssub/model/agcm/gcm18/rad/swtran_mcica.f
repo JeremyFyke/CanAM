@@ -449,7 +449,7 @@ C
           DO 900 I = IL1, IL2
             IF (ITILE(I,M) .GT. 0) THEN
               IF (NCT(I) .LE. LAY)                          THEN
-                DPP          = 1.0 /
+                DPP           = 1.0 /
      1                         (1.0-RMUF(I,M,2,K)*RMDF(I,M,2,K))
                 X             = CUMDTR(I,2,K) * RMUR(I,M,2,K)
                 Y             = TMDR(I,M,2,K) - CUMDTR(I,2,K)

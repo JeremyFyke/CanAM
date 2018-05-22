@@ -1,6 +1,8 @@
       subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in,
      1                   nstart,nend,nval)
 c***********************************************************************
+c J.Cole    ...April 17, 2018.  Limit the cosine of solar zenith angle to 
+c                               max and min in table.
 c M.Lazare  ...Jul 20, 2014. Modified to pass in start and stop indices.
 c L.Solheim ...Apr 2,2004.   Prevous version albval.
 c
@@ -43,7 +45,7 @@ c***********************************************************************
       intent(out) :: alb
 
       !--- local work space
-      real   wt(2), ws(2), ww(2), wc(2)
+      real   wt(2), ws(2), ww(2), wc(2), csz_loc(nval)
 
       !--- nodal values found in lookup table
 
@@ -90,15 +92,20 @@ c.....Ensure ib is valid
         call xit('ALBVAL',-2)
       endif
 
+c....Bound input csz to be within min and max of lookup table
+      do i=nstart,nend
+         csz_loc(i) = MAX(MIN(csz_in(i),csz(ns)),csz(1))
+      end do
+
       do i=nstart,nend
 c.......Calculate weigths
         it=mvidx(tau,nt,tau_in(i))
-        is=mvidx(csz,ns,csz_in(i))
+        is=mvidx(csz,ns,csz_loc(i))
         iw=mvidx(wind,nw,wind_in(i))
         ic=mvidx(chl,nc,chl_in(i))
         wt(2) = (tau_in(i)-tau(it))/(tau(it+1)-tau(it))
         wt(1) = 1.0-wt(2)
-        ws(2) = (csz_in(i)-csz(is))/(csz(is+1)-csz(is))
+        ws(2) = (csz_loc(i)-csz(is))/(csz(is+1)-csz(is))
         ws(1) = 1.0-ws(2)
         ww(2) = (wind_in(i)-wind(iw))/(wind(iw+1)-wind(iw))
         ww(1) = 1.0-ww(2)

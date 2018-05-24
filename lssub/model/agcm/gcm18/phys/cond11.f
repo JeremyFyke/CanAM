@@ -344,7 +344,7 @@ C
         I2NDIE=0
         COAUT=2.47
         FACAUT=2.5
-        FACACC=1.0*1.0
+        FACACC=2.0*1.0
         UICEFAC=4800.
       ELSE
         I2NDIE=1

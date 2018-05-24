@@ -11,7 +11,7 @@ C
      6                      GTROT,  QGROT, CDMROT, QFSROT, HFSROT,     
      7                      GTAGG,  QGAGG, CDMAGG, QFSAGG, HFSAGG,
      8                    FAREROT, PRESSG,    CRH,   ZSPD,
-     9                    CQFXROW,CHFXROW,
+     9                    CQFXROW,CHFXROW,UTENDCV,VTENDCV,
      A                    UTENDGW,VTENDGW,   TSGB,     TF,    SGJ,
      B                       SGBJ, SHTXKJ,  SHXKJ,   SHTJ,   SHBJ, 
      C                        SHJ,   DSGJ,   DSHJ,   CVSG,  ZCLFC,  
@@ -20,6 +20,13 @@ C
      F                       ILEV,    LEV,   LEVS,  NTRAC,   IPAM,
      G                     ISAVLS,SAVERAD,SAVEBEG                )
 C
+C     * FEB 24/2018 - M.LAZARE.      Bugfix to ensure convective contribution
+C     *                              is seen in stresses passed to coupler:
+C     *                              - Arrays {UTENDCV,VTENDCV} passed in from
+C     *                                physics and used.
+C     *                              - New internal arrays {UCVTS,VCVTS} defined
+C     *                                and used, to hold vertically-integrated tendencies
+C     *                                due to convection, analagous to {UGWTS,VGWTS}.
 C     * JUN 22/2016 - M.LAZARE.      New tiled version for gcm19:
 C     *                              - {GT,QG,QFS,HFS,CDM} are now tiled
 C     *                                input and {UFSROL,VFSROL} are
@@ -256,6 +263,7 @@ C
       REAL   CQFXROW(ILG),       CHFXROW(ILG)
 
       REAL   UTENDGW(ILG,ILEV),  VTENDGW(ILG,ILEV)
+      REAL   UTENDCV(ILG,ILEV),  VTENDCV(ILG,ILEV)
       REAL   TSGB   (ILG,ILEV),  TF     (ILG,ILEV)
       REAL   SGJ    (ILG,ILEV),  SGBJ   (ILG,ILEV)
       REAL   SHTXKJ (ILG,ILEV),  SHXKJ  (ILG,ILEV)
@@ -285,7 +293,8 @@ C
       REAL  ,  DIMENSION(ILG)   :: QTG,BCR,HMNG,CL,DVDZ,X,PBLTX
       REAL  ,  DIMENSION(ILG)   :: HEAT,RAUS,VINT,XINGLF,TVREF
       REAL  ,  DIMENSION(ILG)   :: CDVLT,ZER,UN,WRKRL,WRKR
-      REAL  ,  DIMENSION(ILG)   :: UGWTS,VGWTS,QCW,ZCLF,ZCRAUT,SSH
+      REAL  ,  DIMENSION(ILG)   :: UCVTS,VCVTS,UGWTS,VGWTS
+      REAL  ,  DIMENSION(ILG)   :: QCW,ZCLF,ZCRAUT,SSH
       REAL  ,  DIMENSION(ILG)   :: ALMIX,DHLDZ,DRWDZ
       REAL  ,  DIMENSION(NTRAC) :: RKXMIN
 
@@ -445,6 +454,8 @@ C
       DO I=IL1,IL2
          UGWTS(I)=0.
          VGWTS(I)=0.
+         UCVTS(I)=0.
+         VCVTS(I)=0.
          RAUS (I)=PRESSG(I)/GRAV
          CDVLH(I)=0.
          CDVLT(I)=0.
@@ -455,16 +466,20 @@ C
       DO I=IL1,IL2
          UGWTS(I) = UGWTS(I)+DSGJ(I,L)*UTENDGW(I,L)*RAUS(I)
          VGWTS(I) = VGWTS(I)+DSGJ(I,L)*VTENDGW(I,L)*RAUS(I)
-         UTG(I,L) = UTENDGW(I,L)
-         VTG(I,L) = VTENDGW(I,L)
+         UCVTS(I) = UCVTS(I)+DSGJ(I,L)*UTENDCV(I,L)*RAUS(I)
+         VCVTS(I) = VCVTS(I)+DSGJ(I,L)*VTENDCV(I,L)*RAUS(I)
+         UTG(I,L) = UTENDGW(I,L)+UTENDCV(I,L)
+         VTG(I,L) = VTENDGW(I,L)+VTENDCV(I,L)
       ENDDO
       ENDDO
 C
 C     * INITIALIZE DIAGNOSED STRESSES TO THAT FROM GWD AND CONVECTION ABOVE.
 C
       DO I=IL1,IL2
-         UFS   (I) = UFS   (I) + UGWTS(I)*SAVERAD
-         VFS   (I) = VFS   (I) + VGWTS(I)*SAVERAD
+         UFS   (I) = UFS   (I) + (UGWTS(I)+UCVTS(I))*SAVERAD
+         VFS   (I) = VFS   (I) + (VGWTS(I)+VCVTS(I))*SAVERAD
+         UFSROL(I) = UFSROL(I) + UCVTS(I)*SAVEBEG
+         VFSROL(I) = VFSROL(I) + VCVTS(I)*SAVEBEG
       ENDDO
 C
 C     * INITIALIZE "CHG" ARRAYS.
@@ -843,9 +858,9 @@ C
           UFSROL (I) = UFSROL (I) + FARE(I)*FACT*SAVEBEG
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
-              UFSOROL(I) = UFSOROL(I) + FACT*SAVEBEG
+              UFSOROL(I) = UFSOROL(I) + (UCVTS(I)+FACT)*SAVEBEG
             ELSE IF(NT.EQ.IOSIC)                           THEN
-              UFSIROL(I) = UFSIROL(I) + FACT*SAVEBEG      
+              UFSIROL(I) = UFSIROL(I) + (UCVTS(I)+FACT)*SAVEBEG      
             ENDIF
           ENDIF
         ENDIF
@@ -867,9 +882,9 @@ C
           VFSROL (I) = VFSROL (I) + FARE(I)*FACT*SAVEBEG
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
-              VFSOROL(I) = VFSOROL(I) + FACT*SAVEBEG
+              VFSOROL(I) = VFSOROL(I) + (VCVTS(I)+FACT)*SAVEBEG
             ELSE IF(NT.EQ.IOSIC)                           THEN
-              VFSIROL(I) = VFSIROL(I) + FACT*SAVEBEG      
+              VFSIROL(I) = VFSIROL(I) + (VCVTS(I)+FACT)*SAVEBEG      
             ENDIF
           ENDIF
         ENDIF

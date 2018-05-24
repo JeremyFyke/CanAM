@@ -112,9 +112,6 @@ C
 C     MINIMUM LIVE WOOD FRACTION
       DATA MINLVFR/0.05/
 C
-C     ZERO
-      DATA ZERO/1E-20/
-C
 C     ---------------------------------------------------
 C
 C     INITIALIZE REQUIRED ARRAYS TO ZERO

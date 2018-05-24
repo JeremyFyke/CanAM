@@ -1,4 +1,9 @@
 %COMDECK COMROW12 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}. Also PHIEROW.
 C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
 C     *                              aerosols.
@@ -264,12 +269,15 @@ C
 C
       COMMON /ROW/ ALPHROW (ILG)
       COMMON /ROW/ BEGIROL (ILG)
-      COMMON /ROW/ BEGLROW (ILG)
+      COMMON /ROW/ BEGKROL (ILG)
+      COMMON /ROW/ BEGLROL (ILG)
       COMMON /ROW/ BEGOROL (ILG)
-      COMMON /ROW/ BEGROW  (ILG)
+      COMMON /ROW/ BEGROL  (ILG)
       COMMON /ROW/ BWGIROL (ILG)
+      COMMON /ROW/ BWGKROL (ILG)
+      COMMON /ROW/ BWGLROL (ILG)
       COMMON /ROW/ BWGOROL (ILG)
-      COMMON /ROW/ BWGROW  (ILG)
+      COMMON /ROW/ BWGROL  (ILG)
       COMMON /ROW/ CBMFROL (ILG)
       COMMON /ROW/ CHFXROW (ILG)
       COMMON /ROW/ CICTROL (ILG)
@@ -280,6 +288,8 @@ C
       COMMON /ROW/ CLDTROW (ILG)
       COMMON /ROW/ CLDOROL (ILG)
       COMMON /ROW/ CLDOROW (ILG)
+      COMMON /ROW/ CLDAROL (ILG)
+      COMMON /ROW/ CLDAROW (ILG)
       COMMON /ROW/ CLWTROL (ILG)
       COMMON /ROW/ CLWTROW (ILG)
       COMMON /ROW/ CQFXROW (ILG)
@@ -396,7 +406,8 @@ C
       COMMON /ROW/ PWATROM (ILG)
       COMMON /ROW/ PWATROW (ILG)
       COMMON /ROW/ QFSROW  (ILG)
-      COMMON /ROW/ QFSLROW (ILG)
+      COMMON /ROW/ QFSLROL (ILG)
+      COMMON /ROW/ QFSOROL (ILG)
       COMMON /ROW/ QFXROW  (ILG)
       COMMON /ROW/ QTPFROM (ILG)
       COMMON /ROW/ QTPHROM (ILG)

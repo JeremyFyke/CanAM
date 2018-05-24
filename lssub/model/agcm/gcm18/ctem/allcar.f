@@ -82,7 +82,7 @@ C
      1           EPSILONR(KK),            KN(KK),                 ZERO,
      2                ETA(KK),         KAPPA(KK),           CALEAF(KK),
      3             CASTEM(KK),        CAROOT(KK),          RTSRMIN(KK),
-     4           ALDRLFON(KK)
+     4           ALDRLFON(KK),              SUM1
 C
       REAL  AVWILTSM(ILG,ICC),  AFIELDSM(ILG,ICC),    AVTHLIQ(ILG,ICC),
      1      WTSTATUS(ILG,ICC),  LTSTATUS(ILG,ICC),    NSTATUS(ILG,ICC),
@@ -364,8 +364,8 @@ C
       DO 430 J = 1, ICC
         DO 440 I = IL1, IL2
          IF (FCANCMX(I,J).GT.0.0) THEN 
-          IF( ABS(AFRSTEM(I,J)+AFRROOT(I,J)+AFRLEAF(I,J)-1.0).GT.ZERO ) 
-     &    THEN  
+          SUM1=AFRSTEM(I,J)+AFRROOT(I,J)+AFRLEAF(I,J)
+          IF( ABS(SUM1-1.0).GT.ZERO ) THEN  
            WRITE(6,2000) I,J,(AFRSTEM(I,J)+AFRROOT(I,J)+AFRLEAF(I,J))
 2000       FORMAT(' AT (I) = (',I3,'), PFT=',I2,'  ALLOCATION FRACTIONS
      &NOT ADDING TO ONE. SUM  = ',F12.7)
@@ -520,8 +520,8 @@ C
       DO 580 J = 1, ICC
         DO 590 I = IL1, IL2
          IF (FCANCMX(I,J).GT.0.0) THEN 
-          IF( ABS(AFRSTEM(I,J)+AFRROOT(I,J)+AFRLEAF(I,J)-1.0).GT.ZERO ) 
-     &    THEN  
+          SUM1=AFRSTEM(I,J)+AFRROOT(I,J)+AFRLEAF(I,J)
+          IF( ABS(SUM1-1.0).GT.ZERO ) THEN  
            WRITE(6,2300) I,J,(AFRSTEM(I,J)+AFRROOT(I,J)+AFRLEAF(I,J))
 2300       FORMAT(' AT (I) = (',I3,'), PFT=',I2,'  ALLOCATION FRACTIONS
      &NOT ADDING TO ONE. SUM  = ',F12.7)

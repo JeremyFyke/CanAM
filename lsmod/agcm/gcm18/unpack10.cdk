@@ -1,4 +1,9 @@
 %COMDECK UNPACK10 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     *                             PAL/ROL.
+C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
+C     *                             PAL/ROL.
+C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     * Nov 01/2017 - J. Cole.     - Update for CMIP6 stratospheric aerosols
 C     * Aug 09/2017 - M.Lazare.    - Add FNPAT/FNROT.
 C     *                            - FLAK->{FLKR,FLKU}.  
@@ -254,12 +259,15 @@ C
       DO I=IL1,IL2
         ALPHROW(I) = ALPHPAK(IOFF+I)
         BEGIROL(I) = BEGIPAL(IOFF+I)
-        BEGLROW(I) = BEGLPAK(IOFF+I)
+        BEGKROL(I) = BEGKPAL(IOFF+I)
+        BEGLROL(I) = BEGLPAL(IOFF+I)
         BEGOROL(I) = BEGOPAL(IOFF+I)
-        BEGROW (I) = BEGPAK (IOFF+I)
+        BEGROL (I) = BEGPAL (IOFF+I)
         BWGIROL(I) = BWGIPAL(IOFF+I)
+        BWGKROL(I) = BWGKPAL(IOFF+I)
+        BWGLROL(I) = BWGLPAL(IOFF+I)
         BWGOROL(I) = BWGOPAL(IOFF+I)
-        BWGROW (I) = BWGPAK (IOFF+I)
+        BWGROL (I) = BWGPAL (IOFF+I)
         CBMFROL(I) = CBMFPAL(IOFF+I)
         CHFXROW(I) = CHFXPAK(IOFF+I)
         CICTROL(I) = CICTPAL(IOFF+I)
@@ -270,6 +278,8 @@ C
         CLDTROL(I) = CLDTPAL(IOFF+I)
         CLDOROW(I) = CLDOPAK(IOFF+I)
         CLDOROL(I) = CLDOPAL(IOFF+I)
+        CLDAROW(I) = CLDAPAK(IOFF+I)
+        CLDAROL(I) = CLDAPAL(IOFF+I)
         CLWTROW(I) = CLWTPAK(IOFF+I)
         CQFXROW(I) = CQFXPAK(IOFF+I)
         CSBROL (I) = CSBPAL (IOFF+I)
@@ -356,7 +366,8 @@ C
         PWATROW(I) = PWATPAK(IOFF+I)
         PWATROM(I) = PWATPAM(IOFF+I)
         QFSROW (I) = QFSPAK (IOFF+I)
-        QFSLROW(I) = QFSLPAK(IOFF+I)
+        QFSLROL(I) = QFSLPAL(IOFF+I)
+        QFSOROL(I) = QFSOPAL(IOFF+I)
         QFXROW (I) = QFXPAK (IOFF+I)
         QTPHROM(I) = QTPHPAM(IOFF+I)
         QTPFROM(I) = QTPFPAM(IOFF+I)

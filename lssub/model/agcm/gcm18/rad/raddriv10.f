@@ -1656,7 +1656,7 @@ C
           X3            =  X2 * VSG(J,K,IB)
           TAUOMGA(I,K)  =  EXOMGA(J,K,IB) * DP(I,K) + X3
 
-          F1(I,K)       =  FA(J,K,IB) + X3 * VSG(J,K,IB)
+          F1(I,K)       =  FA(J,K,IB) * DP(I,K) + X3 * VSG(J,K,IB)
 C 
         ENDDO
         ENDDO

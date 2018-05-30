@@ -1607,6 +1607,8 @@ C
         ENDDO
         ENDDO
       ENDIF
+c     write(6,*) 'jlat,nml,co2gat = ',jlat,nml,(co2gat(k),k=1,nml)
+c     call flush(6)
 C-----------------------------------------------------------------------
       IF(KOUNT.EQ.KSTART) THEN
 C

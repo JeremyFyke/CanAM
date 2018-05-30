@@ -3323,9 +3323,10 @@ C
           IF (JBUF(3).NE.NC4TO8("ECO2")) THEN
             !--- If ECO2 is missing from the restart then 
             !--- all 2 fields associated with CO2 emissions
-            !--- are missing and the fields are zeroed out (initially).
-            ECO2PAK=0.
-            ECO2PAL=0.
+            !--- are missing. Copy the PAL array into the PAK
+            !--- array (ie the PAL arrays only is read in Section 0
+            ! since KOUNT.ne.0).
+            ECO2PAK(:)=ECO2PAL(:)
           ELSE
             !--- Otherwise read the 2 fields from the restart as usual.
 

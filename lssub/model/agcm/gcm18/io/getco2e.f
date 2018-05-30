@@ -105,10 +105,10 @@ c.....Determine previous and next year/month, relative to iday
      &      " for year,month: ",year_prev,mon_prev," IDAY=",iday,
      &      " KOUNT=",kount
         endif
-        ibuf2 = 1000000*year_prev+10000*mon_prev+100*mm_dom(mon_prev)
+        ib2p=year_prev*100+mon_prev
         rewind nuem
-        call getggbx(co2epak,nc4to8("CO2E"),nuem,
-     &               nlon1,nlat,ibuf2,1,gg)
+        call getggbx(co2epak,nc4to8(" CO2"),nuem,
+     &               nlon1,nlat,ib2p,1,gg)
 
         !--- Get field for next mid-month day
         if (mynode.eq.0) then
@@ -116,10 +116,10 @@ c.....Determine previous and next year/month, relative to iday
      &      " for year,month: ",year_next,mon_next," IDAY=",iday,
      &      " KOUNT=",kount
         endif
-        ibuf2 = 1000000*year_next+10000*mon_next+100*mm_dom(mon_next)
+        ib2n=year_next*100+mon_next
         rewind nuem
-        call getggbx(co2epal,nc4to8("CO2E"),nuem,
-     &               nlon1,nlat,ibuf2,1,gg)
+        call getggbx(co2epal,nc4to8(" CO2"),nuem,
+     &               nlon1,nlat,ib2n,1,gg)
 
         !--- Interpolate to current day
         day1=real(mm_doy(mon_prev)) 
@@ -147,10 +147,10 @@ c.....Determine previous and next year/month, relative to iday
      &      " KOUNT=",kount
         endif
         !--- Get field for next mid-month day
-        ibuf2 = 1000000*year_next+10000*mon_next+100*mm_dom(mon_next)
+        ib2n=year_next*100+mon_next
         rewind nuem
-        call getggbx(co2epal,nc4to8("CO2E"),nuem,
-     &               nlon1,nlat,ibuf2,1,gg)
+        call getggbx(co2epal,nc4to8(" CO2"),nuem,
+     &               nlon1,nlat,ib2n,1,gg)
       endif
 
       return

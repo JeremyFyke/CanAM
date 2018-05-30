@@ -3367,7 +3367,7 @@ C
 #endif
 #if defined (specified_anncycle_co2_lowlev)
         XROW(IL1:IL2,ILEV+1,ICO2) = XROW(IL1:IL2,ILEV+1,ICO2) +   
-     1                            OFFSET_CO2_MMR_LOWLEVP       
+     1                              OFFSET_CO2_MMR_LOWLEVP       
 #endif
 #endif
 C====================================================================

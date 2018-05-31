@@ -88,23 +88,25 @@ C
      2     TAUC(ILG,LAY), TAUOMC(ILG,LAY),
      3     TAUOMGC(ILG,LAY), CLD(ILG,LAY),
      3     RMU(ILG), C1(ILG), C2(ILG)
-      REAL RDF(ILG,2,LAY), TDF(ILG,2,LAY), RDR(ILG,2,LAY),
+      REAL*8 RDF(ILG,2,LAY), TDF(ILG,2,LAY), RDR(ILG,2,LAY),
      1     TDR(ILG,2,LAY), DTR(ILG,2,LAY), UDTR(ILG,2,LAY)
 
-      REAL RMDF(ILG,NTILE,2,LEV), TMDR(ILG,NTILE,2,LEV),
-     1     RMUR(ILG,NTILE,2,LEV), RMUF(ILG,NTILE,2,LEV)
+      REAL*8 RMDF(ILG,NTILE,2,LEV), TMDR(ILG,NTILE,2,LEV),
+     1       RMUR(ILG,NTILE,2,LEV), RMUF(ILG,NTILE,2,LEV)
       INTEGER NCT(ILG)
       INTEGER ITILE(ILG,NTILE)
 
-      REAL LOWBND
-C     DATA LOWBND /1.E-15/      ! 64-BIT
-      DATA LOWBND /1.E-7/       ! 32-BIT
-C
-C     DEFINE FUNCTION TO AVOID SINGULARITY
-C
-      YPOS(Y)=MAX(Y,LOWBND)     ! LIMIT FROM BELOW BY SMALL POSITIVE BOUND
-      YNON(Y)=SIGN(MAX(ABS(Y),LOWBND),Y) ! LIMIT ABOUT ZERO BY SMALL BOUND
-      YRNG(Y)=MAX(0.0,MIN(1.0,Y)) ! LIMIT BETWEEN 0 AND 1
+c
+c     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
+c     * from two-stream calculation in clear-sky.
+c
+      real*8 extopt,omars,ssalb,sf1,sf,tau1,om1,cow
+      real*8 ssgas1,cowg,alamd,u,u2,uu,efun,efun2,x1,rn,x2
+      real*8 y,yx,dm,gscw,appgm,apmgm,omarcs,sf2
+      real*8 tau2,om2,ssgas2,sdtr,x3,x4,srdf,stdf,srdr,stdr
+      real*8 x5,x6,x7,x,lowbnd
+c
+      data lowbnd /1.e-15/
 
 C-------------------
 C INITIALIZATIONS
@@ -142,29 +144,30 @@ C----------------------------------------------------------------------C
         DO 200 I = IL1, IL2
           EXTOPT          =  TAUA(I,K) + TAUR(I,K) + TAUG(I,K)
           OMARS           =  TAUOMA(I,K) + TAUR(I,K)
-          SSALB           =  YRNG(OMARS / YPOS(EXTOPT))
-          SF1             =  YRNG(F1(I,K) / YPOS(OMARS))
-          SF              =  YRNG(SSALB * SF1)
+          SSALB           =  OMARS / (EXTOPT + 1.E-20)
+          SF1             =  F1(I,K) / OMARS
+          SF              =  SSALB * SF1
           TAU1            =  EXTOPT * (1.0 - SF)
-          OM1             = (SSALB - SF) / YPOS(1.0 - SF)
-          COW             =  YRNG(1.0 - OM1)
+          OM1             = (SSALB - SF) / (1.0 - SF)
+          COW             =  1.0 - OM1 + 1.E-10
           SSGAS1          = (TAUOMGA(I,K) / OMARS - SF1) /
-     1                       YPOS(1.0 - SF1)
-          COWG            =  YRNG(1.0 - OM1 * SSGAS1)
+     1                      (1.0 - SF1)
+          COWG            =  1.0 - OM1 * SSGAS1
           ALAMD           =  SQRT(3.0 * COW * COWG)
 C
           DTR(I,1,K)      =  EXP( - TAU1 / RMU(I))
          UDTR(I,1,K)      =  EXP( - EXTOPT / RMU(I))
-          U               =  1.50 * COWG / YPOS(ALAMD)
+          U               =  1.50 * COWG / ALAMD
           U2              =  U + U
           UU              =  U * U
           EFUN            =  EXP(- ALAMD * TAU1)
           EFUN2           =  EFUN * EFUN
           X1              = (UU - U2 + 1.0) * EFUN2
-          RN              =  1.0 / YNON(UU + U2 + 1.0 - X1)
+          RN              =  1.0 / (UU + U2 + 1.0 - X1)
           X2              =  ALAMD * RMU(I)
           Y               =  1.0 - X2 * X2
-          DM              =  OM1 / YNON(Y)
+          YX              =  SIGN( MAX( ABS(Y), LOWBND), Y )
+          DM              =  OM1 / YX
           GSCW            =  SSGAS1 * COW
           APPGM           = (C1(I) + 0.50 +
      1                       GSCW * (C1(I) + C2(I))) * DM
@@ -296,29 +299,30 @@ C----------------------------------------------------------------------C
           EXTOPT          =  TAUC(I,K) + TAUA(I,K) +
      1                       TAUR(I,K) + TAUG(I,K)
           OMARCS          =  TAUOMC(I,K) + TAUR(I,K)
-          SSALB           =  YRNG(OMARCS / YPOS(EXTOPT))
-          SF2             =  YRNG(F2(I,K) / YPOS(OMARCS))
-          SF              =  YRNG(SSALB * SF2)
+          SSALB           =  OMARCS / EXTOPT
+          SF2             =  F2(I,K) / OMARCS
+          SF              =  SSALB * SF2
           TAU2            =  EXTOPT * (1.0 - SF)
-          OM2             = (SSALB - SF) / YPOS(1.0 - SF)
-          COW             =  YRNG(1.0 - OM2)
+          OM2             = (SSALB - SF) / (1.0 - SF)
+          COW             =  1.0 - OM2
           SSGAS2          = (TAUOMGC(I,K)/ OMARCS - SF2) /
-     1                       YPOS(1.0 - SF2)
-          COWG            =  YRNG(1.0 - OM2 * SSGAS2)
+     1                      (1.0 - SF2)
+          COWG            =  1.0 - OM2 * SSGAS2
           ALAMD           =  SQRT(3.0 * COW * COWG)
 C
           DTR(I,2,K)      =  EXP(- TAU2 / RMU(I))
          UDTR(I,2,K)      =  EXP(- EXTOPT / RMU(I))
-          U               =  1.50 * COWG / YPOS(ALAMD)
+          U               =  1.50 * COWG / ALAMD
           U2              =  U + U
           UU              =  U * U
           EFUN            =  EXP(- ALAMD * TAU2)
           EFUN2           =  EFUN * EFUN
           X3              = (UU - U2 + 1.0) * EFUN2
-          RN              =  1.0 / YNON(UU + U2 + 1.0 - X3)
+          RN              =  1.0 / (UU + U2 + 1.0 - X3)
           X4              =  ALAMD * RMU(I)
           Y               =  1.0 - X4 * X4
-          DM              =  OM2 / YNON(Y)
+          YX              =  SIGN( MAX( ABS(Y), LOWBND), Y )
+          DM              =  OM2 / YX
           GSCW            =  SSGAS2 * COW
           APPGM           = (C1(I) + 0.50 +
      1                       GSCW * (C1(I) + C2(I))) * DM

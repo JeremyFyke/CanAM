@@ -2595,7 +2595,7 @@ c     * deke for starting non "specified-co2" run from a "specified-co2" run.
 c     * store MMR value of CO2 * sqrt(2) as the (0,0) value in TRAC and TRACM
 c     * location.
 c
-      if(kstart.eq.70150080) then
+      if(kstart.eq.96395040) then
 
         xsrcrm1(ico2)=1.
         xsrcrat(ico2)=1.

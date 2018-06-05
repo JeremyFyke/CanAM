@@ -1,11 +1,11 @@
       SUBROUTINE CLOUDS18(CCLD, CLD, RH, CLW, CIC, 
      1                    WCDW, WCDI, RADEQVW, RADEQVI, CLDCDD, ETA,
-     2                    CLWT, CICT, CLDT, 
      3                    SHJ,  DZ,   QLWC, QIWC, T, H,   
      4                    ZCLF, ZCDN, SCLF, SCDN, SLWC, 
      5                    PSFC, TCV, BCYLOAD,
      6                    IL1, IL2, ILG, LAY, LEV, IPAM) 
 C
+C     * APR 26/2018 - J.Cole Removed calculation of CLWT, CICT, CLDT
 C     * JUN 25/2013 - K.Vonsalzen/New version for gcm17:
 C     *               J.Li.       - Implement PAM option.
 C     *                           - Implement semi-direct
@@ -49,7 +49,6 @@ C
      3       RADEQVW(ILG,LAY), RADEQVI(ILG,LAY), CLDCDD (ILG,LAY),
      4       ETA    (ILG,LAY)
 
-      REAL   CLWT(ILG), CICT(ILG), CLDT(ILG)
 
 C     * INPUT ARRAYS... 
 
@@ -92,11 +91,6 @@ C
 C=======================================================================
 C     * INITIALIZE ARRAYS AND CALCULATE LAYER THICKNESS.
 C
-      DO 40 K = IL1, IL2
-         CLWT(K)=0.
-         CICT(K)=0.
-   40 CONTINUE
-C
       DO 80 J = 1, LAY
       DO 80 K = IL1, IL2
           WCDW(K,J)=0.
@@ -105,6 +99,7 @@ C
           CLD (K,J)=0.
           ETA (K,J)=0.
    80 CONTINUE  
+
 C----------------------------------------------------------------------C
 C     * CLOUD AMOUNT AND WATER/ICE CONTENTS.
 C----------------------------------------------------------------------C
@@ -135,8 +130,16 @@ C         * GENERATE LOCAL CLOUDS.
 C
           CVOL=TCLF
           IF(J.GT.LEV1) CCLD(K,J)=MIN(CVOL,ONE) 
+
+C
+C         * ASSIGN CCLD AND H TO CLD AND RH
+C
+          CLD(K,J)  =  CCLD(K,J)
+          RH (K,J)  =  H(K,J)
+
    85   CONTINUE
    95 CONTINUE     
+
 C----------------------------------------------------------------------C
 C     * CLOUD OPTICAL PROPERTIES.
 C----------------------------------------------------------------------C
@@ -153,8 +156,6 @@ C
           WCLW(K,J) = WCDW(K,J) * DZ(K,J)
           WCLI(K,J) = WCDI(K,J) * DZ(K,J) 
           WCL(K,J)  = WCLW(K,J)
-          CLWT(K)   = CLWT(K) + WCLW(K,J) * CCLD(K,J) / 1000.
-          CICT(K)   = CICT(K) + WCLI(K,J) * CCLD(K,J) / 1000.
 C          
 C         * CALCULATE EQUIVALENT RADIUS (MICRONS) FOR BOTH PHASES,
 C         * ASSUMING GAMMA SIZE DISTRIBUTION.
@@ -199,75 +200,6 @@ C
           ENDIF
   150   CONTINUE
   190 CONTINUE   
-C
-C----------------------------------------------------------------------C
-C DEFINE TOTAL DIAGNOSTIC OVERLAPPED CLOUD. THE EFFECTIVE CLOUD AMOUNT C
-C ASSUMING THE MAXIMUM CLOUD BLOCK IS 5, IF > 5, ASSUME THE CLOUD      C
-C BLOCKS ABOVE 5 ARE MAXIMUM OVERLAP WITH CLOUD BLOCK 5                C
-C REUSING WCLW SPACE AS CLOUD FRACTION FOR EACH BLOCK, WCLI AND WCL    C
-C SPACE FOR INDEX                                                      C
-C----------------------------------------------------------------------C
-C
-      DO 450 J = 1, LAY
-      DO 450 K = IL1, IL2
-        CLD(K,J)  =  CCLD(K,J)
-        RH (K,J)  =  H(K,J)
-        WCLW(K,J) =  0.0
-        WCLI(K,J) =  0.0
-        WCL(K,1)  =  0.0
-  450 CONTINUE
-C
-      DO 460 K = IL1, IL2
-        IF (CLD(K,LAY) .GE. CUT)                                    THEN
-          WCLI(K,LAY) =  1.0
-          WCL(K,1)    =  1.0
-        ENDIF
-  460 CONTINUE
-
-      DO 475 L = LAY - 1, 1, -1
-        LP1 = L + 1
-        DO 470 K = IL1, IL2
-          IF (CLD(K,L) .LT. CUT)                                    THEN
-            WCLI(K,L) =  0.0
-          ELSE
-            IF (ABS(WCLI(K,LP1)) .LT. 0.001)                        THEN
-              WCLI(K,L) =  WCL(K,1) + 1.0
-              WCL(K,1)  =  WCL(K,1) + 1.0
-            ELSE
-              WCLI(K,L) =  WCLI(K,LP1)  
-            ENDIF
-          ENDIF
-  470   CONTINUE
-  475 CONTINUE
-
-      WCLW(IL1:IL2,1:LAY) = 0.0
-      DO L=1,LAY
-        DO K=IL1,IL2
-          NB=NINT(WCL(K,1))
-          IF (NB.gt.0) THEN
-            KB=NINT(WCLI(K,L))
-            DO J=1,NB
-              if (KB .eq. J) then
-                WCLW(K,J) = MAX (CLD(K,L), WCLW(K,J))
-              endif
-            ENDDO
-          ENDIF
-        ENDDO
-      ENDDO
-
-      DO K=IL1,IL2
-        NB=NINT(WCL(K,1))
-        if (NB.gt.0) then
-          prod=1.0
-          do J=1,NB
-            prod = prod*(1.0-WCLW(K,J))
-          enddo
-          CLDT(K) = 1.0 - prod
-        else
-          CLDT(K) = 0.0
-        endif
-      ENDDO
-
 C
       RETURN
       END

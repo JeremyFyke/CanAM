@@ -54,7 +54,7 @@ C     * RUNS WITH SURFACE TRACER FLUX INPUT.
       COMMON /PARAHD/ DISP,DISC,DIST,DISES,DISX, SCRIT
       COMMON /CONSQ/  QSRCRAT,QSRCRM1,WPP,WP0,WPM,TFICQM,QSRC0,QSRCM,
      1                QSCL0,QSCLM,QCTOFF
-      COMMON /KEEPTIM/IYEAR,IYMDH,MYRSSTI,ISAVDTS
+      COMMON /KEEPTIM/IYEAR,IMDH,MYRSSTI,ISAVDTS
       COMMON /MPINFO/ MYNODE
 
       COMMON /ICOM/ IBUF(8), IDAT(IMX)
@@ -221,7 +221,7 @@ C
    50     CONTINUE
           IF(MM.EQ.0) CALL                        XIT('INGCM12',-8)
           IHH=INT(GMT)
-          IYMDH=1000000*IYEAR + 10000*MM + 100*IDD + IHH
+          IMDH = 10000*MM + 100*IDD + IHH
 C-------------------------------------------------------------------- 
       ELSE
 C         * FOR A RESTART, NUSP IS A FILE PRODUCED BY A PREVIOUS RUN
@@ -301,11 +301,11 @@ C
           IF (.NOT. OK)                              THEN
              IF(MYNODE.EQ.0)  WRITE(6,6070)
              IYEAR=0
-             IYMDH=0
+             IMDH=0
              REWIND NUSP
           ELSE
              IYEAR = NINT(F(1))
-             IYMDH = NINT(F(2))
+             IMDH  = NINT(F(2))
           ENDIF
       ENDIF 
   
@@ -328,7 +328,7 @@ C
       WRITE(6,6026) DELT
       WRITE(6,6030) IDIV
       WRITE(6,6050) AVGPS
-      WRITE(6,6060) IYEAR,IYMDH
+      WRITE(6,6060) IYEAR,IMDH
       ENDIF
 
       RETURN
@@ -361,8 +361,8 @@ C-----------------------------------------------------------------------
  6026 FORMAT('0TIMESTEP (SEC) =',F8.1)
  6030 FORMAT('0IDIV = ',L6) 
  6050 FORMAT('0AVGPS = ',F10.3)
- 6060 FORMAT('0IYEAR,IYMDH = ',I5,5X,I10/)
- 6070 FORMAT('0RESTART FILE DOES NOT CONTAIN IYEAR/IYMDH DATA,',
+ 6060 FORMAT('0IYEAR,IMDH = ',I5,5X,I6/)
+ 6070 FORMAT('0RESTART FILE DOES NOT CONTAIN IYEAR/IMDH DATA,',
      1       ' SO THESE INITIALIZED TO ZERO')
  9000 FORMAT(A4)
       END 

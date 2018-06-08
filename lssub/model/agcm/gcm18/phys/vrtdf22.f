@@ -909,7 +909,7 @@ C
           QT(IL,L)=Q(IL,L)*DSR(IL,L)
           HMN(IL,L)=CPM(IL,L)*TH(IL,L)+GRAV*Z(IL,L)
         ENDIF
-        IF (QT(IL,L).LE.0.) CALL WRN('VRTDF20',-1)
+        IF (QT(IL,L).LE.0.) CALL WRN('VRTDF22',-1)
         QT(IL,L)=MAX(QT(IL,L),0.)
       ENDDO
       ENDDO

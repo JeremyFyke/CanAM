@@ -31,7 +31,7 @@ C
       common /mpinfo/ mynode 
 
       !--- keeptime is required for iyear
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 
       !--- local
       integer :: year_prev, year_next, mon_prev, mon_next

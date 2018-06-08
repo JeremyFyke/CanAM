@@ -174,11 +174,13 @@ C
             WTRG(I)=WTRG(I)+(SNO(I)-SNOLIM)/DELT
             WTRS(I)=WTRS(I)-(SNO(I)-SNOLIM)/DELT
           ENDIF
-          IF(SNO(I).GT.SNOMAX) THEN 
-            DENS(I)=0.54*SNO(I)/LOG(1.+0.54*SNO(I)/275.)
-          ELSE 
-            DENS(I)=275. 
-          ENDIF
+!          IF(SNO(I).GT.SNOMAX) THEN 
+!            DENS(I)=0.54*SNO(I)/LOG(1.+0.54*SNO(I)/275.)
+!          ELSE 
+!            DENS(I)=275. 
+!          ENDIF
+! Set density of snow to 330 kg/m^3 to match that in LIM2...
+          DENS(I) = 330.0
           CONS=2.805E-6*DENS(I)**2
           CSNOW(I)=CONS      
           RCON=CONI/CONS 

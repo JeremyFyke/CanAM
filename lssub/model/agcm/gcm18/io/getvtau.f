@@ -36,7 +36,7 @@ c***********************************************************************
       integer :: year_prev, year_next, mon_prev, mon_next
 
       !--- keeptime is required for iyear
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 
       !--- mynode used to control i/o to stdout
       integer*4 mynode

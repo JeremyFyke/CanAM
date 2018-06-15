@@ -2809,14 +2809,15 @@ C
       CALL INTFLD(ECO2PAK,ECO2PAL,IJST,IJEND,IP0J,DELTC,GMT,IDAY,MDAYTX)
 C
       DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,CO2) + ECO2PAK(I)
+        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + ECO2PAK(I)
       ENDDO
 #if defined (biogeochem)
 C
 C     * ADD CO2 FLUX FROM COUPLER OVER NON-LAND.
 C
       DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,CO2) + FCOOPAK(I)*(1.-FLNDPAK(I))
+        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + 
+     1                    FCOOPAK(I)*(1.-FLNDPAK(I)-FLKUPAK(I))
       ENDDO
 #endif
 #if defined (agcm_ctem)

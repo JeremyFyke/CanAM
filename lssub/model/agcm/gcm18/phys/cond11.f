@@ -341,15 +341,15 @@ C     * ACCRETION AND SECOND INDIRECT EFFECT, BASED ON WHETHER PAM
 C     * APPROACH IS BEING USED OR NOT.
 C
       IF ( IPAM .NE. 1 ) THEN
-        I2NDIE=0
-        COAUT=2.47
-        FACAUT=2.5
-        FACACC=3.0*1.0
-        UICEFAC=4800.
+        I2NDIE=1
+        COAUT=3.
+        FACAUT=1.3E+09/1.08E+10
+        FACACC=14.
+        UICEFAC=4200.
       ELSE
         I2NDIE=1
         COAUT=3.
-        FACAUT=-999. ! Not used!!!!
+        FACAUT=1.
         FACACC=3.
         UICEFAC=4200.
       ENDIF
@@ -861,7 +861,7 @@ C
            BETA6=((RVOL+3.)/RVOL)**(1./3.)
            R6=BETA6*RVOL
            R6C=7.5/(ZXLB(IL)**(1./6.)*SQRT(R6))
-           FACAUTN=1.08
+           FACAUTN=1.08*FACAUT
            EP=FACAUTN*1.E+10*(BETA6**6)
            IF ( R6 >= R6C ) THEN
              FAAUT=ZCRAUT(IL,JK)*EP/ZQNL(IL)

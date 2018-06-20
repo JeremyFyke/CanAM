@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
 C     * Mar 04/2018 - M.Lazare.   - Zero out ROFPAL after saving, since not passed

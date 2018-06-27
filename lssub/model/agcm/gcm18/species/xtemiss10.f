@@ -19,6 +19,8 @@ C     * (FROM SPECIFIED CONCENTRATIONS), THE SURFACE DUST EMISSIONS
 C     * (ACCUMULATION AND COARSE MODES) AND THE VOLCANIC DRY
 C     * DRY DEPOSITION FLUX.
 C
+C     * JUN 11/2018 - K.VONSALZEN.  - INCREASE CUSCALE FROM 1.0 TO
+C     *                               1.6 FOR CMIP6.  
 C     * AUG 09/2017 - M.LAZARE.     - REMOVE UNUSED "MASKROW".
 C     * AUG 07/2017 - M.LAZARE.     - NEW GIT VERSION.
 C     * SEP 13/2014 - K.VONSALZEN/  NEW VERSION FOR GCM18+:
@@ -211,7 +213,7 @@ C --------------------------------------------------------------
 C     * TUNING PARAMETER FOR BULK DUST
 C     * (SCALE FACTOR FOR WIND STRESS THRESHOLD).
 C
-      CUSCALE=1.0    
+      CUSCALE=1.6
 C
 C     * 1.   SURFACE EMISSION.
 C            ------- --------

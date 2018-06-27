@@ -1,5 +1,10 @@
 %COMDECK GETEMIP2
 C
+C     * JUN 11, 2018 - M.LAZARE.     Read from unit number NUCH ("llchem" file)
+C     *                              instead of NUGG for non-transient chemistry
+C     *                              forcing (several calls). Also read from unit
+C     *                              number NUOX ("oxi" file) for non-transient
+C     *                              oxidants in GETCHEM4 (subroutine also changed).
 C     * NOV 19, 2012 - K.VONSALZEN.  New version for gcm17+:
 C     *                              CLEAN-UP AND MERGING WITH PLA CODE.
 C     * MAY 10, 2012 - K.VONSALZEN/  Previous version GETEMIP for gcm16:
@@ -23,32 +28,32 @@ C
      4               NH3PAK, NH3PAL, NH4PAK, NH4PAL,
      5              SO4CPAK,SO4CPAL,
      6              LON1,NLAT,ILEV,INCD,IDAY,MDAYT,MDAYT1,
-     7              KOUNT,IJPAK,NUGG,NUXSFX,ISULF,LH,GLL)
+     7              KOUNT,IJPAK,NUCH,NUOX,NUXSFX,ISULF,LH,GLL)
 C
 C     * SECONDARY ORGANIC AEROSOL FROM VOA PRODUCTION.
 C
       CALL GETCAC2 (EOSTPAK,EOSTPAL,
      1              LON1,NLAT,INCD,IDAY,MDAYT,MDAYT1,
-     2              KOUNT,IJPAK,NUGG,GLL)
+     2              KOUNT,IJPAK,NUCH,GLL)
 #ifndef transient_aerosol_emissions
 C
 C     * WILD FIRE EMISSIONS.
 C
       CALL GETWILDF2(EBWAPAK,EBWAPAL,EOWAPAK,EOWAPAL,ESWAPAK,
      1               ESWAPAL,LON1,NLAT,LEVWF,INCD,IDAY,MDAYT,MDAYT1,
-     2               KOUNT,IJPAK,NUGG,LF,GLL)
+     2               KOUNT,IJPAK,NUCH,LF,GLL)
 #endif
 #if defined transient_aerosol_emissions
 C
 C     * 3D WILD FIRE EMISSION FACTORS.
 C
       CALL GETWFH2(FBBCPAK,FBBCPAL,LON1,NLAT,LEVWF,INCD,IDAY,
-     1             MDAYT,MDAYT1,MON,MON1,KOUNT,IJPAK,NUGG,LF,GLL)
+     1             MDAYT,MDAYT1,MON,MON1,KOUNT,IJPAK,NUCH,LF,GLL)
 C
 C     * 3D AIRCRAFT EMISSION FACTORS.
 C
       CALL GETACH2(FAIRPAK,FAIRPAL,LON1,NLAT,LEVAIR,INCD,IDAY,
-     1             MDAYT,MDAYT1,MON,MON1,KOUNT,IJPAK,NUGG,LAIR,GLL)
+     1             MDAYT,MDAYT1,MON,MON1,KOUNT,IJPAK,NUCH,LAIR,GLL)
 #endif
 #if defined transient_aerosol_emissions
 #if defined emists

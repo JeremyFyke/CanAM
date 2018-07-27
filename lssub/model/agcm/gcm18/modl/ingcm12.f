@@ -2,6 +2,8 @@
      1                   NILEV,NLEVS,NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
      2                   XPP,XP0,XPM,TFICXM,XSRC0,XSRCM,XSCL0,XSCLM) 
 
+C     * JUN 28/2018 - S.KHARIN.  KEEP KSTART FROM IBUF(2) INSTEAD OF F(1)
+C     *                          REPLACE INT(*) WITH NINT(*).
 C     * MAY 24/2017 - M.LAZARE.  FOR CONVERSION TO XC40:
 C     *                          - REPLACE "DTIME" BY "CPU_TIME".
 C     *                          - XIT IF LEVOZ.NE.INT(F(12)) AND ADJUST
@@ -169,13 +171,13 @@ C
           IF (.NOT. OK)        CALL               XIT('INGCM12',-5)
 
 C         ALABL=F(1)
-          KSTART=INT(F(2))
-          ILEV=INT(F(3))
+          KSTART=NINT(F(2))
+          ILEV=NINT(F(3))
           DO L=1,ILEV
            SG(L)=F(3+L)
            SH(L)=F(3+ILEV+L) 
           ENDDO
-          LAY=INT(F(3+2*ILEV+1))
+          LAY=NINT(F(3+2*ILEV+1))
           PTOIT=F(3+2*ILEV+2)
 
 C
@@ -184,11 +186,11 @@ C
           CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
           IF (.NOT. OK)         CALL              XIT('INGCM12',-6)
 C
-C         LABL=INT(F(1))
-          LRLMT=INT(F(2))
-          ILG=INT(F(3))
-          ILAT=INT(F(4))
-          IDAY=INT(F(5))
+C         LABL=NINT(F(1))
+          LRLMT=NINT(F(2))
+          ILG=NINT(F(3))
+          ILAT=NINT(F(4))
+          IDAY=NINT(F(5))
           GMT=F(6)
   
 C
@@ -207,7 +209,7 @@ C
           LDAY  =IDAY 
           MDAY  =IDAY 
           MDAYT =IDAY 
-          NSECS =INT(GMT*3600.) 
+          NSECS =NINT(GMT*3600.) 
           NDAYS =0
 C
 C         * INITIALIZE YEAR-MONTH (USED FOR AMIP-LIKE RUNS). 
@@ -220,7 +222,7 @@ C
             ENDIF
    50     CONTINUE
           IF(MM.EQ.0) CALL                        XIT('INGCM12',-8)
-          IHH=INT(GMT)
+          IHH=NINT(GMT)
           IMDH = 10000*MM + 100*IDD + IHH
 C-------------------------------------------------------------------- 
       ELSE
@@ -234,11 +236,12 @@ C
           CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
           IF (.NOT. OK) CALL                      XIT('INGCM12',-10)
 C
-          KSTART =INT(F(1))
-          LRLMT  =INT(F(2))
+C         * KEEP KSTART VALUE FROM IBUF(2)
+C         KSTART =NINT(F(1))
+          LRLMT  =NINT(F(2))
           XXXX   =F(3)
-          ILEV   =INT(F(4))
-          LAY    =INT(F(4+2*ILEV+1))
+          ILEV   =NINT(F(4))
+          LAY    =NINT(F(4+2*ILEV+1))
           PTOIT  =F(4+2*ILEV+2)
 C
           DO 100 I=1,ILEV
@@ -253,18 +256,18 @@ C
           CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
           IF (.NOT. OK) CALL                      XIT('INGCM12',-12)
 C
-          ILG    =INT(F(1))
-          ILAT   =INT(F(2))
-          LEVS   =INT(F(3))
+          ILG    =NINT(F(1))
+          ILAT   =NINT(F(2))
+          LEVS   =NINT(F(3))
           DT     =F(4)
-          IDAY   =INT(F(5))
-          LDAY   =INT(F(6))
-          MDAY   =INT(F(7))
-          MDAYT  =INT(F(8))          
-          NDAYS  =INT(F(9))          
-          NSECS  =INT(F(10))          
+          IDAY   =NINT(F(5))
+          LDAY   =NINT(F(6))
+          MDAY   =NINT(F(7))
+          MDAYT  =NINT(F(8))          
+          NDAYS  =NINT(F(9))          
+          NSECS  =NINT(F(10))          
           AVGPS  =F(11)              
-          IF(LEVOZ.NE.INT(F(12))) CALL XIT('INGCM12',-13)
+          IF(LEVOZ.NE.NINT(F(12))) CALL XIT('INGCM12',-13)
           QSRCRAT=F(13)              
           QSRCRM1=F(14)              
           QSRC0  =F(15)                                                 

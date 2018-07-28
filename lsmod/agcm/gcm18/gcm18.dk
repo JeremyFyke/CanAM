@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * JUL 27/2019 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
@@ -487,30 +488,30 @@ C     * FOURIER ARRAYS FOR LEGENDRE TRANSFORM FROM SPECTRAL
 C     * SPACE (PHYSICS/DYNAMICS).
 C
       real, target  :: four1d(2, 5*ILEV+LEVS+
-$CSP$+                           NTRACA*ILEV+
+     +                           NTRACA*ILEV+
      1                           3, NLATD, ILHD)
 
       real, target  :: four1p(2, 5*ILEV+LEVS+
-$CSP$+                           NTRACA*ILEV+
+     +                           NTRACA*ILEV+
      1                           3, NLAT,   ILH)
 C
 C     * FOURIER ARRAYS FOR LEGENDRE TRANSFORM TO SPECTRAL
 C     * SPACE (PHYSICS AND DYNAMICS).
 C
       real, target  :: fourd1(2, 3*ILEV+LEVS+
-$CSP$+                           NTRACA*ILEV+
+     +                           NTRACA*ILEV+
      1                           2, NLATD, ILHD)
 
       real, target  :: fourd2(2, 3*ILEV+LEVS
-$CSP$+                           +NTRACA*ILEV
+     +                           +NTRACA*ILEV
      1                           ,  NLATD, ILHD)
 
       real, target  :: fourd3(2, 2*ILEV+LEVS
-$CSP$+                           +NTRACA*ILEV   
+     +                           +NTRACA*ILEV   
      1                           ,  NLATD, ILHD)
 C
       real, target  :: fourp1(2, 3*ILEV+LEVS
-$CSP$+                           +NTRACA*ILEV   
+     +                           +NTRACA*ILEV   
      1                           ,  NLAT,   ILH)
 
 %IF DEF,MPI
@@ -532,18 +533,18 @@ C
 
       COMPLEX    PM    (RL),CM    (RL)
       COMPLEX    TM    (RL),ESM   (RS)
-$CSP$ COMPLEX    TRACM (RL,NTRACA)
+      COMPLEX    TRACM (RL,NTRACA)
       COMPLEX    PSM   (LA)
       COMPLEX    PHI   (RL)
       EQUIVALENCE (PM    ,PT   ),(CM    ,CT   )
       EQUIVALENCE (TM    ,TT   ),(ESM   ,EST  )
       EQUIVALENCE (PSM   ,PST  )
       EQUIVALENCE (T     ,PHI  )
-$CSP$ EQUIVALENCE (TRACM ,TRACT)
+      EQUIVALENCE (TRACM ,TRACT)
 
       COMPLEX    PMB   (RL),CMB   (RL)
       COMPLEX    TMB   (RL),ESMB  (RS)
-$CSP$ COMPLEX    TRACMB(RL,NTRACA)
+      COMPLEX    TRACMB(RL,NTRACA)
       COMPLEX    PSMB  (LA)
       COMPLEX    HOSKF(LA),unitf(la)
       complex truncf(LA),tfwrk(LATOTAL)
@@ -1460,31 +1461,31 @@ C     * SPECTRAL SPACE ONLY, AND THE RESPECTIVE TOTAL NUMBERS.
 C     * ABORT IF TOTAL NUMBER OF ADVECTED/NON-ADVECTED SPECIES DO NOT
 C     * MATCH THOSE FROM GCMPARM (FOR SPECTRAL TRACERS ONLY).
 C
-$CSN$ NNADV=0
-$CSN$ DO N=1,NTRAC                                          
-$CSN$   IF(ITRADV(N).EQ.0) THEN
-$CSN$     NNADV=NNADV+1
-$CSN$     INDXNA(NNADV)=N
-$CSN$   ENDIF
-$CSN$ ENDDO
-$CSN$ IF(NNADV.NE.NTRACN)                  THEN
-$CSN$   PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-$CSN$   PRINT *, ' NNADV,NTRACN = ',NNADV,NTRACN
-$CSN$   CALL XIT('GCM',-10)
-$CSN$ ENDIF
+      NNADV=0
+      DO N=1,NTRAC                                          
+        IF(ITRADV(N).EQ.0) THEN
+          NNADV=NNADV+1
+          INDXNA(NNADV)=N
+        ENDIF
+      ENDDO
+      IF(NNADV.NE.NTRACN)                  THEN
+        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+        PRINT *, ' NNADV,NTRACN = ',NNADV,NTRACN
+        CALL XIT('GCM',-10)
+      ENDIF
 C
-$CSP$ NADV=0
-$CSP$ DO N=1,NTRAC                                          
-$CSP$   IF(ITRADV(N).NE.0) THEN
-$CSP$     NADV=NADV+1
-$CSP$     INDXA(NADV)=N
-$CSP$   ENDIF
-$CSP$ ENDDO
-$CSP$ IF(NADV.NE.NTRACA)                  THEN
-$CSP$   PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-$CSP$   PRINT *, ' NADV,NTRACA = ',NADV,NTRACA
-$CSP$   CALL XIT('GCM',-11)
-$CSP$ ENDIF
+      NADV=0
+      DO N=1,NTRAC                                          
+        IF(ITRADV(N).NE.0) THEN
+          NADV=NADV+1
+          INDXA(NADV)=N
+        ENDIF
+      ENDDO
+      IF(NADV.NE.NTRACA)                  THEN
+        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+        PRINT *, ' NADV,NTRACA = ',NADV,NTRACA
+        CALL XIT('GCM',-11)
+      ENDIF
 #if defined carbon
       IF (ITRSRF(ICO2).NE.2) THEN
         WRITE(6,*)'GCM: ITRSRF(ICO2).NE.2 with carbon turned on.'
@@ -1894,8 +1895,8 @@ C
 C
 C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
 C
-$CSN$ INP=1
-$CSN$ INM=2
+      INP=1
+      INM=2
 C
 C        * ABORT IF NOT CORRECT NUMBER OF BANDS FOR THIS MODEL VERSION.
 C
@@ -2415,30 +2416,30 @@ C
 C         * INITIALIZE TRACER FIELDS ABOUT TO BE READ.
 C         * THEN READ FROM START FILE IF NOT USING SURFACE INPUT.
 C
-$CSP$     CALL PUTZERO(TRAC,LA*2*ILEV*NTRACA)
-$CSN$     CALL PUTZERO(TRACNA,IP0J*ILEV*NTRACN*2)
+          CALL PUTZERO(TRAC,LA*2*ILEV*NTRACA)
+          CALL PUTZERO(TRACNA,IP0J*ILEV*NTRACN*2)
           IF(ITRINIT.NE.0)                                          THEN
-$CSP$       IF(NTRACA.GT.0)                                        THEN
-$CSP$         CALL GETRAC4(NUSP,TRAC,LA,LM,ILEV,LH,ITRAC,NTRAC,NTRACA,
-$CSP$1                     INDXA,ITRNAM,ITRIC,
-$CSP$2                     LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-$CSP$       ENDIF
+            IF(NTRACA.GT.0)                                        THEN
+              CALL GETRAC4(NUSP,TRAC,LA,LM,ILEV,LH,ITRAC,NTRAC,NTRACA,
+     1                     INDXA,ITRNAM,ITRIC,
+     2                     LATOTAL,LMTOTAL,LSRTOTAL,GLL)
+            ENDIF
 C
-$CSN$       IF(NTRACN.GT.0)                                        THEN
-$CSN$         CALL GETRACNA3(NUSP,TRACNA,ILEV,LH,ITRAC,NTRAC,NTRACN,
-$CSN$1                       INDXNA,ITRNAM,ITRIC,ITRLVS,ITRLVF,
-$CSN$2                       IP0J,LON1,NLAT,GLL)   
-$CSN$       ENDIF
+            IF(NTRACN.GT.0)                                        THEN
+              CALL GETRACNA3(NUSP,TRACNA,ILEV,LH,ITRAC,NTRAC,NTRACN,
+     1                       INDXNA,ITRNAM,ITRIC,ITRLVS,ITRLVF,
+     2                       IP0J,LON1,NLAT,GLL)   
+            ENDIF
           ENDIF
 C
-$CSN$     IF(NTRACN.GT.0)                                          THEN    
+          IF(NTRACN.GT.0)                                          THEN    
 C
 C           * COPY INP TIME  LEVEL INTO INM TIME LEVEL
 C
-$CSN$       DO II=1,IP0J*ILEV*NTRACN
-$CSN$         TRACNA(II,INM)=TRACNA(II,INP)
-$CSN$       ENDDO
-$CSN$     ENDIF
+            DO II=1,IP0J*ILEV*NTRACN
+              TRACNA(II,INM)=TRACNA(II,INP)
+            ENDDO
+          ENDIF
 C
 C         * INITIALIZE GRID FIELDS.
 C
@@ -2584,8 +2585,8 @@ C
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
-$CSP$8    INDXA,
-$CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
+     8    INDXA,
+     9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES, 
      C       PM,     CM,     TM,    ESM, 
@@ -2604,8 +2605,8 @@ C         * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
 
           CALL UFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
      1                  FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
-$CSP$     IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
-$CSP$1         CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
+          IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
+     1         CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
 
 C
       ENDIF    ! KSTART .LE. 0
@@ -3094,7 +3095,7 @@ C
          CALL CCOPY (LA*ILEV,  T ,1,  TM  ,1)
          CALL CCOPY (LA*LEVS, ES ,1, ESM  ,1)
          CALL CCOPY (LA     , PS ,1, PSM  ,1)
-$CSP$    CALL CCOPY (LA*ILEV*NTRSPEC,TRAC,1,TRACM,1)
+         CALL CCOPY (LA*ILEV*NTRSPEC,TRAC,1,TRACM,1)
 C
          CALL SPTEMP(+1,P,  C,  T,  ES,  PS,  TRAC,
      1               PMB,CMB,TMB,ESMB,PSMB,TRACMB,
@@ -3103,9 +3104,9 @@ C
 C
 C        * PERMUTE TIME LEVEL INDICES OF TRACNA.
 C
-$CSN$    INX=INM
-$CSN$    INM=INP
-$CSN$    INP=INX
+         INX=INM
+         INM=INP
+         INP=INX
 C
 C     * SAVE INPUT SPECTRAL/GRID FIELDS.
 C
@@ -3563,9 +3564,9 @@ C     * 2.*DELT WILL GIVE NEW PREDICTED VALUES.
           EST(MNK)=ES(MNK)*TWODTI
   297 CONTINUE
 
-$CSP$ DO 298 N=1,NTRSPEC
-$CSP$ DO 298 MNK=1,ILEV*LA
-$CSP$     TRACT(MNK,N)=TRAC(MNK,N)*TWODTI
+      DO 298 N=1,NTRSPEC
+      DO 298 MNK=1,ILEV*LA
+          TRACT(MNK,N)=TRAC(MNK,N)*TWODTI
   298 CONTINUE
 C
 #if defined (relax)
@@ -4035,10 +4036,10 @@ C
                 TSCAL (L,N) = XF_PTR % TSCALJ (L,N,J) + TSCAL (L,N)
               ENDDO
             ENDIF
-$CSP$       DO L=1,ILEV
-$CSP$         TFICXL(L,N) = TFICXL(L,N)  + XF_PTR % TFICXJ(L,N,J)
-$CSP$         TPHSXL(L,N) = TPHSXL(L,N)  + XF_PTR % TPHSXJ(L,N,J)
-$CSP$       ENDDO
+            DO L=1,ILEV
+              TFICXL(L,N) = TFICXL(L,N)  + XF_PTR % TFICXJ(L,N,J)
+              TPHSXL(L,N) = TPHSXL(L,N)  + XF_PTR % TPHSXJ(L,N,J)
+            ENDDO
           ENDDO
 C
         ENDDO
@@ -4082,20 +4083,20 @@ C         * APPLICATION OF PHYSICS TENDENCIES.
 C         * NOTE!! "TXLCO2" MUST BE COMMUNICATED VIA MPI TO
 C         *        OTHER NODES!!!!!!!
 C
-$CSP$     IF(MYNODE.EQ.0)                                           THEN
-$CSP$       DO NA=1,NTRSPEC
-$CSP$         N=INDXA(NA)
-$CSP$         IF(N.EQ.ICO2)                                       THEN
-$CSP$           MNK    = (ILEV-1)*LA+1
-$CSP$           TXLCO2 = REAL(TRAC(MNK,NA))/SQRT(2.)
-$CSP$         ENDIF 
-$CSP$       ENDDO      
-$CSP$     ENDIF           
+          IF(MYNODE.EQ.0)                                           THEN
+            DO NA=1,NTRSPEC
+              N=INDXA(NA)
+              IF(N.EQ.ICO2)                                       THEN
+                MNK    = (ILEV-1)*LA+1
+                TXLCO2 = REAL(TRAC(MNK,NA))/SQRT(2.)
+              ENDIF 
+            ENDDO      
+          ENDIF           
 C
-$CSP$     IF (NNODE  > 1) THEN
-$CSP$       CALL MPI_BCAST(TXLCO2, 1_4, MY_REAL_TYPE, 0_4,
-$CSP$+                     AGCM_COMMWRLD, ierr)
-$CSP$     END IF
+          IF (NNODE  > 1) THEN
+            CALL MPI_BCAST(TXLCO2, 1_4, MY_REAL_TYPE, 0_4,
+     +                     AGCM_COMMWRLD, ierr)
+          END IF
 #endif
 #endif
 
@@ -4141,25 +4142,25 @@ C
   515    CONTINUE
       ENDIF
 
-$CSP$ IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))   THEN
+      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))   THEN
 C
 C        * ADJUST TRACER AS TO ELIMINATE ARTIFICIAL SOURCE CREATED IN
 C        * "HOLE-FILLING".
 C
-$CSP$    DO NA=1,NTRSPEC
-$CSP$       N=INDXA(NA)
-$CSP$       IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-$CSP$1         (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) )     THEN
-$CSP$         DO L=1,ILEV
-$CSP$           DO I=1,LA
-$CSP$             MNK = (L-1)*LA+I
-$CSP$             TRACM(MNK,NA) = TRACM(MNK,NA) * (1.-XSRCRATL(L,N))
-$CSP$           ENDDO
-$CSP$         ENDDO
+         DO NA=1,NTRSPEC
+            N=INDXA(NA)
+            IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+     1         (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) )     THEN
+              DO L=1,ILEV
+                DO I=1,LA
+                  MNK = (L-1)*LA+I
+                  TRACM(MNK,NA) = TRACM(MNK,NA) * (1.-XSRCRATL(L,N))
+                ENDDO
+              ENDDO
  
-$CSP$       ENDIF
-$CSP$    ENDDO
-$CSP$ ENDIF
+            ENDIF
+         ENDDO
+      ENDIF
 
 C     * APPLY TIME FILTER IN TWO PARTS:
 C     * X (T+1) BECOMES X' (T+1) IN ARRAYS X AND
@@ -4168,8 +4169,8 @@ C     * X'(T  ) BECOMES X''(T  ) IN ARRAYS XMA.
       IF(IFDIFF.NE.1)THEN
          CALL TFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
      1                 FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA, LTF2)
-$CSP$    IF(LTF2)   CALL TF2(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-$CSP$    CALL TF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
+         IF(LTF2)   CALL TF2(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
+         CALL TF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
          LTF2=.TRUE.
       ENDIF
 C
@@ -4184,7 +4185,7 @@ C     * RESTORE X FROM PARTLY FILTERED FIELD X' IN ARRAYS X.
       IF(IFDIFF.NE.1)THEN
          CALL UFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
      1                 FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
-$CSP$    CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
+         CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
       ENDIF
 
 C     * SAVE INVARIANT FIELDS AT FIRST TIMESTEP.
@@ -4606,8 +4607,8 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
-$CSP$8    INDXA,
-$CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
+     8    INDXA,
+     9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES, 
      C       PM,     CM,     TM,    ESM, 

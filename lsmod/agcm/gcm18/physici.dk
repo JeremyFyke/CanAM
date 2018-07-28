@@ -17,6 +17,9 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Jul 27/2018 - M.Lazare.   - "qprsc" -> "qprhsc" in one place (bugfix) for FIZ.
+C     *                           - Modify printout for PHYSICI,-40 crash to provide more 
+C     *                             debugging information.
 C     * Apr 26/2018 - J. Cole     - Remove calculation of CLWT,CICT, CLDT by clouds18
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -1751,7 +1754,7 @@ C     * IN CONV ROUTINE.
 C
       IFIZCON = 0
 C
-#if (defined(tprhsc) || defined(qprsc) || defined(xprhsc))
+#if (defined(tprhsc) || defined(qprhsc) || defined(xprhsc))
       IFIZCON = 1
 #endif
 C
@@ -2058,12 +2061,14 @@ C       * AFFECT TEMPERATURES AT THE SUBSEQUENT TIMESTEP AND BE HARD
 C       * TO DEBUG.
 C
         IPTBAD=0
+        JPTBAD=0
         LPTBAD=0
         DO L=1,LEV
           DO IL=IL1,IL2
             IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.400.) THEN
               IPTBAD=IL
-              LPTBAD=L 
+              JPTBAD=JL(IPTBAD)
+              LPTBAD=L
             ENDIF
           ENDDO
         ENDDO
@@ -2071,10 +2076,11 @@ C
         IF(IPTBAD.NE.0) THEN
           TBAD=THROW(IPTBAD,LPTBAD)
           WRITE(6,*) '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
-          WRITE(6,*) ' L,IL,THROW = ',LPTBAD,IPTBAD,TBAD
+          WRITE(6,*) ' KOUNT,L,JL,IL,THROW = ',
+     1                 KOUNT,LPTBAD,JPTBAD,IPTBAD,TBAD
           CALL FLUSH(6)
           CALL XIT('PHYSICI',-40)
-        ENDIF     
+        ENDIF
 C
 #if (defined(use_mcica) || defined(use_cosp))
 

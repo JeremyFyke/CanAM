@@ -1,7 +1,9 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-C     * JUL 27/2019 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
+C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
+C     *                             sections. 
+C     * Jul 27/2018 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
@@ -2175,7 +2177,7 @@ C
       IF(IREFYRA.NE.0)              CALL XIT('GCM',-34)
 #endif  
 #ifndef transient_ozone_concentrations
-      IF(IREFYRO.NE.0)              CALL XIT('GCM',-35)
+      CALL XIT('GCM',-35)
 #endif  
 #if defined mam
       call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, 
@@ -2465,15 +2467,6 @@ C
 #endif
 #endif
 C
-#ifndef transient_ozone_concentrations
-          CALL GETOZON2(OZPAK,OZPAL,NC4TO8("  OZ"),
-     1                  LO,LON1,NLAT,LEVOZ,INCD,IDAY,MDAYT,
-     2                  KOUNT,IJPAK,NUGG,GLL)
-C
-          CALL GETOZON2(O3CPAK,O3CPAL,NC4TO8(" O3C"),
-     1                  LOCHEM,LON1,NLAT,LEVOZC,INCD,IDAY,MDAYT,
-     2                  KOUNT,IJPAK,NUGG,GLL)
-#endif
 #if defined transient_ozone_concentrations
           CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
      1                  LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
@@ -2850,15 +2843,6 @@ C     5                 KOUNT,NUGC,NUGT,NUSIC,GLL)
           CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
 *CALL GETEMIP2
 C
-#ifndef transient_ozone_concentrations
-          CALL GETOZON2(OZPAK,OZPAL,NC4TO8("  OZ"),
-     1                  LO,LON1,NLAT,LEVOZ,INCD,IDAY,MDAYT,
-     2                  KOUNT,IJPAK,NUGG,GLL)
-C
-          CALL GETOZON2(O3CPAK,O3CPAL,NC4TO8(" O3C"),
-     1                  LOCHEM,LON1,NLAT,LEVOZC,INCD,IDAY,MDAYT,
-     2                  KOUNT,IJPAK,NUGG,GLL)
-#endif
 #if defined transient_ozone_concentrations
           CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
      1                  LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,

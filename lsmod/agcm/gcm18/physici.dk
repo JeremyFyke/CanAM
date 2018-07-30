@@ -17,6 +17,8 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
+C     *                             sections.
 C     * Jul 27/2018 - M.Lazare.   - "qprsc" -> "qprhsc" in one place (bugfix) for FIZ.
 C     *                           - Modify printout for PHYSICI,-40 crash to provide more 
 C     *                             debugging information.
@@ -1077,10 +1079,6 @@ C
 C=======================================================================
 C     * INTERPOLATE OZONE TO CURRENT TIMESTEP.
 C
-#ifndef transient_ozone_concentrations
-      CALL OZINT3(OZROW,OZROL,ILG,IL1,IL2,LEVOZ,DELT,GMT,IDAY,MDAYT)  
-      CALL OZINT3(O3CROW,O3CROL,ILG,IL1,IL2,LEVOZC,DELT,GMT,IDAY,MDAYT)  
-#endif
 #if defined (transient_ozone_concentrations)
       CALL INTRANOZ(OZROW,OZROL,ILG,IL1,IL2,LEVOZ,DELT,GMT,IDAY,MDAYT)
       CALL INTRANOZ(O3CROW,O3CROL,ILG,IL1,IL2,LEVOZC,

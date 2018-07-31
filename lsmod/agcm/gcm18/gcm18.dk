@@ -2587,53 +2587,6 @@ $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G    XSRC0,  XSRCM,  XSCL0,  XSCLM)
-c
-#if defined carbon
-#ifndef specified_co2
-c==========================================================================
-c     * deke for starting non "specified-co2" run from a "specified-co2" run.
-c     * store MMR value of CO2 * sqrt(2) as the (0,0) value in TRAC and TRACM
-c     * location.
-c
-      if(kstart.eq.96395040) then
-
-        xsrcrm1(ico2)=1.
-        xsrcrat(ico2)=1.
-        xpp    (ico2)=4.33866
-        xp0    (ico2)=4.33866
-        xpm    (ico2)=4.33866
-
-$CSP$     DO NA=1,NTRSPEC
-$CSP$       N=INDXA(NA)
-$CSP$       IF(N.EQ.ICO2)                                           THEN
-$CSP$         IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-$CSP$1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-$CSP$           REAL_ZERO = SQRT(2.) * RMCO2
-$CSP$           REAL_REST = 0.
-$CSP$         ELSE
-$CSP$           PINV  = 1./XPOW(N)
-$CSP$           XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
-$CSP$           REAL_ZERO = SQRT(2.)*XXREF
-$CSP$           REAL_REST = XMIN(N)
-$CSP$         ENDIF
-$CSP$         DO L=1,ILEV
-$CSP$           DO I=1,LA
-$CSP$             MNK = (L-1)*LA+I
-$CSP$             TRAC (MNK,NA) = CMPLX(REAL_REST,0.)
-$CSP$             TRACM(MNK,NA) = CMPLX(REAL_REST,0.)
-$CSP$           ENDDO
-$CSP$           IF(MYNODE.EQ.0)                                    THEN
-$CSP$             MNK = (L-1)*LA+1
-$CSP$             TRAC (MNK,NA) = CMPLX(REAL_ZERO,0.)
-$CSP$             TRACM(MNK,NA) = CMPLX(REAL_ZERO,0.)
-$CSP$           ENDIF
-$CSP$         ENDDO
-$CSP$       ENDIF
-$CSP$     ENDDO
-      endif
-c==========================================================================
-#endif
-#endif
 
 C         * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
 

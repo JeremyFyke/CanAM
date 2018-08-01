@@ -1,6 +1,10 @@
       SUBROUTINE RDSDRY(SNOW,TSNOW,ZSNOW,TZSNOW,RHOSNO,REFF,
      1              GCROW,DELT,ILG,IL1,IL2,GCMIN,GCMAX)  
-
+C
+C     * FEB 22/2017 - S.KHARIN, M.LAZARE. MODIFIED TO ELIMINATE
+C     *               POSSIBILITY OF NAN'S DEVELOPING DUE TO
+C     *               CODE REORGANIZING WITH MORE AGGRESSIVE
+C     *               OPTIMIZATION LEVELS.
 C     * AUG 22/2013 - M.NAMAZI, K.VONSALZEN, M.LAZARE.	 
 
       IMPLICIT NONE
@@ -1716,7 +1720,12 @@ C     * DATA ARRAYS.
                TAU=TAUS(K,L,M)*1.E-6
                DRDT=DRDTS(K,L,M)*0.1E-7/36.
                REFDIF=REFF(I)-REFF0
-               FACT=(TAU/(REFDIF+TAU))**(1./KAPPA)
+C              FACT=(TAU/(REFDIF+TAU))**(1./KAPPA)
+               IF(REFDIF.GT.0.)THEN
+                  FACT=(TAU/(REFDIF+TAU))**(1./KAPPA)
+               ELSE
+                  FACT=1.
+               ENDIF
                REFF(I)=REFF(I)+DELT*DRDT*FACT
              ELSE
                REFF(I)=0.0

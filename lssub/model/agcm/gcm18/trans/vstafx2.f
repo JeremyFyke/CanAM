@@ -45,9 +45,8 @@ c-----------------------------------------------------------------------
       nlat4  = nlat
       nlev4  = 2*nlev
 c
-      alp4(1:nlat,1:ntot+1)=alp(1:nlat,1:ntot+1) 
-c
       if (machine.eq.2) then
+       alp4(1:nlat,1:ntot+1)=alp(1:nlat,1:ntot+1) 
        call sgemm('N', 'T', nlev4 , nlat4, ntot4, alpha, s, 
      1           nlev4, alp4, nlat4, beta, f, nlev4)
       else

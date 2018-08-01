@@ -4,6 +4,7 @@ C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
+C     * Apr 19/2018 - M.Lazare.    - Add ECO2 arrays (current and target).
 C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
 C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
 C     *                              aerosols.
@@ -300,6 +301,12 @@ C
       COMMON /PAK/ DLONPAK(IP0J)
       COMMON /PAK/ DMSOPAK(IP0J)
       COMMON /PAK/ DMSOPAL(IP0J)
+#if defined carbon
+#ifndef specified_co2
+      COMMON /PAK/ ECO2PAK(IP0J)
+      COMMON /PAK/ ECO2PAL(IP0J)
+#endif
+#endif
       COMMON /PAK/ EDMSPAK(IP0J)
       COMMON /PAK/ EDMSPAL(IP0J)
       COMMON /PAK/ EMISPAK(IP0J)

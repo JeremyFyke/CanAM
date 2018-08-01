@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * JUL 30/2018 - M.Lazare.     Remove non-transient cpp if blocks.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
 C     *                             sections. 
 C     * Jul 27/2018 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
@@ -2169,12 +2170,11 @@ C
 #endif
       call init_aerosol_scenario(irefyra,mynode)
       call init_ozone_scenario(irefyro,mynode)
-
 C
 C     * ERROR INCONSISTENCY CHECKS.
 C
 #ifndef transient_aerosol_emissions
-      IF(IREFYRA.NE.0)              CALL XIT('GCM',-34)
+      CALL XIT('GCM',-34)
 #endif  
 #ifndef transient_ozone_concentrations
       CALL XIT('GCM',-35)
@@ -2380,11 +2380,6 @@ C     *              SPECTRAL FIELDS FROM NUSP.
       IF (KSTART.LE.0)                                              THEN
           CALL GETNAE(NUGG,ESCVPAK,EHCVPAK,ESEVPAK,EHEVPAK,
      1                IJPAK,LON1,NLAT,GLL)
-#ifndef transient_aerosol_emissions
-          CALL GETACE(NUGG,EBBTPAK,EOBTPAK,EBFTPAK,EOFTPAK,
-     1                ESDTPAK,ESITPAK,ESSTPAK,ESOTPAK,ESPTPAK,
-     2                ESRTPAK,IJPAK,LON1,NLAT,GLL)
-#endif
           CALL GETGG14(NUGG,TGPAT,THLQPAT,THICPAT,SNOPAK,
      1                 LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
      2                 ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,

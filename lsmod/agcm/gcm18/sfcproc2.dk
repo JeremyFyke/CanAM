@@ -39,7 +39,7 @@
      N              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      O               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
      P              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     Q               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
+     Q              WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
      R              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
      S              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
      T              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,
@@ -104,6 +104,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -912,10 +913,6 @@ C
 C     Input/Output: 
 C
       REAL, DIMENSION(ILG) ::  SICROW, SICNROW, RESROW
-C      
-C     Output:
-C 
-      REAL, DIMENSION(ILG) ::  FMIROW
 C
 C     Internal:
 C

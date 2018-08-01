@@ -1,4 +1,6 @@
 %COMDECK COMROW12 
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
+C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -325,7 +327,6 @@ C
       COMMON /ROW/ FLKRROW (ILG)
       COMMON /ROW/ FLKUROW (ILG)
       COMMON /ROW/ FLNDROW (ILG)
-      COMMON /ROW/ FMIROW  (ILG)
       COMMON /ROW/ FSAMROL (ILG)
       COMMON /ROW/ FSAMROW (ILG)
       COMMON /ROW/ FSANROW (ILG)
@@ -505,26 +506,6 @@ C
       COMMON /ROW/ ESEVROW (ILG)
       COMMON /ROW/ EHEVROW (ILG)
 C
-#ifndef transient_aerosol_emissions
-      COMMON /ROW/ EBWAROW (ILG,LEVWF)
-      COMMON /ROW/ EBWAROL (ILG,LEVWF)
-      COMMON /ROW/ EOWAROW (ILG,LEVWF)
-      COMMON /ROW/ EOWAROL (ILG,LEVWF)
-      COMMON /ROW/ ESWAROW (ILG,LEVWF)
-      COMMON /ROW/ ESWAROL (ILG,LEVWF)
-C
-      COMMON /ROW/ EBBTROW (ILG)
-      COMMON /ROW/ EOBTROW (ILG)
-      COMMON /ROW/ EBFTROW (ILG)
-      COMMON /ROW/ EOFTROW (ILG)
-C
-      COMMON /ROW/ ESDTROW (ILG)
-      COMMON /ROW/ ESITROW (ILG)
-      COMMON /ROW/ ESSTROW (ILG)
-      COMMON /ROW/ ESOTROW (ILG)
-      COMMON /ROW/ ESPTROW (ILG)
-      COMMON /ROW/ ESRTROW (ILG)
-#endif
 #if defined transient_aerosol_emissions
       COMMON /ROW/ FBBCROW (ILG,LEVWF)
       COMMON /ROW/ FBBCROL (ILG,LEVWF)

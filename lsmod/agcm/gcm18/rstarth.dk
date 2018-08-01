@@ -17,7 +17,8 @@
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
-C     * JUL 27/2019 - M.LAZARE.      Remove {COM,CSP,CSN} parmsub variables.
+C     * JUL 30/2018 - M.Lazare.      Removed non-transient aerosol emission cpp blocks.
+C     * JUL 27/2018 - M.Lazare.      Remove {COM,CSP,CSN} parmsub variables.
 C     * May 04/2018 - S.Kharin.    - Replace PUTSPN with PUTSPNR (re-ordered spectral fields)
 C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
 C     * Aug 12/2017 - M.Lazare.    - Add FNPAT.
@@ -1439,136 +1440,6 @@ C
             GO TO 500
           ENDIF
 
-#ifndef transient_aerosol_emissions
-
-          IBUF(3) = NC4TO8("EBWA")
-          CALL RPKPHS4(LU,EBWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("BWAL")
-          CALL RPKPHS4(LU,EBWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EOWA")
-          CALL RPKPHS4(LU,EOWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("OWAL")
-          CALL RPKPHS4(LU,EOWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESWA")
-          CALL RPKPHS4(LU,ESWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SWAL")
-          CALL RPKPHS4(LU,ESWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EBBT")
-          CALL RPKPHS4(LU,EBBTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EOBT")
-          CALL RPKPHS4(LU,EOBTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EBFT")
-          CALL RPKPHS4(LU,EBFTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EOFT")
-          CALL RPKPHS4(LU,EOFTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-C
-          IBUF(3) = NC4TO8("ESDT")
-          CALL RPKPHS4(LU,ESDTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESIT")
-          CALL RPKPHS4(LU,ESITPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESST")
-          CALL RPKPHS4(LU,ESSTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESOT")
-          CALL RPKPHS4(LU,ESOTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESPT")
-          CALL RPKPHS4(LU,ESPTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESRT")
-          CALL RPKPHS4(LU,ESRTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-#endif
 #if defined transient_aerosol_emissions
 
           IBUF(3) = NC4TO8("EWAL")
@@ -5204,61 +5075,6 @@ C         *************************************************************
           IBUF(3) = NC4TO8("EHEV")
           CALL WPKPHS4(LU,EHEVPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-#ifndef transient_aerosol_emissions
-          IBUF(3) = NC4TO8("EBWA")
-          CALL WPKPHS4(LU,EBWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("BWAL")
-          CALL WPKPHS4(LU,EBWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("EOWA")
-          CALL WPKPHS4(LU,EOWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("OWAL")
-          CALL WPKPHS4(LU,EOWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("ESWA")
-          CALL WPKPHS4(LU,ESWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("SWAL")
-          CALL WPKPHS4(LU,ESWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("EBBT")
-          CALL WPKPHS4(LU,EBBTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("EOBT")
-          CALL WPKPHS4(LU,EOBTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("EBFT")
-          CALL WPKPHS4(LU,EBFTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("EOFT")
-          CALL WPKPHS4(LU,EOFTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESDT")
-          CALL WPKPHS4(LU,ESDTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESIT")
-          CALL WPKPHS4(LU,ESITPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESST")
-          CALL WPKPHS4(LU,ESSTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESOT")
-          CALL WPKPHS4(LU,ESOTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESPT")
-          CALL WPKPHS4(LU,ESPTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESRT")
-          CALL WPKPHS4(LU,ESRTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-#endif
 #if defined transient_aerosol_emissions
           IBUF(3) = NC4TO8("EWAL")
           CALL WPKPHS4(LU,FBBCPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,

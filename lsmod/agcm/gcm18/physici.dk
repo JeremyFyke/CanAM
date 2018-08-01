@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
 C     *                             sections.
 C     * Jul 27/2018 - M.Lazare.   - "qprsc" -> "qprhsc" in one place (bugfix) for FIZ.
@@ -3035,7 +3036,7 @@ C====================================================================
      M              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      N               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
      O              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     P               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
+     P              WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
      Q              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
      R              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
      S              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  

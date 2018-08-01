@@ -1,4 +1,6 @@
 %COMDECK COMPAK12 
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
+C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -324,7 +326,6 @@ C
       COMMON /PAK/ FLKRPAK(IP0J)
       COMMON /PAK/ FLKUPAK(IP0J)
       COMMON /PAK/ FLNDPAK(IP0J)
-      COMMON /PAK/ FMIPAK (IP0J)
       COMMON /PAK/ FSAMPAK(IP0J)
       COMMON /PAK/ FSAMPAL(IP0J)
       COMMON /PAK/ FSANPAK(IP0J)
@@ -511,26 +512,6 @@ C
       COMMON /PAK/ ESEVPAK(IP0J)
       COMMON /PAK/ EHEVPAK(IP0J)
 C
-#ifndef transient_aerosol_emissions
-      COMMON /PAK/ EBWAPAK(IP0J,LEVWF)
-      COMMON /PAK/ EBWAPAL(IP0J,LEVWF)
-      COMMON /PAK/ EOWAPAK(IP0J,LEVWF)
-      COMMON /PAK/ EOWAPAL(IP0J,LEVWF)
-      COMMON /PAK/ ESWAPAK(IP0J,LEVWF)
-      COMMON /PAK/ ESWAPAL(IP0J,LEVWF)
-C
-      COMMON /PAK/ EBBTPAK(IP0J)
-      COMMON /PAK/ EOBTPAK(IP0J)
-      COMMON /PAK/ EBFTPAK(IP0J)
-      COMMON /PAK/ EOFTPAK(IP0J)
-C
-      COMMON /PAK/ ESDTPAK(IP0J)
-      COMMON /PAK/ ESITPAK(IP0J)
-      COMMON /PAK/ ESSTPAK(IP0J)
-      COMMON /PAK/ ESOTPAK(IP0J)
-      COMMON /PAK/ ESPTPAK(IP0J)
-      COMMON /PAK/ ESRTPAK(IP0J)
-#endif
 #if defined transient_aerosol_emissions
       COMMON /PAK/ FBBCPAK(IP0J,LEVWF)
       COMMON /PAK/ FBBCPAL(IP0J,LEVWF)

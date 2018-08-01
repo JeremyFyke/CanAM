@@ -1,4 +1,6 @@
 %COMDECK PACK10 
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
+C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -315,7 +317,6 @@ C
         FLGCPAK(IOFF+I) = FLGCROW(I)
         FLGPAK (IOFF+I) = FLGROW (I)
         FLGPAL (IOFF+I) = FLGROL (I)
-        FMIPAK (IOFF+I) = FMIROW (I)
         FSAMPAK(IOFF+I) = FSAMROW(I)
         FSAMPAL(IOFF+I) = FSAMROL(I)
         FSANPAK(IOFF+I) = FSANROW(I)
@@ -819,32 +820,6 @@ C
         ESEVPAK(IOFF+I) = ESEVROW(I)
         EHEVPAK(IOFF+I) = EHEVROW(I)
       ENDDO
-#ifndef transient_aerosol_emissions
-      DO L=1,LEVWF
-      DO I=IL1,IL2
-        EBWAPAK(IOFF+I,L) = EBWAROW(I,L)
-        EBWAPAL(IOFF+I,L) = EBWAROL(I,L)
-        EOWAPAK(IOFF+I,L) = EOWAROW(I,L)
-        EOWAPAL(IOFF+I,L) = EOWAROL(I,L)
-        ESWAPAK(IOFF+I,L) = ESWAROW(I,L)
-        ESWAPAL(IOFF+I,L) = ESWAROL(I,L)
-      ENDDO
-      ENDDO
-C
-      DO I=IL1,IL2
-        EBBTPAK(IOFF+I) = EBBTROW(I)
-        EOBTPAK(IOFF+I) = EOBTROW(I)
-        EBFTPAK(IOFF+I) = EBFTROW(I)
-        EOFTPAK(IOFF+I) = EOFTROW(I)
-C
-        ESDTPAK(IOFF+I) = ESDTROW(I)
-        ESITPAK(IOFF+I) = ESITROW(I)
-        ESSTPAK(IOFF+I) = ESSTROW(I)
-        ESOTPAK(IOFF+I) = ESOTROW(I)
-        ESPTPAK(IOFF+I) = ESPTROW(I)
-        ESRTPAK(IOFF+I) = ESRTROW(I)
-      ENDDO
-#endif
 #if defined transient_aerosol_emissions
       DO L=1,LEVWF
       DO I=IL1,IL2

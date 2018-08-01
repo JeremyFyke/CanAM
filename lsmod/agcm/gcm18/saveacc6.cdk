@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
 C     *                             and BWG removed.
 C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
@@ -505,8 +506,6 @@ C
      1                       ,1,GLL,WRKS)
           CALL PUTGGB3( BEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" BEG")
      1                       ,1,GLL,WRKS)
-          CALL PUTGGB3( FMIPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" FMI")
-     1                       ,1,GLL,WRKS)
           CALL PUTGGB3( UFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" UFS")
      1                       ,1,GLL,WRKS)
           CALL PUTGGB3( VFSPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" VFS")
@@ -634,7 +633,6 @@ C
           CALL PKZEROS2(FLANPAK,IJPAK,   1)
           CALL PKZEROS2( FDLPAK,IJPAK,   1)
           CALL PKZEROS2( FLGPAK,IJPAK,   1)
-          CALL PKZEROS2( FMIPAK,IJPAK,   1)
           CALL PKZEROS2(FSLOPAK,IJPAK,   1)
           CALL PKZEROS2(CLDTPAK,IJPAK,   1)
           CALL PKZEROS2(CLDOPAK,IJPAK,   1)

@@ -1,5 +1,6 @@
 %COMDECK GETEMIP2
 C
+C     * JUL 30, 2018 - M.LAZARE.     Remove non-transient cpp if blocks.
 C     * JUN 11, 2018 - M.LAZARE.     Read from unit number NUCH ("llchem" file)
 C     *                              instead of NUGG for non-transient chemistry
 C     *                              forcing (several calls). Also read from unit
@@ -35,14 +36,6 @@ C
       CALL GETCAC2 (EOSTPAK,EOSTPAL,
      1              LON1,NLAT,INCD,IDAY,MDAYT,MDAYT1,
      2              KOUNT,IJPAK,NUCH,GLL)
-#ifndef transient_aerosol_emissions
-C
-C     * WILD FIRE EMISSIONS.
-C
-      CALL GETWILDF2(EBWAPAK,EBWAPAL,EOWAPAK,EOWAPAL,ESWAPAK,
-     1               ESWAPAL,LON1,NLAT,LEVWF,INCD,IDAY,MDAYT,MDAYT1,
-     2               KOUNT,IJPAK,NUCH,LF,GLL)
-#endif
 #if defined transient_aerosol_emissions
 C
 C     * 3D WILD FIRE EMISSION FACTORS.
@@ -54,8 +47,6 @@ C     * 3D AIRCRAFT EMISSION FACTORS.
 C
       CALL GETACH2(FAIRPAK,FAIRPAL,LON1,NLAT,LEVAIR,INCD,IDAY,
      1             MDAYT,MDAYT1,MON,MON1,KOUNT,IJPAK,NUCH,LAIR,GLL)
-#endif
-#if defined transient_aerosol_emissions
 #if defined emists
 C
 C     * FUTURE, ANTHROPOGENIC AND ANTHROPOGENICALLY-INFLUENCED 

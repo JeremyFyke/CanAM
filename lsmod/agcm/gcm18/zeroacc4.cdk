@@ -1,5 +1,6 @@
 %COMDECK ZEROACC4 
 C
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -64,7 +65,6 @@ C
       CALL PKZEROS2(FLANPAK,IJPAK,   1)
       CALL PKZEROS2( FDLPAK,IJPAK,   1)
       CALL PKZEROS2( FLGPAK,IJPAK,   1)
-      CALL PKZEROS2( FMIPAK,IJPAK,   1)
       CALL PKZEROS2(FSLOPAK,IJPAK,   1)
       CALL PKZEROS2(CLDTPAK,IJPAK,   1)
       CALL PKZEROS2(CLDOPAK,IJPAK,   1)

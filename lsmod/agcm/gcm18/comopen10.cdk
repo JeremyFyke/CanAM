@@ -1,5 +1,7 @@
 %COMDECK COMOPEN10
 C
+C     * JUN 12/2018 - M.LAZARE.    - Add new unit number 25 (NUCH) for CHEM
+C     *                              and new unit number 26 (NUOX) for OXI.
 C     * JUL 13/2013 - K.VONSALZEN. New version for gcm17:
 C     *                            - Additional unit numbers for PAM.
 C     * MAY 08/2012 - J.SCINOCCA.  Previous version COMOPEN9 for gcm16:
@@ -50,11 +52,12 @@ C     * ON UPDATE DIRECTIVE "PARALLEL_IO".
 C
       COMMON /IPARIO/ IPIO
 C
-C     * STRING ARRAYS FOR DEFINING OUTGCM,OUTEND,OUTINV UNIT NAMES.
+C     * STRING ARRAYS FOR DEFINING OUTGCM,OUTEND,OUTINV,OUTTM UNIT NAMES.
 C
       CHARACTER*128 ONAME 
       CHARACTER*128 TNAME
       CHARACTER*128 INAME
+      CHARACTER*128 CNAME
 C
 #if defined parallel_io
       DATA IPIO   /1 /
@@ -82,10 +85,12 @@ C
 #endif
 #if defined transient_ozone_concentrations
       DATA NUOZ_CHEM /23/
-      DATA NUOZ_RAD /24/
+      DATA NUOZ_RAD  /24/
 #endif
+      DATA NUCH      /25/
+      DATA NUOX      /26/
 #if defined (relax)
-      DATA IRELAX  /35/
+      DATA IRELAX    /35/
 #endif
 #if defined (pla)
 #if defined (pfrc)
@@ -99,6 +104,8 @@ C
 C
       OPEN(NUSP,FILE='OLDRS',FORM='UNFORMATTED')
       OPEN(NUGG,FILE='AN',FORM='UNFORMATTED')
+      OPEN(NUCH,FILE='CHEM',FORM='UNFORMATTED')
+      OPEN(NUOX,FILE='OXI',FORM='UNFORMATTED')
 
 #if defined transient_aerosol_emissions
       OPEN(NUTR,FILE='TRANS',FORM='UNFORMATTED')

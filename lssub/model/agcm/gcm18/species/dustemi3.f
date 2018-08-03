@@ -239,11 +239,11 @@ C
          ENDIF
          USTAR_D(IL)=USTAR
 C         
-         IF (C_EFF(IL) .EQ. 0.) THEN
+C         IF (C_EFF(IL) .EQ. 0.) THEN
           DU_TH(IL)=0.
-         ELSE
-          DU_TH(IL)=UMIN*CUSCALE/C_EFF(IL)
-         ENDIF
+C         ELSE
+C          DU_TH(IL)=UMIN*CUSCALE/C_EFF(IL)
+C         ENDIF
 C
 C      ! check critical wind speed (wind stress threshold scaled)
           IF (USTAR.GT.0..AND.USTAR.GE.DU_TH(IL)) THEN
@@ -564,8 +564,8 @@ C
            IF (SMFRAC(IL).GT.W0) FLUXBIN(IL,NN)=0.
            ! fluxbin: g/cm2/sec; flux_6h: g/m2/sec
            ! exclude snow covered region and weighted by vegetation cover
-           FLUX_6H(IL,NN)=FLUXBIN(IL,NN)*10000.*
-     1                     (1.-FNROL(IL))*BAREFRAC(IL)
+           IF (FNROL(IL).GT.0.1) FLUXBIN(IL,NN)=0.
+           FLUX_6H(IL,NN)=FLUXBIN(IL,NN)*10000.*BAREFRAC(IL)
          ENDIF ! DUST_MASK
         ENDDO  ! IL 
        ENDDO   ! NN

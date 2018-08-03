@@ -104,6 +104,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -988,6 +989,14 @@ C
 #else
       REAL, PARAMETER :: ZSNMIN=5.E-2,ZSNMAX1=10.E-2,ZSNMAX2=25.E-2
 #endif
+
+C Define parameters for "climatological" snow grain size.  Use 2 values,
+C one for sea-ice (based on discussion with Josh King, ECCC) and one
+C for all other land types.  Pass them into the snow grain growth routines.
+
+      REAL, PARAMETER :: REFF0_LAND = 5.452563E-5 ! SSA = 60 m^2/kg
+      REAL, PARAMETER :: REFF0_SEA  = 1.090513E-4 ! SSA = 30 m^2/kg
+
 C
 C     * ADDITIONAL CONTROL SWITCHES. "IDISP" CONTROLS WHETHER A CANOPY
 C     * DISPLACEMENT HEIGHT IS USED IN DETERMINING SURFACE ROUGHNESS
@@ -1342,6 +1351,21 @@ C
               GCROT(I,IOWAT)=0.
               GCROT(I,IOSIC)=-999.
               GTROT(I,IOSIC)=GTFSW
+C
+C             * SET SNOW-RELATED "ROT" FIELDS TO ZERO.
+C
+              SNOROT (I,IOSIC)=0.
+              BCSNROT(I,IOSIC)=0.
+              ANROT  (I,IOSIC)=0.
+              TNROT  (I,IOSIC)=0.
+              RHONROT(I,IOSIC)=0.
+              REFROT (I,IOSIC)=0.
+C
+C             * ZERO ALBEDO AND EMISSIVITY "ROT" FIELDS.
+C
+              EMISROT(I,IOSIC)   = 0.0
+              SALBROT(I,IOSIC,:) = 0.0
+              CSALROT(I,IOSIC,:) = 0.0
             ENDIF
           ENDIF
           GCROW(I)=GCPREV(I)
@@ -1542,7 +1566,7 @@ C
            PCSNGAT(K)=SPCPGAT(K)*RHSIGAT(K)                    
          ENDDO
 C
-         DRNGAT=0.005 
+         DRNGAT=0.1
 #if defined (agcm_ctem)
 C
 C        * PUT CTEM QUANTITIES INTO PROPER FORM (ALL LAND CELLS IN THE
@@ -1902,7 +1926,7 @@ C
 C
 C        * DEFINE SURFACE EMISSIVITY OVER LAND.
 C        * THIS WILL BE UPGRADED LATER!!!
-C
+
          DO K=1,NML
             EMISGAT(K)=1.
          ENDDO
@@ -2148,11 +2172,12 @@ C
          GCMIN=-1.5
          GCMAX=-0.5                           
 
+         REFF0 = REFF0_LAND
          CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1               GCGAT,DELT,ILGM,1,NML,GCMIN,GCMAX)  
-         CALL RDSWET(SNOGAT,WSNOGAT,REFGAT,GCGAT,DELT,ILGM,1,NML)
+     1               GCGAT,REFF0,DELT,ILGM,1,NML,GCMIN,GCMAX)  
+         CALL RDSWET(SNOGAT,WSNOGAT,REFGAT,GCGAT,REFF0,DELT,ILGM,1,NML)
          CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1               DELT,ZSNMIN,ZSNMAX2,ILGM,1,NML,GCMIN,GCMAX)  
+     1               REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NML,GCMIN,GCMAX)  
          CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
      1               RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NML,GCMIN,GCMAX)
 C      
@@ -2670,11 +2695,12 @@ C
         GCMIN=-1.5
         GCMAX=-0.5
 
+        REFF0 = REFF0_LAND
         CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1              GCGAT,DELT,ILGM,1,NMK,GCMIN,GCMAX)
-        CALL RDSWET(SNOGAT,WSNOGAT,REFGAT,GCGAT,DELT,ILGM,1,NMK)
+     1              GCGAT,REFF0,DELT,ILGM,1,NMK,GCMIN,GCMAX)
+        CALL RDSWET(SNOGAT,WSNOGAT,REFGAT,GCGAT,REFF0,DELT,ILGM,1,NMK)
         CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1              DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMK,GCMIN,GCMAX)
+     1              REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMK,GCMIN,GCMAX)
         CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
      1              RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NMK,GCMIN,GCMAX)
 C
@@ -2923,10 +2949,11 @@ C
         GCMIN=0.5
         GCMAX=1.5                           
 
+        REFF0 = REFF0_LAND
         CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1              GCGAT,DELT,ILGM,1,NMK,GCMIN,GCMAX)  
+     1              GCGAT,REFF0,DELT,ILGM,1,NMK,GCMIN,GCMAX)  
         CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1              DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMK,GCMIN,GCMAX)  
+     1              REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMK,GCMIN,GCMAX)  
         CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
      1              RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NMK,GCMIN,GCMAX)
 #endif
@@ -3259,7 +3286,7 @@ C
 C-------------------------------------------------------------
 C       * DEFINE SURFACE EMISSIVITY.
 C       * SURFACE EMISSIVITY IS BASED ON SURFACE WIND OVER OPEN OCEAN.
-C       * FOR SEAICE, IT IS UNITY.
+C       * FOR SEAICE, IT IS 0.97 FOLLOWING CESM1.
 C
         DO K=1,NMW
           IF (GCGAT(K) .EQ. 0.)                               THEN
@@ -3268,7 +3295,7 @@ C
      1                   0.015 * X * X - 0.04196 *
      2                   (1.017 - 0.008 * VMODSOGAT(K)), 1.0), 0.95)
           ELSE
-            EMISGAT(K) = 1.
+            EMISGAT(K) = 0.97
           ENDIF
         ENDDO
 C-------------------------------------------------------------------------
@@ -3313,10 +3340,13 @@ C
         GCMIN=0.5
         GCMAX=1.5                           
 
+        REFF0 = REFF0_SEA
         CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1              GCGAT,DELT,ILGM,1,NMW,GCMIN,GCMAX)  
+     1              GCGAT,REFF0,DELT,ILGM,1,NMW,GCMIN,GCMAX)  
+        CALL RDSWET_SEAICE(SNOGAT,RHONGAT,REFGAT,GCGAT,GTGAT,
+     1                     REFF0,DELT,ILGM,1,NMW,GCMIN,GCMAX) 
         CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1              DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMW,GCMIN,GCMAX)  
+     1              REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMW,GCMIN,GCMAX)
         CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
      1              RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NMW,
      2              GCMIN,GCMAX)

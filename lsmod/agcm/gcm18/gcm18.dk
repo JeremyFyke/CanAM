@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
 C     * Mar 04/2018 - M.Lazare.   - Zero out ROFPAL after saving, since not passed
@@ -416,7 +417,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 *CALL TAGINFO_H5
 #endif
 C
-      INTEGER MSG(8)
+      INTEGER*8 MSG(8)
       INTEGER*4 MSG_MPI
 C
       LOGICAL LAST_LOOP
@@ -426,7 +427,7 @@ C
       EXTERNAL CCOPY
 #if defined (agcm_ctem)
 C
-      INTEGER TIMELABEL      ! Timestamp to use in output file (YYYYMMDD)
+      INTEGER IYMD      	! Timestamp to use in output file (YYYYMMDD)
 #endif
 #if defined agcm_river_routing
 C
@@ -739,6 +740,7 @@ C     * THESE VARIABLES ARE DEFINED IN SECTION 0.
 C
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE
+      INTEGER*8 ILATX
       COMMON /MPILAT/ ILATX
 C
 C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
@@ -903,8 +905,15 @@ C
       REAL, DIMENSION(LONSL+1,NLAT) :: RANDUMB
       INTEGER, DIMENSION(IP0J) :: ISEED
       REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
+C
+C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
+C
+      REAL*8, DIMENSION(IP0J) ::
+     +     GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8
+      REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
 C======================================================================
 *CALL COMOPEN10
+      CALL CPU_TIME(SECM0)
       open(5,file='modl.dat')
 C
 C     * PERFORM CONSISTENCY CHECKS ON "PARMSUB" PARAMETERS AND CALCULATE
@@ -1194,7 +1203,19 @@ C     * OPEN THE OUTPUT CTEM HISTORY FILE UNIT NUMBER,
 C     * FOR "OUTTM", IE "..._tm".
 C
       NUTM=NEWUNIT(70)
+#if defined parallel_io
+      CNAME(1:6)='OUTTM_'
+      IF (MYNODE.LT.10 ) THEN
+        NLNGTH=7
+        WRITE(CNAME(7:NLNGTH),'(I1)')MYNODE
+      ELSE
+        NLNGTH=8
+        WRITE(CNAME(7:NLNGTH),'(I2)')MYNODE
+      ENDIF
+      OPEN(NUTM,FILE=CNAME(1:NLNGTH),FORM='UNFORMATTED')
+#else
       OPEN(NUTM,FILE='OUTTM',FORM='UNFORMATTED')
+#endif
 #endif
 #if defined agcm_river_routing
 C
@@ -1936,6 +1957,7 @@ C
       CALL CKDSW4
       CALL CKDLW4
       CALL DATCLDOP3
+      CALL AEROMX3DATA
 #if defined (pla)
 C
 C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
@@ -2552,12 +2574,12 @@ C
 C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
 C
 C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
-C     TIMELABEL         ! Timestamp to use in restart and output file (YYYYMMDD)
+C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
 C
 C
       MAXC=(LONSL+1)*NLAT
-      MONTH=(IYMDH-1000000*IYEAR)/10000
-      TIMELABEL = IYMDH/100
+      MONTH=IMDH/10000
+      IYMD = IYEAR*10000+IMDH/100
 C
 C     * READ CTEM AN FILE.
 C
@@ -2568,7 +2590,7 @@ C     * READ CTEM RESTART.
 C
       CALL RESTART_CTEM(+1, LUTS,
      1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, TIMELABEL, KHEM, GLL)
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
 C
 C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
 C
@@ -2650,14 +2672,24 @@ C
       !--- Define AGCM coordinates and grid cell area for use
       !--- in the coupler
       call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
-     1                        lonsl,nlat,pii,earth_radius)
+     1                        lonsl,nlat,real(pii,kind=8),earth_radius)
 
       !--- Coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
+#if defined use_canam_32bit
+      call coupler_atm_init(
+     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
+     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
+     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
+     4     real(maskpak,kind=8),real(rflndpak,kind=8),earth_radius,
+     5     lon_coord,lat_coord,gauss_wgt,cell_area,
+     6     with_biogeochem,with_agcm_river_routing)
+#else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
      1     kount,kfinal,delt,maskpak,rflndpak,earth_radius,
      2     lon_coord,lat_coord,gauss_wgt,cell_area,
      3     with_biogeochem,with_agcm_river_routing)
+#endif
 #endif
       DO ICOUNT = 1, 9999999
 C
@@ -2740,10 +2772,48 @@ C
       C11_PPM = GHG(4)
       C12_PPM = GHG(5)
 #endif
+
+      CALL CPU_TIME(SECM1)
+      IF(MYNODE.EQ.0)THEN
+        IF(ICOUNT.EQ.1)THEN
+          WRITE(6,6010) KOUNT,(SECM1-SECM0)
+        ELSE
+          WRITE(6,6011) KOUNT,(SECM1-SECM4)*1000.
+        ENDIF
+      ENDIF
+#if defined use_canam_32bit
+      GTPAL8=GTPAL
+      GCPAK8=GCPAK
+      SICPAK8=SICPAK
+      SICNPAK8=SICNPAK
+      SNOPAT8=SNOPAT(:,IOSIC)
+      RESPAK8=RESPAK
+      XSFXPAK8=XSFXPAK
+      CALL COUPLER_IN(
+     1 GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,XSFXPAK8,
+     2 int(NTRAC,kind=8),int(IJPAK,kind=8),int(LON1,kind=8),
+     3 int(ILAT,kind=8),int(NLAT,kind=8),int(NTLD,kind=8),
+     4 int(KOUNT,kind=8),
+     5 int(IGND,kind=8),int(ICAN,kind=8),int(ICANP1,kind=8),
+     6 int(ICTEM,kind=8),int(ICO2,kind=8))
+      GTPAL=GTPAL8
+      GCPAK=GCPAK8
+      SICPAK=SICPAK8
+      SICNPAK=SICNPAK8
+      SNOPAT(:,IOSIC)=SNOPAT8
+      RESPAK=RESPAK8
+      XSFXPAK=XSFXPAK8
+#else
       CALL COUPLER_IN(
      1 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),RESPAK,FCOOPAK,
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM)
+#endif
+C
+      CALL CPU_TIME(SECM2)
+      IF(MYNODE.EQ.0)THEN
+        WRITE(6,6012) KOUNT,(SECM2-SECM1)*1000.
+      ENDIF
 
       DO I=1,LONSL*ILAT
         XSFXPAK(I,ICO2)=0.
@@ -4221,7 +4291,8 @@ C     * ACCUMULATED FIELDS AT END OF A DAY IN "YYMMDD24"
 C     * FORMAT IF RUNNING WITH "ISAVDTS".
 C     * THIS IS ALSO USED GENERALLY FOR CTEM OUTPUT AND RESTART DATA.
 C
-      IYMDHO=IYMDH
+      IYEARO=IYEAR
+      IMDHO=IMDH
       CALL GCMTYM2X(IDAY,KOUNT,NDAYS,NSECS,KFINAL,KTOTAL,
      1              DELT,INCD,LDAY,SEC2)
 C
@@ -4477,17 +4548,48 @@ C
         ENDIF
       ENDDO
 C
+      CALL CPU_TIME(SECM3)
+      IF(MYNODE.EQ.0)THEN
+        WRITE(6,6013) KOUNT,(SECM3-SECM2)*1000.
+      ENDIF
+#if defined use_canam_32bit
+      CALL COUPLER_OUT(
+     1 real(UFSPAL,kind=8),real(VFSPAL,kind=8),real(ufsopal,kind=8),
+     + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
+     2 real(OBEGPAL,kind=8),real(OBWGPAL,kind=8),real(ROFOPAL,kind=8),
+     + real(RIVOGRD,kind=8),
+     3 real(GTPAL,kind=8),real(GCPAK,kind=8),real(SICPAK,kind=8),
+     + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
+     + real(OFSGPAL,kind=8),
+     4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
+     + real(SWAPAL,kind=8),real(XSRFPAL,kind=8),real(SLIMPAL,kind=8),
+     X real(SLIMPlw,kind=8),real(SLIMPsh,kind=8),real(SLIMPlh,kind=8),
+     + real(GTPAX(:,IOSIC),kind=8),
+     5 real(HSEAPAL,kind=8),real(BEGOPAL,kind=8),real(BEGIPAL,kind=8),
+     + real(RAINSPAL,kind=8),real(SNOWSPAL,kind=8),real(BWGOPAL,kind=8),
+     + real(BWGIPAL,kind=8),
+     6 int(NTRAC,kind=8),int(IJPAK,kind=8),
+     + int(LON1,kind=8),int(ILAT,kind=8),int(nlat,kind=8),mynode,
+     7 int(LUIA,kind=8),int(KHEM,kind=8),int(NPGG,kind=8),
+     + int(K,kind=8),int(NGLL,kind=8),
+     8 int(NTLD,kind=8),int(IGND,kind=8),int(ICTEM,kind=8),
+     + int(ICO2,kind=8))
+#else
       CALL COUPLER_OUT(
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
      2 OBEGPAL,OBWGPAL,ROFOPAL,RIVOGRD,
      3 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
      4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
-     X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX,
+     X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX(1,IOSIC),
      5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,
      6 NTRAC,IJPAK,LON1,ILAT,nlat,mynode,
      7 LUIA,KHEM,NPGG,K,NGLL,
      8 NTLD,IGND,ICTEM,ICO2)
-
+#endif
+      CALL CPU_TIME(SECM4)
+      IF(MYNODE.EQ.0)THEN
+        WRITE(6,6014) KOUNT,(SECM4-SECM3)*1000
+      ENDIF
 C
 C     ***** DO WE REALLY NEED TO DO THE FOLLOWING? TEST? ******
 C
@@ -4557,7 +4659,7 @@ C     * WRITE OUT CTEM RESTART.
 C
       CALL RESTART_CTEM(-1, NUTS,
      1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, TIMELABEL, KHEM, GLL)
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
 #endif
 
 C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
@@ -4639,12 +4741,18 @@ C
           CLOSE (NUPR)
           CLOSE (NUTD)
           CLOSE (NUINV)
+          CLOSE (NUTM)
         ENDIF
 %ENDIF
       CALL XIT ('GCM', 0)
 C-----------------------------------------------------------------------
 
  6005 FORMAT ('NTRAC,NTRACA = ',2I5)
+ 6010 FORMAT(' ---KOUNT =',I9,' START->COUPLER_IN  SEC= ',F12.4)
+ 6011 FORMAT(' ---KOUNT =',I9,' COUPLER_OUT->IN   MSEC= ',F12.4)
+ 6012 FORMAT(' ---KOUNT =',I9,' IN COUPLER_IN     MSEC= ',F12.4)
+ 6013 FORMAT(' ---KOUNT =',I9,' COUPLER_IN->OUT   MSEC= ',F12.4)
+ 6014 FORMAT(' ---KOUNT =',I9,' IN COUPLER_OUT    MSEC= ',F12.4)
  6015 FORMAT (' LA,LR,LM,KTR,LRLMT=',5I6)
  6020 FORMAT (' TIM.FILT.(Z,D,T,PS,ES,X)=',1P,6E12.3)
  6021 FORMAT (' HOR.DIFU.(Z,D,T,ES,X)=',1P,5E12.3,' S CRIT=',E12.3)

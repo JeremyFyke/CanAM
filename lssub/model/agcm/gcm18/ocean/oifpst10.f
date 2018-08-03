@@ -4,6 +4,8 @@
      3                    TISL,DENS,FFLXT,SNOFAC,
      4                    DELT,ILG,IS,IF)
 C.......................................................................
+C     * AUG 02/18 - M.LAZARE.    SNOLIM lowered from effective 1200. 
+C     *                          down to 300.
 C     * APR 12/16 - M.LAZARE.    NEW VERSION FOR GCM19+:
 C     *                          - ELIMINATE "SICMIN" USE (BUG, LOWER
 C     *                            BOUND SHOULD BE ZERO!).
@@ -144,7 +146,7 @@ C
       COMMON /PARAM5/CONI,DENI,XXX,DFSIC,CONF 
 C-------------------------------------------------------------------
 C
-      SNOLIM=(DENI-275.)/0.54
+      SNOLIM=300.
       DO 100 I=IS,IF
         IF(GC(I).GT.0.5)                        THEN
 C
@@ -174,11 +176,13 @@ C
             WTRG(I)=WTRG(I)+(SNO(I)-SNOLIM)/DELT
             WTRS(I)=WTRS(I)-(SNO(I)-SNOLIM)/DELT
           ENDIF
-          IF(SNO(I).GT.SNOMAX) THEN 
-            DENS(I)=0.54*SNO(I)/LOG(1.+0.54*SNO(I)/275.)
-          ELSE 
-            DENS(I)=275. 
-          ENDIF
+!          IF(SNO(I).GT.SNOMAX) THEN 
+!            DENS(I)=0.54*SNO(I)/LOG(1.+0.54*SNO(I)/275.)
+!          ELSE 
+!            DENS(I)=275. 
+!          ENDIF
+! Set density of snow to 330 kg/m^3 to match that in LIM2...
+          DENS(I) = 330.0
           CONS=2.805E-6*DENS(I)**2
           CSNOW(I)=CONS      
           RCON=CONI/CONS 

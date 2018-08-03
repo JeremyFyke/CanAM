@@ -17,6 +17,7 @@ $CSN$9   INDXNA,   TNAP,   TNAM,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * May 04/2018 - S.Kharin.    - Replace PUTSPN with PUTSPNR (re-ordered spectral fields)
 C     * Apr 19/2018 - M.Lazare.    - Add ECO2 arrays (current and target).
 C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
 C     * Aug 12/2017 - M.Lazare.    - Add FNPAT.
@@ -290,7 +291,7 @@ C
 C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
 C     * IN AMIP-LIKE RUNS.
 
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS 
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 c
@@ -1223,6 +1224,29 @@ C         *************************************************************
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
+
+          !--- Read the label at the current file pointer then reposition
+          !--- the pointer at the start of this label
+          CALL FBUFFIN (-LU,JBUF,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=JBUF(3)
+            GO TO 500
+          ENDIF
+          BACKSPACE (LU)
+
+           IF (JBUF(3).NE.NC4TO8("CLDA")) THEN
+             !--- If CLDA missing, set to CLDT
+              CLDAPAL(:) = CLDTPAL(:)
+           ELSE
+
+              IBUF(3) = NC4TO8("CLDA")
+              CALL RPKPHS4(LU,CLDAPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                     GLL, OK)
+              IF (.NOT.OK )  THEN
+                 IBUFBAD=IBUF(3)
+                 GO TO 500
+              ENDIF
+           END IF
 
           IBUF(3) = NC4TO8("  GC")
           CALL RPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -4648,7 +4672,7 @@ C
           IBUF(4) = 3
           IBUF(5) = 2
           F(1)= REAL(IYEAR)
-          F(2)= REAL(IYMDH)
+          F(2)= REAL(IMDH)
           CALL PUTFLD2(LU,F,IBUF,MX)
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
@@ -4677,7 +4701,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   P")
              IBUF(4)=LS(L)
-             CALL PUTSPN(LU,P(1,L),LA,
+             CALL PUTSPNR(LU,P(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4685,7 +4709,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   C")
              IBUF(4)=LS(L)
-             CALL PUTSPN(LU,C(1,L),LA,
+             CALL PUTSPNR(LU,C(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4693,7 +4717,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8("   T")
              IBUF(4)=LH(L)
-             CALL PUTSPN(LU,T(1,L),LA,
+             CALL PUTSPNR(LU,T(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4701,7 +4725,7 @@ C
           DO L=1,LEVS
              IBUF(3)=NC4TO8("  ES")
              IBUF(4)=LH(L+MSG)
-             CALL PUTSPN(LU,ES(1,L),LA,
+             CALL PUTSPNR(LU,ES(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4709,7 +4733,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8(" PMA")
              IBUF(4)=LS(L)
-             CALL PUTSPN(LU,PM(1,L),LA,
+             CALL PUTSPNR(LU,PM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4717,7 +4741,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8(" CMA")
              IBUF(4)=LS(L)
-             CALL PUTSPN(LU,CM(1,L),LA,
+             CALL PUTSPNR(LU,CM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4725,7 +4749,7 @@ C
           DO L=1,ILEV
              IBUF(3)=NC4TO8(" TMA")
              IBUF(4)=LH(L)
-             CALL PUTSPN(LU,TM(1,L),LA,
+             CALL PUTSPNR(LU,TM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
@@ -4733,26 +4757,26 @@ C
           DO L=1,LEVS
              IBUF(3)=NC4TO8("ESMA")
              IBUF(4)=LH(L+MSG)
-             CALL PUTSPN(LU,ESM(1,L),LA,
+             CALL PUTSPNR(LU,ESM(1,L),LA,
      1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                   IBUF,IP0F,IPIOS,OK)
           ENDDO
 C
           IBUF(3)=NC4TO8("  PS")
           IBUF(4)=1
-          CALL PUTSPN(LU,PS,LA,
+          CALL PUTSPNR(LU,PS,LA,
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
           IBUF(3)=NC4TO8(" PSM")
           IBUF(4)=1
-          CALL PUTSPN(LU,PSM,LA,
+          CALL PUTSPNR(LU,PSM,LA,
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
           IBUF(3)=NC4TO8("PHIS")
           IBUF(4)=1
-          CALL PUTSPN(LU,PHIS,LA,
+          CALL PUTSPNR(LU,PHIS,LA,
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
@@ -4763,7 +4787,7 @@ $CSP$        CALL NAME2(NAM,'X0',N)
 $CSP$        IBUF(3)=NAM
 $CSP$        DO L=1,ILEV
 $CSP$          IBUF(4)=LH(L)
-$CSP$          CALL PUTSPN(LU,TRAC(1,L,NA),LA,
+$CSP$          CALL PUTSPNR(LU,TRAC(1,L,NA),LA,
 $CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
 $CSP$2                     IBUF,IP0F,IPIOS,OK)
 $CSP$        ENDDO
@@ -4775,7 +4799,7 @@ $CSP$        CALL NAME2(NAM,'XM',N)
 $CSP$        IBUF(3)=NAM
 $CSP$        DO L=1,ILEV
 $CSP$          IBUF(4)=LH(L)
-$CSP$          CALL PUTSPN(LU,TRACM(1,L,NA),LA,
+$CSP$          CALL PUTSPNR(LU,TRACM(1,L,NA),LA,
 $CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
 $CSP$2                     IBUF,IP0F,IPIOS,OK)
 $CSP$        ENDDO
@@ -5146,6 +5170,9 @@ C         *************************************************************
 
           IBUF(3) = NC4TO8("CLDO")
           CALL WPKPHS4(LU,CLDOPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("CLDA")
+          CALL WPKPHS4(LU,CLDAPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("  GC")
           CALL WPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

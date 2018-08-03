@@ -14,6 +14,7 @@ C
 C           CANADIAN TERRESTRIAL ECOSYSTEM MODEL (CTEM) V1.1
 C                       LAND USE CHANGE SUBROUTINE 
 C
+C     SK: MAY  2018 - REVISE TOLERANCES FOR 32-BIT VERSION.
 C     03  FEB. 2017 - ABORT CONDITION IN LOOP 100 CHANGED FROM ZERO TO
 C                     1.E-5 LIKE OTHER CASES.
 C     02  JAN. 2004 - THIS SUBROUTINE DEALS WITH THE CHANGES IN THE LAND
@@ -92,7 +93,8 @@ C
      2            BMASTHRS(2),     GRCLAREA(ILG),   COMBUSTC(ILG,ICC), 
      3        PAPERC(ILG,ICC), FURNTURC(ILG,ICC),   INCRLITR(ILG,ICC),
      4      INCRSOLC(ILG,ICC),          TOLRNCE1,            TOLRNCE2,
-     5          CHOPEDBM(ILG),           KM2TOM2
+     5          CHOPEDBM(ILG),           KM2TOM2,                DIFF,
+     6                   SUM1,              SUM2,                RDIF
 C
       REAL          REDUBMAS1,              TERM,       BAREFRAC(ILG),  
      1          GRSUMCOM(ILG),     GRSUMPAP(ILG),       GRSUMFUR(ILG),
@@ -123,8 +125,8 @@ C     A SHRUBLAND, OR A BUSH KG C/M2
 C
       DATA ZERO/1.0E-20/
 C
-      DATA TOLRNCE1/0.50/  ! KG C, TOLERANCE OF TOTAL C BALANCE 
-      DATA TOLRNCE2/0.005/ ! KG C/M2, TOLERANCE FOR TOTAL C DENSITY
+      DATA TOLRNCE1/1.0E-06/    ! 32-BIT FRACTION SUM TOLERANCE
+      DATA TOLRNCE2/1.0E-03/    ! 32-BIT RELATIVE TOLERANCE OF C BALANCE
 C
       DATA KM2TOM2/1.0E+06/ ! CHANGES FROM KM2 TO M2
 C     ---------------------------------------------------------------
@@ -138,11 +140,14 @@ C     CHECK IF FRACTIONS OF DEFORESTED BIOMASS THAT IS COMBUSTED, AND
 C     TURNED INTO PAPER AND FURNITIRE ADD TO 1.0
 C
       DO 100 K = 1, 3
-        IF( ABS(COMBUST(K)+PAPER(K)+FURNITURE(K)-1.0).GE.1.E-5 ) THEN
+        SUM1=COMBUST(K)+PAPER(K)+FURNITURE(K)
+        IF( ABS(SUM1-1.0).GT.TOLRNCE1 )THEN
            WRITE(6,*)'COMBUST + PAPER + FURNITURE DO NOT ADD TO 1.0'
            WRITE(6,*)'COMBUST(',K,')=',COMBUST(K)
            WRITE(6,*)'PAPER(',K,')=',PAPER(K)
            WRITE(6,*)'FURNITURE(',K,')=',FURNITURE(K)
+           WRITE(6,*)'SUM(',K,')=',SUM1
+           WRITE(6,*)'DIFF(',K,')=',ABS(SUM1-1.0)
            CALL XIT('LUC',-3)
         ENDIF
 100   CONTINUE
@@ -157,22 +162,26 @@ C
           FCANCMX(I,J)=PFCANCMX(I,J)+(REAL(IDAY)*DELFRAC(I,J)) !  CURRENT DAY
           FCANCMY(I,J)=PFCANCMX(I,J)+(REAL(IDAY-1)*DELFRAC(I,J)) ! PREVIOUS DAY
 C
-          IF( FCANCMX(I,J).LT.0.0.AND.ABS(FCANCMX(I,J)).LT.1.0E-05)THEN
-            FCANCMX(I,J)=0.0
-          ELSE IF( FCANCMX(I,J).LT.0.0.AND.
-     &    ABS(FCANCMX(I,J)).GE.1.0E-05)THEN
-            WRITE(6,*)'FCANCMX(',I,',',J,')=',FCANCMX(I,J)
-            WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
-            CALL XIT('LUC',-4)
+          IF(FCANCMX(I,J).LT.0.0)THEN
+            IF(FCANCMX(I,J).GT.-TOLRNCE1)THEN
+C             ASSUME THIS IS ROUND-OFF
+              FCANCMX(I,J)=0.0
+            ELSE
+              WRITE(6,*)'FCANCMX(',I,',',J,')=',FCANCMX(I,J)
+              WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
+              CALL XIT('LUC',-4)
+            ENDIF
           ENDIF
 C
-          IF(FCANCMY(I,J).LT.0.0.AND.ABS(FCANCMY(I,J)).LT.1.0E-05)THEN    
-            FCANCMY(I,J)=0.0
-          ELSE IF( FCANCMY(I,J).LT.0.0.AND.
-     &    ABS(FCANCMY(I,J)).GE.1.0E-05)THEN
-            WRITE(6,*)'FCANCMY(',I,',',J,')=',FCANCMY(I,J)
-            WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
-            CALL XIT('LUC',-5)
+          IF(FCANCMY(I,J).LT.0.0)THEN
+            IF(FCANCMY(I,J).GT.-TOLRNCE1)THEN
+C             ASSUME THIS IS ROUND-OFF
+              FCANCMY(I,J)=0.0
+            ELSE
+              WRITE(6,*)'FCANCMY(',I,',',J,')=',FCANCMY(I,J)
+              WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
+              CALL XIT('LUC',-5)
+            ENDIF
           ENDIF
 
 111     CONTINUE
@@ -184,22 +193,26 @@ C                                   THEY ARE NOT -VE
           FCANCMX(I,J) = TODFRAC(I,J)   
           FCANCMY(I,J) = YESFRAC(I,J)   
 
-          IF( FCANCMX(I,J).LT.0.0.AND.ABS(FCANCMX(I,J)).LT.1.0E-05)THEN
-            FCANCMX(I,J)=0.0
-          ELSE IF( FCANCMX(I,J).LT.0.0.AND.
-     &    ABS(FCANCMX(I,J)).GE.1.0E-05)THEN
-            WRITE(6,*)'FCANCMX(',I,',',J,')=',FCANCMX(I,J)
-            WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
-            CALL XIT('LUC',-4)
+          IF( FCANCMX(I,J).LT.0.0)THEN
+            IF(FCANCMX(I,J).GT.-TOLRNCE2)THEN
+C             ASSUME THIS IS ROUND-OFF
+              FCANCMX(I,J)=0.0
+            ELSE
+              WRITE(6,*)'FCANCMX(',I,',',J,')=',FCANCMX(I,J)
+              WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
+              CALL XIT('LUC',-6)
+            ENDIF
           ENDIF
 C
-          IF(FCANCMY(I,J).LT.0.0.AND.ABS(FCANCMY(I,J)).LT.1.0E-05)THEN
-            FCANCMY(I,J)=0.0
-          ELSE IF( FCANCMY(I,J).LT.0.0.AND.
-     &    ABS(FCANCMY(I,J)).GE.1.0E-05)THEN
-            WRITE(6,*)'FCANCMY(',I,',',J,')=',FCANCMY(I,J)
-            WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
-            CALL XIT('LUC',-5)
+          IF(FCANCMY(I,J).LT.0.0)THEN
+            IF(FCANCMY(I,J).GT.-TOLRNCE2)THEN
+C             ASSUME THIS IS ROUND-OFF
+              FCANCMY(I,J)=0.0
+            ELSE
+              WRITE(6,*)'FCANCMY(',I,',',J,')=',FCANCMY(I,J)
+              WRITE(6,*)'FRACTIONAL COVERAGE CANNOT BE NEGATIVE'
+              CALL XIT('LUC',-7)
+            ENDIF
           ENDIF
 
 116     CONTINUE
@@ -207,7 +220,7 @@ C
       ELSE 
        WRITE(6,*)'INTERPOL MUST BE 0 OR 1'
        WRITE(6,*)'INTERPOL  = ',INTERPOL
-       CALL XIT('LUC',-6)
+       CALL XIT('LUC',-8)
       ENDIF
 C
 C     CHECK IF THIS YEAR'S FRACTIONAL COVERAGES HAVE CHANGED OR NOT
@@ -360,20 +373,26 @@ C
 C     BARE FRACTIONS CANNOT BE NEGATIVE
 C
       DO 440 I = IL1, IL2
-        IF( PBAREFRA(I).LT.0.0.AND.ABS(PBAREFRA(I)).LT.1.0E-05 )THEN
-          PBAREFRA(I)=0.0
-        ELSE IF(PBAREFRA(I).LT.0.0.AND.ABS(PBAREFRA(I)).GE.1.0E-05 )THEN
-          WRITE(6,*)'BARE FRACTIONS CANNOT BE NEGATIVE'
-          WRITE(6,*)'PREV. BARE FRACTION(',I,')  =',PBAREFRA(I)
-          CALL XIT('LUC',-7)
+        IF( PBAREFRA(I).LT.0.0)THEN
+          IF(PBAREFRA(I).GT.-TOLRNCE1 )THEN
+C           ASSUME THIS IS ROUND-OFF
+            PBAREFRA(I)=0.0
+          ELSE
+            WRITE(6,*)'BARE FRACTIONS CANNOT BE NEGATIVE'
+            WRITE(6,*)'PREV. BARE FRACTION(',I,')  =',PBAREFRA(I)
+            CALL XIT('LUC',-9)
+         ENDIF
         ENDIF
 C
-        IF( BAREFRAC(I).LT.0.0.AND.ABS(BAREFRAC(I)).LT.1.0E-05 )THEN
-          BAREFRAC(I)=0.0
-        ELSE IF(BAREFRAC(I).LT.0.0.AND.ABS(BAREFRAC(I)).GE.1.0E-05 )THEN
-          WRITE(6,*)'BARE FRACTIONS CANNOT BE NEGATIVE'
-          WRITE(6,*)'BARE FRACTION(',I,')  =',BAREFRAC(I)
-          CALL XIT('LUC',-8)
+        IF( BAREFRAC(I).LT.0.0)THEN
+          IF(BAREFRAC(I).GT.-TOLRNCE1 )THEN
+C           ASSUME THIS IS ROUND-OFF
+            BAREFRAC(I)=0.0
+          ELSE
+            WRITE(6,*)'BARE FRACTIONS CANNOT BE NEGATIVE'
+            WRITE(6,*)'BARE FRACTION(',I,')  =',BAREFRAC(I)
+            CALL XIT('LUC',-10)
+          ENDIF
         ENDIF
 440   CONTINUE
 C
@@ -413,7 +432,7 @@ C
           IF(TREATIND(I,J).EQ.0)THEN
             WRITE(6,*)'TREATMENT INDEX ZERO FOR GRID CELL ',I,' AND PFT 
      &',J
-            CALL XIT('LUC',-9)
+            CALL XIT('LUC',-11)
           ENDIF
 531     CONTINUE
 530   CONTINUE
@@ -502,7 +521,7 @@ C
                 WRITE(6,*)'FCANCMY-FCANCMX = ',
      &                     FCANCMY(I,M)-FCANCMX(I,M)
                 WRITE(6,*)'GRID CELL = ',I,' PFT = ',M
-                CALL XIT('LUC',-10)
+                CALL XIT('LUC',-12)
               ENDIF
 C
 C             ROOTMASS NEEDS TO BE CHOPPED AS WELL AND ALL OF IT GOES TO
@@ -570,8 +589,10 @@ C     CALCULATE IF THE CHOPPED OFF BIOMASS EQUALS THE SUM OF GRSUMCOM(I),
 C     GRSUMPAP(I) & GRSUMFUR(I)
 C
       DO 632 I = IL1, IL2
-       IF( ABS(CHOPEDBM(I)-GRSUMCOM(I)-GRSUMPAP(I)-GRSUMFUR(I)).GT.
-     &     TOLRNCE1 ) THEN
+       SUM1=GRSUMCOM(I)+GRSUMPAP(I)+GRSUMFUR(I)
+       DIFF=ABS(CHOPEDBM(I)-SUM1)
+       RDIF=DIFF/CHOPEDBM(I) ! RELATIVE ACCURACY
+       IF(RDIF .GT. TOLRNCE2 ) THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'CHOPPED BIOMASS DOES NOT EQUALS SUM OF TOTAL'   
            WRITE(6,*)'LUC RELATED EMISSIONS'
@@ -580,8 +601,10 @@ C
            WRITE(6,*)'GRSUMPAP(I) = ',GRSUMPAP(I)
            WRITE(6,*)'GRSUMFUR(I) = ',GRSUMFUR(I)
            WRITE(6,*)'SUM OF GRSUMCOM, GRSUMPAP, GRSUMFUR(I) = ',
-     &       GRSUMCOM(I)+GRSUMPAP(I)+GRSUMFUR(I) 
-           CALL XIT('LUC',-11)
+     &       SUM1
+           WRITE(6,*)'ABS. DIFF. = ',DIFF
+           WRITE(6,*)'REL. DIFF. = ',RDIF
+           CALL XIT('LUC',-13)
        ENDIF
 632   CONTINUE     
 C
@@ -674,15 +697,20 @@ C     TOTAL LITTER MASS (BEFORE + INPUT FROM CHOPPED OFF BIOMASS)
 C     AND AFTER MUST BE SAME
 C
       DO 722 I = IL1, IL2
-        IF( ABS(TOTDMAS1(I)+GRSUMPAP(I)-NTOTDMS1(I)).GT.TOLRNCE1 )THEN   
+        SUM1=TOTDMAS1(I)+GRSUMPAP(I)
+        DIFF=ABS(SUM1-NTOTDMS1(I))
+        RDIF=DIFF/NTOTDMS1(I) ! RELATIVE ACCURACY
+        IF( RDIF.GT.TOLRNCE2 )THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'TOTAL LITTER CARBON DOES NOT BALANCE AFTER LUC'
            WRITE(6,*)'TOTDMAS1(I) = ',TOTDMAS1(I)
            WRITE(6,*)'GRSUMPAP(I) = ',GRSUMPAP(I)
-           WRITE(6,*)'TOTDMAS1(I) + GRSUMPAP(I) = ',
-     &                TOTDMAS1(I) + GRSUMPAP(I)
+           WRITE(6,*)'TOTDMAS1(I) + GRSUMPAP(I) = ',SUM1
            WRITE(6,*)'NTOTDMS1(I) = ',NTOTDMS1(I)
-           CALL XIT('LUC',-12)
+           WRITE(6,*)'ABS. DIFF. = ',DIFF
+           WRITE(6,*)'REL. DIFF. = ',RDIF
+           WRITE(6,*)'TOLRNCE2 = ',TOLRNCE2
+           CALL XIT('LUC',-14)
         ENDIF
 722   CONTINUE
 C
@@ -690,13 +718,20 @@ C     FOR CONSERVATION TOTCMASS(I) MUST BE EQUAL TO NTOTCMAS(I) PLUS
 C     COMBUSTION CARBON LOSSES
 C
       DO 730 I = IL1, IL2
-        IF( ABS(TOTCMASS(I)-NTOTCMAS(I)-GRSUMCOM(I)).GT.TOLRNCE1)THEN
+        SUM1=NTOTCMAS(I)+GRSUMCOM(I)
+        DIFF=ABS(TOTCMASS(I)-SUM1)
+        RDIF=DIFF/TOTCMASS(I) ! RELATIVE ACCURACY
+        IF( RDIF.GT.TOLRNCE2)THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'TOTAL CARBON DOES NOT BALANCE AFTER LUC'
            WRITE(6,*)'TOTCMASS(I) = ',TOTCMASS(I)
            WRITE(6,*)'NTOTCMAS(I) = ',NTOTCMAS(I)
            WRITE(6,*)'GRSUMCOM(I) = ',GRSUMCOM(I)
-           CALL XIT('LUC',-13)
+           WRITE(6,*)'NTOTCMAS(I) + GRSUMCOM(I) = ',SUM1
+           WRITE(6,*)'ABS. DIFF. = ',DIFF
+           WRITE(6,*)'REL. DIFF. = ',RDIF
+           WRITE(6,*)'TOLRNCE2 = ',TOLRNCE2
+           CALL XIT('LUC',-15)
         ENDIF
 730   CONTINUE
 C
@@ -721,9 +756,11 @@ C     JUST LIKE TOTAL AMOUNT OF CARBON MUST BALANCE, THE GRID AVERAGRED
 C     DENSITIES MUST ALSO BALANCE
 C
       DO 780 I = IL1, IL2
-       IF( ABS(PVGBIOMS(I)+PGAVLTMS(I)+PGAVSCMS(I)-
-     &         VGBIOMAS(I)-GAVGLTMS(I)-GAVGSCMS(I)-
-     &         GRDENCOM(I)).GT.TOLRNCE2 ) THEN
+       SUM1=PVGBIOMS(I)+PGAVLTMS(I)+PGAVSCMS(I)
+       SUM2=VGBIOMAS(I)+GAVGLTMS(I)+GAVGSCMS(I)+GRDENCOM(I)
+       DIFF=ABS(SUM1-SUM2)
+       RDIF=DIFF/SUM1 ! RELATIVE ACCURACY
+       IF( RDIF .GT.TOLRNCE2 ) THEN
            WRITE(6,*)'IDAY = ',IDAY
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'PBAREFRA(I) = ',PBAREFRA(I)
@@ -738,14 +775,12 @@ C
            WRITE(6,*)'GAVGLTMS(I) = ',GAVGLTMS(I)
            WRITE(6,*)'GAVGSCMS(I) = ',GAVGSCMS(I)
            WRITE(6,*)'GRDENCOM(I) = ',GRDENCOM(I)
-           WRITE(6,*)'PVGBIOMS + PGAVLTMS + PGAVSCMS = ',
-     &              (PVGBIOMS(I)+PGAVLTMS(I)+PGAVSCMS(I))
-           WRITE(6,*)'VGBIOMAS + GAVGLTMS + GAVGSCMS + GRDENCOM = ',
-     &    (VGBIOMAS(I)+GAVGLTMS(I)+GAVGSCMS(I)+ GRDENCOM(I))
-         WRITE(6,*)'DIFF = ',ABS((PVGBIOMS(I)+PGAVLTMS(I)+PGAVSCMS(I))
-     &     -(VGBIOMAS(I)+GAVGLTMS(I)+GAVGSCMS(I)+ GRDENCOM(I)))
+           WRITE(6,*)'PVGBIOMS + PGAVLTMS + PGAVSCMS = ',SUM1
+           WRITE(6,*)'VGBIOMAS + GAVGLTMS + GAVGSCMS + GRDENCOM = ',SUM2
+           WRITE(6,*)'ABS. DIFF. = ',DIFF
+           WRITE(6,*)'REL. DIFF. = ',RDIF
            WRITE(6,*)'TOLRNCE2 = ',TOLRNCE2
-           CALL XIT('LUC',-14)
+           CALL XIT('LUC',-16)
        ENDIF
 780   CONTINUE
 C

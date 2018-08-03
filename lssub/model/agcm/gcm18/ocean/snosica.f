@@ -4,6 +4,9 @@
      3                   RHON,GT,REFSN,BCSN,
      4                   ILG,IS,IF,NBS,ISNOALB)
 C
+C     * APR 22/18 - M.Lazare. Replace fractional snow coverage
+C     *                       by that from CLASSA (ie linear based
+C     *                       on depth, instead of sqrt based on SWE).
 C     * APR 30/18 - M.Lazare. Remove unused {ACOEF,BCOEF}. Calculation
 C     *                       now in OCNALB.
 C     * DEC 01/14 - M.Lazare. New version for gcm18+:
@@ -53,9 +56,9 @@ C
       COMMON /PARAM5/ CONI,DENI,SICMIN,DFSIC,CONF
 C
 C     * MELT POND ALBEDOES FOR 4 SPECTRAL BANDS (BASED ON
-C     * EBERT AND CURRY (1993), ASSUMING MELT POND DEPTH OF 0.1M
+C     * EBERT AND CURRY (1993), ASSUMING MELT POND DEPTH OF 0.2M
 C
-      DATA ALBP1,ALBP2,ALBP3,ALBP4 /0.43, 0.07, 0.05, 0.03/
+      DATA ALBP1,ALBP2,ALBP3,ALBP4 /0.27, 0.05, 0.05, 0.03/
       DATA PUDDLE_MAX  / 0.25   /
 C-----------------------------------------------------------------------
 C     * CHECK THAT THE ASSUMED BAND STRUCTURE, CURRENTLY 4 BANDS, 
@@ -130,7 +133,17 @@ C
 C
 C       * FRACTIONAL SNOW COVERAGE.
 C
-        SNOFAC(I)=MIN(1.,SQRT(SNO(I)/SNOMAX))
+        ZSNOLIM=0.10
+        IF(SNO(I).GT.0.0) THEN
+          ZSNOW=SNO(I)/RHON(I)
+          IF(ZSNOW.GE.(ZSNOLIM-0.00001)) THEN
+            SNOFAC(I)=1.0
+          ELSE
+            SNOFAC(I)=ZSNOW/ZSNOLIM
+          ENDIF
+        ELSE
+           SNOFAC(I)=0.0
+        ENDIF
 
         IF(GC(I).EQ.1.)                                           THEN
 C                                                                              

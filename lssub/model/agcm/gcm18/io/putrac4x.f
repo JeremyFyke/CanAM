@@ -23,7 +23,7 @@ C
       LOGICAL LSTR,OK
 
       COMMON /IPARIO/  IPIO
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS
+      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 C-------------------------------------------------------------------------
       IF(ITRAC.EQ.0 .OR. .NOT.LSTR)RETURN 
 C
@@ -33,7 +33,8 @@ C     * DETERMINE PROPER IBUF(2) TO USE FOR SAVED FIELDS, BASED ON
 C     * VALUE OF OPTION SWITCH "ISAVDTS".
 C
       IF(ISAVDTS.NE.0)                   THEN
-         IBUF2=IYMDH
+C        * IN 32-BIT, THIS ONLY WORKS UNTIL IYEAR=2147!
+         IBUF2=1000000*IYEAR + IMDH
       ELSE
          IBUF2=KOUNT
       ENDIF

@@ -2,7 +2,8 @@
      1                   MU,MD,SD,QD,QL,DQLDT,DSR,
      2                   DSUBCLD,MB,JT,MX,
      3                   DT,ILEV,ILG,IL1G,IL2G,CP,MSG             )                
-
+C
+C     * MAY 03/2018 - N.MCFARLANE. ADDED CODE TO PREVENT STATCLD CRASHES.
 C     * MAY 27/2006 - M.LAZARE.    NEW VERSION FOR GCM15F:
 C     *                            - NOW USES INTERNAL WORK ARRAYS
 C     *                              INSTEAD OF PASSED WORKSPACE.    
@@ -29,7 +30,7 @@ C
 C     * INTERNAL WORK FIELDS:                                                          
                  
       REAL  , DIMENSION(ILG,ILEV)  :: FACQ,FACS,DSDS,DQDQ
-      REAL  , DIMENSION(ILG)       :: RL 
+      REAL  , DIMENSION(ILG)       :: RL, ACOR
 C----------------------------------------------------------------------------  
       RNU=1.
       DO 20 K=MSG+1,ILEV                                                     
@@ -112,6 +113,31 @@ C
      2              +MD(IL,J)*( QHAT(IL,J)-QD(IL,J)) )          
         ENDIF                                                                
   300 CONTINUE      
+C
+C     * Rescale tendencies to protect against pathological cases where small
+C     * humidity values may be made negative because of undershooting negative
+C     * humidity tendencies. The same scaling must be applied to both humidity
+C     * and temperature tendencies to preserve conservation constraints
+C
+      DO 320 IL=IL1G,IL2G
+         ACOR (IL)=1.
+  320 CONTINUE
+C
+      DO 325 L=MSG+1,ILEV
+      DO 325 IL=IL1G,IL2G
+         QTEMP=Q(IL,L)+DT*DQDT(IL,L)
+         IF ( QTEMP.LT.0. ) THEN
+            ACORT=-Q(IL,L)/(DQDT(IL,L)*DT)
+            ACOR1=MAX(MIN(ACOR(IL),ACORT),0.)
+            ACOR(IL)=(3.-2.*ACOR1)*ACOR1**3
+         ENDIF
+  325 CONTINUE
+C
+      DO 330 L=MSG+1,ILEV
+      DO 330 IL=IL1G,IL2G
+         DSDT(IL,L)=DSDT(IL,L)*ACOR(IL)
+         DQDT(IL,L)=DQDT(IL,L)*ACOR(IL)
+  330 CONTINUE
 C                                                                             
       RETURN                                                                  
       END

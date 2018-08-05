@@ -4,6 +4,7 @@
      3                  CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,RHOMIX,
      4                  LSTAR,QSENS,QEVAP,LKICEH)
 C=======================================================================
+C     * MAY 30/18 - M.MACKAY.   REMOVE XIT,-1 CALL DUE TO CHANGE IN TSOLVL.
 C     * FEB 3/12  - M.MACKAY.   SUPPRESS BUOYANCY PRODUCTION UNDER ICE
 C     *
 C     * MAR 9/09  - M.MACKAY.   COMPUTE BFLX USING RHO INSTEAD OF RHO0 
@@ -91,7 +92,7 @@ C
      >         + (CQ2A(I)/CQ2B(I))*(EXP(-CQ2B(I)*DEPTH)-1.) 
      >         + (CQ3A(I)/CQ3B(I))*(EXP(-CQ3B(I)*DEPTH)-1.) )
        QTERM=QSTAR(I)+QH+QINT
-       IF (QTERM .LT. 0.)   CALL XIT('MIXLYR',-1)
+C      IF (QTERM .LT. 0.)   CALL XIT('MIXLYR',-1)
 
        BFLX(I)=0.5*DEPTH*(G*EXPW(I)/(SPHW*RHOMIX(I)))*
      >                    (-LTERM - QTERM)                    !m3/s3

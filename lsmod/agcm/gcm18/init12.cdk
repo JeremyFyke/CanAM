@@ -4,6 +4,8 @@ C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
 C     *                           - Moved accumulated fields from INIT12 to ZEROACC4.
+C     * May 12/2018 - M.Lazare.    Correct resetting of SAND to -3. so
+C     *                            that it is not being done over water.
 C     * Aug 09/2017 - M.Lazare.    Major changes in initialization of tiled
 C     *                            fields.
 C     * Aug 07/2017 - M.Lazare.    New Git verison.
@@ -356,12 +358,14 @@ C        * and glaciers and set TG for glaciers.
 C
          DO M=1,NTLD
          DO L=1,IGND
+           SANDX=SANDPAT(I,M,L)
+           DEPTHX=ZBOT(L)-DELZ(L)+RLIM
            IF(SANDPAT(I,M,1).EQ.-4.) THEN
              SANDPAT(I,M,L)=-4.
              THLQPAT(I,M,L) = 0.
              THICPAT(I,M,L) = 1.
              TGPAT(I,M,L) = MIN(TGPAT(I,M,L),TZEROC)
-           ELSEIF(DPTHPAT(I,M).LT.(ZBOT(L)-DELZ(L)+RLIM)) THEN
+           ELSEIF(SANDX.NE.-3. AND. DPTHPAT(I,M).LT.DEPTHX) THEN
              SANDPAT(I,M,L)=-3.
              THLQPAT(I,M,L)=0.
              THICPAT(I,M,L)=0.

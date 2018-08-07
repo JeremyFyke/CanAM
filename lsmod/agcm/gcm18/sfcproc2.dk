@@ -104,6 +104,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -1565,7 +1566,7 @@ C
            PCSNGAT(K)=SPCPGAT(K)*RHSIGAT(K)                    
          ENDDO
 C
-         DRNGAT=0.005 
+         DRNGAT=0.1
 #if defined (agcm_ctem)
 C
 C        * PUT CTEM QUANTITIES INTO PROPER FORM (ALL LAND CELLS IN THE
@@ -1635,6 +1636,8 @@ C
         ENDDO
         ENDDO
       ENDIF
+c     write(6,*) 'jlat,nml,co2gat = ',jlat,nml,(co2gat(k),k=1,nml)
+c     call flush(6)
 C-----------------------------------------------------------------------
       IF(KOUNT.EQ.KSTART) THEN
 C

@@ -5,6 +5,7 @@ C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
+C     * Apr 19/2018 - M.Lazare.    - Add FCOO and ECO2.
 C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}.
 C     * Aug 10/2017 - M.Lazare.    Add lakes saving.
 C     * Aug 07/2017 - M.Lazare.    Initial Git verison. 
@@ -143,6 +144,12 @@ C
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3( SICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SIC")
      1                       ,1,GLL,WRKS)
+#if defined carbon
+#ifndef specified_co2
+         CALL PUTGGB3(ECO2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ECO2")
+     1                       ,1,GLL,WRKS)
+#endif
+#endif
          CALL PUTGGB3(FCOOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FCOO")
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(QFSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSL")

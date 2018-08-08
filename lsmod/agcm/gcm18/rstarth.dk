@@ -17,6 +17,7 @@
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * Aug 01/2018 - M.Lazare.      Remove unused {RES,GC}.
 C     * JUL 30/2018 - M.Lazare.      Removed non-transient aerosol emission cpp blocks.
 C     * JUL 27/2018 - M.Lazare.      Remove {COM,CSP,CSN} parmsub variables.
 C     * May 04/2018 - S.Kharin.    - Replace PUTSPN with PUTSPNR (re-ordered spectral fields)
@@ -1248,14 +1249,6 @@ C         *************************************************************
                  GO TO 500
               ENDIF
            END IF
-
-          IBUF(3) = NC4TO8("  GC")
-          CALL RPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
 
           IBUF(3) = NC4TO8(" TFX")
           CALL RPKPHS4(LU, TFXPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -2945,14 +2938,6 @@ c.........End of component fluxes for extra RF radiation calls
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
-
-           IBUF(3) = NC4TO8(" RES")
-           CALL RPKPHS4(LU, RESPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                  OK)
-           IF (.NOT.OK )  THEN
-             IBUFBAD=IBUF(3)
-             GO TO 500
-           ENDIF
 
           IBUF(3) = NC4TO8("PBLT")
           CALL RPKPHS4(LU,PBLTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -5003,9 +4988,6 @@ C         *************************************************************
           IBUF(3) = NC4TO8("CLDA")
           CALL WPKPHS4(LU,CLDAPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("  GC")
-          CALL WPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" TFX")
           CALL WPKPHS4(LU, TFXPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5752,9 +5734,6 @@ c...........surface values of radiative fluxes
 
           IBUF(3) = NC4TO8("PHIS")
           CALL WPKPHS4(LU,PHISPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8(" RES")
-          CALL WPKPHS4(LU, RESPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("PBLT")
           CALL WPKPHS4(LU,PBLTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

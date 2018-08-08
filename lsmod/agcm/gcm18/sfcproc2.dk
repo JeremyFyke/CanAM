@@ -8,7 +8,7 @@
      6              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
      7                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
      8                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT,
-     9               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
+     9               SICROW,  ZNROL,SICNROW,  GTROW,
      A              FLNDROW, FLKRROW, FLKUROW, FWATROW,
      B              LRINROW, LRIMROW, LUINROW, LUIMROW, 
      C              HLAKROW, LLAKROW, BLAKROW, 
@@ -104,6 +104,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -912,7 +913,7 @@ C
 C
 C     Input/Output: 
 C
-      REAL, DIMENSION(ILG) ::  SICROW, SICNROW, RESROW
+      REAL, DIMENSION(ILG) ::  SICROW, SICNROW
 C
 C     Internal:
 C

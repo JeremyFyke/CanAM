@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
 C     *                             sections.
@@ -3005,7 +3006,7 @@ C====================================================================
      5              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
      6                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
      7                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
-     8               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
+     8               SICROW,  ZNROL,SICNROW,  GTROW, 
      9              FLNDROW, FLKRROW, FLKUROW, FWATROW,
      A              LRINROW, LRIMROW, LUINROW, LUIMROW, 
      B              HLAKROW, LLAKROW, BLAKROW, 

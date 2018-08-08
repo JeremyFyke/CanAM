@@ -1,5 +1,5 @@
 %COMDECK SAVEACC6 
-C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
+C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
 C     *                             and BWG removed.
 C     * Mar 04/2018 - M.Lazare.   Remove unused IOCEAN=0 section.
@@ -187,8 +187,6 @@ C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.
 C
          K=KOUNT
          CALL PUTGGB3(TBASPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TBAS")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GCPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GC")
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(  GTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  GT")
      1                       ,1,GLL,WRKS)

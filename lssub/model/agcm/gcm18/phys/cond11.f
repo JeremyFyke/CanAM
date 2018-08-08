@@ -190,7 +190,6 @@ C  XROW(X,X,ILWC)    : CLOUD WATER (KG/KG)
 C  XROW(X,X,IIWC)    : CLOUD ICE   (KG/KG)                                    
 C  SHJ    : SIGMA LEVELS
 C
-C  GCROW   : LAND-SEA-MASK
 C  PRESSG  : SURFACE PRESSURE
 C  PCP   : STRATIFORM PRECIPITAION
 C                                                                        

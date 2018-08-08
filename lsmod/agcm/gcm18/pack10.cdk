@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
@@ -344,7 +345,6 @@ C
         FSVPAK (IOFF+I) = FSVROW (I)
         FSVPAL (IOFF+I) = FSVROL (I)
         GAMPAK (IOFF+I) = GAMROW (I)
-        GCPAK  (IOFF+I) = GCROW  (I)
         GICNPAK(IOFF+I) = GICNROW(I)
         GTAPAK (IOFF+I) = GTAROW (I)
         GTPAK  (IOFF+I) = GTROW  (I)
@@ -354,8 +354,6 @@ C
         HFSPAK (IOFF+I) = HFSROW (I)
         HSEAPAL(IOFF+I) = HSEAROL(I) 
         MASKPAK(IOFF+I) = MASKROW(I)
-        OBEGPAL(IOFF+I) = OBEGROL(I)
-        OBWGPAL(IOFF+I) = OBWGROL(I)
         OFSGPAL(IOFF+I) = OFSGROL(I)
         OLRPAK (IOFF+I) = OLRROW (I)
         OLRPAL (IOFF+I) = OLRROL (I)
@@ -383,7 +381,6 @@ C
         QTPHPAM(IOFF+I) = QTPHROM(I)
         QTPTPAM(IOFF+I) = QTPTROM(I)
         RAINSPAL(IOFF+I)= RAINSROL(I)
-        RESPAK (IOFF+I) = RESROW (I)
         SICNPAK(IOFF+I) = SICNROW(I)
         SICNPAL(IOFF+I) = SICNROL(I)
         SICNPAM(IOFF+I) = SICNROM(I)
@@ -401,7 +398,6 @@ C
         SRHPAK (IOFF+I) = SRHROW (I)
         SRHNPAK(IOFF+I) = SRHNROW(I)
         SRHXPAK(IOFF+I) = SRHXROW(I)
- 
         STMNPAK(IOFF+I) = STMNROW(I)
         STMXPAK(IOFF+I) = STMXROW(I)
         STPAK  (IOFF+I) = STROW  (I)
@@ -412,7 +408,6 @@ C
         SWXPAK (IOFF+I) = SWXROW (I)
         SWXUPAK(IOFF+I) = SWXUROW(I)
         SWXVPAK(IOFF+I) = SWXVROW(I)
- 
         TCVPAK (IOFF+I) = TCVROW (I)
         TFXPAK (IOFF+I) = TFXROW (I)
         UFSPAK (IOFF+I) = UFSROW (I)

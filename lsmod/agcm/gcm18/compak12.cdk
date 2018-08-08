@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
@@ -370,7 +371,6 @@ C
       COMMON /PAK/ FSSCBPAL(IP0J,NBS)
       COMMON /PAK/ FSSCBPAT(IP0J,IM,NBS)
       COMMON /PAK/ GAMPAK (IP0J)
-      COMMON /PAK/ GCPAK  (IP0J)
       COMMON /PAK/ GICNPAK(IP0J)
       COMMON /PAK/ GTAPAK (IP0J)
       COMMON /PAK/ GTPAK  (IP0J)
@@ -384,8 +384,6 @@ C
       COMMON /PAK/ ILSLPAK(IP0J)
       COMMON /PAK/ JLPAK  (IP0J)
       COMMON /PAK/ MASKPAK(IP0J)
-      COMMON /PAK/ OBEGPAL(IP0J)
-      COMMON /PAK/ OBWGPAL(IP0J)
       COMMON /PAK/ OFSGPAL(IP0J)
       COMMON /PAK/ OLRPAK (IP0J)
       COMMON /PAK/ OLRPAL (IP0J)
@@ -416,7 +414,6 @@ C
       COMMON /PAK/ QTPTPAM(IP0J)
       COMMON /PAK/ RADJPAK(IP0J)
       COMMON /PAK/ RAINSPAL(IP0J)
-      COMMON /PAK/ RESPAK (IP0J)
       COMMON /PAK/ SICNPAK(IP0J)
       COMMON /PAK/ SICNPAL(IP0J)
       COMMON /PAK/ SICNPAM(IP0J)

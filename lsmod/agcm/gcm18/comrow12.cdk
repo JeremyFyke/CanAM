@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
@@ -371,7 +372,6 @@ C
       COMMON /ROW/ FSSCBROL(ILG,NBS)
       COMMON /ROW/ FSSCBROT(ILG,IM,NBS)
       COMMON /ROW/ GAMROW  (ILG)
-      COMMON /ROW/ GCROW   (ILG)
       COMMON /ROW/ GICNROW (ILG)
       COMMON /ROW/ GTAROW  (ILG)
       COMMON /ROW/ GTROL   (ILG)
@@ -383,8 +383,6 @@ C
       COMMON /ROW/ HFSROW  (ILG)
       COMMON /ROW/ HSEAROL (ILG)
       COMMON /ROW/ MASKROW (ILG)
-      COMMON /ROW/ OBEGROL (ILG)
-      COMMON /ROW/ OBWGROL (ILG)
       COMMON /ROW/ OFSGROL (ILG)
       COMMON /ROW/ OLRROW  (ILG)
       COMMON /ROW/ OLRROL  (ILG)
@@ -414,7 +412,6 @@ C
       COMMON /ROW/ QTPHROM (ILG)
       COMMON /ROW/ QTPTROM (ILG)
       COMMON /ROW/ RAINSROL(ILG)
-      COMMON /ROW/ RESROW  (ILG)
       COMMON /ROW/ SICNROL (ILG)
       COMMON /ROW/ SICNROM (ILG)
       COMMON /ROW/ SICNROW (ILG)

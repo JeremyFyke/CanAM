@@ -1,4 +1,6 @@
 %COMDECK UNPACK10 
+C
+C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
@@ -334,7 +336,6 @@ C
         FSVROL (I) = FSVPAL (IOFF+I)
         FSVROW (I) = FSVPAK (IOFF+I)
         GAMROW (I) = GAMPAK (IOFF+I)
-        GCROW  (I) = GCPAK  (IOFF+I)
         GICNROW(I) = GICNPAK(IOFF+I)
         GTAROW (I) = GTAPAK (IOFF+I)
         GTROL  (I) = GTPAL  (IOFF+I)
@@ -344,8 +345,6 @@ C
         HFSROW (I) = HFSPAK (IOFF+I)
         HSEAROL(I) = HSEAPAL(IOFF+I)
         MASKROW(I) = MASKPAK(IOFF+I)
-        OBEGROL(I) = OBEGPAL(IOFF+I)
-        OBWGROL(I) = OBWGPAL(IOFF+I)
         OFSGROL(I) = OFSGPAL(IOFF+I)
         OLRROW (I) = OLRPAK (IOFF+I)
         OLRROL (I) = OLRPAL (IOFF+I)
@@ -357,12 +356,12 @@ C
         PCHFROW(I) = PCHFPAK(IOFF+I)
         PCPCROW(I) = PCPCPAK(IOFF+I)
         PCPROW (I) = PCPPAK (IOFF+I)
-         PCPSROW(I) = PCPSPAK(IOFF+I)
+        PCPSROW(I) = PCPSPAK(IOFF+I)
         PHISROW(I) = PHISPAK(IOFF+I)
         PLHFROW(I) = PLHFPAK(IOFF+I)
         PMSLROL(I) = PMSLPAL(IOFF+I)
         PSAROW (I) = PSAPAK (IOFF+I)
-         PSHFROW(I) = PSHFPAK(IOFF+I)
+        PSHFROW(I) = PSHFPAK(IOFF+I)
         PSIROW (I) = PSIPAK (IOFF+I)
         PWATROW(I) = PWATPAK(IOFF+I)
         PWATROM(I) = PWATPAM(IOFF+I)
@@ -374,7 +373,6 @@ C
         QTPFROM(I) = QTPFPAM(IOFF+I)
         QTPTROM(I) = QTPTPAM(IOFF+I)
         RAINSROL(I)= RAINSPAL(IOFF+I)
-        RESROW (I) = RESPAK (IOFF+I)
         SICNROL(I) = SICNPAL(IOFF+I)
         SICNROM(I) = SICNPAM(IOFF+I)
         SICNROW(I) = SICNPAK(IOFF+I)

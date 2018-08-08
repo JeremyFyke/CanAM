@@ -1,7 +1,9 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-C     * JUL 30/2018 - M.Lazare.     Remove non-transient cpp if blocks.
+C     * Aug 01/2018 - M.Lazare.     - Remove {OBEG,OBWG,RES,GC}.
+C     *                             - Remove "coupler_ghg" references.
+C     * Jul 30/2018 - M.Lazare.     Remove non-transient cpp if blocks.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
 C     *                             sections. 
 C     * Jul 27/2018 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
@@ -680,15 +682,6 @@ C     * PARALLELIZATION.
       REAL WRKS(1)
       REAL GLL(NGLL)
       INTEGER KFIRST(LM+1),KLAST(LM+1),NFIRST(LM+1)
-#if defined coupler_ghg
-C
-C     * NOTE!!! IF SIZE OF GHG GETS TO BE 10 OR LARGER, ONE
-C     * MUST REPLACE THE USE OF "D_MSG" IN THE MPI RECEIVE
-C     * (AGCM) AND THE SEND (CPL_DRIVER) WITH SOMETHING LIKE
-C     * "A_GHG" WITH SUITABLE SIZES)!!!
-C
-      REAL GHG(8)
-#endif
 #if defined (agcm_ctem)
 %CALL CTEM_TIME
 #endif
@@ -913,7 +906,7 @@ C
 C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
 C
       REAL*8, DIMENSION(IP0J) ::
-     +     GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8
+     +     GTPAL8,SICPAK8,SICNPAK8,SNOPAT8
       REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
 C======================================================================
 *CALL COMOPEN10
@@ -2165,9 +2158,7 @@ C
       REWIND NUTP
 #endif
 C
-#ifndef coupler_ghg
       call init_ghg_scenario2(interp_ghgts, mynode)
-#endif
       call init_aerosol_scenario(irefyra,mynode)
       call init_ozone_scenario(irefyro,mynode)
 C
@@ -2688,10 +2679,8 @@ C
       GTPAX=0.
       CALL PKZEROS2(BEGIPAL, IJPAK,   1)     
       CALL PKZEROS2(BEGOPAL, IJPAK,   1)
-      CALL PKZEROS2(OBEGPAL, IJPAK,   1)
       CALL PKZEROS2(BWGIPAL, IJPAK,   1)
       CALL PKZEROS2(BWGOPAL, IJPAK,   1)
-      CALL PKZEROS2(OBWGPAL, IJPAK,   1)
       CALL PKZEROS2( UFSPAL, IJPAK,   1)
       CALL PKZEROS2( VFSPAL, IJPAK,   1)
       CALL PKZEROS2(UFSIPAL,IJPAK,   1)
@@ -2719,23 +2708,6 @@ C
       ENDDO
 C
       MDAY=IDAY+NINT(DELT*FLOAT(KSTEPS)/86400.)
-#if defined coupler_ghg
-      !--- This will never be used
-      IF(MYNODE.EQ.0) THEN
-       call Recv_fld (GHG,  JBUF,   coupler, d_msg)
-      END IF
-C
-      IF (NNODE  > 1) THEN
-       CALL MPI_BCAST(GHG, 5_4, MY_REAL_TYPE, 0_4,
-     +                AGCM_COMMWRLD, ierr)
-      END IF
-C
-      CO2_PPM = GHG(1)
-      CH4_PPM = GHG(2)
-      N2O_PPM = GHG(3)
-      C11_PPM = GHG(4)
-      C12_PPM = GHG(5)
-#endif
 
       CALL CPU_TIME(SECM1)
       IF(MYNODE.EQ.0)THEN
@@ -2747,29 +2719,25 @@ C
       ENDIF
 #if defined use_canam_32bit
       GTPAL8=GTPAL
-      GCPAK8=GCPAK
       SICPAK8=SICPAK
       SICNPAK8=SICNPAK
       SNOPAT8=SNOPAT(:,IOSIC)
-      RESPAK8=RESPAK
       XSFXPAK8=XSFXPAK
       CALL COUPLER_IN(
-     1 GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,XSFXPAK8,
+     1 GTPAL8,SICPAK8,SICNPAK8,SNOPAT8,XSFXPAK8,
      2 int(NTRAC,kind=8),int(IJPAK,kind=8),int(LON1,kind=8),
      3 int(ILAT,kind=8),int(NLAT,kind=8),int(NTLD,kind=8),
      4 int(KOUNT,kind=8),
      5 int(IGND,kind=8),int(ICAN,kind=8),int(ICANP1,kind=8),
      6 int(ICTEM,kind=8),int(ICO2,kind=8))
       GTPAL=GTPAL8
-      GCPAK=GCPAK8
       SICPAK=SICPAK8
       SICNPAK=SICNPAK8
       SNOPAT(:,IOSIC)=SNOPAT8
-      RESPAK=RESPAK8
       XSFXPAK=XSFXPAK8
 #else
       CALL COUPLER_IN(
-     1 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),RESPAK,XSFXPAK,
+     1 GTPAL,SICPAK,SICNPAK,SNOPAT(1,IOSIC),XSFXPAK,
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM,ICO2)
 #endif
@@ -2824,15 +2792,6 @@ C         * GET NEW LDAY VALUE.
 C
           CALL GETLDAY(LDAY,IDAY)
       ENDIF
-C
-C     * NEW MDAY IS SET IN GETBNDX AND MUST NOT BE FURTHER MODIFIED!
-C
-C      IF (INCD.NE.0 .AND. IDAY.EQ.MDAY .AND. IOCEAN.EQ.0)
-C     1    CALL GETBNDX(  GTPAK,  GTPAL,  GTPAM, 
-C     2                  SICPAK, SICPAL, SICPAM, 
-C     3                 SICNPAK,SICNPAL,SICNPAM,
-C     4                 MASKPAK,LON1,NLAT,INCD,IDAY,MDAY,
-C     5                 KOUNT,NUGC,NUGT,NUSIC,GLL)
 
       IF (INCD.NE.0 .AND. IDAY.EQ.MDAYT)                    THEN
           CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
@@ -2957,7 +2916,6 @@ C
       CALL MONSAV(ISMON,IDAY,DELT)
       IF(.NOT. DOPHYS) LSDAY = .FALSE.
 C
-#ifndef coupler_ghg
       IF (INTERP_GHGTS .AND. (LSDAY .OR. KOUNT.LE.KSTART)) THEN
 
         !--- curr_time is years since 1850
@@ -2970,7 +2928,7 @@ C
         call interp_ghg_scenario2(curr_time, kount, mynode)
 
       ENDIF
-#endif
+
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
       !--- Interpolate intra-annual co2 range to current day and add
@@ -4387,20 +4345,14 @@ C
      1             NC4TO8("BEGI"),1,GLL,WRKS)
       CALL PUTGGB3(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BEGO"),1,GLL,WRKS)
-      CALL PUTGGB3(OBEGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("OBEG"),1,GLL,WRKS)
       CALL PUTGGB3(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BWGI"),1,GLL,WRKS)
       CALL PUTGGB3(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BWGO"),1,GLL,WRKS)
-      CALL PUTGGB3(OBWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("OBWG"),1,GLL,WRKS)
       CALL PUTGGB3(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" RFL"),1,GLL,WRKS)
       CALL PUTGGB3(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("RFOL"),1,GLL,WRKS)
-      CALL PUTGGB3( RESPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8(" RES"),1,GLL,WRKS) 
       CALL PUTGGB3(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("FSGI"),1,GLL,WRKS)
       CALL PUTGGB3(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
@@ -4450,18 +4402,6 @@ C
       endif
 #endif
 C
-      DO I=1,LONSL*ILAT
-        IF(MASKPAK(I).EQ.-1.) THEN
-          GCPAK(I)=-1.
-        ELSE
-          IF(SICNPAK(I).GE.0.15) THEN
-            GCPAK (I)=1.
-          ELSE
-            GCPAK (I)=0.
-          ENDIF
-        ENDIF
-      ENDDO
-C
       CALL CPU_TIME(SECM3)
       IF(MYNODE.EQ.0)THEN
         WRITE(6,6013) KOUNT,(SECM3-SECM2)*1000.
@@ -4470,9 +4410,9 @@ C
       CALL COUPLER_OUT(
      1 real(UFSPAL,kind=8),real(VFSPAL,kind=8),real(ufsopal,kind=8),
      + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
-     2 real(OBEGPAL,kind=8),real(OBWGPAL,kind=8),real(ROFOPAL,kind=8),
+     2 real(ROFOPAL,kind=8),
      + real(RIVOGRD,kind=8),
-     3 real(GTPAL,kind=8),real(GCPAK,kind=8),real(SICPAK,kind=8),
+     3 real(GTPAL,kind=8),real(SICPAK,kind=8),
      + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
      + real(OFSGPAL,kind=8),
      4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
@@ -4491,8 +4431,8 @@ C
 #else
       CALL COUPLER_OUT(
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
-     2 OBEGPAL,OBWGPAL,ROFOPAL,RIVOGRD,
-     3 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
+     2 ROFOPAL,RIVOGRD,
+     3 GTPAL,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
      4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
      X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX(1,IOSIC),
      5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,
@@ -4504,10 +4444,7 @@ C
       IF(MYNODE.EQ.0)THEN
         WRITE(6,6014) KOUNT,(SECM4-SECM3)*1000
       ENDIF
-C
-C     ***** DO WE REALLY NEED TO DO THE FOLLOWING? TEST? ******
-C
-      CALL PKZEROS2( RESPAK, IJPAK,   1)
+
       KSTARTC = KSTARTC + KSTEPS
       KTOTAL  = KTOTAL  + KSTEPS
 C

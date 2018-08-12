@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 11/2018 - M.Lazare.     MASKROW -> FLNDROW in calls to COSP and PAMDRIV.
 C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
@@ -2299,7 +2300,7 @@ C
      +                        PRESSG,    ! SURFACE PRESSURE ! 2D INPUT
      +                        CSZROW,    ! COSINE OF SOLAR ZENITH ANGLE
      +                        GTROW,     ! SURFACE TEMPERATURE
-     +                        MASKROW,   ! LAND,NO-LAND MASK
+     +                        FLNDROW,   ! LAND FRACTION
      +                        EMISROW,   ! SURFACE EMISSIVITY
      +                        RADJ,      ! LATITUDE IN RADIANS
      +                        DLONROW,   ! LONGITIDE IN DEGREES
@@ -3365,7 +3366,7 @@ C
      6               ZFRAIN,ZCLF,CLRFR,CLRFS,ZFEVAP,ZFSUBL,
      7               PBLTROW,SMFRAC,FCS,FGS,FC,FG,
      8               ZSPD,ZSPDSO,ZSPDSBS,CDML,CDMNL,USTARBS,
-     9               FLNDROW,FWATROW,MASKROW,SICNROW,GTROWBS,FNROL,
+     9               FLNDROW,FWATROW,FLNDROW,SICNROW,GTROWBS,FNROL,
      1               FCANROW,SPOTROW,ST02ROW,ST03ROW,ST04ROW,
      2               ST06ROW,ST13ROW,ST14ROW,ST15ROW,ST16ROW,
      3               ST17ROW,SUZ0ROW,BSFRAC,PDSFROW,ATAU,ZFSH,PRESSG,

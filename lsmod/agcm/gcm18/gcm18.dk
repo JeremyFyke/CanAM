@@ -1,8 +1,10 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-C     * Aug 01/2018 - M.Lazare.     - Remove {OBEG,OBWG,RES,GC}.
-C     *                             - Remove "coupler_ghg" references.
+C     * Aug 11/2018 - M.Lazare.     Remove MASKPAK in call to coupler_atm_init (2 places)
+C     *                             in conjunction with change in coupler.
+C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
+C     *                             Remove "coupler_ghg" references.
 C     * Jul 30/2018 - M.Lazare.     Remove non-transient cpp if blocks.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
 C     *                             sections. 
@@ -2636,12 +2638,12 @@ C
      1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
      2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
      3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
-     4     real(maskpak,kind=8),real(rflndpak,kind=8),earth_radius,
+     4     real(rflndpak,kind=8),earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
      6     with_biogeochem,with_agcm_river_routing)
 #else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
-     1     kount,kfinal,delt,maskpak,rflndpak,earth_radius,
+     1     kount,kfinal,delt,rflndpak,earth_radius,
      2     lon_coord,lat_coord,gauss_wgt,cell_area,
      3     with_biogeochem,with_agcm_river_routing)
 #endif

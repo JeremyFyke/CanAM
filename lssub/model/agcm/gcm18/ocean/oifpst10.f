@@ -1,9 +1,11 @@
-      SUBROUTINE OIFPST10(GT,SNO,SIC,ZSNOW,ALBS,DELICE,
+      SUBROUTINE OIFPST10(GT,SNO,SIC,ZSNOW,ALBS,
      1                    GC,GTA,HSEA,HSENS,HLAT,
      2                    FSG,FLG,SNOM,WTRG,WTRS,
      3                    TISL,DENS,FFLXT,SNOFAC,
      4                    DELT,ILG,IS,IF)
 C.......................................................................
+C     * AUG 12/18 - M.LAZARE.    CLEANUP: REMOVE UNUSED DELICE (PASSED IN)
+C     *                          AND UNUSED SCALARS DELSIC AND DMELT.
 C     * APR 12/16 - M.LAZARE.    NEW VERSION FOR GCM19+:
 C     *                          - ELIMINATE "SICMIN" USE (BUG, LOWER
 C     *                            BOUND SHOULD BE ZERO!).
@@ -86,10 +88,7 @@ C  CPACK - heat capacity of 10cm 'upper layer' of pack ice (J m-2 K-1)
 C  FLG   - net l/w flux at surface (W m-2)
 C  FSG   - net solar flux absorbed at surface (W m-2)
 C  DELE  - EVAPR * DELT - total evaporation over time step (kg m-2)
-C  DELICE- change in sea ice amount over time step (kg m-2) from 
-C          observations
 C  DELM  - equivalent heat available for surface melt (kg m-2)
-C  DELSIC- scalar variable equivalent to input DELICE 
 C  DELT  - model time step (s)
 C  DENI  - sea ice density (kg m-3)
 C  DENS  - snow density (kg m-3)
@@ -129,8 +128,7 @@ C
 C
 C     * INPUT FIELDS:
 C
-      REAL  , DIMENSION(ILG)  :: GC,GTA,HSENS,HLAT,FSG,FLG,
-     1                           DELICE
+      REAL  , DIMENSION(ILG)  :: GC,GTA,HSENS,HLAT,FSG,FLG
 C
 C     * INTERNAL WORK FIELDS.
 C
@@ -283,18 +281,9 @@ C
       HFODT=HF/DELT
       DO 400 I=IS,IF
         IF(GC(I).GT.0.5)                THEN 
-C 
-C         * "DMELT" IS THE ICE-THICKNESS CHANGE FROM TOP.
-C 
-          DMELT=SIC(I)-ASIC(I) 
-C
-C         * "DELSIC" IS THE OBSERVED ICE MASS CHANGE.
-C
-          DELSIC=DELICE(I)
 C
 C         * RESET SEA-ICE MASS TO INTERPOLATED VALUE COMING INTO
 C         * THIS ROUTINE. 
-C
 C         * RESET FFLXT TO INCLUDE ONLY SNOWMELT FOR CORRECT DIAGNOSIS
 C         * OF OBWG   --G.FLATO - 15/FEB/01
 C

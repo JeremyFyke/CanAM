@@ -6,6 +6,8 @@
      5                  CQ1BI,CQ2BI,CQ3BI,G0,
      6                  NLAKMAX,ILG,IL1,IL2)
 C======================================================================
+C     * MAY 30/18 - M.LAZARE/   - LIMIT KSTAR TO BE POSITIVE DEFINITE
+C     *             M.MACKAY.     TO AVOID INFREQUENT CRASHES.
 C     * DEC 19/16 - M.LAZARE/   - NSTEP REMOVED (WASN'T USED).
 C     *             D.VERSEGHY. - FEW BUGFIXES.
 C     *                         - {ALBW,ALBI} NOW DEFINED IN CLASSL
@@ -98,6 +100,7 @@ C
         ENDIF
 
         KSTAR(I)=(1.-FLS(I))*(1.-ALBTOT)*QSWIN(I)+FLS(I)*QTRANSL(I)
+        KSTAR(I)=MAX(KSTAR(I),0.0)
         ALVS(I)=ALBTOT
         ALIR(I)=ALBTOT
 

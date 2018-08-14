@@ -28,8 +28,7 @@
 #endif
      E             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
      F              HMFNROL, DZGROW,PORGROW,FCAPROW,
-     G                GTROL, SICROL,SICNROL,
-     H                GTROM, SICROM,SICNROM,
+     G                GTROL,
      I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
      +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      J              QFSLROL,QFSOROL,
@@ -70,7 +69,7 @@
      +                 RADJ,   AREAROW, ILSL,     JL,
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD, KSTART,
-     +                KOUNT,  ICEMOD,    GMT, IOCEAN,
+     +                KOUNT,   GMT,
      +                SAVEBEG,SAVERAD,ICTEMMOD,SICN_CRT,KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,
@@ -104,6 +103,10 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 13/2018 - M.Lazare.     - Removes IOCEAN and ICEMOD and related old
+C     *                               code to mixed-layer model.
+C     *                             - Removes "coupler_specified_bc" references.
+C     *                             - Removes {GT,SIC,SICN}ROM and {SIC,SICN}ROL.
 C     * Aug 12/2018 - M.Lazare.     Removes IOCEAN.EQ.0 section and internal arrays 
 C     *                             {DSICROW/GAT,GCROW,GCPREV,GTPREV,SICNPREV}
 C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
@@ -908,8 +911,7 @@ C
       REAL, DIMENSION(ILG,IM) :: GCROT, FSDROT, CSDROT, CSFROT
       REAL, DIMENSION(ILG) :: 
      1      FSDROL,  CSDROL,  CSFROL, 
-     2      GTAROW, SICROL,  SICROM,  SICNROL, SICNROM,
-     3      GTROL,  GTROM,   HSEAROL
+     2      GTAROW,  GTROL,   HSEAROL
       
       INTEGER, DIMENSION(ILG) :: ILSL, JL
 C
@@ -1081,15 +1083,6 @@ C
 C
       DATA ASVDROT /ILGIM*  1.0/
       DATA ASIDROT /ILGIM*  1.0/
-C
-C     * DATA CONSTANTS FOR OCEAN MIXED-LAYER TO CALCULATE RESIDUAL
-C     * (ICEMOD=0).
-C     * CPW     SEA WATER HEAT CAPACITY (W KG-1 K-1)
-C     * DEP     DEPTH OF OCEAN MIXED LAYER (M)
-C     * DNSW    DENSITY OF SEA WATER (KG M-3)
-C
-      DATA      CPW,  DEP,    DNSW/
-     1      4.09E+3,  50.,   1025./      
 C=======================================================================
 C     * Zero out fields corresponding to ROT variables which are used
 C     * over BOTH land and water.
@@ -1237,13 +1230,8 @@ C
               GCROT(IL,IOSIC)=-999.
             ENDIF
           ENDIF
-        ENDDO
-C
-#if defined coupler_specified_bc
-        DO IL=IL1,IL2
           GTROT(IL,IOWAT)=GTROL(IL)
         ENDDO
-#endif
 C
 C       * RESET GTROT OVER SEAICE IF ICE HAS FORMED.
 C       * SET GTROT TO GTFSW OVER "LEADS".
@@ -3045,15 +3033,6 @@ C***********************************************************************
 C     * WATER/ICE COMPONENT.
 C***********************************************************************
 C-----------------------------------------------------------------------
-C-----------------------------------------------------------------------
-C     * DEFINE SWITCHES FOR OCEAN/ICE.
-C
-#if defined coupler_specified_bc
-      ICEFAC=0
-#else
-      ICEFAC=ICEMOD
-#endif
-C-----------------------------------------------------------------------
 C     * Calculate indices for water gather/scatter in mosaic framework.
 C
       NTSTART = NTLD+NTLK+1
@@ -3409,18 +3388,6 @@ C
         GTROT(IL,IOWAT)=MAX(GTROT(IL,IOWAT),GTFSW)
         GTAROW(IL)=GTAROW(IL)+(GTROT(IL,IOSIC)-GTAROW(IL))*DELT/DAYLNT
       ENDDO
-C
-#if defined coupler_specified_bc
-C
-C     * STORE CURRENT BC FIELDS IN (T-1) ARRAYS, FOR USE IN DIAGNOSTIC CALCULATION
-C     * OF RESIDUAL AND "DELSIC" AT NEXT TIMESTEP.
-C
-      DO I=IL1,IL2
-        GTROM  (I) = GTROT  (I,IOWAT)
-        SICROM (I) = SICROW (I)
-        SICNROM(I) = SICNROW(I)
-      ENDDO
-#endif
 C***********************************************************************
 C     * END WATER/ICE COMPONENT.
 C***********************************************************************

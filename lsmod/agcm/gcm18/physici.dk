@@ -11,12 +11,14 @@
      9    LMAM,   LCSW,   LCLW, LSCOSP,
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,  
      C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      D   ITRAC,ITRAFLX, 
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 13/2018 - M.Lazare.   - Remove IOCEAN and ICEMOD.
+C     *                           - Removes {GT,SIC,SICN}ROM and {SIC,SICN}ROL.
 C     * Aug 11/2018 - M.Lazare.     MASKROW -> FLNDROW in calls to COSP and PAMDRIV.
 C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
@@ -3027,8 +3029,7 @@ C====================================================================
 #endif
      D             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
      E                 ZSNM, DZGROW,PORGROW,FCAPROW,
-     F                GTROL, SICROL,SICNROL,
-     G                GTROM, SICROM,SICNROM,
+     F                GTROL,
      H              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
      +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      I              QFSLROL,QFSOROL,
@@ -3069,7 +3070,7 @@ C====================================================================
      +                 RADJ,   AREAROW, ILSL,     JL,
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD,  KSTART,
-     +                 KOUNT, ICEMOD,  GMT,    IOCEAN,
+     +                 KOUNT,  GMT, 
      +               SAVEBEG, SAVERAD, ICTEMMOD,  SICN_CRT,    KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,

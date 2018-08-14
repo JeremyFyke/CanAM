@@ -13,7 +13,8 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
-C     * JUL 27/2019 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
+C     * Aug 13/2018 - M.Lazare.    Remove IOCEAN and ICEMOD in call to physici.
+C     * JUL 27/2018 - M.Lazare.    Remove {COM,CSP,CSN} parmsub variables.
 C     * Mar 04/2018 - M.Lazare.    Revise quadrature for tile fractions. This
 C     *                            requires adding ISTIND common block.
 C     * Feb 27/2018 - M.Lazare.    Add quadrature for {BWGK,QFSO} for water
@@ -656,7 +657,7 @@ C
      8    LMAM,   LCSW,   LCLW, LSCOSP,
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,  
      B     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      C   ITRAC,ITRAFLX, 
      D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 

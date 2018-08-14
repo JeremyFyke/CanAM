@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
@@ -375,7 +376,6 @@ C
       COMMON /PAK/ GTAPAK (IP0J)
       COMMON /PAK/ GTPAK  (IP0J)
       COMMON /PAK/ GTPAL  (IP0J)
-      COMMON /PAK/ GTPAM  (IP0J)
       COMMON /PAK/ GTPAT  (IP0J,IM)
       COMMON /PAK/ GTPAX  (IP0J,IM)
       COMMON /PAK/ HFLPAK (IP0J)
@@ -415,11 +415,7 @@ C
       COMMON /PAK/ RADJPAK(IP0J)
       COMMON /PAK/ RAINSPAL(IP0J)
       COMMON /PAK/ SICNPAK(IP0J)
-      COMMON /PAK/ SICNPAL(IP0J)
-      COMMON /PAK/ SICNPAM(IP0J)
       COMMON /PAK/ SICPAK (IP0J)
-      COMMON /PAK/ SICPAL (IP0J)
-      COMMON /PAK/ SICPAM (IP0J)
       COMMON /PAK/ SIGXPAK(IP0J)
       COMMON /PAK/ SLIMPAL(IP0J)
       COMMON /PAK/ SLIMPlw(IP0J),SLIMPsh(IP0J),SLIMPlh(IP0J)

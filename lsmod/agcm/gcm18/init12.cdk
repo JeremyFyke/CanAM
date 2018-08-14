@@ -209,7 +209,7 @@ C
           LLAKPAK=MAX(LLAKPAK,100.)
           NLKLPAK=REAL(NINT(HLAKPAK/0.50))    ! DELZLK=0.5
           DELUPAK=0.
-          T0LKPAK=MAX(GTPAL,277.16)
+          T0LKPAK=MAX(GTPAK,277.16)
           TKELPAK=1.0E-12                ! TKEMIN=1.0E-12
           LDMXPAK(:)=0.5*NINT(NLKLPAK(:))-1
           DTMPPAK=0.
@@ -252,7 +252,7 @@ C
             ENDIF
 C
             DO L=1,NLKLPAK(I)
-              TLAKPAK(I,L)=MAX(GTPAL(I),277.16)
+              TLAKPAK(I,L)=MAX(GTPAK(I),277.16)
             ENDDO
           ENDIF
         ENDDO

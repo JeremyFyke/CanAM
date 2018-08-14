@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
@@ -349,7 +350,6 @@ C
         GTAPAK (IOFF+I) = GTAROW (I)
         GTPAK  (IOFF+I) = GTROW  (I)
         GTPAL  (IOFF+I) = GTROL  (I)
-        GTPAM  (IOFF+I) = GTROM  (I)
         HFLPAK (IOFF+I) = HFLROW (I)
         HFSPAK (IOFF+I) = HFSROW (I)
         HSEAPAL(IOFF+I) = HSEAROL(I) 
@@ -382,11 +382,7 @@ C
         QTPTPAM(IOFF+I) = QTPTROM(I)
         RAINSPAL(IOFF+I)= RAINSROL(I)
         SICNPAK(IOFF+I) = SICNROW(I)
-        SICNPAL(IOFF+I) = SICNROL(I)
-        SICNPAM(IOFF+I) = SICNROM(I)
         SICPAK (IOFF+I) = SICROW (I)
-        SICPAL (IOFF+I) = SICROL (I)
-        SICPAM (IOFF+I) = SICROM (I)
         SIGXPAK(IOFF+I) = SIGXROW(I)
         SLIMPAL(IOFF+I) = SLIMROL(I)
         SLIMPlw(IOFF+I) = SLIMRlw(I)

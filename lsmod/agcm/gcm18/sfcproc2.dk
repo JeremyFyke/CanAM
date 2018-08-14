@@ -103,6 +103,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 13/2018 - M.Lazare.     - Removes first settings of GCROT (redone below).
 C     * Aug 13/2018 - M.Lazare.     - Removes IOCEAN and ICEMOD and related old
 C     *                               code to mixed-layer model.
 C     *                             - Removes "coupler_specified_bc" references.
@@ -1209,30 +1210,6 @@ C
       ENDDO
       ENDDO
 C-----------------------------------------------------------------------
-C       * INTERPOLATE NEW BOUNDARY FORCING.
-C
-C       * SAVE VALUES OF "SICN" BEFORE INTERPOLATION
-C       * TO INITILIZE GTROT(:,IOSIC) WHEN ICE FORMS.
-C
-        DO IL=IL1,IL2
-          IF(FWATROW(IL).EQ.0.)                               THEN                                                                                            
-            GCROT(IL,IOWAT)=-999.                                                                                                                             
-            GCROT(IL,IOSIC)=-999.   
-          ELSE
-            IF(SICNROW(IL).EQ.1.) THEN
-              GCROT(IL,IOWAT)=-999.
-              GCROT(IL,IOSIC)=1.
-            ELSE IF(SICNROW(IL).LT.1. .AND. SICNROW(IL).GT.SICN_CRT)THEN
-              GCROT(IL,IOWAT)=0.
-              GCROT(IL,IOSIC)=1.
-            ELSE
-              GCROT(IL,IOWAT)=0.
-              GCROT(IL,IOSIC)=-999.
-            ENDIF
-          ENDIF
-          GTROT(IL,IOWAT)=GTROL(IL)
-        ENDDO
-C
 C       * RESET GTROT OVER SEAICE IF ICE HAS FORMED.
 C       * SET GTROT TO GTFSW OVER "LEADS".
 C       * REDEFINE FAREROT TO ACCOUNT FOR POSSIBLY CHANGED SICNROW.
@@ -1244,6 +1221,8 @@ C
      1                 i,sicnrow(i),sicrow(i)
           endif
 c
+          GTROT(I,IOWAT)=GTROL(I)
+C
           IF(FLNDROW(I).EQ.0.)                               THEN
             DO N=1,NTLD
               FAREROT(I,N)=0.

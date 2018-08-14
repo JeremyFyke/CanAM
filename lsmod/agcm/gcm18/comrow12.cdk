@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
@@ -375,7 +376,6 @@ C
       COMMON /ROW/ GICNROW (ILG)
       COMMON /ROW/ GTAROW  (ILG)
       COMMON /ROW/ GTROL   (ILG)
-      COMMON /ROW/ GTROM   (ILG)
       COMMON /ROW/ GTROW   (ILG)
       COMMON /ROW/ GTROT   (ILG,IM)
       COMMON /ROW/ GTROX   (ILG,IM)
@@ -412,11 +412,7 @@ C
       COMMON /ROW/ QTPHROM (ILG)
       COMMON /ROW/ QTPTROM (ILG)
       COMMON /ROW/ RAINSROL(ILG)
-      COMMON /ROW/ SICNROL (ILG)
-      COMMON /ROW/ SICNROM (ILG)
       COMMON /ROW/ SICNROW (ILG)
-      COMMON /ROW/ SICROL  (ILG)
-      COMMON /ROW/ SICROM  (ILG)
       COMMON /ROW/ SICROW  (ILG)
       COMMON /ROW/ SIGXROW (ILG)
       COMMON /ROW/ SLIMROL (ILG)

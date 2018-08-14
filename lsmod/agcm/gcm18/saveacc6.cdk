@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Aug 14/2018 - M.Lazare.   - Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
 C     *                             and BWG removed.
@@ -229,16 +230,6 @@ C
          CALL PUTGGB3(CQFXPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CQFX")
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(CBMFPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("CBML")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(SICNPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SCNL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(SICNPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SCNM")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( SICPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICL")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3( SICPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICM")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GTPAM,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTM")
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(PBLTPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLT")
      1                       ,1,GLL,WRKS)

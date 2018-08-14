@@ -17,6 +17,7 @@
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * Aug 14/2018 - M.Lazare.      Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.      Remove unused {RES,GC}.
 C     * JUL 30/2018 - M.Lazare.      Removed non-transient aerosol emission cpp blocks.
 C     * JUL 27/2018 - M.Lazare.      Remove {COM,CSP,CSN} parmsub variables.
@@ -2619,14 +2620,6 @@ c.........End of component fluxes for extra RF radiation calls
             GO TO 500
           ENDIF
 
-          IBUF(3) = NC4TO8("SICD")
-          CALL RPKPHS4(LU, SICPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
           IBUF(3) = NC4TO8(" FSO")
           CALL RPKPHS4(LU, FSOPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -2821,38 +2814,6 @@ c.........End of component fluxes for extra RF radiation calls
 
           IBUF(3) = NC4TO8("SICN")
           CALL RPKPHS4(LU,SICNPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SCNL")
-          CALL RPKPHS4(LU,SICNPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8(" GTM")
-          CALL RPKPHS4(LU,  GTPAM,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SICM")
-          CALL RPKPHS4(LU, SICPAM,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SCNM")
-          CALL RPKPHS4(LU,SICNPAM,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -5615,9 +5576,6 @@ c...........surface values of radiative fluxes
           IBUF(3) = NC4TO8(" SIC")
           CALL WPKPHS4(LU, SICPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("SICD")
-          CALL WPKPHS4(LU, SICPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" FSO")
           CALL WPKPHS4(LU, FSOPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
  
@@ -5692,18 +5650,6 @@ c...........surface values of radiative fluxes
 
           IBUF(3) = NC4TO8("SICN")
           CALL WPKPHS4(LU,SICNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SCNL")
-          CALL WPKPHS4(LU,SICNPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8(" GTM")
-          CALL WPKPHS4(LU,  GTPAM,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SICM")
-          CALL WPKPHS4(LU, SICPAM,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SCNM")
-          CALL WPKPHS4(LU,SICNPAM,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("CLWT")
           CALL WPKPHS4(LU,CLWTPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

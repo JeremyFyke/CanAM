@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 11/2018 - M.Lazare.     Remove MASKPAK in call to coupler_atm_init (2 places)
 C     *                             in conjunction with change in coupler.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
@@ -2389,12 +2390,6 @@ C     *              SPECTRAL FIELDS FROM NUSP.
      1                 ST03PAK,ST04PAK,ST06PAK,ST13PAK,
      2                 ST14PAK,ST15PAK,ST16PAK,ST17PAK,
      3                 IJPAK,LON1,NLAT,GLL)
-
-C          CALL GETBNDX(  GTPAK,  GTPAL,  GTPAM,
-C     1                  SICPAK, SICPAL, SICPAM,
-C     2                 SICNPAK,SICNPAL,SICNPAM,
-C     3                 MASKPAK,LON1,NLAT,INCD,IDAY,MDAY,
-C     4                 KOUNT,NUGC,NUGT,NUSIC,GLL)
 C
 C         * GET LDAY VALUE.
 C

@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Aug 14/2018 - M.Lazare.   - Remove GTPAL.
 C     * Aug 14/2018 - M.Lazare.   - Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG changed from PAK to PAL
@@ -140,8 +141,6 @@ C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISBEG STEPS, IF REQUESTED.
 C
          K=KOUNT
          CALL PUTGGB3(SICNPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SICN")
-     1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(  GTPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" GTL")
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3( SICPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8(" SIC")
      1                       ,1,GLL,WRKS)

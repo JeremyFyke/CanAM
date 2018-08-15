@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
 C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
@@ -349,11 +350,9 @@ C
         GICNPAK(IOFF+I) = GICNROW(I)
         GTAPAK (IOFF+I) = GTAROW (I)
         GTPAK  (IOFF+I) = GTROW  (I)
-        GTPAL  (IOFF+I) = GTROL  (I)
         HFLPAK (IOFF+I) = HFLROW (I)
         HFSPAK (IOFF+I) = HFSROW (I)
         HSEAPAL(IOFF+I) = HSEAROL(I) 
-        MASKPAK(IOFF+I) = MASKROW(I)
         OFSGPAL(IOFF+I) = OFSGROL(I)
         OLRPAK (IOFF+I) = OLRROW (I)
         OLRPAL (IOFF+I) = OLRROL (I)

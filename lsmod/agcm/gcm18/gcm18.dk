@@ -1,6 +1,9 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Aug 14/2018 - M.Lazare.     Replace use of GTPAL bu GTPAT(1,IOWAT) in call to
+C     *                             COUPLER_IN and COUPLER_OUT.
+C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK in call to GETGG14.
 C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 11/2018 - M.Lazare.     Remove MASKPAK in call to coupler_atm_init (2 places)
 C     *                             in conjunction with change in coupler.
@@ -909,7 +912,7 @@ C
 C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
 C
       REAL*8, DIMENSION(IP0J) ::
-     +     GTPAL8,SICPAK8,SICNPAK8,SNOPAT8
+     +     GTPAT8,SICPAK8,SICNPAK8,SNOPAT8
       REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
 C======================================================================
 *CALL COMOPEN10
@@ -2377,7 +2380,7 @@ C     *              SPECTRAL FIELDS FROM NUSP.
           CALL GETGG14(NUGG,TGPAT,THLQPAT,THICPAT,SNOPAK,
      1                 LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
      2                 ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     3                 ALSWPAK,ALLWPAK,MASKPAK,PHISPAK,
+     3                 ALSWPAK,ALLWPAK,PHISPAK,
      4                 SANDPAT,CLAYPAT,ORGMPAT,DPTHPAT,DRNPAT,SOCIPAT,
      5                 FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,
      6                 LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
@@ -2715,26 +2718,26 @@ C
         ENDIF
       ENDIF
 #if defined use_canam_32bit
-      GTPAL8=GTPAL
+      GTPAT8=GTPAT(:,IOWAT)
       SICPAK8=SICPAK
       SICNPAK8=SICNPAK
       SNOPAT8=SNOPAT(:,IOSIC)
       XSFXPAK8=XSFXPAK
       CALL COUPLER_IN(
-     1 GTPAL8,SICPAK8,SICNPAK8,SNOPAT8,XSFXPAK8,
+     1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,XSFXPAK8,
      2 int(NTRAC,kind=8),int(IJPAK,kind=8),int(LON1,kind=8),
      3 int(ILAT,kind=8),int(NLAT,kind=8),int(NTLD,kind=8),
      4 int(KOUNT,kind=8),
      5 int(IGND,kind=8),int(ICAN,kind=8),int(ICANP1,kind=8),
      6 int(ICTEM,kind=8),int(ICO2,kind=8))
-      GTPAL=GTPAL8
+      GTPAT(:,IOWAT)=GTPAT8
       SICPAK=SICPAK8
       SICNPAK=SICNPAK8
       SNOPAT(:,IOSIC)=SNOPAT8
       XSFXPAK=XSFXPAK8
 #else
       CALL COUPLER_IN(
-     1 GTPAL,SICPAK,SICNPAK,SNOPAT(1,IOSIC),XSFXPAK,
+     1 GTPAT(1,IOWAT),SICPAK,SICNPAK,SNOPAT(1,IOSIC),XSFXPAK,
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM,ICO2)
 #endif
@@ -4409,7 +4412,7 @@ C
      + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
      2 real(ROFOPAL,kind=8),
      + real(RIVOGRD,kind=8),
-     3 real(GTPAL,kind=8),real(SICPAK,kind=8),
+     3 real(GTPAT(:,IOWAT),kind=8),real(SICPAK,kind=8),
      + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
      + real(OFSGPAL,kind=8),
      4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
@@ -4429,7 +4432,7 @@ C
       CALL COUPLER_OUT(
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
      2 ROFOPAL,RIVOGRD,
-     3 GTPAL,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
+     3 GTPAT(1,IOWAT),SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
      4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
      X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX(1,IOSIC),
      5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,

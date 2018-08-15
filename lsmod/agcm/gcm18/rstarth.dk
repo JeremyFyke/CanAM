@@ -17,6 +17,7 @@
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
 C
+C     * Aug 14/2018 - M.Lazare.      Remove MASKPAK,GTPAL.
 C     * Aug 14/2018 - M.Lazare.      Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.      Remove unused {RES,GC}.
 C     * JUL 30/2018 - M.Lazare.      Removed non-transient aerosol emission cpp blocks.
@@ -1011,14 +1012,6 @@ C         *************************************************************
             GO TO 500
           ENDIF
 #endif
-
-          IBUF(3) = NC4TO8("MASK")
-          CALL RPKPHS4(LU,MASKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
 
           IBUF(3) = NC4TO8(" SNO")
           CALL RPKPHS4(LU, SNOPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -2590,14 +2583,6 @@ c.........End of component fluxes for extra RF radiation calls
 
           IBUF(3) = NC4TO8("  GT")
           CALL RPKPHS4(LU,  GTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("GTMD")
-          CALL RPKPHS4(LU,  GTPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -4865,9 +4850,6 @@ C         *************************************************************
           CALL WPKPHS4(LU,LZSNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 #endif
 
-          IBUF(3) = NC4TO8("MASK")
-          CALL WPKPHS4(LU,MASKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" SNO")
           CALL WPKPHS4(LU, SNOPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5566,9 +5548,6 @@ c...........surface values of radiative fluxes
 
           IBUF(3) = NC4TO8("  GT")
           CALL WPKPHS4(LU,  GTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("GTMD")
-          CALL WPKPHS4(LU,  GTPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8(" GTA")
           CALL WPKPHS4(LU, GTAPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

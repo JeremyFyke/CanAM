@@ -1,5 +1,5 @@
 %COMDECK INIT12 
-C
+C     * Aug 14/2018 - M.Lazare.   - Remove MASKPAK and use FLND instead.
 C     * Aug 07/2018 - M.Lazare.   - Remove zeroing of FCOO since done in gcm18.dk.
 C     *                           - Added zeroing of a number of fields existing in
 C     *                             restarting which are defined/used in physics. Most,
@@ -123,25 +123,6 @@ C     *         ie NTLD=2. To generalize requires more thought
 C     *         and possibly changes to initialization.
 C*****************************************************************
 C
-      IF(IFLM.EQ.0) THEN
-C
-C       * KEEP READ-IN "MASK" FIELD AND RE-DEFINE "FLND"
-C       * TO BE CONSISTENT.
-C
-        WHERE(MASKPAK.EQ.-1.)
-          FLNDPAK=1.
-        ELSEWHERE
-          FLNDPAK=0.
-        ENDWHERE
-      ELSE
-C
-C       * RE-DEFINE "MASK" FIELD BASED ON "FLND">0.5.
-C       * KEEP MASK VALUE OVER NON-LAND SO LAKES ARE PRESERVED.
-C
-        WHERE(FLNDPAK.GT.0.5)
-          MASKPAK=-1.
-        ENDWHERE
-      ENDIF
 C--------------------------------------------------------------
 C     * DEFINE FRACTIONAL AREA ARRAYS.
 C
@@ -322,7 +303,7 @@ C
 C
       DO I=1,LONSL*ILAT
 C
-         IF(MASKPAK(I).EQ.-1.) THEN
+         IF(FLNDPAK(I).GT.0.) THEN
            IF(GTPAK(I).GT.TZEROC) THEN
              TTPAT(I,:)=1.
            ELSE
@@ -331,7 +312,7 @@ C
            TVPAT(I,:) = GTPAK(I)
          ELSE
            TTPAT(I,:)=2.
-           TVPAT(I,:) = 0.
+           TVPAT(I,:)=0.
          ENDIF
 C
 C        * Ensure total vegetation cover is less than/equal to 1.

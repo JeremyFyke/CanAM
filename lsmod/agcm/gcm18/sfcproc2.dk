@@ -28,7 +28,6 @@
 #endif
      E             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
      F              HMFNROL, DZGROW,PORGROW,FCAPROW,
-     G                GTROL,
      I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
      +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      J              QFSLROL,QFSOROL,
@@ -103,6 +102,7 @@
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
 C
+C     * Aug 14/2018 - M.Lazare.     - Remove GTROL.
 C     * Aug 13/2018 - M.Lazare.     - Removes first settings of GCROT (redone below).
 C     * Aug 13/2018 - M.Lazare.     - Removes IOCEAN and ICEMOD and related old
 C     *                               code to mixed-layer model.
@@ -912,7 +912,7 @@ C
       REAL, DIMENSION(ILG,IM) :: GCROT, FSDROT, CSDROT, CSFROT
       REAL, DIMENSION(ILG) :: 
      1      FSDROL,  CSDROL,  CSFROL, 
-     2      GTAROW,  GTROL,   HSEAROL
+     2      GTAROW,  HSEAROL
       
       INTEGER, DIMENSION(ILG) :: ILSL, JL
 C
@@ -1221,8 +1221,6 @@ C
      1                 i,sicnrow(i),sicrow(i)
           endif
 c
-          GTROT(I,IOWAT)=GTROL(I)
-C
           IF(FLNDROW(I).EQ.0.)                               THEN
             DO N=1,NTLD
               FAREROT(I,N)=0.

@@ -3094,7 +3094,16 @@ C====================================================================
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
-     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
+     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
+C
+C    following are CMIP6 CTEM related land cover output variables
+C
+     +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
+     +             C3GRROW, C4GRROW, GRSFROW, BDTFROW,
+     +             BETFROW, NDTFROW, NETFROW, TREEROW,
+     +             VEGFROW, C3PFROW, C4PFROW, NWDFROW)
+
+
 C=======================================================================
 C     * GET MSLP AT THIS STEP (IN MBS).
 C

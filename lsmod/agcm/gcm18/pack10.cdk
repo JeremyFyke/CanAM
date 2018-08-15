@@ -710,6 +710,25 @@ C
       CW2DPAK(IOFF+IL1:IOFF+IL2) = CW2DROW(IL1:IL2)
       FCOLPAK(IOFF+IL1:IOFF+IL2) = FCOLROW(IL1:IL2)
       CURFPAK(IOFF+IL1:IOFF+IL2,:) = CURFROW(IL1:IL2,:)
+
+C    Additional CTEM related CMIP6 output 
+     BRFRPAK(IOFF+IL1:IOFF+IL2,:) = BRFRROW(IL1:IL2,:)   ! baresoilFrac
+     C3CRPAK(IOFF+IL1:IOFF+IL2,:) = C3CRROW(IL1:IL2,:)   ! cropFracC3
+     C4CRPAK(IOFF+IL1:IOFF+IL2,:) = C4CRROW(IL1:IL2,:)   ! cropFracC4
+     CRPFPAK(IOFF+IL1:IOFF+IL2,:) = CRPFROW(IL1:IL2,:)   ! cropFrac
+     C3GRPAK(IOFF+IL1:IOFF+IL2,:) = C3GRROW(IL1:IL2,:)   ! grassFracC3
+     C4GRPAK(IOFF+IL1:IOFF+IL2,:) = C4GRROW(IL1:IL2,:)   ! grassFracC4
+     GRSFPAK(IOFF+IL1:IOFF+IL2,:) = GRSFROW(IL1:IL2,:)   ! grassFrac
+     BDTFPAK(IOFF+IL1:IOFF+IL2,:) = BDTFROW(IL1:IL2,:)   ! treeFracBdlDcd
+     BETFPAK(IOFF+IL1:IOFF+IL2,:) = BETFROW(IL1:IL2,:)   ! treeFracBdlEvg
+     NDTFPAK(IOFF+IL1:IOFF+IL2,:) = NDTFROW(IL1:IL2,:)   ! treeFracNdlDcd
+     NETFPAK(IOFF+IL1:IOFF+IL2,:) = NETFROW(IL1:IL2,:)   ! treeFracNdlEvg
+     TREEPAK(IOFF+IL1:IOFF+IL2,:) = TREEROW(IL1:IL2,:)   ! treeFrac
+     VEGFPAK(IOFF+IL1:IOFF+IL2,:) = VEGFROW(IL1:IL2,:)   ! vegFrac
+     C3PFPAK(IOFF+IL1:IOFF+IL2,:) = C3PFROW(IL1:IL2,:)   ! c3PftFrac
+     C4PFPAK(IOFF+IL1:IOFF+IL2,:) = C4PFROW(IL1:IL2,:)   ! c4PftFrac
+     NWDFPAK(IOFF+IL1:IOFF+IL2,:) = NWDFROW(IL1:IL2,:)   ! nwdFracLut - non woody vegetation fraction
+
 #endif
 #if defined explvol
 C

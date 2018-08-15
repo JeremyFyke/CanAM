@@ -102,7 +102,16 @@
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
-     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
+     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
+C
+C    following are CMIP6 CTEM related land cover output variables
+C
+     +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
+     +             C3GRROW, C4GRROW, GRSFROW, BDTFROW, 
+     +             BETFROW, NDTFROW, NETFROW, TREEROW,
+     +             VEGFROW, C3PFROW, C4PFROW, NWDFROW)
+
+
 C
 C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 

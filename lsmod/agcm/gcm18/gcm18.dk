@@ -410,6 +410,8 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
 #endif
+      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
+
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 %IF DEF,COUPLED
 %CALL COUPLING_H
@@ -3109,11 +3111,11 @@ C
 C CREATE THE RANDOM NUMBER SEED FOR THE RNG
 C
       IF (KOUNT .GE. 0) THEN
-         ISEED(:) = 2*KOUNT + 2
+         ISEED(:) = 2*KOUNT + 2 + pp_rdm_num_pert
       ELSEIF (KOUNT .LT. 0) THEN
          WRITE(6,*) 'Negative KOUNT is bad for random number generator'
          WRITE(6,*) 'Using absolute value of KOUNT'
-         ISEED(:) = ABS(KOUNT)*2 + 2
+         ISEED(:) = ABS(KOUNT)*2 + 2 + pp_rdm_num_pert
       END IF
 C
       CALL RANDOM_SEED(SIZE=N_ISEED)

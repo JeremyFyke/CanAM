@@ -150,67 +150,67 @@ C          34. CURRENT CTEM VEGETATION FRACTION (ICTEM LEVELS)
 
 C          Additional CTEM related CMIP6 output
 
-           35. BRFRPAK   ! baresoilFrac
+C          35. BRFRPAK   ! baresoilFrac
            CALL PUTGGB3(BRFRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("BRFR"),1,GLL,WRKS)
 
-           36. C3CRPAK   ! cropFracC3
+C          36. C3CRPAK   ! cropFracC3
            CALL PUTGGB3(C3CRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("C3CR"),1,GLL,WRKS)
 
-           37. C4CRPAK   ! cropFracC4
+C          37. C4CRPAK   ! cropFracC4
            CALL PUTGGB3(C4CRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("C4CR"),1,GLL,WRKS)
 
-           38. CRPFPAK   ! cropFrac
+C          38. CRPFPAK   ! cropFrac
            CALL PUTGGB3(CRPFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("CRPF"),1,GLL,WRKS)
 
-           39. C3GRPAK   ! grassFracC3
+C          39. C3GRPAK   ! grassFracC3
            CALL PUTGGB3(C3GRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("C3GR"),1,GLL,WRKS)
 
-           40. C4GRPAK   ! grassFracC4
+C          40. C4GRPAK   ! grassFracC4
            CALL PUTGGB3(C4GRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("C4GR"),1,GLL,WRKS)
 
-           41. GRSFPAK   ! grassFrac
+C          41. GRSFPAK   ! grassFrac
            CALL PUTGGB3(GRSFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("GRSF"),1,GLL,WRKS)
 
-           42. BDTFPAK   ! treeFracBdlDcd
+C          42. BDTFPAK   ! treeFracBdlDcd
            CALL PUTGGB3(BDTFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("BDTF"),1,GLL,WRKS)
 
-           43. BETFPAK   ! treeFracBdlEvg
+C          43. BETFPAK   ! treeFracBdlEvg
            CALL PUTGGB3(BETFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("BETF"),1,GLL,WRKS)
 
-           44. NDTFPAK   ! treeFracNdlDcd
+C          44. NDTFPAK   ! treeFracNdlDcd
            CALL PUTGGB3(NDTFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("NDTF"),1,GLL,WRKS)
 
-           45. NETFPAK   ! treeFracNdlEvg
+C          45. NETFPAK   ! treeFracNdlEvg
            CALL PUTGGB3(NETFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("NETF"),1,GLL,WRKS)
 
-           46. TREEPAK   ! treeFrac
+C          46. TREEPAK   ! treeFrac
            CALL PUTGGB3(TREEPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("TREE"),1,GLL,WRKS)
 
-           47. VEGFPAK   ! vegFrac
+C          47. VEGFPAK   ! vegFrac
            CALL PUTGGB3(VEGFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("VEGF"),1,GLL,WRKS)
 
-           48. C3PFPAK   ! c3PftFrac
+C          48. C3PFPAK   ! c3PftFrac
            CALL PUTGGB3(C3PFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("C3PF"),1,GLL,WRKS)
 
-           49. C4PFPAK   ! c4PftFrac
+C          49. C4PFPAK   ! c4PftFrac
            CALL PUTGGB3(C4PFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("C4PF"),1,GLL,WRKS)
 
-           50. NWDFPAK   ! nwdFracLut - non woody vegetation fraction
+C          50. NWDFPAK   ! nwdFracLut - non woody vegetation fraction
            CALL PUTGGB3(NWDFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                  NC4TO8("NWDF"),1,GLL,WRKS)
 

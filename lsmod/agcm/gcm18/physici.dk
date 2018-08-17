@@ -3101,7 +3101,11 @@ C
      +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
      +             C3GRROW, C4GRROW, GRSFROW, BDTFROW,
      +             BETFROW, NDTFROW, NETFROW, TREEROW,
-     +             VEGFROW, C3PFROW, C4PFROW, NWDFROW)
+     +             VEGFROW, C3PFROW, C4PFROW, 
+C
+C    more additional CTEM related CMIP6 output
+C
+     +             CLNDROW)
 
 
 C=======================================================================

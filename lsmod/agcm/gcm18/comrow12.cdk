@@ -906,7 +906,7 @@ C     Additional CTEM related CMIP6 output
       COMMON /ROW/ VEGFROW(ILG)   ! vegFrac
       COMMON /ROW/ C3PFROW(ILG)   ! c3PftFrac
       COMMON /ROW/ C4PFROW(ILG)   ! c4PftFrac
-      COMMON /ROW/ NWDFROW(ILG)   ! nwdFracLut - non woody vegetation fraction
+      COMMON /ROW/ CLNDROW(ILG)   ! cLand
 
 #endif
 C

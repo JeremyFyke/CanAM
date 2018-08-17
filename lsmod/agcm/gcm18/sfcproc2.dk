@@ -109,7 +109,11 @@ C
      +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
      +             C3GRROW, C4GRROW, GRSFROW, BDTFROW, 
      +             BETFROW, NDTFROW, NETFROW, TREEROW,
-     +             VEGFROW, C3PFROW, C4PFROW, NWDFROW)
+     +             VEGFROW, C3PFROW, C4PFROW, 
+C
+C    more additional CTEM related CMIP6 output
+C
+     +             CLNDROW)
 
 
 C
@@ -765,7 +769,7 @@ C
      C     VEGFROW(ILG),   ! vegFrac
      D     C3PFROW(ILG),   ! c3PftFrac
      E     C4PFROW(ILG),   ! c4PftFrac
-     F     NWDFROW(ILG)    ! nwdFracLut - non woody vegetation fraction
+     F     CLNDROW(ILG)    ! cLand
 
 C
       REAL PEXFROW(ILG),      PFHCROW(ILG),      WETFROW(ILG),
@@ -1469,7 +1473,8 @@ C
         VEGFROW=0.          ! vegFrac
         C3PFROW=0.          ! c3PftFrac
         C4PFROW=0.          ! c4PftFrac
-        NWDFROW=0.          ! nwdFracLut - non woody vegetation fraction
+   
+        CLNDROW=0.          ! cLand
 #endif
 C-----------------------------------------------------------------------
 C     * Calculate indices for land gather/scatter in mosaic framework.
@@ -2169,6 +2174,12 @@ C
            CW1DROW(ILMOS(K))=CW1DROW(ILMOS(K))+CW1DGAT(K)*FAREA*SAVECTM
            CW2DROW(ILMOS(K))=CW2DROW(ILMOS(K))+CW2DGAT(K)*FAREA*SAVECTM
            FCOLROW(ILMOS(K))=FCOLROW(ILMOS(K))+FCOLGAT(K)*FAREA*SAVECTM
+C
+C          ADDITIONAL CTEM RELATED CMIP6 OUTPUT
+C
+           CLNDROW(ILMOS(K))=CLNDROW(ILMOS(K)) !cLand
+     1                      +(CVEGGAT(K)+CDEBGAT(K)+CHUMGAT(K))*FAREA
+
         ENDDO
 C
         DO L=1,ICTEM
@@ -2178,6 +2189,7 @@ C
      1                         FCANCGAT(K,L)*FAREA
            
 C          vegFrac - ADD OVER ALL PFT FRACTIONS
+C          AND ALL TILES
            VEGFROW(ILMOS(K))=VEGFROW(ILMOS(K))+
      1                       FCANCGAT(K,L)*FAREA
         ENDDO
@@ -2187,41 +2199,47 @@ C
 C       ADDITIONAL CMIP6 OUTPUT VARIABLES
 C       ALL DIFFERENT FORMS OF LAND COVER
 C
+C       THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
+C       THE FOLLOWING WILL HAVE TO BE CHANGED TOO.
+C
         DO K=1,NML
            FAREA=FAREROT(ILMOS(K),JLMOS(K))
-           BRFRROW(ILMOS(K))=1.-VEGFROW(ILMOS(K))   ! baresoilFrac
-           C3CRROW(ILMOS(K))=FCANCGAT(K,6)*FAREA    ! cropFracC3
-           C4CRROW(ILMOS(K))=FCANCGAT(K,7)*FAREA    ! cropFracC4
-           CRPFROW(ILMOS(K))=(FCANCGAT(K,6)
-     1                        +FCANCGAT(K,7)
-     1                       )*FAREA                ! cropFrac
-           C3GRROW(ILMOS(K))=FCANCGAT(K,8)*FAREA    ! grassFracC3
-           C4GRROW(ILMOS(K))=FCANCGAT(K,9)*FAREA    ! grassFracC4
-           GRSFROW(ILMOS(K))=(FCANCGAT(K,8)+
-     1                        FCANCGAT(K,9)
-     1                       )*FAREA                ! grassFrac
+           BRFRROW(ILMOS(K))=1.-VEGFROW(ILMOS(K))                       ! baresoilFrac
+           C3CRROW(ILMOS(K))=C3CRROW(ILMOS(K)) + FCANCGAT(K,6)*FAREA    ! cropFracC3
+           C4CRROW(ILMOS(K))=C4CRROW(ILMOS(K)) + FCANCGAT(K,7)*FAREA    ! cropFracC4
+           CRPFROW(ILMOS(K))=CRPFROW(ILMOS(K)) 
+     1                       + (FCANCGAT(K,6) + FCANCGAT(K,7))*FAREA    ! cropFrac
+           C3GRROW(ILMOS(K))=C3GRROW(ILMOS(K)) + FCANCGAT(K,8)*FAREA    ! grassFracC3
+           C4GRROW(ILMOS(K))=C4GRROW(ILMOS(K)) + FCANCGAT(K,9)*FAREA    ! grassFracC4
+           GRSFROW(ILMOS(K))=GRSFROW(ILMOS(K)) 
+     1                       + (FCANCGAT(K,8) + FCANCGAT(K,9))*FAREA    ! grassFrac
 
-           BDTFROW(ILMOS(K))=(FCANCGAT(K,4)
-     1                        +FCANCGAT(K,5)
-     1                       )*FAREA                ! treeFracBdlDcd
-           BETFROW(ILMOS(K))=FCANCGAT(K,3)*FAREA    ! treeFracBdlEvg
-           NETFROW(ILMOS(K))=FCANCGAT(K,1)*FAREA    ! treeFracNdlEvg
-           NDTFROW(ILMOS(K))=FCANCGAT(K,2)*FAREA    ! treeFracNdlDcd
-           TREEROW(ILMOS(K))=(FCANCGAT(K,1)
+           BDTFROW(ILMOS(K))=BDTFROW(ILMOS(K))
+     1                       + (FCANCGAT(K,4) + FCANCGAT(K,5))*FAREA    ! treeFracBdlDcd
+           BETFROW(ILMOS(K))=BETFROW(ILMOS(K)) + FCANCGAT(K,3)*FAREA    ! treeFracBdlEvg
+           NETFROW(ILMOS(K))=NETFROW(ILMOS(K)) + FCANCGAT(K,1)*FAREA    ! treeFracNdlEvg
+           NDTFROW(ILMOS(K))=NDTFROW(ILMOS(K)) + FCANCGAT(K,2)*FAREA    ! treeFracNdlDcd
+           TREEROW(ILMOS(K))=TREEROW(ILMOS(K)) + 
+     1                       ( FCANCGAT(K,1)
      1                        +FCANCGAT(K,2)
      1                        +FCANCGAT(K,3)
      1                        +FCANCGAT(K,4)
      1                        +FCANCGAT(K,5)
      1                       )*FAREA                ! treeFrac
 
-           C3PFROW(ILMOS(K))=(FCANCGAT(K,6)+
-     1                        FCANCGAT(K,8)
+           C3PFROW(ILMOS(K))=C3PFROW(ILMOS(K)) + 
+     1                       ( FCANCGAT(K,1)
+     1                        +FCANCGAT(K,2)
+     1                        +FCANCGAT(K,3)
+     1                        +FCANCGAT(K,4)
+     1                        +FCANCGAT(K,5)
+     1                        +FCANCGAT(K,6)
+     1                        +FCANCGAT(K,8)
      1                       )*FAREA                ! c3PftFrac
-           C4PFROW(ILMOS(K))=(FCANCGAT(K,7)+
-     1                        FCANCGAT(K,9)
+           C4PFROW(ILMOS(K))=C4PFROW(ILMOS(K)) +
+     1                       ( FCANCGAT(K,7)
+     1                        +FCANCGAT(K,9)
      1                       )*FAREA                ! c4PftFrac
-           NWDFROW(ILMOS(K))=VEGFROW(ILMOS(K))-
-     1                       TREEROW(ILMOS(K))      ! nwdFracLut - non woody vegetation fraction
         ENDDO
 
       ENDIF

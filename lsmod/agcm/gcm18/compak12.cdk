@@ -918,7 +918,7 @@ C     Additional CTEM related CMIP6 output
       COMMON /PAK/ VEGFPAK(IP0J)   ! vegFrac
       COMMON /PAK/ C3PFPAK(IP0J)   ! c3PftFrac
       COMMON /PAK/ C4PFPAK(IP0J)   ! c4PftFrac
-      COMMON /PAK/ NWDFPAK(IP0J)   ! nwdFracLut - non woody vegetation fraction
+      COMMON /PAK/ CLNDPAK(IP0J)   ! cLand
 
 #endif
 #if defined explvol

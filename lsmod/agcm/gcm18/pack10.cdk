@@ -727,7 +727,8 @@ C     Additional CTEM related CMIP6 output
       VEGFPAK(IOFF+IL1:IOFF+IL2) = VEGFROW(IL1:IL2)   ! vegFrac
       C3PFPAK(IOFF+IL1:IOFF+IL2) = C3PFROW(IL1:IL2)   ! c3PftFrac
       C4PFPAK(IOFF+IL1:IOFF+IL2) = C4PFROW(IL1:IL2)   ! c4PftFrac
-      NWDFPAK(IOFF+IL1:IOFF+IL2) = NWDFROW(IL1:IL2)   ! nwdFracLut - non woody vegetation fraction
+
+      CLNDPAK(IOFF+IL1:IOFF+IL2) = CLNDROW(IL1:IL2)   ! cLand
 
 #endif
 #if defined explvol

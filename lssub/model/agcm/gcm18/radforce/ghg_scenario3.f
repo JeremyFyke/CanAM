@@ -248,57 +248,69 @@ C
       ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRF') THEN
        if  (NRF.eq.1) then
          !--- zero out  SO4 sulfate
-         RMAI       = 0.0
-         RMSO4I     = 1.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
+         RMSO4I     = 0.0
+         RMOCI      = 1.0
+         RMBCI      = 1.0
          RMOC       = 1.0
          RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 1.0
        else if (NRF.eq.2) then
          !--- zero out  SS seasalt
-         RMAI       = 1.0
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
+         RMSO4I     = 1.0
+         RMOCI      = 1.0
+         RMBCI      = 1.0
          RMOC       = 1.0
          RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 0.0
        else if (NRF.eq.3) then
          !--- zero out  DU dust
-         RMAI       = 1.0
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
+         RMSO4I     = 1.0
+         RMOCI      = 1.0
+         RMBCI      = 1.0
          RMOC       = 1.0
          RMBC       = 1.0
          RMDU       = 0.0
          RMSS       = 1.0
        else if (NRF.eq.4) then
          !--- zero out  BC black carbon
-         RMAI       = 0.0
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 1.0
+         RMSO4I     = 1.0
+         RMOCI      = 1.0
+         RMBCI      = 0.0
          RMOC       = 1.0
          RMBC       = 0.0
          RMDU       = 1.0
          RMSS       = 1.0
        else if (NRF.eq.5) then
          !--- zero out  OC organic carbon
-         RMAI       = 0.0
-         RMSO4I     = 0.0
-         RMOCI      = 1.0
-         RMBCI      = 0.0
+         RMSO4I     = 1.0
+         RMOCI      = 0.0
+         RMBCI      = 1.0
          RMOC       = 0.0
          RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 1.0
        else if (NRF.eq.6) then
-         !--- zero out  all aerosols
-         RMAI       = 0.0
+         !--- zero out anthropogenic aerosols
+         RMSO4I     = 0.0
+         RMOCI      = 0.0
+         RMBCI      = 0.0
+         RMOC       = 0.0
+         RMBC       = 0.0
+         RMDU       = 1.0
+         RMSS       = 1.0
+       else if (NRF.eq.7) then
+         !--- zero out accumulation mode
+         RMSO4I     = 0.0
+         RMOCI      = 0.0
+         RMBCI      = 0.0
+         RMOC       = 1.0
+         RMBC       = 1.0
+         RMDU       = 1.0
+         RMSS       = 1.0
+       else if (NRF.eq.8) then
+         !--- zero out all aerosols
          RMSO4I     = 0.0
          RMOCI      = 0.0
          RMBCI      = 0.0

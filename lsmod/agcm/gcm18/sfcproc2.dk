@@ -3308,6 +3308,13 @@ C
           SMLTROL(IWMOS(K))=SMLTROL(IWMOS(K))+SMLTGAT(K)*FAREA
           WTRNROW(IWMOS(K))=WTRNROW(IWMOS(K))+WTRNGAT(K)*FAREA*SAVERAD
           WTRGROW(IWMOS(K))=WTRGROW(IWMOS(K))+WTRGGAT(K)*FAREA*SAVERAD
+          IF(FWATROW(IWMOS(K)).GT.0.) THEN
+            FAREAT=FAREROT(IWMOS(K),JWMOS(K))/FWATROW(IWMOS(K))
+          ELSE
+            FAREAT=0.
+          ENDIF
+          CDMNL  (IWMOS(K)) = CDMNL  (IWMOS(K)) + CDMGAT (K)*FAREAT
+          VMODSO (IWMOS(K)) = VMODSO (IWMOS(K)) + VMODSOGAT(K)*FAREAT
 C
 C         * Energy and water balances.
 C
@@ -3340,16 +3347,6 @@ C
            BWGOROL(IWMOS(K))=BWGOROL(IWMOS(K))+PME             *SAVEBEG
           ENDIF
           DRROW  (IWMOS(K)) = DRROW  (IWMOS(K)) + DRGAT(K)*FAREA*SAVERAD
-        ENDDO
-C
-        DO K=1,NMW
-          IF(FWATROW(IWMOS(K)).GT.0.) THEN
-            FAREA=FAREROT(IWMOS(K),JWMOS(K))/FWATROW(IWMOS(K))
-          ELSE
-            FAREA=0.
-          ENDIF
-          CDMNL  (IWMOS(K)) = CDMNL  (IWMOS(K)) + CDMGAT   (K)*FAREA 
-          VMODSO (IWMOS(K)) = VMODSO (IWMOS(K)) + VMODSOGAT(K)*FAREA
         ENDDO
       ENDIF ! nmw.gt.0
 C-----------------------------------------------------------------

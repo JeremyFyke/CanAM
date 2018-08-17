@@ -64,6 +64,7 @@ C
 C---------------------------------------------------------------------
 C     CALL CLOCK (SECPU) 
 C     SECPU=DTIME(TARRAY)
+      F=0.0
       SECPU=0.0
 C
       IF(MYNODE.EQ.0)      WRITE(6,6005) 

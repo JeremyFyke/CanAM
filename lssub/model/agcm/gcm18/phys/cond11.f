@@ -348,8 +348,8 @@ C
       ELSE
         I2NDIE=1
         COAUT=3.
-        FACAUT=1.
-        FACACC=3.
+        FACAUT=2.E+09/1.08E+10
+        FACACC=10.
         UICEFAC=4200.
       ENDIF
 

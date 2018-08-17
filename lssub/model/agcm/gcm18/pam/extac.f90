@@ -32,8 +32,7 @@
       REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: TIMN,TIFRCN
       REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIN0,TIPHI0,TIPSI,TIDDN,TIFRCS, &
-                                    TICGR1,TICGR2,TIDDNR,TITRM1, &
-                                    TITRM2
+                                    TICGR1,TICGR2,TITRM1,TITRM2
       REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) :: &
                                     TIDP0L,TIDP1L,TIDP2L,TIDP3L, &
                                     TIDP4L,TIDP5L,TIDP6L,TIDM1L, &
@@ -77,7 +76,6 @@
         ALLOCATE(TIPHI0 (ILGA,LEVA,ISINTA))
         ALLOCATE(TIPSI  (ILGA,LEVA,ISINTA))
         ALLOCATE(TIDDN  (ILGA,LEVA,ISINTA))
-        ALLOCATE(TIDDNR (ILGA,LEVA,ISINTA))
         ALLOCATE(TIM    (ILGA,LEVA,ISINTA))
         ALLOCATE(TIMR   (ILGA,LEVA,ISINTA))
         ALLOCATE(TIMT   (ILGA,LEVA,ISINTA))
@@ -169,10 +167,9 @@
 !
 !       * AEROSOL VOLUME CONCENTRATION FRACTION.
 !
-        TIDDNR=TIDDN
         TITRM1=1.
-        WHERE ( TIM > YTINY .AND. ABS(TIDDNR-YNA) > YTINY )
-          TITRM1=(TIMR/TIDDNR)/(TIM/TIDDN)
+        WHERE ( TIM > YTINY )
+          TITRM1=TIMR/TIM
         ENDWHERE
 !
 !       * AEROSOL RADIUS CHANGE, LIMITED TO PARTICLES LARGER
@@ -318,7 +315,6 @@
         DEALLOCATE(TIPHI0 )
         DEALLOCATE(TIPSI  )
         DEALLOCATE(TIDDN  )
-        DEALLOCATE(TIDDNR )
         DEALLOCATE(TIM    )
         DEALLOCATE(TIMR   )
         DEALLOCATE(TIMT   )

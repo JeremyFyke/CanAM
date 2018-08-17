@@ -415,6 +415,9 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined radforce
       USE RAD_FORCE2
 #endif
+#if defined (pla)
+      USE SDPARM
+#endif
 %IF DEF,MPI,OR,DEF,COUPLED
       USE MPI
 %ENDIF
@@ -1961,25 +1964,19 @@ C
         CALL XIT('GCM:PLA',-2)
       ENDIF
       OPEN(NUACT,FILE='ACTDAT1',RECL=4000)
-      INQUIRE(FILE="AMDAT",EXIST=KRAD)
-      IF ( .NOT.KRAD ) THEN
-        CALL XIT('GCM:PLA',-3)
-      ENDIF
-      OPEN(NURAD1,FILE='AMDAT')
       INQUIRE(FILE="SSDAT",EXIST=KRAD)
       IF ( .NOT.KRAD ) THEN
         CALL XIT('GCM:PLA',-4)
       ENDIF
-      OPEN(NURAD2,FILE='SSDAT')
+      OPEN(NURAD1,FILE='SSDAT')
       CALL SDCONF(NUCOA)
       CALL SDPEMI
       CALL SCCONF
       CALL CNCONF(NUACT)
-      CALL RDCONF(NURAD1,NURAD2)
+      CALL RDCONF(NURAD1)
       CLOSE(NUCOA)
       CLOSE(NUACT)
       CLOSE(NURAD1)
-      CLOSE(NURAD2)
 #if defined (pfrc)
       INQUIRE(FILE="PLAFRC1",EXIST=PFFRC)
       IF ( .NOT.PFFRC ) THEN
@@ -2572,7 +2569,7 @@ C
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM)
+     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN)
 
 C         * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
 
@@ -4531,7 +4528,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM)
+     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN)
 
 #if defined timers
       if (mynode == 0) then

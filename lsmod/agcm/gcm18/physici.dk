@@ -671,11 +671,6 @@ C
      1                                       VMDBRD1,VSSBRD1,VOABRD2,
      2                                       VBCBRD2,VASBRD2,VMDBRD2,
      3                                       VSSBRD2
-      REAL,   DIMENSION(ILG,ILEV) :: SULIFRC,RSUIFRC,VSUIFRC,
-     1                               F1SUFRC,F2SUFRC,BCLIFRC,
-     2                               RBCIFRC,VBCIFRC,F1BCFRC,
-     3                               F2BCFRC,OCLIFRC,ROCIFRC,
-     4                               VOCIFRC,F1OCFRC,F2OCFRC
 #endif
 #if defined (aodpth)
 C
@@ -2514,6 +2509,58 @@ C
           AERIN(:,:,7)=XRBCY_R(:,2:ILEV+1)
           AERIN(:,:,8)=XROCO_R(:,2:ILEV+1)
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
+#else
+      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=AMLDROW
+        AERIN(:,:,2)=REAMROW
+        AERIN(:,:,3)=VEAMROW
+        AERIN(:,:,4)=FR1ROW
+        AERIN(:,:,5)=FR2ROW
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0 
+     1                                      .AND. NINT(RMOCI)==0 ) THEN
+        AERIN(:,:,1)=0.
+        AERIN(:,:,2)=REAMROW
+        AERIN(:,:,3)=VEAMROW
+        AERIN(:,:,4)=FR1ROW
+        AERIN(:,:,5)=FR2ROW
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=SULIROW
+        AERIN(:,:,2)=RSUIROW
+        AERIN(:,:,3)=VSUIROW
+        AERIN(:,:,4)=F1SUROW
+        AERIN(:,:,5)=F2SUROW
+      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==0 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=BCLIROW
+        AERIN(:,:,2)=RBCIROW
+        AERIN(:,:,3)=VBCIROW
+        AERIN(:,:,4)=F1BCROW
+        AERIN(:,:,5)=F2BCROW
+      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==0 ) THEN
+        AERIN(:,:,1)=OCLIROW
+        AERIN(:,:,2)=ROCIROW
+        AERIN(:,:,3)=VOCIROW
+        AERIN(:,:,4)=F1OCROW
+        AERIN(:,:,5)=F2OCROW
+      ELSE
+        CALL XIT('PHYSICI',-41)
+      ENDIF
+      AERIN(:,:,6)=SSLDROW*RMSS
+      AERIN(:,:,7)=RESSROW*RMSS
+      AERIN(:,:,8)=VESSROW*RMSS
+      AERIN(:,:,9)=DSLDROW*RMDU
+      AERIN(:,:,10)=REDSROW*RMDU
+      AERIN(:,:,11)=VEDSROW*RMDU
+      AERIN(:,:,12)=BCLDROW*RMBC
+      AERIN(:,:,13)=REBCROW*RMBC
+      AERIN(:,:,14)=VEBCROW*RMBC
+      AERIN(:,:,15)=OCLDROW*RMOC
+      AERIN(:,:,16)=REOCROW*RMOC
+      AERIN(:,:,17)=VEOCROW*RMOC
+#endif
 #endif
           
 
@@ -2714,13 +2761,13 @@ C
             ODS4ROW(IL) = ODS4ROW(IL) + ODS4ROL(IL)*SAVERAD
             ODS5ROW(IL) = ODS5ROW(IL) + ODS5ROL(IL)*SAVERAD
             ODSTROW(IL) = ODSTROL(IL)
-            ODSVROW(IL) = ODSVROW(IL) + ODSVROL(IL)*SAVERAD
+            ODSVROW(IL) = ODSVROW(IL)
             OFS1ROW(IL) = OFS1ROW(IL) + OFS1ROL(IL)*SAVERAD
             OFS2ROW(IL) = OFS2ROW(IL) + OFS2ROL(IL)*SAVERAD
             OFS3ROW(IL) = OFS3ROW(IL) + OFS3ROL(IL)*SAVERAD
             OFS4ROW(IL) = OFS4ROW(IL) + OFS4ROL(IL)*SAVERAD
             OFS5ROW(IL) = OFS5ROW(IL) + OFS5ROL(IL)*SAVERAD
-            OFSTROW(IL) = OFSTROW(IL) + OFSTROL(IL)*SAVERAD
+            OFSTROW(IL) = OFSTROW(IL)
             ABS1ROW(IL) = ABS1ROW(IL) + ABS1ROL(IL)*SAVERAD
             ABS2ROW(IL) = ABS2ROW(IL) + ABS2ROL(IL)*SAVERAD
             ABS3ROW(IL) = ABS3ROW(IL) + ABS3ROL(IL)*SAVERAD
@@ -3271,7 +3318,7 @@ C    ------------- INPUTS ARE BELOW.
 C
      6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,     
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
-     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,
+     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,   FLNDROW,
      9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
      B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2), 

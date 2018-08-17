@@ -48,7 +48,6 @@ C
 C     * DENSITIES.
 C
       REAL, PARAMETER :: DNH2O   =1.E+03
-      REAL :: DRYDN0                           ! DENSITY OF NUCLEATION PARTICLE
 C
 C     * KEY ARRAY SIZE PARAMETERS AND OTHER NUMERICAL PARAMETERS. 
 C
@@ -61,8 +60,9 @@ C
      1           ISWETT,ISWEXT,ISWINT,KWEXT,KWINT,NTRACS,KEXTSO4,
      2           KINTSO4,ISEXTSO4,ISINTSO4,ISEXTSS,ISINTSS,ISEXTNO3,
      3           ISINTNO3,ISEXTCL,ISINTCL,ISEXTOC,ISINTOC,ISEXTBC,
-     4           ISINTBC,ISEXTMD,ISINTMD,ISO4S,ISSS,INO3S,ICLS,IOCS,
-     5           IBCS,IMDS,KEXTSS,KEXTNO3,KEXTCL,KEXTOC,KEXTBC,
+     4           ISINTBC,ISEXTMD,ISINTMD,KEXTSAC,
+     2           KINTSAC,ISEXTSAC,ISINTSAC,ISO4S,ISSS,INO3S,ICLS,IOCS,
+     5           IBCS,IMDS,ISACS,KEXTSS,KEXTNO3,KEXTCL,KEXTOC,KEXTBC,
      6           KEXTMD,KINTSS,KINTNO3,KINTCL,KINTOC,KINTBC,KINTMD,
      7           IEXKAP,IINKAP,INSEX,INFEX,IMSEX,IMFEX,INSIN,INFIN,
      8           JGS6,JGSP,JSO2,JHPO,NGAS,NTRACT
@@ -87,6 +87,10 @@ C
       DATA ISINTBC  / 0 /
       DATA ISEXTMD  / 0 /
       DATA ISINTMD  / 0 /
+      DATA KEXTSAC  / 0 /
+      DATA KINTSAC  / 0 /
+      DATA ISEXTSAC / 0 /
+      DATA ISINTSAC / 0 /
       DATA ISO4S    / 0 /
       DATA ISSS     / 0 /
       DATA INO3S    / 0 /
@@ -94,6 +98,7 @@ C
       DATA IOCS     / 0 /
       DATA IBCS     / 0 /
       DATA IMDS     / 0 /
+      DATA ISACS    / 0 /
       DATA KEXTSS   / 0 /
       DATA KEXTNO3  / 0 /
       DATA KEXTCL   / 0 /
@@ -171,6 +176,7 @@ C     * AEROSOL TYPES.
 C
       TYPE TEXTT
         INTEGER :: ISEC,IDRB,NTBL
+        INTEGER, ALLOCATABLE, DIMENSION(:) :: ISO
         REAL :: RADB,RADE,DENS,MOLW,NUIO,DPST,DPSTAR,KAPPA,STICK
         CHARACTER(LEN=70) :: NAME
         REAL, ALLOCATABLE, DIMENSION(:) :: PSIM,DRYRC
@@ -193,6 +199,7 @@ C
       END TYPE TINTT
       TYPE TINTM
         INTEGER :: ISEC,IDRB,NTBL
+        INTEGER, ALLOCATABLE, DIMENSION(:) :: ISO
         REAL :: RADB,RADE,DPST,DPSTAR,STICK
         REAL, ALLOCATABLE, DIMENSION(:) :: PSIM,DRYRC
         LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: FLG
@@ -208,7 +215,8 @@ C
      3                                      IINCL,IEXCL,ITCL,
      4                                      IINOC,IEXOC,ITOC,
      5                                      IINBC,IEXBC,ITBC,
-     6                                      IINMD,IEXMD,ITMD
+     6                                      IINMD,IEXMD,ITMD,
+     7                                      IINSAC,IEXSAC,ITSAC
 C
 C     * PARAMETERS FOR COAGULATION CALCULATIONS.
 C

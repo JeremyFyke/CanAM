@@ -276,6 +276,9 @@ C
       CHARACTER(LEN=4) :: RFNAME = "    "
       INTEGER, DIMENSION(8) :: LWRK
 #endif
+#if defined pla
+      INTEGER, DIMENSION(8) :: LWRK
+#endif
 C
 C     * INPUT/OUTPUT WORK ARRAYS (MUST BE CONTIGUOUS).
 C

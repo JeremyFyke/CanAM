@@ -1221,13 +1221,14 @@ C
             ODS3(I)=AODS(I,3)
             ODS4(I)=AODS(I,4)
             ODS5(I)=AODS(I,5)
+            ODST(I)=AODS(I,6)
 C
 C           * SAVE TOTAL AEROSOL OPTICAL DEPTH FOR DAYTIME/CLEAR CONDITIONS.
 C
-            ODST(I)=0.
-            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
-              ODST(I)=AODS(I,6)
-            ENDIF
+C            ODST(I)=0.
+C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
+C              ODST(I)=AODS(I,6)
+C            ENDIF
 C
             EXS1(I)=EXTS(I,1)
             EXS2(I)=EXTS(I,2)
@@ -1241,27 +1242,29 @@ C
             ABS3(I)=ABSS(I,3)
             ABS4(I)=ABSS(I,4)
             ABS5(I)=ABSS(I,5)
+            ABST(I)=ABSS(I,6)
 C
 C           * SAVE TOTAL ABSORPTION AEROSOL OPTICAL DEPTH FOR 
 C           * DAYTIME/CLEAR CONDITIONS.
 C
-            ABST(I)=0.
-            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
-              ABST(I)=ABSS(I,6)
-            ENDIF
+C            ABST(I)=0.
+C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
+C              ABST(I)=ABSS(I,6)
+C            ENDIF
 C
             OFS1(I)=ANGSTR(I,1)
             OFS2(I)=ANGSTR(I,2)
             OFS3(I)=ANGSTR(I,3)
             OFS4(I)=ANGSTR(I,4)
             OFS5(I)=ANGSTR(I,5)
+            OFST(I)=ANGSTR(I,6)
 C
 C           * SAVE ANGSTROM EXPONENT FOR DAYTIME/CLEAR CONDITIONS.
 C
-            OFST(I)=0.
-            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
-              OFST(I)=ANGSTR(I,6)
-            ENDIF
+C            OFST(I)=0.
+C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
+C              OFST(I)=ANGSTR(I,6)
+C            ENDIF
           ENDDO
           DO I = IL1, IL2
             ODB1(I)=0.

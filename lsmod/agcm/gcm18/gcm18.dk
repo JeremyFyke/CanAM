@@ -1,6 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
+C     *                             removed.
 C     * Aug 14/2018 - M.Lazare.     Replace use of GTPAL bu GTPAT(1,IOWAT) in call to
 C     *                             COUPLER_IN and COUPLER_OUT.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK in call to GETGG14.
@@ -348,7 +350,6 @@ C     * START  = INPUT INITIAL SPECTRAL FIELDS (OR RESTART FILE).
 C     * PHYS   = INPUT INITIAL PHYSICS FIELDS.
 C     * OUTGCM = OUTPUT FORECAST FIELDS.
 C     * RSTART = OUTPUT RESTART FILE.
-C     * OLDIA  = OCEAN TO ATMOSPHERE INTERACTIVE FILE.
 C     * IA     = ATMOSPHERE TO OCEAN INTERACTIVE FILE.
 C     * OUTEND = OUTPUT MULTI-LEVEL TENDENCY FIELDS (PHYSICS/DYNAMICS).
 C     * OUTINV = OUTPUT FILE FOR INVARIANT FIELDS.
@@ -1528,11 +1529,7 @@ C
 C
 C     * DEFINE WHETHER RUNNING WITH RCM OR NOT.
 C
-#if defined rcm
-      LRCM        = .TRUE.
-#else
       LRCM        = .FALSE.
-#endif
 C
 C     * ABORT IF SHORTWAVE CALCULATIONS NOT DONE AT EVERY FULL LONGWAVE
 C     * CALCULATION (NEED OZONE WHICH IS CONTROLLED BY "ICSW", IN LONGWAVE).
@@ -2366,159 +2363,41 @@ C
      2              LON1X,LON2X,LON3X,LON4X,LON5X,LON6X,LON7X,
      3              GC,LONSL,NLAT)
 #endif
-C---------------------------------------------------------------------
-C     * SECTION 1-A. INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
-C     *              GET GRID PHYSICS FROM NUGG AND
-C     *              SPECTRAL FIELDS FROM NUSP.
-
-      IF (KSTART.LE.0)                                              THEN
-          CALL GETNAE(NUGG,ESCVPAK,EHCVPAK,ESEVPAK,EHEVPAK,
-     1                IJPAK,LON1,NLAT,GLL)
-          CALL GETGG14(NUGG,TGPAT,THLQPAT,THICPAT,SNOPAK,
-     1                 LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
-     2                 ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     3                 ALSWPAK,ALLWPAK,PHISPAK,
-     4                 SANDPAT,CLAYPAT,ORGMPAT,DPTHPAT,DRNPAT,SOCIPAT,
-     5                 FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,
-     6                 LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
-     7                 HLAKPAK,LLAKPAK,BLAKPAK,
-     8                 FLKUPAK,FLKRPAK,GICNPAK,FLNDPAK,
-     9                 LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
-     A                 LON1,NLAT,IDAY,GLL)
-
-          CALL GETDUE (NUGG,SPOTPAK,ST01PAK,ST02PAK,
-     1                 ST03PAK,ST04PAK,ST06PAK,ST13PAK,
-     2                 ST14PAK,ST15PAK,ST16PAK,ST17PAK,
-     3                 IJPAK,LON1,NLAT,GLL)
-C
-C         * GET LDAY VALUE.
-C
-          CALL GETLDAY(LDAY,IDAY)
-
-          CALL GETSPEX (NUSP,PHIS,PS, T ,P,C,ES,LA,LM,ILEV,LEVSPEC, 
-     1                  LS,LH,IDIV,LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-C
-C         * INITIALIZE TRACER FIELDS ABOUT TO BE READ.
-C         * THEN READ FROM START FILE IF NOT USING SURFACE INPUT.
-C
-          CALL PUTZERO(TRAC,LA*2*ILEV*NTRACA)
-          CALL PUTZERO(TRACNA,IP0J*ILEV*NTRACN*2)
-          IF(ITRINIT.NE.0)                                          THEN
-            IF(NTRACA.GT.0)                                        THEN
-              CALL GETRAC4(NUSP,TRAC,LA,LM,ILEV,LH,ITRAC,NTRAC,NTRACA,
-     1                     INDXA,ITRNAM,ITRIC,
-     2                     LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-            ENDIF
-C
-            IF(NTRACN.GT.0)                                        THEN
-              CALL GETRACNA3(NUSP,TRACNA,ILEV,LH,ITRAC,NTRAC,NTRACN,
-     1                       INDXNA,ITRNAM,ITRIC,ITRLVS,ITRLVF,
-     2                       IP0J,LON1,NLAT,GLL)   
-            ENDIF
-          ENDIF
-C
-          IF(NTRACN.GT.0)                                          THEN    
-C
-C           * COPY INP TIME  LEVEL INTO INM TIME LEVEL
-C
-            DO II=1,IP0J*ILEV*NTRACN
-              TRACNA(II,INM)=TRACNA(II,INP)
-            ENDDO
-          ENDIF
-C
-C         * INITIALIZE GRID FIELDS.
-C
-*CALL INIT12
-C
-C         * READ SPECIFIED CHEMISTRY FORCING FROM A FILE AT START
-C         * OF RUN. 
-C
-          CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
-*CALL GETEMIP2
-#if defined (pla)
-#if defined (pfrc)
-      CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
-     1             SSLDFPAK,RESSFPAK,VESSFPAK,DSLDFPAK,REDSFPAK,
-     2             VEDSFPAK,BCLDFPAK,REBCFPAK,VEBCFPAK,OCLDFPAK,
-     3             REOCFPAK,VEOCFPAK,ZCDNFPAK,BCICFPAK,BCDPFPAK,
-     4             AMLDFPAL,REAMFPAL,VEAMFPAL,FR1FPAL,FR2FPAL,
-     5             SSLDFPAL,RESSFPAL,VESSFPAL,DSLDFPAL,REDSFPAL,
-     6             VEDSFPAL,BCLDFPAL,REBCFPAL,VEBCFPAL,OCLDFPAL,
-     7             REOCFPAL,VEOCFPAL,ZCDNFPAL,BCICFPAL,BCDPFPAL,
-     8             LON1,NLAT,ILEV,INCD,IDAY,MDAYT,MDAYT1,
-     9             KOUNT,IJPAK,NUPF(MON),NUPF(MON1),LH,GLL)
-#endif
-#endif
-C
-#if defined transient_ozone_concentrations
-          CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
-     1                  LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-     2                  NUOZ_RAD,GLL)
-C
-          CALL GETRANOZ(O3CPAK,O3CPAL,NC4TO8("  O3"),LOCHEM,LEVOZC,
-     1                  LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-     2                  NUOZ_CHEM,GLL)
-#endif
-C
-
-          IF(ITRAFLX.NE.0)                                        THEN
-C
-C           * READ SPECIFIED TRACER SURFACE FLUX FROM A FILE AT START
-C           * OF RUN. OTHERWISE, THE INITIALIZED-TO-ZERO VALUES FROM
-C           * INIT_ ARE UNCHANGED.
-C
-C           * NOTE ALSO THAT "ITRNAM" IS USED TO SELECT THE FLUXES SO 
-C           * THE FIELDS IN THE MONTHLY AVERAGED FLUX FILE "NUXSFX"
-C           * (SET IN COMOPEN3) MUST HAVE THE SAME NAME AS THE TRACER 
-C           * ITRNAM.
-C           * NOTE FINALLY THAT THE SURFACE FLUXES ARE WRITTEN TO THE
-C           * RESTART FILE WITH THE NAME XS01 ETC.
-C
-            DO N=1,NTRAC
-              IF(ITRSRF(N).EQ.1) THEN
-               CALL GETXFXX(NUXSFX,XSFXPAK(1,N),XSFXPAL(1,N),
-     1                      LON1,NLAT,INCD,IDAY,MDAYTP,KOUNT,GLL,
-     2                      ITRNAM(N))
-              ENDIF
-            ENDDO
-          ENDIF
-C
 C----------------------------------------------------------------------
-C     * SECTION 1-B. INPUT FOR A RESTART OF THE MODEL.
+C     * SECTION 1. INPUT FOR A RESTART OF THE MODEL.
 C     * READ DATA FROM FILE NUSP
 
-      ELSE
 #if defined timers
-          if (mynode == 0) then
-            call date_and_time (big_ben(1),big_ben(2),big_ben(3),
-     &                          date_time)
-            w1_rrstart = timer(date_time)
-            w1_agcm    = w1_rrstart 
-          endif
+      if (mynode == 0) then
+        call date_and_time (big_ben(1),big_ben(2),big_ben(3),
+     &                      date_time)
+        w1_rrstart = timer(date_time)
+        w1_agcm    = w1_rrstart 
+      endif
 c
-c         * initialize accumulation timers to zero.
-c         * for i/o and energetics, only need wall-clock for node0.
+c     * initialize accumulation timers to zero.
+c     * for i/o and energetics, only need wall-clock for node0.
 c
       wc_rcoup=0.
       wc_wcoup=0.
-          wc_saveinp=0.
-          wc_saveacc=0.
-          wc_savener=0.
-          wc_bndforc=0.
-          wc_linspec=0.
-          wc_postlin=0.
-          wc_postdyn=0.
-          wc_postphs=0.
-          wc_legfd  =0.
-          wc_specfxd=0.
-          wc_cored  =0.
-          wc_specbxd=0.
-          wc_legbd  =0.
-          wc_legfp  =0.
-          wc_specfxp=0.
-          wc_corep  =0.
-          wc_specbxp=0.
-          wc_legbp  =0.
+      wc_saveinp=0.
+      wc_saveacc=0.
+      wc_savener=0.
+      wc_bndforc=0.
+      wc_linspec=0.
+      wc_postlin=0.
+      wc_postdyn=0.
+      wc_postphs=0.
+      wc_legfd  =0.
+      wc_specfxd=0.
+      wc_cored  =0.
+      wc_specbxd=0.
+      wc_legbd  =0.
+      wc_legfp  =0.
+      wc_specfxp=0.
+      wc_corep  =0.
+      wc_specbxp=0.
+      wc_legbp  =0.
 #endif
 
 #if defined (agcm_ctem)
@@ -2553,7 +2432,7 @@ C
      2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
      3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
 #endif
-          CALL RSTARTH(
+      CALL RSTARTH(
      1       +1,   NUSP, 
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
@@ -2571,21 +2450,19 @@ C
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN)
 
-C         * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
+C     * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
 
-          CALL SPTEMP(+1,P,  C,  T,  ES,  PS,  TRAC,
-     1               PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2               ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
+      CALL SPTEMP(+1,P,  C,  T,  ES,  PS,  TRAC,
+     1            PMB,CMB,TMB,ESMB,PSMB,TRACMB,
+     2            ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
 
-C         * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
+C     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
 
-          CALL UFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
-     1                  FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
-          IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
-     1         CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-
+      CALL UFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
+     1              FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
+      IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
+     1     CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
 C
-      ENDIF    ! KSTART .LE. 0
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -2602,22 +2479,22 @@ C
 C
 C CTEM - INITIALIZE INTERCELLULAR CO2 CONCENTRATIONS TO ZERO
 C
-              TAPTL = 0.
-           FSNOWPTL = 0.
-           TCANOPTL = 0.
-           TCANSPTL = 0.
-            TBARPTL = 0.
-           TBARCPTL = 0.
-          TBARCSPTL = 0.
-           TBARGPTL = 0.
-          TBARGSPTL = 0.
-          THLIQCPTL = 0.
-          THLIQGPTL = 0.
-            ANCSPTL = 0.
-            ANCGPTL = 0.
-           RMLCSPTL = 0.
-           RMLCGPTL = 0.
-          THICECPTL = 0.
+          TAPTL = 0.
+       FSNOWPTL = 0.
+       TCANOPTL = 0.
+       TCANSPTL = 0.
+        TBARPTL = 0.
+       TBARCPTL = 0.
+      TBARCSPTL = 0.
+       TBARGPTL = 0.
+      TBARGSPTL = 0.
+      THLIQCPTL = 0.
+      THLIQGPTL = 0.
+        ANCSPTL = 0.
+        ANCGPTL = 0.
+       RMLCSPTL = 0.
+       RMLCGPTL = 0.
+      THICECPTL = 0.
 
 #endif
 #ifdef use_cancpl
@@ -3110,11 +2987,6 @@ C
       w1_linspec = w2_saveinp
       wc_saveinp = wc_saveinp + (w2_saveinp - w1_saveinp)
 #endif
-
-C     * EVALUATE BESSEL FUNCTIONS AND FACTORS REQUIRED FOR DEEP
-C     * CUMULUS MOMENTUM MIXING SCHEME (MOMENT CALLED BY CONV2).
-
-C     IF(KOUNT.LE.KSTART)    CALL BESCON
 
       IF(KOUNT.LE.KSTART .OR. KOUNT.EQ.1)                           THEN
 

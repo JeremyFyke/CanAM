@@ -1,5 +1,7 @@
 %COMDECK SAVEINP5 
 C
+C     * Aug 19/2018 - M.Lazare.    Remove ICO2 redefinition for specified CO2
+C     *                            since now done in revised RSTARTH.
 C     * Nov 08/2017 - M.Lazare.    Add CMPLX intinsic specification for "TRAC"
 C     *                            ICO2 redefinition for specified CO2.
 C     * Aug 10/2017 - M.Lazare.    - FLAK->{FLKR,FLKU}.
@@ -119,42 +121,6 @@ C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
 C
       IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB")) THEN
 $CSP$   IF(NTRACA.GT.0) THEN
-#if defined carbon
-#if defined specified_co2
-C
-C         * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
-C         * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
-C         * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
-C         * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
-C         * WITHOUT THE INVERSE CALCULATION.
-C
-$CSP$     DO NA=1,NTRSPEC
-$CSP$       N=INDXA(NA)
-$CSP$       IF(N.EQ.ICO2)                                           THEN
-$CSP$         IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-$CSP$1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-$CSP$           REAL_ZERO = SQRT(2.)*RMCO2
-$CSP$           REAL_REST = 0.
-$CSP$         ELSE
-$CSP$           PINV  = 1./XPOW(N)
-$CSP$           XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV) 
-$CSP$           REAL_ZERO = SQRT(2.)*XXREF
-$CSP$           REAL_REST = XMIN(N)
-$CSP$         ENDIF
-$CSP$         DO L=1,ILEV
-$CSP$           DO I=1,LA
-$CSP$             MNK = (L-1)*LA+I
-$CSP$             TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
-$CSP$           ENDDO
-$CSP$           IF(MYNODE.EQ.0)                                    THEN
-$CSP$             MNK = (L-1)*LA+1
-$CSP$             TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
-$CSP$           ENDIF 
-$CSP$         ENDDO
-$CSP$       ENDIF           
-$CSP$     ENDDO
-#endif
-#endif
 $CSP$     CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
 $CSP$1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
 $CSP$2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)

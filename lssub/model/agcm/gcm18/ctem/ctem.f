@@ -368,12 +368,21 @@ C     GROWTH RESPIRATION COEFFICIENT
 C
 C     HUMIFICATION FACTOR - USED FOR TRANSFERRING CARBON FROM LITTER INTO 
 C     SOIL C POOL
-      DATA HUMICFAC/0.42, 0.42, 0.00,
-     &              0.53, 0.48, 0.48,
-C    &              0.42, 0.42, 0.00,
-     &              0.10, 0.10, 0.00,
-     &              0.42, 0.42, 0.00/
+C     DATA HUMICFAC/0.42, 0.42, 0.00,
+C    &              0.53, 0.48, 0.48,
+C    &              0.10, 0.10, 0.00,
+C    &              0.42, 0.42, 0.00/
 C
+C     VALUES FOR CMIP6 CANESM5-RC1. INCREASE HUMICFAC BY 0.04 TO INCREASE SOIL
+C     CARBON POOL A LITTLE BIT
+      DATA HUMICFAC/0.46, 0.46, 0.00,
+     &              0.57, 0.52, 0.48,
+C    &              0.42, 0.42, 0.00, THESE WERE THE ORIGINAL VALUES FOR CROPS
+     &              0.10, 0.10, 0.00,
+     &              0.45, 0.45, 0.00/
+
+
+
 C     CANOPY LIGHT/NITROGEN EXTINCTION COEFFICIENT 
       DATA   KN/0.50, 0.50, 0.00,
      &          0.50, 0.50, 0.50,

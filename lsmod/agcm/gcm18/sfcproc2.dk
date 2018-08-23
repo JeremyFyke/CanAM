@@ -101,7 +101,7 @@
      +             CFNLROW,  CFNSROW,  CFNRROW,
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
-     +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
+     +             WETFROW,   WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
 C
 C    following are CMIP6 CTEM related land cover output variables
@@ -117,6 +117,9 @@ C
 
 
 C
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF from arguments list
+C     *                             and subsequent passing to CTEM
+C     *                             Include additional CMIP6 output variables
 C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -772,7 +775,7 @@ C
      F     CLNDROW(ILG)    ! cLand
 
 C
-      REAL PEXFROW(ILG),      PFHCROW(ILG),      WETFROW(ILG),
+      REAL WETFROW(ILG),
      1     WETSROW(ILG),      LGHTROW(ILG)
 C
 C     * CTEM PFT FRACTIONS.
@@ -848,7 +851,7 @@ C
      A     CW1DGAT(ILGM),     CW2DGAT(ILGM),     FCOLGAT(ILGM),
      B     AREAGAT(ILGM)
 C
-      REAL PEXFGAT(ILGM),     PFHCGAT(ILGM),     WETFGAT(ILGM),
+      REAL WETFGAT(ILGM),
      1     WETSGAT(ILGM),     LGHTGAT(ILGM)
 C
 C     * CTEM PFT FRACTIONS.
@@ -1627,7 +1630,7 @@ C
          CALL CTEMG (
      1               CO2CG1GAT,CO2CG2GAT,CO2CS1GAT,CO2CS2GAT,
      2               CFLUXCSGAT,CFLUXCGGAT,CO2GAT,FSFGAT,
-     3               LGHTGAT,PFHCGAT,PEXFGAT,WETFGAT,WETSGAT,
+     3               LGHTGAT,WETFGAT,WETSGAT,
      4               SOILCGAT,LITRCGAT,ROOTCGAT,STEMCGAT,
      5               GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
      6               LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
@@ -1643,7 +1646,7 @@ C
      H               ICTEM,ICTEMP1,KOUNT,GMT,
      J               CO2CG1ROT,CO2CG2ROT,CO2CS1ROT,CO2CS2ROT,
      K               CFLUXCSROT,CFLUXCGROT,CO2ROW,FSFROT,
-     L               LGHTROW,PFHCROW,PEXFROW,WETFROW,WETSROW,
+     L               LGHTROW,WETFROW,WETSROW,
      M               SOILCROT,LITRCROT,ROOTCROT,STEMCROT,
      N               GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
      O               LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
@@ -2096,8 +2099,8 @@ C
      5                TBARGGTL, TBARGSGTL,     TAGTL,   DLZWGAT,
      6                 ANCSGTL,   ANCGGTL,  RMLCSGTL,  RMLCGGTL,
      7                 ZBTWGAT, THLIQCGTL, THLIQGGTL, CTMDELTAT,
-     8                 VMODGAT,   LGHTGAT,   PFHCGAT,
-     9                 PEXFGAT,   TBARGTL,     L2MAX,
+     8                 VMODGAT,   LGHTGAT,   
+     9                 TBARGTL,     L2MAX,
      A                NOL2PFTS,  PFCANCMX,  NFCANCMX,  LNDUSEON,
      B               THICECGTL,   SDEPGAT,  SPINFAST,  TODFCGAT,
      C                 WETFGAT,   WETSGAT,    POPDIN,    DOFIRE,

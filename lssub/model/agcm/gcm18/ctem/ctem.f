@@ -5,8 +5,8 @@
      5                       TBARG,   TBARGS,       TA,     DELZW,
      6                     ANCSVEG,  ANCGVEG, RMLCSVEG,  RMLCGVEG,    
      7                       ZBOTW,   THLIQC,   THLIQG,    DELTAT,
-     8                        VMOD,  LIGHTNG, PRBFRHUC, 
-     9                    EXTNPROB,     TBAR,    L2MAX,
+     8                        VMOD,  LIGHTNG,  
+     9                        TBAR,    L2MAX,
      A                    NOL2PFTS, PFCANCMX, NFCANCMX,  LNDUSEON,
      B                      THICEC, SOILDPTH, SPINFAST,   TODFRAC,
      C                     WETFRAC,WETFRAC_S,   POPDIN,    DOFIRE,
@@ -931,7 +931,7 @@ C     ------------------------------------------------------------------
 C
 C     CH4 WETLAND EMISSIONS
 C
-      CALL  CH4WETLAND (HETRORES, IL1, IL2, ILG, TA, WETFRAC,
+      CALL wetland_methane (HETRORES, IL1, IL2, ILG, TA, WETFRAC,
      1                        IG, NPP, TBAR, THLIQG, CURRLAT,
      2                     SAND,  WETFRAC_S,
      3                  CH4WET1,    CH4WET2,    WETFDYN,
@@ -1261,7 +1261,7 @@ C
             CALL DISTURB (STEMMASS, ROOTMASS, GLEAFMAS, BLEAFMAS,
      1                      THLIQC,   WILTSM,  FIELDSM,     VMOD,
      2                     LIGHTNG,  FCANCMX, LITRMASS,
-     3                    PRBFRHUC, RMATCTEM, EXTNPROB, PFTAREAB,
+     3                     RMATCTEM, PFTAREAB,
      4                         IL1,      IL2,       IG,      ICC,
      5                         ILG,     SORT, NOL2PFTS,       IC,
      6                    GRCLAREA,   THICEC,   POPDIN, LUCEMCOM,

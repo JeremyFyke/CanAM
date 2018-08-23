@@ -1,4 +1,14 @@
 %COMDECK SAVE_CTEM 
+C     * Aug 23/2018 - V.Arora.   Additional CMIP6 output variables
+C                                added to output to tm file
+C
+C     * Jul 17/2018 - V.Arora.   No need to output CH4N
+C                                and CH4H from specified wetlands. 
+C                                Also don't output CW2D because
+C                                we don't use it. So the only wetland
+C                                CH4 emissions are now based on dynamic
+C                                wetlands and heterotrophic respiration 
+C                                and called CW1D.
 C
 C     * Feb 16/2016 - M.Lazare.  New routine (common deck) for gcm19.
 C     *                          Save fields for CTEM, analagous to
@@ -119,12 +129,12 @@ C          27. NPP OF ROOTS
      &                  NC4TO8("CFNR"),1,GLL,WRKS)
 
 C          28. CH4 WETLAND EMISSIONS, HETEROTROPHIC RESP. BASED
-           CALL PUTGGB3(CH4HPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CH4H"),1,GLL,WRKS)
+C          CALL PUTGGB3(CH4HPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+C    &                  NC4TO8("CH4H"),1,GLL,WRKS)
 
 C          29. CH4 WETLAND EMISSIONS, NPP BASED
-           CALL PUTGGB3(CH4NPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CH4N"),1,GLL,WRKS)
+C          CALL PUTGGB3(CH4NPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+C    &                  NC4TO8("CH4N"),1,GLL,WRKS)
 
 C          30. DYNAMIC WETLAND FRACTION
            CALL PUTGGB3(WFRAPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
@@ -135,8 +145,8 @@ C          31. DYNAMIC CH4 WETLAND EMISSIONS, HETEROTROPHIC
      &                  NC4TO8("CW1D"),1,GLL,WRKS)
 
 C          32. DYNAMIC CH4 WETLAND EMISSIONS, NPP 
-           CALL PUTGGB3(CW2DPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CW2D"),1,GLL,WRKS)
+C          CALL PUTGGB3(CW2DPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+C    &                  NC4TO8("CW2D"),1,GLL,WRKS)
 
 C          33. CARBON LAND FLUX
            CALL PUTGGB3(FCOLPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,

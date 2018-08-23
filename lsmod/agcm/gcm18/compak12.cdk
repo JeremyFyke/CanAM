@@ -1,4 +1,6 @@
 %COMDECK COMPAK12 
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
+C     *
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -827,8 +829,6 @@ C
 C
 C     * INVARIANT.
 C
-      COMMON /PAK/ PEXFPAK  (IP0J)
-      COMMON /PAK/ PFHCPAK  (IP0J)
       COMMON /PAK/ WETFPAK  (IP0J)
       COMMON /PAK/ WETSPAK  (IP0J)
       COMMON /PAK/ LGHTPAK  (IP0J)

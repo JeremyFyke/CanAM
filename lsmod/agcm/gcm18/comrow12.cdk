@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
 C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.

@@ -15,10 +15,11 @@
      D       PS,    PSM,   PHIS,   TRAC,  TRACM,   
      E      GLL,LSRTOTAL,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
+     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  XREF, XPOW)
 C
 C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
 C     *                              {XPP,XP0,XPM} for "specified_co2" case (cosmetic).
+C     *                              Need to pass in XREF and XPOW.
 C     * May 04/2018 - S.Kharin.    - Replace PUTSPN with PUTSPNR (re-ordered spectral fields)
 C     * Apr 19/2018 - M.Lazare.    - Add ECO2 arrays (current and target).
 C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
@@ -230,6 +231,7 @@ C
       REAL     XP0(NTRAC),     XPM(NTRAC), TFICXM(NTRAC)
       REAL   XSRC0(NTRAC),   XSRCM(NTRAC)
       REAL   XSCL0(NTRAC),   XSCLM(NTRAC)
+      REAL    XREF(NTRAC),    XPOW(NTRAC)
 
       COMPLEX PS(LA),       PSM(LA),     PHIS(LA)
 
@@ -4641,18 +4643,11 @@ C         * OR FREE-CO2 SIMULATIONS FROM SPECIFIED-CO2 RUNS WITHOUT HAVING TO
 C         * RESORT TO ANY "DEKES".
 C
 #if defined specified_co2
-          RMCO2  =  CO2_PPM * 1.E-6 * 1.5188126
-          XPPCON =  CO2_PPM * 1.E-6 * 1.5188126 * 1.E+4  ! 1.E4 = (DP/G) = 1000HPA/G = 1.E5/10
+          RMCO2  =  CO2_PPM * 1.5188126
+          XPPCON =  CO2_PPM * 1.5188126 * 1.E+4  ! 1.E4 = (DP/G) = 1000HPA/G = 1.E5/10
           PRINT *, '0IN RSTARTH, XPPCON = ',XPPCON
-          IF(MYNODE.EQ.0) THEN
-            REAL_ZERO = SQRT(2.) * RMCO2
-            REAL_REST = 0.
-          ELSE
-            REAL_ZERO = 0.
-            REAL_REST = 0.
-          ENDIF
 
-          DO NA=1,NTRSPEC
+          DO NA=1,NTRACA
             N=INDXA(NA)  
             IF(N.EQ.ICO2)                                           THEN
               XPP(N)     = XPPCON
@@ -4662,14 +4657,25 @@ C
               XSRCRM1(N) = 1.
               IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
      1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-                REAL_ZERO = SQRT(2.) * RMCO2
-                REAL_REST = 0.
+                IF(MYNODE.EQ.0) THEN
+                  REAL_ZERO = SQRT(2.) * RMCO2
+                  REAL_REST = 0.
+                ELSE
+                  REAL_ZERO = 0.
+                  REAL_REST = 0.
+                ENDIF
               ELSE
                 PINV  = 1./XPOW(N)
                 XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
-                REAL_ZERO = SQRT(2.)*XXREF
-                REAL_REST = XMIN(N)
+                IF(MYNODE.EQ.0) THEN
+                  REAL_ZERO = SQRT(2.) * XXREF
+                  REAL_REST = XMIN(N)
+                ELSE
+                  REAL_ZERO = XMIN(N)
+                  REAL_REST = XMIN(N)
+                ENDIF
               ENDIF
+C
               DO L=1,ILEV
                 DO I=1,LA
                   TRAC (I,L,NA) = CMPLX(REAL_REST,0.)

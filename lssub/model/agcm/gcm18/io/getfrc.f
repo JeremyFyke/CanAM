@@ -189,7 +189,7 @@ C
           ENDDO
           ENDDO
 C
-          CALL GETAGBX(BCDPFPAK,NC4TO8("BCDP"),NUPF,NLON,NLAT,JOUR,GG) 
+          CALL GETAGBX(BCDPFPAK,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR,GG) 
           DO I=1,IJPAK
              BCDPFPAL(I) = BCDPFPAK(I)
           ENDDO
@@ -304,7 +304,7 @@ C
      1                 JOUR1,LH(L),GG)
          ENDDO
 C
-         CALL GETGGBX(BCDPFPAK,NC4TO8("BCDP"),NUPF1,NLON,NLAT,JOUR1,1,
+         CALL GETGGBX(BCDPFPAK,NC4TO8("DEPB"),NUPF1,NLON,NLAT,JOUR1,1,
      1                GG)
 C
          REWIND NUPF
@@ -404,7 +404,7 @@ C
      1                 JOUR,LH(L),GG)
          ENDDO
 C
-         CALL GETGGBX(BCDPFPAL,NC4TO8("BCDP"),NUPF,NLON,NLAT,JOUR,1,
+         CALL GETGGBX(BCDPFPAL,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR,1,
      1                GG)
 C
          LON=NLON-1
@@ -545,7 +545,7 @@ C
      1                 JOUR,LH(L),GG)
          ENDDO
 C
-         CALL GETGGBX(BCDPFPAL,NC4TO8("BCDP"),NUPF,NLON,NLAT,JOUR,1,
+         CALL GETGGBX(BCDPFPAL,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR,1,
      1                GG)
 C
         ENDIF

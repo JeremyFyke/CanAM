@@ -1699,7 +1699,11 @@ C
      3                SHJ, DZ, QLWC, QIWC, THROW(1,2), HROW(1,2),
      4                ZCLF, ZCDN, SCLFROW, SCDNROW, SLWCROW,
 #if defined (pla)
+#if defined (pfrc)
+     5                PRESSG, TCVROW, BCICFROW,
+#else
      5                PRESSG, TCVROW, BCICROW,
+#endif
 #else
      5                PRESSG, TCVROW, XROW(1,2,IBCY),
 #endif
@@ -3148,7 +3152,11 @@ C====================================================================
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
+#if (defined(pla) && defined(pfrc))
+     +             REFROW, REFROT, BCSNROW, BCSNROT, BCDPFROW)
+#else
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
+#endif
 C=======================================================================
 C     * GET MSLP AT THIS STEP (IN MBS).
 C

@@ -2635,6 +2635,30 @@ c.........End of component fluxes for extra RF radiation calls
             GO TO 500
           ENDIF
 
+          IF (JBUF(3).NE.NC4TO8("TBND")) THEN
+             !--- If TBND is missing from the restart then 
+             !--- set them to zero.
+             CALL PKZEROS2(TBNDPAK,IJPAK,LEV)
+             CALL PKZEROS2(TBNDPAL,IJPAK,LEV)
+          ELSE
+             !--- Otherwise read the fields from the restart as usual.
+             IBUF(3) = NC4TO8("TBND")
+             CALL RPKPHS4(LU,TBNDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                    GLL, OK)
+             IF (.NOT.OK )  THEN
+                IBUFBAD=IBUF(3)
+                GO TO 500
+             ENDIF
+
+             IBUF(3) = NC4TO8("TBNL")
+             CALL RPKPHS4(LU,TBNDPAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
+     1                    GLL, OK)
+             IF (.NOT.OK )  THEN
+                IBUFBAD=IBUF(3)
+                GO TO 500
+             ENDIF
+          END IF 
+
           IBUF(3) = NC4TO8(" OHL")
           CALL RPKPHS4(LU,  OHPAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -5813,6 +5837,12 @@ c...........surface values of radiative fluxes
 
           IBUF(3) = NC4TO8("SO4C")
           CALL WPKPHS4(LU,SO4CPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("TBND")
+          CALL WPKPHS4(LU,TBNDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("TBNL")
+          CALL WPKPHS4(LU,TBNDPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8(" OHL")
           CALL WPKPHS4(LU,  OHPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

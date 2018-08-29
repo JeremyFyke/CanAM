@@ -11,6 +11,7 @@
      +                    FDLT, FLGT, FDLCT, CSBT, CLBT, 
      +                    PART, CSDT, CSFT,
      +                    FSDBT, FSFBT, CSDBT, CSFBT, FSSBT, FSSCBT,
+     +                    TBND,
      9                    SHTJ, TFULL, SHJ, DSHJ, DZ, T, O3, Q,
      A                    CO2, CH4, AN2O, F11, F12, F113, F114,
      B                    CLD, RH, ANU, ETA, AERIN, IDIMR, IPAM,
@@ -150,6 +151,9 @@ C
 C
       PARAMETER (NBS = 4, NBL = 9, MAXNG = 10)
       REAL, PARAMETER :: M2KM = 0.001
+      REAL, PARAMETER :: MIN_TEMP=120.0 ! Minimum temperature in Kelvins
+      REAL, PARAMTERE :: MAX_TEMP=400.0 ! Maximum temperature in Kelvins
+
 C
 C     * OUTPUT ARRAYS.
 C
@@ -198,7 +202,7 @@ C
       REAL, DIMENSION(ILG,LAY)       :: SHJ, DSHJ, DZ, T, O3, Q,
      1                                  CO2, CH4, AN2O,  
      2                                  F11, F12, F113, F114,
-     3                                  CLD, RH, ANU, ETA 
+     3                                  CLD, RH, ANU, ETA, TBND 
       REAL, DIMENSION(ILG,LAY,IDIMR) :: AERIN
       REAL, DIMENSION(ILG,NBS)       :: SALB, CSAL
       REAL, DIMENSION(ILG)           :: PRESSG, GT, O3TOP, RMU, EM0,
@@ -255,8 +259,8 @@ C
      1                                   F1,F2,TAUOMC,O3G,CO2G,CH4G,
      2                                   O2, DIP, DT, CLDG, O2G,
      3                                   EXTA086, FR1BC, FR2BC, FR1OC, 
-     4                                   FR2OC, RHOC
-      REAL  ,  DIMENSION(ILG,LEV)     :: FLXU,FLXD,PFULL
+     4                                   FR2OC, RHOC, T_CLIP
+      REAL  ,  DIMENSION(ILG,LEV)     :: FLXU,FLXD,PFULL,TF_CLIP
       REAL  ,  DIMENSION(ILG,2,LEV)   :: REFL,TRAN
       REAL  ,  DIMENSION(ILG,12)      :: A1
       REAL  ,  DIMENSION(ILG)         :: C1,C2,BS
@@ -544,6 +548,33 @@ C
         MCONT                   =  MIN (ISUN(I), MCONT)
    36 CONTINUE
       MCONT = MCONT - 1                                  
+
+C
+C----------------------------------------------------------------------C
+C Clip the temperature profiles as needed so they are limited to be    C
+C within the allowed range.                                            C
+C----------------------------------------------------------------------C
+C
+      
+      DO K = 1, LEV
+         DO  I = IL1, IL2
+            TF_CLIP(I,K) = MIN(MAX(TFULL(I,K),MIN_TEMP),MAX_TEMP)
+         END DO ! I
+      END DO ! K
+
+      DO K = 1, ILEV
+         DO I = IL1, IL2
+            T_BND(I,K) =  0.0
+         END DO ! I
+      END DO ! K
+
+      DO K = 1, LAY
+         DO  I = IL1, IL2
+            T_CLIP(I,K) = MIN(MAX(T(I,K),MIN_TEMP),MAX_TEMP)
+            T_BND(I,K) = T_BND(I,K) + 1.0
+         END DO ! I
+      END DO ! K
+      
 C
 C     * AEROSOL INPUT INFORMATION.
 C
@@ -1436,7 +1467,7 @@ C
         A1(I,3)                 =  X * X * X
 C
         A1(I,4)                 =  0.0
-        A1(I,5)                 =  T(J,1) - 250.0
+        A1(I,5)                 =  T_CLIP(J,1) - 250.0
   230 CONTINUE
 C
       DO 255 K = 1, LAY
@@ -1463,7 +1494,7 @@ C
           O3G(I,K)              =  O3(J,K)
           CO2G(I,K)             =  CO2(J,K)
           CH4G(I,K)             =  CH4(J,K)
-          TG(I,K)               =  T(J,K)
+          TG(I,K)               =  T_CLIP(J,K)
           DT(I,K)               =  TG(I,K) - 250.0
           PG(I,K)               =  P(J,K)
           OMCI(I,K)             =  DIP(J,K) 
@@ -2516,7 +2547,7 @@ C
  
           DP(I,K)               =  0.0102 * PRESSG(I) * 
      1                            (SHTJ(I,KP1) - SHTJ(I,K))
-          DT(I,K)               =  T(I,K) - 250.0 
+          DT(I,K)               =  T_CLIP(I,K) - 250.0 
   500   CONTINUE
   505 CONTINUE
 C
@@ -2530,7 +2561,7 @@ C
         FDLC(I)                 =  0.0
         MTOP(I)                 =  0
         ISUN(I)                 =  1 
-        A1(I,5)                 =  T(I,1) - 250.0
+        A1(I,5)                 =  T_CLIP(I,1) - 250.0
   510 CONTINUE
       DO 520 K = 1, LEV
       DO 520 I = IL1, IL2
@@ -2600,7 +2631,7 @@ C----------------------------------------------------------------------C
 C    REUSING SPACE O3G FOR DBF                                         C
 C----------------------------------------------------------------------C
 C
-        CALL PLANCK3(BF, BST, URBF, A1(1,2), A1(1,3), O3G, TFULL, GTTL,
+        CALL PLANCK3(BF, BST, URBF, A1(1,2), A1(1,3), O3G, TF_CLIP,GTTL,
      1               IB, ITILE,
      2               IL1, IL2, ILG, LAY, LEV, NTILE)
 C

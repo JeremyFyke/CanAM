@@ -152,7 +152,7 @@ C
       PARAMETER (NBS = 4, NBL = 9, MAXNG = 10)
       REAL, PARAMETER :: M2KM = 0.001
       REAL, PARAMETER :: MIN_TEMP=120.0 ! Minimum temperature in Kelvins
-      REAL, PARAMTERE :: MAX_TEMP=400.0 ! Maximum temperature in Kelvins
+      REAL, PARAMETER :: MAX_TEMP=400.0 ! Maximum temperature in Kelvins
 
 C
 C     * OUTPUT ARRAYS.
@@ -564,14 +564,14 @@ C
 
       DO K = 1, ILEV
          DO I = IL1, IL2
-            T_BND(I,K) =  0.0
+            TBND(I,K) =  0.0
          END DO ! I
       END DO ! K
 
       DO K = 1, LAY
          DO  I = IL1, IL2
             T_CLIP(I,K) = MIN(MAX(T(I,K),MIN_TEMP),MAX_TEMP)
-            T_BND(I,K) = T_BND(I,K) + 1.0
+            TBND(I,K) = TBND(I,K) + 1.0
          END DO ! I
       END DO ! K
       

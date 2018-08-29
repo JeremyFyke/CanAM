@@ -90,10 +90,18 @@ C    &              0.4020, 0.4020, 0.0000,
      &              0.5260, 0.5260, 0.0000/ 
 C
 C     SOIL CARBON RESPIRATION RATES AT 15 C IN KG C/KG C.YEAR
-      DATA BSRATESC/0.0260, 0.0260, 0.0000, 
-     &              0.0208, 0.0208, 0.0208,
-     &              0.0310, 0.0310, 0.0000,
-     &              0.0125, 0.0125, 0.0000/ 
+C     DATA BSRATESC/0.0260, 0.0260, 0.0000, 
+C    &              0.0208, 0.0208, 0.0208,
+C    &              0.0310, 0.0310, 0.0000,
+C    &              0.0125, 0.0125, 0.0000/ 
+C
+C     DECREASE BSRATESC TO INCREASE PRE-INDUSTRIAL SOIL C POOL
+C     FOR CMIP6 CANESM5
+      DATA BSRATESC/0.0210, 0.0210, 0.0000, 
+     &              0.0175, 0.0170, 0.0208,
+     &              0.0263, 0.0263, 0.0000,
+     &              0.0106, 0.0106, 0.0000/ 
+C
 C
 C     PARAMETER DETERMINING AVERAGE CARBON PROFILE, SAME AS IN BIO2STR F0R
 C     AVERAGE ROOT PROFILE

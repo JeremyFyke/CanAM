@@ -565,11 +565,13 @@ C
       DO K = 1, LEV
          DO  I = IL1, IL2
 
-            IF (TFULL(I,K) .LE. MIN_TEMP) THEN
+            TF_CLIP(I,K) = TFULL(I,K)
+
+            IF (TF_CLIP(I,K) .LE. MIN_TEMP) THEN
                TF_CLIP(I,K) = MIN_TEMP
             ENDIF
             
-            IF (TFULL(I,K) .GE. MAX_TEMP) THEN
+            IF (TF_CLIP(I,K) .GE. MAX_TEMP) THEN
                TF_CLIP(I,K) = MAX_TEMP
             END IF
 
@@ -579,12 +581,14 @@ C
       DO K = 1, LAY
          DO  I = IL1, IL2
 
-            IF (T(I,K) .LE. MIN_TEMP) THEN
+            T_CLIP(I,K) = T(I,K)
+
+            IF (T_CLIP(I,K) .LE. MIN_TEMP) THEN
                T_CLIP(I,K) = MIN_TEMP
                TBND(I,K) = TBND(I,K) + 1.0
             ENDIF
             
-            IF (T(I,K) .GE. MAX_TEMP) THEN
+            IF (T_CLIP(I,K) .GE. MAX_TEMP) THEN
                T_CLIP(I,K) = MAX_TEMP
                TBND(I,K) = TBND(I,K) + 1.0
             END IF

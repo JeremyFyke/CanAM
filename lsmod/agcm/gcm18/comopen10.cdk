@@ -95,7 +95,7 @@ C
 #endif
 #if defined (pla)
 #if defined (pfrc)
-      INTEGER, DIMENSION(2) :: NUPF = (/ 81, 82 /)
+      INTEGER :: NUPF = 81
 #endif
 #endif
 %IF DEF,MPI,OR,DEF,COUPLED

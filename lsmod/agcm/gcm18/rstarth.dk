@@ -274,9 +274,8 @@ C
 C
       INTEGER LR(LEVRF)
       CHARACTER(LEN=4) :: RFNAME = "    "
-      INTEGER, DIMENSION(8) :: LWRK
 #endif
-#if defined pla
+#if (defined(radforce) || defined(pla))
       INTEGER, DIMENSION(8) :: LWRK
 #endif
 C

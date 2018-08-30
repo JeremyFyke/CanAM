@@ -555,23 +555,40 @@ C Clip the temperature profiles as needed so they are limited to be    C
 C within the allowed range.                                            C
 C----------------------------------------------------------------------C
 C
-      
-      DO K = 1, LEV
-         DO  I = IL1, IL2
-            TF_CLIP(I,K) = MIN(MAX(TFULL(I,K),MIN_TEMP),MAX_TEMP)
-         END DO ! I
-      END DO ! K
-
+ 
       DO K = 1, ILEV
          DO I = IL1, IL2
             TBND(I,K) =  0.0
          END DO ! I
       END DO ! K
+     
+      DO K = 1, LEV
+         DO  I = IL1, IL2
+
+            IF (TFULL(I,K) .LE. MIN_TEMP) THEN
+               TF_CLIP(I,K) = MIN_TEMP
+            ENDIF
+            
+            IF (TFULL(I,K) .GE. MAX_TEMP) THEN
+               TF_CLIP(I,K) = MAX_TEMP
+            END IF
+
+         END DO ! I
+      END DO ! K
 
       DO K = 1, LAY
          DO  I = IL1, IL2
-            T_CLIP(I,K) = MIN(MAX(T(I,K),MIN_TEMP),MAX_TEMP)
-            TBND(I,K) = TBND(I,K) + 1.0
+
+            IF (T(I,K) .LE. MIN_TEMP) THEN
+               T_CLIP(I,K) = MIN_TEMP
+               TBND(I,K) = TBND(I,K) + 1.0
+            ENDIF
+            
+            IF (T(I,K) .GE. MAX_TEMP) THEN
+               T_CLIP(I,K) = MAX_TEMP
+               TBND(I,K) = TBND(I,K) + 1.0
+            END IF
+
          END DO ! I
       END DO ! K
       

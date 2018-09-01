@@ -274,8 +274,6 @@ C
 C
       INTEGER LR(LEVRF)
       CHARACTER(LEN=4) :: RFNAME = "    "
-#endif
-#if (defined(radforce) || defined(pla))
       INTEGER, DIMENSION(8) :: LWRK
 #endif
 C
@@ -1853,6 +1851,57 @@ C
 #endif
 #if defined (pla)
 #if defined (pfrc)
+          CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=LWRK(3)
+            GO TO 500
+          ENDIF
+          BACKSPACE (LU)
+          IF (LWRK(3).NE.NC4TO8("BCDK")) THEN
+              WRITE(6,*) 'RSTARTEH: PLA VARIABLES not in restart file.'
+              WRITE(6,*) 'Setting to zero.'
+              BCDPFPAK=0.
+              BCDPFPAL=0.
+              AMLDFPAK=0.                                                                                                                             
+              AMLDFPAL=0.                                                                                                                             
+              REAMFPAK=0.                                                                                                                             
+              REAMFPAL=0.                                                                                                                             
+              VEAMFPAK=0.                                                                                                                             
+              VEAMFPAL=0.                                                                                                                             
+              FR1FPAK =0.                                                                                                                             
+              FR1FPAL =0.                                                                                                                             
+              FR2FPAK =0.
+              FR2FPAL =0.
+              SSLDFPAK=0.
+              SSLDFPAL=0.
+              RESSFPAK=0.
+              RESSFPAL=0.
+              VESSFPAK=0.
+              VESSFPAL=0.
+              DSLDFPAK=0.
+              DSLDFPAL=0.
+              REDSFPAK=0.
+              REDSFPAL=0.
+              VEDSFPAK=0.
+              VEDSFPAL=0.
+              BCLDFPAK=0.
+              BCLDFPAL=0.
+              REBCFPAK=0.
+              REBCFPAL=0.
+              VEBCFPAK=0.
+              VEBCFPAL=0.
+              OCLDFPAK=0.
+              OCLDFPAL=0.
+              REOCFPAK=0.
+              REOCFPAL=0.
+              VEOCFPAK=0.
+              VEOCFPAL=0.
+              ZCDNFPAK=0.
+              ZCDNFPAL=0.
+              BCICFPAK=0.
+              BCICFPAL=0.
+              GOTO 601
+          ENDIF
 
           IBUF(3) = NC4TO8("BCDK")
           CALL RPKPHS4(LU,BCDPFPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -2173,7 +2222,7 @@ C
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
-
+ 601      CONTINUE
 #endif
 #endif
 
@@ -5583,7 +5632,6 @@ C         *************************************************************
 #endif
 #if defined (pla)
 #if defined (pfrc)
-
           IBUF(3) = NC4TO8("BCDK")
           CALL WPKPHS4(LU,BCDPFPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
      1                 LH)

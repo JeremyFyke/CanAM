@@ -6,6 +6,9 @@
      5                         IL1, IL2, ILG, LAY, LEV,
      6                         NTILE)
 C
+C     * Sept 3/2018 - J. COLE  Promoted more variables to real*8
+C     *                        Hopefully this will make code more robust.
+C
 C     * Feb 10/2014 - J.LI.    Revised version for gcm18:
 C     *                        - Compute the direct beam using the
 C     *                          unscaled cloud optical properties.
@@ -79,7 +82,8 @@ C     RMUF:      DIFFUSE REFLECTION FROM MODEL BOTTOM LEVEL            C
 C----------------------------------------------------------------------C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
-C
+
+C     
       REAL CUMDTR(ILG,2,LEV), UCUMDTR(ILG,2,LEV), TRAN0(ILG)
       REAL REFL(ILG,NTILE,2,LEV), TRAN(ILG,NTILE,2,LEV),
      1     ALBSURT(ILG,NTILE), CSALBT(ILG,NTILE)
@@ -105,7 +109,24 @@ c
       real*8 y,yx,dm,gscw,appgm,apmgm,omarcs,sf2
       real*8 tau2,om2,ssgas2,sdtr,x3,x4,srdf,stdf,srdr,stdr
       real*8 x5,x6,x7,x,lowbnd
-c
+
+      real*8 rdf8,tdf8,rdr8,tdr8,dtr8,udtr8
+      real*8 arg_alamd, arg_dtr, arg_udtr, arg_efun
+      real*8 rmu8(ilg),c18(ilg),c28(ilg)
+      real*8 taua8(ilg,lay), taur8(ilg,lay), taug8(ilg,lay), 
+     +       tauoma8(ilg,lay),tauomga8(ilg,lay), f18(ilg,lay), 
+     +       f28(ilg,lay), tauc8(ilg,lay),tauomc8(ilg,lay),
+     +       tauomgc8(ilg,lay)
+
+      real*8, parameter :: r_0_5=0.5_8, 
+     +                     r_one=1.0_8, 
+     +                     r_1_5=1.5_8, 
+     +                     r_three=3.0_8,
+     +                     r_zero=0.0_8,
+     +                     r_mone=-1.0_8, 
+     +                     eps_10=1.0D-10,
+     +                     eps_20=1.0D-20
+
       data lowbnd /1.e-15/
 
 C-------------------
@@ -114,20 +135,40 @@ C-------------------
 
       DO 10 K = LEV1, LEV
         DO 20 I = IL1,IL2
-          CUMDTR(I,1:2,K) = 0.0
-         UCUMDTR(I,1:2,K) = 0.0
+          CUMDTR(I,1:2,K) = r_zero
+         UCUMDTR(I,1:2,K) = r_zero
  20     CONTINUE
  10   CONTINUE
 
       DO K = LEV1, LEV
         DO M = 1, NTILE
           DO I = IL1,IL2
-            REFL(I,M,1:2,K) = 0.0
-            TRAN(I,M,1:2,K) = 0.0
+            REFL(I,M,1:2,K) = r_zero
+            TRAN(I,M,1:2,K) = r_zero
           END DO ! I
         END DO ! M
       END DO ! K
 
+      DO I = IL1, IL2
+         rmu8(i) = REAL(RMU(I),8)
+         c18(i)  = REAL(C1(I),8)
+         c28(i)  = REAL(C2(I),8)
+      END DO
+
+      DO K = 1, LAY
+         DO I = IL1, IL2
+            taua8(i,k)    = REAL(TAUA(I,K),8)
+            taur8(i,k)    = REAL(TAUR(I,K),8)
+            taug8(i,k)    = REAL(TAUG(I,K),8)
+            tauoma8(i,k)  = REAL(TAUOMA(I,K),8)
+            tauomga8(i,k) = REAL(TAUOMGA(I,K),8)
+            tauc8(i,k)    = REAL(TAUC(I,K),8)
+            tauomc8(i,k)  = REAL(TAUOMC(I,K),8)
+            tauomgc8(i,k) = REAL(TAUOMGC(I,K),8)
+            f18(i,k)      = REAL(F1(I,K),8)
+            f28(i,k)      = REAL(F2(I,K),8)
+         END DO ! I
+      END DO ! K
 C
 C----------------------------------------------------------------------C
 C     COMBINE THE OPTICAL PROPERTIES FOR SOLAR,                        C
@@ -142,45 +183,57 @@ C----------------------------------------------------------------------C
 
       DO 200 K = LEV1, LAY
         DO 200 I = IL1, IL2
-          EXTOPT          =  TAUA(I,K) + TAUR(I,K) + TAUG(I,K)
-          OMARS           =  TAUOMA(I,K) + TAUR(I,K)
-          SSALB           =  OMARS / (EXTOPT + 1.E-20)
-          SF1             =  F1(I,K) / OMARS
+          EXTOPT          =  TAUA8(I,K) +  TAUR8(I,K) +  TAUG8(I,K)
+          OMARS           =  TAUOMA8(I,K) + TAUR8(I,K)
+          SSALB           =  OMARS / (EXTOPT + EPS_20)
+          SF1             =  F18(I,K) / OMARS
           SF              =  SSALB * SF1
-          TAU1            =  EXTOPT * (1.0 - SF)
-          OM1             = (SSALB - SF) / (1.0 - SF)
-          COW             =  1.0 - OM1 + 1.E-10
-          SSGAS1          = (TAUOMGA(I,K) / OMARS - SF1) /
-     1                      (1.0 - SF1)
-          COWG            =  1.0 - OM1 * SSGAS1
-          ALAMD           =  SQRT(3.0 * COW * COWG)
+          TAU1            =  EXTOPT * (r_one - SF)
+          OM1             = (SSALB - SF) / (r_one - SF)
+          COW             =  r_one - OM1 + eps_10
+          SSGAS1          = (TAUOMGA8(I,K) / OMARS - SF1) /
+     1                      (r_one - SF1)
+          COWG            =  r_one - OM1 * SSGAS1
+          arg_alamd       =  r_three * COW * COWG
+          ALAMD           =  SQRT(arg_alamd)
 C
-          DTR(I,1,K)      =  EXP( - TAU1 / RMU(I))
-         UDTR(I,1,K)      =  EXP( - EXTOPT / RMU(I))
-          U               =  1.50 * COWG / ALAMD
+          arg_dtr         =  r_mone * TAU1 / RMU8(I)
+          arg_udtr        =  r_mone * EXTOPT / RMU8(I)
+          DTR8            =  EXP(arg_dtr)
+         UDTR8            =  EXP(arg_udtr)          
+          U               =  r_1_5 * COWG / ALAMD
           U2              =  U + U
           UU              =  U * U
-          EFUN            =  EXP(- ALAMD * TAU1)
+          arg_efun        =  r_mone * ALAMD * TAU1
+          EFUN            =  EXP(arg_efun)
           EFUN2           =  EFUN * EFUN
-          X1              = (UU - U2 + 1.0) * EFUN2
-          RN              =  1.0 / (UU + U2 + 1.0 - X1)
-          X2              =  ALAMD * RMU(I)
-          Y               =  1.0 - X2 * X2
+          X1              = (UU - U2 + r_one) * EFUN2
+          RN              =  r_one / (UU + U2 + r_one - X1)
+          X2              =  ALAMD * RMU8(I)
+          Y               =  r_one - X2 * X2
           YX              =  SIGN( MAX( ABS(Y), LOWBND), Y )
           DM              =  OM1 / YX
           GSCW            =  SSGAS1 * COW
-          APPGM           = (C1(I) + 0.50 +
-     1                       GSCW * (C1(I) + C2(I))) * DM
-          APMGM           = (C1(I) - 0.50 +
-     1                       GSCW * (C1(I) - C2(I))) * DM
-          RDF(I,1,K)      = (UU - 1.0) * (1.0  - EFUN2) * RN
-          TDF(I,1,K)      = (U2 + U2) * EFUN * RN
-          RDR(I,1,K)      =  APPGM * RDF(I,1,K) + APMGM *
-     1                      (TDF(I,1,K) * DTR(I,1,K) - 1.0)
-          TDR(I,1,K)      =  APPGM * TDF(I,1,K) +
-     1                      (APMGM * RDF(I,1,K) - APPGM + 1.0) *
-     2                       DTR(I,1,K)
+          APPGM           = (C18(I) + r_0_5 +
+     1                       GSCW * (C18(I) + C28(I)))*DM
+          APMGM           = (C18(I) - r_0_5 +
+     1                       GSCW * (C18(I) - C28(I)))*DM
+          RDF8            = (UU - r_one) * (r_one  - EFUN2) * RN
+          TDF8            = (U2 + U2) * EFUN * RN
+          RDR8            =  APPGM * RDF8 
+     1                    +  APMGM*(TDF8 * DTR8 - r_one)
+          TDR8            =  APPGM * TDF8 
+     1                    + (APMGM * RDF8 - APPGM + r_one) * DTR8
+
+          RDF(I,1,K)      = REAL(rdf8,4)
+          TDF(I,1,K)      = REAL(tdf8,4)
+          RDR(I,1,K)      = REAL(rdr8,4)
+          TDR(I,1,K)      = REAL(tdr8,4)
+          DTR(I,1,K)      = REAL(dtr8,4)
+          UDTR(I,1,K)     = REAL(udtr8,4)
+
  200  CONTINUE
+
 C
       DO 300 I = IL1, IL2
 C
@@ -296,46 +349,58 @@ C----------------------------------------------------------------------C
           DTR(I,2,K)      =  DTR(I,1,K)
          UDTR(I,2,K)      = UDTR(I,1,K)
         ELSE
-          EXTOPT          =  TAUC(I,K) + TAUA(I,K) +
-     1                       TAUR(I,K) + TAUG(I,K)
-          OMARCS          =  TAUOMC(I,K) + TAUR(I,K)
+          EXTOPT          =  TAUC8(I,K) + TAUA8(I,K) +
+     1                       TAUR8(I,K) + TAUG8(I,K)
+          OMARCS          =  TAUOMC8(I,K) + TAUR8(I,K)
           SSALB           =  OMARCS / EXTOPT
-          SF2             =  F2(I,K) / OMARCS
+          SF2             =  F28(I,K) / OMARCS
           SF              =  SSALB * SF2
-          TAU2            =  EXTOPT * (1.0 - SF)
-          OM2             = (SSALB - SF) / (1.0 - SF)
-          COW             =  1.0 - OM2
-          SSGAS2          = (TAUOMGC(I,K)/ OMARCS - SF2) /
-     1                      (1.0 - SF2)
-          COWG            =  1.0 - OM2 * SSGAS2
-          ALAMD           =  SQRT(3.0 * COW * COWG)
+          TAU2            =  EXTOPT * (r_one - SF)
+          OM2             = (SSALB - SF) / (r_one - SF)
+          COW             =  r_one - OM2
+          SSGAS2          = (TAUOMGC8(I,K)/ OMARCS - SF2) /
+     1                      (r_one - SF2)
+          COWG            =  r_one - OM2 * SSGAS2
+          arg_alamd       =  r_three * COW * COWG
+          ALAMD           =  SQRT(arg_alamd)
 C
-          DTR(I,2,K)      =  EXP(- TAU2 / RMU(I))
-         UDTR(I,2,K)      =  EXP(- EXTOPT / RMU(I))
-          U               =  1.50 * COWG / ALAMD
+          arg_dtr         =  r_mone * TAU2 / RMU8(I)
+          arg_udtr        =  r_mone * EXTOPT / RMU8(I)
+          DTR8            =  EXP(arg_dtr)
+         UDTR8            =  EXP(arg_udtr)
+          U               =  r_1_5 * COWG / ALAMD
           U2              =  U + U
           UU              =  U * U
-          EFUN            =  EXP(- ALAMD * TAU2)
+          arg_efun        =  r_mone * ALAMD * TAU2
+          EFUN            =  EXP(arg_efun)
           EFUN2           =  EFUN * EFUN
-          X3              = (UU - U2 + 1.0) * EFUN2
-          RN              =  1.0 / (UU + U2 + 1.0 - X3)
-          X4              =  ALAMD * RMU(I)
-          Y               =  1.0 - X4 * X4
+          X3              = (UU - U2 + r_one) * EFUN2
+          RN              =  r_one / (UU + U2 + r_one - X3)
+          X4              =  ALAMD * RMU8(I)
+          Y               =  r_one - X4 * X4
           YX              =  SIGN( MAX( ABS(Y), LOWBND), Y )
           DM              =  OM2 / YX
           GSCW            =  SSGAS2 * COW
-          APPGM           = (C1(I) + 0.50 +
-     1                       GSCW * (C1(I) + C2(I))) * DM
-          APMGM           = (C1(I) - 0.50 +
-     1                       GSCW * (C1(I) - C2(I))) * DM
+          APPGM           = (C18(I) + r_0_5 +
+     1                       GSCW * (C18(I) + C28(I))) * DM
+          APMGM           = (C1(I) - r_0_5 +
+     1                       GSCW * (C18(I) - C28(I))) * DM
 
-          RDF(I,2,K)      = (UU - 1.0) * (1.0  - EFUN2) * RN
-          TDF(I,2,K)      = (U2 + U2) * EFUN * RN
-          RDR(I,2,K)      =  APPGM * RDF(I,2,K) + APMGM *
-     1                      (TDF(I,2,K) * DTR(I,2,K) - 1.0)
-          TDR(I,2,K)      =  APPGM * TDF(I,2,K) +
-     1                      (APMGM * RDF(I,2,K) - APPGM + 1.0) *
-     2                       DTR(I,2,K)
+          RDF8            = (UU - r_one) * (r_one - EFUN2) * RN
+          TDF8            = (U2 + U2) * EFUN * RN
+          RDR8            =  APPGM * RDF8 + APMGM *
+     1                      (TDF8 * DTR8 - r_one)
+          TDR8            =  APPGM * TDF8 +
+     1                      (APMGM * RDF8 - APPGM + r_one) *
+     2                       DTR8
+
+          RDF(I,2,K)      = REAL(rdf8,4)
+          TDF(I,2,K)      = REAL(tdf8,4)
+          RDR(I,2,K)      = REAL(rdr8,4)
+          TDR(I,2,K)      = REAL(tdr8,4)
+          DTR(I,2,K)      = REAL(dtr8,4)
+          UDTR(I,2,K)     = REAL(udtr8,4)
+
         ENDIF
  600  CONTINUE
 C

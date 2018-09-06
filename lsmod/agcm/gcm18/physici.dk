@@ -2514,6 +2514,7 @@ C
           AERIN(:,:,8)=XROCO_R(:,2:ILEV+1)
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
 #else
+#ifndef pfrc
       IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
      1                                      .AND. NINT(RMOCI)==1 ) THEN
         AERIN(:,:,1)=AMLDROW
@@ -2564,6 +2565,37 @@ C
       AERIN(:,:,15)=OCLDROW*RMOC
       AERIN(:,:,16)=REOCROW*RMOC
       AERIN(:,:,17)=VEOCROW*RMOC
+#else
+      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=AMLDFROW
+        AERIN(:,:,2)=REAMFROW
+        AERIN(:,:,3)=VEAMFROW
+        AERIN(:,:,4)=FR1FROW
+        AERIN(:,:,5)=FR2FROW
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0 
+     1                                      .AND. NINT(RMOCI)==0 ) THEN
+        AERIN(:,:,1)=0.
+        AERIN(:,:,2)=REAMFROW
+        AERIN(:,:,3)=VEAMFROW
+        AERIN(:,:,4)=FR1FROW
+        AERIN(:,:,5)=FR2FROW
+      ELSE
+        CALL XIT('PHYSICI',-41)
+      ENDIF
+      AERIN(:,:,6)=SSLDFROW*RMSS
+      AERIN(:,:,7)=RESSFROW*RMSS
+      AERIN(:,:,8)=VESSFROW*RMSS
+      AERIN(:,:,9)=DSLDFROW*RMDU
+      AERIN(:,:,10)=REDSFROW*RMDU
+      AERIN(:,:,11)=VEDSFROW*RMDU
+      AERIN(:,:,12)=BCLDFROW*RMBC
+      AERIN(:,:,13)=REBCFROW*RMBC
+      AERIN(:,:,14)=VEBCFROW*RMBC
+      AERIN(:,:,15)=OCLDFROW*RMOC
+      AERIN(:,:,16)=REOCFROW*RMOC
+      AERIN(:,:,17)=VEOCFROW*RMOC
+#endif
 #endif
           
 

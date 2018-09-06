@@ -208,7 +208,7 @@ C     * IN = +1, READ-IN
 C     * IN = -1, WRITE-OUT
 C
       USE PSIZES_19
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
       USE SDPARM
 #endif
@@ -396,7 +396,7 @@ C
      2                 OK)
           IF (.NOT.OK)  CALL XIT('RSTARTH',-11)
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C         * ATTEMPT TO READ TRACERS. IF INSUFFICIENT NUMBER OF TRACERS
 C         * IS AVAILABLE IN RESTART FILE, OMIT ALL TRACERS AND INITIALIZE
@@ -541,7 +541,7 @@ C         *************************************************************
 
        CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,KHEM,0)
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
           DO I=1,100000
             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
             IF(KK.GE.0) THEN
@@ -1849,8 +1849,7 @@ C
           ENDIF
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined (pla) && defined (pfrc))
           CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
           IF(KK.GE.0) THEN
             IBUFBAD=LWRK(3)
@@ -1862,14 +1861,14 @@ C
               WRITE(6,*) 'Setting to zero.'
               BCDPFPAK=0.
               BCDPFPAL=0.
-              AMLDFPAK=0.                                                                                                                             
-              AMLDFPAL=0.                                                                                                                             
-              REAMFPAK=0.                                                                                                                             
-              REAMFPAL=0.                                                                                                                             
-              VEAMFPAK=0.                                                                                                                             
-              VEAMFPAL=0.                                                                                                                             
-              FR1FPAK =0.                                                                                                                             
-              FR1FPAL =0.                                                                                                                             
+              AMLDFPAK=0.
+              AMLDFPAL=0.
+              REAMFPAK=0.
+              REAMFPAL=0.
+              VEAMFPAK=0.
+              VEAMFPAL=0.
+              FR1FPAK =0.
+              FR1FPAL =0.
               FR2FPAK =0.
               FR2FPAL =0.
               SSLDFPAK=0.
@@ -2223,7 +2222,6 @@ C
             GO TO 500
           ENDIF
  601      CONTINUE
-#endif
 #endif
 
 #if defined radforce
@@ -3266,7 +3264,7 @@ C
 
           DO N=1,NTRAC
             CALL NAME2(NAM,'SF',N)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
             IF(KK.GE.0) THEN
               IBUFBAD=LWRK(3)
@@ -3470,7 +3468,7 @@ C
           DO N=1,NTRAC
 
              CALL NAME2(NAM,'XS',N)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
              CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
              IF(KK.GE.0) THEN
                IBUFBAD=LWRK(3)
@@ -3845,7 +3843,7 @@ C
           ENDIF ! IVTAU
 #endif
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
           CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
           IF(KK.GE.0) THEN
             IBUFBAD=LWRK(3)
@@ -4958,7 +4956,7 @@ C
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
           IF(NTRACA.GT.0)                                        THEN
            DO NA=1,NTRACA
              N=INDXA(NA)  
@@ -5630,8 +5628,7 @@ C         *************************************************************
      1                 LH)
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined(pla) && defined(pfrc))
           IBUF(3) = NC4TO8("BCDK")
           CALL WPKPHS4(LU,BCDPFPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
      1                 LH)
@@ -5791,8 +5788,6 @@ C         *************************************************************
           IBUF(3) = NC4TO8("BCIL")
           CALL WPKPHS4(LU,BCICFPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
      1                 LH)
-
-#endif
 #endif
 
 #if defined radforce
@@ -6462,7 +6457,7 @@ C
 
 #endif
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
           IBUF(3) = NC4TO8("SSLD")
           CALL WPKPHS4(LU,SSLDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 

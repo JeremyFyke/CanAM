@@ -184,7 +184,7 @@ C     * number of levels in diagnostic output fields for
 C     * radiative forcing.
       INTEGER, PARAMETER :: LEVRF=ILEV+2
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C     * array dimensions for PLA aerosol calculations
 
       INTEGER, PARAMETER :: MSGT =ILEV-LEVS

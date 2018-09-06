@@ -544,8 +544,7 @@ C
       COMMON /ROW/  BFIRROL(ILG)
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined(pla) && defined(pfrc))
       COMMON /ROW/  AMLDFROW(ILG,ILEV)
       COMMON /ROW/  AMLDFROL(ILG,ILEV)
       COMMON /ROW/  REAMFROW(ILG,ILEV)
@@ -1070,7 +1069,7 @@ C
       COMMON /ROW/ WDD4ROW(ILG)
       COMMON /ROW/ WDL4ROW(ILG)
       COMMON /ROW/ WDS4ROW(ILG)
-#ifndef pla
+#if (.not. (defined(pla) && defined(pam)))
       COMMON /ROW/ DDDROW (ILG)
       COMMON /ROW/ DDBROW (ILG)
       COMMON /ROW/ DDOROW (ILG)
@@ -1102,7 +1101,7 @@ C
       COMMON /ROW/ WDS6ROW(ILG)
 #endif
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /ROW/ SSLDROW (ILG,ILEV)
       COMMON /ROW/ RESSROW (ILG,ILEV)
       COMMON /ROW/ VESSROW (ILG,ILEV)

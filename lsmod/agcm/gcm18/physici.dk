@@ -551,7 +551,7 @@ C
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE DUPARM1, ONLY : CUSCPLA
       USE COMPAR
       USE SDEMI
@@ -651,12 +651,17 @@ C
       REAL,   DIMENSION(ILG,IGND)         :: SANDROW, CLAYROW, ORGMROW
 C
       REAL,   DIMENSION(ILG,ILEV)         :: OGPP,QTN,HMN,DSUEM2
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       REAL,   DIMENSION(ILG)              :: ATAU
       REAL,   DIMENSION(ILG,ILEV)         :: SGPP,DOCEM1,DOCEM2,
      1                                       DOCEM3,DOCEM4,DBCEM1,
      2                                       DBCEM2,DBCEM3,DBCEM4,
      3                                       DSUEM1,DSUEM3,DSUEM4
+      REAL,   DIMENSION(ILG)              :: ZFSH
+      REAL,   DIMENSION(ILG)              :: VOABRD1,VBCBRD1,VASBRD1,
+     1                                       VMDBRD1,VSSBRD1,VOABRD2,
+     2                                       VBCBRD2,VASBRD2,VMDBRD2,
+     3                                       VSSBRD2
 #endif
 #if defined (pla)
       INTEGER, PARAMETER :: IDIMR=17
@@ -665,13 +670,6 @@ C
 #endif
       REAL,   DIMENSION(ILG,ILEV,IDIMR)   :: AERIN
       REAL,   DIMENSION(ILG,ILEV)         :: PH,ZH,DP
-#if defined (pla)
-      REAL,   DIMENSION(ILG)              :: ZFSH
-      REAL,   DIMENSION(ILG)              :: VOABRD1,VBCBRD1,VASBRD1,
-     1                                       VMDBRD1,VSSBRD1,VOABRD2,
-     2                                       VBCBRD2,VASBRD2,VMDBRD2,
-     3                                       VSSBRD2
-#endif
 #if defined (aodpth)
 C
 C    * SPARE ARRAYS FOR RF_SCENARIO DEFINED AS "AERORF".
@@ -844,7 +842,7 @@ C
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
       COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
       COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
@@ -1425,7 +1423,7 @@ C     * SET SWITCH TO SELECT TYPE OF AEROSOL SCHEME.
 C
       IPAM=0
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       IPAM=1
       KXTRA1=.FALSE.
       KXTRA2=.FALSE.
@@ -1460,7 +1458,7 @@ C
 C======================================================================
 C     * PRIMARY PARTICLE EMISSION EFFICIENCIES.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       PSUEF1=SUE1%CNVEFF
       PSUEF2=SUE2%CNVEFF
       PSUEF3=SUE3%CNVEFF
@@ -1634,6 +1632,7 @@ C
 C
       IF(ISULF.EQ.1)                                                THEN
 #if defined (pla)
+#if defined (pam)
         CALL XTCHEMPAM(XROW,THROW(1,2),QROW(1,2),
      1                 SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP,
      2                 SFRCROL,OHROW,H2O2ROW,OZCHM,NO3ROW,
@@ -1642,6 +1641,7 @@ C
      5                 ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU,
      6                 ITRWET,ISO2,IDMS,IHPO,KOUNT,DTADV,NLATJ,
      7                 SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV        )
+#endif
 #else
         CALL XTCHEMIE6(XROW,
      1                 THROW(1,2),QROW(1,2),ZDETROW,
@@ -1786,7 +1786,7 @@ C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
      1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * SAVE AEROSOL BURDENS BEFORE CONVECTION.
 C
@@ -1819,7 +1819,7 @@ C
      J           NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
      K           ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
      M           IOCO,IOCY,IPAM)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * SAVE AEROSOL BURDENS AFTER CONVECTION.
 C
@@ -2943,8 +2943,8 @@ C
       ENDDO
 #endif
 C=======================================================================
-#if defined (pla)
-C=======================================================================
+#if (defined(pla) && defined(pam))
+C
 C     * INITIALIZATIONS OF PAM EMISSION FIELDS.
 C
       DOCEM1(IL1:IL2,:)=0.
@@ -3393,7 +3393,7 @@ C
             XTPVROW(IL,L,N) = XTPVROW(IL,L,N) + DXODT*SAVERAD
   521     CONTINUE
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * TUNING PARAMETER FOR PLA DUST
 C     * (SCALE FACTOR FOR WIND STRESS THRESHOLD).

@@ -548,8 +548,7 @@ C
       COMMON /PAK/  BFIRPAL(IP0J)
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined(pla) && defined(pfrc))
       COMMON /PAK/  AMLDFPAK(IP0J,ILEV)
       COMMON /PAK/  AMLDFPAL(IP0J,ILEV)
       COMMON /PAK/  REAMFPAK(IP0J,ILEV)
@@ -590,7 +589,6 @@ C
       COMMON /PAK/  BCICFPAL(IP0J,ILEV)
       COMMON /PAK/  BCDPFPAK(IP0J)
       COMMON /PAK/  BCDPFPAL(IP0J)
-#endif
 #endif
 C
 C     * GENERAL TRACER ARRAYS.
@@ -1114,7 +1112,7 @@ C
       COMMON /PAK/ WDD4PAK(IP0J)
       COMMON /PAK/ WDL4PAK(IP0J)
       COMMON /PAK/ WDS4PAK(IP0J)
-#ifndef pla
+#if (.not. (defined(pla) && defined(pam)))
       COMMON /PAK/ DDDPAK (IP0J)
       COMMON /PAK/ DDBPAK (IP0J)
       COMMON /PAK/ DDOPAK (IP0J)
@@ -1146,7 +1144,7 @@ C
       COMMON /PAK/ WDS6PAK(IP0J)
 #endif
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /PAK/ SSLDPAK (IP0J,ILEV)
       COMMON /PAK/ RESSPAK (IP0J,ILEV)
       COMMON /PAK/ VESSPAK (IP0J,ILEV)

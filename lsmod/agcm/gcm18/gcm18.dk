@@ -404,8 +404,9 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined mam
       USE MAMRAD_SIZES
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
+      USE SDPARM
 #endif
 #if defined use_cosp
       USE COSP_DEFS
@@ -415,9 +416,6 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #endif 
 #if defined radforce
       USE RAD_FORCE2
-#endif
-#if defined (pla)
-      USE SDPARM
 #endif
 %IF DEF,MPI,OR,DEF,COUPLED
       USE MPI
@@ -639,7 +637,7 @@ C     * PART OF ICOM.
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
       COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
       COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
@@ -1451,7 +1449,7 @@ C
 C
 C     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
       DO N=1,NTRACP
         IAIND(N)=IAINDT(N)
@@ -1948,6 +1946,26 @@ C
       CALL DATCLDOP3
       CALL AEROMX3DATA
 #if defined (pla)
+#if defined (pfrc)
+      INQUIRE(FILE="PLAFRC",EXIST=PFFRC)
+      IF ( .NOT.PFFRC ) THEN
+        CALL XIT('GCM:PLA',-5)
+      ENDIF
+      OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
+#endif
+C
+C     * SET TRACER INDICES FOR BULK AEROSOLS.
+C
+      ISO4=0
+      IBCO=0
+      IBCY=0
+      IOCO=0
+      IOCY=0
+      ISSA=0
+      ISSC=0
+      IDUA=0
+      IDUC=0
+#if defined (pam)
 C
 C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
 C
@@ -1974,25 +1992,7 @@ C
       CLOSE(NUCOA)
       CLOSE(NUACT)
       CLOSE(NURAD1)
-#if defined (pfrc)
-      INQUIRE(FILE="PLAFRC",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
 #endif
-C
-C     * SET TRACER INDICES FOR BULK AEROSOLS.
-C
-      ISO4=0
-      IBCO=0
-      IBCY=0
-      IOCO=0
-      IOCY=0
-      ISSA=0
-      ISSC=0
-      IDUA=0
-      IDUC=0
 #endif
 #if defined (relax)
 C

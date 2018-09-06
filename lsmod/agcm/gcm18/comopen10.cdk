@@ -152,7 +152,7 @@ C
       OPEN(LUXSFX,FILE='NUXSFX',FORM='UNFORMATTED')
       NUXSFX=LUXSFX
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       DATA NUCOA /77/
       DATA NUACT /78/
       DATA NURAD1/79/

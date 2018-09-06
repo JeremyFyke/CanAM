@@ -864,8 +864,7 @@ C
       ENDDO
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined(pla) && defined(pfrc))
       DO I=IL1,IL2
         BCDPFPAK(IOFF+I) = BCDPFROW(I)
         BCDPFPAL(IOFF+I) = BCDPFROL(I)
@@ -912,7 +911,6 @@ C
         BCICFPAL(IOFF+I,L) = BCICFROL(I,L)
       ENDDO
       ENDDO
-#endif
 #endif
 C
 C     * TRACER ARRAYS.
@@ -1206,7 +1204,7 @@ C
         WDL4PAK(IOFF+I) = WDL4ROW(I)
         WDS4PAK(IOFF+I) = WDS4ROW(I)
       ENDDO
-#ifndef pla
+#if (.not.(defined(pla) && defined(pam)))
       DO I=IL1,IL2
         DDDPAK (IOFF+I) = DDDROW (I)
         DDBPAK (IOFF+I) = DDBROW (I)
@@ -1244,7 +1242,6 @@ C
         ENDDO
       ENDDO
 #endif
-#endif
 #if defined (xtradust)
       DO I=IL1,IL2 
         DUWDPAK(IOFF+I) = DUWDROW(I)
@@ -1261,7 +1258,7 @@ C
         SMFRPAK(IOFF+I) = SMFRROW(I)
       ENDDO
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       DO L=1,ILEV
       DO I=IL1,IL2
         SSLDPAK(IOFF+I,L)   = SSLDROW(I,L)

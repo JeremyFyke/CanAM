@@ -88,15 +88,13 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined mam
       USE MAMRAD_SIZES
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
+      USE SDPARM
 #endif
 #if defined with_solvar
       USE SOLVAR2
 #endif 
-#if defined (pla)
-      USE SDPARM
-#endif
 %IF DEF,MPI
       USE MPI
 %ENDIF
@@ -237,7 +235,7 @@ C     * PART OF ICOM.
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
       COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
       COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
@@ -704,7 +702,7 @@ C
 C
 C     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
       DO N=1,NTRACP
         IAIND(N)=IAINDT(N)
@@ -1085,6 +1083,26 @@ C
       CALL DATCLDOP3
       CALL AEROMX3DATA
 #if defined (pla)
+#if defined (pfrc)
+      INQUIRE(FILE="PLAFRC",EXIST=PFFRC)
+      IF ( .NOT.PFFRC ) THEN
+        CALL XIT('GCM:PLA',-5)
+      ENDIF
+      OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
+#endif
+C
+C     * SET TRACER INDICES FOR BULK AEROSOLS.
+C
+      ISO4=0
+      IBCO=0
+      IBCY=0
+      IOCO=0
+      IOCY=0
+      ISSA=0
+      ISSC=0
+      IDUA=0
+      IDUC=0
+#if defined (pam)
 C
 C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
 C
@@ -1111,67 +1129,7 @@ C
       CLOSE(NUCOA)
       CLOSE(NUACT)
       CLOSE(NURAD1)
-#if defined (pfrc)
-      INQUIRE(FILE="PLAFRC1",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(1),FILE='PLAFRC1',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC2",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(2),FILE='PLAFRC2',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC3",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(3),FILE='PLAFRC3',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC4",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(4),FILE='PLAFRC4',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC5",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(5),FILE='PLAFRC5',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC6",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(6),FILE='PLAFRC6',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC7",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(7),FILE='PLAFRC7',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC8",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(8),FILE='PLAFRC8',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC9",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(9),FILE='PLAFRC9',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC10",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(10),FILE='PLAFRC10',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC11",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(11),FILE='PLAFRC11',FORM='UNFORMATTED')
-      INQUIRE(FILE="PLAFRC12",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF(12),FILE='PLAFRC12',FORM='UNFORMATTED')
+#endif
 #endif
 C
 C     * SET TRACER INDICES FOR BULK AEROSOLS.
@@ -1480,7 +1438,7 @@ C
      6             VEDSFPAL,BCLDFPAL,REBCFPAL,VEBCFPAL,OCLDFPAL,
      7             REOCFPAL,VEOCFPAL,ZCDNFPAL,BCICFPAL,BCDPFPAL,
      8             LON1,NLAT,ILEV,INCD,IDAY,MDAYT,MDAYT1,
-     9             KOUNT,IJPAK,NUPF(MON),NUPF(MON1),LH,GLL)
+     9             KOUNT,IJPAK,NUPF,LH,GLL)
 #endif
 #endif
 C

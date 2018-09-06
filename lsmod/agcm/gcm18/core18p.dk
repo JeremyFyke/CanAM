@@ -215,7 +215,7 @@ C
 #if defined use_cosp
       USE cosp_defs
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
 #endif
 C

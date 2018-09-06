@@ -236,7 +236,7 @@ C
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(PBLHPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("PBLH")
      1                       ,1,GLL,WRKS)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 #if defined (xtrapla2)
           IF ( ISDIAG > 1 ) THEN
            DO ISF=1,ISDIAG
@@ -280,7 +280,7 @@ C
          ENDDO
 #endif
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 #if defined (xtraplafrc)
           DO L=1,ILEV
              CALL PUTGGB3(AMLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
@@ -939,7 +939,7 @@ C
           CALL PKZEROS2(WDD4PAK,IJPAK,   1)
           CALL PKZEROS2(WDL4PAK,IJPAK,   1)
           CALL PKZEROS2(WDS4PAK,IJPAK,   1)
-#ifndef pla
+#if (.not.(defined(pla) && defined(pam)))
           CALL PUTGGB3(SLO3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SLO3")
      1                         ,1,GLL,WRKS)
           CALL PUTGGB3(SLHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SLHP")
@@ -1069,7 +1069,7 @@ C
           CALL PKZEROS2(VGFRPAK,IJPAK,   1)
           CALL PKZEROS2(SMFRPAK,IJPAK,   1)
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 #if defined (xtrapla1)
           DO L=1,ILEV
               CALL PUTGGB3(SNCNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,

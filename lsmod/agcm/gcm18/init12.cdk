@@ -722,7 +722,7 @@ C
         CALL PKZEROS2(XWFMPAL(1,1,N),IJPAK,ILEV)
 C
       ENDDO
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       CALL PKZEROS2(SSLDPAK,IJPAK,ILEV)
       CALL PKZEROS2(RESSPAK,IJPAK,ILEV)
       CALL PKZEROS2(VESSPAK,IJPAK,ILEV)

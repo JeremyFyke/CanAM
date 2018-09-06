@@ -337,7 +337,7 @@ C
       CALL PKZEROS2(WDD4PAK,IJPAK,   1)         
       CALL PKZEROS2(WDL4PAK,IJPAK,   1)         
       CALL PKZEROS2(WDS4PAK,IJPAK,   1)         
-#ifndef pla
+#if (.not.(defined(pla) && defined(pam)))
       CALL PKZEROS2(SLO3PAK,IJPAK,   1)         
       CALL PKZEROS2(SLHPPAK,IJPAK,   1)         
       CALL PKZEROS2(SSO3PAK,IJPAK,   1)         
@@ -546,7 +546,7 @@ C
       CALL PKZEROS2(ABSTPAL,IJPAK,   1)
 #endif
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 #if defined (xtrapla1)
       CALL PKZEROS2(SNCNPAK,IJPAK,ILEV)         
       CALL PKZEROS2(SSUNPAK,IJPAK,ILEV)         

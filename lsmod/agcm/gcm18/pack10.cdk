@@ -1242,6 +1242,7 @@ C
         ENDDO
       ENDDO
 #endif
+#endif
 #if defined (xtradust)
       DO I=IL1,IL2 
         DUWDPAK(IOFF+I) = DUWDROW(I)

@@ -939,7 +939,7 @@ C
           CALL PKZEROS2(WDD4PAK,IJPAK,   1)
           CALL PKZEROS2(WDL4PAK,IJPAK,   1)
           CALL PKZEROS2(WDS4PAK,IJPAK,   1)
-#if (.not.(defined(pla) && defined(pam)))
+#ifndef pla
           CALL PUTGGB3(SLO3PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SLO3")
      1                         ,1,GLL,WRKS)
           CALL PUTGGB3(SLHPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SLHP")

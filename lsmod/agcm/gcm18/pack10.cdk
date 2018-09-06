@@ -1204,7 +1204,7 @@ C
         WDL4PAK(IOFF+I) = WDL4ROW(I)
         WDS4PAK(IOFF+I) = WDS4ROW(I)
       ENDDO
-#if (.not.(defined(pla) && defined(pam)))
+#ifndef pla
       DO I=IL1,IL2
         DDDPAK (IOFF+I) = DDDROW (I)
         DDBPAK (IOFF+I) = DDBROW (I)

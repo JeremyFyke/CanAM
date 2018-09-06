@@ -544,7 +544,7 @@ C
       COMMON /ROW/  BFIRROL(ILG)
 #endif
 #endif
-#if (defined(pla) && defined(pfrc))
+#ifndef pla
       COMMON /ROW/  AMLDFROW(ILG,ILEV)
       COMMON /ROW/  AMLDFROL(ILG,ILEV)
       COMMON /ROW/  REAMFROW(ILG,ILEV)
@@ -585,7 +585,6 @@ C
       COMMON /ROW/  BCICFROL(ILG,ILEV)
       COMMON /ROW/  BCDPFROW(ILG)
       COMMON /ROW/  BCDPFROL(ILG)
-#endif
 #endif
 C
 C     * GENERAL TRACER ARRAYS.

@@ -1112,7 +1112,7 @@ C
       COMMON /PAK/ WDD4PAK(IP0J)
       COMMON /PAK/ WDL4PAK(IP0J)
       COMMON /PAK/ WDS4PAK(IP0J)
-#if (.not. (defined(pla) && defined(pam)))
+#ifndef pla
       COMMON /PAK/ DDDPAK (IP0J)
       COMMON /PAK/ DDBPAK (IP0J)
       COMMON /PAK/ DDOPAK (IP0J)

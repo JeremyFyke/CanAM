@@ -1423,8 +1423,10 @@ C     * SET SWITCH TO SELECT TYPE OF AEROSOL SCHEME.
 C
       IPAM=0
 C
-#if (defined(pla) && defined(pam))
+#if defined(pla)
       IPAM=1
+#endif
+#if (defined(pla) && defined(pam))
       KXTRA1=.FALSE.
       KXTRA2=.FALSE.
 #if defined (xtrapla1)
@@ -3276,6 +3278,7 @@ C
 C=======================================================================
 C     * TRACER-SPECIFIC INJECTIONS.
 C
+#if ((defined(pla) && defined(pam)) || .not. defined(pla))
 *CALL INSEMIP3
 C=======================================================================
 C     * TRACER SINKS.
@@ -3328,6 +3331,7 @@ C
         VGFRROW(IL)=VGFRROW(IL)+(1.-BSFRAC(IL))*FLNDROW(IL)*SAVERAD
         SMFRROW(IL)=SMFRROW(IL)+SMFRAC(IL)     *SAVERAD
       ENDDO 
+#endif
 #endif
 C=======================================================================
 C     * VERTICAL DIFFUSION, SURFACE FLUXES AND SCREEN-LEVEL FIELDS.

@@ -396,7 +396,7 @@ C
      2                 OK)
           IF (.NOT.OK)  CALL XIT('RSTARTH',-11)
 
-#if (defined(pla) && defined(pam))
+#if defined(pla)
 C
 C         * ATTEMPT TO READ TRACERS. IF INSUFFICIENT NUMBER OF TRACERS
 C         * IS AVAILABLE IN RESTART FILE, OMIT ALL TRACERS AND INITIALIZE
@@ -541,7 +541,7 @@ C         *************************************************************
 
        CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,KHEM,0)
 
-#if (defined(pla) && defined(pam))
+#if defined(pla)
           DO I=1,100000
             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
             IF(KK.GE.0) THEN
@@ -3264,7 +3264,7 @@ C
 
           DO N=1,NTRAC
             CALL NAME2(NAM,'SF',N)
-#if (defined(pla) && defined(pam))
+#if defined(pla)
             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
             IF(KK.GE.0) THEN
               IBUFBAD=LWRK(3)
@@ -3468,7 +3468,7 @@ C
           DO N=1,NTRAC
 
              CALL NAME2(NAM,'XS',N)
-#if (defined(pla) && defined(pam))
+#if defined(pla)
              CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
              IF(KK.GE.0) THEN
                IBUFBAD=LWRK(3)
@@ -4956,7 +4956,7 @@ C
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
-#if (defined(pla) && defined(pam))
+#if defined(pla)
           IF(NTRACA.GT.0)                                        THEN
            DO NA=1,NTRACA
              N=INDXA(NA)  

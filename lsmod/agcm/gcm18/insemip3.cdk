@@ -1,5 +1,5 @@
 %COMDECK INSEMIP3
-#if ((defined(pla) && defined(pam)) || .not. defined(pla))
+#if ((defined(pla) && defined(pam)) || !defined(pla))
 C
 C     * JUL 30, 2018 - M.LAZARE.     Remove non-transient cpp if blocks.
 C     * Aug 10, 2017 - M.Lazare.     No MASKROW passed in call to XTEMISS10.

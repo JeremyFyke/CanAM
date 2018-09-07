@@ -3278,8 +3278,8 @@ C
 C=======================================================================
 C     * TRACER-SPECIFIC INJECTIONS.
 C
-#if ((defined(pla) && defined(pam)) || .not. defined(pla))
 *CALL INSEMIP3
+#if ((defined(pla) && defined(pam)) || .not. defined(pla))
 C=======================================================================
 C     * TRACER SINKS.
 C

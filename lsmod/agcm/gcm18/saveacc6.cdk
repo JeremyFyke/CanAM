@@ -2647,16 +2647,27 @@ c.........evaluate perturbation fluxes at all model levels
           !--- F_* is the net flux from a secondary call to radiation and
           !--- F_o is the net flux from the control (first radiation call)
           !--- sw defined as +ve down => S = S_* - S_o
-          CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
-     &                             - CSNFPAK  (:,1:ILEV+2)
-          ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
-     &                             - ASNFPAK  (:,1:ILEV+2)
-          !--- lw defined as +ve up => L = L_o - L_*
-          CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK  (:,1:ILEV+2)
-     &                             - CLNFPAK_R(:,1:ILEV+2,NRF)
-          ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK  (:,1:ILEV+2)
-     &                             - ALNFPAK_R(:,1:ILEV+2,NRF)
-
+          IF (.NOT.(TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRF')) THEN
+            CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
+     &                               - CSNFPAK  (:,1:ILEV+2)
+            ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
+     &                               - ASNFPAK  (:,1:ILEV+2)
+            !--- lw defined as +ve up => L = L_o - L_*
+            CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK  (:,1:ILEV+2)
+     &                               - CLNFPAK_R(:,1:ILEV+2,NRF)
+            ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK  (:,1:ILEV+2)
+     &                               - ALNFPAK_R(:,1:ILEV+2,NRF)
+          ELSE
+            CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
+     &                               - CSNFPAK_R(:,1:ILEV+2,2)
+            ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
+     &                               - ASNFPAK_R(:,1:ILEV+2,2)
+            !--- lw defined as +ve up => L = L_o - L_*
+            CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK_R(:,1:ILEV+2,2)
+     &                               - CLNFPAK_R(:,1:ILEV+2,NRF)
+            ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK_R(:,1:ILEV+2,2)
+     &                               - ALNFPAK_R(:,1:ILEV+2,NRF)
+	  ENDIF
           DO L=1,ILEV+2
             !--- Net clear sky shortwave flux
             RFNAME="CS"//RFP_ID(1:2)

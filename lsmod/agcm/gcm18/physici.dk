@@ -1425,6 +1425,9 @@ C
 C
 #if defined(pla)
       IPAM=1
+#if (!defined(pam)) && !defined(pfrc))
+      CALL XIT('PHYSICI',-3)
+#endif     
 #endif
 #if (defined(pla) && defined(pam))
       KXTRA1=.FALSE.
@@ -2516,7 +2519,7 @@ C
           AERIN(:,:,8)=XROCO_R(:,2:ILEV+1)
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
 #else
-#ifndef pfrc
+#ifdef pam
       IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
      1                                      .AND. NINT(RMOCI)==1 ) THEN
         AERIN(:,:,1)=AMLDROW
@@ -2583,7 +2586,7 @@ C
         AERIN(:,:,4)=FR1FROW
         AERIN(:,:,5)=FR2FROW
       ELSE
-        CALL XIT('PHYSICI',-41)
+        CALL XIT('PHYSICI',-42)
       ENDIF
       AERIN(:,:,6)=SSLDFROW*RMSS
       AERIN(:,:,7)=RESSFROW*RMSS

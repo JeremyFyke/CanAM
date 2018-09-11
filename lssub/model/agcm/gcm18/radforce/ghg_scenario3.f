@@ -246,17 +246,26 @@ C
          CALL XIT('GHG_SCENARIO3',-5)
        endif
       ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRF') THEN
-       if  (NRF.eq.1) then
-         !--- zero out  SO4 sulfate
+       if (NRF.eq.1) then
+         !--- zero out all aerosols
          RMSO4I     = 0.0
+         RMOCI      = 0.0
+         RMBCI      = 0.0
+         RMOC       = 0.0
+         RMBC       = 0.0
+         RMDU       = 0.0
+         RMSS       = 0.0
+       else if (NRF.eq.2) then
+         !--- include all aerosols
+         RMSO4I     = 1.0
          RMOCI      = 1.0
          RMBCI      = 1.0
          RMOC       = 1.0
          RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 1.0
-       else if (NRF.eq.2) then
-         !--- zero out  SS seasalt
+       else if (NRF.eq.3) then
+         !--- zero out SS seasalt
          RMSO4I     = 1.0
          RMOCI      = 1.0
          RMBCI      = 1.0
@@ -264,8 +273,8 @@ C
          RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 0.0
-       else if (NRF.eq.3) then
-         !--- zero out  DU dust
+       else if (NRF.eq.4) then
+         !--- zero out DU dust
          RMSO4I     = 1.0
          RMOCI      = 1.0
          RMBCI      = 1.0
@@ -273,104 +282,54 @@ C
          RMBC       = 1.0
          RMDU       = 0.0
          RMSS       = 1.0
-       else if (NRF.eq.4) then
-         !--- zero out  BC black carbon
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 0.0
-         RMOC       = 1.0
-         RMBC       = 0.0
-         RMDU       = 1.0
-         RMSS       = 1.0
        else if (NRF.eq.5) then
-         !--- zero out  OC organic carbon
-         RMSO4I     = 1.0
+         !--- zero out fossil and biofuel aerosols
+         RMSO4I     = 0.0
          RMOCI      = 0.0
-         RMBCI      = 1.0
+         RMBCI      = 0.0
          RMOC       = 0.0
-         RMBC       = 1.0
+         RMBC       = 0.0
          RMDU       = 1.0
          RMSS       = 1.0
        else if (NRF.eq.6) then
-         !--- zero out anthropogenic aerosols
+         !--- zero out internally mixed mode
          RMSO4I     = 0.0
          RMOCI      = 0.0
          RMBCI      = 0.0
-         RMOC       = 0.0
-         RMBC       = 0.0
+         RMOC       = 1.0
+         RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 1.0
        else if (NRF.eq.7) then
-         !--- zero out accumulation mode
+         !--- zero out SO4 sulfate
          RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
+         RMOCI      = 1.0
+         RMBCI      = 1.0
          RMOC       = 1.0
          RMBC       = 1.0
          RMDU       = 1.0
          RMSS       = 1.0
        else if (NRF.eq.8) then
-         !--- zero out all aerosols
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
+         !--- zero out BC black carbon
+         RMSO4I     = 1.0
+         RMOCI      = 1.0
          RMBCI      = 0.0
-         RMOC       = 0.0
+         RMOC       = 1.0
          RMBC       = 0.0
-         RMDU       = 0.0
-         RMSS       = 0.0
+         RMDU       = 1.0
+         RMSS       = 1.0
+       else if (NRF.eq.9) then
+         !--- zero out OC organic carbon
+         RMSO4I     = 1.0
+         RMOCI      = 0.0
+         RMBCI      = 1.0
+         RMOC       = 0.0
+         RMBC       = 1.0
+         RMDU       = 1.0
+         RMSS       = 1.0
        else
          WRITE(6,6010) NRF
          CALL XIT('GHG_SCENARIO',-6)
-       endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRFSP') THEN
-       if  (NRF.eq.1) then
-         !--- zero out  SS seasalt
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 1.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 0.0
-       else if (NRF.eq.2) then
-         !--- zero out  DU dust
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 1.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 0.0
-         RMSS       = 1.0
-       else if (NRF.eq.3) then
-         !--- zero out anthropogenic aerosols
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
-         RMOC       = 0.0
-         RMBC       = 0.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.4) then
-         !--- zero out accumulation mode
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.5) then
-         !--- zero out all aerosols
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
-         RMOC       = 0.0
-         RMBC       = 0.0
-         RMDU       = 0.0
-         RMSS       = 0.0
-       else
-         WRITE(6,6010) NRF
-         CALL XIT('GHG_SCENARIO',-7)
        endif
       ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'TEST' .OR.
      1         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL') THEN

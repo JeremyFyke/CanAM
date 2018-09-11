@@ -61,7 +61,7 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL, PARAMETER R_ZERO=0.0
+      REAL, PARAMETER :: R_ZERO=0.0
 C
       REAL TAUG(ILG,LAY)
 C

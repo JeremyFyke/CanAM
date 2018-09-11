@@ -1949,7 +1949,7 @@ C
 #if defined (pfrc)
       INQUIRE(FILE="PLAFRC",EXIST=PFFRC)
       IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
+        CALL XIT('GCM:PLA',-2)
       ENDIF
       OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
 #endif
@@ -1965,33 +1965,33 @@ C
       ISSC=0
       IDUA=0
       IDUC=0
-#if defined (pam)
 C
 C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
 C
+      INQUIRE(FILE="SSDAT",EXIST=KRAD)
+      IF ( .NOT.KRAD ) THEN
+        CALL XIT('GCM:PLA',-3)
+      ENDIF
+      OPEN(NURAD1,FILE='SSDAT')
+      CALL RDCONF(NURAD1)
+      CLOSE(NURAD1)
+#if defined (pam)
       INQUIRE(FILE="COAGDAT",EXIST=KCOAGD)
       IF ( .NOT.KCOAGD ) THEN
-        CALL XIT('GCM:PLA',-1)
+        CALL XIT('GCM:PLA',-4)
       ENDIF
       OPEN(NUCOA,FILE='COAGDAT')
       INQUIRE(FILE="ACTDAT1",EXIST=KACTD)
       IF ( .NOT.KACTD ) THEN
-        CALL XIT('GCM:PLA',-2)
+        CALL XIT('GCM:PLA',-5)
       ENDIF
       OPEN(NUACT,FILE='ACTDAT1',RECL=4000)
-      INQUIRE(FILE="SSDAT",EXIST=KRAD)
-      IF ( .NOT.KRAD ) THEN
-        CALL XIT('GCM:PLA',-4)
-      ENDIF
-      OPEN(NURAD1,FILE='SSDAT')
       CALL SDCONF(NUCOA)
       CALL SDPEMI
       CALL SCCONF
       CALL CNCONF(NUACT)
-      CALL RDCONF(NURAD1)
       CLOSE(NUCOA)
       CLOSE(NUACT)
-      CLOSE(NURAD1)
 #endif
 #endif
 #if defined (relax)

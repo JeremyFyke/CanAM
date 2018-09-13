@@ -741,6 +741,13 @@ C
      1                    NC4TO8("ALTI"),LH(L),GLL,WRKS)
           ENDDO
           CALL PKZEROS2(ALTIPAK,IJPAK,ILEV)
+
+          DO L=1,ILEV
+             CALL PUTGGB3(TBNDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8("TBND"),LH(L),GLL,WRKS)
+          ENDDO
+          CALL PKZEROS2(TBNDPAK,IJPAK,ILEV)
+
 C
 C         * GENERAL LAKE FIELDS.
 C

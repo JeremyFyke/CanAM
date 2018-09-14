@@ -563,10 +563,6 @@ C
       complex truncf(LA),tfwrk(LATOTAL)
 #if defined (relax)
 C
-C     * add logical variable for ssinit reads.
-C
-      LOGICAL OK
-C
 C     * reanalysis data.
 C
       COMPLEX    ANL_P(LA,ILEV,2),ANL_C(LA,ILEV,2)

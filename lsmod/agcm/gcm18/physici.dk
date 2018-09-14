@@ -1425,7 +1425,7 @@ C
 C
 #if defined(pla)
       IPAM=1
-#if (!defined(pam)) && !defined(pfrc))
+#if (!defined(pam) && !defined(pfrc))
       CALL XIT('PHYSICI',-3)
 #endif     
 #endif

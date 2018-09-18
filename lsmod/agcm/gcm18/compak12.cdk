@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Sep 13/2018 - M.Lazare.     Add back in GTPAL.
 C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
 C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
@@ -376,6 +377,7 @@ C
       COMMON /PAK/ GICNPAK(IP0J)
       COMMON /PAK/ GTAPAK (IP0J)
       COMMON /PAK/ GTPAK  (IP0J)
+      COMMON /PAK/ GTPAL  (IP0J)
       COMMON /PAK/ GTPAT  (IP0J,IM)
       COMMON /PAK/ GTPAX  (IP0J,IM)
       COMMON /PAK/ HFLPAK (IP0J)

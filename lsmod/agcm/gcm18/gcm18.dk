@@ -1,6 +1,11 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Sep 13/2018 - M.Lazare.     - Remove "LOGICAL OK" from "relax" code since already
+C     *                               define elsewhere.
+C     *                             - Revert back to using GTPAL for SST passed from coupler
+C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
+C     *                               get bit-for-bit.
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
 C     *                             removed.
 C     * Aug 14/2018 - M.Lazare.     Replace use of GTPAL bu GTPAT(1,IOWAT) in call to
@@ -910,7 +915,7 @@ C
 C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
 C
       REAL*8, DIMENSION(IP0J) ::
-     +     GTPAT8,SICPAK8,SICNPAK8,SNOPAT8
+     +     GTPAL8,SICPAK8,SICNPAK8,SNOPAT8
       REAL*8, DIMENSION(IP0J,NTRAC) :: XSFXPAK8
 C======================================================================
 *CALL COMOPEN10
@@ -2533,29 +2538,30 @@ C
         ENDIF
       ENDIF
 #if defined use_canam_32bit
-      GTPAT8=GTPAT(:,IOWAT)
+      GTPAL8=GTPAL
       SICPAK8=SICPAK
       SICNPAK8=SICNPAK
       SNOPAT8=SNOPAT(:,IOSIC)
       XSFXPAK8=XSFXPAK
       CALL COUPLER_IN(
-     1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,XSFXPAK8,
+     1 GTPAL8,SICPAK8,SICNPAK8,SNOPAT8,XSFXPAK8,
      2 int(NTRAC,kind=8),int(IJPAK,kind=8),int(LON1,kind=8),
      3 int(ILAT,kind=8),int(NLAT,kind=8),int(NTLD,kind=8),
      4 int(KOUNT,kind=8),
      5 int(IGND,kind=8),int(ICAN,kind=8),int(ICANP1,kind=8),
      6 int(ICTEM,kind=8),int(ICO2,kind=8))
-      GTPAT(:,IOWAT)=GTPAT8
+      GTPAL=GTPAL8
       SICPAK=SICPAK8
       SICNPAK=SICNPAK8
       SNOPAT(:,IOSIC)=SNOPAT8
       XSFXPAK=XSFXPAK8
 #else
       CALL COUPLER_IN(
-     1 GTPAT(1,IOWAT),SICPAK,SICNPAK,SNOPAT(1,IOSIC),XSFXPAK,
+     1 GTPAL,SICPAK,SICNPAK,SNOPAT(1,IOSIC),XSFXPAK,
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM,ICO2)
 #endif
+C
       CALL CPU_TIME(SECM2)
       IF(MYNODE.EQ.0)THEN
         WRITE(6,6012) KOUNT,(SECM2-SECM1)*1000.

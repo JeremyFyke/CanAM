@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Sep 13/2018 - M.Lazare.   - Set GTROT(:,IOWAT) to GTROL before call to sfcproc2.
 C     * Aug 14/2018 - M.Lazare.   - Remove GTROL.
 C     * Aug 13/2018 - M.Lazare.   - Remove IOCEAN and ICEMOD.
 C     *                           - Removes {GT,SIC,SICN}ROM and {SIC,SICN}ROL.
@@ -3088,6 +3089,7 @@ C
      1                 (GTROT(I,IOSIC)**3)*SAVEBEG
         ENDIF
       ENDDO
+      GTROT(:,IOWAT)=GTROL
 C====================================================================
       CALL SFCPROC2( HFSROL, HFLROL, QFSROL,TFXROW,  QFXROW,
      1               HFSROT, CDMROT, QGROT, QFSROT,

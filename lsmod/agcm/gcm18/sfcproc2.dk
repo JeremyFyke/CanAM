@@ -101,9 +101,25 @@
      +             CFNLROW,  CFNSROW,  CFNRROW,
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
-     +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
-     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
+     +             WETFROW,   WETSROW,  LGHTROW,
+     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
 C
+C    following are CMIP6 CTEM related land cover output variables
+C
+     +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
+     +             C3GRROW, C4GRROW, GRSFROW, BDTFROW, 
+     +             BETFROW, NDTFROW, NETFROW, TREEROW,
+     +             VEGFROW, C3PFROW, C4PFROW, 
+C
+C    more additional CTEM related CMIP6 output
+C
+     +             CLNDROW)
+
+
+C
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF from arguments list
+C     *                             and subsequent passing to CTEM
+C     *                             Include additional CMIP6 output variables
 C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -741,7 +757,25 @@ C
 C
       REAL CURFROW(ILG,ICTEM)
 C
-      REAL PEXFROW(ILG),      PFHCROW(ILG),      WETFROW(ILG),
+      REAL BRFRROW(ILG),   ! baresoilFrac
+     1     C3CRROW(ILG),   ! cropFracC3
+     2     C4CRROW(ILG),   ! cropFracC4
+     3     CRPFROW(ILG),   ! cropFrac
+     4     C3GRROW(ILG),   ! grassFracC3
+     5     C4GRROW(ILG),   ! grassFracC4
+     6     GRSFROW(ILG),   ! grassFrac
+     7     BDTFROW(ILG),   ! treeFracBdlDcd
+     8     BETFROW(ILG),   ! treeFracBdlEvg
+     9     NDTFROW(ILG),   ! treeFracNdlDcd
+     A     NETFROW(ILG),   ! treeFracNdlEvg
+     B     TREEROW(ILG),   ! treeFrac
+     C     VEGFROW(ILG),   ! vegFrac
+     D     C3PFROW(ILG),   ! c3PftFrac
+     E     C4PFROW(ILG),   ! c4PftFrac
+     F     CLNDROW(ILG)    ! cLand
+
+C
+      REAL WETFROW(ILG),
      1     WETSROW(ILG),      LGHTROW(ILG)
 C
 C     * CTEM PFT FRACTIONS.
@@ -817,7 +851,7 @@ C
      A     CW1DGAT(ILGM),     CW2DGAT(ILGM),     FCOLGAT(ILGM),
      B     AREAGAT(ILGM)
 C
-      REAL PEXFGAT(ILGM),     PFHCGAT(ILGM),     WETFGAT(ILGM),
+      REAL WETFGAT(ILGM),
      1     WETSGAT(ILGM),     LGHTGAT(ILGM)
 C
 C     * CTEM PFT FRACTIONS.
@@ -1423,6 +1457,27 @@ C
         CLAIROW=0.
         CVGLROW=0.  ; CVGSROW=0.  ; CVGRROW=0.
         CURFROW=0.
+C
+C       additional CMIP6 CTEM output variables 
+C       name in code        CMIP6 name
+C
+        BRFRROW=0.          ! baresoilFrac
+        C3CRROW=0.          ! cropFracC3
+        C4CRROW=0.          ! cropFracC4
+        CRPFROW=0.          ! cropFrac
+        C3GRROW=0.          ! grassFracC3
+        C4GRROW=0.          ! grassFracC4
+        GRSFROW=0.          ! grassFrac
+        BDTFROW=0.          ! treeFracBdlDcd
+        BETFROW=0.          ! treeFracBdlEvg
+        NDTFROW=0.          ! treeFracNdlDcd
+        NETFROW=0.          ! treeFracNdlEvg
+        TREEROW=0.          ! treeFrac
+        VEGFROW=0.          ! vegFrac
+        C3PFROW=0.          ! c3PftFrac
+        C4PFROW=0.          ! c4PftFrac
+   
+        CLNDROW=0.          ! cLand
 #endif
 C-----------------------------------------------------------------------
 C     * Calculate indices for land gather/scatter in mosaic framework.
@@ -1575,7 +1630,7 @@ C
          CALL CTEMG (
      1               CO2CG1GAT,CO2CG2GAT,CO2CS1GAT,CO2CS2GAT,
      2               CFLUXCSGAT,CFLUXCGGAT,CO2GAT,FSFGAT,
-     3               LGHTGAT,PFHCGAT,PEXFGAT,WETFGAT,WETSGAT,
+     3               LGHTGAT,WETFGAT,WETSGAT,
      4               SOILCGAT,LITRCGAT,ROOTCGAT,STEMCGAT,
      5               GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
      6               LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
@@ -1591,7 +1646,7 @@ C
      H               ICTEM,ICTEMP1,KOUNT,GMT,
      J               CO2CG1ROT,CO2CG2ROT,CO2CS1ROT,CO2CS2ROT,
      K               CFLUXCSROT,CFLUXCGROT,CO2ROW,FSFROT,
-     L               LGHTROW,PFHCROW,PEXFROW,WETFROW,WETSROW,
+     L               LGHTROW,WETFROW,WETSROW,
      M               SOILCROT,LITRCROT,ROOTCROT,STEMCROT,
      N               GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
      O               LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
@@ -2044,8 +2099,8 @@ C
      5                TBARGGTL, TBARGSGTL,     TAGTL,   DLZWGAT,
      6                 ANCSGTL,   ANCGGTL,  RMLCSGTL,  RMLCGGTL,
      7                 ZBTWGAT, THLIQCGTL, THLIQGGTL, CTMDELTAT,
-     8                 VMODGAT,   LGHTGAT,   PFHCGAT,
-     9                 PEXFGAT,   TBARGTL,     L2MAX,
+     8                 VMODGAT,   LGHTGAT,   
+     9                 TBARGTL,     L2MAX,
      A                NOL2PFTS,  PFCANCMX,  NFCANCMX,  LNDUSEON,
      B               THICECGTL,   SDEPGAT,  SPINFAST,  TODFCGAT,
      C                 WETFGAT,   WETSGAT,    POPDIN,    DOFIRE,
@@ -2122,6 +2177,12 @@ C
            CW1DROW(ILMOS(K))=CW1DROW(ILMOS(K))+CW1DGAT(K)*FAREA*SAVECTM
            CW2DROW(ILMOS(K))=CW2DROW(ILMOS(K))+CW2DGAT(K)*FAREA*SAVECTM
            FCOLROW(ILMOS(K))=FCOLROW(ILMOS(K))+FCOLGAT(K)*FAREA*SAVECTM
+C
+C          ADDITIONAL CTEM RELATED CMIP6 OUTPUT
+C
+           CLNDROW(ILMOS(K))=CLNDROW(ILMOS(K)) !cLand
+     1                      +(CVEGGAT(K)+CDEBGAT(K)+CHUMGAT(K))*FAREA
+
         ENDDO
 C
         DO L=1,ICTEM
@@ -2129,8 +2190,61 @@ C
            FAREA=FAREROT(ILMOS(K),JLMOS(K))
            CURFROW(ILMOS(K),L)=CURFROW(ILMOS(K),L) + 
      1                         FCANCGAT(K,L)*FAREA
+           
+C          vegFrac - ADD OVER ALL PFT FRACTIONS
+C          AND ALL TILES
+           VEGFROW(ILMOS(K))=VEGFROW(ILMOS(K))+
+     1                       FCANCGAT(K,L)*FAREA
         ENDDO
         ENDDO
+
+C
+C       ADDITIONAL CMIP6 OUTPUT VARIABLES
+C       ALL DIFFERENT FORMS OF LAND COVER
+C
+C       THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
+C       THE FOLLOWING WILL HAVE TO BE CHANGED TOO.
+C
+        DO K=1,NML
+           FAREA=FAREROT(ILMOS(K),JLMOS(K))
+           BRFRROW(ILMOS(K))=1.-VEGFROW(ILMOS(K))                       ! baresoilFrac
+           C3CRROW(ILMOS(K))=C3CRROW(ILMOS(K)) + FCANCGAT(K,6)*FAREA    ! cropFracC3
+           C4CRROW(ILMOS(K))=C4CRROW(ILMOS(K)) + FCANCGAT(K,7)*FAREA    ! cropFracC4
+           CRPFROW(ILMOS(K))=CRPFROW(ILMOS(K)) 
+     1                       + (FCANCGAT(K,6) + FCANCGAT(K,7))*FAREA    ! cropFrac
+           C3GRROW(ILMOS(K))=C3GRROW(ILMOS(K)) + FCANCGAT(K,8)*FAREA    ! grassFracC3
+           C4GRROW(ILMOS(K))=C4GRROW(ILMOS(K)) + FCANCGAT(K,9)*FAREA    ! grassFracC4
+           GRSFROW(ILMOS(K))=GRSFROW(ILMOS(K)) 
+     1                       + (FCANCGAT(K,8) + FCANCGAT(K,9))*FAREA    ! grassFrac
+
+           BDTFROW(ILMOS(K))=BDTFROW(ILMOS(K))
+     1                       + (FCANCGAT(K,4) + FCANCGAT(K,5))*FAREA    ! treeFracBdlDcd
+           BETFROW(ILMOS(K))=BETFROW(ILMOS(K)) + FCANCGAT(K,3)*FAREA    ! treeFracBdlEvg
+           NETFROW(ILMOS(K))=NETFROW(ILMOS(K)) + FCANCGAT(K,1)*FAREA    ! treeFracNdlEvg
+           NDTFROW(ILMOS(K))=NDTFROW(ILMOS(K)) + FCANCGAT(K,2)*FAREA    ! treeFracNdlDcd
+           TREEROW(ILMOS(K))=TREEROW(ILMOS(K)) + 
+     1                       ( FCANCGAT(K,1)
+     1                        +FCANCGAT(K,2)
+     1                        +FCANCGAT(K,3)
+     1                        +FCANCGAT(K,4)
+     1                        +FCANCGAT(K,5)
+     1                       )*FAREA                ! treeFrac
+
+           C3PFROW(ILMOS(K))=C3PFROW(ILMOS(K)) + 
+     1                       ( FCANCGAT(K,1)
+     1                        +FCANCGAT(K,2)
+     1                        +FCANCGAT(K,3)
+     1                        +FCANCGAT(K,4)
+     1                        +FCANCGAT(K,5)
+     1                        +FCANCGAT(K,6)
+     1                        +FCANCGAT(K,8)
+     1                       )*FAREA                ! c3PftFrac
+           C4PFROW(ILMOS(K))=C4PFROW(ILMOS(K)) +
+     1                       ( FCANCGAT(K,7)
+     1                        +FCANCGAT(K,9)
+     1                       )*FAREA                ! c4PftFrac
+        ENDDO
+
       ENDIF
 #endif
 C-----------------------------------------------------------------------

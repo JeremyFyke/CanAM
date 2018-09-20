@@ -1,6 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN 
+C     *                             file
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
@@ -2584,7 +2586,7 @@ C
 C
 C     * READ CTEM AN FILE.
 C
-      CALL GETCTEMAN(NUCTEMAN,PEXFPAK,PFHCPAK,WETFPAK,WETSPAK,LGHTPAK,
+      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
      1               MONTH,LON1,NLAT,IJPAK,GLL)
 C
 C     * READ CTEM RESTART.

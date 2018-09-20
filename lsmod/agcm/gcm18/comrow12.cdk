@@ -1,4 +1,6 @@
 %COMDECK COMROW12 
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
+C     *
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -815,8 +817,6 @@ C
 C
 C     * INVARIANT.
 C
-      COMMON /ROW/ PEXFROW  (ILG)
-      COMMON /ROW/ PFHCROW  (ILG)
       COMMON /ROW/ WETFROW  (ILG)
       COMMON /ROW/ WETSROW  (ILG)
       COMMON /ROW/ LGHTROW  (ILG)
@@ -888,6 +888,26 @@ C
       COMMON /ROW/ CW2DROW(ILG)
       COMMON /ROW/ FCOLROW(ILG)
       COMMON /ROW/ CURFROW(ILG,ICTEM)
+
+C     Additional CTEM related CMIP6 output
+
+      COMMON /ROW/ BRFRROW(ILG)   ! baresoilFrac
+      COMMON /ROW/ C3CRROW(ILG)   ! cropFracC3
+      COMMON /ROW/ C4CRROW(ILG)   ! cropFracC4
+      COMMON /ROW/ CRPFROW(ILG)   ! cropFrac
+      COMMON /ROW/ C3GRROW(ILG)   ! grassFracC3
+      COMMON /ROW/ C4GRROW(ILG)   ! grassFracC4
+      COMMON /ROW/ GRSFROW(ILG)   ! grassFrac
+      COMMON /ROW/ BDTFROW(ILG)   ! treeFracBdlDcd
+      COMMON /ROW/ BETFROW(ILG)   ! treeFracBdlEvg
+      COMMON /ROW/ NDTFROW(ILG)   ! treeFracNdlDcd
+      COMMON /ROW/ NETFROW(ILG)   ! treeFracNdlEvg
+      COMMON /ROW/ TREEROW(ILG)   ! treeFrac
+      COMMON /ROW/ VEGFROW(ILG)   ! vegFrac
+      COMMON /ROW/ C3PFROW(ILG)   ! c3PftFrac
+      COMMON /ROW/ C4PFROW(ILG)   ! c4PftFrac
+      COMMON /ROW/ CLNDROW(ILG)   ! cLand
+
 #endif
 C
 #if defined explvol

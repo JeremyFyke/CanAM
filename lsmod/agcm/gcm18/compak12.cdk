@@ -1,4 +1,6 @@
 %COMDECK COMPAK12 
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
+C     *
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -827,8 +829,6 @@ C
 C
 C     * INVARIANT.
 C
-      COMMON /PAK/ PEXFPAK  (IP0J)
-      COMMON /PAK/ PFHCPAK  (IP0J)
       COMMON /PAK/ WETFPAK  (IP0J)
       COMMON /PAK/ WETSPAK  (IP0J)
       COMMON /PAK/ LGHTPAK  (IP0J)
@@ -900,6 +900,26 @@ C
       COMMON /PAK/ CW2DPAK(IP0J)
       COMMON /PAK/ FCOLPAK(IP0J)
       COMMON /PAK/ CURFPAK(IP0J,ICTEM)
+
+C     Additional CTEM related CMIP6 output
+
+      COMMON /PAK/ BRFRPAK(IP0J)   ! baresoilFrac
+      COMMON /PAK/ C3CRPAK(IP0J)   ! cropFracC3
+      COMMON /PAK/ C4CRPAK(IP0J)   ! cropFracC4
+      COMMON /PAK/ CRPFPAK(IP0J)   ! cropFrac
+      COMMON /PAK/ C3GRPAK(IP0J)   ! grassFracC3
+      COMMON /PAK/ C4GRPAK(IP0J)   ! grassFracC4
+      COMMON /PAK/ GRSFPAK(IP0J)   ! grassFrac
+      COMMON /PAK/ BDTFPAK(IP0J)   ! treeFracBdlDcd
+      COMMON /PAK/ BETFPAK(IP0J)   ! treeFracBdlEvg
+      COMMON /PAK/ NDTFPAK(IP0J)   ! treeFracNdlDcd
+      COMMON /PAK/ NETFPAK(IP0J)   ! treeFracNdlEvg
+      COMMON /PAK/ TREEPAK(IP0J)   ! treeFrac
+      COMMON /PAK/ VEGFPAK(IP0J)   ! vegFrac
+      COMMON /PAK/ C3PFPAK(IP0J)   ! c3PftFrac
+      COMMON /PAK/ C4PFPAK(IP0J)   ! c4PftFrac
+      COMMON /PAK/ CLNDPAK(IP0J)   ! cLand
+
 #endif
 #if defined explvol
       COMMON /PAK/ VTAUPAK(IP0J)

@@ -1,7 +1,7 @@
       SUBROUTINE CTEMG (
      1                  CO2CG1GAT,CO2CG2GAT,CO2CS1GAT,CO2CS2GAT,
      2                  CFLUXCSGAT,CFLUXCGGAT,CO2GAT,FSFGAT,
-     3                  LGHTGAT,PFHCGAT,PEXFGAT,WETFGAT,WETSGAT,
+     3                  LGHTGAT,WETFGAT,WETSGAT,
      4                  SOILCGAT,LITRCGAT,ROOTCGAT,STEMCGAT,
      5                  GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
      6                  LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
@@ -17,7 +17,7 @@
      H                  ICTEM,ICTEMP1,KOUNT,GMT,
      J                  CO2CG1ROT,CO2CG2ROT,CO2CS1ROT,CO2CS2ROT,
      K                  CFLUXCSROT,CFLUXCGROT,CO2ROW,FSFROT,
-     L                  LGHTROW,PFHCROW,PEXFROW,WETFROW,WETSROW,
+     L                  LGHTROW,WETFROW,WETSROW,
      M                  SOILCROT,LITRCROT,ROOTCROT,STEMCROT,
      N                  GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
      O                  LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
@@ -29,6 +29,7 @@
      V                  TBARGSRTL,THLIQCRTL,THLIQGRTL,THICECRTL,
      W                  ANCSRTL,ANCGRTL,RMLCSRTL,RMLCGRTL    )
 C
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF 
 C     * Feb 20/16 - M.LAZARE. New version for gcm19+:
 C     *                       - Add all necessary extra arrays to
 C     *                         support moving CTEM into AGCM.
@@ -54,7 +55,7 @@ C
 C
 C     * INVARIANT CTEM FIELDS.
 C
-      REAL LGHTROW (NL),   PFHCROW (NL),      PEXFROW (NL),
+      REAL LGHTROW (NL),  
      1     WETFROW (NL),   WETSROW (NL) 
 C
 C     * INPUT FIELDS TO MAIN CTEM ROUTINE FROM AVERAGE OVER
@@ -104,8 +105,7 @@ C-------------------------------------------------------------
 C
 C     * INVARIANT CTEM FIELDS.
 C
-      REAL LGHTGAT  (ILG),     PFHCGAT  (ILG),
-     1     PEXFGAT  (ILG),     WETFGAT  (ILG), 
+      REAL LGHTGAT  (ILG),      WETFGAT  (ILG), 
      2     WETSGAT  (ILG) 
 C
 C     * INPUT FIELDS TO MAIN CTEM ROUTINE FROM AVERAGE OVER
@@ -166,8 +166,6 @@ C----------------------------------------------------------------------
         CO2GAT    (K)=CO2ROW    (ILMOS(K))  
         FSFGAT    (K)=FSFROT    (ILMOS(K),JLMOS(K))
         LGHTGAT   (K)=LGHTROW   (ILMOS(K))  
-        PFHCGAT   (K)=PFHCROW   (ILMOS(K))  
-        PEXFGAT   (K)=PEXFROW   (ILMOS(K))  
         WETFGAT   (K)=WETFROW   (ILMOS(K))  
         WETSGAT   (K)=WETSROW   (ILMOS(K))  
         SDEPGAT   (K)=SDEPROT   (ILMOS(K),JLMOS(K))

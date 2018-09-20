@@ -1,4 +1,14 @@
 %COMDECK SAVE_CTEM 
+C     * Aug 23/2018 - V.Arora.   Additional CMIP6 output variables
+C                                added to output to tm file
+C
+C     * Jul 17/2018 - V.Arora.   No need to output CH4N
+C                                and CH4H from specified wetlands. 
+C                                Also don't output CW2D because
+C                                we don't use it. So the only wetland
+C                                CH4 emissions are now based on dynamic
+C                                wetlands and heterotrophic respiration 
+C                                and called CW1D.
 C
 C     * Feb 16/2016 - M.Lazare.  New routine (common deck) for gcm19.
 C     *                          Save fields for CTEM, analagous to
@@ -119,12 +129,12 @@ C          27. NPP OF ROOTS
      &                  NC4TO8("CFNR"),1,GLL,WRKS)
 
 C          28. CH4 WETLAND EMISSIONS, HETEROTROPHIC RESP. BASED
-           CALL PUTGGB3(CH4HPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CH4H"),1,GLL,WRKS)
+C          CALL PUTGGB3(CH4HPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+C    &                  NC4TO8("CH4H"),1,GLL,WRKS)
 
 C          29. CH4 WETLAND EMISSIONS, NPP BASED
-           CALL PUTGGB3(CH4NPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CH4N"),1,GLL,WRKS)
+C          CALL PUTGGB3(CH4NPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+C    &                  NC4TO8("CH4N"),1,GLL,WRKS)
 
 C          30. DYNAMIC WETLAND FRACTION
            CALL PUTGGB3(WFRAPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
@@ -135,8 +145,8 @@ C          31. DYNAMIC CH4 WETLAND EMISSIONS, HETEROTROPHIC
      &                  NC4TO8("CW1D"),1,GLL,WRKS)
 
 C          32. DYNAMIC CH4 WETLAND EMISSIONS, NPP 
-           CALL PUTGGB3(CW2DPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
-     &                  NC4TO8("CW2D"),1,GLL,WRKS)
+C          CALL PUTGGB3(CW2DPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+C    &                  NC4TO8("CW2D"),1,GLL,WRKS)
 
 C          33. CARBON LAND FLUX
            CALL PUTGGB3(FCOLPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
@@ -147,10 +157,82 @@ C          34. CURRENT CTEM VEGETATION FRACTION (ICTEM LEVELS)
              CALL PUTGGB3(CURFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTM,
      &                    NC4TO8("CURF"),LCTEM(L),GLL,WRKS)
            ENDDO
+
+C          Additional CTEM related CMIP6 output
+
+C          35. BRFRPAK   ! baresoilFrac
+           CALL PUTGGB3(BRFRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("BRFR"),1,GLL,WRKS)
+
+C          36. C3CRPAK   ! cropFracC3
+           CALL PUTGGB3(C3CRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("C3CR"),1,GLL,WRKS)
+
+C          37. C4CRPAK   ! cropFracC4
+           CALL PUTGGB3(C4CRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("C4CR"),1,GLL,WRKS)
+
+C          38. CRPFPAK   ! cropFrac
+           CALL PUTGGB3(CRPFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("CRPF"),1,GLL,WRKS)
+
+C          39. C3GRPAK   ! grassFracC3
+           CALL PUTGGB3(C3GRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("C3GR"),1,GLL,WRKS)
+
+C          40. C4GRPAK   ! grassFracC4
+           CALL PUTGGB3(C4GRPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("C4GR"),1,GLL,WRKS)
+
+C          41. GRSFPAK   ! grassFrac
+           CALL PUTGGB3(GRSFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("GRSF"),1,GLL,WRKS)
+
+C          42. BDTFPAK   ! treeFracBdlDcd
+           CALL PUTGGB3(BDTFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("BDTF"),1,GLL,WRKS)
+
+C          43. BETFPAK   ! treeFracBdlEvg
+           CALL PUTGGB3(BETFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("BETF"),1,GLL,WRKS)
+
+C          44. NDTFPAK   ! treeFracNdlDcd
+           CALL PUTGGB3(NDTFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("NDTF"),1,GLL,WRKS)
+
+C          45. NETFPAK   ! treeFracNdlEvg
+           CALL PUTGGB3(NETFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("NETF"),1,GLL,WRKS)
+
+C          46. TREEPAK   ! treeFrac
+           CALL PUTGGB3(TREEPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("TREE"),1,GLL,WRKS)
+
+C          47. VEGFPAK   ! vegFrac
+           CALL PUTGGB3(VEGFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("VEGF"),1,GLL,WRKS)
+
+C          48. C3PFPAK   ! c3PftFrac
+           CALL PUTGGB3(C3PFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("C3PF"),1,GLL,WRKS)
+
+C          49. C4PFPAK   ! c4PftFrac
+           CALL PUTGGB3(C4PFPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("C4PF"),1,GLL,WRKS)
+
+C          50. CLNDPAK   ! cLand
+           CALL PUTGGB3(CLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUTM,
+     &                  NC4TO8("CLND"),1,GLL,WRKS)
+
 C
 C     *    ZERO OUT ACCUMULATED FIELDS.
 C     *    NOTE THAT {CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF}
 C     *    ARE ONLY SAMPLED!
+C
+C     *    THE ADDITIONAL CMIP6 LAND COVER RELATED FRACTIONS
+C          AND OTHER VARIABLES (CLND)
+C     *    ARE ZEROED AS ROW VARIABLES IN SFCPROC2.DK SO LIKELY
+C     *    NOT NEEDED TO BE ZEROED HERE.
 C
            CALL PKZEROS2(CFNPPAK,IJPAK,   1)
            CALL PKZEROS2(CFNEPAK,IJPAK,   1)

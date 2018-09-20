@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 23/2018 - Vivek Arora - Remove passing of of PFHC and PEXF to SFCPROC2
 C     * Apr 26/2018 - J. Cole     - Remove calculation of CLWT,CICT, CLDT by clouds18
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -3093,8 +3094,21 @@ C====================================================================
      +             CFNLROW,  CFNSROW,  CFNRROW,
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
-     +             PEXFROW,  PFHCROW,  WETFROW,   WETSROW,  LGHTROW,
-     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW)
+     +             WETFROW,   WETSROW,  LGHTROW,
+     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
+C
+C    following are CMIP6 CTEM related land cover output variables
+C
+     +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
+     +             C3GRROW, C4GRROW, GRSFROW, BDTFROW,
+     +             BETFROW, NDTFROW, NETFROW, TREEROW,
+     +             VEGFROW, C3PFROW, C4PFROW, 
+C
+C    more additional CTEM related CMIP6 output
+C
+     +             CLNDROW)
+
+
 C=======================================================================
 C     * GET MSLP AT THIS STEP (IN MBS).
 C

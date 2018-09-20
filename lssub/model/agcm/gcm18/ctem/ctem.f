@@ -5,8 +5,8 @@
      5                       TBARG,   TBARGS,       TA,     DELZW,
      6                     ANCSVEG,  ANCGVEG, RMLCSVEG,  RMLCGVEG,    
      7                       ZBOTW,   THLIQC,   THLIQG,    DELTAT,
-     8                        VMOD,  LIGHTNG, PRBFRHUC, 
-     9                    EXTNPROB,     TBAR,    L2MAX,
+     8                        VMOD,  LIGHTNG,  
+     9                        TBAR,    L2MAX,
      A                    NOL2PFTS, PFCANCMX, NFCANCMX,  LNDUSEON,
      B                      THICEC, SOILDPTH, SPINFAST,   TODFRAC,
      C                     WETFRAC,WETFRAC_S,   POPDIN,    DOFIRE,
@@ -368,12 +368,21 @@ C     GROWTH RESPIRATION COEFFICIENT
 C
 C     HUMIFICATION FACTOR - USED FOR TRANSFERRING CARBON FROM LITTER INTO 
 C     SOIL C POOL
-      DATA HUMICFAC/0.42, 0.42, 0.00,
-     &              0.53, 0.48, 0.48,
-C    &              0.42, 0.42, 0.00,
-     &              0.10, 0.10, 0.00,
-     &              0.42, 0.42, 0.00/
+C     DATA HUMICFAC/0.42, 0.42, 0.00,
+C    &              0.53, 0.48, 0.48,
+C    &              0.10, 0.10, 0.00,
+C    &              0.42, 0.42, 0.00/
 C
+C     VALUES FOR CMIP6 CANESM5-RC1. INCREASE HUMICFAC BY 0.04 TO INCREASE SOIL
+C     CARBON POOL A LITTLE BIT
+      DATA HUMICFAC/0.46, 0.46, 0.00,
+     &              0.57, 0.52, 0.48,
+C    &              0.42, 0.42, 0.00, THESE WERE THE ORIGINAL VALUES FOR CROPS
+     &              0.10, 0.10, 0.00,
+     &              0.45, 0.45, 0.00/
+
+
+
 C     CANOPY LIGHT/NITROGEN EXTINCTION COEFFICIENT 
       DATA   KN/0.50, 0.50, 0.00,
      &          0.50, 0.50, 0.50,
@@ -922,7 +931,7 @@ C     ------------------------------------------------------------------
 C
 C     CH4 WETLAND EMISSIONS
 C
-      CALL  CH4WETLAND (HETRORES, IL1, IL2, ILG, TA, WETFRAC,
+      CALL wetland_methane (HETRORES, IL1, IL2, ILG, TA, WETFRAC,
      1                        IG, NPP, TBAR, THLIQG, CURRLAT,
      2                     SAND,  WETFRAC_S,
      3                  CH4WET1,    CH4WET2,    WETFDYN,
@@ -1252,7 +1261,7 @@ C
             CALL DISTURB (STEMMASS, ROOTMASS, GLEAFMAS, BLEAFMAS,
      1                      THLIQC,   WILTSM,  FIELDSM,     VMOD,
      2                     LIGHTNG,  FCANCMX, LITRMASS,
-     3                    PRBFRHUC, RMATCTEM, EXTNPROB, PFTAREAB,
+     3                     RMATCTEM, PFTAREAB,
      4                         IL1,      IL2,       IG,      ICC,
      5                         ILG,     SORT, NOL2PFTS,       IC,
      6                    GRCLAREA,   THICEC,   POPDIN, LUCEMCOM,

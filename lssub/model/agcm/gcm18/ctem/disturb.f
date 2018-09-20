@@ -1,7 +1,7 @@
       SUBROUTINE DISTURB (STEMMASS, ROOTMASS, GLEAFMAS, BLEAFMAS,
      1                       THLIQ,   WILTSM,  FIELDSM,     VMOD,
      2                     LIGHTNG,  FCANCMX, LITRMASS,     
-     3                    PRBFRHUC, RMATCTEM, EXTNPROB, PFTAREAB,
+     3                    RMATCTEM, PFTAREAB,
      4                         IL1,      IL2,       IG,      ICC,      
      5                         ILG,     SORT, NOL2PFTS,       IC,
      6                    GRCLAREA,    THICE,   POPDIN, LUCEMCOM,
@@ -462,16 +462,6 @@ C                               !OF GRID CELL
 C     IF NOT SIMULATING FIRE, LEAVE THE SUBROUTINE NOW.
       IF (.NOT. DOFIRE) GOTO 600
 
-C
-      DO 190 I = IL1, IL2
-        IF(EXTNPROB(I).LE.ZERO) THEN
-          WRITE(6,*)'FIRE EXTINGUISHING PROB. (',I,'= ',EXTNPROB(I)
-          WRITE(6,*)'PLEASE USE AN APPROPRIATE VALUE OF THIS PARAMATER'
-          WRITE(6,*)'ELSE THE WHOLE GRID CELL WILL BURN DOWN LEADING TO'
-          WRITE(6,*)'NUMERICAL PROBLEMS.'
-          CALL XIT('DISTURB',-2)
-        ENDIF
-190   CONTINUE
 C
 C     INITIALIZATION ENDS    
 C

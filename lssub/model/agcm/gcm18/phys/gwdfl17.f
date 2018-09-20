@@ -7,6 +7,8 @@
      6             LMAM,DAMPFAC,ENVELOP,IFIZGWD,UGROW,VGROW,
      7             USROW,VSROW,UNOTND,VNOTND)
 C
+C     * SEPT 2018 - J. COLE   - APPLY EXCESS VELOCITY DRAG AT ALL LEVELS INSTEAD OF 
+C                               ABOVE SOME LEVEL.
 C     * APR 2018 - M.LAZARE.  - REMOVE UNUSED DEFINITION OF "DZ" IN CODE JOHN ADDED. 
 C     * FEB 2016 - J.SCINOCCA - BACKPORT ALL CHANGES FROM OFFICIAL CODE INTO
 C                               CODE THAT HAS BEEN USED FOR CMAM WORK OVER THE
@@ -1673,16 +1675,13 @@ C
         DO 310 L=1,ILEV 
         DO 310 I=IL1,IL2
           VELMOD       = SQRT (UM(I,L)**2 + VM(I,L)**2) 
-          IF((L.EQ.1 .OR. SGJ(I,L).LE.0.010) .AND. VELMOD.GT.VMIN)  THEN
-CCC          IF((L.EQ.1 .OR. SGJ(I,L).LE.0.100) .AND. VELMOD.GT.VMIN)  THEN
-            VELRAT       = MAX(VELMOD/QVCRIT-1.,ZERO)
-            DFAC         = VELRAT/(ZTMST)
-            DENOM        = UN + ZTMST*DFAC
-            UM(I,L)    = UM(I,L)/DENOM
-            VM(I,L)    = VM(I,L)/DENOM
-            UTENDGW(I,L) = UTENDGW(I,L) - DFAC*UM(I,L)
-            VTENDGW(I,L) = VTENDGW(I,L) - DFAC*VM(I,L)
-          ENDIF 
+          VELRAT       = MAX(VELMOD/QVCRIT-1.,ZERO)
+          DFAC         = VELRAT/(ZTMST)
+          DENOM        = UN + ZTMST*DFAC
+          UM(I,L)    = UM(I,L)/DENOM
+          VM(I,L)    = VM(I,L)/DENOM
+          UTENDGW(I,L) = UTENDGW(I,L) - DFAC*UM(I,L)
+          VTENDGW(I,L) = VTENDGW(I,L) - DFAC*VM(I,L)
   310   CONTINUE
 
       ELSE

@@ -2051,32 +2051,7 @@ C
         CALL XIT('PHYSICI',-30)
 #endif
 #endif 
-C
-C       * GENERATE ABORT CONDITION IF ANY TEMPERATURE VALUE IS OUTSIDE
-C       * A REASONABLE PHYSICAL RANGE. THIS IS DONE TO PREVENT THE
-C       * GENERATION OF WIERD HEATING RATES WHICH CAN ULTIMATELY
-C       * AFFECT TEMPERATURES AT THE SUBSEQUENT TIMESTEP AND BE HARD
-C       * TO DEBUG.
-C
-        IPTBAD=0
-        LPTBAD=0
-        DO L=1,LEV
-          DO IL=IL1,IL2
-            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.400.) THEN
-              IPTBAD=IL
-              LPTBAD=L 
-            ENDIF
-          ENDDO
-        ENDDO
-C
-        IF(IPTBAD.NE.0) THEN
-          TBAD=THROW(IPTBAD,LPTBAD)
-          WRITE(6,*) '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
-          WRITE(6,*) ' L,IL,THROW = ',LPTBAD,IPTBAD,TBAD
-          CALL FLUSH(6)
-          CALL XIT('PHYSICI',-40)
-        ENDIF     
-C
+
 #if (defined(use_mcica) || defined(use_cosp))
 
 #if (defined(xtrals))
@@ -2245,7 +2220,7 @@ C
      +              FDLROT, FLGROT, FDLCROT, CSBROT, CLBROT,
      +              PARROT, CSDROT, CSFROT,
      +              FSDBROT, FSFBROT, CSDBROT, CSFBROT, FSSBROT,
-     +              FSSCBROT,
+     +              FSSCBROT,TBNDROL,
      9              SHTJ, TFROW, SHJ, DSHJ, DZ, UNOTND, OZPHS(1,2),
      A              QC, CO2ROX, CH4ROX, N2OROX,
      B              F11ROX, F12ROX, F113ROX, F114ROX,
@@ -2724,10 +2699,13 @@ C=======================================================================
 C     * ACCUMULATE THE PHYSICAL EFFECTS CONTRIBUTIONS.
 C     * EVALUATE SHORTWAVE HEATING RATE AND NET DOWNWARD SOLAR FLUX AT
 C     * THE SURFACE IN TERMS OF CURRENT LOCAL ZENITH ANGLE.
+C     * ALSO ACCUMULATE THE NUMBER OF TIMES THE TEMPERATURE PASSED TO THE
+C     * RADIATIVE TRANSFER WAS OUT OF BOUNDS.
 
       DO 350 L=1,ILEV
       DO 350 IL=IL1,IL2
             TTG(IL,L) = TTG(IL,L) + HRSROW(IL,L) + HRLROW(IL,L)
+            TBNDROW(IL,L) = TBNDROW(IL,L) + TBNDROL(IL,L)*SAVERAD
 #if defined (tprhsc)
             TTPSROW(IL,L) = TTPSROW(IL,L)+HRSROW(IL,L)*SAVERAD
             TTPLROW(IL,L) = TTPLROW(IL,L)+HRLROW(IL,L)*SAVERAD

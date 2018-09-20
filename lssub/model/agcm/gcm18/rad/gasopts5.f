@@ -61,6 +61,8 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
+      REAL, PARAMETER :: R_ZERO=0.0
+C
       REAL TAUG(ILG,LAY)
 C
       REAL DP(ILG,LAY), O3(ILG,LAY), Q(ILG,LAY), CO2(ILG,LAY), 
@@ -240,5 +242,13 @@ C
 C
       ENDIF
 C
+C CHECK TO VERIFY THAT TAUG IS GREATER THAN 0.0
+      
+      DO K = LEV1, LAY
+         DO I = IL1, IL2
+            IF (TAUG(I,K) < R_ZERO) TAUG(I,K) = R_ZERO
+         END DO ! I
+      END DO ! I
+
       RETURN
       END

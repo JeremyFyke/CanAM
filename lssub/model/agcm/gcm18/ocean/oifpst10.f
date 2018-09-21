@@ -4,6 +4,8 @@
      3                    TISL,DENS,FFLXT,SNOFAC,
      4                    DELT,ILG,IS,IF)
 C.......................................................................
+C     * AUG 02/18 - M.LAZARE.    SNOLIM lowered from effective 1200. 
+C     *                          down to 300.
 C     * APR 12/16 - M.LAZARE.    NEW VERSION FOR GCM19+:
 C     *                          - ELIMINATE "SICMIN" USE (BUG, LOWER
 C     *                            BOUND SHOULD BE ZERO!).
@@ -144,7 +146,7 @@ C
       COMMON /PARAM5/CONI,DENI,XXX,DFSIC,CONF 
 C-------------------------------------------------------------------
 C
-      SNOLIM=(DENI-275.)/0.54
+      SNOLIM=300.
       DO 100 I=IS,IF
         IF(GC(I).GT.0.5)                        THEN
 C

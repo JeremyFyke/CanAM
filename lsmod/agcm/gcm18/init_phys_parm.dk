@@ -24,6 +24,7 @@ c***********************************************************************
 c-----------------------------------------------------------------------
       !--- Set the physical parameter defaults
       pp_solar_const = 1361.0 ! Units => W/m^2
+      pp_rdm_num_pert = 0     ! Unitless
 
       !--- Read physical parameter set in parmsub from a namelist
 

@@ -7,6 +7,8 @@ C
 C     * APR 22/18 - M.Lazare. Replace fractional snow coverage
 C     *                       by that from CLASSA (ie linear based
 C     *                       on depth, instead of sqrt based on SWE).
+C     * APR 30/18 - M.Lazare. Remove unused {ACOEF,BCOEF}. Calculation
+C     *                       now in OCNALB.
 C     * DEC 01/14 - M.Lazare. New version for gcm18+:
 C     *                       - Based on old OIFPRP9 but without
 C     *                         simpler calculations moved to new
@@ -57,13 +59,6 @@ C     * MELT POND ALBEDOES FOR 4 SPECTRAL BANDS (BASED ON
 C     * EBERT AND CURRY (1993), ASSUMING MELT POND DEPTH OF 0.2M
 C
       DATA ALBP1,ALBP2,ALBP3,ALBP4 /0.27, 0.05, 0.05, 0.03/
-C
-C     * COMPUTES TERMS IN EXPRESSION FOR WHITECAP FRACTION.
-C 
-      ACOEF(ARG)=6.779E-03-1.83E-03*ARG+1.917E-04*ARG**2
-     1          -3.778E-06*ARG**3
-      BCOEF(ARG)=0.7566+6.096E-02*ARG-6.547E-03*ARG**2+1.276E-04*ARG**3
-C
       DATA PUDDLE_MAX  / 0.25   /
 C-----------------------------------------------------------------------
 C     * CHECK THAT THE ASSUMED BAND STRUCTURE, CURRENTLY 4 BANDS, 

@@ -7,16 +7,19 @@
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT, NDAYS,  NSECS,  AVGPS, 
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR, 
-$CSP$8    INDXA,
-$CSN$9   INDXNA,   TNAP,   TNAM,
+     8    INDXA,
+     9   INDXNA,   TNAP,   TNAM,
      A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES,                                
      C       PM,     CM,     TM,    ESM,                                
      D       PS,    PSM,   PHIS,   TRAC,  TRACM,   
      E      GLL,LSRTOTAL,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
+     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  XREF, XPOW)
 C
+C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
+C     *                              {XPP,XP0,XPM} for "specified_co2" case (cosmetic).
+C     *                              Need to pass in XREF and XPOW.
 C     * May 04/2018 - S.Kharin.    - Replace PUTSPN with PUTSPNR (re-ordered spectral fields)
 C     * Apr 19/2018 - M.Lazare.    - Add ECO2 arrays (current and target).
 C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
@@ -222,12 +225,13 @@ C
 
       COMPLEX  P(LA,ILEV),    C(LA,ILEV),   T(LA,ILEV),   ES(LA,LEVS),
      1        PM(LA,ILEV),   CM(LA,ILEV),  TM(LA,ILEV),  ESM(LA,LEVS)
-$CSP$ COMPLEX TRAC(LA,ILEV,NTRACA),        TRACM(LA,ILEV,NTRACA)
+      COMPLEX TRAC(LA,ILEV,NTRACA),        TRACM(LA,ILEV,NTRACA)
 
       REAL XSRCRAT(NTRAC), XSRCRM1(NTRAC),    XPP(NTRAC)
       REAL     XP0(NTRAC),     XPM(NTRAC), TFICXM(NTRAC)
       REAL   XSRC0(NTRAC),   XSRCM(NTRAC)
       REAL   XSCL0(NTRAC),   XSCLM(NTRAC)
+      REAL    XREF(NTRAC),    XPOW(NTRAC)
 
       COMPLEX PS(LA),       PSM(LA),     PHIS(LA)
 
@@ -237,10 +241,10 @@ C     * WORK FIELD FOR SPECTRAL I/O.
 C
       REAL GLL(*)
 
-$CSP$ INTEGER INDXA(NTRACA)
-$CSN$ REAL TNAP(IP0J,ILEV,NTRACN)
-$CSN$ REAL TNAM(IP0J,ILEV,NTRACN)
-$CSN$ INTEGER INDXNA(NTRACN)
+      INTEGER INDXA(NTRACA)
+      REAL TNAP(IP0J,ILEV,NTRACN)
+      REAL TNAM(IP0J,ILEV,NTRACN)
+      INTEGER INDXNA(NTRACN)
       INTEGER ITRLVS(NTRAC),ITRLVF(NTRAC)
 
 C     * COMMON BLOCK TO HOLD INFORMATION PERTINENT TO MPI.
@@ -292,6 +296,36 @@ C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
 C     * IN AMIP-LIKE RUNS.
 
       COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
+C
+C     * RADIATION CONSTANTS
+C
+      REAL   N2O_PPM
+      COMMON /RADCON/ SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
+     1                F12_PPM, F113_PPM, F114_PPM
+C
+C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
+C
+#if defined (pla)
+      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
+      COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
+      COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
+      COMMON /ITRIND/ IA06,IA07,IA08,IA09,IA10
+      COMMON /ITRIND/ IA11,IA12,IA13,IA14,IA15
+      COMMON /ITRIND/ IA16,IA17,IA18,IA19,IA20
+      COMMON /ITRIND/ IA21,IA22,IA23,IA24,IA25
+      COMMON /ITRIND/ IA26,IA27,IA28,IA29,IA30
+      COMMON /ITRIND/ IA31,IA32,IA33,IA34,IA35
+      COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
+      COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
+      COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
+      COMMON /ITRIND/ IGS6,IGSP
+#else
+      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO 
+      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
+      COMMON /ITRIND/ IH2O
+#endif
+      COMMON /ITRIND/ ICO2
+C
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 c
@@ -391,61 +425,61 @@ C
      2                 OK)
           IF (.NOT.OK)  CALL XIT('RSTARTH',-11)
 
-$CSP$     IF(NTRACA.GT.0)                                           THEN
-$CSP$      DO 83 NA=1,NTRACA
-$CSP$        N=INDXA(NA)
-$CSP$        CALL NAME2(NAM,'X0',N)
-$CSP$        DO 82 L=1,ILEV
-$CSP$         CALL GETSPN(LU,TRAC(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
-$CSP$1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
-$CSP$2                    OK)
-$CSP$         IF (.NOT.OK )  CALL XIT('RSTARTH',-12)
+          IF(NTRACA.GT.0)                                           THEN
+           DO 83 NA=1,NTRACA
+             N=INDXA(NA)
+             CALL NAME2(NAM,'X0',N)
+             DO 82 L=1,ILEV
+              CALL GETSPN(LU,TRAC(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
+     1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
+     2                    OK)
+              IF (.NOT.OK )  CALL XIT('RSTARTH',-12)
    82        CONTINUE
    83      CONTINUE
 
-$CSP$      DO 85 NA=1,NTRACA
-$CSP$        N=INDXA(NA)  
-$CSP$        CALL NAME2(NAM,'XM',N)
-$CSP$        DO 84 L=1,ILEV
-$CSP$         CALL GETSPN(LU,TRACM(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
-$CSP$1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
-$CSP$2                    OK)
-$CSP$         IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
+           DO 85 NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'XM',N)
+             DO 84 L=1,ILEV
+              CALL GETSPN(LU,TRACM(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
+     1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
+     2                    OK)
+              IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
    84        CONTINUE
    85      CONTINUE
-$CSP$     ENDIF
+          ENDIF
 
-$CSN$     IF(NTRACN.GT.0)                                           THEN   
-$CSN$      CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
+          IF(NTRACN.GT.0)                                           THEN   
+           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'X0',N)
-$CSN$       IBUF(3) = NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL RPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,
-$CSN$1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
-$CSN$1                   LH(ITRLVS(N)),GLL,OK)   
-$CSN$       IF (.NOT.OK )  THEN
-$CSN$         IBUFBAD=IBUF(3)
-$CSN$         GO TO 500
-$CSN$       ENDIF
-$CSN$      ENDDO
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'X0',N)
+            IBUF(3) = NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL RPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,
+     1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
+     1                   LH(ITRLVS(N)),GLL,OK)   
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+           ENDDO
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'XM',N) 
-$CSN$       IBUF(3) = NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL RPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,
-$CSN$1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
-$CSN$1                   LH(ITRLVS(N)),GLL,OK)   
-$CSN$       IF (.NOT.OK )  THEN
-$CSN$         IBUFBAD=IBUF(3)
-$CSN$         GO TO 500
-$CSN$       ENDIF
-$CSN$      ENDDO
-$CSN$     ENDIF 
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'XM',N) 
+            IBUF(3) = NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL RPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,
+     1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
+     1                   LH(ITRLVS(N)),GLL,OK)   
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+           ENDDO
+          ENDIF 
 
 C         *************************************************************
 C         * READ THE PACKED PHYSICS ***********************************
@@ -4625,6 +4659,61 @@ C                         ========================
 C                         **** END OF THE JOB ****
 C                         ========================
 C                         ========================
+C
+C         * FOR SPECIFIED_CO2 RUNS, STORE EQUIVILENT OF CO2_PPM INTO
+C         * TRAC/TRACM OF CO2 TRACER, AND CONSISTENTLY STORE VERTICALLY-INTEGRATED
+C         * VALUE INTO XPP/XP0/XPM. THIS WILL PERMIT SMOOTH INITIATION OF RELAXED
+C         * OR FREE-CO2 SIMULATIONS FROM SPECIFIED-CO2 RUNS WITHOUT HAVING TO
+C         * RESORT TO ANY "DEKES".
+C
+#if defined specified_co2
+          RMCO2  =  CO2_PPM * 1.5188126
+          XPPCON =  CO2_PPM * 1.5188126 * 1.E+4  ! 1.E4 = (DP/G) = 1000HPA/G = 1.E5/10
+          PRINT *, '0IN RSTARTH, XPPCON = ',XPPCON
+
+          DO NA=1,NTRACA
+            N=INDXA(NA)  
+            IF(N.EQ.ICO2)                                           THEN
+              XPP(N)     = XPPCON
+              XP0(N)     = XPPCON
+              XPM(N)     = XPPCON
+              XSRCRAT(N) = 1.
+              XSRCRM1(N) = 1.
+              IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+     1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
+                IF(MYNODE.EQ.0) THEN
+                  REAL_ZERO = SQRT(2.) * RMCO2
+                  REAL_REST = 0.
+                ELSE
+                  REAL_ZERO = 0.
+                  REAL_REST = 0.
+                ENDIF
+              ELSE
+                PINV  = 1./XPOW(N)
+                XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
+                IF(MYNODE.EQ.0) THEN
+                  REAL_ZERO = SQRT(2.) * XXREF
+                  REAL_REST = XMIN(N)
+                ELSE
+                  REAL_ZERO = XMIN(N)
+                  REAL_REST = XMIN(N)
+                ENDIF
+              ENDIF
+C
+              DO L=1,ILEV
+                DO I=1,LA
+                  TRAC (I,L,NA) = CMPLX(REAL_REST,0.)
+                  TRACM(I,L,NA) = CMPLX(REAL_REST,0.)
+                ENDDO
+                IF(MYNODE.EQ.0)                                    THEN
+                  TRAC (1,L,NA) = CMPLX(REAL_ZERO,0.)
+                  TRACM(1,L,NA) = CMPLX(REAL_ZERO,0.)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO 
+#endif
+C
           IF(MYNODE.EQ.0)                                    THEN
 C         *************************************************************
 C         * WRITE-OUT CONSTANTS (READ BY INGCM_) **********************
@@ -4804,53 +4893,53 @@ C
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
-$CSP$     IF(NTRACA.GT.0)                                        THEN
-$CSP$      DO NA=1,NTRACA
-$CSP$        N=INDXA(NA)  
-$CSP$        CALL NAME2(NAM,'X0',N)
-$CSP$        IBUF(3)=NAM
-$CSP$        DO L=1,ILEV
-$CSP$          IBUF(4)=LH(L)
-$CSP$          CALL PUTSPNR(LU,TRAC(1,L,NA),LA,
-$CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-$CSP$2                     IBUF,IP0F,IPIOS,OK)
-$CSP$        ENDDO
-$CSP$      ENDDO
+          IF(NTRACA.GT.0)                                        THEN
+           DO NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'X0',N)
+             IBUF(3)=NAM
+             DO L=1,ILEV
+               IBUF(4)=LH(L)
+               CALL PUTSPNR(LU,TRAC(1,L,NA),LA,
+     1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                     IBUF,IP0F,IPIOS,OK)
+             ENDDO
+           ENDDO
 
-$CSP$      DO NA=1,NTRACA
-$CSP$        N=INDXA(NA)  
-$CSP$        CALL NAME2(NAM,'XM',N)
-$CSP$        IBUF(3)=NAM
-$CSP$        DO L=1,ILEV
-$CSP$          IBUF(4)=LH(L)
-$CSP$          CALL PUTSPNR(LU,TRACM(1,L,NA),LA,
-$CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-$CSP$2                     IBUF,IP0F,IPIOS,OK)
-$CSP$        ENDDO
-$CSP$      ENDDO
-$CSP$     ENDIF 
+           DO NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'XM',N)
+             IBUF(3)=NAM
+             DO L=1,ILEV
+               IBUF(4)=LH(L)
+               CALL PUTSPNR(LU,TRACM(1,L,NA),LA,
+     1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                     IBUF,IP0F,IPIOS,OK)
+             ENDDO
+           ENDDO
+          ENDIF 
 C
-$CSN$     IF(NTRACN.GT.0)                                       THEN   
-$CSN$      CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
+          IF(NTRACN.GT.0)                                       THEN   
+           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'X0',N)    
-$CSN$       IBUF(3)=NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL WPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
-$CSN$1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
-$CSN$      ENDDO
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'X0',N)    
+            IBUF(3)=NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL WPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
+     1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
+           ENDDO
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'XM',N)      
-$CSN$       IBUF(3)=NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL WPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
-$CSN$1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
-$CSN$      ENDDO
-$CSN$     ENDIF 
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'XM',N)      
+            IBUF(3)=NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL WPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
+     1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
+           ENDDO
+          ENDIF 
 
 C         *************************************************************
 C         * WRITE THE PACKED PHYSICS **********************************

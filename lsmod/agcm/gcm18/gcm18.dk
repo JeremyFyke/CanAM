@@ -2,7 +2,8 @@
       PROGRAM GCM18
 C
 C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN 
-C     *                             file
+C     *                             file.
+C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
@@ -2620,7 +2621,7 @@ $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM)
+     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,    XREF, XPOW)
 
 C         * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
 
@@ -4683,7 +4684,7 @@ $CSN$9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM)
+     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,    XREF, XPOW)
 
 #if defined timers
       if (mynode == 0) then

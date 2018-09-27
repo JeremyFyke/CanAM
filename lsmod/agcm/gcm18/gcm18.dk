@@ -2715,9 +2715,9 @@ C     * INITIALIZE TRACER FLUX AND BURDEN ACCUMULATIONS
 C
       DO N=1,NTRAC
         XSFXT(N)=0.
-        XTVTT(N)=0.
+        XTVIT(N)=0.
         XSFXT0(N)=0.
-        XTVTT0(N)=0.
+        XTVIT0(N)=0.
       ENDDO
 
       DO ICOUNT = 1, 9999999

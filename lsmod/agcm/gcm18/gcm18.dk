@@ -4144,8 +4144,8 @@ C
         ENDDO
       ENDDO
 
-      write(6,*)'XSFXT=',XSFXT
-      write(6,*)'XTVIT=',XTVIT
+      write(6,*)'XSFXT=',XSFXT(ICO2)
+      write(6,*)'XTVIT=',XTVIT(ICO2)
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.
 

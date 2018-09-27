@@ -879,10 +879,12 @@ C
 C
 C     * DO QUADRATURE FOR XSFX AND XTVI
 C
+      FACSF=DTADV*GRAV
       DO N=1,NTRAC
         DO IL=1,LONP
           WX      = 0.5*WJ(IL)/REAL(LONSL)
-          XSFX(N,J) = XSFX(N,J) + WX*XSFXROW(IL,N)
+          XSFX(N,J) = XSFX(N,J) + WX*XSFXROW(IL,N)*FACSF/
+     1         (DEL(IL,ILEV)*PRESSG(IL))
           XTVI(N,J) = XTVI(N,J) + WX*XTVIROW(IL,N)
         ENDDO
       ENDDO

@@ -883,14 +883,7 @@ C
         DO IL=1,LONP
           WX      = 0.5*WJ(IL)/REAL(LONSL)
           XSFX(N,J) = XSFX(N,J) + WX*XSFXROW(IL,N)
-C
-C     * VERTICAL INTEGRAL
-C
-          XTVIL=0.
-          DO JK=1,ILEV
-            XTVIL=XTVIL+PRESSG(IL)*DSHJ(IL,JK)/GRAV*XROW(IL,JK+1,N)
-          ENDDO
-          XTVI(N,J) = XTVI(N,J) + WX*XTVIL
+          XTVI(N,J) = XTVI(N,J) + WX*XTVIROW(IL,N)
         ENDDO
       ENDDO
 C

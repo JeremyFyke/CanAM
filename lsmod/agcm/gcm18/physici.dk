@@ -3422,7 +3422,6 @@ C     * CALCULATE THE DIAGNOSTIC VERTICALLY-INTEGRATED TRACERS.
 C
       DO 620 N=1,NTRAC
           DO 600 JK=1,ILEV
-          XTVIROW(IL,N) = 0.
           DO 600 IL=IL1,IL2
 C              XTVIROW(IL,N) = XTVIROW(IL,N) + 
 C     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
@@ -3430,7 +3429,7 @@ C     2                        XROW(IL,JK+1,N)*SAVERAD
 C              XTVIROM(IL,N) = XTVIROM(IL,N) + 
 C     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
 C     2                        XROW(IL,JK+1,N)*SAVEMON
-              XTVIROW(IL,N) = XTVIROW(IL,N)+PRESSG(IL)*DSHJ(IL,JK)/GRAV*
+              XTVIROW(IL,N) = PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)
               XTVIROM(IL,N) = XTVIROM(IL,N) + 
      1                        XTVIROW(IL,N)*SAVEMON

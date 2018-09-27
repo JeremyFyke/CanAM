@@ -784,8 +784,8 @@ C
          REAL    :: XSFX(NTRAC,NTASK_P)
          REAL    :: XTVI(NTRAC,NTASK_P)
       END TYPE XFER_T
-      REAL XSFXT(NTRAC)
-      REAL XTVIT(NTRAC)
+      REAL XSFXT0(NTRAC),XSFXT(NTRAC)
+      REAL XTVIT0(NTRAC),XTVIT(NTRAC)
       
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
       TYPE (XFER_T), POINTER :: TOTXFER(:)
@@ -2715,7 +2715,9 @@ C     * INITIALIZE TRACER FLUX AND BURDEN ACCUMULATIONS
 C
       DO N=1,NTRAC
         XSFXT(N)=0.
-        XTVIT(N)=0.
+        XTVTT(N)=0.
+        XSFXT0(N)=0.
+        XTVTT0(N)=0.
       ENDDO
 
       DO ICOUNT = 1, 9999999
@@ -4143,9 +4145,15 @@ $CSP$       ENDDO
 C
         ENDDO
       ENDDO
-
-      write(6,*)'XSFXT=',XSFXT(ICO2)
+      IF(XTVIT0(ICO2).EQ.0.)then
+        DO N=1,NTRAC
+          XTVIT0(N) = XTVIT(N)
+        ENDDO
+      ENDIF
       write(6,*)'XTVIT=',XTVIT(ICO2)
+      write(6,*)'XTVId=',XTVIT(ICO2)-XTVIT0(ICO2)
+      write(6,*)'XSFXT=',XSFXT(ICO2)-XSFXT0(ICO2)
+
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.
 

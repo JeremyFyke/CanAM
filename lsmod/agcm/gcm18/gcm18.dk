@@ -3394,8 +3394,8 @@ C
                TMOMJ  (L,N,J)=0.
                TSCALJ (L,N,J)=0.
   235       CONTINUE
-            XSFX(J,N)=0.
-            XTVI(J,N)=0.
+            XSFX(N,J)=0.
+            XTVI(N,J)=0.
   236    CONTINUE
 C                                                   
   237 CONTINUE  

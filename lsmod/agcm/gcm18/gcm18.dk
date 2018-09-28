@@ -4158,9 +4158,10 @@ C
       ENDIF
       write(6,*)'XTVIT0=',XTVIT0(ICO2)
       write(6,*)'XTVIT =',XTVIT(ICO2)
-      write(6,*)'XTVITd=',XTVIT(ICO2)-XTVIT0(ICO2)
-      write(6,*)'XSFXT  =',XSFXT (ICO2)
-      write(6,*)'XSFXTC =',XSFXTC(ICO2)
+      write(6,*)'XSFXT =',XSFXT (ICO2)
+      write(6,*)'XSFXTacc=',XSFXTC(ICO2)
+      write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
+      write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
 
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.

@@ -785,7 +785,7 @@ C
          REAL    :: XTVI(NTRAC,NTASK_P)
       END TYPE XFER_T
       REAL XSFXT(NTRAC),XSFXTC(NTRAC)
-      REAL XTVIT(NTRAC),XTVIT0(NTRAC)
+      REAL XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
       
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
       TYPE (XFER_T), POINTER :: TOTXFER(:)
@@ -4162,6 +4162,17 @@ C
       write(6,*)'XSFXTacc=',XSFXTC(ICO2)
       write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
       write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
+      DO N=1,NTRAC
+        XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
+      ENDDO
+      write(6,*)'XSFXTscl-XTVITdif=',XSFXCORR(ICO2)
+C
+C     * APPLY CORRECTION TO CO2 FLUX
+      DO I=1,LONSL*ILAT
+        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + XSFXCORR(ICO2)
+      ENDDO
+
+      
 
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.

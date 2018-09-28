@@ -879,7 +879,7 @@ C
 C
 C     * DO QUADRATURE FOR XSFX AND XTVI
 C
-      FACSF=DTADV*GRAV
+      FACSF=DELT*GRAV
       DO N=1,NTRAC
         DO IL=1,LONP
           WX      = 0.5*WJ(IL)/REAL(LONSL)

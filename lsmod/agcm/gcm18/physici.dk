@@ -3174,9 +3174,9 @@ C
            ENDDO
 #if defined carbon
 C
-C     * APPLY CORRECTION EVERY COUPLING CYCLE
+C     * APPLY CORRECTION EVERY ISRAD TIME STEP
 C
-           IF(N.EQ.ICO2.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
+           IF(N.EQ.ICO2.AND.MOD(KOUNT,ISRAD).EQ.0)THEN
              DO IL=IL1,IL2 
                XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXCORR(N)*    
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))

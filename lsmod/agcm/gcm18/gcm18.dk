@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Oct 01/2018 - S.Kharin.   - Compute and apply CO2 tracer correction.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
@@ -786,6 +787,7 @@ C
       END TYPE XFER_T
       REAL XSFXT(NTRAC),XSFXTC(NTRAC)
       REAL XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXCORR
       
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
       TYPE (XFER_T), POINTER :: TOTXFER(:)
@@ -2712,6 +2714,8 @@ C
 
 C
 C     * INITIALIZE TRACER FLUX AND BURDEN ACCUMULATIONS
+C     * THIS NEEDS TO BE REVISED TO GET THE INITIAL VALUE OF XTVIT0
+C     * FROM RESTART FILE!!!
 C
       DO N=1,NTRAC
         XSFXTC(N)=0.
@@ -4138,7 +4142,6 @@ $CSP$       DO L=1,ILEV
 $CSP$         TFICXL(L,N) = TFICXL(L,N)  + XF_PTR % TFICXJ(L,N,J)
 $CSP$         TPHSXL(L,N) = TPHSXL(L,N)  + XF_PTR % TPHSXJ(L,N,J)
 $CSP$       ENDDO
-
             XSFXT(N) = XSFXT(N) + XF_PTR % XSFX(N,J)
             XTVIT(N) = XTVIT(N) + XF_PTR % XTVI(N,J)
           ENDDO
@@ -4151,9 +4154,20 @@ C
       DO N=1,NTRAC
         XSFXTC(N) = XSFXTC(N) + XSFXT(N)
       ENDDO
+C
+C     * ASSIGN INITIAL BURDEN IF THE INITIAL VALUE IS 0.
+C     * THIS NEEDS TO BE REVISED TO GET THE INITIAL VALUE FROM RESTART FILE!!!
+C
       IF(XTVIT0(ICO2).EQ.0.)then
         DO N=1,NTRAC
           XTVIT0(N) = XTVIT(N)
+        ENDDO
+        DO N=1,NTRAC
+          XSFXCORR(N)=0.
+        ENDDO
+      ELSE
+        DO N=1,NTRAC
+          XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
         ENDDO
       ENDIF
       write(6,*)'XTVIT0=',XTVIT0(ICO2)
@@ -4162,17 +4176,7 @@ C
       write(6,*)'XSFXTacc=',XSFXTC(ICO2)
       write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
       write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
-      DO N=1,NTRAC
-        XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
-      ENDDO
-      write(6,*)'XSFXTscl-XTVITdif=',XSFXCORR(ICO2)
-C
-C     * APPLY CORRECTION TO CO2 FLUX
-      DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + XSFXCORR(ICO2)
-      ENDDO
-
-      
+      write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
 
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.

@@ -949,6 +949,13 @@ C     * DATASET IS FULLY EXAMINED, WE ARE STICKING WITH THE MOZART OZONE
 C     * FOR THIS MODEL VERSION.
 C
       DATA IOZCHEM /0/
+C
+C     * TRACER CORRECTION COMPUTED AS DIFFERENCE BETWEEN TRACER BURDENS
+C     * AND CUMULATIVE SURFACE FLUX.
+C
+      REAL XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXCORR
+
 C=====================================================================
 C     * SET DEBUG "HOOKS".
 C
@@ -3165,6 +3172,17 @@ C
             XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXROW(IL,N)*    
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
            ENDDO
+#if defined carbon
+C
+C     * APPLY CORRECTION EVERY COUPLING CYCLE
+C
+           IF(N.EQ.ICO2.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
+             DO IL=IL1,IL2 
+               XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXCORR(N)*    
+     1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
+             ENDDO
+           ENDIF
+#endif
         ELSEIF(ITRSRF(N).EQ.-1) THEN
           DO IL=IL1,IL2
             XSFXROW(IL,N)     = (XMMR-XROW(IL,ILEV+1,N))*
@@ -3421,18 +3439,11 @@ C====================================================================
 C     * CALCULATE THE DIAGNOSTIC VERTICALLY-INTEGRATED TRACERS.
 C
       DO 620 N=1,NTRAC
-          DO 600 IL=IL1,IL2
-          XTVIROW(IL,N)=0.
           DO 600 JK=1,ILEV
-C              XTVIROW(IL,N) = XTVIROW(IL,N) + 
-C     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
-C     2                        XROW(IL,JK+1,N)*SAVERAD
-C              XTVIROM(IL,N) = XTVIROM(IL,N) + 
-C     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
-C     2                        XROW(IL,JK+1,N)*SAVEMON
+          DO 600 IL=IL1,IL2
               XTVIROW(IL,N) = XTVIROW(IL,N) + 
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
-     2                        XROW(IL,JK+1,N)
+     2                        XROW(IL,JK+1,N)*SAVERAD
               XTVIROM(IL,N) = XTVIROM(IL,N) + 
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)*SAVEMON

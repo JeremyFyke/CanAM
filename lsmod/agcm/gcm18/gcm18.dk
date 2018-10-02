@@ -1,6 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN 
+C     *                             instead of GTPAL.
 C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN 
 C     *                             file.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
@@ -914,7 +916,7 @@ C
 C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
 C
       REAL*8, DIMENSION(IP0J) ::
-     +     GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,FCOOPAK8
+     +     GTPAT8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,FCOOPAK8
 C======================================================================
 *CALL COMOPEN10
       CALL CPU_TIME(SECM0)
@@ -2786,7 +2788,7 @@ C
         ENDIF
       ENDIF
 #if defined use_canam_32bit
-      GTPAL8=GTPAL
+      GTPAT8=GTPAT(:,IOWAT)
       GCPAK8=GCPAK
       SICPAK8=SICPAK
       SICNPAK8=SICNPAK
@@ -2794,13 +2796,13 @@ C
       RESPAK8=RESPAK
       FCOOPAK8=FCOOPAK
       CALL COUPLER_IN(
-     1 GTPAL8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,FCOOPAK8,
+     1 GTPAT8,GCPAK8,SICPAK8,SICNPAK8,SNOPAT8,RESPAK8,FCOOPAK8,
      2 int(NTRAC,kind=8),int(IJPAK,kind=8),int(LON1,kind=8),
      3 int(ILAT,kind=8),int(NLAT,kind=8),int(NTLD,kind=8),
      4 int(KOUNT,kind=8),
      5 int(IGND,kind=8),int(ICAN,kind=8),int(ICANP1,kind=8),
      6 int(ICTEM,kind=8))
-      GTPAL=GTPAL8
+      GTPAT(:,IOWAT)=GTPAT8
       GCPAK=GCPAK8
       SICPAK=SICPAK8
       SICNPAK=SICNPAK8
@@ -2809,7 +2811,8 @@ C
       FCOOPAK=FCOOPAK8
 #else
       CALL COUPLER_IN(
-     1 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),RESPAK,FCOOPAK,
+     1 GTPAT(1,IOWAT),GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),RESPAK,
+     + FCOOPAK,
      2 NTRAC,IJPAK,LON1,ILAT,NLAT,NTLD,KOUNT,
      3 IGND,ICAN,ICANP1,ICTEM)
 #endif
@@ -4562,7 +4565,8 @@ C
      + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
      2 real(OBEGPAL,kind=8),real(OBWGPAL,kind=8),real(ROFOPAL,kind=8),
      + real(RIVOGRD,kind=8),
-     3 real(GTPAL,kind=8),real(GCPAK,kind=8),real(SICPAK,kind=8),
+     3 real(GTPAT(:,IOWAT),kind=8),real(GCPAK,kind=8),
+     + real(SICPAK,kind=8),
      + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
      + real(OFSGPAL,kind=8),
      4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
@@ -4582,7 +4586,7 @@ C
       CALL COUPLER_OUT(
      1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
      2 OBEGPAL,OBWGPAL,ROFOPAL,RIVOGRD,
-     3 GTPAL,GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
+     3 GTPAT(1,IOWAT),GCPAK,SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
      4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
      X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX(1,IOSIC),
      5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,

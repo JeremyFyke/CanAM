@@ -117,6 +117,8 @@ C
 
 
 C
+C     * Sep 25/2018 - M.Lazare.   - Remove setting of GTROT(IL,IOWAT)=GTROL
+C     *                             (comes directly from COUPLER_IN directly).
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF from arguments list
 C     *                             and subsequent passing to CTEM
 C     *                             Include additional CMIP6 output variables
@@ -1324,7 +1326,6 @@ C
             ENDIF
 C
             DSICROW(IL)=SICROW(IL)-SICROM(IL)
-            GTROT(IL,IOWAT)=GTROL(IL)
           ENDDO
 #endif
         ENDIF  

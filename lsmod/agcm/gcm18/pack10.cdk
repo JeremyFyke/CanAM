@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS/XTVIROS for sampled burdens.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -962,6 +963,7 @@ C
  
           XTPFPAM(IOFF+I,N) = XTPFROM(I,N)
           XTPHPAM(IOFF+I,N) = XTPHROM(I,N)
+          XTVIPAS(IOFF+I,N) = XTVIROS(I,N)
           XTVIPAK(IOFF+I,N) = XTVIROW(I,N)
           XTVIPAM(IOFF+I,N) = XTVIROM(I,N)
           XTPTPAM(IOFF+I,N) = XTPTROM(I,N)

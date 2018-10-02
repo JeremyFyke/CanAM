@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Oct 01/2018 - S.Kharin    - Add XTVIROS for sampled burdens. Add CO2 correction.
 C     * Apr 26/2018 - J. Cole     - Remove calculation of CLWT,CICT, CLDT by clouds18
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -3439,8 +3440,12 @@ C====================================================================
 C     * CALCULATE THE DIAGNOSTIC VERTICALLY-INTEGRATED TRACERS.
 C
       DO 620 N=1,NTRAC
-          DO 600 JK=1,ILEV
           DO 600 IL=IL1,IL2
+          XTVIROS(IL,N)=0.
+          DO 600 JK=1,ILEV
+              XTVIROS(IL,N) = XTVIROS(IL,N) + 
+     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
+     2                        XROW(IL,JK+1,N)
               XTVIROW(IL,N) = XTVIROW(IL,N) + 
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)*SAVERAD

@@ -1,5 +1,6 @@
 %COMDECK COM15I
 C
+C     * OCT 01/2018 - S.KHARIN. Add XSFX/XTVI to AJUST.
 C     * FEB 27/2018 - M.LAZARE. Replace {NUPS,NSUPS} by {BWGK,QFSO} in
 C     *                         AJUST common block shared between
 C     *                         gcm18.dk and core18p.dk (hence don't have

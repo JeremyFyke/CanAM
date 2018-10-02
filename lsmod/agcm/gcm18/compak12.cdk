@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS for sampled burdens.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -637,6 +638,7 @@ C
       COMMON /PAK/ XTPFPAM(IP0J,NTRAC)
       COMMON /PAK/ XTPHPAM(IP0J,NTRAC)
       COMMON /PAK/ XTPTPAM(IP0J,NTRAC)
+      COMMON /PAK/ XTVIPAS(IP0J,NTRAC)
       COMMON /PAK/ XTVIPAK(IP0J,NTRAC)
       COMMON /PAK/ XTVIPAM(IP0J,NTRAC)
       COMMON /PAK/ XWF0PAL(IP0J,ILEV,NTRAC)

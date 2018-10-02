@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -624,6 +625,7 @@ C
       COMMON /ROW/ XTPFROM (ILG,NTRAC)
       COMMON /ROW/ XTPHROM (ILG,NTRAC)
       COMMON /ROW/ XTPTROM (ILG,NTRAC)
+      COMMON /ROW/ XTVIROS (ILG,NTRAC)
       COMMON /ROW/ XTVIROW (ILG,NTRAC)
       COMMON /ROW/ XTVIROM (ILG,NTRAC)
       COMMON /ROW/ XWF0ROL (ILG,ILEV,NTRAC)

@@ -1,7 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-C     * Oct 01/2018 - S.Kharin.   - Compute and apply CO2 tracer correction.
+C     * Oct 01/2018 - S.Kharin.   - Add quadrature of XSFX and XTVI.
+C     *                             Compute and apply CO2 tracer correction.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
@@ -2711,7 +2712,6 @@ C
      3     with_biogeochem,with_agcm_river_routing)
 #endif
 #endif
-
 C
 C     * INITIALIZE TRACER FLUX AND BURDEN ACCUMULATIONS
 C     * THIS NEEDS TO BE REVISED TO GET THE INITIAL VALUE OF XTVIT0

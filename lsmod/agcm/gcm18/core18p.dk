@@ -13,6 +13,7 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
+C     * Oct 01/2018 - S.Kharin.    Add quadrature for XSFX and XTVI.
 C     * Mar 04/2018 - M.Lazare.    Revise quadrature for tile fractions. This
 C     *                            requires adding ISTIND common block.
 C     * Feb 27/2018 - M.Lazare.    Add quadrature for {BWGK,QFSO} for water
@@ -877,13 +878,13 @@ C
         QFSO(J) = QFSO(J) + WX*QFSOROL(IL)*FAREROT(IL,IOWAT)
       ENDDO
 C
-C     * DO QUADRATURE FOR XSFX AND XTVI
+C     * DO QUADRATURE FOR XSFX AND SAMPLED XTVI
 C
       DO N=1,NTRAC
         DO IL=1,LONP
           WX      = 0.5*WJ(IL)/REAL(LONSL)
           XSFX(N,J) = XSFX(N,J) + WX*XSFXROW(IL,N)
-          XTVI(N,J) = XTVI(N,J) + WX*XTVIROW(IL,N)
+          XTVI(N,J) = XTVI(N,J) + WX*XTVIROS(IL,N)
         ENDDO
       ENDDO
 C

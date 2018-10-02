@@ -1,4 +1,5 @@
 %COMDECK UNPACK10 
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS/XTVIROS for sample burdens.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -968,6 +969,7 @@ C
           XSFXROW(I,N) = XSFXPAK(IOFF+I,N)
           XSRFROW(I,N) = XSRFPAK(IOFF+I,N)
           XSRFROL(I,N) = XSRFPAL(IOFF+I,N)
+          XTVIROS(I,N) = XTVIPAS(IOFF+I,N)
           XTVIROW(I,N) = XTVIPAK(IOFF+I,N)
           XTVIROM(I,N) = XTVIPAM(IOFF+I,N)
           XTPFROM(I,N) = XTPFPAM(IOFF+I,N)

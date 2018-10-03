@@ -114,9 +114,11 @@ C
 C    more additional CTEM related CMIP6 output
 C
      +             CLNDROW)
-
-
 C
+C     * Oct 02/2018 - M.Lazare.   - Add FCOL to CTEMG so that exists on timesteps
+C     *                             where CTEM is not called, so garbage is not
+C     *                             put into FCOLROT from FCOLGAT in the call to
+C     *                             CTEMS at those timesteps.
 C     * Sep 25/2018 - M.Lazare.   - Remove setting of GTROT(IL,IOWAT)=GTROL
 C     *                             (comes directly from COUPLER_IN directly).
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF from arguments list
@@ -1636,7 +1638,7 @@ C
      5               GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
      6               LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
      7               THISYLGAT,STEMHGAT,ROOTHGAT,TEMPCGAT,   
-     9               PREFGAT,NEWFGAT,AREAGAT,
+     9               PREFGAT,NEWFGAT,FCOLGAT,AREAGAT,
      A               SANDGAT,CLAYGAT,SDEPGAT,
      B               TAGTL,FSNOWGTL,TCANOGTL,TCANSGTL,
      C               TBARGTL,TBARCGTL,TBARCSGTL,TBARGGTL,
@@ -1652,7 +1654,7 @@ C
      N               GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
      O               LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
      P               THISYLROT,STEMHROT,ROOTHROT,TEMPCROT,
-     R               PREFROT,NEWFROT,AREAROW,
+     R               PREFROT,NEWFROT,FCOLROT,AREAROW,
      S               SANDROT,CLAYROT,SDEPROT,
      T               TARTL,FSNOWRTL,TCANORTL,TCANSRTL,
      U               TBARRTL,TBARCRTL,TBARCSRTL,TBARGRTL,

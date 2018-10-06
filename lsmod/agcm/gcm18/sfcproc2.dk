@@ -115,6 +115,9 @@ C    more additional CTEM related CMIP6 output
 C
      +             CLNDROW)
 C
+C     * Oct 05/2018 - M.Lazare.   - Saved CTEM fields now represent values over
+C     *                             land portion of grid cell, not over whole
+C     *                             grid cell area.
 C     * Oct 02/2018 - M.Lazare.   - Add FCOL to CTEMG so that exists on timesteps
 C     *                             where CTEM is not called, so garbage is not
 C     *                             put into FCOLROT from FCOLGAT in the call to
@@ -2146,7 +2149,12 @@ C       SAVECTM=SAVEBEG
         SAVECTM=1.
 C
         DO K=1,NML
-           FAREA=FAREROT(ILMOS(K),JLMOS(K))
+           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
+             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
+           ELSE
+             FAREA=0.
+           ENDIF
+C
            CVEGROW(ILMOS(K))=CVEGROW(ILMOS(K))+CVEGGAT(K)*FAREA
            CDEBROW(ILMOS(K))=CDEBROW(ILMOS(K))+CDEBGAT(K)*FAREA
            CHUMROW(ILMOS(K))=CHUMROW(ILMOS(K))+CHUMGAT(K)*FAREA
@@ -2190,7 +2198,12 @@ C
 C
         DO L=1,ICTEM
         DO K=1,NML
-           FAREA=FAREROT(ILMOS(K),JLMOS(K))
+           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
+             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
+           ELSE
+             FAREA=0.
+           ENDIF
+C
            CURFROW(ILMOS(K),L)=CURFROW(ILMOS(K),L) + 
      1                         FCANCGAT(K,L)*FAREA
            
@@ -2200,7 +2213,6 @@ C          AND ALL TILES
      1                       FCANCGAT(K,L)*FAREA
         ENDDO
         ENDDO
-
 C
 C       ADDITIONAL CMIP6 OUTPUT VARIABLES
 C       ALL DIFFERENT FORMS OF LAND COVER
@@ -2209,7 +2221,12 @@ C       THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
 C       THE FOLLOWING WILL HAVE TO BE CHANGED TOO.
 C
         DO K=1,NML
-           FAREA=FAREROT(ILMOS(K),JLMOS(K))
+           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
+             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
+           ELSE
+             FAREA=0.
+           ENDIF
+C
            BRFRROW(ILMOS(K))=1.-VEGFROW(ILMOS(K))                       ! baresoilFrac
            C3CRROW(ILMOS(K))=C3CRROW(ILMOS(K)) + FCANCGAT(K,6)*FAREA    ! cropFracC3
            C4CRROW(ILMOS(K))=C4CRROW(ILMOS(K)) + FCANCGAT(K,7)*FAREA    ! cropFracC4

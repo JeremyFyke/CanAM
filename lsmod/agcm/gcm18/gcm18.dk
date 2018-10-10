@@ -1,6 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
+C                                   parameters from namelist relax_parm in PHYS_PARM.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
 C     *                             after scaling BWGOPAL.   
@@ -411,6 +413,9 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       use cpl_agcm
 #endif
       USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
+#if defined relax
+      USE RELAX_PARM_DEFS
+#endif
 
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 %IF DEF,COUPLED
@@ -548,25 +553,64 @@ $CSP$ EQUIVALENCE (TRACM ,TRACT)
 $CSP$ COMPLEX    TRACMB(RL,NTRACA)
       COMPLEX    PSMB  (LA)
       COMPLEX    HOSKF(LA),unitf(la)
-      complex truncf(LA),tfwrk(LATOTAL)
-#if defined (relax)
-C
-C     * add logical variable for ssinit reads.
-C
-      LOGICAL OK
+#if defined relax
+      complex truncf_p(LA),truncf_c(LA),
+     1        truncf_t(LA),truncf_es(LA),
+     2        truncf_ps(LA),tfwrk(LATOTAL)
 C
 C     * reanalysis data.
 C
       COMPLEX    ANL_P(LA,ILEV,2),ANL_C(LA,ILEV,2)
       COMPLEX    ANL_T(LA,ILEV,2),ANL_ES(LA,LEVS,2)
-      COMPLEX    ANL_PS  (LA,2)
+      COMPLEX    ANL_PS(LA,2)
       COMPLEX TND_P(RL),TND_C(RL)
       COMPLEX TND_T(RL),TND_ES(RS)
-      COMPLEX TND_PS  (LA)
+      COMPLEX TND_PS(LA)
+C     * climatological spectral tendencies (empirical corrections)
+      COMPLEX    ANC_P(LA,ILEV,2),ANC_C(LA,ILEV,2)
+      COMPLEX    ANC_T(LA,ILEV,2),ANC_ES(LA,LEVS,2)
+      COMPLEX    ANC_PS(LA,2)
+      COMPLEX TNC_P(RL),TNC_C(RL)
+      COMPLEX TNC_T(RL),TNC_ES(RS)
+      COMPLEX TNC_PS(LA)
 C
 C     * vertical structure data.
 C
-      real fgprof(ilev),fhprof(ilev)
+      real fgprof_p(ilev),fgprof_c(ilev)
+      real fhprof_t(ilev),fhprof_e(levs)
+c SST/sea-ice
+c     ocean ref data 24hr end points
+      real REF_SST(IP0J,2),REF_SICN(IP0J,2),REF_SIC(IP0J,2)
+c     interpolated to the time step values
+      real OBS_SST(IP0J),OBS_SICN(IP0J),OBS_SIC(IP0J)
+c     tendencies due to delta SST:
+c     TBEG - model=water, obs=water
+c     TBEI - model=water, obs=ice,
+c     TBES - model=ice,   obs=water,
+c     TBEF - model=ice,   obs=ice. TBEF is effectively zero since temp under ice is the same
+      real TND_TBEG(IP0J),TND_TBEI(IP0J),TND_TBES(IP0J)
+c     climatological tendencies due to delta SST
+      real TNC_TBEG(IP0J),TNC_TBEI(IP0J),TNC_TBES(IP0J)
+
+c     tendencies due to delta SIC:
+c     SBEG - model=ice,   obs=ice.
+c     SBEI - model=water, obs=ice,
+c     SBES - model=ice,   obs=water,
+c     SBEF - model=water, obs=water. SBEF is effectively zero since no ice
+      real TND_SBEG(IP0J),TND_SBEI(IP0J),TND_SBES(IP0J)
+c     climatological tendencies due to delta SIC
+      real TNC_SBEG(IP0J),TNC_SBEI(IP0J),TNC_SBES(IP0J)
+
+c SOIL
+c     land ref data 24hr end points
+      real REF_TG1(IP0J,2),REF_WG1(IP0J,2)
+c     interpolated to the time step values
+      real OBS_TG1(IP0J),OBS_WG1(IP0J)
+c     tendency first soil level
+      real TND_TG1(IP0J),TND_WG1(IP0J)
+c     climatological tendency due to delta TG1 and delta WG1
+      real REC_TG1(IP0J,2),REC_WG1(IP0J,2)
+      real TNC_TG1(IP0J),  TNC_WG1(IP0J)
 #endif
 C
 C     * IMPLICIT ARRAYS AND UTILITY ARRAYS.
@@ -1318,90 +1362,247 @@ C
          PRINT *, '0NLAT,NLATX = ',NLAT,NLATX
          CALL XIT('GCM',-7)  
       ENDIF
-#if defined (relax)
+
+#if defined relax
+C     * SET ALL RELAXATION PARAMETERS THAT SHOULD BE DEFINED IN THE
+C     * RELAX_PARM NAMELIST IN THE PHYS_PARM FILE.
+
+      call init_relax_parm(mynode)
 C
-C     * set which variables to relax 1/0 on/off.
+C     Spectral nudging
 C
-      relax_p=1 ! vorticity
-      relax_c=1 ! divergence
-      relax_t=1 ! temperature
-      relax_es=1 ! specific humidity
-      relax_ps=0 ! ln(surface pressure)
-C
-C     * iperiod - period of nudging cycle in hours.
-C
-      iperiod=6
-      iyear_st=1
       irx1=1
       irx2=2
 C
-C     * itaun - time-scale of nudging in hours.
+C     * taui - inverse timescale of nudging in seconds.
 C
-      itaun=24
-C
-C     * tauni - inverse timescale of nudging in seconds.
-C
-      tauni=1./float(itaun*3600)
+      taui_p=1./(tauh_p*3600.)
+      taui_c=1./(tauh_c*3600.)
+      taui_t=1./(tauh_t*3600.)
+      taui_es=1./(tauh_es*3600.)
+      taui_ps=1./(tauh_ps*3600.)
 C
 C     * derived quantities:
 C
-c kchunk - number of time steps in relax segment (12hrs)
+c kchunk - number of time steps in relax segment (iperiod_spc hrs)
 c set starting values
-      kchunk=iperiod*3600/DELT
+      kchunk=iperiod_spc*3600/nint(DELT)
       rkchunk=float(kchunk)
       kount_rs=kstart
       kount_re=kstart+kchunk
-      fct_relax=1.
-c
-c     inudge_kount - (1/0) time stamp on forcing data
-c                     1 - kount value with offset kount_offset
-c                         (perfect model experiments)
-c                     0 - iymdh value with iyear_st <-> kount=0
-      inudge_kount=0
-c     iy_offset - for perfect model, read from previous run with this
-c     offset
-      iy_offset=1
-      kount_offset=365*24*3600/DELT
-c     for coupled run
-cccc      inudge_kount=0
-cccc      iyear_st=1
+      if(mynode.eq.0)print *,'kchunk=',kchunk
+      if(mynode.eq.0)print *,'kount_rs=',kount_rs
+      if(mynode.eq.0)print *,'kount_re=',kount_re
 
-c     truncf = 1 n<=ntrunc, 0 n>ntrunc
-      ntrunc=21
-c     itrunc_tnd - (0/1) truncate tendency with truncf
-      itrunc_tnd = 1
-c     itrunc_anl - (0/1) truncate analysis data towards which model is nudged
-      itrunc_anl = 0
+      if(sgdampt_p.eq.1.0)then
+        sghalft_p=1.e12
+      else
+        sghalft_p=(sgfullt_p-sgtop)/sqrt(-log(sgdampt_p)) ! Gaussian half width
+      endif
+      if(sgdampt_c.eq.1.0)then
+	sghalft_c=1.e12
+      else
+        sghalft_c=(sgfullt_c-sgtop)/sqrt(-log(sgdampt_c)) ! Gaussian half width
+      endif
+      if(shdampt_t.eq.1.0)then
+	shhalft_t=1.e12
+      else
+	shhalft_t=(shfullt_t-shtop)/sqrt(-log(shdampt_t)) ! Gaussian half width
+      endif
+      if(shdampt_e.eq.1.0)then
+	shhalft_e=1.e12
+      else
+        shhalft_e=(shfullt_e-shtop)/sqrt(-log(shdampt_e)) ! Gaussian half width
+      endif
 
-c     insert vertical forcing profile
-      ivfp=0
+      if(sgdampb_p.eq.1.0)then
+        sghalfb_p=1.e12
+      else
+        sghalfb_p=(sgfullb_p-sgbot)/sqrt(-log(sgdampb_p)) ! Gaussian half width
+      endif
+      if(sgdampb_c.eq.1.0)then
+	sghalfb_c=1.e12
+      else
+        sghalfb_c=(sgfullb_c-sgbot)/sqrt(-log(sgdampb_c)) ! Gaussian half width
+      endif
+      if(shdampb_t.eq.1.0)then
+	shhalfb_t=1.e12
+      else
+	shhalfb_t=(shfullb_t-shbot)/sqrt(-log(shdampb_t)) ! Gaussian half width
+      endif
+      if(shdampb_e.eq.1.0)then
+	shhalfb_e=1.e12
+      else
+        shhalfb_e=(shfullb_e-shbot)/sqrt(-log(shdampb_e)) ! Gaussian half width
+      endif
 
-c     0.04 corresponds to ~0.002 at the top
-c     0.038 corresponds to 0.001 at the top
-
-      sgfull=0.1
-      sghalf=0.04
-      shfull=0.1
-      shhalf=0.04
       if(ivfp.eq.1) then
+cccc     reduce nudging near the top
          do l=ilev,1,-1
-            if(sg(l).le.sgfull) then
-               fgprof(l)=exp(-((sg(l)-sgfull)/sghalf)**2)
+            if(sg(l).le.sgfullt_p.and.sgdampt_p.lt.1.0) then
+               fgprof_p(l)=exp(-((sg(l)-sgfullt_p)/sghalft_p)**2)
             else
-               fgprof(l)=1.
+               fgprof_p(l)=1.
             endif
-            if(sh(l).le.shfull) then
-               fhprof(l)=exp(-((sh(l)-shfull)/shhalf)**2)
+            if(sg(l).le.sgfullt_c.and.sgdampt_c.lt.1.0) then
+               fgprof_c(l)=exp(-((sg(l)-sgfullt_c)/sghalft_c)**2)
             else
-               fhprof(l)=1.
+               fgprof_c(l)=1.
+            endif
+            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+               fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
+            else
+               fhprof_t(l)=1.
+            endif
+         enddo
+         do l=levs,1,-1
+            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+               fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
+            else
+               fhprof_e(l)=1.
+            endif
+         enddo
+      else if(ivfp.eq.2) then
+cccc     reduce nudging near the surface
+         do l=ilev,1,-1
+            if(sg(l).ge.sgfullb_p.and.sgdampb_p.lt.1.0) then
+               fgprof_p(l)=exp(-((sg(l)-sgfullb_p)/sghalfb_p)**2)
+            else
+               fgprof_p(l)=1.
+            endif
+            if(sg(l).ge.sgfullb_c.and.sgdampb_c.lt.1.0) then
+               fgprof_c(l)=exp(-((sg(l)-sgfullb_c)/sghalfb_c)**2)
+            else
+               fgprof_c(l)=1.
+            endif
+            if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+               fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
+            else
+               fhprof_t(l)=1.
+            endif
+         enddo
+         do l=levs,1,-1
+            if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+               fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
+            else
+               fhprof_e(l)=1.
+            endif
+         enddo
+      else if(ivfp.eq.3) then
+cccc     reduce nudging near the top and near surface
+         do l=ilev,1,-1
+            if(sg(l).le.sgfullt_p.and.sgdampt_p.lt.1.0) then
+               fgprof_p(l)=exp(-((sg(l)-sgfullt_p)/sghalft_p)**2)
+            else if(sg(l).ge.sgfullb_p.and.sgdampb_p.lt.1.0) then
+               fgprof_p(l)=exp(-((sg(l)-sgfullb_p)/sghalfb_p)**2)
+            else
+               fgprof_p(l)=1.
+            endif
+            if(sg(l).le.sgfullt_c.and.sgdampt_c.lt.1.0) then
+               fgprof_c(l)=exp(-((sg(l)-sgfullt_c)/sghalft_c)**2)
+            else if(sg(l).ge.sgfullb_c.and.sgdampb_c.lt.1.0) then
+               fgprof_c(l)=exp(-((sg(l)-sgfullb_c)/sghalfb_c)**2)
+            else
+               fgprof_c(l)=1.
+            endif
+            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+               fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
+            else if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+               fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
+            else
+               fhprof_t(l)=1.
+            endif
+         enddo
+         do l=levs,1,-1
+            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+               fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
+            else if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+               fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
+            else
+               fhprof_e(l)=1.
             endif
          enddo
       else
+cccc     use full nudging at all levels
          do l=ilev,1,-1
-            fgprof(l)=1.0
-            fhprof(l)=1.0
+            fgprof_p(l)=1.0
+            fgprof_c(l)=1.0
+            fhprof_t(l)=1.0
+         enddo
+         do l=levs,1,-1
+            fhprof_e(l)=1.0
          enddo
       endif
+
+C
+C     * Ocean nudging
+C
+      taui_sst=1./(tauh_sst*3600.)
+      taui_sic=1./(tauh_sic*3600.)
+      taui_edge=1./(tauh_edge*3600.)
+
+      irx1_ocn=1
+      irx2_ocn=2
+c
+c kchunk - number of time steps in relax segment
+c set starting values
+      kchunk_ocn=iperiod_ocn*3600/nint(DELT)
+      rkchunk_ocn=float(kchunk_ocn)
+      kount_rs_ocn=kstart
+      kount_re_ocn=kstart+kchunk_ocn
+
+      irx1_ocn_clm=1
+      irx2_ocn_clm=2
+c
+c kchunk - number of time steps in relax segment
+c set starting values
+      kchunk_ocn_clm=iperiod_ocn_clm*3600/nint(DELT)
+      rkchunk_ocn_clm=float(kchunk_ocn_clm)
+      kount_rs_ocn_clm=kstart
+      kount_re_ocn_clm=kstart+kchunk_ocn_clm
+      if(mynode.eq.0)print *,'kount_rs_ocn_clm=',kount_rs_ocn_clm
+      if(mynode.eq.0)print *,'kount_re_ocn_clm=',kount_re_ocn_clm
+
+C     Land nudging
+
+      tnd_tg1=0.                ! initialize tg1
+      tnd_wg1=0.                ! initialize wg1
+
+      taui_tg1=1./(tauh_tg1*3600.)
+      taui_wg1=1./(tauh_wg1*3600.)
+
+      irx1_lnd=1
+      irx2_lnd=2
+c
+c kchunk - number of time steps in relax segment
+c set starting values
+      kchunk_lnd=iperiod_lnd*3600/nint(DELT)
+      rkchunk_lnd=float(kchunk_lnd)
+      kount_rs_lnd=kstart
+      kount_re_lnd=kstart+kchunk_lnd
+      if(mynode.eq.0)print *,'kchunk_lnd=',kchunk_lnd
+      if(mynode.eq.0)print *,'kount_rs_lnd=',kount_rs_lnd
+      if(mynode.eq.0)print *,'kount_re_lnd=',kount_re_lnd
+
+      irx1_lnd_clm=1
+      irx2_lnd_clm=2
+C
+c kchunk - number of time steps in relax segment
+c set starting values
+      kchunk_lnd_clm=iperiod_lnd_clm*3600/nint(DELT)
+      rkchunk_lnd_clm=float(kchunk_lnd_clm)
+      kount_rs_lnd_clm=kstart
+      kount_re_lnd_clm=kstart+kchunk_lnd_clm
+      if(mynode.eq.0)print *,'kchunk_lnd_clm=',kchunk_lnd_clm
+      if(mynode.eq.0)print *,'kount_rs_lnd_clm=',kount_rs_lnd_clm
+      if(mynode.eq.0)print *,'kount_re_lnd_clm=',kount_re_lnd_clm
+c
+c     irelax_kount - (1/0) time stamp on forcing data
+c                     1 - kount value with offset kount_offset
+c                         (perfect model experiments)
+c                     0 - iymdh value
+      irelax_kount_lnd_clm=0
+      kount_offset_lnd_clm=365*86400/nint(DELT)
 #endif
 C
 C     * DETERMINE IF RUNNING SPECTRAL WITH ADVECTED TRACERS OR NOT.
@@ -1941,7 +2142,7 @@ C     * **** ALSO NOTE THAT THE CALL TO "SDET3" OPERATES IN THE SAME MANNER,
 C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! **** 
 C
 C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
-C     * PHYS_PARM NAMELIST VIA THE BASEFILE.
+C     * PHYS_PARM NAMELIST IN THE PHYS_PARM FILE.
 
       call init_phys_parm(mynode)
 
@@ -2067,12 +2268,20 @@ C
       IDUA=0
       IDUC=0
 #endif
-#if defined (relax)
+#if defined relax
 C
 C     * PRE-CALCULATION FOR RELAXATION.
 C
-      call truncfilt(truncf,tfwrk,LM,LA,LATOTAL,LMTOTAL,
-     1               LSRTOTAL,ntrunc)
+      call truncfilt(truncf_p,tfwrk,LM,LA,LATOTAL,LMTOTAL,
+     1               LSRTOTAL,ntrunc_p)
+      call truncfilt(truncf_c,tfwrk,LM,LA,LATOTAL,LMTOTAL,
+     1               LSRTOTAL,ntrunc_c)
+      call truncfilt(truncf_t,tfwrk,LM,LA,LATOTAL,LMTOTAL,
+     1               LSRTOTAL,ntrunc_t)
+      call truncfilt(truncf_es,tfwrk,LM,LA,LATOTAL,LMTOTAL,
+     1               LSRTOTAL,ntrunc_es)
+      call truncfilt(truncf_ps,tfwrk,LM,LA,LATOTAL,LMTOTAL,
+     1               LSRTOTAL,ntrunc_ps)
 #endif
 C
 C     * CALL SUBROUTINES THAT FILLS LOOK-UP TABLE FOR NEW GWD AND
@@ -2315,77 +2524,321 @@ C         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
           SOLVTIMES(SV_NTS) = SOLVTIMES(SV_NTS-1) +
      &                         86400.0*(365.0-SV_MM_DAYS(SV_STOP_MONTH))
 #endif
-#if defined (relax)
-      call tstamp(kount_rs,iyear_st,delt,iyr0,imn0,idy0,ihr0,iymdh0)
-      if(inudge_kount.eq.1) then
-c     perfect model so need kount rather than iyhdh at some offset
-         itstamp=kount_rs+kount_offset
-      else
-         itstamp=iymdh0
-      endif
+#if defined relax
+      if(mynode.eq.0)print *,'kount_rs=',kount_rs
+      call tstamp(kount_rs,delt,iyr0,imn0,idy0,ihr0,iymdh0_spc)
+      if(mynode.eq.0)print *,'iymdh0_spc1=',iymdh0_spc
+
+      if(relax_spc.eq.1)then
 c     get the reanalysis data at this time.
-      print *, '0itstamp = ',itstamp
-      CALL GETSPN (IRELAX,ANL_PS(1,irx1),GLL,LATOTAL,LMTOTAL,
-     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+      CALL GETSPN(IORELAX_SPC,ANL_PS(1,irx1),GLL,LATOTAL,LMTOTAL,
+     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2     NC4TO8("LNSP"),-1,OK)
       IF (.NOT.OK)  CALL XIT('GETANAL',-1)
       DO L=1,ILEV
-         CALL GETSPN (IRELAX,ANL_T(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_T(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8("TEMP"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-2)
       enddo
       DO L=1,ILEV
-         CALL GETSPN (IRELAX,ANL_P(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_P(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8("VORT"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-3)
-         CALL GETSPN (IRELAX,ANL_C(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_C(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8(" DIV"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-4)
       enddo
       DO L=1,ILEV
-         CALL GETSPN (IRELAX,ANL_ES(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_ES(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8("  ES"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-5)
       enddo
-      call tstamp(kount_re,iyear_st,delt,iyr0,imn0,idy0,ihr0,iymdh0)
-      if(inudge_kount.eq.1) then
-c     perfect model so need kount rather than iyhdh at some offset
-         itstamp=kount_re+kount_offset
-      else
-         itstamp=iymdh0
-      endif
+      endif ! relax_spc
+
+      if(relax_spc_bc.eq.1)then
+c     get tendency climatologies at this time
+      iymdh0_spc_clm=mod(iymdh0_spc,1000000)+1971000000
+      if(mynode.eq.0)print *,'iymdh0_spc_clm1=',iymdh0_spc_clm
+      CALL GETSPN(IORELAX_TSPC,ANC_PS(1,irx1),GLL,LATOTAL,LMTOTAL,
+     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2     NC4TO8("LNSP"),-1,OK)
+      IF (.NOT.OK)  CALL XIT('GETCLIM',-1)
+      DO L=1,ILEV
+         CALL GETSPN(IORELAX_TSPC,ANC_T(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8("TEMP"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-2)
+      enddo
+      DO L=1,ILEV
+         CALL GETSPN(IORELAX_TSPC,ANC_P(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8("VORT"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-3)
+         CALL GETSPN(IORELAX_TSPC,ANC_C(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8(" DIV"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-4)
+      enddo
+      DO L=1,ILEV
+         CALL GETSPN(IORELAX_TSPC,ANC_ES(1,L,irx1),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8("  ES"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-5)
+      enddo
+      endif ! relax_spc_bc
+
+      if(mynode.eq.0)print *,'kount_re=',kount_re
+      call tstamp(kount_re,delt,iyr0,imn0,idy0,ihr0,iymdh0_spc)
+      if(mynode.eq.0)print *,'iymdh0_spc2=',iymdh0_spc
+
+      if(relax_spc.eq.1)then
 c     get the reanalysis data at this time.
-      CALL GETSPN (IRELAX,ANL_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
-     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+      CALL GETSPN(IORELAX_SPC,ANL_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
+     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2     NC4TO8("LNSP"),-1,OK)
       IF (.NOT.OK)  CALL XIT('GETANAL',-1)
       DO L=1,ILEV
-         CALL GETSPN (IRELAX,ANL_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8("TEMP"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-6)
       enddo
       DO L=1,ILEV
-         CALL GETSPN (IRELAX,ANL_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8("VORT"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-7)
-         CALL GETSPN (IRELAX,ANL_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8(" DIV"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-8)
       enddo
       DO L=1,ILEV
-         CALL GETSPN (IRELAX,ANL_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+         CALL GETSPN(IORELAX_SPC,ANL_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
      2        NC4TO8("  ES"),-1,OK)
          IF (.NOT.OK)  CALL XIT('GETANAL',-9)
       enddo
+      endif ! relax_spc
+
+      if(relax_spc_bc.eq.1)then
+c     get tendency climatologies at this time
+      iymdh0_spc_clm=mod(iymdh0_spc,1000000)+1971000000
+      if(mynode.eq.0)print *,'iymdh0_spc_clm2=',iymdh0_spc_clm
+      CALL GETSPN(IORELAX_TSPC,ANC_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
+     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2     NC4TO8("LNSP"),-1,OK)
+      IF (.NOT.OK)  CALL XIT('GETCLIM',-1)
+      DO L=1,ILEV
+         CALL GETSPN(IORELAX_TSPC,ANC_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8("TEMP"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-6)
+      enddo
+      DO L=1,ILEV
+         CALL GETSPN(IORELAX_TSPC,ANC_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8("VORT"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-7)
+         CALL GETSPN(IORELAX_TSPC,ANC_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8(" DIV"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-8)
+      enddo
+      DO L=1,ILEV
+         CALL GETSPN(IORELAX_TSPC,ANC_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
+     2        NC4TO8("  ES"),-1,OK)
+         IF (.NOT.OK)  CALL XIT('GETCLIM',-9)
+      enddo
+      endif ! relax_spc_bc
+
+c     read first time step (ocean)
+      call tstamp(kount_rs_ocn,delt,iyr0,imn0,idy0,ihr0,iymdh0_ocn)
+
+      if(relax_ocn.eq.1)then
+c     get the reference data at this time.
+        if(mynode.eq.0)print *,'read SST1',iymdh0_ocn
+        CALL GETGGBX(REF_SST(1,irx1_ocn),NC4TO8(" SST"),
+     1       -IORELAX_SST,LONSL+1,NLAT,iymdh0_ocn,-1,GLL)
+c     Use 1958-1962 climatology for years before 1958 (labeled as year 1957)
+        if(iyr0.lt.1958)then
+          iymdh0_ocn_sicn=1957*1000000+imn0*10000+idy0*100+ihr0
+        else
+          iymdh0_ocn_sicn=iymdh0_ocn
+        endif
+
+        if(mynode.eq.0)print *,'read SICN1',iymdh0_ocn_sicn
+        CALL GETGGBX(REF_SICN(1,irx1_ocn),NC4TO8("SICN"),
+     1       -IORELAX_SICN,LONSL+1,NLAT,iymdh0_ocn_sicn,-1,GLL)
+c     Re-use year 1948 for earlier years
+        if(iyr0.lt.1948)then
+          iymdh0_ocn_sic=mod(iymdh0_ocn,1000000)/100+19480000
+        else
+          iymdh0_ocn_sic=iymdh0_ocn/100
+        endif
+        if(mynode.eq.0)print *,'read SIC1',iymdh0_ocn_sic
+        CALL GETGGBX(REF_SIC(1,irx1_ocn),NC4TO8(" SIC"),
+     1       -IORELAX_SIC,LONSL+1,NLAT,iymdh0_ocn_sic,-1,GLL)
+      endif ! relax_ocn
+
+c     read second time step (ocean)
+      call tstamp(kount_re_ocn,delt,
+     1            iyr0,imn0,idy0,ihr0,iymdh0_ocn)
+
+      if(relax_ocn.eq.1)then
+c     get the reference data at this time.
+        if(mynode.eq.0)print *,'read SST2',iymdh0_ocn
+        CALL GETGGBX(REF_SST(1,irx2_ocn),NC4TO8(" SST"),
+     1       -IORELAX_SST,LONSL+1,NLAT,iymdh0_ocn,-1,GLL)
+c     Use 1958-1962 climatology for years before 1958 (labeled as year 1957)
+        if(iyr0.lt.1958)then
+          iymdh0_ocn_sicn=1957*1000000+imn0*10000+idy0*100+ihr0
+        else
+          iymdh0_ocn_sicn=iymdh0_ocn
+        endif
+
+        if(mynode.eq.0)print *,'read SICN2',iymdh0_ocn_sicn
+        CALL GETGGBX(REF_SICN(1,irx2_ocn),NC4TO8("SICN"),
+     1       -IORELAX_SICN,LONSL+1,NLAT,iymdh0_ocn_sicn,-1,GLL)
+c     Re-use year 1948 for earlier years
+        if(iyr0.lt.1948)then
+          iymdh0_ocn_sic=mod(iymdh0_ocn,1000000)/100+19480000
+        else
+          iymdh0_ocn_sic=iymdh0_ocn/100
+        endif
+        if(mynode.eq.0)print *,'read SIC2',iymdh0_ocn_sic
+        CALL GETGGBX(REF_SIC(1,irx2_ocn),NC4TO8(" SIC"),
+     1       -IORELAX_SIC,LONSL+1,NLAT,iymdh0_ocn_sic,-1,GLL)
+      endif ! relax_ocn
+
+c     read first time step (ocean b-c)
+      call tstamp(kount_rs_ocn_clm,delt,
+     1            iyr0,imn0,idy0,ihr0,iymdh0_ocn_clm)
+      iymdh0_ocn_clm=mod(iymdh0_ocn_clm,1000000)+1971000000
+      if(mynode.eq.0)print *,'iymdh0_ocn_clm1=',iymdh0_ocn_clm
+
+      if(relax_ocn_bc.eq.1)then
+c     read climatological tendencies
+        if(mynode.eq.0)print *,'read TBEG1',iymdh0_ocn_clm
+        CALL GETGGBX(TNC_TBEG,NC4TO8("TBEG"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+        CALL GETGGBX(TNC_TBEI,NC4TO8("TBEI"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+        CALL GETGGBX(TNC_TBES,NC4TO8("TBES"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+        CALL GETGGBX(TNC_SBEG,NC4TO8("SBEG"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+        CALL GETGGBX(TNC_SBEI,NC4TO8("SBEI"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+        CALL GETGGBX(TNC_SBES,NC4TO8("SBES"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+      endif ! relax_ocn_bc
+
+c     read first time step (land)
+      call tstamp(kount_rs_lnd,delt,iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+
+      if(relax_tg1.eq.1)then
+        if(iyr0.ge.1958)then
+c     SOIT data are available only from 1958...
+          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd/100
+          CALL GETGGBX(REF_TG1(1,irx1_lnd),NC4TO8("SOIT"),
+     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+        else
+          if(mynode.eq.0)print *,'set SOIT=1e38'
+          do i=1,ip0j
+            REF_TG1(i,irx1_lnd)=1e38
+          enddo
+        endif
+      endif ! relax_tg1
+
+      if(relax_wg1.eq.1)then
+        if(iyr0.ge.1958)then
+c     SOIM data are available only from 1958...
+          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd/100
+          CALL GETGGBX(REF_WG1(1,irx1_lnd),NC4TO8("SOIM"),
+     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+        else
+          if(mynode.eq.0)print *,'set SOIM=1e38'
+          do i=1,ip0j
+            REF_WG1(i,irx1_lnd)=1e38
+          enddo
+        endif
+      endif ! relax_wg1
+
+c     read second time step (land)
+      call tstamp(kount_re_lnd,delt,iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+      if(mynode.eq.0)print *,'iymdh0_lnd2=',iymdh0_lnd
+
+      if(relax_tg1.eq.1)then
+        if(iyr0.ge.1958)then
+c     SOIT data are available only from 1958...
+          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd/100
+          CALL GETGGBX(REF_TG1(1,irx2_lnd),NC4TO8("SOIT"),
+     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+        else
+          if(mynode.eq.0)print *,'set SOIT=1e38'
+          do i=1,ip0j
+            REF_TG1(i,irx2_lnd)=1e38
+          enddo
+        endif
+      endif ! relax_tg1
+
+      if(relax_wg1.eq.1)then
+        if(iyr0.ge.1958)then
+c     SOIM data are available only from 1958...
+          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd/100
+          CALL GETGGBX(REF_WG1(1,irx2_lnd),NC4TO8("SOIM"),
+     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+        else
+          if(mynode.eq.0)print *,'set SOIM=1e38'
+          do i=1,ip0j
+            REF_WG1(i,irx2_lnd)=1e38
+          enddo
+        endif
+      endif ! relax_wg1
+
+c     read first time step (land b-c)
+      call tstamp(kount_rs_lnd_clm,delt,
+     1     iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
+      iymdh0_lnd_clm=mod(iymdh0_lnd_clm,1000000)+1971000000
+      if(mynode.eq.0)print *,'iymdh0_lnd_clm1=',iymdh0_lnd_clm
+
+      if(relax_tg1_bc.eq.1)then
+        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TTG1=',iymdh0_lnd_clm
+        CALL GETGGBX(REC_TG1(1,irx1_lnd_clm),NC4TO8("TTG1"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
+      endif ! relax_tg1_bc
+
+      if(relax_wg1_bc.eq.1)then
+        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TWG1=',iymdh0_lnd_clm
+        CALL GETGGBX(REC_WG1(1,irx1_lnd_clm),NC4TO8("TWG1"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
+      endif ! relax_wg1_bc
+
+c     read second time step (land b-c)
+      call tstamp(kount_re_lnd_clm,delt,
+     1            iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
+      iymdh0_lnd_clm=mod(iymdh0_lnd_clm,1000000)+1971000000
+      if(mynode.eq.0)print *,'iymdh0_lnd_clm2=',iymdh0_lnd_clm
+
+      if(relax_tg1_bc.eq.1)then
+        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TTG2=',iymdh0_lnd_clm
+        CALL GETGGBX(REC_TG1(1,irx2_lnd_clm),NC4TO8("TTG1"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
+      endif ! relax_tg1_bc
+
+      if(relax_wg1_bc.eq.1)then
+        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TWG2=',iymdh0_lnd_clm
+        CALL GETGGBX(REC_WG1(1,irx2_lnd_clm),NC4TO8("TWG1"),
+     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
+      endif ! relax_wg1_bc
 #endif
+
 #if defined agcm_river_routing
 C 
 C     * GET THE TARGETTING PARAMETERS USED TO MOVE LAND MOISTURE TO OCEANS.
@@ -3635,7 +4088,7 @@ $CSP$ DO 298 MNK=1,ILEV*LA
 $CSP$     TRACT(MNK,N)=TRAC(MNK,N)*TWODTI
   298 CONTINUE
 C
-#if defined (relax)
+#if defined relax
       if(kount.eq.kount_re) then
          if(mynode.eq.0) then
          write(6,*) "@@@ kount,kount_rs,kount_re,irx1,irx2 ",
@@ -3648,44 +4101,78 @@ c     permute indices
          irx2=irx3
          kount_rs=kount_rs+kchunk
          kount_re=kount_re+kchunk
-         call tstamp(kount_re,iyear_st,delt,iyr0,imn0,idy0,ihr0,iymdh0)
-         if(inudge_kount.eq.1) then
-c     perfect model so need kount rather than iyhdh at some offset
-            itstamp=kount_re+kount_offset
-         else
-            itstamp=iymdh0
-         endif
+	 if(mynode.eq.0)print *,'kount_re=',kount_re
+         call tstamp(kount_re,delt,iyr0,imn0,idy0,ihr0,iymdh0)
+	 if(mynode.eq.0)print *,'iymdh0_spc=',iymdh0
+
+         if(relax_spc.eq.1)then
 c     get the reanalysis data at this time.
-          CALL GETSPN (IRELAX,ANL_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
-     1                LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+          CALL GETSPN(IORELAX_SPC,ANL_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
+     1                LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
      2                NC4TO8("LNSP"),-1,OK)
           IF (.NOT.OK)  CALL XIT('GETANAL',-10)
           DO L=1,ILEV
-           CALL GETSPN (IRELAX,ANL_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+           CALL GETSPN(IORELAX_SPC,ANL_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
      2            NC4TO8("TEMP"),-1,OK)
              IF (.NOT.OK)  CALL XIT('GETANAL',-11)
           enddo
           DO L=1,ILEV
-           CALL GETSPN (IRELAX,ANL_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+           CALL GETSPN(IORELAX_SPC,ANL_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
      2            NC4TO8("VORT"),-1,OK)
              IF (.NOT.OK)  CALL XIT('GETANAL',-12)
-           CALL GETSPN (IRELAX,ANL_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+           CALL GETSPN(IORELAX_SPC,ANL_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
      2            NC4TO8(" DIV"),-1,OK)
              IF (.NOT.OK)  CALL XIT('GETANAL',-13)
           enddo
           DO L=1,ILEV
-          CALL GETSPN (IRELAX,ANL_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),itstamp,
+          CALL GETSPN(IORELAX_SPC,ANL_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
      2            NC4TO8("  ES"),-1,OK)
              IF (.NOT.OK)  CALL XIT('GETANAL',-14)
           enddo
-       endif
+        endif ! relax_spc
+
+        if(relax_spc_bc.eq.1)then
+c     get tendency climatologies at this time
+          iymdh0_clm=mod(iymdh0,1000000)+1971000000
+          if(mynode.eq.0)print *,'iymdh0_clm=',iymdh0_clm
+          CALL GETSPN(IORELAX_TSPC,ANC_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
+     1                LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
+     2                NC4TO8("LNSP"),-1,OK)
+          IF (.NOT.OK)  CALL XIT('GETCLIM',-10)
+          DO L=1,ILEV
+           CALL GETSPN(IORELAX_TSPC,ANC_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
+     2            NC4TO8("TEMP"),-1,OK)
+             IF (.NOT.OK)  CALL XIT('GETCLIM',-11)
+          enddo
+          DO L=1,ILEV
+           CALL GETSPN(IORELAX_TSPC,ANC_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
+     2            NC4TO8("VORT"),-1,OK)
+             IF (.NOT.OK)  CALL XIT('GETCLIM',-12)
+           CALL GETSPN(IORELAX_TSPC,ANC_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
+     2            NC4TO8(" DIV"),-1,OK)
+             IF (.NOT.OK)  CALL XIT('GETCLIM',-13)
+          enddo
+          DO L=1,ILEV
+          CALL GETSPN(IORELAX_TSPC,ANC_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
+     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
+     2            NC4TO8("  ES"),-1,OK)
+             IF (.NOT.OK)  CALL XIT('GETCLIM',-14)
+          enddo
+        endif ! relax_spc_bc
+      endif
 c
-       rlx1=float(kount_re-kount)/rkchunk
-       rlx2=float(kount-kount_rs)/rkchunk
+      rlx1=float(kount_re-kount)/rkchunk
+      rlx2=float(kount-kount_rs)/rkchunk
+      if(mynode.eq.0)print *,'rlx1,2=',rlx1,rlx2
+
+      if(relax_spc.eq.1)then
        do l=1,la
           TND_PS(l)=rlx1*ANL_PS(l,irx1)+rlx2*ANL_PS(l,irx2)
        enddo
@@ -3703,64 +4190,133 @@ c
              TND_ES(li)=rlx1*ANL_ES(l,i,irx1)+rlx2*ANL_ES(l,i,irx2)
           enddo
        enddo
+      endif ! relax_spc
+
+      if(relax_spc_bc.eq.1)then
+       do l=1,la
+          TNC_PS(l)=rlx1*ANC_PS(l,irx1)+rlx2*ANC_PS(l,irx2)
+       enddo
+       do i=1,ilev
+          do l=1,la
+             li=(i-1)*la+l
+             TNC_T(li) =rlx1*ANC_T(l,i,irx1)+rlx2*ANC_T(l,i,irx2)
+             TNC_P(li) =rlx1*ANC_P(l,i,irx1)+rlx2*ANC_P(l,i,irx2)
+             TNC_C(li) =rlx1*ANC_C(l,i,irx1)+rlx2*ANC_C(l,i,irx2)
+          enddo
+       enddo
+       do i=1,levs
+          do l=1,la
+             li=(i-1)*la+l
+             TNC_ES(li)=rlx1*ANC_ES(l,i,irx1)+rlx2*ANC_ES(l,i,irx2)
+          enddo
+       enddo
+      endif ! relax_spc_bc
+
 c     work out nudging increments
        do i=1,ilev
           do l=1,la
              if(itrunc_tnd.eq.1) then
-                fct_t=real(truncf(l))
+                fct_t_p=real(truncf_p(l))
+                fct_t_c=real(truncf_c(l))
+                fct_t_t=real(truncf_t(l))
              else
-                fct_t=1.
+                fct_t_p=1.
+                fct_t_c=1.
+                fct_t_t=1.
              endif
              if(itrunc_anl.eq.1) then
-                fct_a=real(truncf(l))
+                fct_a_p=real(truncf_p(l))
+                fct_a_c=real(truncf_c(l))
+                fct_a_t=real(truncf_t(l))
              else
-                fct_a=1.
+                fct_a_p=1.
+                fct_a_c=1.
+                fct_a_t=1.
              endif
              li=(i-1)*la+l
-             TND_T(li) =tauni*fct_t*(fct_a*TND_T(li) - T(li))
-             TND_P(li) =tauni*fct_t*(fct_a*TND_P(li) - P(li))
-             TND_C(li) =tauni*fct_t*(fct_a*TND_C(li) - C(li))
-cccc             TND_T(li) =fct_t*(fct_a*TND_T(li))
-cccc             TND_P(li) =fct_t*(fct_a*TND_P(li))
-cccc             TND_C(li) =fct_t*(fct_a*TND_C(li))
+
+             if(relax_spc.eq.1)then
+c apply vertical profile here
+             TND_T(li)=taui_t*fct_t_t*fhprof_t(i)*
+     +            (fct_a_t*TND_T(li)-T(li))
+             TND_P(li)=taui_p*fct_t_p*fgprof_p(i)*
+     +            (fct_a_p*TND_P(li)-P(li))
+             TND_C(li)=taui_c*fct_t_c*fgprof_c(i)*
+     +            (fct_a_c*TND_C(li)-C(li))
+           else
+c set tenndencies to zero if no relaxation
+             TND_T(li) =0.
+             TND_P(li) =0.
+             TND_C(li) =0.
+           endif ! relax_spc
+
+           if(relax_spc_bc.eq.1)then
+c add climatological tendencies T/P/C
+             TND_T(li)=TND_T(li)+fct_t_t*(TNC_T(li))
+             TND_P(li)=TND_P(li)+fct_t_p*(TNC_P(li))
+             TND_C(li)=TND_C(li)+fct_t_c*(TNC_C(li))
+           endif ! relax_spc_bc
           enddo
        enddo
        do i=1,levs
           do l=1,la
              if(itrunc_tnd.eq.1) then
-                fct_t=real(truncf(l))
+                fct_t_es=real(truncf_es(l))
              else
-                fct_t=1.
+                fct_t_es=1.
              endif
              if(itrunc_anl.eq.1) then
-                fct_a=real(truncf(l))
+                fct_a_es=real(truncf_es(l))
              else
-                fct_a=1.
+                fct_a_es=1.
              endif
              li=(i-1)*la+l
-             TND_ES(li)=tauni*fct_t*(fct_a*TND_ES(li)-ES(li))
-cccc             TND_ES(li)=fct_t*(fct_a*TND_ES(li))
+
+             if(relax_spc.eq.1)then
+c     apply vertical profile here
+               TND_ES(li)=taui_es*fct_t_es*fhprof_e(i)*
+     +            (fct_a_es*TND_ES(li)-ES(li))
+             else
+c     set tendencies to zero if no relaxation
+               TND_ES(li)=0.
+             endif ! relax_spc
+
+             if(relax_spc_bc.eq.1)then
+c     add climatological tendencies ES
+               TND_ES(li)=TND_ES(li)+fct_t_es*(TNC_ES(li))
+             endif ! relax_spc_bc
           enddo
        enddo
 c
        do l=1,la
           if(itrunc_tnd.eq.1) then
-             fct_t=real(truncf(l))
+             fct_t_ps=real(truncf_ps(l))
           else
-             fct_t=1.
+             fct_t_ps=1.
           endif
           if(itrunc_anl.eq.1) then
-             fct_a=real(truncf(l))
+             fct_a_ps=real(truncf_ps(l))
           else
-             fct_a=1.
+             fct_a_ps=1.
           endif
-          TND_PS(l)=tauni*fct_t*(fct_a*TND_PS(l)-PS(l))
-cccc          TND_PS(l)=fct_t*(fct_a*TND_PS(l))
+
+          if(relax_spc.eq.1)then
+            TND_PS(l)=taui_ps*fct_t_ps*
+     +         (fct_a_ps*TND_PS(l)-PS(l))
+          else
+            TND_PS(l)=0.
+          endif ! relax_spc
+
+          if(relax_spc_bc.eq.1)then
+c     add climatological tendencies PS
+            TND_PS(l)=TND_PS(l)+fct_t_ps*(TNC_PS(l))
+          endif ! relax_spc_bc
        enddo
 c
       if(LSSP) then
 c     save the nudging increments every time they are calculated
          call PUTSPTND(NUPR,TND_PS,TND_P,TND_C,TND_T,TND_ES,
+     1        ANL_PS,ANL_P,ANL_C,ANL_T,ANL_ES,
      1        KOUNT,LA,LRLMT,ILEV,LEVSPEC,LS,LH,
      2        LSRTOTAL,LATOTAL,LMTOTAL,GLL)
       endif
@@ -3770,11 +4326,11 @@ c     after this point.
 c
       IF(MYNODE.EQ.0) then
          do mnk=2,LA
-            ps(mnk)=ps(mnk)+relax_ps*fct_relax*TND_PS(MNK)
+            ps(mnk)=ps(mnk)+relax_ps*TND_PS(MNK)
          enddo
       else
          do mnk=1,LA
-            ps(mnk)=ps(mnk)+relax_ps*fct_relax*TND_PS(MNK)
+            ps(mnk)=ps(mnk)+relax_ps*TND_PS(MNK)
          enddo
       endif
 c
@@ -3784,20 +4340,490 @@ c
       do i=1,ilev
          do l=1,la
             mnk=(i-1)*la+l
-cccc      DO MNK=1,ILEV*LA
-            TT(MNK)=TT(MNK)+fhprof(i)*relax_t*fct_relax*TND_T(MNK)
-            PT(MNK)=PT(MNK)+fgprof(i)*relax_p*fct_relax*TND_P(MNK)
-            CT(MNK)=CT(MNK)+fgprof(i)*relax_c*fct_relax*TND_C(MNK)
+            TT(MNK)=TT(MNK)+relax_t*TND_T(MNK)
+            PT(MNK)=PT(MNK)+relax_p*TND_P(MNK)
+            CT(MNK)=CT(MNK)+relax_c*TND_C(MNK)
          ENDDO
       ENDDO
 c
       do i=1,levs
          do l=1,la
             mnk=(i-1)*la+l
-cccc      DO MNK=1,LEVS*LA
-            EST(MNK)=EST(MNK)+fhprof(i)*relax_es*fct_relax*TND_ES(MNK)
+            EST(MNK)=EST(MNK)+relax_es*TND_ES(MNK)
          ENDDO
       enddo
+
+c     read next time step (ocean)
+      if(kount.eq.kount_re_ocn) then
+        if(mynode.eq.0)print *,
+     1       "kount,kount_rs_ocn,kount_re_ocn,irx1_ocn,irx2_ocn ",
+     2        kount,kount_rs_ocn,kount_re_ocn,irx1_ocn,irx2_ocn
+c     permute indices
+        irx3_ocn=irx1_ocn
+        irx1_ocn=irx2_ocn
+        irx2_ocn=irx3_ocn
+        kount_rs_ocn=kount_rs_ocn+kchunk_ocn
+        kount_re_ocn=kount_re_ocn+kchunk_ocn
+        call tstamp(kount_re_ocn,delt,
+     1       iyr0,imn0,idy0,ihr0,iymdh0_ocn)
+
+        if(relax_ocn.eq.1)then
+c     get the reference data at this time.
+          if(mynode.eq.0)print *,'read SST',iymdh0_ocn
+          CALL GETGGBX(REF_SST(1,irx2_ocn),NC4TO8(" SST"),
+     1         -IORELAX_SST,LONSL+1,NLAT,iymdh0_ocn,-1,GLL)
+c     Use 1958-1962 climatology for years before 1958 (labeled as year 1957)
+          if(iyr0.lt.1958)then
+            iymdh0_ocn_sicn=1957*1000000+imn0*10000+idy0*100+ihr0
+          else
+            iymdh0_ocn_sicn=iymdh0_ocn
+          endif
+          if(mynode.eq.0)print *,'read SICN',iymdh0_ocn_sicn
+          CALL GETGGBX(REF_SICN(1,irx2_ocn),NC4TO8("SICN"),
+     1         -IORELAX_SICN,LONSL+1,NLAT,iymdh0_ocn_sicn,-1,GLL)
+c     Re-use year 1948 for earlier years
+          if(iyr0.lt.1948)then
+            iymdh0_ocn_sic=mod(iymdh0_ocn,1000000)/100+19480000
+          else
+            iymdh0_ocn_sic=iymdh0_ocn/100
+          endif
+          if(mynode.eq.0)print *,'read SIC',iymdh0_ocn_sic
+          CALL GETGGBX(REF_SIC(1,irx2_ocn),NC4TO8(" SIC"),
+     1         -IORELAX_SIC,LONSL+1,NLAT,iymdh0_ocn_sic,-1,GLL)
+        endif ! relax_ocn
+      endif
+      rlx1_ocn=float(kount_re_ocn-kount)/rkchunk_ocn
+      rlx2_ocn=float(kount-kount_rs_ocn)/rkchunk_ocn
+      if(mynode.eq.0)print *,'rlx1,2_ocn=',rlx1_ocn,rlx2_ocn
+
+      fct_sst =taui_sst*rlx_sst
+      fct_sic =taui_sic*rlx_sic
+      fct_edge=taui_edge*rlx_sic
+
+      rho_ref=1025.             !  Reference density of salt water (kg/m^3)
+      cp=3990.                  !  Heat capacity of water at constant pressure (J/Kg/K)
+      depth=10.                 !  Depth of the upper ocean layer (m)
+      hv=2.501E6                !  Latent heat of vaporization (J kg-1)
+      hs=2.834E6                !  Latent heat of sublimation (J kg-1)
+      hf_fct= hs-hv             !  Latent heat of fusion (=HS-HV) (J kg-1)
+
+      cp_ua=depth*cp*rho_ref    !  Heat capacity per unit area of upper ocean layer
+
+      T_frz=271.2
+
+C     determine the temperature change of upper ocean layer required to create sea ice
+c     dT_frz=45*hf_fct/cp_ua ! ~0.362 degree for 45 kg/m2
+c     dT_frz=1.0 ! set overshoot directly
+
+      if(relax_ocn.eq.1)then
+c     interpolate to get obs_sst, obs_sicn, obs_sic
+      do i=1,ip0j
+c       obs_sst
+        if(abs(ref_sst(i,irx1_ocn)-1e38).gt.1e32.and.
+     1     abs(ref_sst(i,irx2_ocn)-1e38).gt.1e32)then
+          obs_sst(i)=rlx1_ocn*ref_sst(i,irx1_ocn)+
+     1               rlx2_ocn*ref_sst(i,irx2_ocn) ! obs sst
+c         do not allow sst values below the model freezing point
+c         (in case observations use a different T_frz value)
+          obs_sst(i)=max(T_frz,obs_sst(i))
+        else
+          obs_sst(i)=gtpat(i,iowat) ! set obs=mod if undefined (tendencies will be zero)
+        endif
+
+c       obs_sicn
+        if(abs(ref_sicn(i,irx1_ocn)-1e38).gt.1e32.and.
+     1     abs(ref_sicn(i,irx2_ocn)-1e38).gt.1e32)then
+          obs_sicn(i)=rlx1_ocn*ref_sicn(i,irx1_ocn)+
+     1                rlx2_ocn*ref_sicn(i,irx2_ocn) ! obs sicn
+        else
+          obs_sicn(i)=sicnpak(i) ! set obs=mod if undefined (tendencies will be zero)
+        endif
+
+c       obs_sic
+        if(abs(ref_sic(i,irx1_ocn)-1e38).gt.1e32.and.
+     1     abs(ref_sic(i,irx2_ocn)-1e38).gt.1e32)then
+          obs_sic(i)=rlx1_ocn*ref_sic(i,irx1_ocn)+
+     1               rlx2_ocn*ref_sic(i,irx2_ocn) ! obs sic
+
+c         consistency checks for observed SST and SIC/SICN
+
+          if(obs_sicn(i).ge.0.15)then
+c           obs_sicn>15% - grid cell is considered ice-covered
+c           obs_sst(i)=T_frz    ! set SST to freezing point
+
+c           minimum SIC
+            SIC_015=45.         ! minimum sea ice mass when SICN=0.15
+            SIC_100=90.         ! minimum sea ice mass when SICN=1.00 (interpolate linearly in 15%-100%)
+            SIC_MIN=SIC_015+(SIC_100-SIC_015)/0.85*(obs_sicn(i)-0.15)
+
+c           make SIC consistent with SICN (since SICN is better observed than SIC)
+            obs_sic(i)=max(SIC_MIN,obs_sic(i))
+          else
+c           obs_sicn<15% - grid cell is considered open-water. set obs_sic=0.
+c           obs_sic(i)=0.
+c           obs_sicn<15% - grid cell is considered open-water. reduce smoothly obs_sic from 45. at 15% to 0.
+            SIC_015=45.         ! minimum sea ice mass when SICN=0.15
+            obs_sic(i)=SIC_015/0.15*obs_sicn(i)
+c            obs_sic(i)=max(SIC_015,obs_sic(i))/0.15*obs_sicn(i)
+          endif
+        else
+          obs_sic(i)=sicpak(i) ! set obs=mod if undefined (tendencies will be zero)
+        endif
+      enddo
+
+c     compute heat tendencies
+
+      do i=1,ip0j
+        fmw=FAREPAT(i,iowat)    ! model water fraction
+        fmi=FAREPAT(i,iosic)    ! model ice fraction
+        fmo=fmw+fmi             ! model ocean fraction
+        fow=fmo*(1.-obs_sicn(i)) ! observed water fraction
+        foi=fmo*obs_sicn(i)     ! observed ice fraction
+        fww=min(fmw,fow)        ! water/water fraction
+        fii=min(fmi,foi)        ! ice/ice fraction
+        fwi=fmo-fww-fii         ! water/ice fraction
+
+        if (fmo.gt.0.5)then
+c       compute heat tendencies in grid cells well in the ocean 
+
+C       TBE? = heat fluxes due to SST difference
+          if(fww.gt.1.e-3)then
+c         model is open water, obs is open water
+            tnd_tbeg(i)=tnd_tbeg(i)
+     1           -fct_sst*cp_ua*(gtpat(i,iowat)-obs_sst(i))*fww/fmw
+          endif
+          if(fmw-fow.gt.1.e-3)then
+c         model is open water, obs is ice covered
+            tnd_tbei(i)=tnd_tbei(i)
+     1           -fct_sst*cp_ua*(gtpat(i,iowat)-T_frz)*fwi/fmw
+          endif
+          if(fow-fmw.gt.1.e-3)then
+c         model is ice covered, obs is open water
+C          tnd_tbes(i)=tnd_tbes(i)
+C     1         -fct_sst*cp_ua*(T_frz-obs_sst(i))*fwi/fmi
+            tnd_tbes(i)=tnd_tbes(i)
+     1           -fct_sst*cp_ua*(T_frz-obs_sst(i))*fwi/fmw
+          endif
+
+C       SBE? = heat fluxes due to sea ice difference
+          if(fii.gt.1.e-3)then
+c         model is ice covered, obs is ice covered (use fct_sic - weaker nudging)
+C          tnd_sbeg(i)=tnd_sbeg(i)
+C     1         +fct_sic*hf_fct*(sicpak(i)-obs_sic(i))*fii/fmi
+            tnd_sbeg(i)=tnd_sbeg(i)
+     1           +fct_sic*hf_fct*(sicpak(i)-obs_sic(i))*fii/fmw
+          endif
+          if(fmi-foi.gt.1.e-3)then
+c         model is ice covered, obs is open water (use fct_edge - stronger nudging)
+C          tnd_sbes(i)=tnd_sbes(i)
+C     1         +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmi
+            tnd_sbes(i)=tnd_sbes(i)
+     1           +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmw
+          endif
+          if(foi-fmi.gt.1.e-3)then
+c         model is open water, obs is ice covered (use fct_edge - stronger nudging)
+            tnd_sbei(i)=tnd_sbei(i)
+     1           +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmw
+          endif
+        endif
+      enddo
+      endif ! relax_ocn
+
+      if(relax_ocn_bc.eq.1)then
+c     read next time step (ocean clim)
+      if(kount.eq.kount_re_ocn_clm) then
+         if(mynode.eq.0)print *,
+     1"kount,kount_rs_ocn_c,kount_re_ocn_c,irx1_ocn_c,irx2_ocn_c ",
+     2kount,kount_rs_ocn_clm,kount_re_ocn_clm,irx1_ocn_clm,irx2_ocn_clm
+c     permute indices
+         irx3_ocn_clm=irx1_ocn_clm
+         irx1_ocn_clm=irx2_ocn_clm
+         irx2_ocn_clm=irx3_ocn_clm
+         kount_rs_ocn_clm=kount_rs_ocn_clm+kchunk_ocn_clm
+         kount_re_ocn_clm=kount_re_ocn_clm+kchunk_ocn_clm
+         call tstamp(kount_rs_ocn_clm,delt,
+     1               iyr0,imn0,idy0,ihr0,iymdh0_ocn_clm)
+         iymdh0_ocn_clm=mod(iymdh0_ocn_clm,1000000)+1971000000
+         if(mynode.eq.0)print *,'iymdh0_ocn_clm=',iymdh0_ocn_clm
+
+c     read climatological tendencies
+         if(mynode.eq.0)print *,'read TBEG',iymdh0_ocn_clm
+         CALL GETGGBX(TNC_TBEG,NC4TO8("TBEG"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+         CALL GETGGBX(TNC_TBEI,NC4TO8("TBEI"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+         CALL GETGGBX(TNC_TBES,NC4TO8("TBES"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+         CALL GETGGBX(TNC_SBEG,NC4TO8("SBEG"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+         CALL GETGGBX(TNC_SBEI,NC4TO8("SBEI"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+         CALL GETGGBX(TNC_SBES,NC4TO8("SBES"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
+      endif
+      endif ! relax_ocn_bc
+
+c     read next time step (land)
+      if(kount.eq.kount_re_lnd) then
+         if(mynode.eq.0)print *,
+     1       "kount,kount_rs_lnd,kount_re_lnd,irx1_lnd,irx2_lnd ",
+     2        kount,kount_rs_lnd,kount_re_lnd,irx1_lnd,irx2_lnd
+c     permute indices
+         irx3_lnd=irx1_lnd
+         irx1_lnd=irx2_lnd
+         irx2_lnd=irx3_lnd
+         kount_rs_lnd=kount_rs_lnd+kchunk_lnd
+         kount_re_lnd=kount_re_lnd+kchunk_lnd
+         call tstamp(kount_re_lnd,delt,
+     1               iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+         if(mynode.eq.0)print *,'iymdh0_lnd=',iymdh0_lnd
+
+         if(relax_tg1.eq.1)then
+           if(iyr0.ge.1958)then
+c          SOIT data are available only from 1958...
+             if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd/100
+             CALL GETGGBX(REF_TG1(1,irx2_lnd),NC4TO8("SOIT"),
+     1            -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+           else
+             if(mynode.eq.0)print *,'set SOIT=1e38'
+             do i=1,ip0j
+               REF_TG1(i,irx2_lnd)=1e38
+             enddo
+           endif
+         endif ! relax_tg1
+
+         if(relax_wg1.eq.1)then
+           if(iyr0.ge.1958)then
+c          SOIM data are available only from 1958...
+             if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd/100
+             CALL GETGGBX(REF_WG1(1,irx2_lnd),NC4TO8("SOIM"),
+     1            -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+           else
+             if(mynode.eq.0)print *,'set SOIM=1e38'
+             do i=1,ip0j
+               REF_WG1(i,irx2_lnd)=1e38
+             enddo
+           endif
+         endif ! relax_wg1
+      endif
+      rlx1_lnd=float(kount_re_lnd-kount)/rkchunk_lnd
+      rlx2_lnd=float(kount-kount_rs_lnd)/rkchunk_lnd
+      if(mynode.eq.0)print *,'rlx1,2_lnd=',rlx1_lnd,rlx2_lnd
+
+c     read next time step (land clim)
+      if(kount.eq.kount_re_lnd_clm) then
+         if(mynode.eq.0)print *,
+     1"kount,kount_rs_lnd_c,kount_re_lnd_c,irx1_lnd_c,irx2_lnd_c ",
+     2 kount,kount_rs_lnd_clm,kount_re_lnd_clm,irx1_lnd_clm,irx2_lnd_clm
+c     permute indices
+         irx3_lnd_clm=irx1_lnd_clm
+         irx1_lnd_clm=irx2_lnd_clm
+         irx2_lnd_clm=irx3_lnd_clm
+         kount_rs_lnd_clm=kount_rs_lnd_clm+kchunk_lnd_clm
+         kount_re_lnd_clm=kount_re_lnd_clm+kchunk_lnd_clm
+         call tstamp(kount_re_lnd_clm,delt,
+     1               iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
+         iymdh0_lnd_clm=mod(iymdh0_lnd_clm,1000000)+1971000000
+         if(mynode.eq.0)print *,'iymdh0_lnd_clm3=',iymdh0_lnd_clm
+
+         if(relax_tg1_bc.eq.1)then
+         if(mynode.eq.0)print *,'iymdh0_lnd_clm3 TTG1=',iymdh0_lnd_clm
+         CALL GETGGBX(REC_TG1(1,irx2_lnd_clm),NC4TO8("TTG1"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
+         endif ! relax_tg1_bc
+
+         if(relax_wg1_bc.eq.1)then
+         if(mynode.eq.0)print *,'iymdh0_lnd_clm3 TWG1=',iymdh0_lnd_clm
+         CALL GETGGBX(REC_WG1(1,irx2_lnd_clm),NC4TO8("TWG1"),
+     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
+         endif ! relax_wg1_bc
+      endif
+      rlx1_lnd_clm=float(kount_re_lnd_clm-kount)/rkchunk_lnd_clm
+      rlx2_lnd_clm=float(kount-kount_rs_lnd_clm)/rkchunk_lnd_clm
+      if(mynode.eq.0)print *,'rlx1,2_lnd_clm=',rlx1_lnd_clm,rlx2_lnd_clm
+
+C     Soil temperature
+
+      if(relax_tg1.eq.1)then
+c     interpolate to get obs_tg1
+      do i=1,ip0j
+c       upper soil level
+        if(DPTHPAK(i).gt.0.) then
+          if(abs(ref_tg1(i,irx1_lnd)-1e38).gt.1e32.and.
+     1       abs(ref_tg1(i,irx2_lnd)-1e38).gt.1e32)then
+            obs_tg1(i)=rlx1_lnd*ref_tg1(i,irx1_lnd)+
+     1                 rlx2_lnd*ref_tg1(i,irx2_lnd) ! obs tg1
+          else
+            obs_tg1(i)=1e38
+          endif
+        else
+          obs_tg1(i)=1e38
+        endif
+      enddo
+      endif ! relax_tg1
+
+      if(relax_tg1_bc.eq.1)then
+c     interpolate to get climatological tnc_tg1
+      do i=1,ip0j
+c       upper soil level
+        if(DPTHPAK(i).gt.0.) then
+          if(abs(rec_tg1(i,irx1_lnd_clm)-1e38).gt.1e32.and.
+     1       abs(rec_tg1(i,irx2_lnd_clm)-1e38).gt.1e32)then
+            tnc_tg1(i)=rlx1_lnd_clm*rec_tg1(i,irx1_lnd_clm)+
+     1                 rlx2_lnd_clm*rec_tg1(i,irx2_lnd_clm) ! tnc tg1
+          else
+            tnc_tg1(i)=1e38
+          endif
+        else
+          tnc_tg1(i)=1e38
+        endif
+      enddo
+      endif ! relax_tg1_bc
+
+      if(relax_tg1.eq.1.or.tg1_relax_bc.eq.1)then
+        fct_tg1=delt*taui_tg1*rlx_tg1
+        do i=1,ip0j
+c     upper soil level
+          if(DPTHPAK(i).gt.0.) then
+            if(relax_tg1.eq.1)then
+C     TG1 = upper soil layer temperature tendency
+              if(abs(obs_tg1(i)-1e38).gt.1e32)then
+                tnd_tg1(i)=-fct_tg1*(tgpak(i,1)-obs_tg1(i))
+              else
+                tnd_tg1(i)=0.
+              endif
+            else
+              tnd_tg1(i)=0.
+            endif ! relax_tg1
+
+            if(relax_tg1_bc.eq.1)then
+c     add climatological tendency
+              if(abs(tnc_tg1(i)-1e38).gt.1e32) then
+                tnd_tg1(i)=tnd_tg1(i)+tnc_tg1(i)
+              endif
+            endif ! relax_tg1_bc
+
+c     apply TG1 tendency
+            do k=1,NTLD
+              tgpat(i,k,1)=tgpat(i,k,1)+tnd_tg1(i)
+            enddo
+          endif
+        enddo
+
+c     save TTG1 nudging tendencies (6-hourly instanteneous values)
+        if(LSGG) then
+          CALL PUTGGB3(OBS_TG1,LONSL+1,ILAT,KHEM,NUPR,
+     1         KOUNT,NUPR,NC4TO8("OTG1"),LG(1),GLL,WRKS)
+          CALL PUTGGB3(TND_TG1,LONSL+1,ILAT,KHEM,NUPR,
+     1         KOUNT,NUPR,NC4TO8("TTG1"),LG(1),GLL,WRKS)
+        endif
+      endif ! relax_tg1 || relax_tg1_bc
+
+C     Soil moisture
+
+      if(relax_wg1.eq.1)then
+c     interpolate to get obs_wg1
+      do i=1,ip0j
+c       upper soil level
+        if(DPTHPAK(i).gt.0.) then
+          if(abs(ref_wg1(i,irx1_lnd)-1e38).gt.1e32.and.
+     1       abs(ref_wg1(i,irx2_lnd)-1e38).gt.1e32)then
+            obs_wg1(i)=rlx1_lnd*ref_wg1(i,irx1_lnd)+
+     1                 rlx2_lnd*ref_wg1(i,irx2_lnd) ! obs wg1 (volumetric fraction)
+          else
+            obs_wg1(i)=1e38
+          endif
+        else
+          obs_wg1(i)=1e38
+        endif
+      enddo
+      endif ! relax_wg1
+
+      if(relax_wg1_bc.eq.1)then
+c     interpolate to get climatological tnc_wg1
+      do i=1,ip0j
+c       upper soil level
+        if(DPTHPAK(i).gt.0.) then
+          if(abs(rec_wg1(i,irx1_lnd_clm)-1e38).gt.1e32 .and.
+     1       abs(rec_wg1(i,irx2_lnd_clm)-1e38).gt.1e32)then
+            tnc_wg1(i)=rlx1_lnd_clm*rec_wg1(i,irx1_lnd_clm)+
+     1                 rlx2_lnd_clm*rec_wg1(i,irx2_lnd_clm) ! tnc wg1
+          else
+            tnc_wg1(i)=1e38
+          endif
+        else
+          tnc_wg1(i)=1e38
+        endif
+      enddo
+      endif ! relax_wg1_bc
+
+      if(relax_wg1.eq.1.or.relax_wg1_bc.eq.1)then
+        fct_wg1=delt*taui_wg1*rlx_wg1
+        do i=1,ip0j
+c     upper soil level
+          if(DPTHPAK(i).gt.0.) then
+C         total soil moisture (liquid + frozen)
+            wglf=wglpak(i,1)+wgfpak(i,1)
+
+C         liquid and frozen soil moisture fractions (preserved when applying volumetric fraction tendency)
+            if(wglf.gt.0.)then
+              rwgl=wglpak(i,1)/wglf
+              rwgf=1.-rwgl
+            else
+              rwgl=1.           ! use all liquid if no moisture at all
+              rwgf=0.
+            endif
+C         factor to convert total moisture to volumetric fraction
+            wglf2vfsm=(rwgl/RHOW+rwgf/RHOICE)/DZGPAK(i,1)
+C         compute model volumetric fraction of soil moisture
+            vfsm=wglf*wglf2vfsm
+
+            if(relax_wg1.eq.1)then
+C     WG1 = upper soil layer volumetric fraction of soil moisture tendency
+              if(abs(obs_wg1(i)-1e38).gt.1e32)then
+                tnd_wg1(i)=-fct_wg1*(vfsm-obs_wg1(i))
+              else
+                tnd_wg1(i)=0.
+              endif
+            else
+              tnd_wg1(i)=0.
+            endif ! relax_wg1
+
+            if(relax_wg1_bc.eq.1)then
+c         add climatological tendency
+              if(abs(tnc_wg1(i)-1e38).gt.1e32) then
+                tnd_wg1(i)=tnd_wg1(i)+tnc_wg1(i)
+              endif
+            endif ! relax_wg1_bc
+
+c     apply WG1 tendency
+C          if(mynode.eq.0)print *,'i,vfsm old=',i,vfsm
+            vfsm=vfsm+tnd_wg1(i)
+C          if(mynode.eq.0)print *,'i,vfsm new=',i,vfsm
+
+c         convert new vfsm to total WGL+WGF
+C          if(mynode.eq.0)print *,'i,wglf old=',i,wglf
+            wglf=vfsm/wglf2vfsm
+C          if(mynode.eq.0)print *,'i,wglf new=',i,wglf
+
+c         split WGLF into WGL/WGF (keep the same ratio between WGL and WGF)
+C          if(mynode.eq.0)print *,'i,wgl,wgf old=',
+C     1         i,wglpak(i,1),wgfpak(i,1)
+            wglpak(i,1)=wglf*rwgl
+            wgfpak(i,1)=wglf*rwgf
+C          if(mynode.eq.0)print *,'i,wgl,wgf new=',
+C     1         i,wglpak(i,1),wgfpak(i,1)
+          endif
+        enddo
+
+c     save TWG1 nudging tendencies (6-hourly instanteneous values)
+        if(LSGG) then
+          CALL PUTGGB3(OBS_WG1,LONSL+1,ILAT,KHEM,NUPR,
+     1         KOUNT,NUPR,NC4TO8("OWG1"),LG(1),GLL,WRKS)
+          CALL PUTGGB3(TND_WG1,LONSL+1,ILAT,KHEM,NUPR,
+     1         KOUNT,NUPR,NC4TO8("TWG1"),LG(1),GLL,WRKS)
+        endif
+      endif ! relax_wg1 || relax_wg1_bc
 #endif
 
 C     * CALCULATE PSI,CHI FROM,VORT,DIV FOR UPCOMING PHYSICS
@@ -4455,6 +5481,72 @@ C     * IF A COUPLED OCEAN IS INCLUDED, SAVE REQUIRED FIELDS TO
 C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
 C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
 C
+
+#if defined relax
+      if(relax_ocn.eq.1)then
+c     average heat tendencies over day
+        TND_TBEG=TND_TBEG/FLOAT(ISBEG)
+        TND_TBEI=TND_TBEI/FLOAT(ISBEG)
+        TND_TBES=TND_TBES/FLOAT(ISBEG)
+
+        TND_SBEG=TND_SBEG/FLOAT(ISBEG)
+        TND_SBEI=TND_SBEI/FLOAT(ISBEG)
+        TND_SBES=TND_SBES/FLOAT(ISBEG)
+      endif ! relax_ocn
+
+      if(relax_ocn_bc.eq.1)then
+c     add climatological heat tendencies
+        TND_TBEG=rlx_tbeg*TND_TBEG+rlc_tbeg*TNC_TBEG ! model water/obs water
+        TND_TBEI=rlx_tbei*TND_TBEI+rlc_tbei*TNC_TBEI ! model water/obs ice
+        TND_TBES=rlx_tbes*TND_TBES+rlc_tbes*TNC_TBES ! model ice  /obs water
+
+        TND_SBEG=rlx_sbeg*TND_SBEG+rlc_sbeg*TNC_SBEG ! model ice  /obs ice
+        TND_SBEI=rlx_sbei*TND_SBEI+rlc_sbei*TNC_SBEI ! model water/obs ice
+        TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
+      endif ! relax_ocn_bc
+
+      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
+c     add all components to begpal just before pass to ocean
+        do i=1,ip0j
+          if(FAREPAT(I,1).lt.1.) then
+            BEGOPAL(i)=BEGOPAL(i)+
+     1           TND_TBEG(i)+TND_TBEI(i)+TND_SBEI(i)+
+     2           TND_SBEG(i)+TND_SBES(i)+TND_TBES(i)
+          endif
+        enddo
+
+c     output every coupling
+c     save the reference target
+        CALL PUTGGB3(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
+        CALL PUTGGB3(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
+        CALL PUTGGB3(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
+c     save the nudging increments every time they are calculated
+        CALL PUTGGB3(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
+
+c     reset tnd_tbeg to zero
+        CALL PKZEROS2(TND_TBEG, IJPAK,   1)
+        CALL PKZEROS2(TND_TBEI, IJPAK,   1)
+        CALL PKZEROS2(TND_TBES, IJPAK,   1)
+        CALL PKZEROS2(TND_SBEG, IJPAK,   1)
+        CALL PKZEROS2(TND_SBEI, IJPAK,   1)
+        CALL PKZEROS2(TND_SBES, IJPAK,   1)
+      endif ! relax_ocn || relax_ocn_bc
+#endif
+
       K=KOUNT
       CALL PUTGGB3( BWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" BWG"),1,GLL,WRKS)

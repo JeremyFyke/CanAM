@@ -27,12 +27,14 @@ C-----------------------------------------------------------------------
       DO 100 K=KL,KR
       NS=(M-1)+(K-KL)
 C
-C     * EH=11. (T35=06h -> T47=24h -> T63=162days)
+C     * EH=11.   (T35=06h -> T47=24h  -> T63=162days)
 C     * EH=15.96 (T21=24h -> T35=2.4d -> T47=17d -> T63=1000d)
 C
       EH=15.96
       IF(NS.gt.ntrunc) then
+C use this line for smooth reduction of filter strength
 C         GR=EXP(-(FLOAT(NS-ntrunc))**2/(EH**2))
+C use this line for step-wise filter strength
          GR=0.
       ELSE
          GR=1.0

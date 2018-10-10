@@ -89,8 +89,16 @@ C
 #endif
       DATA NUCH      /25/
       DATA NUOX      /26/
-#if defined (relax)
-      DATA IRELAX    /35/
+#if defined relax
+      DATA IORELAX_SPC/35/      ! spectral P/C/T/ES/PS reference
+      DATA IORELAX_TSPC/36/     ! spectral bias-corrections
+      DATA IORELAX_TG1/37/ 	! land TG1 reference
+      DATA IORELAX_WG1/38/ 	! land WG1 reference
+      DATA IORELAX_TGRD/39/     ! gridded bias-corrections
+      DATA IORELAX_SST/40/      ! SST reference
+      DATA IORELAX_SICN/41/     ! SICN reference
+      DATA IORELAX_SIC/42/      ! SIC reference
+      DATA IORELAX_SSS/43/      ! SSS reference
 #endif
 #if defined (pla)
 #if defined (pfrc)
@@ -114,8 +122,18 @@ C
       OPEN(NUOZ_CHEM,FILE='HISTOZ_CHEM',FORM='UNFORMATTED')
       OPEN(NUOZ_RAD,FILE='HISTOZ_RAD',FORM='UNFORMATTED')
 #endif
-#if defined (relax)
-      OPEN(IRELAX,FILE='ssinit',FORM='UNFORMATTED')
+#if defined relax
+      OPEN(IORELAX_SPC,FILE='SPCFILE',FORM='UNFORMATTED')
+      OPEN(IORELAX_TSPC,FILE='TSPCCLIM',FORM='UNFORMATTED')
+      OPEN(IORELAX_TGRD,FILE='TGRDCLIM',FORM='UNFORMATTED')
+
+      OPEN(IORELAX_SST,FILE='SSTFILE',FORM='UNFORMATTED')
+      OPEN(IORELAX_SICN,FILE='SICNFILE',FORM='UNFORMATTED')
+      OPEN(IORELAX_SIC,FILE='SICFILE',FORM='UNFORMATTED')
+      OPEN(IORELAX_SSS,FILE='SSSFILE',FORM='UNFORMATTED')
+
+      OPEN(IORELAX_TG1,FILE='TG1FILE',FORM='UNFORMATTED')
+      OPEN(IORELAX_WG1,FILE='WG1FILE',FORM='UNFORMATTED')
 #endif
 C
 C     * DEFINE MACHINE CONSTANTS (PASSED TO I/O ROUTINES VIA COMMON 

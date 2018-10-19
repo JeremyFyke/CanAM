@@ -1,4 +1,4 @@
-      subroutine tstamp(kount,iyearst,delt,iyr,imn,idy,ihr,iymdh)
+      subroutine tstamp(kount,delt,iyr,imn,idy,ihr,iymdh)
 
       integer iymdh,kount,iyearst
       integer iyr,imn,idy,ihr
@@ -22,7 +22,7 @@
       kdays = (kount-kyears*itspy)/itspd
       khours= (kount-kyears*itspy-kdays*itspd)/itsph
 
-      iyr=kyears+iyearst
+      iyr=kyears+1
       imn=month(kdays+1)
       idy=kdays-mthbnd(imn)+1
       ihr=khours

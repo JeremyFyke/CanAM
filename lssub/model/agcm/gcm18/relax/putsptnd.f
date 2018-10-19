@@ -1,6 +1,7 @@
       SUBROUTINE PUTSPTND(NF ,PS,P,C,T,ES,
-     1                   KOUNT,LA,LRLMT,ILEV,LEVS,LS,LH,
-     2                   LSRTOTAL,LATOTAL,LMTOTAL,GLL)
+     1        REF_PS,REF_P,REF_C,REF_T,REF_ES,
+     2                   KOUNT,LA,LRLMT,ILEV,LEVS,LS,LH,
+     3                   LSRTOTAL,LATOTAL,LMTOTAL,GLL)
 
 C     * NOV 04/03 - M.LAZARE. NEW VERSION TO SUPPORT MPI, WHICH USES
 C     *                       NEW ROUTINE "PUTSPN" AND WORK ARRAY "GLL".
@@ -15,6 +16,8 @@ C
 
       COMPLEX PS(LA)
       COMPLEX T(LA,ILEV),P(LA,ILEV),C(LA,ILEV),ES(LA,LEVS)
+      COMPLEX REF_PS(LA),REF_T(LA,ILEV)
+      COMPLEX REF_P(LA,ILEV),REF_C(LA,ILEV),REF_ES(LA,LEVS)
       COMPLEX GLL(LATOTAL)
 
       INTEGER LSRTOTAL(2,LMTOTAL+1)
@@ -33,6 +36,11 @@ C
       IVORT=NC4TO8("VORN")
        IDIV=NC4TO8("DIVN")
         IES=NC4TO8(" ESN")
+      ILNSPR=NC4TO8("LSPR")
+       ITMPR=NC4TO8("TMPR")
+      IVORTR=NC4TO8("VORR")
+       IDIVR=NC4TO8("DIVR")
+        IESR=NC4TO8(" ESR")
 
 C     * DETERMINE PROPER IBUF(2) TO USE FOR SAVED FIELDS, BASED ON
 C     * VALUE OF OPTION SWITCH "ISAVDTS".
@@ -97,6 +105,51 @@ C
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,MAX,IPIO,OK)
   510 CONTINUE
+C
+C     * SAVE LN(PS) IN PASCALS.
+C
+      IBUF(3)=ILNSPR
+      CALL PUTSPN (NF,REF_PS,LA,
+     1             LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2             IBUF,MAX,IPIO,OK)
+C
+C     * SAVE TEMPERATURE FOR ILEV LEVELS.
+C
+      IBUF(3)=ITMPR
+      DO 315 L=1,ILEV
+         IBUF(4)=LH(L)
+         CALL PUTSPN (NF,REF_T(1,L),LA,
+     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                IBUF,MAX,IPIO,OK)
+  315 CONTINUE
+C
+C     * SAVE VORTICITY AND DIVERGENCE IN PAIRS FOR EACH LEVEL.
+C
+      DO 415 L=1,ILEV
+         IBUF(4)=LS(L)
+
+         IBUF(3)=IVORTR
+         CALL PUTSPN (NF,REF_P(1,L),LA,
+     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                IBUF,MAX,IPIO,OK)
+
+         IBUF(3)=IDIVR
+         CALL PUTSPN (NF,REF_C(1,L),LA,
+     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                IBUF,MAX,IPIO,OK)
+  415 CONTINUE
+C
+C     * MOISTURE VARIABLE SAVED FOR LEVS LEVELS.
+C
+      IF(LEVS.EQ.0) RETURN
+      IBUF(3)=IESR
+      DO 515 N=1,LEVS
+         L=(ILEV-LEVS)+N
+         IBUF(4)=LH(L)
+         CALL PUTSPN (NF,REF_ES(1,N),LA,
+     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                IBUF,MAX,IPIO,OK)
+  515 CONTINUE
 C
       RETURN
 C-----------------------------------------------------------------------

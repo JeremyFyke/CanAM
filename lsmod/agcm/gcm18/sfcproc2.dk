@@ -8,7 +8,7 @@
      6              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
      7                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
      8                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT,
-     9               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
+     9               SICROW,  ZNROL,SICNROW,  GTROW,
      A              FLNDROW, FLKRROW, FLKUROW, FWATROW,
      B              LRINROW, LRIMROW, LUINROW, LUIMROW, 
      C              HLAKROW, LLAKROW, BLAKROW, 
@@ -28,8 +28,6 @@
 #endif
      E             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
      F              HMFNROL, DZGROW,PORGROW,FCAPROW,
-     G                GTROL, SICROL,SICNROL,
-     H                GTROM, SICROM,SICNROM,
      I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
      +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      J              QFSLROL,QFSOROL,
@@ -39,7 +37,7 @@
      N              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      O               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
      P              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     Q               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
+     Q              WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
      R              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
      S              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
      T              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,
@@ -70,7 +68,7 @@
      +                 RADJ,   AREAROW, ILSL,     JL,
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD, KSTART,
-     +                KOUNT,  ICEMOD,    GMT, IOCEAN,
+     +                KOUNT,   GMT,
      +                SAVEBEG,SAVERAD,ICTEMMOD,SICN_CRT,KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,
@@ -101,7 +99,7 @@
      +             CFNLROW,  CFNSROW,  CFNRROW,
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
-     +             WETFROW,   WETSROW,  LGHTROW,
+     +             WETFROW,  WETSROW,  LGHTROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
 C
 C    following are CMIP6 CTEM related land cover output variables
@@ -127,7 +125,17 @@ C     *                             (comes directly from COUPLER_IN directly).
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF from arguments list
 C     *                             and subsequent passing to CTEM
 C     *                             Include additional CMIP6 output variables
+C     * Aug 14/2018 - M.Lazare.     - Remove GTROL.
+C     * Aug 13/2018 - M.Lazare.     - Removes first settings of GCROT (redone below).
+C     * Aug 13/2018 - M.Lazare.     - Removes IOCEAN and ICEMOD and related old
+C     *                               code to mixed-layer model.
+C     *                             - Removes "coupler_specified_bc" references.
+C     *                             - Removes {GT,SIC,SICN}ROM and {SIC,SICN}ROL.
+C     * Aug 12/2018 - M.Lazare.     Removes IOCEAN.EQ.0 section and internal arrays 
+C     *                             {DSICROW/GAT,GCROW,GCPREV,GTPREV,SICNPREV}
 C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
+C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -509,7 +517,7 @@ C     * LOCAL GATHERED ARRAYS.
 C
       REAL, DIMENSION(ILGM) :: PCSNGAT, GCGAT, GTROWBSGAT,
      1                         SFCUBSGAT, SFCVBSGAT, USTARBSGAT,
-     2                         TISLGAT, HSEAGAT, DSICGAT
+     2                         TISLGAT, HSEAGAT
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
@@ -946,23 +954,15 @@ C
       REAL, DIMENSION(ILG,IM) :: GCROT, FSDROT, CSDROT, CSFROT
       REAL, DIMENSION(ILG) :: 
      1      FSDROL,  CSDROL,  CSFROL, 
-     2      GTAROW, SICROL,  SICROM,  SICNROL, SICNROM,
-     3      GTROL,  GTROM,   HSEAROL
+     2      GTAROW,  HSEAROL
       
       INTEGER, DIMENSION(ILG) :: ILSL, JL
 C
 C     Input/Output: 
 C
-      REAL, DIMENSION(ILG) ::  SICROW, SICNROW, RESROW
-C      
-C     Output:
-C 
-      REAL, DIMENSION(ILG) ::  FMIROW
+      REAL, DIMENSION(ILG) ::  SICROW, SICNROW
 C
 C     Internal:
-C
-      REAL, DIMENSION(ILG)  :: GCROW,    DSICROW,
-     1                         GCPREV,   GTPREV,   SICNPREV
 C
       REAL, DIMENSION(ILGM) :: SLIMGAT
       REAL, DIMENSION(ILGM) :: GTAGAT,   SICGAT,
@@ -1126,15 +1126,6 @@ C
 C
       DATA ASVDROT /ILGIM*  1.0/
       DATA ASIDROT /ILGIM*  1.0/
-C
-C     * DATA CONSTANTS FOR OCEAN MIXED-LAYER TO CALCULATE RESIDUAL
-C     * (ICEMOD=0).
-C     * CPW     SEA WATER HEAT CAPACITY (W KG-1 K-1)
-C     * DEP     DEPTH OF OCEAN MIXED LAYER (M)
-C     * DNSW    DENSITY OF SEA WATER (KG M-3)
-C
-      DATA      CPW,  DEP,    DNSW/
-     1      4.09E+3,  50.,   1025./      
 C=======================================================================
 C     * Zero out fields corresponding to ROT variables which are used
 C     * over BOTH land and water.
@@ -1261,81 +1252,6 @@ C
       ENDDO
       ENDDO
 C-----------------------------------------------------------------------
-C       * INTERPOLATE NEW BOUNDARY FORCING.
-C
-C       * SAVE VALUES OF "SICN" BEFORE INTERPOLATION
-C       * TO INITILIZE GTROT(:,IOSIC) WHEN ICE FORMS.
-C
-        DO IL=IL1,IL2
-          SICNPREV(IL)=SICNROW(IL)
-          DSICROW (IL)=0.
-        ENDDO
-C
-C       * DEFINE INTERNAL GCROW.
-C       * SAVE VALUES OF "GTROT" BEFORE INTERPOLATION
-C       * FOR ENSUING CALCULATION OF RESIDUAL WHEN RUNNING WITH
-C       * ICEMOD=0.
-C       * SIMILARLY FOR "GCROW".
-C
-        DO IL=IL1,IL2
-          IF(FWATROW(IL).EQ.0.)                               THEN                                                                                            
-            GCPREV(IL)=-1.                                                                                                                                    
-            GCROT(IL,IOWAT)=-999.                                                                                                                             
-            GCROT(IL,IOSIC)=-999.   
-          ELSE
-            IF(SICNROW(IL).EQ.1.) THEN
-              GCPREV(IL)=1.
-              GCROT(IL,IOWAT)=-999.
-              GCROT(IL,IOSIC)=1.
-            ELSE IF(SICNROW(IL).LT.1. .AND. SICNROW(IL).GT.SICN_CRT)THEN
-              GCPREV(IL)=1.
-              GCROT(IL,IOWAT)=0.
-              GCROT(IL,IOSIC)=1.
-            ELSE
-              GCPREV(IL)=0.
-              GCROT(IL,IOWAT)=0.
-              GCROT(IL,IOSIC)=-999.
-            ENDIF
-          ENDIF
-          GCROW(IL)=GCPREV(IL)
-          GTPREV(IL)=GTROT(IL,IOWAT)
-        ENDDO
-C
-        IF(IOCEAN.EQ.0)                          THEN
-C
-          CALL PHSIL7 (GTROT(1,IOWAT), GTROL,   GTROM,
-     1                 SICROW,         SICROL,  SICROM,
-     2                 SICNROW,        SICNROL, SICNROM,
-     3                 GCPREV,         GCROW,   DSICROW,
-     4                 ILG,IL1,IL2,DELT,GMT,IDAY,MDAY,SICN_CRT)
-C
-C         * RE-SET GTPREV TO VALUE IN GTROT(IOWAT) IN CASE WHERE ICE HAS
-C         * JUST MELTED, IN ORDER THAT LARGE RESULT FROM CP*D(TEMP)/DT
-C         * DOES NOT ENTER INTO CALCULATION OF RESIDUAL. THIS WOULD BE
-C         * INCORRECT BECAUSE "GTROW" FOR SEA-ICE IS THE SKIN-TEMPERATURE,
-C         * WHILE IT IS THE SST FOR OPEN WATER.
-C
-          DO IL=IL1,IL2
-            IF(GCPREV(IL).EQ.1. .AND. GCROW(IL).EQ.0.) THEN
-              GTPREV(IL)=GTROT(IL,IOWAT)
-            ENDIF
-          ENDDO
-        ELSE
-#if defined coupler_specified_bc
-          DO IL=IL1,IL2
-            IF(SICNROM(IL) .GT. SICN_CRT .AND. 
-     1         SICNROW(IL) .LE. SICN_CRT) THEN
-              GTPREV(IL)=GTFSW
-            ELSE
-              GTPREV(IL)=GTROM(IL)
-            ENDIF
-C
-            DSICROW(IL)=SICROW(IL)-SICROM(IL)
-          ENDDO
-#endif
-        ENDIF  
-C
-C       * RE-INITIALIZE "GCPREV".
 C       * RESET GTROT OVER SEAICE IF ICE HAS FORMED.
 C       * SET GTROT TO GTFSW OVER "LEADS".
 C       * REDEFINE FAREROT TO ACCOUNT FOR POSSIBLY CHANGED SICNROW.
@@ -1357,7 +1273,6 @@ c
           ENDIF
 C                                                                                                                                
           IF(FWATROW(I).EQ.0.)                               THEN                                                                                            
-            GCPREV(I)=-1.                                                                                                                                    
             FAREROT(I,IOWAT)=0.
             FAREROT(I,IOSIC)=0.
             GCROT (I,IOWAT)=-999.                                                                                                                             
@@ -1367,25 +1282,19 @@ C
             SNOROT(I,IOWAT)=0.
             SNOROT(I,IOSIC)=0.
           ELSE
-            IF(SICNPREV(I).LE.SICN_CRT.AND.SICNROW(I).GT.SICN_CRT) THEN
-              GTROT(I,IOSIC)=GTFSW
-            ENDIF
 C
             IF(SICNROW(I).EQ.1.) THEN
-              GCPREV(I)=1.
               FAREROT(I,IOWAT)=0.
               FAREROT(I,IOSIC)=FWATROW(I)       
               GCROT(I,IOWAT)=-999.
               GCROT(I,IOSIC)=1.
               GTROT(I,IOWAT)=GTFSW
             ELSE IF(SICNROW(I).LT.1. .AND. SICNROW(I).GT.SICN_CRT)THEN
-              GCPREV(I)=1.
               FAREROT(I,IOWAT)=(1.-SICNROW(I))*FWATROW(I)
               FAREROT(I,IOSIC)=SICNROW(I)*FWATROW(I)
               GCROT(I,IOWAT)=0.
               GCROT(I,IOSIC)=1.
             ELSE
-              GCPREV(I)=0.
               FAREROT(I,IOWAT)=FWATROW(I)
               FAREROT(I,IOSIC)=0.
               GCROT(I,IOWAT)=0.
@@ -1408,7 +1317,6 @@ C
               CSALROT(I,IOSIC,:) = 0.0
             ENDIF
           ENDIF
-          GCROW(I)=GCPREV(I)
 C
 C         * ENSURE SEAICE MASS EXISTS WHEN THERE IS A SEA-ICE FRACTION.
 C         * THIS MIGHT HAVE COME ABOUT DUE TO INCONSISTENT INTERPOLATION
@@ -1434,10 +1342,6 @@ C
      1                 SICNROW(I),FAREROT(I,IOSIC)
             CALL XIT('SFCPROC2',-5)
           ENDIF
-C
-C         * RESET SICNPREV FOR LATER USE WITH COUPLED MODEL.
-C
-          SICNPREV(I)=SICNROW(I)
         ENDDO
 C
 C***********************************************************************
@@ -3244,15 +3148,6 @@ C***********************************************************************
 C     * WATER/ICE COMPONENT.
 C***********************************************************************
 C-----------------------------------------------------------------------
-C-----------------------------------------------------------------------
-C     * DEFINE SWITCHES FOR OCEAN/ICE.
-C
-#if defined coupler_specified_bc
-      ICEFAC=0
-#else
-      ICEFAC=ICEMOD
-#endif
-C-----------------------------------------------------------------------
 C     * Calculate indices for water gather/scatter in mosaic framework.
 C
       NTSTART = NTLD+NTLK+1
@@ -3281,8 +3176,7 @@ C
 C
 C       * Initialize ocean-specific gathered work arrays.
 C
-        VMODSOGAT=0.; TISLGAT=0.; HSEAGAT=0. ; DSICGAT=0.
-        SLIMGAT=0.
+        VMODSOGAT=0.; TISLGAT=0.; HSEAGAT=0. ; SLIMGAT=0.
 C-----------------------------------------------------------------------
 C       * OBTAIN GATHERED FIELDS.
 C
@@ -3330,12 +3224,10 @@ C
         DO K=1,NMW
           IF(GCGAT(K).EQ.1.) THEN
             SICGAT   (K)=SICROW (IWMOS(K))/SICNROW(IWMOS(K)) ! value over ice-covered portion
-            DSICGAT  (K)=DSICROW(IWMOS(K))/SICNROW(IWMOS(K)) ! value over ice-covered portion
             GTAGAT   (K)=GTAROW(IWMOS(K))
             WCAPGAT  (K)=0.
           ELSE IF(GCGAT(K).EQ.0.) THEN
             SICGAT   (K)=0.
-            DSICGAT  (K)=0.
             GTAGAT   (K)=GTGAT(K)
             IF(SICNROW(IWMOS(K)).GT.SICN_CRT) THEN
               WCAPGAT(K)=0.
@@ -3439,14 +3331,13 @@ C       * THERMODYNAMIC SEA-ICE MODEL OVER SEA-ICE.
 C
         IF(NICE.GT.0)                                      THEN
           CALL OIFPST10(GTGAT,   SNOGAT,  SICGAT,
-     1                  ZNGAT,   ANGAT,
-     2                  DSICGAT, GCGAT,
-     3                  GTAGAT,  HSEAGAT,
-     4                  HFSGAT,  HFLGAT,  FSGGAT,  FLGGAT,
-     5                  SMLTGAT,
-     6                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,
-     7                  ROFNGAT, FNGAT,
-     8                  DELT,ILGM,1,NMW                  )
+     1                  ZNGAT,   ANGAT,   GCGAT,
+     2                  GTAGAT,  HSEAGAT,
+     3                  HFSGAT,  HFLGAT,  FSGGAT,  FLGGAT,
+     4                  SMLTGAT,
+     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,
+     6                  ROFNGAT, FNGAT,
+     7                  DELT,ILGM,1,NMW                  )
         ENDIF
 C
         DO K=1,NMW
@@ -3555,6 +3446,13 @@ C
           SMLTROL(IWMOS(K))=SMLTROL(IWMOS(K))+SMLTGAT(K)*FAREA
           WTRNROW(IWMOS(K))=WTRNROW(IWMOS(K))+WTRNGAT(K)*FAREA*SAVERAD
           WTRGROW(IWMOS(K))=WTRGROW(IWMOS(K))+WTRGGAT(K)*FAREA*SAVERAD
+          IF(FWATROW(IWMOS(K)).GT.0.) THEN
+            FAREAT=FAREROT(IWMOS(K),JWMOS(K))/FWATROW(IWMOS(K))
+          ELSE
+            FAREAT=0.
+          ENDIF
+          CDMNL  (IWMOS(K)) = CDMNL  (IWMOS(K)) + CDMGAT (K)*FAREAT
+          VMODSO (IWMOS(K)) = VMODSO (IWMOS(K)) + VMODSOGAT(K)*FAREAT
 C
 C         * Energy and water balances.
 C
@@ -3588,16 +3486,6 @@ C
           ENDIF
           DRROW  (IWMOS(K)) = DRROW  (IWMOS(K)) + DRGAT(K)*FAREA*SAVERAD
         ENDDO
-C
-        DO K=1,NMW
-          IF(FWATROW(IWMOS(K)).GT.0.) THEN
-            FAREA=FAREROT(IWMOS(K),JWMOS(K))/FWATROW(IWMOS(K))
-          ELSE
-            FAREA=0.
-          ENDIF
-          CDMNL  (IWMOS(K)) = CDMNL  (IWMOS(K)) + CDMGAT   (K)*FAREA 
-          VMODSO (IWMOS(K)) = VMODSO (IWMOS(K)) + VMODSOGAT(K)*FAREA
-        ENDDO
       ENDIF ! nmw.gt.0
 C-----------------------------------------------------------------
 C     * SET LOWER BOUND TO GROUND TEMPERATURE OVER OPEN WATER (GTFSW).
@@ -3612,37 +3500,9 @@ C
         GTROT(IL,IOWAT)=MAX(GTROT(IL,IOWAT),GTFSW)
         GTAROW(IL)=GTAROW(IL)+(GTROT(IL,IOSIC)-GTAROW(IL))*DELT/DAYLNT
       ENDDO
-C
-#if defined coupler_specified_bc
-C
-C     * STORE CURRENT BC FIELDS IN (T-1) ARRAYS, FOR USE IN DIAGNOSTIC CALCULATION
-C     * OF RESIDUAL AND "DELSIC" AT NEXT TIMESTEP.
-C
-      DO I=IL1,IL2
-        GTROM  (I) = GTROT  (I,IOWAT)
-        SICROM (I) = SICROW (I)
-        SICNROM(I) = SICNROW(I)
-      ENDDO
-#endif
 C***********************************************************************
 C     * END WATER/ICE COMPONENT.
 C***********************************************************************
-C
-C      * DEFINE DIAGNOSTIC GCROW ACCORDING TO
-C      * MAX SURFACE CONDITION.
-C
-       DO IL=IL1,IL2
-         IF(FLNDROW(IL).GE.0.50)        THEN
-           GCROW(IL)=-1.
-         ELSE
-           IF(SICNROW(IL).LE.SICN_CRT) THEN
-             GCROW(IL)=0.
-           ELSE
-             GCROW(IL)=1.
-           ENDIF
-         ENDIF
-       ENDDO
- 
 C========================================================================
       RETURN
       END

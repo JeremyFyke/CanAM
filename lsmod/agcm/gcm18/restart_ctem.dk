@@ -17,7 +17,7 @@ C     * IN = +1, READ-IN
 C     * IN = -1, WRITE-OUT
 C
       USE PSIZES_19
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
 #endif
 C

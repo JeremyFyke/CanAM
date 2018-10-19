@@ -190,7 +190,6 @@ C  XROW(X,X,ILWC)    : CLOUD WATER (KG/KG)
 C  XROW(X,X,IIWC)    : CLOUD ICE   (KG/KG)                                    
 C  SHJ    : SIGMA LEVELS
 C
-C  GCROW   : LAND-SEA-MASK
 C  PRESSG  : SURFACE PRESSURE
 C  PCP   : STRATIFORM PRECIPITAION
 C                                                                        
@@ -349,8 +348,8 @@ C
       ELSE
         I2NDIE=1
         COAUT=3.
-        FACAUT=1.
-        FACACC=3.
+        FACAUT=2.E+09/1.08E+10
+        FACACC=10.
         UICEFAC=4200.
       ENDIF
 

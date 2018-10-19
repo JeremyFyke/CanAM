@@ -2,6 +2,8 @@
 C
 C     * Aug 19/2018 - M.Lazare.    Remove ICO2 redefinition for specified CO2
 C     *                            since now done in revised RSTARTH.
+C     * Aug 14/2018 - M.Lazare.    Remove MASKPAK.
+C     * JUL 27/2019 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
 C     * Nov 08/2017 - M.Lazare.    Add CMPLX intinsic specification for "TRAC"
 C     *                            ICO2 redefinition for specified CO2.
 C     * Aug 10/2017 - M.Lazare.    - FLAK->{FLKR,FLKU}.
@@ -85,8 +87,6 @@ C
       IF(KOUNT.EQ.KSTART)                                        THEN
           K=0
           REWIND NUINV
-          CALL PUTGGB3(MASKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                 NC4TO8("MASK"),1,GLL,WRKS)
           CALL PUTGGB3(DPTHPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("DPTH"),1,GLL,WRKS)
           CALL PUTGGB3(FLKRPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
@@ -120,21 +120,21 @@ C
 C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
 C
       IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB")) THEN
-$CSP$   IF(NTRACA.GT.0) THEN
-$CSP$     CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
-$CSP$1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
-$CSP$2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
-$CSP$   ENDIF
+        IF(NTRACA.GT.0) THEN
+          CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
+     1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
+     2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
+        ENDIF
 C
 C       * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
 C       * VIA UPDATES IF THIS IS NOT DESIRED.
 C
         ISAVNA=1
-$CSN$   IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
-$CSN$      CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
-$CSN$1                   LH,KOUNT,LSTR,KHEM,NTRAC,
-$CSN$2                   ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
-$CSN$   ENDIF
+        IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
+           CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
+     1                   LH,KOUNT,LSTR,KHEM,NTRAC,
+     2                   ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
+        ENDIF
       ENDIF
 C
 C

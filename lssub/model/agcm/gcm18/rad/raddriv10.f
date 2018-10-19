@@ -1223,6 +1223,8 @@ C
      1                 SSA055, DSLOAD, REDS, VEDS, IL1, IL2, ILG, LAY)
 C
         IF (ISVAOD .NE. 0)                                          THEN
+          AODRMN=EXP(-10.)
+          AODRMX=EXP(10.)
           DO K = 1, LAY
           DO I = IL1, IL2
             DSLOADS       =  10000.0 * DSLOAD(I,K) * DP(I,K)
@@ -1254,10 +1256,11 @@ C     2.20843 = - 1 / LOG (0.55 / 0.865)                               C
 C----------------------------------------------------------------------C
 C
             DO J = 1, 6
-              IF (AOD86(I,J) .LT. 1.E-05)                           THEN
-                ANGSTR(I,J)   =  0.0
-              ELSE
+              IF (      (AODS(I,J)/AOD86(I,J).GT.AODRMN) 
+     1            .AND. (AODS(I,J)/AOD86(I,J).LT.AODRMX) )          THEN
                 ANGSTR(I,J)   =  2.20843 * LOG (AODS(I,J) / AOD86(I,J))
+              ELSE
+                ANGSTR(I,J)   =  0.0
               ENDIF
             ENDDO
           ENDDO
@@ -1270,13 +1273,14 @@ C
             ODS3(I)=AODS(I,3)
             ODS4(I)=AODS(I,4)
             ODS5(I)=AODS(I,5)
-            ODST(I)=0.
+            ODST(I)=AODS(I,6)
 C
-C           * SAVE TOTAL AEROSOL OPTICAL DEPTH FOR DAYTIME CONDITIONS.
+C           * SAVE TOTAL AEROSOL OPTICAL DEPTH FOR DAYTIME/CLEAR CONDITIONS.
 C
-            IF ( RMU(I) .GT. 0.001 ) THEN
-              ODST(I)=AODS(I,6)
-            ENDIF
+C            ODST(I)=0.
+C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
+C              ODST(I)=AODS(I,6)
+C            ENDIF
 C
             EXS1(I)=EXTS(I,1)
             EXS2(I)=EXTS(I,2)
@@ -1290,14 +1294,15 @@ C
             ABS3(I)=ABSS(I,3)
             ABS4(I)=ABSS(I,4)
             ABS5(I)=ABSS(I,5)
-            ABST(I)=0.
+            ABST(I)=ABSS(I,6)
 C
-C           * SAVE TOTAL ABSORPTION AEROSOL OPTICAL DEPTH FOR CONDITIONS
-C           * THAT ARE CONSISTENT WITH AERONET RETRIEVALS.
+C           * SAVE TOTAL ABSORPTION AEROSOL OPTICAL DEPTH FOR 
+C           * DAYTIME/CLEAR CONDITIONS.
 C
-            IF ( CLDT(I) < 0.3 .AND. RMU(I) .GT. 0.001 ) THEN
-              ABST(I)=ABSS(I,6)
-            ENDIF
+C            ABST(I)=0.
+C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
+C              ABST(I)=ABSS(I,6)
+C            ENDIF
 C
             OFS1(I)=ANGSTR(I,1)
             OFS2(I)=ANGSTR(I,2)
@@ -1305,6 +1310,13 @@ C
             OFS4(I)=ANGSTR(I,4)
             OFS5(I)=ANGSTR(I,5)
             OFST(I)=ANGSTR(I,6)
+C
+C           * SAVE ANGSTROM EXPONENT FOR DAYTIME/CLEAR CONDITIONS.
+C
+C            OFST(I)=0.
+C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
+C              OFST(I)=ANGSTR(I,6)
+C            ENDIF
           ENDDO
           DO I = IL1, IL2
             ODB1(I)=0.

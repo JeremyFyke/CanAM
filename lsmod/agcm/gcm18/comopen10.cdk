@@ -1,5 +1,6 @@
 %COMDECK COMOPEN10
 C
+C     * JUL 27/2019 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
 C     * JUN 12/2018 - M.LAZARE.    - Add new unit number 25 (NUCH) for CHEM
 C     *                              and new unit number 26 (NUOX) for OXI.
 C     * JUL 13/2013 - K.VONSALZEN. New version for gcm17:
@@ -94,8 +95,7 @@ C
 #endif
 #if defined (pla)
 #if defined (pfrc)
-      INTEGER, DIMENSION(12) :: NUPF = (/ 81, 82, 83, 84, 85, 86, 87,
-     1                                    88, 89, 90, 91, 92 /)
+      INTEGER :: NUPF = 81
 #endif
 #endif
 %IF DEF,MPI,OR,DEF,COUPLED
@@ -148,11 +148,11 @@ C
       NUSIC=NUGG
 #endif
 C
-$COM$ DATA LUXSFX  /53/
-$COM$ OPEN(LUXSFX,FILE='NUXSFX',FORM='UNFORMATTED')
-$COM$ NUXSFX=LUXSFX
+      DATA LUXSFX  /53/
+      OPEN(LUXSFX,FILE='NUXSFX',FORM='UNFORMATTED')
+      NUXSFX=LUXSFX
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       DATA NUCOA /77/
       DATA NUACT /78/
       DATA NURAD1/79/

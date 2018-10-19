@@ -11,13 +11,24 @@
      9    LMAM,   LCSW,   LCLW, LSCOSP,
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,  
      C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      D   ITRAC,ITRAFLX, 
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
 C     * Aug 23/2018 - Vivek Arora - Remove passing of of PFHC and PEXF to SFCPROC2
+C     * Aug 14/2018 - M.Lazare.   - Remove GTROL.
+C     * Aug 13/2018 - M.Lazare.   - Remove IOCEAN and ICEMOD.
+C     *                           - Removes {GT,SIC,SICN}ROM and {SIC,SICN}ROL.
+C     * Aug 11/2018 - M.Lazare.     MASKROW -> FLNDROW in calls to COSP and PAMDRIV.
+C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
+C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
+C     *                             sections.
+C     * Jul 27/2018 - M.Lazare.   - "qprsc" -> "qprhsc" in one place (bugfix) for FIZ.
+C     *                           - Modify printout for PHYSICI,-40 crash to provide more 
+C     *                             debugging information.
 C     * Apr 26/2018 - J. Cole     - Remove calculation of CLWT,CICT, CLDT by clouds18
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
@@ -541,7 +552,7 @@ C
 #if defined (mam)
       USE MAMRAD_SIZES
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE DUPARM1, ONLY : CUSCPLA
       USE COMPAR
       USE SDEMI
@@ -641,12 +652,17 @@ C
       REAL,   DIMENSION(ILG,IGND)         :: SANDROW, CLAYROW, ORGMROW
 C
       REAL,   DIMENSION(ILG,ILEV)         :: OGPP,QTN,HMN,DSUEM2
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       REAL,   DIMENSION(ILG)              :: ATAU
       REAL,   DIMENSION(ILG,ILEV)         :: SGPP,DOCEM1,DOCEM2,
      1                                       DOCEM3,DOCEM4,DBCEM1,
      2                                       DBCEM2,DBCEM3,DBCEM4,
      3                                       DSUEM1,DSUEM3,DSUEM4
+      REAL,   DIMENSION(ILG)              :: ZFSH
+      REAL,   DIMENSION(ILG)              :: VOABRD1,VBCBRD1,VASBRD1,
+     1                                       VMDBRD1,VSSBRD1,VOABRD2,
+     2                                       VBCBRD2,VASBRD2,VMDBRD2,
+     3                                       VSSBRD2
 #endif
 #if defined (pla)
       INTEGER, PARAMETER :: IDIMR=17
@@ -655,18 +671,6 @@ C
 #endif
       REAL,   DIMENSION(ILG,ILEV,IDIMR)   :: AERIN
       REAL,   DIMENSION(ILG,ILEV)         :: PH,ZH,DP
-#if defined (pla)
-      REAL,   DIMENSION(ILG)              :: ZFSH
-      REAL,   DIMENSION(ILG)              :: VOABRD1,VBCBRD1,VASBRD1,
-     1                                       VMDBRD1,VSSBRD1,VOABRD2,
-     2                                       VBCBRD2,VASBRD2,VMDBRD2,
-     3                                       VSSBRD2
-      REAL,   DIMENSION(ILG,ILEV) :: SULIFRC,RSUIFRC,VSUIFRC,
-     1                               F1SUFRC,F2SUFRC,BCLIFRC,
-     2                               RBCIFRC,VBCIFRC,F1BCFRC,
-     3                               F2BCFRC,OCLIFRC,ROCIFRC,
-     4                               VOCIFRC,F1OCFRC,F2OCFRC
-#endif
 #if defined (aodpth)
 C
 C    * SPARE ARRAYS FOR RF_SCENARIO DEFINED AS "AERORF".
@@ -839,7 +843,7 @@ C
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
       COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
       COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
@@ -1075,10 +1079,6 @@ C
 C=======================================================================
 C     * INTERPOLATE OZONE TO CURRENT TIMESTEP.
 C
-#ifndef transient_ozone_concentrations
-      CALL OZINT3(OZROW,OZROL,ILG,IL1,IL2,LEVOZ,DELT,GMT,IDAY,MDAYT)  
-      CALL OZINT3(O3CROW,O3CROL,ILG,IL1,IL2,LEVOZC,DELT,GMT,IDAY,MDAYT)  
-#endif
 #if defined (transient_ozone_concentrations)
       CALL INTRANOZ(OZROW,OZROL,ILG,IL1,IL2,LEVOZ,DELT,GMT,IDAY,MDAYT)
       CALL INTRANOZ(O3CROW,O3CROL,ILG,IL1,IL2,LEVOZC,
@@ -1424,8 +1424,13 @@ C     * SET SWITCH TO SELECT TYPE OF AEROSOL SCHEME.
 C
       IPAM=0
 C
-#if defined (pla)
+#if defined(pla)
       IPAM=1
+#if (!defined(pam) && !defined(pfrc))
+      CALL XIT('PHYSICI',-3)
+#endif     
+#endif
+#if (defined(pla) && defined(pam))
       KXTRA1=.FALSE.
       KXTRA2=.FALSE.
 #if defined (xtrapla1)
@@ -1459,7 +1464,7 @@ C
 C======================================================================
 C     * PRIMARY PARTICLE EMISSION EFFICIENCIES.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       PSUEF1=SUE1%CNVEFF
       PSUEF2=SUE2%CNVEFF
       PSUEF3=SUE3%CNVEFF
@@ -1633,6 +1638,7 @@ C
 C
       IF(ISULF.EQ.1)                                                THEN
 #if defined (pla)
+#if defined (pam)
         CALL XTCHEMPAM(XROW,THROW(1,2),QROW(1,2),
      1                 SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP,
      2                 SFRCROL,OHROW,H2O2ROW,OZCHM,NO3ROW,
@@ -1641,6 +1647,7 @@ C
      5                 ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU,
      6                 ITRWET,ISO2,IDMS,IHPO,KOUNT,DTADV,NLATJ,
      7                 SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV        )
+#endif
 #else
         CALL XTCHEMIE6(XROW,
      1                 THROW(1,2),QROW(1,2),ZDETROW,
@@ -1698,7 +1705,11 @@ C
      3                SHJ, DZ, QLWC, QIWC, THROW(1,2), HROW(1,2),
      4                ZCLF, ZCDN, SCLFROW, SCDNROW, SLWCROW,
 #if defined (pla)
+#if defined (pfrc)
+     5                PRESSG, TCVROW, BCICFROW,
+#else
      5                PRESSG, TCVROW, BCICROW,
+#endif
 #else
      5                PRESSG, TCVROW, XROW(1,2,IBCY),
 #endif
@@ -1752,7 +1763,7 @@ C     * IN CONV ROUTINE.
 C
       IFIZCON = 0
 C
-#if (defined(tprhsc) || defined(qprsc) || defined(xprhsc))
+#if (defined(tprhsc) || defined(qprhsc) || defined(xprhsc))
       IFIZCON = 1
 #endif
 C
@@ -1781,7 +1792,7 @@ C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
      1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * SAVE AEROSOL BURDENS BEFORE CONVECTION.
 C
@@ -1814,7 +1825,7 @@ C
      J           NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
      K           ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
      M           IOCO,IOCY,IPAM)
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * SAVE AEROSOL BURDENS AFTER CONVECTION.
 C
@@ -2051,7 +2062,35 @@ C
         CALL XIT('PHYSICI',-30)
 #endif
 #endif 
-
+C
+C       * GENERATE ABORT CONDITION IF ANY TEMPERATURE VALUE IS OUTSIDE
+C       * A REASONABLE PHYSICAL RANGE. THIS IS DONE TO PREVENT THE
+C       * GENERATION OF WIERD HEATING RATES WHICH CAN ULTIMATELY
+C       * AFFECT TEMPERATURES AT THE SUBSEQUENT TIMESTEP AND BE HARD
+C       * TO DEBUG.
+C
+        IPTBAD=0
+        JPTBAD=0
+        LPTBAD=0
+        DO L=1,LEV
+          DO IL=IL1,IL2
+            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.400.) THEN
+              IPTBAD=IL
+              JPTBAD=JL(IPTBAD)
+              LPTBAD=L
+            ENDIF
+          ENDDO
+        ENDDO
+C
+        IF(IPTBAD.NE.0) THEN
+          TBAD=THROW(IPTBAD,LPTBAD)
+          WRITE(6,*) '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
+          WRITE(6,*) ' KOUNT,L,JL,IL,THROW = ',
+     1                 KOUNT,LPTBAD,JPTBAD,IPTBAD,TBAD
+          CALL FLUSH(6)
+          CALL XIT('PHYSICI',-40)
+        ENDIF
+C
 #if (defined(use_mcica) || defined(use_cosp))
 
 #if (defined(xtrals))
@@ -2269,7 +2308,7 @@ C
      +                        PRESSG,    ! SURFACE PRESSURE ! 2D INPUT
      +                        CSZROW,    ! COSINE OF SOLAR ZENITH ANGLE
      +                        GTROW,     ! SURFACE TEMPERATURE
-     +                        MASKROW,   ! LAND,NO-LAND MASK
+     +                        FLNDROW,   ! LAND FRACTION
      +                        EMISROW,   ! SURFACE EMISSIVITY
      +                        RADJ,      ! LATITUDE IN RADIANS
      +                        DLONROW,   ! LONGITIDE IN DEGREES
@@ -2480,6 +2519,89 @@ C
           AERIN(:,:,7)=XRBCY_R(:,2:ILEV+1)
           AERIN(:,:,8)=XROCO_R(:,2:ILEV+1)
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
+#else
+#ifdef pam
+      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=AMLDROW
+        AERIN(:,:,2)=REAMROW
+        AERIN(:,:,3)=VEAMROW
+        AERIN(:,:,4)=FR1ROW
+        AERIN(:,:,5)=FR2ROW
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0 
+     1                                      .AND. NINT(RMOCI)==0 ) THEN
+        AERIN(:,:,1)=0.
+        AERIN(:,:,2)=REAMROW
+        AERIN(:,:,3)=VEAMROW
+        AERIN(:,:,4)=FR1ROW
+        AERIN(:,:,5)=FR2ROW
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=SULIROW
+        AERIN(:,:,2)=RSUIROW
+        AERIN(:,:,3)=VSUIROW
+        AERIN(:,:,4)=F1SUROW
+        AERIN(:,:,5)=F2SUROW
+      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==0 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=BCLIROW
+        AERIN(:,:,2)=RBCIROW
+        AERIN(:,:,3)=VBCIROW
+        AERIN(:,:,4)=F1BCROW
+        AERIN(:,:,5)=F2BCROW
+      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==0 ) THEN
+        AERIN(:,:,1)=OCLIROW
+        AERIN(:,:,2)=ROCIROW
+        AERIN(:,:,3)=VOCIROW
+        AERIN(:,:,4)=F1OCROW
+        AERIN(:,:,5)=F2OCROW
+      ELSE
+        CALL XIT('PHYSICI',-41)
+      ENDIF
+      AERIN(:,:,6)=SSLDROW*RMSS
+      AERIN(:,:,7)=RESSROW*RMSS
+      AERIN(:,:,8)=VESSROW*RMSS
+      AERIN(:,:,9)=DSLDROW*RMDU
+      AERIN(:,:,10)=REDSROW*RMDU
+      AERIN(:,:,11)=VEDSROW*RMDU
+      AERIN(:,:,12)=BCLDROW*RMBC
+      AERIN(:,:,13)=REBCROW*RMBC
+      AERIN(:,:,14)=VEBCROW*RMBC
+      AERIN(:,:,15)=OCLDROW*RMOC
+      AERIN(:,:,16)=REOCROW*RMOC
+      AERIN(:,:,17)=VEOCROW*RMOC
+#else
+      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+     1                                      .AND. NINT(RMOCI)==1 ) THEN
+        AERIN(:,:,1)=AMLDFROW
+        AERIN(:,:,2)=REAMFROW
+        AERIN(:,:,3)=VEAMFROW
+        AERIN(:,:,4)=FR1FROW
+        AERIN(:,:,5)=FR2FROW
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0 
+     1                                      .AND. NINT(RMOCI)==0 ) THEN
+        AERIN(:,:,1)=0.
+        AERIN(:,:,2)=REAMFROW
+        AERIN(:,:,3)=VEAMFROW
+        AERIN(:,:,4)=FR1FROW
+        AERIN(:,:,5)=FR2FROW
+      ELSE
+        CALL XIT('PHYSICI',-42)
+      ENDIF
+      AERIN(:,:,6)=SSLDFROW*RMSS
+      AERIN(:,:,7)=RESSFROW*RMSS
+      AERIN(:,:,8)=VESSFROW*RMSS
+      AERIN(:,:,9)=DSLDFROW*RMDU
+      AERIN(:,:,10)=REDSFROW*RMDU
+      AERIN(:,:,11)=VEDSFROW*RMDU
+      AERIN(:,:,12)=BCLDFROW*RMBC
+      AERIN(:,:,13)=REBCFROW*RMBC
+      AERIN(:,:,14)=VEBCFROW*RMBC
+      AERIN(:,:,15)=OCLDFROW*RMOC
+      AERIN(:,:,16)=REOCFROW*RMOC
+      AERIN(:,:,17)=VEOCFROW*RMOC
+#endif
 #endif
           
 
@@ -2679,7 +2801,7 @@ C
             ODS3ROW(IL) = ODS3ROW(IL) + ODS3ROL(IL)*SAVERAD
             ODS4ROW(IL) = ODS4ROW(IL) + ODS4ROL(IL)*SAVERAD
             ODS5ROW(IL) = ODS5ROW(IL) + ODS5ROL(IL)*SAVERAD
-            ODSTROW(IL) = ODSTROL(IL)
+            ODSTROW(IL) = ODSTROW(IL) + ODSTROL(IL)*SAVERAD
             ODSVROW(IL) = ODSVROW(IL) + ODSVROL(IL)*SAVERAD
             OFS1ROW(IL) = OFS1ROW(IL) + OFS1ROL(IL)*SAVERAD
             OFS2ROW(IL) = OFS2ROW(IL) + OFS2ROL(IL)*SAVERAD
@@ -2692,7 +2814,7 @@ C
             ABS3ROW(IL) = ABS3ROW(IL) + ABS3ROL(IL)*SAVERAD
             ABS4ROW(IL) = ABS4ROW(IL) + ABS4ROL(IL)*SAVERAD
             ABS5ROW(IL) = ABS5ROW(IL) + ABS5ROL(IL)*SAVERAD
-            ABSTROW(IL) = ABSTROL(IL)
+            ABSTROW(IL) = ABSTROW(IL) + ABSTROL(IL)*SAVERAD
         ENDDO
 #endif
 C=======================================================================
@@ -2862,8 +2984,8 @@ C
       ENDDO
 #endif
 C=======================================================================
-#if defined (pla)
-C=======================================================================
+#if (defined(pla) && defined(pam))
+C
 C     * INITIALIZATIONS OF PAM EMISSION FIELDS.
 C
       DOCEM1(IL1:IL2,:)=0.
@@ -2979,7 +3101,7 @@ C====================================================================
      5              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
      6                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
      7                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
-     8               SICROW,  ZNROL,SICNROW,  GTROW, RESROW,
+     8               SICROW,  ZNROL,SICNROW,  GTROW, 
      9              FLNDROW, FLKRROW, FLKUROW, FWATROW,
      A              LRINROW, LRIMROW, LUINROW, LUIMROW, 
      B              HLAKROW, LLAKROW, BLAKROW, 
@@ -2999,8 +3121,6 @@ C====================================================================
 #endif
      D             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
      E                 ZSNM, DZGROW,PORGROW,FCAPROW,
-     F                GTROL, SICROL,SICNROL,
-     G                GTROM, SICROM,SICNROM,
      H              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
      +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      I              QFSLROL,QFSOROL,
@@ -3010,7 +3130,7 @@ C====================================================================
      M              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      N               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
      O              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     P               FMIROW,WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
+     P              WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
      Q              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
      R              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
      S              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  
@@ -3041,7 +3161,7 @@ C====================================================================
      +                 RADJ,   AREAROW, ILSL,     JL,
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD,  KSTART,
-     +                 KOUNT, ICEMOD,  GMT,    IOCEAN,
+     +                 KOUNT,  GMT, 
      +               SAVEBEG, SAVERAD, ICTEMMOD,  SICN_CRT,    KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,
@@ -3072,8 +3192,12 @@ C====================================================================
      +             CFNLROW,  CFNSROW,  CFNRROW,
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
-     +             WETFROW,   WETSROW,  LGHTROW,
+     +             WETFROW,  WETSROW,  LGHTROW,
+#if (defined(pla) && defined(pfrc))
+     +             REFROW, REFROT, BCSNROW, BCSNROT, BCDPFROW,
+#else
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
+#endif
 C
 C    following are CMIP6 CTEM related land cover output variables
 C
@@ -3085,8 +3209,6 @@ C
 C    more additional CTEM related CMIP6 output
 C
      +             CLNDROW)
-
-
 C=======================================================================
 C     * GET MSLP AT THIS STEP (IN MBS).
 C
@@ -3175,6 +3297,7 @@ C=======================================================================
 C     * TRACER-SPECIFIC INJECTIONS.
 C
 *CALL INSEMIP3
+#if ((defined(pla) && defined(pam)) || !defined(pla))
 C=======================================================================
 C     * TRACER SINKS.
 C
@@ -3227,6 +3350,7 @@ C
         SMFRROW(IL)=SMFRROW(IL)+SMFRAC(IL)     *SAVERAD
       ENDDO 
 #endif
+#endif
 C=======================================================================
 C     * VERTICAL DIFFUSION, SURFACE FLUXES AND SCREEN-LEVEL FIELDS.
 C       ----------------------------------------------------------------
@@ -3255,7 +3379,7 @@ C    ------------- INPUTS ARE BELOW.
 C
      6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,     
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
-     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,
+     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,   FLNDROW,
      9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
      B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2), 
@@ -3323,16 +3447,17 @@ C
             XTPVROW(IL,L,N) = XTPVROW(IL,L,N) + DXODT*SAVERAD
   521     CONTINUE
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * TUNING PARAMETER FOR PLA DUST
 C     * (SCALE FACTOR FOR WIND STRESS THRESHOLD).
 C
-      CUSCPLA=0.9
+        CUSCPLA=1.45
 C=====================================================================
 C     * PIECEWISE LOGNORMAL APPROXIMATION (PLA) AEROSOL MODEL (PAM).
 C
         ZFSH(IL1:IL2)=0.
+        LEVA=22
         CALL PAMDRIV(OEDNROW,OERCROW,OIDNROW,OIRCROW,SVVBROW,
      1               PSVVROW,SVMBROW,SVCBROW,PNVBROW,PNMBROW,
      2               PNCBROW,PSVBROW,PSMBROW,PSCBROW,QNVBROW,
@@ -3347,11 +3472,11 @@ C
      2               XROW,SFRCROL,IAIND,ILG,ILEVP1,NTRAC,MSGP2,
      3               IL1,IL2,ISO2,IHPO,IGS6,IGSP,NTRACP,
      4               ILEV,ICAN,MSGP1,ZH,ZF,PH,PF,DP,THROW,QROW,
-     5               QTN,HMN,RHC,WG,WSUB,ZMRATEP,ZMLWC,ZFSNOW,
+     5               QTN,HMN,RHC,HROW(1,2),WG,WSUB,ZMRATEP,ZMLWC,ZFSNOW,
      6               ZFRAIN,ZCLF,CLRFR,CLRFS,ZFEVAP,ZFSUBL,
      7               PBLTROW,SMFRAC,FCS,FGS,FC,FG,
      8               ZSPD,ZSPDSO,ZSPDSBS,CDML,CDMNL,USTARBS,
-     9               FLNDROW,FWATROW,MASKROW,SICNROW,GTROWBS,FNROL,
+     9               FLNDROW,FWATROW,SICNROW,GTROWBS,FNROL,
      1               FCANROW,SPOTROW,ST02ROW,ST03ROW,ST04ROW,
      2               ST06ROW,ST13ROW,ST14ROW,ST15ROW,ST16ROW,
      3               ST17ROW,SUZ0ROW,BSFRAC,PDSFROW,ATAU,ZFSH,PRESSG,
@@ -3364,38 +3489,40 @@ C
      1               VRM2ROW,RSN3ROW,RSM3ROW,VRN3ROW,VRM3ROW,
      2               VNCNROW,VASNROW,VSCDROW,VGSPROW,SNCNROW,
      3               SSUNROW,SCNDROW,SGSPROW,DEFXROW,DEFNROW,
-     4               CCNROW ,CCNEROW,CC02ROW,CC04ROW,
-     5               CC08ROW,CC16ROW,RCRIROW,SUPSROW,
-     6               VOAEROW,VBCEROW,VASEROW,
-     7               VMDEROW,VSSEROW,VOAWROW,VBCWROW,VASWROW,
-     8               VMDWROW,VSSWROW,VOADROW,VBCDROW,VASDROW,
-     9               VMDDROW,VSSDROW,VOAGROW,VBCGROW,VASGROW,
-     1               VMDGROW,VSSGROW,VASIROW,VAS1ROW,VAS2ROW,
-     2               VAS3ROW,HENRROW,O3FRROW,WPARROW,VCCNROW,
-     3               VCNEROW,DMACROW,DMCOROW,DNACROW,DNCOROW,
-     4               DUWDROW,DUSTROW,DUTHROW,FALLROW,FA10ROW,
-     5               FA2ROW ,FA1ROW ,USMKROW,DEFAROW,DEFCROW,
-     6               SICN_CRT,SAVERAD,ISVDUST)
+     4               ACASROW,ACOAROW,ACBCROW,ACSSROW,ACMDROW,
+     5               NTROW,N20ROW,N50ROW,N100ROW,N200ROW,
+     6               WTROW,W20ROW,W50ROW,W100ROW,W200ROW,CCNROW,
+     7               CCNEROW,CC02ROW,CC04ROW,CC08ROW,CC16ROW,
+     8               RCRIROW,SUPSROW,VOAEROW,VBCEROW,VASEROW,
+     9               VMDEROW,VSSEROW,VOAWROW,VBCWROW,VASWROW,
+     1               VMDWROW,VSSWROW,VOADROW,VBCDROW,VASDROW,
+     2               VMDDROW,VSSDROW,VOAGROW,VBCGROW,VASGROW,
+     3               VMDGROW,VSSGROW,VASIROW,VAS1ROW,VAS2ROW,
+     4               VAS3ROW,HENRROW,O3FRROW,H2O2FRROW,WPARROW,
+     5               VCCNROW,VCNEROW,DMACROW,DMCOROW,DNACROW,
+     6               DNCOROW,DUWDROW,DUSTROW,DUTHROW,FALLROW,
+     7               FA10ROW,FA2ROW ,FA1ROW ,USMKROW,DEFAROW,
+     8               DEFCROW,SICN_CRT,SAVERAD,ISVDUST,LEVA)
 C
 C     * DIAGNOSTIC CALCULATIONS FOR AEROSOL OPTICAL AND OTHER
 C     * PROPERTIES.
 C
       CALL PAMDIAG(XROW,IAIND,ILG,ILEVP1,NTRAC,IL1,IL2,NTRACP,
-     1             ILEV,DP,THROW,RHC,
+     1             ILEV,DP,THROW,RHC,PH,CLDTROL,CSZROW,
      2             SSLDROW,RESSROW,VESSROW,DSLDROW,REDSROW,
      3             VEDSROW,BCLDROW,REBCROW,VEBCROW,OCLDROW,
      4             REOCROW,VEOCROW,AMLDROW,REAMROW,VEAMROW,
-     5             FR1ROW,FR2ROW,SULIFRC,RSUIFRC,VSUIFRC,
-     6             F1SUFRC,F2SUFRC,BCLIFRC,RBCIFRC,VBCIFRC,
-     7             F1BCFRC,F2BCFRC,OCLIFRC,ROCIFRC,VOCIFRC,
-     8             F1OCFRC,F2OCFRC,SDVLROW,SDNUROW,SDMAROW,
+     5             FR1ROW,FR2ROW,SULIROW,RSUIROW,VSUIROW,
+     6             F1SUROW,F2SUROW,BCLIROW,RBCIROW,VBCIROW,
+     7             F1BCROW,F2BCROW,OCLIROW,ROCIROW,VOCIROW,
+     8             F1OCROW,F2OCROW,SDVLROW,SDNUROW,SDMAROW,
      9             SDACROW,SDCOROW,SSSNROW,SMDNROW,SIANROW,
      1             SSSMROW,SMDMROW,SEWMROW,SSUMROW,SOCMROW,
      2             SBCMROW,SIWMROW,TNSSROW,TNMDROW,TNIAROW,
      3             TMSSROW,TMMDROW,TMOCROW,TMBCROW,TMSPROW,
      4             SNSSROW,SNMDROW,SNIAROW,SMSSROW,SMMDROW,
      5             SMOCROW,SMBCROW,SMSPROW,SIWHROW,SEWHROW,
-     6             SAVERAD,IRADFORCE)
+     6             PM25ROW,PM10ROW,DM25ROW,DM10ROW,SAVERAD,IRADFORCE)
 #endif
 C====================================================================
 C     * RE-DEFINE CARBON TRACER MMR UNDER CERTAIN OPTIONS.

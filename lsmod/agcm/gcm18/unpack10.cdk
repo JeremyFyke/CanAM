@@ -1,5 +1,10 @@
 %COMDECK UNPACK10 
-C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF 
+C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
+C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
+C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
+C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
+C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
+C     *                           - Removed non-transient aerosol emission cpp blocks.
 C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -306,7 +311,6 @@ C
         FLKRROW(I) = FLKRPAK(IOFF+I)
         FLKUROW(I) = FLKUPAK(IOFF+I)
         FLNDROW(I) = FLNDPAK(IOFF+I)
-        FMIROW (I) = FMIPAK (IOFF+I) 
         FSAMROL(I) = FSAMPAL(IOFF+I)
         FSAMROW(I) = FSAMPAK(IOFF+I)
         FSANROL(I) = FSANPAL(IOFF+I)
@@ -334,18 +338,12 @@ C
         FSVROL (I) = FSVPAL (IOFF+I)
         FSVROW (I) = FSVPAK (IOFF+I)
         GAMROW (I) = GAMPAK (IOFF+I)
-        GCROW  (I) = GCPAK  (IOFF+I)
         GICNROW(I) = GICNPAK(IOFF+I)
         GTAROW (I) = GTAPAK (IOFF+I)
-        GTROL  (I) = GTPAL  (IOFF+I)
-        GTROM  (I) = GTPAM  (IOFF+I)
         GTROW  (I) = GTPAK  (IOFF+I)
         HFLROW (I) = HFLPAK (IOFF+I)
         HFSROW (I) = HFSPAK (IOFF+I)
         HSEAROL(I) = HSEAPAL(IOFF+I)
-        MASKROW(I) = MASKPAK(IOFF+I)
-        OBEGROL(I) = OBEGPAL(IOFF+I)
-        OBWGROL(I) = OBWGPAL(IOFF+I)
         OFSGROL(I) = OFSGPAL(IOFF+I)
         OLRROW (I) = OLRPAK (IOFF+I)
         OLRROL (I) = OLRPAL (IOFF+I)
@@ -357,12 +355,12 @@ C
         PCHFROW(I) = PCHFPAK(IOFF+I)
         PCPCROW(I) = PCPCPAK(IOFF+I)
         PCPROW (I) = PCPPAK (IOFF+I)
-         PCPSROW(I) = PCPSPAK(IOFF+I)
+        PCPSROW(I) = PCPSPAK(IOFF+I)
         PHISROW(I) = PHISPAK(IOFF+I)
         PLHFROW(I) = PLHFPAK(IOFF+I)
         PMSLROL(I) = PMSLPAL(IOFF+I)
         PSAROW (I) = PSAPAK (IOFF+I)
-         PSHFROW(I) = PSHFPAK(IOFF+I)
+        PSHFROW(I) = PSHFPAK(IOFF+I)
         PSIROW (I) = PSIPAK (IOFF+I)
         PWATROW(I) = PWATPAK(IOFF+I)
         PWATROM(I) = PWATPAM(IOFF+I)
@@ -374,12 +372,7 @@ C
         QTPFROM(I) = QTPFPAM(IOFF+I)
         QTPTROM(I) = QTPTPAM(IOFF+I)
         RAINSROL(I)= RAINSPAL(IOFF+I)
-        RESROW (I) = RESPAK (IOFF+I)
-        SICNROL(I) = SICNPAL(IOFF+I)
-        SICNROM(I) = SICNPAM(IOFF+I)
         SICNROW(I) = SICNPAK(IOFF+I)
-        SICROL (I) = SICPAL (IOFF+I)
-        SICROM (I) = SICPAM (IOFF+I)
         SICROW (I) = SICPAK (IOFF+I)
         SIGXROW(I) = SIGXPAK(IOFF+I)
         SLIMROL(I) = SLIMPAL(IOFF+I)
@@ -826,32 +819,6 @@ C
         ESEVROW(I) = ESEVPAK(IOFF+I)
         EHEVROW(I) = EHEVPAK(IOFF+I)
       ENDDO
-#ifndef transient_aerosol_emissions
-      DO L=1,LEVWF
-      DO I=IL1,IL2
-        EBWAROL(I,L) = EBWAPAL(IOFF+I,L)
-        EBWAROW(I,L) = EBWAPAK(IOFF+I,L)
-        EOWAROL(I,L) = EOWAPAL(IOFF+I,L)
-        EOWAROW(I,L) = EOWAPAK(IOFF+I,L)
-        ESWAROL(I,L) = ESWAPAL(IOFF+I,L)
-        ESWAROW(I,L) = ESWAPAK(IOFF+I,L)
-      ENDDO
-      ENDDO
-C          
-      DO I=IL1,IL2
-        EBBTROW(I) = EBBTPAK(IOFF+I)
-        EOBTROW(I) = EOBTPAK(IOFF+I)
-        EBFTROW(I) = EBFTPAK(IOFF+I)
-        EOFTROW(I) = EOFTPAK(IOFF+I)
-C
-        ESDTROW(I) = ESDTPAK(IOFF+I)
-        ESITROW(I) = ESITPAK(IOFF+I)
-        ESSTROW(I) = ESSTPAK(IOFF+I)
-        ESOTROW(I) = ESOTPAK(IOFF+I)
-        ESPTROW(I) = ESPTPAK(IOFF+I)
-        ESRTROW(I) = ESRTPAK(IOFF+I)
-      ENDDO 
-#endif
 #if defined transient_aerosol_emissions
       DO L=1,LEVWF
       DO I=IL1,IL2
@@ -906,8 +873,7 @@ C
       ENDDO
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined(pla) && defined(pfrc))
       DO I=IL1,IL2
         BCDPFROW(I) = BCDPFPAK(IOFF+I)
         BCDPFROL(I) = BCDPFPAL(IOFF+I)
@@ -955,8 +921,6 @@ C
       ENDDO
       ENDDO
 #endif
-#endif
- 
 C
 C     * TRACER ARRAYS.
 C
@@ -1310,7 +1274,7 @@ C
         SMFRROW(I) = SMFRPAK(IOFF+I)
       ENDDO
 #endif   
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       DO L=1,ILEV
       DO I=IL1,IL2
         SSLDROW(I,L)   = SSLDPAK(IOFF+I,L)
@@ -1383,6 +1347,21 @@ C
         PRIVROW(I,L)   = PRIVPAK(IOFF+I,L)
         RIMBROW(I,L,:) = RIMBPAK(IOFF+I,L,:)
         RICBROW(I,L,:) = RICBPAK(IOFF+I,L,:)
+        SULIROW(I,L)   = SULIPAK(IOFF+I,L)
+        RSUIROW(I,L)   = RSUIPAK(IOFF+I,L)
+        VSUIROW(I,L)   = VSUIPAK(IOFF+I,L)
+        F1SUROW(I,L)   = F1SUPAK(IOFF+I,L)
+        F2SUROW(I,L)   = F2SUPAK(IOFF+I,L)
+        BCLIROW(I,L)   = BCLIPAK(IOFF+I,L)
+        RBCIROW(I,L)   = RBCIPAK(IOFF+I,L)
+        VBCIROW(I,L)   = VBCIPAK(IOFF+I,L)
+        F1BCROW(I,L)   = F1BCPAK(IOFF+I,L)
+        F2BCROW(I,L)   = F2BCPAK(IOFF+I,L)
+        OCLIROW(I,L)   = OCLIPAK(IOFF+I,L)
+        ROCIROW(I,L)   = ROCIPAK(IOFF+I,L)
+        VOCIROW(I,L)   = VOCIPAK(IOFF+I,L)
+        F1OCROW(I,L)   = F1OCPAK(IOFF+I,L)
+        F2OCROW(I,L)   = F2OCPAK(IOFF+I,L)
       ENDDO
       ENDDO
 #if defined (xtrapla1)
@@ -1398,11 +1377,31 @@ C
         CC08ROW(I,L) = CC08PAK(IOFF+I,L)
         CC16ROW(I,L) = CC16PAK(IOFF+I,L)
         CCNEROW(I,L) = CCNEPAK(IOFF+I,L)
+        ACASROW(I,L) = ACASPAK(IOFF+I,L)
+        ACOAROW(I,L) = ACOAPAK(IOFF+I,L)
+        ACBCROW(I,L) = ACBCPAK(IOFF+I,L)
+        ACSSROW(I,L) = ACSSPAK(IOFF+I,L)
+        ACMDROW(I,L) = ACMDPAK(IOFF+I,L)
+        NTROW  (I,L) = NTPAK(IOFF+I,L)
+        N20ROW (I,L) = N20PAK(IOFF+I,L)
+        N50ROW (I,L) = N50PAK(IOFF+I,L)
+        N100ROW(I,L) = N100PAK(IOFF+I,L)
+        N200ROW(I,L) = N200PAK(IOFF+I,L)
+        WTROW  (I,L) = WTPAK(IOFF+I,L)
+        W20ROW (I,L) = W20PAK(IOFF+I,L)
+        W50ROW (I,L) = W50PAK(IOFF+I,L)
+        W100ROW(I,L) = W100PAK(IOFF+I,L)
+        W200ROW(I,L) = W200PAK(IOFF+I,L)
         RCRIROW(I,L) = RCRIPAK(IOFF+I,L)
         SUPSROW(I,L) = SUPSPAK(IOFF+I,L)
         HENRROW(I,L) = HENRPAK(IOFF+I,L)
         O3FRROW(I,L) = O3FRPAK(IOFF+I,L)
+        H2O2FRROW(I,L) = H2O2FRPAK(IOFF+I,L)
         WPARROW(I,L) = WPARPAK(IOFF+I,L)
+        PM25ROW(I,L) = PM25PAK(IOFF+I,L)
+        PM10ROW(I,L) = PM10PAK(IOFF+I,L)
+        DM25ROW(I,L) = DM25PAK(IOFF+I,L)
+        DM10ROW(I,L) = DM10PAK(IOFF+I,L)
       ENDDO
       ENDDO
       DO I=IL1,IL2

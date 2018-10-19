@@ -86,7 +86,7 @@ C     * HYBRID INFORMATION FOR MOISTURE.
 C
       NAMELIST /INGEN/SREF,SPOW,ILAUN
       COMMON /NON_ORO/ILAUN
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       CHARACTER*4 CHTMP
       INTEGER IAINDT(NTRAC)
 #endif
@@ -102,7 +102,7 @@ c     * namelist for tracer index numbers.
 c     * each physical package (including generic tracers) must be included.
 c 
       namelist /indlist/
-#if defined (pla)
+#if (defined(pla) && defined(pam))
      1           ITLWC,ITIWC,ITDMS,ITSO2,ITHPO,ITH2O,
      2           ITSO4,ITBCO,ITBCY,ITOCO,ITOCY,ITSSA,ITSSC,ITDUA,ITDUC,
      3           ITA01,ITA02,ITA03,ITA04,ITA05,
@@ -136,7 +136,7 @@ c
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
 C
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       COMMON /ITRIND/ ITLWC,ITIWC,ITDMS,ITSO2,ITHPO,ITH2O 
       COMMON /ITRIND/ ITSO4,ITBCO,ITBCY,ITOCO,ITOCY,ITSSA,ITSSC,ITDUA,
      1                ITDUC
@@ -309,7 +309,7 @@ C
         IF(ITRIC (N).NE.0) ITRINIT=ITRINIT+1
         IF(ITRSRF(N).EQ.1) ITRAFLX=ITRAFLX+1
       ENDDO
-#if defined (pla)
+#if (defined(pla) && defined(pam))
 C
 C     * EXTRACT AEROSOL TRACERS FOR PLA CALCULATIONS. ALL TRACERS
 C     * WITH NAMES THAT START WITH AN "A" AND ARE FOLLOWED BY A NUMBER

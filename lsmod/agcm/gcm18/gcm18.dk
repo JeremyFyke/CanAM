@@ -1,6 +1,9 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
+C     *                             32-bit removed, since overwritten anyway. Tested to
+C     *                             be bit-for-bit.
 C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN 
 C     *                             instead of GTPAL.
 C     * Sep 13/2018 - M.Lazare.     - Remove "LOGICAL OK" from "relax" code since already
@@ -2570,12 +2573,6 @@ C
       ENDIF
 C
 #if defined use_canam_32bit
-      GTPAT8=GTPAT(:,IOWAT)
-      SICPAK8=SICPAK
-      SICNPAK8=SICNPAK
-      SNOPAT8=SNOPAT(:,IOSIC)
-      FCOOPAK8=FCOOPAK
-C
       CALL COUPLER_IN(
      1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,
      2 int(IJPAK,kind=8),int(LON1,kind=8),

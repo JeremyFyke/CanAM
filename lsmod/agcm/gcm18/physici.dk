@@ -17,6 +17,9 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Oct 22/2018 - M.Lazare.   - Work arrays {UFROW,VFROW} added and passed into GWD
+C     *                             routine so that EVD/sponge tendencies are calculated
+C     *                             properly (bugfix which is bit-for-bit otherwise).
 C     * Aug 23/2018 - Vivek Arora - Remove passing of of PFHC and PEXF to SFCPROC2
 C     * Aug 14/2018 - M.Lazare.   - Remove GTROL.
 C     * Aug 13/2018 - M.Lazare.   - Remove IOCEAN and ICEMOD.
@@ -740,10 +743,12 @@ C
       REAL,   DIMENSION(ILG,ILEV)         :: QPROW,QXROW,QCROW
 #endif
 #if defined (uprhsc)
-      REAL,   DIMENSION(ILG,ILEV)         :: UXROW,UCROW,USROW,UGROW
+      REAL,   DIMENSION(ILG,ILEV)         :: UXROW,UCROW,USROW,UGROW,
+     1                                       UFROW
 #endif
 #if defined (vprhsc)
-      REAL,   DIMENSION(ILG,ILEV)         :: VXROW,VCROW,VSROW,VGROW
+      REAL,   DIMENSION(ILG,ILEV)         :: VXROW,VCROW,VSROW,VGROW,
+     1                                       VFROW
 #endif
 #if defined (xprhsc)
       REAL,   DIMENSION(ILG,ILEV,NTRAC)   :: XCROW,XPROW,XXROW
@@ -1362,14 +1367,14 @@ C
      4             FTOXROW,FTOYROW,TDOXROW,TDOYROW,
      5             RGAS,RGOCP,DTADV,ILEV,IL1,IL2,ILG,LONSL,
      6             LMAM,GSPONG,ENVELOP,IFIZGWD,UGROW,VGROW,
-     7             USROW,VSROW,UNOTND,VNOTND)
+     7             USROW,VSROW,UFROW,VFROW,UNOTND,VNOTND)
 C
       DO L=1,ILEV
         DO IL=IL1,IL2
 #if defined (uprhsc) 
           DUODTG        = (UGROW(IL,L)-UXROW(IL,L))*RCDT
           DUODTN        = (USROW(IL,L)-UGROW(IL,L))*RCDT
-          DUODTS        = (UROW (IL,L)-USROW(IL,L))*RCDT
+          DUODTS        = (UFROW(IL,L)-USROW(IL,L))*RCDT
           UTPGROW(IL,L) = UTPGROW(IL,L) + DUODTG*SAVERAD
           UTPNROW(IL,L) = UTPNROW(IL,L) + DUODTN*SAVERAD
           UTPSROW(IL,L) = UTPSROW(IL,L) + DUODTS*SAVERAD
@@ -1377,7 +1382,7 @@ C
 #if defined (vprhsc)
           DVODTG        = (VGROW(IL,L)-VXROW(IL,L))*RCDT
           DVODTN        = (VSROW(IL,L)-VGROW(IL,L))*RCDT
-          DVODTS        = (VROW (IL,L)-VSROW(IL,L))*RCDT
+          DVODTS        = (VFROW(IL,L)-VSROW(IL,L))*RCDT
           VTPGROW(IL,L) = VTPGROW(IL,L) + DVODTG*SAVERAD
           VTPNROW(IL,L) = VTPNROW(IL,L) + DVODTN*SAVERAD
           VTPSROW(IL,L) = VTPSROW(IL,L) + DVODTS*SAVERAD

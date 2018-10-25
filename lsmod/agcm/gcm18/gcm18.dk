@@ -1,10 +1,8 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-<<<<<<< HEAD
 C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
 C                                   parameters from namelist relax_parm in PHYS_PARM.
-=======
 C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
 C     *                             32-bit removed, since overwritten anyway. Tested to
 C     *                             be bit-for-bit.
@@ -15,7 +13,6 @@ C     *                               define elsewhere.
 C     *                             - Revert back to using GTPAL for SST passed from coupler
 C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
 C     *                               get bit-for-bit.
->>>>>>> origin/mike_merge_1
 C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN 
 C     *                             file.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
@@ -583,15 +580,8 @@ C
       COMPLEX    TRACMB(RL,NTRACA)
       COMPLEX    PSMB  (LA)
       COMPLEX    HOSKF(LA),unitf(la)
-<<<<<<< HEAD
-#if defined relax
-      complex truncf_p(LA),truncf_c(LA),
-     1        truncf_t(LA),truncf_es(LA),
-     2        truncf_ps(LA),tfwrk(LATOTAL)
-=======
       complex truncf(LA),tfwrk(LATOTAL)
 #if defined (relax)
->>>>>>> origin/mike_merge_1
 C
 C     * reanalysis data.
 C

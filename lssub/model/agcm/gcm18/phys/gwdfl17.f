@@ -5,8 +5,10 @@
      4             FTOX,FTOY,TDOX,TDOY,
      5             RGAS,RGOCP,ZTMST,ILEV,IL1,IL2,ILG,LONSL,
      6             LMAM,DAMPFAC,ENVELOP,IFIZGWD,UGROW,VGROW,
-     7             USROW,VSROW,UNOTND,VNOTND)
+     7             USROW,VSROW,UFROW,VFROW,UNOTND,VNOTND)
 C
+C     * OCT 2018  - M.LAZARE. - WORK ARRAYS {UFROW,VFROW} ADDED TO PROPERLY CALCULATE
+C     *                         EVD/SPONGE TENDENCIES.
 C     * SEPT 2018 - J. COLE   - APPLY EXCESS VELOCITY DRAG AT ALL LEVELS INSTEAD OF 
 C                               ABOVE SOME LEVEL.
 C     * APR 2018 - M.LAZARE.  - REMOVE UNUSED DEFINITION OF "DZ" IN CODE JOHN ADDED. 
@@ -370,13 +372,12 @@ C     SIGX - RMS SLOPE ALONG PRINCIPLE AXIS
      2        UTENDLLB(ILG,ILEV), VTENDLLB(ILG,ILEV),
      3            UM(ILG,ILEV),     VM(ILG,ILEV)
 
-
 C     * WORK ARRAYS TO CALCULATE COMPONENT TENDENCIES (ONLY USED IF
 C     * IFIZGWD=1).
 
       REAL UGROW(ILG,ILEV),   VGROW(ILG,ILEV),
-     1     USROW(ILG,ILEV),   VSROW(ILG,ILEV)
-
+     1     USROW(ILG,ILEV),   VSROW(ILG,ILEV),
+     2     UFROW(ILG,ILEV),   VFROW(ILG,ILEV)
 
 C     * WORK ARRAYS PASSED IN FROM MAIN
 
@@ -1753,6 +1754,20 @@ C           SPONGE AND EVD DRAG APPLIED ON NON-ZONAL WIND ONLY.
       ENDIF
 
       ENDIF 
+
+C
+      IF(IFIZGWD.NE.0)                                      THEN
+C
+C       * STORE NON-OROGRAPHIC GWD ADJUSTED WIND TO LATER DETERMINE
+C       * ITS TENDENCY.
+C
+        DO L=1,ILEV
+        DO I=IL1,IL2
+          UFROW(I,L)=UM(I,L)
+          VFROW(I,L)=VM(I,L)
+        ENDDO
+        ENDDO
+      ENDIF
 
 C-----------------------------------------------------------------------------
       RETURN

@@ -1,5 +1,6 @@
 %COMDECK COM15I
 C
+C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
 C     * FEB 27/2018 - M.LAZARE. Replace {NUPS,NSUPS} by {BWGK,QFSO} in
 C     *                         AJUST common block shared between
 C     *                         gcm18.dk and core18p.dk (hence don't have
@@ -65,17 +66,17 @@ C====================================================================
 C     * COMPLEX SPECTRAL ARRAYS.
 C
       COMPLEX P,C,T,ES, PT,CT,TT,EST, PHIS,PRESS, PS,PST
-$CSP$ COMPLEX TRAC,TRACT
+      COMPLEX TRAC,TRACT
       COMMON /SP/ PHIS (LA)
       COMMON /SP/ TT   (RL),EST  (RS)
-$CSP$ COMMON /SP/ TRACT(RL,NTRACA)
+      COMMON /SP/ TRACT(RL,NTRACA)
       COMMON /SP/ PT   (RL),CT   (RL)
       COMMON /SP/ PST  (LA)
       COMMON /SP/ PRESS(LA)
       COMMON /SP/ PS   (LA)
       COMMON /SP/ P    (RL),C    (RL)
       COMMON /SP/ T    (RL),ES   (RS)
-$CSP$ COMMON /SP/ TRAC (RL,NTRACA)
+      COMMON /SP/ TRAC (RL,NTRACA)
 C====================================================================
 C     * ARRAYS USED TO HOLD INTERMEDIATE VALUES OF TRANSFORMS.
 C     * "SPEC1" IS FILLED PRIOR TO FORWARD LEGENDRE TRANSFORM LOOPS.
@@ -86,11 +87,11 @@ C
 C     * "WRKT" IS WORK SPACE USED IN SWAPPING ROUTINES.
 C
       COMPLEX SPEC1(3*ILEV+LEVS+1
-$CSP$+              +NTRACA*ILEV
+     +              +NTRACA*ILEV
      +              ,LA               )  
       COMPLEX SPEC2(2*ILEV,LA)
       COMPLEX WRKT( (LA+1) * (3*ILEV+LEVS+2
-$CSP$+              +NTRACA*ILEV
+     +              +NTRACA*ILEV
      +                             )   )
 C====================================================================
 C     * GAUSSIAN FIELDS (PHYSICS GRID).
@@ -221,7 +222,7 @@ C
 C     * CONTROL ARRAYS USED TO SELECTIVELY ADVECT, OPERATE
 C     * PHYSICS, SPECIFY SURFACE FLUXES, NAME AND INITIALIZE EACH TRACER.
 C
-$COM$ INTEGER ITRNAM,ITRADV,ITRPHS,ITRSRF,ITRIC,ITRWET,ITRCCH,ITRDRY
+      INTEGER ITRNAM,ITRADV,ITRPHS,ITRSRF,ITRIC,ITRWET,ITRCCH,ITRDRY
       REAL CONTRAC,MW
       COMMON /IXCONT/ ITRNAM (NTRAC), ITRADV(NTRAC), ITRPHS(NTRAC),
      1                ITRSRF (NTRAC), ITRIC (NTRAC), ITRWET(NTRAC),
@@ -232,12 +233,12 @@ C
 C     * INDXNA,INDXA - INDEX VALUES OF NONADVECTED/ADVECTED SPECTRAL TRACERS 
 C
       INTEGER INDXNA,INDXA
-$CSN$ COMMON /INDEX/ INDXNA(NTRACN)
-$CSP$ COMMON /INDEX/ INDXA (NTRACA)
+      COMMON /INDEX/ INDXNA(NTRACN)
+      COMMON /INDEX/ INDXA (NTRACA)
 C
 C     * TRACNA - TWO TIME-LEVEL STORAGE OF NON-ADVECTED TRACERS ON THE GRID.
 C
-$COM$ COMMON /NAFLDS/TRACNA(IP0J*ILEV*NTRACN+1,2)
+      COMMON /NAFLDS/TRACNA(IP0J*ILEV*NTRACN+1,2)
 C
 C     * COMMON BLOCK FOR TRACER CONSERVATION (ITRVAR.NE."   Q").
 C

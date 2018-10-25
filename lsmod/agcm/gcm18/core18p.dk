@@ -13,6 +13,8 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
+C     * Aug 13/2018 - M.Lazare.    Remove IOCEAN and ICEMOD in call to physici.
+C     * JUL 27/2018 - M.Lazare.    Remove {COM,CSP,CSN} parmsub variables.
 C     * Mar 04/2018 - M.Lazare.    Revise quadrature for tile fractions. This
 C     *                            requires adding ISTIND common block.
 C     * Feb 27/2018 - M.Lazare.    Add quadrature for {BWGK,QFSO} for water
@@ -213,7 +215,7 @@ C
 #if defined use_cosp
       USE cosp_defs
 #endif
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
 #endif
 C
@@ -386,9 +388,9 @@ C     * OVERWRITE OF ABOVE MOISTURE/TRACER FIELDS IF USING S/L OPTION.
 C     * CALL THIS EVEN IF THERE ARE NO NON-ADVECTED TRACERS FOR SPECTRAL
 C     * OPTION SINCE TRACG MUST BE COPIED INTO WTRACG
 C
-$CSP$ CALL FILLNAF(TRACG,WTRACG,TRACNA(1,INP),IOFF,
-$CSP$1             NTRAC,NTRACN,NTRSPEC,ITRADV,
-$CSP$2             ILEV,IP0J,ILG,IL1,IL2)
+      CALL FILLNAF(TRACG,WTRACG,TRACNA(1,INP),IOFF,
+     1             NTRAC,NTRACN,NTRSPEC,ITRADV,
+     2             ILEV,IP0J,ILG,IL1,IL2)
 C   
 C     * DEFINE GRID SLICE OF LAYER DEFINITION FOR PHYSICS.
 C
@@ -655,7 +657,7 @@ C
      8    LMAM,   LCSW,   LCLW, LSCOSP,
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, IOCEAN, ICEMOD,  ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,  
      B     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      C   ITRAC,ITRAFLX, 
      D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
@@ -849,9 +851,9 @@ C     * CALL FILLNAB EVEN IF THERE ARE NO NON-ADVECTED TRACERS FOR SPECTRAL
 C     * OPTION SINCE THE ADVECTED TRACERS IN WTRACTG MUST BE COPIED INTO 
 C     * TRACTG.
 C
-$CSP$ CALL FILLNAB(TRACNA(1,INP),WTRACTG,TRACTG,DTADV,IOFF,
-$CSP$1             NTRAC,NTRACN,NTRSPEC,ITRADV,
-$CSP$2             ILEV,IP0J,ILG,IL1,IL2)                  
+      CALL FILLNAB(TRACNA(1,INP),WTRACTG,TRACTG,DTADV,IOFF,
+     1             NTRAC,NTRACN,NTRSPEC,ITRADV,
+     2             ILEV,IP0J,ILG,IL1,IL2)                  
 C
 C     * FINALLY, COMPUTE CONTRIBUTIONS TO GLOBAL INTEGRALS FOR THIS PASS.
 C

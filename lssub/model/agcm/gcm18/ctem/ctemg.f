@@ -6,7 +6,7 @@
      5                  GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
      6                  LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
      7                  THISYLGAT,STEMHGAT,ROOTHGAT,TEMPCGAT,   
-     9                  PREFGAT,NEWFGAT,AREAGAT,
+     9                  PREFGAT,NEWFGAT,FCOLGAT,AREAGAT,
      A                  SANDGAT,CLAYGAT,SDEPGAT,
      B                  TAGTL,FSNOWGTL,TCANOGTL,TCANSGTL,
      C                  TBARGTL,TBARCGTL,TBARCSGTL,TBARGGTL,
@@ -22,13 +22,17 @@
      N                  GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
      O                  LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
      P                  THISYLROT,STEMHROT,ROOTHROT,TEMPCROT,
-     R                  PREFROT,NEWFROT,AREAROW,
+     R                  PREFROT,NEWFROT,FCOLROT,AREAROW,
      S                  SANDROT,CLAYROT,SDEPROT,
      T                  TARTL,FSNOWRTL,TCANORTL,TCANSRTL,
      U                  TBARRTL,TBARCRTL,TBARCSRTL,TBARGRTL,
      V                  TBARGSRTL,THLIQCRTL,THLIQGRTL,THICECRTL,
      W                  ANCSRTL,ANCGRTL,RMLCSRTL,RMLCGRTL    )
 C
+C     * Oct 02/2018 - M.Lazare.   - Add FCOL to CTEMG so that exists on timesteps
+C     *                             where CTEM is not called, so garbage is not
+C     *                             put into FCOLROT from FCOLGAT in the call to
+C     *                             CTEMS at those timesteps.
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF 
 C     * Feb 20/16 - M.LAZARE. New version for gcm19+:
 C     *                       - Add all necessary extra arrays to
@@ -89,6 +93,10 @@ C     * CTEM VEGEGATION CLASS FRACTION FIELDS (3 TIME LEVELS).
 C
       REAL PREFROT  (NL,NT,ICTEM),    NEWFROT  (NL,NT,ICTEM)
 C
+C     * CO2 LAND FLUX.
+C
+      REAL FCOLROT  (NL,NT)
+C
 C     * FRACTION AREA OF LAND.
 C
       REAL AREAROW (NL)
@@ -140,6 +148,10 @@ C     * CTEM VEGEGATION CLASS FRACTION FIELDS (3 TIME LEVELS).
 C
       REAL    PREFGAT  (ILG,ICTEM),    NEWFGAT  (ILG,ICTEM)
 C
+C     * CO2 LAND FLUX.
+C
+      REAL FCOLGAT     (ILG)
+C
 C     * FRACTION AREA OF LAND.
 C
       REAL    AREAGAT  (ILG)
@@ -169,6 +181,7 @@ C----------------------------------------------------------------------
         WETFGAT   (K)=WETFROW   (ILMOS(K))  
         WETSGAT   (K)=WETSROW   (ILMOS(K))  
         SDEPGAT   (K)=SDEPROT   (ILMOS(K),JLMOS(K))
+        FCOLGAT   (K)=FCOLROT   (ILMOS(K),JLMOS(K))
         AREAGAT   (K)=AREAROW   (ILMOS(K))
   100 CONTINUE
 C

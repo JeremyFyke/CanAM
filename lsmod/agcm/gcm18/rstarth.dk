@@ -7,16 +7,24 @@
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT, NDAYS,  NSECS,  AVGPS, 
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR, 
-$CSP$8    INDXA,
-$CSN$9   INDXNA,   TNAP,   TNAM,
+     8    INDXA,
+     9   INDXNA,   TNAP,   TNAM,
      A   ITRLVS, ITRLVF, IVTAU,
      B        P,      C,      T,     ES,                                
      C       PM,     CM,     TM,    ESM,                                
      D       PS,    PSM,   PHIS,   TRAC,  TRACM,   
      E      GLL,LSRTOTAL,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G     XSRC0,  XSRCM,      XSCL0,  XSCLM)
+     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW)
 C
+C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
+C     *                              {XPP,XP0,XPM} for "specified_co2" case (cosmetic).
+C     *                              Need to pass in XREF and XPOW.
+C     * Aug 14/2018 - M.Lazare.      Remove MASKPAK,GTPAL.
+C     * Aug 14/2018 - M.Lazare.      Remove {GTM,SICP,SICM,SICNP,SICM}.
+C     * Aug 01/2018 - M.Lazare.      Remove unused {RES,GC}.
+C     * JUL 30/2018 - M.Lazare.      Removed non-transient aerosol emission cpp blocks.
+C     * JUL 27/2018 - M.Lazare.      Remove {COM,CSP,CSN} parmsub variables.
 C     * May 04/2018 - S.Kharin.    - Replace PUTSPN with PUTSPNR (re-ordered spectral fields)
 C     * Apr 19/2018 - M.Lazare.    - Add ECO2 arrays (current and target).
 C     * Nov 08/2017 - M.Lazare.    - Remove FNPAT (only output and not accumulated).
@@ -204,8 +212,9 @@ C     * IN = +1, READ-IN
 C     * IN = -1, WRITE-OUT
 C
       USE PSIZES_19
-#if defined (pla)
+#if (defined(pla) && defined(pam))
       USE COMPAR
+      USE SDPARM
 #endif
 C
       IMPLICIT REAL (A-H,O-Z),
@@ -222,12 +231,13 @@ C
 
       COMPLEX  P(LA,ILEV),    C(LA,ILEV),   T(LA,ILEV),   ES(LA,LEVS),
      1        PM(LA,ILEV),   CM(LA,ILEV),  TM(LA,ILEV),  ESM(LA,LEVS)
-$CSP$ COMPLEX TRAC(LA,ILEV,NTRACA),        TRACM(LA,ILEV,NTRACA)
+      COMPLEX TRAC(LA,ILEV,NTRACA),        TRACM(LA,ILEV,NTRACA)
 
       REAL XSRCRAT(NTRAC), XSRCRM1(NTRAC),    XPP(NTRAC)
       REAL     XP0(NTRAC),     XPM(NTRAC), TFICXM(NTRAC)
       REAL   XSRC0(NTRAC),   XSRCM(NTRAC)
-      REAL   XSCL0(NTRAC),   XSCLM(NTRAC)
+      REAL   XSCL0(NTRAC),   XSCLM(NTRAC),   TMIN(NTRAC)
+      REAL    XREF(NTRAC),    XPOW(NTRAC)
 
       COMPLEX PS(LA),       PSM(LA),     PHIS(LA)
 
@@ -237,10 +247,10 @@ C     * WORK FIELD FOR SPECTRAL I/O.
 C
       REAL GLL(*)
 
-$CSP$ INTEGER INDXA(NTRACA)
-$CSN$ REAL TNAP(IP0J,ILEV,NTRACN)
-$CSN$ REAL TNAM(IP0J,ILEV,NTRACN)
-$CSN$ INTEGER INDXNA(NTRACN)
+      INTEGER INDXA(NTRACA)
+      REAL TNAP(IP0J,ILEV,NTRACN)
+      REAL TNAM(IP0J,ILEV,NTRACN)
+      INTEGER INDXNA(NTRACN)
       INTEGER ITRLVS(NTRAC),ITRLVF(NTRAC)
 
 C     * COMMON BLOCK TO HOLD INFORMATION PERTINENT TO MPI.
@@ -292,6 +302,36 @@ C     * COMMON BLOCK FOR KEEPING TRACK OF "REAL" TIME, TO BE USED
 C     * IN AMIP-LIKE RUNS.
 
       COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
+C
+C     * RADIATION CONSTANTS
+C
+      REAL   N2O_PPM
+      COMMON /RADCON/ SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
+     1                F12_PPM, F113_PPM, F114_PPM
+C
+C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
+C
+#if defined (pla)
+      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
+      COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
+      COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
+      COMMON /ITRIND/ IA06,IA07,IA08,IA09,IA10
+      COMMON /ITRIND/ IA11,IA12,IA13,IA14,IA15
+      COMMON /ITRIND/ IA16,IA17,IA18,IA19,IA20
+      COMMON /ITRIND/ IA21,IA22,IA23,IA24,IA25
+      COMMON /ITRIND/ IA26,IA27,IA28,IA29,IA30
+      COMMON /ITRIND/ IA31,IA32,IA33,IA34,IA35
+      COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
+      COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
+      COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
+      COMMON /ITRIND/ IGS6,IGSP
+#else
+      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO 
+      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
+      COMMON /ITRIND/ IH2O
+#endif
+      COMMON /ITRIND/ ICO2
+C
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
 c
@@ -391,61 +431,145 @@ C
      2                 OK)
           IF (.NOT.OK)  CALL XIT('RSTARTH',-11)
 
-$CSP$     IF(NTRACA.GT.0)                                           THEN
-$CSP$      DO 83 NA=1,NTRACA
-$CSP$        N=INDXA(NA)
-$CSP$        CALL NAME2(NAM,'X0',N)
-$CSP$        DO 82 L=1,ILEV
-$CSP$         CALL GETSPN(LU,TRAC(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
-$CSP$1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
-$CSP$2                    OK)
-$CSP$         IF (.NOT.OK )  CALL XIT('RSTARTH',-12)
+#if defined(pla)
+C
+C         * ATTEMPT TO READ TRACERS. IF INSUFFICIENT NUMBER OF TRACERS
+C         * IS AVAILABLE IN RESTART FILE, OMIT ALL TRACERS AND INITIALIZE
+C         * TO ZERO. THIS WILL PERMIT THE USE OF A RESTART FILE FROM 
+C         * A SIMULATION WITH BULK AEROSOLS.
+C
+          IF(NTRACA.GT.0)                                           THEN
+           DO 81 NA=1,NTRACA
+             N=INDXA(NA)
+             CALL NAME2(NAM,'X0',N)
+             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+             IF(KK.GE.0) THEN
+               IBUFBAD=LWRK(3)
+               GO TO 500
+             ENDIF
+             BACKSPACE (LU)
+             IF (LWRK(3).NE.NAM) THEN
+               WRITE(6,*) 'RSTARTEH: X0',N,' not in restart file.'
+               WRITE(6,*) 'Setting all tracers to zero.'
+               DO NAX=1,NTRACA
+                 NX=INDXA(NAX)
+                 TRAC(:,:,NAX)=TMIN(NX)
+                 TRACM(:,:,NAX)=TMIN(NX)
+               ENDDO
+               TNAP(:,:,:)=0.
+               TNAM(:,:,:)=0.
+               GOTO 801
+             END IF
+C
+             DO 82 L=1,ILEV
+              CALL GETSPN(LU,TRAC(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
+     1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
+     2                    OK)
+              IF (.NOT.OK )  CALL XIT('RSTARTH',-12)
    82        CONTINUE
-   83      CONTINUE
+   81      CONTINUE
 
-$CSP$      DO 85 NA=1,NTRACA
-$CSP$        N=INDXA(NA)  
-$CSP$        CALL NAME2(NAM,'XM',N)
-$CSP$        DO 84 L=1,ILEV
-$CSP$         CALL GETSPN(LU,TRACM(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
-$CSP$1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
-$CSP$2                    OK)
-$CSP$         IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
+           DO 83 NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'XM',N)
+             DO 84 L=1,ILEV
+              CALL GETSPN(LU,TRACM(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
+     1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
+     2                    OK)
+              IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
    84        CONTINUE
-   85      CONTINUE
-$CSP$     ENDIF
+   83      CONTINUE
+          ENDIF
 
-$CSN$     IF(NTRACN.GT.0)                                           THEN   
-$CSN$      CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
+          IF(NTRACN.GT.0)                                           THEN   
+           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'X0',N)
-$CSN$       IBUF(3) = NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL RPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,
-$CSN$1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
-$CSN$1                   LH(ITRLVS(N)),GLL,OK)   
-$CSN$       IF (.NOT.OK )  THEN
-$CSN$         IBUFBAD=IBUF(3)
-$CSN$         GO TO 500
-$CSN$       ENDIF
-$CSN$      ENDDO
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'X0',N)
+            IBUF(3) = NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL RPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,
+     1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
+     1                   LH(ITRLVS(N)),GLL,OK)   
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+           ENDDO
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'XM',N) 
-$CSN$       IBUF(3) = NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL RPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,
-$CSN$1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
-$CSN$1                   LH(ITRLVS(N)),GLL,OK)   
-$CSN$       IF (.NOT.OK )  THEN
-$CSN$         IBUFBAD=IBUF(3)
-$CSN$         GO TO 500
-$CSN$       ENDIF
-$CSN$      ENDDO
-$CSN$     ENDIF 
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'XM',N) 
+            IBUF(3) = NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL RPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,
+     1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
+     1                   LH(ITRLVS(N)),GLL,OK)   
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+           ENDDO
+          ENDIF 
+  801     CONTINUE
+#else
+          IF(NTRACA.GT.0)                                           THEN
+           DO 85 NA=1,NTRACA
+             N=INDXA(NA)
+             CALL NAME2(NAM,'X0',N)
+             DO 86 L=1,ILEV
+              CALL GETSPN(LU,TRAC(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
+     1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
+     2                    OK)
+              IF (.NOT.OK )  CALL XIT('RSTARTH',-12)
+   86        CONTINUE
+   85      CONTINUE
+
+           DO 87 NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'XM',N)
+             DO 88 L=1,ILEV
+              CALL GETSPN(LU,TRACM(1,L,NA),GLL,LATOTAL,LMTOTAL,LA,LM,
+     1                    LSRTOTAL,NC4TO8("SPEC"),KOUNT,NAM,LH(L),
+     2                    OK)
+              IF (.NOT.OK )  CALL XIT('RSTARTH',-13)
+   88        CONTINUE
+   87      CONTINUE
+          ENDIF
+
+          IF(NTRACN.GT.0)                                           THEN   
+           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
+C
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'X0',N)
+            IBUF(3) = NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL RPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,
+     1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
+     1                   LH(ITRLVS(N)),GLL,OK)   
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+           ENDDO
+C
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'XM',N) 
+            IBUF(3) = NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL RPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,
+     1                   IBUF,LONSL,NLAT,ILAT,NALEV+1,
+     1                   LH(ITRLVS(N)),GLL,OK)   
+            IF (.NOT.OK )  THEN
+              IBUFBAD=IBUF(3)
+              GO TO 500
+            ENDIF
+           ENDDO
+          ENDIF 
+#endif
 
 C         *************************************************************
 C         * READ THE PACKED PHYSICS ***********************************
@@ -453,6 +577,20 @@ C         *************************************************************
 
        CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,KHEM,0)
 
+#if defined(pla)
+          DO I=1,100000
+            CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+            IF(KK.GE.0) THEN
+              IBUFBAD=LWRK(3)
+              GO TO 500
+            ENDIF
+            IF (LWRK(3).EQ.NC4TO8("CSAL")) THEN
+              BACKSPACE (LU)
+              GOTO 802
+            END IF
+          ENDDO
+ 802      CONTINUE
+#endif
           NTBS=IM*NBS
           IBUF(3) = NC4TO8("CSAL")
           CALL RPKPHS4(LU,CSALPAT,NTBS,IBUF,LONSL,NLAT,ILAT,LEV,LSWT,
@@ -1009,14 +1147,6 @@ C         *************************************************************
           ENDIF
 #endif
 
-          IBUF(3) = NC4TO8("MASK")
-          CALL RPKPHS4(LU,MASKPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
           IBUF(3) = NC4TO8(" SNO")
           CALL RPKPHS4(LU, SNOPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -1248,14 +1378,6 @@ C         *************************************************************
               ENDIF
            END IF
 
-          IBUF(3) = NC4TO8("  GC")
-          CALL RPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
           IBUF(3) = NC4TO8(" TFX")
           CALL RPKPHS4(LU, TFXPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -1439,136 +1561,6 @@ C
             GO TO 500
           ENDIF
 
-#ifndef transient_aerosol_emissions
-
-          IBUF(3) = NC4TO8("EBWA")
-          CALL RPKPHS4(LU,EBWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("BWAL")
-          CALL RPKPHS4(LU,EBWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EOWA")
-          CALL RPKPHS4(LU,EOWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("OWAL")
-          CALL RPKPHS4(LU,EOWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESWA")
-          CALL RPKPHS4(LU,ESWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SWAL")
-          CALL RPKPHS4(LU,ESWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,LEV,LF,GLL,
-     1               OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EBBT")
-          CALL RPKPHS4(LU,EBBTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EOBT")
-          CALL RPKPHS4(LU,EOBTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EBFT")
-          CALL RPKPHS4(LU,EBFTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("EOFT")
-          CALL RPKPHS4(LU,EOFTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-C
-          IBUF(3) = NC4TO8("ESDT")
-          CALL RPKPHS4(LU,ESDTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESIT")
-          CALL RPKPHS4(LU,ESITPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESST")
-          CALL RPKPHS4(LU,ESSTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESOT")
-          CALL RPKPHS4(LU,ESOTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESPT")
-          CALL RPKPHS4(LU,ESPTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("ESRT")
-          CALL RPKPHS4(LU,ESRTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-#endif
 #if defined transient_aerosol_emissions
 
           IBUF(3) = NC4TO8("EWAL")
@@ -1893,8 +1885,58 @@ C
           ENDIF
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
+#if (defined (pla) && defined (pfrc))
+          CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=LWRK(3)
+            GO TO 500
+          ENDIF
+          BACKSPACE (LU)
+          IF (LWRK(3).NE.NC4TO8("BCDK")) THEN
+              WRITE(6,*) 'RSTARTEH: PLA VARIABLES not in restart file.'
+              WRITE(6,*) 'Setting to zero.'
+              BCDPFPAK=0.
+              BCDPFPAL=0.
+              AMLDFPAK=0.
+              AMLDFPAL=0.
+              REAMFPAK=0.
+              REAMFPAL=0.
+              VEAMFPAK=0.
+              VEAMFPAL=0.
+              FR1FPAK =0.
+              FR1FPAL =0.
+              FR2FPAK =0.
+              FR2FPAL =0.
+              SSLDFPAK=0.
+              SSLDFPAL=0.
+              RESSFPAK=0.
+              RESSFPAL=0.
+              VESSFPAK=0.
+              VESSFPAL=0.
+              DSLDFPAK=0.
+              DSLDFPAL=0.
+              REDSFPAK=0.
+              REDSFPAL=0.
+              VEDSFPAK=0.
+              VEDSFPAL=0.
+              BCLDFPAK=0.
+              BCLDFPAL=0.
+              REBCFPAK=0.
+              REBCFPAL=0.
+              VEBCFPAK=0.
+              VEBCFPAL=0.
+              OCLDFPAK=0.
+              OCLDFPAL=0.
+              REOCFPAK=0.
+              REOCFPAL=0.
+              VEOCFPAK=0.
+              VEOCFPAL=0.
+              ZCDNFPAK=0.
+              ZCDNFPAL=0.
+              BCICFPAK=0.
+              BCICFPAL=0.
+              GOTO 601
+          ENDIF
 
           IBUF(3) = NC4TO8("BCDK")
           CALL RPKPHS4(LU,BCDPFPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -2215,8 +2257,7 @@ C
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
-
-#endif
+ 601      CONTINUE
 #endif
 
 #if defined radforce
@@ -2635,30 +2676,6 @@ c.........End of component fluxes for extra RF radiation calls
             GO TO 500
           ENDIF
 
-          IF (JBUF(3).NE.NC4TO8("TBND")) THEN
-             !--- If TBND is missing from the restart then 
-             !--- set them to zero.
-             CALL PKZEROS2(TBNDPAK,IJPAK,LEV)
-             CALL PKZEROS2(TBNDPAL,IJPAK,LEV)
-          ELSE
-             !--- Otherwise read the fields from the restart as usual.
-             IBUF(3) = NC4TO8("TBND")
-             CALL RPKPHS4(LU,TBNDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
-     1                    GLL, OK)
-             IF (.NOT.OK )  THEN
-                IBUFBAD=IBUF(3)
-                GO TO 500
-             ENDIF
-
-             IBUF(3) = NC4TO8("TBNL")
-             CALL RPKPHS4(LU,TBNDPAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,
-     1                    GLL, OK)
-             IF (.NOT.OK )  THEN
-                IBUFBAD=IBUF(3)
-                GO TO 500
-             ENDIF
-          END IF 
-
           IBUF(3) = NC4TO8(" OHL")
           CALL RPKPHS4(LU,  OHPAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -2755,14 +2772,6 @@ c.........End of component fluxes for extra RF radiation calls
             GO TO 500
           ENDIF
 
-          IBUF(3) = NC4TO8("GTMD")
-          CALL RPKPHS4(LU,  GTPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
           IBUF(3) = NC4TO8(" GTA")
           CALL RPKPHS4(LU, GTAPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -2773,14 +2782,6 @@ c.........End of component fluxes for extra RF radiation calls
 
           IBUF(3) = NC4TO8(" SIC")
           CALL RPKPHS4(LU, SICPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SICD")
-          CALL RPKPHS4(LU, SICPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2987,38 +2988,6 @@ c.........End of component fluxes for extra RF radiation calls
             GO TO 500
           ENDIF
 
-          IBUF(3) = NC4TO8("SCNL")
-          CALL RPKPHS4(LU,SICNPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8(" GTM")
-          CALL RPKPHS4(LU,  GTPAM,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SICM")
-          CALL RPKPHS4(LU, SICPAM,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SCNM")
-          CALL RPKPHS4(LU,SICNPAM,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
           IBUF(3) = NC4TO8("CLWT")
           CALL RPKPHS4(LU,CLWTPAL,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -3098,14 +3067,6 @@ c.........End of component fluxes for extra RF radiation calls
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
-
-           IBUF(3) = NC4TO8(" RES")
-           CALL RPKPHS4(LU, RESPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                  OK)
-           IF (.NOT.OK )  THEN
-             IBUFBAD=IBUF(3)
-             GO TO 500
-           ENDIF
 
           IBUF(3) = NC4TO8("PBLT")
           CALL RPKPHS4(LU,PBLTPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -3339,6 +3300,20 @@ C
 
           DO N=1,NTRAC
             CALL NAME2(NAM,'SF',N)
+#if defined(pla)
+            CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+            IF(KK.GE.0) THEN
+              IBUFBAD=LWRK(3)
+              GO TO 500
+            ENDIF
+            BACKSPACE (LU)
+            IF (LWRK(3).NE.NAM) THEN
+              WRITE(6,*) 'RSTARTEH: SF',N,' not in restart file.'
+              WRITE(6,*) 'Setting to zero.'
+              SFRCPAL(:,:,:)=0.
+              GOTO 803
+            ENDIF
+#endif
             IBUF(3)=NAM
             CALL RPKPHS4(LU,SFRCPAL(1,1,N),ILEV,IBUF,LONSL,NLAT,ILAT,
      1                   LEV,LH,GLL,OK)
@@ -3347,6 +3322,7 @@ C
               GO TO 500
             ENDIF
           ENDDO
+  803     CONTINUE
 
           IBUF(3) = NC4TO8(" CCV")
           CALL RPKPHS4(LU,CLCVPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -3570,6 +3546,38 @@ C
           DO N=1,NTRAC
 
              CALL NAME2(NAM,'XS',N)
+#if defined(pla)
+             CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+             IF(KK.GE.0) THEN
+               IBUFBAD=LWRK(3)
+               GO TO 500
+             ENDIF
+             BACKSPACE (LU)
+             IF (LWRK(3).NE.NAM) THEN
+               WRITE(6,*) 'RSTARTEH: XS',N,' not in restart file.'
+               WRITE(6,*) 'Setting to zero.'
+               XSFXPAK(:,:)=0.
+               XSFXPAL(:,:)=0.
+               XTVIPAM(:,:)=0.
+               XTPHPAM(:,:)=0.
+               XTPFPAM(:,:)=0.
+               XTPTPAM(:,:)=0.
+               XWF0PAL(:,:,:)=0.
+               XWFMPAL(:,:,:)=0.
+               WRITE(6,*) 'Resetting tracer mass conservation.'
+               XSRCRAT(:)=1. 
+               XSRCRM1(:)=1.
+               XPP    (:)=0.
+               XP0    (:)=0.
+               XPM    (:)=0.
+               TFICXM (:)=0.
+               XSRC0  (:)=1.
+               XSRCM  (:)=1.
+               XSCL0  (:)=1.
+               XSCLM  (:)=1.
+               GOTO 805
+             ENDIF
+#endif
              IBUF(3)=NAM
              CALL RPKPHS4(LU,XSFXPAK(1,N),   1,IBUF,LONSL,NLAT,ILAT,
      1                    LEV,LH,GLL,OK)
@@ -3642,6 +3650,7 @@ C
              ENDIF
 
       ENDDO
+  805 CONTINUE
 
 #if defined explvol
 C
@@ -3912,7 +3921,105 @@ C
           ENDIF ! IVTAU
 #endif
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
+          CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=LWRK(3)
+            GO TO 500
+          ENDIF
+          BACKSPACE (LU)
+          IF (LWRK(3).NE.NC4TO8("SSLD")) THEN
+              WRITE(6,*) 'RSTARTEH: PLA VARIABLES not in restart file.'
+              WRITE(6,*) 'Setting to zero.'
+              SSLDPAK=0.
+              RESSPAK=0.
+              VESSPAK=0.
+              DSLDPAK=0.
+              REDSPAK=0.
+              VEDSPAK=0.
+              BCLDPAK=0.
+              REBCPAK=0.
+              VEBCPAK=0.
+              OCLDPAK=0.
+              REOCPAK=0.
+              VEOCPAK=0.
+              AMLDPAK=0.
+              REAMPAK=0.
+              VEAMPAK=0.
+              FR1PAK =0.
+              FR2PAK =0.
+              ZCDNPAK=0.
+              BCICPAK=0.
+              OEDNPAK=YNA
+              OERCPAK=YNA
+              OIDNPAK=YNA
+              OIRCPAK=YNA
+              SVVBPAK=0.
+              PSVVPAK=YNA
+              QGVBPAK=0.
+              QDVBPAK=0.
+              OGVBPAK=0.
+              PNVBPAK=0.
+              QNVBPAK=0.
+              ONVBPAK=0.
+              PSVBPAK=0.
+              QSVBPAK=0.
+              OSVBPAK=0.
+              SVMBPAK=0.
+              QGMBPAK=0.
+              QDMBPAK=0.
+              OGMBPAK=0.
+              SVCBPAK=0.
+              QGCBPAK=0.
+              QDCBPAK=0.
+              OGCBPAK=0.
+              PNMBPAK=0.
+              QNMBPAK=0.
+              ONMBPAK=0.
+              PNCBPAK=0.
+              QNCBPAK=0.
+              ONCBPAK=0.
+              PSMBPAK=0.
+              QSMBPAK=0.
+              OSMBPAK=0.
+              PSCBPAK=0.
+              QSCBPAK=0.
+              OSCBPAK=0.
+              DEVBPAK=0.
+              PDEVPAK=YNA
+              DEMBPAK=0.
+              DECBPAK=0.
+              DIVBPAK=0.
+              PDIVPAK=YNA
+              DIMBPAK=0.
+              DICBPAK=0.
+              REVBPAK=YNA
+              PREVPAK=YNA
+              REMBPAK=0.
+              RECBPAK=0.
+              RIVBPAK=YNA
+              PRIVPAK=YNA
+              RIMBPAK=0.
+              RICBPAK=0.
+#if defined radforce
+              SULIPAK=0.
+              RSUIPAK=0.
+              VSUIPAK=0.
+              F1SUPAK=0.
+              F2SUPAK=0.
+              BCLIPAK=0.
+              RBCIPAK=0.
+              VBCIPAK=0.
+              F1BCPAK=0.
+              F2BCPAK=0.
+              OCLIPAK=0.
+              ROCIPAK=0.
+              VOCIPAK=0.
+              F1OCPAK=0.
+              F2OCPAK=0. 
+#endif
+              GOTO 701
+          END IF
           IBUF(3) = NC4TO8("SSLD")
           CALL RPKPHS4(LU,SSLDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
@@ -4580,6 +4687,129 @@ C
               GO TO 500
             ENDIF
           ENDDO
+#if defined radforce
+          IBUF(3) = NC4TO8("SULI")
+          CALL RPKPHS4(LU,SULIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("RSUI")
+          CALL RPKPHS4(LU,RSUIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("VSUI")
+          CALL RPKPHS4(LU,VSUIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("F1SU")
+          CALL RPKPHS4(LU,F1SUPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("F2SU")
+          CALL RPKPHS4(LU,F2SUPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("BCLI")
+          CALL RPKPHS4(LU,BCLIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("RBCI")
+          CALL RPKPHS4(LU,RBCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("VBCI")
+          CALL RPKPHS4(LU,VBCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("F1BC")
+          CALL RPKPHS4(LU,F1BCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("F2BC")
+          CALL RPKPHS4(LU,F2BCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("OCLI")
+          CALL RPKPHS4(LU,OCLIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("ROCI")
+          CALL RPKPHS4(LU,ROCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("VOCI")
+          CALL RPKPHS4(LU,VOCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("F1OC")
+          CALL RPKPHS4(LU,F1OCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("F2OC")
+          CALL RPKPHS4(LU,F2OCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+#endif
+
+  701     CONTINUE
 #endif
 #if defined agcm_river_routing
 
@@ -4625,6 +4855,61 @@ C                         ========================
 C                         **** END OF THE JOB ****
 C                         ========================
 C                         ========================
+C
+C         * FOR SPECIFIED_CO2 RUNS, STORE EQUIVILENT OF CO2_PPM INTO
+C         * TRAC/TRACM OF CO2 TRACER, AND CONSISTENTLY STORE VERTICALLY-INTEGRATED
+C         * VALUE INTO XPP/XP0/XPM. THIS WILL PERMIT SMOOTH INITIATION OF RELAXED
+C         * OR FREE-CO2 SIMULATIONS FROM SPECIFIED-CO2 RUNS WITHOUT HAVING TO
+C         * RESORT TO ANY "DEKES".
+C
+#if defined specified_co2
+          RMCO2  =  CO2_PPM * 1.5188126
+          XPPCON =  CO2_PPM * 1.5188126 * 1.E+4  ! 1.E4 = (DP/G) = 1000HPA/G = 1.E5/10
+          PRINT *, '0IN RSTARTH, XPPCON = ',XPPCON
+
+          DO NA=1,NTRACA
+            N=INDXA(NA)  
+            IF(N.EQ.ICO2)                                           THEN
+              XPP(N)     = XPPCON
+              XP0(N)     = XPPCON
+              XPM(N)     = XPPCON
+              XSRCRAT(N) = 1.
+              XSRCRM1(N) = 1.
+              IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+     1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
+                IF(MYNODE.EQ.0) THEN
+                  REAL_ZERO = SQRT(2.) * RMCO2
+                  REAL_REST = 0.
+                ELSE
+                  REAL_ZERO = 0.
+                  REAL_REST = 0.
+                ENDIF
+              ELSE
+                PINV  = 1./XPOW(N)
+                XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
+                IF(MYNODE.EQ.0) THEN
+                  REAL_ZERO = SQRT(2.) * XXREF
+                  REAL_REST = XMIN(N)
+                ELSE
+                  REAL_ZERO = XMIN(N)
+                  REAL_REST = XMIN(N)
+                ENDIF
+              ENDIF
+C
+              DO L=1,ILEV
+                DO I=1,LA
+                  TRAC (I,L,NA) = CMPLX(REAL_REST,0.)
+                  TRACM(I,L,NA) = CMPLX(REAL_REST,0.)
+                ENDDO
+                IF(MYNODE.EQ.0)                                    THEN
+                  TRAC (1,L,NA) = CMPLX(REAL_ZERO,0.)
+                  TRACM(1,L,NA) = CMPLX(REAL_ZERO,0.)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO 
+#endif
+C
           IF(MYNODE.EQ.0)                                    THEN
 C         *************************************************************
 C         * WRITE-OUT CONSTANTS (READ BY INGCM_) **********************
@@ -4804,53 +5089,103 @@ C
      1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                IBUF,IP0F,IPIOS,OK)
 
-$CSP$     IF(NTRACA.GT.0)                                        THEN
-$CSP$      DO NA=1,NTRACA
-$CSP$        N=INDXA(NA)  
-$CSP$        CALL NAME2(NAM,'X0',N)
-$CSP$        IBUF(3)=NAM
-$CSP$        DO L=1,ILEV
-$CSP$          IBUF(4)=LH(L)
-$CSP$          CALL PUTSPNR(LU,TRAC(1,L,NA),LA,
-$CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-$CSP$2                     IBUF,IP0F,IPIOS,OK)
-$CSP$        ENDDO
-$CSP$      ENDDO
+#if defined(pla)
+          IF(NTRACA.GT.0)                                        THEN
+           DO NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'X0',N)
+             IBUF(3)=NAM
+             DO L=1,ILEV
+               IBUF(4)=LH(L)
+               CALL PUTSPNR(LU,TRAC(1,L,NA),LA,
+     1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                     IBUF,IP0F,IPIOS,OK)
+             ENDDO
+           ENDDO
 
-$CSP$      DO NA=1,NTRACA
-$CSP$        N=INDXA(NA)  
-$CSP$        CALL NAME2(NAM,'XM',N)
-$CSP$        IBUF(3)=NAM
-$CSP$        DO L=1,ILEV
-$CSP$          IBUF(4)=LH(L)
-$CSP$          CALL PUTSPNR(LU,TRACM(1,L,NA),LA,
-$CSP$1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-$CSP$2                     IBUF,IP0F,IPIOS,OK)
-$CSP$        ENDDO
-$CSP$      ENDDO
-$CSP$     ENDIF 
+           DO NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'XM',N)
+             IBUF(3)=NAM
+             DO L=1,ILEV
+               IBUF(4)=LH(L)
+               CALL PUTSPNR(LU,TRACM(1,L,NA),LA,
+     1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                     IBUF,IP0F,IPIOS,OK)
+             ENDDO
+           ENDDO
+          ENDIF 
 C
-$CSN$     IF(NTRACN.GT.0)                                       THEN   
-$CSN$      CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
+          IF(NTRACN.GT.0)                                       THEN   
+           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'X0',N)    
-$CSN$       IBUF(3)=NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL WPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
-$CSN$1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
-$CSN$      ENDDO
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'X0',N)    
+            IBUF(3)=NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL WPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
+     1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
+           ENDDO
 C
-$CSN$      DO NN=1,NTRACN
-$CSN$       N=INDXNA(NN)
-$CSN$       CALL NAME2(NAM,'XM',N)      
-$CSN$       IBUF(3)=NAM
-$CSN$       NALEV=ITRLVF(N)-ITRLVS(N)+1
-$CSN$       CALL WPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
-$CSN$1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
-$CSN$      ENDDO
-$CSN$     ENDIF 
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'XM',N)      
+            IBUF(3)=NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL WPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
+     1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
+           ENDDO
+          ENDIF 
+#else
+          IF(NTRACA.GT.0)                                        THEN
+           DO NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'X0',N)
+             IBUF(3)=NAM
+             DO L=1,ILEV
+               IBUF(4)=LH(L)
+               CALL PUTSPNR(LU,TRAC(1,L,NA),LA,
+     1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                     IBUF,IP0F,IPIOS,OK)
+             ENDDO
+           ENDDO
+
+           DO NA=1,NTRACA
+             N=INDXA(NA)  
+             CALL NAME2(NAM,'XM',N)
+             IBUF(3)=NAM
+             DO L=1,ILEV
+               IBUF(4)=LH(L)
+               CALL PUTSPNR(LU,TRACM(1,L,NA),LA,
+     1                     LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2                     IBUF,IP0F,IPIOS,OK)
+             ENDDO
+           ENDDO
+          ENDIF 
+C
+          IF(NTRACN.GT.0)                                       THEN   
+           CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,0,0)
+C
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'X0',N)    
+            IBUF(3)=NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL WPKPHS4(LU,TNAP(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
+     1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
+           ENDDO
+C
+           DO NN=1,NTRACN
+            N=INDXNA(NN)
+            CALL NAME2(NAM,'XM',N)      
+            IBUF(3)=NAM
+            NALEV=ITRLVF(N)-ITRLVS(N)+1
+            CALL WPKPHS4(LU,TNAM(1,ITRLVS(N),NN),NALEV,IBUF,LONSL,
+     1                   NLAT,ILAT,ILEV,NALEV+1,LH(ITRLVS(N)))
+           ENDDO
+          ENDIF 
+#endif
 
 C         *************************************************************
 C         * WRITE THE PACKED PHYSICS **********************************
@@ -5114,9 +5449,6 @@ C         *************************************************************
           CALL WPKPHS4(LU,LZSNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 #endif
 
-          IBUF(3) = NC4TO8("MASK")
-          CALL WPKPHS4(LU,MASKPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" SNO")
           CALL WPKPHS4(LU, SNOPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5198,9 +5530,6 @@ C         *************************************************************
           IBUF(3) = NC4TO8("CLDA")
           CALL WPKPHS4(LU,CLDAPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("  GC")
-          CALL WPKPHS4(LU,  GCPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" TFX")
           CALL WPKPHS4(LU, TFXPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5270,61 +5599,6 @@ C         *************************************************************
           IBUF(3) = NC4TO8("EHEV")
           CALL WPKPHS4(LU,EHEVPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-#ifndef transient_aerosol_emissions
-          IBUF(3) = NC4TO8("EBWA")
-          CALL WPKPHS4(LU,EBWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("BWAL")
-          CALL WPKPHS4(LU,EBWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("EOWA")
-          CALL WPKPHS4(LU,EOWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("OWAL")
-          CALL WPKPHS4(LU,EOWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("ESWA")
-          CALL WPKPHS4(LU,ESWAPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("SWAL")
-          CALL WPKPHS4(LU,ESWAPAL,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LF)
-
-          IBUF(3) = NC4TO8("EBBT")
-          CALL WPKPHS4(LU,EBBTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("EOBT")
-          CALL WPKPHS4(LU,EOBTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("EBFT")
-          CALL WPKPHS4(LU,EBFTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("EOFT")
-          CALL WPKPHS4(LU,EOFTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESDT")
-          CALL WPKPHS4(LU,ESDTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESIT")
-          CALL WPKPHS4(LU,ESITPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESST")
-          CALL WPKPHS4(LU,ESSTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESOT")
-          CALL WPKPHS4(LU,ESOTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESPT")
-          CALL WPKPHS4(LU,ESPTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("ESRT")
-          CALL WPKPHS4(LU,ESRTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-#endif
 #if defined transient_aerosol_emissions
           IBUF(3) = NC4TO8("EWAL")
           CALL WPKPHS4(LU,FBBCPAK,LEVWF,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
@@ -5487,9 +5761,7 @@ C         *************************************************************
      1                 LH)
 #endif
 #endif
-#if defined (pla)
-#if defined (pfrc)
-
+#if (defined(pla) && defined(pfrc))
           IBUF(3) = NC4TO8("BCDK")
           CALL WPKPHS4(LU,BCDPFPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
      1                 LH)
@@ -5649,8 +5921,6 @@ C         *************************************************************
           IBUF(3) = NC4TO8("BCIL")
           CALL WPKPHS4(LU,BCICFPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
      1                 LH)
-
-#endif
 #endif
 
 #if defined radforce
@@ -5838,12 +6108,6 @@ c...........surface values of radiative fluxes
           IBUF(3) = NC4TO8("SO4C")
           CALL WPKPHS4(LU,SO4CPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("TBND")
-          CALL WPKPHS4(LU,TBNDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("TBNL")
-          CALL WPKPHS4(LU,TBNDPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" OHL")
           CALL WPKPHS4(LU,  OHPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5880,17 +6144,11 @@ c...........surface values of radiative fluxes
           IBUF(3) = NC4TO8("  GT")
           CALL WPKPHS4(LU,  GTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("GTMD")
-          CALL WPKPHS4(LU,  GTPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8(" GTA")
           CALL WPKPHS4(LU, GTAPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8(" SIC")
           CALL WPKPHS4(LU, SICPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SICD")
-          CALL WPKPHS4(LU, SICPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8(" FSO")
           CALL WPKPHS4(LU, FSOPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
@@ -5967,18 +6225,6 @@ c...........surface values of radiative fluxes
           IBUF(3) = NC4TO8("SICN")
           CALL WPKPHS4(LU,SICNPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-          IBUF(3) = NC4TO8("SCNL")
-          CALL WPKPHS4(LU,SICNPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8(" GTM")
-          CALL WPKPHS4(LU,  GTPAM,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SICM")
-          CALL WPKPHS4(LU, SICPAM,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SCNM")
-          CALL WPKPHS4(LU,SICNPAM,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8("CLWT")
           CALL WPKPHS4(LU,CLWTPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -6008,9 +6254,6 @@ c...........surface values of radiative fluxes
 
           IBUF(3) = NC4TO8("PHIS")
           CALL WPKPHS4(LU,PHISPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8(" RES")
-          CALL WPKPHS4(LU, RESPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("PBLT")
           CALL WPKPHS4(LU,PBLTPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
@@ -6357,7 +6600,7 @@ C
 
 #endif
 
-#if defined (pla)
+#if (defined(pla) && defined(pam))
           IBUF(3) = NC4TO8("SSLD")
           CALL WPKPHS4(LU,SSLDPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -6688,6 +6931,52 @@ C
             CALL WPKPHS4(LU,RICBPAK(1,1,IND),ILEV,IBUF,LONSL,NLAT,ILAT,
      1                                                     ILEV,LEV,LH)
           ENDDO
+#if defined radforce
+          IBUF(3) = NC4TO8("SULI")
+          CALL WPKPHS4(LU,SULIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("RSUI")
+          CALL WPKPHS4(LU,RSUIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("VSUI")
+          CALL WPKPHS4(LU,VSUIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("F1SU")
+          CALL WPKPHS4(LU,F1SUPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("F2SU")
+          CALL WPKPHS4(LU,F2SUPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("BCLI")
+          CALL WPKPHS4(LU,BCLIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("RBCI")
+          CALL WPKPHS4(LU,RBCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("VBCI")
+          CALL WPKPHS4(LU,VBCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("F1BC")
+          CALL WPKPHS4(LU,F1BCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("F2BC")
+          CALL WPKPHS4(LU,F2BCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("OCLI")
+          CALL WPKPHS4(LU,OCLIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("ROCI")
+          CALL WPKPHS4(LU,ROCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("VOCI")
+          CALL WPKPHS4(LU,VOCIPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("F1OC")
+          CALL WPKPHS4(LU,F1OCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("F2OC")
+          CALL WPKPHS4(LU,F2OCPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+#endif
 #endif
 #if defined agcm_river_routing
 C

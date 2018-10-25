@@ -1,6 +1,7 @@
 %DECK MSIZES
       MODULE MSIZES
 C=======================================================================
+C     * Aug 14,2018 - M. Lazare. - Remove unused IFLM. 
 C     * NOV 1,2017  - J. COLE.   - ADD VARIABLES TO HANDLE ZONAL FIELDS
 C     * APR 18,2015 - F. MAJAESS.- ADD "NTLKD" DEFINITION TO BETTER
 C     *                            HANDLE NO LAKE TILES IN TRINFO10
@@ -33,11 +34,6 @@ C
       INTEGER, PARAMETER :: NTWT=$NTWT$
       INTEGER, PARAMETER :: IM = NTLD+NTLK+NTWT
       INTEGER, PARAMETER :: NTLKD = MAX(NTLK,1) 
-C
-C     * integer switch to control using fractional land mask
-C     * (IFLM=1) or not (IFLM=0).
-C
-      INTEGER, PARAMETER :: IFLM=$IFLM$
 
 C.....Physical dimension sizes
 

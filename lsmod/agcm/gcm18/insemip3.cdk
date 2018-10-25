@@ -1,5 +1,7 @@
 %COMDECK INSEMIP3
+#if ((defined(pla) && defined(pam)) || !defined(pla))
 C
+C     * JUL 30, 2018 - M.LAZARE.     Remove non-transient cpp if blocks.
 C     * Aug 10, 2017 - M.Lazare.     No MASKROW passed in call to XTEMISS10.
 C     * Aug 07, 2017 - M.Lazare.     Initial GIT version.
 C     * FEB 12, 2015 - K.VONSALZEN/  New version for gcm18:
@@ -72,15 +74,6 @@ C
 C
 C     * ANTHROPOGENIC AND ANTHROPOGENICALLY INFLUENCED EMISSIONS.
 C
-#ifndef transient_aerosol_emissions
-      CALL XTEAERO4(XEMIS,PRESSG,DSHJ,ZF,
-     1              EBBTROW,EOBTROW,EBFTROW,EOFTROW,ESPTROW,
-     2              ESITROW,ESDTROW,ESSTROW,ESOTROW,ESRTROW,
-     3              IPAM,DOCEM1,DBCEM1,DOCEM2,DBCEM2,DSUEM2,DSUEM3,
-     4              PSUEF2,PSUEF3,
-     5              IOCO,IOCY,IBCO,IBCY,ISO2,
-     6              ILG,IL1,IL2,ILEV,LEV,NTRAC,DTADV)
-#endif
 #if defined emists
 #ifndef pla
       CALL XTTEMI2(XEMIS,X2DEMISA,X2DEMISS,X2DEMISK,X2DEMISF,
@@ -99,21 +92,6 @@ C
 #endif
 #endif
 C
-C     * OPEN VEGETATION BURNING EMISSIONS (FOR HISTORIC AND 
-C     * CLIMATOLOGICAL CONDITIONS).
-C
-#ifndef transient_aerosol_emissions
-#ifndef pla
-      CALL XTEWF5(XEMIS,EBWAROW,EOWAROW,ESWAROW,DSHJ,PRESSG,ZF,
-     1            LEVWF,NTRAC,DTADV,ILEV,LEV,IL1,IL2,ILG,
-     2            IOCO,IOCY,IBCO,IBCY,IDMS,ISO2)
-#else
-      CALL XTEWFP(XEMIS,EBWAROW,EOWAROW,ESWAROW,DSHJ,PRESSG,ZF,
-     1            DOCEM1,DBCEM1,DSUEM1,PSUEF1,
-     2            LEVWF,NTRAC,DTADV,ILEV,IL1,IL2,ILG,ISO2)
-#endif
-#endif
-C
 C     * ADJUST TRACER MIXING RATIOS TO ACCOUNT FOR EMISSIONS.
 C
       XROW(IL1:IL2,2:LEV,:)=XROW(IL1:IL2,2:LEV,:)
@@ -121,29 +99,6 @@ C
 C
 C     * DIAGNOSE EMISSIONS.
 C
-#if defined xtrachem
-#ifndef transient_aerosol_emissions
-        POM2OC=1./1.4
-        SO22S=32.064/64.059
-        ESFSROW(IL1:IL2)=ESFSROW(IL1:IL2)
-     1              +(ESDTROW(IL1:IL2)+ESSTROW(IL1:IL2)
-     2              + ESOTROW(IL1:IL2)+ESRTROW(IL1:IL2))*SO22S*SAVERAD
-        ESTSROW(IL1:IL2)=ESTSROW(IL1:IL2)
-     1              +(ESPTROW(IL1:IL2)+ESITROW(IL1:IL2))*SO22S*SAVERAD
-        ESFBROW(IL1:IL2)=ESFBROW(IL1:IL2)
-     1              +(EBBTROW(IL1:IL2)+EBFTROW(IL1:IL2))*SAVERAD
-        ESFOROW(IL1:IL2)=ESFOROW(IL1:IL2)
-     1              +(EOBTROW(IL1:IL2)+EOFTROW(IL1:IL2))*POM2OC*SAVERAD
-        DO K=1,LEVWF
-          EFISROW(IL1:IL2)=EFISROW(IL1:IL2)
-     1                               +ESWAROW(IL1:IL2,K)*SO22S*SAVERAD
-          EFIBROW(IL1:IL2)=EFIBROW(IL1:IL2)
-     1                               +EBWAROW(IL1:IL2,K)*SAVERAD
-          EFIOROW(IL1:IL2)=EFIOROW(IL1:IL2)
-     1                               +EOWAROW(IL1:IL2,K)*POM2OC*SAVERAD
-        ENDDO
-#endif
-#endif
 #if defined xtrachem
 #if defined emists
         EAISROW(IL1:IL2)=EAISROW(IL1:IL2)+SAIRROW(IL1:IL2)*SAVERAD
@@ -158,5 +113,6 @@ C
         ESFOROW(IL1:IL2)=ESFOROW(IL1:IL2)+OSFCROW(IL1:IL2)*SAVERAD
         ESTOROW(IL1:IL2)=ESTOROW(IL1:IL2)+OSTKROW(IL1:IL2)*SAVERAD
         EFIOROW(IL1:IL2)=EFIOROW(IL1:IL2)+OFIRROW(IL1:IL2)*SAVERAD
+#endif
 #endif
 #endif

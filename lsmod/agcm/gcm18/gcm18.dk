@@ -1,13 +1,13 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
-C                                   parameters from namelist relax_parm in PHYS_PARM.
 C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
 C     *                             32-bit removed, since overwritten anyway. Tested to
 C     *                             be bit-for-bit.
 C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN 
 C     *                             instead of GTPAL.
+C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
+C                                   parameters from namelist relax_parm in PHYS_PARM.
 C     * Sep 13/2018 - M.Lazare.     - Remove "LOGICAL OK" from "relax" code since already
 C     *                               define elsewhere.
 C     *                             - Revert back to using GTPAL for SST passed from coupler
@@ -580,8 +580,10 @@ C
       COMPLEX    TRACMB(RL,NTRACA)
       COMPLEX    PSMB  (LA)
       COMPLEX    HOSKF(LA),unitf(la)
-      complex truncf(LA),tfwrk(LATOTAL)
 #if defined (relax)
+      complex truncf_p(LA),truncf_c(LA),
+     1        truncf_t(LA),truncf_es(LA),
+     2        truncf_ps(LA),tfwrk(LATOTAL)
 C
 C     * reanalysis data.
 C

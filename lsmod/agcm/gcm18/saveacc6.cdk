@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Oct 31/2018 - S.Kharin.   - Save tiled instantenous fields every ISBEG.
 C     * Aug 14/2018 - M.Lazare.   - Remove GTPAL.
 C     * Aug 14/2018 - M.Lazare.   - Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
@@ -187,6 +188,42 @@ C
            CALL PUTGGB3(FAREPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                  NC4TO8("FARE"),M,GLL,WRKS)
          ENDDO
+C
+C        * SAVE TILED INSTANTENEOUS FIELDS ON FILE NUPR EVERY ISBEG STEPS.
+C
+         K = KOUNT
+         DO M=1,IM
+           CALL PUTGGB3(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" GTT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(SNOPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("SNOT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(ANPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" ANT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(FNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" FNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(TNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8(" TNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(RHONPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("RHNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(BCSNPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("BCNT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(REFPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                  NC4TO8("REFT"),M,GLL,WRKS)
+         ENDDO
       ENDIF
       IF (LSGG) THEN
 C
@@ -335,43 +372,6 @@ C
           ENDDO
 #endif
 #endif
-C
-C        * SAVE TILED INSTANTENEOUS FIELDS ON FILE NUPR EVERY ISGG STEPS.
-C
-         K = KOUNT
-         DO M=1,IM
-           CALL PUTGGB3(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" GTT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(SNOPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("SNOT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(ANPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" ANT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(FNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" FNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(TNPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8(" TNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(RHONPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("RHNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(BCSNPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("BCNT"),M,GLL,WRKS)
-         ENDDO
-         DO M=1,IM
-           CALL PUTGGB3(REFPAT (1,M),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                  NC4TO8("REFT"),M,GLL,WRKS)
-         ENDDO
-
       ENDIF
 
 C     * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISHF STEPS.

@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Aug 14/2018 - M.Lazare.   - Remove GTPAL.
 C     * Aug 14/2018 - M.Lazare.   - Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
@@ -2618,6 +2619,64 @@ C
         ENDDO
       ENDIF
 
+#if defined rad_flux_profs
+C     * SAVE LW/SW ALL-SKY/CLEAR-SKY UP/DOWN RADIATIVE FLUXES AT EVERY MODEL
+C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
+      IF (LSRAD) THEN
+       K = KOUNT
+
+        DO L=1,ILEV+2
+
+          !--- Upward all-sky shortwave flux
+          CALL PUTGGB3(FSAUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSAU"),LR(L),GLL,WRKS)
+          !--- Downward all-sky shortwave flux
+          CALL PUTGGB3(FSADPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSAD"),LR(L),GLL,WRKS)
+          !--- Upward all-sky longwave flux
+          CALL PUTGGB3(FLAUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLAU"),LR(L),GLL,WRKS)
+          !--- Downward all-sky longwave flux
+          CALL PUTGGB3(FLADPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLAD"),LR(L),GLL,WRKS)
+
+
+          !--- Upward clear-sky shortwave flux
+          CALL PUTGGB3(FSCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSCU"),LR(L),GLL,WRKS)
+          !--- Downward clear-sky shortwave flux
+          CALL PUTGGB3(FSCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSCD"),LR(L),GLL,WRKS)
+          !--- Upward clear-sky longwave flux
+          CALL PUTGGB3(FLCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLCU"),LR(L),GLL,WRKS)
+          !--- Downward clear-sky longwave flux
+          CALL PUTGGB3(FLCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLCD"),LR(L),GLL,WRKS)
+
+       END DO ! L
+
+       FSAUPAK(:,:) = 0.0
+       FSADPAK(:,:) = 0.0
+       FLAUPAK(:,:) = 0.0
+       FLADPAK(:,:) = 0.0
+       FSCUPAK(:,:) = 0.0
+       FSCDPAK(:,:) = 0.0
+       FLCUPAK(:,:) = 0.0
+       FLCDPAK(:,:) = 0.0
+
+       FSAUPAL(:,:) = 0.0
+       FSADPAL(:,:) = 0.0
+       FLAUPAL(:,:) = 0.0
+       FLADPAL(:,:) = 0.0
+       FSCUPAL(:,:) = 0.0
+       FSCDPAL(:,:) = 0.0
+       FLCUPAL(:,:) = 0.0
+       FLCDPAL(:,:) = 0.0
+
+      ENDIF ! LSRAD
+#endif
+
 #if defined radforce
 C
 C     * SAVE LW/SW ALL-SKY/CLEAR-SKY RADIATIVE FLUXES AT EVERY MODEL
@@ -2625,27 +2684,12 @@ C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
 
       IF (LSRAD) THEN
         K = KOUNT
-        DO L=1,ILEV+2
-          !--- Net clear sky shortwave flux
-          CALL PUTGGB3(CSNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("CSNF"),LR(L),GLL,WRKS)
-          !--- Net all sky shortwave flux
-          CALL PUTGGB3(ASNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("ASNF"),LR(L),GLL,WRKS)
-          !--- Net clear sky longwave flux
-          CALL PUTGGB3(CLNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("CLNF"),LR(L),GLL,WRKS)
-          !--- Net all sky longwave flux
-          CALL PUTGGB3(ALNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("ALNF"),LR(L),GLL,WRKS)
-        ENDDO
+
 C
-C.......Save perturbation temperature and fluxes from the extra radiation calls
+C.......Save perturbation temperature and fluxes from the diagnostics radiation calls
 C
         DO NRF=1,NRFP
 
-          !--- with older versions of the xlf compiler this internal write
-          !--- caused some problems. v9.. and higher should be ok.
           WRITE(RFP_ID,'(I2.2)')NRF
 
 c.........T_* - T_o at all model levels
@@ -2657,69 +2701,73 @@ c.........T_* - T_o at all model levels
           ENDDO
 
 c.........evaluate perturbation fluxes at all model levels
-          !--- perturbation flux is defined as F_* - F_o (+ve down) where
-          !--- F_* is the net flux from a secondary call to radiation and
-          !--- F_o is the net flux from the control (first radiation call)
-          !--- sw defined as +ve down => S = S_* - S_o
-          IF (.NOT.(TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRF')) THEN
-            CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - CSNFPAK  (:,1:ILEV+2)
-            ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - ASNFPAK  (:,1:ILEV+2)
-            !--- lw defined as +ve up => L = L_o - L_*
-            CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK  (:,1:ILEV+2)
-     &                               - CLNFPAK_R(:,1:ILEV+2,NRF)
-            ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK  (:,1:ILEV+2)
-     &                               - ALNFPAK_R(:,1:ILEV+2,NRF)
-          ELSE
-            CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - CSNFPAK_R(:,1:ILEV+2,2)
-            ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - ASNFPAK_R(:,1:ILEV+2,2)
-            !--- lw defined as +ve up => L = L_o - L_*
-            CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK_R(:,1:ILEV+2,2)
-     &                               - CLNFPAK_R(:,1:ILEV+2,NRF)
-            ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK_R(:,1:ILEV+2,2)
-     &                               - ALNFPAK_R(:,1:ILEV+2,NRF)
-	  ENDIF
+
+
+          FSAUPAK_R(:,1:ILEV+2,NRF)= FSAUPAK_R(:,1:ILEV+2,NRF)
+     &                             - FSAUPAK  (:,1:ILEV+2)         
+          FSADPAK_R(:,1:ILEV+2,NRF)= FSADPAK_R(:,1:ILEV+2,NRF)
+     &                             - FSADPAK  (:,1:ILEV+2)
+          FLAUPAK_R(:,1:ILEV+2,NRF)= FLAUPAK_R(:,1:ILEV+2,NRF)
+     &                             - FLAUPAK  (:,1:ILEV+2)         
+          FLADPAK_R(:,1:ILEV+2,NRF)= FLADPAK_R(:,1:ILEV+2,NRF)
+     &                             - FLADPAK  (:,1:ILEV+2)
+
+          FSCUPAK_R(:,1:ILEV+2,NRF)= FSCUPAK_R(:,1:ILEV+2,NRF)
+     &                             - FSCUPAK  (:,1:ILEV+2)         
+          FSCDPAK_R(:,1:ILEV+2,NRF)= FSCDPAK_R(:,1:ILEV+2,NRF)
+     &                             - FSCDPAK  (:,1:ILEV+2)
+          FLCUPAK_R(:,1:ILEV+2,NRF)= FLCUPAK_R(:,1:ILEV+2,NRF)
+     &                             - FLCUPAK  (:,1:ILEV+2)         
+          FLCDPAK_R(:,1:ILEV+2,NRF)= FLCDPAK_R(:,1:ILEV+2,NRF)
+     &                             - FLCDPAK  (:,1:ILEV+2)
+
           DO L=1,ILEV+2
-            !--- Net clear sky shortwave flux
-            RFNAME="CS"//RFP_ID(1:2)
-            CALL PUTGGB3(CSNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+            !--- Upward all-sky shortwave flux
+            RFNAME="SAU"//RFP_ID2(1:1)
+            CALL PUTGGB3(FSAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- Net all sky shortwave flux
-            RFNAME="AS"//RFP_ID(1:2)
-            CALL PUTGGB3(ASNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+            !--- Downward all-sky shortwave flux
+            RFNAME="SAD"//RFP_ID2(1:1)
+            CALL PUTGGB3(FSADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- Net clear sky longwave flux
-            RFNAME="CL"//RFP_ID(1:2)
-            CALL PUTGGB3(CLNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+            !--- Upward all-sky longwave flux
+            RFNAME="LAU"//RFP_ID2(1:1)
+            CALL PUTGGB3(FLAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- Net all sky longwave flux
-            RFNAME="AL"//RFP_ID(1:2)
-            CALL PUTGGB3(ALNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+            !--- Downward all-sky longwave flux
+            RFNAME="LAD"//RFP_ID2(1:1)
+            CALL PUTGGB3(FLADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- determine total radiative forcing as sw+lw forcing
-            !--- R = (S_* - S_o) + (L_* - L_o)
-            !--- NOTE: overwrite current row in ASNFPAK_R
-            ASNFPAK_R(:,L,NRF) = ASNFPAK_R(:,L,NRF)
-     &                         + ALNFPAK_R(:,L,NRF)
-            RFNAME="RF"//RFP_ID(1:2)
-            CALL PUTGGB3(ASNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+
+            !--- Upward clear-sky shortwave flux
+            RFNAME="SCU"//RFP_ID2(1:1)
+            CALL PUTGGB3(FSCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-          ENDDO
-        ENDDO
-        CSNFPAK(:,:) = 0.0
-        ASNFPAK(:,:) = 0.0
-        CLNFPAK(:,:) = 0.0
-        ALNFPAK(:,:) = 0.0
-C
+            !--- Downward clear-sky shortwave flux
+            RFNAME="SCD"//RFP_ID2(1:1)
+            CALL PUTGGB3(FSCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- Upward clear-sky longwave flux
+            RFNAME="LCU"//RFP_ID2(1:1)
+            CALL PUTGGB3(FLCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+            !--- Downward clear-sky longwave flux
+            RFNAME="LCD"//RFP_ID2(1:1)
+            CALL PUTGGB3(FLCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+         END DO
+
          RDTPAM_R(:,:,:) = RDTPAK_R(:,:,:)
          RDTPAK_R(:,:,:) = 0.0
-        CSNFPAK_R(:,:,:) = 0.0
-        ASNFPAK_R(:,:,:) = 0.0
-        CLNFPAK_R(:,:,:) = 0.0
-        ALNFPAK_R(:,:,:) = 0.0
+         FSAUPAK_R(:,:,:) = 0.0
+         FSADPAK_R(:,:,:) = 0.0
+         FLAUPAK_R(:,:,:) = 0.0
+         FLADPAK_R(:,:,:) = 0.0
+         FSCUPAK_R(:,:,:) = 0.0
+         FSCDPAK_R(:,:,:) = 0.0
+         FLCUPAK_R(:,:,:) = 0.0
+         FLCDPAK_R(:,:,:) = 0.0
+
       ENDIF
 #endif
 #if defined tprhs

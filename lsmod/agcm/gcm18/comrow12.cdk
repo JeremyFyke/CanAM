@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
 C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
@@ -954,24 +955,49 @@ C
       COMMON /ROW/ SUZ0ROL(ILG)
       COMMON /ROW/ PDSFROW(ILG)
       COMMON /ROW/ PDSFROL(ILG)
+
+#ifdef rad_flux_profs
+! Note that for vertical profiles
+! Level 1 is the top of atmosphere
+! Level 2 is the top of the model
+! Level ILEV+2 is the surface
+      COMMON /ROW/ FSAUROW (ILG,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROW (ILG,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROW (ILG,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROW (ILG,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROW (ILG,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROW (ILG,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROW (ILG,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROW (ILG,ILEV+2) ! Downward clear-sky longwave flux profile
+#endif
+      COMMON /ROW/ FSAUROL (ILG,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROL (ILG,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROL (ILG,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROL (ILG,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROL (ILG,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROL (ILG,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROL (ILG,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROL (ILG,ILEV+2) ! Downward clear-sky longwave flux profile
+
 #if defined radforce
-      COMMON /ROW/ ASNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ CSNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ ALNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ CLNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ ASNFROL  (ILG,ILEV+2)
-      COMMON /ROW/ CSNFROL  (ILG,ILEV+2)
-      COMMON /ROW/ ALNFROL  (ILG,ILEV+2)
-      COMMON /ROW/ CLNFROL  (ILG,ILEV+2)
+
+      COMMON /ROW/ FSAUROW_R (ILG,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROW_R (ILG,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROW_R (ILG,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROW_R (ILG,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROW_R (ILG,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROW_R (ILG,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROW_R (ILG,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROW_R (ILG,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
+      COMMON /ROW/ FSAUROL_R (ILG,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROL_R (ILG,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROL_R (ILG,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROL_R (ILG,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROL_R (ILG,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROL_R (ILG,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROL_R (ILG,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROL_R (ILG,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
 C
-      COMMON /ROW/ ASNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CSNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ ALNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CLNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ ASNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CSNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ ALNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CLNFROL_R(ILG,ILEV+2,NRFP)
       COMMON /ROW/ RDTROW_R (ILG,ILEV,NRFP)
       COMMON /ROW/ RDTROL_R (ILG,ILEV,NRFP)
       COMMON /ROW/ RDTROM_R (ILG,ILEV,NRFP)

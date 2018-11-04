@@ -2000,9 +2000,9 @@ C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISSION FROM AIRCRAFT.
 C
       CALL AIRLAB(LAIR,LEVAIR)
 C
-#if defined radforce
+#if defined rad_flux_profs
 C     * CALL ROUTINE TO GET LEVEL VALUES FOR SAVING RADIATIVE
-C     * FORCING DIAGNOSTIC ARRAYS.
+C     * FORCING DIAGNOSTIC FLUX ARRAYS.
 C
       CALL RADFLAB(LR,LEVRF,PTOIT,LH,ILEV)
 #endif
@@ -2871,7 +2871,7 @@ C
 #endif
       CALL RSTARTH(
      1       +1,   NUSP, 
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
@@ -5507,7 +5507,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
      1       -1,   NUSP, 
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 

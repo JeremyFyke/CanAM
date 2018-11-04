@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
 C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
@@ -977,24 +978,49 @@ C     Additional CTEM related CMIP6 output
       COMMON /PAK/ VGFRPAK(IP0J)
       COMMON /PAK/ SMFRPAK(IP0J)
 #endif
+
+#if defined rad_flux_profs
+! Note that for vertical profiles
+! Level 1 is the top of atmosphere
+! Level 2 is the top of the model
+! Level ILEV+2 is the surface
+      COMMON /PAK/ FSAUPAK (IP0J,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAK (IP0J,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAK (IP0J,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAK (IP0J,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAK (IP0J,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAK (IP0J,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAK (IP0J,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAK (IP0J,ILEV+2) ! Downward clear-sky longwave flux profile
+#endif
+      COMMON /PAK/ FSAUPAL (IP0J,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAL (IP0J,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAL (IP0J,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAL (IP0J,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAL (IP0J,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAL (IP0J,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAL (IP0J,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAL (IP0J,ILEV+2) ! Downward clear-sky longwave flux profile
+
 #if defined radforce
-      COMMON /PAK/ ASNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ CSNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ ALNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ CLNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ ASNFPAL  (IP0J,ILEV+2)
-      COMMON /PAK/ CSNFPAL  (IP0J,ILEV+2)
-      COMMON /PAK/ ALNFPAL  (IP0J,ILEV+2)
-      COMMON /PAK/ CLNFPAL  (IP0J,ILEV+2)
-C
-      COMMON /PAK/ ASNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CSNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ ALNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CLNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ ASNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CSNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ ALNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CLNFPAL_R(IP0J,ILEV+2,NRFP)
+      COMMON /PAK/ FSAUPAK_R (IP0J,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAK_R (IP0J,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAK_R (IP0J,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAK_R (IP0J,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAK_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAK_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAK_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAK_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
+
+      COMMON /PAK/ FSAUPAL_R (IP0J,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAL_R (IP0J,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAL_R (IP0J,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAL_R (IP0J,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAL_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAL_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAL_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAL_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
+
       COMMON /PAK/ RDTPAK_R (IP0J,ILEV,NRFP)
       COMMON /PAK/ RDTPAL_R (IP0J,ILEV,NRFP)
       COMMON /PAK/ RDTPAM_R (IP0J,ILEV,NRFP)

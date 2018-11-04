@@ -1,7 +1,8 @@
       SUBROUTINE RADDRIV10(HRS, HRL, 
      1                    HRSH2O, HRSO3, HRSCO2, HRSO2, HRSCH4,
      2                    HRLH2O, HRLO3, HRLCO2, HRLCH4, HRLN2O,
-     3                    CSNF, ASNF, CLNF, ALNF,
+     +                    FSAU,FSAD,FLAU,FLAD,
+     +                    FSCU,FSCD,FLCU,FLCD,
      4                    FSG, FSD, FSF, FSV, FSI, FDL,
      5                    FLG, FDLC, CSB, CLB, FSR, FSRC, OLR, OLRC,
      6                    PAR, CSD, CSF, FSLO, FSAMOON, FLAMOON, FSO,
@@ -33,8 +34,10 @@
      Q                    COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
      S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     T                    MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
+     T                    MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT, 
+     +                    ITILERAD)
 C
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 01/2017 - J. Cole     - Added CMIP6 stratospheric aerosols.
 C     * Feb 10/2015 - M.Lazare/   New version for gcm18:
 C     *               J.Cole/     - KSALB and ZSPD not needed, and
@@ -231,12 +234,12 @@ C     * INPUT ARRAY FOR BC CALCULATIONS.
 C
       REAL, DIMENSION(ILG,LAY)       :: WCDW
 C
-C     * RADIATIVE FORCING ARRAYS UNDER CONTROL OF SWITCH "IRADFORCE".
+C     * RADIATIVE FLUX PROFILES UNDER CONTROL OF "IRAD_FLUX_PROFS"
 C
-      !--- Net fluxes at all model levels
-      !--- Solar clear-sky (CSNF), Solar all sky (ASNF)
-      !--- Longwave clear-sky (CLNF), Longwave all sky (ALNF)
-      REAL, DIMENSION(ILG,LAY+2) :: CSNF,ASNF,CLNF,ALNF
+      !--- Solar (FS*) and thermal (FL*) all-sky and clear-sky
+      !--- upward and downward
+      REAL, DIMENSION(ILG,LAY+2) :: FSAU,FSAD,FLAU,FLAD,
+     1                              FSCU,FSCD,FLCU,FLCD
 
 C INOUT arrays used for random number generator
       INTEGER, DIMENSION(ILG,4) :: ISEEDROW
@@ -1607,11 +1610,22 @@ C     FSSBT:  TILED ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.     C
 C     FSSCBT: TILED CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.   C
 C----------------------------------------------------------------------C
 C
-      IF(IRADFORCE.NE.0)       THEN
-        !--- Initialize net all sky solar flux at all model levels
-        CSNF(:,:) =  0.0
-        ASNF(:,:) =  0.0
-      ENDIF
+      IF (IRAD_FLUX_PROFS .NE. 0) THEN
+! Initialize radiative flux profiles to zero
+         DO L = 1, LAY+2
+            DO IL = IL1, IL2
+               FSAU(IL,L) = 0.0
+               FSAD(IL,L) = 0.0
+               FLAU(IL,L) = 0.0
+               FLAD(IL,L) = 0.0
+               FSCU(IL,L) = 0.0
+               FSCD(IL,L) = 0.0
+               FLCU(IL,L) = 0.0
+               FLCD(IL,L) = 0.0
+            END DO ! IL
+         END DO ! L
+      END IF
+
 C
       ICOLUMN = 1
 C
@@ -1920,9 +1934,16 @@ C
      1                             CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
             FSSCB(J,IB)         =  FSSCB(J,IB) + TRAN(I,1,LEV)* A1(I,2)
  
-            IF(IRADFORCE.NE.0)                                     THEN
-              CSNF(J,1) = CSNF(J,1) + (TRAN(I,1,1)-REFL(I,1,1))*A1(I,2)
-            ENDIF
+            IF (IRAD_FLUX_PROFS .NE. 0) THEN
+! Top of atmosphere
+               FSCU(J,1) = FSCU(J,1) + REFL(I,1,1)*A1(I,1)*A1(I,2)
+               FSCD(J,1) = FSCD(J,1) + A1(I,2)
+               FSAU(J,1) = FSAU(J,1) + REFL(I,2,1)*A1(I,1)*A1(I,2)
+               FSAD(J,1) = FSAD(J,1) + A1(I,2)
+! Top of model
+               FSCU(J,2) = FSCU(J,2) + REFL(I,1,1)*A1(I,2)
+               FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
+            END IF
   350     CONTINUE
 C
 C----------------------------------------------------------------------C
@@ -1948,10 +1969,11 @@ C
      1                             DP(I,K)
               ENDIF
 C
-              IF(IRADFORCE.NE.0)                                    THEN
-                CSNF(J,KP1) = CSNF(J,KP1) + 
-     1                        (TRAN(I,1,KP1)-REFL(I,1,KP1))*A1(I,2)
-              ENDIF
+              IF (IRAD_FLUX_PROFS .NE. 0) THEN
+                 FSCU(J,KP1+1) = FSCU(J,KP1+1) + REFL(I,1,KP1)*A1(I,2)
+                 FSCD(J,KP1+1) = FSCD(J,KP1+1) + TRAN(I,1,KP1)*A1(I,2)
+              END IF
+
   370       CONTINUE
   375     CONTINUE
 C
@@ -2220,9 +2242,13 @@ C
      1                             A1(I,2) * (1.0 - TRAN(I,2,1))
             FLXD(I,1)           =  FLXD(I,1) + A1(I,2) * TRAN(I,2,1)
 C
-            IF(IRADFORCE.NE.0)                                  THEN
-              CSNF(J,KP1) = CSNF(J,KP1) + A1(I,2) * TRAN(I,1,1)
-            ENDIF
+            IF (IRAD_FLUX_PROFS .NE. 0) THEN
+! Top of atmosphere
+               FSCD(J,1) = FSCD(J,1) + A1(I,2)
+               FSAD(J,1) = FSAD(J,1) + A1(I,2)
+! Top of model
+               FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
+            END IF
   430     CONTINUE
 
           DO 445 K = 1, LAY
@@ -2239,10 +2265,11 @@ C
               HRS(J,K)          =  HRS(J,K) + HRCOEF * A1(I,2) * 
      1                             MAX(DFNET,0.) / DP(I,K)
           ENDIF
-C
-              IF(IRADFORCE.NE.0)                                    THEN
-                CSNF(J,KP1) = CSNF(J,KP1) + A1(I,2) * TRAN(I,1,KP1)
-              ENDIF
+C     
+          IF (IRAD_FLUX_PROFS .NE. 0) THEN
+             FSCD(J,KP1+1) = FSCD(J,KP1+1) + TRAN(I,1,KP1)*A1(I,2)
+          END IF
+
   440       CONTINUE
   445     CONTINUE
 C
@@ -2487,15 +2514,16 @@ C
          END IF
   495     CONTINUE
 C
-      IF(IRADFORCE.NE.0)       THEN
+      IF (IRAD_FLUX_PROFS .NE. 0) THEN
         DO K = 1, LEV
-        DO I = IL1G, IL2G
-          J = ISUN(I)
-          !--- solar positive down
-          ASNF(J,K) =  FLXD(I,K) - FLXU(I,K)
-        ENDDO
-        ENDDO
-      ENDIF
+           DO I = IL1G, IL2G
+              J = ISUN(I)  
+              FSAU(J,K+1) = FLXU(I,K)
+              FSAD(J,K+1) = FLXD(I,K)
+           END DO ! I
+        END DO ! K
+      END IF
+
           IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C
@@ -2625,12 +2653,6 @@ C     AND REUSE TAUOMC AS A WORK ARRAY                                 C
 C----------------------------------------------------------------------C
 C
       CALL PREINTR3 (INPR, PG, QG, CO2, TAUOMC, IL1, IL2, ILG, LAY)
-C
-      IF(IRADFORCE.NE.0)       THEN
-        !--- Initialize net all sky longwave flux at all model levels
-        CLNF(:,:) =  0.0
-        ALNF(:,:) =  0.0
-      ENDIF
 C
       ICOLUMN = 1
  
@@ -2845,15 +2867,23 @@ C
      1                             HRCOEF * DFNET / DP(I,K) * PGW
           ENDIF
 C
-              IF(IRADFORCE.NE.0)                                 THEN
-                CLNF(I,K) = CLNF(I,K) - (TRAN(I,1,K)-REFL(I,1,K))*PGW
-              ENDIF
+
+          IF (IRAD_FLUX_PROFS .NE. 0) THEN
+             FLCU(I,K+1) = FLCU(I,K+1) + REFL(I,1,K)*PGW
+             FLCD(I,K+1) = FLCD(I,K+1) + TRAN(I,1,K)*PGW
+          END IF
+
   600       CONTINUE
   650      CONTINUE
 C
            DO 660 I = IL1, IL2
             FLXU(I,LEV)         =  FLXU(I,LEV) + REFL(I,2,LEV) * PGW
             FLXD(I,LEV)         =  FLXD(I,LEV) + TRAN(I,2,LEV) * PGW
+
+            IF (IRAD_FLUX_PROFS .NE. 0) THEN
+               FLCU(I,LEV+1) = FLCU(I,LEV+1) + REFL(I,1,LEV)*PGW
+               FLCD(I,LEV+1) = FLCD(I,LEV+1) + TRAN(I,1,LEV)*PGW
+            END IF
 C
             OLRC(I)             =  OLRC(I) + (REFL(I,1,LEV1)) * PGW
             OLR(I)              =  OLR(I)  + (REFL(I,2,LEV1)) * PGW
@@ -2863,9 +2893,6 @@ C
             CLB(I)              =  CLB(I) - 
      1                            (REFL(I,1,LEV) - TRAN(I,1,LEV)) * PGW
 C
-            IF(IRADFORCE.NE.0)                                      THEN
-             CLNF(I,LEV) = CLNF(I,LEV)-(TRAN(I,1,LEV)-REFL(I,1,LEV))*PGW
-            ENDIF
   660      CONTINUE
 C
              DO 665 M = 1, NTILE
@@ -2893,12 +2920,24 @@ C
                 FLXU(I,K)       =  FLXU(I,K) + REFL(I,2,LEV1) * PGW
                 FLXD(I,K)       =  FLXD(I,K) + C1(I) * PGW
 C
-                IF(IRADFORCE.NE.0)                                  THEN
-                  CLNF(I,K) = CLNF(I,K) - (C1(I)-REFL(I,1,LEV1))*PGW
-                ENDIF
+                IF (IRAD_FLUX_PROFS .NE. 0) THEN
+                   FLCU(I,K+1) = FLCU(I,K+1) + REFL(I,1,LEV1)*PGW
+                   FLCD(I,K+1) = FLCD(I,K+1) + C1(I)*PGW
+                END IF
+
   670         CONTINUE
   680       CONTINUE
            ENDIF
+           IF (IRAD_FLUX_PROFS .NE. 0) THEN
+              DO I = IL1, IL2
+! Top of atmosphere
+                 FLCU(I,1) = FLCU(I,1) + REFL(I,1,LEV1)*PGW
+                 FLCD(I,1) = FLCD(I,1) + C1(I)*PGW            
+                 FLAU(I,1) = FLAU(I,1) + REFL(I,2,LEV1)*PGW
+                 FLAD(I,1) = FLAD(I,1) + C1(I)*PGW            
+              END DO !I
+           END IF
+
           IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C
@@ -3067,6 +3106,10 @@ C
             DO 730 I = IL1, IL2
               FLXU(I,K)       =  FLXU(I,K) + REFL(I,2,K) * PGW
               FLXD(I,K)       =  FLXD(I,K) + TRAN(I,2,K) * PGW
+              IF (IRAD_FLUX_PROFS .NE. 0) THEN
+                 FLCU(I,K+1) = FLCU(I,K+1) + REFL(I,1,K)*PGW
+                 FLCD(I,K+1) = FLCD(I,K+1) + TRAN(I,1,K)*PGW
+              END IF
 C
 C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN 
 C         * USUAL MANNER.
@@ -3078,9 +3121,7 @@ C
      1                           HRCOEF * DFNET / DP(I,K) * PGW
           ENDIF
 C
-              IF(IRADFORCE.NE.0)                                 THEN
-                CLNF(I,K) = CLNF(I,K) - (TRAN(I,1,K)-REFL(I,1,K))*PGW
-              ENDIF
+
   730       CONTINUE
   740      CONTINUE
 C
@@ -3123,6 +3164,11 @@ C
            DO 750 I = IL1, IL2
             FLXU(I,LEV)       =  FLXU(I,LEV) + REFL(I,2,LEV) * PGW
             FLXD(I,LEV)       =  FLXD(I,LEV) + TRAN(I,2,LEV) * PGW
+            IF (IRAD_FLUX_PROFS .NE. 0) THEN
+               FLCU(I,LEV+1) = FLCU(I,LEV+1) + REFL(I,1,LEV)*PGW
+               FLCD(I,LEV+1) = FLCD(I,LEV+1) + TRAN(I,1,LEV)*PGW
+            END IF
+
             OLRC(I)           =  OLRC(I) + TOA_OLR(I,1) * PGW
             OLR(I)            =  OLR(I)  + TOA_OLR(I,2) * PGW
             FLG(I)            =  FLG(I) -
@@ -3134,9 +3180,6 @@ C
             CLB(I)            =  CLB(I) - 
      1                           (REFL(I,1,LEV) - TRAN(I,1,LEV)) * PGW
 C
-            IF(IRADFORCE.NE.0)                                      THEN
-             CLNF(I,LEV) = CLNF(I,LEV)-(TRAN(I,1,LEV)-REFL(I,1,LEV))*PGW
-            ENDIF
   750      CONTINUE
              DO 760 M = 1, NTILE
              DO 760 I = IL1, IL2
@@ -3277,10 +3320,14 @@ C
       ENDDO
           ENDIF
 C
-      IF(IRADFORCE.NE.0)       THEN
-        !--- longwave positive up
-        ALNF(IL1:IL2,1:LEV) = FLXU(IL1:IL2,1:LEV) - FLXD(IL1:IL2,1:LEV)
-      ENDIF
+      IF (IRAD_FLUX_PROFS .NE. 0) THEN
+         DO K = 1, LEV
+            DO I = IL1, IL2
+               FLAU(I,K+1) = FLXU(I,K)
+               FLAD(I,K+1) = FLXD(I,K)
+            END DO ! I
+         END DO ! K
+      END IF
 C
       ENDIF
 C     (LCLW)

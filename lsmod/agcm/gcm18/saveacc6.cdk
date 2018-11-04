@@ -2723,39 +2723,40 @@ c.........evaluate perturbation fluxes at all model levels
 
           DO L=1,ILEV+2
             !--- Upward all-sky shortwave flux
-            RFNAME="SAU"//RFP_ID2(1:1)
+            RFNAME="SAU"//RFP_ID(1:1)
             CALL PUTGGB3(FSAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
             !--- Downward all-sky shortwave flux
-            RFNAME="SAD"//RFP_ID2(1:1)
+            RFNAME="SAD"//RFP_ID(1:1)
             CALL PUTGGB3(FSADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
             !--- Upward all-sky longwave flux
-            RFNAME="LAU"//RFP_ID2(1:1)
+            RFNAME="LAU"//RFP_ID(1:1)
             CALL PUTGGB3(FLAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
             !--- Downward all-sky longwave flux
-            RFNAME="LAD"//RFP_ID2(1:1)
+            RFNAME="LAD"//RFP_ID(1:1)
             CALL PUTGGB3(FLADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
 
             !--- Upward clear-sky shortwave flux
-            RFNAME="SCU"//RFP_ID2(1:1)
+            RFNAME="SCU"//RFP_ID(1:1)
             CALL PUTGGB3(FSCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
             !--- Downward clear-sky shortwave flux
-            RFNAME="SCD"//RFP_ID2(1:1)
+            RFNAME="SCD"//RFP_ID(1:1)
             CALL PUTGGB3(FSCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
             !--- Upward clear-sky longwave flux
-            RFNAME="LCU"//RFP_ID2(1:1)
+            RFNAME="LCU"//RFP_ID(1:1)
             CALL PUTGGB3(FLCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
             !--- Downward clear-sky longwave flux
-            RFNAME="LCD"//RFP_ID2(1:1)
+            RFNAME="LCD"//RFP_ID(1:1)
             CALL PUTGGB3(FLCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
          END DO
+       END DO
 
          RDTPAM_R(:,:,:) = RDTPAK_R(:,:,:)
          RDTPAK_R(:,:,:) = 0.0

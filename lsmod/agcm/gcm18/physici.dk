@@ -2160,9 +2160,9 @@ C
       IRADFORCE=0
 #endif
 #if defined(rad_flux_profs)
-      IRAD_FLUX_PROFS = 0 ! Save radiative flux profiles
+      IRAD_FLUX_PROFS = 1 ! Save radiative flux profiles
 #else 
-      IRAD_FLUX_PROFS = 1 ! Don't save radiative flux profiles
+      IRAD_FLUX_PROFS = 0 ! Don't save radiative flux profiles
 #endif
 
       IACTIVE_RT = 1
@@ -2684,7 +2684,7 @@ C For "VOL" radiative forcing zero out the optical properties
      Z           COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     +           MCICA, IRADFORCE, IACTIVE_RT, IRAD_FLUX_PROFS, 
+     +           MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
      +           ITILERAD)
         ENDDO
 

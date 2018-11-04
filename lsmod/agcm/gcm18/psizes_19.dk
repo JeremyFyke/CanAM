@@ -179,6 +179,8 @@ C
 C
 C     * number of radiative forcing perturbations employed
       INTEGER, PARAMETER :: NRFP=$NRFP$
+#endif
+#if (defined(radforce) || defined(rad_flux_profs))
 C
 C     * number of levels in diagnostic output fields for
 C     * radiative forcing.

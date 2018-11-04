@@ -686,7 +686,7 @@ C     * 8 byte variables to hold time in years info used by interpolation
 
 C     * logical switch used to flag interpolation of GHG time series
       LOGICAL :: interp_ghgts=.false.
-#if defined radforce
+#if (defined(radforce) || defined(rad_flux_profs))
       INTEGER LR(LEVRF)
 #endif
 

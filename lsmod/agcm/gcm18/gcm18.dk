@@ -3172,7 +3172,6 @@ C
       O3CPAK=0.
       O3CPAL=0.
 #endif
-#endif
 C
 #if defined carbon
 #ifndef specified_co2

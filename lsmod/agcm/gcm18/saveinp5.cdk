@@ -1,5 +1,6 @@
 %COMDECK SAVEINP5 
 C
+C     * Nov 05/2018 - M.Lazare.    Added 3HR save fields.
 C     * Aug 19/2018 - M.Lazare.    Remove ICO2 redefinition for specified CO2
 C     *                            since now done in revised RSTARTH.
 C     * Aug 14/2018 - M.Lazare.    Remove MASKPAK.
@@ -137,7 +138,22 @@ C
         ENDIF
       ENDIF
 C
+      IF (LS3HR) THEN
 C
+C        * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
+C
+         IF(ISAVDTS.NE.0)                   THEN
+            IBUF2=IYMDH
+         ELSE
+            IBUF2=KOUNT
+         ENDIF
+C
+         CALL SETLAB(IBUF,NC4TO8("SPEC"),IBUF2,-1,1,-1,1,LRLMT,0)
+         IBUF(3)=NC4TO8("LNSP")
+         CALL PUTSPN(NU3HR,PS,LA,
+     1               LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2               IBUF,MAXX,IPIO,OK)
+      ENDIF
 C
       IF (LSGG) THEN
 C

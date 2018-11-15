@@ -1,6 +1,7 @@
 %COMDECK COMOPEN10
 C
-C     * JUL 27/2019 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
+C     * NOV 03/2018 - M.LAZARE.    Add new unit number 17 for 3-hr saving (NU3HR).
+C     * JUL 27/2018 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
 C     * JUN 12/2018 - M.LAZARE.    - Add new unit number 25 (NUCH) for CHEM
 C     *                              and new unit number 26 (NUOX) for OXI.
 C     * JUL 13/2013 - K.VONSALZEN. New version for gcm17:
@@ -59,6 +60,7 @@ C
       CHARACTER*128 TNAME
       CHARACTER*128 INAME
       CHARACTER*128 CNAME
+      CHARACTER*128 HNAME
 C
 #if defined parallel_io
       DATA IPIO   /1 /
@@ -78,6 +80,7 @@ C
       DATA NUPR   /13/
       DATA NURS   /14/
       DATA NUIA   /15/
+      DATA NU3HR  /17/
       DATA LUIA   /19/
       DATA NUTD   /20/
       DATA NUINV  /21/ 

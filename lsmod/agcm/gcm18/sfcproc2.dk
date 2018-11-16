@@ -2,7 +2,8 @@
       SUBROUTINE SFCPROC2(
      1               HFSROL, HFLROL, QFSROL, TFXROW, QFXROW,
      2               HFSROT, CDMROT, QGROT,  QFSROT,
-     3               QGROW,  CDHROW, CDMROW,  EFROW,
+     3               QGROW,  CDHROW, CDMROW,  EFROW, GSNOROW,
+     +              ROF3HROL, PCPN3HROW,
      4                FCROL,   FGROL,   FCSROL,       FGSROL,
      5              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
      6              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
@@ -69,7 +70,7 @@
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD, KSTART,
      +                KOUNT,   GMT,
-     +                SAVEBEG,SAVERAD,ICTEMMOD,SICN_CRT,KSALB,
+     +                SAVEBEG,SAVERAD,SAVE3HR,ICTEMMOD,SICN_CRT,KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,
      +             AILCGROT,  SLAIROT,
@@ -113,6 +114,10 @@ C    more additional CTEM related CMIP6 output
 C
      +             CLNDROW)
 C
+C     * Nov 03/2018 - M.Lazare.   - Pass in GSNOROW to be accumulated and
+C     *                             saved out after.
+C     *                           - Pass in SAVE3HR, also ROF3HROL,PCPN3HROW to
+C     *                             be accumulated and saved out after.
 C     * Oct 05/2018 - M.Lazare.   - Saved CTEM fields now represent values over
 C     *                             land portion of grid cell, not over whole
 C     *                             grid cell area.
@@ -618,7 +623,7 @@ C
       REAL, DIMENSION(ILG) ::
      1      CDHROW,    CDMROW,    HFSROL,    TFXROW,    HFLROL,      
      2      QFSROL,    QFXROW,    PETROW,    GAROW,     EFROW, 
-     3      QGROW,
+     3      QGROW,     GSNOROW,   
      4      SFCTROW,   SFCUROW,   SFCVROW,   SFCQROW,   SFCHROW,
      5      FCROL,     FGROL,     FGSROL,    FCSROL,
      6      FSGVROW,   FSGNROW,   FSGGROW,   FLGVROW,   FLGNROW,
@@ -662,6 +667,8 @@ C     * ARRAYS USED FOR OUTPUT AND DISPLAY PURPOSES.
 C
       REAL, DIMENSION(ILG,IGND)    :: WGFROW, WGLROW, DZGROW, PORGROW,
      1                                FCAPROW
+C
+      REAL, DIMENSION(ILG) :: ROF3HROL, PCPN3HROW      
 C
 C     * ARRAYS USED FOR OTHER PURPOSES IN PHYSICS.
 C
@@ -1169,7 +1176,8 @@ C     * Accumulate the snowfall rate. Use partitioned snowfall
 C     * rate from CLASSI.
 C
       DO I=IL1,IL2
-        PCPNROW(I) = PCPNROW(I) + SPCPROW(I)*RHSIROW(I) * SAVERAD
+        PCPNROW(I)  = PCPNROW(I)   + SPCPROW(I)*RHSIROW(I) * SAVERAD
+        PCPN3HROW(I)= PCPN3HROW(I) + SPCPROW(I)*RHSIROW(I) * SAVE3HR 
       ENDDO
 #if defined isnoalb
       ISNOALB = 1 ! Use new snow albedo parameterization
@@ -2431,6 +2439,7 @@ C
            SKYNROW(ILMOS(K))=SKYNROW(ILMOS(K))+FSVFS  (K)*FAREA*SAVERAD
            PETROW (ILMOS(K))=PETROW (ILMOS(K))+PETGAT (K)*FAREA*SAVERAD
            GAROW  (ILMOS(K))=GAROW  (ILMOS(K))+GAGAT  (K)*FAREA*SAVERAD
+           GSNOROW(ILMOS(K))=GSNOROW(ILMOS(K))+GSNOGAT(K)*FAREA*SAVERAD
            FSGVROW(ILMOS(K))=FSGVROW(ILMOS(K))+FSGVGAT(K)*FAREA*SAVERAD
            FSGNROW(ILMOS(K))=FSGNROW(ILMOS(K))+FSGNGAT(K)*FAREA*SAVERAD
            FSGGROW(ILMOS(K))=FSGGROW(ILMOS(K))+FSGGGAT(K)*FAREA*SAVERAD
@@ -2474,6 +2483,9 @@ C
            QFSLROL(ILMOS(K))=QFSLROL(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
            BEGLROL(ILMOS(K))=BEGLROL(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
            BWGLROL(ILMOS(K))=BWGLROL(ILMOS(K))+ROFGAT(K) *FAREA*SAVEBEG
+C
+           ROF3HROL(ILMOS(K))=ROF3HROL(ILMOS(K))+
+     1                        ROFGAT (K)*FAREA*SAVE3HR
          ENDDO
 C
 C        * Calculate WGL/WGF and invariant IGND fields.

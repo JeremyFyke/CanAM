@@ -448,6 +448,14 @@ C
           ENDDO
 #endif
 #endif
+C
+C     * SAVE SAMPLED BURDENS
+C
+          DO N=1,NTRAC
+            CALL NAME2(NAM,'VS',N)
+            CALL PUTGGB3(XTVSPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                   NAM,1,GLL,WRKS)
+          ENDDO
       ENDIF
 
 C     * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISHF STEPS.
@@ -502,10 +510,10 @@ C
           ENDDO
       ENDIF
 C
-C     * SAVE ACCUMULATED FIELDS ON FILE NUPR EVERY ISRAD STEPS, IF
-C     * REQUESTED.
+C     * SAVE SOME ACCUMULATED FIELDS ON FILE NUPR EVERY MIN(ISBEG,LSGG), STEPS,
+C     * IF REQUESTED.
 C
-      IF (LSRAD)                                                 THEN
+      IF (LSBEG.OR.LSGG) THEN
           K = KOUNT
           CALL PUTGGB3(  DRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  DR")
      1                       ,1,GLL,WRKS)
@@ -798,10 +806,17 @@ C
           CALL PKZEROS2(ROFBPAK,IJPAK,   1)
           CALL PKZEROS2(ROFSPAK,IJPAK,   1)
           CALL PKZEROS2(HMFGPAK,IJPAK,IGND)
-          GAPAK=0.
-          GFLXPAK=0.
-          PETPAK=0.
-          UEPAK=0.
+          CALL PKZEROS2(  GAPAK,IJPAK,   1)
+          CALL PKZEROS2(GFLXPAK,IJPAK,   1)
+          CALL PKZEROS2( PETPAK,IJPAK,   1)
+          CALL PKZEROS2(  UEPAK,IJPAK,   1)
+      ENDIF
+C
+C     * SAVE OTHER ACCUMULATED FIELDS ON FILE NUPR EVERY ISRAD STEPS,
+C     * IF REQUESTED.
+C
+      IF (LSRAD) THEN
+          K = KOUNT
 C
           DO 534 N=1,NTRAC
               CALL NAME2(NAM,'XF',N)

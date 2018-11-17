@@ -6,6 +6,8 @@ C     * Oct 31/2018 - S.Kharin.   - Add back SNOPAT8=SNOPAT(:,IOSIC) before COUP
 C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
 C     *                             32-bit removed, since overwritten anyway. Tested to
 C     *                             be bit-for-bit.
+C     * Oct 01/2018 - S.Kharin.   - Add quadrature of XSFX and XTVI.
+C     *                             Compute and apply CO2 tracer correction.
 C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN 
 C     *                             instead of GTPAL.
 C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
@@ -848,7 +850,12 @@ C
          REAL    :: TSCALJ(ILEV,NTRAC,NTASK_P)
          REAL    :: BWGK(NTASK_P)
          REAL    :: QFSO(NTASK_P)
+         REAL    :: XSFX(NTRAC,NTASK_P)
+         REAL    :: XTVI(NTRAC,NTASK_P)
       END TYPE XFER_T
+      REAL XSFXT(NTRAC),XSFXTC(NTRAC)
+      REAL XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXCORR
       
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
       TYPE (XFER_T), POINTER :: TOTXFER(:)
@@ -1178,6 +1185,20 @@ C     * MPI TYPE INFO for BWGK
 C     * MPI TYPE INFO for QFSO
 
       COUNTS(NUM) = NTASK_P
+      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
+      MPITYP(NUM) = MY_REAL_TYPE
+      NUM = NUM+1
+
+C     * MPI TYPE INFO for XSFX
+
+      COUNTS(NUM) = NTRAC * NTASK_P
+      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
+      MPITYP(NUM) = MY_REAL_TYPE
+      NUM = NUM+1
+
+C     * MPI TYPE INFO for XTVI
+
+      COUNTS(NUM) = NTRAC * NTASK_P
       ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
       MPITYP(NUM) = MY_REAL_TYPE
       NUM = NUM+1
@@ -2966,6 +2987,16 @@ C
      3     with_biogeochem,with_agcm_river_routing)
 #endif
 #endif
+C
+C     * INITIALIZE TRACER FLUX AND BURDEN ACCUMULATIONS
+C     * THIS NEEDS TO BE REVISED TO GET THE INITIAL VALUE OF XTVIT0
+C     * FROM RESTART FILE!!!
+C
+      DO N=1,NTRAC
+        XSFXTC(N)=0.
+        XTVIT0(N)=0.
+      ENDDO
+C
       DO ICOUNT = 1, 9999999
 C
 #if defined timers
@@ -3605,12 +3636,14 @@ C
 C
          DO 236 N=1,NTRAC
             DO 235 L=1,ILEV
-                TFICXJ(L,N,J)=0.
-               TPHSXJ(L,N,J)=0.
+               TFICXJ (L,N,J)=0.
+               TPHSXJ (L,N,J)=0.
                TRACOLJ(L,N,J)=0.
                TMOMJ  (L,N,J)=0.
                TSCALJ (L,N,J)=0.
   235       CONTINUE
+            XSFX(N,J)=0.
+            XTVI(N,J)=0.
   236    CONTINUE
 C                                                   
   237 CONTINUE  
@@ -3638,6 +3671,8 @@ C
 C
       DO 240 N=1,NTRAC
          TFICX(N)=0.
+         XSFXT(N)=0.
+         XTVIT(N)=0.
          DO 239 L=1,ILEV
             TRACOL(L,N) = 0.
             TMOM  (L,N) = 0.
@@ -4868,6 +4903,8 @@ C
               XFER % TFICXJ (L,N,J) = TFICXJ (L,N,J)
               XFER % TPHSXJ (L,N,J) = TPHSXJ (L,N,J)
            ENDDO
+           XFER % XSFX(N,J)  = XSFX(N,J)
+           XFER % XTVI(N,J)  = XTVI(N,J)
         ENDDO
       ENDDO
 
@@ -4922,10 +4959,42 @@ C
               TFICXL(L,N) = TFICXL(L,N)  + XF_PTR % TFICXJ(L,N,J)
               TPHSXL(L,N) = TPHSXL(L,N)  + XF_PTR % TPHSXJ(L,N,J)
             ENDDO
+            XSFXT(N) = XSFXT(N) + XF_PTR % XSFX(N,J)
+            XTVIT(N) = XTVIT(N) + XF_PTR % XTVI(N,J)
           ENDDO
 C
         ENDDO
       ENDDO
+C
+C     * ACCUMULATE XSFXT
+C
+      DO N=1,NTRAC
+        XSFXTC(N) = XSFXTC(N) + XSFXT(N)
+      ENDDO
+C
+C     * ASSIGN INITIAL BURDEN IF THE INITIAL VALUE OF CO2 BURDEN IS 0.
+C     * THIS NEEDS TO BE REVISED TO GET THE INITIAL VALUE FROM RESTART FILE!!!
+C
+      IF(XTVIT0(ICO2).EQ.0.)then
+        DO N=1,NTRAC
+          XTVIT0(N) = XTVIT(N)
+        ENDDO
+        DO N=1,NTRAC
+          XSFXCORR(N)=0.
+        ENDDO
+      ELSE
+        DO N=1,NTRAC
+          XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
+        ENDDO
+      ENDIF
+      write(6,*)'XTVIT0=',XTVIT0(ICO2)
+      write(6,*)'XTVIT =',XTVIT(ICO2)
+      write(6,*)'XSFXT =',XSFXT (ICO2)
+      write(6,*)'XSFXTacc=',XSFXTC(ICO2)
+      write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
+      write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
+      write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
+
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.
 

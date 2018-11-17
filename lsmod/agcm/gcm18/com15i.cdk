@@ -1,5 +1,6 @@
 %COMDECK COM15I
 C
+C     * OCT 01/2018 - S.KHARIN. Add XSFX/XTVI to AJUST.
 C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
 C     * FEB 27/2018 - M.LAZARE. Replace {NUPS,NSUPS} by {BWGK,QFSO} in
 C     *                         AJUST common block shared between
@@ -167,7 +168,8 @@ C====================================================================
 C     * WATER BUDGET CONSERVATION FIELDS AGGREGATED-UP ARE DIMENSIONED BY THE
 C     * NUMBER OF PHYSICS TASKS.
 C
-      COMMON /AJUST/BWGK(NTASK_P),QFSO(NTASK_P)
+      COMMON /AJUST/BWGK(NTASK_P),QFSO(NTASK_P),
+     1     XSFX(NTRAC,NTASK_P),XTVI(NTRAC,NTASK_P)
 C====================================================================
 C     * POINTERS TO SCRATCH ARRAYS USED IN VECTORIZATION. 
 C     * NOW DEFINED IN THE COMMON BLOCK /SCPNT/

@@ -13,6 +13,7 @@
      + TSCALJ, SCALJ,
      A  FOURP1,  NLEVO                                                 )
 C
+C     * Oct 01/2018 - S.Kharin.    Add quadrature for XSFX and XTVI.
 C     * Aug 13/2018 - M.Lazare.    Remove IOCEAN and ICEMOD in call to physici.
 C     * JUL 27/2018 - M.Lazare.    Remove {COM,CSP,CSN} parmsub variables.
 C     * Mar 04/2018 - M.Lazare.    Revise quadrature for tile fractions. This
@@ -877,6 +878,16 @@ C
         WX      = 0.5*WJ(IL)/REAL(LONSL)
         BWGK(J) = BWGK(J) + WX*BWGKROL(IL)*FAREROT(IL,IULAK)
         QFSO(J) = QFSO(J) + WX*QFSOROL(IL)*FAREROT(IL,IOWAT)
+      ENDDO
+C
+C     * DO QUADRATURE FOR XSFX AND SAMPLED XTVI
+C
+      DO N=1,NTRAC
+        DO IL=1,LONP
+          WX      = 0.5*WJ(IL)/REAL(LONSL)
+          XSFX(N,J) = XSFX(N,J) + WX*XSFXROW(IL,N)
+          XTVI(N,J) = XTVI(N,J) + WX*XTVIROS(IL,N)
+        ENDDO
       ENDDO
 C
 C     * RESCALE TENDENCY TERMS IN OLD TRADITION.

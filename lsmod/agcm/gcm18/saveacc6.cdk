@@ -453,7 +453,7 @@ C     * SAVE SAMPLED BURDENS
 C
           DO N=1,NTRAC
             CALL NAME2(NAM,'VS',N)
-            CALL PUTGGB3(XTVSPAK(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGGB3(XTVIPAS(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                   NAM,1,GLL,WRKS)
           ENDDO
       ENDIF

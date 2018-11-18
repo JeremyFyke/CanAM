@@ -5340,72 +5340,6 @@ C     * IF A COUPLED OCEAN IS INCLUDED, SAVE REQUIRED FIELDS TO
 C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
 C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
 C
-
-#if defined relax
-      if(relax_ocn.eq.1)then
-c     average heat tendencies over day
-        TND_TBEG=TND_TBEG/FLOAT(ISBEG)
-        TND_TBEI=TND_TBEI/FLOAT(ISBEG)
-        TND_TBES=TND_TBES/FLOAT(ISBEG)
-
-        TND_SBEG=TND_SBEG/FLOAT(ISBEG)
-        TND_SBEI=TND_SBEI/FLOAT(ISBEG)
-        TND_SBES=TND_SBES/FLOAT(ISBEG)
-      endif ! relax_ocn
-
-      if(relax_ocn_bc.eq.1)then
-c     add climatological heat tendencies
-        TND_TBEG=rlx_tbeg*TND_TBEG+rlc_tbeg*TNC_TBEG ! model water/obs water
-        TND_TBEI=rlx_tbei*TND_TBEI+rlc_tbei*TNC_TBEI ! model water/obs ice
-        TND_TBES=rlx_tbes*TND_TBES+rlc_tbes*TNC_TBES ! model ice  /obs water
-
-        TND_SBEG=rlx_sbeg*TND_SBEG+rlc_sbeg*TNC_SBEG ! model ice  /obs ice
-        TND_SBEI=rlx_sbei*TND_SBEI+rlc_sbei*TNC_SBEI ! model water/obs ice
-        TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
-      endif ! relax_ocn_bc
-
-      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
-c     add all components to begpal just before pass to ocean
-        do i=1,ip0j
-          if(FAREPAT(I,1).lt.1.) then
-            BEGOPAL(i)=BEGOPAL(i)+
-     1           TND_TBEG(i)+TND_TBEI(i)+TND_SBEI(i)+
-     2           TND_SBEG(i)+TND_SBES(i)+TND_TBES(i)
-          endif
-        enddo
-
-c     output every coupling
-c     save the reference target
-        CALL PUTGGB3(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
-        CALL PUTGGB3(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
-        CALL PUTGGB3(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
-c     save the nudging increments every time they are calculated
-        CALL PUTGGB3(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
-
-c     reset tnd_tbeg to zero
-        CALL PKZEROS2(TND_TBEG, IJPAK,   1)
-        CALL PKZEROS2(TND_TBEI, IJPAK,   1)
-        CALL PKZEROS2(TND_TBES, IJPAK,   1)
-        CALL PKZEROS2(TND_SBEG, IJPAK,   1)
-        CALL PKZEROS2(TND_SBEI, IJPAK,   1)
-        CALL PKZEROS2(TND_SBES, IJPAK,   1)
-      endif ! relax_ocn || relax_ocn_bc
-#endif
-
       K=KOUNT
       CALL PUTGGB3( BWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" BWG"),1,GLL,WRKS)
@@ -5474,6 +5408,73 @@ C     * THAT IS NOT PASSED INTO COUPLER_OUT AND ZEROED THERE. THAT IS
 C     * BECAUSE IT IS USED FOR RIVER_ROUTING ONLY.
 C
       ROFPAL=0.
+C
+C     * OCEAN NUDGING TENDENCIES
+C
+#if defined relax
+      if(relax_ocn.eq.1)then
+c     average heat tendencies over ISBEG
+        TND_TBEG=TND_TBEG/FLOAT(ISBEG)
+        TND_TBEI=TND_TBEI/FLOAT(ISBEG)
+        TND_TBES=TND_TBES/FLOAT(ISBEG)
+
+        TND_SBEG=TND_SBEG/FLOAT(ISBEG)
+        TND_SBEI=TND_SBEI/FLOAT(ISBEG)
+        TND_SBES=TND_SBES/FLOAT(ISBEG)
+      endif ! relax_ocn
+
+      if(relax_ocn_bc.eq.1)then
+c     add climatological heat tendencies
+        TND_TBEG=rlx_tbeg*TND_TBEG+rlc_tbeg*TNC_TBEG ! model water/obs water
+        TND_TBEI=rlx_tbei*TND_TBEI+rlc_tbei*TNC_TBEI ! model water/obs ice
+        TND_TBES=rlx_tbes*TND_TBES+rlc_tbes*TNC_TBES ! model ice  /obs water
+
+        TND_SBEG=rlx_sbeg*TND_SBEG+rlc_sbeg*TNC_SBEG ! model ice  /obs ice
+        TND_SBEI=rlx_sbei*TND_SBEI+rlc_sbei*TNC_SBEI ! model water/obs ice
+        TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
+      endif ! relax_ocn_bc
+
+      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
+c     add all components to begpal just before pass to ocean
+        do i=1,ip0j
+          if(FAREPAT(I,1).lt.1.) then
+            BEGOPAL(i)=BEGOPAL(i)+
+     1           TND_TBEG(i)+TND_TBEI(i)+TND_SBEI(i)+
+     2           TND_SBEG(i)+TND_SBES(i)+TND_TBES(i)
+          endif
+        enddo
+
+c     output every coupling
+c     save the reference target
+        CALL PUTGGB3(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
+        CALL PUTGGB3(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
+        CALL PUTGGB3(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
+c     save the nudging increments every time they are calculated
+        CALL PUTGGB3(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
+
+c     reset tnd_tbeg to zero
+        CALL PKZEROS2(TND_TBEG, IJPAK,   1)
+        CALL PKZEROS2(TND_TBEI, IJPAK,   1)
+        CALL PKZEROS2(TND_TBES, IJPAK,   1)
+        CALL PKZEROS2(TND_SBEG, IJPAK,   1)
+        CALL PKZEROS2(TND_SBEI, IJPAK,   1)
+        CALL PKZEROS2(TND_SBES, IJPAK,   1)
+      endif ! relax_ocn || relax_ocn_bc
+#endif
 C
 #if defined timers
       if (mynode == 0) then

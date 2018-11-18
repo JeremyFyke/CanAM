@@ -510,10 +510,10 @@ C
           ENDDO
       ENDIF
 C
-C     * SAVE SOME ACCUMULATED FIELDS ON FILE NUPR EVERY MIN(ISBEG,LSGG), STEPS,
-C     * IF REQUESTED.
+C     * SAVE ACCUMULATED FIELDS ON FILE NUPR EVERY ISRAD STEPS, IF
+C     * REQUESTED.
 C
-      IF (LSBEG.OR.LSGG) THEN
+      IF (LSRAD)                                                 THEN
           K = KOUNT
           CALL PUTGGB3(  DRPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("  DR")
      1                       ,1,GLL,WRKS)
@@ -810,13 +810,6 @@ C
           CALL PKZEROS2(GFLXPAK,IJPAK,   1)
           CALL PKZEROS2( PETPAK,IJPAK,   1)
           CALL PKZEROS2(  UEPAK,IJPAK,   1)
-      ENDIF
-C
-C     * SAVE OTHER ACCUMULATED FIELDS ON FILE NUPR EVERY ISRAD STEPS,
-C     * IF REQUESTED.
-C
-      IF (LSRAD) THEN
-          K = KOUNT
 C
           DO 534 N=1,NTRAC
               CALL NAME2(NAM,'XF',N)

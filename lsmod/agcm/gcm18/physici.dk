@@ -3326,7 +3326,7 @@ C
           DO IL=IL1,IL2 
             XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXROW(IL,N)*    
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
-           ENDDO
+          ENDDO
 #if defined carbon
 C
 C     * APPLY CORRECTION EVERY ISBEG TIME STEP

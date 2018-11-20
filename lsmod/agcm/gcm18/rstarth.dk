@@ -17,7 +17,7 @@
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW)
 C
-C     * Nov 11/2018 - S.Kharin     - Add read/write of XSFXCORR
+C     * Nov 11/2018 - S.Kharin     - Add read/write of XSFXCORR.
 C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
 C     *                              {XPP,XP0,XPM} for "specified_co2" case (cosmetic).
 C     *                              Need to pass in XREF and XPOW.
@@ -281,9 +281,7 @@ C
       INTEGER LR(LEVRF)
       CHARACTER(LEN=4) :: RFNAME = "    "
 #endif
-#if (defined(radforce) || defined(pla))
       INTEGER, DIMENSION(8) :: LWRK
-#endif
 C
 C     * INPUT/OUTPUT WORK ARRAYS (MUST BE CONTIGUOUS).
 C
@@ -363,9 +361,9 @@ C
       REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
       REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
       COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
-      REAL*8 XSFXWRK8(5)
-      REAL XSFXWRK(10)
-      EQUIVALENCE (XSFXW8,XSFXWRK)
+      REAL*8 XSFXW8(5)
+      REAL   XSFXW(10)
+      EQUIVALENCE (XSFXW8,XSFXW)
       
 C-----------------------------------------------------------------------
       MSG=ILEV-LEVS
@@ -3677,11 +3675,14 @@ C
 C
 C         * TRACER FLUX CORRECTIONS
 C
+          N=1
+          CALL NAME2(NAM,'XC',N)
           CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
           IF(KK.GE.0) THEN
             IBUFBAD=LWRK(3)
             GO TO 500
           ENDIF
+          CALL PRTLAB(IBUF)
           BACKSPACE (LU)
           IF (LWRK(3).NE.NAM) THEN
             WRITE(6,*) 'RSTARTH: XC',N,' not in restart file.'
@@ -3696,22 +3697,21 @@ C
           DO N=1,NTRAC
              CALL NAME2(NAM,'XC',N)
              IBUF(3)=NAM
-             CALL GETFLD2(LU,XSFXWRK,-1,-1,NAM,1,IBUF,10,OK)
+             CALL GETFLD2(LU,XSFXW,-1,-1,NAM,1,IBUF,MX,OK)
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
              ENDIF
-             XSFXT(N)=XSFXWRK8(1) ! CURRENT FLUX
-             XSFXTC(N)=XSFXWRK8(2) ! CUMULATIVE FLUX
-             XTVIT0(N)=XSFXWRK8(3) ! INITIAL BURDEN
-             XTVIT(N)=XSFXWRK8(4) ! CURRENT BURDEN
-             XSFXCORR(N)=XSFXWRK8(5) ! FLUX CORRECTION
-             write(6,'(A,I2,5(A,E22.15)')'N=',N,
+             XSFXT(N)=XSFXW8(1)    ! CURRENT FLUX
+             XSFXTC(N)=XSFXW8(2)   ! CUMULATIVE FLUX
+             XTVIT0(N)=XSFXW8(3)   ! INITIAL BURDEN
+             XTVIT(N)=XSFXW8(4)    ! CURRENT BURDEN
+             XSFXCORR(N)=XSFXW8(5) ! FLUX CORRECTION
+             WRITE(6,'(A,I2,5(A,E22.15))')'N=',N,
      &            ' XSFXT=',XSFXT(N),
      &            ' XSFXTC=',XSFXTC(N),
      &            ' XTVIT0=',XTVIT0(N),
      &            ' XTVIT=',XTVIT(N),
-     &            ' XSFXT=',XSFXT(N),
      &            ' XSFXCORR=',XSFXCORR(N)
           ENDDO
   806 CONTINUE
@@ -6541,24 +6541,26 @@ C
 C
 C         * TRACER FLUX CORRECTIONS
 C
-          DO N=1,NTRAC
-            CALL NAME2(NAM,'XC',N)
-            IBUF(3) =NAM
-            XSFXWRK8(1)=XSFXT(N) ! CURRENT FLUX
-            XSFXWRK8(2)=XSFXTC(N) ! CUMULATIVE FLUX
-            XSFXWRK8(3)=XTVIT0(N) ! INITIAL BURDEN
-            XSFXWRK8(4)=XTVIT(N) ! CURRENT BURDEN
-            XSFXWRK8(5)=XSFXCORR(N) ! FLUX CORRECTION
-            IF(MACHINE.EQ.1)THEN
-              NWDS=5
-            ELSE
-              NWDS=10
-            ENDIF
-            IBUF(4)=1
-            IBUF(5)=NWDS
-            IBUF(6)=1
-            CALL PUTFLD2(LU,XSFXWRK,IBUF,NWDS)
-          ENDDO
+          IF(MYNODE.EQ.0) THEN
+            DO N=1,NTRAC
+              CALL NAME2(NAM,'XC',N)
+              IBUF(3) =NAM
+              XSFXW8(1)=XSFXT(N)    ! CURRENT FLUX
+              XSFXW8(2)=XSFXTC(N)   ! CUMULATIVE FLUX
+              XSFXW8(3)=XTVIT0(N)   ! INITIAL BURDEN
+              XSFXW8(4)=XTVIT(N)    ! CURRENT BURDEN
+              XSFXW8(5)=XSFXCORR(N) ! FLUX CORRECTION
+              NWDS=5*MACHINE
+              CALL SETLAB(IBUF,NC4TO8("DATA"),KOUNT,NAM,1,NWDS,1,0,0)
+              CALL PUTFLD2(LU,XSFXW,IBUF,MX)
+              WRITE(6,'(A,I2,5(A,E22.15))')'N=',N,
+     &            ' XSFXT=',XSFXT(N),
+     &            ' XSFXTC=',XSFXTC(N),
+     &            ' XTVIT0=',XTVIT0(N),
+     &            ' XTVIT=',XTVIT(N),
+     &            ' XSFXCORR=',XSFXCORR(N)
+            ENDDO
+          ENDIF
 
 #if defined explvol
       IF (IVTAU .EQ. 1) THEN ! Sato-like data

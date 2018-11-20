@@ -364,7 +364,6 @@ C
       REAL*8 XSFXW8(5)
       REAL   XSFXW(10)
       EQUIVALENCE (XSFXW8,XSFXW)
-      
 C-----------------------------------------------------------------------
       MSG=ILEV-LEVS
       IF (IN.EQ.+1)                                              THEN
@@ -3707,12 +3706,14 @@ C
              XTVIT0(N)=XSFXW8(3)   ! INITIAL BURDEN
              XTVIT(N)=XSFXW8(4)    ! CURRENT BURDEN
              XSFXCORR(N)=XSFXW8(5) ! FLUX CORRECTION
-             WRITE(6,'(A,I2,5(A,E22.15))')'N=',N,
+             IF (MYNODE.EQ.0) THEN
+               WRITE(6,'(A,I2,5(A,E22.15))')'N=',N,
      &            ' XSFXT=',XSFXT(N),
      &            ' XSFXTC=',XSFXTC(N),
      &            ' XTVIT0=',XTVIT0(N),
      &            ' XTVIT=',XTVIT(N),
      &            ' XSFXCORR=',XSFXCORR(N)
+             ENDIF
           ENDDO
   806 CONTINUE
 

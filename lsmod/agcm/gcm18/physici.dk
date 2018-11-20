@@ -972,7 +972,6 @@ C
       REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
       REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
       COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
-
 C=====================================================================
 C     * SET DEBUG "HOOKS".
 C

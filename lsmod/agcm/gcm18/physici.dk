@@ -3331,19 +3331,22 @@ C
 C
 C     * APPLY CORRECTION EVERY ISBEG TIME STEP
 C
-           IF(N.EQ.ICO2.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
-             DO IL=IL1,IL2
-               XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXCORR(N)*
-     1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
-             ENDDO
-           ENDIF
+           IF(MOD(KOUNT,ISBEG).EQ.0)THEN
+C
+C     * ONLY CO2
+C
+             IF(N.EQ.ICO2)THEN
+               DO IL=IL1,IL2
+                 XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXCORR(N)*
+     1                FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
+               ENDDO
+             ENDIF
 C
 C     * RESET FLUXES AND BURDENS
 C
-           DO N=1,NTRAC
              XTVIT0(N)=XTVIT(N)
              XSFXTC(N)=0.
-           ENDDO
+           ENDIF
 #endif
         ELSEIF(ITRSRF(N).EQ.-1) THEN
           DO IL=IL1,IL2

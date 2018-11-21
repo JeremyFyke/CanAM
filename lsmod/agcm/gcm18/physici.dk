@@ -3337,6 +3337,13 @@ C
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
              ENDDO
            ENDIF
+C
+C     * RESET FLUXES AND BURDENS
+C
+           DO N=1,NTRAC
+             XTVIT0(N)=XTVIT(N)
+             XSFXTC(N)=0.
+           ENDDO
 #endif
         ELSEIF(ITRSRF(N).EQ.-1) THEN
           DO IL=IL1,IL2

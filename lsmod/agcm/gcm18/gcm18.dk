@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Nov 20/2018 - M.Lazare.   - Initialize ECO2PAK and ECO2PAL to zero in Section 0 for all cases.
 C     * Nov 03/2018 - M.Lazare.   - Add LS3HR,HNAME, OUT3HR and NU3HR for 3-hour saving output.
 C     * Oct 31/2018 - S.Kharin.   - Add back SNOPAT8=SNOPAT(:,IOSIC) before COUPLER_IN.
 C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
@@ -2318,7 +2319,13 @@ C
 #endif
       CALL INIT_SURFACE_ALBEDO2 (KSALB)
       CALL INIT_SNOW_RT_LUT()
-
+C
+C     * INITIALIZE CO2 EMISSION FIELDS SO THAT ARE DEFINED IN CASE
+C     * WE ARE RUNNING WITH SPECIFIED_CO2. THAT ENSURES WE CAN
+C     * SAVE THESE EMISSIONS FOR ALL CASES.
+C
+      ECO2PAK=0.
+      ECO2PAL=0.
 #if defined carbon
 #ifndef specified_co2
 C
@@ -3062,10 +3069,11 @@ C
 C
 #if defined use_canam_32bit
 C
-C      * SNOPAT8 needs to be defined from the field read in the restart in case it is
-C      * not read in the coupler. This is true for AMIP mode.
+C    * SNOPAT8 needs to be defined from the field read in the restart in case it is
+C    * not read in the coupler. This is true for AMIP mode.
 C
       SNOPAT8=SNOPAT(:,IOSIC)
+C
       CALL COUPLER_IN(
      1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,
      2 int(IJPAK,kind=8),int(LON1,kind=8),

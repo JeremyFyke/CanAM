@@ -3328,7 +3328,8 @@ C
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
           ENDDO
 #if defined carbon
-#if defined (specified_co2)
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
 C
 C     * APPLY CORRECTION EVERY ISBEG TIME STEP
 C
@@ -3338,6 +3339,7 @@ C
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
              ENDDO
            ENDIF
+#endif
 #endif
 #endif
         ELSEIF(ITRSRF(N).EQ.-1) THEN

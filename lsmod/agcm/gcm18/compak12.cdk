@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
@@ -313,12 +314,8 @@ C
       COMMON /PAK/ DLONPAK(IP0J)
       COMMON /PAK/ DMSOPAK(IP0J)
       COMMON /PAK/ DMSOPAL(IP0J)
-#if defined carbon
-#ifndef specified_co2
       COMMON /PAK/ ECO2PAK(IP0J)
       COMMON /PAK/ ECO2PAL(IP0J)
-#endif
-#endif
       COMMON /PAK/ EDMSPAK(IP0J)
       COMMON /PAK/ EDMSPAL(IP0J)
       COMMON /PAK/ EMISPAK(IP0J)

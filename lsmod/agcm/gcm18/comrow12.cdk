@@ -1,6 +1,7 @@
 %COMDECK COMROW12 
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
 C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
@@ -625,11 +626,12 @@ C
       COMMON /ROW/ XFSROW  (ILG,NTRAC)
       COMMON /ROW/ XSFXROL (ILG,NTRAC)
       COMMON /ROW/ XSFXROW (ILG,NTRAC)
-      COMMON /ROW/ XSRFROL(ILG,NTRAC)
+      COMMON /ROW/ XSRFROL (ILG,NTRAC)
       COMMON /ROW/ XSRFROW (ILG,NTRAC)
       COMMON /ROW/ XTPFROM (ILG,NTRAC)
       COMMON /ROW/ XTPHROM (ILG,NTRAC)
       COMMON /ROW/ XTPTROM (ILG,NTRAC)
+      COMMON /ROW/ XTVIROS (ILG,NTRAC)
       COMMON /ROW/ XTVIROW (ILG,NTRAC)
       COMMON /ROW/ XTVIROM (ILG,NTRAC)
       COMMON /ROW/ XWF0ROL (ILG,ILEV,NTRAC)

@@ -11,7 +11,7 @@
      +                    FDLT, FLGT, FDLCT, CSBT, CLBT, 
      +                    PART, CSDT, CSFT,
      +                    FSDBT, FSFBT, CSDBT, CSFBT, FSSBT, FSSCBT,
-     +                    TBND,
+     +                    TBND, EXTA055,
      9                    SHTJ, TFULL, SHJ, DSHJ, DZ, T, O3, Q,
      A                    CO2, CH4, AN2O, F11, F12, F113, F114,
      B                    CLD, RH, ANU, ETA, AERIN, IDIMR, IPAM,
@@ -288,7 +288,7 @@ C     * GATHERED AND OTHER WORK ARRAYS USED GENERALLY BY SOLAR.
 C
       REAL  ,  DIMENSION(ILG,LAY,NBS) :: EXTA,EXOMA,EXOMGA,FA
       REAL  ,  DIMENSION(ILG,LAY,NBS) :: EXTB,ODFB,SSAB,ABSB
-      REAL  ,  DIMENSION(ILG,LAY)     :: EXTA055,OMA055,GA055,
+      REAL  ,  DIMENSION(ILG,LAY)     :: OMA055,GA055,
      1                                   EXTB055,ODF055,SSA055,ABS055
       REAL  ,  DIMENSION(ILG,LAY)     :: TAUCSG,TAUOMGC,CLDMG,
      1                                   TG,TAUOMA,TAUOMGA

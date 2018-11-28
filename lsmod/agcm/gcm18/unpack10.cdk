@@ -965,6 +965,8 @@ C
           SO4CROW(I,L) = SO4CPAK(IOFF+I,L)
           TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
           TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
+          EA55ROL(I,L) = EA55PAL(IOFF+I,L)
+          EA55ROW(I,L) = EA55PAK(IOFF+I,L)
         ENDDO
       ENDDO
 C

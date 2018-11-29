@@ -727,7 +727,7 @@ C
       REAL, DIMENSION(ILG,ILEV,2) :: HRSO2ROW_R, HRLCO2ROW_R
       REAL, DIMENSION(ILG,ILEV)   :: HRSCO2ROW_R, HRSCH4ROW_R, 
      1                               HRLO3ROW_R, HRLCH4ROW_R,
-     2                               HRLN2OROW_R
+     2                               HRLN2OROW_R, TBNDROL_R
 #endif
 #if defined (emists)
 #ifndef pla
@@ -2659,7 +2659,7 @@ C For "VOL" radiative forcing zero out the optical properties
      +              CSBROT_R(1,1,NRF), CLBROT_R(1,1,NRF),
      +              PARROT_R, CSDROT_R, CSFROT_R,
      +              FSDBROT_R, FSFBROT_R, CSDBROT_R, CSFBROT_R, 
-     +              FSSBROT_R, FSSCBROT_R,
+     +              FSSBROT_R, FSSCBROT_R, TBNDROL_R,
      F              SHTJ,TFROW_R, SHJ,DSHJ,DZ,THROW_R(1,2), OZPHS(1,2),
      G              QC, CO2ROX, CH4ROX, N2OROX,
      H              F11ROX, F12ROX, F113ROX, F114ROX,

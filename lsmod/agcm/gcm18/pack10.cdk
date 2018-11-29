@@ -1,4 +1,5 @@
 %COMDECK PACK10 
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
 C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
@@ -213,30 +214,32 @@ C     * GENERAL PHYSICS ARRAYS.
 C
       DO L=1,ILEV
         DO I=IL1,IL2
-          ALMCPAK(IOFF+I,L) = ALMCROW(I,L)
-          ALMXPAK(IOFF+I,L) = ALMXROW(I,L)
-          CICPAK (IOFF+I,L) = CICROW (I,L)
-          CLCVPAK(IOFF+I,L) = CLCVROW(I,L)
-          CLDPAK (IOFF+I,L) = CLDROW (I,L)
-          CLWPAK (IOFF+I,L) = CLWROW (I,L)
-          CVARPAK(IOFF+I,L) = CVARROW(I,L)
-          CVMCPAK(IOFF+I,L) = CVMCROW(I,L)
-          CVSGPAK(IOFF+I,L) = CVSGROW(I,L)
-          FTOXPAK(IOFF+I,L) = FTOXROW(I,L)
-          FTOYPAK(IOFF+I,L) = FTOYROW(I,L)
-          HRLPAK (IOFF+I,L) = HRLROW (I,L)
-          HRSPAK (IOFF+I,L) = HRSROW (I,L)
-          OMETPAK(IOFF+I,L) = OMETROW(I,L)
-          QWF0PAL(IOFF+I,L) = QWF0ROL(I,L)
-          QWFMPAL(IOFF+I,L) = QWFMROL(I,L)
-          RHPAK  (IOFF+I,L) = RHROW  (I,L)
-          SCDNPAK(IOFF+I,L) = SCDNROW(I,L)
-          SCLFPAK(IOFF+I,L) = SCLFROW(I,L)
-          SLWCPAK(IOFF+I,L) = SLWCROW(I,L)
-          TACNPAK(IOFF+I,L) = TACNROW(I,L)
-          TDOXPAK(IOFF+I,L) = TDOXROW(I,L)
-          TDOYPAK(IOFF+I,L) = TDOYROW(I,L)
-          ZDETPAK(IOFF+I,L) = ZDETROW(I,L)
+          ALMCPAK(IOFF+I,L)  = ALMCROW(I,L)
+          ALMXPAK(IOFF+I,L)  = ALMXROW(I,L)
+          CICPAK (IOFF+I,L)  = CICROW (I,L)
+          CLCVPAK(IOFF+I,L)  = CLCVROW(I,L)
+          CLDPAK (IOFF+I,L)  = CLDROW (I,L)
+          CLWPAK (IOFF+I,L)  = CLWROW (I,L)
+          CVARPAK(IOFF+I,L)  = CVARROW(I,L)
+          CVMCPAK(IOFF+I,L)  = CVMCROW(I,L)
+          CVSGPAK(IOFF+I,L)  = CVSGROW(I,L)
+          FTOXPAK(IOFF+I,L)  = FTOXROW(I,L)
+          FTOYPAK(IOFF+I,L)  = FTOYROW(I,L)
+          HRLPAK (IOFF+I,L)  = HRLROW (I,L)
+          HRSPAK (IOFF+I,L)  = HRSROW (I,L)
+          HRLCPAK (IOFF+I,L) = HRLCROW (I,L)
+          HRSCPAK (IOFF+I,L) = HRSCROW (I,L)
+          OMETPAK(IOFF+I,L)  = OMETROW(I,L)
+          QWF0PAL(IOFF+I,L)  = QWF0ROL(I,L)
+          QWFMPAL(IOFF+I,L)  = QWFMROL(I,L)
+          RHPAK  (IOFF+I,L)  = RHROW  (I,L)
+          SCDNPAK(IOFF+I,L)  = SCDNROW(I,L)
+          SCLFPAK(IOFF+I,L)  = SCLFROW(I,L)
+          SLWCPAK(IOFF+I,L)  = SLWCROW(I,L)
+          TACNPAK(IOFF+I,L)  = TACNROW(I,L)
+          TDOXPAK(IOFF+I,L)  = TDOXROW(I,L)
+          TDOYPAK(IOFF+I,L)  = TDOYROW(I,L)
+          ZDETPAK(IOFF+I,L)  = ZDETROW(I,L)
         ENDDO
       ENDDO
 C
@@ -1078,6 +1081,11 @@ C
       HRLPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP) =
      &          HRLROW_R (IL1:IL2,1:ILEV,1:NRFP)
 
+      HRSCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP) =
+     &          HRSCROW_R (IL1:IL2,1:ILEV,1:NRFP)
+      HRLCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP) =
+     &          HRLCROW_R (IL1:IL2,1:ILEV,1:NRFP)
+
       !--- surface fluxes from secondary radiation calls
       CSBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP) = CSBROL_R(IL1:IL2,1:NRFP)
       CLBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP) = CLBROL_R(IL1:IL2,1:NRFP)
@@ -1128,6 +1136,8 @@ C
           TTPPPAK(IOFF+I,L) = TTPPROW(I,L)
           TTPSPAK(IOFF+I,L) = TTPSROW(I,L)
           TTPVPAK(IOFF+I,L) = TTPVROW(I,L)
+          TTSCPAK(IOFF+I,L) = TTSCROW(I,L)
+          TTLCPAK(IOFF+I,L) = TTLCROW(I,L)
 #endif
 #if defined qprhsc
           QTPCPAK(IOFF+I,L) = QTPCROW(I,L)

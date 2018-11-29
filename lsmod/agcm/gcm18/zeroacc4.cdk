@@ -1,5 +1,6 @@
 %COMDECK ZEROACC4 
 C
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 3/2018  - J. Cole       Add radiative flux profiles
 C     *                             Remove ASNF,CSNF,ALNF,CLNF
 C     * Oct 12/2018 - M.Lazare.     Added {TBNDPAK,TBNDPAL}.
@@ -738,6 +739,9 @@ C
       RDTPAM_R (:,:,:) = 0.0
       HRSPAK_R (:,:,:) = 0.0
       HRLPAK_R (:,:,:) = 0.0
+      HRSCPAK_R (:,:,:) = 0.0
+      HRLCPAK_R (:,:,:) = 0.0
+
       CSBPAL_R (:,:) = 0.0
       CLBPAL_R (:,:) = 0.0
       FSGPAL_R (:,:) = 0.0

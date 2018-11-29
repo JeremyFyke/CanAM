@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
 C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
@@ -232,6 +233,8 @@ C
       COMMON /ROW/ HNO3ROW (ILG,ILEV)
       COMMON /ROW/ HRLROW  (ILG,ILEV)
       COMMON /ROW/ HRSROW  (ILG,ILEV)
+      COMMON /ROW/ HRLCROW (ILG,ILEV)
+      COMMON /ROW/ HRSCROW (ILG,ILEV)
       COMMON /ROW/ NH3ROL  (ILG,ILEV)
       COMMON /ROW/ NH3ROW  (ILG,ILEV)
       COMMON /ROW/ NH4ROL  (ILG,ILEV)
@@ -998,20 +1001,22 @@ C
       COMMON /ROW/ FLCUROL_R (ILG,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
       COMMON /ROW/ FLCDROL_R (ILG,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
 C
-      COMMON /ROW/ RDTROW_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ RDTROL_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ RDTROM_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ HRSROW_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ HRLROW_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ CSBROL_R (ILG,NRFP)
-      COMMON /ROW/ CLBROL_R (ILG,NRFP)
-      COMMON /ROW/ FSGROL_R (ILG,NRFP)
-      COMMON /ROW/ FLGROL_R (ILG,NRFP)
-      COMMON /ROW/ CSBROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ CLBROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ FSGROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ FLGROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ KTHROL   (ILG)
+      COMMON /ROW/ RDTROW_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ RDTROL_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ RDTROM_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRSROW_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRLROW_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRSCROW_R (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRLCROW_R (ILG,ILEV,NRFP)
+      COMMON /ROW/ CSBROL_R  (ILG,NRFP)
+      COMMON /ROW/ CLBROL_R  (ILG,NRFP)
+      COMMON /ROW/ FSGROL_R  (ILG,NRFP)
+      COMMON /ROW/ FLGROL_R  (ILG,NRFP)
+      COMMON /ROW/ CSBROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ CLBROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ FSGROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ FLGROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ KTHROL    (ILG)
 #endif
 #if defined tprhs                                                           
       COMMON /ROW/ TTPROW (ILG,ILEV)                               
@@ -1039,6 +1044,8 @@ C
       COMMON /ROW/ TTPPROW(ILG,ILEV)
       COMMON /ROW/ TTPSROW(ILG,ILEV)
       COMMON /ROW/ TTPVROW(ILG,ILEV)
+      COMMON /ROW/ TTSCROW(ILG,ILEV)
+      COMMON /ROW/ TTLCROW(ILG,ILEV)
 #endif
 #if defined qprhsc
       COMMON /ROW/ QTPCROW(ILG,ILEV)

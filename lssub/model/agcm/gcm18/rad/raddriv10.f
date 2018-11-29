@@ -1,4 +1,4 @@
-      SUBROUTINE RADDRIV10(HRS, HRL, 
+      SUBROUTINE RADDRIV10(HRS, HRL, HRSC, HRLC,
      1                    HRSH2O, HRSO3, HRSCO2, HRSO2, HRSCH4,
      2                    HRLH2O, HRLO3, HRLCO2, HRLCH4, HRLN2O,
      +                    FSAU,FSAD,FLAU,FLAD,
@@ -160,7 +160,7 @@ C
 C
 C     * OUTPUT ARRAYS.
 C
-      REAL, DIMENSION(ILG,LAY) ::   HRS, HRL
+      REAL, DIMENSION(ILG,LAY) ::   HRS, HRL, HRSC, HRLC
       REAL, DIMENSION(ILG,LAY,3) :: HRSH2O
       REAL, DIMENSION(ILG,LAY,9) :: HRSO3, HRLH2O
       REAL, DIMENSION(ILG,LAY,2) :: HRSO2, HRLCO2
@@ -1413,6 +1413,9 @@ C
       DO K = 1, LAY
       DO I = IL1, IL2
         HRS(I,K)                =  0.0
+        HRL(I,K)                =  0.0
+        HRSC(I,K)               =  0.0
+        HRLC(I,K)               =  0.0
         HRSH2O(I,K,1)           =  0.0
         HRSH2O(I,K,2)           =  0.0
         HRSH2O(I,K,3)           =  0.0
@@ -1967,6 +1970,11 @@ C
      2                             A1(I,2)
                  HRS(J,K)       =  HRS(J,K) + HRCOEF * MAX(DFNET,0.) /
      1                             DP(I,K)
+                 DFNETC         = (TRAN(I,1,K) - TRAN(I,1,KP1) -
+     1                             REFL(I,1,K) + REFL(I,1,KP1)) * 
+     2                             A1(I,2)
+                 HRSC(J,K)      =  HRSC(J,K) + HRCOEF * MAX(DFNETC,0.) /
+     1                             DP(I,K)
               ENDIF
 C
               IF (IRAD_FLUX_PROFS .NE. 0) THEN
@@ -2264,6 +2272,9 @@ C
               DFNET             =  TRAN(I,2,K) - TRAN(I,2,KP1)
               HRS(J,K)          =  HRS(J,K) + HRCOEF * A1(I,2) * 
      1                             MAX(DFNET,0.) / DP(I,K)
+              DFNETC            =  TRAN(I,1,K) - TRAN(I,1,KP1)
+              HRSC(J,K)         =  HRSC(J,K) + HRCOEF * A1(I,2) * 
+     1                             MAX(DFNETC,0.) / DP(I,K)              
           ENDIF
 C     
           IF (IRAD_FLUX_PROFS .NE. 0) THEN
@@ -2524,27 +2535,29 @@ C
         END DO ! K
       END IF
 
-          IF(IMAM.NE.0)                      THEN
+      IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C
 C     ADD THE HEATING RATE FOR EACH GAS TOGETHER                       C
 C----------------------------------------------------------------------C
 C
-      DO K = 1, LAY
-      DO I = IL1G, IL2G
-        J = ISUN(I)
-        HRS(J,K)                =  HRSH2O(J,K,1) + HRSH2O(J,K,2) +
-     1                             HRSH2O(J,K,3) + 
-     2                             HRSO3 (J,K,1) + HRSO3 (J,K,2) + 
-     3                             HRSO3 (J,K,3) + HRSO3 (J,K,4) +
-     4                             HRSO3 (J,K,5) + HRSO3 (J,K,6) +
-     5                             HRSO3 (J,K,7) + HRSO3 (J,K,8) +
-     6                             HRSO3 (J,K,9) +
-     7                             HRSCO2(J,K)   + HRSCH4(J,K) +
-     8                             HRSO2(J,K,1)  + HRSO2(J,K,2)
-      ENDDO
-      ENDDO
-          ENDIF
+         DO K = 1, LAY
+            DO I = IL1G, IL2G
+               J = ISUN(I)
+               HRS(J,K) =  HRSH2O(J,K,1) + HRSH2O(J,K,2)
+     1                  +  HRSH2O(J,K,3) 
+     2                  +  HRSO3 (J,K,1) + HRSO3 (J,K,2)
+     3                  +  HRSO3 (J,K,3) + HRSO3 (J,K,4)
+     4                  +  HRSO3 (J,K,5) + HRSO3 (J,K,6)
+     5                  +  HRSO3 (J,K,7) + HRSO3 (J,K,8)
+     6                  +  HRSO3 (J,K,9)
+     7                  +  HRSCO2(J,K)   + HRSCH4(J,K) 
+     8                  +  HRSO2(J,K,1)  + HRSO2(J,K,2)
+
+               HRSC(J,K) = HRS(J,K)
+            ENDDO
+         ENDDO
+      ENDIF ! IMAM
  
   499 CONTINUE
       ENDIF
@@ -2591,6 +2604,7 @@ C
           QG(I,K)               =  MAX (QMR, QMIN)
 C
           HRL(I,K)              =  0.0
+          HRLC(I,K)             =  0.0
           HRLH2O(I,K,1)         =  0.0
           HRLH2O(I,K,2)         =  0.0
           HRLH2O(I,K,3)         =  0.0
@@ -2865,6 +2879,12 @@ C
      1                             REFL(I,2,K) + REFL(I,2,KP1)
               HRL(I,K)          =  HRL(I,K) + 
      1                             HRCOEF * DFNET / DP(I,K) * PGW
+
+              DFNETC            =  TRAN(I,1,K) - TRAN(I,1,KP1) -
+     1                             REFL(I,1,K) + REFL(I,1,KP1)
+              HRLC(I,K)         =  HRLC(I,K) + 
+     1                             HRCOEF * DFNETC / DP(I,K) * PGW
+
           ENDIF
 C
 
@@ -3119,6 +3139,11 @@ C
      1                           REFL(I,2,K) + REFL(I,2,KP1)
               HRL(I,K)        =  HRL(I,K) +
      1                           HRCOEF * DFNET / DP(I,K) * PGW
+
+              DFNETC          =  TRAN(I,1,K) - TRAN(I,1,KP1) -
+     1                           REFL(I,1,K) + REFL(I,1,KP1)
+              HRLC(I,K)       =  HRLC(I,K) +
+     1                           HRCOEF * DFNETC / DP(I,K) * PGW
           ENDIF
 C
 
@@ -3300,25 +3325,26 @@ C
               FDLT(I,M) = FLXDT(I,M,LEV)
            END IF
   975   CONTINUE
-          IF(IMAM.NE.0)                      THEN
+
+        IF(IMAM.NE.0)                      THEN
 C
 C----------------------------------------------------------------------C
 C     ADD THE COOLING RATE FOR EACH GAS TOGETHER                       C
 C----------------------------------------------------------------------C
 C
-      DO K = 1, LAY
-      DO I = IL1, IL2
-        HRL(I,K)                =  HRLH2O(I,K,1) + HRLH2O(I,K,2) + 
-     1                             HRLH2O(I,K,3) + HRLH2O(I,K,4) + 
-     2                             HRLH2O(I,K,5) + HRLH2O(I,K,6) + 
-     3                             HRLH2O(I,K,7) + HRLH2O(I,K,8) +
-     4                             HRLH2O(I,K,9) + 
-     5                             HRLO3(I,K) +
-     6                             HRLCO2(I,K,1) + HRLCO2(I,K,2) +
-     7                             HRLCH4(I,K) + HRLN2O(I,K)
-      ENDDO
-      ENDDO
-          ENDIF
+           DO K = 1, LAY
+              DO I = IL1, IL2
+                 HRL(I,K) =  HRLH2O(I,K,1) + HRLH2O(I,K,2)
+     1                    + HRLH2O(I,K,3) + HRLH2O(I,K,4)
+     2                    + HRLH2O(I,K,5) + HRLH2O(I,K,6)
+     3                    + HRLH2O(I,K,7) + HRLH2O(I,K,8)
+     4                    + HRLH2O(I,K,9)
+     5                    + HRLO3(I,K)
+     6                    + HRLCO2(I,K,1) + HRLCO2(I,K,2)
+     7                    + HRLCH4(I,K) + HRLN2O(I,K)
+              ENDDO
+           ENDDO
+        ENDIF ! IMAM
 C
       IF (IRAD_FLUX_PROFS .NE. 0) THEN
          DO K = 1, LEV

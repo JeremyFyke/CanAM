@@ -2255,7 +2255,7 @@ C
 #endif
       ITILERAD=1
       IF(ITILERAD.EQ.0)    CALL XIT('PHYSICI',-15)
-      CALL RADDRIV10(HRSROW, HRLROW, 
+      CALL RADDRIV10(HRSROW, HRLROW, HRSCROW, HRLCROW,
      1              HRSH2OROW, HRSO3ROW, HRSCO2ROW, HRSO2ROW, HRSCH4ROW,
      2              HRLH2OROW, HRLO3ROW, HRLCO2ROW, HRLCH4ROW,HRLN2OROW,
      +              FSAUROL,FSADROL,FLAUROL,FLADROL,
@@ -2639,6 +2639,7 @@ C For "VOL" radiative forcing zero out the optical properties
       ITILERAD=1
 
           CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF), 
+     +                   HRSCROW_R(1,1,NRF), HRLCROW_R(1,1,NRF),
      1              HRSH2OROW_R, HRSO3ROW_R, HRSCO2ROW_R, 
      2              HRSO2ROW_R,  HRSCH4ROW_R,
      3              HRLH2OROW_R, HRLO3ROW_R, HRLCO2ROW_R,
@@ -2862,6 +2863,8 @@ C     * RADIATIVE TRANSFER WAS OUT OF BOUNDS.
 #if defined (tprhsc)
             TTPSROW(IL,L) = TTPSROW(IL,L)+HRSROW(IL,L)*SAVERAD
             TTPLROW(IL,L) = TTPLROW(IL,L)+HRLROW(IL,L)*SAVERAD
+            TTSCROW(IL,L) = TTSCROW(IL,L)+HRSCROW(IL,L)*SAVERAD
+            TTLCROW(IL,L) = TTLCROW(IL,L)+HRLCROW(IL,L)*SAVERAD
 #endif
   350 CONTINUE
 #if defined (radforce)

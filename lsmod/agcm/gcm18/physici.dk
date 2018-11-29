@@ -17,7 +17,8 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
-C     * Nov -5/2018 - M.Lazare.   - Comment out abort for PHYSICI, -40 crash.
+C     * Nov 28/2018 - M.Lazare.   - Only inject XSFXROW for CO2 if NOT specified_co2.
+C     * Nov 05/2018 - M.Lazare.   - Comment out abort for PHYSICI, -40 crash.
 C     * Nov 03/2018 - M.Lazare.   - Pass in new GSNOROW to SFCPROC2 and accumulate new FNLAROW.
 C     *                           - Define SAVE3HR and calculate new 3HR save fields.
 C     *                           - Pass in SAVE3HR to SFCPROC2 and pass out new ROF3HROL,PCPN3HROW.
@@ -3315,9 +3316,15 @@ C
         XMMR=CONTRAC(N)*MW(N)/AIR_MWG                
         IF(ITRSRF(N).GE.1) THEN
           DO IL=IL1,IL2 
-            XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXROW(IL,N)*    
+            XSFXINJ=XSFXROW(IL,N)
+            IF(N.EQ.ICO2)                                       THEN
+#if defined (specified_co2)
+            XSFXINJ=0. 
+#endif
+            ENDIF
+            XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXINJ *
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
-           ENDDO
+          ENDDO
         ELSEIF(ITRSRF(N).EQ.-1) THEN
           DO IL=IL1,IL2
             XSFXROW(IL,N)     = (XMMR-XROW(IL,ILEV+1,N))*

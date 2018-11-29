@@ -175,6 +175,27 @@ C
      1                                NC4TO8(" HRL"),LH(L),GLL,WRKS)
             CALL PUTGGB3( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" HRS"),LH(L),GLL,WRKS) 
+            CALL PUTGGB3(HRLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("HRLC"),LH(L),GLL,WRKS)
+            CALL PUTGGB3(HRSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                                NC4TO8("HRSC"),LH(L),GLL,WRKS) 
+#if defined rad_flux_profs
+            RFNAME="HRS"//RFP_ID(1:1)
+            CALL PUTGGB3(HRSPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HRL"//RFP_ID(1:1)
+            CALL PUTGGB3(HRLPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HSC"//RFP_ID(1:1)
+            CALL PUTGGB3(HRSCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HLC"//RFP_ID(1:1)
+            CALL PUTGGB3(HRLCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+#endif
 #if defined qconsav
             CALL PUTGGB3(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("QWF0"),LH(L),GLL,WRKS)

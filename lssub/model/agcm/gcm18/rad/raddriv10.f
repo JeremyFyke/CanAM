@@ -162,7 +162,7 @@ C
       REAL, DIMENSION(ILG,LAY,9) :: HRSO3, HRLH2O
       REAL, DIMENSION(ILG,LAY,2) :: HRSO2, HRLCO2
       REAL, DIMENSION(ILG,LAY)   :: HRSCO2, HRSCH4, HRLO3, HRLCH4, 
-     1                              HRLN2O  
+     1                              HRLN2O, EXTA055  
 
       REAL, DIMENSION(ILG)     ::   FSG, FSD, FSF, FSV, FSI,
      2                              FDL, FLG, FDLC, CSB, CLB, PAR, 

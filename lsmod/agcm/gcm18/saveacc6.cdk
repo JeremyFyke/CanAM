@@ -2700,57 +2700,44 @@ c.........T_* - T_o at all model levels
      1                   K,NUPR,NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
           ENDDO
 
-c.........evaluate perturbation fluxes at all model levels
-
-
-          FSAUPAK_R(:,1:ILEV+2,NRF)= FSAUPAK_R(:,1:ILEV+2,NRF)
-     &                             - FSAUPAK  (:,1:ILEV+2)         
-          FSADPAK_R(:,1:ILEV+2,NRF)= FSADPAK_R(:,1:ILEV+2,NRF)
-     &                             - FSADPAK  (:,1:ILEV+2)
-          FLAUPAK_R(:,1:ILEV+2,NRF)= FLAUPAK_R(:,1:ILEV+2,NRF)
-     &                             - FLAUPAK  (:,1:ILEV+2)         
-          FLADPAK_R(:,1:ILEV+2,NRF)= FLADPAK_R(:,1:ILEV+2,NRF)
-     &                             - FLADPAK  (:,1:ILEV+2)
-
-          FSCUPAK_R(:,1:ILEV+2,NRF)= FSCUPAK_R(:,1:ILEV+2,NRF)
-     &                             - FSCUPAK  (:,1:ILEV+2)         
-          FSCDPAK_R(:,1:ILEV+2,NRF)= FSCDPAK_R(:,1:ILEV+2,NRF)
-     &                             - FSCDPAK  (:,1:ILEV+2)
-          FLCUPAK_R(:,1:ILEV+2,NRF)= FLCUPAK_R(:,1:ILEV+2,NRF)
-     &                             - FLCUPAK  (:,1:ILEV+2)         
-          FLCDPAK_R(:,1:ILEV+2,NRF)= FLCDPAK_R(:,1:ILEV+2,NRF)
-     &                             - FLCDPAK  (:,1:ILEV+2)
-
           DO L=1,ILEV+2
+
             !--- Upward all-sky shortwave flux
             RFNAME="SAU"//RFP_ID(1:1)
             CALL PUTGGB3(FSAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
             !--- Downward all-sky shortwave flux
             RFNAME="SAD"//RFP_ID(1:1)
             CALL PUTGGB3(FSADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
             !--- Upward all-sky longwave flux
             RFNAME="LAU"//RFP_ID(1:1)
             CALL PUTGGB3(FLAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
             !--- Downward all-sky longwave flux
             RFNAME="LAD"//RFP_ID(1:1)
             CALL PUTGGB3(FLADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
 
+
             !--- Upward clear-sky shortwave flux
             RFNAME="SCU"//RFP_ID(1:1)
             CALL PUTGGB3(FSCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
             !--- Downward clear-sky shortwave flux
             RFNAME="SCD"//RFP_ID(1:1)
             CALL PUTGGB3(FSCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
             !--- Upward clear-sky longwave flux
             RFNAME="LCU"//RFP_ID(1:1)
             CALL PUTGGB3(FLCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
             !--- Downward clear-sky longwave flux
             RFNAME="LCD"//RFP_ID(1:1)
             CALL PUTGGB3(FLCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,

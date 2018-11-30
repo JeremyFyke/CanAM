@@ -175,10 +175,6 @@ C
      1                                NC4TO8(" HRL"),LH(L),GLL,WRKS)
             CALL PUTGGB3( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" HRS"),LH(L),GLL,WRKS) 
-            CALL PUTGGB3(HRLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HRLC"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(HRSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                                NC4TO8("HRSC"),LH(L),GLL,WRKS) 
 #if defined qconsav
             CALL PUTGGB3(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("QWF0"),LH(L),GLL,WRKS)

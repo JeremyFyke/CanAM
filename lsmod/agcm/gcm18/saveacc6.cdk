@@ -2846,14 +2846,6 @@ C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
       IF (LSRAD)                                                 THEN
           K = KOUNT
           DO 570 L=1,ILEV
-              CALL PUTGGB3(TTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPS"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(TTPLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPL"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(TTSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTSC"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(TTLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTLC"),LH(L),GLL,WRKS)
               CALL PUTGGB3(TTPVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
      1                                NC4TO8("TTPV"),LH(L),GLL,WRKS)
               CALL PUTGGB3(TTPMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
@@ -2867,18 +2859,76 @@ C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
               CALL PUTGGB3(TTPNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
      1                                NC4TO8("TTPN"),LH(L),GLL,WRKS)
   570     CONTINUE
-          CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
+
           CALL PKZEROS2(TTPVPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPMPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPCPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPPPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPKPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPNPAK,IJPAK,ILEV)
+       END IF
+#endif
+#if (defined (tprhsc) || defined (radforce))
+      IF (LSRAD)                                                 THEN
+          K = KOUNT
+
+          DO L=1,ILEV
+              CALL PUTGGB3(TTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTPS"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(TTPLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTPL"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(TTSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTSC"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(TTLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTLC"),LH(L),GLL,WRKS)
+          END DO ! L
+
+          CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)
+          CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)
+          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
+          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
+       END IF
+#endif
+
+#if defined (radforce)
+C     * SAVE THE HEATING DIAGNOSTIC CALCULATIONS WHICH WILL ALLOW ATTRIBUTION
+C     * OF HEATING RATES TO DIFFERENT COMPONENTS.
+       IF (LSRAD)                                                 THEN
+          K = KOUNT
+
+          DO NRF=1,NRFP
+
+           WRITE(RFP_ID,'(I2.2)')NRF
+
+           DO L=1,ILEV
+
+            RFNAME="HRS"//RFP_ID(1:1)
+            CALL PUTGGB3(HRSPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HRL"//RFP_ID(1:1)
+            CALL PUTGGB3(HRLPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HSC"//RFP_ID(1:1)
+            CALL PUTGGB3(HRSCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HLC"//RFP_ID(1:1)
+            CALL PUTGGB3(HRLCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+         ENDDO ! L
+       ENDDO ! NRFP
+
+       HRSPAK_R(:,:,:)  = 0.0
+       HRLPAK_R(:,:,:)  = 0.0
+       HRSCPAK_R(:,:,:) = 0.0
+       HRLCPAK_R(:,:,:) = 0.0
+
       ENDIF
 #endif
+
 #if defined qprhsc
 
 C     * SAVE PHYSICS COMPONENT SPEC. HUM. TENDENCIES EVERY ISRAD STEPS

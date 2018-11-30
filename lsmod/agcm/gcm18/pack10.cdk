@@ -1130,12 +1130,14 @@ C
 #if defined tprhsc
           TTPCPAK(IOFF+I,L) = TTPCROW(I,L)
           TTPKPAK(IOFF+I,L) = TTPKROW(I,L)
-          TTPLPAK(IOFF+I,L) = TTPLROW(I,L)
           TTPMPAK(IOFF+I,L) = TTPMROW(I,L)
           TTPNPAK(IOFF+I,L) = TTPNROW(I,L)
           TTPPPAK(IOFF+I,L) = TTPPROW(I,L)
-          TTPSPAK(IOFF+I,L) = TTPSROW(I,L)
           TTPVPAK(IOFF+I,L) = TTPVROW(I,L)
+#endif
+#if (defined (tprhsc) || defined (radforce))
+          TTPLPAK(IOFF+I,L) = TTPLROW(I,L)
+          TTPSPAK(IOFF+I,L) = TTPSROW(I,L)
           TTSCPAK(IOFF+I,L) = TTSCROW(I,L)
           TTLCPAK(IOFF+I,L) = TTLCROW(I,L)
 #endif

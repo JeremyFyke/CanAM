@@ -2860,7 +2860,7 @@ C     * RADIATIVE TRANSFER WAS OUT OF BOUNDS.
       DO 350 IL=IL1,IL2
             TTG(IL,L) = TTG(IL,L) + HRSROW(IL,L) + HRLROW(IL,L)
             TBNDROW(IL,L) = TBNDROW(IL,L) + TBNDROL(IL,L)*SAVERAD
-#if defined (tprhsc)
+#if (defined (tprhsc) || defined (radforce))
             TTPSROW(IL,L) = TTPSROW(IL,L)+HRSROW(IL,L)*SAVERAD
             TTPLROW(IL,L) = TTPLROW(IL,L)+HRLROW(IL,L)*SAVERAD
             TTSCROW(IL,L) = TTSCROW(IL,L)+HRSCROW(IL,L)*SAVERAD

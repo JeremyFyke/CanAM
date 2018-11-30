@@ -1,6 +1,8 @@
 %COMDECK COMPAK12 
+C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS for sampled burdens.
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
 C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
 C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
@@ -313,12 +315,8 @@ C
       COMMON /PAK/ DLONPAK(IP0J)
       COMMON /PAK/ DMSOPAK(IP0J)
       COMMON /PAK/ DMSOPAL(IP0J)
-#if defined carbon
-#ifndef specified_co2
       COMMON /PAK/ ECO2PAK(IP0J)
       COMMON /PAK/ ECO2PAL(IP0J)
-#endif
-#endif
       COMMON /PAK/ EDMSPAK(IP0J)
       COMMON /PAK/ EDMSPAL(IP0J)
       COMMON /PAK/ EMISPAK(IP0J)
@@ -641,6 +639,7 @@ C
       COMMON /PAK/ XTPFPAM(IP0J,NTRAC)
       COMMON /PAK/ XTPHPAM(IP0J,NTRAC)
       COMMON /PAK/ XTPTPAM(IP0J,NTRAC)
+      COMMON /PAK/ XTVIPAS(IP0J,NTRAC)
       COMMON /PAK/ XTVIPAK(IP0J,NTRAC)
       COMMON /PAK/ XTVIPAM(IP0J,NTRAC)
       COMMON /PAK/ XWF0PAL(IP0J,ILEV,NTRAC)

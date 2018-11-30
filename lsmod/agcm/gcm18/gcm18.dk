@@ -1,11 +1,14 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Nov 20/2018 - M.Lazare.   - Initialize ECO2PAK and ECO2PAL to zero in Section 0 for all cases.
 C     * Nov 03/2018 - M.Lazare.   - Add LS3HR,HNAME, OUT3HR and NU3HR for 3-hour saving output.
 C     * Oct 31/2018 - S.Kharin.   - Add back SNOPAT8=SNOPAT(:,IOSIC) before COUPLER_IN.
 C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
 C     *                             32-bit removed, since overwritten anyway. Tested to
 C     *                             be bit-for-bit.
+C     * Oct 01/2018 - S.Kharin.   - Add quadrature of XSFX and XTVI.
+C     *                             Compute and apply CO2 tracer correction.
 C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN 
 C     *                             instead of GTPAL.
 C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
@@ -848,7 +851,12 @@ C
          REAL    :: TSCALJ(ILEV,NTRAC,NTASK_P)
          REAL    :: BWGK(NTASK_P)
          REAL    :: QFSO(NTASK_P)
+         REAL    :: XSFX(NTRAC,NTASK_P)
+         REAL    :: XTVI(NTRAC,NTASK_P)
       END TYPE XFER_T
+      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
+      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
       
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
       TYPE (XFER_T), POINTER :: TOTXFER(:)
@@ -1178,6 +1186,20 @@ C     * MPI TYPE INFO for BWGK
 C     * MPI TYPE INFO for QFSO
 
       COUNTS(NUM) = NTASK_P
+      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
+      MPITYP(NUM) = MY_REAL_TYPE
+      NUM = NUM+1
+
+C     * MPI TYPE INFO for XSFX
+
+      COUNTS(NUM) = NTRAC * NTASK_P
+      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
+      MPITYP(NUM) = MY_REAL_TYPE
+      NUM = NUM+1
+
+C     * MPI TYPE INFO for XTVI
+
+      COUNTS(NUM) = NTRAC * NTASK_P
       ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
       MPITYP(NUM) = MY_REAL_TYPE
       NUM = NUM+1
@@ -2297,7 +2319,13 @@ C
 #endif
       CALL INIT_SURFACE_ALBEDO2 (KSALB)
       CALL INIT_SNOW_RT_LUT()
-
+C
+C     * INITIALIZE CO2 EMISSION FIELDS SO THAT ARE DEFINED IN CASE
+C     * WE ARE RUNNING WITH SPECIFIED_CO2. THAT ENSURES WE CAN
+C     * SAVE THESE EMISSIONS FOR ALL CASES.
+C
+      ECO2PAK=0.
+      ECO2PAL=0.
 #if defined carbon
 #ifndef specified_co2
 C
@@ -2966,6 +2994,7 @@ C
      3     with_biogeochem,with_agcm_river_routing)
 #endif
 #endif
+C
       DO ICOUNT = 1, 9999999
 C
 #if defined timers
@@ -3040,10 +3069,11 @@ C
 C
 #if defined use_canam_32bit
 C
-C      * SNOPAT8 needs to be defined from the field read in the restart in case it is
-C      * not read in the coupler. This is true for AMIP mode.
+C    * SNOPAT8 needs to be defined from the field read in the restart in case it is
+C    * not read in the coupler. This is true for AMIP mode.
 C
       SNOPAT8=SNOPAT(:,IOSIC)
+C
       CALL COUPLER_IN(
      1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,
      2 int(IJPAK,kind=8),int(LON1,kind=8),
@@ -3605,12 +3635,14 @@ C
 C
          DO 236 N=1,NTRAC
             DO 235 L=1,ILEV
-                TFICXJ(L,N,J)=0.
-               TPHSXJ(L,N,J)=0.
+               TFICXJ (L,N,J)=0.
+               TPHSXJ (L,N,J)=0.
                TRACOLJ(L,N,J)=0.
                TMOMJ  (L,N,J)=0.
                TSCALJ (L,N,J)=0.
   235       CONTINUE
+            XSFX(N,J)=0.
+            XTVI(N,J)=0.
   236    CONTINUE
 C                                                   
   237 CONTINUE  
@@ -3638,6 +3670,8 @@ C
 C
       DO 240 N=1,NTRAC
          TFICX(N)=0.
+         XSFXT(N)=0.
+         XTVIT(N)=0.
          DO 239 L=1,ILEV
             TRACOL(L,N) = 0.
             TMOM  (L,N) = 0.
@@ -4868,6 +4902,8 @@ C
               XFER % TFICXJ (L,N,J) = TFICXJ (L,N,J)
               XFER % TPHSXJ (L,N,J) = TPHSXJ (L,N,J)
            ENDDO
+           XFER % XSFX(N,J)  = XSFX(N,J)
+           XFER % XTVI(N,J)  = XTVI(N,J)
         ENDDO
       ENDDO
 
@@ -4922,10 +4958,44 @@ C
               TFICXL(L,N) = TFICXL(L,N)  + XF_PTR % TFICXJ(L,N,J)
               TPHSXL(L,N) = TPHSXL(L,N)  + XF_PTR % TPHSXJ(L,N,J)
             ENDDO
+            XSFXT(N) = XSFXT(N) + XF_PTR % XSFX(N,J)
+            XTVIT(N) = XTVIT(N) + XF_PTR % XTVI(N,J)
           ENDDO
 C
         ENDDO
       ENDDO
+C
+C     * ACCUMULATE XSFXT
+C
+      DO N=1,NTRAC
+        XSFXTC(N) = XSFXTC(N) + XSFXT(N)
+      ENDDO
+C
+C     * ASSIGN INITIAL BURDEN IF THE INITIAL VALUE OF CO2 BURDEN IS 0.
+C     * THIS IS NEEDED ONLY WHEN INITIAL BURDEN DOES NOT EXIST IN RS FILE.
+C
+      IF(XTVIT0(ICO2).EQ.0.)then
+        DO N=1,NTRAC
+          XTVIT0(N) = XTVIT(N)
+        ENDDO
+        DO N=1,NTRAC
+          XSFXCORR(N)=0.
+        ENDDO
+      ELSE
+        DO N=1,NTRAC
+          XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
+        ENDDO
+      ENDIF
+C      IF(MYNODE.EQ.0)THEN
+C        write(6,*)'XTVIT0=',XTVIT0(ICO2)
+C        write(6,*)'XTVIT =',XTVIT(ICO2)
+C        write(6,*)'XSFXT =',XSFXT (ICO2)
+C        write(6,*)'XSFXTacc=',XSFXTC(ICO2)
+C        write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
+C        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
+C        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
+C      ENDIF
+
 C-------------------------------------------------------------------- 
 C     * SECTION 4- END OF LATITUDE LOOPS.
 
@@ -5271,72 +5341,6 @@ C     * IF A COUPLED OCEAN IS INCLUDED, SAVE REQUIRED FIELDS TO
 C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
 C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
 C
-
-#if defined relax
-      if(relax_ocn.eq.1)then
-c     average heat tendencies over day
-        TND_TBEG=TND_TBEG/FLOAT(ISBEG)
-        TND_TBEI=TND_TBEI/FLOAT(ISBEG)
-        TND_TBES=TND_TBES/FLOAT(ISBEG)
-
-        TND_SBEG=TND_SBEG/FLOAT(ISBEG)
-        TND_SBEI=TND_SBEI/FLOAT(ISBEG)
-        TND_SBES=TND_SBES/FLOAT(ISBEG)
-      endif ! relax_ocn
-
-      if(relax_ocn_bc.eq.1)then
-c     add climatological heat tendencies
-        TND_TBEG=rlx_tbeg*TND_TBEG+rlc_tbeg*TNC_TBEG ! model water/obs water
-        TND_TBEI=rlx_tbei*TND_TBEI+rlc_tbei*TNC_TBEI ! model water/obs ice
-        TND_TBES=rlx_tbes*TND_TBES+rlc_tbes*TNC_TBES ! model ice  /obs water
-
-        TND_SBEG=rlx_sbeg*TND_SBEG+rlc_sbeg*TNC_SBEG ! model ice  /obs ice
-        TND_SBEI=rlx_sbei*TND_SBEI+rlc_sbei*TNC_SBEI ! model water/obs ice
-        TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
-      endif ! relax_ocn_bc
-
-      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
-c     add all components to begpal just before pass to ocean
-        do i=1,ip0j
-          if(FAREPAT(I,1).lt.1.) then
-            BEGOPAL(i)=BEGOPAL(i)+
-     1           TND_TBEG(i)+TND_TBEI(i)+TND_SBEI(i)+
-     2           TND_SBEG(i)+TND_SBES(i)+TND_TBES(i)
-          endif
-        enddo
-
-c     output every coupling
-c     save the reference target
-        CALL PUTGGB3(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
-        CALL PUTGGB3(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
-        CALL PUTGGB3(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
-c     save the nudging increments every time they are calculated
-        CALL PUTGGB3(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
-
-c     reset tnd_tbeg to zero
-        CALL PKZEROS2(TND_TBEG, IJPAK,   1)
-        CALL PKZEROS2(TND_TBEI, IJPAK,   1)
-        CALL PKZEROS2(TND_TBES, IJPAK,   1)
-        CALL PKZEROS2(TND_SBEG, IJPAK,   1)
-        CALL PKZEROS2(TND_SBEI, IJPAK,   1)
-        CALL PKZEROS2(TND_SBES, IJPAK,   1)
-      endif ! relax_ocn || relax_ocn_bc
-#endif
-
       K=KOUNT
       CALL PUTGGB3( BWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" BWG"),1,GLL,WRKS)
@@ -5405,6 +5409,73 @@ C     * THAT IS NOT PASSED INTO COUPLER_OUT AND ZEROED THERE. THAT IS
 C     * BECAUSE IT IS USED FOR RIVER_ROUTING ONLY.
 C
       ROFPAL=0.
+C
+C     * OCEAN NUDGING TENDENCIES
+C
+#if defined relax
+      if(relax_ocn.eq.1)then
+c     average heat tendencies over ISBEG
+        TND_TBEG=TND_TBEG/FLOAT(ISBEG)
+        TND_TBEI=TND_TBEI/FLOAT(ISBEG)
+        TND_TBES=TND_TBES/FLOAT(ISBEG)
+
+        TND_SBEG=TND_SBEG/FLOAT(ISBEG)
+        TND_SBEI=TND_SBEI/FLOAT(ISBEG)
+        TND_SBES=TND_SBES/FLOAT(ISBEG)
+      endif ! relax_ocn
+
+      if(relax_ocn_bc.eq.1)then
+c     add climatological heat tendencies
+        TND_TBEG=rlx_tbeg*TND_TBEG+rlc_tbeg*TNC_TBEG ! model water/obs water
+        TND_TBEI=rlx_tbei*TND_TBEI+rlc_tbei*TNC_TBEI ! model water/obs ice
+        TND_TBES=rlx_tbes*TND_TBES+rlc_tbes*TNC_TBES ! model ice  /obs water
+
+        TND_SBEG=rlx_sbeg*TND_SBEG+rlc_sbeg*TNC_SBEG ! model ice  /obs ice
+        TND_SBEI=rlx_sbei*TND_SBEI+rlc_sbei*TNC_SBEI ! model water/obs ice
+        TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
+      endif ! relax_ocn_bc
+
+      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
+c     add all components to begpal just before pass to ocean
+        do i=1,ip0j
+          if(FAREPAT(I,1).lt.1.) then
+            BEGOPAL(i)=BEGOPAL(i)+
+     1           TND_TBEG(i)+TND_TBEI(i)+TND_SBEI(i)+
+     2           TND_SBEG(i)+TND_SBES(i)+TND_TBES(i)
+          endif
+        enddo
+
+c     output every coupling
+c     save the reference target
+        CALL PUTGGB3(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
+        CALL PUTGGB3(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
+        CALL PUTGGB3(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
+c     save the nudging increments every time they are calculated
+        CALL PUTGGB3(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
+        CALL PUTGGB3(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
+     1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
+
+c     reset tnd_tbeg to zero
+        CALL PKZEROS2(TND_TBEG, IJPAK,   1)
+        CALL PKZEROS2(TND_TBEI, IJPAK,   1)
+        CALL PKZEROS2(TND_TBES, IJPAK,   1)
+        CALL PKZEROS2(TND_SBEG, IJPAK,   1)
+        CALL PKZEROS2(TND_SBEI, IJPAK,   1)
+        CALL PKZEROS2(TND_SBES, IJPAK,   1)
+      endif ! relax_ocn || relax_ocn_bc
+#endif
 C
 #if defined timers
       if (mynode == 0) then

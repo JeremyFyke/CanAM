@@ -1,9 +1,9 @@
 %COMDECK SAVEACC6 
+C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 07/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
 C     *                           - Now save all tiled fields, SIC and SICN
 C     *                             at (LSGG.OR.LSBEG) frequency. 
-C     * Nov 02/2018 - S.Kharin.   - Save tiled instantaneous fields every LSBEG.or.LSGG
 C     * Aug 14/2018 - M.Lazare.   - Remove GTPAL.
 C     * Aug 14/2018 - M.Lazare.   - Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Jul 30/2018 - M.Lazare.   - Unused {FMI,GC} removed.
@@ -141,11 +141,10 @@ C     * SAVE SCREEN LEVEL FIELDS ON FILE NUPR EVERY ISDAY STEPS.
           CALL PUTGGB3(SWXVPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("SWXV")
      1                       , 1,GLL,WRKS)
       ENDIF
-C
+
+C     * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
+
       IF (LS3HR) THEN
-C
-C        * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
-C
          K=KOUNT
          CALL PUTGGB3(CLDT3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8("CLDT"),1,GLL,WRKS)  
@@ -153,7 +152,7 @@ C
      1                NC4TO8(" HFL"),1,GLL,WRKS)  
          CALL PUTGGB3( HFS3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8(" HFS"),1,GLL,WRKS)  
-         CALL PUTGGB3( ROF3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
+         CALL PUTGGB3( ROF3HPAL,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8(" ROF"),1,GLL,WRKS)  
          CALL PUTGGB3( WGL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8(" WGL"),1,GLL,WRKS)  
@@ -197,7 +196,7 @@ C
          CALL PKZEROS2(CLDT3HPAK,IJPAK,   1)
          CALL PKZEROS2( HFL3HPAK,IJPAK,   1)
          CALL PKZEROS2( HFS3HPAK,IJPAK,   1)
-         CALL PKZEROS2( ROF3HPAK,IJPAK,   1)
+         CALL PKZEROS2( ROF3HPAL,IJPAK,   1)
          CALL PKZEROS2( PCP3HPAK,IJPAK,   1)
          CALL PKZEROS2(PCPC3HPAK,IJPAK,   1)
          CALL PKZEROS2(PCPL3HPAK,IJPAK,   1)
@@ -218,12 +217,8 @@ C
 C        * SAVE I/O GRIDS ON FILE NUPR EVERY ISBEG STEPS, IF REQUESTED.
 C
          K=KOUNT
-#if defined carbon
-#ifndef specified_co2
          CALL PUTGGB3(ECO2PAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("ECO2")
      1                       ,1,GLL,WRKS)
-#endif
-#endif
          CALL PUTGGB3(FCOOPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("FCOO")
      1                       ,1,GLL,WRKS)
          CALL PUTGGB3(QFSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("QFSL")
@@ -448,6 +443,14 @@ C
           ENDDO
 #endif
 #endif
+C
+C     * SAVE SAMPLED BURDENS
+C
+          DO N=1,NTRAC
+            CALL NAME2(NAM,'VS',N)
+            CALL PUTGGB3(XTVIPAS(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                   NAM,1,GLL,WRKS)
+          ENDDO
       ENDIF
 
 C     * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISHF STEPS.
@@ -798,10 +801,10 @@ C
           CALL PKZEROS2(ROFBPAK,IJPAK,   1)
           CALL PKZEROS2(ROFSPAK,IJPAK,   1)
           CALL PKZEROS2(HMFGPAK,IJPAK,IGND)
-          GAPAK=0.
-          GFLXPAK=0.
-          PETPAK=0.
-          UEPAK=0.
+          CALL PKZEROS2(  GAPAK,IJPAK,   1)
+          CALL PKZEROS2(GFLXPAK,IJPAK,   1)
+          CALL PKZEROS2( PETPAK,IJPAK,   1)
+          CALL PKZEROS2(  UEPAK,IJPAK,   1)
 C
           DO 534 N=1,NTRAC
               CALL NAME2(NAM,'XF',N)

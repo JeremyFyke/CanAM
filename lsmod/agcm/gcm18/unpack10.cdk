@@ -1,6 +1,7 @@
 %COMDECK UNPACK10 
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
+C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS/XTVIROS for sample burdens.
 C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
 C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK,GTPAL.
 C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
@@ -959,6 +960,7 @@ C
           XSFXROW(I,N) = XSFXPAK(IOFF+I,N)
           XSRFROW(I,N) = XSRFPAK(IOFF+I,N)
           XSRFROL(I,N) = XSRFPAL(IOFF+I,N)
+          XTVIROS(I,N) = XTVIPAS(IOFF+I,N)
           XTVIROW(I,N) = XTVIPAK(IOFF+I,N)
           XTVIROM(I,N) = XTVIPAM(IOFF+I,N)
           XTPFROM(I,N) = XTPFPAM(IOFF+I,N)

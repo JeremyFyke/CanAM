@@ -25,6 +25,7 @@ C     * Nov 01/2018 - M.Lazare.   - Add lower bound of zero to RAINLS like other
 C     * Oct 22/2018 - M.Lazare.   - Work arrays {UFROW,VFROW} added and passed into GWD
 C     *                             routine so that EVD/sponge tendencies are calculated
 C     *                             properly (bugfix which is bit-for-bit otherwise).
+C     * Oct 01/2018 - S.Kharin    - Add XTVIROS for sampled burdens. Add CO2 correction.
 C     * Aug 23/2018 - Vivek Arora - Remove passing of of PFHC and PEXF to SFCPROC2
 C     * Aug 14/2018 - M.Lazare.   - Remove GTROL.
 C     * Aug 13/2018 - M.Lazare.   - Remove IOCEAN and ICEMOD.
@@ -964,6 +965,13 @@ C     * DATASET IS FULLY EXAMINED, WE ARE STICKING WITH THE MOZART OZONE
 C     * FOR THIS MODEL VERSION.
 C
       DATA IOZCHEM /0/
+C
+C     * TRACER CORRECTION COMPUTED AS DIFFERENCE BETWEEN TRACER BURDENS
+C     * AND CUMULATIVE SURFACE FLUX.
+C
+      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
+      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
 C=====================================================================
 C     * SET DEBUG "HOOKS".
 C
@@ -3257,7 +3265,6 @@ C
         RAINSROL(IL)=RAINSROL(IL)+RAIN   (IL)*SAVEBEG
         SNOWSROL(IL)=SNOWSROL(IL)+SNOW   (IL)*SAVEBEG
 C
-        CLDT3HROW(IL)=CLDT3HROW(IL)+CLDTROL(IL)*SAVE3HR
         HFS3HROW (IL)=HFS3HROW (IL)+HFSROL (IL)*SAVE3HR
         HFL3HROW (IL)=HFL3HROW (IL)+HFLROL (IL)*SAVE3HR
 C
@@ -3318,7 +3325,22 @@ C
           DO IL=IL1,IL2 
             XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXROW(IL,N)*    
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
-           ENDDO
+          ENDDO
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
+C
+C     * APPLY CORRECTION EVERY ISBEG TIME STEP
+C
+           IF(N.EQ.ICO2.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
+             DO IL=IL1,IL2
+               XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXCORR(N)*
+     1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
+             ENDDO
+           ENDIF
+#endif
+#endif
+#endif
         ELSEIF(ITRSRF(N).EQ.-1) THEN
           DO IL=IL1,IL2
             XSFXROW(IL,N)     = (XMMR-XROW(IL,ILEV+1,N))*
@@ -3580,8 +3602,12 @@ C====================================================================
 C     * CALCULATE THE DIAGNOSTIC VERTICALLY-INTEGRATED TRACERS.
 C
       DO 620 N=1,NTRAC
-          DO 600 JK=1,ILEV
           DO 600 IL=IL1,IL2
+          XTVIROS(IL,N)=0.
+          DO 600 JK=1,ILEV
+              XTVIROS(IL,N) = XTVIROS(IL,N) + 
+     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
+     2                        XROW(IL,JK+1,N)
               XTVIROW(IL,N) = XTVIROW(IL,N) + 
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)*SAVERAD

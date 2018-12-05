@@ -15,8 +15,10 @@
      D       PS,    PSM,   PHIS,   TRAC,  TRACM,   
      E      GLL,LSRTOTAL,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW)
+     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW, XMIN)
 C
+C     * Dec 04/2018 - M.Lazare.    - Pass in and declare XMIN (bug that it wasn't done before,
+C     *                              but not used currently since CO2 is not a hybrid tracer).
 C     * Nov 20/2018 - M.Lazare.    - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 11/2018 - S.Kharin     - Add read/write of XSFXCORR.
 C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
@@ -239,7 +241,7 @@ C
       REAL     XP0(NTRAC),     XPM(NTRAC), TFICXM(NTRAC)
       REAL   XSRC0(NTRAC),   XSRCM(NTRAC)
       REAL   XSCL0(NTRAC),   XSCLM(NTRAC),   TMIN(NTRAC)
-      REAL    XREF(NTRAC),    XPOW(NTRAC)
+      REAL    XREF(NTRAC),    XPOW(NTRAC),   XMIN(NTRAC)
 
       COMPLEX PS(LA),       PSM(LA),     PHIS(LA)
 

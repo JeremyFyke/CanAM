@@ -539,7 +539,7 @@ C          ENDIF
 C                                                                       
       IF(IBAD.NE.0)                                                 THEN
           WRITE(6,6370) IBAD,N,TZERO(IBAD),NITER(IBAD),ISNOW            
- 6370     FORMAT('0BAD GROUND ITERATION TEMPERATURE',3X,2I8,F16.2,2I4)  
+ 6370     FORMAT('0BAD GROUND ITERATION TEMPERATURE',3X,2I10,F16.2,2I4)  
           WRITE(6,6380) QSWNG(IBAD),FSVF(IBAD),QLWIN(IBAD),QLWOC(IBAD), 
      1        QLWOG(IBAD),QSENSG(IBAD),QEVAPG(IBAD),GZERO(IBAD)         
           WRITE(6,6380) TCAN(IBAD)                                      

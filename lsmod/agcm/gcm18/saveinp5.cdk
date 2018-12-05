@@ -1,5 +1,7 @@
 %COMDECK SAVEINP5 
 C
+C     * Nov 22/2018 - M.Lazare.    Put back in ICO2 redefinition for specifiec CO2.
+C     * Nov 05/2018 - M.Lazare.    Added 3HR save fields.
 C     * Aug 19/2018 - M.Lazare.    Remove ICO2 redefinition for specified CO2
 C     *                            since now done in revised RSTARTH.
 C     * Aug 14/2018 - M.Lazare.    Remove MASKPAK.
@@ -121,6 +123,42 @@ C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
 C
       IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB")) THEN
         IF(NTRACA.GT.0) THEN
+#if defined carbon
+#if defined specified_co2
+C
+C         * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
+C         * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
+C         * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
+C         * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
+C         * WITHOUT THE INVERSE CALCULATION.
+C
+          DO NA=1,NTRSPEC
+            N=INDXA(NA)
+            IF(N.EQ.ICO2)                                           THEN
+              IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+     1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
+                REAL_ZERO = SQRT(2.)*RMCO2
+                REAL_REST = 0.
+              ELSE
+                PINV  = 1./XPOW(N)
+                XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
+                REAL_ZERO = SQRT(2.)*XXREF
+                REAL_REST = XMIN(N)
+              ENDIF
+              DO L=1,ILEV
+                DO I=1,LA
+                  MNK = (L-1)*LA+I
+                  TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
+                ENDDO
+                IF(MYNODE.EQ.0)                                    THEN
+                  MNK = (L-1)*LA+1
+                  TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
+                ENDIF
+              ENDDO
+            ENDIF
+          ENDDO
+#endif
+#endif
           CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
      1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
      2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
@@ -137,7 +175,22 @@ C
         ENDIF
       ENDIF
 C
+      IF (LS3HR) THEN
 C
+C        * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
+C
+         IF(ISAVDTS.NE.0)                   THEN
+            IBUF2=IYMDH
+         ELSE
+            IBUF2=KOUNT
+         ENDIF
+C
+         CALL SETLAB(IBUF,NC4TO8("SPEC"),IBUF2,-1,1,-1,1,LRLMT,0)
+         IBUF(3)=NC4TO8("LNSP")
+         CALL PUTSPN(NU3HR,PS,LA,
+     1               LSRTOTAL,LATOTAL,LMTOTAL,GLL,
+     2               IBUF,MAXX,IPIO,OK)
+      ENDIF
 C
       IF (LSGG) THEN
 C

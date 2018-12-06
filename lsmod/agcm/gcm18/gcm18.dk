@@ -1,8 +1,10 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
-C     * Noc 29/2018 - S.Kharin.   - Save model files for each month in separate files.
+C     * Nov 29/2018 - S.Kharin.   - Save model files for each month in separate files.
 C                                   Rename OUTTM to OUTCTM.
+C     * Nov 28/2018 - M.Lazare.   - Always include sum of component CO2 fluxes into XSFXPAK, now even
+C     *                             for specified_co2.
 C     * Nov 20/2018 - M.Lazare.   - Initialize ECO2PAK and ECO2PAL to zero in Section 0 for all cases.
 C     * Nov 03/2018 - M.Lazare.   - Add LS3HR,HNAME, OUT3HR and NU3HR for 3-hour saving output.
 C     * Oct 31/2018 - S.Kharin.   - Add back SNOPAT8=SNOPAT(:,IOSIC) before COUPLER_IN.
@@ -3109,7 +3111,6 @@ C
         XSFXPAK(I,ICO2)=0.
       ENDDO
 #if defined (carbon)
-#ifndef specified_co2
 C
 C     * OBTAIN INTERPOLATED CO2 SURFACE EMISSIONS TO CURRENT TIMESTEP AND 
 C     * ADD TO "XSFX" ARRAY.
@@ -3152,7 +3153,6 @@ C
      1                    (FCOLPAT(I,M)*0.044011)*FAREPAT(I,M)
       ENDDO
       ENDDO      
-#endif
 #endif
 #endif
 %ENDIF

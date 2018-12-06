@@ -15,9 +15,13 @@
      D       PS,    PSM,   PHIS,   TRAC,  TRACM,   
      E      GLL,LSRTOTAL,
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW)
+     G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW, XMIN)
 C
 C     * Nov 03/2018 - J.Cole       - Remove radiative forcing flux variables since diagnostic
+C     * Dec 04/2018 - M.Lazare.    - Pass in and declare XMIN (bug that it wasn't done before,
+C     *                              but not used currently since CO2 is not a hybrid tracer).
+C     * Nov 20/2018 - M.Lazare.    - Ensure ECO2PAK and ECO2PAL are defined for all cases.
+C     * Nov 11/2018 - S.Kharin     - Add read/write of XSFXCORR.
 C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
 C     *                              {XPP,XP0,XPM} for "specified_co2" case (cosmetic).
 C     *                              Need to pass in XREF and XPOW.
@@ -238,7 +242,7 @@ C
       REAL     XP0(NTRAC),     XPM(NTRAC), TFICXM(NTRAC)
       REAL   XSRC0(NTRAC),   XSRCM(NTRAC)
       REAL   XSCL0(NTRAC),   XSCLM(NTRAC),   TMIN(NTRAC)
-      REAL    XREF(NTRAC),    XPOW(NTRAC)
+      REAL    XREF(NTRAC),    XPOW(NTRAC),   XMIN(NTRAC)
 
       COMPLEX PS(LA),       PSM(LA),     PHIS(LA)
 
@@ -340,6 +344,25 @@ c
 #endif
   
       DATA MX/IMX/
+C
+C     * MACHINE CONSTANTS FOR PACKING ROUTINES.
+C     * "MACHINE" HAS A VALUE OF 1 FOR 64-BIT MACHINES (INTEGER SIZE)
+C     * AND A VALUE OF 2 FOR 32-BIT MACHINES (INTEGER SIZE).
+C     * "INTSIZE" IS THE RATIO OF THE FLOATING-POINT WORD SIZE TO
+C     * INTEGER SIZE (I.E. IS UNITY UNLESS RUNNING REAL*8 ON A 32-BIT
+C     * MACHINE).
+C
+      COMMON /MACHTYP/ MACHINE,INTSIZE
+C
+C     * TRACER CORRECTION COMPUTED AS DIFFERENCE BETWEEN TRACER BURDENS
+C     * AND CUMULATIVE SURFACE FLUX.
+C
+      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
+      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
+      REAL*8 XSFXW8(5)
+      REAL   XSFXW(10)
+      EQUIVALENCE (XSFXW8,XSFXW)
 C-----------------------------------------------------------------------
       MSG=ILEV-LEVS
       IF (IN.EQ.+1)                                              THEN
@@ -1889,7 +1912,7 @@ C
           ENDIF
           BACKSPACE (LU)
           IF (LWRK(3).NE.NC4TO8("BCDK")) THEN
-              WRITE(6,*) 'RSTARTEH: PLA VARIABLES not in restart file.'
+              WRITE(6,*) 'RSTARTH: PLA VARIABLES not in restart file.'
               WRITE(6,*) 'Setting to zero.'
               BCDPFPAK=0.
               BCDPFPAL=0.
@@ -3033,7 +3056,7 @@ C
             ENDIF
             BACKSPACE (LU)
             IF (LWRK(3).NE.NAM) THEN
-              WRITE(6,*) 'RSTARTEH: SF',N,' not in restart file.'
+              WRITE(6,*) 'RSTARTH: SF',N,' not in restart file.'
               WRITE(6,*) 'Setting to zero.'
               SFRCPAL(:,:,:)=0.
               GOTO 803
@@ -3057,9 +3080,6 @@ C
             GO TO 500
           ENDIF
 
-#if defined carbon
-#ifndef specified_co2
-C
           !--- Read the label at the current file pointer then reposition
           !--- the pointer at the start of this label
           CALL FBUFFIN (-LU,JBUF,-8,KK,KLEN)
@@ -3096,8 +3116,6 @@ C
            ENDIF
 
           ENDIF ! JBUF
-#endif
-#endif
 
           IBUF(3) = NC4TO8("QWF0")
           CALL RPKPHS4(LU,QWF0PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -3279,7 +3297,7 @@ C
              ENDIF
              BACKSPACE (LU)
              IF (LWRK(3).NE.NAM) THEN
-               WRITE(6,*) 'RSTARTEH: XS',N,' not in restart file.'
+               WRITE(6,*) 'RSTARTH: XS',N,' not in restart file.'
                WRITE(6,*) 'Setting to zero.'
                XSFXPAK(:,:)=0.
                XSFXPAL(:,:)=0.
@@ -3374,8 +3392,53 @@ C
                GO TO 500
              ENDIF
 
-      ENDDO
+          ENDDO
   805 CONTINUE
+C
+C         * TRACER FLUX CORRECTIONS
+C
+          N=1
+          CALL NAME2(NAM,'XC',N)
+          CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
+          IF(KK.GE.0) THEN
+            IBUFBAD=LWRK(3)
+            GO TO 500
+          ENDIF
+          CALL PRTLAB(IBUF)
+          BACKSPACE (LU)
+          IF (LWRK(3).NE.NAM) THEN
+            WRITE(6,*) 'RSTARTH: XC',N,' not in restart file.'
+            WRITE(6,*) 'Setting to zero.'
+            XSFXT(:)=0.
+            XSFXTC(:)=0.
+            XTVIT0(:)=0.
+            XTVIT(:)=0.
+            XSFXCORR(:)=0.
+            GOTO 806
+          ENDIF
+          DO N=1,NTRAC
+             CALL NAME2(NAM,'XC',N)
+             IBUF(3)=NAM
+             CALL GETFLD2(LU,XSFXW,-1,-1,NAM,1,IBUF,MX,OK)
+             IF (.NOT.OK )  THEN
+               IBUFBAD=IBUF(3)
+               GO TO 500
+             ENDIF
+             XSFXT(N)=XSFXW8(1)    ! CURRENT FLUX
+             XSFXTC(N)=XSFXW8(2)   ! CUMULATIVE FLUX
+             XTVIT0(N)=XSFXW8(3)   ! INITIAL BURDEN
+             XTVIT(N)=XSFXW8(4)    ! CURRENT BURDEN
+             XSFXCORR(N)=XSFXW8(5) ! FLUX CORRECTION
+             IF (MYNODE.EQ.0) THEN
+               WRITE(6,'(A,I2,5(A,E22.15))')'N=',N,
+     &            ' XSFXT=',XSFXT(N),
+     &            ' XSFXTC=',XSFXTC(N),
+     &            ' XTVIT0=',XTVIT0(N),
+     &            ' XTVIT=',XTVIT(N),
+     &            ' XSFXCORR=',XSFXCORR(N)
+             ENDIF
+          ENDDO
+  806 CONTINUE
 
 #if defined explvol
 C
@@ -3654,7 +3717,7 @@ C
           ENDIF
           BACKSPACE (LU)
           IF (LWRK(3).NE.NC4TO8("SSLD")) THEN
-              WRITE(6,*) 'RSTARTEH: PLA VARIABLES not in restart file.'
+              WRITE(6,*) 'RSTARTH: PLA VARIABLES not in restart file.'
               WRITE(6,*) 'Setting to zero.'
               SSLDPAK=0.
               RESSPAK=0.
@@ -5950,15 +6013,11 @@ C         *************************************************************
           IBUF(3) = NC4TO8(" CCV")
           CALL WPKPHS4(LU,CLCVPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
-#if defined carbon
-#ifndef specified_co2
           IBUF(3) = NC4TO8("ECO2")
           CALL WPKPHS4(LU,ECO2PAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("ECOL")
           CALL WPKPHS4(LU,ECO2PAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-#endif
-#endif
 
           IBUF(3) = NC4TO8("QWF0")
           CALL WPKPHS4(LU,QWF0PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
@@ -6066,7 +6125,31 @@ C
             IBUF(3) =NAM
             CALL WPKPHS4(LU,XWFMPAL(1,1,N),ILEV,IBUF,LONSL,NLAT,ILAT,
      1                   ILEV,LEV,LH)
-      ENDDO
+
+          ENDDO
+C
+C         * TRACER FLUX CORRECTIONS
+C
+          IF(MYNODE.EQ.0) THEN
+            DO N=1,NTRAC
+              CALL NAME2(NAM,'XC',N)
+              IBUF(3) =NAM
+              XSFXW8(1)=XSFXT(N)    ! CURRENT FLUX
+              XSFXW8(2)=XSFXTC(N)   ! CUMULATIVE FLUX
+              XSFXW8(3)=XTVIT0(N)   ! INITIAL BURDEN
+              XSFXW8(4)=XTVIT(N)    ! CURRENT BURDEN
+              XSFXW8(5)=XSFXCORR(N) ! FLUX CORRECTION
+              NWDS=5*MACHINE
+              CALL SETLAB(IBUF,NC4TO8("DATA"),KOUNT,NAM,1,NWDS,1,0,0)
+              CALL PUTFLD2(LU,XSFXW,IBUF,MX)
+              WRITE(6,'(A,I2,5(A,E22.15))')'N=',N,
+     &            ' XSFXT=',XSFXT(N),
+     &            ' XSFXTC=',XSFXTC(N),
+     &            ' XTVIT0=',XTVIT0(N),
+     &            ' XTVIT=',XTVIT(N),
+     &            ' XSFXCORR=',XSFXCORR(N)
+            ENDDO
+          ENDIF
 
 #if defined explvol
       IF (IVTAU .EQ. 1) THEN ! Sato-like data

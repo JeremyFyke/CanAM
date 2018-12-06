@@ -17,9 +17,16 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Nov 28/2018 - M.Lazare.   - Only inject XSFXROW for CO2 if NOT specified_co2.
+C     * Nov 05/2018 - M.Lazare.   - Comment out abort for PHYSICI, -40 crash.
+C     * Nov 03/2018 - M.Lazare.   - Pass in new GSNOROW to SFCPROC2 and accumulate new FNLAROW.
+C     *                           - Define SAVE3HR and calculate new 3HR save fields.
+C     *                           - Pass in SAVE3HR to SFCPROC2 and pass out new ROF3HROL,PCPN3HROW.
+C     * Nov 01/2018 - M.Lazare.   - Add lower bound of zero to RAINLS like other pcp-like fields.
 C     * Oct 22/2018 - M.Lazare.   - Work arrays {UFROW,VFROW} added and passed into GWD
 C     *                             routine so that EVD/sponge tendencies are calculated
 C     *                             properly (bugfix which is bit-for-bit otherwise).
+C     * Oct 01/2018 - S.Kharin    - Add XTVIROS for sampled burdens. Add CO2 correction.
 C     * Aug 23/2018 - Vivek Arora - Remove passing of of PFHC and PEXF to SFCPROC2
 C     * Aug 14/2018 - M.Lazare.   - Remove GTROL.
 C     * Aug 13/2018 - M.Lazare.   - Remove IOCEAN and ICEMOD.
@@ -959,6 +966,13 @@ C     * DATASET IS FULLY EXAMINED, WE ARE STICKING WITH THE MOZART OZONE
 C     * FOR THIS MODEL VERSION.
 C
       DATA IOZCHEM /0/
+C
+C     * TRACER CORRECTION COMPUTED AS DIFFERENCE BETWEEN TRACER BURDENS
+C     * AND CUMULATIVE SURFACE FLUX.
+C
+      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
+      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
+      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
 C=====================================================================
 C     * SET DEBUG "HOOKS".
 C
@@ -1188,6 +1202,7 @@ C
       SAVEBEG = 1./REAL(ISBEG)
       SAVERAD = 1./REAL(ISRAD)
       SAVEMON = 1./REAL(ISMON)
+      SAVE3HR = 1./REAL(3*NINT(3600./DELT))
 #if defined (use_cosp)
       SAVECOSP = 1./REAL(ISRAD/ISCOSP)
 #endif
@@ -1928,13 +1943,18 @@ C
       DO I=IL1,IL2
           RAINDC (I) = MAX (ZERO, RAINDC(I)*1000./DTADV)
           RAINSC (I) = MAX (ZERO, RAINSC(I)*1000./DTADV)
+          RAINLS (I) = MAX (ZERO, RAINLS(I))
           RAIN   (I) = RAINLS(I) + RAINDC(I) + RAINSC(I)
-          RAIN   (I) = MAX (ZERO, RAIN(I))
           SNOW   (I) = MAX (ZERO, SNOW(I))
           PREROW (I) = RAIN(I) + SNOW(I)
           PCPROW (I) = PCPROW (I) + PREROW(I)*SAVERAD
           PCPCROW(I) = PCPCROW(I) + RAINDC(I)*SAVERAD
           PCPSROW(I) = PCPSROW(I) + RAINSC(I)*SAVERAD
+C
+          PCP3HROW (I) = PCP3HROW (I) + PREROW(I)*SAVE3HR
+          PCPC3HROW(I) = PCPC3HROW(I) + RAINDC(I)*SAVE3HR        
+          PCPL3HROW(I) = PCPL3HROW(I) + RAINLS(I)*SAVE3HR        
+          PCPS3HROW(I) = PCPS3HROW(I) + RAINSC(I)*SAVE3HR        
 C
 C         * SURFACE WIND SPEED WITH GUSTINESS FACTOR (NOW ONLY
 C         * DONE ONCE AND USED ELSEWHERE CONSISTENTLY).
@@ -2093,7 +2113,7 @@ C
           WRITE(6,*) ' KOUNT,L,JL,IL,THROW = ',
      1                 KOUNT,LPTBAD,JPTBAD,IPTBAD,TBAD
           CALL FLUSH(6)
-          CALL XIT('PHYSICI',-40)
+c         CALL XIT('PHYSICI',-40)
         ENDIF
 C
 #if (defined(use_mcica) || defined(use_cosp))
@@ -2759,12 +2779,22 @@ C
         OLRROW(IL) = OLRROW (IL) + OLRROL(IL)  * SAVERAD
         OLRCROW(IL)= OLRCROW(IL) + OLRCROL(IL) * SAVERAD
         FSGCFACT   = MAX(CSBROL(IL), ZERO)
+        CSDF       = CSDROL (IL) + CSFROL(IL)
         FSGCROW(IL)= FSGCROW(IL) + FSGCFACT * SAVERAD
         FLGCROW(IL)= FLGCROW(IL) + CLBROL(IL) * SAVERAD
-        FSSCROW(IL)= FSSCROW(IL) + (MAX((CSFROL(IL)+CSDROL(IL)), ZERO))
-     1                           * SAVERAD
+        FSSCROW(IL)= FSSCROW(IL) + (MAX(CSDF, ZERO))       * SAVERAD
         FSDCROW(IL)= FSDCROW(IL) + (MAX(CSDROL(IL), ZERO)) * SAVERAD
         FDLCROW(IL) = FDLCROW(IL) + FDLCROL(IL) * SAVERAD
+C
+        CLDT3HROW(IL)=CLDT3HROW(IL) + CLDTROL(IL)*SAVE3HR
+        FDL3HROW (IL)=FDL3HROW (IL) + FDLROL (IL)*SAVE3HR
+        FDLC3HROW(IL)=FDLC3HROW(IL) + FDLCROL(IL)*SAVE3HR
+        FLG3HROW (IL)=FLG3HROW (IL) + FLGROL (IL)*SAVE3HR
+        FSS3HROW (IL)=FSS3HROW (IL) + FSSFACT    *SAVE3HR
+        FSSC3HROW(IL)=FSSC3HROW(IL) + (MAX(CSDF, ZERO))      * SAVE3HR
+        FSD3HROW (IL)=FSD3HROW (IL) + (MAX(FSDROL(IL), ZERO))* SAVE3HR
+        FSG3HROW (IL)=FSG3HROW (IL) + FSGFACT    *SAVE3HR
+        FSGC3HROW(IL)=FSGC3HROW(IL) + FSGCFACT   *SAVE3HR
       ENDDO
 
 #if defined(rad_flux_profs)
@@ -3095,7 +3125,8 @@ C
 C====================================================================
       CALL SFCPROC2( HFSROL, HFLROL, QFSROL,TFXROW,  QFXROW,
      1               HFSROT, CDMROT, QGROT, QFSROT,
-     2                QGROW,    CDH,    CDM, EFROW,
+     2                QGROW,    CDH,    CDM, EFROW, GSNOROW,
+     +              ROF3HROL, PCPN3HROW,
      3                   FC,     FG,    FCS,    FGS,
      4              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
      5              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
@@ -3162,7 +3193,7 @@ C====================================================================
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD,  KSTART,
      +                 KOUNT,  GMT, 
-     +               SAVEBEG, SAVERAD, ICTEMMOD,  SICN_CRT,    KSALB,
+     +             SAVEBEG, SAVERAD, SAVE3HR, ICTEMMOD, SICN_CRT, KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,
      +             AILCGROT,  SLAIROT,
@@ -3224,12 +3255,17 @@ C
         HFSROW  (IL)=HFSROW  (IL)+HFSROL (IL)*SAVERAD
         HFLROW  (IL)=HFLROW  (IL)+HFLROL (IL)*SAVERAD
         ZNROW   (IL)=ZNROW   (IL)+ZNROL  (IL)*SAVERAD
+        FNLAROW (IL)=FNLAROW (IL)+FNROL  (IL)*FLNDROW(IL)*SAVERAD
         SMLTROW (IL)=SMLTROW (IL)+SMLT   (IL)*SAVERAD
         QFSROW  (IL)=QFSROW  (IL)+QFSROL (IL)*SAVERAD
         RAINSROL(IL)=RAINSROL(IL)+RAIN   (IL)*SAVEBEG
         SNOWSROL(IL)=SNOWSROL(IL)+SNOW   (IL)*SAVEBEG
+C
+        HFS3HROW (IL)=HFS3HROW (IL)+HFSROL (IL)*SAVE3HR
+        HFL3HROW (IL)=HFL3HROW (IL)+HFLROL (IL)*SAVE3HR
+C
         SWMOD=(SFCUROW(IL)**2+SFCVROW(IL)**2)**0.5
-       IF(GMT.EQ.0. .OR. KOUNT.EQ.0) THEN
+        IF(GMT.EQ.0. .OR. KOUNT.EQ.0) THEN
           SRHNROW (IL)=SFCHROW(IL)
           SRHXROW (IL)=SFCHROW(IL)
           STMXROW(IL)=SFCTROW(IL)
@@ -3262,6 +3298,13 @@ C
         PMSLROL(IL)=PMSLROL(IL)+PMSL(IL)*SAVEBEG
         ZSOI(IL)=MERGE(1., 0., PREROW(IL).GT.0.)
         ZFOR(IL)=FCANROW(IL,1)+FCANROW(IL,2)
+C
+        WGL3HROW(IL)=WGLROW(IL,1)
+        WGF3HROW(IL)=WGFROW(IL,1)
+        SQ3HROW(IL)=SFCQROW(IL)
+        ST3HROW(IL)=SFCTROW(IL)
+        SU3HROW(IL)=SFCUROW(IL)
+        SV3HROW(IL)=SFCVROW(IL)
   400 CONTINUE
       DO M  = 1, IM
       DO IL = IL1, IL2
@@ -3276,9 +3319,31 @@ C
         XMMR=CONTRAC(N)*MW(N)/AIR_MWG                
         IF(ITRSRF(N).GE.1) THEN
           DO IL=IL1,IL2 
-            XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXROW(IL,N)*    
+            XSFXINJ=XSFXROW(IL,N)
+            IF(N.EQ.ICO2)                                       THEN
+#if defined (specified_co2)
+            XSFXINJ=0. 
+#endif
+            ENDIF
+            XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXINJ *
      1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
-           ENDDO
+          ENDDO
+
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
+C
+C     * APPLY CORRECTION EVERY ISBEG TIME STEP
+C
+           IF(N.EQ.ICO2.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
+             DO IL=IL1,IL2
+               XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXCORR(N)*
+     1                          FACSF/(DSHJ(IL,ILEV)*PRESSG(IL))
+             ENDDO
+           ENDIF
+#endif
+#endif
+#endif
         ELSEIF(ITRSRF(N).EQ.-1) THEN
           DO IL=IL1,IL2
             XSFXROW(IL,N)     = (XMMR-XROW(IL,ILEV+1,N))*
@@ -3540,8 +3605,12 @@ C====================================================================
 C     * CALCULATE THE DIAGNOSTIC VERTICALLY-INTEGRATED TRACERS.
 C
       DO 620 N=1,NTRAC
-          DO 600 JK=1,ILEV
           DO 600 IL=IL1,IL2
+          XTVIROS(IL,N)=0.
+          DO 600 JK=1,ILEV
+              XTVIROS(IL,N) = XTVIROS(IL,N) + 
+     1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
+     2                        XROW(IL,JK+1,N)
               XTVIROW(IL,N) = XTVIROW(IL,N) + 
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)*SAVERAD

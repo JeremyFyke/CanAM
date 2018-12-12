@@ -1108,8 +1108,6 @@ C     * TPRHSC defined
       COMMON /PAK/ TTPNPAK(IP0J,ILEV)
       COMMON /PAK/ TTPPPAK(IP0J,ILEV)
       COMMON /PAK/ TTPVPAK(IP0J,ILEV)
-      COMMON /PAK/ TTSCPAK(IP0J,ILEV)
-      COMMON /PAK/ TTLCPAK(IP0J,ILEV)
 #endif
 #if (defined (tprhsc) || defined (radforce))
       COMMON /PAK/ TTPLPAK(IP0J,ILEV)

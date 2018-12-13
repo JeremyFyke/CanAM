@@ -769,7 +769,8 @@ C
      2                                       FRKROL ,FRSROL ,MLTIROL,
      3                                       MLTSROL,RACLROL,RAINROL,
      4                                       SACIROL,SACLROL,SNOWROL,
-     5                                       SUBROL , SEDIROL
+     5                                       SUBROL ,SEDIROL, RKMROL, 
+     6                                       RKHROL, RKQROL,
 #endif
          REAL,   DIMENSION(ILG,ILEV,NXLOC) :: CLW_SUB,CIC_SUB, REL_SUB,
      1                                        REI_SUB
@@ -1544,7 +1545,10 @@ C
         SACLROL(IL,L) = 0.
         SNOWROL(IL,L) = 0.   
         SUBROL (IL,L) = 0.
-         SEDIROL(IL,L) = 0.
+        SEDIROL(IL,L) = 0.
+        RKMROL (IL,L) = 0.
+        RKHROL (IL,L) = 0.
+        RKQROL (IL,L) = 0.
       ENDDO
       ENDDO
 #else
@@ -3437,7 +3441,7 @@ C
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,   
      4             ALMXROW,    ALMCROW,   PBLTROW, 
-     5             CNDROL,     DEPROL,    WSUB,
+     5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
 C
 C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    ------------- INPUTS ARE BELOW.
@@ -3480,6 +3484,9 @@ C
         VITERM        = PRESSG(IL)*DSHJ(IL,L)/GRAV
         VCNDROW(IL)   = VCNDROW(IL) + VITERM*CNDROL (IL,L)*SAVERAD
         VDEPROW(IL)   = VDEPROW(IL) + VITERM*DEPROL (IL,L)*SAVERAD
+        RKMROW(IL,L)  = RKMROW(IL,L) + RKMROL(IL,L)*SAVERAD
+        RKHROW(IL,L)  = RKHROW(IL,L) + RKHROL(IL,L)*SAVERAD
+        RKQROW(IL,L)  = RKQROW(IL,L) + RKQROL(IL,L)*SAVERAD
       ENDDO
       ENDDO
 #endif

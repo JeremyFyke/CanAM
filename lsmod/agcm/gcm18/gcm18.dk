@@ -1,6 +1,7 @@
 %DECK GCM18 
       PROGRAM GCM18
 C
+C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
 C     * Nov 28/2018 - M.Lazare.   - Always include sum of component CO2 fluxes into XSFXPAK, now even
 C     *                             for specified_co2.
 C     * Nov 20/2018 - M.Lazare.   - Initialize ECO2PAK and ECO2PAL to zero in Section 0 for all cases.
@@ -2924,7 +2925,7 @@ C
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW)
+     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
 
 C     * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
 
@@ -5614,7 +5615,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
      D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW)
+     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
 
 #if defined timers
       if (mynode == 0) then

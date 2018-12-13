@@ -20,7 +20,7 @@ C--------------------------------------------------------------------
       LSEMON=.FALSE.
       IDT=NINT(DELT)
       DO I=1,12
-        IF(IDAY*86400+NSECS.EQ.MONTHEND(I)*86400-IDT)THEN
+        IF((IDAY-1)*86400+NSECS.EQ.MONTHEND(I)*86400-IDT)THEN
           LSEMON=.TRUE.
           EXIT
         ENDIF

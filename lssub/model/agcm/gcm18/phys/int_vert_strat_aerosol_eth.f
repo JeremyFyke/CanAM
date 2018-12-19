@@ -4,6 +4,8 @@
      &                                      lw_abs_sa_gcm,
      &                                      w055_vtau_sa_gcm,
      &                                      w110_vtau_sa_gcm,
+     &                                      w055_ext_sa_gcm,
+     &                                      w110_ext_sa_gcm,
      &                                      sw_ext_sa_in,     ! INPUT
      &                                      sw_ssa_sa_in,
      &                                      sw_g_sa_in,
@@ -96,7 +98,9 @@ C     GO FROM BOTTOM TO TOP.
      & sw_g_sa_gcm(ilg,nlay_gcm,nbs),   ! (unitless)
      & lw_abs_sa_gcm(ilg,nlay_gcm,nbl), ! (1/km)
      & w055_vtau_sa_gcm(ilg),           ! (unitless)
-     & w110_vtau_sa_gcm(ilg)            ! (unitless)
+     & w110_vtau_sa_gcm(ilg),           ! (unitless)
+     & w055_ext_sa_gcm(ilg,nlay_gcm),   ! (unitless)
+     & w110_ext_sa_gcm(ilg,nlay_gcm)    ! (unitless
 
 ! LOCAL
 
@@ -142,6 +146,8 @@ C     GO FROM BOTTOM TO TOP.
       lw_abs_sa_gcm(:,:,:) = R_ZERO
       w055_vtau_sa_gcm(:)  = R_ZERO
       w110_vtau_sa_gcm(:)  = R_ZERO
+      w055_ext_sa_gcm(:,:) = R_ZERO
+      w110_ext_sa_gcm(:,:) = R_ZERO
 
 !
 ! Compute the pressure of the GCM layers.
@@ -246,6 +252,18 @@ C     GO FROM BOTTOM TO TOP.
                   lw_abs_sa_gcm(il,ilay_gcm,:) = R_ZERO
                END IF
                
+               IF (w055_ext > R_ZERO) THEN
+                  w055_ext_sa_gcm(il,ilay_gcm) = w055_ext/sum_wgt
+               ELSE
+                  w055_ext_sa_gcm(il,ilay_gcm) = R_ZERO
+               END IF
+
+               IF (w110_ext > R_ZERO) THEN
+                  w110_ext_sa_gcm(il,ilay_gcm) = w110_ext/sum_wgt
+               ELSE
+                  w110_ext_sa_gcm(il,ilay_gcm) = R_ZERO
+               END IF
+
 !
 ! Diagnose the vertically integerate optical thickness above the local
 ! tropopause.

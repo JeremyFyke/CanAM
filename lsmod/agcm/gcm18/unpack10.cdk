@@ -789,6 +789,15 @@ C
          W110_VTAU_SA_ROL(I) = W110_VTAU_SA_PAL(IOFF+I)
       END DO ! I
 
+      DO L = 1, ILEV
+         DO I = IL1, IL2
+            W055_EXT_GCM_SA_ROW(I,L) = W055_EXT_GCM_SA_PAK(IOFFZ+I,L)
+            W055_EXT_GCM_SA_ROL(I,L) = W055_EXT_GCM_SA_PAL(IOFFZ+I,L)
+            W110_EXT_GCM_SA_ROW(I,L) = W110_EXT_GCM_SA_PAK(IOFFZ+I,L)
+            W110_EXT_GCM_SA_ROL(I,L) = W110_EXT_GCM_SA_PAL(IOFFZ+I,L)
+         END DO ! I
+      END DO ! L
+
 #endif
 C
 C     * LAKES FIELDS.
@@ -995,6 +1004,8 @@ C
           SO4CROW(I,L) = SO4CPAK(IOFF+I,L)
           TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
           TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
+          EA55ROL(I,L) = EA55PAL(IOFF+I,L)
+          EA55ROW(I,L) = EA55PAK(IOFF+I,L)
         ENDDO
       ENDDO
 C

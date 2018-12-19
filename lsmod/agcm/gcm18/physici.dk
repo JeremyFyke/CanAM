@@ -734,7 +734,7 @@ C
       REAL, DIMENSION(ILG,ILEV,2) :: HRSO2ROW_R, HRLCO2ROW_R
       REAL, DIMENSION(ILG,ILEV)   :: HRSCO2ROW_R, HRSCH4ROW_R, 
      1                               HRLO3ROW_R, HRLCH4ROW_R,
-     2                               HRLN2OROW_R
+     2                               HRLN2OROW_R, TBNDROL_R, EA55ROL_R
 #endif
 #if defined (emists)
 #ifndef pla
@@ -2051,6 +2051,8 @@ C
      &                                   LW_ABS_SA,
      &                                   W055_VTAU_SA_ROL,
      &                                   W110_VTAU_SA_ROL,
+     &                                   W055_EXT_GCM_SA_ROL,
+     &                                   W110_EXT_GCM_SA_ROL,
      &                                   SW_EXT_SA_ROW, ! INPUT
      &                                   SW_SSA_SA_ROW,
      &                                   SW_G_SA_ROW,
@@ -2284,7 +2286,7 @@ C
      +              FDLROT, FLGROT, FDLCROT, CSBROT, CLBROT,
      +              PARROT, CSDROT, CSFROT,
      +              FSDBROT, FSFBROT, CSDBROT, CSFBROT, FSSBROT,
-     +              FSSCBROT,TBNDROL,
+     +              FSSCBROT,TBNDROL,EA55ROL,
      9              SHTJ, TFROW, SHJ, DSHJ, DZ, UNOTND, OZPHS(1,2),
      A              QC, CO2ROX, CH4ROX, N2OROX,
      B              F11ROX, F12ROX, F113ROX, F114ROX,
@@ -2670,7 +2672,7 @@ C For "VOL" radiative forcing zero out the optical properties
      +              CSBROT_R(1,1,NRF), CLBROT_R(1,1,NRF),
      +              PARROT_R, CSDROT_R, CSFROT_R,
      +              FSDBROT_R, FSFBROT_R, CSDBROT_R, CSFBROT_R, 
-     +              FSSBROT_R, FSSCBROT_R,
+     +              FSSBROT_R, FSSCBROT_R, TBNDROL_R, EA55ROL_R,
      F              SHTJ,TFROW_R, SHJ,DSHJ,DZ,THROW_R(1,2), OZPHS(1,2),
      G              QC, CO2ROX, CH4ROX, N2OROX,
      H              F11ROX, F12ROX, F113ROX, F114ROX,
@@ -2794,6 +2796,15 @@ C
             W110_VTAU_SA_ROW(IL) = W110_VTAU_SA_ROW(IL) 
      &                           + W110_VTAU_SA_ROL(IL)*SAVERAD
          END DO ! IL
+
+         DO L = 1, ILEV
+          DO IL = IL1, IL2
+            W055_EXT_GCM_SA_ROW(IL,L) = W055_EXT_GCM_SA_ROW(IL,L) 
+     &                               + W055_EXT_GCM_SA_ROL(IL,L)*SAVERAD
+            W110_EXT_GCM_SA_ROW(IL,L) = W110_EXT_GCM_SA_ROW(IL,L) 
+     &                               + W110_EXT_GCM_SA_ROL(IL,L)*SAVERAD
+          END DO ! IL
+         END DO ! L
        END IF
 #endif
 
@@ -2863,6 +2874,7 @@ C     * RADIATIVE TRANSFER WAS OUT OF BOUNDS.
       DO 350 IL=IL1,IL2
             TTG(IL,L) = TTG(IL,L) + HRSROW(IL,L) + HRLROW(IL,L)
             TBNDROW(IL,L) = TBNDROW(IL,L) + TBNDROL(IL,L)*SAVERAD
+            EA55ROW(IL,L) = EA55ROW(IL,L) + EA55ROL(IL,L)*SAVERAD
 #if defined (tprhsc)
             TTPSROW(IL,L) = TTPSROW(IL,L)+HRSROW(IL,L)*SAVERAD
             TTPLROW(IL,L) = TTPLROW(IL,L)+HRLROW(IL,L)*SAVERAD

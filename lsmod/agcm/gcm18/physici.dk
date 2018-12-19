@@ -770,7 +770,7 @@ C
      3                                       MLTSROL,RACLROL,RAINROL,
      4                                       SACIROL,SACLROL,SNOWROL,
      5                                       SUBROL ,SEDIROL, RKMROL, 
-     6                                       RKHROL, RKQROL,
+     6                                       RKHROL, RKQROL
 #endif
          REAL,   DIMENSION(ILG,ILEV,NXLOC) :: CLW_SUB,CIC_SUB, REL_SUB,
      1                                        REI_SUB

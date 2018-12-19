@@ -1,4 +1,6 @@
 %COMDECK UNPACK10 
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
 C     * Oct 01/2018 - S.Kharin.   - Add XTVIPAS/XTVIROS for sample burdens.
@@ -208,26 +210,28 @@ C     * GENERAL PHYSICS ARRAYS.
 C
       DO L=1,ILEV
         DO I=IL1,IL2
-          ALMXROW(I,L) = ALMXPAK(IOFF+I,L)
-          ALMCROW(I,L) = ALMCPAK(IOFF+I,L)
-          CICROW (I,L) = CICPAK (IOFF+I,L)
-          CLCVROW(I,L) = CLCVPAK(IOFF+I,L)
-          CLDROW (I,L) = CLDPAK (IOFF+I,L)
-          CLWROW (I,L) = CLWPAK (IOFF+I,L)
-          CVARROW(I,L) = CVARPAK(IOFF+I,L)
-          CVMCROW(I,L) = CVMCPAK(IOFF+I,L)
-          CVSGROW(I,L) = CVSGPAK(IOFF+I,L)
-          HRLROW (I,L) = HRLPAK (IOFF+I,L)
-          HRSROW (I,L) = HRSPAK (IOFF+I,L)
-          OMETROW(I,L) = OMETPAK(IOFF+I,L)
-          QWF0ROL(I,L) = QWF0PAL(IOFF+I,L)
-          QWFMROL(I,L) = QWFMPAL(IOFF+I,L)
-          RHROW  (I,L) = RHPAK  (IOFF+I,L)
-          SCDNROW(I,L) = SCDNPAK(IOFF+I,L)
-          SCLFROW(I,L) = SCLFPAK(IOFF+I,L)
-          SLWCROW(I,L) = SLWCPAK(IOFF+I,L)
-          TACNROW(I,L) = TACNPAK(IOFF+I,L)
-          ZDETROW(I,L) = ZDETPAK(IOFF+I,L)
+          ALMXROW(I,L)  = ALMXPAK(IOFF+I,L)
+          ALMCROW(I,L)  = ALMCPAK(IOFF+I,L)
+          CICROW (I,L)  = CICPAK (IOFF+I,L)
+          CLCVROW(I,L)  = CLCVPAK(IOFF+I,L)
+          CLDROW (I,L)  = CLDPAK (IOFF+I,L)
+          CLWROW (I,L)  = CLWPAK (IOFF+I,L)
+          CVARROW(I,L)  = CVARPAK(IOFF+I,L)
+          CVMCROW(I,L)  = CVMCPAK(IOFF+I,L)
+          CVSGROW(I,L)  = CVSGPAK(IOFF+I,L)
+          HRLROW (I,L)  = HRLPAK (IOFF+I,L)
+          HRSROW (I,L)  = HRSPAK (IOFF+I,L)
+          HRLCROW (I,L) = HRLCPAK (IOFF+I,L)
+          HRSCROW (I,L) = HRSCPAK (IOFF+I,L)
+          OMETROW(I,L)  = OMETPAK(IOFF+I,L)
+          QWF0ROL(I,L)  = QWF0PAL(IOFF+I,L)
+          QWFMROL(I,L)  = QWFMPAL(IOFF+I,L)
+          RHROW  (I,L)  = RHPAK  (IOFF+I,L)
+          SCDNROW(I,L)  = SCDNPAK(IOFF+I,L)
+          SCLFROW(I,L)  = SCLFPAK(IOFF+I,L)
+          SLWCROW(I,L)  = SLWCPAK(IOFF+I,L)
+          TACNROW(I,L)  = TACNPAK(IOFF+I,L)
+          ZDETROW(I,L)  = ZDETPAK(IOFF+I,L)
         ENDDO
       ENDDO
 C
@@ -1035,41 +1039,66 @@ C
 C
 C     * CONDITIONAL ARRAYS.
 C
+#if defined rad_flux_profs
+      DO L = 1, ILEV+2
+         DO I = IL1, IL2
+            FSAUROW(I,L) = FSAUPAK(IOFF+I,L)
+            FSADROW(I,L) = FSADPAK(IOFF+I,L)
+            FLAUROW(I,L) = FLAUPAK(IOFF+I,L)
+            FLADROW(I,L) = FLADPAK(IOFF+I,L)
+            FSCUROW(I,L) = FSCUPAK(IOFF+I,L)
+            FSCDROW(I,L) = FSCDPAK(IOFF+I,L)
+            FLCUROW(I,L) = FLCUPAK(IOFF+I,L)
+            FLCDROW(I,L) = FLCDPAK(IOFF+I,L)
+
+            FSAUROL(I,L) = FSAUPAL(IOFF+I,L)
+            FSADROL(I,L) = FSADPAL(IOFF+I,L)
+            FLAUROL(I,L) = FLAUPAL(IOFF+I,L)
+            FLADROL(I,L) = FLADPAL(IOFF+I,L)
+            FSCUROL(I,L) = FSCUPAL(IOFF+I,L)
+            FSCDROL(I,L) = FSCDPAL(IOFF+I,L)
+            FLCUROL(I,L) = FLCUPAL(IOFF+I,L)
+            FLCDROL(I,L) = FLCDPAL(IOFF+I,L)
+         END DO ! I
+      END DO ! L
+#endif
+
 #if defined radforce
-      !--- Net clear sky shortwave flux
-      CSNFROW(IL1:IL2,1:ILEV+2) = CSNFPAK(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      CSNFROL(IL1:IL2,1:ILEV+2) = CSNFPAL(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      !--- Net all sky shortwave flux
-      ASNFROW(IL1:IL2,1:ILEV+2) = ASNFPAK(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      ASNFROL(IL1:IL2,1:ILEV+2) = ASNFPAL(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      !--- Net clear sky longwave flux
-      CLNFROW(IL1:IL2,1:ILEV+2) = CLNFPAK(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      CLNFROL(IL1:IL2,1:ILEV+2) = CLNFPAL(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      !--- Net all sky longwave flux
-      ALNFROW(IL1:IL2,1:ILEV+2) = ALNFPAK(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-      ALNFROL(IL1:IL2,1:ILEV+2) = ALNFPAL(IOFF+IL1:IOFF+IL2,1:ILEV+2)
-C
-      !--- _R vars are associated with the extra RF radiation calls
-      !--- Net clear sky shortwave flux
-      CSNFROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          CSNFPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      CSNFROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          CSNFPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      !--- Net all sky shortwave flux
-      ASNFROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &         ASNFPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      ASNFROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &         ASNFPAL_R (IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      !--- Net clear sky longwave flux
-      CLNFROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          CLNFPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      CLNFROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &          CLNFPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      !--- Net all sky longwave flux
-      ALNFROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &         ALNFPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
-      ALNFROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
-     &         ALNFPAL_R (IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+
+      !--- Upward and downward all-sky and clear-sky fluxes
+      FSAUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSAUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FSADROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSADPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLAUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLAUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLADROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLADPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FSCUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSCUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FSCDROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSCDPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLCUROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLCUPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLCDROW_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLCDPAK_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+
+      FSAUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSAUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FSADROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSADPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLAUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLAUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLADROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLADPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FSCUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSCUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FSCDROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FSCDPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLCUROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLCUPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
+      FLCDROL_R(IL1:IL2,1:ILEV+2,1:NRFP) =
+     &          FLCDPAL_R(IOFF+IL1:IOFF+IL2,1:ILEV+2,1:NRFP)
 
       !--- temperature perturbation (T_* - T_o) for each perturbation
       RDTROW_R (IL1:IL2,1:ILEV,1:NRFP) =
@@ -1129,12 +1158,16 @@ C
 #if defined tprhsc
           TTPCROW(I,L) = TTPCPAK(IOFF+I,L)
           TTPKROW(I,L) = TTPKPAK(IOFF+I,L)
-          TTPLROW(I,L) = TTPLPAK(IOFF+I,L)
           TTPMROW(I,L) = TTPMPAK(IOFF+I,L)
           TTPNROW(I,L) = TTPNPAK(IOFF+I,L)
           TTPPROW(I,L) = TTPPPAK(IOFF+I,L)
-          TTPSROW(I,L) = TTPSPAK(IOFF+I,L)
           TTPVROW(I,L) = TTPVPAK(IOFF+I,L)
+#endif
+#if (defined (tprhsc) || defined (radforce))
+          TTPLROW(I,L) = TTPLPAK(IOFF+I,L)
+          TTPSROW(I,L) = TTPSPAK(IOFF+I,L)
+          TTSCROW(I,L) = TTSCPAK(IOFF+I,L)
+          TTLCROW(I,L) = TTLCPAK(IOFF+I,L)
 #endif
 #if defined qprhsc
           QTPCROW(I,L) = QTPCPAK(IOFF+I,L)
@@ -1586,6 +1619,9 @@ C
         CLIQROW(I,L) = CLIQPAK(IOFF+I,L)
         CICEROW(I,L) = CICEPAK(IOFF+I,L)
         RLNCROW(I,L) = RLNCPAK(IOFF+I,L)
+        RKMROW (I,L) = RKMPAK (IOFF+I,L)
+        RKHROW (I,L) = RKHPAK (IOFF+I,L)
+        RKQROW (I,L) = RKQPAK (IOFF+I,L)
 
         RLIQROL(I,L) = RLIQPAL(IOFF+I,L)
         RICEROL(I,L) = RICEPAL(IOFF+I,L)

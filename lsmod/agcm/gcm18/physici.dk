@@ -769,7 +769,8 @@ C
      2                                       FRKROL ,FRSROL ,MLTIROL,
      3                                       MLTSROL,RACLROL,RAINROL,
      4                                       SACIROL,SACLROL,SNOWROL,
-     5                                       SUBROL , SEDIROL
+     5                                       SUBROL ,SEDIROL, RKMROL, 
+     6                                       RKHROL, RKQROL
 #endif
          REAL,   DIMENSION(ILG,ILEV,NXLOC) :: CLW_SUB,CIC_SUB, REL_SUB,
      1                                        REI_SUB
@@ -1544,7 +1545,10 @@ C
         SACLROL(IL,L) = 0.
         SNOWROL(IL,L) = 0.   
         SUBROL (IL,L) = 0.
-         SEDIROL(IL,L) = 0.
+        SEDIROL(IL,L) = 0.
+        RKMROL (IL,L) = 0.
+        RKHROL (IL,L) = 0.
+        RKQROL (IL,L) = 0.
       ENDDO
       ENDDO
 #else
@@ -2181,6 +2185,12 @@ C
 #else
       IRADFORCE=0
 #endif
+#if defined(rad_flux_profs)
+      IRAD_FLUX_PROFS = 1 ! Save radiative flux profiles
+#else 
+      IRAD_FLUX_PROFS = 0 ! Don't save radiative flux profiles
+#endif
+
       IACTIVE_RT = 1
 C
 C
@@ -2271,10 +2281,11 @@ C
 #endif
       ITILERAD=1
       IF(ITILERAD.EQ.0)    CALL XIT('PHYSICI',-15)
-      CALL RADDRIV10(HRSROW, HRLROW, 
+      CALL RADDRIV10(HRSROW, HRLROW, HRSCROW, HRLCROW,
      1              HRSH2OROW, HRSO3ROW, HRSCO2ROW, HRSO2ROW, HRSCH4ROW,
      2              HRLH2OROW, HRLO3ROW, HRLCO2ROW, HRLCH4ROW,HRLN2OROW,
-     3              CSNFROL, ASNFROL, CLNFROL, ALNFROL,
+     +              FSAUROL,FSADROL,FLAUROL,FLADROL,
+     +              FSCUROL,FSCDROL,FLCUROL,FLCDROL,
      4              FSGROL, FSDROL, FSFROL, FSVROL, FSIROL, 
      5              FDLROL, FLGROL, FDLCROL, CSBROL, CLBROL, 
      6              FSRROL, FSRCROL, OLRROL, OLRCROL,
@@ -2309,7 +2320,8 @@ C
      X              COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      Z              SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     +              MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
+     +              MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT, 
+     +              ITILERAD)
 C
 #if defined (use_cosp)
       ICERES(IL1:IL2) = 1
@@ -2653,12 +2665,14 @@ C For "VOL" radiative forcing zero out the optical properties
       ITILERAD=1
 
           CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF), 
+     +                   HRSCROW_R(1,1,NRF), HRLCROW_R(1,1,NRF),
      1              HRSH2OROW_R, HRSO3ROW_R, HRSCO2ROW_R, 
      2              HRSO2ROW_R,  HRSCH4ROW_R,
      3              HRLH2OROW_R, HRLO3ROW_R, HRLCO2ROW_R,
      4              HRLCH4ROW_R, HRLN2OROW_R, 
-     5              CSNFROL_R(1,1,NRF), ASNFROL_R(1,1,NRF),
-     6              CLNFROL_R(1,1,NRF), ALNFROL_R(1,1,NRF),
+     + FSAUROL_R(1,1,NRF),FSADROL_R(1,1,NRF),FLAUROL_R(1,1,NRF),
+     + FLADROL_R(1,1,NRF),FSCUROL_R(1,1,NRF),FSCDROL_R(1,1,NRF),
+     + FLCUROL_R(1,1,NRF),FLCDROL_R(1,1,NRF),
      7              FSGROL_R(1,NRF),FSDROL_R,FSFROL_R,FSVROL_R,FSIROL_R,
      8              FDLROL_R, FLGROL_R(1,NRF), FDLCROL_R,
      9              CSBROL_R(1,NRF), CLBROL_R(1,NRF),
@@ -2673,6 +2687,7 @@ C For "VOL" radiative forcing zero out the optical properties
      +              PARROT_R, CSDROT_R, CSFROT_R,
      +              FSDBROT_R, FSFBROT_R, CSDBROT_R, CSFBROT_R, 
      +              FSSBROT_R, FSSCBROT_R, TBNDROL_R, EA55ROL_R,
+     +              FSSBROT_R, FSSCBROT_R, TBNDROL_R,
      F              SHTJ,TFROW_R, SHJ,DSHJ,DZ,THROW_R(1,2), OZPHS(1,2),
      G              QC, CO2ROX, CH4ROX, N2OROX,
      H              F11ROX, F12ROX, F113ROX, F114ROX,
@@ -2697,7 +2712,8 @@ C For "VOL" radiative forcing zero out the optical properties
      Z           COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
      +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     +           MCICA, IRADFORCE, IACTIVE_RT, ITILERAD)
+     +           MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
+     +           ITILERAD)
         ENDDO
 
         !--- reset threadprivate common block RADCON_T with control values
@@ -2788,6 +2804,22 @@ C
         FSGC3HROW(IL)=FSGC3HROW(IL) + FSGCFACT   *SAVE3HR
       ENDDO
 
+#if defined(rad_flux_profs)
+! Accumulate radiative flux profiles
+      DO L = 1, ILEV+2
+         DO IL = IL1, IL2
+            FSAUROW(IL,L) = FSAUROW(IL,L) + FSAUROL(IL,L)*SAVERAD
+            FSADROW(IL,L) = FSADROW(IL,L) + FSADROL(IL,L)*SAVERAD
+            FLAUROW(IL,L) = FLAUROW(IL,L) + FLAUROL(IL,L)*SAVERAD
+            FLADROW(IL,L) = FLADROW(IL,L) + FLADROL(IL,L)*SAVERAD
+            FSCUROW(IL,L) = FSCUROW(IL,L) + FSCUROL(IL,L)*SAVERAD
+            FSCDROW(IL,L) = FSCDROW(IL,L) + FSCDROL(IL,L)*SAVERAD
+            FLCUROW(IL,L) = FLCUROW(IL,L) + FLCUROL(IL,L)*SAVERAD
+            FLCDROW(IL,L) = FLCDROW(IL,L) + FLCDROL(IL,L)*SAVERAD
+         END DO ! IL
+      END DO ! L
+#endif
+
 #if defined (explvol)
       IF (IVTAU .EQ. 2) THEN
          DO IL = IL1, IL2
@@ -2875,34 +2907,14 @@ C     * RADIATIVE TRANSFER WAS OUT OF BOUNDS.
             TTG(IL,L) = TTG(IL,L) + HRSROW(IL,L) + HRLROW(IL,L)
             TBNDROW(IL,L) = TBNDROW(IL,L) + TBNDROL(IL,L)*SAVERAD
             EA55ROW(IL,L) = EA55ROW(IL,L) + EA55ROL(IL,L)*SAVERAD
-#if defined (tprhsc)
+#if (defined (tprhsc) || defined (radforce))
             TTPSROW(IL,L) = TTPSROW(IL,L)+HRSROW(IL,L)*SAVERAD
             TTPLROW(IL,L) = TTPLROW(IL,L)+HRLROW(IL,L)*SAVERAD
+            TTSCROW(IL,L) = TTSCROW(IL,L)+HRSCROW(IL,L)*SAVERAD
+            TTLCROW(IL,L) = TTLCROW(IL,L)+HRLCROW(IL,L)*SAVERAD
 #endif
   350 CONTINUE
 #if defined (radforce)
-C
-C     * ACCUMULATE LW/SW ALL-SKY/CLEAR-SKY RADIATIVE FLUXES AT
-C     * ALL LEVELS.
-C
-      DO L=1,ILEV+1
-        DO IL=IL1,IL2
-          !--- Net clear sky shortwave flux
-          CSNFROW(IL,L) = CSNFROW(IL,L) + CSNFROL(IL,L)*SAVERAD
-          !--- Net all sky shortwave flux
-          ASNFROW(IL,L) = ASNFROW(IL,L) + ASNFROL(IL,L)*SAVERAD
-          !--- Net clear sky longwave flux
-          CLNFROW(IL,L) = CLNFROW(IL,L) + CLNFROL(IL,L)*SAVERAD
-          !--- Net all sky longwave flux
-          ALNFROW(IL,L) = ALNFROW(IL,L) + ALNFROL(IL,L)*SAVERAD
-        ENDDO
-      ENDDO
-
-      !--- ADD SUFRACE FLUXES TO ARRAY LEVEL ILEV+2
-      CSNFROW(IL1:IL2,ILEV+2) = FSGCROW(IL1:IL2)
-      ASNFROW(IL1:IL2,ILEV+2) = FSGROW (IL1:IL2)
-      CLNFROW(IL1:IL2,ILEV+2) = FLGCROW(IL1:IL2)
-      ALNFROW(IL1:IL2,ILEV+2) = FLGROW (IL1:IL2)
 C
       IF (RF_ADJ) THEN
         !--- Adjusted radiative forcing
@@ -2927,39 +2939,27 @@ C
       ENDIF
 
       DO NRF=1,NRFP
-        !--- Accumulate fluxes from secondary radiation calls
-        DO L=1,ILEV+1
-        DO IL=IL1,IL2
-            !--- Net clear sky shortwave flux
-            CSNFROW_R(IL,L,NRF) = CSNFROW_R(IL,L,NRF) +
-     &                            CSNFROL_R(IL,L,NRF) * SAVERAD
-            !--- Net all sky shortwave flux
-            ASNFROW_R(IL,L,NRF) = ASNFROW_R(IL,L,NRF) +
-     &                            ASNFROL_R(IL,L,NRF) * SAVERAD
-            !--- Net clear sky longwave flux
-            CLNFROW_R(IL,L,NRF) = CLNFROW_R(IL,L,NRF) +
-     &                            CLNFROL_R(IL,L,NRF) * SAVERAD
-            !--- Net all sky longwave flux
-            ALNFROW_R(IL,L,NRF) = ALNFROW_R(IL,L,NRF) +
-     &                            ALNFROL_R(IL,L,NRF) * SAVERAD
-        ENDDO
-        ENDDO
-
-        !--- ADD SUFRACE FLUXES TO ARRAY LEVEL ILEV+2
-        DO IL=IL1,IL2
-          !--- Net clear sky shortwave flux
-          CSNFROW_R(IL,ILEV+2,NRF) = CSNFROW_R(IL,ILEV+2,NRF) +
-     &                             MAX(CSBROL_R(IL,NRF), 0.) * SAVERAD
-          !--- Net all sky shortwave flux
-          ASNFROW_R(IL,ILEV+2,NRF) = ASNFROW_R(IL,ILEV+2,NRF) +
-     &                             MAX(FSGROL_R(IL,NRF), 0.) * SAVERAD
-          !--- Net clear sky longwave flux
-          CLNFROW_R(IL,ILEV+2,NRF) = CLNFROW_R(IL,ILEV+2,NRF) +
-     &                                      CLBROL_R(IL,NRF) * SAVERAD
-          !--- Net all sky longwave flux
-          ALNFROW_R(IL,ILEV+2,NRF) = ALNFROW_R(IL,ILEV+2,NRF) +
-     &                                      FLGROL_R(IL,NRF) * SAVERAD
-        ENDDO
+! Accumulate radiative flux profiles from secondary radiation calls
+         DO L=1,ILEV+2
+          DO IL=IL1,IL2 
+            FSAUROW_R(IL,L,NRF) = FSAUROW_R(IL,L,NRF) 
+     1                          + FSAUROL_R(IL,L,NRF)*SAVERAD
+            FSADROW_R(IL,L,NRF) = FSADROW_R(IL,L,NRF) 
+     1                          + FSADROL_R(IL,L,NRF)*SAVERAD
+            FLAUROW_R(IL,L,NRF) = FLAUROW_R(IL,L,NRF) 
+     1                          + FLAUROL_R(IL,L,NRF)*SAVERAD
+            FLADROW_R(IL,L,NRF) = FLADROW_R(IL,L,NRF) 
+     1                          + FLADROL_R(IL,L,NRF)*SAVERAD
+            FSCUROW_R(IL,L,NRF) = FSCUROW_R(IL,L,NRF) 
+     1                          + FSCUROL_R(IL,L,NRF)*SAVERAD
+            FSCDROW_R(IL,L,NRF) = FSCDROW_R(IL,L,NRF) 
+     1                          + FSCDROL_R(IL,L,NRF)*SAVERAD
+            FLCUROW_R(IL,L,NRF) = FLCUROW_R(IL,L,NRF) 
+     1                          + FLCUROL_R(IL,L,NRF)*SAVERAD
+            FLCDROW_R(IL,L,NRF) = FLCDROW_R(IL,L,NRF) 
+     1                          + FLCDROL_R(IL,L,NRF)*SAVERAD
+          END DO ! IL
+         END DO ! L
 
         !--- Accumulate Delta T from secondary radiation calls
         DO L=1,ILEV
@@ -3454,7 +3454,7 @@ C
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,   
      4             ALMXROW,    ALMCROW,   PBLTROW, 
-     5             CNDROL,     DEPROL,    WSUB,
+     5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
 C
 C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    ------------- INPUTS ARE BELOW.
@@ -3497,6 +3497,9 @@ C
         VITERM        = PRESSG(IL)*DSHJ(IL,L)/GRAV
         VCNDROW(IL)   = VCNDROW(IL) + VITERM*CNDROL (IL,L)*SAVERAD
         VDEPROW(IL)   = VDEPROW(IL) + VITERM*DEPROL (IL,L)*SAVERAD
+        RKMROW(IL,L)  = RKMROW(IL,L) + RKMROL(IL,L)*SAVERAD
+        RKHROW(IL,L)  = RKHROW(IL,L) + RKHROL(IL,L)*SAVERAD
+        RKQROW(IL,L)  = RKQROW(IL,L) + RKQROL(IL,L)*SAVERAD
       ENDDO
       ENDDO
 #endif

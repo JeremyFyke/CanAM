@@ -1,4 +1,5 @@
 %COMDECK SAVEACC6 
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 07/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
@@ -1572,6 +1573,12 @@ C
      1                     NC4TO8("CICE"),LH(L),GLL,WRKS)
               CALL PUTGGB3(RLNCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                     NC4TO8(" LNC"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(RKMPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                     NC4TO8(" RKM"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(RKHPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                     NC4TO8(" RKH"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(RKQPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                     NC4TO8(" RKQ"),LH(L),GLL,WRKS)
           ENDDO
 C
           CALL PUTGGB3(VAGGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
@@ -1631,12 +1638,15 @@ C
           CALL PKZEROS2(SACIPAK,IJPAK,ILEV)         
           CALL PKZEROS2(SACLPAK,IJPAK,ILEV)         
           CALL PKZEROS2(SUBPAK, IJPAK,ILEV)         
-          CALL PKZEROS2(SEDIPAK,IJPAK, ILEV)
-          CALL PKZEROS2(RLIQPAK,IJPAK, ILEV)
-          CALL PKZEROS2(RICEPAK,IJPAK, ILEV)
-          CALL PKZEROS2(CLIQPAK,IJPAK, ILEV)
-          CALL PKZEROS2(CICEPAK,IJPAK, ILEV)
-          CALL PKZEROS2(RLNCPAK,IJPAK, ILEV)
+          CALL PKZEROS2(SEDIPAK,IJPAK,ILEV)
+          CALL PKZEROS2(RLIQPAK,IJPAK,ILEV)
+          CALL PKZEROS2(RICEPAK,IJPAK,ILEV)
+          CALL PKZEROS2(CLIQPAK,IJPAK,ILEV)
+          CALL PKZEROS2(CICEPAK,IJPAK,ILEV)
+          CALL PKZEROS2(RLNCPAK,IJPAK,ILEV)
+          CALL PKZEROS2(RKMPAK, IJPAK,ILEV)
+          CALL PKZEROS2(RKHPAK, IJPAK,ILEV)
+          CALL PKZEROS2(RKQPAK, IJPAK,ILEV)
 C
           CALL PKZEROS2(VAGGPAK,IJPAK,   1)         
           CALL PKZEROS2(VAUTPAK,IJPAK,   1)         
@@ -2712,6 +2722,64 @@ C
         ENDDO
       ENDIF
 
+#if defined rad_flux_profs
+C     * SAVE LW/SW ALL-SKY/CLEAR-SKY UP/DOWN RADIATIVE FLUXES AT EVERY MODEL
+C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
+      IF (LSRAD) THEN
+       K = KOUNT
+
+        DO L=1,ILEV+2
+
+          !--- Upward all-sky shortwave flux
+          CALL PUTGGB3(FSAUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSAU"),LR(L),GLL,WRKS)
+          !--- Downward all-sky shortwave flux
+          CALL PUTGGB3(FSADPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSAD"),LR(L),GLL,WRKS)
+          !--- Upward all-sky longwave flux
+          CALL PUTGGB3(FLAUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLAU"),LR(L),GLL,WRKS)
+          !--- Downward all-sky longwave flux
+          CALL PUTGGB3(FLADPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLAD"),LR(L),GLL,WRKS)
+
+
+          !--- Upward clear-sky shortwave flux
+          CALL PUTGGB3(FSCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSCU"),LR(L),GLL,WRKS)
+          !--- Downward clear-sky shortwave flux
+          CALL PUTGGB3(FSCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FSCD"),LR(L),GLL,WRKS)
+          !--- Upward clear-sky longwave flux
+          CALL PUTGGB3(FLCUPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLCU"),LR(L),GLL,WRKS)
+          !--- Downward clear-sky longwave flux
+          CALL PUTGGB3(FLCDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                          NC4TO8("FLCD"),LR(L),GLL,WRKS)
+
+       END DO ! L
+
+       FSAUPAK(:,:) = 0.0
+       FSADPAK(:,:) = 0.0
+       FLAUPAK(:,:) = 0.0
+       FLADPAK(:,:) = 0.0
+       FSCUPAK(:,:) = 0.0
+       FSCDPAK(:,:) = 0.0
+       FLCUPAK(:,:) = 0.0
+       FLCDPAK(:,:) = 0.0
+
+       FSAUPAL(:,:) = 0.0
+       FSADPAL(:,:) = 0.0
+       FLAUPAL(:,:) = 0.0
+       FLADPAL(:,:) = 0.0
+       FSCUPAL(:,:) = 0.0
+       FSCDPAL(:,:) = 0.0
+       FLCUPAL(:,:) = 0.0
+       FLCDPAL(:,:) = 0.0
+
+      ENDIF ! LSRAD
+#endif
+
 #if defined radforce
 C
 C     * SAVE LW/SW ALL-SKY/CLEAR-SKY RADIATIVE FLUXES AT EVERY MODEL
@@ -2719,27 +2787,12 @@ C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
 
       IF (LSRAD) THEN
         K = KOUNT
-        DO L=1,ILEV+2
-          !--- Net clear sky shortwave flux
-          CALL PUTGGB3(CSNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("CSNF"),LR(L),GLL,WRKS)
-          !--- Net all sky shortwave flux
-          CALL PUTGGB3(ASNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("ASNF"),LR(L),GLL,WRKS)
-          !--- Net clear sky longwave flux
-          CALL PUTGGB3(CLNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("CLNF"),LR(L),GLL,WRKS)
-          !--- Net all sky longwave flux
-          CALL PUTGGB3(ALNFPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                          NC4TO8("ALNF"),LR(L),GLL,WRKS)
-        ENDDO
+
 C
-C.......Save perturbation temperature and fluxes from the extra radiation calls
+C.......Save perturbation temperature and fluxes from the diagnostics radiation calls
 C
         DO NRF=1,NRFP
 
-          !--- with older versions of the xlf compiler this internal write
-          !--- caused some problems. v9.. and higher should be ok.
           WRITE(RFP_ID,'(I2.2)')NRF
 
 c.........T_* - T_o at all model levels
@@ -2750,70 +2803,62 @@ c.........T_* - T_o at all model levels
      1                   K,NUPR,NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
           ENDDO
 
-c.........evaluate perturbation fluxes at all model levels
-          !--- perturbation flux is defined as F_* - F_o (+ve down) where
-          !--- F_* is the net flux from a secondary call to radiation and
-          !--- F_o is the net flux from the control (first radiation call)
-          !--- sw defined as +ve down => S = S_* - S_o
-          IF (.NOT.(TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRF')) THEN
-            CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - CSNFPAK  (:,1:ILEV+2)
-            ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - ASNFPAK  (:,1:ILEV+2)
-            !--- lw defined as +ve up => L = L_o - L_*
-            CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK  (:,1:ILEV+2)
-     &                               - CLNFPAK_R(:,1:ILEV+2,NRF)
-            ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK  (:,1:ILEV+2)
-     &                               - ALNFPAK_R(:,1:ILEV+2,NRF)
-          ELSE
-            CSNFPAK_R(:,1:ILEV+2,NRF)= CSNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - CSNFPAK_R(:,1:ILEV+2,2)
-            ASNFPAK_R(:,1:ILEV+2,NRF)= ASNFPAK_R(:,1:ILEV+2,NRF)
-     &                               - ASNFPAK_R(:,1:ILEV+2,2)
-            !--- lw defined as +ve up => L = L_o - L_*
-            CLNFPAK_R(:,1:ILEV+2,NRF)= CLNFPAK_R(:,1:ILEV+2,2)
-     &                               - CLNFPAK_R(:,1:ILEV+2,NRF)
-            ALNFPAK_R(:,1:ILEV+2,NRF)= ALNFPAK_R(:,1:ILEV+2,2)
-     &                               - ALNFPAK_R(:,1:ILEV+2,NRF)
-	  ENDIF
           DO L=1,ILEV+2
-            !--- Net clear sky shortwave flux
-            RFNAME="CS"//RFP_ID(1:2)
-            CALL PUTGGB3(CSNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+
+            !--- Upward all-sky shortwave flux
+            RFNAME="SAU"//RFP_ID(1:1)
+            CALL PUTGGB3(FSAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- Net all sky shortwave flux
-            RFNAME="AS"//RFP_ID(1:2)
-            CALL PUTGGB3(ASNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+
+            !--- Downward all-sky shortwave flux
+            RFNAME="SAD"//RFP_ID(1:1)
+            CALL PUTGGB3(FSADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- Net clear sky longwave flux
-            RFNAME="CL"//RFP_ID(1:2)
-            CALL PUTGGB3(CLNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+
+            !--- Upward all-sky longwave flux
+            RFNAME="LAU"//RFP_ID(1:1)
+            CALL PUTGGB3(FLAUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- Net all sky longwave flux
-            RFNAME="AL"//RFP_ID(1:2)
-            CALL PUTGGB3(ALNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+
+            !--- Downward all-sky longwave flux
+            RFNAME="LAD"//RFP_ID(1:1)
+            CALL PUTGGB3(FLADPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-            !--- determine total radiative forcing as sw+lw forcing
-            !--- R = (S_* - S_o) + (L_* - L_o)
-            !--- NOTE: overwrite current row in ASNFPAK_R
-            ASNFPAK_R(:,L,NRF) = ASNFPAK_R(:,L,NRF)
-     &                         + ALNFPAK_R(:,L,NRF)
-            RFNAME="RF"//RFP_ID(1:2)
-            CALL PUTGGB3(ASNFPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+
+
+            !--- Upward clear-sky shortwave flux
+            RFNAME="SCU"//RFP_ID(1:1)
+            CALL PUTGGB3(FSCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-          ENDDO
-        ENDDO
-        CSNFPAK(:,:) = 0.0
-        ASNFPAK(:,:) = 0.0
-        CLNFPAK(:,:) = 0.0
-        ALNFPAK(:,:) = 0.0
-C
+
+            !--- Downward clear-sky shortwave flux
+            RFNAME="SCD"//RFP_ID(1:1)
+            CALL PUTGGB3(FSCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
+            !--- Upward clear-sky longwave flux
+            RFNAME="LCU"//RFP_ID(1:1)
+            CALL PUTGGB3(FLCUPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+
+            !--- Downward clear-sky longwave flux
+            RFNAME="LCD"//RFP_ID(1:1)
+            CALL PUTGGB3(FLCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
+     1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
+         END DO
+       END DO
+
          RDTPAM_R(:,:,:) = RDTPAK_R(:,:,:)
          RDTPAK_R(:,:,:) = 0.0
-        CSNFPAK_R(:,:,:) = 0.0
-        ASNFPAK_R(:,:,:) = 0.0
-        CLNFPAK_R(:,:,:) = 0.0
-        ALNFPAK_R(:,:,:) = 0.0
+         FSAUPAK_R(:,:,:) = 0.0
+         FSADPAK_R(:,:,:) = 0.0
+         FLAUPAK_R(:,:,:) = 0.0
+         FLADPAK_R(:,:,:) = 0.0
+         FSCUPAK_R(:,:,:) = 0.0
+         FSCDPAK_R(:,:,:) = 0.0
+         FLCUPAK_R(:,:,:) = 0.0
+         FLCDPAK_R(:,:,:) = 0.0
+
       ENDIF
 #endif
 #if defined tprhs
@@ -2904,10 +2949,6 @@ C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
       IF (LSRAD)                                                 THEN
           K = KOUNT
           DO 570 L=1,ILEV
-              CALL PUTGGB3(TTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPS"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(TTPLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
-     1                                NC4TO8("TTPL"),LH(L),GLL,WRKS)
               CALL PUTGGB3(TTPVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
      1                                NC4TO8("TTPV"),LH(L),GLL,WRKS)
               CALL PUTGGB3(TTPMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
@@ -2921,16 +2962,76 @@ C     * AND RESET ACCUMULATED FIELD TO ZERO AFTER SAVING.
               CALL PUTGGB3(TTPNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
      1                                NC4TO8("TTPN"),LH(L),GLL,WRKS)
   570     CONTINUE
-          CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)
-          CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)
+
           CALL PKZEROS2(TTPVPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPMPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPCPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPPPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPKPAK,IJPAK,ILEV)
           CALL PKZEROS2(TTPNPAK,IJPAK,ILEV)
+       END IF
+#endif
+#if (defined (tprhsc) || defined (radforce))
+      IF (LSRAD)                                                 THEN
+          K = KOUNT
+
+          DO L=1,ILEV
+              CALL PUTGGB3(TTPSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTPS"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(TTPLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTPL"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(TTSCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTSC"),LH(L),GLL,WRKS)
+              CALL PUTGGB3(TTLCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                                NC4TO8("TTLC"),LH(L),GLL,WRKS)
+          END DO ! L
+
+          CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)
+          CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)
+          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
+          CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
+       END IF
+#endif
+
+#if defined (radforce)
+C     * SAVE THE HEATING DIAGNOSTIC CALCULATIONS WHICH WILL ALLOW ATTRIBUTION
+C     * OF HEATING RATES TO DIFFERENT COMPONENTS.
+       IF (LSRAD)                                                 THEN
+          K = KOUNT
+
+          DO NRF=1,NRFP
+
+           WRITE(RFP_ID,'(I2.2)')NRF
+
+           DO L=1,ILEV
+
+            RFNAME="HRS"//RFP_ID(1:1)
+            CALL PUTGGB3(HRSPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HRL"//RFP_ID(1:1)
+            CALL PUTGGB3(HRLPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HSC"//RFP_ID(1:1)
+            CALL PUTGGB3(HRSCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+            RFNAME="HLC"//RFP_ID(1:1)
+            CALL PUTGGB3(HRLCPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,K,NUTD,
+     1                   NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
+
+         ENDDO ! L
+       ENDDO ! NRFP
+
+       HRSPAK_R(:,:,:)  = 0.0
+       HRLPAK_R(:,:,:)  = 0.0
+       HRSCPAK_R(:,:,:) = 0.0
+       HRLCPAK_R(:,:,:) = 0.0
+
       ENDIF
 #endif
+
 #if defined qprhsc
 
 C     * SAVE PHYSICS COMPONENT SPEC. HUM. TENDENCIES EVERY ISRAD STEPS

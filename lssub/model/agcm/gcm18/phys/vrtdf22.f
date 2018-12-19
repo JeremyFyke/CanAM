@@ -3,7 +3,7 @@
      2                    UFSIROL,VFSIROL,UFSOROL,VFSOROL,     
      3                     UFSROL, VFSROL,    UFS,    VFS,   
      4                       ALMX,   ALMC,   PBLT, 
-     5                     CNDROL, DEPROL,   WSUB,
+     5                     CNDROL, DEPROL,   WSUB, RKMROL,RKHROL,RKQROL,
 C
 C    -------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    -------------- INPUTS ARE BELOW.
@@ -252,6 +252,7 @@ C
 
       REAL   ALMX   (ILG,ILEV),  ALMC   (ILG,ILEV)
       REAL   CNDROL (ILG,ILEV),  DEPROL (ILG,ILEV),  WSUB   (ILG,ILEV)
+      REAL   RKMROL(ILG,ILEV), RKHROL(ILG,ILEV), RKQROL(ILG,ILEV)
 C
 C     * INPUT FIELDS.
 C
@@ -522,6 +523,9 @@ C
         DO IL=IL1,IL2 
           CNDROL(IL,L) = 0.
           DEPROL(IL,L) = 0.
+          RKMROL(IL,L) = 0.
+          RKHROL(IL,L) = 0.
+          RKQROL(IL,L) = 0.
         ENDDO
         ENDDO
       ENDIF
@@ -821,9 +825,13 @@ C
 C                                                                         
       DO 330 L=1,ILEV                                                     
       DO 330 I=IL1,IL2                                                     
-         RKM(I,L)=MAX(RKMN ,RKM(I,L))                                   
-         RKH(I,L)=MAX(RKHMN,RKH(I,L))                    
-         RKQ(I,L)=MAX(RKQMN,RKQ(I,L))                     
+         RKM(I,L)=MAX(RKMN ,RKM(I,L))
+         RKH(I,L)=MAX(RKHMN,RKH(I,L))
+         RKQ(I,L)=MAX(RKQMN,RKQ(I,L))
+! Save the eddy coefficients for output diagnostics
+         RKMROL(IL,L) = RKMROL(IL,L) + RKM(I,L)*FARE(IL)
+         RKHROL(IL,L) = RKHROL(IL,L) + RKH(IL,L)*FARE(IL)
+         RKQROL(IL,L) = RKQROL(IL,L) + RKQ(IL,L)*FARE(IL)
   330 CONTINUE
 C
 C     * DEFINE THE MINIUMUM ("BACKGROUND") DIFFUSIVITIES FOR ALL THE

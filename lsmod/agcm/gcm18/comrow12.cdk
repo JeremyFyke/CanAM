@@ -1,4 +1,6 @@
 %COMDECK COMROW12 
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
 C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
@@ -234,6 +236,8 @@ C
       COMMON /ROW/ HNO3ROW (ILG,ILEV)
       COMMON /ROW/ HRLROW  (ILG,ILEV)
       COMMON /ROW/ HRSROW  (ILG,ILEV)
+      COMMON /ROW/ HRLCROW (ILG,ILEV)
+      COMMON /ROW/ HRSCROW (ILG,ILEV)
       COMMON /ROW/ NH3ROL  (ILG,ILEV)
       COMMON /ROW/ NH3ROW  (ILG,ILEV)
       COMMON /ROW/ NH4ROL  (ILG,ILEV)
@@ -998,38 +1002,65 @@ C
       COMMON /ROW/ SUZ0ROL(ILG)
       COMMON /ROW/ PDSFROW(ILG)
       COMMON /ROW/ PDSFROL(ILG)
+
+#ifdef rad_flux_profs
+! Note that for vertical profiles
+! Level 1 is the top of atmosphere
+! Level 2 is the top of the model
+! Level ILEV+2 is the surface
+      COMMON /ROW/ FSAUROW (ILG,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROW (ILG,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROW (ILG,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROW (ILG,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROW (ILG,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROW (ILG,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROW (ILG,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROW (ILG,ILEV+2) ! Downward clear-sky longwave flux profile
+#endif
+      COMMON /ROW/ FSAUROL (ILG,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROL (ILG,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROL (ILG,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROL (ILG,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROL (ILG,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROL (ILG,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROL (ILG,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROL (ILG,ILEV+2) ! Downward clear-sky longwave flux profile
+
 #if defined radforce
-      COMMON /ROW/ ASNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ CSNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ ALNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ CLNFROW  (ILG,ILEV+2)
-      COMMON /ROW/ ASNFROL  (ILG,ILEV+2)
-      COMMON /ROW/ CSNFROL  (ILG,ILEV+2)
-      COMMON /ROW/ ALNFROL  (ILG,ILEV+2)
-      COMMON /ROW/ CLNFROL  (ILG,ILEV+2)
+
+      COMMON /ROW/ FSAUROW_R (ILG,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROW_R (ILG,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROW_R (ILG,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROW_R (ILG,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROW_R (ILG,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROW_R (ILG,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROW_R (ILG,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROW_R (ILG,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
+      COMMON /ROW/ FSAUROL_R (ILG,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /ROW/ FSADROL_R (ILG,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /ROW/ FLAUROL_R (ILG,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /ROW/ FLADROL_R (ILG,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /ROW/ FSCUROL_R (ILG,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /ROW/ FSCDROL_R (ILG,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /ROW/ FLCUROL_R (ILG,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /ROW/ FLCDROL_R (ILG,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
 C
-      COMMON /ROW/ ASNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CSNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ ALNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CLNFROW_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ ASNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CSNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ ALNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ CLNFROL_R(ILG,ILEV+2,NRFP)
-      COMMON /ROW/ RDTROW_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ RDTROL_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ RDTROM_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ HRSROW_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ HRLROW_R (ILG,ILEV,NRFP)
-      COMMON /ROW/ CSBROL_R (ILG,NRFP)
-      COMMON /ROW/ CLBROL_R (ILG,NRFP)
-      COMMON /ROW/ FSGROL_R (ILG,NRFP)
-      COMMON /ROW/ FLGROL_R (ILG,NRFP)
-      COMMON /ROW/ CSBROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ CLBROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ FSGROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ FLGROT_R (ILG,IM,NRFP)
-      COMMON /ROW/ KTHROL   (ILG)
+      COMMON /ROW/ RDTROW_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ RDTROL_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ RDTROM_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRSROW_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRLROW_R  (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRSCROW_R (ILG,ILEV,NRFP)
+      COMMON /ROW/ HRLCROW_R (ILG,ILEV,NRFP)
+      COMMON /ROW/ CSBROL_R  (ILG,NRFP)
+      COMMON /ROW/ CLBROL_R  (ILG,NRFP)
+      COMMON /ROW/ FSGROL_R  (ILG,NRFP)
+      COMMON /ROW/ FLGROL_R  (ILG,NRFP)
+      COMMON /ROW/ CSBROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ CLBROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ FSGROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ FLGROT_R  (ILG,IM,NRFP)
+      COMMON /ROW/ KTHROL    (ILG)
 #endif
 #if defined tprhs                                                           
       COMMON /ROW/ TTPROW (ILG,ILEV)                               
@@ -1051,12 +1082,16 @@ C
 #if defined tprhsc
       COMMON /ROW/ TTPCROW(ILG,ILEV)
       COMMON /ROW/ TTPKROW(ILG,ILEV)   
-      COMMON /ROW/ TTPLROW(ILG,ILEV)
       COMMON /ROW/ TTPMROW(ILG,ILEV)     
       COMMON /ROW/ TTPNROW(ILG,ILEV)
       COMMON /ROW/ TTPPROW(ILG,ILEV)
-      COMMON /ROW/ TTPSROW(ILG,ILEV)
       COMMON /ROW/ TTPVROW(ILG,ILEV)
+#endif
+#if (defined (tprhsc) || defined (radforce))
+      COMMON /ROW/ TTPLROW(ILG,ILEV)
+      COMMON /ROW/ TTPSROW(ILG,ILEV)
+      COMMON /ROW/ TTSCROW(ILG,ILEV)
+      COMMON /ROW/ TTLCROW(ILG,ILEV)
 #endif
 #if defined qprhsc
       COMMON /ROW/ QTPCROW(ILG,ILEV)
@@ -1399,17 +1434,20 @@ C
       COMMON /ROW/ SACLROW(ILG,ILEV)
       COMMON /ROW/ SNOWROW(ILG,ILEV)
       COMMON /ROW/ SUBROW (ILG,ILEV)
-       COMMON /ROW/ SEDIROW (ILG,ILEV)
-       COMMON /ROW/ RLIQROW(ILG,ILEV)
-       COMMON /ROW/ RICEROW(ILG,ILEV)
-       COMMON /ROW/ RLNCROW(ILG,ILEV)
-       COMMON /ROW/ CLIQROW(ILG,ILEV)
-       COMMON /ROW/ CICEROW(ILG,ILEV)
-       COMMON /ROW/ RLIQROL(ILG,ILEV)
-       COMMON /ROW/ RICEROL(ILG,ILEV)
-       COMMON /ROW/ RLNCROL(ILG,ILEV)
-       COMMON /ROW/ CLIQROL(ILG,ILEV)
-       COMMON /ROW/ CICEROL(ILG,ILEV)
+      COMMON /ROW/ SEDIROW (ILG,ILEV)
+      COMMON /ROW/ RLIQROW(ILG,ILEV)
+      COMMON /ROW/ RICEROW(ILG,ILEV)
+      COMMON /ROW/ RLNCROW(ILG,ILEV)
+      COMMON /ROW/ CLIQROW(ILG,ILEV)
+      COMMON /ROW/ CICEROW(ILG,ILEV)
+      COMMON /ROW/ RLIQROL(ILG,ILEV)
+      COMMON /ROW/ RICEROL(ILG,ILEV)
+      COMMON /ROW/ RLNCROL(ILG,ILEV)
+      COMMON /ROW/ CLIQROL(ILG,ILEV)
+      COMMON /ROW/ CICEROL(ILG,ILEV)
+      COMMON /ROW/ RKMROW (ILG,ILEV) ! Momentum eddy diffusivities
+      COMMON /ROW/ RKHROW (ILG,ILEV) ! Temperature eddy diffusivities
+      COMMON /ROW/ RKQROW (ILG,ILEV) ! Water vapour eddy diffusivities
  
 C
       COMMON /ROW/ VAGGROW(ILG)
@@ -1426,19 +1464,19 @@ C
       COMMON /ROW/ VSCIROW(ILG)
       COMMON /ROW/ VSCLROW(ILG)
       COMMON /ROW/ VSUBROW(ILG)
-       COMMON /ROW/ VSEDIROW(ILG)
-       COMMON /ROW/ RELIQROW(ILG)
-       COMMON /ROW/ REICEROW(ILG)
-       COMMON /ROW/ CLDLIQROW(ILG)
-       COMMON /ROW/ CLDICEROW(ILG)
-       COMMON /ROW/ CTLNCROW(ILG)
-       COMMON /ROW/ CLLNCROW(ILG)
-       COMMON /ROW/ RELIQROL(ILG)
-       COMMON /ROW/ REICEROL(ILG)
-       COMMON /ROW/ CLDLIQROL(ILG)
-       COMMON /ROW/ CLDICEROL(ILG)
-       COMMON /ROW/ CTLNCROL(ILG)
-       COMMON /ROW/ CLLNCROL(ILG)
+      COMMON /ROW/ VSEDIROW(ILG)
+      COMMON /ROW/ RELIQROW(ILG)
+      COMMON /ROW/ REICEROW(ILG)
+      COMMON /ROW/ CLDLIQROW(ILG)
+      COMMON /ROW/ CLDICEROW(ILG)
+      COMMON /ROW/ CTLNCROW(ILG)
+      COMMON /ROW/ CLLNCROW(ILG)
+      COMMON /ROW/ RELIQROL(ILG)
+      COMMON /ROW/ REICEROL(ILG)
+      COMMON /ROW/ CLDLIQROL(ILG)
+      COMMON /ROW/ CLDICEROL(ILG)
+      COMMON /ROW/ CTLNCROL(ILG)
+      COMMON /ROW/ CLLNCROL(ILG)
  
 #endif
 #if defined (aodpth)

@@ -1,4 +1,6 @@
 %COMDECK COMPAK12 
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
+C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
 C     *                           - Added 3HR save fields.
@@ -242,6 +244,8 @@ C
       COMMON /PAK/ HNO3PAL(IP0J,ILEV)
       COMMON /PAK/ HRLPAK (IP0J,ILEV)
       COMMON /PAK/ HRSPAK (IP0J,ILEV)
+      COMMON /PAK/ HRLCPAK(IP0J,ILEV)
+      COMMON /PAK/ HRSCPAK(IP0J,ILEV)
       COMMON /PAK/ NH3PAK (IP0J,ILEV)
       COMMON /PAK/ NH3PAL (IP0J,ILEV)
       COMMON /PAK/ NH4PAK (IP0J,ILEV)
@@ -1018,38 +1022,65 @@ C     Additional CTEM related CMIP6 output
       COMMON /PAK/ VGFRPAK(IP0J)
       COMMON /PAK/ SMFRPAK(IP0J)
 #endif
+
+#if defined rad_flux_profs
+! Note that for vertical profiles
+! Level 1 is the top of atmosphere
+! Level 2 is the top of the model
+! Level ILEV+2 is the surface
+      COMMON /PAK/ FSAUPAK (IP0J,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAK (IP0J,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAK (IP0J,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAK (IP0J,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAK (IP0J,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAK (IP0J,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAK (IP0J,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAK (IP0J,ILEV+2) ! Downward clear-sky longwave flux profile
+#endif
+      COMMON /PAK/ FSAUPAL (IP0J,ILEV+2) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAL (IP0J,ILEV+2) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAL (IP0J,ILEV+2) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAL (IP0J,ILEV+2) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAL (IP0J,ILEV+2) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAL (IP0J,ILEV+2) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAL (IP0J,ILEV+2) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAL (IP0J,ILEV+2) ! Downward clear-sky longwave flux profile
+
 #if defined radforce
-      COMMON /PAK/ ASNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ CSNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ ALNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ CLNFPAK  (IP0J,ILEV+2)
-      COMMON /PAK/ ASNFPAL  (IP0J,ILEV+2)
-      COMMON /PAK/ CSNFPAL  (IP0J,ILEV+2)
-      COMMON /PAK/ ALNFPAL  (IP0J,ILEV+2)
-      COMMON /PAK/ CLNFPAL  (IP0J,ILEV+2)
-C
-      COMMON /PAK/ ASNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CSNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ ALNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CLNFPAK_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ ASNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CSNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ ALNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ CLNFPAL_R(IP0J,ILEV+2,NRFP)
-      COMMON /PAK/ RDTPAK_R (IP0J,ILEV,NRFP)
-      COMMON /PAK/ RDTPAL_R (IP0J,ILEV,NRFP)
-      COMMON /PAK/ RDTPAM_R (IP0J,ILEV,NRFP)
-      COMMON /PAK/ HRSPAK_R (IP0J,ILEV,NRFP)
-      COMMON /PAK/ HRLPAK_R (IP0J,ILEV,NRFP)
-      COMMON /PAK/ CSBPAL_R (IP0J,NRFP)
-      COMMON /PAK/ CLBPAL_R (IP0J,NRFP)
-      COMMON /PAK/ FSGPAL_R (IP0J,NRFP)
-      COMMON /PAK/ FLGPAL_R (IP0J,NRFP)
-      COMMON /PAK/ CSBPAT_R (IP0J,IM,NRFP)
-      COMMON /PAK/ CLBPAT_R (IP0J,IM,NRFP)
-      COMMON /PAK/ FSGPAT_R (IP0J,IM,NRFP)
-      COMMON /PAK/ FLGPAT_R (IP0J,IM,NRFP)
-      COMMON /PAK/ KTHPAL   (IP0J)
+      COMMON /PAK/ FSAUPAK_R (IP0J,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAK_R (IP0J,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAK_R (IP0J,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAK_R (IP0J,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAK_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAK_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAK_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAK_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
+
+      COMMON /PAK/ FSAUPAL_R (IP0J,ILEV+2,NRFP) ! Upward all-sky shortwave flux profile
+      COMMON /PAK/ FSADPAL_R (IP0J,ILEV+2,NRFP) ! Downward all-sky shortwave flux profile
+      COMMON /PAK/ FLAUPAL_R (IP0J,ILEV+2,NRFP) ! Upward all-sky longwave flux profile
+      COMMON /PAK/ FLADPAL_R (IP0J,ILEV+2,NRFP) ! Downward all-sky longwave flux profile
+      COMMON /PAK/ FSCUPAL_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky shortwave flux profile
+      COMMON /PAK/ FSCDPAL_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky shortwave flux profile
+      COMMON /PAK/ FLCUPAL_R (IP0J,ILEV+2,NRFP) ! Upward clear-sky longwave flux profile
+      COMMON /PAK/ FLCDPAL_R (IP0J,ILEV+2,NRFP) ! Downward clear-sky longwave flux profile
+
+      COMMON /PAK/ RDTPAK_R  (IP0J,ILEV,NRFP)
+      COMMON /PAK/ RDTPAL_R  (IP0J,ILEV,NRFP)
+      COMMON /PAK/ RDTPAM_R  (IP0J,ILEV,NRFP)
+      COMMON /PAK/ HRSPAK_R  (IP0J,ILEV,NRFP)
+      COMMON /PAK/ HRLPAK_R  (IP0J,ILEV,NRFP)
+      COMMON /PAK/ HRSCPAK_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ HRLCPAK_R (IP0J,ILEV,NRFP)
+      COMMON /PAK/ CSBPAL_R  (IP0J,NRFP)
+      COMMON /PAK/ CLBPAL_R  (IP0J,NRFP)
+      COMMON /PAK/ FSGPAL_R  (IP0J,NRFP)
+      COMMON /PAK/ FLGPAL_R  (IP0J,NRFP)
+      COMMON /PAK/ CSBPAT_R  (IP0J,IM,NRFP)
+      COMMON /PAK/ CLBPAT_R  (IP0J,IM,NRFP)
+      COMMON /PAK/ FSGPAT_R  (IP0J,IM,NRFP)
+      COMMON /PAK/ FLGPAT_R  (IP0J,IM,NRFP)
+      COMMON /PAK/ KTHPAL    (IP0J)
 #endif
 #if defined tprhs
 C
@@ -1083,12 +1114,16 @@ C
 C     * TPRHSC defined
       COMMON /PAK/ TTPCPAK(IP0J,ILEV)
       COMMON /PAK/ TTPKPAK(IP0J,ILEV)
-      COMMON /PAK/ TTPLPAK(IP0J,ILEV)
       COMMON /PAK/ TTPMPAK(IP0J,ILEV)
       COMMON /PAK/ TTPNPAK(IP0J,ILEV)
       COMMON /PAK/ TTPPPAK(IP0J,ILEV)
-      COMMON /PAK/ TTPSPAK(IP0J,ILEV)
       COMMON /PAK/ TTPVPAK(IP0J,ILEV)
+#endif
+#if (defined (tprhsc) || defined (radforce))
+      COMMON /PAK/ TTPLPAK(IP0J,ILEV)
+      COMMON /PAK/ TTPSPAK(IP0J,ILEV)
+      COMMON /PAK/ TTSCPAK(IP0J,ILEV)
+      COMMON /PAK/ TTLCPAK(IP0J,ILEV)
 #endif
 #if defined qprhsc
 C
@@ -1447,19 +1482,22 @@ C
       COMMON /PAK/ SACLPAK(IP0J,ILEV)
       COMMON /PAK/ SNOWPAK(IP0J,ILEV)
       COMMON /PAK/ SUBPAK (IP0J,ILEV)
-       COMMON /PAK/ SEDIPAK(IP0J,ILEV)
-       COMMON /PAK/ RLIQPAK(IP0J,ILEV)
-       COMMON /PAK/ RICEPAK(IP0J,ILEV)
-       COMMON /PAK/ RLNCPAK(IP0J,ILEV)
-       COMMON /PAK/ CLIQPAK(IP0J,ILEV)
-       COMMON /PAK/ CICEPAK(IP0J,ILEV)
+      COMMON /PAK/ SEDIPAK(IP0J,ILEV)
+      COMMON /PAK/ RLIQPAK(IP0J,ILEV)
+      COMMON /PAK/ RICEPAK(IP0J,ILEV)
+      COMMON /PAK/ RLNCPAK(IP0J,ILEV)
+      COMMON /PAK/ CLIQPAK(IP0J,ILEV)
+      COMMON /PAK/ CICEPAK(IP0J,ILEV)
+      COMMON /PAK/ RKMPAK (IP0J,ILEV)  ! Momentum eddy diffusivities
+      COMMON /PAK/ RKHPAK (IP0J,ILEV)  ! Temperature eddy diffusivities
+      COMMON /PAK/ RKQPAK (IP0J,ILEV)  ! Water vapour eddy diffusivities      
 
-       COMMON /PAK/ RLIQPAL(IP0J,ILEV)
-       COMMON /PAK/ RICEPAL(IP0J,ILEV)
-       COMMON /PAK/ RLNCPAL(IP0J,ILEV)
-       COMMON /PAK/ CLIQPAL(IP0J,ILEV)
-       COMMON /PAK/ CICEPAL(IP0J,ILEV)
- 
+      COMMON /PAK/ RLIQPAL(IP0J,ILEV)
+      COMMON /PAK/ RICEPAL(IP0J,ILEV)
+      COMMON /PAK/ RLNCPAL(IP0J,ILEV)
+      COMMON /PAK/ CLIQPAL(IP0J,ILEV)
+      COMMON /PAK/ CICEPAL(IP0J,ILEV)
+
 C
       COMMON /PAK/ VAGGPAK(IP0J)
       COMMON /PAK/ VAUTPAK(IP0J)
@@ -1475,20 +1513,20 @@ C
       COMMON /PAK/ VSCIPAK(IP0J)
       COMMON /PAK/ VSCLPAK(IP0J)
       COMMON /PAK/ VSUBPAK(IP0J)
-       COMMON /PAK/ VSEDIPAK(IP0J)
-       COMMON /PAK/ RELIQPAK(IP0J)
-       COMMON /PAK/ REICEPAK(IP0J)
-       COMMON /PAK/ CLDLIQPAK(IP0J)
-       COMMON /PAK/ CLDICEPAK(IP0J)
-       COMMON /PAK/ CTLNCPAK(IP0J)
-       COMMON /PAK/ CLLNCPAK(IP0J)
-
-       COMMON /PAK/ RELIQPAL(IP0J)
-       COMMON /PAK/ REICEPAL(IP0J)
-       COMMON /PAK/ CLDLIQPAL(IP0J)
-       COMMON /PAK/ CLDICEPAL(IP0J)
-       COMMON /PAK/ CTLNCPAL(IP0J)
-       COMMON /PAK/ CLLNCPAL(IP0J)
+      COMMON /PAK/ VSEDIPAK(IP0J)
+      COMMON /PAK/ RELIQPAK(IP0J)
+      COMMON /PAK/ REICEPAK(IP0J)
+      COMMON /PAK/ CLDLIQPAK(IP0J)
+      COMMON /PAK/ CLDICEPAK(IP0J)
+      COMMON /PAK/ CTLNCPAK(IP0J)
+      COMMON /PAK/ CLLNCPAK(IP0J)
+      
+      COMMON /PAK/ RELIQPAL(IP0J)
+      COMMON /PAK/ REICEPAL(IP0J)
+      COMMON /PAK/ CLDLIQPAL(IP0J)
+      COMMON /PAK/ CLDICEPAL(IP0J)
+      COMMON /PAK/ CTLNCPAL(IP0J)
+      COMMON /PAK/ CLLNCPAL(IP0J)
 #endif
 #if defined use_cosp
 ! COSP INPUT

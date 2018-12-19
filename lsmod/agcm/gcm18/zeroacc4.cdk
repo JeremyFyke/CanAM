@@ -1,5 +1,8 @@
 %COMDECK ZEROACC4 
 C
+C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
+C     * Nov 3/2018  - J. Cole       Add radiative flux profiles
+C     *                             Remove ASNF,CSNF,ALNF,CLNF
 C     * Nov 02/2018 - M.Lazare.   - Added {GSNOPAK,FNLAPAK).
 C     *                           - Added 3HR save fields.
 C     * Oct 12/2018 - M.Lazare.     Added {TBNDPAK,TBNDPAL}.
@@ -253,14 +256,18 @@ C
       CALL PKZEROS2( VTPPAK,IJPAK,ILEV)         
 #endif
 #if defined (tprhsc)
-      CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)         
-      CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)         
       CALL PKZEROS2(TTPVPAK,IJPAK,ILEV)         
       CALL PKZEROS2(TTPMPAK,IJPAK,ILEV)         
       CALL PKZEROS2(TTPCPAK,IJPAK,ILEV)         
       CALL PKZEROS2(TTPPPAK,IJPAK,ILEV)         
       CALL PKZEROS2(TTPKPAK,IJPAK,ILEV)         
       CALL PKZEROS2(TTPNPAK,IJPAK,ILEV)         
+#endif
+#if (defined (tprhsc) || defined (radforce))
+      CALL PKZEROS2(TTPSPAK,IJPAK,ILEV)         
+      CALL PKZEROS2(TTPLPAK,IJPAK,ILEV)        
+      CALL PKZEROS2(TTSCPAK,IJPAK,ILEV)
+      CALL PKZEROS2(TTLCPAK,IJPAK,ILEV)
 #endif
 #if defined (qprhsc)
       CALL PKZEROS2(QTPVPAK,IJPAK,ILEV)         
@@ -719,29 +726,53 @@ C
 #endif
 #endif
 
+#if defined (rad_flux_profs)
+      FSAUPAK(:,:) = 0.0
+      FSADPAK(:,:) = 0.0
+      FLAUPAK(:,:) = 0.0
+      FLADPAK(:,:) = 0.0
+      FSCUPAK(:,:) = 0.0
+      FSCDPAK(:,:) = 0.0
+      FLCUPAK(:,:) = 0.0
+      FLCDPAK(:,:) = 0.0
+
+      FSAUPAL(:,:) = 0.0
+      FSADPAL(:,:) = 0.0
+      FLAUPAL(:,:) = 0.0
+      FLADPAL(:,:) = 0.0
+      FSCUPAL(:,:) = 0.0
+      FSCDPAL(:,:) = 0.0
+      FLCUPAL(:,:) = 0.0
+      FLCDPAL(:,:) = 0.0
+#endif
+      
 #if defined (radforce)
-      ASNFPAK(:,:) = 0.0
-      CSNFPAK(:,:) = 0.0
-      ALNFPAK(:,:) = 0.0
-      CLNFPAK(:,:) = 0.0
-      ASNFPAL(:,:) = 0.0
-      CSNFPAL(:,:) = 0.0
-      ALNFPAL(:,:) = 0.0
-      CLNFPAL(:,:) = 0.0
+      FSAUPAK_R(:,:,:) = 0.0
+      FSADPAK_R(:,:,:) = 0.0
+      FLAUPAK_R(:,:,:) = 0.0
+      FLADPAK_R(:,:,:) = 0.0
+      FSCUPAK_R(:,:,:) = 0.0
+      FSCDPAK_R(:,:,:) = 0.0
+      FLCUPAK_R(:,:,:) = 0.0
+      FLCDPAK_R(:,:,:) = 0.0
+
+      FSAUPAL_R(:,:,:) = 0.0
+      FSADPAL_R(:,:,:) = 0.0
+      FLAUPAL_R(:,:,:) = 0.0
+      FLADPAL_R(:,:,:) = 0.0
+      FSCUPAL_R(:,:,:) = 0.0
+      FSCDPAL_R(:,:,:) = 0.0
+      FLCUPAL_R(:,:,:) = 0.0
+      FLCDPAL_R(:,:,:) = 0.0
 C
-      ASNFPAK_R(:,:,:) = 0.0
-      CSNFPAK_R(:,:,:) = 0.0
-      ALNFPAK_R(:,:,:) = 0.0
-      CLNFPAK_R(:,:,:) = 0.0
-      ASNFPAL_R(:,:,:) = 0.0
-      CSNFPAL_R(:,:,:) = 0.0
-      ALNFPAL_R(:,:,:) = 0.0
-      CLNFPAL_R(:,:,:) = 0.0
       RDTPAK_R (:,:,:) = 0.0
       RDTPAL_R (:,:,:) = 0.0
       RDTPAM_R (:,:,:) = 0.0
       HRSPAK_R (:,:,:) = 0.0
       HRLPAK_R (:,:,:) = 0.0
+      HRSCPAK_R (:,:,:) = 0.0
+      HRLCPAK_R (:,:,:) = 0.0
+
       CSBPAL_R (:,:) = 0.0
       CLBPAL_R (:,:) = 0.0
       FSGPAL_R (:,:) = 0.0

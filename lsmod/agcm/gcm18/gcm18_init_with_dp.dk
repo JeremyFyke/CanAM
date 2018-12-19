@@ -2522,7 +2522,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
      1       -1,   NUSP, 
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 

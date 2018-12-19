@@ -590,6 +590,18 @@ C
       COMPLEX    TRACMB(RL,NTRACA)
       COMPLEX    PSMB  (LA)
       COMPLEX    HOSKF(LA),unitf(la)
+#if defined (dynrhs)
+c
+c     * work arrays to store prognostic fields prior to dynamics.
+c
+      COMPLEX    PX    (RL),CX    (RL)
+      COMPLEX    TX    (RL),ESX   (RS)
+c
+c     * arrays to store dynamics tendencies.
+c
+      COMPLEX    PTD   (RL),CTD   (RL)
+      COMPLEX    TTD   (RL),ESTD  (RS)
+#endif
 #if defined (relax)
       complex truncf_p(LA),truncf_c(LA),
      1        truncf_t(LA),truncf_es(LA),
@@ -696,7 +708,7 @@ C     * 8 byte variables to hold time in years info used by interpolation
 
 C     * logical switch used to flag interpolation of GHG time series
       LOGICAL :: interp_ghgts=.false.
-#if defined radforce
+#if (defined(radforce) || defined(rad_flux_profs))
       INTEGER LR(LEVRF)
 #endif
 
@@ -2034,9 +2046,9 @@ C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISSION FROM AIRCRAFT.
 C
       CALL AIRLAB(LAIR,LEVAIR)
 C
-#if defined radforce
+#if defined rad_flux_profs
 C     * CALL ROUTINE TO GET LEVEL VALUES FOR SAVING RADIATIVE
-C     * FORCING DIAGNOSTIC ARRAYS.
+C     * FORCING DIAGNOSTIC FLUX ARRAYS.
 C
       CALL RADFLAB(LR,LEVRF,PTOIT,LH,ILEV)
 #endif
@@ -2911,7 +2923,7 @@ C
 #endif
       CALL RSTARTH(
      1       +1,   NUSP, 
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
@@ -3446,6 +3458,21 @@ C
      1               PMB,CMB,TMB,ESMB,PSMB,TRACMB,
      2               ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
       ENDIF
+#if defined (dynrhs)
+c
+c     * store prognostic fields into work arrays before dynamics.
+c
+      DO MNK=1,ILEV*LA
+        PX(MNK) = P(MNK)
+        CX(MNK) = C(MNK)
+        TX(MNK) = T(MNK)
+      ENDDO
+C
+      DO MNK=1,LEVS*LA
+        ESX(MNK) = ES(MNK)
+      ENDDO
+#endif
+
 C
 C        * PERMUTE TIME LEVEL INDICES OF TRACNA.
 C
@@ -3912,7 +3939,22 @@ C     * 2.*DELT WILL GIVE NEW PREDICTED VALUES.
       DO 298 MNK=1,ILEV*LA
           TRACT(MNK,N)=TRAC(MNK,N)*TWODTI
   298 CONTINUE
+
+#if defined (dynrhs)
+c
+c     * calculate dynamics tendencies.
+c
+      DO MNK=1,ILEV*LA
+        PTD(MNK) = (P(MNK)-PX(MNK))*TWODTI
+        CTD(MNK) = (C(MNK)-CX(MNK))*TWODTI
+        TTD(MNK) = (T(MNK)-TX(MNK))*TWODTI
+      ENDDO
 C
+      DO MNK=1,LEVS*LA
+        ESTD(MNK) = (ES(MNK)-ESX(MNK))*TWODTI
+      ENDDO
+C
+#endif
 #if defined relax
       if(kount.eq.kount_re) then
          if(mynode.eq.0) then
@@ -5058,6 +5100,14 @@ C
      2              DT,KTR,SG,SH,ITRSPEC,NTRSPEC,
      3              DISP,DISC,DIST,DISES,DISX,SCRIT,
      4              KFIRST,KLAST,NFIRST)
+
+C SAVE THE TEMPERATURE AND SPECIFIC HUMIDITY FOR THE LAST TIMESTEP
+
+      IF (KOUNT .EQ. (KFINAL-1)) THEN
+         CALL PUTSTG9LAST(NUPR,PS,P,C,T,ES,PHIS,
+     1                    KOUNT,LA,LRLMT,ILEV,LEVSPEC,LS,LH,
+     2                    LSRTOTAL,LATOTAL,LMTOTAL,GLL)
+      END IF
 C
 C     * READ-BACK X'(T), I.E. VALUES BEFORE NOUVAL.
 C
@@ -5235,6 +5285,16 @@ C
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
       ENDIF
 
+#if defined (dynrhs)
+      IF (LSSP)                                                 THEN
+c
+c     * save dynamics tendencies.
+c
+      CALL PUTDTND(NUPR,PTD,CTD,TTD,ESTD,
+     1             KOUNT,LA,LRLMT,ILEV,LEVS,LS,LH,
+     2             LSRTOTAL,LATOTAL,LMTOTAL,GLL)
+      ENDIF
+#endif
 *CALL SAVEACC6
 
 #if defined timers
@@ -5597,7 +5657,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
      1       -1,   NUSP, 
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,   LR,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 

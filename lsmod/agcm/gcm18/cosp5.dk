@@ -2802,7 +2802,7 @@
       inquire(file='COSP_NL',exist=ok)
       if (ok) then
          iu=newunit(0)
-         open(iu,file='COSP_NL',form='formatted')
+         open(iu,file='INLINE_DIAG_NL',form='formatted')
          read(iu,nml=cosp_nl)
          close(iu)
          if (mynode.eq.0) then
@@ -2812,7 +2812,7 @@
             call flush(6)
          endif
       else
-         write(6,*)'Namelist file COSP_NL is missing.'
+         write(6,*)'Namelist file INLINE_DIAG_NL is missing.'
          call xit("INIT_COSP_OUT",-1)
       endif
 

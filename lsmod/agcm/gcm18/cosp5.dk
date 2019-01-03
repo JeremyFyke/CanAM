@@ -2799,7 +2799,7 @@
       integer :: newunit
 
 !--- Read cosp_out parmsub parameters from a namelist
-      inquire(file='COSP_NL',exist=ok)
+      inquire(file='INLINE_DIAG_NL',exist=ok)
       if (ok) then
          iu=newunit(0)
          open(iu,file='INLINE_DIAG_NL',form='formatted')

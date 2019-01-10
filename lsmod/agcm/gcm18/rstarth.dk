@@ -3672,6 +3672,9 @@ C
 C
 C         * TRACER FLUX CORRECTIONS
 C
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
           N=1
           CALL NAME2(NAM,'XC',N)
           CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
@@ -3714,6 +3717,9 @@ C
              ENDIF
           ENDDO
   806 CONTINUE
+#endif
+#endif
+#endif
 
 #if defined explvol
 C

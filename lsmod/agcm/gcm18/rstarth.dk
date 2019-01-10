@@ -6542,6 +6542,9 @@ C
 C
 C         * TRACER FLUX CORRECTIONS
 C
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
           IF(MYNODE.EQ.0) THEN
             DO N=1,NTRAC
               CALL NAME2(NAM,'XC',N)
@@ -6562,6 +6565,9 @@ C
      &            ' XSFXCORR=',XSFXCORR(N)
             ENDDO
           ENDIF
+#endif
+#endif
+#endif
 
 #if defined explvol
       IF (IVTAU .EQ. 1) THEN ! Sato-like data

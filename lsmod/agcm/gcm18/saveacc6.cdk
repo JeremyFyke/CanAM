@@ -2784,12 +2784,12 @@ C.......Save perturbation temperature and fluxes from the diagnostics radiation 
 C
         DO NRF=1,NRFP
 
-          WRITE(RFP_ID,'(I2.2)')NRF
+          WRITE(RFP_ID,'(I1.1)') NRF
 
 c.........T_* - T_o at all model levels
           DO L=1,ILEV
             !--- T_* - T_o
-            RFNAME="DT"//RFP_ID(1:2)
+            RFNAME="DT"//RFP_ID(1:1)
             CALL PUTGGB3(RDTPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                   K,NUPR,NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
           ENDDO
@@ -2992,7 +2992,7 @@ C     * OF HEATING RATES TO DIFFERENT COMPONENTS.
 
           DO NRF=1,NRFP
 
-           WRITE(RFP_ID,'(I2.2)')NRF
+           WRITE(RFP_ID,'(I1.1)') NRF
 
            DO L=1,ILEV
 

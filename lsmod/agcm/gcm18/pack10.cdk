@@ -1011,6 +1011,9 @@ C
           SO4CPAL(IOFF+I,L) = SO4CROL(I,L)
           TBNDPAK(IOFF+I,L) = TBNDROW(I,L)
           TBNDPAL(IOFF+I,L) = TBNDROL(I,L)
+	  RKMPAK (IOFF+I,L) = RKMROW (I,L)
+          RKHPAK (IOFF+I,L) = RKHROW (I,L)
+          RKQPAK (IOFF+I,L) = RKQROW (I,L)	  
         ENDDO
       ENDDO
 C

@@ -999,6 +999,9 @@ C
           SO4CROW(I,L) = SO4CPAK(IOFF+I,L)
           TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
           TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
+          RKMROW (I,L) = RKMPAK (IOFF+I,L)
+          RKHROW (I,L) = RKHPAK (IOFF+I,L)
+          RKQROW (I,L) = RKQPAK (IOFF+I,L)
         ENDDO
       ENDDO
 C
@@ -1608,9 +1611,6 @@ C
         CLIQROW(I,L) = CLIQPAK(IOFF+I,L)
         CICEROW(I,L) = CICEPAK(IOFF+I,L)
         RLNCROW(I,L) = RLNCPAK(IOFF+I,L)
-        RKMROW (I,L) = RKMPAK (IOFF+I,L)
-        RKHROW (I,L) = RKHPAK (IOFF+I,L)
-        RKQROW (I,L) = RKQPAK (IOFF+I,L)
 
         RLIQROL(I,L) = RLIQPAL(IOFF+I,L)
         RICEROL(I,L) = RICEPAL(IOFF+I,L)

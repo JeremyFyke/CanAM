@@ -460,6 +460,10 @@ C
       COMMON /PAK/ VFSIPAL(IP0J) 
       COMMON /PAK/ VFSOPAL(IP0J)
       COMMON /PAK/ WJPAK  (IP0J)
+      COMMON /PAK/ RKMPAK (IP0J,ILEV)  ! Momentum eddy diffusivities
+      COMMON /PAK/ RKHPAK (IP0J,ILEV)  ! Temperature eddy diffusivities
+      COMMON /PAK/ RKQPAK (IP0J,ILEV)  ! Water vapour eddy diffusivities      
+
 C
 C     * 3-HOUR SAVE FIELDS.
 C
@@ -1478,9 +1482,6 @@ C
       COMMON /PAK/ RLNCPAK(IP0J,ILEV)
       COMMON /PAK/ CLIQPAK(IP0J,ILEV)
       COMMON /PAK/ CICEPAK(IP0J,ILEV)
-      COMMON /PAK/ RKMPAK (IP0J,ILEV)  ! Momentum eddy diffusivities
-      COMMON /PAK/ RKHPAK (IP0J,ILEV)  ! Temperature eddy diffusivities
-      COMMON /PAK/ RKQPAK (IP0J,ILEV)  ! Water vapour eddy diffusivities      
 
       COMMON /PAK/ RLIQPAL(IP0J,ILEV)
       COMMON /PAK/ RICEPAL(IP0J,ILEV)

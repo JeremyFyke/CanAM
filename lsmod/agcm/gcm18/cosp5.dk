@@ -18968,7 +18968,7 @@
          
 ! Is it over land (1) or not (0)         
 
-         IF (LANDMASK_IN(IL) .LT. -0.5) THEN ! Land
+         IF (LANDMASK_IN(IL) .GT. 0.5) THEN ! Land
             gbx%land(ipnt) = 1
          ELSE
             gbx%land(ipnt) = 0

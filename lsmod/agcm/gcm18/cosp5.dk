@@ -43,7 +43,6 @@
 ! SET_CONFIG_FLAGS -> MOD_COSP_TYPES, COSP_DEFS
 ! CLOUD_OPT_PROPS_ISCCP -> MOD_COSP_TYPES
 
-
       MODULE MOD_COSP_CONSTANTS
 ! Many constants used by simulators within COSP
 
@@ -65,14 +64,14 @@
 ! Change R_UNDEF since -1.0E30 too big to pack
 !      real,parameter :: R_UNDEF = -1.0E30
       real,parameter :: R_UNDEF = -999.0
-    ! Number of possible output variables
+! Number of possible output variables
       integer,parameter :: N_OUT_LIST = 27
-    ! Value for forward model result from a level that is under the ground
+! Value for forward model result from a level that is under the ground
 ! Change R_GROUND since -1.0E20 too big to pack
 !    real,parameter :: R_GROUND = -1.0E20
       real,parameter :: R_GROUND = -998.0
 
-    ! Stratiform and convective clouds in frac_out
+! Stratiform and convective clouds in frac_out
       integer, parameter :: I_LSC = 1,   ! Large-scale clouds
      1                      I_CVC = 2    ! Convective clouds
 
@@ -1662,13 +1661,13 @@
       END IF
 
       IF (Lcrimodis) THEN
-         NBINS = (a_numModisTauBins+1)*numModisReffIceBins
+         NBINS = (a_numModisTauBins+1)*a_numModisReffIceBins
          ALLOCATE(o_MODIS_Optical_Thickness_vs_ReffICE(ONPTS,NBINS))
          o_MODIS_Optical_Thickness_vs_ReffICE = R_ZERO
       END IF
 
       IF (Lcrlmodis) THEN
-         NBINS = (a_numModisTauBins+1)*numModisReffLiqBins
+         NBINS = (a_numModisTauBins+1)*a_numModisReffLiqBins
          ALLOCATE(o_MODIS_Optical_Thickness_vs_ReffLiq(ONPTS,NBINS))
          o_MODIS_Optical_Thickness_vs_ReffLiq = R_ZERO
       END IF
@@ -2348,13 +2347,13 @@
       END IF
 
       IF (Lcrimodis) THEN
-         NBINS = (a_numModisTauBins+1)*numModisReffIceBins
+         NBINS = (a_numModisTauBins+1)*a_numModisReffIceBins
          ALLOCATE(MODIS_Optical_Thickness_vs_ReffICE(NPTS,NBINS))
          MODIS_Optical_Thickness_vs_ReffICE = R_ZERO
       END IF
 
       IF (Lcrlmodis) THEN
-         NBINS = (a_numModisTauBins+1)*numModisReffLiqBins
+         NBINS = (a_numModisTauBins+1)*a_numModisReffLiqBins
          ALLOCATE(MODIS_Optical_Thickness_vs_ReffLiq(NPTS,NBINS))
          MODIS_Optical_Thickness_vs_ReffLiq = R_ZERO
       END IF
@@ -13818,7 +13817,7 @@
                                 
       end subroutine modis_L2_simulator_oneTau
 
-  ! ########################################################################################
+!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
       subroutine modis_column(
      &     nPoints,
      &     nSubCols,
@@ -13827,6 +13826,7 @@
      &     optical_thickness,
      &     cdnc_flag, 
      &     particle_size,
+     &     cloud_top_temp,
      &     cdnc_liq,
      &     cdnc_liq_gcm,
      &     Cloud_Fraction_Total_Mean,
@@ -13840,7 +13840,7 @@
      &     Optical_Thickness_Ice_Mean, 
      &     Optical_Thickness_Total_MeanLog10,
      &     Optical_Thickness_Water_MeanLog10,
-     &     Optical_Thickness_Ice_MeanLog10
+     &     Optical_Thickness_Ice_MeanLog10,
      &     Cloud_Particle_Size_Water_Mean,
      &     Cloud_Particle_Size_Ice_Mean,
      &     Cloud_Top_Pressure_Total_Mean,
@@ -13899,7 +13899,7 @@
 
       real,intent(inout),dimension(:,:,:) ::
      &    Optical_Thickness_vs_ReffIce
-
+ 
       real,intent(inout),dimension(:,:,:) ::
      &    Optical_Thickness_vs_ReffLiq         
 
@@ -13909,17 +13909,18 @@
 
       integer :: i, j, NTH, NPH, NRI, NRL
       logical, dimension(nPoints,nSubCols) ::
-     &    cloudMask, 
-     &    waterCloudMask,
-     &    iceCloudMask,  
-     &    validRetrievalMask
+     &     cloudMask, 
+     &     waterCloudMask,
+     &     iceCloudMask,  
+     &     validRetrievalMask,
+     &     warmCloudMask
 
       real,dimension(nPoints,nSubCols) ::
      &    tauWRK,ctpWRK,reffIceWRK,reffLiqWRK
     
-    ! ########################################################################################
-    ! Include only those pixels with successful retrievals in the statistics 
-    ! ########################################################################################
+! ########################################################################################
+! Include only those pixels with successful retrievals in the statistics 
+! ########################################################################################
       validRetrievalMask(1:nPoints,1:nSubCols) =
      &                          particle_size(1:nPoints,1:nSubCols) > 0.
 
@@ -13938,9 +13939,9 @@
       warmCloudMask(1:nPoints,1:nSubCols) =
      &                            cdnc_flag(1:nPoints,1:nSubCols) >= 0.5
       
-     ! ########################################################################################
-     ! Use these as pixel counts at first 
-     ! ########################################################################################
+! ########################################################################################
+! Use these as pixel counts at first 
+! ########################################################################################
       Cloud_Fraction_Total_Mean(1:nPoints) =
      &                              real(count(cloudMask,      dim = 2))
       Cloud_Fraction_Water_Mean(1:nPoints) =
@@ -13967,9 +13968,9 @@
       Cloud_Fraction_Warm_Mean(1:nPoints) =
      &                                 real(count(warmCloudMask, dim=2))
       
-     ! ########################################################################################
-     ! Compute mean optical thickness.
-     ! ########################################################################################
+! ########################################################################################
+! Compute mean optical thickness.
+! ########################################################################################
       Optical_Thickness_Total_Mean(1:nPoints) =
      & sum(optical_thickness, mask = cloudMask,      dim = 2) /
      &                              Cloud_Fraction_Total_Mean(1:nPoints) 
@@ -13980,11 +13981,11 @@
      & sum(optical_thickness, mask = iceCloudMask,   dim = 2) /
      &                                Cloud_Fraction_Ice_Mean(1:nPoints)
         
-     ! ########################################################################################
-     ! We take the absolute value of optical thickness here to satisfy compilers that complains 
-     ! when we evaluate the logarithm of a negative number, even though it's not included in 
-     ! the sum. 
-     ! ########################################################################################
+! ########################################################################################
+! We take the absolute value of optical thickness here to satisfy compilers that complains 
+! when we evaluate the logarithm of a negative number, even though it's not included in 
+! the sum. 
+! ########################################################################################
 
       Optical_Thickness_Total_MeanLog10(1:nPoints) =
      & sum(log10(abs(optical_thickness)), mask = cloudMask, dim = 2)
@@ -14026,9 +14027,9 @@
      &                    sum(cdnc_liq_gcm, mask=warmCloudMask, dim = 2)
      &                  / Cloud_Fraction_Warm_Mean(1:nPoints)
       
-     ! ########################################################################################
-     ! Normalize pixel counts to fraction.
-     ! ########################################################################################
+! ########################################################################################
+! Normalize pixel counts to fraction.
+! ########################################################################################
       Cloud_Fraction_High_Mean(1:nPoints)  =
      &    Cloud_Fraction_High_Mean(1:nPoints)  /nSubcols
 
@@ -14050,9 +14051,9 @@
       Cloud_Fraction_Warm_Mean(1:nPoints)   =
      &    Cloud_Fraction_Warm_Mean(1:nPoints) / nSubcols
       
-     ! ########################################################################################
-     ! Set clear-scenes to undefined
-     ! ########################################################################################
+! ########################################################################################
+! Set clear-scenes to undefined
+! ########################################################################################
       where (Cloud_Fraction_Total_Mean == 0)
          Optical_Thickness_Total_Mean      = R_UNDEF
          Optical_Thickness_Total_MeanLog10 = R_UNDEF
@@ -14078,11 +14079,11 @@
       where (Cloud_Fraction_Low_Mean == 0)
      &             Cloud_Fraction_Low_Mean = R_UNDEF
 
-     ! ########################################################################################
-     ! Joint histogram  
-     ! ########################################################################################
+! ########################################################################################
+! Joint histogram  
+! ########################################################################################
 
-     ! Loop over all points
+! Loop over all points
        tauWRK(1:nPoints,1:nSubCols)  =
      &                           optical_thickness(1:nPoints,1:nSubCols)
        ctpWRK(1:nPoints,1:nSubCols)  =
@@ -14139,14 +14140,13 @@
       Optical_Thickness_vs_ReffLiq(1:nPoints,1:NTH,1:NRL) =
      &  Optical_Thickness_vs_ReffLiq(1:nPoints,1:NTH,1:NRL)/nSubCols 
 
-   end subroutine modis_column
-   ! ######################################################################################
-   ! SUBROUTINE hist2D
-   ! ######################################################################################
+      end subroutine modis_column
+
+! ######################################################################################
       subroutine hist2D(var1,var2,npts,bin1,nbin1,bin2,nbin2,jointHist)
       implicit none
      
-     ! INPUTS
+! INPUTS
       integer, intent(in) ::
      & npts, ! Number of data points to be sorted
      & nbin1, ! Number of bins in histogram direction 1 
@@ -14162,12 +14162,12 @@
       real,intent(in),dimension(nbin2+1) ::
      &  bin2     ! Histogram bin 2 boundaries
 
-     ! OUTPUTS
+! OUTPUTS
       real,intent(out),dimension(nbin1,nbin2) ::
      & jointHist
-     
-     ! LOCAL VARIABLES
-     integer :: ij,ik
+
+! LOCAL VARIABLES
+      integer :: ij,ik
      
       do ij=2,nbin1+1
          do ik=2,nbin2+1
@@ -15207,7 +15207,9 @@
 !     3                                                  jointHistogram
 
       real, allocatable, dimension(:,:,:) :: jointHistogram
-    
+      real, allocatable, dimension(:,:,:) :: jointHistogram2
+      real, allocatable, dimension(:,:,:) :: jointHistogram3
+      
 !      integer, dimension(count(gridBox%sunlit(:) >  0)) :: sunlit
 !      integer, dimension(count(gridBox%sunlit(:) <= 0)) :: notSunlit
 
@@ -15277,6 +15279,11 @@
 
          allocate(jointHistogram(nSunlit,numModisTauBins,
      1                                  numModisPressureBins))
+         allocate(jointHistogram2(nSunlit,numModisTauBins,
+     1                                    numMODISReffIceBins))
+         allocate(jointHistogram3(nSunlit,numModisTauBins,
+     1                                    numMODISReffLiqBins))
+
          allocate(sunlit(nSunlit))
 
       !
@@ -15710,7 +15717,9 @@
          deallocate(meanIceWaterPath)
 
          deallocate(jointHistogram)
-
+         deallocate(jointHistogram2)
+         deallocate(jointHistogram3)
+         
          deallocate(meanLiqCDNC)
          deallocate(meanLiqCDNC_GCM)
 

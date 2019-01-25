@@ -124,7 +124,9 @@
     ! the arrays to save the fields.  Need to make sure they stay consistent
       integer,parameter :: a_numModisTauBins = 6 ! Look for numTauHistogramBins in MODIS code
       integer,parameter :: a_numModisPressureBins = 7 ! Look for numPressureHistogramBins in MODIS code
-
+      integer,parameter :: a_numModisReffLiqBins = 6 ! Look for numMODISReffLiqBins in MODIS code
+      integer,parameter :: a_numModisReffIceBins = 6 ! Look for numMODISReffIceBins in MODIS code
+      
     !--- RTTOV constants
       integer,parameter :: RTTOV_MAX_CHANNELS = 8 !20
     
@@ -284,6 +286,8 @@
      4                              MISR_N_CTH,
      5                              a_numModisTauBins,
      6                              a_numModisPressureBins,
+     +                              a_numModisReffLiqBins,
+     +                              a_numModisReffIceBins,
      7                              LIDAR_NTEMP
 
       implicit none
@@ -403,6 +407,8 @@
       LOGICAL :: Llwpmodis = .false.
       LOGICAL :: Liwpmodis = .false.
       LOGICAL :: Lclmodis = .false.
+      LOGICAL :: Lcrimodis = .false.
+      LOGICAL :: Lcrlmodis = .false.
       
       !-------------- MODIS input control (CCCma)
       LOGICAL :: Lsimplereffmodis = .false.
@@ -480,22 +486,24 @@
      + MODIS_Liq_CDNC_GCM_Mean                ! MODIS liquid cloud droplet number concentration from GCM
 
       REAL, DIMENSION(:,:), ALLOCATABLE ::
-     + parasol_refl,                                 ! PARASOL reflectances
-     + clcalipso,                                    ! CALIPSO cloud fraction
-     + clcalipsoliq,                                 ! CALIPSO liquid cloud fraction
-     + clcalipsoice,                                 ! CALIPSO ice cloud fraction
-     + clcalipsoun,                                  ! CALIPSO undefined phase cloud fraction
-     + clcalipsotmp,                                 ! CALIPSO cloud temperature
-     + clcalipsotmpliq,                              ! CALIPSO liquid cloud temperature
-     + clcalipsotmpice,                              ! CALIPSO ice cloud temperature
-     + clcalipsotmpun,                               ! CALIPSO undefined phase cloud temperature
-     + clcalipso2,                                   ! Cloud fraction detected by CALIPSO but not CloudSat
-     + beta_mol532,                                  ! Mean molecular backscatter from CALIPSO
-     + cosp_height_mask,                             ! Mask of points above the surface (only important when 
-                                                     ! for vertically interpolated output)
-     + dist_model_layertops,                         ! MISR cloud top height distribution
-     + fq_MISR_TAU_v_CTH,                            ! MISR cloud top height-tau cloud occurrence histograms
-     + MODIS_Optical_Thickness_vs_Cloud_Top_Pressure ! MODIS cloud top pressure-tau occurrene histogram
+     + parasol_refl,                                  ! PARASOL reflectances
+     + clcalipso,                                     ! CALIPSO cloud fraction
+     + clcalipsoliq,                                  ! CALIPSO liquid cloud fraction
+     + clcalipsoice,                                  ! CALIPSO ice cloud fraction
+     + clcalipsoun,                                   ! CALIPSO undefined phase cloud fraction
+     + clcalipsotmp,                                  ! CALIPSO cloud temperature
+     + clcalipsotmpliq,                               ! CALIPSO liquid cloud temperature
+     + clcalipsotmpice,                               ! CALIPSO ice cloud temperature
+     + clcalipsotmpun,                                ! CALIPSO undefined phase cloud temperature
+     + clcalipso2,                                    ! Cloud fraction detected by CALIPSO but not CloudSat
+     + beta_mol532,                                   ! Mean molecular backscatter from CALIPSO
+     + cosp_height_mask,                              ! Mask of points above the surface (only important when 
+                                                      ! for vertically interpolated output)
+     + dist_model_layertops,                          ! MISR cloud top height distribution
+     + fq_MISR_TAU_v_CTH,                             ! MISR cloud top height-tau cloud occurrence histograms
+     + MODIS_Optical_Thickness_vs_Cloud_Top_Pressure, ! MODIS cloud top pressure-tau occurrene histogram
+     + MODIS_Optical_Thickness_vs_reffICE,            ! MODIS cloud tau versus ice particle size histogram
+     + MODIS_Optical_Thickness_vs_reffLiq             ! MODIS cloud tau versus liquid particle size histogram
 
       REAL, DIMENSION(:,:,:), ALLOCATABLE ::
      + clisccp,         ! ISCCP pressure-tau cloud occurrence histograms
@@ -606,6 +614,8 @@
 !$OMP THREADPRIVATE (MODIS_Liquid_Water_Path_Mean)
 !$OMP THREADPRIVATE (MODIS_Ice_Water_Path_Mean)
 !$OMP THREADPRIVATE (MODIS_Optical_Thickness_vs_Cloud_Top_Pressure)
+!$OMP THREADPRIVATE (MODIS_Optical_Thickness_vs_reffICE)
+!$OMP THREADPRIVATE (MODIS_Optical_Thickness_vs_reffLiq)      
 !$OMP THREADPRIVATE (MODIS_Cloud_Fraction_Warm_Mean)
 !$OMP THREADPRIVATE (MODIS_Liq_CDNC_Mean)
 !$OMP THREADPRIVATE (MODIS_Liq_CDNC_GCM_Mean)
@@ -793,7 +803,9 @@
      + o_cosp_height_mask,     ! Mask of points above and below the surface
      + o_dist_model_layertops, ! MISR cloud top height distribution
      + o_fq_MISR_TAU_v_CTH,     ! MISR cloud top height-tau cloud occurrence histograms
-     + o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure ! MODIS cloud top pressure-tau occurrene histogram
+     + o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure, ! MODIS cloud top pressure-tau occurrence histogram
+     + o_MODIS_Optical_Thickness_vs_ReffICE, ! MODIS cloud tau-ice particle size histogram
+     + o_MODIS_ Optical_Thickness_vs_ReffLIQ ! MODIS cloud tau-liquid particle size histogram
 
       REAL, DIMENSION(:,:,:), ALLOCATABLE, SAVE ::
      + o_clisccp,         ! ISCCP pressure-tau cloud occurrence histograms
@@ -962,6 +974,8 @@
      + Llwpmodis,
      + Liwpmodis,
      + Lclmodis,
+     + Lcrimodis,
+     + Lcrlmodis,
      + Lsimplereffmodis,
      + Ltwotaumodis,
      + Llcdncmodis,
@@ -1076,6 +1090,8 @@
          Llwpmodis=.false.
          Liwpmodis=.false.
          Lclmodis=.false.
+         Lcrimodis=.false.
+         Lcrlmodis=.false.
          Lsimplereffmodis=.false.
          Ltwotaumodis=.false.
          Llcdncmodis=.false.
@@ -1183,7 +1199,9 @@
       SUBROUTINE ALLOCATE_COSP_OUTPUT_ARRAYS(ONPTS,NLEV_GCM,NCOL,
      1                                       NCERES,MISR_N_CTH,
      2                                       a_numModisTauBins,
-     3                                       a_numModisPressureBins)
+     3                                       a_numModisPressureBins,
+     4                                       a_numModisReffLiqBins,
+     5                                       a_numModisReffIceBins)
 
 ! Subroutine to allocate COSP related arrays based on namelist
 ! This subroutine just allocates the arrays used to output results
@@ -1201,7 +1219,9 @@
      4 NCERES,
      5 MISR_N_CTH,
      6 a_numModisTauBins,
-     7 a_numModisPressureBins
+     7 a_numModisPressureBins,
+     8 a_numModisReffLiqBins,
+     9 a_numModisReffIceBins 
 
 ! PARAMETERS
       REAL, PARAMETER ::
@@ -1640,6 +1660,18 @@
      1                                                   ONPTS,NBINS))
          o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure = R_ZERO
       END IF
+
+      IF (Lcrimodis) THEN
+         NBINS = (a_numModisTauBins+1)*numModisReffIceBins
+         ALLOCATE(o_MODIS_Optical_Thickness_vs_ReffICE(ONPTS,NBINS))
+         o_MODIS_Optical_Thickness_vs_ReffICE = R_ZERO
+      END IF
+
+      IF (Lcrlmodis) THEN
+         NBINS = (a_numModisTauBins+1)*numModisReffLiqBins
+         ALLOCATE(o_MODIS_Optical_Thickness_vs_ReffLiq(ONPTS,NBINS))
+         o_MODIS_Optical_Thickness_vs_ReffLiq = R_ZERO
+      END IF
       
       RETURN
       END SUBROUTINE ALLOCATE_COSP_OUTPUT_ARRAYS
@@ -1845,8 +1877,10 @@
       SUBROUTINE ALLOCATE_COSP_ACC_ARRAYS(NPTS,NLEV_GCM,NCOL,
      1                                    NCERES,MISR_N_CTH,
      2                                    a_numModisTauBins,
-     3                                    a_numModisPressureBins)
-
+     3                                    a_numModisPressureBins,
+     4                                    a_numModisReffLiqBins,
+     5                                    a_numModisReffIceBins)
+      
 ! Subroutine to allocate accumulating COSP arrays based on namelist.
 ! Note that the arrays defined here need to be consistent with those defined in
 ! ALLOCATE_COSP_OUTPUT_ARRAYS.
@@ -1861,7 +1895,9 @@
      4 NCERES,
      5 MISR_N_CTH,
      6 a_numModisTauBins,
-     7 a_numModisPressureBins
+     7 a_numModisPressureBins,
+     8 a_numModisReffLiqBins,
+     9 a_numModisReffIceBins
 
 ! PARAMETERS
 
@@ -2211,8 +2247,6 @@
 ! MODIS
 
       IF (Lcltmodis) THEN
-!         WRITE(6,*) 'MODIS_Cloud_Fraction_Total_Mean ',NPTS,
-!     1              ALLOCATED(MODIS_Cloud_Fraction_Total_Mean)
          ALLOCATE(MODIS_Cloud_Fraction_Total_Mean(NPTS))
          MODIS_Cloud_Fraction_Total_Mean = R_ZERO
       END IF
@@ -2313,6 +2347,18 @@
          MODIS_Optical_Thickness_vs_Cloud_Top_Pressure = R_ZERO
       END IF
 
+      IF (Lcrimodis) THEN
+         NBINS = (a_numModisTauBins+1)*numModisReffIceBins
+         ALLOCATE(MODIS_Optical_Thickness_vs_ReffICE(NPTS,NBINS))
+         MODIS_Optical_Thickness_vs_ReffICE = R_ZERO
+      END IF
+
+      IF (Lcrlmodis) THEN
+         NBINS = (a_numModisTauBins+1)*numModisReffLiqBins
+         ALLOCATE(MODIS_Optical_Thickness_vs_ReffLiq(NPTS,NBINS))
+         MODIS_Optical_Thickness_vs_ReffLiq = R_ZERO
+      END IF
+      
       RETURN
       END SUBROUTINE ALLOCATE_COSP_ACC_ARRAYS
 
@@ -2634,6 +2680,14 @@
          DEALLOCATE(MODIS_Optical_Thickness_vs_Cloud_Top_Pressure)
       END IF
 
+      IF (Lcrimodis) THEN
+         DEALLOCATE(MODIS_Optical_Thickness_vs_reffICE)
+      END IF
+
+      IF (Lcrlmodis) THEN
+         DEALLOCATE(MODIS_Optical_Thickness_vs_reffLiq)
+      END IF
+      
       RETURN
       END SUBROUTINE DEALLOCATE_COSP_ACC_ARRAYS
 
@@ -2823,7 +2877,9 @@
       CALL ALLOCATE_COSP_OUTPUT_ARRAYS(ONPTS,NLEV,NXLOC,
      1                                 NCERES,MISR_N_CTH,
      2                                 a_numModisTauBins,
-     3                                 a_numModisPressureBins)
+     3                                 a_numModisPressureBins,
+     4                                 a_numModisReffLiqBins,
+     5                                 a_numModisReffIceBins) 
 
 !-- Allocate arrays to save instantaneous values for some
 !-- of the output fields
@@ -7494,8 +7550,8 @@
      9           Lcllmodis,Ltautmodis,Ltauwmodis,Ltauimodis,
      1           Ltautlogmodis,Ltauwlogmodis,Ltauilogmodis,
      2           Lreffclwmodis,Lreffclimodis,Lpctmodis,Llwpmodis,
-     3           Liwpmodis,Lclmodis,Lsimplereffmodis,Ltwotaumodis,
-     4           Llcdncmodis
+     3           Liwpmodis,Lclmodis,Lcrimodis,Lcrlmodis,
+     4           Lsimplereffmodis,Ltwotaumodis,Llcdncmodis
 
       character(len=32) :: out_list(N_OUT_LIST)
       END TYPE COSP_CONFIG
@@ -13293,7 +13349,6 @@
       real,    parameter :: re_water_min= 4., re_water_max= 30., 
      1                      re_ice_min= 5., re_ice_max= 90.
       integer, parameter :: num_trial_res = 15 ! increase to make the linear pseudo-retrieval of size more accurate
-      logical, parameter :: use_two_re_iterations = .false. ! do two retrieval iterations? 
   
   !
   ! Precompute near-IR optical params vs size for retrieval scheme
@@ -13352,6 +13407,43 @@
      1 nominalPressureHistogramCenters =
      2 (nominalPressureHistogramBoundaries(1, :) +
      3                   nominalPressureHistogramBoundaries(2, :) ) / 2.
+
+  ! Add bin descriptions for joint-histograms of partice-sizes and optical depth. This is
+  ! identical to what is done in COSPv.2.0.0 for histogram bin initialization. 
+      integer :: j
+      integer,parameter :: 
+     1  numMODISReffLiqBins = 6,  ! Number of bins for tau/ReffLiq joint-histogram
+     2  numMODISReffIceBins = 6   ! Number of bins for tau/ReffICE joint-histogram
+
+      real,parameter,dimension(numMODISReffLiqBins+1) ::
+     1  reffLIQ_binBounds =
+     2              (/0., 8e-6, 1.0e-5, 1.3e-5, 1.5e-5, 2.0e-5, 3.0e-5/)
+
+      real,parameter,dimension(numMODISReffIceBins+1) :: 
+     1     reffICE_binBounds =
+     2            (/0., 1.0e-5, 2.0e-5, 3.0e-5, 4.0e-5, 6.0e-5, 9.0e-5/)
+
+      real,parameter,dimension(2,numMODISReffIceBins) ::
+     1     reffICE_binEdges =
+     2     reshape(source=(/reffICE_binBounds(1),((reffICE_binBounds(k),
+     3                      l=1,2),k=2,numMODISReffIceBins),
+     4                      reffICE_binBounds(numMODISReffIceBins+1)/),
+     5                      shape = (/2,numMODISReffIceBins/)) 
+
+      real,parameter,dimension(2,numMODISReffLiqBins) ::
+     1     reffLIQ_binEdges =
+     2     reshape(source=(/reffLIQ_binBounds(1),((reffLIQ_binBounds(k),
+     3                      l=1,2),k=2,numMODISReffLiqBins),
+     4                      reffLIQ_binBounds(numMODISReffIceBins+1)/),
+     5                      shape = (/2,numMODISReffLiqBins/))             
+
+      real,parameter,dimension(numMODISReffIceBins) ::
+     1     reffICE_binCenters =
+     2                 (reffICE_binEdges(1,:)+reffICE_binEdges(2,:))/2.0
+
+      real,parameter,dimension(numMODISReffLiqBins) ::
+     1     reffLIQ_binCenters =
+     2                 (reffLIQ_binEdges(1,:)+reffLIQ_binEdges(2,:))/2.0
 
   ! ------------------------------
   ! There are two ways to call the MODIS simulator: 
@@ -13725,7 +13817,370 @@
 
                                 
       end subroutine modis_L2_simulator_oneTau
-  !------------------------------------------------------------------------------------------------
+
+  ! ########################################################################################
+      subroutine modis_column(
+     &     nPoints,
+     &     nSubCols,
+     &     phase,
+     &     cloud_top_pressure,
+     &     optical_thickness,
+     &     cdnc_flag, 
+     &     particle_size,
+     &     cdnc_liq,
+     &     cdnc_liq_gcm,
+     &     Cloud_Fraction_Total_Mean,
+     &     Cloud_Fraction_Water_Mean,
+     &     Cloud_Fraction_Ice_Mean,    
+     &     Cloud_Fraction_High_Mean,
+     &     Cloud_Fraction_Mid_Mean,
+     &     Cloud_Fraction_Low_Mean,     
+     &     Optical_Thickness_Total_Mean,
+     &     Optical_Thickness_Water_Mean,
+     &     Optical_Thickness_Ice_Mean, 
+     &     Optical_Thickness_Total_MeanLog10,
+     &     Optical_Thickness_Water_MeanLog10,
+     &     Optical_Thickness_Ice_MeanLog10
+     &     Cloud_Particle_Size_Water_Mean,
+     &     Cloud_Particle_Size_Ice_Mean,
+     &     Cloud_Top_Pressure_Total_Mean,
+     &     Liquid_Water_Path_Mean,
+     &     Ice_Water_Path_Mean,
+     &     Cloud_Fraction_Warm_Mean,
+     &     Liq_CDNC_Mean,
+     &     Liq_CDNC_GCM_Mean,
+     &     Optical_Thickness_vs_Cloud_Top_Pressure,
+     &     Optical_Thickness_vs_ReffIce,
+     &     Optical_Thickness_vs_ReffLiq)
+    
+    ! INPUTS
+      integer,intent(in) ::
+     &     nPoints,             ! Number of horizontal gridpoints
+     &     nSubCols             ! Number of subcolumns
+
+      integer,intent(in), dimension(:,:) ::
+     &     phase                             
+
+      real,intent(in),dimension(:,:) :: 
+     &     cloud_top_pressure, 
+     &     optical_thickness,
+     &     particle_size,
+     &     cdnc_flag,
+     &     cdnc_liq,
+     &     cdnc_liq_gcm,
+     &     cloud_top_temp
+      
+ 
+    ! OUTPUTS 
+      real,intent(inout),dimension(:)  ::
+     &    Cloud_Fraction_Total_Mean,
+     &    Cloud_Fraction_Water_Mean,
+     &    Cloud_Fraction_Ice_Mean,  
+     &    Cloud_Fraction_High_Mean, 
+     &    Cloud_Fraction_Mid_Mean,  
+     &    Cloud_Fraction_Low_Mean,  
+     &    Optical_Thickness_Total_Mean,
+     &    Optical_Thickness_Water_Mean,
+     &    Optical_Thickness_Ice_Mean,
+     &    Optical_Thickness_Total_MeanLog10,
+     &    Optical_Thickness_Water_MeanLog10,
+     &    Optical_Thickness_Ice_MeanLog10,
+     &    Cloud_Particle_Size_Water_Mean,
+     &    Cloud_Particle_Size_Ice_Mean,  
+     &    Cloud_Top_Pressure_Total_Mean, 
+     &    Liquid_Water_Path_Mean,        
+     &    Ice_Water_Path_Mean,
+     &    Liq_CDNC_Mean,
+     &    Liq_CDNC_GCM_Mean,
+     &    Cloud_Fraction_Warm_Mean
+
+      real,intent(inout),dimension(:,:,:) ::
+     &    Optical_Thickness_vs_Cloud_Top_Pressure
+
+      real,intent(inout),dimension(:,:,:) ::
+     &    Optical_Thickness_vs_ReffIce
+
+      real,intent(inout),dimension(:,:,:) ::
+     &    Optical_Thickness_vs_ReffLiq         
+
+    ! LOCAL VARIABLES
+      real, parameter ::
+     &    LWP_conversion = 2./3. * 1000. ! MKS units  
+
+      integer :: i, j, NTH, NPH, NRI, NRL
+      logical, dimension(nPoints,nSubCols) ::
+     &    cloudMask, 
+     &    waterCloudMask,
+     &    iceCloudMask,  
+     &    validRetrievalMask
+
+      real,dimension(nPoints,nSubCols) ::
+     &    tauWRK,ctpWRK,reffIceWRK,reffLiqWRK
+    
+    ! ########################################################################################
+    ! Include only those pixels with successful retrievals in the statistics 
+    ! ########################################################################################
+      validRetrievalMask(1:nPoints,1:nSubCols) =
+     &                          particle_size(1:nPoints,1:nSubCols) > 0.
+
+      cloudMask(1:nPoints,1:nSubCols) =
+     &  phase(1:nPoints,1:nSubCols) /= phaseIsNone .and.   
+     &                          validRetrievalMask(1:nPoints,1:nSubCols)
+
+      waterCloudMask(1:nPoints,1:nSubCols) =
+     & phase(1:nPoints,1:nSubCols) == phaseIsLiquid .and.
+     &                          validRetrievalMask(1:nPoints,1:nSubCols)
+
+      iceCloudMask(1:nPoints,1:nSubCols)   =
+     & phase(1:nPoints,1:nSubCols) == phaseIsIce .and. 
+     &                          validRetrievalMask(1:nPoints,1:nSubCols)
+
+      warmCloudMask(1:nPoints,1:nSubCols) =
+     &                            cdnc_flag(1:nPoints,1:nSubCols) >= 0.5
+      
+     ! ########################################################################################
+     ! Use these as pixel counts at first 
+     ! ########################################################################################
+      Cloud_Fraction_Total_Mean(1:nPoints) =
+     &                              real(count(cloudMask,      dim = 2))
+      Cloud_Fraction_Water_Mean(1:nPoints) =
+     &                              real(count(waterCloudMask, dim = 2))
+      Cloud_Fraction_Ice_Mean(1:nPoints)   =
+     &                              real(count(iceCloudMask,   dim = 2))
+      Cloud_Fraction_High_Mean(1:nPoints)  =
+     &     real(count(cloudMask .and.
+     &           cloud_top_pressure <= highCloudPressureLimit, dim = 2)) 
+      Cloud_Fraction_Low_Mean(1:nPoints)   =
+     &     real(count(cloudMask .and.
+     &           cloud_top_pressure > lowCloudPressureLimit,  dim = 2)) 
+!      Cloud_Fraction_Mid_Mean(1:nPoints)   =
+!     &     Cloud_Fraction_Total_Mean(1:nPoints) -
+!     &     Cloud_Fraction_High_Mean(1:nPoints) -
+!     &     Cloud_Fraction_Low_Mean(1:nPoints)
+! JSNC
+! Do the checking for middle clouds explicitly
+      Cloud_Fraction_Mid_Mean(:)  = 
+     1 real(count(cloudMask .and. 
+     2            cloud_top_pressure  > highCloudPressureLimit .and.
+     3            cloud_top_pressure <= lowCloudPressureLimit, dim = 2))
+
+      Cloud_Fraction_Warm_Mean(1:nPoints) =
+     &                                 real(count(warmCloudMask, dim=2))
+      
+     ! ########################################################################################
+     ! Compute mean optical thickness.
+     ! ########################################################################################
+      Optical_Thickness_Total_Mean(1:nPoints) =
+     & sum(optical_thickness, mask = cloudMask,      dim = 2) /
+     &                              Cloud_Fraction_Total_Mean(1:nPoints) 
+      Optical_Thickness_Water_Mean(1:nPoints) =
+     & sum(optical_thickness, mask = waterCloudMask, dim = 2) / 
+     &                              Cloud_Fraction_Water_Mean(1:nPoints)
+      Optical_Thickness_Ice_Mean(1:nPoints)   =
+     & sum(optical_thickness, mask = iceCloudMask,   dim = 2) /
+     &                                Cloud_Fraction_Ice_Mean(1:nPoints)
+        
+     ! ########################################################################################
+     ! We take the absolute value of optical thickness here to satisfy compilers that complains 
+     ! when we evaluate the logarithm of a negative number, even though it's not included in 
+     ! the sum. 
+     ! ########################################################################################
+
+      Optical_Thickness_Total_MeanLog10(1:nPoints) =
+     & sum(log10(abs(optical_thickness)), mask = cloudMask, dim = 2)
+     & / Cloud_Fraction_Total_Mean(1:nPoints)
+
+      Optical_Thickness_Water_MeanLog10(1:nPoints) =
+     & sum(log10(abs(optical_thickness)),mask = waterCloudMask,dim = 2)
+     & / Cloud_Fraction_Water_Mean(1:nPoints)
+
+      Optical_Thickness_Ice_MeanLog10(1:nPoints) =
+     & sum(log10(abs(optical_thickness)), mask = iceCloudMask,dim = 2)
+     & / Cloud_Fraction_Ice_Mean(1:nPoints)
+
+      Cloud_Particle_Size_Water_Mean(1:nPoints) =
+     & sum(particle_size, mask = waterCloudMask, dim = 2) /
+     & Cloud_Fraction_Water_Mean(1:nPoints)
+
+      Cloud_Particle_Size_Ice_Mean(1:nPoints) =
+     & sum(particle_size, mask = iceCloudMask,   dim = 2) /
+     & Cloud_Fraction_Ice_Mean(1:nPoints)
+
+      Cloud_Top_Pressure_Total_Mean(1:nPoints) =
+     & sum(cloud_top_pressure, mask = cloudMask, dim = 2) /
+     & max(1, count(cloudMask, dim = 2))
+
+      Liquid_Water_Path_Mean(1:nPoints) =
+     & LWP_conversion*sum(particle_size*optical_thickness,
+     &  mask=waterCloudMask,dim=2)/Cloud_Fraction_Water_Mean(1:nPoints)
+      
+      Ice_Water_Path_Mean(1:nPoints) =
+     & LWP_conversion * ice_density*sum(particle_size*optical_thickness,
+     & mask=iceCloudMask,dim = 2) /Cloud_Fraction_Ice_Mean(1:nPoints)
+
+      Liq_CDNC_Mean(1:nPoints) =
+     &                        sum(cdnc_liq, mask=warmCloudMask, dim = 2)
+     &                      / Cloud_Fraction_Warm_Mean(1:nPoints)
+
+      Liq_CDNC_GCM_Mean(1:nPoints) = 
+     &                    sum(cdnc_liq_gcm, mask=warmCloudMask, dim = 2)
+     &                  / Cloud_Fraction_Warm_Mean(1:nPoints)
+      
+     ! ########################################################################################
+     ! Normalize pixel counts to fraction.
+     ! ########################################################################################
+      Cloud_Fraction_High_Mean(1:nPoints)  =
+     &    Cloud_Fraction_High_Mean(1:nPoints)  /nSubcols
+
+      Cloud_Fraction_Mid_Mean(1:nPoints)   =
+     &    Cloud_Fraction_Mid_Mean(1:nPoints)   /nSubcols
+
+      Cloud_Fraction_Low_Mean(1:nPoints)   =
+     &    Cloud_Fraction_Low_Mean(1:nPoints)   /nSubcols
+
+      Cloud_Fraction_Total_Mean(1:nPoints) =
+     &    Cloud_Fraction_Total_Mean(1:nPoints) /nSubcols
+
+      Cloud_Fraction_Ice_Mean(1:nPoints)   =
+     &    Cloud_Fraction_Ice_Mean(1:nPoints)   /nSubcols
+
+      Cloud_Fraction_Water_Mean(1:nPoints) =
+     &    Cloud_Fraction_Water_Mean(1:nPoints) /nSubcols
+
+      Cloud_Fraction_Warm_Mean(1:nPoints)   =
+     &    Cloud_Fraction_Warm_Mean(1:nPoints) / nSubcols
+      
+     ! ########################################################################################
+     ! Set clear-scenes to undefined
+     ! ########################################################################################
+      where (Cloud_Fraction_Total_Mean == 0)
+         Optical_Thickness_Total_Mean      = R_UNDEF
+         Optical_Thickness_Total_MeanLog10 = R_UNDEF
+         Cloud_Top_Pressure_Total_Mean     = R_UNDEF
+      endwhere
+      where (Cloud_Fraction_Water_Mean == 0)
+         Optical_Thickness_Water_Mean      = R_UNDEF
+         Optical_Thickness_Water_MeanLog10 = R_UNDEF
+         Cloud_Particle_Size_Water_Mean    = R_UNDEF
+         Liquid_Water_Path_Mean            = R_UNDEF
+      endwhere
+      where (Cloud_Fraction_Ice_Mean == 0)
+         Optical_Thickness_Ice_Mean        = R_UNDEF
+         Optical_Thickness_Ice_MeanLog10   = R_UNDEF
+         Cloud_Particle_Size_Ice_Mean      = R_UNDEF
+         Ice_Water_Path_Mean               = R_UNDEF
+      endwhere
+         
+      where (Cloud_Fraction_High_Mean == 0)
+     &            Cloud_Fraction_High_Mean = R_UNDEF
+      where (Cloud_Fraction_Mid_Mean == 0)
+     &             Cloud_Fraction_Mid_Mean = R_UNDEF
+      where (Cloud_Fraction_Low_Mean == 0)
+     &             Cloud_Fraction_Low_Mean = R_UNDEF
+
+     ! ########################################################################################
+     ! Joint histogram  
+     ! ########################################################################################
+
+     ! Loop over all points
+       tauWRK(1:nPoints,1:nSubCols)  =
+     &                           optical_thickness(1:nPoints,1:nSubCols)
+       ctpWRK(1:nPoints,1:nSubCols)  =
+     &                          cloud_top_pressure(1:nPoints,1:nSubCols)
+       reffIceWRK(1:nPoints,1:nSubCols) =
+     &                         merge(particle_size,R_UNDEF,iceCloudMask)
+       reffLiqWRK(1:nPoints,1:nSubCols) =
+     &                       merge(particle_size,R_UNDEF,waterCloudMask)
+
+       NTH = numTauHistogramBins
+       NPH = numPressureHistogramBins
+       NRI = numMODISReffIceBins
+       NRL = numMODISReffLiqBins
+       
+       do j=1,nPoints
+
+        ! Fill clear and optically thin subcolumns with fill
+          where(.not. cloudMask(j,1:nSubCols)) 
+             tauWRK(j,1:nSubCols) = -999.
+             ctpWRK(j,1:nSubCols) = -999.
+          endwhere
+        ! Joint histogram of tau/CTP
+         call hist2D(tauWRK(j,1:nSubCols),ctpWRK(j,1:nSubCols),nSubCols,
+     &               tauHistogramBoundaries,numTauHistogramBins,
+     &               pressureHistogramBoundaries,
+     &               numPressureHistogramBins,
+     &           Optical_Thickness_vs_Cloud_Top_Pressure(j,1:NTH,1:NPH))
+
+        ! Joint histogram of tau/ReffICE
+         call hist2D(tauWRK(j,1:nSubCols),reffIceWrk(j,1:nSubCols),
+     &               nSubCols,
+     &               tauHistogramBoundaries,numTauHistogramBins,
+     &               reffICE_binBounds,
+     &               numMODISReffIceBins,
+     &               Optical_Thickness_vs_ReffIce(j,1:NTH,1:NRI))
+
+       ! Joint histogram of tau/ReffLIQ
+         call hist2D(tauWRK(j,1:nSubCols),reffLiqWrk(j,1:nSubCols),
+     &               nSubCols,
+     &               tauHistogramBoundaries,numTauHistogramBins,
+     &               reffLIQ_binBounds,
+     &               numMODISReffLiqBins,
+     &               Optical_Thickness_vs_ReffLiq(j,1:NTH,1:NRL))                   
+
+      enddo   
+
+      Optical_Thickness_vs_Cloud_Top_Pressure(1:nPoints,1:NTH,1:NPH) =
+     &    Optical_Thickness_vs_Cloud_Top_Pressure(1:nPoints,1:NTH,1:NPH)
+     &   / nSubCols
+
+      Optical_Thickness_vs_ReffIce(1:nPoints,1:NTH,1:NRI) = 
+     &  Optical_Thickness_vs_ReffIce(1:nPoints,1:NTH,1:NRI)/nSubCols
+
+      Optical_Thickness_vs_ReffLiq(1:nPoints,1:NTH,1:NRL) =
+     &  Optical_Thickness_vs_ReffLiq(1:nPoints,1:NTH,1:NRL)/nSubCols 
+
+   end subroutine modis_column
+   ! ######################################################################################
+   ! SUBROUTINE hist2D
+   ! ######################################################################################
+      subroutine hist2D(var1,var2,npts,bin1,nbin1,bin2,nbin2,jointHist)
+      implicit none
+     
+     ! INPUTS
+      integer, intent(in) ::
+     & npts, ! Number of data points to be sorted
+     & nbin1, ! Number of bins in histogram direction 1 
+     & nbin2    ! Number of bins in histogram direction 2
+
+      real,intent(in),dimension(npts) ::
+     &  var1,  ! Variable 1 to be sorted into bins
+     &  var2   ! variable 2 to be sorted into bins
+
+      real,intent(in),dimension(nbin1+1) ::
+     &  bin1     ! Histogram bin 1 boundaries
+
+      real,intent(in),dimension(nbin2+1) ::
+     &  bin2     ! Histogram bin 2 boundaries
+
+     ! OUTPUTS
+      real,intent(out),dimension(nbin1,nbin2) ::
+     & jointHist
+     
+     ! LOCAL VARIABLES
+     integer :: ij,ik
+     
+      do ij=2,nbin1+1
+         do ik=2,nbin2+1
+            jointHist(ij-1,ik-1)=count(var1 .ge. bin1(ij-1) .and.
+     &                                  var1 .lt. bin1(ij) .and.
+     &                                  var2 .ge. bin2(ik-1) .and.
+     &                                  var2 .lt. bin2(ik))        
+        enddo
+      enddo
+
+      end subroutine hist2D
+         
+!------------------------------------------------------------------------------------------------
       subroutine modis_L3_simulator(phase, cloud_top_pressure, 
      +                             optical_thickness, cdnc_flag,
      +                              particle_size,
@@ -14225,24 +14680,7 @@
          retrieve_re = 
      1                interpolate_to_min(trial_re(:), 
      2                              predicted_Refl_nir(:), obs_Refl_nir) 
-      !
-      ! If first retrieval works, can try 2nd iteration using greater re resolution 
-      !
-         if(use_two_re_iterations .and. retrieve_re > 0.) then
-            re_min = retrieve_re - delta_re
-            re_max = retrieve_re + delta_re
-            delta_re = (re_max - re_min)/real(num_trial_res-1)
-            
-            trial_re(:) = re_min 
-     1                  + delta_re * (/ (i - 1, i = 1, num_trial_res) /) 
-            g(:)  = get_g_nir(  phase, trial_re(:))
-            w0(:) = get_ssa_nir(phase, trial_re(:))
-            predicted_Refl_nir(:) = 
-     1                          two_stream_reflectance(tau, g(:), w0(:))
-            retrieve_re = 
-     1                   interpolate_to_min(trial_re(:), 
-     2                              predicted_Refl_nir(:), obs_Refl_nir) 
-         end if
+
       else 
          retrieve_re = re_fill
       end if 
@@ -14314,25 +14752,26 @@
       integer, intent(in) :: phase
       real,    intent(in) :: re
       real :: get_g_nir 
-      
-      real, dimension(3), parameter :: 
-     1 ice_coefficients         = (/ 0.7432,  4.5563e-3, -2.8697e-5 /),
-     2 small_water_coefficients = (/ 0.8027, -1.0496e-2,  1.7071e-3 /),
-     3 big_water_coefficients   = (/ 0.7931,  5.3087e-3, -7.4995e-5 /) 
-    
-    ! approx. fits from MODIS Collection 5 LUT scattering calculations
-      if(phase == phaseIsLiquid) then
-         if(re < 8.) then 
+
+      real, dimension(3), parameter ::
+     & ice_coefficients         = (/ 0.7490, 6.5153e-3, -5.4136e-5 /),
+     & small_water_coefficients = (/ 1.0364, -8.8800e-2, 7.0000e-3 /)
+
+      real, dimension(4), parameter ::
+     & big_water_coefficients   = (/ 0.6035, 2.8993e-2,
+     &                              -1.1051e-3, 1.5134e-5 /)
+
+    ! approx. fits from MODIS Collection 6 LUT scattering calculations for 3.7 µm channel size retrievals
+      if(phase == phaseIsLiquid) then 
+         if(re < 7.) then
             get_g_nir = fit_to_quadratic(re, small_water_coefficients)
-            if(re < re_water_min) 
-     1        get_g_nir = 
-     2          fit_to_quadratic(re_water_min, small_water_coefficients)
+            if(re < re_water_min) get_g_nir =
+     &          fit_to_quadratic(re_water_min, small_water_coefficients)
          else
-            get_g_nir = fit_to_quadratic(re,   big_water_coefficients)
-            if(re > re_water_max) 
-     1        get_g_nir = 
-     2            fit_to_quadratic(re_water_max, big_water_coefficients)
-         end if 
+            get_g_nir = fit_to_cubic(re, big_water_coefficients)
+            if(re > re_water_max) get_g_nir =
+     &                fit_to_cubic(re_water_max, big_water_coefficients)
+         end if
       else
          get_g_nir = fit_to_quadratic(re, ice_coefficients)
          if(re < re_ice_min) 
@@ -14353,13 +14792,13 @@
         !   of size for ice and water
         ! Fits from Steve Platnick
         !
-        
-      real, dimension(4), parameter :: 
-     1 ice_coefficients = (/0.9994, -4.5199e-3, 3.9370e-5, -1.5235e-7/)
-      real, dimension(3), parameter :: 
-     2 water_coefficients = (/ 1.0008, -2.5626e-3, 1.6024e-5 /) 
-        
-        ! approx. fits from MODIS Collection 5 LUT scattering calculations
+
+      real, dimension(4), parameter ::
+     & ice_coefficients   = (/0.9625, -1.8069e-2, 3.3281e-4,-2.2865e-6/)
+      real, dimension(3), parameter ::
+     & water_coefficients = (/1.0044, -1.1397e-2, 1.3300e-4/)
+
+        ! approx. fits from MODIS Collection 6 LUT scattering calculations
       if(phase == phaseIsLiquid) then
          get_ssa_nir = fit_to_quadratic(re, water_coefficients)
          if(re < re_water_min) get_ssa_nir = 
@@ -14664,7 +15103,10 @@
       !
 
       real, dimension(:, :, :), pointer :: 
-     1            Optical_Thickness_vs_Cloud_Top_Pressure
+     1     Optical_Thickness_vs_Cloud_Top_Pressure
+      real, dimension(:, :, :), pointer :: Optical_Thickness_vs_ReffICE
+      real, dimension(:, :, :), pointer :: Optical_Thickness_vs_ReffLIQ
+
       end type COSP_MODIS 
   
       contains
@@ -15009,35 +15451,70 @@
             end do  
          END IF
 
-         call modis_L3_simulator(retrievedPhase,
-     1                           retrievedCloudTopPressure,
-     2                           retrievedTau, 
-     +                           retrievedCDNCFlag,
-     3                           retrievedSize,
-     +                           retrievedCloudTopTemp, 
-     +                           retrievedLiqCDNC,
-     +                           retrievedLiqCDNC_GCM,
-     4                           cfTotal,         
-     5                           cfLiquid,         
-     6                           cfIce,
-     7                           cfHigh,          
-     8                           cfMid,            
-     9                           cfLow,
-     1                           meanTauTotal,    
-     2                           meanTauLiquid,    
-     3                           meanTauIce,
-     4                           meanLogTauTotal, 
-     5                           meanLogTauLiquid, 
-     6                           meanLogTauIce,
-     7                           meanSizeLiquid,   
-     8                           meanSizeIce,
-     9                           meanCloudTopPressure,
-     1                           meanLiquidWaterPath, 
-     2                           meanIceWaterPath,
-     +                           cfWarm,
-     +                           meanLiqCDNC,
-     +                           meanLiqCDNC_GCM,
-     3                           jointHistogram)
+! Use MODIS L3 simulator from cospv2.0
+!         call modis_L3_simulator(retrievedPhase,
+!     1                           retrievedCloudTopPressure,
+!     2                           retrievedTau, 
+!     +                           retrievedCDNCFlag,
+!     3                           retrievedSize,
+!     +                           retrievedCloudTopTemp, 
+!     +                           retrievedLiqCDNC,
+!     +                           retrievedLiqCDNC_GCM,
+!     4                           cfTotal,         
+!     5                           cfLiquid,         
+!     6                           cfIce,
+!     7                           cfHigh,          
+!     8                           cfMid,            
+!     9                           cfLow,
+!     1                           meanTauTotal,    
+!     2                           meanTauLiquid,    
+!     3                           meanTauIce,
+!     4                           meanLogTauTotal, 
+!     5                           meanLogTauLiquid, 
+!     6                           meanLogTauIce,
+!     7                           meanSizeLiquid,   
+!     8                           meanSizeIce,
+!     9                           meanCloudTopPressure,
+!     1                           meanLiquidWaterPath, 
+!     2                           meanIceWaterPath,
+!     +                           cfWarm,
+!     +                           meanLiqCDNC,
+!     +                           meanLiqCDNC_GCM,
+!     3                           jointHistogram)
+
+         call modis_column(nSunlit,
+     &                     nSubcols,
+     &                     retrievedPhase,
+     &                     retrievedCloudTopPressure,
+     &                     retrievedTau,
+     &                   retrievedCDNCFlag,
+     &                     retrievedSize,
+     &                   retrievedCloudTopTemp, 
+     &                   retrievedLiqCDNC,
+     &                   retrievedLiqCDNC_GCM,
+     &                     cfTotal,
+     &                     cfLiquid,
+     &                     cfIce,
+     &                     cfHigh,
+     &                     cfMid,
+     &                     cfLow,
+     &                     meanTauTotal,
+     &                     meanTauLiquid,
+     &                     meanTauIce,
+     &                     meanLogTauTotal,
+     &                     meanLogTauLiquid,
+     &                     meanLogTauIce,
+     &                     meanSizeLiquid,
+     &                     meanSizeIce,
+     &                     meanCloudTopPressure,
+     &                     meanLiquidWaterPath,
+     &                     meanIceWaterPath,
+     +                   cfWarm,
+     +                   meanLiqCDNC,
+     +                   meanLiqCDNC_GCM,         
+     &                     jointHistogram,
+     &                     jointHistogram2,
+     &                     jointHistogram3)
          
       !
       ! Copy results into COSP structure
@@ -15085,6 +15562,14 @@
          modisSim%Optical_Thickness_vs_Cloud_Top_Pressure(sunlit(:), 
      1                                         2:numModisTauBins+1, :) = 
      2                                           jointHistogram(:, :, :)
+         
+         modisSim%Optical_Thickness_vs_ReffICE(sunlit(:),
+     1                                         2:numModisTauBins+1,:) =
+     2                                          jointHistogram2(:, :, :)
+
+         modisSim%Optical_Thickness_vs_ReffLIQ(sunlit(:),
+     1                                         2:numModisTauBins+1,:) =
+     2                                          jointHistogram3(:, :, :)
          
       ! 
       ! Reorder pressure bins in joint histogram to go from surface to TOA 
@@ -15136,6 +15621,10 @@
 	    modisSim%Cloud_Fraction_Warm_Mean(notsunlit(:)) = R_UNDEF
             modisSim%Optical_Thickness_vs_Cloud_Top_Pressure(
      1                                     notSunlit(:), :, :) = R_UNDEF
+            modisSim%Optical_Thickness_vs_ReffICE(notSunlit(:), :, :)
+     1                                                         = R_UNDEF
+            modisSim%Optical_Thickness_vs_ReffLIQ(notSunlit(:), :, :)
+     1                                                         = R_UNDEF
             deallocate(notSunlit)
          end if 
       else
@@ -15170,6 +15659,8 @@
 	 modisSim%Cloud_Fraction_Warm_Mean(:) = R_UNDEF
          modisSim%Optical_Thickness_vs_Cloud_Top_Pressure(:, :, :) 
      1                                                        = R_UNDEF
+         modisSim%Optical_Thickness_vs_ReffICE(:, :, :) = R_UNDEF
+         modisSim%Optical_Thickness_vs_ReffLIQ(:, :, :) = R_UNDEF
       end if 
 
       if(nSunlit > 0) then 
@@ -15274,7 +15765,14 @@
 
       allocate(x%Optical_Thickness_vs_Cloud_Top_Pressure(nPoints, 
      1                        numModisTauBins+1, numModisPressureBins))
+      allocate(x%Optical_Thickness_vs_ReffICE(nPoints,
+     1                         numModisTauBins+1, numModisReffIceBins))
+      allocate(x%Optical_Thickness_vs_ReffLIQ(nPoints,
+     1                         numModisTauBins+1, numModisReffLiqBins))
       x%Optical_Thickness_vs_Cloud_Top_Pressure(:, :, :) = R_UNDEF
+      x%Optical_Thickness_vs_ReffICE(:, :, :)            = R_UNDEF
+      x%Optical_Thickness_vs_ReffLIQ(:, :, :)            = R_UNDEF
+
       END SUBROUTINE CONSTRUCT_COSP_MODIS
 
   !%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -15336,6 +15834,11 @@
 
       if(associated(x%Optical_Thickness_vs_Cloud_Top_Pressure)) 
      1          deallocate(x%Optical_Thickness_vs_Cloud_Top_Pressure   ) 
+      if(associated(x%Optical_Thickness_vs_ReffIce))
+     1 deallocate(x%Optical_Thickness_vs_ReffIce) 
+      if(associated(x%Optical_Thickness_vs_ReffLiq))
+     1 deallocate(x%Optical_Thickness_vs_ReffLiq) 
+      
       END SUBROUTINE FREE_COSP_MODIS
   ! -----------------------------------------------------
 
@@ -15409,6 +15912,13 @@
      1                                                           :, :) =
      2 orig%Optical_Thickness_vs_Cloud_Top_Pressure(orig_start:orig_end,
      3                                                             :, :)
+
+      copy%Optical_Thickness_vs_ReffIce(copy_start:copy_end, :, :) = 
+     1      orig%Optical_Thickness_vs_ReffIce(orig_start:orig_end, :, :)
+
+      copy%Optical_Thickness_vs_ReffLiq(copy_start:copy_end, :, :) = 
+     1      orig%Optical_Thickness_vs_ReffLiq(orig_start:orig_end, :, :)
+
       END SUBROUTINE COSP_MODIS_CPSECTION
   ! -----------------------------------------------------
 
@@ -15562,6 +16072,19 @@
      1      modis%Optical_Thickness_vs_Cloud_Top_Pressure = 
      2               modis%Optical_Thickness_vs_Cloud_Top_Pressure*100.0
       endif
+
+      if (cfg%Lcrimodis) then
+         where(modis%Optical_Thickness_vs_reffICE /= R_UNDEF) 
+     1      modis%Optical_Thickness_vs_reffICE = 
+     2               modis%Optical_Thickness_vs_reffICE*100.0
+      endif
+
+      if (cfg%Lcrlmodis) then
+         where(modis%Optical_Thickness_vs_reffLiq /= R_UNDEF) 
+     1      modis%Optical_Thickness_vs_reffLiq = 
+     2               modis%Optical_Thickness_vs_reffLiq*100.0
+      endif
+      
       if (cfg%Lcltmodis) then
          where(modis%Cloud_Fraction_Total_Mean /= R_UNDEF) 
      1       modis%Cloud_Fraction_Total_Mean = 
@@ -15594,6 +16117,18 @@
      1      modis%Cloud_Fraction_Low_Mean = 
      2                               modis%Cloud_Fraction_Low_Mean*100.0
       endif
+
+      if (cfg%Lcrimodis) then
+         where(modis%Optical_Thickness_vs_ReffICE /= R_UNDEF)
+     1         modis%Optical_Thickness_vs_ReffICE =
+     2                          modis%Optical_Thickness_vs_ReffICE*100.0
+      endif
+
+      if (cfg%Lcrlmodis) then
+         where(modis%Optical_Thickness_vs_ReffLIQ /= R_UNDEF)
+     1      modis%Optical_Thickness_vs_ReffLIQ =
+     2        modis%Optical_Thickness_vs_ReffLIQ*100.0
+      endif     
 
 ! Change pressure from hPa to Pa.
       if (cfg%Lboxptopisccp) then
@@ -18201,6 +18736,44 @@
        END DO ! ip
       END IF
 
+      IF (Lcrimodis) THEN
+       ibox = 1
+       DO ip = 1, a_numModisReffIceBins
+        DO it = 1, a_numModisTauBins+1 
+         ipnt = 1
+         DO il = IL1, IL2
+          IF (modis%Optical_Thickness_vs_reffICE(ipnt,it,ip)
+     1                                                 .GT. -998.0) THEN
+           MODIS_Optical_Thickness_vs_reffICE(il,ibox)=
+     1        MODIS_Optical_Thickness_vs_reffICE(il,ibox)
+     2      + modis%Optical_Thickness_vs_reffICE(ipnt,it,ip)*SAVECOSP
+          END IF
+          ipnt = ipnt + 1
+         END DO ! il
+         ibox = ibox + 1
+        END DO ! it
+       END DO ! ip
+      END IF
+
+      IF (Lcrlmodis) THEN
+       ibox = 1
+       DO ip = 1, a_numModisReffLiqBins
+        DO it = 1, a_numModisTauBins+1 
+         ipnt = 1
+         DO il = IL1, IL2
+          IF (modis%Optical_Thickness_vs_reffLiq(ipnt,it,ip)
+     1                                                 .GT. -998.0) THEN
+           MODIS_Optical_Thickness_vs_reffLiq(il,ibox)=
+     1        MODIS_Optical_Thickness_vs_reffLiq(il,ibox)
+     2      + modis%Optical_Thickness_vs_reffLiq(ipnt,it,ip)*SAVECOSP
+          END IF
+          ipnt = ipnt + 1
+         END DO ! il
+         ibox = ibox + 1
+        END DO ! it
+       END DO ! ip
+      END IF
+      
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         ! Deallocate memory in derived types
         !+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -18648,6 +19221,8 @@
       cfg%Llwpmodis     = Llwpmodis
       cfg%Liwpmodis     = Liwpmodis
       cfg%Lclmodis      = Lclmodis
+      cfg%Lcrimodis     = Lcrimodis
+      cfg%Lcrlmodis     = Lcrlmodis
       
       cfg%Lsimplereffmodis = Lsimplereffmodis
       cfg%Ltwotaumodis     = Ltwotaumodis

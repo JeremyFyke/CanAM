@@ -2501,6 +2501,7 @@ C
             CALL PKZEROS2(o_MODIS_Liq_CDNC_GCM_Mean,IJPAK,1)
             CALL PKZEROS2(o_MODIS_Cloud_Fraction_Warm_Mean,IJPAK,1)
           END IF
+
           IF (Lclmodis) THEN
            NBOX = (a_numModisTauBins+1)*a_numModisPressureBins
            DO IBOX = 1, NBOX
@@ -2511,6 +2512,27 @@ C
            CALL PKZEROS2(o_MODIS_Optical_Thickness_vs_Cloud_Top_Pressure
      1                   ,IJPAK,NBOX)   
           END IF
+
+          IF (Lcrimodis) THEN
+           NBOX = (a_numModisTauBins+1)*a_numModisReffIceBins
+           DO IBOX = 1, NBOX
+           CALL PUTGGB3(o_MODIS_Optical_Thickness_vs_reffICE(1,IBOX),
+     2          LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDTI"),IBOX,GLL,WRKS)
+           END DO ! IBOX
+           CALL PKZEROS2(o_MODIS_Optical_Thickness_vs_reffICE,
+     1                   IJPAK,NBOX)   
+          END IF
+
+          IF (Lcrlmodis) THEN
+           NBOX = (a_numModisTauBins+1)*a_numModisReffLiqBins
+           DO IBOX = 1, NBOX
+           CALL PUTGGB3(o_MODIS_Optical_Thickness_vs_reffLiq(1,IBOX),
+     2          LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("MDTL"),IBOX,GLL,WRKS)
+           END DO ! IBOX
+           CALL PKZEROS2(o_MODIS_Optical_Thickness_vs_reffLiq,
+     1                   IJPAK,NBOX)   
+          END IF
+          
 #endif          
 #if defined (aodpth)
 C

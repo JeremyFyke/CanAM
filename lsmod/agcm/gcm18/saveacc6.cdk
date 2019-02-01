@@ -192,6 +192,14 @@ C     * SAVE SELECTED FIELDS ON FILE NU3HR EVERY IS3HR (3-HOUR) STEPS.
      1                NC4TO8("  SU"),1,GLL,WRKS)  
          CALL PUTGGB3(  SV3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8("  SV"),1,GLL,WRKS)  
+         DO M=1,IM
+           CALL PUTGGB3(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NU3HR,
+     1                  NC4TO8(" GTT"),M,GLL,WRKS)
+         ENDDO
+         DO M=1,IM
+           CALL PUTGGB3(FAREPAT(1,M),LON1,ILAT,KHEM,NPGG,K,NU3HR,
+     1                  NC4TO8("FARE"),M,GLL,WRKS)
+         ENDDO
 C
          CALL PKZEROS2(CLDT3HPAK,IJPAK,   1)
          CALL PKZEROS2( HFL3HPAK,IJPAK,   1)

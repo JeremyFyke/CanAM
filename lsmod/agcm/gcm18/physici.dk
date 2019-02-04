@@ -2329,7 +2329,7 @@ C
       IF (LSCOSP) THEN
          CALL COSP_SIM_DRIVER(CLW_SUB, ! CLOUD LIQUID WATER   (SUBCOLUMN INPUT)
      +                        CIC_SUB,   ! CLOUD ICE WATER
-     +                        REL_SUB,          ! LIQUID PARTICLE SIZES
+     +                        REL_SUB,   ! LIQUID PARTICLE SIZES
      +                        REI_SUB,   ! ICE PARTICLE SIZES
      +                        TFROW,     ! INTERFACE TEMPERATURES
      +                        RMIXROL,   ! RAIN MIXING RATIOS   (3D INPUT)
@@ -2347,7 +2347,7 @@ C
      +                        PRESSG,    ! SURFACE PRESSURE ! 2D INPUT
      +                        CSZROW,    ! COSINE OF SOLAR ZENITH ANGLE
      +                        GTROW,     ! SURFACE TEMPERATURE
-     +                        FLNDROW,   ! LAND FRACTION
+     +               FAREROT(:,IOWAT),   ! OPEN OCEAN FRACTION
      +                        EMISROW,   ! SURFACE EMISSIVITY
      +                        RADJ,      ! LATITUDE IN RADIANS
      +                        DLONROW,   ! LONGITIDE IN DEGREES

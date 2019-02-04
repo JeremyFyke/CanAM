@@ -2296,6 +2296,33 @@ C
              END DO ! IT
           END DO ! IP
       END IF
+
+      IF (Lcrimodis) THEN
+         IBOX = 1
+         DO IP = 1, a_numModisReffIceBins
+            DO IT = 1, a_numModisTauBins+1
+               DO I = IL1, IL2
+                      o_MODIS_Optical_Thickness_vs_ReffICE(IOFF+I,IBOX)=
+     1                        MODIS_Optical_Thickness_vs_reffICE(I,IBOX)
+                END DO ! I
+                IBOX = IBOX + 1
+             END DO ! IT
+          END DO ! IP
+      END IF
+
+      IF (Lcrlmodis) THEN
+         IBOX = 1
+         DO IP = 1, a_numModisReffLiqBins
+            DO IT = 1, a_numModisTauBins+1
+               DO I = IL1, IL2
+                      o_MODIS_Optical_Thickness_vs_ReffLiq(IOFF+I,IBOX)=
+     1                        MODIS_Optical_Thickness_vs_reffLiq(I,IBOX)
+                END DO ! I
+                IBOX = IBOX + 1
+             END DO ! IT
+          END DO ! IP
+      END IF
+      
       IF (Llcdncmodis) THEN
          DO I = IL1, IL2
             o_MODIS_Liq_CDNC_Mean(IOFF+I) =

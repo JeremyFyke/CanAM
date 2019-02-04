@@ -4798,7 +4798,9 @@ C
       CALL ALLOCATE_COSP_ACC_ARRAYS(ILG,ILEV,NXLOC,
      1                              NCERES,MISR_N_CTH,
      2                              a_numModisTauBins,
-     3                         a_numModisPressureBins)
+     3                         a_numModisPressureBins,
+     4                           a_numModisReffLiqBins,
+     5                            a_numModisReffIceBins)
       CALL ALLOCATE_COSP_SWATH_ACC_ARRAYS(ILG,ILEV,NXLOC,NCERES)
 #endif
 

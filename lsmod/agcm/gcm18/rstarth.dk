@@ -17,9 +17,10 @@
      F     XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G     XSRC0,  XSRCM,      XSCL0,  XSCLM,  TMIN,  XREF, XPOW, XMIN)
 C
-C     * Nov 03/2018 - J.Cole       - Remove radiative forcing flux variables since diagnostic
+C     * Jan 23/2019 - S.Kharin.    - Assume that explvol records exist in RS file for IVTAU=2.
 C     * Dec 04/2018 - M.Lazare.    - Pass in and declare XMIN (bug that it wasn't done before,
 C     *                              but not used currently since CO2 is not a hybrid tracer).
+C     * Nov 03/2018 - J.Cole       - Remove radiative forcing flux variables since diagnostic
 C     * Nov 20/2018 - M.Lazare.    - Ensure ECO2PAK and ECO2PAL are defined for all cases.
 C     * Nov 11/2018 - S.Kharin     - Add read/write of XSFXCORR.
 C     * Aug 19/2018 - M.Lazare.    - Store CO2_PPM equivilent values in {TRAC,TRACM} and
@@ -3397,6 +3398,9 @@ C
 C
 C         * TRACER FLUX CORRECTIONS
 C
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
           N=1
           CALL NAME2(NAM,'XC',N)
           CALL FBUFFIN (-LU,LWRK,-8,KK,KLEN)
@@ -3439,6 +3443,9 @@ C
              ENDIF
           ENDDO
   806 CONTINUE
+#endif
+#endif
+#endif
 
 #if defined explvol
 C
@@ -3494,28 +3501,28 @@ C
             ENDIF
            ENDIF ! JBUF
           ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ data
-           IF (JBUF(3).NE.NC4TO8("SWE1")) THEN
-             !--- If SWE1 is missing from the restart then
-             !--- all fields associated with "%df explvol"
-             !--- and IVTAU=2 are missing and the fields 
-             !--- created in Section 0 of the model are used!
-             
-             ! To avoid problems set the "pak" arrays to the "pal" arrays.
-
-                SW_EXT_SA_PAK(:,:,:) = SW_EXT_SA_PAL(:,:,:)
-                SW_SSA_SA_PAK(:,:,:) = SW_SSA_SA_PAL(:,:,:)
-                SW_G_SA_PAK(:,:,:)   = SW_G_SA_PAL(:,:,:)
-
-                LW_EXT_SA_PAK(:,:,:) = LW_EXT_SA_PAL(:,:,:)
-                LW_SSA_SA_PAK(:,:,:) = LW_SSA_SA_PAL(:,:,:)
-                LW_G_SA_PAK(:,:,:)   = LW_G_SA_PAL(:,:,:)
-
-                W055_EXT_SA_PAK(:,:) = W055_EXT_SA_PAL(:,:)
-                W110_EXT_SA_PAK(:,:) = W110_EXT_SA_PAL(:,:)
-                PRESSURE_SA_PAK(:,:) = PRESSURE_SA_PAL(:,:)
-
-                TROPPAK(:)           = TROPPAL(:)
-           ELSE
+C           IF (JBUF(3).NE.NC4TO8("SWE1")) THEN
+C             !--- If SWE1 is missing from the restart then
+C             !--- all fields associated with "%df explvol"
+C             !--- and IVTAU=2 are missing and the fields 
+C             !--- created in Section 0 of the model are used!
+C             
+C             ! To avoid problems set the "pak" arrays to the "pal" arrays.
+C
+C                SW_EXT_SA_PAK(:,:,:) = SW_EXT_SA_PAL(:,:,:)
+C                SW_SSA_SA_PAK(:,:,:) = SW_SSA_SA_PAL(:,:,:)
+C                SW_G_SA_PAK(:,:,:)   = SW_G_SA_PAL(:,:,:)
+C
+C                LW_EXT_SA_PAK(:,:,:) = LW_EXT_SA_PAL(:,:,:)
+C                LW_SSA_SA_PAK(:,:,:) = LW_SSA_SA_PAL(:,:,:)
+C                LW_G_SA_PAK(:,:,:)   = LW_G_SA_PAL(:,:,:)
+C
+C                W055_EXT_SA_PAK(:,:) = W055_EXT_SA_PAL(:,:)
+C                W110_EXT_SA_PAK(:,:) = W110_EXT_SA_PAL(:,:)
+C                PRESSURE_SA_PAK(:,:) = PRESSURE_SA_PAL(:,:)
+C
+C                TROPPAK(:)           = TROPPAL(:)
+C           ELSE
 
 ! Read zonal fields
             CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
@@ -3705,7 +3712,7 @@ C
               GO TO 500
             ENDIF
 
-           END IF ! JBUF
+C           END IF ! JBUF
           ENDIF ! IVTAU
 #endif
 
@@ -6130,6 +6137,9 @@ C
 C
 C         * TRACER FLUX CORRECTIONS
 C
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
           IF(MYNODE.EQ.0) THEN
             DO N=1,NTRAC
               CALL NAME2(NAM,'XC',N)
@@ -6150,6 +6160,9 @@ C
      &            ' XSFXCORR=',XSFXCORR(N)
             ENDDO
           ENDIF
+#endif
+#endif
+#endif
 
 #if defined explvol
       IF (IVTAU .EQ. 1) THEN ! Sato-like data

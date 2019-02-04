@@ -625,7 +625,8 @@ C
      B                                       CLRFR,CLRFS,ZFRAIN,ZFSUBL,
      C                                       PF,ZF,RMIXROL,SMIXROL,
      D                                       RREFROL,SREFROL,
-     +                                       HRSLTE,HRLLTE
+     +                                       HRSLTE,HRLLTE,
+     +                                       RKMROL, RKHROL, RKQROL
 C
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
@@ -769,8 +770,7 @@ C
      2                                       FRKROL ,FRSROL ,MLTIROL,
      3                                       MLTSROL,RACLROL,RAINROL,
      4                                       SACIROL,SACLROL,SNOWROL,
-     5                                       SUBROL ,SEDIROL, RKMROL, 
-     6                                       RKHROL, RKQROL
+     5                                       SUBROL ,SEDIROL
 #endif
          REAL,   DIMENSION(ILG,ILEV,NXLOC) :: CLW_SUB,CIC_SUB, REL_SUB,
      1                                        REI_SUB
@@ -1619,7 +1619,7 @@ C
         SACLROW(IL,L) = SACLROW(IL,L) + SACLROL(IL,L)*SAVERAD
         SNOWROW(IL,L) = SNOWROL(IL,L)
         SUBROW (IL,L) = SUBROW (IL,L) + SUBROL (IL,L)*SAVERAD
-         SEDIROW(IL,L) = SEDIROW(IL,L) + SEDIROL(IL,L)*SAVERAD
+        SEDIROW(IL,L) = SEDIROW(IL,L) + SEDIROL(IL,L)*SAVERAD
 C
         VITERM      = PRESSG(IL)*DSHJ(IL,L)/GRAV
         VAGGROW(IL) = VAGGROW(IL) + VITERM*AGGROL (IL,L)*SAVERAD
@@ -3497,15 +3497,16 @@ C
         VITERM        = PRESSG(IL)*DSHJ(IL,L)/GRAV
         VCNDROW(IL)   = VCNDROW(IL) + VITERM*CNDROL (IL,L)*SAVERAD
         VDEPROW(IL)   = VDEPROW(IL) + VITERM*DEPROL (IL,L)*SAVERAD
-        RKMROW(IL,L)  = RKMROW(IL,L) + RKMROL(IL,L)*SAVERAD
-        RKHROW(IL,L)  = RKHROW(IL,L) + RKHROL(IL,L)*SAVERAD
-        RKQROW(IL,L)  = RKQROW(IL,L) + RKQROL(IL,L)*SAVERAD
       ENDDO
       ENDDO
 #endif
 
       DO 520 L=1,ILEV
       DO 520 IL=IL1,IL2
+             RKMROW(IL,L)  = RKMROW(IL,L) + RKMROL(IL,L)*SAVERAD
+             RKHROW(IL,L)  = RKHROW(IL,L) + RKHROL(IL,L)*SAVERAD
+             RKQROW(IL,L)  = RKQROW(IL,L) + RKQROL(IL,L)*SAVERAD
+            
 #if defined (tprhsc)
              DTODT         = (THROW(IL,L+1)-TXROW(IL,L))*RCDT
              TTPVROW(IL,L) = TTPVROW(IL,L) + DTODT*SAVERAD

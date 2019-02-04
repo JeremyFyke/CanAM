@@ -94,6 +94,20 @@ C
           WRITE(6,6010) NRF
           CALL XIT('GHG_SCENARIO3',-1)
         endif
+      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'4XCO2') THEN
+        if (NRF.eq.1) then
+          !--- 4x CO2
+          CO2_PPM_T = 4.0*CO2_PPM
+          CH4_PPM_T = CH4_PPM
+          N2O_PPM_T = N2O_PPM
+          F11_PPM_T = F11_PPM
+          F12_PPM_T = F12_PPM
+          F113_PPM_T= F113_PPM
+          F114_PPM_T= F114_PPM
+        else
+          WRITE(6,6010) NRF
+          CALL XIT('GHG_SCENARIO3',-2)
+        endif
       ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'2X4XCO2') THEN
         if (NRF.eq.1) then
           !--- 2x CO2

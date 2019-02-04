@@ -829,11 +829,20 @@ C
      1                    NC4TO8("TBND"),LH(L),GLL,WRKS)
              CALL PUTGGB3(EA55PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                    NC4TO8("EA55"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(RKMPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8(" RKM"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(RKHPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8(" RKH"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(RKQPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                    NC4TO8(" RKQ"),LH(L),GLL,WRKS)     
           ENDDO
+
           CALL PKZEROS2(ALTIPAK,IJPAK,ILEV)
           CALL PKZEROS2(TBNDPAK,IJPAK,ILEV)
           CALL PKZEROS2(EA55PAK,IJPAK,ILEV)
-
+          CALL PKZEROS2( RKMPAK,IJPAK,ILEV)
+          CALL PKZEROS2( RKHPAK,IJPAK,ILEV)	
+          CALL PKZEROS2( RKQPAK,IJPAK,ILEV)
 C
 C         * GENERAL LAKE FIELDS.
 C
@@ -1573,12 +1582,6 @@ C
      1                     NC4TO8("CICE"),LH(L),GLL,WRKS)
               CALL PUTGGB3(RLNCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                     NC4TO8(" LNC"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(RKMPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" RKM"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(RKHPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" RKH"),LH(L),GLL,WRKS)
-              CALL PUTGGB3(RKQPAK (1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                     NC4TO8(" RKQ"),LH(L),GLL,WRKS)
           ENDDO
 C
           CALL PUTGGB3(VAGGPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,
@@ -1644,9 +1647,6 @@ C
           CALL PKZEROS2(CLIQPAK,IJPAK,ILEV)
           CALL PKZEROS2(CICEPAK,IJPAK,ILEV)
           CALL PKZEROS2(RLNCPAK,IJPAK,ILEV)
-          CALL PKZEROS2(RKMPAK, IJPAK,ILEV)
-          CALL PKZEROS2(RKHPAK, IJPAK,ILEV)
-          CALL PKZEROS2(RKQPAK, IJPAK,ILEV)
 C
           CALL PKZEROS2(VAGGPAK,IJPAK,   1)         
           CALL PKZEROS2(VAUTPAK,IJPAK,   1)         
@@ -2793,12 +2793,12 @@ C.......Save perturbation temperature and fluxes from the diagnostics radiation 
 C
         DO NRF=1,NRFP
 
-          WRITE(RFP_ID,'(I2.2)')NRF
+          WRITE(RFP_ID,'(I1.1)') NRF
 
 c.........T_* - T_o at all model levels
           DO L=1,ILEV
             !--- T_* - T_o
-            RFNAME="DT"//RFP_ID(1:2)
+            RFNAME="DT"//RFP_ID(1:1)
             CALL PUTGGB3(RDTPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                   K,NUPR,NC4TO8(RFNAME(1:4)),LH(L),GLL,WRKS)
           ENDDO
@@ -3001,7 +3001,7 @@ C     * OF HEATING RATES TO DIFFERENT COMPONENTS.
 
           DO NRF=1,NRFP
 
-           WRITE(RFP_ID,'(I2.2)')NRF
+           WRITE(RFP_ID,'(I1.1)') NRF
 
            DO L=1,ILEV
 

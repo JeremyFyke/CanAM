@@ -457,6 +457,10 @@ C
       COMMON /ROW/ VFSROW  (ILG)
       COMMON /ROW/ VFSIROL(ILG)
       COMMON /ROW/ VFSOROL(ILG)
+      COMMON /ROW/ RKMROW (ILG,ILEV) ! Momentum eddy diffusivities
+      COMMON /ROW/ RKHROW (ILG,ILEV) ! Temperature eddy diffusivities
+      COMMON /ROW/ RKQROW (ILG,ILEV) ! Water vapour eddy diffusivities
+
 C
 C     * 3-HOUR SAVE FIELDS.
 C
@@ -1445,10 +1449,6 @@ C
       COMMON /ROW/ RLNCROL(ILG,ILEV)
       COMMON /ROW/ CLIQROL(ILG,ILEV)
       COMMON /ROW/ CICEROL(ILG,ILEV)
-      COMMON /ROW/ RKMROW (ILG,ILEV) ! Momentum eddy diffusivities
-      COMMON /ROW/ RKHROW (ILG,ILEV) ! Temperature eddy diffusivities
-      COMMON /ROW/ RKQROW (ILG,ILEV) ! Water vapour eddy diffusivities
- 
 C
       COMMON /ROW/ VAGGROW(ILG)
       COMMON /ROW/ VAUTROW(ILG)

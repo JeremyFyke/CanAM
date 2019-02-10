@@ -829,9 +829,9 @@ C
          RKH(I,L)=MAX(RKHMN,RKH(I,L))
          RKQ(I,L)=MAX(RKQMN,RKQ(I,L))
 ! Save the eddy coefficients for output diagnostics
-         RKMROL(IL,L) = RKMROL(IL,L) + RKM(I,L)*FARE(IL)
-         RKHROL(IL,L) = RKHROL(IL,L) + RKH(IL,L)*FARE(IL)
-         RKQROL(IL,L) = RKQROL(IL,L) + RKQ(IL,L)*FARE(IL)
+         RKMROL(I,L) = RKMROL(I,L) + RKM(I,L)*FARE(I)
+         RKHROL(I,L) = RKHROL(I,L) + RKH(I,L)*FARE(I)
+         RKQROL(I,L) = RKQROL(I,L) + RKQ(I,L)*FARE(I)
   330 CONTINUE
 C
 C     * DEFINE THE MINIUMUM ("BACKGROUND") DIFFUSIVITIES FOR ALL THE

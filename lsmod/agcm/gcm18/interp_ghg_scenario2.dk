@@ -362,6 +362,7 @@ c-----------------------------------------------------------------------
      &                  ' min time (years) =',ftime(1),
      &                  ' for ',trim(strng)
             endif
+            call xit("INTERP_GHG",-2)
           else if (xtime .gt. ftime(nt)) then
             !--- For times out of range set equal to the nearest
             !--- end point value and issue a warning
@@ -371,6 +372,7 @@ c-----------------------------------------------------------------------
      &                  'beyond the end of available data. ',
      &                  ' max time (years) =',ftime(nt),
      &                  ' for ',trim(strng)
+            call xit("INTERP_GHG",-3)
             endif
           endif
 

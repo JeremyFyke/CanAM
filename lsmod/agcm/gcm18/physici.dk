@@ -17,6 +17,9 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
+C                                   simulations properly through decoupled_rad_co2
+C                                   and decoupled_bgc_co2 cpp switches
 C     * Nov 28/2018 - M.Lazare.   - Only inject XSFXROW for CO2 if NOT specified_co2.
 C     * Nov 05/2018 - M.Lazare.   - Comment out abort for PHYSICI, -40 crash.
 C     * Nov 03/2018 - M.Lazare.   - Pass in new GSNOROW to SFCPROC2 and accumulate new FNLAROW.
@@ -2169,8 +2172,12 @@ C
       F113ROX(1:ILG,1:ILEV) = RMF113
       F114ROX(1:ILG,1:ILEV) = RMF114
 #if defined (carbon)
-#ifndef decoupled_rad_co2
-        CO2ROX(IL1:IL2,1:ILEV) = XROW(IL1:IL2,2:ILEV+1,ICO2)   
+#if defined decoupled_rad_co2
+C     FOR C4MIP BIOGEOCHEMICALLY COUPLED SIMULATION RADIATION SEES PI CO2 OF 284.317 PPM
+C     I.E. RADIATION IS DECOUPLED
+      CO2ROX(IL1:IL2,1:ILEV) = 284.317*1.5188126*1.E-6
+#else
+      CO2ROX(IL1:IL2,1:ILEV) = XROW(IL1:IL2,2:ILEV+1,ICO2)   
 #endif
 #endif
 C 
@@ -3015,7 +3022,13 @@ C     * PASSING IT TO CLASS FOR USE IN PHTSYN.
 C
       CO2_MWG = 44.011
       DO IL = IL1, IL2
-         CO2ROW(IL)=(AIR_MWG/CO2_MWG)*XROW(IL,ILEV+1,ICO2)*1.0E+06
+#if defined decoupled_bgc_co2
+C        FOR C4MIP RADIATIVELY COUPLED SIMULATION MAKE LAND SEE PI CO2
+C        I.E. BIOGEOCHEMISTRY IS DECOUPLED
+         CO2ROW(IL)=284.317
+#else
+	 CO2ROW(IL)=(AIR_MWG/CO2_MWG)*XROW(IL,ILEV+1,ICO2)*1.0E+06
+#endif
       ENDDO
 #endif
 C=======================================================================
@@ -3649,7 +3662,13 @@ C
        DO IL=IL1,IL2
          RHOAIR = SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,LEV))
          XSRFROW(IL,N)=XSRFROW(IL,N)+XROW(IL,LEV,N)*RHOAIR*SAVERAD
+#if defined decoupled_bgc_co2
+C        FOR C4MIP RADIATIVELY COUPLED SIMULATION MAKE OCEAN SEE PI CO2
+C        I.E. BIOGEOCHEMISTRY IS DECOUPLED
+         XSRFROL(IL,N)=XSRFROL(IL,N)+284.317*1.5188126*1.E-6*SAVEBEG    
+#else
          XSRFROL(IL,N)=XSRFROL(IL,N)+XROW(IL,LEV,N)       *SAVEBEG    
+#endif
        ENDDO
        ENDDO
 C=====================================================================

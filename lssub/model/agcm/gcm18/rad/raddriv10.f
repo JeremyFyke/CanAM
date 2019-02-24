@@ -1936,8 +1936,12 @@ C
             CSDB(J,IB)          =  CSDB(J,IB) +
      1                             CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
             FSSCB(J,IB)         =  FSSCB(J,IB) + TRAN(I,1,LEV)* A1(I,2)
- 
-            IF (IRAD_FLUX_PROFS .NE. 0) THEN
+ 350     CONTINUE
+         
+         IF (IRAD_FLUX_PROFS .NE. 0) THEN
+            DO I = IL1G, IL2G
+               J = ISUN(I)
+               A1(I,2) =  RGW * RMU(J)
 ! Top of atmosphere
                FSCU(J,1) = FSCU(J,1) + REFL(I,1,1)*A1(I,1)*A1(I,2)
                FSCD(J,1) = FSCD(J,1) + A1(I,2)
@@ -1946,8 +1950,9 @@ C
 ! Top of model
                FSCU(J,2) = FSCU(J,2) + REFL(I,1,1)*A1(I,2)
                FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
-            END IF
-  350     CONTINUE
+            END DO ! I
+         END IF ! IRAD_FLUX_PROFS
+         
 C
 C----------------------------------------------------------------------C
 C     HEATING RATE CALCULATION, FOR STABILITY IN CALCULATION, EACH IG  C
@@ -2250,15 +2255,20 @@ C
      1                             A1(I,2) * (1.0 - TRAN(I,2,1))
             FLXD(I,1)           =  FLXD(I,1) + A1(I,2) * TRAN(I,2,1)
 C
-            IF (IRAD_FLUX_PROFS .NE. 0) THEN
+ 430     CONTINUE
+
+         IF (IRAD_FLUX_PROFS .NE. 0) THEN
+            DO I = IL1G, IL2G
+               J = ISUN(I)
+               A1(I,2) =  RGW * RMU(J)           
 ! Top of atmosphere
                FSCD(J,1) = FSCD(J,1) + A1(I,2)
                FSAD(J,1) = FSAD(J,1) + A1(I,2)
 ! Top of model
                FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
-            END IF
-  430     CONTINUE
-
+            END DO ! I
+         END IF
+          
           DO 445 K = 1, LAY
             KP1 = K + 1
             DO 440 I = IL1G, IL2G

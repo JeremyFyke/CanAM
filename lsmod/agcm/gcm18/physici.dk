@@ -17,6 +17,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
 C                                   simulations properly through decoupled_rad_co2
 C                                   and decoupled_bgc_co2 cpp switches
@@ -2669,6 +2670,18 @@ C For "VOL" radiative forcing zero out the optical properties
              VTAUROW_R(:)        = VTAUROW(:)
           ENDIF
 
+C For the "GHAN" radiative forcing zero out AERIN (no aerosols, "clean-clear" forcing).
+C If "4XCO2_GHAN" and NRF=2 the zero out AERIN
+          
+          IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'GHAN') THEN
+             AERIN(:,:,:) = 0.0
+          END IF
+
+          IF (TRIM(ADJUSTL(RF_SCENARIO)) .EQ. '4XCO2_GHAN' .AND.
+     +        NRF .EQ. 2) THEN
+             AERIN(:,:,:) = 0.0
+          END IF
+         
       ITILERAD=1
 
           CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF), 

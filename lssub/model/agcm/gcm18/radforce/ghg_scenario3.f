@@ -346,7 +346,8 @@ C
          CALL XIT('GHG_SCENARIO',-6)
        endif
       ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'TEST' .OR.
-     1         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL') THEN
+     1         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL'.OR.
+     2         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'GHAN') THEN
          if (NRF.eq.1) then
           CO2_PPM_T  = CO2_PPM
           CH4_PPM_T  = CH4_PPM
@@ -359,9 +360,32 @@ C
           WRITE(6,6010) NRF
           CALL XIT('GHG_SCENARIO3',-8)
         endif         
+      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'4XCO2_GHAN') THEN
+        if (NRF.eq.1) then
+          !--- 4xCO2
+          CO2_PPM_T = 4.0*CO2_PPM
+          CH4_PPM_T = CH4_PPM
+          N2O_PPM_T = N2O_PPM
+          F11_PPM_T = F11_PPM
+          F12_PPM_T = F12_PPM
+          F113_PPM_T= F113_PPM
+          F114_PPM_T= F114_PPM
+        else if (NRF.eq.2) then
+          !--- GHAN
+          CO2_PPM_T = CO2_PPM
+          CH4_PPM_T = CH4_PPM
+          N2O_PPM_T = N2O_PPM
+          F11_PPM_T = F11_PPM
+          F12_PPM_T = F12_PPM
+          F113_PPM_T= F113_PPM
+          F114_PPM_T= F114_PPM
+        else
+          WRITE(6,6010) NRF
+          CALL XIT('GHG_SCENARIO3',-9)
+        endif
       ELSE
         WRITE(6,6020) TRIM(RF_SCENARIO)
-        CALL XIT('GHG_SCENARIO3',-9)
+        CALL XIT('GHG_SCENARIO3',-10)
       ENDIF
 C-----------------------------------------------------------------
  6010 FORMAT('GHG_SCENARIO2: NRF is out of range. NRF = ',I5)

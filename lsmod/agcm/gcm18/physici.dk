@@ -2675,11 +2675,27 @@ C If "4XCO2_GHAN" and NRF=2 the zero out AERIN
           
           IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'GHAN') THEN
              AERIN(:,:,:) = 0.0
+
+! Stratospheric (volcanic) aerosols
+             SW_EXT_SA_R(:,:,:)  = 0.0
+             SW_SSA_SA_R(:,:,:)  = 0.0
+             SW_G_SA_R(:,:,:)    = 0.0
+             LW_ABS_SA_R(:,:,:)  = 0.0
+             
+             VTAUROW_R(:)        = 0.0             
           END IF
 
           IF (TRIM(ADJUSTL(RF_SCENARIO)) .EQ. '4XCO2_GHAN' .AND.
      +        NRF .EQ. 2) THEN
              AERIN(:,:,:) = 0.0
+
+! Stratospheric (volcanic) aerosols
+             SW_EXT_SA_R(:,:,:)  = 0.0
+             SW_SSA_SA_R(:,:,:)  = 0.0
+             SW_G_SA_R(:,:,:)    = 0.0
+             LW_ABS_SA_R(:,:,:)  = 0.0
+             
+             VTAUROW_R(:)        = 0.0
           END IF
          
       ITILERAD=1

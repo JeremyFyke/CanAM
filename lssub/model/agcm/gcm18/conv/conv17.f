@@ -12,6 +12,7 @@
      B                 CBMF,CQFXROW,CHFXROW,SCLF,SCDN,SLWC,
      C                 CVMCROW,DMCROW,SMCROW,DMCUROW,DMCDROW,CINHROW,
      D                 TTPM,TTPC,QTPM,QTPC,XTPM,XTPC,
+     +                 CSCBROL, CDCBROL, 
      E                 ILEV,ILEVM,LEV,ILG,IL1,IL2,
      F                 RGAS,GRAV,CPRES,DELT,ZTMST,JLAT,JLATPR,KOUNT,
      G                 ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
@@ -298,7 +299,8 @@ C
      E                                      CQFXROW,CHFXROW,
      F                                      WDDDROW,WDDBROW,
      G                                      WDDOROW,WDDSROW,
-     G                                      WDD4ROW,DEPBROL 
+     G                                      WDD4ROW,DEPBROL,
+     +                                      CSCBROL, CDCBROL
 C
 C***************************************************
 C     * INTERNAL WORK FIELDS:
@@ -733,6 +735,12 @@ C
           ENDIF
   340   CONTINUE
       ENDIF
+
+      DO K=1,LENGATH
+         IF ( MB(K).GT.0. ) THEN
+            CDCBROL(IDEEP(K))=1.0
+         ENDIF
+      END DO ! K
 C
 C     * TRACER INITIALIZATIONS.
 C
@@ -1080,7 +1088,7 @@ C
      3               IL1,IL2,MSG,MSGG,NTRAC,ITRAC,ISULF,NEQP,ITRPHS,
      4               NTRACA,INH3,IHNO3,IO3,ICO2,ISO2,ISO4,IHPO,ISSA,
      5               ISSC,IPAM,
-     6               PHSROW,CSCBROW,
+     6               PHSROW,CSCBROW,CSCBROL,
      7               BCSROW,TCSROW,SO4CROW,
      8               CVMCROW,SMCT,CQFXROW,CHFXROW,SCLF,XSRC,XSNK,
      9               SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,SAVERAD)

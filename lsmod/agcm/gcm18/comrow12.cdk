@@ -299,17 +299,14 @@ C
       COMMON /ROW/ BWGROL  (ILG)
       COMMON /ROW/ CBMFROL (ILG)
       COMMON /ROW/ CHFXROW (ILG)
-      COMMON /ROW/ CICTROL (ILG)
       COMMON /ROW/ CICTROW (ILG)
       COMMON /ROW/ CLBROL  (ILG)
       COMMON /ROW/ CLBROT (ILG,IM)
-      COMMON /ROW/ CLDTROL (ILG)
       COMMON /ROW/ CLDTROW (ILG)
       COMMON /ROW/ CLDOROL (ILG)
       COMMON /ROW/ CLDOROW (ILG)
       COMMON /ROW/ CLDAROL (ILG)
       COMMON /ROW/ CLDAROW (ILG)
-      COMMON /ROW/ CLWTROL (ILG)
       COMMON /ROW/ CLWTROW (ILG)
       COMMON /ROW/ CQFXROW (ILG)
       COMMON /ROW/ CSBROL  (ILG)
@@ -330,7 +327,6 @@ C
       COMMON /ROW/ FDLCROW (ILG)
       COMMON /ROW/ FDLCROL (ILG)
       COMMON /ROW/ FDLCROT (ILG,IM)
-      COMMON /ROW/ FDLROL  (ILG)
       COMMON /ROW/ FDLROT (ILG,IM)
       COMMON /ROW/ FDLROW  (ILG)
       COMMON /ROW/ FLAMROL (ILG)
@@ -339,7 +335,6 @@ C
       COMMON /ROW/ FLANROL (ILG)
       COMMON /ROW/ FLGCROW (ILG)
       COMMON /ROW/ FLGROW  (ILG)
-      COMMON /ROW/ FLGROL  (ILG)
       COMMON /ROW/ FLGROT (ILG,IM)
       COMMON /ROW/ FLKRROW (ILG)
       COMMON /ROW/ FLKUROW (ILG)
@@ -355,7 +350,6 @@ C
       COMMON /ROW/ FSFROL  (ILG)
       COMMON /ROW/ FSFROT (ILG,IM)
       COMMON /ROW/ FSGCROW (ILG)
-      COMMON /ROW/ FSGROL  (ILG)
       COMMON /ROW/ FSGIROL(ILG)
       COMMON /ROW/ FSGOROL(ILG)
       COMMON /ROW/ FSGROT (ILG,IM)
@@ -365,9 +359,7 @@ C
       COMMON /ROW/ FSLOROL (ILG)
       COMMON /ROW/ FSLOROW (ILG)
       COMMON /ROW/ FSOROW  (ILG)
-      COMMON /ROW/ FSOROL  (ILG)
       COMMON /ROW/ FSRROW  (ILG)
-      COMMON /ROW/ FSRROL  (ILG)
       COMMON /ROW/ FSRCROW (ILG)
       COMMON /ROW/ FSRCROL (ILG)
       COMMON /ROW/ FSSCROW (ILG)
@@ -398,8 +390,6 @@ C
       COMMON /ROW/ HSEAROL (ILG)
       COMMON /ROW/ OFSGROL (ILG)
       COMMON /ROW/ OLRROW  (ILG)
-      COMMON /ROW/ OLRROL  (ILG)
-      COMMON /ROW/ OLRCROL (ILG)
       COMMON /ROW/ OLRCROW (ILG)
       COMMON /ROW/ PARROL  (ILG)
       COMMON /ROW/ PARROT (ILG,IM)
@@ -449,19 +439,54 @@ C
       COMMON /ROW/ SWXVROW (ILG)
       COMMON /ROW/ TCVROW  (ILG)
       COMMON /ROW/ TFXROW  (ILG)
-      COMMON /ROW/ UFSROL  (ILG)
       COMMON /ROW/ UFSROW  (ILG)
+      COMMON /ROW/ UFSROL  (ILG)      
       COMMON /ROW/ UFSIROL(ILG)
       COMMON /ROW/ UFSOROL(ILG)
-      COMMON /ROW/ VFSROL  (ILG)
       COMMON /ROW/ VFSROW  (ILG)
+      COMMON /ROW/ VFSROL  (ILG)
       COMMON /ROW/ VFSIROL(ILG)
       COMMON /ROW/ VFSOROL(ILG)
       COMMON /ROW/ RKMROW (ILG,ILEV) ! Momentum eddy diffusivities
       COMMON /ROW/ RKHROW (ILG,ILEV) ! Temperature eddy diffusivities
       COMMON /ROW/ RKQROW (ILG,ILEV) ! Water vapour eddy diffusivities
 
-C
+C     INSTANTANEOUS VARIABLES FOR SAMPLING
+      
+      COMMON /ROW/ SWROL(ILG)      ! Wind speed
+      COMMON /ROW/ SRHROL(ILG)     ! Near-surface Relative Humidity
+      COMMON /ROW/ PCPROL(ILG)     ! Total precip
+      COMMON /ROW/ PCPNROL(ILG)    ! Snow precip
+      COMMON /ROW/ PCPCROL(ILG)    ! Convective precip
+      COMMON /ROW/ QFSIROL(ILG)    ! Evaporation including Sublimation and Transpiration
+      COMMON /ROW/ QFNROL(ILG)     ! Surface Snow and Ice Sublimation Flux
+      COMMON /ROW/ QFVFROL(ILG)    !
+      COMMON /ROW/ UFSINSTROL(ILG) ! Surface Downward Eastward Wind Stress
+      COMMON /ROW/ VFSINSTROL(ILG) ! Surface Downward Northward Wind Stress
+      COMMON /ROW/ HFLIROL(ILG)    ! Surface Upward Latent Heat Flux
+      COMMON /ROW/ HFSIROL(ILG)    ! Surface Upward Sensible Heat Flux
+      COMMON /ROW/ FDLROL(ILG)     ! Surface Downwelling Longwave Radiation
+      COMMON /ROW/ FLGROL(ILG)     ! Net Longwave Radiation (subtract from FDL to get upward flux)
+      COMMON /ROW/ FSSROL(ILG)     ! Surface Downwelling Shortwave Radiation
+      COMMON /ROW/ FSGROL(ILG)     ! Net Shortwave Radiation (subtract from FSS to get upward flux)
+      COMMON /ROW/ FSSCROL(ILG)    ! Surface Downwelling Clear-Sky Shortwave Radiation
+      COMMON /ROW/ FSGCROL(ILG)    ! Surface Upwelling Clear-Sky Shortwave Radiation (subtract from FSSC to get upward flux)
+      COMMON /ROW/ FDLCROL (ILG)   ! Surface Downwelling Clear-Sky Longwave Radiation
+      COMMON /ROW/ FSOROL  (ILG)   ! TOA Incident Shortwave Radiation
+      COMMON /ROW/ FSRROL  (ILG)   ! Top-of-Atmosphere Outgoing Shortwave Radiation
+      COMMON /ROW/ OLRROL  (ILG)   ! TOA Outgoing Longwave Radiation
+      COMMON /ROW/ OLRCROL (ILG)   ! TOA Outgoing Clear-Sky Longwave Radiation
+      COMMON /ROW/ FSRCROL (ILG)   ! TOA Outgoing Clear-Sky Shortwave Radiation
+      COMMON /ROW/ PWATIROL(ILG)   ! Water Vapor Path
+      COMMON /ROW/ CLDTROL (ILG)   ! Total Cloud Cover Percentage
+      COMMON /ROW/ CLWTROL (ILG)   ! Condensed Water Path (liquid)
+      COMMON /ROW/ CICTROL(ILG)    ! Condensed Water Path (ice)
+      COMMON /ROW/ BALTROL(ILG)    ! Net Downward Radiative Flux at Top of Model      
+      COMMON /ROW/ PMSLIROL(ILG)   ! Sea Level Pressure
+      COMMON /ROW/ CDCBROL(ILG)    ! Fraction of Time Convection Occurs in Cell
+      COMMON /ROW/ CSCBROL(ILG)    ! Fraction of Time Shallow Convection Occurs
+      COMMON /ROW/ GTROL(ILG)      ! Surface Temperature
+C     
 C     * 3-HOUR SAVE FIELDS.
 C
       COMMON /ROW/ CLDT3HROW(ILG)
@@ -487,7 +512,8 @@ C
       COMMON /ROW/ ST3HROW  (ILG) 
       COMMON /ROW/ SU3HROW  (ILG)
       COMMON /ROW/ SV3HROW  (ILG)
-C
+
+C     
 C     * OTHERS.
 C
       COMMON /ROW/ ISEEDROW(ILG,4)

@@ -1846,6 +1846,7 @@ C
      D           CBMFROL,CQFXROW,CHFXROW,SCLFROW,SCDNROW,SLWCROW,
      E           CVMCROW,DMCROW,SMCROW,DMCUROW,DMCDROW,CINHROW,
      F           TPROW,TCROW,QPROW,QCROW,XPROW,XCROW,
+     +           CSCBROL, CDCBROL, 
      G           ILEV,ILEV-1,LEV,ILG,IL1,IL2,
      H           RGAS,GRAV,CPRES,DELT,DTADV,JLAT,JLATPR,KOUNT,
      I           ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
@@ -1962,7 +1963,12 @@ C
           PCPC3HROW(I) = PCPC3HROW(I) + RAINDC(I)*SAVE3HR        
           PCPL3HROW(I) = PCPL3HROW(I) + RAINLS(I)*SAVE3HR        
           PCPS3HROW(I) = PCPS3HROW(I) + RAINSC(I)*SAVE3HR        
-C
+          
+C         * SAMPLE THE PRECIPITATION
+          
+          PCPROL(I)  = PREROW(I)
+          PCPCROL(I) = RAINDC(I)
+C     
 C         * SURFACE WIND SPEED WITH GUSTINESS FACTOR (NOW ONLY
 C         * DONE ONCE AND USED ELSEWHERE CONSISTENTLY).
 C
@@ -2782,7 +2788,7 @@ C
         FSSFACT    = MAX((FSVROL(IL)+FSIROL(IL)), ZERO)
         FSSROW(IL) = FSSROW(IL) + FSSFACT * SAVERAD
         FDLROW(IL) = FDLROW(IL) + FDLROL(IL) * SAVERAD
-        FLGROW(IL)  = FLGROW(IL)  + FLGROL(IL)  * SAVERAD
+        FLGROW(IL) = FLGROW(IL)  + FLGROL(IL)  * SAVERAD
         CLDTROW(IL)= CLDTROW(IL) + CLDTROL(IL) * SAVERAD
         CLDOROW(IL)= CLDOROW(IL) + CLDOROL(IL) * SAVERAD
         CLWTROW(IL)= CLWTROW(IL) + CLWTROL(IL) * SAVERAD
@@ -2797,7 +2803,7 @@ C
         FLGCROW(IL)= FLGCROW(IL) + CLBROL(IL) * SAVERAD
         FSSCROW(IL)= FSSCROW(IL) + (MAX(CSDF, ZERO))       * SAVERAD
         FSDCROW(IL)= FSDCROW(IL) + (MAX(CSDROL(IL), ZERO)) * SAVERAD
-        FDLCROW(IL) = FDLCROW(IL) + FDLCROL(IL) * SAVERAD
+        FDLCROW(IL)= FDLCROW(IL) + FDLCROL(IL) * SAVERAD
 C
         CLDT3HROW(IL)=CLDT3HROW(IL) + CLDTROL(IL)*SAVE3HR
         FDL3HROW (IL)=FDL3HROW (IL) + FDLROL (IL)*SAVE3HR
@@ -2808,6 +2814,13 @@ C
         FSD3HROW (IL)=FSD3HROW (IL) + (MAX(FSDROL(IL), ZERO))* SAVE3HR
         FSG3HROW (IL)=FSG3HROW (IL) + FSGFACT    *SAVE3HR
         FSGC3HROW(IL)=FSGC3HROW(IL) + FSGCFACT   *SAVE3HR
+
+        FSSROL (IL)    = FSSFACT
+        FSSCROL(IL)    = MAX(CSDF, ZERO)
+        FSGCROL(IL)    = FSGCFACT
+
+        BALTROL(IL)    = MAX(FSOROL(IL)-FSRROL(IL)-OLRROL(IL), ZERO)
+        
       ENDDO
 
 #if defined(rad_flux_profs)
@@ -3186,6 +3199,7 @@ C====================================================================
      I              QFSLROL,QFSOROL,
      J              ROFROL, ROFROW, ROFOROL,ROFOROW,
      K              SLIMROL,SLIMRsh,SLIMRlh,
+     +              QFNROL, QFVFROL,
      L              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
      M              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      N               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
@@ -3193,7 +3207,7 @@ C====================================================================
      P              WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
      Q              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
      R              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
-     S              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,  
+     S              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,
      T              FCANROT,ALVCROT,ALICROT,LNZ0ROT,LAMXROT,LAMNROT,
      U              CMASROT,ROOTROT,SANDROT,CLAYROT,ORGMROT,
      V              DLZWROT,PORGROT, THRROT, THMROT,  BIROT,PSISROT,
@@ -3206,7 +3220,7 @@ C====================================================================
      +               FCANROW,LNZ0ROW,
      +                TSROW,QSROW,  ZREF,ZREF,
      +               PREROW,   RAIN,   SNOW,DPTHROT, DRNROT,
-     +              TBASROT,  FNROW,PCPNROW, SMLT,
+     +              TBASROT,  FNROW,PCPNROW, PCPNROL, SMLT,
      +               FSFROL, FDLROL, FSDROL, FSVROL, FSIROL,
      +               CSDROL, CSFROL, FSGROL, FLGROL,
      +               FSFROT, FDLROT, FSDROT, FSVROT, FSIROT,
@@ -3290,9 +3304,6 @@ C
         RAINSROL(IL)=RAINSROL(IL)+RAIN   (IL)*SAVEBEG
         SNOWSROL(IL)=SNOWSROL(IL)+SNOW   (IL)*SAVEBEG
 C
-        HFS3HROW (IL)=HFS3HROW (IL)+HFSROL (IL)*SAVE3HR
-        HFL3HROW (IL)=HFL3HROW (IL)+HFLROL (IL)*SAVE3HR
-C
         SWMOD=(SFCUROW(IL)**2+SFCVROW(IL)**2)**0.5
         IF(GMT.EQ.0. .OR. KOUNT.EQ.0) THEN
           SRHNROW (IL)=SFCHROW(IL)
@@ -3328,12 +3339,27 @@ C
         ZSOI(IL)=MERGE(1., 0., PREROW(IL).GT.0.)
         ZFOR(IL)=FCANROW(IL,1)+FCANROW(IL,2)
 C
+        HFS3HROW (IL)=HFS3HROW (IL)+HFSROL (IL)*SAVE3HR
+        HFL3HROW (IL)=HFL3HROW (IL)+HFLROL (IL)*SAVE3HR
+
         WGL3HROW(IL)=WGLROW(IL,1)
         WGF3HROW(IL)=WGFROW(IL,1)
         SQ3HROW(IL)=SFCQROW(IL)
         ST3HROW(IL)=SFCTROW(IL)
         SU3HROW(IL)=SFCUROW(IL)
         SV3HROW(IL)=SFCVROW(IL)
+
+        SWROL(IL)   = SWMOD
+        SRHROL(IL)  = SFCHROW(IL)
+
+        QFSIROL(IL)  = QFSROL(IL)
+        HFLIROW (IL) = HFLROL(IL)
+        HFSIROW (IL) = HFSROL(IL)
+        PMSLIROL(IL) = PMSL(IL)
+        GTROL(IL)    = GTROW(IL)
+        
+C     * SAMPLE THE PRECIPITATION (for CF3hr data request)
+        QFS3HIROW(IL) = QFSROL(IL)
   400 CONTINUE
       DO M  = 1, IM
       DO IL = IL1, IL2
@@ -3464,7 +3490,8 @@ C
       CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
      1             UTG,        VTG,       
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
-     3             UFSROL,     VFSROL,    UFSROW,   VFSROW,   
+     3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
+     +             UFSINSTROL, VFSINSTROL,  
      4             ALMXROW,    ALMCROW,   PBLTROW, 
      5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
 C
@@ -3498,6 +3525,11 @@ C
         ENDDO
       ENDIF
 C
+      DO IL = IL1, IL2
+         UFS3HIROW(IL) = UFSROL(IL)
+         VFS3HIROW(IL) = VFSROL(IL)
+      END DO ! IL
+
 #if defined (xtrals)
 C     * ACCUMULATE CONDENSATION AND DEPOSITION FROM MIXING
 C     * INTO DIAGNOSTIC OUTPUT ARRAYS.
@@ -3666,10 +3698,11 @@ C=======================================================================
 C     * ACCUMULATE DIAGNOSTIC OUTPUT FIELDS.
 
       DO 955 IL=IL1,IL2
-          PWATROW(IL) = PWATROW(IL) + PWATROL(IL) * SAVERAD
-          PWATROM(IL) = PWATROM(IL) + PWATROL(IL) * SAVEMON
-          PSAROW (IL) = PSAROW (IL) + 0.01 * PRESSG (IL) * SAVERAD
-  955 CONTINUE
+          PWATROW(IL)  = PWATROW(IL) + PWATROL(IL) * SAVERAD
+          PWATROM(IL)  = PWATROM(IL) + PWATROL(IL) * SAVEMON
+          PSAROW (IL)  = PSAROW (IL) + 0.01 * PRESSG (IL) * SAVERAD
+          PWATIROL(IL) = PWATROL(IL)
+ 955   CONTINUE
 C====================================================================
 C     * ACCUMULATE THE LOWEST MODEL LEVEL ("SURFACE") TRACER FIELD.
 C

@@ -298,17 +298,14 @@ C
       COMMON /PAK/ CBMFPAL(IP0J)
       COMMON /PAK/ CHFXPAK(IP0J)
       COMMON /PAK/ CICTPAK(IP0J)
-      COMMON /PAK/ CICTPAL(IP0J)
       COMMON /PAK/ CLBPAL (IP0J)
       COMMON /PAK/ CLBPAT (IP0J,IM)
       COMMON /PAK/ CLDTPAK(IP0J)
-      COMMON /PAK/ CLDTPAL(IP0J)
       COMMON /PAK/ CLDOPAK(IP0J)
       COMMON /PAK/ CLDOPAL(IP0J)
       COMMON /PAK/ CLDAPAK(IP0J)
       COMMON /PAK/ CLDAPAL(IP0J)
       COMMON /PAK/ CLWTPAK(IP0J)
-      COMMON /PAK/ CLWTPAL(IP0J)
       COMMON /PAK/ CQFXPAK(IP0J)
       COMMON /PAK/ CSBPAL (IP0J)
       COMMON /PAK/ CSBPAT (IP0J,IM)
@@ -329,10 +326,8 @@ C
       COMMON /PAK/ EMISPAT(IP0J,IM)
       COMMON /PAK/ ENVPAK (IP0J)
       COMMON /PAK/ FDLPAK (IP0J)
-      COMMON /PAK/ FDLPAL (IP0J)
       COMMON /PAK/ FDLPAT (IP0J,IM)
       COMMON /PAK/ FDLCPAK(IP0J)
-      COMMON /PAK/ FDLCPAL(IP0J)
       COMMON /PAK/ FDLCPAT(IP0J,IM)
       COMMON /PAK/ FLAMPAK(IP0J)
       COMMON /PAK/ FLAMPAL(IP0J)
@@ -340,7 +335,6 @@ C
       COMMON /PAK/ FLANPAL(IP0J)
       COMMON /PAK/ FLGCPAK(IP0J)
       COMMON /PAK/ FLGPAK (IP0J)
-      COMMON /PAK/ FLGPAL (IP0J)
       COMMON /PAK/ FLGPAT (IP0J,IM)
       COMMON /PAK/ FLKRPAK(IP0J)
       COMMON /PAK/ FLKUPAK(IP0J)
@@ -357,7 +351,6 @@ C
       COMMON /PAK/ FSFPAT (IP0J,IM)
       COMMON /PAK/ FSGCPAK(IP0J)
       COMMON /PAK/ FSGPAK (IP0J)
-      COMMON /PAK/ FSGPAL (IP0J)
       COMMON /PAK/ FSGIPAL(IP0J)
       COMMON /PAK/ FSGOPAL(IP0J)
       COMMON /PAK/ FSGPAT (IP0J,IM)
@@ -366,11 +359,8 @@ C
       COMMON /PAK/ FSLOPAK(IP0J)
       COMMON /PAK/ FSLOPAL(IP0J)
       COMMON /PAK/ FSOPAK (IP0J)
-      COMMON /PAK/ FSOPAL (IP0J)
       COMMON /PAK/ FSRCPAK(IP0J)
-      COMMON /PAK/ FSRCPAL(IP0J)
       COMMON /PAK/ FSRPAK (IP0J)
-      COMMON /PAK/ FSRPAL (IP0J)
       COMMON /PAK/ FSSCPAK(IP0J)
       COMMON /PAK/ FSSPAK (IP0J)
       COMMON /PAK/ FSVPAK (IP0J)
@@ -401,9 +391,7 @@ C
       COMMON /PAK/ JLPAK  (IP0J)
       COMMON /PAK/ OFSGPAL(IP0J)
       COMMON /PAK/ OLRPAK (IP0J)
-      COMMON /PAK/ OLRPAL (IP0J)
       COMMON /PAK/ OLRCPAK(IP0J)
-      COMMON /PAK/ OLRCPAL(IP0J)
       COMMON /PAK/ PARPAL (IP0J)
       COMMON /PAK/ PARPAT (IP0J,IM)
       COMMON /PAK/ PBLHPAK(IP0J)
@@ -492,6 +480,45 @@ C
       COMMON /PAK/ ST3HPAK  (IP0J) 
       COMMON /PAK/ SU3HPAK  (IP0J)
       COMMON /PAK/ SV3HPAK  (IP0J)
+
+C     
+C     * INSTANTANEOUS VARIABLES FOR SAMPLING
+C
+
+      COMMON /PAK/ SWPAL(IP0J)       ! Wind speed
+      COMMON /PAK/ SRHPAL(IP0J)      ! Near-surface Relative Humidity
+      COMMON /PAK/ PCPPAL(IP0J)      ! Total precip
+      COMMON /PAK/ PCPNPAL(IP0J)     ! Snow precip
+      COMMON /PAK/ PCPCPAL(IP0J)     ! Convective precip
+      COMMON /PAK/ QFSIPAL(IP0J)     ! Evaporation including Sublimation and Transpiration
+      COMMON /PAK/ QFNPAL(IP0J)      ! Surface Snow and Ice Sublimation Flux
+      COMMON /PAK/ QFVFPAL(IP0J)     !
+      COMMON /PAK/ UFSINSTPAL(IP0J)  ! Surface Downward Eastward Wind Stress
+      COMMON /PAK/ VFSINSTPAL(IP0J)  ! Surface Downward Northward Wind Stress
+      COMMON /PAK/ HFLIPAL(IP0J)     ! Surface Upward Latent Heat Flux
+      COMMON /PAK/ HFSIPAL(IP0J)     ! Surface Upward Sensible Heat Flux
+      COMMON /PAK/ FDLPAL(IP0J)      ! Surface Downwelling Longwave Radiation
+      COMMON /PAK/ FLGPAL(IP0J)      ! Net Longwave Radiation (subtract from FDL to get upward flux)
+      COMMON /PAK/ FSSPAL(IP0J)      ! Surface Downwelling Shortwave Radiation
+      COMMON /PAK/ FSGPAL(IP0J)      ! Net Shortwave Radiation (subtract from FSS to get upward flux)
+      COMMON /PAK/ FSSCPAL(IP0J)     ! Surface Downwelling Clear-Sky Shortwave Radiation
+      COMMON /PAK/ FSGCPAL(IP0J)     ! Surface Upwelling Clear-Sky Shortwave Radiation (subtract from FSSC to get upward flux)
+      COMMON /PAK/ FDLCPAL (IP0J)    ! Surface Downwelling Clear-Sky Longwave Radiation
+      COMMON /PAK/ FSOPAL  (IP0J)    ! TOA Incident Shortwave Radiation
+      COMMON /PAK/ FSRPAL  (IP0J)    ! Top-of-Atmosphere Outgoing Shortwave Radiation
+      COMMON /PAK/ OLRPAL  (IP0J)    ! TOA Outgoing Longwave Radiation
+      COMMON /PAK/ OLRCPAL (IP0J)    ! TOA Outgoing Clear-Sky Longwave Radiation
+      COMMON /PAK/ FSRCPAL (IP0J)    ! TOA Outgoing Clear-Sky Shortwave Radiation
+      COMMON /PAK/ PWATIPAL(IP0J)    ! Water Vapor Path
+      COMMON /PAK/ CLDTPAL (IP0J)    ! Total Cloud Cover Percentage
+      COMMON /PAK/ CLWTPAL (IP0J)    ! Condensed Water Path (liquid)
+      COMMON /PAK/ CICTPAL(IP0J)     ! Condensed Water Path (ice)
+      COMMON /PAK/ BALTPAL(IP0J)     ! Net Downward Radiative Flux at Top of Model      
+      COMMON /PAK/ PMSLIPAL(IP0J)    ! Sea Level Pressure
+      COMMON /PAK/ CDCBPAL(IP0J)     ! Fraction of Time Convection Occurs in Cell
+      COMMON /PAK/ CSCBPAL(IP0J)     ! Fraction of Time Shallow Convection Occurs      
+      COMMON /PAK/ GTPAL(IP0J)       ! Surface Temperature
+      
 C
 C     * OTHERS.
 C

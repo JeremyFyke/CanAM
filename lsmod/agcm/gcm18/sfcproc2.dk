@@ -34,6 +34,7 @@
      J              QFSLROL,QFSOROL,
      K              ROFROL, ROFROW, ROFOROL,ROFOROW,
      L              SLIMROL,SLIMRsh,SLIMRlh,
+     +              QFNROL, QFVFROL,
      M              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
      N              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      O               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
@@ -54,7 +55,7 @@
      +               FCANROW,LNZ0ROW,
      +              TAROW,  QAROW,   ZRFMROW,ZRFHROW,
      +               PREROW, RPREROW, SPREROW, SDEPROT, DRNROT,
-     +              TBASROT,  FNROW,PCPNROW,SMLTROL,
+     +              TBASROT,  FNROW,PCPNROW, PCPNROL, SMLTROL,
      +               FSFROL, FDLROL, FSDROL, FSVROL, FSIROL,
      +               CSDROL, CSFROL, FSGROL, FLGROL,
      +               FSFROT, FDLROT, FSDROT, FSVROT, FSIROT,
@@ -517,6 +518,9 @@ C
      2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      3     QFSLROL,QFSOROL,
      4     SLIMROL,SLIMRsh,SLIMRlh
+
+      REAL, DIMENSION(ILG) ::
+     1     QFNROL, QFVFROL
 C
 C     * LOCAL GATHERED ARRAYS.
 C
@@ -675,7 +679,7 @@ C
       REAL, DIMENSION(ILG,ICANP1)  :: FCANROW, LNZ0ROW
       
       REAL, DIMENSION(ILG) :: 
-     1      PCPNROW, FVGROW, FVNROW, SKYGROW, SKYNROW,
+     1      PCPNROW, PCPNROL, FVGROW, FVNROW, SKYGROW, SKYNROW,
      2      BSFRAC, SMFRAC, GTROWL, SNOROWL, FNROL,
      3      VMODSO, VMODSBS,GTROWBS,USTARBS,CDML,CDMNL
 C
@@ -1177,7 +1181,8 @@ C     * rate from CLASSI.
 C
       DO I=IL1,IL2
         PCPNROW(I)  = PCPNROW(I)   + SPCPROW(I)*RHSIROW(I) * SAVERAD
-        PCPN3HROW(I)= PCPN3HROW(I) + SPCPROW(I)*RHSIROW(I) * SAVE3HR 
+        PCPN3HROW(I)= PCPN3HROW(I) + SPCPROW(I)*RHSIROW(I) * SAVE3HR
+        PCPNROL(I)  = SPCPROW(I)*RHSIROW(I)
       ENDDO
 #if defined isnoalb
       ISNOALB = 1 ! Use new snow albedo parameterization
@@ -1473,6 +1478,8 @@ C
       HMFGGAT=0. ; HFCGGAT=0. ; QFVGGAT=0.  
 
       ITCTGAT=0. ;
+
+      QFNROL=0.0 ; QFVFROL=0.0
 #if defined (agcm_ctem)
 C
 C        * ZERO OUT INTERNAL WORK FIELDS FOR MAIN CTEM SUBROUTINE.
@@ -2486,6 +2493,9 @@ C
 C
            ROF3HROL(ILMOS(K))=ROF3HROL(ILMOS(K))+
      1                        ROFGAT (K)*FAREA*SAVE3HR
+
+           QFNROL (ILMOS(K))=QFNROL (ILMOS(K))+QFNGAT (K)*FAREA
+           QFVFROL(ILMOS(K))=QFVFROL(ILMOS(K))+QFVFGAT(K)*FAREA
          ENDDO
 C
 C        * Calculate WGL/WGF and invariant IGND fields.

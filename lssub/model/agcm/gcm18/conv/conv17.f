@@ -426,7 +426,9 @@ C
           PCPDH  (IL) = PRESSG(IL)*DEPTH                                   
           TCV    (IL) = FLOAT(ILEV)                                       
           CQFXROW(IL) = 0.                                               
-          CHFXROW(IL) = 0.                                            
+          CHFXROW(IL) = 0.
+          CDCBROL(IL) = 0.0
+          CSCBROL(IL) = 0.0
    50 CONTINUE                                                             
 C
       IF(ITRAC.NE.0)        THEN

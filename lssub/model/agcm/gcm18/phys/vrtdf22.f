@@ -248,7 +248,7 @@ C
       REAL   UFSOROL(ILG),       VFSOROL(ILG)
 
       REAL   UFSROL (ILG),       VFSROL (ILG)                  
-      REAL   UFSINSTROL (ILG),   VFSINSTROL (ILG)
+      REAL   UFSINST (ILG),      VFSINST (ILG)
       REAL   UFS    (ILG),       VFS    (ILG)
       REAL   PBLT   (ILG)
 

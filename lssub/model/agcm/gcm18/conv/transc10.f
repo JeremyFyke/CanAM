@@ -714,7 +714,7 @@ C
  740   CONTINUE
       ENDIF
 
-      DO 750 IL=1,ILGG
+      DO IL=1,ILGG
          IF ( ISKIP(IL).EQ.0 ) THEN
             CSCBROL(ISHALL(IL))=1.0
          END IF

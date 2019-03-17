@@ -3353,13 +3353,13 @@ C
         SRHROL(IL)  = SFCHROW(IL)
 
         QFSIROL(IL)  = QFSROL(IL)
-        HFLIROW (IL) = HFLROL(IL)
-        HFSIROW (IL) = HFSROL(IL)
+        HFLIROL (IL) = HFLROL(IL)
+        HFSIROL (IL) = HFSROL(IL)
         PMSLIROL(IL) = PMSL(IL)
         GTROL(IL)    = GTROW(IL)
         
 C     * SAMPLE THE PRECIPITATION (for CF3hr data request)
-        QFS3HIROW(IL) = QFSROL(IL)
+        QFSIROL(IL) = QFSROL(IL)
   400 CONTINUE
       DO M  = 1, IM
       DO IL = IL1, IL2
@@ -3525,11 +3525,6 @@ C
         ENDDO
       ENDIF
 C
-      DO IL = IL1, IL2
-         UFS3HIROW(IL) = UFSROL(IL)
-         VFS3HIROW(IL) = VFSROL(IL)
-      END DO ! IL
-
 #if defined (xtrals)
 C     * ACCUMULATE CONDENSATION AND DEPOSITION FROM MIXING
 C     * INTO DIAGNOSTIC OUTPUT ARRAYS.

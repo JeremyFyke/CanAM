@@ -482,10 +482,6 @@ C
       COMMON /PAK/ SU3HPAK  (IP0J)
       COMMON /PAK/ SV3HPAK  (IP0J)
 
-      COMMON /PAK/ CFGP3HPAK (IP0J) ! GPP
-      COMMON /PAK/ CFRV3HPAK (IP0J) ! RA
-      COMMON /PAK/ CFRH3HPAK (IP0J) ! RH
-      COMMON /PAK/ CFRD3HPAK (IP0J) ! RH
       COMMON /PAK/ OLR3HPAK  (IP0J) ! All-sky outgoing thermal TOA
       COMMON /PAK/ FSR3HPAK  (IP0J) ! All-sky outgoing solar TOA
       COMMON /PAK/ OLRC3HPAK (IP0J) ! Clear-sky outgoing thermal TOA
@@ -978,6 +974,14 @@ C     Additional CTEM related CMIP6 output
       COMMON /PAK/ C4PFPAK(IP0J)   ! c4PftFrac
       COMMON /PAK/ CLNDPAK(IP0J)   ! cLand
 
+C
+C 3-hourly output
+C     
+      COMMON /PAK/ CFGP3HPAK (IP0J) ! GPP
+      COMMON /PAK/ CFRV3HPAK (IP0J) ! RA
+      COMMON /PAK/ CFRH3HPAK (IP0J) ! RH
+      COMMON /PAK/ CFRD3HPAK (IP0J) ! RH
+      
 #endif
 #if defined explvol
       COMMON /PAK/ VTAUPAK(IP0J)

@@ -516,10 +516,6 @@ C
       COMMON /ROW/ SU3HROW  (ILG) 
       COMMON /ROW/ SV3HROW  (ILG) 
 
-      COMMON /ROW/ CFGP3HROW (ILG) ! GPP
-      COMMON /ROW/ CFRV3HROW (ILG) ! RA
-      COMMON /ROW/ CFRH3HROW (ILG) ! RH
-      COMMON /ROW/ CFRD3HROW (ILG) ! RH
       COMMON /ROW/ OLR3HROW  (ILG) ! All-sky outgoing thermal TOA
       COMMON /ROW/ FSR3HROW  (ILG) ! All-sky outgoing solar TOA
       COMMON /ROW/ OLRC3HROW (ILG) ! Clear-sky outgoing thermal TOA
@@ -968,6 +964,14 @@ C     Additional CTEM related CMIP6 output
       COMMON /ROW/ C3PFROW(ILG)   ! c3PftFrac
       COMMON /ROW/ C4PFROW(ILG)   ! c4PftFrac
       COMMON /ROW/ CLNDROW(ILG)   ! cLand
+
+C
+C 3-hourly output
+C
+      COMMON /ROW/ CFGP3HROW (ILG) ! GPP
+      COMMON /ROW/ CFRV3HROW (ILG) ! RA
+      COMMON /ROW/ CFRH3HROW (ILG) ! RH
+      COMMON /ROW/ CFRD3HROW (ILG) ! RH
 
 #endif
 C

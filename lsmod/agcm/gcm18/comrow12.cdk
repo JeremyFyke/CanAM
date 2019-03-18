@@ -529,9 +529,6 @@ C
       COMMON /ROW/ CLWT3HROW (ILG) ! Vertically integrated non-precipitating liquid water
       COMMON /ROW/ CICT3HROW (ILG) ! Vertically integrated non-precipitating ice water
       COMMON /ROW/ PMSL3HROW (ILG) ! Sea-level pressure
-      COMMON /ROW/ ST3HROW   (ILG) ! Near surface temperature
-      COMMON /ROW/ SU3HROW   (ILG) ! Near surface east wind
-      COMMON /ROW/ SV3HROW   (ILG) ! Near surface north wind      
 
 C     
 C     * OTHERS.

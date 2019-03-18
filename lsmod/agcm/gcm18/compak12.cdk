@@ -495,9 +495,6 @@ C
       COMMON /PAK/ CLWT3HPAK (IP0J) ! Vertically integrated non-precipitating liquid water
       COMMON /PAK/ CICT3HPAK (IP0J) ! Vertically integrated non-precipitating ice water
       COMMON /PAK/ PMSL3HPAK (IP0J) ! Sea-level pressure
-      COMMON /PAK/ ST3HPAK   (IP0J) ! Near surface temperature
-      COMMON /PAK/ SU3HPAK   (IP0J) ! Near surface east wind
-      COMMON /PAK/ SV3HPAK   (IP0J) ! Near surface north wind
       
 C     
 C     * INSTANTANEOUS VARIABLES FOR SAMPLING

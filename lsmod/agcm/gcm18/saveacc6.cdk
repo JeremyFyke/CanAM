@@ -228,10 +228,7 @@ C     previous code.
      1                NC4TO8("CICT"),1,GLL,WRKS)
          CALL PUTGGB3(PMSL3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8("PMSL"),1,GLL,WRKS)
-         CALL PUTGGB3(CLWT3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
-     1                NC4TO8("CLWT"),1,GLL,WRKS)
          
-
          DO M=1,IM
            CALL PUTGGB3(GTPAT  (1,M),LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                  NC4TO8(" GTT"),M,GLL,WRKS)

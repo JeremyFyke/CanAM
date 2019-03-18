@@ -1,5 +1,6 @@
 %COMDECK ZEROACC4 
 C
+C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 3/2018  - J. Cole       Add radiative flux profiles
 C     *                             Remove ASNF,CSNF,ALNF,CLNF
@@ -211,7 +212,24 @@ C
       CALL PKZEROS2( FSG3HPAK,IJPAK,   1)
       CALL PKZEROS2(FSGC3HPAK,IJPAK,   1)
 
-C
+      CALL PKZEROS2(CFGP3HPAK,IJPAK,   1)
+      CALL PKZEROS2(CFRV3HPAK,IJPAK,   1)
+      CALL PKZEROS2(CFRH3HPAK,IJPAK,   1)
+      CALL PKZEROS2(CFRD3HPAK,IJPAK,   1)
+      CALL PKZEROS2(OLR3HPAK,IJPAK,    1)
+      CALL PKZEROS2(FSR3HPAK,IJPAK,    1)
+      CALL PKZEROS2(OLRC3HPAK,IJPAK,   1)
+      CALL PKZEROS2(FSRC3HPAK,IJPAK,   1)
+      CALL PKZEROS2(FSO3HPAK,IJPAK,    1)
+      CALL PKZEROS2(PWAT3HPAK,IJPAK,   1)
+      CALL PKZEROS2(CLWT3HPAK,IJPAK,   1)
+      CALL PKZEROS2(CICT3HPAK,IJPAK,   1)
+      CALL PKZEROS2(PMSL3HPAK,IJPAK,   1)
+      CALL PKZEROS2(ST3HPAK,IJPAK,     1)
+      CALL PKZEROS2(SU3HPAK,IJPAK,     1)
+      CALL PKZEROS2(SV3HPAK,IJPAK,     1)
+      
+C     
 #if defined (cslm)
       FLGLPAK=0.
       FNLPAK =0.

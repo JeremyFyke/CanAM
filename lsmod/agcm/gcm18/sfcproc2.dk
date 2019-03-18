@@ -102,6 +102,7 @@
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             WETFROW,  WETSROW,  LGHTROW,
+     +             CFGP3HROW, CFRV3HROW, CFRH3HROW, CFRD3HROW,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
 C
 C    following are CMIP6 CTEM related land cover output variables
@@ -781,6 +782,9 @@ C
      9     CH4HROW(ILG),      CH4NROW(ILG),      WFRAROW(ILG),
      A     CW1DROW(ILG),      CW2DROW(ILG),      FCOLROW(ILG)
 C
+      REAL CFGP3HROW(ILG),    CFRV3HROW(ILG),    CFRH3HROW(ILG),
+     +     CFRD3HROW(ILG)
+      
       REAL CURFROW(ILG,ICTEM)
 C
       REAL BRFRROW(ILG),   ! baresoilFrac
@@ -2112,6 +2116,18 @@ C          ADDITIONAL CTEM RELATED CMIP6 OUTPUT
 C
            CLNDROW(ILMOS(K))=CLNDROW(ILMOS(K)) !cLand
      1                      +(CVEGGAT(K)+CDEBGAT(K)+CHUMGAT(K))*FAREA
+
+C
+C     3-hourly output
+C
+           CFGP3HROW(ILMOS(K))=CFGP3HROW(ILMOS(K))
+     1                        +CFGPGAT(K)*FAREA*SAVE3HR
+           CFRV3HROW(ILMOS(K))=CFRV3HROW(ILMOS(K))
+     1                        +CFRVGAT(K)*FAREA*SAVE3HR
+           CFRH3HROW(ILMOS(K))=CFRH3HROW(ILMOS(K))
+     1                        +CFRHGAT(K)*FAREA*SAVE3HR
+           CFRD3HROW(ILMOS(K))=CFRD3HROW(ILMOS(K))
+     1                        +CFRDGAT(K)*FAREA*SAVE3HR
 
         ENDDO
 C

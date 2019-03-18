@@ -1,4 +1,5 @@
 %COMDECK COMPAK12 
+C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
@@ -481,6 +482,23 @@ C
       COMMON /PAK/ SU3HPAK  (IP0J)
       COMMON /PAK/ SV3HPAK  (IP0J)
 
+      COMMON /PAK/ CFGP3HPAK (IP0J) ! GPP
+      COMMON /PAK/ CFRV3HPAK (IP0J) ! RA
+      COMMON /PAK/ CFRH3HPAK (IP0J) ! RH
+      COMMON /PAK/ CFRD3HPAK (IP0J) ! RH
+      COMMON /PAK/ OLR3HPAK  (IP0J) ! All-sky outgoing thermal TOA
+      COMMON /PAK/ FSR3HPAK  (IP0J) ! All-sky outgoing solar TOA
+      COMMON /PAK/ OLRC3HPAK (IP0J) ! Clear-sky outgoing thermal TOA
+      COMMON /PAK/ FSRC3HPAK (IP0J) ! Clear-sky outgoing solar TOA
+      COMMON /PAK/ FSO3HPAK  (IP0J) ! Incident solar at TOA
+      COMMON /PAK/ PWAT3HPAK (IP0J) ! Precipitable water
+      COMMON /PAK/ CLWT3HPAK (IP0J) ! Vertically integrated non-precipitating liquid water
+      COMMON /PAK/ CICT3HPAK (IP0J) ! Vertically integrated non-precipitating ice water
+      COMMON /PAK/ PMSL3HPAK (IP0J) ! Sea-level pressure
+      COMMON /PAK/ ST3HPAK   (IP0J) ! Near surface temperature
+      COMMON /PAK/ SU3HPAK   (IP0J) ! Near surface east wind
+      COMMON /PAK/ SV3HPAK   (IP0J) ! Near surface north wind
+      
 C     
 C     * INSTANTANEOUS VARIABLES FOR SAMPLING
 C
@@ -518,7 +536,10 @@ C
       COMMON /PAK/ CDCBPAL(IP0J)     ! Fraction of Time Convection Occurs in Cell
       COMMON /PAK/ CSCBPAL(IP0J)     ! Fraction of Time Shallow Convection Occurs      
       COMMON /PAK/ GTPAL(IP0J)       ! Surface Temperature
-      
+
+      COMMON /PAK/ STPAL(IP0J)       ! Near surface temperature
+      COMMON /PAK/ SUPAL(IP0J)       ! Near surface east wind
+      COMMON /PAK/ SVPAL(IP0J)       ! Near surface north wind
 C
 C     * OTHERS.
 C

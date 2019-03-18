@@ -2815,6 +2815,16 @@ C
         FSG3HROW (IL)=FSG3HROW (IL) + FSGFACT    *SAVE3HR
         FSGC3HROW(IL)=FSGC3HROW(IL) + FSGCFACT   *SAVE3HR
 
+        OLR3HROW(IL)  = OLR3HROW (IL)  + OLRROL(IL)*SAVE3HR
+        FSR3HROW(IL)  = FSR3HROW (IL)
+     1                + (MAX(FSRROL (IL), ZERO))*SAVE3HR
+        OLRC3HROW(IL) = OLRC3HROW (IL) + OLRCROL(IL) * SAVE3HR
+        FSRC3HROW(IL) = FSRC3HROW(IL)
+     1                + (MAX(FSRCROL(IL), ZERO))*SAVE3HR
+        FSO3HROW(IL)  = FSO3HROW(IL) + (MAX(FSOROL(IL), ZERO)) * SAVE3HR
+        CLWT3HROW(IL) = CLWT3HROW(IL) + CLWTROL(IL) * SAVE3HR
+        CICT3HROW(IL) = CICT3HROW(IL) + CICTROL(IL) * SAVE3HR
+        
         FSSROL (IL)    = FSSFACT
         FSSCROL(IL)    = MAX(CSDF, ZERO)
         FSGCROL(IL)    = FSGCFACT
@@ -3267,6 +3277,7 @@ C====================================================================
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             WETFROW,  WETSROW,  LGHTROW,
+     +             CFGP3HROW, CFRV3HROW, CFRH3HROW, CFRD3HROW,
 #if (defined(pla) && defined(pfrc))
      +             REFROW, REFROT, BCSNROW, BCSNROT, BCDPFROW,
 #else
@@ -3341,13 +3352,17 @@ C
 C
         HFS3HROW (IL)=HFS3HROW (IL)+HFSROL (IL)*SAVE3HR
         HFL3HROW (IL)=HFL3HROW (IL)+HFLROL (IL)*SAVE3HR
-
+        ST3HROW(IL)  =ST3HROW(IL)  +SFCTROW(IL)*SAVE3HR
+        SU3HROW(IL)  =SU3HROW(IL)  +SFCUROW(IL)*SAVE3HR
+        SV3HROW(IL)  =SV3HROW(IL)  +SFCVROW(IL)*SAVE3HR
+        PMSL3HROW(IL)=PMSL3HROW(IL)+PMSL(IL)*SAVE3HR
+        
         WGL3HROW(IL)=WGLROW(IL,1)
         WGF3HROW(IL)=WGFROW(IL,1)
         SQ3HROW(IL)=SFCQROW(IL)
-        ST3HROW(IL)=SFCTROW(IL)
-        SU3HROW(IL)=SFCUROW(IL)
-        SV3HROW(IL)=SFCVROW(IL)
+        ST3HROL(IL)=SFCTROW(IL)
+        SU3HROL(IL)=SFCUROW(IL)
+        SV3HROL(IL)=SFCVROW(IL)
 
         SWROL(IL)   = SWMOD
         SRHROL(IL)  = SFCHROW(IL)
@@ -3693,10 +3708,11 @@ C=======================================================================
 C     * ACCUMULATE DIAGNOSTIC OUTPUT FIELDS.
 
       DO 955 IL=IL1,IL2
-          PWATROW(IL)  = PWATROW(IL) + PWATROL(IL) * SAVERAD
-          PWATROM(IL)  = PWATROM(IL) + PWATROL(IL) * SAVEMON
-          PSAROW (IL)  = PSAROW (IL) + 0.01 * PRESSG (IL) * SAVERAD
-          PWATIROL(IL) = PWATROL(IL)
+          PWATROW(IL)   = PWATROW(IL) + PWATROL(IL) * SAVERAD
+          PWATROM(IL)   = PWATROM(IL) + PWATROL(IL) * SAVEMON
+          PWAT3HROW(IL) = PWAT3HROW(IL) + PWATROL(IL) * SAVE3HR
+          PSAROW (IL)   = PSAROW (IL) + 0.01 * PRESSG (IL) * SAVERAD
+          PWATIROL(IL)  = PWATROL(IL)
  955   CONTINUE
 C====================================================================
 C     * ACCUMULATE THE LOWEST MODEL LEVEL ("SURFACE") TRACER FIELD.

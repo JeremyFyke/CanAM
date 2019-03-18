@@ -1,4 +1,5 @@
 %COMDECK COMROW12 
+C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
@@ -399,7 +400,7 @@ C
       COMMON /ROW/ PCPSROW (ILG)
       COMMON /ROW/ PHISROW(ILG)
       COMMON /ROW/ PLHFROW (ILG)
-      COMMON /ROW/ PMSLROL(ILG)
+      COMMON /ROW/ PMSLROL (ILG)
       COMMON /ROW/ PSAROW  (ILG)
       COMMON /ROW/ PSHFROW (ILG)
       COMMON /ROW/ PSIROW  (ILG)
@@ -484,6 +485,10 @@ C     INSTANTANEOUS VARIABLES FOR SAMPLING
       COMMON /ROW/ CDCBROL(ILG)    ! Fraction of Time Convection Occurs in Cell
       COMMON /ROW/ CSCBROL(ILG)    ! Fraction of Time Shallow Convection Occurs
       COMMON /ROW/ GTROL(ILG)      ! Surface Temperature
+
+      COMMON /ROW/ STROL  (ILG)    ! Near surface temperature
+      COMMON /ROW/ SUROL  (ILG)    ! Near surface east wind
+      COMMON /ROW/ SVROL  (ILG)    ! Near surface north wind
 C     
 C     * 3-HOUR SAVE FIELDS.
 C
@@ -508,8 +513,25 @@ C
       COMMON /ROW/ FSGC3HROW(ILG)
       COMMON /ROW/ SQ3HROW  (ILG)
       COMMON /ROW/ ST3HROW  (ILG) 
-      COMMON /ROW/ SU3HROW  (ILG)
-      COMMON /ROW/ SV3HROW  (ILG)
+      COMMON /ROW/ SU3HROW  (ILG) 
+      COMMON /ROW/ SV3HROW  (ILG) 
+
+      COMMON /ROW/ CFGP3HROW (ILG) ! GPP
+      COMMON /ROW/ CFRV3HROW (ILG) ! RA
+      COMMON /ROW/ CFRH3HROW (ILG) ! RH
+      COMMON /ROW/ CFRD3HROW (ILG) ! RH
+      COMMON /ROW/ OLR3HROW  (ILG) ! All-sky outgoing thermal TOA
+      COMMON /ROW/ FSR3HROW  (ILG) ! All-sky outgoing solar TOA
+      COMMON /ROW/ OLRC3HROW (ILG) ! Clear-sky outgoing thermal TOA
+      COMMON /ROW/ FSRC3HROW (ILG) ! Clear-sky outgoing solar TOA
+      COMMON /ROW/ FSO3HROW  (ILG) ! Incident solar at TOA
+      COMMON /ROW/ PWAT3HROW (ILG) ! Precipitable water
+      COMMON /ROW/ CLWT3HROW (ILG) ! Vertically integrated non-precipitating liquid water
+      COMMON /ROW/ CICT3HROW (ILG) ! Vertically integrated non-precipitating ice water
+      COMMON /ROW/ PMSL3HROW (ILG) ! Sea-level pressure
+      COMMON /ROW/ ST3HROW   (ILG) ! Near surface temperature
+      COMMON /ROW/ SU3HROW   (ILG) ! Near surface east wind
+      COMMON /ROW/ SV3HROW   (ILG) ! Near surface north wind      
 
 C     
 C     * OTHERS.

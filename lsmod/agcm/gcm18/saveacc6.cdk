@@ -230,6 +230,16 @@ C     previous code.
      1                NC4TO8("CFRH"),1,GLL,WRKS)
          CALL PUTGGB3(CFRD3HPAK,LON1,ILAT,KHEM,NPGG,K,NU3HR,
      1                NC4TO8("CFRD"),1,GLL,WRKS)
+C
+C     These 4 CTEM fields are only computed once per day, so I'll only zero them on LSDAY
+C
+         IF (LSDAY) THEN
+            CALL PKZEROS2(CFGP3HPAK,IJPAK,   1)
+            CALL PKZEROS2(CFRV3HPAK,IJPAK,   1)
+            CALL PKZEROS2(CFRH3HPAK,IJPAK,   1)
+            CALL PKZEROS2(CFRD3HPAK,IJPAK,   1)
+         ENDIF
+      ENDIF
 #endif
          
          DO M=1,IM
@@ -271,17 +281,6 @@ C
          CALL PKZEROS2(ST3HPAK,IJPAK,     1)
          CALL PKZEROS2(SU3HPAK,IJPAK,     1)
          CALL PKZEROS2(SV3HPAK,IJPAK,     1)
-
-C
-C     These 4 CTEM fields are only computed once per day, so I'll only zero them on LSDAY
-C
-         IF (LSDAY) THEN
-            CALL PKZEROS2(CFGP3HPAK,IJPAK,   1)
-            CALL PKZEROS2(CFRV3HPAK,IJPAK,   1)
-            CALL PKZEROS2(CFRH3HPAK,IJPAK,   1)
-            CALL PKZEROS2(CFRD3HPAK,IJPAK,   1)
-         ENDIF
-      ENDIF
 C
       IF (LSBEG) THEN
 C

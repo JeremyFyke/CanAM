@@ -102,7 +102,7 @@
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             WETFROW,  WETSROW,  LGHTROW,
-     +             CFGP3HROW, CFRV3HROW, CFRH3HROW, CFRD3HROW,
+     +             CFGPROL,  CFRVROL,  CFRHROL,  CFRDROL,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
 C
 C    following are CMIP6 CTEM related land cover output variables
@@ -782,8 +782,8 @@ C
      9     CH4HROW(ILG),      CH4NROW(ILG),      WFRAROW(ILG),
      A     CW1DROW(ILG),      CW2DROW(ILG),      FCOLROW(ILG)
 C
-      REAL CFGP3HROW(ILG),    CFRV3HROW(ILG),    CFRH3HROW(ILG),
-     +     CFRD3HROW(ILG)
+      REAL CFGPROL(ILG),    CFRVROL(ILG),    CFRHROL(ILG),
+     +     CFRDROL(ILG)
       
       REAL CURFROW(ILG,ICTEM)
 C
@@ -1405,6 +1405,12 @@ C
         C4PFROW=0.          ! c4PftFrac
    
         CLNDROW=0.          ! cLand
+
+        CFGPROL=0.0
+        CFRVROL=0.0
+        CFRHROL=0.0
+        CFRDROL=0.0
+        
 #endif
 C-----------------------------------------------------------------------
 C     * Calculate indices for land gather/scatter in mosaic framework.
@@ -2118,16 +2124,13 @@ C
      1                      +(CVEGGAT(K)+CDEBGAT(K)+CHUMGAT(K))*FAREA
 
 C
-C     3-hourly output
+C Sampled fields.  This is to fulfill a request for CMIP6 of 3-hourly data.
+C Tricky since CTEM is performed once per day I'll just sample the fields.           
 C
-           CFGP3HROW(ILMOS(K))=CFGP3HROW(ILMOS(K))
-     1                        +CFGPGAT(K)*FAREA*SAVE3HR
-           CFRV3HROW(ILMOS(K))=CFRV3HROW(ILMOS(K))
-     1                        +CFRVGAT(K)*FAREA*SAVE3HR
-           CFRH3HROW(ILMOS(K))=CFRH3HROW(ILMOS(K))
-     1                        +CFRHGAT(K)*FAREA*SAVE3HR
-           CFRD3HROW(ILMOS(K))=CFRD3HROW(ILMOS(K))
-     1                        +CFRDGAT(K)*FAREA*SAVE3HR
+           CFGPROL(ILMOS(K))=CFGPROL(ILMOS(K))+CFGPGAT(K)*FAREA
+           CFRVROL(ILMOS(K))=CFRVROL(ILMOS(K))+CFRVGAT(K)*FAREA
+           CFRHROL(ILMOS(K))=CFRHROL(ILMOS(K))+CFRHGAT(K)*FAREA
+           CFRDROL(ILMOS(K))=CFRDROL(ILMOS(K))+CFRDGAT(K)*FAREA
 
         ENDDO
 C

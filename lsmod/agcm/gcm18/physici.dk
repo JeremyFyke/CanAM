@@ -3277,7 +3277,7 @@ C====================================================================
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             WETFROW,  WETSROW,  LGHTROW,
-     +             CFGP3HROW, CFRV3HROW, CFRH3HROW, CFRD3HROW,
+     +             CFGPROL,  CFRVROL,  CFRHROL,  CFRDROL,
 #if (defined(pla) && defined(pfrc))
      +             REFROW, REFROT, BCSNROW, BCSNROT, BCDPFROW,
 #else

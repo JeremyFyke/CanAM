@@ -966,12 +966,12 @@ C     Additional CTEM related CMIP6 output
       COMMON /ROW/ CLNDROW(ILG)   ! cLand
 
 C
-C 3-hourly output
+C Instantaneous output (used for subdaily output)
 C
-      COMMON /ROW/ CFGP3HROW (ILG) ! GPP
-      COMMON /ROW/ CFRV3HROW (ILG) ! RA
-      COMMON /ROW/ CFRH3HROW (ILG) ! RH
-      COMMON /ROW/ CFRD3HROW (ILG) ! RH
+      COMMON /ROW/ CFGPROL (ILG) ! GPP
+      COMMON /ROW/ CFRVROL (ILG) ! RA
+      COMMON /ROW/ CFRHROL (ILG) ! RH
+      COMMON /ROW/ CFRDROL (ILG) ! RH
 
 #endif
 C

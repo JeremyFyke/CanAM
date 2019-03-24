@@ -1,5 +1,6 @@
 %COMDECK COMOPEN10
 C
+C     * MAR 22/2019 - J. COLE      Add new unit numer 18 for site output (NUSITE).
 C     * NOV 03/2018 - M.LAZARE.    Add new unit number 17 for 3-hr saving (NU3HR).
 C     * JUL 27/2018 - M.LAZARE.    Remove {COM,CSP,CSN} parmsub variables.
 C     * JUN 12/2018 - M.LAZARE.    - Add new unit number 25 (NUCH) for CHEM
@@ -11,7 +12,7 @@ C     *                            - Add IRELAX unit number and open for
 C     *                              relaxation cpp option.
 C     * MAY 05/2010 - K.VONSALZEN/ Previous version COMOPEN8 for gcm15i:
 C     *               M.LAZARE.    - "HISTEMI" update directive
-c     *                              replaced by 
+c     *                              replaced by
 C     *                              "transient_aerosol_emissions" cpp
 C     *                              directive.
 C     *                            - Add new "transient_ozone_emissions"
@@ -22,12 +23,12 @@ C     * FEB 23/2007 - K.VONSALZEN. PREVIOUS VERSION COMOPEN7 FOR GCM15H:
 C     *                            - DEFINE AND OPEN NEW UNIT FOR
 C     *                              TRANSIENT AEROSOL EMISSIONS
 C     *                              UNDER CONTROL OF "%DF HISTEMI".
-C     * JAN 10/2004 - M.LAZARE. PREVIOUS VERSION COMOPEN6 FOR 
+C     * JAN 10/2004 - M.LAZARE. PREVIOUS VERSION COMOPEN6 FOR
 C     *                         GCM13C/GCM15B TO GCM15G:
 C     *                         - OPENING OF OUTGCM,OUTINV,OUTEND LOGICAL
 C     *                           UNITS MOVED TO GCM DRIVER AND DONE
 C     *                           DIFFERENTLY DEPENDING ON WHETHER DOING
-C     *                           PARALLEL I/O OR NOT.    
+C     *                           PARALLEL I/O OR NOT.
 C     *                         - "FIZ" REMOVED.
 C     *                         - DEFINE "IPARIO" COMMON BLOCK AND
 C     *                           INITIALIZE ITS VARIABLE "IPIO" BASED
@@ -43,7 +44,7 @@ C
 C     * MACHINE CONSTANTS FOR PACKING ROUTINES.
 C     * "MACHINE" HAS A VALUE OF 1 FOR 64-BIT MACHINES (INTEGER SIZE)
 C     * AND A VALUE OF 2 FOR 32-BIT MACHINES (INTEGER SIZE).
-C     * "INTSIZE" IS THE RATIO OF THE FLOATING-POINT WORD SIZE TO 
+C     * "INTSIZE" IS THE RATIO OF THE FLOATING-POINT WORD SIZE TO
 C     * INTEGER SIZE (I.E. IS UNITY UNLESS RUNNING REAL*8 ON A 32-BIT
 C     * MACHINE).
 C
@@ -56,7 +57,7 @@ C
 C
 C     * STRING ARRAYS FOR DEFINING OUTGCM,OUTEND,OUTINV,OUTTM UNIT NAMES.
 C
-      CHARACTER*128 ONAME 
+      CHARACTER*128 ONAME
       CHARACTER*128 TNAME
       CHARACTER*128 INAME
       CHARACTER*128 CNAME
@@ -73,7 +74,7 @@ C     * NOTE THAT LUIA MUST NOT CHANGE BECAUSE IT'S VALUE IS USED IN
 C     * PUTGGB3 TO USE KOUNT IN IBUF(2) EVEN WHEN RUNNING WITH
 C     * MULTI-YEAR DATE-TIME STAMP (IE WHEN RUNNING WITH INTERACTIVE
 C     * OCEAN).
-C 
+C
       DATA NPGG   /0 /
       DATA NUSP   /11/
       DATA NUGG   /12/
@@ -81,9 +82,10 @@ C
       DATA NURS   /14/
       DATA NUIA   /15/
       DATA NU3HR  /17/
+      DATA NUSITE /18/
       DATA LUIA   /19/
       DATA NUTD   /20/
-      DATA NUINV  /21/ 
+      DATA NUINV  /21/
 #if defined transient_aerosol_emissions
       DATA NUTR   /22/
 #endif
@@ -139,19 +141,19 @@ C
       OPEN(IORELAX_WG1,FILE='WG1FILE',FORM='UNFORMATTED')
 #endif
 C
-C     * DEFINE MACHINE CONSTANTS (PASSED TO I/O ROUTINES VIA COMMON 
+C     * DEFINE MACHINE CONSTANTS (PASSED TO I/O ROUTINES VIA COMMON
 C     * BLOCK MACHTYP.
 C
       MACHINE=ME32O64(IDUMMY)
       INTSIZE=INTEFLT(IDUMMY)
-C  
+C
 C     * DEFINE UNITS FOR MULTI-YEAR SST/ICE INPUT FILES AND SET
 C     * MYRSSTI SWITCH AND "AN" ACCESS UNITS ACCORDINGLY.
 C
 #if defined myrssti
       MYRSSTI=1
-C 
-      DATA LUGC   /50/                                    
+C
+      DATA LUGC   /50/
       DATA LUGT   /51/
       DATA LUSIC  /52/
 C
@@ -163,7 +165,7 @@ C
       NUGT=LUGT
       NUSIC=LUSIC
 #else
-      MYRSSTI=0 
+      MYRSSTI=0
       NUGC=NUGG
       NUGT=NUGG
       NUSIC=NUGG

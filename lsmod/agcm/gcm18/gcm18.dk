@@ -1,6 +1,7 @@
-%DECK GCM18 
+%DECK GCM18
       PROGRAM GCM18
 C
+C     * Mar 22/2019 - J. Cole     - Add site history file (controlled by cf_site).
 C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
 C     * Nov 28/2018 - M.Lazare.   - Always include sum of component CO2 fluxes into XSFXPAK, now even
 C     *                             for specified_co2.
@@ -12,7 +13,7 @@ C     *                             32-bit removed, since overwritten anyway. Te
 C     *                             be bit-for-bit.
 C     * Oct 01/2018 - S.Kharin.   - Add quadrature of XSFX and XTVI.
 C     *                             Compute and apply CO2 tracer correction.
-C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN 
+C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN
 C     *                             instead of GTPAL.
 C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
 C                                   parameters from namelist relax_parm in PHYS_PARM.
@@ -21,7 +22,7 @@ C     *                               define elsewhere.
 C     *                             - Revert back to using GTPAL for SST passed from coupler
 C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
 C     *                               get bit-for-bit.
-C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN 
+C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN
 C     *                             file.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
@@ -36,11 +37,11 @@ C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     *                             Remove "coupler_ghg" references.
 C     * Jul 30/2018 - M.Lazare.     Remove non-transient cpp if blocks.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
-C     *                             sections. 
+C     *                             sections.
 C     * Jul 27/2018 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
 C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
 C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
-C     *                             after scaling BWGOPAL.   
+C     *                             after scaling BWGOPAL.
 C     * Mar 04/2018 - M.Lazare.   - Zero out ROFPAL after saving, since not passed
 C     *                             in and done in COUPLER_OUT.
 C     * Feb 27/2018 - M.Lazare.   - {NUPS,NSUPS} -> {BWGK,QFSO} and scaling
@@ -54,7 +55,7 @@ C     * Aug 09/2017 - M.Lazare.   Changes for lakes:
 C     *                           - FLAK -> FLKU.
 C     *                           - Add local RFLNDPAK to pass to
 C     *                             coupler init for non-ocean fraction.
-C     * Aug 07/2017 - M.Lazare.   - Initial GIT version.     
+C     * Aug 07/2017 - M.Lazare.   - Initial GIT version.
 C     * Apr 18/2015 - M.Lazare.   Final version for gcm18:
 C     *                           - Bracket call to "truncflt" by "relax"
 C     *                             CPP directive.
@@ -80,8 +81,8 @@ C     *                             is now SNOPAKO (over non-land) instead
 C     *                             of previous SNOPAK which is now a
 C     *                             diagnostic. The same is true of the
 C     *                             write to the coupler.
-C     *                           - GCPAK is defined at KOUNT=0 for 
-C     *                             definition of fields dependant on 
+C     *                           - GCPAK is defined at KOUNT=0 for
+C     *                             definition of fields dependant on
 C     *                             surface type. Also at the end to
 C     *                             pass to the coupler.
 C     *                           - The soil colour index array SOCIPAK
@@ -91,7 +92,7 @@ C     * Feb 04/2014 - M.Lazare.   Interim version for gcm18:
 C     *                           - Calls new INIT12,COMPAK12,RSTARTH,SAVEINP5,
 C     *                             GETGG14,HYDLABT2,CORE18P,TRINFO10,HYDCON5
 C     *                             and new routine RADLAB.
-C     *                           - NTLD passed to getgg14 instead of IM. 
+C     *                           - NTLD passed to getgg14 instead of IM.
 C     *                             Also used to dimension LCT,LGT,LCTEM
 C     *                             instead of IM.
 C     *                           - Define new LCTEM (from new hydlabt2
@@ -114,7 +115,7 @@ C     *               M.Namazi/   - Implementation of
 C     *               J.Li/         "specified_anncycle_co2_lowlev"
 C     *               K.Vonsalzen.  cpp option.
 C     *                           - Pass KSTART to core physics and into class
-C     *                             driver. 
+C     *                             driver.
 C     *                           - Implement PAM capability via cpp
 C     *                             switch (extensive changes).
 C     *                           - Uses CLASS_v3.6 (sfcproc) instead
@@ -131,9 +132,9 @@ C     *                             Section 0 in support of new
 C     *                             "isnoalb" cpp option.
 C     * MAY 11/2012 - L.SOLHEIM/  Previous version gcm16.
 C     *               M.LAZARE/   - Calls new subroutines, modules and
-C     *               K.VONSALZEN/  comdecks. 
+C     *               K.VONSALZEN/  comdecks.
 C     *               J.COLE/     - Add input of new dust emission sources
-C     *               V.ARORA/      for Yiran/Knut new dust scheme.  
+C     *               V.ARORA/      for Yiran/Knut new dust scheme.
 C     *               J.SCINOCCA/ - Add relaxation optional code under
 C     *               Y.PENG/       control of cpp directive "relax" (from
 C     *               J.LI.         John).
@@ -149,7 +150,7 @@ C     *                           - Now creates the random number seed
 C     *                             in the GCM driver (ISEED).
 C     *                           - Added functionality for initializing
 C     *                             COSP with allocate/deallocate of
-C     *                             necessary internal arrays. 
+C     *                             necessary internal arrays.
 C     *                           - No background aerosols (remove call
 C     *                             to AEROS4).
 C     *                           - Calls new routine GETMDAYT prior
@@ -158,9 +159,9 @@ C     *                             MDAYT and 3 other variables used
 C     *                             in the I/O routines inside GETEMIP.
 C     * MAY 06/2010 - L.SOLHEIM/  Previous version gcm15i.
 C     *               M.LAZARE/   - Calls new subroutines, modules and
-C     *               K.VONSALZEN/  comdecks. 
+C     *               K.VONSALZEN/  comdecks.
 C     *               J.COLE/     - Implements new cosp simulator.
-C     *               V.ARORA.    - Aborts if ksteps is not an exact 
+C     *               V.ARORA.    - Aborts if ksteps is not an exact
 C     *                             multiple of israd, so that
 C     *                             accumulated fields are not required
 C     *                             to be carried through restarts. This
@@ -199,13 +200,13 @@ C     *                             update directive changed into cpp directive.
 C
 C     * FEB 26/2009 - L.SOLHEIM/  PREVIOUS VERSION GCM15H.
 C     *               M.LAZARE/   - CALLS NEW SUBROUTINES, MODULES AND
-C     *               K.VONSALZEN.  COMDECKS. 
+C     *               K.VONSALZEN.  COMDECKS.
 C     *                           - SUPPORT FOR 3-D GHG ADDED, STORED
 C     *                             IN INTERNAL WORK ARRAYS ENDING
 C     *                             IN "ROX".
 C     *                           - TIME-VARYING GHG CONCENTATION
 C     *                             OPTION ADDED, UNDER CONTROL OF
-C     *                             "%IF DEF, TIMED_GHG". THE 
+C     *                             "%IF DEF, TIMED_GHG". THE
 C     *                             INFORMATION IS PASSED OUT OF A
 C     *                             NEW MODULE, "GHGTS_DEFS" AND
 C     *                             TIME INTERPOLATION IS DONE VIA
@@ -216,8 +217,8 @@ C     *                             (IN "SOLV") PASSED TO RADIATION
 C     *                             COMING OUT OF "SOLVAR2" MODULE,
 C     *                             AND TIME INTERPOLATION IS DONE
 C     *                             VIA THE SUBROUTINE "TSINT" IN
-C     *                             THE GCM DRIVER. 
-C     *                           - EXPLOSIVE VOLCANOES OPTION, 
+C     *                             THE GCM DRIVER.
+C     *                           - EXPLOSIVE VOLCANOES OPTION,
 C     *                             INCLUDING INTEGER SWITCH "IEXPLVOL"
 C     *                             AND NEW FIELDS "VTAU" AND "TROP"
 C     *                             WHICH ARE PASSED TO RADIATION.
@@ -226,14 +227,14 @@ C     *                             ARE SEPARATED IN THEIR OWN
 C     *                             NEW EMISSION PRODUCTION AND
 C     *                             INTERPOLATION ROUTINES. THE
 C     *                             TRANSIENT EMISSIONS ARE CONTROLLED BY
-C     *                             THE UPDATE DIRECTIVE "%DF HISTEMI". 
+C     *                             THE UPDATE DIRECTIVE "%DF HISTEMI".
 C     *                             **NOTE**: THE VARIABLE "IREFYR"
 C     *                             CONTROLS THE REFERENCE TIMESLICE
 C     *                             YEAR IF SET (IE >0). VIA UPDATES.
 C     *                             OTHERWISE, THE INSTALLED IREFYR=0
-C     *                             WILL DO A TRANSIENT RUN! 
+C     *                             WILL DO A TRANSIENT RUN!
 C     *                           - DOCUMENTATION FOR EMISSIONS NOW IN
-C     *                             NEW CALLED COMMON DECK, 
+C     *                             NEW CALLED COMMON DECK,
 C     *                             "EMISSIONS_DATA_DOC".
 C     * APR 22/2008 - L.SOLHEIM/  PREVIOUS VERSION GCM15G:
 C     *               M.LAZARE/   - COSMETIC CHANGES TO ADD CODE FOR
@@ -242,14 +243,14 @@ C     *               K.VONSALZEN.  (ALL UNDER CONTROL OF %DF RADFORCE)
 C     *                             "USING" THE NEW MODULE "RAD_FORCE",
 C     *                             DEFINING AND USING THE INTEGER
 C     *                             ARRAY DEFINING RADIATIVE FORCING
-C     *                             LEVELS FOR MULTI-LEVEL FIELDS 
+C     *                             LEVELS FOR MULTI-LEVEL FIELDS
 C     *                             LR(LEVRF) WHERE LEVRF=ILEV+2,
-C     *                             INTERPOLATING SCENARIOS, AND 
+C     *                             INTERPOLATING SCENARIOS, AND
 C     *                             INTERFACING WITH THE PHYSICS, ETC.
-C     *                             IT ALSO INCLUDE CALLING NEW 
+C     *                             IT ALSO INCLUDE CALLING NEW
 C     *                             SUBROUTINE RADFLAB AND NEW VERSIONS
 C     *                             OF EXISTING ROUTINES (MAMRAD_INIT2
-C     *                             AND RADCONS2). 
+C     *                             AND RADCONS2).
 C     *                           - REVISED CALLS TO NEW DECKS AND
 C     *                             COMMON DECKS.
 C     *                           - NEW MCICA/ISCCP SIMULATOR VERSION.
@@ -259,9 +260,9 @@ C     *                             ZONAL OZONE OBTAINED AT MDAY.
 C     *                           - NEW I/O ROUTINES FOR NEW AEROCOM
 C     *                             EMISSIONS.
 C     *                           - S/L CODE REMOVED.
-C     *                           - SUB-LATITUTE CODE REMOVED. 
+C     *                           - SUB-LATITUTE CODE REMOVED.
 C     *                           - REVISED CALL TO NEW SCADR15.
-C     *                           - CALL TO NEW COM15G. 
+C     *                           - CALL TO NEW COM15G.
 C     *                           - ESO2,EVOL,HVOL REMOVED (SINCE
 C     *                             THESE ARE NOW REPLACED BY
 C     *                             NEW EMISSIONS IN AEROCOM). THIS
@@ -276,7 +277,7 @@ C     *                           - LAPLACIAN HORIZONTAL DIFFUSION
 C     *                             CODE CORRECTED. THIS INCLUDES
 C     *                             CALLING A NEW ROUTINE "HDIFUS6"
 C     *                             AND TUNING DISES/DISX (NOW A LOT
-C     *                             SMALLER). 
+C     *                             SMALLER).
 C     * NOV 26/2006 - M.LAZARE.   - CALLS NEW COMPAK9F WITH TWO EXTRA
 C     *                             FIELDS ("DMC" AND "SMC"), UNDER
 C     *                             CONTROL OF "IF DEF,XTRALS".
@@ -299,40 +300,40 @@ C     *                             PROPERLY (VARIABLES NOW EXPLICIT
 C     *                             REAL*8).
 C     *                           - CORRECTION TO CALCULATION OF
 C     *                             MPI_INT_SZ TO WORK PROPERLY IN
-C     *                             BOTH REAL*4 AND REAL*8 MODES.  
+C     *                             BOTH REAL*4 AND REAL*8 MODES.
 C     * AUG 22/2006 - M.LAZARE.   NEW MODEL VERSION:
-C     *                           - CALLS SAVEACC3F INSTEAD OF SAVEACC3D. 
+C     *                           - CALLS SAVEACC3F INSTEAD OF SAVEACC3D.
 C     *                           - CALLS INIT9F INSTEAD OF INIT9E,
 C     *                             WHICH USES VARIABLES INSTEAD OF
-C     *                             CONSTANTS AS ARGUMENTS TO 
-C     *                             INTRINSICS SUCH AS "MAX" AND "MIN". 
+C     *                             CONSTANTS AS ARGUMENTS TO
+C     *                             INTRINSICS SUCH AS "MAX" AND "MIN".
 C     *                           - CALLS COM15F INSTEAD OF COM13C,
 C     *                             AND CALLS NEW VERSIONS OF ALL
-C     *                             CORE ROUTINES. 
+C     *                             CORE ROUTINES.
 C     *                           - CALLS NEW VERSION OF SDET3 (SDET4)
-C     *                             WHICH NO LONGER PASSES OUT 
+C     *                             WHICH NO LONGER PASSES OUT
 C     *                             {COSSD,SINSD} (PASSED THROUGH
 C     *                             COMMON BLOCK INSTEAD) AND THESE
 C     *                             ARE REMOVED FROM THE CALL TO
 C     *                             CORE15PF AND CORE15PF_2.
-C     *                           - CALL TO NEW VERSION OF SPWCON 
+C     *                           - CALL TO NEW VERSION OF SPWCON
 C     *                             (SPWCON10) TO DO PROPER SCOPING
 C     *                             OF VARIABLES: REAL*8 FOR PHYSICS
 C     *                             CONSTANTS AND NATIVE REAL FOR
 C     *                             EVERYTHING ELSE. THE OUTPUT VARIABLES
-C     *                             FVORT AND PII ARE NATIVE REAL AND 
+C     *                             FVORT AND PII ARE NATIVE REAL AND
 C     *                             USED ELSEWHERE IN DYNAMICAL CORE.
 C     *                             NEW VERSIONS OF THE TRIG ROUTINES:
 C     *                             {TRIGLX2,TRIGML4,TRIGML4A}, REPLACING
 C     *                             {TRIGLX,TRIGML3,TRIGML3A}, AND NOW
 C     *                             USED, WITH PII PASSED IN AND COMMON
 C     *                             BLOCK "PARAMS" NO LONGER NEEDED AND
-C     *                             THUS REMOVED. 
+C     *                             THUS REMOVED.
 C     *                           - CLEANUP OF MAM RADIATION: EVERYTHING
 C     *                             HIDDEN IN NEW SUBROUTINE "MAMRAD_INIT"
 C     *                             AND ALL REFERENCED COMMON BLOCKS
 C     *                             (RADCONS,RADSIZE,MESH,THERDAT,THERSH,
-C     *                              REGMESH) REMOVED. 
+C     *                              REGMESH) REMOVED.
 C     *                           - PHYSICS WORKSPACE (WRK AND VA) AND
 C     *                             ASSOCIATED POINTERS REMOVED. SO,
 C     *                             NO CALL TO POINT15 AND CALLS TO
@@ -343,7 +344,7 @@ C     * MAY 18/2006 - M.LAZARE.   PREVIOUS VERSION GCM15E:
 C     *                           - 4-BYTE CONSTANTS FOR MPI (0,1,3)
 C     *                             DEFINED WITH UNIQUE NAMES AND IN
 C     *                             ONE LOCATION, THEN PASSED IN CALLS
-C     *                             TO MPI BROADCAST (2 CALLS). 
+C     *                             TO MPI BROADCAST (2 CALLS).
 C     *                             PREVIOUSLY, ONLY "ONE" WAS DEFINED
 C     *                             AND USED (0_4 AND 3_4 WERE PASSED
 C     *                             INSTEAD).
@@ -438,7 +439,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #endif
 #if defined with_solvar
       USE SOLVAR2
-#endif 
+#endif
 #if defined radforce
       USE RAD_FORCE2
 #endif
@@ -453,7 +454,9 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined relax
       USE RELAX_PARM_DEFS
 #endif
-
+#ifdef cf_sites_defs
+      USE CF_SITES_DEFS
+#endif
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 %IF DEF,COUPLED
 %CALL COUPLING_H
@@ -467,7 +470,7 @@ C
       LOGICAL LAST_LOOP
       DATA LAST_LOOP /.FALSE./
 %ENDIF
-      
+
       EXTERNAL CCOPY
 #if defined (agcm_ctem)
 C
@@ -522,7 +525,7 @@ C
 *CALL COMPAK12
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
-C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS 
+C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS
 C     * (TO HOLD TRANSFORMED TENDENCIES PER TASK PRIOR TO SUMMATION).
 C
       COMPLEX, ALLOCATABLE, DIMENSION(:,:) :: SPTP
@@ -550,22 +553,22 @@ C
      1                           ,  NLATD, ILHD)
 
       real, target  :: fourd3(2, 2*ILEV+LEVS
-     +                           +NTRACA*ILEV   
+     +                           +NTRACA*ILEV
      1                           ,  NLATD, ILHD)
 C
       real, target  :: fourp1(2, 3*ILEV+LEVS
-     +                           +NTRACA*ILEV   
+     +                           +NTRACA*ILEV
      1                           ,  NLAT,   ILH)
 
 %IF DEF,MPI
 C
 C     * POINTERS.
 C
-      real, pointer :: four1dj(:,:,:,:), four1dm(:,:,:,:) 
+      real, pointer :: four1dj(:,:,:,:), four1dm(:,:,:,:)
       real, pointer :: four1pj(:,:,:,:), four1pm(:,:,:,:)
-      real, pointer :: fourd1j(:,:,:,:), fourd1m(:,:,:,:) 
-      real, pointer :: fourd2j(:,:,:,:), fourd2m(:,:,:,:) 
-      real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:) 
+      real, pointer :: fourd1j(:,:,:,:), fourd1m(:,:,:,:)
+      real, pointer :: fourd2j(:,:,:,:), fourd2m(:,:,:,:)
+      real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:)
       real, pointer :: fourp1j(:,:,:,:), fourp1m(:,:,:,:)
       real, pointer :: sbuf(:)
 %ENDIF
@@ -671,14 +674,14 @@ C
       REAL  OSII(LMTOTAL,ILEV,ILEV), DEL2(LMTOTAL)
       REAL  OSIILA(LA,ILEV,ILEV), DEL2LA(LA)
 
-      REAL  TOTENER(ILEV,7),  TOTENERJ(ILEV,7,NTASK_P) 
+      REAL  TOTENER(ILEV,7),  TOTENERJ(ILEV,7,NTASK_P)
 
       REAL TRACOL (ILEV,NTRAC)
       REAL TRACOLJ(ILEV,NTRAC,NTASK_P)
 
       REAL TFICQL (ILEV)
-      REAL TFICQJ (ILEV,NTASK_P) 
-      REAL  QMOM(ILEV),  QMOMJ(ILEV,NTASK_P) 
+      REAL TFICQJ (ILEV,NTASK_P)
+      REAL  QMOM(ILEV),  QMOMJ(ILEV,NTASK_P)
       REAL  SCAL(ILEV),  SCALJ(ILEV,NTASK_P)
 
       REAL TTOT  (NTRAC), TSCM(NTRAC)
@@ -713,7 +716,7 @@ C     * logical switch used to flag interpolation of GHG time series
 #endif
 
 C     * ICOM IS I/O BUFFER SPACE ONLY. ICOMSC IS USED FOR SCRATCH (WORK)
-C     * ARRAYS. THIS IS DIFFERENT FOR PREVIOUS VERSIONS WHERE SC() WAS 
+C     * ARRAYS. THIS IS DIFFERENT FOR PREVIOUS VERSIONS WHERE SC() WAS
 C     * PART OF ICOM.
 C
 C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
@@ -733,7 +736,7 @@ C
       COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
       COMMON /ITRIND/ IGS6,IGSP
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO 
+      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO
       COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
       COMMON /ITRIND/ IH2O
 #endif
@@ -766,7 +769,7 @@ C     * ROUTINES AND WAS MAINLY REQUIRED FOR NON-INTERACTIVE
 C     * CLOUDS MANY YEARS AGO. RATHER THAN CHANGE ALL THE CALLS TO
 C     * PKGR,UPGR,UPGG AND PKZEROS2, WE NOW SIMPLY GIVE IT A SIZE OF
 C     * ONE AND TAKE IT OUT OF A COMMON BLOCK WHICH IMPEDES EFFECTIVE
-C     * PARALLELIZATION. 
+C     * PARALLELIZATION.
 
       REAL WRKS(1)
       REAL GLL(NGLL)
@@ -796,12 +799,12 @@ C     * COMMON BLOCK FOR TRACER CONSERVATION (ITRVAR.EQ."   Q").
 C
       COMMON /CONSTRL/XSRCRATL(ILEV,NTRAC)
 C
-C     * PHYSICS ZONAL AVERAGE OZONE CROSS-SECTION ARRAYS AND WORKSPACE. 
+C     * PHYSICS ZONAL AVERAGE OZONE CROSS-SECTION ARRAYS AND WORKSPACE.
 C
       REAL, ALLOCATABLE :: OZZX(:), OZZXL(:)
 C
 C     * COMMON BLOCK FOR ABSORBER MIXING RATIOS
-C     * THIS IS USED IN THE DRIVER TO STORE THE MMR VALUE INTO THE 
+C     * THIS IS USED IN THE DRIVER TO STORE THE MMR VALUE INTO THE
 C     * (0,0) COEFFICIENT OF SPECTRAL CO2 FOR THE INVERSE CALCULATION
 C     * (ONLY) OF THE CARBON CYCLE.
 C
@@ -831,17 +834,17 @@ C
 C
 C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
 C
-      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE, 
+      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE,
      1          MY_INT_TYPE
       COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
      1                 MY_INT_TYPE
 C
 C     * INTEGER WORK ARRAYS FOR INTERNAL MPI TRANSFER ROUTINES.
 C
-      INTEGER*4 SZ(NNODEX),SOFFSET(NNODEX),ROFFSET(NNODEX) 
-C 
+      INTEGER*4 SZ(NNODEX),SOFFSET(NNODEX),ROFFSET(NNODEX)
+C
 C     * ON THE IBM, THE MPI_INTEGER IS 32 BITS.  MPI_INT_SZ IS THE NUMBER OF
-C     * MPI_INTEGERs THAT COMPRISE AN INTEGER SO NORMALLY MPI_INT_SZ 
+C     * MPI_INTEGERs THAT COMPRISE AN INTEGER SO NORMALLY MPI_INT_SZ
 C     * IS 2.  THAT IS THERE ARE 2 32 BIT INTEGERS IN A 64-BIT INTEGER.
 C
       INTEGER*4 MPI_INT_SZ
@@ -861,7 +864,7 @@ C
          REAL    :: TFICXJ(ILEV,NTRAC,NTASK_P)
          REAL    :: TPHSXJ(ILEV,NTRAC,NTASK_P)
          REAL    :: QMOMJ(ILEV,NTASK_P)
-         REAL    :: SCALJ(ILEV,NTASK_P) 
+         REAL    :: SCALJ(ILEV,NTASK_P)
          REAL    :: TMOMJ(ILEV,NTRAC,NTASK_P)
          REAL    :: TSCALJ(ILEV,NTRAC,NTASK_P)
          REAL    :: BWGK(NTASK_P)
@@ -872,7 +875,7 @@ C
       REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
       REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
       COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
-      
+
       TYPE (XFER_T), POINTER :: XFER, XF_PTR
       TYPE (XFER_T), POINTER :: TOTXFER(:)
 C
@@ -889,11 +892,11 @@ C
       LOGICAL GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, LMAM
       LOGICAL LSSP, LSGG, LSRAD, LSBEG, LSDAY, LSTR, LSHF, LCSW, LCLW,
      +        LS3HR, LSCOSP, LSEMON
-      LOGICAL LSINST_EXTRAGWD 
+      LOGICAL LSINST_EXTRAGWD
       LOGICAL IDIV, LTF2
       LOGICAL :: OK
 C
-C     * ALL MPI integers must be INTEGER*4.       
+C     * ALL MPI integers must be INTEGER*4.
 C
 #ifdef use_cancpl
       !--- Temporary space for agcm grid info
@@ -912,6 +915,7 @@ C
 #else
       logical, parameter :: with_agcm_river_routing = .false.
 #endif
+      logical : cf_sites_flag
 C
 C     * TIME FILTER COEFFICIENTS.
 C
@@ -939,7 +943,7 @@ C     * IN MAM MODE GSPONG=TRUE/FALSE MEANS NON-ZONAL SPONG ON/OFF
 C     * PUT LMAM=.FALSE. WITH LONG TIME STEP TO KEEP ROOF DRAG AND
 C     * ALLOW LONGER TIME STEP.
 C     * "NAZMTH" IS THE NUMBER OF AZIMUTHS FOR THE HINES NON-OROGRAPHIC
-C     * GWD SCHEME AND "NHAR" IS THE NUMBER OF HARMONICS FOR THE 
+C     * GWD SCHEME AND "NHAR" IS THE NUMBER OF HARMONICS FOR THE
 C     * MEDVEDEV-KLASSEN NON-OROGRAPHIC GWD SCHEME.
 C
 C     * FOR SCINOCCA NON-ORO SCHEME:
@@ -952,7 +956,7 @@ C
       DATA GNOGWDS /.TRUE./
       DATA GNOGWDH /.FALSE./
       DATA GNOGWDM /.FALSE./
-      DATA NAZMTH,NHAR /8,15/ 
+      DATA NAZMTH,NHAR /8,15/
       DATA NCDIM,NADIM /15,4/
 #endif
 #ifndef mam
@@ -962,7 +966,7 @@ C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
 
       DATA LMAM    /.FALSE./
       DATA GSPONG  /.TRUE./
-      DATA NAZMTH,NHAR /8,15/ 
+      DATA NAZMTH,NHAR /8,15/
       DATA NCDIM,NADIM /15,4/
 #endif
 
@@ -989,7 +993,7 @@ C
 #endif
 C
 c     * For random number generation:
-C     * We first prime an array RANDUMB that is NLON*NLAT large 
+C     * We first prime an array RANDUMB that is NLON*NLAT large
 C     * and then put it into the "ISEED" PAK array. This is then
 C     * used by the ROW array to seed the RNG in the physics where needed.
 C
@@ -1001,6 +1005,17 @@ C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
 C
       REAL*8, DIMENSION(IP0J) ::
      +     GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8
+
+#if defined cf_sites
+      CHARACTER(LEN=4) :: VAR_NAME
+! DEFINED AS IN PUTGGB3 FOR UP TO T213 GRID
+! HOLDS GATHERED STATION LOCATIONS
+      REAL, TARGET  :: FLONDPAK(205120)
+      REAL, TARGET  :: FLONUPAK(205120)
+      REAL, TARGET  :: FLATDPAK(205120)
+      REAL, TARGET  :: FLATUPAK(205120)
+#endif
+
 C======================================================================
 *CALL COMOPEN10
       CALL CPU_TIME(SECM0)
@@ -1023,7 +1038,7 @@ C
       NNODE  = 1
 %IF DEF,MPI
 %IF -DEF,COUPLED
-      AGCM_COMMWRLD = MPI_COMM_WORLD  
+      AGCM_COMMWRLD = MPI_COMM_WORLD
 %ENDIF
 %ENDIF
 %IF DEF,COUPLED
@@ -1083,7 +1098,7 @@ C
 
       end do
 C
-C     * DEFINE TASKS FOR POINT-TO-POINT COMMUNICATIONS.  ASSUME THE 
+C     * DEFINE TASKS FOR POINT-TO-POINT COMMUNICATIONS.  ASSUME THE
 C     * FIRST PROCESSOR IN EACH MODULES IS THE TASK THAT WILL
 C     * COMMUNICATE MODEL MESSAGES
 C
@@ -1103,7 +1118,7 @@ C
        if ((proc.le.ocn_rank_max).and.(proc.ge.ocn_rank_min))
      +         member(proc)='ocean   '
       enddo
- 
+
       call MPI_COMM_SPLIT(MPI_COMM_WORLD,icolor,ikey,
      +                    AGCM_COMMWRLD,IERR)
 #endif
@@ -1127,7 +1142,7 @@ C
       MPI_INT_SZ = (3 - MACHINE)
       IF (INTSIZE.NE.1) CALL XIT('GCM', -1)
 
-C     * MPI TYPE INFO for TFICQJ      
+C     * MPI TYPE INFO for TFICQJ
 
       NUM = 0
       COUNTS(NUM) = ILEV * NTASK_P
@@ -1245,16 +1260,18 @@ C
        WRITE(INAME(8:NLNGTH),'(I2)')MYNODE
        WRITE(HNAME(8:NLNGTH),'(I2)')MYNODE
       ENDIF
-      OPEN(NUPR, FILE=ONAME(1:NLNGTH),FORM='UNFORMATTED')
-      OPEN(NUTD, FILE=TNAME(1:NLNGTH),FORM='UNFORMATTED')
-      OPEN(NUINV,FILE=INAME(1:NLNGTH),FORM='UNFORMATTED')
-      OPEN(NU3HR,FILE=HNAME(1:NLNGTH),FORM='UNFORMATTED')
+      OPEN(NUPR,  FILE=ONAME(1:NLNGTH),FORM='UNFORMATTED')
+      OPEN(NUTD,  FILE=TNAME(1:NLNGTH),FORM='UNFORMATTED')
+      OPEN(NUINV, FILE=INAME(1:NLNGTH),FORM='UNFORMATTED')
+      OPEN(NU3HR, FILE=HNAME(1:NLNGTH),FORM='UNFORMATTED')
 #else
-      OPEN(NUPR, FILE='OUTGCM',FORM='UNFORMATTED')
-      OPEN(NUTD, FILE='OUTEND',FORM='UNFORMATTED')
-      OPEN(NUINV,FILE='OUTINV',FORM='UNFORMATTED')
-      OPEN(NU3HR,FILE='OUT3HR',FORM='UNFORMATTED')
+      OPEN(NUPR,  FILE='OUTGCM',FORM='UNFORMATTED')
+      OPEN(NUTD,  FILE='OUTEND',FORM='UNFORMATTED')
+      OPEN(NUINV, FILE='OUTINV',FORM='UNFORMATTED')
+      OPEN(NU3HR, FILE='OUT3HR',FORM='UNFORMATTED')
 #endif
+C The site history file will always be "serial"
+      OPEN(NUSITE,FILE='OUTSIT',FORM='UNFORMATTED')
 C
 C     * The following will always allocate at least 1 entry in TOTXFER
 C     * So the right thing will happen when MPI/NO-MPI.
@@ -1346,6 +1363,18 @@ C
       OPEN(NUEM,FILE='EMCO2S',FORM='UNFORMATTED')
 #endif
 #endif
+
+C
+C     * READ/INTIIALIZE THE SITE INFORMATION IF NECESSARY
+C
+#ifdef cf_sites
+      CF_SITES_FLAG=.TRUE.
+#else
+      CF_SITES_FLAG=.FALSE.
+#endif
+      CALL INIT_CF_SITES(MYNODE,CF_SITES_FLAG)
+
+
 C---------------------------------------------------------------------
 C     * SECTION 0. READ MODEL CONTROLS AND INITIALIZE CONSTANTS.
 C                  SET BUFFER UNITS AND GRID SLICE DIMENSION SIZES.
@@ -1359,19 +1388,19 @@ C
         MAXLOT=256
       ENDIF
 
-      IF (NNODEX .NE. NNODE)     CALL XIT('GCM',-2)  
+      IF (NNODEX .NE. NNODE)     CALL XIT('GCM',-2)
 
-C     
+C
 C     * ENSURE TRANSFORM ROW SIZE IS AT LEAST AS BIG AS THAT FOR GENERAL
 C     * COMPUTATIONS.
 C
-      IF(ILG.GT.ILG_TP)                   CALL XIT('GCM',-3) 
+      IF(ILG.GT.ILG_TP)                   CALL XIT('GCM',-3)
 C
-C     
+C
 C     * ENSURE TRANSFORM ROW SIZE IS AT LEAST AS BIG AS THAT FOR GENERAL
 C     * COMPUTATIONS.
 C
-      IF(ILGD.GT.ILG_TD)                   CALL XIT('GCM',-4) 
+      IF(ILGD.GT.ILG_TD)                   CALL XIT('GCM',-4)
 C
 C     * SET VALUE FOR USE IN "MPILAT" COMMON BLOCK, EQUIVILENT TO ILAT.
 C     * THIS IS NECESSARY BECAUSE ILAT IS DEFINED IN A PARAMETER STATEMENT.
@@ -1418,13 +1447,13 @@ C     * ABORT IF READ-IN VALUES OF LONSL AND NLAT (IN COMMON BLOCK "SIZES")
 C     * ARE NOT THE SAME AS THOSE DEFINED THROUGH GCMPARM.
 C
       IF(LONSL.NE.LONSLX)                             THEN
-         PRINT *, '0LONSL,LONSLX = ',LONSL,LONSLX 
-         CALL XIT('GCM',-6)  
+         PRINT *, '0LONSL,LONSLX = ',LONSL,LONSLX
+         CALL XIT('GCM',-6)
       ENDIF
 C
       IF(NLAT.NE.NLATX)                             THEN
          PRINT *, '0NLAT,NLATX = ',NLAT,NLATX
-         CALL XIT('GCM',-7)  
+         CALL XIT('GCM',-7)
       ENDIF
 
 #if defined relax
@@ -1685,7 +1714,7 @@ C     * ADVECTED OR NOT ("ITRADV") AND WHETHER PHYSICS IS DONE
 C     * ("ITRPHS").
 C
       CALL TRINFO10(SREF,SPOW,ITRVAR,ITRAFLX,ITRINIT,QMIN,
-     1              NTRACP,IAINDT) 
+     1              NTRACP,IAINDT)
 C
 C     * CONSISTENCY CHECKS FOR LAKES.
 C
@@ -1741,7 +1770,7 @@ C     * ABORT IF TOTAL NUMBER OF ADVECTED/NON-ADVECTED SPECIES DO NOT
 C     * MATCH THOSE FROM GCMPARM (FOR SPECTRAL TRACERS ONLY).
 C
       NNADV=0
-      DO N=1,NTRAC                                          
+      DO N=1,NTRAC
         IF(ITRADV(N).EQ.0) THEN
           NNADV=NNADV+1
           INDXNA(NNADV)=N
@@ -1754,7 +1783,7 @@ C
       ENDIF
 C
       NADV=0
-      DO N=1,NTRAC                                          
+      DO N=1,NTRAC
         IF(ITRADV(N).NE.0) THEN
           NADV=NADV+1
           INDXA(NADV)=N
@@ -1806,13 +1835,13 @@ C
 C
 C     * ABORT IF SHORTWAVE CALCULATIONS NOT DONE AT EVERY FULL LONGWAVE
 C     * CALCULATION (NEED OZONE WHICH IS CONTROLLED BY "ICSW", IN LONGWAVE).
-C     * ALSO ABORT IF SHORTWAVE CALCULATIONS (AND HENCE CLOUD 
+C     * ALSO ABORT IF SHORTWAVE CALCULATIONS (AND HENCE CLOUD
 C     * CALCULATIONS) ARE NOT DONE AT EVERY SAVE STEP FOR DIAGNOSTIC
 C     * FIELDS (FOR CALCULATION OF TOTAL CLOUD COVER DIAGNOSTIC,ETC.).
 C
       IF(MOD(ICLW, ICSW).NE.0)                     CALL XIT ('GCM', -12)
       IF(MOD(ISRAD,ICSW).NE.0)                     CALL XIT ('GCM', -13)
- 
+
       IF(MOD(ISGG, ICSW).NE.0)                     CALL XIT ('GCM', -14)
       !--- Remove this line in order to couple more frequently than 1 day
 C     IF(MOD(KSTEPS, ISRAD).NE.0)              CALL XIT ('GCM', -44)
@@ -1839,7 +1868,7 @@ C
       ENDIF
 C
       CALL FTSETUP (TRIGS, IFAX, LONSL)
-      CALL FTSETUP (TRIGSD,IFAXD,LONSLD)     
+      CALL FTSETUP (TRIGSD,IFAXD,LONSLD)
 C
       KHEM     = 0
       KOUNT    = KSTART
@@ -1863,7 +1892,7 @@ C
          LEVSPEC=LEVS
       ENDIF
 C
-      IF(NTRAC.EQ.0 .OR. (ITRVAR.EQ.NC4TO8("SL3D") .OR. 
+      IF(NTRAC.EQ.0 .OR. (ITRVAR.EQ.NC4TO8("SL3D") .OR.
      1                    ITRVAR.EQ.NC4TO8("SLQB")))           THEN
          NTRSPEC=0
          ITRSPEC=0
@@ -1875,7 +1904,7 @@ C
 C     *** ENSURE MOISTURE AND TRACER VARIABLES ARE CONSISTENT ***
 C
       IF( MOIST.EQ.NC4TO8("SL3D") .OR.  MOIST.EQ.NC4TO8("SLQB") .OR.
-     1   ITRVAR.EQ.NC4TO8("SL3D") .OR. ITRVAR.EQ.NC4TO8("SLQB"))   
+     1   ITRVAR.EQ.NC4TO8("SL3D") .OR. ITRVAR.EQ.NC4TO8("SLQB"))
      2                       CALL XIT ('GCM',-19)
 C
       IF (IFDIFF.EQ.1)THEN
@@ -1963,6 +1992,25 @@ C     * COMPLETE SET OF LATITUDES (FOR THE LEGENDRE TRANSFORM).
 C     * THE OTHERS APPLY LOCALLY ON EACH NODE ONLY.
 
       CALL GAUSS  (NLATH,SLX,WLX,CLX,RADLX,WOCSLX)
+C     * NEED TO BE ABLE TO COMPUTE THE UPPER AND LOWER LATITUDE BOUNDARIES
+C     * FOR THE GAUSSIAN GRID.  COMPUTE THE ACCUMULATED WEIGHTS FOR THE NORTHERN
+C     * GOING FROM THE POLE TO EQUATOR
+
+      R2D           =  180.0/3.141592654
+      WLXACCUM      =  1.0
+      RADBX(1)      =  1.0
+      RADBX(NLAT+1) = -1.0
+      RADBX(NLATH)  =  0.0
+      DO I = 2, NLATH
+          IOTHER        = NLAT-I+2
+          WLXACCUM      = WLXACCUM - WLX(I-1)
+          RADBX(I)      = WLXACCUM
+          RADBX(IOTHER) = -RADBX(I)
+      END DO
+      DO I = 1, NLAT
+          RADBXU(I) = ASIN(RADBX(I))*R2D
+          RADBXD(I) = ASIN(RADBX(I+1))*R2D
+      END DO ! I
 #ifdef use_cancpl
       lon_coord = 0.0_8
       lat_coord = 0.0_8
@@ -1974,15 +2022,32 @@ C     * THE OTHERS APPLY LOCALLY ON EACH NODE ONLY.
       gauss_wgt(1:nlat) = wlx(1:nlat)
 #endif
       CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,
-     1             SLX,WLX,CLX,RADLX,WOCSLX,PII)
-      CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,
-     1             WL,RADL,ILAT,LONSL,IJPAK)
+     1             SLX,WLX,CLX,RADLX,WOCSLX,RADBXU,RADBXD,PII)
+      CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,LATUPAK,LATDPAK,
+     1             WL,RADL,RADBU,RADBD,ILAT,LONSL,IJPAK)
+C LATITUDES IN DEGREES RATHER THAN RADIANS
+      DLATPAK = RADJPAK*R2D
+
       CALL TRIGML4A(NLATH,NLAT,SLA,WLA,CLA,RADLA,WOCSLA,
      1              SLX,WLX,CLX,RADLX,WOCSLX,PII)
+
+C COMPUTE THE LONGITUDE BOUNDARIES FOR EACH GRIDBOX
+      DELTA_LON = 0.5*(DLONPAK(2)-DLONPAK(1)) ! SINCE EQUI-SPACED
+      DO IJ = 1, IJPAK
+         LONDPAK(IJ) = DLONPAK(IJ)-DELTA_LON
+         LONUPAK(IJ) = DLONPAK(IJ)+DELTA_LON
+C CHECKS IF WRAPPED AROUND 0 DEGREE POINT
+         IF (LONDPAK(IJ) .LT. 0.0) THEN
+            LONDPAK(IJ) = LONDPAK(IJ)+360.0
+         ENDIF
+         IF (LONUPAK(IJ) .GT. 360.0) THEN
+            LONUPAK(IJ) = LONUPAK(IJ)-360.0
+         END IF
+      END DO ! IJ
 C
       CALL GAUSS (NLATHD,SLDA,WLDA,CLDA,RADLDA,WOCSLDA)
       CALL TRIGLX2(NLATHD,ILATD,SLD,WLD,CLD,RADLD,WOCSLD,
-     1             SLDA,WLDA,CLDA,RADLDA,WOCSLDA,PII) 
+     1             SLDA,WLDA,CLDA,RADLDA,WOCSLDA,PII)
 
       CALL BASCALX (SGB,SHB,SG,SH, ILEV, LAY)
       PTOIT = MAX(PTOIT,PTMIN)
@@ -2014,7 +2079,7 @@ C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
 
       CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
      1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
-      CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)  
+      CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
 C
 C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
 C     * WRITING RESTART FILE.
@@ -2185,11 +2250,11 @@ C
 C     * OBTAIN HOSKINS PHYSICS FILTER FROM FILE.
 C
       IU=newunit(0)
-      open(IU,file='SPFILT',FORM='UNFORMATTED') 
+      open(IU,file='SPFILT',FORM='UNFORMATTED')
       CALL GETSPN (IU,HOSKF,GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
-     1             NC4TO8("SPEC"), -1, NC4TO8("FILT"),-1,  
-     2             OK)           
-      close(IU) 
+     1             NC4TO8("SPEC"), -1, NC4TO8("FILT"),-1,
+     2             OK)
+      close(IU)
       do i=1,la
          unitf(i)=(1.,0.)
 cccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
@@ -2199,7 +2264,7 @@ C--------------------------------------------------------------------------
 C     * THIS BLOCK DEFINES ALL THE TIME-INVARIANT CONSTANTS FOR THE PHYSICS.
 C     * (FROM HERE TO END OF SECTION 0).
 C     * **** ALSO NOTE THAT THE CALL TO "SDET3" OPERATES IN THE SAME MANNER,
-C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! **** 
+C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! ****
 C
 C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
 C     * PHYS_PARM NAMELIST IN THE PHYS_PARM FILE.
@@ -2210,9 +2275,9 @@ C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
 C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
 C
       CALL TOPLW(SHB,PTOIT,ILEV)
-C  
+C
 C     * DEFINE RADIATION CONSTANTS AND DATA HERE. NOTE THAT FOR TIME-
-C     * VARYING CONSTANTS, ONE CAN USE THESE AS VALUES AT KOUNT=0, THEN 
+C     * VARYING CONSTANTS, ONE CAN USE THESE AS VALUES AT KOUNT=0, THEN
 C     * MODIFY IN TIME AT START OF SECTION 2, BASED ON VALUES OF KOUNT,DELT.
 C
       CALL RADCONS4
@@ -2290,6 +2355,28 @@ C     * DEFINE LAND-SURFACE PARAMETERS.
 C
       CALL GWLOOKU3
       CALL HYDCON5(DELT)
+
+#if defined cf_sites
+C Gather the boundaries for each GCM gridbox and save it for later use
+C to locate points within the GCM.
+
+      CALL GATHER_REAL_FIELD(LONDPAK,LON1,ILAT,FLONDPAK)
+      CALL GATHER_REAL_FIELD(LONUPAK,LON1,ILAT,FLONUPAK)
+      CALL GATHER_REAL_FIELD(LATDPAK,LON1,ILAT,FLATDPAK)
+      CALL GATHER_REAL_FIELD(LATUPAK,LON1,ILAT,FLATUPAK)
+
+      IF (MYNODE .EQ. 0) THEN
+
+! Locate the stations on the Gaussian grid here since will not
+! change with time.  For orbit need to compute at each timestep
+
+         INVAR = 0
+         CALL FIND_STATIONS(FLONDPAK,FLONUPAK,FLATDPAK,FLATUPAK, ! INPUT
+     1                      INVAR, LON1,ILAT,
+     2                      NUM_SITES, LON_STAT, LAT_STAT,
+     4                      CF_SITE_IND)                      ! OUTPUT
+      END IF
+#endif
 C
 #if (defined(use_mcica) || defined(use_cosp))
 ! JNSC ADD CALL TO READ XCW
@@ -2411,12 +2498,12 @@ C     * ERROR INCONSISTENCY CHECKS.
 C
 #ifndef transient_aerosol_emissions
       CALL XIT('GCM',-34)
-#endif  
+#endif
 #ifndef transient_ozone_concentrations
       CALL XIT('GCM',-35)
-#endif  
+#endif
 #if defined mam
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, 
+      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf,
      1                  cpvf, gvf, co2vf,
      2                  effh, effsrc, to2, effo2nir,
      3                  x1chem, x2chem, dxchem, wchem, k1chem,
@@ -2844,7 +2931,7 @@ c     read second time step (land b-c)
 #endif
 
 #if defined agcm_river_routing
-C 
+C
 C     * GET THE TARGETTING PARAMETERS USED TO MOVE LAND MOISTURE TO OCEANS.
 C
       CALL GETRPARM(NURT,SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
@@ -2861,7 +2948,7 @@ C     * READ DATA FROM FILE NUSP
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),
      &                      date_time)
         w1_rrstart = timer(date_time)
-        w1_agcm    = w1_rrstart 
+        w1_agcm    = w1_rrstart
       endif
 c
 c     * initialize accumulation timers to zero.
@@ -2922,19 +3009,19 @@ C
      3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
 #endif
       CALL RSTARTH(
-     1       +1,   NUSP, 
+     1       +1,   NUSP,
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
-     5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
+     5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
      8    INDXA,
      9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      A   ITRLVS, ITRLVF, IVTAU,
-     B        P,      C,      T,     ES, 
-     C       PM,     CM,     TM,    ESM, 
-     D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
+     B        P,      C,      T,     ES,
+     C       PM,     CM,     TM,    ESM,
+     D       PS,    PSM,   PHIS,   TRAC,   TRACM,
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
@@ -3026,14 +3113,14 @@ C
         call Recv_fld (MSG,  JBUF,   coupler, d_msg)
 #endif
       END IF
- 
+
       MSG_MPI = MSG(1)
 
       IF (NNODE  > 1) THEN
        CALL MPI_BCAST(MSG_MPI, ONE_4, MY_INT_TYPE, ZERO_4,
      +                AGCM_COMMWRLD, ierr)
       ENDIF
-C  
+C
 C     * EXIT LOOP IF WE ARE AT THE END OF A MONTH.
 C
       IF (MSG_MPI .NE. 1) GO TO 999
@@ -3041,7 +3128,7 @@ C
 C     * INITIALIZE COUPLING ACCUMULATION FIELDS.
 C
       GTPAX=0.
-      CALL PKZEROS2(BEGIPAL, IJPAK,   1)     
+      CALL PKZEROS2(BEGIPAL, IJPAK,   1)
       CALL PKZEROS2(BEGOPAL, IJPAK,   1)
       CALL PKZEROS2(BWGIPAL, IJPAK,   1)
       CALL PKZEROS2(BWGOPAL, IJPAK,   1)
@@ -3115,7 +3202,7 @@ C
       ENDDO
 #if defined (carbon)
 C
-C     * OBTAIN INTERPOLATED CO2 SURFACE EMISSIONS TO CURRENT TIMESTEP AND 
+C     * OBTAIN INTERPOLATED CO2 SURFACE EMISSIONS TO CURRENT TIMESTEP AND
 C     * ADD TO "XSFX" ARRAY.
 C
 C     * FOR ANTHROPOGENIC EMISSIONS, SINCE MDAYT IS NOT CHANGED UNTIL
@@ -3142,7 +3229,7 @@ C
 C     * ADD CO2 FLUX FROM COUPLER OVER NON-LAND.
 C
       DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + 
+        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) +
      1                    FCOOPAK(I)*(1.-FLNDPAK(I)-FLKUPAK(I))
       ENDDO
 #endif
@@ -3152,10 +3239,10 @@ C     * ADD CO2 FLUX FROM CTEM TO THAT (PASSED FROM THE COUPLER) FOR THE OCEAN.
 C
       DO M=1,NTLD
       DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + 
+        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) +
      1                    (FCOLPAT(I,M)*0.044011)*FAREPAT(I,M)
       ENDDO
-      ENDDO      
+      ENDDO
 #endif
 #endif
 %ENDIF
@@ -3322,7 +3409,8 @@ C
 C
       CALL SAVING9 (LSSP,LSGG,LSRAD,LSBEG,LSTR,LSHF,LCSW,LCLW,LSCOSP,
      1              ISSP,ISGG,ISRAD,ISBEG,ISTR,ISHF,ICSW,ICLW,ISCOSP,
-     2              LSDAY,LS3HR,DELT,NDAYS,NSECS)
+     2              ISST,
+     2              LSDAY,LS3HR,LSST,DELT,NDAYS,NSECS)
 C
 C     * ABORT IF FIRST TIMESTEP OF A RUN IS NOT A FULL RADIATION CALCULATION.
 C     * THIS IS NECESSARY SINCE WE DON'T SAVE THE INTERMEDIATE INSTANTANEOUS
@@ -3417,7 +3505,7 @@ C
       CALL RANDOM_SEED(PUT=ISEED(1:N_ISEED))
 C
 C     * Prime the RNG.
-C      
+C
       DO ix = 1,10
          CALL RANDOM_NUMBER(RANDUMB)
       END DO
@@ -3431,7 +3519,7 @@ C
          CALL RANDOM_NUMBER(RANDUMB)
          RANDOMPAK(IP0J) = 0.0
          CALL RGTOCG2(RANDOMPAK,RANDUMB,LONSL,NLAT,ILAT)
-         
+
          DO I = 1, IP0J
             RANDOM_LOC     = RANDOMPAK(I)*RMAX_INT
             RANDOM_LOC     = MAX(RANDOM_LOC, R_ONE)
@@ -3503,7 +3591,7 @@ C
         TGPAK=0.   ; WGLPAK=0.  ; WGFPAK=0.
         ZPNDPAK=0. ; TBASPAK=0. ;
         TVPAK=0.   ; WVLPAK=0.  ; WVFPAK=0.
-        TTPAK=0.   ; MVPAK=0.   ; WSNOPAK=0. 
+        TTPAK=0.   ; MVPAK=0.   ; WSNOPAK=0.
         DPTHPAK=0.
 
         DO I=1,LONSL*ILAT
@@ -3562,7 +3650,7 @@ C        * SPECTRAL SPACE ("X" VALUES).
 C        *** THESE NEED TO BE CALCULATED FOR ALL NODES IN THE USUAL  ***
 C        *** TRIANGULAR ORDER FOR EACH NODE, DUE TO THE INCREMENTING ***
 C        *** OF "A" AND "B" IN ALPST3X. THE PROPER STARTING ADDRESS  ***
-C        *** INTO THESE ARRAYS IS PASSED IN THE LEGENDRE TRANSFORM   *** 
+C        *** INTO THESE ARRAYS IS PASSED IN THE LEGENDRE TRANSFORM   ***
 C        *** LOOPS.                                                  ***
 
          CALL ALPST3X (ALPD,LSRTOTAL,LMTOTAL,SLDA,EPSI,NLATD,IRAM)
@@ -3645,12 +3733,12 @@ C
 C     * INITIALIZE CONVECTIVE COUNTERS, GLOBAL AMOUNT OF FIXER AND
 C     * THE SO-CALLED ENERGETICS. THIS IS DONE IN 2 STEPS.
 C
-C     * INITIALIZATION OF THE PRIVATE (FOR EACH LATITUDE 
+C     * INITIALIZATION OF THE PRIVATE (FOR EACH LATITUDE
 C     * SET (TASK)) ACCUMULATORS.
 C
       DO 237 J=1,NTASK_P
-         BWGK(J)  = 0.  
-         QFSO(J)  = 0. 
+         BWGK(J)  = 0.
+         QFSO(J)  = 0.
 C
          DO 234 L=1,ILEV
             TFICQJ  (L,J)  =0.
@@ -3676,8 +3764,8 @@ C
             XSFX(N,J)=0.
             XTVI(N,J)=0.
   236    CONTINUE
-C                                                   
-  237 CONTINUE  
+C
+  237 CONTINUE
 C
 C     * INITIALIZATION OF THE TOTAL ACCUMULATORS IN WHICH
 C     * EACH LATITUDE SET (TASK) WILL PARTICIPATE THROUGH
@@ -3688,7 +3776,7 @@ C
       TFICQ=0.
 C
       DO 238 L=1,ILEV
-         TOTENER(L,1) =0. 
+         TOTENER(L,1) =0.
          TOTENER(L,2) =0.
          TOTENER(L,3) =0.
          TOTENER(L,4) =0.
@@ -3714,7 +3802,7 @@ C
   240 CONTINUE
 C
 C     * SWAP PROGNOSTIC SPECTRAL DATA TO FORMAT MORE SUITABLE FOR
-C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2". 
+C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2".
 C
       CALL SWAPF(SPEC1,SPEC2,
      1           PS,P,C,T,ES,TRAC,FVORT,
@@ -3726,7 +3814,7 @@ C
       wc_postlin = wc_postlin + (w2_postlin - w1_postlin)
 #endif
 C======================================================================
-C     * LEGENDRE TRANSFORM FROM SPECTRAL SPACE, DISTRIBUTED IN PARALLEL 
+C     * LEGENDRE TRANSFORM FROM SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
 C     * OVER M-SPACE.
 C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
 C     * EQUALLY AMONG THE OPENMP PROCESSORS.
@@ -3747,7 +3835,7 @@ C
      1             ILEV,LEVS,
      2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
      3             NLATD,ITRSPEC,NTRSPEC,
-     4             M,NTOT)   
+     4             M,NTOT)
 %ENDIF
 %IF -DEF,MPI
 C
@@ -3758,7 +3846,7 @@ C
      1             ILEV,LEVS,
      2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
      3             NLATD,ITRSPEC,NTRSPEC,
-     4             M,NTOT)   
+     4             M,NTOT)
 %ENDIF
 
       ENDDO
@@ -3776,7 +3864,7 @@ C     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVI
       call spec_fwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOUR1DM,FOUR1DJ,
-     1                    SBUF,SZ,SOFFSET,ROFFSET) 
+     1                    SBUF,SZ,SOFFSET,ROFFSET)
 %ENDIF
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3807,8 +3895,8 @@ C
 %IF -DEF,MPI
      1  FOUR1D,    NLEVI,
 %ENDIF
-     2 ITRSPEC,  NTRSPEC,  
-     3  ALFMOD,     SREF,    SPOW,    SMIN,    QMIN, 
+     2 ITRSPEC,  NTRSPEC,
+     3  ALFMOD,     SREF,    SPOW,    SMIN,    QMIN,
 %IF DEF,MPI
      4 FOURD1J,  FOURD2J, FOURD3J,  NLEVO1,  NLEVO2,  NLEVO3      )
 %ENDIF
@@ -3831,13 +3919,13 @@ C     * convert from some latitudes, all m => all latitudes, some m.
 C
       NL2 = 2*NLEVO1
       call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD1J,FOURD1M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET) 
+     1                    SBUF,SZ,SOFFSET,ROFFSET)
       NL2 = 2*NLEVO2
       call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD2J,FOURD2M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET) 
+     1                    SBUF,SZ,SOFFSET,ROFFSET)
       NL2 = 2*NLEVO3
       call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD3J,FOURD3M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET) 
+     1                    SBUF,SZ,SOFFSET,ROFFSET)
 %ENDIF
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3848,7 +3936,7 @@ C
 C
 C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE LATITUDE
 C     * INFORMATION FOR THE SUBSET OF M-SPACE (LM) ON EACH NODE.
-C     * WE CAN THEN PROCEED WITH THE LEGENDRE TRANSFORMATION BACK TO 
+C     * WE CAN THEN PROCEED WITH THE LEGENDRE TRANSFORMATION BACK TO
 C     * SPECTRAL SPACE.
 C
 C     * GET THE MEMORY DYNAMICALLY FOR THE LOCAL ARRAY SPTP.
@@ -3857,7 +3945,7 @@ C
       NLEV=3*ILEV+LEVS+NTRSPEC*ILEV+2
       ALLOCATE(SPTP(NLEV,LA))
 C
-C     * LEGENDRE TRANSFORM TO SPECTRAL SPACE, DISTRIBUTED IN PARALLEL 
+C     * LEGENDRE TRANSFORM TO SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
 C     * OVER M-SPACE.
 C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
 C     * EQUALLY AMONG THE OPENMP PROCESSORS.
@@ -3876,7 +3964,7 @@ C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
 C
         CALL LEGBD2(SPTP(1,NL),
      1            FOURD1M(1,1,1,MM),FOURD2M(1,1,1,MM),FOURD3M(1,1,1,MM),
-     2            ALPDX(1,NA),DALPDX(1,NA),DELALPDX(1,NA), 
+     2            ALPDX(1,NA),DALPDX(1,NA),DELALPDX(1,NA),
      3            WLDA,WOCSLDA,ILEV,LEVS,NLATD,
      4            ITRSPEC,NTRSPEC,
      5            M,NTOT)
@@ -3888,7 +3976,7 @@ C       * USUAL 1,2,,,,LM ORDER.
 C
         CALL LEGBD2(SPTP(1,NL),
      1             FOURD1(1,1,1,M),FOURD2(1,1,1,M),FOURD3(1,1,1,M),
-     2             ALPDX(1,NA),DALPDX(1,NA),DELALPDX(1,NA), 
+     2             ALPDX(1,NA),DALPDX(1,NA),DELALPDX(1,NA),
      3             WLDA,WOCSLDA,ILEV,LEVS,NLATD,
      4             ITRSPEC,NTRSPEC,
      5             M,NTOT)
@@ -3912,16 +4000,16 @@ C     * BEFORE THE HORIZONTAL DIFFUSION.
 
       ALLOCATE(SC(LEN_MAXD))
 
-      CALL NOUVAL3( 
+      CALL NOUVAL3(
      1             P, C, T, ES, PS, TRAC, ITRSPEC, NTRSPEC,
-     2             LR, LA, LM, LSR, ILEV, LEVSPEC, LMTOTAL,    
-     3             PT, CT, TT, EST, PST, TRACT,          
-     4             SC(ID(15)), SC(ID(15)),               
-     5             OSIILA, DEL2LA,                       
-     6             AM, BM, CMM,                          
-     7             PHIS,TREF,RGAS,DT                     
+     2             LR, LA, LM, LSR, ILEV, LEVSPEC, LMTOTAL,
+     3             PT, CT, TT, EST, PST, TRACT,
+     4             SC(ID(15)), SC(ID(15)),
+     5             OSIILA, DEL2LA,
+     6             AM, BM, CMM,
+     7             PHIS,TREF,RGAS,DT
      8                                                           )
-                                     
+
       DEALLOCATE(SC)
 
 C     * INITIALIZED TENDENCIES BASED ON ABOVE NEW VALUES SO THAT
@@ -4355,7 +4443,7 @@ c     compute heat tendencies
         fwi=fmo-fww-fii         ! water/ice fraction
 
         if (fmo.gt.0.5)then
-c       compute heat tendencies in grid cells well in the ocean 
+c       compute heat tendencies in grid cells well in the ocean
 
 C       TBE? = heat fluxes due to SST difference
           if(fww.gt.1.e-3)then
@@ -4703,7 +4791,7 @@ C     * LOOP.
       CALL QDTFPC3 (P,C,P,C,RNS2LA,LA,ILEV,-1)
 C
 C     * SWAP PROGNOSTIC SPECTRAL DATA TO FORMAT MORE SUITABLE FOR
-C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2". 
+C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2".
 C
       CALL SWAPF(SPEC1,SPEC2,
      1           PS,P,C,T,ES,TRAC,FVORT,
@@ -4716,7 +4804,7 @@ C==================================================================
       wc_postdyn = wc_postdyn + (w2_postdyn - w1_postdyn)
 #endif
 C
-C     * LEGENDRE TRANSFORM FROM SPECTRAL SPACE, DISTRIBUTED IN PARALLEL 
+C     * LEGENDRE TRANSFORM FROM SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
 C     * OVER M-SPACE.
 C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
 C     * EQUALLY AMONG THE OPENMP PROCESSORS.
@@ -4737,7 +4825,7 @@ C
      1             ILEV,LEVS,
      2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
      3             NLAT,ITRSPEC,NTRSPEC,
-     4             M,NTOT)   
+     4             M,NTOT)
 %ENDIF
 %IF -DEF,MPI
 C
@@ -4748,7 +4836,7 @@ C
      1             ILEV,LEVS,
      2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
      3             NLAT,ITRSPEC,NTRSPEC,
-     4             M,NTOT)   
+     4             M,NTOT)
 %ENDIF
 
       ENDDO
@@ -4766,7 +4854,7 @@ c     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVI
       call spec_fwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOUR1PM,FOUR1PJ,
-     1                    SBUF,SZ,SOFFSET,ROFFSET) 
+     1                    SBUF,SZ,SOFFSET,ROFFSET)
 %ENDIF
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -4813,11 +4901,11 @@ C
 %ENDIF
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
- 
+
      4     IL1,    IL2,     IL1Z, IL2Z, LEV,
      5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
      X  NTRACP, IAIND,
-     6    IGWD, NAZMTH,    NHAR, 
+     6    IGWD, NAZMTH,    NHAR,
      7   KOUNT,    GMT,     DAY,     DT,
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
      9 TOTENERJ,  QMOMJ,  TFICQJ, TRACOLJ,  TMOMJ, TFICXJ, TPHSXJ,
@@ -4849,7 +4937,7 @@ C     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVOP
       call spec_bwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOURP1J,FOURP1M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET) 
+     1                    SBUF,SZ,SOFFSET,ROFFSET)
 %ENDIF
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -4860,7 +4948,7 @@ C
 C
 C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE LATITUDE
 C     * INFORMATION FOR THE SUBSET OF M-SPACE (LM) ON EACH NODE.
-C     * WE CAN THEN PROCEED WITH THE LEGENDRE TRANSFORMATION BACK TO 
+C     * WE CAN THEN PROCEED WITH THE LEGENDRE TRANSFORMATION BACK TO
 C     * SPECTRAL SPACE.
 C
 C     * GET THE MEMORY DYNAMICALLY FOR THE LOCAL ARRAY SPTP.
@@ -4869,7 +4957,7 @@ C
       NLEV=3*ILEV+LEVS+NTRSPEC*ILEV
       ALLOCATE(SPTP(NLEV,LA))
 C
-C     * LEGENDRE TRANSFORM TO SPECTRAL SPACE, DISTRIBUTED IN PARALLEL 
+C     * LEGENDRE TRANSFORM TO SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
 C     * OVER M-SPACE.
 C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
 C     * EQUALLY AMONG THE OPENMP PROCESSORS.
@@ -4888,7 +4976,7 @@ C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
 C
         CALL LEGBP2(SPTP(1,NL),
      1              FOURP1M(1,1,1,MM),
-     2              ALPX(1,NA),DALPX(1,NA), 
+     2              ALPX(1,NA),DALPX(1,NA),
      3              WLA,WOCSLA,ILEV,LEVS,NLAT,
      4              ITRSPEC,NTRSPEC,
      5              M,NTOT)
@@ -4900,7 +4988,7 @@ C       * USUAL 1,2,,,,LM ORDER.
 C
         CALL LEGBP2(SPTP(1,NL),
      1              FOURP1(1,1,1,M),
-     2              ALPX(1,NA),DALPX(1,NA), 
+     2              ALPX(1,NA),DALPX(1,NA),
      3              WLA,WOCSLA,ILEV,LEVS,NLAT,
      4              ITRSPEC,NTRSPEC,
      5              M,NTOT)
@@ -4924,25 +5012,25 @@ C     * THEY WERE ALL INITIALIZED TO ZERO AT THE BEGIN OF SECTION 3
 C     * JUST BEFORE THE S-L LATITUDE LOOP.
 C
 C     * USING MPI_ALLGATHER TO PERFORM THE SAME CALCULATION ON ALL NODES
-C     * IN THE SAME ORDER.      
+C     * IN THE SAME ORDER.
 C
       DO J = 1, NTASK_P
         XFER % BWGK(J)  = BWGK(J)
         XFER % QFSO(J)  = QFSO(J)
 C
         DO L=1,ILEV
-           XFER % TOTENERJ(L,1,J) = TOTENERJ(L,1,J) 
-           XFER % TOTENERJ(L,2,J) = TOTENERJ(L,2,J) 
-           XFER % TOTENERJ(L,3,J) = TOTENERJ(L,3,J) 
-           XFER % TOTENERJ(L,4,J) = TOTENERJ(L,4,J) 
-           XFER % TOTENERJ(L,5,J) = TOTENERJ(L,5,J) 
-           XFER % TOTENERJ(L,6,J) = TOTENERJ(L,6,J) 
-           XFER % TOTENERJ(L,7,J) = TOTENERJ(L,7,J) 
-           XFER % TFICQJ  (L,J)   = TFICQJ  (L,J) 
+           XFER % TOTENERJ(L,1,J) = TOTENERJ(L,1,J)
+           XFER % TOTENERJ(L,2,J) = TOTENERJ(L,2,J)
+           XFER % TOTENERJ(L,3,J) = TOTENERJ(L,3,J)
+           XFER % TOTENERJ(L,4,J) = TOTENERJ(L,4,J)
+           XFER % TOTENERJ(L,5,J) = TOTENERJ(L,5,J)
+           XFER % TOTENERJ(L,6,J) = TOTENERJ(L,6,J)
+           XFER % TOTENERJ(L,7,J) = TOTENERJ(L,7,J)
+           XFER % TFICQJ  (L,J)   = TFICQJ  (L,J)
            XFER % QMOMJ   (L,J)   = QMOMJ   (L,J)
-           XFER % SCALJ   (L,J)   = SCALJ   (L,J)  
+           XFER % SCALJ   (L,J)   = SCALJ   (L,J)
         ENDDO
-C   
+C
         DO N=1,NTRAC
            DO L=1,ILEV
               XFER % TRACOLJ(L,N,J) = TRACOLJ(L,N,J)
@@ -4979,10 +5067,10 @@ C
           QFSOT = QFSOT + XF_PTR % QFSO(J)
 C
           DO  L=1,ILEV
-            TOTENER(L,1) = XF_PTR % TOTENERJ(L,1,J) + TOTENER(L,1) 
+            TOTENER(L,1) = XF_PTR % TOTENERJ(L,1,J) + TOTENER(L,1)
             TOTENER(L,2) = XF_PTR % TOTENERJ(L,2,J) + TOTENER(L,2)
             TOTENER(L,3) = XF_PTR % TOTENERJ(L,3,J) + TOTENER(L,3)
-            IF( MOIST.NE.NC4TO8("SL3D") .AND. 
+            IF( MOIST.NE.NC4TO8("SL3D") .AND.
      1          MOIST.NE.NC4TO8("SLQB") )           THEN
               TOTENER(L,4) = XF_PTR % TOTENERJ(L,4,J) + TOTENER(L,4)
               QMOM   (L)   = XF_PTR % QMOMJ   (L,J)   + QMOM   (L)
@@ -4995,7 +5083,7 @@ C
           ENDDO
 C
           DO  N=1,NTRAC
-            IF( ITRVAR.NE.NC4TO8("SL3D") .AND. 
+            IF( ITRVAR.NE.NC4TO8("SL3D") .AND.
      1          ITRVAR.NE.NC4TO8("SLQB") )           THEN
               DO L=1,ILEV
                 TRACOL(L,N) = XF_PTR % TRACOLJ(L,N,J) + TRACOL(L,N)
@@ -5045,7 +5133,7 @@ C        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
 C        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
 C      ENDIF
 
-C-------------------------------------------------------------------- 
+C--------------------------------------------------------------------
 C     * SECTION 4- END OF LATITUDE LOOPS.
 
 C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
@@ -5059,21 +5147,21 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
      4              XSRCRAT,XSRCRM1,ITRADV,XREF,XPP,XP0,XPM,
      5              QMOM,SCAL,TMOM,TSCAL,TTOT,TSCM,
      6              XSRC0,XSRCM,XSCL0,XSCLM,
-     7              DELT,MOIST,ITRVAR,LA,ILEV,LEVS,          
+     7              DELT,MOIST,ITRVAR,LA,ILEV,LEVS,
      8              IEPR,KOUNT,FS,FX,
      9              NTRAC,NTRACA,DOFILTR)
 
       DEALLOCATE(SC)
 C--------------------------------------------------------------------
-C     * SECTION 5 - REMAINING SPECTRAL CALCULATIONS, INCLUDING 
-C     *             HORIZONTAL DIFFUSION AND TIMEFILTER. 
+C     * SECTION 5 - REMAINING SPECTRAL CALCULATIONS, INCLUDING
+C     *             HORIZONTAL DIFFUSION AND TIMEFILTER.
 C     *             ALSO MASS CONSERVATION FOR S/L.
 C
 C     * PERFORM AN EXPLICIT TIMESTEP FROM THE CURRENT TIMESTEP
 C     * PHYSICS TENDENCIES.
 C
       CALL NOUVALP(
-     1             P, C, T, ES, TRAC, 
+     1             P, C, T, ES, TRAC,
      2             LA, ILEV, LEVSPEC, DT, ITRSPEC, NTRSPEC,
      3             PT, CT, TT, EST, TRACT)
 #if defined carbon
@@ -5090,9 +5178,9 @@ C
               IF(N.EQ.ICO2)                                       THEN
                 MNK    = (ILEV-1)*LA+1
                 TXLCO2 = REAL(TRAC(MNK,NA))/SQRT(2.)
-              ENDIF 
-            ENDDO      
-          ENDIF           
+              ENDIF
+            ENDDO
+          ENDIF
 C
           IF (NNODE  > 1) THEN
             CALL MPI_BCAST(TXLCO2, 1_4, MY_REAL_TYPE, 0_4,
@@ -5125,7 +5213,7 @@ C     * FOR THE FOLLOWING SECTION, THE CONSERVATION ON THE (0.0)
 C     * COEFFICIENT ONLY APPLIES IN A MULTI-MODE WORLD WHEN MYNODE=0,
 C     * IE THE FIRST ROW OF THE SPECTRAL TRIANGLE.
 C
-      IF(MYNODE.EQ.0)                                      THEN 
+      IF(MYNODE.EQ.0)                                      THEN
 C
 C      * ADJUST LNPS AS TO CONSERVE MASS EXACTLY.
 C      * CORRECTION MUST BE DONE HERE, SINCE MUST APPLY ON "TIME T" PS
@@ -5137,7 +5225,7 @@ C      * CORRECTION BETWEEN FILTERING AND UNFILTERING.
 
        PSM(1) = PSM(1) - CMPLX(SQRT(2.)*RATIO,0.)
       ENDIF
-    
+
       IF(MOIST.EQ.NC4TO8("   Q")) THEN
 C
 C        * ADJUST MOISTURE AS TO ELIMINATE ARTIFICIAL SOURCE CREATED IN
@@ -5166,7 +5254,7 @@ C
                   TRACM(MNK,NA) = TRACM(MNK,NA) * (1.-XSRCRATL(L,N))
                 ENDDO
               ENDDO
- 
+
             ENDIF
          ENDDO
       ENDIF
@@ -5223,7 +5311,7 @@ C
       IFDIFF = 0
       K      = KOUNT
 C
-C     * SET FLAG BEFORE KOUNT IS INCREMENTED SO THAT THE EXTRA GWD QTS 
+C     * SET FLAG BEFORE KOUNT IS INCREMENTED SO THAT THE EXTRA GWD QTS
 C     * ARE SAVED AT SAME TIMESTEPS AS SPECTRAL FIELDS.
 C
       KOUNT_INST_EXTRAGWD = KOUNT
@@ -5246,7 +5334,8 @@ C     * LOGICAL SWITCHES SET FOR THESE FIELDS.
 C
       CALL SAVING9 (LSSP,LSGG,LSRAD,LSBEG,LSTR,LSHF,LCSW,LCLW,LSCOSP,
      1              ISSP,ISGG,ISRAD,ISBEG,ISTR,ISHF,ICSW,ICLW,ISCOSP,
-     2              LSDAY,LS3HR,DELT,NDAYS,NSECS)
+     2              ISST,
+     2              LSDAY,LS3HR,LSST,DELT,NDAYS,NSECS)
 C
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5258,34 +5347,34 @@ C
 C
 C       * WRITE GHG CONSTANTS TO HISTORY FILE.
 C       * USE GLL TEMPORARY WORKSPACE.
-C 
+C
         CALL SETLAB(IBUF,nc4to8("GRID"),KOUNT,nc4to8("XXXX"),0,1,1,10,1)
 #ifndef carbon
         IBUF(3)=NC4TO8(" CO2")
         GLL(1)=CO2_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
 #endif
-C 
+C
         IBUF(3)=NC4TO8(" CH4")
         GLL(1)=CH4_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C 
+C
         IBUF(3)=NC4TO8(" N2O")
         GLL(1)=N2O_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C 
+C
         IBUF(3)=NC4TO8(" F11")
         GLL(1)=F11_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C 
+C
         IBUF(3)=NC4TO8(" F12")
         GLL(1)=F12_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C 
+C
         IBUF(3)=NC4TO8("F113")
         GLL(1)=F113_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C 
+C
         IBUF(3)=NC4TO8("F114")
         GLL(1)=F114_PPM
         CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
@@ -5314,7 +5403,7 @@ C
 C     * CALCULATE CORRECTION TO LOWEST LEVEL CO2 BASED ON
 C     * GLOBAL MEAN (FROM SPECTRAL (0,0) COEFFICIENT, RELATIVE
 C     * TO SPECIFIED LOWEST LEVEL INPUT (BOTH HAVING BEEN
-C     * ACCUMULATED OVER COUPLING FREQUENCY). 
+C     * ACCUMULATED OVER COUPLING FREQUENCY).
 C     * FIRST STORE PREVIOUS TIMESTEP VALUE INTO "__P" VARIABLE.
 C     * (THIS WILL BE USED IN THE NEXT TIMESTEP).
 C
@@ -5394,7 +5483,7 @@ C     * PRODUCE TOTAL BWG FROM THE VARIOUS COMPONENTS.
 C
       DO IJ=1,LONSL*ILAT
         BWGOPAL(IJ) = BWGOPAL(IJ)-(BWGKT/QFSOT)*QFSOPAL(IJ)
-        BWGPAL (IJ) = FLNDPAK(IJ)      *BWGLPAL(IJ) + 
+        BWGPAL (IJ) = FLNDPAK(IJ)      *BWGLPAL(IJ) +
      1                FAREPAT(IJ,IULAK)*BWGKPAL(IJ) +
      2                FAREPAT(IJ,IOWAT)*BWGOPAL(IJ) +
      3                FAREPAT(IJ,IOSIC)*BWGIPAL(IJ)
@@ -5662,19 +5751,19 @@ C
 C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
-     1       -1,   NUSP, 
+     1       -1,   NUSP,
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
-     5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
+     5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
      8    INDXA,
      9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
      A   ITRLVS, ITRLVF, IVTAU,
-     B        P,      C,      T,     ES, 
-     C       PM,     CM,     TM,    ESM, 
-     D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
+     B        P,      C,      T,     ES,
+     C       PM,     CM,     TM,    ESM,
+     D       PS,    PSM,   PHIS,   TRAC,   TRACM,
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
@@ -5728,11 +5817,11 @@ C
 C         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
 C         * SUCCESSFUL COMPLETION OF MODEL RUN (USED AT THE SCRIPT LEVEL)
 C         * AND CLOSE OUTPUT FILES.
-C 
+C
           WRITE(6,6008)
- 6008     FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***') 
+ 6008     FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
           CALL OFAPPND(98,'Switches','FORMATTED',IOS)
-          WRITE(98,9000) 'g0 0' 
+          WRITE(98,9000) 'g0 0'
  9000     FORMAT(A4)
           CLOSE (98)
           CLOSE (NUPR)
@@ -5740,6 +5829,7 @@ C
           CLOSE (NUINV)
           CLOSE (NUTM)
           CLOSE (NU3HR)
+          CLOSE (NUSITE)
         ENDIF
 %ENDIF
       CALL XIT ('GCM', 0)
@@ -5758,4 +5848,3 @@ C-----------------------------------------------------------------------
 C
       END
 %CALL XIT2
- 

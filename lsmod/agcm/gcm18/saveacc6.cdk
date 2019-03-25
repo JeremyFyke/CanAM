@@ -3461,4 +3461,5 @@ C
          NNAME = NC4TO8(VAR_NAME)
          CALL WRITE_STATION_INFO(STPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
      1                           LON1,ILAT,L,NSTATIONS,NUSTAT)
+      ENDIF
 #endif ! cf_sites

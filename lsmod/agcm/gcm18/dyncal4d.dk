@@ -194,7 +194,7 @@ C     * PARAMETRES DE LA DISCRETISATION VERTICALE:
 
       COMMON /EPS/ AA,BB,EPS1,EPS2
       COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW,
-     1                ISST,JLATPR
+     1                JLATPR
 C-----------------------------------------------------------------------
 C     * PRINT OUT INPUT VALUES FOR DEBUGGING, IF DESIRED.
 C

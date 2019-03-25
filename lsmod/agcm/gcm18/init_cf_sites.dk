@@ -8,17 +8,13 @@ c Input
 c   integer*4 mynode  ...mpi node (used to restrict I/O to node 0)
 c
 c Output
-c   integer   irefyrv ...Reference year to be used in stratospheric aerosol
-c                        scenario.
-c   integer   irefmnv ...Reference month to be used in stratospheric aerosol
-c                        scenario.
-C
+
 c Jason Cole 22 March 2019 - Initial version
 c***********************************************************************
       use cf_sites_defs, only: num_sites,
-    1                          cf_site_lon,
-    2                          cf_site_lat,
-    3                          cf_site_ind
+     1                         cf_site_lon,
+     2                         cf_site_lat,
+     3                         cf_site_ind
 
       implicit none
 
@@ -66,4 +62,5 @@ c-----------------------------------------------------------------------
           call xit("INIT_CF_SITES",-1)
         endif ! ok
       endif ! cf_sites_flag
-    end subroutine INIT_CF_SITES
+
+      end subroutine INIT_CF_SITES

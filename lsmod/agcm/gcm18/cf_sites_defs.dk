@@ -12,8 +12,8 @@
 
       !--- Define defaults.
 
-      integer :: num_sites
-      real, allocatable, dimension(:) : cf_site_lon, cf_site_lat
-      integer, allocatable, dimension(:) : cf_site_ind
-      
-   END MODULE CF_SITES_DEFS
+        integer :: num_sites
+        real, allocatable, dimension(:) :: cf_site_lon, cf_site_lat
+        integer, allocatable, dimension(:) :: cf_site_ind
+
+      END MODULE CF_SITES_DEFS

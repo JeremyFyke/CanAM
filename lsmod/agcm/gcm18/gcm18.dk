@@ -915,7 +915,7 @@ C
 #else
       logical, parameter :: with_agcm_river_routing = .false.
 #endif
-      logical : cf_sites_flag
+      logical :: cf_sites_flag
 C
 C     * TIME FILTER COEFFICIENTS.
 C
@@ -2021,7 +2021,7 @@ C     * GOING FROM THE POLE TO EQUATOR
       lat_coord(1:nlat) = radlx(1:nlat)
       gauss_wgt(1:nlat) = wlx(1:nlat)
 #endif
-      CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,
+      CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,RADBU,RADBD,
      1             SLX,WLX,CLX,RADLX,WOCSLX,RADBXU,RADBXD,PII)
       CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,LATUPAK,LATDPAK,
      1             WL,RADL,RADBU,RADBD,ILAT,LONSL,IJPAK)

@@ -454,7 +454,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined relax
       USE RELAX_PARM_DEFS
 #endif
-#ifdef cf_sites_defs
+#ifdef cf_sites
       USE CF_SITES_DEFS
 #endif
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
@@ -2373,7 +2373,7 @@ C to locate points within the GCM.
          INVAR = 0
          CALL FIND_STATIONS(FLONDPAK,FLONUPAK,FLATDPAK,FLATUPAK, ! INPUT
      1                      INVAR, LON1,ILAT,
-     2                      NUM_SITES, LON_STAT, LAT_STAT,
+     2                      NUM_SITES, CF_SITE_LON, CF_SITE_LAT,
      4                      CF_SITE_IND)                      ! OUTPUT
       END IF
 #endif

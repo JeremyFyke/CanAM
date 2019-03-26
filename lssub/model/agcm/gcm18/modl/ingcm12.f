@@ -350,7 +350,7 @@ C
   910 CALL                                        XIT('INGCM12',-26)
 C-----------------------------------------------------------------------
  5005 FORMAT(10X,I5,I10,3I5)
- 5010 FORMAT(10X,11I5)
+ 5010 FORMAT(10X,12I5)
  5015 FORMAT(10X,2I5,A4)
  5020 FORMAT(F10.0,I5,1X,A4,1X,A4,I5)
  6005 FORMAT('1C.C.R.N. GENERAL CIRCULATION MODEL')

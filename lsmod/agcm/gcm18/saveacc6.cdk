@@ -3438,14 +3438,14 @@ C
          NNAME = NC4TO8(VAR_NAME)
          L = 1
          CALL WRITE_STATION_INFO(DLONPAK,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NSTATIONS,NUSTAT)
+     1                           LON1,ILAT,L,NUM_SITES,NUSTAT)
 
 ! GCM LONGITUDES
          VAR_NAME = "GLAT"
          NNAME = NC4TO8(VAR_NAME)
          L = 1
          CALL WRITE_STATION_INFO(DLATPAK,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NSTATIONS,NUSTAT)
+     1                           LON1,ILAT,L,NUM_SITES,NUSTAT)
 
 ! 2D FIELDS
          L = 1
@@ -3454,12 +3454,12 @@ C
          VAR_NAME ="  GT"
          NNAME = NC4TO8(VAR_NAME)
          CALL WRITE_STATION_INFO(GTPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NSTATIONS,NUSTAT)
+     1                           LON1,ILAT,L,NUM_SITES,NUSTAT)
 
 ! 2m TEMPERATURE
          VAR_NAME ="  ST"
          NNAME = NC4TO8(VAR_NAME)
          CALL WRITE_STATION_INFO(STPAL,CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,L,NSTATIONS,NUSTAT)
+     1                           LON1,ILAT,L,NUM_SITES,NUSTAT)
       ENDIF
 #endif ! cf_sites

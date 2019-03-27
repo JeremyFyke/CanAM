@@ -92,7 +92,7 @@ C---------------------------------------------------------------------
       IF(ILG1*NLAT.GT.205120)            CALL XIT('WRITE_STN',-1)
 
       IGRID=NC4TO8("GRID")
-      NPACK=0
+      NPACK=1
       NROW =1
       KHEM =0
 

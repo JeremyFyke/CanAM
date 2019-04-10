@@ -1,4 +1,4 @@
-%COMDECK COMROW12 
+%COMDECK COMROW12
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
@@ -12,7 +12,7 @@ C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
 C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
 C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     *                           - Removed non-transient aerosol emission cpp blocks.
-C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
 C     *                             PAL/ROL.
@@ -21,8 +21,8 @@ C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}. Also PHIER
 C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
 C     *                              aerosols.
 C     * Aug 10/2017 - M.Lazare.    - Add FNROT.
-C     *                            - FLAK->{FLKR,FLKU}. 
-C     *                            - LICN->GICN. 
+C     *                            - FLAK->{FLKR,FLKU}.
+C     *                            - LICN->GICN.
 C     *                            - Add lakes arrays.
 C     *                            - WSNOROT dimension changed from
 C     *                              to IM to support use over
@@ -35,7 +35,7 @@ C     *                              HSEAROL,RAINSROL,SNOWSROL
 C     *                              OBEGROL,OBWGROL,BEGOROL,BWGOROL,
 C     *                              BEGIROL,HFLIROL,
 C     *                              HSEAROL,RAINSROL,SNOWSROL.
-C     *                            - Remove: FTILROW. 
+C     *                            - Remove: FTILROW.
 C     *                            - Add (for harmonization of field
 C     *                              capacity and wilting point between
 C     *                              CTEM and CLASS): THLWROT.
@@ -49,7 +49,7 @@ C     *                              WRKAROL,WRKBROL,SNOROWO.
 C     *                            - Add (for PLA):
 C     *                              PSVVROW,PDEVROW,PDIVROW,PREVROW,PRIVROW.
 C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
-C     *                            - NTLD used instead of IM for land-only   
+C     *                            - NTLD used instead of IM for land-only
 C     *                              mosaic fields.
 C     *                            - FLAKROW,FLNDROW,GTROT,LICNROW added.
 C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
@@ -70,14 +70,14 @@ C     *                              "pfrc", "xtrapla1" and "xtrapla2".
 C     *                            - The following fields were removed
 C     *                              from the "aodpth" cpp option:
 C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST}, 
+C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
 C     *                              (both PAK and PAL).
 C     *                            - Due to the implementation of the mosaic
 C     *                              for CLASS_v3.6, prognostic fields
 C     *                              were changed from PAK/ROW to PAT/ROT,
 C     *                              with an extra "IM" dimension (for
 C     *                              the number of mosaic tiles).
-C     *                            - The instantaneous band-mean values for  
+C     *                            - The instantaneous band-mean values for
 C     *                              solar fields are now prognostic
 C     *                              as well:{FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
 C     *                            - Removed "histemi" fields.
@@ -114,7 +114,7 @@ C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
 C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
 C     *                              FOR COSP INPUT, MANY FIELDS FOR
 C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
-C     *                              AND REMOVE PREVIOUS DIRECT ISCCP 
+C     *                              AND REMOVE PREVIOUS DIRECT ISCCP
 C     *                              FIELDS.
 C     *                            - ADD NEW DIAGNOSTIC FIELDS:
 C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
@@ -128,7 +128,7 @@ C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
 C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
 C     *                              PHIS,PMSL,XSRF.
 C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
-C     *                              CONVERTED TO CPP: 
+C     *                              CONVERTED TO CPP:
 C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
 C     *                              FURTHER CHOICE OF CPP DIRECTIVES
 C     *                              "HISTEMI" FOR HISTORICAL OR
@@ -179,7 +179,7 @@ C     *                              OR NOT.
 C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
 C     *                              VTAU AND TROP UNDER CONTROL OF
 C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
-C     *                              AND PAL. 
+C     *                              AND PAL.
 C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION COMROW9G FOR GCM15G:
 C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
 C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
@@ -197,7 +197,7 @@ C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
 C     *                              EOC,EOCF,ESO2,EVOL,HVOL.
 c     * Jan 11/2007 - M.Lazare/    Previous version comrow9f for gcm15f:
 c     *               J.Cole.      - Add isccp simulator fields from
-c     *                              Jason.  
+c     *                              Jason.
 c     *                            - Two extra new fields ("dmc" and "smc")
 c     *                              under control of "%if def,xtraconv".
 C     *                            - Remove "buoy" (now in physicff).
@@ -278,8 +278,8 @@ C
 C     * FTOXROW,FTOYROW - X,Y COMPONENTS OF ORO GW MOMENTUM FLUX.
 C     * TDOXROW,TDOYROW - X,Y COMPONENTS OF ORO GW TENDENCIES.
 C
-      COMMON /ROW/ FTOXROW (ILG,ILEV),FTOYROW (ILG,ILEV)   
-      COMMON /ROW/ TDOXROW (ILG,ILEV),TDOYROW (ILG,ILEV)   
+      COMMON /ROW/ FTOXROW (ILG,ILEV),FTOYROW (ILG,ILEV)
+      COMMON /ROW/ TDOXROW (ILG,ILEV),TDOYROW (ILG,ILEV)
 C
 C     * ARRAY FOR IN ANGLE FROM DUE EAST TO LOCAL ZONAL DIRECTION
 C     * HERE IN THE SPECTRAL MODEL THIS IS ALWAYS ZERO, AND SO NO PACK ARRAYS ARE NEEDED
@@ -439,7 +439,7 @@ C
       COMMON /ROW/ TCVROW  (ILG)
       COMMON /ROW/ TFXROW  (ILG)
       COMMON /ROW/ UFSROW  (ILG)
-      COMMON /ROW/ UFSROL  (ILG)      
+      COMMON /ROW/ UFSROL  (ILG)
       COMMON /ROW/ UFSIROL(ILG)
       COMMON /ROW/ UFSOROL(ILG)
       COMMON /ROW/ VFSROW  (ILG)
@@ -451,7 +451,7 @@ C
       COMMON /ROW/ RKQROW (ILG,ILEV) ! Water vapour eddy diffusivities
 
 C     INSTANTANEOUS VARIABLES FOR SAMPLING
-      
+
       COMMON /ROW/ SWROL(ILG)      ! Wind speed
       COMMON /ROW/ SRHROL(ILG)     ! Near-surface Relative Humidity
       COMMON /ROW/ PCPROL(ILG)     ! Total precip
@@ -480,16 +480,48 @@ C     INSTANTANEOUS VARIABLES FOR SAMPLING
       COMMON /ROW/ CLDTROL (ILG)   ! Total Cloud Cover Percentage
       COMMON /ROW/ CLWTROL (ILG)   ! Condensed Water Path (liquid)
       COMMON /ROW/ CICTROL(ILG)    ! Condensed Water Path (ice)
-      COMMON /ROW/ BALTROL(ILG)    ! Net Downward Radiative Flux at Top of Model      
+      COMMON /ROW/ BALTROL(ILG)    ! Net Downward Radiative Flux at Top of Model
       COMMON /ROW/ PMSLIROL(ILG)   ! Sea Level Pressure
       COMMON /ROW/ CDCBROL(ILG)    ! Fraction of Time Convection Occurs in Cell
       COMMON /ROW/ CSCBROL(ILG)    ! Fraction of Time Shallow Convection Occurs
       COMMON /ROW/ GTROL(ILG)      ! Surface Temperature
 
+      COMMON /ROW/ TCDROL(ILG)     ! Pressure at top of convection
+      COMMON /ROW/ BCDROL(ILG)     ! Pressure at bottom of convection
+      COMMON /ROW/ PSROL(ILG)      ! Surface pressure
+
       COMMON /ROW/ STROL  (ILG)    ! Near surface temperature
       COMMON /ROW/ SUROL  (ILG)    ! Near surface east wind
       COMMON /ROW/ SVROL  (ILG)    ! Near surface north wind
-C     
+
+C INSTANTANEOUS 3D FIELDS
+      COMMON /ROW/ DMCROL(ILG,ILEV) ! Net convective mass flux
+      COMMON /ROW/ TAROL(ILG,ILEV)  ! Temperature (from physics)
+      COMMON /ROW/ UAROL(ILG,ILEV)  ! Eastward wind (from physics)
+      COMMON /ROW/ VAROL(ILG,ILEV)  ! Northward wind (from physics)
+      COMMON /ROW/ QAROL(ILG,ILEV)  ! Specific humidity (from physics)
+      COMMON /ROW/ RHROL(ILG,ILEV)  ! Relative humidity (from physics)
+      COMMON /ROW/ ZGROL(ILG,ILEV)  ! Geopotential height (from physics)
+      COMMON /ROW/ RKHROL(ILG,ILEV)  ! Eddy coefficient for temperature
+      COMMON /ROW/ RKMROL(ILG,ILEV)  ! Eddy coefficient for momentum
+      COMMON /ROW/ TTLCROL(ILG,ILEV) ! Clear-sky LW heating rate
+      COMMON /ROW/ TTSCROL(ILG,ILEV) ! Clear-sky SW heating rate
+
+      COMMON /ROW/ TTPROL(ILG,ILEV)  ! Temperature tendency from model physics
+      COMMON /ROW/ TTPPROL(ILG,ILEV)  !
+      COMMON /ROW/ TTPVROL(ILG,ILEV)  !
+      COMMON /ROW/ TTPLROL(ILG,ILEV)  ! Temperature tendency from LW heating
+      COMMON /ROW/ TTPSROL(ILG,ILEV)  ! Temperature tendency from SW heating
+      COMMON /ROW/ TTPCROL(ILG,ILEV)  ! Temperature tendency from convection
+      COMMON /ROW/ TTPMROL(ILG,ILEV)  ! Temperature tendency from convection
+
+      COMMON /ROW/ QTPCROL(ILG,ILEV)  ! Specific humidity tendency from convection
+      COMMON /ROW/ QTPMROL(ILG,ILEV)  ! Specific humidity tendency from convection
+      COMMON /ROW/ QTPPROL(ILG,ILEV)  !
+      COMMON /ROW/ QTPVROL(ILG,ILEV)  !
+      COMMON /ROW/ QTPROL(ILG,ILEV)  ! Specific humidity tendency from model physics
+
+C
 C     * 3-HOUR SAVE FIELDS.
 C
       COMMON /ROW/ CLDT3HROW(ILG)
@@ -508,13 +540,13 @@ C
       COMMON /ROW/ FLG3HROW (ILG)
       COMMON /ROW/ FSS3HROW (ILG)
       COMMON /ROW/ FSSC3HROW(ILG)
-      COMMON /ROW/ FSD3HROW (ILG) 
+      COMMON /ROW/ FSD3HROW (ILG)
       COMMON /ROW/ FSG3HROW (ILG)
       COMMON /ROW/ FSGC3HROW(ILG)
       COMMON /ROW/ SQ3HROW  (ILG)
-      COMMON /ROW/ ST3HROW  (ILG) 
-      COMMON /ROW/ SU3HROW  (ILG) 
-      COMMON /ROW/ SV3HROW  (ILG) 
+      COMMON /ROW/ ST3HROW  (ILG)
+      COMMON /ROW/ SU3HROW  (ILG)
+      COMMON /ROW/ SV3HROW  (ILG)
 
       COMMON /ROW/ OLR3HROW  (ILG) ! All-sky outgoing thermal TOA
       COMMON /ROW/ FSR3HROW  (ILG) ! All-sky outgoing solar TOA
@@ -526,7 +558,7 @@ C
       COMMON /ROW/ CICT3HROW (ILG) ! Vertically integrated non-precipitating ice water
       COMMON /ROW/ PMSL3HROW (ILG) ! Sea-level pressure
 
-C     
+C
 C     * OTHERS.
 C
       COMMON /ROW/ ISEEDROW(ILG,4)
@@ -690,8 +722,8 @@ C     * LAND SURFACE SCHEME ARRAYS.
 C
       COMMON /ROW/ ALICROT(ILG,NTLD,ICAN+1)
       COMMON /ROW/ ALVCROT(ILG,NTLD,ICAN+1)
-      COMMON /ROW/ CLAYROT(ILG,NTLD,IGND) 
-      COMMON /ROW/ CMASROT(ILG,NTLD,ICAN) 
+      COMMON /ROW/ CLAYROT(ILG,NTLD,IGND)
+      COMMON /ROW/ CMASROT(ILG,NTLD,ICAN)
       COMMON /ROW/ DZGROW (ILG,IGND)
       COMMON /ROW/ FCANROT(ILG,NTLD,ICAN+1)
       COMMON /ROW/ GFLXROW(ILG,IGND)
@@ -779,10 +811,10 @@ C
       COMMON /ROW/ RHONROW(ILG)
       COMMON /ROW/ RHONROT(ILG,IM)
       COMMON /ROW/ ROFBROW(ILG)
-      COMMON /ROW/ REFROT (ILG,IM)   
-      COMMON /ROW/ REFROW(ILG)      
-      COMMON /ROW/ BCSNROT(ILG,IM)   
-      COMMON /ROW/ BCSNROW(ILG)      
+      COMMON /ROW/ REFROT (ILG,IM)
+      COMMON /ROW/ REFROW(ILG)
+      COMMON /ROW/ BCSNROT(ILG,IM)
+      COMMON /ROW/ BCSNROW(ILG)
       COMMON /ROW/ ROFNROW(ILG)
       COMMON /ROW/ ROFOROL(ILG)
       COMMON /ROW/ ROFOROW(ILG)
@@ -813,7 +845,7 @@ C
       COMMON /ROW/ WVLROW (ILG)
       COMMON /ROW/ WVLROT (ILG,NTLD)
       COMMON /ROW/ ZNROW  (ILG)
-      COMMON /ROW/ DEPBROW(ILG)            
+      COMMON /ROW/ DEPBROW(ILG)
       COMMON /ROW/ TPNDROT(ILG,NTLD)
       COMMON /ROW/ ZPNDROW(ILG)
       COMMON /ROW/ ZPNDROT(ILG,NTLD)
@@ -1113,27 +1145,27 @@ C
       COMMON /ROW/ FLGROT_R  (ILG,IM,NRFP)
       COMMON /ROW/ KTHROL    (ILG)
 #endif
-#if defined tprhs                                                           
-      COMMON /ROW/ TTPROW (ILG,ILEV)                               
+#if defined tprhs
+      COMMON /ROW/ TTPROW (ILG,ILEV)
 #endif
-#if defined qprhs                                                           
-      COMMON /ROW/ QTPROW (ILG,ILEV)                                
+#if defined qprhs
+      COMMON /ROW/ QTPROW (ILG,ILEV)
 #endif
-#if defined uprhs                                                           
-      COMMON /ROW/ UTPROW (ILG,ILEV)                                
+#if defined uprhs
+      COMMON /ROW/ UTPROW (ILG,ILEV)
 #endif
 #if defined vprhs
-      COMMON /ROW/ VTPROW (ILG,ILEV)                                
+      COMMON /ROW/ VTPROW (ILG,ILEV)
 #endif
 #if defined qconsav
-      COMMON /ROW/ QADDROW(ILG,2)         
-      COMMON /ROW/ QTPHROW(ILG,2)         
+      COMMON /ROW/ QADDROW(ILG,2)
+      COMMON /ROW/ QTPHROW(ILG,2)
       COMMON /ROW/ QTPFROW(ILG,ILEV)
-#endif       
+#endif
 #if defined tprhsc
       COMMON /ROW/ TTPCROW(ILG,ILEV)
-      COMMON /ROW/ TTPKROW(ILG,ILEV)   
-      COMMON /ROW/ TTPMROW(ILG,ILEV)     
+      COMMON /ROW/ TTPKROW(ILG,ILEV)
+      COMMON /ROW/ TTPMROW(ILG,ILEV)
       COMMON /ROW/ TTPNROW(ILG,ILEV)
       COMMON /ROW/ TTPPROW(ILG,ILEV)
       COMMON /ROW/ TTPVROW(ILG,ILEV)
@@ -1146,35 +1178,35 @@ C
 #endif
 #if defined qprhsc
       COMMON /ROW/ QTPCROW(ILG,ILEV)
-      COMMON /ROW/ QTPMROW(ILG,ILEV)     
+      COMMON /ROW/ QTPMROW(ILG,ILEV)
       COMMON /ROW/ QTPPROW(ILG,ILEV)
       COMMON /ROW/ QTPVROW(ILG,ILEV)
 #endif
 #if defined uprhsc
       COMMON /ROW/ UTPCROW(ILG,ILEV)
-      COMMON /ROW/ UTPGROW(ILG,ILEV)     
+      COMMON /ROW/ UTPGROW(ILG,ILEV)
       COMMON /ROW/ UTPNROW(ILG,ILEV)
       COMMON /ROW/ UTPSROW(ILG,ILEV)
       COMMON /ROW/ UTPVROW(ILG,ILEV)
 #endif
 #if defined vprhsc
       COMMON /ROW/ VTPCROW(ILG,ILEV)
-      COMMON /ROW/ VTPGROW(ILG,ILEV)     
+      COMMON /ROW/ VTPGROW(ILG,ILEV)
       COMMON /ROW/ VTPNROW(ILG,ILEV)
       COMMON /ROW/ VTPSROW(ILG,ILEV)
-      COMMON /ROW/ VTPVROW(ILG,ILEV)  
+      COMMON /ROW/ VTPVROW(ILG,ILEV)
 #endif
 #if defined xconsav
       COMMON /ROW/ XADDROW(ILG,2,NTRAC)
       COMMON /ROW/ XTPHROW(ILG,2,NTRAC)
       COMMON /ROW/ XTPFROW(ILG,ILEV,NTRAC)
-#endif                   
+#endif
 #if defined xprhs
       COMMON /ROW/ XTPROW (ILG,ILEV,NTRAC)
 #endif
 #if defined xprhsc
       COMMON /ROW/ XTPCROW(ILG,ILEV,NTRAC)
-      COMMON /ROW/ XTPMROW(ILG,ILEV,NTRAC)     
+      COMMON /ROW/ XTPMROW(ILG,ILEV,NTRAC)
       COMMON /ROW/ XTPPROW(ILG,ILEV,NTRAC)
       COMMON /ROW/ XTPVROW(ILG,ILEV,NTRAC)
 #endif
@@ -1193,7 +1225,7 @@ C
       COMMON /ROW/ TCSROW (ILG)
 #endif
 #if defined xtrachem
-      REAL NOXDROW 
+      REAL NOXDROW
 C
       COMMON /ROW/ DD4ROW (ILG)
       COMMON /ROW/ DOX4ROW(ILG)
@@ -1524,112 +1556,112 @@ C
       COMMON /ROW/ CLDICEROL(ILG)
       COMMON /ROW/ CTLNCROL(ILG)
       COMMON /ROW/ CLLNCROL(ILG)
- 
+
 #endif
 #if defined (aodpth)
 C
-      COMMON /ROW/ EXB1ROW(ILG) 
-      COMMON /ROW/ EXB2ROW(ILG) 
-      COMMON /ROW/ EXB3ROW(ILG) 
-      COMMON /ROW/ EXB4ROW(ILG) 
-      COMMON /ROW/ EXB5ROW(ILG) 
+      COMMON /ROW/ EXB1ROW(ILG)
+      COMMON /ROW/ EXB2ROW(ILG)
+      COMMON /ROW/ EXB3ROW(ILG)
+      COMMON /ROW/ EXB4ROW(ILG)
+      COMMON /ROW/ EXB5ROW(ILG)
       COMMON /ROW/ EXBTROW(ILG)
-      COMMON /ROW/ ODB1ROW(ILG) 
-      COMMON /ROW/ ODB2ROW(ILG) 
-      COMMON /ROW/ ODB3ROW(ILG) 
-      COMMON /ROW/ ODB4ROW(ILG) 
-      COMMON /ROW/ ODB5ROW(ILG) 
-      COMMON /ROW/ ODBTROW(ILG) 
+      COMMON /ROW/ ODB1ROW(ILG)
+      COMMON /ROW/ ODB2ROW(ILG)
+      COMMON /ROW/ ODB3ROW(ILG)
+      COMMON /ROW/ ODB4ROW(ILG)
+      COMMON /ROW/ ODB5ROW(ILG)
+      COMMON /ROW/ ODBTROW(ILG)
       COMMON /ROW/ ODBVROW(ILG)
-      COMMON /ROW/ OFB1ROW(ILG) 
-      COMMON /ROW/ OFB2ROW(ILG) 
-      COMMON /ROW/ OFB3ROW(ILG) 
-      COMMON /ROW/ OFB4ROW(ILG) 
-      COMMON /ROW/ OFB5ROW(ILG) 
+      COMMON /ROW/ OFB1ROW(ILG)
+      COMMON /ROW/ OFB2ROW(ILG)
+      COMMON /ROW/ OFB3ROW(ILG)
+      COMMON /ROW/ OFB4ROW(ILG)
+      COMMON /ROW/ OFB5ROW(ILG)
       COMMON /ROW/ OFBTROW(ILG)
-      COMMON /ROW/ ABB1ROW(ILG) 
-      COMMON /ROW/ ABB2ROW(ILG) 
-      COMMON /ROW/ ABB3ROW(ILG) 
-      COMMON /ROW/ ABB4ROW(ILG) 
-      COMMON /ROW/ ABB5ROW(ILG) 
+      COMMON /ROW/ ABB1ROW(ILG)
+      COMMON /ROW/ ABB2ROW(ILG)
+      COMMON /ROW/ ABB3ROW(ILG)
+      COMMON /ROW/ ABB4ROW(ILG)
+      COMMON /ROW/ ABB5ROW(ILG)
       COMMON /ROW/ ABBTROW(ILG)
 C
-      COMMON /ROW/ EXB1ROL(ILG) 
-      COMMON /ROW/ EXB2ROL(ILG) 
-      COMMON /ROW/ EXB3ROL(ILG) 
-      COMMON /ROW/ EXB4ROL(ILG) 
-      COMMON /ROW/ EXB5ROL(ILG) 
+      COMMON /ROW/ EXB1ROL(ILG)
+      COMMON /ROW/ EXB2ROL(ILG)
+      COMMON /ROW/ EXB3ROL(ILG)
+      COMMON /ROW/ EXB4ROL(ILG)
+      COMMON /ROW/ EXB5ROL(ILG)
       COMMON /ROW/ EXBTROL(ILG)
-      COMMON /ROW/ ODB1ROL(ILG) 
-      COMMON /ROW/ ODB2ROL(ILG) 
-      COMMON /ROW/ ODB3ROL(ILG) 
-      COMMON /ROW/ ODB4ROL(ILG) 
-      COMMON /ROW/ ODB5ROL(ILG) 
+      COMMON /ROW/ ODB1ROL(ILG)
+      COMMON /ROW/ ODB2ROL(ILG)
+      COMMON /ROW/ ODB3ROL(ILG)
+      COMMON /ROW/ ODB4ROL(ILG)
+      COMMON /ROW/ ODB5ROL(ILG)
       COMMON /ROW/ ODBTROL(ILG)
       COMMON /ROW/ ODBVROL(ILG)
-      COMMON /ROW/ OFB1ROL(ILG) 
-      COMMON /ROW/ OFB2ROL(ILG) 
-      COMMON /ROW/ OFB3ROL(ILG) 
-      COMMON /ROW/ OFB4ROL(ILG) 
-      COMMON /ROW/ OFB5ROL(ILG) 
+      COMMON /ROW/ OFB1ROL(ILG)
+      COMMON /ROW/ OFB2ROL(ILG)
+      COMMON /ROW/ OFB3ROL(ILG)
+      COMMON /ROW/ OFB4ROL(ILG)
+      COMMON /ROW/ OFB5ROL(ILG)
       COMMON /ROW/ OFBTROL(ILG)
-      COMMON /ROW/ ABB1ROL(ILG) 
-      COMMON /ROW/ ABB2ROL(ILG) 
-      COMMON /ROW/ ABB3ROL(ILG) 
-      COMMON /ROW/ ABB4ROL(ILG) 
-      COMMON /ROW/ ABB5ROL(ILG) 
+      COMMON /ROW/ ABB1ROL(ILG)
+      COMMON /ROW/ ABB2ROL(ILG)
+      COMMON /ROW/ ABB3ROL(ILG)
+      COMMON /ROW/ ABB4ROL(ILG)
+      COMMON /ROW/ ABB5ROL(ILG)
       COMMON /ROW/ ABBTROL(ILG)
 C
-      COMMON /ROW/ EXS1ROW(ILG) 
-      COMMON /ROW/ EXS2ROW(ILG) 
-      COMMON /ROW/ EXS3ROW(ILG) 
-      COMMON /ROW/ EXS4ROW(ILG) 
-      COMMON /ROW/ EXS5ROW(ILG) 
+      COMMON /ROW/ EXS1ROW(ILG)
+      COMMON /ROW/ EXS2ROW(ILG)
+      COMMON /ROW/ EXS3ROW(ILG)
+      COMMON /ROW/ EXS4ROW(ILG)
+      COMMON /ROW/ EXS5ROW(ILG)
       COMMON /ROW/ EXSTROW(ILG)
-      COMMON /ROW/ ODS1ROW(ILG) 
-      COMMON /ROW/ ODS2ROW(ILG) 
-      COMMON /ROW/ ODS3ROW(ILG) 
-      COMMON /ROW/ ODS4ROW(ILG) 
-      COMMON /ROW/ ODS5ROW(ILG) 
-      COMMON /ROW/ ODSTROW(ILG) 
+      COMMON /ROW/ ODS1ROW(ILG)
+      COMMON /ROW/ ODS2ROW(ILG)
+      COMMON /ROW/ ODS3ROW(ILG)
+      COMMON /ROW/ ODS4ROW(ILG)
+      COMMON /ROW/ ODS5ROW(ILG)
+      COMMON /ROW/ ODSTROW(ILG)
       COMMON /ROW/ ODSVROW(ILG)
-      COMMON /ROW/ OFS1ROW(ILG) 
-      COMMON /ROW/ OFS2ROW(ILG) 
-      COMMON /ROW/ OFS3ROW(ILG) 
-      COMMON /ROW/ OFS4ROW(ILG) 
-      COMMON /ROW/ OFS5ROW(ILG) 
+      COMMON /ROW/ OFS1ROW(ILG)
+      COMMON /ROW/ OFS2ROW(ILG)
+      COMMON /ROW/ OFS3ROW(ILG)
+      COMMON /ROW/ OFS4ROW(ILG)
+      COMMON /ROW/ OFS5ROW(ILG)
       COMMON /ROW/ OFSTROW(ILG)
-      COMMON /ROW/ ABS1ROW(ILG) 
-      COMMON /ROW/ ABS2ROW(ILG) 
-      COMMON /ROW/ ABS3ROW(ILG) 
-      COMMON /ROW/ ABS4ROW(ILG) 
-      COMMON /ROW/ ABS5ROW(ILG) 
+      COMMON /ROW/ ABS1ROW(ILG)
+      COMMON /ROW/ ABS2ROW(ILG)
+      COMMON /ROW/ ABS3ROW(ILG)
+      COMMON /ROW/ ABS4ROW(ILG)
+      COMMON /ROW/ ABS5ROW(ILG)
       COMMON /ROW/ ABSTROW(ILG)
 C
-      COMMON /ROW/ EXS1ROL(ILG) 
-      COMMON /ROW/ EXS2ROL(ILG) 
-      COMMON /ROW/ EXS3ROL(ILG) 
-      COMMON /ROW/ EXS4ROL(ILG) 
-      COMMON /ROW/ EXS5ROL(ILG) 
+      COMMON /ROW/ EXS1ROL(ILG)
+      COMMON /ROW/ EXS2ROL(ILG)
+      COMMON /ROW/ EXS3ROL(ILG)
+      COMMON /ROW/ EXS4ROL(ILG)
+      COMMON /ROW/ EXS5ROL(ILG)
       COMMON /ROW/ EXSTROL(ILG)
-      COMMON /ROW/ ODS1ROL(ILG) 
-      COMMON /ROW/ ODS2ROL(ILG) 
-      COMMON /ROW/ ODS3ROL(ILG) 
-      COMMON /ROW/ ODS4ROL(ILG) 
-      COMMON /ROW/ ODS5ROL(ILG) 
-      COMMON /ROW/ ODSTROL(ILG) 
+      COMMON /ROW/ ODS1ROL(ILG)
+      COMMON /ROW/ ODS2ROL(ILG)
+      COMMON /ROW/ ODS3ROL(ILG)
+      COMMON /ROW/ ODS4ROL(ILG)
+      COMMON /ROW/ ODS5ROL(ILG)
+      COMMON /ROW/ ODSTROL(ILG)
       COMMON /ROW/ ODSVROL(ILG)
-      COMMON /ROW/ OFS1ROL(ILG) 
-      COMMON /ROW/ OFS2ROL(ILG) 
-      COMMON /ROW/ OFS3ROL(ILG) 
-      COMMON /ROW/ OFS4ROL(ILG) 
-      COMMON /ROW/ OFS5ROL(ILG) 
+      COMMON /ROW/ OFS1ROL(ILG)
+      COMMON /ROW/ OFS2ROL(ILG)
+      COMMON /ROW/ OFS3ROL(ILG)
+      COMMON /ROW/ OFS4ROL(ILG)
+      COMMON /ROW/ OFS5ROL(ILG)
       COMMON /ROW/ OFSTROL(ILG)
-      COMMON /ROW/ ABS1ROL(ILG) 
-      COMMON /ROW/ ABS2ROL(ILG) 
-      COMMON /ROW/ ABS3ROL(ILG) 
-      COMMON /ROW/ ABS4ROL(ILG) 
-      COMMON /ROW/ ABS5ROL(ILG) 
+      COMMON /ROW/ ABS1ROL(ILG)
+      COMMON /ROW/ ABS2ROL(ILG)
+      COMMON /ROW/ ABS3ROL(ILG)
+      COMMON /ROW/ ABS4ROL(ILG)
+      COMMON /ROW/ ABS5ROL(ILG)
       COMMON /ROW/ ABSTROL(ILG)
 C
 #endif
@@ -1645,10 +1677,10 @@ C
       COMMON /ROW/ DUSTROW(ILG)
       COMMON /ROW/ DUTHROW(ILG)
       COMMON /ROW/ USMKROW(ILG)
-      COMMON /ROW/ FALLROW(ILG) 
+      COMMON /ROW/ FALLROW(ILG)
       COMMON /ROW/ FA10ROW(ILG)
       COMMON /ROW/ FA2ROW(ILG)
-      COMMON /ROW/ FA1ROW(ILG) 
+      COMMON /ROW/ FA1ROW(ILG)
       COMMON /ROW/ GUSTROW(ILG)
       COMMON /ROW/ ZSPDROW(ILG)
       COMMON /ROW/ VGFRROW(ILG)
@@ -1680,5 +1712,5 @@ C
 #endif
 #if defined x09
       COMMON /ROW/ X09ROW (ILG,ILEV,NTRAC)
-#endif                                                                  
-!$OMP THREADPRIVATE (/ROW/)                                                     
+#endif
+!$OMP THREADPRIVATE (/ROW/)

@@ -1,9 +1,9 @@
-%DECK PHYSICI 
+%DECK PHYSICI
       SUBROUTINE PHYSICI(JLAT,
      1      QG,     TG,     XG,     UG,     VG, PRESSG, WG,
      2   QOROW,  XOROW,
      3     QTG,    TTG,    XTG,    UTG,    VTG,
-     4     SGJ,    SHJ,   SGBJ,   SHTJ,   DSGJ,   DSHJ,  
+     4     SGJ,    SHJ,   SGBJ,   SHTJ,   DSGJ,   DSHJ,
      5    RADJ,   AREAROW,  ILSL,     JL,DLONROW,
      6 ENVELOP,   IGWD, GSPONG,GNOGWDS,GNOGWDH,GNOGWDM,  NCDIM,  NADIM,
      7  NAZMTH,   NHAR,
@@ -11,10 +11,10 @@
      9    LMAM,   LCSW,   LCLW, LSCOSP,
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,
      C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
-     D   ITRAC,ITRAFLX, 
-     E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 
+     D   ITRAC,ITRAFLX,
+     E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
@@ -40,10 +40,10 @@ C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
 C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
 C     *                             sections.
 C     * Jul 27/2018 - M.Lazare.   - "qprsc" -> "qprhsc" in one place (bugfix) for FIZ.
-C     *                           - Modify printout for PHYSICI,-40 crash to provide more 
+C     *                           - Modify printout for PHYSICI,-40 crash to provide more
 C     *                             debugging information.
 C     * Apr 26/2018 - J. Cole     - Remove calculation of CLWT,CICT, CLDT by clouds18
-C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
+C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
 C     *                             PAL/ROL.
 C     * Feb 27/2018 - M.Lazare.   - NUPS removed.
 C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
@@ -99,10 +99,10 @@ C     *                            - Remove unnecesary call to old GWD
 C     *                              routine GWDFL10D.
 C     *                            - Calculation of new diagnostic fields
 C     *                              {RAINSROL,SNOWSROL}.
-C     *                            - CUSCPLA is changed to 0.90 for 
+C     *                            - CUSCPLA is changed to 0.90 for
 C     *                              non-CTEM and is now the same value
 C     *                              for both CTEM and CLASS.
-C     *                            - Significant changes to call to 
+C     *                            - Significant changes to call to
 C     *                              PAMDRIV and add call to new PAMDIAG,
 C     *                              for PLA.
 C     *                            - Add LLIDARTEMP to LVCOSP common block.
@@ -113,19 +113,19 @@ C     *                              are now in proper MKS units, so
 C     *                              no conversion required.
 C     * Nov 16/2013 - K.Vonsalzen/ Previous version physich for gcm17:
 C     *               J.Cole.      - Fix missing arguments to diagnostic
-C     *                              call to raddriv for radiative 
+C     *                              call to raddriv for radiative
 C     *                              forcing and declare them.
 C     *                              The big ones are the band-by-band
 C     *                              solar results.
 C     *                            - Remove the update of AERIN for
 C     *                              diagnostic radiative forcing
 C     *                              calculations for PLA.
-C     *                            - "Use" the CUSCPLA paramater from 
+C     *                            - "Use" the CUSCPLA paramater from
 C     *                              DUPARM1 to declare it and add
 C     *                              code to set the value depending
 C     *                              on the CTEM switch.
 C     * Jul 31/2013 - K.Vonsalzen. Changes for PLA (cosmetic otherwise):
-C     *                            - Define, initialize and pass in 
+C     *                            - Define, initialize and pass in
 C     *                              internal work array ZFSH to PAMDRIV,
 C     *                              along with PRESSG, in conjunction
 C     *                              with changes made to that routine.
@@ -137,9 +137,9 @@ C     *               M.Namazi/    - Implementation of
 C     *               J.Li.          "specified_anncycle_co2_lowlev"
 C     *                              cpp option.
 C     *                            - Set integer switch to be passed
-C     *                              to correlated-k in conjunction 
-C     *                              with MAM cpp switch, so that 
-C     *                              single {HRS,HRL} arrays are 
+C     *                              to correlated-k in conjunction
+C     *                              with MAM cpp switch, so that
+C     *                              single {HRS,HRL} arrays are
 C     *                              calculated as usual for non-MAM,
 C     *                              rather than summing individual
 C     *                              gas contributions.
@@ -160,7 +160,7 @@ C     * MAY 09/2012 - M.LAZARE/    Previous version physicg for gcm16:
 C     *               K.VONSALZEN/ - Calls to new subroutines.
 C     *               L.SOLHEIM/   - Yiran/Knut's new dust code
 C     *               J.COLE/        including extra diagnostic fields
-C     *               J.LI/          controlled by "aodpth" and 
+C     *               J.LI/          controlled by "aodpth" and
 C     *               D.PLUMMER/     "xtradust" cpp directives, as
 C     *               V.FORMICHEV/   well as associated radiative
 C     *               Y.PENG.        cloud forcing specified by "AERORF".
@@ -183,20 +183,20 @@ C     *                              middle atmosphere.
 C     *                            - Support IOZTYP=5 (hybrid mix of
 C     *                              Randel and CMAM, from Dave P).
 C     *                            - Integration of MAM radiation
-C     *                              (from Victor/Jiangnan) with 
+C     *                              (from Victor/Jiangnan) with
 C     *                              correlated-K, including new
-C     *                              output fields {FSAN,FLAN} for 
+C     *                              output fields {FSAN,FLAN} for
 C     *                              non-LTE absorbed radiative fluxes.
 C     *                            - {FSR,FSRC,OLR,OLRC} replaces
 C     *                              {FSA,FLA,FSTC,FLTC} and add FLAM,
 C     *                              the l/w counterpart of FSAM.
 C     *                            - Revised random number generator
 C     *                              where the seeding is done in the
-C     *                              GCM driver and passed in 
-C     *                              (ISEEDPAK/ISEEDROW).    
+C     *                              GCM driver and passed in
+C     *                              (ISEEDPAK/ISEEDROW).
 C     * JUN 03/2010 - M.LAZARE/    PREVIOUS VERSION PHYSICFI FOR GCM15I:
 C     *               K.VONSALZEN/ - NEW CALLS TO CHANGED SUBROUTINES.
-C     *               L.SOLHEIM/   - MODIFICATIONS FOR PROPER  
+C     *               L.SOLHEIM/   - MODIFICATIONS FOR PROPER
 C     *               J.COLE/        CALCULATION OF DIAGNOSTIC "FSO",
 C     *               J.LI.          INCLUDING CHANGES TO RADIATION.
 C     *                            - IMPLEMENT COSP SIMULATOR AND
@@ -205,7 +205,7 @@ C     *                              DIRECTIVES).
 C     *                            - CALCULATIONS FOR NEW DIAGNOSTIC
 C     *                              FIELDS: SWX,SWXU,SWXV,SWA,PMSL,
 C     *                              SRH,SRHN,SRHX,FSSC,FSDC,OMET
-C     *                              AND REMOVE SWMX. 
+C     *                              AND REMOVE SWMX.
 C     *                            - BUGFIX FOR TIME INTERPOLATION
 C     *                              OF EXPLOSIVE VOLCANIC OPTICAL
 C     *                              DEPTH (VTAU) AND TROPOPAUSE HEIGHT
@@ -219,7 +219,7 @@ C     *                            - ADD CODE FOR CTEM UNDER CONTROL OF
 C     *                              CPP DIRECTIVE, WHICH TRANSLATES INTO
 C     *                              INTEGER CONTROL VARIABLE "ICTEMMOD"
 C     *                              (=0/1 FOR OFF/ON).
-C     *                            - ADD CALCULATION OF ADDITIONAL OTHER 
+C     *                            - ADD CALCULATION OF ADDITIONAL OTHER
 C     *                              FIELDS PASSED TO COUPLER: OFSG,PMSL.
 C     *                            - MAJOR OVERHAUL OF AEROSOL EMISSIONS
 C     *                              BY KNUT, INCLUDING NEW INPUT ARRAYS,
@@ -243,7 +243,7 @@ C     *                              FOR BOTH RADIATION ("OZPHS") AND
 C     *                              CHEMISTRY ("OZCHM"), THROUGH CALLS
 C     *                              TO NEW SUBROUTINE "INTRANOZ". ALSO,
 C     *                              MODIFICATIONS WERE DONE TO SUPPORT
-C     *                              THE RANDEL OZONE OPTION (IOZTYP=4).  
+C     *                              THE RANDEL OZONE OPTION (IOZTYP=4).
 C     *                            - USES NEW PSIZES_15I MODULE.
 C     *                            - UPDATE DIRECTIVES TURNED INTO
 C     *                              CPP DIRECTIVES.
@@ -253,7 +253,7 @@ C     *                              "THREADPRIVATE" ASSOCIATIONS FOR
 C     *                              SEVERAL WORK ARRAYS IN "RADFORCE"
 C     *                              CPP SECTION, AS WELL AS FOR "CO2CHM"
 C     *                              AND THE GHG ROW/ROX WORK ARRAYS,
-C     *                              SO THAT WILL COMPILE IN RPN 
+C     *                              SO THAT WILL COMPILE IN RPN
 C     *                              ENVIRONMENT AS WELL (WHERE "ILG"
 C     *                              AND "ILEV" ARE NOT PARAMETERS.
 C     * FEB 24/2009 - M.LAZARE/    PREVIOUS VERSION PHYSICFH FOR GCM15H:
@@ -265,12 +265,12 @@ C     *                              <1 ADDED OVER OCEANS.
 C     *                            - SET MINIMUM CLOUD WATER CONTENT
 C     *                              (CLDWATMIN) TO ZERO.
 C     *                            - INITALIZE IN-CLOUD AND CLEAR-SKY
-C     *                              TRACER MIXING RATIOS USING THE 
+C     *                              TRACER MIXING RATIOS USING THE
 C     *                              RATIO OF IN-CLOUD OVER CLEAR-SKY
 C     *                              FROM THE PREVIOUS TIME STEP.
 C     *                              THIS NEW FIELD IS SFRCROL.
 C     *                            - REMOVE IMPOSITION OF CLOUD BLOCK
-C     *                              MINIMUM OF "ANU", IE THE 
+C     *                              MINIMUM OF "ANU", IE THE
 C     *                              INHOMOGENEITY, FOR MCICA.
 C     *                            - SUPPORT FOR 3-D GHG ADDED, STORED
 C     *                              IN INTERNAL WORK ARRAYS ENDING
@@ -278,9 +278,9 @@ C     *                              IN "ROX".
 C     *                            - SOLAR VARIABILITY INFORMATION
 C     *                              (IN "SOLV") PASSED TO RADIATION
 C     *                              COMING OUT OF "SOLVAR2" MODULE.
-C     *                              THIS IS OK EVEN WHEN RUNNING 
-C     *                              WITHOUT SOLAR VARIABILITY.  
-C     *                            - EXPLOSIVE VOLCANOES OPTION, 
+C     *                              THIS IS OK EVEN WHEN RUNNING
+C     *                              WITHOUT SOLAR VARIABILITY.
+C     *                            - EXPLOSIVE VOLCANOES OPTION,
 C     *                              INCLUDING INTEGER SWITCH "IEXPLVOL"
 C     *                              AND NEW FIELDS "VTAU" AND "TROP"
 C     *                              WHICH ARE PASSED TO RADIATION.
@@ -289,9 +289,9 @@ C     *                              ARE SEPARATED IN THEIR OWN
 C     *                              NEW EMISSION PRODUCTION AND
 C     *                              INTERPOLATION ROUTINES. THE
 C     *                              TRANSIENT EMISSIONS ARE CONTROLLED BY
-C     *                              THE UPDATE DIRECTIVE "%DF HISTEMI". 
+C     *                              THE UPDATE DIRECTIVE "%DF HISTEMI".
 C     *                            - CALLS NEW SUBROUTINES, MODULES AND
-C     *                              COMDECKS. 
+C     *                              COMDECKS.
 C     * APR 22/2008 - M.LAZARE/    PREVIOUS VERSION PHYSICFG FOR GCM15G:
 C     *               K.VONSALZEN/ - MOVE WORK ARRAYS FOR TPHRSC, ETC.
 C     *               L.SOLHEIM/     OPTIONS HERE FROM COMROW9F.
@@ -300,13 +300,13 @@ C     *               J.LI.          RADIATIVE FORCING CALCULATIONS:
 C     *                              DO EXTRA RADIATION CALCULATIONS TO
 C     *                              DETERMINE THE LW/SW CLEAR/ALL SKY
 C     *                              RADIATIVE FLUXES ASSOCIATED WITH A
-C     *                              SPECIFIED PERTURBATION, HOLDING ALL 
+C     *                              SPECIFIED PERTURBATION, HOLDING ALL
 C     *                              OTHER VARIABLES AS THEY WERE IN
 C     *                              THE FIRST RADIATION CALCULATION.
 C     *                              UNDER CONTROL OF "%DF RADFORCE",
 C     *                              A NEW MODULE "RAD_FORCE" IS "USED"
 C     *                              AND A THREADCOPY OF RADCON (RADCON_T)
-C     *                              IS USED TO HOLD THE "NRF" DIFFERENT 
+C     *                              IS USED TO HOLD THE "NRF" DIFFERENT
 C     *                              CONCENTRATIONS WHILE KEEPING THE
 C     *                              BASIC VALUES IN RADCON ARE UNCHANGED.
 C     *                            - IMPLEMENT CHANGES FOR MCICA AND
@@ -318,10 +318,10 @@ C     *                              FOR THE SPECTRAL AGCM, DTADV=2.*DELT,
 C     *                              BUT DTADV=DELT FOR GEMCLIM. IN THIS
 C     *                              WAY, THE PHYSICS WORKS UNDER BOTH
 C     *                              CASES AND ALL CODE INVOLVING "DELT"
-C     *                              HAS BEEN MODIFIED ACCORDINGLY 
+C     *                              HAS BEEN MODIFIED ACCORDINGLY
 C     *                              INCLUDING THE CALLED SUBROUTINES.
 C     *                            - ALL CODE INVOLVING HYBRID MOISTURE/
-C     *                              TRACERS AND ASSOCIATED CONSERVATION 
+C     *                              TRACERS AND ASSOCIATED CONSERVATION
 C     *                              HAS BEEN MOVED TO CORE15PG FOR
 C     *                              PHYSICS PLUG-COMPATABILITY WITH
 C     *                              GEMCLIM.
@@ -331,7 +331,7 @@ C     *                              INSTANTANEOUS ARRAYS CLWTROL AND
 C     *                              CICTROL.
 C     *                            - USE OF NEW AEROCOMM EMISSIONS.
 C     *                            - "LON" IS NOW REMOVED, TO ENABLE
-C     *                              GENERAL DOMAIN DECOMPOSITION. 
+C     *                              GENERAL DOMAIN DECOMPOSITION.
 C     *                            - CLOUD INHOMOGENEITY FACTOR (ANU)
 C     *                              NOW CALCULATED HERE IN A NEW
 C     *                              ROUTINE CALCANU AND PASSED INTO THE
@@ -343,21 +343,21 @@ C     *                              OF THE PHYSICS AND THIS IS USED
 C     *                              TO CALCULATE SURFACE EMISSIVITY
 C     *                              (ONLY NON-UNITY OVER OPEN WATER)
 C     *                              PASSED INTO CLASS AND THE RADIATION.
-C     *                            - NEW LAYER THICKNESS ARRAY DZ 
+C     *                            - NEW LAYER THICKNESS ARRAY DZ
 C     *                              CALCULATED ONCE AND USED REPEATEDLY,
 C     *                              FOR INSTANCE SIMPLIFYING THE PBL
-C     *                              HEIGHT CALCULATION. 
+C     *                              HEIGHT CALCULATION.
 C     *                            - CONSISTENT MIXING LENGTH USING NEW
 C     *                              FIELDS ALMCROW AND ALMXROW.
 C     *                            - OZONE IS INTERPOLATED BETWEEN MID-
 C     *                              MONTH VALUES (WITH "OZINT3") BASED
 C     *                              ON MDAY INSTEAD OF BEGINNING-OF-MONTH
 C     *                              BASED ON LDAY.
-C     *                            - GUSTINESS NOW INCLUDED IN "ZSPD" 
+C     *                            - GUSTINESS NOW INCLUDED IN "ZSPD"
 C     *                              WHICH IS USED DIRECTLY (INSTEAD OF
 C     *                              PASSING GUSTROL AND ZSPD SEPARATELY)
 C     *                              IN THE SURFACE EMISSIVITY CALCULATION
-C     *                              AND IN MODIFIED ROUTINES: CLASS15G, 
+C     *                              AND IN MODIFIED ROUTINES: CLASS15G,
 C     *                              XTEMISS5, VRTDF16. THUS THE INTERNAL
 C     *                              WORK ARRAY GUSTROL IS NO LONGER
 C     *                              NEEDED AND HAS BEEN REMOVED.
@@ -371,18 +371,18 @@ C     *                             ANU, RADEQVW AND RADEQVI TO PHYSICS
 C     *                             WORK ARRAYS.
 C     *                           - NEW SUB-GRID SCALE CLOUD FORMULATION
 C     *                             FOR CLOUD INHOMOGENEITY IMPLEMENTED.
-C     *                             THE CALL TO CTPMIX4 IS REMOVED (AS 
-C     *                             IS THE RESULTING ARRAY BUOY); 
+C     *                             THE CALL TO CTPMIX4 IS REMOVED (AS
+C     *                             IS THE RESULTING ARRAY BUOY);
 C     *                             INSTEAD THE NEW PHYSICS WORK ARRAY
 C     *                             QCWVAR IS PASSED OUT OF THE
 C     *                             RADIATION AND USED IN ALL ROUTINES
 C     *                             THAT CALL "STATCLD3".
 C     * DEC 22/2006 - K.VONSALZEN.- XSRF DEFINITION NOW KG/M3 INSTEAD
-C     *                             OF MMR, FOR BETTER COMPARISON WITH 
+C     *                             OF MMR, FOR BETTER COMPARISON WITH
 C     *                             OBS.
 C     * NOV 26/2006 - M.LAZARE.   - {HRSM,HRLM} REMOVED AND REPLACED
 C     *                             BY {HRSROW,HRLROW}, SINCE THE
-C     *                             BOUNDING FOR POSITIVE-DEFINITNESS 
+C     *                             BOUNDING FOR POSITIVE-DEFINITNESS
 C     *                             IS NOW DONE AT EACH SUB-BAND LEVEL.
 C     *                           - FIX-UP BUDGETS FOR "XTRALS" BY
 C     *                             ADDING CALCULATIONS IN VRTDF15,
@@ -392,28 +392,28 @@ C     *                           - CALCULATE ADDITIONAL DIAGNOSTIC
 C     *                             FIELDS "SMC" AND "DMC" WHICH
 C     *                             REPRESENT THE ACCUMULATED SHALLOW
 C     *                             AND DEEP MASS FLUX IN KG/M2-S,
-C     *                             RESPECTIVELY. 
+C     *                             RESPECTIVELY.
 C     * NOV 25/2006 - M.LAZARE.   - RKMIN,RKQMIN,XFSROW NO LONGER
 C     *                             PASSED OUT OF VRTDF15.
 C     *                           - ZDEP NOW AN INTERNAL WORK ARRAY
-C     *                             FOR XTCHEMIE2. 
+C     *                             FOR XTCHEMIE2.
 C     * SEP 18/2006 - M.LAZARE.   - Declaration of workspace for BUOY
 C     *                             moved here from comrow9f (this is
-C     *                             where it should be!).   
+C     *                             where it should be!).
 C     *                           - New internal work array, TTGTRAC,
 C     *                             added and passed to tracer call to
 C     *                             tendcl6 instead of UNOTND, because
 C     *                             must be native real and not real*8.
 C     *                           - the strategy for momentum has been
 C     *                             changed to become more user-friendly
-C     *                             and support the 32-bit physics 
+C     *                             and support the 32-bit physics
 C     *                             interface for passed variables.
 C     *                             {UG,VG} are immediately stored into
 C     *                             {UROW,VROW} in the physics driver upon
 C     *                             entry and thereafter only used in the
 C     *                             heat dissipation term at the end;
 C     *                             it is {UROW,VROW} which gets passed to
-C     *                             various subroutines. Also, we 
+C     *                             various subroutines. Also, we
 C     *                             explicitly initialize {UTENDGW,VTENDGW}
 C     *                             to zero at the beginning of physics,
 C     *                             rather than in the gwd routines. Towards
@@ -429,11 +429,11 @@ C     *                             physics.
 C     *                           - COSJ and SINJ no longer passed in
 C     *                             and used. Instead, they are replaced
 C     *                             by COS(RADJ) and SIN(RADJ).
-C     *                             RADJ passed to GWDSAT2 instead of 
+C     *                             RADJ passed to GWDSAT2 instead of
 C     *                             SINJ and unused COSJ in GWWDFL14
-C     *                             removed. 
+C     *                             removed.
 C     *                           - use variables instead of constants
-c     *                             in intrinsics such as "max" or 
+c     *                             in intrinsics such as "max" or
 c     *                             "min".
 C     *                           - calls revised DRYDEP2.
 C     *                           - AH,BH removed throughout due to
@@ -444,7 +444,7 @@ C     *                             block.
 C     *                           - unused common block "EPSICE" removed.
 C     *                           - unused QREFL,QREFU,XSCL0,XSRC0 not
 C     *                             passed.
-C     *                           - calling sequence reorganized for 
+C     *                           - calling sequence reorganized for
 C     *                             clarity.
 C     *                           - IOCEAN,ICEMOD,ITRAC passed in call
 C     *                             and "IOPTION" common block removed.
@@ -469,8 +469,8 @@ C     *                              conjunction with preparing version
 C     *                              for RPN integration. Most called
 C     *                              subroutines revised accordingly.
 C     *                            - Calls new COMROW9F with hardcoded
-C     *                              REAL*8.     
-C     *                            - "Uses" PSIZES_15F instead of 
+C     *                              REAL*8.
+C     *                            - "Uses" PSIZES_15F instead of
 C     *                              PSIZES_15D.
 C     *                            - Calls new HOLEFIL3 instead of
 C     *                              HOLEFIL2.
@@ -479,7 +479,7 @@ C     *               K.VONSALZEN. - Clear-sky relative humidity
 C     *                              and specific humidity now
 C     *                              calculated in COND4 and passed
 C     *                              to radiation (instead of all-sky).
-C     *                            - CHTOP and MTOP are no longer 
+C     *                            - CHTOP and MTOP are no longer
 C     *                              calculated at the beginning of
 C     *                              the physics for each latitude
 C     *                              slice and subsequently used.
@@ -487,23 +487,23 @@ C     *                              Instead, each subroutine which
 C     *                              does moist processes handles the
 C     *                              case of es>p in a self-limiting
 C     *                              fashion so that calculations are
-C     *                              done over the whole vertical 
+C     *                              done over the whole vertical
 C     *                              domain. CHTOP is left as a general
 C     *                              work array (ie used in vrtdf14).
-C     *                            - A revised convec13 now only does 
+C     *                            - A revised convec13 now only does
 C     *                              dry convective adjustment (with
-C     *                              resulting simplification in 
+C     *                              resulting simplification in
 C     *                              pointers).
 C     *                            - Many cosmentic modifications to
 C     *                              radiation, including LWTOP now
-C     *                              defined in Section 0 and passed 
+C     *                              defined in Section 0 and passed
 C     *                              passed in through a common block
 C     *                              (based on model hybrid levels ETAH)
 C     *                              instead of being defined for each
 C     *                              latitude slice at the beginning
-C     *                              of the physics based on local 
+C     *                              of the physics based on local
 C     *                              pressure.
-C     *                            - no "offset" for ES <-> Q at 
+C     *                            - no "offset" for ES <-> Q at
 C     *                              beginning and end of physics, to
 C     *                              ensure Q does not come in as zero
 C     *                              on the grid (hence new HSCAL5 and
@@ -518,18 +518,18 @@ C     *                              calculations over whole vertical
 C     *                              domain (ie old MTOP no longer used).
 C     *                            - Chaboureau and Bechthold statistical
 C     *                              cloud scheme and unravelling of
-C     *                              total water and moist static 
+C     *                              total water and moist static
 C     *                              energy into Q,T,LWC,IWC is now
 C     *                              self-contained in a new STATCLD
 C     *                              subroutine which is called
 C     *                              consistently in new COND5, VRTDF14,
 C     *                              NLCLMX3, CTPMIX3. This requires
-C     *                              new pointers for some of these.  
+C     *                              new pointers for some of these.
 C     *                            - calls new ozone interpolation
 C     *                              scheme, OZINT3, which does the
 C     *                              interpolation in seconds instead
 C     *                              of timesteps, for less roundoff
-C     *                              error. 
+C     *                              error.
 C
 C     PURPOSE
 C     -------
@@ -575,7 +575,7 @@ C
 #endif
 #if defined (use_cosp)
       USE COSP_DEFS, ONLY: ISCOSP, LEV_COSP_MAX, TEMP_COSP_MAX
- 
+
 #endif
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
@@ -602,7 +602,7 @@ C
       INTEGER, DIMENSION(NTRACP)          :: IAIND
       REAL,   DIMENSION(NTRAC)            :: TMIN
 C
-C     * GENERAL INTERNAL WORK SPACE. 
+C     * GENERAL INTERNAL WORK SPACE.
 C
       REAL, DIMENSION(ILG,ILEVP1)         :: XRSO4_R,
      1                                       XRSSA_R,XRSSC_R,
@@ -621,7 +621,7 @@ C
      4                                       ZFSNOW,ZMLWC,ZCDN,DQLDT,
      5                                       CCLD,ZXQL,SHTXKJ,ETA,WSUB,
      6                                       SHXKJ,TSG,TSGB,UROW,VROW,
-     7                                       UNOTND,VNOTND,RMSGW,DIFFGW, 
+     7                                       UNOTND,VNOTND,RMSGW,DIFFGW,
      8                                       HEATGW,QLWC,QIWC,QC,RHC,
      9                                       QCWVAR,ANU,CLDCDD,DZ,OZCHM,
      A                                       WCDW,WCDI,RADEQVW,RADEQVI,
@@ -629,7 +629,7 @@ C
      C                                       PF,ZF,RMIXROL,SMIXROL,
      D                                       RREFROL,SREFROL,
      +                                       HRSLTE,HRLLTE,
-     +                                       RKMROL, RKHROL, RKQROL
+     +                                       RKQROL
 C
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
@@ -645,14 +645,14 @@ C
       REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA
       REAL, DIMENSION(ILG,ILEV,NBS) :: SW_EXT_SA_R,SW_SSA_SA_R,SW_G_SA_R
       REAL, DIMENSION(ILG,ILEV,NBL) :: LW_ABS_SA_R
-      
+
       REAL, DIMENSION(ILG) :: VTAUROW_R
 #else
       REAL, DIMENSION(1,1,1) :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
       REAL, DIMENSION(1,1,1) :: LW_ABS_SA
       REAL, DIMENSION(1,1,1) :: SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R
       REAL, DIMENSION(1,1,1) :: LW_ABS_SA_R
-      
+
       REAL, DIMENSION(1) :: VTAUROW_R
 #endif
 
@@ -716,9 +716,9 @@ C
      8                                       SMFRAC,PBLHROL,CDH,CDM,
      A                                       QSROW,PWATROL,HFSROL,
      B                                       HFLROL,QFSROL,WSTROL,
-     C                                       GUSTROL,CHTOP,PMSL,DUMMY2, 
+     C                                       GUSTROL,CHTOP,PMSL,DUMMY2,
      D                                       RAINLS,RAINDC,RAINSC,
-     E                                       RAIN,SNOW,DEPBROL,     
+     E                                       RAIN,SNOW,DEPBROL,
      F                                       ZNROL,SMLT,TICN,GTROWI,
      G                                       FC,FG,FCS,FGS,FWATROW
       REAL,   DIMENSION(ILG,IM)           :: CDMROT,QGROT,HFSROT,QFSROT
@@ -730,13 +730,13 @@ C
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
       REAL, DIMENSION(ILG,ILEV,2) :: HRSO2ROW, HRLCO2ROW
-      REAL, DIMENSION(ILG,ILEV)   :: HRSCO2ROW, HRSCH4ROW, HRLO3ROW, 
+      REAL, DIMENSION(ILG,ILEV)   :: HRSCO2ROW, HRSCH4ROW, HRLO3ROW,
      1                               HRLCH4ROW, HRLN2OROW
 #if defined (radforce)
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW_R
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW_R, HRLH2OROW_R
       REAL, DIMENSION(ILG,ILEV,2) :: HRSO2ROW_R, HRLCO2ROW_R
-      REAL, DIMENSION(ILG,ILEV)   :: HRSCO2ROW_R, HRSCH4ROW_R, 
+      REAL, DIMENSION(ILG,ILEV)   :: HRSCO2ROW_R, HRSCH4ROW_R,
      1                               HRLO3ROW_R, HRLCH4ROW_R,
      2                               HRLN2OROW_R, TBNDROL_R, EA55ROL_R
 #endif
@@ -796,13 +796,13 @@ C
      5                            FSRROL_R, FSRCROL_R,
      6                            OLRROL_R, OLRCROL_R
       REAL, DIMENSION(ILG,ILEV+1) :: THROW_R,TFROW_R,WRK_R
-      REAL, DIMENSION(ILG,NBS) :: FSDBROL_R, FSFBROL_R, CSDBROL_R, 
+      REAL, DIMENSION(ILG,NBS) :: FSDBROL_R, FSFBROL_R, CSDBROL_R,
      A                            CSFBROL_R, FSSBROL_R, FSSCBROL_R,
      B                            WRKAROL_R, WRKBROL_R
       REAL, DIMENSION(ILG,IM) :: FSDROT_R, FSFROT_R, FSVROT_R,
-     +                           FSIROT_R, FDLROT_R, FDLCROT_R, 
+     +                           FSIROT_R, FDLROT_R, FDLCROT_R,
      +                           PARROT_R, CSDROT_R, CSFROT_R
-      REAL, DIMENSION(ILG,IM,NBS) :: FSDBROT_R, FSFBROT_R, CSDBROT_R, 
+      REAL, DIMENSION(ILG,IM,NBS) :: FSDBROT_R, FSFBROT_R, CSDBROT_R,
      +                               CSFBROT_R, FSSBROT_R, FSSCBROT_R
 #endif
 C
@@ -837,11 +837,11 @@ C
 #if defined(use_cosp)
       INTEGER, DIMENSION(ILG) ::
      1 ICERES
-      
+
       INTEGER ::
      1 Iswath
 #endif
-C---------------------------------------------------------------------- 
+C----------------------------------------------------------------------
 C     * PHYSICAL CONSTANTS (SET IN SPWCON10).
 C
       REAL            AA,     BB,    EPS1,  EPS2
@@ -874,7 +874,7 @@ C
       COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
       COMMON /ITRIND/ IGS6,IGSP
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO 
+      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO
       COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
       COMMON /ITRIND/ IH2O
 #endif
@@ -894,7 +894,7 @@ c
       INTEGER ITRLVS(NTRAC), ITRLVF(NTRAC)
       INTEGER ITRWET(NTRAC), ITRCCH(NTRAC), ITRDRY(NTRAC)
       INTEGER ITRSRF (NTRAC)
-      REAL CONTRAC(NTRAC),MW(NTRAC) 
+      REAL CONTRAC(NTRAC),MW(NTRAC)
 C
       REAL, DIMENSION(ILG,ILEV,NTRAC) :: XEMIS
 C
@@ -939,7 +939,7 @@ C
       LOGICAL GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, LMAM
       COMMON /NON_ORO/ILAUN
 C
-      REAL, PARAMETER :: CLDWATMIN = 0. 
+      REAL, PARAMETER :: CLDWATMIN = 0.
 C
 C     * THERE MUST BE NO CLOUD WITHIN FIRST "LEV1" LAYERS FOR RADIATION
 C     * TO WORK PROPERLY. THIS IS DEFINED IN THE "TOPLW" SUBROUTINE
@@ -987,13 +987,13 @@ C     * ABORT AFTER INITIAL TIMESTEP IF ANY OF INCOMING {SICN,SIC,SNO}
 C     * ARE NEGATIVE.
 C
       IF(KOUNT.GT.0) THEN
-       DO I=IL1,IL2 
-        IF(SICNROW(I).LT.0. .OR. SNOROW(I).LT.0. .OR.    
-     1     SICROW(I).LT.0.)                               THEN    
-          PRINT *, '0I,SICN,SNO,SIC = ',I,SICNROW(I),SNOROW(I),SICROW(I)       
+       DO I=IL1,IL2
+        IF(SICNROW(I).LT.0. .OR. SNOROW(I).LT.0. .OR.
+     1     SICROW(I).LT.0.)                               THEN
+          PRINT *, '0I,SICN,SNO,SIC = ',I,SICNROW(I),SNOROW(I),SICROW(I)
           CALL XIT('PHYSICI',-1)
-        ENDIF  
-       ENDDO         
+        ENDIF
+       ENDDO
       ENDIF
 C
 C     * ASSIGN THREADPRIVATE COMMON BLOCK RADCON_T WITH INCOMMING
@@ -1052,6 +1052,21 @@ C
         CALL FLUSH(6)
         CALL XIT('PHYSICI',-2)
       ENDIF
+C
+C SAVE INSTANTANEOUS PRESSURES (SURFACE AND MODEL LEVELS) FOR OUTPUT
+
+      DO IL=IL1,IL2
+        PSROL(IL)     = PRESSG(IL)
+        PRSHROL(IL,1) = SHJ (IL,1) * PRESSG(IL)
+        PRSFROL(IL,1) = SHTJ(IL)   * PRESSG(IL)
+      END DO ! IL
+
+      DO L = 1, ILEV
+        DO IL=IL1,IL2
+          PRSHROL(IL,L) = SHJ (IL,L)   * PRESSG(IL)
+          PRSFROL(IL,L) = SHBJ(IL,L-1) * PRESSG(IL)
+        END DO  !IL
+      END DO  ! L
 C=======================================================================
 #if defined (mam)
 C
@@ -1158,7 +1173,7 @@ C
 C
       IF(ITRAFLX.NE.0)                                              THEN
 C
-C       * CONNECT THE MONTHLY TRACER SURFACE FLUX VALUES BY A STRAIGHT 
+C       * CONNECT THE MONTHLY TRACER SURFACE FLUX VALUES BY A STRAIGHT
 C       * LINE TO INTERPOLATE TO CURRENT TIMESTEP.
 C
         DO N=1,NTRAC
@@ -1211,7 +1226,7 @@ C
       SAVECOSP = 1./REAL(ISRAD/ISCOSP)
 #endif
       RCDT    = 1./DTADV
-      FAC     = 1./(GRAV*DTADV) 
+      FAC     = 1./(GRAV*DTADV)
       MSG     = ILEV-LEVS
 C
 C     * DEFINE GWD TUNING SWITCH "ITUNE" BASED ON PHYSICS TRANSFORM
@@ -1227,7 +1242,7 @@ C
       ENDIF
 #endif
 C
-      DEPBROL(IL1:IL2)=0.       
+      DEPBROL(IL1:IL2)=0.
 
 C     * DEFINE SLICE OF DRY-ADIABATIC LAYER DEFINITION FOR PHYSICS.
 
@@ -1274,6 +1289,23 @@ C     * PREPARE SLICE OF SPECIFIC HUMIDITY ON PHYSICS GRID.
 
       XROW(IL1:IL2, 1, :)     = 0.
       XROW(IL1:IL2, 2:LEV, :) = XG(IL1:IL2, 1:ILEV, :)
+
+C
+C SAVE AN INSTANTANEOUS SAMPLE OF FIELDS FOR DIAGNOSTICS
+      TAROL(IL1:IL2,1:ILEV) = THROW(IL1:IL2,2:LEV)
+      UAROL(IL1,IL2,1:ILEV) = UROW(IL1:IL2,2:LEV)
+      VAROL(IL1,IL2,1:ILEV) = VROW(IL1:IL2,2:LEV)
+      QAROL(IL1,IL2,1:ILEV) = QROW(IL1:IL2,2:LEV)
+
+C GEOPOTENTIAL
+
+      CALL CALC_GPH(ZGROL,THROW,SHTJ,PRESSG,PHISROW,RGAS,ILG,
+     1              ILEV,LEV,IL1,IL2,ILEVP1)
+
+C RELATIVE HUMIDITY (COMPUTED AS IN DIAGNOSTICS)
+      CALL LAYER_RH_DIAG(RHROL,TAROL,QAROL,PRESSG,THROW(1,2),
+     1                   ILG,ILEV,IL1,IL2)
+
 C==================================================================
 C     * MODIFY SPECIFIC HUMIDITY TO PROXY METHANE OXIDATION.
 C     * NOTE THAT BELOW PREF=50 MBS, THERE IS NO CHANGE.
@@ -1334,14 +1366,14 @@ C     * NON-OROGRAPHIC SCHEMES
       UNOTND(IL1:IL2, 1:ILEV) = 0.0
       VNOTND(IL1:IL2, 1:ILEV) = 0.0
 
-#if defined (mam)                
+#if defined (mam)
 C
-C     * NON-ORO GWD. 
+C     * NON-ORO GWD.
 C
-      IF ( (GNOGWDH .AND. GNOGWDM) .OR. 
+      IF ( (GNOGWDH .AND. GNOGWDM) .OR.
      1     (GNOGWDH .AND. GNOGWDS) .OR.
      2     (GNOGWDS .AND. GNOGWDM)  ) THEN
-         WRITE(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON!' 
+         WRITE(6,*)' TWO OR MORE NON-OROG. GWD SCHEMES TURNED ON!'
          WRITE(6,*)' MODEL WILL NOT FUNCTION'
          CALL XIT('PHYSICI',-999)
       ENDIF
@@ -1366,7 +1398,7 @@ C
 
       ENDIF
 C
-      IF (GNOGWDH) THEN 
+      IF (GNOGWDH) THEN
 C
 C       * USE HINES' DOPPLER SPREAD SCHEME.
 C
@@ -1390,7 +1422,7 @@ C
 C
       DO L=1,ILEV
         DO IL=IL1,IL2
-#if defined (uprhsc) 
+#if defined (uprhsc)
           DUODTG        = (UGROW(IL,L)-UXROW(IL,L))*RCDT
           DUODTN        = (USROW(IL,L)-UGROW(IL,L))*RCDT
           DUODTS        = (UFROW(IL,L)-USROW(IL,L))*RCDT
@@ -1436,7 +1468,7 @@ C
             CSZROW(IL) = MAX(CSZROW(IL),ZERO)
             CSZROL(IL) = CSZROW(IL)
 !          ELSE
-!            CSZROW(IL) = CSZROL(IL) 
+!            CSZROW(IL) = CSZROL(IL)
 !          ENDIF
       ENDDO
 C=======================================================================
@@ -1452,7 +1484,7 @@ C
       IPAM=1
 #if (!defined(pam) && !defined(pfrc))
       CALL XIT('PHYSICI',-3)
-#endif     
+#endif
 #endif
 #if (defined(pla) && defined(pam))
       KXTRA1=.FALSE.
@@ -1480,7 +1512,7 @@ C
       ISVCHEM = 1
 #endif
 #if defined (xtraconv)
-      ISVCONV = 1       
+      ISVCONV = 1
 #endif
 #if defined (xtradust)
       ISVDUST = 1
@@ -1508,10 +1540,10 @@ C
 #if defined (tprhsc)
           DTODT         = (THROW(IL,L+1)-TPROW(IL,L))*RCDT
           TTPNROW(IL,L) = TTPNROW(IL,L) + DTODT*SAVERAD
-          TPROW(IL,L)   = THROW(IL,L+1) 
+          TPROW(IL,L)   = THROW(IL,L+1)
 #endif
 #if defined (qprhsc)
-          QPROW(IL,L)   =  QROW(IL,L+1) 
+          QPROW(IL,L)   =  QROW(IL,L+1)
 #endif
         ENDDO
       ENDDO
@@ -1546,17 +1578,19 @@ C
         RAINROL(IL,L) = 0.
         SACIROL(IL,L) = 0.
         SACLROL(IL,L) = 0.
-        SNOWROL(IL,L) = 0.   
+        SNOWROL(IL,L) = 0.
         SUBROL (IL,L) = 0.
         SEDIROL(IL,L) = 0.
-        RKMROL (IL,L) = 0.
-        RKHROL (IL,L) = 0.
         RKQROL (IL,L) = 0.
       ENDDO
       ENDDO
 #else
-      ISAVLS=0      
+      ISAVLS=0
 #endif
+C SAMPLING FOR DIAGNOSTICS
+       RKMROL (IL1:IL2,1:ILEV) = 0.
+       RKHROL (IL1:IL2,1:ILEV) = 0.
+
 #if defined (use_cosp)
       ICOSP = 1
 ! ZERO WORK ARRAYS
@@ -1575,7 +1609,7 @@ C
 C
 C     * OVERWRITE EMIPRICALLY-BASED CDNC BY RESULTS FROM PLA CALCULATIONS.
 C
-#if (defined (pfrc) && defined(cdncfrc)) 
+#if (defined (pfrc) && defined(cdncfrc))
       ZCDN=MAX(ZCDNFROW,1.E+06)
 #else
       ZCDN=MAX(ZCDNROW,1.E+06)
@@ -1598,7 +1632,7 @@ C
      8            EVPROL,FRHROL,FRKROL,FRSROL,
      9            MLTIROL,MLTSROL,RACLROL,RAINROL,
      A            SACIROL,SACLROL,SNOWROL,SUBROL,SEDIROL,QTN,HMN)
-C
+
 #if defined (xtrals)
 C
 C     * ACCUMULATE INTO DIAGNOSTIC OUTPUT ARRAYS.
@@ -1648,7 +1682,7 @@ C
       ELSE
 C
 C       * INTERPOLATE CHEMICAL OZONE TO MODEL LEVELS EVERY STEP.
-C       * NOTE!!! USE DUMMY ARRAYS SINCE USING SAME OZON13 
+C       * NOTE!!! USE DUMMY ARRAYS SINCE USING SAME OZON13
 C       *         ROUTINE AS FOR RADIATION, AND DON'T WANT TO OVERWRITE
 C       *         EQUIVILENT ONES USED THERE! ALSO, THE FIRST FIELD
 C       *         IN THE CALL TO OZON13 IS "LEV" LEVELS BUT WE WANT
@@ -1659,7 +1693,7 @@ c       *         OF CHOICE FOR "IOZTYP" WHICH APPLIES TO RADIATIVE OZONE.
 C
         IOZTYP4=4
         CALL OZON15(DUMMY1,DUMMY2,O3CROW,PRESSG,SHTJ,SHJ,
-     1              LEVOZC,LEV,IL1,IL2,ILG,IOZTYP4) 
+     1              LEVOZC,LEV,IL1,IL2,ILG,IOZTYP4)
         OZCHM(IL1:IL2,1:ILEV) = DUMMY1(IL1:IL2,2:ILEV+1)
       ENDIF
 C
@@ -1682,7 +1716,7 @@ C
      3                 SFRCROL,OHROW,H2O2ROW,OZCHM,NO3ROW,
      4                 HNO3ROW,NH3ROW,NH4ROW,WDLDROW,WDLBROW,WDLOROW,
      5                 WDLSROW,SLO3ROW,SLHPROW,PHLROW,ISVCHEM,
-     6                 WDL4ROW,WDL6ROW,DEPBROL,DOX4ROW,DOXDROW,NOXDROW,    
+     6                 WDL4ROW,WDL6ROW,DEPBROL,DOX4ROW,DOXDROW,NOXDROW,
      7                 ZCLF,ZMRATEP,ZFSNOW,ZFRAIN,ZMLWC,ZFEVAP,
      8                 CLRFR,CLRFS,ZFSUBL,ITRAC,ITRPHS,ITRWET,ISULF,
      9                 ISO2,IDMS,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
@@ -1727,7 +1761,7 @@ C=======================================================================
 C     * SET CLOUDS (DONE EVERY ICSW STEPS).
 C
 !      IF(LCSW .OR. LCLW)                                            THEN
-        CALL CLOUDS18(CCLD, CLDROW, RHROW, CLWROW, CICROW, 
+        CALL CLOUDS18(CCLD, CLDROW, RHROW, CLWROW, CICROW,
      1                WCDW, WCDI, RADEQVW, RADEQVI, CLDCDD, ETA,
      3                SHJ, DZ, QLWC, QIWC, THROW(1,2), HROW(1,2),
      4                ZCLF, ZCDN, SCLFROW, SCDNROW, SLWCROW,
@@ -1756,14 +1790,16 @@ C
 C
       DO L=1,ILEV
         DO IL=IL1,IL2
-#if defined (tprhsc)
           DTODT         = (THROW(IL,L+1)-TPROW(IL,L))*RCDT
+          DQODT         = ( QROW(IL,L+1)-QPROW(IL,L))*RCDT
+#if defined (tprhsc)
           TTPPROW(IL,L) = TTPPROW(IL,L) + DTODT*SAVERAD
 #endif
 #if defined (qprhsc)
-          DQODT         = ( QROW(IL,L+1)-QPROW(IL,L))*RCDT
           QTPPROW(IL,L) = QTPPROW(IL,L) + DQODT*SAVERAD
 #endif
+        TTPPROL(IL,L) = DTODT
+        QTPPROL(IL,L) = DQODT
         ENDDO
       ENDDO
 C
@@ -1838,7 +1874,7 @@ C
      5           CO2CHM,OZCHM,SSO3ROW,SSHPROW,
      6           SDO3ROW,SDHPROW, PHSROW, PHDROW,
      7           CAPEROW, BCDROW, BCSROW, TCDROW, TCSROW,CDCBROW,
-     8           CSCBROW,DEPBROL,   
+     8           CSCBROW,DEPBROL, BCDROL, TCDROL,
      9           WDD4ROW,WDD6ROW,WDS4ROW,WDS6ROW,
      A           CLCVROW,SO4CROW,QFXROW,TFXROW,WDDDROW,
      B           WDDBROW,WDDOROW,WDDSROW,WDSDROW,WDSBROW,WDSOROW,
@@ -1846,7 +1882,7 @@ C
      D           CBMFROL,CQFXROW,CHFXROW,SCLFROW,SCDNROW,SLWCROW,
      E           CVMCROW,DMCROW,SMCROW,DMCUROW,DMCDROW,CINHROW,
      F           TPROW,TCROW,QPROW,QCROW,XPROW,XCROW,
-     +           CSCBROL, CDCBROL, 
+     +           CSCBROL, CDCBROL, DMCROL,
      G           ILEV,ILEV-1,LEV,ILG,IL1,IL2,
      H           RGAS,GRAV,CPRES,DELT,DTADV,JLAT,JLATPR,KOUNT,
      I           ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
@@ -1902,7 +1938,7 @@ C
      1                ILG,IL1,IL2,JLAT)
          DO N=1,NTRAC
            PRINT*,'0XROW AFTER CONV7 FOR TRACER NO: ',N
-           CALL PRNTROW(XROW(1,1,N),'X      ','AFTER CONV7   ',  
+           CALL PRNTROW(XROW(1,1,N),'X      ','AFTER CONV7   ',
      1                  LEV,0,ILG,IL1,IL2,JLAT)
          ENDDO
       ENDIF
@@ -1929,6 +1965,10 @@ C
           VTPCROW(IL,L) = VTPCROW(IL,L) + DVODT*SAVERAD
           VXROW  (IL,L) = VROW(IL,L)
 #endif
+          TTPMROL(IL,L) = TPROW(IL,L)
+          TTPCROL(IL,L) = TCROW(IL,L)
+          QTPMROL(IL,L) = QPROW(IL,L)
+          QTPCROL(IL,L) = QCROW(IL,L)
         ENDDO
       ENDDO
 C
@@ -1960,15 +2000,15 @@ C
           PCPSROW(I) = PCPSROW(I) + RAINSC(I)*SAVERAD
 C
           PCP3HROW (I) = PCP3HROW (I) + PREROW(I)*SAVE3HR
-          PCPC3HROW(I) = PCPC3HROW(I) + RAINDC(I)*SAVE3HR        
-          PCPL3HROW(I) = PCPL3HROW(I) + RAINLS(I)*SAVE3HR        
-          PCPS3HROW(I) = PCPS3HROW(I) + RAINSC(I)*SAVE3HR        
-          
+          PCPC3HROW(I) = PCPC3HROW(I) + RAINDC(I)*SAVE3HR
+          PCPL3HROW(I) = PCPL3HROW(I) + RAINLS(I)*SAVE3HR
+          PCPS3HROW(I) = PCPS3HROW(I) + RAINSC(I)*SAVE3HR
+
 C         * SAMPLE THE PRECIPITATION
-          
+
           PCPROL(I)  = PREROW(I)
           PCPCROL(I) = RAINDC(I)
-C     
+C
 C         * SURFACE WIND SPEED WITH GUSTINESS FACTOR (NOW ONLY
 C         * DONE ONCE AND USED ELSEWHERE CONSISTENTLY).
 C
@@ -2001,7 +2041,7 @@ C       AT 550 NM AS NEEDED BY THE OCEAN ALBEDO SCHEME.
 C       OTHER CLOUD FIELD DIAGNOSTICS COMPUTED AT RADIATION TIMESTEP.
 
 #if (defined(use_mcica) || defined(use_cosp))
-C     * HAVE THE RANDOM NUMBER GENERATOR PRODUCE A FEW NUMBERS BEFORE WE 
+C     * HAVE THE RANDOM NUMBER GENERATOR PRODUCE A FEW NUMBERS BEFORE WE
 C     * START TO USE IT.  JUST TO AVOID POTENTIAL ISSUES IN THE FIRST
 C     * FEW NUMBERS.
 
@@ -2012,7 +2052,7 @@ C     * FEW NUMBERS.
          END DO
 
 C        * DEFINE THE INFORMATION NEEDED TO DESCRIBE THE SUBGRID-SCALE
-C        * CLOUDS, I.E., DECORRELATION LENGTHS AND HORIZONTAL 
+C        * CLOUDS, I.E., DECORRELATION LENGTHS AND HORIZONTAL
 C        * INHOMOGENEITY.
 C
          MTOP = 1
@@ -2050,12 +2090,12 @@ C     * INTERPOLATE RADIATIVE OZONE TO MODEL LEVELS EVERY RADIATION STEP.
 C
       IF(LCSW .OR. LCLW)                                            THEN
         CALL OZON15(OZPHS,OZTOP,OZROW,PRESSG,SHTJ,SHJ,
-     1              LEVOZ,LEV,IL1,IL2,ILG,IOZTYP) 
+     1              LEVOZ,LEV,IL1,IL2,ILG,IOZTYP)
 C
 #if defined (explvol)
       IF (IVTAU .EQ. 2) THEN
 C=======================================================================
-C     * INTERPOLATE ETHZ STRATOSPHERIC AEROSOLS TO MODEL LEVELS EVERY 
+C     * INTERPOLATE ETHZ STRATOSPHERIC AEROSOLS TO MODEL LEVELS EVERY
 C     * RADIATION STEP.
 C
          CALL INT_VERT_STRAT_AEROSOL_ETH(SW_EXT_SA, ! OUTPUT
@@ -2101,7 +2141,7 @@ C       * ABORT BECAUSE OF INCONSISTENT MAM UPDATE DIRECTIVES!!!
 C
         CALL XIT('PHYSICI',-30)
 #endif
-#endif 
+#endif
 C
 C       * GENERATE ABORT CONDITION IF ANY TEMPERATURE VALUE IS OUTSIDE
 C       * A REASONABLE PHYSICAL RANGE. THIS IS DONE TO PREVENT THE
@@ -2189,10 +2229,10 @@ C     FOR C4MIP BIOGEOCHEMICALLY COUPLED SIMULATION RADIATION SEES PI CO2 OF 284
 C     I.E. RADIATION IS DECOUPLED
       CO2ROX(IL1:IL2,1:ILEV) = 284.317*1.5188126*1.E-6
 #else
-      CO2ROX(IL1:IL2,1:ILEV) = XROW(IL1:IL2,2:ILEV+1,ICO2)   
+      CO2ROX(IL1:IL2,1:ILEV) = XROW(IL1:IL2,2:ILEV+1,ICO2)
 #endif
 #endif
-C 
+C
 #if defined (radforce)
       IRADFORCE=1
 #else
@@ -2200,7 +2240,7 @@ C
 #endif
 #if defined(rad_flux_profs)
       IRAD_FLUX_PROFS = 1 ! Save radiative flux profiles
-#else 
+#else
       IRAD_FLUX_PROFS = 0 ! Don't save radiative flux profiles
 #endif
 
@@ -2216,70 +2256,70 @@ C
 #if defined (amradfrc)
       AERIN(:,:,1)=AMLDFROW
       AERIN(:,:,2)=REAMFROW
-      AERIN(:,:,3)=VEAMFROW 
+      AERIN(:,:,3)=VEAMFROW
       AERIN(:,:,4)=FR1FROW
       AERIN(:,:,5)=FR2FROW
 #else
       AERIN(:,:,1)=AMLDROW
       AERIN(:,:,2)=REAMROW
-      AERIN(:,:,3)=VEAMROW 
+      AERIN(:,:,3)=VEAMROW
       AERIN(:,:,4)=FR1ROW
       AERIN(:,:,5)=FR2ROW
 #endif
 #if defined (ssradfrc)
       AERIN(:,:,6)=SSLDFROW
       AERIN(:,:,7)=RESSFROW
-      AERIN(:,:,8)=VESSFROW 
+      AERIN(:,:,8)=VESSFROW
 #else
       AERIN(:,:,6)=SSLDROW
       AERIN(:,:,7)=RESSROW
-      AERIN(:,:,8)=VESSROW 
+      AERIN(:,:,8)=VESSROW
 #endif
 #if defined (dsradfrc)
       AERIN(:,:,9)=DSLDFROW
       AERIN(:,:,10)=REDSFROW
-      AERIN(:,:,11)=VEDSFROW 
+      AERIN(:,:,11)=VEDSFROW
 #else
       AERIN(:,:,9)=DSLDROW
       AERIN(:,:,10)=REDSROW
-      AERIN(:,:,11)=VEDSROW 
+      AERIN(:,:,11)=VEDSROW
 #endif
 #if defined (bcradfrc)
       AERIN(:,:,12)=BCLDFROW
       AERIN(:,:,13)=REBCFROW
-      AERIN(:,:,14)=VEBCFROW 
+      AERIN(:,:,14)=VEBCFROW
 #else
       AERIN(:,:,12)=BCLDROW
       AERIN(:,:,13)=REBCROW
-      AERIN(:,:,14)=VEBCROW 
+      AERIN(:,:,14)=VEBCROW
 #endif
 #if defined (ocradfrc)
       AERIN(:,:,15)=OCLDFROW
       AERIN(:,:,16)=REOCFROW
-      AERIN(:,:,17)=VEOCFROW 
+      AERIN(:,:,17)=VEOCFROW
 #else
       AERIN(:,:,15)=OCLDROW
       AERIN(:,:,16)=REOCROW
-      AERIN(:,:,17)=VEOCROW 
+      AERIN(:,:,17)=VEOCROW
 #endif
 #else
       AERIN(:,:,1)=AMLDROW
       AERIN(:,:,2)=REAMROW
-      AERIN(:,:,3)=VEAMROW 
+      AERIN(:,:,3)=VEAMROW
       AERIN(:,:,4)=FR1ROW
       AERIN(:,:,5)=FR2ROW
       AERIN(:,:,6)=SSLDROW
       AERIN(:,:,7)=RESSROW
-      AERIN(:,:,8)=VESSROW 
+      AERIN(:,:,8)=VESSROW
       AERIN(:,:,9)=DSLDROW
       AERIN(:,:,10)=REDSROW
       AERIN(:,:,11)=VEDSROW
       AERIN(:,:,12)=BCLDROW
       AERIN(:,:,13)=REBCROW
-      AERIN(:,:,14)=VEBCROW 
+      AERIN(:,:,14)=VEBCROW
       AERIN(:,:,15)=OCLDROW
       AERIN(:,:,16)=REOCROW
-      AERIN(:,:,17)=VEOCROW 
+      AERIN(:,:,17)=VEOCROW
 #endif
 #else
       AERIN(:,:,1)=XROW(:,2:ILEV+1,ISO4)
@@ -2299,10 +2339,10 @@ C
      2              HRLH2OROW, HRLO3ROW, HRLCO2ROW, HRLCH4ROW,HRLN2OROW,
      +              FSAUROL,FSADROL,FLAUROL,FLADROL,
      +              FSCUROL,FSCDROL,FLCUROL,FLCDROL,
-     4              FSGROL, FSDROL, FSFROL, FSVROL, FSIROL, 
-     5              FDLROL, FLGROL, FDLCROL, CSBROL, CLBROL, 
+     4              FSGROL, FSDROL, FSFROL, FSVROL, FSIROL,
+     5              FDLROL, FLGROL, FDLCROL, CSBROL, CLBROL,
      6              FSRROL, FSRCROL, OLRROL, OLRCROL,
-     7              PARROL, CSDROL, CSFROL, FSLOROL, 
+     7              PARROL, CSDROL, CSFROL, FSLOROL,
      8              FSAMROL, FLAMROL, FSOROL,
      +              FSDBROL, FSFBROL, CSDBROL, CSFBROL, FSSBROL,
      +              FSSCBROL,WRKAROL,WRKBROL,
@@ -2315,16 +2355,16 @@ C
      A              QC, CO2ROX, CH4ROX, N2OROX,
      B              F11ROX, F12ROX, F113ROX, F114ROX,
      6              CCLD, RHC, ANU, ETA, AERIN, IDIMR, IPAM,
-     H         EXB1ROL,EXB2ROL,EXB3ROL,EXB4ROL,EXB5ROL,EXBTROL, 
-     I         ODB1ROL,ODB2ROL,ODB3ROL,ODB4ROL,ODB5ROL,ODBTROL,ODBVROL,  
-     J         OFB1ROL,OFB2ROL,OFB3ROL,OFB4ROL,OFB5ROL,OFBTROL, 
-     L         ABB1ROL,ABB2ROL,ABB3ROL,ABB4ROL,ABB5ROL,ABBTROL, 
-     M         EXS1ROL,EXS2ROL,EXS3ROL,EXS4ROL,EXS5ROL,EXSTROL, 
-     N         ODS1ROL,ODS2ROL,ODS3ROL,ODS4ROL,ODS5ROL,ODSTROL,ODSVROL,  
-     O         OFS1ROL,OFS2ROL,OFS3ROL,OFS4ROL,OFS5ROL,OFSTROL, 
+     H         EXB1ROL,EXB2ROL,EXB3ROL,EXB4ROL,EXB5ROL,EXBTROL,
+     I         ODB1ROL,ODB2ROL,ODB3ROL,ODB4ROL,ODB5ROL,ODBTROL,ODBVROL,
+     J         OFB1ROL,OFB2ROL,OFB3ROL,OFB4ROL,OFB5ROL,OFBTROL,
+     L         ABB1ROL,ABB2ROL,ABB3ROL,ABB4ROL,ABB5ROL,ABBTROL,
+     M         EXS1ROL,EXS2ROL,EXS3ROL,EXS4ROL,EXS5ROL,EXSTROL,
+     N         ODS1ROL,ODS2ROL,ODS3ROL,ODS4ROL,ODS5ROL,ODSTROL,ODSVROL,
+     O         OFS1ROL,OFS2ROL,OFS3ROL,OFS4ROL,OFS5ROL,OFSTROL,
      Q         ABS1ROL,ABS2ROL,ABS3ROL,ABS4ROL,ABS5ROL,ABSTROL,
      R              ISVAOD,IMAM,
-     S              SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW, 
+     S              SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW,
      T              SOLV, IEXPLVOL, IVTAU, VTAUROW, TROPROW,
      &              SW_EXT_SA, SW_SSA_SA, SW_G_SA, LW_ABS_SA,
      U              EMISROW, CLDTROL, RADJ, WCDW,
@@ -2332,13 +2372,13 @@ C
      W              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
      X              COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
-     Z              SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     +              MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT, 
+     Z              SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT,
+     +              MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
      +              ITILERAD)
 C
 #if defined (use_cosp)
       ICERES(IL1:IL2) = 1
-      Iswath          = 0      
+      Iswath          = 0
       IF (LSCOSP) THEN
          CALL COSP_SIM_DRIVER(CLW_SUB, ! CLOUD LIQUID WATER   (SUBCOLUMN INPUT)
      +                        CIC_SUB,   ! CLOUD ICE WATER
@@ -2353,8 +2393,8 @@ C
      +                        HROW(1,2), ! RELATIVE HUMIDITY
      +                        UNOTND,    ! TEMPERATURE CONSISTENT WITH RADIATION
      +                        OZPHS(1,2),! OZONE
-     +                        SHJ,        
-     +                        SHTJ, 
+     +                        SHJ,
+     +                        SHTJ,
      +                        CLDCDD,    ! LIQUID CLOUD DROPLET NUMBER CONCENTRATION
      +                        PHISROW,   ! GEOPOTENTIAL HEIGHT OF SURFACE
      +                        PRESSG,    ! SURFACE PRESSURE ! 2D INPUT
@@ -2369,16 +2409,16 @@ C
      +                        LRADAR,    ! RADAR VERTICAL GRID
      +                        LLIDARTEMP,! LIDAR TEMPERATURE GRID
      +                        IL1,       ! SIZES, CUTOFFS AND FLAGS
-     +                        IL2, 
-     +                        ILG, 
-     +                        ILEV, 
-     +                        LEV, 
-     +                        NXLOC, 
+     +                        IL2,
+     +                        ILG,
+     +                        ILEV,
+     +                        LEV,
+     +                        NXLOC,
      +                        JLAT,
      +                        NSUBCOL,
      +                        CLDWATMIN,
      +                        SAVECOSP,
-     +                        Iswath)    
+     +                        Iswath)
 
 ! Accumulate non-standard fields used by COSP
 
@@ -2396,13 +2436,13 @@ C
 C
 C     * SINCE VICTOR HAS NOT TREAT CH4, PUT IT INTO HRSH2O(J,K,3) FOR NOW.
 C     * WHEN/IF HE DOES, REMOVE THIS LOOP AND PASS IN HRSCH4 (NOT PASSED
-C     * CURRENTLY!). 
+C     * CURRENTLY!).
 C
       DO L=1,ILEV
       DO I=IL1,IL2
         HRSH2OROW(I,L,3) = HRSH2OROW(I,L,3) + HRSCH4ROW(I,L)
       ENDDO
-      ENDDO  
+      ENDDO
 C
 C     * STORE CORRELATED-K ("LTE") HEATING RATES INTO WORK ARRAYS TO
 C     * BE SUBSEQUENTLY USED TO CALCULATED NON-LTE VERTICALLY-INTEGRATED
@@ -2419,12 +2459,12 @@ C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,UNOTND,GTROW,
      1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
-C 
-      CALL MAMRAD4(HRSROW, HRLROW, 
+C
+      CALL MAMRAD4(HRSROW, HRLROW,
      1             HRSH2OROW, HRSO3ROW, HRSCO2ROW, HRSO2ROW,
      2             HRLH2OROW, HRLO3ROW, HRLCO2ROW, HRLCH4ROW, HRLN2OROW,
      3             UNOTND, CSZROW,
-     4             XVF, PVF, O2VF, CN2VF, OVF, AMUVF, 
+     4             XVF, PVF, O2VF, CN2VF, OVF, AMUVF,
      5             CPVF, GVF, CO2VF,
      6             EFFH, EFFSRC, TO2, EFFO2NIR,
      7             X1CHEM, X2CHEM, DXCHEM, WCHEM, K1CHEM,
@@ -2533,11 +2573,11 @@ C
 C
           !--- convert these ghg concentrations to mixing ratios
           IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'AERORF') THEN
-             CALL SET_MMR(CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM, 
+             CALL SET_MMR(CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
      1                    F12_PPM, F113_PPM, F114_PPM)
           ELSE
              CALL SET_MMR(CO2_PPM_T, CH4_PPM_T, N2O_PPM_T, F11_PPM_T,
-     1                    F12_PPM_T, F113_PPM_T, F114_PPM_T)    
+     1                    F12_PPM_T, F113_PPM_T, F114_PPM_T)
           END IF
 C
 C         * FILL THE GHG ROX VARIABLES WITH MASS MIXING RATIOS FROM THE
@@ -2573,35 +2613,35 @@ C
           AERIN(:,:,9)=XROCY_R(:,2:ILEV+1)
 #else
 #ifdef pam
-      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1
      1                                      .AND. NINT(RMOCI)==1 ) THEN
         AERIN(:,:,1)=AMLDROW
         AERIN(:,:,2)=REAMROW
         AERIN(:,:,3)=VEAMROW
         AERIN(:,:,4)=FR1ROW
         AERIN(:,:,5)=FR2ROW
-      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0 
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0
      1                                      .AND. NINT(RMOCI)==0 ) THEN
         AERIN(:,:,1)=0.
         AERIN(:,:,2)=REAMROW
         AERIN(:,:,3)=VEAMROW
         AERIN(:,:,4)=FR1ROW
         AERIN(:,:,5)=FR2ROW
-      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==1 
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==1
      1                                      .AND. NINT(RMOCI)==1 ) THEN
         AERIN(:,:,1)=SULIROW
         AERIN(:,:,2)=RSUIROW
         AERIN(:,:,3)=VSUIROW
         AERIN(:,:,4)=F1SUROW
         AERIN(:,:,5)=F2SUROW
-      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==0 
+      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==0
      1                                      .AND. NINT(RMOCI)==1 ) THEN
         AERIN(:,:,1)=BCLIROW
         AERIN(:,:,2)=RBCIROW
         AERIN(:,:,3)=VBCIROW
         AERIN(:,:,4)=F1BCROW
         AERIN(:,:,5)=F2BCROW
-      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+      ELSE IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1
      1                                      .AND. NINT(RMOCI)==0 ) THEN
         AERIN(:,:,1)=OCLIROW
         AERIN(:,:,2)=ROCIROW
@@ -2624,14 +2664,14 @@ C
       AERIN(:,:,16)=REOCROW*RMOC
       AERIN(:,:,17)=VEOCROW*RMOC
 #else
-      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1 
+      IF ( NINT(RMSO4I)==1 .AND. NINT(RMBCI)==1
      1                                      .AND. NINT(RMOCI)==1 ) THEN
         AERIN(:,:,1)=AMLDFROW
         AERIN(:,:,2)=REAMFROW
         AERIN(:,:,3)=VEAMFROW
         AERIN(:,:,4)=FR1FROW
         AERIN(:,:,5)=FR2FROW
-      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0 
+      ELSE IF ( NINT(RMSO4I)==0 .AND. NINT(RMBCI)==0
      1                                      .AND. NINT(RMOCI)==0 ) THEN
         AERIN(:,:,1)=0.
         AERIN(:,:,2)=REAMFROW
@@ -2655,7 +2695,7 @@ C
       AERIN(:,:,17)=VEOCFROW*RMOC
 #endif
 #endif
-          
+
 
 C For "VOL" radiative forcing zero out the optical properties
 
@@ -2664,66 +2704,66 @@ C For "VOL" radiative forcing zero out the optical properties
              SW_SSA_SA_R(:,:,:)  = 0.0
              SW_G_SA_R(:,:,:)    = 0.0
              LW_ABS_SA_R(:,:,:)  = 0.0
-             
+
              VTAUROW_R(:)        = 0.0
           ELSE
              SW_EXT_SA_R(:,:,:)  = SW_EXT_SA(:,:,:)
              SW_SSA_SA_R(:,:,:)  = SW_SSA_SA(:,:,:)
              SW_G_SA_R(:,:,:)    = SW_G_SA(:,:,:)
              LW_ABS_SA_R(:,:,:)  = LW_ABS_SA(:,:,:)
-             
+
              VTAUROW_R(:)        = VTAUROW(:)
           ENDIF
 
       ITILERAD=1
 
-          CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF), 
+          CALL RADDRIV10(HRSROW_R(1,1,NRF), HRLROW_R(1,1,NRF),
      +                   HRSCROW_R(1,1,NRF), HRLCROW_R(1,1,NRF),
-     1              HRSH2OROW_R, HRSO3ROW_R, HRSCO2ROW_R, 
+     1              HRSH2OROW_R, HRSO3ROW_R, HRSCO2ROW_R,
      2              HRSO2ROW_R,  HRSCH4ROW_R,
      3              HRLH2OROW_R, HRLO3ROW_R, HRLCO2ROW_R,
-     4              HRLCH4ROW_R, HRLN2OROW_R, 
+     4              HRLCH4ROW_R, HRLN2OROW_R,
      + FSAUROL_R(1,1,NRF),FSADROL_R(1,1,NRF),FLAUROL_R(1,1,NRF),
      + FLADROL_R(1,1,NRF),FSCUROL_R(1,1,NRF),FSCDROL_R(1,1,NRF),
      + FLCUROL_R(1,1,NRF),FLCDROL_R(1,1,NRF),
      7              FSGROL_R(1,NRF),FSDROL_R,FSFROL_R,FSVROL_R,FSIROL_R,
      8              FDLROL_R, FLGROL_R(1,NRF), FDLCROL_R,
      9              CSBROL_R(1,NRF), CLBROL_R(1,NRF),
-     A              FSRROL_R, FSRCROL_R, OLRROL_R, OLRCROL_R, 
+     A              FSRROL_R, FSRCROL_R, OLRROL_R, OLRCROL_R,
      B              PARROL_R, CSDROL_R, CSFROL_R, FSLOROL_R, FSAMROL_R,
      C              FLAMROL_R, FSOROL_R,
      D              FSDBROL_R, FSFBROL_R, CSDBROL_R, CSFBROL_R,
      E              FSSBROL_R, FSSCBROL_R, WRKAROL_R, WRKBROL_R,
-     +              FSGROT_R(1,1,NRF), FSDROT_R, FSFROT_R, FSVROT_R, 
-     +              FSIROT_R, FDLROT_R, FLGROT_R(1,1,NRF), FDLCROT_R, 
+     +              FSGROT_R(1,1,NRF), FSDROT_R, FSFROT_R, FSVROT_R,
+     +              FSIROT_R, FDLROT_R, FLGROT_R(1,1,NRF), FDLCROT_R,
      +              CSBROT_R(1,1,NRF), CLBROT_R(1,1,NRF),
      +              PARROT_R, CSDROT_R, CSFROT_R,
-     +              FSDBROT_R, FSFBROT_R, CSDBROT_R, CSFBROT_R, 
+     +              FSDBROT_R, FSFBROT_R, CSDBROT_R, CSFBROT_R,
      +              FSSBROT_R, FSSCBROT_R, TBNDROL_R, EA55ROL_R,
      F              SHTJ,TFROW_R, SHJ,DSHJ,DZ,THROW_R(1,2), OZPHS(1,2),
      G              QC, CO2ROX, CH4ROX, N2OROX,
      H              F11ROX, F12ROX, F113ROX, F114ROX,
      I              CCLD, RHC, ANU, ETA, AERIN, IDIMR, IPAM,
-     J      EXB1ROL_R,EXB2ROL_R,EXB3ROL_R,EXB4ROL_R,EXB5ROL_R,EXBTROL_R, 
+     J      EXB1ROL_R,EXB2ROL_R,EXB3ROL_R,EXB4ROL_R,EXB5ROL_R,EXBTROL_R,
      K      ODB1ROL_R,ODB2ROL_R,ODB3ROL_R,ODB4ROL_R,ODB5ROL_R,ODBTROL_R,
-     L      ODBVROL_R, 
-     M      OFB1ROL_R,OFB2ROL_R,OFB3ROL_R,OFB4ROL_R,OFB5ROL_R,OFBTROL_R, 
-     N      ABB1ROL_R,ABB2ROL_R,ABB3ROL_R,ABB4ROL_R,ABB5ROL_R,ABBTROL_R, 
-     O      EXS1ROL_R,EXS2ROL_R,EXS3ROL_R,EXS4ROL_R,EXS5ROL_R,EXSTROL_R, 
+     L      ODBVROL_R,
+     M      OFB1ROL_R,OFB2ROL_R,OFB3ROL_R,OFB4ROL_R,OFB5ROL_R,OFBTROL_R,
+     N      ABB1ROL_R,ABB2ROL_R,ABB3ROL_R,ABB4ROL_R,ABB5ROL_R,ABBTROL_R,
+     O      EXS1ROL_R,EXS2ROL_R,EXS3ROL_R,EXS4ROL_R,EXS5ROL_R,EXSTROL_R,
      P      ODS1ROL_R,ODS2ROL_R,ODS3ROL_R,ODS4ROL_R,ODS5ROL_R,ODSTROL_R,
      Q      ODSVROL_R,
-     R      OFS1ROL_R,OFS2ROL_R,OFS3ROL_R,OFS4ROL_R,OFS5ROL_R,OFSTROL_R, 
-     S      ABS1ROL_R,ABS2ROL_R,ABS3ROL_R,ABS4ROL_R,ABS5ROL_R,ABSTROL_R, 
+     R      OFS1ROL_R,OFS2ROL_R,OFS3ROL_R,OFS4ROL_R,OFS5ROL_R,OFSTROL_R,
+     S      ABS1ROL_R,ABS2ROL_R,ABS3ROL_R,ABS4ROL_R,ABS5ROL_R,ABSTROL_R,
      T           ISVAOD,IMAM,
      U           SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW,
      +              SOLV, IEXPLVOL, IVTAU, VTAUROW_R, TROPROW,
-     +              SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R, LW_ABS_SA_R, 
+     +              SW_EXT_SA_R, SW_SSA_SA_R, SW_G_SA_R, LW_ABS_SA_R,
      W              EMISROW, CLDTROL, RADJ, WCDW,
      X              REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
      Y              SALBROT, CSALROT, EMISROT, GTROT, FAREROT,
      Z           COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      Y              LCSW, LCLW, IL1, IL2, ILG, ILEV, LEV, NXLOC, IM,
-     +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT, 
+     +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT,
      +           MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
      +           ITILERAD)
         ENDDO
@@ -2731,7 +2771,7 @@ C For "VOL" radiative forcing zero out the optical properties
         !--- reset threadprivate common block RADCON_T with control values
         !--- this is done for safety purposes in case these values are
         !--- used between here and the next timestep call to the physics
-        !--- (say for MAMRAD!). 
+        !--- (say for MAMRAD!).
 
         SOLAR_C_T=SOLAR_C
         CO2_PPM_T=CO2_PPM
@@ -2749,16 +2789,16 @@ C For "VOL" radiative forcing zero out the optical properties
       ENDIF
 
 C
-C     * COMPUTE THE CLOUD OPTICAL THICKNESS AT 550 NM.  TO BE USED TO COMPUTE THE 
+C     * COMPUTE THE CLOUD OPTICAL THICKNESS AT 550 NM.  TO BE USED TO COMPUTE THE
 C       OCEAN ALBEDO, AKA THE WRKB FIELD.
 C
 
 #if defined (use_mcica)
       CALL COMPUTE_CLD_TAU(WRKBROL, CLDAROL,                       ! OUTPUT
      1                     CLW_SUB, CIC_SUB, REL_SUB, REI_SUB, DZ, ! INPUT
-     2                     WRKAROL,CLDWATMIN, ILG, IL1, IL2, ILEV, 
+     2                     WRKAROL,CLDWATMIN, ILG, IL1, IL2, ILEV,
      3                     NXLOC, NBS)
-             
+
        CLDAROW(IL)= CLDAROW(IL) + CLDAROL(IL) * SAVERAD
 #endif
 
@@ -2779,7 +2819,7 @@ C
 C
 C       * THE INPUT SOLAR RADIATION IS STORED IN "OFSG" FOR THE
 C       * PURPOSES OF THE COUPLED OCEAN MODEL.
-C   
+C
         OFSGROL(IL)= OFSGROL(IL)+ FSGFACT*SAVEBEG
         FSGIROL(IL)= FSGIROL(IL)+ FSGROT(IL,IOSIC)*SAVEBEG
         FSGOROL(IL)= FSGOROL(IL)+ FSGROT(IL,IOWAT)*SAVEBEG
@@ -2824,13 +2864,13 @@ C
         FSO3HROW(IL)  = FSO3HROW(IL) + (MAX(FSOROL(IL), ZERO)) * SAVE3HR
         CLWT3HROW(IL) = CLWT3HROW(IL) + CLWTROL(IL) * SAVE3HR
         CICT3HROW(IL) = CICT3HROW(IL) + CICTROL(IL) * SAVE3HR
-        
+
         FSSROL (IL)    = FSSFACT
         FSSCROL(IL)    = MAX(CSDF, ZERO)
         FSGCROL(IL)    = FSGCFACT
 
         BALTROL(IL)    = MAX(FSOROL(IL)-FSRROL(IL)-OLRROL(IL), ZERO)
-        
+
       ENDDO
 
 #if defined(rad_flux_profs)
@@ -2852,17 +2892,17 @@ C
 #if defined (explvol)
       IF (IVTAU .EQ. 2) THEN
          DO IL = IL1, IL2
-            W055_VTAU_SA_ROW(IL) = W055_VTAU_SA_ROW(IL) 
+            W055_VTAU_SA_ROW(IL) = W055_VTAU_SA_ROW(IL)
      &                           + W055_VTAU_SA_ROL(IL)*SAVERAD
-            W110_VTAU_SA_ROW(IL) = W110_VTAU_SA_ROW(IL) 
+            W110_VTAU_SA_ROW(IL) = W110_VTAU_SA_ROW(IL)
      &                           + W110_VTAU_SA_ROL(IL)*SAVERAD
          END DO ! IL
 
          DO L = 1, ILEV
           DO IL = IL1, IL2
-            W055_EXT_GCM_SA_ROW(IL,L) = W055_EXT_GCM_SA_ROW(IL,L) 
+            W055_EXT_GCM_SA_ROW(IL,L) = W055_EXT_GCM_SA_ROW(IL,L)
      &                               + W055_EXT_GCM_SA_ROL(IL,L)*SAVERAD
-            W110_EXT_GCM_SA_ROW(IL,L) = W110_EXT_GCM_SA_ROW(IL,L) 
+            W110_EXT_GCM_SA_ROW(IL,L) = W110_EXT_GCM_SA_ROW(IL,L)
      &                               + W110_EXT_GCM_SA_ROL(IL,L)*SAVERAD
           END DO ! IL
          END DO ! L
@@ -2942,6 +2982,10 @@ C     * RADIATIVE TRANSFER WAS OUT OF BOUNDS.
             TTSCROW(IL,L) = TTSCROW(IL,L)+HRSCROW(IL,L)*SAVERAD
             TTLCROW(IL,L) = TTLCROW(IL,L)+HRLCROW(IL,L)*SAVERAD
 #endif
+            TTPSROL(IL,L) = HRSROW(IL,L)
+            TTPLROL(IL,L) = HRLROW(IL,L)
+            TTSCROL(IL,L) = HRSCROW(IL,L)
+            TTLCROL(IL,L) = HRLCROW(IL,L)
   350 CONTINUE
 #if defined (radforce)
 C
@@ -2970,22 +3014,22 @@ C
       DO NRF=1,NRFP
 ! Accumulate radiative flux profiles from secondary radiation calls
          DO L=1,ILEV+2
-          DO IL=IL1,IL2 
-            FSAUROW_R(IL,L,NRF) = FSAUROW_R(IL,L,NRF) 
+          DO IL=IL1,IL2
+            FSAUROW_R(IL,L,NRF) = FSAUROW_R(IL,L,NRF)
      1                          + FSAUROL_R(IL,L,NRF)*SAVERAD
-            FSADROW_R(IL,L,NRF) = FSADROW_R(IL,L,NRF) 
+            FSADROW_R(IL,L,NRF) = FSADROW_R(IL,L,NRF)
      1                          + FSADROL_R(IL,L,NRF)*SAVERAD
-            FLAUROW_R(IL,L,NRF) = FLAUROW_R(IL,L,NRF) 
+            FLAUROW_R(IL,L,NRF) = FLAUROW_R(IL,L,NRF)
      1                          + FLAUROL_R(IL,L,NRF)*SAVERAD
-            FLADROW_R(IL,L,NRF) = FLADROW_R(IL,L,NRF) 
+            FLADROW_R(IL,L,NRF) = FLADROW_R(IL,L,NRF)
      1                          + FLADROL_R(IL,L,NRF)*SAVERAD
-            FSCUROW_R(IL,L,NRF) = FSCUROW_R(IL,L,NRF) 
+            FSCUROW_R(IL,L,NRF) = FSCUROW_R(IL,L,NRF)
      1                          + FSCUROL_R(IL,L,NRF)*SAVERAD
-            FSCDROW_R(IL,L,NRF) = FSCDROW_R(IL,L,NRF) 
+            FSCDROW_R(IL,L,NRF) = FSCDROW_R(IL,L,NRF)
      1                          + FSCDROL_R(IL,L,NRF)*SAVERAD
-            FLCUROW_R(IL,L,NRF) = FLCUROW_R(IL,L,NRF) 
+            FLCUROW_R(IL,L,NRF) = FLCUROW_R(IL,L,NRF)
      1                          + FLCUROL_R(IL,L,NRF)*SAVERAD
-            FLCDROW_R(IL,L,NRF) = FLCDROW_R(IL,L,NRF) 
+            FLCDROW_R(IL,L,NRF) = FLCDROW_R(IL,L,NRF)
      1                          + FLCDROL_R(IL,L,NRF)*SAVERAD
           END DO ! IL
          END DO ! L
@@ -3002,16 +3046,16 @@ C
 #endif
 #if (defined(xtrals) && (defined(use_cosp) || defined(use_mcica)))
       DO IL = IL1, IL2
-         RELIQROW(IL)  = RELIQROW(IL)  
+         RELIQROW(IL)  = RELIQROW(IL)
      1                 + (RELIQROL(IL)*CLDLIQROL(IL))*SAVERAD
 
-         REICEROW(IL)  = REICEROW(IL)  
+         REICEROW(IL)  = REICEROW(IL)
      1                 + (REICEROL(IL)*CLDICEROL(IL))*SAVERAD
 
-         CTLNCROW(IL)  = CTLNCROW(IL) 
+         CTLNCROW(IL)  = CTLNCROW(IL)
      1                 + (CTLNCROL(IL)*CLDLIQROL(IL))*SAVERAD
 
-         CLLNCROW(IL)  = CLLNCROW(IL) 
+         CLLNCROW(IL)  = CLLNCROW(IL)
      1                 + (CLLNCROL(IL)*CLDLIQROL(IL))*SAVERAD
 
          CLDLIQROW(IL) = CLDLIQROW(IL) + CLDLIQROL(IL)*SAVERAD
@@ -3027,7 +3071,7 @@ C
 
             RLNCROW(IL,L) = RLNCROW(IL,L)
      1                    + (RLNCROL(IL,L)*CLIQROL(IL,L))*SAVERAD
-            
+
             CLIQROW(IL,L) = CLIQROW(IL,L) + CLIQROL(IL,L)*SAVERAD
             CICEROW(IL,L) = CICEROW(IL,L) + CICEROL(IL,L)*SAVERAD
          END DO ! IL
@@ -3113,8 +3157,8 @@ C     *             convention that the reference is the
 C     *             lowest momentum model level, and we
 C     *             interpolate T and Q to this from the
 C     *             adjacent thermodynamic levels.
-C     *             THIS MUST BE CHANGED IF WE ADOPT       
-C     *             ANOTHER CONVENTION ABOUT REFERENCE LEVEL!!!!!! 
+C     *             THIS MUST BE CHANGED IF WE ADOPT
+C     *             ANOTHER CONVENTION ABOUT REFERENCE LEVEL!!!!!!
 C
       IF(LSTAG) THEN
 C
@@ -3160,7 +3204,7 @@ C
       DO I=IL1,IL2
           TSROW(I) = TREF(I,ILEV)/SHXKJ(I,ILEV)
           QSROW(I) = QREF(I,ILEV)
-          ZSPD (I) = SQRT(UREF(I,ILEV)**2 + VREF(I,ILEV)**2 + 
+          ZSPD (I) = SQRT(UREF(I,ILEV)**2 + VREF(I,ILEV)**2 +
      1                    GUSTROL(I)**2)
       ENDDO
 C
@@ -3183,11 +3227,11 @@ C====================================================================
      4              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
      5              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
      6                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
-     7                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT, 
-     8               SICROW,  ZNROL,SICNROW,  GTROW, 
+     7                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT,
+     8               SICROW,  ZNROL,SICNROW,  GTROW,
      9              FLNDROW, FLKRROW, FLKUROW, FWATROW,
-     A              LRINROW, LRIMROW, LUINROW, LUIMROW, 
-     B              HLAKROW, LLAKROW, BLAKROW, 
+     A              LRINROW, LRIMROW, LUINROW, LUIMROW,
+     B              HLAKROW, LLAKROW, BLAKROW,
      C              LDMXROW, LZICROW,
 #if defined (cslm)
      +              DELUROW, DTMPROW, EXPWROW, GREDROW,
@@ -3200,7 +3244,7 @@ C====================================================================
 #if defined (flake)
      +              LSHPROW, LTICROW, LTSNROW,
      +              LTAVROW, LTWBROW, LTMXROW,
-     +              LZSNROW, 
+     +              LZSNROW,
 #endif
      D             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
      E                 ZSNM, DZGROW,PORGROW,FCAPROW,
@@ -3224,7 +3268,7 @@ C====================================================================
      W              GRKSROT,THRAROT,HCPSROT, TCSROT,THFCROT,PSIWROT,
      X              THLWROT,SOCIROT,ZBTWROT,ISNDROT,IGDRROT,
      Y              THROW (1,LEV), UREF  (1,ILEV), VREF (1,ILEV),
-     Z                 ZSPD,GUSTROL,CO2ROW,DLONROW, 
+     Z                 ZSPD,GUSTROL,CO2ROW,DLONROW,
      +              BSFRAC,SMFRAC,GTROWL,SNOROWL,FNROL,
      +               ZSPDSO,ZSPDSBS,GTROWBS,USTARBS,CDML,CDMNL,
      +               FCANROW,LNZ0ROW,
@@ -3239,13 +3283,13 @@ C====================================================================
      +               CSZROW, PRESSG, GTAROW,  DRROW,CLDAROL,
      +              TPNDROT,ZPNDROT, TAVROT, QAVROT,WSNOROT,TSFSROT,
      +                TGROW,ZPNDROW,TBASROW,  ANROW,  TNROW,RHONROW,
-     +               SNOROW,  TVROW, WVLROW, WVFROW,  TTROW, 
+     +               SNOROW,  TVROW, WVLROW, WVFROW,  TTROW,
      +                MVROW,WSNOROW,FAREROT,FSDBROT,FSFBROT,FSSBROT,
      +              CSDBROT,CSFBROT,WRKAROL,WRKBROL,
      +                 RADJ,   AREAROW, ILSL,     JL,
      +                 JLAT,    IL1,    IL2, JLATPR,
      +                 DELT,   IDAY,   MDAY,   INCD,  KSTART,
-     +                 KOUNT,  GMT, 
+     +                 KOUNT,  GMT,
      +             SAVEBEG, SAVERAD, SAVE3HR, ICTEMMOD, SICN_CRT, KSALB,
      +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
      +             SLAICROT,  FCANCROT,  TODFCROT,
@@ -3289,7 +3333,7 @@ C
      +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
      +             C3GRROW, C4GRROW, GRSFROW, BDTFROW,
      +             BETFROW, NDTFROW, NETFROW, TREEROW,
-     +             VEGFROW, C3PFROW, C4PFROW, 
+     +             VEGFROW, C3PFROW, C4PFROW,
 C
 C    more additional CTEM related CMIP6 output
 C
@@ -3356,7 +3400,7 @@ C
         SU3HROW(IL)  =SU3HROW(IL)  +SFCUROW(IL)*SAVE3HR
         SV3HROW(IL)  =SV3HROW(IL)  +SFCVROW(IL)*SAVE3HR
         PMSL3HROW(IL)=PMSL3HROW(IL)+PMSL(IL)*SAVE3HR
-        
+
         WGL3HROW(IL)=WGLROW(IL,1)
         WGF3HROW(IL)=WGFROW(IL,1)
         SQ3HROW(IL)=SFCQROW(IL)
@@ -3372,7 +3416,7 @@ C
         HFSIROL (IL) = HFSROL(IL)
         PMSLIROL(IL) = PMSL(IL)
         GTROL(IL)    = GTROW(IL)
-        
+
 C     * SAMPLE THE PRECIPITATION (for CF3hr data request)
         QFSIROL(IL) = QFSROL(IL)
   400 CONTINUE
@@ -3385,14 +3429,14 @@ C=======================================================================
 C     * INJECT GENERAL TRACER.
 C
       FACSF=DTADV*GRAV
-      DO 146 N=1,NTRAC                                
-        XMMR=CONTRAC(N)*MW(N)/AIR_MWG                
+      DO 146 N=1,NTRAC
+        XMMR=CONTRAC(N)*MW(N)/AIR_MWG
         IF(ITRSRF(N).GE.1) THEN
-          DO IL=IL1,IL2 
+          DO IL=IL1,IL2
             XSFXINJ=XSFXROW(IL,N)
             IF(N.EQ.ICO2)                                       THEN
 #if defined (specified_co2)
-            XSFXINJ=0. 
+            XSFXINJ=0.
 #endif
             ENDIF
             XROW(IL,ILEV+1,N) = XROW(IL,ILEV+1,N) + XSFXINJ *
@@ -3447,7 +3491,7 @@ C     *  to DRYDEP6.
 C
       DO I=IL1,IL2
         TICN(I)=0.
-        GTROWI(I)=273.16  ! dummy value not use in drydep6.      
+        GTROWI(I)=273.16  ! dummy value not use in drydep6.
         IF(FLNDROW(I).LT.1.)                                     THEN
           RNUM = FAREROT(I,IOSIC)*GTROT(I,IOSIC)
           RDEN = FAREROT(I,IOSIC)
@@ -3459,9 +3503,9 @@ C
             RNUM = RNUM + FAREROT(I,IRLIC)*GTROT(I,IRLIC)
             RDEN = RDEN + FAREROT(I,IRLIC)
           ENDIF
-          TICN(I)=RDEN/(1.-FLNDROW(I))   
-C                            
-          IF(RDEN.GT.0.)                  THEN 
+          TICN(I)=RDEN/(1.-FLNDROW(I))
+C
+          IF(RDEN.GT.0.)                  THEN
             GTROWI(I)=RNUM/RDEN
           ENDIF
         ENDIF
@@ -3478,12 +3522,12 @@ C
      8             IDUA,IDUC,ISO2,ISO4,IPAM,DTADV,
      9             ILG,IL1,IL2,ILEV,LEV,NTRAC)
 #if defined (xtradust)
-      DO IL=IL1,IL2 
+      DO IL=IL1,IL2
         ZSPDROW(IL)=ZSPDROW(IL)+ZSPD(IL)       *SAVERAD
         GUSTROW(IL)=GUSTROW(IL)+GUSTROL(IL)    *SAVERAD
         VGFRROW(IL)=VGFRROW(IL)+(1.-BSFRAC(IL))*FLNDROW(IL)*SAVERAD
         SMFRROW(IL)=SMFRROW(IL)+SMFRAC(IL)     *SAVERAD
-      ENDDO 
+      ENDDO
 #endif
 #endif
 C=======================================================================
@@ -3503,23 +3547,23 @@ C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
      1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
       CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
-     1             UTG,        VTG,       
+     1             UTG,        VTG,
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
-     +             UFSINSTROL, VFSINSTROL,  
-     4             ALMXROW,    ALMCROW,   PBLTROW, 
+     +             UFSINSTROL, VFSINSTROL,
+     4             ALMXROW,    ALMCROW,   PBLTROW,
      5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
 C
 C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    ------------- INPUTS ARE BELOW.
 C
-     6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,     
+     6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
      8             FAREROT,    PRESSG,    CHTOP,     ZSPD,   FLNDROW,
      9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
-     B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2), 
-     C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,  
+     B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
+     C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,
      D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
      E             DTADV,      ILG,       IL1,       IL2,     IM,
      F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
@@ -3560,13 +3604,12 @@ C
              RKMROW(IL,L)  = RKMROW(IL,L) + RKMROL(IL,L)*SAVERAD
              RKHROW(IL,L)  = RKHROW(IL,L) + RKHROL(IL,L)*SAVERAD
              RKQROW(IL,L)  = RKQROW(IL,L) + RKQROL(IL,L)*SAVERAD
-            
-#if defined (tprhsc)
              DTODT         = (THROW(IL,L+1)-TXROW(IL,L))*RCDT
+             DQODT         = ( QROW(IL,L+1)-QXROW(IL,L))*RCDT
+#if defined (tprhsc)
              TTPVROW(IL,L) = TTPVROW(IL,L) + DTODT*SAVERAD
 #endif
 #if defined (qprhsc)
-             DQODT         = ( QROW(IL,L+1)-QXROW(IL,L))*RCDT
              QTPVROW(IL,L) = QTPVROW(IL,L) + DQODT*SAVERAD
 #endif
 #if defined (uprhsc)
@@ -3577,6 +3620,8 @@ C
              DVODT         = ( VROW(IL,L  )-VXROW(IL,L))*RCDT
              VTPVROW(IL,L) = VTPVROW(IL,L) + DVODT*SAVERAD
 #endif
+             TTPVROL(IL,L) = DTODT
+             QTPVROL(IL,L) = DQODT
   520 CONTINUE
 C
 #if defined (xprhsc)
@@ -3672,8 +3717,8 @@ C
         XROW(1:ILG,2:ILEV+1,ICO2) = RMCO2
 #endif
 #if defined (specified_anncycle_co2_lowlev)
-        XROW(IL1:IL2,ILEV+1,ICO2) = XROW(IL1:IL2,ILEV+1,ICO2) +   
-     1                              OFFSET_CO2_MMR_LOWLEVP       
+        XROW(IL1:IL2,ILEV+1,ICO2) = XROW(IL1:IL2,ILEV+1,ICO2) +
+     1                              OFFSET_CO2_MMR_LOWLEVP
 #endif
 #endif
 C====================================================================
@@ -3683,13 +3728,13 @@ C
           DO 600 IL=IL1,IL2
           XTVIROS(IL,N)=0.
           DO 600 JK=1,ILEV
-              XTVIROS(IL,N) = XTVIROS(IL,N) + 
+              XTVIROS(IL,N) = XTVIROS(IL,N) +
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)
-              XTVIROW(IL,N) = XTVIROW(IL,N) + 
+              XTVIROW(IL,N) = XTVIROW(IL,N) +
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)*SAVERAD
-              XTVIROM(IL,N) = XTVIROM(IL,N) + 
+              XTVIROM(IL,N) = XTVIROM(IL,N) +
      1                        PRESSG(IL)*DSHJ(IL,JK)/GRAV*
      2                        XROW(IL,JK+1,N)*SAVEMON
   600     CONTINUE
@@ -3717,16 +3762,16 @@ C     * ACCUMULATE DIAGNOSTIC OUTPUT FIELDS.
 C====================================================================
 C     * ACCUMULATE THE LOWEST MODEL LEVEL ("SURFACE") TRACER FIELD.
 C
-       DO N=1,NTRAC  
+       DO N=1,NTRAC
        DO IL=IL1,IL2
          RHOAIR = SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,LEV))
          XSRFROW(IL,N)=XSRFROW(IL,N)+XROW(IL,LEV,N)*RHOAIR*SAVERAD
 #if defined decoupled_bgc_co2
 C        FOR C4MIP RADIATIVELY COUPLED SIMULATION MAKE OCEAN SEE PI CO2
 C        I.E. BIOGEOCHEMISTRY IS DECOUPLED
-         XSRFROL(IL,N)=XSRFROL(IL,N)+284.317*1.5188126*1.E-6*SAVEBEG    
+         XSRFROL(IL,N)=XSRFROL(IL,N)+284.317*1.5188126*1.E-6*SAVEBEG
 #else
-         XSRFROL(IL,N)=XSRFROL(IL,N)+XROW(IL,LEV,N)       *SAVEBEG    
+         XSRFROL(IL,N)=XSRFROL(IL,N)+XROW(IL,LEV,N)       *SAVEBEG
 #endif
        ENDDO
        ENDDO
@@ -3736,12 +3781,12 @@ C
       DO 973 L=1,ILEV
       DO 973 IL=IL1,IL2
         XROW(IL,L+1,IH2O) = QROW(IL,L+1)/(1.-QROW(IL,L+1)) +
-     1                      XROW(IL,L+1,ILWC) + XROW(IL,L+1,IIWC) 
+     1                      XROW(IL,L+1,ILWC) + XROW(IL,L+1,IIWC)
   973 CONTINUE
 C
 C      * STORE BC DEPOSITION FOR USE AT NEXT TIMESTEP.
 C
-       DEPBROW(IL1:IL2)=DEPBROL(IL1:IL2) 
+       DEPBROW(IL1:IL2)=DEPBROL(IL1:IL2)
 C=======================================================================
 C
 C     * ACCUMULATE THE SURFACE FLUX (REAL OR IMPLIED).
@@ -3758,7 +3803,7 @@ C     * MIXING RATIOS.
 C
       DO L=1,ILEV
       DO IL=IL1,IL2
-        TTG  (IL,L)   = TTG(IL,L) + (THROW(IL,L+1)-TG(IL,L))*RCDT 
+        TTG  (IL,L)   = TTG(IL,L) + (THROW(IL,L+1)-TG(IL,L))*RCDT
         QTG  (IL,L)   = (QROW (IL,L+1)-QG(IL,L))*RCDT
         QOROW(IL,L)   =  QROW(IL,L+1)
       ENDDO
@@ -3767,14 +3812,14 @@ C
       DO N=1,NTRAC
       DO L=1,ILEV
       DO IL=IL1,IL2
-        XTG  (IL,L,N) = (XROW(IL,L+1,N)-XG(IL,L,N))*RCDT 
+        XTG  (IL,L,N) = (XROW(IL,L+1,N)-XG(IL,L,N))*RCDT
         XOROW(IL,L,N) =  XROW(IL,L+1,N)
       ENDDO
       ENDDO
       ENDDO
 C
 C     * ADD HEAT GENERATED BY DRAG ON MOMENTUM FIELD (ALL PROCESSES)
-C     * INTO TEMPERATURE TENDENCY. ALSO CALCULATE PBL HEIGHT. 
+C     * INTO TEMPERATURE TENDENCY. ALSO CALCULATE PBL HEIGHT.
 C
       DO 974 IL=IL1,IL2
           PBLHROL(IL) = 0.
@@ -3786,7 +3831,7 @@ C
      1                       VG(IL,L)*VTG(IL,L) )/CPRES
           TTG(IL,L)     = TTG(IL,L) + DTODT
           IF(L.GE.NINT(PBLTROW(IL))) THEN
-            PBLHROL(IL) = PBLHROL(IL) + DZ(IL,L)  
+            PBLHROL(IL) = PBLHROL(IL) + DZ(IL,L)
           ENDIF
 #if defined (tprhsc)
           TTPKROW(IL,L) = TTPKROW(IL,L) + DTODT*SAVERAD
@@ -3797,7 +3842,7 @@ C     * FOR NOW, PBL HEIGHT IS NOT ACCUMULATED. SHOULD IT BE IN THE
 C     * FUTURE, THE INSTANTANEOUS CALCULATION (PBLHROL) IS AVAIALABLE.
 C
       DO 976 IL=IL1,IL2
-          PBLHROW(IL) = PBLHROL(IL) 
+          PBLHROW(IL) = PBLHROL(IL)
   976 CONTINUE
 
 #if defined (tprhs)
@@ -3848,7 +3893,13 @@ C
       ENDDO
       ENDDO
 #endif
-
+C INSTANTANEOUS SAMPLES FOR DIAGNOSTICS
+      DO L=1,ILEV
+        DO IL=IL1,IL2
+          TTPROL(IL,L) = TTG(IL,L)
+          QTPROL(IL,L) = QTG(IL,L)
+        END DO ! IL
+      END DO  ! L
       RETURN
 C=======================================================================
  6000 FORMAT('1INSIDE PHYSICS:')

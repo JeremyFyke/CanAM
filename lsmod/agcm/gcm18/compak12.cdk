@@ -537,9 +537,41 @@ C
       COMMON /PAK/ CSCBPAL(IP0J)     ! Fraction of Time Shallow Convection Occurs
       COMMON /PAK/ GTPAL(IP0J)       ! Surface Temperature
 
+      COMMON /PAK/ TCDPAL(IP0J)     ! Pressure at top of convection
+      COMMON /PAK/ BCDPAL(IP0J)     ! Pressure at bottom of convection
+      COMMON /PAK/ PSPAL(IP0J)      ! Surface pressure
+
       COMMON /PAK/ STPAL(IP0J)       ! Near surface temperature
       COMMON /PAK/ SUPAL(IP0J)       ! Near surface east wind
       COMMON /PAK/ SVPAL(IP0J)       ! Near surface north wind
+
+C INSTANTANEOUS 3D FIELDS
+      COMMON /PAK/ DMCPAL(IP0J,ILEV) ! Net convective mass flux
+      COMMON /PAK/ TAPAL(IP0J,ILEV)  ! Temperature (from physics)
+      COMMON /PAK/ UAPAL(IP0J,ILEV)  ! Eastward wind (from physics)
+      COMMON /PAK/ VAPAL(IP0J,ILEV)  ! Northward wind (from physics)
+      COMMON /PAK/ QAPAL(IP0J,ILEV)  ! Specific humidity (from physics)
+      COMMON /PAK/ RHPAL(IP0J,ILEV)  ! Relative humidity (from physics)
+      COMMON /PAK/ ZGPAL(IP0J,ILEV)  ! Geopotential height (from physics)
+      COMMON /PAK/ RKHPAL(IP0J,ILEV)  ! Eddy coefficient for temperature
+      COMMON /PAK/ RKMPAL(IP0J,ILEV)  ! Eddy coefficient for momentum
+
+      COMMON /PAK/ TTPPAL(IP0J,ILEV)  ! Temperature tendency from model physics
+      COMMON /PAK/ TTPPPAL(IP0J,ILEV)  !
+      COMMON /PAK/ TTPVPAL(IP0J,ILEV)  !
+      COMMON /PAK/ TTPLPAL(IP0J,ILEV)  ! Temperature tendency from LW heating
+      COMMON /PAK/ TTPSPAL(IP0J,ILEV)  ! Clear-sky temperature tendency from SW heating
+      COMMON /PAK/ TTLCPAL(IP0J,ILEV)  ! Clear-sky temperature tendency from LW heating
+      COMMON /PAK/ TTSCPAL(IP0J,ILEV)  ! Temperature tendency from SW heating
+      COMMON /PAK/ TTPCPAL(IP0J,ILEV)  ! Temperature tendency from convection
+      COMMON /PAK/ TTPMPAL(IP0J,ILEV)  ! Temperature tendency from convection
+
+      COMMON /PAK/ QTPCPAL(IP0J,ILEV)  ! Specific humidity tendency from convection
+      COMMON /PAK/ QTPMPAL(IP0J,ILEV)  ! Specific humidity tendency from convection
+      COMMON /PAK/ QTPPPAL(IP0J,ILEV)  !
+      COMMON /PAK/ QTPVPAL(IP0J,ILEV)  !
+      COMMON /PAK/ QTPPAL(IP0J,ILEV)  ! Specific humidity tendency from model physics
+
 C
 C     * OTHERS.
 C

@@ -286,7 +286,7 @@ C
       REAL  , DIMENSION(ILG,ILEV)        :: PHSROW,PHDROW,CDPHROW,
      3                                      CLCVROW,CVMCROW,
      4                                      DMCROW,SMCROW,
-     5                                      DMCUROW,DMCDROW
+     5                                      DMCUROW,DMCDROW,DMCROL
       REAL  , DIMENSION(ILG)             :: SSHPROW,SSO3ROW,
      1                                      WDSDROW,WDSBROW,
      2                                      WDSOROW,WDSSROW,
@@ -301,7 +301,7 @@ C
      G                                      WDDOROW,WDDSROW,
      G                                      WDD4ROW,DEPBROL,
      +                                      CSCBROL, CDCBROL,
-     +                                      BCDROL,TCDROL, DMCROL
+     +                                      BCDROL,TCDROL
 C
 C***************************************************
 C     * INTERNAL WORK FIELDS:
@@ -399,15 +399,15 @@ C
          DXDT (IL,L,N)=0.
    40 CONTINUE
 C
-      IF(IFIZCON.NE.0)                                       THEN
-         DO 45 L=1,ILEV
-         DO 45 IL=IL1,IL2
+      DO 45 L=1,ILEV
+        DO 45 IL=IL1,IL2
             TTPM(IL,L)=0.
             QTPM(IL,L)=0.
             TTPC(IL,L)=0.
             QTPC(IL,L)=0.
-   45    CONTINUE
+   45 CONTINUE
 C
+      IF(IFIZCON.NE.0)                                       THEN
          IF(ITRAC.NE.0)                                 THEN
             DO 47 N=1,NTRAC
             DO 47 L=1,ILEV
@@ -922,10 +922,8 @@ C
          MCT  (IDEEP(K),L)=100.*MU(K,L)
          DSFDT(IDEEP(K),L)=DSFDT(IDEEP(K),L)+DSDT(K,L)
          DQFDT(IDEEP(K),L)=DQFDT(IDEEP(K),L)+DQDT(K,L)
-         IF(IFIZCON.NE.0)                              THEN
-            QTPC(IDEEP(K),L) = DQDT(K,L)
-            TTPC(IDEEP(K),L) = DSDT(K,L)
-         ENDIF
+         QTPC(IDEEP(K),L) = DQDT(K,L)
+         TTPC(IDEEP(K),L) = DSDT(K,L)
   480 CONTINUE
 C
       IF(ISVCONV.NE.0)                             THEN
@@ -1249,13 +1247,13 @@ C
 C
 C       * UPDATE TENDENCIES IF IN "FIZ" MODE.
 C
-        IF(IFIZCON.NE.0)                                       THEN
            DO 547 L=MSG+1,ILEV
            DO 547 IL=1,ILGG
               TTPM(ISHALL(IL),L)=DSDT(IL,L)*ACOR(IL)
               QTPM(ISHALL(IL),L)=DQDT(IL,L)*ACOR(IL)
   547      CONTINUE
 C
+        IF(IFIZCON.NE.0)                                       THEN
            IF(ITRAC.NE.0)                                 THEN
               DO 549 N=1,NTRAC
                 IF (ITRPHS(N).GT.0)                               THEN

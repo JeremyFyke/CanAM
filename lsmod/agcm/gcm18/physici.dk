@@ -747,12 +747,8 @@ C
 #endif
 #endif
 C
-#if defined (tprhsc)
-      REAL,   DIMENSION(ILG,ILEV)         :: TPROW,TXROW,TCROW
-#endif
-#if defined (qprhsc)
-      REAL,   DIMENSION(ILG,ILEV)         :: QPROW,QXROW,QCROW
-#endif
+      REAL,   DIMENSION(ILG,ILEV)         :: TXROW,TPROW,TCROW
+      REAL,   DIMENSION(ILG,ILEV)         :: QXROW,QPROW,QCROW
 #if defined (uprhsc)
       REAL,   DIMENSION(ILG,ILEV)         :: UXROW,UCROW,USROW,UGROW,
      1                                       UFROW
@@ -1053,20 +1049,12 @@ C
         CALL XIT('PHYSICI',-2)
       ENDIF
 C
-C SAVE INSTANTANEOUS PRESSURES (SURFACE AND MODEL LEVELS) FOR OUTPUT
+C SAVE INSTANTANEOUS SURFACE PRESSURE FOR OUTPUT
 
       DO IL=IL1,IL2
         PSROL(IL)     = PRESSG(IL)
-        PRSHROL(IL,1) = SHJ (IL,1) * PRESSG(IL)
-        PRSFROL(IL,1) = SHTJ(IL)   * PRESSG(IL)
       END DO ! IL
 
-      DO L = 1, ILEV
-        DO IL=IL1,IL2
-          PRSHROL(IL,L) = SHJ (IL,L)   * PRESSG(IL)
-          PRSFROL(IL,L) = SHBJ(IL,L-1) * PRESSG(IL)
-        END DO  !IL
-      END DO  ! L
 C=======================================================================
 #if defined (mam)
 C
@@ -1293,9 +1281,9 @@ C     * PREPARE SLICE OF SPECIFIC HUMIDITY ON PHYSICS GRID.
 C
 C SAVE AN INSTANTANEOUS SAMPLE OF FIELDS FOR DIAGNOSTICS
       TAROL(IL1:IL2,1:ILEV) = THROW(IL1:IL2,2:LEV)
-      UAROL(IL1,IL2,1:ILEV) = UROW(IL1:IL2,2:LEV)
-      VAROL(IL1,IL2,1:ILEV) = VROW(IL1:IL2,2:LEV)
-      QAROL(IL1,IL2,1:ILEV) = QROW(IL1:IL2,2:LEV)
+      UAROL(IL1:IL2,1:ILEV) = UROW(IL1:IL2,2:LEV)
+      VAROL(IL1:IL2,1:ILEV) = VROW(IL1:IL2,2:LEV)
+      QAROL(IL1:IL2,1:ILEV) = QROW(IL1:IL2,2:LEV)
 
 C GEOPOTENTIAL
 
@@ -1948,13 +1936,13 @@ C
 #if defined (tprhsc)
           TTPMROW(IL,L) = TTPMROW(IL,L) + TPROW(IL,L)*SAVERAD
           TTPCROW(IL,L) = TTPCROW(IL,L) + TCROW(IL,L)*SAVERAD
-          TXROW  (IL,L) = THROW(IL,L+1)
 #endif
+          TXROW  (IL,L) = THROW(IL,L+1)
 #if defined (qprhsc)
           QTPMROW(IL,L) = QTPMROW(IL,L) + QPROW(IL,L)*SAVERAD
           QTPCROW(IL,L) = QTPCROW(IL,L) + QCROW(IL,L)*SAVERAD
-          QXROW  (IL,L) = QROW(IL,L+1)
 #endif
+          QXROW  (IL,L) = QROW(IL,L+1)
 #if defined (uprhsc)
           DUODT         = ( UROW(IL,L  )-UCROW(IL,L))*RCDT
           UTPCROW(IL,L) = UTPCROW(IL,L) + DUODT*SAVERAD

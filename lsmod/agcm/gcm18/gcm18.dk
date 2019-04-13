@@ -2,6 +2,8 @@
       PROGRAM GCM18
 C
 C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
+C     * Nov 29/2018 - S.Kharin.   - Save model files for each month in separate files.
+C                                   Rename OUTTM to OUTCTM.
 C     * Nov 28/2018 - M.Lazare.   - Always include sum of component CO2 fluxes into XSFXPAK, now even
 C     *                             for specified_co2.
 C     * Nov 20/2018 - M.Lazare.   - Initialize ECO2PAK and ECO2PAL to zero in Section 0 for all cases.
@@ -1224,38 +1226,6 @@ C
 
 %ENDIF
 C
-C     * OPEN OUTGCM,OUTEND,OUTINV AND OUT3HR LOGICAL UNITS DIFFERENTLY, BASED ON
-C     * WHETHER DOING PARALLEL I/O OR NOT.
-C
-#if defined parallel_io
-      ONAME(1:7)='OUTGCM_'
-      TNAME(1:7)='OUTEND_'
-      INAME(1:7)='OUTINV_'
-      HNAME(1:7)='OUT3HR_'
-      IF (MYNODE.LT.10 ) THEN
-       NLNGTH=8
-       WRITE(ONAME(8:NLNGTH),'(I1)')MYNODE
-       WRITE(TNAME(8:NLNGTH),'(I1)')MYNODE
-       WRITE(INAME(8:NLNGTH),'(I1)')MYNODE
-       WRITE(HNAME(8:NLNGTH),'(I1)')MYNODE
-      ELSE
-       NLNGTH=9
-       WRITE(ONAME(8:NLNGTH),'(I2)')MYNODE
-       WRITE(TNAME(8:NLNGTH),'(I2)')MYNODE
-       WRITE(INAME(8:NLNGTH),'(I2)')MYNODE
-       WRITE(HNAME(8:NLNGTH),'(I2)')MYNODE
-      ENDIF
-      OPEN(NUPR, FILE=ONAME(1:NLNGTH),FORM='UNFORMATTED')
-      OPEN(NUTD, FILE=TNAME(1:NLNGTH),FORM='UNFORMATTED')
-      OPEN(NUINV,FILE=INAME(1:NLNGTH),FORM='UNFORMATTED')
-      OPEN(NU3HR,FILE=HNAME(1:NLNGTH),FORM='UNFORMATTED')
-#else
-      OPEN(NUPR, FILE='OUTGCM',FORM='UNFORMATTED')
-      OPEN(NUTD, FILE='OUTEND',FORM='UNFORMATTED')
-      OPEN(NUINV,FILE='OUTINV',FORM='UNFORMATTED')
-      OPEN(NU3HR,FILE='OUT3HR',FORM='UNFORMATTED')
-#endif
-C
 C     * The following will always allocate at least 1 entry in TOTXFER
 C     * So the right thing will happen when MPI/NO-MPI.
 C
@@ -1312,19 +1282,6 @@ C     * OPEN THE OUTPUT CTEM HISTORY FILE UNIT NUMBER,
 C     * FOR "OUTTM", IE "..._tm".
 C
       NUTM=NEWUNIT(70)
-#if defined parallel_io
-      CNAME(1:6)='OUTTM_'
-      IF (MYNODE.LT.10 ) THEN
-        NLNGTH=7
-        WRITE(CNAME(7:NLNGTH),'(I1)')MYNODE
-      ELSE
-        NLNGTH=8
-        WRITE(CNAME(7:NLNGTH),'(I2)')MYNODE
-      ENDIF
-      OPEN(NUTM,FILE=CNAME(1:NLNGTH),FORM='UNFORMATTED')
-#else
-      OPEN(NUTM,FILE='OUTTM',FORM='UNFORMATTED')
-#endif
 #endif
 #if defined agcm_river_routing
 C
@@ -3011,6 +2968,59 @@ C
 #endif
 C
       DO ICOUNT = 1, 9999999
+C
+C     * OPEN OUTGCM,OUTEND,OUTINV AND OUT3HR LOGICAL UNITS DIFFERENTLY, BASED ON
+C     * WHETHER DOING PARALLEL I/O OR NOT.
+C
+      write(6,*)'ICOUNT,IYEAR,IMDH=',ICOUNT,IYEAR,IMDH
+      IMM=IMDH/10000
+      IDD=(IMDH-IMM*10000)/100
+      IHH=IMDH-IMM*10000-IDD*100
+      write(6,*)'IMM,IDD,IHH=',IMM,IDD,IHH
+ 
+      IF (IDD*100+IHH.EQ.100)THEN
+C
+C     * OPEN NEW FILES AT THE BEGINNING OF EACH MONTH
+C
+        ONAME(1:6)='OUTGCM'
+        TNAME(1:6)='OUTEND'
+        INAME(1:6)='OUTINV'
+        HNAME(1:6)='OUT3HR'
+        CNAME(1:6)='OUTCTM'
+        NLNGTH=6
+C
+C     * APPEND MONTH
+C
+        WRITE(ONAME((NLNGTH+1):(NLNGTH+2)),'(I0.2)')IMM
+        WRITE(TNAME((NLNGTH+1):(NLNGTH+2)),'(I0.2)')IMM
+        WRITE(INAME((NLNGTH+1):(NLNGTH+2)),'(I0.2)')IMM
+        WRITE(HNAME((NLNGTH+1):(NLNGTH+2)),'(I0.2)')IMM
+        WRITE(CNAME((NLNGTH+1):(NLNGTH+2)),'(I0.2)')IMM
+        NLNGTH=NLNGTH+2
+#if defined parallel_io
+C
+C     * APPEND MYNODE
+C
+        WRITE(ONAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
+        WRITE(TNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
+        WRITE(INAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
+        WRITE(HNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
+        WRITE(CNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
+        NLNGTH=NLNGTH+3
+#endif
+        write(6,*)'ONAME=',ONAME(1:NLNGTH)
+        write(6,*)'TNAME=',TNAME(1:NLNGTH)
+        write(6,*)'INAME=',INAME(1:NLNGTH)
+        write(6,*)'HNAME=',HNAME(1:NLNGTH)
+        write(6,*)'CNAME=',CNAME(1:NLNGTH)
+        OPEN(NUPR, FILE=ONAME(1:NLNGTH),FORM='UNFORMATTED')
+        OPEN(NUTD, FILE=TNAME(1:NLNGTH),FORM='UNFORMATTED')
+        OPEN(NUINV,FILE=INAME(1:NLNGTH),FORM='UNFORMATTED')
+        OPEN(NU3HR,FILE=HNAME(1:NLNGTH),FORM='UNFORMATTED')
+#if defined (agcm_ctem)
+        OPEN(NUTM, FILE=CNAME(1:NLNGTH),FORM='UNFORMATTED')
+#endif
+      ENDIF
 C
 #if defined timers
       if (mynode == 0) then

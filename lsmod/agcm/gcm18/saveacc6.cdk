@@ -3900,7 +3900,7 @@ C
          VAR_NAME ="FSCD"
          NNAME = NC4TO8(VAR_NAME)
          CALL WRITE_STATION_INFO(FSCDPAL(1,L),CF_SITE_IND,NNAME,KOUNT, ! INPUT
-     1                           LON1,ILAT,LH(L),NUM_SITES,NUSITE)
+     1                           LON1,ILAT,LR(L),NUM_SITES,NUSITE)
 
        END DO ! L
 

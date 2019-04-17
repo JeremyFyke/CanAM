@@ -34,6 +34,7 @@
      J              QFSLROL,QFSOROL,
      K              ROFROL, ROFROW, ROFOROL,ROFOROW,
      L              SLIMROL,SLIMRsh,SLIMRlh,
+     +              QFNROL, QFVFROL,
      M              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
      N              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
      O               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
@@ -54,7 +55,7 @@
      +               FCANROW,LNZ0ROW,
      +              TAROW,  QAROW,   ZRFMROW,ZRFHROW,
      +               PREROW, RPREROW, SPREROW, SDEPROT, DRNROT,
-     +              TBASROT,  FNROW,PCPNROW,SMLTROL,
+     +              TBASROT,  FNROW,PCPNROW, PCPNROL, SMLTROL,
      +               FSFROL, FDLROL, FSDROL, FSVROL, FSIROL,
      +               CSDROL, CSFROL, FSGROL, FLGROL,
      +               FSFROT, FDLROT, FSDROT, FSVROT, FSIROT,
@@ -101,6 +102,7 @@
      +             CH4HROW,  CH4NROW,  WFRAROW,
      +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
      +             WETFROW,  WETSROW,  LGHTROW,
+     +             CFGPROL,  CFRVROL,  CFRHROL,  CFRDROL,
      +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
 C
 C    following are CMIP6 CTEM related land cover output variables
@@ -517,6 +519,9 @@ C
      2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
      3     QFSLROL,QFSOROL,
      4     SLIMROL,SLIMRsh,SLIMRlh
+
+      REAL, DIMENSION(ILG) ::
+     1     QFNROL, QFVFROL
 C
 C     * LOCAL GATHERED ARRAYS.
 C
@@ -675,7 +680,7 @@ C
       REAL, DIMENSION(ILG,ICANP1)  :: FCANROW, LNZ0ROW
       
       REAL, DIMENSION(ILG) :: 
-     1      PCPNROW, FVGROW, FVNROW, SKYGROW, SKYNROW,
+     1      PCPNROW, PCPNROL, FVGROW, FVNROW, SKYGROW, SKYNROW,
      2      BSFRAC, SMFRAC, GTROWL, SNOROWL, FNROL,
      3      VMODSO, VMODSBS,GTROWBS,USTARBS,CDML,CDMNL
 C
@@ -777,6 +782,9 @@ C
      9     CH4HROW(ILG),      CH4NROW(ILG),      WFRAROW(ILG),
      A     CW1DROW(ILG),      CW2DROW(ILG),      FCOLROW(ILG)
 C
+      REAL CFGPROL(ILG),    CFRVROL(ILG),    CFRHROL(ILG),
+     +     CFRDROL(ILG)
+      
       REAL CURFROW(ILG,ICTEM)
 C
       REAL BRFRROW(ILG),   ! baresoilFrac
@@ -1177,7 +1185,8 @@ C     * rate from CLASSI.
 C
       DO I=IL1,IL2
         PCPNROW(I)  = PCPNROW(I)   + SPCPROW(I)*RHSIROW(I) * SAVERAD
-        PCPN3HROW(I)= PCPN3HROW(I) + SPCPROW(I)*RHSIROW(I) * SAVE3HR 
+        PCPN3HROW(I)= PCPN3HROW(I) + SPCPROW(I)*RHSIROW(I) * SAVE3HR
+        PCPNROL(I)  = SPCPROW(I)*RHSIROW(I)
       ENDDO
 #if defined isnoalb
       ISNOALB = 1 ! Use new snow albedo parameterization
@@ -1396,6 +1405,12 @@ C
         C4PFROW=0.          ! c4PftFrac
    
         CLNDROW=0.          ! cLand
+
+        CFGPROL=0.0
+        CFRVROL=0.0
+        CFRHROL=0.0
+        CFRDROL=0.0
+        
 #endif
 C-----------------------------------------------------------------------
 C     * Calculate indices for land gather/scatter in mosaic framework.
@@ -1473,6 +1488,8 @@ C
       HMFGGAT=0. ; HFCGGAT=0. ; QFVGGAT=0.  
 
       ITCTGAT=0. ;
+
+      QFNROL=0.0 ; QFVFROL=0.0
 #if defined (agcm_ctem)
 C
 C        * ZERO OUT INTERNAL WORK FIELDS FOR MAIN CTEM SUBROUTINE.
@@ -2106,6 +2123,15 @@ C
            CLNDROW(ILMOS(K))=CLNDROW(ILMOS(K)) !cLand
      1                      +(CVEGGAT(K)+CDEBGAT(K)+CHUMGAT(K))*FAREA
 
+C
+C Sampled fields.  This is to fulfill a request for CMIP6 of 3-hourly data.
+C Tricky since CTEM is performed once per day I'll just sample the fields.           
+C
+           CFGPROL(ILMOS(K))=CFGPROL(ILMOS(K))+CFGPGAT(K)*FAREA
+           CFRVROL(ILMOS(K))=CFRVROL(ILMOS(K))+CFRVGAT(K)*FAREA
+           CFRHROL(ILMOS(K))=CFRHROL(ILMOS(K))+CFRHGAT(K)*FAREA
+           CFRDROL(ILMOS(K))=CFRDROL(ILMOS(K))+CFRDGAT(K)*FAREA
+
         ENDDO
 C
         DO L=1,ICTEM
@@ -2486,6 +2512,9 @@ C
 C
            ROF3HROL(ILMOS(K))=ROF3HROL(ILMOS(K))+
      1                        ROFGAT (K)*FAREA*SAVE3HR
+
+           QFNROL (ILMOS(K))=QFNROL (ILMOS(K))+QFNGAT (K)*FAREA
+           QFVFROL(ILMOS(K))=QFVFROL(ILMOS(K))+QFVFGAT(K)*FAREA
          ENDDO
 C
 C        * Calculate WGL/WGF and invariant IGND fields.

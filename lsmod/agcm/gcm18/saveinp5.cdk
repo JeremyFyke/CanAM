@@ -190,6 +190,7 @@ C
          CALL PUTSPN(NU3HR,PS,LA,
      1               LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2               IBUF,MAXX,IPIO,OK)
+        
       ENDIF
 C
       IF (LSGG) THEN

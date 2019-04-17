@@ -3,7 +3,7 @@
      2                    RGAS,RGASV,CPRES,ILEV,ILEVM,ILG,ILGG,IL1,IL2,
      3                    MSG,MSGG,NTRAC,ITRAC,ISULF,NEQP,ITRPHS,NTRACA,
      4                    INH3,IHNO3,IO3,ICO2,ISO2,ISO4,IHPO,ISSA,ISSC,
-     5                    IPAM,PHSROW,CSCBROW,
+     5                    IPAM,PHSROW,CSCBROW,CSCBROL,
      6                    BCSROW,TCSROW,SO4CROW,
      7                    CVMC,SMCT,CQFXROW,CHFXROW,SCLF,XSRC,XSNK,
      9                    SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,
@@ -261,6 +261,7 @@ C
       REAL   PRESSG(ILG),     PCP(ILG)
       REAL CSCBROW(ILG),  BCSROW(ILG),  TCSROW(ILG)
       REAL MB(ILG), CQFXROW(ILG), CHFXROW(ILG)
+      REAL CSCBROL(ILG)
       INTEGER ISHALL(ILG), LALMA(ILG)
 C
 C     * TRACER SWITCHES TO DO PHYSICS AND/OR CHEMISTRY.
@@ -705,13 +706,19 @@ C
        DO 740 IL=1,ILGG
          IF ( ISKIP(IL).EQ.0 ) THEN
               CSCBROW(ISHALL(IL))=CSCBROW(ISHALL(IL)) + 1.*SAVERAD
-               BCSROW(ISHALL(IL))= BCSROW(ISHALL(IL)) + 
+              BCSROW(ISHALL(IL))= BCSROW(ISHALL(IL)) + 
      1                             100.*PFG(IL,LCL(IL)+1)*SAVERAD
                TCSROW(ISHALL(IL))= TCSROW(ISHALL(IL)) +
      1                             100.*PFG(IL,LNB(IL)-1)*SAVERAD
          ENDIF
  740   CONTINUE
       ENDIF
+
+      DO IL=1,ILGG
+         IF ( ISKIP(IL).EQ.0 ) THEN
+            CSCBROL(ISHALL(IL))=1.0
+         END IF
+      END DO ! IL
 C
       RETURN
       END

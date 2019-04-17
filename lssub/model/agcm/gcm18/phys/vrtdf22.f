@@ -1,7 +1,8 @@
       SUBROUTINE VRTDF22(     TIO,    QIO,    UIO,    VIO,    XIO,
      1                        UTG,    VTG,
      2                    UFSIROL,VFSIROL,UFSOROL,VFSOROL,     
-     3                     UFSROL, VFSROL,    UFS,    VFS,   
+     3                    UFSROL, VFSROL,    UFS,    VFS,
+     +                    UFSINST, VFSINST, 
      4                       ALMX,   ALMC,   PBLT, 
      5                     CNDROL, DEPROL,   WSUB, RKMROL,RKHROL,RKQROL,
 C
@@ -247,6 +248,7 @@ C
       REAL   UFSOROL(ILG),       VFSOROL(ILG)
 
       REAL   UFSROL (ILG),       VFSROL (ILG)                  
+      REAL   UFSINST (ILG),      VFSINST (ILG)
       REAL   UFS    (ILG),       VFS    (ILG)
       REAL   PBLT   (ILG)
 
@@ -477,10 +479,12 @@ C
 C     * INITIALIZE DIAGNOSED STRESSES TO THAT FROM GWD AND CONVECTION ABOVE.
 C
       DO I=IL1,IL2
-         UFS   (I) = UFS   (I) + (UGWTS(I)+UCVTS(I))*SAVERAD
-         VFS   (I) = VFS   (I) + (VGWTS(I)+VCVTS(I))*SAVERAD
-         UFSROL(I) = UFSROL(I) + UCVTS(I)*SAVEBEG
-         VFSROL(I) = VFSROL(I) + VCVTS(I)*SAVEBEG
+         UFS   (I)  = UFS   (I) + (UGWTS(I)+UCVTS(I))*SAVERAD
+         VFS   (I)  = VFS   (I) + (VGWTS(I)+VCVTS(I))*SAVERAD
+         UFSROL(I)  = UFSROL(I) + UCVTS(I)*SAVEBEG
+         VFSROL(I)  = VFSROL(I) + VCVTS(I)*SAVEBEG
+         UFSINST(I) = UCVTS(I)
+         VFSINST(I) = VCVTS(I)
       ENDDO
 C
 C     * INITIALIZE "CHG" ARRAYS.
@@ -866,8 +870,9 @@ C
       DO 498 I=IL1,IL2
         IF(FARE(I).GT.0.)                                      THEN
           FACT       = VINT(I)*RAUS(I)
-          UFS    (I) = UFS    (I) + FARE(I)*FACT*SAVERAD
-          UFSROL (I) = UFSROL (I) + FARE(I)*FACT*SAVEBEG
+          UFS    (I) = UFS    (I)  + FARE(I)*FACT*SAVERAD
+          UFSROL (I) = UFSROL (I)  + FARE(I)*FACT*SAVEBEG
+          UFSINST(I) = UFSINST (I) + FARE(I)*FACT
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
               UFSOROL(I) = UFSOROL(I) + (UCVTS(I)+FACT)*SAVEBEG
@@ -890,8 +895,9 @@ C
       DO 505 I=IL1,IL2
         IF(FARE(I).GT.0.)                                      THEN
           FACT       = VINT(I)*RAUS(I)
-          VFS    (I) = VFS    (I) + FARE(I)*FACT*SAVERAD
-          VFSROL (I) = VFSROL (I) + FARE(I)*FACT*SAVEBEG
+          VFS    (I) = VFS    (I)  + FARE(I)*FACT*SAVERAD
+          VFSROL (I) = VFSROL (I)  + FARE(I)*FACT*SAVEBEG
+          VFSINST(I) = VFSINST (I) + FARE(I)*FACT
           IF(ITILVRT.EQ.1)                                   THEN
             IF(NT.EQ.IOWAT)                                THEN
               VFSOROL(I) = VFSOROL(I) + (VCVTS(I)+FACT)*SAVEBEG

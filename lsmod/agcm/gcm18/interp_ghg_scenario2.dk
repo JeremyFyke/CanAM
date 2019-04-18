@@ -7,6 +7,7 @@ c Input
 c   real*8 at_time   ...time in years at which to interpolate
 c   integer*4 mynode ...mpi node (used to restrict I/O to node 0)
 c
+c Duo Yang      ... Apr 18,2019. Add an optional section "co2_rev1ppy"
 c Mike Lazare   ... Jun 30,2015. Add back in cpp optional sections
 c                                for "co2_x2", "co2_x4", "co2_x8"
 c                                and "co2_1ppyr", which were
@@ -155,6 +156,36 @@ c-----------------------------------------------------------------------
 
       !--- One percent per year increase in CO2
       co2_ppm = co2_ppm*(1.01**delta_time)
+#endif
+
+#ifdef co2_rev1ppy
+      if (co2_scn_mode.gt.0) then
+        !--- co2_scn_mode is assumed to be of the form YYYYMMDD
+        year = co2_scn_mode/10000
+        mon  = (co2_scn_mode - 10000*year)/100
+        day  = co2_scn_mode - 10000*year - 100*mon
+        if (mon.lt.1 .or. mon.gt.12) then
+          write(6,'(a)')'INTERP_GHG_SCENARIO: Month is out of range.'
+          call xit("INTERP_GHG_SCENARIO",-6)
+        endif
+        if (day.lt.1 .or. day.gt.nint(eom(mon)-som(mon))) then
+          write(6,'(a)')'INTERP_GHG_SCENARIO: Day is out of range.'
+          call xit("INTERP_GHG_SCENARIO",-7)
+        endif
+        year8 = dble(year)
+        !--- Interpolate to the start of the specified day
+        day8  = dble(day)-1.d0
+        run_start_time = year8 + (som(mon) + day8)/365.d0
+      else
+        write(6,*)'Cannot define co2_rev1ppy with ghg_co2=',co2_scn_mode
+        call xit("INTERP_GHG_SCENARIO",-8)
+      endif
+
+      !--- Number of years since the start of the run
+      delta_time = at_time - run_start_time
+
+      !--- One percent per year decrease in CO2
+      co2_ppm = co2_ppm*(0.99**delta_time)
 #endif
 
       call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm,

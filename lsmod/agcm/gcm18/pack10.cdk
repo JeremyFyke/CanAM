@@ -638,6 +638,7 @@ C
            ZGPAL(IOFF+I,L)   = ZGROL(I,L)
            RKHPAL(IOFF+I,L)  = RKHROL(I,L)
            RKMPAL(IOFF+I,L)  = RKMROL(I,L)
+           RKQPAL(IOFF+I,L)  = RKQROL(I,L)
 
            TTPPAL(IOFF+I,L)  = TTPROL(I,L)
            TTPPPAL(IOFF+I,L) = TTPPROL(I,L)
@@ -1721,9 +1722,6 @@ C
         CLIQPAK(IOFF+I,L) = CLIQROW(I,L)
         CICEPAK(IOFF+I,L) = CICEROW(I,L)
         RLNCPAK(IOFF+I,L) = RLNCROW(I,L)
-        RKMPAK (IOFF+I,L) = RKMROW (I,L)
-        RKHPAK (IOFF+I,L) = RKHROW (I,L)
-        RKQPAK (IOFF+I,L) = RKQROW (I,L)
 
         RLIQPAL(IOFF+I,L) = RLIQROL(I,L)
         RICEPAL(IOFF+I,L) = RICEROL(I,L)

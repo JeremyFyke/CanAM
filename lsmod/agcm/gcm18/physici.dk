@@ -629,8 +629,7 @@ C
      B                                       CLRFR,CLRFS,ZFRAIN,ZFSUBL,
      C                                       PF,ZF,RMIXROL,SMIXROL,
      D                                       RREFROL,SREFROL,
-     +                                       HRSLTE,HRLLTE,
-     +                                       RKQROL
+     +                                       HRSLTE,HRLLTE
 C
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
@@ -1129,6 +1128,10 @@ C
 C     * INTERPOLATE ETH VOLCANIC OPTICAL DEPTH TO CURRENT TIME STEP
 C
 
+	write(6,*)'Before INT_TIME_STRAT_AEROSOL_ETH,KOUNT=',KOUNT
+        write(6,*)'W055_EXT_SA_ROL=',sum(W055_EXT_SA_ROL)
+        write(6,*)'W110_EXT_SA_ROL=',sum(W110_EXT_SA_ROL)
+        call flush(6)
          CALL INT_TIME_STRAT_AEROSOL_ETH(SW_EXT_SA_ROW, ! OUTPUT
      &                                   SW_SSA_SA_ROW,
      &                                   SW_G_SA_ROW,
@@ -1155,7 +1158,10 @@ C
      &                                   GMT,
      &                                   IDAY,
      &                                   MDAYT)
-
+         write(6,*)'After  INT_TIME_STRAT_AEROSOL_ETH,KOUNT=',KOUNT
+         write(6,*)'W055_EXT_SA_ROW=',sum(W055_EXT_SA_ROW)
+         write(6,*)'W110_EXT_SA_ROW=',sum(W110_EXT_SA_ROW)
+         call flush(6)
       END IF
 
 #endif
@@ -2087,6 +2093,10 @@ C=======================================================================
 C     * INTERPOLATE ETHZ STRATOSPHERIC AEROSOLS TO MODEL LEVELS EVERY
 C     * RADIATION STEP.
 C
+         write(6,*)'Before INT_VERT_STRAT_AEROSOL_ETH,KOUNT=',KOUNT
+         write(6,*)'W055_EXT_SA_ROW=',sum(W055_EXT_SA_ROW)
+         write(6,*)'W110_EXT_SA_ROW=',sum(W110_EXT_SA_ROW)
+         call flush(6)
          CALL INT_VERT_STRAT_AEROSOL_ETH(SW_EXT_SA, ! OUTPUT
      &                                   SW_SSA_SA,
      &                                   SW_G_SA,
@@ -2119,6 +2129,10 @@ C
      &                                   LEVSA,
      &                                   NBS,
      &                                   NBL)
+         write(6,*)'After  INT_VERT_STRAT_AEROSOL_ETH,KOUNT=',KOUNT
+         write(6,*)'W055_EXT_GCM_SA_ROL=',sum(W055_EXT_GCM_SA_ROL)
+         write(6,*)'W110_EXT_GCM_SA_ROL=',sum(W110_EXT_GCM_SA_ROL)
+        call flush(6)
       END IF
 
 #endif
@@ -2915,6 +2929,12 @@ C
      &                           + W110_VTAU_SA_ROL(IL)*SAVERAD
          END DO ! IL
 
+        write(6,*)'before acc KOUNT=',KOUNT
+        write(6,*)'W055_EXT_GCM_SA_ROW=',sum(W055_EXT_GCM_SA_ROW)
+        write(6,*)'W110_EXT_GCM_SA_ROW=',sum(W110_EXT_GCM_SA_ROW)
+        write(6,*)'W055_EXT_GCM_SA_ROL=',sum(W055_EXT_GCM_SA_ROL)
+        write(6,*)'W110_EXT_GCM_SA_ROL=',sum(W110_EXT_GCM_SA_ROL)
+        call flush(6)
          DO L = 1, ILEV
           DO IL = IL1, IL2
             W055_EXT_GCM_SA_ROW(IL,L) = W055_EXT_GCM_SA_ROW(IL,L)
@@ -2923,6 +2943,10 @@ C
      &                               + W110_EXT_GCM_SA_ROL(IL,L)*SAVERAD
           END DO ! IL
          END DO ! L
+        write(6,*)'after acc KOUNT=',KOUNT
+        write(6,*)'W055_EXT_GCM_SA_ROW=',sum(W055_EXT_GCM_SA_ROW)
+        write(6,*)'W110_EXT_GCM_SA_ROW=',sum(W110_EXT_GCM_SA_ROW)
+        call flush(6)
        END IF
 #endif
 

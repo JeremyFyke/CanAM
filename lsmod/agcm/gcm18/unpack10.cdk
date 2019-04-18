@@ -660,6 +660,7 @@ C
            ZGROL(I,L)   = ZGPAL(I+IOFF,L)
            RKHROL(I,L)  = RKHPAL(I+IOFF,L)
            RKMROL(I,L)  = RKMPAL(I+IOFF,L)
+           RKQROL(I,L)  = RKQPAL(I+IOFF,L)
 
            TTPROL(I,L)  = TTPPAL(I+IOFF,L)
            TTPPROL(I,L) = TTPPPAL(I+IOFF,L)

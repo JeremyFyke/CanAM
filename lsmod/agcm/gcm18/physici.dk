@@ -1569,7 +1569,6 @@ C
         SNOWROL(IL,L) = 0.
         SUBROL (IL,L) = 0.
         SEDIROL(IL,L) = 0.
-        RKQROL (IL,L) = 0.
       ENDDO
       ENDDO
 #else
@@ -1578,7 +1577,8 @@ C
 C SAMPLING FOR DIAGNOSTICS
        RKMROL (IL1:IL2,1:ILEV) = 0.
        RKHROL (IL1:IL2,1:ILEV) = 0.
-
+       RKQROL (IL1:IL2,1:ILEV) = 0.
+       
 #if defined (use_cosp)
       ICOSP = 1
 ! ZERO WORK ARRAYS

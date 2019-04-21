@@ -1,4 +1,5 @@
 %COMDECK PACK10
+C     * Apr 20/2019 - S.Kharin    - Fix bug IOFFZ->IOFFZ in *_EXT_GCM_SA_* fields
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
@@ -896,10 +897,10 @@ C
 
       DO L = 1, ILEV
          DO I = IL1, IL2
-            W055_EXT_GCM_SA_PAK(IOFFZ+I,L) = W055_EXT_GCM_SA_ROW(I,L)
-            W055_EXT_GCM_SA_PAL(IOFFZ+I,L) = W055_EXT_GCM_SA_ROL(I,L)
-            W110_EXT_GCM_SA_PAK(IOFFZ+I,L) = W110_EXT_GCM_SA_ROW(I,L)
-            W110_EXT_GCM_SA_PAL(IOFFZ+I,L) = W110_EXT_GCM_SA_ROL(I,L)
+            W055_EXT_GCM_SA_PAK(IOFF+I,L) = W055_EXT_GCM_SA_ROW(I,L)
+            W055_EXT_GCM_SA_PAL(IOFF+I,L) = W055_EXT_GCM_SA_ROL(I,L)
+            W110_EXT_GCM_SA_PAK(IOFF+I,L) = W110_EXT_GCM_SA_ROW(I,L)
+            W110_EXT_GCM_SA_PAL(IOFF+I,L) = W110_EXT_GCM_SA_ROL(I,L)
          END DO ! I
       END DO ! L
 

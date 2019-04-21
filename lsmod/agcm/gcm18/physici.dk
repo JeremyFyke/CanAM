@@ -629,8 +629,7 @@ C
      B                                       CLRFR,CLRFS,ZFRAIN,ZFSUBL,
      C                                       PF,ZF,RMIXROL,SMIXROL,
      D                                       RREFROL,SREFROL,
-     +                                       HRSLTE,HRLLTE,
-     +                                       RKQROL
+     +                                       HRSLTE,HRLLTE
 C
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
@@ -1570,7 +1569,6 @@ C
         SNOWROL(IL,L) = 0.
         SUBROL (IL,L) = 0.
         SEDIROL(IL,L) = 0.
-        RKQROL (IL,L) = 0.
       ENDDO
       ENDDO
 #else
@@ -1579,7 +1577,8 @@ C
 C SAMPLING FOR DIAGNOSTICS
        RKMROL (IL1:IL2,1:ILEV) = 0.
        RKHROL (IL1:IL2,1:ILEV) = 0.
-
+       RKQROL (IL1:IL2,1:ILEV) = 0.
+       
 #if defined (use_cosp)
       ICOSP = 1
 ! ZERO WORK ARRAYS

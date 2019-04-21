@@ -504,6 +504,7 @@ C INSTANTANEOUS 3D FIELDS
       COMMON /ROW/ ZGROL(ILG,ILEV)  ! Geopotential height (from physics)
       COMMON /ROW/ RKHROL(ILG,ILEV)  ! Eddy coefficient for temperature
       COMMON /ROW/ RKMROL(ILG,ILEV)  ! Eddy coefficient for momentum
+      COMMON /ROW/ RKQROL(ILG,ILEV)  ! Water vapour eddy diffusivities
       COMMON /ROW/ TTLCROL(ILG,ILEV) ! Clear-sky LW heating rate
       COMMON /ROW/ TTSCROL(ILG,ILEV) ! Clear-sky SW heating rate
 

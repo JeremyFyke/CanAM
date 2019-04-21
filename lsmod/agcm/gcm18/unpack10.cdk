@@ -1,4 +1,5 @@
 %COMDECK UNPACK10
+C     * Apr 20/2019 - S.Kharin    - Fix bug IOFFZ->IOFF in *_EXT_GCM_SA_* fields
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
@@ -660,6 +661,7 @@ C
            ZGROL(I,L)   = ZGPAL(I+IOFF,L)
            RKHROL(I,L)  = RKHPAL(I+IOFF,L)
            RKMROL(I,L)  = RKMPAL(I+IOFF,L)
+           RKQROL(I,L)  = RKQPAL(I+IOFF,L)
 
            TTPROL(I,L)  = TTPPAL(I+IOFF,L)
            TTPPROL(I,L) = TTPPPAL(I+IOFF,L)
@@ -877,10 +879,10 @@ C
 
       DO L = 1, ILEV
          DO I = IL1, IL2
-            W055_EXT_GCM_SA_ROW(I,L) = W055_EXT_GCM_SA_PAK(IOFFZ+I,L)
-            W055_EXT_GCM_SA_ROL(I,L) = W055_EXT_GCM_SA_PAL(IOFFZ+I,L)
-            W110_EXT_GCM_SA_ROW(I,L) = W110_EXT_GCM_SA_PAK(IOFFZ+I,L)
-            W110_EXT_GCM_SA_ROL(I,L) = W110_EXT_GCM_SA_PAL(IOFFZ+I,L)
+            W055_EXT_GCM_SA_ROW(I,L) = W055_EXT_GCM_SA_PAK(IOFF+I,L)
+            W055_EXT_GCM_SA_ROL(I,L) = W055_EXT_GCM_SA_PAL(IOFF+I,L)
+            W110_EXT_GCM_SA_ROW(I,L) = W110_EXT_GCM_SA_PAK(IOFF+I,L)
+            W110_EXT_GCM_SA_ROL(I,L) = W110_EXT_GCM_SA_PAL(IOFF+I,L)
          END DO ! I
       END DO ! L
 

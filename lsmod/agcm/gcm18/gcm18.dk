@@ -1292,11 +1292,6 @@ C     * ASSIGN THE OUTPUT CTEM RESTART FILE UNIT NUMBER,
 C     * FOR "OUTTS", IE "..._ts".
 C
       NUTS=NEWUNIT(70)
-C
-C     * OPEN THE OUTPUT CTEM HISTORY FILE UNIT NUMBER,
-C     * FOR "OUTTM", IE "..._tm".
-C
-      NUTM=NEWUNIT(70)
 #endif
 #if defined agcm_river_routing
 C
@@ -3054,14 +3049,39 @@ C
 C
       DO ICOUNT = 1, 9999999
 C
+#if defined timers
+      if (mynode == 0) then
+        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
+        w1_rcoup   = timer(date_time)
+      endif
+#endif
+C
+      IF(MYNODE.EQ.0) THEN
+#ifdef use_cancpl
+        call recv_data_rec(msg, cpl_master, "MSG")
+#else
+        call Recv_fld (MSG,  JBUF,   coupler, d_msg)
+#endif
+      END IF
+
+      MSG_MPI = MSG(1)
+
+      IF (NNODE  > 1) THEN
+       CALL MPI_BCAST(MSG_MPI, ONE_4, MY_INT_TYPE, ZERO_4,
+     +                AGCM_COMMWRLD, ierr)
+      ENDIF
+C
+C     * EXIT LOOP IF WE ARE AT THE END OF THE RUN.
+C
+      IF (MSG_MPI .NE. 1) GO TO 999
+C
 C     * OPEN OUTGCM,OUTEND,OUTINV AND OUT3HR LOGICAL UNITS DIFFERENTLY, BASED ON
 C     * WHETHER DOING PARALLEL I/O OR NOT.
 C
-      write(6,*)'ICOUNT,IYEAR,IMDH=',ICOUNT,IYEAR,IMDH
+      WRITE(6,*)'ICOUNT,IYEAR,IMDH=',ICOUNT,IYEAR,IMDH
       IMM=IMDH/10000
       IDD=(IMDH-IMM*10000)/100
       IHH=IMDH-IMM*10000-IDD*100
-      write(6,*)'IMM,IDD,IHH=',IMM,IDD,IHH
  
       IF (IDD*100+IHH.EQ.100)THEN
 C
@@ -3085,7 +3105,7 @@ C
         WRITE(SNAME((NLNGTH+1):(NLNGTH+2)),'(I0.2)')IMM
         NLNGTH=NLNGTH+2
 #if defined cf_sites
-        write(6,*)'SNAME=',SNAME(1:NLNGTH)
+        WRITE(6,*)'SNAME=',SNAME(1:NLNGTH)
         OPEN(NUSITE,FILE=SNAME(1:NLNGTH),FORM='UNFORMATTED')
 #endif
 #if defined parallel_io
@@ -3099,11 +3119,11 @@ C
         WRITE(CNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
         NLNGTH=NLNGTH+3
 #endif
-        write(6,*)'ONAME=',ONAME(1:NLNGTH)
-        write(6,*)'TNAME=',TNAME(1:NLNGTH)
-        write(6,*)'INAME=',INAME(1:NLNGTH)
-        write(6,*)'HNAME=',HNAME(1:NLNGTH)
-        write(6,*)'CNAME=',CNAME(1:NLNGTH)
+        WRITE(6,*)'ONAME=',ONAME(1:NLNGTH)
+        WRITE(6,*)'TNAME=',TNAME(1:NLNGTH)
+        WRITE(6,*)'INAME=',INAME(1:NLNGTH)
+        WRITE(6,*)'HNAME=',HNAME(1:NLNGTH)
+        WRITE(6,*)'CNAME=',CNAME(1:NLNGTH)
         OPEN(NUPR, FILE=ONAME(1:NLNGTH),FORM='UNFORMATTED')
         OPEN(NUTD, FILE=TNAME(1:NLNGTH),FORM='UNFORMATTED')
         OPEN(NUINV,FILE=INAME(1:NLNGTH),FORM='UNFORMATTED')
@@ -3112,32 +3132,6 @@ C
         OPEN(NUTM, FILE=CNAME(1:NLNGTH),FORM='UNFORMATTED')
 #endif
       ENDIF
-C
-#if defined timers
-      if (mynode == 0) then
-        call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
-        w1_rcoup   = timer(date_time)
-      endif
-#endif
-C
-      IF(MYNODE.EQ.0) THEN
-#ifdef use_cancpl
-        call recv_data_rec(msg, cpl_master, "MSG")
-#else
-        call Recv_fld (MSG,  JBUF,   coupler, d_msg)
-#endif
-      END IF
-
-      MSG_MPI = MSG(1)
-
-      IF (NNODE  > 1) THEN
-       CALL MPI_BCAST(MSG_MPI, ONE_4, MY_INT_TYPE, ZERO_4,
-     +                AGCM_COMMWRLD, ierr)
-      ENDIF
-C
-C     * EXIT LOOP IF WE ARE AT THE END OF A MONTH.
-C
-      IF (MSG_MPI .NE. 1) GO TO 999
 C
 C     * INITIALIZE COUPLING ACCUMULATION FIELDS.
 C

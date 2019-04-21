@@ -96,6 +96,9 @@ C
 #endif
       DATA NUCH      /25/
       DATA NUOX      /26/
+#if defined (agcm_ctem)
+      DATA NUTM      /27/
+#endif
 #if defined relax
       DATA IORELAX_SPC/35/      ! spectral P/C/T/ES/PS reference
       DATA IORELAX_TSPC/36/     ! spectral bias-corrections

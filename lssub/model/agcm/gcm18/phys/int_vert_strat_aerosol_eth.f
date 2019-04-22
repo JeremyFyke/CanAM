@@ -270,10 +270,10 @@ C     GO FROM BOTTOM TO TOP.
 !
                dz_loc = dz(il,ilay_gcm)*M2KM ! Layer thickness in km
 
-               w055_vtau_sa_gcm(il) = w055_vtau_sa_gcm(ilz)
+               w055_vtau_sa_gcm(il) = w055_vtau_sa_gcm(il)
      &                              + (w055_ext/sum_wgt)*dz_loc
 
-               w110_vtau_sa_gcm(il) = w110_vtau_sa_gcm(ilz)
+               w110_vtau_sa_gcm(il) = w110_vtau_sa_gcm(il)
      &                              + (w110_ext/sum_wgt)*dz_loc
                
             END IF ! trop

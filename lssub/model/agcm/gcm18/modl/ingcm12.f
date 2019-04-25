@@ -269,7 +269,7 @@ C
           NDAYS  =NINT(F(9))
           NSECS  =NINT(F(10))
           AVGPS  =F(11)
-C          IF(LEVOZ.NE.NINT(F(12))) CALL XIT('INGCM12',-13)
+          IF(LEVOZ.NE.NINT(F(12))) CALL XIT('INGCM12',-13)
           QSRCRAT=F(13)
           QSRCRM1=F(14)
           QSRC0  =F(15)

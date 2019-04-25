@@ -186,7 +186,7 @@ c-----------------------------------------------------------------------
 
       !--- One percent per year decrease in CO2 relative to 1137 ppm 
       !--- and then keep at 284.317 ppm once reached.
-      co2_ppm = max ( 284.317, 1137. * ( 0.99 ** delta_time ) )
+      co2_ppm = max ( 284.317*1.e-6, 1137.*1.e-6*( 0.99**delta_time ) )
 #endif
 
       call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm,

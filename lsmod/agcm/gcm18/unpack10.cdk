@@ -1137,7 +1137,11 @@ C
             FSCDROW(I,L) = FSCDPAK(IOFF+I,L)
             FLCUROW(I,L) = FLCUPAK(IOFF+I,L)
             FLCDROW(I,L) = FLCDPAK(IOFF+I,L)
-
+         END DO ! I
+      END DO ! L
+#endif
+      DO L = 1, ILEV+2
+        DO I = IL1, IL2
             FSAUROL(I,L) = FSAUPAL(IOFF+I,L)
             FSADROL(I,L) = FSADPAL(IOFF+I,L)
             FLAUROL(I,L) = FLAUPAL(IOFF+I,L)
@@ -1148,7 +1152,6 @@ C
             FLCDROL(I,L) = FLCDPAL(IOFF+I,L)
          END DO ! I
       END DO ! L
-#endif
 
 #if defined radforce
 

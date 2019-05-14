@@ -2899,8 +2899,8 @@ C
 C
 
           IF (IRAD_FLUX_PROFS .NE. 0) THEN
-             FLCU(I,K+1) = FLCU(I,K+1) + REFL(I,1,K)*PGW
-             FLCD(I,K+1) = FLCD(I,K+1) + TRAN(I,1,K)*PGW
+             FLCU(I,KP1) = FLCU(I,KP1) + REFL(I,1,K)*PGW
+             FLCD(I,KP1) = FLCD(I,KP1) + TRAN(I,1,K)*PGW
           END IF
 
   600       CONTINUE
@@ -2951,8 +2951,8 @@ C
                 FLXD(I,K)       =  FLXD(I,K) + C1(I) * PGW
 C
                 IF (IRAD_FLUX_PROFS .NE. 0) THEN
-                   FLCU(I,K+1) = FLCU(I,K+1) + REFL(I,1,LEV1)*PGW
-                   FLCD(I,K+1) = FLCD(I,K+1) + C1(I)*PGW
+                   FLCU(I,KP1) = FLCU(I,KP1) + REFL(I,1,LEV1)*PGW
+                   FLCD(I,KP1) = FLCD(I,KP1) + C1(I)*PGW
                 END IF
 
   670         CONTINUE
@@ -3137,8 +3137,8 @@ C
               FLXU(I,K)       =  FLXU(I,K) + REFL(I,2,K) * PGW
               FLXD(I,K)       =  FLXD(I,K) + TRAN(I,2,K) * PGW
               IF (IRAD_FLUX_PROFS .NE. 0) THEN
-                 FLCU(I,K+1) = FLCU(I,K+1) + REFL(I,1,K)*PGW
-                 FLCD(I,K+1) = FLCD(I,K+1) + TRAN(I,1,K)*PGW
+                 FLCU(I,KP1) = FLCU(I,KP1) + REFL(I,1,K)*PGW
+                 FLCD(I,KP1) = FLCD(I,KP1) + TRAN(I,1,K)*PGW
               END IF
 C
 C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN 
@@ -3358,9 +3358,10 @@ C
 C
       IF (IRAD_FLUX_PROFS .NE. 0) THEN
          DO K = 1, LEV
+            KP1 = K + 1
             DO I = IL1, IL2
-               FLAU(I,K+1) = FLXU(I,K)
-               FLAD(I,K+1) = FLXD(I,K)
+               FLAU(I,KP1) = FLXU(I,K)
+               FLAD(I,KP1) = FLXD(I,K)
             END DO ! I
          END DO ! K
       END IF

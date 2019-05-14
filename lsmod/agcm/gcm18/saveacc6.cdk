@@ -2910,14 +2910,14 @@ C     * LEVEL, EVERY ISRAD STEPS THEN RESET ACCUMULATED FIELD TO ZERO
 
        END DO ! L
 
-       FSAUPAK(:,:) = 0.0
-       FSADPAK(:,:) = 0.0
-       FLAUPAK(:,:) = 0.0
-       FLADPAK(:,:) = 0.0
-       FSCUPAK(:,:) = 0.0
-       FSCDPAK(:,:) = 0.0
-       FLCUPAK(:,:) = 0.0
-       FLCDPAK(:,:) = 0.0
+       CALL PKZEROS2(FSAUPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FSADPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FLAUPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FLADPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FSCUPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FSCDPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FLCUPAK,IJPAK,ILEV+2)
+       CALL PKZEROS2(FLCDPAK,IJPAK,ILEV+2)
 
       ENDIF ! LSRAD
 #endif
@@ -2989,19 +2989,19 @@ c.........T_* - T_o at all model levels
             RFNAME="LCD"//RFP_ID(1:1)
             CALL PUTGGB3(FLCDPAK_R(1,L,NRF),LON1,ILAT,KHEM,NPGG,
      1                 K,NUPR,NC4TO8(RFNAME(1:4)),LR(L),GLL,WRKS)
-         END DO
-       END DO
+         END DO ! L
 
-         RDTPAM_R(:,:,:) = RDTPAK_R(:,:,:)
-         RDTPAK_R(:,:,:) = 0.0
-         FSAUPAK_R(:,:,:) = 0.0
-         FSADPAK_R(:,:,:) = 0.0
-         FLAUPAK_R(:,:,:) = 0.0
-         FLADPAK_R(:,:,:) = 0.0
-         FSCUPAK_R(:,:,:) = 0.0
-         FSCDPAK_R(:,:,:) = 0.0
-         FLCUPAK_R(:,:,:) = 0.0
-         FLCDPAK_R(:,:,:) = 0.0
+         RDTPAM_R(:,:,NRF) = RDTPAK_R(:,:,NRF)
+         CALL PKZEROS2(RDTPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FSAUPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FSADPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FLAUPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FLADPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FSCUPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FSCDPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FLCUPAK_R(1,1,NRF),IJPAK,ILEV+2)
+         CALL PKZEROS2(FLCDPAK_R(1,1,NRF),IJPAK,ILEV+2)
+       END DO ! NRF
 
       ENDIF
 #endif

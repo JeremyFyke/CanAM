@@ -1109,7 +1109,7 @@ C
           TBNDPAL(IOFF+I,L) = TBNDROL(I,L)
           EA55PAK(IOFF+I,L) = EA55ROW(I,L)
           EA55PAL(IOFF+I,L) = EA55ROL(I,L)
-	  RKMPAK (IOFF+I,L) = RKMROW (I,L)
+          RKMPAK (IOFF+I,L) = RKMROW (I,L)
           RKHPAK (IOFF+I,L) = RKHROW (I,L)
           RKQPAK (IOFF+I,L) = RKQROW (I,L)
         ENDDO

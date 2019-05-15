@@ -8,8 +8,8 @@
      6                    PAR, CSD, CSF, FSLO, FSAMOON, FLAMOON, FSO,
      7                    FSDB, FSFB, CSDB, CSFB, FSSB, FSSCB,
      8                    WRKA, WRKB,
-     +                    FSGT, FSDT, FSFT, FSVT, FSIT, 
-     +                    FDLT, FLGT, FDLCT, CSBT, CLBT, 
+     +                    FSGT, FSDT, FSFT, FSVT, FSIT,
+     +                    FDLT, FLGT, FDLCT, CSBT, CLBT,
      +                    PART, CSDT, CSFT,
      +                    FSDBT, FSFBT, CSDBT, CSFBT, FSSBT, FSSCBT,
      +                    TBND, EXTA055,
@@ -33,8 +33,8 @@
      +                    SALBT, CSALT, EM0T, GTT, FARET,
      Q                    COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
      R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
-     S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT, 
-     T                    MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT, 
+     S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT,
+     T                    MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
      +                    ITILERAD)
 C
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
@@ -50,7 +50,7 @@ C     *                             SW_CLD_PROPS4 and LW_CLD_PROPS3.
 C     *                           - Compute the direct beam using the
 C     *                             unscaled cloud optical properties.
 C     * Jun 25,2013 - M.Lazare/   New version for gcm17:
-C     *               J.Cole/     - Compute and save the band-mean 
+C     *               J.Cole/     - Compute and save the band-mean
 C     *               J.Li/         values for FSD,FSF,FSSB,CSD,CSF.
 C     *               K.Vonsalzen.- Support for PAM.
 C     *                           - Calculate heating rates in usual
@@ -81,18 +81,18 @@ C     *                           - ISOTHERMAL, NOT EXTRAPOLATE, FOR
 C     *                             MOON LAYER (IN THIS ROUTINE AND
 C     *                             ALSO NEW PLANCK3).
 C     *                           - IMPROVEMENTS TO RADIATIVE FLUXES,
-C     *                             WHICH INVOLVE SAVING 
+C     *                             WHICH INVOLVE SAVING
 C     *                             {FSR,FSRC,OLR,OLRC} AND NOT
 C     *                             CALCULATING {FSA,FLA} FROM VERTICALLY
 C     *                             INTEGRATING HEATING RATES. AS WELL,
 C     *                             ABSORPTION IN MOON LAYER OF L/W
-C     *                             RADIATION IS ALSO ADDED.   
+C     *                             RADIATION IS ALSO ADDED.
 C     * APR 21,2010 - J.LI/       PREVIOUS VERSION RADDRIV7 FOR GCM15I:
 C     *               J.COLE/     - ADD CALCULATION OF "TRUE" DIAGNOSTIC
 C     *               M.LAZARE.     FSO INCLUDING SOLAR VARIABILITY.
 C     *                             THIS REQUIRES AN ADDITIONAL DATA
 C     *                             STATEMENT IN NEW CALLED CKDSW3 FOR
-C     *                             INCIDENT SOLAR IN EACH BAND (NEW 
+C     *                             INCIDENT SOLAR IN EACH BAND (NEW
 C     *                             COMMON BLOCK "SWBAND").
 C     *                           - CHANGES TO THE S/W OPTICAL PROPERTIES
 C     *                             OF EXPLOSIVE VOLCANOES BY CHANGING
@@ -103,17 +103,17 @@ C     *                           - IMPROVEMENTS FOR ACCURACY TO L/W
 C     *                             (CHANGES IN CALLS TO NEW ROUTINES:
 C     *                             CKDLW4,GASOPTL7,GASOPTLGH6).
 C     * FEB 18,2009 - L.SOLHEIM/  PREVIOUS VERSION RADDRIV6 FOR GCM15H:
-C     * FEB 18,2009 - M.LAZARE /  - IMPLEMENTATION OF 3D GHG (NEW CALLS). 
+C     * FEB 18,2009 - M.LAZARE /  - IMPLEMENTATION OF 3D GHG (NEW CALLS).
 C     *               J.LI.       - INCLUDE EFFECT OF EXPLOSIVE
 C     *                             VOLCANOES UNDER CONTROL OF "IEXPLVOL".
 C     *                           - INCLUDE POSSIBILITY OF SOLAR
-C     *                             VARIABILITY. 
+C     *                             VARIABILITY.
 C     *                           - NEW CALLS TO REVISED RAD ROUTINES.
 C     *                           - RADCON_T COMMON BLOCK REMOVED AND
 C     *                             SOLAR CONSTANT PASSED INSTEAD.
 C     * APR 21,2008 - L.SOLHEIM/  - COSMETIC CHANGE TO ADD THREADPRIVATE
 C     *               M.LAZARE.     FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                             OF "RADFORCE" MODEL OPTION. 
+C     *                             OF "RADFORCE" MODEL OPTION.
 C     *                           - ADD CALCULATION OF NEW OPTIONAL
 C     *                             DIAGNOSTIC RADIATIVE FORCING FIELDS
 C     *                             UNDER CONTROL OF NEW PASSED-IN
@@ -126,13 +126,13 @@ C     *                           - COMBINED MCICA/NON-MCICA VERSION:
 C     *                             WATER CONTENT AND EQUIVILENT
 C     *                             RADIUS PASSED IN AND ALL
 C     *                             OPTICAL PROPERTIES CALCULATED
-C     *                             INSIDE IN NEW ROUTINES.  
+C     *                             INSIDE IN NEW ROUTINES.
 C     *                           - SURFACE EMISSIVITY FIELD (EM0) NOW
 C     *                             PASSED IN AND USED (NON-UNITY ONLY
 C     *                             OVER WATER) AND WORK FIELD REMOVED.
 C     *                           - GUSTINESS FIELD (GUST) PASSED IN
 C     *                             AND USED FOR SURFACE ALBEDO
-C     *                             FORMULATION (IFF KSALB=1).   
+C     *                             FORMULATION (IFF KSALB=1).
 C     *                           - INTERNAL WORK FIELDS REMOVED IN
 C     *                             CALLS TO ROUTINES.
 C     *                           - METHANE EFFECT ADDED TO SOLAR.
@@ -145,9 +145,9 @@ C     *                             IN SINCE EFFECT IS NOW ALREADY
 C     *                             CONTAINED IN ZSPD FROM PHYSICS.
 C     *                           - CALLS TO NEW ROUTINES.
 C     * JAN 13/2007 - K.VONSALZEN/  PREVIOUS VERSION RADDRIV4 FOR GCM15F.
-C     *               M.LAZARE/     
+C     *               M.LAZARE/
 C     *               J.LI/
-C     *               P.VAILLANCOURT. 
+C     *               P.VAILLANCOURT.
 C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
@@ -164,15 +164,15 @@ C
       REAL, DIMENSION(ILG,LAY,3) :: HRSH2O
       REAL, DIMENSION(ILG,LAY,9) :: HRSO3, HRLH2O
       REAL, DIMENSION(ILG,LAY,2) :: HRSO2, HRLCO2
-      REAL, DIMENSION(ILG,LAY)   :: HRSCO2, HRSCH4, HRLO3, HRLCH4, 
-     1                              HRLN2O, EXTA055  
+      REAL, DIMENSION(ILG,LAY)   :: HRSCO2, HRSCH4, HRLO3, HRLCH4,
+     1                              HRLN2O, EXTA055
 
       REAL, DIMENSION(ILG)     ::   FSG, FSD, FSF, FSV, FSI,
-     2                              FDL, FLG, FDLC, CSB, CLB, PAR, 
+     2                              FDL, FLG, FDLC, CSB, CLB, PAR,
      3                              FSR, FSRC, OLR, OLRC,
      4                              CSD, CSF, FSLO, FSAMOON, FLAMOON,
      5                              FSO
-      REAL, DIMENSION(ILG,NBS)  ::   FSDB, FSFB, CSDB, CSFB, FSSB, 
+      REAL, DIMENSION(ILG,NBS)  ::   FSDB, FSFB, CSDB, CSFB, FSSB,
      +                               FSSCB, WRKA, WRKB
 C
 C     * TILED RADIATION ARRAYS.
@@ -203,9 +203,9 @@ C     * INPUT ARRAYS.
 C
       REAL, DIMENSION(ILG,LEV)       :: SHTJ, TFULL
       REAL, DIMENSION(ILG,LAY)       :: SHJ, DSHJ, DZ, T, O3, Q,
-     1                                  CO2, CH4, AN2O,  
+     1                                  CO2, CH4, AN2O,
      2                                  F11, F12, F113, F114,
-     3                                  CLD, RH, ANU, ETA, TBND 
+     3                                  CLD, RH, ANU, ETA, TBND
       REAL, DIMENSION(ILG,LAY,IDIMR) :: AERIN
       REAL, DIMENSION(ILG,NBS)       :: SALB, CSAL
       REAL, DIMENSION(ILG)           :: PRESSG, GT, O3TOP, RMU, EM0,
@@ -214,7 +214,7 @@ C
       REAL, DIMENSION(ILG,LAY,NBS)   :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
       REAL, DIMENSION(ILG,LAY,NBL)   :: LW_ABS_SA
       REAL, DIMENSION(12)            :: SOLV
-      REAL, DIMENSION(ILG)     ::  EXB1,EXB2,EXB3,EXB4,EXB5,EXBT, 
+      REAL, DIMENSION(ILG)     ::  EXB1,EXB2,EXB3,EXB4,EXB5,EXBT,
      1                             ODB1,ODB2,ODB3,ODB4,ODB5,ODBT,ODBV,
      2                             OFB1,OFB2,OFB3,OFB4,OFB5,OFBT,
      4                             ABB1,ABB2,ABB3,ABB4,ABB5,ABBT
@@ -226,7 +226,7 @@ C
 C
 C     * INPUT ARRAYS FOR MCICA.
 C
-      REAL, DIMENSION(ILG,LAY,NXLOC) :: REL_SUB, REI_SUB, CLW_SUB, 
+      REAL, DIMENSION(ILG,LAY,NXLOC) :: REL_SUB, REI_SUB, CLW_SUB,
      1                                  CIC_SUB
       INTEGER, DIMENSION(ILG) :: NCLDY
 C
@@ -244,7 +244,7 @@ C
 C INOUT arrays used for random number generator
       INTEGER, DIMENSION(ILG,4) :: ISEEDROW
 
-! Arrays containing the indices of the subcolumns used for the 
+! Arrays containing the indices of the subcolumns used for the
 ! SW and LW radiative transfer calculations
 
       REAL, DIMENSION(ILG,MAX_SAM) :: COLNUM_SW, COLNUM_LW
@@ -261,7 +261,7 @@ C
       REAL  ,  DIMENSION(ILG,LAY)     :: PG,QG,P,DP,TAUR,TAUG,TAUA,
      1                                   F1,F2,TAUOMC,O3G,CO2G,CH4G,
      2                                   O2, DIP, DT, CLDG, O2G,
-     3                                   EXTA086, FR1BC, FR2BC, FR1OC, 
+     3                                   EXTA086, FR1BC, FR2BC, FR1OC,
      4                                   FR2OC, RHOC, T_CLIP
       REAL  ,  DIMENSION(ILG,LEV)     :: FLXU,FLXD,PFULL,TF_CLIP
       REAL  ,  DIMENSION(ILG,2,LEV)   :: REFL,TRAN
@@ -274,15 +274,15 @@ C
       REAL  ,  DIMENSION(9)           :: VOLABS
       INTEGER, DIMENSION(ILG)         :: MTOP
       REAL  ,  DIMENSION(12)          :: SVAR
-      REAL  , DIMENSION(ILG,LAY) ::  AM3LOAD, REAM3, VEAM3, FR1, FR2, 
+      REAL  , DIMENSION(ILG,LAY) ::  AM3LOAD, REAM3, VEAM3, FR1, FR2,
      +                               SSLOAD, RESS, VESS, DSLOAD, REDS,
      +                               VEDS, BCLOAD, REBC, VEBC, OCLOAD,
-     +                               REOC, VEOC, SO4LOAD, MSO4LOAD, 
-     +                               SSLOAD1, SSLOAD2, DSLOAD1, 
-     +                               DSLOAD2, BCOLOAD, BCYLOAD, 
-     +                               OCOLOAD, OCYLOAD, MOCOLOAD, 
+     +                               REOC, VEOC, SO4LOAD, MSO4LOAD,
+     +                               SSLOAD1, SSLOAD2, DSLOAD1,
+     +                               DSLOAD2, BCOLOAD, BCYLOAD,
+     +                               OCOLOAD, OCYLOAD, MOCOLOAD,
      +                               MOCYLOAD, RESO4, VESO4,
-     +                               REBCY, VEBCY, REOCY, VEOCY, 
+     +                               REBCY, VEBCY, REOCY, VEOCY,
      +                               REBCO, VEBCO, REOCO, VEOCO
 C
       REAL  ,  DIMENSION(ILG,LAY,4):: TAUA055, TAUA086, ABSA055
@@ -304,11 +304,11 @@ C
       INTEGER, DIMENSION(ILG)         :: ISUN,NCTG
 C
       REAL, DIMENSION(ILG,LAY)        :: BXT1ROL,BXT2ROL,BXT3ROL,
-     1                                   BXT4ROL,BXT5ROL,BXTTROL 
+     1                                   BXT4ROL,BXT5ROL,BXTTROL
       REAL, DIMENSION(ILG,LAY)        :: BOD1ROL,BOD2ROL,BOD3ROL,
      1                                   BOD4ROL,BOD5ROL,BODTROL
       REAL, DIMENSION(ILG,LAY)        :: BOF1ROL,BOF2ROL,BOF3ROL,
-     1                                   BOF4ROL,BOF5ROL,BOFTROL  
+     1                                   BOF4ROL,BOF5ROL,BOFTROL
       REAL, DIMENSION(ILG,LAY)        :: BAB1ROL,BAB2ROL,BAB3ROL,
      1                                   BAB4ROL,BAB5ROL,BABTROL
 C
@@ -324,7 +324,7 @@ C
 C     * WORK ARRAYS USED GENERALLY BY LONGWAVE.
 C
       REAL  ,  DIMENSION(ILG,LAY,NBL) :: ABSA
-      REAL  ,  DIMENSION(ILG,LAY)     :: TAUCI,OMCI,GCI,CLDM,URBF 
+      REAL  ,  DIMENSION(ILG,LAY)     :: TAUCI,OMCI,GCI,CLDM,URBF
       REAL  ,  DIMENSION(ILG,LEV)     :: BF
       INTEGER, DIMENSION(ILG,LAY)     :: INPT,INPTM,INPR,NCD,NCU
       REAL, DIMENSION(ILG,2)          :: TOA_OLR
@@ -338,7 +338,7 @@ C
       INTEGER, DIMENSION(ILG)         :: RAN_INDEX, TMP_COUNT
 C
 C     * WORK ARRAYS USED FOR DIAGNOSIS OF AEROSOL OPTICAL PROPERTIES.
-C     
+C
       REAL, DIMENSION (ILG,6):: AODS, EXTS, ABSS, MASS, ANGSTR, AOD86
 C
 C     * BAND INFORMATION.
@@ -351,11 +351,11 @@ C
 C
       COMMON /ECCENT/ RRSQ,COSD,SIND
       COMMON /ITOPLW/ LEV1
-C 
+C
       DATA KGS   / 6, 4, 6, 4 /
       DATA KGL   / 1, 1, 2, 5, 2, 3, 3, 6, 4 /
 C
-C     * FOR MAXIMUM HEIGHT ABOUT 0.005 MB (100 KM). 
+C     * FOR MAXIMUM HEIGHT ABOUT 0.005 MB (100 KM).
 C
       DATA KGSGH / 3, 4, 4, 9 /
       DATA KGLGH / 5, 1, 3, 5, 4, 0, 7, 3, 6 /
@@ -392,7 +392,7 @@ C
      1                     0.7328027,0.7189081,0.6573516,0.5193004  /
 C...  L/W DATA FOR EXPLOSIVE VOLCANOES
       DATA (VOLABS(I), I = 1, 9) /0.0573556, 0.0552949, 0.0532003,
-     1                            0.1229232, 0.0880285, 0.0417163, 
+     1                            0.1229232, 0.0880285, 0.0417163,
      2                            0.0282683, 0.0169088, 0.0/
 C
       DATA RADUST /.TRUE./
@@ -468,7 +468,7 @@ C------------------------------------------------------------------------C
                IF (K .EQ. 1) THEN
                   ITILE(I,K) = 1
                   FAREL(I,K) = 1.0
-               ELSE                  
+               ELSE
                   ITILE(I,K) = 0
                   FAREL(I,K) = 0.0
                END IF
@@ -494,7 +494,7 @@ C------------------------------------------------------------------------C
                DO IB = 1, NBS
                   SALBTL(I,K,IB) = SALBT(I,K,IB)
                   CSALTL(I,K,IB) = CSALT(I,K,IB)
-               END DO ! IB             
+               END DO ! IB
             END DO ! I
          END DO ! K
       END IF
@@ -536,21 +536,21 @@ C----------------------------------------------------------------------C
 C     DETERMINATION OF THE HIGHEST PRESSURE LEVEL FOR CONTINUUM        C
 C     CALCULATIONS (> 200 MB). REUSING SPACES OF MTOP AND ISUN.        C
 C----------------------------------------------------------------------C
-C  
+C
       DO 35 K = 1, LEV
       DO 35 I = IL1, IL2
         IF (PFULL(I,K) .GE. 200.)                                   THEN
           MTOP(I)               =  MTOP(I) + 1
           IF (MTOP(I) .EQ. 1) ISUN(I) =  K
         ENDIF
-   35 CONTINUE 
+   35 CONTINUE
 C
       MCONT = LEV
 C
-      DO 36 I = IL1, IL2 
+      DO 36 I = IL1, IL2
         MCONT                   =  MIN (ISUN(I), MCONT)
    36 CONTINUE
-      MCONT = MCONT - 1                                  
+      MCONT = MCONT - 1
 
 C
 C----------------------------------------------------------------------C
@@ -558,13 +558,13 @@ C Clip the temperature profiles as needed so they are limited to be    C
 C within the allowed range.                                            C
 C----------------------------------------------------------------------C
 C
- 
+
       DO K = 1, LAY
          DO I = IL1, IL2
             TBND(I,K) =  0.0
          END DO ! I
       END DO ! K
-     
+
       DO K = 1, LEV
          DO  I = IL1, IL2
 
@@ -573,7 +573,7 @@ C
             IF (TF_CLIP(I,K) .LE. MIN_TEMP) THEN
                TF_CLIP(I,K) = MIN_TEMP
             ENDIF
-            
+
             IF (TF_CLIP(I,K) .GE. MAX_TEMP) THEN
                TF_CLIP(I,K) = MAX_TEMP
             END IF
@@ -590,7 +590,7 @@ C
                T_CLIP(I,K) = MIN_TEMP
                TBND(I,K) = TBND(I,K) + 1.0
             ENDIF
-            
+
             IF (T_CLIP(I,K) .GE. MAX_TEMP) THEN
                T_CLIP(I,K) = MAX_TEMP
                TBND(I,K) = TBND(I,K) + 1.0
@@ -598,12 +598,12 @@ C
 
          END DO ! I
       END DO ! K
-      
+
 C
 C     * AEROSOL INPUT INFORMATION.
 C
       IF ( IPAM.EQ.0 ) THEN
-        SO4LOAD=AERIN(:,:,1) 
+        SO4LOAD=AERIN(:,:,1)
         SSLOAD1=AERIN(:,:,2)
         SSLOAD2=AERIN(:,:,3)
         DSLOAD1=AERIN(:,:,4)
@@ -635,12 +635,12 @@ C
 C     * CALCULATIONS RELATIVING TO EXPLOSIVE VOLCANOES.
 C     * NOTE THAT IF THIS SWITCH IS NOT SET (IE IEXPLVOL=0), THEN
 C     * THE INITIALIZED ZERO VALUE OF VSTAU IS USED IN THE OPTICAL
-C     * DEPTH CALCULATIONS. WE DO THIS SO THAT THE CODE DOES NOT 
+C     * DEPTH CALCULATIONS. WE DO THIS SO THAT THE CODE DOES NOT
 C     * GET TOO CONFUSING WITH TOO MANY REFERENCES TO THE
 C     * "IEXPLVOL" SWITCH.
 C
       IF(IEXPLVOL.NE.0)                                             THEN
-         IF (IVTAU .EQ. 1) THEN 
+         IF (IVTAU .EQ. 1) THEN
          ! Sato-like dataset providing vertically integrated optical thickness
          ! at visible wavelength.  Total optical thickness is spread across
          ! each layer and optical properties at other wavelengths are
@@ -651,7 +651,7 @@ C
                DO I = IL1, IL2
                   TROPCRIT = 0.01 * TROP(I)
                   PFULLP = 0.01 * PRESSG(I) * SHTJ(I,K+1)
-                  IF (PFULL(I,K) .GE. 10. .AND. 
+                  IF (PFULL(I,K) .GE. 10. .AND.
      &                PFULLP .LE. TROPCRIT) THEN
                      SUMSIG(I) =  SUMSIG(I) + PFULLP - PFULL(I,K)
                   ENDIF
@@ -662,9 +662,9 @@ C
                DO  K = 1, LAY
                   DO  I = IL1, IL2
                      TROPCRIT = 0.01 * TROP(I)
-                     IF (PFULL(I,K) .GE. 10. .AND. 
+                     IF (PFULL(I,K) .GE. 10. .AND.
      &                   PFULL(I,K+1) .LE. TROPCRIT) THEN
-                        VSTAU(I,K,IB) = VTAU(I) 
+                        VSTAU(I,K,IB) = VTAU(I)
      &                                * (PFULL(I,K+1) - PFULL(I,K))
      &                                   /MAX(SUMSIG(I), 0.01)
      &                                * SWEIGHT(IB)
@@ -679,9 +679,9 @@ C
                DO  K = 1, LAY
                   DO  I = IL1, IL2
                      TROPCRIT = 0.01 * TROP(I)
-                     IF (PFULL(I,K) .GE. 10. .AND. 
+                     IF (PFULL(I,K) .GE. 10. .AND.
      &                   PFULL(I,K+1) .LE. TROPCRIT) THEN
-                        VSABS(I,K,IB) = VTAU(I) 
+                        VSABS(I,K,IB) = VTAU(I)
      &                                * (PFULL(I,K+1) - PFULL(I,K))
      &                                   /MAX(SUMSIG(I), 0.01)
      &                                * VOLABS(IB)
@@ -791,10 +791,10 @@ C
         EXOMGA(I,K,IB)          =  1.0E-20
         FA    (I,K,IB)          =  0.0
 C
-        EXTB  (I,K,IB)          =  0.0  
-        ODFB  (I,K,IB)          =  0.0 
-        SSAB  (I,K,IB)          =  0.0 
-        ABSB  (I,K,IB)          =  0.0 
+        EXTB  (I,K,IB)          =  0.0
+        ODFB  (I,K,IB)          =  0.0
+        SSAB  (I,K,IB)          =  0.0
+        ABSB  (I,K,IB)          =  0.0
   40  CONTINUE
 C
       DO 45 K  = 1, LAY
@@ -802,11 +802,11 @@ C
         EXTA055(I,K) = 1.0E-20
         OMA055(I,K)  = 1.0E-20
         GA055(I,K)   = 0.0
-        EXTB055(I,K)          =  0.0  
-        ODF055(I,K)           =  0.0 
-        SSA055(I,K)           =  0.0 
-        ABS055(I,K)           =  0.0 
-  45  CONTINUE      
+        EXTB055(I,K)          =  0.0
+        ODF055(I,K)           =  0.0
+        SSA055(I,K)           =  0.0
+        ABS055(I,K)           =  0.0
+  45  CONTINUE
 
       DO 60 IB = 1, NBL
       DO 60 K  = 1, LAY
@@ -820,7 +820,7 @@ C     REUSING INPTG, INPTMG, TAUOMGC SPACE                             C
 C----------------------------------------------------------------------C
 C
       CALL CLDIFM5(CLDM, TAUOMGC, CLD, A1, NCD, NCU, NBLK, NCT,
-     1             NCUM, NCDM, INPTMG, CUT, MAXC, 
+     1             NCUM, NCDM, INPTMG, CUT, MAXC,
      2             IL1, IL2, ILG, LAY, LEV)
 C
 C----------------------------------------------------------------------C
@@ -829,12 +829,12 @@ C     HYGROSCOPIC GROWTH DEPENDENT                                     C
 C----------------------------------------------------------------------C
 C
       DO 65 K = 1, LAY
-        KP1 = K + 1 
-        DO 62 I = IL1,IL2 
-          DP(I,K)               =  0.0102 * PRESSG(I) * 
-     1                            (SHTJ(I,KP1) - SHTJ(I,K))    
-  62    CONTINUE 
-  65  CONTINUE   
+        KP1 = K + 1
+        DO 62 I = IL1,IL2
+          DP(I,K)               =  0.0102 * PRESSG(I) *
+     1                            (SHTJ(I,KP1) - SHTJ(I,K))
+  62    CONTINUE
+  65  CONTINUE
 C
       IF ( ISVAOD.NE.0 ) THEN
 C
@@ -938,17 +938,17 @@ C----------------------------------------------------------------------C
 C  SCALE SO4 TO (NH)4SO4, ORGANIC AEROSOL MASS = 1.4 * OCYLOAD, FOR BLKC
 C----------------------------------------------------------------------C
 C
-          MSO4LOAD(I,K)=  4.12 * SO4LOAD(I,K)    
+          MSO4LOAD(I,K)=  4.12 * SO4LOAD(I,K)
           MOCOLOAD(I,K)=  1.40 * OCOLOAD(I,K)
-          MOCYLOAD(I,K)=  1.40 * OCYLOAD(I,K) 
+          MOCYLOAD(I,K)=  1.40 * OCYLOAD(I,K)
         ENDDO
         ENDDO
 C
-        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, 
-     1                  ABSA055, TAUA086, RH, MSO4LOAD, BCOLOAD, 
+        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055,
+     1                  ABSA055, TAUA086, RH, MSO4LOAD, BCOLOAD,
      2                  BCYLOAD, MOCOLOAD, MOCYLOAD, REAM3, VEAM3,
-     3                  RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY, 
-     4                  REBCO, VEBCO, REOCO, VEOCO, IL1, IL2, ILG, 
+     3                  RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY,
+     4                  REBCO, VEBCO, REOCO, VEOCO, IL1, IL2, ILG,
      5                  LAY)
 C
 C       *  SULFATE/BC/OC AOD
@@ -975,9 +975,9 @@ C----------------------------------------------------------------------C
 C
         CALL SSALTAERO5 (EXTA, EXOMA, EXOMGA, FA, ABSA,
      1                   EXTA055, OMA055, GA055,
-     2                   EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055, 
+     2                   EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055,
      3                   SSA055, ABS055, RH, SSLOAD1, SSLOAD2,
-     4                   IL1, IL2, ILG, LAY) 
+     4                   IL1, IL2, ILG, LAY)
 C
 C       *  SEA SALT AOD
 C
@@ -1008,13 +1008,13 @@ C     CALCULATE THE DUST (DS) AEROSOL OPTICAL PROPERTIES,              C
 C     2 MODE: 1 (FINE) AND 2 (COARSE)                                  C
 C----------------------------------------------------------------------C
 C
-        CALL DUSTAERO3(EXTA, EXOMA, EXOMGA, FA, ABSA, 
+        CALL DUSTAERO3(EXTA, EXOMA, EXOMGA, FA, ABSA,
      1                 EXTA055, OMA055, GA055,
-     2                 EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055, 
-     3                 SSA055, ABS055, DSLOAD1, DSLOAD2,     
+     2                 EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055,
+     3                 SSA055, ABS055, DSLOAD1, DSLOAD2,
      4                 IL1, IL2, ILG, LAY)
 C
-C       *  DUST AOD  
+C       *  DUST AOD
 C
         IF ( ISVAOD.NE.0 ) THEN
           DO 85 K = 1, LAY
@@ -1130,7 +1130,7 @@ C     CALCULATE THE AEROSOL OPTICAL PROPERTIES FOR INTERNAL MIXING OF  C
 C     SULFATE, BC AND OC. AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT.     C
 C     CONTINOUS SIZE DISTRIBUTION                                      C
 C----------------------------------------------------------------------C
-C 
+C
 C
 C     * MASS MIXING RATIOS OF INTERNALLY MIXED AEROSOL SPECIES.
 C
@@ -1158,39 +1158,39 @@ C
         ENDDO
         ENDDO
 C
-        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, ABSA055, 
+        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, ABSA055,
      1                  TAUA086, RH, SO4LOAD, BCOLOAD, BCYLOAD, OCOLOAD,
-     2                  OCYLOAD, REAM3, VEAM3, RESO4, VESO4, REBCY, 
-     3                  VEBCY, REOCY, VEOCY, REBC, VEBC, REOC, VEOC, 
+     2                  OCYLOAD, REAM3, VEAM3, RESO4, VESO4, REBCY,
+     3                  VEBCY, REOCY, VEOCY, REBC, VEBC, REOC, VEOC,
      4                  IL1, IL2, ILG, LAY)
 C
         IF (ISVAOD .NE. 0)                                          THEN
-          DO K = 1, LAY                                        
-          DO I = IL1, IL2                                     
-            FR3           =  MIN(MAX((1. - FR1(I,K) - FR2(I,K)),0.), 1.) 
+          DO K = 1, LAY
+          DO I = IL1, IL2
+            FR3           =  MIN(MAX((1. - FR1(I,K) - FR2(I,K)),0.), 1.)
             AM3LOADS      =  10000. * AM3LOAD(I,K) * DP(I,K)
-C                                                         
+C
             AODS(I,1)     =  AODS(I,1) +  TAUA055(I,K,1) * DP(I,K)
             AODS(I,4)     =  AODS(I,4) +  TAUA055(I,K,2) * DP(I,K)
             AODS(I,5)     =  AODS(I,5) +  TAUA055(I,K,3) * DP(I,K)
             AODS(I,6)     =  AODS(I,6) +  TAUA055(I,K,4) * DP(I,K)
             AOD86(I,1)    =  AOD86(I,1) + TAUA086(I,K,1) * DP(I,K)
             AOD86(I,4)    =  AOD86(I,4) + TAUA086(I,K,2) * DP(I,K)
-            AOD86(I,5)    =  AOD86(I,5) + TAUA086(I,K,3) * DP(I,K)    
+            AOD86(I,5)    =  AOD86(I,5) + TAUA086(I,K,3) * DP(I,K)
             AOD86(I,6)    =  AOD86(I,6) + TAUA086(I,K,4) * DP(I,K)
-C                                                         
-            MASS(I,1)     =  MASS(I,1) + AM3LOADS * FR1(I,K)  
-            MASS(I,4)     =  MASS(I,4) + AM3LOADS * FR2(I,K) 
-            MASS(I,5)     =  MASS(I,5) + AM3LOADS * FR3     
-            MASS(I,6)     =  MASS(I,6) + AM3LOADS 
-C                                                          
+C
+            MASS(I,1)     =  MASS(I,1) + AM3LOADS * FR1(I,K)
+            MASS(I,4)     =  MASS(I,4) + AM3LOADS * FR2(I,K)
+            MASS(I,5)     =  MASS(I,5) + AM3LOADS * FR3
+            MASS(I,6)     =  MASS(I,6) + AM3LOADS
+C
             ABSS(I,1)     =  ABSS(I,1) + ABSA055(I,K,1) * DP(I,K)
             ABSS(I,4)     =  ABSS(I,4) + ABSA055(I,K,2) * DP(I,K)
-            ABSS(I,5)     =  ABSS(I,5) + ABSA055(I,K,3) * DP(I,K)    
+            ABSS(I,5)     =  ABSS(I,5) + ABSA055(I,K,3) * DP(I,K)
             ABSS(I,6)     =  ABSS(I,6) + ABSA055(I,K,4) * DP(I,K)
-          ENDDO                                       
-          ENDDO                                      
-        ENDIF 
+          ENDDO
+          ENDDO
+        ENDIF
 C
 C----------------------------------------------------------------------C
 C     CALCULATE THE SEA SALT (SS) AEROSOL OPTICAL PROPERTIES, THE      C
@@ -1199,7 +1199,7 @@ C     DISTRIBUTION                                                     C
 C----------------------------------------------------------------------C
 C
         CALL SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, EXTA086,
-     1                  SSA055, RH, SSLOAD, RESS, VESS, 
+     1                  SSA055, RH, SSLOAD, RESS, VESS,
      2                  IL1, IL2, ILG, LAY)
 C
         IF (ISVAOD .NE. 0)                                          THEN
@@ -1259,7 +1259,7 @@ C     2.20843 = - 1 / LOG (0.55 / 0.865)                               C
 C----------------------------------------------------------------------C
 C
             DO J = 1, 6
-              IF (      (AODS(I,J)/AOD86(I,J).GT.AODRMN) 
+              IF (      (AODS(I,J)/AOD86(I,J).GT.AODRMN)
      1            .AND. (AODS(I,J)/AOD86(I,J).LT.AODRMX) )          THEN
                 ANGSTR(I,J)   =  2.20843 * LOG (AODS(I,J) / AOD86(I,J))
               ELSE
@@ -1299,7 +1299,7 @@ C
             ABS5(I)=ABSS(I,5)
             ABST(I)=ABSS(I,6)
 C
-C           * SAVE TOTAL ABSORPTION AEROSOL OPTICAL DEPTH FOR 
+C           * SAVE TOTAL ABSORPTION AEROSOL OPTICAL DEPTH FOR
 C           * DAYTIME/CLEAR CONDITIONS.
 C
 C            ABST(I)=0.
@@ -1399,7 +1399,7 @@ C
 C
       REFLT (IL1:IL2,1:NTILE,1:2,1:LEV)=0.0
       TRANT (IL1:IL2,1:NTILE,1:2,1:LEV)=0.0
- 
+
 C
       DO I = IL1, IL2
         FSLO(I)                 =  11.9096 * RMU(I) * FRACS
@@ -1434,6 +1434,23 @@ C
         HRSO2(I,K,2)            =  0.0
       ENDDO
       ENDDO
+
+      IF (IRAD_FLUX_PROFS .NE. 0) THEN
+! Initialize radiative flux profiles to zero
+         DO L = 1, LAY+2
+            DO IL = IL1, IL2
+               FSAU(IL,L) = 0.0
+               FSAD(IL,L) = 0.0
+               FLAU(IL,L) = 0.0
+               FLAD(IL,L) = 0.0
+               FSCU(IL,L) = 0.0
+               FSCD(IL,L) = 0.0
+               FLCU(IL,L) = 0.0
+               FLCD(IL,L) = 0.0
+            END DO ! IL
+         END DO ! L
+      END IF
+
 C
 C----------------------------------------------------------------------C
 C     DETERMINE WHETHER GRID POINTS ARE IN DAYLIGHT. GATHER THE        C
@@ -1536,7 +1553,7 @@ C
           TG(I,K)               =  T_CLIP(J,K)
           DT(I,K)               =  TG(I,K) - 250.0
           PG(I,K)               =  P(J,K)
-          OMCI(I,K)             =  DIP(J,K) 
+          OMCI(I,K)             =  DIP(J,K)
 C
           INPTG(I,K)            =  INPT(J,K)
           INPTMG(I,K)           =  INPTM(J,K)
@@ -1553,7 +1570,7 @@ C     1.02 = (1000 DYNES / CM2) / (980 CM / (SECOND2)).              C
 C     PRESSG, SURFACE PRESSURE IN UNIT PASCAL, SO WITH 0.01 FACTOR     C
 C----------------------------------------------------------------------C
 C
-          DP(I,K)               =  0.0102 * PRESSG(J) * 
+          DP(I,K)               =  0.0102 * PRESSG(J) *
      1                            (SHTJ(J,KP1) - SHTJ(J,K))
   250   CONTINUE
   255 CONTINUE
@@ -1590,7 +1607,7 @@ C     FSDB:   ALL SKY DIRECT DOWNWARD AT THE SURFACE FOR EACH BAND.    C
 C     FSFB:   ALL SKY DIFFUSE DOWNWARD AT THE SURFACE FOR EACH BAND.   C
 C     FSSB:   ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.           C
 C     FSSCB:  CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.         C
- 
+
 C     FLXUT:  TILED ALL SKY SW UPWARD FLUX.                            C
 C     FLXDT:  TILED ALL SKY SW DOWNWARD FLUX.                          C
 C     FSGT:   TILED DOWNWARD FLUX ABSORBED BY GROUND.                  C
@@ -1601,10 +1618,10 @@ C     FSIT:   TILED NEAR INFRARED DOWNWARD FLUX AT THE SURFACE.        C
 C     CSBT:   TILED NET CLEAR SKY FLUX AT SURFACE.                     C
 C     CSDT:   TILED DIRECT CLEAR SKY FLUX AT SURFACE.                  C
 C     CSFT:   TILED DIFFUSE CLEAR SKY FLUX AT SURFACE.                 C
-C     CSDBT:  TILED CLEAR SKY DIRECT DOWNWARD AT THE SURFACE           C  
+C     CSDBT:  TILED CLEAR SKY DIRECT DOWNWARD AT THE SURFACE           C
 C             FOR EACH BAND.                                           C
 C     CSFBT:  TILED CLEAR SKY DIFFUSE DOWNWARD AT THE SURFACE          C
-C             FOR EACH BAND.                                           C 
+C             FOR EACH BAND.                                           C
 C     FSDBT:  TILED ALL SKY DIRECT DOWNWARD AT THE SURFACE             C
 C             FOR EACH BAND.                                           C
 C     FSFBT:  TILED ALL SKY DIFFUSE DOWNWARD AT THE SURFACE            C
@@ -1612,23 +1629,6 @@ C             FOR EACH BAND.                                           C
 C     FSSBT:  TILED ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.     C
 C     FSSCBT: TILED CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.   C
 C----------------------------------------------------------------------C
-C
-      IF (IRAD_FLUX_PROFS .NE. 0) THEN
-! Initialize radiative flux profiles to zero
-         DO L = 1, LAY+2
-            DO IL = IL1, IL2
-               FSAU(IL,L) = 0.0
-               FSAD(IL,L) = 0.0
-               FLAU(IL,L) = 0.0
-               FLAD(IL,L) = 0.0
-               FSCU(IL,L) = 0.0
-               FSCD(IL,L) = 0.0
-               FLCU(IL,L) = 0.0
-               FLCD(IL,L) = 0.0
-            END DO ! IL
-         END DO ! L
-      END IF
-
 C
       ICOLUMN = 1
 C
@@ -1640,8 +1640,8 @@ C
         FLXUT(I,M,K) = 0.
         FLXDT(I,M,K) = 0.
   275 CONTINUE
- 
-      DO 480 IB = 1, NBS 
+
+      DO 480 IB = 1, NBS
 C
 C----------------------------------------------------------------------C
 C     SCALING AEROSOL OPTICAL PROPERTIES. TAUA IS AEROSOL OPTICAL DEPTHC
@@ -1660,7 +1660,7 @@ C
           TAUOMGA(I,K)  =  EXOMGA(J,K,IB) * DP(I,K) + X3
 
           F1(I,K)       =  FA(J,K,IB) * DP(I,K) + X3 * VSG(J,K,IB)
-C 
+C
         ENDDO
         ENDDO
 C
@@ -1675,7 +1675,7 @@ C
 C
 C
         DO 460 IGTMP = 1, KGS(IB)+KGSGH(IB)
-          
+
          IF (IGTMP .LE. KGS(IB)) THEN
            GH  = .FALSE.
            IG  = IGTMP
@@ -1689,17 +1689,17 @@ C
 C        * Multiple samples for this IG to reduce McICA noise.
 C
          WWW = 1.0/REAL(NSAMPLE_SW(IB,IG,IGH))
-          
+
          DO 450 ISAMPLE = 1, NSAMPLE_SW(IB,IG,IGH)
-             
+
 C
-C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM 
+C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM
 C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
 C
             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
      1                   ISEEDROW(1,3),ISEEDROW(1,4),
      2                   RAN_NUM,IL1,IL2,ILG)
-             
+
            DO I = IL1, IL2
               IND1 = FLOOR(RAN_NUM(I)*REAL(NCLDY(I)))+1
               IF (IND1 .GT. NCLDY(I)) IND1 = NCLDY(I)
@@ -1712,11 +1712,11 @@ C
                     RAN_INDEX(I) = COLNUM_SW(I,ICOLUMN)
                  END IF
               END IF
- 
+
            END DO             ! I
 
            ICOLUMN = ICOLUMN + 1
-               
+
            DO I = IL1, IL2
               IND1 = RAN_INDEX(I)
               DO K = 1, LAY
@@ -1739,9 +1739,9 @@ C----------------------------------------------------------------------C
               NCT(I)       = LEV
               TMP_COUNT(I) = 0
            END DO             ! I
-             
+
            MAXC = LEV
-             
+
            DO K = 1, LAY
               DO I = IL1, IL2
                  IF (CF_MCICA(I,K) .GT. CUT) THEN
@@ -1749,11 +1749,11 @@ C----------------------------------------------------------------------C
                  END IF
                  IF (TMP_COUNT(I) .EQ. 1) THEN
                     NCT(I) = K
-                    TMP_COUNT(I) = TMP_COUNT(I) + 1 
+                    TMP_COUNT(I) = TMP_COUNT(I) + 1
                  END IF
               END DO          ! I
            END DO             ! K
-             
+
            DO I = IL1, IL2
               MAXC =  MIN (NCT(I), MAXC)
            END DO
@@ -1761,7 +1761,7 @@ C
 C----------------------------------------------------------------------C
 C COMPUTE THE SHORTWAVE CLOUD PROPERTIES FOR THIS WAVELENGTH BAND
 C AND CLOUDY SUB-COLUMN
-C----------------------------------------------------------------------C            
+C----------------------------------------------------------------------C
 C
           CALL SW_CLD_PROPS4(CLDG, TAUCSG, TAUOMC, TAUOMGC, F2,          ! OUTPUT
      1                      WRKAG,WRKBG,                           ! OUTPUT
@@ -1798,7 +1798,7 @@ C     ONE FOR O3 AND O2. THIS IS TRUE ONLY FOR MODEL TOP LEVEL ABOVE   C
 C     ABOUT 1 MB, WATER VAPOR CONTRIBUTION IS SMALL.                   C
 C----------------------------------------------------------------------C
 C
-            CALL SATTENU6(A1, IB, IG, RMUG, O3TOPG, CO2G, CH4G, O2G, 
+            CALL SATTENU6(A1, IB, IG, RMUG, O3TOPG, CO2G, CH4G, O2G,
      1                    PFULLG, A1G(1,12), DT, A1(1,5), INPTG, GH,
      2                    IL1G, IL2G, ILG)
           ELSE
@@ -1813,9 +1813,9 @@ C     THE LOWER REGION                                                 C
 C----------------------------------------------------------------------C
 C
           IF (LEV1 .GT. 1)                                          THEN
-            CALL STRANDN3(TRANT, BS, A1, RMUG, DP, DT, O3G, O2G, 
+            CALL STRANDN3(TRANT, BS, A1, RMUG, DP, DT, O3G, O2G,
      1                    A1(1,3),ITILEG,
-     2                    IB, IG, LEV1, IL1G, IL2G, ILG, LAY, LEV, 
+     2                    IB, IG, LEV1, IL1G, IL2G, ILG, LAY, LEV,
      3                    NTILE)
           ELSE
             DO 330 I = IL1G, IL2G
@@ -1836,7 +1836,7 @@ C
      6                      NTILE)
 C
           IF (LEV1 .GT. 1)                                          THEN
-            CALL STRANUP3(REFLT, ITILEG, DP, DT, O3G, O2G, IB, IG, 
+            CALL STRANUP3(REFLT, ITILEG, DP, DT, O3G, O2G, IB, IG,
      1                    LEV1, IL1G, IL2G, ILG, LAY, LEV, NTILE)
           ENDIF
 C
@@ -1853,13 +1853,13 @@ C
                 DO I = IL1G, IL2G
                    J = ISUN(I)
                    IF (ITILEG(I,M) .GT. 0) THEN
-                      REFL(I,1,K) = REFL(I,1,K) 
+                      REFL(I,1,K) = REFL(I,1,K)
      1                            + REFLT(I,M,1,K)*FAREL(J,M)
-                      REFL(I,2,K) = REFL(I,2,K) 
+                      REFL(I,2,K) = REFL(I,2,K)
      1                            + REFLT(I,M,2,K)*FAREL(J,M)
-                      TRAN(I,1,K) = TRAN(I,1,K) 
+                      TRAN(I,1,K) = TRAN(I,1,K)
      1                            + TRANT(I,M,1,K)*FAREL(J,M)
-                      TRAN(I,2,K) = TRAN(I,2,K) 
+                      TRAN(I,2,K) = TRAN(I,2,K)
      1                            + TRANT(I,M,2,K)*FAREL(J,M)
                    END IF
                 END DO ! I
@@ -1909,7 +1909,7 @@ C
             SCALE_X = GW/BAND_GW(IB)
           ENDIF
           RGW = (GW*FRACS + SCALE_X*X) * WWW
-          DO I = IL1, IL2      
+          DO I = IL1, IL2
             FSO(I) = FSO(I) + RGW*RMU(I)
           END DO ! I
           DO 350 I = IL1G, IL2G
@@ -1922,12 +1922,12 @@ C
             FSD(J)              =  FSD(J) + X * BS(I) * A1(I,2)
             FSR(J)          =  FSR (J) + REFL(I,2,1) * A1(I,1) * A1(I,2)
             FSRC(J)         =  FSRC(J) + REFL(I,1,1) * A1(I,1) * A1(I,2)
-            CSB(J)              =  CSB(J) + (TRAN(I,1,LEV) - 
+            CSB(J)              =  CSB(J) + (TRAN(I,1,LEV) -
      1                             REFL(I,1,LEV)) * A1(I,2)
 C
-            CSD(J)              =  CSD(J) + 
+            CSD(J)              =  CSD(J) +
      1                             CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
-            CSF(J)              =  CSF(J) + TRAN(I,1,LEV) * A1(I,2) 
+            CSF(J)              =  CSF(J) + TRAN(I,1,LEV) * A1(I,2)
             FLXU(I,1)           =  FLXU(I,1) + REFL(I,2,1) * A1(I,2)
             FLXD(I,1)           =  FLXD(I,1) + TRAN(I,2,1) * A1(I,2)
 C
@@ -1937,7 +1937,7 @@ C
      1                             CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
             FSSCB(J,IB)         =  FSSCB(J,IB) + TRAN(I,1,LEV)* A1(I,2)
  350     CONTINUE
-         
+
          IF (IRAD_FLUX_PROFS .NE. 0) THEN
             DO I = IL1G, IL2G
                J = ISUN(I)
@@ -1952,7 +1952,7 @@ C
                FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
             END DO ! I
          END IF ! IRAD_FLUX_PROFS
-         
+
 C
 C----------------------------------------------------------------------C
 C     HEATING RATE CALCULATION, FOR STABILITY IN CALCULATION, EACH IG  C
@@ -1966,17 +1966,17 @@ C
               FLXU(I,KP1)       =  FLXU(I,KP1) + REFL(I,2,KP1) * A1(I,2)
               FLXD(I,KP1)       =  FLXD(I,KP1) + TRAN(I,2,KP1) * A1(I,2)
 C
-C             * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN 
+C             * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
 C             * USUAL MANNER.
 C
               IF(IMAM.EQ.0)                      THEN
                  DFNET          = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) * 
+     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
      2                             A1(I,2)
                  HRS(J,K)       =  HRS(J,K) + HRCOEF * MAX(DFNET,0.) /
      1                             DP(I,K)
                  DFNETC         = (TRAN(I,1,K) - TRAN(I,1,KP1) -
-     1                             REFL(I,1,K) + REFL(I,1,KP1)) * 
+     1                             REFL(I,1,K) + REFL(I,1,KP1)) *
      2                             A1(I,2)
                  HRSC(J,K)      =  HRSC(J,K) + HRCOEF * MAX(DFNETC,0.) /
      1                             DP(I,K)
@@ -1996,7 +1996,7 @@ C
                 IF (ITILEG(I,M) .GT. 0) THEN
                    X              = (1.0 - CLDT(J)) * CUMDTR(I,1,LEV) +
      1                              CLDT(J) * CUMDTR(I,2,LEV)
-                   FLXUT(I,M,LEV) = FLXUT(I,M,LEV) + REFLT(I,M,2,LEV) 
+                   FLXUT(I,M,LEV) = FLXUT(I,M,LEV) + REFLT(I,M,2,LEV)
      1                            * A1(I,2)
                    FLXDT(I,M,LEV) = FLXDT(I,M,LEV) + TRANT(I,M,2,LEV) *
      1                              A1(I,2)
@@ -2028,7 +2028,7 @@ C
             DO 380 I = IL1G, IL2G
               J = ISUN(I)
               X                 = (1.0 - A1(I,1)) * A1(I,2)
-              FSAMOON(J)        =  FSAMOON(J) + X * (1.0 + REFL(I,2,1)) 
+              FSAMOON(J)        =  FSAMOON(J) + X * (1.0 + REFL(I,2,1))
               A1(I,4)           =  A1(I,4) - X * REFL(I,2,1)
   380       CONTINUE
           ENDIF
@@ -2197,9 +2197,9 @@ C
                 DO I = IL1G, IL2G
                    J = ISUN(I)
                    IF (ITILEG(I,M) .GT. 0) THEN
-                      TRAN(I,1,K) = TRAN(I,1,K) 
+                      TRAN(I,1,K) = TRAN(I,1,K)
      1                            + TRANT(I,M,1,K)*FAREL(J,M)
-                      TRAN(I,2,K) = TRAN(I,2,K) 
+                      TRAN(I,2,K) = TRAN(I,2,K)
      1                            + TRANT(I,M,2,K)*FAREL(J,M)
                    END IF
                 END DO ! I
@@ -2242,7 +2242,7 @@ C
             SCALE_X = GWGH/BAND_GW(IB)
           ENDIF
           RGW = (GWGH*FRACS + SCALE_X*X) * WWW
-          DO I = IL1, IL2     
+          DO I = IL1, IL2
             FSO(I) = FSO(I) + RGW*RMU(I)
           END DO ! I
 C
@@ -2251,7 +2251,7 @@ C
             A1(I,2)             =  RGW * RMU(J)
             CSB(J)              =  CSB(J) + TRAN(I,1,LEV) * A1(I,2)
 C
-            FSAMOON(J)          =  FSAMOON(J) + 
+            FSAMOON(J)          =  FSAMOON(J) +
      1                             A1(I,2) * (1.0 - TRAN(I,2,1))
             FLXD(I,1)           =  FLXD(I,1) + A1(I,2) * TRAN(I,2,1)
 C
@@ -2260,7 +2260,7 @@ C
          IF (IRAD_FLUX_PROFS .NE. 0) THEN
             DO I = IL1G, IL2G
                J = ISUN(I)
-               A1(I,2) =  RGW * RMU(J)           
+               A1(I,2) =  RGW * RMU(J)
 ! Top of atmosphere
                FSCD(J,1) = FSCD(J,1) + A1(I,2)
                FSAD(J,1) = FSAD(J,1) + A1(I,2)
@@ -2268,25 +2268,25 @@ C
                FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
             END DO ! I
          END IF
-          
+
           DO 445 K = 1, LAY
             KP1 = K + 1
             DO 440 I = IL1G, IL2G
               J = ISUN(I)
               FLXD(I,KP1)       =  FLXD(I,KP1) + A1(I,2) * TRAN(I,2,KP1)
 C
-C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN 
+C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
 C         * USUAL MANNER.
 C
           IF(IMAM.EQ.0)                      THEN
               DFNET             =  TRAN(I,2,K) - TRAN(I,2,KP1)
-              HRS(J,K)          =  HRS(J,K) + HRCOEF * A1(I,2) * 
+              HRS(J,K)          =  HRS(J,K) + HRCOEF * A1(I,2) *
      1                             MAX(DFNET,0.) / DP(I,K)
               DFNETC            =  TRAN(I,1,K) - TRAN(I,1,KP1)
-              HRSC(J,K)         =  HRSC(J,K) + HRCOEF * A1(I,2) * 
-     1                             MAX(DFNETC,0.) / DP(I,K)              
+              HRSC(J,K)         =  HRSC(J,K) + HRCOEF * A1(I,2) *
+     1                             MAX(DFNETC,0.) / DP(I,K)
           ENDIF
-C     
+C
           IF (IRAD_FLUX_PROFS .NE. 0) THEN
              FSCD(J,KP1+1) = FSCD(J,KP1+1) + TRAN(I,1,KP1)*A1(I,2)
           END IF
@@ -2299,7 +2299,7 @@ C
             J = ISUN(I)
             IF (ITILEG(I,M) .GT. 0) THEN
                FLXDT(I,M,LEV) =  FLXDT(I,M,LEV) + A1(I,2) *
-     1                              TRANT(I,M,2,LEV) 
+     1                              TRANT(I,M,2,LEV)
                CSBT(J,M)      =  CSBT(J,M) + TRANT(I,M,1,LEV)*A1(I,2)
             END IF
          ENDDO ! I
@@ -2320,7 +2320,7 @@ C
                 HRSO3(J,K,L)    =  HRCOEF * A1(I,2) * DFNET / DP(I,K)
               ENDDO
             ENDDO
-C            
+C
             IF (IG .EQ. 3)                                          THEN
 C
 C----------------------------------------------------------------------C
@@ -2456,7 +2456,7 @@ C
             ENDIF
           ENDIF
           ENDIF
- 
+
 C
          END IF !GH
 C
@@ -2464,7 +2464,7 @@ C
 C
         IF (IB .EQ. 1 .AND. IGTMP .LE. 2) THEN
            DO 455 I = IL1G, IL2G
-              PAR(ISUN(I))      =  PAR(ISUN(I)) + FLXD(I,LEV) 
+              PAR(ISUN(I))      =  PAR(ISUN(I)) + FLXD(I,LEV)
   455      CONTINUE
         ENDIF
   460  CONTINUE
@@ -2538,7 +2538,7 @@ C
       IF (IRAD_FLUX_PROFS .NE. 0) THEN
         DO K = 1, LEV
            DO I = IL1G, IL2G
-              J = ISUN(I)  
+              J = ISUN(I)
               FSAU(J,K+1) = FLXU(I,K)
               FSAD(J,K+1) = FLXD(I,K)
            END DO ! I
@@ -2555,20 +2555,20 @@ C
             DO I = IL1G, IL2G
                J = ISUN(I)
                HRS(J,K) =  HRSH2O(J,K,1) + HRSH2O(J,K,2)
-     1                  +  HRSH2O(J,K,3) 
+     1                  +  HRSH2O(J,K,3)
      2                  +  HRSO3 (J,K,1) + HRSO3 (J,K,2)
      3                  +  HRSO3 (J,K,3) + HRSO3 (J,K,4)
      4                  +  HRSO3 (J,K,5) + HRSO3 (J,K,6)
      5                  +  HRSO3 (J,K,7) + HRSO3 (J,K,8)
      6                  +  HRSO3 (J,K,9)
-     7                  +  HRSCO2(J,K)   + HRSCH4(J,K) 
+     7                  +  HRSCO2(J,K)   + HRSCH4(J,K)
      8                  +  HRSO2(J,K,1)  + HRSO2(J,K,2)
 
                HRSC(J,K) = HRS(J,K)
             ENDDO
          ENDDO
       ENDIF ! IMAM
- 
+
   499 CONTINUE
       ENDIF
 C     (LCSW)
@@ -2629,10 +2629,10 @@ C
           HRLCO2(I,K,2)         =  0.0
           HRLCH4(I,K)           =  0.0
           HRLN2O(I,K)           =  0.0
- 
-          DP(I,K)               =  0.0102 * PRESSG(I) * 
+
+          DP(I,K)               =  0.0102 * PRESSG(I) *
      1                            (SHTJ(I,KP1) - SHTJ(I,K))
-          DT(I,K)               =  T_CLIP(I,K) - 250.0 
+          DT(I,K)               =  T_CLIP(I,K) - 250.0
   500   CONTINUE
   505 CONTINUE
 C
@@ -2645,7 +2645,7 @@ C
         FLG(I)                  =  0.0
         FDLC(I)                 =  0.0
         MTOP(I)                 =  0
-        ISUN(I)                 =  1 
+        ISUN(I)                 =  1
         A1(I,5)                 =  T_CLIP(I,1) - 250.0
   510 CONTINUE
       DO 520 K = 1, LEV
@@ -2679,8 +2679,8 @@ C
       CALL PREINTR3 (INPR, PG, QG, CO2, TAUOMC, IL1, IL2, ILG, LAY)
 C
       ICOLUMN = 1
- 
-      DO 900 IB = 1, NBL 
+
+      DO 900 IB = 1, NBL
 C
 C----------------------------------------------------------------------C
 C     USING C1 SPACE FOR SLWF WHICH IS THE INPUT SOLAR ENERGY IN THE   C
@@ -2705,7 +2705,7 @@ C
      1                             VSABS(I,K,IB)
         ENDDO
         ENDDO
-C      
+C
 C----------------------------------------------------------------------C
 C    REUSING SPACE O3G FOR DBF                                         C
 C----------------------------------------------------------------------C
@@ -2716,7 +2716,7 @@ C
 C
 
         DO 875 IGTMP = 1, KGL(IB)+KGLGH(IB)
-           
+
          IF (IGTMP .LE. KGL(IB)) THEN
            GH  = .FALSE.
            IG  = IGTMP
@@ -2726,19 +2726,19 @@ C
            IG  = IGTMP-KGL(IB)
            IGH = 2
          ENDIF
-           
+
          WWW = 1.0/REAL(NSAMPLE_LW(IB,IG,IGH))
 
          DO 850 ISAMPLE = 1, NSAMPLE_LW(IB,IG,IGH)
 
 C
-C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM 
+C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM
 C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
 C
             CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
      1                   ISEEDROW(1,3),ISEEDROW(1,4),
      2                   RAN_NUM,IL1,IL2,ILG)
-              
+
            DO I = IL1, IL2
               IND1 = FLOOR(RAN_NUM(I)*REAL(NCLDY(I)))+1
               IF (IND1 .GT. NCLDY(I)) IND1 = NCLDY(I)
@@ -2751,11 +2751,11 @@ C
                     RAN_INDEX(I) = COLNUM_LW(I,ICOLUMN)
                  END IF
               END IF
- 
+
            END DO            ! I
       ICOLUMN = ICOLUMN + 1
- 
-              
+
+
            DO I = IL1, IL2
               IND1 = RAN_INDEX(I)
               DO K = 1, LAY
@@ -2778,9 +2778,9 @@ C----------------------------------------------------------------------C
               NCT(I)       = LEV
               TMP_COUNT(I) = 0
            END DO            ! I
-              
+
            MAXC = LEV
-              
+
            DO K = 1, LAY
               DO I = IL1, IL2
                  IF (CF_MCICA(I,K) .GT. CUT) THEN
@@ -2788,11 +2788,11 @@ C----------------------------------------------------------------------C
                  END IF
                  IF (TMP_COUNT(I) .EQ. 1) THEN
                     NCT(I) = K
-                    TMP_COUNT(I) = TMP_COUNT(I) + 1 
+                    TMP_COUNT(I) = TMP_COUNT(I) + 1
                  END IF
               END DO         ! I
            END DO            ! K
-              
+
            DO I = IL1, IL2
               MAXC =  MIN (NCT(I), MAXC)
            END DO
@@ -2810,7 +2810,7 @@ C
      1                   F11, F12, F113, F114, INPR, INPTM, MCONT, PG,
      2                   DIP, DT, LEV1, GH, IL1, IL2, ILG, LAY)
 C
-           CALL LWTRAN_MCICA2(REFLT, TRANT, 
+           CALL LWTRAN_MCICA2(REFLT, TRANT,
      1                        C1, TAUCI, OMCI, GCI, F2, TAUA,
      2                        TAUG, BF, BST, URBF, O3G, EM0TL,
      3                        CLDG, NCT, LEV1, CUT, MAXC,
@@ -2830,13 +2830,13 @@ C
              DO M = 1, NTILE
                 DO I = IL1, IL2
                    IF (ITILE(I,M) .GT. 0) THEN
-                      TRAN(I,1,K) = TRAN(I,1,K) 
+                      TRAN(I,1,K) = TRAN(I,1,K)
      1                            + TRANT(I,M,1,K)*FAREL(I,M)
-                      TRAN(I,2,K) = TRAN(I,2,K) 
+                      TRAN(I,2,K) = TRAN(I,2,K)
      1                            + TRANT(I,M,2,K)*FAREL(I,M)
-                      REFL(I,1,K) = REFL(I,1,K) 
+                      REFL(I,1,K) = REFL(I,1,K)
      1                            + REFLT(I,M,1,K)*FAREL(I,M)
-                      REFL(I,2,K) = REFL(I,2,K) 
+                      REFL(I,2,K) = REFL(I,2,K)
      1                            + REFLT(I,M,2,K)*FAREL(I,M)
                    END IF
                 END DO ! I
@@ -2881,18 +2881,18 @@ C
               FLXU(I,K)         =  FLXU(I,K) + REFL(I,2,K) * PGW
               FLXD(I,K)         =  FLXD(I,K) + TRAN(I,2,K) * PGW
 C
-C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN 
+C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
 C         * USUAL MANNER.
 C
           IF(IMAM.EQ.0)                      THEN
               DFNET             =  TRAN(I,2,K) - TRAN(I,2,KP1) -
      1                             REFL(I,2,K) + REFL(I,2,KP1)
-              HRL(I,K)          =  HRL(I,K) + 
+              HRL(I,K)          =  HRL(I,K) +
      1                             HRCOEF * DFNET / DP(I,K) * PGW
 
               DFNETC            =  TRAN(I,1,K) - TRAN(I,1,KP1) -
      1                             REFL(I,1,K) + REFL(I,1,KP1)
-              HRLC(I,K)         =  HRLC(I,K) + 
+              HRLC(I,K)         =  HRLC(I,K) +
      1                             HRCOEF * DFNETC / DP(I,K) * PGW
 
           ENDIF
@@ -2920,7 +2920,7 @@ C
             FLG(I)              =  FLG(I) -
      1                            (REFL(I,2,LEV) - TRAN(I,2,LEV)) * PGW
             FDLC(I)             =  FDLC(I) + TRAN(I,1,LEV) * PGW
-            CLB(I)              =  CLB(I) - 
+            CLB(I)              =  CLB(I) -
      1                            (REFL(I,1,LEV) - TRAN(I,1,LEV)) * PGW
 C
   660      CONTINUE
@@ -2935,7 +2935,7 @@ C
                    FLGT (I,M)          = FLGT(I,M) -
      1                               (REFLT(I,M,2,LEV)-TRANT(I,M,2,LEV))
      2                                 * PGW
-                   FDLCT(I,M)          = FDLCT(I,M) + TRANT(I,M,1,LEV) 
+                   FDLCT(I,M)          = FDLCT(I,M) + TRANT(I,M,1,LEV)
      1                                 * PGW
                    CLBT (I,M)          =  CLBT(I,M) -
      1                               (REFLT(I,M,1,LEV)-TRANT(I,M,1,LEV))
@@ -2962,9 +2962,9 @@ C
               DO I = IL1, IL2
 ! Top of atmosphere
                  FLCU(I,1) = FLCU(I,1) + REFL(I,1,LEV1)*PGW
-                 FLCD(I,1) = FLCD(I,1) + C1(I)*PGW            
+                 FLCD(I,1) = FLCD(I,1) + C1(I)*PGW
                  FLAU(I,1) = FLAU(I,1) + REFL(I,2,LEV1)*PGW
-                 FLAD(I,1) = FLAD(I,1) + C1(I)*PGW            
+                 FLAD(I,1) = FLAD(I,1) + C1(I)*PGW
               END DO !I
            END IF
 
@@ -3032,12 +3032,12 @@ C
             ENDIF
           ENDIF
           ENDIF
- 
-C     
+
+C
           ELSE IF(GH .AND. IB.NE.6) THEN ! Perform integration over these ig points
 C
            CALL GASOPTLGH6(TAUG, GWGH, DP, IB, IG, O3, QG, CO2, CH4,
-     1                     AN2O, INPT, MCONT, PG, DIP, DT, LEV1, GH, 
+     1                     AN2O, INPT, MCONT, PG, DIP, DT, LEV1, GH,
      2                     IL1, IL2, ILG, LAY)
 C
 C----------------------------------------------------------------------C
@@ -3047,7 +3047,7 @@ C     THE MODEL TOP LEVEL PRESSURE IS LOWER THAN 0.01. THIS IS NOT     C
 C     NECESSARY                                                        C
 C----------------------------------------------------------------------C
 C
-           CALL LATTENU6(A1, IB, IG, O3TOP, QG, CO2, PFULL, A1(1,12), 
+           CALL LATTENU6(A1, IB, IG, O3TOP, QG, CO2, PFULL, A1(1,12),
      1                   DT, A1(1,5), INPT, IL1, IL2, ILG)
 C
            DO 710 I = IL1, IL2
@@ -3068,7 +3068,7 @@ C
             ENDIF
   710      CONTINUE
 C
-           CALL LWTRAGH4(REFLT, TRANT, 
+           CALL LWTRAGH4(REFLT, TRANT,
      1                   C2, TAUCI, OMCI, TAUA, TAUG,
      2                   BF, URBF, CLDG, EM0TL, BST, ITILE, CUT,
      3                   IL1, IL2, ILG, LAY, LEV,
@@ -3081,18 +3081,18 @@ C----------------------------------------------------------------------C
 C
           REFL(IL1:IL2,1:2,1:LEV) = 0.0
           TRAN(IL1:IL2,1:2,1:LEV) = 0.0
-          
+
           DO K = 1, LEV
              DO M = 1, NTILE
                 DO I = IL1, IL2
                    IF (ITILE(I,M) .GT. 0) THEN
-                      TRAN(I,1,K) = TRAN(I,1,K) 
+                      TRAN(I,1,K) = TRAN(I,1,K)
      1                            + TRANT(I,M,1,K)*FAREL(I,M)
-                      TRAN(I,2,K) = TRAN(I,2,K) 
+                      TRAN(I,2,K) = TRAN(I,2,K)
      1                            + TRANT(I,M,2,K)*FAREL(I,M)
-                      REFL(I,1,K) = REFL(I,1,K) 
+                      REFL(I,1,K) = REFL(I,1,K)
      1                            + REFLT(I,M,1,K)*FAREL(I,M)
-                      REFL(I,2,K) = REFL(I,2,K) 
+                      REFL(I,2,K) = REFL(I,2,K)
      1                            + REFLT(I,M,2,K)*FAREL(I,M)
                    END IF
                 END DO ! I
@@ -3141,7 +3141,7 @@ C
                  FLCD(I,KP1) = FLCD(I,KP1) + TRAN(I,1,K)*PGW
               END IF
 C
-C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN 
+C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
 C         * USUAL MANNER.
 C
           IF(IMAM.EQ.0)                      THEN
@@ -3180,39 +3180,41 @@ C
                     TOA_OLR(I,2)  =  REFL(I,2,1) * TRAN0
      1                            + (BF(I,1)*TRAN0 - A1(I,2))/EPSD0
                  ELSE
-                    TOA_OLR(I,1)  =  REFL(I,1,1) * TRAN0 
+                    TOA_OLR(I,1)  =  REFL(I,1,1) * TRAN0
      1                            +  X * BF(I,1) * TRAN0
-                    TOA_OLR(I,2)  =  REFL(I,2,1) * TRAN0 
+                    TOA_OLR(I,2)  =  REFL(I,2,1) * TRAN0
      1                            +  X * BF(I,1) * TRAN0
                  ENDIF
               ELSE
                  TOA_OLR(I,1)    =  REFL(I,1,1) * TRAN0
                  TOA_OLR(I,2)    =  REFL(I,2,1) * TRAN0
               ENDIF
-              
+
               IF (CLDT(I).LT.1.0) THEN
                  TOA_OLR(I,2) = (1.0-CLDT(I))*TOA_OLR(I,1)
      1                        + CLDT(I)*TOA_OLR(I,2)
               END IF
  720       CONTINUE
- 
+
            DO 750 I = IL1, IL2
             FLXU(I,LEV)       =  FLXU(I,LEV) + REFL(I,2,LEV) * PGW
             FLXD(I,LEV)       =  FLXD(I,LEV) + TRAN(I,2,LEV) * PGW
             IF (IRAD_FLUX_PROFS .NE. 0) THEN
                FLCU(I,LEV+1) = FLCU(I,LEV+1) + REFL(I,1,LEV)*PGW
                FLCD(I,LEV+1) = FLCD(I,LEV+1) + TRAN(I,1,LEV)*PGW
+               FLCU(I,1) = FLCU(I,1) + TOA_OLR(I,1)*PGW
+               FLAU(I,1) = FLAU(I,1) + TOA_OLR(I,2)*PGW
             END IF
 
             OLRC(I)           =  OLRC(I) + TOA_OLR(I,1) * PGW
             OLR(I)            =  OLR(I)  + TOA_OLR(I,2) * PGW
             FLG(I)            =  FLG(I) -
-     1                           (REFL(I,2,LEV) - TRAN(I,2,LEV)) * PGW 
+     1                           (REFL(I,2,LEV) - TRAN(I,2,LEV)) * PGW
             FDLC(I)           =  FDLC(I) + TRAN(I,1,LEV) * PGW
             FLAMOON(I)        =  FLAMOON(I) + ( (C1(I)-TOA_OLR(I,2)) -
      2                                          (C2(I)-REFL(I,2,1)))*PGW
- 
-            CLB(I)            =  CLB(I) - 
+
+            CLB(I)            =  CLB(I) -
      1                           (REFL(I,1,LEV) - TRAN(I,1,LEV)) * PGW
 C
   750      CONTINUE
@@ -3238,7 +3240,7 @@ C----------------------------------------------------------------------C
 C     CALCULATION OF COOLING RATES FOR SEPARATE GASES,                 C
 C----------------------------------------------------------------------C
 C
-            IF (IB.EQ.2 .OR. IB.EQ.3 .OR. 
+            IF (IB.EQ.2 .OR. IB.EQ.3 .OR.
      1          (IB.EQ.4 .AND. IG.EQ.1) .OR.
      2          (IB.EQ.5 .AND. IG.EQ.2) .OR. IB.GE.8)      THEN
               DO K = 1, LAY
@@ -3319,11 +3321,11 @@ C
               ENDDO
             ENDIF
           ENDIF
- 
+
           ENDIF
   850    CONTINUE
   875   CONTINUE
-  900 CONTINUE 
+  900 CONTINUE
 C
       DO 950 I = IL1, IL2
         FDL(I)                  =  FLXD(I,LEV)
@@ -3369,5 +3371,5 @@ C
       ENDIF
 C     (LCLW)
 C
-      RETURN 
+      RETURN
       END

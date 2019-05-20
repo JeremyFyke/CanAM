@@ -2514,7 +2514,7 @@ C
              CALL PUTGGB3(o_dist_model_layertops(1,IBOX),LON1,ILAT,KHEM,
      1                    NPGG,K,NUPR,NC4TO8("MSDT"),IBOX,GLL,WRKS)
              END DO ! IBOX
-             CALL PKZEROS2(o_dist_model_layertops(1,N),IJPAK,NBOX)
+             CALL PKZEROS2(o_dist_model_layertops,IJPAK,NBOX)
 
              NBOX = 7*16
              DO IBOX = 1, NBOX

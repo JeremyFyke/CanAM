@@ -517,6 +517,9 @@ C
         ALMX  (IL,L) = 0.
         ALMC  (IL,L) = 0.
         WSUB  (IL,L) = 0.
+        RKMROL(IL,L) = 0.
+        RKHROL(IL,L) = 0.
+        RKQROL(IL,L) = 0.        
       ENDDO
       ENDDO
 C
@@ -527,9 +530,6 @@ C
         DO IL=IL1,IL2 
           CNDROL(IL,L) = 0.
           DEPROL(IL,L) = 0.
-          RKMROL(IL,L) = 0.
-          RKHROL(IL,L) = 0.
-          RKQROL(IL,L) = 0.
         ENDDO
         ENDDO
       ENDIF

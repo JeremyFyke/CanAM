@@ -62,6 +62,7 @@ C
       CHARACTER*128 INAME
       CHARACTER*128 CNAME
       CHARACTER*128 HNAME
+      CHARACTER*128 SNAME
 C
 #if defined parallel_io
       DATA IPIO   /1 /
@@ -95,6 +96,9 @@ C
 #endif
       DATA NUCH      /25/
       DATA NUOX      /26/
+#if defined (agcm_ctem)
+      DATA NUTM      /27/
+#endif
 #if defined relax
       DATA IORELAX_SPC/35/      ! spectral P/C/T/ES/PS reference
       DATA IORELAX_TSPC/36/     ! spectral bias-corrections

@@ -555,6 +555,7 @@ C INSTANTANEOUS 3D FIELDS
       COMMON /PAK/ ZGPAL(IP0J,ILEV)  ! Geopotential height (from physics)
       COMMON /PAK/ RKHPAL(IP0J,ILEV)  ! Eddy coefficient for temperature
       COMMON /PAK/ RKMPAL(IP0J,ILEV)  ! Eddy coefficient for momentum
+      COMMON /PAK/ RKQPAL(IP0J,ILEV)  ! Water vapour eddy diffusivities
 
       COMMON /PAK/ TTPPAL(IP0J,ILEV)  ! Temperature tendency from model physics
       COMMON /PAK/ TTPPPAL(IP0J,ILEV)  !

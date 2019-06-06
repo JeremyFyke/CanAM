@@ -1204,6 +1204,11 @@ C
       HRLROW_R (IL1:IL2,1:ILEV,1:NRFP) =
      &          HRLPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
 
+      HRSCROW_R (IL1:IL2,1:ILEV,1:NRFP) =
+     &          HRSCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+      HRLCROW_R (IL1:IL2,1:ILEV,1:NRFP) =
+     &          HRLCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+
       !--- surface fluxes from secondary radiation calls
       CSBROL_R(IL1:IL2,1:NRFP) = CSBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)
       CLBROL_R(IL1:IL2,1:NRFP) = CLBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)

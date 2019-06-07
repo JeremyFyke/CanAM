@@ -16131,18 +16131,6 @@
      2                               modis%Cloud_Fraction_Low_Mean*100.0
       endif
 
-      if (cfg%Lcrimodis) then
-         where(modis%Optical_Thickness_vs_ReffICE /= R_UNDEF)
-     1         modis%Optical_Thickness_vs_ReffICE =
-     2                          modis%Optical_Thickness_vs_ReffICE*100.0
-      endif
-
-      if (cfg%Lcrlmodis) then
-         where(modis%Optical_Thickness_vs_ReffLIQ /= R_UNDEF)
-     1      modis%Optical_Thickness_vs_ReffLIQ =
-     2        modis%Optical_Thickness_vs_ReffLIQ*100.0
-      endif
-
 ! Change pressure from hPa to Pa.
       if (cfg%Lboxptopisccp) then
          where(isccp%boxptop /= R_UNDEF)

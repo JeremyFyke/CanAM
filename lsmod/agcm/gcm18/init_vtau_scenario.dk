@@ -1,6 +1,7 @@
 %DECK INIT_VTAU_SCENARIO
 
-      subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode,ivtau)
+      subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode,ivtau,
+     &     ioffyrv)
 c***********************************************************************
 c Read stratospheric aerosol scenario value from a file named VTAU_SCENARIO
 c
@@ -13,6 +14,7 @@ c                        scenario.
 c   integer   irefmnv ...Reference month to be used in stratospheric aerosol
 c                        scenario.
 c
+c Slava Kharin 13 June 2019 - Added vtau_offset_year
 c Jason Cole 21 January 2018 - Added vtau file type
 c Jason Cole 14 December 2016 - Initial version
 c***********************************************************************
@@ -24,7 +26,7 @@ c***********************************************************************
       integer*4 :: mynode
 
       !--- Output
-      integer :: irefyrv, irefmnv, ivtau
+      integer :: irefyrv, irefmnv, ivtau, ioffyrv
 
       !--- Local
       integer :: iu, newunit
@@ -63,12 +65,17 @@ c-----------------------------------------------------------------------
         irefmnv=abs(mod(vtau_scn_mode,100))
       endif
 
+      !--- Set "ioffyrv"  based on vtau_offset_year
+      ioffyrv = vtau_offset_year
+
       if (mynode.eq.0 .and. verbose.gt.1) then
         write(6,*)' '
         write(6,*)' vtau_scn_mode,irefyrv=',
      &              vtau_scn_mode,irefyrv
         write(6,*)' vtau_scn_mode,irefmnv=',
      &              vtau_scn_mode,irefmnv
+        write(6,*)' vtau_scn_mode,ioffyrv=',
+     &              vtau_scn_mode,ioffyrv
       endif
 
       end subroutine init_vtau_scenario

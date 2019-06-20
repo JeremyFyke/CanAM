@@ -1258,7 +1258,7 @@ C
 
 C     * READ THE STRATOSPHERIC AEROSOL NAMELIST
 
-      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE,IVTAU)
+      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE,IVTAU,IOFFYRV)
 
 C
 C     * OPEN THE FILE CONTAINING VOLCANIC OPTICAL DEPTH VALUES
@@ -2420,6 +2420,7 @@ C
      &                                 KOUNT,
      &                                 IREFYRV,
      &                                 IREFMNV,
+     &                                 IOFFYRV,
      &                                 IDAY,
      &                                 ILAT,
      &                                 NUVT,
@@ -3360,6 +3361,7 @@ C
      &                                 KOUNT,
      &                                 IREFYRV,
      &                                 IREFMNV,
+     &                                 IOFFYRV,
      &                                 IDAY,
      &                                 ILAT,
      &                                 NUVT,

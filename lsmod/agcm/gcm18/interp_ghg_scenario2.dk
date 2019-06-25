@@ -99,31 +99,16 @@ c-----------------------------------------------------------------------
       f114_ppm=ghg_vals(7)
 
 #if defined co2_x2
-      if (co2_scn_mode.le.0) then
-        write(6,*)'Cannot define co2_2x with ghg_co2=',co2_scn_mode
-        call xit("INTERP_GHG_SCENARIO",-1)
-      endif 
-
       !--- Apply instanteous 2XCO2.
       co2_ppm = 2.*co2_ppm
-#endif 
+#endif
 
 #if defined co2_x4
-      if (co2_scn_mode.le.0) then
-        write(6,*)'Cannot define co2_4x with ghg_co2=',co2_scn_mode
-        call xit("INTERP_GHG_SCENARIO",-2)
-      endif 
-
       !--- Apply instanteous 4XCO2.
       co2_ppm = 4.*co2_ppm
-#endif 
+#endif
 
 #if defined co2_x8
-      if (co2_scn_mode.le.0) then
-        write(6,*)'Cannot define co2_8x with ghg_co2=',co2_scn_mode
-        call xit("INTERP_GHG_SCENARIO",-1)
-      endif
-
       !--- Apply instanteous 8XCO2.
       co2_ppm = 8.*co2_ppm
 #endif

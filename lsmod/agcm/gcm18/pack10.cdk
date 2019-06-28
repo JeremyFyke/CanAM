@@ -1109,7 +1109,7 @@ C
           TBNDPAL(IOFF+I,L) = TBNDROL(I,L)
           EA55PAK(IOFF+I,L) = EA55ROW(I,L)
           EA55PAL(IOFF+I,L) = EA55ROL(I,L)
-	  RKMPAK (IOFF+I,L) = RKMROW (I,L)
+          RKMPAK (IOFF+I,L) = RKMROW (I,L)
           RKHPAK (IOFF+I,L) = RKHROW (I,L)
           RKQPAK (IOFF+I,L) = RKQROW (I,L)
         ENDDO
@@ -1146,18 +1146,22 @@ C
             FSCDPAK(IOFF+I,L) = FSCDROW(I,L)
             FLCUPAK(IOFF+I,L) = FLCUROW(I,L)
             FLCDPAK(IOFF+I,L) = FLCDROW(I,L)
-
-            FSAUPAL(IOFF+I,L) = FSAUROL(I,L)
-            FSADPAL(IOFF+I,L) = FSADROL(I,L)
-            FLAUPAL(IOFF+I,L) = FLAUROL(I,L)
-            FLADPAL(IOFF+I,L) = FLADROL(I,L)
-            FSCUPAL(IOFF+I,L) = FSCUROL(I,L)
-            FSCDPAL(IOFF+I,L) = FSCDROL(I,L)
-            FLCUPAL(IOFF+I,L) = FLCUROL(I,L)
-            FLCDPAL(IOFF+I,L) = FLCDROL(I,L)
          END DO ! I
       END DO ! L
 #endif
+      DO L = 1, ILEV+2
+        DO I = IL1, IL2
+          FSAUPAL(IOFF+I,L) = FSAUROL(I,L)
+          FSADPAL(IOFF+I,L) = FSADROL(I,L)
+          FLAUPAL(IOFF+I,L) = FLAUROL(I,L)
+          FLADPAL(IOFF+I,L) = FLADROL(I,L)
+          FSCUPAL(IOFF+I,L) = FSCUROL(I,L)
+          FSCDPAL(IOFF+I,L) = FSCDROL(I,L)
+          FLCUPAL(IOFF+I,L) = FLCUROL(I,L)
+          FLCDPAL(IOFF+I,L) = FLCDROL(I,L)
+        END DO ! I
+      END DO ! L
+
 
 #if defined radforce
 

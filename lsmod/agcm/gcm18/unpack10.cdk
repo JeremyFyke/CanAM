@@ -1137,7 +1137,11 @@ C
             FSCDROW(I,L) = FSCDPAK(IOFF+I,L)
             FLCUROW(I,L) = FLCUPAK(IOFF+I,L)
             FLCDROW(I,L) = FLCDPAK(IOFF+I,L)
-
+         END DO ! I
+      END DO ! L
+#endif
+      DO L = 1, ILEV+2
+        DO I = IL1, IL2
             FSAUROL(I,L) = FSAUPAL(IOFF+I,L)
             FSADROL(I,L) = FSADPAL(IOFF+I,L)
             FLAUROL(I,L) = FLAUPAL(IOFF+I,L)
@@ -1148,7 +1152,6 @@ C
             FLCDROL(I,L) = FLCDPAL(IOFF+I,L)
          END DO ! I
       END DO ! L
-#endif
 
 #if defined radforce
 
@@ -1200,6 +1203,11 @@ C
      &          HRSPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
       HRLROW_R (IL1:IL2,1:ILEV,1:NRFP) =
      &          HRLPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+
+      HRSCROW_R (IL1:IL2,1:ILEV,1:NRFP) =
+     &          HRSCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
+      HRLCROW_R (IL1:IL2,1:ILEV,1:NRFP) =
+     &          HRLCPAK_R (IOFF+IL1:IOFF+IL2,1:ILEV,1:NRFP)
 
       !--- surface fluxes from secondary radiation calls
       CSBROL_R(IL1:IL2,1:NRFP) = CSBPAL_R(IOFF+IL1:IOFF+IL2,1:NRFP)

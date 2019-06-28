@@ -20,6 +20,7 @@
      &                                    kount,
      &                                    irefyr,
      &                                    irefmn,
+     &                                    ioffyr,
      &                                    iday,
      &                                    ilat_in,
      &                                    nuan,
@@ -88,6 +89,7 @@ C                                  latitude resolved optical properties.
      & kount,
      & irefyr,
      & irefmn,
+     & ioffyr,
      & iday,
      & ilat_in,
      & nuan, 
@@ -192,7 +194,7 @@ C.....Determine the year for which data is required
       else
         !--- Otherwise read time dependent emissions from the data
         !--- file using iyear to determine the current year
-        curr_year=iyear
+        curr_year=iyear+ioffyr
       endif
 
 C.....Check on iday

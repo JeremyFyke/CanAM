@@ -27,8 +27,16 @@
  
       integer :: vtaufile_type=2
 
+      ! The "vtau_offset_year" offset year for the file with the stratospheric aerosols.
+      ! vtau_offset_year  =   0 (default) read the forcing data for the same year as the model year
+      !                   =  +N read the forcing data for the year ($year + N)
+      !                   =  -N read the forcing data for the year ($year - N)
+
+      integer :: vtau_offset_year=0
+
       !--- namelist used to read in parmsub parameters
-      !--- This namelist is read in init_ozone_scenario
-      namelist /vtau_config/ vtau_scn_mode, vtaufile_type
+      !--- This namelist is read in init_vtau_scenario
+      namelist /vtau_config/ vtau_scn_mode, vtaufile_type,
+     &     vtau_offset_year
 
       END MODULE VTAU_DEFS

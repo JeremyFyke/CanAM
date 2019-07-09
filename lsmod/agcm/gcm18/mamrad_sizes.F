@@ -1,4 +1,4 @@
-%DECK MAMRAD_SIZES
+C
       MODULE MAMRAD_SIZES
 C=======================================================================
 C     * APR 29,2011 - M. LAZARE. - NEW MODULE FOR USE IN GCM16.

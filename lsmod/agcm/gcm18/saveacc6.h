@@ -1,4 +1,4 @@
-%COMDECK SAVEACC6
+C
 C     * Mar 23/2019 - J. Cole     - Save site data for CFMIP/CMIP6
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 20/2018 - M.Lazare.   - Ensure ECO2PAK and ECO2PAL are defined for all cases.
@@ -120,7 +120,7 @@ C     * SAVE CTEM OUTPUT.
 C
       IYMD = IYEARO*10000+IMDHO/100
       IF (LSDAY)                                                 THEN
-%CALL SAVE_CTEM
+#include "save_ctem.h"
       ENDIF
 #endif
 

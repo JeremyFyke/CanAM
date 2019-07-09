@@ -1,4 +1,25 @@
-%DECK MSIZES
+!!--- NEW: #define _PAR_NNODE_A 
+!!--- NEW: #define _PAR_NTRAC 
+!!--- NEW: #define _PAR_NTRACA 
+!!--- NEW: #define _PAR_NTRACN 
+!!--- NEW: #define _PAR_NTLD 
+!!--- NEW: #define _PAR_NTLK 
+!!--- NEW: #define _PAR_NTWT 
+!!--- NEW: #define _PAR_L 
+!!--- NEW: #define _PAR_S 
+!!--- NEW: #define _PAR_LONSL 
+!!--- NEW: #define _PAR_LONSLD 
+!!--- NEW: #define _PAR_NLAT 
+!!--- NEW: #define _PAR_NLATD 
+!!--- NEW: #define _PAR_LON 
+!!--- NEW: #define _PAR_LOND 
+!!--- NEW: #define _PAR_I 
+!!--- NEW: #define _PAR_D 
+!!--- NEW: #define _PAR_LMTOTAL 
+!!--- NEW: #define _PAR_INITPOOL 
+!!--- NEW: #define _PAR_LNDCVRMOD 
+!!--- NEW: #define _PAR_LNDCVR_OFFSET 
+C
       MODULE MSIZES
 C=======================================================================
 C     * Aug 14,2018 - M. Lazare. - Remove unused IFLM. 
@@ -19,57 +40,57 @@ C                                  INTO A SINGLE MODULE
 C=======================================================================
 C
 C     * number of smp nodes ...use MPI for NNODE>1
-      INTEGER, PARAMETER :: NNODEX = $NNODE_A$
+      INTEGER, PARAMETER :: NNODEX = _PAR_NNODE_A
 
 C     * number of tracers
-      INTEGER, PARAMETER :: NTRAC  = $NTRAC$
-      INTEGER, PARAMETER :: NTRACA = $NTRACA$
-      INTEGER, PARAMETER :: NTRACN = $NTRACN$
+      INTEGER, PARAMETER :: NTRAC  = _PAR_NTRAC
+      INTEGER, PARAMETER :: NTRACA = _PAR_NTRACA
+      INTEGER, PARAMETER :: NTRACN = _PAR_NTRACN
 C
 C     * number of mosaic tiles per grid cell and
 C     * total number of tiles.
 C
-      INTEGER, PARAMETER :: NTLD=$NTLD$
-      INTEGER, PARAMETER :: NTLK=$NTLK$
-      INTEGER, PARAMETER :: NTWT=$NTWT$
+      INTEGER, PARAMETER :: NTLD=_PAR_NTLD
+      INTEGER, PARAMETER :: NTLK=_PAR_NTLK
+      INTEGER, PARAMETER :: NTWT=_PAR_NTWT
       INTEGER, PARAMETER :: IM = NTLD+NTLK+NTWT
       INTEGER, PARAMETER :: NTLKD = MAX(NTLK,1) 
 
 C.....Physical dimension sizes
 
 C     * number of model levels
-      INTEGER, PARAMETER :: ILEV = $L$
+      INTEGER, PARAMETER :: ILEV = _PAR_L
       INTEGER, PARAMETER :: ILEVP1 = ILEV + 1
 
 C     * number of moisture levels
-      INTEGER, PARAMETER :: LEVS = $S$
+      INTEGER, PARAMETER :: LEVS = _PAR_S
 
 C     * number of longitudes on the physics grid
-      INTEGER, PARAMETER :: LONSL   = $LONSL$
+      INTEGER, PARAMETER :: LONSL   = _PAR_LONSL
       INTEGER, PARAMETER :: ILGSL    = LONSL + 2
 
 C     * number of longitudes on the zonal gird (obviously 1)
       INTEGER, PARAMETER :: LONSZ   = 1
 
 C     * number of longitudes on the dynamics grid
-      INTEGER, PARAMETER :: LONSLD = $LONSLD$
+      INTEGER, PARAMETER :: LONSLD = _PAR_LONSLD
       INTEGER, PARAMETER :: ILGSLD = LONSLD + 2
 
 C     * number of gaussian latitudes on physics grid
-      INTEGER, PARAMETER :: NLAT = $NLAT$
+      INTEGER, PARAMETER :: NLAT = _PAR_NLAT
       INTEGER, PARAMETER :: ILAT  = NLAT/NNODEX
 
 C     * number of gaussian latitudes on dymanics grid
-      INTEGER, PARAMETER :: NLATD = $NLATD$
+      INTEGER, PARAMETER :: NLATD = _PAR_NLATD
       INTEGER, PARAMETER :: ILATD = NLATD/NNODEX
 
 C.....Parameters related to using multi- or sub- latitudes
 
 C     * grid points per slice in physics
-      INTEGER, PARAMETER :: LONP = $LON$
+      INTEGER, PARAMETER :: LONP = _PAR_LON
 
 C     * grid points per slice in dynamics
-      INTEGER, PARAMETER :: LOND = $LOND$
+      INTEGER, PARAMETER :: LOND = _PAR_LOND
 
 C     * number of chained physics latitudes or 1 for sublatitude cases
       INTEGER, PARAMETER :: NLATJ = MAX(LONP/LONSL,1)
@@ -82,7 +103,7 @@ C     * number of chained dymanics latitudes or 1 for sublatitude cases
 C     * physics "chained latitude" dimension
 C     * ILG = LONP+1        for sublatitude case
 C     * ILG = ILGSL*NLATJ+1 for chained latitude case
-      INTEGER, PARAMETER :: ILG = $I$
+      INTEGER, PARAMETER :: ILG = _PAR_I
 
 C     * Zonal mean latitude dimension
        INTEGER, PARAMETER :: ILGZ = LONSZ+1
@@ -98,7 +119,7 @@ C
 C     * dynamics "chained latitude" dimension
 C     * ILGD = LOND+1          for sublatitude case
 C     * ILGD = ILGSLD*NLATJD+1 for chained latitude case
-      INTEGER, PARAMETER :: ILGD = $D$
+      INTEGER, PARAMETER :: ILGD = _PAR_D
 
 C     * physics "chained latitude" dimension
       INTEGER, PARAMETER :: ILG_TP = ILGSL*NLATJ+1
@@ -143,7 +164,7 @@ C     * first dimension of complex (fourier) arrays
       INTEGER, PARAMETER :: ILHD = ILGSLD/2
 
 C     * total spectral triangle sizes
-      INTEGER, PARAMETER :: LMTOTAL = $LMTOTAL$
+      INTEGER, PARAMETER :: LMTOTAL = _PAR_LMTOTAL
       INTEGER, PARAMETER :: LATOTAL = (LMTOTAL+1)*LMTOTAL/2
       INTEGER, PARAMETER :: IRAM    = LATOTAL+LMTOTAL
 
@@ -182,8 +203,8 @@ C               ! = 0 means, initialize pools from zero
 C               ! = 1850 or any other value means initialize pools from that year.
 C               !   Of course, the relevant file must be present.
 C
-      INTEGER, PARAMETER :: INITPOOL=$INITPOOL$
-      INTEGER, PARAMETER :: LNDCVRMOD=$LNDCVRMOD$
-      INTEGER, PARAMETER :: LNDCVR_OFFSET=$LNDCVR_OFFSET$
+      INTEGER, PARAMETER :: INITPOOL=_PAR_INITPOOL
+      INTEGER, PARAMETER :: LNDCVRMOD=_PAR_LNDCVRMOD
+      INTEGER, PARAMETER :: LNDCVR_OFFSET=_PAR_LNDCVR_OFFSET
 
       END MODULE MSIZES

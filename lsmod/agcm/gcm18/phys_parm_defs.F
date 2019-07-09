@@ -1,4 +1,4 @@
-%deck PHYS_PARM_DEFS
+C
       MODULE PHYS_PARM_DEFS
 
       !--- Jason Cole  ...8 Dec 2017

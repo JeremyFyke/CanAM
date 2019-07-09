@@ -1,4 +1,4 @@
-%deck GHGTS2_DEFS
+C
       MODULE GHGTS2_DEFS
    
       !--- Jason Cole     ...Jan 10, 2018 Read GHG time-series from a file rather than

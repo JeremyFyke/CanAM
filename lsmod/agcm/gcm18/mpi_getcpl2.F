@@ -1,4 +1,4 @@
-%DECK MPI_GETCPL2
+C
       SUBROUTINE MPI_GETCPL2(GGPAK,NLON,NLAT,NL,tag)
 C
 C     * APR 26/10 - M.LAZARE.     New version for GCM15I:
@@ -36,7 +36,7 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
 
       INTEGER*4 SZ, MASTER
 
-%CALL COUPLING_H
+#include "coupling_h.h"
 C-----------------------------------------------------------------------
 
       MASTER = 0

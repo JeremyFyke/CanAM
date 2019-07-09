@@ -1,4 +1,4 @@
-%DECK AEROMX3DATA
+C
       SUBROUTINE AEROMX3DATA
 C----------------------------------------------------------------------C
 C     OPTICAL PROPERTIES OF THE MIXED AEROSOLS OF SULFATE, BC AND OC,  C

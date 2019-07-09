@@ -1,4 +1,4 @@
-%DECK CORE15DI      
+C
       SUBROUTINE CORE15DI(J, JOFF,
      1  FOUR1D,   NLEVI,
      2 ITRSPEC, NTRSPEC,  
@@ -94,8 +94,8 @@ C     * ASSOCIATED "ROW" VECTORS FOR MULTI-LATITUDE FORMULATION.
 C
       REAL*8 COSJD(ILG_TD)
 
-%CALL COM15I
-%CALL COM13DC
+#include "com15i.h"
+#include "com13dc.h"
 C---------------------------------------------------------------------
 C     * GET MEMORY DYNAMICALLY FOR THE SCRATCH ARRAY "SC".
 

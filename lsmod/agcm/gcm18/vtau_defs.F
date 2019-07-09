@@ -1,4 +1,4 @@
-%deck VTAU_DEFS
+C
       MODULE VTAU_DEFS
 
       !--- Jason Cole  ...21 Jan 2018 -> Added vtaufile_type

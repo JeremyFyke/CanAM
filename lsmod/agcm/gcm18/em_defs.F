@@ -1,4 +1,4 @@
-%deck EM_DEFS
+C
       MODULE EM_DEFS
 
       !--- Mike Lazare ...30 Apr 2018. New routine based on VTAU, but for surface CO2 emissions.

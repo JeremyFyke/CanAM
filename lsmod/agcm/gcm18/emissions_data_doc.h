@@ -1,4 +1,4 @@
-%COMDECK EMISSIONS_DATA_DOC
+C
 C
 C     * FEB 26/2009 - M.LAZARE/    NEW FOR GCM15H.
 C     *               K.VONSALZEN.
@@ -84,4 +84,3 @@ C     * FBBC    FRACTION OF EMISSION BY LEVEL FOR OPEN VEGETATION BURNING  (2000
 C     * Multi-month, LEVAIR levels: (read/interpolated by GETACH/INTPRF)
 C     * ---------------------------------------------------------------
 C     * FAIR   FRACTION OF EMISSION BY LEVEL FOR AIRCRAFT EMISSIONS
-

@@ -1,4 +1,4 @@
-%DECK INIT_CF_SITES
+C
 
       subroutine INIT_CF_SITES(mynode,cf_sites_flag)
 c***********************************************************************

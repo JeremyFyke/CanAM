@@ -1,4 +1,4 @@
-%DECK INIT_EM_CO2_SCENARIO
+C
 
       subroutine INIT_EM_CO2_SCENARIO(irefyre,irefmne,mynode)
 c***********************************************************************

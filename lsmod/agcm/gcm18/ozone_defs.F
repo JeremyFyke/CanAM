@@ -1,4 +1,4 @@
-%deck OZONE_DEFS
+C
       MODULE OZONE_DEFS
 
       !--- Mike Lazare  ...Sep 16,2009

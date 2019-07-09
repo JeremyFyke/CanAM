@@ -1,4 +1,4 @@
-%deck RAD_FORCE2
+C
       MODULE RAD_FORCE2
 C
 C     * Feb 07/2011 - M.Lazare. Unused "curr_time" removed.

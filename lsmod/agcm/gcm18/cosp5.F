@@ -1,4 +1,4 @@
-%DECK COSP5
+C
 ! Modules and their dependencies (if any)
 ! MOD_COSP_CONSTANTS
 ! COSP_DEFS -> MOD_COSP_CONSTANTS

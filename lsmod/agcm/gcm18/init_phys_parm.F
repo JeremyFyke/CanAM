@@ -1,4 +1,4 @@
-%DECK INIT_PHYS_PARM
+C
       subroutine INIT_PHYS_PARM(mynode)
 c***********************************************************************
 c Read physical parameter values from a file named PHYS_PARM

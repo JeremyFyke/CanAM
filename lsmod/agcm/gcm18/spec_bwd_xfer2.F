@@ -1,4 +1,5 @@
-%DECK SPEC_BWD_XFER2
+!!--- NEW: #define with_MPI_
+C
       subroutine spec_bwd_xfer2(nl2, ilat, nlat, LM, LMTotal, yy, xx,
      1                          sbuf,sz,soffset,roffset)
 c
@@ -29,7 +30,7 @@ C
       real       :: yy(  nl2, ilat, LM,   0:nnode-1)
       real       :: sbuf(nl2, ilat, LM/2, 0:nnode-1)
 C===============================================================
-%IF DEF,MPI
+#ifdef with_MPI_
       LMHalf = LM/2
       
       offset = 0
@@ -70,6 +71,6 @@ C===============================================================
           jj = jj + ilat
         enddo
       enddo
-%ENDIF
+#endif
       return
       end

@@ -1,4 +1,4 @@
-%deck RELAX_PARM_DEFS
+C
       MODULE RELAX_PARM_DEFS
 
       !--- Slava Kharin  ...20 Sep 2018

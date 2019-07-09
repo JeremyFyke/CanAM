@@ -1,4 +1,4 @@
-%COMDECK PACK10
+C
 C     * Apr 20/2019 - S.Kharin    - Fix bug IOFFZ->IOFF in *_EXT_GCM_SA_* fields
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies

@@ -1,4 +1,7 @@
-%DECK PSIZES_19
+!!--- NEW: #define _PAR_IOZTYP 
+!!--- NEW: #define _PAR_LEVOZ 
+!!--- NEW: #define _PAR_NRFP 
+C
       MODULE PSIZES_19
 C=======================================================================
 c     * Feb 18/2018 - M.Lazare.    New support for IOZTYP=6 for CMIP6.
@@ -96,10 +99,10 @@ C
 C.....Ozone
 
 C     * switch for input ozone distribution
-      INTEGER, PARAMETER :: IOZTYP = $IOZTYP$
+      INTEGER, PARAMETER :: IOZTYP = _PAR_IOZTYP
 
 C     * number of ozone levels 
-      INTEGER, PARAMETER :: LEVOZ = $LEVOZ$
+      INTEGER, PARAMETER :: LEVOZ = _PAR_LEVOZ
 
 C     * number of levels in Randel ozone dataset
       INTEGER, PARAMETER :: LEVOZC = 24
@@ -178,7 +181,7 @@ C
 #if defined radforce
 C
 C     * number of radiative forcing perturbations employed
-      INTEGER, PARAMETER :: NRFP=$NRFP$
+      INTEGER, PARAMETER :: NRFP=_PAR_NRFP
 #endif
 #if (defined(radforce) || defined(rad_flux_profs))
 C

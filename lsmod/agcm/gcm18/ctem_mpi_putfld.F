@@ -1,4 +1,4 @@
-%DECK CTEM_MPI_PUTFLD
+C
       SUBROUTINE CTEM_MPI_PUTFLD(GGFLD,GGPAK,ILG1,ILAT,NLAT,GLL)
 C
 C     * OCT 18/2015 - M.LAZARE.   New version for GCM19:
@@ -14,8 +14,7 @@ C
 
       include 'mpif.h'
 
-%CALL COUPLING_H
-
+#include "coupling_h.h"
       INTEGER*4 MYNODE 
       COMMON /MPINFO/ MYNODE 
 
@@ -74,4 +73,4 @@ C
       RETURN
 C---------------------------------------------------------------------
 C6010 FORMAT(' ',71X,A4,I6,2X,A4,5I5,'  TO FILE',I3)
-      END 
+      END

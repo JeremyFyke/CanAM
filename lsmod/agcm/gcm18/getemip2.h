@@ -1,4 +1,4 @@
-%COMDECK GETEMIP2
+C
 C
 C     * JUL 30, 2018 - M.LAZARE.     Remove non-transient cpp if blocks.
 C     * JUN 11, 2018 - M.LAZARE.     Read from unit number NUCH ("llchem" file)

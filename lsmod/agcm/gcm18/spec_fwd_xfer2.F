@@ -1,4 +1,5 @@
-%DECK SPEC_FWD_XFER2
+!!--- NEW: #define with_MPI_
+C
       subroutine spec_fwd_xfer2(nl2, ilat, nlat, LM, LMTotal, xx, yy,
      1                          sbuf,sz,soffset,roffset)
 c
@@ -29,7 +30,7 @@ C
       real       :: sbuf(nl2, ilat, LM/2, 0:nnode-1)
       real       :: val
 C===================================================================
-%IF DEF,MPI
+#ifdef with_MPI_
       LMHalf = LM/2
       
       offset = 0
@@ -69,6 +70,6 @@ C===================================================================
       call MPI_ALLtoALLV( sbuf(1,1,1,0), sz, soffset, MY_REAL_TYPE,  
      &                    yy(1,1,1,0),   sz, roffset, MY_REAL_TYPE, 
      &                    AGCM_COMMWRLD, ierr)
-%ENDIF
+#endif
       return
       end

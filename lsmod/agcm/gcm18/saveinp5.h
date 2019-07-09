@@ -1,4 +1,4 @@
-%COMDECK SAVEINP5 
+C
 C
 C     * Nov 22/2018 - M.Lazare.    Put back in ICO2 redefinition for specifiec CO2.
 C     * Nov 05/2018 - M.Lazare.    Added 3HR save fields.

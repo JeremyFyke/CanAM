@@ -1,4 +1,6 @@
-%DECK GCM18
+!!--- NEW: #define with_COUPLED_
+!!--- NEW: #define with_MPI_
+C
       PROGRAM GCM18
 C
 C     * Mar 22/2019 - J. Cole     - Add site history file (controlled by cf_site).
@@ -426,7 +428,7 @@ C     * DOCUMENTATION COMDECKS.
 C
 C     * EMISSIONS DATA.
 C
-%CALL EMISSIONS_DATA_DOC
+#include "emissions_data_doc.h"
 C=====================================================================
 C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       USE PSIZES_19
@@ -446,9 +448,9 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined radforce
       USE RAD_FORCE2
 #endif
-%IF DEF,MPI,OR,DEF,COUPLED
+#if defined with_MPI_ || defined with_COUPLED_
       USE MPI
-%ENDIF
+#endif
 #ifdef use_cancpl
       !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
@@ -461,10 +463,10 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       USE CF_SITES_DEFS
 #endif
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-%IF DEF,COUPLED
-%CALL COUPLING_H
+#ifdef with_COUPLED_
+#include "coupling_h.h"
 #ifndef use_cancpl
-*CALL TAGINFO_H5
+#include "taginfo_h5.h"
 #endif
 C
       INTEGER*8 MSG(8)
@@ -472,7 +474,7 @@ C
 C
       LOGICAL LAST_LOOP
       DATA LAST_LOOP /.FALSE./
-%ENDIF
+#endif
 
       EXTERNAL CCOPY
 #if defined (agcm_ctem)
@@ -520,12 +522,12 @@ C
 C
 C     * GET FIELDS.
 C
-%CALL COM15I
+#include "com15i.h"
 C
 C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
 C
       REAL LSB(ILEV),LHB(ILEV)
-*CALL COMPAK12
+#include "compak12.h"
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
 C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS
@@ -563,7 +565,7 @@ C
      +                           +NTRACA*ILEV
      1                           ,  NLAT,   ILH)
 
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * POINTERS.
 C
@@ -574,7 +576,7 @@ C
       real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:)
       real, pointer :: fourp1j(:,:,:,:), fourp1m(:,:,:,:)
       real, pointer :: sbuf(:)
-%ENDIF
+#endif
 C
 C     * DYNAMIC MEMORY POINTERS FOR SCRATCH ARRAY "SC".
 C
@@ -778,7 +780,7 @@ C     * PARALLELIZATION.
       REAL GLL(NGLL)
       INTEGER KFIRST(LM+1),KLAST(LM+1),NFIRST(LM+1)
 #if defined (agcm_ctem)
-%CALL CTEM_TIME
+#include "ctem_time.h"
 #endif
 
 C     * RSMXSZ COMMON BLOCK HOLDS THE MAXIMUM SIZE OF ALL RESTART INPUT
@@ -1020,7 +1022,7 @@ C
 #endif
 
 C======================================================================
-*CALL COMOPEN10
+#include "comopen10.h"
       CALL CPU_TIME(SECM0)
       open(5,file='modl.dat')
 C
@@ -1039,12 +1041,12 @@ C     * DETERMINE WHAT NODE WE ARE ON.
 C
       MYNODE = 0
       NNODE  = 1
-%IF DEF,MPI
-%IF -DEF,COUPLED
+#ifdef with_MPI_
+#ifndef with_COUPLED_
       AGCM_COMMWRLD = MPI_COMM_WORLD
-%ENDIF
-%ENDIF
-%IF DEF,COUPLED
+#endif
+#endif
+#ifdef with_COUPLED_
 C
 C     * Who am I and how many processes?
 C
@@ -1125,8 +1127,8 @@ C
       call MPI_COMM_SPLIT(MPI_COMM_WORLD,icolor,ikey,
      +                    AGCM_COMMWRLD,IERR)
 #endif
-%ENDIF
-%IF DEF,MPI,OR,DEF,COUPLED
+#endif
+#if defined with_MPI_ || defined with_COUPLED_
       CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
       CALL MPI_COMM_SIZE(AGCM_COMMWRLD, NNODE,  IERR)
 C
@@ -1240,7 +1242,7 @@ C
       CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
       CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
 
-%ENDIF
+#endif
 C
 C     * The following will always allocate at least 1 entry in TOTXFER
 C     * So the right thing will happen when MPI/NO-MPI.
@@ -1878,7 +1880,7 @@ C
       NLEVO1 = 3*ILEV+LEVS+NTRSPEC*ILEV+2
       NLEVO2 = 3*ILEV+LEVS+NTRSPEC*ILEV
       NLEVO3 = 2*ILEV+LEVS+NTRSPEC*ILEV
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C    * Setup "FOUR" workspace.
 C    * For the "M" arrays, these are pointers to the true arrays.
@@ -1907,7 +1909,7 @@ C     * ILATD IS USED FOR MAXIMUM SIZE, COMPARED TO ILAT.
 C
       NLEVSBUF=MAX(NLEVI,NLEVOP,NLEVO1,NLEVO2,NLEVO3)
       ALLOCATE(SBUF(2*NLEVSBUF*ILATD*(LM/2)*NNODEX))
-%ENDIF
+#endif
 
 C     * CALCULATE WORK SPACE POINTERS FOR "SC" WORK ARRAY REQUIRED
 C     * WITHIN GCM ITSELF. THE LENGTH OF THE DYNAMICS ROW IS
@@ -2210,7 +2212,7 @@ C
          unitf(i)=(1.,0.)
 cccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
       enddo
-*CALL ZEROACC4
+#include "zeroacc4.h"
 C--------------------------------------------------------------------------
 C     * THIS BLOCK DEFINES ALL THE TIME-INVARIANT CONSTANTS FOR THE PHYSICS.
 C     * (FROM HERE TO END OF SECTION 0).
@@ -2999,7 +3001,7 @@ C
       endif
 #endif
 C
-%IF DEF,COUPLED
+#ifdef with_COUPLED_
 C     * IF A COUPLED OCEAN IS USED, GET THE UPDATED FIELDS FROM THE
 C     * COUPLER. ALSO RESET MDAY FOR INTERPOLATION WITHIN AGCM.
 C
@@ -3261,7 +3263,7 @@ C
       ENDDO
 #endif
 #endif
-%ENDIF
+#endif
 C---------------------------------------------------------------------
 #if defined timers
       if (mynode == 0) then
@@ -3288,7 +3290,7 @@ C
 
       IF (INCD.NE.0 .AND. IDAY.EQ.MDAYT)                    THEN
           CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
-*CALL GETEMIP2
+#include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
       CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
@@ -3649,8 +3651,7 @@ C
         ENDDO
       ENDIF
 
-*CALL SAVEINP5
-
+#include "saveinp5.h"
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_saveinp = timer(date_time)
@@ -3843,7 +3844,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -3853,8 +3854,8 @@ C
      2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
      3             NLATD,ITRSPEC,NTRSPEC,
      4             M,NTOT)
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -3864,7 +3865,7 @@ C
      2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
      3             NLATD,ITRSPEC,NTRSPEC,
      4             M,NTOT)
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -3875,14 +3876,14 @@ C
       wc_legfd   = wc_legfd   + (w2_legfd - w1_legfd  )
 #endif
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVI
       call spec_fwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOUR1DM,FOUR1DJ,
      1                    SBUF,SZ,SOFFSET,ROFFSET)
-%ENDIF
+#endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_specfxd = timer(date_time)
@@ -3905,21 +3906,21 @@ C
         JOFF=(J-1)*NLATJD
 
         CALL CORE15DI (J,   JOFF,
-%IF DEF,MPI
+#ifdef with_MPI_
      1  FOUR1DJ,   NLEVI,
 
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      1  FOUR1D,    NLEVI,
-%ENDIF
+#endif
      2 ITRSPEC,  NTRSPEC,
      3  ALFMOD,     SREF,    SPOW,    SMIN,    QMIN,
-%IF DEF,MPI
+#ifdef with_MPI_
      4 FOURD1J,  FOURD2J, FOURD3J,  NLEVO1,  NLEVO2,  NLEVO3      )
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      4 FOURD1,   FOURD2,  FOURD3,   NLEVO1,  NLEVO2,  NLEVO3      )
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -3930,7 +3931,7 @@ C
       w1_specbxd = w2_cored
       wc_cored   = wc_cored   + (w2_cored - w1_cored)
 #endif
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * convert from some latitudes, all m => all latitudes, some m.
 C
@@ -3943,7 +3944,7 @@ C
       NL2 = 2*NLEVO3
       call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD3J,FOURD3M,
      1                    SBUF,SZ,SOFFSET,ROFFSET)
-%ENDIF
+#endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_specbxd = timer(date_time)
@@ -3974,7 +3975,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -3985,8 +3986,8 @@ C
      3            WLDA,WOCSLDA,ILEV,LEVS,NLATD,
      4            ITRSPEC,NTRSPEC,
      5            M,NTOT)
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -3997,7 +3998,7 @@ C
      3             WLDA,WOCSLDA,ILEV,LEVS,NLATD,
      4             ITRSPEC,NTRSPEC,
      5             M,NTOT)
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -4833,7 +4834,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -4843,8 +4844,8 @@ C
      2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
      3             NLAT,ITRSPEC,NTRSPEC,
      4             M,NTOT)
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -4854,7 +4855,7 @@ C
      2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
      3             NLAT,ITRSPEC,NTRSPEC,
      4             M,NTOT)
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -4865,14 +4866,14 @@ C
       wc_legfp   = wc_legfp + (w2_legfp - w1_legfp)
 #endif
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 c     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVI
       call spec_fwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOUR1PM,FOUR1PJ,
      1                    SBUF,SZ,SOFFSET,ROFFSET)
-%ENDIF
+#endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_specfxp = timer(date_time)
@@ -4910,12 +4911,12 @@ C
 #endif
 
         CALL CORE18P (J, IOFF,     JOFF, IOFFZ, JOFFZ,
-%IF DEF,MPI
+#ifdef with_MPI_
      1 FOUR1PJ,   NLEVI,
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      1 FOUR1P,    NLEVI,
-%ENDIF
+#endif
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
 
@@ -4927,12 +4928,12 @@ C
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
      9 TOTENERJ,  QMOMJ,  TFICQJ, TRACOLJ,  TMOMJ, TFICXJ, TPHSXJ,
      + TSCALJ, SCALJ,
-%IF DEF,MPI
+#ifdef with_MPI_
      A FOURP1J,  NLEVOP                                          )
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      A FOURP1,   NLEVOP                                          )
-%ENDIF
+#endif
 
 #if defined use_cosp
       CALL DEALLOCATE_COSP_ACC_ARRAYS()
@@ -4948,14 +4949,14 @@ C
       wc_corep   = wc_corep   + (w2_corep - w1_corep)
 #endif
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVOP
       call spec_bwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOURP1J,FOURP1M,
      1                    SBUF,SZ,SOFFSET,ROFFSET)
-%ENDIF
+#endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_specbxp = timer(date_time)
@@ -4986,7 +4987,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -4997,8 +4998,8 @@ C
      3              WLA,WOCSLA,ILEV,LEVS,NLAT,
      4              ITRSPEC,NTRSPEC,
      5              M,NTOT)
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -5009,7 +5010,7 @@ C
      3              WLA,WOCSLA,ILEV,LEVS,NLAT,
      4              ITRSPEC,NTRSPEC,
      5              M,NTOT)
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -5065,11 +5066,11 @@ C
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w1_savener = timer(date_time)
 #endif
-%IF DEF,MPI
+#ifdef with_MPI_
       CALL MPI_ALLGATHER(XFER,    ONE_4, XFERTYPE,
      1                   TOTXFER, ONE_4, XFERTYPE,
      2                   AGCM_COMMWRLD, IERR)
-%ENDIF
+#endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_savener = timer(date_time)
@@ -5407,8 +5408,7 @@ c
      2             LSRTOTAL,LATOTAL,LMTOTAL,GLL)
       ENDIF
 #endif
-*CALL SAVEACC6
-
+#include "saveacc6.h"
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_saveacc = timer(date_time)
@@ -5437,7 +5437,7 @@ C     * SECTION 6 - SAVE RESTART INFORMATION.
 C                   END OF TIME STEP LOOP.
 C
 C
-%IF DEF,COUPLED
+#ifdef with_COUPLED_
 #if defined agcm_river_routing
 C
 C     * GET MODEL WATER BUDGET FIELDS REQUIRED FOR INPUT ON FULL GRID.
@@ -5741,7 +5741,7 @@ C
 
       END DO ! ICOUNT
  999  CONTINUE
-%ENDIF
+#endif
 
 C     * READ-BACK X'(T) INTO ARRAYS X BEFORE WRITING RESTART FILE.
 
@@ -5828,7 +5828,7 @@ c
      &        wc_legfp,  wc_specfxp,wc_corep,  wc_specbxp,wc_legbp,
      &        wc_bndforc,wc_linspec,wc_postlin,wc_postdyn,wc_postphs
 #endif
-%IF DEF,COUPLED
+#ifdef with_COUPLED_
         IF(MYNODE.EQ.0)                         THEN
 C
 C         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
@@ -5848,7 +5848,7 @@ C
           CLOSE (NU3HR)
           CLOSE (NUSITE)
         ENDIF
-%ENDIF
+#endif
       CALL XIT ('GCM', 0)
 C-----------------------------------------------------------------------
 
@@ -5864,4 +5864,4 @@ C-----------------------------------------------------------------------
  6026 FORMAT (' ',60X,A4,I10,2X,A4,5I6)
 C
       END
-%CALL XIT2
+#include "xit2.F"

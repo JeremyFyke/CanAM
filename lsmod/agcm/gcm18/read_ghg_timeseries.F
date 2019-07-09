@@ -1,4 +1,4 @@
-%deck read_ghg_timeseries
+C
       SUBROUTINE READ_GHG_TIMESERIES()
 
 ! Purpose:

@@ -1,4 +1,4 @@
-%COMDECK SAVE_CTEM 
+C
 C     * Aug 23/2018 - V.Arora.   Additional CMIP6 output variables
 C                                added to output to tm file
 C

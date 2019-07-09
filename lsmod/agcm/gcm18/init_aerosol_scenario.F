@@ -1,4 +1,4 @@
-%DECK INIT_AEROSOL_SCENARIO
+C
       subroutine INIT_AEROSOL_SCENARIO(irefyra,mynode)
 c***********************************************************************
 c Read aerosol scenario value from a file named AEROSOL_SCENARIO

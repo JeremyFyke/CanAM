@@ -1,4 +1,4 @@
-%DECK SFCPROC2 
+C
       SUBROUTINE SFCPROC2(
      1               HFSROL, HFLROL, QFSROL, TFXROW, QFXROW,
      2               HFSROT, CDMROT, QGROT,  QFSROT,
@@ -1037,7 +1037,7 @@ C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
 #if defined (agcm_ctem)
-%CALL CTEM_TIME
+#include "ctem_time.h"
 #endif
 C
 #if defined (pla)

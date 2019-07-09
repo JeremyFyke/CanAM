@@ -1,4 +1,4 @@
-%COMDECK COM15I
+C
 C
 C     * OCT 01/2018 - S.KHARIN. Add XSFX/XTVI to AJUST.
 C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.

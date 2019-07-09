@@ -1,4 +1,4 @@
-%DECK MPI_PUTGGB2
+C
       SUBROUTINE MPI_PUTGGB2(GGPAK,ILG1,ILAT,KHEM,NPGG,KOUNT,
      1                       NF,NAME,LEV,GLL,WRKS,tag)
 C
@@ -24,8 +24,7 @@ C     * LEVEL 2,GGPAK,GLL
       include 'mpif.h'
       INTEGER tag(3)
 
-%CALL COUPLING_H
-
+#include "coupling_h.h"
 #if defined use_canam_32bit
       INTEGER*4 LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,MOIST
       REAL*4 PTOIT

@@ -1,4 +1,4 @@
-%DECK DYNCAL4D
+C
       SUBROUTINE DYNCAL4D
      1                 ( RUJ, RVJ, RTJ, RQJ, RPSJ, RXJ, XUJ, XVJ,
      2                   EJ, TUJ, TVJ, QUJ, QVJ,

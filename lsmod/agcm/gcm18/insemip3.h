@@ -1,4 +1,4 @@
-%COMDECK INSEMIP3
+C
 #if ((defined(pla) && defined(pam)) || !defined(pla))
 C
 C     * JUL 30, 2018 - M.LAZARE.     Remove non-transient cpp if blocks.

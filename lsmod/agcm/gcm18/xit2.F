@@ -1,4 +1,6 @@
-%COMDECK XIT2
+!!--- NEW: #define with_COUPLED_
+!!--- NEW: #define with_MPI_
+C
       SUBROUTINE XIT(NAME,N)
 C
 C     * JUL 03/12 - F.MAJAESS.- ADDED CLOSURE OF I/O UNITS.
@@ -23,9 +25,9 @@ C     * N.LT.0 IS FOR AN ABNORMAL END. THE LINE IS DOTTED.
 C     * IF N IS LESS THAN -100 THE PROGRAM SIMPLY TERMINATES. 
 C     * OTHERWISE IF N IS LESS THAN ZERO THE PROGRAM ABORTS.
 C 
-%IF DEF,MPI,OR,DEF,COUPLED
+#if defined with_MPI_ || defined with_COUPLED_
       USE MPI
-%ENDIF
+#endif
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       CHARACTER*(*) NAME
@@ -36,12 +38,12 @@ C
       INTEGER*4 IERR,IOU,IO5,IO6
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE
-%IF DEF,MPI,OR,DEF,COUPLED
+#if defined with_MPI_ || defined with_COUPLED_
       INTEGER(4) :: NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
       INTEGER(4) :: MY_INT_TYPE,N4
       COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
      +                 MY_INT_TYPE
-%ENDIF
+#endif
 C 
       DATA DASH( 1:40)/'----------------------------------------'/
       DATA DASH(41:80)/'----------------------------------------'/
@@ -75,21 +77,21 @@ C
 C 
       IF ( N.GE.0 .OR. N.LT.-100 ) THEN
 
-%IF DEF,MPI,OR,DEF,COUPLED
+#if defined with_MPI_ || defined with_COUPLED_
         CALL SYSTEM('sleep 3')
         print *, '0got to before mpi_finalize'
         CALL FLUSH(6)
         CALL MPI_FINALIZE(IERR)
         print *, '0got to after mpi_finalize'
         CALL FLUSH(6)
-%ENDIF
+#endif
         STOP 
       ELSE
-%IF DEF,MPI,OR,DEF,COUPLED
+#if defined with_MPI_ || defined with_COUPLED_
         N4=N
         CALL SYSTEM('sleep 3')
         CALL MPI_ABORT(AGCM_COMMWRLD,N4,IERR)
-%ENDIF
+#endif
         CALL ABORT
       ENDIF
 C 
@@ -97,4 +99,4 @@ C---------------------------------------------------------------------
  6008 FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***') 
  6010 FORMAT('0',A,'  END  ',A,1X,A,I8)
  9000 FORMAT(A4)
-      END SUBROUTINE XIT  
+      END SUBROUTINE XIT

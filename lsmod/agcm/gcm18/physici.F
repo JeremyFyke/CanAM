@@ -1,4 +1,4 @@
-%DECK PHYSICI
+C
       SUBROUTINE PHYSICI(JLAT,
      1      QG,     TG,     XG,     UG,     VG, PRESSG, WG,
      2   QOROW,  XOROW,
@@ -581,7 +581,7 @@ C
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
-*CALL COMROW12
+#include "comrow12.h"
 C
 C     * I/O ARRAYS TRANSFORMED FROM SPECTRAL DOMAIN.
 C
@@ -1201,7 +1201,7 @@ C
 C
 C     * INTERPOLATE EMISSION FIELDS.
 C
-*CALL INTEMIP2
+#include "intemip2.h"
 C=======================================================================
 C     * SCALING FACTORS FOR SAVING ACCUMULATED FIELDS.
 C
@@ -3491,7 +3491,7 @@ C
 C=======================================================================
 C     * TRACER-SPECIFIC INJECTIONS.
 C
-*CALL INSEMIP3
+#include "insemip3.h"
 #if ((defined(pla) && defined(pam)) || !defined(pla))
 C=======================================================================
 C     * TRACER SINKS.

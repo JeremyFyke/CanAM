@@ -1,4 +1,4 @@
-%COMDECK ZEROACC4
+C
 C
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies

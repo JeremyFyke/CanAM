@@ -1,4 +1,4 @@
-%DECK INTERP_GHG_SCENARIO2
+C
       subroutine INTERP_GHG_SCENARIO2(at_time, kount, mynode)
 c***********************************************************************
 c Interpolate GHG scenario values to the current time

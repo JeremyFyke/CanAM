@@ -1,4 +1,4 @@
-%COMDECK CTEM_TIME
+C
 
 C     * MAY 05/2015 - M.Lazare.
 

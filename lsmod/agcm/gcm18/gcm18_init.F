@@ -1,4 +1,5 @@
-%DECK GCM18_INIT
+!!--- NEW: #define with_MPI_
+C
       PROGRAM GCM18_INIT
 C
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT=0 only. Copy taken from
@@ -81,7 +82,7 @@ C     * DOCUMENTATION COMDECKS.
 C
 C     * EMISSIONS DATA.
 C
-%CALL EMISSIONS_DATA_DOC
+#include "emissions_data_doc.h"
 C=====================================================================
 C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       USE PSIZES_19
@@ -95,21 +96,21 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined with_solvar
       USE SOLVAR2
 #endif 
-%IF DEF,MPI
+#ifdef with_MPI_
       USE MPI
-%ENDIF
+#endif
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
       
       EXTERNAL CCOPY
 C
 C     * GET FIELDS.
 C
-%CALL COM15I
+#include "com15i.h"
 C
 C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
 C
       REAL LSB(ILEV),LHB(ILEV)
-*CALL COMPAK12
+#include "compak12.h"
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
 C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS 
@@ -147,7 +148,7 @@ C
      +                           +NTRACA*ILEV   
      1                           ,  NLAT,   ILH)
 
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * POINTERS.
 C
@@ -158,7 +159,7 @@ C
       real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:) 
       real, pointer :: fourp1j(:,:,:,:), fourp1m(:,:,:,:)
       real, pointer :: sbuf(:)
-%ENDIF
+#endif
 C
 C     * DYNAMIC MEMORY POINTERS FOR SCRATCH ARRAY "SC".
 C
@@ -473,7 +474,7 @@ C
       INTEGER, DIMENSION(IP0J) :: ISEED
       REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
 C======================================================================
-*CALL COMOPEN10
+#include "comopen10.h"
       CALL CPU_TIME(SECM0)
       open(5,file='modl.dat')
 C
@@ -492,7 +493,7 @@ C     * DETERMINE WHAT NODE WE ARE ON.
 C
       MYNODE = 0
       NNODE  = 1
-%IF DEF,MPI
+#ifdef with_MPI_
       AGCM_COMMWRLD = MPI_COMM_WORLD  
       CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
       CALL MPI_COMM_SIZE(AGCM_COMMWRLD, NNODE,  IERR)
@@ -593,7 +594,7 @@ C
       CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
       CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
 
-%ENDIF
+#endif
 C
 C     * OPEN OUTGCM,OUTEND AND OUTINV LOGICAL UNITS DIFFERENTLY, BASED ON
 C     * WHETHER DOING PARALLEL I/O OR NOT.
@@ -869,7 +870,7 @@ C
       NLEVO1 = 3*ILEV+LEVS+NTRSPEC*ILEV+2
       NLEVO2 = 3*ILEV+LEVS+NTRSPEC*ILEV
       NLEVO3 = 2*ILEV+LEVS+NTRSPEC*ILEV
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C    * Setup "FOUR" workspace.
 C    * For the "M" arrays, these are pointers to the true arrays.
@@ -898,7 +899,7 @@ C     * ILATD IS USED FOR MAXIMUM SIZE, COMPARED TO ILAT.
 C
       NLEVSBUF=MAX(NLEVI,NLEVOP,NLEVO1,NLEVO2,NLEVO3)
       ALLOCATE(SBUF(2*NLEVSBUF*ILATD*(LM/2)*NNODEX))
-%ENDIF
+#endif
 
 C     * CALCULATE WORK SPACE POINTERS FOR "SC" WORK ARRAY REQUIRED
 C     * WITHIN GCM ITSELF. THE LENGTH OF THE DYNAMICS ROW IS
@@ -1179,13 +1180,13 @@ C
 C
 C     * INITIALIZE GRID FIELDS.
 C
-*CALL INIT12
+#include "init12.h"
 C
 C     * READ SPECIFIED CHEMISTRY FORCING FROM A FILE AT START
 C     * OF RUN. 
 C
         CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
-*CALL GETEMIP2
+#include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
       CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
@@ -1322,5 +1323,4 @@ C-----------------------------------------------------------------------
  6021 FORMAT (' HOR.DIFU.(Z,D,T,ES,X)=',1P,5E12.3,' S CRIT=',E12.3)
 C
       END
-%CALL XIT2
- 
+#include "xit2.F"

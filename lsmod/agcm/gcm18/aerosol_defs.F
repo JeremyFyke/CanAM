@@ -1,4 +1,4 @@
-%deck AEROSOL_DEFS
+C
       MODULE AEROSOL_DEFS
 
       !--- Mike Lazare  ...Sep 16,2009

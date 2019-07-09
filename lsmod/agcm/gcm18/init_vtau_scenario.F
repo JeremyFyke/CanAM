@@ -1,4 +1,4 @@
-%DECK INIT_VTAU_SCENARIO
+C
 
       subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode,ivtau,
      &     ioffyrv)

@@ -1,4 +1,4 @@
-%deck CF_SITES_DEFS
+C
       MODULE CF_SITES_DEFS
 
       !--- Jason Cole  ...22 March 2019

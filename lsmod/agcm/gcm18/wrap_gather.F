@@ -1,4 +1,5 @@
-%DECK WRAP_GATHER
+!!--- NEW: #define with_MPI_
+C
       SUBROUTINE WRAP_GATHER(A_IN,   SZ_IN,  TYPE_IN, 
      1                       A_OUT,  SZ_OUT, TYPE_OUT, 
      2                       MASTER, COMM,   IERR)
@@ -10,11 +11,11 @@ C
       INTEGER*4 :: SZ_IN, TYPE_IN, SZ_OUT, TYPE_OUT, COMM, IERR, MASTER
       REAL      :: A_IN(SZ_IN),   A_OUT(SZ_OUT)
 
-%IF DEF,MPI
+#ifdef with_MPI_
       CALL MPI_GATHER( A_IN,   SZ_IN,  TYPE_IN, 
      1                 A_OUT,  SZ_OUT, TYPE_OUT, 
      2                 MASTER, COMM,   IERR)
-%ENDIF
+#endif
 C
       RETURN
       END

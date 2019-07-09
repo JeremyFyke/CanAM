@@ -1,4 +1,4 @@
-%DECK INIT_OZONE_SCENARIO
+C
       subroutine INIT_OZONE_SCENARIO(irefyro,mynode)
 c***********************************************************************
 c Read ozone scenario value from a file named OZONE_SCENARIO

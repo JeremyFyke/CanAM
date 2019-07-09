@@ -1,4 +1,4 @@
-%COMDECK TAGINFO_H4
+C
 C
 C     * JUL 14/2013 - M.LAZARE/     New version for gcm17:
 C     *               V.ARORA.      - Add "paic" and "slaic" tags for

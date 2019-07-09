@@ -1,4 +1,4 @@
-%DECK INIT_RELAX_PARM
+C
       subroutine INIT_RELAX_PARM(mynode)
 c***********************************************************************
 c Read relaxation parameter values from a file named PHYS_PARM

@@ -1,4 +1,6 @@
-%COMDECK COMOPEN10
+!!--- NEW: #define with_COUPLED_
+!!--- NEW: #define with_MPI_
+C
 C
 C     * MAR 22/2019 - J. COLE      Add new unit numer 18 for site output (NUSITE).
 C     * NOV 03/2018 - M.LAZARE.    Add new unit number 17 for 3-hr saving (NU3HR).
@@ -115,9 +117,9 @@ C
       INTEGER :: NUPF = 81
 #endif
 #endif
-%IF DEF,MPI,OR,DEF,COUPLED
+#if defined with_MPI_ || defined with_COUPLED_
       CALL MPI_INIT(IERR)
-%ENDIF
+#endif
 C
       OPEN(NUSP,FILE='OLDRS',FORM='UNFORMATTED')
       OPEN(NUGG,FILE='AN',FORM='UNFORMATTED')

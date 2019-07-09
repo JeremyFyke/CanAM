@@ -1,4 +1,4 @@
-%COMDECK INTEMIP2
+C
 C
 C     * NOV 19, 2012 - K.VONSALZEN.  NEW VERSION FOR GCM17+:
 C     *                              CLEAN-UP AND MERGING WITH PLA CODE.

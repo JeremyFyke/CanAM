@@ -1,4 +1,4 @@
-%DECK INIT_GHG_SCENARIO2
+C
       subroutine INIT_GHG_SCENARIO2(interp_ghgts,mynode)
 c***********************************************************************
 c Read GHG scenario values from a file named GHG_SCENARIO

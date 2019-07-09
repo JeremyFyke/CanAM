@@ -1,4 +1,4 @@
-%COMDECK COM15PG
+C
 C
 C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
 C     * DEC 23/2007 - M.LAZARE. NEW VERSION FOR GCM15G:

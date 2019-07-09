@@ -1,4 +1,4 @@
-%COMDECK TAGINFO_H5
+C
 C
 C     * NOV 04/2015 - M. Lazare.    New version for CanESM4.3:
 C     *                             - Add "a_fcol" and "a_rivo".

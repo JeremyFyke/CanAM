@@ -1,4 +1,5 @@
-%DECK GCM18_INIT
+!!--- NEW: #define with_MPI_
+C
       PROGRAM GCM18_INIT
 C
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT=0 only. Copy taken from
@@ -81,7 +82,7 @@ C     * DOCUMENTATION COMDECKS.
 C
 C     * EMISSIONS DATA.
 C
-%CALL EMISSIONS_DATA_DOC
+#include "emissions_data_doc.h"
 C=====================================================================
 C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       USE PSIZES_19
@@ -95,21 +96,21 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined with_solvar
       USE SOLVAR2
 #endif 
-%IF DEF,MPI
+#ifdef with_MPI_
       USE MPI
-%ENDIF
+#endif
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
       
       EXTERNAL CCOPY
 C
 C     * GET FIELDS.
 C
-%CALL COM15I
+#include "com15i.h"
 C
 C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
 C
       REAL LSB(ILEV),LHB(ILEV)
-*CALL COMPAK12
+#include "compak12.h"
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
 C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS 
@@ -147,7 +148,7 @@ C
      +                           +NTRACA*ILEV   
      1                           ,  NLAT,   ILH)
 
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * POINTERS.
 C
@@ -158,7 +159,7 @@ C
       real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:) 
       real, pointer :: fourp1j(:,:,:,:), fourp1m(:,:,:,:)
       real, pointer :: sbuf(:)
-%ENDIF
+#endif
 C
 C     * DYNAMIC MEMORY POINTERS FOR SCRATCH ARRAY "SC".
 C
@@ -470,7 +471,7 @@ C
       INTEGER, DIMENSION(IP0J) :: ISEED
       REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
 C======================================================================
-*CALL COMOPEN10
+#include "comopen10.h"
       CALL CPU_TIME(SECM0)
       open(5,file='modl.dat')
 C
@@ -489,7 +490,7 @@ C     * DETERMINE WHAT NODE WE ARE ON.
 C
       MYNODE = 0
       NNODE  = 1
-%IF DEF,MPI
+#ifdef with_MPI_
       AGCM_COMMWRLD = MPI_COMM_WORLD  
       CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
       CALL MPI_COMM_SIZE(AGCM_COMMWRLD, NNODE,  IERR)
@@ -590,7 +591,7 @@ C
       CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
       CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
 
-%ENDIF
+#endif
 C
 C     * OPEN OUTGCM,OUTEND AND OUTINV LOGICAL UNITS DIFFERENTLY, BASED ON
 C     * WHETHER DOING PARALLEL I/O OR NOT.
@@ -872,7 +873,7 @@ C
       NLEVO1 = 3*ILEV+LEVS+NTRSPEC*ILEV+2
       NLEVO2 = 3*ILEV+LEVS+NTRSPEC*ILEV
       NLEVO3 = 2*ILEV+LEVS+NTRSPEC*ILEV
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C    * Setup "FOUR" workspace.
 C    * For the "M" arrays, these are pointers to the true arrays.
@@ -901,7 +902,7 @@ C     * ILATD IS USED FOR MAXIMUM SIZE, COMPARED TO ILAT.
 C
       NLEVSBUF=MAX(NLEVI,NLEVOP,NLEVO1,NLEVO2,NLEVO3)
       ALLOCATE(SBUF(2*NLEVSBUF*ILATD*(LM/2)*NNODEX))
-%ENDIF
+#endif
 
 C     * CALCULATE WORK SPACE POINTERS FOR "SC" WORK ARRAY REQUIRED
 C     * WITHIN GCM ITSELF. THE LENGTH OF THE DYNAMICS ROW IS
@@ -1056,7 +1057,7 @@ C
          unitf(i)=(1.,0.)
 cccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
       enddo
-*CALL ZEROACC4
+#include "zeroacc4.h"
 C--------------------------------------------------------------------------
 C     * THIS BLOCK DEFINES ALL THE TIME-INVARIANT CONSTANTS FOR THE PHYSICS.
 C     * (FROM HERE TO END OF SECTION 0).
@@ -1420,13 +1421,13 @@ C
 C
 C     * INITIALIZE GRID FIELDS.
 C
-*CALL INIT12
+#include "init12.h"
 C
 C     * READ SPECIFIED CHEMISTRY FORCING FROM A FILE AT START
 C     * OF RUN. 
 C
         CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
-*CALL GETEMIP2
+#include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
       CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
@@ -1495,7 +1496,7 @@ C
 
       IF (INCD.NE.0 .AND. IDAY.EQ.MDAYT)                    THEN
           CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
-*CALL GETEMIP2
+#include "getemip2.h"
 C
 #if defined transient_ozone_concentrations
           CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
@@ -1888,7 +1889,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -1898,8 +1899,8 @@ C
      2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
      3             NLATD,ITRSPEC,NTRSPEC,
      4             M,NTOT)   
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -1909,19 +1910,19 @@ C
      2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
      3             NLATD,ITRSPEC,NTRSPEC,
      4             M,NTOT)   
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVI
       call spec_fwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOUR1DM,FOUR1DJ,
      1                    SBUF,SZ,SOFFSET,ROFFSET) 
-%ENDIF
+#endif
 C
 C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE M-SPACE
 C     * INFORMATION FOR THE SUBSET OF LATITUDES (ILATD) ON EACH NODE.
@@ -1938,26 +1939,26 @@ C
         JOFF=(J-1)*NLATJD
 
         CALL CORE15DI (J,   JOFF,
-%IF DEF,MPI
+#ifdef with_MPI_
      1  FOUR1DJ,   NLEVI,
 
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      1  FOUR1D,    NLEVI,
-%ENDIF
+#endif
      2 ITRSPEC,  NTRSPEC,  
      3  ALFMOD,     SREF,    SPOW,    SMIN,    QMIN, 
-%IF DEF,MPI
+#ifdef with_MPI_
      4 FOURD1J,  FOURD2J, FOURD3J,  NLEVO1,  NLEVO2,  NLEVO3      )
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      4 FOURD1,   FOURD2,  FOURD3,   NLEVO1,  NLEVO2,  NLEVO3      )
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * convert from some latitudes, all m => all latitudes, some m.
 C
@@ -1970,7 +1971,7 @@ C
       NL2 = 2*NLEVO3
       call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD3J,FOURD3M,
      1                    SBUF,SZ,SOFFSET,ROFFSET) 
-%ENDIF
+#endif
 C
 C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE LATITUDE
 C     * INFORMATION FOR THE SUBSET OF M-SPACE (LM) ON EACH NODE.
@@ -1995,7 +1996,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -2006,8 +2007,8 @@ C
      3            WLDA,WOCSLDA,ILEV,LEVS,NLATD,
      4            ITRSPEC,NTRSPEC,
      5            M,NTOT)
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -2018,7 +2019,7 @@ C
      3             WLDA,WOCSLDA,ILEV,LEVS,NLATD,
      4             ITRSPEC,NTRSPEC,
      5             M,NTOT)
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -2089,7 +2090,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -2099,8 +2100,8 @@ C
      2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
      3             NLAT,ITRSPEC,NTRSPEC,
      4             M,NTOT)   
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -2110,19 +2111,19 @@ C
      2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
      3             NLAT,ITRSPEC,NTRSPEC,
      4             M,NTOT)   
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 c     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVI
       call spec_fwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOUR1PM,FOUR1PJ,
      1                    SBUF,SZ,SOFFSET,ROFFSET) 
-%ENDIF
+#endif
 C
 C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE M-SPACE
 C     * INFORMATION FOR THE SUBSET OF LATITUDES (ILAT) ON EACH NODE.
@@ -2145,12 +2146,12 @@ C
         IL2Z=LONSZ
 
         CALL CORE18P (J, IOFF,     JOFF, IOFFZ, JOFFZ,
-%IF DEF,MPI
+#ifdef with_MPI_
      1 FOUR1PJ,   NLEVI,
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      1 FOUR1P,    NLEVI,
-%ENDIF
+#endif
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
  
@@ -2162,24 +2163,24 @@ C
      8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
      9 TOTENERJ,  QMOMJ,  TFICQJ, TRACOLJ,  TMOMJ, TFICXJ, TPHSXJ,
      + TSCALJ, SCALJ,
-%IF DEF,MPI
+#ifdef with_MPI_
      A FOURP1J,  NLEVOP                                          )
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
      A FOURP1,   NLEVOP                                          )
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
 C
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C     * convert from all latitudes, some m => some latitudes, all m.
 C
       NL2 = 2*NLEVOP
       call spec_bwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOURP1J,FOURP1M,
      1                    SBUF,SZ,SOFFSET,ROFFSET) 
-%ENDIF
+#endif
 C
 C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE LATITUDE
 C     * INFORMATION FOR THE SUBSET OF M-SPACE (LM) ON EACH NODE.
@@ -2204,7 +2205,7 @@ C
         NL  = LSR(1,MM)
         NR  = LSR(1,MM+1)-1
         NTOT= NR-NL+1
-%IF DEF,MPI
+#ifdef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
 C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
@@ -2215,8 +2216,8 @@ C
      3              WLA,WOCSLA,ILEV,LEVS,NLAT,
      4              ITRSPEC,NTRSPEC,
      5              M,NTOT)
-%ENDIF
-%IF -DEF,MPI
+#endif
+#ifndef with_MPI_
 C
 C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
 C       * USUAL 1,2,,,,LM ORDER.
@@ -2227,7 +2228,7 @@ C
      3              WLA,WOCSLA,ILEV,LEVS,NLAT,
      4              ITRSPEC,NTRSPEC,
      5              M,NTOT)
-%ENDIF
+#endif
 
       ENDDO
 !$OMP END PARALLEL DO
@@ -2271,11 +2272,11 @@ C
         ENDDO
       ENDDO
 
-%IF DEF,MPI
+#ifdef with_MPI_
       CALL MPI_ALLGATHER(XFER,    ONE_4, XFERTYPE,
      1                   TOTXFER, ONE_4, XFERTYPE,
      2                   AGCM_COMMWRLD, IERR)
-%ENDIF
+#endif
 C
       DO INODE = 1, NNODE
         XF_PTR       => TOTXFER(INODE)
@@ -2566,5 +2567,4 @@ C-----------------------------------------------------------------------
  6026 FORMAT (' ',60X,A4,I10,2X,A4,5I6)
 C
       END
-%CALL XIT2
- 
+#include "xit2.F"

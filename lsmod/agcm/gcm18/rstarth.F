@@ -1,4 +1,4 @@
-%DECK RSTARTH 
+C
       SUBROUTINE RSTARTH(
      1       IN,     LU,  
      2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,
@@ -233,8 +233,7 @@ C
 C     * ARRAYS IN COMMON WITH GCM PROGRAM (SEE ENSUING COMMENTS
 C     * FOR ARRAY SIZES).
 C
-%CALL COMPAK12
-
+#include "compak12.h"
       COMPLEX  P(LA,ILEV),    C(LA,ILEV),   T(LA,ILEV),   ES(LA,LEVS),
      1        PM(LA,ILEV),   CM(LA,ILEV),  TM(LA,ILEV),  ESM(LA,LEVS)
       COMPLEX TRAC(LA,ILEV,NTRACA),        TRACM(LA,ILEV,NTRACA)

@@ -1,4 +1,4 @@
-%DECK RDMOD_MOD
+C
       MODULE RDMOD
 C
 C     * Dec 10/2017  K.vonSalzen   Revised for new aerosol opt. prop.

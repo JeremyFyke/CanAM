@@ -1,4 +1,4 @@
-%DECK FPDEF_MOD
+C
       MODULE FPDEF
 C
       INTEGER, PARAMETER :: R8 = selected_real_kind(12) ! 8 byte real

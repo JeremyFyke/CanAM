@@ -98,6 +98,11 @@ c-----------------------------------------------------------------------
       f113_ppm=ghg_vals(6)
       f114_ppm=ghg_vals(7)
 
+#if defined co2_x0d5
+      !--- Apply instanteous 0.5XCO2.
+      co2_ppm = 0.5*co2_ppm
+#endif
+
 #if defined co2_x2
       !--- Apply instanteous 2XCO2.
       co2_ppm = 2.*co2_ppm

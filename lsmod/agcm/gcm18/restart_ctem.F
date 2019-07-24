@@ -1,3 +1,4 @@
+#include "cppdefs"
 C
       SUBROUTINE RESTART_CTEM(IN, LU,
      1                       LCT, LGT, LCTEM, LCTG, LCTEMG,

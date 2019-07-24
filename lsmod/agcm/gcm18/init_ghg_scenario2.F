@@ -1,3 +1,4 @@
+#include "cppdefs"
 C
       subroutine INIT_GHG_SCENARIO2(interp_ghgts,mynode)
 c***********************************************************************

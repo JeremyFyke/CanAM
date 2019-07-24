@@ -1,3 +1,4 @@
+#include "cppdefs"
 !!--- NEW: #define _PAR_IOZTYP 
 !!--- NEW: #define _PAR_LEVOZ 
 !!--- NEW: #define _PAR_NRFP 

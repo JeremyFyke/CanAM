@@ -1,25 +1,5 @@
-!!--- NEW: #define _PAR_NNODE_A 
-!!--- NEW: #define _PAR_NTRAC 
-!!--- NEW: #define _PAR_NTRACA 
-!!--- NEW: #define _PAR_NTRACN 
-!!--- NEW: #define _PAR_NTLD 
-!!--- NEW: #define _PAR_NTLK 
-!!--- NEW: #define _PAR_NTWT 
-!!--- NEW: #define _PAR_L 
-!!--- NEW: #define _PAR_S 
-!!--- NEW: #define _PAR_LONSL 
-!!--- NEW: #define _PAR_LONSLD 
-!!--- NEW: #define _PAR_NLAT 
-!!--- NEW: #define _PAR_NLATD 
-!!--- NEW: #define _PAR_LON 
-!!--- NEW: #define _PAR_LOND 
-!!--- NEW: #define _PAR_I 
-!!--- NEW: #define _PAR_D 
-!!--- NEW: #define _PAR_LMTOTAL 
-!!--- NEW: #define _PAR_INITPOOL 
-!!--- NEW: #define _PAR_LNDCVRMOD 
-!!--- NEW: #define _PAR_LNDCVR_OFFSET 
 C
+#include "cppdefs"
       MODULE MSIZES
 C=======================================================================
 C     * Aug 14,2018 - M. Lazare. - Remove unused IFLM. 

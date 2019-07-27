@@ -4656,8 +4656,8 @@ c       upper soil level
       enddo
       endif ! relax_tg1_bc
 
-      if(relax_tg1.eq.1.or.tg1_relax_bc.eq.1)then
-        fct_tg1=delt*taui_tg1*rlx_tg1
+      if(relax_tg1.eq.1.or.relax_tg1_bc.eq.1)then
+        fct_tg1=delt*taui_tg1
         do i=1,ip0j
 c     upper soil level
           if(DPTHPAK(i).gt.0.) then
@@ -4734,7 +4734,7 @@ c       upper soil level
       endif ! relax_wg1_bc
 
       if(relax_wg1.eq.1.or.relax_wg1_bc.eq.1)then
-        fct_wg1=delt*taui_wg1*rlx_wg1
+        fct_wg1=delt*taui_wg1
         do i=1,ip0j
 c     upper soil level
           if(DPTHPAK(i).gt.0.) then

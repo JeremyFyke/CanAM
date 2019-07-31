@@ -23,7 +23,7 @@ c***********************************************************************
 
 c-----------------------------------------------------------------------
       !--- Set the tracer correction parameter defaults
-      reset_tracer_kount = 0    ! kount value at which tracer corrections are reset
+      reset_tracer_at_kount = 0 ! kount value at which tracer corrections are reset
                                 ! (typically the kount value in the 1st restart file of the run)
       reset_tracer_corr = 0     ! reset all tracer corrections computed in ENERSVB if set to 1
       reset_xsfx_corr = 0       ! reset XSFX tracer corrections XSFXCORR in GCM18 if set to 1

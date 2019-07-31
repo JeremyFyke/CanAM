@@ -460,6 +460,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #ifdef cf_sites
       USE CF_SITES_DEFS
 #endif
+      USE TRACER_CORR_DEFS
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 %IF DEF,COUPLED
 %CALL COUPLING_H
@@ -1325,6 +1326,10 @@ C
 #endif
       CALL INIT_CF_SITES(MYNODE,CF_SITES_FLAG)
 
+C
+C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
+C
+      CALL INIT_TRACER_CORR(MYNODE)
 
 C---------------------------------------------------------------------
 C     * SECTION 0. READ MODEL CONTROLS AND INITIALIZE CONSTANTS.
@@ -5128,7 +5133,11 @@ C
 C     * ASSIGN INITIAL BURDEN IF THE INITIAL VALUE OF CO2 BURDEN IS 0.
 C     * THIS IS NEEDED ONLY WHEN INITIAL BURDEN DOES NOT EXIST IN RS FILE.
 C
-      IF(XTVIT0(ICO2).EQ.0.)then
+      IF (XTVIT0(ICO2).EQ.0..OR.
+     &    RESET_XSFX_CORR.EQ.1.AND.KOUNT.EQ.RESET_TRACER_AT_KOUNT) THEN
+        IF(MYNODE.EQ.0)THEN
+          WRITE(6,*)'IN GCM18.DK: RESET XSFXCORR AND XTVIT.'
+        ENDIF
         DO N=1,NTRAC
           XTVIT0(N) = XTVIT(N)
         ENDDO
@@ -5157,6 +5166,10 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
 
       ALLOCATE(SC(LEN_IE))
 
+      IF (RESET_TRACER_CORR.EQ.1.AND.
+     &    RESET_TRACER_AT_KOUNT.EQ.KOUNT) THEN
+        KOUNT=0
+      ENDIF
       CALL ENERSVB (TOTENER,TRACOL,T,ES,TRAC,PHIS,PS,PRESS,
      1              SC(IE(1)),SC(IE(2)),SC(IE(3)),SC(IE(4)),
      2              QSRCRATL,TFICQL,TFICQ,
@@ -5167,6 +5180,10 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
      7              DELT,MOIST,ITRVAR,LA,ILEV,LEVS,
      8              IEPR,KOUNT,FS,FX,
      9              NTRAC,NTRACA,DOFILTR)
+      IF (RESET_TRACER_CORR.EQ.1.AND.
+     &    RESET_TRACER_AT_KOUNT.EQ.KOUNT) THEN
+        KOUNT=RESET_TRACER_AT_KOUNT
+      ENDIF
 
       DEALLOCATE(SC)
 C--------------------------------------------------------------------

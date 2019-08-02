@@ -135,11 +135,15 @@ C       * FRACTIONAL SNOW COVERAGE.
 C
         ZSNOLIM=0.10
         IF(SNO(I).GT.0.0) THEN
-          ZSNOW=SNO(I)/RHON(I)
-          IF(ZSNOW.GE.(ZSNOLIM-0.00001)) THEN
+          IF(RHON(I).EQ.0.)THEN
             SNOFAC(I)=1.0
           ELSE
-            SNOFAC(I)=ZSNOW/ZSNOLIM
+            ZSNOW=SNO(I)/RHON(I)
+            IF(ZSNOW.GE.(ZSNOLIM-0.00001)) THEN
+              SNOFAC(I)=1.0
+            ELSE
+              SNOFAC(I)=ZSNOW/ZSNOLIM
+            ENDIF
           ENDIF
         ELSE
            SNOFAC(I)=0.0

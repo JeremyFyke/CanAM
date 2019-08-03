@@ -5136,12 +5136,14 @@ C
       IF (XTVIT0(ICO2).EQ.0..OR.
      &    RESET_XSFX_CORR.EQ.1.AND.KOUNT.EQ.RESET_TRACER_AT_KOUNT) THEN
         IF(MYNODE.EQ.0)THEN
-          WRITE(6,*)'IN GCM18.DK: RESET XSFXCORR AND XTVIT.'
+          WRITE(6,*)'IN GCM18.DK: RESET XSFXT,XSFXTC,XSFXCORR,XTVIT.'
         ENDIF
         DO N=1,NTRAC
           XTVIT0(N) = XTVIT(N)
         ENDDO
         DO N=1,NTRAC
+          XSFXT(N)=0.
+          XSFXTC(N)=0.
           XSFXCORR(N)=0.
         ENDDO
       ELSE
@@ -5149,15 +5151,21 @@ C
           XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
         ENDDO
       ENDIF
-C      IF(MYNODE.EQ.0)THEN
-C        write(6,*)'XTVIT0=',XTVIT0(ICO2)
-C        write(6,*)'XTVIT =',XTVIT(ICO2)
-C        write(6,*)'XSFXT =',XSFXT (ICO2)
-C        write(6,*)'XSFXTacc=',XSFXTC(ICO2)
-C        write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
-C        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
-C        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
-C      ENDIF
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
+      IF(MYNODE.EQ.0.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
+        write(6,*)'XTVIT0=',XTVIT0(ICO2)
+        write(6,*)'XTVIT =',XTVIT(ICO2)
+        write(6,*)'XSFXT =',XSFXT (ICO2)
+        write(6,*)'XSFXTacc=',XSFXTC(ICO2)
+        write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
+        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
+        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
+      ENDIF
+#endif
+#endif
+#endif
 
 C--------------------------------------------------------------------
 C     * SECTION 4- END OF LATITUDE LOOPS.

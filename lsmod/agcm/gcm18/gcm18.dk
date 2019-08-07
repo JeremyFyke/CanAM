@@ -460,6 +460,7 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #ifdef cf_sites
       USE CF_SITES_DEFS
 #endif
+      USE TRACER_CORR_DEFS
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 %IF DEF,COUPLED
 %CALL COUPLING_H
@@ -1325,6 +1326,10 @@ C
 #endif
       CALL INIT_CF_SITES(MYNODE,CF_SITES_FLAG)
 
+C
+C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
+C
+      CALL INIT_TRACER_CORR(MYNODE)
 
 C---------------------------------------------------------------------
 C     * SECTION 0. READ MODEL CONTROLS AND INITIALIZE CONSTANTS.
@@ -5132,11 +5137,17 @@ C
 C     * ASSIGN INITIAL BURDEN IF THE INITIAL VALUE OF CO2 BURDEN IS 0.
 C     * THIS IS NEEDED ONLY WHEN INITIAL BURDEN DOES NOT EXIST IN RS FILE.
 C
-      IF(XTVIT0(ICO2).EQ.0.)then
+      IF (XTVIT0(ICO2).EQ.0..OR.
+     &    RESET_XSFX_CORR.EQ.1.AND.KOUNT.EQ.RESET_TRACER_AT_KOUNT) THEN
+        IF(MYNODE.EQ.0)THEN
+          WRITE(6,*)'IN GCM18.DK: RESET XSFXT,XSFXTC,XSFXCORR,XTVIT.'
+        ENDIF
         DO N=1,NTRAC
           XTVIT0(N) = XTVIT(N)
         ENDDO
         DO N=1,NTRAC
+          XSFXT(N)=0.
+          XSFXTC(N)=0.
           XSFXCORR(N)=0.
         ENDDO
       ELSE
@@ -5144,15 +5155,21 @@ C
           XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
         ENDDO
       ENDIF
-C      IF(MYNODE.EQ.0)THEN
-C        write(6,*)'XTVIT0=',XTVIT0(ICO2)
-C        write(6,*)'XTVIT =',XTVIT(ICO2)
-C        write(6,*)'XSFXT =',XSFXT (ICO2)
-C        write(6,*)'XSFXTacc=',XSFXTC(ICO2)
-C        write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
-C        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
-C        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
-C      ENDIF
+#if defined carbon
+#ifndef specified_co2
+#ifndef specified_anncycle_co2_lowlev
+      IF(MYNODE.EQ.0.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
+        write(6,*)'XTVIT0=',XTVIT0(ICO2)
+        write(6,*)'XTVIT =',XTVIT(ICO2)
+        write(6,*)'XSFXT =',XSFXT (ICO2)
+        write(6,*)'XSFXTacc=',XSFXTC(ICO2)
+        write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
+        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
+        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
+      ENDIF
+#endif
+#endif
+#endif
 
 C--------------------------------------------------------------------
 C     * SECTION 4- END OF LATITUDE LOOPS.
@@ -5161,6 +5178,11 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
 
       ALLOCATE(SC(LEN_IE))
 
+      IF (RESET_TRACER_CORR.EQ.1.AND.
+     &    RESET_TRACER_AT_KOUNT.EQ.KOUNT) THEN
+        KOUNT=0
+        WRITE(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',KOUNT
+      ENDIF
       CALL ENERSVB (TOTENER,TRACOL,T,ES,TRAC,PHIS,PS,PRESS,
      1              SC(IE(1)),SC(IE(2)),SC(IE(3)),SC(IE(4)),
      2              QSRCRATL,TFICQL,TFICQ,
@@ -5171,6 +5193,11 @@ C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
      7              DELT,MOIST,ITRVAR,LA,ILEV,LEVS,
      8              IEPR,KOUNT,FS,FX,
      9              NTRAC,NTRACA,DOFILTR)
+      IF (RESET_TRACER_CORR.EQ.1.AND.
+     &    KOUNT.EQ.0) THEN
+        KOUNT=RESET_TRACER_AT_KOUNT
+        WRITE(6,*)'IN GCM18: RESET BACK KOUNT=',KOUNT
+      ENDIF
 
       DEALLOCATE(SC)
 C--------------------------------------------------------------------

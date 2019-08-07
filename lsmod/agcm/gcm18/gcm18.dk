@@ -2789,13 +2789,15 @@ c     read climatological tendencies
 
 c     read first time step (land)
       call tstamp(kount_rs_lnd,delt,iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+      iymdh0_lnd=iyr0*10000+imn0*100+idy0
+      if(mynode.eq.0)print *,'iymdh0_lnd1=',iymdh0_lnd
 
       if(relax_tg1.eq.1)then
         if(iyr0.ge.1958)then
 c     SOIT data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd/100
+          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd
           CALL GETGGBX(REF_TG1(1,irx1_lnd),NC4TO8("SOIT"),
-     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
         else
           if(mynode.eq.0)print *,'set SOIT=1e38'
           do i=1,ip0j
@@ -2807,9 +2809,9 @@ c     SOIT data are available only from 1958...
       if(relax_wg1.eq.1)then
         if(iyr0.ge.1958)then
 c     SOIM data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd/100
+          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd
           CALL GETGGBX(REF_WG1(1,irx1_lnd),NC4TO8("SOIM"),
-     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
         else
           if(mynode.eq.0)print *,'set SOIM=1e38'
           do i=1,ip0j
@@ -2820,14 +2822,15 @@ c     SOIM data are available only from 1958...
 
 c     read second time step (land)
       call tstamp(kount_re_lnd,delt,iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+      iymdh0_lnd=iyr0*10000+imn0*100+idy0
       if(mynode.eq.0)print *,'iymdh0_lnd2=',iymdh0_lnd
 
       if(relax_tg1.eq.1)then
         if(iyr0.ge.1958)then
 c     SOIT data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd/100
+          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd
           CALL GETGGBX(REF_TG1(1,irx2_lnd),NC4TO8("SOIT"),
-     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
         else
           if(mynode.eq.0)print *,'set SOIT=1e38'
           do i=1,ip0j
@@ -2839,9 +2842,9 @@ c     SOIT data are available only from 1958...
       if(relax_wg1.eq.1)then
         if(iyr0.ge.1958)then
 c     SOIM data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd/100
+          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd
           CALL GETGGBX(REF_WG1(1,irx2_lnd),NC4TO8("SOIM"),
-     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
         else
           if(mynode.eq.0)print *,'set SOIM=1e38'
           do i=1,ip0j
@@ -4557,14 +4560,15 @@ c     permute indices
          kount_re_lnd=kount_re_lnd+kchunk_lnd
          call tstamp(kount_re_lnd,delt,
      1               iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+         iymdh0_lnd=iyr0*10000+imn0*100+idy0
          if(mynode.eq.0)print *,'iymdh0_lnd=',iymdh0_lnd
 
          if(relax_tg1.eq.1)then
            if(iyr0.ge.1958)then
 c          SOIT data are available only from 1958...
-             if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd/100
+             if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd
              CALL GETGGBX(REF_TG1(1,irx2_lnd),NC4TO8("SOIT"),
-     1            -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+     1            -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
            else
              if(mynode.eq.0)print *,'set SOIT=1e38'
              do i=1,ip0j
@@ -4576,9 +4580,9 @@ c          SOIT data are available only from 1958...
          if(relax_wg1.eq.1)then
            if(iyr0.ge.1958)then
 c          SOIM data are available only from 1958...
-             if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd/100
+             if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd
              CALL GETGGBX(REF_WG1(1,irx2_lnd),NC4TO8("SOIM"),
-     1            -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd/100,0,GLL)
+     1            -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
            else
              if(mynode.eq.0)print *,'set SOIM=1e38'
              do i=1,ip0j

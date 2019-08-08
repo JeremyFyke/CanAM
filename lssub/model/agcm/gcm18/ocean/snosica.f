@@ -4,6 +4,10 @@
      3                   RHON,GT,REFSN,BCSN,
      4                   ILG,IS,IF,NBS,ISNOALB)
 C
+C     * Aug 06/19 - S.Kharin/ Modify definiton of SNOFAC to handle
+C     *             M.Lazare. RHON=0. Cosmetic fix for CMIP6; will
+C     *                       be looked at to avoid RHON=0 in next
+C     *                       development cycle.
 C     * APR 22/18 - M.Lazare. Replace fractional snow coverage
 C     *                       by that from CLASSA (ie linear based
 C     *                       on depth, instead of sqrt based on SWE).

@@ -34,8 +34,9 @@ c-----------------------------------------------------------------------
       if (ok) then
         iu=newunit(0)
         open(iu,file='PHYS_PARM',form='formatted')
-        read(iu,nml=tracer_corr)
+        read(iu,nml=tracer_corr,END=100) ! use defaults if the tracer_corr namelist does not exist in PHYS_PARM
         close(iu)
+ 100    continue
         if (mynode.eq.0) then
           write(6,*)' '
           write(6,tracer_corr)

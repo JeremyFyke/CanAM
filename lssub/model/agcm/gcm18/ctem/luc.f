@@ -591,7 +591,15 @@ C
       DO 632 I = IL1, IL2
        SUM1=GRSUMCOM(I)+GRSUMPAP(I)+GRSUMFUR(I)
        DIFF=ABS(CHOPEDBM(I)-SUM1)
-       RDIF=DIFF/CHOPEDBM(I) ! RELATIVE ACCURACY
+       IF(CHOPEDBM(I).EQ.0.)THEN
+         IF(DIFF.EQ.0.)THEN
+           RDIF=0.              ! RELATIVE ACCURACY
+         ELSE
+           RDIF=1.              ! RELATIVE ACCURACY
+         ENDIF
+       ELSE
+         RDIF=DIFF/CHOPEDBM(I)  ! RELATIVE ACCURACY
+       ENDIF
        IF(RDIF .GT. TOLRNCE2 ) THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'CHOPPED BIOMASS DOES NOT EQUALS SUM OF TOTAL'   
@@ -699,7 +707,15 @@ C
       DO 722 I = IL1, IL2
         SUM1=TOTDMAS1(I)+GRSUMPAP(I)
         DIFF=ABS(SUM1-NTOTDMS1(I))
-        RDIF=DIFF/NTOTDMS1(I) ! RELATIVE ACCURACY
+        IF(NTOTDMS1(I).EQ.0.)THEN
+          IF(DIFF.EQ.0.)THEN
+            RDIF=0.             ! RELATIVE ACCURACY
+          ELSE
+            RDIF=1.             ! RELATIVE ACCURACY
+          ENDIF
+        ELSE
+          RDIF=DIFF/NTOTDMS1(I) ! RELATIVE ACCURACY
+        ENDIF
         IF( RDIF.GT.TOLRNCE2 )THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'TOTAL LITTER CARBON DOES NOT BALANCE AFTER LUC'
@@ -720,7 +736,15 @@ C
       DO 730 I = IL1, IL2
         SUM1=NTOTCMAS(I)+GRSUMCOM(I)
         DIFF=ABS(TOTCMASS(I)-SUM1)
-        RDIF=DIFF/TOTCMASS(I) ! RELATIVE ACCURACY
+        IF(TOTCMASS(I).EQ.0.)THEN
+          IF(DIFF.EQ.0.)THEN
+            RDIF=0.             ! RELATIVE ACCURACY
+          ELSE
+            RDIF=1.             ! RELATIVE ACCURACY
+          ENDIF
+        ELSE
+          RDIF=DIFF/TOTCMASS(I) ! RELATIVE ACCURACY
+        ENDIF
         IF( RDIF.GT.TOLRNCE2)THEN
            WRITE(6,*)'AT GRID CELL = ',I
            WRITE(6,*)'TOTAL CARBON DOES NOT BALANCE AFTER LUC'
@@ -759,7 +783,15 @@ C
        SUM1=PVGBIOMS(I)+PGAVLTMS(I)+PGAVSCMS(I)
        SUM2=VGBIOMAS(I)+GAVGLTMS(I)+GAVGSCMS(I)+GRDENCOM(I)
        DIFF=ABS(SUM1-SUM2)
-       RDIF=DIFF/SUM1 ! RELATIVE ACCURACY
+       IF(SUM1.EQ.0.)THEN
+         IF(DIFF.EQ.0.)THEN
+           RDIF=0.              ! RELATIVE ACCURACY
+         ELSE
+           RDIF=1.              ! RELATIVE ACCURACY
+         ENDIF
+       ELSE
+         RDIF=DIFF/SUM1         ! RELATIVE ACCURACY
+       ENDIF
        IF( RDIF .GT.TOLRNCE2 ) THEN
            WRITE(6,*)'IDAY = ',IDAY
            WRITE(6,*)'AT GRID CELL = ',I

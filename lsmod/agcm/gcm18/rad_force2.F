@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       MODULE RAD_FORCE2
 C

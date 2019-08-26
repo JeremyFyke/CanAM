@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
 C     * Aug 14/2018 - M.Lazare.   - Remove MASKPAK and use FLND instead.
 C     * Aug 07/2018 - M.Lazare.   - Remove zeroing of FCOO since done in gcm18.dk.

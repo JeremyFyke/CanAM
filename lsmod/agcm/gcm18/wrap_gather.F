@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 !!--- NEW: #define with_MPI_
 C
       SUBROUTINE WRAP_GATHER(A_IN,   SZ_IN,  TYPE_IN, 

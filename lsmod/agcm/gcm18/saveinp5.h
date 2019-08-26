@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
 C
 C     * Nov 22/2018 - M.Lazare.    Put back in ICO2 redefinition for specifiec CO2.

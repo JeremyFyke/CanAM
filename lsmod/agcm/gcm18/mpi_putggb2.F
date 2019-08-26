@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       SUBROUTINE MPI_PUTGGB2(GGPAK,ILG1,ILAT,KHEM,NPGG,KOUNT,
      1                       NF,NAME,LEV,GLL,WRKS,tag)

@@ -1,5 +1,5 @@
 C
-#include "cppdefs"
+#include "cppdef_sizes.h"
       MODULE MSIZES
 C=======================================================================
 C     * Aug 14,2018 - M. Lazare. - Remove unused IFLM. 

@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       SUBROUTINE SFCPROC2(
      1               HFSROL, HFLROL, QFSROL, TFXROW, QFXROW,

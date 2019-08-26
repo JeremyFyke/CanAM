@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       SUBROUTINE MPI_GETCPL2(GGPAK,NLON,NLAT,NL,tag)
 C

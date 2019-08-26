@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
 C     * Mar 23/2019 - J. Cole     - Save site data for CFMIP/CMIP6
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles

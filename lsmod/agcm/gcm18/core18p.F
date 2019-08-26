@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       SUBROUTINE CORE18P (J, IOFF,  JOFF, IOFFZ, JOFFZ,
      1   FOUR1P, NLEVI,

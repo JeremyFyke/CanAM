@@ -1,4 +1,5 @@
-#include "cppdefs"
+#include "cppdef_config.h"
+#include "cppdef_sizes.h"
 !!--- NEW: #define _PAR_IOZTYP 
 !!--- NEW: #define _PAR_LEVOZ 
 !!--- NEW: #define _PAR_NRFP 

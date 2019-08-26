@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       subroutine INTERP_GHG_SCENARIO2(at_time, kount, mynode)
 c***********************************************************************

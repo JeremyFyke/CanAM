@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 !!--- NEW: #define with_MPI_
 C
       PROGRAM GCM18_INIT

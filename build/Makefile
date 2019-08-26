@@ -5,13 +5,13 @@ MKMF := $(MKMFDIR)/bin/mkmf
 JOBS := 12
 
 makefile.CanDIAG:
-	$(MKMF) -t mkmf.template -p libdiag.a -m Makefile.CanDIAG -v path_names_candiag
+	$(MKMF) -t mkmf.ifort -p libdiag.a -m Makefile.CanDIAG -v path_names_candiag
 
 makefile.64bit:
-	$(MKMF) -t mkmf.template -p lib64bit.a -m Makefile.64bit -v -o "-r8 -i8" path_names_64bit
+	$(MKMF) -t mkmf.ifort -p lib64bit.a -m Makefile.64bit -v -o "-r8 -i8" path_names_64bit
 
 makefile.AGCM:
-	$(MKMF) -t mkmf.template -p AGCM -m Makefile.AGCM -v -l "-L./ -l64bit -ldiag" path_names_agcm
+	$(MKMF) -t mkmf.ifort -p AGCM -m Makefile.AGCM -v -l "-L./ -l64bit -ldiag" path_names_agcm
 
 AGCM: makefile.CanDIAG makefile.64bit makefile.AGCM
 	make -j$(JOBS) -f Makefile.CanDIAG

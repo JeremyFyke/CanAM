@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
 #if ((defined(pla) && defined(pam)) || !defined(pla))
 C

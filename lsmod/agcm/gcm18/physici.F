@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
       SUBROUTINE PHYSICI(JLAT,
      1      QG,     TG,     XG,     UG,     VG, PRESSG, WG,

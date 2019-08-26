@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
 C
 C     * NOV 19, 2012 - K.VONSALZEN.  NEW VERSION FOR GCM17+:

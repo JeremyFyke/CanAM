@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 !!--- NEW: #define with_MPI_
 C
       subroutine spec_bwd_xfer2(nl2, ilat, nlat, LM, LMTotal, yy, xx,

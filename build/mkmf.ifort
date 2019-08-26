@@ -1,0 +1,5 @@
+FC := ftn
+FFLAGS := -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -list -traceback -O3 -g -mp1 -assume buffered_stdout,protect_parens -convert big_endian -threads -xCORE-AVX2 -align array64byte -Dwith_MPI_ -Dwith_COUPLED_ -Duse_mpi -Duse_cancpl -openmp -Duse_canam_32bit
+FFLAGS_CPL := -r8 -i8
+LDFLAGS := -lm -openmp
+LD := ftn 

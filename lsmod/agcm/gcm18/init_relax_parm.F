@@ -26,7 +26,7 @@ c-----------------------------------------------------------------------
       relax_spc = 1             ! spectral nudging
       relax_spc_bc = 0          ! spectral climatological nudging
 
-      relax_tg1 = 1             ! Ground temperature level 1 nudging
+      relax_tg1 = 0             ! Ground temperature level 1 nudging
       relax_tg1_bc = 0          ! Ground temperature level 1 climatological nudging
 
       relax_wg1 = 0             ! Ground moisture level 1 nudging
@@ -41,17 +41,20 @@ c-----------------------------------------------------------------------
       iperiod_ocn=24            ! Ocean nudging cycle in hours.
       iperiod_ocn_clm=24        ! Ocean climatological nudging cycle in hours.
 
-      relax_p=1.                ! VORT vorticity
-      relax_c=1.                ! DIV  divergence
-      relax_t=1.                ! TEMP temperature
-      relax_es=1.               ! ES   humidity
-      relax_ps=0.               ! PS   ln(surface pressure)
+      relax_p=1.                ! VORT vorticity relaxation switch.
+      relax_c=1.                ! DIV  divergence relaxation switch.
+      relax_t=1.                ! TEMP temperature relaxation switch.
+      relax_es=1.               ! ES   humidity relaxation switch.
+      relax_ps=0.               ! PS   ln(surface pressure) relaxation switch.
 
-      tauh_p=48.                ! VORT relaxation time scale in hours
-      tauh_c=48.                ! DIV  relaxation time scale in hours
-      tauh_t=48.                ! TEMP relaxation time scale in hours
-      tauh_es=48.               ! HUM  relaxation time scale in hours
-      tauh_ps=48.               ! PS   relaxation time scale in hours
+      tauh_p=24.                ! VORT relaxation time scale in hours
+      tauh_c=24.                ! DIV  relaxation time scale in hours
+      tauh_t=24.                ! TEMP relaxation time scale in hours
+      tauh_es=24.               ! HUM  relaxation time scale in hours
+      tauh_ps=24.               ! PS   relaxation time scale in hours
+
+      tauh_tg1=72.              ! TG1 relaxation time scale in hours
+      tauh_wg1=72.              ! WG1 relaxation time scale in hours
 
       ntrunc_p=21               ! truncation of VORT tendencies
       ntrunc_c=21               ! truncation of DIV  tendencies

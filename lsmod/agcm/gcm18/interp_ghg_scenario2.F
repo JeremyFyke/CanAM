@@ -99,6 +99,11 @@ c-----------------------------------------------------------------------
       f113_ppm=ghg_vals(6)
       f114_ppm=ghg_vals(7)
 
+#if defined co2_x0d5
+      !--- Apply instanteous 0.5XCO2.
+      co2_ppm = 0.5*co2_ppm
+#endif
+
 #if defined co2_x2
       !--- Apply instanteous 2XCO2.
       co2_ppm = 2.*co2_ppm
@@ -170,8 +175,9 @@ c-----------------------------------------------------------------------
       !--- Number of years since the start of the run
       delta_time = at_time - run_start_time
 
-      !--- One percent per year decrease in CO2
-      co2_ppm = co2_ppm*(0.99**delta_time)
+      !--- One percent per year decrease in CO2 relative to 1137 ppm 
+      !--- and then keep at 284.317 ppm once reached.
+      co2_ppm = max ( 284.317*1.e-6, 1137.*1.e-6*( 0.99**delta_time ) )
 #endif
 
       call set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm,

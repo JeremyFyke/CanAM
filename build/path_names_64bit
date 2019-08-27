@@ -1,6 +1,5 @@
 # All files in here must be compiled with 8 byte reals and integers regardless of AGCM precision
 ../lsmod/agcm/gcm18/mpi_getcpl2.F
 ../lsmod/agcm/gcm18/mpi_putggb2.F
-../external/CanCPL/strings.F90
 ../external/CanCPL/com_cpl.F90
 ../external/CanCPL/cpl_agcm.F90

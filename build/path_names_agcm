@@ -565,3 +565,4 @@
 ../lssub/model/agcm/gcm18/pam/avgtndd.f90
 ../lssub/model/agcm/gcm18/pam/vintsd.f90
 ../lssub/model/agcm/gcm18/pam/sdread.f90
+../external/CanCPL/strings.F90

@@ -55,6 +55,8 @@
 ../lsmod/agcm/gcm18/ctem_mpi_putfld.F
 ../lsmod/agcm/gcm18/mamrad_sizes.F
 ../lsmod/agcm/gcm18/physici.F
+../lsmod/agcm/gcm18/tracer_corr_defs.F
+../lsmod/agcm/gcm18/init_tracer_corr.F
 ../lssub/model/agcm/gcm18/ctem/hetresv.f
 ../lssub/model/agcm/gcm18/ctem/timeck.f
 ../lssub/model/agcm/gcm18/ctem/ctm2sec.f

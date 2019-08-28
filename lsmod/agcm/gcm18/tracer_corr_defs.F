@@ -1,4 +1,4 @@
-%deck TRACER_CORR_DEFS
+C TRACER_CORR_DEFS
       MODULE TRACER_CORR_DEFS
 
       !--- Slava Kharin  ...30 Jul 2019

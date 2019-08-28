@@ -1,3 +1,4 @@
+#include "cppdef_config.h"
 C
 
       subroutine INIT_VTAU_SCENARIO(irefyrv,irefmnv,mynode,ivtau,
@@ -35,7 +36,9 @@ c***********************************************************************
 
 c-----------------------------------------------------------------------
       !--- Read stratospheric aerosol control parmsub parameters from a namelist
+      print *, "boo"
       inquire(file='VTAU_CONFIG',exist=ok)
+      print *, "foo"
       if (ok) then
         iu=newunit(0)
         open(iu,file='VTAU_CONFIG',form='formatted')

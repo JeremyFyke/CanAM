@@ -1,4 +1,6 @@
 #include "cppdef_config.h"
+#define with_COUPLED_
+#define with_MPI_
 !!--- NEW: #define with_COUPLED_
 !!--- NEW: #define with_MPI_
 C

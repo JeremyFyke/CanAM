@@ -1,4 +1,4 @@
-%DECK INIT_TRACER_CORR
+C DECK INIT_TRACER_CORR
       subroutine INIT_TRACER_CORR(mynode)
 c***********************************************************************
 c Read parameter values from a file named PHYS_PARM

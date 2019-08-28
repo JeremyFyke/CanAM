@@ -1,4 +1,5 @@
 C
+#include "cppdef_config.h"
 #include "cppdef_sizes.h"
       MODULE MSIZES
 C=======================================================================

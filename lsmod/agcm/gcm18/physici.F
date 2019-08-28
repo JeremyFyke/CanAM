@@ -786,12 +786,9 @@ C     * Temporary space for fields passed out of the additional
 C     * radiative forcing radiation calls.
 C
       REAL, DIMENSION(ILG)     :: FSDROL_R,FSFROL_R,FSVROL_R,FSIROL_R,
-     1                            FDLROL_R,FDLCROL_R,
-     2                            PARROL_R,CSDROL_R,CSFROL_R,FSLOROL_R,
-     3                            FSAMROL_R, FLAMROL_R,
-     4                            FSOROL_R,
-     5                            FSRROL_R, FSRCROL_R,
-     6                            OLRROL_R, OLRCROL_R
+     1                            PARROL_R,CSDROL_R,CSFROL_R,
+     2                            FSAMROL_R, FLAMROL_R
+
       REAL, DIMENSION(ILG,ILEV+1) :: THROW_R,TFROW_R,WRK_R
       REAL, DIMENSION(ILG,NBS) :: FSDBROL_R, FSFBROL_R, CSDBROL_R,
      A                            CSFBROL_R, FSSBROL_R, FSSCBROL_R,
@@ -2506,11 +2503,6 @@ C
           FSFROL_R(:) = 0.0
           FSVROL_R(:) = 0.0
           FSIROL_R(:) = 0.0
-          FSRROL_R (:) = 0.0
-          FSRCROL_R(:) = 0.0
-          FDLCROL_R(:) = 0.0
-          OLRROL_R (:) = 0.0
-          OLRCROL_R(:) = 0.0
           PARROL_R(:) = 0.0
           CSDROL_R(:) = 0.0
           CSFROL_R(:) = 0.0
@@ -2524,7 +2516,6 @@ C
           HRLH2OROW_R(:,:,:) = 0.0
           HRSO2ROW_R (:,:,:) = 0.0
           HRLCO2ROW_R(:,:,:) = 0.0
-          FSLOROL_R(:) = 0.0
           FSAMROL_R(:) = 0.0
           FLAMROL_R(:) = 0.0
 
@@ -2743,12 +2734,15 @@ C If "4XCO2_GHAN" and NRF=2 the zero out AERIN
      + FSAUROL_R(1,1,NRF),FSADROL_R(1,1,NRF),FLAUROL_R(1,1,NRF),
      + FLADROL_R(1,1,NRF),FSCUROL_R(1,1,NRF),FSCDROL_R(1,1,NRF),
      + FLCUROL_R(1,1,NRF),FLCDROL_R(1,1,NRF),
-     7              FSGROL_R(1,NRF),FSDROL_R,FSFROL_R,FSVROL_R,FSIROL_R,
-     8              FDLROL_R, FLGROL_R(1,NRF), FDLCROL_R,
+     7              FSGROL_R(1,NRF),FSDROL_R,FSFROL_R,FSVROL_R,
+     +              FSIROL_R,
+     8              FDLROL_R(1,NRF), FLGROL_R(1,NRF), FDLCROL_R(1,NRF),
      9              CSBROL_R(1,NRF), CLBROL_R(1,NRF),
-     A              FSRROL_R, FSRCROL_R, OLRROL_R, OLRCROL_R,
-     B              PARROL_R, CSDROL_R, CSFROL_R, FSLOROL_R, FSAMROL_R,
-     C              FLAMROL_R, FSOROL_R,
+     A              FSRROL_R(1,NRF), FSRCROL_R(1,NRF), OLRROL_R(1,NRF),
+     +              OLRCROL_R(1,NRF),
+     B              PARROL_R, CSDROL_R, CSFROL_R, FSLOROL_R(1,NRF),
+     +              FSAMROL_R,
+     C              FLAMROL_R, FSOROL_R(1,NRF),
      D              FSDBROL_R, FSFBROL_R, CSDBROL_R, CSFBROL_R,
      E              FSSBROL_R, FSSCBROL_R, WRKAROL_R, WRKBROL_R,
      +              FSGROT_R(1,1,NRF), FSDROT_R, FSFROT_R, FSVROT_R,
@@ -2783,6 +2777,15 @@ C If "4XCO2_GHAN" and NRF=2 the zero out AERIN
      +           SOLAR_C_T, CLDWATMIN, IVERS, JLAT, KOUNT,
      +           MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
      +           ITILERAD)
+
+          DO IL=IL1,IL2
+            !--- Assign "ROL_R" variables as needed.
+            FSSFACT           = MAX((FSVROL_R(IL)+FSIROL_R(IL)), ZERO)
+            FSSROL_R(IL,NRF)  = FSSFACT
+            CSDF              = CSDROL_R(IL) + CSFROL_R(IL)
+            FSSCROL_R(IL,NRF) = MAX(CSDF, ZERO)
+          END DO  ! IL
+
         ENDDO
 
         !--- reset threadprivate common block RADCON_T with control values

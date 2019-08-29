@@ -194,7 +194,7 @@ c-----------------------------------------------------------------------
           f11_scn(1:n_f11_scn)      = ghgts_e11(1:n_f11_scn)
           f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) 
      &                              + f11_scn_offset
-#elif
+#else
           f11_scn(1:n_f11_scn)      = ghgts_f11(1:n_f11_scn)
           f11_scn_time(1:n_f11_scn) = ghgts_time(1:n_f11_scn) 
      &                              + f11_scn_offset

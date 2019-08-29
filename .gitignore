@@ -6,4 +6,11 @@
 *.mod
 *.lst
 *.a
-AGCM
+build/AGCM
+build/mc_*_ab
+build/cppdef*
+build/cpl_cppdefs
+build/Makefile.64bit
+build/Makefile.AGCM
+build/Makefile.CanDIAG
+

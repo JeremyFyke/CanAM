@@ -1,3 +1,8 @@
+!> \file
+!> \brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CLOUDS18(CCLD, CLD, RH, CLW, CIC, 
      1                    WCDW, WCDI, RADEQVW, RADEQVI, CLDCDD, ETA,
      3                    SHJ,  DZ,   QLWC, QIWC, T, H,   
@@ -43,22 +48,50 @@ C
 C
 C     * OUTPUT ARRAYS... 
 C
-      REAL   CCLD   (ILG,LAY), CLD    (ILG,LAY), RH     (ILG,LAY),
-     1       CLW    (ILG,LAY), CIC    (ILG,LAY),
-     2       WCDW   (ILG,LAY), WCDI   (ILG,LAY),
-     3       RADEQVW(ILG,LAY), RADEQVI(ILG,LAY), CLDCDD (ILG,LAY),
-     4       ETA    (ILG,LAY)
 
+      REAL CCLD   (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL CLD    (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL RH     (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL CLW    (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL CIC    (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL WCDW   (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL WCDI   (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL RADEQVW(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL RADEQVI(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL CLDCDD (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL ETA    (ILG,LAY) !< Variable description \f$[units]\f$
 
 C     * INPUT ARRAYS... 
 
-      REAL   SHJ (ILG,LAY), DZ  (ILG,LAY)
-      REAL   QLWC(ILG,LAY), QIWC(ILG,LAY)
-      REAL   T   (ILG,LAY), H   (ILG,LAY)   
-      REAL   ZCLF(ILG,LAY), ZCDN(ILG,LAY), BCYLOAD(ILG,LAY)
-      REAL   SCLF(ILG,LAY), SCDN(ILG,LAY), SLWC(ILG,LAY)
+      REAL   SHJ (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   DZ  (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   QLWC(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   QIWC(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   T   (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   H   (ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   ZCLF(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   ZCDN(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   BCYLOAD(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   SCLF(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   SCDN(ILG,LAY) !< Variable description \f$[units]\f$
+      REAL   SLWC(ILG,LAY) !< Variable description \f$[units]\f$
                                    
-      REAL   PSFC(ILG), TCV(ILG)
+      REAL   PSFC(ILG) !< Variable description \f$[units]\f$
+      REAL   TCV(ILG)  !< Variable description \f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C 
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+      
 C          
 C     * INTERNAL WORK ARRAYS... 
 C
@@ -203,3 +236,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

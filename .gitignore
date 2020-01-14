@@ -2,3 +2,5 @@
 .#*
 \#*#
 *.swp
+docs/documentation/html/*
+docs/documentation/latex/*

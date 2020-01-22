@@ -228,3 +228,4 @@
 
 #define with_MPI_
 #define with_COUPLED_
+#define use_mpi

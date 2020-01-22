@@ -1,4 +1,4 @@
-#define _PAR_IOZTYP        32 
+#define _PAR_IOZTYP        6
 #define _PAR_LEVOZ         49 
 #define _PAR_NRFP          1
 #define _PAR_NNODE_A       32
@@ -20,5 +20,5 @@
 #define _PAR_D             195 
 #define _PAR_LMTOTAL       64 
 #define _PAR_INITPOOL      -1000
-#define _PAR_LNDCVRMOD     08150
+#define _PAR_LNDCVRMOD     01850
 #define _PAR_LNDCVR_OFFSET 00000

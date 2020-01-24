@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!       
+
       SUBROUTINE CLOSUR10(Q,T,P,Z,S,TP,QS,QU,SU,MC,DU,MU,MD,QD,SD,ALPHA,        
      1                   QHAT,SHAT,DP,QSTP,ZF,QL,DSUBCLD,MB,QDB,SDB,DSR,
      2                   UG,VG,BETAU,BETAD,CAPE,TL,LCL,LEL,JT,MX,J0,
@@ -19,13 +25,64 @@ C
      +INTEGER (I-N)
 C
 C     * I/O FIELDS:
-C                                                                             
-      REAL  , DIMENSION(ILG,ILEV) :: Q,T,P,Z,S,TP,QS,QU,SU,
-     1                               MC,DU,MU,MD,QD,SD,ALPHA,            
-     2                               QHAT,SHAT,DP,QSTP,ZF,QL,UG,VG,DSR
-      REAL  , DIMENSION(ILG)      :: MB,QDB,SDB,BETAU,BETAD,CAPE,TL,                 
-     1                               DSUBCLD
-      INTEGER,DIMENSION(ILG)      :: LCL,LEL,JT,MX,J0
+C       
+
+      REAL  , DIMENSION(ILG,ILEV) :: Q !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: T !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: Z !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: S !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: P !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: TP !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: QS !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: QU !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: SU !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: MC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: DU !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: MU !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: MD !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: QD !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: SD !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: ALPHA !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: QHAT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: SHAT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: DP !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: QSTP !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: ZF !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: QL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: UG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: VG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) :: DSR !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG) :: MB !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: QDB !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: SDB !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: BETAU !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: BETAD !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: CAPE !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: TL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) :: DSUBCLD !<Variable description\f$[units]\f$
+
+      INTEGER,DIMENSION(ILG) :: LCL !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG) :: LEL !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG) :: JT !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG) :: MX !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG) :: J0 !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
 C                                                                               
 C     * INTERNAL WORK FIELDS:                                                          
 C                                                                               
@@ -231,3 +288,16 @@ C
 C                                                                             
       RETURN                                                                  
       END        
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

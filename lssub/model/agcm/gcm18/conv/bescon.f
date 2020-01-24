@@ -28,6 +28,20 @@ C
       COMMON/RLMT/N,RC,RMAX 
 C
       EXTERNAL FUN1,FUN2,FUN3,DCADRE,MMBSJ0,MMBSJ1
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C-----------------------------------------------------------------------
       RMAX=30000. 
       RC=3000.

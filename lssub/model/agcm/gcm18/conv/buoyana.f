@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE BUOYANA(Z,P,PF,T,Q,PRESSG,ILEV,ILEVM,ILG,IL1,IL2,
      1                   MSG,RRL,GRAV,CPRES,EPS1,EPS2,A,B,RGAS,RGASV,
      2                   TVFA,RGOCP,MAXI,LCL,LNB,LPBL,TL,CAPE,CAPEP,
@@ -26,6 +31,29 @@ C
 C
 C     * I/O FIELDS:
 C
+ 
+      REAL  , DIMENSION(ILG,ILEV) ::Q !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::T !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::TC !<Variable description\f$[units]\f$      
+      REAL  , DIMENSION(ILG,ILEV) ::QC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::QSTC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::Z !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::PF !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::P !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::HMN !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG) ::TL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) ::CAPE !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) ::CAPEP !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) ::PRESSG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) ::PBLT !<Variable description\f$[units]\f$
+
+      INTEGER, DIMENSION(ILG) ::LCL !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) ::LNB !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) ::MAXI !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) ::LPBL !<Variable description\f$[units]\f$
+
+
       REAL, DIMENSION(ILG,ILEV)   :: Q,T,TC,QC,QSTC,Z,PF,P,HMN
       REAL, DIMENSION(ILG)        :: TL,CAPE,CAPEP,PRESSG,PBLT
       INTEGER,DIMENSION(ILG)      :: LCL,LNB,MAXI,LPBL
@@ -40,6 +68,21 @@ C
       INTEGER,DIMENSION(ILG)      :: ISKIP,IDOC,LTM
 C
       DATA ZERO    / 0.     /
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C-----------------------------------------------------------------------
       DO 20 IL=IL1,IL2                      
          LPBL (IL)=NINT(PBLT(IL))                                
@@ -208,3 +251,16 @@ C
 C
       RETURN
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

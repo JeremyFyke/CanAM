@@ -1,0 +1,3 @@
+# All files in here must be compiled with 8 byte reals and integers regardless of AGCM precision
+../external/CanCPL/com_cpl.F90
+../external/CanCPL/cpl_agcm.F90

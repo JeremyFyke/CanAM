@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE CONTRA9 (X,XU,XD,DXDT,DUDT,DVDT,XGA,SUMDX,CLDCV,WRK,
      1                    IDEEP,DUO,EUO,EDO,MU,MD,MDO,QL,Q,T,P,PFG,DZ,
      2                    DP,PRESSG,MB,EPS0,JB,JT,MX,JD,ITRPHS,ITRCCH,
@@ -58,6 +64,22 @@ C-----------------------------------------------------------------------
 C   
 C     * OUTPUT ARRAYS.
 C
+ 
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XD !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: DUDT !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,NTRAC)       :: XSRC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,NTRAC)       :: XSNK !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG,ILEV)        :: DUDT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DVDT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: PHDROW !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG)             :: WRK !<Variable description\f$[units]\f$
+
+
       REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU,XD,DXDT
       REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX,XSRC,XSNK
       REAL  , DIMENSION(ILG,ILEV)        :: DUDT,DVDT,PHDROW
@@ -65,11 +87,57 @@ C
 C
 C     * INPUT TRACER FIELDS.
 C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC ) :: X
-      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XGA 
+      REAL  , DIMENSION(ILG,ILEV,NTRAC ) :: X !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XGA !<Variable description\f$[units]\f$
 C
 C     * OTHER INPUT FIELDS.
 C 
+
+      REAL  , DIMENSION(ILG,ILEV)        :: DUO !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: EUO !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DSR !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: EDO !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: PFG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: MDO !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: QL  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: Q   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: P   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DZ  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DP  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: CLDCV !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: MD  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: T   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: MU  !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG)             :: MB !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: EPS0 !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: PRESSG !<Variable description\f$[units]\f$
+ 
+      INTEGER,DIMENSION(ILG)             :: JB !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG)             :: JT !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG)             :: MX !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG)             :: JD !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG)             :: IDEEP !<Variable description\f$[units]\f$
+
+      INTEGER,DIMENSION(NTRAC)           :: ITRPHS !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(NTRAC)           :: ITRCCH !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
+
       REAL  , DIMENSION(ILG,ILEV)        :: DUO,EUO,DSR,EDO,PFG,MDO,QL,
      1                                      Q,P,DZ,DP,CLDCV,MD,T,MU
       REAL  , DIMENSION(ILG)             :: MB,EPS0,PRESSG
@@ -745,3 +813,16 @@ C
 C
       RETURN
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

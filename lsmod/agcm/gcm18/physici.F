@@ -18,6 +18,7 @@ C
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Jan 24/2020 - S. Kharin   - Fix array bounds in UROW and VROW as (IL1:IL2,1:ILEV)
 C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
 C                                   simulations properly through decoupled_rad_co2
@@ -1279,9 +1280,9 @@ C     * PREPARE SLICE OF SPECIFIC HUMIDITY ON PHYSICS GRID.
 C
 C SAVE AN INSTANTANEOUS SAMPLE OF FIELDS FOR DIAGNOSTICS
       TAROL(IL1:IL2,1:ILEV) = THROW(IL1:IL2,2:LEV)
-      UAROL(IL1:IL2,1:ILEV) = UROW(IL1:IL2,2:LEV)
-      VAROL(IL1:IL2,1:ILEV) = VROW(IL1:IL2,2:LEV)
       QAROL(IL1:IL2,1:ILEV) = QROW(IL1:IL2,2:LEV)
+      UAROL(IL1:IL2,1:ILEV) = UROW(IL1:IL2,1:ILEV)
+      VAROL(IL1:IL2,1:ILEV) = VROW(IL1:IL2,1:ILEV)
 
 C GEOPOTENTIAL
 

@@ -50,8 +50,10 @@ c
        call sgemm('N', 'N', nlev4 , ntot4, nlat4, alpha, f,
      1           nlev4, wlp4, nlat4, beta, s, nlev4)
       else
-       call dgemm('N', 'N', nlev4 , ntot4, nlat4, alpha, f,
-     1           nlev4, wlp, nlat4, beta, s, nlev4)
+c$$$       call dgemm('N', 'N', nlev4 , ntot4, nlat4, alpha, f,
+c$$$     1           nlev4, wlp, nlat4, beta, s, nlev4)
+       call dgemm('N', 'N', nlev*2 , ntot, nlat, alpha, f,
+     1           nlev*2, wlp, nlat, beta, s, nlev*2)
       endif
 c
       return

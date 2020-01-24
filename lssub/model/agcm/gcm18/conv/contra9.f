@@ -79,11 +79,6 @@ C
 
       REAL  , DIMENSION(ILG)             :: WRK !<Variable description\f$[units]\f$
 
-
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU,XD,DXDT
-      REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX,XSRC,XSNK
-      REAL  , DIMENSION(ILG,ILEV)        :: DUDT,DVDT,PHDROW
-      REAL  , DIMENSION(ILG)             :: WRK
 C
 C     * INPUT TRACER FIELDS.
 C
@@ -138,11 +133,6 @@ C==================================================================
 
 
 
-      REAL  , DIMENSION(ILG,ILEV)        :: DUO,EUO,DSR,EDO,PFG,MDO,QL,
-     1                                      Q,P,DZ,DP,CLDCV,MD,T,MU
-      REAL  , DIMENSION(ILG)             :: MB,EPS0,PRESSG
-      INTEGER,DIMENSION(ILG)             :: JB,JT,MX,JD,IDEEP
-      INTEGER,DIMENSION(NTRAC)           :: ITRPHS,ITRCCH
 C
 C     * INTERNAL WORK ARRAYS.
 C

@@ -67,7 +67,7 @@ C
  
       REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XD !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: DUDT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: DXDT !<Variable description\f$[units]\f$
 
       REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX !<Variable description\f$[units]\f$
       REAL  , DIMENSION(ILG,NTRAC)       :: XSRC !<Variable description\f$[units]\f$

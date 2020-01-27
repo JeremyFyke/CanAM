@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE PARPRP4(BUOY,TC,QSTC,HMNC,HMNM,QC,QM,QF,ILEV,ILEVM,
      1                   ILG,ILGG,MSG,LMAG,LCL,FCB,TDRY,ZF,TSTAR,
      2                   WC,DZ,PF,TFE,ISKIP,RRL,GRAV,CPRES,EPS1,EPS2,
@@ -35,14 +41,52 @@ C
 C     * WORK FIELDS (FIRST SET ARE PROMOTED FOR CONSISTENCY
 C     * WITH REST OF SHALLOW). 
 C
-      REAL*8,  DIMENSION(ILG,ILEV)         :: BUOY,QF,PF,QC,QSTC,TC,
-     1                                        DZ,ZF,TDRY,HMNC,WC,
-     2                                        TSTAR
-      REAL*8,  DIMENSION(ILG)              :: FCB
+      REAL*8,  DIMENSION(ILG,ILEV)         ::BUOY !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::PF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QSTC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::DZ !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::ZF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TDRY !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::WC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TSTAR!<Variable description\f$[units]\f$
+
+
+      REAL*8,  DIMENSION(ILG)              :: FCB !<Variable description\f$[units]\f$
+
       REAL*8                                  ZERO,P999999
 C
-      REAL,    DIMENSION(ILG,ILEV)         :: TFE,PG,FACT
-      REAL,    DIMENSION(ILG)              :: HMNM,QM,MB
+      REAL,    DIMENSION(ILG,ILEV)         ::TFE !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV)         ::PG !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV)         ::FACT !<Variable description\f$[units]\f$
+
+      REAL,    DIMENSION(ILG,ILEV)         ::HMNM !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV)         ::QM !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV)         ::MB !<Variable description\f$[units]\f$
+
+      INTEGER LMAG(ILG) !<Variable description\f$[units]\f$
+      INTEGER LCL(ILG) !<Variable description\f$[units]\f$
+      INTEGER ISKIP(ILG) !<Variable description\f$[units]\f$
+      INTEGER LTM(ILG) !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
       INTEGER LMAG(ILG), LCL(ILG), ISKIP(ILG), LTM(ILG)
 C
       DATA ZERO    / 0.     /
@@ -179,3 +223,17 @@ C
 C
       RETURN
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

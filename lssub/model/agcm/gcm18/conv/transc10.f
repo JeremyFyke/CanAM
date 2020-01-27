@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE TRANSC10(T,Q,X,XA,P,PF,Z,ZF,DTDT,DQDT,DXDT,MCT,ISHALL,
      1                    LALMA,MB,PRESSG,PCP,DT,RRL,A,B,EPS1,EPS2,GRAV,
      2                    RGAS,RGASV,CPRES,ILEV,ILEVM,ILG,ILGG,IL1,IL2,
@@ -245,24 +251,58 @@ C
      +INTEGER (I-N)
 C      
 C     * MULTI-LEVEL I/O FIELDS.
-C     
-      REAL   T(ILG,ILEV), Z(ILG,ILEV), DTDT(ILG,ILEV), ZF(ILG,ILEV),  
-     1      PF(ILG,ILEV), Q(ILG,ILEV), DQDT(ILG,ILEV),  P(ILG,ILEV),
-     2     MCT(ILG,ILEV), CVMC(ILG,ILEV), SO4CROW(ILG,ILEV)
-      REAL  PHSROW(ILG,ILEV), CLDSROW(ILG,ILEV)
-      REAL  SCLF  (ILG,ILEV), SCDN   (ILG,ILEV), SLWC   (ILG,ILEV),
-     1      SMCT  (ILG,ILEV)
 C
-      REAL  X(ILG,ILEV,NTRAC), DXDT(ILG,ILEV,NTRAC)
-      REAL XA(ILG,ILEV,NTRACA)
+      REAL T(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL Z(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DTDT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL ZF(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL PF(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL Q(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DQDT(ILG,ILEV)!<Variable description\f$[units]\f$
+      REAL P(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL MCT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL CVMC(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SO4CROW(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL PHSROW(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL CLDSROW(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SCLF(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SCDN(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SLWC(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SMCT(ILG,ILEV) !<Variable description\f$[units]\f$
+
+      REAL X(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XA(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
 C
 C     * SINGLE-LEVEL I/O FIELDS.
 C      
-      REAL   PRESSG(ILG),     PCP(ILG)
-      REAL CSCBROW(ILG),  BCSROW(ILG),  TCSROW(ILG)
-      REAL MB(ILG), CQFXROW(ILG), CHFXROW(ILG)
-      REAL CSCBROL(ILG)
-      INTEGER ISHALL(ILG), LALMA(ILG)
+      REAL   PRESSG(ILG) !<Variable description\f$[units]\f$
+      REAL   PCP(ILG) !<Variable description\f$[units]\f$
+      REAL   CSCBROW(ILG) !<Variable description\f$[units]\f$
+      REAL   BCSROW(ILG)!<Variable description\f$[units]\f$
+      REAL   TCSROW(ILG)!<Variable description\f$[units]\f$
+      REAL   MB(ILG)!<Variable description\f$[units]\f$
+      REAL   CQFXROW(ILG)!<Variable description\f$[units]\f$
+      REAL   CHFXROW(ILG)!<Variable description\f$[units]\f$
+      REAL   CSCBROL(ILG) !<Variable description\f$[units]\f$
+
+      INTEGER ISHALL(ILG) !<Variable description\f$[units]\f$
+      INTEGER LALMA(ILG) !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * TRACER SWITCHES TO DO PHYSICS AND/OR CHEMISTRY.
 C
@@ -722,3 +762,18 @@ C
 C
       RETURN
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+
+

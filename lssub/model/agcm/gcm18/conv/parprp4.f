@@ -63,9 +63,9 @@ C
       REAL,    DIMENSION(ILG,ILEV)         ::PG !<Variable description\f$[units]\f$
       REAL,    DIMENSION(ILG,ILEV)         ::FACT !<Variable description\f$[units]\f$
 
-      REAL,    DIMENSION(ILG,ILEV)         ::HMNM !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV)         ::QM !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV)         ::MB !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG)         ::HMNM !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG)         ::QM !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG)         ::MB !<Variable description\f$[units]\f$
 
       INTEGER LMAG(ILG) !<Variable description\f$[units]\f$
       INTEGER LCL(ILG) !<Variable description\f$[units]\f$
@@ -86,8 +86,6 @@ C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
 
-
-      INTEGER LMAG(ILG), LCL(ILG), ISKIP(ILG), LTM(ILG)
 C
       DATA ZERO    / 0.     /
       DATA P999999 /0.999999/

@@ -7,7 +7,7 @@
      1                   ZF,PF,RRL,GRAV,CPRES,EPS1,EPS2,A,B,ISKIP)
 C-----------------------------------------------------------------------
 C     * OCT 24/2006 - M.LAZARE.    NEW VERSION FOR GCM15F:
-C     *                            - IMPLICITNONE WITH NECESSARY 
+C     *                            - IMPLICIT NONE WITH NECESSARY 
 C     *                              PROMOTION TO WORK IN 32-BIT.
 C     * MAY 04/2006 - M.LAZARE/    PREVIOUS VERSION FOR GCM15E:
 C     *               K.VONSALZEN. - CALCULATION OF SATURATION VAPOUR

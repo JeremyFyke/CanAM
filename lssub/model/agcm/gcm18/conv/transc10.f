@@ -272,7 +272,7 @@ C
 
       REAL X(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
       REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XA(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
 C
 C     * SINGLE-LEVEL I/O FIELDS.
 C      

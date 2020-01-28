@@ -63,14 +63,14 @@ C
       REAL WRKXA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
       REAL SCA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
 
-      REAL WRKX(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL DXDT(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XG(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XF(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XU(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XD(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL SC(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL RU(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
+      REAL WRKX(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XG(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XF(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XD(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL SC(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL RU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
 C      
       REAL   SUMDX(ILG,NTRAC) !<Variable description\f$[units]\f$
 C     

@@ -49,9 +49,6 @@ C
       REAL*8 QCT(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL*8 WC(ILG,ILEV) !<Variable description\f$[units]\f$
 
-
-      REAL*8 DZ(ILG,ILEV),  ZG(ILG,ILEV),QCT(ILG,ILEV),  WC(ILG,ILEV)
-
       REAL WRK1(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL WRK2(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL MC(ILG,ILEV) !<Variable description\f$[units]\f$
@@ -75,13 +72,6 @@ C
       REAL QCLT(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL DSR(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL SCLF(ILG,ILEV) !<Variable description\f$[units]\f$
-C
-      REAL WRK1(ILG,ILEV),WRK2(ILG,ILEV), MC(ILG,ILEV),DSRC(ILG,ILEV),
-     1     WRK3(ILG,ILEV),DQDT(ILG,ILEV),PFO(ILG,ILEV),  DP(ILG,ILEV),
-     2     RHOA(ILG,ILEV), QFO(ILG,ILEV),DZO(ILG,ILEV),  QG(ILG,ILEV),
-     3     DTDT(ILG,ILEV), DCT(ILG,ILEV),ZFO(ILG,ILEV),  
-     4     AUTO(ILG,ILEV),DSNG(ILG,ILEV), PG(ILG,ILEV), TFE(ILG,ILEV),
-     5    DSNFO(ILG,ILEV),QLCT(ILG,ILEV),DSR(ILG,ILEV),SCLF(ILG,ILEV)
 
 
       REAL WRKX(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
@@ -91,11 +81,6 @@ C
       REAL XFO(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
       REAL SC(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
       REAL RU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-
-      REAL WRKX(ILG,ILEV,NTRAC), XC
-     1     DXDT(ILG,ILEV,NTRAC),  XG(ILG,ILEV,NTRAC),
-     2      XFO(ILG,ILEV,NTRAC),  SC(ILG,ILEV,NTRAC),
-     3       RU(ILG,ILEV,NTRAC)
 C     
 C     * SINGLE-LEVEL WORK FIELDS. 
 C      
@@ -103,13 +88,10 @@ C
       REAL ACOR(ILG) !<Variable description\f$[units]\f$
       REAL PCP(ILG) !<Variable description\f$[units]\f$
 
-      REAL   MBG(ILG),    ACOR(ILG),     PCP(ILG)
-
       REAL ACORX(ILG,NTRAC) !<Variable description\f$[units]\f$
       REAL XSRC(ILG,NTRAC) !<Variable description\f$[units]\f$
       REAL XSNK(ILG,NTRAC)!<Variable description\f$[units]\f$
 
-      REAL ACORX(ILG,NTRAC), XSRC(ILG,NTRAC), XSNK(ILG,NTRAC)
 
       INTEGER LMAG(ILG) !<Variable description\f$[units]\f$
       INTEGER LCL(ILG) !<Variable description\f$[units]\f$
@@ -128,8 +110,6 @@ C REAL BETA !< This is the adjustable factor for computing liquid cloud effectiv
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
-
-      INTEGER LMAG(ILG), LCL(ILG), LNB(ILG), ISKIP(ILG), ISHALL(ILG)
       
       INTEGER ITRPHS(NTRAC)
 C

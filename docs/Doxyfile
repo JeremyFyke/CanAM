@@ -759,7 +759,7 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 # IT SEEMS THAT .F90 files are not found and it is easier to specify here!
 
-INPUT                  = ../lssub/model/agcm/gcm18/phys ../lssub/model/agcm/gcm18/modl ../lssub/model/agcm/gcm18/conv ../lssub/model/agcm/gcm18/io
+INPUT                  = ../lssub/model/agcm/gcm18/phys ../lssub/model/agcm/gcm18/modl ../lssub/model/agcm/gcm18/conv ../lssub/model/agcm/gcm18/io ../lssub/model/agcm/gcm18/isccp_simulator
 
 
 # This tag can be used to specify the character encoding of the source files

@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
       FUNCTION BETA_FTN(z,w)
-      REAL beta_ftn,w,z
+      REAL beta_ftn
       REAL z !<Variable description\f$[units]\f$
       REAL W !<Variable description\f$[units]\f$
 CU    USES gammln

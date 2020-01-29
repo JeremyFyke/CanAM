@@ -5,6 +5,8 @@
 !
       FUNCTION BETA_FTN(z,w)
       REAL beta_ftn,w,z
+      REAL z !<Variable description\f$[units]\f$
+      REAL W !<Variable description\f$[units]\f$
 CU    USES gammln
       REAL gammln
 C==================================================================

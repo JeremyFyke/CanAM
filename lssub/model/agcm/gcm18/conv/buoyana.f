@@ -57,14 +57,6 @@ C
 C     * INTERNAL WORK FIELDS (THE FIRST SET ARE PROMOTED TO
 C     * INTEGRATE WITH THE NEW TINCLD3, IE FROM SHALLOW):
 C
-      REAL*8, DIMENSION(ILG,ILEV) :: TC8,TDRY,HMNC,QC8,QSTC8,Z8,P8
-      REAL, DIMENSION(ILG,ILEV)   :: WC,BUOY,FACT
-      REAL, DIMENSION(ILG)        :: QM,HMNM,MAXGR
-C
-      INTEGER,DIMENSION(ILG)      :: ISKIP,IDOC,LTM
-C
-      DATA ZERO    / 0.     /
-
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -78,6 +70,15 @@ C REAL BETA !< This is the adjustable factor for computing liquid cloud effectiv
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
+
+
+      REAL*8, DIMENSION(ILG,ILEV) :: TC8,TDRY,HMNC,QC8,QSTC8,Z8,P8
+      REAL, DIMENSION(ILG,ILEV)   :: WC,BUOY,FACT
+      REAL, DIMENSION(ILG)        :: QM,HMNM,MAXGR
+C
+      INTEGER,DIMENSION(ILG)      :: ISKIP,IDOC,LTM
+C
+      DATA ZERO    / 0.     /
 
 C-----------------------------------------------------------------------
       DO 20 IL=IL1,IL2                      

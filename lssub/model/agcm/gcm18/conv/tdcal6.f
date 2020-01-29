@@ -69,7 +69,7 @@ C
       REAL PG(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL TFE(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL DSNFO(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL QCLT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QLCT(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL DSR(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL SCLF(ILG,ILEV) !<Variable description\f$[units]\f$
 
@@ -96,6 +96,7 @@ C
       INTEGER LMAG(ILG) !<Variable description\f$[units]\f$
       INTEGER LCL(ILG) !<Variable description\f$[units]\f$
       INTEGER LNB(ILG) !<Variable description\f$[units]\f$
+      INTEGER ISKIP(ILG) !<Variable description\f$[units]\f$
       INTEGER ISHALL(ILG) !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS

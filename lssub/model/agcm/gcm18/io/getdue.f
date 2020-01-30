@@ -1,4 +1,9 @@
-      SUBROUTINE GETDUE(NF,SPOTPAK,ST01PAK,ST02PAK,
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+        SUBROUTINE GETDUE(NF,SPOTPAK,ST01PAK,ST02PAK,
      1                  ST03PAK,ST04PAK,ST06PAK,ST13PAK,
      2                  ST14PAK,ST15PAK,ST16PAK,ST17PAK,
      3                  IJPAK,NLON,NLAT,GG)
@@ -12,15 +17,37 @@ C
 C
 C     * INVARIANT FIELDS:
 C
-      REAL SPOTPAK(IJPAK),ST01PAL(IJPAK)
-      REAL ST02PAK(IJPAK),ST03PAK(IJPAK),ST04PAK(IJPAK)
-      REAL ST06PAK(IJPAK),ST13PAK(IJPAK),ST14PAK(IJPAK)
-      REAL ST15PAK(IJPAK),ST16PAK(IJPAK),ST17PAK(IJPAK)
+      REAL SPOTPAK(IJPAK) !<Variable description\f$[units]\f$ 
+      REAL ST01PAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST02PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST03PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST04PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST06PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST13PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST14PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST15PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST16PAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL ST17PAK(IJPAK) !<Variable description\f$[units]\f$
 
 C
 C     * WORK FIELD:
 C
-      REAL GG(1)
+      REAL GG(1) !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
 C-----------------------------------------------------------------------
 C     * GRIDS READ FROM FILE NF.
 
@@ -40,3 +67,16 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

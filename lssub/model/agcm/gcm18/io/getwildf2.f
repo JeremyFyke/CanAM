@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GETWILDF2(EBWAPAK,EBWAPAL,EOWAPAK,EOWAPAL,
      1                     ESWAPAK,ESWAPAL,
      2                     NLON,NLAT,LEVWF,INCD,IDAY,MDAY,MDAY1,
@@ -19,13 +24,29 @@ C     * SURFACE EMISSIONS/CONCENTRATIONS.
 C
 C     * MULTI-LEVEL SPECIES.
 C
-      REAL EBWAPAK(IJPAK,LEVWF), EBWAPAL(IJPAK,LEVWF)
-      REAL EOWAPAK(IJPAK,LEVWF), EOWAPAL(IJPAK,LEVWF)
-      REAL ESWAPAK(IJPAK,LEVWF), ESWAPAL(IJPAK,LEVWF)
+      REAL EBWAPAK(IJPAK,LEVWF) !<Variable description\f$[units]\f$
+      REAL EBWAPAL(IJPAK,LEVWF) !<Variable description\f$[units]\f$
+      REAL EOWAPAK(IJPAK,LEVWF) !<Variable description\f$[units]\f$
+      REAL EOWAPAL(IJPAK,LEVWF) !<Variable description\f$[units]\f$
+      REAL ESWAPAK(IJPAK,LEVWF) !<Variable description\f$[units]\f$
+      REAL ESWAPAL(IJPAK,LEVWF) !<Variable description\f$[units]\f$
+C 
+      REAL GG(*)                !<Variable description\f$[units]\f$
 C
-      REAL GG(*)
+      INTEGER LF(LEVWF)         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
-      INTEGER LF(LEVWF)
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       INTEGER LEVF(6)
       INTEGER*4 MYNODE
 C
@@ -163,3 +184,15 @@ C---------------------------------------------------------------------
  6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
      1       I5, ' WITH WEIGHTS=', 2F7.3)
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

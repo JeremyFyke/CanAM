@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GETFRC  (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
      1                    SSLDFPAK,RESSFPAK,VESSFPAK,DSLDFPAK,REDSFPAK,
      2                    VEDSFPAK,BCLDFPAK,REBCFPAK,VEBCFPAK,OCLDFPAK,
@@ -26,33 +31,68 @@ C
 C
 C     * SINGLE-LEVEL FIELDS.
 C
-      REAL BCDPFPAK(IJPAK), BCDPFPAL(IJPAK)
+      REAL BCDPFPAK(IJPAK)        !<Variable description\f$[units]\f$
+      REAL BCDPFPAL(IJPAK)        !<Variable description\f$[units]\f$
 C
 C     * MULTI-LEVEL FIELDS.
 C
-      REAL   AMLDFPAK(IJPAK,ILEV),   AMLDFPAL(IJPAK,ILEV)
-      REAL   REAMFPAK(IJPAK,ILEV),   REAMFPAL(IJPAK,ILEV)
-      REAL   VEAMFPAK(IJPAK,ILEV),   VEAMFPAL(IJPAK,ILEV)
-      REAL   FR1FPAK (IJPAK,ILEV),   FR1FPAL (IJPAK,ILEV)
-      REAL   FR2FPAK (IJPAK,ILEV),   FR2FPAL (IJPAK,ILEV)
-      REAL   SSLDFPAK(IJPAK,ILEV),   SSLDFPAL(IJPAK,ILEV)
-      REAL   RESSFPAK(IJPAK,ILEV),   RESSFPAL(IJPAK,ILEV)
-      REAL   VESSFPAK(IJPAK,ILEV),   VESSFPAL(IJPAK,ILEV)
-      REAL   DSLDFPAK(IJPAK,ILEV),   DSLDFPAL(IJPAK,ILEV)
-      REAL   REDSFPAK(IJPAK,ILEV),   REDSFPAL(IJPAK,ILEV)
-      REAL   VEDSFPAK(IJPAK,ILEV),   VEDSFPAL(IJPAK,ILEV)
-      REAL   BCLDFPAK(IJPAK,ILEV),   BCLDFPAL(IJPAK,ILEV)
-      REAL   REBCFPAK(IJPAK,ILEV),   REBCFPAL(IJPAK,ILEV)
-      REAL   VEBCFPAK(IJPAK,ILEV),   VEBCFPAL(IJPAK,ILEV)
-      REAL   OCLDFPAK(IJPAK,ILEV),   OCLDFPAL(IJPAK,ILEV)
-      REAL   REOCFPAK(IJPAK,ILEV),   REOCFPAL(IJPAK,ILEV)
-      REAL   VEOCFPAK(IJPAK,ILEV),   VEOCFPAL(IJPAK,ILEV)
-      REAL   ZCDNFPAK(IJPAK,ILEV),   ZCDNFPAL(IJPAK,ILEV)
-      REAL   BCICFPAK(IJPAK,ILEV),   BCICFPAL(IJPAK,ILEV)
+      REAL   AMLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   AMLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REAMFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REAMFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEAMFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEAMFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   FR1FPAK (IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   FR1FPAL (IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   FR2FPAK (IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   FR2FPAL (IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   SSLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   SSLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   RESSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   RESSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VESSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VESSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   DSLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   DSLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REDSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REDSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEDSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEDSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   BCLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   BCLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REBCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REBCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEBCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEBCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   OCLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   OCLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REOCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   REOCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEOCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   VEOCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   ZCDNFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   ZCDNFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   BCICFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL   BCICFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
 C
-      REAL GG(*)
+      REAL GG(*)                  !<Variable description\f$[units]\f$
 C
-      INTEGER LH(ILEV)
+      INTEGER LH(ILEV)            !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
       INTEGER*4 MYNODE
 C
       COMMON /MPINFO/ MYNODE 
@@ -556,3 +596,16 @@ C---------------------------------------------------------------------
  6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
      1       I5, ' WITH WEIGHTS=', 2F7.3)
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

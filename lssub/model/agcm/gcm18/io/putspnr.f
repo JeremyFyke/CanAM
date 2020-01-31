@@ -20,9 +20,9 @@ C
      +INTEGER (I-N)
 
       COMPLEX G(LA)                     !<Variable description\f$[units]\f$
-      COMPLEX GLL(LATOTAL)	        !<Variable description\f$[units]\f$
+      COMPLEX GLL(LATOTAL)              !<Variable description\f$[units]\f$
       COMPLEX FLL(LATOTAL)
-
+                
       INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
       INTEGER JBUF(8)                   !<Variable description\f$[units]\f$
 
@@ -36,7 +36,7 @@ C
 
       INTEGER*4 SZ, MASTER, IERR
 
-      LOGICAL OK                        !<Variable descriIIption\f$[units]\f$
+      LOGICAL OK                        !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -50,6 +50,7 @@ C REAL BETA !< This is the adjustable factor for computing liquid cloud effectiv
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
+
 
 C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
 C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.

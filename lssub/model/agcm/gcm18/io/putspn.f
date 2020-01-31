@@ -67,7 +67,8 @@ C
      1                   GLL,    SZ,            MY_CMPLX_TYPE,
      2                   MASTER, AGCM_COMMWRLD, IERR)
   
-        IF(MYNODE.EQ.0) THEN
+      
+  IF(MYNODE.EQ.0) THEN
 
           IBUF(1:8)=JBUF(1:8)
           IBUF(5)  =LATOTAL

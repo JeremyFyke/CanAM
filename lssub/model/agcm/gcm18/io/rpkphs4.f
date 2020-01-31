@@ -52,7 +52,7 @@ C
      +INTEGER (I-N) 
   
       INTEGER IBUF(8)           !<Variable description\f$[units]\f$
-      INTEGER KBUF(8)           !<Variable description\f$[units]\f$
+      INTEGER KBUF(8)         
       INTEGER LH(NLEV)          !<Variable description\f$[units]\f$
       REAL G ( LON*ILAT+1, NLEV)!<Variable description\f$[units]\f$
       REAL GG( (LON+1)*NLAT)    !<Variable description\f$[units]\f$

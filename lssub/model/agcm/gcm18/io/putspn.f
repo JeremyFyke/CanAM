@@ -1,4 +1,4 @@
-﻿!>\file
+!>\file
 !>\brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
@@ -23,7 +23,6 @@ C
 
       INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
       INTEGER JBUF(8)                   !<Variable description\f$[units]\f$
-
   
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE 
@@ -50,6 +49,7 @@ C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
 
+
 C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
 C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
 C
@@ -67,8 +67,7 @@ C
      1                   GLL,    SZ,            MY_CMPLX_TYPE,
      2                   MASTER, AGCM_COMMWRLD, IERR)
   
-      
-  IF(MYNODE.EQ.0) THEN
+        IF(MYNODE.EQ.0) THEN
 
           IBUF(1:8)=JBUF(1:8)
           IBUF(5)  =LATOTAL

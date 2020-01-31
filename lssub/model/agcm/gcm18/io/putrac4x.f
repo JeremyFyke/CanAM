@@ -30,7 +30,7 @@ C
 
 C
       LOGICAL LSTR 		!<Variable descriIIption\f$[units]\f$
-	LOGICAL OK
+      LOGICAL OK
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

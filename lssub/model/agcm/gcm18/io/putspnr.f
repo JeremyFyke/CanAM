@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE PUTSPNR(NF,G,LA,
      1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                  JBUF,MAXJ,IPIOSW,OK)
@@ -14,11 +19,12 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      COMPLEX G(LA)
-      COMPLEX GLL(LATOTAL),FLL(LATOTAL)
+      COMPLEX G(LA)                     !<Variable description\f$[units]\f$
+      COMPLEX GLL(LATOTAL)	        !<Variable description\f$[units]\f$
+      COMPLEX FLL(LATOTAL)
 
-      INTEGER LSRTOTAL(2,LMTOTAL+1)
-      INTEGER JBUF(8)
+      INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
+      INTEGER JBUF(8)                   !<Variable description\f$[units]\f$
 
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE
@@ -30,7 +36,20 @@ C
 
       INTEGER*4 SZ, MASTER, IERR
 
-      LOGICAL OK
+      LOGICAL OK                        !<Variable descriIIption\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
 C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
@@ -70,3 +89,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

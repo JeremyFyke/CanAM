@@ -17,19 +17,19 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      INTEGER LSRTOTAL(2,LMTOTAL+1) !<Variable descriIIption\f$[units]\f$
-      INTEGER LH(ILEV)		    !<Variable descriIIption\f$[units]\f$
+      INTEGER LSRTOTAL(2,LMTOTAL+1) !<Variable description\f$[units]\f$
+      INTEGER LH(ILEV)		    !<Variable description\f$[units]\f$
       INTEGER IBUF(8)    	   
 C 
-      COMPLEX TRAC(LA,ILEV,NTRSPEC) !<Variable descriIIption\f$[units]\f$
-      INTEGER ITRNAM(NTRAC)	    !<Variable descriIIption\f$[units]\f$
-      INTEGER INDXA(NTRSPEC)        !<Variable descriIIption\f$[units]\f$
+      COMPLEX TRAC(LA,ILEV,NTRSPEC) !<Variable description\f$[units]\f$
+      INTEGER ITRNAM(NTRAC)	    !<Variable description\f$[units]\f$
+      INTEGER INDXA(NTRSPEC)        !<Variable description\f$[units]\f$
 C
-      COMPLEX GLL(LATOTAL)          !<Variable descriIIption\f$[units]\f$
+      COMPLEX GLL(LATOTAL)          !<Variable description\f$[units]\f$
 
 
 C
-      LOGICAL LSTR 		!<Variable descriIIption\f$[units]\f$
+      LOGICAL LSTR 		!<Variable description\f$[units]\f$
       LOGICAL OK
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS

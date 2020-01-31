@@ -17,15 +17,15 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N) 
 C 
-      REAL TRACNAP(IJPAK,ILEV,NTRACN) !<Variable descriIIption\f$[units]\f$
-      REAL GLL(*)                     !<Variable descriIIption\f$[units]\f$
-      REAL WRKS(1)                    !<Variable descriIIption\f$[units]\f$
-      INTEGER LH(ILEV)                !<Variable descriIIption\f$[units]\f$  
-      INTEGER ITRNAM(NTRAC)           !<Variable descriIIption\f$[units]\f$  
-      INTEGER ITRLVS(NTRAC)           !<Variable descriIIption\f$[units]\f$  
-      INTEGER ITRLVF(NTRAC)           !<Variable descriIIption\f$[units]\f$
-      INTEGER INDXNA(NTRACN)          !<Variable descriIIption\f$[units]\f$
-      LOGICAL LSTR                    !<Variable descriIIption\f$[units]\f$
+      REAL TRACNAP(IJPAK,ILEV,NTRACN) !<Variable description\f$[units]\f$
+      REAL GLL(*)                     !<Variable description\f$[units]\f$
+      REAL WRKS(1)                    !<Variable description\f$[units]\f$
+      INTEGER LH(ILEV)                !<Variable description\f$[units]\f$  
+      INTEGER ITRNAM(NTRAC)           !<Variable description\f$[units]\f$  
+      INTEGER ITRLVS(NTRAC)           !<Variable description\f$[units]\f$  
+      INTEGER ITRLVF(NTRAC)           !<Variable description\f$[units]\f$
+      INTEGER INDXNA(NTRACN)          !<Variable description\f$[units]\f$
+      LOGICAL LSTR                    !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

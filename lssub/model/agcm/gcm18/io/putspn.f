@@ -18,11 +18,11 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      COMPLEX G(LA)                     !<Variable descriIIption\f$[units]\f$
-      COMPLEX GLL(LATOTAL)              !<Variable descriIIption\f$[units]\f$
+      COMPLEX G(LA)                     !<Variable description\f$[units]\f$
+      COMPLEX GLL(LATOTAL)              !<Variable description\f$[units]\f$
 
-      INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable descriIIption\f$[units]\f$
-      INTEGER JBUF(8)                   !<Variable descriIIption\f$[units]\f$
+      INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
+      INTEGER JBUF(8)                   !<Variable description\f$[units]\f$
 
   
       INTEGER*4 MYNODE
@@ -35,7 +35,7 @@ C
 
       INTEGER*4 SZ, MASTER, IERR
 
-      LOGICAL OK                        !<Variable descriIIption\f$[units]\f$
+      LOGICAL OK                        !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

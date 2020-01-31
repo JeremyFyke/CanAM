@@ -36,11 +36,11 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
       COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
      1                 MY_INT_TYPE
 
-      REAL GGPAK(ILAT*(ILG1-1))         !<Variable descriIIption\f$[units]\f$
-      REAL WRKS(1)                      !<Variable descriIIption\f$[units]\f$
+      REAL GGPAK(ILAT*(ILG1-1))         !<Variable description\f$[units]\f$
+      REAL WRKS(1)                      !<Variable description\f$[units]\f$
       COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 
-      REAL, TARGET  :: GLL(ILG1*ILAT)   !<Variable descriIIption\f$[units]\f$
+      REAL, TARGET  :: GLL(ILG1*ILAT)   !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

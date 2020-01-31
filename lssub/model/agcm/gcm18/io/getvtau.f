@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       subroutine getvtau(vtaupak,vtaupal,nlon1,nlat,
      &                   irefyr,irefmn,iday,kount,ijpak,nuvt,gg)
 C

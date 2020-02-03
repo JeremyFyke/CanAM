@@ -1,9 +1,9 @@
-﻿!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!	
-	 SUBROUTINE PUTRAC4X(NF,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
+!
+      SUBROUTINE PUTRAC4X(NF,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
      1                    LSRTOTAL,LATOTAL,LMTOTAL,GLL,
      2                    ITRAC,NTRSPEC,NTRAC,ITRNAM,INDXA)
 
@@ -17,33 +17,20 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      INTEGER LSRTOTAL(2,LMTOTAL+1) !<Variable description\f$[units]\f$
-      INTEGER LH(ILEV)		    !<Variable description\f$[units]\f$
-      INTEGER IBUF(8)    	   
+      INTEGER LSRTOTAL(2,LMTOTAL+1)  !< Variable description \f$[units]\f$
+      INTEGER LH(ILEV)               !< Variable description \f$[units]\f$
+      INTEGER IBUF(8)                !< Variable description \f$[units]\f$
 C 
-      COMPLEX TRAC(LA,ILEV,NTRSPEC) !<Variable description\f$[units]\f$
-      INTEGER ITRNAM(NTRAC)	    !<Variable description\f$[units]\f$
-      INTEGER INDXA(NTRSPEC)        !<Variable description\f$[units]\f$
+      COMPLEX TRAC(LA,ILEV,NTRSPEC)  !< Variable description \f$[units]\f$
+      INTEGER ITRNAM(NTRAC)          !< Variable description \f$[units]\f$
+      INTEGER INDXA(NTRSPEC)         !< Variable description \f$[units]\f$
 C
-      COMPLEX GLL(LATOTAL)          !<Variable description\f$[units]\f$
-
-
+      COMPLEX GLL(LATOTAL)           !< Variable description \f$[units]\f$
 C
-      LOGICAL LSTR 		!<Variable description\f$[units]\f$
+      LOGICAL LSTR                   !< Variable description \f$[units]\f$
+
       LOGICAL OK
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+
       COMMON /IPARIO/  IPIO
       COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
 C-------------------------------------------------------------------------
@@ -77,7 +64,7 @@ C
 C-----------------------------------------------------------------------
  6026 FORMAT(' ',60X,A4,1X,I10,2X,A4,5I6)
       RETURN
-      END 
+      END
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -89,4 +76,4 @@ C-----------------------------------------------------------------------
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}
+!! \f} 

@@ -1,4 +1,9 @@
-      SUBROUTINE LAKEZ (ISTEP,  CTLSTP, CTSSTP, WTSSTP,
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!              
+        SUBROUTINE LAKEZ (ISTEP,  CTLSTP, CTSSTP, WTSSTP,
      +                  FSGL,   FLGL,   HFSL,   HEVL,   HMFL,   HTCL,
      +                  T0,     TLAK,   LKICEH, NLAK,
      +                  FSGS,   FLGS,   HFSS,   HEVS,   HMFN,   HTCS,
@@ -17,23 +22,61 @@ C
 C
 C     * INTEGER CONSTANTS.
 C
-      INTEGER ISTEP,IL1,IL2,ILG,N,I,J
+      INTEGER ISTEP     !<Variable description\f$[units]\f$
+      INTEGER IL1       !<Variable description\f$[units]\f$
+      INTEGER IL2       !<Variable description\f$[units]\f$
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER N         !<Variable description\f$[units]\f$
+      INTEGER I         !<Variable description\f$[units]\f$
+      INTEGER J         !<Variable description\f$[units]\f$
 C
 C     * DIAGNOSTIC ARRAYS.
 C
-      REAL CTLSTP(ILG), CTSSTP(ILG), WTSSTP(ILG) 
+      REAL CTLSTP(ILG)  !<Variable description\f$[units]\f$
+      REAL CTSSTP(ILG)  !<Variable description\f$[units]\f$
+      REAL WTSSTP(ILG)  !<Variable description\f$[units]\f$
 C
       REAL Z,ZTOP,ZBOT,HCAP,HCAP0,QSUML,QSUMS,WSUMS
 C
 C     * LAKE INPUT ARRAYS.                                       
 C                                                                
       INTEGER NLAKMAX                                            
-      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK                        
-      INTEGER,DIMENSION(ILG) :: NLAK                             
-      REAL,DIMENSION(ILG) :: FSGL,FLGL,HFSL,HEVL,HMFL,HTCL,
-     1                       LKICEH,T0,
-     2                       FSGS,FLGS,HFSS,HEVS,HMFN,HTCS,
-     3                       PCPN,QFN,ROFN,SNO,TSNOW,WSNOW
+      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK       !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG) :: NLAK            !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FSGL               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FLGL               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HFSL               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HEVL               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HMFL               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HTCL               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LKICEH             !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: T0                 !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FSGS               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FLGS               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HFSS               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HEVS               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HMFN               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HTCS               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: PCPN               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QFN                !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ROFN               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SNO                !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TSNOW              !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: WSNOW              !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C    * CLASS COMMON BLOCK PARAMETERS
 C
@@ -165,3 +208,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

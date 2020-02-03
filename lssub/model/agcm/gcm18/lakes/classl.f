@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CLASSL (HLAK, LLAK, BLAK, NLAK, TLAK,   
      1                   T0, HDPTH, LKICEH, SNICEH, ROFICEH, TSED,
      2                   EXPW, DTEMP, TKE, DELU, GRED, RHOMIX,   
@@ -78,36 +83,144 @@ C
 C ----* LAKE MODEL VARIABLES *----------------------------------------
 C
       INTEGER NLAKMAX
-      INTEGER,DIMENSION(ILG) :: NLAK
-      REAL,DIMENSION(ILG) :: HLAK, LLAK, BLAK, T0, HDPTH, LKICEH,
-     1     SNICEH, ROFICEH, EXPW, DTEMP, TKE, DELU, GRED, RHOMIX, TSED
-      REAL,DIMENSION(ILG) :: SNO, RHOSNO, TSNOW, ALBSNO, WSNOW
-      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK, QFLX, FFLX
+      INTEGER,DIMENSION(ILG) :: NLAK            !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HLAK               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LLAK               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: BLAK               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: T0                 !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HDPTH              !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LKICEH             !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SNICEH             !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ROFICEH            !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: EXPW               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DTEMP              !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TKE                !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DELU               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: GRED               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RHOMIX             !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TSED               !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SNO                !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RHOSNO             !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TSNOW              !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALBSNO             !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: WSNOW              !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG,NLAKMAX) :: QFLX       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG,NLAKMAX) :: FFLX       !<Variable description\f$[units]\f$
 C
 C ----* INTEGER CONSTANTS *-------------------------------------------
 C
-      INTEGER ISNOW,ISLFD,IZREF,ITG,ILG,IL1,IL2,JL,IALS,NBS,ISNOALB,IGL 
-      INTEGER IRSTRT,NCOUNT
+      INTEGER ISNOW             !<Variable description\f$[units]\f$                             
+      INTEGER ISLFD             !<Variable description\f$[units]\f$
+      INTEGER IZREF             !<Variable description\f$[units]\f$
+      INTEGER ITG               !<Variable description\f$[units]\f$
+      INTEGER ILG               !<Variable description\f$[units]\f$
+      INTEGER IL1               !<Variable description\f$[units]\f$
+      INTEGER IL2               !<Variable description\f$[units]\f$
+      INTEGER JL                !<Variable description\f$[units]\f$
+      INTEGER IALS              !<Variable description\f$[units]\f$
+      INTEGER NBS               !<Variable description\f$[units]\f$
+      INTEGER ISNOALB           !<Variable description\f$[units]\f$
+      INTEGER IGL               !<Variable description\f$[units]\f$
+      INTEGER IRSTRT            !<Variable description\f$[units]\f$
+      INTEGER NCOUNT            !<Variable description\f$[units]\f$
 C
 C ----* INPUT FIELDS *------------------------------------------------
+C       
+      REAL,DIMENSION(ILG) :: QSWINV     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QSWINI     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QLWIN      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: UWIND      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: VWIND      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TA         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QA         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RHOAIR     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: PADRY      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: PRES       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CSZ        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ZREFM      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ZREFH,     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ZDIAGM     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ZDIAGH     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: R          !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TR         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: S          !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TS         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RHOSNI     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RADJ       !<Variable description\f$[units]\f$
 C
-      REAL,DIMENSION(ILG) :: QSWINV, QSWINI, QLWIN, UWIND, VWIND, TA, 
-     1                       QA, RHOAIR, PADRY, PRES, CSZ, ZREFM, ZREFH,
-     2                       ZDIAGM, ZDIAGH, R, TR, S, TS, RHOSNI, RADJ
+      REAL   ASVDAT(ILG)                !<Variable description\f$[units]\f$
+      REAL   ASIDAT(ILG)                !<Variable description\f$[units]\f$
+      REAL   REFSN (ILG)                !<Variable description\f$[units]\f$
+      REAL   BCSN  (ILG)                !<Variable description\f$[units]\f$
 C
-      REAL   ASVDAT(ILG),  ASIDAT(ILG),  REFSN (ILG),  BCSN  (ILG)     
-C
-      REAL   FSDB(ILG,NBS), FSFB(ILG,NBS), FSSB(ILG,NBS)
+      REAL   FSDB(ILG,NBS)              !<Variable description\f$[units]\f$
+      REAL   FSFB(ILG,NBS)              !<Variable description\f$[units]\f$
+      REAL   FSSB(ILG,NBS)              !<Variable description\f$[units]\f$
 C
 C ----* DIAGNOSTIC OUTPUT FIELDS *-------------------------------------
 C
-      REAL,DIMENSION(ILG) :: FSGL, FLGL, HFSL, HEVL, HMFL, HTCL, DRAGL,
-     1                       FSGS, FLGS, HFSS, HEVS, HMFN, HTCS, DRAGS,
-     2                       PCPL, QFL, PCPN, QFN, ROFN,
-     3                       CDH, CDM, QSENS, TFLUX, QEVAP, EVAP, QFLUX,
-     4                       EVPPOT, EVAPB, GT, QSURF, DRAG, TCSNOW,
-     5                       GSNOW, ST, SU, SV, SQ, SH, QLWAVG, 
-     6                       ALVS, ALIR, ILMO, HBL, UE, FTEMP, FVAP, OSW 
+      REAL,DIMENSION(ILG) :: FSGL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FLGL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HFSL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HEVL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HMFL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HTCL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DRAGL      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FSGS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FLGS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HFSS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HEVS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HMFN       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HTCS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DRAGS      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: PCPL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QFL        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: PCPN       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QFN        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ROFN       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CDH        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CDM        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QSENS      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TFLUX      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QEVAP      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: EVAP       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QFLUX      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: EVPPOT     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: EVAPB      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: GT         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QSURF      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DRAG       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TCSNOW     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: GSNOW      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ST         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SU         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SV         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SQ         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: SH         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QLWAVG     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALVS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALIR       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ILMO       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HBL        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: UE         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FTEMP      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FVAP       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: OSW        !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C ----* INTERNAL ARRAYS *----------------------------------------------
 C
@@ -1015,3 +1128,15 @@ C
 C                                                                       
       RETURN   
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

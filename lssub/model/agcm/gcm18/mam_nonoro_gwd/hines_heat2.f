@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE HINES_HEAT2 (HEAT,DIFFCO,ALT,M_ALPHA,SPECFAC,
      1                       DRAGIL,BVFREQ,DENSITY,DENSB,
      2                       SIGMA_T,SIGMA_ALPHA,VISC_MOL,
@@ -61,15 +66,49 @@ C     * NLEVS       = number of vertical levels.
 C     * NAZMTH      = azimuthal array dimension (NAZMTH >= NAZ).
 C
       IMPLICIT NONE
-      INTEGER  NAZ, IL1, IL2, LEVBOT, LEVTOP, NLONS, NLEVS, NAZMTH
-cccc      LOGICAL  DRAGIL(NLONS,NLEVS)
-      INTEGER  DRAGIL(NLONS,NLEVS)
-      REAL    KSTAR, SLOPE, F1, F2, F3, F5, F6, ZERO
-      REAL    HEAT(NLONS,NLEVS), DIFFCO(NLONS,NLEVS), ALT(NLONS,NLEVS)
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH), SPECFAC(NLONS,NAZMTH)
-      REAL    BVFREQ(NLONS,NLEVS), DENSITY(NLONS,NLEVS),  DENSB(NLONS) 
-      REAL    SIGMA_T(NLONS,NLEVS), VISC_MOL(NLONS,NLEVS)
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)
+      INTEGER  NAZ                              !<Variable description\f$[units]\f$
+      INTEGER  IL1                              !<Variable description\f$[units]\f$
+      INTEGER  IL2                              !<Variable description\f$[units]\f$
+      INTEGER  LEVBOT                           !<Variable description\f$[units]\f$
+      INTEGER  LEVTOP                           !<Variable description\f$[units]\f$
+      INTEGER  NLONS                            !<Variable description\f$[units]\f$
+      INTEGER  NLEVS                            !<Variable description\f$[units]\f$
+      INTEGER  NAZMTH                           !<Variable description\f$[units]\f$
+cccc      LOGICAL  DRAGIL(NLONS,NLEVS)  
+      INTEGER  DRAGIL(NLONS,NLEVS)              !<Variable description\f$[units]\f$
+      REAL    KSTAR                             !<Variable description\f$[units]\f$
+      REAL    SLOPE                             !<Variable description\f$[units]\f$
+      REAL    F1                                !<Variable description\f$[units]\f$
+      REAL    F2                                !<Variable description\f$[units]\f$
+      REAL    F3                                !<Variable description\f$[units]\f$
+      REAL    F5                                !<Variable description\f$[units]\f$
+      REAL    F6                                !<Variable description\f$[units]\f$
+      REAL    ZERO                              !<Variable description\f$[units]\f$
+      REAL    HEAT(NLONS,NLEVS)                 !<Variable description\f$[units]\f$
+      REAL    DIFFCO(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    ALT(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)       !<Variable description\f$[units]\f$
+      REAL    SPECFAC(NLONS,NAZMTH)             !<Variable description\f$[units]\f$
+      REAL    BVFREQ(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    DENSITY(NLONS,NLEVS)              !<Variable description\f$[units]\f$
+      REAL    DENSB(NLONS)                      !<Variable description\f$[units]\f$
+      REAL    SIGMA_T(NLONS,NLEVS)              !<Variable description\f$[units]\f$
+      REAL    VISC_MOL(NLONS,NLEVS)             !<Variable description\f$[units]\f$
+      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)   !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C Internal variables.
 C -------------------
@@ -181,3 +220,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

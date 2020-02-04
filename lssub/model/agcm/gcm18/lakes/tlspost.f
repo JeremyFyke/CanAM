@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE TLSPOST(GSNOW,TSNOW,WSNOW,RHOSNO,QMELTS,GZERO,TSNBOT,
      1                  HTCS,HMFN,QFN,EVAPS,RPCN,TRPCN,SPCN,TSPCN,
      2                  GCONSTS,GCOEFFS,T0,ZSNOW,TCSNOW,HCPSNO,QTRANS,
@@ -16,25 +21,64 @@ C
 C                                                                                 
 C     * INTEGER CONSTANTS.
 C
-      INTEGER ILG,IL1,IL2,JL,I,J
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER IL1       !<Variable description\f$[units]\f$
+      INTEGER IL2       !<Variable description\f$[units]\f$
+      INTEGER JL        !<Variable description\f$[units]\f$
+      INTEGER I         !<Variable description\f$[units]\f$
+      INTEGER J         !<Variable description\f$[units]\f$
 C
 C     * OUTPUT ARRAYS.
 C
-      REAL GZERO (ILG),    TSNBOT(ILG),
-     1     RPCN  (ILG),    TRPCN (ILG),    SPCN  (ILG),    TSPCN (ILG)
+      REAL GZERO (ILG)  !<Variable description\f$[units]\f$
+      REAL TSNBOT(ILG)  !<Variable description\f$[units]\f$
+      REAL RPCN  (ILG)  !<Variable description\f$[units]\f$
+      REAL TRPCN (ILG)  !<Variable description\f$[units]\f$
+      REAL SPCN  (ILG)  !<Variable description\f$[units]\f$
+      REAL TSPCN (ILG)  !<Variable description\f$[units]\f$
 C
 C     * INPUT/OUTPUT ARRAYS.
 C
-      REAL GSNOW (ILG),    TSNOW (ILG),    WSNOW (ILG),    RHOSNO(ILG),
-     1     QMELTS(ILG),    HTCS  (ILG),    HMFN  (ILG),    QFN   (ILG),
-     2     EVAPS (ILG)
+      REAL GSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL TSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL WSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL RHOSNO(ILG)  !<Variable description\f$[units]\f$
+      REAL QMELTS(ILG)  !<Variable description\f$[units]\f$
+      REAL HTCS  (ILG)  !<Variable description\f$[units]\f$
+      REAL HMFN  (ILG)  !<Variable description\f$[units]\f$
+      REAL QFN   (ILG)  !<Variable description\f$[units]\f$
+      REAL EVAPS (ILG)  !<Variable description\f$[units]\f$
 C
 C     * INPUT ARRAYS.
 C
-      REAL T0    (ILG),    ZSNOW (ILG),    TCSNOW (ILG),   HCPSNO(ILG), 
-     1     QTRANS(ILG),    GCONSTS(ILG),   GCOEFFS(ILG),   
-     2     RPCP  (ILG),    TRPCP  (ILG),   SPCP   (ILG),   TSPCP (ILG),
-     3     TZEROS(ILG),    RHOSNI (ILG),   FLS    (ILG)
+      REAL T0    (ILG)  !<Variable description\f$[units]\f$
+      REAL ZSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL TCSNOW(ILG)  !<Variable description\f$[units]\f$
+      REAL HCPSNO(ILG)  !<Variable description\f$[units]\f$
+      REAL QTRANS(ILG)  !<Variable description\f$[units]\f$
+      REAL GCONSTS(ILG) !<Variable description\f$[units]\f$
+      REAL GCOEFFS(ILG) !<Variable description\f$[units]\f$
+      REAL RPCP  (ILG)  !<Variable description\f$[units]\f$
+      REAL TRPCP  (ILG) !<Variable description\f$[units]\f$
+      REAL SPCP   (ILG) !<Variable description\f$[units]\f$
+      REAL TSPCP (ILG)  !<Variable description\f$[units]\f$
+      REAL TZEROS(ILG)  !<Variable description\f$[units]\f$
+      REAL RHOSNI (ILG) !<Variable description\f$[units]\f$
+      REAL FLS    (ILG) !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
       REAL DELSKIN
 C
@@ -153,3 +197,15 @@ C
 C
       RETURN                    
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

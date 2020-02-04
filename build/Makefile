@@ -2,7 +2,7 @@
 MKMFDIR := ../../CCCma_tools/mkmf/
 MKMF := $(MKMFDIR)/bin/mkmf -v
 JOBS := 16
-MKMF_TEMPLATE := mkmf.xc40.32bit.ifort 
+MKMF_TEMPLATE := mkmf.32bit.ifort 
 AGCM_EXE := AGCM
 
 .DEFAULT_GOAL := AGCM

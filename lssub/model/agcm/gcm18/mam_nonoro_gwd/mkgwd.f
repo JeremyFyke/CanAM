@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE MKGWD(U,PF,PH,TF,TH,BVFR,DP,GWKH,RG,
      1           AX,AXX,USQ,SIGMA,ZKZR,OMEG,ALPHA,BETA,
      2           RMS,ILEV,NHAR,LEVGWS,LUPP,ILG,IL1,IL2,
@@ -36,17 +41,46 @@ C//////////////////////////////////////////////////////////////////////
 
 C      PARAMETER(NHAR=15, VPZERO=0.0)
       PARAMETER(VPZERO=0.0)
-      REAL     U(ILG,ILEV), PF(ILG,ILEV),   PH(ILG,ILEV)
-      REAL    TF(ILG,ILEV), TH(ILG,ILEV), BVFR(ILG,ILEV)
-      REAL    AX(ILG,ILEV),AXX(ILG,ILEV),   DP(ILG,ILEV)
-      REAL   RMS(ILG,ILEV)
+      REAL     U(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL    PF(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL    PH(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL    TF(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL    TH(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL  BVFR(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL    AX(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL   AXX(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL    DP(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL   RMS(ILG,ILEV)      !<Variable description\f$[units]\f$
 
-      REAL    USQ(ILG,NHAR,ILEV), ZKZR(ILG,NHAR,ILEV) 
-      REAL   OMEG(ILG,NHAR,ILEV), BETA(ILG,NHAR,ILEV)
-      REAL   SIGMA(ILG,NHAR), ALPHA(ILG,NHAR)
+      REAL    USQ(ILG,NHAR,ILEV)!<Variable description\f$[units]\f$
+      REAL   ZKZR(ILG,NHAR,ILEV) !<Variable description\f$[units]\f$
+      REAL   OMEG(ILG,NHAR,ILEV)!<Variable description\f$[units]\f$
+      REAL   BETA(ILG,NHAR,ILEV)!<Variable description\f$[units]\f$
+      REAL   SIGMA(ILG,NHAR)    !<Variable description\f$[units]\f$
+      REAL   ALPHA(ILG,NHAR)    !<Variable description\f$[units]\f$
+     
+      REAL   V2(ilg,NHAR)       !<Variable description\f$[units]\f$
+      REAL DRAG(ilg,NHAR)       !<Variable description\f$[units]\f$
+      REAL     GWKHU(ilg)       !<Variable description\f$[units]\f$
+      REAL       VV2(ilg)       !<Variable description\f$[units]\f$
+      REAL        XX(ilg)       !<Variable description\f$[units]\f$
+      REAL        DZ(ilg)       !<Variable description\f$[units]\f$
+      REAL      BVKH(ilg)       !<Variable description\f$[units]\f$
+      REAL        VV(ilg)       !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
-      REAL   V2(ilg,NHAR), DRAG(ilg,NHAR), GWKHU(ilg), VV2(ilg)
-      REAL   XX(ilg), DZ(ilg), BVKH(ilg), VV(ilg)
 
       SQRT2 =1.4142136
       SQRTP =1.7724539
@@ -165,3 +199,15 @@ c
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

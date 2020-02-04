@@ -139,7 +139,7 @@ C
       REAL,DIMENSION(ILG) :: PRES       !<Variable description\f$[units]\f$
       REAL,DIMENSION(ILG) :: CSZ        !<Variable description\f$[units]\f$
       REAL,DIMENSION(ILG) :: ZREFM      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ZREFH,     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ZREFH     !<Variable description\f$[units]\f$
       REAL,DIMENSION(ILG) :: ZDIAGM     !<Variable description\f$[units]\f$
       REAL,DIMENSION(ILG) :: ZDIAGH     !<Variable description\f$[units]\f$
       REAL,DIMENSION(ILG) :: R          !<Variable description\f$[units]\f$

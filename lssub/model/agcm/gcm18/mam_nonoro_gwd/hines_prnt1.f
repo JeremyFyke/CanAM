@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE HINES_PRNT1 (FLUX_U,FLUX_V,DRAG_U,DRAG_V,VEL_U,VEL_V,
      1                        ALT,SIGMA_T,SIGMA_ALPHA,M_ALPHA,
      2                        IU_PRINT,IV_PRINT,NMESSG,
@@ -29,15 +34,41 @@ C     * ILPRT2   = last longitudinal index to print.
 C     * LEVPRT1  = first altitude level to print.
 C     * LEVPRT2  = last altitude level to print.
 C
-      INTEGER  NAZ, ILPRT1, ILPRT2, LEVPRT1, LEVPRT2
-      INTEGER  NLONS, NLEVS, NAZMTH
-      INTEGER  IU_PRINT, IV_PRINT, NMESSG
-      REAL    FLUX_U(NLONS,NLEVS), FLUX_V(NLONS,NLEVS)
-      REAL    DRAG_U(NLONS,NLEVS), DRAG_V(NLONS,NLEVS)
-      REAL    VEL_U(NLONS,NLEVS), VEL_V(NLONS,NLEVS)
-      REAL    ALT(NLONS,NLEVS), SIGMA_T(NLONS,NLEVS)
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)
+      INTEGER  NAZ                              !<Variable description\f$[units]\f$
+      INTEGER  ILPRT1                           !<Variable description\f$[units]\f$
+      INTEGER  ILPRT2                           !<Variable description\f$[units]\f$
+      INTEGER  LEVPRT1                          !<Variable description\f$[units]\f$
+      INTEGER  LEVPRT2                          !<Variable description\f$[units]\f$
+      INTEGER  NLONS                            !<Variable description\f$[units]\f$
+      INTEGER  NLEVS                            !<Variable description\f$[units]\f$
+      INTEGER  NAZMTH                           !<Variable description\f$[units]\f$
+      INTEGER  IU_PRINT                         !<Variable description\f$[units]\f$
+      INTEGER  IV_PRINT                         !<Variable description\f$[units]\f$
+      INTEGER  NMESSG                           !<Variable description\f$[units]\f$!
+      REAL    FLUX_U(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    FLUX_V(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    DRAG_U(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    DRAG_V(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    VEL_U(NLONS,NLEVS)                !<Variable description\f$[units]\f$
+      REAL    VEL_V(NLONS,NLEVS)                !<Variable description\f$[units]\f$
+      REAL    ALT(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL    SIGMA_T(NLONS,NLEVS)              !<Variable description\f$[units]\f$
+      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)   !<Variable description\f$[units]\f$
+      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)       !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C  Internal variables.
 C  -------------------
@@ -113,3 +144,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -8,7 +8,7 @@ AGCM_EXE := AGCM
 .DEFAULT_GOAL := AGCM
 
 libdiag.a makefile.CanDIAG:
-	$(MKMF) -t $(MKMF_TEMPLATE) -p libdiag.a -m Makefile.CanDIAG path_names_candiag
+	$(MKMF) -t $(MKMF_TEMPLATE) -p libdiag.a -m Makefile.CanDIAG path_names_diag
 	make -j$(JOBS) -f Makefile.CanDIAG
 
 

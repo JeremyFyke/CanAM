@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SPHERIC1(HEAT,PMB,T,CMO3,QOF,RMU0,
      1                    XVF,O2VF,AMUVF,CPVF,GVF,EFFH,EFFSRC,TO2,
      2                    KMX,KMXP,LMX,IL1,IL2,
@@ -32,23 +37,47 @@ C Calls nothing
 
 C output array (heating in K/s)
 
-      real HEAT(LMX,KMX)
+      real HEAT(LMX,KMX)        !<Variable description\f$[units]\f$
 
 C input arrays: pressure (mb) and temperature (K) at layer's interface,
 C               cosine of solar zenith angle, O3 mass mixing ratio at
 C               mid-layer and O3 content in a layer (cm-atm).
 
-      REAL   PMB(LMX,KMXP),T(LMX,KMX),CMO3(LMX,KMX),QOF(LMX,KMX)
-
-      REAL   RMU0(LMX)
-
-      REAL   XVF(KMX),O2VF(KMX),AMUVF(KMX),CPVF(KMX),GVF(KMX)
-      REAL   EFFH(KMX),EFFSRC(KMX),TO2(KMX)
+      REAL   PMB(LMX,KMXP)      !<Variable description\f$[units]\f$
+      REAL   T(LMX,KMX)         !<Variable description\f$[units]\f$
+      REAL   CMO3(LMX,KMX)      !<Variable description\f$[units]\f$
+      REAL   QOF(LMX,KMX)       !<Variable description\f$[units]\f$
+      REAL   RMU0(LMX)          !<Variable description\f$[units]\f$
+        
+      REAL   XVF(KMX)           !<Variable description\f$[units]\f$
+      REAL   O2VF(KMX)          !<Variable description\f$[units]\f$
+      REAL   AMUVF(KMX)         !<Variable description\f$[units]\f$
+      REAL   CPVF(KMX)          !<Variable description\f$[units]\f$
+      REAL   GVF(KMX)           !<Variable description\f$[units]\f$
+      REAL   EFFH(KMX)          !<Variable description\f$[units]\f$
+      REAL   EFFSRC(KMX)        !<Variable description\f$[units]\f$
+      REAL   TO2(KMX)           !<Variable description\f$[units]\f$
 
 C     * INTERNAL ARRAYS
 
-      REAL   TO3(LMX,KMX), ALT(LMX,KMX), HMTO3(LMX,KMX), HMTO2(LMX,KMX)
-      INTEGER INDX(LMX,KMX)
+      REAL   TO3(LMX,KMX)       !<Variable description\f$[units]\f$
+      REAL   ALT(LMX,KMX)       !<Variable description\f$[units]\f$
+      REAL   HMTO3(LMX,KMX)     !<Variable description\f$[units]\f$
+      REAL   HMTO2(LMX,KMX)     !<Variable description\f$[units]\f$
+      INTEGER INDX(LMX,KMX)     !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C------------------------------------------------------------------
 c calculate geometric altitude (in meters) from the center of Earth up
 c
@@ -253,3 +282,15 @@ c       do not exist!
 
       return
       end
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

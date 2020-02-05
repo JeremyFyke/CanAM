@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE PRECL2(pdr,pcd,idr,icd,
      1                  xvf,N)
 
@@ -23,10 +28,25 @@ C
 C  input: N     - number of model levels
 C         xvf   - model levels (mid-layer, defined in THERMDAT2)
 
-      real xvf(N)
-      real pcd(3,N), pdr(3,67)
-      integer icd(N), idr(67)
-      integer N
+      real xvf(N)       !<Variable description\f$[units]\f$
+      real pcd(3,N)     !<Variable description\f$[units]\f$
+      real pdr(3,67)    !<Variable description\f$[units]\f$
+      integer icd(N)    !<Variable description\f$[units]\f$
+      integer idr(67)   !<Variable description\f$[units]\f$
+      integer N         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 C output: (eventually stored in common block /VFCLPR/):
 C    PDR(3,67)- coefficients for interpolation from X(N) to XR(67) grid
@@ -66,3 +86,15 @@ C     to form the PCD(3,N),ICD(N) arrays
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CALCW (WJ, OMEGJ,
      1                  DJ, UJ, VJ, TJ, PSLMJ, PSTHJ, PSJ,
      2                  SGJ, DSGJ, DSHJ, DLNSGJ, 
@@ -13,21 +18,44 @@ C
 C
 C     * OUTPUT FIELDS:
 C
-      REAL WJ(ILG,ILEV), OMEGJ(ILG,ILEV)
+      REAL WJ(ILG,ILEV)         !<Variable description\f$[units]\f$
+      REAL OMEGJ(ILG,ILEV)      !<Variable description\f$[units]\f$
 C  
 C     * PRIMARY INPUT FIELDS:
 C  
-      REAL  DJ (ILG,ILEV), TJ (ILG,ILEV)
-      REAL  UJ (ILG,ILEV), VJ (ILG,ILEV)
-      REAL  PSLMJ(ILG), PSTHJ(ILG), PSJ(ILG)
+      REAL  DJ (ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL  TJ (ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL  UJ (ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL  VJ (ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL  PSLMJ(ILG)          !<Variable description\f$[units]\f$
+      REAL  PSTHJ(ILG)          !<Variable description\f$[units]\f$
+      REAL  PSJ(ILG)            !<Variable description\f$[units]\f$
 C  
 C     * VERTICAL DISCRETIZATION INPUT FIELDS:
 C  
-      REAL  DSGJ  (ILG,ILEV), DSHJ  (ILG,ILEV)
-      REAL  SGJ   (ILG,ILEV), DLNSGJ(ILG,ILEV)
-      REAL  A1SGJ (ILG,ILEV), B1SGJ (ILG,ILEV)
-      REAL  A2SGJ (ILG,ILEV), B2SGJ (ILG,ILEV)
-      REAL  DB (ILEV)
+      REAL  DSGJ  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  DSHJ  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  SGJ   (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  DLNSGJ(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  A1SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  B1SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  A2SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  B2SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  DB (ILEV)           !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * WORK FIELDS:
 C  
@@ -82,3 +110,15 @@ C     -----------------------------------------------------------------
       RETURN
 C-----------------------------------------------------------------------
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

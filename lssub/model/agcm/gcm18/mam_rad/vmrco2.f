@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE VMRCO2(CO2VF,XVF,CCO2,KMX)
 
 C***********************************************************************
@@ -19,17 +24,31 @@ C Calls A18LIN
 c INPUT: XVF - vertical array of scale heights
 c        CCO2 - CO2 vmr in the troposphere
 
-      real   xvf(kmx) 
+      real   xvf(kmx) !<Variable description\f$[units]\f$	
 
 c OUTPUT: CO2VF
 
-      real   co2vf(kmx)
+      real   co2vf(kmx) !<Variable description\f$[units]\f$	
 
 c the standard CO2 vmr profile
-      real   xo(82), CO2o(82)
+      real   xo(82)     !<Variable description\f$[units]\f$	
+      real   CO2o(82)   !<Variable description\f$[units]\f$	
 
 c internal array:
-      real   aCO2o(82)
+      real   aCO2o(82)  !<Variable description\f$[units]\f$	
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
       data (xo(i), i=1,82)/
      & 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75,
@@ -66,3 +85,15 @@ c to determine CO2 vmr at the model mid-layer levels
 
       return
       end
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

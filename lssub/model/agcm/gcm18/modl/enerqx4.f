@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE ENERQX4(TWV,TWVX,QWF0,QSCAL,TTRAC,TTRACX,XWF0,
      1                   XSCAL,TRACG,ITRAC,NTRAC,ITRVAR,
      3                   QG,PRESSG,IMOIST,
@@ -40,23 +45,41 @@ C     * NATIVE TEMPORARY VARIABLES FOR MAX INTRINSIC.
 C
       REAL   QWF0TMP,XWF0TMP
 C
-      REAL   DSHJ  (ILG,ILEV)
-      REAL   QG    (ILG,ILEV)
-      REAL   QWF0  (ILG,ILEV)
-      REAL   TRACG (ILG,ILEV,NTRAC)
-      REAL   XWF0  (ILG,ILEV,NTRAC)
-      REAL   PRESSG(ILG)
-      REAL*8 WJ    (ILG)  
+      REAL   DSHJ  (ILG,ILEV)           !<Variable description\f$[units]\f$
+      REAL   QG    (ILG,ILEV)           !<Variable description\f$[units]\f$
+      REAL   QWF0  (ILG,ILEV)           !<Variable description\f$[units]\f$
+      REAL   TRACG (ILG,ILEV,NTRAC)     !<Variable description\f$[units]\f$
+      REAL   XWF0  (ILG,ILEV,NTRAC)     !<Variable description\f$[units]\f$
+      REAL   PRESSG(ILG)                !<Variable description\f$[units]\f$
+      REAL*8 WJ    (ILG)                !<Variable description\f$[units]\f$
 C
 C     * THE FOLLOWING ARE PASSED THROUGH THE PHYSICS CALL FROM THE
 C     * CORE ROUTINES AND THUS ALWAYS MUST BE NATIVE REAL!
 C
-      REAL   TWV  (ILEV),      TWVX  (ILEV)      ,QSCAL(ILEV)
-      REAL   TTRAC(ILEV,NTRAC),TTRACX(ILEV,NTRAC),XSCAL(ILEV,NTRAC)
+      REAL   TWV  (ILEV)                !<Variable description\f$[units]\f$
+      REAL  TWVX  (ILEV)                !<Variable description\f$[units]\f$
+      REAL   QSCAL(ILEV)                !<Variable description\f$[units]\f$
+      REAL   TTRAC(ILEV,NTRAC)          !<Variable description\f$[units]\f$
+      REAL  TTRACX(ILEV,NTRAC)          !<Variable description\f$[units]\f$
+      REAL   XSCAL(ILEV,NTRAC)          !<Variable description\f$[units]\f$
 C
 C     * INTERNAL WORK ARRAY:
 C
-      REAL,  DIMENSION(ILG)  :: WX
+      REAL,  DIMENSION(ILG)  :: WX      !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C 
       COMMON /PARAMS/ WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
       COMMON /PARAMS/ RGASV,CPRESV
@@ -100,3 +123,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

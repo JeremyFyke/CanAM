@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE ENER9 (TKINE,TCPT,TTOTE,TVOR2,TDIV2,TFICX,
      1                  TPHSX,XADD,XTG,XREF,ITRAC,NTRAC,ITRVAR,
      2                  TFICQ,QADD,
@@ -40,19 +45,44 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C 
-      REAL DSGJ  (ILG,ILEV), DSHJ(ILG,ILEV), XREF(NTRAC)
-      REAL QADD(ILG,ILEV), XADD(ILG,ILEV,NTRAC), XTG(ILG,ILEV,NTRAC)
-      REAL TFICQ(ILEV),   TFICX(ILEV,NTRAC),  TPHSX(ILEV,NTRAC)
-      REAL PG    (ILG,ILEV), CG    (ILG,ILEV),TG    (ILG,ILEV)
-      REAL UG    (ILG,ILEV), VG    (ILG,ILEV)
-      REAL PRESSG(ILG)
-      REAL*8 WJ(ILG)
-      REAL TKINE(ILEV), TCPT (ILEV), TTOTE(ILEV)
-      REAL TVOR2(ILEV), TDIV2(ILEV)
+      REAL DSGJ  (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL DSHJ(ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL XREF(NTRAC)          !<Variable description\f$[units]\f$
+      REAL QADD(ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL XADD(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XTG(ILG,ILEV,NTRAC)  !<Variable description\f$[units]\f$
+      REAL TFICQ(ILEV)          !<Variable description\f$[units]\f$
+      REAL TFICX(ILEV,NTRAC)    !<Variable description\f$[units]\f$
+      REAL TPHSX(ILEV,NTRAC)    !<Variable description\f$[units]\f$
+      REAL PG    (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL CG    (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL TG    (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL UG    (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL VG    (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL PRESSG(ILG)          !<Variable description\f$[units]\f$
+      REAL*8 WJ(ILG)            !<Variable description\f$[units]\f$
+      REAL TKINE(ILEV)          !<Variable description\f$[units]\f$
+      REAL TCPT (ILEV)          !<Variable description\f$[units]\f$
+      REAL TTOTE(ILEV)          !<Variable description\f$[units]\f$
+      REAL TVOR2(ILEV)          !<Variable description\f$[units]\f$
+      REAL TDIV2(ILEV)          !<Variable description\f$[units]\f$
 C
 C     * WORK ARRAY:
 C
-      REAL WX(ILG)
+      REAL WX(ILG)              !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C 
       COMMON /PARAMS/ WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
       COMMON /PARAMS/ RGASV,CPRESV
@@ -104,3 +134,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

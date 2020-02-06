@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE THERMDAT2(xvf, pvf, O2vf, CN2vf, Ovf, AMuvf, 
      1                     Cpvf, Gvf, 
      2                     effH, effSRC, tO2, effO2nir,
@@ -45,7 +50,7 @@ C Calls A18LIN
 c INPUT:  ETAG(LAY) - model hybrid levels [p/p(surface)] for the mid-layers
 c                     levels ORDERED FROM THE TOP (1 - moon layer) DOWN.
 
-      REAL ETAG(LAY)
+      REAL ETAG(LAY)    !<Variable description\f$[units]\f$
 
 c OUTPUT: all information is giving at log-pressure grid defined for
 c         "mid-layer" levels. ORDERED FROM THE SURFACE UP.
@@ -76,13 +81,46 @@ c WWVL3 - weights for H2O IR heating in 1400-1900 cm-1
 c WCH4L - weights for CH4 IR heating in 1100-1400 cm-1
 c WO3L  - weights for O3 IR heating in 980-1100 cm-1 (9.6um)
 
-      real xvf(lay), pvf(lay), O2vf(lay), CN2vf(lay),
-     *     Ovf(lay), AMuvf(lay), Cpvf(lay), Gvf(lay)
-      real effH(lay), effSRC(lay), tO2(lay), effO2nir(lay)
-      real X1chem, X2chem, DXchem, WCHEM(lay)
-      real WWVS2(lay), WWVS3(lay), WCO2S(lay), WCO2ST(lay),
-     *     WWVL3(lay), WCH4L(lay), WO3L(lay)
-      integer K1CHEM, K1CO2S, K2CO2S
+      real xvf(lay)     !<Variable description\f$[units]\f$
+      real pvf(lay)     !<Variable description\f$[units]\f$
+      real O2vf(lay)    !<Variable description\f$[units]\f$
+      real CN2vf(lay)   !<Variable description\f$[units]\f$
+      real Ovf(lay)     !<Variable description\f$[units]\f$
+      real AMuvf(lay)   !<Variable description\f$[units]\f$
+      real Cpvf(lay)    !<Variable description\f$[units]\f$
+      real Gvf(lay)     !<Variable description\f$[units]\f$
+      real effH(lay)    !<Variable description\f$[units]\f$
+      real effSRC(lay)  !<Variable description\f$[units]\f$
+      real tO2(lay)     !<Variable description\f$[units]\f$
+      real effO2nir(lay)!<Variable description\f$[units]\f$
+      real X1chem       !<Variable description\f$[units]\f$
+      real X2chem       !<Variable description\f$[units]\f$
+      real DXchem       !<Variable description\f$[units]\f$
+      real WCHEM(lay)   !<Variable description\f$[units]\f$
+      real WWVS2(lay)   !<Variable description\f$[units]\f$
+      real WWVS3(lay)   !<Variable description\f$[units]\f$
+      real WCO2S(lay)   !<Variable description\f$[units]\f$
+      real WCO2ST(lay)  !<Variable description\f$[units]\f$
+      real WWVL3(lay)   !<Variable description\f$[units]\f$
+      real WCH4L(lay)   !<Variable description\f$[units]\f$
+      real WO3L(lay)    !<Variable description\f$[units]\f$
+      integer K1CHEM    !<Variable description\f$[units]\f$
+      integer K1CO2S    !<Variable description\f$[units]\f$
+      integer K2CO2S    !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 
 c initial input info is taken from the MSIS global average model:
 c Muo(g) - air mol. weight; Oo,N2o,O2o - vmr; Cpo(J/kg) - specific heat;
@@ -369,3 +407,16 @@ c * weights:
 
       return
       end
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

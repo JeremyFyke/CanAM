@@ -38,9 +38,9 @@ C
       IMPLICIT REAL*8 (A-H,O-Z),
      +INTEGER (I-N)
       REAL*8 RACP(NRACP)        !<Variable description\f$[units]\f$
-      REAL   PG(NRACP)          !<Variable description\f$[units]\f$
-      REAL   SIA(NRACP)         !<Variable description\f$[units]\f$
-      REAL   RAD(NRACP)         !<Variable description\f$[units]\f$
+      REAL*8 PG(NRACP)          !<Variable description\f$[units]\f$
+      REAL*8 SIA(NRACP)         !<Variable description\f$[units]\f$
+      REAL*8 RAD(NRACP)         !<Variable description\f$[units]\f$
       REAL*8 PGSSIN2(NRACP)     !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS

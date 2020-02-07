@@ -29,9 +29,9 @@ C
  
       REAL    RESULT    !<Variable description\f$[units]\f$
       REAL    DELT      !<Variable description\f$[units]\f$
-      REAl    GMT       !<Variable description\f$[units]\f$
+      REAL    GMT       !<Variable description\f$[units]\f$
       INTEGER IDAY      !<Variable description\f$[units]\f$
-      integer MDAYT     !<Variable description\f$[units]\f$
+      INTEGER MDAYT     !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

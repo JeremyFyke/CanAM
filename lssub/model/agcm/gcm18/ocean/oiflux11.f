@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+ 
       SUBROUTINE OIFLUX11(QSENS,  TFLUX,  QEVAP,  EVAP,   QFLUX,        
      1                    CDH,    CDM,   SLIM,
      2                    ST,     SU,     SV,     SQ,     SRH,        
@@ -65,14 +71,50 @@ C
 C                                                                            
 C     * INPUT/OUTPUT ARRAYS.                                            
 C                                                                             
-      REAL  , DIMENSION(ILG)  :: QSENS,TFLUX,QEVAP,EVAP,QFLUX,          
-     1                           CDH,CDM,SLIM,ST,SU,SV,SQ,SRH,DRAG
+      REAL  , DIMENSION(ILG)  :: QSENS  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: TFLUX  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: QEVAP  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: EVAP   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: QFLUX  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: CDH    !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: CDM    !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: SLIM   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: ST     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: SU     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: SV     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: SQ     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: SRH    !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: DRAG   !<Variable description\f$[units]\f$
 C                                                                             
 C     * INPUT ARRAYS.                                                         
 C                                                                             
-      REAL  , DIMENSION(ILG)  :: GC,UGCM,VGCM,VMOD,TH,
-     1                           TA,QA,PRESSG,GT,QG,
-     2                           ZDSLM,ZDSLH,ZREF
+      REAL  , DIMENSION(ILG)  :: GC     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: UGCM   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: VGCM   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: VMOD   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: TH     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: TA     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: QA     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: PRESSG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: GT     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: QG     !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: ZDSLM  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: ZDSLH  !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)  :: ZREF   !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C                                                                             
 C     * INTERNAL WORK ARRAYS.
 C                                                                             
@@ -198,3 +240,15 @@ C
 C
       RETURN                                                                
       END                                                                      
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

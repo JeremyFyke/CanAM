@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE COND11(ISULF,XROW,TH,QV,RH,ZCLF,ZCDN,DSHJ,SHJ,SHTJ,
      1                  ZRFL,ZSFL,PRESSG,SO4CROW,QLWC,
      2                  QIWC,TF,DQLDT,ZFEVAP,ZMRATEP,ZFSNOW,ZMLWC,
@@ -214,42 +219,86 @@ C
 C
 C     * ARRAYS SHARED WITH PHYSICS.
 C
-      REAL   XROW(ILG,LEV,NTRAC)
-      REAL   TH  (ILG,ILEV), QV  (ILG,ILEV), RH  (ILG,ILEV),
-     1       ZCLF(ILG,ILEV), ZCDN(ILG,ILEV), TF(ILG,ILEV),
-     2       DSHJ(ILG,ILEV), SHJ (ILG,ILEV), SHTJ(ILG,LEV)
-      REAL   ZRFL   (ILG), ZSFL  (ILG), PRESSG(ILG)
-      REAL   SO4CROW(ILG,ILEV),QLWC(ILG,ILEV),QIWC(ILG,ILEV)
+      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
+      REAL   TH  (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   QV  (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   RH  (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   ZCLF(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   ZCDN(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL     TF(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   DSHJ(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   SHJ (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL    SHTJ(ILG,LEV)     !<Variable description\f$[units]\f$
+      REAL   ZRFL   (ILG)       !<Variable description\f$[units]\f$
+      REAL    ZSFL  (ILG)       !<Variable description\f$[units]\f$
+      REAL    PRESSG(ILG)       !<Variable description\f$[units]\f$
+      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL      QLWC(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL      QIWC(ILG,ILEV)  !<Variable description\f$[units]\f$
 C
-      REAL    DQLDT  (ILG,ILEV), ZFEVAP(ILG,ILEV),
-     1        ZMRATEP(ILG,ILEV), ZFSNOW(ILG,ILEV), 
-     2        ZMLWC  (ILG,ILEV), QC    (ILG,ILEV),
-     3        RHC    (ILG,ILEV), CVAR  (ILG,ILEV),
-     4        ALMX  (ILG,ILEV), ALMC   (ILG,ILEV),
-     4        CVDU   (ILG,ILEV), CVSG  (ILG,ILEV),
-     5        QCWVAR (ILG,ILEV), CLRFR (ILG,ILEV),
-     6        ZFRAIN (ILG,ILEV), CLRFS (ILG,ILEV),
-     7        ZFSUBL (ILG,ILEV)
-      REAL    PBLT   (ILG)
+      REAL    DQLDT  (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     ZFEVAP(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    ZMRATEP(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     ZFSNOW(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    ZMLWC  (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     QC    (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    RHC    (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     CVAR  (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     ALMX  (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    ALMC   (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    CVDU   (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     CVSG  (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    QCWVAR (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     CLRFR (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    ZFRAIN (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL     CLRFS (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    ZFSUBL (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    PBLT   (ILG)      !<Variable description\f$[units]\f$
 
 C
 C     * DIAGNOSTIC OUTPUT ARRAYS, UNDER CONTROL OF "ISAVLS".
 C
-      REAL   AGGROL (ILG,ILEV),  AUTROL (ILG,ILEV),  CNDROL (ILG,ILEV)
-      REAL   DEPROL (ILG,ILEV),  EVPROL (ILG,ILEV),  FRHROL (ILG,ILEV)
-      REAL   FRKROL (ILG,ILEV),  FRSROL (ILG,ILEV),  MLTIROL(ILG,ILEV)
-      REAL   MLTSROL(ILG,ILEV),  RACLROL(ILG,ILEV),  RAINROL(ILG,ILEV)
-      REAL   SACIROL(ILG,ILEV),  SACLROL(ILG,ILEV),  SNOWROL(ILG,ILEV)
-      REAL   SUBROL (ILG,ILEV),  SEDIROL(ILG,ILEV),  HMNNC  (ILG,ILEV), 
-     1       QTNC   (ILG,ILEV)
+      REAL   AGGROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   AUTROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   CNDROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   DEPROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   EVPROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   FRHROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   FRKROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   FRSROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   MLTIROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   MLTSROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   RACLROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   RAINROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SACIROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SACLROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SNOWROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SUBROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SEDIROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   HMNNC  (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   QTNC   (ILG,ILEV)  !<Variable description\f$[units]\f$
+
 C
 C     * DIAGNOSTIC OUTPUT ARRAYS, UNDER CONTROL OF "ICOSP".
 C
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) ::
-     1 RMIXROL, ! Rain mixing ratio (kg/kg)
-     2 SMIXROL, ! Snow mixing ratio (kg/kg)
-     3 RREFROL, ! Effective raindrop size (meters) 
-     4 SREFROL  ! Effective snow particle size (meters) 
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: RMIXROL !<Rain mixing ratio (kg/kg)\f$[units]\f$
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: SMIXROL !<Snow mixing ratio (kg/kg)\f$[units]\f$
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: RREFROL !<Effective raindrop size (meters)\f$[units]\f$
+      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: SREFROL !<Effective snow particle size (meters)\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * INTERNAL WORK ARRAYS.
 C
@@ -1327,3 +1376,15 @@ C
 C                                                                    
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

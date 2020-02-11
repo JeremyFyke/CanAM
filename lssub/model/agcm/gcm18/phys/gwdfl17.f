@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!        
       SUBROUTINE GWDFL17(UROW,VROW,TSG,TSGB,ENV,GAM,PSIM_EAST,
      1             ALPHA,DELTA,SIGX,PHIE,KOUNT,IDAMP,
      2             ITUNE,SGJ,SGBJ,DSGJ,PRESSG,
@@ -335,13 +340,20 @@ C   TURN-ON OF THE DRAG BY ONE LEVEL).
   
 C     * I/O ARRAYS PASSED FROM MAIN.
   
-      REAL   UROW(ILG,ILEV),        VROW(ILG,ILEV),      TSG(ILG,ILEV),
-     1       TSGB(ILG,ILEV),        SGJ(ILG,ILEV),   
-     2       SGBJ(ILG,ILEV),      DSGJ(ILG,ILEV),   PRESSG(ILG)
+      REAL   UROW(ILG,ILEV)
+      REAL   VROW(ILG,ILEV)
+      REAL    TSG(ILG,ILEV)
+      REAL   TSGB(ILG,ILEV)
+      REAL    SGJ(ILG,ILEV)
+      REAL   SGBJ(ILG,ILEV)
+      REAL   DSGJ(ILG,ILEV)
+      REAL      PRESSG(ILG)
 
 
-      REAL FTOX(ILG,ILEV),FTOY(ILG,ILEV)
-      REAL TDOX(ILG,ILEV),TDOY(ILG,ILEV)
+      REAL FTOX(ILG,ILEV)
+      REAL FTOY(ILG,ILEV)
+      REAL TDOX(ILG,ILEV)
+      REAL TDOY(ILG,ILEV)
 
 c     keep these as work arrays.  If we want to output them later 
 c     they can be added to the call with pack and row arrays for output
@@ -363,21 +375,46 @@ C             WHICH IS NORMAL TO PSIM_EAST DIRECTION 0<= ALPHA <=1
 C     DELTA - NORMALIZED NET SLOPE OF 2D RIDGE  -1 <= DELTA <= 1
 C     SIGX - RMS SLOPE ALONG PRINCIPLE AXIS
 
-      REAL ENV(ILG),GAM(ILG),PSIM(ILG),ALPHA(ILG),DELTA(ILG),
-     1     SIGX(ILG),PSIM_EAST(ILG)
-      REAL PHIE(ILG)
+      REAL ENV(ILG)             !<Variable description\f$[units]\f$
+      REAL GAM(ILG)             !<Variable description\f$[units]\f$
+      REAL PSIM(ILG)            !<Variable description\f$[units]\f$
+      REAL ALPHA(ILG)           !<Variable description\f$[units]\f$
+      REAL DELTA(ILG)           !<Variable description\f$[units]\f$
+      REAL SIGX(ILG)            !<Variable description\f$[units]\f$
+      REAL PSIM_EAST(ILG)       !<Variable description\f$[units]\f$
+      REAL PHIE(ILG)            !<Variable description\f$[units]\f$
 
-      REAL     UTENDGW(ILG,ILEV),  VTENDGW(ILG,ILEV),
-     1         UTENDDW(ILG,ILEV),  VTENDDW(ILG,ILEV),
-     2        UTENDLLB(ILG,ILEV), VTENDLLB(ILG,ILEV),
-     3            UM(ILG,ILEV),     VM(ILG,ILEV)
+      REAL UTENDGW(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL VTENDGW(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL UTENDDW(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL VTENDDW(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL UTENDLLB(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL VTENDLLB(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL       UM(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL       VM(ILG,ILEV)   !<Variable description\f$[units]\f$
 
 C     * WORK ARRAYS TO CALCULATE COMPONENT TENDENCIES (ONLY USED IF
 C     * IFIZGWD=1).
 
-      REAL UGROW(ILG,ILEV),   VGROW(ILG,ILEV),
-     1     USROW(ILG,ILEV),   VSROW(ILG,ILEV),
-     2     UFROW(ILG,ILEV),   VFROW(ILG,ILEV)
+      REAL UGROW(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL VGROW(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL USROW(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL VSROW(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL UFROW(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL VFROW(ILG,ILEV)      !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 C     * WORK ARRAYS PASSED IN FROM MAIN
 
@@ -1772,3 +1809,15 @@ C
 C-----------------------------------------------------------------------------
       RETURN
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}      

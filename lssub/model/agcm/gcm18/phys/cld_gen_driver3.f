@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CLD_GEN_DRIVER3(NCLDY, CLW_SUB,CIC_SUB,                ! OUTPUT
      1                           RLC_CF, RLC_CW, SIGMA_QCW, IPPH,       ! INPUT
      2                           IOVERLAP, CLD, SHJ, SHTJ, CLW, CIC, T,                                  
@@ -44,42 +49,48 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GEN_DRIVER FOR GCM15F.
 ! INPUT DATA
 !
 
-      REAL, INTENT(IN) ::
-     1 SHJ(ILG, LAY), 
-     2 T(ILG,LAY),
-     3 CLD(ILG,LAY),
-     4 PS(ILG),
-     5 RLC_CF(ILG,LAY),
-     6 RLC_CW(ILG,LAY),
-     7 SIGMA_QCW(ILG,LAY),
-     8 CLW(ILG,LAY),
-     9 CIC(ILG,LAY),
-     A SHTJ(ILG,LEV)
+      REAL, INTENT(IN) :: SHJ(ILG, LAY)         !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: T(ILG,LAY)            !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: CLD(ILG,LAY)          !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: PS(ILG)               !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: RLC_CF(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: RLC_CW(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: SIGMA_QCW(ILG,LAY)    !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: CLW(ILG,LAY)          !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: CIC(ILG,LAY)          !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: SHTJ(ILG,LEV)         !<Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: ! Counters and array sizes
-     1 ILG,
-     2 IL1,
-     3 IL2,
-     4 LAY,
-     5 LEV,
-     6 NX_LOC,
-     7 MTOP
+      INTEGER, INTENT(IN) :: ILG                !<Counters and array sizes\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL1                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL2                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: LAY                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: LEV                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: NX_LOC             !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: MTOP               !<Variable description\f$[units]\f$
 
-       INTEGER, INTENT(IN) ::
-     1 IOVERLAP,            ! Overlap flag
-     2 IPPH                 ! Plane-parallel homogeneous flag
+      INTEGER, INTENT(IN) :: IOVERLAP            !<Overlap flag\f$[units]\f$
+      INTEGER, INTENT(IN) :: IPPH                !<Plane-parallel homogeneous flag\f$[units]\f$
 
 !
 ! OUTPUT DATA
 !
 
-      REAL, INTENT(OUT) ::  
-     1 CLW_SUB(ILG,LAY,NX_LOC),   ! Subcolumn of cloud liquid water contents       (g/m^3)
-     2 CIC_SUB(ILG,LAY,NX_LOC)    ! Subcolumn of cloud ice water contents          (g/m^3)   
-
-      INTEGER,INTENT(OUT) ::
-     1 NCLDY(ILG)                 ! Number of cloudy subcolumns
-
+      REAL, INTENT(OUT) :: CLW_SUB(ILG,LAY,NX_LOC)  !<Subcolumn of cloud liquid water contents       (g/m^3)\f$[units]\f$
+      REAL, INTENT(OUT) :: CIC_SUB(ILG,LAY,NX_LOC)  !<Subcolumn of cloud ice water contents          (g/m^3)\f$[units]\f$
+      INTEGER,INTENT(OUT) :: NCLDY(ILG)             !<Number of cloudy subcolumns\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 !
 ! WORK ARRAYS
 !
@@ -191,3 +202,15 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GEN_DRIVER FOR GCM15F.
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

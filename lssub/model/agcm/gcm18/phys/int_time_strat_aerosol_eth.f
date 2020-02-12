@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE INT_TIME_STRAT_AEROSOL_ETH(sw_ext_sa_row,  ! OUTPUT
      &                                      sw_ssa_sa_row,
      &                                      sw_g_sa_row,
@@ -46,41 +51,50 @@ C     RADIATIVE TRANSFER SOLUTIONS.
 
 ! INPUT
 
-      REAL, INTENT(IN) :: 
-     & sw_ext_sa_rol(ilg,nlev,nbs),
-     & sw_ssa_sa_rol(ilg,nlev,nbs),
-     & sw_g_sa_rol(ilg,nlev,nbs),
-     & lw_ext_sa_rol(ilg,nlev,nbl),
-     & lw_ssa_sa_rol(ilg,nlev,nbl),
-     & w055_ext_sa_rol(ilg,nlev),
-     & w110_ext_sa_rol(ilg,nlev),
-     & pressure_sa_rol(ilg,nlev)
+      REAL, INTENT(IN) :: sw_ext_sa_rol(ilg,nlev,nbs)   !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: sw_ssa_sa_rol(ilg,nlev,nbs)   !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: sw_g_sa_rol(ilg,nlev,nbs)     !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: lw_ext_sa_rol(ilg,nlev,nbl)   !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: lw_ssa_sa_rol(ilg,nlev,nbl)   !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: w055_ext_sa_rol(ilg,nlev)     !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: w110_ext_sa_rol(ilg,nlev)     !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: pressure_sa_rol(ilg,nlev)     !<Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) ::
-     & ilg,
-     & il1,
-     & il2,
-     & nlev,
-     & nbs,
-     & nbl,
-     & iday,
-     & mday
+      INTEGER, INTENT(IN) :: ilg        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: il1        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: il2        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: nlev       !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: nbs        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: nbl        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: iday       !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: mday       !<Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) ::
-     & delt,
-     & gmt
+      REAL, INTENT(IN) :: delt          !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: gmt           !<Variable description\f$[units]\f$
 
 ! OUTPUT
 
-      REAL, INTENT(OUT) :: 
-     & sw_ext_sa_row(ilg,nlev,nbs),
-     & sw_ssa_sa_row(ilg,nlev,nbs),
-     & sw_g_sa_row(ilg,nlev,nbs),
-     & lw_ext_sa_row(ilg,nlev,nbl),
-     & lw_ssa_sa_row(ilg,nlev,nbl),
-     & w055_ext_sa_row(ilg,nlev),
-     & w110_ext_sa_row(ilg,nlev),
-     & pressure_sa_row(ilg,nlev)
+      REAL, INTENT(OUT) :: sw_ext_sa_row(ilg,nlev,nbs)  !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_ssa_sa_row(ilg,nlev,nbs)  !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: sw_g_sa_row(ilg,nlev,nbs)    !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ext_sa_row(ilg,nlev,nbl)  !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: lw_ssa_sa_row(ilg,nlev,nbl)  !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w055_ext_sa_row(ilg,nlev)    !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: w110_ext_sa_row(ilg,nlev)    !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: pressure_sa_row(ilg,nlev)    !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       
 ! LOCAL
 
@@ -188,3 +202,15 @@ C     RADIATIVE TRANSFER SOLUTIONS.
       RETURN
 
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -77,12 +77,10 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
 ! OUTPUT DATA
 !
 
-      REAL,INTENT(OUT) ::
-     1 CIC_SUB(ILG,LAY,NX_LOC)      !<Column ice water mixing ratio profile    (g/m^3)\f$[units]\f$
-     2 CLW_SUB(ILG,LAY,NX_LOC)      !<Column liquid water mixing ratio profile (g/m^3)\f$[units]\f$
+      REAL,INTENT(OUT) :: CIC_SUB(ILG,LAY,NX_LOC)      !<Column ice water mixing ratio profile    (g/m^3)\f$[units]\f$
+      REAL,INTENT(OUT) :: CLW_SUB(ILG,LAY,NX_LOC)      !<Column liquid water mixing ratio profile (g/m^3)\f$[units]\f$
 
-      INTEGER, INTENT(OUT) ::
-     1 NCLDY(ILG)                   !<Number of cloudy subcolumns\f$[units]\f$
+      INTEGER, INTENT(OUT) :: NCLDY(ILG)                   !<Number of cloudy subcolumns\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

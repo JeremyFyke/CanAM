@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE OZON15(OZ, O3TOP, OZZXJ, PRESSG, SHTJ, SHJ,
      1                  LEVOZ, LEV, IL1, IL2, ILG, IOZTYP)
 C
@@ -43,15 +48,33 @@ C     *                                MODEL LAYER IN NEW RADIATION.
 C
 C     * OUTPUT ARRAY...
 
-      REAL, INTENT(out) :: oz(ilg,lev)
-      REAL, INTENT(out) :: o3top(ilg)
-
+      REAL, INTENT(out) :: oz(ilg,lev)          !<Variable description\f$[units]\f$
+      REAL, INTENT(out) :: o3top(ilg)           !<Variable description\f$[units]\f$
 C     * INPUT
 
-      INTEGER, INTENT(in) :: levoz, lev, il1, il2, ilg, ioztyp
-      REAL, INTENT(in) :: ozzxj(ilg,levoz)
-      REAL, INTENT(in) :: pressg(ilg)
-      REAL, INTENT(in) :: shtj(ilg,lev), shj(ilg,lev-1)
+      INTEGER, INTENT(in) :: levoz              !<Variable description\f$[units]\f$
+      INTEGER, INTENT(in) :: lev                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(in) :: il1                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(in) :: il2                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(in) :: ilg                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(in) :: ioztyp             !<Variable description\f$[units]\f$
+      REAL, INTENT(in) :: ozzxj(ilg,levoz)      !<Variable description\f$[units]\f$
+      REAL, INTENT(in) :: pressg(ilg)           !<Variable description\f$[units]\f$
+      REAL, INTENT(in) :: shtj(ilg,lev)         !<Variable description\f$[units]\f$
+      REAL, INTENT(in) :: shj(ilg,lev-1)        !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 C     * LOCAL WORK SPACE
 
@@ -284,3 +307,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

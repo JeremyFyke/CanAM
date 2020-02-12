@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE IMPLVD7 (A,B,C, CL,X,XG, IL1,IL2,ILG,ILEV,TODT,
      1                    TEND,DELSIG,RAUS,WORK,VINT) 
   
@@ -12,10 +17,30 @@ C     * A,B,C ARE RESPECTIVELY THE LOWER, MAIN AND UPPER DIAG.
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 
-      REAL   A     (ILG,ILEV),B     (ILG,ILEV),C     (ILG,ILEV) 
-      REAL   X     (ILG,ILEV),WORK  (ILG,ILEV)
-      REAL   CL    (ILG),     XG    (ILG),     VINT(ILG)
-      REAL   TEND  (ILG,ILEV),DELSIG(ILG,ILEV),RAUS  (ILG)
+      REAL A     (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL B     (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL C     (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL X     (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL WORK  (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL CL    (ILG)          !<Variable description\f$[units]\f$
+      REAL XG    (ILG)          !<Variable description\f$[units]\f$
+      REAL VINT  (ILG)          !<Variable description\f$[units]\f$
+      REAL TEND  (ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL DELSIG(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL RAUS  (ILG)          !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C-----------------------------------------------------------------------
 C     * GET X+ (IN ARRAY TEND) FROM X-. SAVE X(I,ILEV) IN VINT(I).
   
@@ -50,3 +75,15 @@ C     * CALCULATE VERTICAL INTEGRAL VINT.
   
       RETURN
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

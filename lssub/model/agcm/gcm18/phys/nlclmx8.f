@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE NLCLMX8(XROW,QH,TH,P,Z,ZF,DSHJ,SHXKJ,SQFLX,TQFLX,SHFLX,
      1                   THFLX,CDM,CVSG,SIGMA,PRESSG,X,
      2                   ITRPHS,DT,GRAV,RGAS,TVFA,TFREZ,
@@ -87,30 +92,74 @@ C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C 
-      REAL   XROW(ILG,LEV,NTRAC)
-      REAL   QH   (ILG,ILEV),  TH   (ILG,ILEV),  DSHJ (ILG,ILEV),
-     1       Z    (ILG,ILEV),  P    (ILG,ILEV),  ZF   (ILG,ILEV),
-     2       SHXKJ(ILG,ILEV),  CVSG (ILG,ILEV),  SIGMA(ILG,ILEV),
-     3       ALMX (ILG,ILEV),  ALMC(ILG,ILEV)
-      REAL   SQFLX  (ILG),     TQFLX  (ILG), 
-     1       SHFLX  (ILG),     THFLX  (ILG),
-     2       CDM    (ILG),     PRESSG (ILG),     X      (ILG),
-     3       PBLT   (ILG),     ZER    (ILG),     QTN    (ILG),
-     4       HMNN   (ILG),     QCW    (ILG),     ZCLF   (ILG), 
-     5       ZCRAUT (ILG),     SSH    (ILG),     ALMIX  (ILG),  
-     6       DHLDZ  (ILG),     DRWDZ  (ILG),     HMNMIN (ILG),
-     7       QTMIN  (ILG),   VMODL  (ILG)
-      REAL   DSR  (ILG,ILEV),  CHI  (ILG,ILEV),  CPM   (ILG,ILEV),
-     1       RRL  (ILG,ILEV),  QT   (ILG,ILEV),  HMN   (ILG,ILEV)
-      REAL  CNDROL(ILG,ILEV), DEPROL(ILG,ILEV),  XLWROL(ILG,ILEV),
-     1      XICROL(ILG,ILEV)
-      REAL   DSMIX  (ILG),     HINT   (ILG),     QINT   (ILG),
-     1       TVPPBL (ILG),     TAU    (ILG),     BCR    (ILG)
-      REAL   XINT(ILG,NTRAC),SXFLX(ILG,NTRAC)
-      REAL   ACOR(ILG)
+      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
+      REAL   QH   (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   TH   (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   DSHJ (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   Z    (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   P    (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   ZF   (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   SHXKJ(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   CVSG (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   SIGMA(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   ALMX (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   ALMC (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   SQFLX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   TQFLX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   SHFLX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   THFLX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   CDM    (ILG)       !<Variable description\f$[units]\f$
+      REAL   PRESSG (ILG)       !<Variable description\f$[units]\f$
+      REAL   X      (ILG)       !<Variable description\f$[units]\f$
+      REAL   PBLT   (ILG)       !<Variable description\f$[units]\f$
+      REAL   ZER    (ILG)       !<Variable description\f$[units]\f$
+      REAL   QTN    (ILG)       !<Variable description\f$[units]\f$
+      REAL   HMNN   (ILG)       !<Variable description\f$[units]\f$
+      REAL   QCW    (ILG)       !<Variable description\f$[units]\f$
+      REAL   ZCLF   (ILG)       !<Variable description\f$[units]\f$
+      REAL   ZCRAUT (ILG)       !<Variable description\f$[units]\f$
+      REAL   SSH    (ILG)       !<Variable description\f$[units]\f$
+      REAL   ALMIX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   DHLDZ  (ILG)       !<Variable description\f$[units]\f$
+      REAL   DRWDZ  (ILG)       !<Variable description\f$[units]\f$
+      REAL   HMNMIN (ILG)       !<Variable description\f$[units]\f$
+      REAL   QTMIN  (ILG)       !<Variable description\f$[units]\f$
+      REAL   VMODL  (ILG)       !<Variable description\f$[units]\f$
+      REAL   DSR  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   CHI  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   CPM  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   RRL  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   QT   (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   HMN  (ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  CNDROL(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  DEPROL(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  XLWROL(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL  XICROL(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   DSMIX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   HINT   (ILG)       !<Variable description\f$[units]\f$
+      REAL   QINT   (ILG)       !<Variable description\f$[units]\f$
+      REAL   TVPPBL (ILG)       !<Variable description\f$[units]\f$
+      REAL   TAU    (ILG)       !<Variable description\f$[units]\f$
+      REAL   BCR    (ILG)       !<Variable description\f$[units]\f$
+      REAL   XINT(ILG,NTRAC)    !<Variable description\f$[units]\f$
+      REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
+      REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
 
-      INTEGER IMXL(ILG)
-      INTEGER ITRPHS(NTRAC)
+      INTEGER IMXL(ILG)         !<Variable description\f$[units]\f$
+      INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C     * INTERNAL WORK ARRAY.
 C 
@@ -400,3 +449,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

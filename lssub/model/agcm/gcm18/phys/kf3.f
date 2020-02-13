@@ -30,7 +30,8 @@ C
 C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================      REAL*8 KF3
+C==================================================================      
+      REAL*8 KF3
       REAL*8 X,Y,Z,RKSQ
 
       REAL*8 RF3

@@ -18,7 +18,12 @@ C
 C
 C     * CONTROL PARAMETERS.
 C
-      INTEGER IS,IF,ILG,ILEV,I,L
+      INTEGER IS        !<Variable description\f$[units]\f$
+      INTEGER IF        !<Variable description\f$[units]\f$
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER ILEV      !<Variable description\f$[units]\f$
+      INTEGER I         !<Variable description\f$[units]\f$
+      INTEGER L         !<Variable description\f$[units]\f$
 C
 C     * OUTPUT.
 C

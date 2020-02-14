@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE OCAERO4 (EXTA, EXOMA, EXOMGA, FA, ABSA,
      1                    EXTA055, OMA055, GA055,
      2                    EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055,
@@ -46,17 +51,44 @@ C----------------------------------------------------------------------C
 C
       PARAMETER (NBS = 4, NBL = 9, NH = 7)
 C
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA, ABSB, 
-     1                               ODFB, EXTB, SSAB
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: FA         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: ABSB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: ODFB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: SSAB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBL):: ABSA       !<Variable description\f$[units]\f$
       REAL, DIMENSION(NBS):: SOMG, SG, SEXTA, SOMGA, SGA
       REAL, DIMENSION(7,NH):: SE1
       REAL, DIMENSION(5,NH):: SW1, SG1
-      REAL, DIMENSION(NBL,NH):: SA1
-      REAL, DIMENSION(ILG,LAY):: RH, OCYLOAD, OCOLOAD, OCOLDACC,
-     1                           OCYLDACC, OCLDACC, DELTA, RMASS, 
-     2                           EXTA055, OMA055, GA055, EXTB055, 
-     3                           ODF055, SSA055, ABS055
+      REAL, DIMENSION(NBL,NH):: SA1     
+      REAL, DIMENSION(ILG,LAY):: RH     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OCYLOAD!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OCOLOAD!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OCOLDACC
+      REAL, DIMENSION(ILG,LAY):: OCYLDACC, OCLDACC, DELTA, RMASS
+      REAL, DIMENSION(ILG,LAY):: EXTA055!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OMA055 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: GA055  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: EXTB055!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: ODF055 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: SSA055 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: ABS055 !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       INTEGER NUMRH(ILG,LAY)
       REAL RHSTD(7)
 C
@@ -223,3 +255,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

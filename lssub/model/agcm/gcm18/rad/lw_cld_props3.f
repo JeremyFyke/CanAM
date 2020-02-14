@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE LW_CLD_PROPS3(CLDG, TAUCI, OMCI, GCI, F2,             ! OUTPUT
      1                         DZ, CLD, CLW, CIC, RADEQVW, RADEQVI,    ! INPUT
      2                         CUT, UU3, IL1, IL2, ILG, LAY, IB)       ! CONTROL
@@ -31,26 +36,42 @@ C
 C
 C     * OUTPUT DATA.
 C
-      REAL, INTENT(OUT) ::
-     1 CLDG (ILG,LAY),
-     2 TAUCI(ILG,LAY), 
-     3 OMCI (ILG,LAY), 
-     4 GCI  (ILG,LAY),
-     5 F2   (ILG,LAY)
+      REAL, INTENT(OUT) :: CLDG (ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: TAUCI(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: OMCI (ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: GCI  (ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: F2   (ILG,LAY)       !<Variable description\f$[units]\f$
 C
 C     * INPUT DATA.
 C
-      REAL, INTENT(IN) ::
-     1 DZ     (ILG,LAY),
-     2 CLD    (ILG,LAY),
-     3 CLW    (ILG,LAY),  ! IN G/M^3
-     4 CIC    (ILG,LAY),  ! IN G/M^3
-     5 RADEQVW(ILG,LAY),
-     6 RADEQVI(ILG,LAY)
+      REAL, INTENT(IN) :: DZ     (ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: CLD    (ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: CLW    (ILG,LAY)      !<IN G/M^3\f$[units]\f$
+      REAL, INTENT(IN) :: CIC    (ILG,LAY)      !<IN G/M^3\f$[units]\f$
+      REAL, INTENT(IN) :: RADEQVW(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: RADEQVI(ILG,LAY)      !<Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) :: CUT, UU3
+      REAL, INTENT(IN) :: CUT   !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) :: UU3   !<Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: IL1, IL2, ILG, LAY, IB
+      INTEGER, INTENT(IN) :: IL1!<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL2!<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: ILG!<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: LAY!<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: IB !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C     * LOCAL DATA (SCALAR) 
 C
@@ -147,3 +168,15 @@ C
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

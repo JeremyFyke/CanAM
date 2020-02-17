@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE RIVER_ROUTING(FOUT,FOUT_LAND,VELOCITY,
      1    PREVIOUS_GW_STORE,PREVIOUS_SW_STORE,PREVIOUS_SW_OUTFLOW,
      2    PREVIOUS_SW_INFLOW,PREVIOUS_DEPTH,PREVIOUS_GW_OUTFLOW,
@@ -102,48 +107,61 @@ C=======================================================================
 C
 C     * OUTPUT.
 C
-      REAL FOUT      (LON,LAT)
-      REAL FOUT_LAND (LON,LAT)
-      REAL VELOCITY  (LON,LAT)
+      REAL FOUT      (LON,LAT)          !<Variable description\f$[units]\f$
+      REAL FOUT_LAND (LON,LAT)          !<Variable description\f$[units]\f$
+      REAL VELOCITY  (LON,LAT)          !<Variable description\f$[units]\f$
 C
 C     * INPUT/OUTPUT.
 C
-      REAL PREVIOUS_SW_INFLOW   (LON,LAT)
-      REAL PREVIOUS_DEPTH       (LON,LAT)
-      REAL PREVIOUS_SW_STORE    (LON,LAT)
-      REAL PREVIOUS_SW_OUTFLOW  (LON,LAT)
-      REAL PREVIOUS_GW_OUTFLOW  (LON,LAT)
-      REAL PREVIOUS_GW_STORE    (LON,LAT)
+      REAL PREVIOUS_SW_INFLOW   (LON,LAT)       !<Variable description\f$[units]\f$
+      REAL PREVIOUS_DEPTH       (LON,LAT)       !<Variable description\f$[units]\f$
+      REAL PREVIOUS_SW_STORE    (LON,LAT)       !<Variable description\f$[units]\f$
+      REAL PREVIOUS_SW_OUTFLOW  (LON,LAT)       !<Variable description\f$[units]\f$
+      REAL PREVIOUS_GW_OUTFLOW  (LON,LAT)       !<Variable description\f$[units]\f$
+      REAL PREVIOUS_GW_STORE    (LON,LAT)       !<Variable description\f$[units]\f$
 C
 C     * INPUT.
 C
-      REAL ROF       (LON,LAT)
-      REAL ROFO      (LON,LAT)
-      REAL FLND      (LON,LAT)
-      REAL FLAK      (LON,LAT)
+      REAL ROF       (LON,LAT)          !<Variable description\f$[units]\f$
+      REAL ROFO      (LON,LAT)          !<Variable description\f$[units]\f$
+      REAL FLND      (LON,LAT)          !<Variable description\f$[units]\f$
+      REAL FLAK      (LON,LAT)          !<Variable description\f$[units]\f$
 
-      REAL SLOPE     (LONSL,LAT)
-      REAL WIDTH     (LONSL,LAT)
-      REAL LENGTH    (LONSL,LAT)
-      REAL DIRECTION (LONSL,LAT)
-      REAL GW_DELAY  (LONSL,LAT)
-      REAL LANDMASK  (LONSL,LAT)
+      REAL SLOPE     (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL WIDTH     (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LENGTH    (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL DIRECTION (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL GW_DELAY  (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LANDMASK  (LONSL,LAT)        !<Variable description\f$[units]\f$
 
-      REAL LAT1      (LONSL,LAT)
-      REAL LAT2      (LONSL,LAT)
-      REAL LAT3      (LONSL,LAT)
-      REAL LAT4      (LONSL,LAT)
-      REAL LAT5      (LONSL,LAT)
-      REAL LAT6      (LONSL,LAT)
-      REAL LAT7      (LONSL,LAT)
+      REAL LAT1      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LAT2      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LAT3      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LAT4      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LAT5      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LAT6      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LAT7      (LONSL,LAT)        !<Variable description\f$[units]\f$
 
-      REAL LON1      (LONSL,LAT)
-      REAL LON2      (LONSL,LAT)
-      REAL LON3      (LONSL,LAT)
-      REAL LON4      (LONSL,LAT)
-      REAL LON5      (LONSL,LAT)
-      REAL LON6      (LONSL,LAT)
-      REAL LON7      (LONSL,LAT)
+      REAL LON1      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LON2      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LON3      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LON4      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LON5      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LON6      (LONSL,LAT)        !<Variable description\f$[units]\f$
+      REAL LON7      (LONSL,LAT)        !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C     * INTERNAL.
 C
@@ -646,3 +664,15 @@ C     NOW WE UPDATE ALL PREVIOUS STORES AND FLOWS
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

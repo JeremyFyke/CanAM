@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!               
       SUBROUTINE INTCHEM4(DMSOROW,DMSOROL,EDMSROW,EDMSROL,
      1                    SUZ0ROW,SUZ0ROL,PDSFROW,PDSFROL, 
      2                      OHROW,  OHROL,H2O2ROW,H2O2ROL,
@@ -31,24 +36,49 @@ C
 C 
 C     * SURFACE EMISSIONS/CONCENTRATIONS.
 C
-      REAL   DMSOROW(ILG),DMSOROL(ILG)
-      REAL   EDMSROW(ILG),EDMSROL(ILG)
-      REAL   SUZ0ROW(ILG),SUZ0ROL(ILG) 
-      REAL   PDSFROW(ILG),PDSFROL(ILG) 
+      REAL   DMSOROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   DMSOROL(ILG)       !<Variable description\f$[units]\f$
+      REAL   EDMSROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   EDMSROL(ILG)       !<Variable description\f$[units]\f$
+      REAL   SUZ0ROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   SUZ0ROL(ILG)       !<Variable description\f$[units]\f$
+      REAL   PDSFROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   PDSFROL(ILG)       !<Variable description\f$[units]\f$
 C
 C     * MULTI-LEVEL SPECIES.
 C
-      REAL     OHROW(ILG,ILEV),  OHROL(ILG,ILEV)
-      REAL   H2O2ROW(ILG,ILEV),H2O2ROL(ILG,ILEV)
-      REAL     O3ROW(ILG,ILEV),  O3ROL(ILG,ILEV)
-      REAL    NO3ROW(ILG,ILEV), NO3ROL(ILG,ILEV)
-      REAL   HNO3ROW(ILG,ILEV),HNO3ROL(ILG,ILEV)
-      REAL    NH3ROW(ILG,ILEV), NH3ROL(ILG,ILEV)
-      REAL    NH4ROW(ILG,ILEV), NH4ROL(ILG,ILEV)
+      REAL     OHROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL     OHROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   H2O2ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   H2O2ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL     O3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL     O3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL    NO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL    NO3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   HNO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   HNO3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL    NH3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL    NH3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL    NH4ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL    NH4ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
 C
 C     * CLIMATOLOGICAL SULFATE FIELD (FROM UNIT NUXSFX, IFF ISULF=0).
 C
-      REAL   SO4CROW(ILG,ILEV),SO4CROL(ILG,ILEV)
+      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SO4CROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C-------------------------------------------------------------------- 
 C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY. 
 C
@@ -84,3 +114,15 @@ C
 C 
       RETURN
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

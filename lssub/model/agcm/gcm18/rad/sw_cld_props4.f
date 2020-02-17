@@ -57,7 +57,6 @@ C
 C
 C     * INPUT DATA.
 C
-      REAL, INTENT(IN) ::
       REAL, INTENT(IN) :: DZ     (ILG,LAY)      !<Variable description\f$[units]\f$
       REAL, INTENT(IN) :: CLD    (ILG,LAY)      !<Variable description\f$[units]\f$
       REAL, INTENT(IN) :: CLW    (ILG,LAY)      !<IN G/M^3\f$[units]\f$

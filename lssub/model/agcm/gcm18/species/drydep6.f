@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE DRYDEP6(XROW,
      1                   FLNDROW,GTROWL,GTROWI,PRESSG,DSHJ,THROW,
      2                   SHJ,SICNROW,SNOROW,ZSOI,QROW,HMFNROW,
@@ -67,14 +72,46 @@ C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 
-      REAL   GTROWL(ILG),GTROWI(ILG)
-      REAL   DSHJ(ILG,ILEV),PRESSG(ILG),SHJ(ILG,ILEV)
-      REAL   THROW(ILG,ILEV),SICNROW(ILG),SNOROW(ILG),QROW(ILG,ILEV)
-      REAL   XROW(ILG,LEV,NTRAC),FLNDROW(ILG),HMFNROW(ILG)
-      REAL   ZVWC2,ZVW02,ZVWC4,ZVW04,ZSNCRI,ALFA
-      REAL   ZSOI(ILG)
-      REAL   ZFOR(ILG),DD4(ILG),DD6(ILG),DDD(ILG),DDB(ILG),DDO(ILG),
-     1       DDS(ILG),DEPB(ILG)
+      REAL   GTROWL(ILG)        !<Variable description\f$[units]\f$
+      REAL   GTROWI(ILG)        !<Variable description\f$[units]\f$
+      REAL   DSHJ(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   PRESSG(ILG)        !<Variable description\f$[units]\f$
+      REAL   SHJ(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL   THROW(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL   SICNROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   SNOROW(ILG)        !<Variable description\f$[units]\f$
+      REAL   QROW(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
+      REAL   FLNDROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   HMFNROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   ZVWC2              !<Variable description\f$[units]\f$
+      REAL   ZVW02              !<Variable description\f$[units]\f$
+      REAL   ZVWC4              !<Variable description\f$[units]\f$
+      REAL   ZVW04              !<Variable description\f$[units]\f$
+      REAL   ZSNCRI             !<Variable description\f$[units]\f$
+      REAL   ALFA               !<Variable description\f$[units]\f$
+      REAL   ZSOI(ILG)          !<Variable description\f$[units]\f$
+      REAL   ZFOR(ILG)          !<Variable description\f$[units]\f$
+      REAL   DD4(ILG)           !<Variable description\f$[units]\f$
+      REAL   DD6(ILG)           !<Variable description\f$[units]\f$
+      REAL   DDD(ILG)           !<Variable description\f$[units]\f$
+      REAL   DDB(ILG)           !<Variable description\f$[units]\f$
+      REAL   DDO(ILG)           !<Variable description\f$[units]\f$
+      REAL   DDS(ILG)           !<Variable description\f$[units]\f$
+      REAL   DEPB(ILG)          !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
       REAL   WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,RGASV,CPRESV
 
@@ -220,3 +257,15 @@ C
 C
       RETURN 
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE DUSTEMI3
      1    (FLNDROW,GTROW,PRESSG,DSHJ,SMFRAC,FNROL,BSFRAC,
      2    ZSPDSBS,USTARBS,SUZ0ROW,PDSFROW, 
@@ -42,21 +47,52 @@ C
 C 
 C      * I/O FIELDS.
 C 
-       REAL FLNDROW(ILG),GTROW(ILG),SMFRAC(ILG)
-       REAL PRESSG(ILG),DSHJ(ILG,ILEV)
-       REAL FNROL(ILG),BSFRAC(ILG),ZSPDSBS(ILG),USTARBS(ILG)
-       REAL SUZ0ROW(ILG),PDSFROW(ILG)
-       REAL SPOTROW(ILG)
-       REAL ST01ROW(ILG),ST02ROW(ILG)
-       REAL ST03ROW(ILG),ST04ROW(ILG),ST06ROW(ILG)
-       REAL ST13ROW(ILG),ST14ROW(ILG)
-       REAL ST15ROW(ILG),ST16ROW(ILG),ST17ROW(ILG)
-       REAL ESDROW(ILG),XEMIS(ILG,ILEV,NTRAC)   
+       REAL FLNDROW(ILG)        !<Variable description\f$[units]\f$
+       REAL GTROW(ILG)          !<Variable description\f$[units]\f$
+       REAL SMFRAC(ILG)         !<Variable description\f$[units]\f$
+       REAL PRESSG(ILG)         !<Variable description\f$[units]\f$
+       REAL DSHJ(ILG,ILEV)      !<Variable description\f$[units]\f$
+       REAL FNROL(ILG)          !<Variable description\f$[units]\f$
+       REAL BSFRAC(ILG)         !<Variable description\f$[units]\f$
+       REAL ZSPDSBS(ILG)        !<Variable description\f$[units]\f$
+       REAL USTARBS(ILG)        !<Variable description\f$[units]\f$
+       REAL SUZ0ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL PDSFROW(ILG)        !<Variable description\f$[units]\f$
+       REAL SPOTROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST01ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST02ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST03ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST04ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST06ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST13ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST14ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST15ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST16ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ST17ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL ESDROW(ILG)         !<Variable description\f$[units]\f$
+       REAL XEMIS(ILG,ILEV,NTRAC)!<Variable description\f$[units]\f$
 C
-       REAL FALLROW(ILG),FA10ROW(ILG)
-       REAL FA2ROW(ILG),FA1ROW(ILG)
-       REAL DUWDROW(ILG),USMKROW(ILG)
-       REAL DUSTROW(ILG),DUTHROW(ILG)
+       REAL FALLROW(ILG)        !<Variable description\f$[units]\f$
+       REAL FA10ROW(ILG)        !<Variable description\f$[units]\f$
+       REAL FA2ROW(ILG)         !<Variable description\f$[units]\f$
+       REAL FA1ROW(ILG)         !<Variable description\f$[units]\f$
+       REAL DUWDROW(ILG)        !<Variable description\f$[units]\f$
+       REAL USMKROW(ILG)        !<Variable description\f$[units]\f$
+       REAL DUSTROW(ILG)        !<Variable description\f$[units]\f$
+       REAL DUTHROW(ILG)        !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C      * INTERNAL WORK FIELDS.
 C
@@ -661,3 +697,15 @@ C
       RETURN
 C
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}      

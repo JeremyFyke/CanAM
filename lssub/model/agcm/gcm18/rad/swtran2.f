@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SWTRAN2(REFL, TRAN, CUMDTR, TRAN0, TAUA, TAUR, TAUG,
      1                   TAUOMA, TAUOMGA, F1, F2, TAUCS, TAUOMC, 
      2                   TAUOMGC, CLD, CLDM, A1, RMU, C1, C2, ALBSUR,
@@ -62,17 +67,46 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL   REFL(ILG,2,LEV), TRAN(ILG,2,LEV), CUMDTR(ILG,4,LEV), 
-     1       TRAN0(ILG)
-      REAL   TAUA(ILG,LAY),TAUR(ILG,LAY),TAUG(ILG,LAY),TAUOMA(ILG,LAY),
-     1       TAUOMGA(ILG,LAY),F1(ILG,LAY),F2(ILG,LAY),TAUCS(ILG,LAY),
-     2       TAUOMC(ILG,LAY),TAUOMGC(ILG,LAY),CLD(ILG,LAY), 
-     3       CLDM(ILG,LAY),A1(ILG,11),RMU(ILG),C1(ILG),C2(ILG),
-     4       ALBSUR(ILG),CSALB(ILG)
+      REAL   REFL(ILG,2,LEV)    !<Variable description\f$[units]\f$
+      REAL   TRAN(ILG,2,LEV)    !<Variable description\f$[units]\f$
+      REAL   CUMDTR(ILG,4,LEV)  !<Variable description\f$[units]\f$
+      REAL   TRAN0(ILG)         !<Variable description\f$[units]\f$
+      REAL   TAUA(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   TAUR(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   TAUOMA(ILG,LAY)    !<Variable description\f$[units]\f$
+      REAL   TAUOMGA(ILG,LAY)   !<Variable description\f$[units]\f$
+      REAL   F1(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL   F2(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL   TAUCS(ILG,LAY)     !<Variable description\f$[units]\f$
+      REAL   TAUOMC(ILG,LAY)    !<Variable description\f$[units]\f$
+      REAL   TAUOMGC(ILG,LAY)   !<Variable description\f$[units]\f$
+      REAL   CLD(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL   CLDM(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   A1(ILG,11)         !<Variable description\f$[units]\f$
+      REAL   RMU(ILG)           !<Variable description\f$[units]\f$
+      REAL   C1(ILG)            !<Variable description\f$[units]\f$
+      REAL   C2(ILG)            !<Variable description\f$[units]\f$
+      REAL   ALBSUR(ILG)        !<Variable description\f$[units]\f$
+      REAL   CSALB(ILG)         !<Variable description\f$[units]\f$
       REAL*8 RDF (ILG,4,LAY), TDF (ILG,4,LAY), RDR (ILG,4,LAY),
      1       TDR (ILG,4,LAY), DTR (ILG,4,LAY), RMDF(ILG,4,LEV),
      2       TMDR(ILG,4,LEV), RMUR(ILG,4,LEV), RMUF(ILG,4,LEV)
-      INTEGER NBLK(ILG, LAY), NCT(ILG)
+      INTEGER NBLK(ILG, LAY)    !<Variable description\f$[units]\f$
+      INTEGER NCT(ILG)          !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 c
 c     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
 c     * from two-stream calculation in clear-sky.
@@ -517,3 +551,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}      

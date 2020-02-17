@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SWTRAN_MCICA (REFL, TRAN, ITILE,
      1                         UCUMDTR, TRAN0, TAUA, TAUR, TAUG,
      2                         TAUOMA, TAUOMGA, F1, F2, TAUC,
@@ -84,21 +89,47 @@ C----------------------------------------------------------------------C
      +INTEGER (I-N)
 
 C     
-      REAL CUMDTR(ILG,2,LEV), UCUMDTR(ILG,2,LEV), TRAN0(ILG)
-      REAL REFL(ILG,NTILE,2,LEV), TRAN(ILG,NTILE,2,LEV),
-     1     ALBSURT(ILG,NTILE), CSALBT(ILG,NTILE)
-      REAL TAUA(ILG,LAY), TAUR(ILG,LAY), TAUG(ILG,LAY), TAUOMA(ILG,LAY),
-     1     TAUOMGA(ILG,LAY), F1(ILG,LAY), F2(ILG,LAY),
-     2     TAUC(ILG,LAY), TAUOMC(ILG,LAY),
-     3     TAUOMGC(ILG,LAY), CLD(ILG,LAY),
-     3     RMU(ILG), C1(ILG), C2(ILG)
+      REAL CUMDTR(ILG,2,LEV)
+      REAL UCUMDTR(ILG,2,LEV)   !<Variable description\f$[units]\f$
+      REAL TRAN0(ILG)           !<Variable description\f$[units]\f$
+      REAL REFL(ILG,NTILE,2,LEV)!<Variable description\f$[units]\f$
+      REAL TRAN(ILG,NTILE,2,LEV)!<Variable description\f$[units]\f$
+      REAL ALBSURT(ILG,NTILE)   !<Variable description\f$[units]\f$
+      REAL CSALBT(ILG,NTILE)    !<Variable description\f$[units]\f$
+      REAL TAUA(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL TAUR(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL TAUG(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL TAUOMA(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL TAUOMGA(ILG,LAY)     !<Variable description\f$[units]\f$
+      REAL F1(ILG,LAY)          !<Variable description\f$[units]\f$
+      REAL F2(ILG,LAY)          !<Variable description\f$[units]\f$
+      REAL TAUC(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL TAUOMC(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL TAUOMGC(ILG,LAY)     !<Variable description\f$[units]\f$
+      REAL CLD(ILG,LAY)         !<Variable description\f$[units]\f$
+      REAL RMU(ILG)             !<Variable description\f$[units]\f$
+      REAL C1(ILG)              !<Variable description\f$[units]\f$
+      REAL C2(ILG)              !<Variable description\f$[units]\f$
       REAL*8 RDF(ILG,2,LAY), TDF(ILG,2,LAY), RDR(ILG,2,LAY),
      1     TDR(ILG,2,LAY), DTR(ILG,2,LAY), UDTR(ILG,2,LAY)
 
       REAL*8 RMDF(ILG,NTILE,2,LEV), TMDR(ILG,NTILE,2,LEV),
      1       RMUR(ILG,NTILE,2,LEV), RMUF(ILG,NTILE,2,LEV)
-      INTEGER NCT(ILG)
-      INTEGER ITILE(ILG,NTILE)
+      INTEGER NCT(ILG)          !<Variable description\f$[units]\f$
+      INTEGER ITILE(ILG,NTILE)  !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 c
 c     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
@@ -536,3 +567,15 @@ C
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

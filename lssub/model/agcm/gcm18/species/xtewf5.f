@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE XTEWF5(XEMIS,EBWAROW,EOWAROW,ESWAROW,DSHJ,PRESSG,ZF, 
      1                  LEVWF, NTRAC, ZTMST, ILEV, LEV, IL1, IL2, ILG,
      2                  IOCO,IOCY,IBCO,IBCY,IDMS,ISO2)
@@ -42,12 +47,16 @@ C
 C     
 C     * INPUT FIELDS
 C
-      REAL EBWAROW(ILG,LEVWF),EOWAROW(ILG,LEVWF),ESWAROW(ILG,LEVWF) 
+      REAL EBWAROW(ILG,LEVWF)   !<Variable description\f$[units]\f$
+      REAL EOWAROW(ILG,LEVWF)   !<Variable description\f$[units]\f$
+      REAL ESWAROW(ILG,LEVWF)   !<Variable description\f$[units]\f$
 C
 C     * I/O FIELDS.
 C
-      REAL DSHJ(ILG,ILEV), PRESSG(ILG), ZF(ILG,ILEV)
-      REAL XEMIS(ILG,ILEV,NTRAC)
+      REAL DSHJ(ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL PRESSG(ILG)          !<Variable description\f$[units]\f$
+      REAL ZF(ILG,ILEV)         !<Variable description\f$[units]\f$
+      REAL XEMIS(ILG,ILEV,NTRAC)!<Variable description\f$[units]\f$
 C
 C     * INTERNAL WORK FIELDS.
 C
@@ -55,7 +64,21 @@ C
       REAL  ,  DIMENSION(ILG) ::  T_EBWA,T_BWA
       REAL  ,  DIMENSION(ILG) ::  T_EOWA,T_OWA
       REAL  ,  DIMENSION(ILG) ::  T_ESWA,T_SWA
-      INTEGER, DIMENSION(ILG) ::  LSO2,HSO2
+      INTEGER, DIMENSION(ILG) ::  LSO2  !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) ::  HSO2
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
       COMMON /PARAMS/ WW,     TW,    A,     ASQ,  GRAV, RGAS,  RGOCP,
      1                RGOASQ, CPRES, RGASV, CPRESV
@@ -188,3 +211,15 @@ C   --------------------------------------------------------------
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -64,7 +64,7 @@ C
       REAL  ,  DIMENSION(ILG) ::  T_EBWA,T_BWA
       REAL  ,  DIMENSION(ILG) ::  T_EOWA,T_OWA
       REAL  ,  DIMENSION(ILG) ::  T_ESWA,T_SWA
-      INTEGER, DIMENSION(ILG) ::  LSO2  !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) ::  LSO2  
       INTEGER, DIMENSION(ILG) ::  HSO2
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS

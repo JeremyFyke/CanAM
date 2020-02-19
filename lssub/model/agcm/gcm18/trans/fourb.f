@@ -85,6 +85,11 @@ C     * WORK ARRAYS.
 C
       real four1(2, ilh, nlat, nlev)    !<Variable description\f$[units]\f$
       real wrks (2, ilh, nlat, nlev)    !<Variable description\f$[units]\f$ 
+C
+C     * OTHER ARRAYS.
+C
+      REAL TRIGS(LON)                   !<Variable description\f$[units]\f$
+      INTEGER IFAX(*)                   !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -98,11 +103,6 @@ C REAL BETA !< This is the adjustable factor for computing liquid cloud effectiv
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
-C
-C     * OTHER ARRAYS.
-C
-      REAL TRIGS(LON)
-      INTEGER IFAX(*)
 C-----------------------------------------------------------------------
       IR    = LM - 1 
       ILG   = 2*ILH 

@@ -12,7 +12,8 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 
-      real s(2,la,ilev),wrks(2,ilev,la) !<Variable description\f$[units]\f$
+      real s(2,la,ilev)    !<Variable description\f$[units]\f$
+      real wrks(2,ilev,la) !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

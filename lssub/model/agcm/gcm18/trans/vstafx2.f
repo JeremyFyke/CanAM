@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       subroutine vstafx2(f,s,alp,
      1                   nlev,nlat,ntot)
 
@@ -21,9 +26,24 @@ c     * routine and since the level dimension is the innermost, all
 c     * sizes referring to level are passed as "2*...".
 c
       implicit none
-      real s(2*nlev,ntot),f(2*nlev,nlat)
-      real*8  alp(nlat,ntot+1)
-      real alpha, beta
+      real s(2*nlev,ntot)       !<Variable description\f$[units]\f$
+      real f(2*nlev,nlat)       !<Variable description\f$[units]\f$
+      real*8  alp(nlat,ntot+1)  !<Variable description\f$[units]\f$
+      real alpha
+      real beta                 !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 c
 c     * internal work array for 32-bit case.
 c     * this is required since sgemm requires 32-bit arrays and
@@ -56,3 +76,15 @@ c
 c
       return
       end
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

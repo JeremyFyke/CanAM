@@ -1,5 +1,4 @@
 FC := ftn
 FFLAGS := -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -openmp -list -traceback -O2 -mp1 -static-intel -assume buffered_stdout,protect_parens -convert big_endian -threads -axSKYLAKE-AVX512 -align array64byte -DIntelFTN -mkl -I.
-FFLAGS_CPL := -r8 -i8
 LDFLAGS := -L/home/scrd102/package/esmf/linux64-hare-esmf-7.0.1-intel-ftn/lib -lesmf -openmp -mkl
 LD := ftn 

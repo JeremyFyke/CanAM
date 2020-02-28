@@ -40,11 +40,11 @@ C
 C.....Physical dimension sizes
 
 C     * number of model levels
-      INTEGER, PARAMETER :: ILEV = _PAR_L
+      INTEGER, PARAMETER :: ILEV = _PAR_ILEV
       INTEGER, PARAMETER :: ILEVP1 = ILEV + 1
 
 C     * number of moisture levels
-      INTEGER, PARAMETER :: LEVS = _PAR_S
+      INTEGER, PARAMETER :: LEVS = _PAR_LEVS
 
 C     * number of longitudes on the physics grid
       INTEGER, PARAMETER :: LONSL   = _PAR_LONSL
@@ -84,7 +84,7 @@ C     * number of chained dymanics latitudes or 1 for sublatitude cases
 C     * physics "chained latitude" dimension
 C     * ILG = LONP+1        for sublatitude case
 C     * ILG = ILGSL*NLATJ+1 for chained latitude case
-      INTEGER, PARAMETER :: ILG = _PAR_I
+      INTEGER, PARAMETER :: ILG = _PAR_ILG
 
 C     * Zonal mean latitude dimension
        INTEGER, PARAMETER :: ILGZ = LONSZ+1
@@ -100,7 +100,7 @@ C
 C     * dynamics "chained latitude" dimension
 C     * ILGD = LOND+1          for sublatitude case
 C     * ILGD = ILGSLD*NLATJD+1 for chained latitude case
-      INTEGER, PARAMETER :: ILGD = _PAR_D
+      INTEGER, PARAMETER :: ILGD = _PAR_ILGD
 
 C     * physics "chained latitude" dimension
       INTEGER, PARAMETER :: ILG_TP = ILGSL*NLATJ+1

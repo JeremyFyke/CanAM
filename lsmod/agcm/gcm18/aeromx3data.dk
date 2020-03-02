@@ -1,4 +1,9 @@
 %DECK AEROMX3DATA
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE AEROMX3DATA
 C----------------------------------------------------------------------C
 C     OPTICAL PROPERTIES OF THE MIXED AEROSOLS OF SULFATE, BC AND OC,  C
@@ -8,6 +13,19 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
       COMMON /AMIX3OPT/AEROMX3S(17,2592), AEROMX3L(9,2592)
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       DATA ((AEROMX3S(I,J),I=1,17),J=1,250)                            /
      1  1.000,2.2241,0.4648,0.0904,0.1273,1.552,0.437,0.999999,0.999992,
      2 9.927E-01,5.046E-02,1.000E+00,0.5389,0.4154,0.2987,0.1366,0.5020,
@@ -7803,3 +7821,15 @@ C
      1 0.5880,0.5181,0.4026,0.3257,0.2748,0.2273,0.1637,0.1021,0.0645/
        RETURN
        END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

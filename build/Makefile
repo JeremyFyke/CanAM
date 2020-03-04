@@ -5,7 +5,8 @@ JOBS := 16
 MKMF_TEMPLATE := mkmf.ifort 
 AGCM_EXE := AGCM
 .DEFAULT_GOAL := AGCM
-ADD_AGCM_FLAGS :=
+ADD_AGCM_FLGS :=
+ADD_DIAG_FLGS :=
 
 # handle 32bit/64bit option
 ifdef agcm32bit
@@ -14,13 +15,14 @@ else
     AGCM32bit := on
 endif
 ifeq ($(AGCM32bit),off)
-    # add 64bit options to AGCM compilation
+    # add 64bit options to AGCM compilation and the required DIAG routines
     ADD_AGCM_FLGS += -o "-r8 -i8"
+    ADD_DIAG_FLGS += -o "-r8 -i8"
 endif
 
 # diagnostics library
 libdiag.a makefile.CanDIAG:
-	$(MKMF) -t $(MKMF_TEMPLATE) -p libdiag.a -m Makefile.CanDIAG path_names_diag
+	$(MKMF) -t $(MKMF_TEMPLATE) -p libdiag.a -m Makefile.CanDIAG $(ADD_DIAG_FLGS) path_names_diag
 	make -j$(JOBS) -f Makefile.CanDIAG
 
 # library of codes that MUST be compiled with 64bit

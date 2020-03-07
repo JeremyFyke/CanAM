@@ -1,4 +1,9 @@
 %DECK SFCPROC2 
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SFCPROC2(
      1               HFSROL, HFLROL, QFSROL, TFXROW, QFXROW,
      2               HFSROT, CDMROT, QGROT,  QFSROT,
@@ -455,49 +460,73 @@ C
 C
 C     * SURFACE TYPE INFORMATION ARRAYS (FRACTIONS).
 C
-      REAL, DIMENSION(ILG)  :: FLNDROW, FLKRROW, FLKUROW, FWATROW
-      REAL, DIMENSION(ILGM) ::          FLKRGAT, FLKUGAT
+      REAL, DIMENSION(ILG)  :: FLNDROW 		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)  :: FLKRROW		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)  :: FLKUROW		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)  :: FWATROW 		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILGM) :: FLKRGAT		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILGM) :: FLKUGAT		!<Variable description\f$[units]\f$
 C
 C     * Arrays to calculate soil albedo.
 C
-      REAL, DIMENSION(ILG)     :: ALGWVROT,ALGWNROT,ALGDVROT,ALGDNROT
+      REAL, DIMENSION(ILG)     :: ALGWVROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     :: ALGWNROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     :: ALGDVROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     :: ALGDNROT 	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILG)     :: ALGWVGAT,ALGWNGAT,ALGDVGAT,ALGDNGAT
 
-      REAL, DIMENSION(ILG,NTLD,IGND) :: TGROT, THLQROT, THICROT
+      REAL, DIMENSION(ILG,NTLD,IGND) :: TGROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THLQROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THICROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM,IGND) ::     TGGAT, THLQGAT, THICGAT
 C
-      REAL, DIMENSION(ILG,NTLD) ::
-     1      TPNDROT, ZPNDROT, TBASROT,
-     2      TVROT,   WVLROT,  WVFROT,
-     3      TTROT,   MVROT,   TACROT,
-     4      QACROT
+      REAL, DIMENSION(ILG,NTLD) :: TPNDROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: ZPNDROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: TBASROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: TVROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: WVLROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: WVFROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: TTROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: MVROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: TACROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD) :: QACROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM) ::
      1      TPNDGAT, ZPNDGAT, TBASGAT,
      2      TVGAT,   WVLGAT,  WVFGAT,
      3      TTGAT,   MVGAT,   TACGAT,
      4      QACGAT
 C
-      REAL, DIMENSION(ILG,IM) ::
-     1      ANROT,   TNROT,   RHONROT, FNROT,
-     2      SNOROT,  GTROT,   FAREROT, WSNOROT,
-     3      REFROT,  BCSNROT, EMISROT,
-     4      CDMROT,  QGROT,   HFSROT,  QFSROT
+      REAL, DIMENSION(ILG,IM) ::ANROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::TNROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::RHONROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::FNROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::SNOROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::GTROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::FAREROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::WSNOROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::REFROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::BCSNROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::EMISROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::CDMROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::QGROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::HFSROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) ::QFSROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM) ::
      1      ANGAT,   TNGAT,   RHONGAT, FNGAT,
      2      SNOGAT,  GTGAT,   FAREGAT, WSNOGAT,
      3      REFGAT,  BCSNGAT, EMISGAT
 C
-      REAL, DIMENSION(ILG,IM,NBS) ::
-     1      CSALROT, SALBROT
-      REAL, DIMENSION(ILGM,NBS) ::
-     1      CSALGAT, SALBGAT
+      REAL, DIMENSION(ILG,IM,NBS) :: CSALROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM,NBS) :: SALBROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILGM,NBS) :: CSALGAT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILGM,NBS) :: SALBGAT	!<Variable description\f$[units]\f$
 C
 C     * TILE AGGREGATES OF THE ABOVE ROT FIELDS:
 C
-      REAL, DIMENSION(ILG,NBS) ::
-     1      CSALROL,SALBROL
+      REAL, DIMENSION(ILG,NBS) :: CSALROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) :: SALBROL	!<Variable description\f$[units]\f$
 C     
-      REAL, DIMENSION(ILG,NTLD,4) :: TSFSROT
+      REAL, DIMENSION(ILG,NTLD,4) :: TSFSROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM,4) ::     TSFSGAT
 C
       REAL, DIMENSION(ILGM,IGND) ::  GFLXGAT
@@ -507,21 +536,45 @@ C
 C    
 C     * GRID-AVERAGED VERSIONS OF LAND SURFACE PROGNOSTIC VARIABLES (OUTPUT).
 C
-      REAL, DIMENSION(ILG,IGND) :: TGROW, GFLXROW
+      REAL, DIMENSION(ILG,IGND) :: TGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND) :: GFLXROW	!<Variable description\f$[units]\f$
 C
-      REAL, DIMENSION(ILG) :: 
-     1      ZPNDROW, TBASROW, ANROW, TNROW, RHONROW, SNOROW, GTROW,
-     2      TVROW,   WVLROW,  WVFROW,  TTROW, MVROW, WSNOROW, 
-     3      REFROW, BCSNROW, EMISROW, DEPBROW
+      REAL, DIMENSION(ILG) :: ZPNDROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TBASROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ANROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RHONROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SNOROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GTROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WVLROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WVFROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TTROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: MVROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WSNOROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: REFROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BCSNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: EMISROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: DEPBROW	!<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG) ::
-     1     BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
-     2     BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
-     3     QFSLROL,QFSOROL,
-     4     SLIMROL,SLIMRsh,SLIMRlh
+      REAL, DIMENSION(ILG) :: BEGIROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BEGKROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BEGLROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BEGOROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BEGROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BWGIROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BWGKROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BWGLROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BWGOROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BWGROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFSLROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFSOROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SLIMROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SLIMRsh	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SLIMRlh	!<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG) ::
-     1     QFNROL, QFVFROL
+      REAL, DIMENSION(ILG) :: QFNROL
+      REAL, DIMENSION(ILG) :: QFVFROL
 C
 C     * LOCAL GATHERED ARRAYS.
 C
@@ -541,32 +594,52 @@ C     * VEGETATION CATEGORIES (ICAN), OR ICAN+1.
 C     * **NOTE**: THE FIRST 7 SETS ARE PASSED THROUGH THE CALL WHILE
 C     *           THE REMAINING ARE INTERNAL ONLY!
 C
-      REAL, DIMENSION(ILG,NTLD,ICANP1) :: 
-     1                                  FCANROT,LNZ0ROT,ALVCROT,ALICROT
+      REAL, DIMENSION(ILG,NTLD,ICANP1) ::FCANROT!<Variable description\f$[units]\f$ 
+      REAL, DIMENSION(ILG,NTLD,ICANP1) ::LNZ0RO !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,ICANP1) ::ALVCROT!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,ICANP1) ::ALICROT!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM,ICANP1)   :: FCANGAT,LNZ0GAT,ALVCGAT,ALICGAT
 C      
-      REAL, DIMENSION(ILG,NTLD,ICAN) :: PAMXROT,PAMNROT,CMASROT,ROOTROT
+      REAL, DIMENSION(ILG,NTLD,ICAN) :: PAMXROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,ICAN) :: PAMNROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,ICAN) :: CMASROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,ICAN) :: ROOTROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM,ICAN)     :: PAMXGAT,PAMNGAT,CMASGAT,ROOTGAT
 C
-      REAL, DIMENSION(ILG,NTLD,IGND) :: PORGROT,DLZWROT, THRROT, THMROT,
-     1                                    BIROT,PSISROT,GRKSROT,THRAROT, 
-     2                                  HCPSROT, TCSROT,THFCROT,THLWROT,
-     3                                  PSIWROT,ZBTWROT
+      REAL, DIMENSION(ILG,NTLD,IGND) :: PORGROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: DLZWROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THRROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THMROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: BIROT   !<Variable description\f$[units]\f$	
+      REAL, DIMENSION(ILG,NTLD,IGND) :: PSISROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: GRKSROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THRAROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: HCPSROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: TCSROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THFCROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: THLWROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: PSIWROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: ZBTWROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM,IGND)     :: PORGGAT,DLZWGAT, THRGAT, THMGAT,  
      1                                    BIGAT,PSISGAT,GRKSGAT,THRAGAT,
      2                                  HCPSGAT, TCSGAT,THFCGAT,THLWGAT,
      3                                  PSIWGAT,ZBTWGAT
 C
-      REAL, DIMENSION(ILG,NTLD)      ::  DRNROT,SOCIROT
+      REAL, DIMENSION(ILG,NTLD)      ::  DRNROT		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD)      ::  SOCIROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM)          ::  DRNGAT,SOCIGAT
 
-      INTEGER ISNDROT(ILG,NTLD,IGND), ISNDGAT(ILGM,IGND),
-     1        IGDRROT(ILG,NTLD),      IGDRGAT(ILGM)      
+      INTEGER ISNDROT(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
+      INTEGER ISNDGAT(ILGM,IGND)
+      INTEGER IGDRROT(ILG,NTLD)		!<Variable description\f$[units]\f$
+      INTEGER IGDRGAT(ILGM)      
 
-      REAL, DIMENSION(ILG,NTLD,IGND) :: SANDROT,CLAYROT,ORGMROT
+      REAL, DIMENSION(ILG,NTLD,IGND) :: SANDROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: CLAYROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTLD,IGND) :: ORGMROT !<Variable description\f$[units]\f$	
       REAL, DIMENSION(ILGM,IGND)     :: SANDGAT,CLAYGAT
       
-      REAL, DIMENSION(ILG,NTLD)      :: SDEPROT
+      REAL, DIMENSION(ILG,NTLD)      :: SDEPROT	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM)          :: SDEPGAT
 C
       REAL, DIMENSION(ILG,NTLD,ICAN) :: 
@@ -592,16 +665,40 @@ C
 C
 C     * ATMOSPHERIC AND GRID-CONSTANT INPUT VARIABLES.
 C
-      REAL, DIMENSION(ILG) :: RADJ,AREAROW
+      REAL, DIMENSION(ILG) :: RADJ	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: AREAROW	!<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG) :: 
-     1      ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW,  ZBLDROW,
-     2      CSZROW,  THLROW,  ULROW,   VLROW,
-     3      TAROW,   QAROW,   PRESROW, PREROW,  PADRROW, VPDROW ,
-     4      TADPROW, RHOAROW, RPCPROW, TRPCROW, SPCPROW, TSPCROW,
-     5      RHSIROW, DLONROW, Z0ORROW,
-     6      GGEOROW, RPREROW, SPREROW, CLDTROL, 
-     7      VMODL,   GUSTROL,  CO2ROW
+      REAL, DIMENSION(ILG) :: ZRFMROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ZRFHROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ZDMROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ZDHROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ZBLDROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CSZROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: THLROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ULROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: VLROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TAROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QAROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PRESROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PREROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PADRROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: VPDROW  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TADPROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RHOAROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RPCPROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TRPCROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SPCPROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TSPCROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RHSIROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: DLONROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: Z0ORROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GGEOROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RPREROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SPREROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CLDTROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: VMODL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GUSTROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CO2ROW	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM) ::            
      1      ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,  ZBLDGAT,
      2      CSZGAT,  THLGAT,  ULGAT,   VLGAT,
@@ -611,9 +708,13 @@ C
      6      GGEOGAT, RPREGAT, CLDTGAT,
      7      VMODGAT, GUSTGAT,  CO2GAT
 C
-      REAL, DIMENSION(ILG,IM,NBS) ::
-     1      FSFBROT, FSSBROT, FSDBROT, CSDBROT, CSFBROT
-      REAL, DIMENSION(ILG,NBS)    :: WRKAROL, WRKBROL
+      REAL, DIMENSION(ILG,IM,NBS) :: FSFBROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM,NBS) :: FSSBROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM,NBS) :: FSDBROT 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM,NBS) :: CSDBROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM,NBS) :: CSFBROT	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS)    :: WRKAROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS)    :: WRKBROL	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM,NBS) ::
      1      FSFBGAT, FSSBGAT, FSDBGAT, CSDBGAT, CSFBGAT,
      2      WRKAGAT, WRKBGAT
@@ -625,26 +726,84 @@ C     *       "ROW" EQUIVILENT AVERAGED OVER THE MOSAIC
 C     *       TILES (ONLY TO BE EVENTUALLY USED FOR
 C     *       RIVER ROUTING).
 C
-      REAL, DIMENSION(ILG) ::
-     1      CDHROW,    CDMROW,    HFSROL,    TFXROW,    HFLROL,      
-     2      QFSROL,    QFXROW,    PETROW,    GAROW,     EFROW, 
-     3      QGROW,     GSNOROW,   
-     4      SFCTROW,   SFCUROW,   SFCVROW,   SFCQROW,   SFCHROW,
-     5      FCROL,     FGROL,     FGSROL,    FCSROL,
-     6      FSGVROW,   FSGNROW,   FSGGROW,   FLGVROW,   FLGNROW,
-     7      FLGGROW,   HFSVROW,   HFSNROW,   HFSGROW,   HFLVROW,
-     8      HFLNROW,   HFLGROW,   HMFVROW,   HMFNROW,   HFCVROW,
-     9      HFCNROW,   PIVFROW,   PIVLROW,   PINROW ,   PIGROW ,
-     A      QFGROW,    QFNROW,    QFVLROW,   QFVFROW,   
-     +      ROFROL,    ROFROW,    ROFOROL,   ROFOROW, 
-     B      ROFSROW,   ROFBROW,   ROFVROW,
-     C      ROFNROW,   ROVGROW,   WTRVROW,   WTRNROW,   WTRGROW,
-     D      DRROW,     WTABROW,   ILMOROW,   UEROW,     HBLROW,
-     E      FNROW,     HMFNROL,   ZNROL,     SMLTROL
-      REAL, DIMENSION(ILG,IM) ::
-     1      FSGROT, FLGROT, FSFROT, FSVROT, FSIROT, FDLROT
-      REAL, DIMENSION(ILG) ::
-     1      FSGROL, FLGROL, FSFROL, FSVROL, FSIROL, FDLROL
+      REAL, DIMENSION(ILG) :: CDHROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CDMROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFSROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TFXROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFLROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFSROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFXROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PETROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GAROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: EFROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GSNOROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SFCTROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SFCUROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SFCVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SFCQROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SFCHROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FCROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FGROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FGSROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FCSROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FSGVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FSGNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FSGGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FLGVROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FLGNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FLGGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFSVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFSNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFSGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFLVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFLNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFLGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HMFVROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HMFNROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFCVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFCNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PIVFROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PIVLROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PINROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PIGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFVLROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFVFROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFOROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFOROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFSROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFBROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROVGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WTRVROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WTRNROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WTRGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: DRROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: WTABROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ILMOROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: UEROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HBLROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HMFNROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ZNROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SMLTROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) :: FSGROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) :: FLGROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) :: FSFROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) :: FSVROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) :: FSIROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IM) :: FDLROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) ::FSGROL  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) ::FLGROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) ::FSFROL  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) ::FSVROL  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) ::FSIROL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) ::FDLROL	!<Variable description\f$[units]\f$
       REAL, DIMENSION(ILGM) ::    
      1      CDHGAT,    CDMGAT,    HFSGAT,    TFXGAT,    HFLGAT, 
      2      QFSGAT,    QFXGAT,    PETGAT,    GAGAT,     EFGAT, 
@@ -664,25 +823,45 @@ C
      1      FSGGAT, FLGGAT, FSFGAT, FSVGAT, FSIGAT, FDLGAT
 C      
       REAL, DIMENSION(ILGM,IGND)   :: HMFGGAT, HFCGGAT, QFVGGAT
-      REAL, DIMENSION(ILG,IGND)    :: HMFGROW, HFCGROW, QFVGROW
+      REAL, DIMENSION(ILG,IGND)    :: HMFGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND)    :: HFCGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND)    :: QFVGROW	!<Variable description\f$[units]\f$
 C      
       INTEGER ITCTGAT(ILGM,6,50)    
 C 
 C     * ARRAYS USED FOR OUTPUT AND DISPLAY PURPOSES.
 C
-      REAL, DIMENSION(ILG,IGND)    :: WGFROW, WGLROW, DZGROW, PORGROW,
-     1                                FCAPROW
+      REAL, DIMENSION(ILG,IGND)    :: WGFROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND)    :: WGLROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND)    :: DZGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND)    :: PORGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,IGND)    :: FCAPROW	!<Variable description\f$[units]\f$
 C
-      REAL, DIMENSION(ILG) :: ROF3HROL, PCPN3HROW      
+      REAL, DIMENSION(ILG) :: ROF3HROL		!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PCPN3HROW      	!<Variable description\f$[units]\f$
 C
 C     * ARRAYS USED FOR OTHER PURPOSES IN PHYSICS.
 C
-      REAL, DIMENSION(ILG,ICANP1)  :: FCANROW, LNZ0ROW
+      REAL, DIMENSION(ILG,ICANP1)  :: FCANROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,ICANP1)  :: LNZ0ROW	!<Variable description\f$[units]\f$
       
-      REAL, DIMENSION(ILG) :: 
-     1      PCPNROW, PCPNROL, FVGROW, FVNROW, SKYGROW, SKYNROW,
-     2      BSFRAC, SMFRAC, GTROWL, SNOROWL, FNROL,
-     3      VMODSO, VMODSBS,GTROWBS,USTARBS,CDML,CDMNL
+      REAL, DIMENSION(ILG) :: PCPNROW  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PCPNROL 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FVGROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FVNROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SKYGROW	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SKYNROW 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: BSFRAC 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SMFRAC  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GTROWL   	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SNOROWL	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FNROL   	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: VMODSO  	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: VMODSBS 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GTROWBS 	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: USTARBS	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CDML	!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CDMNL	!<Variable description\f$[units]\f$
 C
 C     * ARRAYS DEFINED TO PASS INFORMATION BETWEEN THE THREE MAJOR
 C     * SUBSECTIONS OF CLASS ("CLASSA", "CLASST" AND "CLASSW").          
@@ -723,100 +902,167 @@ C
 C=============================================================================
 C     * CTEM VARIABLES (DIMENSIONED EVEN IF NOT USED).
 C
-      REAL RMATCROT(ILG,NTLD,ICAN,IGND)
-      REAL RTCTMROT(ILG,NTLD,ICTEM,IGND)
+      REAL RMATCROT(ILG,NTLD,ICAN,IGND)	!<Variable description\f$[units]\f$
+      REAL RTCTMROT(ILG,NTLD,ICTEM,IGND)!<Variable description\f$[units]\f$
 
-      REAL CFCANROT(ILG,NTLD,ICANP1), CALVCROT (ILG,NTLD,ICANP1),
-     1     CALICROT(ILG,NTLD,ICANP1)
+      REAL CFCANROT(ILG,NTLD,ICANP1)	!<Variable description\f$[units]\f$
+      REAL CALVCROT (ILG,NTLD,ICANP1)	!<Variable description\f$[units]\f$
+      REAL CALICROT(ILG,NTLD,ICANP1) 	!<Variable description\f$[units]\f$
 
-      REAL AILCROT  (ILG,NTLD,ICAN),  PAICROT  (ILG,NTLD,ICAN),
-     1     SLAICROT (ILG,NTLD,ICAN),  ZOLNCROT (ILG,NTLD,ICAN),
-     2     CMASCROT (ILG,NTLD,ICAN)
+      REAL AILCROT  (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
+      REAL PAICROT  (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
+      REAL SLAICROT (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
+      REAL ZOLNCROT (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
+      REAL CMASCROT (ILG,NTLD,ICAN) 	!<Variable description\f$[units]\f$
 
-      REAL FCANCROT (ILG,NTLD,ICTEM), TODFCROT (ILG,NTLD,ICTEM),
-     1     AILCGROT (ILG,NTLD,ICTEM), SLAIROT  (ILG,NTLD,ICTEM),
-     2     CO2CG1ROT(ILG,NTLD,ICTEM), CO2CG2ROT(ILG,NTLD,ICTEM),
-     3     CO2CS1ROT(ILG,NTLD,ICTEM), CO2CS2ROT(ILG,NTLD,ICTEM)
+      REAL FCANCROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL TODFCROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL AILCGROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL SLAIROT  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL CO2CG1ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL CO2CG2ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL CO2CS1ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL CO2CS2ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
 
-      REAL CFLUXCSROT(ILG,NTLD),      CFLUXCGROT(ILG,NTLD)
+      REAL CFLUXCSROT(ILG,NTLD)		!<Variable description\f$[units]\f$
+      REAL CFLUXCGROT(ILG,NTLD)		!<Variable description\f$[units]\f$
 C
 C     * INPUT FIELDS TO MAIN CTEM ROUTINE FROM AVERAGE OVER
 C     * COUPLING PERIOD OF PREVIOUS COUPLING CYCLE.
 C
-      REAL TBARRTL  (ILG,NTLD,IGND),  TBARCRTL (ILG,NTLD,IGND),
-     1     TBARCSRTL(ILG,NTLD,IGND),  TBARGRTL (ILG,NTLD,IGND),
-     2     TBARGSRTL(ILG,NTLD,IGND),  THLIQCRTL(ILG,NTLD,IGND),
-     3     THLIQGRTL(ILG,NTLD,IGND),  THICECRTL(ILG,NTLD,IGND)
+      REAL TBARRTL  (ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
+      REAL TBARCRTL (ILG,NTLD,IGND) 	!<Variable description\f$[units]\f$
+      REAL TBARCSRTL(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
+      REAL TBARGRTL (ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
+      REAL TBARGSRTL(ILG,NTLD,IGND) 	!<Variable description\f$[units]\f$
+      REAL THLIQCRTL(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
+      REAL THLIQGRTL(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
+      REAL THICECRTL(ILG,NTLD,IGND) 	!<Variable description\f$[units]\f$
 C
-      REAL ANCSRTL  (ILG,NTLD,ICTEM), ANCGRTL  (ILG,NTLD,ICTEM),
-     1     RMLCSRTL (ILG,NTLD,ICTEM), RMLCGRTL (ILG,NTLD,ICTEM)
+      REAL ANCSRTL  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL ANCGRTL  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL RMLCSRTL (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL RMLCGRTL (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
 C
-      REAL TARTL    (ILG,NTLD),       FSNOWRTL (ILG,NTLD), 
-     1     TCANORTL (ILG,NTLD),       TCANSRTL (ILG,NTLD)
+      REAL TARTL    (ILG,NTLD)		!<Variable description\f$[units]\f$
+      REAL FSNOWRTL (ILG,NTLD) 		!<Variable description\f$[units]\f$
+      REAL TCANORTL (ILG,NTLD)		!<Variable description\f$[units]\f$
+      REAL TCANSRTL (ILG,NTLD)		!<Variable description\f$[units]\f$
 C
 C     * INPUT/OUTPUT FIELDS FROM MAIN CTEM ROUTINE.
 C
-      REAL SOILCROT (ILG,NTLD,ICTEMP1),  LITRCROT (ILG,NTLD,ICTEMP1),
-     1     ROOTCROT (ILG,NTLD,ICTEM),    STEMCROT (ILG,NTLD,ICTEM),
-     2     GLEAFCROT(ILG,NTLD,ICTEM),    BLEAFCROT(ILG,NTLD,ICTEM),
-     3     FALLHROT (ILG,NTLD,ICTEM),    POSPHROT (ILG,NTLD,ICTEM),
-     4     LEAFSROT (ILG,NTLD,ICTEM),    GROWTROT (ILG,NTLD,ICTEM),
-     5     LASTRROT (ILG,NTLD,ICTEM),    LASTSROT (ILG,NTLD,ICTEM),
-     6     THISYLROT(ILG,NTLD,ICTEM),    STEMHROT (ILG,NTLD,ICTEM),
-     7     ROOTHROT (ILG,NTLD,ICTEM),    TEMPCROT (ILG,NTLD,2),
-     8     ROOTDROT (ILG,NTLD,ICTEM),    AILCBROT (ILG,NTLD,ICTEM),
-     9     BMASVROT (ILG,NTLD,ICTEM),    VEGHROT  (ILG,NTLD,ICTEM)
+      REAL SOILCROT (ILG,NTLD,ICTEMP1)	!<Variable description\f$[units]\f$
+      REAL LITRCROT (ILG,NTLD,ICTEMP1)	!<Variable description\f$[units]\f$
+      REAL ROOTCROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
+      REAL STEMCROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL GLEAFCROT(ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
+      REAL BLEAFCROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL FALLHROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
+      REAL POSPHROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL LEAFSROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
+      REAL GROWTROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL LASTRROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
+      REAL LASTSROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL THISYLROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL STEMHROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL ROOTHROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL TEMPCROT (ILG,NTLD,2)	!<Variable description\f$[units]\f$
+      REAL ROOTDROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL AILCBROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL BMASVROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL VEGHROT  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
 C
-      REAL CVEGROT(ILG,NTLD), CDEBROT(ILG,NTLD), CHUMROT(ILG,NTLD),
-     1     FCOLROT(ILG,NTLD)
+      REAL CVEGROT(ILG,NTLD)	!<Variable description\f$[units]\f$
+      REAL CDEBROT(ILG,NTLD)	!<Variable description\f$[units]\f$
+      REAL CHUMROT(ILG,NTLD) 	!<Variable description\f$[units]\f$
+      REAL FCOLROT(ILG,NTLD)	!<Variable description\f$[units]\f$
 C
-      REAL CVEGROW(ILG),      CDEBROW(ILG),      CHUMROW(ILG),
-     1     CLAIROW(ILG),      CFNPROW(ILG),      CFNEROW(ILG),
-     2     CFRVROW(ILG),      CFGPROW(ILG),      CFNBROW(ILG),
-     3     CFFVROW(ILG),      CFFDROW(ILG),      CFLVROW(ILG),
-     4     CFLDROW(ILG),      CFLHROW(ILG),      CBRNROW(ILG),
-     5     CFRHROW(ILG),      CFHTROW(ILG),      CFLFROW(ILG),
-     6     CFRDROW(ILG),      CFRGROW(ILG),      CFRMROW(ILG),
-     7     CVGLROW(ILG),      CVGSROW(ILG),      CVGRROW(ILG),
-     8     CFNLROW(ILG),      CFNSROW(ILG),      CFNRROW(ILG),
-     9     CH4HROW(ILG),      CH4NROW(ILG),      WFRAROW(ILG),
-     A     CW1DROW(ILG),      CW2DROW(ILG),      FCOLROW(ILG)
+      REAL CVEGROW(ILG) !<Variable description\f$[units]\f$
+      REAL CDEBROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CHUMROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CLAIROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFNPROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFNEROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRVROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFGPROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFNBROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFFVROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFFDROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFLVROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFLDROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFLHROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CBRNROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRHROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFHTROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFLFROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRDROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFRGROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRMROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CVGLROW(ILG) !<Variable description\f$[units]\f$
+      REAL CVGSROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CVGRROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFNLROW(ILG) !<Variable description\f$[units]\f$
+      REAL CFNSROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CFNRROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CH4HROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CH4NROW(ILG)	!<Variable description\f$[units]\f$
+      REAL WFRAROW(ILG)	!<Variable description\f$[units]\f$
+      REAL CW1DROW(ILG) !<Variable description\f$[units]\f$
+      REAL CW2DROW(ILG)	!<Variable description\f$[units]\f$
+      REAL FCOLROW(ILG)	!<Variable description\f$[units]\f$
 C
-      REAL CFGPROL(ILG),    CFRVROL(ILG),    CFRHROL(ILG),
-     +     CFRDROL(ILG)
+      REAL CFGPROL(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRVROL(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRHROL(ILG)	!<Variable description\f$[units]\f$
+      REAL CFRDROL(ILG)	!<Variable description\f$[units]\f$
       
-      REAL CURFROW(ILG,ICTEM)
+      REAL CURFROW(ILG,ICTEM)	!<Variable description\f$[units]\f$
 C
-      REAL BRFRROW(ILG),   ! baresoilFrac
-     1     C3CRROW(ILG),   ! cropFracC3
-     2     C4CRROW(ILG),   ! cropFracC4
-     3     CRPFROW(ILG),   ! cropFrac
-     4     C3GRROW(ILG),   ! grassFracC3
-     5     C4GRROW(ILG),   ! grassFracC4
-     6     GRSFROW(ILG),   ! grassFrac
-     7     BDTFROW(ILG),   ! treeFracBdlDcd
-     8     BETFROW(ILG),   ! treeFracBdlEvg
-     9     NDTFROW(ILG),   ! treeFracNdlDcd
-     A     NETFROW(ILG),   ! treeFracNdlEvg
-     B     TREEROW(ILG),   ! treeFrac
-     C     VEGFROW(ILG),   ! vegFrac
-     D     C3PFROW(ILG),   ! c3PftFrac
-     E     C4PFROW(ILG),   ! c4PftFrac
-     F     CLNDROW(ILG)    ! cLand
+      REAL BRFRROW(ILG)   !< baresoilFrac\f$[units]\f$
+      REAL C3CRROW(ILG)   !< cropFracC3\f$[units]\f$
+      REAL C4CRROW(ILG)   !< cropFracC4\f$[units]\f$
+      REAL CRPFROW(ILG)   !< cropFrac\f$[units]\f$
+      REAL C3GRROW(ILG)   !< grassFracC3\f$[units]\f$
+      REAL C4GRROW(ILG)   !< grassFracC4\f$[units]\f$
+      REAL GRSFROW(ILG)   !< grassFrac\f$[units]\f$
+      REAL BDTFROW(ILG)   !< treeFracBdlDcd\f$[units]\f$
+      REAL BETFROW(ILG)   !< treeFracBdlEvg\f$[units]\f$
+      REAL NDTFROW(ILG)   !< treeFracNdlDcd\f$[units]\f$
+      REAL NETFROW(ILG)   !< treeFracNdlEvg\f$[units]\f$
+      REAL TREEROW(ILG)   !< treeFrac\f$[units]\f$
+      REAL VEGFROW(ILG)   !< vegFrac\f$[units]\f$
+      REAL C3PFROW(ILG)   !< c3PftFrac\f$[units]\f$
+      REAL C4PFROW(ILG)   !< c4PftFrac\f$[units]\f$
+      REAL CLNDROW(ILG)   !< cLand\f$[units]\f$
 
 C
-      REAL WETFROW(ILG),
-     1     WETSROW(ILG),      LGHTROW(ILG)
+      REAL WETFROW(ILG)		!<Variable description\f$[units]\f$
+      REAL WETSROW(ILG)		!<Variable description\f$[units]\f$
+      REAL LGHTROW(ILG)		!<Variable description\f$[units]\f$
 C
 C     * CTEM PFT FRACTIONS.
 C
-      REAL PREFROT(ILG,NTLD,ICTEM),     NEWFROT(ILG,NTLD,ICTEM)
+      REAL PREFROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+      REAL NEWFROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
 C
-      INTEGER    ICTEMMOD
+      INTEGER    ICTEMMOD	!<Variable description\f$[units]\f$
       INTEGER SPINFAST,PHTSYNON,DYNVEGON,LNDUSEON
       REAL CTMDELTAT
       LOGICAL DOFIRE
       REAL GCMIN, GCMAX                                        
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 #if defined (agcm_ctem)
 C
@@ -3547,3 +3793,15 @@ C***********************************************************************
 C========================================================================
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

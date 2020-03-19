@@ -759,7 +759,7 @@ WARN_LOGFILE           =
 # Note: If this tag is empty the current directory is searched.
 # IT SEEMS THAT .F90 files are not found and it is easier to specify here!
 
-INPUT                  = ../lssub/model/agcm/gcm18/phys ../lssub/model/agcm/gcm18/modl ../lssub/model/agcm/gcm18/conv ../lssub/model/agcm/gcm18/io ../lssub/model/agcm/gcm18/isccp_simulator 	../lssub/model/agcm/gcm18/lakes ../lssub/model/agcm/gcm18/mam_nonoro_gwd ../lssub/model/agcm/gcm18/mam_rad ../lssub/model/agcm/gcm18/ocean ../lssub/model/agcm/gcm18/rad ../lssub/model/agcm/gcm18/radforce ../lssub/model/agcm/gcm18/relax ../lssub/model/agcm/gcm18/river_routing ../lssub/model/agcm/gcm18/species ../lssub/model/agcm/gcm18/trans
+INPUT                  = lssub/model/agcm/gcm18/phys lssub/model/agcm/gcm18/modl lssub/model/agcm/gcm18/conv lssub/model/agcm/gcm18/io lssub/model/agcm/gcm18/isccp_simulator 	lssub/model/agcm/gcm18/lakes lssub/model/agcm/gcm18/mam_nonoro_gwd lssub/model/agcm/gcm18/mam_rad lssub/model/agcm/gcm18/ocean lssub/model/agcm/gcm18/rad lssub/model/agcm/gcm18/radforce lssub/model/agcm/gcm18/relax lssub/model/agcm/gcm18/river_routing lssub/model/agcm/gcm18/species lssub/model/agcm/gcm18/trans
 
 
 
@@ -849,7 +849,7 @@ EXAMPLE_RECURSIVE      = NO
 # that contain images that are to be included in the documentation (see the
 # \image command).
 
-IMAGE_PATH             = documentation/imagesForDoxygen
+IMAGE_PATH             = docs/documentation/imagesForDoxygen
 
 # The INPUT_FILTER tag can be used to specify a program that doxygen should
 # invoke to filter for each input file. Doxygen will invoke the filter program
@@ -1026,7 +1026,7 @@ GENERATE_HTML          = YES
 # The default directory is: html.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_OUTPUT            = documentation/html
+HTML_OUTPUT            = docs/documentation/html
 
 # The HTML_FILE_EXTENSION tag can be used to specify the file extension for each
 # generated HTML page (for example: .htm, .php, .asp).
@@ -1569,7 +1569,7 @@ GENERATE_LATEX         = YES
 # The default directory is: latex.
 # This tag requires that the tag GENERATE_LATEX is set to YES.
 
-LATEX_OUTPUT           = documentation/latex
+LATEX_OUTPUT           = docs/documentation/latex
 
 # The LATEX_CMD_NAME tag can be used to specify the LaTeX command name to be
 # invoked.

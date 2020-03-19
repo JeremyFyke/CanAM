@@ -1,7 +1,10 @@
 !>\file
-!>\brief Brief description of the routine purpose.
+!>\brief The main purpose of this subroutine is to evaluate convective available potential energy (CAPE)
+!! and define the location of the top of the layer that may be occupied by moist convection in a given 
+!! model column. This quantitiy is used in determining triggering conditions for moist convection and in 
+!! the closure conditions for deep (precipitating) convection.
 !!
-!! @author Routine author name(s)
+!! @author Norm McFarlane, John Scinocca
 !
       SUBROUTINE BUOYANA(Z,P,PF,T,Q,PRESSG,ILEV,ILEVM,ILG,IL1,IL2,
      1                   MSG,RRL,GRAV,CPRES,EPS1,EPS2,A,B,RGAS,RGASV,
@@ -32,26 +35,28 @@ C
 C     * I/O FIELDS:
 C
  
-      REAL  , DIMENSION(ILG,ILEV) ::Q !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::T !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::TC !<Variable description\f$[units]\f$      
+      REAL  , DIMENSION(ILG,ILEV) ::Q !< Grid slice of model water vapour mixing ratio on model levels \f$[g/g]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::T !< Grid slice of model prognostic temperature on model levels \f$[K]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::TC !<Parcel temperature \f$[K]\f$
       REAL  , DIMENSION(ILG,ILEV) ::QC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::QSTC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::Z !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::PF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::P !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::HMN !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::QSTC !<Saturation mixing ratio for the parcel \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::Z !< Height above the local column surface of model half levels (centers of layers) \f$[m]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::PF !< Grid slice of pressure on model layer interface levels \f$[mb]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::P !< Grid slice of pressure on model levels \f$[mb]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::HMN !<Moist static energy of the mean background air for the column \f$[units]\f$
 
-      REAL  , DIMENSION(ILG) ::TL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG) ::CAPE !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG) ::CAPEP !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG) ::PRESSG !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG) ::PBLT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG) ::TL    !<Parcel temperature at the LCL \f$[K]\f$
+      REAL  , DIMENSION(ILG) ::CAPE !< Convective available potential energy defined to include the entire region between
+                                    !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
+      REAL  , DIMENSION(ILG) ::CAPEP !<The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
+      REAL  , DIMENSION(ILG) ::PRESSG !< Grid slice of surface pressure \f$[Pa]\f$
+      REAL  , DIMENSION(ILG) ::PBLT !<Index of the level closest to the top of the boundary layer \f$[1]\f$
 
-      INTEGER, DIMENSION(ILG) ::LCL !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(ILG) ::LNB !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(ILG) ::MAXI !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(ILG) ::LPBL !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) ::LCL !< The lifting condensation level for an ascending, undiluted parcel of air initiated 
+                                    !! at the MAXI level \f$[1]\f$
+      INTEGER, DIMENSION(ILG) ::LNB !< The level of neutral buoyancy \f$[1]\f$
+      INTEGER, DIMENSION(ILG) ::MAXI !< The model level at which convection is initiated \f$[1]\f$
+      INTEGER, DIMENSION(ILG) ::LPBL !< The level corresponding to the top of the planetary boundary layer \f$[1]\f$
 
 C
 C     * INTERNAL WORK FIELDS (THE FIRST SET ARE PROMOTED TO
@@ -250,14 +255,115 @@ C
       END
 
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \section sec_theory Theoretical formulation
+!!\n 
+!! The basic definition of CAPE is as follows:
+!!\n
 !! \f{equation}{
-!!  F_1=ma_1
+!! CAPE=\intop_{zb}^{zt}\frac{g(T_{v}^{(p)}-\bar{T_{v})}}{\bar{T_{v}}}dz \tag{1}
 !! \f}
+!!\n
+!! The integrand in this formula is the buoyancy (\f$B^{(p)})\f$of a parcel
+!! of air which undergoes undiluted adiabatic ascent between the base
+!! level (\f$z_{b})\f$ and uppermost level (\f$z_{t})\f$ may be reached by
+!! moists onvection. This level is typically the level of nuetral buoyancy
+!! (LNB) for conditionally unstable atmospheric column.
+!!\n 
+!! The virtual temperature (\f$T_{v})\f$ is defined using a standard approximation
+!! as \f$T_{v}\simeq T[1+(\frac{1}{\epsilon}-1)r_{v}-r_{c}]\simeq T(1+.61r_{v}-r_{c})\f$,
+!! where \f$\epsilon\simeq.622\f$ is the ratio of the gas constants for
+!! dry air (\f$R_{d})\f$ and water vapour (\f$R_{v})\f$. (ref: \textbf{AMS
+!! Glossary of Meteorology; http://glossary.ametsoc.org/wiki/Virtual\_temperature}).
+!! The remaining quantities in the above formulae are defined as follows:
+!!\n 
+!! \f$r_{v},r_{c}=r_{l}+r_{i}\f$: respectively mixing ratios of water vapour
+!! and condensed [liquid (\f$r_{l})\f$ plus solid (\f$r_{i})\f$] water.
+!!\n 
+!! \f$g(=9.8m/s^{2}):\f$ acceleration due to gravity.
+!!\n 
+!! \f$z_{b},z_{c}:\f$ respectively the base and top levels of the convective
+!! layer.
+!!\n 
+!! \f$T_{v}^{(p)}\f$: the virtual temperature associated with a parcel of
+!! air lifted adiabatically from the base level (\f$z_{b})\f$ taking into
+!! accout the effects of condensation and latent heat release. The ascent
+!! is assumed to be reversible (i.e. all of the condensate generated
+!! in the ascent is carried upward with the parcel).
+!!\n 
+!! \f$\bar{T_{v}}\f$: the virtual temperature of the background (mean state)
+!! air (evuated from input values of the background temperature and water
+!! vapour mixing ratio).
+!!\n 
+!! \subsection ssec_conservation Conservation assumptions and determination of the parcel properties
+!!\n 
+!! In the operational formulation it is assumed that the moist static
+!! energy (\f$h^{(p)}=c_{p}T^{(p)}+L_{v}r_{v}^{(p)}+gz)\f$ and total water
+!! (vapour plus condensate: \f$r_{t}=r_{v}+r_{c}\f$), of the parcel are
+!! conserved during the lifting process, where \f$c_{p}\f$ is the specifice
+!! heat at constant pressure, \f$L_{v}\f$ is the latent heat of vapourization.
+!! Conservation of moist static energy is a \textit{simplifying assumption}
+!! (see \textbf{Romps, 2015, DOI: 10.1175/JAS-D-15-0054.1} ). Note that
+!! the moist static energy can be decomposed as the sum of the dry static
+!! energy (\f$s^{(p)}=c_{p}T^{(p)}+gz)\f$ and the latent heat term (\f$L_{v}r_{v}^{(p)})\f$.
+!! It is assumed that these quantities are separately conserved for adiabatic
+!! ascent of unsaturated air.
+!!\n 
+!! In the operational formulation these quantities are initialized to
+!! the background values at the base level, i.e.
+!!\n
+!! \f{equation}{
+!! h^{(p)}=\bar{h}(z_{b}) \tag{2}
+!! \f}
+!!\n
+!! \f{equation}{
+!! r_{t}^{(p)}=\bar{r}(z_{b}) \tag{3}
+!! \f}
+!!\n
+!! where the overbar denotes environmental values. These quatitied are
+!! independant of height under the conservationnassumption. However the
+!! parcel properties (temperature, water vapour mixing ratio, and condensed
+!! water mixing ratio) do vary in the vertical. The parcel is typically
+!! unsaturated at the base level but becomes saturated at the lifting
+!! condensation level (LCL) and posotovely buoyant (\f$T_{v}^{(p)}>\bar{T}_{v}\f$
+!! ) at the level of free convetion (LFC). At any level the temperature,
+!! specific humidity, and water content of the parcel are evaluated in tincld3.f.
+!!\n 
+!! \subsection ssec_lnb Level of nuetral buoyancy, cloud base, cloud top, parcel vertical velocity}
+!!\n 
+!! Once the parcel properties have been determined via the subroutine
+!! TINCLD3, the parcel buoyancy is readily determined. This quantitly
+!! will typically be close to zero within a dry daytime planetery boundary
+!! layer (PBL) where the background temperature is structure is close
+!! to dry-adiabatic and the water vapour mixing ratio nearly homogeneous
+!! (i.e. characteristic of the well mixed turbulent part of the PBL),
+!! and negative within the stable stratified region between the well-mixed
+!! part and the LFC. In general, however the backgound atmosphere is
+!! stable stratified in the region above the LFC in suvh a way that the
+!! parcel buoyancy eventually becomes negative again and remains so on
+!! further lifting. The level at which the parcel buoyancy becomes negative
+!! and remains so is usually referred to as the level of nuetral buoynancy
+!! (LNB).
+!!\n
+!!\n
+!! However pecause the background virtual temperature varies with heigh
+!! there may be layers of limited vertical extent where the parcel buoyancy
+!! is negative but flanked by layers where it is positive. In principle
+!! a positively buoyant ascending parcel that enters sugh a layer from
+!! below may have sufficient vertical momentum to ascend through the
+!! negatively buoyant region. To account for this the following simple
+!! equation for the vertical velocity is used:
+!!\n
+!! \f{equation}{
+!! \frac{\partial}{\partial z}\left(\frac{w_{(p)}^{2}}{2}\right)=B^{(p)} \tag{4}
+!! \f}
+!!\n
+!! This equation is intergrated upward level by level numerically between
+!! the LCL and higher levels. The parcel vertical velocity (\f$w_{(p)})\f$
+!! is set to an arbitrary positive value ( default value = 0.4 m/s )
+!! at the LCL. All levels above this level where the vertical velocity
+!! remins positive are regarded as potentially part of the region within
+!! the atmospheric column where moist convection may be active. The operational
+!! LNB (\f$z_{t})\f$is assumed to lie below the level where the \f$w_{(p)}\f$
+!! becomes negative. It is defined to be located at the top of the highest
+!! layer that is nuetrally or positivly buoyant below this level.
+

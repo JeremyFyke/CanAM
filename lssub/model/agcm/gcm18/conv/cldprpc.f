@@ -1,10 +1,13 @@
 !>\file
-!>\brief Brief description of the routine purpose.
+!>\brief The purpose of this subroutine is to evaluate the vertical profiles
+!! of the mass flux, entrainment, detrainment, and associated updraft
+!! and downdraft properties for the Zhang-McFarlane (ZM) deep convection
+!! parameterization as implemented in CanAM. The output profiles of
+!! mass flux, entrainment, and detrainment are all per unit cloud-base
+!! mass flux. 
 !!
-!! @author Routine author name(s)
+!! @author Norm McFarlane, John Scinocca
 !
-
-
       SUBROUTINE CLDPRPC(Q,T,P,Z,S,MU,EU,DU,MD,ED,SD,QD,MC,QU,SU,ZF,QST,   
      1                   HMN,HSAT,ALPHA,SHAT,QL, 
      2                   EUO,EDO,DZO,DUO,MDO,EPS0O,                    
@@ -47,43 +50,43 @@ C     * I/O FIELDS:
 C
 
 
-      REAL  , DIMENSION(ILG,ILEV) ::Q !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::T !<Variabledescription\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::P !<Variabledescription\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::Z !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::S !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MU !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::EU !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::DU !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MD !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::ED !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::SD !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::QD !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::QU !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::SU !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::ZF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::QST !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::HMN !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::HSAT !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::ALPHA !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::SHAT !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::QL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::EUO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::EDO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::DZO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::DUO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MDO !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::Q !< Large-scale mean water vapor mixing ratio at layer mid-levels \f$[g/g]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::T !< Large-scale meant temperature at layer mid-levels \f$[K]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::P !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::Z !< Height above the local column surface of the layer mid-levels \f$[m]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::S !< Ratio of the large-scale dry static energy to the specific heat at constant pressure \f$[K]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MU !< Updraft mass flux per unit base mass flux \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::EU !< Updraft entrainment rate per unit base mass flux \f$[m^{-1}]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::DU !< Updraft detrainment rate per unit base mass flux \f$[m^{-1}]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MD !< Downdraft mass flux per unit base mass flux \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::ED !< Downdraft entrainment rate per unit base mass flux\f$[m^{-1}]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::SD !< Ratio of the downdraft dry static energy to the specific heat at constant pressure \f$[K]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::QD !< Downdraft water vapor mixing ratio \f$[g/g]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MC !< Sum of the updraft and downdraft mass flux per unit base mass flux \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::QU !< Updraft water vapor mixing ratio \f$[g/g]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::SU !< Ratio of the updraft dry static energy to the specific heat at constant pressure \f$[K]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::ZF !< Height of model interface levels above the local surface \f$[m]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::QST !< Saturation value of the water vapor mixing ratio corresponding to the large-scale temperature \f$[g/g]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::HMN !< Large-scale moist static energy \f$[J/kg]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::HSAT !< Large-scale moist static energy at saturation \f$[J/kg]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::ALPHA !< Work array not currently used in subroutine \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::SHAT !< S interpolated to model interface levels \f$[K]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::QL !< Updraft liquid water mixing ratio \f$[g/g]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::EUO !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::EDO !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::DZO !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::DUO !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MDO !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[units]\f$
 
-      REAL  , DIMENSION(ILG):: EPS0O !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG):: WRK !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG):: EPS0O !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
+      REAL  , DIMENSION(ILG):: WRK !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
 
-      INTEGER,DIMENSION(ILG):: JB !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG):: LEL !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG):: JT !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG):: MX !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG):: J0 !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG):: JD !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG):: JB !< Index for the base level of the convective region for the column \f$[1]\f$
+      INTEGER,DIMENSION(ILG):: LEL !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[units]\f$
+      INTEGER,DIMENSION(ILG):: JT !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[units]\f$
+      INTEGER,DIMENSION(ILG):: MX !< Lowest level for initiation of moist convection \f$[units]\f$
+      INTEGER,DIMENSION(ILG):: J0 !< Level of minimum saturated moist static energy (note OUT) \f$[units]\f$
+      INTEGER,DIMENSION(ILG):: JD !< Level of the base of the updraft detrainment layer (note OUT) \f$[units]\f$
 
 C                                                                             
 C     * INTERNAL WORK FIELDS:                                                         
@@ -427,7 +430,8 @@ C
             MD(IL,J)=-1.
           ENDIF
         ENDIF
-  630 CONTINUE       
+  630 CONTINUE
+
 C
       DO 650 J=MSG+2,ILEV    
       DO 650 IL=IL1G,IL2G                                                     
@@ -611,15 +615,256 @@ C
       END       
 
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \section sec_theory Theoretical basis
+!! \subsection ssec_updrafts Updrafts
+!! This routine is based on the deep convection parameterization formulation
+!! developed by \cite Zhang1995, henceforth referred to as ZM. The formulation is based on a bulk updraft
+!! profile that is comprised of an ensemble of deep convective entraining
+!! plumes, all of which have the same cloud-base mass flux. Individual
+!! plumes within the ensemble have fixed unique fractional entrainment
+!! rates. For a given representative sub-ensemble plume the entrainment
+!! rate is determined by specifying the height above cloud-base where
+!! the plume buoyancy becomes negative while being positive between this
+!! level and the level of of free convection (LFC) for the plume. This
+!! level of neutral buoyancy (LNB) is approximated as the level at which
+!! the plume temperature is equal to that of the large-scale environment,
+!! assumed to be identical to the mean state defined by the model prognostic
+!! variables. The detrainment rate of the representative plume is assumed
+!! to be zero below the LNB but all of the plume mass is detrained at
+!! the LNB.
+!!\n 
+!!\n 
+!! The bulk mass flux profile consistent with this conceptual framework
+!! is given by
+!!\n 
+!!\n
 !! \f{equation}{
-!!  F_1=ma_1
+!! \frac{M_{u}(\lambda_{D}(z),z)}{M_{b}}=\frac{1}{\lambda_{0}(z-z_{b})}\left[exp\lambda_{D}(z)(z-z_{b})-1\right]\tag{1}
 !! \f}
-
+!! where \f$z_{b}\f$ is the specified height above the surface of the base
+!! of the plume ensemble, \f$\lambda_{D}(z)\f$ is the fractional entrainment
+!! profile and \f$M_{b}\f$ is the (independently evaluated) updraft mass
+!! flux at the base level. The base updraft mass flux ( \f$M_{b}\f$ ) is
+!! evaluated through the closure formulation that is implemented in the
+!! subroutine closur10.f.
+!!\n
+!!\n
+!! The fractional entrainment profile function is determined from the
+!! following equations
+!!\n
+!! \f{equation}{
+!! h_{b}-\overline{h}_{*}(z)=\lambda_{D}(z)\int_{z_{b}}^{z}[h_{b}-\bar{h}(z')]exp[\lambda_{D}(z)(z'-z))]dz'\tag{2}
+!! \f}
+!! This follows from application of the following entraining plume moist
+!! static energy equation:
+!!\n
+!! \f{equation}{
+!! \frac{\partial h_{p}}{\partial z'}=-\lambda_{D}(z)\left[h_{p}(z')-\bar{h}(z')\right]dz';z_{b}\leq z'\leq z\tag{3}
+!! \f}
+!! where the left-hand side of equation (2) is the difference between
+!! the boundary values of the plume moist static energy at the base and
+!! detrainment levels.
+!!\n
+!!\n 
+!! The general definition of the moist static energy for a given temperature
+!! (\f$T\f$) and water vapor mixing ratio (\f$r\f$) is \f$h=c_{p}T+L_{v}r+gz\f$
+!! where \f$L_{v}\f$ is the latent heat of vaporization and \f$g\f$ is the
+!! acceleration due to gravity. Here \f$h_{b}=\bar{h}(z_{b})\f$ where \f$\bar{h}\f$
+!! is the large-scale environmental value of the moist static energy,
+!! with a corresponding saturation value given by \f$\bar{h}_{*}=c_{p}\bar{T}+L_{v}r_{*}(\bar{T},p)+gz\f$
+!! where \f$r_{*}\f$ is the saturation value at the given temperature and
+!! pressure. Since it is within the cloudy updraft, the plume is assumed
+!! to be saturated with respect to water vapor at the detrainment level.
+!!\n
+!!\n 
+!! Equation (2) is implicitly nonlinear in \f$\lambda_{D}\f$ because of
+!! the dependence of \f$h_{p}\f$ on that quantity through equation (3).
+!! An extended Newton-Raphson scheme, using a three-term Taylor expansion
+!! about an initial guess value is used to evaluate this quantity. The
+!! method of <em> reversion of series </em> employed to extract an accurate
+!! approximation in a single iteration using an initial guess of zero
+!! (corresponding to an undiluted plume).The formulation of this procedure
+!! is discussed in the appendix of ZM, Limitations on the maximum
+!! value of \f$\lambda_{D}\f$ are imposed it two ways: (1) an absolute limit
+!! is set through specification of the FMAX variable (units \f$m^{-1})\f$
+!! ; (2) the lowest level of detrainment is required to be at or above
+!! the level of minimum \f$\bar{h}_{*}\f$ .The above procedure for determining
+!! the \f$\lambda_{D}\f$ profile is carried out from this level upward until
+!! the LNB for a non-entraining plume is reached.
+!!\n
+!!\n 
+!! A further constraint is that \f$\lambda_{D}\f$ must not increase with
+!! height. This is consistent with the underlying plume ensemble framework
+!! proposed by \cite Arakawa1974, and adapted in the ZM bulk
+!! formulation, wherein individual plumes are distinguished by their
+!! fractional entrainment rates with large entrainment rates being associated
+!! with shallower plumes. However, local non-monotonic variations in
+!! the \f$\bar{h}_{*}\f$ profile can in some cases cause the procedure outlined
+!! above to produce a value of \f$\lambda_{D}\f$ at a given level that is
+!! larger than the value at the level below it. This implies the existence
+!! of a narrow layer with locally reduced buoyancy for the plume that
+!! would otherwise detrain at the upper level. It is reasonable to assume
+!! that this plume would have sufficient upward momentum to penetrate
+!! the small region of negative buoyancy without undergoing substantial
+!! detrainment. Therefore in these circumstances the value at the lower
+!! level is reset to the larger of the two.
+!!\n
+!!\n 
+!! Once the \f$\lambda_{D}\f$ profile is evaluated the mass flux profile
+!! and corresponding entrainment and detrainment profiles mare evaluated.
+!! These are formally defined as stated in equations (5) of ZM. In practice,
+!! for the discretized formulation used in the model, the mass flux is
+!! defined at layer interfaces while entrainment and detrainment are
+!! evaluated at the center points of the layers. This is done, for the
+!! layer (\f$j\f$) between interface levels (\f$j,j+1\f$) (indexed from the
+!! top downward) by evaluating the mass flux at the upper interface as
+!! \f$M_{u}(\lambda_{D}(z_{j}),z_{j})\f$ and also a ``non-detraining''
+!! mass flux \f$M_{u}^{ND}=M_{u}(\lambda_{D}(z_{j+1}),z_{j})\f$. The the
+!! layer updraft entrainment and detrainment rates \f$\left(E_{j,j+1},D_{j,j+1}\right)\f$
+!! are defined as
+!!\n
+!! \f{equation}{
+!! E_{j,j+1}=\frac{M_{u}^{ND}-M_{u}(\lambda_{D}(z_{j+1}),z_{j+1})}{z_{j}-z_{j+1}}\tag{4}
+!! \f}
+!! \f{equation}{
+!! D_{j,j+1}=\frac{M_{u}^{ND}-M_{u}(\lambda_{D}(z_{j}),z_{j})}{z_{j}-z_{j+1}}\tag{5}
+!! \f}
+!! Since, by construction, \f$\lambda_{D}\f$ does not increase with height,
+!! these quantities will be non-negative. The expression for the detrainment
+!! rate is a discrete approximation to equation (5a) of ZM.
+!!\n
+!!\n 
+!! Using the above determined mass flux, entrainment and detrainment
+!! profiles, discretized versions of equations (6) in ZM are solved for
+!! the bulk updraft properties. These equations are first combined into
+!! a budget equation for the bulk updraft moist static energy (\f$h_{u})\f$
+!! which is discretized and used to evaluate this quantity starting from
+!! from the specified base level. The top of the convective layer is
+!! determined as the highest level (\f$z_{t})\f$ such that \f$h_{u}\geq\bar{h}_{*}\f$
+!! for \f$z_{b}\leq z\leq z_{t}\f$ . The bulk mass flux, entrainment and
+!! detrainment are set to zero above this level.
+!!\n
+!!\n 
+!! The base level is typically below the lifting condensation level (LCL)
+!! of the bulk updraft. The bulk updraft is assumed to be unsaturated
+!! with respect to water vapor below the LCL. Accordingly the budget
+!! equations for the dry static energy (\f$S_{u}=c_{p}T_{u}+gz)\f$ and the
+!! water vapor mixing ratio (\f$q_{u})\f$ are solved separately starting
+!! from the base level assuming that there is no condensation. Using
+!! the corresponding bulk updraft temperature and ambient pressure the
+!! saturation value of the water vapor pressure and the corresponding
+!! water vapor mixing ratio are evaluated. The LCL is set as the lowest
+!! level where this saturation mixing ratio is less that the bulk updraft
+!! mixing ratio calculated assuming no condensation. Above this level
+!! the bulk updraft is assumed to be saturated with respect to water
+!! vapor, i.e. \f$q_{u}=q_{*}(T_{u},p)\f$. In this case, given the bulk
+!! updraft moist static energy, pressure and height above the surface,
+!! the corresponding temperature is a the solution of the equation
+!!\n
+!! \f{equation}{
+!! c_{p}T_{u}+L_{v}q_{*}(T_{u},p)+gz=h_{u}\tag{6}
+!! \f}
+!! The left-hand side of this expression can be approximated with a
+!! two-term Taylor expansion about \f$\bar{h}_{*}\f$ to give the following
+!! approximate expressions for the updraft dry static energy and water
+!! vapor mixing ratio:
+!!\n
+!! \f{equation}{
+!! q_{u}\sim q_{*}(\bar{\bar{T},p)+\frac{\gamma}{L_{v}(1+\gamma)}\left(h_{u}-\bar{h}_{*}\right)}\tag{7}
+!! \f}
+!! \f{equation}{
+!! S_{u}=\bar{S}+\frac{(h_{u}-\bar{h}_{*})}{1+\gamma}\tag{8}
+!! \f}
+!! where \f$\gamma=1+(L_{v}/c_{p})(\partial q_{*}/\partial\bar{T)}\f$ .
+!! These approximations are used to evaluate the effective condensation
+!! rate for layer (\f$j,j+1\f$) in accord with a discretized representation
+!! of equation (6a) of ZM where the updraft dry static energy, water
+!! vapor and liquid water mixing ratios are evaluated at layer interfaces
+!! while the dry static energy and water vapor mixing ratio for the environment
+!! are evaluated at the mid-points of the layers in terms of the large-scale
+!! mean (prognostic) variables and interpolated to layer interfaces. 
+!!\n
+!!\n
+!! <em> Note that mixed phase and ice-phase effects are ignored in the 
+!! operational version of the ZM scheme. </em>
+!!\n
+!!\n 
+!! The liquid water mixing ratio of the bulk updraft is evaluated at
+!! layer interfaces using a discretized version of equation (6c) in ZM.
+!! The layer-mean liquid water detrainment is assumed to be a weighted
+!! average of the values at the upper and lower interfaces with a specified
+!! weight parameter (\f$BETA\leq1\f$) for the upper interface contribution.
+!! The form of the precipitation flux term shown in equation 7 of ZM
+!! has been retained but the constant conversion factor (\f$C_{0})\f$ has
+!! been replaced by a specified vertical profile function that allows
+!! for the efficiency of precipitation formation to be reduced below
+!! the environmental freezing level and enhanced above it.
+!!\n 
+!! \subsection ssec_downdrafts Downdrafts
+!! A saturated, evaporatively driven bulk downdraft is included. The
+!! basic formulation for this bulk downdraft is similar to that outlined
+!! in ZM but simplified in CanAM implementation by setting the downdraft
+!! entrainment to zero. The downdraft is initiated at the base
+!! of the lowest detrainment level with the downdraft moist static energy
+!! set equal to the large-scale environmental value. Between this level
+!! and the base level of the convective layer the mass flux and moist
+!! static energy of the downdraft are assumed to be independent of height.
+!! The downdraft detrains in the layer immediately below the base level.
+!! Since it is assumed to be saturated with respect to water vapor, the
+!! downdraft dry static energy and water vapor mixing ratio are evaluated
+!! in that layer using similar approximations to those used to evaluate
+!! updraft properties where the updraft is saturated. The magnitude of
+!! the downdraft mass flux, relative the that of the updraft at the base
+!! of the convective layer is determined in terms of the precipitation
+!! production in the updraft and the evaporation in the downdraft as
+!!\n
+!! \f{equation}{
+!! \frac{M_{d}}{M_{b}}=-\left(\frac{\mu PCP}{\mu PCP+EVP}\right)\tag{9}
+!! \f}
+!! where \f$PCP\f$,\f$EVP\f$ are, respectively the precipitation production per
+!! unit updraft base mass flux and the evaporation of rainwater in the
+!! downdraft per unit downdraft mass flux. The weighting parameter \f$\mu\f$ is
+!! specified to be 0.75 in the CanAM implementation. This parameter
+!! sets the maximum fraction of the precipitation produced in the updraft
+!! that can be evaporated in the downdraft if the downdraft maximum evaporation
+!! rate is large relative to it.
+!!\n
+!! \subsection ssec_down_entrainment Downdraft entrainment
+!! 
+!! Downdraft entrainment effects can be included as in ZM by replacing
+!! this code
+!> \code
+!!      DO 630 J=MSG+1,ILEV                                           
+!!      DO 630 IL=IL1G,IL2G
+!!        IF(EPS0(IL).GT.0.)                                        THEN   
+!!          ZDEF(IL)=ZFD(IL)-ZF(IL,J)
+!!          IF((J.EQ.JD(IL)) .AND. FACT(IL).GT.0.)                  THEN
+!!            MD(IL,J)=-1.
+!!          ENDIF
+!!          IF((J.EQ.JB(IL)) .AND. FACT(IL).GT.0.)                  THEN
+!!            MD(IL,J)=-1.
+!!          ENDIF
+!!          IF((J.LT.JB(IL)) .AND. ZDEF(IL).GT.0.)                  THEN
+!!            MD(IL,J)=-1.
+!!          ENDIF
+!!        ENDIF
+!!  630 CONTINUE
+!! \endcode
+!! with this code
+!> \code
+!!      DO 630 J=MSG+1,ILEV                                           
+!!      DO 630 IL=IL1G,IL2G
+!!          ZDEF(IL)=ZFD(IL)-ZF(IL,J)
+!!          IF((J.EQ.JD(IL)) .AND. FACT(IL).GT.0.) THEN
+!!             MD(IL,J)=-ALFA(IL)
+!!          ENDIF
+!!
+!!          IF((J.EQ.JB(IL)) .AND. FACT(IL).GT.0.) THEN
+!!              MD(IL,J)=-1.
+!!          ENDIF
+!!
+!!          IF((J.LT.JB(IL)) .AND. ZDEF(IL).GT.0. .AND. EPS0(IL).GT.0.) THEN
+!!            MD(IL,J)=-ALFA(IL)/(2.*EPS0(IL))*(EXP(2.*EPS0(IL)*ZDEF(IL))1 -1.)/ZDEF(IL)
+!!          ENDIF
+!!      630 CONTINUE
+!! \endcode

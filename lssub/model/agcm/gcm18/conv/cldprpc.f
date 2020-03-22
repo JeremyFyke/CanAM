@@ -55,14 +55,14 @@ C
       REAL  , DIMENSION(ILG,ILEV) ::P !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
       REAL  , DIMENSION(ILG,ILEV) ::Z !< Height above the local column surface of the layer mid-levels \f$[m]\f$
       REAL  , DIMENSION(ILG,ILEV) ::S !< Ratio of the large-scale dry static energy to the specific heat at constant pressure \f$[K]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MU !< Updraft mass flux per unit base mass flux \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MU !< Updraft mass flux per unit base mass flux \f$[1]\f$
       REAL  , DIMENSION(ILG,ILEV) ::EU !< Updraft entrainment rate per unit base mass flux \f$[m^{-1}]\f$
       REAL  , DIMENSION(ILG,ILEV) ::DU !< Updraft detrainment rate per unit base mass flux \f$[m^{-1}]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MD !< Downdraft mass flux per unit base mass flux \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MD !< Downdraft mass flux per unit base mass flux \f$[1]\f$
       REAL  , DIMENSION(ILG,ILEV) ::ED !< Downdraft entrainment rate per unit base mass flux\f$[m^{-1}]\f$
       REAL  , DIMENSION(ILG,ILEV) ::SD !< Ratio of the downdraft dry static energy to the specific heat at constant pressure \f$[K]\f$
       REAL  , DIMENSION(ILG,ILEV) ::QD !< Downdraft water vapor mixing ratio \f$[g/g]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MC !< Sum of the updraft and downdraft mass flux per unit base mass flux \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MC !< Sum of the updraft and downdraft mass flux per unit base mass flux \f$[1]\f$
       REAL  , DIMENSION(ILG,ILEV) ::QU !< Updraft water vapor mixing ratio \f$[g/g]\f$
       REAL  , DIMENSION(ILG,ILEV) ::SU !< Ratio of the updraft dry static energy to the specific heat at constant pressure \f$[K]\f$
       REAL  , DIMENSION(ILG,ILEV) ::ZF !< Height of model interface levels above the local surface \f$[m]\f$
@@ -72,21 +72,21 @@ C
       REAL  , DIMENSION(ILG,ILEV) ::ALPHA !< Work array not currently used in subroutine \f$[units]\f$
       REAL  , DIMENSION(ILG,ILEV) ::SHAT !< S interpolated to model interface levels \f$[K]\f$
       REAL  , DIMENSION(ILG,ILEV) ::QL !< Updraft liquid water mixing ratio \f$[g/g]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::EUO !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::EDO !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::EUO !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::EDO !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
       REAL  , DIMENSION(ILG,ILEV) ::DZO !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::DUO !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV) ::MDO !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::DUO !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+      REAL  , DIMENSION(ILG,ILEV) ::MDO !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
 
       REAL  , DIMENSION(ILG):: EPS0O !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
       REAL  , DIMENSION(ILG):: WRK !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
 
       INTEGER,DIMENSION(ILG):: JB !< Index for the base level of the convective region for the column \f$[1]\f$
-      INTEGER,DIMENSION(ILG):: LEL !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[units]\f$
-      INTEGER,DIMENSION(ILG):: JT !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[units]\f$
-      INTEGER,DIMENSION(ILG):: MX !< Lowest level for initiation of moist convection \f$[units]\f$
-      INTEGER,DIMENSION(ILG):: J0 !< Level of minimum saturated moist static energy (note OUT) \f$[units]\f$
-      INTEGER,DIMENSION(ILG):: JD !< Level of the base of the updraft detrainment layer (note OUT) \f$[units]\f$
+      INTEGER,DIMENSION(ILG):: LEL !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[1]\f$
+      INTEGER,DIMENSION(ILG):: JT !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
+      INTEGER,DIMENSION(ILG):: MX !< Lowest level for initiation of moist convection \f$[1]\f$
+      INTEGER,DIMENSION(ILG):: J0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
+      INTEGER,DIMENSION(ILG):: JD !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
 
 C                                                                             
 C     * INTERNAL WORK FIELDS:                                                         
@@ -864,7 +864,7 @@ C
 !!          ENDIF
 !!
 !!          IF((J.LT.JB(IL)) .AND. ZDEF(IL).GT.0. .AND. EPS0(IL).GT.0.) THEN
-!!            MD(IL,J)=-ALFA(IL)/(2.*EPS0(IL))*(EXP(2.*EPS0(IL)*ZDEF(IL))1 -1.)/ZDEF(IL)
+!!            MD(IL,J)=-ALFA(IL)/(2.*EPS0(IL))*(EXP(2.*EPS0(IL)*ZDEF(IL))-1.)/ZDEF(IL)
 !!          ENDIF
 !!      630 CONTINUE
 !! \endcode

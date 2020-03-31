@@ -1,7 +1,9 @@
 !>\file
-!>\brief Brief description of the routine purpose.
+!>\brief The purpose of this subroutine is to evaluate the temperature and
+!! water vapor mixing ratio of an air parcel give its moist static energy
+!! and total water (vapor plus condensate) mixing ratio.
 !!
-!! @author Routine author name(s)
+!! @author Norm McFarlane, John Scinocca
 !
       SUBROUTINE TINCLD3(TC,ILG,ILEV,MSG,IL1,IL2,LAL,WRK,HMNC,QC,QSTC,
      1                   ZF,PF,RRL,GRAV,CPRES,EPS1,EPS2,A,B,ISKIP)
@@ -29,36 +31,37 @@ C
 C     * MULTI-LEVEL WORK FIELDS. 
 C
 
-      REAL*8,  DIMENSION(ILG,ILEV)         ::TC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TC !< Parcel temperature \f$[K]\f$
       REAL*8,  DIMENSION(ILG,ILEV)         ::WRK !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::ZF !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::QSTC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::PF !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::QC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::ZF !< Local height above ground of model levels \f$[m]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QSTC !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::PF !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNC !< Moist static energy for ambient air \f$[J/g]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QC !< Ambient total water mixing ratio \f$[kg/kg]\f$
 
 C     
 C     * SINGLE-LEVEL WORK FIELDS. 
 C      
-      INTEGER, DIMENSION(ILG)              :: LAL !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(ILG)              :: ISKIP !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG)              :: LAL !< Lowest model level for saturation conditions to be evaluated \f$[1]\f$
+      INTEGER, DIMENSION(ILG)              :: ISKIP !< Switch to control execution of calculations in subroutine \f$[1]\f$
 
 C
 C     * SCALAR QUANTITIES PASSED IN.
 C
-      REAL RRL !<Variable description\f$[units]\f$
-      REAL GRAV !<Variable description\f$[units]\f$
-      REAL CPRES !<Variable description\f$[units]\f$
-      REAL EPS1 !<Variable description\f$[units]\f$
-      REAL EPS2 !<Variable description\f$[units]\f$
-      REAL A !<Variable description\f$[units]\f$
-      REAL B!<Variable description\f$[units]\f$
+      REAL RRL !< Latent heat of vaporization \f$[J/kg]\f$
+      REAL GRAV !< Acceleration due to gravity \f$[m/s^{2}]\f$
+      REAL CPRES !< Specific heat at constant pressure \f$[J/kg/K]\f$
+      REAL EPS1 !< Ratio of molecular weight of water vapor to the mean molecular weight of dry air \f$[1]\f$
+      REAL EPS2 !< 1-EPS1 \f$[1]\f$
+      REAL A !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$ \f$[units]\f$
+      REAL B !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$\f$[units]\f$
       
-      INTEGER ILG !<Variable description\f$[units]\f$
-      INTEGER ILEV !<Variable description\f$[units]\f$
-      INTEGER MSG !<Variable description\f$[units]\f$
-      INTEGER IL1 !<Variable description\f$[units]\f$
-      INTEGER IL2 !<Variable description\f$[units]\f$
+      INTEGER ILG !< Index limit of the latitude/longitude column array \f$[1]\f$
+      INTEGER ILEV !< Index limit of the vertical levels (top to bottom) \f$[1]\f$
+      INTEGER MSG !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
+      INTEGER IL1 !< Start index of the longitude section array \f$[1]\f$
+      INTEGER IL2 !< End index of the longitude section array \f$[1]\f$
+
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -188,16 +191,106 @@ C
       RETURN
       END
 !> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \section sec_theory Theoretical formulation
+!!\n 
+!! The subroutine makes use of the following accurate empirical formula
+!! for the saturation vapor pressure of water (\f$e_{*})\f$ as a function
+!! of its temperature (\f$T\f$):
+!!\n
 !! \f{equation}{
-!!  F_1=ma_1
+!! e_{*}=exp[-(A-B/T)]\label{eq_1}\tag{1}
 !! \f}
-
-
+!!\n
+!! The corresponding formula for the saturation water vapor mixing ratio is
+!!\n
+!! \f{equation}{
+!! r_{*}(T,p)=\epsilon e_{*}/(p-e_{*})\label{eq_2}\tag{2}
+!! \f}
+!!\n
+!! This equation can, alternatively, be used to express the parcel temperature
+!! as a function of its water vapor mixing ratio in saturated conditions as
+!!\n
+!! \f{equation}{
+!! T(r_{*},p)=\frac{B}{A-ln(\frac{P}{\epsilon/r_{*}+1})}\label{eq_3}\tag{3}
+!! \f}
+!!\n
+!! Given the input values of the parcel moist static energy (\f$h^{(p)}\f$)
+!! at a given height (\f$z\f$) above the surface, and the corresponding
+!! total water mixing ratio (\f$r_{c}^{(p)}=r_{v}^{(p)}+r_{l}^{(p)}+r_{i}^{(p)}\f$)
+!! the parcel temperature and water vapor mixing ration can be determined
+!! from the following relationships:
+!!\n 
+!! \subsection ssrc_unsat_conditions Unsaturated conditions
+!!\n
+!! \f{equation}{
+!! r_{v}^{(p)}=r_{c}^{(p)}\label{eq_4}\tag{4}
+!! \f}
+!!\n
+!! \f{equation}{
+!! T^{(p)}=(h^{(p)}-L_{v}r_{v}^{(p)}-gz)/c_{p}\label{eq_5}\tag{5}
+!! \f}
+!!\n
+!! where \f$L_{v}\f$ is the latent heat of vaporization and \f$c_{p}\f$ is
+!! the specific heat at constant pressure.}}
+!!\n 
+!! \subsection ssec_sat_conditions Saturated conditions
+!!\n 
+!! In the subroutine these estimates of the parcel water vapor mixing
+!! ratio and temperature are evaluated initially. Using this estimated
+!! temperature and the ambient atmospheric pressure, a reference saturation
+!! value of the mixing ratio is evaluated using equations (1) and (2).
+!! If this reference saturation mixing ratio is less that the estimated
+!! parcel mixing ration then it is assumed that the parcel is saturated
+!! with respect to water vapor. In this case the moist static energy
+!! is held at the input value (\f$h^{(p)})\f$ but, since saturation conditions
+!! apply,
+!!\n
+!! \f{equation}{
+!! h(T^{(p)},r_{*}^{(p)},p,z)=c_{p}T^{(p)}+L_{v}r_{*}(T^{(p)},p)+gz=h^{(p)}\label{eq_6}\tag{6}
+!! \f}
+!!\n
+!! For given ambient values of the pressure and height above ground,
+!! this equation is a non-linear (transcendental) function of the temperature
+!! and/or of the water vapor mixing ratio. In these circumstances a classical
+!! Newton-Raphson iterative procedure can be used to obtain accurate
+!! estimates of the parcel temperature and water vapor mixing ratio that
+!! satisfy equations (1), (2) and (6). This involves choosing either
+!! the temperature or the water vapor mixing ratio as the iteration variable
+!! as they are related through equations (1) and (2) above, from which
+!! it follows that , in saturated conditions,
+!!\n
+!! \f{equation}{
+!! ln(p)+ln(r_{*})-ln(\epsilon+r_{*})=A-B/T^{(p)} \label{eq_7}\tag{7}
+!! \f}
+!!\n
+!! the subroutine uses \f$ln(r_{*})\f$ as the iteration variable with the
+!! iteration procedure being defined as
+!!\n
+!! \f{equation}{
+!! [ln(r_{*})]^{(i)}=[ln(r_{*})]^{(i-1)}-\frac{[h-h^{(p)}]^{(i-1)}}{[\partial h/\partial ln(r_{*})]^{(i-1)}}\label{eq_8}\tag{8}
+!! \f}
+!!\n
+!! where \f$i\f$is the iteration number. Note that the ambient atmospheric
+!! pressure and height are locally fixed variables for iteration purposes.
+!! Given the value of \f$r_{*}^{(i)}\f$, the value of the corresponding
+!! estimated parcel temperature is obtained using equation (3) above.
+!! It is easily shown that
+!!\n
+!! \f{equation}{
+!! \frac{\partial T^{(p)}}{\partial ln(r_{*})}=\frac{(T^{(p)})^{2}}{B}\frac{\epsilon}{\epsilon+r_{*}}\label{eq_9}\tag{9}
+!! \f}
+!!\n
+!! \f{equation}{
+!! \frac{\partial h}{\partial ln(r_{*})}=c_{p}\frac{(T^{(p)})^{2}}{B}\left(\frac{\epsilon}{\epsilon+r_{*}}\right)+L_{v}r_{*}\label{eq_10}\tag{10}
+!! \f}
+!!\n
+!! Typically \f$\epsilon>>r_{*}.\f$ and therefore all of the quantities
+!! in these equations are strongly positive and well-behaved. The iteration
+!! procedure converges sufficiently rapidly that only three iterations
+!! are needed to achieve a high degree of accuracy. At the third iteration
+!! stage, the final water vapour mixing ratio and temperature are evaluated
+!! as
+!!\n
+!! \f{equation}{
+!! r_{v}^{(p)}=r_{*}^{(3)};T^{(p)}=T(r_{*}^{(3)},p)\label{eq_11}\tag{11}
+!! \f}

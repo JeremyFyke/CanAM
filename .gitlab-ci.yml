@@ -1,0 +1,17 @@
+stages:
+  - document
+
+## Doxygen
+pages:
+  stage: document
+  image: ubuntu:latest
+  script:
+  - apt update
+  - apt install doxygen perl texlive-latex-base -y -f -m
+  - doxygen docs/Doxyfile
+  - mv docs/documentation/html/ public/
+  artifacts:
+    paths:
+    - public
+  only:
+    - CanAM_Doxygen_conv

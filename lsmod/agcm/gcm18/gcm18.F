@@ -1010,10 +1010,11 @@ C
       INTEGER, DIMENSION(IP0J) :: ISEED
       REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
 C
-C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN
+C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN/OUT
 C
       REAL*8, DIMENSION(IP0J) ::
-     +     GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8
+     +     GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,
+     +     RFLNDPAK8
 
 #if defined cf_sites
       CHARACTER(LEN=4) :: VAR_NAME
@@ -3047,11 +3048,12 @@ C
       !--- Coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
 #if defined use_canam_32bit
+      rflndpak8=rflndpak
       call coupler_atm_init(
      1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
      2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
      3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
-     4     real(rflndpak,kind=8),earth_radius,
+     4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
      6     with_biogeochem,with_agcm_river_routing)
 #else
@@ -3203,7 +3205,11 @@ C
 C    * SNOPAT8 needs to be defined from the field read in the restart in case it is
 C    * not read in the coupler. This is true for AMIP mode.
 C
+      GTPAT8=0
+      SICPAK8=0.
+      SICNPAK8=0.
       SNOPAT8=SNOPAT(:,IOSIC)
+      FCOOPAK8=0.
 C
       CALL COUPLER_IN(
      1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,

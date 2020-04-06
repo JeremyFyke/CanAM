@@ -7,7 +7,7 @@ C     Define some variable types for MPI communication
 
       integer*4 me, mpiproc, proc
       integer*4 coupler, atmos, ocean
-      character*8 member(0:255)
+      character*8 member(0:1000)
 
       common /mpimodules/ coupler, atmos, ocean, member
 

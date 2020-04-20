@@ -72,15 +72,17 @@ C
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
+C   REAL TAU !< CAPE depletion time scale \f$[s]\f%
+C            !! Its minimum/default/maximum is [1800/2400/7200]
 C
-C Here is an example,
+C   REAL ALF !< Proportionality parameter \f$[m^{4}kg^{-1}]\f$
+C            !! Its minimum/default/maximum is [?/\f$5\vartimes10^{8}\f$/?]
 C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C   REAL TAUS1 !< Damping time scale \f$[s]\f$
+C              !! Its minimum/default/maximum is [?/21600/?]
+C
+C   REAL CAPELMT !< Threshold value of convective available potential energy \f$[J/kg]\f$
+C                !! Its minimum/default/maximum is [0/0/?]
 C==================================================================
 
 
@@ -514,3 +516,32 @@ C
 !! \f{equation}{
 !! M_{b}^{(t+\delta t)}=\frac{\delta tCAPE^{(t)}/\alpha+M_{b}^{(t)}}{1+\delta t/\tau}\tag{15}
 !! \f}
+!! \section sec_adj_parameters Adjustable parameters
+!!
+!! **CAPE depletion time scale (TAU)**
+!!\n
+!! This time scale sets the exponential rate of depletion of convective available potential
+!! energy for the diagnostic closure option (ICLOS=0). Typical values that have been used in 
+!! practical implementations range from 30 minutes to 2 hours.
+!! \n
+!! \n
+!! **Threshold value of convective available potential energy (CAPELMT)**
+!! \n
+!! The sets the onset value of CAPE for activation of deep convection
+!! for both the diagnostic and prognostic closure options (current default
+!! value is zero).
+!! \n
+!! \n
+!! **Proportionality parameter (ALF)**
+!! \n
+!! This corresponds to the parameter \f$\alpha\f$ for the prognostic closure option (default
+!! value \f$5\times10^{8}m^{4}kg^{-1}\f$). Sensitivity to this parameter
+!! has been documented \cite Scinocca2004.
+!! \n
+!! \n
+!! **Damping time scale (TAUS1)**
+!! \n
+!! This corresponds to the time scale \f$\tau\f$ for the prognostic closure option 
+!! (default value 6 hr) . Sensitivity to the parameter has been documented \cite Scinocca2004. 
+!! Note that the ratio TAUS1/ALF determines a limiting equilibrium value of the base mass flux
+!! for a given value of CAPE.

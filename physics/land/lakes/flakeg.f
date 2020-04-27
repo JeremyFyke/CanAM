@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE FLAKEG (SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT, 
      1                   REFGAT,  BCSNGAT, GCGAT,
      2                   FSVGAT,  FSIGAT,  FDLGAT,  FSGGAT,  FLGGAT,
@@ -39,47 +44,142 @@ C--------------------------------------------------------------------
 C
 C     * INTEGER CONSTANTS.
 C
-      INTEGER  NMK,NL,NM,ILG,NBS,K,IB
+      INTEGER  NMK                      !<Variable description\f$[units]\f$
+      INTEGER  NL                       !<Variable description\f$[units]\f$
+      INTEGER  NM                       !<Variable description\f$[units]\f$
+      INTEGER  ILG                      !<Variable description\f$[units]\f$
+      INTEGER  NBS                      !<Variable description\f$[units]\f$
+      INTEGER  K                        !<Variable description\f$[units]\f$
+      INTEGER  IB                       !<Variable description\f$[units]\f$
 C
 C     * OCEAN PROGNOSTIC VARIABLES.
 C
-      REAL, DIMENSION(NL,NM) ::
-     1      SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,   
-     2      REFROT,  BCSNROT, GCROT,   FSVROT,  FSIROT,
-     3      FDLROT,  FSGROT,  FLGROT
+      REAL, DIMENSION(NL,NM) :: SNOROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: GTROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: ANROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: RHONROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: TNROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: REFROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: BCSNROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: GCROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: FSVROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: FSIROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: FDLROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: FSGROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: FLGROT  !<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG)   ::
-     1      SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT, 
-     2      REFGAT,  BCSNGAT, GCGAT,   FSVGAT,  FSIGAT,
-     3      FDLGAT,  FSGGAT,  FLGGAT
+      REAL, DIMENSION(ILG)   :: SNOGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: GTGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: ANGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: RHONGAT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: TNGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: REFGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: BCSNGAT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: GCGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: FSVGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: FSIGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: FDLGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: FSGGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: FLGGAT  !<Variable description\f$[units]\f$
+        
+      REAL, DIMENSION(NL) :: HLAKROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LLAKROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: BLAKROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: RADJROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LTICROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LTSNROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LDMXROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LTAVROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LTMXROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LTWBROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LSHPROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LZICROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: LZSNROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: SNOWROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: TAROW      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: ULROW      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: VLROW      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: PRESROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: QAROW      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: THLROW     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: VMODL      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: GUSTROL    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: RHOAROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: GTAROW     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: CSZROW     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: ZRFMROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: ZRFHROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: ZDMROW     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: ZDHROW     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: DEPBROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: RPREROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: SPCPROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: RHSIROW    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL) :: PREROW     !<Variable description\f$[units]\f$
+        
+      REAL, DIMENSION(ILG):: HLAKGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LLAKGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: BLAKGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: RADJGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LTICGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LTSNGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LDMXGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LTAVGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LTMXGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LTWBGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LSHPGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LZICGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: LZSNGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: SNOWGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: TAGAT      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: ULGAT      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: VLGAT      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: PRESGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: QAGAT      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: THLGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: VMODGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: GUSTGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: RHOAGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: GTAGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: CSZGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: ZRFMGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: ZRFHGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: ZDMGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: ZDHGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: DEPBGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: RPREGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: SPCPGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: RHSIGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG):: PREGAT     !<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(NL) ::
-     1      HLAKROW, LLAKROW, BLAKROW,
-     2      RADJROW, LTICROW, LTSNROW, LDMXROW, LTAVROW,
-     3      LTMXROW, LTWBROW, LSHPROW, LZICROW, LZSNROW, 
-     4      SNOWROW, TAROW,   ULROW,   VLROW,   PRESROW,
-     5      QAROW,   THLROW,  VMODL,   GUSTROL, 
-     6      RHOAROW, GTAROW,  CSZROW,  
-     7      ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW,
-     8      DEPBROW, RPREROW, SPCPROW, RHSIROW, PREROW
-
-      REAL, DIMENSION(ILG) :: 
-     1      HLAKGAT, LLAKGAT, BLAKGAT,
-     2      RADJGAT, LTICGAT, LTSNGAT, LDMXGAT, LTAVGAT,
-     3      LTMXGAT, LTWBGAT, LSHPGAT, LZICGAT, LZSNGAT,
-     4      SNOWGAT, TAGAT,   ULGAT,   VLGAT,   PRESGAT,
-     5      QAGAT,   THLGAT,  VMODGAT, GUSTGAT, 
-     6      RHOAGAT, GTAGAT,  CSZGAT,
-     7      ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,
-     8      DEPBGAT, RPREGAT, SPCPGAT, RHSIGAT, PREGAT
-
-      REAL, DIMENSION(NL,NM,NBS) :: FSDBROT, FSFBROT, CSDBROT, CSFBROT
-
-      REAL, DIMENSION(ILG,NBS)   :: FSDBGAT, FSFBGAT, CSDBGAT, CSFBGAT
+      REAL, DIMENSION(NL,NM,NBS) :: FSDBROT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM,NBS) :: FSFBROT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM,NBS) :: CSDBROT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM,NBS) :: CSFBROT     !<Variable description\f$[units]\f$
+        
+      REAL, DIMENSION(ILG,NBS)   :: FSDBGAT     !<Variable description\f$[units]\f$     
+      REAL, DIMENSION(ILG,NBS)   :: FSFBGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS)   :: CSDBGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS)   :: CSFBGAT     !<Variable description\f$[units]\f$
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
-      INTEGER  IKMOS (ILG),  JKMOS  (ILG)
+      INTEGER  IKMOS (ILG)                      !<Variable description\f$[units]\f$
+      INTEGER  JKMOS  (ILG)                     !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C--------------------------------------------------------------------
       DO 100 K=1,NMK
           SNOGAT (K)=SNOROT (IKMOS(K),JKMOS(K))  
@@ -144,3 +244,15 @@ C
 C--------------------------------------------------------------------
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

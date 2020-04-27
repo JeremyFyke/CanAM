@@ -1,5 +1,11 @@
 #include "cppdef_config.h"
-C
+
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE CORE18P (J, IOFF,  JOFF, IOFFZ, JOFFZ,
      1   FOUR1P, NLEVI,
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
@@ -225,11 +231,11 @@ C
 C
 C     * OUTPUT FOURIER ARRAYS (PASSED AND USED AS REAL).
 C
-      REAL FOURP1(2,NLEVO,ILAT,ILH)
+      REAL FOURP1(2,NLEVO,ILAT,ILH)	!<Variable description\f$[units]\f$
 C
 C     * INPUT FOURIER ARRAY (PASSED AND USED AS REAL).
 C
-      REAL FOUR1P(2,NLEVI,ILAT,ILH)
+      REAL FOUR1P(2,NLEVI,ILAT,ILH)	!<Variable description\f$[units]\f$
 C
 C     * DYNAMIC MEMORY POINTER FOR SCRATCH ARRAY "SC".
 C
@@ -242,17 +248,33 @@ C
 C
 C     * I/O ACCUMULATION ARRAYS.
 C
-      REAL QMOMJ(ILEV,NTASK_P), TMOMJ (ILEV,NTRAC,NTASK_P)
-      REAL SCALJ(ILEV,NTASK_P), TSCALJ(ILEV,NTRAC,NTASK_P)
+      REAL QMOMJ(ILEV,NTASK_P)		!<Variable description\f$[units]\f$
+      REAL TMOMJ (ILEV,NTRAC,NTASK_P)	!<Variable description\f$[units]\f$
+      REAL SCALJ(ILEV,NTASK_P)		!<Variable description\f$[units]\f$
+      REAL TSCALJ(ILEV,NTRAC,NTASK_P)	!<Variable description\f$[units]\f$
 
-      REAL TOTENERJ(ILEV,7,NTASK_P)
-      REAL TRACOLJ (ILEV,NTRAC,NTASK_P)
-      REAL TFICQJ (ILEV,NTASK_P)
-      REAL TFICXJ (ILEV,NTRAC,NTASK_P), TPHSXJ(ILEV,NTRAC,NTASK_P)
+      REAL TOTENERJ(ILEV,7,NTASK_P)	!<Variable description\f$[units]\f$
+      REAL TRACOLJ (ILEV,NTRAC,NTASK_P)	!<Variable description\f$[units]\f$
+      REAL TFICQJ (ILEV,NTASK_P)	!<Variable description\f$[units]\f$
+      REAL TFICXJ (ILEV,NTRAC,NTASK_P)	!<Variable description\f$[units]\f$
+      REAL TPHSXJ(ILEV,NTRAC,NTASK_P)	!<Variable description\f$[units]\f$
 C
 C     * ADDITIONAL I/O ARRAYS.
 C
-      INTEGER, DIMENSION(NTRACP) :: IAIND
+      INTEGER, DIMENSION(NTRACP) :: IAIND !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C     * LOCAL INTERNAL WORK ARRAYS:
 C
@@ -906,3 +928,15 @@ C
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

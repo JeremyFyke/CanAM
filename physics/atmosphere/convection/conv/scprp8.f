@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+! 
       SUBROUTINE SCPRP8(MC,HMNC,QC,XC,HMNF,QF,XF,ZF,TG,HMNG,QG,XG,
      1                  ZG,PG,DG,ILEV,ILEVM,ILG,ILGG,MSG,NTRAC,ADEF,
      2                  NTRACA,ISO2,ISO4,IHPO,INH3,IHNO3,IO3,ICO2,
@@ -48,35 +53,102 @@ C
 C     * WORK FIELDS (FIRST SET ARE PROMOTED FOR CONSISTENCY
 C     * WITH REST OF SHALLOW). 
 C
-      REAL*8,  DIMENSION(ILG,ILEV)         :: BUOY,QF,PF,QC,QSTC,TC,
-     1                                        HMNF,DZ,ZG,ZF,TDRY,
-     2                                        HMNC,QCT,HCT,DG,PE,PD,
-     3                                        ALPHA,WC,TSTAR
-      REAL*8,  DIMENSION(ILG)              :: FCT,TAUC
+      REAL*8,  DIMENSION(ILG,ILEV)         ::BUOY !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::PF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QSTC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::DZ !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::ZG !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::ZF !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TDRY !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::QCT !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::HCT !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::DG !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::PE !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::PD !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::ALPHA !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::WC !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG,ILEV)         ::TSTAR !<Variable description\f$[units]\f$
+
+
+      REAL*8,  DIMENSION(ILG)              ::FCT !<Variable description\f$[units]\f$
+      REAL*8,  DIMENSION(ILG)              ::TAUC !<Variable description\f$[units]\f$
+
       REAL*8   ATL,ATH,WTHRES,DHDF,DTDF,DQDF,DQSDT
-C      
-      REAL,   DIMENSION(ILG,ILEV)         :: AUTO,TFE,EC,TG,
-     1                                       RHOA,MC,DADZF,WRK,
-     2                                       QG,PG,ALPHM,HMNG,DC,
-     3                                       COND,QLCT,AFMAX,DCT,
-     4                                       DZO,QLWC,SCDN,PHSROW
+
+C     
+      REAL,   DIMENSION(ILG,ILEV)         ::AUTO !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::TFE !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::EC !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::TG !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::RHOA !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::MC !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::DADZF !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::WRK !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::QG !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::PG !<Variable description\f$[units]\f$      
+      REAL,   DIMENSION(ILG,ILEV)         ::ALPHM !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::HMNG !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::COND !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::QLCT !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::AFMAX !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::DCT !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::DZO !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::QLWC !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::SCDN !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::PHSROW !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         ::DC !<Variable description\f$[units]\f$
+
+      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XC !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XF !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XCT !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XG !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::SC !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::RU !<Variable description\f$[units]\f$
 C
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   :: XC,XF,XCT,XG,SC,RU
 C
 C     * CHEMISTRY-RELATED FIELDS.
 C
-      REAL SO4CROW(ILG,ILEV)
-      REAL,    DIMENSION(ILG,ILEV,NTRACA)  :: XGA,XCTA,RUA
+      REAL SO4CROW(ILG,ILEV) !<Variable description\f$[units]\f$
+
+      REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::XGA !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::XCTA !<Variable description\f$[units]\f$
+      REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::RUA !<Variable description\f$[units]\f$
+
 C
-      REAL ACHPA(ILG,ILEV,NEQP)
+      REAL ACHPA(ILG,ILEV,NEQP) !<Variable description\f$[units]\f$
 C     
 C     * SINGLE-LEVEL WORK FIELDS.
 C
-      REAL      AMHVAL(ILG)
+      REAL      AMHVAL(ILG) !<Variable description\f$[units]\f$
 C
-      INTEGER    LCL(ILG), LTM(ILG),  LNB(ILG), LMAG(ILG), ISKIP(ILG),
-     1        ISHALL(ILG)
-      INTEGER ITRPHS(NTRAC),ITRCCH(NTRAC)
+      INTEGER    LCL(ILG) !<Variable description\f$[units]\f$
+      INTEGER    LTM(ILG) !<Variable description\f$[units]\f$
+      INTEGER    LNB(ILG) !<Variable description\f$[units]\f$
+      INTEGER    LMAG(ILG) !<Variable description\f$[units]\f$
+      INTEGER    ISKIP(ILG) !<Variable description\f$[units]\f$      
+      INTEGER    ISHALL(ILG) !<Variable description\f$[units]\f$
+
+      INTEGER ITRPHS(NTRAC) !<Variable description\f$[units]\f$
+      INTEGER ITRCCH(NTRAC) !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * OTHER FIELDS AND PARAMETERS.
 C
@@ -1383,3 +1455,16 @@ C
 C
       RETURN 
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

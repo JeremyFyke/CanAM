@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE MAMRAD4(HRS, HRL, 
      1                   HRSH2O, HRSO3, HRSCO2, HRSO2,
      2                   HRLH2O, HRLO3, HRLCO2, HRLCH4, HRLN2O, 
@@ -99,27 +104,69 @@ C HRS, HRL(ILG,LAY) - total solar and IR heating from CKD and the MA.
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 
-      REAL HRS(ILG,LAY), HRL(ILG,LAY)
-      REAL HRSH2O(ILG,LAY,3), HRSO3(ILG,LAY,9),
-     &     HRSCO2(ILG,LAY), HRSO2(ILG,LAY,2)
-      REAL HRLH2O(ILG,LAY,9), HRLO3(ILG,LAY), HRLCO2(ILG,LAY,2),
-     &     HRLCH4(ILG,LAY), HRLN2O(ILG,LAY)
+      REAL HRS(ILG,LAY)         !<Variable description\f$[units]\f$
+      REAL HRL(ILG,LAY)         !<Variable description\f$[units]\f$
+      REAL HRSH2O(ILG,LAY,3)    !<Variable description\f$[units]\f$
+      REAL HRSO3(ILG,LAY,9)     !<Variable description\f$[units]\f$
+      REAL HRSCO2(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL HRSO2(ILG,LAY,2)     !<Variable description\f$[units]\f$
+      REAL HRLH2O(ILG,LAY,9)    !<Variable description\f$[units]\f$
+      REAL HRLO3(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL HRLCO2(ILG,LAY,2)    !<Variable description\f$[units]\f$
+      REAL HRLCH4(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL HRLN2O(ILG,LAY)      !<Variable description\f$[units]\f$
 c
-      real  , dimension(3,lay) :: pcd
-      real  , dimension(3,67)  :: pdr
-      real  , dimension(lay)   :: xvf,pvf,o2vf,cn2vf,ovf,amuvf,
-     1                            cpvf,gvf,co2vf,effh,effsrc,to2,
-     2                            effo2nir
-      real  , dimension(lay)   :: wwvs2,wwvs3,wco2s,wco2st,wwvl3,
-     1                            wch4l,wo3l,wchem
-      integer,dimension(lay)   :: icd
-      integer,dimension(67)    :: idr 
-      real x1chem, x2chem, dxchem
-      integer k1chem, k1co2s, k2co2s
+      real  , dimension(3,lay) :: pcd           !<Variable description\f$[units]\f$
+      real  , dimension(3,67)  :: pdr           !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: xvf           !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: pvf           !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: o2vf          !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: cn2vf         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: ovf           !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: amuvf         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: cpvf          !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: gvf           !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: co2vf         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: effh          !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: effsrc        !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: to2           !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: effo2nir      !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wwvs2         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wwvs3         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wco2s         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wco2st        !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wwvl3         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wch4l         !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wo3l          !<Variable description\f$[units]\f$
+      real  , dimension(lay)   :: wchem         !<Variable description\f$[units]\f$
+      integer,dimension(lay)   :: icd           !<Variable description\f$[units]\f$
+      integer,dimension(67)    :: idr           !<Variable description\f$[units]\f$
+      REAL x1chem               !<Variable description\f$[units]\f$
+      REAL x2chem               !<Variable description\f$[units]\f$
+      REAL dxchem               !<Variable description\f$[units]\f$
+      INTEGER k1chem            !<Variable description\f$[units]\f$
+      INTEGER k1co2s            !<Variable description\f$[units]\f$
+      INTEGER k2co2s            !<Variable description\f$[units]\f$
 c
-      REAL T(ILG,LAY), RMU(ILG)
-      INTEGER LAY, ILG, IL1,IL2
- 
+      REAL T(ILG,LAY)           !<Variable description\f$[units]\f$
+      REAL RMU(ILG)             !<Variable description\f$[units]\f$
+      INTEGER LAY               !<Variable description\f$[units]\f$
+      INTEGER ILG               !<Variable description\f$[units]\f$
+      INTEGER IL1               !<Variable description\f$[units]\f$
+      INTEGER IL2               !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C INTERNAL ARRAYS:
 
 C Chemical potential energy generated by O3 and O2 (only Hz) photolysis
@@ -545,3 +592,15 @@ c --- cooling rate
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE ENERSVB (ENER,TTRAC,T,ES,TRAC,PHIS,PS,PRESS,
      1                    TCOL,ESCOL,TENER,TRACOL,       
      2                    QSRCRATL,TFICQL,TFICQ,
@@ -40,22 +45,57 @@ C
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C
-      COMPLEX T(LA,ILEV),ES(LA,LEVS),TRAC(LA,ILEV,NTRACA)
-      COMPLEX PS(LA),PHIS(LA),PRESS(LA) 
+      COMPLEX T(LA,ILEV)                !<Variable description\f$[units]\f$
+      COMPLEX ES(LA,LEVS)               !<Variable description\f$[units]\f$
+      COMPLEX TRAC(LA,ILEV,NTRACA)      !<Variable description\f$[units]\f$
+      COMPLEX PS(LA)                    !<Variable description\f$[units]\f$
+      COMPLEX PHIS(LA)                  !<Variable description\f$[units]\f$
+      COMPLEX PRESS(LA)                 !<Variable description\f$[units]\f$
 C
-      REAL TTRAC(ILEV,NTRAC)
-      REAL ENER(ILEV,7), TENER(7+NTRAC)
-      REAL TCOL(ILEV), ESCOL(ILEV), TRACOL(ILEV) 
+      REAL TTRAC(ILEV,NTRAC)            !<Variable description\f$[units]\f$
+      REAL ENER(ILEV,7)                 !<Variable description\f$[units]\f$
+      REAL TENER(7+NTRAC)               !<Variable description\f$[units]\f$
+      REAL TCOL(ILEV)                   !<Variable description\f$[units]\f$
+      REAL ESCOL(ILEV)                  !<Variable description\f$[units]\f$
+      REAL TRACOL(ILEV)                 !<Variable description\f$[units]\f$
 C
-      REAL XREF(NTRAC), XPP(NTRAC), XP0(NTRAC), XPM(NTRAC)
+      REAL XREF(NTRAC)          !<Variable description\f$[units]\f$
+      REAL XPP(NTRAC)           !<Variable description\f$[units]\f$
+      REAL XP0(NTRAC)           !<Variable description\f$[units]\f$
+      REAL XPM(NTRAC)           !<Variable description\f$[units]\f$
 C
-      REAL QMOM(ILEV), SCAL(ILEV), TMOM(ILEV,NTRAC), TSCAL(ILEV,NTRAC)
-      REAL TTOT(NTRAC), TSCM(NTRAC)
-      REAL QSRCRATL(ILEV), XSRCRATL(ILEV,NTRAC)
-      REAL TFICQL(ILEV), TFICXL(ILEV,NTRAC), TPHSXL(ILEV,NTRAC)
-      REAL TFICX(NTRAC), TFICXM(NTRAC)
-      REAL XSRCRAT(NTRAC),XSRCRM1(NTRAC)
-      REAL XSRC0(NTRAC), XSRCM(NTRAC), XSCL0(NTRAC), XSCLM(NTRAC)
+      REAL QMOM(ILEV)           !<Variable description\f$[units]\f$
+      REAL SCAL(ILEV)           !<Variable description\f$[units]\f$
+      REAL TMOM(ILEV,NTRAC)     !<Variable description\f$[units]\f$
+      REAL TSCAL(ILEV,NTRAC)    !<Variable description\f$[units]\f$
+      REAL TTOT(NTRAC)          !<Variable description\f$[units]\f$
+      REAL TSCM(NTRAC)          !<Variable description\f$[units]\f$
+      REAL QSRCRATL(ILEV)       !<Variable description\f$[units]\f$
+      REAL XSRCRATL(ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL TFICQL(ILEV)         !<Variable description\f$[units]\f$
+      REAL TFICXL(ILEV,NTRAC)   !<Variable description\f$[units]\f$
+      REAL TPHSXL(ILEV,NTRAC)   !<Variable description\f$[units]\f$
+      REAL TFICX(NTRAC)         !<Variable description\f$[units]\f$
+      REAL TFICXM(NTRAC)        !<Variable description\f$[units]\f$
+      REAL XSRCRAT(NTRAC)       !<Variable description\f$[units]\f$
+      REAL XSRCRM1(NTRAC)       !<Variable description\f$[units]\f$
+      REAL XSRC0(NTRAC)         !<Variable description\f$[units]\f$
+      REAL XSRCM(NTRAC)         !<Variable description\f$[units]\f$
+      REAL XSCL0(NTRAC)         !<Variable description\f$[units]\f$
+      REAL XSCLM(NTRAC)         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
       INTEGER  ITRADV(NTRAC)
       INTEGER*4 MYNODE  
@@ -341,3 +381,15 @@ C-----------------------------------------------------------------------
  6084 FORMAT('0MASSE TOT. TRACEUR',I3,':',5X,E15.7)
  6086 FORMAT(I6,2X,E15.7) 
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

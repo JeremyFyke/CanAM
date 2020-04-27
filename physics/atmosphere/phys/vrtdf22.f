@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE VRTDF22(     TIO,    QIO,    UIO,    VIO,    XIO,
      1                        UTG,    VTG,
      2                    UFSIROL,VFSIROL,UFSOROL,VFSOROL,     
@@ -238,46 +243,78 @@ C     *
 C                       
 C     * I/O ARRAYS.                                                           
 C
-      REAL   TIO    (ILG,ILEV),  QIO    (ILG,ILEV)
-      REAL   UIO    (ILG,ILEV),  VIO    (ILG,ILEV)
-      REAL   XIO    (ILG,LEV,NTRAC)
+      REAL   TIO    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   QIO    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   UIO    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   VIO    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   XIO    (ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
 
-      REAL   UTG    (ILG,ILEV),  VTG    (ILG,ILEV)
+      REAL   UTG    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   VTG    (ILG,ILEV)  !<Variable description\f$[units]\f$
 
-      REAL   UFSIROL(ILG),       VFSIROL(ILG)
-      REAL   UFSOROL(ILG),       VFSOROL(ILG)
+      REAL   UFSIROL(ILG)       !<Variable description\f$[units]\f$
+      REAL   VFSIROL(ILG)       !<Variable description\f$[units]\f$
+      REAL   UFSOROL(ILG)       !<Variable description\f$[units]\f$
+      REAL   VFSOROL(ILG)       !<Variable description\f$[units]\f$
 
-      REAL   UFSROL (ILG),       VFSROL (ILG)                  
-      REAL   UFSINST (ILG),      VFSINST (ILG)
-      REAL   UFS    (ILG),       VFS    (ILG)
-      REAL   PBLT   (ILG)
+      REAL   UFSROL (ILG)       !<Variable description\f$[units]\f$
+      REAL   VFSROL (ILG)       !<Variable description\f$[units]\f$
+      REAL   UFSINST(ILG)       !<Variable description\f$[units]\f$
+      REAL   VFSINST(ILG)       !<Variable description\f$[units]\f$
+      REAL   UFS    (ILG)       !<Variable description\f$[units]\f$
+      REAL   VFS    (ILG)       !<Variable description\f$[units]\f$
+      REAL   PBLT   (ILG)       !<Variable description\f$[units]\f$
 
-      REAL   ALMX   (ILG,ILEV),  ALMC   (ILG,ILEV)
-      REAL   CNDROL (ILG,ILEV),  DEPROL (ILG,ILEV),  WSUB   (ILG,ILEV)
-      REAL   RKMROL(ILG,ILEV), RKHROL(ILG,ILEV), RKQROL(ILG,ILEV)
+      REAL   ALMX   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   ALMC   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   CNDROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   DEPROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   WSUB   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   RKMROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   RKHROL (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   RKQROL (ILG,ILEV)  !<Variable description\f$[units]\f$
 C
 C     * INPUT FIELDS.
 C
-      REAL   GTROT  (ILG,NTILE), QGROT  (ILG,NTILE)
-      REAL   CDMROT (ILG,NTILE), QFSROT (ILG,NTILE)
-      REAL   HFSROT (ILG,NTILE), FAREROT(ILG,NTILE)
+      REAL   GTROT  (ILG,NTILE) !<Variable description\f$[units]\f$
+      REAL   QGROT  (ILG,NTILE) !<Variable description\f$[units]\f$
+      REAL   CDMROT (ILG,NTILE) !<Variable description\f$[units]\f$
+      REAL   QFSROT (ILG,NTILE) !<Variable description\f$[units]\f$
+      REAL   HFSROT (ILG,NTILE) !<Variable description\f$[units]\f$
+      REAL   FAREROT(ILG,NTILE) !<Variable description\f$[units]\f$
 
-      REAL   GTAGG  (ILG),       QGAGG  (ILG)
-      REAL   CDMAGG (ILG),       QFSAGG (ILG),     HFSAGG  (ILG)
-      REAL   PRESSG (ILG),       CRH    (ILG),     ZSPD    (ILG)
-      REAL   CQFXROW(ILG),       CHFXROW(ILG),     FLND    (ILG)
+      REAL   GTAGG  (ILG)       !<Variable description\f$[units]\f$
+      REAL   QGAGG  (ILG)       !<Variable description\f$[units]\f$
+      REAL   CDMAGG (ILG)       !<Variable description\f$[units]\f$
+      REAL   QFSAGG (ILG)       !<Variable description\f$[units]\f$
+      REAL   HFSAGG (ILG)       !<Variable description\f$[units]\f$
+      REAL   PRESSG (ILG)       !<Variable description\f$[units]\f$
+      REAL   CRH    (ILG)       !<Variable description\f$[units]\f$
+      REAL   ZSPD   (ILG)       !<Variable description\f$[units]\f$
+      REAL   CQFXROW(ILG)       !<Variable description\f$[units]\f$
+      REAL   CHFXROW(ILG)       !<Variable description\f$[units]\f$
+      REAL  FLND    (ILG)       !<Variable description\f$[units]\f$
 
-      REAL   UTENDGW(ILG,ILEV),  VTENDGW(ILG,ILEV)
-      REAL   UTENDCV(ILG,ILEV),  VTENDCV(ILG,ILEV)
-      REAL   TSGB   (ILG,ILEV),  TF     (ILG,ILEV)
-      REAL   SGJ    (ILG,ILEV),  SGBJ   (ILG,ILEV)
-      REAL   SHTXKJ (ILG,ILEV),  SHXKJ  (ILG,ILEV)
-      REAL   SHTJ   (ILG, LEV),  SHBJ   (ILG,ILEV)
-      REAL   SHJ    (ILG,ILEV),  DSGJ   (ILG,ILEV)
-      REAL   DSHJ   (ILG,ILEV),  CVSG   (ILG,ILEV)
-      REAL   ZCLFC  (ILG,ILEV)
+      REAL   UTENDGW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   VTENDGW(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   UTENDCV(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   VTENDCV(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   TSGB   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   TF     (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SGJ    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SGBJ   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SHTXKJ (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SHXKJ  (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SHTJ   (ILG, LEV)  !<Variable description\f$[units]\f$
+      REAL   SHBJ   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   SHJ    (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   DSGJ   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   DSHJ   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   CVSG   (ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL   ZCLFC  (ILG,ILEV)  !<Variable description\f$[units]\f$
                                                                               
-      INTEGER ITRPHS(NTRAC)
+      INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
+
 C                                                                           
 C     * INTERNAL WORK ARRAYS.
 C
@@ -307,9 +344,36 @@ C
 C
 C     * SCALARS PASSED IN CALL:
 C
-      REAL      ZTMST,SAVEBEG,SAVERAD
-      INTEGER   ILWC,IIWC,ILG,IL1,IL2,NTILE,ILEV,LEV,LEVS,NTRAC
-      INTEGER   IOWAT,IOSIC,IPAM,ISAVLS
+      REAL      ZTMST   !<Variable description\f$[units]\f$
+      REAL      SAVEBEG !<Variable description\f$[units]\f$
+      REAL      SAVERAD !<Variable description\f$[units]\f$
+      INTEGER   ILWC    !<Variable description\f$[units]\f$
+      INTEGER   IIWC    !<Variable description\f$[units]\f$
+      INTEGER   ILG     !<Variable description\f$[units]\f$
+      INTEGER   IL1     !<Variable description\f$[units]\f$
+      INTEGER   IL2     !<Variable description\f$[units]\f$
+      INTEGER   NTILE   !<Variable description\f$[units]\f$
+      INTEGER   ILEV    !<Variable description\f$[units]\f$
+      INTEGER   LEV     !<Variable description\f$[units]\f$
+      INTEGER   LEVS    !<Variable description\f$[units]\f$
+      INTEGER   NTRAC   !<Variable description\f$[units]\f$
+      INTEGER   IOWAT   !<Variable description\f$[units]\f$
+      INTEGER   IOSIC   !<Variable description\f$[units]\f$
+      INTEGER   IPAM    !<Variable description\f$[units]\f$
+      INTEGER   ISAVLS  !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C     * LOCAL SCALARS.
 C
@@ -1150,3 +1214,15 @@ C
       RETURN                                                                      
 C-----------------------------------------------------------------------          
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

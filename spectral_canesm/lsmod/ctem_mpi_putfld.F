@@ -1,4 +1,9 @@
-C
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE CTEM_MPI_PUTFLD(GGFLD,GGPAK,ILG1,ILAT,NLAT,GLL)
 C
 C     * OCT 18/2015 - M.LAZARE.   New version for GCM19:
@@ -25,12 +30,25 @@ C     * COMMON BLOCK to hold the number of nodes and communicator.
       COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
      1                 MY_INT_TYPE
 
-      REAL GGPAK(ILAT*(ILG1-1))
-      REAL GGFLD(ILG1*NLAT)
+      REAL GGPAK(ILAT*(ILG1-1))		!<Variable description\f$[units]\f$
+      REAL GGFLD(ILG1*NLAT)		!<Variable description\f$[units]\f$
 
-      REAL, TARGET  :: GLL(ILG1*ILAT) 
+      REAL, TARGET  :: GLL(ILG1*ILAT) 	!<Variable description\f$[units]\f$
 C     REAL, TARGET  :: XPAK(NLAT*ILG1)
  
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C     * HARD CODE "XPAK" DIMENSION DUE TO PROBLEM WITH "NANS" INITIALIZATION
 C     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
  
@@ -73,4 +91,16 @@ C
       RETURN
 C---------------------------------------------------------------------
 C6010 FORMAT(' ',71X,A4,I6,2X,A4,5I5,'  TO FILE',I3)
-      END
+      END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

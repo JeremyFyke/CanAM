@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE FLAKE (LTSNGAT, LTICGAT, LTAVGAT, LTMXGAT, LTWBGAT,
      1                  LSHPGAT, LZSNGAT, LZICGAT, LDMXGAT, GTGAT,
      2                  SNOGAT,  ANGAT,   SALBGAT, CSALGAT, ZNGAT,
@@ -15,24 +20,65 @@ C
 C
 C     * I/O FIELDS UNIQUE TO FLAKE:
 C
-      REAL, DIMENSION(ILG) :: LTSNGAT, LTICGAT, LTAVGAT, LTMXGAT, 
-     1                        LTWBGAT, LSHPGAT, LZSNGAT, LZICGAT,
-     2                        LDMXGAT
+      REAL, DIMENSION(ILG) :: LTSNGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LTICGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LTAVGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LTMXGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LTWBGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LSHPGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LZSNGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LZICGAT   !<Variable description\f$[units]\f$  
+      REAL, DIMENSION(ILG) :: LDMXGAT   !<Variable description\f$[units]\f$
 C
 C     * I/O FIELDS IN COMMON WITH REST OF PHYSICS:
 C
-      REAL, DIMENSION(ILG,NBS) :: SALBGAT, CSALGAT
-      REAL, DIMENSION(ILG) :: GTGAT,   SNOGAT,  ANGAT,   ZNGAT,
-     1                        TISLGAT, SMLTGAT, ROFNGAT, ROFGAT,
-     2                        LUIMGAT, PCSNGAT
+      REAL, DIMENSION(ILG,NBS) :: SALBGAT!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) :: CSALGAT!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GTGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SNOGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ANGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ZNGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: TISLGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SMLTGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFNGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: ROFGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: LUIMGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PCSNGAT   !<Variable description\f$[units]\f$
 C
 C     * INPUT FIELDS:
 C
-      REAL, DIMENSION(ILG) :: HLAKGAT, PREGAT,  QFSGAT,  GCGAT,
-     1                        RHSIGAT, SNOWGAT, FSVGAT,  FSIGAT, 
-     2                        FDLGAT,  RADJGAT, HFSGAT,  HFLGAT,
-     3                        VMODGAT, CDMGAT,  RHOAGAT, RHONGAT,
-     4                        RPREGAT, SPCPGAT
+      REAL, DIMENSION(ILG) :: HLAKGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: PREGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: QFSGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: GCGAT     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RHSIGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SNOWGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FSVGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FSIGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: FDLGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RADJGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFSGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: HFLGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: VMODGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: CDMGAT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RHOAGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RHONGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: RPREGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG) :: SPCPGAT   !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * LOCAL ARRAYS/VARIABLE CONSISTENT WITH FLAKE CONSTRUCTS.
 C     * "ireals" sets the number of desired significant digits
@@ -194,3 +240,16 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

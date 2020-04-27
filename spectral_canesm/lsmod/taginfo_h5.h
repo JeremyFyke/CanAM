@@ -1,4 +1,9 @@
-C
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
 C
 C     * NOV 04/2015 - M. Lazare.    New version for CanESM4.3:
 C     *                             - Add "a_fcol" and "a_rivo".
@@ -93,3 +98,15 @@ C     Define information table for variables exchanged via MPI.
      1  l_labl = (/ 800, 800, nwds_l /),
      2  d_data = (/ 900, 900, nwds_d /),
      3  d_msg  = (/ 900, 900, nwds_d /)
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

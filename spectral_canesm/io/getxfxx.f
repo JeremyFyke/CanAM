@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GETXFXX(NF,XSFXPAK,XSFXPAL,NLON,NLAT,
      1                   INCD,IDAY,MDAY,KOUNT,GG,NAMTS)
 C
@@ -18,12 +23,19 @@ C     * AND INTERPOLATION WILL BE DONE BETWEEN THE TWO ADJACENT
 C     * MID MONTH DAYS. XSFXPAK IS THE PRECEDENT, XSFXPAL THE FOLLOWING.
 C 
       IMPLICIT NONE
-      REAL XSFXPAK(1),XSFXPAL(1)
-      REAL GG(1)
+      REAL XSFXPAK(1) !<Variable description\f$[units]\f$
+      REAL XSFXPAL(1) !<Variable description\f$[units]\f$
+      REAL GG(1)      !<Variable description\f$[units]\f$
       INTEGER NFDM(12),MMD(12)
   
-      INTEGER NF, NLON, NLAT, INCD, IDAY
-      INTEGER MDAY, KOUNT, NAMTS
+      INTEGER NF    !<Variable description\f$[units]\f$
+      INTEGER NLON  !<Variable description\f$[units]\f$
+      INTEGER NLAT  !<Variable description\f$[units]\f$
+      INTEGER INCD  !<Variable description\f$[units]\f$
+      INTEGER IDAY  !<Variable description\f$[units]\f$
+      INTEGER MDAY  !<Variable description\f$[units]\f$
+      INTEGER KOUNT !<Variable description\f$[units]\f$
+      INTEGER NAMTS !<Variable description\f$[units]\f$
 
       INTEGER IMO, IMOT, IYRMOT
       INTEGER JOUR1, JOUR, N

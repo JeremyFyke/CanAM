@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GETTEMI2 (SAIRPAK,SSFCPAK,SBIOPAK,SSHIPAK,
      1                     SSTKPAK,SFIRPAK,SAIRPAL,SSFCPAL,
      2                     SBIOPAL,SSHIPAL,SSTKPAL,SFIRPAL,
@@ -27,28 +32,59 @@ C
 C
 C     * 2D EMISSION FIELDS.
 C
-      REAL SAIRPAK(IJPAK), SAIRPAL(IJPAK)
-      REAL SSFCPAK(IJPAK), SSFCPAL(IJPAK)
-      REAL SBIOPAK(IJPAK), SBIOPAL(IJPAK)
-      REAL SSHIPAK(IJPAK), SSHIPAL(IJPAK)
-      REAL SSTKPAK(IJPAK), SSTKPAL(IJPAK)
-      REAL SFIRPAK(IJPAK), SFIRPAL(IJPAK)
-      REAL OAIRPAK(IJPAK), OAIRPAL(IJPAK)
-      REAL OSFCPAK(IJPAK), OSFCPAL(IJPAK)
-      REAL OBIOPAK(IJPAK), OBIOPAL(IJPAK)
-      REAL OSHIPAK(IJPAK), OSHIPAL(IJPAK)
-      REAL OSTKPAK(IJPAK), OSTKPAL(IJPAK)
-      REAL OFIRPAK(IJPAK), OFIRPAL(IJPAK)
-      REAL BAIRPAK(IJPAK), BAIRPAL(IJPAK)
-      REAL BSFCPAK(IJPAK), BSFCPAL(IJPAK)
-      REAL BBIOPAK(IJPAK), BBIOPAL(IJPAK)
-      REAL BSHIPAK(IJPAK), BSHIPAL(IJPAK)
-      REAL BSTKPAK(IJPAK), BSTKPAL(IJPAK)
-      REAL BFIRPAK(IJPAK), BFIRPAL(IJPAK)
+      REAL SAIRPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL SAIRPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL SSFCPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL SSFCPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL SBIOPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL SBIOPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL SSHIPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL SSHIPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL SSTKPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL SSTKPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL SFIRPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL SFIRPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL OAIRPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL OAIRPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL OSFCPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL OSFCPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL OBIOPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL OBIOPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL OSHIPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL OSHIPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL OSTKPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL OSTKPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL OFIRPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL OFIRPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL BAIRPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL BAIRPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL BSFCPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL BSFCPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL BBIOPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL BBIOPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL BSHIPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL BSHIPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL BSTKPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL BSTKPAL(IJPAK)!<Variable description\f$[units]\f$
+      REAL BFIRPAK(IJPAK)!<Variable description\f$[units]\f$
+      REAL BFIRPAL(IJPAK)!<Variable description\f$[units]\f$
 C
 C     * Work space
 C
-      REAL GG(*)
+      REAL GG(*)         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
       !--- mynode used to control i/o to stdout
       integer*4 mynode
@@ -310,3 +346,15 @@ C
       ENDIF 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

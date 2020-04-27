@@ -1,5 +1,11 @@
 #include "cppdef_config.h"
-C
+
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE RSTARTH(
      1       IN,     LU,  
      2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,
@@ -234,30 +240,51 @@ C
 C     * ARRAYS IN COMMON WITH GCM PROGRAM (SEE ENSUING COMMENTS
 C     * FOR ARRAY SIZES).
 C
+
 #include "compak12.h"
-      COMPLEX  P(LA,ILEV),    C(LA,ILEV),   T(LA,ILEV),   ES(LA,LEVS),
-     1        PM(LA,ILEV),   CM(LA,ILEV),  TM(LA,ILEV),  ESM(LA,LEVS)
-      COMPLEX TRAC(LA,ILEV,NTRACA),        TRACM(LA,ILEV,NTRACA)
 
-      REAL XSRCRAT(NTRAC), XSRCRM1(NTRAC),    XPP(NTRAC)
-      REAL     XP0(NTRAC),     XPM(NTRAC), TFICXM(NTRAC)
-      REAL   XSRC0(NTRAC),   XSRCM(NTRAC)
-      REAL   XSCL0(NTRAC),   XSCLM(NTRAC),   TMIN(NTRAC)
-      REAL    XREF(NTRAC),    XPOW(NTRAC),   XMIN(NTRAC)
+      COMPLEX  P(LA,ILEV) 	!<Variable description\f$[units]\f$
+      COMPLEX  C(LA,ILEV)	!<Variable description\f$[units]\f$
+      COMPLEX  T(LA,ILEV)	!<Variable description\f$[units]\f$
+      COMPLEX  ES(LA,LEVS)  	!<Variable description\f$[units]\f$
+      COMPLEX  PM(LA,ILEV) 	!<Variable description\f$[units]\f$
+      COMPLEX  CM(LA,ILEV) 	!<Variable description\f$[units]\f$
+      COMPLEX  TM(LA,ILEV)	!<Variable description\f$[units]\f$
+      COMPLEX  ESM(LA,LEVS) 	!<Variable description\f$[units]\f$
+      COMPLEX  TRAC(LA,ILEV,NTRACA)	!<Variable description\f$[units]\f$
+      COMPLEX  TRACM(LA,ILEV,NTRACA)	!<Variable description\f$[units]\f$
 
-      COMPLEX PS(LA),       PSM(LA),     PHIS(LA)
+      REAL XSRCRAT(NTRAC)	!<Variable description\f$[units]\f$
+      REAL XSRCRM1(NTRAC)	!<Variable description\f$[units]\f$
+      REAL     XPP(NTRAC)  	!<Variable description\f$[units]\f$
+      REAL     XP0(NTRAC) 	!<Variable description\f$[units]\f$
+      REAL     XPM(NTRAC)	!<Variable description\f$[units]\f$
+      REAL  TFICXM(NTRAC) 	!<Variable description\f$[units]\f$
+      REAL   XSRC0(NTRAC)	!<Variable description\f$[units]\f$
+      REAL   XSRCM(NTRAC) 	!<Variable description\f$[units]\f$
+      REAL   XSCL0(NTRAC) 	!<Variable description\f$[units]\f$
+      REAL   XSCLM(NTRAC)	!<Variable description\f$[units]\f$
+      REAL    TMIN(NTRAC) 	!<Variable description\f$[units]\f$
+      REAL    XREF(NTRAC) 	!<Variable description\f$[units]\f$
+      REAL    XPOW(NTRAC)	!<Variable description\f$[units]\f$
+      REAL    XMIN(NTRAC)	!<Variable description\f$[units]\f$
+
+      COMPLEX PS(LA)		!<Variable description\f$[units]\f$
+      COMPLEX PSM(LA)		!<Variable description\f$[units]\f$
+      COMPLEX PHIS(LA) 		!<Variable description\f$[units]\f$
 
       REAL SG(ILEV),SH(ILEV)
 C
 C     * WORK FIELD FOR SPECTRAL I/O.
 C
-      REAL GLL(*)
+      REAL GLL(*)			!<Variable description\f$[units]\f$
 
-      INTEGER INDXA(NTRACA)
-      REAL TNAP(IP0J,ILEV,NTRACN)
-      REAL TNAM(IP0J,ILEV,NTRACN)
-      INTEGER INDXNA(NTRACN)
-      INTEGER ITRLVS(NTRAC),ITRLVF(NTRAC)
+      INTEGER INDXA(NTRACA)		!<Variable description\f$[units]\f$
+      REAL TNAP(IP0J,ILEV,NTRACN)	!<Variable description\f$[units]\f$
+      REAL TNAM(IP0J,ILEV,NTRACN)	!<Variable description\f$[units]\f$
+      INTEGER INDXNA(NTRACN)		!<Variable description\f$[units]\f$
+      INTEGER ITRLVS(NTRAC)		!<Variable description\f$[units]\f$
+      INTEGER ITRLVF(NTRAC)		!<Variable description\f$[units]\f$
 
 C     * COMMON BLOCK TO HOLD INFORMATION PERTINENT TO MPI.
 C     * IN PARTICULAR, THIS IS SHARED WITH THE I/O ROUTINES (FOR INPUT).
@@ -266,11 +293,22 @@ C
       INTEGER*4 MYNODE
       COMMON /MPINFO/ MYNODE
 
-      INTEGER JBUF(8)
-      INTEGER LS(ILEV),LH(ILEV),LC(ICANP1),LG(IGND),LO(LEVOZ),LF(LEVWF),
-     1        LAIR(LEVAIR), LSW(NBS),LLW(NBL), LSA(LEVSA)
-      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
-     1        LSWT(IM*NBS),LLWT(IM*NBL)
+      INTEGER JBUF(8)		!<Variable description\f$[units]\f$
+      INTEGER LS(ILEV) 		!<Variable description\f$[units]\f$
+      INTEGER LH(ILEV) 		!<Variable description\f$[units]\f$
+      INTEGER LC(ICANP1)	!<Variable description\f$[units]\f$
+      INTEGER LG(IGND) 		!<Variable description\f$[units]\f$
+      INTEGER LO(LEVOZ)		!<Variable description\f$[units]\f$
+      INTEGER LF(LEVWF)		!<Variable description\f$[units]\f$
+      INTEGER LAIR(LEVAIR)	!<Variable description\f$[units]\f$
+      INTEGER LSW(NBS) 		!<Variable description\f$[units]\f$
+      INTEGER LLW(NBL)		!<Variable description\f$[units]\f$
+      INTEGER LSA(LEVSA) 	!<Variable description\f$[units]\f$
+      INTEGER LCT(NTLD*ICANP1)	!<Variable description\f$[units]\f$
+      INTEGER LGT(NTLD*IGND)	!<Variable description\f$[units]\f$
+      INTEGER LCTEM(NTLD*ICTEMP1)!<Variable description\f$[units]\f$
+      INTEGER LSWT(IM*NBS)	!<Variable description\f$[units]\f$
+      INTEGER LLWT(IM*NBL)	!<Variable description\f$[units]\f$
 
 #if defined (cslm)
 C
@@ -285,11 +323,25 @@ C
 C
 C     * INPUT/OUTPUT WORK ARRAYS (MUST BE CONTIGUOUS).
 C
-      INTEGER IBUF(8),IDAT(1)
+      INTEGER IBUF(8)		!<Variable description\f$[units]\f$
+      INTEGER IDAT(1)		!<Variable description\f$[units]\f$
 C
 C     * SPECTRAL TRIANGLE INFORMATION.
 C
-      INTEGER LSRTOTAL(2,LMTOTAL+1)
+      INTEGER LSRTOTAL(2,LMTOTAL+1)	!<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
       LOGICAL OK
 
@@ -6703,3 +6755,15 @@ C
 C---------------------------------------------------------------------
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

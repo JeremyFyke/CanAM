@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE HINES_INTGRL2 (I_ALPHA,V_ALPHA,M_ALPHA,BVFB,
      1                         DRAG,DO_ALPHA,M_MIN,SLOPE,NAZ,LEV,
      2                         IL1,IL2,NLONS,NLEVS,NAZMTH)
@@ -54,12 +59,34 @@ C     * QM_MIN = minimum value of Q_ALPHA * M_ALPHA (used to avoid numerical
 C     *          problems).
 C
       IMPLICIT NONE
-      INTEGER  LEV, NAZ, IL1, IL2, NLONS, NLEVS, NAZMTH
+      INTEGER  LEV                      !<Variable description\f$[units]\f$
+      INTEGER  NAZ                      !<Variable description\f$[units]\f$
+      INTEGER  IL1                      !<Variable description\f$[units]\f$
+      INTEGER  IL2                      !<Variable description\f$[units]\f$
+      INTEGER  NLONS                    !<Variable description\f$[units]\f$
+      INTEGER  NLEVS                    !<Variable description\f$[units]\f$
+      INTEGER  NAZMTH                   !<Variable description\f$[units]\f$
 cccc      LOGICAL  DRAG(NLONS), DO_ALPHA(NLONS,NAZMTH)
-      INTEGER  DRAG(NLONS), DO_ALPHA(NLONS,NAZMTH)
-      REAL    I_ALPHA(NLONS,NAZMTH), V_ALPHA(NLONS,NAZMTH)
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)
-      REAL    BVFB(NLONS), M_MIN, SLOPE
+      INTEGER  DRAG(NLONS)              !<Variable description\f$[units]\f$
+      INTEGER  DO_ALPHA(NLONS,NAZMTH)   !<Variable description\f$[units]\f$
+      REAL    I_ALPHA(NLONS,NAZMTH)     !<Variable description\f$[units]\f$
+      REAL    V_ALPHA(NLONS,NAZMTH)     !<Variable description\f$[units]\f$
+      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)!<Variable description\f$[units]\f$
+      REAL    BVFB(NLONS)               !<Variable description\f$[units]\f$
+      REAL    M_MIN, SLOPE              !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C  Internal variables.
 C  -------------------
@@ -282,3 +309,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

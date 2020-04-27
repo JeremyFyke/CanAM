@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE TOTAL_CLD_FRAC2(CLDT,CLDO,CLWT,CICT,                 ! OUTPUT
      1                          CLW, CIC, REL, REI, DZ,               ! INPUT  
      2                          CLDWATMIN, ILG, IL1, IL2, ILEV, NXLOC) 
@@ -18,34 +23,42 @@
 ! OUTPUT 
 !
 
-      REAL, DIMENSION(ILG),INTENT(OUT) ::
-     1 CLDT,                             ! TOTAL CLOUD FRACTION (USING CLDWATMIN THRESHOLD)
-     2 CLDO,                             ! TOTAL CLOUD FRACTION (USING TAU > 0.2 THRESHOLD)
-     3 CLWT,                             ! TOTAL CLOUD LIQUID WATER PATH (KG/M2)
-     4 CICT                             ! TOTAL CLOUD ICE PATH (KG/M2)
+      REAL, DIMENSION(ILG),INTENT(OUT) :: CLDT !<TOTAL CLOUD FRACTION (USING CLDWATMIN THRESHOLD)\f$[units]\f$
+      REAL, DIMENSION(ILG),INTENT(OUT) :: CLDO !<TOTAL CLOUD FRACTION (USING TAU > 0.2 THRESHOLD)\f$[units]\f$
+      REAL, DIMENSION(ILG),INTENT(OUT) :: CLWT !<TOTAL CLOUD LIQUID WATER PATH (KG/M2)\f$[units]\f$
+      REAL, DIMENSION(ILG),INTENT(OUT) :: CICT !<TOTAL CLOUD ICE PATH (KG/M2)\f$[units]\f$
 
 !
 ! INPUT 
 !
       
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) ::
-     1 CLW,                                         ! CLOUD LIQUID WATER                  (UNITS)
-     2 CIC,                                         ! CLOUD ICE WATER                     (UNITS)
-     3 REL,                                         ! CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS) 
-     4 REI                                          ! CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)
+      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: CLW !<CLOUD LIQUID WATER                 (UNITS)\f$[units]\f$
+      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: CIC !<CLOUD ICE WATER                     (UNITS)\f$[units]\f$
+      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: REL !<CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS)\f$[units]\f$
+      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: REI !<CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)\f$[units]\f$
 
-      REAL, DIMENSION(ILG,ILEV),INTENT(IN) ::
-     1 DZ                                    ! LAYER THICKNESS (M)
+      REAL, DIMENSION(ILG,ILEV),INTENT(IN) :: DZ !<LAYER THICKNESS (M)\f$[units]\f$
  
-      REAL, INTENT(IN) ::
-     1 CLDWATMIN          ! THRESHOLD TO COMPUTE CLDT
+      REAL, INTENT(IN) :: CLDWATMIN !<THRESHOLD TO COMPUTE CLDT\f$[units]\f$
       
-      INTEGER, INTENT(IN) ::
-     1 ILG,                 ! NUMBER OF GCM COLUMNS
-     2 IL1,                 ! STARTING GCM COLUMN 
-     3 IL2,                 ! ENDING GCM COLUMN
-     4 ILEV,                ! NUMBER OF VERTICAL LAYERS 
-     5 NXLOC                ! NUMBER OF SUBCOLUMNS
+      INTEGER, INTENT(IN) :: ILG !<NUMBER OF GCM COLUMNS\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL1 !<STARTING GCM COLUMN\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL2 !<ENDING GCM COLUMN\f$[units]\f$
+      INTEGER, INTENT(IN) :: ILEV !<NUMBER OF VERTICAL LAYERS\f$[units]\f$
+      INTEGER, INTENT(IN) :: NXLOC !<NUMBER OF SUBCOLUMNS\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C=================================================================
 
 !
 ! LOCAL
@@ -166,3 +179,15 @@
       
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}      

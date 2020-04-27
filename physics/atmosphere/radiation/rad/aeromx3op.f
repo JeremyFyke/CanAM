@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, 
      1                      ABSA055, TAUA086, RHIN, SO4LOAD, BCOLOAD, 
      2                      BCYLOAD, OCOLOAD, OCYLOAD, REAM3, VEAM3, 
@@ -38,14 +43,46 @@ C
      +INTEGER (I-N)
       PARAMETER (NBS = 4, NBL = 9, NH = 6, NR = 4, NV = 3, NF1 = 6,
      &           NF2 = 6)
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA
-      REAL, DIMENSION(ILG,LAY,NBL):: ABSA
-      REAL, DIMENSION(NBS,6):: SEXTA, SOMGA, SGA
-      REAL, DIMENSION(ILG,LAY):: RHIN, SO4LOAD, BCOLOAD, BCYLOAD,
-     &                           OCOLOAD, OCYLOAD, REAM3, VEAM3, RESO4,
-     &                           VESO4, REBCY, VEBCY, REOCY, VEOCY,
-     &                           REBCO, VEBCO, REOCO, VEOCO
-      REAL, DIMENSION(ILG,LAY,4):: TAUA055, ABSA055, TAUA086
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: FA         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBL):: ABSA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NBS,6):: SEXTA, SOMGA, SGA!<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: RHIN           !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: SO4LOAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: BCOLOAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: BCYLOAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OCOLOAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OCYLOAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: REAM3          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: VEAM3          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: RESO4          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: VESO4          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: REBCY          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: VEBCY          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: REOCY          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: VEOCY          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: REBCO          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: VEBCO          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: REOCO          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: VEOCO          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,4):: TAUA055      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,4):: ABSA055      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,4):: TAUA086      !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       REAL  RHNODE(NH), RENODE(NR), VENODE(NV), FR1NODE(NF1),
      &      FR2NODE(NF2), SEXT(6), SOMG(5), SG(5), LABS(9), SEXTA055(6),
      &      SABSA055(6), SEXTA086(6), LABSA(NBL,6), SS(17)
@@ -538,3 +575,15 @@ C
   200 CONTINUE
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

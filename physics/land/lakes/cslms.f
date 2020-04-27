@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CSLMS (TLAKROW,T0LAKROW,HICELROW,HDPTHROW,EXPWROW,
      1                  DTMPROW,TKELROW,DELUROW,GREDROW,RHOMROW,
      2                  LUINROW,LUIMROW,WSNOLROT,
@@ -25,20 +30,51 @@ C
 C
 C     * LAKE TILE PARAMETERS                                    
 C
-      REAL T0LAKROW(NL),HICELROW(NL),HDPTHROW(NL),
-     1     EXPWROW(NL),DTMPROW(NL),TKELROW(NL),DELUROW(NL),
-     2     GREDROW(NL),RHOMROW(NL),LUINROW(NL),LUIMROW(NL)
-      REAL WSNOLROT(NL,NM)
-      REAL TLAKROW(NL,NLAKMAX)                             
+      REAL T0LAKROW(NL)         !<Variable description\f$[units]\f$
+      REAL HICELROW(NL)         !<Variable description\f$[units]\f$
+      REAL HDPTHROW(NL)         !<Variable description\f$[units]\f$
+      REAL EXPWROW(NL)          !<Variable description\f$[units]\f$
+      REAL DTMPROW(NL)          !<Variable description\f$[units]\f$
+      REAL TKELROW(NL)          !<Variable description\f$[units]\f$
+      REAL DELUROW(NL)          !<Variable description\f$[units]\f$
+      REAL GREDROW(NL)          !<Variable description\f$[units]\f$
+      REAL RHOMROW(NL)          !<Variable description\f$[units]\f$
+      REAL LUINROW(NL)          !<Variable description\f$[units]\f$
+      REAL LUIMROW(NL)          !<Variable description\f$[units]\f$
+      REAL WSNOLROT(NL,NM)      !<Variable description\f$[units]\f$
+      REAL TLAKROW(NL,NLAKMAX)  !<Variable description\f$[units]\f$
 C
-      REAL T0LAKGAT(ILG),HICELGAT(ILG),HDPTHGAT(ILG),
-     2     EXPWGAT(ILG),DTMPGAT(ILG),TKELGAT(ILG),DELUGAT(ILG),
-     3     GREDGAT(ILG),RHOMGAT(ILG),LUINGAT(ILG),LUIMGAT(ILG)
-      REAL WSNOLGAT(ILG)
-      REAL TLAKGAT(ILG,NLAKMAX)                         
-      INTEGER NLAKGAT(ILG)      
+      REAL T0LAKGAT(ILG)        !<Variable description\f$[units]\f$
+      REAL HICELGAT(ILG)        !<Variable description\f$[units]\f$
+      REAL HDPTHGAT(ILG)        !<Variable description\f$[units]\f$
+      REAL EXPWGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL DTMPGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL TKELGAT(ILG)         !<Variable description\f$[units]\f$     
+      REAL DELUGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL GREDGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL RHOMGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL LUINGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL LUIMGAT(ILG)         !<Variable description\f$[units]\f$
+      REAL WSNOLGAT(ILG)        !<Variable description\f$[units]\f$
+      REAL TLAKGAT(ILG,NLAKMAX) !<Variable description\f$[units]\f$
+      INTEGER NLAKGAT(ILG)      !<Variable description\f$[units]\f$
 C
-      INTEGER  IKMOS(ILG),   JKMOS(ILG) 
+      INTEGER  IKMOS(ILG)       !<Variable description\f$[units]\f$
+      INTEGER  JKMOS(ILG)       !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C----------------------------------------------------------------------
 C     * SCATTER LAKE RELEVANT VARIABLES OUT OF
 C     * WATER-TILE GAT ARRAYS                               
@@ -66,3 +102,15 @@ C
 C
       RETURN
       END  
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

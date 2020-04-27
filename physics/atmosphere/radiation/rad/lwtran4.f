@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE LWTRAN4(FU, FD, SLWF, TAUCI, OMCI, GCI, FL, TAUAL,
      1                   TAUG, BF, BS, URBF, DBF, EM0, CLD, CLDM, ANU,
      2                   NCT, NCD, NCU, NCUM, NCDM, LEV1, 
@@ -75,11 +80,36 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL   FU(ILG,2,LEV), FD(ILG,2,LEV)
-      REAL   SLWF(ILG),TAUCI(ILG,LAY),OMCI(ILG,LAY),GCI(ILG,LAY),
-     1       FL(ILG,LAY),TAUAL(ILG,LAY),TAUG(ILG,LAY),BF(ILG,LEV), 
-     2       BS(ILG),URBF(ILG,LAY),DBF(ILG,LAY),EM0(ILG),CLD(ILG,LAY),
-     3       CLDM(ILG,LAY),ANU(ILG,LAY)
+      REAL   FU(ILG,2,LEV)      !<Variable description\f$[units]\f$
+      REAL   FD(ILG,2,LEV)      !<Variable description\f$[units]\f$
+      REAL   SLWF(ILG)          !<Variable description\f$[units]\f$
+      REAL   TAUCI(ILG,LAY)     !<Variable description\f$[units]\f$
+      REAL   OMCI(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   GCI(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL   FL(ILG,LAY)        !<Variable description\f$[units]\f$
+      REAL   TAUAL(ILG,LAY)     !<Variable description\f$[units]\f$
+      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   BF(ILG,LEV)        !<Variable description\f$[units]\f$
+      REAL   BS(ILG)            !<Variable description\f$[units]\f$
+      REAL   URBF(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   DBF(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL   EM0(ILG)           !<Variable description\f$[units]\f$
+      REAL   CLD(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL   CLDM(ILG,LAY)      !<Variable description\f$[units]\f$
+      REAL   ANU(ILG,LAY)       !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       REAL   SCATSM(ILG,4,LAY), TAUM(ILG,4,LAY),
      2       XD(ILG,4,LAY), XU(ILG,4,LAY), DTR(ILG,4,LAY), 
      3       FX(ILG,4,LEV), FY(ILG,4,LEV), FW(ILG,4,LEV)
@@ -712,3 +742,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

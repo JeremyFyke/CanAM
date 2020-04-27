@@ -1,5 +1,9 @@
-#include "cppdef_config.h"
-C
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
 C
 C     * NOV 19, 2012 - K.VONSALZEN.  NEW VERSION FOR GCM17+:
 C     *                              CLEAN-UP AND MERGING WITH PLA CODE.
@@ -69,3 +73,15 @@ C
       X2DEMISF(IL1:IL2,IBCY)=.2*BFIRROW(IL1:IL2)
 #endif
 #endif
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

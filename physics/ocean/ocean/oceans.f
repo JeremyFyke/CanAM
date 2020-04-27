@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE OCEANS (SNOROT,  GTROT,   ANROT,   TNROT,
      1                   RHONROT, BCSNROT, REFROT, EMISROT,
      2                   CDMROT,  QGROT,   HFSROT,  QFSROT, FNROT, 
@@ -41,29 +46,69 @@ C--------------------------------------------------------------------
 C
 C     * INTEGER CONSTANTS.
 C
-      INTEGER  NMW,NL,NM,ILG,K,L,M,NBS
+      INTEGER NMW       !<Variable description\f$[units]\f$
+      INTEGER NL        !<Variable description\f$[units]\f$
+      INTEGER NM        !<Variable description\f$[units]\f$
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER K         !<Variable description\f$[units]\f$
+      INTEGER L         !<Variable description\f$[units]\f$
+      INTEGER M         !<Variable description\f$[units]\f$
+      INTEGER NBS       
 C
 C     * OCEAN PROGNOSTIC VARIABLES.
 C
-      REAL, DIMENSION(NL,NM,NBS) ::
-     1      SALBROT, CSALROT
+      REAL, DIMENSION(NL,NM,NBS) :: SALBROT     
+      REAL, DIMENSION(NL,NM,NBS) :: CSALROT     !<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG,NBS) ::
-     1      SALBGAT, CSALGAT
+      REAL, DIMENSION(ILG,NBS) :: SALBGAT       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) :: CSALGAT       !<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(NL,NM) ::
-     1      SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,
-     2      BCSNROT, REFROT,  EMISROT,
-     3      CDMROT,  QGROT,   HFSROT,  QFSROT,  FNROT
+      REAL, DIMENSION(NL,NM) :: SNOROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: GTROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: ANROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: RHONROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: TNROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: BCSNROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: REFROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: EMISROT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: CDMROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: QGROT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: HFSROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: QFSROT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(NL,NM) :: FNROT   !<Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG)   ::
-     1      SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT,
-     2      BCSNGAT, REFGAT,  EMISGAT,
-     3      CDMGAT,  QGGAT,   HFSGAT,  QFSGAT,  FNGAT
+      REAL, DIMENSION(ILG)   :: SNOGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: GTGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: ANGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: RHONGAT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: TNGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: BCSNGAT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: REFGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: EMISGAT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: CDMGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: QGGAT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: HFSGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: QFSGAT  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)   :: FNGAT   !<Variable description\f$[units]\f$
 C
 C     * GATHER-SCATTER INDEX ARRAYS.
 C
-      INTEGER  IWMOS  (ILG),  JWMOS (ILG)
+      INTEGER  IWMOS  (ILG)     !<Variable description\f$[units]\f$
+      INTEGER  JWMOS (ILG)      !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C----------------------------------------------------------------------
       DO 100 K=1,NMW
           SNOROT (IWMOS(K),JWMOS(K))=SNOGAT (K)  
@@ -89,3 +134,15 @@ C
 C--------------------------------------------------------------------
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

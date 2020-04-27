@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CO2NIR(HSCO2,HR,RMU0,
      1                  XVF,CO2VF,PCD,ICD,K1CO2S,K2CO2S,WCO2S,WCO2ST,
      2                  CCO2,LAY,ILG,IL1,IL2)
@@ -37,19 +42,37 @@ C                           (passed through RADIDX, calculated in THERMDAT2)
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 
-      REAL HSCO2(ILG,LAY), RMU0(ILG)
+      REAL HSCO2(ILG,LAY)               !<Variable description\f$[units]\f$
+      REAL RMU0(ILG)                    !<Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(LAY)   :: XVF,CO2VF
-      REAL  , DIMENSION(3,LAY) :: PCD
-      REAL  , DIMENSION(LAY)   :: WCO2S,WCO2ST
-      INTEGER K1CO2S, K2CO2S
-      INTEGER,DIMENSION(LAY)   :: ICD
+      REAL  , DIMENSION(LAY)   :: XVF   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(LAY)   :: CO2VF !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(3,LAY) :: PCD   !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(LAY)   :: WCO2S !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(LAY)   :: WCO2ST!<Variable description\f$[units]\f$        
+      INTEGER K1CO2S                    !<Variable description\f$[units]\f$
+      INTEGER K2CO2S                    !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(LAY)   :: ICD   !<Variable description\f$[units]\f$
 
       COMMON /PIRCO2/ CO2VP(67), CO2CL(67)
       COMMON /CO2NIRP/ TCO2IR(49,10),QNIR(49,10)
 
 c auxiliary arrays
-      real HR(ILG,49), tCO2o(10), qCO2o(10)
+      real HR(ILG,49)                   !<Variable description\f$[units]\f$
+      REAL tCO2o(10), qCO2o(10)
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 c============================================================================
 c initialization
       do k=1,LAY
@@ -117,3 +140,15 @@ C ***** HEATING AT MODEL GRID
 
       return
       end
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

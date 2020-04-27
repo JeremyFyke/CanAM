@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE TLSPREP(GCOEFFS,GCONSTS,CPHCHS,TCSNOW,HCPSNO,IWATER,
      1                  ZRSLDM,ZRSLDH,ZRSLFM,ZRSLFH,ZDSLM,ZDSLH,
      2                  ZOSCLM,ZOSCLH,ZOMLNS,ZOELNS,ZOM,ZOH,
@@ -13,25 +18,72 @@ C
 C                                                                                 
 C     * INTEGER CONSTANTS.
 C
-      INTEGER IZREF,ILG,IL1,IL2,IG,JL,I,J
+      INTEGER IZREF     !<Variable description\f$[units]\f$
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER IL1       !<Variable description\f$[units]\f$
+      INTEGER IL2       !<Variable description\f$[units]\f$
+      INTEGER IG        !<Variable description\f$[units]\f$
+      INTEGER JL        !<Variable description\f$[units]\f$
+      INTEGER I         !<Variable description\f$[units]\f$
+      INTEGER J         !<Variable description\f$[units]\f$
 C
 C     * OUTPUT ARRAYS.
 C
-      REAL GCOEFFS(ILG),   GCONSTS(ILG),   CPHCHS (ILG),   TCSNOW (ILG),
-     1     ZRSLDM (ILG),   ZRSLDH (ILG),   ZRSLFM (ILG),   ZRSLFH (ILG),
-     2     ZDSLM  (ILG),   ZDSLH  (ILG),   ZOSCLM (ILG),   ZOSCLH (ILG),
-     3     ZOMLNS (ILG),   ZOELNS (ILG),   ZOM    (ILG),   ZOH    (ILG),
-     4     TVIRTA (ILG),   TPOTA  (ILG),   CRIB   (ILG),   DRAGS  (ILG),
-     5     CEVAP  (ILG),   HCPSNO (ILG)
+      REAL GCOEFFS(ILG) !<Variable description\f$[units]\f$
+      REAL GCONSTS(ILG) !<Variable description\f$[units]\f$
+      REAL CPHCHS (ILG) !<Variable description\f$[units]\f$
+      REAL TCSNOW (ILG) !<Variable description\f$[units]\f$
+      REAL ZRSLDM (ILG) !<Variable description\f$[units]\f$
+      REAL ZRSLDH (ILG) !<Variable description\f$[units]\f$
+      REAL ZRSLFM (ILG) !<Variable description\f$[units]\f$
+      REAL ZRSLFH (ILG) !<Variable description\f$[units]\f$
+      REAL ZDSLM  (ILG) !<Variable description\f$[units]\f$
+      REAL ZDSLH  (ILG) !<Variable description\f$[units]\f$
+      REAL ZOSCLM (ILG) !<Variable description\f$[units]\f$
+      REAL ZOSCLH (ILG) !<Variable description\f$[units]\f$
+      REAL ZOMLNS (ILG) !<Variable description\f$[units]\f$
+      REAL ZOELNS (ILG) !<Variable description\f$[units]\f$
+      REAL ZOM    (ILG) !<Variable description\f$[units]\f$
+      REAL ZOH    (ILG) !<Variable description\f$[units]\f$
+      REAL TVIRTA (ILG) !<Variable description\f$[units]\f$
+      REAL TPOTA  (ILG) !<Variable description\f$[units]\f$
+      REAL CRIB   (ILG) !<Variable description\f$[units]\f$
+      REAL DRAGS  (ILG) !<Variable description\f$[units]\f$
+      REAL CEVAP  (ILG) !<Variable description\f$[units]\f$
+      REAL HCPSNO (ILG) !<Variable description\f$[units]\f$
 C
-      INTEGER              IWATER(ILG),    IEVAP  (ILG)     
-      INTEGER              ISAND (ILG,IG)
+      INTEGER IWATER(ILG)       !<Variable description\f$[units]\f$
+      INTEGER IEVAP  (ILG)      !<Variable description\f$[units]\f$
+      INTEGER ISAND (ILG,IG)    !<Variable description\f$[units]\f$
 C
 C     * INPUT ARRAYS.
 C
-      REAL FLS   (ILG),    ZSNOW (ILG),    TSNOW (ILG),    RHOSNO(ILG),
-     1     WSNOW (ILG),    ZREFM (ILG),    ZREFH (ILG),    ZDIAGM(ILG),
-     2     ZDIAGH(ILG),    TA    (ILG),    QA    (ILG),    VA    (ILG)
+      REAL FLS   (ILG)  !<Variable description\f$[units]\f$
+      REAL ZSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL TSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL RHOSNO(ILG)  !<Variable description\f$[units]\f$
+      REAL WSNOW (ILG)  !<Variable description\f$[units]\f$
+      REAL ZREFM (ILG)  !<Variable description\f$[units]\f$
+      REAL ZREFH (ILG)  !<Variable description\f$[units]\f$
+      REAL ZDIAGM(ILG)  !<Variable description\f$[units]\f$
+      REAL ZDIAGH(ILG)  !<Variable description\f$[units]\f$
+      REAL TA    (ILG)  !<Variable description\f$[units]\f$
+      REAL QA    (ILG)  !<Variable description\f$[units]\f$
+      REAL VA    (ILG)  !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * COMMON BLOCK PARAMETERS.
 C
@@ -116,3 +168,16 @@ C
 C
       RETURN                                                                      
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE HINESGW3 (UG,VG,TH,TSG,PRESSG,SGJ,SHJ,SHXKJ,DSGJ,
      1                     RADJ,UTENDGW,VTENDGW,HEAT,DIFFCO,URMS,
      2                     RGAS,RGOCP,ILEV,IL1,IL2,ILG,nazmth)
@@ -31,27 +36,54 @@ C     *                        NONZERO M_MIN FOR DIFFERENT SLOPES ARE USED)
 
 C     * INPUT VARIABLES AND ARRAYS:
 
-      INTEGER  ILEV,IL1,IL2,ILG
-      REAL       RGAS, RGOCP, GRAV
-      REAL   UG(ILG,ILEV),        VG(ILG,ILEV)
-      REAL   TH(ILG,ILEV),       TSG(ILG,ILEV),    SGJ(ILG,ILEV),
-     1      SHJ(ILG,ILEV),     SHXKJ(ILG,ILEV),   DSGJ(ILG,ILEV)
-      REAL   PRESSG(ILG)
+      INTEGER ILEV              !<Variable description\f$[units]\f$
+      INTEGER IL1               !<Variable description\f$[units]\f$
+      INTEGER IL2               !<Variable description\f$[units]\f$
+      INTEGER ILG               !<Variable description\f$[units]\f$
+      REAL RGAS                 !<Variable description\f$[units]\f$
+      REAL RGOCP                !<Variable description\f$[units]\f$
+      REAL GRAV                 !<Variable description\f$[units]\f$
+      REAL UG(ILG,ILEV)         !<Variable description\f$[units]\f$
+      REAL VG(ILG,ILEV)         !<Variable description\f$[units]\f$
+      REAL TH(ILG,ILEV)         !<Variable description\f$[units]\f$
+      REAL TSG(ILG,ILEV)        !<Variable description\f$[units]\f$
+      REAL SGJ(ILG,ILEV)        !<Variable description\f$[units]\f$
+      REAL SHJ(ILG,ILEV)        !<Variable description\f$[units]\f$
+      REAL SHXKJ(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL DSGJ(ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL PRESSG(ILG)          !<Variable description\f$[units]\f$
 C
 C     * ARRAYS PASSED THROUGH CALL TO PHYSICS ARE NATIVE REAL.
 C
-      REAL RADJ(ILG)
+      REAL RADJ(ILG)            !<Variable description\f$[units]\f$
 
 C     * INPUT/OUTPUT ARRAYS:
 
-      REAL   UTENDGW(ILG,ILEV), VTENDGW(ILG,ILEV)
+      REAL UTENDGW(ILG,ILEV)    !<Variable description\f$[units]\f$
+      REAL VTENDGW(ILG,ILEV)    !<Variable description\f$[units]\f$
 
 C     * OUTPUT ARRAYS:
 C     * HEAT   = GW HEATING RATE (DEGK/S)
 C     * DIFFCO = GW DIFFUSION COEFFICIENT (M^2/S)
 C     * URMS   = TOTAL RMS GW HORIZONTAL WIND (M/S)
 
-      REAL   HEAT(ILG,ILEV),   DIFFCO(ILG,ILEV), URMS(ILG,ILEV)
+      REAL HEAT(ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL DIFFCO(ILG,ILEV)     !<Variable description\f$[units]\f$
+      REAL URMS(ILG,ILEV)       !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 
 C     * WORK ARRAYS (DEFINED HERE USING DIMENSIONS SPECIFIED IN 
 C     * THE PARAMETER STATEMENTS: MAKE SURE THAT JILG AND JILEV 
@@ -345,3 +377,15 @@ C     * IF ERROR DETECTED THEN ABORT.
       STOP
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

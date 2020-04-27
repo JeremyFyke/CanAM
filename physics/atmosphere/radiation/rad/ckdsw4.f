@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CKDSW4
 C
 C     * MAY  1/2012 - J.LI.   NEW VERSION FOR GCM16:
@@ -26,6 +31,19 @@ C     FOR HERZBERG BAND. THE SCHUMAN-RUNGE BAND NOT INCLUDED           C
 C     CS1O21 FOR O2 AT 25000 - 14500 CM^-1     LI 2003                 C
 C----------------------------------------------------------------------C
 C
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       COMMON /BANDS1/ GWS1(6), CS1O3(3,6), CS1O21
       DATA GWS1 / 280.85678, 236.97212, 83.43346, 6.70594, 10.14919,
      1              4.73084 /
@@ -1449,3 +1467,15 @@ C--------------------------------------------------------------------C
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

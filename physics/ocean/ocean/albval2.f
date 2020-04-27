@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       subroutine albval2(alb,ib,tau_in,csz_in,wind_in,chl_in,
      1                   nstart,nend,nval)
 c***********************************************************************
@@ -38,11 +43,35 @@ c               concentration for band ib
 c***********************************************************************
 
       !--- input/output parameters
-      integer       :: ib,nval,nstart,nend
-      real,  dimension(nval) :: tau_in, csz_in, wind_in, chl_in
-      intent(in)  :: ib, tau_in, csz_in, wind_in, chl_in
-      real,  dimension(nval) :: alb
-      intent(out) :: alb
+      integer     :: ib                 !<Variable description\f$[units]\f$
+      integer     :: nval               !<Variable description\f$[units]\f$
+      integer     :: nstart             !<Variable description\f$[units]\f$
+      integer     :: nend               !<Variable description\f$[units]\f$
+      real,  dimension(nval) :: tau_in  !<Variable description\f$[units]\f$
+      real,  dimension(nval) :: csz_in  !<Variable description\f$[units]\f$
+      real,  dimension(nval) :: wind_in !<Variable description\f$[units]\f$
+      real,  dimension(nval) :: chl_in  !<Variable description\f$[units]\f$
+      intent(in)  :: ib                 !<Variable description\f$[units]\f$
+      intent(in)  :: tau_in             !<Variable description\f$[units]\f$
+      intent(in)  :: csz_in             !<Variable description\f$[units]\f$
+      intent(in)  :: wind_in            !<Variable description\f$[units]\f$
+      intent(in)  :: chl_in             !<Variable description\f$[units]\f$
+      real,  dimension(nval) :: alb     !<Variable description\f$[units]\f$
+      intent(out) :: alb                !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 
       !--- local work space
       real   wt(2), ws(2), ww(2), wc(2), csz_loc(nval)
@@ -127,3 +156,15 @@ c.......calculate alb(i) for band ib, using quadra-linear interpolation
       enddo
       return
       end
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

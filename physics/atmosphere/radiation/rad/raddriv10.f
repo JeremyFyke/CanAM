@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE RADDRIV10(HRS, HRL, HRSC, HRLC,
      1                    HRSH2O, HRSO3, HRSCO2, HRSO2, HRSCH4,
      2                    HRLH2O, HRLO3, HRLCO2, HRLCH4, HRLN2O,
@@ -160,35 +165,83 @@ C
 C
 C     * OUTPUT ARRAYS.
 C
-      REAL, DIMENSION(ILG,LAY) ::   HRS, HRL, HRSC, HRLC
-      REAL, DIMENSION(ILG,LAY,3) :: HRSH2O
-      REAL, DIMENSION(ILG,LAY,9) :: HRSO3, HRLH2O
-      REAL, DIMENSION(ILG,LAY,2) :: HRSO2, HRLCO2
-      REAL, DIMENSION(ILG,LAY)   :: HRSCO2, HRSCH4, HRLO3, HRLCH4,
-     1                              HRLN2O, EXTA055
+      REAL, DIMENSION(ILG,LAY) ::   HRS         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY) ::   HRL         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY) ::   HRSC        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY) ::   HRLC        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,3) :: HRSH2O      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,9) :: HRSO3       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,9) :: HRLH2O      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,2) :: HRSO2       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,2) :: HRLCO2      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)   :: HRSCO2      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)   :: HRSCH4      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)   :: HRLO3       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)   :: HRLCH4      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)   :: HRLN2O      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)   :: EXTA055     
 
-      REAL, DIMENSION(ILG)     ::   FSG, FSD, FSF, FSV, FSI,
-     2                              FDL, FLG, FDLC, CSB, CLB, PAR,
-     3                              FSR, FSRC, OLR, OLRC,
-     4                              CSD, CSF, FSLO, FSAMOON, FLAMOON,
-     5                              FSO
-      REAL, DIMENSION(ILG,NBS)  ::   FSDB, FSFB, CSDB, CSFB, FSSB,
-     +                               FSSCB, WRKA, WRKB
+      REAL, DIMENSION(ILG)     ::   FSG         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSD         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSF         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSV         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSI         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FDL         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FLG         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FDLC        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   CSB         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   CLB         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   PAR         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSR         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSRC        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   OLR         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   OLRC        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   CSD         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   CSF         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSLO        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSAMOON     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FLAMOON     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::   FSO         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   FSDB        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   FSFB        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   CSDB        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   CSFB        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   FSSB        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   FSSCB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   WRKA        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS) ::   WRKB        !<Variable description\f$[units]\f$
 C
 C     * TILED RADIATION ARRAYS.
 C
 C     * INPUT:
 C
-      REAL, DIMENSION(ILG,NTILE,NBS) :: SALBT, CSALT
-      REAL, DIMENSION(ILG,NTILE) :: FARET, EM0T, GTT
+      REAL, DIMENSION(ILG,NTILE,NBS) :: SALBT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: CSALT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FARET       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: EM0T        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: GTT         !<Variable description\f$[units]\f$
 C
 C     * OUTPUT:
 C
-      REAL, DIMENSION(ILG,NTILE) :: FSGT, FSDT, FSFT, FSVT, FSIT,
-     1                              FDLT, FLGT, FDLCT, CSBT, CLBT,
-     2                              CSDT, CSFT, PART
-      REAL, DIMENSION(ILG,NTILE,NBS) :: FSDBT, FSFBT, CSDBT,
-     +                                  CSFBT, FSSBT, FSSCBT
+      REAL, DIMENSION(ILG,NTILE) :: FSGT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FSDT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FSFT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FSVT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FSIT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FDLT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FLGT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: FDLCT       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: CSBT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: CLBT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: CSDT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: CSFT        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE) :: PART        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: FSDBT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: FSFBT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: CSDBT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: CSFBT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: FSSBT   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NTILE,NBS) :: FSSCBT  !<Variable description\f$[units]\f$
 C
 C     * WORK ARRAYS.
 C
@@ -201,48 +254,120 @@ C
 C
 C     * INPUT ARRAYS.
 C
-      REAL, DIMENSION(ILG,LEV)       :: SHTJ, TFULL
-      REAL, DIMENSION(ILG,LAY)       :: SHJ, DSHJ, DZ, T, O3, Q,
-     1                                  CO2, CH4, AN2O,
-     2                                  F11, F12, F113, F114,
-     3                                  CLD, RH, ANU, ETA, TBND
-      REAL, DIMENSION(ILG,LAY,IDIMR) :: AERIN
-      REAL, DIMENSION(ILG,NBS)       :: SALB, CSAL
-      REAL, DIMENSION(ILG)           :: PRESSG, GT, O3TOP, RMU, EM0,
-     1                                  CLDT, RADJ
-      REAL, DIMENSION(ILG)           :: VTAU,TROP
-      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_EXT_SA, SW_SSA_SA, SW_G_SA
-      REAL, DIMENSION(ILG,LAY,NBL)   :: LW_ABS_SA
-      REAL, DIMENSION(12)            :: SOLV
-      REAL, DIMENSION(ILG)     ::  EXB1,EXB2,EXB3,EXB4,EXB5,EXBT,
-     1                             ODB1,ODB2,ODB3,ODB4,ODB5,ODBT,ODBV,
-     2                             OFB1,OFB2,OFB3,OFB4,OFB5,OFBT,
-     4                             ABB1,ABB2,ABB3,ABB4,ABB5,ABBT
+      REAL, DIMENSION(ILG,LEV)       :: SHTJ    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LEV)       :: TFULL   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: SHJ     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: DSHJ    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: DZ      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: T       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: O3      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: Q       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: CO2     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: CH4     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: AN2O    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: F11     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: F12     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: F113    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: F114    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: CLD     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: RH      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: ANU     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: ETA     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY)       :: TBND    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,IDIMR) :: AERIN   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,NBS)       :: SALB, CSAL      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: PRESSG  !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: GT      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: O3TOP   !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: RMU     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: EM0     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: CLDT    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: RADJ    !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)           :: VTAU,TROP       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_EXT_SA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_SSA_SA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_G_SA         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBL)   :: LW_ABS_SA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(12)            :: SOLV            !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXB1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXB2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXB3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXB4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXB5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXBT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODB1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODB2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODB3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODB4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODB5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODBT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODBV !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFB1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFB2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFB3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFB4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFB5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFBT !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABB1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABB2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABB3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABB4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABB5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABBT !<Variable description\f$[units]\f$
 C
-      REAL, DIMENSION(ILG)     ::  EXS1,EXS2,EXS3,EXS4,EXS5,EXST,
-     1                             ODS1,ODS2,ODS3,ODS4,ODS5,ODST,ODSV,
-     2                             OFS1,OFS2,OFS3,OFS4,OFS5,OFST,
-     4                             ABS1,ABS2,ABS3,ABS4,ABS5,ABST
+      REAL, DIMENSION(ILG)     ::  EXS1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXS2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXS3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXS4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXS5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  EXST !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODS1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODS2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODS3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODS4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODS5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODST !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ODSV !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFS1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFS2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFS3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFS4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFS5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  OFST !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABS1 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABS2 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABS3 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABS4 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABS5 !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG)     ::  ABST !<Variable description\f$[units]\f$
 C
 C     * INPUT ARRAYS FOR MCICA.
 C
-      REAL, DIMENSION(ILG,LAY,NXLOC) :: REL_SUB, REI_SUB, CLW_SUB,
-     1                                  CIC_SUB
-      INTEGER, DIMENSION(ILG) :: NCLDY
+      REAL, DIMENSION(ILG,LAY,NXLOC) :: REL_SUB !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NXLOC) :: REI_SUB !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NXLOC) :: CLW_SUB !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NXLOC) :: CIC_SUB !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(ILG) :: NCLDY          !<Variable description\f$[units]\f$
 C
 C     * INPUT ARRAY FOR BC CALCULATIONS.
 C
-      REAL, DIMENSION(ILG,LAY)       :: WCDW
+      REAL, DIMENSION(ILG,LAY)       :: WCDW    !<Variable description\f$[units]\f$
 C
 C     * RADIATIVE FLUX PROFILES UNDER CONTROL OF "IRAD_FLUX_PROFS"
 C
       !--- Solar (FS*) and thermal (FL*) all-sky and clear-sky
       !--- upward and downward
-      REAL, DIMENSION(ILG,LAY+2) :: FSAU,FSAD,FLAU,FLAD,
-     1                              FSCU,FSCD,FLCU,FLCD
+      REAL, DIMENSION(ILG,LAY+2) :: FSAU        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FSAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FLAU        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FLAD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FSCU        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FSCD        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FLCU        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY+2) :: FLCD        !<Variable description\f$[units]\f$
 
 C INOUT arrays used for random number generator
-      INTEGER, DIMENSION(ILG,4) :: ISEEDROW
+      INTEGER, DIMENSION(ILG,4) :: ISEEDROW     !<Variable description\f$[units]\f$
 
 ! Arrays containing the indices of the subcolumns used for the
 ! SW and LW radiative transfer calculations
@@ -256,8 +381,21 @@ C****************************
 C
 C     * GENERAL WORK ARRAYS.
 C
-      INTEGER, DIMENSION(NBS,MAXNG,2) :: NSAMPLE_SW
-      INTEGER, DIMENSION(NBL,MAXNG,2) :: NSAMPLE_LW
+      INTEGER, DIMENSION(NBS,MAXNG,2) :: NSAMPLE_SW     !<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(NBL,MAXNG,2) :: NSAMPLE_LW     !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       REAL  ,  DIMENSION(ILG,LAY)     :: PG,QG,P,DP,TAUR,TAUG,TAUA,
      1                                   F1,F2,TAUOMC,O3G,CO2G,CH4G,
      2                                   O2, DIP, DT, CLDG, O2G,
@@ -3373,3 +3511,15 @@ C     (LCLW)
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

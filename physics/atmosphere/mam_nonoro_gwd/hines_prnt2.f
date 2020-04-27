@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE HINES_PRNT2 (M_ALPHA,SIGMA_ALPHA,VEL_U,VEL_V,
      1                        UBOT,VBOT,ALT,DRAGIL,V_ALPHA,
      2                        NMESSG,ILPRT1,ILPRT2,LEVPRT1,LEVPRT2,
@@ -40,15 +45,39 @@ C  ------------------
 C
 C     * V_ALPHA  = wind component at each azimuth (m/s). 
 C
-      INTEGER  NAZ, ILPRT1, ILPRT2, LEVPRT1, LEVPRT2, NMESSG
-      INTEGER  NLONS, NLEVS, NAZMTH
+      INTEGER  NAZ      !<Variable description\f$[units]\f$
+      INTEGER  ILPRT1   !<Variable description\f$[units]\f$
+      INTEGER  ILPRT2   !<Variable description\f$[units]\f$
+      INTEGER  LEVPRT1  !<Variable description\f$[units]\f$
+      INTEGER  LEVPRT2  !<Variable description\f$[units]\f$
+      INTEGER  NMESSG   !<Variable description\f$[units]\f$
+      INTEGER  NLONS    !<Variable description\f$[units]\f$
+      INTEGER  NLEVS    !<Variable description\f$[units]\f$
+      INTEGER  NAZMTH   !<Variable description\f$[units]\f$
 cccc      LOGICAL DRAGIL(NLONS,NLEVS)
-      INTEGER DRAGIL(NLONS,NLEVS)
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)
-      REAL    VEL_U(NLONS,NLEVS),    VEL_V(NLONS,NLEVS)
-      REAL    ALT(NLONS,NLEVS), UBOT(NLONS),  VBOT(NLONS)
-      REAL    V_ALPHA(NLONS,NAZMTH)
+      INTEGER DRAGIL(NLONS,NLEVS)               !<Variable description\f$[units]\f$
+      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)       !<Variable description\f$[units]\f$
+      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)   !<Variable description\f$[units]\f$
+      REAL    VEL_U(NLONS,NLEVS)                !<Variable description\f$[units]\f$
+      REAL    VEL_V(NLONS,NLEVS)                !<Variable description\f$[units]\f$
+      REAL    ALT(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL    UBOT(NLONS)                       !<Variable description\f$[units]\f$
+      REAL    VBOT(NLONS)                       !<Variable description\f$[units]\f$
+      REAL    V_ALPHA(NLONS,NAZMTH)             !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C Internal variables.
 C -------------------
@@ -138,3 +167,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

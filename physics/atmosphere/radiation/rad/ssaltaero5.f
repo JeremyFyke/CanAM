@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SSALTAERO5(EXTA,  EXOMA, EXOMGA, FA, ABSA, 
      1                      EXTA055, OMA055, GA055,
      2                      EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055, 
@@ -45,16 +50,42 @@ C
 C
 C     * OUTPUT ARRAYS.
 C
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA, EXOMA, EXOMGA, FA, 
-     1                               ABSB, ODFB, EXTB, SSAB
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTA       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA      !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA     !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: FA         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: ABSB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: ODFB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: EXTB       !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY,NBS):: SSAB       !<Variable description\f$[units]\f$
       REAL ABSA(ILG,LAY,NBL)
 C
-      REAL, DIMENSION(ILG,LAY):: EXTA055, OMA055, GA055, EXTB055, 
-     1                           ODF055, SSA055, ABS055
+      REAL, DIMENSION(ILG,LAY):: EXTA055        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: OMA055         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: GA055          !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: EXTB055        !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: ODF055         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: SSA055         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: ABS055         !<Variable description\f$[units]\f$
 C
 C     * INPUT ARRAYS.
 C
-      REAL, DIMENSION(ILG,LAY):: RH, ALOAD1, ALOAD2
+      REAL, DIMENSION(ILG,LAY):: RH             !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: ALOAD1         !<Variable description\f$[units]\f$
+      REAL, DIMENSION(ILG,LAY):: ALOAD2         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
 C     * INTERNAL WORK ARRAYS.
 C
@@ -301,3 +332,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

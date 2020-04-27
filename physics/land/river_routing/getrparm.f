@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!        
       SUBROUTINE GETRPARM(NFL,SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
      1                    LAT1,LAT2,LAT3,LAT4,LAT5,LAT6,LAT7,
      2                    LON1,LON2,LON3,LON4,LON5,LON6,LON7,
@@ -18,31 +23,44 @@ C=======================================================================
 
       IMPLICIT none
 
-      INTEGER NLON
-      INTEGER NLAT 
-      INTEGER NFL    
+      INTEGER NLON      !<Variable description\f$[units]\f$
+      INTEGER NLAT      !<Variable description\f$[units]\f$
+      INTEGER NFL       !<Variable description\f$[units]\f$
 
-      REAL        SLOPE     (NLON,NLAT)          !
-      REAL        WIDTH     (NLON,NLAT)          !
-      REAL        LENGTH    (NLON,NLAT)          !
-      REAL        DIRECTION (NLON,NLAT)          !
-      REAL        GW_DELAY  (NLON,NLAT)          !
+      REAL        SLOPE     (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        WIDTH     (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LENGTH    (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        DIRECTION (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        GW_DELAY  (NLON,NLAT)          !<Variable description\f$[units]\f$
 
-      REAL        LAT1      (NLON,NLAT)          !
-      REAL        LAT2      (NLON,NLAT)          !
-      REAL        LAT3      (NLON,NLAT)          !
-      REAL        LAT4      (NLON,NLAT)          !
-      REAL        LAT5      (NLON,NLAT)          !
-      REAL        LAT6      (NLON,NLAT)          !
-      REAL        LAT7      (NLON,NLAT)          !
-      REAL        LON1      (NLON,NLAT)          !
-      REAL        LON2      (NLON,NLAT)          !
-      REAL        LON3      (NLON,NLAT)          !
-      REAL        LON4      (NLON,NLAT)          !
-      REAL        LON5      (NLON,NLAT)          !
-      REAL        LON6      (NLON,NLAT)          !
-      REAL        LON7      (NLON,NLAT)          !
-      REAL        LANDMASK  (NLON,NLAT)          !
+      REAL        LAT1      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LAT2      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LAT3      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LAT4      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LAT5      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LAT6      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LAT7      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON1      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON2      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON3      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON4      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON5      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON6      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LON7      (NLON,NLAT)          !<Variable description\f$[units]\f$
+      REAL        LANDMASK  (NLON,NLAT)          !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
       INTEGER IBUF,IDAT,MACHINE,INTSIZE,MAXX
       INTEGER :: nc4to8 
@@ -156,3 +174,15 @@ C-----------------------------------------------------------------------
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

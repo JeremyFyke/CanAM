@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE PREINTP2(INPT, INPTM, DIP, DIP0, P, IL1, IL2, ILG, LAY)
 C
 C     * MAY 05,2006 - M.LAZARE. NEW VERSION FOR GCM15E:
@@ -19,9 +24,25 @@ C----------------------------------------------------------------------C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 C
-      REAL   DIP(ILG,LAY), DIP0(ILG)
-      REAL   P(ILG,LAY), STANDP(28)
-      INTEGER INPT(ILG,LAY), INPTM(ILG,LAY)
+      REAL   DIP(ILG,LAY)       !<Variable description\f$[units]\f$
+      REAL   DIP0(ILG)          !<Variable description\f$[units]\f$
+      REAL   P(ILG,LAY)         !<Variable description\f$[units]\f$
+      REAL   STANDP(28)         
+      INTEGER INPT(ILG,LAY)     !<Variable description\f$[units]\f$
+      INTEGER INPTM(ILG,LAY)    !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
       DATA STANDP / 5.0000E-04, 1.4604E-03, 2.9621E-03, 6.0080E-03,
      1              1.2186E-02, 2.4717E-02, 5.0134E-02, 1.0169E-01,
@@ -104,3 +125,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

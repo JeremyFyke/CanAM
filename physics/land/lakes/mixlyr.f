@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE MIXLYR(DTEMP,Q0,NLAK,USTAR,IL1,IL2,ILG,NLAKMAX,
      1                  HDPTH,TKE,DELU,FQU,BFLX,DISS,EXPW,QSTAR,
      2                  FSHEAR,FENTRA,HLAK,LLAK,GRED,TRAN,
@@ -22,17 +27,56 @@ C
 C
 C ----* GLOBAL LAKE VARIABLES *---------------------------------------
 C
-      INTEGER NLAKMAX
-      INTEGER,DIMENSION(ILG) :: NLAK
-      REAL,DIMENSION(ILG) :: QSTAR,Q0,EXPW,DTEMP,HDPTH,TKE,DELU,DISS,
-     1                       BFLX,FQU,FSHEAR,FENTRA,HLAK,
-     2                       LLAK,GRED,TRAN,RHOMIX,LKICEH
+      INTEGER NLAKMAX                   !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG) :: NLAK    !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QSTAR      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: Q0         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: EXPW       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DTEMP      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HDPTH      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TKE        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DELU       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: DISS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: BFLX       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FQU        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FSHEAR     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FENTRA     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HLAK       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LLAK       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: GRED       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TRAN       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RHOMIX     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LKICEH     !<Variable description\f$[units]\f$
 C
 C ----* INPUT FIELDS *------------------------------------------------
 C
-      INTEGER ILG,IL1,IL2
-      REAL,DIMENSION(ILG) :: USTAR, CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,
-     1                       LSTAR,QSENS,QEVAP
+      INTEGER ILG                       !<Variable description\f$[units]\f$
+      INTEGER IL1                       !<Variable description\f$[units]\f$
+      INTEGER IL2                       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: USTAR      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ1A       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ1B       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ2A       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ2B       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ3A       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ3B       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LSTAR      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QSENS      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QEVAP      !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C ----* COMMON BLOCKS *------------------------------------------------
 C
@@ -210,3 +254,15 @@ C-----------------------------------------------------------------------
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

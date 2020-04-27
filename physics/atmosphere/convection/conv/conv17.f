@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE CONV17(T,QH,U,V,PCP,PCPS,PRESSG,TCV,PBLT,DEL,SHJ,
      1                 SHBJ, TF, WST, UTG, VTG, SHTJ, XH,
      2                 DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
@@ -262,46 +268,124 @@ C
 C
 C     * GENERAL I/O FIELDS:
 C
-      REAL  , DIMENSION(ILG,LEV,NTRAC)   :: XH
-      REAL  , DIMENSION(ILG,ILEV)        :: T,QH,U,V,UTG,VTG
-      REAL  , DIMENSION(ILG,ILEV)        :: SCLF,SCDN,SLWC,ZXQL,DQLDT
-      REAL  , DIMENSION(ILG,ILEV)        :: DEL,SHJ,SHBJ,TF,SO4CROW
-      REAL  , DIMENSION(ILG)             :: PCP,PCPS,TCV,PRESSG,PBLT,
-     1                                      WST,SHTJ,QFXROW,
-     2                                      TFXROW,CBMF
-      INTEGER,DIMENSION(NTRAC)           :: ITRPHS,ITRCCH
+      REAL  , DIMENSION(ILG,LEV,NTRAC)   :: XH !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG,ILEV)        :: T !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: QH !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: U !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: V !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: UTG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: VTG!<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG,ILEV)        :: SCLF !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: SCDN !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: SLWC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: ZXQL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DQLDT !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG,ILEV)        :: DEL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: SHJ !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: SHBJ!<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: TF !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: SO4CROW !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG)             :: PCP !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: PCPS !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: TCV !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: PRESSG !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: PBLT !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WST !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: SHTJ !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: QFXROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: TFXROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CBMF !<Variable description\f$[units]\f$
+
+      INTEGER,DIMENSION(NTRAC)           :: ITRPHS !<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(NTRAC)           :: ITRCCH !<Variable description\f$[units]\f$
+
 C
 C     * PHYSICS TENDENCIES (ONLY IF IFIZCON.NE.0):
 C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPM,XTPC
-      REAL  , DIMENSION(ILG,ILEV)        :: TTPM,TTPC,QTPM,QTPC
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPM !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPC !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG,ILEV)        :: TTPM !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: TTPC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: QTPM !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: QTPC !<Variable description\f$[units]\f$
 C
 C     * CHEMISTRY CONSTITUENT INPUT FIELDS:
 C
-      REAL  , DIMENSION(ILG,ILEV)        :: HNO3ROW,NH3ROW,NH4ROW,
-     1                                      CO2ROW,O3ROW
+  
+      REAL  , DIMENSION(ILG,ILEV)        :: HNO3ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: NH3ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: NH4ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: CO2ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: O3ROW !<Variable description\f$[units]\f$
+
 C
 C     * OTHER OPTIONALLY-SAVED FIELDS:
 C
-      REAL  , DIMENSION(ILG,ILEV)        :: PHSROW,PHDROW,CDPHROW,
-     3                                      CLCVROW,CVMCROW,
-     4                                      DMCROW,SMCROW,
-     5                                      DMCUROW,DMCDROW,DMCROL
-      REAL  , DIMENSION(ILG)             :: SSHPROW,SSO3ROW,
-     1                                      WDSDROW,WDSBROW,
-     2                                      WDSOROW,WDSSROW,
-     3                                      SCMTROW,WDS4ROW,
-     4                                      WDS6ROW,SDHPROW,
-     5                                      SDO3ROW,
-     B                                      CAPEROW,BCDROW,BCSROW,
-     C                                      TCDROW,TCSROW,CDCBROW,
-     D                                      CSCBROW,CINHROW,WDD6ROW,
-     E                                      CQFXROW,CHFXROW,
-     F                                      WDDDROW,WDDBROW,
-     G                                      WDDOROW,WDDSROW,
-     G                                      WDD4ROW,DEPBROL,
-     +                                      CSCBROL, CDCBROL,
-     +                                      BCDROL,TCDROL
+
+      REAL  , DIMENSION(ILG,ILEV)        :: PHSROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: PHDROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: CDPHROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: CLCVROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: CVMCROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DMCROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: SMCROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DMCUROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DMCDROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV)        :: DMCROL !<Variable description\f$[units]\f$
+
+      REAL  , DIMENSION(ILG)             :: SSHPROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: SSO3ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDSDROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDSBROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDSOROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDSSROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: SCMTROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDS4ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDS6ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: SDHPROW!<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: SDO3ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CAPEROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: BCDROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: BCSROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: TCDROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: TCSROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CDCBROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CSCBROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CINHROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDD6ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CQFXROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CHFXROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDDDROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDDBROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDDOROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDDSROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: WDD4ROW !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: DEPBROL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CSCBROL!<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: CDCBROL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: BCDROL !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG)             :: TCDROL !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
 C
 C***************************************************
 C     * INTERNAL WORK FIELDS:
@@ -1346,3 +1430,15 @@ C
       ENDIF
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

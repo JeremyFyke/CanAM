@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!        
       SUBROUTINE GETLAKES(OCEAN_TARGET_I,OCEAN_TARGET_J,OCEAN_TARGET_N,
      1                  OT_LAKES_I,       OT_LAKES_J,       OT_LAKES_N,
      2            GLOCEAN_TARGET_I, GLOCEAN_TARGET_J, GLOCEAN_TARGET_N,
@@ -40,37 +45,50 @@ C     *
       INTEGER OMAX,OLMAX,LMAX,LLMAX,GMAX,GLMAX
       PARAMETER    (OMAX=30,OLMAX=10,LMAX=10,LLMAX=10,GMAX=20,GLMAX=7)
       
-      INTEGER OCEAN_TARGET_I (OMAX)
-      INTEGER OCEAN_TARGET_J (OMAX)
-      INTEGER OCEAN_TARGET_N
-      INTEGER OT_LAKES_I     (OMAX,OLMAX)
-      INTEGER OT_LAKES_J     (OMAX,OLMAX)
-      INTEGER OT_LAKES_N     (OMAX)
+      INTEGER OCEAN_TARGET_I (OMAX)             !<Variable description\f$[units]\f$
+      INTEGER OCEAN_TARGET_J (OMAX)             !<Variable description\f$[units]\f$
+      INTEGER OCEAN_TARGET_N                    !<Variable description\f$[units]\f$
+      INTEGER OT_LAKES_I     (OMAX,OLMAX)       !<Variable description\f$[units]\f$
+      INTEGER OT_LAKES_J     (OMAX,OLMAX)       !<Variable description\f$[units]\f$
+      INTEGER OT_LAKES_N     (OMAX)             !<Variable description\f$[units]\f$
       
-      INTEGER GLOCEAN_TARGET_I (OMAX)
-      INTEGER GLOCEAN_TARGET_J (OMAX)
-      INTEGER GLOCEAN_TARGET_N
-      INTEGER OT_GLAKES_I     (OMAX,OLMAX)
-      INTEGER OT_GLAKES_J     (OMAX,OLMAX)
-      INTEGER OT_GLAKES_N     (OMAX)
+      INTEGER GLOCEAN_TARGET_I (OMAX)           !<Variable description\f$[units]\f$
+      INTEGER GLOCEAN_TARGET_J (OMAX)           !<Variable description\f$[units]\f$
+      INTEGER GLOCEAN_TARGET_N                  !<Variable description\f$[units]\f$
+      INTEGER OT_GLAKES_I     (OMAX,OLMAX)      !<Variable description\f$[units]\f$
+      INTEGER OT_GLAKES_J     (OMAX,OLMAX)      !<Variable description\f$[units]\f$
+      INTEGER OT_GLAKES_N     (OMAX)            !<Variable description\f$[units]\f$
       
-      INTEGER LAND_TARGET_I  (LMAX)
-      INTEGER LAND_TARGET_J  (LMAX)
-      INTEGER LAND_TARGET_N
-      INTEGER LT_LAKES_I     (LMAX,LLMAX)
-      INTEGER LT_LAKES_J     (LMAX,LLMAX)
-      INTEGER LT_LAKES_N     (LMAX)
+      INTEGER LAND_TARGET_I  (LMAX)             !<Variable description\f$[units]\f$
+      INTEGER LAND_TARGET_J  (LMAX)             !<Variable description\f$[units]\f$
+      INTEGER LAND_TARGET_N                     !<Variable description\f$[units]\f$
+      INTEGER LT_LAKES_I     (LMAX,LLMAX)       !<Variable description\f$[units]\f$
+      INTEGER LT_LAKES_J     (LMAX,LLMAX)       !<Variable description\f$[units]\f$
+      INTEGER LT_LAKES_N     (LMAX)             !<Variable description\f$[units]\f$
       
-      INTEGER GREAT_LAKES_I  (GMAX)
-      INTEGER GREAT_LAKES_J  (GMAX)
-      INTEGER GREAT_LAKES_N
-      INTEGER GL_LAND_I      (GMAX,GLMAX)
-      INTEGER GL_LAND_J      (GMAX,GLMAX)
-      INTEGER GL_LAND_N      (GMAX)
+      INTEGER GREAT_LAKES_I  (GMAX)             !<Variable description\f$[units]\f$
+      INTEGER GREAT_LAKES_J  (GMAX)             !<Variable description\f$[units]\f$
+      INTEGER GREAT_LAKES_N                     !<Variable description\f$[units]\f$
+      INTEGER GL_LAND_I      (GMAX,GLMAX)       !<Variable description\f$[units]\f$
+      INTEGER GL_LAND_J      (GMAX,GLMAX)       !<Variable description\f$[units]\f$
+      INTEGER GL_LAND_N      (GMAX)             !<Variable description\f$[units]\f$
       
-      REAL    GL_DELAY       (GMAX)
+      REAL    GL_DELAY       (GMAX)             !<Variable description\f$[units]\f$
 
       INTEGER LULK,NEWUNIT
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C---------------------------------------------
       LULK=NEWUNIT(80)
       OPEN(LULK,FILE='LAKES')
@@ -222,3 +240,15 @@ C---------------------------------------------------------------------
  1001 FORMAT(I8,',',I2,' (AT ',F5.1,' DAYS)',3X,'<-',3X,
      /       10(I2,',',I2,3X))
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

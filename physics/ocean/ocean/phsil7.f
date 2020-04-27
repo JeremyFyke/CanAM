@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE PHSIL7 (  GTROW,  GTROL,  GTROM,
      1                    SICROW, SICROL, SICROM,
      2                   SICNROW,SICNROL,SICNROM,
@@ -57,10 +62,32 @@ C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
 
-      REAL     GTROW(ILG),  GTROL(ILG),  GTROM(ILG)
-      REAL    SICROW(ILG), SICROL(ILG), SICROM(ILG)
-      REAL   SICNROW(ILG),SICNROL(ILG),SICNROM(ILG)
-      REAL   MASKROW(ILG),  GCROW(ILG),DSICROW(ILG)
+      REAL   GTROW(ILG)!<Variable description\f$[units]\f$	
+      REAL   GTROL(ILG)!<Variable description\f$[units]\f$	
+      REAL   GTROM(ILG)!<Variable description\f$[units]\f$	
+      REAL  SICROW(ILG)!<Variable description\f$[units]\f$	
+      REAL  SICROL(ILG)!<Variable description\f$[units]\f$	
+      REAL  SICROM(ILG)!<Variable description\f$[units]\f$	
+      REAL SICNROW(ILG)!<Variable description\f$[units]\f$	
+      REAL SICNROL(ILG)!<Variable description\f$[units]\f$	
+      REAL SICNROM(ILG)!<Variable description\f$[units]\f$	
+      REAL MASKROW(ILG)!<Variable description\f$[units]\f$	
+      REAL   GCROW(ILG)!<Variable description\f$[units]\f$	
+      REAL DSICROW(ILG)!<Variable description\f$[units]\f$	
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
       INTEGER MMD(12) 
 C
@@ -141,3 +168,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

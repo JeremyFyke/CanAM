@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GETCH(EBOCPAK,EBOCPAL,EBBCPAK,EBBCPAL,
      1                 EAOCPAK,EAOCPAL,EABCPAK,EABCPAL,
      2                 EASLPAK,EASLPAL,EASHPAK,EASHPAL,
@@ -17,16 +22,38 @@ C
 C
 C     * SURFACE EMISSIONS/CONCENTRATIONS.
 C
-      REAL EBOCPAK(IJPAK), EBOCPAL(IJPAK)
-      REAL EBBCPAK(IJPAK), EBBCPAL(IJPAK)
-      REAL EAOCPAK(IJPAK), EAOCPAL(IJPAK)
-      REAL EABCPAK(IJPAK), EABCPAL(IJPAK)
-      REAL EASLPAK(IJPAK), EASLPAL(IJPAK)
-      REAL EASHPAK(IJPAK), EASHPAL(IJPAK)
+      REAL EBOCPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EBOCPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL EBBCPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EBBCPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL EAOCPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EAOCPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL EABCPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EABCPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL EASLPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EASLPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL EASHPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EASHPAL(IJPAK) !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
 C
 C     * Work space
 C
-      REAL GG(*)
+      REAL GG(*)         !<Variable description\f$[units]\f$
 
       !--- mynode used to control i/o to stdout
       integer*4 mynode
@@ -215,3 +242,16 @@ C
       ENDIF 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

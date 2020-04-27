@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GASOPTS5 (TAUG, GW, DP, IB, IG, O3, Q, CO2, CH4, O2, 
      1                     INPT, MCONT, DIP, DT, RMU3, LEV1, GH,
      2                     IL1, IL2, ILG, LAY)
@@ -63,13 +68,33 @@ C----------------------------------------------------------------------C
 C
       REAL, PARAMETER :: R_ZERO=0.0
 C
-      REAL TAUG(ILG,LAY)
+      REAL TAUG(ILG,LAY)!<Variable description\f$[units]\f$
 C
-      REAL DP(ILG,LAY), O3(ILG,LAY), Q(ILG,LAY), CO2(ILG,LAY), 
-     1     CH4(ILG,LAY), O2(ILG,LAY), DIP(ILG,LAY), DT(ILG,LAY), 
-     2     RMU3(ILG), S(ILG,LAY)
-      INTEGER INPT(ILG,LAY)
-      LOGICAL GH
+      REAL  DP(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL  O3(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL   Q(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL CO2(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL CH4(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL  O2(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL DIP(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL  DT(ILG,LAY) !<Variable description\f$[units]\f$
+      REAL    RMU3(ILG) !<Variable description\f$[units]\f$
+      REAL   S(ILG,LAY) !<Variable description\f$[units]\f$
+      INTEGER INPT(ILG,LAY)!<Variable description\f$[units]\f$
+      LOGICAL GH        !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C
       COMMON /BANDS1/ GW1(6), CS1O3(3,6), CS1O21
       COMMON /BANDS2/ GW2(4), CS2H2O(5,18,4), CS2O2(5,18,2), CS2O3(4),
@@ -252,3 +277,15 @@ C CHECK TO VERIFY THAT TAUG IS GREATER THAN 0.0
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

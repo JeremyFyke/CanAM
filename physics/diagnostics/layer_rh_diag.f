@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE LAYER_RH_DIAG(RH,T,Q,PRESSG,FMASK,ILG,LAY,IL1,IL2)
 C
 C     * MAR 31, 2010 - J. COLE
@@ -13,19 +18,40 @@ C
 C
 C     * OUTPUT FIELD:
 C
-      REAL,   DIMENSION(ILG,LAY)              :: RH
+      REAL,   DIMENSION(ILG,LAY)  :: RH         !<Variable description\f$[units]\f$
 C
 C     * INPUT FIELDS.
 C
-      REAL,   DIMENSION(ILG)                  :: PRESSG
-      REAL,   DIMENSION(ILG,LAY)              :: T,Q,FMASK
-C
+      REAL,   DIMENSION(ILG)      :: PRESSG     !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,LAY)  :: T          !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,LAY)  :: Q          !<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,LAY)  :: FMASK      !<Variable description\f$[units]\f$
+
       REAL FACTE,EPSLIM,FRACW,ETMP,ESTREF,ESAT,QSW
       REAL A,B,EPS1,EPS2,T1S,T2S,AI,BI,AW,BW,SLP
       REAL RW1,RW2,RW3,RI1,RI2,RI3
       REAL ESW,ESI,ESTEFF,TTT,UUU
 C
-      INTEGER ILG,LAY,IL,L,IL1,IL2
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER LAY       !<Variable description\f$[units]\f$
+      INTEGER IL,L
+      INTEGER IL1       !<Variable description\f$[units]\f$
+      INTEGER IL2       !<Variable description\f$[units]\f$
+
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * COMMON BLOCKS FOR THERMODYNAMIC CONSTANTS.
 C
@@ -73,3 +99,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

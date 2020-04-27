@@ -1,3 +1,9 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE TQTEND2(DQDT,DSDT,Q,S,QS,QU,SU,MC,DU,QHAT,SHAT,DP,      
      1                   MU,MD,SD,QD,QL,DQLDT,DSR,
      2                   DSUBCLD,MB,JT,MX,
@@ -14,18 +20,46 @@ C     * SEP 21/2001 - K.VONSALZEN. PREVIOUS VERSION Q1Q26.
 C
       IMPLICIT REAL   (A-H,O-Z),
      +INTEGER (I-N)
-                                                                             
-      REAL       DQDT(ILG,ILEV),   DSDT(ILG,ILEV)                              
-      REAL      DQLDT(ILG,ILEV), DSR(ILG,ILEV)
-      REAL          Q(ILG,ILEV),      S(ILG,ILEV),     QS(ILG,ILEV),            
-     1             QU(ILG,ILEV),     SU(ILG,ILEV),     MC(ILG,ILEV),            
-     2             DU(ILG,ILEV),   QHAT(ILG,ILEV),   SHAT(ILG,ILEV),
-     3             DP(ILG,ILEV),     MU(ILG,ILEV),     MD(ILG,ILEV),
-     4             SD(ILG,ILEV),     QD(ILG,ILEV),     QL(ILG,ILEV)  
-                                                                            
-      REAL    DSUBCLD(ILG),  MB(ILG)                  
-                                                                              
-      INTEGER  JT(ILG),    MX(ILG)
+       
+      REAL DQDT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DSDT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DQLDT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DSR(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL Q(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL S(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QS(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QU(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SU(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL MC(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DU(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QHAT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SHAT(ILG,ILEV)!<Variable description\f$[units]\f$
+      REAL DP(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL MU(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL MD(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SD(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QD(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QL(ILG,ILEV) !<Variable description\f$[units]\f$
+                        
+      REAL    DSUBCLD(ILG) !<Variable description\f$[units]\f$
+      REAL    MB(ILG) !<Variable description\f$[units]\f$
+                
+      INTEGER  JT(ILG) !<Variable description\f$[units]\f$
+      INTEGER  MX(ILG) !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
                                                                               
 C     * INTERNAL WORK FIELDS:                                                          
                  
@@ -141,3 +175,17 @@ C
 C                                                                             
       RETURN                                                                  
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

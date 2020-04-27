@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SNOSICA(SALB,CSAL,
      1                   FSD,FSF,CSD,CSF,
      2                   SNO,TS,ALBS,GC,GTA,SIC,CSZ,
@@ -30,15 +35,41 @@ C
 C 
 C     * OUTPUT OR I/O FIELDS:
 C
-      REAL   SALB (ILG,NBS), CSAL (ILG,NBS)
+      REAL   SALB (ILG,NBS)!<Variable description\f$[units]\f$
+      REAL   CSAL (ILG,NBS)!<Variable description\f$[units]\f$
 C
 C     * INPUT FIELDS:
 C
-      REAL   FSD(ILG,NBS), FSF(ILG,NBS), CSD(ILG,NBS), CSF(ILG,NBS)
+      REAL   FSD(ILG,NBS)!<Variable description\f$[units]\f$
+      REAL   FSF(ILG,NBS)!<Variable description\f$[units]\f$
+      REAL   CSD(ILG,NBS)!<Variable description\f$[units]\f$
+      REAL   CSF(ILG,NBS)!<Variable description\f$[units]\f$
 C
-      REAL   SNO    (ILG), TS     (ILG), ALBS   (ILG), GC     (ILG),
-     1       GTA    (ILG), SIC    (ILG), CSZ    (ILG),
-     2       RHON   (ILG), GT     (ILG), REFSN  (ILG), BCSN   (ILG)
+      REAL   SNO    (ILG)!<Variable description\f$[units]\f$
+      REAL   TS     (ILG)!<Variable description\f$[units]\f$
+      REAL   ALBS   (ILG)!<Variable description\f$[units]\f$
+      REAL   GC     (ILG)!<Variable description\f$[units]\f$
+      REAL   GTA    (ILG)!<Variable description\f$[units]\f$
+      REAL   SIC    (ILG)!<Variable description\f$[units]\f$
+      REAL   CSZ    (ILG)!<Variable description\f$[units]\f$
+      REAL   RHON   (ILG)!<Variable description\f$[units]\f$
+      REAL   GT     (ILG)!<Variable description\f$[units]\f$
+      REAL   REFSN  (ILG)!<Variable description\f$[units]\f$
+      REAL   BCSN   (ILG)!<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C     * LOCAL FIELDS ("A"=ALL-SKY, "C"=CLEAR-SKY):
 C
@@ -290,3 +321,15 @@ C
 C
       RETURN
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

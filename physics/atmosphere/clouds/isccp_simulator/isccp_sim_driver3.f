@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE ISCCP_SIM_DRIVER3(CLDPT, CLDTP, CLDTAU, CLDEP,           ! OUTPUT
      1                             CLDFRAC, SUNLIT,
      2                             CLW_SUB, CIC_SUB, PRESSG, SHJ, SHTJ,   ! INPUT
@@ -33,51 +38,58 @@ C      *                            FOR GCM15F.
 !
 ! INPUT DATA
 !
+      REAL, INTENT(IN) ::CLW_SUB(ILG,LAY,NX_LOC) !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::CIC_SUB(ILG,LAY,NX_LOC) !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::PRESSG(ILG)             !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::SHJ(ILG,LAY)            !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::SHTJ(ILG,LEV)           !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::COSZ(ILG)               !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::GT(ILG)                 !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::T(ILG,LAY)              !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::Q(ILG,LAY)              !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::REL_SUB(ILG,LAY,NX_LOC) !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::REI_SUB(ILG,LAY,NX_LOC) !<Variable description\f$[units]\f$
+      REAL, INTENT(IN) ::EMS_SFC(ILG)            !<Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) ::
-     1 CLW_SUB(ILG,LAY,NX_LOC),
-     2 CIC_SUB(ILG,LAY,NX_LOC), 
-     3 PRESSG(ILG),
-     4 SHJ(ILG,LAY), 
-     5 SHTJ(ILG,LEV),
-     6 COSZ(ILG),
-     7 GT(ILG),
-     8 T(ILG,LAY),
-     9 Q(ILG,LAY),
-     A REL_SUB(ILG,LAY,NX_LOC),
-     B REI_SUB(ILG,LAY,NX_LOC),
-     C EMS_SFC(ILG)
+      REAL, INTENT(IN) ::CLDWATMIN               !<Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) ::
-     1 CLDWATMIN
-
-      INTEGER, INTENT(IN) ::
-     1 IL1,
-     2 IL2,
-     3 ILG,
-     4 LAY,
-     5 LEV,
-     6 NLEV_ISCCP, ! Number of level for which to compute variability (1 => HIGH, 2 => MID,
-     7             !                                                   3 => LOW, 4 => ALL)
-     8 NX_LOC,
-     9 NTAU,
-     A NPTOP,
-     B NSUBCOL,
-     C CLD_HGT,
+      INTEGER, INTENT(IN) :: IL1                 !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL2                 !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: ILG                 !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: LAY                 !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: LEV                 !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: NLEV_ISCCP           !<Number of level for which to compute variability (                                                 1 => HIGH, 2 => MID,3 => LOW, 4 => ALL)\f$[units]\f$
+      INTEGER, INTENT(IN) :: NX_LOC              !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: NTAU                !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: NPTOP               !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: NSUBCOL             !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: CLD_HGT             !<Variable description\f$[units]\f$
 ! DEBUG
-     D JLAT
+      INTEGER, INTENT(IN) :: JLAT                !<Variable description\f$[units]\f$
 
 !
 ! OUTPUT DATA
 !
 
-      REAL, INTENT(OUT) ::
-     1 CLDPT(ILG,NTAU*NPTOP),
-     2 CLDTP(ILG),
-     3 CLDTAU(ILG,NLEV_ISCCP),
-     4 CLDEP(ILG,NLEV_ISCCP),
-     5 CLDFRAC(ILG,NLEV_ISCCP),
-     6 SUNLIT(ILG)
+      REAL, INTENT(OUT) :: CLDPT(ILG,NTAU*NPTOP) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: CLDTP(ILG)            !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: CLDTAU(ILG,NLEV_ISCCP)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: CLDEP(ILG,NLEV_ISCCP) !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: CLDFRAC(ILG,NLEV_ISCCP)!<Variable description\f$[units]\f$
+      REAL, INTENT(OUT) :: SUNLIT(ILG)           !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 !
 ! WORK DATA
@@ -532,3 +544,16 @@ C      *                            FOR GCM15F.
       END DO ! IL
 
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

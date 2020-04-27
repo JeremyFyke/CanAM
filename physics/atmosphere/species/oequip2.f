@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE OEQUIP2 (ILG,ILEV,NEQP,ILEVI,IL1,IL2,ACHPA,ATEMP)
 C-------------------------------------------------------------------------
 C     * OCT 24/2006 - M.LAZARE.        NEW VERSION FOR GCM15F:
@@ -12,11 +17,31 @@ C     * THIS SUBROUTINE PROVIDES HENRY'S LAW CONSTANT AND REACTION RATES.
 C-----------------------------------------------------------------------
       IMPLICIT NONE
 C
-      REAL ATEMP(ILG,ILEV)
-      REAL ACHPA(ILG,ILEV,NEQP)
+      REAL ATEMP(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL ACHPA(ILG,ILEV,NEQP) !<Variable description\f$[units]\f$
 C
       REAL*8 TEMP
-      INTEGER ILG,ILEV,NEQP,ILEVI,IL1,IL2,L,IL
+      INTEGER ILG       !<Variable description\f$[units]\f$
+      INTEGER ILEV      !<Variable description\f$[units]\f$
+      INTEGER NEQP      !<Variable description\f$[units]\f$
+      INTEGER ILEVI     !<Variable description\f$[units]\f$
+      INTEGER IL1       !<Variable description\f$[units]\f$
+      INTEGER IL2       !<Variable description\f$[units]\f$
+      INTEGER L         !<Variable description\f$[units]\f$
+      INTEGER IL        !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 C-----------------------------------------------------------------------
 C
       DO 100 L=ILEVI,ILEV                                                  
@@ -56,3 +81,15 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -1,4 +1,9 @@
-C
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE DYNCAL4D
      1                 ( RUJ, RVJ, RTJ, RQJ, RPSJ, RXJ, XUJ, XVJ,
      2                   EJ, TUJ, TVJ, QUJ, QVJ,
@@ -164,33 +169,71 @@ C     *
 
 C     * SORTIES:
 
-      REAL  RUJ  (NI2,NK), RVJ (NI2,NK), RTJ (NI2,NK), RQJ (NI2,NM)
-      REAL  RPSJ (NI2   )
-      REAL  RXJ  (NI2,NK,NTRAC)
-      REAL  EJ   (NI2,NK), TUJ (NI2,NK), TVJ (NI2,NK)
-      REAL  QUJ  (NI2,NM), QVJ (NI2,NM)
-      REAL  XUJ  (NI2,NK,NTRAC), XVJ (NI2,NK,NTRAC)
-      REAL  OMSPJ(NI2,NK)
+      REAL  RUJ  (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  RVJ (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  RTJ (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  RQJ (NI2,NM) 	!<Variable description\f$[units]\f$
+      REAL  RPSJ (NI2   )	!<Variable description\f$[units]\f$
+      REAL  RXJ  (NI2,NK,NTRAC)	!<Variable description\f$[units]\f$
+      REAL  EJ   (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  TUJ (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  TVJ (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  QUJ  (NI2,NM)	!<Variable description\f$[units]\f$
+      REAL  QVJ (NI2,NM)	!<Variable description\f$[units]\f$
+      REAL  XUJ  (NI2,NK,NTRAC)	!<Variable description\f$[units]\f$
+      REAL  XVJ (NI2,NK,NTRAC)	!<Variable description\f$[units]\f$
+      REAL  OMSPJ(NI2,NK) 	!<Variable description\f$[units]\f$
 
 C     * ENTREES:
 
-      REAL  ZJ   (NI2,NK), DJ   (NI2,NK)
-      REAL  UJ   (NI2,NK), VJ   (NI2,NK), TJ  (NI2,NK)
-      REAL  QJ   (NI2,NM), HSJ  (NI2,NK)
-      REAL  XJ   (NI2,NK,NTRAC)
-      REAL  PSJ(NI2   ), PSLMJ(NI2   ), PSTHJ(NI2   )
+      REAL  ZJ   (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  DJ   (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  UJ   (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  VJ   (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  TJ  (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  QJ   (NI2,NM)	!<Variable description\f$[units]\f$
+      REAL  HSJ  (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  XJ   (NI2,NK,NTRAC)	!<Variable description\f$[units]\f$
+      REAL  PSJ(NI2   ) 	!<Variable description\f$[units]\f$
+      REAL  PSLMJ(NI2   )	!<Variable description\f$[units]\f$
+      REAL  PSTHJ(NI2   )	!<Variable description\f$[units]\f$
 
 C     * CHAMPS DE TRAVAIL:
 
-      REAL VGRPSJ(NI2,NK), DBAR(NI2,NK), UBAR(NI2,NK), VBAR(NI2,NK)
-      REAL SGDTJK(NI2), SSDRJK(NI2), PHIJK(NI2)
+      REAL VGRPSJ(NI2,NK)	!<Variable description\f$[units]\f$
+      REAL DBAR(NI2,NK)		!<Variable description\f$[units]\f$
+      REAL UBAR(NI2,NK)		!<Variable description\f$[units]\f$
+      REAL VBAR(NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL SGDTJK(NI2) 		!<Variable description\f$[units]\f$
+      REAL SSDRJK(NI2)		!<Variable description\f$[units]\f$
+      REAL PHIJK(NI2)		!<Variable description\f$[units]\f$
 
 C     * PARAMETRES DE LA DISCRETISATION VERTICALE:
 
-      REAL  DSGJ  (NI2,NK), DSHJ  (NI2,NK), DLNSGJ(NI2,NK)
-      REAL  D1SGJ (NI2,NK), A1SGJ (NI2,NK), B1SGJ (NI2,NK)
-      REAL  D2SGJ (NI2,NK), A2SGJ (NI2,NK), B2SGJ (NI2,NK)
-      REAL  DB (NK), D2B (NK)
+      REAL  DSGJ  (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  DSHJ  (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  DLNSGJ(NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  D1SGJ (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  A1SGJ (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  B1SGJ (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  D2SGJ (NI2,NK) 	!<Variable description\f$[units]\f$
+      REAL  A2SGJ (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  B2SGJ (NI2,NK)	!<Variable description\f$[units]\f$
+      REAL  DB (NK)		!<Variable description\f$[units]\f$
+      REAL  D2B (NK)		!<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
       COMMON /EPS/ AA,BB,EPS1,EPS2
       COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW,
@@ -573,3 +616,15 @@ C     -----------------------------------------------------------------
 C-----------------------------------------------------------------------
  6000 FORMAT('1INSIDE DYNAMICS:')
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE TDCAL6 (DQDT,DTDT,DXDT,QG,XG,QFO,XFO,ZG,DCT,DSRC,DSNG,
      1                   DSNFO,ZFO,PG,PFO,DP,DZ,DZO,QCT,XCT,MC,WRK1,
      2                   WRK2,WRK3,TFE,WRKX,MBG,LMAG,LCL,LNB,ISKIP,
@@ -37,25 +42,76 @@ C-----------------------------------------------------------------------
 C      
 C     * MULTI-LEVEL WORK FIELDS (FIRST SET ARE PROMOTED FOR CONSISTENCY
 C     * WITH REST OF SHALLOW). 
-C      
-      REAL*8 DZ(ILG,ILEV),  ZG(ILG,ILEV),QCT(ILG,ILEV),  WC(ILG,ILEV)
 C
-      REAL WRK1(ILG,ILEV),WRK2(ILG,ILEV), MC(ILG,ILEV),DSRC(ILG,ILEV),
-     1     WRK3(ILG,ILEV),DQDT(ILG,ILEV),PFO(ILG,ILEV),  DP(ILG,ILEV),
-     2     RHOA(ILG,ILEV), QFO(ILG,ILEV),DZO(ILG,ILEV),  QG(ILG,ILEV),
-     3     DTDT(ILG,ILEV), DCT(ILG,ILEV),ZFO(ILG,ILEV),  
-     4     AUTO(ILG,ILEV),DSNG(ILG,ILEV), PG(ILG,ILEV), TFE(ILG,ILEV),
-     5    DSNFO(ILG,ILEV),QLCT(ILG,ILEV),DSR(ILG,ILEV),SCLF(ILG,ILEV)
-      REAL WRKX(ILG,ILEV,NTRAC), XCT(ILG,ILEV,NTRAC), 
-     1     DXDT(ILG,ILEV,NTRAC),  XG(ILG,ILEV,NTRAC),
-     2      XFO(ILG,ILEV,NTRAC),  SC(ILG,ILEV,NTRAC),
-     3       RU(ILG,ILEV,NTRAC)
+
+      REAL*8 DZ(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL*8 ZG(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL*8 QCT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL*8 WC(ILG,ILEV) !<Variable description\f$[units]\f$
+
+      REAL WRK1(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL WRK2(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL MC(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DSRC(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL WRK3(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DQDT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL PFO(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DP(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL RHOA(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QFO(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DZO(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QG(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DTDT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DCT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL ZFO(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL AUTO(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DSNG(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL PG(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL TFE(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DSNFO(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL QLCT(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL DSR(ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL SCLF(ILG,ILEV) !<Variable description\f$[units]\f$
+
+
+      REAL WRKX(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XCT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XG(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL XFO(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL SC(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
+      REAL RU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
 C     
 C     * SINGLE-LEVEL WORK FIELDS. 
 C      
-      REAL   MBG(ILG),    ACOR(ILG),     PCP(ILG)
-      REAL ACORX(ILG,NTRAC), XSRC(ILG,NTRAC), XSNK(ILG,NTRAC)
-      INTEGER LMAG(ILG), LCL(ILG), LNB(ILG), ISKIP(ILG), ISHALL(ILG)
+      REAL MBG(ILG) !<Variable description\f$[units]\f$
+      REAL ACOR(ILG) !<Variable description\f$[units]\f$
+      REAL PCP(ILG) !<Variable description\f$[units]\f$
+
+      REAL ACORX(ILG,NTRAC) !<Variable description\f$[units]\f$
+      REAL XSRC(ILG,NTRAC) !<Variable description\f$[units]\f$
+      REAL XSNK(ILG,NTRAC)!<Variable description\f$[units]\f$
+
+
+      INTEGER LMAG(ILG) !<Variable description\f$[units]\f$
+      INTEGER LCL(ILG) !<Variable description\f$[units]\f$
+      INTEGER LNB(ILG) !<Variable description\f$[units]\f$
+      INTEGER ISKIP(ILG) !<Variable description\f$[units]\f$
+      INTEGER ISHALL(ILG) !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+      
       INTEGER ITRPHS(NTRAC)
 C
       DATA ZERO   / 0.    /
@@ -545,3 +601,16 @@ C
 C
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

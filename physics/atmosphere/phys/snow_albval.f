@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE SNOW_ALBVAL(albdif, ! OUTPUT
      1                       albdir,
      2                       smu,    ! INPUT
@@ -51,30 +56,37 @@
 !
 ! INPUT
 !
-      REAL, INTENT(IN), DIMENSION(ILG) ::
-     1 smu,
-     2 bc_conc,
-     3 snow_reff,
-     4 swe
+      REAL, INTENT(IN), DIMENSION(ILG) :: smu           !<Variable description\f$[units]\f$
+      REAL, INTENT(IN), DIMENSION(ILG) :: bc_conc       !<Variable description\f$[units]\f$
+      REAL, INTENT(IN), DIMENSION(ILG) :: snow_reff     !<Variable description\f$[units]\f$
+      REAL, INTENT(IN), DIMENSION(ILG) :: swe           !<Variable description\f$[units]\f$
 
-      REAL, INTENT(IN), DIMENSION(ILG,NBND) ::
-     1 salb
- 
-      INTEGER, INTENT(IN), DIMENSION(ILG) ::
-     1 c_ind
+      REAL, INTENT(IN), DIMENSION(ILG,NBND) :: salb     !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN), DIMENSION(ILG) :: c_ind      !<Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) ::
-     1 il1,
-     2 il2,
-     3 ilg,
-     4 nbnd
+      INTEGER, INTENT(IN) :: il1        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: il2        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: ilg        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: nbnd       !<Variable description\f$[units]\f$
 
 !
 ! OUTPUT
 !
-      REAL, INTENT(OUT), DIMENSION(ILG,NBND) ::
-     1 albdif,
-     2 albdir
+      REAL, INTENT(OUT), DIMENSION(ILG,NBND) :: albdif  !<Variable description\f$[units]\f$
+      REAL, INTENT(OUT), DIMENSION(ILG,NBND) :: albdir  !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 !
 ! LOCAL
@@ -295,3 +307,15 @@
       
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

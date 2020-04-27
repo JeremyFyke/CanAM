@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE TSOLVL(TLAK,T0,LKICEH,KLAK,GLAK,Q0SAT,
      1                  KSTAR,LSTAR,QSENS,QEVAP,EVAP,ALVS,ALIR,
      2                  QSWIN,QLWIN,CSZ,TA,QA,VA,PRES,RHOAIR,CDH,
@@ -29,24 +34,72 @@ C
 C ----* GLOBAL LAKE VARIABLES *---------------------------------------
 C
       INTEGER NLAKMAX
-      REAL,DIMENSION(ILG) :: T0,LKICEH,KLAK,GLAK,Q0SAT
-      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK
+      REAL,DIMENSION(ILG) :: T0         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LKICEH     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: KLAK       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: GLAK       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) ::Q0SAT       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK!<Variable description\f$[units]\f$
 C
 C ----* OUTPUT FIELDS *------------------------------------------------
 C
-      REAL,DIMENSION(ILG) :: KSTAR,LSTAR,QSENS,QEVAP,EVAP,ALVS,ALIR
+      REAL,DIMENSION(ILG) :: KSTAR      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: LSTAR      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QSENS      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QEVAP      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: EVAP       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALVS       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALIR       !<Variable description\f$[units]\f$
 C
 C ----* INPUT FIELDS *------------------------------------------------
 C
-      REAL,DIMENSION(ILG) :: QSWIN,QLWIN,CSZ,TA,QA,VA,PRES,RHOAIR,CDH,
-     1                       GZEROL,QTRANSL,HTCL,FLS,FICE,ALBW,ALBI,
-     2                       CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,
-     3                       CQ1BI,CQ2BI,CQ3BI
-      INTEGER ILG,IL1,IL2
+      REAL,DIMENSION(ILG) :: QSWIN      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QLWIN      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CSZ        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: TA         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QA         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: VA         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: PRES       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: RHOAIR     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CDH        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: GZEROL     !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: QTRANSL    !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: HTCL       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FLS        !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: FICE       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALBW       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: ALBI       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ1A       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ1B       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ2A       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ2B       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ3A       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ3B       !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ1BI      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ2BI      !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: CQ3BI      !<Variable description\f$[units]\f$
+      INTEGER ILG                       !<Variable description\f$[units]\f$        
+      INTEGER IL1                       !<Variable description\f$[units]\f$
+      INTEGER IL2                       !<Variable description\f$[units]\f$
 C
 C ----* INTERNAL ARRAYS *----------------------------------------------
 C
-      REAL,DIMENSION(ILG) :: G0,XICE
+      REAL,DIMENSION(ILG) :: G0         !<Variable description\f$[units]\f$
+      REAL,DIMENSION(ILG) :: XICE       !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C ----* COMMON BLOCKS *------------------------------------------------
 C
@@ -244,3 +297,15 @@ C -----------------
 
       RETURN
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

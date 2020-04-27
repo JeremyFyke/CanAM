@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE HINES_DSP2 (DRAG_U,DRAG_V,HEAT,DIFFCO,FLUX_U,FLUX_V,
      1                       VEL_U,VEL_V,BVFREQ,DENSITY,VISC_MOL,ALT,
      2                       RMS_WIND,K_ALPHA,V_ALPHA,M_ALPHA,
@@ -109,28 +114,78 @@ C     * UBOT         = background zonal wind component at reference level.
 C     * VBOT         = background meridional wind component at reference level.
 C
       IMPLICIT NONE
-      INTEGER  NAZ, NLONS, NLEVS, NAZMTH, IL1, IL2, LEVBOT, LEVTOP
-      INTEGER  ICUTOFF, NSMAX, IHEATCAL, IPRNT1, IPRNT2
+      INTEGER  NAZ                              !<Variable description\f$[units]\f$
+      INTEGER  NLONS                            !<Variable description\f$[units]\f$
+      INTEGER  NLEVS                            !<Variable description\f$[units]\f$
+      INTEGER  NAZMTH                           !<Variable description\f$[units]\f$
+      INTEGER  IL1                              !<Variable description\f$[units]\f$
+      INTEGER  IL2                              !<Variable description\f$[units]\f$
+      INTEGER  LEVBOT                           !<Variable description\f$[units]\f$
+      INTEGER  LEVTOP                           !<Variable description\f$[units]\f$
+      INTEGER  ICUTOFF                          !<Variable description\f$[units]\f$
+      INTEGER  NSMAX                            !<Variable description\f$[units]\f$
+      INTEGER  IHEATCAL                         !<Variable description\f$[units]\f$
+      INTEGER  IPRNT1                           !<Variable description\f$[units]\f$
+      INTEGER  IPRNT2                           !<Variable description\f$[units]\f$
 cccc      LOGICAL  DRAGIL(NLONS,NLEVS), DRAG(NLONS), DO_ALPHA(NLONS,NAZMTH)
-      INTEGER  DRAGIL(NLONS,NLEVS), DRAG(NLONS), DO_ALPHA(NLONS,NAZMTH)
-      REAL    KSTAR, M_MIN, F1, F2, F3, F5, F6, SLOPE, ALT_CUTOFF, SMCO
-      REAL    DRAG_U(NLONS,NLEVS),   DRAG_V(NLONS,NLEVS) 
-      REAL    HEAT(NLONS,NLEVS),     DIFFCO(NLONS,NLEVS)
-      REAL    FLUX_U(NLONS,NLEVS),   FLUX_V(NLONS,NLEVS)
-      REAL    VEL_U(NLONS,NLEVS),    VEL_V(NLONS,NLEVS)
-      REAL    BVFREQ(NLONS,NLEVS),   DENSITY(NLONS,NLEVS)
-      REAL    VISC_MOL(NLONS,NLEVS), ALT(NLONS,NLEVS)
-      REAL    RMS_WIND(NLONS),       BVFB(NLONS),   DENSB(NLONS)
-      REAL    UBOT(NLONS),           VBOT(NLONS)
-      REAL    SIGMA_T(NLONS,NLEVS)
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)
-      REAL    SIGSQH_ALPHA(NLONS,NLEVS,NAZMTH)
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH), V_ALPHA(NLONS,NAZMTH)
-      REAL    AK_ALPHA(NLONS,NAZMTH),      K_ALPHA(NLONS,NAZMTH)
-      REAL    MMIN_ALPHA(NLONS,NAZMTH) ,   I_ALPHA(NLONS,NAZMTH)
-      REAL    SPECFAC(NLONS,NAZMTH)
+      INTEGER  DRAGIL(NLONS,NLEVS)              !<Variable description\f$[units]\f$
+      INTEGER  DRAG(NLONS)                      !<Variable description\f$[units]\f$
+      INTEGER  DO_ALPHA(NLONS,NAZMTH)           !<Variable description\f$[units]\f$
+      REAL KSTAR                                !<Variable description\f$[units]\f$
+      REAL M_MIN                                !<Variable description\f$[units]\f$
+      REAL F1                                   !<Variable description\f$[units]\f$
+      REAL F2                                   !<Variable description\f$[units]\f$
+      REAL F3                                   !<Variable description\f$[units]\f$
+      REAL F5                                   !<Variable description\f$[units]\f$
+      REAL F6                                   !<Variable description\f$[units]\f$
+      REAL SLOPE                                !<Variable description\f$[units]\f$
+      REAL ALT_CUTOFF                           !<Variable description\f$[units]\f$
+      REAL SMCO                                 !<Variable description\f$[units]\f$
+      REAL DRAG_U(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL DRAG_V(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL HEAT(NLONS,NLEVS)                    !<Variable description\f$[units]\f$
+      REAL DIFFCO(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL FLUX_U(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL FLUX_V(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL VEL_U(NLONS,NLEVS)                   !<Variable description\f$[units]\f$
+      REAL VEL_V(NLONS,NLEVS)                   !<Variable description\f$[units]\f$
+      REAL BVFREQ(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
+      REAL DENSITY(NLONS,NLEVS)                 !<Variable description\f$[units]\f$
+      REAL VISC_MOL(NLONS,NLEVS)                !<Variable description\f$[units]\f$
+      REAL ALT(NLONS,NLEVS)                     !<Variable description\f$[units]\f$
+      REAL RMS_WIND(NLONS)                      !<Variable description\f$[units]\f$
+      REAL BVFB(NLONS)                          !<Variable description\f$[units]\f$
+      REAL DENSB(NLONS)                         !<Variable description\f$[units]\f$
+      REAL UBOT(NLONS)                          !<Variable description\f$[units]\f$
+      REAL VBOT(NLONS)                          !<Variable description\f$[units]\f$
+      REAL SIGMA_T(NLONS,NLEVS)                 !<Variable description\f$[units]\f$
+      REAL SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)      !<Variable description\f$[units]\f$
+      REAL SIGSQH_ALPHA(NLONS,NLEVS,NAZMTH)     !<Variable description\f$[units]\f$
+      REAL M_ALPHA(NLONS,NLEVS,NAZMTH)          !<Variable description\f$[units]\f$
+      REAL V_ALPHA(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
+      REAL AK_ALPHA(NLONS,NAZMTH)               !<Variable description\f$[units]\f$
+      REAL K_ALPHA(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
+      REAL MMIN_ALPHA(NLONS,NAZMTH)             !<Variable description\f$[units]\f$
+      REAL I_ALPHA(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
+      REAL SPECFAC(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
 
-      real wrk1(nlons),wrk2(nlons),wrk3(nazmth)
+      real wrk1(nlons)                          !<Variable description\f$[units]\f$
+      REAL wrk2(nlons)                          !<Variable description\f$[units]\f$
+      REAL wrk3(nazmth)                         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C
 C  Internal variables.
 C  -------------------
@@ -318,3 +373,16 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+

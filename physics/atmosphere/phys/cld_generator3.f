@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE CLD_GENERATOR3(CIC_SUB, CLW_SUB, NCLDY,
      1                          ZF, AVG_CF, AVG_QLW, AVG_QIW,
      2                          RLC_CF, RLC_CW, SIGMA_QCW,
@@ -51,36 +56,44 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
 ! INPUT DATA
 !
 
-      REAL, INTENT(IN) :: 
-     1 ZF(ILG,LAY),            ! Full-level (layer midpoint) altitude (km)
-     2 AVG_CF(ILG,LAY),        ! Cloud amount for each layer
-     3 AVG_QLW(ILG,LAY),       ! Cloud mean liquid water mixing ratio (g/m^3)
-     4 AVG_QIW(ILG,LAY),       ! Cloud mean ice mixing ratio          (g/m^3)
-     5 SIGMA_QCW(ILG,LAY),     ! Normalized cloud condensate std. dev.
-     6 RLC_CF(ILG,LAY),        ! Cloud fraction decorrelation length
-     7 RLC_CW(ILG,LAY)         ! Cloud condensate decorrelation length
+      REAL, INTENT(IN) :: ZF(ILG,LAY)       !<Full-level (layer midpoint) altitude (km)\f$[units]\f$
+      REAL, INTENT(IN) ::AVG_CF(ILG,LAY)    !<Cloud amount for each layer\f$[units]\f$
+      REAL, INTENT(IN) :: AVG_QLW(ILG,LAY)  !<Cloud mean liquid water mixing ratio (g/m^3)\f$[units]\f$
+      REAL, INTENT(IN) :: AVG_QIW(ILG,LAY)  !<Cloud mean ice mixing ratio          (g/m^3)\f$[units]\f$
+      REAL, INTENT(IN) :: SIGMA_QCW(ILG,LAY)!<Normalized cloud condensate std. dev.\f$[units]\f$
+      REAL, INTENT(IN) :: RLC_CF(ILG,LAY)   !<Cloud fraction decorrelation length\f$[units]\f$
+      REAL, INTENT(IN) :: RLC_CW(ILG,LAY)   !<Cloud condensate decorrelation length\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: ! Counters and array sizes
-     1 ILG,
-     2 IL1,
-     3 IL2,
-     4 LAY,
-     5 NX_LOC
+      INTEGER, INTENT(IN) :: ILG        !<Counters and array sizes\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL1        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: IL2        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: LAY        !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: NX_LOC     !<Variable description\f$[units]\f$
 
-       INTEGER, INTENT(IN) ::  
-     1 IOVERLAP,               ! Overlap flag
-     2 IPPH                    ! Plane-parallel homogeneous flag
+      INTEGER, INTENT(IN) :: IOVERLAP   !<Overlap flag\f$[units]\f$
+      INTEGER, INTENT(IN) :: IPPH       !<Plane-parallel homogeneous flag\f$[units]\f$
 
 ! 
 ! OUTPUT DATA
 !
 
-      REAL,INTENT(OUT) ::
-     1 CIC_SUB(ILG,LAY,NX_LOC),     ! Column ice water mixing ratio profile    (g/m^3)
-     2 CLW_SUB(ILG,LAY,NX_LOC)      ! Column liquid water mixing ratio profile (g/m^3)
+      REAL,INTENT(OUT) :: CIC_SUB(ILG,LAY,NX_LOC)      !<Column ice water mixing ratio profile    (g/m^3)\f$[units]\f$
+      REAL,INTENT(OUT) :: CLW_SUB(ILG,LAY,NX_LOC)      !<Column liquid water mixing ratio profile (g/m^3)\f$[units]\f$
 
-      INTEGER, INTENT(OUT) ::
-     1 NCLDY(ILG)                   ! Number of cloudy subcolumns
+      INTEGER, INTENT(OUT) :: NCLDY(ILG)                   !<Number of cloudy subcolumns\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
 
 !
 ! WORK ARRAYS
@@ -452,3 +465,15 @@ C      * JAN 09/2007 - JASON COLE.   PREVIOUS VERSION CLD_GENERATOR FOR GCM15F.
 
       RETURN
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

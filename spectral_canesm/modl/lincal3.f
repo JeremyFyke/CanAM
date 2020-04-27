@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE LINCAL3
      1                 ( RZ, RD, RT, RQ, RPS, RX, 
      3                   LA, LM, LSR, NK, NM, NMAX, 
@@ -74,25 +79,55 @@ C
 
 C     * SORTIES 
   
-      COMPLEX RZ(LA,NK),RD(LA,NK),RT(LA,NK),RQ(LA,NM),RPS(LA) 
-      COMPLEX RX(LA,NK,NTRAC) 
+      COMPLEX RZ(LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX RD(LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX RT(LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX RQ(LA,NM)         !<Variable description\f$[units]\f$
+      COMPLEX RPS(LA)           !<Variable description\f$[units]\f$
+      COMPLEX RX(LA,NK,NTRAC)   !<Variable description\f$[units]\f$
   
 C     * ENTREES 
 C 
-      COMPLEX ZM(LA,NK),DM(LA,NK),TM(LA,NK),QM(LA,NM),LPSM(LA)
-      COMPLEX Z (LA,NK),D (LA,NK),T (LA,NK),Q (LA,NM),LPS (LA)
-      COMPLEX XM(LA,NK,NTRAC),X(LA,NK,NTRAC)
+      COMPLEX ZM(LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX DM(LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX TM(LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX QM(LA,NM)         !<Variable description\f$[units]\f$
+      COMPLEX LPSM(LA)          !<Variable description\f$[units]\f$
+      COMPLEX Z (LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX D (LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX T (LA,NK)         !<Variable description\f$[units]\f$
+      COMPLEX Q (LA,NM)         !<Variable description\f$[units]\f$
+      COMPLEX LPS (LA)          !<Variable description\f$[units]\f$
+      COMPLEX XM(LA,NK,NTRAC)   !<Variable description\f$[units]\f$
+      COMPLEX X(LA,NK,NTRAC)    !<Variable description\f$[units]\f$
 C 
 C     * CHAMPS DE TRAVAIL 
 C 
-      COMPLEX SSDK(LA), PHIK(LA)
+      COMPLEX SSDK(LA)          !<Variable description\f$[units]\f$
+      COMPLEX PHIK(LA)          !<Variable description\f$[units]\f$
 C 
 C     * PARAMETRES DE LA DISCRETISATION VERTICALE 
 C 
-      REAL    DEL2LA(LA)
-      REAL    AM(NK,NK),BM(NK,NK),CM(NK,NK) 
+      REAL    DEL2LA(LA)        !<Variable description\f$[units]\f$
+      REAL    AM(NK,NK)         !<Variable description\f$[units]\f$
+      REAL    BM(NK,NK)         !<Variable description\f$[units]\f$
+      REAL    CM(NK,NK)         !<Variable description\f$[units]\f$
 C 
-      INTEGER LSR(2,*)
+      INTEGER LSR(2,*)          !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
 C 
 C     ----------------------------------------------------------------- 
 C            ETAPE 1 :  1.CALCUL DE PARAMETRES INTERNES, S IL Y A LIEU
@@ -215,3 +250,15 @@ C
       RETURN
 C-----------------------------------------------------------------------
       END 
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

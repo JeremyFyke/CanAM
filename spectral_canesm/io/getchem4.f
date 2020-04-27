@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       SUBROUTINE GETCHEM4(DMSOPAK,DMSOPAL,EDMSPAK,EDMSPAL,
      1                    SUZ0PAK,SUZ0PAL,PDSFPAK,PDSFPAL,  
      2                      OHPAK,  OHPAL,
@@ -47,28 +52,56 @@ C
 C
 C     * SURFACE EMISSIONS/CONCENTRATIONS.
 C
-      REAL DMSOPAK(IJPAK), DMSOPAL(IJPAK)
-      REAL EDMSPAK(IJPAK), EDMSPAL(IJPAK)
-      REAL SUZ0PAK(IJPAK), SUZ0PAL(IJPAK)  
-      REAL PDSFPAK(IJPAK), PDSFPAL(IJPAK) 
+      REAL DMSOPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL DMSOPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL EDMSPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL EDMSPAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL SUZ0PAK(IJPAK) !<Variable description\f$[units]\f$ 
+      REAL SUZ0PAL(IJPAK) !<Variable description\f$[units]\f$
+      REAL PDSFPAK(IJPAK) !<Variable description\f$[units]\f$
+      REAL PDSFPAL(IJPAK) !<Variable description\f$[units]\f$
 C
 C     * MULTI-LEVEL SPECIES.
 C
-      REAL   OHPAK(IJPAK,ILEV),   OHPAL(IJPAK,ILEV)
-      REAL H2O2PAK(IJPAK,ILEV), H2O2PAL(IJPAK,ILEV)
-      REAL   O3PAK(IJPAK,ILEV),   O3PAL(IJPAK,ILEV)
-      REAL  NO3PAK(IJPAK,ILEV),  NO3PAL(IJPAK,ILEV)
-      REAL HNO3PAK(IJPAK,ILEV), HNO3PAL(IJPAK,ILEV)
-      REAL  NH3PAK(IJPAK,ILEV),  NH3PAL(IJPAK,ILEV)
-      REAL  NH4PAK(IJPAK,ILEV),  NH4PAL(IJPAK,ILEV)
+      REAL OHPAK(IJPAK,ILEV)   !<Variable description\f$[units]\f$
+      REAL OHPAL(IJPAK,ILEV)   !<Variable description\f$[units]\f$
+      REAL H2O2PAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL H2O2PAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL O3PAK(IJPAK,ILEV)   !<Variable description\f$[units]\f$
+      REAL O3PAL(IJPAK,ILEV)   !<Variable description\f$[units]\f$
+      REAL NO3PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+      REAL NO3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+      REAL HNO3PAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL HNO3PAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL NH3PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+      REAL NH3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+      REAL NH4PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+      REAL NH4PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+
 C
 C     * CLIMATOLOGICAL SULFATE CONCENTRATIONS FROM FILE NUXSFX (IFF ISULF=0).
 C
-      REAL SO4CPAK(IJPAK,ILEV), SO4CPAL(IJPAK,ILEV)
+      REAL SO4CPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
+      REAL SO4CPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
 C
-      REAL GG(*)
+      REAL GG(*)               !<Variable description\f$[units]\f$
 C
-      INTEGER LH(ILEV)
+      INTEGER LH(ILEV)         !<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
+
+
       INTEGER*4 MYNODE
 C
       COMMON /MPINFO/ MYNODE 
@@ -359,3 +392,17 @@ C---------------------------------------------------------------------
  6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
      1       I5, ' WITH WEIGHTS=', 2F7.3)
       END
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
+
+

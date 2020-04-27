@@ -1,5 +1,11 @@
 #include "cppdef_config.h"
-C
+
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
       SUBROUTINE PHYSICI(JLAT,
      1      QG,     TG,     XG,     UG,     VG, PRESSG, WG,
      2   QOROW,  XOROW,
@@ -587,23 +593,38 @@ C
 C
 C     * I/O ARRAYS TRANSFORMED FROM SPECTRAL DOMAIN.
 C
-      REAL,   DIMENSION(ILG,ILEV,NTRAC)   :: XG,XTG,XOROW
-      REAL,   DIMENSION(ILG,ILEV)         :: UG,UTG,VG,VTG,TG,TTG
-      REAL,   DIMENSION(ILG,ILEV)         :: WG
-      REAL,   DIMENSION(ILG,ILEV)         :: QG,QTG,QOROW
-      REAL,   DIMENSION(ILG)              :: PRESSG
+      REAL,   DIMENSION(ILG,ILEV,NTRAC)   :: XG		!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV,NTRAC)   :: XTG	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV,NTRAC)   :: XOROW	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: UG 	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: UTG	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: VG		!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: VTG	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: TG		!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: TTG	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: WG		!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: QG		!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: QTG	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: QOROW	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG)              :: PRESSG	!<Variable description\f$[units]\f$
 C
 C     * VERTICAL LEVELLING INFORMATION.
 C
-      REAL,   DIMENSION(ILG,LEV)          :: SHTJ
-      REAL,   DIMENSION(ILG,ILEV)         :: SGJ,SHJ,SGBJ,DSGJ,DSHJ
+      REAL,   DIMENSION(ILG,LEV)          :: SHTJ	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: SGJ	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: SHJ	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: SGBJ	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: DSGJ	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG,ILEV)         :: DSHJ	!<Variable description\f$[units]\f$
 C
 C     * OTHER I/O ARRAYS/VARIABLES PASSED THROUGH CALL.
 C
-      REAL,   DIMENSION(ILG)              :: RADJ,AREAROW,DLONROW
-      INTEGER,DIMENSION(ILG)              :: ILSL,JL
-      INTEGER, DIMENSION(NTRACP)          :: IAIND
-      REAL,   DIMENSION(NTRAC)            :: TMIN
+      REAL,   DIMENSION(ILG)              :: RADJ	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG)              :: AREAROW	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(ILG)              :: DLONROW	!<Variable description\f$[units]\f$
+      INTEGER,DIMENSION(ILG)              :: ILSL,JL	!<Variable description\f$[units]\f$
+      INTEGER, DIMENSION(NTRACP)          :: IAIND	!<Variable description\f$[units]\f$
+      REAL,   DIMENSION(NTRAC)            :: TMIN	!<Variable description\f$[units]\f$
 C
 C     * GENERAL INTERNAL WORK SPACE.
 C
@@ -885,11 +906,16 @@ c
 #endif
 #endif
 
-      INTEGER ITRADV(NTRAC), ITRPHS(NTRAC)
-      INTEGER ITRLVS(NTRAC), ITRLVF(NTRAC)
-      INTEGER ITRWET(NTRAC), ITRCCH(NTRAC), ITRDRY(NTRAC)
-      INTEGER ITRSRF (NTRAC)
-      REAL CONTRAC(NTRAC),MW(NTRAC)
+      INTEGER ITRADV(NTRAC)	!<Variable description\f$[units]\f$
+      INTEGER ITRPHS(NTRAC) 	!<Variable description\f$[units]\f$
+      INTEGER ITRLVS(NTRAC)	!<Variable description\f$[units]\f$
+      INTEGER ITRLVF(NTRAC) 	!<Variable description\f$[units]\f$
+      INTEGER ITRWET(NTRAC) 	!<Variable description\f$[units]\f$
+      INTEGER ITRCCH(NTRAC)	!<Variable description\f$[units]\f$
+      INTEGER ITRDRY(NTRAC)	!<Variable description\f$[units]\f$
+      INTEGER ITRSRF (NTRAC)	!<Variable description\f$[units]\f$
+      REAL CONTRAC(NTRAC)	!<Variable description\f$[units]\f$
+      REAL MW(NTRAC)		!<Variable description\f$[units]\f$
 C
       REAL, DIMENSION(ILG,ILEV,NTRAC) :: XEMIS
 C
@@ -930,8 +956,29 @@ C     * surface albedo calculation to be employed
 C
       COMMON /SALBCOM/ KSALB
 C
-      LOGICAL LCSW, LCLW, ENVELOP, LSCOSP, LSTAG
-      LOGICAL GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, LMAM
+      LOGICAL LCSW 	!<Variable description\f$[units]\f$
+      LOGICAL LCLW   	!<Variable description\f$[units]\f$
+      LOGICAL ENVELOP	!<Variable description\f$[units]\f$
+      LOGICAL LSCOSP	!<Variable description\f$[units]\f$
+      LOGICAL LSTAG 	!<Variable description\f$[units]\f$
+      LOGICAL GSPONG 	!<Variable description\f$[units]\f$
+      LOGICAL GNOGWDS 	!<Variable description\f$[units]\f$
+      LOGICAL GNOGWDH 	!<Variable description\f$[units]\f$
+      LOGICAL GNOGWDM	!<Variable description\f$[units]\f$
+      LOGICAL LMAM	!<Variable description\f$[units]\f$
+C==================================================================
+C PHYSICAL (ADJUSTABLE) PARAMETERS
+C
+C Define and document here any adjustable parameters.
+C This should be variable described using the Doxygen format above as
+C well as a description of its minimum/default/maximum.
+C
+C Here is an example,
+C
+C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+C           !! It is compute differently when using bulk or PAM aerosols.
+C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+C==================================================================
       COMMON /NON_ORO/ILAUN
 C
       REAL, PARAMETER :: CLDWATMIN = 0.
@@ -3932,3 +3979,16 @@ C=======================================================================
      1         2I10)
  6020 FORMAT(' GT RESET AT ',2I10,E12.3)
       END
+
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

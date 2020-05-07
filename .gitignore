@@ -14,3 +14,7 @@ build/Makefile.AGCM
 build/Makefile.CanDIAG
 build/cppdef_config.h
 build/cppdef_sizes.h
+docs/documentation/html/*
+docs/documentation/latex/*
+docs/bib*.aux
+docs/citelist.doc*

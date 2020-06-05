@@ -1,21 +1,30 @@
+#include "cppdef_config.h"
+#include "cppdef_sizes.h"
+
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
+
 !     original CCCma version for gcm15f - July/2007.
 !     New version for gcm18 physics: add nlatj so available to physics.
       MODULE MSIZES_GEM
 
-      INTEGER, PARAMETER :: ILG=$ILG$
-      INTEGER, PARAMETER :: ILEV=$ILEV$
+      INTEGER, PARAMETER :: ILG     = _PAR_ILG
+      INTEGER, PARAMETER :: ILEV    = _PAR_ILEV
 
 C     * number of tracers
-      INTEGER, PARAMETER :: NTRAC   = $NTRAC$
-      INTEGER, PARAMETER :: NTRACA  = $NTRACA$
-      INTEGER, PARAMETER :: NTRACNA = $NTRACNA$
+      INTEGER, PARAMETER :: NTRAC   = _PAR_NTRAC
+      INTEGER, PARAMETER :: NTRACA  = _PAR_NTRACA
+      INTEGER, PARAMETER :: NTRACNA = _PAR_NTRACN
 C
 C     * number of mosaic tiles per grid cell and
 C     * total number of tiles.
 C
-      INTEGER, PARAMETER :: NTLD = $NTLD$
-      INTEGER, PARAMETER :: NTLK = $NTLK$
-      INTEGER, PARAMETER :: NTWT = $NTWT$
+      INTEGER, PARAMETER :: NTLD = _PAR_NTLD
+      INTEGER, PARAMETER :: NTLK = _PAR_NTLK
+      INTEGER, PARAMETER :: NTWT = _PAR_NTWT
       INTEGER, PARAMETER :: IM = NTLD+NTLK+NTWT
       INTEGER, PARAMETER :: NTLKD = MAX(NTLK,1)
 C

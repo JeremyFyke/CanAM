@@ -1,5 +1,5 @@
 	MODULE COMROW12
-	use psizes_18
+	use psizes_19
 
         real :: ALMCROW             
         pointer (P_ALMCROW        ,ALMCROW        (ILG,ILEV                      ))

@@ -23,7 +23,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use phybusalloc_mod
    use solvar2
    use debaexe
-   use psizes_18
+   use psizes_19
 !   use comrow12
 #if defined (mam)
       USE MAMRAD_SIZES

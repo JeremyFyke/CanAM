@@ -2,7 +2,7 @@
       Subroutine phybusinit (n,nk)
         use phy_options
         use phybus
-        use psizes_18
+        use psizes_19
 
 	use comrow12
 

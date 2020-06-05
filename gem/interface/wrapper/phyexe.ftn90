@@ -21,7 +21,7 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
         use debaexe
         use phy_options
  	use phybus
-        use psizes_18
+        use psizes_19
 	use comrow12
   Implicit None
 #include <arch_specific.hf>

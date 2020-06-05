@@ -1,7 +1,7 @@
       SUBROUTINE PHYOPT_POSTDATA
       use debaexe
       use phy_options
-      use psizes_18
+      use psizes_19
 !      use comrow12
       implicit none
 !

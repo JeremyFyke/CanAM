@@ -1,7 +1,7 @@
       subroutine bus2rowi (f,v,d,ni,nk)
         use debaexe
         use phybus
-        use psizes_18
+        use psizes_19
 	use comrow12
 
       implicit none

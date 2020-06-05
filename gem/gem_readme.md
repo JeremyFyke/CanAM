@@ -13,7 +13,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the canam_ge
     ```
     git clone git@gitlab.science.gc.ca:CanESM/CanAM.git CanAM_gem_tst
     cd CanAM_gem_tst
-    git checkout canam_w_gem
+    git checkout canam_gem
     ```
     This pulls CanAM from the central repo. and checks out the `canam_gem` branch.
     You might use your fork instead in future.

@@ -1,6 +1,6 @@
 !     original CCCma version for gcm15f - July/2007.
 !     New version for gcm18 physics: add nlatj so available to physics.
-      MODULE MSIZES
+      MODULE MSIZES_GEM
 
       INTEGER, PARAMETER :: ILG=$ILG$
       INTEGER, PARAMETER :: ILEV=$ILEV$
@@ -32,4 +32,4 @@ C
       REAL PTOIT
       COMMON /ISIZES/PTOIT
 
-      END MODULE MSIZES
+      END MODULE MSIZES_GEM

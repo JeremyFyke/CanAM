@@ -1,0 +1,44 @@
+
+printf "\n=====>  CanAM_PoolPlotmix starts: $(date) ###########\n\n"
+
+###############################################################
+#Objective: multi-year pooling and ploting with plotmix
+#
+#
+cd $dirpost
+crawork=${runid}_`date +%Y%m%d%H%M%S`
+
+# pooling string
+if [[ $runid == *gcm18* || $gcmphy == @(gcm18|cmamphy) ]]; then
+  pool_start=${pool_start:=2004:01}; 
+  pool_stop=${pool_stop:=2008:12}     #for gcm18  physics pooling 2004-2008
+else
+  pool_start=${pool_start:=1978:03}; 
+  pool_stop=${pool_stop:=1983:02}     #for gcm15i physics pooling 1978:03-1983:02
+fi
+
+n=$((${pool_stop%:*}-${pool_start%:*}+1))
+cccjob --out=${runid}_pooljob --job="apool:${n}y" \
+       runid=${runid} uxxx=ma --start=${pool_start} --stop=${pool_stop} \
+       crawork=$crawork pool_RUNPATH=$dirpost \
+       with_plot=off load_diag=off delete_diag=off dump_pooled=off delete_pooled=off 
+
+
+# ploting string
+plotdef=/home/ryj001/bin/plotmixk.jobdef
+plotdef=/home/ryj001/bin/plotmix15gu.jobdef
+
+chunk=$(echo ${pool_start}_${pool_stop}|sed 's/:/m/g')
+cccjob --out=${runid}_plotjob --job="$plotdef" runid=${runid} crawork=$crawork \
+       chunk=$chunk resol="128_64" 
+
+# concatenate pooling and ploting string
+cat ${runid}_pooljob ${runid}_plotjob > js_${runid}_poolplot_jobstring
+
+# submit string
+rsub ${TRUE_HOST#*-} js_${runid}_poolplot_jobstring
+
+#cleanup
+rm -f ${runid}_runtime ${runid}_pooljob ${runid}_plotjob
+
+printf "\n=====>  CanAM_PoolPlotmix ends: $(date) ###########\n\n"

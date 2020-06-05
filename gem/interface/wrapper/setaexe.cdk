@@ -1,0 +1,6 @@
+!
+!     new common block for variables not already existing in one.
+!
+      real            gmt
+      integer             ismon,ndays,nsecs,iday,lday,mday,mdayt
+      common /itimes/ gmt,ismon,ndays,nsecs,iday,lday,mday,mdayt

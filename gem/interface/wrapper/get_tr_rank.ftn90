@@ -1,0 +1,22 @@
+      SUBROUTINE GET_TR_RANK(F_vn_S, F_rank)
+      use debaexe
+      use phy_options
+      implicit none
+!
+      character*(*) F_vn_S
+      integer F_rank
+
+!#include "debaexe.cdk"
+!
+        integer i
+
+	do i=1,adv_Tr3d_ntr
+	if(trim(adv_Tr3d_name_S(i)).eq.trim(F_vn_S)) F_rank=i-1
+	enddo
+        do i=1,nadv_Tr3d_ntr
+        if(trim(nadv_Tr3d_name_S(i)).eq.trim(F_vn_S)) F_rank=i+adv_Tr3d_ntr-1
+        enddo
+
+      return
+      end
+

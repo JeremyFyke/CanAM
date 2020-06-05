@@ -1,0 +1,6 @@
+<MODULE name="main">
+    <SUBMITS sub_name="gem"/>
+    <MODULE name="gem"/>  
+    <SUBMITS sub_name="CanAM_Plot" type="user"/>   
+    <MODULE name="CanAM_Plot"/>
+</MODULE>

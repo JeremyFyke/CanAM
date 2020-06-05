@@ -1,0 +1,5 @@
+<NODE_RESOURCES>
+  <BATCH machine="${FRONTEND}" memory="4G" wallclock="60" catchup="3" cpu="1" soumet_args="-waste 100 " />
+  <ABORT_ACTION name="stop"/>
+</NODE_RESOURCES>
+

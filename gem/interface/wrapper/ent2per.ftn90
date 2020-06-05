@@ -1,0 +1,383 @@
+	
+	subroutine ent2per (e,esiz,f,fsiz,d,dsiz,ni,nk,kount,trnch)
+        use debaexe
+        use phy_options
+	use phybus
+        use psizes_18
+!        use comrow12
+        implicit none
+#include <arch_specific.hf>
+        integer :: ni, nk, kount, trnch
+        integer :: esiz, fsiz,dsiz
+        integer :: i, j, k, l,kmax,ik, ikl
+        real    :: e(esiz), f(fsiz), d(dsiz)
+
+        ik(i,k) = (k-1)*ni + i 
+	ikl(i,k,l,kmax) =(k-1)*ni +i +(l-1)*ni*kmax
+        integer indx,lght,soit
+
+!#include "debaexe.cdk"
+!#include "psizes_18.cdk"
+
+      real fveg,sandij,thlqij,dzgij,thicij
+      integer nurb,n,nt
+      integer nc4to8
+!      
+      real rhow, rhoice, rlim, tzeroc, dzthird
+! 
+      data rhow   /1.0e3/
+      data rhoice /0.917e3/
+      data rlim   /0.025/
+      data tzeroc /273.16/
+      data dzthird/3.75/
+!
+      save rhow, rhoice, rlim, tzeroc, dzthird
+
+!       ilgl=ilg*ntld
+!       ilgk=ilg*ntlk
+!       ilgw=ilg*ntwt
+!       ilgm=max(ilgl,ilgk,ilgw)
+!       ilglc=ilgl*ican
+
+!Check physics_input_table for the number of levels
+        do k=1,nk
+        do i=0, ni-1
+        f(hno3l+ik(i,k))=f(hno3en+ik(i,k))
+        f(h2o2l+ik(i,k))=f(h2o2en+ik(i,k))
+        f(nh3l +ik(i,k))=f(nh3en +ik(i,k))
+        f(nh4l +ik(i,k))=f(nh4en +ik(i,k))
+        f(no3l +ik(i,k))=f(no3en +ik(i,k))
+        f(ohl  +ik(i,k))=f(ohen  +ik(i,k))
+        f(o3l  +ik(i,k))=f(o3en  +ik(i,k))
+        enddo
+        enddo
+
+        do i=0, ni-1
+        f(seedt +ik(i,1))=d(seed1+i)
+        f(seedt +ik(i,2))=d(seed2+i)
+        f(seedt +ik(i,3))=d(seed3+i)
+        f(seedt +ik(i,4))=d(seed4+i)
+        enddo
+
+!Check physics_input_table for the number of levels
+
+      if(kount.eq.0) then
+        do n = 2,ntraca
+        call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n))//':P','D',indx,lght,soit)
+        do k = 1,nk
+        do i = 1,ni
+           d(indx + ik(i,k))=1.e-20
+        end do
+        end do
+        end do
+
+        do n = 1,ntracna
+        call phybusindx (trim(nadv_Tr3d_name_S(n)),'P',indx,lght,soit)
+        do k = 1,nk-1
+        do i = 1,ni
+         f(indx + ik(i,k))=1.e-20
+        enddo
+        enddo
+        enddo
+
+        do k=1,nk
+        do i=0, ni-1
+        f(hno3w+ik(i,k))=f(hno3en+ik(i,k))
+        f(h2o2w+ik(i,k))=f(h2o2en+ik(i,k))
+        f(nh3w +ik(i,k))=f(nh3en +ik(i,k))
+        f(nh4w +ik(i,k))=f(nh4en +ik(i,k))
+        f(no3w +ik(i,k))=f(no3en +ik(i,k))
+        f(ohw  +ik(i,k))=f(ohen  +ik(i,k))
+        f(o3w  +ik(i,k))=f(o3en  +ik(i,k))
+        enddo
+        enddo
+
+        do k=1,levoz
+        do i=0, ni-1
+        f(ozw+ik(i,k))=f(ozl+ik(i,k))
+        enddo
+        enddo
+
+        do k=1,levozc
+        do i=0, ni-1
+        f(o3cw+ik(i,k))=f(o3cl+ik(i,k))
+        enddo
+        enddo
+
+        do k=1,levair
+        do i=0, ni-1
+        f(fairw+ik(i,k))=f(fairl+ik(i,k))
+        enddo
+        enddo
+
+        do k=1,levwf
+        do i=0, ni-1
+        f(fbbcw+ik(i,k))=f(fbbcl+ik(i,k))
+        enddo
+        enddo
+
+        do i=0,ni-1
+        f(bairw+i)=f(bairl+i)
+        f(bfirw+i)=f(bfirl+i)
+        f(bsfcw+i)=f(bsfcl+i)
+        f(bstkw+i)=f(bstkl+i)
+        f(oairw+i)=f(oairl+i)
+        f(ofirw+i)=f(ofirl+i)
+        f(osfcw+i)=f(osfcl+i)
+        f(ostkw+i)=f(ostkl+i)
+        f(sairw+i)=f(sairl+i)
+        f(sfirw+i)=f(sfirl+i)
+        f(ssfcw+i)=f(ssfcl+i)
+        f(sstkw+i)=f(sstkl+i)
+        f(dmsow+i)=f(dmsol+i)
+        f(edmsw+i)=f(edmsl+i)
+        f(eostw+i)=f(eostl+i)
+#if defined (explvol)
+        f(tropw+i)=f(tropl+i)
+        f(vtauw+i)=f(vtaul+i)
+#endif
+        f(suz0w+i)=f(suz0l+i)
+
+	f(bbiow+i)=f(bbiol+i)
+	f(obiow+i)=f(obiol+i)
+	f(sbiow+i)=f(sbiol+i)
+	f(bshiw+i)=f(bshil+i)
+	f(oshiw+i)=f(oshil+i)
+	f(sshiw+i)=f(sshil+i)
+        enddo
+
+        do i=0,ni-1
+        f(gtw  +i)=f(gtm  +i)
+        f(sicw +i)=f(sicm +i)
+        f(sicnw+i)=max(f(sicnm+i),0.)
+        enddo
+
+
+      if(iflm.eq.0) then
+        do i=0,ni-1
+          if(f(maskw + i) .eq. -1.0) then
+	  f(flndw + i ) = 1.0
+	  else
+	  f(flndw + i ) = 0.0
+	  endif
+	enddo
+      else
+	  if(f(flndw + i ) .gt. 0.5) then
+	  f(maskw + i ) = -1.0
+	  endif
+      endif
+
+        do i=0,ni-1
+          if(f(maskw + i) .eq. -1.0) then
+          f(gcw + i ) = -1.0
+          else
+            if(f(sicnw + i) .ge. 0.15) then
+            f(gcw +i) = 1.
+	    else
+            f(gcw +i) = 0.
+	    endif
+          endif
+        enddo
+
+      if(ntld.gt.0) then
+	do n=1,ntld
+	  do i=0,ni-1
+	  f(faret + ik(i,n) ) = f(flndw + i )
+	  enddo
+	enddo
+      endif
+
+      if(ntlk.gt.0) then
+        do n=ntld+1,ntld+ntlk
+          do i=0,ni-1
+          f(faret + ik(i,n) ) = f(flakw + i )
+          enddo
+        enddo
+      endif
+
+!be sure that this part is called only at time zero
+      do nt=1,ntwt
+	n=ntld+ntlk+nt
+	if(ntwt.gt.1) then
+	  if(iwtnam(nt).eq.nc4to8(" WAT")) then
+	    do i=0,ni-1
+	    f(faret + ik(i,n) ) = (1. - f(sicnw + i ))*(1. - f(flndw + i ) - f(flakw + i ) )
+            enddo
+	  elseif(iwtnam(nt).eq.nc4to8(" SIC")) then
+	    do i=0,ni-1
+            f(faret + ik(i,n) ) = f(sicnw + i )*(1. - f(flndw + i ) - f(flakw + i ) )
+            enddo
+          endif
+	endif
+      enddo
+
+      do i=0,ni-1
+	if(f(sandt + ikl(i,1,1,ntld)) .eq.-4.0 .and. f(snow + i).gt.60.0) f(snow + i)=60.
+      enddo
+
+      do i=0,ni-1
+	if(f(snow + i).gt.1.0e-3) then
+	f(rhonw +i ) = 300.
+	f(anw   +i ) = 0.84
+        f(refw  +i ) = 5.45256270447e-05
+	f(bcsnw +i ) = 0.
+	else
+	f(snow  +i ) = 0.
+	f(rhonw +i ) = 0.
+        f(anw   +i ) = 0.
+        f(refw  +i ) = 0.
+        f(bcsnw +i ) = 0.
+	endif
+      enddo
+
+      do i=0,ni-1
+      f(emisw + i ) = 1.
+      enddo
+
+      do n=1,IM
+	do i=0,ni-1
+	f(emist + ik(i,n)) = 1.
+	enddo
+      enddo
+
+      do i=0,ni-1
+      f(tnw + i ) = min(f(gtw + i ), tzeroc)
+      enddo
+
+      do n=1,IM
+	do i=0,ni-1
+	f(snot + ik(i,n))=f(snow  +i )
+	f(gtt  + ik(i,n))=f(gtw   +i )
+        f(ant  + ik(i,n))=f(anw   +i )
+        f(tnt  + ik(i,n))=f(tnw   +i )
+        f(rhont+ ik(i,n))=f(rhonw +i )
+        f(reft + ik(i,n))=f(refw  +i )
+        f(bcsnt+ ik(i,n))=f(bcsnw +i )
+	enddo
+      enddo
+
+      do i=0,ni-1
+	if(f(maskw + i).eq.-1.0) then
+	  if(f(gtw + i).gt.tzeroc) then
+	    do n=1,ntld
+              f(ttt +ik(i,n)) = 1.0
+            enddo
+	  else
+            do n=1,ntld
+              f(ttt +ik(i,n)) = 0.0
+            enddo
+	  endif
+          do n=1,ntld
+          f(tvt +ik(i,n)) = f(gtw +i)
+          enddo
+	else
+	  do n=1,ntld
+	  f(ttt +ik(i,n)) = 2.0
+	  f(tvt +ik(i,n)) = 0.
+	  enddo
+	endif
+
+        do n=1,ntld
+	fveg=0.
+	do l=1,icanp1
+	  fveg=fveg+f(fcant + ikl(i,n,l,ntld))
+	enddo
+	if(fveg.gt.1.0) then
+	  do l=1,icanp1
+          f(fcant + ikl(i,n,l,ntld))=f(fcant + ikl(i,n,l,ntld))/fveg
+	  enddo
+	endif
+        enddo
+
+        do n=1,ntld
+	  do l=1,ignd
+	    if(f(sandt +ikl(i,n,1,ntld)).eq.-4) then
+	      f(sandt + ikl(i,n,l,ntld))=-4.
+	      f(thlqt + ikl(i,n,l,ntld))=0.
+	      f(thict + ikl(i,n,l,ntld))=1.
+	      f(tgt   + ikl(i,n,l,ntld))=min(f(tgt + ikl(i,n,l,ntld)),tzeroc)
+            elseif(f(dptht + ik(i,n)).lt.(zbot(l)-delz(l)+rlim)) then
+              f(sandt + ikl(i,n,l,ntld))=-3.
+              f(thlqt + ikl(i,n,l,ntld))=0.
+              f(thict + ikl(i,n,l,ntld))=0.
+	    endif
+          enddo
+        enddo
+
+      enddo
+
+      do i=0,ni-1
+        if(f(sicnl + i).ge.0.15 .or. f(snow + i).gt.0.) then
+	  f(salbl + ik(i,1)) = 0.778
+          f(salbl + ik(i,2)) = 0.443
+          f(salbl + ik(i,3)) = 0.055
+          f(salbl + ik(i,4)) = 0.036
+          f(csall + ik(i,1)) = 0.778
+          f(csall + ik(i,2)) = 0.443
+          f(csall + ik(i,3)) = 0.055
+          f(csall + ik(i,4)) = 0.036
+	else
+          f(salbl + ik(i,1)) = e(alswen + i)
+          f(salbl + ik(i,2)) = e(allwen + i)
+          f(salbl + ik(i,3)) = e(allwen + i)
+          f(salbl + ik(i,4)) = e(allwen + i)
+          f(csall + ik(i,1)) = e(alswen + i)
+          f(csall + ik(i,2)) = e(allwen + i)
+          f(csall + ik(i,3)) = e(allwen + i)
+          f(csall + ik(i,4)) = e(allwen + i)
+	endif
+      enddo
+
+      do l=1,nbs
+	do i=0,ni-1
+	  do n=1,IM
+	    f(salbt + ikl(i,n,l,IM)) = f(salbl + ik(i,l))
+            f(csalt + ikl(i,n,l,IM)) = f(csall + ik(i,l))
+	  enddo
+	enddo
+      enddo
+
+      do i=0,ni-1
+	do n=1,ntld
+	  if(f(sandt +ikl(i,n,1,ntld)).eq.-4.) f(ttt +ik(i,n))=-2.
+	enddo
+      enddo
+
+      do i=0,ni-1
+	do n=1,ntld
+	  f(tbast + ik(i,n)) = f(tgt +ikl(i,n,ignd,ntld))
+	  f(tavt  + ik(i,n)) = f(tvt +ik(i,n))
+	  f(qavt  + ik(i,n)) = 0.5e-2
+	  f(mvt   + ik(i,n)) = 0.
+	enddo
+      enddo
+
+      do i=0,ni-1
+        do n=1,ntld
+	  f(tsfst + ikl(i,n,1,ntld)) = tzeroc
+          f(tsfst + ikl(i,n,2,ntld)) = tzeroc
+          f(tsfst + ikl(i,n,3,ntld)) = f(tgt + ikl(i,n,1,ntld))
+          f(tsfst + ikl(i,n,4,ntld)) = f(tgt + ikl(i,n,1,ntld))
+        enddo
+      enddo
+
+      do i=0,ni-1
+	f(pbltw + i) = real(ILEV)
+        f(tcvw  + i) = real(ILEV)
+	f(gtaw  + i) = f(gtl + i)
+        f(stmxw + i) = f(gtl + i)
+        f(stmnw + i) = f(gtl + i)
+      enddo
+
+      do n=1,ntrac
+	do k=1,nk
+	  do i=0,ni-1
+	    f(sfrcl + (n-1)*nk*ni +ik(i,k)) = 1.
+	  enddo
+	enddo
+      enddo
+
+      endif !kount
+
+	return
+	end

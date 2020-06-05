@@ -1,0 +1,55 @@
+#
+printf "\n=====>  Post.tsk starts: `date` ###########\n\n"
+
+gcmphy=${gcmphy:=gcm18}
+
+# get delt (time step of GEM run)
+DELT=$(Um_fetchnml2.ksh Step_dt step $dirconfig/gem_settings.nml | sed 's/\.//')
+
+# get the last step of the Sortie/Post task
+export PATH=$PATH:/home/ryj001/bin
+CURRENT_STEP=${Post#*_}
+CURRENT_STEP=${CURRENT_STEP%^last}
+CURRENT_HOUR=$((CURRENT_STEP/(3600/DELT)))
+CURRENT_DATE=$(gem4.edate $SEQ_DATE $CURRENT_HOUR)
+
+if [[ $((CURRENT_HOUR%8760)) == 0 ]]; then
+  CURRENT_YEAR=$(echo $CURRENT_DATE|cut -c1-4)
+
+  # kludge to modify outcfg.out on-the-fly to avoid 50000 steps limitation
+  for stepline in $(grep "steps=[0-9],hour," $dirconfig/outcfg.out) ; do
+    hour1=$((CURRENT_HOUR-8*8760))
+    hour2=$((CURRENT_HOUR+8*8760))
+    [[ $hour1 -le 0 ]] && hour1=0
+
+    steps=${stepline%%,*}
+    sed -i "/${steps},/s/<[0-9]*.,[0-9]*.,/<${hour1},${hour2},/" $dirconfig/outcfg.out
+  done
+
+  # GEM seems has problem to read big file. Here is the kludge to update ANALYSIS (transient forcing data) every 10 years.
+  # Note that GEM_anal specified in configexp.cfg also contains initial atmos and soil states
+  # restart=${bemach}:${SEQ_EXP_HOME}/hub/${bemach}/work/${SEQ_DATE}/${SEQ_CONTAINER}/Runmod+000/work/cfg_0000
+  #if [[ $((CURRENT_YEAR%10)) == 0 ]]; then
+  #  bemach=$(nodeinfo -n ${SEQ_CONTAINER}/StageIN -f res | grep machine= | cut -d '=' -f 2)
+  #  stagein=${bemach}:${SEQ_EXP_HOME}/hub/${bemach}/work/${SEQ_DATE}/${SEQ_CONTAINER}/StageIN/output/cfg_0000
+  #  scp $(dirname ${GEM_anal#*:})/ar5emis_gu064_rcp45_${stop_yrmo}_*.rpn  ${stagein}/ANALYSIS
+  #fi
+
+  # postyear for postjob and diagjob
+  postyear=$((CURRENT_YEAR-1))
+  mkdir -p $dirpost
+  cd $dirpost
+  postjob=postjob_${runid}_${postyear}
+  cccjob --job=/home/ryj001/bin/gem4.postjob --out=$postjob \
+               runid=$runid postyear=$postyear \
+               dirpost=$dirpost dirconfig=$dirconfig dirmodel=$dirmodel gcmphy=$gcmphy
+
+  chmod +x $postjob
+  rm -f ma_${runid}_${postyear}_m*_gs.001
+  ord_soumet $postjob -cpus 1x1x12 -m 8G -t 10800 
+else
+  echo "*** This Post slice is NOT a year-end slice, nothing has been done ***"
+fi
+    
+printf "\n=====>  Post.tsk ends: `date` ###########\n\n"
+

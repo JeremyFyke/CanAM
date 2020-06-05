@@ -1,0 +1,25 @@
+BUILDINFO
+__build__
+__dist__
+*.orig
+build*
+.rde.*
+.linkit.log
+BINMOD
+PREP
+RUNMOD
+Makefile
+Makefile.build.mk
+Makefile.dep.Linux_x86-64.mk
+Makefile.rules.mk
+.ssmuse_gem
+MODEL_inrep
+cccdeck/*.dk.ftn
+.ccc_cards
+# following are created by linkit on xc50 
+Makefile.user.root.mk
+bin
+include
+lib
+share
+

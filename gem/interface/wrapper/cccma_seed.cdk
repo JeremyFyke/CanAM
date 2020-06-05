@@ -1,0 +1,10 @@
+  	real, pointer, dimension (:,:) :: iseed1 => null()
+	real, pointer, dimension (:,:) :: iseed2 => null()
+	real, pointer, dimension (:,:) :: iseed3 => null()
+	real, pointer, dimension (:,:) :: iseed4 => null()
+#if !defined(GMM_IS_OK)
+#define GMM_IS_OK(errcode) (errcode >= 0)
+      integer, parameter :: GMM_MAXNAMELENGTH = 32
+#endif
+      character(len=GMM_MAXNAMELENGTH) :: gmmk_seed1_s,gmmk_seed2_s,gmmk_seed3_s,gmmk_seed4_s
+      common /gmm_seed/ gmmk_seed1_s,gmmk_seed2_s,gmmk_seed3_s,gmmk_seed4_s

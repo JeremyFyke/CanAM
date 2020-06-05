@@ -1,0 +1,89 @@
+in=ALIC; freq=0; search=GEOP;      interp=near; levels= 1,5;
+in=ALPH; freq=0; search=GEOP;      interp=near;
+in=ALVC; freq=0; search=GEOP;      interp=near; levels= 1,5;
+in=CLAY; freq=0; search=GEOP;      interp=near; levels= 1,3;
+in=CMAS; freq=0; search=GEOP;      interp=near; levels= 1,4;
+in=DELT; freq=0; search=GEOP;      interp=near;
+in=DPTH; freq=0; search=GEOP;      interp=near;
+in=DRN ; freq=0; search=GEOP;      interp=near;
+in=FCAN; freq=0; search=GEOP;      interp=near; levels= 1,5;
+in=GAM ; freq=0; search=GEOP;      interp=near;
+in=LAMN; freq=0; search=GEOP;      interp=near; levels= 1,4;
+in=LAMX; freq=0; search=GEOP;      interp=near; levels= 1,4;
+in=LNZ0; freq=0; search=GEOP;      interp=near; levels= 1,5;
+in=MASK; freq=0; search=GEOP;      interp=near;
+in=ORGM; freq=0; search=GEOP;      interp=near; levels= 1,3;
+in=PHIS; freq=0; search=GEOP;      interp=near;
+in=PSI ; freq=0; search=GEOP;      interp=near;
+in=ROOT; freq=0; search=GEOP;      interp=near; levels= 1,4;
+in=SAND; freq=0; search=GEOP;      interp=near; levels= 1,3;
+in=SIGX; freq=0; search=GEOP;      interp=near;
+in=SD  ; freq=0; search=GEOP;      interp=near;
+in=ALLW; freq=0; search=GEOP;      interp=near;
+in=ALSW; freq=0; search=GEOP;      interp=near;
+in=EHCV; freq=0; search=GEOP;      interp=near;
+in=EHEV; freq=0; search=GEOP;      interp=near;
+in=ESCV; freq=0; search=GEOP;      interp=near;
+in=ESEV; freq=0; search=GEOP;      interp=near;
+in=SPOT; freq=0; search=GEOP;      interp=near;
+in=ST01; freq=0; search=GEOP;      interp=near;
+in=ST02; freq=0; search=GEOP;      interp=near;
+in=ST03; freq=0; search=GEOP;      interp=near;
+in=ST04; freq=0; search=GEOP;      interp=near;
+in=ST06; freq=0; search=GEOP;      interp=near;
+in=ST13; freq=0; search=GEOP;      interp=near;
+in=ST14; freq=0; search=GEOP;      interp=near;
+in=ST15; freq=0; search=GEOP;      interp=near;
+in=ST16; freq=0; search=GEOP;      interp=near;
+in=ST17; freq=0; search=GEOP;      interp=near;
+in=SOCI; freq=0; search=GEOP;      interp=near;
+in=LICN; freq=0; search=GEOP;      interp=near;
+in=FLND; freq=0; search=GEOP;      interp=near;
+in=FLAK; freq=0; search=GEOP;      interp=near;
+
+in=GTL ; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=GTM ; freq=hour,0,24; search=CLIM;      interp=near; timeint=step;
+in=SICL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SICM; freq=hour,0,24; search=CLIM;      interp=near; timeint=step;
+in=SCNL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SINM; freq=hour,0,24; search=CLIM;      interp=near; timeint=step;
+
+in=SNO ; freq=0; search=ANAL;      interp=near;
+in=TBAR; freq=0; search=ANAL;      interp=near; levels= 1,3;
+in=THIC; freq=0; search=ANAL;      interp=near; levels= 1,3;
+in=THLQ; freq=0; search=ANAL;      interp=near; levels= 1,3;
+
+in=BAIP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=BFIP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=BSFP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=BSTP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=OAIP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=OFIP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=OSFP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=OSTP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SAIP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SFIP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SSFP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SSTP; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=VTAL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+
+in=OZL ; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,45;
+in=O3CL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,24;
+
+in=DMSL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=EDML; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=OSTL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=TROL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=SUZ0; freq=hour,0,24; search=CLIM;      interp=near; timeint=next;
+in=AIRE; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,25;
+in=FWAL; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,6;
+
+in=N3EN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+in=O2EN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+in=H3EN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+in=H4EN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+in=NOEN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+in=OHEN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+in=O3EN; freq=hour,0,24; search=CLIM;      interp=near; timeint=next; levels= 1,49;
+
+

@@ -22,7 +22,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the canam_ge
     Compilation is typically on the backend (banting/daley). 
 
     ```
-     . r.load.dot eccc/mrd/rpn/MIG/GEM/x/4.8-u1.rc5 # set GEM environment
+     . r.load.dot eccc/mrd/rpn/MIG/GEM/x/4.8-u1.rc5 # set GEM environment (command only available on the back ends)
     
 
     # Where to scan for code to compile. We are still in CanAM_gem_tst.

@@ -1,5 +1,5 @@
 	MODULE debaexe
-        use msizes_gem
+        use msizes
       integer ntrac_bigsize
       integer tile_bigsize
 

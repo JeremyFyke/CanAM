@@ -39,7 +39,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the canam_ge
     ouv_exp_gem -v           # setup experiment, deps
     linkit -v                # bring in rpn scripts
     make dep                 # build Makefile.dep.mk
-    make -j6 libcccma        # CCCma physics lib build
+    make -j6 libcccma        # CCCma physics lib build. Note: this builds a gem_* directory in $storage_model. Delete it if you want your updated src code within your repo to be used
     make gemdm               # GEM build
     ```
 

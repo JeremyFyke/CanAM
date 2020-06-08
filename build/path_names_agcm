@@ -606,6 +606,6 @@
 ../glue/phys_parm_defs.F
 ../glue/rad_force2.F
 ../glue/ctem_time.h
-../glue/msizes.F
+../glue/msizes.F90
 ../glue/mamrad_sizes.F
 ../glue/comrow12.h

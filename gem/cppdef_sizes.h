@@ -6,3 +6,8 @@
 #define _PAR_ILEV                71
 #define _PAR_NTWT                2
 #define _PAR_NTRACA              14
+#define _PAR_LEVOZ               49
+#define _PAR_IOZTYP              6
+#define _PAR_LNDCVR_OFFSET       0
+#define _PAR_NRFP                1
+#define _PAR_LNDCVRMOD           1850

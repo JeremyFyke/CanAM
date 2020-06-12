@@ -3049,7 +3049,8 @@ C
       !--- Define AGCM coordinates and grid cell area for use
       !--- in the coupler
       call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
-     1                        lonsl,nlat,real(pii,kind=8),earth_radius)
+     1     int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8),
+     2     earth_radius)
 
       !--- Coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
@@ -3061,7 +3062,8 @@ C
      3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
      4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
-     6     with_biogeochem,with_agcm_river_routing)
+     6     logical(with_biogeochem,kind=8),
+     7     logical(with_agcm_river_routing,kind=8))
 #else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
      1     kount,kfinal,delt,rflndpak,earth_radius,

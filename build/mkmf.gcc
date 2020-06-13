@@ -1,4 +1,4 @@
 FC := mpifort
-FFLAGS := -g3 -fbacktrace -fPIC
-LDFLAGS := -L/home/scrd102/package/esmf/linux64-hare-esmf-7.0.1-intel-ftn/lib -lesmf -openmp -pthread -I/fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--gcc/openmpi_3.1.2-gcc_ubuntu-18.04-amd64-64/lib -Wl,-rpath -Wl,/fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--gcc/openmpi_3.1.2-gcc_ubuntu-18.04-amd64-64/lib -Wl,--enable-new-dtags -L/fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--gcc/openmpi_3.1.2-gcc_ubuntu-18.04-amd64-64/lib -lmpi_usempif08 -lmpi_usempi_ignore_tkr -lmpi_mpifh -lmpi
+FFLAGS := -g3 -fbacktrace -fPIC 
+LDFLAGS := -L/home/ncs001/runpath3/canesm5_interactive_runs/esmf/esmf-ESMF_8_0_1/lib/libO/Linux.gfortran.64.openmpi.default -lesmf -openmp -pthread -I/fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--gcc/openmpi_3.1.2-gcc_ubuntu-18.04-amd64-64/lib -Wl,-rpath -Wl,/fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--gcc/openmpi_3.1.2-gcc_ubuntu-18.04-amd64-64/lib -Wl,--enable-new-dtags -L/fs/ssm/hpco/exp/openmpi/openmpi-3.1.2--hpcx-2.4.0-mofed-4.6--gcc/openmpi_3.1.2-gcc_ubuntu-18.04-amd64-64/lib -lmpi_usempif08 -lmpi_usempi_ignore_tkr -lmpi_mpifh -lmpi -lblas -llapack
 LD := mpifort

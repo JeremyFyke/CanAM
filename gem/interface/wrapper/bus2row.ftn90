@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       subroutine bus2rowi (f,v,d,ni,nk)
         use debaexe
         use phybus
@@ -6,9 +11,12 @@
 
       implicit none
 !
-      integer ni,nk
-      integer n
-      real f(*),v(*),d(*)
+      integer ni !<Variable description\f$[units]\f$
+      integer nk !<Variable description\f$[units]\f$
+      integer n !<Variable description\f$[units]\f$
+      real f(*) !<Variable description\f$[units]\f$
+      real v(*) !<Variable description\f$[units]\f$
+      real d(*) !<Variable description\f$[units]\f$
 !
 !Author
 !          M. Lazare (Jun 2007) - Original for gcm15f version.`
@@ -1154,4 +1162,15 @@
 
       return
       end
-
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

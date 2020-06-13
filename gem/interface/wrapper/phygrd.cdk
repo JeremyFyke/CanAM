@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
       integer phy_lcl_gid, phy_lcl_ni, phy_lcl_nj, &
               phy_lcl_i0 , phy_lcl_in, phy_lcl_j0, phy_lcl_jn, &
               drv_glb_gid, drv_glb_ni, drv_glb_nj, &
@@ -14,3 +19,15 @@
               drv_lcl_i0 , drv_lcl_in, drv_lcl_j0, drv_lcl_jn
       common /phy_grd_i/ phydim_ni,phydim_nj,phydim_nk,phy_lclcore_gid
       common /phy_grd_p/ ijdrv_mod, ijdrv_phy, ijphy
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

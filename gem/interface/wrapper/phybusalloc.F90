@@ -1,3 +1,8 @@
+!>\file
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
 !-------------------------------------- LICENCE BEGIN ------------------------------------
 !Environment Canada - Atmospheric Science and Technology License/Disclaimer,
 !                     version 3; Last Modified: May 7, 2008.
@@ -20,12 +25,19 @@ module phybusalloc_mod
    
 contains
 
+!>\brief Brief description of the routine purpose.
+!!
+!! @author Routine author name(s)
+!
    subroutine phybusalloc(p_nj, entbus, perbus, dynbus, volbus)
       implicit none
 #include <arch_specific.hf>
 
-      integer, intent(in) :: p_nj
-      real, pointer, dimension(:,:) :: entbus, dynbus, perbus, volbus
+      integer, intent(in) :: p_nj !<Variable description\f$[units]\f$
+      real, pointer, dimension(:,:) :: entbus !<Variable description\f$[units]\f$
+      real, pointer, dimension(:,:) :: dynbus !<Variable description\f$[units]\f$
+      real, pointer, dimension(:,:) :: perbus !<Variable description\f$[units]\f$
+      real, pointer, dimension(:,:) :: volbus !<Variable description\f$[units]\f$
 
 #include <gmm.hf>
       include "buses.cdk"
@@ -60,5 +72,29 @@ contains
       !---------------------------------------------------------------
       return
    end subroutine phybusalloc
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}
 
 end module phybusalloc_mod
+!> \file
+!> This is an example of adding text at the end of the routine.
+!! Your detailed description of the routine can be put here, including scientific
+!! numerics, and another other important information.  
+!! Doxygen should be able to translate LaTeX and it is possible to include
+!! references using "\cite", for example, \cite vonSalzen2013.
+!! Equations can be included as well, as inline equations \f$ F=ma \f$,
+!! or in the equation environment \n
+!! (NOTE that HTML will not number the equation but it will in LaTeX),
+!! \f{equation}{
+!!  F_1=ma_1
+!! \f}

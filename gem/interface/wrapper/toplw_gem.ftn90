@@ -1,3 +1,8 @@
+!>\file
+!>\brief Set value of lwtop
+!!
+!! @author Mike Lazare
+!
       subroutine toplw_gem
 !
 !     * apr 26/2006 - m.lazare. defines integer variable "lwtop" which
@@ -14,3 +19,7 @@
 !
       return
       end
+!> \file
+!> Defines integer variable "lwtop" which separates full l/w assumptions (below
+!! this model level) from simplified ones
+!! above it.

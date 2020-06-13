@@ -12,8 +12,8 @@ build/cpl_cppdefs
 build/Makefile.64bit
 build/Makefile.AGCM
 build/Makefile.CanDIAG
-build/cppdef_config.h
-build/cppdef_sizes.h
+#build/cppdef_config.h
+#build/cppdef_sizes.h
 docs/documentation/html/*
 docs/documentation/latex/*
 docs/bib*.aux

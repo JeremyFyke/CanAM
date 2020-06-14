@@ -1,0 +1,4 @@
+FC := gfortran
+FFLAGS := -O2
+LDFLAGS := 
+LD := gfortran

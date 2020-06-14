@@ -301,7 +301,6 @@ CONTAINS
                RADEQVI(d1,d2),&
                RLC_CF(d1,d2),&
                RLC_CW(d1,d2),&
-               ANU(d1,d2),&
                STAT=status)
      ELSE ! Deallocate
       DEALLOCATE(HRSROW, &
@@ -346,7 +345,6 @@ CONTAINS
                  RADEQVI,&
                  RLC_CF,&
                  RLC_CW,&
-                 ANU,&
                  STAT=status)
     END IF ! allocate_arrays
     
@@ -747,7 +745,6 @@ CONTAINS
      RADEQVI = R_ZERO
      RLC_CF = R_ZERO
      RLC_CW = R_ZERO
-     ANU = R_ZERO
 
      SHTJ = R_ZERO
      
@@ -883,7 +880,7 @@ CONTAINS
      RADJ = R_ZERO
      
      NCLDY = I_ZERO
-        
+
   END SUBROUTINE zero_arrays
 
 !~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

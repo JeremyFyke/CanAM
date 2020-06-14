@@ -15,7 +15,10 @@ CONTAINS
     ! generator.
     
     USE read_config_file_mod, only : cfg_values
-    Use parameters_mod, only : mtop
+
+    USE parameters_mod, only : mtop, &
+                               R_ZERO
+                               
     USE arrays_mod, only : rlc_cf,    &
                            rlc_cw,    &
                            anu,       &
@@ -24,7 +27,18 @@ CONTAINS
                            cicrow,    &
                            cldcdd,    &
                            radeqvw,   &
-                           radeqvi
+                           radeqvi,   &
+                           cic_sub,   &
+                           clw_sub,   &
+                           rel_sub,   &
+                           rei_sub,   &
+                           iseedrow,  &
+                           ncldy,     &
+                           shj,       &
+                           shtj,      &
+                           unotnd,    &
+                           pressg
+                           
     IMPLICIT NONE
     
     ! INPUT
@@ -89,10 +103,10 @@ CONTAINS
 ! simulator and the mcica radiation code.  Will make it easier
 ! to keep track of what we are doing.
 
-     CALL CLD_PARTICLE_SIZE_CLD_GEN2(rel_sub, rei_sub,         ! OUTPUT
-                                     cldcdd, radeqvw, radeqvi, ! INPUT
-                                     clw_sub, cic_sub,
-                                     il1, il2, ilg, ilev, lev,
+     CALL CLD_PARTICLE_SIZE_CLD_GEN2(rel_sub, rei_sub,         & ! OUTPUT
+                                     cldcdd, radeqvw, radeqvi, & ! INPUT
+                                     clw_sub, cic_sub,         &
+                                     il1, il2, ilg, ilev, lev, &
                                      nxloc, ipph_re)
     
     RETURN

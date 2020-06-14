@@ -1,0 +1,83 @@
+# Makefile created by mkmf 19.3.0
+
+
+MK_TEMPLATE = mkmf.gfortran
+include $(MK_TEMPLATE)
+
+
+.DEFAULT:
+	-echo $@ does not exist.
+all: scm_rt
+arrays_mod.o: ../src/arrays_mod.f90
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/arrays_mod.f90
+cld_gen_driver3.o: ../../../physics/atmosphere/phys/cld_gen_driver3.f
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/phys/cld_gen_driver3.f
+cld_generator3.o: ../../../physics/atmosphere/phys/cld_generator3.f
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/phys/cld_generator3.f
+cld_particle_size_cld_gen2.o: ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f
+initialization_rt_mod.o: ../src/initialization_rt_mod.f90 read_config_file_mod.o arrays_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/initialization_rt_mod.f90
+kissvec.o: ../../../physics/kissvec.f
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/kissvec.f
+manipulate_arrays_mod.o: ../src/manipulate_arrays_mod.f90 read_config_file_mod.o arrays_mod.o parameters_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/manipulate_arrays_mod.f90
+parameters_mod.o: ../src/parameters_mod.f90
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/parameters_mod.f90
+read_config_file_mod.o: ../src/read_config_file_mod.f90 parameters_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/read_config_file_mod.f90
+read_input_mod.o: ../src/read_input_mod.f90 read_config_file_mod.o arrays_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/read_input_mod.f90
+scm_rt_driver.o: ../src/scm_rt_driver.f90 read_config_file_mod.o arrays_mod.o read_input_mod.o write_output_mod.o manipulate_arrays_mod.o initialization_rt_mod.o parameters_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/scm_rt_driver.f90
+subgrid_clouds_mod.o: ../src/subgrid_clouds_mod.f90 read_config_file_mod.o parameters_mod.o arrays_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/subgrid_clouds_mod.f90
+write_output_mod.o: ../src/write_output_mod.f90 arrays_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/write_output_mod.f90
+./parameters_mod.f90: ../src/parameters_mod.f90
+	cp ../src/parameters_mod.f90 .
+./kissvec.f: ../../../physics/kissvec.f
+	cp ../../../physics/kissvec.f .
+./write_output_mod.f90: ../src/write_output_mod.f90
+	cp ../src/write_output_mod.f90 .
+./cld_gen_driver3.f: ../../../physics/atmosphere/phys/cld_gen_driver3.f
+	cp ../../../physics/atmosphere/phys/cld_gen_driver3.f .
+./arrays_mod.f90: ../src/arrays_mod.f90
+	cp ../src/arrays_mod.f90 .
+./subgrid_clouds_mod.f90: ../src/subgrid_clouds_mod.f90
+	cp ../src/subgrid_clouds_mod.f90 .
+./cld_particle_size_cld_gen2.f: ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f
+	cp ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f .
+./manipulate_arrays_mod.f90: ../src/manipulate_arrays_mod.f90
+	cp ../src/manipulate_arrays_mod.f90 .
+./scm_rt_driver.f90: ../src/scm_rt_driver.f90
+	cp ../src/scm_rt_driver.f90 .
+./read_input_mod.f90: ../src/read_input_mod.f90
+	cp ../src/read_input_mod.f90 .
+./initialization_rt_mod.f90: ../src/initialization_rt_mod.f90
+	cp ../src/initialization_rt_mod.f90 .
+./cld_generator3.f: ../../../physics/atmosphere/phys/cld_generator3.f
+	cp ../../../physics/atmosphere/phys/cld_generator3.f .
+./read_config_file_mod.f90: ../src/read_config_file_mod.f90
+	cp ../src/read_config_file_mod.f90 .
+SRC = ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f ../../../physics/atmosphere/phys/cld_generator3.f ../src/read_config_file_mod.f90 ../../../physics/kissvec.f ../src/scm_rt_driver.f90 ../src/arrays_mod.f90 ../src/subgrid_clouds_mod.f90 ../src/read_input_mod.f90 ../../../physics/atmosphere/phys/cld_gen_driver3.f ../src/initialization_rt_mod.f90 ../src/write_output_mod.f90 ../src/manipulate_arrays_mod.f90 ../src/parameters_mod.f90
+OBJ = cld_particle_size_cld_gen2.o cld_generator3.o read_config_file_mod.o kissvec.o scm_rt_driver.o arrays_mod.o subgrid_clouds_mod.o read_input_mod.o cld_gen_driver3.o initialization_rt_mod.o write_output_mod.o manipulate_arrays_mod.o parameters_mod.o
+OFF = ../src/parameters_mod.f90 ../../../physics/kissvec.f ../src/write_output_mod.f90 ../../../physics/atmosphere/phys/cld_gen_driver3.f ../src/arrays_mod.f90 ../src/subgrid_clouds_mod.f90 ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f ../src/manipulate_arrays_mod.f90 ../src/scm_rt_driver.f90 ../src/read_input_mod.f90 ../src/initialization_rt_mod.f90 ../../../physics/atmosphere/phys/cld_generator3.f ../src/read_config_file_mod.f90
+clean: neat
+	-rm -f .scm_rt.cppdefs $(OBJ) scm_rt
+
+neat:
+	-rm -f $(TMPFILES)
+
+localize: $(OFF)
+	cp $(OFF) .
+
+TAGS: $(SRC)
+	etags $(SRC)
+
+tags: $(SRC)
+	ctags $(SRC)
+
+scm_rt: $(OBJ)
+	$(LD) $(OBJ) -o scm_rt  $(LDFLAGS)
+

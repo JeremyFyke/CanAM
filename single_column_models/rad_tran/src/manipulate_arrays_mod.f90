@@ -62,6 +62,7 @@ CONTAINS
     
     IF (allocate_arrays) THEN
       ALLOCATE(FSGROL(d1), &
+               FSDROL(d1), &
                FSFROL(d1),&
                FSVROL(d1),&
                FSIROL(d1),&
@@ -142,6 +143,7 @@ CONTAINS
                STAT=status)
    ELSE
      DEALLOCATE(FSGROL, &
+                FSDROL, &
                 FSFROL,&
                 FSVROL,&
                 FSIROL,&
@@ -490,7 +492,21 @@ CONTAINS
     END IF ! allocate_arrays 
     CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
                                     status)
-                 
+
+    ! Handle arrays with size (ILG,4)
+    d1 = cfg%ilg
+    d2 = 4
+    
+    IF (allocate_arrays) THEN ! Allocate
+      ALLOCATE(ISEEDROW(d1,d2), &
+               STAT=status)
+    ELSE ! Deallocate
+      DEALLOCATE(ISEEDROW, &
+                 STAT=status)           
+    END IF ! allocate_arrays 
+    CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
+                                    status)
+                                                     
     RETURN
   END SUBROUTINE ALLOC_DEALLOC_2D
 
@@ -643,9 +659,202 @@ CONTAINS
   
   SUBROUTINE zero_arrays()
     
-    USE arrays_mod
+    ! Initialize all arrays to zero.
     
+    USE arrays_mod
+    USE parameters_mod, only : R_ZERO, &
+                               I_ZERO
+                               
     IMPLICIT NONE
+    
+    !==========================================================================
+    ! Zero 3D arrays
+
+    AERIN = R_ZERO
+    SW_EXT_SA = R_ZERO
+    SW_SSA_SA = R_ZERO
+    SW_G_SA = R_ZERO
+    LW_ABS_SA = R_ZERO
+    REL_SUB = R_ZERO
+    REI_SUB = R_ZERO
+    CLW_SUB = R_ZERO
+    CIC_SUB = R_ZERO
+    SALBROT = R_ZERO
+    CSALROT = R_ZERO
+    EMISROT = R_ZERO
+    
+    !==========================================================================
+    ! Zero 2D arrays
+    
+     HRSROW = R_ZERO
+     HRLROW = R_ZERO
+     HRSCROW = R_ZERO
+     HRLCROW = R_ZERO
+     HRSH2OROW = R_ZERO
+     HRSO3ROW = R_ZERO
+     HRSCO2ROW = R_ZERO
+     HRSO2ROW = R_ZERO
+     HRSCH4ROW = R_ZERO
+     HRLH2OROW = R_ZERO
+     HRLO3ROW = R_ZERO
+     HRLCO2ROW = R_ZERO
+     HRLCH4ROW = R_ZERO
+     HRSN2OROW = R_ZERO
+     TBNDROL = R_ZERO
+     EA55ROL = R_ZERO
+     SHJ = R_ZERO
+     DSHJ = R_ZERO
+     DZ = R_ZERO
+     UNOTND = R_ZERO
+     OZPHS = R_ZERO
+     QC = R_ZERO
+     CO2ROX = R_ZERO
+     CH4ROX = R_ZERO
+     N2OROX = R_ZERO
+     F11ROX = R_ZERO
+     F12ROX = R_ZERO
+     F113ROX = R_ZERO
+     F114ROX = R_ZERO
+     CCLD = R_ZERO
+     RHC = R_ZERO
+     ANU = R_ZERO
+     ETA = R_ZERO
+     WCDW = R_ZERO
+    
+     SHTJ = R_ZERO
+     
+     TFROW = R_ZERO
+     
+     FSAUROL = R_ZERO
+     FSADROL = R_ZERO
+     FLAUROL = R_ZERO
+     FLADROL = R_ZERO
+     FSCUROL = R_ZERO
+     FSCDROL = R_ZERO
+     FLCUROL = R_ZERO
+     FLCDROL = R_ZERO
+
+     FSDBROL = R_ZERO
+     FSFBROL = R_ZERO
+     CSDBROL = R_ZERO
+     CSFBROL = R_ZERO
+     FSSBROL = R_ZERO
+     FSSCBROL = R_ZERO
+     WRKAROL = R_ZERO
+     WRKBROL = R_ZERO
+     SALBROL = R_ZERO
+     CSALROL = R_ZERO
+
+     FSGROT = R_ZERO
+     FSDROT = R_ZERO
+     FSFROT = R_ZERO
+     FSVROT = R_ZERO
+     FSIROT = R_ZERO
+     FDLROT = R_ZERO
+     FLGROT = R_ZERO
+     FDLCROT = R_ZERO
+     CSBROT = R_ZERO
+     CLBROT = R_ZERO
+     PARROT = R_ZERO
+     CSDROT = R_ZERO
+     CSFROT = R_ZERO
+     FSDBROT = R_ZERO
+     FSFBROT = R_ZERO
+     CSDBROT = R_ZERO
+     CSFBROT = R_ZERO
+     FSSBROT = R_ZERO
+     FSSCBROT = R_ZERO
+     GTROT = R_ZERO
+     FAREBROT = R_ZERO
+
+     COLNUM_SW = R_ZERO
+     COLNUM_LW = R_ZERO
+     
+     ISEEDROW = I_ZERO
+     
+     !==========================================================================
+     ! Zero 1D arrays
+     
+     FSGROL = R_ZERO
+     FSDROL = R_ZERO
+     FSFROL = R_ZERO
+     FSVROL = R_ZERO
+     FSIROL = R_ZERO
+     FDLROL = R_ZERO
+     FLGROL = R_ZERO
+     FDLCROL = R_ZERO
+     CSBROL = R_ZERO
+     CLBROL = R_ZERO
+     FSRROL = R_ZERO
+     FSRCROL = R_ZERO
+     OLRROL = R_ZERO
+     OLRCROL = R_ZERO
+     PARROL = R_ZERO
+     CSDROL = R_ZERO
+     CSFROL = R_ZERO
+     FSLOROL = R_ZERO
+     FSAMROL = R_ZERO
+     FLAMROL = R_ZERO
+     FSOROL = R_ZERO
+     EXB1ROL = R_ZERO
+     EXB2ROL = R_ZERO
+     EXB3ROL = R_ZERO
+     EXB4ROL = R_ZERO
+     EXB5ROL = R_ZERO
+     EXBTROL = R_ZERO
+     ODB1ROL = R_ZERO
+     ODB2ROL = R_ZERO
+     ODB3ROL = R_ZERO
+     ODB4ROL = R_ZERO
+     ODB5ROL = R_ZERO
+     ODBTROL = R_ZERO
+     OFB1ROL = R_ZERO
+     OFB2ROL = R_ZERO
+     OFB3ROL = R_ZERO
+     OFB4ROL = R_ZERO
+     OFB5ROL = R_ZERO
+     OFBTROL = R_ZERO
+     ABB1ROL = R_ZERO
+     ABB2ROL = R_ZERO
+     ABB3ROL = R_ZERO
+     ABB4ROL = R_ZERO
+     ABB5ROL = R_ZERO
+     ABBTROL = R_ZERO
+     EXS1ROL = R_ZERO
+     EXS2ROL = R_ZERO
+     EXS3ROL = R_ZERO
+     EXS4ROL = R_ZERO
+     EXS5ROL = R_ZERO
+     EXSTROL = R_ZERO
+     ODS1ROL = R_ZERO
+     ODS2ROL = R_ZERO
+     ODS3ROL = R_ZERO
+     ODS4ROL = R_ZERO
+     ODS5ROL = R_ZERO
+     ODSTROL = R_ZERO
+     OFS1ROL = R_ZERO
+     OFS2ROL = R_ZERO
+     OFS3ROL = R_ZERO
+     OFS4ROL = R_ZERO
+     OFS5ROL = R_ZERO
+     OFSTROL = R_ZERO
+     ABS1ROL = R_ZERO
+     ABS2ROL = R_ZERO
+     ABS3ROL = R_ZERO
+     ABS4ROL = R_ZERO
+     ABS5ROL = R_ZERO
+     ABSTROL = R_ZERO
+     PRESSG = R_ZERO
+     GTROW = R_ZERO
+     OZTOP = R_ZERO
+     CSZROW = R_ZERO
+     VTAUROW = R_ZERO
+     TROPROW = R_ZERO
+     EMISROW = R_ZERO
+     CLDTROL = R_ZERO
+     RADJ = R_ZERO
+     
+     NCLDY = I_ZERO
         
   END SUBROUTINE zero_arrays
 

@@ -18,6 +18,8 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: MAXLEN_CHAR = 1024 !< Maximum size for string
   INTEGER, PARAMETER :: ALLOCATE_OK = 0    !< Value of status for a successful array allocation
   INTEGER, PARAMETER :: DEALLOCATE_OK = 0  !< Value of status for a successful array deallocation
+  INTEGER, PARAMETER :: I_ZERO = 0         !< Integer zero
+  INTEGER, PARAMETER :: R_ZERO = 0.0       !< Real zero
   
   !=============================================================================
   ! Exit codes  

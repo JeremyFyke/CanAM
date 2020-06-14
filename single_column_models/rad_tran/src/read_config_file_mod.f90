@@ -31,6 +31,8 @@ MODULE read_config_file_mod
       INTEGER :: ioverlap        !< Vertical overlap for clouds in radiation, CCCma max-ran=0, Geleyn max-ran=1, decorrelation lengths=2
       INTEGER :: ipph            !< Switch for horizontal variability of cloud condensate, homogeneous=0, inhomogeneous=1
       INTEGER :: ipph_re         !< Switch for homogeneous effective cloud particle size (0) or inhomogeneous (1)
+      INTEGER :: input_type      !< Type of input, RFMIP=1
+      INTEGER :: output_type     !< Type of input, RFMIP=1
       
       ! These are configuration parameters that are derived from those read in
       INTEGER :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=0) or PAM (ipam=1)
@@ -82,7 +84,9 @@ CONTAINS
     INTEGER :: ioverlap        !< Vertical overlap for clouds in radiation, CCCma max-ran=0, Geleyn max-ran=1, decorrelation lengths=2
     INTEGER :: ipph            !< Switch for horizontal variability of cloud condensate, homogeneous=0, inhomogeneous=1
     INTEGER :: ipph_re         !< Switch for homogeneous effective cloud particle size (0) or inhomogeneous (1)
-    
+    INTEGER :: input_type      !< Type of input, RFMIP=1
+    INTEGER :: output_type     !< Type of input, RFMIP=1
+
     ! These are configuration parameters that are derived from those read in
     INTEGER :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=0) or PAM (ipam=1)
 
@@ -101,9 +105,11 @@ CONTAINS
                              il2,             &
                              ilg,             &
                              ilev,            &
+                             lev,             &
                              nxloc,           &
                              im,              &
                              ivers,           &
+                             mcica,           &
                              iradforce,       &
                              irad_flux_profs, &
                              iactive_rt,      &
@@ -112,7 +118,9 @@ CONTAINS
                              idist,           &
                              ioverlap,        &
                              ipph,            &
-                             ipph_re
+                             ipph_re,         &
+                             input_type,      &
+                             output_type
                              
     ! Read in the configuration file namelist.
     
@@ -154,17 +162,24 @@ CONTAINS
     cfg_settings%ioverlap        = ioverlap
     cfg_settings%ipph            = ipph
     cfg_settings%ipph_re         = ipph_re
+    cfg_settings%input_type      = input_type
+    cfg_settings%output_type     = output_type
     
-    ! Based on the value of ipam set idimr
+    ! Based on the value of ipam set idimr (follow approach in p_sizes)
     IF (ipam == 0) THEN ! Bulk
       cfg_settings%idimr = 9
     ELSE ! PAM
       cfg_settings%idimr = 17
     END IF ! ipam
     
+    ! Should call a routine here to check that the configuration parameters
+    ! are consistent and make sense.
+    
+    
     RETURN
     
   END SUBROUTINE read_config_file
+  
   
 END MODULE read_config_file_mod
 

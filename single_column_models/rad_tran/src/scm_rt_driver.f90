@@ -28,7 +28,7 @@ PROGRAM SCM_RT_DRIVER
   
   USE arrays_mod
   
-  USE read_input_mod, only : read_rfmip_input
+  USE read_input_mod, only : read_input_data
   
   USE write_output_mod, only : write_rfmip_output
   
@@ -50,8 +50,6 @@ PROGRAM SCM_RT_DRIVER
   LOGICAL :: &
   allocate_arrays ! Indicate if arrays should allocated (true) or deallocated (false)
   
-!    INTEGER, INTENT(OUT) :: COLNUM_SW !< Sequence of columns sampled for solar calculations [1] ! Not config
-!    INTEGER, INTENT(OUT) :: COLNUM_LW !< Sequence of columns sampled for thermal calculations [1] ! Not config
 !    INTEGER, INTENT(OUT) :: LCSW      !< Perform solar calculation, no=0, yes=1 [1] ! set in driver
 !    INTEGER, INTENT(OUT) :: LCLW      !< Perform thermal calculation, no=0, yes=1 [1] ! set in driver
 !    INTEGER, INTENT(OUT) :: JLAT      !< Point for printing diagnostic output [1]
@@ -59,6 +57,11 @@ PROGRAM SCM_RT_DRIVER
 !    REAL, INTENT(OUT) :: SOLV !< Is there variability in the incident solar radiation for each band [1]
 !    REAL, INTENT(OUT) :: CLDWATMIN !< Minimum amount for cloud water content [1]
   
+!===============================================================================
+! Read the command line arguments.
+!===============================================================================
+cfg_filename = "../cfg/rfmip.cfg" ! Temporary hard code for now.
+
 !===============================================================================
 ! Read the configuration file.
 !===============================================================================
@@ -79,7 +82,7 @@ PROGRAM SCM_RT_DRIVER
 ! Read in the input.
 !===============================================================================
 
-!  CALL read_rfmip_input_profiles()
+  CALL read_input_data(cfg_settings)
 
 !===============================================================================
 ! Set things up for the radiative transfer calculations.
@@ -95,12 +98,13 @@ PROGRAM SCM_RT_DRIVER
 ! Save the results to a file.
 !===============================================================================
 
-  CALL write_rfmip_output()
+  ! CALL write_rfmip_output()
 
 !===============================================================================
 ! Clean up things so the code exits in a nice clean state.
 !===============================================================================
-
+  allocate_arrays = .false.
+  
   CALL alloc_dealloc_arrays(allocate_arrays, & ! INPUT
                             cfg_settings     )
 

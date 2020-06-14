@@ -36,7 +36,6 @@ MODULE arrays_mod
   REAL, ALLOCATABLE, DIMENSION(:,:,:) :: EMISROT
   
 
-  
   ! REAL arrays of rank 2 used for RADDRIV call
   
   ! These are dimensioned (ILG,ILEV)

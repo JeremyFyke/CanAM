@@ -35,6 +35,8 @@ PROGRAM SCM_RT_DRIVER
   USE manipulate_arrays_mod, only : alloc_dealloc_arrays, &
                                     zero_arrays
   
+  USE initialization_rt_mod, only : init_rng
+  
   USE parameters_mod, only : MAXLEN_CHAR
   
   IMPLICIT NONE
@@ -85,14 +87,20 @@ cfg_filename = "../cfg/rfmip.cfg" ! Temporary hard code for now.
   CALL read_input_data(cfg_settings)
 
 !===============================================================================
-! Set things up for the radiative transfer calculations.
+! Set up for the radiative transfer calculations.
 !===============================================================================
 
-
-
+  CALL init_rng(cfg_settings)
+!  CALL init_common_blocks()
+  
+!  CALL subgrid_clouds(cfg_settings)
+!  CALL set_aerosols(cfg_settings)
+!  CALL set_gases(cfg_settings)
+  
 !===============================================================================
 ! Perform the radiative transfer calculations.
 !===============================================================================
+
 
 !===============================================================================
 ! Save the results to a file.

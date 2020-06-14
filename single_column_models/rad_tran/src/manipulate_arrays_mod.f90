@@ -293,6 +293,15 @@ CONTAINS
                ANU(d1,d2),&
                ETA(d1,d2),&
                WCDW(d1,d2),&
+               CLDROW(d1,d2),&
+               CLWROW(d1,d2),&
+               CICROW(d1,d2),&
+               CLDCDD(d1,d2),&
+               RADEQVW(d1,d2),&
+               RADEQVI(d1,d2),&
+               RLC_CF(d1,d2),&
+               RLC_CW(d1,d2),&
+               ANU(d1,d2),&
                STAT=status)
      ELSE ! Deallocate
       DEALLOCATE(HRSROW, &
@@ -329,6 +338,15 @@ CONTAINS
                  ANU,&
                  ETA,&
                  WCDW,&
+                 CLDROW,&
+                 CLWROW,&
+                 CICROW,&
+                 CLDCDD,&
+                 RADEQVW,&
+                 RADEQVI,&
+                 RLC_CF,&
+                 RLC_CW,&
+                 ANU,&
                  STAT=status)
     END IF ! allocate_arrays
     
@@ -721,6 +739,16 @@ CONTAINS
      ETA = R_ZERO
      WCDW = R_ZERO
     
+     CLDROW= R_ZERO
+     CLWROW = R_ZERO 
+     CICROW = R_ZERO
+     CLDCDD = R_ZERO
+     RADEQVW = R_ZERO
+     RADEQVI = R_ZERO
+     RLC_CF = R_ZERO
+     RLC_CW = R_ZERO
+     ANU = R_ZERO
+
      SHTJ = R_ZERO
      
      TFROW = R_ZERO

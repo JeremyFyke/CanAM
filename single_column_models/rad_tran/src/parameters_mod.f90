@@ -20,6 +20,7 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: DEALLOCATE_OK = 0  !< Value of status for a successful array deallocation
   INTEGER, PARAMETER :: I_ZERO = 0         !< Integer zero
   INTEGER, PARAMETER :: R_ZERO = 0.0       !< Real zero
+  INTEGER, PARAMETER :: MTOP = 1           !< Model top index
   
   !=============================================================================
   ! Exit codes  

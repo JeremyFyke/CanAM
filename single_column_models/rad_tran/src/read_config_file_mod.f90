@@ -145,7 +145,7 @@ CONTAINS
     cfg_settings%max_sam         = max_sam
     cfg_settings%iseedrow        = iseedrow
     cfg_settings%il1             = il1
-    cfg_settings%il2             = il1
+    cfg_settings%il2             = il2
     cfg_settings%ilg             = ilg
     cfg_settings%ilev            = ilev
     cfg_settings%lev             = lev

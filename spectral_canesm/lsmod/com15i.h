@@ -275,6 +275,10 @@ C
      2               XREF(NTRAC),XPOW(NTRAC),XMIN(NTRAC),
      3               TMIN(NTRAC),XSRC0(NTRAC),XSRCM(NTRAC),
      4               XSCL0(NTRAC),XSCLM(NTRAC)
+
+      INTEGER PHYS_PARM_IU
+      COMMON /PHYSPARMIU/PHYS_PARM_IU
+
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

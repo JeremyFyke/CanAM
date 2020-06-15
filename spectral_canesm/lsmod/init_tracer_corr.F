@@ -35,7 +35,8 @@ C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
 
       !--- Local
-      integer :: iu, newunit
+      integer :: PHYS_PARM_IU
+      COMMON PHYS_PARM_IU
       logical :: ok
       integer, parameter :: verbose=2
 
@@ -50,10 +51,9 @@ c-----------------------------------------------------------------------
 
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
-        iu=newunit(0)
-        open(iu,file='PHYS_PARM',form='formatted')
-        read(iu,nml=tracer_corr,END=100) ! use defaults if the tracer_corr namelist does not exist in PHYS_PARM
-        close(iu)
+        rewind(PHYS_PARM_IU)
+        read(PHYS_PARM_IU,nml=tracer_corr,END=100) ! use defaults if the tracer_corr namelist does not exist in PHYS_PARM
+!        close(iu)
  100    continue
         if (mynode.eq.0) then
           write(6,*)' '

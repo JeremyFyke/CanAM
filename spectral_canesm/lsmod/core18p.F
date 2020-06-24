@@ -327,7 +327,18 @@ C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
       REAL DEL(ILG,ILEV)
-      EQUIVALENCE (DEL(1,1),DSHJ(1))
+
+!     NCS adding the below to get around "equivalence"
+!     problem when using openmp (equivalence not allowed here)     
+C      EQUIVALENCE (DEL(1,1),DSHJ(1))
+      REAL tmp1d(ILGD*ILEV)
+      REAL tmps1d(ILG*ILEV)
+
+!      write(6,*) "ncs debug core18 337"
+!      call flush(6)
+      
+      tmp1d = DSHJ
+      DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
 C===========================================================================
 C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
 C     * CAN BE EITHER BE DELT OR DELT/2(LATTER FOR TIME=0 ONLY).
@@ -926,6 +937,20 @@ C
 
       DEALLOCATE(SC)
 
+!     NCS adding the below to get around "equivalence"
+!     problem when using openmp (equivalence not allowed here)
+
+      write(6,*) "ncs debug core18 943"
+      call flush(6)
+      
+      tmps1d = reshape(DEL, (/ILG*ILEV/))
+
+      DO i=1,ILD*ILEV
+          DSHJ(i) = tmps1d(i)
+      ENDDO
+      write(6,*) "ncs debug core18 950"
+      call flush(6)
+       
       RETURN
       END
 !> \file

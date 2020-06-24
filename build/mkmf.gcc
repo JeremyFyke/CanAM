@@ -1,4 +1,4 @@
 FC := mpifort
-FFLAGS := -g3 -fbacktrace -fPIC -fconvert=big-endian -D_IMPI_=4 -static-libgfortran
-LDFLAGS := -fopenmp -pthread -lmpich -lblas -llapack -static-libgfortran
+FFLAGS := -g3 -fbacktrace -fPIC -fconvert=big-endian -D_IMPI_=4 -static-libgfortran -cpp -w -std=legacy -fautomatic -finit-real=zero -mcmodel=medium
+LDFLAGS :=  -lmpich -lblas -llapack -static-libgfortran
 LD := mpifort

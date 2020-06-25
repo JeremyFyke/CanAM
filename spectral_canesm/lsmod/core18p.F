@@ -940,16 +940,11 @@ C
 !     NCS adding the below to get around "equivalence"
 !     problem when using openmp (equivalence not allowed here)
 
-      write(6,*) "ncs debug core18 943"
-      call flush(6)
-      
       tmps1d = reshape(DEL, (/ILG*ILEV/))
 
       DO i=1,ILD*ILEV
           DSHJ(i) = tmps1d(i)
       ENDDO
-      write(6,*) "ncs debug core18 950"
-      call flush(6)
        
       RETURN
       END

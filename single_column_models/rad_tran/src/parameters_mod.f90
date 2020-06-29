@@ -21,13 +21,16 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: I_ZERO = 0         !< Integer zero
   INTEGER, PARAMETER :: R_ZERO = 0.0       !< Real zero
   INTEGER, PARAMETER :: MTOP = 1           !< Model top index
+
+  REAL, PARAMETER :: P_THRESH = 0.99 !< Pressure which defines LEV1 [hPa]
+  REAL, PARAMETER :: CLDWATMIN = R_ZERO !< Minimum cloud condensate threshold to define a cloud being present
   
   !=============================================================================
   ! Exit codes  
   INTEGER, PARAMETER :: EXIT_CODE_CONFIG = 10 !< Exit code for issue with reading configuration file
   INTEGER, PARAMETER :: EXIT_CODE_ALLOCATE = 11 !< Exit code for issue allocting array
   INTEGER, PARAMETER :: EXIT_CODE_DEALLOCATE = 12 !< Exit code for issue deallocting array
-  
+  INTEGER, PARAMETER :: EXIT_CODE_READ_INPUT = 13 !< Exit code for issue when reading the input(s)
   
 
 END MODULE parameters_mod

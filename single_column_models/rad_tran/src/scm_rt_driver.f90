@@ -35,10 +35,12 @@ PROGRAM SCM_RT_DRIVER
   USE manipulate_arrays_mod, only : alloc_dealloc_arrays, &
                                     zero_arrays
   
-  USE initialization_rt_mod, only : init_rng
+  USE initialization_rt_mod, only : init_rng, &
+                                    init_common_blocks
   
   USE parameters_mod, only : MAXLEN_CHAR
   
+  USE subgrid_clouds_mod, only : subgrid_clouds
   IMPLICIT NONE
 
 ! Local variables
@@ -56,8 +58,6 @@ PROGRAM SCM_RT_DRIVER
 !    INTEGER, INTENT(OUT) :: LCLW      !< Perform thermal calculation, no=0, yes=1 [1] ! set in driver
 !    INTEGER, INTENT(OUT) :: JLAT      !< Point for printing diagnostic output [1]
 !    INTEGER, INTENT(OUT) :: KOUNT     !< CanAM timestep count [1]
-!    REAL, INTENT(OUT) :: SOLV !< Is there variability in the incident solar radiation for each band [1]
-!    REAL, INTENT(OUT) :: CLDWATMIN !< Minimum amount for cloud water content [1]
   
 !===============================================================================
 ! Read the command line arguments.
@@ -91,11 +91,9 @@ cfg_filename = "../cfg/rfmip.cfg" ! Temporary hard code for now.
 !===============================================================================
 
   CALL init_rng(cfg_settings)
-!  CALL init_common_blocks()
+  CALL init_common_blocks(cfg_settings) ! Need to also send in pressures to set lev1
   
-!  CALL subgrid_clouds(cfg_settings)
-!  CALL set_aerosols(cfg_settings)
-!  CALL set_gases(cfg_settings)
+  CALL subgrid_clouds(cfg_settings)
   
 !===============================================================================
 ! Perform the radiative transfer calculations.

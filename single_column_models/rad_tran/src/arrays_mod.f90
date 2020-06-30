@@ -32,8 +32,8 @@ MODULE arrays_mod
   REAL, ALLOCATABLE, DIMENSION(:,:,:) :: SALBROT
   REAL, ALLOCATABLE, DIMENSION(:,:,:) :: CSALROT
 
-  ! These are dimensioned (ILG, IM, NBL)
-  REAL, ALLOCATABLE, DIMENSION(:,:,:) :: EMISROT
+  ! These are dimensioned (ILG, IM)
+  REAL, ALLOCATABLE, DIMENSION(:,:) :: EMISROT
   
 
   ! REAL arrays of rank 2 used for RADDRIV call
@@ -133,7 +133,7 @@ MODULE arrays_mod
   REAL, ALLOCATABLE, DIMENSION(:,:) :: FSSBROT
   REAL, ALLOCATABLE, DIMENSION(:,:) :: FSSCBROT
   REAL, ALLOCATABLE, DIMENSION(:,:) :: GTROT
-  REAL, ALLOCATABLE, DIMENSION(:,:) :: FAREBROT
+  REAL, ALLOCATABLE, DIMENSION(:,:) :: FAREROT
   
   ! These are dimensioned (ILG,MAX_SAM).  Very important note:  They should be integer!!
   REAL, ALLOCATABLE, DIMENSION(:,:) :: COLNUM_SW
@@ -219,6 +219,7 @@ MODULE arrays_mod
   REAL, ALLOCATABLE, DIMENSION(:) :: EMISROW
   REAL, ALLOCATABLE, DIMENSION(:) :: CLDTROL
   REAL, ALLOCATABLE, DIMENSION(:) :: RADJ
+  REAL, ALLOCATABLE, DIMENSION(:) :: TSI !< Total solar irradiance
   
   ! INTEGER of rank 2
   ! These are sized (ILG,4)

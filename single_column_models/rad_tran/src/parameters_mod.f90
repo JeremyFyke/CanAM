@@ -20,17 +20,21 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: DEALLOCATE_OK = 0  !< Value of status for a successful array deallocation
   INTEGER, PARAMETER :: I_ZERO = 0         !< Integer zero
   INTEGER, PARAMETER :: R_ZERO = 0.0       !< Real zero
+  INTEGER, PARAMETER :: R_ONE = 1.0       !< Real one
   INTEGER, PARAMETER :: MTOP = 1           !< Model top index
 
   REAL, PARAMETER :: P_THRESH = 0.99 !< Pressure which defines LEV1 [hPa]
   REAL, PARAMETER :: CLDWATMIN = R_ZERO !< Minimum cloud condensate threshold to define a cloud being present
+  REAL, PARAMETER :: PI = 3.14159265359 !< Approximate value of pi
+  REAL, PARAMETER :: DEG2RAD = PI/180.0 !< Convert angle in degrees to radians
   
   !=============================================================================
   ! Exit codes  
   INTEGER, PARAMETER :: EXIT_CODE_CONFIG = 10 !< Exit code for issue with reading configuration file
-  INTEGER, PARAMETER :: EXIT_CODE_ALLOCATE = 11 !< Exit code for issue allocting array
-  INTEGER, PARAMETER :: EXIT_CODE_DEALLOCATE = 12 !< Exit code for issue deallocting array
-  INTEGER, PARAMETER :: EXIT_CODE_READ_INPUT = 13 !< Exit code for issue when reading the input(s)
+  INTEGER, PARAMETER :: EXIT_CODE_RUNINFO = 11 !< Exit code for issue with reading run information file
+  INTEGER, PARAMETER :: EXIT_CODE_ALLOCATE = 12 !< Exit code for issue allocting array
+  INTEGER, PARAMETER :: EXIT_CODE_DEALLOCATE = 13 !< Exit code for issue deallocting array
+  INTEGER, PARAMETER :: EXIT_CODE_READ_INPUT = 14 !< Exit code for issue when reading the input(s)
   
 
 END MODULE parameters_mod

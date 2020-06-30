@@ -139,6 +139,7 @@ CONTAINS
                EMISROW(d1),&
                CLDTROL(d1),&
                RADJ(d1), &
+               TSI(d1), &
                NCLDY(d1), &
                STAT=status)
    ELSE
@@ -220,6 +221,7 @@ CONTAINS
                 EMISROW,&
                 CLDTROL,&
                 RADJ, &
+                TSI, &
                 NCLDY, &
                 STAT=status)
     END IF ! allocate_arrays
@@ -464,7 +466,7 @@ CONTAINS
                FSSBROT(d1,d2),&
                FSSCBROT(d1,d2),&
                GTROT(d1,d2),&
-               FAREBROT(d1,d2),&
+               FAREROT(d1,d2),&
                STAT=status)
     ELSE ! Deallocate
       DEALLOCATE(FSGROT, &
@@ -487,7 +489,7 @@ CONTAINS
                  FSSBROT,&
                  FSSCBROT,&
                  GTROT,&
-                 FAREBROT,&      
+                 FAREROT,&      
                  STAT=status)
     END IF ! allocate_arrays 
     CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
@@ -649,14 +651,13 @@ CONTAINS
    CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
                                    status)
 
-    ! Handle arrays with size (ILG,IM,NBL)
+    ! Handle arrays with size (ILG,IM)
     
     d1 = cfg%ilg
     d2 = cfg%im
-    d3 = nbl
     
     IF (allocate_arrays) THEN
-      ALLOCATE(EMISROT(d1,d2,d3), &
+      ALLOCATE(EMISROT(d1,d2), &
                STAT=status)
    ELSE
      DEALLOCATE(EMISROT, &
@@ -790,7 +791,7 @@ CONTAINS
      FSSBROT = R_ZERO
      FSSCBROT = R_ZERO
      GTROT = R_ZERO
-     FAREBROT = R_ZERO
+     FAREROT = R_ZERO
 
      COLNUM_SW = R_ZERO
      COLNUM_LW = R_ZERO
@@ -878,7 +879,7 @@ CONTAINS
      EMISROW = R_ZERO
      CLDTROL = R_ZERO
      RADJ = R_ZERO
-     
+     TSI = R_ZERO
      NCLDY = I_ZERO
 
   END SUBROUTINE zero_arrays

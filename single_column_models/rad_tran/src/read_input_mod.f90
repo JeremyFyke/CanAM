@@ -8,29 +8,39 @@
 MODULE read_input_mod
 
   PRIVATE :: read_rfmip_input
+  PRIVATE :: read_rfmip_ghg
+  PRIVATE :: prep_rfmip_data
   PUBLIC  :: rfmip_number_expt
   PUBLIC  :: rfmip_number_site
   
 CONTAINS
   
   
-  SUBROUTINE read_input_data(cfg)
+  SUBROUTINE read_input_data(infilename, & ! INPUT
+                             cfg         )
+    
+    USE parameters_mod, only : MAXLEN_CHAR
     
     USE read_config_file_mod, only : cfg_values
     
     IMPLICIT NONE
     
     ! INPUT
-    type(cfg_values), INTENT(IN) :: cfg
+    type(cfg_values), INTENT(IN) :: cfg !< Configuration
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: infilename !< Input filename
     
     IF (cfg%input_type == 1) THEN ! RFMIP type input
-      CALL read_rfmip_input(cfg)
+      ! Read in the data from the netCDF file
+      CALL read_rfmip_input(infilename, & ! INPUT
+                            cfg         )
+      ! As needed adjust and derive fields from that read in.
+      CALL prep_rfmip_data(cfg) ! INPUT
     ENDIF ! input_type
     
   END SUBROUTINE read_input_data
 
-  
-  SUBROUTINE read_rfmip_input(cfg)
+  SUBROUTINE read_rfmip_input(infilename, &
+                              cfg)
     
     ! Read in the data for the CMIP6/RFMIP profiles
     ! The data contains a number of sites and a number of experiments for each
@@ -38,6 +48,10 @@ CONTAINS
     ! single column number dimension and manipulated as needed for the output.
     
     USE arrays_mod
+    USE parameters_mod, only : MAXLEN_CHAR, &
+                               EXIT_CODE_READ_INPUT, &
+                               DEG2RAD
+                               
     USE read_config_file_mod, only : cfg_values
     USE netcdf
     
@@ -46,36 +60,434 @@ CONTAINS
     ! INPUT
     type(cfg_values), INTENT(IN) :: cfg
 
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: infilename
+    
     ! LOCAL
     INTEGER :: ilg     ! Number of profiles
-    INTEGER :: ilev    ! Number of vertical layers
-    INTEGER :: lev     ! Number of vertical layer interfaces
-    INTEGER :: n_sites ! Number of sites
+    INTEGER :: n_lay   ! Number of vertical layers
+    INTEGER :: n_lev   ! Number of vertical layer interfaces
+    INTEGER :: n_site  ! Number of sites
     INTEGER :: n_expt  ! Number of experiments
     
     INTEGER :: i_site  ! Counter over site
     INTEGER :: i_expt  ! Counter over experiments
     INTEGER :: il      ! Counter over profiles
+    INTEGER :: i_lay   ! Counter over layers
+    INTEGER :: i_lev   ! Counter over levels
+    
+    INTEGER :: ncid ! NetCDF file ID
+    INTEGER :: varid ! NetCDF file ID
+    
+    REAL, ALLOCATABLE, DIMENSION(:) :: data_1d
+    REAL, ALLOCATABLE, DIMENSION(:,:) :: data_2d
+    REAL, ALLOCATABLE, DIMENSION(:,:,:) :: data_3d
+    
+    CHARACTER(LEN=MAXLEN_CHAR) :: varname
     
     ! Open the input file.
+    
+    CALL CHECK(nf90_open(TRIM(infilename), nf90_nowrite, ncid))
     
     ! First read in the dimensions, checking that they match those set in the 
     ! configuration file.  If not exit the program.
     
+    CALL CHECK(nf90_inq_dimid(ncid,"expt",  varid))
+    CALL CHECK(nf90_inquire_dimension(ncid, varid, len = n_expt))
+    
+    CALL CHECK(nf90_inq_dimid(ncid,"site",  varid))
+    CALL CHECK(nf90_inquire_dimension(ncid, varid, len = n_site))
+    
+    CALL CHECK(nf90_inq_dimid(ncid,"level",  varid))
+    CALL CHECK(nf90_inquire_dimension(ncid, varid, len = n_lev))
+    
+    CALL CHECK(nf90_inq_dimid(ncid,"layer",  varid))
+    CALL CHECK(nf90_inquire_dimension(ncid, varid, len = n_lay))
+    
+    IF (n_expt*n_site /= cfg%ilg) THEN ! Inconsistent number of columns between config and data
+      WRITE(*,*) 'Number of sites, number experiments, number columns in data ',n_site,n_expt,n_expt*n_site
+      WRITE(*,*) 'Number columns in configuration ', cfg%ilg
+      WRITE(*,*) 'Exiting the program.'
+      STOP EXIT_CODE_READ_INPUT
+    END IF
+    
+    IF (n_lay /= cfg%ilev) THEN ! Inconsistent number of layers between config and data
+      WRITE(*,*) 'Number of layers in data ',n_lay
+      WRITE(*,*) 'Number layers in configuration ', cfg%ilev
+      WRITE(*,*) 'Exiting the program.'
+      STOP EXIT_CODE_READ_INPUT
+    END IF
+
+    IF (n_lev /= cfg%lev) THEN ! Inconsistent number of levels (layer interfaces) between config and data
+      WRITE(*,*) 'Number of levels in data ',n_lev
+      WRITE(*,*) 'Number levels in configuration ', cfg%lev
+      WRITE(*,*) 'Exiting the program.'
+      STOP EXIT_CODE_READ_INPUT
+    END IF
+    
     ! Now read in the data.
     
-    ! First get the 1D data for the experiments (same for all sites)
-    ! Put it into the appropriate array for the RT experiment
+    ! The input data will be read in by looping over each site and setting up the 
+    ! experiments, then move onto the next one, and so on for all sites and experiments.
     
-    ! Now get the profile data (different for each site and potentially experiment)
-    ! Put it into the appropriate array for the RT experiment
+    ! When writing the results the columns will be "unraveled".
+        
+    ! Read in the single level data for sites.
+    ALLOCATE(data_1d(n_site))
     
+    ! Surface albedo.  It is spectrally constant for RFMIP.
+    
+    CALL CHECK(nf90_inq_varid(ncid, "surface_albedo",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_1d))
+        
+    il = 1
+    DO i_site = 1, n_site
+      DO i_expt = 1, n_expt
+        SALBROL(il,:)   = data_1d(i_site)
+        CSALROL(il,:)   = data_1d(i_site)
+        SALBROT(il,:,:) = data_1d(i_site)
+        CSALROT(il,:,:) = data_1d(i_site)
+        il = il + 1
+      END DO ! i_expt
+    END DO ! i_site
+  
+    ! Surface emissivity.  It is spectrally constant for RFMIP.
+    
+    CALL CHECK(nf90_inq_varid(ncid, "surface_emissivity",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_1d))
+        
+    il = 1
+    DO i_site = 1, n_site
+      DO i_expt = 1, n_expt
+        EMISROW(il)   = data_1d(i_site)
+        EMISROT(il,:) = data_1d(i_site)
+        il = il + 1
+      END DO ! i_expt
+    END DO ! i_site
+        
+    ! Cosine of solar zenith angle.
+    
+    CALL CHECK(nf90_inq_varid(ncid, "solar_zenith_angle",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_1d))
+    ! Compute the cosine of the solar zenith angle
+    data_1d = COS(DEG2RAD*data_1d)
+    
+    il = 1
+    DO i_site = 1, n_site
+      DO i_expt = 1, n_expt
+        CSZROW(ilg)   = data_1d(i_site)
+        il = il + 1
+      END DO ! i_expt
+    END DO ! i_site
+
+    ! Total solar irradiance
+    
+    CALL CHECK(nf90_inq_varid(ncid, "total_solar_irradiance",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_1d))
+    
+    il = 1
+    DO i_site = 1, n_site
+      DO i_expt = 1, n_expt
+        TSI(ilg)   = data_1d(i_site)
+        il = il + 1
+      END DO ! i_expt
+    END DO ! i_site
+    
+    ! Deallocate the 1D array used to read in the single level site data
+    DEALLOCATE(data_1d)
+    
+    ! Now the 1D data that is defined at a single level for each experiment.
+    ! This is mostly global mean GHGs.
+    
+    ! CO2
+    varname="carbon_dioxide_GM"
+    CALL read_rfmip_ghg(CO2ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+                            
+    ! CH4
+    varname="methane_GM"
+    CALL read_rfmip_ghg(CH4ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+
+    ! N2O
+    varname="nitrous_oxide_GM"
+    CALL read_rfmip_ghg(N2OROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    
+    ! CFC11 (This is "effective" CFC11 in the CanAM so it will also the that here.)
+    varname="cfc11eq_GM"
+    CALL read_rfmip_ghg(F11ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+
+    ! CFC12
+    varname="cfc12_GM"
+    CALL read_rfmip_ghg(F12ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    
+    ! CFC113
+    varname="cfc113_GM"
+    CALL read_rfmip_ghg(F113ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+
+    ! CFC114
+    varname="cfc114_GM"
+    CALL read_rfmip_ghg(F114ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    
+    ! Now read in the 2D data
+    
+    ! First data on levels
+    ALLOCATE(data_2d(n_lev,n_site))
+    
+    ! Pressure at levels and surface (taken to be the bottom most level)
+    CALL CHECK(nf90_inq_varid(ncid, "pres_level",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+
+    il = 1
+    DO i_site = 1, n_site
+      DO i_expt = 1, n_expt
+        PRESSG(il)   = data_2d(n_lev,i_site)
+        il = il + 1
+      END DO ! i_expt
+    END DO ! i_site
+    
+    ! The radiative transfer model takes in SHTJ as the pressure/surface pressure
+    ! and uses it to compute the pressure at the levels in the code.  Do the
+    ! scaling here.
+    DO i_lev = 1, n_lev
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          SHTJ(il,i_lev)   = data_2d(i_lev,i_site)/PRESSG(il)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lev
+        
+    DEALLOCATE(data_2d)
+    
+    ! Now data on layers
+    ALLOCATE(data_2d(n_lay,n_site))
+    
+    ! Pressure on model layers
+    CALL CHECK(nf90_inq_varid(ncid, "pres_layer",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+
+    ! The radiative transfer model takes in SHTJ as the pressure/surface pressure
+    ! and uses it to compute the pressure at the levels in the code.  Do the
+    ! scaling here.
+    DO i_lay = 1, n_lay
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          SHTJ(il,i_lay)   = data_2d(i_lay,i_site)/PRESSG(il)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lay
+
+    DEALLOCATE(data_2d)
+    
+    ! Surface skin temperature
+    ALLOCATE(data_2d(n_site,n_expt))
+    
+    CALL CHECK(nf90_inq_varid(ncid, "surface_temperature",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+
+    il = 1
+    DO i_site = 1, n_site
+      DO i_expt = 1, n_expt
+        GTROW(il)   = data_2d(i_site,i_expt)
+        GTROT(il,:) = data_2d(i_site,i_expt)
+        il = il + 1
+      END DO ! i_expt
+    END DO ! i_site
+
+    DEALLOCATE(data_2d)
+    
+    ! Now the 3D data 
+    
+    ! First the temperature on each level
+    
+    ALLOCATE(data_3d(n_lev,n_site,n_expt))
+    
+    CALL CHECK(nf90_inq_varid(ncid, "temp_level",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_3d))
+
+    DO i_lev = 1, n_lev
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          TFROW(il,i_lev)   = data_3d(i_lev,i_site,i_expt)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lev
+    
+    DEALLOCATE(data_3d)
+    
+    ! Note some 3D fields on layers
+    ALLOCATE(data_3d(n_lay,n_site,n_expt))
+    
+    CALL CHECK(nf90_inq_varid(ncid, "temp_layer",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_3d))
+
+    ! Note that the temperature on levels is passed into raddriv using the variable
+    ! UNOTND due to variable reuse.  This really needs to be fixed...
+    DO i_lay = 1, n_lay
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          UNOTND(il,i_lay)   = data_3d(i_lay,i_site,i_expt)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lay
+
+    ! Ozone
+    CALL CHECK(nf90_inq_varid(ncid, "ozone",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_3d))
+
+    DO i_lay = 1, n_lay
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          OZPHS(il,i_lay)   = data_3d(i_lay,i_site,i_expt)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lay
+
+    ! Water vapour
+    CALL CHECK(nf90_inq_varid(ncid, "water_vapor",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_3d))
+
+    DO i_lay = 1, n_lay
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          QC(il,i_lay)   = data_3d(i_lay,i_site,i_expt)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lay
+    
+    DEALLOCATE(data_3d)
     
     ! Close the input file
+    CALL CHECK(nf90_close(ncid))
     
     RETURN
     
   END SUBROUTINE read_rfmip_input
+  
+  SUBROUTINE prep_rfmip_data(cfg) ! INPUT
+    
+    ! Prepare the various inputs needed for the radiative transfer.
+    ! This will either manipulation of data read in or derivation of variables.
+    ! If the variable is not set in the configuration, read in or set here then
+    ! it has been zeroed in zero_arrays.
+    
+    USE arrays_mod
+    USE parameters_mod, only : R_ONE
+                               
+    USE read_config_file_mod, only : cfg_values
+    
+    IMPLICIT NONE
+    
+    ! INPUT
+    type(cfg_values), INTENT(IN) :: cfg
+    
+    ! LOCAL    
+    INTEGER :: il      ! Counter over profiles
+    INTEGER :: i_lay   ! Counter over layers
+    INTEGER :: i_lev   ! Counter over levels
+
+    ! Compute the layer thickness in sigma level
+    DO i_lay = 1, cfg%ilev
+      DO il = 1, cfg%ilg
+        DSHJ(il,i_lay) = SHTJ(il,i_lay+1)-SHTJ(il,i_lay)
+      END DO ! il
+    END DO  ! i_lay
+    
+    ! Adjust the units of the water vapour
+    
+    ! Set the fractional area within the grid to 1.0
+    ! Set the number of subgrid tiles to 1
+    FAREROT(:,:) = R_ONE
+    
+    RETURN
+  END SUBROUTINE prep_rfmip_data
+  
+  SUBROUTINE read_rfmip_ghg(ghg_data, & ! OUTPUT
+                            varname,  & ! INPUT
+                            ncid,     &
+                            ilg,      &
+                            n_lay,    &
+                            n_site,   &
+                            n_expt    )
+                            
+    ! Read in the GHG data for the CMIP6/RFMIP profiles
+    ! The data contains a number of sites and a number of experiments for each
+    ! site.  The profiles for experiments and sites will be "unfolded" into the
+    ! single column number dimension and manipulated as needed for the output.
+    
+    USE parameters_mod, only : MAXLEN_CHAR
+    USE netcdf
+    
+    IMPLICIT NONE
+    
+    ! OUTPUT
+    REAL, DIMENSION(ilg,n_lay), INTENT(OUT) :: ghg_data !< Array with all of the GHG profiles for all experiments and sites
+    
+    ! INPUT
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: varname !< Name of GHG variable to extract from input
+    
+    INTEGER, INTENT(IN) :: ncid   !< ID for the netcdf file with the GHGs
+    INTEGER, INTENT(IN) :: n_lay  !< Number of layers in the GHG profile
+    INTEGER, INTENT(IN) :: n_expt !< Number of experiments
+    INTEGER, INTENT(IN) :: n_site !< Number of sites
+    INTEGER, INTENT(IN) :: ilg    !< Number of columns (number of sites time number of experiments)
+    
+    ! LOCAL    
+    INTEGER :: i_site  ! Counter over site
+    INTEGER :: i_expt  ! Counter over experiments
+    INTEGER :: il      ! Counter over profiles
+    INTEGER :: i_lay   ! Counter over layers
+    INTEGER :: varid ! NetCDF file ID
+
+    REAL, ALLOCATABLE, DIMENSION(:) :: data_1d
+    
+    ALLOCATE(data_1d(n_expt))
+    
+    CALL CHECK(nf90_inq_varid(ncid, TRIM(varname),  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_1d))
+    
+    DO i_lay = 1, n_lay
+      il = 1
+      DO i_site = 1, n_site
+        DO i_expt = 1, n_expt
+          ghg_data(ilg,i_lay)   = data_1d(i_expt)
+          il = il + 1
+        END DO ! i_expt
+      END DO ! i_site
+    END DO ! i_lay
+
+    DEALLOCATE(data_1d)
+    
+    RETURN
+  END SUBROUTINE read_rfmip_ghg
+  
+  
+  SUBROUTINE check(status)
+
+    USE netcdf
+
+    IMPLICIT NONE
+
+    INTEGER, INTENT (in) :: status
+
+    IF(status /= nf90_noerr) THEN 
+       WRITE(6,'(A,I5)') 'netCDF library error code ',status
+       WRITE(6,*) TRIM(ADJUSTL(nf90_strerror(status)))
+       STOP 
+    END IF
+    
+    RETURN
+    
+  END SUBROUTINE check
   
 END MODULE read_input_mod
 

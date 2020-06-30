@@ -23,6 +23,8 @@ PROGRAM SCM_RT_DRIVER
 ! The output will be a netCDF file.
 !===============================================================================
   
+  USE read_runinfo_file_mod, only : read_runinfo_file
+  
   USE read_config_file_mod, only : cfg_values, &
                                    read_config_file
   
@@ -49,7 +51,10 @@ PROGRAM SCM_RT_DRIVER
   cfg_settings
 
   CHARACTER(LEN=MAXLEN_CHAR) :: &
-  cfg_filename
+  runinfo_filename,             &
+  cfg_filename,                 &
+  input_filename,               &
+  output_filename
   
   LOGICAL :: &
   allocate_arrays ! Indicate if arrays should allocated (true) or deallocated (false)
@@ -60,10 +65,15 @@ PROGRAM SCM_RT_DRIVER
 !    INTEGER, INTENT(OUT) :: KOUNT     !< CanAM timestep count [1]
   
 !===============================================================================
-! Read the command line arguments.
+! Read the file with the run information.
 !===============================================================================
-cfg_filename = "../cfg/rfmip.cfg" ! Temporary hard code for now.
-
+  runinfo_filename = "../cfg/rfmip.run_info"
+  
+  CALL read_runinfo_file(runinfo_filename, & ! INPUT
+                         cfg_filename,     & ! OUTPUT
+                         input_filename,   &
+                         output_filename   )
+  
 !===============================================================================
 ! Read the configuration file.
 !===============================================================================
@@ -84,7 +94,8 @@ cfg_filename = "../cfg/rfmip.cfg" ! Temporary hard code for now.
 ! Read in the input.
 !===============================================================================
 
-  CALL read_input_data(cfg_settings)
+  CALL read_input_data(input_filename, &
+                       cfg_settings    )
 
 !===============================================================================
 ! Set up for the radiative transfer calculations.

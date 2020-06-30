@@ -1,4 +1,4 @@
 FC := gfortran
-FFLAGS := -O2
-LDFLAGS := 
+FFLAGS := -O2 -I/HOME/jcl/opt_local/include -I/HOME/jcl/opt_local/include
+LDFLAGS := -Wl,-rpath=/HOME/jcl/opt_local/lib -L/HOME/jcl/opt_local/lib -lnetcdff
 LD := gfortran

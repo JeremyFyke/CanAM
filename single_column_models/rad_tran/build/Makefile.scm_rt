@@ -56,11 +56,13 @@ radcons4.o: ../../../physics/atmosphere/radiation/rad/radcons4.f phys_parm_defs.
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/radiation/rad/radcons4.f
 read_config_file_mod.o: ../src/read_config_file_mod.f90 parameters_mod.o
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/read_config_file_mod.f90
-read_input_mod.o: ../src/read_input_mod.f90 read_config_file_mod.o arrays_mod.o
+read_input_mod.o: ../src/read_input_mod.f90 parameters_mod.o read_config_file_mod.o arrays_mod.o
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/read_input_mod.f90
+read_runinfo_file_mod.o: ../src/read_runinfo_file_mod.f90 parameters_mod.o
+	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/read_runinfo_file_mod.f90
 root_limit.o: ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f
-scm_rt_driver.o: ../src/scm_rt_driver.f90 read_config_file_mod.o arrays_mod.o read_input_mod.o write_output_mod.o manipulate_arrays_mod.o initialization_rt_mod.o parameters_mod.o subgrid_clouds_mod.o
+scm_rt_driver.o: ../src/scm_rt_driver.f90 read_runinfo_file_mod.o read_config_file_mod.o arrays_mod.o read_input_mod.o write_output_mod.o manipulate_arrays_mod.o initialization_rt_mod.o parameters_mod.o subgrid_clouds_mod.o
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/scm_rt_driver.f90
 set_mmr.o: ../../../physics/atmosphere/radiation/rad/set_mmr.f
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/radiation/rad/set_mmr.f
@@ -72,73 +74,75 @@ write_output_mod.o: ../src/write_output_mod.f90 arrays_mod.o
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../src/write_output_mod.f90
 xcw2_data.o: ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f
 	$(FC) $(FPPFLAGS) $(FFLAGS) $(OTHERFLAGS) $(OTHER_FFLAGS) -c	../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f
-./read_config_file_mod.f90: ../src/read_config_file_mod.f90
-	cp ../src/read_config_file_mod.f90 .
-./beta_ftn.f: ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f .
-./ckdlw4.f: ../../../physics/atmosphere/radiation/rad/ckdlw4.f
-	cp ../../../physics/atmosphere/radiation/rad/ckdlw4.f .
-./set_mmr.f: ../../../physics/atmosphere/radiation/rad/set_mmr.f
-	cp ../../../physics/atmosphere/radiation/rad/set_mmr.f .
-./cld_generator3.f: ../../../physics/atmosphere/phys/cld_generator3.f
-	cp ../../../physics/atmosphere/phys/cld_generator3.f .
-./gammp.f: ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f .
-./radcons4.f: ../../../physics/atmosphere/radiation/rad/radcons4.f
-	cp ../../../physics/atmosphere/radiation/rad/radcons4.f .
-./root_limit.f: ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f .
-./isccp_sim_driver3.f: ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f .
-./gcf.f: ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f .
-./cld_gen_driver3.f: ../../../physics/atmosphere/phys/cld_gen_driver3.f
-	cp ../../../physics/atmosphere/phys/cld_gen_driver3.f .
-./subgrid_clouds_mod.f90: ../src/subgrid_clouds_mod.f90
-	cp ../src/subgrid_clouds_mod.f90 .
-./spwcon11.f: ../../../physics/atmosphere/phys/spwcon11.f
-	cp ../../../physics/atmosphere/phys/spwcon11.f .
-./phys_parm_defs.F: ../../../glue/phys_parm_defs.F
-	cp ../../../glue/phys_parm_defs.F .
-./betacf.f: ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f .
-./parameters_mod.f90: ../src/parameters_mod.f90
-	cp ../src/parameters_mod.f90 .
-./isccp_data.f: ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f .
-./arrays_mod.f90: ../src/arrays_mod.f90
-	cp ../src/arrays_mod.f90 .
-./scm_rt_driver.f90: ../src/scm_rt_driver.f90
-	cp ../src/scm_rt_driver.f90 .
+./ckdsw4.f: ../../../physics/atmosphere/radiation/rad/ckdsw4.f
+	cp ../../../physics/atmosphere/radiation/rad/ckdsw4.f .
 ./write_output_mod.f90: ../src/write_output_mod.f90
 	cp ../src/write_output_mod.f90 .
+./isccp_sim_driver3.f: ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f .
+./radcons4.f: ../../../physics/atmosphere/radiation/rad/radcons4.f
+	cp ../../../physics/atmosphere/radiation/rad/radcons4.f .
+./betacf.f: ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f .
+./arrays_mod.f90: ../src/arrays_mod.f90
+	cp ../src/arrays_mod.f90 .
+./phys_parm_defs.F: ../../../glue/phys_parm_defs.F
+	cp ../../../glue/phys_parm_defs.F .
+./read_runinfo_file_mod.f90: ../src/read_runinfo_file_mod.f90
+	cp ../src/read_runinfo_file_mod.f90 .
+./scm_rt_driver.f90: ../src/scm_rt_driver.f90
+	cp ../src/scm_rt_driver.f90 .
+./set_mmr.f: ../../../physics/atmosphere/radiation/rad/set_mmr.f
+	cp ../../../physics/atmosphere/radiation/rad/set_mmr.f .
+./gcf.f: ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f .
+./kissvec.f: ../../../physics/kissvec.f
+	cp ../../../physics/kissvec.f .
+./beta_ftn.f: ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f .
+./cld_particle_size_cld_gen2.f: ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f
+	cp ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f .
+./isccp_data.f: ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f .
+./subgrid_clouds_mod.f90: ../src/subgrid_clouds_mod.f90
+	cp ../src/subgrid_clouds_mod.f90 .
+./parameters_mod.f90: ../src/parameters_mod.f90
+	cp ../src/parameters_mod.f90 .
+./gammp.f: ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f .
+./ckdlw4.f: ../../../physics/atmosphere/radiation/rad/ckdlw4.f
+	cp ../../../physics/atmosphere/radiation/rad/ckdlw4.f .
+./read_config_file_mod.f90: ../src/read_config_file_mod.f90
+	cp ../src/read_config_file_mod.f90 .
+./manipulate_arrays_mod.f90: ../src/manipulate_arrays_mod.f90
+	cp ../src/manipulate_arrays_mod.f90 .
+./read_input_mod.f90: ../src/read_input_mod.f90
+	cp ../src/read_input_mod.f90 .
+./betai.f: ../../../physics/atmosphere/clouds/isccp_simulator/betai.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/betai.f .
+./datcldop3.f: ../../../physics/atmosphere/phys/datcldop3.f
+	cp ../../../physics/atmosphere/phys/datcldop3.f .
+./spwcon11.f: ../../../physics/atmosphere/phys/spwcon11.f
+	cp ../../../physics/atmosphere/phys/spwcon11.f .
+./gammln.f: ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f .
+./gser.f: ../../../physics/atmosphere/clouds/isccp_simulator/gser.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/gser.f .
+./cld_gen_driver3.f: ../../../physics/atmosphere/phys/cld_gen_driver3.f
+	cp ../../../physics/atmosphere/phys/cld_gen_driver3.f .
+./root_limit.f: ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f
+	cp ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f .
 ./initialization_rt_mod.f90: ../src/initialization_rt_mod.f90
 	cp ../src/initialization_rt_mod.f90 .
 ./isccp_sim.f: ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim.f
 	cp ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim.f .
-./manipulate_arrays_mod.f90: ../src/manipulate_arrays_mod.f90
-	cp ../src/manipulate_arrays_mod.f90 .
-./gammln.f: ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f .
-./betai.f: ../../../physics/atmosphere/clouds/isccp_simulator/betai.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/betai.f .
-./read_input_mod.f90: ../src/read_input_mod.f90
-	cp ../src/read_input_mod.f90 .
+./cld_generator3.f: ../../../physics/atmosphere/phys/cld_generator3.f
+	cp ../../../physics/atmosphere/phys/cld_generator3.f .
 ./xcw2_data.f: ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f
 	cp ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f .
-./kissvec.f: ../../../physics/kissvec.f
-	cp ../../../physics/kissvec.f .
-./datcldop3.f: ../../../physics/atmosphere/phys/datcldop3.f
-	cp ../../../physics/atmosphere/phys/datcldop3.f .
-./gser.f: ../../../physics/atmosphere/clouds/isccp_simulator/gser.f
-	cp ../../../physics/atmosphere/clouds/isccp_simulator/gser.f .
-./ckdsw4.f: ../../../physics/atmosphere/radiation/rad/ckdsw4.f
-	cp ../../../physics/atmosphere/radiation/rad/ckdsw4.f .
-./cld_particle_size_cld_gen2.f: ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f
-	cp ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f .
-SRC = ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f ../../../physics/atmosphere/phys/datcldop3.f ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f ../src/read_config_file_mod.f90 ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f ../src/subgrid_clouds_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim.f ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f ../../../physics/atmosphere/phys/cld_generator3.f ../src/initialization_rt_mod.f90 ../../../physics/atmosphere/radiation/rad/ckdsw4.f ../src/write_output_mod.f90 ../src/arrays_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f ../src/manipulate_arrays_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f ../../../physics/atmosphere/clouds/isccp_simulator/betai.f ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f ../../../glue/phys_parm_defs.F ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f ../../../physics/atmosphere/radiation/rad/ckdlw4.f ../../../physics/kissvec.f ../../../physics/atmosphere/radiation/rad/set_mmr.f ../src/parameters_mod.f90 ../../../physics/atmosphere/phys/cld_gen_driver3.f ../src/read_input_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/gser.f ../../../physics/atmosphere/phys/spwcon11.f ../../../physics/atmosphere/radiation/rad/radcons4.f ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f ../src/scm_rt_driver.f90
-OBJ = isccp_data.o datcldop3.o xcw2_data.o read_config_file_mod.o cld_particle_size_cld_gen2.o subgrid_clouds_mod.o isccp_sim.o gammp.o cld_generator3.o initialization_rt_mod.o ckdsw4.o write_output_mod.o arrays_mod.o betacf.o manipulate_arrays_mod.o isccp_sim_driver3.o betai.o beta_ftn.o phys_parm_defs.o root_limit.o ckdlw4.o kissvec.o set_mmr.o parameters_mod.o cld_gen_driver3.o read_input_mod.o gser.o spwcon11.o radcons4.o gammln.o gcf.o scm_rt_driver.o
-OFF = ../src/read_config_file_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f ../../../physics/atmosphere/radiation/rad/ckdlw4.f ../../../physics/atmosphere/radiation/rad/set_mmr.f ../../../physics/atmosphere/phys/cld_generator3.f ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f ../../../physics/atmosphere/radiation/rad/radcons4.f ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f ../../../physics/atmosphere/phys/cld_gen_driver3.f ../src/subgrid_clouds_mod.f90 ../../../physics/atmosphere/phys/spwcon11.f ../../../glue/phys_parm_defs.F ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f ../src/parameters_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f ../src/arrays_mod.f90 ../src/scm_rt_driver.f90 ../src/write_output_mod.f90 ../src/initialization_rt_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim.f ../src/manipulate_arrays_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f ../../../physics/atmosphere/clouds/isccp_simulator/betai.f ../src/read_input_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f ../../../physics/kissvec.f ../../../physics/atmosphere/phys/datcldop3.f ../../../physics/atmosphere/clouds/isccp_simulator/gser.f ../../../physics/atmosphere/radiation/rad/ckdsw4.f ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f
+SRC = ../src/arrays_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f ../../../physics/atmosphere/phys/cld_generator3.f ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f ../../../physics/atmosphere/phys/spwcon11.f ../../../glue/phys_parm_defs.F ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f ../src/read_config_file_mod.f90 ../src/subgrid_clouds_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f ../../../physics/atmosphere/phys/cld_gen_driver3.f ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f ../../../physics/atmosphere/clouds/isccp_simulator/gser.f ../src/write_output_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f ../../../physics/atmosphere/radiation/rad/ckdlw4.f ../src/scm_rt_driver.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f ../../../physics/atmosphere/radiation/rad/set_mmr.f ../../../physics/atmosphere/radiation/rad/ckdsw4.f ../../../physics/atmosphere/radiation/rad/radcons4.f ../src/manipulate_arrays_mod.f90 ../src/initialization_rt_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/betai.f ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim.f ../../../physics/atmosphere/phys/datcldop3.f ../src/parameters_mod.f90 ../../../physics/kissvec.f ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f ../src/read_input_mod.f90 ../src/read_runinfo_file_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f
+OBJ = arrays_mod.o gcf.o cld_generator3.o gammln.o spwcon11.o phys_parm_defs.o xcw2_data.o read_config_file_mod.o subgrid_clouds_mod.o beta_ftn.o cld_gen_driver3.o cld_particle_size_cld_gen2.o gser.o write_output_mod.o root_limit.o ckdlw4.o scm_rt_driver.o isccp_data.o betacf.o set_mmr.o ckdsw4.o radcons4.o manipulate_arrays_mod.o initialization_rt_mod.o betai.o isccp_sim.o datcldop3.o parameters_mod.o kissvec.o gammp.o read_input_mod.o read_runinfo_file_mod.o isccp_sim_driver3.o
+OFF = ../../../physics/atmosphere/radiation/rad/ckdsw4.f ../src/write_output_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim_driver3.f ../../../physics/atmosphere/radiation/rad/radcons4.f ../../../physics/atmosphere/clouds/isccp_simulator/betacf.f ../src/arrays_mod.f90 ../../../glue/phys_parm_defs.F ../src/read_runinfo_file_mod.f90 ../src/scm_rt_driver.f90 ../../../physics/atmosphere/radiation/rad/set_mmr.f ../../../physics/atmosphere/clouds/isccp_simulator/gcf.f ../../../physics/kissvec.f ../../../physics/atmosphere/clouds/isccp_simulator/beta_ftn.f ../../../physics/atmosphere/phys/cld_particle_size_cld_gen2.f ../../../physics/atmosphere/clouds/isccp_simulator/isccp_data.f ../src/subgrid_clouds_mod.f90 ../src/parameters_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/gammp.f ../../../physics/atmosphere/radiation/rad/ckdlw4.f ../src/read_config_file_mod.f90 ../src/manipulate_arrays_mod.f90 ../src/read_input_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/betai.f ../../../physics/atmosphere/phys/datcldop3.f ../../../physics/atmosphere/phys/spwcon11.f ../../../physics/atmosphere/clouds/isccp_simulator/gammln.f ../../../physics/atmosphere/clouds/isccp_simulator/gser.f ../../../physics/atmosphere/phys/cld_gen_driver3.f ../../../physics/atmosphere/clouds/isccp_simulator/root_limit.f ../src/initialization_rt_mod.f90 ../../../physics/atmosphere/clouds/isccp_simulator/isccp_sim.f ../../../physics/atmosphere/phys/cld_generator3.f ../../../physics/atmosphere/clouds/isccp_simulator/xcw2_data.f
 clean: neat
 	-rm -f .scm_rt.cppdefs $(OBJ) scm_rt
 

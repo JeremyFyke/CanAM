@@ -7,9 +7,9 @@ EXEC := scm_rt
 .DEFAULT_GOAL := scm_rt
 ADD_AGCM_FLGS :=
 ADD_DIAG_FLGS :=
+FILES := $(shell cat path_names)
 
-
-scm_rt: 
+scm_rt: Makefile.scm_rt $(FILES)
 	    $(MKMF) -t $(MKMF_TEMPLATE) -p $(EXEC) -m Makefile.scm_rt path_names
 	    make -j$(JOBS) -f Makefile.scm_rt
 

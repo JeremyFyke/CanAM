@@ -3,6 +3,7 @@
 ../src/manipulate_arrays_mod.f90
 ../src/parameters_mod.f90
 ../src/read_config_file_mod.f90
+../src/read_runinfo_file_mod.f90
 ../src/read_input_mod.f90
 ../src/scm_rt_driver.f90
 ../src/subgrid_clouds_mod.f90

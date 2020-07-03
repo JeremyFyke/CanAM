@@ -190,7 +190,7 @@ C     * THE SPECTRAL INITIALIZATION PROGRAM WITH KSTART=0.
 C     * MOISTURE LEVELS (LEVS) IS SET AT INITIAL START-UP ONLY.
 C     * THE FIRST STEP MUST BE A FORWARD TIMESTEP.
 
-      IF (KSTART.LE.0)                             THEN
+      IF (KSTART.LT.0)                             THEN
 
           IF(2*NILEV+5.GT.MX)  CALL               XIT('INGCM12',-4)
 C

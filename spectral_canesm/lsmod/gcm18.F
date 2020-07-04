@@ -2995,7 +2995,7 @@ C     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
      1              FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
       IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
      1     CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-     
+
       ENDIF    ! KSTART .LE. 0
 C---------------------------------------------------------------------
 #if defined timers
@@ -3127,7 +3127,7 @@ C
       IF(LNDCVRMOD.EQ.12345)THEN
         LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
       ENDIF
- 
+
       IF (IDD*100+IHH.EQ.100)THEN
 C
 C     * OPEN NEW FILES AT THE BEGINNING OF EACH MONTH
@@ -5929,7 +5929,7 @@ C
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -22,7 +22,7 @@ C     *              SPECTRAL FIELDS FROM NUSP.
      9             FLKUPAK,FLKRPAK,GICNPAK,FLNDPAK,
      A             LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
      B             LON1,NLAT,IDAY,GLL)
-C     
+C
       CALL GETNAE (NUCH,ESCVPAK,EHCVPAK,ESEVPAK,EHEVPAK,
      1             IJPAK,LON1,NLAT,GLL)
       CALL GETDUE (NUCH,SPOTPAK,ST01PAK,ST02PAK,
@@ -34,7 +34,7 @@ C     * GET LDAY VALUE.
 C
       CALL GETLDAY(LDAY,IDAY)
 
-      CALL GETSPEX (NUSP,PHIS,PS, T ,P,C,ES,LA,LM,ILEV,LEVSPEC, 
+      CALL GETSPEX (NUSP,PHIS,PS, T ,P,C,ES,LA,LM,ILEV,LEVSPEC,
      1              LS,LH,IDIV,LATOTAL,LMTOTAL,LSRTOTAL,GLL)
 C
 C     * INITIALIZE TRACER FIELDS ABOUT TO BE READ.
@@ -42,7 +42,7 @@ C     * THEN READ FROM START FILE IF NOT USING SURFACE INPUT.
 C
       CALL PUTZERO(TRAC,LA*2*ILEV*NTRACA)
       CALL PUTZERO(TRACNA,IP0J*ILEV*NTRACN*2)
-      IF(ITRINIT.NE.0)                                          THEN
+      IF(ITRINIT.NE.0)                                         THEN
         IF(NTRACA.GT.0)                                        THEN
           CALL GETRAC4(NUSP,TRAC,LA,LM,ILEV,LH,ITRAC,NTRAC,NTRACA,
      1                 INDXA,ITRNAM,ITRIC,
@@ -52,11 +52,11 @@ C
         IF(NTRACN.GT.0)                                        THEN
           CALL GETRACNA3(NUSP,TRACNA,ILEV,LH,ITRAC,NTRAC,NTRACN,
      1                     INDXNA,ITRNAM,ITRIC,ITRLVS,ITRLVF,
-     2                     IP0J,LON1,NLAT,GLL)   
+     2                     IP0J,LON1,NLAT,GLL)
         ENDIF
       ENDIF
 C
-      IF(NTRACN.GT.0)                                          THEN    
+      IF(NTRACN.GT.0)                                          THEN
 C
 C       * COPY INP TIME  LEVEL INTO INM TIME LEVEL
 C
@@ -70,7 +70,7 @@ C
 *CALL INIT12
 C
 C     * READ SPECIFIED CHEMISTRY FORCING FROM A FILE AT START
-C     * OF RUN. 
+C     * OF RUN.
 C
         CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
 *CALL GETEMIP2
@@ -115,7 +115,7 @@ C
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

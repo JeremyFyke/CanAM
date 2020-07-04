@@ -5,7 +5,7 @@
 !!
 !! @author Routine author name(s)
 !
-
+C     * May 06/2020 - M.Lazare.   - Remove IF condition on NTLK>1 since always done.
 C     * Aug 14/2018 - M.Lazare.   - Remove MASKPAK and use FLND instead.
 C     * Aug 07/2018 - M.Lazare.   - Remove zeroing of FCOO since done in gcm18.dk.
 C     *                           - Added zeroing of a number of fields existing in
@@ -152,16 +152,12 @@ C
       IF(NTLK.GT.0) THEN
         DO NT=1,NTLK
           N=NTLD+NT
-          IF(NTLK.GT.1) THEN
-            IF(IKTNAM(NT).EQ.NC4TO8(" ULK"))      THEN
-              FAREPAT(:,N)=FLKUPAK(:)
-            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RWT"))      THEN
-              FAREPAT(:,N)=(1.-LRINPAK(:))*FLKRPAK(:)
-            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RIC")) THEN
-              FAREPAT(:,N)=LRINPAK(:)*FLKRPAK(:)
-            ELSE
-              CALL XIT('INIT12',-3)
-            ENDIF
+          IF(IKTNAM(NT).EQ.NC4TO8(" ULK"))      THEN
+            FAREPAT(:,N)=FLKUPAK(:)
+          ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RWT"))      THEN
+            FAREPAT(:,N)=(1.-LRINPAK(:))*FLKRPAK(:)
+          ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RIC")) THEN
+            FAREPAT(:,N)=LRINPAK(:)*FLKRPAK(:)
           ELSE
             CALL XIT('INIT12',-4)
           ENDIF

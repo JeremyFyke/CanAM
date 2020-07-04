@@ -60,7 +60,7 @@ C
          N=INDXNA(NN)
          IBUF3=ITRNAM(N)
          DO 200 L=itrlvs(n),itrlvf(n)
-           CALL PUTGGB3(TRACNAP(1,L,NN),LON1,ILAT,KHEM,NPGG,IBUF2,NF,
+           CALL PUTGG(TRACNAP(1,L,NN),LON1,ILAT,KHEM,NPGG,IBUF2,NF,
      1                  IBUF3,LH(L),GLL,WRKS)
   200    CONTINUE
   300 CONTINUE

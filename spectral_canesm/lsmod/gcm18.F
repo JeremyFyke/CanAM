@@ -12,6 +12,11 @@
 
       PROGRAM GCM18
 C
+C     * Mar 04/2020 - M.Lazare.   Initialization changes:
+C     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+C     *                           - Add back in Section 1-A which was removed, except called as
+C     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
+C     *                             "init12.cdk".
 C     * Mar 22/2019 - J. Cole     - Add site history file (controlled by cf_site).
 C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
 C     * Nov 29/2018 - S.Kharin.   - Save model files for each month in separate files.
@@ -538,6 +543,10 @@ C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
 C
       REAL LSB(ILEV),LHB(ILEV)
 #include "compak12.h"
+C
+C     * TEMPORARY ARRAYS REQUIRED FOR INITIALIZATION AT KOUNT=0 ONLY.
+C
+      REAL ALSWPAK(IP0J), ALLWPAK(IP0J)
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
 C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS
@@ -2912,8 +2921,16 @@ C
      3              GC,LONSL,NLAT)
 #endif
 C----------------------------------------------------------------------
-C     * SECTION 1. INPUT FOR A RESTART OF THE MODEL.
-C     * READ DATA FROM FILE NUSP
+      IF (KSTART.LE.0)                                              THEN
+C
+C       * SECTION 1-A. INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
+C       *              GET GRID PHYSICS FROM NUGG AND
+C       *              SPECTRAL FIELDS FROM NUSP.
+#include "gcm18_init.h"
+      ELSE
+C
+C       * SECTION 1-B. INPUT FOR A RESTART OF THE MODEL.
+C       * READ DATA FROM FILE NUSP
 
 #if defined timers
       if (mynode == 0) then
@@ -2948,38 +2965,6 @@ c
       wc_legbp  =0.
 #endif
 
-#if defined (agcm_ctem)
-C
-C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
-C
-C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
-C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
-C
-C
-      MAXC=(LONSL+1)*NLAT
-      MONTH=IMDH/10000
-      IYMD = IYEAR*10000+IMDH/100
-C
-C     * READ CTEM AN FILE.
-C
-      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
-     1               MONTH,LON1,NLAT,IJPAK,GLL)
-C
-C     * READ CTEM RESTART.
-C
-      CALL RESTART_CTEM(+1, LUTS,
-     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
-C
-C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
-C
-      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
-C
-      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
-     1               MONTH,IYEAR,IDAY,
-     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
-     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
-#endif
       CALL RSTARTH(
      1       +1,   NUSP,
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
@@ -3010,7 +2995,9 @@ C     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
      1              FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
       IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
      1     CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-C
+     
+      ENDIF    ! KSTART .LE. 0
+C---------------------------------------------------------------------
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3043,7 +3030,36 @@ C
        RMLCSPTL = 0.
        RMLCGPTL = 0.
       THICECPTL = 0.
-
+C
+C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
+C
+C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
+C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
+C
+C
+      MAXC=(LONSL+1)*NLAT
+      MONTH=IMDH/10000
+      IYMD = IYEAR*10000+IMDH/100
+C
+C     * READ CTEM AN FILE.
+C
+      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
+     1               MONTH,LON1,NLAT,IJPAK,GLL)
+C
+C     * READ CTEM RESTART.
+C
+      CALL RESTART_CTEM(+1, LUTS,
+     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
+C
+C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
+C
+      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
+C
+      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
+     1               MONTH,IYEAR,IDAY,
+     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
+     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
 #endif
 #ifdef use_cancpl
       !--- Define AGCM coordinates and grid cell area for use

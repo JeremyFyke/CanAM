@@ -50,7 +50,8 @@ CONTAINS
     USE arrays_mod
     USE parameters_mod, only : MAXLEN_CHAR, &
                                EXIT_CODE_READ_INPUT, &
-                               DEG2RAD
+                               DEG2RAD, &
+                               R_ZERO
                                
     USE read_config_file_mod, only : cfg_values
     USE netcdf
@@ -103,8 +104,9 @@ CONTAINS
     CALL CHECK(nf90_inq_dimid(ncid,"layer",  varid))
     CALL CHECK(nf90_inquire_dimension(ncid, varid, len = n_lay))
     
-    IF (n_expt*n_site /= cfg%ilg) THEN ! Inconsistent number of columns between config and data
-      WRITE(*,*) 'Number of sites, number experiments, number columns in data ',n_site,n_expt,n_expt*n_site
+    ilg = n_expt*n_site
+    IF (ilg /= cfg%ilg) THEN ! Inconsistent number of columns between config and data
+      WRITE(*,*) 'Number of sites, number experiments, number columns in data ',n_site,n_expt,ilg
       WRITE(*,*) 'Number columns in configuration ', cfg%ilg
       WRITE(*,*) 'Exiting the program.'
       STOP EXIT_CODE_READ_INPUT
@@ -170,15 +172,20 @@ CONTAINS
     CALL CHECK(nf90_get_var(ncid, varid, data_1d))
     ! Compute the cosine of the solar zenith angle
     data_1d = COS(DEG2RAD*data_1d)
-    
+
     il = 1
     DO i_site = 1, n_site
       DO i_expt = 1, n_expt
-        CSZROW(ilg)   = data_1d(i_site)
+        CSZROW(il)   = data_1d(i_site)
         il = il + 1
       END DO ! i_expt
     END DO ! i_site
 
+    ! Make sure CSZ >= 0.0
+    WHERE (CSZROW(:) < R_ZERO)
+      CSZROW(:) = R_ZERO
+    END WHERE
+    
     ! Total solar irradiance
     
     CALL CHECK(nf90_inq_varid(ncid, "total_solar_irradiance",  varid))
@@ -187,7 +194,7 @@ CONTAINS
     il = 1
     DO i_site = 1, n_site
       DO i_expt = 1, n_expt
-        TSI(ilg)   = data_1d(i_site)
+        TSI(il)   = data_1d(i_site)
         il = il + 1
       END DO ! i_expt
     END DO ! i_site
@@ -200,23 +207,23 @@ CONTAINS
     
     ! CO2
     varname="carbon_dioxide_GM"
-    CALL read_rfmip_ghg(CO2ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    CALL read_rfmip_ghg(CO2ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
                             
     ! CH4
     varname="methane_GM"
-    CALL read_rfmip_ghg(CH4ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    CALL read_rfmip_ghg(CH4ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
 
     ! N2O
     varname="nitrous_oxide_GM"
-    CALL read_rfmip_ghg(N2OROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    CALL read_rfmip_ghg(N2OROX, varname, ncid, ilg, n_lay, n_site, n_expt)
     
     ! CFC11 (This is "effective" CFC11 in the CanAM so it will also the that here.)
     varname="cfc11eq_GM"
-    CALL read_rfmip_ghg(F11ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    CALL read_rfmip_ghg(F11ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
 
     ! CFC12
     varname="cfc12_GM"
-    CALL read_rfmip_ghg(F12ROX, varname, ncid, ilg, n_lay, n_site,n_expt)
+    CALL read_rfmip_ghg(F12ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
     
     ! CFC113
     varname="cfc113_GM"
@@ -265,14 +272,14 @@ CONTAINS
     CALL CHECK(nf90_inq_varid(ncid, "pres_layer",  varid))
     CALL CHECK(nf90_get_var(ncid, varid, data_2d))
 
-    ! The radiative transfer model takes in SHTJ as the pressure/surface pressure
+    ! The radiative transfer model takes in SHJ as the pressure/surface pressure
     ! and uses it to compute the pressure at the levels in the code.  Do the
     ! scaling here.
     DO i_lay = 1, n_lay
       il = 1
       DO i_site = 1, n_site
         DO i_expt = 1, n_expt
-          SHTJ(il,i_lay)   = data_2d(i_lay,i_site)/PRESSG(il)
+          SHJ(il,i_lay)   = data_2d(i_lay,i_site)/PRESSG(il)
           il = il + 1
         END DO ! i_expt
       END DO ! i_site
@@ -380,8 +387,19 @@ CONTAINS
     ! If the variable is not set in the configuration, read in or set here then
     ! it has been zeroed in zero_arrays.
     
-    USE arrays_mod
-    USE parameters_mod, only : R_ONE
+    USE arrays_mod, only : SHTJ,    &
+                           UNOTND,  &
+                           DSHJ,    &
+                           DZ,      &
+                           QC,      &
+                           FAREROT, &
+                           KOUNT,   &
+                           SOLV,    &
+                           JLAT
+                           
+    USE parameters_mod, only : R_ONE,    &
+                               M_h2o,    &
+                               M_dry_air
                                
     USE read_config_file_mod, only : cfg_values
     
@@ -394,19 +412,50 @@ CONTAINS
     INTEGER :: il      ! Counter over profiles
     INTEGER :: i_lay   ! Counter over layers
     INTEGER :: i_lev   ! Counter over levels
+    
+    REAL :: ROG ! Ratio of gas constant to gravity
+    REAL :: SH ! Specific humidity [g/g]
+    
+    ! Ugh.  To get the constants consistent with that used in the CanAM physics
+    ! I'll need to access the PARAMS common block here.  TO BE REPLACED!!!
+    
+    REAL :: WW, TW, A, ASQ, GRAV, RGAS, RGOCP, RGOASQ, CPRES, RGASV, CPRESV
+    COMMON /PARAMS/ WW, TW, A, ASQ, GRAV, RGAS, RGOCP, RGOASQ, CPRES, RGASV, CPRESV
 
-    ! Compute the layer thickness in sigma level
+    REAL :: rrsq, cosd, sind
+
+    COMMON /ECCENT/ rrsq,cosd,sind   
+
+    ! Compute the layer thickness in sigma level and the geometric thickness
+    ROG = RGAS/GRAV
     DO i_lay = 1, cfg%ilev
       DO il = 1, cfg%ilg
         DSHJ(il,i_lay) = SHTJ(il,i_lay+1)-SHTJ(il,i_lay)
+        DZ(il,i_lay) = ROG * UNOTND(il,i_lay) * LOG(SHTJ(il,i_lay+1)/SHTJ(il,i_lay))
       END DO ! il
     END DO  ! i_lay
     
     ! Adjust the units of the water vapour
+    ! It is provided as molar fraction but the radiative transfer expects it in 
+    ! specific humidity.
+    
+    DO i_lay = 1, cfg%ilev
+      DO il = 1, cfg%ilg
+        SH = (QC(il,i_lay)*M_h2o)/((QC(il,i_lay)*M_h2o)+(R_ONE-QC(il,i_lay))*M_dry_air)
+        QC(il,i_lay) = SH
+      END DO ! il
+    END DO  ! i_lay
     
     ! Set the fractional area within the grid to 1.0
     ! Set the number of subgrid tiles to 1
     FAREROT(:,:) = R_ONE
+    
+    ! There are a few scalars needed for the radiative transfer but not provided
+    ! for RFMIP so set them to appropriate values here.
+    KOUNT = 0
+    JLAT  = 0
+    SOLV  = 0.0
+    rrsq  = 1.0 
     
     RETURN
   END SUBROUTINE prep_rfmip_data
@@ -448,18 +497,26 @@ CONTAINS
     INTEGER :: i_lay   ! Counter over layers
     INTEGER :: varid ! NetCDF file ID
 
+    REAL :: ghg_scale_factor !< Factor by which to scale the mole fraction
+    
     REAL, ALLOCATABLE, DIMENSION(:) :: data_1d
+    
+    CHARACTER(LEN=MAXLEN_CHAR) :: att_units ! Hold the units attribute values
+    CHARACTER(LEN=MAXLEN_CHAR) :: att_name  ! Units attribute name
     
     ALLOCATE(data_1d(n_expt))
     
     CALL CHECK(nf90_inq_varid(ncid, TRIM(varname),  varid))
     CALL CHECK(nf90_get_var(ncid, varid, data_1d))
-    
+    att_name="units"
+    CALL CHECK(nf90_get_att(ncid, varid, att_name, att_units))
+    READ(att_units,*) ghg_scale_factor
+
     DO i_lay = 1, n_lay
       il = 1
       DO i_site = 1, n_site
         DO i_expt = 1, n_expt
-          ghg_data(ilg,i_lay)   = data_1d(i_expt)
+          ghg_data(il,i_lay)   = data_1d(i_expt)*ghg_scale_factor
           il = il + 1
         END DO ! i_expt
       END DO ! i_site

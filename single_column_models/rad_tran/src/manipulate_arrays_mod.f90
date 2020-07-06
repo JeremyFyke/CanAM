@@ -94,6 +94,7 @@ CONTAINS
                ODB4ROL(d1),&
                ODB5ROL(d1),&
                ODBTROL(d1),&
+               ODBVROL(d1),&
                OFB1ROL(d1),&
                OFB2ROL(d1),&
                OFB3ROL(d1),&
@@ -118,6 +119,7 @@ CONTAINS
                ODS4ROL(d1),&
                ODS5ROL(d1),&
                ODSTROL(d1),&
+               ODSVROL(d1),&
                OFS1ROL(d1),&
                OFS2ROL(d1),&
                OFS3ROL(d1),&
@@ -141,6 +143,7 @@ CONTAINS
                RADJ(d1), &
                TSI(d1), &
                NCLDY(d1), &
+               SOLV(12), &
                STAT=status)
    ELSE
      DEALLOCATE(FSGROL, &
@@ -176,6 +179,7 @@ CONTAINS
                 ODB4ROL,&
                 ODB5ROL,&
                 ODBTROL,&
+                ODBVROL,&
                 OFB1ROL,&
                 OFB2ROL,&
                 OFB3ROL,&
@@ -200,6 +204,7 @@ CONTAINS
                 ODS4ROL,&
                 ODS5ROL,&
                 ODSTROL,&
+                ODSVROL,&
                 OFS1ROL,&
                 OFS2ROL,&
                 OFS3ROL,&
@@ -223,6 +228,7 @@ CONTAINS
                 RADJ, &
                 TSI, &
                 NCLDY, &
+                SOLV, &
                 STAT=status)
     END IF ! allocate_arrays
     
@@ -265,16 +271,17 @@ CONTAINS
                HRLROW(d1,d2),&
                HRSCROW(d1,d2),&
                HRLCROW(d1,d2),&
-               HRSH2OROW(d1,d2),&
-               HRSO3ROW(d1,d2),&
+               HRSH2OROW(d1,d2,3),&
+               HRSO3ROW(d1,d2,9),&
                HRSCO2ROW(d1,d2),&
-               HRSO2ROW(d1,d2),&
+               HRSO2ROW(d1,d2,2),&
                HRSCH4ROW(d1,d2),&
-               HRLH2OROW(d1,d2),&
+               HRLH2OROW(d1,d2,9),&
                HRLO3ROW(d1,d2),&
-               HRLCO2ROW(d1,d2),&
+               HRLCO2ROW(d1,d2,2),&
                HRLCH4ROW(d1,d2),&
                HRSN2OROW(d1,d2),&
+               HRLN2OROW(d1,d2),&
                TBNDROL(d1,d2),&
                EA55ROL(d1,d2),&
                SHJ(d1,d2),&
@@ -319,6 +326,7 @@ CONTAINS
                  HRLCO2ROW,&
                  HRLCH4ROW,&
                  HRSN2OROW,&
+                 HRLN2OROW,&
                  TBNDROL,&
                  EA55ROL,&
                  SHJ,&
@@ -717,6 +725,7 @@ CONTAINS
      HRLCO2ROW = R_ZERO
      HRLCH4ROW = R_ZERO
      HRSN2OROW = R_ZERO
+     HRLN2OROW = R_ZERO
      TBNDROL = R_ZERO
      EA55ROL = R_ZERO
      SHJ = R_ZERO
@@ -834,6 +843,7 @@ CONTAINS
      ODB4ROL = R_ZERO
      ODB5ROL = R_ZERO
      ODBTROL = R_ZERO
+     ODBVROL = R_ZERO
      OFB1ROL = R_ZERO
      OFB2ROL = R_ZERO
      OFB3ROL = R_ZERO
@@ -858,6 +868,7 @@ CONTAINS
      ODS4ROL = R_ZERO
      ODS5ROL = R_ZERO
      ODSTROL = R_ZERO
+     ODSVROL = R_ZERO
      OFS1ROL = R_ZERO
      OFS2ROL = R_ZERO
      OFS3ROL = R_ZERO
@@ -880,6 +891,7 @@ CONTAINS
      CLDTROL = R_ZERO
      RADJ = R_ZERO
      TSI = R_ZERO
+     SOLV = R_ZERO
      NCLDY = I_ZERO
 
   END SUBROUTINE zero_arrays

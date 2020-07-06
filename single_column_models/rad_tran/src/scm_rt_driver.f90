@@ -43,6 +43,9 @@ PROGRAM SCM_RT_DRIVER
   USE parameters_mod, only : MAXLEN_CHAR
   
   USE subgrid_clouds_mod, only : subgrid_clouds
+  
+  USE rad_tran_calc_mod, only : rad_tran_calc
+  
   IMPLICIT NONE
 
 ! Local variables
@@ -91,6 +94,13 @@ PROGRAM SCM_RT_DRIVER
   CALL zero_arrays()
 
 !===============================================================================
+! Initialize variables as needed.
+!===============================================================================
+
+  CALL init_rng(cfg_settings)
+  CALL init_common_blocks(cfg_settings) ! Need to also send in pressures to set lev1
+
+!===============================================================================
 ! Read in the input.
 !===============================================================================
 
@@ -100,9 +110,6 @@ PROGRAM SCM_RT_DRIVER
 !===============================================================================
 ! Set up for the radiative transfer calculations.
 !===============================================================================
-
-  CALL init_rng(cfg_settings)
-  CALL init_common_blocks(cfg_settings) ! Need to also send in pressures to set lev1
   
   CALL subgrid_clouds(cfg_settings)
   
@@ -110,7 +117,8 @@ PROGRAM SCM_RT_DRIVER
 ! Perform the radiative transfer calculations.
 !===============================================================================
 
-
+  CALL rad_tran_calc(cfg_settings)
+  
 !===============================================================================
 ! Save the results to a file.
 !===============================================================================

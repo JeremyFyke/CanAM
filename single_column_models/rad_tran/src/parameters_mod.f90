@@ -29,6 +29,11 @@ MODULE parameters_mod
   REAL, PARAMETER :: DEG2RAD = PI/180.0 !< Convert angle in degrees to radians
   
   !=============================================================================
+  ! Physical parameters
+  REAL, PARAMETER :: M_h2o = 18.01534 !< Molar mass of water [g/mol]
+  REAL, PARAMETER :: M_dry_air = 28.9644 !< Molar mass of dry air [g/mol]
+  
+  !=============================================================================
   ! Exit codes  
   INTEGER, PARAMETER :: EXIT_CODE_CONFIG = 10 !< Exit code for issue with reading configuration file
   INTEGER, PARAMETER :: EXIT_CODE_RUNINFO = 11 !< Exit code for issue with reading run information file

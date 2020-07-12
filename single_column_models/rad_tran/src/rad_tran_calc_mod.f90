@@ -50,7 +50,9 @@ CONTAINS
                                nbs,         &
                                nbl,         &
                                levsa,       &
-                               CLDWATMIN
+                               CLDWATMIN,   &
+                               R_ZERO,      &
+                               R_ONE
     USE arrays_mod
     
     USE read_config_file_mod, only : cfg_values
@@ -69,6 +71,8 @@ CONTAINS
 
     LOGICAL :: lcsw ! Switch to perform solar radiative transfer calculation
     LOGICAL :: lclw ! Switch to perform thermal radiative transfer calculation
+    LOGICAL :: lrefract ! Switch to account for refraction of the solar beam (.true. is yes, .false. is no)
+    LOGICAL :: l_zero_lwsrc ! Switch to zero out thermal sources (.true. is yes, .false. is no).  Used for offline calculations.
     
     REAL :: SOLAR_C ! "Solar constant", aka the total solar irradiance
     
@@ -357,7 +361,13 @@ CONTAINS
       
       PTOIT = PRESSGL(1)*SHTJ(1,1)
       CALL TOPLW(SHTJ(1,:),PTOIT,CFG%ilev)
-          
+
+      ! Compute the solar only
+      lcsw         = .true.
+      lclw         = .false.
+      lrefract     = .false. ! Don't account for atmospheric refraction
+      l_zero_lwsrc = .false. ! Don't zero out thermal sources
+      
       CALL RADDRIV10(HRSROWL, HRLROWL, HRSCROWL, HRLCROWL,                                & ! OUTPUT
                      HRSH2OROWL, HRSO3ROWL, HRSCO2ROWL, HRSO2ROWL, HRSCH4ROWL,            &
                      HRLH2OROWL, HRLO3ROWL, HRLCO2ROWL, HRLCH4ROWL,HRLN2OROWL,            &
@@ -398,9 +408,115 @@ CONTAINS
                      LCSW, LCLW, IL1, IL2, ILG_LOC, CFG%ILEV, CFG%LEV, CFG%NXLOC, CFG%IM, &
                      SOLAR_C, CLDWATMIN, CFG%IVERS, JLAT, KOUNT,                          &
                      CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
-                     CFG%ITILERAD                                                         )
+                     CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )
            
-      WRITE(*,*) 'CSZ FSO SOLAR_C FSR OLR ', CSZROWL(1), SOLAR_C, FSOROLL(1), FSRROLL(1), OLRROLL(1)
+
+      ! Compute the thermal but only with the solar source
+      lcsw         = .true.
+      lclw         = .true.
+      lrefract     = .false. ! Don't account for atmospheric refraction
+      l_zero_lwsrc = .true. ! Zero out thermal sources
+      
+      ! Adjust the surface emissivity to be 1-albedo.  This is not the way we run the 
+      ! model CanAM but it is consistent with the solar calculation.
+      
+      SALBROLL = R_ONE-EMISROWL(1)
+      CSALROLL = R_ONE-EMISROWL(1)
+      SALBROTL = R_ONE-EMISROWL(1)
+      CSALROTL = R_ONE-EMISROWL(1)
+      
+      CALL RADDRIV10(HRSROWL, HRLROWL, HRSCROWL, HRLCROWL,                                & ! OUTPUT
+                     HRSH2OROWL, HRSO3ROWL, HRSCO2ROWL, HRSO2ROWL, HRSCH4ROWL,            &
+                     HRLH2OROWL, HRLO3ROWL, HRLCO2ROWL, HRLCH4ROWL,HRLN2OROWL,            &
+                     FSAUROLL,FSADROLL,FLAUROLL,FLADROLL,                                 &
+                     FSCUROLL,FSCDROLL,FLCUROLL,FLCDROLL,                                 &
+                     FSGROLL, FSDROLL, FSFROLL, FSVROLL, FSIROLL,                         &
+                     FDLROLL, FLGROLL, FDLCROLL, CSBROLL, CLBROLL,                        &
+                     FSRROLL, FSRCROLL, OLRROLL, OLRCROLL,                                &
+                     PARROLL, CSDROLL, CSFROLL, FSLOROLL,                                 &
+                     FSAMROLL, FLAMROLL, FSOROLL,                                         &
+                     FSDBROLL, FSFBROLL, CSDBROLL, CSFBROLL, FSSBROLL,                    &
+                     FSSCBROLL,WRKAROLL,WRKBROLL,                                         &
+                     FSGROTL, FSDROTL, FSFROTL, FSVROTL, FSIROTL,                         &
+                     FDLROTL, FLGROTL, FDLCROTL, CSBROTL, CLBROTL,                        &
+                     PARROTL, CSDROTL, CSFROTL,                                           &
+                     FSDBROTL, FSFBROTL, CSDBROTL, CSFBROTL, FSSBROTL,                    &
+                     FSSCBROTL,TBNDROLL,EA55ROLL,                                         &
+                     SHTJL, TFROWL, SHJL, DSHJL, DZL, UNOTNDL, OZPHSL,                    & ! INPUT
+                     QCL, CO2ROXL, CH4ROXL, N2OROXL,                                      &
+                     F11ROXL, F12ROXL, F113ROXL, F114ROXL,                                &
+                     CCLDL, RHCL, ANUL, ETAL, AERINL, CFG%IDIMR, CFG%IPAM,                &
+                     EXB1ROLL,EXB2ROLL,EXB3ROLL,EXB4ROLL,EXB5ROLL,EXBTROLL,               & ! DIAGNOSTIC OUTPUT
+                     ODB1ROLL,ODB2ROLL,ODB3ROLL,ODB4ROLL,ODB5ROLL,ODBTROLL,ODBVROLL,      &
+                     OFB1ROLL,OFB2ROLL,OFB3ROLL,OFB4ROLL,OFB5ROLL,OFBTROLL,               &
+                     ABB1ROLL,ABB2ROLL,ABB3ROLL,ABB4ROLL,ABB5ROLL,ABBTROLL,               &
+                     EXS1ROLL,EXS2ROLL,EXS3ROLL,EXS4ROLL,EXS5ROLL,EXSTROLL,               &
+                     ODS1ROLL,ODS2ROLL,ODS3ROLL,ODS4ROLL,ODS5ROLL,ODSTROLL,ODSVROLL,      &
+                     OFS1ROLL,OFS2ROLL,OFS3ROLL,OFS4ROLL,OFS5ROLL,OFSTROLL,               &
+                     ABS1ROLL,ABS2ROLL,ABS3ROLL,ABS4ROLL,ABS5ROLL,ABSTROLL,               &
+                     CFG%ISVAOD,CFG%IMAM,                                                 &  ! BACK TO INPUT
+                     SALBROLL, CSALROLL, PRESSGL, GTROWL, OZTOPL, CSZROWL,                &
+                     SOLV, CFG%IEXPLVOL, CFG%IVTAU, VTAUROWL, TROPROWL,                   &
+                     SW_EXT_SAL, SW_SSA_SAL, SW_G_SAL, LW_ABS_SAL,                        &
+                     EMISROWL, CLDTROLL, RADJL, WCDWL,                                    &
+                     REL_SUBL, REI_SUBL, CLW_SUBL, CIC_SUBL, NCLDYL,                      &
+                     SALBROTL, CSALROTL, EMISROTL, GTROTL, FAREROTL,                      &
+                     COLNUM_SWL, COLNUM_LWL, CFG%MAX_SAM, ISEEDROWL,                      &
+                     LCSW, LCLW, IL1, IL2, ILG_LOC, CFG%ILEV, CFG%LEV, CFG%NXLOC, CFG%IM, &
+                     SOLAR_C, CLDWATMIN, CFG%IVERS, JLAT, KOUNT,                          &
+                     CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
+                     CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )
+
+      ! Compute the thermal without any solar (done by making CSZROWL = 0.0)
+      lcsw        = .true.
+      lclw        = .true.
+      lrefract    = .false. ! Don't account for atmospheric refraction
+      l_zero_lwsrc = .false. ! Don't zero out thermal sources
+
+      CSZROWL(ilg_loc) = R_ZERO
+      
+      CALL RADDRIV10(HRSROWL, HRLROWL, HRSCROWL, HRLCROWL,                                & ! OUTPUT
+                     HRSH2OROWL, HRSO3ROWL, HRSCO2ROWL, HRSO2ROWL, HRSCH4ROWL,            &
+                     HRLH2OROWL, HRLO3ROWL, HRLCO2ROWL, HRLCH4ROWL,HRLN2OROWL,            &
+                     FSAUROLL,FSADROLL,FLAUROLL,FLADROLL,                                 &
+                     FSCUROLL,FSCDROLL,FLCUROLL,FLCDROLL,                                 &
+                     FSGROLL, FSDROLL, FSFROLL, FSVROLL, FSIROLL,                         &
+                     FDLROLL, FLGROLL, FDLCROLL, CSBROLL, CLBROLL,                        &
+                     FSRROLL, FSRCROLL, OLRROLL, OLRCROLL,                                &
+                     PARROLL, CSDROLL, CSFROLL, FSLOROLL,                                 &
+                     FSAMROLL, FLAMROLL, FSOROLL,                                         &
+                     FSDBROLL, FSFBROLL, CSDBROLL, CSFBROLL, FSSBROLL,                    &
+                     FSSCBROLL,WRKAROLL,WRKBROLL,                                         &
+                     FSGROTL, FSDROTL, FSFROTL, FSVROTL, FSIROTL,                         &
+                     FDLROTL, FLGROTL, FDLCROTL, CSBROTL, CLBROTL,                        &
+                     PARROTL, CSDROTL, CSFROTL,                                           &
+                     FSDBROTL, FSFBROTL, CSDBROTL, CSFBROTL, FSSBROTL,                    &
+                     FSSCBROTL,TBNDROLL,EA55ROLL,                                         &
+                     SHTJL, TFROWL, SHJL, DSHJL, DZL, UNOTNDL, OZPHSL,                    & ! INPUT
+                     QCL, CO2ROXL, CH4ROXL, N2OROXL,                                      &
+                     F11ROXL, F12ROXL, F113ROXL, F114ROXL,                                &
+                     CCLDL, RHCL, ANUL, ETAL, AERINL, CFG%IDIMR, CFG%IPAM,                &
+                     EXB1ROLL,EXB2ROLL,EXB3ROLL,EXB4ROLL,EXB5ROLL,EXBTROLL,               & ! DIAGNOSTIC OUTPUT
+                     ODB1ROLL,ODB2ROLL,ODB3ROLL,ODB4ROLL,ODB5ROLL,ODBTROLL,ODBVROLL,      &
+                     OFB1ROLL,OFB2ROLL,OFB3ROLL,OFB4ROLL,OFB5ROLL,OFBTROLL,               &
+                     ABB1ROLL,ABB2ROLL,ABB3ROLL,ABB4ROLL,ABB5ROLL,ABBTROLL,               &
+                     EXS1ROLL,EXS2ROLL,EXS3ROLL,EXS4ROLL,EXS5ROLL,EXSTROLL,               &
+                     ODS1ROLL,ODS2ROLL,ODS3ROLL,ODS4ROLL,ODS5ROLL,ODSTROLL,ODSVROLL,      &
+                     OFS1ROLL,OFS2ROLL,OFS3ROLL,OFS4ROLL,OFS5ROLL,OFSTROLL,               &
+                     ABS1ROLL,ABS2ROLL,ABS3ROLL,ABS4ROLL,ABS5ROLL,ABSTROLL,               &
+                     CFG%ISVAOD,CFG%IMAM,                                                 &  ! BACK TO INPUT
+                     SALBROLL, CSALROLL, PRESSGL, GTROWL, OZTOPL, CSZROWL,                &
+                     SOLV, CFG%IEXPLVOL, CFG%IVTAU, VTAUROWL, TROPROWL,                   &
+                     SW_EXT_SAL, SW_SSA_SAL, SW_G_SAL, LW_ABS_SAL,                        &
+                     EMISROWL, CLDTROLL, RADJL, WCDWL,                                    &
+                     REL_SUBL, REI_SUBL, CLW_SUBL, CIC_SUBL, NCLDYL,                      &
+                     SALBROTL, CSALROTL, EMISROTL, GTROTL, FAREROTL,                      &
+                     COLNUM_SWL, COLNUM_LWL, CFG%MAX_SAM, ISEEDROWL,                      &
+                     LCSW, LCLW, IL1, IL2, ILG_LOC, CFG%ILEV, CFG%LEV, CFG%NXLOC, CFG%IM, &
+                     SOLAR_C, CLDWATMIN, CFG%IVERS, JLAT, KOUNT,                          &
+                     CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
+                     CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )
+      
     END DO ! il
     
     RETURN

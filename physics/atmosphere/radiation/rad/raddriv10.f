@@ -40,7 +40,7 @@
      R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
      S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT,
      T                    MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
-     +                    ITILERAD)
+     +                    ITILERAD, LREFRACT, L_ZERO_LWSRC )
 C
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
 C     * Nov 01/2017 - J. Cole     - Added CMIP6 stratospheric aerosols.
@@ -374,6 +374,11 @@ C INOUT arrays used for random number generator
 
       REAL, DIMENSION(ILG,MAX_SAM) :: COLNUM_SW, COLNUM_LW
       INTEGER :: ICOLUMN
+
+C Logical used mostly for offline calculations
+      LOGICAL, INTENT(IN) :: LREFRACT !< Account for refraction in solar RT (.true.) or not (.false.)
+      LOGICAL, INTENT(IN) :: L_ZERO_LWSRC !< Zero thermal sources (.true.) or not (.false.)
+      
 C
 C****************************
 C     * INTERNAL WORK ARRAYS:
@@ -1615,8 +1620,12 @@ C----------------------------------------------------------------------C
 C     C1 AND C2 ARE COEFFICIENTS FOR SWTRAN                            C
 C----------------------------------------------------------------------C
 C
-        RMUG(I)                 = (2.0 * RMU(J) + SQRT(498.5225 *
+        IF (LREFRACT) THEN! Account for refraction
+           RMUG(I)              = (2.0 * RMU(J) + SQRT(498.5225 *
      1                             RMU(J) * RMU(J) + 1.0)) / 24.35
+        ELSE ! Don't account for refraction  
+           RMUG(I)              = RMU(J)
+        END IF ! LREFRACT
         C1(I)                   =  0.75 * RMUG(I)
         C2(I)                   =  2.0 * C1(I) * RMUG(I)
 C
@@ -2851,6 +2860,14 @@ C
         CALL PLANCK3(BF, BST, URBF, A1(1,2), A1(1,3), O3G, TF_CLIP,GTTL,
      1               IB, ITILE,
      2               IL1, IL2, ILG, LAY, LEV, NTILE)
+
+        IF(L_ZERO_LWSRC) THEN ! Zero the thermal source
+           BF      = 0.0
+           BS      = 0.0
+           URBF    = 0.0
+           A1(:,2) = 0.0
+           A1(:,3) = 0.0
+        END IF ! LLWSRC
 C
 
         DO 875 IGTMP = 1, KGL(IB)+KGLGH(IB)

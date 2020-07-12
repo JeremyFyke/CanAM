@@ -2,3 +2,4 @@
 input/**
 output/**
 run/**
+build/Makefile.scm_rt

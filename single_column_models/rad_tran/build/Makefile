@@ -21,5 +21,5 @@ scm_rt: $(FILES)
 	    make -j$(JOBS) -f Makefile.scm_rt
 
 clean:
-	rm -f *.o *.mod scm_rt
+	rm -f *.o *.mod scm_rt Makefile.scm_rt
 	

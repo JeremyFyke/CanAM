@@ -40,7 +40,7 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: EXIT_CODE_ALLOCATE = 12 !< Exit code for issue allocting array
   INTEGER, PARAMETER :: EXIT_CODE_DEALLOCATE = 13 !< Exit code for issue deallocting array
   INTEGER, PARAMETER :: EXIT_CODE_READ_INPUT = 14 !< Exit code for issue when reading the input(s)
-  
+  INTEGER, PARAMETER :: EXIT_CODE_READ_OUTPUT = 15 !< Exit code for issue when reading the output files(s)
 
 END MODULE parameters_mod
 

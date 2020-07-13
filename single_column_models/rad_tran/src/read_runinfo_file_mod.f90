@@ -11,6 +11,7 @@ CONTAINS
   SUBROUTINE read_runinfo_file(runinfo_filename,  & ! INPUT
                                cfg_filename,      & ! OUTPUT
                                input_filename,    &
+                               output_dir,        &
                                output_filename    )
                                    
     USE parameters_mod, only : MAXLEN_CHAR, &
@@ -24,6 +25,7 @@ CONTAINS
     ! OUTPUT
     CHARACTER(LEN=MAXLEN_CHAR), INTENT(OUT) :: cfg_filename !< Name of the configuration file
     CHARACTER(LEN=MAXLEN_CHAR), INTENT(OUT) :: input_filename !< Name of the input file
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(OUT) :: output_dir !< Name of the input file
     CHARACTER(LEN=MAXLEN_CHAR), INTENT(OUT) :: output_filename !< Name of the output file
     
     ! LOCAL
@@ -33,6 +35,7 @@ CONTAINS
     ! Define the configuration namelist
     namelist /runinfo/ cfg_filename,   &
                        input_filename, &
+                       output_dir,     &
                        output_filename
                              
     ! Read in the configuration file namelist.
@@ -45,7 +48,7 @@ CONTAINS
       READ(iu,nml=runinfo)
       CLOSE(iu)
     ELSE
-      WRITE(6,*) 'Error opening run informaton file ',TRIM(runinfo_filename)
+      WRITE(6,*) 'Error opening run information file ',TRIM(runinfo_filename)
       STOP EXIT_CODE_RUNINFO
     ENDIF ! ok
         

@@ -410,7 +410,10 @@ CONTAINS
                      CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
                      CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )
            
-
+      ! Now accumulate the appropriate output
+      fsadrol(il,:) = fsadroll(1,:)
+      fsaurol(il,:) = fsauroll(1,:)
+      
       ! Compute the thermal but only with the solar source
       lcsw         = .true.
       lclw         = .true.
@@ -467,6 +470,10 @@ CONTAINS
                      CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
                      CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )
 
+      ! Now accumulate the appropriate output
+      fsadrol(il,:) = fsadrol(il,:) + fladroll(1,:)
+      fsaurol(il,:) = fsaurol(il,:) + flauroll(1,:)
+
       ! Compute the thermal without any solar (done by making CSZROWL = 0.0)
       lcsw        = .true.
       lclw        = .true.
@@ -517,6 +524,10 @@ CONTAINS
                      CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
                      CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )
       
+      ! Now accumulate the appropriate output
+      fladrol(il,:) = fladroll(1,:)
+      flaurol(il,:) = flauroll(1,:)
+
     END DO ! il
     
     RETURN

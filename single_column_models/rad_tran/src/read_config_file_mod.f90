@@ -33,6 +33,8 @@ MODULE read_config_file_mod
       INTEGER :: ipph_re         !< Switch for homogeneous effective cloud particle size (0) or inhomogeneous (1)
       INTEGER :: input_type      !< Type of input, RFMIP=1
       INTEGER :: output_type     !< Type of input, RFMIP=1
+      INTEGER :: num_profile     !< Number of profiles
+      INTEGER :: num_experiment  !< Number of experiments to perform for each profile. Default is 1 but RFMIP has 18 per profile.
       
       ! These are configuration parameters that are derived from those read in
       INTEGER :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=0) or PAM (ipam=1)
@@ -86,12 +88,13 @@ CONTAINS
     INTEGER :: ipph_re         !< Switch for homogeneous effective cloud particle size (0) or inhomogeneous (1)
     INTEGER :: input_type      !< Type of input, RFMIP=1
     INTEGER :: output_type     !< Type of input, RFMIP=1
+    INTEGER :: num_profile     !< Number of profiles
+    INTEGER :: num_experiment  !< Number of experiments to perform for each profile. Default is 1 but RFMIP has 18 per profile.
 
     ! These are configuration parameters that are derived from those read in
     INTEGER :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=0) or PAM (ipam=1)
 
     INTEGER :: iu
-    INTEGER :: newunit
     LOGICAL :: ok
     
     ! Define the configuration namelist
@@ -120,7 +123,9 @@ CONTAINS
                              ipph,            &
                              ipph_re,         &
                              input_type,      &
-                             output_type
+                             output_type,     &
+                             num_profile,     &
+                             num_experiment
                              
     ! Read in the configuration file namelist.
     
@@ -164,6 +169,8 @@ CONTAINS
     cfg_settings%ipph_re         = ipph_re
     cfg_settings%input_type      = input_type
     cfg_settings%output_type     = output_type
+    cfg_settings%num_profile     = num_profile
+    cfg_settings%num_experiment  = num_experiment
     
     ! Based on the value of ipam set idimr (follow approach in p_sizes)
     IF (ipam == 0) THEN ! Bulk
@@ -174,7 +181,6 @@ CONTAINS
     
     ! Should call a routine here to check that the configuration parameters
     ! are consistent and make sense.
-    
     
     RETURN
     

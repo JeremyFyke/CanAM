@@ -32,7 +32,7 @@ PROGRAM SCM_RT_DRIVER
   
   USE read_input_mod, only : read_input_data
   
-  USE write_output_mod, only : write_rfmip_output
+  USE write_output_mod, only : write_output
   
   USE manipulate_arrays_mod, only : alloc_dealloc_arrays, &
                                     zero_arrays
@@ -57,6 +57,7 @@ PROGRAM SCM_RT_DRIVER
   runinfo_filename,             &
   cfg_filename,                 &
   input_filename,               &
+  output_dir,                   &
   output_filename
   
   LOGICAL :: &
@@ -75,6 +76,7 @@ PROGRAM SCM_RT_DRIVER
   CALL read_runinfo_file(runinfo_filename, & ! INPUT
                          cfg_filename,     & ! OUTPUT
                          input_filename,   &
+                         output_dir,       &
                          output_filename   )
   
 !===============================================================================
@@ -120,10 +122,12 @@ PROGRAM SCM_RT_DRIVER
   CALL rad_tran_calc(cfg_settings)
   
 !===============================================================================
-! Save the results to a file.
+! Save the results to file(s).
 !===============================================================================
 
-  ! CALL write_rfmip_output()
+ CALL write_output(output_dir,      &
+                   output_filename, &
+                   cfg_settings     )
 
 !===============================================================================
 ! Clean up things so the code exits in a nice clean state.

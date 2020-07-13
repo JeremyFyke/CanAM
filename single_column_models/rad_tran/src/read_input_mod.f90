@@ -10,6 +10,7 @@ MODULE read_input_mod
   PRIVATE :: read_rfmip_input
   PRIVATE :: read_rfmip_ghg
   PRIVATE :: prep_rfmip_data
+  PRIVATE :: check
   PUBLIC  :: rfmip_number_expt
   PUBLIC  :: rfmip_number_site
   
@@ -33,6 +34,7 @@ CONTAINS
       ! Read in the data from the netCDF file
       CALL read_rfmip_input(infilename, & ! INPUT
                             cfg         )
+
       ! As needed adjust and derive fields from that read in.
       CALL prep_rfmip_data(cfg) ! INPUT
     ENDIF ! input_type
@@ -79,8 +81,8 @@ CONTAINS
     INTEGER :: ncid ! NetCDF file ID
     INTEGER :: varid ! NetCDF file ID
     
-    REAL, ALLOCATABLE, DIMENSION(:) :: data_1d
-    REAL, ALLOCATABLE, DIMENSION(:,:) :: data_2d
+    REAL, ALLOCATABLE, DIMENSION(:)     :: data_1d
+    REAL, ALLOCATABLE, DIMENSION(:,:)   :: data_2d
     REAL, ALLOCATABLE, DIMENSION(:,:,:) :: data_3d
     
     CHARACTER(LEN=MAXLEN_CHAR) :: varname
@@ -105,9 +107,17 @@ CONTAINS
     CALL CHECK(nf90_inquire_dimension(ncid, varid, len = n_lay))
     
     ilg = n_expt*n_site
-    IF (ilg /= cfg%ilg) THEN ! Inconsistent number of columns between config and data
-      WRITE(*,*) 'Number of sites, number experiments, number columns in data ',n_site,n_expt,ilg
-      WRITE(*,*) 'Number columns in configuration ', cfg%ilg
+
+    IF (n_site /= cfg%num_profile) THEN ! Inconsistent number of profiles between config and data
+      WRITE(*,*) 'Number of profiles in data ',n_site
+      WRITE(*,*) 'Number columns in configuration ', cfg%num_profile
+      WRITE(*,*) 'Exiting the program.'
+      STOP EXIT_CODE_READ_INPUT
+    END IF
+
+    IF (n_expt /= cfg%num_experiment) THEN ! Inconsistent number of experiments per profile between config and data
+      WRITE(*,*) 'Number of experiments per profiles in data ',n_expt
+      WRITE(*,*) 'Number of experiments per profiles in configuration ', cfg%num_experiment
       WRITE(*,*) 'Exiting the program.'
       STOP EXIT_CODE_READ_INPUT
     END IF

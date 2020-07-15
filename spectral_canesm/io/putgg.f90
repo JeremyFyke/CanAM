@@ -1,6 +1,6 @@
 !>\putgg.f90
-!>\Unpack packed gaussian grid array from the gcm row by row, and write it to the given file unit
-!>\
+!>\If desired, unpack packed gaussian grid array from the gcm row by row, and write it to the given file unit. 
+!>\Also capable of writing out the packed array directly.
 !!
 !> @author 
 !> Originally written by Fouad Majaess, Mike Lazare and others. Updated
@@ -18,64 +18,108 @@ subroutine putgg(GGPAK,ILG1,ILAT,KHEM,NPGG,KOUNT, &
     !             M.LAZARE. BASED ON SWITCH "IPIO" PASSED THROUGH
     !                        COMMON BLOCK.
     ! MAY 29/95 - M.LAZARE. PREVIOUS VERSION PUTGGB2.
- 
-    implicit real (A-H,O-Z), integer (I-N)
-
-    common /SIZES/  LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
-
-    integer*4 MYNODE 
-    common /MPINFO/ MYNODE 
-
-    ! COMMON BLOCK to hold the number of nodes and communicator. 
-
-    integer*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
-    integer*4 MY_INT_TYPE
-    common /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE, &
-                       MY_INT_TYPE
-
-    real GGPAK(ILAT*(ILG1-1))         !<Variable description\f$[units]\f$
-    real WRKS(1)                      !<Variable description\f$[units]\f$
-    common /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-
-    real, target  :: GLL(ILG1*ILAT)   !<Variable description\f$[units]\f$
 
     !==================================================================
-    ! PHYSICAL (ADJUSTABLE) PARAMETERS
-    !
-    ! Define and document here any adjustable parameters.
-    ! This should be variable described using the Doxygen format above as
-    ! well as a description of its minimum/default/maximum.
-    !
-    ! Here is an example,
+    ! Doxygen example
     !
     ! REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
     !           !! It is compute differently when using bulk or PAM aerosols.
     !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
     !==================================================================
 
-    !     REAL, TARGET  :: XPAK(NLAT*ILG1)
+    implicit none
 
-    !     * HARD CODE "XPAK" DIMENSION DUE TO PROBLEM WITH "NANS" INITIALIZATION
-    !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
+    !========
+    ! Inputs
+    !========
+    ! CSS : do we want to assign a kind for these?
+    integer, intent(in) :: ILG1     !< Number of longitudes to write out
+    integer, intent(in) :: ILAT     !< Number of latitudes to write out
+    integer, intent(in) :: KHEM     !< Switch for domain associated with array to write out - 0: global, 1: N. Hem., 2: S. Hem.
+    integer, intent(in) :: NPGG     !< Internal packing density (generally 0) CSS: Doesn't look used.
+    integer, intent(in) :: KOUNT    !< Time step counter
+    integer, intent(in) :: NF       !< File unit
+    integer, intent(in) :: NAME     !< Integer name identifier (see nc4to8) CSS: Documentation needs to be improved for this..
+    integer, intent(in) :: LEV      !< Level to be output CSS: CONFIRM
 
-    real, target  :: XPAK(205120)
-    real, pointer :: GBUF(:)
+    real, dimension(ILAT*(ILG1-1)), intent(in) :: GGPAK !< Packed gaussian grid array to be output in gridded format
 
-    integer*4 SZ, MASTER, IERR
- 
-    !     * COMMON BLOCK TO HOLD SWITCH FOR DOING PARALLEL I/O OR NOT.
+    !=================
+    ! Modified Inputs 
+    !=================
+    real, dimension(ILG1*ILAT), intent(inout) :: GLL    !< Work array to contain the unpacked input array
+    real, dimension(1),         intent(inout) :: WRKS   !< Unused work arrray (SHOULD BE DELETED)
+                            
+    !=====================
+    ! Common Block Vars
+    !=====================
+    ! sizes
+    integer :: LONSL
+    integer :: NLAT
+    integer :: ILEV
+    integer :: LEVS
+    integer :: LRLMT
+    integer :: ICOORD
+    integer :: LAY
+    integer :: MOIST
+    real    :: PTOIT
+    common /SIZES/  LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
 
+    ! MPI/Communicator vars
+    integer*4 :: MYNODE
+    integer*4 :: NNODE
+    integer*4 :: AGCM_COMMWRLD
+    integer*4 :: MY_CMPLX_TYPE
+    integer*4 :: MY_REAL_TYPE
+    integer*4 :: MY_INT_TYPE
+    common /MPINFO/ MYNODE 
+    common /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE, &
+                       MY_INT_TYPE
+
+    ! Time vars
+    integer :: IYEAR
+    integer :: IMDH
+    integer :: MYRSSTI
+    integer :: ISAVDTS
+    common /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
+
+    ! parallel IO
+    integer :: IPIO !< Switch determining parallel I/O is used. 0: Off, Any other value: On
     common /IPARIO/ IPIO     
 
-    !     * COMMON BLOCK TO HOLD LOGICAL SWITCH FOR RCM.
-    
-    logical LRCM
+    ! rcm params
+    logical :: LRCM !< True: the RCM is being used. False: Global model
     common /MODEL/  LRCM
 
-    !     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
-    !     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
+    ! general I/O vars
+    integer, dimension(8) :: IBUF !< Buffer containing integer switches for word labels
+    integer, dimension(1) :: IDAT !< Not used! Can be deleted?
+    common /ICOM/ IBUF,IDAT
 
-    common /ICOM/ IBUF(8),IDAT(1)
+    !====================
+    ! Internal Variables
+    !====================
+    integer :: I
+    integer :: J
+    integer :: IJ
+    integer :: ILG
+    integer :: IOFF
+    integer :: IGRID                !< Integer identifier for "GRID" string
+    integer :: NPACK
+    integer :: IBUF2
+    integer :: MAXX
+    integer :: NC4TO8               !< external function to translate string to integers
+
+    ! used in parallel i/o off
+    !     REAL, TARGET  :: XPAK(NLAT*ILG1)
+    !     * HARD CODE "XPAK" DIMENSION DUE TO PROBLEM WITH "NANS" INITIALIZATION
+    !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
+    real, target  :: XPAK(205120)   !< (if parallel i/o off) container to receive global field
+    real, pointer :: GBUF(:)        !< (if parallel i/o off) pointer to buffer that will recieve the global field
+    integer*4 :: SZ                 !< (if parallel i/o off) Size of array to be received 
+    integer*4 :: MASTER             !< (if parallel i/o off) Rank of receiving process if gather is required
+    integer*4 :: IERR               !< (if parallel i/o off) Integer container for MPI error
+
     !---------------------------------------------------------------------
     if (ILG1*NLAT > 205120) then
         call XIT('putgg', -1)
@@ -120,7 +164,7 @@ subroutine putgg(GGPAK,ILG1,ILAT,KHEM,NPGG,KOUNT, &
 
         ! abort if trying to run the rcm with mpi - NOT SUPPORTED.
         if (LRCM) then
-            call XIT('PUTGGB3',-2)
+            call XIT('putgg',-2)
         end if
 
         ! gather GLL into GBUF (=>XBUF) FROM ALL NBR NODES.

@@ -1,27 +1,30 @@
 # CanAM5 GEM 
 
-** WARNING ** : this document and code is in alpha. There are no guarantees whatsoever!
+**WARNING** : this document and code is in alpha. There are no guarantees whatsoever!
 
-These are initial instructions to attempt to compile CanAM5-GEM off the canam_gem branch.
+These are initial instructions to attempt to compile CanAM5-GEM off the `canam_gem` branch.
 
 1. **Basic profile setup.**  
     See One-time setup below
 
-2. **Clone the CanAM repo.** 
+2. **Clone the CanESM repo.** 
     Typically we put it in home/ords:
 
-    ```
-    git clone git@gitlab.science.gc.ca:CanESM/CanAM.git CanAM_gem_tst
+    ```bash
+    # note that we clone down the super repo for dependencies in the CanDIAG and CanCPL repos
+    git clone --recursive git@gitlab.science.gc.ca:CanESM/CanESM5.git CanAM_gem_tst
+
+    # checkout the canam gem development branch
     cd CanAM_gem_tst
-    git checkout canam_gem
+    git scheckout canam_gem     # note the 's'
     ```
-    This pulls CanAM from the central repo. and checks out the `canam_gem` branch.
+    This pulls down the CanESM5 super-repo from the central repo. and checks out the `canam_gem` branch.
     You might use your fork instead in future.
 
 3. **Setup for compilation** 
     Compilation is typically on the backend (banting/daley). 
 
-    ```
+    ```bash
      . r.load.dot eccc/mrd/rpn/MIG/GEM/x/4.8-u1.rc5 # set GEM environment (command only available on the back ends)
     
 
@@ -34,7 +37,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the canam_ge
     
 4. **Compile**
 
-    ```
+    ```bash
     cd gem
     ouv_exp_gem -v           # setup experiment, deps
     linkit -v                # bring in rpn scripts
@@ -48,7 +51,7 @@ These are initial instructions to attempt to compile CanAM5-GEM off the canam_ge
 
 The nominal things you need are, in `~./profile` make sure you have ORDENV setup, eg:
 
-   ```
+   ```bash
    export ORDENV_SITE_PROFILE=20191220
    export ORDENV_COMM_PROFILE=eccc/20200207
    export ORDENV_GROUP_PROFILE=eccc/cmc/1.9
@@ -72,13 +75,29 @@ In the future, you may also try running Yanjun's one-time set up script (needs u
 ### Development Notes
 
 As of June 2020, `gem` integration into `CanAM5` and `CanESM5` is _currently ongoing_, with the main development happening
-on the `canam_gem` branch of the [central repository](https://gitlab.science.gc.ca/CanESM/CanAM). 
+on the `canam_gem` branch of the [central CanESM5 repository](https://gitlab.science.gc.ca/CanESM/CanESM5), with most of the 
+development occuring in the [CanAM submodule](https://gitlab.science.gc.ca/CanESM/CanAM).
 
 During this time, you may be working on this branch while _another_ developer is also working on it - if this is the case, 
 you may get the following error when trying to push your changes:
 
+#### Developing in the CanESM framework
+As this work is happening within the `CanESM5` super-repo, it requires developers to work with multiple "sub-repos".
+For interested parties, they can read up on sub-repos and submodules [here](https://git-scm.com/book/en/v2/Git-Tools-Submodules),
+[here](https://www.vogella.com/tutorials/GitSubmodules/article.html), and many other locations on the internet. However, 
+to aid developers in working with submodules, we have prepared many `git-s*` commands that can be used to easily interact
+with submodules, and using them in the context of `CanESM5` are documented 
+[here](https://gitlab.science.gc.ca/CanESM/CanESM5/blob/develop_canesm/Developing_readme.md#modifying-the-code).
+In specific relation to the `CanAM` `GEM` development, since this work is occuring on an existing branch of the main repo, 
+developers only need to worry about directions to "**Add and commit the changes**" and "**Push changes back to gitlab**", 
+but it should be noted that using the `git sadd`, `git scommit`, and `git spush` **requires users to be at the top level**
+**of the repo** when they do (i.e. the level that contains the `CanAM` directory).
+
+#### Syncing Changes with Other Developers
+
 ```
->> git push origin canam_gem
+>> git spush origin canam_gem
+...
 To gitlab.science.gc.ca:CanESM/CanAM.git
  ! [rejected]        canam_gem -> canam_gem (fetch first)
 nt: Updates were rejected because the remote contains work that you do
@@ -86,12 +105,13 @@ hint: not have locally. This is usually caused by another repository pushing
 hint: to the same ref. You may want to first integrate the remote changes
 hint: (e.g., 'git pull ...') before pushing again.
 hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+...
 ```
 If this happens, this means that another developer has pushed changed to this branch. Fortunately, all is not lost! You 
 simply need to pull down the changes and merge them with yours before you can push up the new updates. To do this, run
 
 ```bash
-git fetch origin canam_gem
+git sfetch origin canam_gem
 git pull
 ```
 then deal with any conflicts that come up (if any) and then try pushing the branch again.

@@ -514,7 +514,6 @@
 ../spectral_canesm/lsmod/mpi_putggb2.F
 ../spectral_canesm/lsmod/dyncal4d.F
 ../spectral_canesm/lsmod/init_aerosol_scenario.F
-../spectral_canesm/lsmod/xit2.F
 ../spectral_canesm/lsmod/init_em_co2_scenario.F
 ../spectral_canesm/lsmod/rstarth.F
 ../spectral_canesm/lsmod/coupling_h.h
@@ -609,3 +608,4 @@
 ../glue/msizes.F90
 ../glue/mamrad_sizes.F
 ../glue/comrow12.h
+../glue/xit2.F

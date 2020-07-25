@@ -487,7 +487,7 @@
 ../spectral_canesm/io/getagbx.f
 ../spectral_canesm/io/getcac2.f
 ../spectral_canesm/io/getspn.f
-../spectral_canesm/io/putggb3.f
+../spectral_canesm/io/putgg.f90
 ../spectral_canesm/io/getchem4.f
 ../spectral_canesm/io/getspex.f
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F

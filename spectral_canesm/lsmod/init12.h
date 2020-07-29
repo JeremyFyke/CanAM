@@ -5,6 +5,12 @@
 !!
 !! @author Routine author name(s)
 !
+C     * Jul 09/2020 - M.Lazare.   - Generalization of GTPAT to GTPAK instead of 0.
+C     *                             This was causing problems when initialization
+C     *                             program produced SICN=0 and then coupler had
+C     *                             SICN>0. In that case, GTPAT=0. found its way into
+C     *                             routine DRCOEF for ice condition, which led to a
+C     *                             NaN for WSTAR, etc. (when GTGAT=0.).    
 C     * May 06/2020 - M.Lazare.   - Remove IF condition on NTLK>1 since always done.
 C     * Aug 14/2018 - M.Lazare.   - Remove MASKPAK and use FLND instead.
 C     * Aug 07/2018 - M.Lazare.   - Remove zeroing of FCOO since done in gcm18.dk.
@@ -372,7 +378,7 @@ C
           CSALPAT(I,M,4)=0.
           SALBPAT(I,M,4)=0.
 C
-          GTPAT  (I,M) = 0.
+          GTPAT  (I,M) = GTPAK(I)
           SNOPAT (I,M) = 0.
           ANPAT  (I,M) = 0.
           FNPAT  (I,M) = 0.
@@ -390,7 +396,6 @@ C
 C           * Set PAT fields from initialized read-in PAK fields (getgg13)
 C           * and above.
 C
-            GTPAT  (I,M)=GTPAK(I)
             EMISPAT(I,M)=1.
             CSALPAT(I,M,1)=ALSWPAK(I)
             SALBPAT(I,M,1)=ALSWPAK(I)

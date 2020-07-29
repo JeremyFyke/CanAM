@@ -19,6 +19,10 @@
      H            AILC,PAIC,AILCG,L2MAX,NOL2PFTS,
      I            AILCGS,FCANCS,FCANC,SLAIC )
 
+C     * JUL 27/20 - M.LAZARE.   Set FROOT=FROOTS=0 if ISAND=-3 in loop 650.
+C     *                         This avoids a divide by zero under initialization
+C     *                         scenario where THLIQ is non-zero but ISAND=-3
+C     *                         (where PSIS=PSIW=0.).      
 C     * AUG 04/15 - D.VERSEGHY. SPLIT FROOT INTO TWO ARRAYS, FOR CANOPY
 C     *                         AREAS WITH AND WITHOUT SNOW.
 C     * SEP 05/12 - J.MELTON.   CHANGED IDAY
@@ -945,6 +949,10 @@ C
       DO 650 J=1,IG                                                               
       DO 650 I=IL1,IL2                                                            
           IF(FCS(I).GT.0.0 .OR. FC(I).GT.0.0)                      THEN          
+            IF(ISAND(I,J).EQ.-3)                   THEN
+              FROOT(I,J)=0.0
+              FROOTS(I,J)=0.0
+            ELSE  
               IF(THLIQ(I,J).GT.(THLMIN(I,J)+0.01))          THEN
                   PSII=PSISAT(I,J)*(THLIQ(I,J)/THPOR(I,J))**(-BI(I,J))
                   PSII=MIN(PSII,PSIWLT(I,J))
@@ -957,7 +965,8 @@ C
               ELSE
                   FROOT(I,J)=0.0
                   FROOTS(I,J)=0.0
-              ENDIF                                                               
+              ENDIF
+            ENDIF   
           ENDIF                                                                   
   650 CONTINUE                                                                    
 C                                                                                 

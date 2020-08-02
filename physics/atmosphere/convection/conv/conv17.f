@@ -3,9 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
-
+      
       SUBROUTINE CONV17(T,QH,U,V,PCP,PCPS,PRESSG,TCV,PBLT,DEL,SHJ,
-     1                 SHBJ, TF, WST, UTG, VTG, SHTJ, XH,
+     1                 SGJ,SHBJ,SGBJ, TF, WST, UTG, VTG, SHTJ, XH,
      2                 DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
      3                 CO2ROW,O3ROW,SSO3ROW,SSHPROW,
      4                 SDO3ROW,SDHPROW, PHSROW, PHDROW,
@@ -24,8 +24,15 @@
      G                 ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
      H                 NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
      I                 ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
-     J                 IOCO,IOCY,IPAM)
+     J                 IOCO,IOCY,IPAM,LSTAG)
 C
+C     * JUN 09/2020 - N.MCFARLANE. NEW VERSION POST-CMIP6.
+C     *                            - ADDED CODE FOR STAGGERED LEVELING
+C     *                              UNDER CONTROL OF "LSTAG" SWITCH.
+C     *                            - SGJ AND SGBJ ARE PASSED IN AND
+C     *                              USED FOR STAGGERED LEVELING CASE.
+C     *                            - ELIMINATE PATHALOGICAL CASES WHERE
+C     *                              JT=ILEV OR MAXG=JB=1 (MB SET TO 0.).
 C     * FEB 27/2017 - M.LAZARE.    NUPS removed.
 C     * JUN 24/2013 - K.VONSALZEN/ New routine for gcm18:
 C     *               M.LAZARE.    - GCROW removed (only was in call
@@ -193,11 +200,15 @@ C  WG * MC       NET UPWARD (SCALED BY MB) CLOUD MASS FLUX.
 C  WG * MD       DOWNWARD CLOUD MASS FLUX (POSITIVE UP).
 C  WG * MU       UPWARD   CLOUD MASS FLUX (POSITIVE UP).
 C  W  * P        GRID SLICE OF AMBIENT MID-LAYER PRESSURE IN MBS.
+c* W  * PSTA     GRID SLICE OF STAGGERED MID-LAYER PRESSURE IN MBS.
 C  I  * PBLT     ROW OF PBL TOP INDICES.
 C I/O * PCP      ROW OF PRECIPITABLE WATER IN METRES.
 C  W  * PCPDH    SCALED SURFACE PRESSURE.
 C  W  * PF       GRID SLICE OF AMBIENT INTERFACE PRESSURE IN MBS.
+c* W  * PFSTA    GRID SLICE OF STAGGERED INTERFACE PRESSURE IN MBS.
 C  WG * PG       GRID SLICE OF GATHERED VALUES OF P.
+c* WG * PSTAG    GRID SLICE OF GATHERED VALUES OF PSTA.
+c* WG * PFSTAG   GRID SLICE OF GATHERED VALUES OF PFSTA.
 C  I  * PRESSG   ROW OF SURFACE PRESSURE IN PA.
 C  W  * Q        GRID SLICE OF MIXING RATIO.
 C  WG * QD       GRID SLICE OF MIXING RATIO IN DOWNDRAFT.
@@ -222,6 +233,8 @@ C  WG * SG       GRID SLICE OF GATHERED VALUES OF S.
 C  WG * SHAT     GRID SLICE OF UPPER INTERFACE DRY STATIC ENERGY.
 C  I  * SHBJ     GRID SLICE OF LOCAL BOTTOM INTERFACE SIGMA VALUES.
 C  I  * SHJ      GRID SLICE OF LOCAL HALF-LEVEL SIGMA VALUES.
+C* I  * SGJ      GRID SLICE OF STAGGERED HALF-LEVEL SIGMA VALUES 
+C* I  * SGBJ     GRID SLICE OF STAGGERED BOTTOM INTERFACE SIGMA VALUES    
 C  I  * SHTJ     ROW OF LOCAL TOP INTERFACES OF FIRST LEVEL.
 C  O  * SLWC     GRID-CELL MEAN CLOUD WATER CONTENT IN KG/KG.
 C I/O * SMCROW   GRID SLICE OF SHALLOW MASS FLUX IN KG/M2-S (ISVCONV).
@@ -268,124 +281,49 @@ C
 C
 C     * GENERAL I/O FIELDS:
 C
-      REAL  , DIMENSION(ILG,LEV,NTRAC)   :: XH !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG,ILEV)        :: T !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QH !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: U !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: V !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: UTG !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: VTG!<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG,ILEV)        :: SCLF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SCDN !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SLWC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: ZXQL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DQLDT !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG,ILEV)        :: DEL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SHJ !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SHBJ!<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: TF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SO4CROW !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG)             :: PCP !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PCPS !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCV !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PRESSG !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PBLT !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WST !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SHTJ !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: QFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CBMF !<Variable description\f$[units]\f$
-
-      INTEGER,DIMENSION(NTRAC)           :: ITRPHS !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(NTRAC)           :: ITRCCH !<Variable description\f$[units]\f$
-
+      REAL  , DIMENSION(ILG,LEV,NTRAC)   :: XH
+      REAL  , DIMENSION(ILG,ILEV)        :: T,QH,U,V,UTG,VTG
+      REAL  , DIMENSION(ILG,ILEV)        :: SCLF,SCDN,SLWC,ZXQL,DQLDT
+      REAL  , DIMENSION(ILG,ILEV)        :: DEL,SHJ,SHBJ,TF,SO4CROW
+c*
+      REAL  , DIMENSION(ILG,ILEV)        :: SGJ,SGBJ
+c*
+      REAL  , DIMENSION(ILG)             :: PCP,PCPS,TCV,PRESSG,PBLT,
+     1                                      WST,SHTJ,QFXROW,
+     2                                      TFXROW,CBMF
+      INTEGER,DIMENSION(NTRAC)           :: ITRPHS,ITRCCH
 C
 C     * PHYSICS TENDENCIES (ONLY IF IFIZCON.NE.0):
 C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPM !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPC !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG,ILEV)        :: TTPM !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: TTPC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QTPM !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QTPC !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPM,XTPC
+      REAL  , DIMENSION(ILG,ILEV)        :: TTPM,TTPC,QTPM,QTPC
 C
 C     * CHEMISTRY CONSTITUENT INPUT FIELDS:
 C
-  
-      REAL  , DIMENSION(ILG,ILEV)        :: HNO3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: NH3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: NH4ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CO2ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: O3ROW !<Variable description\f$[units]\f$
-
+      REAL  , DIMENSION(ILG,ILEV)        :: HNO3ROW,NH3ROW,NH4ROW,
+     1                                      CO2ROW,O3ROW
 C
 C     * OTHER OPTIONALLY-SAVED FIELDS:
 C
-
-      REAL  , DIMENSION(ILG,ILEV)        :: PHSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: PHDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CDPHROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CLCVROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CVMCROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SMCROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCUROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCROL !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG)             :: SSHPROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SSO3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSOROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SCMTROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDS4ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDS6ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SDHPROW!<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SDO3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CAPEROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: BCDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: BCSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CDCBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CSCBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CINHROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDD6ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CQFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CHFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDOROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDD4ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: DEPBROL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CSCBROL!<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CDCBROL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: BCDROL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCDROL !<Variable description\f$[units]\f$
-
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-
-
+      REAL  , DIMENSION(ILG,ILEV)        :: PHSROW,PHDROW,CDPHROW,
+     3                                      CLCVROW,CVMCROW,
+     4                                      DMCROW,SMCROW,
+     5                                      DMCUROW,DMCDROW,DMCROL
+      REAL  , DIMENSION(ILG)             :: SSHPROW,SSO3ROW,
+     1                                      WDSDROW,WDSBROW,
+     2                                      WDSOROW,WDSSROW,
+     3                                      SCMTROW,WDS4ROW,
+     4                                      WDS6ROW,SDHPROW,
+     5                                      SDO3ROW,
+     B                                      CAPEROW,BCDROW,BCSROW,
+     C                                      TCDROW,TCSROW,CDCBROW,
+     D                                      CSCBROW,CINHROW,WDD6ROW,
+     E                                      CQFXROW,CHFXROW,
+     F                                      WDDDROW,WDDBROW,
+     G                                      WDDOROW,WDDSROW,
+     G                                      WDD4ROW,DEPBROL,
+     +                                      CSCBROL, CDCBROL,
+     +                                      BCDROL,TCDROL
 C
 C***************************************************
 C     * INTERNAL WORK FIELDS:
@@ -398,6 +336,9 @@ C
       REAL  , DIMENSION(ILG,NTRAC)       :: ACORX,XSRC,XSNK,XSRC1,XSRC2
       REAL  , DIMENSION(ILG,ILEV)        :: Q,P,Z,S,QH0,TP,ZF,PF,PFG,
      1                                      QSTP,DSR
+c*
+      REAL  , DIMENSION(ILG,ILEV)        :: PSTA,PFSTA 
+c*
       REAL  , DIMENSION(ILG)             :: CAPE,TL,SUMQ,PCPDH,RL,SUMDT,
      1                                      SUMDQ,WRK,ACOR
       INTEGER,DIMENSION(ILG)             :: LCL,LEL,LON,MAXI,IDEEP
@@ -406,7 +347,8 @@ C     * SELECTED GATHERED WORK FIELDS OF ABOVE:
 C
       REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XG
       REAL  , DIMENSION(ILG,ILEV)        :: QG,PG,ZG,SG,TG,QSTPG,TPG,
-     1                                      ZFG,UG,VG,DSRG
+     1                                      ZFG,UG,VG,DSRG,
+     2                                      PSTAG,PFSTAG
       REAL  , DIMENSION(ILG)             :: PRESSGG,CAPEG,TLG
       INTEGER,DIMENSION(ILG)             :: LCLG,LELG,LONG,MAXG
 C
@@ -440,15 +382,13 @@ C
       COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
 
       LOGICAL MOMENTM
+c*
+      LOGICAL LSTAG
+c*      
 C
       PARAMETER ( RGOCP = 2./7. )
       PARAMETER ( RRL   = 2.501E+06 )
       PARAMETER ( TVFA  = 0.608 )
-C
-C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
-C     * OVER WATER.
-C
-      ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
 
       DATA CAPELMT / 0.    /
       DATA MOMENTM /.FALSE./
@@ -535,12 +475,20 @@ C
       DO 55 IL=IL1,IL2
         P (IL,1) = SHJ (IL,1) * PRESSG(IL) * 0.01
         PF(IL,1) = SHTJ(IL)   * PRESSG(IL) * 0.01
+c*
+        PSTA(IL,1) = SGJ(IL,1) * PRESSG(IL) *0.01
+        PFSTA(IL,1) = SHTJ(IL) * PRESSG(IL) *0.01
+c*
    55 CONTINUE
 C
       DO 60 L=2,ILEV
       DO 60 IL=IL1,IL2
         P (IL,L)   = SHJ (IL,L)   * PRESSG(IL) * 0.01
         PF(IL,L)   = SHBJ(IL,L-1) * PRESSG(IL) * 0.01
+c*
+        PSTA(IL,L) = SGJ(IL,L) * PRESSG(IL)*0.01
+        PFSTA(IL,L) = SGBJ(IL,L-1)*PRESSG(IL)*0.01
+c*
    60 CONTINUE
 
       ROG=RGAS/GRAV
@@ -625,6 +573,10 @@ C
         TG   (K,L) = T   (IDEEP(K),L)
         PG   (K,L) = P   (IDEEP(K),L)
         PFG  (K,L) = PF  (IDEEP(K),L)
+c*
+        PSTAG(K,L) = PSTA(IDEEP(K),L)
+        PFSTAG(K,L)= PFSTA(IDEEP(K),L)
+c*
         ZG   (K,L) = Z   (IDEEP(K),L)
         SG   (K,L) = S   (IDEEP(K),L)
         TPG  (K,L) = TP  (IDEEP(K),L)
@@ -748,6 +700,8 @@ C
       DO 192 K=1,LENGATH
           MB(K)=MAX( MB(K) , ZERO)
           IF(TG(K,JT(K)).GE.273. .OR. LCLG(K).LE.J0(K))    MB(K)=0.
+c* ELIMINATE PATHOLOGICAL CASES WHERE CONVECTION IS IMPOSSIBLE
+          IF(JT(K).EQ.ILEV.OR. MAXG(K).EQ.1) MB(K)=0.
   192 CONTINUE
 C
       DO 200 L=MSG+1,ILEV
@@ -858,6 +812,7 @@ C
         DO 360 K=1,LENGATH
           SUMDX(K,N)=0.
   360   CONTINUE
+c*
         CALL CONTRA9 (XG,XU,XD,DXDT,DUDT,DVDT,XGA,SUMDX,CLDCV,WRK,
      1                IDEEP,DUO,EUO,EDO,MU,MD,MDO,QL,QG,TG,PG,PFG,DZO,
      2                DP,PRESSGG,MB,EPS0,MAXG,JT,MAXG,JD,ITRPHS,ITRCCH,
@@ -865,7 +820,8 @@ C
      4                NTRACA,IU,IV,INH3,IHNO3,
      6                IO3,ICO2,ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
      7                C0FAC,EPS1,RGAS,GRAV,ROG,ILG,ILEV,1,LENGATH,
-     8                MSG,ZTMST,NEQP,ISVCHEM,IPAM )
+     8                MSG,ZTMST,NEQP,ISVCHEM,IPAM,LSTAG,PSTAG,PFSTAG )
+c*
       ENDIF
 C
 C     * COMPUTE MOMENTUM CHANGES DUE TO CONVECTION, IF DESIRED (I.E
@@ -1430,6 +1386,7 @@ C
       ENDIF
       RETURN
       END
+      
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -1442,3 +1399,4 @@ C
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+      

@@ -24,6 +24,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering      
 C     * Jan 24/2020 - S. Kharin   - Fix array bounds in UROW and VROW as (IL1:IL2,1:ILEV)
 C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
@@ -1902,7 +1903,7 @@ C     * DEEP AND SHALLOW CONVECTION DRIVER.
 C
       CALL CONV17(THROW(1,2),QROW(1,2),UROW,VROW,RAINDC,
      1           RAINSC,PRESSG,TCVROW,PBLTROW,DSHJ,SHJ,
-     2           SHTJ(1,2),TFROW(1,2),WSTROL,
+     2           SGJ,SHTJ(1,2),SGBJ,TFROW(1,2),WSTROL,
      3           UTENDCV,VTENDCV,SHTJ,XROW,
      4           DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
      5           CO2CHM,OZCHM,SSO3ROW,SSHPROW,
@@ -1922,7 +1923,7 @@ C
      I           ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
      J           NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
      K           ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
-     M           IOCO,IOCY,IPAM)
+     M           IOCO,IOCY,IPAM,LSTAG)
 #if (defined(pla) && defined(pam))
 C
 C     * SAVE AEROSOL BURDENS AFTER CONVECTION.

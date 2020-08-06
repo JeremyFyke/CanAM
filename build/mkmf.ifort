@@ -1,4 +1,53 @@
 FC := ftn
-FFLAGS := -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -openmp -list -traceback -O2 -mp1 -static-intel -assume buffered_stdout,protect_parens -convert big_endian -threads -axSKYLAKE-AVX512 -align array64byte -DIntelFTN -mkl -I.
-LDFLAGS := -L/home/scrd102/package/esmf/linux64-hare-esmf-7.0.1-intel-ftn/lib -lesmf -openmp -mkl
 LD := ftn 
+
+# Set potential optimization levels
+## OPT:   The fastest possible
+## DEBUG: Enable debug-compatible flags
+## REPRO: Ensures reproducibility while retaining some speed 
+OPT   =
+DEBUG =
+REPRO =
+
+# By default, choose the fastest settings to compile
+ifndef OPT
+ifndef DEBUG
+ifndef REPRO
+OPT = 1
+endif
+endif
+endif
+
+# Build the FFLAGS variable based on requested configurations
+FFLAGS_DEFAULT = -traceback 
+FFLAGS += $(FFLAGS_DEFAULT)
+FFLAGS_64BIT = -r8 -i8
+
+# Set the options for various levels of optimizations
+FFLAGS_OPT  = -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -list -O2 -mp1 -static-intel
+FFLAGS_OPT += -assume buffered_stdout,protect_parens -convert big_endian -threads
+FFLAGS_OPT += -axSKYLAKE-AVX512 -align array64byte -DIntelFTN -mkl
+
+FFLAGS_DEBUG = -O0 -g
+# For now the following is just set to the OPT flags, but this needs to be tested for reproducibility
+FFLAGS_REPRO = $(FFLAGS_OPT)
+
+# Add the optimization flags
+ifeq ($(OPT),1)
+FFLAGS += $(FFLAGS_OPT)
+endif
+ifeq ($(REPRO),1)
+FFLAGS += $(FFLAGS_REPRO)
+endif
+ifeq ($(DEBUG),1)
+FFLAGS += $(FFLAGS_DEBUG)
+endif
+
+# Add 64-bit flags if requested
+ifeq ($(COMPILE_32BIT),0)
+FFLAGS += $(FFLAGS_64BIT)
+endif
+
+# Build the LDFLAGS varibles
+LDFLAGS += -L/home/scrd102/package/esmf/linux64-hare-esmf-7.0.1-intel-ftn/lib -lesmf -openmp -mkl
+FFLAGS += INCLUDE_FLAGS

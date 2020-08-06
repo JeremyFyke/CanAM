@@ -5,22 +5,22 @@ LD := ftn
 ## OPT:   The fastest possible
 ## DEBUG: Enable debug-compatible flags
 ## REPRO: Ensures reproducibility while retaining some speed 
-OPT   =
-DEBUG =
-REPRO =
+OPT   ?= 0
+DEBUG ?= 0
+REPRO ?= 0
 
 # By default, choose the fastest settings to compile
-ifndef OPT
-ifndef DEBUG
-ifndef REPRO
+ifeq ($(OPT),0)
+ifeq ($(DEBUG),0)
+ifeq ($(REPRO),0)
 OPT = 1
 endif
 endif
 endif
 
 # Build the FFLAGS variable based on requested configurations
-FFLAGS_DEFAULT = -traceback 
-FFLAGS += $(FFLAGS_DEFAULT)
+FFLAGS_DEFAULT = -traceback -mkl
+FFLAGS = $(FFLAGS_DEFAULT)
 FFLAGS_64BIT = -r8 -i8
 
 # Set the options for various levels of optimizations
@@ -50,4 +50,4 @@ endif
 
 # Build the LDFLAGS varibles
 LDFLAGS += -L/home/scrd102/package/esmf/linux64-hare-esmf-7.0.1-intel-ftn/lib -lesmf -openmp -mkl
-FFLAGS += INCLUDE_FLAGS
+FFLAGS += $(INCLUDE_FLAGS)

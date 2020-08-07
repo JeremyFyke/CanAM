@@ -178,30 +178,29 @@ CONTAINS
     REAL, DIMENSION(ilg_loc,cfg%ilev,cfg%nxloc) :: CIC_SUBL
     
     ! These are dimensioned (ILG, IM, NBS)
-    REAL, DIMENSION(cfg%ilg,cfg%im,nbs) :: SALBROTL
-    REAL, DIMENSION(cfg%ilg,cfg%im,nbs) :: CSALROTL
+    REAL, DIMENSION(ilg_loc,cfg%im,nbs) :: SALBROTL
+    REAL, DIMENSION(ilg_loc,cfg%im,nbs) :: CSALROTL
 
     ! These are dimensioned (ILG, IM)
-    REAL, DIMENSION(cfg%ilg,cfg%im) :: EMISROTL
+    REAL, DIMENSION(ilg_loc,cfg%im) :: EMISROTL
 
     ! REAL arrays of rank 2 used for RADDRIV call
     
     ! These are dimensioned (ILG,ILEV)
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRSROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRLROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRSCROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRLCROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRSROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRLROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRSCROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRLCROWL
     REAL, DIMENSION(ilg_loc,cfg%ilev,3) :: HRSH2OROWL
     REAL, DIMENSION(ilg_loc,cfg%ilev,9) :: HRSO3ROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRSCO2ROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRSCH4ROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRSCO2ROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRSCH4ROWL
     REAL, DIMENSION(ilg_loc,cfg%ilev,2) :: HRSO2ROWL
     REAL, DIMENSION(ilg_loc,cfg%ilev,9) :: HRLH2OROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRLO3ROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRLO3ROWL
     REAL, DIMENSION(ilg_loc,cfg%ilev,2) :: HRLCO2ROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRLCH4ROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRSN2OROWL
-    REAL, DIMENSION(ilg_loc,cfg%ilev) :: HRLN2OROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRLCH4ROWL
+    REAL, DIMENSION(ilg_loc,cfg%ilev)   :: HRLN2OROWL
     
     REAL, DIMENSION(ilg_loc,cfg%ilev) :: TBNDROLL
     REAL, DIMENSION(ilg_loc,cfg%ilev) :: EA55ROLL
@@ -228,7 +227,7 @@ CONTAINS
     REAL, DIMENSION(ilg_loc,cfg%lev) :: SHTJL
     
     ! These are dimensioned (ILG,ILEV+1)
-    REAL, DIMENSION(ilg_loc,cfg%ilev+1) :: TFROWL
+    REAL, DIMENSION(ilg_loc,cfg%lev) :: TFROWL
     
     ! These are dimensioned (ILG,ILEV+2)
     REAL, DIMENSION(ilg_loc,cfg%ilev+2) :: FSAUROLL
@@ -337,8 +336,8 @@ CONTAINS
       N2OROXL(ilg_loc,:)    = N2OROX(il,:)
       F11ROXL(ilg_loc,:)    = F11ROX(il,:)
       F12ROXL(ilg_loc,:)    = F12ROX(il,:)
-      F113ROXL(ilg_loc,:)   = F113ROX(il,:)
-      F114ROXL(ilg_loc,:)   = F114ROX(il,:)
+      F113ROXL(ilg_loc,:)   = 0.0 !F113ROX(il,:)
+      F114ROXL(ilg_loc,:)   = 0.0 !F114ROX(il,:)
       CCLDL(ilg_loc,:)      = CCLD(il,:)
       RHCL(ilg_loc,:)       = RHC(il,:)
       ANUL(ilg_loc,:)       = ANU(il,:)
@@ -354,7 +353,7 @@ CONTAINS
       WRKBROLL(ilg_loc,:)   = WRKBROL(il,:)
       SALBROLL(ilg_loc,:)   = SALBROL(il,:)
       CSALROLL(ilg_loc,:)   = CSALROL(il,:)
-    
+          
       ! Determine the lev1 for each columns
       ! Note this differs a bit from CanAM since there it is determined for 
       ! the global vertical grid once.
@@ -413,7 +412,7 @@ CONTAINS
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadroll(1,:)
       fsaurol(il,:) = fsauroll(1,:)
-      
+            
       ! Compute the thermal but only with the solar source
       lcsw         = .true.
       lclw         = .true.
@@ -423,11 +422,10 @@ CONTAINS
       ! Adjust the surface emissivity to be 1-albedo.  This is not the way we run the 
       ! model CanAM but it is consistent with the solar calculation.
       
-      SALBROLL = R_ONE-EMISROWL(1)
-      CSALROLL = R_ONE-EMISROWL(1)
-      SALBROTL = R_ONE-EMISROWL(1)
-      CSALROTL = R_ONE-EMISROWL(1)
+      EMISROWL = R_ONE-SALBROLL(1,1)
+      EMISROTL = R_ONE-SALBROLL(1,1)
       
+      IF (il == 1) WRITE(*,*) 'EMIS ', EMISROWL
       CALL RADDRIV10(HRSROWL, HRLROWL, HRSCROWL, HRLCROWL,                                & ! OUTPUT
                      HRSH2OROWL, HRSO3ROWL, HRSCO2ROWL, HRSO2ROWL, HRSCH4ROWL,            &
                      HRLH2OROWL, HRLO3ROWL, HRLCO2ROWL, HRLCH4ROWL,HRLN2OROWL,            &
@@ -473,14 +471,16 @@ CONTAINS
       ! Now accumulate the appropriate output
       fsadrol(il,:) = fsadrol(il,:) + fladroll(1,:)
       fsaurol(il,:) = fsaurol(il,:) + flauroll(1,:)
-
+      
       ! Compute the thermal without any solar (done by making CSZROWL = 0.0)
       lcsw        = .true.
       lclw        = .true.
       lrefract    = .false. ! Don't account for atmospheric refraction
       l_zero_lwsrc = .false. ! Don't zero out thermal sources
 
-      CSZROWL(ilg_loc) = R_ZERO
+      CSZROWL(ilg_loc)    = R_ZERO
+      EMISROWL(ilg_loc)   = EMISROW(il)
+      EMISROTL(ilg_loc,:) = EMISROT(il,:)
       
       CALL RADDRIV10(HRSROWL, HRLROWL, HRSCROWL, HRLCROWL,                                & ! OUTPUT
                      HRSH2OROWL, HRSO3ROWL, HRSCO2ROWL, HRSO2ROWL, HRSCH4ROWL,            &

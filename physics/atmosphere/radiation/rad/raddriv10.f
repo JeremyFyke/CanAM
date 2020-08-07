@@ -2863,7 +2863,7 @@ C
 
         IF(L_ZERO_LWSRC) THEN ! Zero the thermal source
            BF      = 0.0
-           BS      = 0.0
+           BST     = 0.0
            URBF    = 0.0
            A1(:,2) = 0.0
            A1(:,3) = 0.0

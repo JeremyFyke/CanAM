@@ -150,7 +150,7 @@ CONTAINS
     
     CALL CHECK(nf90_inq_varid(ncid, "surface_albedo",  varid))
     CALL CHECK(nf90_get_var(ncid, varid, data_1d))
-        
+    
     il = 1
     DO i_site = 1, n_site
       DO i_expt = 1, n_expt
@@ -182,7 +182,7 @@ CONTAINS
     CALL CHECK(nf90_get_var(ncid, varid, data_1d))
     ! Compute the cosine of the solar zenith angle
     data_1d = COS(DEG2RAD*data_1d)
-
+    
     il = 1
     DO i_site = 1, n_site
       DO i_expt = 1, n_expt
@@ -218,22 +218,27 @@ CONTAINS
     ! CO2
     varname="carbon_dioxide_GM"
     CALL read_rfmip_ghg(CO2ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
+    CO2ROX = CO2ROX*1.5188126
                             
     ! CH4
     varname="methane_GM"
     CALL read_rfmip_ghg(CH4ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
-
+    CH4ROX = CH4ROX*0.5522955
+    
     ! N2O
     varname="nitrous_oxide_GM"
     CALL read_rfmip_ghg(N2OROX, varname, ncid, ilg, n_lay, n_site, n_expt)
+    N2OROX = N2OROX*1.5188126
     
     ! CFC11 (This is "effective" CFC11 in the CanAM so it will also the that here.)
     varname="cfc11eq_GM"
     CALL read_rfmip_ghg(F11ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
-
+    F11ROX = F11ROX*4.7418019
+    
     ! CFC12
     varname="cfc12_GM"
     CALL read_rfmip_ghg(F12ROX, varname, ncid, ilg, n_lay, n_site, n_expt)
+    F12ROX = F12ROX*4.1736279
     
     ! CFC113
     varname="cfc113_GM"
@@ -361,7 +366,7 @@ CONTAINS
       il = 1
       DO i_site = 1, n_site
         DO i_expt = 1, n_expt
-          OZPHS(il,i_lay)   = data_3d(i_lay,i_site,i_expt)
+          OZPHS(il,i_lay)   = data_3d(i_lay,i_site,i_expt)*(48. / 28.97)
           il = il + 1
         END DO ! i_expt
       END DO ! i_site
@@ -451,8 +456,7 @@ CONTAINS
     
     DO i_lay = 1, cfg%ilev
       DO il = 1, cfg%ilg
-        SH = (QC(il,i_lay)*M_h2o)/((QC(il,i_lay)*M_h2o)+(R_ONE-QC(il,i_lay))*M_dry_air)
-        QC(il,i_lay) = SH
+        QC(il,i_lay) = QC(il,i_lay)*0.6219
       END DO ! il
     END DO  ! i_lay
     

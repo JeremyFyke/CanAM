@@ -22,6 +22,7 @@ endif
 FFLAGS_DEFAULT = -traceback -mkl
 FFLAGS = $(FFLAGS_DEFAULT)
 FFLAGS_64BIT = -r8 -i8
+FFLAGS_OPENMP = -openmp
 
 # Set the options for various levels of optimizations
 FFLAGS_OPT  = -fpp -D_IMPI_=4 -D_Cray_XC30 -Qoption,link,--noinhibit-exec -list -O2 -mp1 -static-intel
@@ -47,6 +48,7 @@ endif
 ifeq ($(COMPILE_32BIT),0)
 FFLAGS += $(FFLAGS_64BIT)
 endif
+FFLAGS += $(FFLAGS_OPENMP)
 
 # Build the LDFLAGS varibles
 LDFLAGS += -L/home/scrd102/package/esmf/linux64-hare-esmf-7.0.1-intel-ftn/lib -lesmf -openmp -mkl

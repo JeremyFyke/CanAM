@@ -2,6 +2,8 @@ stages:
   - setup     # Handle all pipeline jobs that setup the testing
   - merge     # Test merging with any some branches
   - compile   # Compile the fully coupled and atmosphere only configurations
+  - run       # Actually run the model
+  - answers   # Check the results of the model integration against stored answers
   - document  # Build the documentation
   - cleanup   # Remove any extraneous pipeline data
 
@@ -52,46 +54,75 @@ compile:spbc-agcm:32bit:
   stage: compile
   variables:
     CONFIG_NAME: "spbc-agcm"
-    CPPDEF: "AMIP/cppdefs/cppdefs_32bit_amip"
-    AGCM_32BIT: "1"
-    AGCM_EXE: "AGCM.spbc-agcm.32bit"
+    CPPDEF:      "AMIP/cppdefs/cppdefs_32bit_amip"
+    AGCM_32BIT:  "1"
+    AGCM_EXE:    "AGCM.spbc-agcm.32bit"
+    CPL_EXE:     "CPL.spbc-agcm.32bit"
   script: &compile_script
+    # Prepare for compilation
     - CONFIG_PATH=$CONFIG_DIR/$CONFIG_NAME
-    - cd $CANESM5_SRC; rm -rf CanAM; cp -rf $CANAM_SRC CanAM; cd CanAM/build
+    - mkdir -p $CONFIG_PATH/run_directory/executables
+    - cd $CANESM5_SRC; rm -rf CanAM; cp -rf $CANAM_SRC CanAM
+    # Build CanAM
+    - cd CanAM/build
     - cp $CANESM5_SRC/CONFIG/$CPPDEF ./cppdef_config.h
     - cp $CONFIG_PATH/cppdefs/cppdef_sizes.h ./
-    - (cd ../../; pwd; ls)
-    - ls ../../CCCma_tools/mkmf
-    - source comp_env; make AGCM_EXE=$AGCM_EXE AGCM32_BIT=$AGCM_32BIT
-    - cp $AGCM_EXE $CONFIG_PATH/run_directory
+    - source comp_env; make AGCM_EXE=$AGCM_EXE AGCM32_BIT=$AGCM_32BIT DEBUG=1
+    - cp $AGCM_EXE $CONFIG_PATH/run_directory/executables
+    # Build CanCPL
+    - cd $CANESM5_SRC/CanCPL/build
+    - cp $CANESM5_SRC/CONFIG/$CPPDEF ./cppdef_config.h
+    - cp $CONFIG_PATH/cppdefs/cppdef_sizes.h ./
+    - source comp_env; make CPL_EXE=$CPL_EXE DEBUG=1
+    - cp $CPL_EXE $CONFIG_PATH/run_directory/executables
 
 compile:spbc-agcm:64bit:
   stage: compile
   variables:
     CONFIG_NAME: "spbc-agcm"
-    CPPDEF: "AMIP/cppdefs/cppdefs_64bit_amip"
-    AGCM_32BIT: "0"
-    AGCM_EXE: "AGCM.spbc-agcm.64bit"
+    CPPDEF:      "AMIP/cppdefs/cppdefs_64bit_amip"
+    AGCM_32BIT:  "0"
+    AGCM_EXE:    "AGCM.spbc-agcm.64bit"
+    CPL_EXE:     "CPL.spbc-agcm.64bit"
   script: *compile_script
 
-# Test the compilation of fully-coupled builds
+  # Test the compilation of fully-coupled builds
 compile:pictrl:32bit:
   stage: compile
   variables:
     CONFIG_NAME: "pictrl"
-    CPPDEF: "ESM/cppdefs/cppdefs_32bit_picontrol"
-    AGCM_32BIT: "1"
-    AGCM_EXE: AGCM.pictrl.32bit
+    CPPDEF:      "ESM/cppdefs/cppdefs_32bit_picontrol"
+    AGCM_32BIT:  "1"
+    AGCM_EXE:    "AGCM.pictrl.32bit"
+    CPL_EXE:     "CPL.pictrl.32bit"
   script: *compile_script
 
 compile:pictrl:64bit:
   stage: compile
   variables:
     CONFIG_NAME: "pictrl" 
-    AGCM_32BIT: "0"
-    CPPDEF: "ESM/cppdefs/cppdefs_64bit_picontrol"
-    AGCM_EXE: AGCM.pictrl.64bit
+    AGCM_32BIT:  "0"
+    CPPDEF:      "ESM/cppdefs/cppdefs_64bit_picontrol"
+    AGCM_EXE:    "AGCM.pictrl.64bit"
+    CPL_EXE:     "CPL.pictrl.64bit"
   script: *compile_script
+
+run:integrate:
+  stage: run
+  variables:
+    CONFIGURATIONS: "spbc-agcm.32bit"
+  script:    
+    - qsub -Wblock=true -v CONFIG_DIR,CONFIGURATIONS .testing/qsub_integrate.sh
+    - if [ $? -ne 0 ]; then cat CanAM_CI.* ; fi
+
+answers:spbc-agcm.32bit:
+  stage: answers 
+  variables:
+    CONFIGURATION: "spbc-agcm.32bit"
+  script:    
+    - cd $CONFIG_DIR/spbc-agcm/answers 
+    - git diff $CONFIGURATION
+    - if [ $? -ne 0 ]; then git diff $CONFIGURATION; fi
 
 ## Doxygen
 pages:

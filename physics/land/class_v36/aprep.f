@@ -220,6 +220,7 @@ C
       REAL  SFCANCMX(ILG,IC)
 C
       INTEGER ICTEM, M, N, K1, K2, L2MAX, NOL2PFTS(IC), ICTEMMOD
+      integer ::    ibfb_froot, ibfb_oxi, ibfb_tke
 C
 C     * COMMON BLOCK PARAMETERS.
 C

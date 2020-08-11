@@ -1024,7 +1024,7 @@ c     * development version is ready for prime-time.
 c
       integer ::    ibfb_froot, ibfb_oxi, ibfb_tke 
       common /ibfb/ ibfb_froot, ibfb_oxi, ibfb_tke
-      data ibfb_froot,ibfb_oxi,ibfb_tke /1,1,1
+      data ibfb_froot,ibfb_oxi,ibfb_tke /1,1,1/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large

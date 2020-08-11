@@ -1015,6 +1015,16 @@ C
       COMMON /LVCOSP/ LLIDAR(LEV_COSP_MAX), LRADAR(LEV_COSP_MAX),
      +                LLIDARTEMP(TEMP_COSP_MAX)
 #endif
+c
+c     * common block to hold switches controlling bit-for-bit for development
+c     * testing against CMIP6. A value of unity means use code that should give
+c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+c     * Ultimately, this will be replaced by a namelist, and discarded once a new
+c     * development version is ready for prime-time.      
+c
+      integer ::    ibfb_froot, ibfb_oxi, ibfb_tke 
+      common /ibfb/ ibfb_froot, ibfb_oxi, ibfb_tke
+      data ibfb_froot,ibfb_oxi,ibfb_tke /1,1,1
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large
@@ -2209,6 +2219,16 @@ C
 #else
       ISAVDTS=0
 #endif
+c
+c     * abort if "ibfb" values not {0,1).
+c
+      if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or.
+     1    (ibfb_oxi  .lt.0 .or. ibfb_oxi  .gt.1) .or.
+     2    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
+        print *, '0ibfb_froot = ',ibfb_froot
+        print *, '0ibfb_oxi   = ',ibfb_oxi
+        print *, '0ibfb_tke   = ',ibfb_tke
+      endif   
 C
 C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
 C

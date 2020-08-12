@@ -1095,8 +1095,6 @@ C
           O3ROW  (I,L) = O3PAK  (IOFF+I,L)
           OHROL  (I,L) = OHPAL  (IOFF+I,L)
           OHROW  (I,L) = OHPAK  (IOFF+I,L)
-          SO4CROL(I,L) = SO4CPAL(IOFF+I,L)
-          SO4CROW(I,L) = SO4CPAK(IOFF+I,L)
           TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
           TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
           EA55ROL(I,L) = EA55PAL(IOFF+I,L)

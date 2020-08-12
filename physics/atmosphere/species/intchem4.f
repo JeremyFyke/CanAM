@@ -8,8 +8,8 @@
      2                      OHROW,  OHROL,H2O2ROW,H2O2ROL,
      3                      O3ROW,  O3ROL, NO3ROW, NO3ROL,
      4                    HNO3ROW,HNO3ROL, NH3ROW, NH3ROL,
-     5                     NH4ROW, NH4ROL,SO4CROW,SO4CROL,
-     6                    IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY,ISULF)
+     5                     NH4ROW, NH4ROL,
+     6                    IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY)
 C
 C     * APR 25,2012 - Y.PENG.    NEW VERSIONO FOR GCM16:
 C     *                          ADD SUZ0,PDSF FOR NEW DUST SCHEME.
@@ -61,11 +61,6 @@ C
       REAL    NH3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
       REAL    NH4ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
       REAL    NH4ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-C
-C     * CLIMATOLOGICAL SULFATE FIELD (FROM UNIT NUXSFX, IFF ISULF=0).
-C
-      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SO4CROL(ILG,ILEV)  !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -107,9 +102,6 @@ C
         HNO3ROW(I,L) = ((STEPSM-1.)*HNO3ROW(I,L) + HNO3ROL(I,L)) /STEPSM 
         NH3ROW (I,L) = ((STEPSM-1.)*NH3ROW (I,L) + NH3ROL (I,L)) /STEPSM 
         NH4ROW (I,L) = ((STEPSM-1.)*NH4ROW (I,L) + NH4ROL (I,L)) /STEPSM 
-        IF(ISULF.EQ.0) THEN
-        SO4CROW(I,L) = ((STEPSM-1.)*SO4CROW(I,L) + SO4CROL(I,L)) /STEPSM 
-        ENDIF
   250 CONTINUE
 C 
       RETURN

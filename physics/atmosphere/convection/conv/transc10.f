@@ -7,10 +7,10 @@
       SUBROUTINE TRANSC10(T,Q,X,XA,P,PF,Z,ZF,DTDT,DQDT,DXDT,MCT,ISHALL,
      1                    LALMA,MB,PRESSG,PCP,DT,RRL,A,B,EPS1,EPS2,GRAV,
      2                    RGAS,RGASV,CPRES,ILEV,ILEVM,ILG,ILGG,IL1,IL2,
-     3                    MSG,MSGG,NTRAC,ITRAC,ISULF,NEQP,ITRPHS,NTRACA,
+     3                    MSG,MSGG,NTRAC,ITRAC,NEQP,ITRPHS,NTRACA,
      4                    INH3,IHNO3,IO3,ICO2,ISO2,ISO4,IHPO,ISSA,ISSC,
      5                    IPAM,PHSROW,CSCBROW,CSCBROL,
-     6                    BCSROW,TCSROW,SO4CROW,
+     6                    BCSROW,TCSROW,
      7                    CVMC,SMCT,CQFXROW,CHFXROW,SCLF,XSRC,XSNK,
      9                    SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,
      A                    SAVERAD)  
@@ -262,7 +262,6 @@ C
       REAL P(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL MCT(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL CVMC(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL SO4CROW(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL PHSROW(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL CLDSROW(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL SCLF(ILG,ILEV) !<Variable description\f$[units]\f$
@@ -404,13 +403,11 @@ C
          DO 280 IL=1,ILGG 
             XG(IL,L,N)=X(ISHALL(IL),L,N)
  280     CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 290 N=1,NTRACA
-            DO 290 L=MSG+1,ILEV 
-            DO 290 IL=1,ILGG 
-               XGA(IL,L,N)=XA(ISHALL(IL),L,N)
- 290        CONTINUE
-         END IF
+         DO 290 N=1,NTRACA
+         DO 290 L=MSG+1,ILEV 
+         DO 290 IL=1,ILGG 
+            XGA(IL,L,N)=XA(ISHALL(IL),L,N)
+ 290     CONTINUE
       ENDIF
 C
 C     * DIMENSIONS OF VERTICAL GRID.
@@ -522,15 +519,13 @@ C
   560          CONTINUE
             ENDIF
   562    CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 565 N=1,NTRACA
-            DO 565 L=MSGG+1,ILEV
-            DO 565 IL=1,ILGG
-               IF ( L.GE.LMAG(IL) )                             THEN
-                  XCTA(IL,L,N)=XGA(IL,LMAG(IL),N)
-               END IF
-  565       CONTINUE
-         END IF
+         DO 565 N=1,NTRACA
+         DO 565 L=MSGG+1,ILEV
+         DO 565 IL=1,ILGG
+            IF ( L.GE.LMAG(IL) )                             THEN
+               XCTA(IL,L,N)=XGA(IL,LMAG(IL),N)
+            END IF
+  565    CONTINUE
       END IF
 C
 C     * PROPERTIES OF AIR PARCEL FOR UNDILUTE ASCENT FROM CLOUD BASE.
@@ -611,18 +606,15 @@ C
  660           CONTINUE
             ENDIF
  665     CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 680 N=1,NTRACA
-            DO 680 L=ILEVM,MSGG+2,-1
-            DO 680 IL=1,ILGG
-               IF (  L.LT.LMAG(IL)
-     1              .AND. L.GE.(LCL(IL)+1) .AND. ISKIP(IL).EQ.0 ) THEN
-                  XCTA(IL,L,N)=XCTA(IL,L+1,N)
-               ENDIF
- 680        CONTINUE
-         ENDIF
+         DO 680 N=1,NTRACA
+         DO 680 L=ILEVM,MSGG+2,-1
+         DO 680 IL=1,ILGG
+            IF (  L.LT.LMAG(IL)
+     1           .AND. L.GE.(LCL(IL)+1) .AND. ISKIP(IL).EQ.0 ) THEN
+               XCTA(IL,L,N)=XCTA(IL,L+1,N)
+            ENDIF
+ 680     CONTINUE
       ENDIF
- 999  CONTINUE
 C
 C     * DENSITY OF DRY AIR.
 C
@@ -645,14 +637,14 @@ C
       CALL SCPRP8(MC,HMNC,QC,XC,HMNF,QF,XF,ZFG,TG,HMNG,QG,XG,
      1            ZG,PG,DG,ILEV,ILEVM,ILG,ILGG,MSGG,NTRAC,ADEF,
      2            NTRACA,ISO2,ISO4,IHPO,INH3,IHNO3,IO3,ICO2,
-     3            IDUA,IDUC,ISSA,ISSC,ISULF,ITRAC,LCL,LMAG,LTM,
+     3            IDUA,IDUC,ISSA,ISSC,ITRAC,LCL,LMAG,LTM,
      4            LNB,FCT,QSTC,PFG,COND,AUTO,RU,RUA,ITRCCH,
      5            RRL,GRAV,CPRES,EPS1,EPS2,A,B,BUOY,TDRY,TFE,WC,TSTAR,
      6            TAUC,DZ,TC,DC,EC,PE,PD,ALPHA,WRK1,HCT,QCT,QLCT,
      7            XCT,NEQP,ACHPA,XCTA,XGA,SC,WRK4,AMHVAL,
      8            RGAS,RGASV,TVFA,GAMMA,DADZF,WRK2,WRK3,ITRPHS,
      9            ISKIP,PHSROW,ISHALL,ISVCONV,ISVCHEM,
-     A            SO4CROW,DCT,DZO,DT,QLWC,SCDN,IPAM)
+     A            DCT,DZO,DT,QLWC,SCDN,IPAM)
 C
 C     * LIMIT CLOUD BASE MASS FLUX TO ITS THEORETICAL MAXIMUM VALUE.
 C
@@ -683,7 +675,7 @@ C
      4             ITRAC,CPRES,RRL,GRAV,ACOR,ACORX,DSR,WC,SC,RU,
      5             AUTO,QLCT,WRK4,PCP,DT,SCLF,ISO2,ISO4,IHPO,
      6             IDUA,IDUC,XSRC,XSNK,
-     8             ISHALL,ISVCONV,ISVCHEM,ISULF )
+     8             ISHALL,ISVCONV,ISVCHEM )
 C
 C     * FLUXES OF TOTAL WATER MIXING RATIO AND LIQUID WATER STATIC ENERGY
 C     * AT CLOUD BASE. POSITIVE SIGN FOR UPWARD FLUXES.

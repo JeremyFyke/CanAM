@@ -12,7 +12,7 @@
      5                 CAPEROW, BCDROW, BCSROW, TCDROW, TCSROW,CDCBROW,
      6                 CSCBROW,DEPBROL, BCDROL, TCDROL,
      7                 WDD4ROW,WDD6ROW,WDS4ROW,WDS6ROW,
-     8                 CLCVROW,SO4CROW,QFXROW,TFXROW,WDDDROW,
+     8                 CLCVROW,QFXROW,TFXROW,WDDDROW,
      9                 WDDBROW,WDDOROW,WDDSROW,WDSDROW,WDSBROW,WDSOROW,
      A                 WDSSROW,
      B                 CBMF,CQFXROW,CHFXROW,SCLF,SCDN,SLWC,
@@ -22,7 +22,7 @@
      E                 ILEV,ILEVM,LEV,ILG,IL1,IL2,
      F                 RGAS,GRAV,CPRES,DELT,ZTMST,JLAT,JLATPR,KOUNT,
      G                 ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
-     H                 NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
+     H                 NTRAC,ITRAC,ITRPHS,ITRCCH,
      I                 ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
      J                 IOCO,IOCY,IPAM,LSTAG)
 C
@@ -284,7 +284,7 @@ C
       REAL  , DIMENSION(ILG,LEV,NTRAC)   :: XH
       REAL  , DIMENSION(ILG,ILEV)        :: T,QH,U,V,UTG,VTG
       REAL  , DIMENSION(ILG,ILEV)        :: SCLF,SCDN,SLWC,ZXQL,DQLDT
-      REAL  , DIMENSION(ILG,ILEV)        :: DEL,SHJ,SHBJ,TF,SO4CROW
+      REAL  , DIMENSION(ILG,ILEV)        :: DEL,SHJ,SHBJ,TF
 c*
       REAL  , DIMENSION(ILG,ILEV)        :: SGJ,SGBJ
 c*
@@ -1115,7 +1115,7 @@ C
 C
 C       *** ADDITIONAL TRACERS.
 C
-        IF ( ITRAC.NE.0 .AND. ISULF.NE.0 ) THEN
+        IF ( ITRAC.NE.0 ) THEN
            DO 510 L=1,ILEV
            DO 510 IL=IL1,IL2
               XGA(IL,L,IU ) = 0.
@@ -1135,11 +1135,11 @@ C
         CALL TRANSC10(T,Q,X,XGA,P,PF,Z,ZF,DSDT,DQDT,DXDT,MCT,ISHALL,
      1               MAXI,MB,PRESSG,PCPS,ZTMST,RRL,A,B,EPS1,EPS2,
      2               GRAV,RGAS,RGASV,CPRES,ILEV,ILEVM,ILG,ILGG,
-     3               IL1,IL2,MSG,MSGG,NTRAC,ITRAC,ISULF,NEQP,ITRPHS,
+     3               IL1,IL2,MSG,MSGG,NTRAC,ITRAC,NEQP,ITRPHS,
      4               NTRACA,INH3,IHNO3,IO3,ICO2,ISO2,ISO4,IHPO,ISSA,
      5               ISSC,IPAM,
      6               PHSROW,CSCBROW,CSCBROL,
-     7               BCSROW,TCSROW,SO4CROW,
+     7               BCSROW,TCSROW,
      8               CVMCROW,SMCT,CQFXROW,CHFXROW,SCLF,XSRC,XSNK,
      9               SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,SAVERAD)
 C

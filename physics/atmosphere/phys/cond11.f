@@ -3,8 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE COND11(ISULF,XROW,TH,QV,RH,ZCLF,ZCDN,DSHJ,SHJ,SHTJ,
-     1                  ZRFL,ZSFL,PRESSG,SO4CROW,QLWC,
+      SUBROUTINE COND11(XROW,TH,QV,RH,ZCLF,ZCDN,DSHJ,SHJ,SHTJ,
+     1                  ZRFL,ZSFL,PRESSG,QLWC,
      2                  QIWC,TF,DQLDT,ZFEVAP,ZMRATEP,ZFSNOW,ZMLWC,
      3                  CLRFR,ZFRAIN,CVAR,CVDU,CVSG,PBLT,QC,RHC,
      4                  CLRFS,ZFSUBL,QCWVAR,
@@ -232,7 +232,6 @@ C
       REAL   ZRFL   (ILG)       !<Variable description\f$[units]\f$
       REAL    ZSFL  (ILG)       !<Variable description\f$[units]\f$
       REAL    PRESSG(ILG)       !<Variable description\f$[units]\f$
-      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
       REAL      QLWC(ILG,ILEV)  !<Variable description\f$[units]\f$
       REAL      QIWC(ILG,ILEV)  !<Variable description\f$[units]\f$
 C

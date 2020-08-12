@@ -9,9 +9,8 @@
      3                    H2O2PAK,H2O2PAL,  O3PAK,  O3PAL,
      4                     NO3PAK, NO3PAL,HNO3PAK,HNO3PAL,
      5                     NH3PAK, NH3PAL, NH4PAK, NH4PAL,
-     6                    SO4CPAK,SO4CPAL,
-     7                    NLON,NLAT,ILEV,INCD,IDAY,MDAY,MDAY1,
-     8                    KOUNT,IJPAK,NUCH,NUOX,NUXSFX,ISULF,LH,GG)
+     6                    NLON,NLAT,ILEV,INCD,IDAY,MDAY,MDAY1,
+     7                    KOUNT,IJPAK,NUCH,NUOX,LH,GG)
 C
 C     * JUN 11, 2018 - M.LAZARE. Read from unit number NUCH ("llchem" file)
 C     *                          instead of NUGG for non-transient chemistry
@@ -77,12 +76,6 @@ C
       REAL NH3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
       REAL NH4PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
       REAL NH4PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-
-C
-C     * CLIMATOLOGICAL SULFATE CONCENTRATIONS FROM FILE NUXSFX (IFF ISULF=0).
-C
-      REAL SO4CPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL SO4CPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
 C
       REAL GG(*)               !<Variable description\f$[units]\f$
 C
@@ -166,14 +159,6 @@ C
      1                  LH(L),GG)
    14     CONTINUE     
 C
-          IF(ISULF.EQ.0) THEN
-            REWIND NUXSFX
-            DO 15  L=1,ILEV
-              CALL GETGGBX(SO4CPAK(1,L),NC4TO8("SO4C"),NUXSFX,NLON,NLAT,
-     1                     IDAY,LH(L),GG)
-   15       CONTINUE     
-          ENDIF  
-C
           DO 16 L=1,ILEV
           DO 16 I=1,IJPAK
              OHPAL  (I,L) = OHPAK  (I,L)
@@ -183,9 +168,6 @@ C
              HNO3PAL(I,L) = HNO3PAK(I,L)
              NH3PAL (I,L) = NH3PAK (I,L)
              NH4PAL (I,L) = NH4PAK (I,L)
-             IF(ISULF.EQ.0) THEN
-             SO4CPAL(I,L) = SO4CPAK(I,L)
-             ENDIF  
    16     CONTINUE     
 
         ELSE
@@ -246,14 +228,6 @@ C
      1                 LH(L),GG)
    26    CONTINUE     
 C
-         IF(ISULF.EQ.0) THEN
-           REWIND NUXSFX
-           DO 27  L=1,ILEV
-             CALL GETGGBX(SO4CPAK(1,L),NC4TO8("SO4C"),NUXSFX,NLON,NLAT,
-     1                    JOUR1,LH(L),GG)
-   27      CONTINUE     
-         ENDIF
-C
          REWIND NUCH
 C
          CALL GETGGBX(DMSOPAL,NC4TO8("DMSO"),NUCH,NLON,NLAT,JOUR,1,GG)
@@ -298,14 +272,6 @@ C
      1                 LH(L),GG)
    36    CONTINUE     
 C
-         IF(ISULF.EQ.0) THEN
-           REWIND NUXSFX
-           DO 37  L=1,ILEV
-             CALL GETGGBX(SO4CPAL(1,L),NC4TO8("SO4C"),NUXSFX,NLON,NLAT,
-     1                    JOUR,LH(L),GG)
-   37      CONTINUE     
-         ENDIF
-C
          LON=NLON-1
          DAY1=REAL(MDAY1) 
          DAY2=REAL(IDAY)
@@ -332,9 +298,6 @@ C
            HNO3PAK(I,L)=W1*HNO3PAL(I,L) + W2*HNO3PAK(I,L)
            NH3PAK (I,L)=W1*NH3PAL (I,L) + W2*NH3PAK (I,L)
            NH4PAK (I,L)=W1*NH4PAL (I,L) + W2*NH4PAK (I,L)
-           IF(ISULF.EQ.0) THEN
-             SO4CPAK(I,L)=W1*SO4CPAL(I,L) + W2*SO4CPAK(I,L)
-           ENDIF
   150    CONTINUE    
 
         ELSE

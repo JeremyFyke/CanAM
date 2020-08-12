@@ -3,6 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
+
+#include "cppdef_config.h"
+
       SUBROUTINE PHYOPT_POSTDATA
       use debaexe
       use phy_options

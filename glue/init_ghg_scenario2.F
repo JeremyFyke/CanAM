@@ -184,7 +184,7 @@ c-----------------------------------------------------------------------
             write(6,*)' '
          endif
      
-         CALL read_ghg_timeseries()
+!QMW         CALL read_ghg_timeseries()
 
       !--- Put the data just read into the appropriate array
 

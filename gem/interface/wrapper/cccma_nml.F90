@@ -95,8 +95,9 @@
                       f11_scn_mode     ,   &
                       f12_scn_mode     ,   &
                       f113_scn_mode    ,   &
-                      f114_scn_mode    ,   &
-                      ghg_internal_init   
+                      f114_scn_mode
+!                      f114_scn_mode    ,   &
+!                      ghg_internal_init   
  6002 format("&ghg_config" /                  &
        "  co2_scn_offset = ",I8,/             &
        "  ch4_scn_offset = ",I8,/             &
@@ -112,7 +113,7 @@
        "  f12_scn_mode = ",I8,/               &
        " f113_scn_mode = ",I8,/               &
        " f114_scn_mode = ",I8,/               &
-       " ghg_internal_init = ",I8,/           &
+!       " ghg_internal_init = ",I8,/           &
        "/") 
       close(iu)
 

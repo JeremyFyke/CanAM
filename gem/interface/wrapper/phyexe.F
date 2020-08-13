@@ -19,20 +19,23 @@
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------------------
 !** s/p phyexe
-Subroutine phyexe ( e   ,   d,    f,    v, &
-                    esiz,dsiz, fsiz, vsiz, &
-                    trnch, kount, ni, nk )
+
+#include "cppdef_config.h"
+
+      Subroutine phyexe ( e   ,   d,    f,    v, 
+     +              esiz,dsiz, fsiz, vsiz, 
+     +              trnch, kount, ni, nk )
 !
         use debaexe
         use phy_options
  	use phybus
         use psizes_19
-	use comrow12
-  Implicit None
+!	use comrow12
+        Implicit None
 #include <arch_specific.hf>
 !
-  Integer esiz,dsiz,fsiz,vsiz,trnch,kount,ni,nk
-  Real e(esiz), d(dsiz), f(fsiz), v(vsiz)
+        Integer esiz,dsiz,fsiz,vsiz,trnch,kount,ni,nk
+        Real e(esiz), d(dsiz), f(fsiz), v(vsiz)
 !
 !
 !author
@@ -76,6 +79,7 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
 !#include "comrow12.cdk"
 !#include "debaexe.cdk"
 #include "setaexe.cdk"
+#include "comrow12.cdk"
 !
 !modules
 !
@@ -91,8 +95,8 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
 !     common blocks from spwcon10.
 !
       real ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres,rgasv,cpresv
-      common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp,   &
-                      rgoasq, cpres, rgasv, cpresv
+      common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, 
+     +                    rgoasq, cpres, rgasv, cpresv
 
       real pi,rvord,tfrez,hs,hv,daylnt
       common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
@@ -193,11 +197,12 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
 
         integer indx,lght,soit
 
-	call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
+!	call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
 
 
 	v=0.
         call bus2rowi (f,v,d,ni,nk-1)
+	return
 
 !***********************************************************************
 !     obtain fields from dynamics bus
@@ -219,7 +224,8 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
       end do
 
       do n = 1,ntraca
-      call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n+1))//':P','D',indx,lght,soit)
+      call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n+1))//':P','D',
+     *  indx,lght,soit)
       do k = 1,nk-1
       do i = 1,ni
 	tracg(i,k,n) = d(indx + ik(i,k))
@@ -413,22 +419,22 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
 !     perform physics calculations.
 !
 
-      call physici(trnch,                                              &
-            qg,  tempg,     xg,     ug,     vg, pressg, wg,             &
-         qorow,  xorow,                                                 &
-           qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),                 &
-           sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                 &
-          radj,   ilsl,     jl, deglon,                                 &
-       envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, &
-        nazmth,   nhar,                                                 &
-          delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,         &
-          lmam,   lcsw,   lclw, lscosp,                                 &
-          icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,     &
-          nups, kstart,  kount,    gmt,  moist, iocean, icemod,  isulf, &
-            nk,      1,     ni, jlatpr,                                 &
-         itrac,itraflx,                                                 &
-        itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,         &
-        iaind,ntracp,itrsrf,contrac,mw,tmin)
+      call physici(trnch,                                              
+     +      qg,  tempg,     xg,     ug,     vg, pressg, wg,             
+     +   qorow,  xorow,                                                 
+     +     qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),                 
+     +     sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                 
+     +    radj,   ilsl,     jl, deglon,                                 
+     + envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, 
+     +  nazmth,   nhar,                                                 
+     +    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,        
+     +    lmam,   lcsw,   lclw, lscosp,                                 
+     +    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,     
+     +    nups, kstart,  kount,    gmt,  moist, iocean, icemod,  isulf, 
+     +      nk,      1,     ni, jlatpr,                                 
+     +   itrac,itraflx,                                                 
+     +  itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,         
+     +  iaind,ntracp,itrsrf,contrac,mw,tmin)
 !======================================================================
           do k=1,nk-1
           do i=1,ni
@@ -486,7 +492,8 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
 	enddo
 	enddo
 
-      call phybusindx ('TR/'//trim(adv_Tr3d_name_S(1))//':P','D',indx,lght,soit)
+      call phybusindx ('TR/'//trim(adv_Tr3d_name_S(1))//':P','D',
+     *  indx,lght,soit)
       do k = 1,nk-1
       do i = 1,ni
 !       d(indx + ik(i,k))=d(indx + ik(i,k))+v(huphytd+ik(i,k))*delt
@@ -495,7 +502,8 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
       end do
 
       do n = 1,ntraca
-      call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n+1))//':P','D',indx,lght,soit)
+      call phybusindx ('TR/'//trim(adv_Tr3d_name_S(n+1))//':P','D',
+     *     indx,lght,soit)
       do k = 1,nk-1
       do i = 1,ni
 !       d(indx + ik(i,k))=d(indx + ik(i,k))+wtractg(i,k,n)*delt
@@ -520,7 +528,7 @@ Subroutine phyexe ( e   ,   d,    f,    v, &
 !
 !----------------------------------------------------------------
 !
-End Subroutine phyexe
+      End Subroutine phyexe
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

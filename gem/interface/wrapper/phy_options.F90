@@ -19,6 +19,8 @@
 !CANADA, H9P 1J3; or send e-mail to service.rpn@ec.gc.ca
 !-------------------------------------- LICENCE END --------------------------------------
 
+#include "cppdef_config.h"
+
 module phy_options
    use phy_typedef, only: PHY_ERROR
    implicit none

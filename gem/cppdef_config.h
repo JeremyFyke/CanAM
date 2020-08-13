@@ -5,7 +5,7 @@
 #undef with_solvar
 
 !   ---- Set the use of explosive volcanoes.
-#define explvol
+#undef explvol
 
 !   ---- Set the (possible) use of modeling inland lakes.
 !   ---- These two choices are mutually exclusive and
@@ -317,7 +317,7 @@
 #define with_COUPLED_
 
 ! ---- include mpi cpp key for the coupler
-#define use_mpi
+!QMW#define use_mpi
 
 ! ---- change dyncore
 #define use_gem

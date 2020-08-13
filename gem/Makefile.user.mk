@@ -65,11 +65,6 @@ endif
 # RPNPHY_VERSION=$(USER)
 # GEMDYN_VERSION=$(USER)
 
-DEFINE = -Disnoalb \
-         -Dcarbon  \
-         -Dspecified_co2 \
-         -Dmam 
-
 ifneq (,$(ATM_MODEL_USERLIBS))
 ifeq (,$(COMP_RULES_FILE))
 ifeq (,$(wildcard $(HOME)/userlibs/$(EC_ARCH)/Compiler_rules))
@@ -85,15 +80,6 @@ $(info ## ==== Makefile.user.mk [END] ========================================)
 endif
 
 CCCMAPHY_VERSION = 4.8-LTS.13
-
-MODEL2_DEFINE = -Duse_mcica \
-         -Dsalbtable \
-         -Dmyrssti="idummy3" \
-         -Dxtrachem  \
-         -Dxtraconv  \
-         -Dtransient_aerosol_emissions  \
-         -Demists    \
-         -Dtransient_ozone_concentrations 
 
 #SRCPATH_INCLUDE := $(CONST_SRCPATH_INCLUDE) 
 #VPATH           := $(CONST_VPATH) #$(ROOT)/$(CONST_BUILDSRC)

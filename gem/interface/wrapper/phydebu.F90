@@ -15,6 +15,9 @@
 !-------------------------------------- LICENCE END --------------------------------------
 
 !/@*
+
+#include "cppdef_config.h"
+
 function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
    use iso_c_binding
    use phy_typedef, only: PHY_ERROR, PHY_OK
@@ -388,7 +391,8 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       endif
       !--- NOTE: If interp_ghgts is returned .False. then
       !--- GHG time series arrays are initializated to zero
-      call init_ghg_scenario2(interp_ghgts, init_ghg_mode, mynode)
+!      call init_ghg_scenario2(interp_ghgts, init_ghg_mode, mynode)
+!      call init_ghg_scenario2(interp_ghgts, mynode)
 
 #if defined (transient_aerosol_emissions)
       call init_aerosol_scenario(irefyra,mynode)

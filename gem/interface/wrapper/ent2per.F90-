@@ -3,6 +3,8 @@
 !!
 !! @author Routine author name(s)
 !	
+#include "cppdef_config.h"
+
 	subroutine ent2per (e,esiz,f,fsiz,d,dsiz,ni,nk,kount,trnch)
         use debaexe
         use phy_options

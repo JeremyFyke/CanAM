@@ -3,6 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
+
+#include "cppdef_config.h"
+
 	MODULE debaexe
         use msizes
       integer ntrac_bigsize

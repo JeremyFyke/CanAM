@@ -589,7 +589,11 @@ C
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
+#ifdef use_spectral
 #include "comrow12.h"
+#elif defined use_gem
+#include "comrow12.cdk"
+#endif
 C
 C     * I/O ARRAYS TRANSFORMED FROM SPECTRAL DOMAIN.
 C

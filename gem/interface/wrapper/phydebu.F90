@@ -392,7 +392,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       !--- NOTE: If interp_ghgts is returned .False. then
       !--- GHG time series arrays are initializated to zero
 !      call init_ghg_scenario2(interp_ghgts, init_ghg_mode, mynode)
-!      call init_ghg_scenario2(interp_ghgts, mynode)
+      call init_ghg_scenario2(interp_ghgts, mynode,F_path_S)
 
 #if defined (transient_aerosol_emissions)
       call init_aerosol_scenario(irefyra,mynode)

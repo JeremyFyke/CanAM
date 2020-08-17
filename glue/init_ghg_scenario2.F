@@ -6,7 +6,11 @@
 !! @author Routine author name(s)
 !
 
+#ifdef use_spectral
       subroutine INIT_GHG_SCENARIO2(interp_ghgts,mynode)
+#elif defined use_gem
+      subroutine INIT_GHG_SCENARIO2(interp_ghgts,mynode,F_path_S)
+#endif
 c***********************************************************************
 c Read GHG scenario values from a file named GHG_SCENARIO
 c
@@ -29,6 +33,9 @@ c***********************************************************************
 
       implicit none
 
+#ifdef use_gem
+      character*(*) F_path_S
+#endif
       !--- Input
       integer :: init_mode	
       integer*4 :: mynode	!<Variable description\f$[units]\f$
@@ -184,7 +191,11 @@ c-----------------------------------------------------------------------
             write(6,*)' '
          endif
      
-!QMW         CALL read_ghg_timeseries()
+#ifdef use_spectral
+         CALL read_ghg_timeseries()
+#elif defined use_gem
+         CALL read_ghg_timeseries(F_path_S)
+#endif
 
       !--- Put the data just read into the appropriate array
 

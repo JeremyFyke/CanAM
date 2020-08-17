@@ -237,13 +237,13 @@ C==================================================================
 ! nswe ... number of snow water equivalents
 ! nbnd ... number of solar radiation bands
 
-      INTEGER, PARAMETER :: nsmu = 10, &
-                            nsfa = 11, &
-                            nbc  = 20, &
-                            nsgs = 10, &
-                            nswe = 11, &
-                            nbnd = 4,  &
-                            irec = nsmu*nsfa*nbc*nsgs*nswe
+      INTEGER, PARAMETER :: nsmu = 10,  
+     +                      nsfa = 11,  
+     +                      nbc  = 20,  
+     +                      nsgs = 10,  
+     +                      nswe = 11,  
+     +                      nbnd = 4,   
+     +                      irec = nsmu*nsfa*nbc*nsgs*nswe
 
       integer  wkoffit,FTYP
       external wkoffit
@@ -264,7 +264,8 @@ C==================================================================
       CHARACTER(LEN=4) :: CNAM
 
 !     Need four look up tables.
-      REAL, DIMENSION(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: albdif, albdir, trandif, trandir
+      REAL, DIMENSION(nbc,nswe,nsgs,nsmu,nsfa,nbnd) :: 
+     +               albdif, albdir, trandif, trandir
 
       COMMON /SNOWALBLUT/ albdif,albdir,snow_alb_lut_init
       COMMON /SNOWTRANLUT/ trandif,trandir,snow_tran_lut_init
@@ -290,16 +291,16 @@ C==================================================================
       fichier= trim(F_path_S)//'rad_table.fst'
 
       IF (MYNODE.EQ.0) THEN
-        WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: Initializing snow albedo'  &
-                   ,' lookup table with data from a file.'
+        WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: Initializing snow albedo'
+     +            ,' lookup table with data from a file.'
       ENDIF
 
       FTYP = WKOFFIT( fichier )
 
       if (FTYP.ne.1 .and. FTYP.ne.33) then
-          WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: ',               &
-                    'Either the snow_albedo_lookup_table is ',  &
-                    'empty or not the right type.'
+          WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: ',                
+     +              'Either the snow_albedo_lookup_table is ',   
+     +              'empty or not the right type.'
           CALL XIT('INIT_SNOW_SURFACE_ALBEDO',-1)
       endif
 
@@ -307,14 +308,14 @@ C==================================================================
       IU = 0
       ier = fnom( IU,fichier,'STD+RND+R/O', 0 )
       IF (ier.ne.0) THEN
-          WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: fnom,',                &
-                    'Error accessing snow_albedo_lookup_table'
+          WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: fnom,', 
+     +              'Error accessing snow_albedo_lookup_table'
         CALL XIT('INIT_SNOW_SURFACE_ALBEDO',-1)
       ENDIF
       ier = fstouv( IU, 'RND' )
       IF (ier.lt.0) THEN
-          WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: fstouv ,',ier,         &
-                    'Error accessing snow_albedo_lookup_table'
+          WRITE(6,*)'INIT_SNOW_SURFACE_ALBEDO: fstouv ,',ier,
+     +              'Error accessing snow_albedo_lookup_table'
         CALL XIT('INIT_SNOW_SURFACE_ALBEDO',-1)
       ENDIF
 
@@ -323,41 +324,41 @@ C==================================================================
          WRITE(CNAM,1001) "ADF",I
 
          cle = 0
-         cle = fstlirx( albdif(1,1,1,1,1,I),                     &
-                        cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO',        &
-                        -1,-1,-1,' ',CNAM )
-         if (cle.lt.0 .or. ni*nj*nk.ne.IREC)                     &
-            CALL XIT('INIT_SURFACE_ALBEDO',-2)
+         cle = fstlirx( albdif(1,1,1,1,1,I),
+     +                  cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO',
+     +                  -1,-1,-1,' ',CNAM )
+         if (cle.lt.0 .or. ni*nj*nk.ne.IREC)
+     +      CALL XIT('INIT_SURFACE_ALBEDO',-2)
       ENDDO
       DO I=1,nbnd
          WRITE(CNAM,1001) "ADR",I
 
          cle = 0
-         cle = fstlirx( albdir(1,1,1,1,1,I),                     &
-                        cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO',        &
-                        -1,-1,-1,' ',CNAM )
-         if (cle.lt.0 .or. ni*nj*nk.ne.IREC)                     &
-            CALL XIT('INIT_SURFACE_ALBEDO',-2)
+         cle = fstlirx( albdir(1,1,1,1,1,I), 
+     +                  cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO',
+     +                  -1,-1,-1,' ',CNAM )
+         if (cle.lt.0 .or. ni*nj*nk.ne.IREC) 
+     +      CALL XIT('INIT_SURFACE_ALBEDO',-2)
       ENDDO
       DO I=1,nbnd
          WRITE(CNAM,1001) "TDF",I
 
          cle = 0
-         cle = fstlirx( trandif(1,1,1,1,1,I),                    &
-                        cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO',        &
-                        -1,-1,-1,' ',CNAM )
-         if (cle.lt.0 .or. ni*nj*nk.ne.IREC)                     &
-            CALL XIT('INIT_SURFACE_ALBEDO',-2)
+         cle = fstlirx( trandif(1,1,1,1,1,I), 
+     +                  cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO', 
+     +                  -1,-1,-1,' ',CNAM )
+         if (cle.lt.0 .or. ni*nj*nk.ne.IREC)  
+     +      CALL XIT('INIT_SURFACE_ALBEDO',-2)
       ENDDO
       DO I=1,nbnd
          WRITE(CNAM,1001) "TDR",I
 
          cle = 0
-         cle = fstlirx( trandir(1,1,1,1,1,I),                    &
-                        cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO',        &
-                        -1,-1,-1,' ',CNAM )
-         if (cle.lt.0 .or. ni*nj*nk.ne.IREC)                     &
-            CALL XIT('INIT_SURFACE_ALBEDO',-2)
+         cle = fstlirx( trandir(1,1,1,1,1,I),
+     +                  cle,IU,ni,nj,nk,-1,'SNOW_ALBEDO', 
+     +                  -1,-1,-1,' ',CNAM )
+         if (cle.lt.0 .or. ni*nj*nk.ne.IREC) 
+     +      CALL XIT('INIT_SURFACE_ALBEDO',-2)
       ENDDO
       ier = fstfrm( IU )
       ier = fclos( IU )

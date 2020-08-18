@@ -3,6 +3,9 @@
 !!
 !! @author Routine author name(s)
 !
+#include "cppdef_config.h"
+
+#ifdef use_spectral
 
       SUBROUTINE READ_GHG_TIMESERIES()
 
@@ -160,6 +163,179 @@
       RETURN
 
       END
+
+#elif defined use_gem
+      SUBROUTINE READ_GHG_TIMESERIES(F_path_S)
+
+! Purpose:
+!
+!-----------------------------------------------------------
+! Read in the greenhouse gas time-series file selected.
+!-----------------------------------------------------------
+
+! Method:
+!
+!-----------------------------------------------------------
+! Read in all data from the specified file.  The expectation
+! is that the following data will be in the file in the 
+! following order with the following variable names.
+!
+! It is also assumed that the time-series are "padded" with an
+! extra points at the beginning and end so the values can be
+! interpolated.
+!
+! YRFR - Years associated with each time-series as year fractions
+!        i.e., 1990.5
+!  CO2 - Carbon dioxide
+!  CH4 - Methane
+!  N2O - Nitrous Oxide
+! CE11 - Effective CFC-11
+! CF11 - CFC-11
+! CF12 - CFC-12
+! F113 - CFC-113
+! F114 - CFC-114
+!-----------------------------------------------------------
+
+      USE ghgts2_defs
+
+      implicit none
+
+      character*(*) F_path_S
+      character*1024 fichier
+
+      integer*4 mynode
+      common /mpinfo/ mynode
+
+      integer  iu,newunit
+      integer  wkoffit,ftyp
+      external wkoffit
+      integer  ier,cle,ni,nj,nk
+      integer  fnom,fstouv,fstlirx,fstfrm,fclos
+      external fnom,fstouv,fstlirx,fstfrm,fclos
+
+!.... Get an available unit number
+      iu=newunit(80)
+
+!.... Read data from albedo lookup tables
+      fichier= trim(F_path_S)//'rad_table.fst'
+
+      if (mynode.eq.0) then
+        WRITE(6,*)'GEM:GHGTS: Initializing ghg from a file '
+      endif
+
+!.... Check file type
+      ftyp = wkoffit ( fichier )
+      if (ftyp.ne.1 .and. ftyp.ne.33) then
+         WRITE(6,*)'GEM:GHGTS: ',
+     +             'Either the ghg timeseries is ',
+     +             'empty or not the right type.'
+         CALL XIT('GEM:GHGTS:',-1)
+      endif
+
+!.... Open the file containing the ghg timeseries 
+      iu = 0
+      ier = fnom( iu,fichier,'STD+RND+R/O', 0 )
+      IF (ier.ne.0) THEN
+         WRITE(6,*)'GEM:GHGTS: fnom,',
+     +             'Error accessing ghg timeseries file'
+         CALL XIT('GEM:GHGTS:',-1)
+      ENDIF
+
+      ier = fstouv( iu, 'RND' )
+      IF (ier.lt.0) THEN
+         WRITE(6,*)'GEM:GHGTS: fstouv ,',ier,
+     +             'Error accessing ghg timeseriess'
+         CALL XIT('GEM:GHGTS:',-1)
+      ENDIF
+
+!.... Read in the time
+      GHGTS_TIME(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_time,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','YRFR')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-2)
+      if (ni.gt.max_ghg_scn) then
+         WRITE(6,*)
+     +     'INCREASE THE VALUE OF MAX_GHG_SCN IN MODULE GHGTS2_DEFS',
+     +     ' TO AT LEAST ', ni
+         CALL XIT('GEM:GHGTS',-3)
+      endif
+
+!.... Set the number of timesteps to IBUF(5) for all gases
+!.... Note that "f11" will cover CFC-11 and effective CFC-11
+      n_co2_scn  = nj
+      n_ch4_scn  = nj
+      n_n2o_scn  = nj
+      n_f11_scn  = nj
+      n_f12_scn  = nj
+      n_f113_scn = nj
+      n_f114_scn = nj
+
+!.... Now read in the gases from the file
+
+! CO2
+      GHGTS_CO2(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_co2,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','CO2')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! CH4
+      GHGTS_CH4(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_ch4,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','CH4')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! N2O
+      GHGTS_N2O(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_n2o,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','N2O')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! CE11
+      GHGTS_E11(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_e11,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','CE11')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! CF11
+      GHGTS_F11(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_f11,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','CF11')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! CF12
+      GHGTS_F12(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_f12,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','CF12')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! F113
+      GHGTS_F113(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_f113,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','F113')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+! F114
+      GHGTS_F114(:) = 0.0
+      cle = 0
+      cle = fstlirx(ghgts_f114,
+     +      cle,iu,ni,nj,nk,-1,'GHG',-1,-1,-1,' ','F114')
+      if (cle.lt.0 ) CALL XIT('GEM:GHGTS',-5)
+
+      ier = fstfrm( iu )
+      ier = fclos( iu )
+
+      RETURN
+
+      END
+#endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

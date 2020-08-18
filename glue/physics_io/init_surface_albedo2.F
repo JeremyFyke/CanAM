@@ -177,16 +177,16 @@ c          IF (ICHKSUM.NE.4853) THEN ! checksum for old table
         IF (KSALB.EQ.1) THEN
 
           IF (MYNODE.EQ.0) THEN
-            WRITE(6,*)'INIT_SURFACE_ALBEDO: Initializing albedo'  &
-                     ,' lookup table with data from a file.'
+            WRITE(6,*)'INIT_SURFACE_ALBEDO: Initializing albedo' 
+     +               ,' lookup table with data from a file.'
           ENDIF
 
           FTYP = WKOFFIT( fichier )
 #if !defined (CCCMA_IO)
           if (FTYP.ne.1 .and. FTYP.ne.33) then
-              WRITE(6,*)'INIT_SURFACE_ALBEDO: ',                     &
-                        'Either the nasa_albedo_lookup_table2 is ',  &
-                        'empty or not the right type.'
+              WRITE(6,*)'INIT_SURFACE_ALBEDO: ',                     
+     +                  'Either the nasa_albedo_lookup_table2 is ', 
+     +                  'empty or not the right type.'
               CALL XIT('INIT_SURFACE_ALBEDO',-1)
           endif
 
@@ -194,14 +194,14 @@ c          IF (ICHKSUM.NE.4853) THEN ! checksum for old table
           IU = 0
           ier = fnom( IU,fichier,'STD+RND+R/O', 0 )
           IF (ier.ne.0) THEN
-              WRITE(6,*)'INIT_SURFACE_ALBEDO: fnom,',                &
-                        'Error accessing nasa_albedo_lookup_table2'
+              WRITE(6,*)'INIT_SURFACE_ALBEDO: fnom,', 
+     +                  'Error accessing nasa_albedo_lookup_table2'
             CALL XIT('INIT_SURFACE_ALBEDO',-1)
           ENDIF
           ier = fstouv( IU, 'RND' )
           IF (ier.lt.0) THEN
-              WRITE(6,*)'INIT_SURFACE_ALBEDO: fstouv ,',ier,         &
-                        'Error accessing nasa_albedo_lookup_table2'
+              WRITE(6,*)'INIT_SURFACE_ALBEDO: fstouv ,',ier, 
+     +                  'Error accessing nasa_albedo_lookup_table2'
             CALL XIT('INIT_SURFACE_ALBEDO',-1)
           ENDIF
 
@@ -209,19 +209,19 @@ c          IF (ICHKSUM.NE.4853) THEN ! checksum for old table
           LREC=nb*nc*nw*ns
           cle = 0
           DO I=1,nt
-             cle = fstlirx( ALBEDO_TABLE(1,1,1,1,I),                 &
-                            cle,IU,ni,nj,nk,-1,'NASA_ALBEDO',        &
-                            -1,-1,I,' ','ALB' )
-             if (cle.lt.0 .or. ni*nj*nk.ne.LREC)                     &
-                CALL XIT('INIT_SURFACE_ALBEDO',-2)
+             cle = fstlirx( ALBEDO_TABLE(1,1,1,1,I), 
+     +                      cle,IU,ni,nj,nk,-1,'NASA_ALBEDO',
+     +                      -1,-1,I,' ','ALB' )
+             if (cle.lt.0 .or. ni*nj*nk.ne.LREC) 
+     +          CALL XIT('INIT_SURFACE_ALBEDO',-2)
           ENDDO
           ier = fstfrm( IU )
           ier = fclos( IU )
 #else
           if (FTYP.ne.4) then
-              WRITE(6,*)'INIT_SURFACE_ALBEDO: ',                     &
-                        'Either the nasa_albedo_lookup_table2 is ',  &
-                        'empty or not the right type.'
+              WRITE(6,*)'INIT_SURFACE_ALBEDO: ',
+     +                  'Either the nasa_albedo_lookup_table2 is ',
+     +                  'empty or not the right type.'
               CALL XIT('INIT_SURFACE_ALBEDO',-1)
           endif
 
@@ -231,8 +231,8 @@ c          IF (ICHKSUM.NE.4853) THEN ! checksum for old table
 !.........Open the file containing the albedo lookup table
           INQUIRE(FILE="../albtable",EXIST=OK)
           IF (.NOT.OK) THEN
-              WRITE(6,*)'INIT_SURFACE_ALBEDO: ',                     &
-                        'Error accessing nasa_albedo_lookup_table2'
+              WRITE(6,*)'INIT_SURFACE_ALBEDO: ', 
+     +                  'Error accessing nasa_albedo_lookup_table2'
             CALL XIT('INIT_SURFACE_ALBEDO',-1)
           ENDIF
 
@@ -241,8 +241,8 @@ c          IF (ICHKSUM.NE.4853) THEN ! checksum for old table
 !.........Read the albedo lookup table
           LREC=nb*nc*nw*ns*machine
           DO I=1,nt
-            CALL GETFLD2(IU,ALBEDO_TABLE(1,1,1,1,I),                 &
-                 NC4TO8("GRID"),I,NC4TO8(" ALB"),1,IBUF,LREC,OK)
+            CALL GETFLD2(IU,ALBEDO_TABLE(1,1,1,1,I),
+     +           NC4TO8("GRID"),I,NC4TO8(" ALB"),1,IBUF,LREC,OK)
             IF (.NOT.OK) CALL XIT('INIT_SURFACE_ALBEDO',-2)
           ENDDO
           CLOSE(IU)
@@ -254,8 +254,8 @@ c          IF (ICHKSUM.NE.4853) THEN ! checksum for old table
 
         IF (KSALB.EQ.2) THEN
           IF (MYNODE.EQ.0) THEN
-            WRITE(6,*)'INIT_SURFACE_ALBEDO: Surface albedo'          &
-                     ,' calculation from formula'
+            WRITE(6,*)'INIT_SURFACE_ALBEDO: Surface albedo' 
+     +               ,' calculation from formula'
           ENDIF
         ENDIF
 

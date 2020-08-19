@@ -8,6 +8,7 @@
 MODULE write_output_mod
 
   PRIVATE :: write_rfmip_output
+  PRIVATE :: write_canam_output
   PRIVATE :: check
   
 CONTAINS
@@ -33,6 +34,12 @@ CONTAINS
       ! Write the flux data needed for RFMIP
       
       CALL write_rfmip_output(outdir,      &
+                              outfilename, &
+                              cfg          )
+    ELSEIF (cfg%output_type == 2) THEN ! CanAM type input
+      ! Write all radiative data to file
+      
+      CALL write_canam_output(outdir,      &
                               outfilename, &
                               cfg          )
     ENDIF ! output_type
@@ -147,6 +154,137 @@ CONTAINS
 
     RETURN
   END SUBROUTINE write_rfmip_output
+
+  SUBROUTINE write_canam_output(outdir,      & ! INPUT
+                                outfilename, &
+                                cfg          )
+    !>\file
+    !>\brief Create and write the output typically used in CanAM.
+    
+    USE parameters_mod, only : MAXLEN_CHAR
+    USE read_config_file_mod, only : cfg_values
+    USE arrays_mod, only : fladrol, &
+                           flaurol, &
+                           fsadrol, &
+                           fsaurol, &
+                           hrlrow
+    USE netcdf
+    
+    IMPLICIT NONE
+
+    ! INPUT
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: outdir !< Output directory
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: outfilename !< Output filename
+        
+    type(cfg_values), INTENT(IN) :: cfg !< Configuration
+    
+    ! Local
+    CHARACTER(LEN=MAXLEN_CHAR) :: ofilename ! Output filename
+
+    INTEGER :: ncid ! NetCDF file ID
+    INTEGER :: lev_dimid        ! ID for level dimension
+    INTEGER :: lay_dimid        ! ID for layers dimension
+    INTEGER :: profile_dimid    ! ID for profile dimension
+    INTEGER :: expt_dimid       ! ID for experiment per profile dimension
+    INTEGER :: rld_varid        ! ID for downward thermal flux profiles
+    INTEGER :: rlu_varid        ! ID for upward thermal flux profiles
+    INTEGER :: rsd_varid        ! ID for downward solar flux profiles
+    INTEGER :: rsu_varid        ! ID for upward solar flux profiles
+    INTEGER :: hrl_varid        ! ID for thermal heating profiles
+    
+    INTEGER, DIMENSION(3) :: dimids
+    
+    INTEGER :: iexpt    ! Counter over experiments
+    INTEGER :: isite    ! Counter over sites
+    INTEGER :: ilev     ! Counter over vertical levels
+    INTEGER :: ilay     ! Counter over vertical layers
+    INTEGER :: il       ! Counter over columns
+    INTEGER :: ilev_loc ! Counter over vertical levels
+    INTEGER :: ilay_loc ! Counter over vertical layers
+        
+    REAL, DIMENSION(:,:,:), ALLOCATABLE :: write_rld ! Reshaped variable with results to write to file
+    REAL, DIMENSION(:,:,:), ALLOCATABLE :: write_rlu ! Reshaped variable with results to write to file
+    REAL, DIMENSION(:,:,:), ALLOCATABLE :: write_rsd ! Reshaped variable with results to write to file
+    REAL, DIMENSION(:,:,:), ALLOCATABLE :: write_rsu ! Reshaped variable with results to write to file
+    REAL, DIMENSION(:,:,:), ALLOCATABLE :: write_hrl ! Reshaped variable with results to write to file
+    
+    !==================================================================
+    ! Create the NetCDF file for output with some basic information.
+    WRITE(ofilename,'(A,A,A)') TRIM(outdir),'/',TRIM(outfilename)
+    
+    CALL CHECK(nf90_create(TRIM(ofilename), nf90_clobber, ncid))
+    
+    ! Add dimensions
+    CALL CHECK(nf90_def_dim(ncid,'levels', cfg%lev, lev_dimid))
+    CALL CHECK(nf90_def_dim(ncid,'layers', cfg%ilev, lay_dimid))
+    CALL CHECK(nf90_def_dim(ncid,'profile', cfg%num_profile, profile_dimid))
+    CALL CHECK(nf90_def_dim(ncid,'experiment', cfg%num_experiment, expt_dimid))
+    
+    dimids = (/ lev_dimid, profile_dimid, expt_dimid /)
+
+    CALL CHECK(nf90_def_var(ncid, "rld", NF90_FLOAT, dimids, rld_varid))
+    CALL CHECK(nf90_def_var(ncid, "rlu", NF90_FLOAT, dimids, rlu_varid))
+    CALL CHECK(nf90_def_var(ncid, "rsd", NF90_FLOAT, dimids, rsd_varid))
+    CALL CHECK(nf90_def_var(ncid, "rsu", NF90_FLOAT, dimids, rsu_varid))
+
+    dimids = (/ lay_dimid, profile_dimid, expt_dimid /)
+    CALL CHECK(nf90_def_var(ncid, "hrl", NF90_FLOAT, dimids, hrl_varid))
+
+    CALL CHECK(nf90_enddef(ncid))
+
+    ! Reshape the results so they can be written to the file.
+    ! Recall that the caluculations are a 2D array (column versus "height") where
+    ! the columns are defined all experiments for site 1, all experiments for site 2,
+    ! and so on for all sites.
+    
+    ALLOCATE(write_rld(cfg%lev,cfg%num_profile,cfg%num_experiment), &
+             write_rlu(cfg%lev,cfg%num_profile,cfg%num_experiment), &
+             write_rsd(cfg%lev,cfg%num_profile,cfg%num_experiment), &
+             write_rsu(cfg%lev,cfg%num_profile,cfg%num_experiment), &
+             write_hrl(cfg%ilev,cfg%num_profile,cfg%num_experiment))
+             
+    ilev_loc = 1
+    DO ilev = 2, cfg%lev+1 ! The topmost level is TOA, the second topmost is top of model which is what we want
+      il = 1
+      DO isite = 1, cfg%num_profile
+        DO iexpt = 1, cfg%num_experiment
+          write_rld(ilev_loc,isite,iexpt) = fladrol(il,ilev)
+          write_rlu(ilev_loc,isite,iexpt) = flaurol(il,ilev)
+          write_rsd(ilev_loc,isite,iexpt) = fsadrol(il,ilev)
+          write_rsu(ilev_loc,isite,iexpt) = fsaurol(il,ilev)
+          il = il + 1
+        END DO ! iexpt
+      END DO ! isite
+      ilev_loc = ilev_loc + 1
+    END DO ! ilev
+
+    DO ilay = 1, cfg%ilev
+      il = 1
+      DO isite = 1, cfg%num_profile
+        DO iexpt = 1, cfg%num_experiment
+          write_hrl(ilay,isite,iexpt) = hrlrow(il,ilay)
+          il = il + 1
+        END DO ! iexpt
+      END DO ! isite
+    END DO ! ilay
+    
+    CALL CHECK(nf90_put_var(ncid,rld_varid,write_rld))
+    CALL CHECK(nf90_put_var(ncid,rlu_varid,write_rlu))
+    CALL CHECK(nf90_put_var(ncid,rsd_varid,write_rsd))
+    CALL CHECK(nf90_put_var(ncid,rsu_varid,write_rsu))
+    CALL CHECK(nf90_put_var(ncid,hrl_varid,write_hrl))
+                
+    ! Close the NetCDF file.
+    CALL CHECK(nf90_close(ncid))
+    
+    DEALLOCATE(write_rld, &
+               write_rlu, &
+               write_rsd, &
+               write_rsu, &
+               write_hrl)
+
+    RETURN
+  END SUBROUTINE write_canam_output
   
   SUBROUTINE check(status)
 

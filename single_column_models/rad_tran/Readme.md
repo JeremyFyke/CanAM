@@ -16,3 +16,10 @@ is performed using the exact same code as in CanESM5.
  - run : Directory in which the code can be run
  - src : Source code for the driver
  - tools : Additonal code and scripts used to perform specialized functions.  E.g., manipulating output into a particular format
+
+## How to use
+
+1. Edit the configuration and run information files as needed.
+2. Compile the code using "make" under the directory "build".
+3. Run the calculations using the command "build/scm_rt runinfo_filename", where runinfo_filename was created in step 1 above.
+4. Input and output for the radiative transfer calculations can be put in the similarly named directories, although it is not mandatory.

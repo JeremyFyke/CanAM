@@ -526,7 +526,7 @@ CONTAINS
       ! Now accumulate the appropriate output
       fladrol(il,:) = fladroll(1,:)
       flaurol(il,:) = flauroll(1,:)
-
+      hrlrow(il,:)  = hrlrowl(1,:)
     END DO ! il
     
     RETURN

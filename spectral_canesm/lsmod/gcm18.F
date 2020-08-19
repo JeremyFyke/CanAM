@@ -715,9 +715,9 @@ C
       REAL TMOM (ILEV,NTRAC), TMOMJ (ILEV,NTRAC,NTASK_P)
       REAL TSCAL(ILEV,NTRAC), TSCALJ(ILEV,NTRAC,NTASK_P)
 C
-C     * LEVEL INFORMATION FOR CLASS AND OZONE.
+C     * LEVEL INFORMATION FOR CLASS, OXIDANTS AND OZONE.
 C
-      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC)
+      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC), LX(LEVOX)
       INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
      1        LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
       INTEGER LSW(NBS), LLW(NBL)
@@ -1022,9 +1022,10 @@ c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new c
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
 c     * development version is ready for prime-time.      
 c
-      integer ::    ibfb_froot, ibfb_oxi, ibfb_tke 
-      common /ibfb/ ibfb_froot, ibfb_oxi, ibfb_tke
-      data ibfb_froot,ibfb_oxi,ibfb_tke /1,1,1/
+      integer ::    ibfb_froot, ibfb_tke 
+      common /ibfb1/ ibfb_froot
+      common /ibfb2/ ibfb_tke
+      data ibfb_froot,ibfb_tke /1,1/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large
@@ -2066,10 +2067,23 @@ C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
      1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
       CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
 C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
-C     * WRITING RESTART FILE.
+C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID 
+C     * IN READING/WRITING RESTART FILE.
 C
       CALL OZILAB2(LO,LEVOZ,IOZTYP)
+C
+C     * NOW DO SAME FOR OXIDANTS.      
+C     * IF OXIDANTS ARE CMIP6 ONES ON MODEL THERMODYNAMIC LEVELS, SET LX=LH AND
+C     * SKIP ENSUING ROUTINE; OTHERWISE CALL IT TO SET LX TO INPUT DATA
+C     * SET PRESSURE LEVELS.
+C
+      IF(IOXTYP.EQ.0) THEN
+         DO L=1,ILEV
+            LX(L)=LH(L)
+         ENDDO
+      ELSE   
+         CALL OXILAB(LX,LEVOX,IOXTYP)
+      ENDIF   
 C
 C     * DEFINE LOCHEM FOR RANDEL CHEMISTRY OZONE REGARDLESS OF
 C     * WHETHER IT IS BEING USED IN PHYSICS OR NOT (IE REGARDLESS
@@ -2221,11 +2235,10 @@ c
 c     * abort if "ibfb" values not {0,1).
 c
       if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or.
-     1    (ibfb_oxi  .lt.0 .or. ibfb_oxi  .gt.1) .or.
-     2    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
+     1    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
         print *, '0ibfb_froot = ',ibfb_froot
-        print *, '0ibfb_oxi   = ',ibfb_oxi
         print *, '0ibfb_tke   = ',ibfb_tke
+        call xit('GCM',-20)
       endif   
 C
 C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
@@ -2985,7 +2998,7 @@ c
 
       CALL RSTARTH(
      1       +1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
@@ -5849,7 +5862,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
      1       -1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
      3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
      4      LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,

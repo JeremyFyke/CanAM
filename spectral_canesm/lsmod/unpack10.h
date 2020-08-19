@@ -1079,7 +1079,7 @@ C
         ENDDO
       ENDDO
 C
-      DO L=1,ILEV
+      DO L=1,LEVOX
         DO I=IL1,IL2
           H2O2ROL(I,L) = H2O2PAL(IOFF+I,L)
           H2O2ROW(I,L) = H2O2PAK(IOFF+I,L)
@@ -1095,6 +1095,11 @@ C
           O3ROW  (I,L) = O3PAK  (IOFF+I,L)
           OHROL  (I,L) = OHPAL  (IOFF+I,L)
           OHROW  (I,L) = OHPAK  (IOFF+I,L)
+        ENDDO
+      ENDDO
+C
+      DO L=1,ILEV
+        DO I=IL1,IL2
           TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
           TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
           EA55ROL(I,L) = EA55PAL(IOFF+I,L)

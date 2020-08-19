@@ -220,7 +220,7 @@ C
       REAL  SFCANCMX(ILG,IC)
 C
       INTEGER ICTEM, M, N, K1, K2, L2MAX, NOL2PFTS(IC), ICTEMMOD
-      integer ::    ibfb_froot, ibfb_oxi, ibfb_tke
+      integer ::    ibfb_froot
 C
 C     * COMMON BLOCK PARAMETERS.
 C
@@ -237,7 +237,7 @@ C
      2                TCGLAC,CLHMLT,CLHVAP
       COMMON /CLASS6/ PI,GROWYR,ZOLNG,ZOLNS,ZOLNI,ZORAT,ZORATG     
       COMMON /CLASS7/ CANEXT,XLEAF
-      common /ibfb/   ibfb_froot, ibfb_oxi, ibfb_tke
+      common /ibfb1/  ibfb_froot
 C-----------------------------------------------------------------------          
       IF(IC.NE.4)                               CALL XIT('APREP',-2)
 C

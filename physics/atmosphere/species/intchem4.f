@@ -9,7 +9,7 @@
      3                      O3ROW,  O3ROL, NO3ROW, NO3ROL,
      4                    HNO3ROW,HNO3ROL, NH3ROW, NH3ROL,
      5                     NH4ROW, NH4ROL,
-     6                    IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY)
+     6                    IL1,IL2,ILG,LEVOX,DELT,GMT,IDAY,MDAY)
 C
 C     * APR 25,2012 - Y.PENG.    NEW VERSIONO FOR GCM16:
 C     *                          ADD SUZ0,PDSF FOR NEW DUST SCHEME.
@@ -47,20 +47,20 @@ C
 C
 C     * MULTI-LEVEL SPECIES.
 C
-      REAL     OHROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     OHROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   H2O2ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   H2O2ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     O3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     O3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NO3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   HNO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   HNO3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH4ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH4ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
+      REAL     OHROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL     OHROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL   H2O2ROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL   H2O2ROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL     O3ROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL     O3ROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL    NO3ROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL    NO3ROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL   HNO3ROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL   HNO3ROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL    NH3ROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL    NH3ROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL    NH4ROW(ILG,LEVOX)  !<Variable description\f$[units]\f$
+      REAL    NH4ROL(ILG,LEVOX)  !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -93,7 +93,7 @@ C
         PDSFROW(I)  = ((STEPSM-1.) * PDSFROW(I) + PDSFROL(I)) / STEPSM
   210 CONTINUE
 C 
-      DO 250 L=1,ILEV
+      DO 250 L=1,LEVOX
       DO 250 I=IL1,IL2
         OHROW  (I,L) = ((STEPSM-1.)*OHROW  (I,L) + OHROL  (I,L)) /STEPSM 
         H2O2ROW(I,L) = ((STEPSM-1.)*H2O2ROW(I,L) + H2O2ROL(I,L)) /STEPSM

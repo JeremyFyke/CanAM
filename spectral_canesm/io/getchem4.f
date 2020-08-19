@@ -9,8 +9,8 @@
      3                    H2O2PAK,H2O2PAL,  O3PAK,  O3PAL,
      4                     NO3PAK, NO3PAL,HNO3PAK,HNO3PAL,
      5                     NH3PAK, NH3PAL, NH4PAK, NH4PAL,
-     6                    NLON,NLAT,ILEV,INCD,IDAY,MDAY,MDAY1,
-     7                    KOUNT,IJPAK,NUCH,NUOX,LH,GG)
+     6                    NLON,NLAT,LEVOX,INCD,IDAY,MDAY,MDAY1,
+     7                    KOUNT,IJPAK,NUCH,NUOX,LX,GG)
 C
 C     * JUN 11, 2018 - M.LAZARE. Read from unit number NUCH ("llchem" file)
 C     *                          instead of NUGG for non-transient chemistry
@@ -62,24 +62,24 @@ C
 C
 C     * MULTI-LEVEL SPECIES.
 C
-      REAL OHPAK(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL OHPAL(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL H2O2PAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL H2O2PAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL O3PAK(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL O3PAL(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL NO3PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NO3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL HNO3PAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL HNO3PAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL NH3PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NH3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NH4PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NH4PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+      REAL OHPAK(IJPAK,LEVOX)   !<Variable description\f$[units]\f$
+      REAL OHPAL(IJPAK,LEVOX)   !<Variable description\f$[units]\f$
+      REAL H2O2PAK(IJPAK,LEVOX) !<Variable description\f$[units]\f$
+      REAL H2O2PAL(IJPAK,LEVOX) !<Variable description\f$[units]\f$
+      REAL O3PAK(IJPAK,LEVOX)   !<Variable description\f$[units]\f$
+      REAL O3PAL(IJPAK,LEVOX)   !<Variable description\f$[units]\f$
+      REAL NO3PAK(IJPAK,LEVOX)  !<Variable description\f$[units]\f$
+      REAL NO3PAL(IJPAK,LEVOX)  !<Variable description\f$[units]\f$
+      REAL HNO3PAK(IJPAK,LEVOX) !<Variable description\f$[units]\f$
+      REAL HNO3PAL(IJPAK,LEVOX) !<Variable description\f$[units]\f$
+      REAL NH3PAK(IJPAK,LEVOX)  !<Variable description\f$[units]\f$
+      REAL NH3PAL(IJPAK,LEVOX)  !<Variable description\f$[units]\f$
+      REAL NH4PAK(IJPAK,LEVOX)  !<Variable description\f$[units]\f$
+      REAL NH4PAL(IJPAK,LEVOX)  !<Variable description\f$[units]\f$
 C
       REAL GG(*)               !<Variable description\f$[units]\f$
 C
-      INTEGER LH(ILEV)         !<Variable description\f$[units]\f$
+      INTEGER LX(LEVOX)         !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -124,42 +124,42 @@ C
 C
           REWIND NUOX
 C
-          DO  8  L=1,ILEV
+          DO  8  L=1,LEVOX
            CALL GETGGBX(  OHPAK(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
     8     CONTINUE     
 C
-          DO  9  L=1,ILEV
+          DO  9  L=1,LEVOX
            CALL GETGGBX(H2O2PAK(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
     9     CONTINUE     
 C
-          DO 10  L=1,ILEV
+          DO 10  L=1,LEVOX
            CALL GETGGBX(  O3PAK(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
    10     CONTINUE     
 C
-          DO 11  L=1,ILEV
+          DO 11  L=1,LEVOX
            CALL GETGGBX( NO3PAK(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
    11     CONTINUE     
 C
-          DO 12  L=1,ILEV
+          DO 12  L=1,LEVOX
            CALL GETGGBX(HNO3PAK(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
    12     CONTINUE    
 C
-          DO 13  L=1,ILEV
+          DO 13  L=1,LEVOX
            CALL GETGGBX( NH3PAK(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
    13     CONTINUE     
 C
-          DO 14  L=1,ILEV
+          DO 14  L=1,LEVOX
            CALL GETGGBX( NH4PAK(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
    14     CONTINUE     
 C
-          DO 16 L=1,ILEV
+          DO 16 L=1,LEVOX
           DO 16 I=1,IJPAK
              OHPAL  (I,L) = OHPAK  (I,L)
              H2O2PAL(I,L) = H2O2PAK(I,L)
@@ -193,39 +193,39 @@ C
 C
          REWIND NUOX
 C
-         DO 20  L=1,ILEV
+         DO 20  L=1,LEVOX
           CALL GETGGBX(  OHPAK(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    20    CONTINUE     
 C
-         DO 21  L=1,ILEV
+         DO 21  L=1,LEVOX
           CALL GETGGBX(H2O2PAK(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    21    CONTINUE     
 C
-         DO 22  L=1,ILEV
+         DO 22  L=1,LEVOX
           CALL GETGGBX(  O3PAK(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    22    CONTINUE     
 C
-         DO 23  L=1,ILEV
+         DO 23  L=1,LEVOX
           CALL GETGGBX( NO3PAK(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    23    CONTINUE     
 C
-         DO 24  L=1,ILEV
+         DO 24  L=1,LEVOX
           CALL GETGGBX(HNO3PAK(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    24    CONTINUE     
 C
-         DO 25  L=1,ILEV
+         DO 25  L=1,LEVOX
           CALL GETGGBX( NH3PAK(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    25    CONTINUE     
 C
-         DO 26  L=1,ILEV
+         DO 26  L=1,LEVOX
           CALL GETGGBX( NH4PAK(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    26    CONTINUE     
 C
          REWIND NUCH
@@ -237,39 +237,39 @@ C
 C
          REWIND NUOX
 C
-         DO 30  L=1,ILEV
+         DO 30  L=1,LEVOX
           CALL GETGGBX(  OHPAL(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    30    CONTINUE     
 C
-         DO 31  L=1,ILEV
+         DO 31  L=1,LEVOX
           CALL GETGGBX(H2O2PAL(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    31    CONTINUE     
 C
-         DO 32  L=1,ILEV
+         DO 32  L=1,LEVOX
           CALL GETGGBX(  O3PAL(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    32    CONTINUE     
 C
-         DO 33  L=1,ILEV
+         DO 33  L=1,LEVOX
           CALL GETGGBX( NO3PAL(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    33    CONTINUE     
 C
-         DO 34  L=1,ILEV
+         DO 34  L=1,LEVOX
           CALL GETGGBX(HNO3PAL(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    34    CONTINUE     
 C
-         DO 35  L=1,ILEV
+         DO 35  L=1,LEVOX
           CALL GETGGBX( NH3PAL(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    35    CONTINUE     
 C
-         DO 36  L=1,ILEV
+         DO 36  L=1,LEVOX
           CALL GETGGBX( NH4PAL(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
+     1                 LX(L),GG)
    36    CONTINUE     
 C
          LON=NLON-1
@@ -289,7 +289,7 @@ C
            PDSFPAK(I)=W1*PDSFPAL(I) + W2*PDSFPAK(I)
   125    CONTINUE
 C
-         DO 150 L=1,ILEV
+         DO 150 L=1,LEVOX
          DO 150 I=1,IJPAK
            OHPAK  (I,L)=W1*OHPAL  (I,L) + W2*OHPAK  (I,L)
            H2O2PAK(I,L)=W1*H2O2PAL(I,L) + W2*H2O2PAK(I,L)
@@ -313,39 +313,39 @@ C
 C
           REWIND NUOX
 C
-          DO 230  L=1,ILEV
+          DO 230  L=1,LEVOX
            CALL GETGGBX(  OHPAL(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   230     CONTINUE     
 C
-          DO 231  L=1,ILEV
+          DO 231  L=1,LEVOX
            CALL GETGGBX(H2O2PAL(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   231     CONTINUE     
 C
-          DO 232  L=1,ILEV
+          DO 232  L=1,LEVOX
            CALL GETGGBX(  O3PAL(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   232     CONTINUE     
 C
-          DO 233  L=1,ILEV
+          DO 233  L=1,LEVOX
            CALL GETGGBX( NO3PAL(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   233     CONTINUE     
 C
-          DO 234  L=1,ILEV
+          DO 234  L=1,LEVOX
            CALL GETGGBX(HNO3PAL(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   234     CONTINUE     
 C
-          DO 235  L=1,ILEV
+          DO 235  L=1,LEVOX
            CALL GETGGBX( NH3PAL(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   235     CONTINUE     
 C
-          DO 236  L=1,ILEV
+          DO 236  L=1,LEVOX
            CALL GETGGBX( NH4PAL(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
+     1                  LX(L),GG)
   236     CONTINUE     
         ENDIF
 

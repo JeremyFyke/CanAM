@@ -39,6 +39,8 @@ CONTAINS
       CALL prep_rfmip_data(cfg) ! INPUT
     ENDIF ! input_type
     
+    RETURN
+    
   END SUBROUTINE read_input_data
 
   SUBROUTINE read_rfmip_input(infilename, &

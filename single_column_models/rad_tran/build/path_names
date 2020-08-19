@@ -6,6 +6,7 @@
 ../src/read_runinfo_file_mod.f90
 ../src/read_input_mod.f90
 ../src/rad_tran_calc_mod.f90
+../src/read_command_line_mod.f90
 ../src/scm_rt_driver.f90
 ../src/subgrid_clouds_mod.f90
 ../src/write_output_mod.f90

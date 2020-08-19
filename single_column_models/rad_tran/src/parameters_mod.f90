@@ -18,6 +18,7 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: MAXLEN_CHAR = 1024 !< Maximum size for string
   INTEGER, PARAMETER :: ALLOCATE_OK = 0    !< Value of status for a successful array allocation
   INTEGER, PARAMETER :: DEALLOCATE_OK = 0  !< Value of status for a successful array deallocation
+  INTEGER, PARAMETER :: NUM_ARGS = 1       !< Expected number of command line arguments
   INTEGER, PARAMETER :: I_ZERO = 0         !< Integer zero
   INTEGER, PARAMETER :: R_ZERO = 0.0       !< Real zero
   INTEGER, PARAMETER :: R_ONE = 1.0       !< Real one
@@ -41,7 +42,8 @@ MODULE parameters_mod
   INTEGER, PARAMETER :: EXIT_CODE_DEALLOCATE = 13 !< Exit code for issue deallocting array
   INTEGER, PARAMETER :: EXIT_CODE_READ_INPUT = 14 !< Exit code for issue when reading the input(s)
   INTEGER, PARAMETER :: EXIT_CODE_READ_OUTPUT = 15 !< Exit code for issue when reading the output files(s)
-
+  INTEGER, PARAMETER :: EXIT_CODE_READ_COMMAND = 16 !< Exit code for issue when reading the commnad line argument(s)
+  
 END MODULE parameters_mod
 
 !> \file

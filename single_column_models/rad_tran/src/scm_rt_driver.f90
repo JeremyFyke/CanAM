@@ -23,6 +23,8 @@ PROGRAM SCM_RT_DRIVER
 ! The output will be a netCDF file.
 !===============================================================================
   
+  USE read_command_line_mod, only : read_command_line
+  
   USE read_runinfo_file_mod, only : read_runinfo_file
   
   USE read_config_file_mod, only : cfg_values, &
@@ -69,9 +71,14 @@ PROGRAM SCM_RT_DRIVER
 !    INTEGER, INTENT(OUT) :: KOUNT     !< CanAM timestep count [1]
   
 !===============================================================================
+! Read in the command line information.
+!===============================================================================
+
+  CALL read_command_line(runinfo_filename)  
+  
+!===============================================================================
 ! Read the file with the run information.
 !===============================================================================
-  runinfo_filename = "../cfg/rfmip.run_info"
   
   CALL read_runinfo_file(runinfo_filename, & ! INPUT
                          cfg_filename,     & ! OUTPUT

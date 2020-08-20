@@ -22,7 +22,6 @@
 ../external/CanDIAG/comm/gen/sigcalh.f
 ../external/CanDIAG/comm/gen/epscal.f
 ../external/CanDIAG/comm/gen/coordab.f
-../external/CanDIAG/comm/gen/mvidx.f
 ../external/CanDIAG/comm/gen/siglab2.f
 ../external/CanDIAG/comm/gen/gaussg.f
 ../external/CanDIAG/comm/gen/ccopy.f

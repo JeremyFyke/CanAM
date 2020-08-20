@@ -145,6 +145,7 @@
 ../physics/atmosphere/phys/cloud_props_3d.f
 ../physics/atmosphere/phys/spwcon11.f
 ../physics/atmosphere/phys/gwdfl10d.f
+../physics/atmosphere/phys/oxp2e.f
 ../physics/atmosphere/phys/ozon15.f
 ../physics/atmosphere/phys/rdsdry.f
 ../physics/atmosphere/phys/clouds18.f
@@ -564,6 +565,7 @@
 ../spectral_canesm/modl/trigpak.f
 ../spectral_canesm/modl/hydlab.f
 ../spectral_canesm/modl/rlncon5.f
+../spectral_canesm/modl/oxilab.f
 ../spectral_canesm/modl/ozilab2.f
 ../spectral_canesm/modl/ingcm12.f
 ../spectral_canesm/modl/idatec.f

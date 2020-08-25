@@ -587,9 +587,9 @@
 ../glue/psizes_19.F
 ../glue/solvar2.F
 ../glue/toplw.f
-../glue/physics_io/init_snow_rt_lut.f
+../glue/physics_io/init_snow_rt_lut.F
 ../glue/physics_io/ctem_init.f
-../glue/physics_io/init_surface_albedo2.f
+../glue/physics_io/init_surface_albedo2.F
 ../glue/physics_io/getctemf.f
 ../glue/physics_io/getcteman.f
 ../glue/phys_parm_defs.F

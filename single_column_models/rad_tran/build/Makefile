@@ -1,5 +1,5 @@
 # Makefile that calls mkmf generates all the makefiles and orchestrates compilation of the AGCM
-MKMFDIR := ../../../../CCCma_tools/mkmf/
+MKMFDIR := ../tools/mkmf/
 MKMF := $(MKMFDIR)/bin/mkmf -v
 JOBS := 1
 MKMF_TEMPLATE := mkmf.gfortran

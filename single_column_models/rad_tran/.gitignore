@@ -3,3 +3,8 @@ input/**
 output/**
 run/**
 build/Makefile.scm_rt
+
+# Don't ignore these specific files
+!output/.gitignore
+!input/.gitignore
+!run/.gitignore

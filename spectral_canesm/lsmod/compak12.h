@@ -466,7 +466,13 @@ C
       COMMON /PAK/ RKMPAK (IP0J,ILEV)  ! Momentum eddy diffusivities
       COMMON /PAK/ RKHPAK (IP0J,ILEV)  ! Temperature eddy diffusivities
       COMMON /PAK/ RKQPAK (IP0J,ILEV)  ! Water vapour eddy diffusivities
-
+C
+C     * TKE ADDITIONAL FIELDS.
+C
+      COMMON /PAK/ TKEMPAK(IP0J,ILEV)
+      COMMON /PAK/ XLMPAK (IP0J,ILEV)
+      COMMON /PAK/ SVARPAK(IP0J,ILEV)
+      COMMON /PAK/ ESTAPAT(IP0J,IM)								  
 C
 C     * 3-HOUR SAVE FIELDS.
 C

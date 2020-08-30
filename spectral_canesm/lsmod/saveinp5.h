@@ -242,6 +242,17 @@ C
 #endif
          ENDDO
 C
+C        * TKE FIELDS.
+C
+         IF(ITKE.EQ.1) THEN
+           DO L=1,ILEV
+             CALL PUTGGB3(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                               NC4TO8(" XLM"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(SVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                               NC4TO8("SVAR"),LH(L),GLL,WRKS)
+           ENDDO
+         ENDIF
+C
 #if defined xconsav
          DO N=1,NTRAC
             CALL NAME2(NAM,'W0',N)
@@ -273,6 +284,18 @@ C    1                                     NAM,LH(L),GLL,WRKS)
 C           ENDDO
 C        ENDDO
 #endif
+      ENDIF
+C
+      IF (LSHF)                                             THEN
+C
+C       * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.                                                                                          C            
+        IF(ITKE.EQ.1) THEN
+          K=KOUNT
+          DO L=1,ILEV
+            CALL PUTGGB3(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                            NC4TO8("TKEM"),LH(L),GLL,WRKS)
+          ENDDO
+        ENDIF
       ENDIF
 !> \file
 !> This is an example of adding text at the end of the routine.

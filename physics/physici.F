@@ -24,6 +24,12 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
+C     *                           - "ibfb" switches common blocks passed in and consistency
+C     *                             checks applied.
+C     *                           - ITKE integer switch passed explicitly to COND11 and used
+C     *                             to determine what routine to call for vertical diffusion.
+C     *                             NOTE: switch via common block passed down to DRCOEF.
 C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering      
 C     * Jan 24/2020 - S. Kharin   - Fix array bounds in UROW and VROW as (IL1:IL2,1:ILEV)
 C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
@@ -752,6 +758,18 @@ C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
+C
+c
+c     * common block to hold switches controlling bit-for-bit for development
+c     * testing against CMIP6. A value of unity means use code that should give
+c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+c     * Ultimately, this will be replaced by a namelist, and discarded once a new
+c     * development version is ready for prime-time.      
+c
+      integer :: ibfb, ibfb_froot, itke
+      common /ibfb0/ ibfb
+      common /ibfb1/ ibfb_froot
+      common /ivrt / itke     
 
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
@@ -1027,6 +1045,11 @@ C     * SET DEBUG "HOOKS".
 C
       KOUNTT=KOUNT
       JLATT=JLAT
+c
+c     * consistency check on bit-for-bit switches.
+c
+      if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
+      if(ibfb.eq.1 .and. itke.ne.0)        call xit('IBFB',-2)
 C
 C     * ABORT AFTER INITIAL TIMESTEP IF ANY OF INCOMING {SICN,SIC,SNO}
 C     * ARE NEGATIVE.
@@ -1662,9 +1685,9 @@ C
      1            DSHJ,SHJ,SHTJ,RAINLS,SNOW,PRESSG,QLWC,
      2            QIWC,TFROW(1,2),DQLDT,ZFEVAP,ZMRATEP,ZFSNOW,ZMLWC,
      3            CLRFR,ZFRAIN,CVARROW,CVMCROW,CVSGROW,PBLTROW,QC,RHC,
-     4            CLRFS,ZFSUBL,QCWVAR,
+     4            CLRFS,ZFSUBL,QCWVAR,XLMROW,SVARROW,
      4            ALMCROW,ALMXROW,DTADV,NTRAC,ILG,IL1,IL2,ILEV,LEV,LEVS,
-     5            IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,
+     5            IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,ITKE,
      6            RMIXROL,SMIXROL,RREFROL,SREFROL,
      7            AGGROL,AUTROL,CNDROL,DEPROL,
      8            EVPROL,FRHROL,FRKROL,FRSROL,
@@ -3640,7 +3663,8 @@ C
 C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
-     1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
+     1     SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
+      IF(ITKE.EQ.0)                                                 THEN
       CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
      1             UTG,        VTG,
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
@@ -3663,7 +3687,32 @@ C
      E             DTADV,      ILG,       IL1,       IL2,     IM,
      F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
      G             ISAVLS,     SAVERAD,   SAVEBEG                      )
-
+      ELSE
+      CALL VRTDFTKE(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
+     1             UTG,        VTG,
+     2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
+     3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
+     +             UFSINSTROL, VFSINSTROL,
+     4             ALMXROW,    ALMCROW,   PBLTROW,
+     5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
+     +             XLMROW,     TKEMROW,   SVARROW,   ESTAROW, 
+C
+C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
+C    ------------- INPUTS ARE BELOW.
+C
+     6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
+     7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
+     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,   FLNDROW,
+     9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
+     A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
+     B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
+     C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,
+     D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
+     E             DTADV,      ILG,       IL1,       IL2,     IM,
+     F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
+     G             ISAVLS,     SAVERAD,   SAVEBEG                      )
+      ENDIF   
+      
       IF(JLAT.EQ.JLATPR)                                       THEN
         CALL PRNTROW(THROW,'TH     ','AFTER VRTDFS  ',LEV,0,
      1               ILG,IL1,IL2,JLAT)

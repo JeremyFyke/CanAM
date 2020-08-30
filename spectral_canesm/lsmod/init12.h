@@ -386,6 +386,10 @@ C
           RHONPAT(I,M) = 0.
           REFPAT (I,M) = 0.
           BCSNPAT(I,M) = 0.
+C
+C         * TKE.
+C
+          ESTAPAT(I,M) = 0.
         ENDDO
 C
 C       * LAND TILES.
@@ -627,7 +631,15 @@ C
       CALL PKZEROS2( CVSGPAK,IJPAK,ILEV)
       CALL PKZEROS2( ALMXPAK,IJPAK,ILEV)
       CALL PKZEROS2( ALMCPAK,IJPAK,ILEV)
-
+C
+C     * TKE.
+C
+      TKEMPAK=0.
+      XLMPAK=0.
+      SVARPAK=0.
+C
+C     * OTHERS.
+C  
       WSNOPAK=0.
       WTABPAK=0.
       ZPNDPAK=0.

@@ -396,6 +396,8 @@ c
      1                 offset_co2_mmr_lowlevp
 #endif
 #endif
+
+      common /ivrt / itke
   
       DATA MX/IMX/
 C
@@ -988,6 +990,39 @@ C         *************************************************************
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
+
+          if(itke.eq.1) then
+          IBUF(3) = NC4TO8("ESTA")
+          CALL RPKPHS4(LU,ESTAPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          CALL RPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+         
+          IBUF(3) = NC4TO8(" XLM")
+          CALL RPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("SVAR")
+          CALL RPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+          endif
 
           IBUF(3) = NC4TO8("FLND")
           CALL RPKPHS4(LU,FLNDPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -5194,6 +5229,20 @@ C         *************************************************************
           IBUF(3) = NC4TO8("TSFS")   
           CALL WPKPHS4(LU,TSFSPAT,NTL4,IBUF,LONSL,NLAT,ILAT,ILEV,
      1                 LEV,LCT)
+
+          if(itke.eq.1) then
+          IBUF(3) = NC4TO8("ESTA")
+          CALL WPKPHS4(LU,ESTAPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("TKEM")
+          CALL WPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8(" XLM")
+          CALL WPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("SVAR")
+          CALL WPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+          endif   
 
           IBUF(3) = NC4TO8("FLND")
           CALL WPKPHS4(LU,FLNDPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

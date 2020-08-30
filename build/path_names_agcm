@@ -136,6 +136,7 @@
 ../physics/atmosphere/phys/rdswet.f
 ../physics/atmosphere/phys/prep_cld_gen2.f
 ../physics/atmosphere/phys/nlclmx8.f
+../physics/atmosphere/phys/nlclmxtke.f
 ../physics/atmosphere/phys/kf3.f
 ../physics/atmosphere/phys/rd3.f
 ../physics/atmosphere/phys/zcr.f
@@ -182,6 +183,7 @@
 ../physics/atmosphere/phys/snow_albval.f
 ../physics/atmosphere/phys/cld_generator3.f
 ../physics/atmosphere/phys/vrtdf22.f
+../physics/atmosphere/phys/vrtdftke.f
 ../physics/atmosphere/phys/vrossr.f
 ../physics/atmosphere/phys/sdet4.f
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.f

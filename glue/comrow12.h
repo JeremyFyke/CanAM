@@ -452,6 +452,13 @@ C
       COMMON /ROW/ RKMROW (ILG,ILEV) ! Momentum eddy diffusivities
       COMMON /ROW/ RKHROW (ILG,ILEV) ! Temperature eddy diffusivities
       COMMON /ROW/ RKQROW (ILG,ILEV) ! Water vapour eddy diffusivities
+C
+C     * TKE ADDITIONAL FIELDS.
+C
+      COMMON /ROW/ TKEMROW(ILG,ILEV)
+      COMMON /ROW/ XLMROW (ILG,ILEV)
+      COMMON /ROW/ SVARROW(ILG,ILEV)
+      COMMON /ROW/ ESTAROT(ILG,IM)
 
 C     INSTANTANEOUS VARIABLES FOR SAMPLING
 

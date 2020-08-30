@@ -1022,10 +1022,11 @@ c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new c
 c     * Ultimately, this will be replaced by a namelist, and discarded once a new
 c     * development version is ready for prime-time.      
 c
-      integer ::    ibfb_froot, ibfb_tke 
+      integer :: ibfb, ibfb_froot, itke
+      common /ibfb0/ ibfb
       common /ibfb1/ ibfb_froot
-      common /ibfb2/ ibfb_tke
-      data ibfb_froot,ibfb_tke /1,1/
+      common /ivrt / itke
+      data ibfb,ibfb_froot,itke /1,1,0/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large

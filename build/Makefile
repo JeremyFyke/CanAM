@@ -1,13 +1,13 @@
 # Makefile that calls mkmf generates all the makefiles and orchestrates compilation of the AGCM
 CPP_CONFIG_FILE ?= $(abspath include/.defaults/cppdef_config.h)
 CPP_SIZES_FILE  ?= $(abspath include/.defaults/cppdef_sizes.h )
-JOBS 						?= 16
-AGCM_EXE 				?= AGCM
-MKMF_TEMPLATE 	?= mkmf.ifort
-AGCM_32BIT 			?= 1
+JOBS            ?= 16
+AGCM_EXE        ?= AGCM
+MKMF_TEMPLATE   ?= mkmf.ifort
+AGCM_32BIT      ?= 1
 
-.PHONY = folders clean really_clean
-.DEFAULT_GOAL = bin/AGCM
+.PHONY = folders clean
+.DEFAULT_GOAL = bin/$(AGCM_EXE)
 
 MKMFDIR = $(abspath ../../CCCma_tools/mkmf/)
 MKMF = $(MKMFDIR)/bin/mkmf -v

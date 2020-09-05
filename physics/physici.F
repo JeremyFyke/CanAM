@@ -3693,24 +3693,24 @@ C
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
      3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
      +             UFSINSTROL, VFSINSTROL,
-     4             ALMXROW,    ALMCROW,   PBLTROW,
+     4             PBLTROW,
      5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
-     +             XLMROW,     TKEMROW,   SVARROW,   ESTAROW, 
+     +             XLMROW,     TKEMROW,   SVARROW,
 C
 C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    ------------- INPUTS ARE BELOW.
 C
      6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
      7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
-     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,   FLNDROW,
+     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,    FLNDROW,
      9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
      B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
      C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,
      D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
-     E             DTADV,      ILG,       IL1,       IL2,     IM,
-     F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
-     G             ISAVLS,     SAVERAD,   SAVEBEG                      )
+     E             DTADV,      DELT,      ILG,       IL1,     IL2,
+     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
+     G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
       ENDIF   
       
       IF(JLAT.EQ.JLATPR)                                       THEN

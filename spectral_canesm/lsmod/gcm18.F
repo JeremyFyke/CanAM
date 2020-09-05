@@ -1025,8 +1025,13 @@ c
       integer :: ibfb, ibfb_froot, itke
       common /ibfb0/ ibfb
       common /ibfb1/ ibfb_froot
+c
+c     * common block to hold switch to control whether TKE is active (itke=1) or
+c     * not (itke=0).
+c      
       common /ivrt / itke
-      data ibfb,ibfb_froot,itke /1,1,0/
+c      
+      data ibfb,ibfb_froot,itke /0,0,1/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large

@@ -992,14 +992,7 @@ C         *************************************************************
           ENDIF
 
           if(itke.eq.1) then
-          IBUF(3) = NC4TO8("ESTA")
-          CALL RPKPHS4(LU,ESTAPAT,  IM,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
+          IBUF(3) = NC4TO8("TKEM")             
           CALL RPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
@@ -5231,9 +5224,6 @@ C         *************************************************************
      1                 LEV,LCT)
 
           if(itke.eq.1) then
-          IBUF(3) = NC4TO8("ESTA")
-          CALL WPKPHS4(LU,ESTAPAT,  IM,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
           IBUF(3) = NC4TO8("TKEM")
           CALL WPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 

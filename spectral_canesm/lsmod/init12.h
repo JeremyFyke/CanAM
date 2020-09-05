@@ -386,10 +386,6 @@ C
           RHONPAT(I,M) = 0.
           REFPAT (I,M) = 0.
           BCSNPAT(I,M) = 0.
-C
-C         * TKE.
-C
-          ESTAPAT(I,M) = 0.
         ENDDO
 C
 C       * LAND TILES.

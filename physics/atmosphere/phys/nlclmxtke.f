@@ -10,7 +10,7 @@
      3                     LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
      4                     QINT,TVPPBL,TAU,XINT,SXFLX,
      5                     BCR,PBLT,ZER,QTN,HMNN,
-     6                     QCW,ZCLF,ZCRAUT,SSH,ALMX,ALMC,VMODL,
+     6                     QCW,ZCLF,ZCRAUT,SSH,VMODL,
      7                     ALMIX,  DHLDZ,   DRWDZ,   HMNMIN,    QTMIN, 
      8                     IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS,
      9                     XLMTKE, INLCLM, CLD_he)
@@ -30,8 +30,7 @@ C
       REAL   XROW(ILG,LEV,NTRAC)
       REAL   QH   (ILG,ILEV),  TH   (ILG,ILEV),  DSHJ (ILG,ILEV),
      1       Z    (ILG,ILEV),  P    (ILG,ILEV),  ZF   (ILG,ILEV),
-     2       SHXKJ(ILG,ILEV),  CVSG (ILG,ILEV),  SIGMA(ILG,ILEV),
-     3       ALMX (ILG,ILEV),  ALMC(ILG,ILEV)
+     2       SHXKJ(ILG,ILEV),  CVSG (ILG,ILEV),  SIGMA(ILG,ILEV)
       REAL   SQFLX  (ILG),     TQFLX  (ILG), 
      1       SHFLX  (ILG),     THFLX  (ILG),
      2       CDM    (ILG),     PRESSG (ILG),     X      (ILG),
@@ -527,9 +526,7 @@ c
           DZ       =Z   (IL,L-1)-Z  (IL,L)
           DHLDZ(IL)=(HMN(IL,L-1)-HMN(IL,L))/DZ
           DRWDZ(IL)=(QT (IL,L-1)-QT (IL,L))/DZ
-c 0323
-c          ALMIX(IL)=MAX(ALMX(IL,L),ALMC(IL,L),10.) 
-         ALMIX(IL)=XLMTKE(IL,L)
+          ALMIX(IL)=XLMTKE(IL,L)
           LPBL=NINT(PBLT(IL))
           X(IL)=1.
         ELSE

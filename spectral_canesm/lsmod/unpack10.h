@@ -511,7 +511,6 @@ C
 C     * TKE fields.
 C
       IF(ITKE.EQ.1) THEN								  
-        ESTAROT(IL1:IL2,:)=ESTAPAT(IOFF+IL1:IOFF+IL2,:)
         DO L=1,ILEV
         DO I=IL1,IL2
           TKEMROW (I,L) = TKEMPAK (IOFF+I,L)

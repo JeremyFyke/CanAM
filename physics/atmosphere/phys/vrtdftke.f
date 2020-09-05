@@ -8,9 +8,9 @@
      2                    UFSIROL,VFSIROL,UFSOROL,VFSOROL,     
      3                     UFSROL, VFSROL,    UFS,    VFS,
      4                    UFSINST,VFSINST, 
-     5                       ALMX,   ALMC,   PBLT, 
+     5                       PBLT, 
      6                     CNDROL, DEPROL,   WSUB, RKMROL,RKHROL,RKQROL,
-     7                     XLMTKE, TKEITM, SVAR, ESTAROT,
+     7                     XLMTKE, TKEITM, SVAR,
 C
 C    -------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    -------------- INPUTS ARE BELOW.
@@ -84,10 +84,8 @@ C
       REAL   UFS    (ILG),       VFS    (ILG)
       REAL   PBLT   (ILG)
 
-      REAL   ALMX   (ILG,ILEV),  ALMC   (ILG,ILEV)
       REAL   CNDROL (ILG,ILEV),  DEPROL (ILG,ILEV),  WSUB   (ILG,ILEV)
       REAL   RKMROL (ILG,ILEV),  RKHROL (ILG,ILEV),  RKQROL (ILG,ILEV)
-      REAL   ESTAROT(ILG,NTILE)
 C
 C     * INPUT FIELDS.
 C
@@ -123,7 +121,7 @@ C
       REAL  ,  DIMENSION(ILG,ILEV)  :: WORK,RKM,RKQ,RKH,ZF,P
       REAL  ,  DIMENSION(ILG,ILEV)  :: RDZ,CHI,Z,QT,RRL,HMN
       REAL  ,  DIMENSION(ILG,ILEV)  :: QL,DST,SIGMA,DSR,CPM,PF
-      REAL  ,  DIMENSION(ILG,ILEV)  :: ALMXT,ALMXIN,ALMCIN,ALMXX,ALMCX
+      REAL  ,  DIMENSION(ILG,ILEV)  :: ALMXT
       REAL  ,  DIMENSION(ILG,ILEV)  :: TKEITMX,XLMTKEX
       REAL  ,  DIMENSION(ILG,ILEV)  :: CNDROLX,DEPROLX,XLWROL,XICROL
       REAL  ,  DIMENSION(ILG,ILEV)  :: WSUBX
@@ -137,7 +135,6 @@ C
       REAL  ,  DIMENSION(ILG)   :: UCVTS,VCVTS,UGWTS,VGWTS
       REAL  ,  DIMENSION(ILG)   :: QCW,ZCLF,ZCRAUT,SSH
       REAL  ,  DIMENSION(ILG)   :: ALMIX,DHLDZ,DRWDZ,ATUNE
-      REAL  ,  DIMENSION(ILG)   :: ESTARX,ESTARAGG
       REAL  ,  DIMENSION(NTRAC) :: RKXMIN
 
       REAL   VPTFLX_he(ILG)
@@ -314,15 +311,6 @@ C
 	TKEITM (IL,L)=0.
       ENDDO
       ENDDO
-C
-C     * CALCULATE A TILED AGGREGATE OF ESTAROT TO USE IN CASE THIS ROUTINE IS RUN WITHOUT TILING.
-C
-      ESTARAGG=0.
-      DO NT=1,NTILE
-      DO IL=IL1,IL2
-        ESTARAGG(IL)=ESTARAGG(IL)+ESTAROT(IL,NT)*FARE(IL)
-      ENDDO
-      ENDDO
 C      
 C     * SET TILING LOOP INDEX BASED ON CHOICE OF "ITILVRT".
 C
@@ -451,16 +439,8 @@ C
       ENDDO
       ENDDO
 C
-C     * STORE INCOMING {ALMX,ALMC} INTO {ALMXIN,ALMCIN} WHICH ARE
-C     * USED AS INPUT (NON-TILED, AS PER MICROPHYSICS) TO NLCLMXTKE.
-C     * THEN ZERO OUT {ALMX,ALMC} SINCE THESE WILL BE AGGREGATED OVER TILES.
-C
       DO L=1,ILEV
       DO IL=IL1,IL2
-        ALMXIN(IL,L) = ALMX(IL,L)
-        ALMCIN(IL,L) = ALMC(IL,L)
-        ALMX  (IL,L) = 0.
-        ALMC  (IL,L) = 0.
         WSUB  (IL,L) = 0.
         RKMROL(IL,L) = 0.
         RKHROL(IL,L) = 0.
@@ -494,7 +474,6 @@ C
           CDM (IL) = CDMAGG (IL)
           GT  (IL) = GTAGG  (IL)
           QG  (IL) = QGAGG  (IL)
-	  ESTARX(IL) = ESTARAGG(IL)
           FARE(IL) = 1.
           FARETOT  = FARETOT + FARE(IL)
         ELSE
@@ -510,14 +489,12 @@ C
             CDM (IL) = CDMAGG (IL)
             GT  (IL) = GTAGG  (IL)
             QG  (IL) = QGAGG  (IL)
-	    ESTARX(IL) = ESTARAGG(IL)
           ELSE
             HFS (IL) = HFSROT (IL,NT)
             QFS (IL) = QFSROT (IL,NT)
             CDM (IL) = CDMROT (IL,NT)
             GT  (IL) = GTROT  (IL,NT)
             QG  (IL) = QGROT  (IL,NT)
-	    ESTARX(IL) = ESTAROT(IL,NT)
           ENDIF
           FARETOT  = FARETOT + FARE(IL)
         ENDIF
@@ -587,8 +564,6 @@ c 0122Pv3
           CLDmid(IL,L)=0.
           xwslsum(IL,L)=0.
           xwqsum(IL,L)=0.
-          qt_he(IL,L)=QT(IL,L) 
-          HMN1_he(IL,L)=HMN(IL,L) 
           Rent_he(IL,L)=0.
 c
           buoyf_nl(IL,L)=0.
@@ -622,18 +597,15 @@ c**
       DO 60 IL=IL1,IL2
         ALWC=XROW(IL,L+1,ILWC)+XROW(IL,L+1,IIWC)
         aa = 1.+TVFA*Q(IL,L)/(1.-Q(IL,L))-(1.+TVFA)*ALWC
-        THETVP=TH(IL,L)*aa/SHXKJ(IL,L)
-        THETV_he(IL,L) = THETVP
+        THETV_he(IL,L)=TH(IL,L)*aa/SHXKJ(IL,L)
 c prepare THLIQ_he and qt_he for buoyancy calculation
         QCWX1_he(IL,L)=(XROW(IL,L+1,ILWC)+XROW(IL,L+1,IIWC))*DSR(IL,L)
-        aa=CPM(IL,L)*TH(IL,L)+GRAV*Z(IL,L)-RRL(IL,L)*QCWX1_he(IL,L)
-        HMN1_he(IL,L)=aa
-        HMN(IL,L)=HMN1_he(IL,L)
+        HMN1_he(IL,L)=CPM(IL,L)*TH(IL,L)+GRAV*Z(IL,L)
+     1               -RRL(IL,L)*QCWX1_he(IL,L)
 c DYCOMS
         THLIQ_he(IL,L)=HMN1_he(IL,L)/CPM(IL,L)
         QL_he(IL,L)=XROW(IL,L+1,ILWC)
-        QT(IL,L)=Q(IL,L)+QCWX1_he(IL,L)
-        qt_he(IL,L)=QT(IL,L)
+        qt_he(IL,L)=Q(IL,L)+QCWX1_he(IL,L)
    60 CONTINUE
 
 c calculate DTTDS
@@ -671,7 +643,7 @@ c-----------------------------------------------------------------
      4               LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
      5               QINT,WRKR,WRKRL,XINT,SXFLX,
      6               BCR,PBLTX,ZER,QTG,HMNG,
-     7               QCW,ZCLF,ZCRAUT,SSH,ALMXIN,ALMCIN,VMODL,
+     7               QCW,ZCLF,ZCRAUT,SSH,VMODL,
      8               ALMIX,DHLDZ,DRWDZ,WORK(1,1),WORK(1,2),
      9               IPBL,CNDROLX,DEPROLX,XLWROL,XICROL,ISAVLS,
      A               XLMTKEX,INLCLM,CLD_he)
@@ -1217,11 +1189,7 @@ c       case where nonlocal mixing turned off first v31a
 c no TKE transport related estar search for the bottom 3 levels
        IF((AFAMAX(I).gt.0.1).and.(L_ent(I).lt.ILEV)) THEN 
           iter0 = 0 
-          if(ESTARX(I).lt.(1.e-6)) then 
-            estar_old=tkesf_he(I)
-          else 
-            estar_old=ESTARX(I)  
-          end if
+          estar_old=tkesf_he(I)
  1010   continue
           x1 = 0.
           x2 = 0.
@@ -1382,11 +1350,10 @@ c         if((iter0.lt.itmax).and.(destar.gt.0.1)) then ! 0503
            go to 1010
          else if((iter0.ge.itmax).and.(restar.gt.0.05)) then 
          write(*,*)I,iter0,'v: estar= ',estar_new,estar_old,restar
-         write(*,*)I,'HFS, Lent= ',HFS(I),L_ent(I),GT(I),ESTARX(I)
+         write(*,*)I,'HFS, Lent, GT= ',HFS(I),L_ent(I),GT(I)
           stop
          end if
          kstar_he(I) = estar_new
-         ESTARX(I)=max(estar_new, 1.e-6)  
        END IF
 C
 C update LPBL based on L_ent
@@ -1454,8 +1421,7 @@ c
 c
 c**
          ALFC1=SQRT((c0_he**3)/MAX(TKETOT_he(I,L),1.E-6))
-         ALMXX(I,L)=SQRT(ALFC1*xinglm_he(I,L)*RKH(I,L))
-         ALMXT(I,L)=ALMXX(I,L)
+         ALMXT(I,L)=SQRT(ALFC1*xinglm_he(I,L)*RKH(I,L))
 c**
          if(TKETOT_he(I,L).gt.1.e-6) then
           TKES_he(I,L) = RKM(I,L)*DVDZ_he(I,L)*DVDZ_he(I,L)
@@ -1491,8 +1457,6 @@ C
       DO 300 I=IL1,IL2                                                        
          RKM(I,1)=RKM(I,2)                
          RKH(I,1)=RKH(I,2)                           
-         ALMCX(I,1)=XLMIN
-         ALMXX(I,1)=XLMIN
   300 CONTINUE          
 C                                                       
 C     * DEFINE RKQ ALSO AT ** TOP ** INTERFACE OF THERMODYNAMIC LAYERS.       
@@ -1805,12 +1769,6 @@ C
   575   CONTINUE
       ENDIF
 C
-C     * STORE NEW TILED VALUES FOR ESTAR.
-C
-      DO IL=IL1,IL2
-        ESTAROT(IL,NT)=ESTARX(IL)
-      ENDDO
-C
 C     * AGGREGATE CHANGES OVER ALL TILES.
 C
       DO N=1,NTRAC
@@ -1828,8 +1786,6 @@ C
         CHGU(IL,L)  = CHGU(IL,L) + (U (IL,L)-UIO(IL,L))*FARE(IL)
         CHGV(IL,L)  = CHGV(IL,L) + (V (IL,L)-VIO(IL,L))*FARE(IL)
 C
-        ALMX(IL,L)  = ALMX(IL,L) + ALMXX(IL,L)*FARE(IL)
-        ALMC(IL,L)  = ALMC(IL,L) + ALMCX(IL,L)*FARE(IL)
 	XLMTKE(IL,L)= XLMTKE(IL,L) + XLMTKEX(IL,L)*FARE(IL)
 	TKEITM(IL,L)= TKEITM(IL,L) + TKEITMX(IL,L)*FARE(IL)
         SVAR  (IL,L)= SVAR  (IL,L) + SIGMA  (IL,L)*FARE(IL)
@@ -1867,17 +1823,6 @@ C
         VIO(IL,L)  = VIO(IL,L) + CHGV(IL,L)
       ENDDO
       ENDDO
-C
-C     * IN CASE RUNNING UNTILED, STORE AGGREGATE VALUE FOR ESTAR (NT=1) INTO REST
-C     * OF TILES.
-C
-      IF(ITILVRT.EQ.0) THEN
-        DO NT=2,NTILE
-        DO IL=IL1,IL2
-          ESTAROT(IL,NT)=ESTAROT(IL,1)
-        ENDDO
-	ENDDO
-      ENDIF	
                                                                                   
       RETURN                                                                      
 C-----------------------------------------------------------------------          

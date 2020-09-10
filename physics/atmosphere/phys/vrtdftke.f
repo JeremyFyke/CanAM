@@ -122,7 +122,7 @@ C
       REAL  ,  DIMENSION(ILG,ILEV)  :: RDZ,CHI,Z,QT,RRL,HMN
       REAL  ,  DIMENSION(ILG,ILEV)  :: QL,DST,SIGMA,DSR,CPM,PF
       REAL  ,  DIMENSION(ILG,ILEV)  :: ALMXT
-      REAL  ,  DIMENSION(ILG,ILEV)  :: TKEITMX,XLMTKEX
+      REAL  ,  DIMENSION(ILG,ILEV)  :: TKEITMIN,XLMTKEIN,TKEITMX,XLMTKEX
       REAL  ,  DIMENSION(ILG,ILEV)  :: CNDROLX,DEPROLX,XLWROL,XICROL
       REAL  ,  DIMENSION(ILG,ILEV)  :: WSUBX
       REAL  ,  DIMENSION(ILG,NTRAC) :: XINT,SXFLX,XREF
@@ -146,14 +146,12 @@ C
       REAL  ,  DIMENSION(ILG,ILEV)  :: RI_he, G_he, DVDZ_he,DTDZ_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: entfcn_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: zol_he, gsl_he, fim_he, fih_he
-      REAL  ,  DIMENSION(ILG,ILEV)  :: TKET1_he,TKES_he,TKED_he,TKET_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: QCWX1_he
 c
-      REAL  ,  DIMENSION(ILG)       :: AFAMAX,kstar_he
-      REAL  ,  DIMENSION(ILG,ILEV)  :: estar_he,el_he,yy_he,yc_he
+      REAL  ,  DIMENSION(ILG)       :: AFAMAX
+      REAL  ,  DIMENSION(ILG,ILEV)  :: estar_he,el_he,yc_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: xinglsl,xinglm_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: afa_he,afa0
-      REAL  ,  DIMENSION(ILG,ILEV)  :: TKEB_he
       REAL  ,  DIMENSION(ILG,LEV)   :: buoyf_nl    ! should this now be ILEV instead of LEV???
 
       REAL  ,  DIMENSION(ILG)       :: MOLENINV,tkesf_he,tausf_he
@@ -200,28 +198,27 @@ C
 C
 C     * LOCAL SCALARS FOR TKE.
 C
-      INTEGER   ii,iter0,itmax,L1,LLTOP,nrswitch
+      INTEGER   ii,iter0,itmax,LLTOP,nrswitch
       REAL      a0,a1,a2,a3,aa,aa1,ae1,alfind,angl,ap1,ap2,app,asfact,
      1          atke,awgt,ax1,ax2,b2,bb,bb1,bb2,bcndfac,betafac,beta,
-     2          cc,dafa,dafa1,dd,denom,denoqq,destar,discmod,dsig_nm,
+     2          cc,dd,denom,denoqq,destar,discmod,dsig_nm,
      3          dthvl,dtke,dthvu,elfac1,entfac,entscal,estar_old,
      4          estar_new,etaa,fact1,fact2,ff1,gs1,hh,pcub,prineff,qcub,
      5          qfac,ratio,rbulkl,rbulku,rcrl,rcrmean,rcru,
      4          restar,risl,ribyprsl,sfact,sfcfac,taueff,ustar,velref,
      5          vellsq,velusq,wstar,x1,x2,x3,x4,xwq,xwsl,
-     5          xwslmin,xx1,yymax,zbound,zdef,zofc,zz
+     5          xwslmin,xx1,yymax,zdef,zofc,zz
       REAL      aDVDS,AFAMAX_min,aN2,aN2min,Cbeta,D_afa,Gf1,Rent1,
      1          RKentfac,RKH_ent,xRI2
-      REAL      afamax_he,bb_he,cc_he,Cafa_he,c0_he,D_he,DAVDZ_he,
+      REAL      Cafa_he,c0_he,D_he,
      1          DQTDZ_he,DQTZ_he,DSLD_he,DSLDZ_he,DVADZ_he,DZ_he,
-     2          gamma_he,HMN2_he,LPBL_he,qt1_he,qt2_he,RHO_he,
-     3          Sv_he,w0_he,y_he
+     2          gamma_he,HMN2_he,qt1_he,qt2_he,Sv_he,w0_he,y_he
       REAL      Chs1d_he,Chu1d_he,Cqs1d_he,Cqu1d_he
       REAL      ALDEN,ALDEN1,ALFC1,BNF,DBAR,DFAC,DFFAC,DFRES,
-     1          DISC,DPBL,DRSSDT,DRSST,DZTOP,FRES,OMEGA1,OMEST,PRDEN,
+     1          DISC,DPBL,DRSSDT,DRSST,FRES,OMEGA1,OMEST,PRDEN,
      2          PRDFIN,PRFAC,PRNFIN,PRNUM,QCWX2,QQY,RFX,RHO,TAUMAX,
      3          TKEADJ,TKEFC,TKEFMIN,TKESCAL,TPOT,TVPOT,TX,WGT,XINF,
-     4          YYBAR,ZBLR,ZETAEST,ZETFAC,ZETFIN
+     4          ZBLR,ZBMAX,ZETAEST,ZETFAC,ZETFIN
 C      
 C     * COMMON BLOCK SCALARS.
 C     
@@ -271,6 +268,8 @@ C
 c*1204a
       DATA XLMIN,XLINF /10.,30./
 c     DATA XLMIN,XLINF /5.,10./
+
+      DATA ZBMAX /2500./
 C
 C     * SWITCH TO CONTROL TILING.
 C
@@ -283,8 +282,6 @@ c     * NOTE:!!! In order to consider using ITKEP=1 (prognostic TKE):
 c     *          1. Must add prognostic tracer with name ITKE which must be tiled.
 c
       ITKEP = 0 
-c      VMIN = 1.0 ! 1002ref1
-      VMIN = 0.1  ! 1002ref2
 c*mar19      c0_he = 3.75 
       c0_he = 5.88 
 c 
@@ -299,14 +296,14 @@ C     * INITIALIZE SVAR FOR SUBSEQUENT AGGREGATION FROM SIGMA OVER TILES.
 C      
       DO L=1,ILEV
       DO IL=IL1,IL2
-        XLMTKEX(IL,L)=max(XLMTKE(IL,L),XLMIN)
+        XLMTKEIN(IL,L)=max(XLMTKE(IL,L),XLMIN)
 	XLMTKE (IL,L)=0.
         SVAR   (IL,L)=0.
 C
         if(ITKEP.eq.0) then 
-          TKEITMX(IL,L)=0.
+          TKEITMIN(IL,L)=0.
 	else
-	  TKEITMX(IL,L)=TKEITM(IL,L)
+	  TKEITMIN(IL,L)=TKEITM(IL,L)
         end if
 	TKEITM (IL,L)=0.
       ENDDO
@@ -496,6 +493,12 @@ C
             GT  (IL) = GTROT  (IL,NT)
             QG  (IL) = QGROT  (IL,NT)
           ENDIF
+C
+          DO L=1,ILEV
+            XLMTKEX(IL,L) = XLMTKEIN(IL,L)
+            TKEITMX(IL,L) = TKEITMIN(IL,L)
+          ENDDO
+C         
           FARETOT  = FARETOT + FARE(IL)
         ENDIF
       ENDDO
@@ -544,15 +547,9 @@ c 0122Pv3
           gsl_he(IL,L)=0.
           fim_he(IL,L)=0.
           fih_he(IL,L)=0.
-          TKET1_he(IL,L)=0.
-          TKES_he(IL,L)=0.
-          TKED_he(IL,L)=0.
-          TKET_he(IL,L)=0.
-          TKEB_he(IL,L)=0.
           QCWX1_he(IL,L)=0.
           estar_he(IL,L)=0.
           el_he(IL,L)=0.
-          yy_he(IL,L)=0.
           yc_he(IL,L)=0.
           xinglsl(IL,L)=0.
           xinglm_he(IL,L)=XLMIN 
@@ -573,8 +570,6 @@ c itke20, make sure Q>=0. (no negative value for Q)
   48   CONTINUE
 
        DO 50 IL=IL1,IL2
-          AFAMAX(IL)=0.
-          kstar_he(IL)=0.
           MOLENINV(IL)=0.
           tkesf_he(IL)=0.
           tausf_he(IL)=0.
@@ -624,9 +619,8 @@ C
 C     * PUT SURFACE FLUXES INTO SURFACE LAYER (FIRST MODEL LAYER).
 C
       DO 90 IL=IL1,IL2
-        RHO_he=100.*P(IL,ILEV)/(RGAS*TH(IL,ILEV))
-        RFX = QFS(IL)/RHO_he
-        RHO=100.*P(IL,ILEV)/(RGAS*TH(IL,ILEV))
+        RHO = 100.*P(IL,ILEV)/(RGAS*TH(IL,ILEV))
+        RFX = QFS(IL)/RHO
         TPOT = TH(IL,ILEV)/SHXKJ(IL,ILEV)
         aa = 1.+TVFA*Q(IL,ILEV)
         VPTFLX_he(IL)=(HFS(IL)/(RHO*CPM(IL,ILEV)))*aa
@@ -642,7 +636,7 @@ c-----------------------------------------------------------------
      3               TICE,HV,HS,IIWC,ILWC,MSG,IL1,IL2,ILG,ILEV,
      4               LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
      5               QINT,WRKR,WRKRL,XINT,SXFLX,
-     6               BCR,PBLTX,ZER,QTG,HMNG,
+     6               BCR,ZER,QTG,HMNG,
      7               QCW,ZCLF,ZCRAUT,SSH,VMODL,
      8               ALMIX,DHLDZ,DRWDZ,WORK(1,1),WORK(1,2),
      9               IPBL,CNDROLX,DEPROLX,XLWROL,XICROL,ISAVLS,
@@ -898,7 +892,6 @@ C
          IPBL_he(I)=NINT(PBLTX(I))  
 c**rev         L_ent(I)=IPBL_he(I)
 c**rev         IMIX_he(I)=L_ent(I)
-c         LPBL_he = IPBL_he(I)
          AFAMAX(I)=AFAMAX_min 
   160 CONTINUE
 c p15
@@ -957,27 +950,20 @@ c             PRANDTL=PRNFIN/PRDFIN
             ENDIF
               PRANDTL_HE(I,L)=PRANDTL
            IF(RI(I,L).GT.0.) THEN
-              a1=RI(I,L)/PRANDTL
-              DENOM=1.+2.*a1/(1.-2.875*a1)
-              FM_he(I,L)=(1.-a1)/(DENOM**2)
-              Gf1 = (1.-a1)**(1./4.)
-              G_he(I,L)=(Fm_he(I,L)**(3./4.))*Gf1           
-              bb_he = 1.0  ! (Ri)**3=bb*(L/L0)**2*F*(1-Ri/Pr)
+             a1=RI(I,L)/PRANDTL
+             DENOM=1.+2.*a1/(1.-2.875*a1)
+             FM_he(I,L)=(1.-a1)/(DENOM**2)
+             Gf1 = (1.-a1)**(1./4.)
+             G_he(I,L)=(Fm_he(I,L)**(3./4.))*Gf1           
              RI_he(I,L)=Fm_he(I,L)*(1.-RI(I,L)/PRANDTL)
-             Y_he = RI(I,L)/RI_he(I,L)
            else
              a1=1.-16.*ZETAEST
              FM_he(I,L)=(a1/(1.-RI(I,L)/PRANDTL))**(1./3.)
              RI_he(I,L) = 1.0
-             Y_he = 0.0
            end if
-             yy_he(I,L) = Y_he
   200  CONTINUE
   220  CONTINUE
  
-       afamax_he = 1.0
-       cc_he = c0_he**(3./2.)
-
 c prepare iteration
        ii = 0
        DO 280 I=IL1,IL2
@@ -1005,41 +991,27 @@ c 1025ref3
          L_bnd(I)=min(L_ent(I),L) 
            IFIND_ENT(I)=2
          end if
+         if(Z(I,L).GE.ZBMAX) then
+           L_bnd(I)=L
+           IFIND_ENT(I)=3
+         end if        
 c end 1025ref3
        END IF
   245  CONTINUE
-c**
-c** update elevated US layer base to top of PBL
-c**
-c
-c 1025ref2 alternative based on YY
-           YYBAR=0.
-           DBAR=50.         
-          DO 246 L=ILEV,2,-1
-c*apr13       IF((IFIND_ENT(I).eq.2).AND.(L.LE.L_bnd(I))) THEN
-         WGT=(Z(I,L-1)-Z(I,L))/DBAR
-         YYBAR=(YYBAR+WGT*yy_he(I,L))/(1.+WGT)
-       IF((IFIND_ENT(I).LT.2).AND.(L.LE.L_bnd(I))) THEN      
-          if(YYBAR.GT.1.) then
-           L_bnd(I)=MIN(L_bnd(I),L)
-           IFIND_ENT(I)=3
-         end if
-       END IF
   246  CONTINUE
-c end 1025ref2
-        ZUSBASE(I)=ZF(I,L_bnd(I))
+c
+       ZUSBASE(I)=ZF(I,L_bnd(I))
        if(IFIND_ENT(I).lt.2) then
           write(*,*)'can not find L_bnd up to 3rd level'
           stop
        end if
 c
        IPBL_he(I)=L_ent(I)
-       LPBL_he = IPBL_he(I)
 
 c 1214 (using L_bnd not L_ent for alfind control (using L_ent will turn off TKE transport when 
 c no non-local mixing)
-        if((HFS(I).lt.0.).or.(L_bnd(I).ge.(ILEV-3))) then
-c        if((HFS(I).lt.0.).or.(L_ent(I).ge.(ILEV-3))) then 
+       if((HFS(I).lt.0.).or.(L_bnd(I).ge.(ILEV-3))) then
+c       if((HFS(I).lt.0.).or.(L_ent(I).ge.(ILEV-3))) then 
           alfind=1.
        else
           alfind=0.
@@ -1048,20 +1020,7 @@ c        if((HFS(I).lt.0.).or.(L_ent(I).ge.(ILEV-3))) then
           afa0(I,L)=afascalfac(I)*(1.-alfind)
           entscal=entfac*afa0(I,L)
           entfcn_he(I,L)=entscal*c0_he**1.5
-  250   CONTINUE
-c
-c       write(*,*)'v loop-250 ok'
-       L1=L_bnd(I)
-       a2=ZF(I,ILEVM)
-c*rev       zbound=max(ZF(I,L1),a2)
-       zbound=max(ZF(I,L_ent(I)),a2)
-c*1126a
-c       dafa=max(D_afa,0.1*zbound)
-c*1126b
-       DZTOP=ZF(I,L_bnd(I))-ZF(I,L_ent(I))
-c*nov28
-       dafa1=0.1*ZF(I,L_bnd(I))/max(yy_he(I,L_bnd(I)),1.0)
-       dafa=max(D_afa, dafa1)
+  250  CONTINUE
 c
 c TKEv1: define inner (surface layer) mixing length
 c
@@ -1100,11 +1059,8 @@ c*apr20
         ELSE
           afa_he(I,L)=0.
         END IF
-  255   CONTINUE
-
-
-c
-c         write(*,*)'v loop-268 ok'
+        AFAMAX(I)=MAX(AFAMAX(I),afa_he(I,L))       
+  255  CONTINUE
 
          DO 268 L=ILEV,2,-1
             aa=1.+afa_he(I,L)*(c0_he**1.5)
@@ -1148,7 +1104,13 @@ c
            TKETOT_he(I,L)=(el_he(I,L)+a1)/D_he
            ae1=TKETOT_he(I,L)+0.25*xx1**2
            estar_he(I,L)=(-0.5*xx1+sqrt(ae1))**2
-           BNF=max(buoyf_nl(I,L),0.)
+c
+           if(ITKEP.eq.1) then
+             app = TKEITMX(I,L)/DELT
+           else
+             app = 0.
+           end if
+           BNF=max(buoyf_nl(I,L),0.) + app           
 c      
           TKEFC = xinglm_he(I,L)*(c0_he**(1.5))*BNF/D_he
           TKESCAL=TKETOT_he(I,L)**1.5
@@ -1181,12 +1143,13 @@ c
   268  CONTINUE
 
 c       initial estimates of kstar, improve later
-c       case where nonlocal mixing turned off first v31a
 
         itmax=25  
         nrswitch=1 
 
-c no TKE transport related estar search for the bottom 3 levels
+c     no TKE transport related estar search if the transport term
+c     is small or the mixed layer depth only includes the bottom level
+
        IF((AFAMAX(I).gt.0.1).and.(L_ent(I).lt.ILEV)) THEN 
           iter0 = 0 
           estar_old=tkesf_he(I)
@@ -1353,11 +1316,9 @@ c         if((iter0.lt.itmax).and.(destar.gt.0.1)) then ! 0503
          write(*,*)I,'HFS, Lent, GT= ',HFS(I),L_ent(I),GT(I)
           stop
          end if
-         kstar_he(I) = estar_new
        END IF
 C
 C update LPBL based on L_ent
-c        LPBL_he = L_ent(I)
         PBLX =L_ent(I)*1.0
         IPBLC(I) = L_ent(I)
         IPBL_he(I) = L_ent(I)
@@ -1422,32 +1383,11 @@ c
 c**
          ALFC1=SQRT((c0_he**3)/MAX(TKETOT_he(I,L),1.E-6))
          ALMXT(I,L)=SQRT(ALFC1*xinglm_he(I,L)*RKH(I,L))
-c**
-         if(TKETOT_he(I,L).gt.1.e-6) then
-          TKES_he(I,L) = RKM(I,L)*DVDZ_he(I,L)*DVDZ_he(I,L)
-          TKEB_he(I,L) = -1.0*TKES_he(I,L)*RI(I,L)*prineff
-          aa = RKH_ent*(RI(I,L)*DVDZ_he(I,L)*DVDZ_he(I,L))
-          TKEB_he(I,L) = TKEB_he(I,L)-aa
-          if(buoyf_nl(I,L).gt.0.) then 
-            TKEB_he(I,L) = TKEB_he(I,L)+buoyf_nl(I,L)
-          end if
-c
-          zz = xinglm_he(I,L)
-          TKED_he(I,L) = ((TKETOT_he(I,L)/c0_he)**1.5)/zz
-          TKET_he(I,L) = TKED_he(I,L)-TKES_he(I,L)-TKEB_he(I,L)
-          atke = TKETOT_he(I,L)
-          dtke = kstar_he(I)-atke
-c 1019ref1 (let TKET1=TKEB+TKET)
-          TKET1_he(I,L) = TKEB_he(I,L) + TKET_he(I,L)
-c          TKET1_he(I,L)= afa_he(I,L)*sqrt(atke)*dtke/xinglm_he(I,L)
-c
-          end if
-c
 C---------------------------
 c Update XLMTKE and TKEITM 
-          TKEITMX(I,L)=TKETOT_he(I,L)
-c**          XLMTKEX(I,L)=xinglm_he(I,L) 
-          XLMTKEX(I,L)=ALMXT(I,L) 
+         TKEITMX(I,L)=TKETOT_he(I,L)
+c**        XLMTKEX(I,L)=xinglm_he(I,L) 
+         XLMTKEX(I,L)=ALMXT(I,L) 
 c          XROW(I,L,ITKE)=xinglm_he(I,L) ! 0323
   285  CONTINUE
   290  CONTINUE

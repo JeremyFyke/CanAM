@@ -9,7 +9,7 @@
      2                     TICE,HV,HS,IIWC,ILWC,MSG,IL1,IL2,ILG,ILEV,
      3                     LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
      4                     QINT,TVPPBL,TAU,XINT,SXFLX,
-     5                     BCR,PBLT,ZER,QTN,HMNN,
+     5                     BCR,ZER,QTN,HMNN,
      6                     QCW,ZCLF,ZCRAUT,SSH,VMODL,
      7                     ALMIX,  DHLDZ,   DRWDZ,   HMNMIN,    QTMIN, 
      8                     IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS,
@@ -34,7 +34,7 @@ C
       REAL   SQFLX  (ILG),     TQFLX  (ILG), 
      1       SHFLX  (ILG),     THFLX  (ILG),
      2       CDM    (ILG),     PRESSG (ILG),     X      (ILG),
-     3       PBLT   (ILG),     ZER    (ILG),     QTN    (ILG),
+     3       ZER    (ILG),     QTN    (ILG),
      4       HMNN   (ILG),     QCW    (ILG),     ZCLF   (ILG), 
      5       ZCRAUT (ILG),     SSH    (ILG),     ALMIX  (ILG),  
      6       DHLDZ  (ILG),     DRWDZ  (ILG),     HMNMIN (ILG),
@@ -527,7 +527,6 @@ c
           DHLDZ(IL)=(HMN(IL,L-1)-HMN(IL,L))/DZ
           DRWDZ(IL)=(QT (IL,L-1)-QT (IL,L))/DZ
           ALMIX(IL)=XLMTKE(IL,L)
-          LPBL=NINT(PBLT(IL))
           X(IL)=1.
         ELSE
           X(IL)=0.

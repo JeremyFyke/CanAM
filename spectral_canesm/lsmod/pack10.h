@@ -711,19 +711,16 @@ C
         ALGWNPAT(IOFF+IL1:IOFF+IL2,:) =ALGWNROT(IL1:IL2,:)
         IGDRPAT(IOFF+IL1:IOFF+IL2,:)  =IGDRROT(IL1:IL2,:)
       ENDIF
-
 C
 C     * TKE fields.
 C
-      IF(ITKE.EQ.1) THEN
-        DO L=1,ILEV
-        DO I=IL1,IL2
-          TKEMPAK (IOFF+I,L) = TKEMROW (I,L)
-          XLMPAK  (IOFF+I,L) = XLMROW  (I,L)
-          SVARPAK (IOFF+I,L) = SVARROW (I,L)
-        ENDDO
-        ENDDO
-      ENDIF
+      DO L=1,ILEV
+      DO I=IL1,IL2
+        TKEMPAK (IOFF+I,L) = TKEMROW (I,L)
+        XLMPAK  (IOFF+I,L) = XLMROW  (I,L)
+        SVARPAK (IOFF+I,L) = SVARROW (I,L)
+      ENDDO
+      ENDDO
 #if defined (agcm_ctem)
 
       RMATCPAT  (IOFF+IL1:IOFF+IL2,:,:,:) = RMATCROT  (IL1:IL2,:,:,:)

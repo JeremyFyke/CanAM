@@ -510,15 +510,13 @@ C
 C
 C     * TKE fields.
 C
-      IF(ITKE.EQ.1) THEN								  
-        DO L=1,ILEV
-        DO I=IL1,IL2
-          TKEMROW (I,L) = TKEMPAK (IOFF+I,L)
-          XLMROW  (I,L) = XLMPAK  (IOFF+I,L)
-          SVARROW (I,L) = SVARPAK (IOFF+I,L)
-        ENDDO
-        ENDDO
-      ENDIF								  
+      DO L=1,ILEV
+      DO I=IL1,IL2
+        TKEMROW (I,L) = TKEMPAK (IOFF+I,L)
+        XLMROW  (I,L) = XLMPAK  (IOFF+I,L)
+        SVARROW (I,L) = SVARPAK (IOFF+I,L)
+      ENDDO
+      ENDDO
 C
       DO I=IL1,IL2
         ANROW  (I) = ANPAK  (IOFF+I)

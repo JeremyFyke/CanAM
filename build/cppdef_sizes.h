@@ -14,7 +14,7 @@
 #define _PAR_ILGD                195
 #define _PAR_INITPOOL            -1000
 #define _PAR_LMTOTAL             64
-#define _PAR_NNODE_A             4
+#define _PAR_NNODE_A             16
 #define _PAR_ILEV                49
 #define _PAR_LONSL               128
 #define _PAR_NTWT                2

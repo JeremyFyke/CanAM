@@ -143,7 +143,7 @@ C
       REAL  ,  DIMENSION(ILG,ILEV)  :: TKETOT_he 
       REAL  ,  DIMENSION(ILG,ILEV)  :: PRANDTL_HE
       REAL  ,  DIMENSION(ILG,ILEV)  :: THETV_he,Fm_he 
-      REAL  ,  DIMENSION(ILG,ILEV)  :: RI_he, G_he, DVDZ_he,DTDZ_he
+      REAL  ,  DIMENSION(ILG,ILEV)  :: DVDZ_he,DTDZ_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: entfcn_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: zol_he, gsl_he, fim_he, fih_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: QCWX1_he
@@ -208,7 +208,7 @@ C
      4          restar,risl,ribyprsl,sfact,sfcfac,taueff,ustar,velref,
      5          vellsq,velusq,wstar,x1,x2,x3,x4,xwq,xwsl,
      5          xwslmin,xx1,yymax,zdef,zofc,zz
-      REAL      aDVDS,AFAMAX_min,aN2,aN2min,Cbeta,D_afa,Gf1,Rent1,
+      REAL      aDVDS,AFAMAX_min,aN2,aN2min,Cbeta,D_afa,Rent1,
      1          RKentfac,RKH_ent,xRI2
       REAL      Cafa_he,c0_he,D_he,
      1          DQTDZ_he,DQTZ_he,DSLD_he,DSLDZ_he,DVADZ_he,DZ_he,
@@ -249,11 +249,14 @@ C
       COMMON /ITOPLW/ LEV1
 C
       REAL    GAMRH,GAMRM,BEEM,ALFAH,RAYON,DVMINS,TVFA,TICE
+      REAL    AUNS,BETAM,BETAH
       INTEGER MSG
       DATA      GAMRH,      GAMRM,      BEEM,       ALFAH
      1       /  4.00,       4.00,       10.0,       1.0    /                  
       DATA RAYON/6.37122E06/,  DVMINS/7.9/                              
       DATA TVFA / 0.608 /, TICE/253./, MSG/0/
+      DATA AUNS, BETAM, BETAH
+     1    /5.  , 8.   , 2.38  / 
 C
 C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
 C     * OVER WATER OR ICE.
@@ -538,8 +541,6 @@ c 0122Pv3
           PRANDTL_HE(IL,L)=PRANDTL_MIN
           THETV_he(IL,L)=0.
           Fm_he(IL,L)=0.
-          RI_he(IL,L)=0.
-          G_he(IL,L)=0.
           DVDZ_he(IL,L)=0.
           DTDZ_he(IL,L)=0.
           entfcn_he(IL,L)=0.
@@ -701,7 +702,6 @@ C       --------------------------------------------------------
 C
       TAUADJ=ZTMST
       DO 110 I=IL1,IL2
-         CDVLH(I)=0.
          CDVLM(I)=CDM(I)*VMODL(I)         
          HEAT(I)=TAUADJ*GRAV*SHXKJ(I,ILEV)/(RGAS*TH(I,ILEV))
 c itke99 DVDS
@@ -765,7 +765,8 @@ c            afascalfac(I)=0.5 ! 09142017
 c 1205a
          zofc=1.
           IF(MOLENINV(I).GE.0.) THEN
-          DENOM=1.+2.*ribyprsl/(1.-2.875*ribyprsl)
+c*sep10   DENOM=1.+2.*ribyprsl/(1.-2.875*ribyprsl)
+          DENOM=(1.-4.*ribyprsl/3.)/(1.-10.*ribyprsl/3.)             
           gs1=(1.-ribyprsl)/(DENOM**2)
           gsl_he(I,L)=(gs1**(3./4.))*(1-ribyprsl)**(1./4.)
           ELSE
@@ -918,7 +919,7 @@ c            write(*,*)L,'DVDZ=',DVDZ(I)
 c               end if
   180    CONTINUE
 C
-         DO 200 I=IL1,IL2                       
+        DO 200 I=IL1,IL2                       
             FACT0=FACT*LOG(SHBJ(I,L-1))                             
             SARI=SQRT(ABS(RI(I,L)))
             LPBL=NINT(PBLTX(I))
@@ -927,39 +928,45 @@ C
             else
               sfcfac=1.
             endif
+c*sep10     IF(RI(I,L).GT.0.) THEN
+c*sep10       OMEGA1=RI(I,L)/RIINF
+c*sep10       OMEST=OMEGA1*(1.+1.5*OMEGA1)
+c*may4
+c*sep10       PRFAC=OMEST*(sqrt(1.+2.*OMEST/3.)-1.)
+c*sep10       PRANDTL=1.+PRFAC/(1.+OMEST)
+c*sep10     ELSE
+c*sep10       PRNUM=1.+16.*abs(RI(I,L))
+c*sep10       PRDEN=1.+8.*abs(RI(I,L))
+c*sep10       ZETAEST=RI(I,L)*sqrt(PRDEN/PRNUM)
+c*sep10       ZETFAC=sqrt((1.-16.*ZETAEST)/(1.-8.*ZETAEST))
+c*sep10       FRES=ZETAEST*ZETFAC-RI(I,L)
+c*sep10       DFFAC=4.*ZETAEST/((1.-16.*ZETAEST)*(1.-8.*ZETAEST))
+c*sep10       DFRES=ZETFAC*(1.-DFFAC)
+c*sep10       ZETFIN=ZETAEST-FRES/DFRES
+c*sep10       PRNFIN=(1.-16.*ZETFIN)**.25
+c* sep10      PRDFIN=sqrt(1.-8.*ZETFIN)
+c itke2
+c             PRANDTL=PRNFIN/PRDFIN
+c*sep10       PRANDTL=max(PRANDTL_MIN,PRNFIN/PRDFIN)
+c*sep10     ENDIF
+c*sep10     RANDTL_HE(I,L)=PRANDTL
             IF(RI(I,L).GT.0.) THEN
               OMEGA1=RI(I,L)/RIINF
               OMEST=OMEGA1*(1.+1.5*OMEGA1)
-c*may4	
-              PRFAC=OMEST*(sqrt(1.+2.*OMEST/3.)-1.) 
-              PRANDTL=1.+PRFAC/(1.+OMEST) 
-            ELSE
-              PRNUM=1.+16.*abs(RI(I,L))
-              PRDEN=1.+8.*abs(RI(I,L))
-              ZETAEST=RI(I,L)*sqrt(PRDEN/PRNUM)
-              ZETFAC=sqrt((1.-16.*ZETAEST)/(1.-8.*ZETAEST))
-              FRES=ZETAEST*ZETFAC-RI(I,L)
-              DFFAC=4.*ZETAEST/((1.-16.*ZETAEST)*(1.-8.*ZETAEST))
-              DFRES=ZETFAC*(1.-DFFAC)
-              ZETFIN=ZETAEST-FRES/DFRES 
-              PRNFIN=(1.-16.*ZETFIN)**.25
-              PRDFIN=sqrt(1.-8.*ZETFIN)
-c itke2
-c             PRANDTL=PRNFIN/PRDFIN
-              PRANDTL=max(PRANDTL_MIN,PRNFIN/PRDFIN)
-            ENDIF
+              PRFAC=OMEST*(sqrt(1.+2.*OMEST/3.)-1.)
+              PRANDTL=1.+PRFAC/(1.+OMEST)
               PRANDTL_HE(I,L)=PRANDTL
-           IF(RI(I,L).GT.0.) THEN
-             a1=RI(I,L)/PRANDTL
-             DENOM=1.+2.*a1/(1.-2.875*a1)
-             FM_he(I,L)=(1.-a1)/(DENOM**2)
-             Gf1 = (1.-a1)**(1./4.)
-             G_he(I,L)=(Fm_he(I,L)**(3./4.))*Gf1           
-             RI_he(I,L)=Fm_he(I,L)*(1.-RI(I,L)/PRANDTL)
+              a1=RI(I,L)/PRANDTL
+c***          DENOM=1.+2.*a1/(1.-2.875*a1)
+              DENOM=(3.-4.*a1)/(3.-10.*a1)
+              FM_he(I,L)=(1.-a1)/(DENOM**2)
+
            else
-             a1=1.-16.*ZETAEST
-             FM_he(I,L)=(a1/(1.-RI(I,L)/PRANDTL))**(1./3.)
-             RI_he(I,L) = 1.0
+              PRNUM=1.-AUNS*RI(I,L)/(1.-BETAM*RI(I,L))
+              PRDEN=1.-AUNS*RI(I,L)/(1.-BETAH*RI(I,L))
+              PRANDTL= (PRNUM/PRDEN)**1.5
+              PRANDTL_HE(I,L)=PRANDTL
+              FM_he(I,L) = PRNUM
            end if
   200  CONTINUE
   220  CONTINUE

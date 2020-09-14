@@ -9,8 +9,8 @@
       SUBROUTINE RSTARTH(
      1       IN,     LU,  
      2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,  LX,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT, NDAYS,  NSECS,  AVGPS, 
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR, 
@@ -310,6 +310,7 @@ C
       INTEGER LCTEM(NTLD*ICTEMP1)!<Variable description\f$[units]\f$
       INTEGER LSWT(IM*NBS)	!<Variable description\f$[units]\f$
       INTEGER LLWT(IM*NBL)	!<Variable description\f$[units]\f$
+      INTEGER LTKET(IM*ILEV)	!<Variable description\f$[units]\f$      
 
 #if defined (cslm)
 C
@@ -1011,6 +1012,15 @@ C         *************************************************************
           IBUF(3) = NC4TO8("SVAR")
           CALL RPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
      1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          NTKET=IM*ILEV
+          IBUF(3) = NC4TO8("XLMT")
+          CALL RPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,LEV,LTKET,
+     1                 GLL,OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
             GO TO 500
@@ -5232,6 +5242,11 @@ C         *************************************************************
 
           IBUF(3) = NC4TO8("SVAR")
           CALL WPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          NTKET=IM*ILEV
+          IBUF(3) = NC4TO8("XLMT")
+          CALL WPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,ILEV,
+     1                LEV,LTKET)          
           endif   
 
           IBUF(3) = NC4TO8("FLND")

@@ -724,7 +724,7 @@ C
       INTEGER LSWT(IM*NBS),LLWT(IM*NBL)
       INTEGER LF(LEVWF)
       INTEGER LAIR(LEVAIR)
-
+      INTEGER LTKET(IM*ILEV)
 C
 C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
 C
@@ -2072,6 +2072,7 @@ C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
       CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
      1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
       CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
+      CALL TKELABT (LTKET,ILEV,IM)
 C
 C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID 
 C     * IN READING/WRITING RESTART FILE.
@@ -3006,8 +3007,8 @@ c
       CALL RSTARTH(
      1       +1,   NUSP,
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,  LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
@@ -5870,8 +5871,8 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
       CALL RSTARTH(
      1       -1,   NUSP,
      2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,  LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,

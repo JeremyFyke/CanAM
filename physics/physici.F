@@ -3695,7 +3695,7 @@ C
      +             UFSINSTROL, VFSINSTROL,
      4             PBLTROW,
      5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
-     +             XLMROW,     TKEMROW,   SVARROW,
+     +             XLMROW,     TKEMROW,   SVARROW,   XLMROT,
 C
 C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    ------------- INPUTS ARE BELOW.

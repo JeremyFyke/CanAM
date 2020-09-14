@@ -10,7 +10,7 @@
      4                    UFSINST,VFSINST, 
      5                       PBLT, 
      6                     CNDROL, DEPROL,   WSUB, RKMROL,RKHROL,RKQROL,
-     7                     XLMTKE, TKEITM, SVAR,
+     7                     XLMTKE, TKEITM, SVAR, XLMROT,  
 C
 C    -------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
 C    -------------- INPUTS ARE BELOW.
@@ -109,6 +109,7 @@ C
       REAL   ZCLFC  (ILG,ILEV)
 c TKEProg
       REAL   TKEITM (ILG,ILEV),  XLMTKE (ILG,ILEV),  SVAR  (ILG,ILEV)
+      REAL   XLMROT (ILG,NTILE,ILEV)
                                                                               
       INTEGER ITRPHS(NTRAC)
 C                                                                           
@@ -274,10 +275,15 @@ c     DATA XLMIN,XLINF /5.,10./
 
       DATA ZBMAX /2500./
 C
-C     * SWITCH TO CONTROL TILING.
+C     * SWITCH TO CONTROL TILING (GENERAL).
 C
       INTEGER ITILVRT
       DATA ITILVRT /1/
+C
+C     * SWITCH TO CONTROL TILING FOR TKE.
+C
+      INTEGER ITILTKE
+      DATA ITILTKE /0/      
 C---------------------------------------------------------------
 c itke
 C
@@ -496,14 +502,28 @@ C
             GT  (IL) = GTROT  (IL,NT)
             QG  (IL) = QGROT  (IL,NT)
           ENDIF
-C
-          DO L=1,ILEV
-            XLMTKEX(IL,L) = XLMTKEIN(IL,L)
-            TKEITMX(IL,L) = TKEITMIN(IL,L)
-          ENDDO
-C         
           FARETOT  = FARETOT + FARE(IL)
-        ENDIF
+        ENDIF 
+C
+C       * NO TKE TILES IF NO GENERAL TILING FOR THIS ROUTINE!
+C
+        DO L=1,ILEV
+          TKEITMX  (IL,L) = TKEITMIN(IL,L)
+          IF(ITILTKE.EQ.0 .OR. ITILVRT.EQ.0)                        THEN
+            XLMTKEX(IL,L) = XLMTKEIN(IL,L)
+          ELSE
+            IF(FARE(IL).EQ.0.) THEN
+C
+C             * USE AGGREGATE VALUE AS DUMMY INPUT TO AVOID REQUIRING
+C             * "IF" CONDITIONS ON "FARE" FOR EACH SUBSEQUENT DO-LOOP.
+C             * ANY ZERO-TILE VALUES SUBSEQUENTLY COMPUTED WILL BE IGNORED.
+C
+              XLMTKEX(IL,L) = XLMTKEIN(IL,L)
+            ELSE   
+              XLMTKEX(IL,L) = XLMROT(IL,NT,L)
+            ENDIF   
+          ENDIF   
+        ENDDO
       ENDDO
 C
 C     * SKIP CALCULATIONS IF NO TILED POINTS IN THIS PASS.
@@ -1394,8 +1414,9 @@ C---------------------------
 c Update XLMTKE and TKEITM 
          TKEITMX(I,L)=TKETOT_he(I,L)
 c**        XLMTKEX(I,L)=xinglm_he(I,L) 
-         XLMTKEX(I,L)=ALMXT(I,L) 
-c          XROW(I,L,ITKE)=xinglm_he(I,L) ! 0323
+         XLMTKEX(I,L)=ALMXT(I,L)
+         XLMROT(I,NT,L)=XLMTKEX(I,L)
+c        XROW(I,L,ITKE)=xinglm_he(I,L) ! 0323
   285  CONTINUE
   290  CONTINUE
 C

@@ -126,6 +126,7 @@
 ../physics/atmosphere/mam_nonoro_gwd/hines_intgrl2.f
 ../physics/atmosphere/mam_nonoro_gwd/mkgwintr2.f
 ../physics/atmosphere/mam_nonoro_gwd/hines_sigma.f
+../physics/atmosphere/phys/tkelabt.f
 ../physics/atmosphere/phys/datcldop3.f
 ../physics/atmosphere/phys/intgtio2.f
 ../physics/atmosphere/phys/tgcal2.f

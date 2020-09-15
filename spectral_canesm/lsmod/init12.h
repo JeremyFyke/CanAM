@@ -633,7 +633,7 @@ C
       TKEMPAK=0.
       XLMPAK=0.
       SVARPAK=0.
-      XLMPAT=10.
+      XLMPAT=0.
 C
 C     * OTHERS.
 C  

@@ -98,7 +98,6 @@ C
       ZSECFRL=1.E-7
       ZEPCLC=1.E-3
 c p15
-      ALMIX1=600.
       c0_he = 3.75 ! 03202017
 C
 C     * INITIAL PROFILES OF THERMODYNAMIC PROPERTIES:
@@ -129,7 +128,7 @@ c define bottom level clouds
         L=ILEV 
 c statcld now within the loop-30
         DO 30 IL=IL1,IL2 
-        ALMIX(IL)=MAX(XLMTKE(IL,ILEV),10.)
+        ALMIX(IL)=XLMTKE(IL,ILEV)
         QCWX=(XROW(IL,ILEV,ILWC)+XROW(IL,ILEV,IIWC))*1.0
         QV=QH(IL,ILEV-1)*DSR(IL,ILEV-1)
         QTN(IL)=QV+QCWX
@@ -333,14 +332,14 @@ c          DRWDZ(IL)=(QT (IL,L-1)-QT (IL,L))/DZ
           DZ       =Z   (IL,L)-Z  (IL,L+1)
           DHLDZ(IL)=(HMN(IL,L)-HMN(IL,L+1))/DZ
           DRWDZ(IL)=(QT (IL,L)-QT (IL,L+1))/DZ
-          ALMIX(IL)=MAX(XLMTKE(IL,L),10.)  
+          ALMIX(IL)=XLMTKE(IL,L)
           X(IL)=1.
         ELSE
 c          X(IL)=0.  
           DZ       =Z   (IL,L)-Z  (IL,L+1)
           DHLDZ(IL)=(HMN(IL,L)-HMN(IL,L+1))/DZ
           DRWDZ(IL)=(QT (IL,L)-QT (IL,L+1))/DZ
-          ALMIX(IL)=MAX(XLMTKE(IL,L),10.) 
+          ALMIX(IL)=XLMTKE(IL,L)
           HMNN(IL)=HMN(IL,L)
           QTN (IL)=QT (IL,L)
           X(IL)=1.

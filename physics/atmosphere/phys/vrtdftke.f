@@ -123,7 +123,7 @@ C
       REAL  ,  DIMENSION(ILG,ILEV)  :: RDZ,CHI,Z,QT,RRL,HMN
       REAL  ,  DIMENSION(ILG,ILEV)  :: QL,DST,SIGMA,DSR,CPM,PF
       REAL  ,  DIMENSION(ILG,ILEV)  :: ALMXT
-      REAL  ,  DIMENSION(ILG,ILEV)  :: TKEITMIN,XLMTKEIN,TKEITMX,XLMTKEX
+      REAL  ,  DIMENSION(ILG,ILEV)  :: TKEITMIN,TKEITMX,XLMTKEX
       REAL  ,  DIMENSION(ILG,ILEV)  :: CNDROLX,DEPROLX,XLWROL,XICROL
       REAL  ,  DIMENSION(ILG,ILEV)  :: WSUBX
       REAL  ,  DIMENSION(ILG,NTRAC) :: XINT,SXFLX,XREF
@@ -279,11 +279,6 @@ C     * SWITCH TO CONTROL TILING (GENERAL).
 C
       INTEGER ITILVRT
       DATA ITILVRT /1/
-C
-C     * SWITCH TO CONTROL TILING FOR TKE.
-C
-      INTEGER ITILTKE
-      DATA ITILTKE /0/      
 C---------------------------------------------------------------
 c itke
 C
@@ -300,12 +295,11 @@ C*jun2018      entfac=0.30/(c0_he**1.5)
       TKEFMIN=1.e-3
       D_afa=10. 
 C
-C     * DEFINE A COPY OF INPUT XLMTKE AND TKEITM, THEN INITIALIZE FOR SUBSEQUENT AGGREGATION OVER TILES FOR OUTPUT.
+C     * DEFINE A COPY OF INPUT TKEITM, THEN INITIALIZE (XLM,TKEM) FOR SUBSEQUENT AGGREGATION OVER TILES FOR OUTPUT.
 C     * INITIALIZE SVAR FOR SUBSEQUENT AGGREGATION FROM SIGMA OVER TILES.
 C      
       DO L=1,ILEV
       DO IL=IL1,IL2
-        XLMTKEIN(IL,L)=max(XLMTKE(IL,L),XLMIN)
 	XLMTKE (IL,L)=0.
         SVAR   (IL,L)=0.
 C
@@ -318,12 +312,12 @@ C
       ENDDO
       ENDDO
 C      
-C     * SET TILING LOOP INDEX BASED ON CHOICE OF "ITILVRT".
+C     * ABORT IF "ITILVRT" IS ZERO (NO LONGER SUPPORTED).
 C
       IF(ITILVRT.EQ.1) THEN
          NTILEND=NTILE
       ELSE
-         NTILEND=1
+         CALL XIT('VRTDFTKE',-1)
       ENDIF
 C
       ROG=RGAS/GRAV 
@@ -470,58 +464,38 @@ C     * DUE TO DEPENDANCE ON TILED INPUT FIELDS!
 C
       DO 800 NT=1,NTILEND
 C
-C     * SET INPUT FIELDS ACCORDING TO VALUE OF "ITILVRT".
+C     * SET INPUT FIELDS.
 C
       FARETOT=0.
       DO IL=IL1,IL2
-        IF(ITILVRT.EQ.0)                          THEN
+        FARE(IL) = FAREROT(IL,NT)
+        IF(FARE(IL).EQ.0.) THEN
+C
+C         * USE AGGREGATE VALUES AS DUMMY INPUT TO AVOID REQUIRING
+C         * "IF" CONDITIONS ON "FARE" FOR EACH SUBSEQUENT DO-LOOP.
+C         * ANY ZERO-TILE VALUES SUBSEQUENTLY COMPUTED WILL BE IGNORED.
+C
           HFS (IL) = HFSAGG (IL)
           QFS (IL) = QFSAGG (IL)
           CDM (IL) = CDMAGG (IL)
           GT  (IL) = GTAGG  (IL)
           QG  (IL) = QGAGG  (IL)
-          FARE(IL) = 1.
-          FARETOT  = FARETOT + FARE(IL)
         ELSE
-          FARE(IL) = FAREROT(IL,NT)
-          IF(FARE(IL).EQ.0.) THEN
+          HFS (IL) = HFSROT (IL,NT)
+          QFS (IL) = QFSROT (IL,NT)
+          CDM (IL) = CDMROT (IL,NT)
+          GT  (IL) = GTROT  (IL,NT)
+          QG  (IL) = QGROT  (IL,NT)
+        ENDIF
+        FARETOT  = FARETOT + FARE(IL)
 C
-C           * USE AGGREGATE VALUES AS DUMMY INPUT TO AVOID REQUIRING
-C           * "IF" CONDITIONS ON "FARE" FOR EACH SUBSEQUENT DO-LOOP.
-C           * ANY ZERO-TILE VALUES SUBSEQUENTLY COMPUTED WILL BE IGNORED.
-C
-            HFS (IL) = HFSAGG (IL)
-            QFS (IL) = QFSAGG (IL)
-            CDM (IL) = CDMAGG (IL)
-            GT  (IL) = GTAGG  (IL)
-            QG  (IL) = QGAGG  (IL)
-          ELSE
-            HFS (IL) = HFSROT (IL,NT)
-            QFS (IL) = QFSROT (IL,NT)
-            CDM (IL) = CDMROT (IL,NT)
-            GT  (IL) = GTROT  (IL,NT)
-            QG  (IL) = QGROT  (IL,NT)
-          ENDIF
-          FARETOT  = FARETOT + FARE(IL)
-        ENDIF 
-C
-C       * NO TKE TILES IF NO GENERAL TILING FOR THIS ROUTINE!
+C       * INITIALIZE TKE FIELDS.
 C
         DO L=1,ILEV
-          TKEITMX  (IL,L) = TKEITMIN(IL,L)
-          IF(ITILTKE.EQ.0 .OR. ITILVRT.EQ.0)                        THEN
-            XLMTKEX(IL,L) = XLMTKEIN(IL,L)
-          ELSE
-            IF(FARE(IL).EQ.0.) THEN
-C
-C             * USE AGGREGATE VALUE AS DUMMY INPUT TO AVOID REQUIRING
-C             * "IF" CONDITIONS ON "FARE" FOR EACH SUBSEQUENT DO-LOOP.
-C             * ANY ZERO-TILE VALUES SUBSEQUENTLY COMPUTED WILL BE IGNORED.
-C
-              XLMTKEX(IL,L) = XLMTKEIN(IL,L)
-            ELSE   
-              XLMTKEX(IL,L) = XLMROT(IL,NT,L)
-            ENDIF   
+          TKEITMX(IL,L) = TKEITMIN(IL,L)
+          XLMTKEX(IL,L) = 0.
+          IF(FARE(IL).GT.0.) THEN
+            XLMTKEX(IL,L) = XLMROT(IL,NT,L)
           ENDIF   
         ENDDO
       ENDDO
@@ -1081,7 +1055,7 @@ c*apr20
        DO 255 L=ILEV,2,-1
         LLTOP=L_bnd(I)-2
         IF(L.ge.LLTOP) THEN
-          zdef=xinglm_he(I,L)/MAX(xinglm_he(I,ILEVM),XLMIN)
+          zdef=xinglm_he(I,L)/xinglm_he(I,ILEVM)
           afa_he(I,L)=afa0(I,L)*tanh(zdef)
         ELSE
           afa_he(I,L)=0.
@@ -1368,11 +1342,6 @@ c
          RKM(I,1)=RKMN
          RKH(I,1)=RKHMN
          RKQ(I,1)=RKQMN
-         IF(ITKEP.eq.0) THEN
-           XLMTKEX(I,1)=XLMIN
-         END IF
-c         XROW(I,1,ITKE)=XLMIN
-c         XROW(I,LEV,ITKE)=xinglm_he(I,ILEV)
 c
       DO 285 L=ILEV,2,-1
          TKETOT_he(I,L)=estar_he(I,L)
@@ -1407,16 +1376,21 @@ c
          prineff = ap1 + ap2
          RKH(I,L)=RKM(I,L)*prineff + RKH_ent
 c
-c**
          ALFC1=SQRT((c0_he**3)/MAX(TKETOT_he(I,L),1.E-6))
          ALMXT(I,L)=SQRT(ALFC1*xinglm_he(I,L)*RKH(I,L))
 C---------------------------
-c Update XLMTKE and TKEITM 
-         TKEITMX(I,L)=TKETOT_he(I,L)
-c**        XLMTKEX(I,L)=xinglm_he(I,L) 
-         XLMTKEX(I,L)=ALMXT(I,L)
+c Update XLMTKE and TKEITM; ZERO OUT VALUES FOR TILES WITH NO FRACTION FOR OUTPUT PURPOSES.            
+c
+         IF(FARE(I).GT.0.) THEN                                                                                                                                   
+           TKEITMX(I,L)=TKETOT_he(I,L)
+c**        XLMTKEX(I,L)=xinglm_he(I,L)
+           XLMTKEX(I,L)=ALMXT(I,L)
+         ELSE
+           TKEITMX(I,L)=0.
+           XLMTKEX(I,L)=0.
+           SIGMA  (I,L)=0.
+         ENDIF   
          XLMROT(I,NT,L)=XLMTKEX(I,L)
-c        XROW(I,L,ITKE)=xinglm_he(I,L) ! 0323
   285  CONTINUE
   290  CONTINUE
 C
@@ -1517,12 +1491,10 @@ C
           UFS    (I) = UFS    (I)  + FARE(I)*FACT*SAVERAD
           UFSROL (I) = UFSROL (I)  + FARE(I)*FACT*SAVEBEG
           UFSINST(I) = UFSINST (I) + FARE(I)*FACT
-          IF(ITILVRT.EQ.1)                                   THEN
-            IF(NT.EQ.IOWAT)                                THEN
-              UFSOROL(I) = UFSOROL(I) + (UCVTS(I)+FACT)*SAVEBEG
-            ELSE IF(NT.EQ.IOSIC)                           THEN
-              UFSIROL(I) = UFSIROL(I) + (UCVTS(I)+FACT)*SAVEBEG      
-            ENDIF
+          IF(NT.EQ.IOWAT)                                THEN
+            UFSOROL(I) = UFSOROL(I) + (UCVTS(I)+FACT)*SAVEBEG
+          ELSE IF(NT.EQ.IOSIC)                           THEN
+            UFSIROL(I) = UFSIROL(I) + (UCVTS(I)+FACT)*SAVEBEG      
           ENDIF
         ENDIF
   498 CONTINUE
@@ -1542,12 +1514,10 @@ C
           VFS    (I) = VFS    (I)  + FARE(I)*FACT*SAVERAD
           VFSROL (I) = VFSROL (I)  + FARE(I)*FACT*SAVEBEG
           VFSINST(I) = VFSINST (I) + FARE(I)*FACT
-          IF(ITILVRT.EQ.1)                                   THEN
-            IF(NT.EQ.IOWAT)                                THEN
-              VFSOROL(I) = VFSOROL(I) + (VCVTS(I)+FACT)*SAVEBEG
-            ELSE IF(NT.EQ.IOSIC)                           THEN
-              VFSIROL(I) = VFSIROL(I) + (VCVTS(I)+FACT)*SAVEBEG      
-            ENDIF
+          IF(NT.EQ.IOWAT)                                THEN
+            VFSOROL(I) = VFSOROL(I) + (VCVTS(I)+FACT)*SAVEBEG
+          ELSE IF(NT.EQ.IOSIC)                           THEN
+            VFSIROL(I) = VFSIROL(I) + (VCVTS(I)+FACT)*SAVEBEG      
           ENDIF
         ENDIF
   505 CONTINUE

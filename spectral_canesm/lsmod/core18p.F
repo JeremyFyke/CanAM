@@ -410,7 +410,7 @@ C
      3              D2SGJ,A2SGJ,B2SGJ,
      4              ILG, LONP, ILEV,
      5              PTOIT,
-     6              PRESSG,AG,BG,AH,BH,ALFMOD7
+     6              PRESSG,AG,BG,AH,BH,ALFMOD
      7              )
       
 !      tmp1d = DSHJ

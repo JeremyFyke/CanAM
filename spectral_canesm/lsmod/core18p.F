@@ -332,8 +332,6 @@ C
 !     problem when using openmp (equivalence not allowed here)     
 !      EQUIVALENCE (DEL(1,1),DSHJ(1))
       REAL tmp1d(ILGD*ILEV)
-      REAL tmps1d(ILG*ILEV)
-
       
 C===========================================================================
 C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
@@ -412,8 +410,8 @@ C
      3              D2SGJ,A2SGJ,B2SGJ,
      4              ILG, LONP, ILEV,
      5              PTOIT,
-     6              PRESSG,AG,BG,AH,BH,ALFMOD7             )
-
+     6              PRESSG,AG,BG,AH,BH,ALFMOD7
+     7              )
       
       tmp1d = DSHJ
       DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
@@ -937,15 +935,6 @@ C
 
       DEALLOCATE(SC)
 
-!     NCS adding the below to get around "equivalence"
-!     problem when using openmp (equivalence not allowed here)
-
-      tmps1d = reshape(DEL, (/ILG*ILEV/))
-
-      DO i=1,ILG*ILEV
-          DSHJ(i) = tmps1d(i)
-      ENDDO
-       
       RETURN
       END
 !> \file

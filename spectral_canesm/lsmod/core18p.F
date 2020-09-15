@@ -330,15 +330,11 @@ C
 
 !     NCS adding the below to get around "equivalence"
 !     problem when using openmp (equivalence not allowed here)     
-C      EQUIVALENCE (DEL(1,1),DSHJ(1))
+!      EQUIVALENCE (DEL(1,1),DSHJ(1))
       REAL tmp1d(ILGD*ILEV)
       REAL tmps1d(ILG*ILEV)
 
-!      write(6,*) "ncs debug core18 337"
-!      call flush(6)
       
-      tmp1d = DSHJ
-      DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
 C===========================================================================
 C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
 C     * CAN BE EITHER BE DELT OR DELT/2(LATTER FOR TIME=0 ONLY).
@@ -416,8 +412,12 @@ C
      3              D2SGJ,A2SGJ,B2SGJ,
      4              ILG, LONP, ILEV,
      5              PTOIT,
-     6              PRESSG,AG,BG,AH,BH,ALFMOD
-     7              )
+     6              PRESSG,AG,BG,AH,BH,ALFMOD7             )
+
+      
+      tmp1d = DSHJ
+      DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
+      
 C   
 C     * OVERWRITE OF ABOVE MOISTURE/TRACER FIELDS IF USING S/L OPTION.
 C     * CALL THIS EVEN IF THERE ARE NO NON-ADVECTED TRACERS FOR SPECTRAL

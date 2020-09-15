@@ -471,8 +471,11 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #ifdef cf_sites
       USE CF_SITES_DEFS
 #endif
+      use agcm_checksum, only : init_agcm_checksum
+      use agcm_checksum, only : checksum_dynamic_state
       USE TRACER_CORR_DEFS
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      integer chksum_file_unit
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 #ifndef use_cancpl
@@ -1253,6 +1256,7 @@ C
       CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
       CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
 
+      call init_agcm_checksum(AGCM_COMMWRLD, atmos, mynode)
 #endif
 C
 C     * The following will always allocate at least 1 entry in TOTXFER
@@ -3111,7 +3115,7 @@ C
       IF(LNDCVRMOD.EQ.12345)THEN
         LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
       ENDIF
- 
+
       IF (IDD*100+IHH.EQ.100)THEN
 C
 C     * OPEN NEW FILES AT THE BEGINNING OF EACH MONTH
@@ -5831,6 +5835,11 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
 
+      open(newunit=chksum_file_unit, file='agcm.final.state')
+      call checksum_dynamic_state(P, C, T, ES, PS,
+     1                            write_unit_in = chksum_file_unit)
+      close(chksum_file_unit)
+
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5913,7 +5922,7 @@ C
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

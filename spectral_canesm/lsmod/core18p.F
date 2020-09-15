@@ -330,8 +330,8 @@ C
 
 !     NCS adding the below to get around "equivalence"
 !     problem when using openmp (equivalence not allowed here)     
-      EQUIVALENCE (DEL(1,1),DSHJ(1))
-!      REAL tmp1d(ILGD*ILEV)
+!      EQUIVALENCE (DEL(1,1),DSHJ(1))
+      REAL tmp1d(ILGD*ILEV)
       
 C===========================================================================
 C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
@@ -413,8 +413,8 @@ C
      6              PRESSG,AG,BG,AH,BH,ALFMOD
      7              )
       
-!      tmp1d = DSHJ
-!      DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
+      tmp1d = DSHJ
+      DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
       
 C   
 C     * OVERWRITE OF ABOVE MOISTURE/TRACER FIELDS IF USING S/L OPTION.

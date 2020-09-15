@@ -942,7 +942,7 @@ C
 
       tmps1d = reshape(DEL, (/ILG*ILEV/))
 
-      DO i=1,ILD*ILEV
+      DO i=1,ILG*ILEV
           DSHJ(i) = tmps1d(i)
       ENDDO
        

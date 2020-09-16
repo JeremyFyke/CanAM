@@ -46,7 +46,7 @@ deps/CanDIAG/libCanDIAG.a: $(TARGET_DEPS) $(CANDIAG_SOURCE)
 
 # Routines that MUST be compiled with 64bit
 deps/64bit/lib64bit.a: $(TARGET_DEPS) $(ALWAYS64_SOURCE)
-	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \-m $(@D)/Makefile.64bit -I "$(AGCM_INCLUDE_DIR)" $(ALWAYS64_SOURCE)
+	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \-m $(@D)/Makefile.64bit -o "-I$(AGCM_INCLUDE_DIR)" $(ALWAYS64_SOURCE)
 	cd $(@D); make -j$(JOBS) -f Makefile.64bit COMPILE_32BIT=0
 
 # AGCM

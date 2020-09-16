@@ -1,39 +1,66 @@
 # Makefile that calls mkmf generates all the makefiles and orchestrates compilation of the AGCM
-MKMFDIR := ../../CCCma_tools/mkmf/
-MKMF := $(MKMFDIR)/bin/mkmf -v
-JOBS := 16
-MKMF_TEMPLATE := mkmf.ifort 
-AGCM_EXE := AGCM
-.DEFAULT_GOAL := AGCM
-ADD_AGCM_FLGS :=
-ADD_DIAG_FLGS :=
+CPP_CONFIG_FILE ?= $(abspath include/.defaults/cppdef_config.h)
+CPP_SIZES_FILE  ?= $(abspath include/.defaults/cppdef_sizes.h )
+JOBS            ?= 16
+AGCM_EXE        ?= AGCM
+MKMF_TEMPLATE   ?= mkmf.ifort
+AGCM_32BIT      ?= 1
+
+.PHONY = folders clean
+.DEFAULT_GOAL = bin/$(AGCM_EXE)
+
+MKMFDIR = $(abspath ../../CCCma_tools/mkmf/)
+MKMF = $(MKMFDIR)/bin/mkmf -v
+AGCM_INCLUDE_DIR = $(abspath ./include)
 
 # handle 32bit/64bit option
-ifdef agcm32bit
-    AGCM32bit := $(agcm32bit)
-else
-    AGCM32bit := on
+ifeq ($(agcm32bit),off)
+    AGCM_32BIT = 0
 endif
-ifeq ($(AGCM32bit),off)
-    # add 64bit options to AGCM compilation and the required DIAG routines
-    ADD_AGCM_FLGS += -o "-r8 -i8"
-    ADD_DIAG_FLGS += -o "-r8 -i8"
+ifeq ($(agcm32bit),on)
+    AGCM_32BIT = 1
 endif
 
-# diagnostics library
-libdiag.a makefile.CanDIAG:
-	$(MKMF) -t $(MKMF_TEMPLATE) -p libdiag.a -m Makefile.CanDIAG $(ADD_DIAG_FLGS) path_names_diag
-	make -j$(JOBS) -f Makefile.CanDIAG
+CANDIAG_SOURCE  	 = $(foreach f,$(shell sed '/^\#/d' path_names_diag), $(abspath $(f)))
+ALWAYS64_SOURCE 	 = $(foreach f,$(shell sed '/^\#/d' path_names_64bit),$(abspath $(f)))
+AGCM_SOURCE     	 = $(shell sed '/^\#/d' path_names_agcm)
 
-# library of codes that MUST be compiled with 64bit
-lib64bit.a makefile.64bit:
-	$(MKMF) -t $(MKMF_TEMPLATE) -p lib64bit.a -m Makefile.64bit -o "-r8 -i8 -g -debug all -check all -ftrapuv" path_names_64bit
-	make -j$(JOBS) -f Makefile.64bit
+TARGET_DEPS = folders include/cppdef_config.h include/cppdef_sizes.h
 
-# AGCM (64bit vs 32bit is decided above)
-AGCM: makefile.CanDIAG makefile.64bit libdiag.a lib64bit.a 
-	$(MKMF) -t $(MKMF_TEMPLATE) -p $(AGCM_EXE) -m Makefile.AGCM -l "-L./ -ldiag -l64bit" $(ADD_AGCM_FLGS) path_names_agcm
-	make -j$(JOBS) -f Makefile.AGCM
+folders:
+	mkdir -p deps/CanDIAG
+	mkdir -p deps/64bit
+	mkdir -p bin
 
+include/cppdef_config.h: $(CPP_CONFIG_FILE) folders
+	ln -sf $(<) $(@)
+
+include/cppdef_sizes.h:  $(CPP_SIZES_FILE) folders
+	ln -sf $(<) $(@)
+
+# Routines from diagnostics library
+deps/CanDIAG/libCanDIAG.a: $(TARGET_DEPS) $(CANDIAG_SOURCE)
+	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \
+			-m $(@D)/Makefile.CanDIAG -I "$(AGCM_INCLUDE_DIR)" $(CANDIAG_SOURCE)
+	cd $(@D); make -j$(JOBS) -f Makefile.CanDIAG COMPILE_32BIT=$(AGCM_32BIT)
+
+# Routines that MUST be compiled with 64bit
+deps/64bit/lib64bit.a: $(TARGET_DEPS) $(ALWAYS64_SOURCE)
+	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \-m $(@D)/Makefile.64bit -I "$(AGCM_INCLUDE_DIR)" $(ALWAYS64_SOURCE)
+	cd $(@D); make -j$(JOBS) -f Makefile.64bit COMPILE_32BIT=0
+
+# AGCM
+bin/path_names_agcm: folders
+	touch $(@)
+	$(foreach f,$(AGCM_SOURCE),$(shell echo ../$(f) >> bin/path_names_agcm))
+
+bin/$(AGCM_EXE):  deps/CanDIAG/libCanDIAG.a deps/64bit/lib64bit.a bin/path_names_agcm $(AGCM_SOURCE) $(TARGET_DEPS)
+	cd  $(@D); $(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) -m Makefile.AGCM   \
+		-l "-L../deps/CanDIAG/ -L../deps/64bit/ -lCanDIAG -l64bit"												\
+		-o "-I$(AGCM_INCLUDE_DIR) -I../deps/64bit/ -I../deps/CanDIAG" 										\
+		path_names_agcm
+	cd $(@D); make -j$(JOBS) -f Makefile.AGCM COMPILE_32BIT=$(AGCM_32BIT)
+
+# Clean all compiled objects
 clean:
-	rm -f Makefile.CanDIAG Makefile.64bit Makefile.AGCM *.o *.mod *.lst *.a *.db AGCM 
+	rm -rf bin/ deps/

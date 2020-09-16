@@ -2,3 +2,6 @@ FC := mpifort
 FFLAGS := -g3 -fbacktrace -fPIC -fconvert=big-endian -D_IMPI_=4 -static-libgfortran -cpp -w -std=legacy -fautomatic -finit-real=zero -mcmodel=medium -fopenmp -pthread -O3
 LDFLAGS :=  -lmpich -lblas -llapack -static-libgfortran -fopenmp
 LD := mpifort
+
+FFLAGS_64BIT = -fdefault-real-8 -fdefault-integer-8
+FFLAGS_OPENMP = -openmp

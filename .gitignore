@@ -2,6 +2,7 @@
 .#*
 \#*#
 *.swp
+<<<<<<< HEAD
 *.o
 *.mod
 *.lst
@@ -14,6 +15,12 @@ build/Makefile.AGCM
 build/Makefile.CanDIAG
 #build/cppdef_config.h
 #build/cppdef_sizes.h
+=======
+build/deps
+build/bin
+build/include/cppdef_sizes.h
+build/include/cppdef_config.h
+>>>>>>> ras003/component_ci
 docs/documentation/html/*
 docs/documentation/latex/*
 docs/bib*.aux

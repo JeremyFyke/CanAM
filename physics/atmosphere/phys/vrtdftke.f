@@ -174,7 +174,7 @@ c DYCOMS
       REAL  ,  DIMENSION(ILG,ILEV)  :: THLIQ_he,QL_he
 c
       INTEGER, DIMENSION(ILG) :: IMIX_he,IPBL_he,L_ent,L_bnd
-      INTEGER, DIMENSION(ILG) :: IFIND_ENT,INLCLM 
+      INTEGER, DIMENSION(ILG) :: IFIND_ENT
 
 c p15 (TKE switch for Diagnostic=0, Prognostic=1) 
       INTEGER ITKEP
@@ -327,7 +327,6 @@ C
         UN   (IL)=1.                                                          
         ZER  (IL)=0.    
         VMODL(IL)=MAX(VMIN,ZSPD(IL))
-        INLCLM(IL)=1	! Turn on non-local mixing for TKE.
       ENDDO
 C
 C     * CALCULATE LOCAL PRESSURE (MBS) AND HEIGHTS (M).
@@ -635,7 +634,7 @@ c-----------------------------------------------------------------
      7               QCW,ZCLF,ZCRAUT,SSH,VMODL,
      8               ALMIX,DHLDZ,DRWDZ,WORK(1,1),WORK(1,2),
      9               IPBL,CNDROLX,DEPROLX,XLWROL,XICROL,ISAVLS,
-     A               XLMTKEX,INLCLM,CLD_he)
+     A               XLMTKEX,CLD_he)
 c    
          DO I=IL1,IL2
              IMIX_he(I) = min(IPBL(I),ILEV)

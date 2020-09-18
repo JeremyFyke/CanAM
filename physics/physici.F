@@ -3706,7 +3706,7 @@ C
      9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
      A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
      B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
-     C             SHJ,        DSGJ,      DSHJ,      CVSGROW, ZCLF,
+     C             SHJ,        DSGJ,      DSHJ,      CVSGROW,
      D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
      E             DTADV,      DELT,      ILG,       IL1,     IL2,
      F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   

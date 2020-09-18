@@ -21,7 +21,7 @@ C
      C                    CQFXROW,CHFXROW,UTENDCV,VTENDCV,
      D                    UTENDGW,VTENDGW,   TSGB,     TF,    SGJ,
      E                       SGBJ, SHTXKJ,  SHXKJ,   SHTJ,   SHBJ, 
-     F                        SHJ,   DSGJ,   DSHJ,   CVSG,  ZCLFC,  
+     F                        SHJ,   DSGJ,   DSHJ,   CVSG,
      G                     ITRPHS,   ILWC,   IIWC,  IOWAT,  IOSIC,
      H                      ZTMST,   DELT,    ILG,    IL1,    IL2,
      I                      NTILE,   ILEV,    LEV,   LEVS,  NTRAC,
@@ -106,7 +106,6 @@ C
       REAL   SHTJ   (ILG, LEV),  SHBJ   (ILG,ILEV)
       REAL   SHJ    (ILG,ILEV),  DSGJ   (ILG,ILEV)
       REAL   DSHJ   (ILG,ILEV),  CVSG   (ILG,ILEV)
-      REAL   ZCLFC  (ILG,ILEV)
 c TKEProg
       REAL   TKEITM (ILG,ILEV),  XLMTKE (ILG,ILEV),  SVAR  (ILG,ILEV)
       REAL   XLMROT (ILG,NTILE,ILEV)
@@ -549,7 +548,7 @@ c 0122Pv3
           xinglm_he(IL,L)=XLMIN 
           afa_he(IL,L)=0.
           afa0(IL,L)=0.
-          CLD_he(IL,L)=max(ZCLFC(IL,L),0.)
+          CLD_he(IL,L)=0.
           Ch_he(IL,L)=0.
           Cq_he(IL,L)=0.
           CLDmid(IL,L)=0.
@@ -647,7 +646,6 @@ c interpolate CLD to mid-point top-down (BP2009,p3427)
          DO 98 I=IL1,IL2 
             a1=CLD_he(I,L-1) 
             a2=CLD_he(I,L)
-            ZCLFC(I,L)=CLD_he(I,L) 
             CLDmid(I,L)=min(a1,(a1+a2)*0.5)
   98   CONTINUE
          DO 100 I=IL1,IL2

@@ -273,9 +273,6 @@ C
      5               L,ICALL                                 )
 C
        DO 150 IL=IL1,IL2
-c***
-         CLD_he(IL,L)=ZCLF(IL)  
-c***          
          IF ( IMXL(IL).EQ.(L+1) ) THEN
 C
 C         * CLOUD LIQUID AND ICE WATER CONTENTS FROM DIAGNOSTIC
@@ -420,7 +417,10 @@ C
      4               GRAV,DT,ILEV,ILG,IL1,IL2,ICVSG,ISUBG,
      5               L,ICALL                                 )
 C
-       DO 540 IL=IL1,IL2
+      DO 540 IL=IL1,IL2
+c***
+        CLD_he(IL,L)=ZCLF(IL)  
+c***                  
         IF ( L.GE.IMXL(IL) ) THEN
 C
 C         * CLOUD LIQUID AND ICE WATER CONTENTS FROM DIAGNOSTIC

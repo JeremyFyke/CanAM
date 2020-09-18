@@ -54,11 +54,11 @@ subroutine checksum_dynamic_state( P, C, T, ES, PS, write_unit_in )
   out_unit = STDOUT
   if (present(write_unit_in)) out_unit = write_unit_in
 
-  array_chksum = checksum(P,  "P (vorticity) at model finalization",          out_unit=out_unit)
-  array_chksum = checksum(C,  "C (divergence) at model finalization",         out_unit=out_unit)
-  array_chksum = checksum(T,  "T (temperature) at model finalization",        out_unit=out_unit)
-  array_chksum = checksum(ES, "ES (specific humidity) at model finalization", out_unit=out_unit)
-  array_chksum = checksum(PS, "PS (surface pressure) at model finalization",  out_unit=out_unit)
+  call checksum(P,  "P (vorticity) at model finalization",          out_unit=out_unit)
+  call checksum(C,  "C (divergence) at model finalization",         out_unit=out_unit)
+  call checksum(T,  "T (temperature) at model finalization",        out_unit=out_unit)
+  call checksum(ES, "ES (specific humidity) at model finalization", out_unit=out_unit)
+  call checksum(PS, "PS (surface pressure) at model finalization",  out_unit=out_unit)
 
 end subroutine checksum_dynamic_state
 
@@ -75,7 +75,7 @@ subroutine init_agcm_checksum( comm_world, root_pe, rank )
 end subroutine init_agcm_checksum
 
 !> CanAM wrapper to checksum a 1d array of 32-bit real
-function agcm_checksum_array_real_4_1d( array, msg, is, ie, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_real_4_1d( array, msg, is, ie, out_unit )
   real(kind=4), dimension(:),  intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -84,10 +84,10 @@ function agcm_checksum_array_real_4_1d( array, msg, is, ie, out_unit ) result(gl
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_real_4_1d
+end subroutine agcm_checksum_array_real_4_1d
 
 !> CanAM wrapper to checksum a 1d array of 64-bit real
-function agcm_checksum_array_real_8_1d( array, msg, is, ie, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_real_8_1d( array, msg, is, ie, out_unit )
   real(kind=8), dimension(:),  intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -96,10 +96,10 @@ function agcm_checksum_array_real_8_1d( array, msg, is, ie, out_unit ) result(gl
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_real_8_1d
+end subroutine agcm_checksum_array_real_8_1d
 
 !> CanAM wrapper to checksum a 1d array of 32-bit complex
-function agcm_checksum_array_complex_4_1d( array, msg, is, ie, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_complex_4_1d( array, msg, is, ie, out_unit )
   complex(kind=4), dimension(:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -108,10 +108,10 @@ function agcm_checksum_array_complex_4_1d( array, msg, is, ie, out_unit ) result
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_complex_4_1d
+end subroutine agcm_checksum_array_complex_4_1d
 
 !> CanAM wrapper to checksum a 1d array of 64-bit complex
-function agcm_checksum_array_complex_8_1d( array, msg, is, ie, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_complex_8_1d( array, msg, is, ie, out_unit )
   complex(kind=8), dimension(:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -120,10 +120,10 @@ function agcm_checksum_array_complex_8_1d( array, msg, is, ie, out_unit ) result
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_complex_8_1d
+end subroutine agcm_checksum_array_complex_8_1d
 
 !> CanAM wrapper to checksum a 1d array of 32-bit integer
-function agcm_checksum_array_integer_4_1d( array, msg, is, ie, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_integer_4_1d( array, msg, is, ie, out_unit )
   integer(kind=4), dimension(:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -132,10 +132,10 @@ function agcm_checksum_array_integer_4_1d( array, msg, is, ie, out_unit ) result
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_integer_4_1d
+end subroutine agcm_checksum_array_integer_4_1d
 
 !> CanAM wrapper to checksum a 1d array of 64-bit integer
-function agcm_checksum_array_integer_8_1d( array, msg, is, ie, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_integer_8_1d( array, msg, is, ie, out_unit )
   integer(kind=8), dimension(:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -144,10 +144,10 @@ function agcm_checksum_array_integer_8_1d( array, msg, is, ie, out_unit ) result
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_integer_8_1d
+end subroutine agcm_checksum_array_integer_8_1d
 
 !> CanAM wrapper to checksum a 2d array of 32-bit real
-function agcm_checksum_array_real_4_2d( array, msg, is, ie, js, je, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_real_4_2d( array, msg, is, ie, js, je, out_unit )
   real(kind=4), dimension(:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -158,10 +158,10 @@ function agcm_checksum_array_real_4_2d( array, msg, is, ie, js, je, out_unit ) r
 
   include "agcm_checksum_1d.inc"
 
-end function agcm_checksum_array_real_4_2d
+end subroutine agcm_checksum_array_real_4_2d
 
 !> CanAM wrapper to checksum a 2d array of 64-bit real
-function agcm_checksum_array_real_8_2d( array, msg, is, ie, js, je, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_real_8_2d( array, msg, is, ie, js, je, out_unit )
   real(kind=8), dimension(:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -172,10 +172,10 @@ function agcm_checksum_array_real_8_2d( array, msg, is, ie, js, je, out_unit ) r
 
   include "agcm_checksum_2d.inc"
 
-end function agcm_checksum_array_real_8_2d
+end subroutine agcm_checksum_array_real_8_2d
 
 !> CanAM wrapper to checksum a 2d array of 32-bit complex
-function agcm_checksum_array_complex_4_2d( array, msg, is, ie, js, je, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_complex_4_2d( array, msg, is, ie, js, je, out_unit )
   complex(kind=4), dimension(:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -186,10 +186,10 @@ function agcm_checksum_array_complex_4_2d( array, msg, is, ie, js, je, out_unit 
 
   include "agcm_checksum_2d.inc"
 
-end function agcm_checksum_array_complex_4_2d
+end subroutine agcm_checksum_array_complex_4_2d
 
 !> CanAM wrapper to checksum a 2d array of 64-bit complex
-function agcm_checksum_array_complex_8_2d( array, msg, is, ie, js, je, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_complex_8_2d( array, msg, is, ie, js, je, out_unit )
   complex(kind=8), dimension(:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -200,10 +200,10 @@ function agcm_checksum_array_complex_8_2d( array, msg, is, ie, js, je, out_unit 
 
   include "agcm_checksum_2d.inc"
 
-end function agcm_checksum_array_complex_8_2d
+end subroutine agcm_checksum_array_complex_8_2d
 
 !> CanAM wrapper to checksum a 2d array of 32-bit integer
-function agcm_checksum_array_integer_4_2d( array, msg, is, ie, js, je, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_integer_4_2d( array, msg, is, ie, js, je, out_unit )
   integer(kind=4), dimension(:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -214,10 +214,10 @@ function agcm_checksum_array_integer_4_2d( array, msg, is, ie, js, je, out_unit 
 
   include "agcm_checksum_2d.inc"
 
-end function agcm_checksum_array_integer_4_2d
+end subroutine agcm_checksum_array_integer_4_2d
 
 !> CanAM wrapper to checksum a 2d array of 64-bit integer
-function agcm_checksum_array_integer_8_2d( array, msg, is, ie, js, je, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_integer_8_2d( array, msg, is, ie, js, je, out_unit )
   integer(kind=8), dimension(:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -228,10 +228,10 @@ function agcm_checksum_array_integer_8_2d( array, msg, is, ie, js, je, out_unit 
 
   include "agcm_checksum_2d.inc"
 
-end function agcm_checksum_array_integer_8_2d
+end subroutine agcm_checksum_array_integer_8_2d
 
 !> CanAM wrapper to checksum a 3d array of 32-bit real
-function agcm_checksum_array_real_4_3d( array, msg, is, ie, js, je, ks, ke, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_real_4_3d( array, msg, is, ie, js, je, ks, ke, out_unit )
   real(kind=4), dimension(:,:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum (i-direction)
@@ -244,10 +244,10 @@ function agcm_checksum_array_real_4_3d( array, msg, is, ie, js, je, ks, ke, out_
 
   include "agcm_checksum_2d.inc"
 
-end function agcm_checksum_array_real_4_3d
+end subroutine agcm_checksum_array_real_4_3d
 
 !> CanAM wrapper to checksum a 3d array of 64-bit real
-function agcm_checksum_array_real_8_3d( array, msg, is, ie, js, je, ks, ke, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_real_8_3d( array, msg, is, ie, js, je, ks, ke, out_unit )
   real(kind=8), dimension(:,:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -260,10 +260,10 @@ function agcm_checksum_array_real_8_3d( array, msg, is, ie, js, je, ks, ke, out_
 
   include "agcm_checksum_3d.inc"
 
-end function agcm_checksum_array_real_8_3d
+end subroutine agcm_checksum_array_real_8_3d
 
 !> CanAM wrapper to checksum a 3d array of 32-bit complex
-function agcm_checksum_array_complex_4_3d( array, msg, is, ie, js, je, ks, ke, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_complex_4_3d( array, msg, is, ie, js, je, ks, ke, out_unit )
   complex(kind=4), dimension(:,:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -277,10 +277,10 @@ function agcm_checksum_array_complex_4_3d( array, msg, is, ie, js, je, ks, ke, o
 
   include "agcm_checksum_3d.inc"
 
-end function agcm_checksum_array_complex_4_3d
+end subroutine agcm_checksum_array_complex_4_3d
 
 !> CanAM wrapper to checksum a 3d array of 64-bit complex
-function agcm_checksum_array_complex_8_3d( array, msg, is, ie, js, je, ks, ke, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_complex_8_3d( array, msg, is, ie, js, je, ks, ke, out_unit )
   complex(kind=8), dimension(:,:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -293,10 +293,10 @@ function agcm_checksum_array_complex_8_3d( array, msg, is, ie, js, je, ks, ke, o
 
   include "agcm_checksum_3d.inc"
 
-end function agcm_checksum_array_complex_8_3d
+end subroutine agcm_checksum_array_complex_8_3d
 
 !> CanAM wrapper to checksum a 3d array of 32-bit integer
-function agcm_checksum_array_integer_4_3d( array, msg, is, ie, js, je, ks, ke, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_integer_4_3d( array, msg, is, ie, js, je, ks, ke, out_unit )
   integer(kind=4), dimension(:,:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -309,10 +309,10 @@ function agcm_checksum_array_integer_4_3d( array, msg, is, ie, js, je, ks, ke, o
 
   include "agcm_checksum_3d.inc"
 
-end function agcm_checksum_array_integer_4_3d
+end subroutine agcm_checksum_array_integer_4_3d
 
 !> CanAM wrapper to checksum a 3d array of 64-bit integer
-function agcm_checksum_array_integer_8_3d( array, msg, is, ie, js, je, ks, ke, out_unit ) result(global_chksum)
+subroutine agcm_checksum_array_integer_8_3d( array, msg, is, ie, js, je, ks, ke, out_unit )
   integer(kind=8), dimension(:,:,:), intent(in) :: array !< The array to be checksummed
   character(len=*),            intent(in) :: msg   !< A message to accompany the checksum
   integer, optional,           intent(in) :: is    !< Starting index to checksum
@@ -325,6 +325,6 @@ function agcm_checksum_array_integer_8_3d( array, msg, is, ie, js, je, ks, ke, o
 
   include "agcm_checksum_3d.inc"
 
-end function agcm_checksum_array_integer_8_3d
+end subroutine agcm_checksum_array_integer_8_3d
 
 end module agcm_checksum

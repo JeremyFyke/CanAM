@@ -136,6 +136,11 @@ C
       REAL  XICROL(ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL  XLMTKE(ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL  CLD_he(ILG,ILEV)    !<Variable description\f$[units]\f$
+C
+C     INTERNAL WORK ARRAYS.
+C
+      REAL   WC(ILG,ILEV)       !<Variable description\f$[units]\f$
+      REAL   FCWGT (ILG,ILEV)   !<Variable description\f$[units]\f$      
       REAL   DSMIX  (ILG)       !<Variable description\f$[units]\f$
       REAL   HINT   (ILG)       !<Variable description\f$[units]\f$
       REAL   QINT   (ILG)       !<Variable description\f$[units]\f$
@@ -145,6 +150,8 @@ C
       REAL   XINT(ILG,NTRAC)    !<Variable description\f$[units]\f$
       REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
       REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
+      REAL   QCWVAR (ILG)       !<Variable description\f$[units]\f$
+      REAL   WCINV  (ILG)       !<Variable description\f$[units]\f$      
 
       INTEGER IMXL(ILG)         !<Variable description\f$[units]\f$
       INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
@@ -161,10 +168,6 @@ C REAL BETA !< This is the adjustable factor for computing liquid cloud effectiv
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
-C
-C     * INTERNAL WORK ARRAY.
-C 
-      REAL  QCWVAR (ILG)
 C
       PARAMETER ( QCWCRIT=0. )
       PARAMETER ( TAUPRP=1.0 )
@@ -196,6 +199,8 @@ C
         QT(IL,L)=QV+QCWX
         DST=CPM(IL,L)*TH(IL,L)+GRAV*Z(IL,L)
         HMN(IL,L)=DST-RRL(IL,L)*QCWX
+        FCWGT(IL,L)=0.
+        WC(IL,L)=PZ3
  50   CONTINUE  
 C
 C=======================================================================
@@ -213,6 +218,7 @@ C
         BCR(IL)=9.E+20
         HMNMIN(IL)=HMN(IL,L)
         QTMIN(IL)=QT(IL,L)
+        WCINV(IL)=0.        
  100  CONTINUE
 C
 C     * PERFORM SEMI-IMPLICIT TIME INTEGRATION TO DETERMINE
@@ -235,12 +241,22 @@ C
           DPBL=ZF(IL,L+1)
           WSTAR=MAX(GRAV*VPTFLX*DPBL/(TVPPBL(IL)/DPBL),ZERO)**(1./3.)
           USTAR=SQRT(CDM(IL))*VMODL(IL)
-          TAU(IL)=TAUPRP*DPBL/MAX(SQRT(0.6*WSTAR**2+USTAR**2),PZ3)
-C
+c*FC      TAU(IL)=TAUPRP*DPBL/MAX(SQRT(0.6*WSTAR**2+USTAR**2),PZ3)
+          WC(IL,L+1)=MAX((USTAR**3
+     1                  +0.6*(Z(IL,L+1)/DPBL)*WSTAR**3)**(1./3.),PZ3)
+          WCINV(IL)=WCINV(IL)
+     1                  +RGAS*TH(IL,ILEV)*DSHJ(IL,L+1)/(GRAV*WC(IL,L+1))
+          TAU(IL)=TAUPRP*WCINV(IL)
+c*ml      FCWGT(IL,L+1)=(1./WC(IL,L+1)
+c*ml 1                  -WCINV(IL)*GRAV/(RGAS*TH(IL,ILEV)*DSMIX(IL)))
+c*FC
+C     
 C         * LIQ. WATER STATIC ENERGY AND TOTAL WATER AT TOP OF MIXED LAYER.
 C
           FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+c*FC      WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+          WEIGH=EXP(-DT/TAU(IL))
+c*FC          
           HMNMIN(IL)=MIN(HMNMIN(IL),HMN(IL,L+1))
           THFLXT=MIN(THFLX(IL),SHFLX(IL)+YSEC*HMNMIN(IL)/(DT*FAC))
           QTMIN(IL)=MIN(QTMIN(IL),QT(IL,L+1))
@@ -337,9 +353,13 @@ C             * PERFORM SEMI-IMPLICIT TIME INTEGRATION TO DETERMINE
 C             * THERMODYNAMIC PROPERTIES.
 C
               FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-              WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),0.),1.)
-              XROW(IL,L+1,N)=WEIGH*XROW(IL,L+1,N)+(1.-WEIGH)*XINT(IL,N)
-     1                                    /DSMIX(IL)+DT*FAC*SXFLX(IL,N)
+c*FC          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),0.),1.)
+c*FC          XROW(IL,L+1,N)=WEIGH*XROW(IL,L+1,N)+(1.-WEIGH)*XINT(IL,N)
+c*FC     1                                /DSMIX(IL)+DT*FAC*SXFLX(IL,N)
+              WEIGH=EXP(-DT/TAU(IL))
+              XINTEF=XINT(IL,N)+ SXFLX(IL,N)*FCWGT(IL,L)*DSMIX(IL)
+              XROW(IL,L+1,N)=WEIGH*XROW(IL,L+1,N)+(1.-WEIGH)*XINTEF
+     1                               /DSMIX(IL)+DT*FAC*SXFLX(IL,N)
             END IF         
  460      CONTINUE
         ENDIF
@@ -363,7 +383,8 @@ C
       DO 485 IL=IL1,IL2
         IF ( L.GE.IMXL(IL) ) THEN
           FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+c*FC      WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+          WEIGH=EXP(-DT/TAU(IL))
           DQ1=DT*FAC*SQFLX(IL)
           DQ2=(1.-WEIGH)*(QINT(IL)/DSMIX(IL)-QT(IL,L))
           DQSUM=DQ1+DQ2
@@ -389,7 +410,8 @@ C
 C         * LIQ. WATER STATIC ENERGY AND TOTAL WATER.
 C
           FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+c*FC      WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+          WEIGH=EXP(-DT/TAU(IL))
           HMNN(IL)=WEIGH*HMN(IL,L)+(1.-WEIGH)*HINT(IL)/DSMIX(IL)
      1            +DT*FAC*SHFLX(IL)
           QTNADJ=QT(IL,L)+ACOR(IL)*((1.-WEIGH)*(QINT(IL)/
@@ -434,8 +456,15 @@ C
 C         * ADJUSTED WATER VAPOUR MIXING RATIO AND TEMPERATURE.
 C
           QVN=QTN(IL)-QCW(IL)
-          QH(IL,L)=QVN/DSR(IL,L)
-          TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNN(IL))/CPM(IL,L)
+c*FC
+c*FC      QH(IL,L)=QVN/DSR(IL,L)
+c*FC      TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNN(IL))/CPM(IL,L)
+c*FC
+          WEIGH=EXP(-DT/TAU(IL))
+          QVNEF=QVN+ (1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L)
+          HMNNEF=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L)
+          QH(IL,L)=QVNEF/DSR(IL,L)
+          TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNNEF)/CPM(IL,L)
         ENDIF
   540  CONTINUE
   550 CONTINUE

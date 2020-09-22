@@ -41,24 +41,24 @@ public :: checksum
 contains
 
 !> Calculate the checksums for variables that describe the dynamic state of the model
-subroutine checksum_dynamic_state( P, C, T, ES, PS, write_unit_in )
+subroutine checksum_dynamic_state( P, C, T, ES, PS, out_unit)
   complex, dimension(:) :: P !< Vorticity
   complex, dimension(:) :: C !< Divergence
   complex, dimension(:) :: T !< Temperature
   complex, dimension(:) :: ES !< Specific humidity
   complex, dimension(:) :: PS !< Surface pressure
-  integer, optional     :: write_unit_in !< The 'unit' to write to, either a file or by default STDOUT
+  integer, optional     :: out_unit !< The 'unit' to write to, either a file or by default STDOUT
 
-  integer :: array_chksum, out_unit
+  integer :: array_chksum, out_unit_local
 
-  out_unit = STDOUT
-  if (present(write_unit_in)) out_unit = write_unit_in
+  out_unit_local = STDOUT
+  if (present(out_unit)) out_unit_local = out_unit
 
-  call checksum(P,  "P (vorticity) at model finalization",          out_unit=out_unit)
-  call checksum(C,  "C (divergence) at model finalization",         out_unit=out_unit)
-  call checksum(T,  "T (temperature) at model finalization",        out_unit=out_unit)
-  call checksum(ES, "ES (specific humidity) at model finalization", out_unit=out_unit)
-  call checksum(PS, "PS (surface pressure) at model finalization",  out_unit=out_unit)
+  call checksum(P,  "P (vorticity) at model finalization",          out_unit=out_unit_local)
+  call checksum(C,  "C (divergence) at model finalization",         out_unit=out_unit_local)
+  call checksum(T,  "T (temperature) at model finalization",        out_unit=out_unit_local)
+  call checksum(ES, "ES (specific humidity) at model finalization", out_unit=out_unit_local)
+  call checksum(PS, "PS (surface pressure) at model finalization",  out_unit=out_unit_local)
 
 end subroutine checksum_dynamic_state
 

@@ -5837,7 +5837,7 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
       call checksum_dynamic_state(P, C, T, ES, PS,
-     1                            write_unit_in = chksum_file_unit)
+     1                            out_unit = chksum_file_unit)
       close(chksum_file_unit)
 
 #if defined timers

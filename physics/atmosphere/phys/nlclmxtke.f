@@ -151,7 +151,9 @@ C
       REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
       REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
       REAL   QCWVAR (ILG)       !<Variable description\f$[units]\f$
-      REAL   WCINV  (ILG)       !<Variable description\f$[units]\f$      
+      REAL   WCINV  (ILG)       !<Variable description\f$[units]\f$
+      REAL   QTNEF  (ILG)       !<Variable description\f$[units]\f$
+      REAL   HMNNEF (ILG)       !<Variable description\f$[units]\f$            
 
       INTEGER IMXL(ILG)         !<Variable description\f$[units]\f$
       INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
@@ -247,9 +249,8 @@ c*FC      TAU(IL)=TAUPRP*DPBL/MAX(SQRT(0.6*WSTAR**2+USTAR**2),PZ3)
           WCINV(IL)=WCINV(IL)
      1                  +RGAS*TH(IL,ILEV)*DSHJ(IL,L+1)/(GRAV*WC(IL,L+1))
           TAU(IL)=TAUPRP*WCINV(IL)
-c*ml      FCWGT(IL,L+1)=(1./WC(IL,L+1)
-c*ml 1                  -WCINV(IL)*GRAV/(RGAS*TH(IL,ILEV)*DSMIX(IL)))
-c*FC
+          FCWGT(IL,L+1)=(1./WC(IL,L+1)
+     1                  -WCINV(IL)*GRAV/(RGAS*TH(IL,ILEV)*DSMIX(IL)))
 C     
 C         * LIQ. WATER STATIC ENERGY AND TOTAL WATER AT TOP OF MIXED LAYER.
 C
@@ -266,7 +267,7 @@ c*FC
           QTN (IL)=WEIGH*QT (IL,L+1)+(1.-WEIGH)*QINT(IL)/DSMIX(IL)
      1            +DT*FAC*(SQFLX(IL)-TQFLXT)
           IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMXTKE',-1)
-c       QT(IL,L)=MAX(QT(IL,L),0.) 
+c         QT(IL,L)=MAX(QT(IL,L),0.) 
 C
           DZ       =Z   (IL,L-1)-Z  (IL,L)
           DHLDZ(IL)=(HMN(IL,L-1)-HMN(IL,L))/DZ
@@ -276,13 +277,17 @@ C
           X(IL)=1.
         ELSE
           X(IL)=0. 
-        ENDIF
+       ENDIF
+c*FC
+       QTNEF (IL)=QTN (IL)+(1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L+1)
+       HMNNEF(IL)=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L+1)
+c*FC       
   125  CONTINUE 
 C
        IDUM=0
        ICALL=3
        CALL STATCLD5(QCW,ZCLF,SIGMA(1,L),ZCRAUT,QCWVAR,SSH,
-     1               CVSG(1,L),QTN,HMNN,CHI(1,L),CPM(1,L),
+     1               CVSG(1,L),QTNEF,HMNNEF,CHI(1,L),CPM(1,L),
      2               P(1,L),Z(1,L),RRL(1,L),ZER,X,
      3               ALMIX,DHLDZ,DRWDZ,IDUM,
      4               GRAV,DT,ILEV,ILG,IL1,IL2,ICVSG,ISUBG,
@@ -299,8 +304,8 @@ C
 C
 C         * ADJUSTED WATER VAPOUR MIXING RATIO AND TEMPERATURE.
 C
-          QVN=QTN(IL)-QCW(IL)
-          TN =(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNN(IL))/CPM(IL,L)
+          QVN=QTNEF(IL)-QCW(IL)
+          TN =(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNNEF(IL))/CPM(IL,L)
 C
 C         * BUOYANCY FOR AIR AT TOP OF VIRTUAL MIXED LAYER IN AMBIENT
 C         * AIR AT THAT LEVEL.
@@ -329,7 +334,18 @@ C
           ENDIF
         ENDIF
   150  CONTINUE
-  200 CONTINUE
+  200  CONTINUE
+c*FC
+c*FC update the free convective increment profile function.
+c*FC
+      DO 210 L=ILEV,MSG+1,-1
+      DO 210 IL=IL1,IL2
+        IF(L.GE.IMXL(IL)) THEN
+            FCWGT(IL,L)=(1./WC(IL,L)
+     1        -WCINV(IL)*GRAV/(RGAS*TH(IL,ILEV)*DSMIX(IL)))
+        ENDIF
+ 210  CONTINUE
+c*FC      
 C
 C     TRACERS.
 C
@@ -427,13 +443,17 @@ C
           X(IL)=1.
         ELSE
           X(IL)=0.
-        ENDIF
+       ENDIF
+c*GC
+       QTNEF (IL)=QTN (IL)+(1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L)
+       HMNNEF(IL)=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L)
+c*FC       
   525 CONTINUE 
 C
       IDUM=0
       ICALL=4
       CALL STATCLD5(QCW,ZCLF,SIGMA(1,L),ZCRAUT,QCWVAR,SSH,
-     1               CVSG(1,L),QTN,HMNN,CHI(1,L),CPM(1,L),
+     1               CVSG(1,L),QTNEF,HMNNEF,CHI(1,L),CPM(1,L),
      2               P(1,L),Z(1,L),RRL(1,L),ZER,X,
      3               ALMIX,DHLDZ,DRWDZ,IDUM,
      4               GRAV,DT,ILEV,ILG,IL1,IL2,ICVSG,ISUBG,
@@ -455,16 +475,16 @@ C
 C
 C         * ADJUSTED WATER VAPOUR MIXING RATIO AND TEMPERATURE.
 C
-          QVN=QTN(IL)-QCW(IL)
-c*FC
+c*FC      QVN=QTN(IL)-QCW(IL)
 c*FC      QH(IL,L)=QVN/DSR(IL,L)
 c*FC      TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNN(IL))/CPM(IL,L)
 c*FC
           WEIGH=EXP(-DT/TAU(IL))
-          QVNEF=QVN+ (1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L)
-          HMNNEF=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L)
+          QTNEF (IL)=QTN (IL)+(1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L)
+          HMNNEF(IL)=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L)
+          QVNEF=QTNEF(IL)-QCW(IL)          
           QH(IL,L)=QVNEF/DSR(IL,L)
-          TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNNEF)/CPM(IL,L)
+          TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNNEF(IL))/CPM(IL,L)
         ENDIF
   540  CONTINUE
   550 CONTINUE

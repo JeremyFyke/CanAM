@@ -61,3 +61,4 @@
 ../external/CanDIAG/comm/io/paccrn.f
 ../external/CanDIAG/comm/io/gbytesb.f
 ../external/CanDIAG/comm/gen/scof2.f
+../external/CanDIAG/comm/checksum/checksums.F90

@@ -1347,7 +1347,7 @@ C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
 C
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
-          PHYS_PARM_IU = newunit(90)
+          PHYS_PARM_IU = newunit(0)
           open(iu,file='PHYS_PARM',form='formatted', 
      1         action='READ')
       endif

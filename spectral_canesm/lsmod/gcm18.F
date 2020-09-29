@@ -35,7 +35,7 @@ C     *                               define elsewhere.
 C     *                             - Revert back to using GTPAL for SST passed from coupler
 C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
 C     *                               get bit-for-bit.
-C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN
+C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEMs AN
 C     *                             file.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
@@ -1348,8 +1348,8 @@ C
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
           PHYS_PARM_IU = newunit(0)
-          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', &
-               action='READ')
+          open(PHYS_PARM_IU,file='PHYS_PARM',    
+  0            form='formatted', action='READ')
       endif
        
       CALL INIT_TRACER_CORR(MYNODE)

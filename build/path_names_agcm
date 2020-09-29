@@ -596,6 +596,7 @@
 ../spectral_canesm/modl/trigml4a.f
 ../spectral_canesm/modl/undotf1.f
 ../spectral_canesm/utils/runtime_config.F90
+../spectral_canesm/utils/agcm_checksum.F90
 ../glue/psizes_19.F
 ../glue/solvar2.F
 ../glue/toplw.f

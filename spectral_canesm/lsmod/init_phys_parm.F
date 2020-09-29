@@ -51,7 +51,6 @@ c-----------------------------------------------------------------------
       if (ok) then
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=phys_parm)
-!        close(iu)
         if (mynode.eq.0) then
           write(6,*)' '
           write(6,phys_parm)

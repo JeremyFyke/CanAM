@@ -1348,7 +1348,7 @@ C
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
           PHYS_PARM_IU = newunit(0)
-          open(iu,file='PHYS_PARM',form='formatted', action='READ')
+          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', action='READ')
       endif
        
       CALL INIT_TRACER_CORR(MYNODE)

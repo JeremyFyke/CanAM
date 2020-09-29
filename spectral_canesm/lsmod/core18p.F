@@ -328,9 +328,8 @@ C
 C
       REAL DEL(ILG,ILEV)
 
-!     NCS adding the below to get around "equivalence"
+!     NCS adding the below to get around old "equivalence"
 !     problem when using openmp (equivalence not allowed here)     
-!      EQUIVALENCE (DEL(1,1),DSHJ(1))
       REAL tmp1d(ILGD*ILEV)
       
 C===========================================================================

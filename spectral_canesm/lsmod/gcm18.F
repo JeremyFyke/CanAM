@@ -1349,7 +1349,7 @@ C
       if (ok) then
           PHYS_PARM_IU = newunit(0)
           open(PHYS_PARM_IU,file='PHYS_PARM',    
-  0            form='formatted', action='READ')
+  1            form='formatted', action='READ')
       endif
        
       CALL INIT_TRACER_CORR(MYNODE)

@@ -36,7 +36,7 @@ C==================================================================
 
       !--- Local
       integer :: PHYS_PARM_IU
-      COMMON PHYS_PARM_IU
+      COMMON/PHYSPARMIU/ PHYS_PARM_IU
       logical :: ok
       integer, parameter :: verbose=2
 

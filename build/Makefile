@@ -41,7 +41,7 @@ include/cppdef_sizes.h:  $(CPP_SIZES_FILE) folders
 # Routines from diagnostics library
 deps/CanDIAG/libCanDIAG.a: $(TARGET_DEPS) $(CANDIAG_SOURCE)
 	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \
-			-m $(@D)/Makefile.CanDIAG -I "$(AGCM_INCLUDE_DIR)" $(CANDIAG_SOURCE)
+			-m $(@D)/Makefile.CanDIAG -o "-I$(AGCM_INCLUDE_DIR)" $(CANDIAG_SOURCE)
 	cd $(@D); make -j$(JOBS) -f Makefile.CanDIAG COMPILE_32BIT=$(AGCM_32BIT)
 
 # Routines that MUST be compiled with 64bit

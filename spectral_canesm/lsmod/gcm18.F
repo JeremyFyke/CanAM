@@ -1346,8 +1346,10 @@ C
 C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
 C
       inquire(file='PHYS_PARM',exist=ok)
+      PHYS_PARM_IU=newunit(0)
+      write(6,*) 'GCM18 PHYS_PARM_IU: ', PHYS_PARM_IU
       if (ok) then
-          open(newunit=PHYS_PARM_IU,file='PHYS_PARM',form='formatted', 
+          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', 
      1         action='READ')
       endif
        

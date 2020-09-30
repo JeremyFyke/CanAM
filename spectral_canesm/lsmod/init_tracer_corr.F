@@ -51,6 +51,7 @@ c-----------------------------------------------------------------------
 
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
+        write(6,*) 'initi_tracer_corr PHYS_PARM_IU: ',PHYS_PARM_IU 
         rewind(PHYS_PARM_IU)
         read(PHYS_PARM_IU,nml=tracer_corr,END=100) ! use defaults if the tracer_corr namelist does not exist in PHYS_PARM
 !        close(iu)

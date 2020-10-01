@@ -412,7 +412,7 @@ C
      6              PRESSG,AG,BG,AH,BH,ALFMOD
      7              )
       
-      tmp1d = DSHJ
+      tmp1d(:) = DSHJ(:)
       DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
       
 C   

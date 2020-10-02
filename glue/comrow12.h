@@ -4,208 +4,6 @@
 !!
 !! @author Routine author name(s)
 !
-C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
-C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
-C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
-C     *                           - Added 3HR save fields.
-C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
-C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
-C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
-C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
-C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
-C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
-C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
-C     *                           - Removed non-transient aerosol emission cpp blocks.
-C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}. Also PHIEROW.
-C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
-C     *                              aerosols.
-C     * Aug 10/2017 - M.Lazare.    - Add FNROT.
-C     *                            - FLAK->{FLKR,FLKU}.
-C     *                            - LICN->GICN.
-C     *                            - Add lakes arrays.
-C     *                            - WSNOROT dimension changed from
-C     *                              to IM to support use over
-C     *                              sea/lake ice.
-C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
-C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
-C     *                            - Unused {CSTROL,CLTROL} removed.
-C     *                            - Add (for NEMO/CICE support):
-C     *                              HSEAROL,RAINSROL,SNOWSROL
-C     *                              OBEGROL,OBWGROL,BEGOROL,BWGOROL,
-C     *                              BEGIROL,HFLIROL,
-C     *                              HSEAROL,RAINSROL,SNOWSROL.
-C     *                            - Remove: FTILROW.
-C     *                            - Add (for harmonization of field
-C     *                              capacity and wilting point between
-C     *                              CTEM and CLASS): THLWROT.
-C     *                            - Add (for soil colour index look-up
-C     *                              for land surface albedo):
-C     *                              ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-C     *                              SOCIROT.
-C     *                            - Add (for fractional land/water/ice):
-C     *                              SALBROT,CSALROT,EMISROW,EMISROT,
-C     *                              WRKAROL,WRKBROL,SNOROWO.
-C     *                            - Add (for PLA):
-C     *                              PSVVROW,PDEVROW,PDIVROW,PREVROW,PRIVROW.
-C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
-C     *                            - NTLD used instead of IM for land-only
-C     *                              mosaic fields.
-C     *                            - FLAKROW,FLNDROW,GTROT,LICNROW added.
-C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
-C     *                                      WTAB,ROFS,ROFB) "ROT" arrays.
-C     * Jul 10/2013 - M.Lazare/    Previous version compak11 for gcm17:
-C     *               K.Vonsalzen/ - FSF added as prognostic field
-C     *               J.Cole/        rather than residual.
-C     *                            - Extra diagnostic microphysics
-C     *                              fields added:
-C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
-C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
-C     *                            - New emission fields:
-C     *                              {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI} and
-C     *                              required altitude field ALTI.
-C     *                            - Many new aerosol diagnostic fields
-C     *                              for PAM, including those for cpp options:
-C     *                              "pfrc", "xtrapla1" and "xtrapla2".
-C     *                            - The following fields were removed
-C     *                              from the "aodpth" cpp option:
-C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
-C     *                              (both PAK and PAL).
-C     *                            - Due to the implementation of the mosaic
-C     *                              for CLASS_v3.6, prognostic fields
-C     *                              were changed from PAK/ROW to PAT/ROT,
-C     *                              with an extra "IM" dimension (for
-C     *                              the number of mosaic tiles).
-C     *                            - The instantaneous band-mean values for
-C     *                              solar fields are now prognostic
-C     *                              as well:{FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
-C     *                            - Removed "histemi" fields.
-C     * NB: The following are intermediate revisions to frozen gcm16 code
-C     *     (upwardly compatible) to support the new CLASS version in development:
-C     * Oct 19/2011 - M.Lazare.    - Add THR,THM,BI,PSIS,GRKS,THRA,HCPS,TCS,THFC,
-C     *                              PSIW,ALGD,ALGW,ZBTW,ISND,IGDR.
-C     * Oct 07/2011 - M.Lazare.    - Add GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-C     * Jul 13/2011 - E.Chan.      - For selected variables, add new tile
-C     *                              versions (ROT) or convert from ROW to ROT.
-C     *                            - Add TPND, ZPND, TAV, QAV, WSNO, TSFS.
-C     * MAY 07/2012 - M.LAZARE/    PREVIOUS VERSION COMROW10 FOR GCM16:
-C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
-C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
-C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
-C     *                              SAVE THE APPROPRIATE OUTPUT.
-C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
-C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
-C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
-C     *                              UNDER CONTROL OF "XTRADUST" AND
-C     *                              "AODPTH".
-C     *                            - ADDITIONAL MAM RADIATION OUTPUT
-C     *                              FIELDS {FSAN,FLAN}.
-C     *                            - ADDITIONAL CORRELATED-K OUTPUT
-C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
-C     *                            - "FLGROL_R" IS ACTUAL CALCULATED
-C     *                              RADIATIVE FORCING TERM INSTEAD
-C     *                              OF "FDLROL_R-SIGMA*T**4".
-C     *                            - INCLUDE "ISEED" FOR RANDOM NUMBER
-C     *                              GENERATOR SEED NOW CALCULATED
-C     *                              IN MODEL DRIVER INSTEAD OF PHYSICS.
-C     * MAY 02/2010 - M.LAZARE/    PREVIOUS VERSION COMROW9I FOR GCM15I:
-C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
-C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
-C     *                              FOR COSP INPUT, MANY FIELDS FOR
-C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
-C     *                              AND REMOVE PREVIOUS DIRECT ISCCP
-C     *                              FIELDS.
-C     *                            - ADD NEW DIAGNOSTIC FIELDS:
-C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
-C     *                              SWXV,SRH,SRHN,SRHX,FSDC,FSSC,FDLC
-C     *                              AND REMOVE: SWMX.
-C     *                            - FOR CONVECTION, ADD: DMCD,DMCU AND
-C     *                              REMOVE: ACMT,DCMT,SCMT,PCPS,CLDS,
-C     *                              LHRD,LHRS,SHRD,SHRS.
-C     *                            - ADD FIELDS FOR CTEM UNDER CONTROL
-C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
-C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
-C     *                              PHIS,PMSL,XSRF.
-C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
-C     *                              CONVERTED TO CPP:
-C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
-C     *                              FURTHER CHOICE OF CPP DIRECTIVES
-C     *                              "HISTEMI" FOR HISTORICAL OR
-C     *                              "EMISTS" FOR FUTURE EMISSIONS.
-C     *                              THE "HISTEMI" FIELDS ARE THE
-C     *                              SAME AS PREVIOUSLY. FOR "EMISTS",
-C     *                              THE FOLLOWING ARE ADDED (BOTH PAK/ROW
-C     *                              AND PAL/ROL SINCE INTERPOLATED):
-C     *                              SAIR,SSFC,SSTK,SFIR,OAIR,OSFC,OSTK,OFIR,
-C     *                              BAIR,BSFC,BSTK,BFIR. THE FIRST LETTER
-C     *                              INDICATES THE SPECIES ("B" FOR BLACK
-C     *                              CARBON, "O" FOR ORGANIC CARBON AND
-C     *                              "S" FOR SULFUR), WHILE FOR EACH OF
-C     *                              THESE, THERE ARE "AIR" FOR AIRCRAFT,
-C     *                              "SFC" FOR SURFACE, "STK" FOR STACK
-C     *                              AND "FIR" FOR FIRE, EACH HAVING
-C     *                              DIFFERENT EMISSION HEIGHTS.
-C     *                            - FOR THE CHEMISTRY, THE FOLLOWING
-C     *                              FIELDS HAVE BEEN ADDED:
-C     *                              DDD,DDB,DDO,DDS,WDLD,WDLB,WDLO,WDLS,
-C     *                              WDDD,WDDB,WDDO,WDDS,WDSD,WDSB,WDSO,
-C     *                              WDSS,ESD,ESFS,EAIS,ESTS,EFIS,ESFB,
-C     *                              EAIB,ESTB,EFIB,ESFO,EAIO,ESTO,EFIO
-C     *                              AND THE FOLLOWING HAVE BEEN REMOVED:
-C     *                              ASFS,ASHP,ASO3,AWDS,DAFX,DCFX,DDA,DDC,
-C     *                              ESBT,ESFF,EOFF,EBFF,EOBB,EBBB,ESWF,
-C     *                              SFD,SFS,WDDA,WDDC,WDLA,WDLC,WDSA,WDSC,
-C     *                              CDPH,CLPH,CSPH.
-C     *                            - FAIRPAK/FAIRROW AND FAIRPAL/FAIRROL
-C     *                              ADDED FOR AIRCRAFT EMISSIONS
-C     *                            - O3CPAK/O3CROW AND O3CPAL/O3CROL
-C     *                              ADDED FOR CHEMICAL OZONE INTERPOLATION.
-C     *                            - UPDATE DIRECTIVES TURNED INTO
-C     *                              CPP DIRECTIVES.
-C     * FEB 20/2009 - M.LAZARE.    PREVIOUS VERSION COMROW9H FOR GCM15H:
-C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-C     *                              EBFF,EOBB,EBBB.
-C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-C     *                              CONSERVATION: QTPT,XTPT.
-C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELDS
-C     *                              (USING OPTICAL DEPTH CUTOFF):
-C     *                              CLDO (BOTH PAK AND PAL).
-C     *                            - REORGANIZE EMISSION FORCING FIELDS
-C     *                              DEPENDANT WHETHER ARE UNDER
-C     *                              HISTORICAL EMISSIONS (%DF HISTEMI)
-C     *                              OR NOT.
-C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
-C     *                              VTAU AND TROP UNDER CONTROL OF
-C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
-C     *                              AND PAL.
-C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION COMROW9G FOR GCM15G:
-C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
-C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
-C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-C     *                              TDEM->EDSO (UNDER CONTROL OF
-C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-C     *                              AND INSTANTANEOUS CLWT,CIDT.
-C     *                            - New AEROCOM forcing fields:
-C     *                              EBWA,EOWA,ESWA,EOST (each with accumulated
-C     *                              and target),ESCV,EHCV,ESEV,EHEV,
-C     *                              EBBT,EOBT,EBFT,EOFT,ESDT,ESIT,ESST,
-C     *                              ESOT,ESPT,ESRT.
-C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
-C     *                              EOC,EOCF,ESO2,EVOL,HVOL.
-c     * Jan 11/2007 - M.Lazare/    Previous version comrow9f for gcm15f:
-c     *               J.Cole.      - Add isccp simulator fields from
-c     *                              Jason.
-c     *                            - Two extra new fields ("dmc" and "smc")
-c     *                              under control of "%if def,xtraconv".
-C     *                            - Remove "buoy" (now in physicff).
 C===================================================================
 C     * GENERAL PHYSICS ARRAYS.
 C
@@ -225,51 +23,51 @@ C
      &     LW_G_SA_ROW,   LW_G_SA_ROL
       REAL NTROW,N20ROW,N50ROW,N100ROW,N200ROW
 
-      COMMON /ROW/ ALMCROW (ILG,ILEV) !< Description [units] ON="ALMC"
-      COMMON /ROW/ ALMXROW (ILG,ILEV) !< Description [units] ON="ALMX"
-      COMMON /ROW/ CICROW  (ILG,ILEV) !< Cloud ice [Kg/Kg] ON=" CIC"
+      COMMON /ROW/ ALMCROW (ILG,ILEV) !< Clear-sky  variance mixing length for statistical cloud scheme. [m] ON="ALMC"
+      COMMON /ROW/ ALMXROW (ILG,ILEV) !< Cloudy-sky variance mixing length for statistical cloud scheme. [m] ON="ALMX"
+      COMMON /ROW/ CICROW  (ILG,ILEV) !< Cloud ice mixing ratio [Kg/Kg] ON=" CIC"
       COMMON /ROW/ CLCVROW (ILG,ILEV) !< Deep convection cloud fraction [units] ON="CLCV"
       COMMON /ROW/ CLDROW  (ILG,ILEV) !< Cloud fraction [units] ON=" CLD"
-      COMMON /ROW/ CLWROW  (ILG,ILEV) !< Cloud liquid water [Kg/Kg] ON=" CLW"
-      COMMON /ROW/ CSALROL (ILG,NBS) !< Description [units] ON="LLLL"
-      COMMON /ROW/ CSALROT (ILG,IM,NBS) !< Description [units] ON="LLLL"
+      COMMON /ROW/ CLWROW  (ILG,ILEV) !< Cloud liquid water mixing ratio [Kg/Kg] ON=" CLW"
+      COMMON /ROW/ CSALROL (ILG,NBS) !< Clear-sky s/w band-specific surface albedo aggregated over all tiles. [--] ON="LLLL"
+      COMMON /ROW/ CSALROT (ILG,IM,NBS) !< Tiled clear-sky s/w band-specific surface albedo [--] ON="LLLL"
       COMMON /ROW/ CVARROW (ILG,ILEV) !< Cloud variance [Kg/Kg] ON="CVAR"
-      COMMON /ROW/ CVMCROW (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ CVSGROW (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ H2O2ROL (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ H2O2ROW (ILG,ILEV) !< H2O2 Concentration [m3/m3(VMR)] ON="H2O2"
-      COMMON /ROW/ HNO3ROL (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ HNO3ROW (ILG,ILEV) !< HNO3 Concentration [m3/m3(VMR)] ON="HNO3"
-      COMMON /ROW/ HRLROW  (ILG,ILEV) !< Description [units] ON="HRLR"
-      COMMON /ROW/ HRSROW  (ILG,ILEV) !< Description [units] ON="HRSR"
+      COMMON /ROW/ CVMCROW (ILG,ILEV) !< Description [units] BN="CVMC"
+      COMMON /ROW/ CVSGROW (ILG,ILEV) !< Description [units] BN="CFSG"
+      COMMON /ROW/ H2O2ROL (ILG,ILEV) !< Target interpolation field for H2O2 oxidant [m3/m3(VMR)] IN="H2O2" BN="H2OL"
+      COMMON /ROW/ H2O2ROW (ILG,ILEV) !< H2O2 Oxidant Concentration [m3/m3(VMR)] IN="H2O2" BN="H2O2"
+      COMMON /ROW/ HNO3ROL (ILG,ILEV) !< Target interpolation field for HNO3 oxidant [m3/m3(VMR)] IN="HNO3" BN="HNOL"
+      COMMON /ROW/ HNO3ROW (ILG,ILEV) !< HNO3 Oxidant Concentration [m3/m3(VMR)] IN="HNO3" BN="HNO3"
+      COMMON /ROW/ HRLROW  (ILG,ILEV) !< LW heating rate [K/s] ON="HRL"
+      COMMON /ROW/ HRSROW  (ILG,ILEV) !< SW heating rate [K/s] ON="HRS"
       COMMON /ROW/ HRLCROW (ILG,ILEV) !< Description [units] ON="HLCR"
       COMMON /ROW/ HRSCROW (ILG,ILEV) !< Description [units] ON="HSCR"
-      COMMON /ROW/ NH3ROL  (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ NH3ROW  (ILG,ILEV) !< NH3 Concentration [m3/m3(VMR)] ON=" NH3"
-      COMMON /ROW/ NH4ROL  (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ NH4ROW  (ILG,ILEV) !< NH4 Concentration [m3/m3(VMR)] ON=" NH4"
-      COMMON /ROW/ NO3ROL  (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ NO3ROW  (ILG,ILEV) !< NO3 Concentration [m3/m3(VMR)] ON=" NO3"
-      COMMON /ROW/ O3ROL   (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ O3ROW   (ILG,ILEV) !< O3 Concentration [m3/m3(VMR)] ON="  O3"
+      COMMON /ROW/ NH3ROL  (ILG,ILEV) !< Target interpolation field for NH3 oxidant [m3/m3(VMR)] IN=" NH3" BN="NH3L"
+      COMMON /ROW/ NH3ROW  (ILG,ILEV) !< NH3 oxidant Concentration [m3/m3(VMR)] IN=" NH3" BN=" NH3"
+      COMMON /ROW/ NH4ROL  (ILG,ILEV) !< Target interpolation field for NH4 oxidant [m3/m3(VMR)] IN=" NH4" BN="NH4L"
+      COMMON /ROW/ NH4ROW  (ILG,ILEV) !< NH4 oxidant Concentration [m3/m3(VMR)] IN=" NH4" BN=" NH4"
+      COMMON /ROW/ NO3ROL  (ILG,ILEV) !< Target interpolation field for NO3 oxidant [m3/m3(VMR)] IN=" NO3" BN="NO3L"
+      COMMON /ROW/ NO3ROW  (ILG,ILEV) !< NO3 oxidant Concentration [m3/m3(VMR)] IN=" NO3" BN=" NO3"
+      COMMON /ROW/ O3ROL   (ILG,ILEV) !< Target interpolation field for O3 oxidant [m3/m3(VMR)] IN="  O3"  BN=" O3L"
+      COMMON /ROW/ O3ROW   (ILG,ILEV) !< O3 Concentration [m3/m3(VMR)] IN="  O3" BN="  O3"
       COMMON /ROW/ O3CROL  (ILG,LEVOZC) !< Description [units] ON="LLLL"
       COMMON /ROW/ O3CROW  (ILG,LEVOZC) !< Description [units] ON="LLLL"
-      COMMON /ROW/ OHROL   (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ OHROW   (ILG,ILEV) !< OH Concentration [m3/m3(VMR)] ON="  OH"
+      COMMON /ROW/ OHROL   (ILG,ILEV) !< Target interpolation field for OH oxidant [m3/m3(VMR)] IN="  OH" BN=" OHL"
+      COMMON /ROW/ OHROW   (ILG,ILEV) !< OH oxidant Concentration [m3/m3(VMR)] ON="  OH" BN="  OH"
       COMMON /ROW/ OMETROW (ILG,ILEV) !< Vertical velocity (positive downwards) [Pa] ON="OMET"
       COMMON /ROW/ OZROL   (ILG,LEVOZ) !< Description [units] ON="LLLL"
       COMMON /ROW/ OZROW   (ILG,LEVOZ) !< Description [units] ON="LLLL"
       COMMON /ROW/ QWF0ROL (ILG,ILEV) !< Absolute value of moisture physics tendencies at time T0 [(Kg/Kg)/sec] ON="QWF0"
       COMMON /ROW/ QWFMROL (ILG,ILEV) !< Absolute value of moisture physics tendencies at time T-1 [(Kg/Kg)/sec] ON="QWFM"
-      COMMON /ROW/ RHROW   (ILG,ILEV) !< Relative humidity [?] ON="  RH"
-      COMMON /ROW/ SALBROL (ILG,NBS) !< SW band-specific surface albedo [units] ON="SALB"
-      COMMON /ROW/ SALBROT (ILG,IM,NBS) !< Description [units] ON="LLLL"
+      COMMON /ROW/ RHROW   (ILG,ILEV) !< Relative humidity [--] ON="  RH"
+      COMMON /ROW/ SALBROL (ILG,NBS) !< All-sky s/w band-specific surface albedo aggregated over all tiles. [--] ON="LLLL"
+      COMMON /ROW/ SALBROT (ILG,IM,NBS) !< Tiled all-sky s/w band-specific surface albedo [--] ON="LLLL"
       COMMON /ROW/ SCDNROW (ILG,ILEV) !< Shallow cumulus cloud droplet number concentration [1/m3] ON="SCDN"
       COMMON /ROW/ SCLFROW (ILG,ILEV) !< Shallow cumulus cloud fraction [units] ON="SCLF"
       COMMON /ROW/ SLWCROW (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ SO4CROL (ILG,ILEV) !< Description [units] ON="LLLL"
+      COMMON /ROW/ SO4CROL (ILG,ILEV) !< Target interpolation field for SO4C [Kg/Kg(MMR)] ON="LLLL"
       COMMON /ROW/ SO4CROW (ILG,ILEV) !< Sulphate MMR [Kg/Kg(MMR)] ON="SO4C"
-      COMMON /ROW/ TACNROW (ILG,ILEV) !< Cloud optical depth [units] ON="TACN"
+      COMMON /ROW/ TACNROW (ILG,ILEV) !< Cloud optical depth [?] ON="TACN"
       COMMON /ROW/ TBNDROL (ILG,ILEV) !< Description [units] ON="LLLL"
       COMMON /ROW/ TBNDROW (ILG,ILEV) !< Description [units] ON="TBND"
       COMMON /ROW/ EA55ROL (ILG,ILEV) !< Description [units] ON="LLLL"
@@ -293,16 +91,16 @@ C
       COMMON /ROW/ PHIEROW(ILG) !< Description [units] ON="LLLL"
 C
       COMMON /ROW/ ALPHROW (ILG) !< Description [units] ON="LLLL"
-      COMMON /ROW/ BEGIROL (ILG) !< Net energy flux through bottom of atmosphere over seaice tile [W/m2] ON="BEGI"
-      COMMON /ROW/ BEGKROL (ILG) !< Net energy flux through bottom of atmosphere over unresolved lake tile [W/m2] ON="BEGK"
-      COMMON /ROW/ BEGLROL (ILG) !< Net energy flux through bottom of atmosphere over land tiles [W/m2] ON="BEGL"
-      COMMON /ROW/ BEGOROL (ILG) !< Net energy flux through bottom of atmosphere over open ocean tile [W/m2] ON="BEGO"
-      COMMON /ROW/ BEGROL  (ILG) !< Net energy flux through bottom of atmosphere [W/m2] ON=" BEG"
-      COMMON /ROW/ BWGIROL (ILG) !< Net fresh water flux through bottom of atmosphere over seaice tile [Kg/(m2-sec)] ON="BWGI"
-      COMMON /ROW/ BWGKROL (ILG) !< Net fresh water flux through bottom of atmosphere over unresolved lakes tile [Kg/(m2-sec)] ON="BWGK"
-      COMMON /ROW/ BWGLROL (ILG) !< Net fresh water flux through bottom of atmosphere over land tiles [Kg/(m2-sec)] ON="BWGL"
-      COMMON /ROW/ BWGOROL (ILG) !< Net fresh water flux through bottom of atmosphere over open ocean tile [Kg/(m2-sec)] ON="BWGO"
-      COMMON /ROW/ BWGROL  (ILG) !< Net fresh water flux through bottom of atmosphere [Kg/(m2-sec)] ON=" BWG"
+      COMMON /ROW/ BEGIROL (ILG) !< Net surface energy flux (positive downward) over seaice tile [W/m2] ON="BEGI"
+      COMMON /ROW/ BEGKROL (ILG) !< Net surface energy flux (positive downward) over unresolved lake tile [W/m2] ON="BEGK"
+      COMMON /ROW/ BEGLROL (ILG) !< Net surface energy flux (positive downward) over land tiles [W/m2] ON="BEGL"
+      COMMON /ROW/ BEGOROL (ILG) !< Net surface energy flux (positive downward) over open ocean tile [W/m2] ON="BEGO"
+      COMMON /ROW/ BEGROL  (ILG) !< Net surface energy flux (positive downward) aggregated over all tiles [W/m2] ON=" BEG"
+      COMMON /ROW/ BWGIROL (ILG) !< Net fresh water flux (positive downward) over seaice tile [Kg/(m2-sec)] ON="BWGI"
+      COMMON /ROW/ BWGKROL (ILG) !< Net fresh water flux (positive downward) over unresolved lakes tile [Kg/(m2-sec)] ON="BWGK"
+      COMMON /ROW/ BWGLROL (ILG) !< Net fresh water flux (positive downward) over land tiles [Kg/(m2-sec)] ON="BWGL"
+      COMMON /ROW/ BWGOROL (ILG) !< Net fresh water flux (positive downward) over open ocean tile [Kg/(m2-sec)] ON="BWGO"
+      COMMON /ROW/ BWGROL  (ILG) !< Net fresh water flux (positive downward) aggregated over all tiles [Kg/(m2-sec)] ON=" BWG"
       COMMON /ROW/ CBMFROL (ILG) !< Cloud base mass flux [Mb/sec] ON="CBML"
       COMMON /ROW/ CHFXROW (ILG) !< Liquid water static energy at cloud base [J/(m2-sec)] ON="CHFX"
       COMMON /ROW/ CICTROW (ILG) !< Ice water path [Kg/m2] ON="CICT"
@@ -341,9 +139,9 @@ C
       COMMON /ROW/ FLGCROW (ILG) !< Net clear-sky longwave flux at the surface [W/m2] ON="FLGC"
       COMMON /ROW/ FLGROW  (ILG) !< Net longwave downward flux at the surface [W/m2] ON=" FLG"
       COMMON /ROW/ FLGROT (ILG,IM) !< Description [units] ON="LLLL"
-      COMMON /ROW/ FLKRROW (ILG) !< Description [units] ON="FLKR"
-      COMMON /ROW/ FLKUROW (ILG) !< Description [units] ON="FLKU"
-      COMMON /ROW/ FLNDROW (ILG) !< Description [units] ON="FLND"
+      COMMON /ROW/ FLKRROW (ILG) !< Fraction of resolved lake in grid cell (this is zero in this model version). [--] ON="FLKR"
+      COMMON /ROW/ FLKUROW (ILG) !< Fraction of unresolved lake in grid cell. [--] ON="FLKU"
+      COMMON /ROW/ FLNDROW (ILG) !< Fraction of land in grid cell. [--] ON="FLND"
       COMMON /ROW/ FSAMROL (ILG) !< Description [units] ON="LLLL"
       COMMON /ROW/ FSAMROW (ILG) !< Description [units] ON="FSAM"
       COMMON /ROW/ FSANROW (ILG) !< Description [units] ON="FSAN"
@@ -384,7 +182,7 @@ C
       COMMON /ROW/ FSSCBROL(ILG,NBS) !< Description [units] ON="LLLL"
       COMMON /ROW/ FSSCBROT(ILG,IM,NBS) !< Description [units] ON="LLLL"
       COMMON /ROW/ GAMROW  (ILG) !< Description [units] ON="LLLL"
-      COMMON /ROW/ GICNROW (ILG) !< Description [units] ON="GICN"
+      COMMON /ROW/ GICNROW (ILG) !< Fraction of land ice (glacier) in grid cell. [--] ON="GICN"
       COMMON /ROW/ GTAROW  (ILG) !< Diurnally-averaged ground temperature [K] ON=" GTA"
       COMMON /ROW/ GTROW   (ILG) !< Ground temperature (current month) [K] ON="  GT"
       COMMON /ROW/ GTROT   (ILG,IM) !< Description [units] ON=" GTT"
@@ -411,13 +209,13 @@ C
       COMMON /ROW/ PSIROW  (ILG) !< Description [units] ON="LLLL"
       COMMON /ROW/ PWATROM (ILG) !< Monthly-saved PWAT [Kg/m2] ON=" PWM"
       COMMON /ROW/ PWATROW (ILG) !< Atmosphere precipitable water [Kg/m2] ON="PWAT"
-      COMMON /ROW/ QFSROW  (ILG) !< Moisture flux from surface into bottom of atmosphere [Kg/(m2-sec)] ON=" QFS"
-      COMMON /ROW/ QFSLROL (ILG) !< Description [units] ON="QFSL"
-      COMMON /ROW/ QFSOROL (ILG) !< Description [units] ON="QFSO"
+      COMMON /ROW/ QFSROW  (ILG) !< Averaged moisture flux (positive upwards) [Kg/(m2-sec)] ON=" QFS"
+      COMMON /ROW/ QFSLROL (ILG) !< Averaged moisture flux over land (positive upwards) over coupling interval [Kg/(m2-sec)] ON="QFSL"
+      COMMON /ROW/ QFSOROL (ILG) !< Averaged moisture flux over open ocean (positive upwards) over coupling interval [Kg/(m2-sec)] ON="QFSO"
       COMMON /ROW/ QFXROW  (ILG) !< Moisture surface flux (positive downward) [(Kg/Kg)  (m/sec)] ON=" QFX"
       COMMON /ROW/ QTPFROM (ILG) !< Monthly-saved vertically-integrated QTPF [Kg/(m2-sec)] ON=" QFM"
       COMMON /ROW/ QTPHROM (ILG) !< Monthly-saved vertically-integrated QTPH [Kg/(m2-sec)] ON=" QHM"
-      COMMON /ROW/ QTPTROM (ILG) !< Description [units] ON="LLLL"
+      COMMON /ROW/ QTPTROM (ILG) !< Monthly-averaged vertically-integrated QTPT [Kg/(m2-sec)] ON="LLLL"
       COMMON /ROW/ RAINSROL(ILG) !< Description [units] ON="LLLL"
       COMMON /ROW/ SICNROW (ILG) !< Sea-ice concentration (current month) [units] ON="SICN"
       COMMON /ROW/ SICROW  (ILG) !< Sea-ice mass (current month) [Kg/m2] ON=" SIC"
@@ -427,20 +225,20 @@ C
       COMMON /ROW/ SNOROW  (ILG) !< Snow depth (water equivalent) (SK: should it be 'Snow mass'?) [Kg/m2] ON=" SNO"
       COMMON /ROW/ SNOROT  (ILG,IM) !< Description [units] ON="SNOT"
       COMMON /ROW/ SNOWSROL (ILG) !< Description [units] ON="LLLL"
-      COMMON /ROW/ SQROW   (ILG) !< Screen level (2m) specific humidity [Kg/Kg] ON="  SQ"
-      COMMON /ROW/ SRHROW  (ILG) !< Description [units] ON=" SRH"
-      COMMON /ROW/ SRHNROW (ILG) !< Description [units] ON="SRHN"
-      COMMON /ROW/ SRHXROW (ILG) !< Description [units] ON="SRHX"
-      COMMON /ROW/ STMNROW (ILG) !< Daily minimum screen level (2m) temperaure [K] ON="STMN"
-      COMMON /ROW/ STMXROW (ILG) !< Daily maximum screen- level (2m) temperature [K] ON="STMX"
-      COMMON /ROW/ STROW   (ILG) !< Screen level (2m) temperature [K] ON="  ST"
-      COMMON /ROW/ SUROW   (ILG) !< Anemometer-level (10m) zonal wind [m/sec] ON="  SU"
-      COMMON /ROW/ SVROW   (ILG) !< Anemometer-level (10m) meridional wind [m/sec] ON="  SV"
-      COMMON /ROW/ SWAROW  (ILG) !< Description [units] ON=" SWA"
-      COMMON /ROW/ SWAROL  (ILG) !< Description [units] ON="LLLL"
-      COMMON /ROW/ SWXROW  (ILG) !< Description [units] ON=" SWX"
-      COMMON /ROW/ SWXUROW (ILG) !< Description [units] ON="SWXU"
-      COMMON /ROW/ SWXVROW (ILG) !< Description [units] ON="SWXV"
+      COMMON /ROW/ SQROW   (ILG) !< Average screen-level (2m) specific humidity [Kg/Kg] ON="  SQ"
+      COMMON /ROW/ SRHROW  (ILG) !< Average screen-level relative humidity [--] ON=" SRH"
+      COMMON /ROW/ SRHNROW (ILG) !< Daily minimum screen-level relative humidity [--] ON="SRHN"
+      COMMON /ROW/ SRHXROW (ILG) !< Daily maximum screen-level relative humidity [--] ON="SRHX"
+      COMMON /ROW/ STMNROW (ILG) !< Daily minimum screen-level (2m) temperaure [K] ON="STMN"
+      COMMON /ROW/ STMXROW (ILG) !< Daily maximum screen-level (2m) temperature [K] ON="STMX"
+      COMMON /ROW/ STROW   (ILG) !< Average screen level (2m) temperature [K] ON="  ST"
+      COMMON /ROW/ SUROW   (ILG) !< Average anemometer-level (10m) zonal wind [m/sec] ON="  SU"
+      COMMON /ROW/ SVROW   (ILG) !< Average anemometer-level (10m) meridional wind [m/sec] ON="  SV"
+      COMMON /ROW/ SWAROW  (ILG) !< Average anemometer-level (10m) wind amplitude [m/sec] ON=" SWA"
+      COMMON /ROW/ SWAROL  (ILG) !< Average anemometer-level (10m) wind amplitude over coupling interval [m/sec] ON="SWAL"
+      COMMON /ROW/ SWXROW  (ILG) !< Daily maximum anemometer-level (10m) wind amplitude. [m/sec] ON=" SWX"
+      COMMON /ROW/ SWXUROW (ILG) !< U-wind component of daily maximum anemometer-level (10m) wind amplitude. [m/sec] ON="SWXU"
+      COMMON /ROW/ SWXVROW (ILG) !< V-wind component of daily maximum anemometer-level (10m) wind amplitude. [m/sec] ON="SWXV"
       COMMON /ROW/ TCVROW  (ILG) !< Top of convection level index [units] ON=" TCV"
       COMMON /ROW/ TFXROW  (ILG) !< Temperature surface flux (positive down) [K(m/sec)] ON=" TFX"
       COMMON /ROW/ UFSROW  (ILG) !< Zonal surface wind stress [N/m2] ON=" UFS"
@@ -530,39 +328,38 @@ C INSTANTANEOUS 3D FIELDS
 C
 C     * 3-HOUR SAVE FIELDS.
 C
-      COMMON /ROW/ CLDT3HROW(ILG) !< Description [units] ON="CLDT"
-      COMMON /ROW/ HFL3HROW (ILG) !< Description [units] ON=" HFL"
-      COMMON /ROW/ HFS3HROW (ILG) !< Description [units] ON=" HFS"
-      COMMON /ROW/ ROF3HROL (ILG) !< Description [units] ON=" ROF"
-      COMMON /ROW/ WGL3HROW (ILG) !< Description [units] ON=" WGL"
-      COMMON /ROW/ WGF3HROW (ILG) !< Description [units] ON=" WGF"
-      COMMON /ROW/ PCP3HROW (ILG) !< Description [units] ON=" PCP"
-      COMMON /ROW/ PCPC3HROW(ILG) !< Description [units] ON="PCPC"
-      COMMON /ROW/ PCPL3HROW  (ILG) !< Description [units] ON="PCPL"
-      COMMON /ROW/ PCPS3HROW(ILG) !< Description [units] ON="PCPS"
-      COMMON /ROW/ PCPN3HROW(ILG) !< Description [units] ON="PCPN"
-      COMMON /ROW/ FDL3HROW (ILG) !< Description [units] ON=" FDL"
-      COMMON /ROW/ FDLC3HROW(ILG) !< Description [units] ON="FDLC"
-      COMMON /ROW/ FLG3HROW (ILG) !< Description [units] ON=" FLG"
-      COMMON /ROW/ FSS3HROW (ILG) !< Description [units] ON=" FSS"
-      COMMON /ROW/ FSSC3HROW(ILG) !< Description [units] ON="FSSC"
-      COMMON /ROW/ FSD3HROW (ILG) !< Description [units] ON=" FSD"
-      COMMON /ROW/ FSG3HROW (ILG) !< Description [units] ON=" FSG"
-      COMMON /ROW/ FSGC3HROW(ILG) !< Description [units] ON="FSGC"
-      COMMON /ROW/ SQ3HROW  (ILG) !< Description [units] ON="  SQ"
-      COMMON /ROW/ ST3HROW  (ILG) !< Description [units] ON=" STA"
-      COMMON /ROW/ SU3HROW  (ILG) !< Description [units] ON=" SUA"
-      COMMON /ROW/ SV3HROW  (ILG) !< Description [units] ON=" SVA"
-
-      COMMON /ROW/ OLR3HROW  (ILG) !< All-sky outgoing thermal TOA [units] ON=" OLR"
-      COMMON /ROW/ FSR3HROW  (ILG) !< All-sky outgoing solar TOA [units] ON=" FSR"
-      COMMON /ROW/ OLRC3HROW (ILG) !< Clear-sky outgoing thermal TOA [units] ON="OLRC"
-      COMMON /ROW/ FSRC3HROW (ILG) !< Clear-sky outgoing solar TOA [units] ON="FSRC"
-      COMMON /ROW/ FSO3HROW  (ILG) !< Incident solar at TOA [units] ON=" FSO"
-      COMMON /ROW/ PWAT3HROW (ILG) !< Precipitable water [units] ON="PWAT"
-      COMMON /ROW/ CLWT3HROW (ILG) !< Vertically integrated non-precipitating liquid water [units] ON="CLWT"
-      COMMON /ROW/ CICT3HROW (ILG) !< Vertically integrated non-precipitating ice water [units] ON="CICT"
-      COMMON /ROW/ PMSL3HROW (ILG) !< Sea-level pressure [units] ON="PMSL"
+      COMMON /ROW/ CLDT3HROW(ILG) !< Description [units] ON="3H01"
+      COMMON /ROW/ HFL3HROW (ILG) !< Description [units] ON="3H02"
+      COMMON /ROW/ HFS3HROW (ILG) !< Description [units] ON="3H03"
+      COMMON /ROW/ ROF3HROL (ILG) !< Description [units] ON="3H04"
+      COMMON /ROW/ WGL3HROW (ILG) !< Description [units] ON="3H05"
+      COMMON /ROW/ WGF3HROW (ILG) !< Description [units] ON="3H06"
+      COMMON /ROW/ PCP3HROW (ILG) !< Description [units] ON="3H07"
+      COMMON /ROW/ PCPC3HROW(ILG) !< Description [units] ON="3H08"
+      COMMON /ROW/ PCPL3HROW(ILG) !< Description [units] ON="3H09"
+      COMMON /ROW/ PCPS3HROW(ILG) !< Description [units] ON="3H10"
+      COMMON /ROW/ PCPN3HROW(ILG) !< Description [units] ON="3H11"
+      COMMON /ROW/ FDL3HROW (ILG) !< Description [units] ON="3H12"
+      COMMON /ROW/ FDLC3HROW(ILG) !< Description [units] ON="3H13"
+      COMMON /ROW/ FLG3HROW (ILG) !< Description [units] ON="3H14"
+      COMMON /ROW/ FSS3HROW (ILG) !< Description [units] ON="3H15"
+      COMMON /ROW/ FSSC3HROW(ILG) !< Description [units] ON="3H16"
+      COMMON /ROW/ FSD3HROW (ILG) !< Description [units] ON="3H17"
+      COMMON /ROW/ FSG3HROW (ILG) !< Description [units] ON="3H18"
+      COMMON /ROW/ FSGC3HROW(ILG) !< Description [units] ON="3H19"
+      COMMON /ROW/ SQ3HROW  (ILG) !< Description [units] ON="3H20"
+      COMMON /ROW/ ST3HROW  (ILG) !< Description [units] ON="3H21"
+      COMMON /ROW/ SU3HROW  (ILG) !< Description [units] ON="3H22"
+      COMMON /ROW/ SV3HROW  (ILG) !< Description [units] ON="3H23"
+      COMMON /ROW/ OLR3HROW (ILG) !< All-sky outgoing l/w radiative flux at TOA [W/m2] ON="3H24"
+      COMMON /ROW/ FSR3HROW (ILG) !< All-sky outgoing s/w radiative flux at TOA [W/m2] ON="3H25"
+      COMMON /ROW/ OLRC3HROW(ILG) !< Clear-sky outgoing l/w radiative flux at TOA [W/m2] ON="3H26"
+      COMMON /ROW/ FSRC3HROW(ILG) !< Clear-sky outgoing s/w radiative flux at TOA [W/m2] ON="3H27"
+      COMMON /ROW/ FSO3HROW (ILG) !< Incident s/w radiative flux at TOA [W/m2] ON="3H28"
+      COMMON /ROW/ PWAT3HROW(ILG) !< Precipitable water [units] ON="3H29"
+      COMMON /ROW/ CLWT3HROW(ILG) !< Vertically integrated non-precipitating liquid water [units] ON="3H30"
+      COMMON /ROW/ CICT3HROW(ILG) !< Vertically integrated non-precipitating ice water [units] ON="3H31"
+      COMMON /ROW/ PMSL3HROW(ILG) !< Sea-level pressure [Pa] ON="3H32"
 
 C
 C     * OTHERS.
@@ -571,35 +368,35 @@ C
 C
 C     * LAKES.
 C
-      COMMON /ROW/ BLAKROW(ILG) !< Description [units] ON="BLAK"
-      COMMON /ROW/ HLAKROW(ILG) !< Description [units] ON="HLAK"
-      COMMON /ROW/ LDMXROW(ILG) !< Description [units] ON="LDMX"
-      COMMON /ROW/ LLAKROW(ILG) !< Description [units] ON="LLAK"
-      COMMON /ROW/ LRIMROW(ILG) !< Description [units] ON="LRIM"
-      COMMON /ROW/ LRINROW(ILG) !< Description [units] ON="LRIN"
-      COMMON /ROW/ LUIMROW(ILG) !< Description [units] ON="LUIM"
-      COMMON /ROW/ LUINROW(ILG) !< Description [units] ON="LUIN"
-      COMMON /ROW/ LZICROW(ILG) !< Description [units] ON="LZIC"
+      COMMON /ROW/ BLAKROW(ILG) !< Mean light extinction coefficient of unresolved lakes in grid cell [m-1] ON="BLAK"
+      COMMON /ROW/ HLAKROW(ILG) !< Average depth of unresolved lakes in grid cell [m] ON="HLAK"
+      COMMON /ROW/ LDMXROW(ILG) !< Average unresolved lake mixed-layer depth in grid cell [m] ON="LDMX"
+      COMMON /ROW/ LLAKROW(ILG) !< Average horizontal length scale of unresolved lakes in grid cell [m] ON="LLAK"
+      COMMON /ROW/ LRIMROW(ILG) !< Average resolved lake-ice mass in grid cell [Kg/m2] ON="LRIM"
+      COMMON /ROW/ LRINROW(ILG) !< Average resolved lake-ice fraction in grid cell [--] ON="LRIN"
+      COMMON /ROW/ LUIMROW(ILG) !< Average unresolved lake-ice mass in grid cell [Kg/m2] ON="LUIM"
+      COMMON /ROW/ LUINROW(ILG) !< Average unresolved lake-ice fraction in grid cell [--] ON="LUIN"
+      COMMON /ROW/ LZICROW(ILG) !< Average unresolved lake-ice depth in grid cell [m] ON="LZIC"
 #if defined (cslm)
-      COMMON /ROW/ DELUROW(ILG) !< Description [units] ON="DELU"
-      COMMON /ROW/ DTMPROW(ILG) !< Description [units] ON="DTMP"
-      COMMON /ROW/ EXPWROW(ILG) !< Description [units] ON="EXPW"
-      COMMON /ROW/ GREDROW(ILG) !< Description [units] ON="GRED"
-      COMMON /ROW/ NLKLROW(ILG) !< Description [units] ON="NLAK"
-      COMMON /ROW/ RHOMROW(ILG) !< Description [units] ON="RHOM"
-      COMMON /ROW/ T0LKROW(ILG) !< Description [units] ON="T0LK"
-      COMMON /ROW/ TKELROW(ILG) !< Description [units] ON="TKEL"
-      COMMON /ROW/ TLAKROW(ILG,NLKLM) !< Description [units] ON="TLAK"
+      COMMON /ROW/ DELUROW(ILG) !< Current jump across bottom of mixed layer of unresolved lakes in grid cell[m/sec] ON="DELU"
+      COMMON /ROW/ DTMPROW(ILG) !< Temperature jump across bottom of mixed layer of unresolved lakes in grid cell [K] ON="DTMP"
+      COMMON /ROW/ EXPWROW(ILG) !< Volume expansivity of water of unresolved lakes in grid cell[K-1] ON="EXPW"
+      COMMON /ROW/ GREDROW(ILG) !< Reduced gravity across bottom of mixed layer of unresolved lakes in grid cell [m/(sec2)] ON="GRED"
+      COMMON /ROW/ NLKLROW(ILG) !< Number of vertical levels of unresolved lakes in grid cell [--] ON="NLAK"
+      COMMON /ROW/ RHOMROW(ILG) !< Mean density of mixed layer of unresolved lakes in grid cell [Kg/m3] ON="RHOM"
+      COMMON /ROW/ T0LKROW(ILG) !< Average unresolved lake surface temperature in grid cell [K] ON="T0LK"
+      COMMON /ROW/ TKELROW(ILG) !< Mean mixed layer TKE per unit mass of unresolved lakes in grid cell [m2/sec2] ON="TKEL"
+      COMMON /ROW/ TLAKROW(ILG,NLKLM) !< Temperature profile of unresolved lake tile [K] ON="TLAK"
 C
-      COMMON /ROW/ FLGLROW(ILG) !< Description [units] ON="FLGL"
-      COMMON /ROW/ FNLROW (ILG) !< Description [units] ON=" FNL"
-      COMMON /ROW/ FSGLROW(ILG) !< Description [units] ON="FSGL"
-      COMMON /ROW/ HFCLROW(ILG) !< Description [units] ON="HFCL"
-      COMMON /ROW/ HFLLROW(ILG) !< Description [units] ON="HFLL"
-      COMMON /ROW/ HFSLROW(ILG) !< Description [units] ON="HFSL"
-      COMMON /ROW/ HMFLROW(ILG) !< Description [units] ON="HMFL"
-      COMMON /ROW/ PILROW (ILG) !< Description [units] ON=" PIL"
-      COMMON /ROW/ QFLROW (ILG) !< Description [units] ON=" QFL"
+      COMMON /ROW/ FLGLROW(ILG) !< Average net downward l/w flux over unresolved lakes in grid cell [W/m2] ON="FLGL"
+      COMMON /ROW/ FNLROW (ILG) !< Average snow fraction over unrsolved lakes in grid cell [--] ON=" FNL"
+      COMMON /ROW/ FSGLROW(ILG) !< Average net downward s/w flux over unresolved lakes in grid cell [W/m2] ON="FSGL"
+      COMMON /ROW/ HFCLROW(ILG) !< Average Heat transfer through surface of unrsolved lakes in grid cell [W/m2] ON="HFCL"
+      COMMON /ROW/ HFLLROW(ILG) !< Average net upward latent heat flux over unresolved lakes in grid cell [W/m2] ON="HFLL"
+      COMMON /ROW/ HFSLROW(ILG) !< Average net upward sensible heat flux over unresolved lakes in grid cell [W/m2] ON="HFSL"
+      COMMON /ROW/ HMFLROW(ILG) !< Average energy used in melting/ freezing of ice/water in unresolved lakes [W/m2] ON="HMFL"
+      COMMON /ROW/ PILROW (ILG) !< Average total water input (regardless of source) reaching surface of unresolved lakes [Kg/(m2-sec)] ON=" PIL"
+      COMMON /ROW/ QFLROW (ILG) !< Average evaporation rate from surface of unresolved lakes in grid cell [Kg/(m2-sec)] ON=" QFL"
 #endif
 #if defined (flake)
       COMMON /ROW/ LSHPROW (ILG) !< Description [units] ON="LSHP"
@@ -766,15 +563,15 @@ C
       COMMON /ROW/ WGFROW (ILG,IGND) !< Soil layer frozen water content [Kg/m2] ON=" WGF"
       COMMON /ROW/ WGLROW (ILG,IGND) !< Soil layer liquid water content [Kg/m2] ON=" WGL"
 C
-      COMMON /ROW/ ANROW  (ILG) !< Snow albedo [units] ON="  AN"
-      COMMON /ROW/ ANROT  (ILG,IM) !< Description [units] ON=" ANT"
-      COMMON /ROW/ DPTHROT(ILG,NTLD) !< Description [units] ON="LLLL"
+      COMMON /ROW/ ANROW  (ILG) !< Snow albedo aggregated over all tiles. [--] ON="  AN"
+      COMMON /ROW/ ANROT  (ILG,IM) !< Tiled snow albedo. [--] ON=" ANT"
+      COMMON /ROW/ DPTHROT(ILG,NTLD) !< Tiled soil depth (land only). [m] ON="LLLL"
       COMMON /ROW/ ALGDVROT(ILG,NTLD) !< Description [units] ON="LLLL"
       COMMON /ROW/ ALGDNROT(ILG,NTLD) !< Description [units] ON="LLLL"
       COMMON /ROW/ ALGWVROT(ILG,NTLD) !< Description [units] ON="LLLL"
       COMMON /ROW/ ALGWNROT(ILG,NTLD) !< Description [units] ON="LLLL"
       COMMON /ROW/ IGDRROT(ILG,NTLD) !< Description [units] ON="LLLL"
-      COMMON /ROW/ DPTHROW(ILG) !< Description [units] ON="DPTH"
+      COMMON /ROW/ DPTHROW(ILG) !< Soil layer depth aggregated over (only) land tiles. [m] ON="DPTH"
       COMMON /ROW/ DRNROT (ILG,NTLD) !< Description [units] ON="LLLL"
       COMMON /ROW/ DRROW  (ILG) !< Neutral drag coefficient [units] ON="  DR"
       COMMON /ROW/ FLGGROW(ILG) !< Net longwave flux across soil surface [W/m2] ON="FLGG"
@@ -802,7 +599,7 @@ C
       COMMON /ROW/ HMFNROW(ILG) !< Energy used in melting/ freezing of ice/water in snow pack [W/m2] ON="HMFN"
       COMMON /ROW/ HMFVROW(ILG) !< Energy used in melting/ freezing of ice/water on vegetation [W/m2] ON="HMFV"
       COMMON /ROW/ ILMOROW(ILG) !< Description [units] ON="ILMO"
-      COMMON /ROW/ MVROT  (ILG,NTLD) !< Description [units] ON="LLLL"
+      COMMON /ROW/ MVROT  (ILG,NTLD) !< Tiled field (land only) for MVROW. [units] ON="LLLL"
       COMMON /ROW/ MVROW  (ILG) !< Instantaneous vegetation canopy mass [Kg/m2] ON="  MV"
       COMMON /ROW/ PCPNROW(ILG) !< Snowfall rate (water equivalent) [Kg/(m2-sec)] ON="PCPN"
       COMMON /ROW/ PETROW (ILG) !< Description [units] ON=" PET"
@@ -1014,8 +811,8 @@ C
 #endif
 C
 #if defined explvol
-      COMMON /ROW/ VTAUROW(ILG) !< Description [units] ON="VTAU"
-      COMMON /ROW/ VTAUROL(ILG) !< Description [units] ON="LLLL"
+      COMMON /ROW/ VTAUROW(ILG) !< Explosive volcano optical thickness. [--] ON="VTAU"
+      COMMON /ROW/ VTAUROL(ILG) !< Target interpolation field for VTAU. [--] ON="LLLL"
       COMMON /ROW/ SW_EXT_SA_ROW(ILGZ,LEVSA,NBS) !< Description [units] ON="LLLL"
       COMMON /ROW/ SW_EXT_SA_ROL(ILGZ,LEVSA,NBS) !< Description [units] ON="LLLL"
       COMMON /ROW/ SW_SSA_SA_ROW(ILGZ,LEVSA,NBS) !< Description [units] ON="LLLL"
@@ -1042,11 +839,11 @@ C
       COMMON /ROW/ W110_EXT_GCM_SA_ROL(ILG,ILEV) !< Description [units] ON="LLLL"
       COMMON /ROW/ PRESSURE_SA_ROW(ILGZ,LEVSA) !< Description [units] ON="LLLL"
       COMMON /ROW/ PRESSURE_SA_ROL(ILGZ,LEVSA) !< Description [units] ON="LLLL"
-      COMMON /ROW/ TROPROW(ILG) !< Description [units] ON="TROP"
-      COMMON /ROW/ TROPROL(ILG) !< Description [units] ON="LLLL"
+      COMMON /ROW/ TROPROW(ILG) !< Tropopause height. [m] ON="TROP"
+      COMMON /ROW/ TROPROL(ILG) !< Target interpolation field for TROP. [m] ON="LLLL"
 #else
-      COMMON /ROW/ VTAUROW(1) !< Description [units] ON="VTAU"
-      COMMON /ROW/ VTAUROL(1) !< Description [units] ON="LLLL"
+      COMMON /ROW/ VTAUROW(ILG) !< Explosive volcano optical thickness. [--] ON="VTAU"
+      COMMON /ROW/ VTAUROL(ILG) !< Target interpolation field for VTAU. [--] ON="LLLL"
       COMMON /ROW/ SW_EXT_SA_ROW(1,1,1) !< Description [units] ON="LLLL"
       COMMON /ROW/ SW_EXT_SA_ROL(1,1,1) !< Description [units] ON="LLLL"
       COMMON /ROW/ SW_SSA_SA_ROW(1,1,1) !< Description [units] ON="LLLL"
@@ -1073,8 +870,8 @@ C
       COMMON /ROW/ W110_EXT_GCM_SA_ROL(1,1) !< Description [units] ON="LLLL"
       COMMON /ROW/ PRESSURE_SA_ROW(1,1) !< Description [units] ON="LLLL"
       COMMON /ROW/ PRESSURE_SA_ROL(1,1) !< Description [units] ON="LLLL"
-      COMMON /ROW/ TROPROW(1) !< Description [units] ON="TROP"
-      COMMON /ROW/ TROPROL(1) !< Description [units] ON="LLLL"
+      COMMON /ROW/ TROPROW(ILG) !< Tropopause height. [m] ON="TROP"
+      COMMON /ROW/ TROPROL(ILG) !< Target interpolation field for TROP. [m] ON="LLLL"
 #endif
       COMMON /ROW/ SPOTROW(ILG) !< Description [units] ON="LLLL"
       COMMON /ROW/ ST01ROW(ILG) !< Description [units] ON="LLLL"

@@ -35,7 +35,7 @@ C     *                               define elsewhere.
 C     *                             - Revert back to using GTPAL for SST passed from coupler
 C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
 C     *                               get bit-for-bit.
-C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN
+C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEMs AN
 C     *                             file.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
@@ -1345,6 +1345,14 @@ C
 C
 C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
 C
+      inquire(file='PHYS_PARM',exist=ok)
+      PHYS_PARM_IU=newunit(0)
+      write(6,*) 'GCM18 PHYS_PARM_IU: ', PHYS_PARM_IU
+      if (ok) then
+          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', 
+     1         action='READ')
+      endif
+       
       CALL INIT_TRACER_CORR(MYNODE)
 
 C---------------------------------------------------------------------
@@ -3053,19 +3061,21 @@ C
       !--- Define AGCM coordinates and grid cell area for use
       !--- in the coupler
       call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
-     1                        lonsl,nlat,real(pii,kind=8),earth_radius)
+     1     int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8),
+     2     earth_radius)
 
       !--- Coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
 #if defined use_canam_32bit
       rflndpak8=rflndpak
       call coupler_atm_init(
-     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
-     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
-     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
+     1     int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4),
+     2     int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4),
+     3     int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8),
      4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
-     6     with_biogeochem,with_agcm_river_routing)
+     6     logical(with_biogeochem,kind=4),
+     7     logical(with_agcm_river_routing,kind=4))
 #else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
      1     kount,kfinal,delt,rflndpak,earth_radius,

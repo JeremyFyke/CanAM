@@ -35,7 +35,8 @@ C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
 
       !--- Local
-      integer :: iu, newunit
+      integer :: PHYS_PARM_IU
+      COMMON/PHYSPARMIU/ PHYS_PARM_IU
       logical :: ok
       integer, parameter :: verbose=2
 
@@ -141,10 +142,9 @@ c-----------------------------------------------------------------------
 
       inquire(file='PHYS_PARM',exist=ok)
       if (ok) then
-        iu=newunit(0)
-        open(iu,file='PHYS_PARM',form='formatted')
-        read(iu,nml=relax_parm)
-        close(iu)
+        rewind(PHYS_PARM_IU)
+        read(PHYS_PARM_IU,nml=relax_parm)
+!        close(iu)
         if (mynode.eq.0) then
           write(6,*)' '
           write(6,relax_parm)

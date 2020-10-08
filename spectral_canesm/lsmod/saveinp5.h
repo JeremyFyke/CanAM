@@ -128,58 +128,56 @@ C
 C
 C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
 C
-      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB")) THEN
-        IF(NTRACA.GT.0) THEN
+      IF(NTRACA.GT.0) THEN
 #if defined carbon
 #if defined specified_co2
 C
-C         * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
-C         * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
-C         * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
-C         * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
-C         * WITHOUT THE INVERSE CALCULATION.
+C       * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
+C       * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
+C       * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
+C       * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
+C       * WITHOUT THE INVERSE CALCULATION.
 C
-          DO NA=1,NTRSPEC
-            N=INDXA(NA)
-            IF(N.EQ.ICO2)                                           THEN
-              IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-     1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-                REAL_ZERO = SQRT(2.)*RMCO2
-                REAL_REST = 0.
-              ELSE
-                PINV  = 1./XPOW(N)
-                XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
-                REAL_ZERO = SQRT(2.)*XXREF
-                REAL_REST = XMIN(N)
-              ENDIF
-              DO L=1,ILEV
-                DO I=1,LA
-                  MNK = (L-1)*LA+I
-                  TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
-                ENDDO
-                IF(MYNODE.EQ.0)                                    THEN
-                  MNK = (L-1)*LA+1
-                  TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
-                ENDIF
-              ENDDO
+        DO NA=1,NTRSPEC
+          N=INDXA(NA)
+          IF(N.EQ.ICO2)                                           THEN
+            IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+     1         (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
+              REAL_ZERO = SQRT(2.)*RMCO2
+              REAL_REST = 0.
+            ELSE
+              PINV  = 1./XPOW(N)
+              XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
+              REAL_ZERO = SQRT(2.)*XXREF
+              REAL_REST = XMIN(N)
             ENDIF
-          ENDDO
+            DO L=1,ILEV
+              DO I=1,LA
+                MNK = (L-1)*LA+I
+                TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
+              ENDDO
+              IF(MYNODE.EQ.0)                                    THEN
+                MNK = (L-1)*LA+1
+                TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDDO
 #endif
 #endif
-          CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
-     1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
-     2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
-        ENDIF
+        CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
+     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
+     2                ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
+      ENDIF
 C
-C       * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
-C       * VIA UPDATES IF THIS IS NOT DESIRED.
+C     * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
+C     * VIA UPDATES IF THIS IS NOT DESIRED.
 C
-        ISAVNA=1
-        IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
-           CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
-     1                   LH,KOUNT,LSTR,KHEM,NTRAC,
-     2                   ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
-        ENDIF
+      ISAVNA=1
+      IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
+         CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
+     1                 LH,KOUNT,LSTR,KHEM,NTRAC,
+     2                 ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
       ENDIF
 C
       IF (LS3HR) THEN
@@ -244,6 +242,17 @@ C
 #endif
          ENDDO
 C
+C        * TKE FIELDS.
+C
+         IF(ITKE.EQ.1) THEN
+           DO L=1,ILEV
+             CALL PUTGGB3(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                               NC4TO8(" XLM"),LH(L),GLL,WRKS)
+             CALL PUTGGB3(SVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                               NC4TO8("SVAR"),LH(L),GLL,WRKS)
+           ENDDO
+         ENDIF
+C
 #if defined xconsav
          DO N=1,NTRAC
             CALL NAME2(NAM,'W0',N)
@@ -304,6 +313,18 @@ C        ENDDO
      1                                NC4TO8("SO4C"),LH(L),GLL,WRKS)
          ENDDO
 #endif
+      ENDIF
+C
+      IF (LSHF)                                             THEN
+C
+C       * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.                                                                                          C            
+        IF(ITKE.EQ.1) THEN
+          K=KOUNT
+          DO L=1,ILEV
+            CALL PUTGGB3(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                            NC4TO8("TKEM"),LH(L),GLL,WRKS)
+          ENDDO
+        ENDIF
       ENDIF
 !> \file
 !> This is an example of adding text at the end of the routine.

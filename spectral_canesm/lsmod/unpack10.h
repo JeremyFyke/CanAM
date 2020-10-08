@@ -414,6 +414,7 @@ C
       GTROT (IL1:IL2,:)=GTPAT (IOFF+IL1:IOFF+IL2,:)
       GTROX (IL1:IL2,:)=GTPAX (IOFF+IL1:IOFF+IL2,:)
       EMISROT(IL1:IL2,:)=EMISPAT(IOFF+IL1:IOFF+IL2,:)
+      XLMROT(IL1:IL2,:,:)=XLMPAT(IOFF+IL1:IOFF+IL2,:,:)
 C
       DO L = 1, NBS
          DO I = IL1, IL2
@@ -508,6 +509,15 @@ C
         IGDRROT(IL1:IL2,:)  =IGDRPAT(IOFF+IL1:IOFF+IL2,:)
       ENDIF
 C
+C     * TKE fields.
+C
+      DO L=1,ILEV
+      DO I=IL1,IL2
+        TKEMROW (I,L) = TKEMPAK (IOFF+I,L)
+        XLMROW  (I,L) = XLMPAK  (IOFF+I,L)
+        SVARROW (I,L) = SVARPAK (IOFF+I,L)
+      ENDDO
+      ENDDO
 C
       DO I=IL1,IL2
         ANROW  (I) = ANPAK  (IOFF+I)
@@ -1079,7 +1089,7 @@ C
         ENDDO
       ENDDO
 C
-      DO L=1,ILEV
+      DO L=1,LEVOX
         DO I=IL1,IL2
           H2O2ROL(I,L) = H2O2PAL(IOFF+I,L)
           H2O2ROW(I,L) = H2O2PAK(IOFF+I,L)
@@ -1095,8 +1105,11 @@ C
           O3ROW  (I,L) = O3PAK  (IOFF+I,L)
           OHROL  (I,L) = OHPAL  (IOFF+I,L)
           OHROW  (I,L) = OHPAK  (IOFF+I,L)
-          SO4CROL(I,L) = SO4CPAL(IOFF+I,L)
-          SO4CROW(I,L) = SO4CPAK(IOFF+I,L)
+        ENDDO
+      ENDDO
+C
+      DO L=1,ILEV
+        DO I=IL1,IL2
           TBNDROL(I,L) = TBNDPAL(IOFF+I,L)
           TBNDROW(I,L) = TBNDPAK(IOFF+I,L)
           EA55ROL(I,L) = EA55PAL(IOFF+I,L)

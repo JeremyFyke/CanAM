@@ -5,7 +5,13 @@
 !!
 !! @author Routine author name(s)
 !
-
+C     * Jul 09/2020 - M.Lazare.   - Generalization of GTPAT to GTPAK instead of 0.
+C     *                             This was causing problems when initialization
+C     *                             program produced SICN=0 and then coupler had
+C     *                             SICN>0. In that case, GTPAT=0. found its way into
+C     *                             routine DRCOEF for ice condition, which led to a
+C     *                             NaN for WSTAR, etc. (when GTGAT=0.).    
+C     * May 06/2020 - M.Lazare.   - Remove IF condition on NTLK>1 since always done.
 C     * Aug 14/2018 - M.Lazare.   - Remove MASKPAK and use FLND instead.
 C     * Aug 07/2018 - M.Lazare.   - Remove zeroing of FCOO since done in gcm18.dk.
 C     *                           - Added zeroing of a number of fields existing in
@@ -152,16 +158,12 @@ C
       IF(NTLK.GT.0) THEN
         DO NT=1,NTLK
           N=NTLD+NT
-          IF(NTLK.GT.1) THEN
-            IF(IKTNAM(NT).EQ.NC4TO8(" ULK"))      THEN
-              FAREPAT(:,N)=FLKUPAK(:)
-            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RWT"))      THEN
-              FAREPAT(:,N)=(1.-LRINPAK(:))*FLKRPAK(:)
-            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RIC")) THEN
-              FAREPAT(:,N)=LRINPAK(:)*FLKRPAK(:)
-            ELSE
-              CALL XIT('INIT12',-3)
-            ENDIF
+          IF(IKTNAM(NT).EQ.NC4TO8(" ULK"))      THEN
+            FAREPAT(:,N)=FLKUPAK(:)
+          ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RWT"))      THEN
+            FAREPAT(:,N)=(1.-LRINPAK(:))*FLKRPAK(:)
+          ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RIC")) THEN
+            FAREPAT(:,N)=LRINPAK(:)*FLKRPAK(:)
           ELSE
             CALL XIT('INIT12',-4)
           ENDIF
@@ -376,7 +378,7 @@ C
           CSALPAT(I,M,4)=0.
           SALBPAT(I,M,4)=0.
 C
-          GTPAT  (I,M) = 0.
+          GTPAT  (I,M) = GTPAK(I)
           SNOPAT (I,M) = 0.
           ANPAT  (I,M) = 0.
           FNPAT  (I,M) = 0.
@@ -394,7 +396,6 @@ C
 C           * Set PAT fields from initialized read-in PAK fields (getgg13)
 C           * and above.
 C
-            GTPAT  (I,M)=GTPAK(I)
             EMISPAT(I,M)=1.
             CSALPAT(I,M,1)=ALSWPAK(I)
             SALBPAT(I,M,1)=ALSWPAK(I)
@@ -626,7 +627,16 @@ C
       CALL PKZEROS2( CVSGPAK,IJPAK,ILEV)
       CALL PKZEROS2( ALMXPAK,IJPAK,ILEV)
       CALL PKZEROS2( ALMCPAK,IJPAK,ILEV)
-
+C
+C     * TKE.
+C
+      TKEMPAK=0.
+      XLMPAK=0.
+      SVARPAK=0.
+      XLMPAT=0.
+C
+C     * OTHERS.
+C  
       WSNOPAK=0.
       WTABPAK=0.
       ZPNDPAK=0.
@@ -644,8 +654,6 @@ C
       CALL PKZEROS2(OMETPAK,IJPAK,ILEV)
       CALL PKZEROS2(ZDETPAK,IJPAK,ILEV)
       CALL PKZEROS2(CLCVPAK,IJPAK,ILEV)
-      CALL PKZEROS2(SO4CPAK,IJPAK,ILEV)
-      CALL PKZEROS2(SO4CPAL,IJPAK,ILEV)     
       CALL PKZEROS2(QWF0PAL,IJPAK,ILEV)
       CALL PKZEROS2(QWFMPAL,IJPAK,ILEV)
 

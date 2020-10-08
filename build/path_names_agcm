@@ -126,6 +126,7 @@
 ../physics/atmosphere/mam_nonoro_gwd/hines_intgrl2.f
 ../physics/atmosphere/mam_nonoro_gwd/mkgwintr2.f
 ../physics/atmosphere/mam_nonoro_gwd/hines_sigma.f
+../physics/atmosphere/phys/tkelabt.f
 ../physics/atmosphere/phys/datcldop3.f
 ../physics/atmosphere/phys/intgtio2.f
 ../physics/atmosphere/phys/tgcal2.f
@@ -136,6 +137,7 @@
 ../physics/atmosphere/phys/rdswet.f
 ../physics/atmosphere/phys/prep_cld_gen2.f
 ../physics/atmosphere/phys/nlclmx8.f
+../physics/atmosphere/phys/nlclmxtke.f
 ../physics/atmosphere/phys/kf3.f
 ../physics/atmosphere/phys/rd3.f
 ../physics/atmosphere/phys/zcr.f
@@ -145,6 +147,7 @@
 ../physics/atmosphere/phys/cloud_props_3d.f
 ../physics/atmosphere/phys/spwcon11.f
 ../physics/atmosphere/phys/gwdfl10d.f
+../physics/atmosphere/phys/oxp2e.f
 ../physics/atmosphere/phys/ozon15.f
 ../physics/atmosphere/phys/rdsdry.f
 ../physics/atmosphere/phys/clouds18.f
@@ -181,6 +184,7 @@
 ../physics/atmosphere/phys/snow_albval.f
 ../physics/atmosphere/phys/cld_generator3.f
 ../physics/atmosphere/phys/vrtdf22.f
+../physics/atmosphere/phys/vrtdftke.f
 ../physics/atmosphere/phys/vrossr.f
 ../physics/atmosphere/phys/sdet4.f
 ../physics/atmosphere/phys/int_vert_strat_aerosol_eth.f
@@ -562,6 +566,7 @@
 ../spectral_canesm/modl/trigpak.f
 ../spectral_canesm/modl/hydlab.f
 ../spectral_canesm/modl/rlncon5.f
+../spectral_canesm/modl/oxilab.f
 ../spectral_canesm/modl/ozilab2.f
 ../spectral_canesm/modl/ingcm12.f
 ../spectral_canesm/modl/idatec.f

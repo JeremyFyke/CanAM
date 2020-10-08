@@ -12,6 +12,11 @@
 
       PROGRAM GCM18
 C
+C     * Mar 04/2020 - M.Lazare.   Initialization changes:
+C     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+C     *                           - Add back in Section 1-A which was removed, except called as
+C     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
+C     *                             "init12.cdk".
 C     * Mar 22/2019 - J. Cole     - Add site history file (controlled by cf_site).
 C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
 C     * Nov 29/2018 - S.Kharin.   - Save model files for each month in separate files.
@@ -542,6 +547,10 @@ C
       REAL LSB(ILEV),LHB(ILEV)
 #include "compak12.h"
 C
+C     * TEMPORARY ARRAYS REQUIRED FOR INITIALIZATION AT KOUNT=0 ONLY.
+C
+      REAL ALSWPAK(IP0J), ALLWPAK(IP0J)
+C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
 C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS
 C     * (TO HOLD TRANSFORMED TENDENCIES PER TASK PRIOR TO SUMMATION).
@@ -709,16 +718,16 @@ C
       REAL TMOM (ILEV,NTRAC), TMOMJ (ILEV,NTRAC,NTASK_P)
       REAL TSCAL(ILEV,NTRAC), TSCALJ(ILEV,NTRAC,NTASK_P)
 C
-C     * LEVEL INFORMATION FOR CLASS AND OZONE.
+C     * LEVEL INFORMATION FOR CLASS, OXIDANTS AND OZONE.
 C
-      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC)
+      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC), LX(LEVOX)
       INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
      1        LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
       INTEGER LSW(NBS), LLW(NBL)
       INTEGER LSWT(IM*NBS),LLWT(IM*NBL)
       INTEGER LF(LEVWF)
       INTEGER LAIR(LEVAIR)
-
+      INTEGER LTKET(IM*ILEV)
 C
 C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
 C
@@ -1009,6 +1018,23 @@ C
       COMMON /LVCOSP/ LLIDAR(LEV_COSP_MAX), LRADAR(LEV_COSP_MAX),
      +                LLIDARTEMP(TEMP_COSP_MAX)
 #endif
+c
+c     * common block to hold switches controlling bit-for-bit for development
+c     * testing against CMIP6. A value of unity means use code that should give
+c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+c     * Ultimately, this will be replaced by a namelist, and discarded once a new
+c     * development version is ready for prime-time.      
+c
+      integer :: ibfb, ibfb_froot, itke
+      common /ibfb0/ ibfb
+      common /ibfb1/ ibfb_froot
+c
+c     * common block to hold switch to control whether TKE is active (itke=1) or
+c     * not (itke=0).
+c      
+      common /ivrt / itke
+c      
+      data ibfb,ibfb_froot,itke /1,1,0/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large
@@ -1388,10 +1414,8 @@ C
       ILATX=ILAT
 C
 C     * SET ITRAC TO ONE, SINCE ALWAYS RUNNING WITH TRACERS.
-C     * SIMILARILY SET ISULF TO ONE , SINCE ALWAYS RUNNING WITH SULFUR CYCLE.
 C
       ITRAC = 1
-      ISULF = 1
 C
       CALL INGCM12 (NUSP,SG,SH,SEC2,KFINAL,AVGPS,LEVOZ,ILEV,LEVS,
      1              NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
@@ -2060,11 +2084,26 @@ C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
       CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
      1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
       CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
+      CALL TKELABT (LTKET,ILEV,IM)
 C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
-C     * WRITING RESTART FILE.
+C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID 
+C     * IN READING/WRITING RESTART FILE.
 C
       CALL OZILAB2(LO,LEVOZ,IOZTYP)
+C
+C     * NOW DO SAME FOR OXIDANTS.      
+C     * IF OXIDANTS ARE CMIP6 ONES ON MODEL THERMODYNAMIC LEVELS, SET LX=LH AND
+C     * SKIP ENSUING ROUTINE; OTHERWISE CALL IT TO SET LX TO INPUT DATA
+C     * SET PRESSURE LEVELS.
+C
+      write(6,*)'IOXTYP = ',IOXTYP
+      IF(IOXTYP.EQ.0) THEN
+         DO L=1,ILEV
+            LX(L)=LH(L)
+         ENDDO
+      ELSE   
+         CALL OXILAB(LX,LEVOX,IOXTYP)
+      ENDIF   
 C
 C     * DEFINE LOCHEM FOR RANDEL CHEMISTRY OZONE REGARDLESS OF
 C     * WHETHER IT IS BEING USED IN PHYSICS OR NOT (IE REGARDLESS
@@ -2212,6 +2251,15 @@ C
 #else
       ISAVDTS=0
 #endif
+c
+c     * abort if "ibfb" values not {0,1).
+c
+      if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or.
+     1    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
+        print *, '0ibfb_froot = ',ibfb_froot
+        print *, '0ibfb_tke   = ',ibfb_tke
+        call xit('GCM',-20)
+      endif   
 C
 C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
 C
@@ -2924,8 +2972,16 @@ C
      3              GC,LONSL,NLAT)
 #endif
 C----------------------------------------------------------------------
-C     * SECTION 1. INPUT FOR A RESTART OF THE MODEL.
-C     * READ DATA FROM FILE NUSP
+      IF (KSTART.LE.0)                                              THEN
+C
+C       * SECTION 1-A. INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
+C       *              GET GRID PHYSICS FROM NUGG AND
+C       *              SPECTRAL FIELDS FROM NUSP.
+#include "gcm18_init.h"
+      ELSE
+C
+C       * SECTION 1-B. INPUT FOR A RESTART OF THE MODEL.
+C       * READ DATA FROM FILE NUSP
 
 #if defined timers
       if (mynode == 0) then
@@ -2960,43 +3016,11 @@ c
       wc_legbp  =0.
 #endif
 
-#if defined (agcm_ctem)
-C
-C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
-C
-C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
-C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
-C
-C
-      MAXC=(LONSL+1)*NLAT
-      MONTH=IMDH/10000
-      IYMD = IYEAR*10000+IMDH/100
-C
-C     * READ CTEM AN FILE.
-C
-      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
-     1               MONTH,LON1,NLAT,IJPAK,GLL)
-C
-C     * READ CTEM RESTART.
-C
-      CALL RESTART_CTEM(+1, LUTS,
-     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
-C
-C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
-C
-      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
-C
-      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
-     1               MONTH,IYEAR,IDAY,
-     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
-     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
-#endif
       CALL RSTARTH(
      1       +1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,  LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
@@ -3022,7 +3046,9 @@ C     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
      1              FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
       IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
      1     CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-C
+
+      ENDIF    ! KSTART .LE. 0
+C---------------------------------------------------------------------
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3055,7 +3081,36 @@ C
        RMLCSPTL = 0.
        RMLCGPTL = 0.
       THICECPTL = 0.
-
+C
+C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
+C
+C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
+C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
+C
+C
+      MAXC=(LONSL+1)*NLAT
+      MONTH=IMDH/10000
+      IYMD = IYEAR*10000+IMDH/100
+C
+C     * READ CTEM AN FILE.
+C
+      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
+     1               MONTH,LON1,NLAT,IJPAK,GLL)
+C
+C     * READ CTEM RESTART.
+C
+      CALL RESTART_CTEM(+1, LUTS,
+     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
+C
+C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
+C
+      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
+C
+      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
+     1               MONTH,IYEAR,IDAY,
+     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
+     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
 #endif
 #ifdef use_cancpl
       !--- Define AGCM coordinates and grid cell area for use
@@ -4959,7 +5014,7 @@ C
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
 
      4     IL1,    IL2,     IL1Z, IL2Z, LEV,
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  IEXPLVOL, IVTAU,
      X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR,
      7   KOUNT,    GMT,     DAY,     DT,
@@ -5829,9 +5884,9 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
      1       -1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,  LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,

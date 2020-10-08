@@ -6,7 +6,7 @@
       SUBROUTINE SCPRP8(MC,HMNC,QC,XC,HMNF,QF,XF,ZF,TG,HMNG,QG,XG,
      1                  ZG,PG,DG,ILEV,ILEVM,ILG,ILGG,MSG,NTRAC,ADEF,
      2                  NTRACA,ISO2,ISO4,IHPO,INH3,IHNO3,IO3,ICO2,
-     3                  IDUA,IDUC,ISSA,ISSC,ISULF,ITRAC,LCL,LMAG,LTM,
+     3                  IDUA,IDUC,ISSA,ISSC,ITRAC,LCL,LMAG,LTM,
      4                  LNB,FCT,QSTC,PF,COND,AUTO,RU,RUA,ITRCCH,
      5                  RRL,GRAV,CPRES,EPS1,EPS2,A,B,
      6                  BUOY,TDRY,TFE,WC,TSTAR,
@@ -14,7 +14,7 @@
      8                  XCT,NEQP,ACHPA,XCTA,XGA,SC,RHOA,AMHVAL,
      9                  RGAS,RGASV,TVFA,GAMMA,DADZF,WRK,AFMAX,ITRPHS,
      A                  ISKIP,PHSROW,ISHALL,ISVCONV,ISVCHEM,
-     B                  SO4CROW,DCT,DZO,DTO,QLWC,SCDN,IPAM) 
+     B                  DCT,DZO,DTO,QLWC,SCDN,IPAM) 
 C-----------------------------------------------------------------------
 C     * FEB 10/2015 - M.LAZARE/    New routine for GCM18:
 C     *               K.VONSALZEN. - GCROW removed (wasn't being used).
@@ -113,8 +113,6 @@ C
 C
 C     * CHEMISTRY-RELATED FIELDS.
 C
-      REAL SO4CROW(ILG,ILEV) !<Variable description\f$[units]\f$
-
       REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::XGA !<Variable description\f$[units]\f$
       REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::XCTA !<Variable description\f$[units]\f$
       REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::RUA !<Variable description\f$[units]\f$
@@ -231,13 +229,11 @@ C
             SC(IL,L,N)=0.
             RU(IL,L,N)=0.
  30      CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 40 N=1,NTRACA
-            DO 40 L=MSG+1,ILEV
-            DO 40 IL=1,ILGG
-               RUA(IL,L,N)=0.
- 40         CONTINUE
-         END IF
+         DO 40 N=1,NTRACA
+         DO 40 L=MSG+1,ILEV
+         DO 40 IL=1,ILGG
+            RUA(IL,L,N)=0.
+ 40      CONTINUE
       END IF
 C
 C     * FRACTIONAL ENTRAINMENT RATE E=AMU*DBU/DZ FOR LATERAL 
@@ -650,42 +646,32 @@ C
 C     * PRELIMINARY CONCENTRATIONS FOR CALCULATION OF
 C     * DROPLET NUMBER CONCENTRATION IN AUTOCONVERSION.
 C
-      IF ( ISULF.EQ.1 ) THEN
-         DO 396 N=1,NTRAC 
-           IF ( ((N.EQ.ISO4).OR.(N.EQ.ISSA).OR.(N.EQ.ISSC))
-     1                                       .AND.ITRPHS(N).GT.0 ) THEN
-             DO 397 L=ILEVM,MSG+2,-1
-             DO 397 IL=1,ILGG
-                IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1               .AND. ISKIP(IL).EQ.0                     ) THEN
-                   ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                            *PD(IL,L+1)
-                   ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                            *PD(IL,L  )
-                   IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-                      APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
-                      APB=1.-DG(IL,L)
-                      XCT(IL,L,N)=APA*(XG(IL,L,N)+(XCT(IL,L+1,N)
-     1                                -XG(IL,L,N))*DG(IL,L))
-     2                                 /(APA+APB*RU(IL,L,N))
-                      XCT(IL,L,N)=MAX(XCT(IL,L,N),ZERO)
-                   ELSE
-                      DT=2.*DZ(IL,L)/(WC(IL,L+1)+WC(IL,L))
-                      XCT(IL,L,N)=XCT(IL,L+1,N)/(1.+DT*RU(IL,L,N))
-                   ENDIF
+      DO 396 N=1,NTRAC 
+        IF ( ((N.EQ.ISO4).OR.(N.EQ.ISSA).OR.(N.EQ.ISSC))
+     1                                    .AND.ITRPHS(N).GT.0 ) THEN
+          DO 397 L=ILEVM,MSG+2,-1
+          DO 397 IL=1,ILGG
+             IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
+     1            .AND. ISKIP(IL).EQ.0                     ) THEN
+                ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
+     1                         *PD(IL,L+1)
+                ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
+     1                         *PD(IL,L  )
+                IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
+                   APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
+                   APB=1.-DG(IL,L)
+                   XCT(IL,L,N)=APA*(XG(IL,L,N)+(XCT(IL,L+1,N)
+     1                             -XG(IL,L,N))*DG(IL,L))
+     2                              /(APA+APB*RU(IL,L,N))
+                   XCT(IL,L,N)=MAX(XCT(IL,L,N),ZERO)
+                ELSE
+                   DT=2.*DZ(IL,L)/(WC(IL,L+1)+WC(IL,L))
+                   XCT(IL,L,N)=XCT(IL,L+1,N)/(1.+DT*RU(IL,L,N))
                 ENDIF
- 397         CONTINUE
-           ENDIF
- 396     CONTINUE
-      ELSE
-         DO 398 L=ILEVM,MSG+2,-1
-         DO 398 IL=1,ILGG
-            IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1           .AND. ISKIP(IL).EQ.0                     ) THEN
-               XCT(IL,L,N)=SO4CROW(ISHALL(IL),L)
-            ENDIF
- 398     CONTINUE
-      ENDIF
+             ENDIF
+ 397      CONTINUE
+        ENDIF
+ 396  CONTINUE
 C
 C     * MASS SCALING FACTOR. ASSUME THAT ALL SULPHATE AEROSOL
 C     * IS IN THE FORM OF SO4.
@@ -693,7 +679,6 @@ C
       SO4MASS=96.058/32.064
       SSAMASS=22.990/58.443
       SSCMASS=22.990/58.443
-C
 C
       DO 400 L=ILEVM,MSG+2,-1
       DO 400 IL=1,ILGG

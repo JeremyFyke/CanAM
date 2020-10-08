@@ -246,9 +246,9 @@ C        * TKE FIELDS.
 C
          IF(ITKE.EQ.1) THEN
            DO L=1,ILEV
-             CALL PUTGGB3(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
+             CALL PUTGG(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                               NC4TO8(" XLM"),LH(L),GLL,WRKS)
-             CALL PUTGGB3(SVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+             CALL PUTGG(SVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                               NC4TO8("SVAR"),LH(L),GLL,WRKS)
            ENDDO
          ENDIF
@@ -321,7 +321,7 @@ C       * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED
         IF(ITKE.EQ.1) THEN
           K=KOUNT
           DO L=1,ILEV
-            CALL PUTGGB3(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                            NC4TO8("TKEM"),LH(L),GLL,WRKS)
           ENDDO
         ENDIF

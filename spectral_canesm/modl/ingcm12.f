@@ -141,11 +141,8 @@ C     *             36   36   72    1   18    9   18   72    0   72    0
 C     *              0    0 QHYB
 C     *    1200.0    0 ET15 QHYB 1979
 
-      READ(5,5005,END=901) KSTEPS,KFINAL,NEWRUN,LEVS1,INCD
-      READ(5,5010,END=902) ISSP,ISGG,ISRAD,ISEN,IEPR,ICSW,ICLW,ISBEG,
-     1                     JLATPR,ISTR,ISHF,ISST
-      READ(5,5015,END=903) IOCEAN,ICEMOD,ITRVAR
-      READ(5,5020,END=904) DELT,IFDIFF,ICOORD,MOIST,IYEAR
+      ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
+      read(iu,nml=GCM)
 
 C     * ENSURE THAT AN OCEAN MODEL IS BEING USED IF AN ICE MODEL
 C     * IS TO BE USED.

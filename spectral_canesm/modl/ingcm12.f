@@ -88,6 +88,10 @@ C==================================================================
 
       COMMON /ICOM/ IBUF(8), IDAT(IMX)
 C
+      NAMELIST /GCM/ KSTEPS, KFINAL, NEWRUN, LEVS1, INCD, ISCCP, ISGG,
+     1               ISRAD, ISEN, IEPR, ICSW, ICLW, ISBEG, JLATPR, ISTR,
+     2               ISHF, ISST, IOCEAN, ICEMOD, DELT, IFDIFF, ICOORD,
+     3               MOIST, IYEAR
       DATA MX/IMX/
       DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,366/
 C---------------------------------------------------------------------

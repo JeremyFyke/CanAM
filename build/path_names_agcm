@@ -492,7 +492,6 @@
 ../spectral_canesm/io/getspex.f
 ../spectral_canesm/lsmod/spec_fwd_xfer2.F
 ../spectral_canesm/lsmod/core15di.F
-../spectral_canesm/lsmod/mpi_getcpl2.F
 ../spectral_canesm/lsmod/pack10.h
 ../spectral_canesm/lsmod/com15pg.h
 ../spectral_canesm/lsmod/wrap_gather.F
@@ -507,7 +506,6 @@
 ../spectral_canesm/lsmod/trinfo10.F
 ../spectral_canesm/lsmod/restart_ctem.F
 ../spectral_canesm/lsmod/init_vtau_scenario.F
-../spectral_canesm/lsmod/mpi_putggb2.F
 ../spectral_canesm/lsmod/dyncal4d.F
 ../spectral_canesm/lsmod/init_em_co2_scenario.F
 ../spectral_canesm/lsmod/rstarth.F

@@ -88,7 +88,7 @@ C==================================================================
 
       COMMON /ICOM/ IBUF(8), IDAT(IMX)
 C
-      NAMELIST /GCM/ KSTEPS, KFINAL, NEWRUN, LEVS1, INCD, ISCCP, ISGG,
+      NAMELIST /INGCM/ KSTEPS, KFINAL, NEWRUN, LEVS1, INCD, ISCCP, ISGG,
      1               ISRAD, ISEN, IEPR, ICSW, ICLW, ISBEG, JLATPR, ISTR,
      2               ISHF, ISST, IOCEAN, ICEMOD, DELT, IFDIFF, ICOORD,
      3               MOIST, IYEAR
@@ -146,7 +146,7 @@ C     *              0    0 QHYB
 C     *    1200.0    0 ET15 QHYB 1979
 
       ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
-      read(iu,nml=GCM)
+      read(iu,nml=INGCM)
 
 C     * ENSURE THAT AN OCEAN MODEL IS BEING USED IF AN ICE MODEL
 C     * IS TO BE USED.

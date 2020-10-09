@@ -149,6 +149,7 @@ C     *              0    0 QHYB
 C     *    1200.0    0 ET15 QHYB 1979
 
       ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
+      rewind(5)
       read(5,nml=INGCM)
       ! Convert the ICOORDC, ITRVARC and MOISTC from the namelist to integers
       ICOORD = NC4TO8(ICOORDC)

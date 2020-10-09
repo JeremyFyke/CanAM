@@ -70,7 +70,10 @@ C==================================================================
 
       INTEGER NFDM(13)
       INTEGER*4 MYNODE
-
+      CHARACTER(LEN=4) ITRVARC
+      CHARACTER(LEN=4) ICOORDC
+      CHARACTER(LEN=4) MOISTC
+      
       COMMON /PROCES/ IDIV
       COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW,
      1                JLATPR
@@ -88,10 +91,10 @@ C==================================================================
 
       COMMON /ICOM/ IBUF(8), IDAT(IMX)
 C
-      NAMELIST /INGCM/ KSTEPS, KFINAL, NEWRUN, LEVS1, INCD, ISCCP, ISGG,
+      NAMELIST /INGCM/ KSTEPS, KFINAL, NEWRUN, LEVS1, INCD, ISSP, ISGG,
      1               ISRAD, ISEN, IEPR, ICSW, ICLW, ISBEG, JLATPR, ISTR,
-     2               ISHF, ISST, IOCEAN, ICEMOD, DELT, IFDIFF, ICOORD,
-     3               MOIST, IYEAR
+     2               ISHF, ISST, IOCEAN, ICEMOD, ITRVARC, DELT, IFDIFF,
+     3               ICOORDC, MOISTC, IYEAR
       DATA MX/IMX/
       DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,366/
 C---------------------------------------------------------------------
@@ -129,12 +132,12 @@ C     *           AND DYNAMICS (IF JLATPR=0 NO PRINTOUT IS DONE).
 
 C     * IOCEAN  = 0 WHEN NOT RUNNING WITH INTERACTIVE OCEAN.
 C     * ICEMOD  = 0 WHEN NOT RUNNING WITH INTERACTIVE SEA-ICE MODEL.
-C     * ITRVAR  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
+C     * ITRVARC  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
 
 C     * DELT    = MODEL TIMESTEP IN SECONDS.
 C     * IFDIFF  = 1 FOR FORWARD STEP, 0 FOR LEAPFROG STEP.
-C     * ICOORD  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
-C     * MOIST   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
+C     * ICOORDC  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
+C     * MOISTC   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
 C     *           'SL3D','SLQB).
 C     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
 
@@ -146,8 +149,12 @@ C     *              0    0 QHYB
 C     *    1200.0    0 ET15 QHYB 1979
 
       ! Read in the "GCM" namelist from modl.dat to set values needed by CanAM.
-      read(iu,nml=INGCM)
-
+      read(5,nml=INGCM)
+      ! Convert the ICOORDC, ITRVARC and MOISTC from the namelist to integers
+      ICOORD = NC4TO8(ICOORDC)
+      ITRVAR = NC4TO8(ITRVARC)
+      MOIST  = NC4TO8(MOISTC)
+      
 C     * ENSURE THAT AN OCEAN MODEL IS BEING USED IF AN ICE MODEL
 C     * IS TO BE USED.
 

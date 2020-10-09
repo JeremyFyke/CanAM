@@ -506,7 +506,6 @@
 ../spectral_canesm/lsmod/trinfo10.F
 ../spectral_canesm/lsmod/restart_ctem.F
 ../spectral_canesm/lsmod/init_vtau_scenario.F
-../spectral_canesm/lsmod/mpi_putggb2.F
 ../spectral_canesm/lsmod/dyncal4d.F
 ../spectral_canesm/lsmod/init_em_co2_scenario.F
 ../spectral_canesm/lsmod/rstarth.F

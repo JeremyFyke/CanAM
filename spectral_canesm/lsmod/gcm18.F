@@ -12,6 +12,11 @@
 
       PROGRAM GCM18
 C
+C     * Mar 04/2020 - M.Lazare.   Initialization changes:
+C     *                           - Add back in ALSPAK,ALLWPAK as internal fields only (not COMPAK12).
+C     *                           - Add back in Section 1-A which was removed, except called as
+C     *                             common deck "GCM18_init.cdk", which in turns calls usual common deck
+C     *                             "init12.cdk".
 C     * Mar 22/2019 - J. Cole     - Add site history file (controlled by cf_site).
 C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
 C     * Nov 29/2018 - S.Kharin.   - Save model files for each month in separate files.
@@ -35,7 +40,7 @@ C     *                               define elsewhere.
 C     *                             - Revert back to using GTPAL for SST passed from coupler
 C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
 C     *                               get bit-for-bit.
-C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEM's AN
+C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEMs AN
 C     *                             file.
 C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
 C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
@@ -471,8 +476,11 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #ifdef cf_sites
       USE CF_SITES_DEFS
 #endif
+      use agcm_checksum, only : init_agcm_checksum
+      use agcm_checksum, only : checksum_dynamic_state
       USE TRACER_CORR_DEFS
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
+      integer chksum_file_unit
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 #ifndef use_cancpl
@@ -538,6 +546,10 @@ C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
 C
       REAL LSB(ILEV),LHB(ILEV)
 #include "compak12.h"
+C
+C     * TEMPORARY ARRAYS REQUIRED FOR INITIALIZATION AT KOUNT=0 ONLY.
+C
+      REAL ALSWPAK(IP0J), ALLWPAK(IP0J)
 C
 C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
 C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS
@@ -706,16 +718,16 @@ C
       REAL TMOM (ILEV,NTRAC), TMOMJ (ILEV,NTRAC,NTASK_P)
       REAL TSCAL(ILEV,NTRAC), TSCALJ(ILEV,NTRAC,NTASK_P)
 C
-C     * LEVEL INFORMATION FOR CLASS AND OZONE.
+C     * LEVEL INFORMATION FOR CLASS, OXIDANTS AND OZONE.
 C
-      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC)
+      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC), LX(LEVOX)
       INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
      1        LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
       INTEGER LSW(NBS), LLW(NBL)
       INTEGER LSWT(IM*NBS),LLWT(IM*NBL)
       INTEGER LF(LEVWF)
       INTEGER LAIR(LEVAIR)
-
+      INTEGER LTKET(IM*ILEV)
 C
 C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
 C
@@ -1006,6 +1018,23 @@ C
       COMMON /LVCOSP/ LLIDAR(LEV_COSP_MAX), LRADAR(LEV_COSP_MAX),
      +                LLIDARTEMP(TEMP_COSP_MAX)
 #endif
+c
+c     * common block to hold switches controlling bit-for-bit for development
+c     * testing against CMIP6. A value of unity means use code that should give
+c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+c     * Ultimately, this will be replaced by a namelist, and discarded once a new
+c     * development version is ready for prime-time.      
+c
+      integer :: ibfb, ibfb_froot, itke
+      common /ibfb0/ ibfb
+      common /ibfb1/ ibfb_froot
+c
+c     * common block to hold switch to control whether TKE is active (itke=1) or
+c     * not (itke=0).
+c      
+      common /ivrt / itke
+c      
+      data ibfb,ibfb_froot,itke /1,1,0/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large
@@ -1253,6 +1282,7 @@ C
       CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
       CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
 
+      call init_agcm_checksum(AGCM_COMMWRLD, atmos, mynode)
 #endif
 C
 C     * The following will always allocate at least 1 entry in TOTXFER
@@ -1341,6 +1371,14 @@ C
 C
 C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
 C
+      inquire(file='PHYS_PARM',exist=ok)
+      PHYS_PARM_IU=newunit(0)
+      write(6,*) 'GCM18 PHYS_PARM_IU: ', PHYS_PARM_IU
+      if (ok) then
+          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', 
+     1         action='READ')
+      endif
+       
       CALL INIT_TRACER_CORR(MYNODE)
 
 C---------------------------------------------------------------------
@@ -1376,10 +1414,8 @@ C
       ILATX=ILAT
 C
 C     * SET ITRAC TO ONE, SINCE ALWAYS RUNNING WITH TRACERS.
-C     * SIMILARILY SET ISULF TO ONE , SINCE ALWAYS RUNNING WITH SULFUR CYCLE.
 C
       ITRAC = 1
-      ISULF = 1
 C
       CALL INGCM12 (NUSP,SG,SH,SEC2,KFINAL,AVGPS,LEVOZ,ILEV,LEVS,
      1              NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
@@ -2048,11 +2084,26 @@ C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
       CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
      1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
       CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
+      CALL TKELABT (LTKET,ILEV,IM)
 C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
-C     * WRITING RESTART FILE.
+C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID 
+C     * IN READING/WRITING RESTART FILE.
 C
       CALL OZILAB2(LO,LEVOZ,IOZTYP)
+C
+C     * NOW DO SAME FOR OXIDANTS.      
+C     * IF OXIDANTS ARE CMIP6 ONES ON MODEL THERMODYNAMIC LEVELS, SET LX=LH AND
+C     * SKIP ENSUING ROUTINE; OTHERWISE CALL IT TO SET LX TO INPUT DATA
+C     * SET PRESSURE LEVELS.
+C
+      write(6,*)'IOXTYP = ',IOXTYP
+      IF(IOXTYP.EQ.0) THEN
+         DO L=1,ILEV
+            LX(L)=LH(L)
+         ENDDO
+      ELSE   
+         CALL OXILAB(LX,LEVOX,IOXTYP)
+      ENDIF   
 C
 C     * DEFINE LOCHEM FOR RANDEL CHEMISTRY OZONE REGARDLESS OF
 C     * WHETHER IT IS BEING USED IN PHYSICS OR NOT (IE REGARDLESS
@@ -2200,6 +2251,15 @@ C
 #else
       ISAVDTS=0
 #endif
+c
+c     * abort if "ibfb" values not {0,1).
+c
+      if( (ibfb_froot.lt.0 .or. ibfb_froot.gt.1) .or.
+     1    (ibfb_tke  .lt.0 .or. ibfb_tke  .gt.1) )      then
+        print *, '0ibfb_froot = ',ibfb_froot
+        print *, '0ibfb_tke   = ',ibfb_tke
+        call xit('GCM',-20)
+      endif   
 C
 C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
 C
@@ -2912,8 +2972,16 @@ C
      3              GC,LONSL,NLAT)
 #endif
 C----------------------------------------------------------------------
-C     * SECTION 1. INPUT FOR A RESTART OF THE MODEL.
-C     * READ DATA FROM FILE NUSP
+      IF (KSTART.LE.0)                                              THEN
+C
+C       * SECTION 1-A. INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
+C       *              GET GRID PHYSICS FROM NUGG AND
+C       *              SPECTRAL FIELDS FROM NUSP.
+#include "gcm18_init.h"
+      ELSE
+C
+C       * SECTION 1-B. INPUT FOR A RESTART OF THE MODEL.
+C       * READ DATA FROM FILE NUSP
 
 #if defined timers
       if (mynode == 0) then
@@ -2948,43 +3016,11 @@ c
       wc_legbp  =0.
 #endif
 
-#if defined (agcm_ctem)
-C
-C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
-C
-C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
-C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
-C
-C
-      MAXC=(LONSL+1)*NLAT
-      MONTH=IMDH/10000
-      IYMD = IYEAR*10000+IMDH/100
-C
-C     * READ CTEM AN FILE.
-C
-      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
-     1               MONTH,LON1,NLAT,IJPAK,GLL)
-C
-C     * READ CTEM RESTART.
-C
-      CALL RESTART_CTEM(+1, LUTS,
-     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
-C
-C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
-C
-      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
-C
-      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
-     1               MONTH,IYEAR,IDAY,
-     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
-     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
-#endif
       CALL RSTARTH(
      1       +1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,  LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
@@ -3010,7 +3046,9 @@ C     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
      1              FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
       IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
      1     CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-C
+
+      ENDIF    ! KSTART .LE. 0
+C---------------------------------------------------------------------
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3043,25 +3081,56 @@ C
        RMLCSPTL = 0.
        RMLCGPTL = 0.
       THICECPTL = 0.
-
+C
+C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
+C
+C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
+C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
+C
+C
+      MAXC=(LONSL+1)*NLAT
+      MONTH=IMDH/10000
+      IYMD = IYEAR*10000+IMDH/100
+C
+C     * READ CTEM AN FILE.
+C
+      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
+     1               MONTH,LON1,NLAT,IJPAK,GLL)
+C
+C     * READ CTEM RESTART.
+C
+      CALL RESTART_CTEM(+1, LUTS,
+     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
+     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
+C
+C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
+C
+      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
+C
+      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
+     1               MONTH,IYEAR,IDAY,
+     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
+     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
 #endif
 #ifdef use_cancpl
       !--- Define AGCM coordinates and grid cell area for use
       !--- in the coupler
       call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
-     1                        lonsl,nlat,real(pii,kind=8),earth_radius)
+     1     int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8),
+     2     earth_radius)
 
       !--- Coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
 #if defined use_canam_32bit
       rflndpak8=rflndpak
       call coupler_atm_init(
-     1     int(lonsl,kind=8),int(nlat,kind=8),int(ilat,kind=8),
-     2     int(ijpak,kind=8),int(kstart,kind=8),int(ksteps,kind=8),
-     3     int(kount,kind=8),int(kfinal,kind=8),real(delt,kind=8),
+     1     int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4),
+     2     int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4),
+     3     int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8),
      4     rflndpak8,earth_radius,
      5     lon_coord,lat_coord,gauss_wgt,cell_area,
-     6     with_biogeochem,with_agcm_river_routing)
+     6     logical(with_biogeochem,kind=4),
+     7     logical(with_agcm_river_routing,kind=4))
 #else
       call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
      1     kount,kfinal,delt,rflndpak,earth_radius,
@@ -3111,7 +3180,7 @@ C
       IF(LNDCVRMOD.EQ.12345)THEN
         LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
       ENDIF
- 
+
       IF (IDD*100+IHH.EQ.100)THEN
 C
 C     * OPEN NEW FILES AT THE BEGINNING OF EACH MONTH
@@ -4713,9 +4782,9 @@ c     apply TG1 tendency
 
 c     save TTG1 nudging tendencies (6-hourly instanteneous values)
         if(LSGG) then
-          CALL PUTGGB3(OBS_TG1,LONSL+1,ILAT,KHEM,NUPR,
+          CALL PUTGG(OBS_TG1,LONSL+1,ILAT,KHEM,NUPR,
      1         KOUNT,NUPR,NC4TO8("OTG1"),LG(1),GLL,WRKS)
-          CALL PUTGGB3(TND_TG1,LONSL+1,ILAT,KHEM,NUPR,
+          CALL PUTGG(TND_TG1,LONSL+1,ILAT,KHEM,NUPR,
      1         KOUNT,NUPR,NC4TO8("TTG1"),LG(1),GLL,WRKS)
         endif
       endif ! relax_tg1 || relax_tg1_bc
@@ -4819,9 +4888,9 @@ C     1         i,wglpak(i,1),wgfpak(i,1)
 
 c     save TWG1 nudging tendencies (6-hourly instanteneous values)
         if(LSGG) then
-          CALL PUTGGB3(OBS_WG1,LONSL+1,ILAT,KHEM,NUPR,
+          CALL PUTGG(OBS_WG1,LONSL+1,ILAT,KHEM,NUPR,
      1         KOUNT,NUPR,NC4TO8("OWG1"),LG(1),GLL,WRKS)
-          CALL PUTGGB3(TND_WG1,LONSL+1,ILAT,KHEM,NUPR,
+          CALL PUTGG(TND_WG1,LONSL+1,ILAT,KHEM,NUPR,
      1         KOUNT,NUPR,NC4TO8("TWG1"),LG(1),GLL,WRKS)
         endif
       endif ! relax_wg1 || relax_wg1_bc
@@ -4945,7 +5014,7 @@ C
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
 
      4     IL1,    IL2,     IL1Z, IL2Z, LEV,
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  IEXPLVOL, IVTAU,
      X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR,
      7   KOUNT,    GMT,     DAY,     DT,
@@ -5354,17 +5423,17 @@ C
       IF(KOUNT.EQ.KSTART)                                        THEN
           K=0
           DO L=1,IGND
-              CALL PUTGGB3( DZGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
+              CALL PUTGG( DZGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                                NC4TO8(" DZG"),LG(L),GLL,WRKS)
           ENDDO
 C
           DO L=1,IGND
-              CALL PUTGGB3(PORGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
+              CALL PUTGG(PORGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                                NC4TO8("PORG"),LG(L),GLL,WRKS)
           ENDDO
 C
           DO L=1,IGND
-              CALL PUTGGB3(FCAPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
+              CALL PUTGG(FCAPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                                NC4TO8("FCAP"),LG(L),GLL,WRKS)
           ENDDO
       ENDIF
@@ -5561,65 +5630,65 @@ C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
 C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
 C
       K=KOUNT
-      CALL PUTGGB3( BWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG( BWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" BWG"),1,GLL,WRKS)
-      CALL PUTGGB3( UFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG( UFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OUFS"),1,GLL,WRKS)
-      CALL PUTGGB3( VFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG( VFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OVFS"),1,GLL,WRKS)
-      CALL PUTGGB3(UFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(UFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("UFSI"),1,GLL,WRKS)
-      CALL PUTGGB3(VFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(VFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("VFSI"),1,GLL,WRKS)
-      CALL PUTGGB3(UFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(UFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("UFSO"),1,GLL,WRKS)
-      CALL PUTGGB3(VFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(VFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("VFSO"),1,GLL,WRKS)
-      CALL PUTGGB3(BEGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(BEGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BEGI"),1,GLL,WRKS)
-      CALL PUTGGB3(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BEGO"),1,GLL,WRKS)
-      CALL PUTGGB3(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BWGI"),1,GLL,WRKS)
-      CALL PUTGGB3(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("BWGO"),1,GLL,WRKS)
-      CALL PUTGGB3(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8(" RFL"),1,GLL,WRKS)
-      CALL PUTGGB3(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("RFOL"),1,GLL,WRKS)
-      CALL PUTGGB3(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("FSGI"),1,GLL,WRKS)
-      CALL PUTGGB3(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("FSGO"),1,GLL,WRKS)
-      CALL PUTGGB3(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OFSG"),1,GLL,WRKS)
-      CALL PUTGGB3(HSEAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(HSEAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("HSEA"),1,GLL,WRKS)
-      CALL PUTGGB3(RAINSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(RAINSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("ORAI"),1,GLL,WRKS)
-      CALL PUTGGB3(SNOWSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(SNOWSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("OSNO"),1,GLL,WRKS)
-      CALL PUTGGB3(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("PSLL"),1,GLL,WRKS)
-      CALL PUTGGB3(SWAPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(SWAPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("SWAL"),1,GLL,WRKS)
-      CALL PUTGGB3(SLIMPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(SLIMPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("SLIM"),1,GLL,WRKS)
-      CALL PUTGGB3(SLIMPLW ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(SLIMPLW ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("SPLW"),1,GLL,WRKS)
-      CALL PUTGGB3(SLIMPLH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(SLIMPLH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("SPLH"),1,GLL,WRKS)
-      CALL PUTGGB3(SLIMPSH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+      CALL PUTGG(SLIMPSH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1             NC4TO8("SPSH"),1,GLL,WRKS)
       DO M=1,IM
-        CALL PUTGGB3(GTPAX(1,M) ,LON1,ILAT,KHEM,NPGG,K,NUPR,
+        CALL PUTGG(GTPAX(1,M) ,LON1,ILAT,KHEM,NPGG,K,NUPR,
      1               NC4TO8(" GTX"),LSWT(M),GLL,WRKS)
       ENDDO
       !--- Done in coupler_out --- GTPAX=0.
 C
       DO N=1,NTRAC
          CALL NAME2(NAM,'XL',N)
-         CALL PUTGGB3(XSRFPAL(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+         CALL PUTGG(XSRFPAL(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                NAM,1,GLL,WRKS)
       ENDDO
 C
@@ -5666,24 +5735,24 @@ c     add all components to begpal just before pass to ocean
 
 c     output every coupling
 c     save the reference target
-        CALL PUTGGB3(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
-        CALL PUTGGB3(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
-        CALL PUTGGB3(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
 c     save the nudging increments every time they are calculated
-        CALL PUTGGB3(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
-        CALL PUTGGB3(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
+        CALL PUTGG(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
      1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
 
 c     reset tnd_tbeg to zero
@@ -5815,9 +5884,9 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
 
       CALL RSTARTH(
      1       -1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,  LX,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT,  LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
@@ -5830,6 +5899,11 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
      E      GLL,LSRTOTAL,
      F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
      G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
+
+      open(newunit=chksum_file_unit, file='agcm.final.state')
+      call checksum_dynamic_state(P, C, T, ES, PS,
+     1                            out_unit = chksum_file_unit)
+      close(chksum_file_unit)
 
 #if defined timers
       if (mynode == 0) then
@@ -5913,7 +5987,7 @@ C
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

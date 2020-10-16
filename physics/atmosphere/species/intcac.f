@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !       
       SUBROUTINE INTCAC(EOSTROW,EOSTROL,
-     1                  IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY,ISULF)
+     1                  IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY)
 C
 C     * KNUT VON SALZEN - FEB 07,2009. NEW ROUTINE FOR GCM15H TO DO 
 C     *                                INTERPOLATION OF EOST 

@@ -422,6 +422,7 @@ C
       GTPAT (IOFF+IL1:IOFF+IL2,:) = GTROT (IL1:IL2,:)
       GTPAX (IOFF+IL1:IOFF+IL2,:) = GTROX (IL1:IL2,:)
       EMISPAT(IOFF+IL1:IOFF+IL2,:) = EMISROT(IL1:IL2,:)
+      XLMPAT(IOFF+IL1:IOFF+IL2,:,:)=XLMROT(IL1:IL2,:,:)
 C
       DO L = 1, NBS
          DO I = IL1, IL2
@@ -711,6 +712,16 @@ C
         ALGWNPAT(IOFF+IL1:IOFF+IL2,:) =ALGWNROT(IL1:IL2,:)
         IGDRPAT(IOFF+IL1:IOFF+IL2,:)  =IGDRROT(IL1:IL2,:)
       ENDIF
+C
+C     * TKE fields.
+C
+      DO L=1,ILEV
+      DO I=IL1,IL2
+        TKEMPAK (IOFF+I,L) = TKEMROW (I,L)
+        XLMPAK  (IOFF+I,L) = XLMROW  (I,L)
+        SVARPAK (IOFF+I,L) = SVARROW (I,L)
+      ENDDO
+      ENDDO
 #if defined (agcm_ctem)
 
       RMATCPAT  (IOFF+IL1:IOFF+IL2,:,:,:) = RMATCROT  (IL1:IL2,:,:,:)
@@ -1094,7 +1105,7 @@ C
         ENDDO
       ENDDO
 C
-      DO L=1,ILEV
+      DO L=1,LEVOX
         DO I=IL1,IL2
           H2O2PAK(IOFF+I,L) = H2O2ROW(I,L)
           H2O2PAL(IOFF+I,L) = H2O2ROL(I,L)
@@ -1110,8 +1121,11 @@ C
           O3PAL  (IOFF+I,L) = O3ROL  (I,L)
           OHPAK  (IOFF+I,L) = OHROW  (I,L)
           OHPAL  (IOFF+I,L) = OHROL  (I,L)
-          SO4CPAK(IOFF+I,L) = SO4CROW(I,L)
-          SO4CPAL(IOFF+I,L) = SO4CROL(I,L)
+        ENDDO
+      ENDDO
+C
+      DO L=1,ILEV
+        DO I=IL1,IL2
           TBNDPAK(IOFF+I,L) = TBNDROW(I,L)
           TBNDPAL(IOFF+I,L) = TBNDROL(I,L)
           EA55PAK(IOFF+I,L) = EA55ROW(I,L)

@@ -96,25 +96,25 @@ C
       IF(KOUNT.EQ.KSTART)                                        THEN
           K=0
           REWIND NUINV
-          CALL PUTGGB3(DPTHPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(DPTHPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("DPTH"),1,GLL,WRKS)
-          CALL PUTGGB3(FLKRPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(FLKRPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("FLKR"),1,GLL,WRKS)
-          CALL PUTGGB3(FLKUPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(FLKUPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("FLKU"),1,GLL,WRKS)
-          CALL PUTGGB3(BLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(BLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("BLAK"),1,GLL,WRKS)
-          CALL PUTGGB3(HLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(HLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("HLAK"),1,GLL,WRKS)
-          CALL PUTGGB3(LLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(LLAKPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("LLAK"),1,GLL,WRKS)
 #if defined (cslm)
-          CALL PUTGGB3(NLKLPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(NLKLPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("NLAK"),1,GLL,WRKS)
 #endif
-          CALL PUTGGB3(FLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(FLNDPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("FLND"),1,GLL,WRKS)
-          CALL PUTGGB3(GICNPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
+          CALL PUTGG(GICNPAK,LON1,ILAT,KHEM,NPGG,K,NUINV,
      1                 NC4TO8("GICN"),1,GLL,WRKS)
       ENDIF
 C
@@ -128,58 +128,56 @@ C
 C
 C     * SAVE TRACER FIELDS EVERY ISTR TIMESTEPS.
 C
-      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB")) THEN
-        IF(NTRACA.GT.0) THEN
+      IF(NTRACA.GT.0) THEN
 #if defined carbon
 #if defined specified_co2
 C
-C         * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
-C         * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
-C         * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
-C         * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
-C         * WITHOUT THE INVERSE CALCULATION.
+C       * IF RUNNING INVERSE EXPERIMENT FOR CARBON CYCLE, WE WANT TO STORE
+C       * THE MMR VALUE OF CO2 INTO THE (0,0) COEFFICIENT OF THE TRACER
+C       * ARRAY (FOR THE CARBON PORTION) AND ZERO OUT THE OTHER COEFFICIENTS.
+C       * THIS WILL ENABLE ALL ASSOCIATED DIAGNOSTICS TO WORK THE SAME WITH/
+C       * WITHOUT THE INVERSE CALCULATION.
 C
-          DO NA=1,NTRSPEC
-            N=INDXA(NA)
-            IF(N.EQ.ICO2)                                           THEN
-              IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-     1           (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
-                REAL_ZERO = SQRT(2.)*RMCO2
-                REAL_REST = 0.
-              ELSE
-                PINV  = 1./XPOW(N)
-                XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
-                REAL_ZERO = SQRT(2.)*XXREF
-                REAL_REST = XMIN(N)
-              ENDIF
-              DO L=1,ILEV
-                DO I=1,LA
-                  MNK = (L-1)*LA+I
-                  TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
-                ENDDO
-                IF(MYNODE.EQ.0)                                    THEN
-                  MNK = (L-1)*LA+1
-                  TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
-                ENDIF
-              ENDDO
+        DO NA=1,NTRSPEC
+          N=INDXA(NA)
+          IF(N.EQ.ICO2)                                           THEN
+            IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
+     1         (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) ) THEN
+              REAL_ZERO = SQRT(2.)*RMCO2
+              REAL_REST = 0.
+            ELSE
+              PINV  = 1./XPOW(N)
+              XXREF = XREF(N)/((1.+XPOW(N)*LOG(XREF(N)/RMCO2))**PINV)
+              REAL_ZERO = SQRT(2.)*XXREF
+              REAL_REST = XMIN(N)
             ENDIF
-          ENDDO
+            DO L=1,ILEV
+              DO I=1,LA
+                MNK = (L-1)*LA+I
+                TRAC(MNK,NA) = CMPLX(REAL_REST,0.)
+              ENDDO
+              IF(MYNODE.EQ.0)                                    THEN
+                MNK = (L-1)*LA+1
+                TRAC(MNK,NA) = CMPLX(REAL_ZERO,0.)
+              ENDIF
+            ENDDO
+          ENDIF
+        ENDDO
 #endif
 #endif
-          CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
-     1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
-     2                  ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
-        ENDIF
+        CALL PUTRAC4X(NUPR,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
+     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL, 
+     2                ITRSPEC,NTRSPEC,NTRAC,ITRNAM,INDXA)
+      ENDIF
 C
-C       * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
-C       * VIA UPDATES IF THIS IS NOT DESIRED.
+C     * GENERALLY, WE NOW SAVE NON-ADVECTED FIELDS. CHANGE ISAVNA
+C     * VIA UPDATES IF THIS IS NOT DESIRED.
 C
-        ISAVNA=1
-        IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
-           CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
-     1                   LH,KOUNT,LSTR,KHEM,NTRAC,
-     2                   ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
-        ENDIF
+      ISAVNA=1
+      IF(NTRACN.GT.0 .AND. ISAVNA.NE.0) THEN
+         CALL PUTNATR3(NUPR,TRACNA(1,INP),LON1,ILAT,IP0J,ILEV,
+     1                 LH,KOUNT,LSTR,KHEM,NTRAC,
+     2                 ITRNAM,ITRLVS,ITRLVF,INDXNA,NTRACN,GLL,WRKS)
       ENDIF
 C
       IF (LS3HR) THEN
@@ -207,54 +205,65 @@ C
          K=KOUNT
 #if defined explvol
 C
-         CALL PUTGGB3(VTAUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VTAU")
+         CALL PUTGG(VTAUPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("VTAU")
      1                       ,1,GLL,WRKS)
-         CALL PUTGGB3(TROPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TROP")
+         CALL PUTGG(TROPPAK,LON1,ILAT,KHEM,NPGG,K,NUPR,NC4TO8("TROP")
      1                       ,1,GLL,WRKS)
 #endif
 C
          DO L=1,ILEV
-            CALL PUTGGB3( CLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( CLDPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" CLD"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(TACNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(TACNPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("TACN"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(  RHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(  RHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("  RH"),LH(L),GLL,WRKS)
-            CALL PUTGGB3( CLWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( CLWPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" CLW"),LH(L),GLL,WRKS)
-            CALL PUTGGB3( CICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( CICPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" CIC"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(CVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(CVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("CVAR"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(ALMXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(ALMXPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("ALMX"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(ALMCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(ALMCPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("ALMC"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(OMETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(OMETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("OMET"),LH(L),GLL,WRKS)
-            CALL PUTGGB3( HRLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( HRLPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" HRL"),LH(L),GLL,WRKS)
-            CALL PUTGGB3( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( HRSPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" HRS"),LH(L),GLL,WRKS) 
 #if defined qconsav
-            CALL PUTGGB3(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(QWF0PAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("QWF0"),LH(L),GLL,WRKS)
-            CALL PUTGGB3(QWFMPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(QWFMPAL(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("QWFM"),LH(L),GLL,WRKS)
 #endif
          ENDDO
+C
+C        * TKE FIELDS.
+C
+         IF(ITKE.EQ.1) THEN
+           DO L=1,ILEV
+             CALL PUTGG(XLMPAK(1,L), LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                               NC4TO8(" XLM"),LH(L),GLL,WRKS)
+             CALL PUTGG(SVARPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                               NC4TO8("SVAR"),LH(L),GLL,WRKS)
+           ENDDO
+         ENDIF
 C
 #if defined xconsav
          DO N=1,NTRAC
             CALL NAME2(NAM,'W0',N)
             DO L=1,ILEV
-               CALL PUTGGB3(XWF0PAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+               CALL PUTGG(XWF0PAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                     NAM,LH(L),GLL,WRKS)
             ENDDO
 C
             CALL NAME2(NAM,'WM',N)
             DO L=1,ILEV
-               CALL PUTGGB3(XWFMPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+               CALL PUTGG(XWFMPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                     NAM,LH(L),GLL,WRKS)
             ENDDO
          ENDDO 
@@ -262,15 +271,15 @@ C
 #if defined xtraconv
 
 C        DO L=1,ILEV
-C           CALL PUTGGB3(ZDETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C           CALL PUTGG(ZDETPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
 C    1                                NC4TO8(" DET"),LH(L),GLL,WRKS)
-C           CALL PUTGGB3(CLCVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C           CALL PUTGG(CLCVPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
 C    1                                NC4TO8(" CCV"),LH(L),GLL,WRKS)
 C        ENDDO
 C        DO N=1,NTRAC
 C           CALL NAME2(NAM,'SF',N)
 C           DO L=1,ILEV
-C              CALL PUTGGB3(SFRCPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
+C              CALL PUTGG(SFRCPAL(1,L,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
 C    1                                     NAM,LH(L),GLL,WRKS)
 C           ENDDO
 C        ENDDO
@@ -279,31 +288,43 @@ C        ENDDO
 
          DO L=1,ILEV
 
-            CALL PUTGGB3(  OHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(  OHPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("  OH"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3(H2O2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(H2O2PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("H2O2"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3(  O3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(  O3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("  O3"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3( NO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( NO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" NO3"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3(HNO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(HNO3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("HNO3"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3( NH3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( NH3PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" NH3"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3( NH4PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG( NH4PAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8(" NH4"),LH(L),GLL,WRKS)
 
-            CALL PUTGGB3(SO4CPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+            CALL PUTGG(SO4CPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
      1                                NC4TO8("SO4C"),LH(L),GLL,WRKS)
          ENDDO
 #endif
+      ENDIF
+C
+      IF (LSHF)                                             THEN
+C
+C       * SAVE HIGH-FREQUENCY FIELDS ON FILE NUPR EVERY ISGG STEPS, IF REQUESTED.                                                                                          C            
+        IF(ITKE.EQ.1) THEN
+          K=KOUNT
+          DO L=1,ILEV
+            CALL PUTGG(TKEMPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUPR,
+     1                            NC4TO8("TKEM"),LH(L),GLL,WRKS)
+          ENDDO
+        ENDIF
       ENDIF
 !> \file
 !> This is an example of adding text at the end of the routine.

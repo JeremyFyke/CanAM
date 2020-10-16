@@ -10,7 +10,7 @@
      4                    WDLS,SLO3ROW,SLHPROW,PHLROW,ISVCHEM,
      5                    WDL4,WDL6,DEPB,DOX4ROW,DOXDROW,NOXDROW, 
      6                    ZCLF,ZMRATEP,ZFSNOW,ZFRAIN,ZMLWC,ZFEVAP,
-     7                    CLRFR,CLRFS,ZFSUBL,ITRAC,ITRPHS,ITRWET,ISULF,
+     7                    CLRFR,CLRFS,ZFSUBL,ITRAC,ITRPHS,ITRWET,
      8                    ISO2,IDMS,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
      9                    IBCO,IBCY,IOCO,IOCY,KOUNT,ZTMST,NLATJ,
      A                    SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV)
@@ -363,7 +363,7 @@ C
      6                   ZCLF,   KCALC,      TH,     QV,     SHJ,
      7                 PRESSG,     THG,    RGAS,   EPS1,   DQLDT,   
      8                  ZTMST,  ZXTP1C,  ZSO4, ZA21, ZA22, ZZA,
-     9                  ITRPHS, ISULF, ILWCP,   ICHEM, 
+     9                  ITRPHS,  ILWCP,   ICHEM, 
      A                SLO3ROW, SLHPROW,  PHLROW, SAVERAD,
      B                    LEV, ISVCHEM,    GRAV,    DSHJ,
      C                   WRK1,    WRK2,    WRK3, ZHENRY          )

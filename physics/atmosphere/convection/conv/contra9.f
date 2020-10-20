@@ -11,8 +11,12 @@
      4                    NTRACA,IU,IV,INH3,IHNO3,
      6                    IO3,ICO2,ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC, 
      7                    C0FAC,EPS1,RGAS,GRAV,ROG,ILG,ILEV,IL1G,IL2G,
-     8                    MSG,DT,NEQP,ISVCHEM,IPAM)
+     8                    MSG,DT,NEQP,ISVCHEM,IPAM,LSTAG,PSTAG,PFSTAG)
 C-----------------------------------------------------------------------
+C     * JUN 09/2020 - N.MCFARLANE. NEW VERSION POST-CMIP6.
+C     *                            - ADDED CODE FOR STAGGERED LEVELING
+C     *                              UNDER CONTROL OF "LSTAG" SWITCH.
+C     *                            - UNUSED "SCA" REFERENCES REMOVED.      
 C     * FEB 01/2018 - M.LAZARE.    BUGFIXES TO HANDLE CASES WHERE EUO~DUO. 
 C     * FEB 10/2015 - K.VONSALZEN. New routine for GCM18:
 C     *                            - Scavenging now allowed for SO2.
@@ -64,86 +68,36 @@ C-----------------------------------------------------------------------
 C   
 C     * OUTPUT ARRAYS.
 C
- 
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XD !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: DXDT !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,NTRAC)       :: XSRC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,NTRAC)       :: XSNK !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG,ILEV)        :: DUDT !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DVDT !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: PHDROW !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG)             :: WRK !<Variable description\f$[units]\f$
-
+      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU,XD,DXDT
+      REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX,XSRC,XSNK
+      REAL  , DIMENSION(ILG,ILEV)        :: DUDT,DVDT,PHDROW
+      REAL  , DIMENSION(ILG)             :: WRK
 C
 C     * INPUT TRACER FIELDS.
 C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC ) :: X !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XGA !<Variable description\f$[units]\f$
+      REAL  , DIMENSION(ILG,ILEV,NTRAC ) :: X
+      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XGA 
 C
 C     * OTHER INPUT FIELDS.
 C 
-
-      REAL  , DIMENSION(ILG,ILEV)        :: DUO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: EUO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DSR !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: EDO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: PFG !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: MDO !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QL  !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: Q   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: P   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DZ  !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DP  !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CLDCV !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: MD  !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: T   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: MU  !<Variable description\f$[units]\f$
-
-      REAL  , DIMENSION(ILG)             :: MB !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: EPS0 !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PRESSG !<Variable description\f$[units]\f$
- 
-      INTEGER,DIMENSION(ILG)             :: JB !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG)             :: JT !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG)             :: MX !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG)             :: JD !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG)             :: IDEEP !<Variable description\f$[units]\f$
-
-      INTEGER,DIMENSION(NTRAC)           :: ITRPHS !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(NTRAC)           :: ITRCCH !<Variable description\f$[units]\f$
-
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-
-
-
+      REAL  , DIMENSION(ILG,ILEV)        :: DUO,EUO,DSR,EDO,PFG,MDO,QL,
+     1                                      Q,P,DZ,DP,CLDCV,MD,T,MU,
+     2                                      PSTAG,PFSTAG
+      REAL  , DIMENSION(ILG)             :: MB,EPS0,PRESSG
+      INTEGER,DIMENSION(ILG)             :: JB,JT,MX,JD,IDEEP
+      INTEGER,DIMENSION(NTRAC)           :: ITRPHS,ITRCCH
 C
 C     * INTERNAL WORK ARRAYS.
 C
       REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: SC,RU,XF,WRKX
-      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XUA,XDA,RUA,XFA,SCA,WRKXA
+      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XUA,XDA,RUA,XFA,WRKXA
       REAL  , DIMENSION(ILG,ILEV,NEQP)   :: ACHPA
       REAL  , DIMENSION(ILG,ILEV)        :: ALWCVMR,WRKS  
       REAL  , DIMENSION(ILG)             :: AMHVAL,FACV,ATMPV,
      1                                      C0V,MBC,AMBCOR
 C
       LOGICAL KCHEM,KRIT1,KRIT2
+      LOGICAL LSTAG
 C
 C     * PARAMETERS.
 C
@@ -201,7 +155,15 @@ C
          SC(IL,L,N) = 0.                                      
          XU(IL,L,N) = X(IL,L,N)
          XD(IL,L,N) = X(IL,L,N)
-   25 CONTINUE   
+   25 CONTINUE 
+c*
+c* initialize work array for use in staggering
+c*
+      DO 26 N=1,NTRACA
+      DO 26 L=MSG+1,ILEV
+      DO 26 IL=IL1G,IL2G
+        WRKXA(IL,L,N) = 0.0
+   26 CONTINUE 
 C
 C     * SET CLOUD BASE UPDRAFT PROPERTIES.
 C
@@ -247,7 +209,6 @@ C
         RUA(IL,L,N) = 0.                                      
         XUA(IL,L,N) = XGA(IL,L,N)                             
         XDA(IL,L,N) = XGA(IL,L,N)                             
-        SCA(IL,L,N) = 0.
    40 CONTINUE                                                 
       DO 160 N=1,NTRACA
       DO 160 IL=IL1G,IL2G
@@ -266,10 +227,29 @@ C
             IF ( EUO(IL,J).LE.10.*ABS(EUO(IL,J)-DUO(IL,J))) THEN
               AEXP=EUO(IL,J)/(DUO(IL,J)-EUO(IL,J))
               ATMP=(ABS(MU(IL,J)/MU(IL,J+1)))**AEXP
-           ELSE
+            ELSE
+c*
+            IF(LSTAG) THEN
+              ENTWGT1=EUO(IL,J+1)*(PSTAG(IL,J+1)-PFSTAG(IL,J+1))
+              ENTWGT2=EUO(IL,J)*(PFSTAG(IL,J+1)-PSTAG(IL,J))
+              ATMP=EXP(-MB(IL)*(ENTWGT1/MU(IL,J+1)+ENTWGT2/MU(IL,J)))
+            ELSE
               ATMP=EXP(-MB(IL)*EUO(IL,J)*DP(IL,J)/MU(IL,J+1))
+            ENDIF
+c*
            END IF
-           XUA(IL,J,N)=XGA(IL,J,N)+(XUA(IL,J+1,N)-XGA(IL,J,N))*ATMP
+c*
+           IF(LSTAG) THEN
+            VELWGT1=(PSTAG(IL,J+1)-PFSTAG(IL,J+1))/
+     1              (PSTAG(IL,J+1)-PSTAG(IL,J))
+            VELWGT2=(PFSTAG(IL,J+1)-PSTAG(IL,J))/
+     1              (PSTAG(IL,J+1)-PSTAG(IL,J)) 
+            WRKXA(IL,J,N)=XGA(IL,J+1,N)*VELWGT1 +XGA(IL,J,N)*VELWGT2
+            XUA(IL,J,N)=WRKXA(IL,J,N)*(1.-ATMP)+ XUA(IL,J+1,N)*ATMP
+c*
+           ELSE  
+            XUA(IL,J,N)=XGA(IL,J,N)+(XUA(IL,J+1,N)-XGA(IL,J,N))*ATMP
+          ENDIF
         ENDIF
   161 CONTINUE
       DO 162 N=IU,IV
@@ -281,24 +261,33 @@ C
               AEXP=EUO(IL,J)/(DUO(IL,J)-EUO(IL,J))
               ATMP=(ABS(MU(IL,J)/MU(IL,J+1)))**AEXP
            ELSE
-              ATMP=EXP(-MB(IL)*EUO(IL,J)*DP(IL,J)/MU(IL,J+1))
+c*
+            IF(LSTAG) THEN
+             ENTWGT1=EUO(IL,J+1)*(PSTAG(IL,J+1)-PFSTAG(IL,J+1))
+             ENTWGT2=EUO(IL,J)*(PFSTAG(IL,J+1)-PSTAG(IL,J))
+             ATMP=EXP(-MB(IL)*(ENTWGT1/MU(IL,J+1)+ENTWGT2/MU(IL,J)))
+            ELSE
+             ATMP=EXP(-MB(IL)*EUO(IL,J)*DP(IL,J)/MU(IL,J+1))
+            ENDIF
+c*
            END IF
 C
 C         * WIND IN UPDRAFT FROM PRESSURE GRADIENT FORCE PERTURBATION.
 C
+c*
+c* STAGGERED VERSION
+c*
+         IF(LSTAG) THEN
+          VELWGT1=(PSTAG(IL,J+1)-PFSTAG(IL,J+1))/
+     1            (PSTAG(IL,J+1)-PSTAG(IL,J))
+          VELWGT2=(PFSTAG(IL,J+1)-PSTAG(IL,J))/
+     1            (PSTAG(IL,J+1)-PSTAG(IL,J))
+          WRKXA(IL,J,N)=XGA(IL,J+1,N)*VELWGT1 +XGA(IL,J,N)*VELWGT2
+          XUA(IL,J,N)=CCU*WRKXA(IL,J,N)+(1.-CCU)*XUA(IL,J,N) 
+c*
+         ELSE
           XUA(IL,J,N)=CCU*XGA(IL,J,N)+(1.-CCU)*XUA(IL,J,N)
-C  
-C         * DIAGNOSE PRESSURE GRADIENT FORCE TERM UNDER THE ASSUMPTION
-C         * OF A CONSTANT SOURCE/SINK IN EACH GRID CELL.
-C
-          IF ( ABS(1.-ATMP).GT.1.E-02 ) THEN
-            SCAT=EUO(IL,J)*(XUA(IL,J,N)-XGA(IL,J,N)
-     1          -ATMP*(XUA(IL,J+1,N)-XGA(IL,J,N)))/(1.-ATMP)
-          ELSE
-            AMUO=MU(IL,J)/MB(IL)
-            SCAT=AMUO*(XUA(IL,J,N)-XUA(IL,J+1,N))/DZ(IL,J)
-          ENDIF
-          SCA(IL,J,N)=SCAT*MBC(IL)*DZ(IL,J)*DSR(IL,J)/DP(IL,J)
+         ENDIF
         ENDIF
   162 CONTINUE
 C
@@ -710,7 +699,18 @@ C
 C
 C         * UNPERTURBED WIND IN DOWNDRAFT.
 C
-          XDA(IL,J,N)=XGA(IL,J-1,N)+(XDA(IL,J-1,N)-XGA(IL,J-1,N))/ATMP
+c*
+          IF(LSTAG) THEN
+            VELWGT1=(PSTAG(IL,J)-PFSTAG(IL,J))/
+     1              (PSTAG(IL,J)-PSTAG(IL,J-1))
+            VELWGT2=(PFSTAG(IL,J)-PSTAG(IL,J-1))/
+     1              (PSTAG(IL,J)-PSTAG(IL,J-1))
+            WRKXA(IL,J-1,N)=VELWGT1*XGA(IL,J,N)+VELWGT2*XGA(IL,J-1,N)
+            XDA(IL,J,N)=WRKXA(IL,J-1,N)*(1.-1./ATMP)+XDA(IL,J-1,N)/ATMP 
+          ELSE 
+c*
+            XDA(IL,J,N)=XGA(IL,J-1,N)+(XDA(IL,J-1,N)-XGA(IL,J-1,N))/ATMP
+          ENDIF
         ENDIF
   940 CONTINUE
       DO 941 N=IU,IV
@@ -722,28 +722,27 @@ C
 C
 C         * WIND IN DOWNDRAFT FROM PRESSURE GRADIENT FORCE PERTURBATION.
 C
+c*
+        IF(LSTAG) THEN
+          VELWGT1=(PSTAG(IL,J)-PFSTAG(IL,J))/(PSTAG(IL,J)-PSTAG(IL,J-1))
+          VELWGT2=(PFSTAG(IL,J)-PSTAG(IL,J-1))/
+     1            (PSTAG(IL,J)-PSTAG(IL,J-1))
+         WRKXA(IL,J-1,N)=VELWGT1*XGA(IL,J,N)+VELWGT2*XGA(IL,J-1,N)
+         XDA(IL,J,N)=WRKXA(IL,J-1,N)*(1.-1./ATMP)+XDA(IL,J-1,N)/ATMP
+c*
+        ELSE
           XDA(IL,J,N)=CCD*XGA(IL,J-1,N)+(1.-CCD)*XDA(IL,J,N)
-C
-C         * DIAGNOSE PRESSURE GRADIENT FORCE TERM UNDER THE ASSUMPTION
-C         * OF A CONSTANT SOURCE/SINK IN EACH GRID CELL.
-C
-          IF ( ABS(1.-ATMP).GT.1.E-02 ) THEN
-             SCAT=EDO(IL,J-1)*(XDA(IL,J-1,N)-XGA(IL,J-1,N)
-     1           -ATMP*(XDA(IL,J,N)-XGA(IL,J-1,N)))/(1.-ATMP)
-          ELSE
-             SCAT=MDO(IL,J)*(XDA(IL,J-1,N)-XDA(IL,J,N))/DZ(IL,J-1)
-          ENDIF
-          SCA(IL,J-1,N)=SCA(IL,J-1,N)
-     1                 +SCAT*MBC(IL)*DZ(IL,J-1)*DSR(IL,J-1)/DP(IL,J-1)
+        ENDIF
         ENDIF
   941 CONTINUE
 C
 C     * UPDATE TRACER TENDENCIES.
 C
-      CALL XTEND5(DUDT,DVDT,XGA,XFA,XUA,XDA,SCA,DXDT,X,XF,XU,XD,
+      CALL XTEND5(DUDT,DVDT,XGA,XFA,XUA,XDA,DXDT,X,XF,XU,XD,
      1            SC,RU,MU,MD,DSR,WRKX,WRKXA,SUMDX,WRKS,DP,PFG,P,
      2            PRESSG,MBC,AMBCOR,JB,JT,MX,ITRPHS,DT,GRAV,ROG,
-     3            ILG,ILEV,IL1G,IL2G,MSG,IU,IV,NTRAC,NTRACA )
+     3            ILG,ILEV,IL1G,IL2G,MSG,IU,IV,NTRAC,NTRACA,
+     4            LSTAG,PSTAG,PFSTAG)
 C
 C     * ENSURE POSITIVENESS BY SCALING OF PRODUCTION AND LOSS RATES.
 C
@@ -816,3 +815,4 @@ C
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
+      

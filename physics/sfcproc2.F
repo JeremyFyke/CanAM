@@ -1874,8 +1874,6 @@ C
         ENDDO
         ENDDO
       ENDIF
-c     write(6,*) 'jlat,nml,co2gat = ',jlat,nml,(co2gat(k),k=1,nml)
-c     call flush(6)
 C-----------------------------------------------------------------------
       IF(KOUNT.EQ.KSTART) THEN
 C
@@ -2682,6 +2680,31 @@ C        * Now the land-specific ones.
 C
          DO L=1,IGND
          DO K=1,NML
+c!$OMP critical(write_hrc)               
+c     if(kount.le.96 .and. nml.gt.0 .and. flndrow(ilmos(k)).gt.0.) then
+c     write(6,*), '0kount,jlat,l,k,fc,fcs,porg,thm,delzw,fr,frs,qfvg= ',
+c    1             kount,jlat,l,k,fc(k),fcs(k),porggat(k,l),thmgat(k,l),
+c    2             dlzwgat(k,l),froot(k,l),froots(k,l),qfvggat(k,l)
+c     call flush(6)
+c     endif
+c!$OMP end critical(write_hrc)
+c!$OMP critical(write_hrc1)               
+c     if(kount.le.96 .and. nml.gt.0 .and. flndrow(ilmos(k)).gt.0.) then
+c     write(6,*), '0kount,jlat,l,k,fc,fcs,cfcan(1-4),rmatc(1-4) = ',
+c    1        kount,jlat,l,k,fc(k),fcs(k),
+c    2        cfcangat(k,1),cfcangat(k,2),cfcangat(k,3),cfcangat(k,4),
+c    3 rmatcgat(k,1,l),rmatcgat(k,2,l),rmatcgat(k,3,l),rmatcgat(k,4,l)
+c     call flush(6)
+c     endif
+c!$OMP end critical(write_hrc1)              
+c!$OMP critical(write_hrc2)               
+c     if(kount.le.96 .and. nml.gt.0 .and. flndrow(ilmos(k)).gt.0.) then
+c     write(6,*), '0kount,jlat,l,k,fc,fcs,sand,psis,psiw = ',
+c    1        kount,jlat,l,k,fc(k),fcs(k),sandgat(k,l),psisgat(k,l),
+c    2        psiwgat(k,l) 
+c     call flush(6)
+c     endif
+c!$OMP end critical(write_hrc2)              
            IF(FLNDROW(ILMOS(K)).GT.0.) THEN
              FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
            ELSE

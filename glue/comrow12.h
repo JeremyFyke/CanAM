@@ -65,8 +65,6 @@ C
       COMMON /ROW/ SCDNROW (ILG,ILEV) !< Shallow cumulus cloud droplet number concentration [1/m3] ON="SCDN"
       COMMON /ROW/ SCLFROW (ILG,ILEV) !< Shallow cumulus cloud fraction [units] ON="SCLF"
       COMMON /ROW/ SLWCROW (ILG,ILEV) !< Description [units] ON="LLLL"
-      COMMON /ROW/ SO4CROL (ILG,ILEV) !< Target interpolation field for SO4C [Kg/Kg(MMR)] ON="LLLL"
-      COMMON /ROW/ SO4CROW (ILG,ILEV) !< Sulphate MMR [Kg/Kg(MMR)] ON="SO4C"
       COMMON /ROW/ TACNROW (ILG,ILEV) !< Cloud optical depth [?] ON="TACN"
       COMMON /ROW/ TBNDROL (ILG,ILEV) !< Description [units] ON="LLLL"
       COMMON /ROW/ TBNDROW (ILG,ILEV) !< Description [units] ON="TBND"
@@ -252,6 +250,13 @@ C
       COMMON /ROW/ RKMROW (ILG,ILEV) !< Momentum eddy diffusivities [units] ON=" RKM"
       COMMON /ROW/ RKHROW (ILG,ILEV) !< Temperature eddy diffusivities [units] ON=" RKH"
       COMMON /ROW/ RKQROW (ILG,ILEV) !< Water vapour eddy diffusivities [units] ON=" RKQ"
+C
+C     * TKE ADDITIONAL FIELDS.
+C
+      COMMON /ROW/ TKEMROW(ILG,ILEV)
+      COMMON /ROW/ XLMROW (ILG,ILEV)
+      COMMON /ROW/ SVARROW(ILG,ILEV)
+      COMMON /ROW/ XLMROT (ILG,IM,ILEV)
 
 C     INSTANTANEOUS VARIABLES FOR SAMPLING
 

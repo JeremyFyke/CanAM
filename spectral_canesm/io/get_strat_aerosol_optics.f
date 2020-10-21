@@ -98,6 +98,7 @@ C                                  latitude resolved optical properties.
       INTEGER, INTENT(IN) :: ilat_in    !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nuan       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: ijpak      !<Variable description\f$[units]\f$
+      INTEGER, INTENT(IN) :: ijpakz     !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nlat       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: nlon       !<Variable description\f$[units]\f$
       INTEGER, INTENT(IN) :: levsa      !<Variable description\f$[units]\f$
@@ -320,14 +321,20 @@ C         * are read into a single variable here.
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       sw_ext_sa_pak(:,:,ib) = idata_pak(1,:)
-                       sw_ext_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_ext_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         sw_ext_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (2)
-                       sw_ssa_sa_pak(:,:,ib) = idata_pak(1,:)
-                       sw_ssa_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_ssa_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         sw_ssa_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (3)
-                       sw_g_sa_pak(:,:,ib) = idata_pak(1,:)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_g_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         sw_g_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-3)
                  END SELECT
@@ -359,14 +366,20 @@ C         * are read into a single variable here.
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       lw_ext_sa_pak(:,:,ib) = idata_pak(1,:)
-                       lw_ext_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_ext_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         lw_ext_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (2)
-                       lw_ssa_sa_pak(:,:,ib) = idata_pak(1,:)
-                       lw_ssa_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_ssa_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         lw_ssa_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (3)
-                       lw_g_sa_pak(:,:,ib) = idata_pak(1,:)
-                       lw_g_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_g_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         lw_g_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-4)
                  END SELECT
@@ -399,14 +412,20 @@ C         * are read into a single variable here.
 
               SELECT CASE (ivar)
                  CASE (1)
-                    w055_ext_sa_pak(:,:) = idata_pak(1,:)
-                    w055_ext_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      w055_ext_sa_pak(:,iz) = idata_pak(1,iz)
+                      w055_ext_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE (2)
-                    w110_ext_sa_pak(:,:) = idata_pak(1,:)
-                    w110_ext_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      w110_ext_sa_pak(:,iz) = idata_pak(1,iz)
+                      w110_ext_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE (3)
-                    pressure_sa_pak(:,:) = idata_pak(1,:)
-                    pressure_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      pressure_sa_pak(:,iz) = idata_pak(1,iz)
+                      pressure_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-3)
               END SELECT
@@ -450,14 +469,20 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       sw_ext_sa_pak(:,:,ib) = idata_pak(1,:)
-                       sw_ext_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_ext_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         sw_ext_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (2)
-                       sw_ssa_sa_pak(:,:,ib) = idata_pak(1,:)
-                       sw_ssa_sa_pal(:,:,ib) = idata_pal(1,:)
+                      DO iz = 1, levsa
+                        sw_ssa_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                        sw_ssa_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                      END DO ! iz
                     CASE (3)
-                       sw_g_sa_pak(:,:,ib) = idata_pak(1,:)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_g_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         sw_g_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-5)
                  END SELECT
@@ -489,14 +514,20 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       lw_ext_sa_pak(:,:,ib) = idata_pak(1,:)
-                       lw_ext_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_ext_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         lw_ext_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (2)
-                       lw_ssa_sa_pak(:,:,ib) = idata_pak(1,:)
-                       lw_ssa_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_ssa_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         lw_ssa_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (3)
-                       lw_g_sa_pak(:,:,ib) = idata_pak(1,:)
-                       lw_g_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_g_sa_pak(:,iz,ib) = idata_pak(1,iz)
+                         lw_g_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-6)
                  END SELECT                 
@@ -529,14 +560,20 @@ C
 
               SELECT CASE (ivar)
                  CASE (1)
-                    w055_ext_sa_pak(:,:) = idata_pak(1,:)
-                    w055_ext_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      w055_ext_sa_pak(:,iz) = idata_pak(1,iz)
+                      w055_ext_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE (2)
-                    w110_ext_sa_pak(:,:) = idata_pak(1,:)
-                    w110_ext_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      w110_ext_sa_pak(:,iz) = idata_pak(1,iz)
+                      w110_ext_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE (3)
-                    pressure_sa_pak(:,:) = idata_pak(1,:)
-                    pressure_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      pressure_sa_pak(:,iz) = idata_pak(1,iz)
+                      pressure_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-6)
               END SELECT
@@ -644,11 +681,17 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       sw_ext_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_ext_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (2)
-                       sw_ssa_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_ssa_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (3)
-                       sw_g_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         sw_g_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-7)
                  END SELECT
@@ -672,11 +715,17 @@ C
 
                  SELECT CASE (ivar)
                     CASE (1)
-                       lw_ext_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_ext_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (2)
-                       lw_ssa_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_ssa_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE (3)
-                       lw_g_sa_pal(:,:,ib) = idata_pal(1,:)
+                       DO iz = 1, levsa
+                         lw_g_sa_pal(:,iz,ib) = idata_pal(1,iz)
+                       END DO ! iz
                     CASE DEFAULT
                        call xit("GET_STRAT_AEROSOL_OPTICS",-8)
                  END SELECT
@@ -699,11 +748,17 @@ C
 
               SELECT CASE (ivar)
                  CASE (1)
-                    w055_ext_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      w055_ext_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE (2)
-                    w110_ext_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      w110_ext_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE (3)
-                    pressure_sa_pal(:,:) = idata_pal(1,:)
+                    DO iz = 1, levsa
+                      pressure_sa_pal(:,iz) = idata_pal(1,iz)
+                    END DO ! iz
                  CASE DEFAULT
                     call xit("GET_STRAT_AEROSOL_OPTICS",-8)
               END SELECT

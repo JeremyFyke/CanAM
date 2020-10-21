@@ -6331,7 +6331,9 @@ C
       ELSEIF(IVTAU .EQ. 2) THEN ! ETHZ data
 
 ! Write zonal fields
-
+          CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
+     1                KHEM,0)
+     
          DO IB = 1, NBS
 
             WRITE(VNAM,'(A3,I1)') "SWE",IB

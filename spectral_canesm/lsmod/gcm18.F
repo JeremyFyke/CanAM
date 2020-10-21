@@ -2501,9 +2501,10 @@ C
      &                                 IDAY,
      &                                 ILAT,
      &                                 NUVT,
+     &                                 IJPAK,
      &                                 IJPAKZ,
      &                                 NLAT,
-     &                                 LONSZ,
+     &                                 LONS,
      &                                 LEVSA,
      &                                 NBS,
      &                                 NBL)
@@ -3459,9 +3460,10 @@ C
      &                                 IDAY,
      &                                 ILAT,
      &                                 NUVT,
+     &                                 IJPAK,
      &                                 IJPAKZ,
      &                                 NLAT,
-     &                                 LONSZ,
+     &                                 LONS,
      &                                 LEVSA,
      &                                 NBS,
      &                                 NBL)

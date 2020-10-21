@@ -420,6 +420,12 @@ C
       REAL*8 XSFXW8(5)
       REAL   XSFXW(10)
       EQUIVALENCE (XSFXW8,XSFXW)
+
+! Zonal mean data for the CMIP6 stratospheric aerosols.  Used to read and write
+! zonal mean data that had been expanded into all longitudes.
+
+      REAL SA_DATA(IP0JZ,LEVSA)
+      
 C-----------------------------------------------------------------------
       MSG=ILEV-LEVS
       IF (IN.EQ.+1)                                              THEN
@@ -3612,8 +3618,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "SWE",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,SW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               SW_EXT_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3621,8 +3630,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "SLE",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,SW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               SW_EXT_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3630,8 +3642,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "SWS",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,SW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               SW_SSA_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3639,8 +3654,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "SLS",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,SW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               SW_SSA_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3648,8 +3666,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "SWG",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,SW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               SW_G_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3657,8 +3678,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "SLG",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,SW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               SW_G_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3670,8 +3694,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "LWE",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,LW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               LW_EXT_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3679,8 +3706,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "LLE",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,LW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               LW_EXT_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3688,8 +3718,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "LWS",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,LW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               LW_SSA_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3697,8 +3730,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "LLS",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,LW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               LW_SSA_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3706,8 +3742,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "LWG",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,LW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               LW_G_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3715,8 +3754,11 @@ C
 
              WRITE(VNAM,'(A3,I1)') "LLG",IB
              IBUF(3) =  NC4TO8(VNAM)
-             CALL RPKPHS4(LU,LW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               LW_G_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+             END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
                GO TO 500
@@ -3725,48 +3767,66 @@ C
             END DO ! IB
 
             IBUF(3) = NC4TO8("W055")
-            CALL RPKPHS4(LU,W055_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+            CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               W055_EXT_SA_PAK(:,IZ) = SA_DATA(1,IZ)
+             END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
             ENDIF
 
             IBUF(3) = NC4TO8("WL55")
-            CALL RPKPHS4(LU,W055_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+            CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               W055_EXT_SA_PAL(:,IZ) = SA_DATA(1,IZ)
+             END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
             ENDIF
  
             IBUF(3) = NC4TO8("W110")
-            CALL RPKPHS4(LU,W110_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+            CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               W110_EXT_SA_PAK(:,IZ) = SA_DATA(1,IZ)
+             END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
             ENDIF
 
             IBUF(3) = NC4TO8("WL11")
-            CALL RPKPHS4(LU,W110_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+            CALL RPKPHS4(LU,SA_DATA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               W110_EXT_SA_PAL(:,IZ) = SA_DATA(1,IZ)
+             END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
             ENDIF
             
             IBUF(3) = NC4TO8("PRSP")
-            CALL RPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
+            CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               PRESSURE_SA_PAK(:,IZ) = SA_DATA(1,IZ)
+             END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
             ENDIF
 
             IBUF(3) = NC4TO8("PRSL")
-            CALL RPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
-     1                                                  LEV,LSA,GLL,OK)
+            CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+     1                   LEV,LSA,GLL,OK)
+             DO IZ = 1, LEVSA
+               PRESSURE_SA_PAL(:,IZ) = SA_DATA(1,IZ)
+             END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
               GO TO 500
@@ -6271,39 +6331,43 @@ C
       ELSEIF(IVTAU .EQ. 2) THEN ! ETHZ data
 
 ! Write zonal fields
-          CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSZ+1,NLAT,
-     1                KHEM,0)
 
          DO IB = 1, NBS
 
             WRITE(VNAM,'(A3,I1)') "SWE",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,SW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = SW_EXT_SA_PAK(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "SLE",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,SW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = SW_EXT_SA_PAL(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "SWS",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,SW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = SW_SSA_SA_PAK(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "SLS",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,SW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = SW_SSA_SA_PAL(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 	    
             WRITE(VNAM,'(A3,I1)') "SWG",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,SW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = SW_G_SA_PAK(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "SLG",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,SW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = SW_G_SA_PAL(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 	    
          END DO
@@ -6312,58 +6376,70 @@ C
 
             WRITE(VNAM,'(A3,I1)') "LWE",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,LW_EXT_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = LW_EXT_SA_PAK(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "LLE",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,LW_EXT_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = LW_EXT_SA_PAL(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "LWS",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,LW_SSA_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = LW_SSA_SA_PAK(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "LLS",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,LW_SSA_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = LW_SSA_SA_PAL(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 	    
             WRITE(VNAM,'(A3,I1)') "LWG",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,LW_G_SA_PAK(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = LW_G_SA_PAK(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 
             WRITE(VNAM,'(A3,I1)') "LLG",IB
             IBUF(3) =  NC4TO8(VNAM)
-            CALL WPKPHS4(LU,LW_G_SA_PAL(1,1,IB),LEVSA,IBUF,LONSZ,
+            SA_DATA(1:IP0JZ,1:LEVSA) = LW_G_SA_PAL(1:IP0JZ,1:LEVSA,IB)
+            CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                   NLAT,ILAT,ILEV,LEV,LSA)
 	    
          END DO ! IB
 
           IBUF(3) = NC4TO8("W055")
-          CALL WPKPHS4(LU,W055_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          SA_DATA(1:IP0JZ,1:LEVSA) = W055_EXT_SA_PAK(1:IP0JZ,1:LEVSA)
+          CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("WL55")
-          CALL WPKPHS4(LU,W055_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          SA_DATA(1:IP0JZ,1:LEVSA) = W055_EXT_SA_PAL(1:IP0JZ,1:LEVSA)
+          CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("W110")
-          CALL WPKPHS4(LU,W110_EXT_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          SA_DATA(1:IP0JZ,1:LEVSA) = W110_EXT_SA_PAK(1:IP0JZ,1:LEVSA)
+          CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("WL11")
-          CALL WPKPHS4(LU,W110_EXT_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          SA_DATA(1:IP0JZ,1:LEVSA) = W055_EXT_SA_PAL(1:IP0JZ,1:LEVSA)
+          CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("PRSP")
-          CALL WPKPHS4(LU,PRESSURE_SA_PAK,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          SA_DATA(1:IP0JZ,1:LEVSA) = PRESSURE_SA_PAK(1:IP0JZ,1:LEVSA)
+          CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)
 
           IBUF(3) = NC4TO8("PRSL")
-          CALL WPKPHS4(LU,PRESSURE_SA_PAL,LEVSA,IBUF,LONSZ,NLAT,ILAT,
+          SA_DATA(1:IP0JZ,1:LEVSA) = PRESSURE_SA_PAL(1:IP0JZ,1:LEVSA)
+          CALL WPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                 ILEV,LEV,LSA)          
 
 ! Write grid fields

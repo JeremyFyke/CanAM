@@ -3621,7 +3621,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               SW_EXT_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   SW_EXT_SA_PAK(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               SW_EXT_SA_PAK(IJ,IZ,IB) = SW_EXT_SA_PAK(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3633,7 +3641,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               SW_EXT_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   SW_EXT_SA_PAL(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               SW_EXT_SA_PAL(IJ,IZ,IB) = SW_EXT_SA_PAL(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3645,7 +3661,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               SW_SSA_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   SW_SSA_SA_PAK(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               SW_SSA_SA_PAK(IJ,IZ,IB) = SW_SSA_SA_PAK(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3657,7 +3681,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               SW_SSA_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1               
+                   SW_SSA_SA_PAL(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               SW_SSA_SA_PAL(IJ,IZ,IB) = SW_SSA_SA_PAL(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3669,7 +3701,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               SW_G_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1               
+                   SW_G_SA_PAK(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               SW_G_SA_PAK(IJ,IZ,IB) = SW_G_SA_PAK(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3681,7 +3721,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               SW_G_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1               
+                   SW_G_SA_PAL(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               SW_G_SA_PAL(IJ,IZ,IB) = SW_G_SA_PAL(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3697,7 +3745,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               LW_EXT_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1               
+                   LW_EXT_SA_PAK(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               LW_EXT_SA_PAK(IJ,IZ,IB) = LW_EXT_SA_PAK(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3709,7 +3765,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               LW_EXT_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                  LW_EXT_SA_PAL(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               LW_EXT_SA_PAL(IJ,IZ,IB) = LW_EXT_SA_PAL(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3721,7 +3785,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               LW_SSA_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   LW_SSA_SA_PAK(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               LW_SSA_SA_PAK(IJ,IZ,IB) = LW_SSA_SA_PAK(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3733,7 +3805,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               LW_SSA_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   LW_SSA_SA_PAL(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               LW_SSA_SA_PAL(IJ,IZ,IB) = LW_SSA_SA_PAL(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3745,7 +3825,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               LW_G_SA_PAK(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   LW_G_SA_PAK(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               LW_G_SA_PAK(IJ,IZ,IB) = LW_G_SA_PAK(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3757,7 +3845,15 @@ C
              CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,
      1                    NLAT,ILAT,LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               LW_G_SA_PAL(:,IZ,IB) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   LW_G_SA_PAL(IJ,IZ,IB) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               LW_G_SA_PAL(IJ,IZ,IB) = LW_G_SA_PAL(1,IZ,IB)
              END DO ! IZ
              IF (.NOT.OK )  THEN
                IBUFBAD=IBUF(3)
@@ -3770,7 +3866,15 @@ C
             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               W055_EXT_SA_PAK(:,IZ) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   W055_EXT_SA_PAK(IJ,IZ) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               W055_EXT_SA_PAK(IJ,IZ) = W055_EXT_SA_PAK(1,IZ)
              END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
@@ -3781,7 +3885,15 @@ C
             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               W055_EXT_SA_PAL(:,IZ) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   W055_EXT_SA_PAL(IJ,IZ) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               W055_EXT_SA_PAL(IJ,IZ) = W055_EXT_SA_PAL(1,IZ)
              END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
@@ -3792,7 +3904,15 @@ C
             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               W110_EXT_SA_PAK(:,IZ) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   W110_EXT_SA_PAK(IJ,IZ) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               W110_EXT_SA_PAK(IJ,IZ) = W110_EXT_SA_PAK(1,IZ)
              END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
@@ -3800,10 +3920,18 @@ C
             ENDIF
 
             IBUF(3) = NC4TO8("WL11")
-            CALL RPKPHS4(LU,SA_DATA,IBUF,LONSZ,NLAT,ILAT,
+            CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               W110_EXT_SA_PAL(:,IZ) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   W110_EXT_SA_PAL(IJ,IZ) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               W110_EXT_SA_PAL(IJ,IZ) = W110_EXT_SA_PAL(1,IZ)
              END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
@@ -3814,7 +3942,15 @@ C
             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               PRESSURE_SA_PAK(:,IZ) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   PRESSURE_SA_PAK(IJ,IZ) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               PRESSURE_SA_PAK(IJ,IZ) = PRESSURE_SA_PAK(1,IZ)
              END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)
@@ -3825,7 +3961,15 @@ C
             CALL RPKPHS4(LU,SA_DATA,LEVSA,IBUF,LONSZ,NLAT,ILAT,
      1                   LEV,LSA,GLL,OK)
              DO IZ = 1, LEVSA
-               PRESSURE_SA_PAL(:,IZ) = SA_DATA(1,IZ)
+               IJ = 0
+               DO J = 1, NLAT
+                 DO I = 1, LONSL
+                   IJ = IJ + 1
+                   PRESSURE_SA_PAL(IJ,IZ) = SA_DATA(J,IZ)
+                 END DO ! I
+               END DO ! J
+               IJ = IJ + 1
+               PRESSURE_SA_PAL(IJ,IZ) = PRESSURE_SA_PAL(1,IZ)
              END DO ! IZ
             IF (.NOT.OK )  THEN
               IBUFBAD=IBUF(3)

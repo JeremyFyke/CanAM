@@ -2504,7 +2504,8 @@ C
      &                                 IJPAK,
      &                                 IJPAKZ,
      &                                 NLAT,
-     &                                 LONS,
+     &                                 LONSL,
+     &                                 LONSZ,
      &                                 LEVSA,
      &                                 NBS,
      &                                 NBL)
@@ -3463,7 +3464,8 @@ C
      &                                 IJPAK,
      &                                 IJPAKZ,
      &                                 NLAT,
-     &                                 LONS,
+     &                                 LONSL,
+     &                                 LONSZ,
      &                                 LEVSA,
      &                                 NBS,
      &                                 NBL)

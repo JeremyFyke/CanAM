@@ -10,7 +10,7 @@
      4                   ITRAC,CPRES,RRL,GRAV,ACOR,ACORX,DSR,WC,SC,RU,
      5                   AUTO,QLCT,RHOA,PCP,DT,SCLF,ISO2,ISO4,IHPO,
      6                   IDUA,IDUC,XSRC,XSNK,
-     8                   ISHALL,ISVCONV,ISVCHEM,ISULF)
+     8                   ISHALL,ISVCONV,ISVCHEM)
 C-----------------------------------------------------------------------
 C     * JUN 25/2013 - M.LAZARE.    NEW VERSION FOR GCM17:
 C     *                            - ALWAYS DO LOOP 950(NOT JUST FOR

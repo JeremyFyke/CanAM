@@ -13,7 +13,7 @@ C---------------------------------------------------------------------
 C     * INTERPOLATE BASIC TRACER EMISSION ARRAYS.
 C
       CALL INTCAC(EOSTROW,EOSTROL,
-     1            IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAYT,ISULF)
+     1            IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAYT)
 C
 #if defined transient_aerosol_emissions
       CALL INTPRF(FBBCROW,FBBCROL,FAIRROW,FAIRROL,

@@ -3,7 +3,8 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETGG14(NF,TBARPAT,THLQPAT,THICPAT,SNOPAK,
+      SUBROUTINE GETGG14(NF,TBARPAT,THLQPAT,THICPAT,
+     1                   SICNPAK,SICPAK,GTPAK,SNOPAK,
      1                   LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
      2                   ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
      3                   ALSWPAK,ALLWPAK,PHISPAK,
@@ -16,6 +17,7 @@
      A                   LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
      B                   NLON,NLAT,IDAY,GG)          
 C
+C     * Jun 05/20 - M.Lazare. For initialization, {GT,SIC,SICN} added.      
 C     * AUG 14/18 - M.LAZARE. REMOVE MASKPAK.
 C     * NOV 29/16 - M.LAZARE. NEW VERSION FOR GCM19+:
 C     *                       - ADD "LLAK" AND "BLAK" FOR DIANA.
@@ -55,6 +57,9 @@ C
       REAL THLQPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
       REAL THICPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
 
+      REAL SICNPAK(IJPAK)           !<Variable description\f$[units]\f$
+      REAL SICPAK (IJPAK)           !<Variable description\f$[units]\f$
+      REAL GTPAK  (IJPAK)           !<Variable description\f$[units]\f$
       REAL SNOPAK (IJPAK)           !<Variable description\f$[units]\f$
       REAL LUINPAK(IJPAK)           !<Variable description\f$[units]\f$
       REAL LUIMPAK(IJPAK)           !<Variable description\f$[units]\f$
@@ -124,10 +129,13 @@ C     * GRIDS READ FROM FILE NF.
 
       REWIND NF                 
 
+      CALL GETGGBX(SICNPAK,NC4TO8("SICN"),NF,NLON,NLAT,IDAY,1,GG)
+      CALL GETGGBX(SICPAK ,NC4TO8(" SIC"),NF,NLON,NLAT,IDAY,1,GG)
       CALL GETGGBX(LUINPAK,NC4TO8("LUIN"),NF,NLON,NLAT,IDAY,1,GG)
       CALL GETGGBX(LUIMPAK,NC4TO8("LUIM"),NF,NLON,NLAT,IDAY,1,GG)
       CALL GETGGBX(LRINPAK,NC4TO8("LRIN"),NF,NLON,NLAT,IDAY,1,GG)
       CALL GETGGBX(LRIMPAK,NC4TO8("LRIM"),NF,NLON,NLAT,IDAY,1,GG)
+      CALL GETGGBX(GTPAK  ,NC4TO8("  GT"),NF,NLON,NLAT,IDAY,1,GG)
       CALL GETGGBX(SNOPAK ,NC4TO8(" SNO"),NF,NLON,NLAT,IDAY,1,GG)
 C
       ML=0

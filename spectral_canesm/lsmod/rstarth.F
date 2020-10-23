@@ -8,9 +8,9 @@
 
       SUBROUTINE RSTARTH(
      1       IN,     LU,  
-     2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
+     2       LC,     LG,     LO,     LF,   LAIR,     LS,     LH,  LX,
+     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LTKET,
+     4      LSA,    LEV,   IBUF,   IDAT,  IJPAK,
      5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
      6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT, NDAYS,  NSECS,  AVGPS, 
      7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR, 
@@ -299,6 +299,7 @@ C
       INTEGER LC(ICANP1)	!<Variable description\f$[units]\f$
       INTEGER LG(IGND) 		!<Variable description\f$[units]\f$
       INTEGER LO(LEVOZ)		!<Variable description\f$[units]\f$
+      INTEGER LX(LEVOX)		!<Variable description\f$[units]\f$      
       INTEGER LF(LEVWF)		!<Variable description\f$[units]\f$
       INTEGER LAIR(LEVAIR)	!<Variable description\f$[units]\f$
       INTEGER LSW(NBS) 		!<Variable description\f$[units]\f$
@@ -309,6 +310,7 @@ C
       INTEGER LCTEM(NTLD*ICTEMP1)!<Variable description\f$[units]\f$
       INTEGER LSWT(IM*NBS)	!<Variable description\f$[units]\f$
       INTEGER LLWT(IM*NBL)	!<Variable description\f$[units]\f$
+      INTEGER LTKET(IM*ILEV)	!<Variable description\f$[units]\f$      
 
 #if defined (cslm)
 C
@@ -395,6 +397,8 @@ c
      1                 offset_co2_mmr_lowlevp
 #endif
 #endif
+
+      common /ivrt / itke
   
       DATA MX/IMX/
 C
@@ -987,6 +991,41 @@ C         *************************************************************
             IBUFBAD=IBUF(3)
             GO TO 500
           ENDIF
+
+          if(itke.eq.1) then
+          IBUF(3) = NC4TO8("TKEM")             
+          CALL RPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+         
+          IBUF(3) = NC4TO8(" XLM")
+          CALL RPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          IBUF(3) = NC4TO8("SVAR")
+          CALL RPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+     1                 OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+
+          NTKET=IM*ILEV
+          IBUF(3) = NC4TO8("XLMT")
+          CALL RPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,LEV,LTKET,
+     1                 GLL,OK)
+          IF (.NOT.OK )  THEN
+            IBUFBAD=IBUF(3)
+            GO TO 500
+          ENDIF
+          endif
 
           IBUF(3) = NC4TO8("FLND")
           CALL RPKPHS4(LU,FLNDPAK,   1,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
@@ -2414,7 +2453,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("  OH")
-          CALL RPKPHS4(LU,  OHPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,  OHPAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2422,7 +2461,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("H2O2")
-          CALL RPKPHS4(LU,H2O2PAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,H2O2PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2430,7 +2469,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("  O3")
-          CALL RPKPHS4(LU,  O3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,  O3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2438,7 +2477,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8(" NO3")
-          CALL RPKPHS4(LU, NO3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU, NO3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2446,7 +2485,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("HNO3")
-          CALL RPKPHS4(LU,HNO3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,HNO3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2454,7 +2493,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8(" NH3")
-          CALL RPKPHS4(LU, NH3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU, NH3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2462,15 +2501,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8(" NH4")
-          CALL RPKPHS4(LU, NH4PAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SO4C")
-          CALL RPKPHS4(LU,SO4CPAK,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU, NH4PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2478,7 +2509,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8(" OHL")
-          CALL RPKPHS4(LU,  OHPAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,  OHPAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2486,7 +2517,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("H2OL")
-          CALL RPKPHS4(LU,H2O2PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,H2O2PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2494,7 +2525,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8(" O3L")
-          CALL RPKPHS4(LU,  O3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,  O3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2502,7 +2533,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("NO3L")
-          CALL RPKPHS4(LU, NO3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU, NO3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2510,7 +2541,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("HNOL")
-          CALL RPKPHS4(LU,HNO3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU,HNO3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2518,7 +2549,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("NH3L")
-          CALL RPKPHS4(LU, NH3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU, NH3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -2526,15 +2557,7 @@ C
           ENDIF
 
           IBUF(3) = NC4TO8("NH4L")
-          CALL RPKPHS4(LU, NH4PAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
-     1                 OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-
-          IBUF(3) = NC4TO8("SO4L")
-          CALL RPKPHS4(LU,SO4CPAL,ILEV,IBUF,LONSL,NLAT,ILAT,LEV,LH,GLL,
+          CALL RPKPHS4(LU, NH4PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,LEV,LX,GLL,
      1                 OK)
           IF (.NOT.OK )  THEN
             IBUFBAD=IBUF(3)
@@ -5210,6 +5233,22 @@ C         *************************************************************
           CALL WPKPHS4(LU,TSFSPAT,NTL4,IBUF,LONSL,NLAT,ILAT,ILEV,
      1                 LEV,LCT)
 
+          if(itke.eq.1) then
+          IBUF(3) = NC4TO8("TKEM")
+          CALL WPKPHS4(LU,TKEMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8(" XLM")
+          CALL WPKPHS4(LU, XLMPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          IBUF(3) = NC4TO8("SVAR")
+          CALL WPKPHS4(LU,SVARPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+
+          NTKET=IM*ILEV
+          IBUF(3) = NC4TO8("XLMT")
+          CALL WPKPHS4(LU, XLMPAT,NTKET,IBUF,LONSL,NLAT,ILAT,ILEV,
+     1                LEV,LTKET)          
+          endif   
+
           IBUF(3) = NC4TO8("FLND")
           CALL WPKPHS4(LU,FLNDPAK,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
@@ -5806,52 +5845,46 @@ C         *************************************************************
           CALL WPKPHS4(LU,DMSOPAL,   1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
 
           IBUF(3) = NC4TO8("  OH")
-          CALL WPKPHS4(LU,  OHPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,  OHPAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("H2O2")
-          CALL WPKPHS4(LU,H2O2PAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,H2O2PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("  O3")
-          CALL WPKPHS4(LU,  O3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,  O3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8(" NO3")
-          CALL WPKPHS4(LU, NO3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU, NO3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("HNO3")
-          CALL WPKPHS4(LU,HNO3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,HNO3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8(" NH3")
-          CALL WPKPHS4(LU, NH3PAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU, NH3PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8(" NH4")
-          CALL WPKPHS4(LU, NH4PAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SO4C")
-          CALL WPKPHS4(LU,SO4CPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU, NH4PAK,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8(" OHL")
-          CALL WPKPHS4(LU,  OHPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,  OHPAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("H2OL")
-          CALL WPKPHS4(LU,H2O2PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,H2O2PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8(" O3L")
-          CALL WPKPHS4(LU,  O3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,  O3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("NO3L")
-          CALL WPKPHS4(LU, NO3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU, NO3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("HNOL")
-          CALL WPKPHS4(LU,HNO3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU,HNO3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("NH3L")
-          CALL WPKPHS4(LU, NH3PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU, NH3PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("NH4L")
-          CALL WPKPHS4(LU, NH4PAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
-
-          IBUF(3) = NC4TO8("SO4L")
-          CALL WPKPHS4(LU,SO4CPAL,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)
+         CALL WPKPHS4(LU, NH4PAL,LEVOX,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LX)
 
           IBUF(3) = NC4TO8("SCLF")
           CALL WPKPHS4(LU,SCLFPAK,ILEV,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,LH)

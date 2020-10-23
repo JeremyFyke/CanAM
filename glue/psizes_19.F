@@ -2,7 +2,9 @@
 #include "cppdef_sizes.h"
 !!--- NEW: #define _PAR_IOZTYP 
 !!--- NEW: #define _PAR_LEVOZ 
-!!--- NEW: #define _PAR_NRFP 
+!!--- NEW: #define _PAR_NRFP
+!!--- NEW: #define _PAR_IOXTYP 
+!!--- NEW: #define _PAR_LEVOX      
 
 !>\file
 !>\brief Brief description of the routine purpose.
@@ -115,6 +117,14 @@ C     * number of ozone levels
 C     * number of levels in Randel ozone dataset
       INTEGER, PARAMETER :: LEVOZC = 24
 
+C.....Oxidants
+
+C     * switch for input oxidants distribution
+      INTEGER, PARAMETER :: IOXTYP = _PAR_IOXTYP
+
+C     * number of oxidants levels 
+      INTEGER, PARAMETER :: LEVOX = _PAR_LEVOX
+      
 C.....Stratospheric aerosols
 C     * number of levels in ETHZ stratospheric aerosols dataset
 #if defined explvol
@@ -237,26 +247,30 @@ C
         IF (IOZTYP.NE.4.AND.IOZTYP.NE.6) CALL XIT("INPARMS", -2)
 #endif
         IF (IOZTYP.LT.1.OR.IOZTYP.GT.6)  CALL XIT("INPARMS", -3)
-
+C
+C       * PERMITTED CHOICES FOR OXIDANTS.
+C
+        IF (IOXTYP.LT.0.OR.IOXTYP.GT.1)  CALL XIT("INPARMS", -4)
+        
         IF (LONP.GE.LONSL) THEN
-          IF (MOD(LONP,LONSL).NE.0)      CALL XIT("INPARMS", -4)
+          IF (MOD(LONP,LONSL).NE.0)      CALL XIT("INPARMS", -5)
         ELSE
-          IF (MOD(LONSL,LONP).NE.0)      CALL XIT("INPARMS", -5)
+          IF (MOD(LONSL,LONP).NE.0)      CALL XIT("INPARMS", -6)
         ENDIF
 
         IF (LOND.GE.LONSLD) THEN
-          IF (MOD(LOND,LONSLD).NE.0)     CALL XIT("INPARMS", -6)
+          IF (MOD(LOND,LONSLD).NE.0)     CALL XIT("INPARMS", -7)
         ELSE
-          IF (MOD(LONSLD,LOND).NE.0)     CALL XIT("INPARMS", -7)
+          IF (MOD(LONSLD,LOND).NE.0)     CALL XIT("INPARMS", -8)
         ENDIF
-        IF (MOD(NLAT, NNODEX).NE.0)     CALL XIT("INPARMS", -8)
-        IF (MOD(NLATD,NNODEX).NE.0)      CALL XIT("INPARMS", -9)
-        IF (MOD(ILAT, NLATJ ).NE.0)      CALL XIT("INPARMS",-10)
-        IF (MOD(ILATD,NLATJD).NE.0)      CALL XIT("INPARMS",-11)
-        IF (MOD(LMTOTAL,NNODEX).NE.0)    CALL XIT("INPARMS",-12)
-        IF (MOD(LMTOTAL,2     ).NE.0)    CALL XIT("INPARMS",-13)
-        IF (MOD(LATOTAL,NNODEX).NE.0)    CALL XIT("INPARMS",-14)
-        IF (MOD(LATOTAL,2     ).NE.0)    CALL XIT("INPARMS",-15)
+        IF (MOD(NLAT, NNODEX).NE.0)      CALL XIT("INPARMS", -9)
+        IF (MOD(NLATD,NNODEX).NE.0)      CALL XIT("INPARMS",-10)
+        IF (MOD(ILAT, NLATJ ).NE.0)      CALL XIT("INPARMS",-11)
+        IF (MOD(ILATD,NLATJD).NE.0)      CALL XIT("INPARMS",-12)
+        IF (MOD(LMTOTAL,NNODEX).NE.0)    CALL XIT("INPARMS",-13)
+        IF (MOD(LMTOTAL,2     ).NE.0)    CALL XIT("INPARMS",-14)
+        IF (MOD(LATOTAL,NNODEX).NE.0)    CALL XIT("INPARMS",-15)
+        IF (MOD(LATOTAL,2     ).NE.0)    CALL XIT("INPARMS",-16)
 
 c-----------------------------------------------------------------------
 c       * IPID work space calculation

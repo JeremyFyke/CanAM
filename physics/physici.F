@@ -18,12 +18,19 @@
      9    LMAM,   LCSW,   LCLW, LSCOSP,
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,
+     A    KSTART,  KOUNT,    GMT,  MOIST,
      C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      D   ITRAC,ITRAFLX,
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
+C     *                           - "ibfb" switches common blocks passed in and consistency
+C     *                             checks applied.
+C     *                           - ITKE integer switch passed explicitly to COND11 and used
+C     *                             to determine what routine to call for vertical diffusion.
+C     *                             NOTE: switch via common block passed down to DRCOEF.
+C     * Jul 16/2020 - M. Lazare   - Modify conv17 call to support proper staggering      
 C     * Jan 24/2020 - S. Kharin   - Fix array bounds in UROW and VROW as (IL1:IL2,1:ILEV)
 C     * Mar 14/2019 - J. Cole     - Add Ghan radiative forcing
 C     * Feb 01/2019 - V. Arora    - Treat radiatively and biogechemically coupled
@@ -653,7 +660,9 @@ C
      C                                       PF,ZF,RMIXROL,SMIXROL,
      D                                       RREFROL,SREFROL,
      +                                       HRSLTE,HRLLTE
-C
+      REAL,   DIMENSION(ILG,ILEV)         :: OHPHS,H2O2PHS,O3PHS,NO3PHS,
+     1                                       HNO3PHS,NH3PHS,NH4PHS
+C     
 C     * INTERNAL WORK ARRAYS TO DETERMINE REFERENCE LEVEL INFORMATION
 C     * TO BE PASSED TO CLASS.
 C
@@ -749,6 +758,18 @@ C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
+C
+c
+c     * common block to hold switches controlling bit-for-bit for development
+c     * testing against CMIP6. A value of unity means use code that should give
+c     * bit-for-bit compared to CMIP6 (needs to be verified before testing new code!).
+c     * Ultimately, this will be replaced by a namelist, and discarded once a new
+c     * development version is ready for prime-time.      
+c
+      integer :: ibfb, ibfb_froot, itke
+      common /ibfb0/ ibfb
+      common /ibfb1/ ibfb_froot
+      common /ivrt / itke     
 
       REAL, DIMENSION(ILG,ILEV,3) :: HRSH2OROW
       REAL, DIMENSION(ILG,ILEV,9) :: HRSO3ROW, HRLH2OROW
@@ -1024,6 +1045,11 @@ C     * SET DEBUG "HOOKS".
 C
       KOUNTT=KOUNT
       JLATT=JLAT
+c
+c     * consistency check on bit-for-bit switches.
+c
+      if(ibfb.eq.1 .and. ibfb_froot.ne.1 ) call xit('IBFB',-1)
+      if(ibfb.eq.1 .and. itke.ne.0)        call xit('IBFB',-2)
 C
 C     * ABORT AFTER INITIAL TIMESTEP IF ANY OF INCOMING {SICN,SIC,SNO}
 C     * ARE NEGATIVE.
@@ -1217,6 +1243,7 @@ C
              ENDIF
         ENDDO
       ENDIF
+c     print *, '0ioxtyp,levox = ',ioxtyp,levox      
 C
 C     * CONNECT THE MONTHLY CHEMISTRY FORCING VALUES BY A STRAIGHT LINE
 C     * TO INTERPOLATE TO CURRENT TIMESTEP.
@@ -1226,8 +1253,8 @@ C
      1                OHROW,  OHROL,H2O2ROW,H2O2ROL,
      2                O3ROW,  O3ROL, NO3ROW, NO3ROL,
      3              HNO3ROW,HNO3ROL, NH3ROW, NH3ROL,
-     4               NH4ROW, NH4ROL,SO4CROW,SO4CROL,
-     5              IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAYT,ISULF)
+     4               NH4ROW, NH4ROL,
+     5              IL1,IL2,ILG,LEVOX,DELT,GMT,IDAY,MDAYT)
 #if defined (pla)
 #if defined (pfrc)
 C
@@ -1654,13 +1681,13 @@ C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
      1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
-      CALL COND11(ISULF,XROW,THROW(1,2),QROW(1,2),HROW(1,2),ZCLF,ZCDN,
-     1            DSHJ,SHJ,SHTJ,RAINLS,SNOW,PRESSG,SO4CROW,QLWC,
+      CALL COND11(XROW,THROW(1,2),QROW(1,2),HROW(1,2),ZCLF,ZCDN,
+     1            DSHJ,SHJ,SHTJ,RAINLS,SNOW,PRESSG,QLWC,
      2            QIWC,TFROW(1,2),DQLDT,ZFEVAP,ZMRATEP,ZFSNOW,ZMLWC,
      3            CLRFR,ZFRAIN,CVARROW,CVMCROW,CVSGROW,PBLTROW,QC,RHC,
-     4            CLRFS,ZFSUBL,QCWVAR,
+     4            CLRFS,ZFSUBL,QCWVAR,XLMROW,SVARROW,
      4            ALMCROW,ALMXROW,DTADV,NTRAC,ILG,IL1,IL2,ILEV,LEV,LEVS,
-     5            IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,
+     5            IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,ITKE,
      6            RMIXROL,SMIXROL,RREFROL,SREFROL,
      7            AGGROL,AUTROL,CNDROL,DEPROL,
      8            EVPROL,FRHROL,FRKROL,FRSROL,
@@ -1707,12 +1734,34 @@ C
         VSCIROW(IL) = VSCIROW(IL) + VITERM*SACIROL(IL,L)*SAVERAD
         VSCLROW(IL) = VSCLROW(IL) + VITERM*SACLROL(IL,L)*SAVERAD
         VSUBROW(IL) = VSUBROW(IL) + VITERM*SUBROL (IL,L)*SAVERAD
-         VSEDIROW(IL) = VSEDIROW(IL) + VITERM*SEDIROL (IL,L)*SAVERAD
+        VSEDIROW(IL)= VSEDIROW(IL)+ VITERM*SEDIROL(IL,L)*SAVERAD
       ENDDO
       ENDDO
 #endif
+C
+C     * INTERPOLATE OXIDANTS TO MODEL LEVELS EVERY TIMESTEP.
+C     * FOR IOXTYP=0, THEY ARE ALREADY ON MODEL LEVELS AND DON'T
+C     * HAVE TO BE INTERPOLATED.
+C      
+      IF(IOXTYP.EQ.0)                                         THEN
+        OHPHS  (IL1:IL2,1:ILEV) = OHROW  (IL1:IL2,1:ILEV)
+        H2O2PHS(IL1:IL2,1:ILEV) = H2O2ROW(IL1:IL2,1:ILEV)
+        O3PHS  (IL1:IL2,1:ILEV) = O3ROW  (IL1:IL2,1:ILEV)        
+        NO3PHS (IL1:IL2,1:ILEV) = NO3ROW (IL1:IL2,1:ILEV)
+        HNO3PHS(IL1:IL2,1:ILEV) = HNO3ROW(IL1:IL2,1:ILEV)
+        NH3PHS (IL1:IL2,1:ILEV) = NH3ROW (IL1:IL2,1:ILEV)
+        NH4PHS (IL1:IL2,1:ILEV) = NH4ROW (IL1:IL2,1:ILEV)
+      ELSE
+C
+C       * INTERPOLATE OXIDANTS TO MODEL THERMODYNAMIC LEVELS.
+C
+        CALL OXP2E(OHPHS,H2O2PHS,O3PHS,NO3PHS,HNO3PHS,NH3PHS,NH4PHS,
+     1             OHROW,H2O2ROW,O3ROW,NO3ROW,HNO3ROW,NH3ROW,NH4ROW,
+     2             PRESSG,SHJ,LEVOX,ILEV,IL1,IL2,ILG,IOXTYP)
+      ENDIF
+C      
       IF(IOZCHEM.EQ.0)                                         THEN
-        OZCHM(IL1:IL2,1:ILEV) = O3ROW(IL1:IL2,1:ILEV)
+        OZCHM(IL1:IL2,1:ILEV) = O3PHS(IL1:IL2,1:ILEV)
       ELSE
 C
 C       * INTERPOLATE CHEMICAL OZONE TO MODEL LEVELS EVERY STEP.
@@ -1730,34 +1779,31 @@ C
      1              LEVOZC,LEV,IL1,IL2,ILG,IOZTYP4)
         OZCHM(IL1:IL2,1:ILEV) = DUMMY1(IL1:IL2,2:ILEV+1)
       ENDIF
-C
-      IF(ISULF.EQ.1)                                                THEN
 #if defined (pla)
 #if defined (pam)
-        CALL XTCHEMPAM(XROW,THROW(1,2),QROW(1,2),
-     1                 SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP,
-     2                 SFRCROL,OHROW,H2O2ROW,OZCHM,NO3ROW,
-     3                 HNO3ROW,NH3ROW,NH4ROW,ISVCHEM,
-     4                 DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW,
-     5                 ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU,
-     6                 ITRWET,ISO2,IDMS,IHPO,KOUNT,DTADV,NLATJ,
-     7                 SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV        )
+      CALL XTCHEMPAM(XROW,THROW(1,2),QROW(1,2),
+     1               SGPP,DSHJ,SHJ,CSZROW,PRESSG,IAIND,NTRACP,
+     2               SFRCROL,OHPHS,H2O2PHS,OZCHM,NO3PHS,
+     3               HNO3PHS,NH3PHS,NH4PHS,ISVCHEM,
+     4               DOX4ROW,DOXDROW,NOXDROW,ZCLF,ZMRATEP,ZFSNOW,
+     5               ZFRAIN,ZMLWC,ZFEVAP,CLRFR,CLRFS,ZFSUBL,ATAU,
+     6               ITRWET,ISO2,IDMS,IHPO,KOUNT,DTADV,NLATJ,
+     7               SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV        )
 #endif
 #else
-        CALL XTCHEMIE6(XROW,
-     1                 THROW(1,2),QROW(1,2),ZDETROW,
-     2                 DSHJ,SHJ,CSZROW,PRESSG,
-     3                 SFRCROL,OHROW,H2O2ROW,OZCHM,NO3ROW,
-     4                 HNO3ROW,NH3ROW,NH4ROW,WDLDROW,WDLBROW,WDLOROW,
-     5                 WDLSROW,SLO3ROW,SLHPROW,PHLROW,ISVCHEM,
-     6                 WDL4ROW,WDL6ROW,DEPBROL,DOX4ROW,DOXDROW,NOXDROW,
-     7                 ZCLF,ZMRATEP,ZFSNOW,ZFRAIN,ZMLWC,ZFEVAP,
-     8                 CLRFR,CLRFS,ZFSUBL,ITRAC,ITRPHS,ITRWET,ISULF,
-     9                 ISO2,IDMS,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
-     A                 IBCO,IBCY,IOCO,IOCY,KOUNT,DTADV,NLATJ,
-     B                 SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV        )
+      CALL XTCHEMIE6(XROW,
+     1               THROW(1,2),QROW(1,2),ZDETROW,
+     2               DSHJ,SHJ,CSZROW,PRESSG,
+     3               SFRCROL,OHPHS,H2O2PHS,OZCHM,NO3PHS,
+     4               HNO3PHS,NH3PHS,NH4PHS,WDLDROW,WDLBROW,WDLOROW,
+     5               WDLSROW,SLO3ROW,SLHPROW,PHLROW,ISVCHEM,
+     6               WDL4ROW,WDL6ROW,DEPBROL,DOX4ROW,DOXDROW,NOXDROW,
+     7               ZCLF,ZMRATEP,ZFSNOW,ZFRAIN,ZMLWC,ZFEVAP,
+     8               CLRFR,CLRFS,ZFSUBL,ITRAC,ITRPHS,ITRWET,
+     9               ISO2,IDMS,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
+     A               IBCO,IBCY,IOCO,IOCY,KOUNT,DTADV,NLATJ,
+     B               SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV        )
 #endif
-      ENDIF
 
 C     * ZERO OUT LIQUID/ICE AND CLOUD AMOUNT IN UPPER STRATOSPHERE.
 
@@ -1902,7 +1948,7 @@ C     * DEEP AND SHALLOW CONVECTION DRIVER.
 C
       CALL CONV17(THROW(1,2),QROW(1,2),UROW,VROW,RAINDC,
      1           RAINSC,PRESSG,TCVROW,PBLTROW,DSHJ,SHJ,
-     2           SHTJ(1,2),TFROW(1,2),WSTROL,
+     2           SGJ,SHTJ(1,2),SGBJ,TFROW(1,2),WSTROL,
      3           UTENDCV,VTENDCV,SHTJ,XROW,
      4           DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
      5           CO2CHM,OZCHM,SSO3ROW,SSHPROW,
@@ -1910,7 +1956,7 @@ C
      7           CAPEROW, BCDROW, BCSROW, TCDROW, TCSROW,CDCBROW,
      8           CSCBROW,DEPBROL, BCDROL, TCDROL,
      9           WDD4ROW,WDD6ROW,WDS4ROW,WDS6ROW,
-     A           CLCVROW,SO4CROW,QFXROW,TFXROW,WDDDROW,
+     A           CLCVROW,QFXROW,TFXROW,WDDDROW,
      B           WDDBROW,WDDOROW,WDDSROW,WDSDROW,WDSBROW,WDSOROW,
      C           WDSSROW,
      D           CBMFROL,CQFXROW,CHFXROW,SCLFROW,SCDNROW,SLWCROW,
@@ -1920,9 +1966,9 @@ C
      G           ILEV,ILEV-1,LEV,ILG,IL1,IL2,
      H           RGAS,GRAV,CPRES,DELT,DTADV,JLAT,JLATPR,KOUNT,
      I           ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
-     J           NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
+     J           NTRAC,ITRAC,ITRPHS,ITRCCH,
      K           ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
-     M           IOCO,IOCY,IPAM)
+     M           IOCO,IOCY,IPAM,LSTAG)
 #if (defined(pla) && defined(pam))
 C
 C     * SAVE AEROSOL BURDENS AFTER CONVECTION.
@@ -3617,7 +3663,8 @@ C
 C     * UPDATING TFROW TO BE CONSISTENT WITH MODIFIED THROW.
 C
       CALL THCAL4 (THROWX,TFROW,THROW(1,2),GTROW,
-     1             SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
+     1     SHJ,SHTJ,SHXKJ,ILEV,ILEV+1,ILG,IL1,IL2)
+      IF(ITKE.EQ.0)                                                 THEN
       CALL VRTDF22(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
      1             UTG,        VTG,
      2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
@@ -3640,7 +3687,32 @@ C
      E             DTADV,      ILG,       IL1,       IL2,     IM,
      F             ILEV,       ILEV+1,    LEVS,      NTRAC,   IPAM,
      G             ISAVLS,     SAVERAD,   SAVEBEG                      )
-
+      ELSE
+      CALL VRTDFTKE(THROW(1,2), QROW(1,2), UROW,     VROW,     XROW,
+     1             UTG,        VTG,
+     2             UFSIROL,    VFSIROL,   UFSOROL,  VFSOROL,
+     3             UFSROL,     VFSROL,    UFSROW,   VFSROW,
+     +             UFSINSTROL, VFSINSTROL,
+     4             PBLTROW,
+     5             CNDROL,     DEPROL,    WSUB, RKMROL, RKHROL, RKQROL,
+     +             XLMROW,     TKEMROW,   SVARROW,   XLMROT,
+C
+C    ------------- OUTPUTS OR UPDATED INPUTS ARE ABOVE THIS LINE,
+C    ------------- INPUTS ARE BELOW.
+C
+     6             GTROT,      QGROT,     CDMROT,    QFSROT,  HFSROT,
+     7             GTROW,      QGROW,     CDM,       QFSROL,  HFSROL,
+     8             FAREROT,    PRESSG,    CHTOP,     ZSPD,    FLNDROW,
+     9             CQFXROW,    CHFXROW,   UTENDCV,   VTENDCV,
+     A             UTENDGW,    VTENDGW,   TSGB,      TFROW,   SGJ,
+     B             SGBJ,       SHTXKJ,    SHXKJ,     SHTJ,    SHTJ(1,2),
+     C             SHJ,        DSGJ,      DSHJ,      CVSGROW,
+     D             ITRPHS,     ILWC,      IIWC,      IOWAT,   IOSIC,
+     E             DTADV,      DELT,      ILG,       IL1,     IL2,
+     F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
+     G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
+      ENDIF   
+      
       IF(JLAT.EQ.JLATPR)                                       THEN
         CALL PRNTROW(THROW,'TH     ','AFTER VRTDFS  ',LEV,0,
      1               ILG,IL1,IL2,JLAT)

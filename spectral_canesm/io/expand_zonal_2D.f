@@ -16,7 +16,7 @@
        REAL, INTENT(OUT) :: data_out(nx_out) !< Output with zonal value expanded to 2D array 
        
 ! Input data
-       REAL, INTENT(IN) :: data_out(nx_out) !< Zonal input
+       REAL, INTENT(IN) :: data_in(nx_in) !< Zonal input
        INTEGER, INTENT(IN) :: nlat          !< Number of points along the latitude dimension
        INTEGER, INTENT(IN) :: nlon          !< Number of points along the longitude dimension
        INTEGER, INTENT(IN) :: nx_out        !< Number of points in the output data
@@ -26,25 +26,28 @@
 
       INTEGER :: ilat
       INTEGER :: ilon
-      INTEGER :: count
+      INTEGER :: icount 
       
 ! Loop over the data and expand the zonal data so it fills the 2D data, replicating the
 ! zonal data for each longitude point.
 ! Not that it is assumed that the 2D array has longitude as the fastest varying dimension,
 ! then the latitude dimension.
 
-       count = 0
+       icount = 0
        DO ilat = 1, nlat
          DO ilon = 1, nlon
-           count = count + 1
-           data_out(count) = data_in(ilat)
+           icount = icount + 1
+           data_out(icount) = data_in(ilat)
          END DO ! i
        END DO ! j
 ! There is an extra element in the output data, set it to the first element to avoid it
 ! having junk in it.
-       count = count + 1
-       data_out(count) = data_in(1)
-      
+       icount = icount + 1
+       data_out(icount) = data_in(1)
+
+       RETURN
+       
+       END SUBROUTINE EXPAND_ZONAL_2D
 !> \file
-!> Expand a zonal field so it fills a 2D field in which the zonal data is replicated for
-! each point long the longitude dimension.
+!> Expand a zonal field so it fills a 2D field in which the zonal data
+!! is replicated for each point long the longitude dimension.

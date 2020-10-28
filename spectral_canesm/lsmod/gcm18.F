@@ -1002,9 +1002,9 @@ C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
       DATA ALFMOD/1.0/
       DATA PTMIN  /  1.E-10/
       DATA TREF   /  300.00/
-+#ifdef mam
+#ifdef mam
       DATA TREF   /  1500.00/
-+#endif      
+#endif      
       DATA PSREF  /  80000./
 C
       DATA RLIM   /  0.025/

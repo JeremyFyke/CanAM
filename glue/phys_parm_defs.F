@@ -19,12 +19,14 @@
 
       real ::  pp_solar_const
       integer :: pp_rdm_num_pert
+      real :: pp_mam_damp_gw_time
 
       !--- namelist used to read in parmsub parameters
       !--- This namelist is read in init_phys_parm
 
       namelist /phys_parm/ pp_solar_const,
-     &                     pp_rdm_num_pert
+     &                     pp_rdm_num_pert,
+     &                     pp_mam_damp_gw_time
 
       END MODULE PHYS_PARM_DEFS
 !> \file

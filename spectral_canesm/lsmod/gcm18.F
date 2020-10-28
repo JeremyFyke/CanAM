@@ -469,7 +469,8 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
 #endif
-      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
+      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert, 
+     &                           pp_mam_damp_gw_time
 #if defined relax
       USE RELAX_PARM_DEFS
 #endif
@@ -1001,6 +1002,9 @@ C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
       DATA ALFMOD/1.0/
       DATA PTMIN  /  1.E-10/
       DATA TREF   /  300.00/
++#ifdef mam
+      DATA TREF   /  1500.00/
++#endif      
       DATA PSREF  /  80000./
 C
       DATA RLIM   /  0.025/
@@ -3914,9 +3918,16 @@ C
 C     * SWAP PROGNOSTIC SPECTRAL DATA TO FORMAT MORE SUITABLE FOR
 C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2".
 C
-      CALL SWAPF(SPEC1,SPEC2,
-     1           PS,P,C,T,ES,TRAC,FVORT,
-     2           LA,ILEV,LEVS,NTRSPEC,WRKT,UNITF)
+      IF ((LMAM .AND. KOUNT*DELT .LT. pp_mam_damp_gw_time) .OR. 
+     1    (.NOT. LMAM)) THEN
+        CALL SWAPF(SPEC1,SPEC2,
+     1             PS,P,C,T,ES,TRAC,FVORT,
+     2             LA,ILEV,LEVS,NTRSPEC,WRKT,UNITF)
+      ELSE
+        CALL SWAPF(SPEC1,SPEC2,
+     1             PS,P,C,T,ES,TRAC,FVORT,
+     2             LA,ILEV,LEVS,NTRSPEC,WRKT,HOSKF)
+      ENDIF  
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_postlin = timer(date_time)
@@ -4101,7 +4112,13 @@ C
       wc_legbd   = wc_legbd + (w2_legbd - w1_legbd)
 #endif
 C
-      CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,UNITF)
+      IF ((LMAM .AND. KOUNT*DELT .LT. pp_mam_damp_gw_time) .OR. 
+     1    (.NOT. LMAM)) THEN
+        CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,UNITF)
+      ELSE
+        CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,HOSKF)
+      ENDIF
+      
       DEALLOCATE(SPTP)
 C=====================================================================
 C     * PERFORM AN IMPLICIT TIMESTEP MINUS THE PHYSICS
@@ -5326,7 +5343,7 @@ C
      1              LM,MINDEX,LMTOTAL,LSR,
      2              DT,KTR,SG,SH,ITRSPEC,NTRSPEC,
      3              DISP,DISC,DIST,DISES,DISX,SCRIT,
-     4              KFIRST,KLAST,NFIRST)
+     4              KFIRST,KLAST,NFIRST,LMAM)
 
 C SAVE THE TEMPERATURE AND SPECIFIC HUMIDITY FOR THE LAST TIMESTEP
 

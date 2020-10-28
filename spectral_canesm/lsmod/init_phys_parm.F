@@ -42,8 +42,9 @@ C==================================================================
 
 c-----------------------------------------------------------------------
       !--- Set the physical parameter defaults
-      pp_solar_const = 1361.0 ! Units => W/m^2
-      pp_rdm_num_pert = 0     ! Unitless
+      pp_solar_const = 1361.0         ! Units => W/m^2
+      pp_rdm_num_pert = 0             ! Unitless
+      pp_mam_damp_gw_time = 1209600.0 ! Seconds
 
       !--- Read physical parameter set in parmsub from a namelist
 

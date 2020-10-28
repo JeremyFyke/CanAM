@@ -593,6 +593,7 @@ C
       USE COSP_DEFS, ONLY: ISCOSP, LEV_COSP_MAX, TEMP_COSP_MAX
 
 #endif
+      USE phys_parm_defs, only : pp_mam_damp_gw_time
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -1136,7 +1137,7 @@ C
 C     * SET FLAG TO PUT STRONG OVERHEAD ABSORBER ON IN FIRST TWO WEEKS
 C     * OF MAM RUN WITH INITSP=ON.
 C
-      IF(KOUNT*DELT.LT.1209600) THEN
+      IF(KOUNT*DELT .LT. pp_mam_damp_gw_time) THEN
          IDAMP=1
       ELSE
          IDAMP=0

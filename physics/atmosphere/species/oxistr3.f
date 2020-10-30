@@ -14,7 +14,7 @@
      6                     ZCLF,   KCALC,      TH,     QV,     SHJ,  
      7                   PRESSG,     THG,    RGAS,   EPS1,   DQLDT,  
      8                    ZTMST,  ZXTP1C,    ZSO4,   AF1V,    AF2V,
-     9                     AMHV,  ITRPHS,   ISULF,   ILWCP,  ICHEM,
+     9                     AMHV,  ITRPHS,   ILWCP,  ICHEM,
      A                  SLO3ROW, SLHPROW,  PHLROW, SAVERAD,
      B                      LEV, ISVCHEM,    GRAV,    DSHJ,
      C                     WRK1,    WRK2,    WRK3, ZHENRY            )
@@ -157,7 +157,6 @@ C
  5    CONTINUE                                                          
       IF ( ITRAC.NE.0 ) THEN
          KCHEM=   ITRPHS(ISO2).GT.0 .AND. ITRPHS(ISO4).GT.0 
-     1      .AND. ISULF.NE.0
       END IF
 C
 C     * TEST IF SUFFICIENT LIQUID WATER IS AVAILABLE.

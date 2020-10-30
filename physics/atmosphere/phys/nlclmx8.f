@@ -9,7 +9,7 @@
      2                   TICE,HV,HS,IIWC,ILWC,MSG,IL1,IL2,ILG,ILEV,
      3                   LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
      4                   QINT,TVPPBL,TAU,XINT,SXFLX,
-     5                   BCR,PBLT,ZER,QTN,HMNN,
+     5                   BCR,ZER,QTN,HMNN,
      6                   QCW,ZCLF,ZCRAUT,SSH,ALMX,ALMC,VMODL,
      7                   ALMIX,  DHLDZ,   DRWDZ,   HMNMIN,    QTMIN, 
      8                   IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS       )     
@@ -111,7 +111,6 @@ C
       REAL   CDM    (ILG)       !<Variable description\f$[units]\f$
       REAL   PRESSG (ILG)       !<Variable description\f$[units]\f$
       REAL   X      (ILG)       !<Variable description\f$[units]\f$
-      REAL   PBLT   (ILG)       !<Variable description\f$[units]\f$
       REAL   ZER    (ILG)       !<Variable description\f$[units]\f$
       REAL   QTN    (ILG)       !<Variable description\f$[units]\f$
       REAL   HMNN   (ILG)       !<Variable description\f$[units]\f$

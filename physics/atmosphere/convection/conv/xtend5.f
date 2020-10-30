@@ -3,11 +3,17 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE XTEND5( DUDT,DVDT,XGA,XFA,XUA,XDA,SCA,DXDT,XG,XF,XU,XD,
+
+      SUBROUTINE XTEND5( DUDT,DVDT,XGA,XFA,XUA,XDA,DXDT,XG,XF,XU,XD,
      1                   SC,RU,MU,MD,DSR,WRKX,WRKXA,SUMDX,WRK,DP,PFG,PG,
      2                   PRESSG,MB,AMBCOR,JB,JT,MX,ITRPHS,DT,GRAV,ROG,
-     3                   ILG,ILEV,IL1G,IL2G,MSG,IU,IV,NTRAC,NTRACA )
+     3                   ILG,ILEV,IL1G,IL2G,MSG,IU,IV,NTRAC,NTRACA,
+     4                   LSTAG,PSTAG,PFSTAG)
 C-----------------------------------------------------------------------
+C     * JUN 09/2020 - N.MCFARLANE.    NEW VERSION POST-CMIP6.
+C     *                               - ADDED CODE FOR STAGGERED LEVELING
+C     *                                 UNDER CONTROL OF "LSTAG" SWITCH.
+C     *                               - UNUSED "SCA" REFERENCES REMOVED.      
 C     * APR 30/2012 - K.VONSALZEN.    NEW VERSION FOR GCM16:
 C     *                               - BUGFIX TO ADD DSR IN LOOPS 395,
 C     *                                 400,405.
@@ -45,59 +51,28 @@ C-----------------------------------------------------------------------
      +INTEGER (I-N)
 C      
 C     * MULTI-LEVEL WORK FIELDS. 
-C
-      REAL WRK(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL PFG(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DP(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL MU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL PG(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL MD(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DSR(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DUDT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DVDT(ILG,ILEV) !<Variable description\f$[units]\f$
-
-      REAL XGA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XUA(ILG,ILEV,NTRACA)!<Variable description\f$[units]\f$
-      REAL XDA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XFA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL WRKXA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL SCA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-
-      REAL WRKX(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XG(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XF(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XD(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL SC(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL RU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
 C      
-      REAL   SUMDX(ILG,NTRAC) !<Variable description\f$[units]\f$
+      REAL   WRK (ILG,ILEV), PFG (ILG,ILEV), DP (ILG,ILEV),MU(ILG,ILEV),
+     1       PG  (ILG,ILEV), MD  (ILG,ILEV), DSR(ILG,ILEV), 
+     2       DUDT(ILG,ILEV), DVDT(ILG,ILEV), 
+     3       PSTAG(ILG,ILEV), PFSTAG(ILG,ILEV)
+C
+      REAL   XGA  (ILG,ILEV,NTRACA), XUA (ILG,ILEV,NTRACA),
+     1       XDA  (ILG,ILEV,NTRACA), XFA (ILG,ILEV,NTRACA),
+     2       WRKXA(ILG,ILEV,NTRACA)
+C
+      REAL   WRKX (ILG,ILEV,NTRAC), DXDT(ILG,ILEV,NTRAC),
+     1       XG  (ILG,ILEV,NTRAC),  XF  (ILG,ILEV,NTRAC),
+     2       XU  (ILG,ILEV,NTRAC),  XD  (ILG,ILEV,NTRAC),
+     3       SC  (ILG,ILEV,NTRAC),  RU  (ILG,ILEV,NTRAC)
+      REAL   SUMDX(ILG,NTRAC)
 C     
 C     * SINGLE-LEVEL WORK FIELDS. 
 C      
-      REAL MB(ILG) !<Variable description\f$[units]\f$
-      REAL PRESSG(ILG) !<Variable description\f$[units]\f$
-      REAL AMBCOR(ILG) !<Variable description\f$[units]\f$
-      INTEGER MX(ILG) !<Variable description\f$[units]\f$
-      INTEGER JT(ILG)!<Variable description\f$[units]\f$
-      INTEGER JB(ILG) !<Variable description\f$[units]\f$
-      INTEGER ITRPHS(NTRAC) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-
-      
+      REAL      MB(ILG), PRESSG(ILG), AMBCOR(ILG)
+      INTEGER MX(ILG), JT(ILG), JB(ILG)
+      INTEGER ITRPHS(NTRAC)
+      LOGICAL LSTAG
 C
 C     * INTERNAL FUNCTIONS.
 C
@@ -214,25 +189,75 @@ C
       DO 395 IL=IL1G,IL2G
         IF ( MB(IL).GT.0. ) THEN
           L=JB(IL)
+c*
+          IF(LSTAG) THEN
+          IF(L.EQ.ILEV) THEN
+          WGT1=PRESSG(IL)*0.01-PSTAG(IL,L)
+          ELSE
+          WGT1=PFSTAG(IL,L+1)-PSTAG(IL,L)
+          ENDIF
+          WGT2=PSTAG(IL,L)-PFSTAG(IL,L)
+          DPSTAG=WGT1+WGT2
+          DSRAV=(WGT1*DSR(IL,L)+WGT2*DSR(IL,L-1))/DPSTAG
+          DUDT(IL,L)=DUDT(IL,L)-WRKXA(IL,L,IU)*DSRAV/DPSTAG
+          DVDT(IL,L)=DVDT(IL,L)-WRKXA(IL,L,IV)*DSRAV/DPSTAG
+
+          ELSE
+c*
           DUDT(IL,L)=DUDT(IL,L)-WRKXA(IL,L,IU)*DSR(IL,L)/DP(IL,L)
           DVDT(IL,L)=DVDT(IL,L)-WRKXA(IL,L,IV)*DSR(IL,L)/DP(IL,L)
+         ENDIF
         END IF
  395  CONTINUE
       DO 400 L=MSG+1,ILEV-1
       DO 400 IL=IL1G,IL2G
          IF ( L.GT.JT(IL) .AND. L.LT.JB(IL) .AND. MB(IL).GT.0.
      1                                                         ) THEN
+c*
+         IF (LSTAG) THEN
+           WGT1=PFSTAG(IL,L+1)-PSTAG(IL,L)
+           WGT2=PSTAG(IL,L)-PFSTAG(IL,L)
+           DPSTAG=WGT1+WGT2
+           IF(L.EQ.MSG+1) THEN 
+           DSRAV=(WGT1*DSR(IL,L)+WGT2)/DPSTAG
+           ELSE
+           DSRAV=(WGT1*DSR(IL,L)+WGT2*DSR(IL,L-1))/DPSTAG
+           ENDIF
+           DUDT(IL,L)=DUDT(IL,L)
+     1        +( WRKXA(IL,L+1,IU)-WRKXA(IL,L,IU) )*DSRAV/DPSTAG
+           DVDT(IL,L)=DVDT(IL,L)
+     1        +( WRKXA(IL,L+1,IV)-WRKXA(IL,L,IV) )*DSRAV/DPSTAG
+         ELSE
+c*
            DUDT(IL,L)=DUDT(IL,L)
      1        +( WRKXA(IL,L+1,IU)-WRKXA(IL,L,IU) )*DSR(IL,L)/DP(IL,L)
            DVDT(IL,L)=DVDT(IL,L)
      1        +( WRKXA(IL,L+1,IV)-WRKXA(IL,L,IV) )*DSR(IL,L)/DP(IL,L)
+           ENDIF
+c*
           ENDIF
  400  CONTINUE
       DO 405 IL=IL1G,IL2G
          IF ( MB(IL).GT.0. ) THEN
            L=JT(IL)
+c*
+           IF (LSTAG) THEN
+           WGT1=PFSTAG(IL,L+1)-PSTAG(IL,L)
+           WGT2=PSTAG(IL,L)-PFSTAG(IL,L)
+           DPSTAG=WGT1+WGT2
+           IF (L.EQ.MSG+1) THEN
+           DSRAV=(WGT1*DSR(IL,L)+WGT2)/DPSTAG
+           ELSE
+           DSRAV=(WGT1*DSR(IL,L)+WGT2*DSR(IL,L-1))/DPSTAG
+           ENDIF
+           DUDT(IL,L)=DUDT(IL,L)+WRKXA(IL,L+1,IU)*DSRAV/DPSTAG
+           DVDT(IL,L)=DVDT(IL,L)+WRKXA(IL,L+1,IV)*DSRAV/DPSTAG
+           ELSE 
+c*          
            DUDT(IL,L)=DUDT(IL,L)+WRKXA(IL,L+1,IU)*DSR(IL,L)/DP(IL,L)
            DVDT(IL,L)=DVDT(IL,L)+WRKXA(IL,L+1,IV)*DSR(IL,L)/DP(IL,L)
+          ENDIF
+c*
          END IF
  405  CONTINUE
 C
@@ -382,12 +407,31 @@ C
          DO 620 L=2,ILEV
          DO 620 IL=IL1G,IL2G
             IF ( L.LE.JB(IL) .AND. L.GT.JT(IL) .AND. MB(IL).GT.0. ) THEN 
+c*
+           WGT1=PFSTAG(IL,L+1)-PSTAG(IL,L)
+           WGT2=PSTAG(IL,L)-PFSTAG(IL,L)
+           DPSTAG=WGT1+WGT2
+           DSRAV=(WGT1*DSR(IL,L)+WGT2*DSR(IL,L-1))/DPSTAG
+c*
                IF ( WRK(IL,L).LT.PFG(IL,L) ) THEN
+c*
+                IF(LSTAG) THEN
+                 AINTP=(PFG(IL,L)-WRK(IL,L))*XGA(IL,L-1,N)
+                 WRKXA(IL,L,N)=AINTP/(DT*GRAV*DSRAV)
+                 ELSE
                  AINTP=(PFG(IL,L)-WRK(IL,L))*XGA(IL,L-1,N)/DP(IL,L-1)
                  WRKXA(IL,L,N)=AINTP*DP(IL,L-1)/(DT*GRAV*DSR(IL,L))
+                 ENDIF
+c*
                ELSE IF ( WRK(IL,L).GT.PFG(IL,L) ) THEN
+c*
+                IF(LSTAG) THEN
+                 AINTP=(PFG(IL,L)-WRK(IL,L))*XGA(IL,L,N)
+                 WRKXA(IL,L,N)=AINTP/(DT*GRAV*DSRAV)
+                ELSE
                  AINTP=(PFG(IL,L)-WRK(IL,L))*XGA(IL,L,N)/DP(IL,L)
                  WRKXA(IL,L,N)=AINTP*DP(IL,L)/(DT*GRAV*DSR(IL,L))
+               ENDIF
                ENDIF
             ENDIF
  620     CONTINUE
@@ -395,19 +439,57 @@ C
 C
       L=ILEV
       DO 675 IL=IL1G,IL2G
+c*
+        
+           WGT1=PRESSG(IL)*0.01-PSTAG(IL,L)
+           WGT2=PSTAG(IL,L)-PFSTAG(IL,L)
+           DPSTAG=WGT1+WGT2
+           DSRAV=(WGT1*DSR(IL,L)+WGT2*DSR(IL,L-1))/DPSTAG
+c*
+      IF(LSTAG) THEN
+       
+         DUDT(IL,L)=DUDT(IL,L)+WRKXA(IL,L,IU)*GRAV/DPSTAG
+     1             *DSRAV
+         DVDT(IL,L)=DVDT(IL,L)+WRKXA(IL,L,IV)*GRAV/DPSTAG
+     1             *DSRAV
+
+      ELSE  
          DUDT(IL,L)=DUDT(IL,L)+WRKXA(IL,L,IU)*GRAV/DP(IL,L)
      1             *DSR(IL,L)
          DVDT(IL,L)=DVDT(IL,L)+WRKXA(IL,L,IV)*GRAV/DP(IL,L)
      1             *DSR(IL,L)
+       ENDIF
+c*
  675  CONTINUE
       DO 680 L=MSG+1,ILEV-1
       DO 680 IL=IL1G,IL2G
+c* 
+           WGT1=PFSTAG(IL,L+1)-PSTAG(IL,L)
+           WGT2=PSTAG(IL,L)-PFSTAG(IL,L)
+           DPSTAG=WGT1+WGT2
+           IF(L.EQ.MSG+1) THEN
+           DSRAV=(WGT1*DSR(IL,L)+WGT2)/DPSTAG
+           ELSE
+           DSRAV=(WGT1*DSR(IL,L)+WGT2*DSR(IL,L-1))/DPSTAG
+           ENDIF
+c*
+       IF(LSTAG) THEN
+         DUDT(IL,L)=DUDT(IL,L)
+     1               -( WRKXA(IL,L+1,IU)-WRKXA(IL,L,IU) )*GRAV
+     2                 *DSRAV/DPSTAG
+         DVDT(IL,L)=DVDT(IL,L)
+     1               -( WRKXA(IL,L+1,IV)-WRKXA(IL,L,IV) )*GRAV
+     2                 *DSRAV/DPSTAG
+
+       ELSE
          DUDT(IL,L)=DUDT(IL,L)
      1               -( WRKXA(IL,L+1,IU)-WRKXA(IL,L,IU) )*GRAV
      2                 *DSR(IL,L)/DP(IL,L)
          DVDT(IL,L)=DVDT(IL,L)
      1               -( WRKXA(IL,L+1,IV)-WRKXA(IL,L,IV) )*GRAV
      2                 *DSR(IL,L)/DP(IL,L)
+       ENDIF
+c*
  680  CONTINUE 
 C
 C     * TENDENCIES FROM VERTICAL FLUXES IN CLOUD AND ENVIRONMENT, 
@@ -442,6 +524,7 @@ C
 C                                                                       
       RETURN                                                            
       END
+
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
@@ -454,4 +537,4 @@ C
 !! \f{equation}{
 !!  F_1=ma_1
 !! \f}
-
+      

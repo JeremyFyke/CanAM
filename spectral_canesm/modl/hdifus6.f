@@ -7,7 +7,7 @@
      1                    LM,MINDEX,LMTOTAL,LSR,
      2                    DT,KTR,S,SH,ITRAC,NTRAC,
      3                    DISP,DISC,DIST,DISES,DISX,SCRIT,
-     4                    KFIRST,KLAST,NFIRST)
+     4                    KFIRST,KLAST,NFIRST,LMAM)
 
 C     * JAN 12/07 - M.LAZARE/     NEW VERSION FOR GCM15F:
 C     *             C.MCLANDRESS. CORRECT LAPLACIAN DIFFUSION
@@ -89,9 +89,17 @@ C
 C     ***  DISSIPATION ON P,C, AND T.
 C
       DO 220 L=1,ILEV
-         DSP=DISP*FS(S(L),AMP,SCRIT)
-         DSC=DISC*FS(S(L),AMP,SCRIT)
-         DST=DIST*FS(SH(L),AMP,SCRIT)
+        
+         IF (LMAM) THEN
+            DSP=DISP*1.0
+            DSC=DISC*1.0
+            DST=DIST*1.0
+         ELSE
+            DSP=DISP*FS(S(L),AMP,SCRIT)
+            DSC=DISC*FS(S(L),AMP,SCRIT)
+            DST=DIST*FS(SH(L),AMP,SCRIT)
+         END IF         
+         
          DO 210 M=1,LM
             ICOUNT=0
             DO 200 K=KFIRST(M),KLAST(M)
@@ -110,7 +118,13 @@ C
       IF(ITRAC.GT.0) THEN
          DO 330 N=1,NTRAC
             DO 320 L=1,ILEV
-               DSX=DISX*FS(SH(L),AMP,SCRIT)
+
+               IF (LMAM) THEN
+                  DSX=DISX*1.0
+               ELSE
+                  DSX=DISX*FS(SH(L),AMP,SCRIT)
+               END IF
+               
                DO 310 M=1,LM
                   ICOUNT=0
                   DO 300 K=KFIRST(M),KLAST(M)
@@ -132,7 +146,13 @@ C     ***  DISSIPATION ON MOISTURE.
 C
       IF(LEVS.GT.0) THEN
           DO 420 L=1,LEVS
-             DES=DISES*FS(SH(L+ILEV-LEVS),AMP,SCRIT)
+
+             IF (LMAM) THEN
+                DES=DISES*1.0
+             ELSE
+                DES=DISES*FS(SH(L+ILEV-LEVS),AMP,SCRIT)
+             END IF
+
              DO 410 M=1,LM
                 ICOUNT=0
                 DO 400 K=KFIRST(M),KLAST(M)

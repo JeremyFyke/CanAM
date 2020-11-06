@@ -593,6 +593,7 @@ C
       USE COSP_DEFS, ONLY: ISCOSP, LEV_COSP_MAX, TEMP_COSP_MAX
 
 #endif
+      USE phys_parm_defs, only : pp_mam_damp_gw_time
 C
       IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
 C
@@ -1136,7 +1137,7 @@ C
 C     * SET FLAG TO PUT STRONG OVERHEAD ABSORBER ON IN FIRST TWO WEEKS
 C     * OF MAM RUN WITH INITSP=ON.
 C
-      IF(KOUNT*DELT.LT.1209600) THEN
+      IF(KOUNT*DELT .LT. pp_mam_damp_gw_time) THEN
          IDAMP=1
       ELSE
          IDAMP=0
@@ -2222,34 +2223,6 @@ C
         CALL XIT('PHYSICI',-30)
 #endif
 #endif
-C
-C       * GENERATE ABORT CONDITION IF ANY TEMPERATURE VALUE IS OUTSIDE
-C       * A REASONABLE PHYSICAL RANGE. THIS IS DONE TO PREVENT THE
-C       * GENERATION OF WIERD HEATING RATES WHICH CAN ULTIMATELY
-C       * AFFECT TEMPERATURES AT THE SUBSEQUENT TIMESTEP AND BE HARD
-C       * TO DEBUG.
-C
-        IPTBAD=0
-        JPTBAD=0
-        LPTBAD=0
-        DO L=1,LEV
-          DO IL=IL1,IL2
-            IF(THROW(IL,L).LE.120. .OR. THROW(IL,L).GE.400.) THEN
-              IPTBAD=IL
-              JPTBAD=JL(IPTBAD)
-              LPTBAD=L
-            ENDIF
-          ENDDO
-        ENDDO
-C
-        IF(IPTBAD.NE.0) THEN
-          TBAD=THROW(IPTBAD,LPTBAD)
-          WRITE(6,*) '0PROBLEM WITH TEMPERATURE ENTERING RADIATION:'
-          WRITE(6,*) ' KOUNT,L,JL,IL,THROW = ',
-     1                 KOUNT,LPTBAD,JPTBAD,IPTBAD,TBAD
-          CALL FLUSH(6)
-c         CALL XIT('PHYSICI',-40)
-        ENDIF
 C
 #if (defined(use_mcica) || defined(use_cosp))
 

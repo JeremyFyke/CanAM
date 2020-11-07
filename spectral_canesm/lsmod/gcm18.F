@@ -1090,10 +1090,10 @@ C
       call MPI_Comm_rank ( MPI_COMM_WORLD, me, ierr)
       call MPI_Comm_size ( MPI_COMM_WORLD, mpiproc, ierr)
 C
-      ! initialize coupler horizontal sizes
+      ! initialize common coupler parameters
       ! - CSS: it would make more sense to call this in 'coupler_atm_init' but 
-      !        the sizes are needed to use "define_group"
-      call init_cplr_sizes()
+      !        the horizontal grid sizes are needed to use "define_group"
+      call init_common_cplr_parameters()
 
       call define_group('atm', agcm_commwrld, group_member=member)
       coupler=cpl_master

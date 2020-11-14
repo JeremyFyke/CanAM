@@ -1093,7 +1093,7 @@ C
       ! initialize common coupler parameters
       ! - CSS: it would make more sense to call this in 'coupler_atm_init' but 
       !        the horizontal grid sizes are needed to use "define_group"
-      call init_common_cplr_parameters()
+      call init_common_coupler_parameters()
 
       call define_group('atm', agcm_commwrld, group_member=member)
       coupler=cpl_master

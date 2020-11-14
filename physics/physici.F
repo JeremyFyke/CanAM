@@ -24,6 +24,7 @@
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
 C
+C     * Nov 13/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY, TDNX, TDNY, RHOG)
 C     * Aug 27/2020 - M. Lazare   Implementation of TKE:
 C     *                           - "ibfb" switches common blocks passed in and consistency
 C     *                             checks applied.
@@ -1446,8 +1447,10 @@ C       * EPLAUNCH - TOTAL E-P FLUX IN (N,S,E,W) DIRECTION.
 C
        EPLAUNCH = 3.E-04*1.4142
        CALL GWDSAT3(UROW,VROW,TSG,TSGB,SGJ,SGBJ,PRESSG,RADJ,
-     1              RGAS,RGOCP,ILEV,IL1,IL2,ILG,ILAUN,EPLAUNCH,
-     2              NADIM,NCDIM,UNOTND,VNOTND,RCDT)
+     1              RGAS,RGOCP,ILEV,IL1,IL2,ILG,ILAUN,EPLAUNCH,                
+     2              FTNEROW,FTNWROW,FTNYROW,
+     3              TDNXROW,TDNYROW,RHOGROW,
+     4              NADIM,NCDIM,UNOTND,VNOTND,RCDT) 
 
       ENDIF
       IF (GNOGWDM) THEN

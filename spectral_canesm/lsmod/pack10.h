@@ -6,6 +6,8 @@
 !! @author Routine author name(s)
 !
 
+C     * Oct 27/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY,
+C				    TDNX, TDNY, RHOG)
 C     * Apr 20/2019 - S.Kharin    - Fix bug IOFFZ->IOFF in *_EXT_GCM_SA_* fields
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
@@ -237,6 +239,12 @@ C
           CVSGPAK(IOFF+I,L)  = CVSGROW(I,L)
           FTOXPAK(IOFF+I,L)  = FTOXROW(I,L)
           FTOYPAK(IOFF+I,L)  = FTOYROW(I,L)
+          FTNEPAK(IOFF+I,L)  = FTNEROW(I,L)  
+          FTNWPAK(IOFF+I,L)  = FTNWROW(I,L)   
+          FTNYPAK(IOFF+I,L)  = FTNYROW(I,L)  
+          TDNXPAK(IOFF+I,L)  = TDNXROW(I,L)  
+          TDNYPAK(IOFF+I,L)  = TDNYROW(I,L)  
+          RHOGPAK(IOFF+I,L)  = RHOGROW(I,L)  
           HRLPAK (IOFF+I,L)  = HRLROW (I,L)
           HRSPAK (IOFF+I,L)  = HRSROW (I,L)
           HRLCPAK (IOFF+I,L) = HRLCROW (I,L)

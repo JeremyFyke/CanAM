@@ -5,8 +5,12 @@
 !
       SUBROUTINE GWDSAT3(UM,VM,TSG,TSGB,SGJ,SGBJ,PRESSG,RADJ,
      1                   RGAS,RGOCP,ILEV,IL1,IL2,ILG,LAUN_Z,EPLAUNCH,
-     2                   NADIM,NCDIM,UTEND,VTEND,TWODTI)
+     2                   FTNE,FTNW,FTNY,TDNX,TDNY,RHOG,
+     3                   NADIM,NCDIM,UTEND,VTEND,TWODTI)
 C
+C     * NOV 14, 2020 - C. MCLANDRESS. 
+C     *                            - COMPUTE EAST, WEST & NORTHWARD FLUXES (FTNE, FTNW, FTNY)
+C     *                            - OUTPUT FTNE, FTNW, FTNY, TDNY, TDNY & RHOG
 C     * APR 29, 2012 - J.SCINOCCA. NEW VERSION FOR GCM16:
 C     *                            - DEPOSIT ALL OUTGOING GWD IN TOP
 C     *                              LAYER.
@@ -48,6 +52,12 @@ C
       REAL     PRESSG(ILG)      !<Variable description\f$[units]\f$
       REAL UTEND(ILG,ILEV)      !<Variable description\f$[units]\f$
       REAL VTEND(ILG,ILEV)      !<Variable description\f$[units]\f$
+      REAL  FTNE(ILG,ILEV)
+      REAL  FTNW(ILG,ILEV)
+      REAL  FTNY(ILG,ILEV)
+      REAL  TDNX(ILG,ILEV)
+      REAL  TDNY(ILG,ILEV)
+      REAL  RHOG(ILG,ILEV)
 C
 C     * ARRAYS PASSED THROUGH CALL TO PHYSICS ARE NATIVE REAL.
 C
@@ -583,6 +593,32 @@ c     LET MOM ESCAPE OUT THE TOP OF MODEL
             VTEND(IL,1)=0.E0
          ENDDO
       ENDIF
+
+C     OUTPUT GWD & DENSITY USED TO COMPUTE GWD 
+      DO L=1,ILEV  
+         DO IL=IL1,IL2                                        
+            TDNX(IL,L) = UTEND(IL,L)
+            TDNY(IL,L) = VTEND(IL,L)
+            RHOG(IL,L) = RHOM(IL,L)
+         ENDDO
+      ENDDO
+C
+C     OUTPUT MOMENTUM FLUXES
+      DO L=LAUN_Z,1,-1
+         DO IL=IL1,IL2
+            FTNY(IL,L) = EPF(IL,L,2)
+            FTNE(IL,L) = AZ_FCT*UNIT(1,1)*PU(IL,L,1)
+            FTNW(IL,L) = AZ_FCT*UNIT(1,3)*PU(IL,L,3)
+         ENDDO
+      ENDDO
+C     SET FLUXES TO LAUNCH LEVEL VALUES BELOW LAUNCH LEVEL 
+      DO L=LAUN_Z+1,ILEV
+         DO IL=IL1,IL2
+            FTNY(IL,L) = FTNY(IL,L-1)
+            FTNW(IL,L) = FTNW(IL,L-1)
+            FTNE(IL,L) = FTNE(IL,L-1)
+        ENDDO
+      ENDDO
 
       RETURN
       END  

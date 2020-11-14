@@ -6,6 +6,8 @@
 !! @author Routine author name(s)
 !
 
+C     * Oct 27/2020 - C. McL.     - Add nonoro GWD fields (FTNE, FTNW, FTNY,
+C				    TDNX, TDNY, RHOG)
 C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
 C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
 C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
@@ -290,6 +292,10 @@ C
       COMMON /PAK/ ALTIPAK (IP0J,ILEV)
       COMMON /PAK/ FTOXPAK(IP0J,ILEV), FTOYPAK(IP0J,ILEV)
       COMMON /PAK/ TDOXPAK(IP0J,ILEV), TDOYPAK(IP0J,ILEV)
+      COMMON /PAK/ FTNEPAK(IP0J,ILEV), FTNWPAK(IP0J,ILEV)
+      COMMON /PAK/ FTNYPAK(IP0J,ILEV)  
+      COMMON /PAK/ TDNXPAK(IP0J,ILEV), TDNYPAK(IP0J,ILEV)  
+      COMMON /PAK/ RHOGPAK(IP0J,ILEV)
 
       COMMON /PAK/ DLATPAK  (IP0J) ! LATITUDE IN DEGREES
       COMMON /PAK/ LATUPAK  (IP0J)

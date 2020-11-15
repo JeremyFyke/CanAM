@@ -8,9 +8,14 @@
      2                   FTNE,FTNW,FTNY,TDNX,TDNY,RHOG,
      3                   NADIM,NCDIM,UTEND,VTEND,TWODTI)
 C
-C     * NOV 14, 2020 - C. MCLANDRESS. 
+C     * NOV 15, 2020 - C. MCLANDRESS. 
 C     *                            - COMPUTE EAST, WEST & NORTHWARD FLUXES (FTNE, FTNW, FTNY)
 C     *                            - OUTPUT FTNE, FTNW, FTNY, TDNY, TDNY & RHOG
+C     *                            - REMOVE BS FACTOR FROM ARRAY FCT.
+C     *                            - APPLY CRITICAL LEVEL CORRECTION WHICH WAS
+C     *                              MISTAKENLY NOT APPLIED IN STOCK VERSION.
+C     *                            - DEPOSIT REMAINING MOMENTUM FLUX AT TOP LEVEL
+C     *                              OVER A RANGE OF LEVELS BELOW THE TOP. 
 C     * APR 29, 2012 - J.SCINOCCA. NEW VERSION FOR GCM16:
 C     *                            - DEPOSIT ALL OUTGOING GWD IN TOP
 C     *                              LAYER.
@@ -320,14 +325,15 @@ C     DEFINE INTRINSIC VELOCITY U(Z)-U(Z_LAUNCH), AND COEFFICIENTS
 C     SET PROPORTIONALITY CONSTANTS
       DO L=1,LAUN_Z
          DO IL=IL1,IL2
-            F=2.E0*ROT*ABS(SIN(RADJ(IL)))
-            IF(PEXP.NE.1.) THEN
-               RD=1.-PEXP
-               BS=RD/(BVB(IL,L)**RD-F**RD)
-            ELSE
-               BS=1./LOG(BVB(IL,L)/F)
-            ENDIF
-            FCT(IL,L)=BS*RHOB(IL,L)/BVB(IL,L)
+CCCC         F=2.E0*ROT*ABS(SIN(RADJ(IL)))
+CCCC         IF(PEXP.NE.1.) THEN
+CCCC            RD=1.-PEXP
+CCCC            BS=RD/(BVB(IL,L)**RD-F**RD)
+CCCC         ELSE
+CCCC            BS=1./LOG(BVB(IL,L)/F)
+CCCC         ENDIF
+CCCC         FCT(IL,L)=BS*RHOB(IL,L)/BVB(IL,L)
+            FCT(IL,L)=RHOB(IL,L)/BVB(IL,L)
          ENDDO
       ENDDO
 
@@ -549,6 +555,7 @@ C     MAKE CORRECTION FOR CRITICAL-LEVEL MOMENTUM DEPOSITION
      1                 (CRT(IL,L-1,IA)-ULM)*TWODTINV)
                DFT=MAX(DFT,ZERO)
                CNG=(DFL(IL,L-1,IA)-DFT)
+               PU(IL,L,IA)=PU(IL,L,IA)-CNG ! apply CL correction
            ENDDO
          ENDDO
       ENDDO
@@ -576,15 +583,27 @@ C     PERFORM VERTICAL DIFFERENCE OF FLUX TO GET FORCING TENDENCY
       ENDDO 
 
       IMCONS=1
+      IMCLEV=4
       IF(IMCONS.EQ.1) THEN
 C     DEPOSIT ALL MOMENTUM IN TOP LAYER
-         L=1
+CCCC         L=1
+CCCC         DO IL=IL1,IL2
+CCCC            S1=ZB(IL,1)-ZB(IL,2)
+CCCC            AFCT=-1.E0/(RHOM(IL,L)*S1)
+CCCC            AFDP=RHOM(IL,L)
+CCCC            UTEND(IL,L)=-AFCT*(EPF(IL,L,1))
+CCCC            VTEND(IL,L)=-AFCT*(EPF(IL,L,2))
+CCCC         ENDDO
          DO IL=IL1,IL2
+            L=1
             S1=ZB(IL,1)-ZB(IL,2)
-            AFCT=-1.E0/(RHOM(IL,L)*S1)
-            AFDP=RHOM(IL,L)
-            UTEND(IL,L)=-AFCT*(EPF(IL,L,1))
-            VTEND(IL,L)=-AFCT*(EPF(IL,L,2))
+            AFCT=-1.E0/(S1*FLOAT(IMCLEV))
+            UCMOM=-AFCT*EPF(IL,L,1)
+            VCMOM=-AFCT*EPF(IL,L,2)
+            DO L=1,IMCLEV
+               UTEND(IL,L)=UTEND(IL,L)+UCMOM/RHOM(IL,L)
+               VTEND(IL,L)=VTEND(IL,L)+VCMOM/RHOM(IL,L)
+            ENDDO
          ENDDO
       ELSE
 c     LET MOM ESCAPE OUT THE TOP OF MODEL
@@ -593,7 +612,7 @@ c     LET MOM ESCAPE OUT THE TOP OF MODEL
             VTEND(IL,1)=0.E0
          ENDDO
       ENDIF
-
+C
 C     OUTPUT GWD & DENSITY USED TO COMPUTE GWD 
       DO L=1,ILEV  
          DO IL=IL1,IL2                                        

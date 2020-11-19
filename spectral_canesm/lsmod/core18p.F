@@ -11,7 +11,7 @@
      2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
      3    LCSW,   LCLW,  LSCOSP, ALFMOD,
      4     IL1,    IL2,     IL1Z, IL2Z, LEV, 
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF, IEXPLVOL, IVTAU, 
+     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  IEXPLVOL, IVTAU, 
      X  NTRACP, IAIND,
      6    IGWD, NAZMTH,    NHAR, 
      7   KOUNT,    GMT,     DAY,     DT,
@@ -327,7 +327,11 @@ C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 C
       REAL DEL(ILG,ILEV)
-      EQUIVALENCE (DEL(1,1),DSHJ(1))
+
+!     NCS adding the below to get around old "equivalence"
+!     problem when using openmp (equivalence not allowed here)     
+      REAL tmp1d(ILGD*ILEV)
+      
 C===========================================================================
 C     * DEFINE ADVECTED TIMESTEP BASED ON DT PASSED INTO CORE15PF, SINCE DT 
 C     * CAN BE EITHER BE DELT OR DELT/2(LATTER FOR TIME=0 ONLY).
@@ -407,6 +411,10 @@ C
      5              PTOIT,
      6              PRESSG,AG,BG,AH,BH,ALFMOD
      7              )
+      
+      tmp1d(:) = DSHJ(:)
+      DEL = reshape(tmp1d(1:ILG*ILEV),(/ILG, ILEV/))
+      
 C   
 C     * OVERWRITE OF ABOVE MOISTURE/TRACER FIELDS IF USING S/L OPTION.
 C     * CALL THIS EVEN IF THERE ARE NO NON-ADVECTED TRACERS FOR SPECTRAL
@@ -681,7 +689,7 @@ C
      8    LMAM,   LCSW,   LCLW, LSCOSP,
      9    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
-     A    KSTART,  KOUNT,    GMT,  MOIST, ISULF,  
+     A    KSTART,  KOUNT,    GMT,  MOIST,  
      B     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
      C   ITRAC,ITRAFLX, 
      D  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY, 

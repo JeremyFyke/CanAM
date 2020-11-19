@@ -3,20 +3,24 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE COND11(ISULF,XROW,TH,QV,RH,ZCLF,ZCDN,DSHJ,SHJ,SHTJ,
-     1                  ZRFL,ZSFL,PRESSG,SO4CROW,QLWC,
+      SUBROUTINE COND11(XROW,TH,QV,RH,ZCLF,ZCDN,DSHJ,SHJ,SHTJ,
+     1                  ZRFL,ZSFL,PRESSG,QLWC,
      2                  QIWC,TF,DQLDT,ZFEVAP,ZMRATEP,ZFSNOW,ZMLWC,
      3                  CLRFR,ZFRAIN,CVAR,CVDU,CVSG,PBLT,QC,RHC,
-     4                  CLRFS,ZFSUBL,QCWVAR,
+     4                  CLRFS,ZFSUBL,QCWVAR,XLMTKE,SVARTKE,
      5                  ALMC,ALMX,ZTMST,NTRAC,ILG,IL1,IL2,ILEV,LEV,LEVS,
-     6                  IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,
-     7                  RMIXROL, SMIXROL, RREFROL, SREFROL,
+     6                  IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,ITKE,
+     7                  RMIXROL,SMIXROL,RREFROL,SREFROL,
      8                  AGGROL,AUTROL,CNDROL,DEPROL,
      9                  EVPROL,FRHROL,FRKROL,FRSROL,
      A                  MLTIROL,MLTSROL,RACLROL,RAINROL,
      B                  SACIROL,SACLROL,SNOWROL,SUBROL,SEDIROL,
      C                  QTNC,HMNNC)
 C
+C     * AUG 27/2020 - M.LAZARE/      New version supporting TKE (XLMTKE and
+C     *               N.MCFARLANE.   SVARTKE added, along with ITKE switch).
+C     *                              NOTE: For this initial version, SVARTKE is
+C     *                                    NOT defined!      
 C     * FEB 25/2015 - M.LAZARE/      New version for gcm18:
 C     *               K.VONSALZEN:   - Comment-out lower bound on total
 C     *                                water (don't think we need it
@@ -232,7 +236,6 @@ C
       REAL   ZRFL   (ILG)       !<Variable description\f$[units]\f$
       REAL    ZSFL  (ILG)       !<Variable description\f$[units]\f$
       REAL    PRESSG(ILG)       !<Variable description\f$[units]\f$
-      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
       REAL      QLWC(ILG,ILEV)  !<Variable description\f$[units]\f$
       REAL      QIWC(ILG,ILEV)  !<Variable description\f$[units]\f$
 C
@@ -249,6 +252,8 @@ C
       REAL    CVDU   (ILG,ILEV) !<Variable description\f$[units]\f$
       REAL     CVSG  (ILG,ILEV) !<Variable description\f$[units]\f$
       REAL    QCWVAR (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    XLMTKE (ILG,ILEV) !<Variable description\f$[units]\f$
+      REAL    SVARTKE(ILG,ILEV) !<Variable description\f$[units]\f$
       REAL     CLRFR (ILG,ILEV) !<Variable description\f$[units]\f$
       REAL    ZFRAIN (ILG,ILEV) !<Variable description\f$[units]\f$
       REAL     CLRFS (ILG,ILEV) !<Variable description\f$[units]\f$
@@ -547,7 +552,16 @@ C
         RRL(IL)=(1.-ZFRAC(IL,JK))*HV+ZFRAC(IL,JK)*HS
         CPM(IL)=CPRES
 C
-        ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
+C       * DEFINITION OF MIXING LENGTH FOR STATISTICAL
+C       * CLOUD SCHEME DEPENDS ON WHETHER TKE IS BEING USED OR NOT.
+C
+        IF(ITKE.EQ.1) THEN
+          ALMIX(IL)=XLMTKE(IL,JK)
+        ELSE IF(ITKE.EQ.0) THEN  
+          ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
+        ELSE
+          CALL XIT('COND11',-1)
+       ENDIF   
 C
         IF(JK.GT.1)                              THEN
           DZ       =Z   (IL,JK-1)-Z  (IL,JK)

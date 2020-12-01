@@ -227,21 +227,37 @@ C
 c
 c     * read namelists.
 c
+      rewind(5)
       read(5,ingen,end=1001)
+      rewind(5)
       read(5,nlinfolist,end=1002)
+      rewind(5)
       read(5,indlist,end=1003)
+      rewind(5)
       read(5,namlist,end=1004)
+      rewind(5)
       read(5,advlist,end=1005)
+      rewind(5)
       read(5,phslist,end=1006)
+      rewind(5)
       read(5,srflist,end=1007)
+      rewind(5)
       read(5,conlist,end=1008)
+      rewind(5)
       read(5,reflist,end=1009)
+      rewind(5)
       read(5,powlist,end=1010)
+      rewind(5)
       read(5,wetlist,end=1011)
+      rewind(5)
       read(5,cchlist,end=1012)
+      rewind(5)
       read(5,drylist,end=1013)
+      rewind(5)
       read(5,iclist,end=1014)
+      rewind(5)
       read(5,mwlist,end=1015)
+      rewind(5)
 C
 C     * SET QMIN VALUE.
 C

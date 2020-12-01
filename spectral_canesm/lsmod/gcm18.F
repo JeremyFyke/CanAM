@@ -465,10 +465,9 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 #if defined with_MPI_ || defined with_COUPLED_
       USE MPI
 #endif
-#ifdef use_cancpl
-      !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
+      ! cpl_agcm contains AGCM procedures used when coupled with CanCPL
       use cpl_agcm
-#endif
+
       USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
 #if defined relax
       USE RELAX_PARM_DEFS
@@ -483,9 +482,6 @@ C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
       integer chksum_file_unit
 #ifdef with_COUPLED_
 #include "coupling_h.h"
-#ifndef use_cancpl
-#include "taginfo_h5.h"
-#endif
 C
       INTEGER*8 MSG(8)
       INTEGER*4 MSG_MPI
@@ -925,12 +921,10 @@ C
 C
 C     * ALL MPI integers must be INTEGER*4.
 C
-#ifdef use_cancpl
       !--- Temporary space for agcm grid info
       real(kind=8) :: lon_coord(lonsl), lat_coord(nlat)
       real(kind=8) :: gauss_wgt(nlat)
       real(kind=8) :: cell_area(lonsl,nlat)
-#endif
       real(kind=8), parameter :: earth_radius = 6.37122e6
 #ifdef biogeochem
       logical, parameter :: with_biogeochem = .true.
@@ -1001,6 +995,9 @@ C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
       DATA ALFMOD/1.0/
       DATA PTMIN  /  1.E-10/
       DATA TREF   /  300.00/
+#ifdef mam
+      DATA TREF   /  1500.00/
+#endif      
       DATA PSREF  /  80000./
 C
       DATA RLIM   /  0.025/
@@ -1093,80 +1090,15 @@ C
       call MPI_Comm_rank ( MPI_COMM_WORLD, me, ierr)
       call MPI_Comm_size ( MPI_COMM_WORLD, mpiproc, ierr)
 C
+      ! initialize common coupler parameters
+      ! - CSS: it would make more sense to call this in 'coupler_atm_init' but 
+      !        the horizontal grid sizes are needed to use "define_group"
+      call init_common_coupler_parameters()
 
-#ifdef use_cancpl
       call define_group('atm', agcm_commwrld, group_member=member)
       coupler=cpl_master
       atmos=atm_master
       ocean=ocn_master
-#else
-      atm_rank_min = mpiproc
-      atm_rank_max = 0
-      ocn_rank_min = mpiproc
-      ocn_rank_max = 0
-      cpl_rank_min = mpiproc
-      cpl_rank_max = 0
-
-      !***
-      !*** each processor broadcasts its model to all the processors
-      !*** in the coupled domain
-      !***
-
-      do proc=0,mpiproc-1
-        if (proc.eq.me) then
-          cmodel = 'atm'
-          icolor = 2
-          ikey = 2
-        else
-          cmodel = 'unk'
-        endif
-
-        call MPI_BCAST(cmodel, THREE_4, MPI_CHARACTER, proc,
-     &                 MPI_COMM_WORLD, ierr)
-
-        select case(cmodel)
-        case ('atm')
-          atm_rank_min = min(atm_rank_min, proc)
-          atm_rank_max = max(atm_rank_max, proc)
-        case ('ocn')
-          ocn_rank_min = min(ocn_rank_min, proc)
-          ocn_rank_max = max(ocn_rank_max, proc)
-        case ('cpl')
-          cpl_rank_min = min(cpl_rank_min, proc)
-          cpl_rank_max = max(cpl_rank_max, proc)
-        case default
-          write(6,*) 'Unknown model '
-     +,                    cmodel,' in coupled model domain'
-          write(6,*) 'Model must be atm, cpl, ocn'
-          stop
-        end select
-
-      end do
-C
-C     * DEFINE TASKS FOR POINT-TO-POINT COMMUNICATIONS.  ASSUME THE
-C     * FIRST PROCESSOR IN EACH MODULES IS THE TASK THAT WILL
-C     * COMMUNICATE MODEL MESSAGES
-C
-      coupler=cpl_rank_min
-      atmos=atm_rank_min
-      ocean=ocn_rank_min
-
-      if (me.eq.atmos) ikey = 1
-C
-C     * GIVE A MODEL LABEL TO ALL THE PROCESSORS
-C
-      do proc=0,mpiproc-1
-       if ((proc.le.cpl_rank_max).and.(proc.ge.cpl_rank_min))
-     +         member(proc)='coupler '
-       if ((proc.le.atm_rank_max).and.(proc.ge.atm_rank_min))
-     +         member(proc)='atmos   '
-       if ((proc.le.ocn_rank_max).and.(proc.ge.ocn_rank_min))
-     +         member(proc)='ocean   '
-      enddo
-
-      call MPI_COMM_SPLIT(MPI_COMM_WORLD,icolor,ikey,
-     +                    AGCM_COMMWRLD,IERR)
-#endif
 #endif
 #if defined with_MPI_ || defined with_COUPLED_
       CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
@@ -2015,7 +1947,7 @@ C     * GOING FROM THE POLE TO EQUATOR
           RADBXU(I) = ASIN(RADBX(I))*R2D
           RADBXD(I) = ASIN(RADBX(I+1))*R2D
       END DO ! I
-#ifdef use_cancpl
+
       lon_coord = 0.0_8
       lat_coord = 0.0_8
       gauss_wgt = 0.0_8
@@ -2024,7 +1956,7 @@ C     * GOING FROM THE POLE TO EQUATOR
       !--- These values are only defined for the lower half of these arrays
       lat_coord(1:nlat) = radlx(1:nlat)
       gauss_wgt(1:nlat) = wlx(1:nlat)
-#endif
+
       CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,RADBU,RADBD,
      1             SLX,WLX,CLX,RADLX,WOCSLX,RADBXU,RADBXD,PII)
       CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,LATUPAK,LATDPAK,
@@ -3112,7 +3044,7 @@ C
      2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
      3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
 #endif
-#ifdef use_cancpl
+
       !--- Define AGCM coordinates and grid cell area for use
       !--- in the coupler
       call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
@@ -3137,7 +3069,7 @@ C
      2     lon_coord,lat_coord,gauss_wgt,cell_area,
      3     with_biogeochem,with_agcm_river_routing)
 #endif
-#endif
+
 C
       DO ICOUNT = 1, 9999999
 C
@@ -3149,11 +3081,9 @@ C
 #endif
 C
       IF(MYNODE.EQ.0) THEN
-#ifdef use_cancpl
+
         call recv_data_rec(msg, cpl_master, "MSG")
-#else
-        call Recv_fld (MSG,  JBUF,   coupler, d_msg)
-#endif
+
       END IF
 
       MSG_MPI = MSG(1)
@@ -3914,9 +3844,10 @@ C
 C     * SWAP PROGNOSTIC SPECTRAL DATA TO FORMAT MORE SUITABLE FOR
 C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2".
 C
-      CALL SWAPF(SPEC1,SPEC2,
-     1           PS,P,C,T,ES,TRAC,FVORT,
-     2           LA,ILEV,LEVS,NTRSPEC,WRKT,UNITF)
+       CALL SWAPF(SPEC1,SPEC2,
+     1            PS,P,C,T,ES,TRAC,FVORT,
+     2            LA,ILEV,LEVS,NTRSPEC,WRKT,UNITF)
+
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_postlin = timer(date_time)
@@ -4102,6 +4033,7 @@ C
 #endif
 C
       CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,UNITF)
+      
       DEALLOCATE(SPTP)
 C=====================================================================
 C     * PERFORM AN IMPLICIT TIMESTEP MINUS THE PHYSICS
@@ -5326,7 +5258,7 @@ C
      1              LM,MINDEX,LMTOTAL,LSR,
      2              DT,KTR,SG,SH,ITRSPEC,NTRSPEC,
      3              DISP,DISC,DIST,DISES,DISX,SCRIT,
-     4              KFIRST,KLAST,NFIRST)
+     4              KFIRST,KLAST,NFIRST,LMAM)
 
 C SAVE THE TEMPERATURE AND SPECIFIC HUMIDITY FOR THE LAST TIMESTEP
 
@@ -5840,11 +5772,9 @@ C
         MSG(6) = nint(DELT)
         MSG(7) = KOUNT
         CALL SETLAB(JBUF,nc4to8("DATA"),1,nc4to8(" MSG"),1,8,1,0,1)
-#ifdef use_cancpl
+
         call send_data_rec(msg, cpl_master, "MSG")
-#else
-        call Send_fld (MSG, JBUF, coupler, d_msg)
-#endif
+
       ENDIF
 #if defined timers
       if (mynode == 0) then

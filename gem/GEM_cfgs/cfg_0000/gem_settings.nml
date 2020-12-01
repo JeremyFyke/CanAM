@@ -190,7 +190,8 @@
       gspong = .true.
 /
 
-&cccma_psizes (parameters used by cccprep to replace dollars variables in cccdeck)
+&cccma_psizes 
+! parameters used by cccprep to replace dollars variables in cccdeck
  IOZTYP=    5, 
   LEVOZ=   45, 
    NRFP=    3, 

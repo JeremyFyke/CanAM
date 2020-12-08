@@ -13,9 +13,8 @@ C     *                           - Remove unnecessary call
 C     *                             to TAGINFO_H.
 C     * SEP 03/04 - D.ROBITAILLE. Original version MPI_GETCPL.
 C
-#ifdef use_cancpl
       use com_cpl, only: Recv_fld
-#endif
+
       IMPLICIT REAL (A-H,O-Z),
      +INTEGER (I-N)
 C

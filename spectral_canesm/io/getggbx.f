@@ -59,10 +59,21 @@ C     * STOP IF NOT FOUND OR WRONG SIZE IS READ.
 C 
       MAXX=( NLON*NLAT + 8 )*MACHINE
       CALL GETFLD2(NF,GG,NC4TO8("GRID"),ITIM,NAME,LVL,IBUF,MAXX,OK)
-      IF(.NOT.OK) GO TO 900 
+      if (.NOT.OK) then
+        write (6,*), "GETGGBX: Failed to access the grid input file!"
+        GO TO 900 
+      endif
 C     WRITE(6,6025) IBUF
-      IF(IBUF(5).NE.NLON) GO TO 900 
-      IF(IBUF(6).NE.NLAT) GO TO 900 
+      if (IBUF(5).NE.NLON) then 
+        write (6,*) "GETGGBX: the read in lon count: ", IBUF(5)
+        write (6,*) "         doesn't match the desired count: ", NLON
+        GO TO 900 
+      endif
+      if (IBUF(6).NE.NLAT) then
+        write (6,*) "GETGGBX: the read in lon count: ", IBUF(6)
+        write (6,*) "         doesn't match the desired count: ", NLAT
+        GO TO 900 
+      endif
 C
 C     * CONVERT TO ORDERED S-N PAIRS.
 C

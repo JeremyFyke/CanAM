@@ -4,208 +4,13 @@
 !!!
 !!! @author Routine author name(s)
 !!
-!C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
-!C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
-!C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-!C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
-!C     *                           - Added 3HR save fields.
-!C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
-!C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
-!C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
-!C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
-!C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
-!C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
-!C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
-!C     *                           - Removed non-transient aerosol emission cpp blocks.
-!C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
-!C     *                             PAL/ROL.
-!C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-!C     *                             PAL/ROL.
-!C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-!C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}. Also PHIEROW.
-!C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
-!C     *                              aerosols.
-!C     * Aug 10/2017 - M.Lazare.    - Add FNROT.
-!C     *                            - FLAK->{FLKR,FLKU}.
-!C     *                            - LICN->GICN.
-!C     *                            - Add lakes arrays.
-!C     *                            - WSNOROT dimension changed from
-!C     *                              to IM to support use over
-!C     *                              sea/lake ice.
-!C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
-!C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
-!C     *                            - Unused {CSTROL,CLTROL} removed.
-!C     *                            - Add (for NEMO/CICE support):
-!C     *                              HSEAROL,RAINSROL,SNOWSROL
-!C     *                              OBEGROL,OBWGROL,BEGOROL,BWGOROL,
-!C     *                              BEGIROL,HFLIROL,
-!C     *                              HSEAROL,RAINSROL,SNOWSROL.
-!C     *                            - Remove: FTILROW.
-!C     *                            - Add (for harmonization of field
-!C     *                              capacity and wilting point between
-!C     *                              CTEM and CLASS): THLWROT.
-!C     *                            - Add (for soil colour index look-up
-!C     *                              for land surface albedo):
-!C     *                              ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-!C     *                              SOCIROT.
-!C     *                            - Add (for fractional land/water/ice):
-!C     *                              SALBROT,CSALROT,EMISROW,EMISROT,
-!C     *                              WRKAROL,WRKBROL,SNOROWO.
-!C     *                            - Add (for PLA):
-!C     *                              PSVVROW,PDEVROW,PDIVROW,PREVROW,PRIVROW.
-!C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
-!C     *                            - NTLD used instead of IM for land-only
-!C     *                              mosaic fields.
-!C     *                            - FLAKROW,FLNDROW,GTROT,LICNROW added.
-!C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
-!C     *                                      WTAB,ROFS,ROFB) "ROT" arrays.
-!C     * Jul 10/2013 - M.Lazare/    Previous version compak11 for gcm17:
-!C     *               K.Vonsalzen/ - FSF added as prognostic field
-!C     *               J.Cole/        rather than residual.
-!C     *                            - Extra diagnostic microphysics
-!C     *                              fields added:
-!C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
-!C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
-!C     *                            - New emission fields:
-!C     *                              {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI} and
-!C     *                              required altitude field ALTI.
-!C     *                            - Many new aerosol diagnostic fields
-!C     *                              for PAM, including those for cpp options:
-!C     *                              "pfrc", "xtrapla1" and "xtrapla2".
-!C     *                            - The following fields were removed
-!C     *                              from the "aodpth" cpp option:
-!C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-!C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
-!C     *                              (both PAK and PAL).
-!C     *                            - Due to the implementation of the mosaic
-!C     *                              for CLASS_v3.6, prognostic fields
-!C     *                              were changed from PAK/ROW to PAT/ROT,
-!C     *                              with an extra "IM" dimension (for
-!C     *                              the number of mosaic tiles).
-!C     *                            - The instantaneous band-mean values for
-!C     *                              solar fields are now prognostic
-!C     *                              as well:{FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
-!C     *                            - Removed "histemi" fields.
-!C     * NB: The following are intermediate revisions to frozen gcm16 code
-!C     *     (upwardly compatible) to support the new CLASS version in development:
-!C     * Oct 19/2011 - M.Lazare.    - Add THR,THM,BI,PSIS,GRKS,THRA,HCPS,TCS,THFC,
-!C     *                              PSIW,ALGD,ALGW,ZBTW,ISND,IGDR.
-!C     * Oct 07/2011 - M.Lazare.    - Add GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-!C     * Jul 13/2011 - E.Chan.      - For selected variables, add new tile
-!C     *                              versions (ROT) or convert from ROW to ROT.
-!C     *                            - Add TPND, ZPND, TAV, QAV, WSNO, TSFS.
-!C     * MAY 07/2012 - M.LAZARE/    PREVIOUS VERSION COMROW10 FOR GCM16:
-!C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
-!C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
-!C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
-!C     *                              SAVE THE APPROPRIATE OUTPUT.
-!C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
-!C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
-!C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
-!C     *                              UNDER CONTROL OF "XTRADUST" AND
-!C     *                              "AODPTH".
-!C     *                            - ADDITIONAL MAM RADIATION OUTPUT
-!C     *                              FIELDS {FSAN,FLAN}.
-!C     *                            - ADDITIONAL CORRELATED-K OUTPUT
-!C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
-!C     *                            - "FLGROL_R" IS ACTUAL CALCULATED
-!C     *                              RADIATIVE FORCING TERM INSTEAD
-!C     *                              OF "FDLROL_R-SIGMA*T**4".
-!C     *                            - INCLUDE "ISEED" FOR RANDOM NUMBER
-!C     *                              GENERATOR SEED NOW CALCULATED
-!C     *                              IN MODEL DRIVER INSTEAD OF PHYSICS.
-!C     * MAY 02/2010 - M.LAZARE/    PREVIOUS VERSION COMROW9I FOR GCM15I:
-!C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
-!C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
-!C     *                              FOR COSP INPUT, MANY FIELDS FOR
-!C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
-!C     *                              AND REMOVE PREVIOUS DIRECT ISCCP
-!C     *                              FIELDS.
-!C     *                            - ADD NEW DIAGNOSTIC FIELDS:
-!C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
-!C     *                              SWXV,SRH,SRHN,SRHX,FSDC,FSSC,FDLC
-!C     *                              AND REMOVE: SWMX.
-!C     *                            - FOR CONVECTION, ADD: DMCD,DMCU AND
-!C     *                              REMOVE: ACMT,DCMT,SCMT,PCPS,CLDS,
-!C     *                              LHRD,LHRS,SHRD,SHRS.
-!C     *                            - ADD FIELDS FOR CTEM UNDER CONTROL
-!C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
-!C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
-!C     *                              PHIS,PMSL,XSRF.
-!C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
-!C     *                              CONVERTED TO CPP:
-!C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
-!C     *                              FURTHER CHOICE OF CPP DIRECTIVES
-!C     *                              "HISTEMI" FOR HISTORICAL OR
-!C     *                              "EMISTS" FOR FUTURE EMISSIONS.
-!C     *                              THE "HISTEMI" FIELDS ARE THE
-!C     *                              SAME AS PREVIOUSLY. FOR "EMISTS",
-!C     *                              THE FOLLOWING ARE ADDED (BOTH PAK/ROW
-!C     *                              AND PAL/ROL SINCE INTERPOLATED):
-!C     *                              SAIR,SSFC,SSTK,SFIR,OAIR,OSFC,OSTK,OFIR,
-!C     *                              BAIR,BSFC,BSTK,BFIR. THE FIRST LETTER
-!C     *                              INDICATES THE SPECIES ("B" FOR BLACK
-!C     *                              CARBON, "O" FOR ORGANIC CARBON AND
-!C     *                              "S" FOR SULFUR), WHILE FOR EACH OF
-!C     *                              THESE, THERE ARE "AIR" FOR AIRCRAFT,
-!C     *                              "SFC" FOR SURFACE, "STK" FOR STACK
-!C     *                              AND "FIR" FOR FIRE, EACH HAVING
-!C     *                              DIFFERENT EMISSION HEIGHTS.
-!C     *                            - FOR THE CHEMISTRY, THE FOLLOWING
-!C     *                              FIELDS HAVE BEEN ADDED:
-!C     *                              DDD,DDB,DDO,DDS,WDLD,WDLB,WDLO,WDLS,
-!C     *                              WDDD,WDDB,WDDO,WDDS,WDSD,WDSB,WDSO,
-!C     *                              WDSS,ESD,ESFS,EAIS,ESTS,EFIS,ESFB,
-!C     *                              EAIB,ESTB,EFIB,ESFO,EAIO,ESTO,EFIO
-!C     *                              AND THE FOLLOWING HAVE BEEN REMOVED:
-!C     *                              ASFS,ASHP,ASO3,AWDS,DAFX,DCFX,DDA,DDC,
-!C     *                              ESBT,ESFF,EOFF,EBFF,EOBB,EBBB,ESWF,
-!C     *                              SFD,SFS,WDDA,WDDC,WDLA,WDLC,WDSA,WDSC,
-!C     *                              CDPH,CLPH,CSPH.
-!C     *                            - FAIRPAK/FAIRROW AND FAIRPAL/FAIRROL
-!C     *                              ADDED FOR AIRCRAFT EMISSIONS
-!C     *                            - O3CPAK/O3CROW AND O3CPAL/O3CROL
-!C     *                              ADDED FOR CHEMICAL OZONE INTERPOLATION.
-!C     *                            - UPDATE DIRECTIVES TURNED INTO
-!C     *                              CPP DIRECTIVES.
-!C     * FEB 20/2009 - M.LAZARE.    PREVIOUS VERSION COMROW9H FOR GCM15H:
-!C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-!C     *                              EBFF,EOBB,EBBB.
-!C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-!C     *                              CONSERVATION: QTPT,XTPT.
-!C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-!C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELDS
-!C     *                              (USING OPTICAL DEPTH CUTOFF):
-!C     *                              CLDO (BOTH PAK AND PAL).
-!C     *                            - REORGANIZE EMISSION FORCING FIELDS
-!C     *                              DEPENDANT WHETHER ARE UNDER
-!C     *                              HISTORICAL EMISSIONS (%DF HISTEMI)
-!C     *                              OR NOT.
-!C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
-!C     *                              VTAU AND TROP UNDER CONTROL OF
-!C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
-!C     *                              AND PAL.
-!C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION COMROW9G FOR GCM15G:
-!C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
-!C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
-!C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-!C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-!C     *                              TDEM->EDSO (UNDER CONTROL OF
-!C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-!C     *                              AND INSTANTANEOUS CLWT,CIDT.
-!C     *                            - New AEROCOM forcing fields:
-!C     *                              EBWA,EOWA,ESWA,EOST (each with accumulated
-!C     *                              and target),ESCV,EHCV,ESEV,EHEV,
-!C     *                              EBBT,EOBT,EBFT,EOFT,ESDT,ESIT,ESST,
-!C     *                              ESOT,ESPT,ESRT.
-!C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
-!C     *                              EOC,EOCF,ESO2,EVOL,HVOL.
-!c     * Jan 11/2007 - M.Lazare/    Previous version comrow9f for gcm15f:
-!c     *               J.Cole.      - Add isccp simulator fields from
-!c     *                              Jason.
-!c     *                            - Two extra new fields ("dmc" and "smc")
-!c     *                              under control of "%if def,xtraconv".
-!C     *                            - Remove "buoy" (now in physicff).
+!! For the units specification, the following conventions have been
+!! adopted for dimensionless fields:
+!! - Explict fields like albedo and cloud amount, etc., which could be either fractions or %, will be indicated as such.
+!! - Where it is convention and sensible write ratios explicitly, e.g., mixing ratios would be written as [Kg/Kg].
+!! - All other dimensionless fields would be [dimensionless],
+!!
+!! All tiled fields are instantaneous unless otherwise noted.
 !C===================================================================
 !C     * GENERAL PHYSICS ARRAYS.
 !C
@@ -225,7 +30,6 @@
 !     &     LW_G_SA_ROW,   LW_G_SA_ROL
 !      REAL NTROW,N20ROW,N50ROW,N100ROW,N200ROW
 !
-
 module phybus
    public
    save
@@ -234,7 +38,7 @@ module phybus
    real, pointer :: dynbus(:,:) => null()
    real, pointer :: perbus(:,:) => null()
    real, pointer :: volbus(:,:) => null()
-
+!
         integer ::                 N_ALMCROW  =0
         integer ::                 N_ALMXROW  =0
         integer ::                  N_CICROW  =0
@@ -277,8 +81,6 @@ module phybus
         integer ::                 N_SCDNROW  =0
         integer ::                 N_SCLFROW  =0
         integer ::                 N_SLWCROW  =0
-        integer ::                 N_SO4CROL  =0
-        integer ::                 N_SO4CROW  =0
         integer ::                 N_TACNROW  =0
         integer ::                 N_TBNDROL  =0
         integer ::                 N_TBNDROW  =0
@@ -435,9 +237,9 @@ module phybus
         integer ::                  N_SICROW  =0
         integer ::                 N_SIGXROW  =0
         integer ::                 N_SLIMROL  =0
-        integer ::                 N_SLIMRLW  =0
-        integer ::                 N_SLIMRSH  =0
-        integer ::                 N_SLIMRLH  =0
+        integer ::                 N_SLIMRlw  =0
+        integer ::                 N_SLIMRsh  =0
+        integer ::                 N_SLIMRlh  =0
         integer ::                  N_SNOROW  =0
         integer ::                  N_SNOROT  =0
         integer ::                N_SNOWSROL  =0
@@ -468,6 +270,13 @@ module phybus
         integer ::                  N_RKMROW  =0
         integer ::                  N_RKHROW  =0
         integer ::                  N_RKQROW  =0
+!C
+!C     * TKE ADDITIONAL FIELDS.
+!C
+        integer ::                 N_TKEMROW  =0
+        integer ::                  N_XLMROW  =0
+        integer ::                 N_SVARROW  =0
+        integer ::                  N_XLMROT  =0
 !
 !C     INSTANTANEOUS VARIABLES FOR SAMPLING
 !
@@ -567,7 +376,6 @@ module phybus
         integer ::                 N_ST3HROW  =0
         integer ::                 N_SU3HROW  =0
         integer ::                 N_SV3HROW  =0
-!
         integer ::                N_OLR3HROW  =0
         integer ::                N_FSR3HROW  =0
         integer ::               N_OLRC3HROW  =0
@@ -577,7 +385,6 @@ module phybus
         integer ::               N_CLWT3HROW  =0
         integer ::               N_CICT3HROW  =0
         integer ::               N_PMSL3HROW  =0
-!
 !C
 !C     * OTHERS.
 !C
@@ -883,16 +690,13 @@ module phybus
         integer ::                N_CFCANROT  =0
         integer ::                N_CALVCROT  =0
         integer ::                N_CALICROT  =0
-!
         integer ::                N_ZOLNCROT  =0
         integer ::                N_CMASCROT  =0
         integer ::                N_RMATCROT  =0
         integer ::                N_RTCTMROT  =0
-!
         integer ::                 N_AILCROT  =0
         integer ::                 N_PAICROT  =0
         integer ::                N_SLAICROT  =0
-!
         integer ::                N_FCANCROT  =0
         integer ::                N_TODFCROT  =0
         integer ::                N_AILCGROT  =0
@@ -905,19 +709,21 @@ module phybus
         integer ::                 N_ANCSRTL  =0
         integer ::                N_RMLCGRTL  =0
         integer ::                N_RMLCSRTL  =0
-!
         integer ::                N_FSNOWRTL  =0
         integer ::                N_TCANORTL  =0
         integer ::                N_TCANSRTL  =0
         integer ::                   N_TARTL  =0
-        integer ::              N_CFLUXCSROT  =0
         integer ::              N_CFLUXCGROT  =0
-!
+        integer ::              N_CFLUXCSROT  =0
         integer ::                 N_TBARRTL  =0
+!
+!C     Vivek's comments, 6 Nov 2020
+!C     The following four are redundant since they are all set to TBAR in sfcproc2.F
         integer ::                N_TBARCRTL  =0
         integer ::               N_TBARCSRTL  =0
         integer ::                N_TBARGRTL  =0
         integer ::               N_TBARGSRTL  =0
+!
         integer ::               N_THLIQCRTL  =0
         integer ::               N_THLIQGRTL  =0
         integer ::               N_THICECRTL  =0
@@ -930,7 +736,7 @@ module phybus
         integer ::                 N_WETSROW  =0
         integer ::                 N_LGHTROW  =0
 !C
-!C     * TIME VARYING.
+!C     * TIME VARYING. READ FROM CTEM RESTART FILE. THE 4-LETTER VARIABLES NAMES ARE THE SAME AS THOSE IN CTEM RESTART FILE
 !C
         integer ::                N_SOILCROT  =0
         integer ::                N_LITRCROT  =0
@@ -950,7 +756,11 @@ module phybus
         integer ::                N_TEMPCROT  =0
         integer ::                N_AILCBROT  =0
         integer ::                N_BMASVROT  =0
+!
+!C     Vivek's comment
+!C     Vegetation height is an output variable but not currently outputted
         integer ::                 N_VEGHROT  =0
+!C     Rooting depth is an output variable but not currently outputted
         integer ::                N_ROOTDROT  =0
 !C
         integer ::                 N_PREFROT  =0
@@ -961,7 +771,7 @@ module phybus
         integer ::                 N_CHUMROT  =0
         integer ::                 N_FCOLROT  =0
 !C
-!C     * CTEM DIAGNOSTIC OUTPUT FIELDS.
+!C     * CTEM DIAGNOSTIC OUTPUT FIELDS. THE 4-LETTER NAMES USED HERE ARE THE SAME AS IN CTEM OUTPUT FILE _TM
 !C
         integer ::                 N_CVEGROW  =0
         integer ::                 N_CDEBROW  =0
@@ -990,8 +800,11 @@ module phybus
         integer ::                 N_CFNLROW  =0
         integer ::                 N_CFNSROW  =0
         integer ::                 N_CFNRROW  =0
+!C     Vivek's comments
+!C     The following two variables are now obsolete can can be removed
         integer ::                 N_CH4HROW  =0
         integer ::                 N_CH4NROW  =0
+!
         integer ::                 N_WFRAROW  =0
         integer ::                 N_CW1DROW  =0
         integer ::                 N_CW2DROW  =0
@@ -1016,7 +829,6 @@ module phybus
         integer ::                 N_C3PFROW  =0
         integer ::                 N_C4PFROW  =0
         integer ::                 N_CLNDROW  =0
-!
 !C
 !C Instantaneous output (used for subdaily output)
 !C
@@ -1024,20 +836,37 @@ module phybus
         integer ::                 N_CFRVROL  =0
         integer ::                 N_CFRHROL  =0
         integer ::                 N_CFRDROL  =0
-!
 #endif
 !C
 #if defined explvol
         integer ::                 N_VTAUROW  =0
         integer ::                 N_VTAUROL  =0
-        integer ::        N_W055_VTAU_SA_ROW  =0
-        integer ::        N_W055_VTAU_SA_ROL  =0
-        integer ::     N_W055_EXT_GCM_SA_ROW  =0
-        integer ::     N_W055_EXT_GCM_SA_ROL  =0
-        integer ::        N_W110_VTAU_SA_ROW  =0
-        integer ::        N_W110_VTAU_SA_ROL  =0
-        integer ::     N_W110_EXT_GCM_SA_ROW  =0
-        integer ::     N_W110_EXT_GCM_SA_ROL  =0
+        integer ::           N_SW_EXT_SA_ROW  =0
+        integer ::           N_SW_EXT_SA_ROL  =0
+        integer ::           N_SW_SSA_SA_ROW  =0
+        integer ::           N_SW_SSA_SA_ROL  =0
+        integer ::             N_SW_G_SA_ROW  =0
+        integer ::             N_SW_G_SA_ROL  =0
+        integer ::           N_LW_EXT_SA_ROW  =0
+        integer ::           N_LW_EXT_SA_ROL  =0
+        integer ::           N_LW_SSA_SA_ROW  =0
+        integer ::           N_LW_SSA_SA_ROL  =0
+        integer ::             N_LW_G_SA_ROW  =0
+        integer ::             N_LW_G_SA_ROL  =0
+        integer ::          N_W055EXT_SA_ROW  =0
+        integer ::          N_W055EXT_SA_ROL  =0
+        integer ::          N_W055TAU_SA_ROW  =0
+        integer ::          N_W055TAU_SA_ROL  =0
+        integer ::          N_W055GCM_SA_ROW  =0
+        integer ::          N_W055GCM_SA_ROL  =0
+        integer ::          N_W110EXT_SA_ROW  =0
+        integer ::          N_W110EXT_SA_ROL  =0
+        integer ::          N_W110TAU_SA_ROW  =0
+        integer ::          N_W110TAU_SA_ROL  =0
+        integer ::          N_W110GCM_SA_ROW  =0
+        integer ::          N_W110GCM_SA_ROL  =0
+        integer ::          N_PRESURE_SA_ROW  =0
+        integer ::          N_PRESURE_SA_ROL  =0
         integer ::                 N_TROPROW  =0
         integer ::                 N_TROPROL  =0
 #endif
@@ -1056,7 +885,6 @@ module phybus
         integer ::                 N_SUZ0ROL  =0
         integer ::                 N_PDSFROW  =0
         integer ::                 N_PDSFROL  =0
-!
 #ifdef rad_flux_profs
 !! Note that for vertical profiles
 !! Level 1 is the top of atmosphere
@@ -1462,6 +1290,9 @@ module phybus
         integer ::                 N_DNCOROW  =0
         integer ::                 N_DEFXROW  =0
         integer ::                 N_DEFNROW  =0
+!
+!C * NOT CURRENTLY USED FOR OUTPUT OR RESTART
+!
         integer ::                 N_TNSSROW  =0
         integer ::                 N_TNMDROW  =0
         integer ::                 N_TNIAROW  =0
@@ -1782,14 +1613,6 @@ module phybus
       integer :: ocyphytd      =0
       integer :: ocyplus       =0
 
-      integer :: trnmoins      =0
-      integer :: trnphytd      =0
-      integer :: trnplus       =0
-
-      integer :: tpbmoins      =0
-      integer :: tpbphytd      =0
-      integer :: tpbplus       =0
-
 #if defined (carbon)
       integer :: co2moins      =0
       integer :: co2phytd      =0
@@ -1802,6 +1625,7 @@ module phybus
       integer :: h2o           =0
 
 end module phybus
+
 !!$OMP THREADPRIVATE (/ROW/)
 !!> \file
 !!> This is an example of adding text at the end of the routine.

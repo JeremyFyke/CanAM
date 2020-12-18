@@ -20,6 +20,8 @@
 !
         integer i, ier, nc4to8
 
+        return
+
         nadv_Tr3d_ntr=0
         adv_Tr3d_ntr=0
 

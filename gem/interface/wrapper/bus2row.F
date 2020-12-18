@@ -4,208 +4,13 @@
 !!!
 !!! @author Routine author name(s)
 !!
-!C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
-!C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
-!C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-!C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
-!C     *                           - Added 3HR save fields.
-!C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
-!C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
-!C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
-!C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
-!C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
-!C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
-!C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
-!C     *                           - Removed non-transient aerosol emission cpp blocks.
-!C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
-!C     *                             PAL/ROL.
-!C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-!C     *                             PAL/ROL.
-!C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-!C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}. Also PHIEROW.
-!C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
-!C     *                              aerosols.
-!C     * Aug 10/2017 - M.Lazare.    - Add FNROT.
-!C     *                            - FLAK->{FLKR,FLKU}.
-!C     *                            - LICN->GICN.
-!C     *                            - Add lakes arrays.
-!C     *                            - WSNOROT dimension changed from
-!C     *                              to IM to support use over
-!C     *                              sea/lake ice.
-!C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
-!C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
-!C     *                            - Unused {CSTROL,CLTROL} removed.
-!C     *                            - Add (for NEMO/CICE support):
-!C     *                              HSEAROL,RAINSROL,SNOWSROL
-!C     *                              OBEGROL,OBWGROL,BEGOROL,BWGOROL,
-!C     *                              BEGIROL,HFLIROL,
-!C     *                              HSEAROL,RAINSROL,SNOWSROL.
-!C     *                            - Remove: FTILROW.
-!C     *                            - Add (for harmonization of field
-!C     *                              capacity and wilting point between
-!C     *                              CTEM and CLASS): THLWROT.
-!C     *                            - Add (for soil colour index look-up
-!C     *                              for land surface albedo):
-!C     *                              ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-!C     *                              SOCIROT.
-!C     *                            - Add (for fractional land/water/ice):
-!C     *                              SALBROT,CSALROT,EMISROW,EMISROT,
-!C     *                              WRKAROL,WRKBROL,SNOROWO.
-!C     *                            - Add (for PLA):
-!C     *                              PSVVROW,PDEVROW,PDIVROW,PREVROW,PRIVROW.
-!C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
-!C     *                            - NTLD used instead of IM for land-only
-!C     *                              mosaic fields.
-!C     *                            - FLAKROW,FLNDROW,GTROT,LICNROW added.
-!C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
-!C     *                                      WTAB,ROFS,ROFB) "ROT" arrays.
-!C     * Jul 10/2013 - M.Lazare/    Previous version compak11 for gcm17:
-!C     *               K.Vonsalzen/ - FSF added as prognostic field
-!C     *               J.Cole/        rather than residual.
-!C     *                            - Extra diagnostic microphysics
-!C     *                              fields added:
-!C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
-!C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
-!C     *                            - New emission fields:
-!C     *                              {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI} and
-!C     *                              required altitude field ALTI.
-!C     *                            - Many new aerosol diagnostic fields
-!C     *                              for PAM, including those for cpp options:
-!C     *                              "pfrc", "xtrapla1" and "xtrapla2".
-!C     *                            - The following fields were removed
-!C     *                              from the "aodpth" cpp option:
-!C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-!C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
-!C     *                              (both PAK and PAL).
-!C     *                            - Due to the implementation of the mosaic
-!C     *                              for CLASS_v3.6, prognostic fields
-!C     *                              were changed from PAK/ROW to PAT/ROT,
-!C     *                              with an extra "IM" dimension (for
-!C     *                              the number of mosaic tiles).
-!C     *                            - The instantaneous band-mean values for
-!C     *                              solar fields are now prognostic
-!C     *                              as well:{FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
-!C     *                            - Removed "histemi" fields.
-!C     * NB: The following are intermediate revisions to frozen gcm16 code
-!C     *     (upwardly compatible) to support the new CLASS version in development:
-!C     * Oct 19/2011 - M.Lazare.    - Add THR,THM,BI,PSIS,GRKS,THRA,HCPS,TCS,THFC,
-!C     *                              PSIW,ALGD,ALGW,ZBTW,ISND,IGDR.
-!C     * Oct 07/2011 - M.Lazare.    - Add GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-!C     * Jul 13/2011 - E.Chan.      - For selected variables, add new tile
-!C     *                              versions (ROT) or convert from ROW to ROT.
-!C     *                            - Add TPND, ZPND, TAV, QAV, WSNO, TSFS.
-!C     * MAY 07/2012 - M.LAZARE/    PREVIOUS VERSION COMROW10 FOR GCM16:
-!C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
-!C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
-!C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
-!C     *                              SAVE THE APPROPRIATE OUTPUT.
-!C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
-!C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
-!C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
-!C     *                              UNDER CONTROL OF "XTRADUST" AND
-!C     *                              "AODPTH".
-!C     *                            - ADDITIONAL MAM RADIATION OUTPUT
-!C     *                              FIELDS {FSAN,FLAN}.
-!C     *                            - ADDITIONAL CORRELATED-K OUTPUT
-!C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
-!C     *                            - "FLGROL_R" IS ACTUAL CALCULATED
-!C     *                              RADIATIVE FORCING TERM INSTEAD
-!C     *                              OF "FDLROL_R-SIGMA*T**4".
-!C     *                            - INCLUDE "ISEED" FOR RANDOM NUMBER
-!C     *                              GENERATOR SEED NOW CALCULATED
-!C     *                              IN MODEL DRIVER INSTEAD OF PHYSICS.
-!C     * MAY 02/2010 - M.LAZARE/    PREVIOUS VERSION COMROW9I FOR GCM15I:
-!C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
-!C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
-!C     *                              FOR COSP INPUT, MANY FIELDS FOR
-!C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
-!C     *                              AND REMOVE PREVIOUS DIRECT ISCCP
-!C     *                              FIELDS.
-!C     *                            - ADD NEW DIAGNOSTIC FIELDS:
-!C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
-!C     *                              SWXV,SRH,SRHN,SRHX,FSDC,FSSC,FDLC
-!C     *                              AND REMOVE: SWMX.
-!C     *                            - FOR CONVECTION, ADD: DMCD,DMCU AND
-!C     *                              REMOVE: ACMT,DCMT,SCMT,PCPS,CLDS,
-!C     *                              LHRD,LHRS,SHRD,SHRS.
-!C     *                            - ADD FIELDS FOR CTEM UNDER CONTROL
-!C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
-!C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
-!C     *                              PHIS,PMSL,XSRF.
-!C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
-!C     *                              CONVERTED TO CPP:
-!C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
-!C     *                              FURTHER CHOICE OF CPP DIRECTIVES
-!C     *                              "HISTEMI" FOR HISTORICAL OR
-!C     *                              "EMISTS" FOR FUTURE EMISSIONS.
-!C     *                              THE "HISTEMI" FIELDS ARE THE
-!C     *                              SAME AS PREVIOUSLY. FOR "EMISTS",
-!C     *                              THE FOLLOWING ARE ADDED (BOTH PAK/ROW
-!C     *                              AND PAL/ROL SINCE INTERPOLATED):
-!C     *                              SAIR,SSFC,SSTK,SFIR,OAIR,OSFC,OSTK,OFIR,
-!C     *                              BAIR,BSFC,BSTK,BFIR. THE FIRST LETTER
-!C     *                              INDICATES THE SPECIES ("B" FOR BLACK
-!C     *                              CARBON, "O" FOR ORGANIC CARBON AND
-!C     *                              "S" FOR SULFUR), WHILE FOR EACH OF
-!C     *                              THESE, THERE ARE "AIR" FOR AIRCRAFT,
-!C     *                              "SFC" FOR SURFACE, "STK" FOR STACK
-!C     *                              AND "FIR" FOR FIRE, EACH HAVING
-!C     *                              DIFFERENT EMISSION HEIGHTS.
-!C     *                            - FOR THE CHEMISTRY, THE FOLLOWING
-!C     *                              FIELDS HAVE BEEN ADDED:
-!C     *                              DDD,DDB,DDO,DDS,WDLD,WDLB,WDLO,WDLS,
-!C     *                              WDDD,WDDB,WDDO,WDDS,WDSD,WDSB,WDSO,
-!C     *                              WDSS,ESD,ESFS,EAIS,ESTS,EFIS,ESFB,
-!C     *                              EAIB,ESTB,EFIB,ESFO,EAIO,ESTO,EFIO
-!C     *                              AND THE FOLLOWING HAVE BEEN REMOVED:
-!C     *                              ASFS,ASHP,ASO3,AWDS,DAFX,DCFX,DDA,DDC,
-!C     *                              ESBT,ESFF,EOFF,EBFF,EOBB,EBBB,ESWF,
-!C     *                              SFD,SFS,WDDA,WDDC,WDLA,WDLC,WDSA,WDSC,
-!C     *                              CDPH,CLPH,CSPH.
-!C     *                            - FAIRPAK/FAIRROW AND FAIRPAL/FAIRROL
-!C     *                              ADDED FOR AIRCRAFT EMISSIONS
-!C     *                            - O3CPAK/O3CROW AND O3CPAL/O3CROL
-!C     *                              ADDED FOR CHEMICAL OZONE INTERPOLATION.
-!C     *                            - UPDATE DIRECTIVES TURNED INTO
-!C     *                              CPP DIRECTIVES.
-!C     * FEB 20/2009 - M.LAZARE.    PREVIOUS VERSION COMROW9H FOR GCM15H:
-!C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-!C     *                              EBFF,EOBB,EBBB.
-!C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-!C     *                              CONSERVATION: QTPT,XTPT.
-!C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-!C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELDS
-!C     *                              (USING OPTICAL DEPTH CUTOFF):
-!C     *                              CLDO (BOTH PAK AND PAL).
-!C     *                            - REORGANIZE EMISSION FORCING FIELDS
-!C     *                              DEPENDANT WHETHER ARE UNDER
-!C     *                              HISTORICAL EMISSIONS (%DF HISTEMI)
-!C     *                              OR NOT.
-!C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
-!C     *                              VTAU AND TROP UNDER CONTROL OF
-!C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
-!C     *                              AND PAL.
-!C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION COMROW9G FOR GCM15G:
-!C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
-!C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
-!C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-!C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-!C     *                              TDEM->EDSO (UNDER CONTROL OF
-!C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-!C     *                              AND INSTANTANEOUS CLWT,CIDT.
-!C     *                            - New AEROCOM forcing fields:
-!C     *                              EBWA,EOWA,ESWA,EOST (each with accumulated
-!C     *                              and target),ESCV,EHCV,ESEV,EHEV,
-!C     *                              EBBT,EOBT,EBFT,EOFT,ESDT,ESIT,ESST,
-!C     *                              ESOT,ESPT,ESRT.
-!C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
-!C     *                              EOC,EOCF,ESO2,EVOL,HVOL.
-!c     * Jan 11/2007 - M.Lazare/    Previous version comrow9f for gcm15f:
-!c     *               J.Cole.      - Add isccp simulator fields from
-!c     *                              Jason.
-!c     *                            - Two extra new fields ("dmc" and "smc")
-!c     *                              under control of "%if def,xtraconv".
-!C     *                            - Remove "buoy" (now in physicff).
+!! For the units specification, the following conventions have been
+!! adopted for dimensionless fields:
+!! - Explict fields like albedo and cloud amount, etc., which could be either fractions or %, will be indicated as such.
+!! - Where it is convention and sensible write ratios explicitly, e.g., mixing ratios would be written as [Kg/Kg].
+!! - All other dimensionless fields would be [dimensionless],
+!!
+!! All tiled fields are instantaneous unless otherwise noted.
 !C===================================================================
 !C     * GENERAL PHYSICS ARRAYS.
 !C
@@ -284,8 +89,6 @@
                      P_SCDNROW  = loc(f(              N_SCDNROW))
                      P_SCLFROW  = loc(f(              N_SCLFROW))
                      P_SLWCROW  = loc(f(              N_SLWCROW))
-                     P_SO4CROL  = loc(f(              N_SO4CROL))
-                     P_SO4CROW  = loc(f(              N_SO4CROW))
                      P_TACNROW  = loc(f(              N_TACNROW))
                      P_TBNDROL  = loc(f(              N_TBNDROL))
                      P_TBNDROW  = loc(f(              N_TBNDROW))
@@ -442,9 +245,9 @@
                       P_SICROW  = loc(f(               N_SICROW))
                      P_SIGXROW  = loc(f(              N_SIGXROW))
                      P_SLIMROL  = loc(f(              N_SLIMROL))
-                     P_SLIMRLW  = loc(f(              N_SLIMRLW))
-                     P_SLIMRSH  = loc(f(              N_SLIMRSH))
-                     P_SLIMRLH  = loc(f(              N_SLIMRLH))
+                     P_SLIMRlw  = loc(f(              N_SLIMRlw))
+                     P_SLIMRsh  = loc(f(              N_SLIMRsh))
+                     P_SLIMRlh  = loc(f(              N_SLIMRlh))
                       P_SNOROW  = loc(f(               N_SNOROW))
                       P_SNOROT  = loc(f(               N_SNOROT))
                     P_SNOWSROL  = loc(f(             N_SNOWSROL))
@@ -475,6 +278,13 @@
                       P_RKMROW  = loc(f(               N_RKMROW))
                       P_RKHROW  = loc(f(               N_RKHROW))
                       P_RKQROW  = loc(f(               N_RKQROW))
+!C
+!C     * TKE ADDITIONAL FIELDS.
+!C
+                     P_TKEMROW  = loc(f(              N_TKEMROW))
+                      P_XLMROW  = loc(f(               N_XLMROW))
+                     P_SVARROW  = loc(f(              N_SVARROW))
+                      P_XLMROT  = loc(f(               N_XLMROT))
 !
 !C     INSTANTANEOUS VARIABLES FOR SAMPLING
 !
@@ -574,7 +384,6 @@
                      P_ST3HROW  = loc(f(              N_ST3HROW))
                      P_SU3HROW  = loc(f(              N_SU3HROW))
                      P_SV3HROW  = loc(f(              N_SV3HROW))
-!
                     P_OLR3HROW  = loc(f(             N_OLR3HROW))
                     P_FSR3HROW  = loc(f(             N_FSR3HROW))
                    P_OLRC3HROW  = loc(f(            N_OLRC3HROW))
@@ -584,7 +393,6 @@
                    P_CLWT3HROW  = loc(f(            N_CLWT3HROW))
                    P_CICT3HROW  = loc(f(            N_CICT3HROW))
                    P_PMSL3HROW  = loc(f(            N_PMSL3HROW))
-!
 !C
 !C     * OTHERS.
 !C
@@ -890,16 +698,13 @@
                     P_CFCANROT  = loc(f(             N_CFCANROT))
                     P_CALVCROT  = loc(f(             N_CALVCROT))
                     P_CALICROT  = loc(f(             N_CALICROT))
-!
                     P_ZOLNCROT  = loc(f(             N_ZOLNCROT))
                     P_CMASCROT  = loc(f(             N_CMASCROT))
                     P_RMATCROT  = loc(f(             N_RMATCROT))
                     P_RTCTMROT  = loc(f(             N_RTCTMROT))
-!
                      P_AILCROT  = loc(f(              N_AILCROT))
                      P_PAICROT  = loc(f(              N_PAICROT))
                     P_SLAICROT  = loc(f(             N_SLAICROT))
-!
                     P_FCANCROT  = loc(f(             N_FCANCROT))
                     P_TODFCROT  = loc(f(             N_TODFCROT))
                     P_AILCGROT  = loc(f(             N_AILCGROT))
@@ -912,19 +717,21 @@
                      P_ANCSRTL  = loc(f(              N_ANCSRTL))
                     P_RMLCGRTL  = loc(f(             N_RMLCGRTL))
                     P_RMLCSRTL  = loc(f(             N_RMLCSRTL))
-!
                     P_FSNOWRTL  = loc(f(             N_FSNOWRTL))
                     P_TCANORTL  = loc(f(             N_TCANORTL))
                     P_TCANSRTL  = loc(f(             N_TCANSRTL))
                        P_TARTL  = loc(f(                N_TARTL))
-                  P_CFLUXCSROT  = loc(f(           N_CFLUXCSROT))
                   P_CFLUXCGROT  = loc(f(           N_CFLUXCGROT))
-!
+                  P_CFLUXCSROT  = loc(f(           N_CFLUXCSROT))
                      P_TBARRTL  = loc(f(              N_TBARRTL))
+!
+!C     Vivek's comments, 6 Nov 2020
+!C     The following four are redundant since they are all set to TBAR in sfcproc2.F
                     P_TBARCRTL  = loc(f(             N_TBARCRTL))
                    P_TBARCSRTL  = loc(f(            N_TBARCSRTL))
                     P_TBARGRTL  = loc(f(             N_TBARGRTL))
                    P_TBARGSRTL  = loc(f(            N_TBARGSRTL))
+!
                    P_THLIQCRTL  = loc(f(            N_THLIQCRTL))
                    P_THLIQGRTL  = loc(f(            N_THLIQGRTL))
                    P_THICECRTL  = loc(f(            N_THICECRTL))
@@ -937,7 +744,7 @@
                      P_WETSROW  = loc(f(              N_WETSROW))
                      P_LGHTROW  = loc(f(              N_LGHTROW))
 !C
-!C     * TIME VARYING.
+!C     * TIME VARYING. READ FROM CTEM RESTART FILE. THE 4-LETTER VARIABLES NAMES ARE THE SAME AS THOSE IN CTEM RESTART FILE
 !C
                     P_SOILCROT  = loc(f(             N_SOILCROT))
                     P_LITRCROT  = loc(f(             N_LITRCROT))
@@ -957,7 +764,11 @@
                     P_TEMPCROT  = loc(f(             N_TEMPCROT))
                     P_AILCBROT  = loc(f(             N_AILCBROT))
                     P_BMASVROT  = loc(f(             N_BMASVROT))
+!
+!C     Vivek's comment
+!C     Vegetation height is an output variable but not currently outputted
                      P_VEGHROT  = loc(f(              N_VEGHROT))
+!C     Rooting depth is an output variable but not currently outputted
                     P_ROOTDROT  = loc(f(             N_ROOTDROT))
 !C
                      P_PREFROT  = loc(f(              N_PREFROT))
@@ -968,7 +779,7 @@
                      P_CHUMROT  = loc(f(              N_CHUMROT))
                      P_FCOLROT  = loc(f(              N_FCOLROT))
 !C
-!C     * CTEM DIAGNOSTIC OUTPUT FIELDS.
+!C     * CTEM DIAGNOSTIC OUTPUT FIELDS. THE 4-LETTER NAMES USED HERE ARE THE SAME AS IN CTEM OUTPUT FILE _TM
 !C
                      P_CVEGROW  = loc(f(              N_CVEGROW))
                      P_CDEBROW  = loc(f(              N_CDEBROW))
@@ -997,8 +808,11 @@
                      P_CFNLROW  = loc(f(              N_CFNLROW))
                      P_CFNSROW  = loc(f(              N_CFNSROW))
                      P_CFNRROW  = loc(f(              N_CFNRROW))
+!C     Vivek's comments
+!C     The following two variables are now obsolete can can be removed
                      P_CH4HROW  = loc(f(              N_CH4HROW))
                      P_CH4NROW  = loc(f(              N_CH4NROW))
+!
                      P_WFRAROW  = loc(f(              N_WFRAROW))
                      P_CW1DROW  = loc(f(              N_CW1DROW))
                      P_CW2DROW  = loc(f(              N_CW2DROW))
@@ -1023,7 +837,6 @@
                      P_C3PFROW  = loc(f(              N_C3PFROW))
                      P_C4PFROW  = loc(f(              N_C4PFROW))
                      P_CLNDROW  = loc(f(              N_CLNDROW))
-!
 !C
 !C Instantaneous output (used for subdaily output)
 !C
@@ -1031,20 +844,37 @@
                      P_CFRVROL  = loc(f(              N_CFRVROL))
                      P_CFRHROL  = loc(f(              N_CFRHROL))
                      P_CFRDROL  = loc(f(              N_CFRDROL))
-!
 #endif
 !C
 #if defined explvol
                      P_VTAUROW  = loc(f(              N_VTAUROW))
                      P_VTAUROL  = loc(f(              N_VTAUROL))
-            P_W055_VTAU_SA_ROW  = loc(f(     N_W055_VTAU_SA_ROW))
-            P_W055_VTAU_SA_ROL  = loc(f(     N_W055_VTAU_SA_ROL))
-         P_W055_EXT_GCM_SA_ROW  = loc(f(  N_W055_EXT_GCM_SA_ROW))
-         P_W055_EXT_GCM_SA_ROL  = loc(f(  N_W055_EXT_GCM_SA_ROL))
-            P_W110_VTAU_SA_ROW  = loc(f(     N_W110_VTAU_SA_ROW))
-            P_W110_VTAU_SA_ROL  = loc(f(     N_W110_VTAU_SA_ROL))
-         P_W110_EXT_GCM_SA_ROW  = loc(f(  N_W110_EXT_GCM_SA_ROW))
-         P_W110_EXT_GCM_SA_ROL  = loc(f(  N_W110_EXT_GCM_SA_ROL))
+               P_SW_EXT_SA_ROW  = loc(f(        N_SW_EXT_SA_ROW))
+               P_SW_EXT_SA_ROL  = loc(f(        N_SW_EXT_SA_ROL))
+               P_SW_SSA_SA_ROW  = loc(f(        N_SW_SSA_SA_ROW))
+               P_SW_SSA_SA_ROL  = loc(f(        N_SW_SSA_SA_ROL))
+                 P_SW_G_SA_ROW  = loc(f(          N_SW_G_SA_ROW))
+                 P_SW_G_SA_ROL  = loc(f(          N_SW_G_SA_ROL))
+               P_LW_EXT_SA_ROW  = loc(f(        N_LW_EXT_SA_ROW))
+               P_LW_EXT_SA_ROL  = loc(f(        N_LW_EXT_SA_ROL))
+               P_LW_SSA_SA_ROW  = loc(f(        N_LW_SSA_SA_ROW))
+               P_LW_SSA_SA_ROL  = loc(f(        N_LW_SSA_SA_ROL))
+                 P_LW_G_SA_ROW  = loc(f(          N_LW_G_SA_ROW))
+                 P_LW_G_SA_ROL  = loc(f(          N_LW_G_SA_ROL))
+              P_W055EXT_SA_ROW  = loc(f(       N_W055EXT_SA_ROW))
+              P_W055EXT_SA_ROL  = loc(f(       N_W055EXT_SA_ROL))
+              P_W055TAU_SA_ROW  = loc(f(       N_W055TAU_SA_ROW))
+              P_W055TAU_SA_ROL  = loc(f(       N_W055TAU_SA_ROL))
+              P_W055GCM_SA_ROW  = loc(f(       N_W055GCM_SA_ROW))
+              P_W055GCM_SA_ROL  = loc(f(       N_W055GCM_SA_ROL))
+              P_W110EXT_SA_ROW  = loc(f(       N_W110EXT_SA_ROW))
+              P_W110EXT_SA_ROL  = loc(f(       N_W110EXT_SA_ROL))
+              P_W110TAU_SA_ROW  = loc(f(       N_W110TAU_SA_ROW))
+              P_W110TAU_SA_ROL  = loc(f(       N_W110TAU_SA_ROL))
+              P_W110GCM_SA_ROW  = loc(f(       N_W110GCM_SA_ROW))
+              P_W110GCM_SA_ROL  = loc(f(       N_W110GCM_SA_ROL))
+              P_PRESURE_SA_ROW  = loc(f(       N_PRESURE_SA_ROW))
+              P_PRESURE_SA_ROL  = loc(f(       N_PRESURE_SA_ROL))
                      P_TROPROW  = loc(f(              N_TROPROW))
                      P_TROPROL  = loc(f(              N_TROPROL))
 #endif
@@ -1063,7 +893,6 @@
                      P_SUZ0ROL  = loc(f(              N_SUZ0ROL))
                      P_PDSFROW  = loc(f(              N_PDSFROW))
                      P_PDSFROL  = loc(f(              N_PDSFROL))
-!
 #ifdef rad_flux_profs
 !! Note that for vertical profiles
 !! Level 1 is the top of atmosphere
@@ -1469,6 +1298,9 @@
                      P_DNCOROW  = loc(f(              N_DNCOROW))
                      P_DEFXROW  = loc(f(              N_DEFXROW))
                      P_DEFNROW  = loc(f(              N_DEFNROW))
+!
+!C * NOT CURRENTLY USED FOR OUTPUT OR RESTART
+!
                      P_TNSSROW  = loc(f(              N_TNSSROW))
                      P_TNMDROW  = loc(f(              N_TNMDROW))
                      P_TNIAROW  = loc(f(              N_TNIAROW))

@@ -4,208 +4,13 @@
 !!!
 !!! @author Routine author name(s)
 !!
-!C     * Mar 16/2019 - J. Cole     - Add  3-hour 2D fields (CF3hr,E3hr)
-!C     * Nov 29/2018 - J. Cole     - Add/adjust tendencies
-!C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-!C     * Nov 03/2018 - M.Lazare.   - Added GSNO and FNLA.
-!C     *                           - Added 3HR save fields.
-!C     * Oct 01/2018 - S.Kharin.   - Add XTVIROS for sampled burdens.
-!C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF
-!C     * Aug 21/2018 - M.Lazare.     Remove {ALSW,ALLW}.
-!C     * Aug 14/2018 - M.Lazare.     Remove MASKROW,GTROL.
-!C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
-!C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
-!C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
-!C     *                           - Removed non-transient aerosol emission cpp blocks.
-!C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to
-!C     *                             PAL/ROL.
-!C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-!C     *                             PAL/ROL.
-!C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-!C     * Feb 06/2018 - M.Lazare.    - Add {FTOX,FTOY} and {TDOX,TDOY}. Also PHIEROW.
-!C     * Nov 01/2017 - J. Cole.     - Add arrays to support CMIP6 stratospheric
-!C     *                              aerosols.
-!C     * Aug 10/2017 - M.Lazare.    - Add FNROT.
-!C     *                            - FLAK->{FLKR,FLKU}.
-!C     *                            - LICN->GICN.
-!C     *                            - Add lakes arrays.
-!C     *                            - WSNOROT dimension changed from
-!C     *                              to IM to support use over
-!C     *                              sea/lake ice.
-!C     * Aug 07/2017 - M.Lazare.    - Initial Git verison.
-!C     * Mar 26/2015 - M.Lazare.    Final version for gcm18:
-!C     *                            - Unused {CSTROL,CLTROL} removed.
-!C     *                            - Add (for NEMO/CICE support):
-!C     *                              HSEAROL,RAINSROL,SNOWSROL
-!C     *                              OBEGROL,OBWGROL,BEGOROL,BWGOROL,
-!C     *                              BEGIROL,HFLIROL,
-!C     *                              HSEAROL,RAINSROL,SNOWSROL.
-!C     *                            - Remove: FTILROW.
-!C     *                            - Add (for harmonization of field
-!C     *                              capacity and wilting point between
-!C     *                              CTEM and CLASS): THLWROT.
-!C     *                            - Add (for soil colour index look-up
-!C     *                              for land surface albedo):
-!C     *                              ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-!C     *                              SOCIROT.
-!C     *                            - Add (for fractional land/water/ice):
-!C     *                              SALBROT,CSALROT,EMISROW,EMISROT,
-!C     *                              WRKAROL,WRKBROL,SNOROWO.
-!C     *                            - Add (for PLA):
-!C     *                              PSVVROW,PDEVROW,PDIVROW,PREVROW,PRIVROW.
-!C     * Feb 04/2014 - M.Lazare.    Interim version for gcm18:
-!C     *                            - NTLD used instead of IM for land-only
-!C     *                              mosaic fields.
-!C     *                            - FLAKROW,FLNDROW,GTROT,LICNROW added.
-!C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
-!C     *                                      WTAB,ROFS,ROFB) "ROT" arrays.
-!C     * Jul 10/2013 - M.Lazare/    Previous version compak11 for gcm17:
-!C     *               K.Vonsalzen/ - FSF added as prognostic field
-!C     *               J.Cole/        rather than residual.
-!C     *                            - Extra diagnostic microphysics
-!C     *                              fields added:
-!C     *                              {SEDI,RLIQ,RICE,RLNC,CLIQ,CICE,
-!C     *                               VSEDI,RELIQ,REICE,CLDLIQ,CLDICE,CTLNC,CLLNC}.
-!C     *                            - New emission fields:
-!C     *                              {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI} and
-!C     *                              required altitude field ALTI.
-!C     *                            - Many new aerosol diagnostic fields
-!C     *                              for PAM, including those for cpp options:
-!C     *                              "pfrc", "xtrapla1" and "xtrapla2".
-!C     *                            - The following fields were removed
-!C     *                              from the "aodpth" cpp option:
-!C     *                              {SAB1,SAB2,SAB3,SAB4,SAB5,SABT} and
-!C     *                              {SAS1,SAS2,SAS3,SAS4,SAS5,SAST},
-!C     *                              (both PAK and PAL).
-!C     *                            - Due to the implementation of the mosaic
-!C     *                              for CLASS_v3.6, prognostic fields
-!C     *                              were changed from PAK/ROW to PAT/ROT,
-!C     *                              with an extra "IM" dimension (for
-!C     *                              the number of mosaic tiles).
-!C     *                            - The instantaneous band-mean values for
-!C     *                              solar fields are now prognostic
-!C     *                              as well:{FSDB,FSFB,CSDB,CSFB,FSSB,FSSCB}.
-!C     *                            - Removed "histemi" fields.
-!C     * NB: The following are intermediate revisions to frozen gcm16 code
-!C     *     (upwardly compatible) to support the new CLASS version in development:
-!C     * Oct 19/2011 - M.Lazare.    - Add THR,THM,BI,PSIS,GRKS,THRA,HCPS,TCS,THFC,
-!C     *                              PSIW,ALGD,ALGW,ZBTW,ISND,IGDR.
-!C     * Oct 07/2011 - M.Lazare.    - Add GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-!C     * Jul 13/2011 - E.Chan.      - For selected variables, add new tile
-!C     *                              versions (ROT) or convert from ROW to ROT.
-!C     *                            - Add TPND, ZPND, TAV, QAV, WSNO, TSFS.
-!C     * MAY 07/2012 - M.LAZARE/    PREVIOUS VERSION COMROW10 FOR GCM16:
-!C     *               K.VONSALZEN/ - MODIFY FIELDS TO SUPPORT A NEWER
-!C     *               J.COLE/        VERSION OF COSP WHICH INCLUDES
-!C     *               Y.PENG.        THE MODIS, MISR AND CERES AND
-!C     *                              SAVE THE APPROPRIATE OUTPUT.
-!C     *                            - REMOVE {FSA,FLA,FSTC,FLTC} AND
-!C     *                              REPLACE BY {FSR,OLR,FSRC,OLRC}.
-!C     *                            - NEW CONDITIONAL DIAGNOSTIC OUTPUT
-!C     *                              UNDER CONTROL OF "XTRADUST" AND
-!C     *                              "AODPTH".
-!C     *                            - ADDITIONAL MAM RADIATION OUTPUT
-!C     *                              FIELDS {FSAN,FLAN}.
-!C     *                            - ADDITIONAL CORRELATED-K OUTPUT
-!C     *                              FIELDS: "FLG", "FDLC" AND "FLAM".
-!C     *                            - "FLGROL_R" IS ACTUAL CALCULATED
-!C     *                              RADIATIVE FORCING TERM INSTEAD
-!C     *                              OF "FDLROL_R-SIGMA*T**4".
-!C     *                            - INCLUDE "ISEED" FOR RANDOM NUMBER
-!C     *                              GENERATOR SEED NOW CALCULATED
-!C     *                              IN MODEL DRIVER INSTEAD OF PHYSICS.
-!C     * MAY 02/2010 - M.LAZARE/    PREVIOUS VERSION COMROW9I FOR GCM15I:
-!C     *               K.VONSALZEN/ - ADD FSOPAL/FSOROL ("FSOL").
-!C     *               J.COLE.      - ADD FIELDS {RMIX,SMIX,RREF,SREF}
-!C     *                              FOR COSP INPUT, MANY FIELDS FOR
-!C     *                              COSP OUTPUT (WITH DIFFERENT OPTIONS)
-!C     *                              AND REMOVE PREVIOUS DIRECT ISCCP
-!C     *                              FIELDS.
-!C     *                            - ADD NEW DIAGNOSTIC FIELDS:
-!C     *                              SWA (PAK/ROW AND PAL/ROL),SWX,SWXU,
-!C     *                              SWXV,SRH,SRHN,SRHX,FSDC,FSSC,FDLC
-!C     *                              AND REMOVE: SWMX.
-!C     *                            - FOR CONVECTION, ADD: DMCD,DMCU AND
-!C     *                              REMOVE: ACMT,DCMT,SCMT,PCPS,CLDS,
-!C     *                              LHRD,LHRS,SHRD,SHRS.
-!C     *                            - ADD FIELDS FOR CTEM UNDER CONTROL
-!C     *                              OF NEW CPP DIRECTIVE: "COUPLER_CTEM".
-!C     *                            - ADD NEW FIELDS FOR COUPLER: OFSG,
-!C     *                              PHIS,PMSL,XSRF.
-!C     *                            - PREVIOUS UPDATE DIRECIVE "HISTEMI"
-!C     *                              CONVERTED TO CPP:
-!C     *                              "TRANSIENT_AEROSOL_EMISSIONS" WITH
-!C     *                              FURTHER CHOICE OF CPP DIRECTIVES
-!C     *                              "HISTEMI" FOR HISTORICAL OR
-!C     *                              "EMISTS" FOR FUTURE EMISSIONS.
-!C     *                              THE "HISTEMI" FIELDS ARE THE
-!C     *                              SAME AS PREVIOUSLY. FOR "EMISTS",
-!C     *                              THE FOLLOWING ARE ADDED (BOTH PAK/ROW
-!C     *                              AND PAL/ROL SINCE INTERPOLATED):
-!C     *                              SAIR,SSFC,SSTK,SFIR,OAIR,OSFC,OSTK,OFIR,
-!C     *                              BAIR,BSFC,BSTK,BFIR. THE FIRST LETTER
-!C     *                              INDICATES THE SPECIES ("B" FOR BLACK
-!C     *                              CARBON, "O" FOR ORGANIC CARBON AND
-!C     *                              "S" FOR SULFUR), WHILE FOR EACH OF
-!C     *                              THESE, THERE ARE "AIR" FOR AIRCRAFT,
-!C     *                              "SFC" FOR SURFACE, "STK" FOR STACK
-!C     *                              AND "FIR" FOR FIRE, EACH HAVING
-!C     *                              DIFFERENT EMISSION HEIGHTS.
-!C     *                            - FOR THE CHEMISTRY, THE FOLLOWING
-!C     *                              FIELDS HAVE BEEN ADDED:
-!C     *                              DDD,DDB,DDO,DDS,WDLD,WDLB,WDLO,WDLS,
-!C     *                              WDDD,WDDB,WDDO,WDDS,WDSD,WDSB,WDSO,
-!C     *                              WDSS,ESD,ESFS,EAIS,ESTS,EFIS,ESFB,
-!C     *                              EAIB,ESTB,EFIB,ESFO,EAIO,ESTO,EFIO
-!C     *                              AND THE FOLLOWING HAVE BEEN REMOVED:
-!C     *                              ASFS,ASHP,ASO3,AWDS,DAFX,DCFX,DDA,DDC,
-!C     *                              ESBT,ESFF,EOFF,EBFF,EOBB,EBBB,ESWF,
-!C     *                              SFD,SFS,WDDA,WDDC,WDLA,WDLC,WDSA,WDSC,
-!C     *                              CDPH,CLPH,CSPH.
-!C     *                            - FAIRPAK/FAIRROW AND FAIRPAL/FAIRROL
-!C     *                              ADDED FOR AIRCRAFT EMISSIONS
-!C     *                            - O3CPAK/O3CROW AND O3CPAL/O3CROL
-!C     *                              ADDED FOR CHEMICAL OZONE INTERPOLATION.
-!C     *                            - UPDATE DIRECTIVES TURNED INTO
-!C     *                              CPP DIRECTIVES.
-!C     * FEB 20/2009 - M.LAZARE.    PREVIOUS VERSION COMROW9H FOR GCM15H:
-!C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-!C     *                              EBFF,EOBB,EBBB.
-!C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-!C     *                              CONSERVATION: QTPT,XTPT.
-!C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-!C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELDS
-!C     *                              (USING OPTICAL DEPTH CUTOFF):
-!C     *                              CLDO (BOTH PAK AND PAL).
-!C     *                            - REORGANIZE EMISSION FORCING FIELDS
-!C     *                              DEPENDANT WHETHER ARE UNDER
-!C     *                              HISTORICAL EMISSIONS (%DF HISTEMI)
-!C     *                              OR NOT.
-!C     *                            - ADD FIELDS FOR EXPLOSIVE VOLCANOES:
-!C     *                              VTAU AND TROP UNDER CONTROL OF
-!C     *                              "%DF EXPLVOL". EACH HAVE BOTH PAK
-!C     *                              AND PAL.
-!C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION COMROW9G FOR GCM15G:
-!C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
-!C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
-!C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-!C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-!C     *                              TDEM->EDSO (UNDER CONTROL OF
-!C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-!C     *                              AND INSTANTANEOUS CLWT,CIDT.
-!C     *                            - New AEROCOM forcing fields:
-!C     *                              EBWA,EOWA,ESWA,EOST (each with accumulated
-!C     *                              and target),ESCV,EHCV,ESEV,EHEV,
-!C     *                              EBBT,EOBT,EBFT,EOFT,ESDT,ESIT,ESST,
-!C     *                              ESOT,ESPT,ESRT.
-!C     *                            - REMOVE UNUSED: QTPN,UTPM,VTPM,TSEM,EBC,
-!C     *                              EOC,EOCF,ESO2,EVOL,HVOL.
-!c     * Jan 11/2007 - M.Lazare/    Previous version comrow9f for gcm15f:
-!c     *               J.Cole.      - Add isccp simulator fields from
-!c     *                              Jason.
-!c     *                            - Two extra new fields ("dmc" and "smc")
-!c     *                              under control of "%if def,xtraconv".
-!C     *                            - Remove "buoy" (now in physicff).
+!! For the units specification, the following conventions have been
+!! adopted for dimensionless fields:
+!! - Explict fields like albedo and cloud amount, etc., which could be either fractions or %, will be indicated as such.
+!! - Where it is convention and sensible write ratios explicitly, e.g., mixing ratios would be written as [Kg/Kg].
+!! - All other dimensionless fields would be [dimensionless],
+!!
+!! All tiled fields are instantaneous unless otherwise noted.
 !C===================================================================
 !C     * GENERAL PHYSICS ARRAYS.
 !C
@@ -283,22 +88,22 @@
 !
       real ::                   H2O2ROL
         pointer (               P_H2O2ROL,              H2O2ROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/             P_H2O2ROL
 !
       real ::                   H2O2ROW
         pointer (               P_H2O2ROW,              H2O2ROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/             P_H2O2ROW
 !
       real ::                   HNO3ROL
         pointer (               P_HNO3ROL,              HNO3ROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/             P_HNO3ROL
 !
       real ::                   HNO3ROW
         pointer (               P_HNO3ROW,              HNO3ROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/             P_HNO3ROW
 !
       real ::                    HRLROW
@@ -323,42 +128,42 @@
 !
       real ::                    NH3ROL
         pointer (                P_NH3ROL,               NH3ROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/              P_NH3ROL
 !
       real ::                    NH3ROW
         pointer (                P_NH3ROW,               NH3ROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/              P_NH3ROW
 !
       real ::                    NH4ROL
         pointer (                P_NH4ROL,               NH4ROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/              P_NH4ROL
 !
       real ::                    NH4ROW
         pointer (                P_NH4ROW,               NH4ROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/              P_NH4ROW
 !
       real ::                    NO3ROL
         pointer (                P_NO3ROL,               NO3ROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/              P_NO3ROL
 !
       real ::                    NO3ROW
         pointer (                P_NO3ROW,               NO3ROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/              P_NO3ROW
 !
       real ::                     O3ROL
         pointer (                 P_O3ROL,                O3ROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/               P_O3ROL
 !
       real ::                     O3ROW
         pointer (                 P_O3ROW,                O3ROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/               P_O3ROW
 !
       real ::                    O3CROL
@@ -373,12 +178,12 @@
 !
       real ::                     OHROL
         pointer (                 P_OHROL,                OHROL
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/               P_OHROL
 !
       real ::                     OHROW
         pointer (                 P_OHROW,                OHROW
-     +                         (ILG,ILEV) )
+     +                        (ILG,LEVOX) )
       COMMON /p_point/               P_OHROW
 !
       real ::                   OMETROW
@@ -435,16 +240,6 @@
         pointer (               P_SLWCROW,              SLWCROW
      +                         (ILG,ILEV) )
       COMMON /p_point/             P_SLWCROW
-!
-      real ::                   SO4CROL
-        pointer (               P_SO4CROL,              SO4CROL
-     +                         (ILG,ILEV) )
-      COMMON /p_point/             P_SO4CROL
-!
-      real ::                   SO4CROW
-        pointer (               P_SO4CROW,              SO4CROW
-     +                         (ILG,ILEV) )
-      COMMON /p_point/             P_SO4CROW
 !
       real ::                   TACNROW
         pointer (               P_TACNROW,              TACNROW
@@ -1186,20 +981,20 @@
      +                              (ILG) )
       COMMON /p_point/             P_SLIMROL
 !
-      real ::                   SLIMRLW
-        pointer (               P_SLIMRLW,              SLIMRLW
+      real ::                   SLIMRlw
+        pointer (               P_SLIMRlw,              SLIMRlw
      +                              (ILG) )
-      COMMON /p_point/             P_SLIMRLW
+      COMMON /p_point/             P_SLIMRlw
 !
-      real ::                   SLIMRSH
-        pointer (               P_SLIMRSH,              SLIMRSH
+      real ::                   SLIMRsh
+        pointer (               P_SLIMRsh,              SLIMRsh
      +                              (ILG) )
-      COMMON /p_point/             P_SLIMRSH
+      COMMON /p_point/             P_SLIMRsh
 !
-      real ::                   SLIMRLH
-        pointer (               P_SLIMRLH,              SLIMRLH
+      real ::                   SLIMRlh
+        pointer (               P_SLIMRlh,              SLIMRlh
      +                              (ILG) )
-      COMMON /p_point/             P_SLIMRLH
+      COMMON /p_point/             P_SLIMRlh
 !
       real ::                    SNOROW
         pointer (                P_SNOROW,               SNOROW
@@ -1350,6 +1145,29 @@
         pointer (                P_RKQROW,               RKQROW
      +                         (ILG,ILEV) )
       COMMON /p_point/              P_RKQROW
+!C
+!C     * TKE ADDITIONAL FIELDS.
+!C
+!
+      real ::                   TKEMROW
+        pointer (               P_TKEMROW,              TKEMROW
+     +                         (ILG,ILEV) )
+      COMMON /p_point/             P_TKEMROW
+!
+      real ::                    XLMROW
+        pointer (                P_XLMROW,               XLMROW
+     +                         (ILG,ILEV) )
+      COMMON /p_point/              P_XLMROW
+!
+      real ::                   SVARROW
+        pointer (               P_SVARROW,              SVARROW
+     +                         (ILG,ILEV) )
+      COMMON /p_point/             P_SVARROW
+!
+      real ::                    XLMROT
+        pointer (                P_XLMROT,               XLMROT
+     +                      (ILG,IM,ILEV) )
+      COMMON /p_point/              P_XLMROT
 !
 !C     INSTANTANEOUS VARIABLES FOR SAMPLING
 !
@@ -1794,7 +1612,6 @@
      +                              (ILG) )
       COMMON /p_point/             P_SV3HROW
 !
-!
       real ::                  OLR3HROW
         pointer (              P_OLR3HROW,             OLR3HROW
      +                              (ILG) )
@@ -1839,7 +1656,6 @@
         pointer (             P_PMSL3HROW,            PMSL3HROW
      +                              (ILG) )
       COMMON /p_point/           P_PMSL3HROW
-!
 !C
 !C     * OTHERS.
 !C
@@ -3230,7 +3046,6 @@
      +                  (ILG,NTLD,ICANP1) )
       COMMON /p_point/            P_CALICROT
 !
-!
       real ::                  ZOLNCROT
         pointer (              P_ZOLNCROT,             ZOLNCROT
      +                    (ILG,NTLD,ICAN) )
@@ -3243,14 +3058,13 @@
 !
       real ::                  RMATCROT
         pointer (              P_RMATCROT,             RMATCROT
-     +               (ILG,NTLD,ICAN,IGND) )
+     +             (ILG,NTLD,ICAN,  IGND) )
       COMMON /p_point/            P_RMATCROT
 !
       real ::                  RTCTMROT
         pointer (              P_RTCTMROT,             RTCTMROT
-     +              (ILG,NTLD,ICTEM,IGND) )
+     +             (ILG,NTLD,ICTEM, IGND) )
       COMMON /p_point/            P_RTCTMROT
-!
 !
       real ::                   AILCROT
         pointer (               P_AILCROT,              AILCROT
@@ -3266,7 +3080,6 @@
         pointer (              P_SLAICROT,             SLAICROT
      +                    (ILG,NTLD,ICAN) )
       COMMON /p_point/            P_SLAICROT
-!
 !
       real ::                  FCANCROT
         pointer (              P_FCANCROT,             FCANCROT
@@ -3328,7 +3141,6 @@
      +                   (ILG,NTLD,ICTEM) )
       COMMON /p_point/            P_RMLCSRTL
 !
-!
       real ::                  FSNOWRTL
         pointer (              P_FSNOWRTL,             FSNOWRTL
      +                         (ILG,NTLD) )
@@ -3349,21 +3161,23 @@
      +                         (ILG,NTLD) )
       COMMON /p_point/               P_TARTL
 !
-      real ::                CFLUXCSROT
-        pointer (            P_CFLUXCSROT,           CFLUXCSROT
-     +                         (ILG,NTLD) )
-      COMMON /p_point/          P_CFLUXCSROT
-!
       real ::                CFLUXCGROT
         pointer (            P_CFLUXCGROT,           CFLUXCGROT
      +                         (ILG,NTLD) )
       COMMON /p_point/          P_CFLUXCGROT
 !
+      real ::                CFLUXCSROT
+        pointer (            P_CFLUXCSROT,           CFLUXCSROT
+     +                         (ILG,NTLD) )
+      COMMON /p_point/          P_CFLUXCSROT
 !
       real ::                   TBARRTL
         pointer (               P_TBARRTL,              TBARRTL
      +                    (ILG,NTLD,IGND) )
       COMMON /p_point/             P_TBARRTL
+!
+!C     Vivek's comments, 6 Nov 2020
+!C     The following four are redundant since they are all set to TBAR in sfcproc2.F
 !
       real ::                  TBARCRTL
         pointer (              P_TBARCRTL,             TBARCRTL
@@ -3384,6 +3198,7 @@
         pointer (             P_TBARGSRTL,            TBARGSRTL
      +                    (ILG,NTLD,IGND) )
       COMMON /p_point/           P_TBARGSRTL
+!
 !
       real ::                 THLIQCRTL
         pointer (             P_THLIQCRTL,            THLIQCRTL
@@ -3420,7 +3235,7 @@
      +                              (ILG) )
       COMMON /p_point/             P_LGHTROW
 !C
-!C     * TIME VARYING.
+!C     * TIME VARYING. READ FROM CTEM RESTART FILE. THE 4-LETTER VARIABLES NAMES ARE THE SAME AS THOSE IN CTEM RESTART FILE
 !C
 !
       real ::                  SOILCROT
@@ -3513,10 +3328,14 @@
      +                   (ILG,NTLD,ICTEM) )
       COMMON /p_point/            P_BMASVROT
 !
+!C     Vivek's comment
+!C     Vegetation height is an output variable but not currently outputted
+!
       real ::                   VEGHROT
         pointer (               P_VEGHROT,              VEGHROT
      +                   (ILG,NTLD,ICTEM) )
       COMMON /p_point/             P_VEGHROT
+!C     Rooting depth is an output variable but not currently outputted
 !
       real ::                  ROOTDROT
         pointer (              P_ROOTDROT,             ROOTDROT
@@ -3555,7 +3374,7 @@
      +                         (ILG,NTLD) )
       COMMON /p_point/             P_FCOLROT
 !C
-!C     * CTEM DIAGNOSTIC OUTPUT FIELDS.
+!C     * CTEM DIAGNOSTIC OUTPUT FIELDS. THE 4-LETTER NAMES USED HERE ARE THE SAME AS IN CTEM OUTPUT FILE _TM
 !C
 !
       real ::                   CVEGROW
@@ -3692,6 +3511,8 @@
         pointer (               P_CFNRROW,              CFNRROW
      +                              (ILG) )
       COMMON /p_point/             P_CFNRROW
+!C     Vivek's comments
+!C     The following two variables are now obsolete can can be removed
 !
       real ::                   CH4HROW
         pointer (               P_CH4HROW,              CH4HROW
@@ -3702,6 +3523,7 @@
         pointer (               P_CH4NROW,              CH4NROW
      +                              (ILG) )
       COMMON /p_point/             P_CH4NROW
+!
 !
       real ::                   WFRAROW
         pointer (               P_WFRAROW,              WFRAROW
@@ -3810,7 +3632,6 @@
         pointer (               P_CLNDROW,              CLNDROW
      +                              (ILG) )
       COMMON /p_point/             P_CLNDROW
-!
 !C
 !C Instantaneous output (used for subdaily output)
 !C
@@ -3834,7 +3655,6 @@
         pointer (               P_CFRDROL,              CFRDROL
      +                              (ILG) )
       COMMON /p_point/             P_CFRDROL
-!
 #endif
 !C
 #if defined explvol
@@ -3849,45 +3669,135 @@
      +                              (ILG) )
       COMMON /p_point/             P_VTAUROL
 !
+      real ::             SW_EXT_SA_ROW
+        pointer (         P_SW_EXT_SA_ROW,        SW_EXT_SA_ROW
+     +                    (ILG,LEVSA,NBS) )
+      COMMON /p_point/       P_SW_EXT_SA_ROW
+!
+      real ::             SW_EXT_SA_ROL
+        pointer (         P_SW_EXT_SA_ROL,        SW_EXT_SA_ROL
+     +                    (ILG,LEVSA,NBS) )
+      COMMON /p_point/       P_SW_EXT_SA_ROL
+!
+      real ::             SW_SSA_SA_ROW
+        pointer (         P_SW_SSA_SA_ROW,        SW_SSA_SA_ROW
+     +                    (ILG,LEVSA,NBS) )
+      COMMON /p_point/       P_SW_SSA_SA_ROW
+!
+      real ::             SW_SSA_SA_ROL
+        pointer (         P_SW_SSA_SA_ROL,        SW_SSA_SA_ROL
+     +                    (ILG,LEVSA,NBS) )
+      COMMON /p_point/       P_SW_SSA_SA_ROL
+!
+      real ::               SW_G_SA_ROW
+        pointer (           P_SW_G_SA_ROW,          SW_G_SA_ROW
+     +                    (ILG,LEVSA,NBS) )
+      COMMON /p_point/         P_SW_G_SA_ROW
+!
+      real ::               SW_G_SA_ROL
+        pointer (           P_SW_G_SA_ROL,          SW_G_SA_ROL
+     +                    (ILG,LEVSA,NBS) )
+      COMMON /p_point/         P_SW_G_SA_ROL
+!
+      real ::             LW_EXT_SA_ROW
+        pointer (         P_LW_EXT_SA_ROW,        LW_EXT_SA_ROW
+     +                    (ILG,LEVSA,NBL) )
+      COMMON /p_point/       P_LW_EXT_SA_ROW
+!
+      real ::             LW_EXT_SA_ROL
+        pointer (         P_LW_EXT_SA_ROL,        LW_EXT_SA_ROL
+     +                    (ILG,LEVSA,NBL) )
+      COMMON /p_point/       P_LW_EXT_SA_ROL
+!
+      real ::             LW_SSA_SA_ROW
+        pointer (         P_LW_SSA_SA_ROW,        LW_SSA_SA_ROW
+     +                    (ILG,LEVSA,NBL) )
+      COMMON /p_point/       P_LW_SSA_SA_ROW
+!
+      real ::             LW_SSA_SA_ROL
+        pointer (         P_LW_SSA_SA_ROL,        LW_SSA_SA_ROL
+     +                    (ILG,LEVSA,NBL) )
+      COMMON /p_point/       P_LW_SSA_SA_ROL
+!
+      real ::               LW_G_SA_ROW
+        pointer (           P_LW_G_SA_ROW,          LW_G_SA_ROW
+     +                    (ILG,LEVSA,NBL) )
+      COMMON /p_point/         P_LW_G_SA_ROW
+!
+      real ::               LW_G_SA_ROL
+        pointer (           P_LW_G_SA_ROL,          LW_G_SA_ROL
+     +                    (ILG,LEVSA,NBL) )
+      COMMON /p_point/         P_LW_G_SA_ROL
+!
+      real ::           W055_EXT_SA_ROW
+        pointer (        P_W055EXT_SA_ROW,      W055_EXT_SA_ROW
+     +                        (ILG,LEVSA) )
+      COMMON /p_point/      P_W055EXT_SA_ROW
+!
+      real ::           W055_EXT_SA_ROL
+        pointer (        P_W055EXT_SA_ROL,      W055_EXT_SA_ROL
+     +                        (ILG,LEVSA) )
+      COMMON /p_point/      P_W055EXT_SA_ROL
+!
       real ::          W055_VTAU_SA_ROW
-        pointer (      P_W055_VTAU_SA_ROW,     W055_VTAU_SA_ROW
+        pointer (        P_W055TAU_SA_ROW,     W055_VTAU_SA_ROW
      +                              (ILG) )
-      COMMON /p_point/    P_W055_VTAU_SA_ROW
+      COMMON /p_point/      P_W055TAU_SA_ROW
 !
       real ::          W055_VTAU_SA_ROL
-        pointer (      P_W055_VTAU_SA_ROL,     W055_VTAU_SA_ROL
+        pointer (        P_W055TAU_SA_ROL,     W055_VTAU_SA_ROL
      +                              (ILG) )
-      COMMON /p_point/    P_W055_VTAU_SA_ROL
+      COMMON /p_point/      P_W055TAU_SA_ROL
 !
       real ::       W055_EXT_GCM_SA_ROW
-        pointer (   P_W055_EXT_GCM_SA_ROW,  W055_EXT_GCM_SA_ROW
+        pointer (        P_W055GCM_SA_ROW,  W055_EXT_GCM_SA_ROW
      +                         (ILG,ILEV) )
-      COMMON /p_point/ P_W055_EXT_GCM_SA_ROW
+      COMMON /p_point/      P_W055GCM_SA_ROW
 !
       real ::       W055_EXT_GCM_SA_ROL
-        pointer (   P_W055_EXT_GCM_SA_ROL,  W055_EXT_GCM_SA_ROL
+        pointer (        P_W055GCM_SA_ROL,  W055_EXT_GCM_SA_ROL
      +                         (ILG,ILEV) )
-      COMMON /p_point/ P_W055_EXT_GCM_SA_ROL
+      COMMON /p_point/      P_W055GCM_SA_ROL
+!
+      real ::           W110_EXT_SA_ROW
+        pointer (        P_W110EXT_SA_ROW,      W110_EXT_SA_ROW
+     +                        (ILG,LEVSA) )
+      COMMON /p_point/      P_W110EXT_SA_ROW
+!
+      real ::           W110_EXT_SA_ROL
+        pointer (        P_W110EXT_SA_ROL,      W110_EXT_SA_ROL
+     +                        (ILG,LEVSA) )
+      COMMON /p_point/      P_W110EXT_SA_ROL
 !
       real ::          W110_VTAU_SA_ROW
-        pointer (      P_W110_VTAU_SA_ROW,     W110_VTAU_SA_ROW
+        pointer (        P_W110TAU_SA_ROW,     W110_VTAU_SA_ROW
      +                              (ILG) )
-      COMMON /p_point/    P_W110_VTAU_SA_ROW
+      COMMON /p_point/      P_W110TAU_SA_ROW
 !
       real ::          W110_VTAU_SA_ROL
-        pointer (      P_W110_VTAU_SA_ROL,     W110_VTAU_SA_ROL
+        pointer (        P_W110TAU_SA_ROL,     W110_VTAU_SA_ROL
      +                              (ILG) )
-      COMMON /p_point/    P_W110_VTAU_SA_ROL
+      COMMON /p_point/      P_W110TAU_SA_ROL
 !
       real ::       W110_EXT_GCM_SA_ROW
-        pointer (   P_W110_EXT_GCM_SA_ROW,  W110_EXT_GCM_SA_ROW
+        pointer (        P_W110GCM_SA_ROW,  W110_EXT_GCM_SA_ROW
      +                         (ILG,ILEV) )
-      COMMON /p_point/ P_W110_EXT_GCM_SA_ROW
+      COMMON /p_point/      P_W110GCM_SA_ROW
 !
       real ::       W110_EXT_GCM_SA_ROL
-        pointer (   P_W110_EXT_GCM_SA_ROL,  W110_EXT_GCM_SA_ROL
+        pointer (        P_W110GCM_SA_ROL,  W110_EXT_GCM_SA_ROL
      +                         (ILG,ILEV) )
-      COMMON /p_point/ P_W110_EXT_GCM_SA_ROL
+      COMMON /p_point/      P_W110GCM_SA_ROL
+!
+      real ::           PRESSURE_SA_ROW
+        pointer (        P_PRESURE_SA_ROW,      PRESSURE_SA_ROW
+     +                        (ILG,LEVSA) )
+      COMMON /p_point/      P_PRESURE_SA_ROW
+!
+      real ::           PRESSURE_SA_ROL
+        pointer (        P_PRESURE_SA_ROL,      PRESSURE_SA_ROL
+     +                        (ILG,LEVSA) )
+      COMMON /p_point/      P_PRESURE_SA_ROL
 !
       real ::                   TROPROW
         pointer (               P_TROPROW,              TROPROW
@@ -3974,7 +3884,6 @@
         pointer (               P_PDSFROL,              PDSFROL
      +                              (ILG) )
       COMMON /p_point/             P_PDSFROL
-!
 #ifdef rad_flux_profs
 !! Note that for vertical profiles
 !! Level 1 is the top of atmosphere
@@ -5797,6 +5706,9 @@
      +                       (ILG,ISDIAG) )
       COMMON /p_point/             P_DEFNROW
 !
+!C * NOT CURRENTLY USED FOR OUTPUT OR RESTART
+!
+!
       real ::                   TNSSROW
         pointer (               P_TNSSROW,              TNSSROW
      +                              (ILG) )
@@ -6818,6 +6730,7 @@
      +                   (ILG,ILEV,NTRAC) )
       COMMON /p_point/              P_X09ROW
 #endif
+
 
 !$OMP THREADPRIVATE(/p_point/)
 

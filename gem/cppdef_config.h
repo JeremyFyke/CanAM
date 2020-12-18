@@ -5,7 +5,7 @@
 #undef with_solvar
 
 !   ---- Set the use of explosive volcanoes.
-#undef explvol
+#define explvol
 
 !   ---- Set the (possible) use of modeling inland lakes.
 !   ---- These two choices are mutually exclusive and

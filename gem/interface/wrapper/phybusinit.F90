@@ -90,8 +90,6 @@
         write(C_LEVSA_NBL,'(i4)') LEVSA*NBL
         write(C_LEVSA,'(i4)') LEVSA
 #endif
-
-!
 !
         call gesdict (n, nk,              N_ALMCROW , 'VN=             N_ALMCROW ;ON=ALMC ;VD=                    ALMCROW  Clear-sky  variance mixing length for statistical cloud scheme. [m] ;VS=sls                                ;VB=p1' )
 !
@@ -1654,7 +1652,7 @@
 !
         call gesdict (n, nk,       N_PRESURE_SA_ROW , 'VN=      N_PRESURE_SA_ROW ;ON=PRSP ;VD=               PRESSURE_SA_ROW  Pressure levels for the stratospheric aerosol forcing data [hPa] ;VS=row*'//                 C_LEVSA//' ;VB=p1' )
 !
-        call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRSL ') 
+        call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRES ') 
 !
         call gesdict (n, nk,              N_TROPROW , 'VN=             N_TROPROW ;ON=TROP ;VD=                                                                  TROPROW  Tropopause height [m] ;VS=row                                ;VB=p1' )
 !

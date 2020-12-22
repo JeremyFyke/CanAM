@@ -2881,31 +2881,9 @@
 !
         call gesdict (n, nk,               N_X09ROW , 'VN=              N_X09ROW ;ON=X9xx ;VD=                                       X09ROW  Physics tracer field #9 specified by user [Kg/Kg] ;VS=sls*'//                 C_NTRAC//' ;VB=p1' )
 #endif
-!!$OMP THREADPRIVATE (/ROW/)
-!!> \file
-!!> This is an example of adding text at the end of the routine.
-!!! Your detailed description of the routine can be put here, including scientific
-!!! numerics, and another other important information.
-!!! Doxygen should be able to translate LaTeX and it is possible to include
-!!! references using "\cite", for example, \cite vonSalzen2013.
-!!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!!! or in the equation environment \n
-!!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!!! \f{equation}{
-!!!  F_1=ma_1
-!!! \f}
 
 ! BUS ENT
-        call gesdict (n, nk, allwen  , 'VN=ALLWEN      ;ON=ALLW ;VD=NEAR-IR SURFACE ALBEDO, USED ONLY TO SET CSAL(2:4)           ;VS=row               ;VB=e1; IN=ALLW ' )
-        call gesdict (n, nk, alswen  , 'VN=ALSWEN      ;ON=ALSW ;VD=VISIBLE SURFACE ALBEDO, USED ONLY TO SET CSAL(1)             ;VS=row               ;VB=e1; IN=ALSW ' )
 
-        call gesdict (n, nk, hno3en  , 'VN=HNO3EN      ;ON=N3EN ;VD=ENT HNO3 CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=N3EN ' )
-        call gesdict (n, nk, h2o2en  , 'VN=H2O2EN      ;ON=O2EN ;VD=ENT H2O2 CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=O2EN ' )
-        call gesdict (n, nk, nh3en   , 'VN=NH3EN       ;ON=H3EN ;VD=ENT NH3  CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=H3EN ' )
-        call gesdict (n, nk, nh4en   , 'VN=NH4EN       ;ON=H4EN ;VD=ENT NH4  CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=H4EN ' )
-        call gesdict (n, nk, no3en   , 'VN=NO4EN       ;ON=NOEN ;VD=ENT NO3  CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=NOEN ' )
-        call gesdict (n, nk, ohen    , 'VN=OHEN        ;ON=OHEN ;VD=ENT OH   CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=OHEN ' )
-        call gesdict (n, nk, o3en    , 'VN=O3EN        ;ON=O3EN ;VD=ENT O3   CONCENTRATION (VMR)             ;VS=row*'//N_NK//'    ;VB=p1; IN=O3EN ' )
 
 ! BUS DYN
         call gesdict (n, nk, gz_plus , 'VN=PW_GZ:P     ;ON=GZT  ;VD=geopotential at t+dt on momentum levels                      ;VS=slb               ;VB=d1;IN=GZ')

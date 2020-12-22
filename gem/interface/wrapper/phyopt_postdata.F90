@@ -20,7 +20,6 @@
 !
         integer i, ier, nc4to8
 
-        return
 
         nadv_Tr3d_ntr=0
         adv_Tr3d_ntr=0
@@ -32,8 +31,17 @@
           if( adv_Tr3d_name_S(i) .ne. '' ) adv_Tr3d_ntr = adv_Tr3d_ntr+1
         enddo
 
-!       do i=1,adv_Tr3d_ntr
-        do i=1,ntraca
+        if(ntraca.ne.(adv_Tr3d_ntr-1)) then
+                write(*,*) "checking advective tracer number"
+                stop
+        endif
+
+        if(ntracna.ne.nadv_Tr3d_ntr) then
+                write(*,*) "checking non-advective tracer number"
+                stop
+        endif
+
+        do i=1,adv_Tr3d_ntr-1
         read(adv_trmw(i+1),*) adv_itrmw(i)
         read(adv_trphs(i+1),'(i2)') adv_itrphs(i)
         read(adv_trwet(i+1),'(i2)') adv_itrwet(i)
@@ -52,13 +60,13 @@
         read(nadv_trwet(i),'(i2)') nadv_itrwet(i)
         read(nadv_trdry(i),'(i2)') nadv_itrdry(i)
         read(nadv_trcch(i),'(i2)') nadv_itrcch(i)
-        itradv(adv_Tr3d_ntr+i) = 0
-        itrphs(adv_Tr3d_ntr+i) = nadv_itrphs(i)
-        itrwet(adv_Tr3d_ntr+i) = nadv_itrwet(i)
-        itrdry(adv_Tr3d_ntr+i) = nadv_itrdry(i)
-        itrcch(adv_Tr3d_ntr+i) = nadv_itrcch(i)
+        itradv(adv_Tr3d_ntr+i-1) = 0
+        itrphs(adv_Tr3d_ntr+i-1) = nadv_itrphs(i)
+        itrwet(adv_Tr3d_ntr+i-1) = nadv_itrwet(i)
+        itrdry(adv_Tr3d_ntr+i-1) = nadv_itrdry(i)
+        itrcch(adv_Tr3d_ntr+i-1) = nadv_itrcch(i)
         enddo
-	
+
       call get_tr_rank ('LWC'  ,ILWC)
       call get_tr_rank ('IWC'  ,IIWC)
       call get_tr_rank ('BCO'  ,IBCO)
@@ -74,16 +82,13 @@
       call get_tr_rank ('SO4'  ,ISO4)
       call get_tr_rank ('HPO'  ,IHPO)
       call get_tr_rank ('H2O'  ,IH2O)
-      call get_tr_rank ('TRN'  ,ITRN)
-      call get_tr_rank ('TPB'  ,ITPB)
 #if defined (carbon)
       call get_tr_rank ('CO2'  ,ICO2)
 #endif
-      call get_tr_rank ('HU'   ,IRHU)
+!      call get_tr_rank ('HU'   ,IRHU)
 
-!     ntraca  = adv_Tr3d_ntr
-!     ntracna = nadv_Tr3d_ntr
-!     ntrac   = ntraca+ntracna
+      return
+
 
 !     ntld=0
 !     do i=1,tile_MAX

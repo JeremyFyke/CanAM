@@ -13,8 +13,6 @@ in=LNZ0; freq=0; search=GEOP;      hinterp=near; levels= 1,5;
 in=ORGM; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
 in=ROOT; freq=0; search=GEOP;      hinterp=near; levels= 1,4;
 in=SAND; freq=0; search=GEOP;      hinterp=near; levels= 1,3;
-in=ALLW; freq=0; search=GEOP;      hinterp=near;
-in=ALSW; freq=0; search=GEOP;      hinterp=near;
 in=SOCI; freq=0; search=GEOP;      hinterp=near;
 in=GICN; freq=0; search=GEOP;      hinterp=near;
 in=FLND; freq=0; search=GEOP;      hinterp=near;

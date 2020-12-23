@@ -90,7 +90,9 @@
       real tracp,rad2deg
       real dtadv,savemon,saverad
 
-      integer kstart
+      integer, save :: kstart
+      logical, save :: kstart_done = .false.
+
 !
 !     common blocks from spwcon10.
 !
@@ -156,7 +158,7 @@
 !QMW<<<
 
 !QMW>>>
-        INTEGER :: IVTAU
+        INTEGER :: IVTAU=1
 !QMW<<<
 
 
@@ -204,13 +206,16 @@
 
 !	call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
 
-
 	v=0.
         call bus2rowi (f,v,d,ni,nk-1)
 
 !***********************************************************************
 !     obtain fields from dynamics bus
 !     -------------------------------
+        if(.not.kstart_done) then
+                kstart=kount
+                kstart_done = .true.
+        endif
 
       do k = 1,nk-1
       do i = 1,ni
@@ -278,12 +283,9 @@
 !
 !     * define whether running with explosive volcanoes or not.
 !
-!IVTAU might be in the gem_setting in the future
       iexplvol=0
-      IVTAU=0
 #if defined (explvol)
       iexplvol=1
-      IVTAU=1
 #endif
 
 !
@@ -319,7 +321,7 @@
          radj  (i+1)  = f(dlat+i)
          arearow(i+1) = f(dxdy+i)*f(N_FLNDROW+i)
          jl    (i+1)  = real_j0
-         ilsl  (i+1)  = real_i0+i-1
+         ilsl  (i+1)  = real_i0+i
          deglon(i+1)  = f(dlon+i)*rad2deg
          cosj  (i+1)  = cos(radj(i+1))
       end do
@@ -416,12 +418,6 @@
           enddo
           enddo
 
-!kstart controls the time when sfcproc call classb. Since all variables 
-!initialized inside classb are in the permanent buses, classb is called 
-!only once at time step zero. That is kount=kstart=0.
-!When model restart, the variables inside classb will read their values
-!from  restart file. classb will not be called.
-      kstart=0.
 !
 !     perform physics calculations.
 !

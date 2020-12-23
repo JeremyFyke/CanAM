@@ -134,6 +134,7 @@
         INTEGER :: JL    (NI)           
         INTEGER ::ILSL   (NI)           
         REAL :: RADJ     (NI)              
+        REAL :: AREAROW  (NI)
         REAL :: DEGLON   (NI)              
         REAL :: COSJ     (NI)              
         REAL :: PRESSG   (NI)              
@@ -152,6 +153,10 @@
 !for pla in the future
         INTEGER, PARAMETER :: NTRACP=1
         INTEGER, DIMENSION(NTRACP) :: IAIND
+!QMW<<<
+
+!QMW>>>
+        INTEGER :: IVTAU
 !QMW<<<
 
 
@@ -202,7 +207,6 @@
 
 	v=0.
         call bus2rowi (f,v,d,ni,nk-1)
-	return
 
 !***********************************************************************
 !     obtain fields from dynamics bus
@@ -267,7 +271,6 @@
           end do
         endif
       end do
-
 !
 !     * define molecular weights for physics (see mw above).
 !
@@ -275,9 +278,12 @@
 !
 !     * define whether running with explosive volcanoes or not.
 !
+!IVTAU might be in the gem_setting in the future
       iexplvol=0
+      IVTAU=0
 #if defined (explvol)
       iexplvol=1
+      IVTAU=1
 #endif
 
 !
@@ -311,6 +317,7 @@
       rad2deg=180./pi
       do i=0,ni-1
          radj  (i+1)  = f(dlat+i)
+         arearow(i+1) = f(dxdy+i)*f(N_FLNDROW+i)
          jl    (i+1)  = real_j0
          ilsl  (i+1)  = real_i0+i-1
          deglon(i+1)  = f(dlon+i)*rad2deg
@@ -418,23 +425,25 @@
 !
 !     perform physics calculations.
 !
+      return
 
       call physici(trnch,                                              
-     +      qg,  tempg,     xg,     ug,     vg, pressg, wg,             
-     +   qorow,  xorow,                                                 
-     +     qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),                 
-     +     sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                 
-     +    radj,   ilsl,     jl, deglon,                                 
-     + envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, 
-     +  nazmth,   nhar,                                                 
-     +    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,        
-     +    lmam,   lcsw,   lclw, lscosp,                                 
-     +    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,     
-     +    nups, kstart,  kount,    gmt,  moist, iocean, icemod,  isulf, 
-     +      nk,      1,     ni, jlatpr,                                 
-     +   itrac,itraflx,                                                 
-     +  itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,         
-     +  iaind,ntracp,itrsrf,contrac,mw,tmin)
+     1      qg,  tempg,     xg,     ug,     vg, pressg, wg,             
+     2   qorow,  xorow,                                                 
+     3     qtg,  v(tphytd), xtg,  v(uphytd), v(vphytd),                 
+     4     sgj,    shj,   sgbj,   shtj,   dsgj,   dshj,                 
+     5    radj,   arearow, ilsl,     jl, deglon,                     
+     6 envelop,   igwd, gspong,gnogwds,gnogwdh,gnogwdm,  ncdim,  nadim, 
+     7  nazmth,   nhar,                                                 
+     8    delt,  dtadv,   iday,   lday,   mday,  mdayt,   incd,        
+     9    lmam,   lcsw,   lclw, lscosp,                                 
+     A    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,     
+     +    ivtau, 
+     B    kstart,  kount,    gmt,  moist, 
+     C      nk,      1, ni,    1, ni, jlatpr,                         
+     D   itrac,itraflx,                                                 
+     E  itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,         
+     F  iaind,ntracp,itrsrf,contrac,mw,tmin)
 !======================================================================
           do k=1,nk-1
           do i=1,ni

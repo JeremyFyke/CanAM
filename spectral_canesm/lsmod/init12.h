@@ -196,9 +196,6 @@ C
         WHERE (FLKUPAK.NE.0.)
           LZICPAK = LUIMPAK/913.
 #if defined (cslm)
-          BLAKPAK=0.5   ! overrides zero in forcing file for now.
-          HLAKPAK=MIN( MAX(HLAKPAK,3.0), 100.)
-          LLAKPAK=MAX(LLAKPAK,100.)
           NLKLPAK=REAL(NINT(HLAKPAK/0.50))    ! DELZLK=0.5
           DELUPAK=0.
           T0LKPAK=MAX(GTPAK,277.16)

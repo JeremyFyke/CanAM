@@ -94,7 +94,7 @@ C     * TEMPORARY VARIABLES.
       REAL AA,AA1,BETA,PR,ZLEV,ZS,ZOLN,ZMLN,CPR,ZI,OLSF,OLFACT,
      1     ZL,ZMOL,ZHOL,XM,XH,BH1,BH2,BH,WB,WSTAR,RIB0,WSPEED,
      2     AU1,OLS,PSIM1,PSIM0,PSIH1,PSIH0,USTAR,TSTAR,WTS,AS1,
-     3     AS2,AS3,CLIMIT,RMOS1,RMOS2
+     3     AS2,AS3,CLIMIT
 
 C     * ADDITIONAL TEMPORARY VARIABLES FOR TKE.
 
@@ -111,6 +111,11 @@ C     * COMMON BLOCK PARAMETERS.
 C     * ITKE SWITCH PASSED FROM MAIN.
 
       common /ivrt / itke
+
+C     * Monin-Obukov stability theory parameters.
+
+      REAL RMOS1,RMOS2
+      COMMON /RMOS/ RMOS1,RMOS2
 C-------------------------------------------------------------
 C     * SET LOGICAL SWITCH FOR TKE, BASED ON INTEGER SWITCH PASSED
 C     * THROUGH COMMON BLOCK.
@@ -123,12 +128,7 @@ C
       PR = 1.
 C
       IF(TKE) THEN
-C
-C      * {rmos1,rmos2} are Monin-Obukov stability theory parameters.
-C
        AA=2.381
-       rmos1=16.0
-       rmos2=8.0         
        DO 200 I=IL1,IL2
         IF(FI(I).GT.0. .AND. ITER(I).EQ.1)                         THEN
           RIB(I)=CRIB(I)*(TVIRTG(I)-TVIRTA(I))

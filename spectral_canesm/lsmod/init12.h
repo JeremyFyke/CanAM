@@ -394,14 +394,14 @@ C           * Set PAT fields from initialized read-in PAK fields (getgg13)
 C           * and above.
 C
             EMISPAT(I,M)=1.
-            CSALPAT(I,M,1)=ALSWPAK(I)
-            SALBPAT(I,M,1)=ALSWPAK(I)
-            CSALPAT(I,M,2)=ALLWPAK(I)
-            SALBPAT(I,M,2)=ALLWPAK(I)
-            CSALPAT(I,M,3)=ALLWPAK(I)
-            SALBPAT(I,M,3)=ALLWPAK(I)
-            CSALPAT(I,M,4)=ALLWPAK(I)
-            SALBPAT(I,M,4)=ALLWPAK(I)
+            CSALPAT(I,M,1)=0.25
+            SALBPAT(I,M,1)=0.25
+            CSALPAT(I,M,2)=0.25
+            SALBPAT(I,M,2)=0.25
+            CSALPAT(I,M,3)=0.25
+            SALBPAT(I,M,3)=0.25
+            CSALPAT(I,M,4)=0.25
+            SALBPAT(I,M,4)=0.25
 C
             IF(SNOPAK(I).GT.0.) THEN
               SNOPAT (I,M) = SNOPAK (I)
@@ -439,14 +439,14 @@ C
           ELSE
             GTPAT  (I,IULAK)  =GTPAK(I)
             EMISPAT(I,IULAK)  =0.97   ! EMSW
-            CSALPAT(I,IULAK,1)=ALSWPAK(I)
-            SALBPAT(I,IULAK,1)=ALSWPAK(I)
-            CSALPAT(I,IULAK,2)=ALLWPAK(I)
-            SALBPAT(I,IULAK,2)=ALLWPAK(I)
-            CSALPAT(I,IULAK,3)=ALLWPAK(I)
-            SALBPAT(I,IULAK,3)=ALLWPAK(I)
-            CSALPAT(I,IULAK,4)=ALLWPAK(I)
-            SALBPAT(I,IULAK,4)=ALLWPAK(I)
+            CSALPAT(I,IULAK,1)=0.05
+            SALBPAT(I,IULAK,1)=0.05
+            CSALPAT(I,IULAK,2)=0.05
+            SALBPAT(I,IULAK,2)=0.05
+            CSALPAT(I,IULAK,3)=0.05
+            SALBPAT(I,IULAK,3)=0.05
+            CSALPAT(I,IULAK,4)=0.05
+            SALBPAT(I,IULAK,4)=0.05
           ENDIF
         ENDIF
 C
@@ -468,14 +468,14 @@ C
           IF(LRINPAK(I).LT.1.) THEN
             GTPAT  (I,IRLWT)  =GTPAK(I)
             EMISPAT(I,IRLWT)  =0.97   ! EMSW
-            CSALPAT(I,IRLWT,1)=ALSWPAK(I)
-            SALBPAT(I,IRLWT,1)=ALSWPAK(I)
-            CSALPAT(I,IRLWT,2)=ALLWPAK(I)
-            SALBPAT(I,IRLWT,2)=ALLWPAK(I)
-            CSALPAT(I,IRLWT,3)=ALLWPAK(I)
-            SALBPAT(I,IRLWT,3)=ALLWPAK(I)
-            CSALPAT(I,IRLWT,4)=ALLWPAK(I)
-            SALBPAT(I,IRLWT,4)=ALLWPAK(I)
+            CSALPAT(I,IRLWT,1)=0.05
+            SALBPAT(I,IRLWT,1)=0.05
+            CSALPAT(I,IRLWT,2)=0.05
+            SALBPAT(I,IRLWT,2)=0.05
+            CSALPAT(I,IRLWT,3)=0.05
+            SALBPAT(I,IRLWT,3)=0.05
+            CSALPAT(I,IRLWT,4)=0.05
+            SALBPAT(I,IRLWT,4)=0.05
           ENDIF
         ENDIF
 C
@@ -498,14 +498,14 @@ C
           IF(SICNPAK(I).LT.1.) THEN
             GTPAT  (I,IOWAT)  =GTPAK(I)
             EMISPAT(I,IOWAT)  =0.97   ! EMSW
-            CSALPAT(I,IOWAT,1)=ALSWPAK(I)
-            SALBPAT(I,IOWAT,1)=ALSWPAK(I)
-            CSALPAT(I,IOWAT,2)=ALLWPAK(I)
-            SALBPAT(I,IOWAT,2)=ALLWPAK(I)
-            CSALPAT(I,IOWAT,3)=ALLWPAK(I)
-            SALBPAT(I,IOWAT,3)=ALLWPAK(I)
-            CSALPAT(I,IOWAT,4)=ALLWPAK(I)
-            SALBPAT(I,IOWAT,4)=ALLWPAK(I)
+            CSALPAT(I,IOWAT,1)=0.05
+            SALBPAT(I,IOWAT,1)=0.05
+            CSALPAT(I,IOWAT,2)=0.05
+            SALBPAT(I,IOWAT,2)=0.05
+            CSALPAT(I,IOWAT,3)=0.05
+            SALBPAT(I,IOWAT,3)=0.05
+            CSALPAT(I,IOWAT,4)=0.05
+            SALBPAT(I,IOWAT,4)=0.05
           ENDIF
         ENDIF
       ENDDO

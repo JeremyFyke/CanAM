@@ -59,7 +59,6 @@ in=GT  ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;
 in=SIC ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;
 in=SICN; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;
 
-in=CO2 ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next;
 in=BAIP; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next;
 in=BSHP; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next;
 in=BSFP; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=next;

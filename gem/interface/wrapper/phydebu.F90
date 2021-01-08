@@ -175,10 +175,6 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       lonsl = p_ni
 !QMW      ilg   = lonsl
       nlatj = 1
-!     dummy definitions (not used).
-!
-      nups=0
-      nsups=0
 !
 !     "fudge" to define namelist information to get working
 !     (later integrate with RPN environment).
@@ -228,7 +224,7 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
       CALL CKDSW4
       CALL CKDLW4
       CALL DATCLDOP3
-!QMW      CALL AEROS4
+      CALL AEROMX3DATA
 !
 !     * CALL SUBROUTINES THAT FILLS LOOK-UP TABLE FOR NEW GWD AND
 !     * DEFINE LAND-SURFACE PARAMETERS.

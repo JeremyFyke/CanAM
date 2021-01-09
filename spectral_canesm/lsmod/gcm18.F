@@ -1027,7 +1027,7 @@ c     * not (itke=0).
 c      
       common /ivrt / itke
 c      
-      data ibfb,ibfb_froot,itke /0,0,1/
+      data ibfb,ibfb_froot,itke /1,1,0/
 C
 c     * For random number generation:
 C     * We first prime an array RANDUMB that is NLON*NLAT large

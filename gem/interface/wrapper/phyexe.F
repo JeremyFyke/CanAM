@@ -158,7 +158,7 @@
 !QMW<<<
 
 !QMW>>>
-        INTEGER :: IVTAU=1
+        INTEGER :: IVTAU
 !QMW<<<
 
 
@@ -284,7 +284,9 @@
 !     * define whether running with explosive volcanoes or not.
 !
       iexplvol=0
+      IVTAU=0
 #if defined (explvol)
+      IVTAU=1
       iexplvol=1
 #endif
 

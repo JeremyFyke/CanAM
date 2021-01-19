@@ -19,8 +19,8 @@ c     ------------------------------------------------------------------
  
       call timeck(cyear,cday,csec,1)
 
-      sec = csec + (cday-1.0)*86400 + (cyear-1.0)*365.0*86400.0
-      write(6,*)'csec,cday,cyear,sec=',csec,cday,cyear,sec
+      sec = real(csec,kind=8) +
+     &     (real(cday,kind=8)-1.+(real(cyear,kind=8)-1.)*365.)*86400.
 
       return
       end  

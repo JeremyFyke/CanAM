@@ -47,8 +47,6 @@ c     ------------------------------------------------------------------
 
       do 10 n = 1,ntin
          call ctm2sec(ctmin(1,n),ctmin(2,n),ctmin(3,n),tin(n))
-         write(6,*)'n,ctmin1,ctmin2,ctmin3,tin=',n,
-     +        ctmin(1,n),ctmin(2,n),ctmin(3,n),tin(n)
    10 continue
 
       do 20 n = 2,ntin
@@ -58,9 +56,7 @@ c     ------------------------------------------------------------------
       do 900 n = 1,ntout
  
          call ctm2sec(ctmout(1,n),ctmout(2,n),ctmout(3,n),tout(n))
-          write(6,*)'n,ctmout1,ctmout2,ctmout3,tout=',n,
-     +        ctmout(1,n),ctmout(2,n),ctmout(3,n),tout(n)
-
+ 
          if (tout(n).lt.tin(1)) then
  
             if (noption.eq.1)  then

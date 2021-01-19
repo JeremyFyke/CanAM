@@ -204,7 +204,7 @@
 
         integer indx,lght,soit
 
-!	call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
+	call ent2per(e,esiz,f,fsiz,d,dsiz,ni,nk-1,kount,trnch)
 
 	v=0.
         call bus2rowi (f,v,d,ni,nk-1)
@@ -423,7 +423,6 @@
 !
 !     perform physics calculations.
 !
-      return
 
       call physici(trnch,                                              
      1      qg,  tempg,     xg,     ug,     vg, pressg, wg,             

@@ -65,6 +65,7 @@ module phy_options
       logical, save, public           :: lssp
       logical, save, public           :: lscosp
       logical, save, public           :: lstr
+      logical, save, public           :: lsst
       logical, save, public           :: interp_ghgts
 
       integer, save, public           :: moist
@@ -139,6 +140,9 @@ module phy_options
       integer, save, public           :: istr = 86400
       namelist /physics_cfgs/ istr
       namelist /physics_cfgs_p/ istr
+      integer, save, public           :: isst = 7200
+      namelist /physics_cfgs/ isst
+      namelist /physics_cfgs_p/ isst
       integer, save, public           :: igwd = 1
       namelist /physics_cfgs/ igwd
       namelist /physics_cfgs_p/ igwd

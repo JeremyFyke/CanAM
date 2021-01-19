@@ -142,10 +142,10 @@
       istr   =max(1,nint( istr/delt))  ! 1 day
       endif
 
-!      call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-!                    issp,isgg,israd,isbeg,istr,ishf,icsw,iclw, &
-!                    iscosp,lsday,delt,ndays,nsecs) 
-
+      call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
+                    issp,isgg,israd,isbeg,istr,ishf,icsw,iclw, &
+                    iscosp,lsday,delt,ndays,nsecs) 
+ 
 !
 !     * calculate monthly saving frequency for current timestep.
 !

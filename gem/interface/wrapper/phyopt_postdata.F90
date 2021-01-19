@@ -87,32 +87,31 @@
 #endif
 !      call get_tr_rank ('HU'   ,IRHU)
 
-      return
 
 
 !     ntld=0
 !     do i=1,tile_MAX
 !     if(tile_ilt_S(i).ne.'') ntld=ntld+1
 !     enddo
-!	    do i=1,ntld
-!	    iltnam(i)=nc4to8(tile_ilt_S(i))
-!	    enddo
+	    do i=1,ntld
+	    iltnam(i)=nc4to8(tile_ilt_S(i))
+	    enddo
 
 !     ntlk=0
 !     do i=1,tile_MAX
 !     if(tile_ikt_S(i).ne.'') ntlk=ntlk+1
 !     enddo
-!     do i=1,ntlk
-!     iktnam(i)=nc4to8(tile_ikt_S(i))
-!     enddo
+     do i=1,ntlk
+     iktnam(i)=nc4to8(tile_ikt_S(i))
+     enddo
 
 !     ntwt=0
 !     do i=1,tile_MAX
 !     if(tile_iwt_S(i).ne.'') ntwt=ntwt+1
 !     enddo
-!     do i=1,ntwt
-!     iwtnam(i)=nc4to8(tile_iwt_S(i))
-!     enddo
+     do i=1,ntwt
+     iwtnam(i)=nc4to8(tile_iwt_S(i))
+     enddo
 
 !	    im=ntld+ntlk+ntwt
 !     ntlkd = max (ntlk, 1)
@@ -122,8 +121,12 @@
 !	    ilgw=ilg*ntwt
 !	    ilgm=max(ilgl,ilgk,ilgw)
 !     ilglc=ilgl*ican
-      iowat = 2
- 	    iosic = 3
+
+      IULAK=2
+      IRLWT=3
+      IRLIC=4
+      IOWAT=5
+      IOSIC=6
 
       return
       end

@@ -42,8 +42,8 @@
       common /iktile/ iktnam (tile_bigsize)
       common /iwtile/ iwtnam (tile_bigsize)
 
-      integer IOWAT, IOSIC
-      common /ISTIND  / IOWAT, IOSIC
+      integer IULAK, IRLWT, IRLIC, IOWAT, IOSIC
+      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
 
       integer itrnam,itradv,itrphs,itrsrf,itric,itrwet,itrcch,itrdry
       integer itrlvs,itrlvf

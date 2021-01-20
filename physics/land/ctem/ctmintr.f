@@ -1,6 +1,7 @@
       subroutine ctmintr(datain, ctmin,  ntin,
      1                   datout, ctmout, ntout, imcjmc, noption) 
 
+c     * Jan 19, 2021 S.Kharin - promote tin and tout to real*8
 c     * November   6, 2002     W.G. Lee
 c                              Bug fix. DR discovered a problem if there was an interpolation
 c                              time that exactly matches the input data. His correction was 
@@ -40,7 +41,7 @@ c     ------------------------------------------------------------------
       real     datain(imcjmc,ntin),  ctmin(3,ntin)
       real     datout(imcjmc,ntout), ctmout(3,ntout)
 
-      real     tin(1000), tout(1000)
+      real*8   tin(1000), tout(1000)
       real     deltat,    facta,      factb
 
 

@@ -358,6 +358,28 @@ C
          ENDDO
       ENDDO
 C
+C     * Initialization of grid-average (untiled) albedoes.			   
+C
+      WHERE (SICNPAK.GE.0.15 .OR. SNOPAK.GT.0.)
+        SALBPAL(:,1) = 0.778
+        SALBPAL(:,2) = 0.443
+        SALBPAL(:,3) = 0.055
+        SALBPAL(:,4) = 0.036
+        CSALPAL(:,1) = 0.778
+        CSALPAL(:,2) = 0.443
+        CSALPAL(:,3) = 0.055
+        CSALPAL(:,4) = 0.036
+      ELSEWHERE
+        SALBPAL(:,1) = 0.15
+        SALBPAL(:,2) = 0.15
+        SALBPAL(:,3) = 0.15
+        SALBPAL(:,4) = 0.15
+        CSALPAL(:,1) = 0.15
+        CSALPAL(:,2) = 0.15
+        CSALPAL(:,3) = 0.15
+        CSALPAL(:,4) = 0.15
+      END WHERE
+C
 C     * Other tiled fields which exist over ALL tiles.
 C
       DO I=1,LONSL*ILAT
@@ -655,25 +677,6 @@ C
       CALL PKZEROS2(QWFMPAL,IJPAK,ILEV)
 
 #if defined (agcm_ctem)
-C
-C     * INITIALIZE CTEM RELATED VARIABLES
-C
-      FSNOWPTL  = 0.
-      TCANOPTL  = 0.
-      TCANSPTL  = 0.
-      TAPTL     = 0.
-      TBARPTL   = 0.
-      TBARCPTL  = 0.
-      TBARCSPTL = 0.
-      TBARGPTL  = 0.
-      TBARGSPTL = 0.
-      THLIQCPTL = 0.
-      THLIQGPTL = 0.
-      THICECPTL = 0.
-      ANCSPTL   = 0.
-      ANCGPTL   = 0.
-      RMLCSPTL  = 0.
-      RMLCGPTL  = 0.
 C
 C     * TIME VARYING.
 C

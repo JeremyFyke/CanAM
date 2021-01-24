@@ -40,7 +40,8 @@
 ! BND3 - Solar irradiance anomaly for band 3
 ! BND4 - Solar irradiance anomaly for band 4
       
-      USE SOLVAR, ONLY : SV_NTS_MAX, SV_NTS, SOLVTS, SV_BNDNAMES, SV_SUBANDS
+      USE SOLVAR, ONLY : SV_NTS_MAX, SV_NTS, SOLVTS, SV_BNDNAMES, 
+     &                   SV_SUBANDS, SOLVTIMES
       
       IMPLICIT NONE
 
@@ -105,6 +106,7 @@
 
       ENDDO
 
+      REWIND(NUSV)
       SV_WRK(:) = 0.0
       CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("YRFR"),
      &             -1,IBUF,2*SV_NTS_MAX,OK)

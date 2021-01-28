@@ -18,14 +18,14 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   !
   !     * output field:
   !
-  real,   dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,lay)  :: rh !< Variable description\f$[units]\f$
   !
   !     * input fields.
   !
-  real,   dimension(ilg)      :: pressg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,lay)  :: t !< Variable description\f$[units]\f$
-  real,   dimension(ilg,lay)  :: q !< Variable description\f$[units]\f$
-  real,   dimension(ilg,lay)  :: fmask !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)      :: pressg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,lay)  :: t !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,lay)  :: q !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,lay)  :: fmask !< Variable description\f$[units]\f$
 
   real :: facte
   real :: epslim
@@ -57,12 +57,12 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
   real :: ttt
   real :: uuu
   !
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: lay !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: lay !< Variable description\f$[units]\f$
   integer :: il
   integer :: l
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

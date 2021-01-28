@@ -16,16 +16,16 @@ subroutine calc_gph(gp,throw,shtj,pressg,phis,rgas,ilg,ilev, &
   implicit none
   integer :: i
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevm
-  integer :: ilevp1
-  integer :: ilg
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
   integer :: ilt
   integer :: l
-  integer :: lev
-  real :: rgas
+  integer, intent(in) :: lev
+  real, intent(in) :: rgas
   !
   real, intent(out), dimension(ilg,ilev)   :: gp !< Variable description\f$[units]\f$
   real, intent(in),  dimension(ilg,ilevp1) :: throw !< Variable description\f$[units]\f$

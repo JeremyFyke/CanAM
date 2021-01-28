@@ -236,7 +236,7 @@ contains
     !     *                            parameters and calculate iwrkph, iva
     !     *                            and ipid work space dimensions
     !=======================================================================
-    integer :: ipid
+    integer, intent(inout) :: ipid
     !.......perform consistency checks on parmsub parameters
 
     if (nnodex < 1)                 call xit("INPARMS", - 1)

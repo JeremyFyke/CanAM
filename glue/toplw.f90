@@ -11,16 +11,16 @@ subroutine toplw(shb,ptoit,ilev)
   !     *                         above it.
   !
   implicit none
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: istep
   integer :: l
   integer :: lwtop
   real :: pfull
   real :: pfull0
-  real :: ptoit
+  real, intent(in) :: ptoit
   real :: thresh
   !
-  real, dimension(ilev) :: shb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: shb !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

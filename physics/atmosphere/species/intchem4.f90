@@ -77,7 +77,7 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   real, dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: nh4rol !< Variable description\f$[units]\f$
   !
-  !     * climatological sulfate field (from unit nuxsfx, iff isulf=0).
+  !     * climatological :: sulfate field (from unit nuxsfx, iff isulf=0).
   !
   real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: so4crol !< Variable description\f$[units]\f$

@@ -309,7 +309,7 @@ subroutine xtemiss10 &
   real, dimension(nclass) :: uth
   real, dimension(nats,nclass) :: srel
   real, dimension(nats,nclass) :: srelv
-  real   :: su_srelv(nats,nclass)
+  real, dimension(nats,nclass) :: su_srelv
   real  ,  dimension(7)  :: apaa
   real  ,  dimension(7)  :: apac
   real  ,  dimension(7)  :: apba

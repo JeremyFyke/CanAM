@@ -123,36 +123,36 @@ subroutine dustemi3 &
   real, dimension(nclass) :: uth
   real, dimension(nats,nclass) :: srel
   real, dimension(nats,nclass) :: srelv
-  real :: su_srelv(nats,nclass)
+  real, dimension(nats,nclass) :: su_srelv
   !
-  real :: c_eff(ilg)
+  real, dimension(ilg) :: c_eff
   real, dimension(ntrace) :: dpk
   real, dimension(ntrace) :: dbmin
   real, dimension(ntrace) :: dbmax
   real, dimension(ilg) :: barefrac
-  real :: dust_mask(ilg)
-  real :: ustar_d(ilg)
-  real :: du_wind(ilg)
-  real :: du_th(ilg)
-  real :: ustar_acrit(ilg)
+  real, dimension(ilg) :: dust_mask
+  real, dimension(ilg) :: ustar_d
+  real, dimension(ilg) :: du_wind
+  real, dimension(ilg) :: du_th
+  real, dimension(ilg) :: ustar_acrit
   real, dimension(ilg) :: duz01
   real, dimension(ilg) :: duz02
   !
-  real :: flux_6h(ilg,ntrace)
+  real, dimension(ilg,ntrace) :: flux_6h
   real, dimension(ilg,ntrace) :: fluxbin
   real, dimension(ilg) :: fluxall
   real, dimension(ilg) :: fluxa10
   real, dimension(ilg) :: fluxa2
   real, dimension(ilg) :: fluxa1
-  real :: flux_ai(ilg)
-  real :: flux_ci(ilg)
+  real, dimension(ilg) :: flux_ai
+  real, dimension(ilg) :: flux_ci
   real, dimension(ilg,nclass) :: fluxtyp
   real, dimension(ilg,nclass) :: fluxdiam1
   real, dimension(ilg,nclass) :: fluxdiam2
   real, dimension(ilg,nclass) :: fluxdiam3
   real, dimension(ilg,nclass) :: fluxdiam4
   real, dimension(ilg,nclass) :: fluxdiam6
-  real :: fluxdiam_pf(ilg,nclass)
+  real, dimension(ilg,nclass) :: fluxdiam_pf
   real, dimension(ilg,nclass) :: fluxdiam13
   real, dimension(ilg,nclass) :: fluxdiam14
   real, dimension(ilg,nclass) :: fluxdiam15

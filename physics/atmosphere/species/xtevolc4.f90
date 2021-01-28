@@ -31,7 +31,7 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   !     *                              t or shbj).
   !     *                            - explosive volcanoes not controlled
   !     *                              by passed-in "iexplvol" switch
-  !     *                              rather a new logical internal
+  !     *                              rather a new logical :: internal
   !     *                              variable "volcexp" is used
   !     *                              default "off") which can be
   !     *                              updated to be activated. we
@@ -136,7 +136,7 @@ subroutine xtevolc4(xemis,pressg,dshj,zf, &
   !     *         local flag to control explosive climatological
   !     *         (non-transient) volcanoes.
   !
-  logical volcexp
+  logical :: volcexp
   data volcexp /.false./
   !-------------------------------------------------------------------
   !

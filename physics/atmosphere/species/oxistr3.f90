@@ -154,8 +154,8 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   integer, dimension(ilg) :: ilwcp !< Variable description\f$[units]\f$
   integer, dimension(ilg) :: ichem !< Variable description\f$[units]\f$
   integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  logical kcalc(ilg,ilev)   !< Variable description\f$[units]\f$
-  logical kchem             !< Variable description\f$[units]\f$
+  logical, dimension(ilg,ilev) :: kcalc !< Variable description\f$[units]\f$
+  logical :: kchem !< Variable description\f$[units]\f$
   !
   !     * i/o fields.
   !
@@ -179,10 +179,39 @@ subroutine oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
   !
   !     * scalar promotion.
   !
-  real * 8 amso3,amnh4,amno3,amso4,assmr,aconvf,amssso4,amsscl,amssant
-  real * 8 amsscat,amcl,amhcl,agthcl,adelta,afoh,amh,atval
-  real * 8 afnh4,afno3,afcl,afhso,afco3,atvo3,af1,afrah,af2
-  real * 8 apara,aparb,aparc,apard,atvalx,amhmax,amhmin
+  real*8 :: amso3
+  real*8 :: amnh4
+  real*8 :: amno3
+  real*8 :: amso4
+  real*8 :: assmr
+  real*8 :: aconvf
+  real*8 :: amssso4
+  real*8 :: amsscl
+  real*8 :: amssant
+  real*8 :: amsscat
+  real*8 :: amcl
+  real*8 :: amhcl
+  real*8 :: agthcl
+  real*8 :: adelta
+  real*8 :: afoh
+  real*8 :: amh
+  real*8 :: atval
+  real*8 :: afnh4
+  real*8 :: afno3
+  real*8 :: afcl
+  real*8 :: afhso
+  real*8 :: afco3
+  real*8 :: atvo3
+  real*8 :: af1
+  real*8 :: afrah
+  real*8 :: af2
+  real*8 :: apara
+  real*8 :: aparb
+  real*8 :: aparc
+  real*8 :: apard
+  real*8 :: atvalx
+  real*8 :: amhmax
+  real*8 :: amhmin
   !
   data zero,amhmin,amhmax /0., 1.e-10, 1.e-01/
   !-----------------------------------------------------------------------

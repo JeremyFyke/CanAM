@@ -181,13 +181,13 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   !
   real, dimension(ilg,ilev) :: awrk
   real, dimension(ilg) :: rsdmss
-  real   :: acoef(0:6)
+  real, dimension(0:6) :: acoef
   !
-  integer :: date_time (8)
+  integer, dimension(8) :: date_time
   !
   !     * for vector mass intrinsics usage, need integer(4) length passed !
   !
-  integer * 4 len
+  integer*4 len
   !
   common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
   common /params/ rgasv,cpresv

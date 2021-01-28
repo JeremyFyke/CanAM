@@ -20,7 +20,7 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   real, dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !
-  real * 8 temp
+  real*8 :: temp
   integer :: ilg !< Variable description\f$[units]\f$
   integer :: ilev !< Variable description\f$[units]\f$
   integer :: neqp !< Variable description\f$[units]\f$

@@ -26,7 +26,8 @@ function zcr(q1,imod)
   real :: wgt
   !
   real :: zcr
-  real, parameter :: q1min = - 2., q1max = 2.
+  real, parameter :: q1min = - 2.
+  real, parameter :: q1max = 2.
   integer, parameter :: inum = 61
   real, parameter :: q1delt = (q1max - q1min)/real(inum - 1)
   real, dimension(inum,2) :: zcrrr

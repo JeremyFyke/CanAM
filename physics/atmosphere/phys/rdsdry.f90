@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
-                        gcrow,reff0,delt,ilg,il1,il2,gcmin,gcmax)
+                  gcrow,reff0,delt,ilg,il1,il2,gcmin,gcmax)
   !
   !     * feb 22/2017 - s.kharin, m.lazare. modified to eliminate
   !     *               POSSIBILITY OF NAN'S DEVELOPING DUE TO
@@ -23,7 +23,9 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   integer :: l
   integer :: m
   real :: reff0 !< Variable description\f$[units]\f$
-  integer, parameter :: kmax = 11,lmax = 31,mmax = 8
+  integer, parameter :: kmax = 11
+  integer, parameter :: lmax = 31
+  integer, parameter :: mmax = 8
 
   !     * input/output arrays.
   real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
@@ -39,7 +41,11 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   real :: delt !< Variable description\f$[units]\f$
   real :: gcmin !< Variable description\f$[units]\f$
   real :: gcmax !< Variable description\f$[units]\f$
-  real * 8 kappa,tau,drdt,refdif,fact
+  real*8 :: kappa
+  real*8 :: tau
+  real*8 :: drdt
+  real*8 :: refdif
+  real*8 :: fact
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -4,17 +4,17 @@
 !! @author Routine author name(s)
 !
 subroutine snow_albval(albdif, & ! output
-                             albdir, &
-                             smu, & ! input
-                             salb, &
-                             bc_conc, &
-                             snow_reff, &
-                             swe, &
-                             c_ind, &
-                             il1, &
-                             il2, &
-                             ilg, &
-                             nbnd)
+                       albdir, &
+                       smu, & ! input
+                       salb, &
+                       bc_conc, &
+                       snow_reff, &
+                       swe, &
+                       c_ind, &
+                       il1, &
+                       il2, &
+                       ilg, &
+                       nbnd)
   !
   !     * feb 10/2015 - j.cole. new version for gcm18:
   !                             - nbc increased from 12 to 20.
@@ -96,7 +96,7 @@ subroutine snow_albval(albdif, & ! output
   real, dimension(ilg,2) :: wreff
   real, dimension(ilg,2) :: wswe
 
-  real :: wsalb (2)
+  real, dimension(2) :: wsalb
 
   real :: wtt
   real :: snow_reff_l
@@ -121,29 +121,20 @@ subroutine snow_albval(albdif, & ! output
   !
   ! constants
   !
-  integer, parameter :: nsmu = 10, &
-                            nsalb    = 11, &
-                            nbc      = 20, &
-                            nreff    = 10, &
-                            nswe     = 11, &
-                            nbnd_lut = 4
+  integer, parameter :: nsmu = 10
+  integer, parameter :: nsalb    = 11
+  integer, parameter :: nbc      = 20
+  integer, parameter :: nreff    = 10
+  integer, parameter :: nswe     = 11
+  integer, parameter :: nbnd_lut = 4
 
-  real, parameter :: lsalb (nsalb)    = &
-                         (/0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/), &
-                         lsmu(nsmu)        = &
-                         (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/), &
-                         lsnow_reff(nreff) = &
-                         (/50.0,75.0,100.0,150.0,200.0,275.0,375.0,500.0,700.0,1000.0/), &
-                         lswe(nswe)        = &
-                         (/0.1,0.25,0.65,1.7,4.4,12.0,30.0,75.0,200.0,500.0,5000.0/), &
-                         lbc_conc(nbc)     = (/0.0,1.0, &
-                         5.0,10.0, &
-                         50.0,100.0, &
-                         500.0,1000.0, &
-                         5000.0,10000.0, &
-                         50000.0,100000.0, &
-                         250000.0,500000.0,750000.0,1000000.0, &
-                         2500000.0,5000000.0,7500000.0,10000000.0/)
+  !ignoreLint(6)
+  real, parameter :: lsalb (nsalb) = (/0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/)
+  real, parameter :: lsmu(nsmu) = (/0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0/)
+  real, parameter :: lsnow_reff(nreff) = (/50.0,75.0,100.0,150.0,200.0,275.0,375.0,500.0,700.0,1000.0/)
+  real, parameter :: lswe(nswe) = (/0.1,0.25,0.65,1.7,4.4,12.0,30.0,75.0,200.0,500.0,5000.0/)
+  real, parameter :: lbc_conc(nbc) = (/0.0,1.0,5.0,10.0,50.0,100.0,500.0,1000.0,5000.0,10000.0,50000.0,100000.0, &
+                                     250000.0,500000.0,750000.0,1000000.0,2500000.0,5000000.0,7500000.0,10000000.0/)
 
   real, dimension(nbc,nswe,nreff,nsmu,nsalb,nbnd_lut) :: albdif_lut
   real, dimension(nbc,nswe,nreff,nsmu,nsalb,nbnd_lut) :: albdir_lut
@@ -188,7 +179,7 @@ subroutine snow_albval(albdif, & ! output
         wsmu(i,1) = 1.0 - wsmu(i,2)
       else
         wsmu(i,2) = (smu(i) - lsmu(ismu(i))) &
-                           / (lsmu(ismu(i) + 1) - lsmu(ismu(i)))
+                    / (lsmu(ismu(i) + 1) - lsmu(ismu(i)))
         wsmu(i,1) = 1.0 - wsmu(i,2)
       end if
 
@@ -200,7 +191,7 @@ subroutine snow_albval(albdif, & ! output
         wbc(i,1) = 1.0 - wbc(i,2)
       else
         wbc(i,2) = (bc_conc(i) - lbc_conc(ibc(i))) &
-                          / (lbc_conc(ibc(i) + 1) - lbc_conc(ibc(i)))
+                   / (lbc_conc(ibc(i) + 1) - lbc_conc(ibc(i)))
         wbc(i,1) = 1.0 - wbc(i,2)
       end if
 
@@ -212,8 +203,8 @@ subroutine snow_albval(albdif, & ! output
         wreff(i,1) = 1.0 - wreff(i,2)
       else
         wreff(i,2) = (snow_reff_l - lsnow_reff(ireff(i))) &
-                            / (lsnow_reff(ireff(i) + 1) &
-                            - lsnow_reff(ireff(i)))
+                     / (lsnow_reff(ireff(i) + 1) &
+                     - lsnow_reff(ireff(i)))
         wreff(i,1) = 1.0 - wreff(i,2)
       end if
 
@@ -225,7 +216,7 @@ subroutine snow_albval(albdif, & ! output
         wswe(i,1) = 1.0 - wswe(i,2)
       else
         wswe(i,2) = (swe(i) - lswe(iswe(i))) &
-                           / (lswe(iswe(i) + 1) - lswe(iswe(i)))
+                    / (lswe(iswe(i) + 1) - lswe(iswe(i)))
         wswe(i,1) = 1.0 - wswe(i,2)
       end if
     end if
@@ -245,7 +236,7 @@ subroutine snow_albval(albdif, & ! output
           wsalb(1) = 1.0 - wsalb(2)
         else
           wsalb(2) = (salb(i,ib) - lsalb(isalb)) &
-                             / (lsalb(isalb + 1) - lsalb(isalb))
+                     / (lsalb(isalb + 1) - lsalb(isalb))
           wsalb(1) = 1.0 - wsalb(2)
         end if
 
@@ -259,15 +250,15 @@ subroutine snow_albval(albdif, & ! output
                 do iibc = ibc(i), ibc(i) + 1
 
                   wtt = wsmu(i,iismu - ismu(i) + 1) &
-                                    * wreff(i,iireff - ireff(i) + 1) &
-                                    * wswe(i,iiswe - iswe(i) + 1) &
-                                    * wbc(i,iibc - ibc(i) + 1) &
-                                    * wsalb(iisalb - isalb + 1)
+                        * wreff(i,iireff - ireff(i) + 1) &
+                        * wswe(i,iiswe - iswe(i) + 1) &
+                        * wbc(i,iibc - ibc(i) + 1) &
+                        * wsalb(iisalb - isalb + 1)
 
                   albdif (i,ib) = albdif (i,ib) + wtt &
-                                              * albdif_lut(iibc,iiswe,iireff,iismu,iisalb,ib)
+                                  * albdif_lut(iibc,iiswe,iireff,iismu,iisalb,ib)
                   albdir(i,ib) = albdir(i,ib) + wtt &
-                                             * albdir_lut(iibc,iiswe,iireff,iismu,iisalb,ib)
+                                 * albdir_lut(iibc,iiswe,iireff,iismu,iisalb,ib)
 
                 end do ! iibc
               end do  ! iiswe

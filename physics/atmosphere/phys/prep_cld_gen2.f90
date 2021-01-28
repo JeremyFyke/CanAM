@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
-                               anu, & ! input
-                               il1, il2, ilg, lay)
+                         anu, & ! input
+                         il1, il2, ilg, lay)
   !
   !      * dec 12/2007 - jason cole.   new version for gcm15g:
   !      *                             - handle 3 different overlap
@@ -28,7 +28,7 @@ subroutine prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
   ! input data
   !
 
-  real, intent(in) :: anu(ilg,lay) !< SQUARE OF MEAN OVER STANDARD DEVIATION OF TAU (OR CLOUD WATER)\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: anu !< SQUARE OF MEAN OVER STANDARD DEVIATION OF TAU (OR CLOUD WATER)\f$[units]\f$
 
   integer, intent(in) :: il1 !< Variable description\f$[units]\f$
   integer, intent(in) :: il2 !< Variable description\f$[units]\f$
@@ -38,9 +38,9 @@ subroutine prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
   !
   ! output data
   !
-  real, intent(out) :: sigma_qcw(ilg,lay) !< NORMALIZED STANDARD DEVIATION OF CLOUD CONDENSATE\f$[units]\f$
-  real, intent(out) :: rlc_cf(ilg,lay) !< CLOUD FRACTION DECORRELATION LENGTHS IN (KM)\f$[units]\f$
-  real, intent(out) :: rlc_cw(ilg,lay) !< CLOUD CONDENSATE DECORRELATION LENGTHS IN (KM)\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: sigma_qcw !< NORMALIZED STANDARD DEVIATION OF CLOUD CONDENSATE\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: rlc_cf !< CLOUD FRACTION DECORRELATION LENGTHS IN (KM)\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: rlc_cw !< CLOUD CONDENSATE DECORRELATION LENGTHS IN (KM)\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

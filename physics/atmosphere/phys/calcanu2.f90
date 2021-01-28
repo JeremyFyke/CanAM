@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine calcanu2(anu, & ! output
-                          cld, qcwvar, il1, il2, ilg, lay, lev, & ! input
-                          mcica)                                ! input
+                    cld, qcwvar, il1, il2, ilg, lay, lev, & ! input
+                    mcica)                                ! input
 
   !     * feb 13/2008 - jason cole. new version for gcm15h:
   !     *                           no cloud block minimum anu if mcica.
@@ -18,7 +18,7 @@ subroutine calcanu2(anu, & ! output
   !
   !     * output data
   !
-  real, dimension(ilg,lay), intent(out) :: anu(ilg,lay) !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay), intent(out) :: anu !< Variable description\f$[units]\f$
   !
   !     * input data
   !

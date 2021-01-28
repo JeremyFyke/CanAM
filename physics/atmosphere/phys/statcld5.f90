@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
-                          qt,hmn,zfrac,cpm,p,z,rrl,cons,crh, &
-                          almix,dhldz,drwdz,i2ndie, &
-                          grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
-                          lvl,icall)
+                    qt,hmn,zfrac,cpm,p,z,rrl,cons,crh, &
+                    almix,dhldz,drwdz,i2ndie, &
+                    grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                    lvl,icall)
   !
   !     * aug 16/2013 - k.vonsalzen. cosmetic change to abort condition
   !     *                            where now is qcw>qt instead of
@@ -31,7 +31,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !     *                            results for cloud fraction and cloud
   !     *                            condensate.
   !     * mar 25/2009 - l.solheim.   revised cosmetic change:
-  !     *                            - use real(4) or real(8) argument to
+  !     *                            - use real(4) :: or real(8) :: argument to
   !     *                              "ERF", depending on the value of
   !     *                              "MACHINE", so will work seamlessly on
   !     *                              pgi compiler as well
@@ -205,8 +205,8 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real * 4 :: r4val
-  real * 8 :: r8val
+  real*4 :: r4val
+  real*8 :: r8val
   !
   common /eps  / ap,bp,eps1,eps2
   common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
@@ -268,9 +268,9 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
       est = (1. - zfrac(il)) * esw(tx) + zfrac(il) * esi(tx)
       rss = eps1 * est/( p(il) - eps2 * est)
       drssdt = eps1 * p(il) &
-                   * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
-                   + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
-                   /(tx * (p(il) - eps2 * est) ** 2)
+               * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
+               + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
+               /(tx * (p(il) - eps2 * est) ** 2)
       rsstl = rss
       drssdtl = drssdt
       !
@@ -290,9 +290,9 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
         est = (1. - zfrac(il)) * esw(tx) + zfrac(il) * esi(tx)
         rss = eps1 * est/( p(il) - eps2 * est)
         drssdt = eps1 * p(il) &
-                     * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
-                     + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
-                     /(tx * (p(il) - eps2 * est) ** 2)
+                 * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
+                 + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
+                 /(tx * (p(il) - eps2 * est) ** 2)
         !
         !           * second iteration.
         !
@@ -305,9 +305,9 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
         est = (1. - zfrac(il)) * esw(tx) + zfrac(il) * esi(tx)
         rss = eps1 * est/( p(il) - eps2 * est)
         drssdt = eps1 * p(il) &
-                     * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
-                     + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
-                     /(tx * (p(il) - eps2 * est) ** 2)
+                 * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
+                 + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
+                 /(tx * (p(il) - eps2 * est) ** 2)
         !
         !           * third iteration.
         !
@@ -320,9 +320,9 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
         est = (1. - zfrac(il)) * esw(tx) + zfrac(il) * esi(tx)
         rss = eps1 * est/( p(il) - eps2 * est)
         drssdt = eps1 * p(il) &
-                     * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
-                     + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
-                     /(tx * (p(il) - eps2 * est) ** 2)
+                 * ((1. - zfrac(il)) * esw(tx) * (rw3 - rw2/tx) &
+                 + zfrac(il) * esi(tx) * (ri3 - ri2/tx)) &
+                 /(tx * (p(il) - eps2 * est) ** 2)
         !
         !           * temperature-derivative of rss for t=tl. the derivative
         !           * is used in a taylor series approximation to determine the
@@ -353,7 +353,7 @@ subroutine statcld5(qcw,zclf,sigma,zcraut,qcwvar,ssh,cvsg, &
         !           * bechthold).
         !
         sigmacb = csigma * almix(il) * &
-                      abs(apa * drwdz(il) - apb * dhldz(il)/cpm(il))
+                  abs(apa * drwdz(il) - apb * dhldz(il)/cpm(il))
         !
         if (icvsg == 1) then
           !

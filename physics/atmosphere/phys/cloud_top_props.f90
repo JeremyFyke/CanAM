@@ -4,11 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine cloud_top_props(reliq,reice,cldliq, & ! output
-                                 cldice,cldtoplnc, &
-                                 col_lnc, &
-                                 clw_sub, cic_sub, rel_sub, & ! input
-                                 rei_sub, cdd, dz, &
-                                 cldwatmin,ilg,il1,il2,ilev,nxloc)
+                           cldice,cldtoplnc, &
+                           col_lnc, &
+                           clw_sub, cic_sub, rel_sub, & ! input
+                           rei_sub, cdd, dz, &
+                           cldwatmin,ilg,il1,il2,ilev,nxloc)
 
   ! june 02, 2013 - jason cole.
   ! this subroutine computes the cloud top effective radius for liquid and ice.
@@ -129,7 +129,7 @@ subroutine cloud_top_props(reliq,reice,cldliq, & ! output
                 (clw_sub(il,l,icol) >= cic_sub(il,l,icol))) then ! liquid
               phase_cld_top(il,icol) = 1
             else if ((clw_sub(il,l,icol) <= 0.0) .or. &
-                                                     (cic_sub(il,l,icol) > clw_sub(il,l,icol))) then ! ice
+                                            (cic_sub(il,l,icol) > clw_sub(il,l,icol))) then ! ice
               phase_cld_top(il,icol) = 2
             end if
 
@@ -141,7 +141,7 @@ subroutine cloud_top_props(reliq,reice,cldliq, & ! output
           if ((cic_sub(il,l,icol) <= 0.0) .or. &
               (clw_sub(il,l,icol) >= cic_sub(il,l,icol))) then ! liquid
             nconc_liq(il,icol) = nconc_liq(il,icol) &
-                                          + cdd(il,l) * dz(il,l)
+                                 + cdd(il,l) * dz(il,l)
           end if
         end if
       end do ! il

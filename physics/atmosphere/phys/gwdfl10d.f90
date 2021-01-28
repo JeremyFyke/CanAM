@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
-                          shtxkj,shxkj,utendgw,vtendgw, &
-                          rgas,rgocp,ztmst,ilev,lrefp,il1,il2,ilg,idamp, &
-                          lonsl,lmam,dampfac,envelop,ifizgwd, &
-                          ugrow,vgrow,usrow,vsrow,unotnd,vnotnd)
+                    shtxkj,shxkj,utendgw,vtendgw, &
+                    rgas,rgocp,ztmst,ilev,lrefp,il1,il2,ilg,idamp, &
+                    lonsl,lmam,dampfac,envelop,ifizgwd, &
+                    ugrow,vgrow,usrow,vsrow,unotnd,vnotnd)
   !
   !     * oct 02/2007 - m.lazare.  "COSMETIC" change to pass in and
   !     *                          use advective timescale ("ZTMST")
@@ -102,10 +102,10 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
 
-  !     * logical switches to control roof drag and envelop gw drag.
+  !     * logical :: switches to control roof drag and envelop gw drag.
 
-  logical dampfac   !< Variable description\f$[units]\f$
-  logical envelop   !< Variable description\f$[units]\f$
+  logical :: dampfac !< Variable description\f$[units]\f$
+  logical :: envelop !< Variable description\f$[units]\f$
   !
   !     * arrays to calculate component tendencies
   !     * (only used if ifizgwd=1).
@@ -134,33 +134,45 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   !     * initial wind profiles used in subsequent calculations
   !     * before {urow,vrow} get updated.
 
-  real    :: u(ilg,ilev)
-  real    :: v(ilg,ilev)
+  real, dimension(ilg,ilev) :: u
+  real, dimension(ilg,ilev) :: v
 
   !     * others.
 
-  real   :: tau(ilg,ilev)
-  real   :: bvfreqg(ilg,ilev)
-  real   :: veln(ilg,ilev)
-  real   :: ub (ilg),           vb(ilg),           frb(ilg), &
-                denofac(ilg),      vmodb(ilg),        dnswtch(ilg), &
-                depfac(ilg,ilev),  hitesq(ilg),       depfacr(ilg), &
-                ampbsq(ilg),       frmax(ilg),        denfac(ilg), &
-                tfg(ilg,ilev),     utend(ilg,ilev),   vtend(ilg,ilev), &
-                dgw(ilg,ilev),     dgwg(ilg,ilev),    drag(ilg)
+  real, dimension(ilg,ilev) :: tau
+  real, dimension(ilg,ilev) :: bvfreqg
+  real, dimension(ilg,ilev) :: veln
+  real, dimension(ilg) :: ub
+  real, dimension(ilg) :: vb
+  real, dimension(ilg) :: frb
+  real, dimension(ilg) :: denofac
+  real, dimension(ilg) :: vmodb
+  real, dimension(ilg) :: dnswtch
+  real, dimension(ilg,ilev) :: depfac
+  real, dimension(ilg) :: hitesq
+  real, dimension(ilg) :: depfacr
+  real, dimension(ilg) :: ampbsq
+  real, dimension(ilg) :: frmax
+  real, dimension(ilg) :: denfac
+  real, dimension(ilg,ilev) :: tfg
+  real, dimension(ilg,ilev) :: utend
+  real, dimension(ilg,ilev) :: vtend
+  real, dimension(ilg,ilev) :: dgw
+  real, dimension(ilg,ilev) :: dgwg
+  real, dimension(ilg) :: drag
 
-  real   :: umean(ilg,ilev)
-  real   :: vmean(ilg,ilev)
+  real, dimension(ilg,ilev) :: umean
+  real, dimension(ilg,ilev) :: vmean
   real, dimension(ilg,ilev) :: dzav
-  real   :: usum(ilev)
-  real   :: vsum(ilev)
-  real   :: dsum(ilev)
-  real   :: utspng(ilg,ilev)
-  real   :: vtspng(ilg,ilev)
-  real   :: unotnd(ilg,ilev)
-  real   :: vnotnd(ilg,ilev)
+  real, dimension(ilev) :: usum
+  real, dimension(ilev) :: vsum
+  real, dimension(ilev) :: dsum
+  real, dimension(ilg,ilev) :: utspng
+  real, dimension(ilg,ilev) :: vtspng
+  real, dimension(ilg,ilev) :: unotnd
+  real, dimension(ilg,ilev) :: vnotnd
   !
-  logical lmam
+  logical :: lmam
 
   !     * constants values defined in data statement are :
 
@@ -239,10 +251,10 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
     do i = il1,il2
       if (drag(i) == 1.) then
         dttdsf = (th(i,l)/shxkj(i,l) - th(i,l - 1)/ &
-                   shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
+                 shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
         dttdsf = min(dttdsf, - 5./sgj(i,l))
         bvfreqg(i,l) = sqrt( - dttdsf * sgj(i,l) * (sgj(i,l) ** rgocp)/rgas) &
-                         * grav/tsg(i,l)
+                       * grav/tsg(i,l)
       end if
     end do
   end do ! loop 140
@@ -259,7 +271,7 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
         if (l > 1) then
           ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
           bvfreqg(i,l) = (bvfreqg(i,l - 1) + ratio * bvfreqg(i,l)) &
-                           /(1. + ratio)
+                         /(1. + ratio)
         end if
         veltan = u(i,l) * ub(i) + v(i,l) * vb(i)
         veln(i,l) = max(veltan,v0)
@@ -317,7 +329,7 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
     do il = il1,il2
       if (drag(il) == 1.) then
         depfac(il,l) = (.25 * tau(il,l - 1) + &
-                         .5 * tau(il,l) + .25 * tau(il,l + 1))
+                       .5 * tau(il,l) + .25 * tau(il,l + 1))
       end if
     end do
   end do ! loop 255
@@ -473,9 +485,9 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
           dfac   = (3.6e-5) * (dzav(i,l)/20.) ** 2
           denom  = 1.0 + ztmst * dfac
           urow(i,l)    = ( urow(i,l) + ztmst * dfac * umean(i,l) ) &
-                           / denom
+                         / denom
           vrow(i,l)    = ( vrow(i,l) + ztmst * dfac * vmean(i,l) ) &
-                           / denom
+                         / denom
 
           !           sponge and evd drag applied on non-zonal wind only.
 

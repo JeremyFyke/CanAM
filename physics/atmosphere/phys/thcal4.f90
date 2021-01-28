@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
-                         ilev,lev, ilg,is,if)
+                   ilev,lev, ilg,is,if)
   !
   !     * jan 05/2003 - m.lazare. unused "IRAD" removed from call.
   !     * mar 22/2001 - m.lazare. new version for gcmiv onward.
@@ -90,8 +90,8 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
   do l = 1,ilev - 1
     do i = is,if
       tshb(i,l + 1) = (tsh(i,l + 1) * log(sh (i,l + 1)/sht(i,l + 1)) &
-                    + tsh(i,l + 2) * log(sht(i,l + 1)/sh (i  ,l))) &
-                    /log(sh (i,l + 1)/sh (i  ,l))
+                      + tsh(i,l + 2) * log(sht(i,l + 1)/sh (i  ,l))) &
+                      /log(sh (i,l + 1)/sh (i  ,l))
     end do
   end do ! loop 300
   !

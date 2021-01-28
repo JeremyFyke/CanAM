@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
-                          moist, lowbnd, sref, spow, &
-                          rmoon,smin)
+                    moist, lowbnd, sref, spow, &
+                    rmoon,smin)
   !
   !     * may 24/2017 - m.lazare. for conversion to new xc40:
   !     *                         - replace ibm intrinsics by generic
@@ -40,7 +40,7 @@ subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
   real :: spow
   real :: sref
 
-  logical lowbnd    !< Variable description\f$[units]\f$
+  logical :: lowbnd !< Variable description\f$[units]\f$
 
   real, dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
   real, dimension(ilg,levs) :: es !< Variable description\f$[units]\f$
@@ -60,10 +60,10 @@ subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
   !
   !     * work arrays.
   !
-  real :: fact(ilg,ilev)
-  real :: efact(ilg,ilev)
+  real, dimension(ilg,ilev) :: fact
+  real, dimension(ilg,ilev) :: efact
   !
-  integer * 4 len
+  integer*4 :: len
   integer :: machine
   integer :: intsize
   !

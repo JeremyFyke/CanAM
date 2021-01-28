@@ -4,15 +4,15 @@
 !! @author Routine author name(s)
 !
 subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
-                         thflx,cdm,cvsg,sigma,pressg,x, &
-                         itrphs,dt,grav,rgas,tvfa,tfrez, &
-                         tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
-                         lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
-                         qint,tvppbl,tau,xint,sxflx, &
-                         bcr,pblt,zer,qtn,hmnn, &
-                         qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
-                         almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
-                         imxl,cndrol,deprol,xlwrol,xicrol,isavls)
+                   thflx,cdm,cvsg,sigma,pressg,x, &
+                   itrphs,dt,grav,rgas,tvfa,tfrez, &
+                   tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                   lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                   qint,tvppbl,tau,xint,sxflx, &
+                   bcr,pblt,zer,qtn,hmnn, &
+                   qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
+                   almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
+                   imxl,cndrol,deprol,xlwrol,xicrol,isavls)
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
   !     *                            removed unused {esw,esi} statement functions.
@@ -308,7 +308,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         rfx = sqflx(il) * drdqv/rho
         tpot = th(il,ilev)/shxkj(il,ilev)
         vptflx = (shflx(il)/(rho * cpm(il,ilev))) * (1. + tvfa * qh(il,ilev)) &
-                   + tvfa * rfx * tpot
+                 + tvfa * rfx * tpot
         dpbl = zf(il,l + 1)
         wstar = max(grav * vptflx * dpbl/(tvppbl(il)/dpbl),zero) ** (1./3.)
         ustar = sqrt(cdm(il)) * vmodl(il)
@@ -323,9 +323,9 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         qtmin(il) = min(qtmin(il),qt(il,l + 1))
         tqflxt = min(tqflx(il),sqflx(il) + ysec * qtmin(il)/(dt * fac))
         hmnn(il) = weigh * hmn(il,l + 1) + (1. - weigh) * hint(il)/dsmix(il) &
-                     + dt * fac * (shflx(il) - thflxt)
+                   + dt * fac * (shflx(il) - thflxt)
         qtn (il) = weigh * qt (il,l + 1) + (1. - weigh) * qint(il)/dsmix(il) &
-                     + dt * fac * (sqflx(il) - tqflxt)
+                   + dt * fac * (sqflx(il) - tqflxt)
         if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 1)
         !       qt(il,l)=max(qt(il,l),0.)
         !
@@ -343,11 +343,11 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
     idum = 0
     icall = 3
     call statcld5(qcw,zclf,sigma(1,l),zcraut,qcwvar,ssh, &
-                     cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
-                     p(1,l),z(1,l),rrl(1,l),zer,x, &
-                     almix,dhldz,drwdz,idum, &
-                     grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
-                     l,icall)
+                  cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
+                  p(1,l),z(1,l),rrl(1,l),zer,x, &
+                  almix,dhldz,drwdz,idum, &
+                  grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                  l,icall)
     !
     do il = il1,il2
       if (imxl(il) == (l + 1) ) then
@@ -417,7 +417,7 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
             fac = grav/(pressg(il) * dsmix(il))
             weigh = min(max(tau(il)/(tau(il) + dt),0.),1.)
             xrow(il,l + 1,n) = weigh * xrow(il,l + 1,n) + (1. - weigh) * xint(il,n) &
-                                 /dsmix(il) + dt * fac * sxflx(il,n)
+                               /dsmix(il) + dt * fac * sxflx(il,n)
           end if
         end do
       end do ! loop 460
@@ -472,9 +472,9 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
         fac = grav/(pressg(il) * dsmix(il))
         weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
         hmnn(il) = weigh * hmn(il,l) + (1. - weigh) * hint(il)/dsmix(il) &
-                     + dt * fac * shflx(il)
+                   + dt * fac * shflx(il)
         qtnadj = qt(il,l) + acor(il) * ((1. - weigh) * (qint(il)/ &
-                   dsmix(il) - qt(il,l)) + dt * fac * sqflx(il))
+                 dsmix(il) - qt(il,l)) + dt * fac * sqflx(il))
         qtn (il) = qtnadj
         if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 2)
         !         qtn(il)=max(qtn(il),0.)
@@ -492,11 +492,11 @@ subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
     idum = 0
     icall = 4
     call statcld5(qcw,zclf,sigma(1,l),zcraut,qcwvar,ssh, &
-                    cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
-                    p(1,l),z(1,l),rrl(1,l),zer,x, &
-                    almix,dhldz,drwdz,idum, &
-                    grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
-                    l,icall)
+                  cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
+                  p(1,l),z(1,l),rrl(1,l),zer,x, &
+                  almix,dhldz,drwdz,idum, &
+                  grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                  l,icall)
     !
     do il = il1,il2
       if (l >= imxl(il) ) then

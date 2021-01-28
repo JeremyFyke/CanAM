@@ -4,27 +4,27 @@
 !! @author Routine author name(s)
 !
 subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
-                         utg,    vtg, &
-                         ufsirol,vfsirol,ufsorol,vfsorol, &
-                         ufsrol, vfsrol,    ufs,    vfs, &
-                         ufsinst, vfsinst, &
-                         almx,   almc,   pblt, &
-                         cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
-                         !
-                         !    -------------- outputs or updated inputs are above this line,
-                         !    -------------- inputs are below.
-                         !
-                         gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
-                         gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
-                         farerot, pressg,    crh,   zspd,   flnd, &
-                         cqfxrow,chfxrow,utendcv,vtendcv, &
-                         utendgw,vtendgw,   tsgb,     tf,    sgj, &
-                         sgbj, shtxkj,  shxkj,   shtj,   shbj, &
-                         shj,   dsgj,   dshj,   cvsg,  zclfc, &
-                         itrphs,   ilwc,   iiwc,  iowat,  iosic, &
-                         ztmst,    ilg,    il1,    il2,  ntile, &
-                         ilev,    lev,   levs,  ntrac,   ipam, &
-                         isavls,saverad,savebeg)
+                   utg,    vtg, &
+                   ufsirol,vfsirol,ufsorol,vfsorol, &
+                   ufsrol, vfsrol,    ufs,    vfs, &
+                   ufsinst, vfsinst, &
+                   almx,   almc,   pblt, &
+                   cndrol, deprol,   wsub, rkmrol,rkhrol,rkqrol, &
+                   !
+                   !    -------------- outputs or updated inputs are above this line,
+                   !    -------------- inputs are below.
+                   !
+                   gtrot,  qgrot, cdmrot, qfsrot, hfsrot, &
+                   gtagg,  qgagg, cdmagg, qfsagg, hfsagg, &
+                   farerot, pressg,    crh,   zspd,   flnd, &
+                   cqfxrow,chfxrow,utendcv,vtendcv, &
+                   utendgw,vtendgw,   tsgb,     tf,    sgj, &
+                   sgbj, shtxkj,  shxkj,   shtj,   shbj, &
+                   shj,   dsgj,   dshj,   cvsg,  zclfc, &
+                   itrphs,   ilwc,   iiwc,  iowat,  iosic, &
+                   ztmst,    ilg,    il1,    il2,  ntile, &
+                   ilev,    lev,   levs,  ntrac,   ipam, &
+                   isavls,saverad,savebeg)
   !
   !     * may 03/2018 - n.mcfarlane.   added code to prevent statcld crashes.
   !     *                              removed unused {esteff,htvocp} statement functions.
@@ -684,8 +684,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
           !           * raschke and weyres, beitr. phys. atmosph., 1991.)
           !
           fracw = merge( 1., &
-                    0.0059 + 0.9941 * exp( - 0.003102 * (t1s - tio(il,l)) ** 2), &
-                    tio(il,l) >= t1s)
+                  0.0059 + 0.9941 * exp( - 0.003102 * (t1s - tio(il,l)) ** 2), &
+                  tio(il,l) >= t1s)
           chi(il,l) = 1. - fracw
         end if
       end if
@@ -844,15 +844,15 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * perform non-local mixing.
     !
     call nlclmx8(xrow,q,th,p,z,zf,dshj,shxkj, &
-                   qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
-                   pressg,crh,itrphs,ztmst,grav,rgas,tvfa,tfrez, &
-                   tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
-                   lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
-                   qint,wrkr,wrkrl,xint,sxflx, &
-                   bcr,pbltx,zer,qtg,hmng, &
-                   qcw,zclf,zcraut,ssh,almxin,almcin,vmodl, &
-                   almix,dhldz,drwdz,work(1,1),work(1,2), &
-                   ipbl,cndrolx,deprolx,xlwrol,xicrol,isavls)
+                 qfs,cqfxrow,hfs,chfxrow,cdm,cvsg,sigma, &
+                 pressg,crh,itrphs,ztmst,grav,rgas,tvfa,tfrez, &
+                 tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                 lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                 qint,wrkr,wrkrl,xint,sxflx, &
+                 bcr,pbltx,zer,qtg,hmng, &
+                 qcw,zclf,zcraut,ssh,almxin,almcin,vmodl, &
+                 almix,dhldz,drwdz,work(1,1),work(1,2), &
+                 ipbl,cndrolx,deprolx,xlwrol,xicrol,isavls)
     !
     !-----------------------------------------------------------------------
     !     * calculate the vertical diffusion coefficients, (rkh,rkm).
@@ -866,7 +866,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       utmp = u(i,ilev) * facmom
       vtmp = v(i,ilev) * facmom
       dvds(i,ilev - 1) = sqrt((utmp - u(i,ilev - 1)) ** 2 + &
-                            (vtmp - v(i,ilev - 1)) ** 2)/(sgj(i,ilev) - sgj(i,ilev - 1))
+                         (vtmp - v(i,ilev - 1)) ** 2)/(sgj(i,ilev) - sgj(i,ilev - 1))
     end do ! loop 110
     !
     !     * evaluate dttds=d(theta)/d(sigma) at interface of thermodynamic
@@ -876,12 +876,12 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       do i = il1,il2
         alwc = xrow(i,l + 1,ilwc) + xrow(i,l + 1,iiwc)
         thetvp = th(i,l) * (1. + tvfa * q(i,l)/(1. - q(i,l)) - (1. + tvfa) * alwc) &
-                  /shxkj(i,l)
+                 /shxkj(i,l)
         alwc = xrow(i,l,ilwc) + xrow(i,l,iiwc)
         thetvm = th(i,l - 1) * (1. + tvfa * q(i,l - 1)/(1. - q(i,l)) - (1. + tvfa) * alwc) &
-                  /shxkj(i,l - 1)
+                 /shxkj(i,l - 1)
         dttds(i,l) = (thetvp - thetvm) &
-                      /(shj(i,l) - shj(i,l - 1))
+                     /(shj(i,l) - shj(i,l - 1))
       end do
     end do ! loop 120
     !
@@ -890,7 +890,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     do l = 1,ilev - 2
       do i = il1,il2
         dvds(i,l) = sqrt((u(i,l + 1) - u(i,l)) ** 2 + &
-                     (v(i,l + 1) - v(i,l)) ** 2)/(sgj(i,l + 1) - sgj(i,l))
+                    (v(i,l + 1) - v(i,l)) ** 2)/(sgj(i,l + 1) - sgj(i,l))
       end do
     end do ! loop 130
     !
@@ -909,11 +909,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     do l = ilev,2, - 1
       do i = il1,il2
         dvds(i,l) = max( dvmins/shbj(i,l - 1), &
-                     (dvds(i,l - 1) * (sgbj(i,  l) - shbj(i,l - 1)) &
-                     + dvds(i,l) * (shbj(i,l - 1) - sgbj(i,l - 1))) &
-                     / dsgj(i,  l) )
+                    (dvds(i,l - 1) * (sgbj(i,  l) - shbj(i,l - 1)) &
+                    + dvds(i,l) * (shbj(i,l - 1) - sgbj(i,l - 1))) &
+                    / dsgj(i,  l) )
         ri  (i,l) = - rgas * shtxkj(i,l) * dttds(i,l) &
-                     /(shbj(i,l - 1) * dvds(i,l) ** 2)
+                    /(shbj(i,l - 1) * dvds(i,l) ** 2)
         if (ri(i,l) < 1.00 .and. ipbl(i) == 1) then
           pblx = real(l - 1)
           pbltx(i) = min(pbltx(i), pblx)
@@ -978,7 +978,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
         almxx(i,l) = xinglh
         almxt(i,l) = max(almxx(i,l),almcx(i,l),10.)
         xinglh = (1. - zclfc(i,l)) * xinglh &
-                     + zclfc(i,l) * almxt(i,l)
+                 + zclfc(i,l) * almxt(i,l)
         xinglm = xinglh
         !
         !           diffusion coefficients.
@@ -1001,9 +1001,9 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
         end if
         if (ri(i,l) < 0.) then
           rkh(i,l) = elh * dvdz(i) * (1. - alfah * gamrh * beem * ri(i,l) / &
-                         (gamrh + alfah * beem * sari))
+                     (gamrh + alfah * beem * sari))
           rkm(i,l) = elm * dvdz(i) * (1. -      gamrm * beem * ri(i,l) / &
-                         (gamrm +      beem * sari))
+                     (gamrm +      beem * sari))
         else
           rkh(i,l) = elh * dvdz(i) * xh/(1. + (1. - epssh) * beem * ri(i,l))
           rkm(i,l) = elm * dvdz(i) * xm/(1. + (1. - epssm) * beem * ri(i,l))
@@ -1048,10 +1048,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     facts = scalf * sqrt(2. * pi)
     do l = 1,ilevm
       wsubx(il1:il2,l) = facts * atune(il1:il2) * rkh(il1:il2,l) &
-                           /(zf(il1:il2,l) - zf(il1:il2,l + 1))
+                         /(zf(il1:il2,l) - zf(il1:il2,l + 1))
     end do
     wsubx(il1:il2,ilev) = facts * atune(il1:il2) * rkh(il1:il2,ilev) &
-                            /zf(il1:il2,ilev)
+                          /zf(il1:il2,ilev)
     wsubx(il1:il2,:) = min(max(0.01,wsubx(il1:il2,:)),.5)
     !
     !     * interpolate rkm to ** bottom ** interface of momentum layers.
@@ -1062,8 +1062,8 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     do l = 1,ilevm
       do i = il1,il2
         rkm(i,l) = (rkm(i,l) * (shtj  (i,l + 1) - sgbj  (i,l)) &
-                       + rkm(i,l + 1) * (sgbj  (i,  l) - shtj  (i,l))) &
-                       / dshj  (i,  l)
+                   + rkm(i,l + 1) * (sgbj  (i,  l) - shtj  (i,l))) &
+                   / dshj  (i,  l)
       end do ! loop 320
     end do ! loop 321
     !
@@ -1108,10 +1108,10 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
 
     todt = ztmst
     call abcvdm6 (a,b,c,cl,cdvlm,grav,il1,il2,ilg,ilev, &
-                    rgas,rkm,sgj,sgbj,shj,tsgb,todt,.true.)
+                  rgas,rkm,sgj,sgbj,shj,tsgb,todt,.true.)
 
     call implvd7 (a,b,c,cl,u,cl,il1,il2,ilg,ilev,todt, &
-                    tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,work,vint)
     !
     !     * combine the tendencies due to momentum diffusion.
     !
@@ -1139,7 +1139,7 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     end do ! loop 500
 
     call implvd7 (a,b,c,cl,v,cl,il1,il2,ilg,ilev,todt, &
-                    tend,dsgj,raus,work,vint)
+                  tend,dsgj,raus,work,vint)
 
     do i = il1,il2
       if (fare(i) > 0.) then
@@ -1198,13 +1198,13 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       if (itrphs(n) /= 0 .or. n == ilwc .or. n == iiwc) then
 
         call abcvdq6 ( &
-                       a,b,c,cl, un ,cdvlt,grav, &
-                       il1,il2,ilg,ilev,ilev + 1,ilev, &
-                       rgas,rkx(1,1,n),shtj,shj,dshj, &
-                       th(1,ilev),tf,todt)
+                      a,b,c,cl, un ,cdvlt,grav, &
+                      il1,il2,ilg,ilev,ilev + 1,ilev, &
+                      rgas,rkx(1,1,n),shtj,shj,dshj, &
+                      th(1,ilev),tf,todt)
 
         call implvd7(a,b,c,cl,xrow(1,2,n),zer,il1,il2,ilg,ilev, &
-                      todt,tend,dshj,raus,work,vint)
+                     todt,tend,dshj,raus,work,vint)
         !
         !        * now apply the tendency computed in implvd7:
         !
@@ -1232,13 +1232,13 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
     !     * vertical diffusion.
     !
     call abcvdq6 ( &
-                    a,b,c,cl,zer ,cdvlh,grav, &
-                    il1,il2,ilg,ilev,ilev + 1,ilev, &
-                    rgas,rkh,shtj,shj,dshj, &
-                    th(1,ilev),tf,todt)
+                  a,b,c,cl,zer ,cdvlh,grav, &
+                  il1,il2,ilg,ilev,ilev + 1,ilev, &
+                  rgas,rkh,shtj,shj,dshj, &
+                  th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,hmn,hmng,il1,il2,ilg,ilev, &
-                   todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,work,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1248,13 +1248,13 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       end do
     end do
     call abcvdq6 ( &
-                    a,b,c,cl,zer ,cdvlh,grav, &
-                    il1,il2,ilg,ilev,ilev + 1,ilev, &
-                    rgas,rkh,shtj,shj,dshj, &
-                    th(1,ilev),tf,todt)
+                  a,b,c,cl,zer ,cdvlh,grav, &
+                  il1,il2,ilg,ilev,ilev + 1,ilev, &
+                  rgas,rkh,shtj,shj,dshj, &
+                  th(1,ilev),tf,todt)
 
     call implvd7(a,b,c,cl,qt,qtg,il1,il2,ilg,ilev, &
-                   todt,tend,dshj,raus,work,vint)
+                 todt,tend,dshj,raus,work,vint)
     !
     !     * now apply the tendency computed in implvd7:
     !
@@ -1300,11 +1300,11 @@ subroutine vrtdf22(tio,    qio,    uio,    vio,    xio, &
       idum = 0
       icall = 2
       call statcld5(qcw,zclf,sigma(1,l),zcraut,work(1,1),ssh, &
-                      cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
-                      p(1,l),z(1,l),rrl(1,l),zer,x, &
-                      almix,dhldz,drwdz,idum, &
-                      grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
-                      l,icall)
+                    cvsg(1,l),qt(1,l),hmn(1,l),chi(1,l),cpm(1,l), &
+                    p(1,l),z(1,l),rrl(1,l),zer,x, &
+                    almix,dhldz,drwdz,idum, &
+                    grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                    l,icall)
       !
       do il = il1,il2
         if (x(il) > 0.) then

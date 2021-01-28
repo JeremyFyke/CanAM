@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
-                          il1,il2,ilg,ilev,lev,levs, &
-                          rgas,rkq,shtj,shj,dshj, &
-                          thl,tf,todt)
+                    il1,il2,ilg,ilev,lev,levs, &
+                    rgas,rkq,shtj,shj,dshj, &
+                    thl,tf,todt)
 
   !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
   !     * mar 14/88 - r.laprise: previous hybrid version for gcm3h.
@@ -67,7 +67,7 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
 
   do i = il1,il2
     ovds   = (grav * shtj(i,m)/rgas) ** 2 &
-                  /(dshj(i,l) * (shj(i,m) - shj(i,l)) )
+             /(dshj(i,l) * (shj(i,m) - shj(i,l)) )
     c(i,l) = ovds * rkq(i,m) * (1./tf(i,m)) ** 2
   end do ! loop 50
 
@@ -78,7 +78,7 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
   do l = msg + 2,ilev
     do i = il1,il2
       ovds   = (grav * shtj(i,l)/rgas) ** 2 &
-                  /( (shj(i,l) - shj(i,l - 1)) * dshj(i,l) )
+               /( (shj(i,l) - shj(i,l - 1)) * dshj(i,l) )
       a(i,l) = ovds * (1./tf(i,l)) ** 2 * rkq(i,l)
     end do
   end do ! loop 100

@@ -18,8 +18,8 @@ function ef3(rk,arg)
   !
 
   implicit none
-  real * 8 rk !< Variable description\f$[units]\f$
-  real * 8 arg !< Variable description\f$[units]\f$
+  real*8 :: rk !< Variable description\f$[units]\f$
+  real*8 :: arg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -34,10 +34,14 @@ function ef3(rk,arg)
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  real * 8 ef3
-  real * 8 x,y,z,rksq
+  real*8 :: ef3
+  real*8 :: x
+  real*8 :: y
+  real*8 :: z
+  real*8 :: rksq
 
-  real * 8 rf3,rd3
+  real*8 :: rf3
+  real*8 :: rd3
   external rf3,rd3
   !====================================================================
   rksq = rk ** 2
@@ -47,7 +51,7 @@ function ef3(rk,arg)
   z = 1.e0
 
   ef3 = sin(arg) * rf3(x,y,z) &
-            - rksq * sin(arg) ** 3 * rd3(x,y,z)/3.e0
+        - rksq * sin(arg) ** 3 * rd3(x,y,z)/3.e0
 
   return
 end

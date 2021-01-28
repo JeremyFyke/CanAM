@@ -4,31 +4,31 @@
 !! @author Routine author name(s)
 !
 subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
-                                            sw_ssa_sa_row, &
-                                            sw_g_sa_row, &
-                                            lw_ext_sa_row, &
-                                            lw_ssa_sa_row, &
-                                            w055_ext_sa_row, &
-                                            w110_ext_sa_row, &
-                                            pressure_sa_row, &
-                                            sw_ext_sa_rol, & ! input
-                                            sw_ssa_sa_rol, &
-                                            sw_g_sa_rol, &
-                                            lw_ext_sa_rol, &
-                                            lw_ssa_sa_rol, &
-                                            w055_ext_sa_rol, &
-                                            w110_ext_sa_rol, &
-                                            pressure_sa_rol, &
-                                            ilg, &
-                                            il1, &
-                                            il2, &
-                                            nlev, &
-                                            nbs, &
-                                            nbl, &
-                                            delt, &
-                                            gmt, &
-                                            iday, &
-                                            mday)
+                                      sw_ssa_sa_row, &
+                                      sw_g_sa_row, &
+                                      lw_ext_sa_row, &
+                                      lw_ssa_sa_row, &
+                                      w055_ext_sa_row, &
+                                      w110_ext_sa_row, &
+                                      pressure_sa_row, &
+                                      sw_ext_sa_rol, & ! input
+                                      sw_ssa_sa_rol, &
+                                      sw_g_sa_rol, &
+                                      lw_ext_sa_rol, &
+                                      lw_ssa_sa_rol, &
+                                      w055_ext_sa_rol, &
+                                      w110_ext_sa_rol, &
+                                      pressure_sa_rol, &
+                                      ilg, &
+                                      il1, &
+                                      il2, &
+                                      nlev, &
+                                      nbs, &
+                                      nbl, &
+                                      delt, &
+                                      gmt, &
+                                      iday, &
+                                      mday)
 
   !
   !     * jan 10/17 - j. cole
@@ -45,19 +45,19 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
   implicit none
 
   ! parameters
-  real, parameter :: sec_per_day = 86400.0, &
-                         day_per_year = 365.0
+  real, parameter :: sec_per_day = 86400.0
+  real, parameter :: day_per_year = 365.0
 
   ! input
 
-  real, intent(in) :: sw_ext_sa_rol(ilg,nlev,nbs) !< Variable description\f$[units]\f$
-  real, intent(in) :: sw_ssa_sa_rol(ilg,nlev,nbs) !< Variable description\f$[units]\f$
-  real, intent(in) :: sw_g_sa_rol(ilg,nlev,nbs) !< Variable description\f$[units]\f$
-  real, intent(in) :: lw_ext_sa_rol(ilg,nlev,nbl) !< Variable description\f$[units]\f$
-  real, intent(in) :: lw_ssa_sa_rol(ilg,nlev,nbl) !< Variable description\f$[units]\f$
-  real, intent(in) :: w055_ext_sa_rol(ilg,nlev) !< Variable description\f$[units]\f$
-  real, intent(in) :: w110_ext_sa_rol(ilg,nlev) !< Variable description\f$[units]\f$
-  real, intent(in) :: pressure_sa_rol(ilg,nlev) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev,nbs) :: sw_ext_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev,nbs) :: sw_ssa_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev,nbs) :: sw_g_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev,nbl) :: lw_ext_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev,nbl) :: lw_ssa_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev) :: w055_ext_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev) :: w110_ext_sa_rol !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev) :: pressure_sa_rol !< Variable description\f$[units]\f$
 
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
   integer, intent(in) :: il1 !< Variable description\f$[units]\f$
@@ -73,14 +73,14 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
 
   ! output
 
-  real, intent(out) :: sw_ext_sa_row(ilg,nlev,nbs) !< Variable description\f$[units]\f$
-  real, intent(out) :: sw_ssa_sa_row(ilg,nlev,nbs) !< Variable description\f$[units]\f$
-  real, intent(out) :: sw_g_sa_row(ilg,nlev,nbs) !< Variable description\f$[units]\f$
-  real, intent(out) :: lw_ext_sa_row(ilg,nlev,nbl) !< Variable description\f$[units]\f$
-  real, intent(out) :: lw_ssa_sa_row(ilg,nlev,nbl) !< Variable description\f$[units]\f$
-  real, intent(out) :: w055_ext_sa_row(ilg,nlev) !< Variable description\f$[units]\f$
-  real, intent(out) :: w110_ext_sa_row(ilg,nlev) !< Variable description\f$[units]\f$
-  real, intent(out) :: pressure_sa_row(ilg,nlev) !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev,nbs) :: sw_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev,nbs) :: sw_ssa_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev,nbs) :: sw_g_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev,nbl) :: lw_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev,nbl) :: lw_ssa_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev) :: w055_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev) :: w110_ext_sa_row !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlev) :: pressure_sa_row !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -185,13 +185,13 @@ subroutine int_time_strat_aerosol_eth(sw_ext_sa_row, & ! output
     do il = il1, il2
 
       w055_ext_sa_row(il,ilev) = w1 * w055_ext_sa_row(il,ilev) &
-                                       + w2 * w055_ext_sa_rol(il,ilev)
+                                 + w2 * w055_ext_sa_rol(il,ilev)
 
       w110_ext_sa_row(il,ilev) = w1 * w110_ext_sa_row(il,ilev) &
-                                       + w2 * w110_ext_sa_rol(il,ilev)
+                                 + w2 * w110_ext_sa_rol(il,ilev)
 
       pressure_sa_row(il,ilev) = w1 * pressure_sa_row(il,ilev) &
-                                       + w2 * pressure_sa_rol(il,ilev)
+                                 + w2 * pressure_sa_rol(il,ilev)
 
     end do ! il
   end do ! ilev

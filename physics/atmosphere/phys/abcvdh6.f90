@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine abcvdh6 (a,b,c,cl, cdvlh,grav,il1,il2,ilg,ilev,lev, &
-                          rgas,rkh,shtj,shtxkj,shj,shxkj,dshj, &
-                          thl,tf,todt)
+                    rgas,rkh,shtj,shtxkj,shj,shxkj,dshj, &
+                    thl,tf,todt)
 
   !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
   !     * mar 14/88 - r.laprise: previous hybrid version for gcm3h.
@@ -58,7 +58,7 @@ subroutine abcvdh6 (a,b,c,cl, cdvlh,grav,il1,il2,ilg,ilev,lev, &
   !-----------------------------------------------------------------------
   do i = il1,il2
     ovds  = shtxkj(i,2) * (grav * shtj(i,2)/rgas) ** 2 &
-                 /(dshj(i,1) * (shj(i,2) - shj(i,1)) )
+            /(dshj(i,1) * (shj(i,2) - shj(i,1)) )
     c(i,1) = ovds * rkh(i,2) * (1./tf(i,2)) ** 2
   end do ! loop 50
 
@@ -70,7 +70,7 @@ subroutine abcvdh6 (a,b,c,cl, cdvlh,grav,il1,il2,ilg,ilev,lev, &
   do l = 2,ilev
     do i = il1,il2
       ovds   = (grav * shtj(i,l)/rgas) ** 2 &
-                  /( (shj(i,l) - shj(i,l - 1)) * dshj(i,l) )
+               /( (shj(i,l) - shj(i,l - 1)) * dshj(i,l) )
       a(i,l) = ovds * (1./tf(i,l)) ** 2 * rkh(i,l)
     end do
   end do ! loop 100
@@ -85,7 +85,7 @@ subroutine abcvdh6 (a,b,c,cl, cdvlh,grav,il1,il2,ilg,ilev,lev, &
   do l = 2,ilev - 1
     do i = il1,il2
       b(i,l) = - ( c(i,l) * shtxkj(i,l + 1) &
-                  + a(i,l) * shtxkj(i,  l)) / shxkj(i,  l)
+               + a(i,l) * shtxkj(i,  l)) / shxkj(i,  l)
       a(i,l) =   a(i,l) * shtxkj(i,  l)  / shxkj(i,l - 1)
       c(i,l) =   c(i,l) * shtxkj(i,l + 1)  / shxkj(i,l + 1)
     end do

@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
-                                cldice,liq_nc, &
-                                clw_sub, cic_sub, rel_sub, & ! input
-                                rei_sub, cdd, &
-                                cldwatmin,ilg,il1,il2,ilev,nxloc)
+                          cldice,liq_nc, &
+                          clw_sub, cic_sub, rel_sub, & ! input
+                          rei_sub, cdd, &
+                          cldwatmin,ilg,il1,il2,ilev,nxloc)
 
   ! june 02, 2013 - jason cole.
   ! this subroutine computes the 3d effective radius for liquid and ice as
@@ -101,7 +101,7 @@ subroutine cloud_props_3d(reliq,reice,cldliq, & ! output
             liq_nc(il,l) = liq_nc(il,l) + cdd(il,l)
             cldliq(il,l) = cldliq(il,l) + 1.0
           else if ((clw_sub(il,l,icol) <= 0.0) .or. &
-                                                  (cic_sub(il,l,icol) > clw_sub(il,l,icol))) then ! ice
+                                          (cic_sub(il,l,icol) > clw_sub(il,l,icol))) then ! ice
             reice(il,l)  = reice(il,l) + rei_sub(il,l,icol)
             cldice(il,l) = cldice(il,l) + 1.0
           end if

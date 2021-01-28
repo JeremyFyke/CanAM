@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
-                                maxng, ivers, iradforce, max_sam)
+                          maxng, ivers, iradforce, max_sam)
   !
   ! apr 30/2012  - j.cole. new version for gcm16:
   !                        add extra check, which requires passing
@@ -45,8 +45,8 @@ subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
   integer, intent(in) :: iradforce !< Variable description\f$[units]\f$
   integer, intent(in) :: max_sam !< Variable description\f$[units]\f$
 
-  integer, intent(out) :: nsample_sw(nbs,maxng,2) !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
-  integer, intent(out) :: nsample_lw(nbl,maxng,2) !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
+  integer, intent(out) , dimension(nbs,maxng,2) :: nsample_sw !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
+  integer, intent(out) , dimension(nbl,maxng,2) :: nsample_lw !< NSAMPLE_*(:,:,1) is for GH=.FALSE. and NSAMPLE_*(:,:,2) is for GH = .TRUE.\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -106,7 +106,7 @@ subroutine initspecsampl2(nsample_sw,nsample_lw,nbs,nbl, &
     nsample_lw(8,4,1) = 2
     nsample_lw(9,1,1) = 2
 
-  else if (ivers .eq. 3) then
+  else if (ivers == 3) then
 
     ! set the spectral samples so that a total of ~700 calculations
     ! are made in the shortwave that minimize error for land and atm.

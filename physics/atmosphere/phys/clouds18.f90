@@ -4,11 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine clouds18(ccld, cld, rh, clw, cic, &
-                          wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
-                          shj,  dz,   qlwc, qiwc, t, h, &
-                          zclf, zcdn, sclf, scdn, slwc, &
-                          psfc, tcv, bcyload, &
-                          il1, il2, ilg, lay, lev, ipam)
+                    wcdw, wcdi, radeqvw, radeqvi, cldcdd, eta, &
+                    shj,  dz,   qlwc, qiwc, t, h, &
+                    zclf, zcdn, sclf, scdn, slwc, &
+                    psfc, tcv, bcyload, &
+                    il1, il2, ilg, lay, lev, ipam)
   !
   !     * apr 26/2018 - j.cole removed calculation of clwt, cict, cldt
   !     * jun 25/2013 - k.vonsalzen/new version for gcm17:
@@ -246,7 +246,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
         pcdnc = (zclf(k,j) * zcdn(k,j))/max(ccld(k,j),cldmin)
       else
         pcdnc = (zclf(k,j) * zcdn(k,j) + sclf(k,j) * scdn(k,j)) &
-                    /max(ccld(k,j),cldmin)
+                /max(ccld(k,j),cldmin)
       end if
       cdd = max(min(zcdnmax,pcdnc * 1.e-6),zcdnmin)
       cldcdd(k,j) = cdd
@@ -274,7 +274,7 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
       !
       if (wcdw(k,j) > 1.e-05) then
         eta(k,j) =  1000. * actfrc * rho(k,j) * ccld(k,j) * &
-                       bcyload(k,j) / (0.9 * wcdw(k,j))
+                   bcyload(k,j) / (0.9 * wcdw(k,j))
       else
         eta(k,j) =  0.0
       end if

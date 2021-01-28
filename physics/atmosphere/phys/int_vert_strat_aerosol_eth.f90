@@ -4,37 +4,37 @@
 !! @author Routine author name(s)
 !
 subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
-                                            sw_ssa_sa_gcm, &
-                                            sw_g_sa_gcm, &
-                                            lw_abs_sa_gcm, &
-                                            w055_vtau_sa_gcm, &
-                                            w110_vtau_sa_gcm, &
-                                            w055_ext_sa_gcm, &
-                                            w110_ext_sa_gcm, &
-                                            sw_ext_sa_in, & ! input
-                                            sw_ssa_sa_in, &
-                                            sw_g_sa_in, &
-                                            lw_ext_sa_in, &
-                                            lw_ssa_sa_in, &
-                                            w055_ext_sa_in, &
-                                            w110_ext_sa_in, &
-                                            pres_sa_in, &
-                                            shtj, &
-                                            shj, &
-                                            dz, &
-                                            trop_pres, &
-                                            pres_sfc, &
-                                            ilgz, &
-                                            il1z, &
-                                            il2z, &
-                                            ilg, &
-                                            il1, &
-                                            il2, &
-                                            nlev_gcm, &
-                                            nlay_gcm, &
-                                            nlev_sa, &
-                                            nbs, &
-                                            nbl)
+                                      sw_ssa_sa_gcm, &
+                                      sw_g_sa_gcm, &
+                                      lw_abs_sa_gcm, &
+                                      w055_vtau_sa_gcm, &
+                                      w110_vtau_sa_gcm, &
+                                      w055_ext_sa_gcm, &
+                                      w110_ext_sa_gcm, &
+                                      sw_ext_sa_in, & ! input
+                                      sw_ssa_sa_in, &
+                                      sw_g_sa_in, &
+                                      lw_ext_sa_in, &
+                                      lw_ssa_sa_in, &
+                                      w055_ext_sa_in, &
+                                      w110_ext_sa_in, &
+                                      pres_sa_in, &
+                                      shtj, &
+                                      shj, &
+                                      dz, &
+                                      trop_pres, &
+                                      pres_sfc, &
+                                      ilgz, &
+                                      il1z, &
+                                      il2z, &
+                                      ilg, &
+                                      il1, &
+                                      il2, &
+                                      nlev_gcm, &
+                                      nlay_gcm, &
+                                      nlev_sa, &
+                                      nbs, &
+                                      nbl)
 
 
   !
@@ -61,9 +61,9 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
 
   ! parameters
 
-  real, parameter :: r_zero = 0.0, &
-                         r_one  = 1.0, &
-                         m2km   = 0.001
+  real, parameter :: r_zero = 0.0
+  real, parameter :: r_one  = 1.0
+  real, parameter :: m2km   = 0.001
 
   ! input
 
@@ -79,29 +79,29 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   integer, intent(in) :: nbs !< Variable description\f$[units]\f$
   integer, intent(in) :: nbl !< Variable description\f$[units]\f$
 
-  real, intent(in) :: sw_ext_sa_in(ilgz,nlev_sa,nbs) !< (1/km)\f$[units]\f$
-  real, intent(in) :: sw_ssa_sa_in(ilgz,nlev_sa,nbs) !< (unitless)\f$[units]\f$
-  real, intent(in) :: sw_g_sa_in(ilgz,nlev_sa,nbs) !< (unitless)\f$[units]\f$
-  real, intent(in) :: lw_ext_sa_in(ilgz,nlev_sa,nbl) !< (1/km)\f$[units]\f$
-  real, intent(in) :: lw_ssa_sa_in(ilgz,nlev_sa,nbl) !< (unitless)\f$[units]\f$
-  real, intent(in) :: w055_ext_sa_in(ilgz,nlev_sa) !< (1/km)\f$[units]\f$
-  real, intent(in) :: w110_ext_sa_in(ilgz,nlev_sa) !< (1/km)\f$[units]\f$
-  real, intent(in) :: pres_sa_in(ilgz,nlev_sa) !< (Pa)\f$[units]\f$
-  real, intent(in) :: trop_pres(ilg) !< (hPa)\f$[units]\f$
-  real, intent(in) :: shtj(ilg,nlev_gcm) !< (unitless)\f$[units]\f$
-  real, intent(in) :: shj(ilg,nlay_gcm) !< (unitless)\f$[units]\f$
-  real, intent(in) :: pres_sfc(ilg) !< (hPa)\f$[units]\f$
-  real, intent(in) :: dz(ilg,nlay_gcm) !< (meters)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa,nbs) :: sw_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa,nbs) :: sw_ssa_sa_in !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa,nbs) :: sw_g_sa_in !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa,nbl) :: lw_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa,nbl) :: lw_ssa_sa_in !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa) :: w055_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa) :: w110_ext_sa_in !< (1/km)\f$[units]\f$
+  real, intent(in) , dimension(ilgz,nlev_sa) :: pres_sa_in !< (Pa)\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: trop_pres !< (hPa)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlev_gcm) :: shtj !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlay_gcm) :: shj !< (unitless)\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: pres_sfc !< (hPa)\f$[units]\f$
+  real, intent(in) , dimension(ilg,nlay_gcm) :: dz !< (meters)\f$[units]\f$
 
   ! output
-  real, intent(out) :: sw_ext_sa_gcm(ilg,nlay_gcm,nbs) !< (1/km)\f$[units]\f$
-  real, intent(out) :: sw_ssa_sa_gcm(ilg,nlay_gcm,nbs) !< (unitless)\f$[units]\f$
-  real, intent(out) :: sw_g_sa_gcm(ilg,nlay_gcm,nbs) !< (unitless)\f$[units]\f$
-  real, intent(out) :: lw_abs_sa_gcm(ilg,nlay_gcm,nbl) !< (1/km)\f$[units]\f$
-  real, intent(out) :: w055_vtau_sa_gcm(ilg) !< (unitless)\f$[units]\f$
-  real, intent(out) :: w110_vtau_sa_gcm(ilg) !< (unitless)\f$[units]\f$
-  real, intent(out) :: w055_ext_sa_gcm(ilg,nlay_gcm) !< (unitless)\f$[units]\f$
-  real, intent(out) :: w110_ext_sa_gcm(ilg,nlay_gcm) !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlay_gcm,nbs) :: sw_ext_sa_gcm !< (1/km)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlay_gcm,nbs) :: sw_ssa_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlay_gcm,nbs) :: sw_g_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlay_gcm,nbl) :: lw_abs_sa_gcm !< (1/km)\f$[units]\f$
+  real, intent(out) , dimension(ilg) :: w055_vtau_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg) :: w110_vtau_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlay_gcm) :: w055_ext_sa_gcm !< (unitless)\f$[units]\f$
+  real, intent(out) , dimension(ilg,nlay_gcm) :: w110_ext_sa_gcm !< (unitless)\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -134,15 +134,15 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
   real :: w110_ext
   real :: dz_loc
 
-  integer :: lay_ind_trop (ilg), &
-                 lp(2)
+  integer, dimension(ilg) :: lay_ind_trop
+  integer, dimension(2) :: lp
 
-  real :: pres_lay (ilg,nlay_gcm), &
-              w(2), &
-              sw_ext(nbs), &
-              sw_ssa(nbs), &
-              sw_g(nbs), &
-              lw_abs(nbl)
+  real, dimension(ilg,nlay_gcm) :: pres_lay
+  real, dimension(2) :: w
+  real, dimension(nbs) :: sw_ext
+  real, dimension(nbs) :: sw_ssa
+  real, dimension(nbs) :: sw_g
+  real, dimension(nbl) :: lw_abs
 
   nlev_sa_m1 = nlev_sa - 1
 
@@ -220,27 +220,27 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
 
             do ip = 1, 2
               sw_ext(:) = sw_ext(:) &
-                                    + sw_ext_sa_in(ilz,lp(ip),:) * w(ip)
+                          + sw_ext_sa_in(ilz,lp(ip),:) * w(ip)
 
               sw_ssa(:) = sw_ssa(:) &
-                                    + sw_ssa_sa_in(ilz,lp(ip),:) &
-                                    * sw_ext_sa_in(ilz,lp(ip),:) * w(ip)
+                          + sw_ssa_sa_in(ilz,lp(ip),:) &
+                          * sw_ext_sa_in(ilz,lp(ip),:) * w(ip)
 
               sw_g(:)   = sw_g(:) &
-                                    + sw_ssa_sa_in(ilz,lp(ip),:) &
-                                    * sw_ext_sa_in(ilz,lp(ip),:) &
-                                    * sw_g_sa_in(ilz,lp(ip),:) * w(ip)
+                          + sw_ssa_sa_in(ilz,lp(ip),:) &
+                          * sw_ext_sa_in(ilz,lp(ip),:) &
+                          * sw_g_sa_in(ilz,lp(ip),:) * w(ip)
 
               lw_abs(:) = lw_abs(:) &
-                                    + lw_ext_sa_in(ilz,lp(ip),:) &
-                                    * (r_one - lw_ssa_sa_in(ilz,lp(ip),:)) &
-                                    * w(ip)
+                          + lw_ext_sa_in(ilz,lp(ip),:) &
+                          * (r_one - lw_ssa_sa_in(ilz,lp(ip),:)) &
+                          * w(ip)
 
               w055_ext  = w055_ext &
-                                    + w055_ext_sa_in(ilz,lp(ip)) * w(ip)
+                          + w055_ext_sa_in(ilz,lp(ip)) * w(ip)
 
               w110_ext  = w110_ext &
-                                    + w110_ext_sa_in(ilz,lp(ip)) * w(ip)
+                          + w110_ext_sa_in(ilz,lp(ip)) * w(ip)
 
             end do ! ip
           end if ! pres_sa_in
@@ -281,10 +281,10 @@ subroutine int_vert_strat_aerosol_eth(sw_ext_sa_gcm, & ! output
         dz_loc = dz(il,ilay_gcm) * m2km ! layer thickness in km
 
         w055_vtau_sa_gcm(il) = w055_vtau_sa_gcm(il) &
-                                      + (w055_ext/sum_wgt) * dz_loc
+                               + (w055_ext/sum_wgt) * dz_loc
 
         w110_vtau_sa_gcm(il) = w110_vtau_sa_gcm(il) &
-                                      + (w110_ext/sum_wgt) * dz_loc
+                               + (w110_ext/sum_wgt) * dz_loc
 
       end if ! trop
     end do ! il

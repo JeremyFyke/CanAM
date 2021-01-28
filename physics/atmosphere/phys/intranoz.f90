@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine intranoz(ozrow,ozrol, &
-                          ilg,il1,il2,levoz,delt,gmt,iday,mday)
+                    ilg,il1,il2,levoz,delt,gmt,iday,mday)
   !
   !     * mike lazare - jul 31,2009. new routine to do interpolation
   !     *                            of transient ozone.
@@ -54,7 +54,7 @@ subroutine intranoz(ozrow,ozrol, &
   do l = 1,levoz
     do i = il1,il2
       ozrow(i,l) = ((secsm - delt) * ozrow(i,l) + delt * ozrol(i,l)) &
-                     /secsm
+                   /secsm
     end do
   end do ! loop 20
   !

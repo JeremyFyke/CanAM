@@ -4,11 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
-                                zf, avg_cf, avg_qlw, avg_qiw, &
-                                rlc_cf, rlc_cw, sigma_qcw, &
-                                ilg, il1, il2, lay, nx_loc, &
-                                alpha, rcorr, iseedrow, &
-                                i_loc, l_cld, ipph, ioverlap)
+                          zf, avg_cf, avg_qlw, avg_qiw, &
+                          rlc_cf, rlc_cw, sigma_qcw, &
+                          ilg, il1, il2, lay, nx_loc, &
+                          alpha, rcorr, iseedrow, &
+                          i_loc, l_cld, ipph, ioverlap)
 
   !      * apr 30/2012 - jason cole.   new version for gcm16:
   !      *                             - remove {x,x1,x2,y,y1,y2} in
@@ -47,20 +47,20 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
 
   real, parameter :: cut = 0.001
 
-  integer, parameter :: n1 = 1000, &
-                            n2 = 140
+  integer, parameter :: n1 = 1000
+  integer, parameter :: n2 = 140
 
   !
   ! input data
   !
 
-  real, intent(in) :: zf(ilg,lay) !< Full-level (layer midpoint) altitude (km)\f$[units]\f$
-  real, intent(in) :: avg_cf(ilg,lay) !< Cloud amount for each layer\f$[units]\f$
-  real, intent(in) :: avg_qlw(ilg,lay) !< Cloud mean liquid water mixing ratio (g/m^3)\f$[units]\f$
-  real, intent(in) :: avg_qiw(ilg,lay) !< Cloud mean ice mixing ratio          (g/m^3)\f$[units]\f$
-  real, intent(in) :: sigma_qcw(ilg,lay) !< Normalized cloud condensate std. dev.\f$[units]\f$
-  real, intent(in) :: rlc_cf(ilg,lay) !< Cloud fraction decorrelation length\f$[units]\f$
-  real, intent(in) :: rlc_cw(ilg,lay) !< Cloud condensate decorrelation length\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: zf !< Full-level (layer midpoint) altitude (km)\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: avg_cf !< Cloud amount for each layer\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: avg_qlw !< Cloud mean liquid water mixing ratio (g/m^3)\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: avg_qiw !< Cloud mean ice mixing ratio          (g/m^3)\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: sigma_qcw !< Normalized cloud condensate std. dev.\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: rlc_cf !< Cloud fraction decorrelation length\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: rlc_cw !< Cloud condensate decorrelation length\f$[units]\f$
 
   integer, intent(in) :: ilg !< Counters and array sizes\f$[units]\f$
   integer, intent(in) :: il1 !< Variable description\f$[units]\f$
@@ -75,10 +75,10 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   ! output data
   !
 
-  real,intent(out) :: cic_sub(ilg,lay,nx_loc) !< Column ice water mixing ratio profile    (g/m^3)\f$[units]\f$
-  real,intent(out) :: clw_sub(ilg,lay,nx_loc) !< Column liquid water mixing ratio profile (g/m^3)\f$[units]\f$
+  real,intent(out) , dimension(ilg,lay,nx_loc) :: cic_sub !< Column ice water mixing ratio profile    (g/m^3)\f$[units]\f$
+  real,intent(out) , dimension(ilg,lay,nx_loc) :: clw_sub !< Column liquid water mixing ratio profile (g/m^3)\f$[units]\f$
 
-  integer, intent(out) :: ncldy(ilg) !< Number of cloudy subcolumns\f$[units]\f$
+  integer, intent(out) , dimension(ilg) :: ncldy !< Number of cloudy subcolumns\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -97,21 +97,21 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   ! work arrays
   !
 
-  real(8) :: x (ilg), &
-                 y(ilg), &
-                 x1(ilg), &
-                 y1(ilg), &
-                 x2(ilg), &
-                 y2(ilg)
+  real(8), dimension(ilg) :: x
+  real(8), dimension(ilg) :: y
+  real(8), dimension(ilg) :: x1
+  real(8), dimension(ilg) :: y1
+  real(8), dimension(ilg) :: x2
+  real(8), dimension(ilg) :: y2
 
-  real :: alpha (ilg,lay), & ! fraction of maximum/random cloud overlap
-              rcorr(ilg,lay)          ! fraction of maximum/random cloud condensate overlap
+  real, dimension(ilg,lay) :: alpha ! fraction of maximum/random cloud overlap
+  real, dimension(ilg,lay) :: rcorr ! fraction of maximum/random cloud condensate overlap
 
-  integer(4) :: iseedrow (ilg,4) ! seed for kissvec rng
+  integer(4) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
 
-  integer :: i_loc (ilg) ! place the new subcolumns into the arrays starting from the front
+  integer, dimension(ilg) :: i_loc ! place the new subcolumns into the arrays starting from the front
 
-  logical :: l_cld (ilg)
+  logical, dimension(ilg) :: l_cld
 
   !
   ! local data (scalars)
@@ -136,7 +136,7 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   !
   ! common data
   !
-  real :: xcw (n1,n2)
+  real, dimension(n1,n2) :: xcw
 
   common /xcwdata/ xcw
 
@@ -186,13 +186,13 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
       do il = il1, il2
         if (rlc_cf(il,k) > 0.0) then
           alpha(il,k) = exp( - (zf(il,k) - zf(il,k + 1)) &
-                              / rlc_cf(il,k))
+                        / rlc_cf(il,k))
         else
           alpha(il,k) = 0.0
         end if
         if (rlc_cw(il,k) > 0.0) then
           rcorr(il,k) = exp( - (zf(il,k) - zf(il,k + 1)) &
-                              / rlc_cw(il,k))
+                        / rlc_cw(il,k))
         else
           rcorr(il,k) = 0.0
         end if
@@ -217,20 +217,20 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
 
         if (k == k_top) then
           call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                             iseedrow(1,3),iseedrow(1,4), &
-                             x,il1,il2,ilg)
+                       iseedrow(1,3),iseedrow(1,4), &
+                       x,il1,il2,ilg)
           call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                             iseedrow(1,3),iseedrow(1,4), &
-                             y,il1,il2,ilg)
+                       iseedrow(1,3),iseedrow(1,4), &
+                       y,il1,il2,ilg)
 
         end if
 
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          x1,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     x1,il1,il2,ilg)
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          y1,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     y1,il1,il2,ilg)
 
         do il = il1, il2
 
@@ -262,9 +262,9 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
               rind2 = rind2 - ind2
 
               zcw = (1.0 - rind1) * (1.0 - rind2) * xcw(ind1,ind2) &
-                         + (1.0 - rind1) * rind2       * xcw(ind1,ind2 + 1) &
-                         + rind1 * (1.0 - rind2)       * xcw(ind1 + 1,ind2) &
-                         + rind1 * rind2             * xcw(ind1 + 1,ind2 + 1)
+                    + (1.0 - rind1) * rind2       * xcw(ind1,ind2 + 1) &
+                    + rind1 * (1.0 - rind2)       * xcw(ind1 + 1,ind2) &
+                    + rind1 * rind2             * xcw(ind1 + 1,ind2 + 1)
             end if
 
             ! a horizontally constant iwc/lwc ratio is assumed for each layer so far
@@ -293,19 +293,19 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
 
         if (k == k_top) then
           call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                             iseedrow(1,3),iseedrow(1,4), &
-                             x,il1,il2,ilg)
+                       iseedrow(1,3),iseedrow(1,4), &
+                       x,il1,il2,ilg)
           call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                             iseedrow(1,3),iseedrow(1,4), &
-                             y,il1,il2,ilg)
+                       iseedrow(1,3),iseedrow(1,4), &
+                       y,il1,il2,ilg)
         end if
 
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          x1,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     x1,il1,il2,ilg)
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          y1,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     y1,il1,il2,ilg)
 
         do il = il1, il2
           if (x(il) < 1.0 - avg_cf(il,k - 1)) then ! it is clear above
@@ -337,9 +337,9 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
               rind2 = rind2 - ind2
 
               zcw = (1.0 - rind1) * (1.0 - rind2) * xcw(ind1,ind2) &
-                         + (1.0 - rind1) * rind2       * xcw(ind1,ind2 + 1) &
-                         + rind1 * (1.0 - rind2)       * xcw(ind1 + 1,ind2) &
-                         + rind1 * rind2             * xcw(ind1 + 1,ind2 + 1)
+                    + (1.0 - rind1) * rind2       * xcw(ind1,ind2 + 1) &
+                    + rind1 * (1.0 - rind2)       * xcw(ind1 + 1,ind2) &
+                    + rind1 * rind2             * xcw(ind1 + 1,ind2 + 1)
             end if
 
             ! a horizontally constant iwc/lwc ratio is assumed for each layer so far
@@ -368,26 +368,26 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
 
         if (k == k_top) then
           call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                             iseedrow(1,3),iseedrow(1,4), &
-                             x,il1,il2,ilg)
+                       iseedrow(1,3),iseedrow(1,4), &
+                       x,il1,il2,ilg)
           call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                             iseedrow(1,3),iseedrow(1,4), &
-                             y,il1,il2,ilg)
+                       iseedrow(1,3),iseedrow(1,4), &
+                       y,il1,il2,ilg)
         end if
 
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          x1,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     x1,il1,il2,ilg)
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          y1,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     y1,il1,il2,ilg)
 
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          x2,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     x2,il1,il2,ilg)
         call kissvec(iseedrow(1,1),iseedrow(1,2), &
-                          iseedrow(1,3),iseedrow(1,4), &
-                          y2,il1,il2,ilg)
+                     iseedrow(1,3),iseedrow(1,4), &
+                     y2,il1,il2,ilg)
 
         do il = il1, il2
 
@@ -418,9 +418,9 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
               rind2 = rind2 - ind2
 
               zcw = (1.0 - rind1) * (1.0 - rind2) * xcw(ind1,ind2) &
-                          + (1.0 - rind1) * rind2       * xcw(ind1,ind2 + 1) &
-                          + rind1 * (1.0 - rind2)       * xcw(ind1 + 1,ind2) &
-                          + rind1 * rind2             * xcw(ind1 + 1,ind2 + 1)
+                    + (1.0 - rind1) * rind2       * xcw(ind1,ind2 + 1) &
+                    + rind1 * (1.0 - rind2)       * xcw(ind1 + 1,ind2) &
+                    + rind1 * rind2             * xcw(ind1 + 1,ind2 + 1)
             end if
 
             ! a horizontally constant iwc/lwc ratio is assumed for each layer so far

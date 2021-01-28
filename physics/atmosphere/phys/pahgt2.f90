@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
-                        grav,ilg,ilev,lev,il1,il2,ilevp1)
+                  grav,ilg,ilev,lev,il1,il2,ilevp1)
   !
   !     * may 24/2017 - m.lazare.        for conversion to new xc40:
   !     *                                - replace ibm intrinsics by generic
@@ -56,7 +56,7 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  integer * 4 len
+  integer*4 :: len
   integer :: machine
   integer :: intsize
   !
@@ -87,7 +87,7 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   end do
   do l = ilevm,1, - 1
     zf(il1:il2,l) = zf(il1:il2,l + 1) + rog * throw(il1:il2,l + 2) &
-                        * term2(1:ilt,l)
+                    * term2(1:ilt,l)
   end do
   do l = 1,ilevm
     term1(1:ilt,l) = ph(il1:il2,l + 1)/ph(il1:il2,l)
@@ -99,10 +99,10 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   end do
   l = ilev
   zh(il1:il2,l) = rog * tfrow(il1:il2,l + 1) &
-                      * log(pressg(il1:il2)/ph(il1:il2,ilev))
+                  * log(pressg(il1:il2)/ph(il1:il2,ilev))
   do l = ilevm,1, - 1
     zh(il1:il2,l) = zh(il1:il2,l + 1) + rog * tfrow(il1:il2,l + 1) &
-                        * term2(1:ilt,l)
+                    * term2(1:ilt,l)
   end do
   deallocate (term1)
   deallocate (term2)

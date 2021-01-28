@@ -22,10 +22,18 @@ function rf3(x,y,z)
   !     (c) copr. 1986-92 numerical recipes software #=! e=#,)]ubcj
   !
   implicit none
-  real * 8 rf3,errtol,tiny,big,third,c1,c2,c3,c4
-  real * 8 x  !< Variable description\f$[units]\f$
-  real * 8 y  !< Variable description\f$[units]\f$
-  real * 8 z  !< Variable description\f$[units]\f$
+  real*8 :: rf3
+  real*8 :: errtol
+  real*8 :: tiny
+  real*8 :: big
+  real*8 :: third
+  real*8 :: c1
+  real*8 :: c2
+  real*8 :: c3
+  real*8 :: c4
+  real*8 :: x !< Variable description\f$[units]\f$
+  real*8 :: y !< Variable description\f$[units]\f$
+  real*8 :: z !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -41,10 +49,21 @@ function rf3(x,y,z)
   !==================================================================
 
   parameter (errtol = 0.08e0,tiny = 1.5d-76,big = 3.d74,third = 1.e0/3.e0, &
-                          c1 = 1.e0/24.e0,c2 = 0.1e0,c3 = 3.e0/44.e0,c4 = 1.e0/14.e0)
+                      c1 = 1.e0/24.e0,c2 = 0.1e0,c3 = 3.e0/44.e0,c4 = 1.e0/14.e0)
 
-  real * 8 alamb,ave,delx,dely,delz,e2,e3,sqrtx,sqrty,sqrtz, &
-        xt,yt,zt
+  real*8 :: alamb
+  real*8 :: ave
+  real*8 :: delx
+  real*8 :: dely
+  real*8 :: delz
+  real*8 :: e2
+  real*8 :: e3
+  real*8 :: sqrtx
+  real*8 :: sqrty
+  real*8 :: sqrtz
+  real*8 :: xt
+  real*8 :: yt
+  real*8 :: zt
   !======================================================================
   if (min(x,y,z) < 0.e0 .or. min(x + y,x + z,y + z) < tiny &
       .or. max(x,y,z) > big) then

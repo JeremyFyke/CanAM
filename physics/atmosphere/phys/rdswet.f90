@@ -17,7 +17,8 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   integer :: il2 !< Variable description\f$[units]\f$
   integer :: i
   real :: reff0 !< Variable description\f$[units]\f$
-  real, parameter :: pi = 3.1415927,c1 = 4.22e-13
+  real, parameter :: pi = 3.1415927
+  real, parameter :: c1 = 4.22e-13
 
   !     * input arrays.
   real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
@@ -51,7 +52,7 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
       reff(i) = reff(i) * 1.e+6
       fliq(i) = wsnow(i)/(snow(i) + wsnow(i))
       reff(i) = ((0.75e+18 * c1/pi) * (fliq(i) ** 3) * delt &
-                      + reff(i) ** 3) ** (1./3.)
+                + reff(i) ** 3) ** (1./3.)
       reff(i) = reff(i) * 1.e-6
     end if
   end do ! loop 100

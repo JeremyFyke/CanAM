@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine intgtio2(gtrow,  gtrol, gcrow, &
-                          il1,il2,ilg,delt,gmt,iday,mday,imask)
+                    il1,il2,ilg,delt,gmt,iday,mday,imask)
   !
   !     * apr 29/03 - m.lazare. 1,lon -> il1,il2.
   !     * oct 16/97 - m.lazare. previous version intgtio.

@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine ozint3(ozrow,ozrol,ilg,il1,il2,levoz,delt, &
-                        gmt,iday,lday)
+                  gmt,iday,lday)
   !
   !     * may 06/05 - m.lazare. new version for gcm15e onward:
   !     *                       - interpolates in terms of seconds

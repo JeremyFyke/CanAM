@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
-                        delt,zsnmin,zsnmax,ilg,il1,il2,gcmin,gcmax)
+                  delt,zsnmin,zsnmax,ilg,il1,il2,gcmin,gcmax)
 
   !     * feb 10/2015 - j.cole.   new version for gcm18:
   !                               - truncate bc concentrations to
@@ -62,7 +62,9 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   real  :: gcmax
   real  :: zsn
   !
-  real, parameter :: k = 1.e-1, eps1 = 1.e-5, delm = 1.
+  real, parameter :: k = 1.e-1
+  real, parameter :: eps1 = 1.e-5
+  real, parameter :: delm = 1.
   !--------------------------------------------------------------------
   do i = il1,il2
     if (gcrow(i) > gcmin .and. gcrow(i) < gcmax) then

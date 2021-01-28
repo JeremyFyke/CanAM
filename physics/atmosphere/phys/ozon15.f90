@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
-                        levoz, lev, il1, il2, ilg, ioztyp)
+                  levoz, lev, il1, il2, ilg, ioztyp)
   !
   !     * this routine interpolates the input ozone volume mixing ratio
   !     * for the current latitude (ozzxj corresponding to pref grid) to
@@ -48,8 +48,8 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   !
   !     * output array...
 
-  real, intent(out) :: oz(ilg,lev) !< Variable description\f$[units]\f$
-  real, intent(out) :: o3top(ilg) !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lev) :: oz !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg) :: o3top !< Variable description\f$[units]\f$
   !     * input
 
   integer, intent(in) :: levoz !< Variable description\f$[units]\f$
@@ -58,9 +58,9 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
   integer, intent(in) :: il2 !< Variable description\f$[units]\f$
   integer, intent(in) :: ilg !< Variable description\f$[units]\f$
   integer, intent(in) :: ioztyp !< Variable description\f$[units]\f$
-  real, intent(in) :: ozzxj(ilg,levoz) !< Variable description\f$[units]\f$
-  real, intent(in) :: pressg(ilg) !< Variable description\f$[units]\f$
-  real, intent(in) :: shtj(ilg,lev) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,levoz) :: ozzxj !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
   real, intent(in) :: shj(ilg,lev - 1) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -290,7 +290,7 @@ subroutine ozon15(oz, o3top, ozzxj, pressg, shtj, shj, &
               o3moon =  ozzxj(i,k) * pref(k)
             else
               o3moon =  o3moon + 0.5 * (ozzxj(i,k - 1) + &
-                           ozzxj(i,k)) * (pref(k) - pref(k - 1))
+                       ozzxj(i,k)) * (pref(k) - pref(k - 1))
             end if
             dp       =  pref(k)
           end if

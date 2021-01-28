@@ -4,18 +4,18 @@
 !! @author Routine author name(s)
 !
 subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
-                        zrfl,zsfl,pressg,so4crow,qlwc, &
-                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc, &
-                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc, &
-                        clrfs,zfsubl,qcwvar, &
-                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs, &
-                        ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp, &
-                        rmixrol, smixrol, rrefrol, srefrol, &
-                        aggrol,autrol,cndrol,deprol, &
-                        evprol,frhrol,frkrol,frsrol, &
-                        mltirol,mltsrol,raclrol,rainrol, &
-                        sacirol,saclrol,snowrol,subrol,sedirol, &
-                        qtnc,hmnnc)
+                  zrfl,zsfl,pressg,so4crow,qlwc, &
+                  qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc, &
+                  clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc, &
+                  clrfs,zfsubl,qcwvar, &
+                  almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs, &
+                  ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp, &
+                  rmixrol, smixrol, rrefrol, srefrol, &
+                  aggrol,autrol,cndrol,deprol, &
+                  evprol,frhrol,frkrol,frsrol, &
+                  mltirol,mltsrol,raclrol,rainrol, &
+                  sacirol,saclrol,snowrol,subrol,sedirol, &
+                  qtnc,hmnnc)
   !
   !     * feb 25/2015 - m.lazare/      new version for gcm18:
   !     *               k.vonsalzen:   - comment-out lower bound on total
@@ -586,7 +586,9 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real  ,  dimension(ilg) :: zrclr
   real  ,  dimension(ilg) :: zsclr
   !
-  logical lo,lo1,lo2
+  logical :: lo
+  logical :: lo1
+  logical :: lo2
   common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
   common /params/ ww,tww,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
   common /params/ rgasv,cpresv
@@ -774,8 +776,8 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
           !           * raschke and weyres, beitr. phys. atmosph., 1991.)
           !
           fracw = merge( 1., &
-                    0.0059 + 0.9941 * exp( - 0.003102 * (t1s - th(il,jk)) ** 2), &
-                    th(il,jk) >= t1s)
+                  0.0059 + 0.9941 * exp( - 0.003102 * (t1s - th(il,jk)) ** 2), &
+                  th(il,jk) >= t1s)
           zfrac(il,jk) = 1. - fracw
         end if
       end if
@@ -851,12 +853,12 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
     !
     icall = 1
     call statcld5(qcw,zclf(1,jk),cvar(1,jk),zcraut(1,jk), &
-                     qcwvar(1,jk),ssh,cvsg(1,jk),qtn(1,jk), &
-                     hmnn(1,jk),zfrac(1,jk),cpm, &
-                     pmbs,z(1,jk),rrl,cvdu(1,jk),flagest, &
-                     almix,dhldz,drwdz,i2ndie, &
-                     grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
-                     jk,icall)
+                  qcwvar(1,jk),ssh,cvsg(1,jk),qtn(1,jk), &
+                  hmnn(1,jk),zfrac(1,jk),cpm, &
+                  pmbs,z(1,jk),rrl,cvdu(1,jk),flagest, &
+                  almix,dhldz,drwdz,i2ndie, &
+                  grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                  jk,icall)
     !
     do il = il1,il2
       qcwi = zfrac(il,jk) * qcw(il)/dsr
@@ -908,7 +910,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
         if (zclf(il,jk) < .99) then
           qc (il,jk) = (qv(il,jk) - zclf(il,jk) * ssh(il))/(1. - zclf(il,jk))
           rhc(il,jk) = min(max((qc(il,jk) * (1. + ssh(il) * facte)) &
-                         /(ssh(il) * (1. + qc(il,jk) * facte)),0.),1.)
+                       /(ssh(il) * (1. + qc(il,jk) * facte)),0.),1.)
           rh (il,jk) = zclf(il,jk) + (1. - zclf(il,jk)) * rhc(il,jk)
         else
           qc (il,jk) = qv(il,jk)
@@ -985,7 +987,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
       zfalli(il) = min(uice,.99 * dz/ztmst) * xrow(il,jkp,iiwc) * zrho0
       if (jk == ilev) zfalli(il) = 0.  ! ensure zero flux at surface
       ztfall(il) = grav * (zfallo(il) - zfalli(il)) &
-                       /(dshj(il,jk) * pressg(il))
+                   /(dshj(il,jk) * pressg(il))
       !
       !         * update ice mixing ratio.
       !
@@ -1025,7 +1027,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
       end if
       if (zclfrm(il) < 1. ) then
         zclrr(il) = zclrr(il) * (1. - max(zclfr(il),zclfrm(il))) &
-                     /(1. - zclfrm(il))
+                    /(1. - zclfrm(il))
       end if
       zrnft(il) = 1. - zclrr(il)
       !
@@ -1044,7 +1046,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
       end if
       if (zclfsm(il) < 1. ) then
         zclrs(il) = zclrs(il) * (1. - max(zclfs(il),zclfsm(il))) &
-                     /(1. - zclfsm(il))
+                    /(1. - zclfsm(il))
       end if
       zsnft(il) = 1. - zclrs(il)
       !
@@ -1118,7 +1120,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
            .and. th(il,jk) < t1s .and. th(il,jk) > zthomi
       if (lo) then
         zfrl(il) = 100. * (exp(0.66 * (t1s - th(il,jk))) - 1.) * &
-                  zrho0 * 0.001/zqnl(il) * ztmst
+                   zrho0 * 0.001/zqnl(il) * ztmst
         !******************************************************************
         !      * note that the following expression is essentially
         !      * bounding zfrl so that it approaches zxlb as it gets
@@ -1206,18 +1208,18 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
         !        *** initial guess.
         !
         zqest1 = (zxlb(il) ** (1. - coaut) &
-                  - ztmst * faaut * (1. - coaut)) ** (1./(1. - coaut))
+                 - ztmst * faaut * (1. - coaut)) ** (1./(1. - coaut))
         zqest = min(max(zqest1,zsec2),zxlb(il))
         faacc = 0.
         if (zxrp1 > zsec2) then
           faacc = facacc * 67. * zxrp1 ** coacc
           zqest2 = (zxlb(il) ** (1. - coacc) &
-                    - ztmst * faacc * (1. - coacc)) ** (1./(1. - coacc))
+                   - ztmst * faacc * (1. - coacc)) ** (1./(1. - coacc))
           zqest = max(min(zqest,zqest2),zsec2)
           apk = - log(zqest/zxlb(il))/ztmst
           if (zqest < zxlb(il) .and. apk > 0. ) then
             alpha = ((1. - zqest/zxlb(il)) * zxlb(il)/(apk * ztmst) - zqest) &
-                     /(zxlb(il) - zqest)
+                    /(zxlb(il) - zqest)
             alpha = min(max(alpha,zero),one)
             !
             !            *** first iteration.
@@ -1233,8 +1235,8 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
             aterm3 = faaut * cotmp1 * aqhat1 * dqhdq/aqhat
             aterm4 = faacc * cotmp2 * aqhat2 * dqhdq/aqhat
             adfun = aterm1 + zqest * (aterm3 * zxlb(il) + aterm4) &
-                     + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
-                     - aterm3 * zqest + faaut * aqhat1 + aterm4)
+                    + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
+                    - aterm3 * zqest + faaut * aqhat1 + aterm4)
             zqest = max(zqest - afun/adfun,zsec2)
             !
             !            *** second iteration.
@@ -1250,8 +1252,8 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
             aterm3 = faaut * cotmp1 * aqhat1 * dqhdq/aqhat
             aterm4 = faacc * cotmp2 * aqhat2 * dqhdq/aqhat
             adfun = aterm1 + zqest * (aterm3 * zxlb(il) + aterm4) &
-                     + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
-                     - aterm3 * zqest + faaut * aqhat1 + aterm4)
+                    + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
+                    - aterm3 * zqest + faaut * aqhat1 + aterm4)
             zqest = max(zqest - afun/adfun,zsec2)
             !
             !            *** third iteration.
@@ -1267,20 +1269,20 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
             aterm3 = faaut * cotmp1 * aqhat1 * dqhdq/aqhat
             aterm4 = faacc * cotmp2 * aqhat2 * dqhdq/aqhat
             adfun = aterm1 + zqest * (aterm3 * zxlb(il) + aterm4) &
-                     + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
-                     - aterm3 * zqest + faaut * aqhat1 + aterm4)
+                    + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
+                    - aterm3 * zqest + faaut * aqhat1 + aterm4)
             zqest = max(zqest - afun/adfun,zsec2)
           end if
         end if
         zrpr(il) = min(zclf(il,jk) * zxlb(il), &
-                    max( - zclf(il,jk) * (zqest - zxlb(il)),zero))
+                   max( - zclf(il,jk) * (zqest - zxlb(il)),zero))
         if (isavls /= 0) then
           apk = - log(zqest/zxlb(il))/ztmst
           if (apk > 0. ) then
             fa = faaut * (zxlb(il) ** coaut) * (1. - exp( - apk * coaut * ztmst)) &
-                  /(apk * coaut * ztmst)
+                 /(apk * coaut * ztmst)
             fb = faacc * (zxlb(il) ** coacc) * (1. - exp( - apk * coacc * ztmst)) &
-                  /(apk * coacc * ztmst)
+                 /(apk * coacc * ztmst)
             if ( (fa + fb) /= 0. ) rat(il) = fa/(fa + fb)
           end if
         end if
@@ -1337,14 +1339,14 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
           zcoleff = exp(0.025 * (th(il,jk) - t1s))
           zlams = 1.6e+03 * 10. ** (0.023 * (t1s - th(il,jk)))
           zsaci(il) = - zcoleff * zlams * zsfln(il) * ztmst &
-                       /(2. * rhosno * zclf(il,jk))
+                      /(2. * rhosno * zclf(il,jk))
           zsaci(il) = zxib(il,jk) * (1. - exp(zsaci(il)))
         else
           zsaci(il) = 0.
         end if
         !
         zspr(il) = zclf(il,jk) * max(zero,min(zsaci(il) + zsaut(il), &
-                    zxib(il,jk)))
+                   zxib(il,jk)))
       else
         zspr(il) = zclf(il,jk) * zxib(il,jk)
       end if
@@ -1375,10 +1377,10 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
       if (zxlb(il) * zclf(il,jk) > zsec .and. zsfln(il) >= zsec) then
         zlams = 1.6e+03 * 10. ** (0.023 * (t1s - th(il,jk)))
         zsacl(il) = - zeac * zlams * zsfln(il) * ztmst &
-                     /(2. * rhosno * zclf(il,jk))
+                    /(2. * rhosno * zclf(il,jk))
         zsacl(il) = zxlb(il) * (1. - exp(zsacl(il)))
         zsacl(il) = max(zero,min(zclf(il,jk) * zsacl(il), &
-                     (zclf(il,jk) * zxlb(il) - zrpr(il))))
+                    (zclf(il,jk) * zxlb(il) - zrpr(il))))
         !
         !        * correct, if sum of processes so far results in negative cloud
         !        * liquid water content.
@@ -1387,7 +1389,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
         if (xrow(il,jk + 1,ilwc) + zxlte < 0. .and. zsacl(il) > 0. &
             ) then
           acor = ( - zrpr(il) + zimlt(il) - zfrl(il) + xrow(il,jk + 1,ilwc)) &
-                   /zsacl(il)
+                 /zsacl(il)
           zsacl(il) = min(max(acor,zero),one) * zsacl(il)
         end if
         if (isavls /= 0) then
@@ -1500,12 +1502,12 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
           qsi = eps1 * esat/(0.01 * p(il,jk) - eps2 * esat)
 
           rhci = min(max((qc(il,jk) * (1. + qsi * facte)) &
-                  /(qsi * (1. + qc(il,jk) * facte)),0.),1.)
+                 /(qsi * (1. + qc(il,jk) * facte)),0.),1.)
           susati = rhci - 1.
           clambs = (zrho0 * zxsp1/(api * rhosno * zn0s)) ** 0.25
           zlsdcp = htvocp(th(il,jk),zero)
           cfac4c     = 0.78 * clambs ** 2. &
-                        + fact * (1.3/zrho0) ** .25 * clambs ** 2.625
+                       + fact * (1.3/zrho0) ** .25 * clambs ** 2.625
           aaaa       = 2. * api * susati
           bbbb       = zlsdcp ** 2. / (therco * rgasv * (th(il,jk) ** 2.))
           cccc       = 1. / (zrho0 * qsi * psi)
@@ -1520,7 +1522,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
           end if
           zsub(il) = - zzeps * ztmst * zsclr(il)/rhodz
           zsub(il) = min(zsub(il), &
-                      max(zxsec * ((1. - rhci) * qc(il,jk)) * zsclr(il),zero))
+                     max(zxsec * ((1. - rhci) * qc(il,jk)) * zsclr(il),zero))
           zsub(il) = max(zsub(il),zero)
           zzeps = - zsub(il) * rhodz/ztmst
           zfsnow(il,jk) = zfsnow(il,jk) + zsfln(il)
@@ -1549,7 +1551,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
       zlsdcp = htvocp(th(il,jk),zero)
       zqte = zevp(il) + zsub(il)
       ztte = - zlvdcp * zevp(il) - zlsdcp * zsub(il) &
-               + (zlsdcp - zlvdcp) * zsacl(il)
+             + (zlsdcp - zlvdcp) * zsacl(il)
       !
       zxlte = - zrpr(il) + zimlt(il) - zfrl(il) - zsacl (il)
       zxite = - zspr(il) - zimlt(il) + zfrl(il)

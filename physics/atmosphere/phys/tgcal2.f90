@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
-                         ilev,lev, ilg,is,if)
+                   ilev,lev, ilg,is,if)
   !
   !     * jul 15/88 - m.lazare - change (nk,i) arrays to proper (i,nk).
   !     * jan 29/88 - r.laprise.
@@ -77,12 +77,12 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   do i = is,if
     tsg(i,1) = tsh(i,2)
   end do ! loop 400
-    !
+  !
   do l = 2,ilev
     do i = is,if
       tsg(i,l)   = (tsh(i,l) * log(sh(i  ,l)/sg(i  ,l)) &
-                  + tsh(i,l + 1) * log(sg(i  ,l)/sh(i,l - 1))) &
-                  /log(sh(i  ,l)/sh(i,l - 1))
+                   + tsh(i,l + 1) * log(sg(i  ,l)/sh(i,l - 1))) &
+                   /log(sh(i  ,l)/sh(i,l - 1))
     end do
   end do ! loop 450
   !
@@ -91,8 +91,8 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
   do l = 1,ilev - 1
     do i = is,if
       tsgb(i,l) = (tsh(i,l + 1) * log(sh (i,l + 1)/sgb(i  ,l)) &
-            + tsh(i,l + 2) * log(sgb(i  ,l)/sh (i  ,l))) &
-            /log(sh (i,l + 1)/sh (i  ,l))
+                  + tsh(i,l + 2) * log(sgb(i  ,l)/sh (i  ,l))) &
+                  /log(sh (i,l + 1)/sh (i  ,l))
     end do
   end do ! loop 500
   !

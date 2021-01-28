@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
-                        reff0,delt,zsnmin,zsnmax,ilg,il1,il2,gcmin, &
-                        gcmax)
+                  reff0,delt,zsnmin,zsnmax,ilg,il1,il2,gcmin, &
+                  gcmax)
   !
   !     * m. namazi &  k. v. salzen,snow grain due to deposition.
   !
@@ -26,8 +26,8 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
   real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
   real, dimension(ilg) :: taud !< Variable description\f$[units]\f$
-  real, parameter :: spcmin = 1.157407407e-8, &
-                         tauinf = 1.e+20
+  real, parameter :: spcmin = 1.157407407e-8
+  real, parameter :: tauinf = 1.e+20
   real  :: delt !< Variable description\f$[units]\f$
   real  :: zsnmin !< Variable description\f$[units]\f$
   real  :: zsnmax !< Variable description\f$[units]\f$

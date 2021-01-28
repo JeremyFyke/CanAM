@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
-                          nkm1,nk,nkp1,il1,il2,ilg,rgocp)
+                    nkm1,nk,nkp1,il1,il2,ilg,rgocp)
 
   !     * sep 06/07 - m.lazare.  new version for gcm15f onward:
-  !     *                        arrays real(8) instead of real :: to
+  !     *                        arrays real(8) :: instead of real :: to
   !     *                        support running 64-bit physics in
   !     *                        32-bit driver. note that stawcl3
   !     *                        was in "COMM" and this version must
@@ -90,7 +90,7 @@ subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
   do k = 1,nk - 1
     do i = il1,il2
       stawsij(i,k,4) = 1.e0/( stawsij(i,k,2) - stawsij(i,k,3) &
-                         + stawsij(i,k,5) * (stawsij(i,k,1) + stawsij(i,k,3)))
+                       + stawsij(i,k,5) * (stawsij(i,k,1) + stawsij(i,k,3)))
     end do
   end do ! loop 20
   !

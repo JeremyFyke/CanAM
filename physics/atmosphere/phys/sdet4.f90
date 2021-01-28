@@ -6,7 +6,7 @@
 subroutine sdet4 (mnth, day)
   !
   !     * jun 13/06 - m.lazare. new version for gcm15f:
-  !     *                       cossd,sinsd,rrsq now real(8) and all
+  !     *                       cossd,sinsd,rrsq now real(8) :: and all
   !     *                       (not just ecc) in common block, ie
   !     *                       cossd and sinsd not passed back out.
   !     * sep 30/97 - m.lazare. previous version sdet3.

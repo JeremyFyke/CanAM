@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
-                                            cdd, radeqvw, radeqvi, & ! input
-                                            clw_sub, cic_sub, &
-                                            il1, il2, ilg, lay, lev, &
-                                            nx_loc, ipph_re)
+                                      cdd, radeqvw, radeqvi, & ! input
+                                      clw_sub, cic_sub, &
+                                      il1, il2, ilg, lay, lev, &
+                                      nx_loc, ipph_re)
 
   !      * feb 12/2009 - jason cole.  new version for gcm15h:
   !      *                            - hard-coded value of 75.46 for
@@ -29,11 +29,11 @@ subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
   ! input data
   !
 
-  real, intent(in) :: clw_sub(ilg,lay,nx_loc) ! subgrid cloud liquid water\f$[units]\f$
-  real, intent(in) :: cic_sub(ilg,lay,nx_loc) !< Subgrid cloud ice water\f$[units]\f$
-  real, intent(in) :: cdd(ilg,lay) !< Cloud liquid water droplet number concentration\f$[units]\f$
-  real, intent(in) :: radeqvw(ilg,lay) !< Liquid cloud particle size\f$[units]\f$
-  real, intent(in) :: radeqvi(ilg,lay) !< Ice cloud particle size\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay,nx_loc) :: clw_sub ! subgrid cloud liquid water\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay,nx_loc) :: cic_sub !< Subgrid cloud ice water\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cdd !< Cloud liquid water droplet number concentration\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Liquid cloud particle size\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Ice cloud particle size\f$[units]\f$
 
   integer, intent(in) :: il1 !< Variable description\f$[units]\f$
   integer, intent(in) :: il2 !< Variable description\f$[units]\f$
@@ -48,8 +48,8 @@ subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
   ! output data
   !
 
-  real, intent(out) :: rel_sub(ilg,lay,nx_loc) !< Variable description\f$[units]\f$
-  real, intent(out) :: rei_sub(ilg,lay,nx_loc) !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay,nx_loc) :: rel_sub !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay,nx_loc) :: rei_sub !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -117,9 +117,9 @@ subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
       do ilay = 1, lay
         do il = il1, il2
           rel_loc = beta * pifac &
-                               * (clw_sub(il,ilay,icol)/cdd(il,ilay)) ** third
+                    * (clw_sub(il,ilay,icol)/cdd(il,ilay)) ** third
           rel_sub(il,ilay,icol) = &
-                                             max(min(rel_loc,rweffmax),rweffmin)
+                                  max(min(rel_loc,rweffmax),rweffmin)
           cic_loc = max(cic_sub(il,ilay,icol),cicmin)
           rei_loc = 83.8 * cic_loc ** 0.216
           rei_sub(il,ilay,icol) = min(rei_loc,rieffmax)

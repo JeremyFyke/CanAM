@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine convec14(th,pressg,del,shj,shtj, &
-                          ilev,ilevm,lev,ilg,il1,il2,rgocp)
+                    ilev,ilevm,lev,ilg,il1,il2,rgocp)
   !
   !     * feb 25/2008 - m.lazare.    cosmetic bugfix: shtj has
   !     *                            proper declaration for
@@ -45,7 +45,7 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   ! ic  * il1,il2  start and end longitude indices for latitude circle.
   !  w  * iter     number of iterations at each longitude point.
   ! ic  * lev      ilev+1
-  !  c  * mad      logical switch to indicate whether to multiple adjust.
+  !  c  * mad      logical :: switch to indicate whether to multiple adjust.
   !  c  * nups     number of dry unstable points.
   !  w  * p        grid slice of ambient pressure in mbs.
   !  i  * pressg   row of surface pressure in pa.
@@ -112,7 +112,7 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   integer, dimension(ilg) :: iter
   integer, dimension(ilg) :: iadj
 
-  logical mad
+  logical :: mad
   !
   data mad   /.true./
   data dtdscr/0.002 /
@@ -120,7 +120,7 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   !     * calculate row of stability matrices.
   !
   call stawcl4 (st,shtj(1,2),shtj,shj, &
-                    ilevm,ilev,ilev + 1,il1,il2,ilg,rgocp)
+                ilevm,ilev,ilev + 1,il1,il2,ilg,rgocp)
   !
   !     * initialize necessary arrays.
   !
@@ -142,7 +142,7 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   !     ****************************************************************
   !     * begin iteration loop *****************************************
   !     ****************************************************************
-  100 continue
+100 continue
   !
   !     * calculate gathered temperature and specific humidity grid
   !     * slices. do-loop index "K" refers to gathered longitude points
@@ -184,7 +184,7 @@ subroutine convec14(th,pressg,del,shj,shtj, &
       if (gam(k) < gac(k)) then
         dtf(k)    = st(icon(k),i,4) * (gac(k) - gam(k))
         dtfmax(k) = max( dtfmax(k), &
-                              abs(dtf(k)) * del(icon(k),j))
+                    abs(dtf(k)) * del(icon(k),j))
         t(k,i)    = t(k,i) + dtf(k) * st(icon(k),i,5)
         t(k,j)    = t(k,j) + dtf(k)
       end if

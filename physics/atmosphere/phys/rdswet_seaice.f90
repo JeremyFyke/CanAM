@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
-                               reff0,delt,ilg,il1,il2,gc_min,gc_max)
+                         reff0,delt,ilg,il1,il2,gc_min,gc_max)
 
   !
   !     * 26 april 2018 - j. cole -> modified version of rdswet for sea-ice
@@ -53,7 +53,9 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
 
   !     * parameters
   real, parameter :: c1 = 4.22e-13
-  real, parameter :: cr_min = 0.03, cr_max = 0.1, rho_t = 200.0 ! kg/m^3
+  real, parameter :: cr_min = 0.03 ! kg/m^3
+  real, parameter :: cr_max = 0.1 ! kg/m^3
+  real, parameter :: rho_t = 200.0 ! kg/m^3
   real, parameter :: tfrez_lim = 273.15 ! k
   real, parameter :: eps = 1.0e-7
 
@@ -101,7 +103,7 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
             fliq_max = cr_min
           else
             fliq_max = cr_min &
-                                + (cr_max - cr_min) * (rho_t - dens(i))/rho_t
+                       + (cr_max - cr_min) * (rho_t - dens(i))/rho_t
           end if
 
           fliq = melt/snow(i)
@@ -117,7 +119,7 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
           reff(i) = reff(i) * 1.e+6
 
           reff(i) = ((0.75e+18 * c1/pi) * (fliq ** 3) * delt &
-                            + reff(i) ** 3) ** (1./3.)
+                    + reff(i) ** 3) ** (1./3.)
 
           reff(i) = reff(i) * 1.e-6
 

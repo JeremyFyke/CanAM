@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
-                         rgocp)
+                   rgocp)
   !
   !     * jun 10/03 - mlazare.  change 1,lon to il1,il2 (passed in).
   !     * jul 15/88 - m.lazare. previous version sigxk2.

@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
-                                 rlc_cf, rlc_cw, sigma_qcw, ipph, & ! input
-                                 ioverlap, cld, shj, shtj, clw, cic, t, &
-                                 ps, iseedrow, &
-                                 il1, il2, ilg, lay, lev, nx_loc, mtop)
+                           rlc_cf, rlc_cw, sigma_qcw, ipph, & ! input
+                           ioverlap, cld, shj, shtj, clw, cic, t, &
+                           ps, iseedrow, &
+                           il1, il2, ilg, lay, lev, nx_loc, mtop)
 
   !      * apr 30/2012 - jason cole.   new version for gcm16:
   !      *                             remove unused internal arrays
@@ -57,23 +57,23 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   ! parameter
   !
 
-  real, parameter :: m2km = 1.0/1000.0, & ! convert meters to kilometers
-                         cut  = 0.001
+  real, parameter :: m2km = 1.0/1000.0 ! convert meters to kilometers
+  real, parameter :: cut  = 0.001
 
   !
   ! input data
   !
 
-  real, intent(in) :: shj(ilg, lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: t(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: cld(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: ps(ilg) !< Variable description\f$[units]\f$
-  real, intent(in) :: rlc_cf(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: rlc_cw(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: sigma_qcw(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: clw(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: cic(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: shtj(ilg,lev) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg, lay) :: shj !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: t !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: ps !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: rlc_cf !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: rlc_cw !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: sigma_qcw !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: clw !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cic !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
 
   integer, intent(in) :: ilg !< Counters and array sizes\f$[units]\f$
   integer, intent(in) :: il1 !< Variable description\f$[units]\f$
@@ -90,9 +90,9 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   ! output data
   !
 
-  real, intent(out) :: clw_sub(ilg,lay,nx_loc) !< Subcolumn of cloud liquid water contents       (g/m^3)\f$[units]\f$
-  real, intent(out) :: cic_sub(ilg,lay,nx_loc) !< Subcolumn of cloud ice water contents          (g/m^3)\f$[units]\f$
-  integer,intent(out) :: ncldy(ilg) !< Number of cloudy subcolumns\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay,nx_loc) :: clw_sub !< Subcolumn of cloud liquid water contents       (g/m^3)\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay,nx_loc) :: cic_sub !< Subcolumn of cloud ice water contents          (g/m^3)\f$[units]\f$
+  integer,intent(out) , dimension(ilg) :: ncldy !< Number of cloudy subcolumns\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -110,18 +110,18 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
   ! work arrays
   !
 
-  real :: qi_prof (ilg,lay), &
-              qc_prof(ilg,lay), &
-              zm(ilg,lay)
+  real, dimension(ilg,lay) :: qi_prof
+  real, dimension(ilg,lay) :: qc_prof
+  real, dimension(ilg,lay) :: zm
 
-  real :: alpha (ilg,lay), & ! fraction of maximum/random cloud overlap
-              rcorr(ilg,lay)  ! fraction of maximum/random cloud condensate overlap
+  real, dimension(ilg,lay) :: alpha ! fraction of maximum/random cloud overlap
+  real, dimension(ilg,lay) :: rcorr ! fraction of maximum/random cloud condensate overlap
 
-  integer :: i_loc (ilg) ! place the new subcolumns into the arrays starting from the front
+  integer, dimension(ilg) :: i_loc ! place the new subcolumns into the arrays starting from the front
 
-  logical :: l_cld (ilg)
+  logical, dimension(ilg) :: l_cld
 
-  integer(4) :: iseedrow(ilg,4) ! seed for kissvec rng
+  integer(4) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
 
   !
   ! local data (scalar)
@@ -203,11 +203,11 @@ subroutine cld_gen_driver3(ncldy, clw_sub,cic_sub, & ! output
 
   ! call cloud generator
   call cld_generator3(cic_sub, clw_sub, ncldy, &
-                          zm, cld, qc_prof, qi_prof, &
-                          rlc_cf, rlc_cw, sigma_qcw, &
-                          ilg, il1, il2, lay, nx_loc, &
-                          alpha, rcorr, iseedrow, &
-                          i_loc, l_cld, ipph, ioverlap)
+                      zm, cld, qc_prof, qi_prof, &
+                      rlc_cf, rlc_cw, sigma_qcw, &
+                      ilg, il1, il2, lay, nx_loc, &
+                      alpha, rcorr, iseedrow, &
+                      i_loc, l_cld, ipph, ioverlap)
 
   return
 end

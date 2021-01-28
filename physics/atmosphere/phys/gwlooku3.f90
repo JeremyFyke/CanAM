@@ -12,7 +12,7 @@ subroutine gwlooku3
   !     *                             accuracy, so new names
   !     *                             called {ef3,kf3,rf3,rd3}.
   !     * sep 11/2006 - f.majaess.  previous version for gcm15f:
-  !     *                           - hard-coded to real(8) and
+  !     *                           - hard-coded to real(8) :: and
   !     *                             calls new function names
   !     *                             now is "MODEL" instead of
   !     *                             "COMM", treated similarily.

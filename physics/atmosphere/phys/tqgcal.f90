@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine tqgcal (tsg,qsg,tsh,qsh,sg,sh, &
-                         ilev,ilg,is,if)
+                   ilev,ilg,is,if)
   !
   !     * jun 24/2014 - m.lazare. derived from tgcal2.
   !
@@ -59,12 +59,12 @@ subroutine tqgcal (tsg,qsg,tsh,qsh,sg,sh, &
   do l = 2,ilev
     do i = is,if
       tsg(i,l)   = (tsh(i,l - 1) * log(sh(i  ,l)/sg(i  ,l)) &
-                     + tsh(i,l) * log(sg(i  ,l)/sh(i,l - 1))) &
-                     /log(sh(i  ,l)/sh(i,l - 1))
+                   + tsh(i,l) * log(sg(i  ,l)/sh(i,l - 1))) &
+                   /log(sh(i  ,l)/sh(i,l - 1))
       !
       qsg(i,l)   = (qsh(i,l - 1) * log(sh(i  ,l)/sg(i  ,l)) &
-                     + qsh(i,l) * log(sg(i  ,l)/sh(i,l - 1))) &
-                     /log(sh(i  ,l)/sh(i,l - 1))
+                   + qsh(i,l) * log(sg(i  ,l)/sh(i,l - 1))) &
+                   /log(sh(i  ,l)/sh(i,l - 1))
     end do
   end do
   !

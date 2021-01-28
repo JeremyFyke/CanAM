@@ -22,10 +22,19 @@ function rd3(x,y,z)
   !     (c) copr. 1986-92 numerical recipes software #=! e=#,)]ubcj
   !
   implicit none
-  real * 8 rd3,errtol,tiny,big,c1,c2,c3,c4,c5,c6
-  real * 8 x  !< Variable description\f$[units]\f$
-  real * 8 y  !< Variable description\f$[units]\f$
-  real * 8 z  !< Variable description\f$[units]\f$
+  real*8 :: rd3
+  real*8 :: errtol
+  real*8 :: tiny
+  real*8 :: big
+  real*8 :: c1
+  real*8 :: c2
+  real*8 :: c3
+  real*8 :: c4
+  real*8 :: c5
+  real*8 :: c6
+  real*8 :: x !< Variable description\f$[units]\f$
+  real*8 :: y !< Variable description\f$[units]\f$
+  real*8 :: z !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -41,11 +50,27 @@ function rd3(x,y,z)
   !==================================================================
 
   parameter (errtol = 0.05e0,tiny = 1.d-50,big = 4.5d42, &
-                          c1 = 3.e0/14.e0,c2 = 1.e0/6.e0,c3 = 9.e0/22.e0,c4 = 3.e0/26.e0, &
-                          c5 = 0.25e0 * c3,c6 = 1.5e0 * c4)
+                      c1 = 3.e0/14.e0,c2 = 1.e0/6.e0,c3 = 9.e0/22.e0,c4 = 3.e0/26.e0, &
+                      c5 = 0.25e0 * c3,c6 = 1.5e0 * c4)
 
-  real * 8 alamb,ave,delx,dely,delz,ea,eb,ec,ed,ee,fac, &
-        sqrtx,sqrty,sqrtz,sum,xt,yt,zt
+  real*8 :: alamb
+  real*8 :: ave
+  real*8 :: delx
+  real*8 :: dely
+  real*8 :: delz
+  real*8 :: ea
+  real*8 :: eb
+  real*8 :: ec
+  real*8 :: ed
+  real*8 :: ee
+  real*8 :: fac
+  real*8 :: sqrtx
+  real*8 :: sqrty
+  real*8 :: sqrtz
+  real*8 :: sum
+  real*8 :: xt
+  real*8 :: yt
+  real*8 :: zt
   !======================================================================
   if (min(x,y) < 0.e0 .or. min(x + y,z) < tiny &
       .or. max(x,y,z) > big) then
@@ -81,9 +106,9 @@ function rd3(x,y,z)
   ed = ea - 6.e0 * eb
   ee = ed + ec + ec
   rd3 = 3.e0 * sum + fac * (1.e0 + ed * ( - c1 + c5 * ed - c6 * delz * ee) &
-            + delz * (c2 * ee + &
-            delz * ( - c3 * ec + delz * c4 * ea))) &
-            /(ave * sqrt(ave))
+        + delz * (c2 * ee + &
+        delz * ( - c3 * ec + delz * c4 * ea))) &
+        /(ave * sqrt(ave))
 
   return
 end

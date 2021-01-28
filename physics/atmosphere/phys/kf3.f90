@@ -16,8 +16,8 @@ function kf3(rk,arg)
   !     * based on ellf of numerical recipes
   !
   implicit none
-  real * 8 rk         !< Variable description\f$[units]\f$
-  real * 8 arg        !< Variable description\f$[units]\f$
+  real*8 :: rk !< Variable description\f$[units]\f$
+  real*8 :: arg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -31,10 +31,13 @@ function kf3(rk,arg)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  real * 8 kf3
-  real * 8 x,y,z,rksq
+  real*8 :: kf3
+  real*8 :: x
+  real*8 :: y
+  real*8 :: z
+  real*8 :: rksq
 
-  real * 8 rf3
+  real*8 :: rf3
   external rf3
   !==============================================================
   rksq = rk ** 2

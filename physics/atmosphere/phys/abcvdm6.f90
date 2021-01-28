@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
-                          rkm,sgj,sgbj,shj,tsgb,todt,nogwdrg)
+                    rkm,sgj,sgbj,shj,tsgb,todt,nogwdrg)
 
   !     * jul 15/88 - m.lazare : reverse order of local sigma arrays.
   !     * jan 29/88 - r.laprise: previous hybrid version for gcm3h.
@@ -27,7 +27,7 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
   real :: ovds
   real :: rgas
   real :: todt
-  logical nogwdrg
+  logical :: nogwdrg
 
   real, dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
@@ -68,7 +68,7 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
   do l = 2,ilev
     do i = il1,il2
       ovds  = (grav * sgbj(i,l - 1)/rgas) ** 2 &
-                 /( (sgbj(i,l) - sgbj(i,l - 1)) * (sgj(i,l) - sgj(i,l - 1)) )
+              /( (sgbj(i,l) - sgbj(i,l - 1)) * (sgj(i,l) - sgj(i,l - 1)) )
       a(i,l) = ovds * (1./tsgb(i,l - 1)) ** 2 * rkm(i,l - 1)
     end do
   end do ! loop 100
@@ -84,8 +84,8 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
   l = ilev
   do i = il1,il2
     b(i,l) =  - a(i,l) &
-                  - grav * cdvlm(i) * shj(i,l) &
-                  /(rgas * tsgb(i,l) * (sgbj(i,l) - sgbj(i,l - 1)) )
+             - grav * cdvlm(i) * shj(i,l) &
+             /(rgas * tsgb(i,l) * (sgbj(i,l) - sgbj(i,l - 1)) )
   end do ! loop 250
 
   !     * define matrix to invert = i-2 *dt *mat(a,b,c).

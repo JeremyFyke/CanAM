@@ -4,13 +4,13 @@
 !! @author Routine author name(s)
 !
 subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
-                         alpha,delta,sigx,phie,kount,idamp, &
-                         itune,sgj,sgbj,dsgj,pressg, &
-                         utendgw,vtendgw,utenddw,vtenddw,utendllb,vtendllb, &
-                         ftox,ftoy,tdox,tdoy, &
-                         rgas,rgocp,ztmst,ilev,il1,il2,ilg,lonsl, &
-                         lmam,dampfac,envelop,ifizgwd,ugrow,vgrow, &
-                         usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
+                   alpha,delta,sigx,phie,kount,idamp, &
+                   itune,sgj,sgbj,dsgj,pressg, &
+                   utendgw,vtendgw,utenddw,vtenddw,utendllb,vtendllb, &
+                   ftox,ftoy,tdox,tdoy, &
+                   rgas,rgocp,ztmst,ilev,il1,il2,ilg,lonsl, &
+                   lmam,dampfac,envelop,ifizgwd,ugrow,vgrow, &
+                   usrow,vsrow,ufrow,vfrow,unotnd,vnotnd)
   !
   !     * oct 2018  - m.lazare. - work arrays {ufrow,vfrow} added to properly calculate
   !     *                         evd/sponge tendencies.
@@ -475,14 +475,14 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   !     keep these as work arrays.  if we want to output them later
   !     they can be added to the call with pack and row arrays for output
-  real :: tndp_x(ilg,ilev)
-  real :: tndp_y(ilg,ilev)
-  real :: tndm_x(ilg,ilev)
-  real :: tndm_y(ilg,ilev)
-  real :: taup_x(ilg,ilev)
-  real :: taup_y(ilg,ilev)
-  real :: taum_x(ilg,ilev)
-  real :: taum_y(ilg,ilev)
+  real, dimension(ilg,ilev) :: tndp_x
+  real, dimension(ilg,ilev) :: tndp_y
+  real, dimension(ilg,ilev) :: tndm_x
+  real, dimension(ilg,ilev) :: tndm_y
+  real, dimension(ilg,ilev) :: taup_x
+  real, dimension(ilg,ilev) :: taup_y
+  real, dimension(ilg,ilev) :: taum_x
+  real, dimension(ilg,ilev) :: taum_y
 
 
 
@@ -503,7 +503,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, dimension(ilg) :: alpha !< Variable description\f$[units]\f$
   real, dimension(ilg) :: delta !< Variable description\f$[units]\f$
   real, dimension(ilg) :: sigx !< Variable description\f$[units]\f$
-  real :: psim_east(ilg) !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: psim_east !< Variable description\f$[units]\f$
   real, dimension(ilg) :: phie !< Variable description\f$[units]\f$
 
   real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
@@ -542,22 +542,22 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   !     * vertical elevation arrays
 
-  real :: pb(ilg,ilev)
-  real :: zb(ilg,ilev)
+  real, dimension(ilg,ilev) :: pb
+  real, dimension(ilg,ilev) :: zb
   real, dimension(ilg,ilev) :: zm
-  real  :: p(ilg,ilev)
-  real  :: gops(ilg)
+  real, dimension(ilg,ilev) :: p
+  real, dimension(ilg) :: gops
 
   !     * arrays used for general two-wave spectrum
 
-  real :: uvdp(ilg)
-  real :: uvdm(ilg)
-  real :: uvtp(ilg)
-  real :: uvtm(ilg)
-  real   :: kp(ilg)
-  real   :: km(ilg)
-  real   :: hpsq(ilg)
-  real   :: hmsq(ilg)
+  real, dimension(ilg) :: uvdp
+  real, dimension(ilg) :: uvdm
+  real, dimension(ilg) :: uvtp
+  real, dimension(ilg) :: uvtm
+  real, dimension(ilg) :: kp
+  real, dimension(ilg) :: km
+  real, dimension(ilg) :: hpsq
+  real, dimension(ilg) :: hmsq
   real :: phi
   real :: psi
   real :: pih
@@ -565,9 +565,9 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: pwhi
   real :: gwlo
   real :: gwhi
-  real :: taup(ilg,ilev)
-  real :: taum(ilg,ilev)
-  real :: wrk1(ilg)
+  real, dimension(ilg,ilev) :: taup
+  real, dimension(ilg,ilev) :: taum
+  real, dimension(ilg) :: wrk1
 
   !     * upsi - component of (uav,vav) wind along principle axis
   !     * tauw - stress due to low-level wavebreaking
@@ -575,10 +575,10 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     * this stress is made to go to zero at 3/4 of a hydrostatic
   !     *  vertical wavelength, which occurs at level izw in the model
 
-  real :: upsi(ilg)
-  real :: vpsi(ilg)
-  real :: tauw(ilg,ilev)
-  real :: taub(ilg,ilev)
+  real, dimension(ilg) :: upsi
+  real, dimension(ilg) :: vpsi
+  real, dimension(ilg,ilev) :: tauw
+  real, dimension(ilg,ilev) :: taub
 
   !     * arrays to determine nondimensional mountain height
   !     * equal to nouav*hwav
@@ -594,33 +594,39 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     * hblk  - that portion of sd2 (sd2-hwav) that lies below launching
   !     *         level.  useful for blocking.
 
-  real :: nouav(ilg)
-  real :: nav(ilg)
-  real :: uav(ilg)
-  real :: vav(ilg)
-  real :: rav(ilg)
-  real :: sd2(ilg)
-  real :: hwav (ilg),hblk(ilg)
+  real, dimension(ilg) :: nouav
+  real, dimension(ilg) :: nav
+  real, dimension(ilg) :: uav
+  real, dimension(ilg) :: vav
+  real, dimension(ilg) :: rav
+  real, dimension(ilg) :: sd2
+  real, dimension(ilg) :: hwav
+  real, dimension(ilg) :: hblk
 
-  integer :: izt(ilg)
-  integer :: izb(ilg)
+  integer, dimension(ilg) :: izt
+  integer, dimension(ilg) :: izb
 
   !     * flag drag(il)=1. for gwd scheme active at longitude il and
   !      *     drag(il)=-1.  for gwd scheme not active at longitude il
 
   real, dimension(ilg) :: drag
 
-  !     * logical switches to control roof drag and envelop gw drag.
+  !     * logical :: switches to control roof drag and envelop gw drag.
 
-  logical dampfac, envelop
+  logical :: dampfac
+  logical :: envelop
 
   !     * work arrays (also passed from main).
 
-  real :: bvfreq(ilg,ilev)
-  real :: ub (ilg),           vb(ilg), &
-              ampbsq(ilg),   hitesq(ilg),denfacp(ilg),umav(ilg)
+  real, dimension(ilg,ilev) :: bvfreq
+  real, dimension(ilg) :: ub
+  real, dimension(ilg) :: vb
+  real, dimension(ilg) :: ampbsq
+  real, dimension(ilg) :: hitesq
+  real, dimension(ilg) :: denfacp
+  real, dimension(ilg) :: umav
 
-  real :: psim_sum(ilg)
+  real, dimension(ilg) :: psim_sum
 
   !     * look-up tables dp and tp
 
@@ -638,43 +644,49 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   common /gwdtabl/pi,npsi,ngam,dpsi,dgam,psist,gamst, &
                  dp(100,100),tp(100,100)
-  real * 8 pi,dpsi,dgam,psist,gamst,dp,tp
+  real*8 :: pi
+  real*8 :: dpsi
+  real*8 :: dgam
+  real*8 :: psist
+  real*8 :: gamst
+  real*8 :: dp
+  real*8 :: tp
 
   !
   !     * extra work arrays used for optimization
   !       izw,udu,udv,tv1,tv2,tv3,tv4,tv5,tv6,tf1
 
   integer, dimension(ilg) :: izw
-  real :: tv1(ilg)
-  real :: tv2(ilg)
-  real :: tv3(ilg)
-  real :: tv4(ilg)
-  real :: tv5(ilg)
-  real :: tv6(ilg)
+  real, dimension(ilg) :: tv1
+  real, dimension(ilg) :: tv2
+  real, dimension(ilg) :: tv3
+  real, dimension(ilg) :: tv4
+  real, dimension(ilg) :: tv5
+  real, dimension(ilg) :: tv6
   real, dimension(ilg,ilev) :: tf1
-  real :: udu(ilg)
-  real :: udv(ilg)
+  real, dimension(ilg) :: udu
+  real, dimension(ilg) :: udv
   !
-  real :: umean(ilg,ilev)
-  real :: vmean(ilg,ilev)
+  real, dimension(ilg,ilev) :: umean
+  real, dimension(ilg,ilev) :: vmean
   real, dimension(ilg,ilev) :: dzav
-  real :: usum(ilev)
-  real :: vsum(ilev)
-  real :: dsum(ilev)
-  real :: utspng(ilg,ilev)
-  real :: vtspng(ilg,ilev)
-  real :: unotnd(ilg,ilev)
-  real :: vnotnd(ilg,ilev)
+  real, dimension(ilev) :: usum
+  real, dimension(ilev) :: vsum
+  real, dimension(ilev) :: dsum
+  real, dimension(ilg,ilev) :: utspng
+  real, dimension(ilg,ilev) :: vtspng
+  real, dimension(ilg,ilev) :: unotnd
+  real, dimension(ilg,ilev) :: vnotnd
   !
-  logical lmam
+  logical :: lmam
 
   !     work arrays for winds on base levels
-  real :: u(ilg,ilev)
-  real :: v(ilg,ilev)
-  real :: bvm(ilg,ilev)
+  real, dimension(ilg,ilev) :: u
+  real, dimension(ilg,ilev) :: v
+  real, dimension(ilg,ilev) :: bvm
 
-  real :: cpsim(ilg)
-  real :: spsim(ilg)
+  real, dimension(ilg) :: cpsim
+  real, dimension(ilg) :: spsim
 
 
   !     * constants values defined in data statement are :
@@ -877,7 +889,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
     do i = il1,il2
       if (drag(i) > 0.) then
         dtds = - sgj(i,l)/tsg(i,l) * (tsgb(i,l) - tsgb(i,l - 1))/dsgj(i,l) &
-                 + rgocp
+               + rgocp
         bvfreq(i,l) = max(grsq * (dtds/(rgas * tsg(i,l))),bvfmin)
         bvm(i,l) = sqrt(bvfreq(i,l))
       end if
@@ -914,7 +926,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       if (drag(i) > 0.) then
         ratio = 5. * log(sgbj(i,l)/sgbj(i,l - 1))
         bvfreq(i,l) = (bvfreq(i,l - 1) + ratio * bvfreq(i,l)) &
-                       /(1. + ratio)
+                      /(1. + ratio)
       end if
     end do
   end do ! loop 200
@@ -926,7 +938,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       if (drag(i) > 0.) then
         ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
         bvm(i,l) = (bvm(i,l - 1) + ratio * bvm(i,l)) &
-                     /(1. + ratio)
+                   /(1. + ratio)
       end if
     end do
   end do ! loop 202
@@ -1066,11 +1078,11 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       !
 
       vdpu = ( gwhi * (pwhi * dp(igam  ,ipsi) + pwlo * dp(igam  ,ipsi + 1)) &
-                 + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
-                 /dpg
+             + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
+             /dpg
       vtpu = ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
-                 + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
-                 /dpg
+             + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
+             /dpg
 
       !
       !     * use symmetry to obtain values for second wave vdmu and vtmu
@@ -1083,11 +1095,11 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       pwlo = psi - ((ipsi - 1) * dpsi + psist)
       pwhi = dpsi - pwlo
       vdmu = ( gwhi * (pwhi * dp(igam,ipsi) + pwlo * dp(igam,ipsi + 1)) &
-                 + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
-                 /dpg
+             + gwlo * (pwhi * dp(igam + 1,ipsi) + pwlo * dp(igam + 1,ipsi + 1)) ) &
+             /dpg
       vtmu = - ( gwhi * (pwhi * tp(igam,ipsi) + pwlo * tp(igam,ipsi + 1)) &
-                 + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
-                 /dpg
+             + gwlo * (pwhi * tp(igam + 1,ipsi) + pwlo * tp(igam + 1,ipsi + 1)) ) &
+             /dpg
 
       !
       !     * note: (vdpu,vtpu), (vdmu,vtmu) are vectors decomposed into a direction
@@ -1386,16 +1398,16 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           zeta = 2. * enh * (fs - 1.0)
         else
           zeta = ((3. - fs)/1.5) ** 2 * (1. + enh - (1./1.5) ** 2) &
-                     + (1./fs ** 2) - 1.
+                 + (1./fs ** 2) - 1.
         end if
         frat = (1. + zeta) * fr ** 2 - fcrit ** 2
         if (iwflg == 2) then
           upp = (uav(il) * uvdp(il) + vav(il) * uvtp(il))
           umm = (uav(il) * uvdm(il) + vav(il) * uvtm(il))
           drgx = (upp ** 3 * kp(il) * uvdp(il) + &
-                     umm ** 3 * km(il) * uvdm(il))
+                 umm ** 3 * km(il) * uvdm(il))
           drgy = (upp ** 3 * kp(il) * uvtp(il) + &
-                     umm ** 3 * km(il) * uvtm(il))
+                 umm ** 3 * km(il) * uvtm(il))
 
           drg = sqrt(drgx ** 2 + drgy ** 2)
           udu(il) = drgx/drg
@@ -1457,7 +1469,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           tv1(il) > 0.5) then
         if (l < izt(il) .and. izw(il) == l + 1) then
           umag = max(tv3(il) &
-                   * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
+                 * (urow(il,l) * udu(il) + vrow(il,l) * udv(il)),v0)
           dzp = (zb(il,l) - zb(il,l + 1)) * bvm(il,l)/umag
           tv2(il) = tv2(il) + dzp
           if (tv2(il) < brklev) then
@@ -1472,7 +1484,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
             !     * store additional fractional drag force in tv5
             !
             tv5(il) = tv4(il) * zex/ &
-                        (zb(il,izw(il) - 1) - zb(il,izw(il)))
+                      (zb(il,izw(il) - 1) - zb(il,izw(il)))
           end if
         end if
       end if
@@ -1631,11 +1643,11 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
       drgb = cdblk2d * tv4(il)
       drgtop = drgb * (hbeff - zb(il,lw))/ &
-                   (zb(il,lw - 1) - zb(il,lw))
+               (zb(il,lw - 1) - zb(il,lw))
       rfct = rgas * tsg(il,lw)/p(il,lw)
 
       umag = max(spsi &
-                 * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
+             * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
 
 
       !
@@ -1672,13 +1684,13 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
         drgb = cdblk3d * tv4(il)
         drgbot = drgb * (zb(il,lw - 1) - hbeff)/ &
-                     (zb(il,lw - 1) - zb(il,lw))
+                 (zb(il,lw - 1) - zb(il,lw))
         drgtop = drgb * (hbtot - zb(il,lt))/ &
-                     (zb(il,lt - 1) - zb(il,lt))
+                 (zb(il,lt - 1) - zb(il,lt))
 
         rfct = rgas * tsg(il,lw)/p(il,lw)
         umag = max(spsi &
-                   * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
+               * (urow(il,lw) * cpsim(il) + vrow(il,lw) * spsim(il)),v0)
         tnd_max = umag/(ztmst)
         tnd = - rfct * drgbot
         if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
@@ -1687,7 +1699,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
         rfct = rgas * tsg(il,lt)/p(il,lt)
         umag = max(spsi &
-                   * (urow(il,lt) * cpsim(il) + vrow(il,lt) * spsim(il)),v0)
+               * (urow(il,lt) * cpsim(il) + vrow(il,lt) * spsim(il)),v0)
         tnd_max = umag/(ztmst)
         tnd = - rfct * drgtop
         if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
@@ -1704,7 +1716,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       spsi = tv5(il)
       drgb = tv6(il)
       drgtop = drgb * (hbeff - zb(il,lb))/ &
-                   (zb(il,lb - 1) - zb(il,lb))
+               (zb(il,lb - 1) - zb(il,lb))
 
       rfct = rgas * tsg(il,lb)/p(il,lb)
 
@@ -1712,7 +1724,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
       !     * rotate unit vectors to point normal to principle axis
       !
       umag = max(spsi &
-                 * ( - urow(il,lb) * spsim(il) + vrow(il,lb) * cpsim(il)),v0)
+             * ( - urow(il,lb) * spsim(il) + vrow(il,lb) * cpsim(il)),v0)
       tnd_max = umag/(ztmst)
       tnd = - rfct * drgtop
       if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
@@ -1743,7 +1755,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           rfct = rgas * tsg(il,l)/p(il,l)
           spsi = tv3(il)
           umag = max(spsi &
-                   * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
+                 * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
           drgb = cdblk2d * tv4(il)
           tnd_max = umag/(ztmst)
           tnd = - rfct * drgb
@@ -1759,7 +1771,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           rfct = rgas * tsg(il,l)/p(il,l)
           spsi = tv3(il)
           umag = max(spsi &
-                   * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
+                 * (urow(il,l) * cpsim(il) + vrow(il,l) * spsim(il)),v0)
           drgb = cdblk3d * tv4(il)
           tnd_max = umag/(ztmst)
           tnd = - rfct * drgb
@@ -1776,7 +1788,7 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           spsi = tv5(il)
           drgb = tv6(il)
           umag = max(spsi &
-                   * ( - urow(il,l) * spsim(il) + vrow(il,l) * cpsim(il)),v0)
+                 * ( - urow(il,l) * spsim(il) + vrow(il,l) * cpsim(il)),v0)
           tnd_max = umag/(ztmst)
           tnd = - rfct * drgb
           if (abs(tnd) > tnd_max) tnd = - spsi * tnd_max
@@ -1961,9 +1973,9 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
           dfac   = (3.6e-5) * (dzav(i,l)/20.) ** 2
           denom  = 1.0 + ztmst * dfac
           um(i,l)    = ( um(i,l) + ztmst * dfac * umean(i,l) ) &
-                         / denom
+                       / denom
           vm(i,l)    = ( vm(i,l) + ztmst * dfac * vmean(i,l) ) &
-                         / denom
+                       / denom
 
           !           sponge and evd drag applied on non-zonal wind only.
 

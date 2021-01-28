@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine tendcl8 (estg,esg,rmrow, &
-                          ilg,il1,il2,ilev,levs, &
-                          ztmst,moist,sref,spow)
+                    ilg,il1,il2,ilev,levs, &
+                    ztmst,moist,sref,spow)
 
   !     * may 24/2017 - m.lazare. for conversion to new xc40:
   !     *                         - replace ibm intrinsics by generic
@@ -79,7 +79,7 @@ subroutine tendcl8 (estg,esg,rmrow, &
   real :: r
   real :: rlim
   !
-  integer * 4 len
+  integer*4 :: len
   integer :: machine
   integer :: intsize
   !

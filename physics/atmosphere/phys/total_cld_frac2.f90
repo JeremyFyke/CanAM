@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
-                                 clw, cic, rel, rei, dz, & ! input
-                                 cldwatmin, ilg, il1, il2, ilev, nxloc)
+                           clw, cic, rel, rei, dz, & ! input
+                           cldwatmin, ilg, il1, il2, ilev, nxloc)
 
   !     apr 29/2012 - m. lazare.  separate cloud water/ice calculation.
   !     feb 5, 2009 - jason cole. original version total_cld_frac for gcm15g/h/i.
@@ -64,9 +64,9 @@ subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
   ! local
   !
 
-  real, parameter :: min_tau = 0.2, & ! threshold to compute cldo
-                         r_one   = 1.0, &
-                         r_zero  = 0.0
+  real, parameter :: min_tau = 0.2 ! threshold to compute cldo
+  real, parameter :: r_one   = 1.0
+  real, parameter :: r_zero  = 0.0
 
   real, dimension(ilg) :: cumtau ! accumulate cloud optical thickness
   real, dimension(ilg) :: count_cldy
@@ -135,15 +135,15 @@ subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
 
           if (clw_path > cldwatmin) then
             tauliqvis = clw(i,l,icol) &
-                                * (4.483e-04 + invrel * (1.501 + invrel &
-                                * (7.441e-01 - invrel * 9.620e-01)))
+                        * (4.483e-04 + invrel * (1.501 + invrel &
+                        * (7.441e-01 - invrel * 9.620e-01)))
           else
             tauliqvis = r_zero
           end if
 
           if (cic_path > cldwatmin) then
             tauicevis = cic(i,l,icol) &
-                                * ( - 0.303108e-04 + 0.251805e+01 * invrei)
+                        * ( - 0.303108e-04 + 0.251805e+01 * invrei)
           else
             tauicevis = r_zero
           end if

@@ -24,23 +24,23 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   real :: bsj0chi
   real :: bsj1
   real :: chi
-  real :: cpres
+  real, intent(in) :: cpres
   real :: dpeff
-  real :: dt
+  real, intent(in) :: dt
   real :: factor
-  real :: grav
+  real, intent(in) :: grav
   integer :: il
-  integer :: il1g
-  integer :: il2g
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1g
+  integer, intent(in) :: il2g
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: j
-  integer :: jlat
-  integer :: msg
+  integer, intent(in) :: jlat
+  integer, intent(in) :: msg
   integer :: n
   integer :: nbf
   real :: rc
-  real :: rgas
+  real, intent(in) :: rgas
   real :: rmax
   real :: rnu
   real :: shape
@@ -49,36 +49,36 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
 
   parameter(nbf = 10)
 
-  real, dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: du !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: alpha !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ed !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: eu !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qd !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qu !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qhat !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sd !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: su !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shat !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: u !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: v !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: du !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ed !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: eu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qhat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: su !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: u !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: v !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
 
   !
-  real, dimension(ilg) :: dsubcld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dsubcld !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilg) :: jb !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: jd !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: jt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: jb !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: jd !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: jt !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

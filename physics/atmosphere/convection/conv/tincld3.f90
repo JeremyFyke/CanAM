@@ -31,36 +31,36 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !     * multi-level work fields.
   !
 
-  real*8,  dimension(ilg,ilev)         :: tc !< Parcel temperature \f$[K]\f$
-  real*8,  dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: zf !< Local height above ground of model levels \f$[m]\f$
-  real*8,  dimension(ilg,ilev)         :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
-  real*8,  dimension(ilg,ilev)         :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
-  real*8,  dimension(ilg,ilev)         :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
-  real*8,  dimension(ilg,ilev)         :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: tc !< Parcel temperature \f$[K]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: zf !< Local height above ground of model levels \f$[m]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
 
   !
   !     * single-level work fields.
   !
-  integer, dimension(ilg)              :: lal !< Lowest model level for saturation conditions to be evaluated \f$[1]\f$
-  integer, dimension(ilg)              :: iskip !< Switch to control execution of calculations in subroutine \f$[1]\f$
+  integer, intent(in), dimension(ilg)              :: lal !< Lowest model level for saturation conditions to be evaluated \f$[1]\f$
+  integer, intent(in), dimension(ilg)              :: iskip !< Switch to control execution of calculations in subroutine \f$[1]\f$
 
   !
   !     * scalar quantities passed in.
   !
-  real :: rrl !< Latent heat of vaporization \f$[J/kg]\f$
-  real :: grav !< Acceleration due to gravity \f$[m/s^{2}]\f$
-  real :: cpres !< Specific heat at constant pressure \f$[J/kg/K]\f$
-  real :: eps1 !< Ratio of molecular weight of water vapor to the mean molecular weight of dry air \f$[1]\f$
-  real :: eps2 !< 1-EPS1 \f$[1]\f$
-  real :: a !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$ \f$[units]\f$
-  real :: b !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$\f$[units]\f$
+  real, intent(in) :: rrl !< Latent heat of vaporization \f$[J/kg]\f$
+  real, intent(in) :: grav !< Acceleration due to gravity \f$[m/s^{2}]\f$
+  real, intent(in) :: cpres !< Specific heat at constant pressure \f$[J/kg/K]\f$
+  real, intent(in) :: eps1 !< Ratio of molecular weight of water vapor to the mean molecular weight of dry air \f$[1]\f$
+  real, intent(in) :: eps2 !< 1-EPS1 \f$[1]\f$
+  real, intent(in) :: a !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$ \f$[units]\f$
+  real, intent(in) :: b !< Constant used in saturation vapour pressure calculation \f$e_{s}=exp(A-B/T)\f$\f$[units]\f$
 
-  integer :: ilg !< Index limit of the latitude/longitude column array \f$[1]\f$
-  integer :: ilev !< Index limit of the vertical levels (top to bottom) \f$[1]\f$
-  integer :: msg !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
-  integer :: il1 !< Start index of the longitude section array \f$[1]\f$
-  integer :: il2 !< End index of the longitude section array \f$[1]\f$
+  integer, intent(in) :: ilg !< Index limit of the latitude/longitude column array \f$[1]\f$
+  integer, intent(in) :: ilev !< Index limit of the vertical levels (top to bottom) \f$[1]\f$
+  integer, intent(in) :: msg !< Index of the starting level for prognostic moisture in the model \f$[1]\f$
+  integer, intent(in) :: il1 !< Start index of the longitude section array \f$[1]\f$
+  integer, intent(in) :: il2 !< End index of the longitude section array \f$[1]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

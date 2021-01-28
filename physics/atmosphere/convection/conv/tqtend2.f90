@@ -22,47 +22,47 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
   real :: acor1
   real :: acort
   real :: beta
-  real :: cp
-  real :: dt
+  real, intent(in) :: cp
+  real, intent(in) :: dt
   integer :: il
-  integer :: il1g
-  integer :: il2g
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1g
+  integer, intent(in) :: il2g
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
   integer :: l
-  integer :: msg
+  integer, intent(in) :: msg
   real :: qdif
   real :: qtemp
   real :: rnu
   real :: sdif
 
-  real, dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: s !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qs !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qu !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: su !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: du !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qhat !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shat !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sd !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qd !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ql !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsdt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: s !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: su !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: du !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qhat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: shat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ql !< Variable description\f$[units]\f$
 
-  real, dimension(ilg) :: dsubcld !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: mb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dsubcld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: mb !< Variable description\f$[units]\f$
 
-  integer, dimension(ilg) :: jt !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: mx !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: jt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: mx !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

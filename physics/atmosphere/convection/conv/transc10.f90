@@ -248,7 +248,7 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !     ******************************************************************
   !
   implicit none
-  real :: a
+  real, intent(in) :: a
   real :: adef
   real :: aptmp
   real :: arg1
@@ -256,96 +256,96 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real :: arg3
   real :: asec
   real :: atempo
-  real :: b
-  real :: cpres
-  real :: dt
-  real :: eps1
-  real :: eps2
+  real, intent(in) :: b
+  real, intent(in) :: cpres
+  real, intent(in) :: dt
+  real, intent(in) :: eps1
+  real, intent(in) :: eps2
   real :: epslim
   real :: est
   real :: estref
   real :: etmp
   real :: gamma
-  real :: grav
-  integer :: ico2
+  real, intent(in) :: grav
+  integer, intent(in) :: ico2
   integer :: idef
-  integer :: idua
-  integer :: iduc
-  integer :: ihno3
-  integer :: ihpo
+  integer, intent(in) :: idua
+  integer, intent(in) :: iduc
+  integer, intent(in) :: ihno3
+  integer, intent(in) :: ihpo
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilevm
-  integer :: ilg
-  integer :: ilgg
-  integer :: inh3
-  integer :: io3
-  integer :: ipam
-  integer :: iso2
-  integer :: iso4
-  integer :: issa
-  integer :: issc
-  integer :: isulf
-  integer :: isvchem
-  integer :: isvconv
-  integer :: itrac
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevm
+  integer, intent(in) :: ilg
+  integer, intent(inout) :: ilgg
+  integer, intent(in) :: inh3
+  integer, intent(in) :: io3
+  integer, intent(in) :: ipam
+  integer, intent(in) :: iso2
+  integer, intent(in) :: iso4
+  integer, intent(in) :: issa
+  integer, intent(in) :: issc
+  integer, intent(in) :: isulf
+  integer, intent(in) :: isvchem
+  integer, intent(in) :: isvconv
+  integer, intent(in) :: itrac
   integer :: l
-  integer :: msg
-  integer :: msgg
+  integer, intent(in) :: msg
+  integer, intent(inout) :: msgg
   integer :: msggt
   integer :: n
-  integer :: neqp
-  integer :: ntrac
-  integer :: ntraca
+  integer, intent(in) :: neqp
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntraca
   real :: qst
-  real :: rgas
+  real, intent(in) :: rgas
   real :: rgasd
-  real :: rgasv
-  real :: rrl
-  real :: saverad
+  real, intent(in) :: rgasv
+  real, intent(in) :: rrl
+  real, intent(in) :: saverad
   real :: tvfa
   real :: zero
   !
   !     * multi-level i/o fields.
   !
-  real, dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: cldsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntraca) :: xa !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntraca) :: xa !< Variable description\f$[units]\f$
   !
   !     * single-level i/o fields.
   !
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cscbrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tcsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: mb !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cscbrol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cscbrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tcsrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: mb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cscbrol !< Variable description\f$[units]\f$
 
-  integer, dimension(ilg) :: ishall !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: lalma !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -364,8 +364,8 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   !
   !     * tracer switches to do physics and/or chemistry.
   !
-  integer, dimension(ntrac) :: itrphs
-  integer, dimension(ntrac) :: itrcch
+  integer, intent(in), dimension(ntrac) :: itrphs
+  integer, intent(in), dimension(ntrac) :: itrcch
   !
   !*******************************************************************
   !     * internal work fields (first set are promoted for consistency
@@ -408,8 +408,8 @@ subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
   real, dimension(ilg,ilev,ntraca) :: rua
   real, dimension(ilg,ilev,neqp)   :: achpa
   real, dimension(ilg,ntrac)       :: acorx
-  real, dimension(ilg,ntrac)       :: xsrc
-  real, dimension(ilg,ntrac)       :: xsnk
+  real, intent(in), dimension(ilg,ntrac)       :: xsrc
+  real, intent(in), dimension(ilg,ntrac)       :: xsnk
   real, dimension(ilg,ilev)        :: hmng
   real, dimension(ilg,ilev)        :: pg
   real, dimension(ilg,ilev)        :: dsnfo

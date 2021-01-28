@@ -52,8 +52,8 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: bi
   real :: bw
   real :: c0
-  real :: c0fac
-  real :: cp
+  real, intent(in) :: c0fac
+  real, intent(in) :: cp
   real :: ddrat
   real :: eps1
   real :: eps2
@@ -62,20 +62,20 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   real :: estu
   real :: etmp
   real :: fac
-  real :: grav
+  real, intent(in) :: grav
   integer :: il
-  integer :: il1g
-  integer :: il2g
-  integer :: ilev
-  integer :: ilg
-  integer :: itrphs
+  integer, intent(in) :: il1g
+  integer, intent(in) :: il2g
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: itrphs
   integer :: j
   integer :: k
-  integer :: msg
+  integer, intent(in) :: msg
   real :: one
   real :: qstu
   real :: ratio
-  real :: rd
+  real, intent(in) :: rd
   real :: ri1
   real :: ri2
   real :: ri3
@@ -94,43 +94,43 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
 
 
-  real  , dimension(ilg,ilev) :: q !< Large-scale mean water vapor mixing ratio at layer mid-levels \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: t !< Large-scale meant temperature at layer mid-levels \f$[K]\f$
-  real  , dimension(ilg,ilev) :: p !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
-  real  , dimension(ilg,ilev) :: z !< Height above the local column surface of the layer mid-levels \f$[m]\f$
-  real  , dimension(ilg,ilev) :: s !< Ratio of the large-scale dry static energy to the specific heat at constant pressure \f$[K]\f$
-  real  , dimension(ilg,ilev) :: mu !< Updraft mass flux per unit base mass flux \f$[1]\f$
-  real  , dimension(ilg,ilev) :: eu !< Updraft entrainment rate per unit base mass flux \f$[m^{-1}]\f$
-  real  , dimension(ilg,ilev) :: du !< Updraft detrainment rate per unit base mass flux \f$[m^{-1}]\f$
-  real  , dimension(ilg,ilev) :: md !< Downdraft mass flux per unit base mass flux \f$[1]\f$
-  real  , dimension(ilg,ilev) :: ed !< Downdraft entrainment rate per unit base mass flux\f$[m^{-1}]\f$
-  real  , dimension(ilg,ilev) :: sd !< Ratio of the downdraft dry static energy to the specific heat at constant pressure \f$[K]\f$
-  real  , dimension(ilg,ilev) :: qd !< Downdraft water vapor mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: mc !< Sum of the updraft and downdraft mass flux per unit base mass flux \f$[1]\f$
-  real  , dimension(ilg,ilev) :: qu !< Updraft water vapor mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: su !< Ratio of the updraft dry static energy to the specific heat at constant pressure \f$[K]\f$
-  real  , dimension(ilg,ilev) :: zf !< Height of model interface levels above the local surface \f$[m]\f$
-  real  , dimension(ilg,ilev) :: qst !< Saturation value of the water vapor mixing ratio corresponding to the large-scale temperature \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: hmn !< Large-scale moist static energy \f$[J/kg]\f$
-  real  , dimension(ilg,ilev) :: hsat !< Large-scale moist static energy at saturation \f$[J/kg]\f$
-  real  , dimension(ilg,ilev) :: alpha !< Work array not currently used in subroutine \f$[units]\f$
-  real  , dimension(ilg,ilev) :: shat !< S interpolated to model interface levels \f$[K]\f$
-  real  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real  , dimension(ilg,ilev) :: edo !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real  , dimension(ilg,ilev) :: dzo !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
-  real  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
-  real  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: q !< Large-scale mean water vapor mixing ratio at layer mid-levels \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: t !< Large-scale meant temperature at layer mid-levels \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: p !< Large-scale pressure at layer mid-levels \f$[hPa]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: z !< Height above the local column surface of the layer mid-levels \f$[m]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: s !< Ratio of the large-scale dry static energy to the specific heat at constant pressure \f$[K]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: mu !< Updraft mass flux per unit base mass flux \f$[1]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: eu !< Updraft entrainment rate per unit base mass flux \f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: du !< Updraft detrainment rate per unit base mass flux \f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: md !< Downdraft mass flux per unit base mass flux \f$[1]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: ed !< Downdraft entrainment rate per unit base mass flux\f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: sd !< Ratio of the downdraft dry static energy to the specific heat at constant pressure \f$[K]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: qd !< Downdraft water vapor mixing ratio \f$[g/g]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: mc !< Sum of the updraft and downdraft mass flux per unit base mass flux \f$[1]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: qu !< Updraft water vapor mixing ratio \f$[g/g]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: su !< Ratio of the updraft dry static energy to the specific heat at constant pressure \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: zf !< Height of model interface levels above the local surface \f$[m]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: qst !< Saturation value of the water vapor mixing ratio corresponding to the large-scale temperature \f$[g/g]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: hmn !< Large-scale moist static energy \f$[J/kg]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: hsat !< Large-scale moist static energy at saturation \f$[J/kg]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: alpha !< Work array not currently used in subroutine \f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: shat !< S interpolated to model interface levels \f$[K]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: euo !< Updraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: edo !< Downdraft entrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: dzo !< Layer depths used in scalar chemical tracer convective effects calculations \f$[m]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: duo !< Updraft detrainment rate used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: mdo !< Downdraft mass flux used in scalar chemical tracer convective effects calculations \f$[m^{-1}]\f$
 
-  real  , dimension(ilg) :: eps0o !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
-  real  , dimension(ilg) :: wrk !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
+  real, intent(inout)  , dimension(ilg) :: eps0o !< Maximum updraft entrainment rate for the column \f$[m^{-1}]\f$
+  real, intent(inout)  , dimension(ilg) :: wrk !< Downdraft weighting function \f${[}\mu/(1+\mu PCP/EVP)]\f$ (note OUT) \f$[units]\f$
 
-  integer,dimension(ilg) :: jb !< Index for the base level of the convective region for the column \f$[1]\f$
-  integer,dimension(ilg) :: lel !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[1]\f$
-  integer,dimension(ilg) :: jt !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
-  integer,dimension(ilg) :: mx !< Lowest level for initiation of moist convection \f$[1]\f$
-  integer,dimension(ilg) :: j0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
-  integer,dimension(ilg) :: jd !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: jb !< Index for the base level of the convective region for the column \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: lel !< Level of neutral buoyancy for an undiluted parcel ascending from the base level\f$[1]\f$
+  integer, intent(inout),dimension(ilg) :: jt !< Top level of deep convection (initially set to LEL and subsequently re-evaluated (note INOUT) \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: mx !< Lowest level for initiation of moist convection \f$[1]\f$
+  integer, intent(inout),dimension(ilg) :: j0 !< Level of minimum saturated moist static energy (note OUT) \f$[1]\f$
+  integer, intent(inout),dimension(ilg) :: jd !< Level of the base of the updraft detrainment layer (note OUT) \f$[1]\f$
 
   !
   !     * internal work fields:

@@ -47,35 +47,35 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real :: arg3
   real :: arg4
   real :: arg5
-  real :: cpres
+  real, intent(in) :: cpres
   real :: dpldh
   real :: dpldl
   real :: dpst
   real :: dqdtmin
-  real :: dt
+  real, intent(in) :: dt
   real :: dtdtmin
   real :: dxdtmin
-  real :: grav
-  integer :: idua
-  integer :: iduc
-  integer :: ihpo
+  real, intent(in) :: grav
+  integer, intent(in) :: idua
+  integer, intent(in) :: iduc
+  integer, intent(in) :: ihpo
   integer :: il
-  integer :: ilev
-  integer :: ilevm
-  integer :: ilg
-  integer :: ilgg
-  integer :: iso2
-  integer :: iso4
-  integer :: isulf
-  integer :: isvchem
-  integer :: isvconv
-  integer :: itrac
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevm
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ilgg
+  integer, intent(in) :: iso2
+  integer, intent(in) :: iso4
+  integer, intent(in) :: isulf
+  integer, intent(in) :: isvchem
+  integer, intent(in) :: isvconv
+  integer, intent(in) :: itrac
   integer :: l
-  integer :: msg
-  integer :: msgg
+  integer, intent(in) :: msg
+  integer, intent(in) :: msgg
   integer :: n
-  integer :: ntrac
-  real :: rrl
+  integer, intent(in) :: ntrac
+  real, intent(in) :: rrl
   real :: zero
   real :: zfh
   real :: zfl
@@ -85,60 +85,60 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * with rest of shallow).
   !
 
-  real*8 , dimension(ilg,ilev) :: dz !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg,ilev) :: zg !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg,ilev) :: qct !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg,ilev) :: dz !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg,ilev) :: zg !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg,ilev) :: qct !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsrc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: pfo !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rhoa !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qfo !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dzo !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dct !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfo !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: auto !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsng !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tfe !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsnfo !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qlct !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsrc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: wrk3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: rhoa !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dzo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dct !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: auto !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsng !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tfe !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsnfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qlct !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
 
 
-  real, dimension(ilg,ilev,ntrac) :: wrkx !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xfo !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: wrkx !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xct !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xfo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
   !
   !     * single-level work fields.
   !
-  real, dimension(ilg) :: mbg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pcp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: mbg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: acor !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: pcp !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ntrac) :: acorx !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntrac) :: xsrc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntrac) :: xsnk !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntrac) :: acorx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntrac) :: xsrc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntrac) :: xsnk !< Variable description\f$[units]\f$
 
 
-  integer, dimension(ilg) :: lmag !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: lcl !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: lnb !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: iskip !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: ishall !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lnb !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: ishall !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -153,7 +153,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
 
-  integer, dimension(ntrac) :: itrphs
+  integer, intent(in), dimension(ntrac) :: itrphs
   !
   data zero   / 0.    /
   !

@@ -32,25 +32,25 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   real :: beta
   real :: bi
   real :: bw
-  real :: capelmt
-  real :: cp
+  real, intent(in) :: capelmt
+  real, intent(in) :: cp
   real :: debdt
-  real :: delt
+  real, intent(in) :: delt
   real :: dltaa
   real :: eb
   real :: eps1
   real :: eps2
   real :: fr
-  real :: grav
+  real, intent(in) :: grav
   integer :: iclos
   integer :: il
-  integer :: il1g
-  integer :: il2g
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1g
+  integer, intent(in) :: il2g
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: k
-  integer :: msg
-  real :: rd
+  integer, intent(in) :: msg
+  real, intent(in) :: rd
   real :: refm
   real :: slp
   real :: t2s
@@ -63,46 +63,46 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
   !     * i/o fields:
   !
 
-  real  , dimension(ilg,ilev) :: q !< Ambient water vapor mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: t !< Ambient temperature \f$[K]\f$
-  real  , dimension(ilg,ilev) :: z !< Height above the surface of mid-layer levels \f$[m]\f$
-  real  , dimension(ilg,ilev) :: s !< Ambient dry static energy /specific heat \f$[K]\f$
-  real  , dimension(ilg,ilev) :: p !< Ambient pressure \f$[hPa]\f$
-  real  , dimension(ilg,ilev) :: tp !< Parcel temperature \f$[K]\f$
-  real  , dimension(ilg,ilev) :: qs !< Ambient saturation mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: qu !< Updraft mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: su !< Updraft dry static energy/specific heat \f$[K]\f$
-  real  , dimension(ilg,ilev) :: mc !< Total mass flux/unit base mass flux \f$[1]\f$
-  real  , dimension(ilg,ilev) :: du !< Updraft detrainment rate/unit base mass flux \f$[m^{-1})]\f$
-  real  , dimension(ilg,ilev) :: mu !< Updraft mass flux/unit base mass flux \f$[1]\f$
-  real  , dimension(ilg,ilev) :: md !< Downdraft mass flux per unit base mass flux \f$[1]\f$
-  real  , dimension(ilg,ilev) :: qd !< Downdraft water vapor mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: sd !< Downdraft dray static energy/specific heat \f$[K]\f$
-  real  , dimension(ilg,ilev) :: alpha !< Vertical differencing parameter (=1 for upstream) \f$[1]\f$
-  real  , dimension(ilg,ilev) :: qhat !< Water vapor mixing ratio at layer interface levels \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: shat !< Dry static energy/(specific heat) at layer interface levels \f$[K]\f$
-  real  , dimension(ilg,ilev) :: dp !< Layer pressure thickness \f$[hPa]\f$
-  real  , dimension(ilg,ilev) :: qstp !< Parcel saturation mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: zf !< Interface level heights \f$[m]\f$
-  real  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: ug !< Eastward component of the ambient air velocity \f$[m/s]\f$
-  real  , dimension(ilg,ilev) :: vg !< Northward component of the ambient air velocity \f$[m/s]\f$
-  real  , dimension(ilg,ilev) :: dsr !< Density of ambient air to the density of dry air \f$[1]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: q !< Ambient water vapor mixing ratio \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: t !< Ambient temperature \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: z !< Height above the surface of mid-layer levels \f$[m]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: s !< Ambient dry static energy /specific heat \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: p !< Ambient pressure \f$[hPa]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: tp !< Parcel temperature \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: qs !< Ambient saturation mixing ratio \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: qu !< Updraft mixing ratio \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: su !< Updraft dry static energy/specific heat \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: mc !< Total mass flux/unit base mass flux \f$[1]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: du !< Updraft detrainment rate/unit base mass flux \f$[m^{-1})]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: mu !< Updraft mass flux/unit base mass flux \f$[1]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: md !< Downdraft mass flux per unit base mass flux \f$[1]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: qd !< Downdraft water vapor mixing ratio \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: sd !< Downdraft dray static energy/specific heat \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: alpha !< Vertical differencing parameter (=1 for upstream) \f$[1]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: qhat !< Water vapor mixing ratio at layer interface levels \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: shat !< Dry static energy/(specific heat) at layer interface levels \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: dp !< Layer pressure thickness \f$[hPa]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: qstp !< Parcel saturation mixing ratio \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: zf !< Interface level heights \f$[m]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: ql !< Updraft liquid water mixing ratio \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: ug !< Eastward component of the ambient air velocity \f$[m/s]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: vg !< Northward component of the ambient air velocity \f$[m/s]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: dsr !< Density of ambient air to the density of dry air \f$[1]\f$
 
-  real  , dimension(ilg) :: mb !< Base level mass flux \f$[kg/m^{2}/s]\f$
-  real  , dimension(ilg) :: qdb !< Downdraft water vapor mixing ratio at cloud base  \f$[g/g]\f$
-  real  , dimension(ilg) :: sdb !< Downdraft dry static energy/(specific heat) at cloud base \f$[K]\f$
-  real  , dimension(ilg) :: betau !< Updraft mass fluxes at cloud base \f$[kg/m^{2}/s]\f$
-  real  , dimension(ilg) :: betad !< Downdraft mass fluxes at cloud base \f$[kg/m^{2}/s]\f$
-  real  , dimension(ilg) :: cape !< Convective available potential energy \f$[J/kg]\f$
-  real  , dimension(ilg) :: tl !< parcel saturation temperature (i.e. temperature at the parcel LCL) \f$[K]\f$
-  real  , dimension(ilg) :: dsubcld !< pressure thickness of the layer between the base level and the parcel LCL \f$[hPa]\f$
+  real, intent(inout)  , dimension(ilg) :: mb !< Base level mass flux \f$[kg/m^{2}/s]\f$
+  real, intent(in)  , dimension(ilg) :: qdb !< Downdraft water vapor mixing ratio at cloud base  \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg) :: sdb !< Downdraft dry static energy/(specific heat) at cloud base \f$[K]\f$
+  real, intent(in)  , dimension(ilg) :: betau !< Updraft mass fluxes at cloud base \f$[kg/m^{2}/s]\f$
+  real, intent(in)  , dimension(ilg) :: betad !< Downdraft mass fluxes at cloud base \f$[kg/m^{2}/s]\f$
+  real, intent(in)  , dimension(ilg) :: cape !< Convective available potential energy \f$[J/kg]\f$
+  real, intent(in)  , dimension(ilg) :: tl !< parcel saturation temperature (i.e. temperature at the parcel LCL) \f$[K]\f$
+  real, intent(in)  , dimension(ilg) :: dsubcld !< pressure thickness of the layer between the base level and the parcel LCL \f$[hPa]\f$
 
-  integer,dimension(ilg) :: lcl !< Index of the level closest to the lifting condensation level of the parcel \f$[1]\f$
-  integer,dimension(ilg) :: lel !< Index of the highest level that can be reached by a buoyant parcel \f$[1]\f$
-  integer,dimension(ilg) :: jt !< Index of the top of the convective layer \f$[1]\f$
-  integer,dimension(ilg) :: mx !< Base level index \f$[1]\f$
-  integer,dimension(ilg) :: j0 !< Index of the level of the base of the detrainment layer \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: lcl !< Index of the level closest to the lifting condensation level of the parcel \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: lel !< Index of the highest level that can be reached by a buoyant parcel \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: jt !< Index of the top of the convective layer \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: mx !< Base level index \f$[1]\f$
+  integer, intent(in),dimension(ilg) :: j0 !< Index of the level of the base of the detrainment layer \f$[1]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

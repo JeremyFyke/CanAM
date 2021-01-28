@@ -28,33 +28,33 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !     * from the pbl to its level of neutral buoyancy.
   !
   implicit none
-  real :: a
+  real, intent(in) :: a
   real :: adef
   real :: atmp
-  real :: b
-  real :: cpres
+  real, intent(in) :: b
+  real, intent(in) :: cpres
   real :: dxdg
   real :: dz
-  real :: eps1
-  real :: eps2
-  real :: grav
+  real, intent(in) :: eps1
+  real, intent(in) :: eps2
+  real, intent(in) :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilevm
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevm
+  integer, intent(in) :: ilg
   integer :: itrigg
   integer :: l
   integer :: ldef
-  integer :: msg
-  real :: rgas
-  real :: rgasv
-  real :: rgocp
-  real :: rrl
+  integer, intent(in) :: msg
+  real, intent(in) :: rgas
+  real, intent(in) :: rgasv
+  real, intent(in) :: rgocp
+  real, intent(in) :: rrl
   real :: tpv
   real :: tv
-  real :: tvfa
+  real, intent(in) :: tvfa
   real :: zero
 
   parameter (itrigg = 0)
@@ -62,28 +62,28 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !     * i/o fields:
   !
 
-  real  , dimension(ilg,ilev) :: q !< Grid slice of model water vapour mixing ratio on model levels \f$[g/g]\f$
-  real  , dimension(ilg,ilev) :: t !< Grid slice of model prognostic temperature on model levels \f$[K]\f$
-  real  , dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: q !< Grid slice of model water vapour mixing ratio on model levels \f$[g/g]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: t !< Grid slice of model prognostic temperature on model levels \f$[K]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: tc !< Parcel temperature \f$[K]\f$
   real  , dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real  , dimension(ilg,ilev) :: qstc !< Saturation mixing ratio for the parcel \f$[units]\f$
-  real  , dimension(ilg,ilev) :: z !< Height above the local column surface of model half levels (centers of layers) \f$[m]\f$
-  real  , dimension(ilg,ilev) :: pf !< Grid slice of pressure on model layer interface levels \f$[mb]\f$
-  real  , dimension(ilg,ilev) :: p !< Grid slice of pressure on model levels \f$[mb]\f$
-  real  , dimension(ilg,ilev) :: hmn !< Moist static energy of the mean background air for the column \f$[units]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: qstc !< Saturation mixing ratio for the parcel \f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: z !< Height above the local column surface of model half levels (centers of layers) \f$[m]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: pf !< Grid slice of pressure on model layer interface levels \f$[mb]\f$
+  real, intent(in)  , dimension(ilg,ilev) :: p !< Grid slice of pressure on model levels \f$[mb]\f$
+  real, intent(inout)  , dimension(ilg,ilev) :: hmn !< Moist static energy of the mean background air for the column \f$[units]\f$
 
-  real  , dimension(ilg) :: tl !< Parcel temperature at the LCL \f$[K]\f$
-  real  , dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
+  real, intent(inout)  , dimension(ilg) :: tl !< Parcel temperature at the LCL \f$[K]\f$
+  real, intent(inout)  , dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
                                  !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
-  real  , dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
-  real  , dimension(ilg) :: pressg !< Grid slice of surface pressure \f$[Pa]\f$
-  real  , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
+  real, intent(inout)  , dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
+  real, intent(in)  , dimension(ilg) :: pressg !< Grid slice of surface pressure \f$[Pa]\f$
+  real, intent(in)  , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
 
-  integer, dimension(ilg) :: lcl !< The lifting condensation level for an ascending, undiluted parcel of air initiated
+  integer, intent(inout), dimension(ilg) :: lcl !< The lifting condensation level for an ascending, undiluted parcel of air initiated
                                  !! at the MAXI level \f$[1]\f$
-  integer, dimension(ilg) :: lnb !< The level of neutral buoyancy \f$[1]\f$
-  integer, dimension(ilg) :: maxi !< The model level at which convection is initiated \f$[1]\f$
-  integer, dimension(ilg) :: lpbl !< The level corresponding to the top of the planetary boundary layer \f$[1]\f$
+  integer, intent(inout), dimension(ilg) :: lnb !< The level of neutral buoyancy \f$[1]\f$
+  integer, intent(inout), dimension(ilg) :: maxi !< The model level at which convection is initiated \f$[1]\f$
+  integer, intent(inout), dimension(ilg) :: lpbl !< The level corresponding to the top of the planetary boundary layer \f$[1]\f$
 
   !
   !     * internal work fields (the first set are promoted to

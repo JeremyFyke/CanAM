@@ -36,63 +36,63 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !     * from the pbl to its level of neutral buoyancy.
   !-------------------------------------------------------------------------
   implicit none
-  real :: a
-  real :: adef
+  real, intent(in) :: a
+  real, intent(in) :: adef
   real :: atmp
-  real :: b
-  real :: cpres
+  real, intent(in) :: b
+  real, intent(in) :: cpres
   real :: dxdg
-  real :: eps1
-  real :: eps2
-  real :: grav
+  real, intent(in) :: eps1
+  real, intent(in) :: eps2
+  real, intent(in) :: grav
   integer :: il
-  integer :: ilev
-  integer :: ilevm
-  integer :: ilg
-  integer :: ilgg
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevm
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ilgg
   integer :: l
-  integer :: msg
-  real :: rgas
-  real :: rgasv
-  real :: rrl
+  integer, intent(in) :: msg
+  real, intent(in) :: rgas
+  real, intent(in) :: rgasv
+  real, intent(in) :: rrl
   real :: tpv
   real :: tv
-  real :: tvfa
+  real, intent(in) :: tvfa
   !
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real*8,  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
-  real*8,  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
+  real*8, intent(in),  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
 
 
-  real*8,  dimension(ilg)              :: fcb !< Variable description\f$[units]\f$
+  real*8, intent(inout),  dimension(ilg)              :: fcb !< Variable description\f$[units]\f$
 
   real*8                                  :: zero
   real*8                                  :: p999999
   !
-  real,    dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
-  real,    dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
-  real,    dimension(ilg,ilev)         :: fact !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
+  real, intent(inout),    dimension(ilg,ilev)         :: fact !< Variable description\f$[units]\f$
 
-  real,    dimension(ilg)         :: hmnm !< Variable description\f$[units]\f$
-  real,    dimension(ilg)         :: qm !< Variable description\f$[units]\f$
-  real,    dimension(ilg)         :: mb !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)         :: hmnm !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)         :: qm !< Variable description\f$[units]\f$
+  real, intent(in),    dimension(ilg)         :: mb !< Variable description\f$[units]\f$
 
-  integer, dimension(ilg) :: lmag !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: lcl !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: iskip !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: ltm !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: lmag !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: lcl !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: iskip !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: ltm !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

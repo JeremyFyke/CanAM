@@ -20,10 +20,10 @@ subroutine budcor(xsrc1,xsrc2,xsnk,xnet,il1,il2,ilg,ntrac)
   !-----------------------------------------------------------------------
   !
   implicit none
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: ntrac
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ntrac
   !
   real, intent(inout), dimension(ilg,ntrac) :: xsrc1 !< Variable description\f$[units]\f$
   real, intent(inout), dimension(ilg,ntrac) :: xsrc2 !< Variable description\f$[units]\f$

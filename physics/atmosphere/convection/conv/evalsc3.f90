@@ -37,24 +37,24 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !-------------------------------------------------------------------------
   implicit none
   real :: drdqv
-  real :: eps1
-  real :: grav
+  real, intent(in) :: eps1
+  real, intent(in) :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ilgg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(inout) :: ilgg
   integer :: jno
   integer :: jyes
   integer :: l
-  integer :: msg
+  integer, intent(in) :: msg
   real :: rfx
-  real :: rgas
-  real :: rgasv
-  real :: rgocp
+  real, intent(in) :: rgas
+  real, intent(in) :: rgasv
+  real, intent(in) :: rgocp
   real :: tpot
-  real :: tvfa
+  real, intent(in) :: tvfa
   real :: tvp
   real :: vptflx
   real :: wstar
@@ -64,24 +64,24 @@ subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
   !     * multi-level i/o fields.
   !
 
-  real  , dimension(ilg,ilev)  :: t !< Variable description\f$[units]\f$
-  real  , dimension(ilg,ilev)  :: z !< Variable description\f$[units]\f$
-  real  , dimension(ilg,ilev)  :: q !< Variable description\f$[units]\f$
-  real  , dimension(ilg,ilev)  :: p !< Variable description\f$[units]\f$
-  real  , dimension(ilg,ilev)  :: dz !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: t !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: z !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: q !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: p !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg,ilev)  :: dz !< Variable description\f$[units]\f$
 
   !
   !     * single-level i/o fields.
   !
-  real  , dimension(ilg)  :: mb !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: wst !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)  :: mb !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)  :: qfxrow !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)  :: tfxrow !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)  :: wst !< Variable description\f$[units]\f$
 
-  integer,dimension(ilg)  :: maxi !< Variable description\f$[units]\f$
-  integer,dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
-  integer,dimension(ilg)  :: lpbl !< Variable description\f$[units]\f$
-  integer,dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
+  integer, intent(inout),dimension(ilg)  :: maxi !< Variable description\f$[units]\f$
+  integer, intent(inout),dimension(ilg)  :: iclos !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)  :: lpbl !< Variable description\f$[units]\f$
+  integer, intent(inout),dimension(ilg)  :: ishall !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

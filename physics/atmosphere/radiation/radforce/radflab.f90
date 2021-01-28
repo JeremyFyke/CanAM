@@ -11,12 +11,12 @@ subroutine radflab(lr,levrf,ptoit,lh,ilev)
   !
   implicit none
   !
-  integer, dimension(levrf) :: lr !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(levrf) :: lr !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !
-  real :: ptoit !< Variable description\f$[units]\f$
-  integer :: levrf !< Variable description\f$[units]\f$
-  integer :: ilev !< Variable description\f$[units]\f$
+  real, intent(in) :: ptoit !< Variable description\f$[units]\f$
+  integer, intent(in) :: levrf !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
   integer :: lhtop
   integer :: l
   !==================================================================

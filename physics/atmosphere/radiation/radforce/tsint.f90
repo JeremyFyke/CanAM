@@ -12,13 +12,13 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
   !
   implicit none
   !
-  real, dimension(nin) :: rval !< space for return values\f$[units]\f$
-  real*8 :: curr_time !< current time\f$[units]\f$
-  real*8 , dimension(nt) :: times !< times corresponding to 2nd dim of TS\f$[units]\f$
-  real, dimension(ld,nt) :: ts !< nodal values\f$[units]\f$
-  integer :: ld !< leading dim of TS\f$[units]\f$
-  integer :: nin !< number of values to interpolate\f$[units]\f$
-  integer :: nt !< number of temporal nodes\f$[units]\f$
+  real, intent(inout), dimension(nin) :: rval !< space for return values\f$[units]\f$
+  real*8, intent(in) :: curr_time !< current time\f$[units]\f$
+  real*8, intent(in) , dimension(nt) :: times !< times corresponding to 2nd dim of TS\f$[units]\f$
+  real, intent(in), dimension(ld,nt) :: ts !< nodal values\f$[units]\f$
+  integer, intent(in) :: ld !< leading dim of TS\f$[units]\f$
+  integer, intent(in) :: nin !< number of values to interpolate\f$[units]\f$
+  integer, intent(in) :: nt !< number of temporal nodes\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

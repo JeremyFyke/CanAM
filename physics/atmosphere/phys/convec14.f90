@@ -61,11 +61,11 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   real :: dtdscr
   integer :: i
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilevm
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilevm
+  integer, intent(in) :: ilg
   integer :: j
   integer :: jno
   integer :: jyes
@@ -73,9 +73,9 @@ subroutine convec14(th,pressg,del,shj,shtj, &
   integer :: l
   integer :: len
   integer :: lengath
-  integer :: lev
+  integer, intent(in) :: lev
   integer :: nups
-  real :: rgocp
+  real, intent(in) :: rgocp
   real :: tt
 
   !     * i/o fields:

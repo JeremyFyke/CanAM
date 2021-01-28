@@ -16,8 +16,8 @@ function kf3(rk,arg)
   !     * based on ellf of numerical recipes
   !
   implicit none
-  real*8 :: rk !< Variable description\f$[units]\f$
-  real*8 :: arg !< Variable description\f$[units]\f$
+  real*8, intent(in) :: rk !< Variable description\f$[units]\f$
+  real*8, intent(in) :: arg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

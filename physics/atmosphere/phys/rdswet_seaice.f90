@@ -14,21 +14,21 @@ subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
   implicit none
 
   !     * input scalars
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  real :: delt !< Variable description\f$[units]\f$
-  real :: gc_min !< Variable description\f$[units]\f$
-  real :: gc_max !< Variable description\f$[units]\f$
-  real :: reff0 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: gc_min !< Variable description\f$[units]\f$
+  real, intent(in) :: gc_max !< Variable description\f$[units]\f$
+  real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
 
   !     * input arrays.
-  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dens !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gc !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gt !< Variable description\f$[units]\f
+  real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dens !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f
   !     * input/output arrays.
-  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -10,22 +10,22 @@ subroutine intranoz(ozrow,ozrol, &
   !     *                            of transient ozone.
   !
   implicit none
-  real :: delt
+  real, intent(in) :: delt
   real :: fmsec
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: levoz
-  integer :: mday
+  integer, intent(in) :: levoz
+  integer, intent(in) :: mday
   real :: sec0
   real :: secsm
   !
-  real, dimension(ilg,levoz) :: ozrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,levoz) :: ozrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levoz) :: ozrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levoz) :: ozrol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

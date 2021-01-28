@@ -20,32 +20,32 @@ subroutine abcvdq6 (a,b,c,cl, ef ,cdvlh,grav, &
 
   implicit none
   real :: d
-  real :: grav
+  real, intent(in) :: grav
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: lev
-  integer :: levs
+  integer, intent(in) :: lev
+  integer, intent(in) :: levs
   integer :: m
   integer :: msg
   real :: ovds
-  real :: rgas
-  real :: todt
-  real, dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rkq !< Variable description\f$[units]\f$
-  real, dimension(ilg, lev) :: shtj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: thl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ef !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cdvlh !< Variable description\f$[units]\f$
+  real, intent(in) :: rgas
+  real, intent(in) :: todt
+  real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: rkq !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: thl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ef !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cdvlh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -42,29 +42,29 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real :: hsq
   real :: hsqmax
   integer :: i
-  integer :: idamp
-  integer :: ifizgwd
+  integer, intent(in) :: idamp
+  integer, intent(in) :: ifizgwd
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevm
-  integer :: ilg
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
   integer :: l
   integer :: len
   integer :: lengw
-  integer :: lonsl
+  integer, intent(in) :: lonsl
   integer :: lref
   integer :: lrefm
-  integer :: lrefp
+  integer, intent(in) :: lrefp
   integer :: nlatj
   real :: qvc
   real :: qvcrit
   real :: ratio
-  real :: rgas
-  real :: rgocp
+  real, intent(in) :: rgas
+  real, intent(in) :: rgocp
   real :: sigb
   real :: taufac
   real :: tendfac
@@ -78,42 +78,42 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real :: zero
   real :: zscht
   real :: zspong
-  real :: ztmst
+  real, intent(in) :: ztmst
 
   !     * lrefp is the index of the model level below the reference level
 
   !     * i/o arrays passed from main.
 
-  real, dimension(ilg,ilev) :: urow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gc !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: env !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: urow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: env !< Variable description\f$[units]\f$
 
   !     * vertical positionning arrays.
 
-  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
 
   !     * logical :: switches to control roof drag and envelop gw drag.
 
-  logical :: dampfac !< Variable description\f$[units]\f$
-  logical :: envelop !< Variable description\f$[units]\f$
+  logical, intent(in) :: dampfac !< Variable description\f$[units]\f$
+  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
   !
   !     * arrays to calculate component tendencies
   !     * (only used if ifizgwd=1).
   !
-  real, dimension(ilg,ilev) :: ugrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vgrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: usrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vsrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ugrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vgrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: usrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vsrow !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -169,10 +169,10 @@ subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
   real, dimension(ilev) :: dsum
   real, dimension(ilg,ilev) :: utspng
   real, dimension(ilg,ilev) :: vtspng
-  real, dimension(ilg,ilev) :: unotnd
-  real, dimension(ilg,ilev) :: vnotnd
+  real, intent(in), dimension(ilg,ilev) :: unotnd
+  real, intent(in), dimension(ilg,ilev) :: vnotnd
   !
-  logical :: lmam
+  logical, intent(in) :: lmam
 
   !     * constants values defined in data statement are :
 

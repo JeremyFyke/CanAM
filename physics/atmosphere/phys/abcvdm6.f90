@@ -17,28 +17,28 @@ subroutine abcvdm6 (a,b,c, cl,cdvlm,grav,il1,il2,ilg,ilev,rgas, &
 
   implicit none
   real :: d
-  real :: grav
+  real, intent(in) :: grav
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
   real :: ovds
-  real :: rgas
-  real :: todt
-  logical :: nogwdrg
+  real, intent(in) :: rgas
+  real, intent(in) :: todt
+  logical, intent(in) :: nogwdrg
 
-  real, dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rkm !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cdvlm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cl !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: rkm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cdvlm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

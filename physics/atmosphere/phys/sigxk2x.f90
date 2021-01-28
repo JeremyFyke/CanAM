@@ -13,18 +13,18 @@ subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
   !
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
-  integer :: nk
-  integer :: nk1
-  real :: rgocp
+  integer, intent(in) :: nk
+  integer, intent(in) :: nk1
+  real, intent(in) :: rgocp
 
-  real, dimension(ilg,nk) :: shtxkj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: shxkj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: shtxkj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: shxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

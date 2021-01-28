@@ -17,18 +17,18 @@ subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
   !     *                                height at model levels.
   !
   implicit none
-  real :: grav
+  real, intent(in) :: grav
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevm
-  integer :: ilevp1
-  integer :: ilg
+  integer, intent(in) :: ilevp1
+  integer, intent(in) :: ilg
   integer :: ilt
   integer :: l
-  integer :: lev
-  real :: rgas
+  integer, intent(in) :: lev
+  real, intent(in) :: rgas
   real :: rog
   !
   real, intent(out), dimension(ilg,ilev)   :: pf !< Variable description\f$[units]\f$

@@ -31,19 +31,19 @@ subroutine vrossr(p, a,b,c,d,delta,ilg,il1,il2,m)
 
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: m
+  integer, intent(in) :: m
   real :: x
 
-  real, dimension(ilg,1) :: p !< Variable description\f$[units]\f$
-  real, dimension(ilg,1) :: a !< Variable description\f$[units]\f$
-  real, dimension(ilg,1) :: b !< Variable description\f$[units]\f$
-  real, dimension(ilg,1) :: c !< Variable description\f$[units]\f$
-  real, dimension(ilg,1) :: d !< Variable description\f$[units]\f$
-  real, dimension(ilg,1) :: delta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,1) :: p !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,1) :: a !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,1) :: b !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,1) :: c !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,1) :: d !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,1) :: delta !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

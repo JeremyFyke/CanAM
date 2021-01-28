@@ -55,15 +55,15 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   real :: cut
   real :: cvol
   real :: grav
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: ipam
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ipam
   integer :: j
   integer :: jp1
   integer :: k
-  integer :: lay
-  integer :: lev
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
   integer :: lev1
   real :: one
   real :: p
@@ -91,35 +91,35 @@ subroutine clouds18(ccld, cld, rh, clw, cic, &
   !     * output arrays...
   !
 
-  real, dimension(ilg,lay) :: ccld !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: rh !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: clw !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: cic !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: wcdw !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: wcdi !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: radeqvw !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: radeqvi !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: cldcdd !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: eta !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ccld !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: cld !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: rh !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: clw !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: cic !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: wcdw !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: wcdi !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: radeqvw !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: radeqvi !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: cldcdd !< Variable description \f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: eta !< Variable description \f$[units]\f$
 
   !     * input arrays...
 
-  real, dimension(ilg,lay) :: shj !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: dz !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: qlwc !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: qiwc !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: t !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: h !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: zclf !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: zcdn !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: bcyload !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: sclf !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: scdn !< Variable description \f$[units]\f$
-  real, dimension(ilg,lay) :: slwc !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: shj !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dz !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: qlwc !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: qiwc !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: t !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: h !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: zclf !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: zcdn !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: bcyload !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: sclf !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: scdn !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: slwc !< Variable description \f$[units]\f$
 
-  real, dimension(ilg) :: psfc !< Variable description \f$[units]\f$
-  real, dimension(ilg) :: tcv !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg) :: psfc !< Variable description \f$[units]\f$
+  real, intent(in), dimension(ilg) :: tcv !< Variable description \f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

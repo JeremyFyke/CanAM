@@ -44,20 +44,20 @@ subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
 
   implicit none
   integer :: i
-  integer :: if
-  integer :: ilev
-  integer :: ilg
-  integer :: is
+  integer, intent(in) :: if
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: is
   integer :: l
-  integer :: lev
+  integer, intent(in) :: lev
   integer :: nc4to8
 
-  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
-  real, dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgb !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

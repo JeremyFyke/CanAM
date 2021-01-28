@@ -18,24 +18,24 @@ subroutine tqgcal (tsg,qsg,tsh,qsh,sg,sh, &
   !
   !     * control parameters.
   !
-  integer :: is !< Variable description\f$[units]\f$
-  integer :: if !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in) :: is !< Variable description\f$[units]\f$
+  integer, intent(in) :: if !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: l !< Variable description\f$[units]\f$
   !
   !     * output.
   !
-  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qsg !< Variable description\f$[units]\f$
   !
   !     * input.
   !
-  real, dimension(ilg,ilev) :: tsh !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qsh !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qsh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

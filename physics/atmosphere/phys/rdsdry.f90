@@ -15,32 +15,32 @@ subroutine rdsdry(snow,tsnow,zsnow,tzsnow,rhosno,reff, &
   implicit none
 
   !     * integer :: constants.
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
   integer :: k
   integer :: i
   integer :: l
   integer :: m
-  real :: reff0 !< Variable description\f$[units]\f$
+  real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
   integer, parameter :: kmax = 11
   integer, parameter :: lmax = 31
   integer, parameter :: mmax = 8
 
   !     * input/output arrays.
-  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
 
   !     * input arrays.
-  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tzsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tzsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
 
-  real :: delt !< Variable description\f$[units]\f$
-  real :: gcmin !< Variable description\f$[units]\f$
-  real :: gcmax !< Variable description\f$[units]\f$
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: gcmin !< Variable description\f$[units]\f$
+  real, intent(in) :: gcmax !< Variable description\f$[units]\f$
   real*8 :: kappa
   real*8 :: tau
   real*8 :: drdt

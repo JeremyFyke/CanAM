@@ -290,34 +290,34 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real :: hv
   integer :: i2ndie
   integer :: icall
-  integer :: icosp
+  integer, intent(in) :: icosp
   integer :: icvsg
-  integer :: iiwc
+  integer, intent(in) :: iiwc
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevm
-  integer :: ilg
-  integer :: ilwc
-  integer :: ipam
-  integer :: isavls
-  integer :: iso4
-  integer :: issa
-  integer :: issc
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ilwc
+  integer, intent(in) :: ipam
+  integer, intent(in) :: isavls
+  integer, intent(in) :: iso4
+  integer, intent(in) :: issa
+  integer, intent(in) :: issc
   integer :: isubg
-  integer :: isulf
+  integer, intent(in) :: isulf
   integer :: itotevp
   integer :: itotsub
   integer :: jk
   integer :: jkp
   integer :: l
-  integer :: lev
+  integer, intent(in) :: lev
   integer :: lev1
-  integer :: levs
+  integer, intent(in) :: levs
   integer :: msg
   integer :: nex
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   real :: one
   real :: pcdnc
   real :: pi
@@ -436,7 +436,7 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   real :: zsr
   real :: zss
   real :: zthomi
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: ztte
   real :: zxibic
   real :: zxima
@@ -456,64 +456,64 @@ subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
   !
   !     * arrays shared with physics.
   !
-  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pblt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays, under control of "ISAVLS".
   !
-  real, dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
 
   !
   !     * diagnostic output arrays, under control of "ICOSP".

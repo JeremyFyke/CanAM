@@ -11,28 +11,28 @@ subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
   !
   implicit none
 
-  real :: reff0
-  integer :: ilg
-  integer :: il1
-  integer :: il2
+  real, intent(inout) :: reff0
+  integer, intent(in) :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
   integer :: i
   !
   !     * input/output arrays.
   !
-  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: spcp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
   real, dimension(ilg) :: taud !< Variable description\f$[units]\f$
   real, parameter :: spcmin = 1.157407407e-8
   real, parameter :: tauinf = 1.e+20
-  real  :: delt !< Variable description\f$[units]\f$
-  real  :: zsnmin !< Variable description\f$[units]\f$
-  real  :: zsnmax !< Variable description\f$[units]\f$
-  real  :: gcmin !< Variable description\f$[units]\f$
-  real  :: gcmax !< Variable description\f$[units]\f$
+  real, intent(in)  :: delt !< Variable description\f$[units]\f$
+  real, intent(in)  :: zsnmin !< Variable description\f$[units]\f$
+  real, intent(in)  :: zsnmax !< Variable description\f$[units]\f$
+  real, intent(in)  :: gcmin !< Variable description\f$[units]\f$
+  real, intent(in)  :: gcmax !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

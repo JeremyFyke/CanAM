@@ -55,7 +55,7 @@ subroutine sdet4 (mnth, day)
   !     -----------------------------------------------------------------
 
   implicit none
-  real :: day
+  real, intent(in) :: day
   real :: daypyr
   real :: dec
   real :: deg2rad
@@ -67,7 +67,7 @@ subroutine sdet4 (mnth, day)
   integer :: l
   integer :: lval
   integer :: maxday
-  integer :: mnth
+  integer, intent(inout) :: mnth
   real :: obq
   real :: obqr
   real :: omega

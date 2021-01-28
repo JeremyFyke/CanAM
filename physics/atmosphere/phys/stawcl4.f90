@@ -24,22 +24,22 @@ subroutine stawcl4 (stawsij, shbj,shbj1,shj, &
   real :: delk
   real :: delkp1
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
-  integer :: nk
-  integer :: nkm1
-  integer :: nkp1
-  real :: rgocp
+  integer, intent(in) :: nk
+  integer, intent(in) :: nkm1
+  integer, intent(in) :: nkp1
+  real, intent(in) :: rgocp
   real :: sfk
   real :: sfkp1
   real :: x
   !
-  real, dimension(ilg,nk) :: shbj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: shbj1 !< Variable description\f$[units]\f$
-  real, dimension(ilg,nkm1,6) :: stawsij !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nk) :: shbj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shbj1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nkm1,6) :: stawsij !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

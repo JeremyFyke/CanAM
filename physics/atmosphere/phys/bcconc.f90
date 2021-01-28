@@ -27,18 +27,18 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
 
   implicit none
 
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: j !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bcsno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: depb !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rofn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bcsno !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: spcp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rofn !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -53,13 +53,13 @@ subroutine bcconc(zsnow,gcrow,bcsno,depb,spcp,rofn,rhosno, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  real  :: delt
+  real, intent(in)  :: delt
   real  :: coeff1
   real  :: coeff2
-  real  :: zsnmin
-  real  :: zsnmax
-  real  :: gcmin
-  real  :: gcmax
+  real, intent(in)  :: zsnmin
+  real, intent(in)  :: zsnmax
+  real, intent(in)  :: gcmin
+  real, intent(in)  :: gcmax
   real  :: zsn
   !
   real, parameter :: k = 1.e-1

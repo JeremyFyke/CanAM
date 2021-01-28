@@ -32,9 +32,9 @@ function rd3(x,y,z)
   real*8 :: c4
   real*8 :: c5
   real*8 :: c6
-  real*8 :: x !< Variable description\f$[units]\f$
-  real*8 :: y !< Variable description\f$[units]\f$
-  real*8 :: z !< Variable description\f$[units]\f$
+  real*8, intent(in) :: x !< Variable description\f$[units]\f$
+  real*8, intent(in) :: y !< Variable description\f$[units]\f$
+  real*8, intent(in) :: z !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

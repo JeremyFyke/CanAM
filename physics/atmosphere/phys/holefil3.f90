@@ -23,12 +23,12 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   !
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
-  integer :: lonsl
+  integer, intent(in) :: lonsl
   integer :: nlatj
   real :: qd1
   real :: qd2
@@ -42,9 +42,9 @@ subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
   real :: sumqex
   real :: zero
   !
-  real, dimension(ilg) :: qrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qaddrol !< Variable description\f$[units]\f$
-  real   :: qmin !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qaddrol !< Variable description\f$[units]\f$
+  real, intent(in)   :: qmin !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

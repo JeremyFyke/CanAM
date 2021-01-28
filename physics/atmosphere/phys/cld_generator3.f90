@@ -104,14 +104,14 @@ subroutine cld_generator3(cic_sub, clw_sub, ncldy, &
   real(8), dimension(ilg) :: x2
   real(8), dimension(ilg) :: y2
 
-  real, dimension(ilg,lay) :: alpha ! fraction of maximum/random cloud overlap
-  real, dimension(ilg,lay) :: rcorr ! fraction of maximum/random cloud condensate overlap
+  real, intent(inout), dimension(ilg,lay) :: alpha ! fraction of maximum/random cloud overlap
+  real, intent(inout), dimension(ilg,lay) :: rcorr ! fraction of maximum/random cloud condensate overlap
 
-  integer(4) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
+  integer(4), intent(in) , dimension(ilg,4) :: iseedrow ! seed for kissvec rng
 
-  integer, dimension(ilg) :: i_loc ! place the new subcolumns into the arrays starting from the front
+  integer, intent(inout), dimension(ilg) :: i_loc ! place the new subcolumns into the arrays starting from the front
 
-  logical, dimension(ilg) :: l_cld
+  logical, intent(inout), dimension(ilg) :: l_cld
 
   !
   ! local data (scalars)

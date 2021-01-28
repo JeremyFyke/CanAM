@@ -25,9 +25,9 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   real :: gamrgog
   real :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   real :: rayon
   real :: rgas
   real :: rgasv
@@ -38,11 +38,11 @@ subroutine mslp(pmsl,tl,pressg,phis,shjl,ilg,il1,il2)
   real :: tw
   real :: ww
   !
-  real, dimension(ilg) :: pmsl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: phis !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: shjl !< Variable description\f$[units]\f$\
+  real, intent(inout), dimension(ilg) :: pmsl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: phis !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shjl !< Variable description\f$[units]\f$\
   !==================================================================
   ! physical (adjustable) parameters
   !

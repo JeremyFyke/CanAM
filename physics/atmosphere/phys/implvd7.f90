@@ -16,24 +16,24 @@ subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
 
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
-  real :: todt
+  real, intent(in) :: todt
 
-  real, dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: x !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: work !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: xg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: vint !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tend !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: delsig !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: raus !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: x !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: work !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: cl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: xg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vint !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tend !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: delsig !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: raus !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

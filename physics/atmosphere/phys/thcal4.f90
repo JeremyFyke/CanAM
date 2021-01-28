@@ -41,20 +41,20 @@ subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
 
   implicit none
   integer :: i
-  integer :: if
-  integer :: ilev
-  integer :: ilg
-  integer :: is
+  integer, intent(in) :: if
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: is
   integer :: l
-  integer :: lev
+  integer, intent(in) :: lev
 
-  real, dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
-  real, dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
-  real, dimension(ilg, lev) :: tshb !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
-  real, dimension(ilg, lev) :: sht !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg, lev) :: tshb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg, lev) :: sht !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -36,8 +36,8 @@ subroutine spwcon11 (fvort,pii)
   !
   !     * output parameters for transforms.
   !
-  real :: fvort !< Variable description\f$[units]\f$
-  real :: pii !< Variable description\f$[units]\f$
+  real, intent(inout) :: fvort !< Variable description\f$[units]\f$
+  real, intent(inout) :: pii !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

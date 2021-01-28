@@ -12,22 +12,22 @@ subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
   implicit none
 
   !     * integer :: and real :: constants.
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
   integer :: i
-  real :: reff0 !< Variable description\f$[units]\f$
+  real, intent(inout) :: reff0 !< Variable description\f$[units]\f$
   real, parameter :: pi = 3.1415927
   real, parameter :: c1 = 4.22e-13
 
   !     * input arrays.
-  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
-  real  :: delt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real, intent(in)  :: delt !< Variable description\f$[units]\f$
 
   !     * input/output arrays.
-  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: reff !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

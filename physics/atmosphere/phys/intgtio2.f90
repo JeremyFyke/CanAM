@@ -26,21 +26,21 @@ subroutine intgtio2(gtrow,  gtrol, gcrow, &
   implicit none
   real :: day
   real :: daysm
-  real :: delt
+  real, intent(in) :: delt
   real :: fmday
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: imask
-  integer :: mday
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: imask
+  integer, intent(in) :: mday
   real :: stepsm
 
-  real, dimension(ilg) :: gtrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gtrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gtrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gtrol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

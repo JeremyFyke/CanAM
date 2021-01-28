@@ -23,27 +23,27 @@ subroutine hscala5 (q, es, il1, il2, ilg, ilev, levs, &
   implicit none
   real :: esvalx
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: levs
+  integer, intent(in) :: levs
   integer :: m
-  integer :: moist
+  integer, intent(in) :: moist
   integer :: msg
   integer :: nc4to8
   real :: pinv
   real :: qval
-  real :: rmoon
-  real :: smin
-  real :: spow
-  real :: sref
+  real, intent(in) :: rmoon
+  real, intent(in) :: smin
+  real, intent(in) :: spow
+  real, intent(in) :: sref
 
-  logical :: lowbnd !< Variable description\f$[units]\f$
+  logical, intent(in) :: lowbnd !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg,levs) :: es !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levs) :: es !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

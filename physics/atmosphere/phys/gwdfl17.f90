@@ -379,27 +379,27 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: hsqmax
   integer :: i
   integer :: ibflg
-  integer :: idamp
+  integer, intent(in) :: idamp
   integer :: idflg
-  integer :: ifizgwd
+  integer, intent(in) :: ifizgwd
   integer :: igam
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevm
-  integer :: ilg
+  integer, intent(in) :: ilg
   integer :: imcons
   integer :: ipsi
-  integer :: itune
+  integer, intent(in) :: itune
   integer :: iwflg
   integer :: j
   integer :: k
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
   integer :: lb
   integer :: lengw
-  integer :: lonsl
+  integer, intent(in) :: lonsl
   integer :: lt
   integer :: lw
   integer :: ngam
@@ -412,8 +412,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: ratio
   real :: rfct
   real :: rft
-  real :: rgas
-  real :: rgocp
+  real, intent(in) :: rgas
+  real, intent(in) :: rgocp
   real :: rmm
   real :: rmp
   real :: rog
@@ -452,26 +452,26 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real :: zex
   real :: zscht
   real :: zspong
-  real :: ztmst
+  real, intent(in) :: ztmst
 
   parameter(iwflg = 2,ibflg = 1,idflg = 1)
 
   !     * i/o arrays passed from main.
 
-  real, dimension(ilg,ilev) :: urow
-  real, dimension(ilg,ilev) :: vrow
-  real, dimension(ilg,ilev) :: tsg
-  real, dimension(ilg,ilev) :: tsgb
-  real, dimension(ilg,ilev) :: sgj
-  real, dimension(ilg,ilev) :: sgbj
-  real, dimension(ilg,ilev) :: dsgj
-  real, dimension(ilg) :: pressg
+  real, intent(in), dimension(ilg,ilev) :: urow
+  real, intent(in), dimension(ilg,ilev) :: vrow
+  real, intent(in), dimension(ilg,ilev) :: tsg
+  real, intent(in), dimension(ilg,ilev) :: tsgb
+  real, intent(in), dimension(ilg,ilev) :: sgj
+  real, intent(in), dimension(ilg,ilev) :: sgbj
+  real, intent(in), dimension(ilg,ilev) :: dsgj
+  real, intent(in), dimension(ilg) :: pressg
 
 
-  real, dimension(ilg,ilev) :: ftox
-  real, dimension(ilg,ilev) :: ftoy
-  real, dimension(ilg,ilev) :: tdox
-  real, dimension(ilg,ilev) :: tdoy
+  real, intent(inout), dimension(ilg,ilev) :: ftox
+  real, intent(inout), dimension(ilg,ilev) :: ftoy
+  real, intent(inout), dimension(ilg,ilev) :: tdox
+  real, intent(inout), dimension(ilg,ilev) :: tdoy
 
   !     keep these as work arrays.  if we want to output them later
   !     they can be added to the call with pack and row arrays for output
@@ -497,33 +497,33 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   !     delta - normalized net slope of 2d ridge  -1 <= delta <= 1
   !     sigx - rms slope along principle axis
 
-  real, dimension(ilg) :: env !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gam !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: env !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gam !< Variable description\f$[units]\f$
   real, dimension(ilg) :: psim !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: alpha !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: delta !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sigx !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: psim_east !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: phie !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: delta !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sigx !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: psim_east !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: phie !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: utenddw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtenddw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: utendllb !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtendllb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utenddw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtenddw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utendllb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendllb !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: um !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: vm !< Variable description\f$[units]\f$
 
   !     * work arrays to calculate component tendencies (only used if
   !     * ifizgwd=1).
 
-  real, dimension(ilg,ilev) :: ugrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vgrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: usrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ufrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vfrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ugrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vgrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: usrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vsrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ufrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vfrow !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -613,8 +613,8 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
 
   !     * logical :: switches to control roof drag and envelop gw drag.
 
-  logical :: dampfac
-  logical :: envelop
+  logical, intent(in) :: dampfac
+  logical, intent(in) :: envelop
 
   !     * work arrays (also passed from main).
 
@@ -675,10 +675,10 @@ subroutine gwdfl17(urow,vrow,tsg,tsgb,env,gam,psim_east, &
   real, dimension(ilev) :: dsum
   real, dimension(ilg,ilev) :: utspng
   real, dimension(ilg,ilev) :: vtspng
-  real, dimension(ilg,ilev) :: unotnd
-  real, dimension(ilg,ilev) :: vnotnd
+  real, intent(in), dimension(ilg,ilev) :: unotnd
+  real, intent(in), dimension(ilg,ilev) :: vnotnd
   !
-  logical :: lmam
+  logical, intent(in) :: lmam
 
   !     work arrays for winds on base levels
   real, dimension(ilg,ilev) :: u

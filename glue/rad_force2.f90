@@ -45,13 +45,13 @@ module rad_force2
       integer, parameter :: nghg = 7
 
       !--- current values of time dependent ghg constituents
-      real :: curr_ghg(nghg)
+      real, dimension(nghg) :: curr_ghg
 
       !--- length of ghg time series
       integer, parameter :: ntghg = 22
 
       !--- time (in years) for ghg time series
-      real * 8 :: years_ghg(ntghg)
+      real*8 , dimension(ntghg) :: years_ghg
       data years_ghg / &
      0.0,  50.0,  70.0,  80.0,  90.0, 100.0, &
    110.0, 120.0, 130.0, 140.0, 150.0, 160.0, &
@@ -65,7 +65,7 @@ module rad_force2
       !--- ghg time series for ipcc ar4 scenario a1b (1850-2100)
       !---------------------------------------------------------
 
-      real :: ghgts_a1b(5,ntghg)
+      real, dimension(5,ntghg) :: ghgts_a1b
 
       !--- co2 -- ar4 scenario a1b ---
       data ghgts_a1b(1,:) / &
@@ -106,7 +106,7 @@ module rad_force2
       !--- ghg time series for ipcc ar4 scenario a2 (1850-2100)
       !--------------------------------------------------------
 
-      real :: ghgts_a2(5,ntghg)
+      real, dimension(5,ntghg) :: ghgts_a2
 
       !--- co2 -- ar4 scenario a2 ---
       data ghgts_a2(1,:) / &
@@ -147,7 +147,7 @@ module rad_force2
       !--- ghg time series for ipcc ar4 scenario b1 (1850-2100)
       !--------------------------------------------------------
 
-      real :: ghgts_b1(5,ntghg)
+      real, dimension(5,ntghg) :: ghgts_b1
 
       !--- co2 -- ar4 scenario b1 ---
       data ghgts_b1(1,:) / &

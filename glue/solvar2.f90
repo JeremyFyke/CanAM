@@ -9,8 +9,8 @@ module solvar2
   integer, parameter :: sv_nts_max = 5414
   integer, parameter :: sv_subands = 12
   real, dimension(sv_subands,sv_nts_max) :: solvts
-  real * 8, dimension(sv_nts_max) :: solvtimes
-  real * 8 :: sv_curr_time
+  real*8, dimension(sv_nts_max) :: solvtimes
+  real*8 :: sv_curr_time
   real, save, dimension(sv_subands) :: solv = 0.0
   real, dimension(sv_nts_max) :: sv_wrk
   integer, save :: sv_start_year
@@ -21,8 +21,9 @@ module solvar2
   integer, save :: sv_ibuf2
   integer, save :: sv_ibuf7
   real :: sv_days
-  character * 4 :: sv_ib3
+  character*4 :: sv_ib3
   logical :: found
+  !ignoreLint(3)
   real, parameter, dimension(12) :: sv_mm_days = &
                                           (/ 15.5,  45.0,  74.5, 105.0, 135.5, 166.0, &
                                           196.5, 227.5, 258.0, 288.5, 319.0, 349.5/)

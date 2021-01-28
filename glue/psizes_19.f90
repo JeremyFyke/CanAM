@@ -98,8 +98,8 @@ module psizes_19
   !     * number of soil layers in class
   !
   integer, parameter :: ignd = 3
-  real, parameter :: delz(ignd) = (/0.10,0.25,3.75/), &
-                     zbot(ignd) = (/0.10,0.35,4.10/)
+  real, parameter , dimension(ignd) :: delz = (/0.10,0.25,3.75/)
+  real, parameter , dimension(ignd) :: zbot = (/0.10,0.35,4.10/)
   !
   !     * number of vegetation types
   !
@@ -111,7 +111,8 @@ module psizes_19
   !
   !     * maximum number of lake levels in cslm.
   !
-  integer, parameter :: nlklm = 200, igl = 1
+  integer, parameter :: nlklm = 200
+  integer, parameter :: igl = 1
 
   !.....ozone
 

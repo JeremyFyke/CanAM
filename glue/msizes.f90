@@ -165,6 +165,7 @@ module msizes
   integer, parameter :: rs = la * levs
 
   !     * length of idat data buffer in common/icom/
+  !ignoreLint(5)
   integer, parameter :: ip0f = max(max(ilgsld * nlatd,2 * latotal),20000) + 8
 
   !     * size of gll work array

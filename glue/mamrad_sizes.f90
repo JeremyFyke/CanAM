@@ -11,37 +11,37 @@ module mamrad_sizes
 
   use msizes
   implicit none
-  real :: amuvf(ilev)
-  real :: cn2vf(ilev)
-  real :: co2vf(ilev)
-  real :: cpvf(ilev)
+  real, dimension(ilev) :: amuvf
+  real, dimension(ilev) :: cn2vf
+  real, dimension(ilev) :: co2vf
+  real, dimension(ilev) :: cpvf
   real :: dxchem
-  real :: effh(ilev)
-  real :: effo2nir(ilev)
-  real :: effsrc(ilev)
-  real :: gvf(ilev)
+  real, dimension(ilev) :: effh
+  real, dimension(ilev) :: effo2nir
+  real, dimension(ilev) :: effsrc
+  real, dimension(ilev) :: gvf
   integer :: icd
   integer :: idr
   integer :: k1chem
   integer :: k1co2s
   integer :: k2co2s
-  real :: o2vf(ilev)
-  real :: ovf(ilev)
+  real, dimension(ilev) :: o2vf
+  real, dimension(ilev) :: ovf
   real :: pcd
   real :: pdr
-  real :: pvf(ilev)
-  real :: to2(ilev)
-  real :: wch4l(ilev)
-  real :: wchem(ilev)
-  real :: wco2s(ilev)
-  real :: wco2st(ilev)
-  real :: wo3l(ilev)
-  real :: wwvl3(ilev)
-  real :: wwvs2(ilev)
-  real :: wwvs3(ilev)
+  real, dimension(ilev) :: pvf
+  real, dimension(ilev) :: to2
+  real, dimension(ilev) :: wch4l
+  real, dimension(ilev) :: wchem
+  real, dimension(ilev) :: wco2s
+  real, dimension(ilev) :: wco2st
+  real, dimension(ilev) :: wo3l
+  real, dimension(ilev) :: wwvl3
+  real, dimension(ilev) :: wwvs2
+  real, dimension(ilev) :: wwvs3
   real :: x1chem
   real :: x2chem
-  real :: xvf(ilev)
+  real, dimension(ilev) :: xvf
   !
   !     * from thermdat2:
   !

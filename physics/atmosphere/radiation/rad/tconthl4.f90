@@ -41,16 +41,16 @@ subroutine tconthl4 (taug, coef1, coef2, s, dp, dip, dir, dt, &
   !
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
   integer :: l
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: lp1
   integer :: m
-  integer :: mcont
+  integer, intent(in) :: mcont
   integer :: n
   real :: x1
   real :: x11
@@ -65,17 +65,17 @@ subroutine tconthl4 (taug, coef1, coef2, s, dp, dip, dir, dt, &
   real :: y21
   real :: y22
   !
-  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, dimension(5,5,4) :: coef1 !< Variable description\f$[units]\f$
-  real, dimension(5,5,4) :: coef2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(5,5,4) :: coef1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(5,5,4) :: coef2 !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

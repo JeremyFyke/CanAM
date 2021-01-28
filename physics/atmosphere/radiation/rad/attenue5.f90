@@ -64,21 +64,21 @@ subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
   !
   implicit none
   !
-  real, dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: s1 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dt !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: inpt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: atten !< Variable description\f$[units]\f$
+  real, intent(in), dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: s1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: isl
-  integer :: lc
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: isl
+  integer, intent(in) :: lc
   integer :: n
   integer :: nm1
   real :: ru

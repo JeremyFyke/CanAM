@@ -86,48 +86,48 @@ subroutine swtran_mcica (refl, tran, itile, &
   !     rmuf:      diffuse reflection from model bottom level            c
   !----------------------------------------------------------------------c
   implicit none
-  real :: cut
+  real, intent(in) :: cut
   real :: dmm
   real :: dpp
   real :: fmm
   real :: fpp
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
   integer :: km1
   integer :: l
-  integer :: lay
-  integer :: lev
-  integer :: lev1
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
+  integer, intent(in) :: lev1
   integer :: lp1
   integer :: m
-  integer :: ntile
+  integer, intent(in) :: ntile
   real :: umm
   real :: upp
   !
   real, dimension(ilg,2,lev) :: cumdtr
-  real, dimension(ilg,2,lev) :: ucumdtr !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tran0 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile,2,lev) :: refl !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile,2,lev) :: tran !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile) :: albsurt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile) :: csalbt !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauomga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: f1 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: f2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauomgc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: c1 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: c2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: ucumdtr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tran0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: refl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: tran !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: albsurt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: csalbt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomga !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: f1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: f2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomgc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: c1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: c2 !< Variable description\f$[units]\f$
   real*8 , dimension(ilg,2,lay) :: rdf
   real*8 , dimension(ilg,2,lay) :: tdf
   real*8 , dimension(ilg,2,lay) :: rdr
@@ -139,8 +139,8 @@ subroutine swtran_mcica (refl, tran, itile, &
   real*8 , dimension(ilg,ntile,2,lev) :: tmdr
   real*8 , dimension(ilg,ntile,2,lev) :: rmur
   real*8 , dimension(ilg,ntile,2,lev) :: rmuf
-  integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: nct !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

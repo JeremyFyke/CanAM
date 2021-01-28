@@ -104,7 +104,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   real, dimension(5,18,4) :: cl9h2o
   real :: crmco2
   real :: fact
-  real :: gw
+  real, intent(inout) :: gw
   real, dimension(1) :: gw1
   real, dimension(1) :: gw2
   real, dimension(2) :: gw3
@@ -115,37 +115,37 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   real, dimension(6) :: gw8
   real, dimension(4) :: gw9
   integer :: i
-  integer :: ib
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: init
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: lc
-  integer :: lev1
-  integer :: mcont
+  integer, intent(in) :: lev1
+  integer, intent(in) :: mcont
   integer :: mtl
   !
-  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: an2o !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: f11 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: f12 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: f113 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: f114 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical :: gh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: an2o !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: f11 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: f12 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: f113 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: f114 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  logical, intent(in) :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

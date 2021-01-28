@@ -43,13 +43,13 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
   real :: exts
   real :: g
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
   integer :: l
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: lp1
   integer :: nbl
   integer :: nbs
@@ -66,18 +66,18 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
   real :: sab3
   parameter (nbs = 4, nbl = 9)
   !
-  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: g055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: exta086 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: aload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: re !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ve !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta086 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: aload !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: re !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ve !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

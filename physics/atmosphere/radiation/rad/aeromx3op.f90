@@ -44,10 +44,10 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   integer :: i
   integer :: j
   integer :: k
-  integer :: ilg
-  integer :: il1
-  integer :: il2
-  integer :: lay
+  integer, intent(in) :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: lay
   integer :: nf1
   integer :: nf2
   integer :: if1
@@ -113,35 +113,35 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   real :: ytiny
   parameter (nbs = 4, nbl = 9, nh = 6, nr = 4, nv = 3, nf1 = 6, &
                    nf2 = 6)
-  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: sexta !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: somga !< Variable description\f$[units]\f$
   real, dimension(nbs,6) :: sga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: so4load !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: bcoload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: bcyload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ocoload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ocyload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ream3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: veam3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: reso4 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: veso4 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: rebcy !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: vebcy !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: reocy !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: veocy !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: rebco !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: vebco !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: reoco !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: veoco !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,4) :: taua055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,4) :: absa055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,4) :: taua086 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: so4load !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: bcoload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: bcyload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ocoload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ocyload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ream3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: veam3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: reso4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: veso4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rebcy !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: vebcy !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: reocy !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: veocy !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rebco !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: vebco !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: reoco !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: veoco !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: taua055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: absa055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,4) :: taua086 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

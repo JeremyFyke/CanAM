@@ -15,34 +15,34 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   !
   implicit none
   real :: alf
-  real :: cut
+  real, intent(in) :: cut
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
   integer :: km1
   integer :: l
-  integer :: lay
-  integer :: lev
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
   integer :: lp1
-  integer :: maxc
+  integer, intent(inout) :: maxc
   real :: x
   real :: y
   real :: z
   !
-  real, dimension(ilg,lay) :: cldmin !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cldmax !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, dimension(ilg,10) :: a1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: cldmin !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: cldmax !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,10) :: a1 !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilg,lay) :: ncd !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: ncu !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: nblk !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
-  integer, dimension(lay) :: ncum !< Variable description\f$[units]\f$
-  integer, dimension(lay) :: ncdm !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: levc !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: ncd !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: ncu !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: nblk !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: nct !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lay) :: ncum !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lay) :: ncdm !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: levc !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

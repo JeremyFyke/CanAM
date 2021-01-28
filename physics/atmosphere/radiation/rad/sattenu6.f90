@@ -64,28 +64,28 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   real, dimension(4) :: gws3gh
   real, dimension(9) :: gws4gh
   integer :: i
-  integer :: ib
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: im
   integer :: isl
   integer :: ntl
   real :: tau
   !
-  real, dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: o3 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: co2 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ch4 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: o2 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dt !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: inpt !< Variable description\f$[units]\f$
-  logical :: gh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: atten !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: o3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: co2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ch4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: o2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
+  logical, intent(in) :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

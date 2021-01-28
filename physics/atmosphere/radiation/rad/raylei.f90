@@ -14,17 +14,17 @@ subroutine raylei (taur, ib, dp, il1, il2, ilg, lay)
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer :: ib
+  integer, intent(in) :: ib
   integer :: ibm1
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   !
   real, dimension(3) :: ri
-  real, dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

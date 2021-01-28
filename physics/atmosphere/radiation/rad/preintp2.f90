@@ -23,27 +23,27 @@ subroutine preintp2(inpt, inptm, dip, dip0, p, il1, il2, ilg, lay)
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: inp1
   integer :: inpdif
   integer :: j
   integer :: jends
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: m
   integer :: n
   real :: p0
   real :: pm
   real :: x
   !
-  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dip0 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: p !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dip0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: p !< Variable description\f$[units]\f$
   real, dimension(28) :: standp
-  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inptm !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: inptm !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

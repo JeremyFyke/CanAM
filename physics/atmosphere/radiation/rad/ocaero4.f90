@@ -58,13 +58,13 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   real :: go
   real :: gy
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
   integer :: l
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: lay2
   integer :: lp1
   integer :: nbl
@@ -77,15 +77,15 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   !
   parameter (nbs = 4, nbl = 9, nh = 7)
   !
-  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
   real, dimension(nbs) :: somg
   real, dimension(nbs) :: sg
   real, dimension(nbs) :: sexta
@@ -95,21 +95,21 @@ subroutine ocaero4 (exta, exoma, exomga, fa, absa, &
   real, dimension(5,nh) :: sw1
   real, dimension(5,nh) :: sg1
   real, dimension(nbl,nh) :: sa1
-  real, dimension(ilg,lay) :: rh !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ocyload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ocoload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ocyload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ocoload !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: ocoldacc
   real, dimension(ilg,lay) :: ocyldacc
   real, dimension(ilg,lay) :: ocldacc
   real, dimension(ilg,lay) :: delta
   real, dimension(ilg,lay) :: rmass
-  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

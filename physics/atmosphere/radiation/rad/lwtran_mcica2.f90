@@ -83,26 +83,26 @@ subroutine lwtran_mcica2(fut, fdt, &
   !----------------------------------------------------------------------c
   implicit none
   real :: cow
-  real :: cut
+  real, intent(in) :: cut
   real :: dtr2
   real :: embk
   real :: epsd
   real :: epsu
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
   integer :: km1
   integer :: kp1
   integer :: l1
   integer :: l2
-  integer :: lay
-  integer :: lev
-  integer :: lev1
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
+  integer, intent(in) :: lev1
   integer :: m
-  integer :: maxc
-  integer :: ntile
+  integer, intent(in) :: maxc
+  integer, intent(in) :: ntile
   real :: rtaul1
   real :: ru
   real :: sf
@@ -117,28 +117,28 @@ subroutine lwtran_mcica2(fut, fdt, &
   real :: x
   real :: zeta
   !
-  real, dimension(ilg,ntile,2,lev) :: fut !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile,2,lev) :: fdt !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: slwf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: omc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: gc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: fut !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: fdt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: slwf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: omc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: gc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
   real, dimension(ilg,2,lay) :: scatsm
   real, dimension(ilg,2,lay) :: taum
   real, dimension(ilg,2,lay) :: xd
   real, dimension(ilg,2,lay) :: xu
   real, dimension(ilg,2,lay) :: dtr
-  integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: nct !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

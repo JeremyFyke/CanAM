@@ -53,9 +53,9 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   integer :: i
   integer :: ih
   integer :: ihh
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: ir
   integer :: irec
   integer :: irr
@@ -63,18 +63,18 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   integer :: ivv
   integer :: j
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   real :: sexta055
   real :: sexta086
   real :: sga055
   real :: somga055
   real :: wtt
   !
-  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
   real, dimension(nbs) :: sexta
   real, dimension(nbs) :: somga
   real, dimension(nbs) :: sga
@@ -83,17 +83,17 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(5) :: sg
   real, dimension(9) :: sabs
   real, dimension(nbl) :: sabsa
-  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: exta086 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta086 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: ga055
   real, dimension(ilg,lay) :: rh
-  real, dimension(ilg,lay) :: re !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ve !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: re !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ve !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: fr1
   real, dimension(ilg,lay) :: fr2
-  real, dimension(ilg,lay) :: aload !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: aload !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: sload !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

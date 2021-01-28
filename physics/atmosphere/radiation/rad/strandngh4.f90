@@ -69,50 +69,50 @@ subroutine strandngh4 (trant, itile, &
   real, dimension(5,28) :: cs4ch4gh
   real, dimension(5,28,6) :: cs4co2gh
   real, dimension(5,28,6) :: cs4h2ogh
-  real :: cut
+  real, intent(in) :: cut
   real :: dto3
   real :: dtr1
-  real :: gwgh
+  real, intent(inout) :: gwgh
   real, dimension(3) :: gws1gh
   real, dimension(4) :: gws2gh
   real, dimension(4) :: gws3gh
   real, dimension(9) :: gws4gh
   integer :: i
-  integer :: ib
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: im
   integer :: init
   integer :: k
   integer :: kp1
-  integer :: lay
-  integer :: lev
-  integer :: lev1
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
+  integer, intent(in) :: lev1
   integer :: m
-  integer :: ntile
+  integer, intent(in) :: ntile
   integer :: ntl
   real :: tau
   !
-  real, dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taucs !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: atten !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taucs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -131,7 +131,7 @@ subroutine strandngh4 (trant, itile, &
   !
   real, dimension(ilg,lay) :: taug
   real, dimension(ilg,2,lev) :: tran
-  logical :: gh
+  logical, intent(in) :: gh
   !
   common /bands1gh/ gws1gh, cs1o3gh, cs1o2gh3
   common /bands2gh/ gws2gh, cs2h2ogh, cs2o2gh

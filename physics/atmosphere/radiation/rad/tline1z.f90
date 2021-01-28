@@ -49,30 +49,30 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: iplus
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iplus
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: lay1
   integer :: lay2
-  integer :: lc
-  integer :: lev1
+  integer, intent(in) :: lc
+  integer, intent(in) :: lev1
   integer :: m
   integer :: n
   real :: x1
   real :: x2
   !
-  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
   !
-  logical :: gh !< Variable description\f$[units]\f$
+  logical, intent(in) :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

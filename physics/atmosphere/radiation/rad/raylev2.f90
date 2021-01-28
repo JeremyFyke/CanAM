@@ -26,18 +26,18 @@ subroutine raylev2 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   !
   real, dimension(6) :: ri0
   real, dimension(3) :: ri2
-  real, dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

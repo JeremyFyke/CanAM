@@ -82,7 +82,7 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real :: anutau
   real :: bkins
   real :: cow
-  real :: cut
+  real, intent(in) :: cut
   real :: dtr2
   real :: dtrgw
   real :: embk
@@ -92,9 +92,9 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real :: fmbk
   real :: fwins
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
   integer :: kk
   integer :: km1
@@ -106,10 +106,10 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   integer :: kxm
   integer :: l1
   integer :: l2
-  integer :: lay
-  integer :: lev
-  integer :: lev1
-  integer :: maxc
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
+  integer, intent(in) :: lev1
+  integer, intent(in) :: maxc
   integer :: nanu
   real :: p1
   real :: p2
@@ -137,23 +137,23 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real :: z
   real :: zeta
   !
-  real, dimension(ilg,2,lev) :: fu !< Variable description\f$[units]\f$
-  real, dimension(ilg,2,lev) :: fd !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: slwf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: gci !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
-  real, dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bs !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: em0 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cldm !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: anu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: fu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,2,lev) :: fd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: slwf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: gci !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: em0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cldm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: anu !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -185,11 +185,11 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   real, dimension(ilg) :: term1
   real, dimension(ilg) :: s1
   real, dimension(ilg) :: t
-  integer, dimension(ilg) :: nct
-  integer, dimension(ilg,lay) :: ncd
-  integer, dimension(ilg,lay) :: ncu
-  integer, dimension(lay) :: ncum
-  integer, dimension(lay) :: ncdm
+  integer, intent(in), dimension(ilg) :: nct
+  integer, intent(in), dimension(ilg,lay) :: ncd
+  integer, intent(in), dimension(ilg,lay) :: ncu
+  integer, intent(in), dimension(lay) :: ncum
+  integer, intent(in), dimension(lay) :: ncdm
   !
   data  ru / 1.6487213 /
   !

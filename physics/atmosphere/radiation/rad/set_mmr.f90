@@ -17,13 +17,13 @@ subroutine set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
   !
   implicit none
   !
-  real :: co2_ppm !< Variable description\f$[units]\f$
-  real :: ch4_ppm !< Variable description\f$[units]\f$
-  real :: n2o_ppm !< Variable description\f$[units]\f$
-  real :: f11_ppm !< Variable description\f$[units]\f$
-  real :: f12_ppm !< Variable description\f$[units]\f$
-  real :: f113_ppm !< Variable description\f$[units]\f$
-  real :: f114_ppm !< Variable description\f$[units]\f$\
+  real, intent(in) :: co2_ppm !< Variable description\f$[units]\f$
+  real, intent(in) :: ch4_ppm !< Variable description\f$[units]\f$
+  real, intent(in) :: n2o_ppm !< Variable description\f$[units]\f$
+  real, intent(in) :: f11_ppm !< Variable description\f$[units]\f$
+  real, intent(in) :: f12_ppm !< Variable description\f$[units]\f$
+  real, intent(in) :: f113_ppm !< Variable description\f$[units]\f$
+  real, intent(in) :: f114_ppm !< Variable description\f$[units]\f$\
   !==================================================================
   ! physical (adjustable) parameters
   !

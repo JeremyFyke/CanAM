@@ -75,12 +75,12 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   real :: ga0551
   real :: ga0552
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: nbl
   integer :: nblm1
   integer :: nbs
@@ -97,24 +97,24 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   !
   !     * output arrays.
   !
-  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: wcdw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: wcdw !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -132,8 +132,8 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   !     * input arrays.
   !
   real, dimension(ilg,lay) :: bcload
-  real, dimension(ilg,lay) :: bcoload
-  real, dimension(ilg,lay) :: bcyload
+  real, intent(in), dimension(ilg,lay) :: bcoload
+  real, intent(in), dimension(ilg,lay) :: bcyload
   !
   !     * internal work arrays.
   !

@@ -63,24 +63,24 @@ subroutine lattenu6(atten, ib, ig, o3, q, co2, dp, dip, dt, dt0, &
   real, dimension(3) :: gw8gh
   real, dimension(6) :: gw9gh
   integer :: i
-  integer :: ib
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: isl
   integer :: ntl
   !
-  real, dimension(ilg) :: atten !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: o3 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: co2 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dip !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dt !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: atten !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: o3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: co2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dip !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
   real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: inpt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: inpt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

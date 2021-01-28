@@ -35,32 +35,32 @@ subroutine planck3(bf, bst, urbf, bf0, urbf0, dbf, tfull, gtt, &
   implicit none
   real :: dt
   integer :: i
-  integer :: ib
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: k
   integer :: km1
   integer :: kp1
-  integer :: lay
-  integer :: lev
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
   integer :: m
-  integer :: ntile
+  integer, intent(in) :: ntile
   real :: rtstand
   real :: u
   real :: xx0
   real :: xxt
   !
-  real, dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bf0 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: urbf0 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
-  real, dimension(ilg,lev) :: tfull !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
-  real, dimension(ilg,ntile) :: gtt !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bf0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: urbf0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lev) :: tfull !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ntile) :: gtt !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

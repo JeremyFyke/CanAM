@@ -38,27 +38,27 @@ subroutine stranup3(refl, itile, dp, dt, o3, o2, ib, ig, lev1, &
   real :: dtr
   real, dimension(6) :: gws1
   integer :: i
-  integer :: ib
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: k
   integer :: kp1
-  integer :: lay
-  integer :: lev
-  integer :: lev1
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
+  integer, intent(in) :: lev1
   integer :: lev1m1
   integer :: m
-  integer :: ntile
+  integer, intent(in) :: ntile
   real :: tau
   !
-  real, dimension(ilg,ntile,2,lev) :: refl !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: refl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

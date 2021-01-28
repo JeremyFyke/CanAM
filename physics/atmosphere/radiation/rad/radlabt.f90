@@ -11,18 +11,18 @@ subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
   !
   implicit none
 
-  integer :: nbs !< Variable description\f$[units]\f$
-  integer :: nbl !< Variable description\f$[units]\f$
-  integer :: im !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbs !< Variable description\f$[units]\f$
+  integer, intent(in) :: nbl !< Variable description\f$[units]\f$
+  integer, intent(in) :: im !< Variable description\f$[units]\f$
   integer :: l
   integer :: m
   integer :: msw
   integer :: mlw
 
-  integer, dimension(nbs) :: lsw !< Variable description\f$[units]\f$
-  integer, dimension(nbl) :: llw !< Variable description\f$[units]\f$
-  integer :: lswt(im * nbs) !< Variable description\f$[units]\f$
-  integer :: llwt(im * nbl) !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nbs) :: lsw !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nbl) :: llw !< Variable description\f$[units]\f$
+  integer, intent(inout) :: lswt(im * nbs) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: llwt(im * nbl) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

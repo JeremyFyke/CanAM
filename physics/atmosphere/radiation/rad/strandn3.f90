@@ -35,33 +35,33 @@ subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
   real :: dto3
   real, dimension(6) :: gw1
   integer :: i
-  integer :: ib
-  integer :: ig
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: ib
+  integer, intent(in) :: ig
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: it
   integer :: k
   integer :: kp1
-  integer :: lay
-  integer :: lev
-  integer :: lev1
+  integer, intent(in) :: lay
+  integer, intent(in) :: lev
+  integer, intent(in) :: lev1
   integer :: lev1m1
-  integer :: ntile
+  integer, intent(in) :: ntile
   real :: tau
   real :: x
   !
-  real, dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
   real, dimension(ilg,2,lev) :: tran !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: attn !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: attntop !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: attn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: attntop !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

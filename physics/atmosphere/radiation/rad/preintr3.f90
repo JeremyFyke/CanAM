@@ -25,22 +25,22 @@ subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
   !----------------------------------------------------------------------c
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: j
   integer :: jendr
   integer :: k
   integer :: l
-  integer :: lay
+  integer, intent(in) :: lay
   integer :: lp1
   !
-  real, dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,lay) :: rhc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lay) :: rhc !< Variable description\f$[units]\f$
   real, dimension(5) :: standr
-  integer, dimension(ilg,lay) :: inpr !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,lay) :: inpr !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

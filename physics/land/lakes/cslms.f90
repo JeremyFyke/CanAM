@@ -26,47 +26,47 @@ subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
   !
   implicit none
   !
-  integer :: nmk
-  integer :: nl
-  integer :: nm
-  integer :: ilg
+  integer, intent(in) :: nmk
+  integer, intent(in) :: nl
+  integer, intent(in) :: nm
+  integer, intent(in) :: ilg
   integer :: k
   integer :: l
-  integer :: nlakmax
+  integer, intent(in) :: nlakmax
   !
   !     * lake tile parameters
   !
-  real, dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: expwrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: dtmprow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: tkelrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: delurow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: gredrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: rhomrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: luinrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: luimrow !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: wsnolrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nlakmax) :: tlakrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: expwrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: dtmprow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: tkelrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: delurow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: gredrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: rhomrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: luinrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: luimrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl,nm) :: wsnolrot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl,nlakmax) :: tlakrow !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dtmpgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tkelgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: delugat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gredgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhomgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: luingat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: luimgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wsnolgat !< Variable description\f$[units]\f$
-  real, dimension(ilg,nlakmax) :: tlakgat !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: nlakgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dtmpgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tkelgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: delugat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gredgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhomgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: luingat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: luimgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: wsnolgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,nlakmax) :: tlakgat !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: nlakgat !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilg) :: ikmos !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: jkmos !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: ikmos !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: jkmos !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -22,24 +22,24 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
   !
   ! ----* input fields *------------------------------------------------
   !
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: va !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: ta !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: qa !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: pres !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fice !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fls !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: va !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: ta !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qa !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: pres !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: fice !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: fls !< Variable description\f$[units]\f$
   !
   ! ----* output fields *------------------------------------------------
   !
-  real,dimension(ilg) :: cdh !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cdm !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cdmn !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cdh !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cdmn !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

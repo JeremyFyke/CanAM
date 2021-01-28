@@ -14,19 +14,19 @@ subroutine lktrans (cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
   !
   ! ----* input fields *------------------------------------------------
   !
-  real,dimension(ilg) :: blak !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq1bi !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq2bi !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq3bi !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: blak !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq1bi !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq2bi !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: cq3bi !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

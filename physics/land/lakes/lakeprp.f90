@@ -35,7 +35,7 @@ subroutine lakeprp (sno,sic,dens, &
   real :: csno
   real :: daylnt
   real :: dele
-  real :: delt
+  real, intent(in) :: delt
   real :: deni
   real :: dfsic
   real :: evapr
@@ -44,9 +44,9 @@ subroutine lakeprp (sno,sic,dens, &
   real :: hs
   real :: hv
   integer :: i
-  integer :: if
-  integer :: ilg
-  integer :: is
+  integer, intent(in) :: if
+  integer, intent(in) :: ilg
+  integer, intent(in) :: is
   real :: pi
   real :: rgas
   real :: rgasv
@@ -63,15 +63,15 @@ subroutine lakeprp (sno,sic,dens, &
   !
   !     * output fields:
   !
-  real  , dimension(ilg)  :: sno !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: sic !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: dens !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)  :: sno !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)  :: sic !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)  :: dens !< Variable description\f$[units]\f$
   !
   !     * input fields:
   !
-  real  , dimension(ilg)  :: gc !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: snow !< Variable description\f$[units]\f$
-  real  , dimension(ilg)  :: hlat !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)  :: gc !< Variable description\f$[units]\f$
+  real, intent(inout)  , dimension(ilg)  :: snow !< Variable description\f$[units]\f$
+  real, intent(in)  , dimension(ilg)  :: hlat !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

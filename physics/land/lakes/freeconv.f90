@@ -10,18 +10,18 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
   !
   ! ----* lake model variables *----------------------------------------
   !
-  integer :: nlakmax !< Variable description\f$[units]\f$
-  integer,dimension(ilg) :: nlak !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
-  real,dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlakmax !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
   !
   ! ----* input *-------------------------------------------
   !
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  real :: rhoiw !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  real, intent(in) :: rhoiw !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

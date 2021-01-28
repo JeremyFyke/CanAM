@@ -18,58 +18,58 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
   !
   !     * integer :: constants.
   !
-  integer :: izref !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  integer :: ig !< Variable description\f$[units]\f$
-  integer :: jl !< Variable description\f$[units]\f$
+  integer, intent(in) :: izref !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ig !< Variable description\f$[units]\f$
+  integer, intent(in) :: jl !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: j !< Variable description\f$[units]\f$
   !
   !     * output arrays.
   !
-  real, dimension(ilg) :: gcoeffs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gconsts !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cphchs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrsldm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrsldh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrslfm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrslfh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdslm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdslh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zosclm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zosclh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zomlns !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zoelns !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zom !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zoh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tvirta !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tpota !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: crib !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: drags !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cevap !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hcpsno !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gcoeffs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gconsts !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cphchs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrsldm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrsldh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrslfm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrslfh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zdslm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zdslh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zosclm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zosclh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zomlns !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zoelns !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zom !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zoh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tvirta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tpota !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: crib !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: drags !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cevap !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hcpsno !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilg) :: iwater !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: ievap !< Variable description\f$[units]\f$
-  integer, dimension(ilg,ig) :: isand !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: iwater !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: ievap !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg,ig) :: isand !< Variable description\f$[units]\f$
   !
   !     * input arrays.
   !
-  real, dimension(ilg) :: fls !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdiagm !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdiagh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ta !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qa !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: va !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: fls !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zdiagm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zdiagh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ta !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qa !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: va !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

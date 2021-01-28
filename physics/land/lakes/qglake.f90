@@ -16,18 +16,18 @@ subroutine qglake(qg, & ! output
   !
   !     * output or i/o fields:
   !
-  real, dimension(ilg) :: qg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qg !< Variable description\f$[units]\f$
   !
   !     * input fields:
   !
-  real, dimension(ilg) :: gt !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ps !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ps !< Variable description\f$[units]\f$
   !
-  real :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
   real :: fracw !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: is !< Variable description\f$[units]\f$
-  integer :: if !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: is !< Variable description\f$[units]\f$
+  integer, intent(in) :: if !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

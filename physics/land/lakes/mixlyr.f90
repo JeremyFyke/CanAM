@@ -27,42 +27,42 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
   !
   ! ----* global lake variables *---------------------------------------
   !
-  integer :: nlakmax !< Variable description\f$[units]\f$
-  integer,dimension(ilg) :: nlak !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: qstar !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: q0 !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: expw !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: tke !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: delu !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: diss !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: bflx !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fqu !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fshear !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fentra !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hlak !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: llak !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: gred !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: tran !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlakmax !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qstar !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: q0 !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: expw !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: tke !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: delu !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: diss !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: bflx !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: fqu !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: fshear !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: fentra !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hlak !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: llak !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: gred !< Variable description\f$[units]\f$
+  real, intent(inout),dimension(ilg) :: tran !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
   !
   ! ----* input fields *------------------------------------------------
   !
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: ustar !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: lstar !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: qsens !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: qevap !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: ustar !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: lstar !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qsens !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qevap !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

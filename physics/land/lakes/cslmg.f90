@@ -34,129 +34,129 @@ subroutine cslmg (hlakgat,llakgat,blakgat,nlakgat, &
   !
   implicit none
   !
-  integer :: nmk
-  integer :: nl
-  integer :: nm
-  integer :: ilg
+  integer, intent(in) :: nmk
+  integer, intent(in) :: nl
+  integer, intent(in) :: nm
+  integer, intent(in) :: ilg
   integer :: k
   integer :: l
-  integer :: nlakmax
-  integer :: nbs
+  integer, intent(in) :: nlakmax
+  integer, intent(in) :: nbs
   !
-  integer, dimension(ilg) :: ikmos
-  integer, dimension(ilg) :: jkmos
+  integer, intent(in), dimension(ilg) :: ikmos
+  integer, intent(in), dimension(ilg) :: jkmos
   !
   !     * lake and snow fields.
   !
-  real, dimension(nl) :: hlakrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: llakrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: blakrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: expwrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: dtmprow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: tkelrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: delurow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: gredrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: rhomrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: depbrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: nlakrow !< Variable description\f$[units]\f$
-  real, dimension(nl,nlakmax) :: tlakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: hlakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: llakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: blakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: t0lakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: hicelrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: hdpthrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: expwrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: dtmprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: tkelrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: delurow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: gredrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: rhomrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: depbrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: nlakrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nlakmax) :: tlakrow !< Variable description\f$[units]\f$
 
-  real, dimension(nl,nm) :: snorot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: rhonrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: tnrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: anrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: wsnorot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: fsvrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: fsirot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: fdlrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: fsgrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: flgrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: asvdrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: asidrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: refrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm) :: bcsnrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: snorot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: rhonrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: tnrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: anrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: wsnorot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: fsvrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: fsirot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: fdlrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: fsgrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: flgrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: asvdrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: asidrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: refrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm) :: bcsnrot !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: hlakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: llakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: blakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dtmpgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tkelgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: delugat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gredgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhomgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: depbgat !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: nlakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg,nlakmax) :: tlakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hlakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: llakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: blakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: t0lakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hicelgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hdpthgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: expwgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dtmpgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tkelgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: delugat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gredgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rhomgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: depbgat !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ilg) :: nlakgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nlakmax) :: tlakgat !< Variable description\f$[units]\f$
 
-  real, dimension(ilg) :: snogat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhongat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tngat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: angat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wsnogat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fsvgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fsigat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fdlgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fsggat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: flggat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: asvdgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: asidgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: refgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bcsngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: snogat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rhongat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: angat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wsnogat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: fsvgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: fsigat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: fdlgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: fsggat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: flggat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: asvdgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: asidgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: refgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bcsngat !< Variable description\f$[units]\f$
   !
   !     * atmospheric and grid-constant input variables.
   !
-  real, dimension(nl) :: cszrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: ulrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: vlrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: tarow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: qarow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: presrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: rhoarow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: padrrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: zrfmrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: zrfhrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: zdmrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: zdhrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: rpcprow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: trpcrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: spcprow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: tspcrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: rhsirow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: radjrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: cszrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: ulrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: vlrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: tarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: qarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: presrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: rhoarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: padrrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: zrfmrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: zrfhrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: zdmrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: zdhrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: rpcprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: trpcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: spcprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: tspcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: rhsirow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl) :: radjrow !< Variable description\f$[units]\f$
   !
-  real, dimension(nl,nm,nbs) :: fsdbrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm,nbs) :: fsfbrot !< Variable description\f$[units]\f$
-  real, dimension(nl,nm,nbs) :: fssbrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm,nbs) :: fsdbrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm,nbs) :: fsfbrot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nl,nm,nbs) :: fssbrot !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: cszgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ulgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: vlgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tagat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qagat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: presgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhoagat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: padrgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrfmgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zrfhgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdmgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zdhgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rpcpgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: trpcgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcpgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tspcgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhsigat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: radjgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: cszgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ulgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vlgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tagat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qagat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: presgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rhoagat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: padrgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrfmgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zrfhgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zdmgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zdhgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rpcpgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: trpcgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: spcpgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tspcgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rhsigat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: radjgat !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg,nbs) :: fsdbgat !< Variable description\f$[units]\f$
-  real, dimension(ilg,nbs) :: fsfbgat !< Variable description\f$[units]\f$
-  real, dimension(ilg,nbs) :: fssbgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fsdbgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fsfbgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nbs) :: fssbgat !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -21,50 +21,50 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   !
   !     * integer :: constants.
   !
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  integer :: jl !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: jl !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: j !< Variable description\f$[units]\f$
   !
   !     * output arrays.
   !
-  real, dimension(ilg) :: gzero !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tsnbot !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rpcn !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: trpcn !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcn !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tspcn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gzero !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tsnbot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rpcn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: trpcn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: spcn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tspcn !< Variable description\f$[units]\f$
   !
   !     * input/output arrays.
   !
-  real, dimension(ilg) :: gsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qmelts !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: htcs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qfn !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: evaps !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qmelts !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: htcs !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: qfn !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: evaps !< Variable description\f$[units]\f$
   !
   !     * input arrays.
   !
-  real, dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hcpsno !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qtrans !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gconsts !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcoeffs !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rpcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: trpcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tspcp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tzeros !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhosni !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fls !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: hcpsno !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qtrans !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gconsts !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcoeffs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rpcp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: trpcp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: spcp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tspcp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: tzeros !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhosni !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: fls !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -80,7 +80,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   !==================================================================
 
   !
-  real :: delskin
+  real, intent(in) :: delskin
   !
   !     * temporary variables.
   !

@@ -11,10 +11,10 @@ subroutine eqnst(expw,rho,tcel,h)
   !
   ! ----* input fields *------------------------------------------------
   !
-  real :: expw !< Variable description\f$[units]\f$
-  real :: rho !< Variable description\f$[units]\f$
-  real :: tcel !< Variable description\f$[units]\f$
-  real :: h !< Variable description\f$[units]\f$
+  real, intent(inout) :: expw !< Variable description\f$[units]\f$
+  real, intent(inout) :: rho !< Variable description\f$[units]\f$
+  real, intent(in) :: tcel !< Variable description\f$[units]\f$
+  real, intent(in) :: h !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -20,51 +20,51 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
   !
   !     * i/o fields unique to flake:
   !
-  real, dimension(ilg) :: ltsngat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lticgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltavgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltmxgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltwbgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lshpgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lzsngat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lzicgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ldmxgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ltsngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: lticgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ltavgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ltmxgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ltwbgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: lshpgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: lzsngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: lzicgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ldmxgat !< Variable description\f$[units]\f$
   !
   !     * i/o fields in common with rest of physics:
   !
-  real, dimension(ilg,nbs) :: salbgat !< Variable description\f$[units]\f$
-  real, dimension(ilg,nbs) :: csalgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gtgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: snogat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: angat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zngat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: tislgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: smltgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rofngat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rofgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: luimgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pcsngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nbs) :: salbgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nbs) :: csalgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gtgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: snogat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: angat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: zngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: tislgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: smltgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rofngat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: rofgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: luimgat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: pcsngat !< Variable description\f$[units]\f$
   !
   !     * input fields:
   !
-  real, dimension(ilg) :: hlakgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pregat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: qfsgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gcgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhsigat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: snowgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fsvgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fsigat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: fdlgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: radjgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hfsgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hflgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: vmodgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: cdmgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhoagat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rhongat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: rpregat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: spcpgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hlakgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pregat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: qfsgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gcgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhsigat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snowgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: fsvgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: fsigat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: fdlgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radjgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hfsgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hflgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: vmodgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: cdmgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhoagat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rhongat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: rpregat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: spcpgat !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -123,15 +123,15 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
   real (kind = ireals)       :: h_b1_out
   real (kind = ireals)       :: t_sfc_n
   !
-  real :: delt
-  real :: rhow
-  real :: tw
-  real :: deni
+  real, intent(in) :: delt
+  real, intent(in) :: rhow
+  real, intent(in) :: tw
+  real, intent(in) :: deni
   real :: ricemelt
-  integer :: ilg
-  integer :: nmk
+  integer, intent(in) :: ilg
+  integer, intent(in) :: nmk
   integer :: k
-  integer :: nbs
+  integer, intent(in) :: nbs
   integer :: l
   !==================================================================
   !       * for now, the simplest way to test is to call the interface

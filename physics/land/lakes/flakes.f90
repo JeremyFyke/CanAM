@@ -13,35 +13,35 @@ subroutine flakes(lticrow,ltsnrow,ldmxrow,ltavrow,ltmxrow, &
   !
   implicit none
   !
-  integer :: nmk !< Variable description\f$[units]\f$
-  integer :: nl !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: nmk !< Variable description\f$[units]\f$
+  integer, intent(in) :: nl !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
   integer :: k !< Variable description\f$[units]\f$
   !
   !     * lake tile parameters.
   !
-  real, dimension(nl) :: lticrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: ltsnrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: ldmxrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: ltavrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: ltmxrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: ltwbrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: lshprow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: lzicrow !< Variable description\f$[units]\f$
-  real, dimension(nl) :: lzsnrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: lticrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: ltsnrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: ldmxrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: ltavrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: ltmxrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: ltwbrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: lshprow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: lzicrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl) :: lzsnrow !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: lticgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltsngat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ldmxgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltavgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltmxgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ltwbgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lshpgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lzicgat !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: lzsngat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: lticgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ltsngat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ldmxgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ltavgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ltmxgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ltwbgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: lshpgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: lzicgat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: lzsngat !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilg) :: ikmos !< Variable description\f$[units]\f$
-  integer, dimension(ilg) :: jkmos !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: ikmos !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilg) :: jkmos !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -22,19 +22,19 @@ subroutine lakez (istep,  ctlstp, ctsstp, wtsstp, &
   !
   !     * integer :: constants.
   !
-  integer :: istep !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: n !< Variable description\f$[units]\f$
+  integer, intent(in) :: istep !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: n !< Variable description\f$[units]\f$
   integer :: i !< Variable description\f$[units]\f$
   integer :: j !< Variable description\f$[units]\f$
   !
   !     * diagnostic arrays.
   !
-  real, dimension(ilg) :: ctlstp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ctsstp !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wtsstp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ctlstp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ctsstp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wtsstp !< Variable description\f$[units]\f$
   !
   real :: z
   real :: ztop
@@ -47,29 +47,29 @@ subroutine lakez (istep,  ctlstp, ctsstp, wtsstp, &
   !
   !     * lake input arrays.
   !
-  integer :: nlakmax
-  real,dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
-  integer,dimension(ilg) :: nlak !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fsgl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: flgl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hfsl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hevl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hmfl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: htcl !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: t0 !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: fsgs !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: flgs !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hfss !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hevs !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: htcs !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: pcpn !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: qfn !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: rofn !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: sno !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
-  real,dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlakmax
+  real, intent(in),dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: fsgl !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: flgl !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hfsl !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hevl !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hmfl !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: htcl !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: fsgs !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: flgs !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hfss !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hevs !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: htcs !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: pcpn !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: qfn !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: rofn !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: sno !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
+  real, intent(in),dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

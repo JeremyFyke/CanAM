@@ -13,8 +13,8 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
   implicit none
   !
   real, dimension(nin) :: rval !< space for return values\f$[units]\f$
-  real * 8 curr_time   !< current time\f$[units]\f$
-  real * 8 times(nt)   !< times corresponding to 2nd dim of TS\f$[units]\f$
+  real*8 :: curr_time !< current time\f$[units]\f$
+  real*8 , dimension(nt) :: times !< times corresponding to 2nd dim of TS\f$[units]\f$
   real, dimension(ld,nt) :: ts !< nodal values\f$[units]\f$
   integer :: ld !< leading dim of TS\f$[units]\f$
   integer :: nin !< number of values to interpolate\f$[units]\f$
@@ -34,7 +34,7 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
   !==================================================================
 
   !--- local
-  real * 8 den
+  real*8 :: den
   real :: w1
   real :: w2
   integer :: i
@@ -92,7 +92,7 @@ subroutine tsint(rval,curr_time,times,ts,ld,nin,nt)
     write(6,'(a,i6,a,1pe16.8,a,$)')'node ',n2,' :: time ', &
                                   times(n2),' :: '
     write(6,'(1p6e16.8)')ts(1:nn,n2)
-    write(6, * )' == ================================ = = = = = = = = = = = = = = = = = = '
+    write(6, * )'===================================================='
   end if
 
   return

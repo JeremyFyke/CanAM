@@ -28,7 +28,7 @@ subroutine getstrtok(input_string, ntok, tok)
 
   character    input_string * ( * )   !< INPUT STRING FOR PARSING\f$[units]\f$
   character*32 :: tok(32)            !< ARRAY OF 32 CHAR TOKENS\f$[units]\f$
-  integer      :: ntok !< Variable description\f$[units]\f$
+  integer, intent(inout)      :: ntok !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

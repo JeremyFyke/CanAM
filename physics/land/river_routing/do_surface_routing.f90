@@ -18,16 +18,16 @@ subroutine do_surface_routing(going_in,coming_out,previous_depth, &
 
   implicit none
 
-  real :: going_in !< Variable description\f$[units]\f$
-  real :: coming_out !< Variable description\f$[units]\f$
-  real :: previous_depth !< Variable description\f$[units]\f$
-  real :: cur_slope !< Variable description\f$[units]\f$
-  real :: cur_distance !< Variable description\f$[units]\f$
-  real :: previous_going_in !< Variable description\f$[units]\f$
-  real :: cur_depth !< Variable description\f$[units]\f$
-  real :: vel !< Variable description\f$[units]\f$
-  real :: cur_width !< Variable description\f$[units]\f$
-  real :: dtcoup !< Variable description\f$[units]\f$
+  real, intent(in) :: going_in !< Variable description\f$[units]\f$
+  real, intent(inout) :: coming_out !< Variable description\f$[units]\f$
+  real, intent(in) :: previous_depth !< Variable description\f$[units]\f$
+  real, intent(inout) :: cur_slope !< Variable description\f$[units]\f$
+  real, intent(inout) :: cur_distance !< Variable description\f$[units]\f$
+  real, intent(in) :: previous_going_in !< Variable description\f$[units]\f$
+  real, intent(inout) :: cur_depth !< Variable description\f$[units]\f$
+  real, intent(inout) :: vel !< Variable description\f$[units]\f$
+  real, intent(in) :: cur_width !< Variable description\f$[units]\f$
+  real, intent(in) :: dtcoup !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

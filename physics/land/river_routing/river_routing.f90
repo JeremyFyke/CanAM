@@ -103,55 +103,55 @@ subroutine river_routing(fout,fout_land,velocity, &
 
   implicit none
 
-  integer :: isbeg
-  integer :: lonsl
-  integer :: lon
-  integer :: lat
+  integer, intent(in) :: isbeg
+  integer, intent(in) :: lonsl
+  integer, intent(in) :: lon
+  integer, intent(in) :: lat
   !
   !     * output.
   !
-  real, dimension(lon,lat) :: fout !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: fout_land !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: velocity !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: fout !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: fout_land !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: velocity !< Variable description\f$[units]\f$
   !
   !     * input/output.
   !
-  real, dimension(lon,lat) :: previous_sw_inflow !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: previous_depth !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: previous_sw_store !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: previous_sw_outflow !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: previous_gw_outflow !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: previous_gw_store !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: previous_sw_inflow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: previous_depth !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: previous_sw_store !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: previous_sw_outflow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: previous_gw_outflow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon,lat) :: previous_gw_store !< Variable description\f$[units]\f$
   !
   !     * input.
   !
-  real, dimension(lon,lat) :: rof !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: rofo !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: flnd !< Variable description\f$[units]\f$
-  real, dimension(lon,lat) :: flak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon,lat) :: rof !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon,lat) :: rofo !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon,lat) :: flnd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon,lat) :: flak !< Variable description\f$[units]\f$
 
-  real, dimension(lonsl,lat) :: slope !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: width !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: length !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: direction !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: gw_delay !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: landmask !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: slope !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: width !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: length !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: direction !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lonsl,lat) :: gw_delay !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: landmask !< Variable description\f$[units]\f$
 
-  real, dimension(lonsl,lat) :: lat1 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lat2 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lat3 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lat4 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lat5 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lat6 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lat7 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat5 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat6 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lat7 !< Variable description\f$[units]\f$
 
-  real, dimension(lonsl,lat) :: lon1 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lon2 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lon3 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lon4 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lon5 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lon6 !< Variable description\f$[units]\f$
-  real, dimension(lonsl,lat) :: lon7 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon4 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon5 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon6 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lonsl,lat) :: lon7 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -194,7 +194,7 @@ subroutine river_routing(fout,fout_land,velocity, &
 
   real :: earth_radius
   real :: cc
-  real :: delt
+  real, intent(in) :: delt
 
   real :: prev_depth
   real :: prev_going_in

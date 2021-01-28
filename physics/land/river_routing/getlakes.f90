@@ -52,35 +52,35 @@ subroutine getlakes(ocean_target_i,ocean_target_j,ocean_target_n, &
   integer :: glmax
   parameter    (omax = 30,olmax = 10,lmax = 10,llmax = 10,gmax = 20,glmax = 7)
 
-  integer, dimension(omax) :: ocean_target_i !< Variable description\f$[units]\f$
-  integer, dimension(omax) :: ocean_target_j !< Variable description\f$[units]\f$
-  integer :: ocean_target_n !< Variable description\f$[units]\f$
-  integer, dimension(omax,olmax) :: ot_lakes_i !< Variable description\f$[units]\f$
-  integer, dimension(omax,olmax) :: ot_lakes_j !< Variable description\f$[units]\f$
-  integer, dimension(omax) :: ot_lakes_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax) :: ocean_target_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax) :: ocean_target_j !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ocean_target_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax,olmax) :: ot_lakes_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax,olmax) :: ot_lakes_j !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax) :: ot_lakes_n !< Variable description\f$[units]\f$
 
-  integer, dimension(omax) :: glocean_target_i !< Variable description\f$[units]\f$
-  integer, dimension(omax) :: glocean_target_j !< Variable description\f$[units]\f$
-  integer :: glocean_target_n !< Variable description\f$[units]\f$
-  integer, dimension(omax,olmax) :: ot_glakes_i !< Variable description\f$[units]\f$
-  integer, dimension(omax,olmax) :: ot_glakes_j !< Variable description\f$[units]\f$
-  integer, dimension(omax) :: ot_glakes_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax) :: glocean_target_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax) :: glocean_target_j !< Variable description\f$[units]\f$
+  integer, intent(inout) :: glocean_target_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax,olmax) :: ot_glakes_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax,olmax) :: ot_glakes_j !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(omax) :: ot_glakes_n !< Variable description\f$[units]\f$
 
-  integer, dimension(lmax) :: land_target_i !< Variable description\f$[units]\f$
-  integer, dimension(lmax) :: land_target_j !< Variable description\f$[units]\f$
-  integer :: land_target_n !< Variable description\f$[units]\f$
-  integer, dimension(lmax,llmax) :: lt_lakes_i !< Variable description\f$[units]\f$
-  integer, dimension(lmax,llmax) :: lt_lakes_j !< Variable description\f$[units]\f$
-  integer, dimension(lmax) :: lt_lakes_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lmax) :: land_target_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lmax) :: land_target_j !< Variable description\f$[units]\f$
+  integer, intent(inout) :: land_target_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lmax,llmax) :: lt_lakes_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lmax,llmax) :: lt_lakes_j !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lmax) :: lt_lakes_n !< Variable description\f$[units]\f$
 
-  integer, dimension(gmax) :: great_lakes_i !< Variable description\f$[units]\f$
-  integer, dimension(gmax) :: great_lakes_j !< Variable description\f$[units]\f$
-  integer :: great_lakes_n !< Variable description\f$[units]\f$
-  integer, dimension(gmax,glmax) :: gl_land_i !< Variable description\f$[units]\f$
-  integer, dimension(gmax,glmax) :: gl_land_j !< Variable description\f$[units]\f$
-  integer, dimension(gmax) :: gl_land_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(gmax) :: great_lakes_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(gmax) :: great_lakes_j !< Variable description\f$[units]\f$
+  integer, intent(inout) :: great_lakes_n !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(gmax,glmax) :: gl_land_i !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(gmax,glmax) :: gl_land_j !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(gmax) :: gl_land_n !< Variable description\f$[units]\f$
 
-  real, dimension(gmax) :: gl_delay !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(gmax) :: gl_delay !< Variable description\f$[units]\f$
 
   integer :: lulk
   integer :: newunit

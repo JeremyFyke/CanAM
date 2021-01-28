@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
-                              densb,m_alpha,specfac,dragil,m_min,slope, &
-                              naz,il1,il2,lev1,lev2,nlons,nlevs,nazmth)
+                        densb,m_alpha,specfac,dragil,m_min,slope, &
+                        naz,il1,il2,lev1,lev2,nlons,nlevs,nazmth)
   !
   !  calculate zonal and meridional components of the vertical flux
   !  of horizontal momentum and corresponding wave drag (force per unit mass)
@@ -18,7 +18,7 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
   !  --------------
   !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope)
   !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
-  !                             12 and 16 azimuths; logical flags)
+  !                             12 and 16 azimuths; logical :: flags)
   !
   !  output arguements:
   !  ------------------
@@ -37,7 +37,7 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
   !     * m_alpha = cutoff vertical wavenumber (1/m).
   !     * specfac = ak_alpha * k_alpha.
   !     * dragil  = longitudes and levels where drag to be calculated.
-  !     * dragil  = logical flag indicating longitudes and levels where
+  !     * dragil  = logical :: flag indicating longitudes and levels where
   !     *           calculations to be performed.
   !     * m_min   = minimum allowable cutoff vertical wavenumber.
   !     * slope   = slope of incident vertical wavenumber spectrum.
@@ -71,18 +71,18 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nlevs !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
-  ! ccc      logical  dragil(nlons,nlevs)
+  ! ccc      logical  :: dragil(nlons,nlevs)
   integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
   real    :: m_min !< Variable description\f$[units]\f$
   real    :: slope !< Variable description\f$[units]\f$
-  real    :: flux_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: flux_v(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: drag_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: drag_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: flux_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: flux_v !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: drag_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: drag_v !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
   real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
-  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
   real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -150,11 +150,11 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
         do i = il1,il2
           if (dragil(i,l) == 1) then
             flux_u(i,l) = densb(i) * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
-                            - specfac(i,3) * (m_alpha(i,l,3) - m_min) )
+                          specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                          - specfac(i,3) * (m_alpha(i,l,3) - m_min) )
             flux_v(i,l) = densb(i) * ( &
-                            specfac(i,2) * (m_alpha(i,l,2) - m_min) &
-                            - specfac(i,4) * (m_alpha(i,l,4) - m_min) )
+                          specfac(i,2) * (m_alpha(i,l,2) - m_min) &
+                          - specfac(i,4) * (m_alpha(i,l,4) - m_min) )
           end if
         end do
       end do ! loop 10
@@ -171,13 +171,13 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
             flux6 = specfac(i,6) * ( m_alpha(i,l,6) - m_min)
             flux8 = specfac(i,8) * ( m_alpha(i,l,8) - m_min)
             flux_u(i,l) = densb(i) * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
-                            - specfac(i,5) * (m_alpha(i,l,5) - m_min) &
-                            + cos45 * (flux2 - flux4 - flux6 + flux8) )
+                          specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                          - specfac(i,5) * (m_alpha(i,l,5) - m_min) &
+                          + cos45 * (flux2 - flux4 - flux6 + flux8) )
             flux_v(i,l) = densb(i) * ( &
-                            specfac(i,3) * (m_alpha(i,l,3) - m_min) &
-                            - specfac(i,7) * (m_alpha(i,l,7) - m_min) &
-                            + cos45 * (flux2 + flux4 - flux6 - flux8) )
+                          specfac(i,3) * (m_alpha(i,l,3) - m_min) &
+                          - specfac(i,7) * (m_alpha(i,l,7) - m_min) &
+                          + cos45 * (flux2 + flux4 - flux6 - flux8) )
           end if
         end do
       end do ! loop 20
@@ -198,15 +198,15 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
             flux11 = specfac(i,11) * ( m_alpha(i,l,11) - m_min)
             flux12 = specfac(i,12) * ( m_alpha(i,l,12) - m_min)
             flux_u(i,l) = densb(i) * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
-                            - specfac(i,7) * (m_alpha(i,l,7) - m_min) &
-                            + cos30 * (flux2 - flux6 - flux8 + flux12) &
-                            + sin30 * (flux3 - flux5 - flux9 + flux11) )
+                          specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                          - specfac(i,7) * (m_alpha(i,l,7) - m_min) &
+                          + cos30 * (flux2 - flux6 - flux8 + flux12) &
+                          + sin30 * (flux3 - flux5 - flux9 + flux11) )
             flux_v(i,l) = densb(i) * ( &
-                            specfac(i,4)  * (m_alpha(i,l,4)  - m_min) &
-                            - specfac(i,10) * (m_alpha(i,l,10) - m_min) &
-                            + cos30 * (flux3 + flux5 - flux9 - flux11) &
-                            + sin30 * (flux2 + flux6 - flux8 - flux12) )
+                          specfac(i,4)  * (m_alpha(i,l,4)  - m_min) &
+                          - specfac(i,10) * (m_alpha(i,l,10) - m_min) &
+                          + cos30 * (flux3 + flux5 - flux9 - flux11) &
+                          + sin30 * (flux2 + flux6 - flux8 - flux12) )
           end if
         end do
       end do ! loop 30
@@ -231,17 +231,17 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
             flux15 = specfac(i,15) * ( m_alpha(i,l,15) - m_min)
             flux16 = specfac(i,16) * ( m_alpha(i,l,16) - m_min)
             flux_u(i,l) = densb(i) * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
-                            - specfac(i,9) * (m_alpha(i,l,9) - m_min) &
-                            + cos22 * (flux2 - flux8 - flux10 + flux16) &
-                            + cos45 * (flux3 - flux7 - flux11 + flux15) &
-                            + sin22 * (flux4 - flux6 - flux12 + flux14) )
+                          specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                          - specfac(i,9) * (m_alpha(i,l,9) - m_min) &
+                          + cos22 * (flux2 - flux8 - flux10 + flux16) &
+                          + cos45 * (flux3 - flux7 - flux11 + flux15) &
+                          + sin22 * (flux4 - flux6 - flux12 + flux14) )
             flux_v(i,l) = densb(i) * ( &
-                            specfac(i,5)  * (m_alpha(i,l,5)  - m_min) &
-                            - specfac(i,13) * (m_alpha(i,l,13) - m_min) &
-                            + cos22 * (flux4 + flux6 - flux12 - flux14) &
-                            + cos45 * (flux3 + flux7 - flux11 - flux15) &
-                            + sin22 * (flux2 + flux8 - flux10 - flux16) )
+                          specfac(i,5)  * (m_alpha(i,l,5)  - m_min) &
+                          - specfac(i,13) * (m_alpha(i,l,13) - m_min) &
+                          + cos22 * (flux4 + flux6 - flux12 - flux14) &
+                          + cos45 * (flux3 + flux7 - flux11 - flux15) &
+                          + sin22 * (flux2 + flux8 - flux10 - flux16) )
           end if
         end do
       end do ! loop 40
@@ -262,11 +262,11 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
         do i = il1,il2
           if (dragil(i,l) == 1) then
             flux_u(i,l) = densb(i) / slope * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
-                            - specfac(i,3) * (m_alpha(i,l,3) ** slope - mms) )
+                          specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                          - specfac(i,3) * (m_alpha(i,l,3) ** slope - mms) )
             flux_v(i,l) = densb(i) / slope * ( &
-                            specfac(i,2) * (m_alpha(i,l,2) ** slope - mms) &
-                            - specfac(i,4) * (m_alpha(i,l,4) ** slope - mms) )
+                          specfac(i,2) * (m_alpha(i,l,2) ** slope - mms) &
+                          - specfac(i,4) * (m_alpha(i,l,4) ** slope - mms) )
           end if
         end do
       end do ! loop 50
@@ -283,13 +283,13 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
             flux6 = specfac(i,6) * ( m_alpha(i,l,6) ** slope - mms)
             flux8 = specfac(i,8) * ( m_alpha(i,l,8) ** slope - mms)
             flux_u(i,l) = densb(i) / slope * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
-                            - specfac(i,5) * (m_alpha(i,l,5) ** slope - mms) &
-                            + cos45 * (flux2 - flux4 - flux6 + flux8) )
+                          specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                          - specfac(i,5) * (m_alpha(i,l,5) ** slope - mms) &
+                          + cos45 * (flux2 - flux4 - flux6 + flux8) )
             flux_v(i,l) =  densb(i) / slope * ( &
-                            specfac(i,3) * (m_alpha(i,l,3) ** slope - mms) &
-                            - specfac(i,7) * (m_alpha(i,l,7) ** slope - mms) &
-                            + cos45 * (flux2 + flux4 - flux6 - flux8) )
+                          specfac(i,3) * (m_alpha(i,l,3) ** slope - mms) &
+                          - specfac(i,7) * (m_alpha(i,l,7) ** slope - mms) &
+                          + cos45 * (flux2 + flux4 - flux6 - flux8) )
           end if
         end do
       end do ! loop 60
@@ -310,15 +310,15 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
             flux11 = specfac(i,11) * ( m_alpha(i,l,11) ** slope - mms)
             flux12 = specfac(i,12) * ( m_alpha(i,l,12) ** slope - mms)
             flux_u(i,l) = densb(i) / slope * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
-                            - specfac(i,7) * (m_alpha(i,l,7) ** slope - mms) &
-                            + cos30 * (flux2 - flux6 - flux8 + flux12) &
-                            + sin30 * (flux3 - flux5 - flux9 + flux11) )
+                          specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                          - specfac(i,7) * (m_alpha(i,l,7) ** slope - mms) &
+                          + cos30 * (flux2 - flux6 - flux8 + flux12) &
+                          + sin30 * (flux3 - flux5 - flux9 + flux11) )
             flux_v(i,l) =  densb(i) / slope * ( &
-                            specfac(i,4)  * (m_alpha(i,l,4) ** slope - mms) &
-                            - specfac(i,10) * (m_alpha(i,l,10) ** slope - mms) &
-                            + cos30 * (flux3 + flux5 - flux9 - flux11) &
-                            + sin30 * (flux2 + flux6 - flux8 - flux12) )
+                          specfac(i,4)  * (m_alpha(i,l,4) ** slope - mms) &
+                          - specfac(i,10) * (m_alpha(i,l,10) ** slope - mms) &
+                          + cos30 * (flux3 + flux5 - flux9 - flux11) &
+                          + sin30 * (flux2 + flux6 - flux8 - flux12) )
           end if
         end do
       end do ! loop 70
@@ -343,17 +343,17 @@ subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
             flux15 = specfac(i,15) * ( m_alpha(i,l,15) ** slope - mms)
             flux16 = specfac(i,16) * ( m_alpha(i,l,16) ** slope - mms)
             flux_u(i,l) = densb(i) / slope * ( &
-                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
-                            - specfac(i,9) * (m_alpha(i,l,9) ** slope - mms) &
-                            + cos22 * (flux2 - flux8 - flux10 + flux16) &
-                            + cos45 * (flux3 - flux7 - flux11 + flux15) &
-                            + sin22 * (flux4 - flux6 - flux12 + flux14) )
+                          specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                          - specfac(i,9) * (m_alpha(i,l,9) ** slope - mms) &
+                          + cos22 * (flux2 - flux8 - flux10 + flux16) &
+                          + cos45 * (flux3 - flux7 - flux11 + flux15) &
+                          + sin22 * (flux4 - flux6 - flux12 + flux14) )
             flux_v(i,l) =  densb(i) / slope * ( &
-                            specfac(i,5)  * (m_alpha(i,l,5) ** slope - mms) &
-                            - specfac(i,13) * (m_alpha(i,l,13) ** slope - mms) &
-                            + cos22 * (flux4 + flux6 - flux12 - flux14) &
-                            + cos45 * (flux3 + flux7 - flux11 - flux15) &
-                            + sin22 * (flux2 + flux8 - flux10 - flux16) )
+                          specfac(i,5)  * (m_alpha(i,l,5) ** slope - mms) &
+                          - specfac(i,13) * (m_alpha(i,l,13) ** slope - mms) &
+                          + cos22 * (flux4 + flux6 - flux12 - flux14) &
+                          + cos45 * (flux3 + flux7 - flux11 - flux15) &
+                          + sin22 * (flux2 + flux8 - flux10 - flux16) )
           end if
         end do
       end do ! loop 80

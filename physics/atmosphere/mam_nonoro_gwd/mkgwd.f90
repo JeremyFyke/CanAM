@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
-                       ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
-                       rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
-                       v2,drag,gwkhu,vv2,xx,dz,bvkh,vv)
+                 ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+                 rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+                 v2,drag,gwkhu,vv2,xx,dz,bvkh,vv)
 
   ! vectorized version:  a. medvedev (1998)   oct 27
   !

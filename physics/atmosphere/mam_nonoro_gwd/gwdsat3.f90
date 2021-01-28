@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
-                         rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
-                         nadim,ncdim,utend,vtend,twodti)
+                   rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
+                   nadim,ncdim,utend,vtend,twodti)
   !
   !     * apr 29, 2012 - j.scinocca. new version for gcm16:
   !     *                            - deposit all outgoing gwd in top
@@ -138,36 +138,36 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !
   !     * local internal work arrays.
   !
-  real   :: ub(ilg,ilev)
-  real   :: vb(ilg,ilev)
-  real   :: bvm(ilg,ilev)
-  real   :: bvb(ilg,ilev)
-  real   :: pm(ilg,ilev)
-  real   :: pb(ilg,ilev)
-  real   :: rhom(ilg,ilev)
-  real   :: rhob(ilg,ilev)
+  real, dimension(ilg,ilev) :: ub
+  real, dimension(ilg,ilev) :: vb
+  real, dimension(ilg,ilev) :: bvm
+  real, dimension(ilg,ilev) :: bvb
+  real, dimension(ilg,ilev) :: pm
+  real, dimension(ilg,ilev) :: pb
+  real, dimension(ilg,ilev) :: rhom
+  real, dimension(ilg,ilev) :: rhob
 
-  real   :: x(ncdim)
-  real   :: ci(ncdim)
-  real   :: dci(ncdim)
+  real, dimension(ncdim) :: x
+  real, dimension(ncdim) :: ci
+  real, dimension(ncdim) :: dci
   real, dimension(ilg,nadim,ilev) :: ui
-  real   :: ul(ilg,nadim)
-  real   :: nl(ilg)
-  real   :: unit(2,nadim)
-  real   :: fct(ilg,ilev)
-  real   :: fnorm(ilg)
-  real   :: ci_min(ilg,nadim)
+  real, dimension(ilg,nadim) :: ul
+  real, dimension(ilg) :: nl
+  real, dimension(2,nadim) :: unit
+  real, dimension(ilg,ilev) :: fct
+  real, dimension(ilg) :: fnorm
+  real, dimension(ilg,nadim) :: ci_min
 
-  real   :: ep(ilg,ncdim,nadim)
-  real   :: act(ilg,ncdim,nadim)
+  real, dimension(ilg,ncdim,nadim) :: ep
+  real, dimension(ilg,ncdim,nadim) :: act
   real, dimension(ilg,ilev,nadim) :: pu
   real, dimension(ilg,ilev,2) :: epf
-  real   :: crt(ilg,ilev,nadim)
-  real   :: dfl(ilg,ilev,nadim)
+  real, dimension(ilg,ilev,nadim) :: crt
+  real, dimension(ilg,ilev,nadim) :: dfl
   real, dimension(ilg,ncdim,nadim) :: acc
 
-  real   :: zm(ilg,ilev)
-  real   :: zb(ilg,ilev)
+  real, dimension(ilg,ilev) :: zm
+  real, dimension(ilg,ilev) :: zb
 
   real   :: ms_l
   real   :: ms
@@ -260,7 +260,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   do  l = ilevm,1, - 1
     do il = il1,il2
       zb(il,l) = zb(il,l + 1) + &
-                       rog * tsg(il,l + 1) * log(pb(il,l + 1)/pb(il,l))
+                 rog * tsg(il,l + 1) * log(pb(il,l + 1)/pb(il,l))
     end do
   end do
 
@@ -271,7 +271,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   do  l = ilevm,1, - 1
     do il = il1,il2
       zm(il,l) = zm(il,l + 1) + &
-                       rog * tsgb(il,l) * log(pm(il,l + 1)/pm(il,l))
+                 rog * tsgb(il,l) * log(pm(il,l + 1)/pm(il,l))
     end do
   end do
 
@@ -279,8 +279,8 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   do l = 2,ilev
     do i = il1,il2
       dtds = - sgj(i,l)/tsg(i,l) &
-                 * (tsgb(i,l) - tsgb(i,l - 1))/(sgbj(i,l) - sgbj(i,l - 1)) &
-                 + rgocp
+             * (tsgb(i,l) - tsgb(i,l - 1))/(sgbj(i,l) - sgbj(i,l - 1)) &
+             + rgocp
       bvm(i,l) = max(grsq * (dtds/(rgas * tsg(i,l))),bvmmin)
       bvm(i,l) = sqrt(bvm(i,l))
     end do
@@ -314,7 +314,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
     do i = il1,il2
       ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
       bvm(i,l) = (bvm(i,l - 1) + ratio * bvm(i,l)) &
-                       /(1. + ratio)
+                 /(1. + ratio)
     end do
   end do
 
@@ -322,7 +322,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
     do i = il1,il2
       ratio = 5. * log(sgbj(i,l)/sgbj(i,l - 1))
       bvb(i,l) = (bvb(i,l - 1) + ratio * bvb(i,l)) &
-                       /(1. + ratio)
+                 /(1. + ratio)
     end do
   end do
 
@@ -544,7 +544,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
         cinc = dci(ic)
         do il = il1,il2
           dfl(il,l,ia) = dfl(il,l,ia) + &
-                                 acc(il,ic,ia) * ep(il,ic,ia) * cinc
+                         acc(il,ic,ia) * ep(il,ic,ia) * cinc
         end do
       end do
 
@@ -553,7 +553,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
         if (dfl(il,l,ia) > 0.) then
           do ic = 1,ncdim
             crt(il,l,ia) = crt(il,l,ia) + ci(ic) * &
-                                    acc(il,ic,ia) * ep(il,ic,ia) * dci(ic)
+                           acc(il,ic,ia) * ep(il,ic,ia) * dci(ic)
           end do
           crt(il,l,ia) = crt(il,l,ia)/dfl(il,l,ia)
         else
@@ -604,7 +604,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
         cinc = dci(ic)
         do il = il1,il2
           pu(il,l,ia) = pu(il,l,ia) + &
-                                act(il,ic,ia) * ep(il,ic,ia) * cinc
+                        act(il,ic,ia) * ep(il,ic,ia) * cinc
         end do
       end do
 
@@ -620,7 +620,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
         ulm = unit(1,ia) * um(il,l) + unit(2,ia) * vm(il,l) - ulon
         dfl(il,l - 1,ia) = dfl(il,l - 1,ia) + cng
         dft = min(dfl(il,l - 1,ia),(zb(il,l - 1) - zb(il,l)) * rhom(il,l) * &
-                     (crt(il,l - 1,ia) - ulm) * twodtinv)
+              (crt(il,l - 1,ia) - ulm) * twodtinv)
         dft = max(dft,zero)
         cng = (dfl(il,l - 1,ia) - dft)
       end do
@@ -632,9 +632,9 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
     do l = laun_z,1, - 1
       do il = il1,il2
         epf(il,l,1) = epf(il,l,1) + (pu(il,l,ia)) &
-                             * az_fct * unit(1,ia)
+                      * az_fct * unit(1,ia)
         epf(il,l,2) = epf(il,l,2) + (pu(il,l,ia)) &
-                             * az_fct * unit(2,ia)
+                      * az_fct * unit(2,ia)
       end do
     end do
   end do

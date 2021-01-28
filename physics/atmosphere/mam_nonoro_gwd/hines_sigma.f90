@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
-                              naz,lev,il1,il2,nlons,nlevs,nazmth)
+                        naz,lev,il1,il2,nlons,nlevs,nazmth)
   !
   !  this routine calculates the total rms and azimuthal rms horizontal
   !  velocities at a given level on a longitude by altitude grid for
@@ -15,7 +15,7 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
   !
   !  modifications:
   !  --------------
-  !  feb. 2/96 - c. mclandress (added: 12 and 16 azimuths; logical flags)
+  !  feb. 2/96 - c. mclandress (added: 12 and 16 azimuths; logical :: flags)
   !
 
   implicit none
@@ -31,7 +31,7 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
   !
   !     * sigsqh_alpha = portion of wind variance from waves having wave
   !     *                normals in the alpha azimuth (m/s).
-  !     * drag      = logical flag indicating longitudes where calculations
+  !     * drag      = logical :: flag indicating longitudes where calculations
   !     *             to be performed.
   !     * naz       = number of horizontal azimuths used (4, 8, 12 or 16).
   !     * lev       = altitude level to process.
@@ -51,11 +51,11 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nlevs !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
-  ! ccc      logical  drag(nlons)
+  ! ccc      logical  :: drag(nlons)
   integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  real    :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: sigsqh_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -107,9 +107,9 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
     do i = il1,il2
       if (drag(i) == 1) then
         sigma_alpha(i,lev,1) = sqrt ( sigsqh_alpha(i,lev,1) &
-                                   + sigsqh_alpha(i,lev,3) )
+                               + sigsqh_alpha(i,lev,3) )
         sigma_alpha(i,lev,2) = sqrt ( sigsqh_alpha(i,lev,2) &
-                                   + sigsqh_alpha(i,lev,4) )
+                               + sigsqh_alpha(i,lev,4) )
         sigma_alpha(i,lev,3) = sigma_alpha(i,lev,1)
         sigma_alpha(i,lev,4) = sigma_alpha(i,lev,2)
       end if
@@ -122,17 +122,17 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
     do i = il1,il2
       if (drag(i) == 1) then
         sum_1357 = sigsqh_alpha(i,lev,1) + sigsqh_alpha(i,lev,3) &
-                       + sigsqh_alpha(i,lev,5) + sigsqh_alpha(i,lev,7)
+                   + sigsqh_alpha(i,lev,5) + sigsqh_alpha(i,lev,7)
         sum_2468 = sigsqh_alpha(i,lev,2) + sigsqh_alpha(i,lev,4) &
-                       + sigsqh_alpha(i,lev,6) + sigsqh_alpha(i,lev,8)
+                   + sigsqh_alpha(i,lev,6) + sigsqh_alpha(i,lev,8)
         sigma_alpha(i,lev,1) = sqrt ( sigsqh_alpha(i,lev,1) &
-                                   + sigsqh_alpha(i,lev,5) + sum_2468/2. )
+                               + sigsqh_alpha(i,lev,5) + sum_2468/2. )
         sigma_alpha(i,lev,2) = sqrt ( sigsqh_alpha(i,lev,2) &
-                                   + sigsqh_alpha(i,lev,6) + sum_1357/2. )
+                               + sigsqh_alpha(i,lev,6) + sum_1357/2. )
         sigma_alpha(i,lev,3) = sqrt ( sigsqh_alpha(i,lev,3) &
-                                   + sigsqh_alpha(i,lev,7) + sum_2468/2. )
+                               + sigsqh_alpha(i,lev,7) + sum_2468/2. )
         sigma_alpha(i,lev,4) = sqrt ( sigsqh_alpha(i,lev,4) &
-                                   + sigsqh_alpha(i,lev,8) + sum_1357/2. )
+                               + sigsqh_alpha(i,lev,8) + sum_1357/2. )
         sigma_alpha(i,lev,5) = sigma_alpha(i,lev,1)
         sigma_alpha(i,lev,6) = sigma_alpha(i,lev,2)
         sigma_alpha(i,lev,7) = sigma_alpha(i,lev,3)
@@ -147,35 +147,35 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
     do i = il1,il2
       if (drag(i) == 1) then
         sum_26812  = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 6) &
-                         + sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,12)
+                     + sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,12)
         sum_35911  = sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev, 5) &
-                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,11)
+                     + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,11)
         sum_1379   = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 3) &
-                         + sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev, 9)
+                     + sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev, 9)
         sum_461012 = sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev, 6) &
-                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,12)
+                     + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,12)
         sum_24810  = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 4) &
-                         + sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,10)
+                     + sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,10)
         sum_15711  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 5) &
-                         + sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev,11)
+                     + sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev,11)
         sigma_alpha(i,lev,1)  = sqrt ( sigsqh_alpha(i,lev,1) &
-                                    + sigsqh_alpha(i,lev,7) &
-                                    + 0.75 * sum_26812 + 0.25 * sum_35911)
+                                + sigsqh_alpha(i,lev,7) &
+                                + 0.75 * sum_26812 + 0.25 * sum_35911)
         sigma_alpha(i,lev,2)  = sqrt ( sigsqh_alpha(i,lev,2) &
-                                    + sigsqh_alpha(i,lev,8) &
-                                    + 0.75 * sum_1379 + 0.25 * sum_461012)
+                                + sigsqh_alpha(i,lev,8) &
+                                + 0.75 * sum_1379 + 0.25 * sum_461012)
         sigma_alpha(i,lev,3)  = sqrt ( sigsqh_alpha(i,lev,3) &
-                                    + sigsqh_alpha(i,lev,9) &
-                                    + 0.75 * sum_24810 + 0.25 * sum_15711)
+                                + sigsqh_alpha(i,lev,9) &
+                                + 0.75 * sum_24810 + 0.25 * sum_15711)
         sigma_alpha(i,lev,4)  = sqrt ( sigsqh_alpha(i,lev,4) &
-                                    + sigsqh_alpha(i,lev,10) &
-                                    + 0.75 * sum_35911 + 0.25 * sum_26812)
+                                + sigsqh_alpha(i,lev,10) &
+                                + 0.75 * sum_35911 + 0.25 * sum_26812)
         sigma_alpha(i,lev,5)  = sqrt ( sigsqh_alpha(i,lev,5) &
-                                    + sigsqh_alpha(i,lev,11) &
-                                    + 0.75 * sum_461012 + 0.25 * sum_1379)
+                                + sigsqh_alpha(i,lev,11) &
+                                + 0.75 * sum_461012 + 0.25 * sum_1379)
         sigma_alpha(i,lev,6)  = sqrt ( sigsqh_alpha(i,lev,6) &
-                                    + sigsqh_alpha(i,lev,12) &
-                                    + 0.75 * sum_15711 + 0.25 * sum_24810)
+                                + sigsqh_alpha(i,lev,12) &
+                                + 0.75 * sum_15711 + 0.25 * sum_24810)
         sigma_alpha(i,lev,7)  = sigma_alpha(i,lev,1)
         sigma_alpha(i,lev,8)  = sigma_alpha(i,lev,2)
         sigma_alpha(i,lev,9)  = sigma_alpha(i,lev,3)
@@ -192,61 +192,61 @@ subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
     do i = il1,il2
       if (drag(i) == 1) then
         sum_281016 = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 8) &
-                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,16)
+                     + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,16)
         sum_371115 = sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev, 7) &
-                         + sigsqh_alpha(i,lev,11) + sigsqh_alpha(i,lev,15)
+                     + sigsqh_alpha(i,lev,11) + sigsqh_alpha(i,lev,15)
         sum_461214 = sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev, 6) &
-                         + sigsqh_alpha(i,lev,12) + sigsqh_alpha(i,lev,14)
+                     + sigsqh_alpha(i,lev,12) + sigsqh_alpha(i,lev,14)
         sum_13911  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 3) &
-                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,11)
+                     + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,11)
         sum_481216 = sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev, 8) &
-                         + sigsqh_alpha(i,lev,12) + sigsqh_alpha(i,lev,16)
+                     + sigsqh_alpha(i,lev,12) + sigsqh_alpha(i,lev,16)
         sum_571315 = sigsqh_alpha(i,lev, 5) + sigsqh_alpha(i,lev, 7) &
-                         + sigsqh_alpha(i,lev,13) + sigsqh_alpha(i,lev,15)
+                     + sigsqh_alpha(i,lev,13) + sigsqh_alpha(i,lev,15)
         sum_241012 = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 4) &
-                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,12)
+                     + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,12)
         sum_15913  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 5) &
-                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,13)
+                     + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,13)
         sum_681416 = sigsqh_alpha(i,lev, 6) + sigsqh_alpha(i,lev, 8) &
-                         + sigsqh_alpha(i,lev,14) + sigsqh_alpha(i,lev,16)
+                     + sigsqh_alpha(i,lev,14) + sigsqh_alpha(i,lev,16)
         sum_351113 = sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev, 5) &
-                         + sigsqh_alpha(i,lev,11) + sigsqh_alpha(i,lev,13)
+                     + sigsqh_alpha(i,lev,11) + sigsqh_alpha(i,lev,13)
         sum_261014 = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 6) &
-                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,14)
+                     + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,14)
         sum_17915  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 7) &
-                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,15)
+                     + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,15)
         sigma_alpha(i,lev,1)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 9) &
-                                    + c22sq * sum_281016     + 0.5 * sum_371115 &
-                                    + c67sq * sum_461214)
+                                sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 9) &
+                                + c22sq * sum_281016     + 0.5 * sum_371115 &
+                                + c67sq * sum_461214)
         sigma_alpha(i,lev,2)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev,10) &
-                                    + c22sq * sum_13911      + 0.5 * sum_481216 &
-                                    + c67sq * sum_571315)
+                                sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev,10) &
+                                + c22sq * sum_13911      + 0.5 * sum_481216 &
+                                + c67sq * sum_571315)
         sigma_alpha(i,lev,3)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev,11) &
-                                    + c22sq * sum_241012     + 0.5 * sum_15913 &
-                                    + c67sq * sum_681416)
+                                sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev,11) &
+                                + c22sq * sum_241012     + 0.5 * sum_15913 &
+                                + c67sq * sum_681416)
         sigma_alpha(i,lev,4)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev,12) &
-                                    + c22sq * sum_351113     + 0.5 * sum_261014 &
-                                    + c67sq * sum_17915)
+                                sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev,12) &
+                                + c22sq * sum_351113     + 0.5 * sum_261014 &
+                                + c67sq * sum_17915)
         sigma_alpha(i,lev,5)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 5) + sigsqh_alpha(i,lev,13) &
-                                    + c22sq * sum_461214     + 0.5 * sum_371115 &
-                                    + c67sq * sum_281016)
+                                sigsqh_alpha(i,lev, 5) + sigsqh_alpha(i,lev,13) &
+                                + c22sq * sum_461214     + 0.5 * sum_371115 &
+                                + c67sq * sum_281016)
         sigma_alpha(i,lev,6)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 6) + sigsqh_alpha(i,lev,14) &
-                                    + c22sq * sum_571315     + 0.5 * sum_481216 &
-                                    + c67sq * sum_13911)
+                                sigsqh_alpha(i,lev, 6) + sigsqh_alpha(i,lev,14) &
+                                + c22sq * sum_571315     + 0.5 * sum_481216 &
+                                + c67sq * sum_13911)
         sigma_alpha(i,lev,7)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev,15) &
-                                    + c22sq * sum_681416     + 0.5 * sum_15913 &
-                                    + c67sq * sum_241012)
+                                sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev,15) &
+                                + c22sq * sum_681416     + 0.5 * sum_15913 &
+                                + c67sq * sum_241012)
         sigma_alpha(i,lev,8)  = sqrt ( &
-                                    sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,16) &
-                                    + c22sq * sum_17915      + 0.5 * sum_261014 &
-                                    + c67sq * sum_351113)
+                                sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,16) &
+                                + c22sq * sum_17915      + 0.5 * sum_261014 &
+                                + c67sq * sum_351113)
         sigma_alpha(i,lev,9)  = sigma_alpha(i,lev,1)
         sigma_alpha(i,lev,10) = sigma_alpha(i,lev,2)
         sigma_alpha(i,lev,11) = sigma_alpha(i,lev,3)

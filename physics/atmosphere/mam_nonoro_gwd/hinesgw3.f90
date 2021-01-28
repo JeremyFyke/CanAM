@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
-                           radj,utendgw,vtendgw,heat,diffco,urms, &
-                           rgas,rgocp,ilev,il1,il2,ilg,nazmth)
+                     radj,utendgw,vtendgw,heat,diffco,urms, &
+                     rgas,rgocp,ilev,il1,il2,ilg,nazmth)
   !
   !     ********************************************************************
   !     * this routine calculates the horizontal wind tendencies,
@@ -102,25 +102,37 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !      integer  :: jilg, jilev, nazmth
   !      parameter  ( jilg = $i$, jilev = $l$, nazmth = 8)
   !      parameter(nazmth = 8)
-  ! ccc      logical lodrag(ilg),
+  ! ccc      logical :: lodrag(ilg),
   ! ccc     1        lodragil(ilg,ilev), lodo_alpha(ilg,nazmth)
-  integer :: lodrag(ilg)
-  integer :: lodragil (ilg,ilev), lodo_alpha(ilg,nazmth)
-  real   :: m_alpha(ilg,ilev,nazmth)
-  real   :: sigma_alpha (ilg,ilev,nazmth), &
-                sigsqh_alpha(ilg,ilev,nazmth), &
-                bvfreq(ilg,ilev),      density(ilg,ilev), &
-                utdsp(ilg,ilev),       vtdsp(ilg,ilev), &
-                flux_u(ilg,ilev),      flux_v(ilg,ilev), &
-                visc_mol(ilg,ilev),    alt(ilg,ilev), &
-                ak_alpha(ilg,nazmth),   k_alpha(ilg,nazmth), &
-                mmin_alpha(ilg,nazmth), i_alpha(ilg,nazmth), &
-                v_alpha(ilg,nazmth),    specfac(ilg,nazmth), &
-                rmswind(ilg),  ub(ilg), vb(ilg), densb(ilg), bvfb(ilg)
+  integer, dimension(ilg) :: lodrag
+  integer, dimension(ilg,ilev) :: lodragil
+  integer, dimension(ilg,nazmth) :: lodo_alpha
+  real, dimension(ilg,ilev,nazmth) :: m_alpha
+  real, dimension(ilg,ilev,nazmth) :: sigma_alpha
+  real, dimension(ilg,ilev,nazmth) :: sigsqh_alpha
+  real, dimension(ilg,ilev) :: bvfreq
+  real, dimension(ilg,ilev) :: density
+  real, dimension(ilg,ilev) :: utdsp
+  real, dimension(ilg,ilev) :: vtdsp
+  real, dimension(ilg,ilev) :: flux_u
+  real, dimension(ilg,ilev) :: flux_v
+  real, dimension(ilg,ilev) :: visc_mol
+  real, dimension(ilg,ilev) :: alt
+  real, dimension(ilg,nazmth) :: ak_alpha
+  real, dimension(ilg,nazmth) :: k_alpha
+  real, dimension(ilg,nazmth) :: mmin_alpha
+  real, dimension(ilg,nazmth) :: i_alpha
+  real, dimension(ilg,nazmth) :: v_alpha
+  real, dimension(ilg,nazmth) :: specfac
+  real, dimension(ilg) :: rmswind
+  real, dimension(ilg) :: ub
+  real, dimension(ilg) :: vb
+  real, dimension(ilg) :: densb
+  real, dimension(ilg) :: bvfb
 
-  real :: wrk1(ilg)
-  real :: wrk2(ilg)
-  real :: wrk3(nazmth)
+  real, dimension(ilg) :: wrk1
+  real, dimension(ilg) :: wrk2
+  real, dimension(nazmth) :: wrk3
 
   !     * flags to control printout:
   !     * ifl     = flag indicating first call to this routine ("SAVE" it)
@@ -194,7 +206,8 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   real     :: smco
   real     :: rms_equator
   real     :: rms_width
-  logical  variable_k, variable_rms
+  logical  :: variable_k
+  logical  :: variable_rms
   !
   data bvfreq_min /0.001/
   !-----------------------------------------------------------------------
@@ -276,12 +289,12 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   if (jilg /= ilg)                                      ierror = 50
   if (jilev /= ilev)                                    ierror = 60
   if (ierror /= 0) then
-      !     * if error detected then abort.
+    !     * if error detected then abort.
 
     write (nmessg,6010)
     write (nmessg,6020) ierror
-  6010 format (/' EXECUTION ABORTED IN HINESGW2')
-  6020 format ('     ERROR FLAG = ',i4)
+6010 format (/' EXECUTION ABORTED IN HINESGW2')
+6020 format ('     ERROR FLAG = ',i4)
     stop
   end if
 
@@ -290,7 +303,7 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   if (variable_rms) then
     do i = il1,il2
       rmswind(i) = rmscon + &
-                       (rms_equator - rmscon) * exp( - (radj(i)/rms_width) ** 2)
+                   (rms_equator - rmscon) * exp( - (radj(i)/rms_width) ** 2)
     end do ! loop 100
   else
     do i = il1,il2
@@ -339,10 +352,10 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   do l = 2,ilev
     do i = il1,il2
       dttdsf = (th(i,l)/shxkj(i,l) - th(i,l - 1)/ &
-                 shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
+               shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
       dttdsf = min(dttdsf, - 5./sgj(i,l))
       bvfreq(i,l) = sqrt( - dttdsf * sgj(i,l) * (sgj(i,l) ** rgocp)/rgas) &
-                      * grav/tsg(i,l)
+                    * grav/tsg(i,l)
     end do
   end do ! loop 160
   do l = 1,ilev
@@ -353,7 +366,7 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
       if (l > 1) then
         ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
         bvfreq(i,l) = (bvfreq(i,l - 1) + ratio * bvfreq(i,l)) &
-                        /(1. + ratio)
+                      /(1. + ratio)
       end if
       bvfreq(i,l) = max(bvfreq(i,l), bvfreq_min)
     end do
@@ -390,15 +403,15 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   !      WRITE(6,*)'HINESGW2',IL1,IL2,ILEV,ILG,NAZMTH,NAZ
 
   call hines_dsp2 (utdsp,vtdsp,heat,diffco,flux_u,flux_v, &
-                       ug,vg,bvfreq,density,visc_mol,alt, &
-                       rmswind,k_alpha,v_alpha,m_alpha, &
-                       sigma_alpha,sigsqh_alpha,ak_alpha, &
-                       specfac,lodo_alpha,lodrag,lodragil, &
-                       mmin_alpha,i_alpha,urms,densb,bvfb, &
-                       ub,vb,iheatcal,icutoff,iprnt1,iprnt2, &
-                       nsmax,smco,alt_cutoff,kstar,m_min,slope, &
-                       f1,f2,f3,f5,f6,naz,il1,il2,levbot,levtop, &
-                       ilg,ilev,nazmth,wrk1,wrk2,wrk3)
+                   ug,vg,bvfreq,density,visc_mol,alt, &
+                   rmswind,k_alpha,v_alpha,m_alpha, &
+                   sigma_alpha,sigsqh_alpha,ak_alpha, &
+                   specfac,lodo_alpha,lodrag,lodragil, &
+                   mmin_alpha,i_alpha,urms,densb,bvfb, &
+                   ub,vb,iheatcal,icutoff,iprnt1,iprnt2, &
+                   nsmax,smco,alt_cutoff,kstar,m_min,slope, &
+                   f1,f2,f3,f5,f6,naz,il1,il2,levbot,levtop, &
+                   ilg,ilev,nazmth,wrk1,wrk2,wrk3)
 
   !     * add gwd to previous wind tendencies.
 

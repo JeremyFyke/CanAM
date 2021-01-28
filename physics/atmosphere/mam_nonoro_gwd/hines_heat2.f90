@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
-                              dragil,bvfreq,density,densb, &
-                              sigma_t,sigma_alpha,visc_mol, &
-                              kstar,slope,f1,f2,f3,f5,f6,naz, &
-                              il1,il2,levbot,levtop,nlons,nlevs,nazmth)
+                        dragil,bvfreq,density,densb, &
+                        sigma_t,sigma_alpha,visc_mol, &
+                        kstar,slope,f1,f2,f3,f5,f6,naz, &
+                        il1,il2,levbot,levtop,nlons,nlevs,nazmth)
   !
   !  this routine calculates the gravity wave induced heating and eddy
   !  diffusion coefficient on a longitude by altitude grid for the hines
@@ -29,7 +29,7 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
   !  aug.25/99 - c. mclandress (incorrect heating formulation given in hines
   !                             jastp,1997 corrected)
   !  feb. 2/96 - c. mclandress (diffusion and heating calculated at half levels
-  !                             logical flags added; vertical derivative of
+  !                             logical :: flags added; vertical derivative of
   !                             cutoff wavenumber calculated in this routine
   !                             molecular viscosity not used in calculation
   !                             of eddy diffusion coefficient)
@@ -74,7 +74,7 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nlevs !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
-  ! ccc      logical  dragil(nlons,nlevs)
+  ! ccc      logical  :: dragil(nlons,nlevs)
   integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
   real    :: kstar !< Variable description\f$[units]\f$
   real    :: slope !< Variable description\f$[units]\f$
@@ -87,14 +87,14 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
   real, dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
-  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
   real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
   real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
-  real    :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: visc_mol(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -175,12 +175,12 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
           visc = max ( visc, visc_min)
           malp = ( m_alpha(i,lp1,n) + m_alpha(i,l,n) ) / 2.
           dmdz = ( m_alpha(i,lp1,n) - m_alpha(i,l,n) ) &
-                   / (alt(i,lp1) - alt(i,l) )
+                 / (alt(i,lp1) - alt(i,l) )
           m_sub_m_turb = bvf / ( f2 * sig)
           m_sub_m_mol  = ( bvf * kstar / visc) ** 0.33333333 / f3
           m_sub_m    = min ( m_sub_m_turb, m_sub_m_mol)
           heat(i,lh) = heat(i,lh) + specfac(i,n) * malp ** sm1 * dmdz &
-                         * (f1 * siga + bvf / m_sub_m)
+                       * (f1 * siga + bvf / m_sub_m)
         end if
       end do ! loop 25
     end do
@@ -202,10 +202,10 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
         m_sub_m_mol  = ( bvf * kstar / visc) ** 0.33333333 / f3
         m_sub_m = min ( m_sub_m_turb, m_sub_m_mol)
         heatng  = abs ( min ( heat(i,lh), zero) ) &
-                      * f5 * densb(i) / dens
+                  * f5 * densb(i) / dens
         heat(i,lh) = heatng / cpgas
         diffco(i,lh) = f6 * heatng ** 0.33333333 &
-                           / m_sub_m_turb ** 1.33333333
+                       / m_sub_m_turb ** 1.33333333
       end if
     end do ! loop 35
   end do ! loop 40

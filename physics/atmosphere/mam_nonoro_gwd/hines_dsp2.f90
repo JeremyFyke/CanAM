@@ -4,16 +4,16 @@
 !! @author Routine author name(s)
 !
 subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
-                             vel_u,vel_v,bvfreq,density,visc_mol,alt, &
-                             rms_wind,k_alpha,v_alpha,m_alpha, &
-                             sigma_alpha,sigsqh_alpha,ak_alpha, &
-                             specfac,do_alpha,drag,dragil, &
-                             mmin_alpha,i_alpha,sigma_t,densb,bvfb, &
-                             ubot,vbot,iheatcal,icutoff,iprnt1,iprnt2, &
-                             nsmax,smco,alt_cutoff,kstar,m_min,slope, &
-                             f1,f2,f3,f5,f6,naz,il1,il2, &
-                             levbot,levtop,nlons,nlevs,nazmth,wrk1,wrk2, &
-                             wrk3)
+                       vel_u,vel_v,bvfreq,density,visc_mol,alt, &
+                       rms_wind,k_alpha,v_alpha,m_alpha, &
+                       sigma_alpha,sigsqh_alpha,ak_alpha, &
+                       specfac,do_alpha,drag,dragil, &
+                       mmin_alpha,i_alpha,sigma_t,densb,bvfb, &
+                       ubot,vbot,iheatcal,icutoff,iprnt1,iprnt2, &
+                       nsmax,smco,alt_cutoff,kstar,m_min,slope, &
+                       f1,f2,f3,f5,f6,naz,il1,il2, &
+                       levbot,levtop,nlons,nlevs,nazmth,wrk1,wrk2, &
+                       wrk3)
   !
   !  main routine for hines doppler spread gravity wave parameterization
   !  scheme which calculates zonal and meridional components of gravity
@@ -29,7 +29,7 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
   !                             12 and 16 azimuths; inclusion of introwaves
   !                             by ubot and vbot; diffusion and heating
-  !                             calculated at half level; logical flags
+  !                             calculated at half level; logical :: flags
   !                             v_alpha array only at single level
   !                             new print routine)
   !
@@ -99,11 +99,11 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !     * ak_alpha     = spectral amplitude factor at each azimuth
   !     *                (i.e.,{ajkj}) in m^4/s^2.
   !     * specfac      = ak_alpha * k_alpha.
-  !     * do_alpha     = logical flag indicating azimuths and longitudes
+  !     * do_alpha     = logical :: flag indicating azimuths and longitudes
   !     *                where calculations to be performed.
-  !     * drag         = logical flag indicating longitudes where calculations
+  !     * drag         = logical :: flag indicating longitudes where calculations
   !     *                to be performed.
-  !     * dragil       = logical flag indicating longitudes and levels where
+  !     * dragil       = logical :: flag indicating longitudes and levels where
   !     *                calculations to be performed.
   !     * I_ALPHA      = Hines' integral.
   !     * mmin_alpha   = minimum value of cutoff wavenumber.
@@ -127,10 +127,10 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   integer  :: iheatcal !< Variable description\f$[units]\f$
   integer  :: iprnt1 !< Variable description\f$[units]\f$
   integer  :: iprnt2 !< Variable description\f$[units]\f$
-  ! ccc      logical  dragil(nlons,nlevs), drag(nlons), do_alpha(nlons,nazmth)
+  ! ccc      logical  :: dragil(nlons,nlevs), drag(nlons), do_alpha(nlons,nazmth)
   integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
   integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer  :: do_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  integer, dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
   real :: kstar !< Variable description\f$[units]\f$
   real :: m_min !< Variable description\f$[units]\f$
   real :: f1 !< Variable description\f$[units]\f$
@@ -141,32 +141,32 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   real :: slope !< Variable description\f$[units]\f$
   real :: alt_cutoff !< Variable description\f$[units]\f$
   real :: smco !< Variable description\f$[units]\f$
-  real :: drag_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real :: drag_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: drag_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: drag_v !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
-  real :: flux_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real :: flux_v(nlons,nlevs) !< Variable description\f$[units]\f$
-  real :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: flux_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: flux_v !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
-  real :: visc_mol(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
-  real :: rms_wind(nlons) !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
   real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
   real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
   real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
   real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
-  real :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
-  real :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real :: sigsqh_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real :: ak_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real :: k_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real :: mmin_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real :: i_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: k_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
   real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
 
   real, dimension(nlons) :: wrk1 !< Variable description\f$[units]\f$
@@ -289,12 +289,12 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !  calculate cutoff vertical wavenumber and velocity variances.
   !
   call hines_wavnum2 (m_alpha, sigma_alpha, sigsqh_alpha, sigma_t, &
-                          ak_alpha, vel_u, vel_v, ubot, vbot, &
-                          visc_mol, density, densb, bvfreq, bvfb, &
-                          rms_wind, v_alpha, i_alpha, mmin_alpha, &
-                          do_alpha, dragil, drag, m_min, kstar, slope, &
-                          f1, f2, f3, naz, levbot, levtop, &
-                          il1, il2,  nlons, nlevs, nazmth,wrk1,wrk2)
+                      ak_alpha, vel_u, vel_v, ubot, vbot, &
+                      visc_mol, density, densb, bvfreq, bvfb, &
+                      rms_wind, v_alpha, i_alpha, mmin_alpha, &
+                      do_alpha, dragil, drag, m_min, kstar, slope, &
+                      f1, f2, f3, naz, levbot, levtop, &
+                      il1, il2,  nlons, nlevs, nazmth,wrk1,wrk2)
   !
   !  multiplicative spectral factor at each azimuth.
   !
@@ -312,32 +312,32 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   if (nsmax > 0) then
     do n = 1,naz
       call hines_smooth (m_alpha(1,1,n), &
-                             flux_u, dragil, smco, nsmax, &
-                             il1, il2, lev1, lev2, nlons, nlevs)
+                         flux_u, dragil, smco, nsmax, &
+                         il1, il2, lev1, lev2, nlons, nlevs)
     end do ! loop 80
     call hines_smooth (sigma_t, &
-                           flux_u, dragil, smco, nsmax, &
-                           il1, il2, lev1, lev2, nlons, nlevs)
+                       flux_u, dragil, smco, nsmax, &
+                       il1, il2, lev1, lev2, nlons, nlevs)
   end if
   !
   !  calculate zonal and meridional components of the
   !  momentum flux and drag.
   !
   call hines_drag2 (flux_u, flux_v, drag_u, drag_v, &
-                        alt, density, densb, m_alpha, &
-                        specfac, dragil, m_min, slope, naz, &
-                        il1, il2, lev1, lev2, nlons, nlevs, nazmth)
+                    alt, density, densb, m_alpha, &
+                    specfac, dragil, m_min, slope, naz, &
+                    il1, il2, lev1, lev2, nlons, nlevs, nazmth)
   !
   !  heating rate and diffusion coefficient at midpoint between momentum levels.
   !
   if (iheatcal == 1) then
     call hines_heat2 (heat, diffco, &
-                          alt, m_alpha, specfac, dragil, &
-                          bvfreq, density, densb, &
-                          sigma_t, sigma_alpha, visc_mol, &
-                          kstar, slope, f1, f2, f3, f5, f6, &
-                          naz, il1, il2, &
-                          levbot, levtop, nlons, nlevs, nazmth)
+                      alt, m_alpha, specfac, dragil, &
+                      bvfreq, density, densb, &
+                      sigma_t, sigma_alpha, visc_mol, &
+                      kstar, slope, f1, f2, f3, f5, f6, &
+                      naz, il1, il2, &
+                      levbot, levtop, nlons, nlevs, nazmth)
   end if
   !
   !  apply exponential decay to drag, heating and diffusion above
@@ -345,18 +345,18 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !
   if (icutoff == 1) then
     call hines_exp (drag_u, &
-                        bvfb, alt, alt_cutoff, iorder, &
-                        il1, il2, lev1, lev2, nlons, nlevs)
+                    bvfb, alt, alt_cutoff, iorder, &
+                    il1, il2, lev1, lev2, nlons, nlevs)
     call hines_exp (drag_v, &
-                        bvfb, alt, alt_cutoff, iorder, &
-                        il1, il2, lev1, lev2, nlons, nlevs)
+                    bvfb, alt, alt_cutoff, iorder, &
+                    il1, il2, lev1, lev2, nlons, nlevs)
     if (iheatcal == 1) then
       call hines_exp (heat, &
-                          bvfb, alt, alt_cutoff, iorder, &
-                          il1, il2, lev1, lev2, nlons, nlevs)
+                      bvfb, alt, alt_cutoff, iorder, &
+                      il1, il2, lev1, lev2, nlons, nlevs)
       call hines_exp (diffco, &
-                          bvfb, alt, alt_cutoff, iorder, &
-                          il1, il2, lev1, lev2, nlons, nlevs)
+                      bvfb, alt, alt_cutoff, iorder, &
+                      il1, il2, lev1, lev2, nlons, nlevs)
     end if
   end if
   !
@@ -367,9 +367,9 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
     ilprt2 = 1
     nunit  = 11
     call hines_prnt1 (flux_u, flux_v, drag_u, drag_v, vel_u, vel_v, &
-                          alt, sigma_t, sigma_alpha, m_alpha, &
-                          1, 1, nunit, ilprt1, ilprt2, lev1, lev2, &
-                          naz, nlons, nlevs, nazmth)
+                      alt, sigma_t, sigma_alpha, m_alpha, &
+                      1, 1, nunit, ilprt1, ilprt2, lev1, lev2, &
+                      naz, nlons, nlevs, nazmth)
   end if
   !
   !  print out azimuthal arrays for diagnostic purposes.
@@ -379,9 +379,9 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
     ilprt2 = 1
     nunit  = 11
     call hines_prnt2 (m_alpha, sigma_alpha, vel_u, vel_v, &
-                          ubot, vbot, alt, dragil, v_alpha, &
-                          nunit, ilprt1, ilprt2, lev1, lev2, &
-                          naz, nlons, nlevs, nazmth,wrk3)
+                      ubot, vbot, alt, dragil, v_alpha, &
+                      nunit, ilprt1, ilprt2, lev1, lev2, &
+                      naz, nlons, nlevs, nazmth,wrk3)
   end if
   !
   !  finished.

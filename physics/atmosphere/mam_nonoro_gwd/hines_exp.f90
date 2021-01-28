@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine hines_exp (data,data_zmax,alt,alt_exp,iorder, &
-                            il1,il2,lev1,lev2,nlons,nlevs)
+                      il1,il2,lev1,lev2,nlons,nlevs)
   !
   !  this routine exponentially damps a longitude by altitude array
   !  of data above a specified altitude.
@@ -48,7 +48,7 @@ subroutine hines_exp (data,data_zmax,alt,alt_exp,iorder, &
   integer :: nlevs !< Variable description\f$[units]\f$
   real    :: alt_exp !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
-  real    :: data_zmax(nlons) !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: data_zmax !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine hines_wind (v_alpha,vel_u,vel_v,ubot,vbot,drag, &
-                             naz,il1,il2,nlons,nazmth)
+                       naz,il1,il2,nlons,nazmth)
   !
   !  this routine calculates the azimuthal horizontal background wind components
   !  on a longitude at a single altitude for the case of 4, 8, 12 or 16 equally
@@ -15,7 +15,7 @@ subroutine hines_wind (v_alpha,vel_u,vel_v,ubot,vbot,drag, &
   !
   !  modifications:
   !  --------------
-  !  feb. 2/96 - c. mclandress (added: 12 and 16 azimuths; logical flags
+  !  feb. 2/96 - c. mclandress (added: 12 and 16 azimuths; logical :: flags
   !                             only single level calculation; removed umin)
 
   implicit none
@@ -35,7 +35,7 @@ subroutine hines_wind (v_alpha,vel_u,vel_v,ubot,vbot,drag, &
   !     * vel_v  = background meridional wind component (m/s).
   !     * ubot   = background zonal wind component at bottom level.
   !     * vbot   = background meridional wind component at bottom level.
-  !     * drag   = logical flag indicating longitudes where calculations
+  !     * drag   = logical :: flag indicating longitudes where calculations
   !     *          to be performed.
   !     * naz    = number of horizontal azimuths used (4, 8, 12 or 16).
   !     * il1    = first longitudinal index to use (il1 >= 1).
@@ -61,9 +61,9 @@ subroutine hines_wind (v_alpha,vel_u,vel_v,ubot,vbot,drag, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
   integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  real    :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: vel_u(nlons) !< Variable description\f$[units]\f$
-  real    :: vel_v(nlons) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: vel_u !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: vel_v !< Variable description\f$[units]\f$
   real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
   real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
   !==================================================================

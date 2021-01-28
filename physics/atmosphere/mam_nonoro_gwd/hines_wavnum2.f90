@@ -4,12 +4,12 @@
 !! @author Routine author name(s)
 !
 subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
-                               ak_alpha,vel_u,vel_v,ubot,vbot,visc_mol, &
-                               density,densb,bvfreq,bvfb, &
-                               rms_wind,v_alpha,i_alpha,mmin_alpha, &
-                               do_alpha,dragil,drag,m_min,kstar,slope, &
-                               f1,f2,f3,naz,levbot,levtop,il1,il2, &
-                               nlons,nlevs,nazmth,n_over_m,sigfac)
+                         ak_alpha,vel_u,vel_v,ubot,vbot,visc_mol, &
+                         density,densb,bvfreq,bvfb, &
+                         rms_wind,v_alpha,i_alpha,mmin_alpha, &
+                         do_alpha,dragil,drag,m_min,kstar,slope, &
+                         f1,f2,f3,naz,levbot,levtop,il1,il2, &
+                         nlons,nlevs,nazmth,n_over_m,sigfac)
   !
   !  this routine calculates the cutoff vertical wavenumber and velocity
   !  variances on a longitude by altitude grid needed for the Hines' Doppler
@@ -23,7 +23,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
   !                             12 and 16 azimuths; inclusion of introwaves
   !                             by ubot and vbot; diffusion and heating
-  !                             calculated at half level; logical flags
+  !                             calculated at half level; logical :: flags
   !                             new print routine)
   !
   !  output arguements:
@@ -36,7 +36,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !     * sigma_t      = total rms horizontal wind (m/s).
   !     * ak_alpha     = spectral amplitude factor at each azimuth
   !     *                (i.e.,{ajkj}) in m^4/s^2.
-  !     * dragil       = logical flag indicating longitudes and levels where
+  !     * dragil       = logical :: flag indicating longitudes and levels where
   !     *                calculations to be performed.
   !
   !  input arguements:
@@ -52,7 +52,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !     * bvfreq   = background brunt vassala frequency (radians/sec).
   !     * bvfb     = background brunt vassala frequency at model bottom.
   !     * rms_wind = root mean square gravity wave wind at lowest level (m/s).
-  !     * drag     = logical flag indicating longitudes where calculations
+  !     * drag     = logical :: flag indicating longitudes where calculations
   !     *            to be performed.
   !     * kstar    = typical gravity wave horizontal wavenumber (1/m).
   !     * m_min    = minimum allowable cutoff vertical wavenumber.
@@ -73,7 +73,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !     * v_alpha    = wind component at each azimuth (m/s).
   !     * I_ALPHA    = Hines' integral at a single level.
   !     * mmin_alpha = minimum value of cutoff wavenumber.
-  !     * do_alpha   = logical flag indicating azimuths and longitudes
+  !     * do_alpha   = logical :: flag indicating azimuths and longitudes
   !     *              where calculations to be performed.
   !
   implicit none
@@ -85,9 +85,9 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nlevs !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
-  ! ccc      logical drag(nlons), do_alpha(nlons,nazmth), dragil(nlons,nlevs)
+  ! ccc      logical :: drag(nlons), do_alpha(nlons,nazmth), dragil(nlons,nlevs)
   integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer :: do_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  integer, dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
   integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
   real    :: slope !< Variable description\f$[units]\f$
   real    :: m_min !< Variable description\f$[units]\f$
@@ -95,24 +95,24 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   real    :: f1 !< Variable description\f$[units]\f$
   real    :: f2 !< Variable description\f$[units]\f$
   real    :: f3 !< Variable description\f$[units]\f$
-  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: sigsqh_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: ak_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: visc_mol(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
   real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
   real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
   real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
   real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
-  real    :: rms_wind(nlons) !< Variable description\f$[units]\f$
-  real    :: i_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: mmin_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -134,8 +134,8 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   ! ccc      integer  :: ibig
   ! ccc      parameter  ( ibig = 1000)
   ! ccc      real  :: n_over_m(ibig), sigfac(ibig)
-  real :: n_over_m(nlons)
-  real :: sigfac(nlons)
+  real, dimension(nlons) :: n_over_m
+  real, dimension(nlons) :: sigfac
   integer  :: i
   integer  :: l
   integer  :: n
@@ -177,7 +177,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
     lincr  = 1
   end if
   !
-  !  initialize logical flags and determine number of longitudes
+  !  initialize logical :: flags and determine number of longitudes
   !  at bottom where calculations to be done.
   !
   do l = 1,nlevs
@@ -211,8 +211,8 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !  velocity variances at bottom level.
   !
   call hines_sigma (sigma_t, sigma_alpha, &
-                        sigsqh_alpha, drag, naz, levbot, &
-                        il1, il2, nlons, nlevs, nazmth)
+                    sigsqh_alpha, drag, naz, levbot, &
+                    il1, il2, nlons, nlevs, nazmth)
   !
   !  calculate cutoff wavenumber and spectral amplitude factor
   !  at bottom level where it is assumed that background winds vanish
@@ -223,10 +223,10 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
       do i = il1,il2
         if (drag(i) == 1) then
           m_alpha(i,levbot,n) =  bvfb(i) / &
-                                    (f1 * sigma_alpha(i,levbot,n) &
-                                    + f2 * sigma_t(i,levbot) )
+                                (f1 * sigma_alpha(i,levbot,n) &
+                                + f2 * sigma_t(i,levbot) )
           ak_alpha(i,n) = 2. * sigsqh_alpha(i,levbot,n) / &
-                              (m_alpha(i,levbot,n) ** 2 - mmsq)
+                          (m_alpha(i,levbot,n) ** 2 - mmsq)
           mmin_alpha(i,n) = m_alpha(i,levbot,n)
           ! ccc              if (ak_alpha(i,n)<0.) then
           ! ccc                 write(6,*) "####### AK_ALPHA(i,n) lesss thn zero "
@@ -249,10 +249,10 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
       do i = il1,il2
         if (drag(i) == 1) then
           m_alpha(i,levbot,n) =  bvfb(i) / &
-                                    (f1 * sigma_alpha(i,levbot,n) &
-                                    + f2 * sigma_t(i,levbot) )
+                                (f1 * sigma_alpha(i,levbot,n) &
+                                + f2 * sigma_t(i,levbot) )
           ak_alpha(i,n) = sp1 * sigsqh_alpha(i,levbot,n) / &
-                              (m_alpha(i,levbot,n) ** sp1 - mmsp1)
+                          (m_alpha(i,levbot,n) ** sp1 - mmsp1)
           mmin_alpha(i,n) = m_alpha(i,levbot,n)
         end if
       end do
@@ -275,9 +275,9 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
     !  compute azimuthal wind components from zonal and meridional winds.
     !
     call hines_wind (v_alpha, &
-                         vel_u(1,l), vel_v(1,l), ubot, vbot, &
-                         dragil(1,lbelow), naz, il1, il2, &
-                         nlons, nazmth)
+                     vel_u(1,l), vel_v(1,l), ubot, vbot, &
+                     dragil(1,lbelow), naz, il1, il2, &
+                     nlons, nazmth)
     !
     !  calculate n/m_m where m_m is maximum permissible value of the vertical
     !  wavenumber (i.e., m > m_m are obliterated) and n is buoyancy frequency.
@@ -312,7 +312,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
           !  to this minimum value.
           !
           m_trial = bvfb(i) / ( f1 * sigma_alpha(i,lbelow,n) &
-                      + n_over_m(i) + v_alpha(i,n) )
+                    + n_over_m(i) + v_alpha(i,n) )
           if (m_trial <= 0. .or. m_trial > mmin_alpha(i,n)) then
             m_trial = mmin_alpha(i,n)
           end if
@@ -340,16 +340,16 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
     !  calculate the hines integral at this level.
     !
     call hines_intgrl2 (i_alpha, &
-                            v_alpha, m_alpha, bvfb, &
-                            dragil(1,l), do_alpha, m_min, slope, naz, &
-                            l, il1, il2, nlons, nlevs, nazmth)
+                        v_alpha, m_alpha, bvfb, &
+                        dragil(1,l), do_alpha, m_min, slope, naz, &
+                        l, il1, il2, nlons, nlevs, nazmth)
     !
     !  calculate the velocity variances at this level.
     !
     do i = il1,il2
       if (dragil(i,l) == 1) then
         sigfac(i) = densb(i) / density(i,l) &
-                        * bvfreq(i,l) / bvfb(i)
+                    * bvfreq(i,l) / bvfb(i)
         ! ccc            if (sigfac(i)<0.) then
         ! ccc               write(6,*) "##### SIGFAC(I)<0."
         ! ccc               write(6,*) "####","i,l,SIGFAC(I) ",i,l,sigfac(i)
@@ -367,7 +367,7 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
       do i = il1,il2
         if (dragil(i,l) == 1) then
           sigsqh_alpha(i,l,n) = sigfac(i) * ak_alpha(i,n) &
-                                  * i_alpha(i,n)
+                                * i_alpha(i,n)
           ! ccc            if (sigsqh_alpha(i,l,n)<0.) then
           ! ccc               write(6,*) "###### SIGSQH_ALPHA(I,L,N) is lt 0."
           ! ccc               write(6,*) "####","i,l,n ",i,l,n
@@ -378,8 +378,8 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
       end do
     end do ! loop 90
     call hines_sigma (sigma_t, sigma_alpha, &
-                          sigsqh_alpha, dragil(1,l), naz, l, &
-                          il1, il2, nlons, nlevs, nazmth)
+                      sigsqh_alpha, dragil(1,l), naz, l, &
+                      il1, il2, nlons, nlevs, nazmth)
     !
     !  if total rms wind zero (no more drag) then set drag to false
     !  and update longitude counter.

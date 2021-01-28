@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine hines_smooth (data,work,dragil,coeff,nsmooth, &
-                               il1,il2,lev1,lev2,nlons,nlevs)
+                         il1,il2,lev1,lev2,nlons,nlevs)
   !
   !  smooth a longitude by altitude array in the vertical over a
   !  specified number of levels using a three point smoother.
@@ -15,7 +15,7 @@ subroutine hines_smooth (data,work,dragil,coeff,nsmooth, &
   !
   !  modifications:
   !  --------------
-  !  feb. 2/96 - c. mclandress (added logical flag)
+  !  feb. 2/96 - c. mclandress (added logical :: flag)
   !
 
   implicit none
@@ -30,7 +30,7 @@ subroutine hines_smooth (data,work,dragil,coeff,nsmooth, &
   !
   !     * data    = unsmoothed array of data (on input).
   !     * work    = work array of same dimension as data.
-  !     * dragil  = logical flag indicating longitudes and levels where
+  !     * dragil  = logical :: flag indicating longitudes and levels where
   !     *           calculations to be performed.
   !     * coeff   = smoothing coefficient for a 1:coeff:1 stencil.
   !     *           (e.g., coeff = 2 will result in a smoother which
@@ -56,7 +56,7 @@ subroutine hines_smooth (data,work,dragil,coeff,nsmooth, &
   integer  :: lev2 !< Variable description\f$[units]\f$
   integer  :: nlons !< Variable description\f$[units]\f$
   integer :: nlevs !< Variable description\f$[units]\f$
-  ! ccc      logical dragil(nlons,nlevs)
+  ! ccc      logical :: dragil(nlons,nlevs)
   integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
   real    :: coeff !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
@@ -112,7 +112,7 @@ subroutine hines_smooth (data,work,dragil,coeff,nsmooth, &
       do i = il1,il2
         if (dragil(i,l) == 1) then
           data(i,l) = ( work(i,l + 1) + coeff * work(i,l) + work(i,l - 1) ) &
-                        / sum_wts
+                      / sum_wts
         end if
       end do
     end do ! loop 30

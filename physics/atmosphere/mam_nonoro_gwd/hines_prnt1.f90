@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine hines_prnt1 (flux_u,flux_v,drag_u,drag_v,vel_u,vel_v, &
-                              alt,sigma_t,sigma_alpha,m_alpha, &
-                              iu_print,iv_print,nmessg, &
-                              ilprt1,ilprt2,levprt1,levprt2, &
-                              naz,nlons,nlevs,nazmth)
+                        alt,sigma_t,sigma_alpha,m_alpha, &
+                        iu_print,iv_print,nmessg, &
+                        ilprt1,ilprt2,levprt1,levprt2, &
+                        naz,nlons,nlevs,nazmth)
   !
   !  print out altitude profiles of various quantities from
   !  hines doppler spread gravity wave parameterization scheme.
@@ -44,16 +44,16 @@ subroutine hines_prnt1 (flux_u,flux_v,drag_u,drag_v,vel_u,vel_v, &
   integer  :: iu_print !< Variable description\f$[units]\f$
   integer  :: iv_print !< Variable description\f$[units]\f$
   integer  :: nmessg !< Variable description\f$[units]\f$!
-  real    :: flux_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: flux_v(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: drag_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: drag_v(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: flux_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: flux_v !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: drag_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: drag_v !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
-  real    :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

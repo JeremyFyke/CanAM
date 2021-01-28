@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine mkgwintr2(ug,vg,tfrow,throw, &
-                           shxkj,shj,tsg,rgocp, &
-                           sgj,sgbj,utendgw,vtendgw,urms, &
-                           pressg,rgas,cpres,ilev,ilg,il1,il2,nhar)
+                     shxkj,shj,tsg,rgocp, &
+                     sgj,sgbj,utendgw,vtendgw,urms, &
+                     pressg,rgas,cpres,ilev,ilg,il1,il2,nhar)
   !
   !    * jun 27/2006 - m.lazare.   new version for gcm15f based on mkgwintr:
   !    *                           - work arrays are now local to the
@@ -108,38 +108,41 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   !
   !     * internal work arrays:
   !
-  real    :: uu(ilg,ilev)
-  real    :: vv(ilg,ilev)
-  real    :: pf(ilg,ilev)
+  real, dimension(ilg,ilev) :: uu
+  real, dimension(ilg,ilev) :: vv
+  real, dimension(ilg,ilev) :: pf
   real, dimension(ilg,ilev) :: ph
-  real   :: dpf(ilg,ilev)
-  real   :: dph(ilg,ilev)
-  real   :: rms(ilg,ilev)
+  real, dimension(ilg,ilev) :: dpf
+  real, dimension(ilg,ilev) :: dph
+  real, dimension(ilg,ilev) :: rms
 
-  real   :: usq(ilg,nhar,ilev)
-  real   :: zkzr(ilg,nhar,ilev)
-  real   :: omeg (ilg,nhar,ilev), beta(ilg,nhar,ilev)
+  real, dimension(ilg,nhar,ilev) :: usq
+  real, dimension(ilg,nhar,ilev) :: zkzr
+  real   :: omeg (ilg,nhar,ilev)
+  real   :: beta(ilg,nhar,ilev)
 
-  real   :: sigma(ilg,nhar)
-  real   :: alpha(ilg,nhar)
-  real   :: om(ilg,nhar)
-  real   :: zkz (nhar), ddkz(nhar), usql(nhar)
+  real, dimension(ilg,nhar) :: sigma
+  real, dimension(ilg,nhar) :: alpha
+  real, dimension(ilg,nhar) :: om
+  real   :: zkz (nhar)
+  real   :: ddkz(nhar)
+  real   :: usql(nhar)
 
-  real   :: ax(ilg,ilev)
-  real   :: axx(ilg,ilev)
-  real   :: ubm(ilg,ilev)
-  real   :: xv(ilg)
-  real   :: yv(ilg)
+  real, dimension(ilg,ilev) :: ax
+  real, dimension(ilg,ilev) :: axx
+  real, dimension(ilg,ilev) :: ubm
+  real, dimension(ilg) :: xv
+  real, dimension(ilg) :: yv
   real, dimension(ilg,ilev) :: bvfreq
 
-  real   :: v2(ilg,nhar)
-  real   :: drag(ilg,nhar)
-  real   :: gwkhu(ilg)
-  real   :: vv2(ilg)
-  real   :: xx(ilg)
-  real   :: dz(ilg)
-  real   :: bvkh(ilg)
-  real   :: vv3(ilg)
+  real, dimension(ilg,nhar) :: v2
+  real, dimension(ilg,nhar) :: drag
+  real, dimension(ilg) :: gwkhu
+  real, dimension(ilg) :: vv2
+  real, dimension(ilg) :: xx
+  real, dimension(ilg) :: dz
+  real, dimension(ilg) :: bvkh
+  real, dimension(ilg) :: vv3
 
   grav = 9.80616
   pi = 3.1415926
@@ -196,10 +199,10 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   do l = 2,ilev
     do i = il1,il2
       dttdsf = (throw(i,l)/shxkj(i,l) - throw(i,l - 1)/ &
-                    shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
+               shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
       dttdsf = min(dttdsf, - 5./sgj(i,l))
       bvfreq(i,l) = sqrt( - dttdsf * sgj(i,l) * (sgj(i,l) ** rgocp)/rgas) &
-                         * grav/tsg(i,l)
+                    * grav/tsg(i,l)
     end do
   end do
   !
@@ -213,7 +216,7 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
       if (l > 1) then
         ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
         bvfreq(i,l) = (bvfreq(i,l - 1) + ratio * bvfreq(i,l)) &
-                           /(1. + ratio)
+                      /(1. + ratio)
       end if
       bvfreq(i,l) = max(bvfreq(i,l), 0.001)
     end do
@@ -256,9 +259,9 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   end do
 
   call mkgwd(uu,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
-                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
-                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
-                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+             ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+             rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+             v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
   do l = 1,ilev                    !   accumulate gw tendency
     do i = il1,il2
@@ -276,9 +279,9 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   end do
 
   call mkgwd(uu,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
-                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
-                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
-                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+             ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+             rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+             v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
   do l = 1,ilev                    !   accumulate gw tendency
     do i = il1,il2
@@ -299,9 +302,9 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   end do
 
   call mkgwd(vv,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
-                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
-                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
-                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+             ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+             rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+             v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
   do l = 1,ilev
     do i = il1,il2
@@ -319,9 +322,9 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   end do
 
   call mkgwd(vv,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
-                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
-                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
-                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+             ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+             rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+             v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
   do l = 1,ilev
     do i = il1,il2

@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
-                                drag,do_alpha,m_min,slope,naz,lev, &
-                                il1,il2,nlons,nlevs,nazmth)
+                          drag,do_alpha,m_min,slope,naz,lev, &
+                          il1,il2,nlons,nlevs,nazmth)
   !
   !  this routine calculates the vertical wavenumber integral
   !  for a single vertical level at each azimuth on a longitude grid
@@ -22,15 +22,15 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope
   !                             code for slope=3 added)
   !  feb. 2/96 - c. mclandress (added minimum cutoff wavenumber m_min and
-  !                             logical flags; i_alpha < 0 disallowed)
+  !                             logical :: flags; i_alpha < 0 disallowed)
   !
   !  output arguements:
   !  ------------------
   !
   !     * I_ALPHA  = Hines' integral.
-  !     * drag     = logical flag indicating longitudes where calculations
+  !     * drag     = logical :: flag indicating longitudes where calculations
   !     *            to be performed.
-  !     * do_alpha = logical flag indicating azimuths and longitudes
+  !     * do_alpha = logical :: flag indicating azimuths and longitudes
   !     *            where calculations to be performed (for slope=1).
   !
   !  input arguements:
@@ -39,7 +39,7 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   !     * v_alpha  = azimuthal wind component (m/s) at this level.
   !     * m_alpha  = azimuthal cutoff vertical wavenumber (1/m).
   !     * bvfb     = background brunt vassala frequency at model bottom.
-  !     * do_alpha = logical flag indicating azimuths and longitudes
+  !     * do_alpha = logical :: flag indicating azimuths and longitudes
   !     *            where calculations to be performed.
   !     * m_min    = minimum allowable cutoff vertical wavenumber.
   !     * slope    = slope of initial vertical wavenumber spectrum.
@@ -66,12 +66,12 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nlevs !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
-  ! ccc      logical  drag(nlons), do_alpha(nlons,nazmth)
+  ! ccc      logical  :: drag(nlons), do_alpha(nlons,nazmth)
   integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer  :: do_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: i_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
-  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  integer, dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
   real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
   real    :: m_min !< Variable description\f$[units]\f$
   real    :: slope !< Variable description\f$[units]\f$
@@ -140,12 +140,12 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
               ival = ( m_alpha(i,lev,n) ** 2 - m_min ** 2) / 2.
             else
               ival = ( qm ** 2/2.  + qm ** 3/3.  + qm ** 4/4.  + qm ** 5/5. &
-                       - qmm ** 2/2. - qmm ** 3/3. - qmm ** 4/4. - qmm ** 5/5. ) &
-                       / q_alpha ** 2
+                     - qmm ** 2/2. - qmm ** 3/3. - qmm ** 4/4. - qmm ** 5/5. ) &
+                     / q_alpha ** 2
             end if
           else
             ival = - ( log((1. - qm)/(1. - qmm)) + qm - qmm) &
-                     / q_alpha ** 2
+                   / q_alpha ** 2
           end if
           !
           !  if i_alpha negative (due to round off error) then set it to zero.
@@ -187,12 +187,12 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
               ival = ( m_alpha(i,lev,n) ** 3 - m_min ** 3) / 3.
             else
               ival = ( qm ** 3/3.  + qm ** 4/4.  + qm ** 5/5.  + qm ** 6/6. &
-                       - qmm ** 3/3. - qmm ** 4/4. - qmm ** 5/5. - qmm ** 6/6. ) &
-                       / q_alpha ** 3
+                     - qmm ** 3/3. - qmm ** 4/4. - qmm ** 5/5. - qmm ** 6/6. ) &
+                     / q_alpha ** 3
             end if
           else
             ival = - ( log((1. - qm)/(1. - qmm)) + qm - qmm &
-                     + qm ** 2/2. - qmm ** 2/2. ) / q_alpha ** 3
+                   + qm ** 2/2. - qmm ** 2/2. ) / q_alpha ** 3
           end if
           !
           !  if i_alpha negative (due to round off error) then set it to zero.
@@ -234,13 +234,13 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
               ival = ( m_alpha(i,lev,n) ** 4 - m_min ** 4) / 4.
             else
               ival = ( qm ** 4/4.  + qm ** 5/5.  + qm ** 6/6.  + qm ** 7/7. &
-                       - qmm ** 4/4. - qmm ** 5/5. - qmm ** 6/6. - qmm ** 7/7. ) &
-                       / q_alpha ** 4
+                     - qmm ** 4/4. - qmm ** 5/5. - qmm ** 6/6. - qmm ** 7/7. ) &
+                     / q_alpha ** 4
             end if
           else
             ival = - ( log((1. - qm)/(1. - qmm)) + qm - qmm &
-                     + qm ** 2/2. - qmm ** 2/2. + qm ** 3/3. - qmm ** 3/3. ) &
-                     / q_alpha ** 4
+                   + qm ** 2/2. - qmm ** 2/2. + qm ** 3/3. - qmm ** 3/3. ) &
+                   / q_alpha ** 4
           end if
           !
           !  if i_alpha negative (due to round off error) then set it to zero.
@@ -282,9 +282,9 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
               ival = ( m_alpha(i,lev,n) ** 2.5 - m_min ** 2.5) / 2.5
             else
               ival = ( ( qm/2.5  + qm ** 2/3.5 + qm ** 3/4.5 + qm ** 4/5.5) &
-                       * m_alpha(i,lev,n) ** 1.5 &
-                       - (qmm/2.5 + qmm ** 2/3.5 + qmm ** 3/4.5 + qmm ** 4/5.5) &
-                       * m_min ** 1.5) / q_alpha
+                     * m_alpha(i,lev,n) ** 1.5 &
+                     - (qmm/2.5 + qmm ** 2/3.5 + qmm ** 3/4.5 + qmm ** 4/5.5) &
+                     * m_min ** 1.5) / q_alpha
             end if
           else
             qm      = abs(qm)
@@ -293,13 +293,13 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
             sqrtqmm = sqrt(qmm)
             if (q_alpha >= zero) then
               ival = ( log( (1. + sqrtqm)/(1. - sqrtqm) ) &
-                       - log( (1. + sqrtqmm)/(1. - sqrtqmm) ) &
-                       - 2. * sqrtqm * (1. + qm/3.) &
-                       + 2. * sqrtqmm * (1. + qmm/3.) ) / q_alpha ** 2.5
+                     - log( (1. + sqrtqmm)/(1. - sqrtqmm) ) &
+                     - 2. * sqrtqm * (1. + qm/3.) &
+                     + 2. * sqrtqmm * (1. + qmm/3.) ) / q_alpha ** 2.5
             else
               ival = 2. * ( atan(sqrtqm) - atan(sqrtqmm) &
-                       + sqrtqm * (qm/3. - 1.) - sqrtqmm * (qmm/3. - 1.) ) &
-                       / abs(q_alpha) ** 2.5
+                     + sqrtqm * (qm/3. - 1.) - sqrtqmm * (qmm/3. - 1.) ) &
+                     / abs(q_alpha) ** 2.5
             end if
           end if
           !

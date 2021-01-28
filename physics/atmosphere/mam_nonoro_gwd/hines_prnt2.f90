@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
-                              ubot,vbot,alt,dragil,v_alpha, &
-                              nmessg,ilprt1,ilprt2,levprt1,levprt2, &
-                              naz,nlons,nlevs,nazmth,work)
+                        ubot,vbot,alt,dragil,v_alpha, &
+                        nmessg,ilprt1,ilprt2,levprt1,levprt2, &
+                        naz,nlons,nlevs,nazmth,work)
   !
   !  print out altitude profiles of cutoff wavenumbers, rms winds and
   !  background winds at each horizontal azimuth for the hines doppler spread
@@ -28,7 +28,7 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
   !     * ubot     = background zonal wind component at bottom level.
   !     * vbot     = background meridional wind component at bottom level.
   !     * alt      = altitude (m).
-  !     * dragil   = logical flag indicating longitudes and levels where
+  !     * dragil   = logical :: flag indicating longitudes and levels where
   !     *            calculations to be performed.
   !     * nmessg   = unit number for printed output.
   !     * ilprt1   = first longitudinal index to print.
@@ -54,16 +54,16 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
   integer  :: nlons !< Variable description\f$[units]\f$
   integer  :: nlevs !< Variable description\f$[units]\f$
   integer  :: nazmth !< Variable description\f$[units]\f$
-  ! ccc      logical dragil(nlons,nlevs)
+  ! ccc      logical :: dragil(nlons,nlevs)
   integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
-  real    :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
-  real    :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
   real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
   real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
   real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
-  real    :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -152,16 +152,16 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
     do l = levprt1,levprt2
       zkm = alt(i,l)/1.e3
       call hines_wind (v_alpha, &
-                           vel_u(1,l), vel_v(1,l), ubot, vbot, &
-                           dragil(1,l), naz, i, i, nlons, nazmth)
+                       vel_u(1,l), vel_v(1,l), ubot, vbot, &
+                       dragil(1,l), naz, i, i, nlons, nazmth)
       write (nmessg,6110) zkm, (v_alpha(i,n),n = 1,naz1)
     end do ! loop 30
     if (naz > 12) then
       do l = levprt1,levprt2
         zkm = alt(i,l)/1.e3
         call hines_wind (v_alpha, &
-                             vel_u(1,l), vel_v(1,l), ubot, vbot, &
-                             dragil(1,l), naz, i, i, nlons, nazmth)
+                         vel_u(1,l), vel_v(1,l), ubot, vbot, &
+                         dragil(1,l), naz, i, i, nlons, nazmth)
         write (nmessg,6110) zkm, (v_alpha(i,n),n = 13,naz)
       end do ! loop 31
     end if

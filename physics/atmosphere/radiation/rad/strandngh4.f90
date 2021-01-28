@@ -129,9 +129,9 @@ subroutine strandngh4 (trant, itile, &
   !
   !     * internal work array.
   !
-  real :: taug(ilg,lay)
-  real :: tran(ilg,2,lev)
-  logical gh
+  real, dimension(ilg,lay) :: taug
+  real, dimension(ilg,2,lev) :: tran
+  logical :: gh
   !
   common /bands1gh/ gws1gh, cs1o3gh, cs1o2gh3
   common /bands2gh/ gws2gh, cs2h2ogh, cs2o2gh

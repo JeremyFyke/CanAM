@@ -96,18 +96,18 @@ subroutine dustaero3 (exta, exoma, exomga, fa, absa, &
   !
   !     * internal work arrays.
   !
-  real   :: sload1(ilg,lay)
-  real   :: sload2(ilg,lay)
-  real   :: se(nbs,2)
-  real   :: sw(nbs,2)
-  real   :: sg(nbs,2)
-  real   :: sa(nbl,2)
+  real, dimension(ilg,lay) :: sload1
+  real, dimension(ilg,lay) :: sload2
+  real, dimension(nbs,2) :: se
+  real, dimension(nbs,2) :: sw
+  real, dimension(nbs,2) :: sg
+  real, dimension(nbl,2) :: sa
   !
-  real   :: se055(2)
-  real   :: sw055(2)
-  real   :: g055(2)
-  real   :: sload551(ilg,lay)
-  real   :: sload552(ilg,lay)
+  real, dimension(2) :: se055
+  real, dimension(2) :: sw055
+  real, dimension(2) :: g055
+  real, dimension(ilg,lay) :: sload551
+  real, dimension(ilg,lay) :: sload552
   real   :: facdu
   !
   !        data ((se(j,k), j = 1, nbs), k= 1, 2)          /

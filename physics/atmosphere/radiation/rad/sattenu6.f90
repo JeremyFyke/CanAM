@@ -85,7 +85,7 @@ subroutine sattenu6 (atten, ib, ig, rmu, o3, co2, ch4, o2, dp, &
   real, dimension(ilg) :: dt !< Variable description\f$[units]\f$
   real, dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
   integer, dimension(ilg) :: inpt !< Variable description\f$[units]\f$
-  logical gh        !< Variable description\f$[units]\f$
+  logical :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

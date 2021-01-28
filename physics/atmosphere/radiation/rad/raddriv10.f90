@@ -159,7 +159,7 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   real :: am3loads
   real :: aodrmn
   real :: aodrmx
-  real :: band_gw(4)
+  real, dimension(4) :: band_gw
   real :: cldwatmin
   real :: cosd
   real :: cut
@@ -717,13 +717,15 @@ subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
   !     * band information.
   !
   real, dimension(nbl) :: sfinptl
-  integer :: kgs(nbs)
-  integer :: kgsgh(nbs)
-  integer :: kgl(nbl)
-  integer :: kglgh(nbl)
+  integer, dimension(nbs) :: kgs
+  integer, dimension(nbs) :: kgsgh
+  integer, dimension(nbl) :: kgl
+  integer, dimension(nbl) :: kglgh
   !
-  logical lcsw, lclw
-  logical gh, radust
+  logical :: lcsw
+  logical :: lclw
+  logical :: gh
+  logical :: radust
   !
   common /eccent/ rrsq,cosd,sind
   common /itoplw/ lev1

@@ -145,7 +145,7 @@ subroutine gasoptl7(taug, gw, dp, ib, ig, o3, q, co2, ch4, an2o, &
   real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
   integer, dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
   integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical gh                !< Variable description\f$[units]\f$
+  logical :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

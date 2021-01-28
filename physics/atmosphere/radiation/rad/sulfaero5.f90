@@ -121,19 +121,21 @@ subroutine sulfaero5 (exta, exoma, exomga, fa, absa, &
   !
   !     * internal work arrays.
   !
-  real   :: hf(ilg,lay)
-  real   :: rs2(ilg,lay)
-  real   :: fr1(ilg,lay)
-  real   :: fr2(ilg,lay)
-  real   :: fr3 (ilg,lay), re(ilg,lay), rh(ilg,lay)
+  real, dimension(ilg,lay) :: hf
+  real, dimension(ilg,lay) :: rs2
+  real, dimension(ilg,lay) :: fr1
+  real, dimension(ilg,lay) :: fr2
+  real, dimension(ilg,lay) :: fr3
+  real, dimension(ilg,lay) :: re
+  real, dimension(ilg,lay) :: rh
   !
-  real   :: se2(9,nbs)
-  real   :: cw2(9,nbs)
-  real   :: g2(9,nbs)
-  real   :: sa2(9,nblm1)
-  real   :: se055(3)
+  real, dimension(9,nbs) :: se2
+  real, dimension(9,nbs) :: cw2
+  real, dimension(9,nbs) :: g2
+  real, dimension(9,nblm1) :: sa2
+  real, dimension(3) :: se055
   real   :: cw055
-  real   :: g055(2)
+  real, dimension(2) :: g055
   !
   data ((se2(i,j), i = 1, 9), j = 1, nbs)                         / &
                        3.94   , 9.46e-1, 7.56e-2, 2.44   , 1.34e-1, 8.80e-2, &

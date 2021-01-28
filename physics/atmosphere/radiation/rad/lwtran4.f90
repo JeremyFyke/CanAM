@@ -167,25 +167,29 @@ subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  real   :: scatsm(ilg,4,lay)
-  real   :: taum(ilg,4,lay)
-  real   :: xd (ilg,4,lay), xu(ilg,4,lay), dtr(ilg,4,lay), &
-            fx(ilg,4,lev), fy(ilg,4,lev), fw(ilg,4,lev)
+  real, dimension(ilg,4,lay) :: scatsm
+  real, dimension(ilg,4,lay) :: taum
+  real, dimension(ilg,4,lay) :: xd
+  real, dimension(ilg,4,lay) :: xu
+  real, dimension(ilg,4,lay) :: dtr
+  real, dimension(ilg,4,lev) :: fx
+  real, dimension(ilg,4,lev) :: fy
+  real, dimension(ilg,4,lev) :: fw
   !
   !     * internal work arrays.
   !
-  real  :: s(ilg,lay)
-  real  :: emisw(ilg,lay)
-  real  :: scatbk(ilg,lay)
-  real  :: scatfw(ilg,lay)
-  real  :: term1(ilg)
-  real  :: s1(ilg)
-  real  :: t(ilg)
-  integer :: nct(ilg)
-  integer :: ncd(ilg,lay)
-  integer :: ncu(ilg,lay)
-  integer :: ncum(lay)
-  integer :: ncdm(lay)
+  real, dimension(ilg,lay) :: s
+  real, dimension(ilg,lay) :: emisw
+  real, dimension(ilg,lay) :: scatbk
+  real, dimension(ilg,lay) :: scatfw
+  real, dimension(ilg) :: term1
+  real, dimension(ilg) :: s1
+  real, dimension(ilg) :: t
+  integer, dimension(ilg) :: nct
+  integer, dimension(ilg,lay) :: ncd
+  integer, dimension(ilg,lay) :: ncu
+  integer, dimension(lay) :: ncum
+  integer, dimension(lay) :: ncdm
   !
   data  ru / 1.6487213 /
   !

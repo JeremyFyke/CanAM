@@ -131,20 +131,20 @@ subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
   !
   !     * input arrays.
   !
-  real :: bcload(ilg,lay)
-  real :: bcoload(ilg,lay)
-  real :: bcyload(ilg,lay)
+  real, dimension(ilg,lay) :: bcload
+  real, dimension(ilg,lay) :: bcoload
+  real, dimension(ilg,lay) :: bcyload
   !
   !     * internal work arrays.
   !
-  real :: bctldacc(ilg,lay)
-  real :: bctldcoa(ilg,lay)
+  real, dimension(ilg,lay) :: bctldacc
+  real, dimension(ilg,lay) :: bctldcoa
 
-  real :: sphobc(nbs,6)
-  real :: iphobc(nblm1,2)
-  real :: se055(2)
-  real :: sw055(2)
-  real :: g055(2)
+  real, dimension(nbs,6) :: sphobc
+  real, dimension(nblm1,2) :: iphobc
+  real, dimension(2) :: se055
+  real, dimension(2) :: sw055
+  real, dimension(2) :: g055
 
   common /param4/ actfrc
   !

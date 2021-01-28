@@ -88,8 +88,8 @@ subroutine lwtragh4(fut, fdt, &
   real :: taul2
   real :: ubeta
   !
-  real   :: fu(ilg,2,lev)
-  real   :: fd(ilg,2,lev)
+  real, dimension(ilg,2,lev) :: fu
+  real, dimension(ilg,2,lev) :: fd
   real, dimension(ilg) :: slwf !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
@@ -98,10 +98,10 @@ subroutine lwtragh4(fut, fdt, &
   real, dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
-  real   :: xu(ilg,2,lay)
-  real   :: xd(ilg,2,lay)
-  real   :: dtr(ilg,2,lay)
-  real   :: fx (ilg,2,lev)
+  real, dimension(ilg,2,lay) :: xu
+  real, dimension(ilg,2,lay) :: xd
+  real, dimension(ilg,2,lay) :: dtr
+  real, dimension(ilg,2,lev) :: fx
   real, dimension(ilg,ntile,2,lev) :: fut !< Variable description\f$[units]\f$
   real, dimension(ilg,ntile,2,lev) :: fdt !< Variable description\f$[units]\f$
   real, dimension(ilg,ntile,2,lev) :: fyt !< Variable description\f$[units]\f$

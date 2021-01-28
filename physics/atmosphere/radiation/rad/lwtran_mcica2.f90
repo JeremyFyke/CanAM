@@ -133,9 +133,11 @@ subroutine lwtran_mcica2(fut, fdt, &
   real, dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
   real, dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
   integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
-  real :: scatsm(ilg,2,lay)
-  real :: taum(ilg,2,lay)
-  real :: xd (ilg,2,lay), xu(ilg,2,lay), dtr(ilg,2,lay)
+  real, dimension(ilg,2,lay) :: scatsm
+  real, dimension(ilg,2,lay) :: taum
+  real, dimension(ilg,2,lay) :: xd
+  real, dimension(ilg,2,lay) :: xu
+  real, dimension(ilg,2,lay) :: dtr
   integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
@@ -153,13 +155,13 @@ subroutine lwtran_mcica2(fut, fdt, &
   !
   !     * internal work arrays.
   !
-  real :: emisw(ilg,lay)
-  real :: scatbk(ilg,lay)
-  real :: scatfw(ilg,lay)
-  real :: embst(ilg,ntile)
-  real :: abse0t(ilg,ntile)
-  real :: fd(ilg,2,lev)
-  real :: fu(ilg,2,lev)
+  real, dimension(ilg,lay) :: emisw
+  real, dimension(ilg,lay) :: scatbk
+  real, dimension(ilg,lay) :: scatfw
+  real, dimension(ilg,ntile) :: embst
+  real, dimension(ilg,ntile) :: abse0t
+  real, dimension(ilg,2,lev) :: fd
+  real, dimension(ilg,2,lev) :: fu
   !
   data  ru / 1.6487213 /
   !=======================================================================

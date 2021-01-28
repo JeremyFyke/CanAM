@@ -128,11 +128,17 @@ subroutine swtran_mcica (refl, tran, itile, &
   real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
   real, dimension(ilg) :: c1 !< Variable description\f$[units]\f$
   real, dimension(ilg) :: c2 !< Variable description\f$[units]\f$
-  real * 8 rdf(ilg,2,lay), tdf(ilg,2,lay), rdr(ilg,2,lay), &
-      tdr(ilg,2,lay), dtr(ilg,2,lay), udtr(ilg,2,lay)
+  real*8 , dimension(ilg,2,lay) :: rdf
+  real*8 , dimension(ilg,2,lay) :: tdf
+  real*8 , dimension(ilg,2,lay) :: rdr
+  real*8 , dimension(ilg,2,lay) :: tdr
+  real*8 , dimension(ilg,2,lay) :: dtr
+  real*8 , dimension(ilg,2,lay) :: udtr
 
-  real * 8 rmdf(ilg,ntile,2,lev), tmdr(ilg,ntile,2,lev), &
-        rmur(ilg,ntile,2,lev), rmuf(ilg,ntile,2,lev)
+  real*8 , dimension(ilg,ntile,2,lev) :: rmdf
+  real*8 , dimension(ilg,ntile,2,lev) :: tmdr
+  real*8 , dimension(ilg,ntile,2,lev) :: rmur
+  real*8 , dimension(ilg,ntile,2,lev) :: rmuf
   integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
   integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
   !==================================================================
@@ -153,28 +159,81 @@ subroutine swtran_mcica (refl, tran, itile, &
   !     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
   !     * from two-stream calculation in clear-sky.
   !
-  real * 8 extopt,omars,ssalb,sf1,sf,tau1,om1,cow
-  real * 8 ssgas1,cowg,alamd,u,u2,uu,efun,efun2,x1,rn,x2
-  real * 8 y,yx,dm,gscw,appgm,apmgm,omarcs,sf2
-  real * 8 tau2,om2,ssgas2,sdtr,x3,x4,srdf,stdf,srdr,stdr
-  real * 8 x5,x6,x7,x,lowbnd
+  real*8 :: extopt
+  real*8 :: omars
+  real*8 :: ssalb
+  real*8 :: sf1
+  real*8 :: sf
+  real*8 :: tau1
+  real*8 :: om1
+  real*8 :: cow
+  real*8 :: ssgas1
+  real*8 :: cowg
+  real*8 :: alamd
+  real*8 :: u
+  real*8 :: u2
+  real*8 :: uu
+  real*8 :: efun
+  real*8 :: efun2
+  real*8 :: x1
+  real*8 :: rn
+  real*8 :: x2
+  real*8 :: y
+  real*8 :: yx
+  real*8 :: dm
+  real*8 :: gscw
+  real*8 :: appgm
+  real*8 :: apmgm
+  real*8 :: omarcs
+  real*8 :: sf2
+  real*8 :: tau2
+  real*8 :: om2
+  real*8 :: ssgas2
+  real*8 :: sdtr
+  real*8 :: x3
+  real*8 :: x4
+  real*8 :: srdf
+  real*8 :: stdf
+  real*8 :: srdr
+  real*8 :: stdr
+  real*8 :: x5
+  real*8 :: x6
+  real*8 :: x7
+  real*8 :: x
+  real*8 :: lowbnd
 
-  real * 8 rdf8,tdf8,rdr8,tdr8,dtr8,udtr8
-  real * 8 arg_alamd, arg_dtr, arg_udtr, arg_efun
-  real * 8 rmu8(ilg),c18(ilg),c28(ilg)
-  real * 8 taua8(ilg,lay), taur8(ilg,lay), taug8(ilg,lay), &
-        tauoma8(ilg,lay),tauomga8(ilg,lay), f18(ilg,lay), &
-        f28(ilg,lay), tauc8(ilg,lay),tauomc8(ilg,lay), &
-        tauomgc8(ilg,lay)
+  real*8 :: rdf8
+  real*8 :: tdf8
+  real*8 :: rdr8
+  real*8 :: tdr8
+  real*8 :: dtr8
+  real*8 :: udtr8
+  real*8 :: arg_alamd
+  real*8 :: arg_dtr
+  real*8 :: arg_udtr
+  real*8 :: arg_efun
+  real*8 , dimension(ilg) :: rmu8
+  real*8 , dimension(ilg) :: c18
+  real*8 , dimension(ilg) :: c28
+  real*8 , dimension(ilg,lay) :: taua8
+  real*8 , dimension(ilg,lay) :: taur8
+  real*8 , dimension(ilg,lay) :: taug8
+  real*8 , dimension(ilg,lay) :: tauoma8
+  real*8 , dimension(ilg,lay) :: tauomga8
+  real*8 , dimension(ilg,lay) :: f18
+  real*8 :: f28 (ilg,lay)
+  real*8 :: tauc8(ilg,lay)
+  real*8 :: tauomc8(ilg,lay)
+  real*8 :: tauomgc8 (ilg,lay)
 
   real(8), parameter :: r_0_5 = 0.5_8
-  real(8), parameter :: r_one = 1.0_8, &
-                        r_1_5 = 1.5_8, &
-                        r_three = 3.0_8, &
-                        r_zero = 0.0_8, &
-                        r_mone = - 1.0_8, &
-                        eps_10 = 1.0d-10, &
-                        eps_20 = 1.0d-20
+  real(8), parameter :: r_one = 1.0_8
+  real(8), parameter :: r_1_5 = 1.5_8
+  real(8), parameter :: r_three = 3.0_8
+  real(8), parameter :: r_zero = 0.0_8
+  real(8), parameter :: r_mone = - 1.0_8
+  real(8), parameter :: eps_10 = 1.0d-10
+  real(8), parameter :: eps_20 = 1.0d-20
 
   data lowbnd /1.e-15/
 

@@ -118,7 +118,7 @@ subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
   real, dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
   integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical gh        !< Variable description\f$[units]\f$
+  logical :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -78,10 +78,10 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(nbs) :: sexta
   real, dimension(nbs) :: somga
   real, dimension(nbs) :: sga
-  real                   :: sext(6)
-  real                   :: somg(5)
-  real                   :: sg(5)
-  real                   :: sabs(9)
+  real, dimension(6) :: sext
+  real, dimension(5) :: somg
+  real, dimension(5) :: sg
+  real, dimension(9) :: sabs
   real, dimension(nbl) :: sabsa
   real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: exta086 !< Variable description\f$[units]\f$
@@ -108,9 +108,9 @@ subroutine ssaltaerop(exta, exoma, exomga, fa, absa, exta055, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  real  :: rhnode(nhs)
-  real  :: renode(nrs)
-  real  :: venode(nvs)
+  real, dimension(nhs) :: rhnode
+  real, dimension(nrs) :: renode
+  real, dimension(nvs) :: venode
   real, dimension(2) :: th
   real, dimension(2) :: tr
   real, dimension(2) :: tv

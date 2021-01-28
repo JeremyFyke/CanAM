@@ -37,20 +37,20 @@ subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
   !
   !     * output data.
   !
-  real, intent(out) :: cldg (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(out) :: tauci(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(out) :: omci (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(out) :: gci  (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(out) :: f2   (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: cldg !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: gci !< Variable description\f$[units]\f$
+  real, intent(out) , dimension(ilg,lay) :: f2 !< Variable description\f$[units]\f$
   !
   !     * input data.
   !
-  real, intent(in) :: dz     (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: cld    (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: clw    (ilg,lay) !< IN G/M^3\f$[units]\f$
-  real, intent(in) :: cic    (ilg,lay) !< IN G/M^3\f$[units]\f$
-  real, intent(in) :: radeqvw(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: radeqvi(ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: dz !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: clw !< IN G/M^3\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cic !< IN G/M^3\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Variable description\f$[units]\f$
 
   real, intent(in) :: cut !< Variable description\f$[units]\f$
   real, intent(in) :: uu3 !< Variable description\f$[units]\f$

@@ -59,8 +59,8 @@ subroutine cldifm5(cldmin, cldmax, cld, a1, ncd, ncu, nblk, nct, &
   !
   !     * internal work arrasy.
   !
-  integer :: intg1(ilg)
-  integer :: intg2(ilg)
+  integer, dimension(ilg) :: intg1
+  integer, dimension(ilg) :: intg2
   parameter (alf = - 3.e-05)
   !
   !----------------------------------------------------------------------c

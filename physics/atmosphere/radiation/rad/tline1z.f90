@@ -72,7 +72,7 @@ subroutine tline1z(taug, coef1, s, dp, dip, dt, inpt, lev1, gh, &
   real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
   integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
   !
-  logical gh                !< Variable description\f$[units]\f$
+  logical :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

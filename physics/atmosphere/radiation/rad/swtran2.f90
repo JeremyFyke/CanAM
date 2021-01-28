@@ -11,7 +11,7 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   !
   !     * nov 22/2006 - m.lazare. new version based on swtran:
   !     *                         - promotion of selected arrays/variables
-  !     *                           to real(8) for sufficient accuracy
+  !     *                           to real(8) :: for sufficient accuracy
   !     *                           when running in 32-bit.
   !     *                         - bound of lowbnd used for denominator
   !     *                           for dm (using "sign") in 2 places.
@@ -110,9 +110,15 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   real, dimension(ilg) :: c2 !< Variable description\f$[units]\f$
   real, dimension(ilg) :: albsur !< Variable description\f$[units]\f$
   real, dimension(ilg) :: csalb !< Variable description\f$[units]\f$
-  real * 8 rdf (ilg,4,lay), tdf (ilg,4,lay), rdr (ilg,4,lay), &
-        tdr (ilg,4,lay), dtr (ilg,4,lay), rmdf(ilg,4,lev), &
-        tmdr(ilg,4,lev), rmur(ilg,4,lev), rmuf(ilg,4,lev)
+  real*8 , dimension(ilg,4,lay) :: rdf
+  real*8 , dimension(ilg,4,lay) :: tdf
+  real*8 , dimension(ilg,4,lay) :: rdr
+  real*8 , dimension(ilg,4,lay) :: tdr
+  real*8 , dimension(ilg,4,lay) :: dtr
+  real*8 , dimension(ilg,4,lev) :: rmdf
+  real*8 :: tmdr (ilg,4,lev)
+  real*8 :: rmur(ilg,4,lev)
+  real*8 :: rmuf(ilg,4,lev)
   integer, dimension(ilg, lay) :: nblk !< Variable description\f$[units]\f$
   integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
   !==================================================================
@@ -132,11 +138,48 @@ subroutine swtran2(refl, tran, cumdtr, tran0, taua, taur, taug, &
   !     * scalars promoted to 64-bit in loop 200 to avoid pole singularity
   !     * from two-stream calculation in clear-sky.
   !
-  real * 8 extopt,omars,ssalb,sf1,sf,tau1,om1,cow
-  real * 8 ssgas1,cowg,alamd,u,u2,uu,efun,efun2,x1,rn,x2
-  real * 8 y,yx,dm,gscw,appgm,apmgm,omarcs,sf2
-  real * 8 tau2,om2,ssgas2,sdtr,x3,x4,srdf,stdf,srdr,stdr
-  real * 8 x5,x6,x7,x,lowbnd
+  real*8 :: extopt
+  real*8 :: omars
+  real*8 :: ssalb
+  real*8 :: sf1
+  real*8 :: sf
+  real*8 :: tau1
+  real*8 :: om1
+  real*8 :: cow
+  real*8 :: ssgas1
+  real*8 :: cowg
+  real*8 :: alamd
+  real*8 :: u
+  real*8 :: u2
+  real*8 :: uu
+  real*8 :: efun
+  real*8 :: efun2
+  real*8 :: x1
+  real*8 :: rn
+  real*8 :: x2
+  real*8 :: y
+  real*8 :: yx
+  real*8 :: dm
+  real*8 :: gscw
+  real*8 :: appgm
+  real*8 :: apmgm
+  real*8 :: omarcs
+  real*8 :: sf2
+  real*8 :: tau2
+  real*8 :: om2
+  real*8 :: ssgas2
+  real*8 :: sdtr
+  real*8 :: x3
+  real*8 :: x4
+  real*8 :: srdf
+  real*8 :: stdf
+  real*8 :: srdr
+  real*8 :: stdr
+  real*8 :: x5
+  real*8 :: x6
+  real*8 :: x7
+  real*8 :: x
+  real*8 :: lowbnd
   !
   data lowbnd /1.e-15/
   !

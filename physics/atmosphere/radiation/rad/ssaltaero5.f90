@@ -128,11 +128,11 @@ subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
   real, dimension(4,nbs,2) :: sg
   real, dimension(4,nbl,2) :: sa
   !
-  real   :: se055(4,2)
-  real   :: cw055(2,2)
-  real   :: g055(4,2)
-  real   :: sload551(ilg,lay)
-  real   :: sload552(ilg,lay)
+  real, dimension(4,2) :: se055
+  real, dimension(2,2) :: cw055
+  real, dimension(4,2) :: g055
+  real, dimension(ilg,lay) :: sload551
+  real, dimension(ilg,lay) :: sload552
   real   :: facss
   !
   ! ccc jiangnan corrected parameters for band calculation

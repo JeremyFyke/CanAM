@@ -109,7 +109,7 @@ subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
   real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
   integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical gh                !< Variable description\f$[units]\f$
+  logical :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

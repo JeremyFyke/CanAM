@@ -52,7 +52,7 @@ subroutine tcontl1(taug, coef1, coef2, s, dp, dip, dt, lc, inpt, &
   real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
   integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
-  logical gh                !< Variable description\f$[units]\f$
+  logical :: gh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

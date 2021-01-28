@@ -47,34 +47,34 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   !
   !     * output data.
   !
-  real, intent(out) :: cldg   (ilg,lay)
-  real, intent(out) :: taucsg (ilg,lay)
-  real, intent(out) :: tauomc (ilg,lay)
-  real, intent(out) :: tauomgc(ilg,lay)
-  real, intent(out) :: f2     (ilg,lay)
+  real, intent(out) , dimension(ilg,lay) :: cldg
+  real, intent(out) , dimension(ilg,lay) :: taucsg
+  real, intent(out) , dimension(ilg,lay) :: tauomc
+  real, intent(out) , dimension(ilg,lay) :: tauomgc
+  real, intent(out) , dimension(ilg,lay) :: f2
 
-  real, intent(out) :: wrka   (ilg)
-  real, intent(out) :: wrkb   (ilg)
+  real, intent(out) , dimension(ilg) :: wrka
+  real, intent(out) , dimension(ilg) :: wrkb
   !
   !     * input data.
   !
-  real, intent(in) :: dz     (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: cld    (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: clw    (ilg,lay) !< IN G/M^3\f$[units]\f$
-  real, intent(in) :: cic    (ilg,lay) !< IN G/M^3\f$[units]\f$
-  real, intent(in) :: radeqvw(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: radeqvi(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: taua   (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: tauoma (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: tauomga(ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: f1     (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: anu    (ilg,lay) !< Variable description\f$[units]\f$
-  real, intent(in) :: eta    (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: dz !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: clw !< IN G/M^3\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: cic !< IN G/M^3\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvw !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: radeqvi !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: tauomga !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: f1 !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: anu !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg,lay) :: eta !< Variable description\f$[units]\f$
 
-  real, intent(in) :: cldt   (ilg) !< Variable description\f$[units]\f$
-  real, intent(in) :: rmug   (ilg) !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: cldt !< Variable description\f$[units]\f$
+  real, intent(in) , dimension(ilg) :: rmug !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: isun(ilg) !< Variable description\f$[units]\f$
+  integer, intent(in) , dimension(ilg) :: isun !< Variable description\f$[units]\f$
 
   real, intent(in) :: cut !< Variable description\f$[units]\f$
 
@@ -144,7 +144,7 @@ subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
   real  :: x1
   real  :: x2
   real  :: dlt
-  real  :: eta_tab(6)
+  real, dimension(6) :: eta_tab
   real  :: c20
   real  :: c30
   real  :: taucsi

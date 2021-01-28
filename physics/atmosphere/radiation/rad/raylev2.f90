@@ -33,8 +33,8 @@ subroutine raylev2 (taur, ig, dp, rmu3, il1, il2, ilg, lay)
   integer :: k
   integer :: lay
   !
-  real   :: ri0(6)
-  real   :: ri2(3)
+  real, dimension(6) :: ri0
+  real, dimension(3) :: ri2
   real, dimension(ilg,lay) :: taur !< Variable description\f$[units]\f$
   real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
   real, dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$

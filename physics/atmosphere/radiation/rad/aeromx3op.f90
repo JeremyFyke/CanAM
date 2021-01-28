@@ -155,12 +155,20 @@ subroutine aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  real  :: rhnode(nh)
-  real  :: renode(nr)
-  real  :: venode(nv)
-  real  :: fr1node(nf1)
-  real  :: fr2node (nf2), sext(6), somg(5), sg(5), labs(9), sexta055(6), &
-           sabsa055(6), sexta086(6), labsa(nbl,6), ss(17)
+  real, dimension(nh) :: rhnode
+  real, dimension(nr) :: renode
+  real, dimension(nv) :: venode
+  real, dimension(nf1) :: fr1node
+  real, dimension(nf2) :: fr2node
+  real, dimension(6) :: sext
+  real, dimension(5) :: somg
+  real, dimension(5) :: sg
+  real, dimension(9) :: labs
+  real, dimension(6) :: sexta055
+  real, dimension(6) :: sabsa055
+  real, dimension(6) :: sexta086
+  real, dimension(nbl,6) :: labsa
+  real, dimension(17) :: ss
   real, dimension(2) :: th
   real, dimension(2) :: tr
   real, dimension(2) :: tv

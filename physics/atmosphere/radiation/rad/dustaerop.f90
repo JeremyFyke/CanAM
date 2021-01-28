@@ -96,7 +96,7 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(ilg,lay) :: fr2
   real, dimension(ilg,lay) :: fr3
   real, dimension(ilg,lay) :: sload
-  integer :: re_num(ilg,lay)
+  integer, dimension(ilg,lay) :: re_num
   !
   real, dimension(nbs,10) :: de1
   real, dimension(nbs,10) :: de2
@@ -122,7 +122,7 @@ subroutine dustaerop(exta, exoma, exomga, fa, absa, exta055, &
   real, dimension(10) :: de861
   real, dimension(10) :: de862
   real, dimension(10) :: de863
-  real :: re_tab(10)
+  real, dimension(10) :: re_tab
   !
   data ((de1(i,j), i = 1, nbs), j = 1, 10)                         / &
                        1.6963e+00, 2.9425e-01, 4.3955e-02, 4.7091e-03, &

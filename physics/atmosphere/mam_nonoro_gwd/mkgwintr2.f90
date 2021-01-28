@@ -41,29 +41,29 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
 
   implicit none
   real :: ampl
-  real :: cpres
+  real, intent(in) :: cpres
   real :: dttdsf
   real :: dxkz
   real :: gcpres
   real :: grav
   real :: gwkh
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevgws
-  integer :: ilg
+  integer, intent(in) :: ilg
   integer :: l
   integer :: levgws
   integer :: ll
   integer :: lupp
-  integer :: nhar
+  integer, intent(in) :: nhar
   real :: pi
   real :: psd
   real :: ratio
   real :: rg
-  real :: rgas
-  real :: rgocp
+  real, intent(in) :: rgas
+  real, intent(in) :: rgocp
   real :: tndmax
   real :: wavelen
   real :: x1
@@ -78,19 +78,19 @@ subroutine mkgwintr2(ug,vg,tfrow,throw, &
   parameter(ampl = 200., xm = 0.006, wavelen = 3.0e5)
   parameter(tndmax = 500./86400.) !  maximum allowed tendency (in m/s/
 
-  real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tfrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tfrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

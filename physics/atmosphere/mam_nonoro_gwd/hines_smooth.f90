@@ -49,18 +49,18 @@ subroutine hines_smooth (data,work,dragil,coeff,nsmooth, &
   !  subroutine arguements.
   !  ----------------------
   !
-  integer  :: nsmooth !< Variable description\f$[units]\f$
-  integer  :: il1 !< Variable description\f$[units]\f$
-  integer  :: il2 !< Variable description\f$[units]\f$
-  integer  :: lev1 !< Variable description\f$[units]\f$
-  integer  :: lev2 !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer :: nlevs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nsmooth !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: lev1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: lev2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlevs !< Variable description\f$[units]\f$
   ! ccc      logical :: dragil(nlons,nlevs)
-  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  real    :: coeff !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: work !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  real, intent(in)    :: coeff !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: work !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

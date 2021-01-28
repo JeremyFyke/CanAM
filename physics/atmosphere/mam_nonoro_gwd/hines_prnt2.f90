@@ -45,25 +45,25 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
   !
   !     * v_alpha  = wind component at each azimuth (m/s).
   !
-  integer  :: naz !< Variable description\f$[units]\f$
-  integer  :: ilprt1 !< Variable description\f$[units]\f$
-  integer  :: ilprt2 !< Variable description\f$[units]\f$
-  integer  :: levprt1 !< Variable description\f$[units]\f$
-  integer  :: levprt2 !< Variable description\f$[units]\f$
-  integer  :: nmessg !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer  :: nlevs !< Variable description\f$[units]\f$
-  integer  :: nazmth !< Variable description\f$[units]\f$
+  integer, intent(in)  :: naz !< Variable description\f$[units]\f$
+  integer, intent(in)  :: ilprt1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: ilprt2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levprt1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levprt2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nmessg !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
   ! ccc      logical :: dragil(nlons,nlevs)
-  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: ubot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: vbot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -89,7 +89,7 @@ subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
   integer  :: naz1
   ! ccc      parameter  ( ibig = 50)
   ! ccc      real  :: zkm, work(ibig)
-  real, dimension(nazmth) :: work
+  real, intent(inout), dimension(nazmth) :: work
   !-----------------------------------------------------------------------
 
   naz1 = naz

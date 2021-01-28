@@ -114,64 +114,64 @@ subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
   !     * vbot         = background meridional wind component at reference level.
   !
   implicit none
-  integer  :: naz !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer  :: nlevs !< Variable description\f$[units]\f$
-  integer  :: nazmth !< Variable description\f$[units]\f$
-  integer  :: il1 !< Variable description\f$[units]\f$
-  integer  :: il2 !< Variable description\f$[units]\f$
-  integer  :: levbot !< Variable description\f$[units]\f$
-  integer  :: levtop !< Variable description\f$[units]\f$
-  integer  :: icutoff !< Variable description\f$[units]\f$
-  integer  :: nsmax !< Variable description\f$[units]\f$
-  integer  :: iheatcal !< Variable description\f$[units]\f$
-  integer  :: iprnt1 !< Variable description\f$[units]\f$
-  integer  :: iprnt2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: naz !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levbot !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levtop !< Variable description\f$[units]\f$
+  integer, intent(in)  :: icutoff !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nsmax !< Variable description\f$[units]\f$
+  integer, intent(in)  :: iheatcal !< Variable description\f$[units]\f$
+  integer, intent(in)  :: iprnt1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: iprnt2 !< Variable description\f$[units]\f$
   ! ccc      logical  :: dragil(nlons,nlevs), drag(nlons), do_alpha(nlons,nazmth)
-  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer, dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
-  real :: kstar !< Variable description\f$[units]\f$
-  real :: m_min !< Variable description\f$[units]\f$
-  real :: f1 !< Variable description\f$[units]\f$
-  real :: f2 !< Variable description\f$[units]\f$
-  real :: f3 !< Variable description\f$[units]\f$
-  real :: f5 !< Variable description\f$[units]\f$
-  real :: f6 !< Variable description\f$[units]\f$
-  real :: slope !< Variable description\f$[units]\f$
-  real :: alt_cutoff !< Variable description\f$[units]\f$
-  real :: smco !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: drag_u !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: drag_v !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: flux_u !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: flux_v !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: k_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
+  real, intent(in) :: kstar !< Variable description\f$[units]\f$
+  real, intent(in) :: m_min !< Variable description\f$[units]\f$
+  real, intent(in) :: f1 !< Variable description\f$[units]\f$
+  real, intent(in) :: f2 !< Variable description\f$[units]\f$
+  real, intent(in) :: f3 !< Variable description\f$[units]\f$
+  real, intent(in) :: f5 !< Variable description\f$[units]\f$
+  real, intent(in) :: f6 !< Variable description\f$[units]\f$
+  real, intent(in) :: slope !< Variable description\f$[units]\f$
+  real, intent(in) :: alt_cutoff !< Variable description\f$[units]\f$
+  real, intent(in) :: smco !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: drag_u !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: drag_v !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: flux_u !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: flux_v !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons) :: densb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons) :: ubot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons) :: vbot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: k_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
 
-  real, dimension(nlons) :: wrk1 !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: wrk2 !< Variable description\f$[units]\f$
-  real, dimension(nazmth) :: wrk3 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: wrk1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: wrk2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nazmth) :: wrk3 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -42,23 +42,23 @@ subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
   real :: alpha1
   real :: bet
   real :: critampl
-  real :: gwkh
+  real, intent(in) :: gwkh
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: k
   integer :: l
   integer :: l1p
-  integer :: levgws
+  integer, intent(in) :: levgws
   integer :: ll
   integer :: llm
   integer :: lm
-  integer :: lupp
+  integer, intent(in) :: lupp
   integer :: nh
-  integer :: nhar
-  real :: rg
+  integer, intent(in) :: nhar
+  real, intent(in) :: rg
   real :: sqrt2
   real :: sqrt2p
   real :: sqrtkh
@@ -69,32 +69,32 @@ subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
 
   !      parameter(nhar=15, vpzero=0.0)
   parameter(vpzero = 0.0)
-  real, dimension(ilg,ilev) :: u !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ph !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: bvfr !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ax !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: axx !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rms !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: u !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ph !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: bvfr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ax !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: axx !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: rms !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,nhar,ilev) :: usq !< Variable description\f$[units]\f$
-  real, dimension(ilg,nhar,ilev) :: zkzr !< Variable description\f$[units]\f$
-  real, dimension(ilg,nhar,ilev) :: omeg !< Variable description\f$[units]\f$
-  real, dimension(ilg,nhar,ilev) :: beta !< Variable description\f$[units]\f$
-  real, dimension(ilg,nhar) :: sigma !< Variable description\f$[units]\f$
-  real, dimension(ilg,nhar) :: alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar,ilev) :: usq !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar,ilev) :: zkzr !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar,ilev) :: omeg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar,ilev) :: beta !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar) :: sigma !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar) :: alpha !< Variable description\f$[units]\f$
 
-  real, dimension(ilg,nhar) :: v2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,nhar) :: drag !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gwkhu !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: vv2 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: xx !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dz !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bvkh !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: vv !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar) :: v2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nhar) :: drag !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: gwkhu !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vv2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: xx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dz !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bvkh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: vv !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

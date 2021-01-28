@@ -55,7 +55,7 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   real :: dft
   real :: dtds
   real :: dtx
-  real :: eplaunch
+  real, intent(in) :: eplaunch
   real :: eps
   real :: epsq
   real :: f
@@ -71,29 +71,29 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   integer :: ia
   integer :: ic
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
   integer :: ilevm
-  integer :: ilg
+  integer, intent(in) :: ilg
   integer :: imcons
   integer :: ipreal
   integer :: l
-  integer :: laun_z
-  integer :: nadim
-  integer :: ncdim
+  integer, intent(in) :: laun_z
+  integer, intent(in) :: nadim
+  integer, intent(in) :: ncdim
   real :: p5
   real :: pexp
   real :: pi
   real :: ptwo
   real :: ratio
   real :: rd
-  real :: rgas
-  real :: rgocp
+  real, intent(in) :: rgas
+  real, intent(in) :: rgocp
   real :: rog
   real :: rot
   real :: s1
-  real :: twodti
+  real, intent(in) :: twodti
   real :: twodtinv
   real :: tx
   real :: u
@@ -108,19 +108,19 @@ subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
   !
   !     i/o arrays.
   !
-  real, dimension(ilg,ilev) :: um !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vm !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: utend !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtend !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: um !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utend !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtend !< Variable description\f$[units]\f$
   !
   !     * arrays passed through call to physics are native real.
   !
-  real, dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

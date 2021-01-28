@@ -66,35 +66,35 @@ subroutine hines_heat2 (heat,diffco,alt,m_alpha,specfac, &
   !     * nazmth      = azimuthal array dimension (nazmth >= naz).
   !
   implicit none
-  integer  :: naz !< Variable description\f$[units]\f$
-  integer  :: il1 !< Variable description\f$[units]\f$
-  integer  :: il2 !< Variable description\f$[units]\f$
-  integer  :: levbot !< Variable description\f$[units]\f$
-  integer  :: levtop !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer  :: nlevs !< Variable description\f$[units]\f$
-  integer  :: nazmth !< Variable description\f$[units]\f$
+  integer, intent(in)  :: naz !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levbot !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levtop !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
   ! ccc      logical  :: dragil(nlons,nlevs)
-  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  real    :: kstar !< Variable description\f$[units]\f$
-  real    :: slope !< Variable description\f$[units]\f$
-  real    :: f1 !< Variable description\f$[units]\f$
-  real    :: f2 !< Variable description\f$[units]\f$
-  real    :: f3 !< Variable description\f$[units]\f$
-  real    :: f5 !< Variable description\f$[units]\f$
-  real    :: f6 !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  real, intent(in)    :: kstar !< Variable description\f$[units]\f$
+  real, intent(in)    :: slope !< Variable description\f$[units]\f$
+  real, intent(in)    :: f1 !< Variable description\f$[units]\f$
+  real, intent(in)    :: f2 !< Variable description\f$[units]\f$
+  real, intent(in)    :: f3 !< Variable description\f$[units]\f$
+  real, intent(in)    :: f5 !< Variable description\f$[units]\f$
+  real, intent(in)    :: f6 !< Variable description\f$[units]\f$
   real    :: zero !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: densb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -55,17 +55,17 @@ subroutine hines_wind (v_alpha,vel_u,vel_v,ubot,vbot,drag, &
   !  subroutine arguements.
   !  ---------------------
   !
-  integer  :: naz !< Variable description\f$[units]\f$
-  integer  :: il1 !< Variable description\f$[units]\f$
-  integer  :: il2 !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer  :: nazmth !< Variable description\f$[units]\f$
-  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: vel_u !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: vel_v !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
+  integer, intent(in)  :: naz !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: vel_u !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: vel_v !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: ubot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: vbot !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

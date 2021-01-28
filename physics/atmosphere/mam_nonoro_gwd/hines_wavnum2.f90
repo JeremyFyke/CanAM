@@ -77,42 +77,42 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   !     *              where calculations to be performed.
   !
   implicit none
-  integer  :: naz !< Variable description\f$[units]\f$
-  integer  :: levbot !< Variable description\f$[units]\f$
-  integer  :: levtop !< Variable description\f$[units]\f$
-  integer  :: il1 !< Variable description\f$[units]\f$
-  integer  :: il2 !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer  :: nlevs !< Variable description\f$[units]\f$
-  integer  :: nazmth !< Variable description\f$[units]\f$
+  integer, intent(in)  :: naz !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levbot !< Variable description\f$[units]\f$
+  integer, intent(in)  :: levtop !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
   ! ccc      logical :: drag(nlons), do_alpha(nlons,nazmth), dragil(nlons,nlevs)
-  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer, dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
-  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
-  real    :: slope !< Variable description\f$[units]\f$
-  real    :: m_min !< Variable description\f$[units]\f$
-  real    :: kstar !< Variable description\f$[units]\f$
-  real    :: f1 !< Variable description\f$[units]\f$
-  real    :: f2 !< Variable description\f$[units]\f$
-  real    :: f3 !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  real, intent(in)    :: slope !< Variable description\f$[units]\f$
+  real, intent(in)    :: m_min !< Variable description\f$[units]\f$
+  real, intent(in)    :: kstar !< Variable description\f$[units]\f$
+  real, intent(in)    :: f1 !< Variable description\f$[units]\f$
+  real, intent(in)    :: f2 !< Variable description\f$[units]\f$
+  real, intent(in)    :: f3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: sigma_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs,nazmth) :: sigsqh_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: sigma_t !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: ak_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: visc_mol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: vel_u !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: vel_v !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: ubot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: vbot !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: densb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: rms_wind !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: mmin_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -134,8 +134,8 @@ subroutine hines_wavnum2(m_alpha,sigma_alpha,sigsqh_alpha,sigma_t, &
   ! ccc      integer  :: ibig
   ! ccc      parameter  ( ibig = 1000)
   ! ccc      real  :: n_over_m(ibig), sigfac(ibig)
-  real, dimension(nlons) :: n_over_m
-  real, dimension(nlons) :: sigfac
+  real, intent(inout), dimension(nlons) :: n_over_m
+  real, intent(inout), dimension(nlons) :: sigfac
   integer  :: i
   integer  :: l
   integer  :: n

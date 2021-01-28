@@ -59,22 +59,22 @@ subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
   !     *          problems).
   !
   implicit none
-  integer  :: lev !< Variable description\f$[units]\f$
-  integer  :: naz !< Variable description\f$[units]\f$
-  integer  :: il1 !< Variable description\f$[units]\f$
-  integer  :: il2 !< Variable description\f$[units]\f$
-  integer  :: nlons !< Variable description\f$[units]\f$
-  integer  :: nlevs !< Variable description\f$[units]\f$
-  integer  :: nazmth !< Variable description\f$[units]\f$
+  integer, intent(in)  :: lev !< Variable description\f$[units]\f$
+  integer, intent(in)  :: naz !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nlevs !< Variable description\f$[units]\f$
+  integer, intent(in)  :: nazmth !< Variable description\f$[units]\f$
   ! ccc      logical  :: drag(nlons), do_alpha(nlons,nazmth)
-  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
-  integer, dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
-  real    :: m_min !< Variable description\f$[units]\f$
-  real    :: slope !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(nlons,nazmth) :: do_alpha !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nazmth) :: i_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nazmth) :: v_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs,nazmth) :: m_alpha !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
+  real, intent(in)    :: m_min !< Variable description\f$[units]\f$
+  real, intent(in)    :: slope !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

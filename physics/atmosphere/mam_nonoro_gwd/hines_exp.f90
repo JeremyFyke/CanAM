@@ -39,17 +39,17 @@ subroutine hines_exp (data,data_zmax,alt,alt_exp,iorder, &
   !
   !     * data_zmax = data values just above altitude alt_exp.
   !
-  integer :: iorder !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  integer :: lev1 !< Variable description\f$[units]\f$
-  integer :: lev2 !< Variable description\f$[units]\f$
-  integer :: nlons !< Variable description\f$[units]\f$
-  integer :: nlevs !< Variable description\f$[units]\f$
-  real    :: alt_exp !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
-  real, dimension(nlons) :: data_zmax !< Variable description\f$[units]\f$
-  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  integer, intent(in) :: iorder !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: lev1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: lev2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlons !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlevs !< Variable description\f$[units]\f$
+  real, intent(in)    :: alt_exp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nlons) :: data_zmax !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

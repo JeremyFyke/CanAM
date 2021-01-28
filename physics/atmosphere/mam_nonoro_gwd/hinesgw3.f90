@@ -41,45 +41,45 @@ subroutine hinesgw3 (ug,vg,th,tsg,pressg,sgj,shj,shxkj,dsgj, &
   integer :: jilg
   integer :: l
   integer :: n
-  integer :: nazmth
+  integer, intent(in) :: nazmth
   real :: ratio
 
   !     * input variables and arrays:
 
-  integer :: ilev !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
-  integer :: ilg !< Variable description\f$[units]\f$
-  real :: rgas !< Variable description\f$[units]\f$
-  real :: rgocp !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  real, intent(in) :: rgas !< Variable description\f$[units]\f$
+  real, intent(in) :: rgocp !< Variable description\f$[units]\f$
   real :: grav !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   !
   !     * arrays passed through call to physics are native real.
   !
-  real, dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: radj !< Variable description\f$[units]\f$
 
   !     * input/output arrays:
 
-  real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
 
   !     * output arrays:
   !     * heat   = gw heating rate (degk/s)
   !     * diffco = gw diffusion coefficient (m^2/s)
   !     * urms   = total rms gw horizontal wind (m/s)
 
-  real, dimension(ilg,ilev) :: heat !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: diffco !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: heat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: diffco !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

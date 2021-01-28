@@ -19,54 +19,54 @@ subroutine inttemi2(sairrow,sairrol,ssfcrow,ssfcrol,sbiorow, &
   !     * interpolate transient emission data.
   !
   implicit none
-  real :: delt
+  real, intent(in) :: delt
   real :: fmsec
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: mday
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: mday
   real :: sec0
   real :: secsm
   !
-  real, dimension(ilg) :: sairrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sairrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ssfcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ssfcrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sbiorow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sbiorol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sshirow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sshirol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sstkrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sstkrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sfirrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sfirrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: oairrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: oairrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: osfcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: osfcrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: obiorow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: obiorol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: oshirow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: oshirol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ostkrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ostkrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ofirrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ofirrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bairrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bairrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bsfcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bsfcrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bbiorow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bbiorol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bshirow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bshirol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bstkrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bstkrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bfirrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: bfirrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sairrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sairrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ssfcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ssfcrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sbiorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sbiorol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sshirow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sshirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sstkrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sstkrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: sfirrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sfirrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: oairrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: oairrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: osfcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: osfcrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: obiorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: obiorol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: oshirow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: oshirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ostkrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ostkrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ofirrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ofirrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bairrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bairrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bsfcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bsfcrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bbiorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bbiorol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bshirow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bshirol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bstkrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bstkrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: bfirrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: bfirrol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

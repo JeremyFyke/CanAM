@@ -99,37 +99,37 @@ subroutine xtchemie6(xrow, &
   real :: eps2
   real :: factcon
   real :: grav
-  integer :: ibco
-  integer :: ibcy
-  integer :: idms
-  integer :: idua
-  integer :: iduc
-  integer :: ihpo
+  integer, intent(in) :: ibco
+  integer, intent(in) :: ibcy
+  integer, intent(in) :: idms
+  integer, intent(in) :: idua
+  integer, intent(in) :: iduc
+  integer, intent(in) :: ihpo
   integer :: ii
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ioco
-  integer :: iocy
-  integer :: iso2
-  integer :: iso4
-  integer :: issa
-  integer :: issc
-  integer :: isulf
-  integer :: isvchem
-  integer :: itrac
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ioco
+  integer, intent(in) :: iocy
+  integer, intent(in) :: iso2
+  integer, intent(in) :: iso4
+  integer, intent(in) :: issa
+  integer, intent(in) :: issc
+  integer, intent(in) :: isulf
+  integer, intent(in) :: isvchem
+  integer, intent(in) :: itrac
   integer :: jj
   integer :: jk
   integer :: jt
-  integer :: kount
-  integer :: lev
+  integer, intent(in) :: kount
+  integer, intent(in) :: lev
   integer :: lonsl
   integer :: neqp
   integer :: niter
-  integer :: nlatj
-  integer :: ntrac
+  integer, intent(in) :: nlatj
+  integer, intent(in) :: ntrac
   real :: one
   real :: pcons2
   real :: plarge
@@ -139,7 +139,7 @@ subroutine xtchemie6(xrow, &
   real :: rgasv
   real :: rgoasq
   real :: rgocp
-  real :: saverad
+  real, intent(in) :: saverad
   real :: slp
   real :: t
   real :: t1s
@@ -200,68 +200,68 @@ subroutine xtchemie6(xrow, &
   real :: ztk2
   real :: ztk23b
   real :: ztk3
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: ztpq
   real :: zvdayl
   real :: zx
   real :: zxtp1dms
   real :: zxtp1so2
   !
-  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   !
   !     * species passed in vmr (dimensionless).
   !
-  real, dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: wdl4 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wdl6 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dox4row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: doxdrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: noxdrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wdl4 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wdl6 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dox4row !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: doxdrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: noxdrow !< Variable description\f$[units]\f$
   !
   !     * arrays shared with cond in physics.
   !
-  real, dimension(ilg) :: wdld !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: wdls !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: depb !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wdld !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wdls !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
   !
   !     * optional diagnostic arrays under control of "isvchem":
   !
-  real, dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
   !
   !     * control index arrays for tracers.
   !
-  integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

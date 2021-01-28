@@ -26,20 +26,20 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real :: fact
   real :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: iso2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iso2
   integer :: k
   integer :: l
-  integer :: lev
-  integer :: levair
-  integer :: levwf
-  integer :: ntrac
+  integer, intent(in) :: lev
+  integer, intent(in) :: levair
+  integer, intent(in) :: levwf
+  integer, intent(in) :: ntrac
   real :: obbe
   real :: offe
-  real :: psuef4
+  real, intent(in) :: psuef4
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -53,7 +53,7 @@ subroutine xttemip(xemis,docem1,docem2,docem3,docem4,dbcem1, &
   real :: ww
   real :: zmax
   real :: zmin
-  real :: ztmst
+  real, intent(in) :: ztmst
   !
   real, intent(in) :: psuef1 !< Variable description\f$[units]\f$
   real, intent(in) :: psuef2 !< Variable description\f$[units]\f$

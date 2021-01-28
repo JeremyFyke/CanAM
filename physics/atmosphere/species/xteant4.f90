@@ -47,20 +47,20 @@ subroutine xteant4(xemis,pressg,dshj,zf,eaocrow,eabcrow,easlrow, &
   real :: espi
   real :: fact
   real :: grav
-  integer :: ibco
-  integer :: ibcy
+  integer, intent(in) :: ibco
+  integer, intent(in) :: ibcy
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ioco
-  integer :: iocy
-  integer :: iso2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ioco
+  integer, intent(in) :: iocy
+  integer, intent(in) :: iso2
   integer :: jt
   integer :: l
-  integer :: lev
-  integer :: ntrac
+  integer, intent(in) :: lev
+  integer, intent(in) :: ntrac
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -68,16 +68,16 @@ subroutine xteant4(xemis,pressg,dshj,zf,eaocrow,eabcrow,easlrow, &
   real :: tw
   real :: wgt
   real :: ww
-  real :: ztmst
+  real, intent(in) :: ztmst
   !
-  real, dimension(ilg) :: eaocrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eabcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: easlrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eashrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eaocrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eabcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: easlrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eashrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
   !
   integer, dimension(ilg) :: lso2 !< Variable description\f$[units]\f$
   integer, dimension(ilg) :: hso2

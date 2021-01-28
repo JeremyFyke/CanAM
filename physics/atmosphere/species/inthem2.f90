@@ -14,31 +14,31 @@ subroutine inthem2(ebocrow,ebocrol,ebbcrow,ebbcrol, &
   !     *                                - does interpolation of:
   !     *                                  eboc,ebbc,eaoc,eabc,easl,eash,fbbc.
   implicit none
-  real :: delt
+  real, intent(in) :: delt
   real :: fmsec
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: levwf
-  integer :: mday
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: levwf
+  integer, intent(in) :: mday
   real :: sec0
   real :: secsm
   !
-  real, dimension(ilg) :: ebocrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ebocrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ebbcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ebbcrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eaocrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eaocrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eabcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eabcrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: easlrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: easlrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eashrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eashrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ebocrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ebocrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ebbcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ebbcrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: eaocrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eaocrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: eabcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eabcrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: easlrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: easlrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: eashrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eashrol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

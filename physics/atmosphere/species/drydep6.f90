@@ -87,32 +87,32 @@ subroutine drydep6(xrow, &
   real :: fac4nl
   real :: fac5
   real :: fac6
-  integer :: ibco
-  integer :: ibcy
-  integer :: idua
-  integer :: iduc
+  integer, intent(in) :: ibco
+  integer, intent(in) :: ibcy
+  integer, intent(in) :: idua
+  integer, intent(in) :: iduc
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ioco
-  integer :: iocy
-  integer :: ipam
-  integer :: iso2
-  integer :: iso4
-  integer :: issa
-  integer :: issc
-  integer :: isvchem
-  integer :: lev
-  integer :: ntrac
-  real :: saverad
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ioco
+  integer, intent(in) :: iocy
+  integer, intent(in) :: ipam
+  integer, intent(in) :: iso2
+  integer, intent(in) :: iso4
+  integer, intent(in) :: issa
+  integer, intent(in) :: issc
+  integer, intent(in) :: isvchem
+  integer, intent(in) :: lev
+  integer, intent(in) :: ntrac
+  real, intent(in) :: saverad
   real :: slp
   real :: t1s
   real :: t2s
   real :: zmaxvdry
   real :: zrho0
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: zvd2ice
   real :: zvd2nof
   real :: zvd4ice
@@ -128,33 +128,33 @@ subroutine drydep6(xrow, &
   real :: zzdp
   real :: zzfcrow
 
-  real, dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: snorow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: snorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
   real   :: zvwc2 !< Variable description\f$[units]\f$
   real   :: zvw02 !< Variable description\f$[units]\f$
   real   :: zvwc4 !< Variable description\f$[units]\f$
   real   :: zvw04 !< Variable description\f$[units]\f$
   real   :: zsncri !< Variable description\f$[units]\f$
   real   :: alfa !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: zfor !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ddd !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ddb !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ddo !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dds !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: zfor !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ddd !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ddb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: ddo !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dds !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: depb !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

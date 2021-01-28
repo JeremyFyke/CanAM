@@ -55,24 +55,24 @@ subroutine xteaero4(xemis,pressg,dshj,zf, &
   real :: espi
   real :: fact
   real :: grav
-  integer :: ibco
-  integer :: ibcy
+  integer, intent(in) :: ibco
+  integer, intent(in) :: ibcy
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ioco
-  integer :: iocy
-  integer :: ipam
-  integer :: iso2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ioco
+  integer, intent(in) :: iocy
+  integer, intent(in) :: ipam
+  integer, intent(in) :: iso2
   integer :: jt
   integer :: l
-  integer :: lev
-  integer :: ntrac
+  integer, intent(in) :: lev
+  integer, intent(in) :: ntrac
   real :: pom2oc
-  real :: psuef2
-  real :: psuef3
+  real, intent(in) :: psuef2
+  real, intent(in) :: psuef3
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -80,31 +80,31 @@ subroutine xteaero4(xemis,pressg,dshj,zf, &
   real :: tw
   real :: wgt
   real :: ww
-  real :: ztmst
+  real, intent(in) :: ztmst
   !
   !     * i/o fields.
   !
-  real, dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: docem1 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dbcem1 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: docem2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dbcem2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsuem2 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsuem3 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: docem1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbcem1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: docem2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbcem2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsuem2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsuem3 !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg) :: ebbtrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eobtrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: ebftrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eoftrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esptrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esitrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esdtrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esstrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esotrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: esrtrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ebbtrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eobtrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: ebftrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eoftrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: esptrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: esitrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: esdtrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: esstrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: esotrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: esrtrow !< Variable description\f$[units]\f$
   !
   !     * internal work fields.
   !

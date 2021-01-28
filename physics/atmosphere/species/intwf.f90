@@ -30,26 +30,26 @@ subroutine intwf(ebwarow,ebwarol,eowarow,eowarol,eswarow,eswarol, &
   !     * multi-level for emission.
   !
   implicit none
-  real :: delt
+  real, intent(in) :: delt
   real :: flsec
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: lday
-  integer :: levwf
+  integer, intent(in) :: lday
+  integer, intent(in) :: levwf
   real :: sec0
   real :: secsl
 
-  real, dimension(ilg,levwf) :: ebwarow !< Variable description\f$[units]\f$
-  real, dimension(ilg,levwf) :: ebwarol !< Variable description\f$[units]\f$
-  real, dimension(ilg,levwf) :: eowarow !< Variable description\f$[units]\f$
-  real, dimension(ilg,levwf) :: eowarol !< Variable description\f$[units]\f$
-  real, dimension(ilg,levwf) :: eswarow !< Variable description\f$[units]\f$
-  real, dimension(ilg,levwf) :: eswarol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levwf) :: ebwarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levwf) :: ebwarol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levwf) :: eowarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levwf) :: eowarol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levwf) :: eswarow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levwf) :: eswarol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

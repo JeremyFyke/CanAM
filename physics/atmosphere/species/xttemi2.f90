@@ -29,17 +29,17 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   real :: fact
   real :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: k
   integer :: l
-  integer :: lev
-  integer :: levair
-  integer :: levwf
+  integer, intent(in) :: lev
+  integer, intent(in) :: levair
+  integer, intent(in) :: levwf
   integer :: n
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -51,7 +51,7 @@ subroutine xttemi2(xemis,x2demisa,x2demiss,x2demisk,x2demisf, &
   real :: ww
   real :: zmax
   real :: zmin
-  real :: ztmst
+  real, intent(in) :: ztmst
   !
   real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
   real, intent(in), dimension(ilg,ilev)  :: dshj !< Variable description\f$[units]\f$

@@ -16,18 +16,18 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   real :: fact
   real :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: iso2
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: iso2
   integer :: jt
   integer :: k
   integer :: l
-  integer :: levwf
-  integer :: ntrac
+  integer, intent(in) :: levwf
+  integer, intent(in) :: ntrac
   real :: pom2oc
-  real :: psuef
+  real, intent(in) :: psuef
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -37,23 +37,23 @@ subroutine xtewfp(xemis,ebwarow,eowarow,eswarow,dshj,pressg,zf, &
   real :: tw
   real :: wgt
   real :: ww
-  real :: ztmst
+  real, intent(in) :: ztmst
   !
   !     * input fields
   !
-  real, dimension(ilg,levwf) :: ebwarow
-  real, dimension(ilg,levwf) :: eowarow
-  real, dimension(ilg,levwf) :: eswarow
+  real, intent(in), dimension(ilg,levwf) :: ebwarow
+  real, intent(in), dimension(ilg,levwf) :: eowarow
+  real, intent(in), dimension(ilg,levwf) :: eswarow
   !
   !     * i/o fields.
   !
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dbc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dsu !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dbc !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: dsu !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

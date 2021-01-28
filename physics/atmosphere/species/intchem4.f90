@@ -34,53 +34,53 @@ subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
   implicit none
   real :: day
   real :: daysm
-  real :: delt
+  real, intent(in) :: delt
   real :: fmday
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: istepsm
-  integer :: isulf
+  integer, intent(in) :: isulf
   integer :: l
-  integer :: mday
+  integer, intent(in) :: mday
   real :: stepsm
   !
   !     * surface emissions/concentrations.
   !
-  real, dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: dmsorol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: edmsrol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: suz0rol !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pdsfrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pdsfrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: dmsorol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: edmsrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: suz0rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: pdsfrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pdsfrol !< Variable description\f$[units]\f$
   !
   !     * multi-level species.
   !
-  real, dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ohrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: h2o2rol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: o3rol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: no3rol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: hno3rol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: nh3rol !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: nh4rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ohrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: h2o2rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: o3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: no3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: hno3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: nh3rol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: nh4rol !< Variable description\f$[units]\f$
   !
   !     * climatological :: sulfate field (from unit nuxsfx, iff isulf=0).
   !
-  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: so4crol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: so4crol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

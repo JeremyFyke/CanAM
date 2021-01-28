@@ -13,24 +13,24 @@ subroutine intcac(eostrow,eostrol, &
   implicit none
   real :: day
   real :: daysm
-  real :: delt
+  real, intent(in) :: delt
   real :: fmday
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: istepsm
-  integer :: isulf
-  integer :: mday
+  integer, intent(in) :: isulf
+  integer, intent(in) :: mday
   real :: stepsm
   !
   !     * surface emissions/concentrations.
   !
-  real, dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: eostrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: eostrol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

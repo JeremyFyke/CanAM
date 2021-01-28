@@ -17,16 +17,16 @@ subroutine oequip2 (ilg,ilev,neqp,ilevi,il1,il2,achpa,atemp)
   !-----------------------------------------------------------------------
   implicit none
   !
-  real, dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: atemp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
   !
   real*8 :: temp
-  integer :: ilg !< Variable description\f$[units]\f$
-  integer :: ilev !< Variable description\f$[units]\f$
-  integer :: neqp !< Variable description\f$[units]\f$
-  integer :: ilevi !< Variable description\f$[units]\f$
-  integer :: il1 !< Variable description\f$[units]\f$
-  integer :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in) :: neqp !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilevi !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
   integer :: l !< Variable description\f$[units]\f$
   integer :: il !< Variable description\f$[units]\f$
   !==================================================================

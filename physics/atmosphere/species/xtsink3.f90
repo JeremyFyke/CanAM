@@ -48,24 +48,24 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: dfac
   real :: fact
   real :: grav
-  integer :: ibco
-  integer :: ibcy
-  integer :: iduc
+  integer, intent(in) :: ibco
+  integer, intent(in) :: ibcy
+  integer, intent(in) :: iduc
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: inc
   integer :: ind
-  integer :: ioco
-  integer :: iocy
+  integer, intent(in) :: ioco
+  integer, intent(in) :: iocy
   integer :: isd
-  integer :: issc
+  integer, intent(in) :: issc
   integer :: iv
   integer :: jk
-  integer :: lev
-  integer :: ntrac
+  integer, intent(in) :: lev
+  integer, intent(in) :: ntrac
   real :: p
   real :: rayon
   real :: rgas
@@ -127,19 +127,19 @@ subroutine xtsink3(xrow,pressg,dshj,shj,th,rh,shtj, &
   real :: zszs2
   real :: zszs3
   real :: ztc
-  real :: ztmst
+  real, intent(in) :: ztmst
   real :: ztref
   real :: zxnewb
   real :: zxnewo
   !
-  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
   !
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: shtj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: shtj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

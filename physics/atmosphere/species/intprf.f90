@@ -9,25 +9,25 @@ subroutine intprf(fbbcrow,fbbcrol,fairrow,fairrol, &
   !     * knut von salzen - jul 27,2009. new routine to do interpolation
   !     *                                of fbbc and fair, based on inthem.
   implicit none
-  real :: delt
+  real, intent(in) :: delt
   real :: fmsec
-  real :: gmt
+  real, intent(in) :: gmt
   integer :: i
-  integer :: iday
-  integer :: il1
-  integer :: il2
-  integer :: ilg
+  integer, intent(in) :: iday
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: levair
-  integer :: levwf
-  integer :: mday
+  integer, intent(in) :: levair
+  integer, intent(in) :: levwf
+  integer, intent(in) :: mday
   real :: sec0
   real :: secsm
   !
-  real, dimension(ilg,levwf)  :: fbbcrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,levwf)  :: fbbcrol !< Variable description\f$[units]\f$
-  real, dimension(ilg,levair) :: fairrow !< Variable description\f$[units]\f$
-  real, dimension(ilg,levair) :: fairrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levwf)  :: fbbcrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levwf)  :: fbbcrol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levair) :: fairrow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,levair) :: fairrol !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

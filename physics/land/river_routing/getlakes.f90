@@ -4,14 +4,14 @@
 !! @author Routine author name(s)
 !
 subroutine getlakes(ocean_target_i,ocean_target_j,ocean_target_n, &
-                          ot_lakes_i,       ot_lakes_j,       ot_lakes_n, &
-                          glocean_target_i, glocean_target_j, glocean_target_n, &
-                          ot_glakes_i,      ot_glakes_j,      ot_glakes_n, &
-                          land_target_i,  land_target_j,  land_target_n, &
-                          lt_lakes_i,     lt_lakes_j,     lt_lakes_n, &
-                          great_lakes_i,  great_lakes_j,  great_lakes_n, &
-                          gl_land_i,      gl_land_j,      gl_land_n, &
-                          gl_delay)
+                    ot_lakes_i,       ot_lakes_j,       ot_lakes_n, &
+                    glocean_target_i, glocean_target_j, glocean_target_n, &
+                    ot_glakes_i,      ot_glakes_j,      ot_glakes_n, &
+                    land_target_i,  land_target_j,  land_target_n, &
+                    lt_lakes_i,     lt_lakes_j,     lt_lakes_n, &
+                    great_lakes_i,  great_lakes_j,  great_lakes_n, &
+                    gl_land_i,      gl_land_j,      gl_land_n, &
+                    gl_delay)
 
 
   !     *  get the key-directed targetting information from the standard input
@@ -35,9 +35,9 @@ subroutine getlakes(ocean_target_i,ocean_target_j,ocean_target_n, &
   integer :: k
   integer :: ipoint
 
-  character * 32 tok(32)
+  character*32 :: tok(32)
   integer  :: ntok
-  character * 256 record
+  character*256 :: record
 
   integer :: iot ! accumulates number of targetted ocean points
   integer :: igt ! accumulates number of targetted ocean points (great lakes)
@@ -52,35 +52,35 @@ subroutine getlakes(ocean_target_i,ocean_target_j,ocean_target_n, &
   integer :: glmax
   parameter    (omax = 30,olmax = 10,lmax = 10,llmax = 10,gmax = 20,glmax = 7)
 
-  integer :: ocean_target_i (omax) !< Variable description\f$[units]\f$
-  integer :: ocean_target_j (omax) !< Variable description\f$[units]\f$
+  integer, dimension(omax) :: ocean_target_i !< Variable description\f$[units]\f$
+  integer, dimension(omax) :: ocean_target_j !< Variable description\f$[units]\f$
   integer :: ocean_target_n !< Variable description\f$[units]\f$
-  integer :: ot_lakes_i     (omax,olmax) !< Variable description\f$[units]\f$
-  integer :: ot_lakes_j     (omax,olmax) !< Variable description\f$[units]\f$
-  integer :: ot_lakes_n     (omax) !< Variable description\f$[units]\f$
+  integer, dimension(omax,olmax) :: ot_lakes_i !< Variable description\f$[units]\f$
+  integer, dimension(omax,olmax) :: ot_lakes_j !< Variable description\f$[units]\f$
+  integer, dimension(omax) :: ot_lakes_n !< Variable description\f$[units]\f$
 
-  integer :: glocean_target_i (omax) !< Variable description\f$[units]\f$
-  integer :: glocean_target_j (omax) !< Variable description\f$[units]\f$
+  integer, dimension(omax) :: glocean_target_i !< Variable description\f$[units]\f$
+  integer, dimension(omax) :: glocean_target_j !< Variable description\f$[units]\f$
   integer :: glocean_target_n !< Variable description\f$[units]\f$
-  integer :: ot_glakes_i     (omax,olmax) !< Variable description\f$[units]\f$
-  integer :: ot_glakes_j     (omax,olmax) !< Variable description\f$[units]\f$
-  integer :: ot_glakes_n     (omax) !< Variable description\f$[units]\f$
+  integer, dimension(omax,olmax) :: ot_glakes_i !< Variable description\f$[units]\f$
+  integer, dimension(omax,olmax) :: ot_glakes_j !< Variable description\f$[units]\f$
+  integer, dimension(omax) :: ot_glakes_n !< Variable description\f$[units]\f$
 
-  integer :: land_target_i  (lmax) !< Variable description\f$[units]\f$
-  integer :: land_target_j  (lmax) !< Variable description\f$[units]\f$
+  integer, dimension(lmax) :: land_target_i !< Variable description\f$[units]\f$
+  integer, dimension(lmax) :: land_target_j !< Variable description\f$[units]\f$
   integer :: land_target_n !< Variable description\f$[units]\f$
-  integer :: lt_lakes_i     (lmax,llmax) !< Variable description\f$[units]\f$
-  integer :: lt_lakes_j     (lmax,llmax) !< Variable description\f$[units]\f$
-  integer :: lt_lakes_n     (lmax) !< Variable description\f$[units]\f$
+  integer, dimension(lmax,llmax) :: lt_lakes_i !< Variable description\f$[units]\f$
+  integer, dimension(lmax,llmax) :: lt_lakes_j !< Variable description\f$[units]\f$
+  integer, dimension(lmax) :: lt_lakes_n !< Variable description\f$[units]\f$
 
-  integer :: great_lakes_i  (gmax) !< Variable description\f$[units]\f$
-  integer :: great_lakes_j  (gmax) !< Variable description\f$[units]\f$
+  integer, dimension(gmax) :: great_lakes_i !< Variable description\f$[units]\f$
+  integer, dimension(gmax) :: great_lakes_j !< Variable description\f$[units]\f$
   integer :: great_lakes_n !< Variable description\f$[units]\f$
-  integer :: gl_land_i      (gmax,glmax) !< Variable description\f$[units]\f$
-  integer :: gl_land_j      (gmax,glmax) !< Variable description\f$[units]\f$
-  integer :: gl_land_n      (gmax) !< Variable description\f$[units]\f$
+  integer, dimension(gmax,glmax) :: gl_land_i !< Variable description\f$[units]\f$
+  integer, dimension(gmax,glmax) :: gl_land_j !< Variable description\f$[units]\f$
+  integer, dimension(gmax) :: gl_land_n !< Variable description\f$[units]\f$
 
-  real    :: gl_delay       (gmax) !< Variable description\f$[units]\f$
+  real, dimension(gmax) :: gl_delay !< Variable description\f$[units]\f$
 
   integer :: lulk
   integer :: newunit

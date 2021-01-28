@@ -4,12 +4,12 @@
 !! @author Routine author name(s)
 !
 subroutine river_routing(fout,fout_land,velocity, &
-                               previous_gw_store,previous_sw_store,previous_sw_outflow, &
-                               previous_sw_inflow,previous_depth,previous_gw_outflow, &
-                               rof,rofo,flnd,flak,slope,width,length,direction,gw_delay, &
-                               lat1,lon1,lat2,lon2,lat3,lon3,lat4,lon4,lat5,lon5, &
-                               lat6,lon6,lat7,lon7,landmask, &
-                               delt,isbeg,lonsl,lon,lat)
+                         previous_gw_store,previous_sw_store,previous_sw_outflow, &
+                         previous_sw_inflow,previous_depth,previous_gw_outflow, &
+                         rof,rofo,flnd,flak,slope,width,length,direction,gw_delay, &
+                         lat1,lon1,lat2,lon2,lat3,lon3,lat4,lon4,lat5,lon5, &
+                         lat6,lon6,lat7,lon7,landmask, &
+                         delt,isbeg,lonsl,lon,lat)
   !=======================================================================
   !
   !     * river routing algorithm - vivek arora
@@ -111,17 +111,17 @@ subroutine river_routing(fout,fout_land,velocity, &
   !     * output.
   !
   real, dimension(lon,lat) :: fout !< Variable description\f$[units]\f$
-  real :: fout_land (lon,lat) !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: fout_land !< Variable description\f$[units]\f$
   real, dimension(lon,lat) :: velocity !< Variable description\f$[units]\f$
   !
   !     * input/output.
   !
-  real :: previous_sw_inflow   (lon,lat) !< Variable description\f$[units]\f$
-  real :: previous_depth       (lon,lat) !< Variable description\f$[units]\f$
-  real :: previous_sw_store    (lon,lat) !< Variable description\f$[units]\f$
-  real :: previous_sw_outflow  (lon,lat) !< Variable description\f$[units]\f$
-  real :: previous_gw_outflow  (lon,lat) !< Variable description\f$[units]\f$
-  real :: previous_gw_store    (lon,lat) !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: previous_sw_inflow !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: previous_depth !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: previous_sw_store !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: previous_sw_outflow !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: previous_gw_outflow !< Variable description\f$[units]\f$
+  real, dimension(lon,lat) :: previous_gw_store !< Variable description\f$[units]\f$
   !
   !     * input.
   !
@@ -134,7 +134,7 @@ subroutine river_routing(fout,fout_land,velocity, &
   real, dimension(lonsl,lat) :: width !< Variable description\f$[units]\f$
   real, dimension(lonsl,lat) :: length !< Variable description\f$[units]\f$
   real, dimension(lonsl,lat) :: direction !< Variable description\f$[units]\f$
-  real :: gw_delay  (lonsl,lat) !< Variable description\f$[units]\f$
+  real, dimension(lonsl,lat) :: gw_delay !< Variable description\f$[units]\f$
   real, dimension(lonsl,lat) :: landmask !< Variable description\f$[units]\f$
 
   real, dimension(lonsl,lat) :: lat1 !< Variable description\f$[units]\f$
@@ -168,27 +168,29 @@ subroutine river_routing(fout,fout_land,velocity, &
   !
   !     * internal.
   !
-  real :: gcm_cell_area   (lonsl,lat)
+  real, dimension(lonsl,lat) :: gcm_cell_area
   real, dimension(lonsl,lat) :: percolation
-  real :: surface_runoff  (lonsl,lat)
-  real :: neighbour_inflow(lonsl,lat)
+  real, dimension(lonsl,lat) :: surface_runoff
+  real, dimension(lonsl,lat) :: neighbour_inflow
 
-  real :: sw_inflow   (lonsl,lat)
+  real, dimension(lonsl,lat) :: sw_inflow
   real, dimension(lonsl,lat) :: depth
-  real :: sw_store    (lonsl,lat)
-  real :: sw_outflow  (lonsl,lat)
-  real :: gw_outflow  (lonsl,lat)
-  real :: gw_store    (lonsl,lat)
-  real :: gw_inflow   (lonsl,lat)
+  real, dimension(lonsl,lat) :: sw_store
+  real, dimension(lonsl,lat) :: sw_outflow
+  real, dimension(lonsl,lat) :: gw_outflow
+  real, dimension(lonsl,lat) :: gw_store
+  real, dimension(lonsl,lat) :: gw_inflow
 
-  integer :: neighbour_lat(7,lonsl,lat)
-  integer :: neighbour_lon(7,lonsl,lat)
+  integer, dimension(7,lonsl,lat) :: neighbour_lat
+  integer, dimension(7,lonsl,lat) :: neighbour_lon
 
-  real * 8 pi
-  real * 8 wl(lat),radl(lat), wossl(lat)
-  real * 8 sl(lat)
-  real * 8 cl(lat)
-  real * 8 ml(lonsl)
+  real*8 :: pi
+  real*8 , dimension(lat) :: wl
+  real*8 , dimension(lat) :: radl
+  real*8 , dimension(lat) :: wossl
+  real*8 , dimension(lat) :: sl
+  real*8 , dimension(lat) :: cl
+  real*8 , dimension(lonsl) :: ml
 
   real :: earth_radius
   real :: cc
@@ -362,7 +364,7 @@ subroutine river_routing(fout,fout_land,velocity, &
             n_lon = neighbour_lon(n,i,j)
             if (n_lat /= 0 .and. n_lon /= 0) then
               neighbour_inflow(i,j) = neighbour_inflow(i,j) + &
-                                    previous_sw_outflow(n_lon,n_lat)
+                                      previous_sw_outflow(n_lon,n_lat)
             end if
           end do
 
@@ -385,10 +387,10 @@ subroutine river_routing(fout,fout_land,velocity, &
           if (gw_store(i,j) < 0.0) then
             if (previous_gw_store(i,j) > 0.0) then
               gw_outflow(i,j) = previous_gw_store(i,j)/dtcoup + &
-                              gw_inflow(i,j) - 0.05
+                                gw_inflow(i,j) - 0.05
               if (gw_outflow(i,j) < 0.0)gw_outflow(i,j) = 0.0
               gw_store(i,j) = previous_gw_store(i,j) + &
-                            gw_inflow(i,j) * dtcoup - gw_outflow(i,j) * dtcoup
+                              gw_inflow(i,j) * dtcoup - gw_outflow(i,j) * dtcoup
             end if
           end if
 
@@ -450,17 +452,17 @@ subroutine river_routing(fout,fout_land,velocity, &
           if (sw_store(i,j) < 0.0) then
             if (previous_sw_store(i,j) > 0.0) then
               sw_outflow(i,j) = previous_sw_store(i,j)/dtcoup + &
-                              sw_inflow(i,j) - 0.1
+                                sw_inflow(i,j) - 0.1
               if (sw_outflow(i,j) < 0.0) then
                 sw_outflow(i,j) = 0.0
               end if
               sw_store(i,j) = previous_sw_store(i,j) + &
-                            sw_inflow(i,j) * dtcoup - sw_outflow(i,j) * dtcoup
+                              sw_inflow(i,j) * dtcoup - sw_outflow(i,j) * dtcoup
 
               !           also adjust the flow depth to match the corrected outflow
               !           0.040 in the eqn. below is manning n
               cur_depth = ((sw_outflow(i,j) * 0.040)/ &
-                        (width(i,j) * slope(i,j) ** 0.5)) ** (3./5.)
+                          (width(i,j) * slope(i,j) ** 0.5)) ** (3./5.)
 
               !           save the new velocity as well
               vel = (1./0.040) * ((cur_depth) ** (2./3.)) * (slope(i,j) ** 0.5)
@@ -490,7 +492,7 @@ subroutine river_routing(fout,fout_land,velocity, &
             n_lon = neighbour_lon(n,i,j)
             if (n_lat /= 0 .and. n_lon /= 0) then
               neighbour_inflow(i,j) = neighbour_inflow(i,j) + &
-                                    previous_sw_outflow(n_lon,n_lat)
+                                      previous_sw_outflow(n_lon,n_lat)
             end if
           end do
 
@@ -512,10 +514,10 @@ subroutine river_routing(fout,fout_land,velocity, &
           if (gw_store(i,j) < 0.0) then
             if (previous_gw_store(i,j) > 0.0) then
               gw_outflow(i,j) = previous_gw_store(i,j)/dtcoup + &
-                              gw_inflow(i,j) - 0.05
+                                gw_inflow(i,j) - 0.05
               if (gw_outflow(i,j) < 0.0)gw_outflow(i,j) = 0.0
               gw_store(i,j) = previous_gw_store(i,j) + &
-                            gw_inflow(i,j) * dtcoup - gw_outflow(i,j) * dtcoup
+                              gw_inflow(i,j) * dtcoup - gw_outflow(i,j) * dtcoup
             end if
           end if
 
@@ -546,7 +548,7 @@ subroutine river_routing(fout,fout_land,velocity, &
             n_lon = neighbour_lon(n,i,j)
             if (n_lat /= 0 .and. n_lon /= 0) then
               neighbour_inflow(i,j) = neighbour_inflow(i,j) + &
-                                    previous_sw_outflow(n_lon,n_lat)
+                                      previous_sw_outflow(n_lon,n_lat)
             end if
           end do
 
@@ -591,7 +593,7 @@ subroutine river_routing(fout,fout_land,velocity, &
           n_lon = neighbour_lon(n,i,j)
           if (n_lat /= 0 .and. n_lon /= 0) then
             neighbour_inflow(i,j) = neighbour_inflow(i,j) + &
-                                   previous_sw_outflow(n_lon,n_lat)
+                                    previous_sw_outflow(n_lon,n_lat)
           end if
         end do
 
@@ -628,11 +630,11 @@ subroutine river_routing(fout,fout_land,velocity, &
         end if
 
         neighbour_inflow(i,j) =  neighbour_inflow(i,j)/ &
-                                 (gcm_cell_area(i,j) * 1000.0 * fwater)
+                                (gcm_cell_area(i,j) * 1000.0 * fwater)
 
         !        ALSO ADD THIS GRID CELL'S OWN RUNOFF WITHOUT ANY ROUTING
         fout(i,j) = neighbour_inflow(i,j) + rof(i,j) * &
-                     flnd(i,j)/fwater
+                    flnd(i,j)/fwater
 
       end if                                ! this is if landmask = -1.0 or 0.0 loop
 

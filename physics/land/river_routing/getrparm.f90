@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine getrparm(nfl,slope,width,length,direction,gw_delay, &
-                          lat1,lat2,lat3,lat4,lat5,lat6,lat7, &
-                          lon1,lon2,lon3,lon4,lon5,lon6,lon7, &
-                          landmask,nlon,nlat)
+                    lat1,lat2,lat3,lat4,lat5,lat6,lat7, &
+                    lon1,lon2,lon3,lon4,lon5,lon6,lon7, &
+                    landmask,nlon,nlat)
   !
   !=======================================================================
   !     * aug 20/2016 - m.lazare. add in new landmask ("GC") field and
@@ -31,7 +31,7 @@ subroutine getrparm(nfl,slope,width,length,direction,gw_delay, &
   real, dimension(nlon,nlat) :: width !< Variable description\f$[units]\f$
   real, dimension(nlon,nlat) :: length !< Variable description\f$[units]\f$
   real, dimension(nlon,nlat) :: direction !< Variable description\f$[units]\f$
-  real        :: gw_delay  (nlon,nlat) !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: gw_delay !< Variable description\f$[units]\f$
 
   real, dimension(nlon,nlat) :: lat1 !< Variable description\f$[units]\f$
   real, dimension(nlon,nlat) :: lat2 !< Variable description\f$[units]\f$
@@ -68,7 +68,7 @@ subroutine getrparm(nfl,slope,width,length,direction,gw_delay, &
   integer :: intsize
   integer :: maxx
   integer :: nc4to8
-  logical ok
+  logical :: ok
   !
   common /icom/ ibuf(8),idat(1)
   common /machtyp/ machine, intsize

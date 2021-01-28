@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine do_surface_routing(going_in,coming_out,previous_depth, &
-                                    cur_slope,cur_distance,previous_going_in,cur_depth, &
-                                    vel,cur_width,dtcoup)
+                              cur_slope,cur_distance,previous_going_in,cur_depth, &
+                              vel,cur_width,dtcoup)
 
   !=======================================================================
   !     * aug 27/2016 - m.lazare. coupler code modified for use in agcm:
@@ -98,7 +98,7 @@ subroutine do_surface_routing(going_in,coming_out,previous_depth, &
 
   do n = 2,nsteps
     inflow(n) = ((going_in - previous_going_in) * ((n - 1.)/ &
-                     nsteps)) + previous_going_in
+                nsteps)) + previous_going_in
   end do
 
 
@@ -112,7 +112,7 @@ subroutine do_surface_routing(going_in,coming_out,previous_depth, &
     d1 = depth(n - 1)
     if (d1 < 1.e-20) d1 = 0.
     rhs2 = ((width ** (5./3.)) * (d1 ** (5./3.)) * &
-              (cur_slope ** (0.5)))/(manningsn * ((width + 2 * d1) ** (2./3.)))
+           (cur_slope ** (0.5)))/(manningsn * ((width + 2 * d1) ** (2./3.)))
     rhs = multiplier * (inflow(n - 1) - rhs2)
     depth(n) = depth(n - 1) + rhs
     if (depth(n) < 0.0) then
@@ -127,7 +127,7 @@ subroutine do_surface_routing(going_in,coming_out,previous_depth, &
   cur_depth = d2
 
   vel = (1/manningsn) * (cur_slope ** 0.5) * &
-            (((width * d2)/(width + 2 * d2)) ** (2./3.))
+        (((width * d2)/(width + 2 * d2)) ** (2./3.))
 
   coming_out = vel * (width * d2)
 

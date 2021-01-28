@@ -7,13 +7,13 @@
 !! @author Norm McFarlane, John Scinocca
 !
 subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-                         msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
-                         tvfa,rgocp,maxi,lcl,lnb,lpbl,tl,cape,capep, &
-                         tc,qstc,hmn,pblt)
+                   msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
+                   tvfa,rgocp,maxi,lcl,lnb,lpbl,tl,cape,capep, &
+                   tc,qstc,hmn,pblt)
   !
   !     * nov 24/2006 - m.lazare.    - calls new tincld3 instead of tincld2.
   !     *                            - selective promotion of variables to
-  !     *                              real(8) to support 32-bit mode.`
+  !     *                              real(8) :: to support 32-bit mode.`
   !     * jun 15/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
   !     *                              instead of passed workspace.
@@ -74,13 +74,13 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
 
   real  , dimension(ilg) :: tl !< Parcel temperature at the LCL \f$[K]\f$
   real  , dimension(ilg) :: cape !< Convective available potential energy defined to include the entire region between
-                                     !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
+                                 !! the MAXI level and the LNBVariable description \f$[J/kg]\f$
   real  , dimension(ilg) :: capep !< The contribution to the value of CAPE associated with the region above the LCL \f$[J/kg]\f$
   real  , dimension(ilg) :: pressg !< Grid slice of surface pressure \f$[Pa]\f$
   real  , dimension(ilg) :: pblt !< Index of the level closest to the top of the boundary layer \f$[1]\f$
 
   integer, dimension(ilg) :: lcl !< The lifting condensation level for an ascending, undiluted parcel of air initiated
-                                     !! at the MAXI level \f$[1]\f$
+                                 !! at the MAXI level \f$[1]\f$
   integer, dimension(ilg) :: lnb !< The level of neutral buoyancy \f$[1]\f$
   integer, dimension(ilg) :: maxi !< The model level at which convection is initiated \f$[1]\f$
   integer, dimension(ilg) :: lpbl !< The level corresponding to the top of the planetary boundary layer \f$[1]\f$
@@ -104,13 +104,13 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   !==================================================================
 
 
-  real * 8, dimension(ilg,ilev) :: tc8
-  real * 8, dimension(ilg,ilev) :: tdry
-  real * 8, dimension(ilg,ilev) :: hmnc
-  real * 8, dimension(ilg,ilev) :: qc8
-  real * 8, dimension(ilg,ilev) :: qstc8
-  real * 8, dimension(ilg,ilev) :: z8
-  real * 8, dimension(ilg,ilev) :: p8
+  real*8, dimension(ilg,ilev) :: tc8
+  real*8, dimension(ilg,ilev) :: tdry
+  real*8, dimension(ilg,ilev) :: hmnc
+  real*8, dimension(ilg,ilev) :: qc8
+  real*8, dimension(ilg,ilev) :: qstc8
+  real*8, dimension(ilg,ilev) :: z8
+  real*8, dimension(ilg,ilev) :: p8
   real, dimension(ilg,ilev)   :: wc
   real, dimension(ilg,ilev)   :: buoy
   real, dimension(ilg,ilev)   :: fact
@@ -164,7 +164,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
   end do
   !
   call tincld3(tc8,ilg,ilev,msg - 1,il1,il2,maxi,tdry,hmnc,qc8,qstc8, &
-                   z8,p8,rrl,grav,cpres,eps1,eps2,a,b,iskip)
+               z8,p8,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !
   do l = 1,ilev
     do il = il1,il2
@@ -186,10 +186,10 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
     if (l <= maxi(il) ) then
       tv = t(il,l) * (1. + tvfa * q(il,l))
       tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
-                   - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
+            - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
       buoy(il,l) = (tpv - tv)/tv
       fact(il,l) = rgas * buoy(il,l) * t(il,l) &
-                          * log(0.01 * pressg(il)/pf(il,l))
+                   * log(0.01 * pressg(il)/pf(il,l))
       buoy(il,l) = grav * buoy(il,l)
     end if
   end do ! loop 210
@@ -198,10 +198,10 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
       if (l <= maxi(il) ) then
         tv = t(il,l) * (1. + tvfa * q(il,l))
         tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
-                   - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
+              - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
         buoy(il,l) = (tpv - tv)/tv
         fact(il,l) = rgas * buoy(il,l) * t(il,l) &
-                          * log(pf(il,l + 1)/pf(il,l))
+                     * log(pf(il,l + 1)/pf(il,l))
         buoy(il,l) = buoy(il,l) * grav
       end if
     end do
@@ -246,7 +246,7 @@ subroutine buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
         dz = z(il,l) - z(il,l + 1)
         dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz
         atmp = (buoy(il,l + 1) - dxdg * z(il,l + 1)) * dz &
-                   + .5 * dxdg * (z(il,l) ** 2 - z(il,l + 1) ** 2)
+               + .5 * dxdg * (z(il,l) ** 2 - z(il,l + 1) ** 2)
         atmp = wc(il,l + 1) ** 2 + 2. * atmp
         wc(il,l) = sign(sqrt(abs(atmp)),atmp)
       end if

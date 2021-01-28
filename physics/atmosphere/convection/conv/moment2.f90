@@ -5,9 +5,9 @@
 !
 
 subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
-                         p,qd,qu,qhat,sd,su,shat,t,u,v,z,zf, &
-                         dsr,dsubcld,jb,jd,jt, &
-                         msg,dt,grav,cpres,rgas,ilev,il1g,il2g,ilg,jlat)
+                   p,qd,qu,qhat,sd,su,shat,t,u,v,z,zf, &
+                   dsr,dsubcld,jb,jd,jt, &
+                   msg,dt,grav,cpres,rgas,ilev,il1g,il2g,ilg,jlat)
   !
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays
@@ -97,30 +97,53 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   !
   !     * internal work fields.
   !
-  real   :: ac(ilg,ilev)
-  real   :: ad(ilg,ilev)
-  real   :: au(ilg,ilev)
-  real   :: acfl (ilg,ilev),  adfl(ilg,ilev),  aufl(ilg,ilev), &
-                b1(ilg,ilev),    b1fl(ilg,ilev),  bd(ilg,ilev), &
-                bu(ilg,ilev),    d0(ilg,ilev),    d0hat(ilg,ilev), &
-                delpx(ilg,ilev), delpy(ilg,ilev), dz(ilg,ilev), &
-                dzf(ilg,ilev),   ec(ilg,ilev),    e(ilg,ilev), &
-                ehat(ilg,ilev),  rho(ilg,ilev),   rhohat(ilg,ilev), &
-                uhat(ilg,ilev),  vhat(ilg,ilev),  uc(ilg,ilev), &
-                vc(ilg,ilev),    w0(ilg,ilev),    w1(ilg,ilev), &
-                w0fl(ilg,ilev),  w1fl(ilg,ilev)
+  real, dimension(ilg,ilev) :: ac
+  real, dimension(ilg,ilev) :: ad
+  real, dimension(ilg,ilev) :: au
+  real, dimension(ilg,ilev) :: acfl
+  real, dimension(ilg,ilev) :: adfl
+  real, dimension(ilg,ilev) :: aufl
+  real, dimension(ilg,ilev) :: b1
+  real, dimension(ilg,ilev) :: b1fl
+  real, dimension(ilg,ilev) :: bd
+  real, dimension(ilg,ilev) :: bu
+  real, dimension(ilg,ilev) :: d0
+  real, dimension(ilg,ilev) :: d0hat
+  real, dimension(ilg,ilev) :: delpx
+  real, dimension(ilg,ilev) :: delpy
+  real, dimension(ilg,ilev) :: dz
+  real, dimension(ilg,ilev) :: dzf
+  real, dimension(ilg,ilev) :: ec
+  real, dimension(ilg,ilev) :: e
+  real, dimension(ilg,ilev) :: ehat
+  real, dimension(ilg,ilev) :: rho
+  real, dimension(ilg,ilev) :: rhohat
+  real, dimension(ilg,ilev) :: uhat
+  real, dimension(ilg,ilev) :: vhat
+  real, dimension(ilg,ilev) :: uc
+  real, dimension(ilg,ilev) :: vc
+  real, dimension(ilg,ilev) :: w0
+  real, dimension(ilg,ilev) :: w1
+  real, dimension(ilg,ilev) :: w0fl
+  real, dimension(ilg,ilev) :: w1fl
   !
-  real   :: cosa(ilg)
-  real   :: sina(ilg)
-  real   :: ccx(ilg)
-  real   :: ccy(ilg)
-  real   :: umn (ilg),     vmn(ilg),     dep(ilg)
+  real, dimension(ilg) :: cosa
+  real, dimension(ilg) :: sina
+  real, dimension(ilg) :: ccx
+  real, dimension(ilg) :: ccy
+  real, dimension(ilg) :: umn
+  real, dimension(ilg) :: vmn
+  real, dimension(ilg) :: dep
   !
-  real   :: fx(ilg,ilev,nbf)
-  real   :: hx(ilg,ilev,nbf)
-  real   :: dx(ilg,ilev,nbf)
-  real   :: aa (ilg,ilev,nbf), bb(ilg,ilev,nbf),  cc(ilg,ilev,nbf), &
-                fy(ilg,ilev,nbf), hy(ilg,ilev,nbf),  dy(ilg,ilev,nbf)
+  real, dimension(ilg,ilev,nbf) :: fx
+  real, dimension(ilg,ilev,nbf) :: hx
+  real, dimension(ilg,ilev,nbf) :: dx
+  real, dimension(ilg,ilev,nbf) :: aa
+  real, dimension(ilg,ilev,nbf) :: bb
+  real, dimension(ilg,ilev,nbf) :: cc
+  real, dimension(ilg,ilev,nbf) :: fy
+  real, dimension(ilg,ilev,nbf) :: hy
+  real, dimension(ilg,ilev,nbf) :: dy
   !
   common/const/alfa1(nbf),alfa2(nbf),bsj0(nbf),bsj1(nbf), &
               bsj0chi,factor
@@ -162,15 +185,15 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
   do j = msg + 2,ilev
     do il = il1g,il2g
       bu(il,j) = (   su(il,j) - shat(il,j) + 0.608 * ( qu(il,j) &
-                   * (su(il,j) - grav/cpres * zf(il,j)) - qhat(il,j) &
-                   * (shat(il,j) - grav/cpres * zf(il,j)) )  ) &
-                   /( (shat(il,j) - grav/cpres * zf(il,j)) &
-                   * (1. + .608 * qhat(il,j)) ) * grav
+                 * (su(il,j) - grav/cpres * zf(il,j)) - qhat(il,j) &
+                 * (shat(il,j) - grav/cpres * zf(il,j)) )  ) &
+                 /( (shat(il,j) - grav/cpres * zf(il,j)) &
+                 * (1. + .608 * qhat(il,j)) ) * grav
       bd(il,j) = (   sd(il,j) - shat(il,j) + 0.608 * ( qd(il,j) &
-                   * (sd(il,j) - grav/cpres * zf(il,j)) - qhat(il,j) &
-                   * (shat(il,j) - grav/cpres * zf(il,j)) )  ) &
-                   /( (shat(il,j) - grav/cpres * zf(il,j)) &
-                   * (1. + .608 * qhat(il,j)) ) * grav
+                 * (sd(il,j) - grav/cpres * zf(il,j)) - qhat(il,j) &
+                 * (shat(il,j) - grav/cpres * zf(il,j)) )  ) &
+                 /( (shat(il,j) - grav/cpres * zf(il,j)) &
+                 * (1. + .608 * qhat(il,j)) ) * grav
     end do
   end do ! loop 15
   !
@@ -188,9 +211,9 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
     do il = il1g,il2g
       if (j >= jt(il) .and. j < jb(il)) then
         umn(il) = umn(il) + u(il,j) * p(il,j)/t(il,j) * &
-                    (zf(il,j) - zf(il,j + 1))
+                  (zf(il,j) - zf(il,j + 1))
         vmn(il) = vmn(il) + v(il,j) * p(il,j)/t(il,j) * &
-                    (zf(il,j) - zf(il,j + 1))
+                  (zf(il,j) - zf(il,j + 1))
         !         dep(il)=dep(il)+p(il,j)/t(il,j)*(zf(il,j)-zf(il,j+1))
       end if
     end do
@@ -278,7 +301,7 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
     do il = il1g,il2g
       if (j < jb(il) .and. j >= jt(il) .and. acfl(il,j) > 0.) then
         d0(il,j) = ( mc(il,j + 1) - mc(il,j) ) &
-                      /(rho(il,j) * dz(il,j) * acfl(il,j))
+                   /(rho(il,j) * dz(il,j) * acfl(il,j))
       else
         if (j == jb(il) .and. acfl(il,j) > 0. ) then
           d0(il,j) = - mc(il,j)/(rho(il,j) * dz(il,j) * acfl(il,j))
@@ -289,10 +312,10 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
       if (j < jb(il) .and. j >= jt(il) .and. acfl(il,j) > 0. &
           .and. adfl(il,j) > 0. .and. aufl(il,j) > 0.) then
         e(il,j) = 1./chi ** 2 * adfl(il,j)/(acfl(il,j) * rho(il,j)) &
-                     * (1./(aufl(il,j) * dz(il,j)) &
-                     * (mu(il,j) - mu(il,j + 1)) - 1./(adfl(il,j) * dz(il,j)) &
-                     * (md(il,j) - md(il,j + 1)) ) &
-                     * shape/factor
+                  * (1./(aufl(il,j) * dz(il,j)) &
+                  * (mu(il,j) - mu(il,j + 1)) - 1./(adfl(il,j) * dz(il,j)) &
+                  * (md(il,j) - md(il,j + 1)) ) &
+                  * shape/factor
       else
         e(il,j) = 0.
       end if
@@ -318,7 +341,7 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
       if (j >= jd(il) .and. j <= jb(il) .and. au(il,j) > 0. &
           .and. ad(il,j) > 0. .and. ac(il,j) > 0. ) then
         w1(il,j) = shape/factor * (mu(il,j)/au(il,j) - md(il,j)/ad(il,j)) &
-                     * ad(il,j)/(ac(il,j) * rhohat(il,j))
+                   * ad(il,j)/(ac(il,j) * rhohat(il,j))
         b1(il,j) = shape/factor * (bu(il,j) - bd(il,j)) * ad(il,j)/ac(il,j)
       else
         w1(il,j) = 0.
@@ -345,37 +368,37 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
         if (j < jb(il) .and. j >= jt(il) .and. mc(il,j) > 0. &
             .and. mc(il,j + 1) > 0.) then
           fx(il,j,n) = 2. * rho(il,j)/bsj0(n) ** 2 &
-                        * (d0(il,j) * e(il,j) * chi ** 2 * cosa(il) * alfa1(n) &
-                        + 2. * w0fl(il,j) * rc/rmax ** 2 * bsj1(n) &
-                        * ( (ehat(il,j) - ehat(il,j + 1))/dz(il,j) * chi * cosa(il) &
-                        * bsj0chi + (u (il,j) - u (il,j + 1))/dz(il,j) ) &
-                        - (d0hat(il,j) - d0hat(il,j + 1))/dz(il,j) * w1fl(il,j) * cosa(il) &
-                        * (alfa2(n) - alfa1(n))    - 2. * ( (w0(il,j) - w0(il,j + 1)) &
-                        * (w1(il,j) - w1(il,j + 1))/dz(il,j) ** 2 &
-                        - w0fl(il,j) * w1fl(il,j) &
-                        * (log(rho(il,j - 1))/(dz(il,j) * dzf(il,j)) &
-                        - (1./dzf(il,j) + 1./dzf(il,j + 1))/dz(il,j) &
-                        * log(rho(il,j)) &
-                        + log(rho(il,j + 1))/(dz(il,j) * dzf(il,j + 1)) ) ) &
-                        * cosa(il) * alfa1(n) &
-                        + (rhohat(il,j) * b1(il,j) - rhohat(il,j + 1) * b1(il,j + 1)) &
-                        /(dz(il,j) * rho(il,j)) * cosa(il) * alfa1(n) )
+                       * (d0(il,j) * e(il,j) * chi ** 2 * cosa(il) * alfa1(n) &
+                       + 2. * w0fl(il,j) * rc/rmax ** 2 * bsj1(n) &
+                       * ( (ehat(il,j) - ehat(il,j + 1))/dz(il,j) * chi * cosa(il) &
+                       * bsj0chi + (u (il,j) - u (il,j + 1))/dz(il,j) ) &
+                       - (d0hat(il,j) - d0hat(il,j + 1))/dz(il,j) * w1fl(il,j) * cosa(il) &
+                       * (alfa2(n) - alfa1(n))    - 2. * ( (w0(il,j) - w0(il,j + 1)) &
+                       * (w1(il,j) - w1(il,j + 1))/dz(il,j) ** 2 &
+                       - w0fl(il,j) * w1fl(il,j) &
+                       * (log(rho(il,j - 1))/(dz(il,j) * dzf(il,j)) &
+                       - (1./dzf(il,j) + 1./dzf(il,j + 1))/dz(il,j) &
+                       * log(rho(il,j)) &
+                       + log(rho(il,j + 1))/(dz(il,j) * dzf(il,j + 1)) ) ) &
+                       * cosa(il) * alfa1(n) &
+                       + (rhohat(il,j) * b1(il,j) - rhohat(il,j + 1) * b1(il,j + 1)) &
+                       /(dz(il,j) * rho(il,j)) * cosa(il) * alfa1(n) )
           fy(il,j,n) = 2. * rho(il,j)/bsj0(n) ** 2 &
-                        * (d0(il,j) * e(il,j) * chi ** 2 * sina(il) * alfa1(n) &
-                        + 2. * w0fl(il,j) * rc/rmax ** 2 * bsj1(n) &
-                        * ( (ehat(il,j) - ehat(il,j + 1))/dz(il,j) * chi * sina(il) &
-                        * bsj0chi + (v (il,j) - v (il,j + 1))/dz(il,j) ) &
-                        - (d0hat(il,j) - d0hat(il,j + 1))/dz(il,j) * w1fl(il,j) * sina(il) &
-                        * (alfa2(n) - alfa1(n))    - 2. * ( (w0(il,j) - w0(il,j + 1)) &
-                        * (w1(il,j) - w1(il,j + 1))/dz(il,j) ** 2 &
-                        - w0fl(il,j) * w1fl(il,j) &
-                        * (log(rho(il,j - 1))/(dz(il,j) * dzf(il,j)) &
-                        - (1./dzf(il,j) + 1./dzf(il,j + 1))/dz(il,j) &
-                        * log(rho(il,j)) &
-                        + log(rho(il,j + 1))/(dz(il,j) * dzf(il,j + 1)) ) ) &
-                        * sina(il) * alfa1(n) &
-                        + (rhohat(il,j) * b1(il,j) - rhohat(il,j + 1) * b1(il,j + 1)) &
-                        /(dz(il,j) * rho(il,j)) * sina(il) * alfa1(n) )
+                       * (d0(il,j) * e(il,j) * chi ** 2 * sina(il) * alfa1(n) &
+                       + 2. * w0fl(il,j) * rc/rmax ** 2 * bsj1(n) &
+                       * ( (ehat(il,j) - ehat(il,j + 1))/dz(il,j) * chi * sina(il) &
+                       * bsj0chi + (v (il,j) - v (il,j + 1))/dz(il,j) ) &
+                       - (d0hat(il,j) - d0hat(il,j + 1))/dz(il,j) * w1fl(il,j) * sina(il) &
+                       * (alfa2(n) - alfa1(n))    - 2. * ( (w0(il,j) - w0(il,j + 1)) &
+                       * (w1(il,j) - w1(il,j + 1))/dz(il,j) ** 2 &
+                       - w0fl(il,j) * w1fl(il,j) &
+                       * (log(rho(il,j - 1))/(dz(il,j) * dzf(il,j)) &
+                       - (1./dzf(il,j) + 1./dzf(il,j + 1))/dz(il,j) &
+                       * log(rho(il,j)) &
+                       + log(rho(il,j + 1))/(dz(il,j) * dzf(il,j + 1)) ) ) &
+                       * sina(il) * alfa1(n) &
+                       + (rhohat(il,j) * b1(il,j) - rhohat(il,j + 1) * b1(il,j + 1)) &
+                       /(dz(il,j) * rho(il,j)) * sina(il) * alfa1(n) )
         end if
       end do
     end do
@@ -392,14 +415,14 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
       cc(il,ilev,n) = 0.
 
       dx(il,msg + 1,n) = b1(il,msg + 2) * alfa1(n) * 2 &
-                           * cosa(il)/bsj0(n) ** 2
+                         * cosa(il)/bsj0(n) ** 2
       dx(il,ilev,n) = b1(il,ilev) * alfa1(n) * 2 &
-                        * cosa(il)/bsj0(n) ** 2
+                      * cosa(il)/bsj0(n) ** 2
 
       dy(il,msg + 1,n) = b1(il,msg + 2) * alfa1(n) * 2 &
-                           * sina(il)/bsj0(n) ** 2
+                         * sina(il)/bsj0(n) ** 2
       dy(il,ilev,n) = b1(il,ilev) * alfa1(n) * 2 &
-                        * sina(il)/bsj0(n) ** 2
+                      * sina(il)/bsj0(n) ** 2
     end do
   end do ! loop 525
   !
@@ -471,27 +494,27 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
       if (mc(il,j) > 0. &
           .and. j > jt(il) .and. j < jb(il)) then
         uc(il,j) = 1./( mc(il,j) - dz(il,j) * (ec(il,j)/2. - du(il,j)) &
-                      * alpha(il,j + 1) ) * (mc(il,j + 1) * uc(il,j + 1) + dz(il,j) &
-                      * (ec(il,j) * u(il,j) + (ec(il,j)/2. - du(il,j)) &
-                      * (1. - alpha(il,j + 1)) * uc(il,j + 1) &
-                      +  ec(il,j)/2. &
-                      * ( - bsj0chi/(2. * chi * dz(il,j)) &
-                      * (log(mc(il,j)) - log(mc(il,j + 1)) ) &
-                      * w1fl(il,j) * cosa(il) &
-                      + bsj0chi * chi * e(il,j) * cosa(il) ) &
-                      - ec(il,j)/2. * ccx(il) &
-                      - acfl(il,j) * delpx(il,j) )  )
+                   * alpha(il,j + 1) ) * (mc(il,j + 1) * uc(il,j + 1) + dz(il,j) &
+                   * (ec(il,j) * u(il,j) + (ec(il,j)/2. - du(il,j)) &
+                   * (1. - alpha(il,j + 1)) * uc(il,j + 1) &
+                   +  ec(il,j)/2. &
+                   * ( - bsj0chi/(2. * chi * dz(il,j)) &
+                   * (log(mc(il,j)) - log(mc(il,j + 1)) ) &
+                   * w1fl(il,j) * cosa(il) &
+                   + bsj0chi * chi * e(il,j) * cosa(il) ) &
+                   - ec(il,j)/2. * ccx(il) &
+                   - acfl(il,j) * delpx(il,j) )  )
         vc(il,j) = 1./( mc(il,j) - dz(il,j) * (ec(il,j)/2. - du(il,j)) &
-                      * alpha(il,j + 1) ) * (mc(il,j + 1) * vc(il,j + 1) + dz(il,j) &
-                      * (ec(il,j) * v(il,j) + (ec(il,j)/2. - du(il,j)) &
-                      * (1. - alpha(il,j + 1)) * vc(il,j + 1) &
-                      +  ec(il,j)/2. &
-                      * ( - bsj0chi/(2. * chi * dz(il,j)) &
-                      * (log(mc(il,j)) - log(mc(il,j + 1)) ) &
-                      * w1fl(il,j) * sina(il) &
-                      + bsj0chi * chi * e(il,j) * sina(il) ) &
-                      - ec(il,j)/2. * ccy(il) &
-                      - acfl(il,j) * delpy(il,j) )  )
+                   * alpha(il,j + 1) ) * (mc(il,j + 1) * vc(il,j + 1) + dz(il,j) &
+                   * (ec(il,j) * v(il,j) + (ec(il,j)/2. - du(il,j)) &
+                   * (1. - alpha(il,j + 1)) * vc(il,j + 1) &
+                   +  ec(il,j)/2. &
+                   * ( - bsj0chi/(2. * chi * dz(il,j)) &
+                   * (log(mc(il,j)) - log(mc(il,j + 1)) ) &
+                   * w1fl(il,j) * sina(il) &
+                   + bsj0chi * chi * e(il,j) * sina(il) ) &
+                   - ec(il,j)/2. * ccy(il) &
+                   - acfl(il,j) * delpy(il,j) )  )
       end if
     end do
   end do ! loop 875
@@ -505,16 +528,16 @@ subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
         dpeff = dsr(il,j) * dp(il,j)
         if (j == jt(il)) then
           dudt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) * &
-                          mc(il,j + 1) * (uc(il,j + 1) - uhat(il,j + 1))/dpeff
+                       mc(il,j + 1) * (uc(il,j + 1) - uhat(il,j + 1))/dpeff
           dvdt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) * &
-                          mc(il,j + 1) * (vc(il,j + 1) - vhat(il,j + 1))/dpeff
+                       mc(il,j + 1) * (vc(il,j + 1) - vhat(il,j + 1))/dpeff
         else if (j < jb(il)) then
           dudt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) &
-                          * (mc(il,j + 1) * (uc(il,j + 1) - uhat(il,j + 1)) &
-                          - mc(il,j) * (uc(il,j) - uhat(il,j)))/dpeff
+                       * (mc(il,j + 1) * (uc(il,j + 1) - uhat(il,j + 1)) &
+                       - mc(il,j) * (uc(il,j) - uhat(il,j)))/dpeff
           dvdt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) &
-                          * (mc(il,j + 1) * (vc(il,j + 1) - vhat(il,j + 1)) &
-                          - mc(il,j) * (vc(il,j) - vhat(il,j)))/dpeff
+                       * (mc(il,j + 1) * (vc(il,j + 1) - vhat(il,j + 1)) &
+                       - mc(il,j) * (vc(il,j) - vhat(il,j)))/dpeff
         else
           dudt(il,j) = - 1./dsubcld(il) * mc(il,j) * (uc(il,j) - uhat(il,j))
           dvdt(il,j) = - 1./dsubcld(il) * mc(il,j) * (vc(il,j) - vhat(il,j))

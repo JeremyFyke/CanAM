@@ -5,9 +5,9 @@
 !
 
 subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
-                         mu,md,sd,qd,ql,dqldt,dsr, &
-                         dsubcld,mb,jt,mx, &
-                         dt,ilev,ilg,il1g,il2g,cp,msg)
+                   mu,md,sd,qd,ql,dqldt,dsr, &
+                   dsubcld,mb,jt,mx, &
+                   dt,ilev,ilg,il1g,il2g,cp,msg)
   !
   !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
@@ -99,8 +99,8 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
             sdif = abs((s(il,k) - s(il,k + 1))/max(s(il,k),s(il,k + 1)))
         if (sdif > 1.e-3) then
           dsds(il,k) =   s(il,k + 1)/(s(il,k) - s(il,k + 1)) &
-                         - log(s(il,k)/s(il,k + 1) ) &
-                         * (s(il,k + 1)/(s(il,k) - s(il,k + 1)) ) ** 2
+                       - log(s(il,k)/s(il,k + 1) ) &
+                       * (s(il,k + 1)/(s(il,k) - s(il,k + 1)) ) ** 2
         else
           dsds(il,k) = 0.5
         end if
@@ -109,15 +109,15 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
             qdif = abs((q(il,k) - q(il,k + 1))/max(q(il,k),q(il,k + 1)))
         if (qdif > 1.e-3) then
           dqdq(il,k) =   q(il,k + 1)/(q(il,k) - q(il,k + 1)) &
-                         - log(q(il,k)/q(il,k + 1) ) &
-                         * (q(il,k + 1)/(q(il,k) - q(il,k + 1)) ) ** 2
+                       - log(q(il,k)/q(il,k + 1) ) &
+                       * (q(il,k + 1)/(q(il,k) - q(il,k + 1)) ) ** 2
         else
           dqdq(il,k) = 0.5
         end if
         facs(il,k) = 1./(  1. + mc(il,k + 1) * dt * dsr(il,k) &
-                       /dp(il,k) * rnu * dsds(il,k) )
+                     /dp(il,k) * rnu * dsds(il,k) )
         facq(il,k) = 1./(  1. + mc(il,k + 1) * dt * dsr(il,k) &
-                       /dp(il,k) * rnu * dqdq(il,k) )
+                     /dp(il,k) * rnu * dqdq(il,k) )
       end if
     end do
   end do ! loop 20
@@ -127,13 +127,13 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
       if (j == jt(il) .and. mb(il) > 0.) then
         rl (il) = 2.501e6
         dsdt(il,j) = facs(il,j) * dsr(il,j)/dp(il,j) &
-                       * (mu(il,j + 1) * (su(il,j + 1) - shat(il,j + 1) &
-                       - rl(il)/cp * ql(il,j + 1)       ) + &
-                       md(il,j + 1) * (sd(il,j + 1) - shat(il,j + 1)) )
+                     * (mu(il,j + 1) * (su(il,j + 1) - shat(il,j + 1) &
+                     - rl(il)/cp * ql(il,j + 1)       ) + &
+                     md(il,j + 1) * (sd(il,j + 1) - shat(il,j + 1)) )
         dqdt(il,j) = facq(il,j) * dsr(il,j)/dp(il,j) &
-                       * (mu(il,j + 1) * (qu(il,j + 1) - qhat(il,j + 1) &
-                       + ql(il,j + 1)                 ) + &
-                       md(il,j + 1) * (qd(il,j + 1) - qhat(il,j + 1)) )
+                     * (mu(il,j + 1) * (qu(il,j + 1) - qhat(il,j + 1) &
+                     + ql(il,j + 1)                 ) + &
+                     md(il,j + 1) * (qd(il,j + 1) - qhat(il,j + 1)) )
       end if
     end do
   end do ! loop 100
@@ -146,14 +146,14 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
         shat(il,j) = shat(il,j) + dsdt(il,j - 1) * dt * rnu * dsds(il,j - 1)
         qhat(il,j) = qhat(il,j) + dqdt(il,j - 1) * dt * rnu * dqdq(il,j - 1)
         dsdt(il,j) = facs(il,j) &
-                       * dsr(il,j) * ((mc(il,j) * (shat(il,j) - s(il,j)) &
-                       + mc(il,j + 1) * (s(il,j) - shat(il,j + 1)))/dp(il,j) &
-                       - rl(il)/cp * du(il,j) * (beta * ql(il,j) + (1 - beta) * ql(il,j + 1))  )
+                     * dsr(il,j) * ((mc(il,j) * (shat(il,j) - s(il,j)) &
+                     + mc(il,j + 1) * (s(il,j) - shat(il,j + 1)))/dp(il,j) &
+                     - rl(il)/cp * du(il,j) * (beta * ql(il,j) + (1 - beta) * ql(il,j + 1))  )
         dqdt(il,j) = facq(il,j) &
-                       * dsr(il,j) * ((mc(il,j) * (qhat(il,j) - q(il,j)) &
-                       + mc(il,j + 1) * (q(il,j) - qhat(il,j + 1)))/dp(il,j) &
-                       + du(il,j) * (qs(il,j) - q(il,j)) &
-                       + du(il,j) * (beta * ql(il,j) + (1 - beta) * ql(il,j + 1)) )
+                     * dsr(il,j) * ((mc(il,j) * (qhat(il,j) - q(il,j)) &
+                     + mc(il,j + 1) * (q(il,j) - qhat(il,j + 1)))/dp(il,j) &
+                     + du(il,j) * (qs(il,j) - q(il,j)) &
+                     + du(il,j) * (beta * ql(il,j) + (1 - beta) * ql(il,j + 1)) )
       end if
     end do
   end do ! loop 200
@@ -164,16 +164,16 @@ subroutine tqtend2(dqdt,dsdt,q,s,qs,qu,su,mc,du,qhat,shat,dp, &
         shat(il,j) = shat(il,j) + dsdt(il,j - 1) * dt * rnu * dsds(il,j - 1)
         qhat(il,j) = qhat(il,j) + dqdt(il,j - 1) * dt * rnu * dqdq(il,j - 1)
         dsdt(il,j) = (1./dsubcld(il)) &
-                       * (mu(il,j) * (shat(il,j) - su(il,j)) &
-                       + md(il,j) * (shat(il,j) - sd(il,j)) )
+                     * (mu(il,j) * (shat(il,j) - su(il,j)) &
+                     + md(il,j) * (shat(il,j) - sd(il,j)) )
         dqdt(il,j) = (1./dsubcld(il)) &
-                       * (mu(il,j) * (qhat(il,j) - qu(il,j)) &
-                       + md(il,j) * (qhat(il,j) - qd(il,j)) )
+                     * (mu(il,j) * (qhat(il,j) - qu(il,j)) &
+                     + md(il,j) * (qhat(il,j) - qd(il,j)) )
       end if
     end do
   end do ! loop 300
   !
-  !     * rescale tendencies to protect against pathological cases where small
+  !     * rescale tendencies to protect against pathological :: cases where small
   !     * humidity values may be made negative because of undershooting negative
   !     * humidity tendencies. the same scaling must be applied to both humidity
   !     * and temperature tendencies to preserve conservation constraints

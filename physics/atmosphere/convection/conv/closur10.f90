@@ -6,9 +6,9 @@
 !
 
 subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
-                          qhat,shat,dp,qstp,zf,ql,dsubcld,mb,qdb,sdb,dsr, &
-                          ug,vg,betau,betad,cape,tl,lcl,lel,jt,mx,j0, &
-                          delt,ilev,ilg,il1g,il2g,rd,grav,cp,msg,capelmt)
+                    qhat,shat,dp,qstp,zf,ql,dsubcld,mb,qdb,sdb,dsr, &
+                    ug,vg,betau,betad,cape,tl,lcl,lel,jt,mx,j0, &
+                    delt,ilev,ilg,il1g,il2g,rd,grav,cp,msg,capelmt)
   !
   !     * apr 30/2012 - m.lazare.    new version for gcm16:
   !     *                            alf increased from 1.e8 to 5.e8.
@@ -206,14 +206,14 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
     vgb    (il) = vg(il,lcl(il))
     eb          = pmax(il) * qmax(il)/(eps1 + qmax(il))
     dtbdt(il)   = (1./dsubcld(il)) &
-                       * (mumax(il) * (shatmax(il) - sumax(il) ) &
-                       + mdmax(il) * (shatmax(il) - sdmax(il) ) )
+                  * (mumax(il) * (shatmax(il) - sumax(il) ) &
+                  + mdmax(il) * (shatmax(il) - sdmax(il) ) )
     dqbdt(il)   = (1./dsubcld(il)) &
-                       * (mumax(il) * (qhatmax(il) - qumax(il) ) &
-                       + mdmax(il) * (qhatmax(il) - qdmax(il) ) )
+                  * (mumax(il) * (qhatmax(il) - qumax(il) ) &
+                  + mdmax(il) * (qhatmax(il) - qdmax(il) ) )
     debdt       = eps1 * pmax(il)/(eps1 + qmax(il)) ** 2 * dqbdt(il)
     dtldt(il)   = - 2840. * (3.5/tmax(il) * dtbdt(il) - debdt/eb)/ &
-                       (3.5 * log(tmax(il)) - log(eb) - 4.805) ** 2
+                  (3.5 * log(tmax(il)) - log(eb) - 4.805) ** 2
   end do ! loop 100
   !
   ! cc   ******************************************************************
@@ -233,12 +233,12 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         !         rl(il)=(2.501-.00237*(t(il,k+1)-tfreez))*1.e6
         rl(il) = 2.501e6
         dtmdt(il,k) = (dsr(il,k)/dp(il,k)) &
-                        * (mu(il,k + 1) * (su(il,k + 1) - shat(il,k + 1) &
-                        - rl(il)/cp * ql(il,k + 1) ) + &
-                        md(il,k + 1) * (sd(il,k + 1) - shat(il,k + 1)) )
+                      * (mu(il,k + 1) * (su(il,k + 1) - shat(il,k + 1) &
+                      - rl(il)/cp * ql(il,k + 1) ) + &
+                      md(il,k + 1) * (sd(il,k + 1) - shat(il,k + 1)) )
         dqmdt(il,k) = (dsr(il,k)/dp(il,k)) &
-                        * (mu(il,k + 1) * (qu(il,k + 1) - qhat(il,k + 1) + ql(il,k + 1)) + &
-                        md(il,k + 1) * (qd(il,k + 1) - qhat(il,k + 1)) )
+                      * (mu(il,k + 1) * (qu(il,k + 1) - qhat(il,k + 1) + ql(il,k + 1)) + &
+                      md(il,k + 1) * (qd(il,k + 1) - qhat(il,k + 1)) )
       end if
     end do
   end do ! loop 175
@@ -250,12 +250,12 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         !         rl(il)=(2.501-.00237*(t(il,k)-tfreez))*1.e6
         rl(il) = 2.501e6
         dtmdt(il,k) = dsr(il,k) * (mc(il,k) * (shat(il,k) - s(il,k)) &
-                        + mc(il,k + 1) * (s(il,k) - shat(il,k + 1)))/dp(il,k) &
-                        - rl(il)/cp * du(il,k) * (beta * ql(il,k) + (1 - beta) * ql(il,k + 1))
+                      + mc(il,k + 1) * (s(il,k) - shat(il,k + 1)))/dp(il,k) &
+                      - rl(il)/cp * du(il,k) * (beta * ql(il,k) + (1 - beta) * ql(il,k + 1))
         dqmdt(il,k) = dsr(il,k) * (mc(il,k) * (qhat(il,k) - q(il,k)) &
-                        + mc(il,k + 1) * (q(il,k) - qhat(il,k + 1)))/dp(il,k) &
-                        + du(il,k) * (qs(il,k) - q(il,k)) &
-                        + du(il,k) * (beta * ql(il,k) + (1 - beta) * ql(il,k + 1))
+                      + mc(il,k + 1) * (q(il,k) - qhat(il,k + 1)))/dp(il,k) &
+                      + du(il,k) * (qs(il,k) - q(il,k)) &
+                      + du(il,k) * (beta * ql(il,k) + (1 - beta) * ql(il,k + 1))
       end if
     end do
   end do ! loop 180
@@ -266,28 +266,28 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         !         rl(il)=(2.501-.00237*(tp(il,k)-tfreez))*1.e6
         rl(il) = 2.501e6
         thetavp(il,k) = tp(il,k) * (1000./p(il,k)) ** (rd/cp) &
-                          * (1. + 1.608 * qstp(il,k) - qmax(il))
+                        * (1. + 1.608 * qstp(il,k) - qmax(il))
         thetavm(il,k) = t(il,k) * (1000./p(il,k)) &
-                          ** (rd/cp) * (1. + 0.608 * q(il,k))
+                        ** (rd/cp) * (1. + 0.608 * q(il,k))
         dqsdtp(il,k) = qstp(il,k) * (1. + qstp(il,k)/eps1) &
-                         * eps1 * rl(il)/(rd * tp(il,k) ** 2)
+                       * eps1 * rl(il)/(rd * tp(il,k) ** 2)
         ! cc     ******************************************************************
         ! cc       dtpdt is the parcel temperature change due to change of
         ! cc       subcloud layer properties during convection.
         ! cc     ******************************************************************
         dtpdt(il,k) = tp(il,k) &
-                        /(1. + rl(il)/cp * (dqsdtp(il,k) - qstp(il,k)/tp(il,k))) * &
-                        (dtbdt(il)/tmax(il) + rl(il)/cp * &
-                        (dqbdt(il)/tl(il) - qmax(il)/tl(il) ** 2 * dtldt(il) &
-                        ))
+                      /(1. + rl(il)/cp * (dqsdtp(il,k) - qstp(il,k)/tp(il,k))) * &
+                      (dtbdt(il)/tmax(il) + rl(il)/cp * &
+                      (dqbdt(il)/tl(il) - qmax(il)/tl(il) ** 2 * dtldt(il) &
+                      ))
         ! cc     ******************************************************************
         ! cc       dboydt is the integrand of cape change.
         ! cc     ******************************************************************
         dboydt(il,k) = ((dtpdt(il,k)/tp(il,k) &
-                         + 1./(1. + 1.608 * qstp(il,k) - qmax(il)) &
-                         * (1.608 * dqsdtp(il,k) * dtpdt(il,k) - dqbdt(il))) &
-                         - (dtmdt(il,k)/t(il,k) + 0.608/(1. + 0.608 * q(il,k)) &
-                         * dqmdt(il,k))) * grav * thetavp(il,k)/thetavm(il,k)
+                       + 1./(1. + 1.608 * qstp(il,k) - qmax(il)) &
+                       * (1.608 * dqsdtp(il,k) * dtpdt(il,k) - dqbdt(il))) &
+                       - (dtmdt(il,k)/t(il,k) + 0.608/(1. + 0.608 * q(il,k)) &
+                       * dqmdt(il,k))) * grav * thetavp(il,k)/thetavm(il,k)
         ! cc     ******************************************************************
       end if
     end do
@@ -299,17 +299,17 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
         !         rl(il)=(2.501-.00237*(tp(il,k)-tfreez))*1.e6
         rl(il) = 2.501e6
         thetavp(il,k) = tp(il,k) * (1000./p(il,k)) ** (rd/cp) &
-                          * (1. + 0.608 * qmax(il))
+                        * (1. + 0.608 * qmax(il))
         thetavm(il,k) = t(il,k) * (1000./p(il,k)) &
-                          ** (rd/cp) * (1. + 0.608 * q(il,k))
+                        ** (rd/cp) * (1. + 0.608 * q(il,k))
         ! cc     ******************************************************************
         ! cc       dboydt is the integrand of cape change.
         ! cc     ******************************************************************
         dboydt(il,k) = (dtbdt(il)/tmax(il) &
-                         + 0.608/(1. + 0.608 * qmax(il)) * dqbdt(il) &
-                         - dtmdt(il,k)/t(il,k) &
-                         - 0.608/(1. + 0.608 * q(il,k)) * dqmdt(il,k)) &
-                         * grav * thetavp(il,k)/thetavm(il,k)
+                       + 0.608/(1. + 0.608 * qmax(il)) * dqbdt(il) &
+                       - dtmdt(il,k)/t(il,k) &
+                       - 0.608/(1. + 0.608 * q(il,k)) * dqmdt(il,k)) &
+                       * grav * thetavp(il,k)/thetavm(il,k)
         ! cc     ******************************************************************
       end if
     end do
@@ -347,7 +347,7 @@ subroutine closur10(q,t,p,z,s,tp,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
       if (dadt(il) < 0. .and. dltaa > 0.) then
         fr = - dadt(il)
         mb(il) = (dltaa/alf * delt + mb(il)) &
-                    /(1. + delt/taus1)
+                 /(1. + delt/taus1)
       else
         mb(il) = 0.
       end if
@@ -429,7 +429,7 @@ end
 !! where \f$\epsilon(=.622)\f$ is the ratio of the gas constant for dry
 !! air to that for water vapor. The middle quantity on the right-hand
 !! side is the extended definition of the virtual temperature that is
-!! frequently used in meteorological literature.
+!! frequently used in meteorological :: literature.
 !! \n
 !! \n
 !! From the definition of the convective available potential energy the

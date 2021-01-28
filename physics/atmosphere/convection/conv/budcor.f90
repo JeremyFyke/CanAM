@@ -55,8 +55,8 @@ subroutine budcor(xsrc1,xsrc2,xsnk,xnet,il1,il2,ilg,ntrac)
   where (xsrc(il1:il2,:) > ysmall)
     atmp(il1:il2,:) = - xsnk(il1:il2,:)/xsrc(il1:il2,:)
     fsnk(il1:il2,:) = (1. + xnet(il1:il2,:) * atmp(il1:il2,:) &
-                          /xsrc(il1:il2,:) - atmp(il1:il2,:)) &
-                          /(1. + atmp(il1:il2,:) ** 2)
+                      /xsrc(il1:il2,:) - atmp(il1:il2,:)) &
+                      /(1. + atmp(il1:il2,:) ** 2)
   else where
     where (xsnk(il1:il2,:) > ysmall)
       fsnk(il1:il2,:) = - xnet(il1:il2,:)/xsnk(il1:il2,:)
@@ -66,7 +66,7 @@ subroutine budcor(xsrc1,xsrc2,xsnk,xnet,il1,il2,ilg,ntrac)
   end where
   where (xsrc(il1:il2,:) > ysmall)
     fsrc(il1:il2,:) = (xnet(il1:il2,:) &
-                          + fsnk(il1:il2,:) * xsnk(il1:il2,:))/xsrc(il1:il2,:)
+                      + fsnk(il1:il2,:) * xsnk(il1:il2,:))/xsrc(il1:il2,:)
   else where
     fsrc(il1:il2,:) = 0.
   end where

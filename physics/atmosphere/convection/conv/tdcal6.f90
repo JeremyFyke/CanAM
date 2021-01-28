@@ -4,13 +4,13 @@
 !! @author Routine author name(s)
 !
 subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
-                         dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
-                         wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
-                         itrphs,ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
-                         itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
-                         auto,qlct,rhoa,pcp,dt,sclf,iso2,iso4,ihpo, &
-                         idua,iduc,xsrc,xsnk, &
-                         ishall,isvconv,isvchem,isulf)
+                   dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
+                   wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
+                   itrphs,ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
+                   itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
+                   auto,qlct,rhoa,pcp,dt,sclf,iso2,iso4,ihpo, &
+                   idua,iduc,xsrc,xsnk, &
+                   ishall,isvconv,isvchem,isulf)
   !-----------------------------------------------------------------------
   !     * jun 25/2013 - m.lazare.    new version for gcm17:
   !     *                            - always do loop 950(not just for
@@ -23,7 +23,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     *                            wds4rol,wds6rol.
   !     * nov 25/2006 - m.lazare.    previous version tdcal3 for gcm15f.
   !     *                            - selective promotion of variables to
-  !     *                              real(8) to support 32-bit mode.
+  !     *                              real(8) :: to support 32-bit mode.
   !     * jun 15/2006 - m.lazare.    - "ZERO" data constant added and used
   !     *                              in call to intrinsics.
   !     * dec 13/2005 - k.vonsalzen. previous version for gcm15d/gcm15e:
@@ -85,10 +85,10 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   !     * with rest of shallow).
   !
 
-  real * 8 dz(ilg,ilev) !< Variable description\f$[units]\f$
-  real * 8 zg(ilg,ilev) !< Variable description\f$[units]\f$
-  real * 8 qct(ilg,ilev) !< Variable description\f$[units]\f$
-  real * 8 wc(ilg,ilev) !< Variable description\f$[units]\f$
+  real*8 , dimension(ilg,ilev) :: dz !< Variable description\f$[units]\f$
+  real*8 , dimension(ilg,ilev) :: zg !< Variable description\f$[units]\f$
+  real*8 , dimension(ilg,ilev) :: qct !< Variable description\f$[units]\f$
+  real*8 , dimension(ilg,ilev) :: wc !< Variable description\f$[units]\f$
 
   real, dimension(ilg,ilev) :: wrk1 !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: wrk2 !< Variable description\f$[units]\f$
@@ -163,7 +163,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
   real :: zmean
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
-                                        * (arg4 - arg3)/arg5
+                                    * (arg4 - arg3)/arg5
   !
   !-----------------------------------------------------------------------
   !
@@ -262,7 +262,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
             if (l <= lcl(il) .and. l >= lnb(il) &
                 .and. iskip(il) == 0) then
               wrkx(il,l,n) = wrkx(il,l,n) &
-                                    + mbg(il) * mc(il,l) * xct(il,l,n)
+                             + mbg(il) * mc(il,l) * xct(il,l,n)
             end if
           end do
         end do ! loop 220
@@ -277,16 +277,16 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
     if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
       dqdt(il,l) = dqdt(il,l) - wrk1(il,l) * grav * dsr(il,l)/dp(il,l)
       dtdt(il,l) = dtdt(il,l) - wrk2(il,l) * grav * dsr(il,l)/dp(il,l) &
-                         /cpres
+                   /cpres
     end if
   end do ! loop 300
   do l = msgg + 2,ilevm
     do il = 1,ilgg
       if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         dqdt(il,l) = dqdt(il,l) + ( wrk1(il,l + 1) - wrk1(il,l) ) &
-                         * grav * dsr(il,l)/dp(il,l)
+                     * grav * dsr(il,l)/dp(il,l)
         dtdt(il,l) = dtdt(il,l) + ( wrk2(il,l + 1) - wrk2(il,l) ) &
-                         * grav * dsr(il,l)/dp(il,l)/cpres
+                     * grav * dsr(il,l)/dp(il,l)/cpres
       end if
     end do
   end do ! loop 320
@@ -297,7 +297,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
         do il = 1,ilgg
           if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
             dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * grav &
-                                    * dsr(il,l)/dp(il,l)
+                           * dsr(il,l)/dp(il,l)
           end if
         end do ! loop 340
         !
@@ -305,8 +305,8 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
           do il = 1,ilgg
             if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
               dxdt(il,l,n) = dxdt(il,l,n) &
-                                    + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
-                                    * dsr(il,l)/dp(il,l)
+                             + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
+                             * dsr(il,l)/dp(il,l)
             end if
           end do
         end do ! loop 360
@@ -358,10 +358,10 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
           aintt = zmean(qfo(il,l),dpldl,zfl,zfm,dp(il,l - 1))
           if (wrk3(il,l) <= zfm) then
             aintp = aintt + zmean(qg(il,l - 1),dpldh,zfm,wrk3(il,l), &
-                          dp(il,l - 1))
+                    dp(il,l - 1))
           else
             aintp = zmean(qfo(il,l),dpldl,zfl,wrk3(il,l), &
-                          dp(il,l - 1))
+                    dp(il,l - 1))
           end if
           aintt = aintt + zmean(qg(il,l - 1),dpldh,zfm,zfh,dp(il,l - 1))
           afrac = qg(il,l - 1)/aintt
@@ -373,10 +373,10 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
         aintt = zmean(dsnfo(il,l),dpldl,zfl,zfm,dp(il,l - 1))
         if (wrk3(il,l) <= zfm) then
           aintp = aintt + zmean(dsng(il,l - 1),dpldh,zfm,wrk3(il,l), &
-                       dp(il,l - 1))
+                  dp(il,l - 1))
         else
           aintp = zmean(dsnfo(il,l),dpldl,zfl,wrk3(il,l), &
-                       dp(il,l - 1))
+                  dp(il,l - 1))
         end if
         aintt = aintt + zmean(dsng(il,l - 1),dpldh,zfm,zfh,dp(il,l - 1))
         afrac = dsng(il,l - 1)/aintt
@@ -398,19 +398,19 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
               dpldl = (xg (il,l - 1,n) - xfo(il,l  ,n))/(zfm - zfl)
               dpldh = (xfo(il,l - 1,n) - xg (il,l - 1,n))/(zfh - zfm)
               aintt = zmean(xfo(il,l,n),dpldl,zfl,zfm, &
-                             dp(il,l - 1))
+                      dp(il,l - 1))
               if (wrk3(il,l) <= zfm) then
                 aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
-                                wrk3(il,l),dp(il,l - 1))
+                        wrk3(il,l),dp(il,l - 1))
               else
                 aintp = zmean(xfo(il,l,n),dpldl,zfl,wrk3(il,l), &
-                                dp(il,l - 1))
+                        dp(il,l - 1))
               end if
               aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
-                             dp(il,l - 1))
+                      dp(il,l - 1))
               afrac = xg(il,l - 1,n)/aintt
               wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
-                                    /(dt * grav * dsr(il,l))
+                             /(dt * grav * dsr(il,l))
             end if
           end do
         end do ! loop 570
@@ -425,16 +425,16 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
     if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
       dqdt(il,l) = dqdt(il,l) + wrk1(il,l) * grav * dsr(il,l)/dp(il,l)
       dtdt(il,l) = dtdt(il,l) + wrk2(il,l) * grav * dsr(il,l)/dp(il,l) &
-                         /cpres
+                   /cpres
     end if
   end do ! loop 600
   do l = msgg + 2,ilevm
     do il = 1,ilgg
       if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
         dqdt(il,l) = dqdt(il,l) - ( wrk1(il,l + 1) - wrk1(il,l) ) * grav &
-                         * dsr(il,l)/dp(il,l)
+                     * dsr(il,l)/dp(il,l)
         dtdt(il,l) = dtdt(il,l) - ( wrk2(il,l + 1) - wrk2(il,l) ) * grav &
-                         * dsr(il,l)/dp(il,l)/cpres
+                     * dsr(il,l)/dp(il,l)/cpres
       end if
     end do
   end do ! loop 620
@@ -445,7 +445,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
         do il = 1,ilgg
           if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
             dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav &
-                                    * dsr(il,l)/dp(il,l)
+                           * dsr(il,l)/dp(il,l)
           end if
         end do ! loop 645
         !
@@ -453,8 +453,8 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
           do il = 1,ilgg
             if (l >= (lnb(il) - 1) .and. iskip(il) == 0) then
               dxdt(il,l,n) = dxdt(il,l,n) &
-                                    - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
-                                    * dsr(il,l)/dp(il,l)
+                             - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
+                             * dsr(il,l)/dp(il,l)
             end if
           end do
         end do ! loop 650
@@ -468,8 +468,8 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
     if (iskip(il) == 0) then
       l = lcl(il)
       wrk3(il,l) = dz(il,l)/dzo(il,l) * mbg(il) &
-                         * .5 * (mc(il,l)/(rhoa(il,l) * wc(il,l)) &
-                         + mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1)) )
+                   * .5 * (mc(il,l)/(rhoa(il,l) * wc(il,l)) &
+                   + mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1)) )
     end if
   end do ! loop 680
   do l = msgg + 2,ilevm
@@ -477,8 +477,8 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
       if (l < lcl(il) .and. l >= lnb(il) &
           .and. iskip(il) == 0) then
         wrk3(il,l) = .5 * mbg(il) &
-                         * (mc(il,l)/(rhoa(il,l) * wc(il,l)) &
-                         + mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1)) )
+                     * (mc(il,l)/(rhoa(il,l) * wc(il,l)) &
+                     + mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1)) )
       end if
     end do
   end do ! loop 700
@@ -486,7 +486,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
     if (iskip(il) == 0) then
       l = lnb(il) - 1
       wrk3(il,l) = dz(il,l)/dzo(il,l) * mbg(il) &
-                         * .5 * mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1))
+                   * .5 * mc(il,l + 1)/(rhoa(il,l + 1) * wc(il,l + 1))
     end if
   end do ! loop 720
   !
@@ -538,8 +538,8 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
       if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
           .and. iskip(il) == 0) then
         dsrc(il,l) = rrl * (( wrk1(il,l) - wrk1(il,l + 1) ) * grav &
-                         * dsr(il,l)/dp(il,l) &
-                         + auto(il,l) * wrk3(il,l))
+                     * dsr(il,l)/dp(il,l) &
+                     + auto(il,l) * wrk3(il,l))
       end if
     end do
   end do ! loop 733
@@ -562,7 +562,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
             if (l <= lcl(il) &
                 .and. l >= (lnb(il) - 1) .and. iskip(il) == 0) then
               dxdt(il,l,n) = dxdt(il,l,n) + (sc(il,l,n) - ru(il,l,n)) &
-                                    * wrk3(il,l)
+                             * wrk3(il,l)
             end if
           end do
         end do ! loop 740
@@ -586,12 +586,12 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
       dqdtmin = - afs * qg  (il,l)/dt
       if (dqdt(il,l) < dqdtmin .and. iskip(il) == 0) then
         acor(il) = max(min( - afs * qg  (il,l)/(dqdt(il,l) * dt), &
-                       acor(il)),zero)
+                   acor(il)),zero)
       end if
       dtdtmin = - afs * dsng(il,l)/(cpres * dt)
       if (dtdt(il,l) < dtdtmin .and. iskip(il) == 0) then
         acor(il) = max(min( - afs * dsng(il,l)/(cpres * dtdt(il,l) * dt), &
-                       acor(il)),zero)
+                   acor(il)),zero)
       end if
     end do
   end do ! loop 820
@@ -608,7 +608,7 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
             dxdtmin = - afs * xg(il,l,n)/dt
             if (dxdt(il,l,n) < dxdtmin .and. iskip(il) == 0) then
               acorx(il,n) = max(min( - afs * xg(il,l,n) &
-                                   /(dxdt(il,l,n) * dt),acorx(il,n)),zero)
+                            /(dxdt(il,l,n) * dt),acorx(il,n)),zero)
             end if
           end do
         end do ! loop 840
@@ -634,8 +634,8 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
       if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
           .and. iskip(il) == 0) then
         pcp(ishall(il)) = pcp(ishall(il)) &
-                              + dt * auto(il,l) * wrk3(il,l) * dp(il,l)/dsr(il,l) &
-                              * acor(il)/grav/1.e+03
+                          + dt * auto(il,l) * wrk3(il,l) * dp(il,l)/dsr(il,l) &
+                          * acor(il)/grav/1.e+03
       end if
     end do
   end do ! loop 930
@@ -665,9 +665,9 @@ subroutine tdcal6 (dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
           if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
               .and. iskip(il) == 0) then
             xsrc(il,n) = xsrc(il,n) + wrk3(il,l) * sc(il,l,n) &
-                            * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
+                         * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
             xsnk(il,n) = xsnk(il,n) + wrk3(il,l) * ru(il,l,n) &
-                            * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
+                         * acorx(il,n) * dp(il,l)/grav/dsr(il,l)
           end if
         end do
       end do

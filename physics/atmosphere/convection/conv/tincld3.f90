@@ -6,7 +6,7 @@
 !! @author Norm McFarlane, John Scinocca
 !
 subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
-                         zf,pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
+                   zf,pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !-----------------------------------------------------------------------
   !     * oct 24/2006 - m.lazare.    new version for gcm15f:
   !     *                            - implicit none with necessary
@@ -31,13 +31,13 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !     * multi-level work fields.
   !
 
-  real * 8,  dimension(ilg,ilev)         :: tc !< Parcel temperature \f$[K]\f$
-  real * 8,  dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: zf !< Local height above ground of model levels \f$[m]\f$
-  real * 8,  dimension(ilg,ilev)         :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
-  real * 8,  dimension(ilg,ilev)         :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
-  real * 8,  dimension(ilg,ilev)         :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
-  real * 8,  dimension(ilg,ilev)         :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
+  real*8,  dimension(ilg,ilev)         :: tc !< Parcel temperature \f$[K]\f$
+  real*8,  dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: zf !< Local height above ground of model levels \f$[m]\f$
+  real*8,  dimension(ilg,ilev)         :: qstc !< Saturation water vapor mixing ratio \f$[kg/kg]\f$
+  real*8,  dimension(ilg,ilev)         :: pf !< Local ambient atmospheric pressure on model levels \f$[mb]\f$
+  real*8,  dimension(ilg,ilev)         :: hmnc !< Moist static energy for ambient air \f$[J/g]\f$
+  real*8,  dimension(ilg,ilev)         :: qc !< Ambient total water mixing ratio \f$[kg/kg]\f$
 
   !
   !     * single-level work fields.
@@ -80,8 +80,17 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
   !
   !     * internal scalar quantities.
   !
-  real * 8  awrk,est,estref,qsttmp,qtemp,ttemp,hmnpr,dhmnpr,etmp
-  real * 8  tmin,tmax
+  real*8  :: awrk
+  real*8  :: est
+  real*8  :: estref
+  real*8  :: qsttmp
+  real*8  :: qtemp
+  real*8  :: ttemp
+  real*8  :: hmnpr
+  real*8  :: dhmnpr
+  real*8  :: etmp
+  real*8  :: tmin
+  real*8  :: tmax
   real    :: epslim
   integer :: l
   integer :: il
@@ -139,9 +148,9 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
             qtemp = qstc(il,l)
             ttemp = tc(il,l)
             hmnpr = cpres * ttemp + grav * zf(il,l) + rrl * qtemp &
-                          - hmnc(il,l)
+                    - hmnc(il,l)
             dhmnpr = cpres * eps1 * ttemp * ttemp/( b * (eps1 + qtemp) ) &
-                           + rrl * qtemp
+                     + rrl * qtemp
             wrk(il,l) = wrk(il,l) - hmnpr/dhmnpr
             !
             !                 *** second iteration.
@@ -150,9 +159,9 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
             qtemp = max(exp(wrk(il,l)),qsttmp)
             ttemp = b/( a - log(pf(il,l)/(eps1/qtemp + 1.)) )
             hmnpr = cpres * ttemp + grav * zf(il,l) + rrl * qtemp &
-                          - hmnc(il,l)
+                    - hmnc(il,l)
             dhmnpr = cpres * eps1 * ttemp * ttemp/( b * (eps1 + qtemp) ) &
-                           + rrl * qtemp
+                     + rrl * qtemp
             wrk(il,l) = wrk(il,l) - hmnpr/dhmnpr
             !
             !                 *** third iteration.
@@ -160,9 +169,9 @@ subroutine tincld3(tc,ilg,ilev,msg,il1,il2,lal,wrk,hmnc,qc,qstc, &
             qtemp = max(exp(wrk(il,l)),qsttmp)
             ttemp = b/( a - log(pf(il,l)/(eps1/qtemp + 1.)) )
             hmnpr = cpres * ttemp + grav * zf(il,l) + rrl * qtemp &
-                          - hmnc(il,l)
+                    - hmnc(il,l)
             dhmnpr = cpres * eps1 * ttemp * ttemp/( b * (eps1 + qtemp) ) &
-                           + rrl * qtemp
+                     + rrl * qtemp
             wrk(il,l) = wrk(il,l) - hmnpr/dhmnpr
             !
             !                 *** retrieve saturation water mixing ratio and

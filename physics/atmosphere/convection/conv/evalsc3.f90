@@ -5,8 +5,8 @@
 !
 
 subroutine evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                         iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
-                         eps1,rgas,rgasv,rgocp,tvfa,wst)
+                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
+                   eps1,rgas,rgasv,rgocp,tvfa,wst)
   !-------------------------------------------------------------------------
   !     * may 27/2006 - m.lazare.    new version for gcm15f:
   !     *                            - now uses internal work arrays

@@ -5,14 +5,14 @@
 !
 
 subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
-                         ilg,ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
-                         wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
-                         a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact)
+                   ilg,ilgg,msg,lmag,lcl,fcb,tdry,zf,tstar, &
+                   wc,dz,pf,tfe,iskip,rrl,grav,cpres,eps1,eps2, &
+                   a,b,rgas,rgasv,tvfa,adef,ltm,mb,pg,fact)
   !-------------------------------------------------------------------------
   !     * feb 02/2017 - m.lazare.    remove (unused) capen.
   !     * may 01/2015 - k.vonsalzen: new version for gcm18+:
   !     *                            - loops 250/260 modified to handle
-  !     *                              pathalogical case where lcl is
+  !     *                              pathalogical :: case where lcl is
   !     *                              exactly at the same height as a
   !     *                              model level base (just happened
   !     *                              for the first time in almost 10 years).
@@ -21,7 +21,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !     * nov 25/2006 - m.lazare.    previous version parprp3 for gcm15f->gcm17.
   !                                  - calls new tincld3 instead of tincld2.
   !     *                            - selective promotion of variables to
-  !     *                              real(8) to support 32-bit mode.
+  !     *                              real(8) :: to support 32-bit mode.
   !     * jun 14/2006 - m.lazare.    new version for gcm15f:
   !     *                            - "ZERO","P999999" data constants
   !     *                              added and used in call to
@@ -62,23 +62,24 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
   !     * work fields (first set are promoted for consistency
   !     * with rest of shallow).
   !
-  real * 8,  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
-  real * 8,  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
 
 
-  real * 8,  dimension(ilg)              :: fcb !< Variable description\f$[units]\f$
+  real*8,  dimension(ilg)              :: fcb !< Variable description\f$[units]\f$
 
-  real * 8                                  zero,p999999
+  real*8                                  :: zero
+  real*8                                  :: p999999
   !
   real,    dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
   real,    dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
@@ -124,7 +125,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
     end do
   end do ! loop 140
   call tincld3(tc,ilg,ilev,msg,1,ilgg,lmag,tdry,hmnc,qc,qstc,zf, &
-                   pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
+               pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
   !
   !    * buoyancy of undiulted air parcel.
   !
@@ -138,10 +139,10 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
       if (l <= lmag(il) ) then
         tv = tfe(il,l) * (1. + tvfa * qf(il,l))
         tpv = tc(il,l) * (1. + tvfa * qc(il,l) &
-                   - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
+              - (1. + tvfa) * max(qc(il,l) - qstc(il,l),zero))
         buoy(il,l) = grav * ( tpv - tv)/tv
         fact(il,l) = rgas * buoy(il,l) * tfe(il,l) &
-                          * log(pg(il,l)/pg(il,l - 1))/grav
+                     * log(pg(il,l)/pg(il,l - 1))/grav
       end if
     end do
   end do ! loop 210
@@ -161,8 +162,8 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
           ltm(il) = 1
           lcl(il) = l
           fcb(il) = (qc(il,l) - qstc(il,l)) &
-                         /( (qc(il,l) - qstc(il,l)) &
-                         - (qc(il,l + 1) - qstc(il,l + 1)) )
+                    /( (qc(il,l) - qstc(il,l)) &
+                    - (qc(il,l + 1) - qstc(il,l + 1)) )
           fcb(il) = max(min(fcb(il),p999999),zero)
         else if (qc(il,l) == qstc(il,l)      ) then
           ltm(il) = 1
@@ -208,7 +209,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
           .and. wc(il,l + 1) >= 0.            ) then
         dxdg = ( buoy(il,l) - buoy(il,l + 1) )/dz(il,l)
         atmp = (buoy(il,l + 1) - dxdg * zf(il,l + 1)) * dz(il,l) &
-                   + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
+               + .5 * dxdg * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)
         atmp = wc(il,l + 1) ** 2 + 2. * atmp
         wc(il,l) = sign(sqrt(abs(atmp)),atmp)
       end if
@@ -244,7 +245,7 @@ subroutine parprp4(buoy,tc,qstc,hmnc,hmnm,qc,qm,qf,ilev,ilevm, &
       if (l <= lcl(il) .and. iskip(il) == 0 &
           .and. l >= (ltm(il) + 1) ) then
         tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
-                          /(wc(il,l) + wc(il,l + 1))
+                      /(wc(il,l) + wc(il,l + 1))
       end if
     end do
   end do ! loop 410

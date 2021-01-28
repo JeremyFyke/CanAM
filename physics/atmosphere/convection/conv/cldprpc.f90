@@ -9,10 +9,10 @@
 !! @author Norm McFarlane, John Scinocca
 !
 subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
-                         hmn,hsat,alpha,shat,ql, &
-                         euo,edo,dzo,duo,mdo,eps0o, &
-                         jb,lel,jt,mx,j0,jd,wrk,itrphs, &
-                         ilev,ilg,il1g,il2g,c0fac,rd,grav,cp,msg)
+                   hmn,hsat,alpha,shat,ql, &
+                   euo,edo,dzo,duo,mdo,eps0o, &
+                   jb,lel,jt,mx,j0,jd,wrk,itrphs, &
+                   ilev,ilg,il1g,il2g,c0fac,rd,grav,cp,msg)
   !
   !     * feb 02/2017 - m.lazare.    loop 378 modified to support bounds
   !     *                            array checking explicitly.
@@ -21,7 +21,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !     * mar 27/2007 - m.lazare.    previous version cldprpb for gcm15g:
   !     *                            - weight increased from 0.25 to 0.75.
   !     *                            - selective promotion of variables
-  !     *                              in real(8) mode to work in 32-bit.
+  !     *                              in real(8) :: mode to work in 32-bit.
   !     *                            - c0fac now passed in from convection
   !     *                              driver, to ensure consistent useage
   !     *                              in cldprp and contra.
@@ -137,22 +137,23 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
   !
   !
   !     *** the following must be promoted for accuracy !! ! *********
-  real * 8, dimension(ilg,ilev) :: iprm
-  real * 8, dimension(ilg,ilev) :: i1
-  real * 8, dimension(ilg,ilev) :: i2
-  real * 8, dimension(ilg,ilev) :: ihat
-  real * 8, dimension(ilg,ilev) :: i3
-  real * 8, dimension(ilg,ilev) :: idag
-  real * 8, dimension(ilg,ilev) :: i4
-  real * 8, dimension(ilg,ilev) :: f
-  real * 8, dimension(ilg,ilev) :: eps
-  real * 8, dimension(ilg)      :: hmin
-  real * 8, dimension(ilg)      :: expdif
-  real * 8, dimension(ilg)      :: expnum
-  real * 8, dimension(ilg)      :: ftemp
-  real * 8, dimension(ilg)      :: hmax
-  real * 8, dimension(ilg)      :: zuef
-  real * 8  fmax,zero
+  real*8, dimension(ilg,ilev) :: iprm
+  real*8, dimension(ilg,ilev) :: i1
+  real*8, dimension(ilg,ilev) :: i2
+  real*8, dimension(ilg,ilev) :: ihat
+  real*8, dimension(ilg,ilev) :: i3
+  real*8, dimension(ilg,ilev) :: idag
+  real*8, dimension(ilg,ilev) :: i4
+  real*8, dimension(ilg,ilev) :: f
+  real*8, dimension(ilg,ilev) :: eps
+  real*8, dimension(ilg)      :: hmin
+  real*8, dimension(ilg)      :: expdif
+  real*8, dimension(ilg)      :: expnum
+  real*8, dimension(ilg)      :: ftemp
+  real*8, dimension(ilg)      :: hmax
+  real*8, dimension(ilg)      :: zuef
+  real*8  :: fmax
+  real*8  :: zero
 
   !     ************************************************************
   !
@@ -262,7 +263,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         qst(il,k) = q(il,k)
       end if
       gamma(il,k) = qst(il,k) * (1. + qst(il,k)/eps1) * eps1 * rrl &
-                      /(rd * t(il,k) ** 2) * rrl/cp
+                    /(rd * t(il,k) ** 2) * rrl/cp
       hmn (il,k) = cp * t(il,k) + grav * z(il,k) + rrl * q  (il,k)
       hsat(il,k) = cp * t(il,k) + grav * z(il,k) + rrl * qst(il,k)
       hu(il,k) = hmn(il,k)
@@ -376,17 +377,17 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         expnum(il) = 0.
       else
         expnum(il) = hmax(il) - ( hsat(il,j - 1) * (zf(il,j) - z(il,j)) &
-                       + hsat(il,j) * (z(il,j - 1) - zf(il,j)) )/(z(il,j - 1) - z(il,j))
+                     + hsat(il,j) * (z(il,j - 1) - zf(il,j)) )/(z(il,j - 1) - z(il,j))
       end if
       if ( (expdif (il) > 100. .and. expnum(il) > 0.) .and. &
           i1(il,j) > expnum(il) * dz(il,j)) then
         ftemp(il) = expnum(il)/i1(il,j)
         f(il,j) = ftemp(il) &
-                    + i2(il,j)/i1(il,j) * ftemp(il) ** 2 &
-                    + (2. * i2(il,j) ** 2 - i1(il,j) * i3(il,j))/i1(il,j) ** 2 &
-                    * ftemp(il) ** 3 &
-                    + ( - 5. * i1(il,j) * i2(il,j) * i3(il,j) + 5. * i2(il,j) ** 3 &
-                    + i1(il,j) ** 2 * i4(il,j))/i1(il,j) ** 3 * ftemp(il) ** 4
+                  + i2(il,j)/i1(il,j) * ftemp(il) ** 2 &
+                  + (2. * i2(il,j) ** 2 - i1(il,j) * i3(il,j))/i1(il,j) ** 2 &
+                  * ftemp(il) ** 3 &
+                  + ( - 5. * i1(il,j) * i2(il,j) * i3(il,j) + 5. * i2(il,j) ** 3 &
+                  + i1(il,j) ** 2 * i4(il,j))/i1(il,j) ** 3 * ftemp(il) ** 4
         f(il,j) = max(f(il,j),zero)
         f(il,j) = min(f(il,j),fmax)
       end if
@@ -459,7 +460,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
           !    1              'IL= ',IL
         else
           hu(il,j) = mu(il,j + 1)/mu(il,j) * hu(il,j + 1) + dz(il,j)/mu(il,j) * &
-                       (eu(il,j) * hmn(il,j) - du(il,j) * hsat(il,j))
+                     (eu(il,j) * hmn(il,j) - du(il,j) * hsat(il,j))
           if (hu(il,j) <= hsthat(il,j)   .and. &
               hu(il,j + 1) > hsthat(il,j + 1)) then
             jt(il) = j
@@ -529,7 +530,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0.) then
         ed(il,j - 1) = (md(il,j - 1) - md(il,j))/dz(il,j - 1)
         hd(il,j) = md(il,j - 1)/md(il,j) * hd(il,j - 1) &
-                     - dz(il,j - 1)/md(il,j) * ed(il,j - 1) * hmn(il,j - 1)
+                   - dz(il,j - 1)/md(il,j) * ed(il,j - 1) * hmn(il,j - 1)
       end if
     end do
   end do ! loop 650
@@ -546,8 +547,8 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         !    1             +              (hd(il,k)-hsthat(il,k))/
         !    2               (cp    *(1.+gamhat(il,k)))
         qds(il,k) = qsthat(il,k) &
-                      + gamhat(il,k) * (hd(il,k) - hsthat(il,k))/ &
-                      (rrl * (1. + gamhat(il,k)))
+                    + gamhat(il,k) * (hd(il,k) - hsthat(il,k))/ &
+                    (rrl * (1. + gamhat(il,k)))
       end if
     end do
   end do ! loop 670
@@ -557,9 +558,9 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if (eps0(il) > 0. .and. jlcl(il) == 0.) then
         if (j > jt(il) .and. j < jb(il)) then
           su(il,j) = mu(il,j + 1)/mu(il,j) * su(il,j + 1) &
-                       + dz(il,j)/mu(il,j) * (eu(il,j) - du(il,j)) * s(il,j)
+                     + dz(il,j)/mu(il,j) * (eu(il,j) - du(il,j)) * s(il,j)
           qu(il,j) = mu(il,j + 1)/mu(il,j) * qu(il,j + 1) &
-                       + dz(il,j)/mu(il,j) * (eu(il,j) * q(il,j) - du(il,j) * qst(il,j))
+                     + dz(il,j)/mu(il,j) * (eu(il,j) * q(il,j) - du(il,j) * qst(il,j))
           tu(il) = su(il,j) - grav/cp * zf(il,j)
           etmp = esw(tu(il))
           estref = p(il,j) * (1. - epslim)/(1. - epslim * eps2)
@@ -586,11 +587,11 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
         end if
         if (j > jt(il) .and. j <= nint(jlcl(il))) then
           su(il,j) = shat(il,j) &
-                       +              (hu(il,j) - hsthat(il,j))/ &
-                       (cp    * (1. + gamhat(il,j)))
+                     +              (hu(il,j) - hsthat(il,j))/ &
+                     (cp    * (1. + gamhat(il,j)))
           qu(il,j) = qsthat(il,j) &
-                       + gamhat(il,j) * (hu(il,j) - hsthat(il,j))/ &
-                       (rrl * (1. + gamhat(il,j)))
+                     + gamhat(il,j) * (hu(il,j) - hsthat(il,j))/ &
+                     (rrl * (1. + gamhat(il,j)))
         end if
       end if
     end do
@@ -601,7 +602,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if (eps0(il) > 0.) then
         if (j > jt(il) .and. j < jb(il)) then
           cu(il,j) = ((mu(il,j) * su(il,j) - mu(il,j + 1) * su(il,j + 1))/dz(il,j) &
-                       - (eu(il,j) - du(il,j)) * s(il,j))/(rrl/cp)
+                     - (eu(il,j) - du(il,j)) * s(il,j))/(rrl/cp)
         end if
       end if
     end do
@@ -613,20 +614,20 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
       if (j >= jt(il) .and. j < jb(il) .and. eps0(il) > 0. &
           .and. mu(il,j) >= 0.0) then
         fac = max(t(il,jb(il)) - t(il,j),0.)/ &
-                max(t(il,jb(il)) - tfreez, one)
+              max(t(il,jb(il)) - tfreez, one)
         c0 = c0fac * min(fac ** 2,one)
         denom(il) = (mu(il,j) + dz(il,j) * beta * du(il,j) &
-                      + dz(il,j) * c0 * (beta * mu(il,j) + (1. - beta) * mu(il,j + 1)) * beta)
+                    + dz(il,j) * c0 * (beta * mu(il,j) + (1. - beta) * mu(il,j + 1)) * beta)
         if (denom(il) > 0.) then
           ql(il,j) = 1./denom(il) &
-                        * (mu(il,j + 1) * ql(il,j + 1) - dz(il,j) * du(il,j) * (1. - beta) &
-                        * ql(il,j + 1) + dz(il,j) * cu(il,j) - dz(il,j) * c0 * (beta * mu(il,j) &
-                        + (1. - beta) * mu(il,j + 1)) * (1. - beta) * ql(il,j + 1))
+                     * (mu(il,j + 1) * ql(il,j + 1) - dz(il,j) * du(il,j) * (1. - beta) &
+                     * ql(il,j + 1) + dz(il,j) * cu(il,j) - dz(il,j) * c0 * (beta * mu(il,j) &
+                     + (1. - beta) * mu(il,j + 1)) * (1. - beta) * ql(il,j + 1))
         else
           ql(il,j) = 0.
         end if
         totpcp(il) = totpcp(il) + dz(il,j) * (cu(il,j) &
-                       - du(il,j) * (beta * ql(il,j) + (1. - beta) * ql(il,j + 1)))
+                     - du(il,j) * (beta * ql(il,j) + (1. - beta) * ql(il,j + 1)))
       end if
     end do
   end do ! loop 800
@@ -669,7 +670,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
     eps0o(il) = eps0(il)
     if (eps0(il) > 0.) then
       totevp(il) = totevp(il) + md(il,jd(il)) * q(il,jd(il) - 1) &
-                       - md(il,jb(il)) * qd(il,jb(il))
+                   - md(il,jb(il)) * qd(il,jb(il))
     else
       !
       !         * reset indices to ilev to that mb will be zero for rest of code.
@@ -700,7 +701,7 @@ subroutine cldprpc(q,t,p,z,s,mu,eu,du,md,ed,sd,qd,mc,qu,su,zf,qst, &
     wrk(il) = 0.
     if (eps0(il) > 0. .and. totevp(il) /= 0.) then
       wrk(il) = min(one, weight * totevp(il) &
-                      /(totevp(il) + weight * totpcp(il)))
+                /(totevp(il) + weight * totpcp(il)))
     end if
   end do ! loop 960
   !

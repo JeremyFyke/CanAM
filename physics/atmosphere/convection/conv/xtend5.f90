@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
-                        sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
-                        pressg,mb,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
-                        ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca)
+                  sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
+                  pressg,mb,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+                  ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca)
   !-----------------------------------------------------------------------
   !     * apr 30/2012 - k.vonsalzen.    new version for gcm16:
   !     *                               - bugfix to add dsr in loops 395,
@@ -134,7 +134,7 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
   real :: zmean
   zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
   zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
-                                        * (arg4 - arg3)/arg5
+                                    * (arg4 - arg3)/arg5
   !
   !-----------------------------------------------------------------------
   !     * initializations.
@@ -201,8 +201,8 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
           if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
               ) then
             wrkx(il,l,n) = wrkx(il,l,n) + (mu(il,l) * xu(il,l,n) &
-                                + md(il,l) * xd(il,l,n)) &
-                                * ambcor(il)
+                           + md(il,l) * xd(il,l,n)) &
+                           * ambcor(il)
           end if
         end do
       end do ! loop 160
@@ -217,8 +217,8 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
         if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
             ) then
           wrkxa(il,l,n) = wrkxa(il,l,n) + (mu(il,l) * xua(il,l,n) &
-                           + md(il,l) * xda(il,l,n)) &
-                           * ambcor(il)
+                          + md(il,l) * xda(il,l,n)) &
+                          * ambcor(il)
         end if
       end do
     end do
@@ -232,7 +232,7 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
         if (mb(il) > 0. ) then
           l = jb(il)
           dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * dsr(il,l) &
-                                /dp(il,l)
+                         /dp(il,l)
         end if
       end do ! loop 340
       do l = msg + 1,ilev - 1
@@ -240,8 +240,8 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
           if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0. &
               ) then
             dxdt(il,l,n) = dxdt(il,l,n) &
-                                 + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) &
-                                 * dsr(il,l)/dp(il,l)
+                           + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) &
+                           * dsr(il,l)/dp(il,l)
           end if
         end do
       end do ! loop 360
@@ -249,7 +249,7 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
         if (mb(il) > 0. ) then
           l = jt(il)
           dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l + 1,n) * dsr(il,l) &
-                                /dp(il,l)
+                         /dp(il,l)
         end if
       end do ! loop 380
     end if
@@ -269,9 +269,9 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
       if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0. &
           ) then
         dudt(il,l) = dudt(il,l) &
-                        + (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * dsr(il,l)/dp(il,l)
+                     + (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * dsr(il,l)/dp(il,l)
         dvdt(il,l) = dvdt(il,l) &
-                        + (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * dsr(il,l)/dp(il,l)
+                     + (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * dsr(il,l)/dp(il,l)
       end if
     end do
   end do ! loop 400
@@ -289,7 +289,7 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
     do il = il1g,il2g
       if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. ) then
         wrk(il,l) = pfg(il,l) - (mu(il,l) + md(il,l)) * ambcor(il) &
-                        * dsr(il,l) * dt
+                    * dsr(il,l) * dt
       end if
     end do
   end do ! loop 500
@@ -319,23 +319,23 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
               dpldl = (xg(il,l - 1,n) - xf(il,l  ,n))/(zfm - zfl)
               dpldh = (xf(il,l - 1,n) - xg(il,l - 1,n))/(zfh - zfm)
               aintt = zmean(xf(il,l,n),dpldl,zfl,zfm, &
-                            dp(il,l - 1))
+                      dp(il,l - 1))
               if (wrk(il,l) <= zfm) then
                 aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
-                               wrk(il,l),dp(il,l - 1))
+                        wrk(il,l),dp(il,l - 1))
               else
                 aintp = zmean(xf(il,l,n),dpldl,zfl,wrk(il,l), &
-                               dp(il,l - 1))
+                        dp(il,l - 1))
               end if
               aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
-                            dp(il,l - 1))
+                      dp(il,l - 1))
               if (abs(aintt) > 1.e-20) then
                 afrac = xg(il,l - 1,n)/aintt
               else
                 afrac = 1.
               end if
               wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
-                                   /(dt * grav * dsr(il,l))
+                             /(dt * grav * dsr(il,l))
             else if (wrk(il,l) > pfg(il,l) ) then
               zfh = pfg(il,l)
               zfm = pg(il,l)
@@ -343,23 +343,23 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
               dpldl = (xg(il,l,n) - xf(il,l + 1,n))/(zfm - zfl)
               dpldh = (xf(il,l,n) - xg(il,l  ,n))/(zfh - zfm)
               aintt = zmean(xg(il,l,n),dpldh,zfm,zfh, &
-                            dp(il,l))
+                      dp(il,l))
               if (wrk(il,l) >= zfm) then
                 aintp = aintt + zmean(xg(il,l,n), - dpldl,wrk(il,l), &
-                               zfm,dp(il,l))
+                        zfm,dp(il,l))
               else
                 aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl, &
-                               dp(il,l))
+                        dp(il,l))
               end if
               aintt = aintt + zmean(xf(il,l + 1,n),dpldl,zfl,zfm, &
-                            dp(il,l))
+                      dp(il,l))
               if (abs(aintt) > 1.e-20) then
                 afrac = xg(il,l,n)/aintt
               else
                 afrac = 1.
               end if
               wrkx(il,l,n) = aintp * afrac * dp(il,l) &
-                                   /(dt * grav * dsr(il,l))
+                             /(dt * grav * dsr(il,l))
             end if
           end if
         end do
@@ -375,23 +375,23 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
             dpldl = (xg(il,l - 1,n) - xf(il,l  ,n))/(zfm - zfl)
             dpldh = (xf(il,l - 1,n) - xg(il,l - 1,n))/(zfh - zfm)
             aintt = zmean(xf(il,l,n),dpldl,zfl,zfm, &
-                            dp(il,l - 1))
+                    dp(il,l - 1))
             if (wrk(il,l) <= zfm) then
               aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
-                               wrk(il,l),dp(il,l - 1))
+                      wrk(il,l),dp(il,l - 1))
             else
               aintp = zmean(xf(il,l,n),dpldl,zfl,wrk(il,l), &
-                               dp(il,l - 1))
+                      dp(il,l - 1))
             end if
             aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
-                            dp(il,l - 1))
+                    dp(il,l - 1))
             if (abs(aintt) > 1.e-20) then
               afrac = xg(il,l - 1,n)/aintt
             else
               afrac = 1.
             end if
             wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
-                                   /(dt * grav * dsr(il,l))
+                           /(dt * grav * dsr(il,l))
           else if (wrk(il,l) > pfg(il,l) ) then
             zfh = pfg(il,l)
             zfm = pg(il,l)
@@ -399,23 +399,23 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
             dpldl = 0.
             dpldh = (xf(il,l,n) - xg(il,l  ,n))/(zfh - zfm)
             aintt = zmean(xg(il,l,n),dpldh,zfm,zfh, &
-                            dp(il,l))
+                    dp(il,l))
             if (wrk(il,l) >= zfm) then
               aintp = aintt + zmean(xg(il,l,n), - dpldl,wrk(il,l), &
-                               zfm,dp(il,l))
+                      zfm,dp(il,l))
             else
               aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl, &
-                               dp(il,l))
+                      dp(il,l))
             end if
             aintt = aintt + zmean(xg(il,l,n),dpldl,zfl,zfm, &
-                            dp(il,l))
+                    dp(il,l))
             if (abs(aintt) > 1.e-20) then
               afrac = xg(il,l,n)/aintt
             else
               afrac = 1.
             end if
             wrkx(il,l,n) = aintp * afrac * dp(il,l) &
-                                   /(dt * grav * dsr(il,l))
+                           /(dt * grav * dsr(il,l))
           end if
         end if
       end do ! loop 590
@@ -450,18 +450,18 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
   l = ilev
   do il = il1g,il2g
     dudt(il,l) = dudt(il,l) + wrkxa(il,l,iu) * grav/dp(il,l) &
-                      * dsr(il,l)
+                 * dsr(il,l)
     dvdt(il,l) = dvdt(il,l) + wrkxa(il,l,iv) * grav/dp(il,l) &
-                      * dsr(il,l)
+                 * dsr(il,l)
   end do ! loop 675
   do l = msg + 1,ilev - 1
     do il = il1g,il2g
       dudt(il,l) = dudt(il,l) &
-                      - (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * grav &
-                      * dsr(il,l)/dp(il,l)
+                   - (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * grav &
+                   * dsr(il,l)/dp(il,l)
       dvdt(il,l) = dvdt(il,l) &
-                      - (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * grav &
-                      * dsr(il,l)/dp(il,l)
+                   - (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * grav &
+                   * dsr(il,l)/dp(il,l)
     end do
   end do ! loop 680
   !
@@ -473,13 +473,13 @@ subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
       l = ilev
       do il = il1g,il2g
         dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav/dp(il,l) &
-                              * dsr(il,l) + sc(il,l,n) - ru(il,l,n)
+                       * dsr(il,l) + sc(il,l,n) - ru(il,l,n)
       end do ! loop 645
       do l = msg + 1,ilev - 1
         do il = il1g,il2g
           dxdt(il,l,n) = dxdt(il,l,n) &
-                                 - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
-                                 * dsr(il,l)/dp(il,l) + sc(il,l,n) - ru(il,l,n)
+                         - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
+                         * dsr(il,l)/dp(il,l) + sc(il,l,n) - ru(il,l,n)
         end do
       end do ! loop 650
     end if

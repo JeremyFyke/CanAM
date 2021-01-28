@@ -5,13 +5,13 @@
 !
 
 subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
-                          ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
-                          dp,pressg,mb,eps0,jb,jt,mx,jd,itrphs,itrcch, &
-                          xsrc,xsnk,phdrow,dsr,ntrac, &
-                          ntraca,iu,iv,inh3,ihno3, &
-                          io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
-                          c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
-                          msg,dt,neqp,isvchem,ipam)
+                    ideep,duo,euo,edo,mu,md,mdo,ql,q,t,p,pfg,dz, &
+                    dp,pressg,mb,eps0,jb,jt,mx,jd,itrphs,itrcch, &
+                    xsrc,xsnk,phdrow,dsr,ntrac, &
+                    ntraca,iu,iv,inh3,ihno3, &
+                    io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
+                    c0fac,eps1,rgas,grav,rog,ilg,ilev,il1g,il2g, &
+                    msg,dt,neqp,isvchem,ipam)
   !-----------------------------------------------------------------------
   !     * feb 01/2018 - m.lazare.    bugfixes to handle cases where euo~duo.
   !     * feb 10/2015 - k.vonsalzen. new routine for gcm18:
@@ -270,7 +270,9 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   real  , dimension(ilg)             :: mbc
   real  , dimension(ilg)             :: ambcor
   !
-  logical kchem,krit1,krit2
+  logical :: kchem
+  logical :: krit1
+  logical :: krit2
   !
   !     * parameters.
   !
@@ -308,8 +310,8 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     do il = il1g,il2g
       if ((mu(il,l) + md(il,l)) /= 0.) then
         mbc(il) = min( mbc(il) , mb(il) * min(dp(il,l)/dsr(il,l), &
-                    dp(il,l - 1)/dsr(il,l - 1)) &
-                    /(dt * abs(mu(il,l) + md(il,l))) )
+                  dp(il,l - 1)/dsr(il,l - 1)) &
+                  /(dt * abs(mu(il,l) + md(il,l))) )
       end if
     end do
   end do ! loop 15
@@ -488,13 +490,13 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         c0v(il) = 0.
         if (ipam == 0) then
           so2t = max(x(il,l,iso2) + (xu(il,l + 1,iso2) - x(il,l,iso2)) &
-                    * atmp,zero)
+                 * atmp,zero)
           so4t = max(x(il,l,iso4) + (xu(il,l + 1,iso4) - x(il,l,iso4)) &
-                    * atmp,zero)
+                 * atmp,zero)
           hpot = max(x(il,l,ihpo) + (xu(il,l + 1,ihpo) - x(il,l,ihpo)) &
-                    * atmp,zero)
+                 * atmp,zero)
           afakt = cldcv(il,l) * dp(il,l)/(dsr(il,l) * max(mbc(il),ysmall) &
-                     * dz(il,l))
+                  * dz(il,l))
           af1 = 0.
           af2 = 0.
           if (alwcvmr(il,l) > yeps .and. kchem) then
@@ -513,24 +515,24 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             zrhoh = 100. * p(il,l)/(rgas * t(il,l))
             zrhol = 100. * p(il,l + 1)/(rgas * t(il,l + 1))
             amr2m = (beta * zrhol + (1. - beta) * zrhoh) &
-                       /(ysmass * ycom3l)
+                    /(ysmass * ycom3l)
             agtso2 = amr2m * ( beta * xu (il,l + 1,iso2) + (1. - beta) * so2t)
             agtso4 = amr2m * ( beta * xu (il,l + 1,iso4) + (1. - beta) * so4t)
             ahno3 = xga(il,l,ihno3) + (xua(il,l + 1,ihno3) - xga(il,l,ihno3) &
-                       ) * atmp
+                    ) * atmp
             agthno3 = amr2m * ( beta * xua(il,l + 1,ihno3) + (1. - beta) * ahno3)
             anh3 = xga(il,l,inh3) + (xua(il,l + 1,inh3) - xga(il,l,inh3) &
-                      ) * atmp
+                   ) * atmp
             agtnh3 = amr2m * ( beta * xua(il,l + 1,inh3) + (1. - beta) * anh3)
             aco2 = xga(il,l,ico2) + (xua(il,l + 1,ico2) - xga(il,l,ico2) &
-                      ) * atmp
+                   ) * atmp
             agtco2 = amr2m * ( beta * xua(il,l + 1,ico2) + (1. - beta) * aco2)
             !
             !              sea salt species.
             !
             assmr = xu(il,l + 1,issa) + xu(il,l + 1,issc)
             aconvf = (beta * zrhol + (1. - beta) * zrhoh) &
-                        /(alwcvmr(il,l) * ycom3l)
+                     /(alwcvmr(il,l) * ycom3l)
             !
             !            *** initial guess for ph.
             !
@@ -561,19 +563,19 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             !              initial guess h+ molarity from initial ion molarities.
             !
             adelta = amno3 + 2. * (amso4 + amso3) + amcl + amssani - amnh4 &
-                        - amsscat
+                     - amsscat
             afoh = 1.e-14
             amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * (afoh &
-                     + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
+                  + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
             amh = max(min(amh,opem1),opem10)
             !
             !              equilibrium parameters for soluble species.
             !
             atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) &
-                       /amh ** 2
+                    /amh ** 2
             afras = 1./( 1. + alwcvmr(il,l) * atval)
             afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                       + alwcvmr(il,l) * amh) )
+                    + alwcvmr(il,l) * amh) )
             afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr(il,l)/amh)
             !
             !              first iteration h+ molarity calculation.
@@ -584,13 +586,13 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
             adelta = afnh4 * ( 2. * (amso4 + amso3) + amssani - amsscat)
             amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
-                     + afco3 + afhso + afno3 + afcl)) )
+                  + afco3 + afhso + afno3 + afcl)) )
             amh = max(min(amh,opem1),opem10)
             atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) &
-                       /amh ** 2
+                    /amh ** 2
             afras = 1./( 1. + alwcvmr(il,l) * atval)
             afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
-                       + alwcvmr(il,l) * amh) )
+                    + alwcvmr(il,l) * amh) )
             afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr(il,l)/amh)
             !
             !              second iteration h+ molarity calculation.
@@ -601,10 +603,10 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
             adelta = afnh4 * ( 2. * (amso4 + amso3) + amssani - amsscat)
             amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
-                     + afco3 + afhso + afno3 + afcl)) )
+                  + afco3 + afhso + afno3 + afcl)) )
             amh = max(min(amh,opem1),opem10)
             atval = achpa(il,l,1) + achpa(il,l,2)/amh + achpa(il,l,3) &
-                       /amh ** 2
+                    /amh ** 2
             afras = 1./( 1. + alwcvmr(il,l) * atval)
             amhval(il) = amh
             !
@@ -612,14 +614,14 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             !
             atvo3 = 1./( 1. + alwcvmr(il,l) * achpa(il,l,7) )
             af1 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
-                     * atval * atvo3 * achpa(il,l,7) * alwcvmr(il,l)
+                  * atval * atvo3 * achpa(il,l,7) * alwcvmr(il,l)
             !
             !              hydrogen peroxide oxidation parameter
             !              (in litre-air/mol/sec).
             !
             afrah = 1./( 1. + alwcvmr(il,l) * achpa(il,l,6) )
             af2 = ( achpa(il,l,13)/(0.1 + amh) ) * afras &
-                     * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr(il,l)
+                  * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr(il,l)
             !
             !            *** conversion from litre/mol/sec to
             !            *** kg-air/kg-sulphur/sec.
@@ -640,16 +642,16 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
             asrhpo = max( 1. - afrah, zero)
             asro3 = max( 1. - atvo3, zero)
             asrnh3 = max(alwcvmr(il,l) * amh/(1./achpa(il,l,9) &
-                        + alwcvmr(il,l) * amh),zero)
+                     + alwcvmr(il,l) * amh),zero)
             asrhno = max(alwcvmr(il,l)/(amh/achpa(il,l,8) &
-                        + alwcvmr(il,l)),zero)
+                     + alwcvmr(il,l)),zero)
             asrco2 = max(alwcvmr(il,l) * achpa(il,l,5)/amh,zero)
             !
             !            *** calculate tracer scavenging proportional to conversion
             !            *** of cloud water into precipitation.
             !
             fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
-                     /max(t(il,jb(il)) - tfreez, one)
+                  /max(t(il,jb(il)) - tfreez, one)
             c0 = 0.
             if (mbc(il) > 0. ) &
                 c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
@@ -669,42 +671,42 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           !          *** updraft tracer concentrations for additional species.
           !
           xua(il,l,inh3) = (xga(il,l,inh3) + (xua(il,l + 1,inh3) - &
-                              xga(il,l,inh3)) * atmp)/ &
-                              (1. + rua(il,l,inh3) * facv(il))
+                           xga(il,l,inh3)) * atmp)/ &
+                           (1. + rua(il,l,inh3) * facv(il))
           xua(il,l,ihno3) = (xga(il,l,ihno3) + (xua(il,l + 1,ihno3) - &
-                               xga(il,l,ihno3)) * atmp)/ &
-                               (1. + rua(il,l,ihno3) * facv(il))
+                            xga(il,l,ihno3)) * atmp)/ &
+                            (1. + rua(il,l,ihno3) * facv(il))
           xua(il,l,ico2) = (xga(il,l,ico2) + (xua(il,l + 1,ico2) - &
-                              xga(il,l,ico2)) * atmp)/ &
-                              (1. + rua(il,l,ico2) * facv(il))
+                           xga(il,l,ico2)) * atmp)/ &
+                           (1. + rua(il,l,ico2) * facv(il))
           xua(il,l,io3)  = (xga(il,l,io3) + (xua(il,l + 1,io3) - &
-                              xga(il,l,io3)) * atmp)/ &
-                              (1. + rua(il,l,io3) * facv(il))
+                           xga(il,l,io3)) * atmp)/ &
+                           (1. + rua(il,l,io3) * facv(il))
           !
           !          *** updraft tracer concentrations for reactive species.
           !          *** no chemical sources/sinks are assumed for the
-          !          *** pathological case that entrainment equals detrainment.
+          !          *** pathological :: case that entrainment equals detrainment.
           !
           if ( ((af1 * xua(il,l,io3) + af2 * hpot) * so2t) > 0. &
               .and. (.5 * (t(il,l) + t(il,l + 1))) > 273. &
               .and. facv(il) /= 0. ) then
             ap1 = - (1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3) &
-                      + af2 * (hpot - so2t)))/(2. * af2 * facv(il) * ( &
-                      1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))))
+                  + af2 * (hpot - so2t)))/(2. * af2 * facv(il) * ( &
+                  1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))))
             ap2 = so2t/(af2 * facv(il) * ( &
-                      1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))))
+                  1. + facv(il) * (ru(il,l,iso2) + af1 * xua(il,l,io3))))
             xu(il,l,iso2) = ap1 + sqrt(ap1 ** 2 + ap2)
             xu(il,l,ihpo) = hpot/(1. + (ru(il,l,ihpo) &
-                                + af2 * xu(il,l,iso2)) * facv(il))
+                            + af2 * xu(il,l,iso2)) * facv(il))
             so4a = xu(il,l,iso2) * (af1 * xua(il,l,io3) &
-                       + af2 * xu(il,l,ihpo))/euo(il,l)
+                   + af2 * xu(il,l,ihpo))/euo(il,l)
             xu(il,l,iso4) = (x(il,l,iso4) + so4a + (xu(il,l + 1,iso4) &
-                                - x(il,l,iso4) - so4a) * atmp) &
-                                /(1. + ru(il,l,iso4) * facv(il))
+                            - x(il,l,iso4) - so4a) * atmp) &
+                            /(1. + ru(il,l,iso4) * facv(il))
             fact = xu(il,l,iso2) * mbc(il) * dz(il,l) * dsr(il,l)/dp(il,l)
             sc(il,l,ihpo) = - af2 * xu(il,l,ihpo) * fact
             sc(il,l,iso2) = - (af1 * xua(il,l,io3) + af2 * xu(il,l,ihpo)) &
-                                * fact
+                            * fact
             sc(il,l,iso4) = - sc(il,l,iso2)
           else
             xu(il,l,iso2) = so2t/(1. + ru(il,l,iso2) * facv(il))
@@ -717,7 +719,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           xu(il,l,ihpo) = max(xu(il,l,ihpo),zero)
         else                                               ! ipam
           fac = max(t(il,jb(il)) - .5 * (t(il,l + 1) + t(il,l)),zero) &
-                   /max(t(il,jb(il)) - tfreez, one)
+                /max(t(il,jb(il)) - tfreez, one)
           c0 = 0.
           if (mbc(il) > 0. ) then
             c0 = c0fac * min(fac ** 2, one) * mu(il,l)/mbc(il)
@@ -734,7 +736,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
     do n = 1,ntrac
       if (ipam == 0) then
         krit1 = itrcch(n) /= 0 .and. &
-                   (n /= iso2 .and. n /= iso4 .and. n /= ihpo)
+                (n /= iso2 .and. n /= iso4 .and. n /= ihpo)
         krit2 = itrcch(n) == - 1
       else
         krit1 = itrcch(n) /= 0
@@ -752,7 +754,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
               .and. mu(il,l) > 0. ) then
             ru(il,l,n) = rufac * c0v(il)
             xu(il,l,n) = (x(il,l,n) + (xu(il,l + 1,n) - x(il,l,n)) * atmpv(il))/ &
-                          (1. + ru(il,l,n) * facv(il))
+                         (1. + ru(il,l,n) * facv(il))
             xu(il,l,n) = max(xu(il,l,n),zero)
           end if
         end do ! loop 245
@@ -831,7 +833,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           if ((j > jd(il) .and. j <= jb(il)) .and. eps0(il) > 0. &
               .and. jd(il) < jb(il)) then
             xd(il,j,n) = x(il,j - 1,n) + (xd(il,j - 1,n) - x(il,j - 1,n)) &
-                          * (mdo(il,j - 1)/mdo(il,j))
+                         * (mdo(il,j - 1)/mdo(il,j))
           end if
         end do
       end do ! loop 920
@@ -875,7 +877,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
           !
           if (abs(1. - atmp) > 1.e-02) then
             scat = edo(il,j - 1) * (xda(il,j - 1,n) - xga(il,j - 1,n) &
-                    - atmp * (xda(il,j,n) - xga(il,j - 1,n)))/(1. - atmp)
+                   - atmp * (xda(il,j,n) - xga(il,j - 1,n)))/(1. - atmp)
           else
             scat = mdo(il,j) * (xda(il,j - 1,n) - xda(il,j,n))/dz(il,j - 1)
           end if
@@ -889,9 +891,9 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
   !     * update tracer tendencies.
   !
   call xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,x,xf,xu,xd, &
-                  sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
-                  pressg,mbc,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
-                  ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca)
+              sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrks,dp,pfg,p, &
+              pressg,mbc,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+              ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca)
   !
   !     * ensure positiveness by scaling of production and loss rates.
   !
@@ -907,7 +909,7 @@ subroutine contra9 (x,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
         do il = il1g,il2g
           if (dxdt(il,l,n) < 0. ) then
             acort = - (afs * (x(il,l,n) + dxdt(il,l,n) * dt)) &
-                      /(dxdt(il,l,n) * dt)
+                    /(dxdt(il,l,n) * dt)
             sumdx(il,n) = max(min(sumdx(il,n),acort),zero)
           end if
         end do

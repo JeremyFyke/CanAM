@@ -5,26 +5,26 @@
 !
 
 subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
-                        shbj, tf, wst, utg, vtg, shtj, xh, &
-                        dqldt,zxql,rgasv,hno3row,nh3row,nh4row, &
-                        co2row,o3row,sso3row,sshprow, &
-                        sdo3row,sdhprow, phsrow, phdrow, &
-                        caperow, bcdrow, bcsrow, tcdrow, tcsrow,cdcbrow, &
-                        cscbrow,depbrol, bcdrol, tcdrol, &
-                        wdd4row,wdd6row,wds4row,wds6row, &
-                        clcvrow,so4crow,qfxrow,tfxrow,wdddrow, &
-                        wddbrow,wddorow,wddsrow,wdsdrow,wdsbrow,wdsorow, &
-                        wdssrow, &
-                        cbmf,cqfxrow,chfxrow,sclf,scdn,slwc, &
-                        cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow, &
-                        ttpm,ttpc,qtpm,qtpc,xtpm,xtpc, &
-                        cscbrol, cdcbrol, dmcrol, &
-                        ilev,ilevm,lev,ilg,il1,il2, &
-                        rgas,grav,cpres,delt,ztmst,jlat,jlatpr,kount, &
-                        isvchem,isvconv,saverad,ifizcon, &
-                        ntrac,itrac,isulf,itrphs,itrcch, &
-                        iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy, &
-                        ioco,iocy,ipam)
+                  shbj, tf, wst, utg, vtg, shtj, xh, &
+                  dqldt,zxql,rgasv,hno3row,nh3row,nh4row, &
+                  co2row,o3row,sso3row,sshprow, &
+                  sdo3row,sdhprow, phsrow, phdrow, &
+                  caperow, bcdrow, bcsrow, tcdrow, tcsrow,cdcbrow, &
+                  cscbrow,depbrol, bcdrol, tcdrol, &
+                  wdd4row,wdd6row,wds4row,wds6row, &
+                  clcvrow,so4crow,qfxrow,tfxrow,wdddrow, &
+                  wddbrow,wddorow,wddsrow,wdsdrow,wdsbrow,wdsorow, &
+                  wdssrow, &
+                  cbmf,cqfxrow,chfxrow,sclf,scdn,slwc, &
+                  cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow, &
+                  ttpm,ttpc,qtpm,qtpc,xtpm,xtpc, &
+                  cscbrol, cdcbrol, dmcrol, &
+                  ilev,ilevm,lev,ilg,il1,il2, &
+                  rgas,grav,cpres,delt,ztmst,jlat,jlatpr,kount, &
+                  isvchem,isvconv,saverad,ifizcon, &
+                  ntrac,itrac,isulf,itrphs,itrcch, &
+                  iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy, &
+                  ioco,iocy,ipam)
   !
   !     * feb 27/2017 - m.lazare.    nups removed.
   !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
@@ -612,7 +612,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !
   common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
 
-  logical momentm
+  logical :: momentm
   !
   parameter (rgocp = 2./7. )
   parameter (rrl   = 2.501e+06)
@@ -766,9 +766,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     * evaluate convective available potential energy (cape).
   !
   call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
-                   msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
-                   tvfa,rgocp,maxi,lcl,lel,lpbl,tl,cape,capep, &
-                   tp,qstp,hmn,pblt)
+               msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
+               tvfa,rgocp,maxi,lcl,lel,lpbl,tl,cape,capep, &
+               tp,qstp,hmn,pblt)
   !
   !     *****************************************************************
   !     * perform deep convective adjustment.
@@ -864,13 +864,13 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
             qdifr = abs((qg(k,l) - qg(k,l - 1))/max(qg(k,l - 1),qg(k,l)))
         if (sdifr > 1.e-3) then
           shat(k,l) = log(sg(k,l - 1)/sg(k,l)) * sg(k,l - 1) * sg(k,l) &
-                        /(sg(k,l - 1) - sg(k,l))
+                      /(sg(k,l - 1) - sg(k,l))
         else
           shat(k,l) = 0.5 * (sg(k,l) + sg(k,l - 1))
         end if
         if (qdifr > 1.e-3) then
           qhat(k,l) = log(qg(k,l - 1)/qg(k,l)) * qg(k,l - 1) * qg(k,l) &
-                        /(qg(k,l - 1) - qg(k,l))
+                      /(qg(k,l - 1) - qg(k,l))
         else
           qhat(k,l) = 0.5 * (qg(k,l) + qg(k,l - 1))
         end if
@@ -890,10 +890,10 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !     * obtain cloud properties.
     !
     call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
-                    hmn,hsat,alpha,shat,ql, &
-                    euo,edo,dzo,duo,mdo,eps0, &
-                    maxg,lelg,jt,maxg,j0,jd,wrk,itrphs, &
-                    ilev,ilg,1,lengath,c0fac,rgas,grav,cpres,msg)
+                 hmn,hsat,alpha,shat,ql, &
+                 euo,edo,dzo,duo,mdo,eps0, &
+                 maxg,lelg,jt,maxg,j0,jd,wrk,itrphs, &
+                 ilev,ilg,1,lengath,c0fac,rgas,grav,cpres,msg)
     !
     !     * determine cloud base mass flux.
     !
@@ -917,12 +917,12 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end do ! loop 188
     !
     call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
-                      qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
-                      ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
-                      delt,ilev,ilg,1,lengath,rgas,grav,cpres,msg,capelmt)
+                  qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
+                  ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
+                  delt,ilev,ilg,1,lengath,rgas,grav,cpres,msg,capelmt)
     !
     !     * limit cloud base mass flux to theoretical upper bound.
-    !     * no deep is done for pathological case where the lifting
+    !     * no deep is done for pathological :: case where the lifting
     !     * condensation level is at or above the minimum of hsat.
     !
     do l = msg + 2,ilev
@@ -964,26 +964,26 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     do k = 1,lengath
       l = maxg(k)
       cqfxrow(ideep(k)) = mb(k) * 100./grav &
-                              * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
-                              - mc(k,l) * qg(k,l - 1))
+                          * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
+                          - mc(k,l) * qg(k,l - 1))
       chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
-                              * (mu(k,l) * (su(k,l) - rrl * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
-                              - mc(k,l) * sg(k,l - 1))
+                          * (mu(k,l) * (su(k,l) - rrl * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
+                          - mc(k,l) * sg(k,l - 1))
     end do ! loop 305
     !
     !     * compute temperature and moisture changes due to convection.
     !
     call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
-                    mu,md,sd,qd,ql,dqldtg,dsrg, &
-                    dsubcld,mb,jt,maxg, &
-                    ztmst,ilev,ilg,1,lengath,cpres,msg)
+                 mu,md,sd,qd,ql,dqldtg,dsrg, &
+                 dsubcld,mb,jt,maxg, &
+                 ztmst,ilev,ilg,1,lengath,cpres,msg)
     !
     !     * determine change in column storage due to deep convection.
     !
     do l = msg + 1,ilev
       do il = 1,lengath
         sumq(il)  = sumq(il) - del(ideep(il),l) * dqdt(il,l) * ztmst &
-                      /dsrg(il,l)
+                    /dsrg(il,l)
       end do
     end do ! loop 310
     !
@@ -991,7 +991,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !
     do il = 1,lengath
       pcp(ideep(il))  = pcp(ideep(il)) + pcpdh(ideep(il)) &
-                            * max(sumq(il),zero)
+                        * max(sumq(il),zero)
     end do ! loop 320
     !
     do l = msg + 1,ilev
@@ -1009,9 +1009,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
         if (mb(k) > 0. ) then
           cdcbrow(ideep(k)) = cdcbrow(ideep(k)) + 1. * saverad
           bcdrow(ideep(k)) = bcdrow(ideep(k)) + &
-                                  100. * pfg(k,lclg(k)) * saverad
+                             100. * pfg(k,lclg(k)) * saverad
           tcdrow(ideep(k)) = tcdrow(ideep(k)) + &
-                                  100. * pfg(k,jt(k)) * saverad
+                             100. * pfg(k,jt(k)) * saverad
         end if
       end do ! loop 340
     end if
@@ -1038,7 +1038,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
           xga(k,l,iu) = ug(k,l)
           xga(k,l,iv) = vg(k,l)
           xga(k,l,inh3) = aconv * (nh3row(ideep(k),l) &
-                            + nh4row(ideep(k),l))
+                          + nh4row(ideep(k),l))
           xga(k,l,ihno3) = aconv * hno3row(ideep(k),l)
           xga(k,l,io3) = aconv * o3row(ideep(k),l)
           xga(k,l,ico2) = aconv * co2row(ideep(k),l)
@@ -1054,125 +1054,125 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
         end do
       end do ! loop 360
       call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
-                        ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
-                        dp,pressgg,mb,eps0,maxg,jt,maxg,jd,itrphs,itrcch, &
-                        xsrc,xsnk,phdrow,dsrg,ntrac, &
-                        ntraca,iu,iv,inh3,ihno3, &
-                        io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
-                        c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
-                        msg,ztmst,neqp,isvchem,ipam)
+                    ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
+                    dp,pressgg,mb,eps0,maxg,jt,maxg,jd,itrphs,itrcch, &
+                    xsrc,xsnk,phdrow,dsrg,ntrac, &
+                    ntraca,iu,iv,inh3,ihno3, &
+                    io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
+                    c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
+                    msg,ztmst,neqp,isvchem,ipam)
     end if
     !
     !     * compute momentum changes due to convection, if desired (i.e
-    !     * if logical switch set).
+    !     * if logical :: switch set).
     !
     if (momentm) then
       call moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
-                      pg,qd,qu,qhat,sd,su,shat,tg,ug,vg,zg,zfg, &
-                      dsrg,dsubcld,maxg,jd,jt, &
-                      msg,ztmst,grav,cpres,rgas,ilev,1,lengath,ilg,jlat)
+                   pg,qd,qu,qhat,sd,su,shat,tg,ug,vg,zg,zfg, &
+                   dsrg,dsubcld,maxg,jd,jt, &
+                   msg,ztmst,grav,cpres,rgas,ilev,1,lengath,ilg,jlat)
     end if
     !
     !     * print out quantities.
     !
     if (jlat == jlatpr) then
       call ipntrow(ideep,'IDEEP','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(capeg,'CAPE','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(mb,'MB','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(long,'LON','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(maxg,'MAX','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(lclg,'LCL','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(lelg,'LEL','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(jt,'JT','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(j0,'J0','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call ipntrow(jd,'JD','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qg,'Q','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(tg,'T','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(pg,'P','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(zg,'Z','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(zfg,'ZF','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(ug,'U','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(vg,'V','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(tpg,'TP','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qstpg,'QSTP','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(mu,'MU','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(eu,'EU','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(du,'DU','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(md,'MD','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(ed,'ED','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(sd,'SD','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qd,'QD','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qu,'QU','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(su,'SU','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(sg,'S','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(ql,'QL','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qs,'QS','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(hmn,'HMN','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(hsat,'HSAT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(mc,'MC','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qhat,'QHAT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(shat,'SHAT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(dp,'DP','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(dsubcld,'DSUBCLD','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(qdb,'QDB','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(sdb,'SDB','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(betau,'BETAU','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(betad,'BETAD','INSIDE CONV9',1,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(dqdt,'DQDT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(dsdt,'DSDT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(dudt,'DUDT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       call prntrow(dvdt,'DVDT','INSIDE CONV9',ilev,1, &
-                          ilg,1,lengath,jlat)
+                   ilg,1,lengath,jlat)
       if (itrac /= 0) then
         do n = 1,ntrac
           print * ,'DXDT FOR TRACER NO.: ',n
           call prntrow(dxdt(1,1,n),'DXDT','INSIDE CONV9',ilev,1, &
-                                ilg,1,lengath,jlat)
+                       ilg,1,lengath,jlat)
         end do ! loop 440
       end if
     end if
@@ -1214,11 +1214,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       do l = msg + 1,ilev
         do k = 1,lengath
           dmcrow (ideep(k),l) = dmcrow (ideep(k),l) &
-                                  + mc(k,l) * 100./grav * saverad
+                                + mc(k,l) * 100./grav * saverad
           dmcurow(ideep(k),l) = dmcurow(ideep(k),l) &
-                                  + mu(k,l) * 100./grav * saverad
+                                + mu(k,l) * 100./grav * saverad
           dmcdrow(ideep(k),l) = dmcdrow(ideep(k),l) &
-                                  + md(k,l) * 100./grav * saverad
+                                + md(k,l) * 100./grav * saverad
         end do
       end do ! loop 481
     end if
@@ -1258,7 +1258,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
         do l = msg + 1,ilev
           do k = 1,lengath
             sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * del(ideep(k),l) &
-                          * pressg(ideep(k))/grav/dsrg(k,l)
+                         * pressg(ideep(k))/grav/dsrg(k,l)
           end do
         end do ! loop 487
       end if
@@ -1268,7 +1268,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     xsrc2(1:lengath,:) = 0.
     if (ipam == 0) then
       xsrc1(1:lengath,iso4) = xsrc(1:lengath,iso4) &
-                                  + xsrc(1:lengath,ihpo)
+                              + xsrc(1:lengath,ihpo)
       xsrc2(1:lengath,iso4) = - xsrc(1:lengath,ihpo)
       xsrc1(1:lengath,iso2) = - xsrc1(1:lengath,iso4)
       xsrc2(1:lengath,iso2) = - xsrc2(1:lengath,iso4)
@@ -1318,8 +1318,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
   !     * define gathered points upon which shallow will act.
   !
   call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
-                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
-                   eps1,rgas,rgasv,rgocp,tvfa,wst)
+               iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
+               eps1,rgas,rgasv,rgocp,tvfa,wst)
   !
   !     * initialize fields in case no shallow points around chained
   !     * latitude circle.
@@ -1346,17 +1346,17 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     if (jlat == jlatpr) then
       print * ,'ILG = ',ilg,' ILGG = ',ilgg
       call ipntrow(ishall,'ISHALL','INSIDE CONV9',1,1, &
-                      ilg,1,ilgg,jlat)
+                   ilg,1,ilgg,jlat)
       call ipntrow(lptmp,'LPTMP','INSIDE CONV9',1,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
       call prntrow(qfxrow,'QFXROW','INSIDE CONV9',1,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
       call prntrow(tfxrow,'TFXROW','INSIDE CONV9',1,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
       call prntrow(pblt,'PBLT','INSIDE CONV9',1,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
       call prntrow(mb,'MB','INSIDE CONV9',1,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
     end if
     !
     !       *** additional tracers.
@@ -1380,15 +1380,15 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !
     !
     call transc10(t,q,x,xga,p,pf,z,zf,dsdt,dqdt,dxdt,mct,ishall, &
-                      maxi,mb,pressg,pcps,ztmst,rrl,a,b,eps1,eps2, &
-                      grav,rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg, &
-                      il1,il2,msg,msgg,ntrac,itrac,isulf,neqp,itrphs, &
-                      ntraca,inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa, &
-                      issc,ipam, &
-                      phsrow,cscbrow,cscbrol, &
-                      bcsrow,tcsrow,so4crow, &
-                      cvmcrow,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
-                      scdn,slwc,isvconv,isvchem,itrcch,idua,iduc,saverad)
+                  maxi,mb,pressg,pcps,ztmst,rrl,a,b,eps1,eps2, &
+                  grav,rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg, &
+                  il1,il2,msg,msgg,ntrac,itrac,isulf,neqp,itrphs, &
+                  ntraca,inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa, &
+                  issc,ipam, &
+                  phsrow,cscbrow,cscbrol, &
+                  bcsrow,tcsrow,so4crow, &
+                  cvmcrow,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
+                  scdn,slwc,isvconv,isvchem,itrcch,idua,iduc,saverad)
     !
     !       * calculate correction factor for shallow tendencies
     !       * in order to avoid negative values if it happens that the
@@ -1406,17 +1406,17 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     do l = msg + 1,ilev
       do il = 1,ilgg
         dsdtmin = - (afs * (t(ishall(il),l) &
-                     + dsfdt(ishall(il),l) * ztmst))/ztmst
+                  + dsfdt(ishall(il),l) * ztmst))/ztmst
         if (dsdt(il,l) < dsdtmin) then
           acort = - (afs * (t(ishall(il),l) &
-                      + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
+                  + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
           acor(il) = max(min(acor(il),acort),zero)
         end if
         dqdtmin = - (afs * (q(ishall(il),l) &
-                     + dqfdt(ishall(il),l) * ztmst))/ztmst
+                  + dqfdt(ishall(il),l) * ztmst))/ztmst
         if (dqdt(il,l) < dqdtmin) then
           acort = - (afs * (q(ishall(il),l) &
-                      + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
+                  + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
           acor(il) = max(min(acor(il),acort),zero)
         end if
       end do
@@ -1427,11 +1427,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
           do l = msg + 1,ilev
             do il = 1,ilgg
               dxdtmin = - (afs * (x(ishall(il),l,n) &
-                     + dxfdt(ishall(il),l,n) * ztmst))/ztmst
+                        + dxfdt(ishall(il),l,n) * ztmst))/ztmst
               if (dxdt(il,l,n) < dxdtmin) then
                 acort = - (afs * (x(ishall(il),l,n) &
-                         + dxfdt(ishall(il),l,n) * ztmst)) &
-                         /(dxdt(il,l,n) * ztmst)
+                        + dxfdt(ishall(il),l,n) * ztmst)) &
+                        /(dxdt(il,l,n) * ztmst)
                 acorx(il,n) = max(min(acorx(il,n),acort),zero)
               end if
             end do
@@ -1460,7 +1460,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       do l = msg + 1,ilev
         do il = 1,ilgg
           smcrow (ishall(il),l) = smcrow (ishall(il),l) &
-                                     + smct(ishall(il),l) * acor(il) * saverad
+                                  + smct(ishall(il),l) * acor(il) * saverad
         end do
       end do ! loop 535
       !
@@ -1474,7 +1474,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
           do l = msg + 1,ilev
             do il = 1,ilgg
               dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
-                                       + dxdt(il,l,n) * acorx(il,n)
+                                      + dxdt(il,l,n) * acorx(il,n)
             end do
           end do ! loop 538
         end if
@@ -1486,8 +1486,8 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       do l = msg + 1,ilev
         do k = 1,ilgg
           sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
-                         * del(ishall(k),l) * pressg(ishall(k))/grav &
-                         /dsr(ishall(k),l)
+                       * del(ishall(k),l) * pressg(ishall(k))/grav &
+                       /dsr(ishall(k),l)
         end do
       end do
     end do ! loop 546
@@ -1496,7 +1496,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     xsrc2(1:ilgg,:) = 0.
     if (ipam == 0) then
       xsrc1(1:ilgg,iso4) = (xsrc(1:ilgg,iso4) &
-                               + xsrc(1:ilgg,ihpo)) * acorx(1:ilgg,iso4)
+                           + xsrc(1:ilgg,ihpo)) * acorx(1:ilgg,iso4)
       xsrc2(1:ilgg,iso4) = - xsrc(1:ilgg,ihpo) * acorx(1:ilgg,iso4)
       xsrc1(1:ilgg,iso2) = - xsrc1(1:ilgg,iso4) * acorx(1:ilgg,iso2)
       xsrc2(1:ilgg,iso2) = - xsrc2(1:ilgg,iso4) * acorx(1:ilgg,iso2)
@@ -1535,9 +1535,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     !
     if (jlat == jlatpr) then
       call prntrow(dsfdt,'DSFDT','INSIDE CONV9',ilev,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
       call prntrow(dqfdt,'DQFDT','INSIDE CONV9',ilev,1, &
-                      ilg,il1,il2,jlat)
+                   ilg,il1,il2,jlat)
     end if
     !
     !       * update tendencies if in "FIZ" mode.
@@ -1598,9 +1598,9 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
       do il = il1,il2
         rl (il)   = 2.501e6
         sumdq(il) = sumdq(il) + ztmst * (rl(il)/cpres) * del(il,l) * &
-                      dqfdt(il,l)/dsr(il,l)
+                    dqfdt(il,l)/dsr(il,l)
         sumdt(il) = sumdt(il) + ztmst * del(il,l) * dsfdt(il,l) &
-                      /dsr(il,l)
+                    /dsr(il,l)
       end do
     end do ! loop 800
     !
@@ -1609,11 +1609,11 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
     end do ! loop 900
 
     call prntrow(wrk,'  WRK','INSIDE CONV9',1,1, &
-                     ilg,il1,il2,jlat)
+                 ilg,il1,il2,jlat)
     call prntrow(sumdt,'SUMDT','INSIDE CONV9',1,1, &
-                     ilg,il1,il2,jlat)
+                 ilg,il1,il2,jlat)
     call prntrow(sumdq,'SUMDQ','INSIDE CONV9',1,1, &
-                     ilg,il1,il2,jlat)
+                 ilg,il1,il2,jlat)
     !
     if (itrac /= 0) then
       !
@@ -1632,7 +1632,7 @@ subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
         do l = 1,ilev
           do il = il1,il2
             sumdx(il,n) = sumdx(il,n) + ztmst * del(il,l) * dxfdt(il,l,n) &
-                            /dsr(il,l)
+                          /dsr(il,l)
           end do
         end do
       end do ! loop 925

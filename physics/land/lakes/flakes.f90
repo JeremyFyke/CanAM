@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine flakes(lticrow,ltsnrow,ldmxrow,ltavrow,ltmxrow, &
-                        ltwbrow,lshprow,lzicrow,lzsnrow, &
-                        ikmos,jkmos,nmk,nl,ilg, &
-                        lticgat,ltsngat,ldmxgat,ltavgat,ltmxgat, &
-                        ltwbgat,lshpgat,lzicgat,lzsngat)
+                  ltwbrow,lshprow,lzicrow,lzsnrow, &
+                  ikmos,jkmos,nmk,nl,ilg, &
+                  lticgat,ltsngat,ldmxgat,ltavgat,ltmxgat, &
+                  ltwbgat,lshpgat,lzicgat,lzsngat)
   !
   !     * dec 07/2016 - m.lazare. scatter operation for flake tile variables.
   !

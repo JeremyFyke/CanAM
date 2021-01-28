@@ -86,7 +86,7 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
       call eqnst(xxx,rho2,tc2,0.5)
       if (rho1 > rho2) then
         tbar = ((delskin * rho1 * t0(i)) + (delzlk * rho2 * tlak(i,1)))/ &
-                    ((delskin * rho1) + (delzlk * rho2))
+               ((delskin * rho1) + (delzlk * rho2))
         t0(i) = tbar
         tlak(i,1) = tbar
       end if
@@ -94,7 +94,7 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
     icebot = rhoiw * lkiceh(i)
 
     nmix = 1
-    do, j = 1,nlak(i) - 1
+    do j = 1,nlak(i) - 1
       ztop = delskin + (j - 1) * delzlk
       zbot = ztop + delzlk
       if (icebot <= ztop) then
@@ -108,8 +108,8 @@ subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
         !--------- t_maxdensity=3.9816 c.
         if ((rho1 > rho2) .or. (ttest < 0.0)) then
           tbar = ((nmix * rho1 * tlak(i,j)) + (rho2 * tlak(i,j + 1)))/ &
-                   (nmix * rho1 + rho2)
-          do, k = j - nmix + 1,j + 1
+                 (nmix * rho1 + rho2)
+          do k = j - nmix + 1,j + 1
             tlak(i,k) = tbar
           end do ! loop 430
           nmix = nmix + 1

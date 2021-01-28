@@ -4,21 +4,21 @@
 !! @author Routine author name(s)
 !
 subroutine classl (hlak, llak, blak, nlak, tlak, &
-                         t0, hdpth, lkiceh, sniceh, roficeh, tsed, &
-                         expw, dtemp, tke, delu, gred, rhomix, &
-                         sno, rhosno, tsnow, albsno, wsnow, &
-                         cdh, cdm, qsens, tflux, qevap, evap, qflux, &
-                         evppot, evapb, gt, qsurf, drag, tcsnow, gsnow, &
-                         st, su, sv, sq, sh, qlwavg, alvs, alir, &
-                         fsgl, flgl, hfsl, hevl, hmfl, htcl, &
-                         fsgs, flgs, hfss, hevs, hmfn, htcs, &
-                         pcpl, pcpn, qfl, qfn, rofn, fice, fls, gzerosl, &
-                         qswinv, qswini, qlwin, uwind, vwind, ta, qa, &
-                         rhoair, padry, pres, csz, zrefm, zrefh, &
-                         zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
-                         asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
-                         ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
-                         ials, nbs, isnoalb, igl, ncount)
+                   t0, hdpth, lkiceh, sniceh, roficeh, tsed, &
+                   expw, dtemp, tke, delu, gred, rhomix, &
+                   sno, rhosno, tsnow, albsno, wsnow, &
+                   cdh, cdm, qsens, tflux, qevap, evap, qflux, &
+                   evppot, evapb, gt, qsurf, drag, tcsnow, gsnow, &
+                   st, su, sv, sq, sh, qlwavg, alvs, alir, &
+                   fsgl, flgl, hfsl, hevl, hmfl, htcl, &
+                   fsgs, flgs, hfss, hevs, hmfn, htcs, &
+                   pcpl, pcpn, qfl, qfn, rofn, fice, fls, gzerosl, &
+                   qswinv, qswini, qlwin, uwind, vwind, ta, qa, &
+                   rhoair, padry, pres, csz, zrefm, zrefh, &
+                   zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
+                   asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
+                   ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
+                   ials, nbs, isnoalb, igl, ncount)
   !
   !=======================================================================
   !     * apr 06/18 - m.mackay.   - reset sniceh if ice has completely melted
@@ -256,77 +256,127 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   real,dimension(ilg) :: lkiceh0
   real,dimension(nlakmax) :: tlak0
   !
-  real   :: fls   (ilg)
-  real   :: hcpsno(ilg)
-  real   :: zsnow (ilg)
-  real   :: albw (ilg),  albi  (ilg)
+  real, dimension(ilg) :: fls
+  real, dimension(ilg) :: hcpsno
+  real, dimension(ilg) :: zsnow
+  real, dimension(ilg) :: albw
+  real, dimension(ilg) :: albi
   !
-  real   :: alvssn(ilg)
-  real   :: alirsn(ilg)
-  real   :: alvssc(ilg)
-  real   :: alirsc(ilg)
-  real   :: alvsg (ilg),  alirg (ilg),  trsnowc(ilg), &
-                alvsl (ilg),  alirl (ilg)
+  real, dimension(ilg) :: alvssn
+  real, dimension(ilg) :: alirsn
+  real, dimension(ilg) :: alvssc
+  real, dimension(ilg) :: alirsc
+  real, dimension(ilg) :: alvsg
+  real, dimension(ilg) :: alirg
+  real, dimension(ilg) :: trsnowc
+  real, dimension(ilg) :: alvsl
+  real, dimension(ilg) :: alirl
   !
-  real   :: gconsts(ilg)
-  real   :: gcoeffs(ilg)
-  real   :: cphchs(ilg)
-  real   :: zrsldm (ilg),  zrsldh(ilg),  zrslfm(ilg),  zrslfh(ilg), &
-                zdslm (ilg),  zdslh (ilg),  zosclm(ilg),  zosclh(ilg), &
-                zomlns(ilg),  zoelns(ilg),  zom   (ilg),  zoh   (ilg), &
-                tvirta(ilg),  tpota (ilg),  cribs (ilg),  cevap (ilg), &
-                tstart(ilg),  fcor  (ilg),  pcp   (ilg),  ftot  (ilg), &
-                tsurf (ilg),  qsurfl(ilg),  tsnbot(ilg),  fscall(ilg), &
-                rpcn  (ilg),  trpcn (ilg),  spcn  (ilg),  tspcn (ilg)
+  real, dimension(ilg) :: gconsts
+  real, dimension(ilg) :: gcoeffs
+  real, dimension(ilg) :: cphchs
+  real, dimension(ilg) :: zrsldm
+  real, dimension(ilg) :: zrsldh
+  real, dimension(ilg) :: zrslfm
+  real, dimension(ilg) :: zrslfh
+  real, dimension(ilg) :: zdslm
+  real, dimension(ilg) :: zdslh
+  real, dimension(ilg) :: zosclm
+  real, dimension(ilg) :: zosclh
+  real, dimension(ilg) :: zomlns
+  real, dimension(ilg) :: zoelns
+  real, dimension(ilg) :: zom
+  real, dimension(ilg) :: zoh
+  real, dimension(ilg) :: tvirta
+  real, dimension(ilg) :: tpota
+  real, dimension(ilg) :: cribs
+  real, dimension(ilg) :: cevap
+  real, dimension(ilg) :: tstart
+  real, dimension(ilg) :: fcor
+  real, dimension(ilg) :: pcp
+  real, dimension(ilg) :: ftot
+  real, dimension(ilg) :: tsurf
+  real, dimension(ilg) :: qsurfl
+  real, dimension(ilg) :: tsnbot
+  real, dimension(ilg) :: fscall
+  real, dimension(ilg) :: rpcn
+  real, dimension(ilg) :: trpcn
+  real, dimension(ilg) :: spcn
+  real, dimension(ilg) :: tspcn
   !
-  real   :: qmelt (ilg)
-  real   :: rhomax(ilg)
-  real   :: ralb (ilg),  wlost (ilg),  sn    (ilg),  sl    (ilg), &
-                rn    (ilg),  rl    (ilg), &
-                trunof(ilg),  runoff(ilg),  tovrfl(ilg),  ovrflw(ilg)
+  real, dimension(ilg) :: qmelt
+  real, dimension(ilg) :: rhomax
+  real, dimension(ilg) :: ralb
+  real, dimension(ilg) :: wlost
+  real, dimension(ilg) :: sn
+  real, dimension(ilg) :: sl
+  real, dimension(ilg) :: rn
+  real, dimension(ilg) :: rl
+  real, dimension(ilg) :: trunof
+  real, dimension(ilg) :: runoff
+  real, dimension(ilg) :: tovrfl
+  real, dimension(ilg) :: ovrflw
   !
-  real   :: htc   (ilg,igl)
-  real   :: thliq (ilg,igl)
-  real   :: thlmin (ilg,igl)
-  real   :: delzw (ilg,igl)
+  real, dimension(ilg,igl) :: htc
+  real, dimension(ilg,igl) :: thliq
+  real, dimension(ilg,igl) :: thlmin
+  real, dimension(ilg,igl) :: delzw
   !
-  integer             :: iwater(ilg)
-  integer             :: isand (ilg,igl)
+  integer, dimension(ilg) :: iwater
+  integer, dimension(ilg,igl) :: isand
   !
   !     * tsolve output arrays.
   !
-  real :: qswns (ilg)
-  real :: qlwos (ilg)
-  real :: qtransl(ilg)
-  real :: qsenss(ilg)
-  real :: qevaps (ilg),    evaps (ilg),    tzeros(ilg),    qzeros(ilg), &
-              gzerosl(ilg),   qmelts(ilg),    cdhs  (ilg),    cdms  (ilg), &
-              ribs  (ilg),    cfluxs(ilg),    ftemps(ilg), &
-              fvaps (ilg),    ilmos (ilg),    ues   (ilg),    hs    (ilg)
+  real, dimension(ilg) :: qswns
+  real, dimension(ilg) :: qlwos
+  real, dimension(ilg) :: qtransl
+  real, dimension(ilg) :: qsenss
+  real, dimension(ilg) :: qevaps
+  real, dimension(ilg) :: evaps
+  real, dimension(ilg) :: tzeros
+  real, dimension(ilg) :: qzeros
+  real, dimension(ilg) :: gzerosl
+  real, dimension(ilg) :: qmelts
+  real, dimension(ilg) :: cdhs
+  real, dimension(ilg) :: cdms
+  real, dimension(ilg) :: ribs
+  real, dimension(ilg) :: cfluxs
+  real, dimension(ilg) :: ftemps
+  real, dimension(ilg) :: fvaps
+  real, dimension(ilg) :: ilmos
+  real, dimension(ilg) :: ues
+  real, dimension(ilg) :: hs
   !
-  integer          :: iterct(ilg,6,50)
-  integer          :: ievap (ilg)
+  integer, dimension(ilg,6,50) :: iterct
+  integer, dimension(ilg) :: ievap
   !
   !     * radiation band-dependent arrays.
   !
-  real :: trsnowg(ilg,nbs)
-  real :: alsno(ilg,nbs)
-  real :: trtop (ilg,nbs)
+  real, dimension(ilg,nbs) :: trsnowg
+  real, dimension(ilg,nbs) :: alsno
+  real, dimension(ilg,nbs) :: trtop
   !
   !     * internal work arrays for tsolve.
   !
-  real :: tstep (ilg)
-  real :: tvirts(ilg)
-  real :: evbeta(ilg)
-  real :: q0sat (ilg)
-  real :: resid (ilg),    dcflxm(ilg),    cfluxm(ilg),    wzero (ilg), &
-              a     (ilg),    b     (ilg), &
-              lzz0  (ilg),    lzz0t (ilg),    fm    (ilg),    fh    (ilg)
+  real, dimension(ilg) :: tstep
+  real, dimension(ilg) :: tvirts
+  real, dimension(ilg) :: evbeta
+  real, dimension(ilg) :: q0sat
+  real, dimension(ilg) :: resid
+  real, dimension(ilg) :: dcflxm
+  real, dimension(ilg) :: cfluxm
+  real, dimension(ilg) :: wzero
+  real, dimension(ilg) :: a
+  real, dimension(ilg) :: b
+  real, dimension(ilg) :: lzz0
+  real, dimension(ilg) :: lzz0t
+  real, dimension(ilg) :: fm
+  real, dimension(ilg) :: fh
   !
-  integer              :: iter  (ilg)
-  integer              :: niter (ilg)
-  integer              :: jevap (ilg)
-  integer              :: kf (ilg)
+  integer, dimension(ilg) :: iter
+  integer, dimension(ilg) :: niter
+  integer, dimension(ilg) :: jevap
+  integer, dimension(ilg) :: kf
   !
   ! ----* common block parameters *--------------------------------------
   !
@@ -635,50 +685,50 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !     * snow pack energy and water balance
   !
   call snoalba(alvssn,alirsn,alvssc,alirsc,albsno, &
-                   trsnowc,alsno,trsnowg,fsdb,fsfb,rhosno, &
-                   refsn,bcsn,sno,csz,zsnow,fls,asvdat,asidat, &
-                   alvsg,alirg, &
-                   ilg,igl,il1,il2,jl,ials,nbs,isnoalb)
+               trsnowc,alsno,trsnowg,fsdb,fsfb,rhosno, &
+               refsn,bcsn,sno,csz,zsnow,fls,asvdat,asidat, &
+               alvsg,alirg, &
+               ilg,igl,il1,il2,jl,ials,nbs,isnoalb)
   call tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
-                   zrsldm,zrsldh,zrslfm,zrslfh,zdslm,zdslh, &
-                   zosclm,zosclh,zomlns,zoelns,zom,zoh, &
-                   tvirta,tpota,cribs,drags,cevap,ievap,isand, &
-                   fls,zsnow,tsnow,rhosno,wsnow,zrefm,zrefh, &
-                   zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,igl,jl)
+               zrsldm,zrsldh,zrslfm,zrslfh,zdslm,zdslh, &
+               zosclm,zosclh,zomlns,zoelns,zom,zoh, &
+               tvirta,tpota,cribs,drags,cevap,ievap,isand, &
+               fls,zsnow,tsnow,rhosno,wsnow,zrefm,zrefh, &
+               zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,igl,jl)
   call tsolve(isnow,fls, &
-                  qswns,qlwos,qtransl,qsenss,qevaps,evaps, &
-                  tzeros,qzeros,gsnow,qmelts,cdhs,cdms,ribs,cfluxs, &
-                  ftemps,fvaps,ilmos,ues,hs, &
-                  qlwin,tpota,qa,va,padry,rhoair, &
-                  alvssn,alirsn,cribs,cphchs,cevap,tvirta, &
-                  zosclh,zosclm,zrslfh,zrslfm,zoh,zom,fcor, &
-                  gconsts,gcoeffs,tstart,pcp,trsnowg,fssb,alsno, &
-                  thliq,thlmin,delzw,rhosno,zsnow,zpondl, &
-                  iwater,ievap,iterct,isand, &
-                  islfd,itg,ilg,igl,il1,il2,jl,nbs,isnoalb, &
-                  tstep,tvirts,evbeta,q0sat,resid, &
-                  dcflxm,cfluxm,wzero,trtop,a,b, &
-                  lzz0,lzz0t,fm,fh,iter,niter,jevap,kf)
+              qswns,qlwos,qtransl,qsenss,qevaps,evaps, &
+              tzeros,qzeros,gsnow,qmelts,cdhs,cdms,ribs,cfluxs, &
+              ftemps,fvaps,ilmos,ues,hs, &
+              qlwin,tpota,qa,va,padry,rhoair, &
+              alvssn,alirsn,cribs,cphchs,cevap,tvirta, &
+              zosclh,zosclm,zrslfh,zrslfm,zoh,zom,fcor, &
+              gconsts,gcoeffs,tstart,pcp,trsnowg,fssb,alsno, &
+              thliq,thlmin,delzw,rhosno,zsnow,zpondl, &
+              iwater,ievap,iterct,isand, &
+              islfd,itg,ilg,igl,il1,il2,jl,nbs,isnoalb, &
+              tstep,tvirts,evbeta,q0sat,resid, &
+              dcflxm,cfluxm,wzero,trtop,a,b, &
+              lzz0,lzz0t,fm,fh,iter,niter,jevap,kf)
   !
   call tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzerosl, &
-                   tsnbot,htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
-                   gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtransl, &
-                   rn,tr,sn,ts,tzeros,rhosni, &
-                   fls,delskin,ilg,il1,il2,jl)
+               tsnbot,htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
+               gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtransl, &
+               rn,tr,sn,ts,tzeros,rhosni, &
+               fls,delskin,ilg,il1,il2,jl)
   !
   call snovap(rhosno,zsnow,hcpsno,tsnow,evaps,qfn,qfl,htcs, &
-                  wlost,trunof,runoff,tovrfl,ovrflw, &
-                  fls,rpcn,spcn,rhosni,wsnow,ilg,il1,il2,jl)
+              wlost,trunof,runoff,tovrfl,ovrflw, &
+              fls,rpcn,spcn,rhosni,wsnow,ilg,il1,il2,jl)
   call tmelt (zsnow,tsnow,qmelts,rpcn,trpcn,gzerosl,ralb, &
-                  hmfn,htcs,htc,fls,hcpsno,rhosno,wsnow, &
-                  isand,igl,ilg,il1,il2,jl)
+              hmfn,htcs,htc,fls,hcpsno,rhosno,wsnow, &
+              isand,igl,ilg,il1,il2,jl)
   call sninfl(rpcn,trpcn,zsnow,tsnow,rhosno,hcpsno,wsnow, &
-                  htcs,hmfn,pcpl,rofn,fls,ilg,il1,il2,jl)
+              htcs,hmfn,pcpl,rofn,fls,ilg,il1,il2,jl)
   call snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
-                   fls,spcn,ralb,wsnow,rhomax,isand, &
-                   ilg,igl,il1,il2,jl)
+               fls,spcn,ralb,wsnow,rhomax,isand, &
+               ilg,igl,il1,il2,jl)
   call snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
-                  fscall,spcn,tspcn,rhosni,wsnow,ilg,il1,il2,jl)
+              fscall,spcn,tspcn,rhosni,wsnow,ilg,il1,il2,jl)
   do i = il1,il2
     if (zsnow(i) > 0.0) then
       tsnow(i) = tsnow(i) + tfrez
@@ -700,7 +750,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       sl(i) = sl(i) + sno(i)/(rhosno(i) * delt)
       rl(i) = rl(i) + wsnow(i)/(rhow * delt)
       htcs(i) = htcs(i) - tsnow(i) * (sphice * sno(i) + sphw * wsnow(i))/ &
-                        delt
+                delt
       tsnow(i) = 0.0
       rhosno(i) = 0.0
       sno(i) = 0.0
@@ -763,7 +813,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       eta = (rhow - rhoice)/rhosno(i)
       ! final snow cover mass equals new ice holding capacity
       sno(i) = rhosno(i) * eta * (ice0 + alpha * zsnow0)/ &
-                      (1.0 + alpha * eta)
+               (1.0 + alpha * eta)
       lkiceh(i) = sno(i)/(rhosno(i) * eta)
       ! mass of liquid water that freezes in slush layer
       massl = rhow * pore * bblfac * (sno0 - sno(i))/rhosno(i)
@@ -774,7 +824,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       ! lake water is assumed to be at tfrez already (ie comes from layer that
       ! contains icebot, which is at tfrez)
       hwarm = hcpsno(i) * (tfrez - tsnow(i)) * (sno0 - sno(i))/ &
-                     rhosno(i)
+              rhosno(i)
       hfrez = clhmlt * massl
       hflx = hfrez - hwarm
       ! latent heat goes goes into snowpack unless snow too thin
@@ -820,7 +870,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !     * lake drag coefficients
   !
   call drcoefl (cdml,cdhl,dragl,va,t0,ta,qa,pres,zrefm,zrefh,fice, &
-                    fls,ilg,il1,il2)
+                fls,ilg,il1,il2)
   !-----------------------------------------------------------------------
   !     * total solar radiation, and water friction velocity
   !
@@ -844,19 +894,19 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   ! --- * compute water extinction coefficients
   !
   call lktrans (cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,blak,il1,il2,ilg, &
-                    cq1bi,cq2bi,cq3bi)
+                cq1bi,cq2bi,cq3bi)
   !
   !-----------------------------------------------------------------------
   ! --- * compute surface energy balance for current timestep and step
   ! --- * forward skin temp t0.  compute ice cover in skin layer.
   !
   call tsolvl(tlak,t0,lkiceh,q0,f0,qsurfl, &
-                  fsgl,flgl,hfsl,hevl,qfl,alvsl,alirl, &
-                  qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdhl, &
-                  gzerosl,qtransl,htcl,fls,fice,albw,albi, &
-                  cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
-                  cq1bi,cq2bi,cq3bi,g0, &
-                  nlakmax,ilg,il1,il2)
+              fsgl,flgl,hfsl,hevl,qfl,alvsl,alirl, &
+              qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdhl, &
+              gzerosl,qtransl,htcl,fls,fice,albw,albi, &
+              cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
+              cq1bi,cq2bi,cq3bi,g0, &
+              nlakmax,ilg,il1,il2)
   !
   !-----------------------------------------------------------------------
   ! --- * compute solar flux (qflx) for current timestep
@@ -874,23 +924,23 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       else
         if (icebot > z) then        ! z inside ice
           atten1 = fice(i) * (cq1bi(i) * (z + icetop)) + &
-                              (1. - fice(i)) * cq1b(i) * z
+                   (1. - fice(i)) * cq1b(i) * z
           atten2 = fice(i) * (cq2bi(i) * (z + icetop)) + &
-                              (1. - fice(i)) * cq2b(i) * z
+                   (1. - fice(i)) * cq2b(i) * z
           atten3 = fice(i) * (cq3bi(i) * (z + icetop)) + &
-                              (1. - fice(i)) * cq3b(i) * z
+                   (1. - fice(i)) * cq3b(i) * z
         else
           atten1 = fice(i) * (cq1bi(i) * lkiceh(i) + cq1b(i) * (z - icebot)) &
-                           + (1. - fice(i)) * cq1b(i) * z
+                   + (1. - fice(i)) * cq1b(i) * z
           atten2 = fice(i) * (cq2bi(i) * lkiceh(i) + cq2b(i) * (z - icebot)) &
-                           + (1. - fice(i)) * cq2b(i) * z
+                   + (1. - fice(i)) * cq2b(i) * z
           atten3 = fice(i) * (cq3bi(i) * lkiceh(i) + cq3b(i) * (z - icebot)) &
-                           + (1. - fice(i)) * cq3b(i) * z
+                   + (1. - fice(i)) * cq3b(i) * z
         end if
       end if
       qflx(i,j) = fsgl(i) * (cq1a(i) * exp( - atten1) + &
-                          cq2a(i) * exp( - atten2) + &
-                          cq3a(i) * exp( - atten3) )
+                  cq2a(i) * exp( - atten2) + &
+                  cq3a(i) * exp( - atten3) )
     end do ! loop 180
   end do ! loop 200
   !
@@ -902,7 +952,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   do i = il1,il2
     icebot = rhoiw * lkiceh(i)
     icetop = lkiceh(i) - icebot
-    do, j = 1,nlak(i) - 1
+    do j = 1,nlak(i) - 1
       ztop = delskin + delzlk * (j - 1)
       zbot = delskin + delzlk * j
       if (icebot >= zbot) then
@@ -919,7 +969,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     ! ---* assumes lake does not freeze to bottom
     ! ---* (adiabatic bc recovered when tcsed=0)
     tsedt = ( (tcsed * tsed(i)/dsed) + (tcw * tlak(i,nlev)/delzlk) )/ &
-                ( (tcsed/dsed) + (tcw/delzlk) )
+            ( (tcsed/dsed) + (tcw/delzlk) )
     fflx(i,nlev) = ( - 2.0 * tcw/delzlk) * (tsedt - tlak(i,nlev))
     fflx(i,nlev) = 0.0    ! adiabatic lower b.c.
   end do ! loop 300
@@ -937,7 +987,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     icetop0 = lkiceh0(i) - icebot
     !
     ! --column  --- temp before melt/freeze
-    do, j = 1,nlak(i)
+    do j = 1,nlak(i)
       tlak0(j) = tlak(i,j)
       ztop = delskin + delzlk * (j - 1)
       zbot = delskin + delzlk * j
@@ -960,11 +1010,11 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     nlev = nlak(i)
     fflxsed = ( - 2.0 * tcsed/dsed) * (tsedb - tsed(i))
     tsed(i) = tsed(i) + (delt/(dsed * hcpsed)) * &
-                  (fflx(i,nlev) - fflxsed + qsed * qflx(i,nlev))
+              (fflx(i,nlev) - fflxsed + qsed * qflx(i,nlev))
     !
     !   ice growth or decay
     !
-    do, j = 1,nlak(i)
+    do j = 1,nlak(i)
       ztop = delskin + delzlk * (j - 1)
       zbot = delskin + delzlk * j
       if (j == 1) then
@@ -1028,10 +1078,10 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
   !    * for next timestep
   !
   call mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
-                  hdpth,tke,delu,fqu,bflx,diss,expw,fsgl, &
-                  fshear,fentra,hlak,llak,gred,tran, &
-                  cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
-                  flgl,hfsl,hevl,lkiceh)
+              hdpth,tke,delu,fqu,bflx,diss,expw,fsgl, &
+              fshear,fentra,hlak,llak,gred,tran, &
+              cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
+              flgl,hfsl,hevl,lkiceh)
   !
   !-----------------------------------------------------------------------
   ! ---* mix temp over mixed layer (now mass weighted)
@@ -1048,7 +1098,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       jmix = nlak(i)
       zmix = zbot
     else
-      do, j = 2,nlak(i)
+      do j = 2,nlak(i)
         z = delskin + delzlk * j
         if (hdpth(i) < z) exit
       end do ! loop 510
@@ -1068,7 +1118,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       tbar = 0.0
       mass = 0.0
     end if
-    do, j = 1,jmix
+    do j = 1,jmix
       ztop = delskin + (j - 1) * delzlk
       zbot = ztop + delzlk
       if (icebot <= ztop) then
@@ -1094,18 +1144,18 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       call eqnst(xxx,rho1,tc1,0.05)
       call eqnst(xxx,rho2,tc2,0.5)
       t0(i) = (rho1 * delskin * t0(i) + rho2 * delzlk * tlak(i,1))/ &
-                  (rho1 * delskin + rho2 * delzlk)
+              (rho1 * delskin + rho2 * delzlk)
       tlak(i,1) = t0(i)
     else if ( (lkiceh(i) <= 0.0) .and. (jmix >= 2) ) then
       t0(i) = tmix
-      do, j = 1,jmix
+      do j = 1,jmix
         tlak(i,j) = tmix
       end do ! loop 525
       !
       !--- mixing under ice
     else if ((jmix >= 2) .and. ((zmix - icebot) >= delzlk) ) then
       !          print*, "MIXING UNDER ICE"
-      do, j = 1,jmix
+      do j = 1,jmix
         ztop = delskin + (j - 1) * delzlk
         if (icebot <= ztop) then
           tlak(i,j) = tmix
@@ -1141,7 +1191,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
 
       htop = hdpth(i) - (delthrm/2.)
       hbot = hdpth(i) + (delthrm/2.)
-      do, j = 1,nlak(i)
+      do j = 1,nlak(i)
         z = delzlk * j
         if (htop < z) exit
       end do ! loop 540
@@ -1150,7 +1200,7 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
       ztop = delzlk * jtop
       ttop = tlak(i,jtop)
 
-      do, j = 1,nlak(i)
+      do j = 1,nlak(i)
         z = delzlk * j
         if (hbot < z) exit
       end do ! loop 550
@@ -1263,16 +1313,16 @@ subroutine classl (hlak, llak, blak, nlak, tlak, &
     !
   else if (islfd == 1) then
     call sldiag(su,sv,st,sq, &
-                      cdm,cdh,uwind,vwind,ta,qa, &
-                      tsurf,qsurf,zom,zoh,ftot,zrefm, &
-                      zdiagm,zdiagh,ilg,il1,il2,jl)
+                cdm,cdh,uwind,vwind,ta,qa, &
+                tsurf,qsurf,zom,zoh,ftot,zrefm, &
+                zdiagm,zdiagh,ilg,il1,il2,jl)
     !
     call screenrh(sh,st,sq,pres,ftot,ilg,il1,il2)
     !
   else if (islfd == 2) then
     call diasurfz(su,sv,st,sq,ilg,uwind,vwind,tsurf,qsurf, &
-                        zom,zoh,ilmo,zrefm,hbl,ue,ftemp,fvap, &
-                        zdiagm,zdiagh,radj,ftot,il1,il2,jl)
+                  zom,zoh,ilmo,zrefm,hbl,ue,ftemp,fvap, &
+                  zdiagm,zdiagh,radj,ftot,il1,il2,jl)
   end if
   !
   do i = il1,il2

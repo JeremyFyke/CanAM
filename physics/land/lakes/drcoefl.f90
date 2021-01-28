@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
-                          fice,fls,ilg,il1,il2)
+                    fice,fls,ilg,il1,il2)
   !=======================================================================
   !     * dec 15/16 - m.lazare/   - nstep removed.
   !     *             d.verseghy. - bugfix in accounting for effect
@@ -132,8 +132,8 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
     do while (abs(resid) > tol)
       cold = cdmnw
       cdmnw = vkc * vkc/ &
-                  (log(zrefm(i) * g/(charn * cold * vsq)) * log(zrefm(i) * g/ &
-                  (charn * cold * vsq)))
+              (log(zrefm(i) * g/(charn * cold * vsq)) * log(zrefm(i) * g/ &
+              (charn * cold * vsq)))
       resid = cdmnw - cold
     end do
     !
@@ -186,7 +186,7 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
       tvirt = ta(i) * (1.0 + 0.61 * qa(i))
       molold = mol
       mol = - va(i) * va(i) * va(i) * cdm(i) * sqrt(cdm(i)) * tvirt/ &
-              (vkc * g * (shf + 0.61 * lhf * ta(i)) )
+            (vkc * g * (shf + 0.61 * lhf * ta(i)) )
       z_l = zrefm(i)/mol
       resid = mol - molold
 
@@ -199,7 +199,7 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
       if (z_l < 0.0) then
         x = (1.0 - (16.0 * z_l)) ** 0.25
         psim = 2.0 * log((1.0 + x)/2.0) + log((1.0 + x * x)/2.0) &
-                  - 2.0 * atan(x) + pi/2.0
+               - 2.0 * atan(x) + pi/2.0
         psih = 2.0 * log((1.0 + x * x)/2.0)
         !
         !- stable case
@@ -219,12 +219,12 @@ subroutine drcoefl (cdm,cdh,cdmn,va,t0,ta,qa,pres,zrefm,zrefh, &
       ! recompute drag coefficients with stabilty corrections
       !
       denom = (1.0 + (cdmn(i)/(vkc * vkc)) * (psim * psim &
-                - (2.0 * vkc * psim/sqrt(cdmn(i)))) )
+              - (2.0 * vkc * psim/sqrt(cdmn(i)))) )
       if (denom < 1.0e-6) denom = 1.0e-6
       !        if (abs(denom)<1.0e-6) denom=sign(1.0e-6,denom)
       cdm(i) = cdmn(i)/denom
       denom = (1.0 + (cdhn/(vkc * vkc)) * (psim * psih &
-                - (vkc * psih/sqrt(cdmn(i))) - (vkc * psim * sqrt(cdmn(i))/cdhn)))
+              - (vkc * psih/sqrt(cdmn(i))) - (vkc * psim * sqrt(cdmn(i))/cdhn)))
       if (denom < 1.0e-6) denom = 1.0e-6
       !        if (abs(denom)<1.0e-6) denom=sign(1.0e-6,denom)
       cdh(i) = cdhn/denom

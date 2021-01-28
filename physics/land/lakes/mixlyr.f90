@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
-                        hdpth,tke,delu,fqu,bflx,diss,expw,qstar, &
-                        fshear,fentra,hlak,llak,gred,tran, &
-                        cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
-                        lstar,qsens,qevap,lkiceh)
+                  hdpth,tke,delu,fqu,bflx,diss,expw,qstar, &
+                  fshear,fentra,hlak,llak,gred,tran, &
+                  cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
+                  lstar,qsens,qevap,lkiceh)
   !=======================================================================
   !     * may 30/18 - m.mackay.   remove xit,-1 call due to change in tsolvl.
   !     * feb 3/12  - m.mackay.   suppress buoyancy production under ice
@@ -192,17 +192,17 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
     lterm = lstar(i) - qsens(i) - qevap(i)
     depth = hdpth_old + delskin
     qh = qstar(i) * ( cq1a(i) * exp( - cq1b(i) * depth) + &
-            cq2a(i) * exp( - cq2b(i) * depth) + &
-            cq3a(i) * exp( - cq3b(i) * depth) )
+         cq2a(i) * exp( - cq2b(i) * depth) + &
+         cq3a(i) * exp( - cq3b(i) * depth) )
     qint = (2. * qstar(i)/depth) * &
-              ( (cq1a(i)/cq1b(i)) * (exp( - cq1b(i) * depth) - 1.) &
-              + (cq2a(i)/cq2b(i)) * (exp( - cq2b(i) * depth) - 1.) &
-              + (cq3a(i)/cq3b(i)) * (exp( - cq3b(i) * depth) - 1.) )
+           ( (cq1a(i)/cq1b(i)) * (exp( - cq1b(i) * depth) - 1.) &
+           + (cq2a(i)/cq2b(i)) * (exp( - cq2b(i) * depth) - 1.) &
+           + (cq3a(i)/cq3b(i)) * (exp( - cq3b(i) * depth) - 1.) )
     qterm = qstar(i) + qh + qint
     !      IF (QTERM < 0.)   CALL XIT('MIXLYR',-1)
 
     bflx(i) = 0.5 * depth * (g * expw(i)/(sphw * rhomix(i))) * &
-                 ( - lterm - qterm)                    ! m3/s3
+              ( - lterm - qterm)                    ! m3/s3
     !----------
     ! suppress buoyancy production under ice
     !
@@ -232,7 +232,7 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
     !-- solved analytically using hdpth_old for mld
     c1 = (ce + cf)/hdpth_old
     tke2 = (1.0/( (0.5 * c1 * delt) + (1.0/sqrt(tke_old)) )) &
-              * (1.0/( (0.5 * c1 * delt) + (1.0/sqrt(tke_old)) )) - tke_old
+           * (1.0/( (0.5 * c1 * delt) + (1.0/sqrt(tke_old)) )) - tke_old
 
     tke(i) = tke_old + tke1 + tke2
     !
@@ -251,7 +251,7 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
       end if
     else
       hdpth(i) = hdpth_old + &
-                   delt * ((cf - cl) * sqrt(tke_old * tke_old * tke_old))/denom
+                 delt * ((cf - cl) * sqrt(tke_old * tke_old * tke_old))/denom
     end if
     !
     ! *** limit deepening to a maximum of dhmax in 1 timestep
@@ -291,7 +291,7 @@ subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
     ! mean mixing layer momentum (delu)
     !
     delu(i) = delu_old + delt * (  (ustar(i) * ustar(i)/hdpth_old) &
-                 - (dhdt(i) * delu_old/hdpth_old) )
+              - (dhdt(i) * delu_old/hdpth_old) )
     delu(i) = max(delu(i),0.)
     deltadu = delu(i) - delu_old
     if (deltadu > dumax) then

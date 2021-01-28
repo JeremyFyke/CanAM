@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine lktrans (cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
-                          blak,il1,il2,ilg,cq1bi,cq2bi,cq3bi)
+                    blak,il1,il2,ilg,cq1bi,cq2bi,cq3bi)
   !======================================================================
   !     * dec  7/07 - m.mackay.    computes light extinction coefficients
   !     *                         this routine kept for future dynamic

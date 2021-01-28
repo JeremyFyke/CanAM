@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine lakeprp (sno,sic,dens, &
-                          gc,snow,hlat, &
-                          delt,ilg,is,if)
+                    gc,snow,hlat, &
+                    delt,ilg,is,if)
   !.......................................................................
   !     * sep 06/16 - m.lazare.    new version for gcm19+:
   !     *                          - based on oifpst10 but much simplified

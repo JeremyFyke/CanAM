@@ -4,11 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
-                         zrsldm,zrsldh,zrslfm,zrslfh,zdslm,zdslh, &
-                         zosclm,zosclh,zomlns,zoelns,zom,zoh, &
-                         tvirta,tpota,crib,drags,cevap,ievap,isand, &
-                         fls,zsnow,tsnow,rhosno,wsnow,zrefm,zrefh, &
-                         zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,ig,jl)
+                   zrsldm,zrsldh,zrslfm,zrslfh,zdslm,zdslh, &
+                   zosclm,zosclh,zomlns,zoelns,zom,zoh, &
+                   tvirta,tpota,crib,drags,cevap,ievap,isand, &
+                   fls,zsnow,tsnow,rhosno,wsnow,zrefm,zrefh, &
+                   zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,ig,jl)
   !
   !     * may 13/15 - d.verseghy. preparation for lake snow temperature
   !     *                         calculations (based on class
@@ -160,13 +160,13 @@ subroutine tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
   do i = il1,il2
     if (zsnow(i) > 0.) then
       hcpsno(i) = hcpice * rhosno(i)/rhoice + hcpw * wsnow(i)/ &
-                          (rhow * zsnow(i))
+                  (rhow * zsnow(i))
       !             tcsnow(i)=2.576e-6*rhosno(i)*rhosno(i)+0.074
       if (rhosno(i) < 156.0) then
         tcsnow(i) = 0.234e-3 * rhosno(i) + 0.023
       else
         tcsnow(i) = 3.233e-6 * rhosno(i) * rhosno(i) - 1.01e-3 * &
-                              rhosno(i) + 0.138
+                    rhosno(i) + 0.138
       end if
     end if
   end do ! loop 200

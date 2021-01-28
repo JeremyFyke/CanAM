@@ -4,12 +4,12 @@
 !! @author Routine author name(s)
 !
 subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
-                        kstar,lstar,qsens,qevap,evap,alvs,alir, &
-                        qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdh, &
-                        gzerol,qtransl,htcl,fls,fice,albw,albi, &
-                        cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
-                        cq1bi,cq2bi,cq3bi,g0, &
-                        nlakmax,ilg,il1,il2)
+                  kstar,lstar,qsens,qevap,evap,alvs,alir, &
+                  qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdh, &
+                  gzerol,qtransl,htcl,fls,fice,albw,albi, &
+                  cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
+                  cq1bi,cq2bi,cq3bi,g0, &
+                  nlakmax,ilg,il1,il2)
   !======================================================================
   !     * may 30/18 - m.lazare/   - limit kstar to be positive definite
   !     *             m.mackay.     to avoid infrequent crashes.
@@ -234,23 +234,23 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
     else
       if (icebot > ds) then        ! z inside ice
         atten1 = fice(i) * (cq1bi(i) * (ds + icetop)) + &
-                        (1. - fice(i)) * cq1b(i) * ds
+                 (1. - fice(i)) * cq1b(i) * ds
         atten2 = fice(i) * (cq2bi(i) * (ds + icetop)) + &
-                        (1. - fice(i)) * cq2b(i) * ds
+                 (1. - fice(i)) * cq2b(i) * ds
         atten3 = fice(i) * (cq3bi(i) * (ds + icetop)) + &
-                        (1. - fice(i)) * cq3b(i) * ds
+                 (1. - fice(i)) * cq3b(i) * ds
       else
         atten1 = fice(i) * (cq1bi(i) * lkiceh(i) + cq1b(i) * (ds - icebot)) &
-                        + (1. - fice(i)) * cq1b(i) * ds
+                 + (1. - fice(i)) * cq1b(i) * ds
         atten2 = fice(i) * (cq2bi(i) * lkiceh(i) + cq2b(i) * (ds - icebot)) &
-                        + (1. - fice(i)) * cq2b(i) * ds
+                 + (1. - fice(i)) * cq2b(i) * ds
         atten3 = fice(i) * (cq3bi(i) * lkiceh(i) + cq3b(i) * (ds - icebot)) &
-                        + (1. - fice(i)) * cq3b(i) * ds
+                 + (1. - fice(i)) * cq3b(i) * ds
       end if
     end if
     klak(i) = kstar(i) * (cq1a(i) * exp( - atten1) + &
-                    cq2a(i) * exp( - atten2) + &
-                    cq3a(i) * exp( - atten3) )
+              cq2a(i) * exp( - atten2) + &
+              cq3a(i) * exp( - atten3) )
     !
     ! compute turbulent fluxes -------------------------------------------
     !     * calculation of e0sat consistent with classi
@@ -269,7 +269,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
 
     if (fice(i) > (fls(i) + 0.001)) then
       cphch = (xice(i) * (clhmlt + clhvap) + (1. - fice(i)) * clhvap)/ &
-                    (1.0 - fls(i))
+              (1.0 - fls(i))
     else
       cphch = clhvap
     end if
@@ -279,7 +279,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
     evap(i) = (1. - fls(i)) * rhoair(i) * cdh(i) * va(i) * (q0sat(i) - qa(i))
     ! mdm    qevap(i)=cphch*evap(i)
     qevap(i) = (1. - fls(i)) * rhoair(i) * cphch * cdh(i) * va(i) * &
-                   (q0sat(i) - qa(i))
+               (q0sat(i) - qa(i))
     !
     ! compute net lw and net sfc energy -------------------------------
     ! glak is thermal flux at base of skin.  thermal conductivity based
@@ -287,7 +287,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
     !
     lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i))
     g0(i) = kstar(i) - klak(i) + lstar(i) - qsens(i) - qevap(i) + htcl(i) + &
-                fls(i) * gzerol(i)
+            fls(i) * gzerol(i)
     if (icebot >= ds) then
       glak(i) = ( - 2.0 * tcice/(dz + ds)) * (tlak(i,1) - t0(i))
     else if (icebot < ds .and. lkiceh(i) > 0.0) then
@@ -307,7 +307,7 @@ subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
       t0(i) = t0(i) + (delt/(ds * hcpw)) * eskin
     else if (lkiceh(i) > 0.0 .and. icebot <= ds) then
       t0(i) = t0(i) + (delt/((lkiceh(i) * hcpice) + &
-                  (ds - icebot) * hcpw)) * eskin
+              (ds - icebot) * hcpw)) * eskin
     else
       t0(i) = t0(i) + (delt/((ds + icetop) * hcpice)) * eskin
     end if

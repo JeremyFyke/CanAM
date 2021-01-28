@@ -4,12 +4,12 @@
 !! @author Routine author name(s)
 !
 subroutine cslms (tlakrow,t0lakrow,hicelrow,hdpthrow,expwrow, &
-                        dtmprow,tkelrow,delurow,gredrow,rhomrow, &
-                        luinrow,luimrow,wsnolrot, &
-                        ikmos,jkmos,nlakmax,nmk,nl,nm,ilg, &
-                        tlakgat,t0lakgat,hicelgat,hdpthgat,expwgat, &
-                        dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
-                        luingat,luimgat,wsnolgat,nlakgat)
+                  dtmprow,tkelrow,delurow,gredrow,rhomrow, &
+                  luinrow,luimrow,wsnolrot, &
+                  ikmos,jkmos,nlakmax,nmk,nl,nm,ilg, &
+                  tlakgat,t0lakgat,hicelgat,hdpthgat,expwgat, &
+                  dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
+                  luingat,luimgat,wsnolgat,nlakgat)
   !
   !     * dec 01/16 - m.lazare. - remove {snol,rhosl,tsnol,albsl} already done
   !     *                         in "OCEANS" routine.

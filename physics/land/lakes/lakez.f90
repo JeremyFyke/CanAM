@@ -4,11 +4,11 @@
 !! @author Routine author name(s)
 !
 subroutine lakez (istep,  ctlstp, ctsstp, wtsstp, &
-                          fsgl,   flgl,   hfsl,   hevl,   hmfl,   htcl, &
-                          t0,     tlak,   lkiceh, nlak, &
-                          fsgs,   flgs,   hfss,   hevs,   hmfn,   htcs, &
-                          pcpn,   qfn,    rofn,   sno,    tsnow,  wsnow, &
-                          il1,    il2,    ilg,    n,      nlakmax)
+                  fsgl,   flgl,   hfsl,   hevl,   hmfl,   htcl, &
+                  t0,     tlak,   lkiceh, nlak, &
+                  fsgs,   flgs,   hfss,   hevs,   hmfn,   htcs, &
+                  pcpn,   qfn,    rofn,   sno,    tsnow,  wsnow, &
+                  il1,    il2,    ilg,    n,      nlakmax)
   !
   !     * jan 21/17 - d.verseghy. finalized for cslm2. for now, comment
   !     *                         out lake energy balance check; closure
@@ -165,7 +165,7 @@ subroutine lakez (istep,  ctlstp, ctsstp, wtsstp, &
         ctlstp(i) = ctlstp(i) - hcap * tlak(i,j) * delzlk
       end do ! loop 50
       ctsstp(i) = - tsnow(i) * (hcpice * sno(i)/rhoice + &
-                      hcpw * wsnow(i)/rhow)
+                  hcpw * wsnow(i)/rhow)
       wtsstp(i) = - sno(i) - wsnow(i)
     end do ! loop 100
     !
@@ -199,7 +199,7 @@ subroutine lakez (istep,  ctlstp, ctsstp, wtsstp, &
       end do ! loop 200
       ctlstp(i) = ctlstp(i)/delt
       ctsstp(i) = ctsstp(i) + tsnow(i) * (hcpice * sno(i)/rhoice + &
-                      hcpw * wsnow(i)/rhow)
+                  hcpw * wsnow(i)/rhow)
       ctsstp(i) = ctsstp(i)/delt
       wtsstp(i) = wtsstp(i) + sno(i) + wsnow(i)
     end do ! loop 300

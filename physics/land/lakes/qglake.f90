@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine qglake(qg, & ! output
-                        gt,ps, & ! input
-                        delt,ilg,is,if)
+                  gt,ps, & ! input
+                  delt,ilg,is,if)
   !
   !     * nov 24/16 - m.lazare. new version for gcm19+:
   !     *                       based on oifprp10, but only calculates qg.

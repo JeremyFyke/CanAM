@@ -4,15 +4,15 @@
 !! @author Routine author name(s)
 !
 subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
-                        lshpgat, lzsngat, lzicgat, ldmxgat, gtgat, &
-                        snogat,  angat,   salbgat, csalgat, zngat, &
-                        tislgat, smltgat, rofngat, rofgat,  luimgat, &
-                        pcsngat, &
-                        hlakgat, pregat,  qfsgat,  gcgat,   rhsigat, &
-                        snowgat, fsvgat,  fsigat,  fdlgat,  radjgat, &
-                        hfsgat,  hflgat,  vmodgat, cdmgat,  rhoagat, &
-                        rhongat, rpregat, spcpgat, &
-                        delt, rhow, tw, deni, nbs, ilg, nmk)
+                  lshpgat, lzsngat, lzicgat, ldmxgat, gtgat, &
+                  snogat,  angat,   salbgat, csalgat, zngat, &
+                  tislgat, smltgat, rofngat, rofgat,  luimgat, &
+                  pcsngat, &
+                  hlakgat, pregat,  qfsgat,  gcgat,   rhsigat, &
+                  snowgat, fsvgat,  fsigat,  fdlgat,  radjgat, &
+                  hfsgat,  hflgat,  vmodgat, cdmgat,  rhoagat, &
+                  rhongat, rpregat, spcpgat, &
+                  delt, rhow, tw, deni, nbs, ilg, nmk)
   !
   !     * driver for flake.         dec 07, 2016 - m.lazare.
   !
@@ -178,22 +178,22 @@ subroutine flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
     t_sfc_p        = gtgat(k)
     !
     call flake_interface (dmsnowdt, i_atm_in, &
-                                non_solar_heat, ustar, &
-                                depth_w, depth_bs, t_bs, &
-                                par_coriolis, del_time, &
-                                t_snow_in,  t_ice_in, &
-                                t_mnw_in,  t_wml_in, &
-                                t_bot_in,  t_b1_in, &
-                                c_t_in,  h_snow_in, &
-                                h_ice_in,  h_ml_in, &
-                                h_b1_in, t_sfc_p, &
-                                albedo_water, albedo_ice, albedo_snow, &
-                                t_snow_out, t_ice_out, &
-                                t_mnw_out, t_wml_out, &
-                                t_bot_out, t_b1_out, &
-                                c_t_out, h_snow_out, &
-                                h_ice_out, h_ml_out, &
-                                h_b1_out, t_sfc_n)
+                          non_solar_heat, ustar, &
+                          depth_w, depth_bs, t_bs, &
+                          par_coriolis, del_time, &
+                          t_snow_in,  t_ice_in, &
+                          t_mnw_in,  t_wml_in, &
+                          t_bot_in,  t_b1_in, &
+                          c_t_in,  h_snow_in, &
+                          h_ice_in,  h_ml_in, &
+                          h_b1_in, t_sfc_p, &
+                          albedo_water, albedo_ice, albedo_snow, &
+                          t_snow_out, t_ice_out, &
+                          t_mnw_out, t_wml_out, &
+                          t_bot_out, t_b1_out, &
+                          c_t_out, h_snow_out, &
+                          h_ice_out, h_ml_out, &
+                          h_b1_out, t_sfc_n)
     !
     !         * calculate effective albedo for diagnostic puproses.
     !         * the code is copied directly from the flake routines.

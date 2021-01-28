@@ -4,10 +4,10 @@
 !! @author Routine author name(s)
 !
 subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
-                         htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
-                         gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtrans, &
-                         rpcp,trpcp,spcp,tspcp,tzeros,rhosni, &
-                         fls,delskin,ilg,il1,il2,jl)
+                   htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
+                   gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtrans, &
+                   rpcp,trpcp,spcp,tspcp,tzeros,rhosni, &
+                   fls,delskin,ilg,il1,il2,jl)
   !
   !     * jan 30/18 - m.lazare.   last element in call, "N", removed
   !     *                         because not in call statement from
@@ -84,8 +84,8 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   !
   !     * temporary variables.
   !
-  real :: radd  (ilg)
-  real :: sadd  (ilg)
+  real, dimension(ilg) :: radd
+  real, dimension(ilg) :: sadd
   !
   real :: hadd
   real :: hconv
@@ -130,7 +130,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
   do i = il1,il2
     if (fls(i) > 0.) then
       tsnbot(i) = (zsnow(i) * tsnow(i) + delskin * t0(i))/ &
-                          (zsnow(i) + delskin)
+                  (zsnow(i) + delskin)
       gzero(i) = - 2.0 * tcsnow(i) * (tsnbot(i) - tsnow(i))/zsnow(i)
       !     1                 +tcice*(t0(i)-tsnbot(i))/delskin)
       if (qmelts(i) < 0.) then
@@ -138,7 +138,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
         qmelts(i) = 0.
       end if
       tsnow(i) = tsnow(i) + (gsnow(i) - gzero(i)) * delt/ &
-                         (hcpsno(i) * zsnow(i)) - tfrez
+                 (hcpsno(i) * zsnow(i)) - tfrez
       if (tsnow(i) > 0.) then
         qmelts(i) = qmelts(i) + tsnow(i) * hcpsno(i) * zsnow(i)/delt
         gsnow(i) = gsnow(i) - tsnow(i) * hcpsno(i) * zsnow(i)/delt
@@ -153,7 +153,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
     if (fls(i) > 0. .and. tsnow(i) < 0. .and. wsnow(i) > 0.) &
         then
       htcs(i) = htcs(i) - fls(i) * hcpsno(i) * (tsnow(i) + tfrez) * zsnow(i)/ &
-                       delt
+                delt
       hadd = - tsnow(i) * hcpsno(i) * zsnow(i)
       hconv = clhmlt * wsnow(i)
       if (hadd <= hconv) then
@@ -163,7 +163,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
         tsnow(i) = 0.0
         rhosno(i) = rhosno(i) + wfrez/zsnow(i)
         hcpsno(i) = hcpice * rhosno(i)/rhoice + hcpw * wsnow(i)/ &
-                             (rhow * zsnow(i))
+                    (rhow * zsnow(i))
       else
         hadd = hadd - hconv
         wfrez = wsnow(i)
@@ -175,7 +175,7 @@ subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
       hmfn(i) = hmfn(i) - fls(i) * clhmlt * wfrez/delt
       htcs(i) = htcs(i) - fls(i) * clhmlt * wfrez/delt
       htcs(i) = htcs(i) + fls(i) * hcpsno(i) * (tsnow(i) + tfrez) * zsnow(i)/ &
-                       delt
+                delt
     end if
   end do ! loop 200
   !

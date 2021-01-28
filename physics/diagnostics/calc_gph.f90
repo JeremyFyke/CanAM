@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine calc_gph(gp,throw,shtj,pressg,phis,rgas,ilg,ilev, &
-                          lev,il1,il2,ilevp1)
+                    lev,il1,il2,ilevp1)
   !
   !     * jason cole - april 10, 2019  updated to work on xc40, remove ibm
   !     *                              intrinsics and use generic routines.
@@ -73,7 +73,7 @@ subroutine calc_gph(gp,throw,shtj,pressg,phis,rgas,ilg,ilev, &
 
   do l = ilevm,1, - 1
     gp(il1:il2,l) = gp(il1:il2,l + 1) &
-                        + rgas * throw(il1:il2,l + 2) * term2(1:ilt,l)
+                    + rgas * throw(il1:il2,l + 2) * term2(1:ilt,l)
   end do
 
   ! add surface geopotential

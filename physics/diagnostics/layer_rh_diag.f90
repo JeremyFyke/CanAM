@@ -105,8 +105,8 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
         !       * raschke and weyres, beitr. phys. atmosph., 1991.)
         !
         fracw = merge( 1., &
-                       0.0059 + 0.9941 * exp( - 0.003102 * (t1s - t(il,l)) ** 2), &
-                       t(il,l) >= t1s)
+                0.0059 + 0.9941 * exp( - 0.003102 * (t1s - t(il,l)) ** 2), &
+                t(il,l) >= t1s)
         !
         etmp = esteff(t(il,l),fracw)
         estref = 0.01 * pressg(il) * (1. - epslim)/(1. - epslim * eps2)
@@ -118,7 +118,7 @@ subroutine layer_rh_diag(rh,t,q,pressg,fmask,ilg,lay,il1,il2)
         !
         qsw = eps1 * esat/(0.01 * pressg(il) - eps2 * esat)
         rh(il,l) = min(max((q(il,l) * (1. + qsw * facte)) &
-                          /(qsw * (1. + q(il,l) * facte)),0.),1.)
+                   /(qsw * (1. + q(il,l) * facte)),0.),1.)
       end if
     end do ! il
   end do ! l

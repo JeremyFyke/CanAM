@@ -54,14 +54,14 @@ subroutine init_snow_rt_lut()
   ! nswe ... number of snow water equivalents
   ! nbnd ... number of solar radiation bands
 
-  integer, parameter :: nsmu = 10, &
-                            nsfa = 11, &
-                            nbc  = 20, &
-                            nsgs = 10, &
-                            nswe = 11, &
-                            nbnd = 4, &
-                            irec = nsmu * nsfa * nbc * nsgs * nswe, &
-                            lrec = irec * 2
+  integer, parameter :: nsmu = 10
+  integer, parameter :: nsfa = 11
+  integer, parameter :: nbc  = 20
+  integer, parameter :: nsgs = 10
+  integer, parameter :: nswe = 11
+  integer, parameter :: nbnd = 4
+  integer, parameter :: irec = nsmu * nsfa * nbc * nsgs * nswe, &
+                        lrec = irec * 2
 
   real, dimension(irec) :: datat
 
@@ -73,7 +73,7 @@ subroutine init_snow_rt_lut()
   integer :: intsize
   common /machtyp/ machine, intsize
 
-  integer * 4 mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
 
   integer :: snow_alb_lut_init
@@ -112,7 +112,7 @@ subroutine init_snow_rt_lut()
   do i = 1,nbnd
     write(cnam,1001) "ADF",i
     call getfld2(iu,datat, &
-                      nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
+                 nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
     if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 2)
     ipnt = 1
     do isalb = 1, nsfa
@@ -132,7 +132,7 @@ subroutine init_snow_rt_lut()
   do i = 1,nbnd
     write(cnam,1001) "ADR",i
     call getfld2(iu,datat, &
-                      nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
+                 nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
     if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 3)
     ipnt = 1
     do isalb = 1, nsfa
@@ -153,7 +153,7 @@ subroutine init_snow_rt_lut()
   do i = 1,nbnd
     write(cnam,1001) "TDF",i
     call getfld2(iu,datat, &
-                      nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
+                 nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
     if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 4)
     ipnt = 1
     do isalb = 1, nsfa
@@ -173,7 +173,7 @@ subroutine init_snow_rt_lut()
   do i = 1,nbnd
     write(cnam,1001) "TDR",i
     call getfld2(iu,datat, &
-                      nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
+                 nc4to8("GRID"),ivar,nc4to8(cnam),1,isbuf,lrec,ok)
     if (.not.ok) call xit('INIT_SNOW_RT_LUT', - 5)
     ipnt = 1
     do isalb = 1, nsfa

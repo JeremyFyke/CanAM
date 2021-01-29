@@ -49,7 +49,7 @@ subroutine init_surface_albedo2(ksalb_in)
   common /icom/ ibuf(8), idat(1)
   integer :: machine
   integer :: intsize
-  integer * 4 :: mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
   common /machtyp/ machine,intsize
   !--- table dimensions
@@ -98,7 +98,7 @@ subroutine init_surface_albedo2(ksalb_in)
     lrec = nb * nc * nw * ns * machine
     do i = 1,nt
       call getfld2(iu,albedo_table(1,1,1,1,i), &
-                         nc4to8("GRID"),i,nc4to8(" ALB"),1,ibuf,lrec,ok)
+                   nc4to8("GRID"),i,nc4to8(" ALB"),1,ibuf,lrec,ok)
       if (.not.ok) call xit('INIT_SURFACE_ALBEDO2', - 2)
     end do
     close(iu)

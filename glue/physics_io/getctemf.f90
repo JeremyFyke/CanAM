@@ -1,7 +1,7 @@
 subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
-                           month,iday, &
-                           lndcvryr1,lndcvryr2, &
-                           lctem,icc,ntld,nlon,nlat,ijpak,gg)
+                     month,iday, &
+                     lndcvryr1,lndcvryr2, &
+                     lctem,icc,ntld,nlon,nlat,ijpak,gg)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_interpol_land_cover.dk
   !     *                          to obtain next mid-month ctem vegetation fraction fields.
@@ -12,13 +12,13 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   !
   !     * i/o fields:
   !
-  real :: newfrac(ijpak,ntld,icc)
-  real :: prefrac(ijpak,ntld,icc)
-  real :: c_clim_time(3,2)
+  real, dimension(ijpak,ntld,icc) :: newfrac
+  real, dimension(ijpak,ntld,icc) :: prefrac
+  real, dimension(3,2) :: c_clim_time
   !
   integer, dimension(icc) :: lctem
 
-  integer * 4 mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
   !
   !     * work array.
@@ -43,8 +43,8 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   !
   integer :: nc4to8
   !
-  integer :: start_days_of_months(12)
-  integer :: mid_month_days(12)
+  integer, dimension(12) :: start_days_of_months
+  integer, dimension(12) :: mid_month_days
   integer :: monthp1
   integer :: tmestmp2
   !
@@ -57,7 +57,7 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   !     * previously extracted.
   !
   lndcvryr1 = lndcvryr2 * 10000 + month * 100 + iday - &
-                  start_days_of_months(month) + 1 ! for use in writecs
+              start_days_of_months(month) + 1 ! for use in writecs
   !
   !     * at this time i do not have land cover beyond 2100 so the time stamp
   !     * used in saving land cover in the cm file in writecs subroutine cannot
@@ -95,7 +95,7 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   do k = 1, icc
     do m = 1, ntld
       call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                      tmestmp2,lctem(k),gg)
+                   tmestmp2,lctem(k),gg)
     end do
   end do
   !

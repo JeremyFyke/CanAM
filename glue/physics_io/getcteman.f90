@@ -1,5 +1,5 @@
 subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
-                           month,nlon,nlat,ijpak,gg)
+                     month,nlon,nlat,ijpak,gg)
   !
   !     * feb 26/2018 - v.arora remove reading of wetf (prescribed
   !                             wetland fraction and set it to zero)
@@ -17,8 +17,8 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   !
   !     * fields read:
   !
-  real :: wetfpak(ijpak)
-  real :: wetspak(ijpak)
+  real, dimension(ijpak) :: wetfpak
+  real, dimension(ijpak) :: wetspak
   real, dimension(ijpak) :: lghtpak
   !
   real :: gg( * )
@@ -29,7 +29,7 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   integer :: nuan
   integer :: month
   !
-  integer * 4 mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
   !
   !     * local data.
@@ -40,7 +40,7 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   integer :: ibuf
   integer :: idat
   integer :: maxx
-  logical ok
+  logical :: ok
 
   common /icom/ ibuf(8),idat(1)
   common /machtyp/ machine, intsize

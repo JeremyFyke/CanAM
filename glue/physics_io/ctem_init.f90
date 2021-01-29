@@ -1,7 +1,7 @@
 subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
-                           month,iyear,iday, &
-                           lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
-                           lctem,icc,ntld,nlon,nlat,ijpak,gg)
+                     month,iyear,iday, &
+                     lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
+                     lctem,icc,ntld,nlon,nlat,ijpak,gg)
   !
   !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_init.dk
   !     *                          to get ctem land fractions for present and
@@ -16,22 +16,22 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !
   !     * output fields:
   !
-  real :: newfrac(ijpak,ntld,icc)
-  real :: prefrac(ijpak,ntld,icc)
-  real :: c_clim_time(3,2)
+  real, dimension(ijpak,ntld,icc) :: newfrac
+  real, dimension(ijpak,ntld,icc) :: prefrac
+  real, dimension(3,2) :: c_clim_time
   !
   !     * rest.
   !
   integer, dimension(icc) :: lctem
 
-  integer * 4 mynode
+  integer*4 :: mynode
   common /mpinfo/ mynode
   !
   !     * i/o work array.
   !
   real :: gg( * )
   !
-  integer :: mid_month_days(12)
+  integer, dimension(12) :: mid_month_days
   !
   integer :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
   integer :: iday ! compressed time day     (1, 2, 3...   364, 365)
@@ -132,7 +132,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   do k = 1, icc
     do m = 1, ntld
       call getggbx(prefrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                     tmestmp1,lctem(k),gg)
+                   tmestmp1,lctem(k),gg)
     end do
   end do
   !
@@ -140,7 +140,7 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
     do k = 1, icc
       do m = 1, ntld
         call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
-                       tmestmp2,lctem(k),gg)
+                     tmestmp2,lctem(k),gg)
       end do
     end do
   else

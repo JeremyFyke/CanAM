@@ -35,7 +35,7 @@ subroutine init_surface_albedo2(ksalb_in)
   integer :: nc4to8
 
   integer :: iu
-  integer :: ksalb_in !< !==================================================================
+  integer, intent(in) :: ksalb_in !< !==================================================================
   ! physical (adjustable) parameters
   !
   ! define and document here any adjustable parameters.

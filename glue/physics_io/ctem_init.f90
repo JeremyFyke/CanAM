@@ -12,46 +12,46 @@ subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
   !
   implicit none
   !
-  integer :: nlu ! i/o unit number for file that contains land cover + may be other variables
+  integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
   !
   !     * output fields:
   !
-  real, dimension(ijpak,ntld,icc) :: newfrac
-  real, dimension(ijpak,ntld,icc) :: prefrac
-  real, dimension(3,2) :: c_clim_time
+  real, intent(inout), dimension(ijpak,ntld,icc) :: newfrac
+  real, intent(in), dimension(ijpak,ntld,icc) :: prefrac
+  real, intent(inout), dimension(3,2) :: c_clim_time
   !
   !     * rest.
   !
-  integer, dimension(icc) :: lctem
+  integer, intent(in), dimension(icc) :: lctem
 
   integer*4 :: mynode
   common /mpinfo/ mynode
   !
   !     * i/o work array.
   !
-  real :: gg( * )
+  real, intent(in) :: gg( * )
   !
   integer, dimension(12) :: mid_month_days
   !
-  integer :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
-  integer :: iday ! compressed time day     (1, 2, 3...   364, 365)
-  integer :: month ! extended time month     (1, 2, 3...  12)
+  integer, intent(in) :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
+  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)
+  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
   !
-  integer :: lndcvryr1
-  integer :: lndcvryr2
-  integer :: lndcvrmod
-  integer :: lndcvr_offset
+  integer, intent(in) :: lndcvryr1
+  integer, intent(inout) :: lndcvryr2
+  integer, intent(in) :: lndcvrmod
+  integer, intent(in) :: lndcvr_offset
   integer :: monthl1
   integer :: tmestmp1
   integer :: tmestmp2
   integer :: nc4to8
-  integer :: ijpak
-  integer :: ntld
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ntld
   integer :: k
   integer :: m
-  integer :: nlon
-  integer :: nlat
-  integer :: icc
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nlat
+  integer, intent(in) :: icc
   !
   data mid_month_days /15,46,74,105,135,166,196,227,258,288,319, &
  349/

@@ -17,17 +17,17 @@ subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
   !
   !     * fields read:
   !
-  real, dimension(ijpak) :: wetfpak
-  real, dimension(ijpak) :: wetspak
-  real, dimension(ijpak) :: lghtpak
+  real, intent(inout), dimension(ijpak) :: wetfpak
+  real, intent(in), dimension(ijpak) :: wetspak
+  real, intent(in), dimension(ijpak) :: lghtpak
   !
-  real :: gg( * )
+  real, intent(in) :: gg( * )
   !
-  integer :: nlon
-  integer :: nlat
-  integer :: ijpak
-  integer :: nuan
-  integer :: month
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nlat
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: nuan
+  integer, intent(in) :: month
   !
   integer*4 :: mynode
   common /mpinfo/ mynode

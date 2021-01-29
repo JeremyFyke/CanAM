@@ -8,36 +8,36 @@ subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
   !
   implicit none
 
-  integer :: nlu ! i/o unit number for file that contains land cover + may be other variables
+  integer, intent(in) :: nlu ! i/o unit number for file that contains land cover + may be other variables
   !
   !     * i/o fields:
   !
-  real, dimension(ijpak,ntld,icc) :: newfrac
-  real, dimension(ijpak,ntld,icc) :: prefrac
-  real, dimension(3,2) :: c_clim_time
+  real, intent(in), dimension(ijpak,ntld,icc) :: newfrac
+  real, intent(inout), dimension(ijpak,ntld,icc) :: prefrac
+  real, intent(inout), dimension(3,2) :: c_clim_time
   !
-  integer, dimension(icc) :: lctem
+  integer, intent(in), dimension(icc) :: lctem
 
   integer*4 :: mynode
   common /mpinfo/ mynode
   !
   !     * work array.
   !
-  real :: gg( * )
+  real, intent(in) :: gg( * )
   !
-  integer :: ijpak
-  integer :: ntld
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ntld
   integer :: k
   integer :: m
-  integer :: nlon
-  integer :: nlat
-  integer :: icc
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nlat
+  integer, intent(in) :: icc
 
-  integer :: iday ! compressed time day     (1, 2, 3...   364, 365)
-  integer :: month ! extended time month     (1, 2, 3...  12)
+  integer, intent(in) :: iday ! compressed time day     (1, 2, 3...   364, 365)
+  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
   !
-  integer :: lndcvryr1
-  integer :: lndcvryr2
+  integer, intent(inout) :: lndcvryr1
+  integer, intent(in) :: lndcvryr2
   !
   !     * local data.
   !

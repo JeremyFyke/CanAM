@@ -12,7 +12,7 @@ subroutine gwlooku3
   !     *                             accuracy, so new names
   !     *                             called {ef3,kf3,rf3,rd3}.
   !     * sep 11/2006 - f.majaess.  previous version for gcm15f:
-  !     *                           - hard-coded to real(8) :: and
+  !     *                           - hard-coded to real*8 :: and
   !     *                             calls new function names
   !     *                             now is "MODEL" instead of
   !     *                             "COMM", treated similarily.
@@ -30,46 +30,46 @@ subroutine gwlooku3
   !     * psist,gamst - starting value of each dimension
   !
   implicit none
-  real(8) :: apsi
-  real(8) :: b1
-  real(8) :: b2
-  real(8) :: ba1
-  real(8) :: c1
-  real(8) :: c2
-  real(8) :: gam
+  real*8 :: apsi
+  real*8 :: b1
+  real*8 :: b2
+  real*8 :: ba1
+  real*8 :: c1
+  real*8 :: c2
+  real*8 :: gam
   integer :: i
   integer :: j
   integer :: ngam
   integer :: npsi
-  real(8) :: psi
-  real(8) :: pi
-  real(8) :: dpsi
-  real(8) :: dgam
-  real(8) :: psist
-  real(8) :: gamst
-  real(8), dimension(100,100) :: dp
-  real(8), dimension(100,100) :: tp
-  real(8) :: d3p
-  real(8) :: d3m
-  real(8) :: t3p
-  real(8) :: t3m
-  real(8) :: bp
-  real(8) :: bm
-  real(8) :: cp
-  real(8) :: cm
-  real(8) :: bb
-  real(8) :: cc
-  real(8) :: bpi
-  real(8) :: cpi
-  real(8) :: csp
-  real(8) :: snp
-  real(8) :: fct1
-  real(8) :: fct2
-  real(8) :: gams
-  real(8) :: ef3
-  real(8) :: kf3
-  real(8) :: rf3
-  real(8) :: rd3
+  real*8 :: psi
+  real*8 :: pi
+  real*8 :: dpsi
+  real*8 :: dgam
+  real*8 :: psist
+  real*8 :: gamst
+  real*8, dimension(100,100) :: dp
+  real*8, dimension(100,100) :: tp
+  real*8 :: d3p
+  real*8 :: d3m
+  real*8 :: t3p
+  real*8 :: t3m
+  real*8 :: bp
+  real*8 :: bm
+  real*8 :: cp
+  real*8 :: cm
+  real*8 :: bb
+  real*8 :: cc
+  real*8 :: bpi
+  real*8 :: cpi
+  real*8 :: csp
+  real*8 :: snp
+  real*8 :: fct1
+  real*8 :: fct2
+  real*8 :: gams
+  real*8 :: ef3
+  real*8 :: kf3
+  real*8 :: rf3
+  real*8 :: rd3
   common /gwdtabl/pi,npsi,ngam,dpsi,dgam,psist,gamst, &
                  dp,tp
 

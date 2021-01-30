@@ -11,7 +11,7 @@ subroutine swtran_mcica (refl, tran, itile, &
                          il1, il2, ilg, lay, lev, &
                          ntile)
   !
-  !     * sept 3/2018 - j. cole  promoted more variables to real(8)
+  !     * sept 3/2018 - j. cole  promoted more variables to real*8
   !     *                        hopefully this will make code more robust.
   !
   !     * feb 10/2014 - j.li.    revised version for gcm18:
@@ -226,14 +226,14 @@ subroutine swtran_mcica (refl, tran, itile, &
   real*8 :: tauomc8(ilg,lay)
   real*8 :: tauomgc8 (ilg,lay)
 
-  real(8), parameter :: r_0_5 = 0.5_8
-  real(8), parameter :: r_one = 1.0_8
-  real(8), parameter :: r_1_5 = 1.5_8
-  real(8), parameter :: r_three = 3.0_8
-  real(8), parameter :: r_zero = 0.0_8
-  real(8), parameter :: r_mone = - 1.0_8
-  real(8), parameter :: eps_10 = 1.0d-10
-  real(8), parameter :: eps_20 = 1.0d-20
+  real*8, parameter :: r_0_5 = 0.5_8
+  real*8, parameter :: r_one = 1.0_8
+  real*8, parameter :: r_1_5 = 1.5_8
+  real*8, parameter :: r_three = 3.0_8
+  real*8, parameter :: r_zero = 0.0_8
+  real*8, parameter :: r_mone = - 1.0_8
+  real*8, parameter :: eps_10 = 1.0d-10
+  real*8, parameter :: eps_20 = 1.0d-20
 
   data lowbnd /1.e-15/
 

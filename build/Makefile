@@ -3,7 +3,7 @@ CPP_CONFIG_FILE ?= $(abspath include/.defaults/cppdef_config.h)
 CPP_SIZES_FILE  ?= $(abspath include/.defaults/cppdef_sizes.h )
 JOBS            ?= 16
 AGCM_EXE        ?= AGCM
-MKMF_TEMPLATE   ?= mkmf.ifort
+MKMF_TEMPLATE   ?= mkmf.intel.xc50
 AGCM_32BIT      ?= 1
 
 .PHONY = folders clean

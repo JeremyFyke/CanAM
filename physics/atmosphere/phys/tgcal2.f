@@ -1,101 +1,114 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TGCAL2 (TSG,TSGB, TSH, SG,SGB,SH,
-     1                    ILEV,LEV, ILG,IS,IF)
-C 
-C     * JUL 15/88 - M.LAZARE - CHANGE (NK,I) ARRAYS TO PROPER (I,NK). 
-C     * JAN 29/88 - R.LAPRISE.
-C     * SET TEMPERATURE ARRAYS FOR PHYSICS ON MOMENTUM LEVELS 
-C     * FOR HYBRID VERSION OF MODEL.
-C     * SGB ARE MOMENTUM LAYER INTERFACES,
-C     * SG  ARE MOMENTUM MID LAYER POSITIONS. 
-C     * SH  ARE THERMODYNAMICS MID LAYER POSITIONS. 
-C     * LEV = ILEV+1. 
-C     * 
-C     *     MOMENTUM            THERMODYNAMICS
-C     * MID LAYER  INTERFACE  MID LAYER   TSH(TH) 
-C     * 
-C     */////////////////////////////////////////////////////////////////
-C     *                         MOON LAYER TSH(1) 
-C     *                      ---------------------
-C     *......SG(1)..........
-C     *                      ...SH(1)......TSH(2) 
-C     *-------------- SGB(1)
-C     *                      ---------------------
-C     *......SG(2)..........
-C     *                      ...SH(2)......TSH(3) 
-C     *-------------- SGB(2)
-C     *                      ---------------------
-C     *......SG(3)..........
-C     *                      ...SH(3)......TSH(4) 
-C     *-------------- SGB(3)
-C     *                      ---------------------
-C     *......SG(4)..........
-C     *                      ...SH(4)......TSH(5) 
-C     *-------------- SGB(4)
-C     *                      ---------------------
-C     *......SG(5)..........
-C     *                      ...SH(5)......TSH(6) 
-C     * 
-C     *////////////// SGB(5)=1. ////////////////////////////////////////
-  
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine tgcal2 (tsg,tsgb, tsh, sg,sgb,sh, &
+                         ilev,lev, ilg,is,if)
+  !
+  !     * jul 15/88 - m.lazare - change (nk,i) arrays to proper (i,nk).
+  !     * jan 29/88 - r.laprise.
+  !     * set temperature arrays for physics on momentum levels
+  !     * for hybrid version of model.
+  !     * sgb are momentum layer interfaces,
+  !     * sg  are momentum mid layer positions.
+  !     * sh  are thermodynamics mid layer positions.
+  !     * lev = ilev+1.
+  !     *
+  !     *     momentum            thermodynamics
+  !     * mid layer  interface  mid layer   tsh(th)
+  !     *
+  !     */////////////////////////////////////////////////////////////////
+  !     *                         moon layer tsh(1)
+  !     *                      ---------------------
+  !     *......sg(1)..........
+  !     *                      ...sh(1)......tsh(2)
+  !     *-------------- sgb(1)
+  !     *                      ---------------------
+  !     *......sg(2)..........
+  !     *                      ...sh(2)......tsh(3)
+  !     *-------------- sgb(2)
+  !     *                      ---------------------
+  !     *......sg(3)..........
+  !     *                      ...sh(3)......tsh(4)
+  !     *-------------- sgb(3)
+  !     *                      ---------------------
+  !     *......sg(4)..........
+  !     *                      ...sh(4)......tsh(5)
+  !     *-------------- sgb(4)
+  !     *                      ---------------------
+  !     *......sg(5)..........
+  !     *                      ...sh(5)......tsh(6)
+  !     *
+  !     *////////////// sgb(5)=1. ////////////////////////////////////////
 
-      REAL   TSG(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL  TSGB(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   TSH(ILG, LEV)      !<Variable description\f$[units]\f$
-      REAL    SG(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   SGB(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    SH(ILG,ILEV)      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-C     * MOMENTUM MID LAYER TEMPERATURES.
-C 
-      DO 400 I=IS,IF
-  400 TSG(I,1)=TSH(I,2) 
-C 
-      DO 450 L=2,ILEV 
-      DO 450 I=IS,IF
-  450 TSG(I,L)   = (TSH(I,L  )*LOG(SH(I  ,L)/SG(I  ,L))
-     1             +TSH(I,L+1)*LOG(SG(I  ,L)/SH(I,L-1))) 
-     2                        /LOG(SH(I  ,L)/SH(I,L-1))
-C 
-C     * MOMENTUM LAYER INTERFACE TEMPERATURES.
-C 
-      DO 500 L=1,ILEV-1 
-      DO 500 I=IS,IF
-  500 TSGB(I,L) = (TSH(I,L+1)*LOG(SH (I,L+1)/SGB(I  ,L)) 
-     1            +TSH(I,L+2)*LOG(SGB(I  ,L)/SH (I  ,L)))
-     2                       /LOG(SH (I,L+1)/SH (I  ,L)) 
-C 
-C     * FOR COMPATIBILITY WITH FORMER STAGGERED MODEL...
-C 
-      DO 550 I=IS,IF
-  550 TSGB(I,ILEV) = TSH(I,ILEV+1)
-C 
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+  implicit none
+  integer :: i
+  integer :: if
+  integer :: ilev
+  integer :: ilg
+  integer :: is
+  integer :: l
+  integer :: lev
+  integer :: nc4to8
+
+  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sgb !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !     * momentum mid layer temperatures.
+  !
+  do i = is,if
+    tsg(i,1) = tsh(i,2)
+  end do ! loop 400
+    !
+  do l = 2,ilev
+    do i = is,if
+      tsg(i,l)   = (tsh(i,l) * log(sh(i  ,l)/sg(i  ,l)) &
+                  + tsh(i,l + 1) * log(sg(i  ,l)/sh(i,l - 1))) &
+                  /log(sh(i  ,l)/sh(i,l - 1))
+    end do
+  end do ! loop 450
+  !
+  !     * momentum layer interface temperatures.
+  !
+  do l = 1,ilev - 1
+    do i = is,if
+      tsgb(i,l) = (tsh(i,l + 1) * log(sh (i,l + 1)/sgb(i  ,l)) &
+            + tsh(i,l + 2) * log(sgb(i  ,l)/sh (i  ,l))) &
+            /log(sh (i,l + 1)/sh (i  ,l))
+    end do
+  end do ! loop 500
+  !
+  !     * for compatibility with former staggered model...
+  !
+  do  i = is,if
+    tsgb(i,ilev) = tsh(i,ilev + 1)
+    !
+  end do ! loop 550
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

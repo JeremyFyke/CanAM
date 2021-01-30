@@ -1,473 +1,535 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE MOMENT2(DUDT,DVDT,DU,ALPHA,DP,ED,EU,MC,MD,MU,
-     1                   P,QD,QU,QHAT,SD,SU,SHAT,T,U,V,Z,ZF,
-     2                   DSR,DSUBCLD,JB,JD,JT,
-     3                   MSG,DT,GRAV,CPRES,RGAS,ILEV,IL1G,IL2G,ILG,JLAT)
-C
-C     * MAY 27/2006 - M.LAZARE.    NEW VERSION FOR GCM15F:
-C     *                            - NOW USES INTERNAL WORK ARRAYS
-C     *                              INSTEAD OF PASSED WORKSPACE.    
-C     * MAY 05/03 - K.VONSALZEN    PREVIOUS VERSION MOMENT UP TO GCM15E.
-C     * JULY 17/92. - GUANG JUN ZHANG, M.LAZARE. ORIGINAL PORT.
-C
-C     * PERFORMS MOMENTUM MIXING DUE TO CUMULUS PARAMETRIZATION.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
+                         p,qd,qu,qhat,sd,su,shat,t,u,v,z,zf, &
+                         dsr,dsubcld,jb,jd,jt, &
+                         msg,dt,grav,cpres,rgas,ilev,il1g,il2g,ilg,jlat)
+  !
+  !     * may 27/2006 - m.lazare.    new version for gcm15f:
+  !     *                            - now uses internal work arrays
+  !     *                              instead of passed workspace.
+  !     * may 05/03 - k.vonsalzen    previous version moment up to gcm15e.
+  !     * july 17/92. - guang jun zhang, m.lazare. original port.
+  !
+  !     * performs momentum mixing due to cumulus parametrization.
+  !
+  implicit none
+  real :: alfa1
+  real :: alfa2
+  real :: bsj0
+  real :: bsj0chi
+  real :: bsj1
+  real :: chi
+  real :: cpres
+  real :: dpeff
+  real :: dt
+  real :: factor
+  real :: grav
+  integer :: il
+  integer :: il1g
+  integer :: il2g
+  integer :: ilev
+  integer :: ilg
+  integer :: j
+  integer :: jlat
+  integer :: msg
+  integer :: n
+  integer :: nbf
+  real :: rc
+  real :: rgas
+  real :: rmax
+  real :: rnu
+  real :: shape
+  real :: tau
+  real :: windmag
 
-      PARAMETER(NBF=10)
- 
-      REAL   DUDT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   DVDT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   DSR(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   DU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   ALPHA(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   DP(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   ED(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   EU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   MC(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   MD(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   MU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   P(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   QD(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   QU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   QHAT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   SD(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   SU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   SHAT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   T(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   U(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   V(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   Z(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL   ZF(ILG,ILEV) !<Variable description\f$[units]\f$
+  parameter(nbf = 10)
 
-C    
-      REAL   DSUBCLD(ILG) !<Variable description\f$[units]\f$
-C
-      INTEGER   JB(ILG) !<Variable description\f$[units]\f$   
-      INTEGER   JD(ILG) !<Variable description\f$[units]\f$
-      INTEGER   JT(ILG) !<Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: du !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: alpha !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ed !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: eu !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: mc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qd !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qu !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qhat !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sd !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: su !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shat !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: u !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: v !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !
+  real, dimension(ilg) :: dsubcld !< Variable description\f$[units]\f$
+  !
+  integer, dimension(ilg) :: jb !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: jd !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: jt !< Variable description\f$[units]\f$
 
-C
-C     * INTERNAL WORK FIELDS.
-C
-      REAL   AC(ILG,ILEV),    AD(ILG,ILEV),    AU(ILG,ILEV),
-     1       ACFL(ILG,ILEV),  ADFL(ILG,ILEV),  AUFL(ILG,ILEV),
-     2       B1(ILG,ILEV),    B1FL(ILG,ILEV),  BD(ILG,ILEV),
-     3       BU(ILG,ILEV),    D0(ILG,ILEV),    D0HAT(ILG,ILEV), 
-     4       DELPX(ILG,ILEV), DELPY(ILG,ILEV), DZ(ILG,ILEV),
-     5       DZF(ILG,ILEV),   EC(ILG,ILEV),    E(ILG,ILEV), 
-     6       EHAT(ILG,ILEV),  RHO(ILG,ILEV),   RHOHAT(ILG,ILEV),
-     7       UHAT(ILG,ILEV),  VHAT(ILG,ILEV),  UC(ILG,ILEV), 
-     8       VC(ILG,ILEV),    W0(ILG,ILEV),    W1(ILG,ILEV),
-     9      W0FL(ILG,ILEV),  W1FL(ILG,ILEV) 
-C
-      REAL   COSA(ILG),    SINA(ILG),    CCX(ILG),     CCY(ILG),
-     1       UMN(ILG),     VMN(ILG),     DEP(ILG)  
-C
-      REAL   FX(ILG,ILEV,NBF), HX(ILG,ILEV,NBF),  DX(ILG,ILEV,NBF),
-     1       AA(ILG,ILEV,NBF), BB(ILG,ILEV,NBF),  CC(ILG,ILEV,NBF), 
-     2       FY(ILG,ILEV,NBF), HY(ILG,ILEV,NBF),  DY(ILG,ILEV,NBF) 
-C  
-      COMMON/CONST/ALFA1(NBF),ALFA2(NBF),BSJ0(NBF),BSJ1(NBF), 
-     1             BSJ0CHI,FACTOR 
-      COMMON/TAU/TAU(NBF) 
-      COMMON/RLMT/N,RC,RMAX 
-C----------------------------------------------------------------------
-C***********************************************************************
-CCCCC INITIALIZE RELEVANT INTERFACIAL AND MIDLAYER VARIABLES     CCCCC
-C***********************************************************************
-      RC=3000.
-      CHI=3.8317/RC 
-      SHAPE=0.8 
-C
-      DO 5 J=MSG+1,ILEV 
-      DO 5 IL=IL1G,IL2G 
-        BU(IL,J)=0. 
-        ALPHA(IL,J)=0.5 
-        BD(IL,J)=0. 
-        DELPX(IL,J)=0. 
-        DELPY(IL,J)=0. 
-        EC(IL,J)=EU(IL,J)+ED(IL,J)
-        IF(T(IL,J).GT.0.)                                   THEN
-            RHO(IL,J)=100.*P(IL,J)/(RGAS*T(IL,J)) 
-        ENDIF 
-    5 CONTINUE
-C
-      DO 10 N=1,NBF 
-      DO 10 J=MSG+1,ILEV
-      DO 10 IL=IL1G,IL2G
-        FX(IL,J,N)=0. 
-        FY(IL,J,N)=0. 
-        HX(IL,J,N)=0. 
-        HY(IL,J,N)=0. 
-   10 CONTINUE
-C
-      DO 15 J=MSG+2,ILEV
-      DO 15 IL=IL1G,IL2G
-        BU(IL,J)=(   SU(IL,J)-SHAT(IL,J)+0.608*( QU(IL,J) 
-     1          *(SU(IL,J)-GRAV/CPRES*ZF(IL,J))-QHAT(IL,J)
-     2          *(SHAT(IL,J)-GRAV/CPRES*ZF(IL,J)) )  )
-     3          /( (SHAT(IL,J)-GRAV/CPRES*ZF(IL,J)) 
-     4          *(1.+.608*QHAT(IL,J)) )*GRAV
-        BD(IL,J)=(   SD(IL,J)-SHAT(IL,J)+0.608*( QD(IL,J) 
-     1          *(SD(IL,J)-GRAV/CPRES*ZF(IL,J))-QHAT(IL,J)
-     2          *(SHAT(IL,J)-GRAV/CPRES*ZF(IL,J)) )  )
-     3          /( (SHAT(IL,J)-GRAV/CPRES*ZF(IL,J)) 
-     4          *(1.+.608*QHAT(IL,J)) )*GRAV
-   15 CONTINUE
-C
-      DO 20 IL=IL1G,IL2G
-        UMN(IL)=0.
-        VMN(IL)=0.
-C       DEP(IL)=0.
-        COSA(IL)=0.
-        SINA(IL)=0.  
-        CCX(IL)=0.
-        CCY(IL)=0.
-   20 CONTINUE
-C                                                                
-      DO 25 J=1,ILEV
-      DO 25 IL=IL1G,IL2G
-        IF(J.GE.JT(IL) .AND. J.LT.JB(IL))                           THEN
-          UMN(IL)=UMN(IL)+U(IL,J)*P(IL,J)/T(IL,J)*
-     1            (ZF(IL,J)-ZF(IL,J+1))                
-          VMN(IL)=VMN(IL)+V(IL,J)*P(IL,J)/T(IL,J)*
-     1            (ZF(IL,J)-ZF(IL,J+1))                
-C         DEP(IL)=DEP(IL)+P(IL,J)/T(IL,J)*(ZF(IL,J)-ZF(IL,J+1))   
-        ENDIF                      
-   25 CONTINUE  
-C
-      DO 30 IL=IL1G,IL2G
-        WINDMAG=SQRT(UMN(IL)**2+VMN(IL)**2)
-C       IF(DEP(IL).NE.0. .AND. WINDMAG.NE.0.)                       THEN
-        IF(WINDMAG.NE.0.)                                           THEN
-          COSA(IL)=UMN(IL)/WINDMAG
-          SINA(IL)=VMN(IL)/WINDMAG
-C         CCX(IL)=0.*UMN(IL)/DEP(IL)
-C         CCY(IL)=0.*VMN(IL)/DEP(IL)
-        ENDIF
-   30 CONTINUE 
-C
-      DO 35 J=MSG+1,ILEV
-      DO 35 IL=IL1G,IL2G
-        IF(J.GT.MSG+1)                                            THEN
-         RHOHAT(IL,J)=ALPHA(IL,J)*RHO(IL,J-1)+(1.-ALPHA(IL,J))*RHO(IL,J) 
-         DZF(IL,J)=Z(IL,J-1)-Z(IL,J) 
-         UHAT(IL,J)=ALPHA(IL,J)*U(IL,J-1)+(1.-ALPHA(IL,J))*U(IL,J) 
-         VHAT(IL,J)=ALPHA(IL,J)*V(IL,J-1)+(1.-ALPHA(IL,J))*V(IL,J) 
-        ELSE
-         RHOHAT(IL,J)=RHO(IL,J)
-         DZF(IL,J)=ZF(IL,J)-Z(IL,J)
-         UHAT(IL,J)=U(IL,J)
-         VHAT(IL,J)=V(IL,J)
-        ENDIF 
-        UC(IL,J)=UHAT(IL,J) 
-        VC(IL,J)=VHAT(IL,J) 
-   35 CONTINUE
-C
-      DO 40 J=MSG+1,ILEV
-      DO 40 IL=IL1G,IL2G
-        IF(J.LT.ILEV)                                         THEN
-           DZ(IL,J)=ZF(IL,J)-ZF(IL,J+1) 
-        ELSE
-           DZ(IL,ILEV)=ZF(IL,ILEV)
-        ENDIF 
-   40 CONTINUE
-C     ******************************************************************
-C     AU, AD,AC ARE ACTUAL FRACTIONAL CLOUD AREA TIMES GRAV 
-C     ******************************************************************
-      DO 75 J=MSG+1,ILEV
-      DO 75 IL=IL1G,IL2G
-        IF(J.GE.JT(IL))                                      THEN 
-           AU(IL,J)=MU(IL,JB(IL))/RHOHAT(IL,JB(IL)) 
-        ELSE
-           AU(IL,J)=0.
-        ENDIF 
-        IF(J.GE.JD(IL))                                       THEN
-           AD(IL,J)=-MD(IL,JD(IL))/ RHOHAT(IL,JD(IL)) 
-        ELSE
-           AD(IL,J)=0.
-        ENDIF 
-        AC(IL,J)=AU(IL,J)+AD(IL,J)
-        IF(AC(IL,J).GT.0.)                                   THEN 
-           W0(IL,J)=MC(IL,J)/(RHOHAT(IL,J)*AC(IL,J))
-        ELSE
-           W0(IL,J)=0.
-        ENDIF 
-   75 CONTINUE
-C
-      DO 80 J=MSG+1,ILEV
-      DO 80 IL=IL1G,IL2G
-        IF(J.LT.ILEV)                                     THEN
-           ACFL(IL,J)=ALPHA(IL,J)*AC(IL,J)+(1.-ALPHA(IL,J))*AC(IL,J+1)
-           AUFL(IL,J)=ALPHA(IL,J)*AU(IL,J)+(1.-ALPHA(IL,J))*AU(IL,J+1)
-           ADFL(IL,J)=ALPHA(IL,J)*AD(IL,J)+(1.-ALPHA(IL,J))*AD(IL,J+1)
-           W0FL(IL,J)=ALPHA(IL,J)*W0(IL,J)+(1.-ALPHA(IL,J))*W0(IL,J+1)
-        ELSE
-           ACFL(IL,J)=ALPHA(IL,J)*AC(IL,J)
-           AUFL(IL,J)=ALPHA(IL,J)*AU(IL,J)
-           ADFL(IL,J)=ALPHA(IL,J)*AD(IL,J)
-           W0FL(IL,J)=ALPHA(IL,J)*W0(IL,J)
-        ENDIF 
-   80 CONTINUE
-C
-      DO 250 J=MSG+1,ILEV 
-      DO 250 IL=IL1G,IL2G 
-        IF(J.LT.JB(IL) .AND. J.GE.JT(IL) .AND. ACFL(IL,J).GT.0.)   THEN 
-           D0(IL,J)=( MC(IL,J+1)-MC(IL,J) ) 
-     1              /(RHO(IL,J)*DZ(IL,J)*ACFL(IL,J))
-        ELSE
-           IF(J.EQ.JB(IL) .AND. ACFL(IL,J).GT.0. )                 THEN 
-              D0(IL,J)= -MC(IL,J)/(RHO(IL,J)*DZ(IL,J)*ACFL(IL,J)) 
-           ELSE 
-              D0(IL,J)=0. 
-           ENDIF
-        ENDIF 
-        IF(J.LT.JB(IL) .AND. J.GE.JT(IL) .AND. ACFL(IL,J).GT.0. 
-     1     .AND. ADFL(IL,J).GT.0. .AND. AUFL(IL,J).GT.0.)          THEN 
-           E(IL,J)=1./CHI**2*ADFL(IL,J)/(ACFL(IL,J)*RHO(IL,J))
-     1             *( 1./(AUFL(IL,J)*DZ(IL,J))
-     2             *(MU(IL,J)-MU(IL,J+1))-1./(ADFL(IL,J)*DZ(IL,J))
-     3             *(MD(IL,J)-MD(IL,J+1)) ) 
-     4       *SHAPE/FACTOR
-        ELSE
-           E(IL,J)=0. 
-        ENDIF 
-  250 CONTINUE
-C
-      DO 275 J=MSG+1,ILEV 
-      DO 275 IL=IL1G,IL2G 
-        IF(J.GT.MSG+1)                                            THEN
-          D0HAT(IL,J)=ALPHA(IL,J)*D0(IL,J-1)+(1.-ALPHA(IL,J))*D0(IL,J)
-          EHAT(IL,J)=ALPHA(IL,J)*E(IL,J-1)+(1.-ALPHA(IL,J))*E(IL,J) 
-        ELSE
-          D0HAT(IL,J)=(1.-ALPHA(IL,J))*D0(IL,J) 
-          EHAT(IL,J)=(1.-ALPHA(IL,J))*E(IL,J) 
-        ENDIF 
-  275 CONTINUE
-C     **********************************************
-C     CALCULATE FIRST HARMONICS IN THERMODYNAMICS 
-C     **********************************************
-      DO 325 J=MSG+1,ILEV 
-      DO 325 IL=IL1G,IL2G 
-        IF( J.GE.JD(IL) .AND. J.LE.JB(IL) .AND. AU(IL,J).GT.0.
-     1      .AND. AD(IL,J).GT.0. .AND. AC(IL,J).GT.0. )             THEN
-          W1(IL,J)=SHAPE/FACTOR*(MU(IL,J)/AU(IL,J)-MD(IL,J)/AD(IL,J)) 
-     1             *AD(IL,J)/(AC(IL,J)*RHOHAT(IL,J))
-          B1(IL,J)=SHAPE/FACTOR*(BU(IL,J)-BD(IL,J))*AD(IL,J)/AC(IL,J) 
-        ELSE
-          W1(IL,J)=0. 
-          B1(IL,J)=0. 
-        ENDIF 
-  325 CONTINUE
-C
-      DO 350 J=MSG+1,ILEV 
-      DO 350 IL=IL1G,IL2G 
-        IF(J.LT.ILEV)                                            THEN 
-          W1FL(IL,J)=ALPHA(IL,J)*W1(IL,J)+(1.-ALPHA(IL,J))*W1(IL,J+1) 
-          B1FL(IL,J)=ALPHA(IL,J)*B1(IL,J)+(1.-ALPHA(IL,J))*B1(IL,J+1) 
-        ELSE
-          W1FL(IL,J)=ALPHA(IL,J)*W1(IL,J) 
-          B1FL(IL,J)=ALPHA(IL,J)*B1(IL,J) 
-        ENDIF 
-  350 CONTINUE
-C
-      DO 500 N=1,NBF
-      DO 500 J=MSG+1,ILEV 
-      DO 500 IL=IL1G,IL2G 
-        IF(J.LT.JB(IL) .AND. J.GE.JT(IL) .AND. MC(IL,J).GT.0. 
-     1     .AND. MC(IL,J+1).GT.0.)                                  THEN
-           FX(IL,J,N)=2.*RHO(IL,J)/BSJ0(N)**2
-     1         *( D0(IL,J)*E(IL,J)*CHI**2*COSA(IL)*ALFA1(N) 
-     2         +2.*W0FL(IL,J)*RC/RMAX**2*BSJ1(N)
-     3         *( (EHAT(IL,J)-EHAT(IL,J+1))/DZ(IL,J)*CHI*COSA(IL) 
-     4         *BSJ0CHI+(U (IL,J)-U (IL,J+1))/DZ(IL,J) )
-     5         -(D0HAT(IL,J)-D0HAT(IL,J+1))/DZ(IL,J)*W1FL(IL,J)*COSA(IL)
-     6         *(ALFA2(N)-ALFA1(N))    -2.*( (W0(IL,J)-W0(IL,J+1))
-     7         *(W1(IL,J)-W1(IL,J+1))/DZ(IL,J)**2 
-     8         -W0FL(IL,J)*W1FL(IL,J) 
-     9         *( LOG(RHO(IL,J-1))/(DZ(IL,J)*DZF(IL,J))
-     A         -(1./DZF(IL,J)+1./DZF(IL,J+1))/DZ(IL,J)
-     B         *LOG(RHO(IL,J)) 
-     C         +LOG(RHO(IL,J+1))/(DZ(IL,J)*DZF(IL,J+1)) ) )
-     D         *COSA(IL)*ALFA1(N) 
-     E         +(RHOHAT(IL,J)*B1(IL,J)-RHOHAT(IL,J+1)*B1(IL,J+1)) 
-     F         /(DZ(IL,J)*RHO(IL,J))*COSA(IL)*ALFA1(N) )
-           FY(IL,J,N)=2.*RHO(IL,J)/BSJ0(N)**2
-     1         *( D0(IL,J)*E(IL,J)*CHI**2*SINA(IL)*ALFA1(N) 
-     2         +2.*W0FL(IL,J)*RC/RMAX**2*BSJ1(N)
-     3         *( (EHAT(IL,J)-EHAT(IL,J+1))/DZ(IL,J)*CHI*SINA(IL) 
-     4         *BSJ0CHI+(V (IL,J)-V (IL,J+1))/DZ(IL,J) )
-     5         -(D0HAT(IL,J)-D0HAT(IL,J+1))/DZ(IL,J)*W1FL(IL,J)*SINA(IL)
-     6         *(ALFA2(N)-ALFA1(N))    -2.*( (W0(IL,J)-W0(IL,J+1))
-     7         *(W1(IL,J)-W1(IL,J+1))/DZ(IL,J)**2 
-     8         -W0FL(IL,J)*W1FL(IL,J) 
-     9         *( LOG(RHO(IL,J-1))/(DZ(IL,J)*DZF(IL,J))
-     A         -(1./DZF(IL,J)+1./DZF(IL,J+1))/DZ(IL,J)
-     B         *LOG(RHO(IL,J)) 
-     C         +LOG(RHO(IL,J+1))/(DZ(IL,J)*DZF(IL,J+1)) ) )
-     D         *SINA(IL)*ALFA1(N) 
-     E         +(RHOHAT(IL,J)*B1(IL,J)-RHOHAT(IL,J+1)*B1(IL,J+1)) 
-     F         /(DZ(IL,J)*RHO(IL,J))*SINA(IL)*ALFA1(N) )
-        ENDIF 
-  500 CONTINUE
-C  
-      DO 525 N=1,NBF
-      DO 525 IL=IL1G,IL2G 
-        AA(IL,MSG+1,N)=0. 
-        BB(IL,MSG+1,N)=1./ DZF(IL,MSG+2)
-        CC(IL,MSG+1,N)=-1./ DZF(IL,MSG+2) 
-  
-        AA(IL,ILEV,N)=1./ DZF(IL,ILEV)
-        BB(IL,ILEV,N)=-1./ DZF(IL,ILEV) 
-        CC(IL,ILEV,N)=0.
-  
-        DX(IL,MSG+1,N)=B1(IL,MSG+2)*ALFA1(N)*2
-     1               *COSA(IL)/BSJ0(N)**2 
-        DX(IL,ILEV,N)=B1(IL,ILEV)*ALFA1(N)*2
-     1              *COSA(IL)/BSJ0(N)**2
-  
-        DY(IL,MSG+1,N)=B1(IL,MSG+2)*ALFA1(N)*2
-     1               *SINA(IL)/BSJ0(N)**2 
-        DY(IL,ILEV,N)=B1(IL,ILEV)*ALFA1(N)*2
-     1              *SINA(IL)/BSJ0(N)**2
-  525 CONTINUE
-C
-      DO 550 N=1,NBF
-      DO 550 J=MSG+2,ILEV-1 
-      DO 550 IL=IL1G,IL2G 
-        AA(IL,J,N)=1./( DZ(IL,J)*DZF(IL,J) )
-        BB(IL,J,N)=-( 1./DZ(IL,J)*(1./DZF(IL,J)+1./DZF(IL,J+1)) 
-     1           +(TAU(N)/RMAX)**2 )
-        CC(IL,J,N)=1./( DZ(IL,J)*DZF(IL,J+1) )
-  
-        DX(IL,J,N)=FX(IL,J,N) 
-        DY(IL,J,N)=FY(IL,J,N) 
-  550 CONTINUE
-C
-      DO 575 N=1,NBF
-      DO 575 IL=IL1G,IL2G 
-        CC(IL,MSG+1,N)=CC(IL,MSG+1,N)/BB(IL,MSG+1,N)
-        DX(IL,MSG+1,N)=DX(IL,MSG+1,N)/BB(IL,MSG+1,N)
-        DY(IL,MSG+1,N)=DY(IL,MSG+1,N)/BB(IL,MSG+1,N)
-  575 CONTINUE
-C
-      DO 600 N=1,NBF
-      DO 600 J=MSG+2,ILEV 
-      DO 600 IL=IL1G,IL2G 
-        CC(IL,J,N)=CC(IL,J,N)/(BB(IL,J,N)-AA(IL,J,N)*CC(IL,J-1,N))
-        DX(IL,J,N)=(DX(IL,J,N)-AA(IL,J,N)*DX(IL,J-1,N)) 
-     1           /(BB(IL,J,N)-AA(IL,J,N)*CC(IL,J-1,N))
-        DY(IL,J,N)=(DY(IL,J,N)-AA(IL,J,N)*DY(IL,J-1,N)) 
-     1           /(BB(IL,J,N)-AA(IL,J,N)*CC(IL,J-1,N))
-  600 CONTINUE
-C
-      DO 650 N=1,NBF
-      DO 650 J=ILEV-1,MSG+1,-1
-      DO 650 IL=IL1G,IL2G 
-        DX(IL,J,N)=DX(IL,J,N)-CC(IL,J,N)*DX(IL,J+1,N) 
-        DY(IL,J,N)=DY(IL,J,N)-CC(IL,J,N)*DY(IL,J+1,N) 
-  650 CONTINUE
-C
-      DO 700 N=1,NBF
-      DO 700 J=MSG+1,ILEV 
-      DO 700 IL=IL1G,IL2G 
-        HX(IL,J,N)=DX(IL,J,N) 
-        HY(IL,J,N)=DY(IL,J,N) 
-        DELPX(IL,J)=DELPX(IL,J)+HX(IL,J,N)*BSJ1(N)
-        DELPY(IL,J)=DELPY(IL,J)+HY(IL,J,N)*BSJ1(N)
-  700 CONTINUE
-C
-      DO 850 J=MSG+1,ILEV 
-      DO 850 IL=IL1G,IL2G 
-        DELPX(IL,J)=DELPX(IL,J)/RC
-        DELPY(IL,J)=DELPY(IL,J)/RC
-  850 CONTINUE
-C     ************************************
-C     CALCULATE THE CLOUD MEAN WIND 
-C     ************************************
-      DO 875 J=ILEV-1,MSG+1,-1
-      DO 875 IL=IL1G,IL2G 
-        IF(MC(IL,J).GT.0. 
-     1         .AND. J.GT.JT(IL) .AND.J.LT.JB(IL))      THEN 
-           UC(IL,J)=1./( MC(IL,J)-DZ(IL,J)*(EC(IL,J)/2.-DU(IL,J))
-     1           *ALPHA(IL,J+1) ) *(  MC(IL,J+1)*UC(IL,J+1) + DZ(IL,J)
-     2           *( EC(IL,J)*U(IL,J) + (EC(IL,J)/2.-DU(IL,J)) 
-     3           *(1.-ALPHA(IL,J+1))*UC(IL,J+1) 
-     4           +  EC(IL,J)/2. 
-     5           *( -BSJ0CHI/(2.*CHI*DZ(IL,J)) 
-     6           *( LOG(MC(IL,J))-LOG(MC(IL,J+1)) )
-     7           *W1FL(IL,J)*COSA(IL)
-     8           + BSJ0CHI*CHI*E(IL,J)*COSA(IL) )
-     9           -EC(IL,J)/2.*CCX(IL) 
-     A           -ACFL(IL,J)*DELPX(IL,J) )  ) 
-           VC(IL,J)=1./( MC(IL,J)-DZ(IL,J)*(EC(IL,J)/2.-DU(IL,J))
-     1           *ALPHA(IL,J+1) ) *(  MC(IL,J+1)*VC(IL,J+1) + DZ(IL,J)
-     2           *( EC(IL,J)*V(IL,J) + (EC(IL,J)/2.-DU(IL,J)) 
-     3           *(1.-ALPHA(IL,J+1))*VC(IL,J+1) 
-     4           +  EC(IL,J)/2. 
-     5           *( -BSJ0CHI/(2.*CHI*DZ(IL,J)) 
-     6           *( LOG(MC(IL,J))-LOG(MC(IL,J+1)) )
-     7           *W1FL(IL,J)*SINA(IL)
-     8           + BSJ0CHI*CHI*E(IL,J)*SINA(IL) )
-     9           -EC(IL,J)/2.*CCY(IL) 
-     A           -ACFL(IL,J)*DELPY(IL,J) )  ) 
-        ENDIF 
-  875 CONTINUE 
-C 
-      RNU=1.
-      DO 950 J=MSG+1,ILEV
-      DO 950 IL=IL1G,IL2G
-        IF( J.GE.JT(IL) .AND. J.LE.JB(IL) )                         THEN
-           UHAT(IL,J)=UHAT(IL,J)+RNU*ALPHA(IL,J)*DT*DUDT(IL,J-1)
-           VHAT(IL,J)=VHAT(IL,J)+RNU*ALPHA(IL,J)*DT*DVDT(IL,J-1)
-           DPEFF=DSR(IL,J)*DP(IL,J)
-           IF(J.EQ.JT(IL))                                     THEN
-             DUDT(IL,J)=1./(1+RNU*ALPHA(IL,J+1)*MC(IL,J+1)*DT/DPEFF)*
-     1                  MC(IL,J+1)*(UC(IL,J+1)-UHAT(IL,J+1))/DPEFF 
-             DVDT(IL,J)=1./(1+RNU*ALPHA(IL,J+1)*MC(IL,J+1)*DT/DPEFF)*
-     1                  MC(IL,J+1)*(VC(IL,J+1)-VHAT(IL,J+1))/DPEFF 
-           ELSE IF(J.LT.JB(IL))                                THEN
-             DUDT(IL,J)=1./(1+RNU*ALPHA(IL,J+1)*MC(IL,J+1)*DT/DPEFF)
-     1                 *(MC(IL,J+1)*(UC(IL,J+1)-UHAT(IL,J+1)) 
-     2                 -MC(IL,J)*(UC(IL,J)-UHAT(IL,J)))/DPEFF
-             DVDT(IL,J)=1./(1+RNU*ALPHA(IL,J+1)*MC(IL,J+1)*DT/DPEFF)
-     1                 *(MC(IL,J+1)*(VC(IL,J+1)-VHAT(IL,J+1)) 
-     2                 -MC(IL,J)*(VC(IL,J)-VHAT(IL,J)))/DPEFF
-           ELSE 
-             DUDT(IL,J)=-1./DSUBCLD(IL)*MC(IL,J)*(UC(IL,J)-UHAT(IL,J)) 
-             DVDT(IL,J)=-1./DSUBCLD(IL)*MC(IL,J)*(VC(IL,J)-VHAT(IL,J)) 
-           ENDIF
-        ENDIF 
-  950 CONTINUE
-C  
-      RETURN
-      END 
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+
+  !
+  !     * internal work fields.
+  !
+  real   :: ac(ilg,ilev)
+  real   :: ad(ilg,ilev)
+  real   :: au(ilg,ilev)
+  real   :: acfl (ilg,ilev),  adfl(ilg,ilev),  aufl(ilg,ilev), &
+                b1(ilg,ilev),    b1fl(ilg,ilev),  bd(ilg,ilev), &
+                bu(ilg,ilev),    d0(ilg,ilev),    d0hat(ilg,ilev), &
+                delpx(ilg,ilev), delpy(ilg,ilev), dz(ilg,ilev), &
+                dzf(ilg,ilev),   ec(ilg,ilev),    e(ilg,ilev), &
+                ehat(ilg,ilev),  rho(ilg,ilev),   rhohat(ilg,ilev), &
+                uhat(ilg,ilev),  vhat(ilg,ilev),  uc(ilg,ilev), &
+                vc(ilg,ilev),    w0(ilg,ilev),    w1(ilg,ilev), &
+                w0fl(ilg,ilev),  w1fl(ilg,ilev)
+  !
+  real   :: cosa(ilg)
+  real   :: sina(ilg)
+  real   :: ccx(ilg)
+  real   :: ccy(ilg)
+  real   :: umn (ilg),     vmn(ilg),     dep(ilg)
+  !
+  real   :: fx(ilg,ilev,nbf)
+  real   :: hx(ilg,ilev,nbf)
+  real   :: dx(ilg,ilev,nbf)
+  real   :: aa (ilg,ilev,nbf), bb(ilg,ilev,nbf),  cc(ilg,ilev,nbf), &
+                fy(ilg,ilev,nbf), hy(ilg,ilev,nbf),  dy(ilg,ilev,nbf)
+  !
+  common/const/alfa1(nbf),alfa2(nbf),bsj0(nbf),bsj1(nbf), &
+              bsj0chi,factor
+  common/tau/tau(nbf)
+  common/rlmt/n,rc,rmax
+  !----------------------------------------------------------------------
+  !***********************************************************************
+  ! cccc initialize relevant interfacial and midlayer variables     ccccc
+  !***********************************************************************
+  rc = 3000.
+  chi = 3.8317/rc
+  shape = 0.8
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      bu(il,j) = 0.
+      alpha(il,j) = 0.5
+      bd(il,j) = 0.
+      delpx(il,j) = 0.
+      delpy(il,j) = 0.
+      ec(il,j) = eu(il,j) + ed(il,j)
+      if (t(il,j) > 0.) then
+        rho(il,j) = 100. * p(il,j)/(rgas * t(il,j))
+      end if
+    end do
+  end do ! loop 5
+  !
+  do n = 1,nbf
+    do j = msg + 1,ilev
+      do il = il1g,il2g
+        fx(il,j,n) = 0.
+        fy(il,j,n) = 0.
+        hx(il,j,n) = 0.
+        hy(il,j,n) = 0.
+      end do
+    end do
+  end do ! loop 10
+  !
+  do j = msg + 2,ilev
+    do il = il1g,il2g
+      bu(il,j) = (   su(il,j) - shat(il,j) + 0.608 * ( qu(il,j) &
+                   * (su(il,j) - grav/cpres * zf(il,j)) - qhat(il,j) &
+                   * (shat(il,j) - grav/cpres * zf(il,j)) )  ) &
+                   /( (shat(il,j) - grav/cpres * zf(il,j)) &
+                   * (1. + .608 * qhat(il,j)) ) * grav
+      bd(il,j) = (   sd(il,j) - shat(il,j) + 0.608 * ( qd(il,j) &
+                   * (sd(il,j) - grav/cpres * zf(il,j)) - qhat(il,j) &
+                   * (shat(il,j) - grav/cpres * zf(il,j)) )  ) &
+                   /( (shat(il,j) - grav/cpres * zf(il,j)) &
+                   * (1. + .608 * qhat(il,j)) ) * grav
+    end do
+  end do ! loop 15
+  !
+  do il = il1g,il2g
+    umn(il) = 0.
+    vmn(il) = 0.
+    !       dep(il)=0.
+    cosa(il) = 0.
+    sina(il) = 0.
+    ccx(il) = 0.
+    ccy(il) = 0.
+  end do ! loop 20
+  !
+  do j = 1,ilev
+    do il = il1g,il2g
+      if (j >= jt(il) .and. j < jb(il)) then
+        umn(il) = umn(il) + u(il,j) * p(il,j)/t(il,j) * &
+                    (zf(il,j) - zf(il,j + 1))
+        vmn(il) = vmn(il) + v(il,j) * p(il,j)/t(il,j) * &
+                    (zf(il,j) - zf(il,j + 1))
+        !         dep(il)=dep(il)+p(il,j)/t(il,j)*(zf(il,j)-zf(il,j+1))
+      end if
+    end do
+  end do ! loop 25
+  !
+  do il = il1g,il2g
+    windmag = sqrt(umn(il) ** 2 + vmn(il) ** 2)
+    !       if (dep(il)/=0. .and. windmag/=0.)                       then
+    if (windmag /= 0.) then
+      cosa(il) = umn(il)/windmag
+      sina(il) = vmn(il)/windmag
+      !         ccx(il)=0.*umn(il)/dep(il)
+      !         ccy(il)=0.*vmn(il)/dep(il)
+    end if
+  end do ! loop 30
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j > msg + 1) then
+        rhohat(il,j) = alpha(il,j) * rho(il,j - 1) + (1. - alpha(il,j)) * rho(il,j)
+        dzf(il,j) = z(il,j - 1) - z(il,j)
+        uhat(il,j) = alpha(il,j) * u(il,j - 1) + (1. - alpha(il,j)) * u(il,j)
+        vhat(il,j) = alpha(il,j) * v(il,j - 1) + (1. - alpha(il,j)) * v(il,j)
+      else
+        rhohat(il,j) = rho(il,j)
+        dzf(il,j) = zf(il,j) - z(il,j)
+        uhat(il,j) = u(il,j)
+        vhat(il,j) = v(il,j)
+      end if
+      uc(il,j) = uhat(il,j)
+      vc(il,j) = vhat(il,j)
+    end do
+  end do ! loop 35
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j < ilev) then
+        dz(il,j) = zf(il,j) - zf(il,j + 1)
+      else
+        dz(il,ilev) = zf(il,ilev)
+      end if
+    end do
+  end do ! loop 40
+  !     ******************************************************************
+  !     au, ad,ac are actual fractional cloud area times grav
+  !     ******************************************************************
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j >= jt(il)) then
+        au(il,j) = mu(il,jb(il))/rhohat(il,jb(il))
+      else
+        au(il,j) = 0.
+      end if
+      if (j >= jd(il)) then
+        ad(il,j) = - md(il,jd(il))/ rhohat(il,jd(il))
+      else
+        ad(il,j) = 0.
+      end if
+      ac(il,j) = au(il,j) + ad(il,j)
+      if (ac(il,j) > 0.) then
+        w0(il,j) = mc(il,j)/(rhohat(il,j) * ac(il,j))
+      else
+        w0(il,j) = 0.
+      end if
+    end do
+  end do ! loop 75
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j < ilev) then
+        acfl(il,j) = alpha(il,j) * ac(il,j) + (1. - alpha(il,j)) * ac(il,j + 1)
+        aufl(il,j) = alpha(il,j) * au(il,j) + (1. - alpha(il,j)) * au(il,j + 1)
+        adfl(il,j) = alpha(il,j) * ad(il,j) + (1. - alpha(il,j)) * ad(il,j + 1)
+        w0fl(il,j) = alpha(il,j) * w0(il,j) + (1. - alpha(il,j)) * w0(il,j + 1)
+      else
+        acfl(il,j) = alpha(il,j) * ac(il,j)
+        aufl(il,j) = alpha(il,j) * au(il,j)
+        adfl(il,j) = alpha(il,j) * ad(il,j)
+        w0fl(il,j) = alpha(il,j) * w0(il,j)
+      end if
+    end do
+  end do ! loop 80
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j < jb(il) .and. j >= jt(il) .and. acfl(il,j) > 0.) then
+        d0(il,j) = ( mc(il,j + 1) - mc(il,j) ) &
+                      /(rho(il,j) * dz(il,j) * acfl(il,j))
+      else
+        if (j == jb(il) .and. acfl(il,j) > 0. ) then
+          d0(il,j) = - mc(il,j)/(rho(il,j) * dz(il,j) * acfl(il,j))
+        else
+          d0(il,j) = 0.
+        end if
+      end if
+      if (j < jb(il) .and. j >= jt(il) .and. acfl(il,j) > 0. &
+          .and. adfl(il,j) > 0. .and. aufl(il,j) > 0.) then
+        e(il,j) = 1./chi ** 2 * adfl(il,j)/(acfl(il,j) * rho(il,j)) &
+                     * (1./(aufl(il,j) * dz(il,j)) &
+                     * (mu(il,j) - mu(il,j + 1)) - 1./(adfl(il,j) * dz(il,j)) &
+                     * (md(il,j) - md(il,j + 1)) ) &
+                     * shape/factor
+      else
+        e(il,j) = 0.
+      end if
+    end do
+  end do ! loop 250
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j > msg + 1) then
+        d0hat(il,j) = alpha(il,j) * d0(il,j - 1) + (1. - alpha(il,j)) * d0(il,j)
+        ehat(il,j) = alpha(il,j) * e(il,j - 1) + (1. - alpha(il,j)) * e(il,j)
+      else
+        d0hat(il,j) = (1. - alpha(il,j)) * d0(il,j)
+        ehat(il,j) = (1. - alpha(il,j)) * e(il,j)
+      end if
+    end do
+  end do ! loop 275
+  !     **********************************************
+  !     calculate first harmonics in thermodynamics
+  !     **********************************************
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j >= jd(il) .and. j <= jb(il) .and. au(il,j) > 0. &
+          .and. ad(il,j) > 0. .and. ac(il,j) > 0. ) then
+        w1(il,j) = shape/factor * (mu(il,j)/au(il,j) - md(il,j)/ad(il,j)) &
+                     * ad(il,j)/(ac(il,j) * rhohat(il,j))
+        b1(il,j) = shape/factor * (bu(il,j) - bd(il,j)) * ad(il,j)/ac(il,j)
+      else
+        w1(il,j) = 0.
+        b1(il,j) = 0.
+      end if
+    end do
+  end do ! loop 325
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j < ilev) then
+        w1fl(il,j) = alpha(il,j) * w1(il,j) + (1. - alpha(il,j)) * w1(il,j + 1)
+        b1fl(il,j) = alpha(il,j) * b1(il,j) + (1. - alpha(il,j)) * b1(il,j + 1)
+      else
+        w1fl(il,j) = alpha(il,j) * w1(il,j)
+        b1fl(il,j) = alpha(il,j) * b1(il,j)
+      end if
+    end do
+  end do ! loop 350
+  !
+  do n = 1,nbf
+    do j = msg + 1,ilev
+      do il = il1g,il2g
+        if (j < jb(il) .and. j >= jt(il) .and. mc(il,j) > 0. &
+            .and. mc(il,j + 1) > 0.) then
+          fx(il,j,n) = 2. * rho(il,j)/bsj0(n) ** 2 &
+                        * (d0(il,j) * e(il,j) * chi ** 2 * cosa(il) * alfa1(n) &
+                        + 2. * w0fl(il,j) * rc/rmax ** 2 * bsj1(n) &
+                        * ( (ehat(il,j) - ehat(il,j + 1))/dz(il,j) * chi * cosa(il) &
+                        * bsj0chi + (u (il,j) - u (il,j + 1))/dz(il,j) ) &
+                        - (d0hat(il,j) - d0hat(il,j + 1))/dz(il,j) * w1fl(il,j) * cosa(il) &
+                        * (alfa2(n) - alfa1(n))    - 2. * ( (w0(il,j) - w0(il,j + 1)) &
+                        * (w1(il,j) - w1(il,j + 1))/dz(il,j) ** 2 &
+                        - w0fl(il,j) * w1fl(il,j) &
+                        * (log(rho(il,j - 1))/(dz(il,j) * dzf(il,j)) &
+                        - (1./dzf(il,j) + 1./dzf(il,j + 1))/dz(il,j) &
+                        * log(rho(il,j)) &
+                        + log(rho(il,j + 1))/(dz(il,j) * dzf(il,j + 1)) ) ) &
+                        * cosa(il) * alfa1(n) &
+                        + (rhohat(il,j) * b1(il,j) - rhohat(il,j + 1) * b1(il,j + 1)) &
+                        /(dz(il,j) * rho(il,j)) * cosa(il) * alfa1(n) )
+          fy(il,j,n) = 2. * rho(il,j)/bsj0(n) ** 2 &
+                        * (d0(il,j) * e(il,j) * chi ** 2 * sina(il) * alfa1(n) &
+                        + 2. * w0fl(il,j) * rc/rmax ** 2 * bsj1(n) &
+                        * ( (ehat(il,j) - ehat(il,j + 1))/dz(il,j) * chi * sina(il) &
+                        * bsj0chi + (v (il,j) - v (il,j + 1))/dz(il,j) ) &
+                        - (d0hat(il,j) - d0hat(il,j + 1))/dz(il,j) * w1fl(il,j) * sina(il) &
+                        * (alfa2(n) - alfa1(n))    - 2. * ( (w0(il,j) - w0(il,j + 1)) &
+                        * (w1(il,j) - w1(il,j + 1))/dz(il,j) ** 2 &
+                        - w0fl(il,j) * w1fl(il,j) &
+                        * (log(rho(il,j - 1))/(dz(il,j) * dzf(il,j)) &
+                        - (1./dzf(il,j) + 1./dzf(il,j + 1))/dz(il,j) &
+                        * log(rho(il,j)) &
+                        + log(rho(il,j + 1))/(dz(il,j) * dzf(il,j + 1)) ) ) &
+                        * sina(il) * alfa1(n) &
+                        + (rhohat(il,j) * b1(il,j) - rhohat(il,j + 1) * b1(il,j + 1)) &
+                        /(dz(il,j) * rho(il,j)) * sina(il) * alfa1(n) )
+        end if
+      end do
+    end do
+  end do ! loop 500
+  !
+  do n = 1,nbf
+    do il = il1g,il2g
+      aa(il,msg + 1,n) = 0.
+      bb(il,msg + 1,n) = 1./ dzf(il,msg + 2)
+      cc(il,msg + 1,n) = - 1./ dzf(il,msg + 2)
+
+      aa(il,ilev,n) = 1./ dzf(il,ilev)
+      bb(il,ilev,n) = - 1./ dzf(il,ilev)
+      cc(il,ilev,n) = 0.
+
+      dx(il,msg + 1,n) = b1(il,msg + 2) * alfa1(n) * 2 &
+                           * cosa(il)/bsj0(n) ** 2
+      dx(il,ilev,n) = b1(il,ilev) * alfa1(n) * 2 &
+                        * cosa(il)/bsj0(n) ** 2
+
+      dy(il,msg + 1,n) = b1(il,msg + 2) * alfa1(n) * 2 &
+                           * sina(il)/bsj0(n) ** 2
+      dy(il,ilev,n) = b1(il,ilev) * alfa1(n) * 2 &
+                        * sina(il)/bsj0(n) ** 2
+    end do
+  end do ! loop 525
+  !
+  do n = 1,nbf
+    do j = msg + 2,ilev - 1
+      do il = il1g,il2g
+        aa(il,j,n) = 1./( dz(il,j) * dzf(il,j) )
+        bb(il,j,n) = - ( 1./dz(il,j) * (1./dzf(il,j) + 1./dzf(il,j + 1)) &
+                     + (tau(n)/rmax) ** 2)
+        cc(il,j,n) = 1./( dz(il,j) * dzf(il,j + 1) )
+
+        dx(il,j,n) = fx(il,j,n)
+        dy(il,j,n) = fy(il,j,n)
+      end do
+    end do
+  end do ! loop 550
+  !
+  do n = 1,nbf
+    do il = il1g,il2g
+      cc(il,msg + 1,n) = cc(il,msg + 1,n)/bb(il,msg + 1,n)
+      dx(il,msg + 1,n) = dx(il,msg + 1,n)/bb(il,msg + 1,n)
+      dy(il,msg + 1,n) = dy(il,msg + 1,n)/bb(il,msg + 1,n)
+    end do
+  end do ! loop 575
+  !
+  do n = 1,nbf
+    do j = msg + 2,ilev
+      do il = il1g,il2g
+        cc(il,j,n) = cc(il,j,n)/(bb(il,j,n) - aa(il,j,n) * cc(il,j - 1,n))
+        dx(il,j,n) = (dx(il,j,n) - aa(il,j,n) * dx(il,j - 1,n)) &
+                     /(bb(il,j,n) - aa(il,j,n) * cc(il,j - 1,n))
+        dy(il,j,n) = (dy(il,j,n) - aa(il,j,n) * dy(il,j - 1,n)) &
+                     /(bb(il,j,n) - aa(il,j,n) * cc(il,j - 1,n))
+      end do
+    end do
+  end do ! loop 600
+  !
+  do n = 1,nbf
+    do j = ilev - 1,msg + 1, - 1
+      do il = il1g,il2g
+        dx(il,j,n) = dx(il,j,n) - cc(il,j,n) * dx(il,j + 1,n)
+        dy(il,j,n) = dy(il,j,n) - cc(il,j,n) * dy(il,j + 1,n)
+      end do
+    end do
+  end do ! loop 650
+  !
+  do n = 1,nbf
+    do j = msg + 1,ilev
+      do il = il1g,il2g
+        hx(il,j,n) = dx(il,j,n)
+        hy(il,j,n) = dy(il,j,n)
+        delpx(il,j) = delpx(il,j) + hx(il,j,n) * bsj1(n)
+        delpy(il,j) = delpy(il,j) + hy(il,j,n) * bsj1(n)
+      end do
+    end do
+  end do ! loop 700
+  !
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      delpx(il,j) = delpx(il,j)/rc
+      delpy(il,j) = delpy(il,j)/rc
+    end do
+  end do ! loop 850
+  !     ************************************
+  !     calculate the cloud mean wind
+  !     ************************************
+  do j = ilev - 1,msg + 1, - 1
+    do il = il1g,il2g
+      if (mc(il,j) > 0. &
+          .and. j > jt(il) .and. j < jb(il)) then
+        uc(il,j) = 1./( mc(il,j) - dz(il,j) * (ec(il,j)/2. - du(il,j)) &
+                      * alpha(il,j + 1) ) * (mc(il,j + 1) * uc(il,j + 1) + dz(il,j) &
+                      * (ec(il,j) * u(il,j) + (ec(il,j)/2. - du(il,j)) &
+                      * (1. - alpha(il,j + 1)) * uc(il,j + 1) &
+                      +  ec(il,j)/2. &
+                      * ( - bsj0chi/(2. * chi * dz(il,j)) &
+                      * (log(mc(il,j)) - log(mc(il,j + 1)) ) &
+                      * w1fl(il,j) * cosa(il) &
+                      + bsj0chi * chi * e(il,j) * cosa(il) ) &
+                      - ec(il,j)/2. * ccx(il) &
+                      - acfl(il,j) * delpx(il,j) )  )
+        vc(il,j) = 1./( mc(il,j) - dz(il,j) * (ec(il,j)/2. - du(il,j)) &
+                      * alpha(il,j + 1) ) * (mc(il,j + 1) * vc(il,j + 1) + dz(il,j) &
+                      * (ec(il,j) * v(il,j) + (ec(il,j)/2. - du(il,j)) &
+                      * (1. - alpha(il,j + 1)) * vc(il,j + 1) &
+                      +  ec(il,j)/2. &
+                      * ( - bsj0chi/(2. * chi * dz(il,j)) &
+                      * (log(mc(il,j)) - log(mc(il,j + 1)) ) &
+                      * w1fl(il,j) * sina(il) &
+                      + bsj0chi * chi * e(il,j) * sina(il) ) &
+                      - ec(il,j)/2. * ccy(il) &
+                      - acfl(il,j) * delpy(il,j) )  )
+      end if
+    end do
+  end do ! loop 875
+  !
+  rnu = 1.
+  do j = msg + 1,ilev
+    do il = il1g,il2g
+      if (j >= jt(il) .and. j <= jb(il) ) then
+        uhat(il,j) = uhat(il,j) + rnu * alpha(il,j) * dt * dudt(il,j - 1)
+        vhat(il,j) = vhat(il,j) + rnu * alpha(il,j) * dt * dvdt(il,j - 1)
+        dpeff = dsr(il,j) * dp(il,j)
+        if (j == jt(il)) then
+          dudt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) * &
+                          mc(il,j + 1) * (uc(il,j + 1) - uhat(il,j + 1))/dpeff
+          dvdt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) * &
+                          mc(il,j + 1) * (vc(il,j + 1) - vhat(il,j + 1))/dpeff
+        else if (j < jb(il)) then
+          dudt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) &
+                          * (mc(il,j + 1) * (uc(il,j + 1) - uhat(il,j + 1)) &
+                          - mc(il,j) * (uc(il,j) - uhat(il,j)))/dpeff
+          dvdt(il,j) = 1./(1 + rnu * alpha(il,j + 1) * mc(il,j + 1) * dt/dpeff) &
+                          * (mc(il,j + 1) * (vc(il,j + 1) - vhat(il,j + 1)) &
+                          - mc(il,j) * (vc(il,j) - vhat(il,j)))/dpeff
+        else
+          dudt(il,j) = - 1./dsubcld(il) * mc(il,j) * (uc(il,j) - uhat(il,j))
+          dvdt(il,j) = - 1./dsubcld(il) * mc(il,j) * (vc(il,j) - vhat(il,j))
+        end if
+      end if
+    end do
+  end do ! loop 950
+  !
+  return
+end
 
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

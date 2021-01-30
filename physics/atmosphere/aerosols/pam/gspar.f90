@@ -1,106 +1,128 @@
-      SUBROUTINE GSPAR(GSVDN,GSVDM,RHOA,VCFL,AMU,AMFP,ANUM,AMAS,PN0, &
-                       PHI0,PSI,PHIS0,DPHI0,DRYDN,WETRC, &
-                       DRYRC,GRAV,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GRAVITATIONAL SETTLING VELOCITIES FOR AEROSOL NUMBER AND MASS
-!     CONCENTRATIONS.
-!
-!     HISTORY:
-!     --------
-!     * DEC 26/2007 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SDCODE
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: GSVDN,GSVDM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                         ANUM,AMAS,PN0,PHI0,PSI,WETRC, &
-                                         DRYDN,PHIS0,DPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA,VCFL,AMU,AMFP
-      REAL, INTENT(IN), DIMENSION(ISEC) :: DRYRC
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: AM0,AM1,AM2,AM3,AM4,AM5,PHI0W, &
-                                         PHIS0W,ASCM,ASCN,ASC,WETDN
-!
-!-----------------------------------------------------------------------
-!     * SIZE-RELATED PARAMETERS.
-!
-      PHI0W =PHI0
-      PHIS0W=PHIS0
-      WETDN=DRYDN
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( ANUM(IL,L,IS) > YTINY .AND. AMAS(IL,L,IS) > YTINY &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-          FGR=WETRC(IL,L,IS)/DRYRC(IS)
-          ALFGR=LOG(FGR)
-          PHI0W (IL,L,IS)=PHI0W (IL,L,IS)+ALFGR
-          PHIS0W(IL,L,IS)=PHIS0W(IL,L,IS)+ALFGR
-          FGR3I=1./FGR**3
-          WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-      AM0=SDINT0(PHI0W,PSI,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=1.
-      AM1=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=2.
-      AM2=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=3.
-      AM3=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=4.
-      AM4=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-      RMOM=5.
-      AM5=SDINT (PHI0W,PSI,RMOM,PHIS0W,DPHI0,ILGA,LEVA,ISEC)
-!
-!-----------------------------------------------------------------------
-!     * SETTLING VELOCITY.
-!
-      GSVDM=0.
-      GSVDN=0.
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( AM0(IL,L,IS) > YTINY .AND. AM3(IL,L,IS) > YTINY ) THEN
-          APA=2.*(WETDN(IL,L,IS)-RHOA(IL,L))*GRAV/(9.*AMU(IL,L))
-          APB=APA*AMFP(IL,L) &
-             *(1.257+0.4*EXP(-1.1*(2.*WETRC(IL,L,IS))/(2.*AMFP(IL,L))))
-          GSVDM(IL,L,IS)= &
-                       (APA*AM5(IL,L,IS)+APB*AM4(IL,L,IS))/AM3(IL,L,IS)
-          GSVDN(IL,L,IS)= &
-                       (APA*AM2(IL,L,IS)+APB*AM1(IL,L,IS))/AM0(IL,L,IS)
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * ENSURE CFL CRITERION.
-!
-      ASCM=1.
-      ASCN=1.
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( GSVDM(IL,L,IS) > MAX(VCFL(IL,L)/YLARGE,YTINY) ) THEN
-          ASCM(IL,L,IS)=VCFL(IL,L)/GSVDM(IL,L,IS)
-        END IF
-        IF ( GSVDN(IL,L,IS) > MAX(VCFL(IL,L)/YLARGE,YTINY) ) THEN
-          ASCN(IL,L,IS)=VCFL(IL,L)/GSVDN(IL,L,IS)
-        END IF
-      ENDDO
-      ENDDO
-      ENDDO
-      ASC=MIN(1.,ASCM,ASCN)
-      GSVDM=GSVDM*ASC
-      GSVDN=GSVDN*ASC
-!
-      END SUBROUTINE GSPAR
+subroutine gspar(gsvdn,gsvdm,rhoa,vcfl,amu,amfp,anum,amas,pn0, &
+                 phi0,psi,phis0,dphi0,drydn,wetrc, &
+                 dryrc,grav,ilga,leva,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     gravitational settling velocities for aerosol number and mass
+  !     concentrations.
+  !
+  !     history:
+  !     --------
+  !     * dec 26/2007 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use sdcode
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(ilga,leva,isec) :: gsvdn
+  real, intent(out), dimension(ilga,leva,isec) :: gsvdm
+  real, intent(in), dimension(ilga,leva,isec) :: anum
+  real, intent(in), dimension(ilga,leva,isec) :: amas
+  real, intent(in), dimension(ilga,leva,isec) :: pn0
+  real, intent(in), dimension(ilga,leva,isec) :: phi0
+  real, intent(in), dimension(ilga,leva,isec) :: psi
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc
+  real, intent(in), dimension(ilga,leva,isec) :: drydn
+  real, intent(in), dimension(ilga,leva,isec) :: phis0
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0
+  real, intent(in), dimension(ilga,leva) :: rhoa
+  real, intent(in), dimension(ilga,leva) :: vcfl
+  real, intent(in), dimension(ilga,leva) :: amu
+  real, intent(in), dimension(ilga,leva) :: amfp
+  real, intent(in), dimension(isec) :: dryrc
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  integer, intent(in) :: isec
+  real, dimension(ilga,leva,isec) :: am0
+  real, dimension(ilga,leva,isec) :: am1
+  real, dimension(ilga,leva,isec) :: am2
+  real, dimension(ilga,leva,isec) :: am3
+  real, dimension(ilga,leva,isec) :: am4
+  real, dimension(ilga,leva,isec) :: am5
+  real, dimension(ilga,leva,isec) :: phi0w
+  real, dimension(ilga,leva,isec) :: phis0w
+  real, dimension(ilga,leva,isec) :: ascm
+  real, dimension(ilga,leva,isec) :: ascn
+  real, dimension(ilga,leva,isec) :: asc
+  real, dimension(ilga,leva,isec) :: wetdn
+  !
+  !-----------------------------------------------------------------------
+  !     * size-related parameters.
+  !
+  phi0w = phi0
+  phis0w = phis0
+  wetdn = drydn
+  do is = 1,isec
+    do l = 1,leva
+      do il = 1,ilga
+        if (anum(il,l,is) > ytiny .and. amas(il,l,is) > ytiny &
+            .and. abs(psi(il,l,is) - yna) > ytiny) then
+          fgr = wetrc(il,l,is)/dryrc(is)
+          alfgr = log(fgr)
+          phi0w (il,l,is) = phi0w (il,l,is) + alfgr
+          phis0w(il,l,is) = phis0w(il,l,is) + alfgr
+          fgr3i = 1./fgr ** 3
+          wetdn(il,l,is) = dnh2o * (1. - fgr3i) + drydn(il,l,is) * fgr3i
+        end if
+      end do
+    end do
+  end do
+  am0 = sdint0(phi0w,psi,phis0w,dphi0,ilga,leva,isec)
+  rmom = 1.
+  am1 = sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom = 2.
+  am2 = sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom = 3.
+  am3 = sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom = 4.
+  am4 = sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  rmom = 5.
+  am5 = sdint (phi0w,psi,rmom,phis0w,dphi0,ilga,leva,isec)
+  !
+  !-----------------------------------------------------------------------
+  !     * settling velocity.
+  !
+  gsvdm = 0.
+  gsvdn = 0.
+  do is = 1,isec
+    do l = 1,leva
+      do il = 1,ilga
+        if (am0(il,l,is) > ytiny .and. am3(il,l,is) > ytiny) then
+          apa = 2. * (wetdn(il,l,is) - rhoa(il,l)) * grav/(9. * amu(il,l))
+          apb = apa * amfp(il,l) &
+                * (1.257 + 0.4 * exp( - 1.1 * (2. * wetrc(il,l,is))/(2. * amfp(il,l))))
+          gsvdm(il,l,is) = &
+                           (apa * am5(il,l,is) + apb * am4(il,l,is))/am3(il,l,is)
+          gsvdn(il,l,is) = &
+                           (apa * am2(il,l,is) + apb * am1(il,l,is))/am0(il,l,is)
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * ensure cfl criterion.
+  !
+  ascm = 1.
+  ascn = 1.
+  do is = 1,isec
+    do l = 1,leva
+      do il = 1,ilga
+        if (gsvdm(il,l,is) > max(vcfl(il,l)/ylarge,ytiny) ) then
+          ascm(il,l,is) = vcfl(il,l)/gsvdm(il,l,is)
+        end if
+        if (gsvdn(il,l,is) > max(vcfl(il,l)/ylarge,ytiny) ) then
+          ascn(il,l,is) = vcfl(il,l)/gsvdn(il,l,is)
+        end if
+      end do
+    end do
+  end do
+  asc = min(1.,ascm,ascn)
+  gsvdm = gsvdm * asc
+  gsvdn = gsvdn * asc
+  !
+end subroutine gspar

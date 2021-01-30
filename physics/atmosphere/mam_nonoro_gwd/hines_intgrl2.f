@@ -1,318 +1,331 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_INTGRL2 (I_ALPHA,V_ALPHA,M_ALPHA,BVFB,
-     1                         DRAG,DO_ALPHA,M_MIN,SLOPE,NAZ,LEV,
-     2                         IL1,IL2,NLONS,NLEVS,NAZMTH)
-C
-C  This routine calculates the vertical wavenumber integral
-C  for a single vertical level at each azimuth on a longitude grid
-C  for the Hines' Doppler spread GWD parameterization scheme.
-C  NOTE: the integral is written in terms of the product QM
-C        which by definition is always less than 1. Series
-C        solutions are used for small |QM| and analytical solutions
-C        for remaining values.
-C
-C  Aug. 8/95 - C. McLandress
-C
-C  Modifications:
-C  --------------
-C  Aug. 8/99 - C. McLandress (nonzero M_MIN for all other values of SLOPE;
-C                             code for SLOPE=3 added)
-C  Feb. 2/96 - C. McLandress (added minimum cutoff wavenumber M_MIN and
-C                             logical flags; I_ALPHA < 0 disallowed)
-C
-C  Output arguements:
-C  ------------------
-C
-C     * I_ALPHA  = Hines' integral.
-C     * DRAG     = logical flag indicating longitudes where calculations
-C     *            to be performed.
-C     * DO_ALPHA = logical flag indicating azimuths and longitudes
-C     *            where calculations to be performed (for SLOPE=1).
-C
-C  Input arguements:
-C  -----------------
-C
-C     * V_ALPHA  = azimuthal wind component (m/s) at this level.
-C     * M_ALPHA  = azimuthal cutoff vertical wavenumber (1/m).
-C     * BVFB     = background Brunt Vassala frequency at model bottom.
-C     * DO_ALPHA = logical flag indicating azimuths and longitudes
-C     *            where calculations to be performed.
-C     * M_MIN    = minimum allowable cutoff vertical wavenumber.
-C     * SLOPE    = slope of initial vertical wavenumber spectrum. 
-C     * NAZ      = number of horizontal azimuths used.
-C     * LEV      = altitude level to process.
-C     * IL1      = first longitudinal index to use (IL1 >= 1).
-C     * IL2      = last longitudinal index to use (IL1 <= IL2 <= NLONS).
-C     * NLONS    = number of longitudes.
-C     * NLEVS    = number of vertical levels.
-C     * NAZMTH   = azimuthal array dimension (NAZMTH >= NAZ).
-C
-C  Constants in DATA statements:
-C  ----------------------------
-C
-C     * QMIN = minimum value of Q_ALPHA (avoids indeterminant form of integral)
-C     * QM_MIN = minimum value of Q_ALPHA * M_ALPHA (used to avoid numerical
-C     *          problems).
-C
-      IMPLICIT NONE
-      INTEGER  LEV                      !<Variable description\f$[units]\f$
-      INTEGER  NAZ                      !<Variable description\f$[units]\f$
-      INTEGER  IL1                      !<Variable description\f$[units]\f$
-      INTEGER  IL2                      !<Variable description\f$[units]\f$
-      INTEGER  NLONS                    !<Variable description\f$[units]\f$
-      INTEGER  NLEVS                    !<Variable description\f$[units]\f$
-      INTEGER  NAZMTH                   !<Variable description\f$[units]\f$
-cccc      LOGICAL  DRAG(NLONS), DO_ALPHA(NLONS,NAZMTH)
-      INTEGER  DRAG(NLONS)              !<Variable description\f$[units]\f$
-      INTEGER  DO_ALPHA(NLONS,NAZMTH)   !<Variable description\f$[units]\f$
-      REAL    I_ALPHA(NLONS,NAZMTH)     !<Variable description\f$[units]\f$
-      REAL    V_ALPHA(NLONS,NAZMTH)     !<Variable description\f$[units]\f$
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)!<Variable description\f$[units]\f$
-      REAL    BVFB(NLONS)               !<Variable description\f$[units]\f$
-      REAL    M_MIN, SLOPE              !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C  Internal variables.
-C  -------------------
-C
-      INTEGER  I, N
-      REAL    Q_ALPHA, QM, QMM, SQRTQM, Q_MIN, QM_MIN, IVAL, ZERO
-      REAL    SQRTQMM
-C
-      DATA  Q_MIN / 1.0 /, QM_MIN / 0.01 /, ZERO / 0. /
-C-----------------------------------------------------------------------     
-C
-C  Initialize DRAG array.
-C
-      DO 5 I = IL1,IL2
-        DRAG(I) = 0
- 5    CONTINUE
-C
-C  For integer value SLOPE = 1.
-C
-      IF (SLOPE .EQ. 1.)  THEN
-C
-        DO 10 N = 1,NAZ
-        DO 10 I = IL1,IL2
-C
-C  Calculate integral only in regions where cutoff wavenumber
-C  is greater than minimum allowable value, otherwise set integral
-C  to zero and turn off flag to calculate this azimuth.
-C
-          IF (M_ALPHA(I,LEV,N).GT.M_MIN)  THEN
-C
-            DRAG(I) = 1
-            Q_ALPHA = V_ALPHA(I,N) / BVFB(I)
-            QM      = Q_ALPHA * M_ALPHA(I,LEV,N)
-            QMM     = Q_ALPHA * M_MIN 
-C
-C  If |QM| is small then use first 4 terms in the Taylor series
-C  expansion of integral in order to avoid indeterminate form of integral,
-C  otherwise use analytical form of integral.
-C
-            IF (ABS(Q_ALPHA).LT.Q_MIN .OR. ABS(QM).LT.QM_MIN)  THEN  
-              IF (Q_ALPHA .EQ. ZERO)  THEN
-                IVAL = ( M_ALPHA(I,LEV,N)**2 - M_MIN**2 ) / 2.
-              ELSE
-                IVAL = ( QM**2/2.  + QM**3/3.  + QM**4/4.  + QM**5/5. 
-     ^                 - QMM**2/2. - QMM**3/3. - QMM**4/4. - QMM**5/5. )
-     ^                 / Q_ALPHA**2
-              END IF
-            ELSE
-              IVAL = - ( LOG((1.-QM)/(1.-QMM)) + QM - QMM ) 
-     ^                 / Q_ALPHA**2
-            END IF
-C
-C  If I_ALPHA negative (due to round off error) then set it to zero.
-C
-            I_ALPHA(I,N) = MAX ( IVAL, ZERO )
-C
-          ELSE
-C
-            I_ALPHA(I,N)  = ZERO
-            DO_ALPHA(I,N) = 0
-C
-          END IF
-C
- 10     CONTINUE
-C
-      END IF
-C
-C  For integer value SLOPE = 2.
-C
-      IF (SLOPE .EQ. 2.)  THEN
-C
-        DO 20 N = 1,NAZ
-        DO 20 I = IL1,IL2
-C
-          IF (M_ALPHA(I,LEV,N).GT.M_MIN)  THEN
-C
-            DRAG(I) = 1
-            Q_ALPHA = V_ALPHA(I,N) / BVFB(I)
-            QM      = Q_ALPHA * M_ALPHA(I,LEV,N)
-            QMM     = Q_ALPHA * M_MIN 
-C
-C  If |QM| is small then use first 4 terms in the Taylor series
-C  expansion of integral in order to avoid indeterminate form of integral,
-C  otherwise use analytical form of integral.
-C
-            IF (ABS(Q_ALPHA).LT.Q_MIN .OR. ABS(QM).LT.QM_MIN)  THEN  
-              IF (Q_ALPHA .EQ. ZERO)  THEN
-                IVAL = ( M_ALPHA(I,LEV,N)**3 - M_MIN**3 ) / 3.
-              ELSE
-                IVAL = ( QM**3/3.  + QM**4/4.  + QM**5/5.  + QM**6/6.  
-     ^                 - QMM**3/3. - QMM**4/4. - QMM**5/5. - QMM**6/6. )
-     ^                 / Q_ALPHA**3
-              END IF
-            ELSE
-              IVAL = - ( LOG((1.-QM)/(1.-QMM)) + QM - QMM
-     ^                   + QM**2/2. - QMM**2/2. ) / Q_ALPHA**3
-            END IF
-C
-C  If I_ALPHA negative (due to round off error) then set it to zero.
-C
-            I_ALPHA(I,N) = MAX ( IVAL, ZERO )
-C
-          ELSE
-C
-            I_ALPHA(I,N) = ZERO
-            DO_ALPHA(I,N) = 0
-C
-          END IF
-C
- 20     CONTINUE
-C
-      END IF
-C
-C  For integer value SLOPE = 3.
-C
-      IF (SLOPE .EQ. 3.)  THEN
-C
-        DO 25 N = 1,NAZ
-        DO 25 I = IL1,IL2
-C
-          IF (M_ALPHA(I,LEV,N).GT.M_MIN)  THEN
-C
-            DRAG(I) = 1
-            Q_ALPHA = V_ALPHA(I,N) / BVFB(I)
-            QM      = Q_ALPHA * M_ALPHA(I,LEV,N)
-            QMM     = Q_ALPHA * M_MIN 
-C
-C  If |QM| is small then use first 4 terms in the Taylor series
-C  expansion of integral in order to avoid indeterminate form of integral,
-C  otherwise use analytical form of integral.
-C
-            IF (ABS(Q_ALPHA).LT.Q_MIN .OR. ABS(QM).LT.QM_MIN)  THEN  
-              IF (Q_ALPHA .EQ. ZERO)  THEN
-                IVAL = ( M_ALPHA(I,LEV,N)**4 - M_MIN**4 ) / 4.
-              ELSE
-                IVAL = ( QM**4/4.  + QM**5/5.  + QM**6/6.  + QM**7/7.  
-     ^                 - QMM**4/4. - QMM**5/5. - QMM**6/6. - QMM**7/7. )
-     ^                 / Q_ALPHA**4
-              END IF
-            ELSE
-              IVAL = - ( LOG((1.-QM)/(1.-QMM)) + QM - QMM 
-     ^               + QM**2/2. - QMM**2/2. + QM**3/3. - QMM**3/3. ) 
-     ^                 / Q_ALPHA**4
-            END IF
-C
-C  If I_ALPHA negative (due to round off error) then set it to zero.
-C
-            I_ALPHA(I,N) = MAX ( IVAL, ZERO )
-C
-          ELSE
-C
-            I_ALPHA(I,N) = ZERO
-            DO_ALPHA(I,N) = 0
-C
-          END IF
-C
- 25     CONTINUE
-C
-      END IF
-C
-C  For real value SLOPE = 1.5.
-C
-      IF (SLOPE .EQ. 1.5)  THEN
-C
-        DO 30 N = 1,NAZ
-        DO 30 I = IL1,IL2
-C
-          IF (M_ALPHA(I,LEV,N).GT.M_MIN)  THEN
-C
-            DRAG(I) = 1
-            Q_ALPHA = V_ALPHA(I,N) / BVFB(I)
-            QM      = Q_ALPHA * M_ALPHA(I,LEV,N)       
-            QMM     = Q_ALPHA * M_MIN 
-C
-C  If |QM| is small then use first 4 terms in the Taylor series
-C  expansion of integral in order to avoid indeterminate form of integral,
-C  otherwise use analytical form of integral.
-C
-            IF (ABS(Q_ALPHA).LT.Q_MIN .OR. ABS(QM).LT.QM_MIN)  THEN  
-              IF (Q_ALPHA .EQ. ZERO)  THEN
-                IVAL = ( M_ALPHA(I,LEV,N)**2.5 - M_MIN**2.5 ) / 2.5
-              ELSE
-                IVAL = ( ( QM/2.5  + QM**2/3.5 + QM**3/4.5 + QM**4/5.5 )
-     ^             * M_ALPHA(I,LEV,N)**1.5
-     ^             - ( QMM/2.5 + QMM**2/3.5 + QMM**3/4.5 + QMM**4/5.5 ) 
-     ^             * M_MIN**1.5 ) / Q_ALPHA
-              END IF
-            ELSE
-              QM      = ABS(QM)
-              QMM     = ABS(QMM)
-              SQRTQM  = SQRT(QM)
-              SQRTQMM = SQRT(QMM)
-              IF (Q_ALPHA .GE. ZERO)  THEN
-                IVAL = ( LOG( (1.+SQRTQM)/(1.-SQRTQM) )
-     ^                 - LOG( (1.+SQRTQMM)/(1.-SQRTQMM) )
-     ^                 - 2.*SQRTQM*(1.+QM/3.)
-     ^                 + 2.*SQRTQMM*(1.+QMM/3.) ) / Q_ALPHA**2.5
-              ELSE
-                IVAL = 2. * ( ATAN(SQRTQM) - ATAN(SQRTQMM)
-     ^                 + SQRTQM*(QM/3.-1.) - SQRTQMM*(QMM/3.-1.) )
-     ^                 / ABS(Q_ALPHA)**2.5
-              END IF
-            END IF
-C
-C  If I_ALPHA negative (due to round off error) then set it to zero.
-C
-            I_ALPHA(I,N) = MAX ( IVAL, ZERO )
-C
-          ELSE
-C
-            I_ALPHA(I,N) = ZERO
-            DO_ALPHA(I,N) = 0
-C
-          END IF
-C
- 30     CONTINUE
-C
-      END IF
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+subroutine hines_intgrl2 (i_alpha,v_alpha,m_alpha,bvfb, &
+                                drag,do_alpha,m_min,slope,naz,lev, &
+                                il1,il2,nlons,nlevs,nazmth)
+  !
+  !  this routine calculates the vertical wavenumber integral
+  !  for a single vertical level at each azimuth on a longitude grid
+  !  for the Hines' Doppler spread GWD parameterization scheme.
+  !  note: the integral is written in terms of the product qm
+  !        which by definition is always less than 1. series
+  !        solutions are used for small |qm| and analytical solutions
+  !        for remaining values.
+  !
+  !  aug. 8/95 - c. mclandress
+  !
+  !  modifications:
+  !  --------------
+  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope
+  !                             code for slope=3 added)
+  !  feb. 2/96 - c. mclandress (added minimum cutoff wavenumber m_min and
+  !                             logical flags; i_alpha < 0 disallowed)
+  !
+  !  output arguements:
+  !  ------------------
+  !
+  !     * I_ALPHA  = Hines' integral.
+  !     * drag     = logical flag indicating longitudes where calculations
+  !     *            to be performed.
+  !     * do_alpha = logical flag indicating azimuths and longitudes
+  !     *            where calculations to be performed (for slope=1).
+  !
+  !  input arguements:
+  !  -----------------
+  !
+  !     * v_alpha  = azimuthal wind component (m/s) at this level.
+  !     * m_alpha  = azimuthal cutoff vertical wavenumber (1/m).
+  !     * bvfb     = background brunt vassala frequency at model bottom.
+  !     * do_alpha = logical flag indicating azimuths and longitudes
+  !     *            where calculations to be performed.
+  !     * m_min    = minimum allowable cutoff vertical wavenumber.
+  !     * slope    = slope of initial vertical wavenumber spectrum.
+  !     * naz      = number of horizontal azimuths used.
+  !     * lev      = altitude level to process.
+  !     * il1      = first longitudinal index to use (il1 >= 1).
+  !     * il2      = last longitudinal index to use (il1 <= il2 <= nlons).
+  !     * nlons    = number of longitudes.
+  !     * nlevs    = number of vertical levels.
+  !     * nazmth   = azimuthal array dimension (nazmth >= naz).
+  !
+  !  constants in data statements:
+  !  ----------------------------
+  !
+  !     * qmin = minimum value of q_alpha (avoids indeterminant form of integral)
+  !     * qm_min = minimum value of q_alpha * m_alpha (used to avoid numerical
+  !     *          problems).
+  !
+  implicit none
+  integer  :: lev !< Variable description\f$[units]\f$
+  integer  :: naz !< Variable description\f$[units]\f$
+  integer  :: il1 !< Variable description\f$[units]\f$
+  integer  :: il2 !< Variable description\f$[units]\f$
+  integer  :: nlons !< Variable description\f$[units]\f$
+  integer  :: nlevs !< Variable description\f$[units]\f$
+  integer  :: nazmth !< Variable description\f$[units]\f$
+  ! ccc      logical  drag(nlons), do_alpha(nlons,nazmth)
+  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  integer  :: do_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real    :: i_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real    :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
+  real    :: m_min !< Variable description\f$[units]\f$
+  real    :: slope !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !  internal variables.
+  !  -------------------
+  !
+  integer  :: i
+  integer  :: n
+  real    :: q_alpha
+  real    :: qm
+  real    :: qmm
+  real    :: sqrtqm
+  real    :: q_min
+  real    :: qm_min
+  real    :: ival
+  real    :: zero
+  real    :: sqrtqmm
+  !
+  data  q_min / 1.0 /, qm_min / 0.01 /, zero / 0. /
+  !-----------------------------------------------------------------------
+  !
+  !  initialize drag array.
+  !
+  do i = il1,il2
+    drag(i) = 0
+  end do ! loop 5
+  !
+  !  for integer :: value slope = 1.
+  !
+  if (slope == 1.) then
+    !
+    do n = 1,naz
+      do i = il1,il2
+        !
+        !  calculate integral only in regions where cutoff wavenumber
+        !  is greater than minimum allowable value, otherwise set integral
+        !  to zero and turn off flag to calculate this azimuth.
+        !
+        if (m_alpha(i,lev,n) > m_min) then
+          !
+          drag(i) = 1
+          q_alpha = v_alpha(i,n) / bvfb(i)
+          qm      = q_alpha * m_alpha(i,lev,n)
+          qmm     = q_alpha * m_min
+          !
+          !  if |qm| is small then use first 4 terms in the taylor series
+          !  expansion of integral in order to avoid indeterminate form of integral,
+          !  otherwise use analytical form of integral.
+          !
+          if (abs(q_alpha) < q_min .or. abs(qm) < qm_min) then
+            if (q_alpha == zero) then
+              ival = ( m_alpha(i,lev,n) ** 2 - m_min ** 2) / 2.
+            else
+              ival = ( qm ** 2/2.  + qm ** 3/3.  + qm ** 4/4.  + qm ** 5/5. &
+                       - qmm ** 2/2. - qmm ** 3/3. - qmm ** 4/4. - qmm ** 5/5. ) &
+                       / q_alpha ** 2
+            end if
+          else
+            ival = - ( log((1. - qm)/(1. - qmm)) + qm - qmm) &
+                     / q_alpha ** 2
+          end if
+          !
+          !  if i_alpha negative (due to round off error) then set it to zero.
+          !
+          i_alpha(i,n) = max ( ival, zero)
+          !
+        else
+          !
+          i_alpha(i,n)  = zero
+          do_alpha(i,n) = 0
+          !
+        end if
+        !
+      end do
+    end do ! loop 10
+    !
+  end if
+  !
+  !  for integer :: value slope = 2.
+  !
+  if (slope == 2.) then
+    !
+    do n = 1,naz
+      do i = il1,il2
+        !
+        if (m_alpha(i,lev,n) > m_min) then
+          !
+          drag(i) = 1
+          q_alpha = v_alpha(i,n) / bvfb(i)
+          qm      = q_alpha * m_alpha(i,lev,n)
+          qmm     = q_alpha * m_min
+          !
+          !  if |qm| is small then use first 4 terms in the taylor series
+          !  expansion of integral in order to avoid indeterminate form of integral,
+          !  otherwise use analytical form of integral.
+          !
+          if (abs(q_alpha) < q_min .or. abs(qm) < qm_min) then
+            if (q_alpha == zero) then
+              ival = ( m_alpha(i,lev,n) ** 3 - m_min ** 3) / 3.
+            else
+              ival = ( qm ** 3/3.  + qm ** 4/4.  + qm ** 5/5.  + qm ** 6/6. &
+                       - qmm ** 3/3. - qmm ** 4/4. - qmm ** 5/5. - qmm ** 6/6. ) &
+                       / q_alpha ** 3
+            end if
+          else
+            ival = - ( log((1. - qm)/(1. - qmm)) + qm - qmm &
+                     + qm ** 2/2. - qmm ** 2/2. ) / q_alpha ** 3
+          end if
+          !
+          !  if i_alpha negative (due to round off error) then set it to zero.
+          !
+          i_alpha(i,n) = max ( ival, zero)
+          !
+        else
+          !
+          i_alpha(i,n) = zero
+          do_alpha(i,n) = 0
+          !
+        end if
+        !
+      end do
+    end do ! loop 20
+    !
+  end if
+  !
+  !  for integer :: value slope = 3.
+  !
+  if (slope == 3.) then
+    !
+    do n = 1,naz
+      do i = il1,il2
+        !
+        if (m_alpha(i,lev,n) > m_min) then
+          !
+          drag(i) = 1
+          q_alpha = v_alpha(i,n) / bvfb(i)
+          qm      = q_alpha * m_alpha(i,lev,n)
+          qmm     = q_alpha * m_min
+          !
+          !  if |qm| is small then use first 4 terms in the taylor series
+          !  expansion of integral in order to avoid indeterminate form of integral,
+          !  otherwise use analytical form of integral.
+          !
+          if (abs(q_alpha) < q_min .or. abs(qm) < qm_min) then
+            if (q_alpha == zero) then
+              ival = ( m_alpha(i,lev,n) ** 4 - m_min ** 4) / 4.
+            else
+              ival = ( qm ** 4/4.  + qm ** 5/5.  + qm ** 6/6.  + qm ** 7/7. &
+                       - qmm ** 4/4. - qmm ** 5/5. - qmm ** 6/6. - qmm ** 7/7. ) &
+                       / q_alpha ** 4
+            end if
+          else
+            ival = - ( log((1. - qm)/(1. - qmm)) + qm - qmm &
+                     + qm ** 2/2. - qmm ** 2/2. + qm ** 3/3. - qmm ** 3/3. ) &
+                     / q_alpha ** 4
+          end if
+          !
+          !  if i_alpha negative (due to round off error) then set it to zero.
+          !
+          i_alpha(i,n) = max ( ival, zero)
+          !
+        else
+          !
+          i_alpha(i,n) = zero
+          do_alpha(i,n) = 0
+          !
+        end if
+        !
+      end do
+    end do ! loop 25
+    !
+  end if
+  !
+  !  for real :: value slope = 1.5.
+  !
+  if (slope == 1.5) then
+    !
+    do n = 1,naz
+      do i = il1,il2
+        !
+        if (m_alpha(i,lev,n) > m_min) then
+          !
+          drag(i) = 1
+          q_alpha = v_alpha(i,n) / bvfb(i)
+          qm      = q_alpha * m_alpha(i,lev,n)
+          qmm     = q_alpha * m_min
+          !
+          !  if |qm| is small then use first 4 terms in the taylor series
+          !  expansion of integral in order to avoid indeterminate form of integral,
+          !  otherwise use analytical form of integral.
+          !
+          if (abs(q_alpha) < q_min .or. abs(qm) < qm_min) then
+            if (q_alpha == zero) then
+              ival = ( m_alpha(i,lev,n) ** 2.5 - m_min ** 2.5) / 2.5
+            else
+              ival = ( ( qm/2.5  + qm ** 2/3.5 + qm ** 3/4.5 + qm ** 4/5.5) &
+                       * m_alpha(i,lev,n) ** 1.5 &
+                       - (qmm/2.5 + qmm ** 2/3.5 + qmm ** 3/4.5 + qmm ** 4/5.5) &
+                       * m_min ** 1.5) / q_alpha
+            end if
+          else
+            qm      = abs(qm)
+            qmm     = abs(qmm)
+            sqrtqm  = sqrt(qm)
+            sqrtqmm = sqrt(qmm)
+            if (q_alpha >= zero) then
+              ival = ( log( (1. + sqrtqm)/(1. - sqrtqm) ) &
+                       - log( (1. + sqrtqmm)/(1. - sqrtqmm) ) &
+                       - 2. * sqrtqm * (1. + qm/3.) &
+                       + 2. * sqrtqmm * (1. + qmm/3.) ) / q_alpha ** 2.5
+            else
+              ival = 2. * ( atan(sqrtqm) - atan(sqrtqmm) &
+                       + sqrtqm * (qm/3. - 1.) - sqrtqmm * (qmm/3. - 1.) ) &
+                       / abs(q_alpha) ** 2.5
+            end if
+          end if
+          !
+          !  if i_alpha negative (due to round off error) then set it to zero.
+          !
+          i_alpha(i,n) = max ( ival, zero)
+          !
+        else
+          !
+          i_alpha(i,n) = zero
+          do_alpha(i,n) = 0
+          !
+        end if
+        !
+      end do
+    end do ! loop 30
+    !
+  end if
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

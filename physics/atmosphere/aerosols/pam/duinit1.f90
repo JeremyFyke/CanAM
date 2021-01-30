@@ -1,138 +1,161 @@
-      SUBROUTINE DUINIT1(UTH,SREL,SRELV,SU_SRELV,CUSCAL)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INITIALIZE SOIL FIELDS FOR DUST EMISSION.
-!
-!     HISTORY:
-!     --------
-!     * MAY 28/2013 - M. LAZARE. NEW VERSION FOR GCM17:
-!     *                          - "CUSCAL" PASSED IN (FROM DUSTEMI FOR
-!     *                            BULK, AS "CUSCALE", OR FROM DUFCC FOR
-!     *                            PLA, AS "CUSCPLA") RATHER THAN BEING
-!     *                            OBTAINED FROM MODULE "DUPARM", SO THAT
-!     *                            THIS ROUTINE WORKS WITH BULK OR PLA
-!     *                            APPROACHES.
-!     * JAN 29/2008 - Y. PENG    PREVIOUS VERSION DUINIT.
-!
-!-----------------------------------------------------------------------
-!
-      USE DUPARM1
-!
-!      * INTERNAL WORK FIELDS.
-!
-        REAL UTH(NCLASS)
-        REAL SREL(NATS,NCLASS),SRELV(NATS,NCLASS)
-        REAL SU_SRELV(NATS,NCLASS)
-!
-!      * AUXILIARY VARIABLES
-!
-        REAL AAA, BB, CCC, DDD, EE, FF
-        REAL RDP, RSIZE(NCLASS), DLASTJ(NCLASS)
-        REAL XKU, XK, XL, XM, XN, XNV
-        REAL STOTAL,STOTALV,SU,SUV,SU_LOC,SU_LOCV
-        REAL SU_CLASS(NCLASS),SU_CLASSV(NCLASS)
-        REAL UTEST(NATS)
-        REAL CUSCAL
-!
-        INTEGER I,J,KK
-        INTEGER NS
-        INTEGER ND,NSI,NP
-!
-!     * INITIALIZATION
-!
-!      ! THRESHOLD FRICTION VELOCITY UTH
-!      ! MARTICORENA AND BERGAMETTI 1995 EQUATIONS (3) and (4)
-!
-       I=0
-!
-       RDP=DMIN
-       DO WHILE(RDP .LE. DMAX+1.E-5)
-        I=I+1
-        RSIZE(I)=RDP
-        BB = A_RNOLDS * (RDP ** X_RNOLDS) + B_RNOLDS
-        XKU = SQRT(ROP * GRAVI * RDP / ROA)
-        CCC = SQRT(1. + D_THRSLD /(RDP ** 2.5))
-         IF (BB.LT.10.) THEN
-          DDD=SQRT(1.928 * (BB ** 0.092) - 1.)
-          UTH(I) = 0.129 * XKU * CCC / DDD
-         ELSE
-          EE = -0.0617 * (BB - 10.)
-          FF = 1. -0.0858 * EXP(EE)
-          UTH(I) = 0.12 * XKU * CCC * FF
-         ENDIF
-        RDP = RDP * EXP(DSTEP)
-       END DO
-!
-!      ! SCALE THE WIND STRESS THRESHOLD
-!
-       DO I=1, NCLASS
-        UTH(I)=UTH(I)*CUSCAL
-       END DO
-!
-!      ! LOOP OVER SOIL TYPES NS
-!      ! CALCULATE SOIL DISTRIBUTION AND RELATED SURFACES
-!
-       DO NS=1,NATS
-        UTEST(NS)=0.
-!      ! initial surface values
-        RDP = DMIN
-        KK = 0
-        STOTAL = 0.
-        STOTALV = 0.
-        DO I=1,NCLASS
-         SU_CLASS(I) = 0.
-         SU_CLASSV(I) = 0.
-        END DO  ! I NCLASS
-!      ! surface calculation
-        DO WHILE (RDP.LE.DMAX+1.E-5)
-         KK = KK + 1
-         SU = 0.
-         SUV = 0.
-!
-         DO I = 1, NMODE
-          ND  = ((I - 1) *3 ) + 1
-          NSI = ND + 1
-          NP  = ND + 2
-          IF (SOLSPE(ND,NS).EQ.0.) THEN
-           SU_LOC =0.
-           SU_LOCV=0.
-          ELSE
-           XK = SOLSPE(NP,NS)/(SQRT(2.*PI)*LOG(SOLSPE(NSI,NS)))
-           XL = ((LOG(RDP)-LOG(SOLSPE(ND,NS)))**2)/ &
-                (2.*(LOG(SOLSPE(NSI,NS)))**2)
-           XM = XK * EXP(-XL)
-           XN = ROP*(2./3.)*(RDP/2.)
-           XNV = 1.
-           SU_LOC = (XM*DSTEP/XN)
-           SU_LOCV = (XM*DSTEP/XNV)
-          ENDIF
-          SU  = SU  + SU_LOC
-          SUV = SUV + SU_LOCV
-         END DO
-!
-         SU_CLASS(KK) = SU
-         SU_CLASSV(KK)= SUV
-         STOTAL = STOTAL + SU
-         STOTALV= STOTALV+SUV
-         DLASTJ(KK)=RDP*5000.
-         RDP=RDP*EXP(DSTEP)
-        END DO     ! RDP<=DMAX
-!      ! related surface
-        DO J = 1,NCLASS
-         IF (STOTAL.EQ.0.) THEN
-          SREL(NS,J) = 0.
-          SRELV(NS,J)= 0.
-         ELSE
-          SREL(NS,J) = SU_CLASS(J) /STOTAL
-          SRELV(NS,J)= SU_CLASSV(J)/STOTALV
-          UTEST(NS) = UTEST(NS)+SRELV(NS,J)
-          SU_SRELV(NS,J) = UTEST(NS)
-         ENDIF
-        END DO    ! J NCLASS
-!
-       END DO     ! NS NATS
-!
-!      ! LOOP OVER SOIL TYPES NS ENDS
-!
-      END SUBROUTINE DUINIT1
+subroutine duinit1(uth,srel,srelv,su_srelv,cuscal)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     initialize soil fields for dust emission.
+  !
+  !     history:
+  !     --------
+  !     * may 28/2013 - m. lazare. new version for gcm17:
+  !     *                          - "cuscal" passed in (from dustemi for
+  !     *                            bulk, as "cuscale", or from dufcc for
+  !     *                            pla, as "cuscpla") rather than being
+  !     *                            obtained from module "duparm", so that
+  !     *                            this routine works with bulk or pla
+  !     *                            approaches.
+  !     * jan 29/2008 - y. peng    previous version duinit.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use duparm1
+  !
+  !      * internal work fields.
+  !
+  real, dimension(nclass) :: uth
+  real :: srel(nats,nclass)
+  real :: srelv(nats,nclass)
+  real :: su_srelv(nats,nclass)
+  !
+  !      * auxiliary variables
+  !
+  real :: aaa
+  real :: bb
+  real :: ccc
+  real :: ddd
+  real :: ee
+  real :: ff
+  real :: rdp
+  real :: rsize(nclass)
+  real :: dlastj(nclass)
+  real :: xku
+  real :: xk
+  real :: xl
+  real :: xm
+  real :: xn
+  real :: xnv
+  real :: stotal
+  real :: stotalv
+  real :: su
+  real :: suv
+  real :: su_loc
+  real :: su_locv
+  real :: su_class(nclass)
+  real :: su_classv(nclass)
+  real, dimension(nats) :: utest
+  real :: cuscal
+  !
+  integer :: i
+  integer :: j
+  integer :: kk
+  integer :: ns
+  integer :: nd
+  integer :: nsi
+  integer :: np
+  !
+  !     * initialization
+  !
+  !      ! threshold friction velocity uth
+  !      ! marticorena and bergametti 1995 equations (3) and (4)
+  !
+  i = 0
+  !
+  rdp = dmin
+  do while (rdp <= dmax + 1.e-5)
+    i = i + 1
+    rsize(i) = rdp
+    bb = a_rnolds * (rdp ** x_rnolds) + b_rnolds
+    xku = sqrt(rop * gravi * rdp / roa)
+    ccc = sqrt(1. + d_thrsld /(rdp ** 2.5))
+    if (bb < 10.) then
+      ddd = sqrt(1.928 * (bb ** 0.092) - 1.)
+      uth(i) = 0.129 * xku * ccc / ddd
+    else
+      ee = - 0.0617 * (bb - 10.)
+      ff = 1. - 0.0858 * exp(ee)
+      uth(i) = 0.12 * xku * ccc * ff
+    end if
+    rdp = rdp * exp(dstep)
+  end do
+  !
+  !      ! scale the wind stress threshold
+  !
+  do i = 1, nclass
+    uth(i) = uth(i) * cuscal
+  end do
+  !
+  !      ! loop over soil types ns
+  !      ! calculate soil distribution and related surfaces
+  !
+  do ns = 1,nats
+    utest(ns) = 0.
+    !      ! initial surface values
+    rdp = dmin
+    kk = 0
+    stotal = 0.
+    stotalv = 0.
+    do i = 1,nclass
+      su_class(i) = 0.
+      su_classv(i) = 0.
+    end do  ! i nclass
+    !      ! surface calculation
+    do while (rdp <= dmax + 1.e-5)
+      kk = kk + 1
+      su = 0.
+      suv = 0.
+      !
+      do i = 1, nmode
+        nd  = ((i - 1) * 3) + 1
+        nsi = nd + 1
+        np  = nd + 2
+        if (solspe(nd,ns) == 0.) then
+          su_loc = 0.
+          su_locv = 0.
+        else
+          xk = solspe(np,ns)/(sqrt(2. * pi) * log(solspe(nsi,ns)))
+          xl = ((log(rdp) - log(solspe(nd,ns))) ** 2)/ &
+               (2. * (log(solspe(nsi,ns))) ** 2)
+          xm = xk * exp( - xl)
+          xn = rop * (2./3.) * (rdp/2.)
+          xnv = 1.
+          su_loc = (xm * dstep/xn)
+          su_locv = (xm * dstep/xnv)
+        end if
+        su  = su  + su_loc
+        suv = suv + su_locv
+      end do
+      !
+      su_class(kk) = su
+      su_classv(kk) = suv
+      stotal = stotal + su
+      stotalv = stotalv + suv
+      dlastj(kk) = rdp * 5000.
+      rdp = rdp * exp(dstep)
+    end do     ! rdp<=dmax
+    !      ! related surface
+    do j = 1,nclass
+      if (stotal == 0.) then
+        srel(ns,j) = 0.
+        srelv(ns,j) = 0.
+      else
+        srel(ns,j) = su_class(j) /stotal
+        srelv(ns,j) = su_classv(j)/stotalv
+        utest(ns) = utest(ns) + srelv(ns,j)
+        su_srelv(ns,j) = utest(ns)
+      end if
+    end do    ! j nclass
+    !
+  end do     ! ns nats
+  !
+  !      ! loop over soil types ns ends
+  !
+end subroutine duinit1

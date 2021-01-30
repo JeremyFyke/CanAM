@@ -1,264 +1,272 @@
-      SUBROUTINE SDFILT(FNUMO,FMASO,PEN0,PEPHI0,PEPSI,PEDDN,PEDPHI0, &
-                        PEPHIS0,PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
-                        PIDDN,PIDPHI0,PIPHIS0,PIFRC,PIWETRC,PINUM, &
-                        PIMAS,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSE AND FILTER SIZE DISTRIBUTIONS FOR MASS AND NUMBER
-!     USING BIN SCHEME.
-!
-!     HISTORY:
-!     --------
-!     * AUG 18/2014 - K.VONSALZEN  INTRODUCTION OF SUBROUTINE DIAGSDW
-!     * AUG 31/2009 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SDCODE
-      USE COMPAR
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI, &
-                                                   PEDDN,PEDPHI0, &
-                                                   PEPHIS0,PEWETRC, &
-                                                   PENUM,PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN,PIDPHI0, &
-                                                   PIPHIS0,PIWETRC, &
-                                                   PINUM,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) :: &
-                                                   FNUMO
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM,KINT+KEXT+2) :: &
-                                                   FMASO
-      REAL, DIMENSION(ILGA,LEVA,ISDNUM) ::         FIMOM0,FIMOM3, &
-                                                   FEMOM0,FEMOM3, &
-                                                   FPHIS0,FDPHI0
-      REAL, DIMENSION(ILGA,LEVA,ISDNUM) ::         FINUMI
-      REAL, DIMENSION(ILGA,LEVA,ISDNUM,KEXT) ::    FENUMI
-      REAL, DIMENSION(ILGA,LEVA,ISDNUM,KINT+1) ::  FIMASI
-      REAL, DIMENSION(ILGA,LEVA,ISDNUM,KEXT+1) ::  FEMASI
-!
-!-----------------------------------------------------------------------
-!     * PARTICLE SIZES CORRESPONDING TO SECTION BOUNDARIES.
-!
-      CALL DIAGSDW(FPHIS,FDPHI0S)
-      FDPHI0=FDPHI0S
-      FPHIS0(:,:,1)=FPHIS
-      DO IS=2,ISDNUM
-        FPHIS0(:,:,IS)=FPHIS0(:,:,1)+REAL(IS-1)*FDPHI0(:,:,IS-1)
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * INTEGRATE CONCENTRATIONS OVER SUB-SECTIONS FOR INTERNALLY
-!     * MIXED AEROSOL. THIS ASSUMES THAT THE DIAGNOSTIC SIZE
-!     * DISTRIBUTION HAS SMALLER SECTION WIDTHS THAN THE ORIGINAL PLA
-!     * SIZE DISRTIBUTION.
-!
-      RMOM3=3.
-      FIMOM0=0.
-      FIMOM3=0.
-      FINUMI=0.
-      FIMASI=0.
-      IF ( ISAINT > 0 ) THEN
-        DO IS=1,ISAINT
-        DO ISD=1,ISDNUM
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          FPH1=PIPHIS0(IL,L,IS)
-          FPH2=PIPHIS0(IL,L,IS)+PIDPHI0(IL,L,IS)
-          IF (    ( FPHIS0(IL,L,ISD) >= FPH1 &
-              .AND. FPHIS0(IL,L,ISD) <= FPH2 ) &
-            .OR. ( (FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD)) >= FPH1 &
-             .AND. (FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD)) <= FPH2 ) ) THEN
-            FPHIS1=MAX(FPHIS0(IL,L,ISD),FPH1)
-            FPHIE1=MIN(FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD),FPH2)
-            FDPHI1=MAX(FPHIE1-FPHIS1,0.)
-            FIMOM0(IL,L,ISD)=FIMOM0(IL,L,ISD)+PIN0(IL,L,IS) &
-                 *SDINTB0(PIPHI0(IL,L,IS),PIPSI(IL,L,IS),FPHIS1,FDPHI1)
-            FIMOM3(IL,L,ISD)=FIMOM3(IL,L,ISD)+YCNST*PIDDN(IL,L,IS) &
-                            *PIN0(IL,L,IS)*SDINTB(PIPHI0(IL,L,IS), &
-                                    PIPSI(IL,L,IS),RMOM3,FPHIS1,FDPHI1)
-!
-!           * AEROSOL NUMBER.
-!
-            FINUMI(IL,L,ISD)=FIMOM0(IL,L,ISD)
-!
-!           * MASS FOR EACH SPECIES.
-!
-            DO IK=1,KINT
-              FIMASI(IL,L,ISD,IK)=FIMOM3(IL,L,ISD)*PIFRC(IL,L,IS,IK)
-            ENDDO
-!
-!           * AEROSOL WATER.
-!
-            IF ( PINUM(IL,L,IS) > YTINY .AND. PIMAS(IL,L,IS) > YTINY &
-                           .AND. ABS(PIPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FGR=PIWETRC(IL,L,IS)/PIDRYRC(IS)
-              FIMASI(IL,L,ISD,KINT+1)=FIMASI(IL,L,ISD,KINT+1) &
-                                     +(FIMOM3(IL,L,ISD)/PIDDN(IL,L,IS)) &
-                                               *DNH2O*MAX(FGR**3-1.,0.)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * INTEGRATE CONCENTRATIONS OVER SUB-SECTIONS FOR EXTERNALLY
-!     * MIXED AEROSOL.
-!
-      FEMOM0=0.
-      FEMOM3=0.
-      FENUMI=0.
-      FEMASI=0.
-      IF ( ISAEXT > 0 ) THEN
-        DO IS=1,ISAEXT
-        DO ISD=1,ISDNUM
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          FPH1=PEPHIS0(IL,L,IS)
-          FPH2=PEPHIS0(IL,L,IS)+PEDPHI0(IL,L,IS)
-          IF (    ( FPHIS0(IL,L,ISD) >= FPH1 &
-              .AND. FPHIS0(IL,L,ISD) <= FPH2 ) &
-            .OR. ( (FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD)) >= FPH1 &
-             .AND. (FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD)) <= FPH2 ) ) THEN
-            FPHIS1=MAX(FPHIS0(IL,L,ISD),FPH1)
-            FPHIE1=MIN(FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD),FPH2)
-            FDPHI1=MAX(FPHIE1-FPHIS1,0.)
-            FEMOM0(IL,L,ISD)=FEMOM0(IL,L,ISD)+PEN0(IL,L,IS) &
-                 *SDINTB0(PEPHI0(IL,L,IS),PEPSI(IL,L,IS),FPHIS1,FDPHI1)
-            FEMOM3(IL,L,ISD)=FEMOM3(IL,L,ISD)+YCNST*PEDDN(IL,L,IS) &
-                            *PEN0(IL,L,IS)*SDINTB(PEPHI0(IL,L,IS), &
-                                    PEPSI(IL,L,IS),RMOM3,FPHIS1,FDPHI1)
-!
-!           * AEROSOL NUMBER.
-!
-            KX=SEXTF%ISAER(IS)%ITYP
-            FENUMI(IL,L,ISD,KX)=FEMOM0(IL,L,ISD)
-!
-!           * MASS FOR EACH SPECIES.
-!
-            FEMASI(IL,L,ISD,KX)=FEMOM3(IL,L,ISD)
-!
-!           * AEROSOL WATER.
-!
-            IF ( PENUM(IL,L,IS) > YTINY .AND. PEMAS(IL,L,IS) > YTINY &
-                           .AND. ABS(PEPSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FGR=PEWETRC(IL,L,IS)/PEDRYRC(IS)
-              FEMASI(IL,L,ISD,KEXT+1)=FEMASI(IL,L,ISD,KEXT+1) &
-                                     +(FEMOM3(IL,L,ISD)/PEDDN(IL,L,IS)) &
-                                               *DNH2O*MAX(FGR**3-1.,0.)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * STRENGTH OF FILTER. NO FILTER, IF ZERO. THE PARTICLE SIZE
-!     * RANGE OF THE FILTER IS ALWAYS SMALLER THAN THE SMALLEST
-!     * SECTION WIDTH.
-!
-      IF ( ISAINT > 0 ) THEN
-        NSUB=INT(AINTF%DPSTAR/FDPHI0S)
-      ENDIF
-      IF ( ISAEXT > 0 ) THEN
-        DO KX=1,KEXT
-          NSUB=MIN(NSUB,INT(AEXTF%TP(KX)%DPSTAR/FDPHI0S))
-        ENDDO
-      ENDIF
-!      NFILT=INT(0.5*(REAL(NSUB)-1.))
-      NFILT=1
-!
-!     * FILTER THE NUMER SIZE DISTRIBUTION. THE NUMBER OF SUB-SECTIONS
-!     * OVER THE WHICH THE FILTER IS APPLIED IS 2*NFILT+1.
-!
-      FRAC=1./REAL(2*NFILT+1)
-      DO IK=1,KEXT
-      DO ISX=1,ISDNUM
-        FNUMO(:,:,ISX,IK)=FENUMI(:,:,ISX,IK)
-        DO ISC=1,NFILT
-          IST=ISX+ISC
-          IF ( IST <= ISDNUM ) THEN
-            FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)+FENUMI(:,:,IST,IK)
-          ENDIF
-        ENDDO
-        DO ISC=1,NFILT
-          IST=ISX-ISC
-          IF ( IST >= 1 ) THEN
-            FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)+FENUMI(:,:,IST,IK)
-          ENDIF
-        ENDDO
-        FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)*FRAC
-      ENDDO
-      ENDDO
-      IK=KEXT+1
-      DO ISX=1,ISDNUM
-        FNUMO(:,:,ISX,IK)=FINUMI(:,:,ISX)
-        DO ISC=1,NFILT
-          IST=ISX+ISC
-          IF ( IST <= ISDNUM ) THEN
-            FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)+FINUMI(:,:,IST)
-          ENDIF
-        ENDDO
-        DO ISC=1,NFILT
-          IST=ISX-ISC
-          IF ( IST >= 1 ) THEN
-            FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)+FINUMI(:,:,IST)
-          ENDIF
-        ENDDO
-        FNUMO(:,:,ISX,IK)=FNUMO(:,:,ISX,IK)*FRAC
-      ENDDO
-!
-!     * FILTER THE MASS SIZE DISTRIBUTIONS.
-!
-      DO IK=1,KEXT+1
-      DO ISX=1,ISDNUM
-        FMASO(:,:,ISX,IK)=FEMASI(:,:,ISX,IK)
-        DO ISC=1,NFILT
-          IST=ISX+ISC
-          IF ( IST <= ISDNUM ) THEN
-            FMASO(:,:,ISX,IK)=FMASO(:,:,ISX,IK)+FEMASI(:,:,IST,IK)
-          ENDIF
-        ENDDO
-        DO ISC=1,NFILT
-          IST=ISX-ISC
-          IF ( IST >= 1 ) THEN
-            FMASO(:,:,ISX,IK)=FMASO(:,:,ISX,IK)+FEMASI(:,:,IST,IK)
-          ENDIF
-        ENDDO
-        FMASO(:,:,ISX,IK)=FMASO(:,:,ISX,IK)*FRAC
-      ENDDO
-      ENDDO
-      DO IK=1,KINT+1
-      DO ISX=1,ISDNUM
-        IKF=KEXT+IK+1
-        FMASO(:,:,ISX,IKF)=FIMASI(:,:,ISX,IK)
-        DO ISC=1,NFILT
-          IST=ISX+ISC
-          IF ( IST <= ISDNUM ) THEN
-            FMASO(:,:,ISX,IKF)=FMASO(:,:,ISX,IKF)+FIMASI(:,:,IST,IK)
-          ENDIF
-        ENDDO
-        DO ISC=1,NFILT
-          IST=ISX-ISC
-          IF ( IST >= 1 ) THEN
-            FMASO(:,:,ISX,IKF)=FMASO(:,:,ISX,IKF)+FIMASI(:,:,IST,IK)
-          ENDIF
-        ENDDO
-        FMASO(:,:,ISX,IKF)=FMASO(:,:,ISX,IKF)*FRAC
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE SDFILT
+subroutine sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
+                  pephis0,pewetrc,penum,pemas,pin0,piphi0,pipsi, &
+                  piddn,pidphi0,piphis0,pifrc,piwetrc,pinum, &
+                  pimas,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     diagnose and filter size distributions for mass and number
+  !     using bin scheme.
+  !
+  !     history:
+  !     --------
+  !     * aug 18/2014 - k.vonsalzen  introduction of subroutine diagsdw
+  !     * aug 31/2009 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use sdcode
+  use compar
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
+  real, intent(in), dimension(ilga,leva,isaext) :: penum
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(out), dimension(ilga,leva,isdnum,kext + 1) :: fnumo
+  real, intent(out), dimension(ilga,leva,isdnum,kint + kext + 2) :: fmaso
+  real, dimension(ilga,leva,isdnum) :: fimom0
+  real, dimension(ilga,leva,isdnum) :: fimom3
+  real, dimension(ilga,leva,isdnum) :: femom0
+  real, dimension(ilga,leva,isdnum) :: femom3
+  real, dimension(ilga,leva,isdnum) :: fphis0
+  real, dimension(ilga,leva,isdnum) :: fdphi0
+  real, dimension(ilga,leva,isdnum) :: finumi
+  real, dimension(ilga,leva,isdnum,kext) :: fenumi
+  real, dimension(ilga,leva,isdnum,kint + 1) :: fimasi
+  real, dimension(ilga,leva,isdnum,kext + 1) :: femasi
+  !
+  !-----------------------------------------------------------------------
+  !     * particle sizes corresponding to section boundaries.
+  !
+  call diagsdw(fphis,fdphi0s)
+  fdphi0 = fdphi0s
+  fphis0(:,:,1) = fphis
+  do is = 2,isdnum
+    fphis0(:,:,is) = fphis0(:,:,1) + real(is - 1) * fdphi0(:,:,is - 1)
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * integrate concentrations over sub-sections for internally
+  !     * mixed aerosol. this assumes that the diagnostic size
+  !     * distribution has smaller section widths than the original pla
+  !     * size disrtibution.
+  !
+  rmom3 = 3.
+  fimom0 = 0.
+  fimom3 = 0.
+  finumi = 0.
+  fimasi = 0.
+  if (isaint > 0) then
+    do is = 1,isaint
+      do isd = 1,isdnum
+        do l = 1,leva
+          do il = 1,ilga
+            fph1 = piphis0(il,l,is)
+            fph2 = piphis0(il,l,is) + pidphi0(il,l,is)
+            if (    (fphis0(il,l,isd) >= fph1 &
+                .and. fphis0(il,l,isd) <= fph2) &
+                .or. ( (fphis0(il,l,isd) + fdphi0(il,l,isd)) >= fph1 &
+                .and. (fphis0(il,l,isd) + fdphi0(il,l,isd)) <= fph2) ) then
+              fphis1 = max(fphis0(il,l,isd),fph1)
+              fphie1 = min(fphis0(il,l,isd) + fdphi0(il,l,isd),fph2)
+              fdphi1 = max(fphie1 - fphis1,0.)
+              fimom0(il,l,isd) = fimom0(il,l,isd) + pin0(il,l,is) &
+                                 * sdintb0(piphi0(il,l,is),pipsi(il,l,is),fphis1,fdphi1)
+              fimom3(il,l,isd) = fimom3(il,l,isd) + ycnst * piddn(il,l,is) &
+                                 * pin0(il,l,is) * sdintb(piphi0(il,l,is), &
+                                 pipsi(il,l,is),rmom3,fphis1,fdphi1)
+              !
+              !           * aerosol number.
+              !
+              finumi(il,l,isd) = fimom0(il,l,isd)
+              !
+              !           * mass for each species.
+              !
+              do ik = 1,kint
+                fimasi(il,l,isd,ik) = fimom3(il,l,isd) * pifrc(il,l,is,ik)
+              end do
+              !
+              !           * aerosol water.
+              !
+              if (pinum(il,l,is) > ytiny .and. pimas(il,l,is) > ytiny &
+                  .and. abs(pipsi(il,l,is) - yna) > ytiny) then
+                fgr = piwetrc(il,l,is)/pidryrc(is)
+                fimasi(il,l,isd,kint + 1) = fimasi(il,l,isd,kint + 1) &
+                                            + (fimom3(il,l,isd)/piddn(il,l,is)) &
+                                            * dnh2o * max(fgr ** 3 - 1.,0.)
+              end if
+            end if
+          end do
+        end do
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * integrate concentrations over sub-sections for externally
+  !     * mixed aerosol.
+  !
+  femom0 = 0.
+  femom3 = 0.
+  fenumi = 0.
+  femasi = 0.
+  if (isaext > 0) then
+    do is = 1,isaext
+      do isd = 1,isdnum
+        do l = 1,leva
+          do il = 1,ilga
+            fph1 = pephis0(il,l,is)
+            fph2 = pephis0(il,l,is) + pedphi0(il,l,is)
+            if (    (fphis0(il,l,isd) >= fph1 &
+                .and. fphis0(il,l,isd) <= fph2) &
+                .or. ( (fphis0(il,l,isd) + fdphi0(il,l,isd)) >= fph1 &
+                .and. (fphis0(il,l,isd) + fdphi0(il,l,isd)) <= fph2) ) then
+              fphis1 = max(fphis0(il,l,isd),fph1)
+              fphie1 = min(fphis0(il,l,isd) + fdphi0(il,l,isd),fph2)
+              fdphi1 = max(fphie1 - fphis1,0.)
+              femom0(il,l,isd) = femom0(il,l,isd) + pen0(il,l,is) &
+                                 * sdintb0(pephi0(il,l,is),pepsi(il,l,is),fphis1,fdphi1)
+              femom3(il,l,isd) = femom3(il,l,isd) + ycnst * peddn(il,l,is) &
+                                 * pen0(il,l,is) * sdintb(pephi0(il,l,is), &
+                                 pepsi(il,l,is),rmom3,fphis1,fdphi1)
+              !
+              !           * aerosol number.
+              !
+              kx = sextf%isaer(is)%ityp
+              fenumi(il,l,isd,kx) = femom0(il,l,isd)
+              !
+              !           * mass for each species.
+              !
+              femasi(il,l,isd,kx) = femom3(il,l,isd)
+              !
+              !           * aerosol water.
+              !
+              if (penum(il,l,is) > ytiny .and. pemas(il,l,is) > ytiny &
+                  .and. abs(pepsi(il,l,is) - yna) > ytiny) then
+                fgr = pewetrc(il,l,is)/pedryrc(is)
+                femasi(il,l,isd,kext + 1) = femasi(il,l,isd,kext + 1) &
+                                            + (femom3(il,l,isd)/peddn(il,l,is)) &
+                                            * dnh2o * max(fgr ** 3 - 1.,0.)
+              end if
+            end if
+          end do
+        end do
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * strength of filter. no filter, if zero. the particle size
+  !     * range of the filter is always smaller than the smallest
+  !     * section width.
+  !
+  if (isaint > 0) then
+    nsub = int(aintf%dpstar/fdphi0s)
+  end if
+  if (isaext > 0) then
+    do kx = 1,kext
+      nsub = min(nsub,int(aextf%tp(kx)%dpstar/fdphi0s))
+    end do
+  end if
+  !      nfilt=int(0.5*(real(nsub)-1.))
+  nfilt = 1
+  !
+  !     * filter the numer size distribution. the number of sub-sections
+  !     * over the which the filter is applied is 2*nfilt+1.
+  !
+  frac = 1./real(2 * nfilt + 1)
+  do ik = 1,kext
+    do isx = 1,isdnum
+      fnumo(:,:,isx,ik) = fenumi(:,:,isx,ik)
+      do isc = 1,nfilt
+        ist = isx + isc
+        if (ist <= isdnum) then
+          fnumo(:,:,isx,ik) = fnumo(:,:,isx,ik) + fenumi(:,:,ist,ik)
+        end if
+      end do
+      do isc = 1,nfilt
+        ist = isx - isc
+        if (ist >= 1) then
+          fnumo(:,:,isx,ik) = fnumo(:,:,isx,ik) + fenumi(:,:,ist,ik)
+        end if
+      end do
+      fnumo(:,:,isx,ik) = fnumo(:,:,isx,ik) * frac
+    end do
+  end do
+  ik = kext + 1
+  do isx = 1,isdnum
+    fnumo(:,:,isx,ik) = finumi(:,:,isx)
+    do isc = 1,nfilt
+      ist = isx + isc
+      if (ist <= isdnum) then
+        fnumo(:,:,isx,ik) = fnumo(:,:,isx,ik) + finumi(:,:,ist)
+      end if
+    end do
+    do isc = 1,nfilt
+      ist = isx - isc
+      if (ist >= 1) then
+        fnumo(:,:,isx,ik) = fnumo(:,:,isx,ik) + finumi(:,:,ist)
+      end if
+    end do
+    fnumo(:,:,isx,ik) = fnumo(:,:,isx,ik) * frac
+  end do
+  !
+  !     * filter the mass size distributions.
+  !
+  do ik = 1,kext + 1
+    do isx = 1,isdnum
+      fmaso(:,:,isx,ik) = femasi(:,:,isx,ik)
+      do isc = 1,nfilt
+        ist = isx + isc
+        if (ist <= isdnum) then
+          fmaso(:,:,isx,ik) = fmaso(:,:,isx,ik) + femasi(:,:,ist,ik)
+        end if
+      end do
+      do isc = 1,nfilt
+        ist = isx - isc
+        if (ist >= 1) then
+          fmaso(:,:,isx,ik) = fmaso(:,:,isx,ik) + femasi(:,:,ist,ik)
+        end if
+      end do
+      fmaso(:,:,isx,ik) = fmaso(:,:,isx,ik) * frac
+    end do
+  end do
+  do ik = 1,kint + 1
+    do isx = 1,isdnum
+      ikf = kext + ik + 1
+      fmaso(:,:,isx,ikf) = fimasi(:,:,isx,ik)
+      do isc = 1,nfilt
+        ist = isx + isc
+        if (ist <= isdnum) then
+          fmaso(:,:,isx,ikf) = fmaso(:,:,isx,ikf) + fimasi(:,:,ist,ik)
+        end if
+      end do
+      do isc = 1,nfilt
+        ist = isx - isc
+        if (ist >= 1) then
+          fmaso(:,:,isx,ikf) = fmaso(:,:,isx,ikf) + fimasi(:,:,ist,ik)
+        end if
+      end do
+      fmaso(:,:,isx,ikf) = fmaso(:,:,isx,ikf) * frac
+    end do
+  end do
+  !
+end subroutine sdfilt

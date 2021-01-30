@@ -1,429 +1,501 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GWDFL10D(UROW,VROW,TH,TF,TSG,ENV,GC,SGJ,SHJ,DSGJ,
-     1                    SHTXKJ,SHXKJ,UTENDGW,VTENDGW,
-     2                    RGAS,RGOCP,ZTMST,ILEV,LREFP,IL1,IL2,ILG,IDAMP,
-     3                    LONSL,LMAM,DAMPFAC,ENVELOP,IFIZGWD,
-     4                    UGROW,VGROW,USROW,VSROW,UNOTND,VNOTND)
-C
-C     * OCT 02/2007 - M.LAZARE.  "COSMETIC" CHANGE TO PASS IN AND
-C     *                          USE ADVECTIVE TIMESCALE ("ZTMST")
-C     *                          RATHER THAN "DELT", TO WORK FOR BOTH
-C     *                          SPECTRAL MODEL (2.*DELT) OR GEM (DELT).
-C     *                          THUS, "DEUX" CAN BE REMOVED.
-C     * JUN 30/2006 - M.LAZARE.  PREVIOUS VERSION GWDFL10C FOR GCM15F.
-C     *                          INPUT WIND FIELDS ARE NOW {UROW,VROW}
-C     *                          INSTEAD OF {U,V}, IN CONJUNCTION WITH
-C     *                          CHANGE TO DEFINE {UROW,VROW} IN THE
-C     *                          PHYSICS DRIVER SUCH THAT POSSIBLY
-C     *                          CONVERT FROM NATIVE REAL TO REAL*8.
-C     *                          ALSO CLEANER AND MORE USER-FRIENDLY.
-C     *                          IN ADDITION, INITIALIZATION TO ZERO
-C     *                          OF {UTENDGW,VTENDGW} REMOVED SINCE NOW
-C     *                          DONE EXPLICITLY IN PHYSICS).
-C 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine gwdfl10d(urow,vrow,th,tf,tsg,env,gc,sgj,shj,dsgj, &
+                          shtxkj,shxkj,utendgw,vtendgw, &
+                          rgas,rgocp,ztmst,ilev,lrefp,il1,il2,ilg,idamp, &
+                          lonsl,lmam,dampfac,envelop,ifizgwd, &
+                          ugrow,vgrow,usrow,vsrow,unotnd,vnotnd)
+  !
+  !     * oct 02/2007 - m.lazare.  "COSMETIC" change to pass in and
+  !     *                          use advective timescale ("ZTMST")
+  !     *                          rather than "DELT", to work for both
+  !     *                          spectral model (2.*delt) or gem (delt).
+  !     *                          thus, "DEUX" can be removed.
+  !     * jun 30/2006 - m.lazare.  previous version gwdfl10c for gcm15f.
+  !     *                          input wind fields are now {urow,vrow}
+  !     *                          instead of {u,v}, in conjunction with
+  !     *                          change to define {urow,vrow} in the
+  !     *                          physics driver such that possibly
+  !     *                          convert from native real :: to real(8).
+  !     *                          also cleaner and more user-friendly.
+  !     *                          in addition, initialization to zero
+  !     *                          of {utendgw,vtendgw} removed since now
+  !     *                          done explicitly in physics).
+  !
+  implicit none
+  real :: bvf
+  real :: bvfb
+  real :: denom
+  real :: dfac
+  real :: dflxm
+  real :: dflxp
+  real :: dmpscal
+  real :: dttdsf
+  real :: eta
+  real :: flonsl
+  real :: grav
+  real :: hmin
+  real :: hscal
+  real :: hsq
+  real :: hsqmax
+  integer :: i
+  integer :: idamp
+  integer :: ifizgwd
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: l
+  integer :: len
+  integer :: lengw
+  integer :: lonsl
+  integer :: lref
+  integer :: lrefm
+  integer :: lrefp
+  integer :: nlatj
+  real :: qvc
+  real :: qvcrit
+  real :: ratio
+  real :: rgas
+  real :: rgocp
+  real :: sigb
+  real :: taufac
+  real :: tendfac
+  real :: un
+  real :: v0
+  real :: velmod
+  real :: velrat
+  real :: veltan
+  real :: vmin
+  real :: wind
+  real :: zero
+  real :: zscht
+  real :: zspong
+  real :: ztmst
 
-C     * LREFP IS THE INDEX OF THE MODEL LEVEL BELOW THE REFERENCE LEVEL 
-  
-C     * I/O ARRAYS PASSED FROM MAIN.
-  
-      REAL   UROW   (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   VROW   (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   TH     (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   TF     (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   TSG    (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   UTENDGW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   VTENDGW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   GC(ILG)            !<Variable description\f$[units]\f$
-      REAL  ENV(ILG)            !<Variable description\f$[units]\f$
-  
-C     * VERTICAL POSITIONNING ARRAYS. 
-  
-      REAL   SGJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   SHJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL  SHTXKJ(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   SHXKJ(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL    DSGJ(ILG,ILEV)    !<Variable description\f$[units]\f$
-  
-C     * LOGICAL SWITCHES TO CONTROL ROOF DRAG AND ENVELOP GW DRAG.
-  
-      LOGICAL DAMPFAC   !<Variable description\f$[units]\f$
-      LOGICAL ENVELOP   !<Variable description\f$[units]\f$
-C
-C     * ARRAYS TO CALCULATE COMPONENT TENDENCIES 
-C     * (ONLY USED IF IFIZGWD=1).
-C
-      REAL   UGROW(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   VGROW(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   USROW(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   VSROW(ILG,ILEV)    !<Variable description\f$[units]\f$
+  !     * lrefp is the index of the model level below the reference level
 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     * i/o arrays passed from main.
 
-C     * INTERNAL WORK ARRAYS.
+  real, dimension(ilg,ilev) :: urow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gc !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: env !< Variable description\f$[units]\f$
 
-C     * INITIAL WIND PROFILES USED IN SUBSEQUENT CALCULATIONS
-C     * BEFORE {UROW,VROW} GET UPDATED.
+  !     * vertical positionning arrays.
 
-      REAL    U(ILG,ILEV),     V(ILG,ILEV)
+  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shtxkj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
 
-C     * OTHERS.
-  
-      REAL   TAU(ILG,ILEV),     BVFREQG(ILG,ILEV), VELN(ILG,ILEV),
-     1       UB(ILG),           VB(ILG),           FRB(ILG),
-     2       DENOFAC(ILG),      VMODB(ILG),        DNSWTCH(ILG), 
-     3       DEPFAC(ILG,ILEV),  HITESQ(ILG),       DEPFACR(ILG),
-     4       AMPBSQ(ILG),       FRMAX(ILG),        DENFAC(ILG),
-     5       TFG(ILG,ILEV),     UTEND(ILG,ILEV),   VTEND(ILG,ILEV), 
-     6       DGW(ILG,ILEV),     DGWG(ILG,ILEV),    DRAG(ILG)
+  !     * logical switches to control roof drag and envelop gw drag.
 
-      REAL   UMEAN(ILG,ILEV), VMEAN(ILG,ILEV)
-      REAL   DZAV(ILG,ILEV)
-      REAL   USUM(ILEV), VSUM(ILEV), DSUM(ILEV)
-      REAL   UTSPNG(ILG,ILEV), VTSPNG(ILG,ILEV)
-      REAL   UNOTND(ILG,ILEV),VNOTND(ILG,ILEV)
-C
-      LOGICAL LMAM  
+  logical dampfac   !< Variable description\f$[units]\f$
+  logical envelop   !< Variable description\f$[units]\f$
+  !
+  !     * arrays to calculate component tendencies
+  !     * (only used if ifizgwd=1).
+  !
+  real, dimension(ilg,ilev) :: ugrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: usrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vsrow !< Variable description\f$[units]\f$
 
-C     * CONSTANTS VALUES DEFINED IN DATA STATEMENT ARE :  
-  
-C     * VMIN     = MIMINUM WIND IN THE DIRECTION OF REFERENCE LEVEL 
-C     *            WIND BEFORE WE CONSIDER BREAKING TO HAVE OCCURED.
-C     * DMPSCAL  = DAMPING TIME FOR GW DRAG IN SECONDS. 
-C     * QVCRIT   = THRESHOLD WIND SPEED ABOVE WHICH ROOF DRAG IS
-C     *            INITIATED.
-C     * TAUFAC   = 1/(LENGTH SCALE).
-C     * HMIN     = MIMINUM ENVELOPE HEIGHT REQUIRED TO PRODUCE GW DRAG. 
-C     * V0       = VALUE OF WIND THAT APPROXIMATES ZERO.
-  
-      DATA    VMIN  /    2.0 /, V0       / 1.E-10 /, QVC / 110.0 /,
-     1        TAUFAC/ 1.0E-5 /, HMIN     /   10.0 /,
-     2        ZERO  /    0.0 /, UN       /    1.0 /, 
-     3        GRAV  /9.80616 /, DMPSCAL  / 6.5E+6 / 
-C-----------------------------------------------------------------------
-C     * RESET QVCRIT TO LOWER VALUE IF IN SPINUP PERIOD.
-C
-      IF(IDAMP.EQ.1) THEN
-         QVCRIT=70.
-      ELSE
-         QVCRIT=QVC
-      ENDIF
-C
-      ILEVM = ILEV - 1
-      LEN   = IL2 - IL1 + 1 
-      LREF  = LREFP-1 
-      LREFM = LREFP-2                                                   
-  
-C     * VMOD IS THE REFERENCE LEVEL WIND AND ( UB, VB)
-C     * ARE IT'S UNIT VECTOR COMPONENTS.
-  
-      DO 100 I=IL1,IL2
-        UB(I)    = U(I,LREF)
-        VB(I)    = V(I,LREF)
-        VMODB(I) = SQRT (UB(I)**2 + VB(I)**2) 
-        VMODB(I) = MAX (VMODB(I), UN) 
-        UB(I)    = UB(I)/VMODB(I) 
-        VB(I)    = VB(I)/VMODB(I) 
-  100 CONTINUE
-  
-C     * DRAG REFERENCES THE POINTS WHERE GW CALCULATIONS WILL BE DONE,
-C     * THAT IS (A- IF OVER LAND, B- IF BOTTOM WIND > VMIN, C- IF WE
-C     * ASK FOR IT AND C- IF ENVELOPPE HEIGHT >= HMIN ) 
-C     * DRAG=1. FOR POINTS THAT SATISFY THE ABOVE, ELSE DRAG=0.
-  
-      LENGW = 0
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      IF(ENVELOP)                                                  THEN
-        DO 110 I=IL1,IL2
-          IF(GC(I).EQ.-1. .AND.
-     1       VMODB(I).GT.VMIN .AND. ENV(I)**2.GE.HMIN)          THEN
-            LENGW   = LENGW + 1
-            DRAG(I) = 1.
-          ELSE
-            DRAG(I) = 0.
-          ENDIF 
-  110   CONTINUE
-      ENDIF
+  !     * internal work arrays.
 
-C     * INITIALIZE NECESSARY ARRAYS.
-  
-      DO 120 L=1,ILEV 
-      DO 120 I=IL1,IL2
-        U      (I,L) = UROW(I,L)
-        V      (I,L) = VROW(I,L)
-  120 CONTINUE
-  
-      IF (LENGW.EQ.0)                                        GO TO 275
+  !     * initial wind profiles used in subsequent calculations
+  !     * before {urow,vrow} get updated.
 
-C     * CALCULATE  B V FREQUENCY IN DRAG REGIONS
-  
-      DO 140 L=2,ILEV 
-      DO 140 I=IL1,IL2
-        IF(DRAG(I).EQ.1.)                                           THEN
-          DTTDSF=(TH(I,L)/SHXKJ(I,L)-TH(I,L-1)/
-     1           SHXKJ(I,L-1))/(SHJ(I,L)-SHJ(I,L-1)) 
-          DTTDSF=MIN(DTTDSF, -5./SGJ(I,L)) 
-          BVFREQG(I,L)=SQRT(-DTTDSF*SGJ(I,L)*(SGJ(I,L)**RGOCP)/RGAS)
-     1                     *GRAV/TSG(I,L) 
-        ENDIF 
-  140 CONTINUE
+  real    :: u(ilg,ilev)
+  real    :: v(ilg,ilev)
 
-C     * DEFINE BVFREQ AT TOP AND SMOOTH BVFREQ.
-C     * DEFINE SQUARE OF WIND MAGNITUDE RELATIVE TO REFERENCE LEVEL.
+  !     * others.
 
-      DO 160 L=1,ILEV 
-      DO 160 I=IL1,IL2
-        IF(DRAG(I).EQ.1.)                                           THEN
-          IF(L.EQ.1)                        THEN
-            BVFREQG(I,L) = BVFREQG(I,L+1) 
-          ENDIF
-          IF(L.GT.1)                        THEN 
-            RATIO=5.*LOG(SGJ(I,L)/SGJ(I,L-1))
-            BVFREQG(I,L) = (BVFREQG(I,L-1) + RATIO*BVFREQG(I,L))
-     1                     /(1.+RATIO)
-          ENDIF
-          VELTAN=U(I,L)*UB(I)+V(I,L)*VB(I)
-          VELN(I,L)=MAX(VELTAN,V0)
-        ENDIF 
-  160 CONTINUE
-  
-C     * CALCULATE EFFECTIVE SQUARE LAUNCHING
-C     * HEIGHT, REFERENCE B V FREQUENCY, ETC. 
-C     * ENV(I) IS THE SUB-GRID SCALE VARIANCE FIELD. 
-C     
-      DO 200 I=IL1,IL2
-        IF(DRAG(I).EQ.1.) THEN
-          SIGB=SGJ(I,LREF)
-          BVFB = BVFREQG(I,LREF)
-          HSQMAX=    (VMODB(I)/BVFB)**2
-          HSQ=MIN(4.*ENV(I)**2,HSQMAX/2.)
-          HSCAL=RGAS*TF(I,LREF)/GRAV
-          DFAC=BVFB*SIGB*VMODB(I)/HSCAL
-          AMPBSQ(I)=DFAC
-          HITESQ(I)=HSQ
-        ENDIF
-  200 CONTINUE
+  real   :: tau(ilg,ilev)
+  real   :: bvfreqg(ilg,ilev)
+  real   :: veln(ilg,ilev)
+  real   :: ub (ilg),           vb(ilg),           frb(ilg), &
+                denofac(ilg),      vmodb(ilg),        dnswtch(ilg), &
+                depfac(ilg,ilev),  hitesq(ilg),       depfacr(ilg), &
+                ampbsq(ilg),       frmax(ilg),        denfac(ilg), &
+                tfg(ilg,ilev),     utend(ilg,ilev),   vtend(ilg,ilev), &
+                dgw(ilg,ilev),     dgwg(ilg,ilev),    drag(ilg)
 
-C     * CALCULATE TERMS FROM THE BOTTOM-UP.
+  real   :: umean(ilg,ilev)
+  real   :: vmean(ilg,ilev)
+  real, dimension(ilg,ilev) :: dzav
+  real   :: usum(ilev)
+  real   :: vsum(ilev)
+  real   :: dsum(ilev)
+  real   :: utspng(ilg,ilev)
+  real   :: vtspng(ilg,ilev)
+  real   :: unotnd(ilg,ilev)
+  real   :: vnotnd(ilg,ilev)
+  !
+  logical lmam
 
-      DO 240 L=LREF,1,-1
-        DO 240 I=IL1,IL2
-          IF(DRAG(I).EQ.1.) THEN
-               WIND=VELN(I,L)
-               BVF=BVFREQG(I,L)
-               HSCAL=RGAS*TF(I,L)/GRAV
-               HSQMAX=0.5*(WIND/BVF)**2
-               IF(VELN(I,L).LT.UN)   HSQMAX=ZERO
-               DFAC=BVF*SGJ(I,L)*WIND/HSCAL
-               RATIO=AMPBSQ(I)/DFAC
-               HSQ=MIN(RATIO*HITESQ(I),HSQMAX)
-               HITESQ(I)=HSQ
-               AMPBSQ(I)=DFAC
-               TAU(I,L)  =TAUFAC*DFAC*HSQ
-          ENDIF
-  240 CONTINUE
-C     
-      DO 250 IL=IL1,IL2
-        IF(DRAG(IL).EQ.1.) THEN
-          TAU(IL,LREFP)=TAU(IL,LREF)
-          DEPFAC(IL,1)=TAU(IL,1)
-        ENDIF
-  250 CONTINUE
-C
-C     * DO 3-POINT SMOOTHING OF STRESS VECTOR.
-C
-      DO 255 L=2,LREF
-      DO 255 IL=IL1,IL2
-        IF(DRAG(IL).EQ.1.) THEN
-          DEPFAC(IL,L)=(.25*TAU(IL,L-1)+
-     1                 .5*TAU(IL,L)+.25*TAU(IL,L+1))
-        ENDIF
-  255 CONTINUE
-C  
-C     * CALCULATE GW TENDENCIES (TOP AND BOTTOM LAYERS FIRST).
-C     * BOTTOM LAYER KEEPS INITIALIZED VALUE OF ZERO.
-C     * APPLY GW DRAG ON (UROW,VROW) WORK ARRAYS TO BE PASSED TO VRTDFS.
-C  
-      DO 260 I=IL1,IL2
-        IF(DRAG(I).EQ.1.)                                           THEN
-          DEPFAC(I,LREFP)=DEPFAC(I,LREF) 
-          WIND=VELN(I,1)
-          ETA=ZERO 
-          DFLXP=DEPFAC(I,2)-DEPFAC(I,1)
-C         IF(DFLXP.GT.ZERO) ETA=UN 
-          DFAC=3.*ZTMST*DEPFAC(I,1)*ETA/WIND
-          DENOM=2.*DSGJ(I,1)+DFAC
-          TENDFAC=DFLXP/DENOM
-          DENFAC(I)=DFAC*TENDFAC 
-          UTENDGW(I,1)=-TENDFAC*UB(I) 
-          VTENDGW(I,1)=-TENDFAC*VB(I) 
-          UROW(I,1) = UROW(I,1) + ZTMST*UTENDGW(I,1) 
-          VROW(I,1) = VROW(I,1) + ZTMST*VTENDGW(I,1) 
-        ENDIF 
-  260 CONTINUE
-  
-      DO 270 L=2,LREF 
-      DO 270 I=IL1,IL2
-        IF(DRAG(I).EQ.1.)                                           THEN
-          WIND=VELN(I,L)
-          ETA=ZERO 
-          DFLXP=DEPFAC(I,L+1)-DEPFAC(I,L)
-          DFLXM=DEPFAC(I,L)-DEPFAC(I,L-1)
-C         IF(DFLXP.GT.ZERO) ETA=UN 
-          DFAC=3.*ZTMST*DEPFAC(I,L)*ETA/WIND
-          DENOM=2.*DSGJ(I,L)+DFAC
-          TENDFAC=(DFLXP+DFLXM+DENFAC(I))/DENOM
-          DENFAC(I)=DFAC*TENDFAC 
-          UTENDGW(I,L) = -TENDFAC*UB(I) 
-          VTENDGW(I,L) = -TENDFAC*VB(I) 
-          UROW(I,L) = UROW(I,L) + ZTMST*UTENDGW(I,L) 
-          VROW(I,L) = VROW(I,L) + ZTMST*VTENDGW(I,L) 
-        ENDIF 
-  270 CONTINUE
+  !     * constants values defined in data statement are :
 
-  275 CONTINUE
+  !     * vmin     = miminum wind in the direction of reference level
+  !     *            wind before we consider breaking to have occured.
+  !     * dmpscal  = damping time for gw drag in seconds.
+  !     * qvcrit   = threshold wind speed above which roof drag is
+  !     *            initiated.
+  !     * taufac   = 1/(length scale).
+  !     * hmin     = miminum envelope height required to produce gw drag.
+  !     * v0       = value of wind that approximates zero.
 
-      IF(IFIZGWD.NE.0)                                      THEN
+  data    vmin  /    2.0 /, v0       / 1.e-10 /, qvc / 110.0 /, &
+         taufac/ 1.0e-5 /, hmin     /   10.0 /, &
+         zero  /    0.0 /, un       /    1.0 /, &
+         grav  /9.80616 /, dmpscal  / 6.5e+6 /
+  !-----------------------------------------------------------------------
+  !     * reset qvcrit to lower value if in spinup period.
+  !
+  if (idamp == 1) then
+    qvcrit = 70.
+  else
+    qvcrit = qvc
+  end if
+  !
+  ilevm = ilev - 1
+  len   = il2 - il1 + 1
+  lref  = lrefp - 1
+  lrefm = lrefp - 2
 
-C       * STORE OROGRAPHIC GWD ADJUSTED WIND TO LATER DETERMINE
-C       * ITS TENDENCY. 
+  !     * vmod is the reference level wind and ( ub, vb)
+  !     * ARE IT'S UNIT VECTOR COMPONENTS.
 
-        DO 280 L=1,ILEV
-        DO 280 I=IL1,IL2
-          UGROW(I,L)=UROW(I,L)
-          VGROW(I,L)=VROW(I,L) 
-  280   CONTINUE
-      ENDIF
-C
-C     * USROW,UVROW CONTAIN NON-ORO GWD TENDENCY 
-C     * APPLY NON-ORO TENDENCY HERE 
-C
-      DO 285 L=1,ILEV  
-      DO 285 I=IL1,IL2  
-          UROW(I,L) = UROW(I,L) + ZTMST*UNOTND(I,L)
-          VROW(I,L) = VROW(I,L) + ZTMST*VNOTND(I,L)
-          UTENDGW(I,L)=UTENDGW(I,L)+UNOTND(I,L)
-          VTENDGW(I,L)=VTENDGW(I,L)+VNOTND(I,L) 
-  285 CONTINUE
-C
-      IF(IFIZGWD.NE.0)                                      THEN
+  do i = il1,il2
+    ub(i)    = u(i,lref)
+    vb(i)    = v(i,lref)
+    vmodb(i) = sqrt (ub(i) ** 2 + vb(i) ** 2)
+    vmodb(i) = max (vmodb(i), un)
+    ub(i)    = ub(i)/vmodb(i)
+    vb(i)    = vb(i)/vmodb(i)
+  end do ! loop 100
 
-C       * STORE NON-OROGRAPHIC GWD ADJUSTED WIND TO LATER DETERMINE
-C       * ITS TENDENCY. 
+  !     * drag references the points where gw calculations will be done,
+  !     * that is (a- if over land, b- if bottom wind > vmin, c- if we
+  !     * ask for it and c- if enveloppe height >= hmin)
+  !     * drag=1. for points that satisfy the above, else drag=0.
 
-        DO 290 L=1,ILEV
-        DO 290 I=IL1,IL2
-          USROW(I,L)=UROW(I,L)
-          VSROW(I,L)=VROW(I,L) 
-  290   CONTINUE
-      ENDIF
-  
-C     * APPLY ROOF DRAG.
-  
-      IF (DAMPFAC)                                                THEN
-      IF(.NOT.LMAM.OR.(LMAM.AND.IDAMP.EQ.1))       THEN
-        DO 310 L=1,ILEV 
-        DO 310 I=IL1,IL2
-          VELMOD       = SQRT (UROW(I,L)**2 + VROW(I,L)**2) 
-          IF((L.EQ.1 .OR. SGJ(I,L).LE.0.010) .AND. VELMOD.GT.VMIN)  THEN
-            VELRAT       = MAX(VELMOD/QVCRIT-1.,ZERO)
-            DFAC         = VELRAT/(ZTMST)
-            DENOM        = UN + ZTMST*DFAC
-            UROW(I,L)    = UROW(I,L)/DENOM
-            VROW(I,L)    = VROW(I,L)/DENOM
-            UTENDGW(I,L) = UTENDGW(I,L) - DFAC*UROW(I,L)
-            VTENDGW(I,L) = VTENDGW(I,L) - DFAC*VROW(I,L)
-          ENDIF 
-  310   CONTINUE
-      ELSE
+  lengw = 0
 
-C       * CALCULATE NUMBER OF CHAINED LATITUDES
+  if (envelop) then
+    do i = il1,il2
+      if (gc(i) == - 1. .and. &
+          vmodb(i) > vmin .and. env(i) ** 2 >= hmin) then
+        lengw   = lengw + 1
+        drag(i) = 1.
+      else
+        drag(i) = 0.
+      end if
+    end do ! loop 110
+  end if
 
-        NLATJ = IL2/LONSL
+  !     * initialize necessary arrays.
 
-C       * INITIALIZE ZONAL MEAN WIND TO ZERO. 
+  do l = 1,ilev
+    do i = il1,il2
+      u      (i,l) = urow(i,l)
+      v      (i,l) = vrow(i,l)
+    end do
+  end do ! loop 120
 
-        DO 602 L=1,ILEV
-        DO 602 I=IL1,IL2
-          UMEAN(I,L) = ZERO
-          VMEAN(I,L) = ZERO
-          DZAV(I,L)  = ZERO
-  602   CONTINUE
+  if (lengw == 0)                                        go to 275
 
-C       * CALCULATE ZONAL MEAN WINDS IF USING NONZONAL SPONGE.
-C       * THE USE OF CHAINED LATITUDES MEANS THAT THE ZONAL AVERAGE 
-C       * MUST BE CALCULATED FOR EACH LATITUDE.
-C
-        ZSPONG = 80.0
-        FLONSL = FLOAT(LONSL)
-        DO 620 J=1,NLATJ 
-          DO 615 L=1,ILEV
-            USUM(L) = ZERO
-            VSUM(L) = ZERO
-            DSUM(L) = ZERO
-            DO 605 K=1,LONSL
-              I = (J-1)*LONSL+K
-              USUM(L) = USUM(L) + UROW(I,L)
-              VSUM(L) = VSUM(L) + VROW(I,L)
-              ZSCHT   = MAX(-7.*LOG(SGJ(I,L))-ZSPONG,ZERO)
-              DSUM(L) = ZSCHT + DSUM(L)
-  605       CONTINUE
-C
-            DO 610 K=1,LONSL
-              I = (J-1)*LONSL+K
-              UMEAN(I,L) = USUM(L) / FLONSL
-              VMEAN(I,L) = VSUM(L) / FLONSL
-              DZAV(I,L)  = DSUM(L) / FLONSL
-  610       CONTINUE
-  615     CONTINUE
-  620   CONTINUE
+  !     * calculate  b v frequency in drag regions
 
-C       * USE PARABOLIC-SHAPED PROFILE.
+  do l = 2,ilev
+    do i = il1,il2
+      if (drag(i) == 1.) then
+        dttdsf = (th(i,l)/shxkj(i,l) - th(i,l - 1)/ &
+                   shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
+        dttdsf = min(dttdsf, - 5./sgj(i,l))
+        bvfreqg(i,l) = sqrt( - dttdsf * sgj(i,l) * (sgj(i,l) ** rgocp)/rgas) &
+                         * grav/tsg(i,l)
+      end if
+    end do
+  end do ! loop 140
 
-        DO 630 L=1,ILEV
-        DO 630 I=IL1,IL2
-            DFAC   = (3.6E-5)*(DZAV(I,L)/20.)**2
-            DENOM  = 1.0 + ZTMST*DFAC
-            UROW(I,L)    = ( UROW(I,L)+ZTMST*DFAC*UMEAN(I,L) )
-     1                      / DENOM
-            VROW(I,L)    = ( VROW(I,L)+ZTMST*DFAC*VMEAN(I,L) )
-     1                      / DENOM
+  !     * define bvfreq at top and smooth bvfreq.
+  !     * define square of wind magnitude relative to reference level.
 
-C           SPONGE AND EVD DRAG applied on NON-ZONAL wind only.
+  do l = 1,ilev
+    do i = il1,il2
+      if (drag(i) == 1.) then
+        if (l == 1) then
+          bvfreqg(i,l) = bvfreqg(i,l + 1)
+        end if
+        if (l > 1) then
+          ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
+          bvfreqg(i,l) = (bvfreqg(i,l - 1) + ratio * bvfreqg(i,l)) &
+                           /(1. + ratio)
+        end if
+        veltan = u(i,l) * ub(i) + v(i,l) * vb(i)
+        veln(i,l) = max(veltan,v0)
+      end if
+    end do
+  end do ! loop 160
 
-            UTSPNG(I,L)  =  - DFAC * ( UROW(I,L)-UMEAN(I,L) )  
-            VTSPNG(I,L)  =  - DFAC * ( VROW(I,L)-VMEAN(I,L) )
-            UTENDGW(I,L) = UTENDGW(I,L) + UTSPNG(I,L) 
-            VTENDGW(I,L) = VTENDGW(I,L) + VTSPNG(I,L)
-  630   CONTINUE
+  !     * calculate effective square launching
+  !     * height, reference b v frequency, etc.
+  !     * env(i) is the sub-grid scale variance field.
+  !
+  do i = il1,il2
+    if (drag(i) == 1.) then
+      sigb = sgj(i,lref)
+      bvfb = bvfreqg(i,lref)
+      hsqmax =    (vmodb(i)/bvfb) ** 2
+      hsq = min(4. * env(i) ** 2,hsqmax/2.)
+      hscal = rgas * tf(i,lref)/grav
+      dfac = bvfb * sigb * vmodb(i)/hscal
+      ampbsq(i) = dfac
+      hitesq(i) = hsq
+    end if
+  end do ! loop 200
 
-      ENDIF
+  !     * calculate terms from the bottom-up.
 
-      ENDIF 
-C-----------------------------------------------------------------------------
-      RETURN
-      END 
+  do l = lref,1, - 1
+    do i = il1,il2
+      if (drag(i) == 1.) then
+        wind = veln(i,l)
+        bvf = bvfreqg(i,l)
+        hscal = rgas * tf(i,l)/grav
+        hsqmax = 0.5 * (wind/bvf) ** 2
+        if (veln(i,l) < un)   hsqmax = zero
+        dfac = bvf * sgj(i,l) * wind/hscal
+        ratio = ampbsq(i)/dfac
+        hsq = min(ratio * hitesq(i),hsqmax)
+        hitesq(i) = hsq
+        ampbsq(i) = dfac
+        tau(i,l)  = taufac * dfac * hsq
+      end if
+    end do
+  end do ! loop 240
+  !
+  do il = il1,il2
+    if (drag(il) == 1.) then
+      tau(il,lrefp) = tau(il,lref)
+      depfac(il,1) = tau(il,1)
+    end if
+  end do ! loop 250
+  !
+  !     * do 3-point smoothing of stress vector.
+  !
+  do l = 2,lref
+    do il = il1,il2
+      if (drag(il) == 1.) then
+        depfac(il,l) = (.25 * tau(il,l - 1) + &
+                         .5 * tau(il,l) + .25 * tau(il,l + 1))
+      end if
+    end do
+  end do ! loop 255
+  !
+  !     * calculate gw tendencies (top and bottom layers first).
+  !     * bottom layer keeps initialized value of zero.
+  !     * apply gw drag on (urow,vrow) work arrays to be passed to vrtdfs.
+  !
+  do i = il1,il2
+    if (drag(i) == 1.) then
+      depfac(i,lrefp) = depfac(i,lref)
+      wind = veln(i,1)
+      eta = zero
+      dflxp = depfac(i,2) - depfac(i,1)
+      !         if (dflxp>zero) eta=un
+      dfac = 3. * ztmst * depfac(i,1) * eta/wind
+      denom = 2. * dsgj(i,1) + dfac
+      tendfac = dflxp/denom
+      denfac(i) = dfac * tendfac
+      utendgw(i,1) = - tendfac * ub(i)
+      vtendgw(i,1) = - tendfac * vb(i)
+      urow(i,1) = urow(i,1) + ztmst * utendgw(i,1)
+      vrow(i,1) = vrow(i,1) + ztmst * vtendgw(i,1)
+    end if
+  end do ! loop 260
+
+  do l = 2,lref
+    do i = il1,il2
+      if (drag(i) == 1.) then
+        wind = veln(i,l)
+        eta = zero
+        dflxp = depfac(i,l + 1) - depfac(i,l)
+        dflxm = depfac(i,l) - depfac(i,l - 1)
+        !         if (dflxp>zero) eta=un
+        dfac = 3. * ztmst * depfac(i,l) * eta/wind
+        denom = 2. * dsgj(i,l) + dfac
+        tendfac = (dflxp + dflxm + denfac(i))/denom
+        denfac(i) = dfac * tendfac
+        utendgw(i,l) = - tendfac * ub(i)
+        vtendgw(i,l) = - tendfac * vb(i)
+        urow(i,l) = urow(i,l) + ztmst * utendgw(i,l)
+        vrow(i,l) = vrow(i,l) + ztmst * vtendgw(i,l)
+      end if
+    end do
+  end do ! loop 270
+
+275 continue
+
+  if (ifizgwd /= 0) then
+
+    !       * store orographic gwd adjusted wind to later determine
+    !       * its tendency.
+
+    do l = 1,ilev
+      do i = il1,il2
+        ugrow(i,l) = urow(i,l)
+        vgrow(i,l) = vrow(i,l)
+      end do
+    end do ! loop 280
+  end if
+  !
+  !     * usrow,uvrow contain non-oro gwd tendency
+  !     * apply non-oro tendency here
+  !
+  do l = 1,ilev
+    do i = il1,il2
+      urow(i,l) = urow(i,l) + ztmst * unotnd(i,l)
+      vrow(i,l) = vrow(i,l) + ztmst * vnotnd(i,l)
+      utendgw(i,l) = utendgw(i,l) + unotnd(i,l)
+      vtendgw(i,l) = vtendgw(i,l) + vnotnd(i,l)
+    end do
+  end do ! loop 285
+  !
+  if (ifizgwd /= 0) then
+
+    !       * store non-orographic gwd adjusted wind to later determine
+    !       * its tendency.
+
+    do l = 1,ilev
+      do i = il1,il2
+        usrow(i,l) = urow(i,l)
+        vsrow(i,l) = vrow(i,l)
+      end do
+    end do ! loop 290
+  end if
+
+  !     * apply roof drag.
+
+  if (dampfac) then
+    if (.not.lmam .or. (lmam .and. idamp == 1)) then
+      do l = 1,ilev
+        do i = il1,il2
+          velmod       = sqrt (urow(i,l) ** 2 + vrow(i,l) ** 2)
+          if ((l == 1 .or. sgj(i,l) <= 0.010) .and. velmod > vmin) then
+            velrat       = max(velmod/qvcrit - 1.,zero)
+            dfac         = velrat/(ztmst)
+            denom        = un + ztmst * dfac
+            urow(i,l)    = urow(i,l)/denom
+            vrow(i,l)    = vrow(i,l)/denom
+            utendgw(i,l) = utendgw(i,l) - dfac * urow(i,l)
+            vtendgw(i,l) = vtendgw(i,l) - dfac * vrow(i,l)
+          end if
+        end do
+      end do ! loop 310
+    else
+
+      !       * calculate number of chained latitudes
+
+      nlatj = il2/lonsl
+
+      !       * initialize zonal mean wind to zero.
+
+      do l = 1,ilev
+        do i = il1,il2
+          umean(i,l) = zero
+          vmean(i,l) = zero
+          dzav(i,l)  = zero
+        end do
+      end do ! loop 602
+
+      !       * calculate zonal mean winds if using nonzonal sponge.
+      !       * the use of chained latitudes means that the zonal average
+      !       * must be calculated for each latitude.
+      !
+      zspong = 80.0
+      flonsl = float(lonsl)
+      do j = 1,nlatj
+        do l = 1,ilev
+          usum(l) = zero
+          vsum(l) = zero
+          dsum(l) = zero
+          do k = 1,lonsl
+            i = (j - 1) * lonsl + k
+            usum(l) = usum(l) + urow(i,l)
+            vsum(l) = vsum(l) + vrow(i,l)
+            zscht   = max( - 7. * log(sgj(i,l)) - zspong,zero)
+            dsum(l) = zscht + dsum(l)
+          end do ! loop 605
+          !
+          do k = 1,lonsl
+            i = (j - 1) * lonsl + k
+            umean(i,l) = usum(l) / flonsl
+            vmean(i,l) = vsum(l) / flonsl
+            dzav(i,l)  = dsum(l) / flonsl
+          end do ! loop 610
+        end do ! loop 615
+      end do ! loop 620
+
+      !       * use parabolic-shaped profile.
+
+      do l = 1,ilev
+        do i = il1,il2
+          dfac   = (3.6e-5) * (dzav(i,l)/20.) ** 2
+          denom  = 1.0 + ztmst * dfac
+          urow(i,l)    = ( urow(i,l) + ztmst * dfac * umean(i,l) ) &
+                           / denom
+          vrow(i,l)    = ( vrow(i,l) + ztmst * dfac * vmean(i,l) ) &
+                           / denom
+
+          !           sponge and evd drag applied on non-zonal wind only.
+
+          utspng(i,l)  =  - dfac * ( urow(i,l) - umean(i,l) )
+          vtspng(i,l)  =  - dfac * ( vrow(i,l) - vmean(i,l) )
+          utendgw(i,l) = utendgw(i,l) + utspng(i,l)
+          vtendgw(i,l) = vtendgw(i,l) + vtspng(i,l)
+        end do
+      end do ! loop 630
+
+    end if
+
+  end if
+  !-----------------------------------------------------------------------------
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

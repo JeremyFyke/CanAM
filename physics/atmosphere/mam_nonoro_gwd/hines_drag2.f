@@ -1,370 +1,402 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_DRAG2 (FLUX_U,FLUX_V,DRAG_U,DRAG_V,ALT,DENSITY,
-     1                       DENSB,M_ALPHA,SPECFAC,DRAGIL,M_MIN,SLOPE,
-     2                       NAZ,IL1,IL2,LEV1,LEV2,NLONS,NLEVS,NAZMTH)
-C
-C  Calculate zonal and meridional components of the vertical flux 
-C  of horizontal momentum and corresponding wave drag (force per unit mass)
-C  on a longitude by altitude grid needed for the Hines Doppler spread 
-C  gravity wave parameterization scheme.
-C
-C  Aug. 6/95 - C. McLandress
-C
-C  Modifications:
-C  --------------
-C  Aug. 8/99 - C. McLandress (nonzero M_MIN for all other values of SLOPE)
-C  Feb. 2/96 - C. McLandress (added: minimum cutoff wavenumber M_MIN;
-C                             12 and 16 azimuths; logical flags)
-C
-C  Output arguements:
-C  ------------------
-C
-C     * FLUX_U  = zonal component of vertical momentum flux (Pascals)
-C     * FLUX_V  = meridional component of vertical momentum flux (Pascals)
-C     * DRAG_U  = zonal component of drag (m/s^2).
-C     * DRAG_V  = meridional component of drag (m/s^2).
-C
-C  Input arguements:
-C  -----------------
-C
-C     * ALT     = altitudes (m).
-C     * DENSITY = background density (kg/m^3).
-C     * DENSB   = background density at bottom level (kg/m^3).
-C     * M_ALPHA = cutoff vertical wavenumber (1/m).
-C     * SPECFAC = AK_ALPHA * K_ALPHA.
-C     * DRAGIL  = longitudes and levels where drag to be calculated.
-C     * DRAGIL  = logical flag indicating longitudes and levels where 
-C     *           calculations to be performed.
-C     * M_MIN   = minimum allowable cutoff vertical wavenumber.
-C     * SLOPE   = slope of incident vertical wavenumber spectrum.
-C     * NAZ     = number of horizontal azimuths used (4, 8, 12 or 16).
-C     * IL1     = first longitudinal index to use (IL1 >= 1).
-C     * IL2     = last longitudinal index to use (IL1 <= IL2 <= NLONS).
-C     * LEV1    = first altitude level to use (LEV1 >=1). 
-C     * LEV2    = last altitude level to use (LEV1 < LEV2 <= NLEVS).
-C     * NLONS   = number of longitudes.
-C     * NLEVS   = number of vertical levels.
-C     * NAZMTH  = azimuthal array dimension (NAZMTH >= NAZ).
-C
-C  Constants in DATA statement.
-C  ----------------------------
-C
-C     * COS45 = cosine of 45 degrees. 
-C     * COS30 = cosine of 30 degrees. 
-C     * SIN30 = sine of 30 degrees.
-C     * COS22 = cosine of 22.5 degrees. 
-C     * SIN22 = sine of 22.5 degrees. 
-C
-C  Subroutine arguements.
-C  ----------------------
-C
-      IMPLICIT NONE
-      INTEGER  NAZ                      !<Variable description\f$[units]\f$
-      INTEGER  IL1                      !<Variable description\f$[units]\f$
-      INTEGER  IL2                      !<Variable description\f$[units]\f$
-      INTEGER  LEV1                     !<Variable description\f$[units]\f$
-      INTEGER  LEV2                     !<Variable description\f$[units]\f$
-      INTEGER  NLONS                    !<Variable description\f$[units]\f$
-      INTEGER  NLEVS                    !<Variable description\f$[units]\f$
-      INTEGER  NAZMTH                   !<Variable description\f$[units]\f$
-cccc      LOGICAL  DRAGIL(NLONS,NLEVS)
-      INTEGER  DRAGIL(NLONS,NLEVS)      !<Variable description\f$[units]\f$
-      REAL    M_MIN                     !<Variable description\f$[units]\f$
-      REAL    SLOPE                     !<Variable description\f$[units]\f$
-      REAL    FLUX_U(NLONS,NLEVS)       !<Variable description\f$[units]\f$
-      REAL    FLUX_V(NLONS,NLEVS)       !<Variable description\f$[units]\f$
-      REAL    DRAG_U(NLONS,NLEVS)       !<Variable description\f$[units]\f$
-      REAL    DRAG_V(NLONS,NLEVS)       !<Variable description\f$[units]\f$
-      REAL    ALT(NLONS,NLEVS)          !<Variable description\f$[units]\f$
-      REAL    DENSITY(NLONS,NLEVS)      !<Variable description\f$[units]\f$
-      REAL    DENSB(NLONS)              !<Variable description\f$[units]\f$
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)!<Variable description\f$[units]\f$
-      REAL    SPECFAC(NLONS,NAZMTH)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine hines_drag2 (flux_u,flux_v,drag_u,drag_v,alt,density, &
+                              densb,m_alpha,specfac,dragil,m_min,slope, &
+                              naz,il1,il2,lev1,lev2,nlons,nlevs,nazmth)
+  !
+  !  calculate zonal and meridional components of the vertical flux
+  !  of horizontal momentum and corresponding wave drag (force per unit mass)
+  !  on a longitude by altitude grid needed for the hines doppler spread
+  !  gravity wave parameterization scheme.
+  !
+  !  aug. 6/95 - c. mclandress
+  !
+  !  modifications:
+  !  --------------
+  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope)
+  !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
+  !                             12 and 16 azimuths; logical flags)
+  !
+  !  output arguements:
+  !  ------------------
+  !
+  !     * flux_u  = zonal component of vertical momentum flux (pascals)
+  !     * flux_v  = meridional component of vertical momentum flux (pascals)
+  !     * drag_u  = zonal component of drag (m/s^2).
+  !     * drag_v  = meridional component of drag (m/s^2).
+  !
+  !  input arguements:
+  !  -----------------
+  !
+  !     * alt     = altitudes (m).
+  !     * density = background density (kg/m^3).
+  !     * densb   = background density at bottom level (kg/m^3).
+  !     * m_alpha = cutoff vertical wavenumber (1/m).
+  !     * specfac = ak_alpha * k_alpha.
+  !     * dragil  = longitudes and levels where drag to be calculated.
+  !     * dragil  = logical flag indicating longitudes and levels where
+  !     *           calculations to be performed.
+  !     * m_min   = minimum allowable cutoff vertical wavenumber.
+  !     * slope   = slope of incident vertical wavenumber spectrum.
+  !     * naz     = number of horizontal azimuths used (4, 8, 12 or 16).
+  !     * il1     = first longitudinal index to use (il1 >= 1).
+  !     * il2     = last longitudinal index to use (il1 <= il2 <= nlons).
+  !     * lev1    = first altitude level to use (lev1 >=1).
+  !     * lev2    = last altitude level to use (lev1 < lev2 <= nlevs).
+  !     * nlons   = number of longitudes.
+  !     * nlevs   = number of vertical levels.
+  !     * nazmth  = azimuthal array dimension (nazmth >= naz).
+  !
+  !  constants in data statement.
+  !  ----------------------------
+  !
+  !     * cos45 = cosine of 45 degrees.
+  !     * cos30 = cosine of 30 degrees.
+  !     * sin30 = sine of 30 degrees.
+  !     * cos22 = cosine of 22.5 degrees.
+  !     * sin22 = sine of 22.5 degrees.
+  !
+  !  subroutine arguements.
+  !  ----------------------
+  !
+  implicit none
+  integer  :: naz !< Variable description\f$[units]\f$
+  integer  :: il1 !< Variable description\f$[units]\f$
+  integer  :: il2 !< Variable description\f$[units]\f$
+  integer  :: lev1 !< Variable description\f$[units]\f$
+  integer  :: lev2 !< Variable description\f$[units]\f$
+  integer  :: nlons !< Variable description\f$[units]\f$
+  integer  :: nlevs !< Variable description\f$[units]\f$
+  integer  :: nazmth !< Variable description\f$[units]\f$
+  ! ccc      logical  dragil(nlons,nlevs)
+  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  real    :: m_min !< Variable description\f$[units]\f$
+  real    :: slope !< Variable description\f$[units]\f$
+  real    :: flux_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: flux_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: drag_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: drag_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
+  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C  Internal variables.
-C  -------------------
-C
-      INTEGER  I, L, LEV1P, LEV2M
-      REAL    COS45, COS30, SIN30, COS22, SIN22, DDZ, DDZ2, ZERO, MMS
-      REAL    FLUX2,  FLUX3,  FLUX4,  FLUX5,  FLUX6,  FLUX7,  FLUX8
-      REAL    FLUX9,  FLUX10, FLUX11, FLUX12, FLUX14, FLUX15, FLUX16
-      DATA  COS45 / 0.7071068 /
-      DATA  COS30 / 0.8660254 /, SIN30 / 0.5       /
-      DATA  COS22 / 0.9238795 /, SIN22 / 0.3826834 /
-      DATA  ZERO / 0. /   
-C-----------------------------------------------------------------------
-C
-      LEV1P = LEV1 + 1
-      LEV2M = LEV2 - 1
-C
-C  Sum over azimuths for case where SLOPE = 1 (NOTE: this is the only
-C  value of the slope for which a nonzero M_MIN is used).
-C
-      IF (SLOPE.EQ.1.)  THEN
-C
-C  Case with 4 azimuths.
-C
-        IF (NAZ.EQ.4)  THEN
-          DO 10 L = LEV1,LEV2
-          DO 10 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX_U(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,1) * ( M_ALPHA(I,L,1) - M_MIN )
-     ^                    - SPECFAC(I,3) * ( M_ALPHA(I,L,3) - M_MIN ) )
-              FLUX_V(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,2) * ( M_ALPHA(I,L,2) - M_MIN )
-     ^                    - SPECFAC(I,4) * ( M_ALPHA(I,L,4) - M_MIN ) )
-            END IF
- 10       CONTINUE
-        END IF
-C
-C  Case with 8 azimuths.
-C
-        IF (NAZ.EQ.8)  THEN
-          DO 20 L = LEV1,LEV2
-          DO 20 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX2 = SPECFAC(I,2) * ( M_ALPHA(I,L,2) - M_MIN )
-              FLUX4 = SPECFAC(I,4) * ( M_ALPHA(I,L,4) - M_MIN )
-              FLUX6 = SPECFAC(I,6) * ( M_ALPHA(I,L,6) - M_MIN )
-              FLUX8 = SPECFAC(I,8) * ( M_ALPHA(I,L,8) - M_MIN )
-              FLUX_U(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,1) * ( M_ALPHA(I,L,1) - M_MIN )
-     ^                    - SPECFAC(I,5) * ( M_ALPHA(I,L,5) - M_MIN )
-     ^                    + COS45 * ( FLUX2 - FLUX4 - FLUX6 + FLUX8 ) )
-              FLUX_V(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,3) * ( M_ALPHA(I,L,3) - M_MIN )
-     ^                    - SPECFAC(I,7) * ( M_ALPHA(I,L,7) - M_MIN )
-     ^                    + COS45 * ( FLUX2 + FLUX4 - FLUX6 - FLUX8 ) )
-            END IF
- 20       CONTINUE
-        END IF
-C
-C  Case with 12 azimuths.
-C
-        IF (NAZ.EQ.12)  THEN
-          DO 30 L = LEV1,LEV2
-          DO 30 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX2  = SPECFAC(I,2)  * ( M_ALPHA(I,L,2)  - M_MIN )
-              FLUX3  = SPECFAC(I,3)  * ( M_ALPHA(I,L,3)  - M_MIN )
-              FLUX5  = SPECFAC(I,5)  * ( M_ALPHA(I,L,5)  - M_MIN )
-              FLUX6  = SPECFAC(I,6)  * ( M_ALPHA(I,L,6)  - M_MIN )
-              FLUX8  = SPECFAC(I,8)  * ( M_ALPHA(I,L,8)  - M_MIN )
-              FLUX9  = SPECFAC(I,9)  * ( M_ALPHA(I,L,9)  - M_MIN )
-              FLUX11 = SPECFAC(I,11) * ( M_ALPHA(I,L,11) - M_MIN )
-              FLUX12 = SPECFAC(I,12) * ( M_ALPHA(I,L,12) - M_MIN )
-              FLUX_U(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,1) * ( M_ALPHA(I,L,1) - M_MIN )
-     ^                    - SPECFAC(I,7) * ( M_ALPHA(I,L,7) - M_MIN )
-     ^                    + COS30 * ( FLUX2 - FLUX6 - FLUX8 + FLUX12 ) 
-     ^                    + SIN30 * ( FLUX3 - FLUX5 - FLUX9 + FLUX11 ) )
-              FLUX_V(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,4)  * ( M_ALPHA(I,L,4)  - M_MIN )
-     ^                    - SPECFAC(I,10) * ( M_ALPHA(I,L,10) - M_MIN )
-     ^                    + COS30 * ( FLUX3 + FLUX5 - FLUX9 - FLUX11 ) 
-     ^                    + SIN30 * ( FLUX2 + FLUX6 - FLUX8 - FLUX12 ) )
-            END IF
- 30       CONTINUE
-        END IF
-C
-C  Case with 16 azimuths.
-C
-        IF (NAZ.EQ.16)  THEN
-          DO 40 L = LEV1,LEV2
-          DO 40 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX2  = SPECFAC(I,2)  * ( M_ALPHA(I,L,2)  - M_MIN )
-              FLUX3  = SPECFAC(I,3)  * ( M_ALPHA(I,L,3)  - M_MIN )
-              FLUX4  = SPECFAC(I,4)  * ( M_ALPHA(I,L,4)  - M_MIN )
-              FLUX6  = SPECFAC(I,6)  * ( M_ALPHA(I,L,6)  - M_MIN )
-              FLUX7  = SPECFAC(I,7)  * ( M_ALPHA(I,L,7)  - M_MIN )
-              FLUX8  = SPECFAC(I,8)  * ( M_ALPHA(I,L,8)  - M_MIN )
-              FLUX10 = SPECFAC(I,10) * ( M_ALPHA(I,L,10) - M_MIN )
-              FLUX11 = SPECFAC(I,11) * ( M_ALPHA(I,L,11) - M_MIN )
-              FLUX12 = SPECFAC(I,12) * ( M_ALPHA(I,L,12) - M_MIN )
-              FLUX14 = SPECFAC(I,14) * ( M_ALPHA(I,L,14) - M_MIN )
-              FLUX15 = SPECFAC(I,15) * ( M_ALPHA(I,L,15) - M_MIN )
-              FLUX16 = SPECFAC(I,16) * ( M_ALPHA(I,L,16) - M_MIN )
-              FLUX_U(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,1) * ( M_ALPHA(I,L,1) - M_MIN )
-     ^                    - SPECFAC(I,9) * ( M_ALPHA(I,L,9) - M_MIN )
-     ^                   + COS22 * ( FLUX2 - FLUX8 - FLUX10 + FLUX16 ) 
-     ^                   + COS45 * ( FLUX3 - FLUX7 - FLUX11 + FLUX15 ) 
-     ^                   + SIN22 * ( FLUX4 - FLUX6 - FLUX12 + FLUX14 ) )
-              FLUX_V(I,L) = DENSB(I) * (
-     ^                      SPECFAC(I,5)  * ( M_ALPHA(I,L,5)  - M_MIN )
-     ^                    - SPECFAC(I,13) * ( M_ALPHA(I,L,13) - M_MIN )
-     ^                   + COS22 * ( FLUX4 + FLUX6 - FLUX12 - FLUX14 ) 
-     ^                   + COS45 * ( FLUX3 + FLUX7 - FLUX11 - FLUX15 ) 
-     ^                   + SIN22 * ( FLUX2 + FLUX8 - FLUX10 - FLUX16 ) )
-            END IF
- 40       CONTINUE
-        END IF
-C
-      END IF
-C
-C  Sum over azimuths for case where SLOPE not equal to 1.
-C
-      IF (SLOPE.NE.1.)  THEN
+  !
+  !  internal variables.
+  !  -------------------
+  !
+  integer  :: i
+  integer  :: l
+  integer  :: lev1p
+  integer  :: lev2m
+  real    :: cos45
+  real    :: cos30
+  real    :: sin30
+  real    :: cos22
+  real    :: sin22
+  real    :: ddz
+  real    :: ddz2
+  real    :: zero
+  real    :: mms
+  real    :: flux2
+  real    :: flux3
+  real    :: flux4
+  real    :: flux5
+  real    :: flux6
+  real    :: flux7
+  real    :: flux8
+  real    :: flux9
+  real    :: flux10
+  real    :: flux11
+  real    :: flux12
+  real    :: flux14
+  real    :: flux15
+  real    :: flux16
+  data  cos45 / 0.7071068 /
+  data  cos30 / 0.8660254 /, sin30 / 0.5       /
+  data  cos22 / 0.9238795 /, sin22 / 0.3826834 /
+  data  zero / 0. /
+  !-----------------------------------------------------------------------
+  !
+  lev1p = lev1 + 1
+  lev2m = lev2 - 1
+  !
+  !  sum over azimuths for case where slope = 1 (note: this is the only
+  !  value of the slope for which a nonzero m_min is used).
+  !
+  if (slope == 1.) then
+    !
+    !  case with 4 azimuths.
+    !
+    if (naz == 4) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux_u(i,l) = densb(i) * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                            - specfac(i,3) * (m_alpha(i,l,3) - m_min) )
+            flux_v(i,l) = densb(i) * ( &
+                            specfac(i,2) * (m_alpha(i,l,2) - m_min) &
+                            - specfac(i,4) * (m_alpha(i,l,4) - m_min) )
+          end if
+        end do
+      end do ! loop 10
+    end if
+    !
+    !  case with 8 azimuths.
+    !
+    if (naz == 8) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux2 = specfac(i,2) * ( m_alpha(i,l,2) - m_min)
+            flux4 = specfac(i,4) * ( m_alpha(i,l,4) - m_min)
+            flux6 = specfac(i,6) * ( m_alpha(i,l,6) - m_min)
+            flux8 = specfac(i,8) * ( m_alpha(i,l,8) - m_min)
+            flux_u(i,l) = densb(i) * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                            - specfac(i,5) * (m_alpha(i,l,5) - m_min) &
+                            + cos45 * (flux2 - flux4 - flux6 + flux8) )
+            flux_v(i,l) = densb(i) * ( &
+                            specfac(i,3) * (m_alpha(i,l,3) - m_min) &
+                            - specfac(i,7) * (m_alpha(i,l,7) - m_min) &
+                            + cos45 * (flux2 + flux4 - flux6 - flux8) )
+          end if
+        end do
+      end do ! loop 20
+    end if
+    !
+    !  case with 12 azimuths.
+    !
+    if (naz == 12) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux2  = specfac(i,2)  * ( m_alpha(i,l,2)  - m_min)
+            flux3  = specfac(i,3)  * ( m_alpha(i,l,3)  - m_min)
+            flux5  = specfac(i,5)  * ( m_alpha(i,l,5)  - m_min)
+            flux6  = specfac(i,6)  * ( m_alpha(i,l,6)  - m_min)
+            flux8  = specfac(i,8)  * ( m_alpha(i,l,8)  - m_min)
+            flux9  = specfac(i,9)  * ( m_alpha(i,l,9)  - m_min)
+            flux11 = specfac(i,11) * ( m_alpha(i,l,11) - m_min)
+            flux12 = specfac(i,12) * ( m_alpha(i,l,12) - m_min)
+            flux_u(i,l) = densb(i) * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                            - specfac(i,7) * (m_alpha(i,l,7) - m_min) &
+                            + cos30 * (flux2 - flux6 - flux8 + flux12) &
+                            + sin30 * (flux3 - flux5 - flux9 + flux11) )
+            flux_v(i,l) = densb(i) * ( &
+                            specfac(i,4)  * (m_alpha(i,l,4)  - m_min) &
+                            - specfac(i,10) * (m_alpha(i,l,10) - m_min) &
+                            + cos30 * (flux3 + flux5 - flux9 - flux11) &
+                            + sin30 * (flux2 + flux6 - flux8 - flux12) )
+          end if
+        end do
+      end do ! loop 30
+    end if
+    !
+    !  case with 16 azimuths.
+    !
+    if (naz == 16) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux2  = specfac(i,2)  * ( m_alpha(i,l,2)  - m_min)
+            flux3  = specfac(i,3)  * ( m_alpha(i,l,3)  - m_min)
+            flux4  = specfac(i,4)  * ( m_alpha(i,l,4)  - m_min)
+            flux6  = specfac(i,6)  * ( m_alpha(i,l,6)  - m_min)
+            flux7  = specfac(i,7)  * ( m_alpha(i,l,7)  - m_min)
+            flux8  = specfac(i,8)  * ( m_alpha(i,l,8)  - m_min)
+            flux10 = specfac(i,10) * ( m_alpha(i,l,10) - m_min)
+            flux11 = specfac(i,11) * ( m_alpha(i,l,11) - m_min)
+            flux12 = specfac(i,12) * ( m_alpha(i,l,12) - m_min)
+            flux14 = specfac(i,14) * ( m_alpha(i,l,14) - m_min)
+            flux15 = specfac(i,15) * ( m_alpha(i,l,15) - m_min)
+            flux16 = specfac(i,16) * ( m_alpha(i,l,16) - m_min)
+            flux_u(i,l) = densb(i) * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) - m_min) &
+                            - specfac(i,9) * (m_alpha(i,l,9) - m_min) &
+                            + cos22 * (flux2 - flux8 - flux10 + flux16) &
+                            + cos45 * (flux3 - flux7 - flux11 + flux15) &
+                            + sin22 * (flux4 - flux6 - flux12 + flux14) )
+            flux_v(i,l) = densb(i) * ( &
+                            specfac(i,5)  * (m_alpha(i,l,5)  - m_min) &
+                            - specfac(i,13) * (m_alpha(i,l,13) - m_min) &
+                            + cos22 * (flux4 + flux6 - flux12 - flux14) &
+                            + cos45 * (flux3 + flux7 - flux11 - flux15) &
+                            + sin22 * (flux2 + flux8 - flux10 - flux16) )
+          end if
+        end do
+      end do ! loop 40
+    end if
+    !
+  end if
+  !
+  !  sum over azimuths for case where slope not equal to 1.
+  !
+  if (slope /= 1.) then
 
-        MMS = M_MIN**SLOPE
-C
-C  Case with 4 azimuths.
-C
-        IF (NAZ.EQ.4)  THEN
-          DO 50 L = LEV1,LEV2
-          DO 50 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX_U(I,L) = DENSB(I) / SLOPE * (
-     ^                  SPECFAC(I,1) * ( M_ALPHA(I,L,1)**SLOPE - MMS )
-     ^                - SPECFAC(I,3) * ( M_ALPHA(I,L,3)**SLOPE - MMS ) )
-              FLUX_V(I,L) = DENSB(I) / SLOPE * (
-     ^                  SPECFAC(I,2) * ( M_ALPHA(I,L,2)**SLOPE - MMS )
-     ^                - SPECFAC(I,4) * ( M_ALPHA(I,L,4)**SLOPE - MMS ) )
-            END IF
- 50       CONTINUE
-        END IF
-C
-C  Case with 8 azimuths.
-C
-        IF (NAZ.EQ.8)  THEN
-          DO 60 L = LEV1,LEV2
-          DO 60 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX2 = SPECFAC(I,2) * ( M_ALPHA(I,L,2)**SLOPE - MMS )
-              FLUX4 = SPECFAC(I,4) * ( M_ALPHA(I,L,4)**SLOPE - MMS )
-              FLUX6 = SPECFAC(I,6) * ( M_ALPHA(I,L,6)**SLOPE - MMS )
-              FLUX8 = SPECFAC(I,8) * ( M_ALPHA(I,L,8)**SLOPE - MMS )
-              FLUX_U(I,L) = DENSB(I) / SLOPE * (
-     ^                  SPECFAC(I,1) * ( M_ALPHA(I,L,1)**SLOPE - MMS )
-     ^                - SPECFAC(I,5) * ( M_ALPHA(I,L,5)**SLOPE - MMS )
-     ^                   + COS45 * ( FLUX2 - FLUX4 - FLUX6 + FLUX8 ) )
-              FLUX_V(I,L) =  DENSB(I) / SLOPE * (
-     ^                  SPECFAC(I,3) * ( M_ALPHA(I,L,3)**SLOPE - MMS )
-     ^                - SPECFAC(I,7) * ( M_ALPHA(I,L,7)**SLOPE - MMS )
-     ^                   + COS45 * ( FLUX2 + FLUX4 - FLUX6 - FLUX8 ) )
-            END IF
- 60       CONTINUE
-        END IF
-C
-C  Case with 12 azimuths.
-C
-        IF (NAZ.EQ.12)  THEN
-          DO 70 L = LEV1,LEV2
-          DO 70 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX2  = SPECFAC(I,2)  * ( M_ALPHA(I,L,2)**SLOPE - MMS )
-              FLUX3  = SPECFAC(I,3)  * ( M_ALPHA(I,L,3)**SLOPE - MMS )
-              FLUX5  = SPECFAC(I,5)  * ( M_ALPHA(I,L,5)**SLOPE - MMS )
-              FLUX6  = SPECFAC(I,6)  * ( M_ALPHA(I,L,6)**SLOPE - MMS )
-              FLUX8  = SPECFAC(I,8)  * ( M_ALPHA(I,L,8)**SLOPE - MMS )
-              FLUX9  = SPECFAC(I,9)  * ( M_ALPHA(I,L,9)**SLOPE - MMS )
-              FLUX11 = SPECFAC(I,11) * ( M_ALPHA(I,L,11)**SLOPE - MMS )
-              FLUX12 = SPECFAC(I,12) * ( M_ALPHA(I,L,12)**SLOPE - MMS )
-              FLUX_U(I,L) = DENSB(I) / SLOPE * (
-     ^                   SPECFAC(I,1) * ( M_ALPHA(I,L,1)**SLOPE - MMS )
-     ^                 - SPECFAC(I,7) * ( M_ALPHA(I,L,7)**SLOPE - MMS )
-     ^                    + COS30 * ( FLUX2 - FLUX6 - FLUX8 + FLUX12 ) 
-     ^                    + SIN30 * ( FLUX3 - FLUX5 - FLUX9 + FLUX11 ) )
-              FLUX_V(I,L) =  DENSB(I) / SLOPE * (
-     ^                  SPECFAC(I,4)  * ( M_ALPHA(I,L,4)**SLOPE - MMS )
-     ^                - SPECFAC(I,10) * ( M_ALPHA(I,L,10)**SLOPE - MMS )
-     ^                    + COS30 * ( FLUX3 + FLUX5 - FLUX9 - FLUX11 ) 
-     ^                    + SIN30 * ( FLUX2 + FLUX6 - FLUX8 - FLUX12 ) )
-            END IF
- 70       CONTINUE
-        END IF
-C
-C  Case with 16 azimuths.
-C
-        IF (NAZ.EQ.16)  THEN
-          DO 80 L = LEV1,LEV2
-          DO 80 I = IL1,IL2
-            IF (DRAGIL(I,L).eq.1)  THEN
-              FLUX2  = SPECFAC(I,2)  * ( M_ALPHA(I,L,2)**SLOPE - MMS )
-              FLUX3  = SPECFAC(I,3)  * ( M_ALPHA(I,L,3)**SLOPE - MMS )
-              FLUX4  = SPECFAC(I,4)  * ( M_ALPHA(I,L,4)**SLOPE - MMS )
-              FLUX6  = SPECFAC(I,6)  * ( M_ALPHA(I,L,6)**SLOPE - MMS )
-              FLUX7  = SPECFAC(I,7)  * ( M_ALPHA(I,L,7)**SLOPE - MMS )
-              FLUX8  = SPECFAC(I,8)  * ( M_ALPHA(I,L,8)**SLOPE - MMS )
-              FLUX10 = SPECFAC(I,10) * ( M_ALPHA(I,L,10)**SLOPE - MMS )
-              FLUX11 = SPECFAC(I,11) * ( M_ALPHA(I,L,11)**SLOPE - MMS )
-              FLUX12 = SPECFAC(I,12) * ( M_ALPHA(I,L,12)**SLOPE - MMS )
-              FLUX14 = SPECFAC(I,14) * ( M_ALPHA(I,L,14)**SLOPE - MMS )
-              FLUX15 = SPECFAC(I,15) * ( M_ALPHA(I,L,15)**SLOPE - MMS )
-              FLUX16 = SPECFAC(I,16) * ( M_ALPHA(I,L,16)**SLOPE - MMS )
-              FLUX_U(I,L) = DENSB(I) / SLOPE * (
-     ^                   SPECFAC(I,1) * ( M_ALPHA(I,L,1)**SLOPE - MMS )
-     ^                 - SPECFAC(I,9) * ( M_ALPHA(I,L,9)**SLOPE - MMS )
-     ^                   + COS22 * ( FLUX2 - FLUX8 - FLUX10 + FLUX16 ) 
-     ^                   + COS45 * ( FLUX3 - FLUX7 - FLUX11 + FLUX15 ) 
-     ^                   + SIN22 * ( FLUX4 - FLUX6 - FLUX12 + FLUX14 ) )
-              FLUX_V(I,L) =  DENSB(I) / SLOPE * (
-     ^                  SPECFAC(I,5)  * ( M_ALPHA(I,L,5)**SLOPE - MMS )
-     ^                - SPECFAC(I,13) * ( M_ALPHA(I,L,13)**SLOPE - MMS )
-     ^                   + COS22 * ( FLUX4 + FLUX6 - FLUX12 - FLUX14 ) 
-     ^                   + COS45 * ( FLUX3 + FLUX7 - FLUX11 - FLUX15 ) 
-     ^                   + SIN22 * ( FLUX2 + FLUX8 - FLUX10 - FLUX16 ) )
-            END IF
- 80       CONTINUE
-        END IF
-C
-      END IF
-C
-C  Calculate drag at intermediate levels using centered differences.
-C      
-      DO 90 L = LEV1P,LEV2M
-      DO 90 I = IL1,IL2
-        IF (DRAGIL(I,L).eq.1)  THEN
-          DDZ2 = DENSITY(I,L) * ( ALT(I,L+1) - ALT(I,L-1) )
-          DRAG_U(I,L) = - ( FLUX_U(I,L+1) - FLUX_U(I,L-1) ) / DDZ2
-          DRAG_V(I,L) = - ( FLUX_V(I,L+1) - FLUX_V(I,L-1) ) / DDZ2
-        END IF
- 90   CONTINUE
-C
-C  Drag at first and last levels using one-side differences.
-C 
-      DO 100 I = IL1,IL2
-        IF (DRAGIL(I,LEV1).eq.1)  THEN
-          DDZ = DENSITY(I,LEV1) * ( ALT(I,LEV1P) - ALT(I,LEV1) ) 
-          DRAG_U(I,LEV1) = - ( FLUX_U(I,LEV1P) - FLUX_U(I,LEV1) ) / DDZ
-          DRAG_V(I,LEV1) = - ( FLUX_V(I,LEV1P) - FLUX_V(I,LEV1) ) / DDZ
-        END IF
- 100  CONTINUE
-      DO 110 I = IL1,IL2
-        IF (DRAGIL(I,LEV2).eq.1)  THEN
-          DDZ = DENSITY(I,LEV2) * ( ALT(I,LEV2) - ALT(I,LEV2M) )
-          DRAG_U(I,LEV2) = - ( FLUX_U(I,LEV2) - FLUX_U(I,LEV2M) ) / DDZ
-          DRAG_V(I,LEV2) = - ( FLUX_V(I,LEV2) - FLUX_V(I,LEV2M) ) / DDZ
-        END IF
- 110  CONTINUE
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+    mms = m_min ** slope
+    !
+    !  case with 4 azimuths.
+    !
+    if (naz == 4) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux_u(i,l) = densb(i) / slope * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                            - specfac(i,3) * (m_alpha(i,l,3) ** slope - mms) )
+            flux_v(i,l) = densb(i) / slope * ( &
+                            specfac(i,2) * (m_alpha(i,l,2) ** slope - mms) &
+                            - specfac(i,4) * (m_alpha(i,l,4) ** slope - mms) )
+          end if
+        end do
+      end do ! loop 50
+    end if
+    !
+    !  case with 8 azimuths.
+    !
+    if (naz == 8) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux2 = specfac(i,2) * ( m_alpha(i,l,2) ** slope - mms)
+            flux4 = specfac(i,4) * ( m_alpha(i,l,4) ** slope - mms)
+            flux6 = specfac(i,6) * ( m_alpha(i,l,6) ** slope - mms)
+            flux8 = specfac(i,8) * ( m_alpha(i,l,8) ** slope - mms)
+            flux_u(i,l) = densb(i) / slope * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                            - specfac(i,5) * (m_alpha(i,l,5) ** slope - mms) &
+                            + cos45 * (flux2 - flux4 - flux6 + flux8) )
+            flux_v(i,l) =  densb(i) / slope * ( &
+                            specfac(i,3) * (m_alpha(i,l,3) ** slope - mms) &
+                            - specfac(i,7) * (m_alpha(i,l,7) ** slope - mms) &
+                            + cos45 * (flux2 + flux4 - flux6 - flux8) )
+          end if
+        end do
+      end do ! loop 60
+    end if
+    !
+    !  case with 12 azimuths.
+    !
+    if (naz == 12) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux2  = specfac(i,2)  * ( m_alpha(i,l,2) ** slope - mms)
+            flux3  = specfac(i,3)  * ( m_alpha(i,l,3) ** slope - mms)
+            flux5  = specfac(i,5)  * ( m_alpha(i,l,5) ** slope - mms)
+            flux6  = specfac(i,6)  * ( m_alpha(i,l,6) ** slope - mms)
+            flux8  = specfac(i,8)  * ( m_alpha(i,l,8) ** slope - mms)
+            flux9  = specfac(i,9)  * ( m_alpha(i,l,9) ** slope - mms)
+            flux11 = specfac(i,11) * ( m_alpha(i,l,11) ** slope - mms)
+            flux12 = specfac(i,12) * ( m_alpha(i,l,12) ** slope - mms)
+            flux_u(i,l) = densb(i) / slope * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                            - specfac(i,7) * (m_alpha(i,l,7) ** slope - mms) &
+                            + cos30 * (flux2 - flux6 - flux8 + flux12) &
+                            + sin30 * (flux3 - flux5 - flux9 + flux11) )
+            flux_v(i,l) =  densb(i) / slope * ( &
+                            specfac(i,4)  * (m_alpha(i,l,4) ** slope - mms) &
+                            - specfac(i,10) * (m_alpha(i,l,10) ** slope - mms) &
+                            + cos30 * (flux3 + flux5 - flux9 - flux11) &
+                            + sin30 * (flux2 + flux6 - flux8 - flux12) )
+          end if
+        end do
+      end do ! loop 70
+    end if
+    !
+    !  case with 16 azimuths.
+    !
+    if (naz == 16) then
+      do l = lev1,lev2
+        do i = il1,il2
+          if (dragil(i,l) == 1) then
+            flux2  = specfac(i,2)  * ( m_alpha(i,l,2) ** slope - mms)
+            flux3  = specfac(i,3)  * ( m_alpha(i,l,3) ** slope - mms)
+            flux4  = specfac(i,4)  * ( m_alpha(i,l,4) ** slope - mms)
+            flux6  = specfac(i,6)  * ( m_alpha(i,l,6) ** slope - mms)
+            flux7  = specfac(i,7)  * ( m_alpha(i,l,7) ** slope - mms)
+            flux8  = specfac(i,8)  * ( m_alpha(i,l,8) ** slope - mms)
+            flux10 = specfac(i,10) * ( m_alpha(i,l,10) ** slope - mms)
+            flux11 = specfac(i,11) * ( m_alpha(i,l,11) ** slope - mms)
+            flux12 = specfac(i,12) * ( m_alpha(i,l,12) ** slope - mms)
+            flux14 = specfac(i,14) * ( m_alpha(i,l,14) ** slope - mms)
+            flux15 = specfac(i,15) * ( m_alpha(i,l,15) ** slope - mms)
+            flux16 = specfac(i,16) * ( m_alpha(i,l,16) ** slope - mms)
+            flux_u(i,l) = densb(i) / slope * ( &
+                            specfac(i,1) * (m_alpha(i,l,1) ** slope - mms) &
+                            - specfac(i,9) * (m_alpha(i,l,9) ** slope - mms) &
+                            + cos22 * (flux2 - flux8 - flux10 + flux16) &
+                            + cos45 * (flux3 - flux7 - flux11 + flux15) &
+                            + sin22 * (flux4 - flux6 - flux12 + flux14) )
+            flux_v(i,l) =  densb(i) / slope * ( &
+                            specfac(i,5)  * (m_alpha(i,l,5) ** slope - mms) &
+                            - specfac(i,13) * (m_alpha(i,l,13) ** slope - mms) &
+                            + cos22 * (flux4 + flux6 - flux12 - flux14) &
+                            + cos45 * (flux3 + flux7 - flux11 - flux15) &
+                            + sin22 * (flux2 + flux8 - flux10 - flux16) )
+          end if
+        end do
+      end do ! loop 80
+    end if
+    !
+  end if
+  !
+  !  calculate drag at intermediate levels using centered differences.
+  !
+  do l = lev1p,lev2m
+    do i = il1,il2
+      if (dragil(i,l) == 1) then
+        ddz2 = density(i,l) * ( alt(i,l + 1) - alt(i,l - 1) )
+        drag_u(i,l) = - ( flux_u(i,l + 1) - flux_u(i,l - 1) ) / ddz2
+        drag_v(i,l) = - ( flux_v(i,l + 1) - flux_v(i,l - 1) ) / ddz2
+      end if
+    end do
+  end do ! loop 90
+  !
+  !  drag at first and last levels using one-side differences.
+  !
+  do i = il1,il2
+    if (dragil(i,lev1) == 1) then
+      ddz = density(i,lev1) * ( alt(i,lev1p) - alt(i,lev1) )
+      drag_u(i,lev1) = - ( flux_u(i,lev1p) - flux_u(i,lev1) ) / ddz
+      drag_v(i,lev1) = - ( flux_v(i,lev1p) - flux_v(i,lev1) ) / ddz
+    end if
+  end do ! loop 100
+  do i = il1,il2
+    if (dragil(i,lev2) == 1) then
+      ddz = density(i,lev2) * ( alt(i,lev2) - alt(i,lev2m) )
+      drag_u(i,lev2) = - ( flux_u(i,lev2) - flux_u(i,lev2m) ) / ddz
+      drag_v(i,lev2) = - ( flux_v(i,lev2) - flux_v(i,lev2m) ) / ddz
+    end if
+  end do ! loop 110
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

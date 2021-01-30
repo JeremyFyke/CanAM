@@ -1,95 +1,101 @@
-      SUBROUTINE INTSD(FVOLO,FPHIS0,FDPHI0,PNUM,PMAS,PN0,PHI0, &
-                       PSI,PHIS0,DPHI0,WETRC,DRYRC, &
-                       ISDIAG,NFILT,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     INTEGRATION OF AEROSOL SIZE DISTRIBUTION FOR DIAGNOSTIC PURPOSES.
-!     A FILTER IS AVAILABLE FOR REMOVING UNRESOLVED/UNREALISTIC FEATURES
-!     OF THE SIZE DISTRIBUTION.
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SDCODE
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) ::  PHIS0,DPHI0,PNUM, &
-                                                      PMAS,PN0,PSI, &
-                                                      PHI0,WETRC
-      REAL, INTENT(IN), DIMENSION(ISEC)              :: DRYRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISDIAG)  :: FPHIS0,FDPHI0
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDIAG) :: FVOLO
-      REAL, DIMENSION(ILGA,LEVA,ISDIAG) :: FMOM3
-!
-!-----------------------------------------------------------------------
-!     * INTEGRATE PLA SIZE DISTRIBUTION OVER GIVEN SUB-SECTIONS.
-!
-      RMOM3=3.
-      FMOM3=0.
-      IF ( ISEC > 0 ) THEN
-        DO IS=1,ISEC
-        DO ISD=1,ISDIAG
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          FPH1=PHIS0(IL,L,IS)
-          FPH2=PHIS0(IL,L,IS)+DPHI0(IL,L,IS)
-          IF ( PNUM(IL,L,IS) > YTINY .AND. PMAS(IL,L,IS) > YTINY &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-            FGR=WETRC(IL,L,IS)/DRYRC(IS)
-            ALFGR=LOG(FGR)
-            FPH1=FPH1+ALFGR
-            FPH2=FPH2+ALFGR
-          ELSE
-            ALFGR=0.
-          ENDIF
-          IF (    ( FPHIS0(IL,L,ISD) >= FPH1 &
-              .AND. FPHIS0(IL,L,ISD) <= FPH2 ) &
-            .OR. ( (FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD)) >= FPH1 &
-             .AND. (FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD)) <= FPH2 ) ) THEN
-!
-!           * FOR FIRST PART OF THE SECTION.
-!
-            FPHIS1=MAX(FPHIS0(IL,L,ISD),FPH1)
-            FPHIE1=MIN(FPHIS0(IL,L,ISD)+FDPHI0(IL,L,ISD),FPH2)
-            FDPHI1=MAX(FPHIE1-FPHIS1,0.)
-            PHI0T=PHI0(IL,L,IS)+ALFGR
-            IF ( ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FMOM3(IL,L,ISD)=FMOM3(IL,L,ISD)+YCNST*PN0(IL,L,IS) &
-                      *SDINTB(PHI0T,PSI(IL,L,IS),RMOM3,FPHIS1,FDPHI1)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * FILTER THE VOLUME SIZE DISTRIBUTION. THE NUMBER OF SUB-SECTIONS
-!     * OVER THE WHICH THE FILTER IS APPLIED IS 2*NFILT+1.
-!
-      FRAC=1./REAL(2*NFILT+1)
-      FVOLO=FMOM3
-      DO ISX=1,ISDIAG
-        DO ISC=1,NFILT
-          IST=ISX+ISC
-          IF ( IST <= ISDIAG ) THEN
-            FVOLO(:,:,ISX)=FVOLO(:,:,ISX)+FMOM3(:,:,IST)
-          ENDIF
-        ENDDO
-        DO ISC=1,NFILT
-          IST=ISX-ISC
-          IF ( IST >= 1 ) THEN
-            FVOLO(:,:,ISX)=FVOLO(:,:,ISX)+FMOM3(:,:,IST)
-          ENDIF
-        ENDDO
-        FVOLO(:,:,ISX)=FVOLO(:,:,ISX)*FRAC
-      ENDDO
-!
-      END SUBROUTINE INTSD
+subroutine intsd(fvolo,fphis0,fdphi0,pnum,pmas,pn0,phi0, &
+                 psi,phis0,dphi0,wetrc,dryrc, &
+                 isdiag,nfilt,ilga,leva,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     integration of aerosol size distribution for diagnostic purposes.
+  !     a filter is available for removing unresolved/unrealistic features
+  !     of the size distribution.
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2010 - k.vonsalzen   newly installed.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use sdcode
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in), dimension(ilga,leva,isec) :: phis0
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0
+  real, intent(in), dimension(ilga,leva,isec) :: pnum
+  real, intent(in), dimension(ilga,leva,isec) :: pmas
+  real, intent(in), dimension(ilga,leva,isec) :: pn0
+  real, intent(in), dimension(ilga,leva,isec) :: psi
+  real, intent(in), dimension(ilga,leva,isec) :: phi0
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc
+  real, intent(in), dimension(isec)              :: dryrc
+  real, intent(in), dimension(ilga,leva,isdiag)  :: fphis0
+  real, intent(in), dimension(ilga,leva,isdiag)  :: fdphi0
+  real, intent(out), dimension(ilga,leva,isdiag) :: fvolo
+  real, dimension(ilga,leva,isdiag) :: fmom3
+  !
+  !-----------------------------------------------------------------------
+  !     * integrate pla size distribution over given sub-sections.
+  !
+  rmom3 = 3.
+  fmom3 = 0.
+  if (isec > 0) then
+    do is = 1,isec
+      do isd = 1,isdiag
+        do l = 1,leva
+          do il = 1,ilga
+            fph1 = phis0(il,l,is)
+            fph2 = phis0(il,l,is) + dphi0(il,l,is)
+            if (pnum(il,l,is) > ytiny .and. pmas(il,l,is) > ytiny &
+                .and. abs(psi(il,l,is) - yna) > ytiny) then
+              fgr = wetrc(il,l,is)/dryrc(is)
+              alfgr = log(fgr)
+              fph1 = fph1 + alfgr
+              fph2 = fph2 + alfgr
+            else
+              alfgr = 0.
+            end if
+            if (    (fphis0(il,l,isd) >= fph1 &
+                .and. fphis0(il,l,isd) <= fph2) &
+                .or. ( (fphis0(il,l,isd) + fdphi0(il,l,isd)) >= fph1 &
+                .and. (fphis0(il,l,isd) + fdphi0(il,l,isd)) <= fph2) ) then
+              !
+              !           * for first part of the section.
+              !
+              fphis1 = max(fphis0(il,l,isd),fph1)
+              fphie1 = min(fphis0(il,l,isd) + fdphi0(il,l,isd),fph2)
+              fdphi1 = max(fphie1 - fphis1,0.)
+              phi0t = phi0(il,l,is) + alfgr
+              if (abs(psi(il,l,is) - yna) > ytiny) then
+                fmom3(il,l,isd) = fmom3(il,l,isd) + ycnst * pn0(il,l,is) &
+                                  * sdintb(phi0t,psi(il,l,is),rmom3,fphis1,fdphi1)
+              end if
+            end if
+          end do
+        end do
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * filter the volume size distribution. the number of sub-sections
+  !     * over the which the filter is applied is 2*nfilt+1.
+  !
+  frac = 1./real(2 * nfilt + 1)
+  fvolo = fmom3
+  do isx = 1,isdiag
+    do isc = 1,nfilt
+      ist = isx + isc
+      if (ist <= isdiag) then
+        fvolo(:,:,isx) = fvolo(:,:,isx) + fmom3(:,:,ist)
+      end if
+    end do
+    do isc = 1,nfilt
+      ist = isx - isc
+      if (ist >= 1) then
+        fvolo(:,:,isx) = fvolo(:,:,isx) + fmom3(:,:,ist)
+      end if
+    end do
+    fvolo(:,:,isx) = fvolo(:,:,isx) * frac
+  end do
+  !
+end subroutine intsd

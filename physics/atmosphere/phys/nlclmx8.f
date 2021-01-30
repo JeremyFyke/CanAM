@@ -1,458 +1,541 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NLCLMX8(XROW,QH,TH,P,Z,ZF,DSHJ,SHXKJ,SQFLX,TQFLX,SHFLX,
-     1                   THFLX,CDM,CVSG,SIGMA,PRESSG,X,
-     2                   ITRPHS,DT,GRAV,RGAS,TVFA,TFREZ,
-     2                   TICE,HV,HS,IIWC,ILWC,MSG,IL1,IL2,ILG,ILEV,
-     3                   LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
-     4                   QINT,TVPPBL,TAU,XINT,SXFLX,
-     5                   BCR,PBLT,ZER,QTN,HMNN,
-     6                   QCW,ZCLF,ZCRAUT,SSH,ALMX,ALMC,VMODL,
-     7                   ALMIX,  DHLDZ,   DRWDZ,   HMNMIN,    QTMIN, 
-     8                   IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS       )     
-C
-C     * MAY 03/2018 - N.MCFARLANE. Added code to prevent statcld crashes.
-C     *                            Removed unused {ESW,ESI} statement functions.
-C     * FEB 10/2015 - M.LAZARE/      New version for gcm18:
-C     *               K.VONSALZEN:   - Comment-out lower bound on total
-C     *                                water (don't think we need it
-C     *                                any more due to implemented
-C     *                                improvements and bugfixes elsewhere).
-C     * JUL 31/2013 - M.LAZARE.    Previous version NLCLMX7 for gcm17:
-C     *                            Cosmetic changes (since QTN.ge.0. in
-C     *                            our tests) to:
-C     *                            - Print out warning if QTN<0 before
-C     *                              calling statcld5, then limit
-C     *                              it to be non-negative (2x).
-C     *                            - Pass in LVL and ICALL to statcld5
-C     *                              to aid in future debugging.
-C     * JUN 26/2013 - K.VONSALZEN. NEW VERSION FOR GCM17:
-C     *                            - CALLS NEW STATCLD5.
-C     * APR 29/2012 - K.VONSALZEN/ PREVIOUS VERSION NLCLMX6 FOR GCM16:
-C     *               M.LAZARE.    - CALLS NEW STATCLD4.
-C     * JAN 17/2008 - K.VONSALZEN/ PREVIOUS VERSION NLCLMX5 FOR GCM15G/H/I:
-C     *               M.LAZARE.    - CALLS NEW STATCLD3.
-C     *                            - BUGFIX IN EXPRESSION FOR USTAR TO
-C     *                              PROPERLY INCLUDE WIND SPEED. 
-C     *                            - MODIFIED CALCULATION OF ADJUSTMENT
-C     *                              TIMESCALE IN MIXED LAYER (TAU).
-C     *                            - USES CLEAR-SKY AND ALL-SKY MIXING
-C     *                              LENGTHS (ALMC AND ALMX, RESPECTIVELY)
-C     *                              TO DEFINE A CONSISTENT TOTAL
-C     *                              MIXING LENGTH (ALMIX) PASSED TO
-C     *                              STATCLD3.
-C     *                            - PASSES DT(=ADELT FROM PHYSICS)
-C     *                              TO NEW STATCLD3 IN PLACE OF
-C     *                              HARD-CODED 2.*DELT.
-C     *                            - GUSTINESS EFFECT NOW INCLUDED 
-C     *                              SINCE IS NOW ALREADY CONTAINED IN ZSPD
-C     *                              FROM PHYSICS.
-C     * JAN 13/2007 - K.VONSALZEN. PREVIOUS VERSION NLCLMX4 FOR GCM15F.
-C     *                            - MODIFIED CALL TO STATCLD2, IN
-C     *                              CONJUNCTION WITH CHANGES TO ADD
-C     *                              "QCWVAR".  
-C     * NOV 28/2006 - M.LAZARE/    - ADD CALCULATION FOR CNDROL,DEPROL
-C     *               K.VONSALZEN.   UNDER CONTROL OF "ISAVLS".
-C     *                            - MOVE MIXING OF TRACERS TO BEFORE 
-C     *                              CALCULATION OF MLSE AND TOTAL
-C     *                              WATER, SO PROFILES ARE WELL-MIXED
-C     *                              BEFORE BEING PROCESSED.  
-C     *                              NOTE THAT NOW CLOUD WATER AND ICE
-C     *                              ARE MIXED AS WELL.
-C     * JUN 19/2006 - M.LAZARE.    - CALLS NEW VERSION STATCLD2.
-C     *                            - COSMETIC: USE VARIABLE INSTEAD OF 
-C     *                              CONSTANT IN INTRINSICS SUCH AS "MAX",
-C     *                              SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                              WITH REAL*8.  
-C     * MAY 06/06 - K.VONSALZEN/ PREVIOUS VERSION NLCLMX3 FOR GCM15E:
-C     *             M.LAZARE.    - USE NEW COMMON SUBROUTINE STATCLD FOR 
-C     *                            UNRAVELLING.
-C     *                          - SINCE SIMILAR MIXING NOW ALSO DONE IN NEW
-C     *                            SUBROUTINE VRTDF14 (IE ALSO CALLS
-C     *                            STATCLD), PASS IN REQUIRED INPUT FIELDS
-C     *                            INSTEAD OF RE-DERIVING THEM HERE.
-C     *                          - REORDERING OF TERMS AND LIMITATION OF
-C     *                            FLUXES AT TOP OF MIXED LAYER TO IMPROVE
-C     *                            NUMERICAL ROBUSTNESS.
-C     *                          - REVISIONS TO ALMIX AND CONVECTIVE
-C     *                            CONTRIBUTION TO VARIANCE, CONSISTENT WITH
-C     *                            COND3.
-C     * DEC 14/05 - K.VONSALZEN/ PREVIOUS VERSION NLCLMX2 FOR GCM15D.
-C     *             M.LAZARE.    
-C     *
-C     * PERFORMS NON-LOCAL MIXING IN PLANETARY BOUNDARY LAYER BASED
-C     * ON SIMPLE ADJUSTMENT SCHEME. THE MIXING IS PERFORMED FOR LIQUID 
-C     * WATER STATIC ENERGY AND TOTAL WATER. TEMPERATURE AND SPECIFIC 
-C     * HUMIDITY ARE OBTAINED FROM UNRAVELLING PROCEDURE. A 
-C     * SEMI-IMPLICIT METHOD IS USED.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C 
-      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
-      REAL   QH   (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   TH   (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   DSHJ (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   Z    (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   P    (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   ZF   (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   SHXKJ(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   CVSG (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   SIGMA(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   ALMX (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   ALMC (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   SQFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   TQFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   SHFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   THFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   CDM    (ILG)       !<Variable description\f$[units]\f$
-      REAL   PRESSG (ILG)       !<Variable description\f$[units]\f$
-      REAL   X      (ILG)       !<Variable description\f$[units]\f$
-      REAL   PBLT   (ILG)       !<Variable description\f$[units]\f$
-      REAL   ZER    (ILG)       !<Variable description\f$[units]\f$
-      REAL   QTN    (ILG)       !<Variable description\f$[units]\f$
-      REAL   HMNN   (ILG)       !<Variable description\f$[units]\f$
-      REAL   QCW    (ILG)       !<Variable description\f$[units]\f$
-      REAL   ZCLF   (ILG)       !<Variable description\f$[units]\f$
-      REAL   ZCRAUT (ILG)       !<Variable description\f$[units]\f$
-      REAL   SSH    (ILG)       !<Variable description\f$[units]\f$
-      REAL   ALMIX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   DHLDZ  (ILG)       !<Variable description\f$[units]\f$
-      REAL   DRWDZ  (ILG)       !<Variable description\f$[units]\f$
-      REAL   HMNMIN (ILG)       !<Variable description\f$[units]\f$
-      REAL   QTMIN  (ILG)       !<Variable description\f$[units]\f$
-      REAL   VMODL  (ILG)       !<Variable description\f$[units]\f$
-      REAL   DSR  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   CHI  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   CPM  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   RRL  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   QT   (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   HMN  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  CNDROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  DEPROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  XLWROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  XICROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   DSMIX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   HINT   (ILG)       !<Variable description\f$[units]\f$
-      REAL   QINT   (ILG)       !<Variable description\f$[units]\f$
-      REAL   TVPPBL (ILG)       !<Variable description\f$[units]\f$
-      REAL   TAU    (ILG)       !<Variable description\f$[units]\f$
-      REAL   BCR    (ILG)       !<Variable description\f$[units]\f$
-      REAL   XINT(ILG,NTRAC)    !<Variable description\f$[units]\f$
-      REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
-      REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
+subroutine nlclmx8(xrow,qh,th,p,z,zf,dshj,shxkj,sqflx,tqflx,shflx, &
+                         thflx,cdm,cvsg,sigma,pressg,x, &
+                         itrphs,dt,grav,rgas,tvfa,tfrez, &
+                         tice,hv,hs,iiwc,ilwc,msg,il1,il2,ilg,ilev, &
+                         lev,ntrac,qt,hmn,dsr,chi,rrl,cpm,dsmix,hint, &
+                         qint,tvppbl,tau,xint,sxflx, &
+                         bcr,pblt,zer,qtn,hmnn, &
+                         qcw,zclf,zcraut,ssh,almx,almc,vmodl, &
+                         almix,  dhldz,   drwdz,   hmnmin,    qtmin, &
+                         imxl,cndrol,deprol,xlwrol,xicrol,isavls)
+  !
+  !     * may 03/2018 - n.mcfarlane. added code to prevent statcld crashes.
+  !     *                            removed unused {esw,esi} statement functions.
+  !     * feb 10/2015 - m.lazare/      new version for gcm18:
+  !     *               k.vonsalzen:   - comment-out lower bound on total
+  !     *                                water (don't think we need it
+  !     *                                any more due to implemented
+  !     *                                improvements and bugfixes else where).
+  !     * jul 31/2013 - m.lazare.    previous version nlclmx7 for gcm17:
+  !     *                            cosmetic changes (since qtn>=0. in
+  !     *                            our tests) to:
+  !     *                            - print out warning if qtn<0 before
+  !     *                              calling statcld5, then limit
+  !     *                              it to be non-negative (2x).
+  !     *                            - pass in lvl and icall to statcld5
+  !     *                              to aid in future debugging.
+  !     * jun 26/2013 - k.vonsalzen. new version for gcm17:
+  !     *                            - calls new statcld5.
+  !     * apr 29/2012 - k.vonsalzen/ previous version nlclmx6 for gcm16:
+  !     *               m.lazare.    - calls new statcld4.
+  !     * jan 17/2008 - k.vonsalzen/ previous version nlclmx5 for gcm15g/h/i:
+  !     *               m.lazare.    - calls new statcld3.
+  !     *                            - bugfix in expression for ustar to
+  !     *                              properly include wind speed.
+  !     *                            - modified calculation of adjustment
+  !     *                              timescale in mixed layer (tau).
+  !     *                            - uses clear-sky and all-sky mixing
+  !     *                              lengths (almc and almx, respectively)
+  !     *                              to define a consistent total
+  !     *                              mixing length (almix) passed to
+  !     *                              statcld3.
+  !     *                            - passes dt(=adelt from physics)
+  !     *                              to new statcld3 in place of
+  !     *                              hard-coded 2.*delt.
+  !     *                            - gustiness effect now included
+  !     *                              since is now already contained in zspd
+  !     *                              from physics.
+  !     * jan 13/2007 - k.vonsalzen. previous version nlclmx4 for gcm15f.
+  !     *                            - modified call to statcld2, in
+  !     *                              conjunction with changes to add
+  !     *                              "QCWVAR".
+  !     * nov 28/2006 - m.lazare/    - add calculation for cndrol,deprol
+  !     *               k.vonsalzen.   under control of "ISAVLS".
+  !     *                            - move mixing of tracers to before
+  !     *                              calculation of mlse and total
+  !     *                              water, so profiles are well-mixed
+  !     *                              before being processed.
+  !     *                              note that now cloud water and ice
+  !     *                              are mixed as well.
+  !     * jun 19/2006 - m.lazare.    - calls new version statcld2.
+  !     *                            - cosmetic: use variable instead of
+  !     *                              constant in intrinsics such as "MAX",
+  !     *                              so that can compile in 32-bit mode
+  !     *                              with real(8).
+  !     * may 06/06 - k.vonsalzen/ previous version nlclmx3 for gcm15e:
+  !     *             m.lazare.    - use new common subroutine statcld for
+  !     *                            unravelling.
+  !     *                          - since similar mixing now also done in new
+  !     *                            subroutine vrtdf14 (ie also calls
+  !     *                            statcld), pass in required input fields
+  !     *                            instead of re-deriving them here.
+  !     *                          - reordering of terms and limitation of
+  !     *                            fluxes at top of mixed layer to improve
+  !     *                            numerical robustness.
+  !     *                          - revisions to almix and convective
+  !     *                            contribution to variance, consistent with
+  !     *                            cond3.
+  !     * dec 14/05 - k.vonsalzen/ previous version nlclmx2 for gcm15d.
+  !     *             m.lazare.
+  !     *
+  !     * performs non-local mixing in planetary boundary layer based
+  !     * on simple adjustment scheme. the mixing is performed for liquid
+  !     * water static energy and total water. temperature and specific
+  !     * humidity are obtained from unravelling procedure. a
+  !     * semi-implicit method is used.
+  !
+  implicit none
+  real :: a
+  real :: acor1
+  real :: acort
+  real :: b
+  real :: buoy
+  real :: csigma
+  real :: dpbl
+  real :: dq1
+  real :: dq2
+  real :: dqsum
+  real :: drdqv
+  real :: dst
+  real :: dt
+  real :: dz
+  real :: eps1
+  real :: eps2
+  real :: expm1
+  real :: fac
+  real :: grav
+  real :: hs
+  real :: hv
+  integer :: icall
+  integer :: icvsg
+  integer :: idum
+  integer :: iiwc
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ilwc
+  integer :: isavls
+  integer :: isubg
+  integer :: l
+  integer :: lev
+  integer :: msg
+  integer :: n
+  integer :: ntrac
+  real :: one
+  real :: pz3
+  real :: qcwcrit
+  real :: qcwe
+  real :: qcwx
+  real :: qiwc
+  real :: qlwc
+  real :: qtnadj
+  real :: qv
+  real :: qve
+  real :: qvn
+  real :: rfx
+  real :: rgas
+  real :: rho
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: tauprp
+  real :: tfrez
+  real :: thflxt
+  real :: tice
+  real :: tn
+  real :: tpot
+  real :: tpv
+  real :: tqflxt
+  real :: tv
+  real :: tvfa
+  real :: tvpot
+  real :: ustar
+  real :: vptflx
+  real :: weigh
+  real :: wstar
+  real :: yfr
+  real :: ysec
+  real :: zepclc
+  real :: zero
+  real :: zsecfrl
+  !
+  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qh !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sigma !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sqflx !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tqflx !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: shflx !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: thflx !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: x !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pblt !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zer !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qtn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmnn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qcw !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zclf !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zcraut !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ssh !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: almix !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dhldz !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: drwdz !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmnmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qtmin !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vmodl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: chi !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cpm !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: rrl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: hmn !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: xlwrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: xicrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dsmix !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hint !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qint !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tvppbl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tau !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bcr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntrac) :: xint !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntrac) :: sxflx !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: acor !< Variable description\f$[units]\f$
 
-      INTEGER IMXL(ILG)         !<Variable description\f$[units]\f$
-      INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INTERNAL WORK ARRAY.
-C 
-      REAL  QCWVAR (ILG)
-C
-      PARAMETER ( QCWCRIT=0. )
-      PARAMETER ( TAUPRP=1.0 )
-      PARAMETER ( YSEC=0.999 )
-C
-      COMMON /EPS  / A,B,EPS1,EPS2                                     
-      COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
-C
-      DATA ZERO,ONE /0., 1./
-      DATA PZ3  /0.03/
-C=======================================================================
-C     * CONSTANTS.
-C
-      EXPM1=EXP(-1.)
-      CSIGMA=0.2
-      ICVSG=0
-      ISUBG=1
-      YFR=0.50
-      ZSECFRL=1.E-7
-      ZEPCLC=1.E-3
-C
-C     * INITIAL PROFILES OF THERMODYNAMIC PROPERTIES:
-C     * TOTAL WATER MIXING RATIO AND LIQUID WATER STATIC ENERGY,
-C  
-      DO 50 L=MSG+1,ILEV
-      DO 50 IL=IL1,IL2 
-        QCWX=(XROW(IL,L+1,ILWC)+XROW(IL,L+1,IIWC))*DSR(IL,L)
-        QV=QH(IL,L)*DSR(IL,L)
-        QT(IL,L)=QV+QCWX
-        DST=CPM(IL,L)*TH(IL,L)+GRAV*Z(IL,L)
-        HMN(IL,L)=DST-RRL(IL,L)*QCWX
- 50   CONTINUE  
-C
-C=======================================================================
-C     * DETERMINE DEPTH OF MIXED LAYER FROM ADJUSTMENT SCHEME FOR
-C     * MIXED LAYER WITH FLUXES ACROSS TOP AND BOTTOM LAYERS.
-C
-      L=ILEV
-      DO 100 IL=IL1,IL2
-        TVPOT=TH(IL,L)*(1.+TVFA*QH(IL,L))/SHXKJ(IL,L)
-        TVPPBL(IL)=TVPOT*ZF(IL,L)
-        HINT(IL)=HMN(IL,L)*DSHJ(IL,L)
-        QINT(IL)=QT (IL,L)*DSHJ(IL,L)
-        DSMIX(IL)=DSHJ(IL,L)
-        IMXL(IL)=L
-        BCR(IL)=9.E+20
-        HMNMIN(IL)=HMN(IL,L)
-        QTMIN(IL)=QT(IL,L)
- 100  CONTINUE
-C
-C     * PERFORM SEMI-IMPLICIT TIME INTEGRATION TO DETERMINE
-C     * THERMODYNAMIC PROPERTIES AT THE TOP OF THE VIRTUAL MIXED 
-C     * LAYER. USE BUOYANCY IN THAT LAYER (RELATIVE TO LAYER ABOVE)
-C     * TO DETERMINE DEPTH OF MIXED LAYER.
-C
-      DO 200 L=ILEV-1,MSG+2,-1
-       DO 125 IL=IL1,IL2
-        IF ( IMXL(IL).EQ.(L+1) ) THEN
-C
-C         * ADJUSTMENT TIME SCALE IN MIXED LAYER.
-C
-          RHO=100.*P(IL,ILEV)/(RGAS*TH(IL,ILEV))
-          DRDQV=1.
-          RFX=SQFLX(IL)*DRDQV/RHO
-          TPOT=TH(IL,ILEV)/SHXKJ(IL,ILEV)
-          VPTFLX=(SHFLX(IL)/(RHO*CPM(IL,ILEV)))*(1.+TVFA*QH(IL,ILEV))
-     1           +TVFA*RFX*TPOT
-          DPBL=ZF(IL,L+1)
-          WSTAR=MAX(GRAV*VPTFLX*DPBL/(TVPPBL(IL)/DPBL),ZERO)**(1./3.)
-          USTAR=SQRT(CDM(IL))*VMODL(IL)
-          TAU(IL)=TAUPRP*DPBL/MAX(SQRT(0.6*WSTAR**2+USTAR**2),PZ3)
-C
-C         * LIQ. WATER STATIC ENERGY AND TOTAL WATER AT TOP OF MIXED LAYER.
-C
-          FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
-          HMNMIN(IL)=MIN(HMNMIN(IL),HMN(IL,L+1))
-          THFLXT=MIN(THFLX(IL),SHFLX(IL)+YSEC*HMNMIN(IL)/(DT*FAC))
-          QTMIN(IL)=MIN(QTMIN(IL),QT(IL,L+1))
-          TQFLXT=MIN(TQFLX(IL),SQFLX(IL)+YSEC*QTMIN(IL)/(DT*FAC))
-          HMNN(IL)=WEIGH*HMN(IL,L+1)+(1.-WEIGH)*HINT(IL)/DSMIX(IL)
-     1            +DT*FAC*(SHFLX(IL)-THFLXT)
-          QTN (IL)=WEIGH*QT (IL,L+1)+(1.-WEIGH)*QINT(IL)/DSMIX(IL)
-     1            +DT*FAC*(SQFLX(IL)-TQFLXT)
-          IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX8',-1)
-c       QT(IL,L)=MAX(QT(IL,L),0.) 
-C
-          DZ       =Z   (IL,L-1)-Z  (IL,L)
-          DHLDZ(IL)=(HMN(IL,L-1)-HMN(IL,L))/DZ
-          DRWDZ(IL)=(QT (IL,L-1)-QT (IL,L))/DZ
-C
-          ALMIX(IL)=MAX(ALMX(IL,L),ALMC(IL,L),10.)
-          X(IL)=1.
-        ELSE
-          X(IL)=0. 
-        ENDIF
-  125  CONTINUE 
-C
-       IDUM=0
-       ICALL=3
-       CALL STATCLD5(QCW,ZCLF,SIGMA(1,L),ZCRAUT,QCWVAR,SSH,
-     1               CVSG(1,L),QTN,HMNN,CHI(1,L),CPM(1,L),
-     2               P(1,L),Z(1,L),RRL(1,L),ZER,X,
-     3               ALMIX,DHLDZ,DRWDZ,IDUM,
-     4               GRAV,DT,ILEV,ILG,IL1,IL2,ICVSG,ISUBG,
-     5               L,ICALL                                 )
-C
-       DO 150 IL=IL1,IL2
-         IF ( IMXL(IL).EQ.(L+1) ) THEN
-C
-C         * CLOUD LIQUID AND ICE WATER CONTENTS FROM DIAGNOSTIC
-C         * RELATIONSHIP.
-C
-          QLWC=(1.-CHI(IL,L))*QCW(IL)
-          QIWC=CHI(IL,L)*QCW(IL)
-C
-C         * ADJUSTED WATER VAPOUR MIXING RATIO AND TEMPERATURE.
-C
-          QVN=QTN(IL)-QCW(IL)
-          TN =(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNN(IL))/CPM(IL,L)
-C
-C         * BUOYANCY FOR AIR AT TOP OF VIRTUAL MIXED LAYER IN AMBIENT
-C         * AIR AT THAT LEVEL.
-C
-          QCWE=(XROW(IL,L+1,ILWC)+XROW(IL,L+1,IIWC))*DSR(IL,L)
-          QVE=QH(IL,L)*DSR(IL,L)
-          TV =TH(IL,L)*(1.+TVFA*QVE-(1.+TVFA)*QCWE)
-          TPV=TN      *(1.+TVFA*QVN-(1.+TVFA)*QCW(IL) )
-          BUOY=GRAV*( TPV-TV )/TV
-C
-C         * TEST FOR BUOYANCY.
-C
-          IF ( BUOY.GE.0. .AND. 
-     1        .NOT.(BUOY.GT.BCR(IL).AND.QCW(IL).GT.QCWCRIT)   ) THEN
-            IMXL(IL)=L
-C
-C         * VERTICALLY INTEGRATED LIQ. WATER ENERGY AND TOTAL WATER,
-C         * AND DEPTH OF MIXED LAYER.
-C
-            TVPOT=TH(IL,L)*(1.+TVFA*QH(IL,L))/SHXKJ(IL,L)
-            TVPPBL(IL)=TVPPBL(IL)+TVPOT*(ZF(IL,L)-ZF(IL,L+1))
-            HINT(IL)=HINT(IL)+HMN(IL,L)*DSHJ(IL,L)
-            QINT(IL)=QINT(IL)+QT (IL,L)*DSHJ(IL,L)
-            DSMIX(IL)=DSMIX(IL)+DSHJ(IL,L)
-            BCR(IL)=BUOY
-          ENDIF
-        ENDIF
-  150  CONTINUE
-  200 CONTINUE
-C
-C     TRACERS.
-C
-      DO 400 N=1,NTRAC 
-        IF ( ITRPHS(N).NE.0 .OR. N.EQ.ILWC .OR. N.EQ.IIWC ) THEN
-          DO 420 IL=IL1,IL2 
-            XINT (IL,N)=0.
-            SXFLX(IL,N)=0.
- 420      CONTINUE
-          DO 440 L=ILEV,MSG+1,-1 
-          DO 440 IL=IL1,IL2 
-            IF ( L.GE.IMXL(IL) ) THEN
-              XINT(IL,N)=XINT(IL,N)+XROW(IL,L+1,N)*DSHJ(IL,L)
-            ENDIF
- 440      CONTINUE
-          DO 460 L=ILEV,MSG+1,-1 
-          DO 460 IL=IL1,IL2 
-            IF ( L.GE.IMXL(IL) ) THEN
-C
-C             * PERFORM SEMI-IMPLICIT TIME INTEGRATION TO DETERMINE
-C             * THERMODYNAMIC PROPERTIES.
-C
-              FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-              WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),0.),1.)
-              XROW(IL,L+1,N)=WEIGH*XROW(IL,L+1,N)+(1.-WEIGH)*XINT(IL,N)
-     1                                    /DSMIX(IL)+DT*FAC*SXFLX(IL,N)
-            END IF         
- 460      CONTINUE
-        ENDIF
- 400  CONTINUE
-C
-C     * SAVE CLOUD WATER/ICE PROFILES AFTER MIXING AS PASSIVE TRACERS.
-C
-      IF ( ISAVLS.NE.0 ) THEN
-        DO 470 L=MSG+1,ILEV
-        DO 470 IL=IL1,IL2 
-          XLWROL(IL,L)=XROW(IL,L+1,ILWC)
-          XICROL(IL,L)=XROW(IL,L+1,IIWC)
- 470    CONTINUE
-      ENDIF
-C
-      DO 480 IL=IL1,IL2
-        ACOR(IL)=1.
- 480  CONTINUE
+  integer, dimension(ilg) :: imxl !< Variable description\f$[units]\f$
+  integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * internal work array.
+  !
+  real, dimension(ilg) :: qcwvar
+  !
+  parameter (qcwcrit = 0. )
+  parameter (tauprp = 1.0)
+  parameter (ysec = 0.999)
+  !
+  common /eps  / a,b,eps1,eps2
+  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  !
+  data zero,one /0., 1./
+  data pz3  /0.03/
+  !=======================================================================
+  !     * constants.
+  !
+  expm1 = exp( - 1.)
+  csigma = 0.2
+  icvsg = 0
+  isubg = 1
+  yfr = 0.50
+  zsecfrl = 1.e-7
+  zepclc = 1.e-3
+  !
+  !     * initial profiles of thermodynamic properties:
+  !     * total water mixing ratio and liquid water static energy,
+  !
+  do l = msg + 1,ilev
+    do il = il1,il2
+      qcwx = (xrow(il,l + 1,ilwc) + xrow(il,l + 1,iiwc)) * dsr(il,l)
+      qv = qh(il,l) * dsr(il,l)
+      qt(il,l) = qv + qcwx
+      dst = cpm(il,l) * th(il,l) + grav * z(il,l)
+      hmn(il,l) = dst - rrl(il,l) * qcwx
+    end do
+  end do ! loop 50
+  !
+  !=======================================================================
+  !     * determine depth of mixed layer from adjustment scheme for
+  !     * mixed layer with fluxes across top and bottom layers.
+  !
+  l = ilev
+  do il = il1,il2
+    tvpot = th(il,l) * (1. + tvfa * qh(il,l))/shxkj(il,l)
+    tvppbl(il) = tvpot * zf(il,l)
+    hint(il) = hmn(il,l) * dshj(il,l)
+    qint(il) = qt (il,l) * dshj(il,l)
+    dsmix(il) = dshj(il,l)
+    imxl(il) = l
+    bcr(il) = 9.e+20
+    hmnmin(il) = hmn(il,l)
+    qtmin(il) = qt(il,l)
+  end do ! loop 100
+  !
+  !     * perform semi-implicit time integration to determine
+  !     * thermodynamic properties at the top of the virtual mixed
+  !     * layer. use buoyancy in that layer (relative to layer above)
+  !     * to determine depth of mixed layer.
+  !
+  do l = ilev - 1,msg + 2, - 1
+    do il = il1,il2
+      if (imxl(il) == (l + 1) ) then
+        !
+        !         * adjustment time scale in mixed layer.
+        !
+        rho = 100. * p(il,ilev)/(rgas * th(il,ilev))
+        drdqv = 1.
+        rfx = sqflx(il) * drdqv/rho
+        tpot = th(il,ilev)/shxkj(il,ilev)
+        vptflx = (shflx(il)/(rho * cpm(il,ilev))) * (1. + tvfa * qh(il,ilev)) &
+                   + tvfa * rfx * tpot
+        dpbl = zf(il,l + 1)
+        wstar = max(grav * vptflx * dpbl/(tvppbl(il)/dpbl),zero) ** (1./3.)
+        ustar = sqrt(cdm(il)) * vmodl(il)
+        tau(il) = tauprp * dpbl/max(sqrt(0.6 * wstar ** 2 + ustar ** 2),pz3)
+        !
+        !         * liq. water static energy and total water at top of mixed layer.
+        !
+        fac = grav/(pressg(il) * dsmix(il))
+        weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
+        hmnmin(il) = min(hmnmin(il),hmn(il,l + 1))
+        thflxt = min(thflx(il),shflx(il) + ysec * hmnmin(il)/(dt * fac))
+        qtmin(il) = min(qtmin(il),qt(il,l + 1))
+        tqflxt = min(tqflx(il),sqflx(il) + ysec * qtmin(il)/(dt * fac))
+        hmnn(il) = weigh * hmn(il,l + 1) + (1. - weigh) * hint(il)/dsmix(il) &
+                     + dt * fac * (shflx(il) - thflxt)
+        qtn (il) = weigh * qt (il,l + 1) + (1. - weigh) * qint(il)/dsmix(il) &
+                     + dt * fac * (sqflx(il) - tqflxt)
+        if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 1)
+        !       qt(il,l)=max(qt(il,l),0.)
+        !
+        dz       = z   (il,l - 1) - z  (il,l)
+        dhldz(il) = (hmn(il,l - 1) - hmn(il,l))/dz
+        drwdz(il) = (qt (il,l - 1) - qt (il,l))/dz
+        !
+        almix(il) = max(almx(il,l),almc(il,l),10.)
+        x(il) = 1.
+      else
+        x(il) = 0.
+      end if
+    end do ! loop 125
+    !
+    idum = 0
+    icall = 3
+    call statcld5(qcw,zclf,sigma(1,l),zcraut,qcwvar,ssh, &
+                     cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
+                     p(1,l),z(1,l),rrl(1,l),zer,x, &
+                     almix,dhldz,drwdz,idum, &
+                     grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                     l,icall)
+    !
+    do il = il1,il2
+      if (imxl(il) == (l + 1) ) then
+        !
+        !         * cloud liquid and ice water contents from diagnostic
+        !         * relationship.
+        !
+        qlwc = (1. - chi(il,l)) * qcw(il)
+        qiwc = chi(il,l) * qcw(il)
+        !
+        !         * adjusted water vapour mixing ratio and temperature.
+        !
+        qvn = qtn(il) - qcw(il)
+        tn = (hv * qlwc + hs * qiwc - grav * z(il,l) + hmnn(il))/cpm(il,l)
+        !
+        !         * buoyancy for air at top of virtual mixed layer in ambient
+        !         * air at that level.
+        !
+        qcwe = (xrow(il,l + 1,ilwc) + xrow(il,l + 1,iiwc)) * dsr(il,l)
+        qve = qh(il,l) * dsr(il,l)
+        tv = th(il,l) * (1. + tvfa * qve - (1. + tvfa) * qcwe)
+        tpv = tn      * (1. + tvfa * qvn - (1. + tvfa) * qcw(il) )
+        buoy = grav * ( tpv - tv)/tv
+        !
+        !         * test for buoyancy.
+        !
+        if (buoy >= 0. .and. &
+            .not.(buoy > bcr(il) .and. qcw(il) > qcwcrit)   ) then
+          imxl(il) = l
+          !
+          !         * vertically integrated liq. water energy and total water,
+          !         * and depth of mixed layer.
+          !
+          tvpot = th(il,l) * (1. + tvfa * qh(il,l))/shxkj(il,l)
+          tvppbl(il) = tvppbl(il) + tvpot * (zf(il,l) - zf(il,l + 1))
+          hint(il) = hint(il) + hmn(il,l) * dshj(il,l)
+          qint(il) = qint(il) + qt (il,l) * dshj(il,l)
+          dsmix(il) = dsmix(il) + dshj(il,l)
+          bcr(il) = buoy
+        end if
+      end if
+    end do ! loop 150
+  end do ! loop 200
+  !
+  !     tracers.
+  !
+  do n = 1,ntrac
+    if (itrphs(n) /= 0 .or. n == ilwc .or. n == iiwc) then
+      do il = il1,il2
+        xint (il,n) = 0.
+        sxflx(il,n) = 0.
+      end do ! loop 420
+      do l = ilev,msg + 1, - 1
+        do il = il1,il2
+          if (l >= imxl(il) ) then
+            xint(il,n) = xint(il,n) + xrow(il,l + 1,n) * dshj(il,l)
+          end if
+        end do
+      end do ! loop 440
+      do l = ilev,msg + 1, - 1
+        do il = il1,il2
+          if (l >= imxl(il) ) then
+            !
+            !             * perform semi-implicit time integration to determine
+            !             * thermodynamic properties.
+            !
+            fac = grav/(pressg(il) * dsmix(il))
+            weigh = min(max(tau(il)/(tau(il) + dt),0.),1.)
+            xrow(il,l + 1,n) = weigh * xrow(il,l + 1,n) + (1. - weigh) * xint(il,n) &
+                                 /dsmix(il) + dt * fac * sxflx(il,n)
+          end if
+        end do
+      end do ! loop 460
+    end if
+  end do ! loop 400
+  !
+  !     * save cloud water/ice profiles after mixing as passive tracers.
+  !
+  if (isavls /= 0) then
+    do l = msg + 1,ilev
+      do il = il1,il2
+        xlwrol(il,l) = xrow(il,l + 1,ilwc)
+        xicrol(il,l) = xrow(il,l + 1,iiwc)
+      end do
+    end do ! loop 470
+  end if
+  !
+  do il = il1,il2
+    acor(il) = 1.
+  end do ! loop 480
 
-      DO 485 L=ILEV,MSG+1,-1
-      DO 485 IL=IL1,IL2
-        IF ( L.GE.IMXL(IL) ) THEN
-          FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
-          DQ1=DT*FAC*SQFLX(IL)
-          DQ2=(1.-WEIGH)*(QINT(IL)/DSMIX(IL)-QT(IL,L))
-          DQSUM=DQ1+DQ2
-          IF(DQSUM+QT(IL,L).LT.0.) THEN
-            CALL WRN('NLCLMX8',-3)
-            ACORT=-MAX(QT(IL,L),0.)/DQSUM
-            ACOR1=MAX(MIN(ACOR(IL),ACORT),0.)
-            ACOR(IL)=(3.-2.*ACOR1)*ACOR1**3
-          ENDIF
-        ENDIF
- 485  CONTINUE
-C
-C=======================================================================
-C     * CALCULATE NEW THERMODYNAMIC VALUES IN MIXED LAYER FOR GIVEN
-C     * MIXED LAYER DEPTH AND SURFACE FLUXES. EFFECTS OF FLUXES
-C     * ACROSS TOP OF MIXED LAYER ARE ACCOUNTED FOR IN PARAMETERIZATIONS
-C     * OF CONVECTION AND THEREFORE DO NOT AFFECT THESE CALCULATION.
-C
-      DO 550 L=ILEV,MSG+1,-1
-       DO 525 IL=IL1,IL2
-        IF ( L.GE.IMXL(IL) ) THEN
-C
-C         * LIQ. WATER STATIC ENERGY AND TOTAL WATER.
-C
-          FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-          WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
-          HMNN(IL)=WEIGH*HMN(IL,L)+(1.-WEIGH)*HINT(IL)/DSMIX(IL)
-     1            +DT*FAC*SHFLX(IL)
-          QTNADJ=QT(IL,L)+ACOR(IL)*((1.-WEIGH)*(QINT(IL)/
-     1           DSMIX(IL)-QT(IL,L))+DT*FAC*SQFLX(IL))
-          QTN (IL)=QTNADJ
-          IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMX8',-2)
-c         QTN(IL)=MAX(QTN(IL),0.) 
-C
-          DZ       =Z   (IL,L-1)-Z  (IL,L)
-          DHLDZ(IL)=(HMN(IL,L-1)-HMN(IL,L))/DZ
-          DRWDZ(IL)=(QT (IL,L-1)-QT (IL,L))/DZ
-          ALMIX(IL)=MAX(ALMX(IL,L),ALMC(IL,L),10.)
-          X(IL)=1.
-        ELSE
-          X(IL)=0.
-        ENDIF
-  525 CONTINUE 
-C
-      IDUM=0
-      ICALL=4
-      CALL STATCLD5(QCW,ZCLF,SIGMA(1,L),ZCRAUT,QCWVAR,SSH,
-     1               CVSG(1,L),QTN,HMNN,CHI(1,L),CPM(1,L),
-     2               P(1,L),Z(1,L),RRL(1,L),ZER,X,
-     3               ALMIX,DHLDZ,DRWDZ,IDUM,
-     4               GRAV,DT,ILEV,ILG,IL1,IL2,ICVSG,ISUBG,
-     5               L,ICALL                                 )
-C
-       DO 540 IL=IL1,IL2
-        IF ( L.GE.IMXL(IL) ) THEN
-C
-C         * CLOUD LIQUID AND ICE WATER CONTENTS FROM DIAGNOSTIC
-C         * RELATIONSHIP.
-C
-          QLWC=(1.-CHI(IL,L))*QCW(IL)
-          QIWC=CHI(IL,L)*QCW(IL)
-          XROW(IL,L+1,ILWC)=QLWC/DSR(IL,L)
-          XROW(IL,L+1,IIWC)=QIWC/DSR(IL,L)
-C
-C         * ADJUSTED WATER VAPOUR MIXING RATIO AND TEMPERATURE.
-C
-          QVN=QTN(IL)-QCW(IL)
-          QH(IL,L)=QVN/DSR(IL,L)
-          TH(IL,L)=(HV*QLWC+HS*QIWC-GRAV*Z(IL,L)+HMNN(IL))/CPM(IL,L)
-        ENDIF
-  540  CONTINUE
-  550 CONTINUE
-C
-C     * SAVE CONDENSATION/DEPOSITION TENDENCIES.
-C
-      IF ( ISAVLS.NE.0 ) THEN
-        DO 600 L=MSG+1,ILEV
-        DO 600 IL=IL1,IL2 
-          CNDROL(IL,L)=(XROW(IL,L+1,ILWC)-XLWROL(IL,L))/DT
-          DEPROL(IL,L)=(XROW(IL,L+1,IIWC)-XICROL(IL,L))/DT
-  600   CONTINUE
-      ENDIF
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  do l = ilev,msg + 1, - 1
+    do il = il1,il2
+      if (l >= imxl(il) ) then
+        fac = grav/(pressg(il) * dsmix(il))
+        weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
+        dq1 = dt * fac * sqflx(il)
+        dq2 = (1. - weigh) * (qint(il)/dsmix(il) - qt(il,l))
+        dqsum = dq1 + dq2
+        if (dqsum + qt(il,l) < 0.) then
+          call wrn('NLCLMX8', - 3)
+          acort = - max(qt(il,l),0.)/dqsum
+          acor1 = max(min(acor(il),acort),0.)
+          acor(il) = (3. - 2. * acor1) * acor1 ** 3
+        end if
+      end if
+    end do
+  end do ! loop 485
+  !
+  !=======================================================================
+  !     * calculate new thermodynamic values in mixed layer for given
+  !     * mixed layer depth and surface fluxes. effects of fluxes
+  !     * across top of mixed layer are accounted for in parameterizations
+  !     * of convection and therefore do not affect these calculation.
+  !
+  do l = ilev,msg + 1, - 1
+    do il = il1,il2
+      if (l >= imxl(il) ) then
+        !
+        !         * liq. water static energy and total water.
+        !
+        fac = grav/(pressg(il) * dsmix(il))
+        weigh = min(max(tau(il)/(tau(il) + dt),zero),one)
+        hmnn(il) = weigh * hmn(il,l) + (1. - weigh) * hint(il)/dsmix(il) &
+                     + dt * fac * shflx(il)
+        qtnadj = qt(il,l) + acor(il) * ((1. - weigh) * (qint(il)/ &
+                   dsmix(il) - qt(il,l)) + dt * fac * sqflx(il))
+        qtn (il) = qtnadj
+        if (qtn(il) <= 0. ) call wrn('NLCLMX8', - 2)
+        !         qtn(il)=max(qtn(il),0.)
+        !
+        dz       = z   (il,l - 1) - z  (il,l)
+        dhldz(il) = (hmn(il,l - 1) - hmn(il,l))/dz
+        drwdz(il) = (qt (il,l - 1) - qt (il,l))/dz
+        almix(il) = max(almx(il,l),almc(il,l),10.)
+        x(il) = 1.
+      else
+        x(il) = 0.
+      end if
+    end do ! loop 525
+    !
+    idum = 0
+    icall = 4
+    call statcld5(qcw,zclf,sigma(1,l),zcraut,qcwvar,ssh, &
+                    cvsg(1,l),qtn,hmnn,chi(1,l),cpm(1,l), &
+                    p(1,l),z(1,l),rrl(1,l),zer,x, &
+                    almix,dhldz,drwdz,idum, &
+                    grav,dt,ilev,ilg,il1,il2,icvsg,isubg, &
+                    l,icall)
+    !
+    do il = il1,il2
+      if (l >= imxl(il) ) then
+        !
+        !         * cloud liquid and ice water contents from diagnostic
+        !         * relationship.
+        !
+        qlwc = (1. - chi(il,l)) * qcw(il)
+        qiwc = chi(il,l) * qcw(il)
+        xrow(il,l + 1,ilwc) = qlwc/dsr(il,l)
+        xrow(il,l + 1,iiwc) = qiwc/dsr(il,l)
+        !
+        !         * adjusted water vapour mixing ratio and temperature.
+        !
+        qvn = qtn(il) - qcw(il)
+        qh(il,l) = qvn/dsr(il,l)
+        th(il,l) = (hv * qlwc + hs * qiwc - grav * z(il,l) + hmnn(il))/cpm(il,l)
+      end if
+    end do ! loop 540
+  end do ! loop 550
+  !
+  !     * save condensation/deposition tendencies.
+  !
+  if (isavls /= 0) then
+    do l = msg + 1,ilev
+      do il = il1,il2
+        cndrol(il,l) = (xrow(il,l + 1,ilwc) - xlwrol(il,l))/dt
+        deprol(il,l) = (xrow(il,l + 1,iiwc) - xicrol(il,l))/dt
+      end do
+    end do ! loop 600
+  end if
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

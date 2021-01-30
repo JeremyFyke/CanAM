@@ -1,139 +1,160 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SDET4 (MNTH, DAY)
-C
-C     * JUN 13/06 - M.LAZARE. NEW VERSION FOR GCM15F:
-C     *                       COSSD,SINSD,RRSQ NOW REAL*8 AND ALL
-C     *                       (NOT JUST ECC) IN COMMON BLOCK, IE
-C     *                       COSSD AND SINSD NOT PASSED BACK OUT.
-C     * SEP 30/97 - M.LAZARE. PREVIOUS VERSION SDET3.
-C     *                       ECCENTRICITY, OBLIQUITY AND PROCESSION
-C     *                       PERIOD VALUES MODIFIED SLIGHTLY TO
-C     *                       MATCH AMIP2 STANDARDS.      
-C     * OCT 28/93 - B.DENIS. PREVIOUS VERSION SDET2 FOR GCM11.
-C     * APR 10/81 - J.D.HENDERSON. ORIGINAL VERSION SDET.
-C
-C     THIS ROUTINE CALCULATES FOR A GIVEN DAY THE SOLAR DECLINATION 
-C     AND A RATIO FACTOR THAT MODULATES THE SOLAR CONSTANT. IT ALSO
-C     CALCULATES THE MONTH OF WHICH THE DAY BELONG.
-C     -----------------------------------------------------------------
-C
-C                       D  I  C  T  I  O  N  A  R  Y
-C 
-C       COSSD --> COSINE OF SOLAR DECLINATION.
-C       DAY ----> VALUE OF (REAL) IDAY PASSED FROM MAIN.
-C       DAYPYR -> DAYS IN YEAR.
-C       DEG2RAD-> CONVERSION FACTOR FROM DEGREES TO RADIANS.
-C       DEC ----> SOLAR DECLINATION.
-C       DY -----> DAY COUNTER.
-C       ECC ----> ECCENTRICITY OF EARTH'S ORBIT.
-C       EQNX ---> VERNAL EQUINOX, 21 MARCH AT NOON (=80.5)
-C       JDY ----> INTEGER VALUE OF JULIAN DAY.
-C       JDYACC -> VARIABLE FOR DAY OF MONTH DETERMINATION.
-C       JYR ----> INTEGER VALUE OF YEAR.
-C       LVAL ---> MONTH INDEX.
-C       MAXDAY -> MAXIMUM ALLOWED DAY IN YEAR.
-C       MNTH ---> MONTH OF THE YEAR FOR GIVEN DAY(JAN=1,FEB=2..,DEC=12)
-C       MNTHDY -> IDENTIFICATION FOR DAY OF MONTH.
-C       MONTH --> DAYS IN EACH MONTH, BEGINNING WITH JANUARY.
-C       OBQ ----> OBLIQUITY FACTOR IN DEGRES.
-C       OBQR ---> OBLIQUITY FACTOR IN RADIANS.
-C       OMEGA --> PRECESSION FACTOR IN DEGRES (=ANGLE BETWEEN EQUINOX 
-C                 AND PERIHELION MESURED CONTERCLOCKWISE).
-C       OMEGAR -> PRECESSION FACTOR IN RADIANS.
-C       RRSQ ---> RATIO OF SQUARE MEAN ANNUAL VALUE ORBITAL RADIUS 
-C                 (DUE ECCENTRICC ORBIT) TO THE CURRENT VALUE. 
-C                 PASSED THROUGH COMMON BLOCK TO SHORTWAVE RADIATION.
-C       SINSD --> SINE OF SOLAR DECLINATION.
-C       TANOMAL-> TRUE ANOMALY (REAL ANGLE BETWEEN PERIHELION AND 
-C                 THE CURRENT POSITION OF THE EARTH ON ITS ORBIT.
-C       TLAMBDA-> TRUE LONGITUDE( REAL ANGLE BETWEEN VERNAL EQUINOX
-C                 AND THE CURRENT POSITION OF THE EARTH ON ITS ORBIT.
-C     -----------------------------------------------------------------
+subroutine sdet4 (mnth, day)
+  !
+  !     * jun 13/06 - m.lazare. new version for gcm15f:
+  !     *                       cossd,sinsd,rrsq now real(8) and all
+  !     *                       (not just ecc) in common block, ie
+  !     *                       cossd and sinsd not passed back out.
+  !     * sep 30/97 - m.lazare. previous version sdet3.
+  !     *                       eccentricity, obliquity and procession
+  !     *                       period values modified slightly to
+  !     *                       match amip2 standards.
+  !     * oct 28/93 - b.denis. previous version sdet2 for gcm11.
+  !     * apr 10/81 - j.d.henderson. original version sdet.
+  !
+  !     this routine calculates for a given day the solar declination
+  !     and a ratio factor that modulates the solar constant. it also
+  !     calculates the month of which the day belong.
+  !     -----------------------------------------------------------------
+  !
+  !                       d  i  c  t  i  o  n  a  r  y
+  !
+  !       cossd --> cosine of solar declination.
+  !       day ----> value of (real) iday passed from main.
+  !       daypyr -> days in year.
+  !       deg2rad-> conversion factor from degrees to radians.
+  !       dec ----> solar declination.
+  !       dy -----> day counter.
+  !       ECC ----> ECCENTRICITY OF EARTH'S ORBIT.
+  !       eqnx ---> vernal equinox, 21 march at noon (=80.5)
+  !       jdy ----> integer :: value of julian day.
+  !       jdyacc -> variable for day of month determination.
+  !       jyr ----> integer :: value of year.
+  !       lval ---> month index.
+  !       maxday -> maximum allowed day in year.
+  !       mnth ---> month of the year for given day(jan=1,feb=2..,dec=12)
+  !       mnthdy -> identification for day of month.
+  !       month --> days in each month, beginning with january.
+  !       obq ----> obliquity factor in degres.
+  !       obqr ---> obliquity factor in radians.
+  !       omega --> precession factor in degres (=angle between equinox
+  !                 and perihelion mesured conterclockwise).
+  !       omegar -> precession factor in radians.
+  !       rrsq ---> ratio of square mean annual value orbital radius
+  !                 (due eccentricc orbit) to the current value.
+  !                 passed through common block to shortwave radiation.
+  !       sinsd --> sine of solar declination.
+  !       tanomal-> true anomaly (real :: angle between perihelion and
+  !                 the current position of the earth on its orbit.
+  !       tlambda-> true longitude( real :: angle between vernal equinox
+  !                 and the current position of the earth on its orbit.
+  !     -----------------------------------------------------------------
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
+  real :: day
+  real :: daypyr
+  real :: dec
+  real :: deg2rad
+  real :: ecc
+  real :: eqnx
+  integer :: jdy
+  integer :: jdyacc
+  integer :: jyr
+  integer :: l
+  integer :: lval
+  integer :: maxday
+  integer :: mnth
+  real :: obq
+  real :: obqr
+  real :: omega
+  real :: omegar
+  real :: pi
+  real :: tanomal
+  real :: tlambda
 
-      INTEGER MONTH(12)
-C     
-C     * COMMON BLOCK TO PASS INFORMATION OF EARTH'S ECCENTRIC ORBIT
-C     * TO PHYSICS AND RADIATION.
-C
-      REAL           RRSQ,COSSD,SINSD     
-      COMMON /ECCENT/RRSQ,COSSD,SINSD
-C                                                        
-      DATA MONTH/31,28,31,30,31,30,31,31,30,31,30,31/
-      DATA PI/3.1415926535898/
-C
-C     * ASTRONOMICAL PARAMETERS (1950 AD VALUES) (ANGLES ARE IN DEGREES).
-C
-      DATA DAYPYR/365./
-      DATA EQNX/80.5/
-      DATA ECC/.016715/
-      DATA OMEGA/282.7/  
-      DATA OBQ/23.441/     
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C     -----------------------------------------------------------------
-      DEG2RAD=PI/180.
-      OBQR=OBQ*DEG2RAD
-      OMEGAR=OMEGA*DEG2RAD
-C
-C     * ALL ANGLES ARE IN RADIANS BEYOND HERE.
-C
-      MAXDAY=DAYPYR + 1.0E-2
-      JDY=DAY+1.0E-2
-      JYR=JDY/MAXDAY
-      JDY=JDY-JYR*MAXDAY
-C
-C     * TO KEEP ALL DAYS WHICH ARE MULTIPLE OF 365 IN DECEMBER
-C
-      IF (JDY.EQ.0) JDY=365
-C
-      JDYACC=0    
-      DO 251 L=1,12
-         LVAL=L
-         JDYACC=JDYACC+MONTH(L)
-         IF(JDY.LE.JDYACC) GO TO 241
- 251  CONTINUE
- 241  MNTH=LVAL 
-C     
-C     * GET THE TRUE ANOMALY(TANOMAL) AND THE TRUE LONGITUDE (TLAMBDA).
-C
-      CALL ANGLES(TANOMAL,TLAMBDA, DAYPYR,EQNX,ECC,OMEGAR,DAY)
-C     
-C     * DETERMINE FACTOR TO SCALE MEAN SOLAR CONSTANT BY IN SHORTWAVE
-C     * RADIATION, TO ACCOUNT FOR EARTH'S ECCENTRICITY (PASSED THROUGH
-C     * COMMON BLOCK "ECCENT").
-C     
-      RRSQ=((1.+ECC*COS(TANOMAL))**2)/((1.-ECC**2)**(3./2.))
-C
-C     * DETERMINE DECLINATION.
-C
-      SINSD=SIN(TLAMBDA)*SIN(OBQR)
-      DEC=ASIN(SINSD)
-      COSSD=COS(DEC)
-C
-      RETURN
-      END
+  integer, dimension(12) :: month
+  !
+  !     * COMMON BLOCK TO PASS INFORMATION OF EARTH'S ECCENTRIC ORBIT
+  !     * to physics and radiation.
+  !
+  real           :: rrsq
+  real           :: cossd
+  real           :: sinsd
+  common /eccent/rrsq,cossd,sinsd
+  !
+  data month/31,28,31,30,31,30,31,31,30,31,30,31/
+  data pi/3.1415926535898/
+  !
+  !     * astronomical parameters (1950 ad values) (angles are in degrees).
+  !
+  data daypyr/365./
+  data eqnx/80.5/
+  data ecc/.016715/
+  data omega/282.7/
+  data obq/23.441/
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !     -----------------------------------------------------------------
+  deg2rad = pi/180.
+  obqr = obq * deg2rad
+  omegar = omega * deg2rad
+  !
+  !     * all angles are in radians beyond here.
+  !
+  maxday = daypyr + 1.0e-2
+  jdy = day + 1.0e-2
+  jyr = jdy/maxday
+  jdy = jdy - jyr * maxday
+  !
+  !     * to keep all days which are multiple of 365 in december
+  !
+  if (jdy == 0) jdy = 365
+  !
+  jdyacc = 0
+  do l = 1,12
+    lval = l
+    jdyacc = jdyacc + month(l)
+    if (jdy <= jdyacc) go to 241
+  end do ! loop 251
+241 mnth = lval
+  !
+  !     * get the true anomaly(tanomal) and the true longitude (tlambda).
+  !
+  call angles(tanomal,tlambda, daypyr,eqnx,ecc,omegar,day)
+  !
+  !     * determine factor to scale mean solar constant by in shortwave
+  !     * RADIATION, TO ACCOUNT FOR EARTH'S ECCENTRICITY (PASSED THROUGH
+  !     * common block "ECCENT").
+  !
+  rrsq = ((1. + ecc * cos(tanomal)) ** 2)/((1. - ecc ** 2) ** (3./2.))
+  !
+  !     * determine declination.
+  !
+  sinsd = sin(tlambda) * sin(obqr)
+  dec = asin(sinsd)
+  cossd = cos(dec)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

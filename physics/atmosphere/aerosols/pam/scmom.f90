@@ -1,145 +1,162 @@
-      SUBROUTINE SCMOM(CEN0,CEPHI0,CEPSI,CIN0,CIPHI0,CIPSI,CEMOM0, &
-                       CEMOM2,CEMOM3,CEMOM4,CEMOM5,CEMOM6,CEMOM7,CEMOM8, &
-                       CIMOM0,CIMOM2,CIMOM3,CIMOM4,CIMOM5,CIMOM6,CIMOM7, &
-                       CIMOM8,CEPHIS0,CEDPHI0,CIPHIS0,CIDPHI0,PEN0, &
-                       PEPHI0,PEPSI,PIN0,PIPHI0,PIPSI,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF VARIOUS MOMENTS OF THE DRY AEROSOL SIZE
-!     DISTRIBUTION. RESULTS WILL BE USED IN SUBSEQUENT CALCULATIONS
-!     SUCH AS FOR WATER CONTENT. CALCULATIONS ARE FOR THE SUB-GRID
-!     SECTIONS THAT ARE USED IN THE CONDENSATION/EVAPORATION
-!     CALCULATIONS.
-!
-!     HISTORY:
-!     --------
-!     * JUN 20/2008 - K.VONSALZEN   ADDITIONAL MOMENTS.
-!     * AUG 18/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SCPARM
-      USE SDPARM
-      USE SDCODE
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXT) :: CEPHIS0,CEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINT) :: CIPHIS0,CIDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                               PEN0,PEPHI0,PEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                               PIN0,PIPHI0,PIPSI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: &
-                                          CEN0,CEPHI0,CEPSI
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEXT) :: &
-                                          CEMOM0,CEMOM2,CEMOM3,CEMOM4, &
-                                          CEMOM5,CEMOM6,CEMOM7,CEMOM8
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: &
-                                          CIN0,CIPHI0,CIPSI
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISINT) :: &
-                                          CIMOM0,CIMOM2,CIMOM3,CIMOM4, &
-                                          CIMOM5,CIMOM6,CIMOM7,CIMOM8
-!
-!-----------------------------------------------------------------------
-!
-!     * PLA PARAMETERS FOR EXTERNALLY MIXED AEROSOL TYPES.
-!
-      ISC=0
-      DO IS=1,ISWEXT
-        ISM=SEXTF%ISWET(IS)%ISM
-        DO IST=1,ISESC
-          ISC=ISC+1
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            CEN0  (IL,L,ISC)=PEN0  (IL,L,ISM)
-            CEPHI0(IL,L,ISC)=PEPHI0(IL,L,ISM)
-            CEPSI (IL,L,ISC)=PEPSI (IL,L,ISM)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDDO
-!
-!     * PLA PARAMETERS FOR INTERNALLY MIXED AEROSOL TYPES.
-!
-      ISC=0
-      DO IS=1,ISWINT
-        ISI=SINTF%ISWET(IS)%ISI
-        DO IST=1,ISESC
-          ISC=ISC+1
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            CIN0  (IL,L,ISC)=PIN0  (IL,L,ISI)
-            CIPHI0(IL,L,ISC)=PIPHI0(IL,L,ISI)
-            CIPSI (IL,L,ISC)=PIPSI (IL,L,ISI)
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDDO
-!
-!     * THIRD AND FOURTH MOMENT OF THE SIZE DISTRIBUTION FOR EXTERNALLY
-!     * MIXED TYPES OF AEROSOLS AND MASS OF WATER.
-!
-      IF ( ISEXT > 0 ) THEN
-        CEMOM0=SDINT0(CEPHI0,CEPSI,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=2.
-        CEMOM2=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=3.
-        CEMOM3=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=4.
-        CEMOM4=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=5.
-        CEMOM5=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=6.
-        CEMOM6=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=7.
-        CEMOM7=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        RMOM=8.
-        CEMOM8=SDINT(CEPHI0,CEPSI,RMOM,CEPHIS0,CEDPHI0,ILGA,LEVA,ISEXT)
-        WHERE ( ABS(CEPSI-YNA) <= YTINY )
-          CEMOM0=YNA
-          CEMOM2=YNA
-          CEMOM3=YNA
-          CEMOM4=YNA
-          CEMOM5=YNA
-          CEMOM6=YNA
-          CEMOM7=YNA
-          CEMOM8=YNA
-        ENDWHERE
-      ENDIF
-!
-!     * THIRD AND FOURTH MOMENT OF THE SIZE DISTRIBUTION FOR INTERNALLY
-!     * MIXED TYPES OF AEROSOLS.
-!
-      IF ( ISINT > 0 ) THEN
-        CIMOM0=SDINT0(CIPHI0,CIPSI,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=2.
-        CIMOM2=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=3.
-        CIMOM3=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=4.
-        CIMOM4=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=5.
-        CIMOM5=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=6.
-        CIMOM6=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=7.
-        CIMOM7=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        RMOM=8.
-        CIMOM8=SDINT(CIPHI0,CIPSI,RMOM,CIPHIS0,CIDPHI0,ILGA,LEVA,ISINT)
-        WHERE ( ABS(CIPSI-YNA) <= YTINY )
-          CIMOM0=YNA
-          CIMOM2=YNA
-          CIMOM3=YNA
-          CIMOM4=YNA
-          CIMOM5=YNA
-          CIMOM6=YNA
-          CIMOM7=YNA
-          CIMOM8=YNA
-        ENDWHERE
-      ENDIF
-!
-      END SUBROUTINE SCMOM
+subroutine scmom(cen0,cephi0,cepsi,cin0,ciphi0,cipsi,cemom0, &
+                 cemom2,cemom3,cemom4,cemom5,cemom6,cemom7,cemom8, &
+                 cimom0,cimom2,cimom3,cimom4,cimom5,cimom6,cimom7, &
+                 cimom8,cephis0,cedphi0,ciphis0,cidphi0,pen0, &
+                 pephi0,pepsi,pin0,piphi0,pipsi,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     calculation of various moments of the dry aerosol size
+  !     distribution. results will be used in subsequent calculations
+  !     such as for water content. calculations are for the sub-grid
+  !     sections that are used in the condensation/evaporation
+  !     calculations.
+  !
+  !     history:
+  !     --------
+  !     * jun 20/2008 - k.vonsalzen   additional moments.
+  !     * aug 18/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use scparm
+  use sdparm
+  use sdcode
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  real, intent(in), dimension(ilga,leva,isext) :: cephis0
+  real, intent(in), dimension(ilga,leva,isext) :: cedphi0
+  real, intent(in), dimension(ilga,leva,isint) :: ciphis0
+  real, intent(in), dimension(ilga,leva,isint) :: cidphi0
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(out), dimension(ilga,leva,isext) :: cen0
+  real, intent(out), dimension(ilga,leva,isext) :: cephi0
+  real, intent(out), dimension(ilga,leva,isext) :: cepsi
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom0
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom2
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom3
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom4
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom5
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom6
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom7
+  real(r8), intent(out), dimension(ilga,leva,isext) :: cemom8
+  real, intent(out), dimension(ilga,leva,isint) :: cin0
+  real, intent(out), dimension(ilga,leva,isint) :: ciphi0
+  real, intent(out), dimension(ilga,leva,isint) :: cipsi
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom0
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom2
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom3
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom4
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom5
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom6
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom7
+  real(r8), intent(out), dimension(ilga,leva,isint) :: cimom8
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * pla parameters for externally mixed aerosol types.
+  !
+  isc = 0
+  do is = 1,iswext
+    ism = sextf%iswet(is)%ism
+    do ist = 1,isesc
+      isc = isc + 1
+      do l = 1,leva
+        do il = 1,ilga
+          cen0  (il,l,isc) = pen0  (il,l,ism)
+          cephi0(il,l,isc) = pephi0(il,l,ism)
+          cepsi (il,l,isc) = pepsi (il,l,ism)
+        end do
+      end do
+    end do
+  end do
+  !
+  !     * pla parameters for internally mixed aerosol types.
+  !
+  isc = 0
+  do is = 1,iswint
+    isi = sintf%iswet(is)%isi
+    do ist = 1,isesc
+      isc = isc + 1
+      do l = 1,leva
+        do il = 1,ilga
+          cin0  (il,l,isc) = pin0  (il,l,isi)
+          ciphi0(il,l,isc) = piphi0(il,l,isi)
+          cipsi (il,l,isc) = pipsi (il,l,isi)
+        end do
+      end do
+    end do
+  end do
+  !
+  !     * third and fourth moment of the size distribution for externally
+  !     * mixed types of aerosols and mass of water.
+  !
+  if (isext > 0) then
+    cemom0 = sdint0(cephi0,cepsi,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 2.
+    cemom2 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 3.
+    cemom3 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 4.
+    cemom4 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 5.
+    cemom5 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 6.
+    cemom6 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 7.
+    cemom7 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    rmom = 8.
+    cemom8 = sdint(cephi0,cepsi,rmom,cephis0,cedphi0,ilga,leva,isext)
+    where (abs(cepsi - yna) <= ytiny)
+      cemom0 = yna
+      cemom2 = yna
+      cemom3 = yna
+      cemom4 = yna
+      cemom5 = yna
+      cemom6 = yna
+      cemom7 = yna
+      cemom8 = yna
+    end where
+  end if
+  !
+  !     * third and fourth moment of the size distribution for internally
+  !     * mixed types of aerosols.
+  !
+  if (isint > 0) then
+    cimom0 = sdint0(ciphi0,cipsi,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 2.
+    cimom2 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 3.
+    cimom3 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 4.
+    cimom4 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 5.
+    cimom5 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 6.
+    cimom6 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 7.
+    cimom7 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    rmom = 8.
+    cimom8 = sdint(ciphi0,cipsi,rmom,ciphis0,cidphi0,ilga,leva,isint)
+    where (abs(cipsi - yna) <= ytiny)
+      cimom0 = yna
+      cimom2 = yna
+      cimom3 = yna
+      cimom4 = yna
+      cimom5 = yna
+      cimom6 = yna
+      cimom7 = yna
+      cimom8 = yna
+    end where
+  end if
+  !
+end subroutine scmom

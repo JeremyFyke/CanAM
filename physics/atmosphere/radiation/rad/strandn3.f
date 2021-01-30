@@ -1,142 +1,162 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE STRANDN3(TRANT, ATTN, ATTNTOP, RMU, DP, DT, O3, O2,
-     1                    RMU3,ITILE,
-     2                    IB, IG, LEV1, IL1, IL2, ILG, LAY, LEV, NTILE)
-C
-C     * FEB 09,2009 - J.LI.     NEW VERSION FOR GCM15H:
-C     *                         - O2 PASSED DIRECTLY, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK.
-C     * APR 21,2008 - L.SOLHEIM/ PREVIOUS VERSION STRANDN2 FOR GCM15G:
-C     *               J.LI.      - COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *                            FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                            OF "RADFORCE" MODEL OPTION. 
-C     *                          - MORE ACCUATE TREATMENT OF O3 
-C     * APR 25,2003 - J.LI.  PREVIOUS VERSION STRANDN FOR GCM15E/F.
-C----------------------------------------------------------------------C
-C     CALCULATION OF THE DOWNWARD FLUX FROM TOP LEVEL TO 1 MB, NO      C
-C     SCATTERING EFFECT IS CONSIDERED                                  C
-C                                                                      C
-C     TRAN:    TRANSMISIVITY                                           C
-C     ATTN:    ATTENUATION FACTOR FOR REDUCING SOLAR FLUX FROM MODEL   C
-C              TOP LEVEL TO 1 MB                                       C
-C     ATTNTOP: ATTENUATION FACTOR FOR REDUCING SOLAR FLUX FROM TOA TO  C
-C              MODEL TOP LEVEL                                         C
-C     RMU:     COSINE OF SOLAR ZENITH ANGLE                            C
-C     DP:      AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).  C
-C     O3:      O3 MASS MIXING RATIO                                    C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   TRANT(ILG,NTILE,2,LEV)!<Variable description\f$[units]\f$
-      REAL   TRAN(ILG,2,LEV)    !<Variable description\f$[units]\f$
-      REAL   ATTN(ILG)          !<Variable description\f$[units]\f$
-      REAL   ATTNTOP(ILG)       !<Variable description\f$[units]\f$
-      REAL   RMU(ILG)           !<Variable description\f$[units]\f$
-      REAL   DP(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   DT(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   O3(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   O2(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   RMU3(ILG)          !<Variable description\f$[units]\f$
-      INTEGER ITILE(ILG,NTILE)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      COMMON /BANDS1/ GW1(6), CS1O3(3,6), CS1O21
-C=======================================================================
-      LEV1M1 =  LEV1 - 1
-C
-      IF (IB .EQ. 1)                                                THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (14500 - 50000 CM-1), NONGRAY GASEOUS ABSORPTION OF O3     C
-C     ANS O2.                                                          C
-C----------------------------------------------------------------------C
-C
-        DO 10 I = IL1, IL2
-          TRAN(I,1,1)       =  ATTNTOP(I)
-          TRAN(I,2,1)       =  ATTNTOP(I)
-   10   CONTINUE
-C
-        IF (IG .EQ. 1)                                              THEN
-          DO 150 K = 1, LEV1M1
-            KP1 = K + 1
-            DO 100 I = IL1, IL2
-              DTO3          =  DT(I,K) + 23.13
-              X             = (CS1O21 - 0.881E-05 * RMU3(I)) * O2(I,K)
-              TAU           = ((CS1O3(1,IG) + DTO3 * (CS1O3(2,IG) +
-     1                         DTO3 * CS1O3(3,IG))) * O3(I,K) + X) *
-     2                         DP(I,K)
-              TRAN(I,1,KP1) =  TRAN(I,1,K) * EXP( - TAU / RMU(I))
-              TRAN(I,2,KP1) =  TRAN(I,1,KP1)
-  100       CONTINUE
-  150     CONTINUE
-C
-        ELSE 
-          DO 250 K = 1, LEV1M1
-            KP1 = K + 1
-            DO 200 I = IL1, IL2
-              DTO3          =  DT(I,K) + 23.13
-              TAU           = (CS1O3(1,IG) + DTO3 * (CS1O3(2,IG) +
-     1                         DTO3 * CS1O3(3,IG))) * O3(I,K) * DP(I,K)
-              TRAN(I,1,KP1) =  TRAN(I,1,K) * EXP( - TAU / RMU(I))
-              TRAN(I,2,KP1) =  TRAN(I,1,KP1)
-  200       CONTINUE
-  250     CONTINUE
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     FLUX ADJUSTMENT FOR REGION BELOW 1 MB                            C
-C----------------------------------------------------------------------C
-C
-        DO 400 I = IL1, IL2
-          ATTN(I)           =  TRAN(I,1,LEV1)
-  400   CONTINUE
-C
-      ELSE
-C
-        DO 500 K = 1, LEV1
-        DO 500 I = IL1, IL2
-          TRAN(I,1,K)       =  1.0
-          TRAN(I,2,K)       =  1.0
-  500   CONTINUE
-C
-        DO 600 I = IL1, IL2
-          ATTN(I)           =  1.0
-  600   CONTINUE
-      ENDIF
-              DO K = 1, LEV1
-                 DO IT = 1, NTILE
-                    DO I = IL1, IL2
-                       IF (ITILE(I,IT) .GT. 0) THEN
-                          TRANT(I,IT,1,K) =  TRAN(I,1,K)
-                          TRANT(I,IT,2,K) =  TRAN(I,2,K)
-                       END IF
-                    END DO !I
-                 END DO ! IT
-              END DO ! K
-C
-      RETURN
-      END
+subroutine strandn3(trant, attn, attntop, rmu, dp, dt, o3, o2, &
+                    rmu3,itile, &
+                    ib, ig, lev1, il1, il2, ilg, lay, lev, ntile)
+  !
+  !     * feb 09,2009 - j.li.     new version for gcm15h:
+  !     *                         - o2 passed directly, thus no need
+  !     *                           for "trace" common block.
+  !     * apr 21,2008 - l.solheim/ previous version strandn2 for gcm15g:
+  !     *               j.li.      - cosmetic change to add threadprivate
+  !     *                            for common block "trace", in support
+  !     *                            of "radforce" model option.
+  !     *                          - more accuate treatment of o3
+  !     * apr 25,2003 - j.li.  previous version strandn for gcm15e/f.
+  !----------------------------------------------------------------------c
+  !     calculation of the downward flux from top level to 1 mb, no      c
+  !     scattering effect is considered                                  c
+  !                                                                      c
+  !     tran:    transmisivity                                           c
+  !     attn:    attenuation factor for reducing solar flux from model   c
+  !              top level to 1 mb                                       c
+  !     attntop: attenuation factor for reducing solar flux from toa to  c
+  !              model top level                                         c
+  !     rmu:     cosine of solar zenith angle                            c
+  !     dp:      air mass path for a model layer (exlained in raddriv).  c
+  !     o3:      o3 mass mixing ratio                                    c
+  !----------------------------------------------------------------------c
+  implicit none
+  real :: cs1o21
+  real, dimension(3,6) :: cs1o3
+  real :: dto3
+  real, dimension(6) :: gw1
+  integer :: i
+  integer :: ib
+  integer :: ig
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: it
+  integer :: k
+  integer :: kp1
+  integer :: lay
+  integer :: lev
+  integer :: lev1
+  integer :: lev1m1
+  integer :: ntile
+  real :: tau
+  real :: x
+  !
+  real, dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
+  real, dimension(ilg,2,lev) :: tran !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: attn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: attntop !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
+  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  common /bands1/ gw1, cs1o3, cs1o21
+  !=======================================================================
+  lev1m1 =  lev1 - 1
+  !
+  if (ib == 1) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (14500 - 50000 cm-1), nongray gaseous absorption of o3     c
+    !     ans o2.                                                          c
+    !----------------------------------------------------------------------c
+    !
+    do i = il1, il2
+      tran(i,1,1)       =  attntop(i)
+      tran(i,2,1)       =  attntop(i)
+    end do ! loop 10
+    !
+    if (ig == 1) then
+      do k = 1, lev1m1
+        kp1 = k + 1
+        do i = il1, il2
+          dto3          =  dt(i,k) + 23.13
+          x             = (cs1o21 - 0.881e-05 * rmu3(i)) * o2(i,k)
+          tau           = ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
+                          dto3 * cs1o3(3,ig))) * o3(i,k) + x) * &
+                          dp(i,k)
+          tran(i,1,kp1) =  tran(i,1,k) * exp( - tau / rmu(i))
+          tran(i,2,kp1) =  tran(i,1,kp1)
+        end do ! loop 100
+      end do ! loop 150
+      !
+    else
+      do k = 1, lev1m1
+        kp1 = k + 1
+        do i = il1, il2
+          dto3          =  dt(i,k) + 23.13
+          tau           = (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
+                          dto3 * cs1o3(3,ig))) * o3(i,k) * dp(i,k)
+          tran(i,1,kp1) =  tran(i,1,k) * exp( - tau / rmu(i))
+          tran(i,2,kp1) =  tran(i,1,kp1)
+        end do ! loop 200
+      end do ! loop 250
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     flux adjustment for region below 1 mb                            c
+    !----------------------------------------------------------------------c
+    !
+    do i = il1, il2
+      attn(i)           =  tran(i,1,lev1)
+    end do ! loop 400
+    !
+  else
+    !
+    do k = 1, lev1
+      do i = il1, il2
+        tran(i,1,k)       =  1.0
+        tran(i,2,k)       =  1.0
+      end do
+    end do ! loop 500
+    !
+    do i = il1, il2
+      attn(i)           =  1.0
+    end do ! loop 600
+  end if
+  do k = 1, lev1
+    do it = 1, ntile
+      do i = il1, il2
+        if (itile(i,it) > 0) then
+          trant(i,it,1,k) =  tran(i,1,k)
+          trant(i,it,2,k) =  tran(i,2,k)
+        end if
+      end do ! i
+    end do ! it
+  end do ! k
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

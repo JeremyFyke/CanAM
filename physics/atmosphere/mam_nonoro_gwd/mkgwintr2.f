@@ -1,298 +1,344 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE MKGWINTR2(UG,VG,TFROW,THROW,
-     1           SHXKJ,SHJ,TSG,RGOCP,
-     2           SGJ,SGBJ,UTENDGW,VTENDGW,URMS,
-     3           PRESSG,RGAS,CPRES,ILEV,ILG,IL1,IL2,nhar)
-C
-C    * JUN 27/2006 - M.LAZARE.   NEW VERSION FOR GCM15F BASED ON MKGWINTR:
-C    *                           - WORK ARRAYS ARE NOW LOCAL TO THE
-C    *                             ROUTINE, IE NOT PASSED IN WITH
-C    *                             "WRK" POINTERS.
-C    * OCT 27/1998 - A.MEDVEDEV. ORIGINAL VERSION MKGWINTR.
-C Isotropic case: waves in 4 directions (NWSE)
-C Exact copy of MAM4 version
-C
-C PURPOSE: 
-C    INTERFACE FOR GRAVITY WAVE DRAG ROUTINE (MK95, JGR95, D12)
-C
-C AUTHOR:   A. MEDVEDEV  (1996)
-C           A. MEDVEDEV  (1998):  VECTORIZED 
-C
-C---------------- INPUT PARAMETERS: ----------------------------------   
-C    UG(ILG,ILEV)- ROW OF *PF* LEVEL U-WIND
-C    VG(ILG,ILEV)- ROW OF *PF* LEVEL V-WIND  
-C TFROW(ILG,ILEV) - ROW OF FULL LEVEL TEMPERATURES (*PF*)
-C THROW(ILG,ILEV) - ROW OF HALF LEVEL TEMPERATURES (*PH*) 
-C   SGJ(ILG,ILEV)- VERT COORD SIGMA (CORRESPOND TO "FULL" IN GWD.f)
-C  SGBJ(ILG,ILEV)- "BOTTOM" INTERFACE FOR SGJ (CORRESPOND TO "HALF" IN GWD.f)
-C    PRESSG(ILG) - LATITUDE ROW OF SURFACE PRESSURE (PA)
-C
-C---------------- OUTPUT PARAMETERS: --------------------------------
-C UTENDGW(ILG,ILEV) - GWD IN U-DIRECTION
-C VTENDGW(ILG,ILEV) - GWD IN V-DIRECTION
-C URMS   (ILG,ILEV) - RMS HORIZONTAL WIND
+subroutine mkgwintr2(ug,vg,tfrow,throw, &
+                           shxkj,shj,tsg,rgocp, &
+                           sgj,sgbj,utendgw,vtendgw,urms, &
+                           pressg,rgas,cpres,ilev,ilg,il1,il2,nhar)
+  !
+  !    * jun 27/2006 - m.lazare.   new version for gcm15f based on mkgwintr:
+  !    *                           - work arrays are now local to the
+  !    *                             routine, ie not passed in with
+  !    *                             "WRK" pointers.
+  !    * oct 27/1998 - a.medvedev. original version mkgwintr.
+  ! isotropic case: waves in 4 directions (nwse)
+  ! exact copy of mam4 version
+  !
+  ! purpose:
+  !    interface for gravity wave drag routine (mk95, jgr95, d12)
+  !
+  ! author:   a. medvedev  (1996)
+  !           a. medvedev  (1998):  vectorized
+  !
+  !---------------- input parameters: ----------------------------------
+  !    ug(ilg,ilev)- row of *pf* level u-wind
+  !    vg(ilg,ilev)- row of *pf* level v-wind
+  ! tfrow(ilg,ilev) - row of full level temperatures (*pf*)
+  ! throw(ilg,ilev) - row of half level temperatures (*ph*)
+  !   sgj(ilg,ilev)- vert coord sigma (correspond to "FULL" in gwd.f)
+  !  sgbj(ilg,ilev)- "BOTTOM" interface for sgj (correspond to "HALF" in gwd.f)
+  !    pressg(ilg) - latitude row of surface pressure (pa)
+  !
+  !---------------- output parameters: --------------------------------
+  ! utendgw(ilg,ilev) - gwd in u-direction
+  ! vtendgw(ilg,ilev) - gwd in v-direction
+  ! urms   (ilg,ilev) - rms horizontal wind
 
-C---------------- IGW SPECTRUM PARAMETERS: --------------------------
-C Modified DeSaubies spectrum
+  !---------------- igw spectrum parameters: --------------------------
+  ! modified desaubies spectrum
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
+  real :: ampl
+  real :: cpres
+  real :: dttdsf
+  real :: dxkz
+  real :: gcpres
+  real :: grav
+  real :: gwkh
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevgws
+  integer :: ilg
+  integer :: l
+  integer :: levgws
+  integer :: ll
+  integer :: lupp
+  integer :: nhar
+  real :: pi
+  real :: psd
+  real :: ratio
+  real :: rg
+  real :: rgas
+  real :: rgocp
+  real :: tndmax
+  real :: wavelen
+  real :: x1
+  real :: x2
+  real :: xkz1
+  real :: xkz2
+  real :: xm
 
-C      PARAMETER(NHAR=15)
-      PARAMETER(XKZ1=19.E3, XKZ2=900.)
-      PARAMETER(ILEVGWS=16)
-      PARAMETER(AMPL=200., XM=0.006, WAVELEN=3.0E5)
-      PARAMETER(TNDMAX=500./86400.) !  Maximum allowed tendency (in m/s/
+  !      parameter(nhar=15)
+  parameter(xkz1 = 19.e3, xkz2 = 900.)
+  parameter(ilevgws = 16)
+  parameter(ampl = 200., xm = 0.006, wavelen = 3.0e5)
+  parameter(tndmax = 500./86400.) !  maximum allowed tendency (in m/s/
 
-      REAL        UG(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL        VG(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     TFROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     THROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   UTENDGW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   VTENDGW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL      SGBJ(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL       SGJ(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     SHXKJ(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL       SHJ(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL       TSG(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL      URMS(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL         PRESSG(ILG)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: utendgw !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vtendgw !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: urms !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C      
-C     * INTERNAL WORK ARRAYS:
-C
-      REAL    UU(ILG,ilev),  VV(ILG,ilev),  PF(ILG,ilev)  
-      REAL    PH(ILG,ilev)
-      REAL   DPF(ILG,ilev), DPH(ILG,ilev), RMS(ILG,ilev)
+  !
+  !     * internal work arrays:
+  !
+  real    :: uu(ilg,ilev)
+  real    :: vv(ilg,ilev)
+  real    :: pf(ilg,ilev)
+  real, dimension(ilg,ilev) :: ph
+  real   :: dpf(ilg,ilev)
+  real   :: dph(ilg,ilev)
+  real   :: rms(ilg,ilev)
 
-      REAL   USQ(ILG,NHAR,ilev), ZKZR(ILG,NHAR,ilev), 
-     1      OMEG(ILG,NHAR,ilev), BETA(ILG,NHAR,ilev)
+  real   :: usq(ilg,nhar,ilev)
+  real   :: zkzr(ilg,nhar,ilev)
+  real   :: omeg (ilg,nhar,ilev), beta(ilg,nhar,ilev)
 
-      REAL   SIGMA(ILG,NHAR), ALPHA(ILG,NHAR), OM(ILG,NHAR),
-     1         ZKZ(NHAR), DDKZ(NHAR), USQL(NHAR)      
+  real   :: sigma(ilg,nhar)
+  real   :: alpha(ilg,nhar)
+  real   :: om(ilg,nhar)
+  real   :: zkz (nhar), ddkz(nhar), usql(nhar)
 
-      REAL   AX(ILG,ilev),AXX(ILG,ilev)
-      REAL   UBM(ILG,ilev), XV(ILG), YV(ILG)
-      real BVFREQ(ILG,ILEV)
+  real   :: ax(ilg,ilev)
+  real   :: axx(ilg,ilev)
+  real   :: ubm(ilg,ilev)
+  real   :: xv(ilg)
+  real   :: yv(ilg)
+  real, dimension(ilg,ilev) :: bvfreq
 
-      REAL   V2(ilg,NHAR), DRAG(ilg,NHAR), GWKHU(ilg), VV2(ilg)
-      REAL   XX(ilg), DZ(ilg), BVKH(ilg), VV3(ilg)                
- 
-      grav=9.80616
-      PI=3.1415926
-      RG=RGAS/GRAV 
-      GCPRES=GRAV/CPRES
+  real   :: v2(ilg,nhar)
+  real   :: drag(ilg,nhar)
+  real   :: gwkhu(ilg)
+  real   :: vv2(ilg)
+  real   :: xx(ilg)
+  real   :: dz(ilg)
+  real   :: bvkh(ilg)
+  real   :: vv3(ilg)
 
-      LUPP=ILEV
+  grav = 9.80616
+  pi = 3.1415926
+  rg = rgas/grav
+  gcpres = grav/cpres
 
-C WAVE SOURCE AT 165 mb (xx km)
+  lupp = ilev
 
-      LEVGWS=ILEVGWS
-      GWKH=2.*PI/WAVELEN
-      X1=2.*PI/XKZ1
-      X2=2.*PI/XKZ2
+  ! wave source at 165 mb (xx km)
 
-      DXKZ=(LOG(X2)-LOG(X1))/REAL(NHAR-1) 
-      DXKZ=EXP(DXKZ)                ! Set up the condensed m-grid
-      ZKZ(1)=X2
-      DO L=1,NHAR-1
-         ZKZ(L+1)=ZKZ(L)/DXKZ
-         DDKZ(L) =ZKZ(L)-ZKZ(L+1)
-      END DO
-      DDKZ(NHAR)=ZKZ(NHAR)*(DXKZ-1.)/DXKZ
+  levgws = ilevgws
+  gwkh = 2. * pi/wavelen
+  x1 = 2. * pi/xkz1
+  x2 = 2. * pi/xkz2
 
-      DO L=1,NHAR
-         PSD=AMPL*ZKZ(L)/XM/(1.+(ZKZ(L)/XM)**4)
-         USQL(L)=PSD*DDKZ(L)
-      END DO
-c
-c---------------------------------------------------------------------------
-c Determine the source layer wind and unit vectors, then project winds.
-c---------------------------------------------------------------------------
-c
-c Just use the source level midpoint values for the source
-c wind speed and direction (unit vector).
-c
-c     k=ilev+1-levgws
-c     do i = IL1,IL2
-c        ubm(i,k) = sqrt (UG(i,k)**2 + VG(i,k)**2)
-c        xv(i) = UG(i,k) / ubm(i,k)
-c        yv(i) = VG(i,k) / ubm(i,k)
-c     end do
-c
-c Project the local wind at midpoints onto the source wind.
-c
-c     do k = 1, ilev+1-levgws
-c        do i = IL1,IL2
-c           ubm(i,k) = UG(i,k) * xv(i) + VG(i,k) * yv(i)
-c        end do
-c     end do
-c
-c     * Calculate  B-V frequency at all longitudes 
-c 
-      DO L=2,ILEV
-         DO I=IL1,IL2
-           DTTDSF=(THROW(I,L)/SHXKJ(I,L)-THROW(I,L-1)/
-     1            SHXKJ(I,L-1))/(SHJ(I,L)-SHJ(I,L-1))
-           DTTDSF=MIN(DTTDSF, -5./SGJ(I,L))
-           BVFREQ(I,L)=SQRT(-DTTDSF*SGJ(I,L)*(SGJ(I,L)**RGOCP)/RGAS)
-     1                   *GRAV/TSG(I,L)
-         END DO
-      END DO
-c
-c     * Define BVFREQ at top, smooth BVFREQ and set lower limit
-c
-      DO L=1,ILEV
-         DO I=IL1,IL2
-           IF(L.EQ.1)                        THEN
-             BVFREQ(I,L) = BVFREQ(I,L+1)
-           ENDIF
-           IF(L.GT.1)                        THEN
-             RATIO=5.*LOG(SGJ(I,L)/SGJ(I,L-1))
-             BVFREQ(I,L) = (BVFREQ(I,L-1) + RATIO*BVFREQ(I,L))
-     1                      /(1.+RATIO)
-           ENDIF
-           BVFREQ(I,L) = MAX(BVFREQ(I,L), 0.001)
-         END DO
-      END DO
+  dxkz = (log(x2) - log(x1))/real(nhar - 1)
+  dxkz = exp(dxkz)                ! set up the condensed m-grid
+  zkz(1) = x2
+  do l = 1,nhar - 1
+    zkz(l + 1) = zkz(l)/dxkz
+    ddkz(l) = zkz(l) - zkz(l + 1)
+  end do
+  ddkz(nhar) = zkz(nhar) * (dxkz - 1.)/dxkz
 
-C :-------------------------------------------------------------------
-C
-      DO L=1,ILEV                    ! Prepare 1D arrays for MKGWD
-         LL=ILEV+1-L
-         DO I=IL1,IL2
-            PF(I,L)= SGJ(I,LL)*PRESSG(I)
-            PH(I,L)=SGBJ(I,LL)*PRESSG(I)
-            UU(I,L)=UG(I,LL)
-            VV(I,L)=VG(I,LL) 
-C           UTENDGW(I,LL)=0.0        ! Initialize gravity wave
-C           VTENDGW(I,LL)=0.0        ! drag tendencies to zero
-            RMS(I,L) =0.0
-         END DO
-      END DO
+  do l = 1,nhar
+    psd = ampl * zkz(l)/xm/(1. + (zkz(l)/xm) ** 4)
+    usql(l) = psd * ddkz(l)
+  end do
+  !
+  !---------------------------------------------------------------------------
+  ! determine the source layer wind and unit vectors, then project winds.
+  !---------------------------------------------------------------------------
+  !
+  ! just use the source level midpoint values for the source
+  ! wind speed and direction (unit vector).
+  !
+  !     k=ilev+1-levgws
+  !     do i = il1,il2
+  !        ubm(i,k) = sqrt (ug(i,k)**2 + vg(i,k)**2)
+  !        xv(i) = ug(i,k) / ubm(i,k)
+  !        yv(i) = vg(i,k) / ubm(i,k)
+  !     end do
+  !
+  ! project the local wind at midpoints onto the source wind.
+  !
+  !     do k = 1, ilev+1-levgws
+  !        do i = il1,il2
+  !           ubm(i,k) = ug(i,k) * xv(i) + vg(i,k) * yv(i)
+  !        end do
+  !     end do
+  !
+  !     * calculate  b-v frequency at all longitudes
+  !
+  do l = 2,ilev
+    do i = il1,il2
+      dttdsf = (throw(i,l)/shxkj(i,l) - throw(i,l - 1)/ &
+                    shxkj(i,l - 1))/(shj(i,l) - shj(i,l - 1))
+      dttdsf = min(dttdsf, - 5./sgj(i,l))
+      bvfreq(i,l) = sqrt( - dttdsf * sgj(i,l) * (sgj(i,l) ** rgocp)/rgas) &
+                         * grav/tsg(i,l)
+    end do
+  end do
+  !
+  !     * define bvfreq at top, smooth bvfreq and set lower limit
+  !
+  do l = 1,ilev
+    do i = il1,il2
+      if (l == 1) then
+        bvfreq(i,l) = bvfreq(i,l + 1)
+      end if
+      if (l > 1) then
+        ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
+        bvfreq(i,l) = (bvfreq(i,l - 1) + ratio * bvfreq(i,l)) &
+                           /(1. + ratio)
+      end if
+      bvfreq(i,l) = max(bvfreq(i,l), 0.001)
+    end do
+  end do
 
-      DO L=1,ILEV-1
-         DO I=IL1,IL2
-            DPF(I,L)=PF(I,L+1)-PF(I,L)
-         END DO 
-      END DO
+  ! :-------------------------------------------------------------------
+  !
+  do l = 1,ilev                    ! prepare 1d arrays for mkgwd
+    ll = ilev + 1 - l
+    do i = il1,il2
+      pf(i,l) = sgj(i,ll) * pressg(i)
+      ph(i,l) = sgbj(i,ll) * pressg(i)
+      uu(i,l) = ug(i,ll)
+      vv(i,l) = vg(i,ll)
+      !           utendgw(i,ll)=0.0        ! initialize gravity wave
+      !           vtendgw(i,ll)=0.0        ! drag tendencies to zero
+      rms(i,l) = 0.0
+    end do
+  end do
 
-      DO L=1,NHAR                    ! Initialize squared amplitudes of
-         DO I=IL1,IL2
-           USQ(I,L,LEVGWS)=USQL(L) 
-         END DO                      ! the spectrum at the bottom, levgw
-      END DO                         ! (where wave source is assumed)
+  do l = 1,ilev - 1
+    do i = il1,il2
+      dpf(i,l) = pf(i,l + 1) - pf(i,l)
+    end do
+  end do
 
-C EXTRAWAVES  (c > 0) ......................X-DIRECTION...............
+  do l = 1,nhar                    ! initialize squared amplitudes of
+    do i = il1,il2
+      usq(i,l,levgws) = usql(l)
+    end do                      ! the spectrum at the bottom, levgw
+  end do                         ! (where wave source is assumed)
 
-      DO L=1,NHAR
-         DO I=IL1,IL2
-            OM(I,L)=BVFREQ(I,ILEV+1-LEVGWS)*GWKH/ZKZ(L)
-            OMEG(I,L,LEVGWS)=OM(I,L) - GWKH * UU(I,LEVGWS)
-         END DO
-      END DO
+  ! extrawaves  (c > 0) ......................x-direction...............
 
-         CALL MKGWD(UU,PF,PH,THROW,TFROW,BVFREQ,DPF,GWKH,RG,
-     1           AX,AXX,USQ,SIGMA,ZKZR,OMEG,ALPHA,BETA,
-     2           RMS,ILEV,NHAR,LEVGWS,LUPP,ILG,IL1,IL2,
-     3           v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+  do l = 1,nhar
+    do i = il1,il2
+      om(i,l) = bvfreq(i,ilev + 1 - levgws) * gwkh/zkz(l)
+      omeg(i,l,levgws) = om(i,l) - gwkh * uu(i,levgws)
+    end do
+  end do
 
-      DO L=1,ILEV                    !   accumulate GW tendency
-         DO I=IL1,IL2
-            UTENDGW(I,L)=UTENDGW(I,L)+AX(I,ILEV+1-L)
-            URMS(I,L)   =RMS(I,ILEV+1-L)
-         END DO
-      END DO
+  call mkgwd(uu,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
+                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
-C INTRAWAVES  (c < 0) .................................................
+  do l = 1,ilev                    !   accumulate gw tendency
+    do i = il1,il2
+      utendgw(i,l) = utendgw(i,l) + ax(i,ilev + 1 - l)
+      urms(i,l)   = rms(i,ilev + 1 - l)
+    end do
+  end do
 
-      DO L=1,NHAR
-         DO I=IL1,IL2
-            OMEG(I,L,LEVGWS)=-OM(I,L) - GWKH * UU(I,LEVGWS)
-         END DO
-      END DO
+  ! intrawaves  (c < 0) .................................................
 
-         CALL MKGWD(UU,PF,PH,THROW,TFROW,BVFREQ,DPF,GWKH,RG,
-     1           AX,AXX,USQ,SIGMA,ZKZR,OMEG,ALPHA,BETA,
-     2           RMS,ILEV,NHAR,LEVGWS,LUPP,ILG,IL1,IL2,
-     3           v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+  do l = 1,nhar
+    do i = il1,il2
+      omeg(i,l,levgws) = - om(i,l) - gwkh * uu(i,levgws)
+    end do
+  end do
 
-      DO L=1,ILEV                    !   accumulate GW tendency
-         DO I=IL1,IL2
-            UTENDGW(I,L)=UTENDGW(I,L)+AX(I,ILEV+1-L)
-            URMS(I,L)   =URMS(I,L)+RMS(I,ILEV+1-L)
-            IF( ABS(UTENDGW(I,L)) .GT. TNDMAX ) THEN
-               UTENDGW(I,L)=SIGN(TNDMAX,UTENDGW(I,L))
-            ENDIF
-         END DO
-      END DO  
+  call mkgwd(uu,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
+                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
-C EXTRAWAVES  (c > 0) .......................Y-DIRECTION...............
+  do l = 1,ilev                    !   accumulate gw tendency
+    do i = il1,il2
+      utendgw(i,l) = utendgw(i,l) + ax(i,ilev + 1 - l)
+      urms(i,l)   = urms(i,l) + rms(i,ilev + 1 - l)
+      if (abs(utendgw(i,l)) > tndmax) then
+        utendgw(i,l) = sign(tndmax,utendgw(i,l))
+      end if
+    end do
+  end do
 
-      DO L=1,NHAR
-         DO I=IL1,IL2
-            OMEG(I,L,LEVGWS)=OM(I,L) - GWKH * VV(I,LEVGWS)
-         END DO
-      END DO
+  ! extrawaves  (c > 0) .......................y-direction...............
 
-         CALL MKGWD(VV,PF,PH,THROW,TFROW,BVFREQ,DPF,GWKH,RG,
-     1           AX,AXX,USQ,SIGMA,ZKZR,OMEG,ALPHA,BETA,
-     2           RMS,ILEV,NHAR,LEVGWS,LUPP,ILG,IL1,IL2,
-     3           v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+  do l = 1,nhar
+    do i = il1,il2
+      omeg(i,l,levgws) = om(i,l) - gwkh * vv(i,levgws)
+    end do
+  end do
 
-      DO L=1,ILEV
-         DO I=IL1,IL2
-            VTENDGW(I,L)=VTENDGW(I,L)+AX(I,ILEV+1-L)
-            URMS(I,L)   =URMS(I,L)+RMS(I,ILEV+1-L)
-         END DO
-      END DO
+  call mkgwd(vv,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
+                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
 
-C INTRAWAVES  (c < 0) .................................................
+  do l = 1,ilev
+    do i = il1,il2
+      vtendgw(i,l) = vtendgw(i,l) + ax(i,ilev + 1 - l)
+      urms(i,l)   = urms(i,l) + rms(i,ilev + 1 - l)
+    end do
+  end do
 
-      DO L=1,NHAR
-         DO I=IL1,IL2
-            OMEG(I,L,LEVGWS)=-OM(I,L) -  GWKH * VV(I,LEVGWS)
-         END DO
-      END DO
+  ! intrawaves  (c < 0) .................................................
 
-         CALL MKGWD(VV,PF,PH,THROW,TFROW,BVFREQ,DPF,GWKH,RG,
-     1           AX,AXX,USQ,SIGMA,ZKZR,OMEG,ALPHA,BETA,
-     2           RMS,ILEV,NHAR,LEVGWS,LUPP,ILG,IL1,IL2,
-     3           v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+  do l = 1,nhar
+    do i = il1,il2
+      omeg(i,l,levgws) = - om(i,l) -  gwkh * vv(i,levgws)
+    end do
+  end do
 
-      DO L=1,ILEV
-         DO I=IL1,IL2 
-            VTENDGW(I,L)=VTENDGW(I,L)+AX(I,ILEV+1-L)
-            URMS(I,L)   =URMS(I,L)+RMS(I,ILEV+1-L)
-            IF( ABS(VTENDGW(I,L)) .GT. TNDMAX)  THEN
-               VTENDGW(I,L)=SIGN(TNDMAX,VTENDGW(I,L))
-            ENDIF
-         END DO
-      END DO
-C
-      RETURN
-      END
+  call mkgwd(vv,pf,ph,throw,tfrow,bvfreq,dpf,gwkh,rg, &
+                    ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+                    rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+                    v2,drag,gwkhu,vv2,xx,dz,bvkh,vv3)
+
+  do l = 1,ilev
+    do i = il1,il2
+      vtendgw(i,l) = vtendgw(i,l) + ax(i,ilev + 1 - l)
+      urms(i,l)   = urms(i,l) + rms(i,ilev + 1 - l)
+      if (abs(vtendgw(i,l)) > tndmax) then
+        vtendgw(i,l) = sign(tndmax,vtendgw(i,l))
+      end if
+    end do
+  end do
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

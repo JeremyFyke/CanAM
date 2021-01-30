@@ -1,123 +1,139 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!               
-      SUBROUTINE INTCHEM4(DMSOROW,DMSOROL,EDMSROW,EDMSROL,
-     1                    SUZ0ROW,SUZ0ROL,PDSFROW,PDSFROL, 
-     2                      OHROW,  OHROL,H2O2ROW,H2O2ROL,
-     3                      O3ROW,  O3ROL, NO3ROW, NO3ROL,
-     4                    HNO3ROW,HNO3ROL, NH3ROW, NH3ROL,
-     5                     NH4ROW, NH4ROL,SO4CROW,SO4CROL,
-     6                    IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY,ISULF)
-C
-C     * APR 25,2012 - Y.PENG.    NEW VERSIONO FOR GCM16:
-C     *                          ADD SUZ0,PDSF FOR NEW DUST SCHEME.
-C     * FEB 07,09 - K.VONSALZEN. PREVIOUS VERSION INTCHEM3 FOR GCM15H/I:
-C     *                          EOST REMOVED (NOW IN SEPARATE
-C     *                          ROUTINE INTCAC).  
-C     * JAN 17/08 - X.MA/     PREVIOUS VERSION INTCHEM2 FOR GCM15G:
-C     *             M.LAZARE. 
-C     * APR 23/04 - M.LAZARE. PREVIOUS VERSION INTCHEM UP TO GCM15F.
+!
+subroutine intchem4(dmsorow,dmsorol,edmsrow,edmsrol, &
+                    suz0row,suz0rol,pdsfrow,pdsfrol, &
+                    ohrow,  ohrol,h2o2row,h2o2rol, &
+                    o3row,  o3rol, no3row, no3rol, &
+                    hno3row,hno3rol, nh3row, nh3rol, &
+                    nh4row, nh4rol,so4crow,so4crol, &
+                    il1,il2,ilg,ilev,delt,gmt,iday,mday,isulf)
+  !
+  !     * apr 25,2012 - y.peng.    new versiono for gcm16:
+  !     *                          add suz0,pdsf for new dust scheme.
+  !     * feb 07,09 - k.vonsalzen. previous version intchem3 for gcm15h/i:
+  !     *                          eost removed (now in separate
+  !     *                          routine intcac).
+  !     * jan 17/08 - x.ma/     previous version intchem2 for gcm15g:
+  !     *             m.lazare.
+  !     * apr 23/04 - m.lazare. previous version intchem up to gcm15f.
 
-C     *                       INTERPOLATION OF CHEMISTRY FIELDS, BASED
-C     *                       ON SUBROUTINE "GETGTIO" (FOR IMASK=0 CASE).
-C
-C     * XXROW  = CHEMISTRY FIELD    FOR PREVIOUS TIMESTEP. 
-C     * XXROL  = CHEMISTRY FIELD    AT NEXT PHYSICS TIME.
-C
-C     * DELT   = MODEL TIMESTEP IN SECONDS. 
-C     * GMT    = NUMBER OF SECONDS IN CURRENT DAY.
-C     * IDAY   = CURRENT JULIAN DAY.  
-C     * MDAY   = DATE OF TARGET SST.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N) 
-C 
-C     * SURFACE EMISSIONS/CONCENTRATIONS.
-C
-      REAL   DMSOROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   DMSOROL(ILG)       !<Variable description\f$[units]\f$
-      REAL   EDMSROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   EDMSROL(ILG)       !<Variable description\f$[units]\f$
-      REAL   SUZ0ROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   SUZ0ROL(ILG)       !<Variable description\f$[units]\f$
-      REAL   PDSFROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   PDSFROL(ILG)       !<Variable description\f$[units]\f$
-C
-C     * MULTI-LEVEL SPECIES.
-C
-      REAL     OHROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     OHROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   H2O2ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   H2O2ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     O3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL     O3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NO3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   HNO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   HNO3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH3ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH4ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL    NH4ROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-C
-C     * CLIMATOLOGICAL SULFATE FIELD (FROM UNIT NUXSFX, IFF ISULF=0).
-C
-      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SO4CROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY. 
-C
-      DAY=REAL(IDAY)+GMT/86400. 
-      FMDAY=REAL(MDAY) 
-      IF(FMDAY.LT.DAY) FMDAY=FMDAY+365. 
-      DAYSM=FMDAY-DAY 
-      ISTEPSM=NINT(DAYSM*86400./DELT)
-      STEPSM=REAL(ISTEPSM)
-C 
-C     * GENERAL INTERPOLATION.
-C 
-      DO 210 I=IL1,IL2
-        DMSOROW(I)  = ((STEPSM-1.) * DMSOROW(I) + DMSOROL(I)) / STEPSM 
-        EDMSROW(I)  = ((STEPSM-1.) * EDMSROW(I) + EDMSROL(I)) / STEPSM 
-        SUZ0ROW(I)  = ((STEPSM-1.) * SUZ0ROW(I) + SUZ0ROL(I)) / STEPSM  
-        PDSFROW(I)  = ((STEPSM-1.) * PDSFROW(I) + PDSFROL(I)) / STEPSM
-  210 CONTINUE
-C 
-      DO 250 L=1,ILEV
-      DO 250 I=IL1,IL2
-        OHROW  (I,L) = ((STEPSM-1.)*OHROW  (I,L) + OHROL  (I,L)) /STEPSM 
-        H2O2ROW(I,L) = ((STEPSM-1.)*H2O2ROW(I,L) + H2O2ROL(I,L)) /STEPSM
-        O3ROW  (I,L) = ((STEPSM-1.)*O3ROW  (I,L) + O3ROL  (I,L)) /STEPSM
-        NO3ROW (I,L) = ((STEPSM-1.)*NO3ROW (I,L) + NO3ROL (I,L)) /STEPSM 
-        HNO3ROW(I,L) = ((STEPSM-1.)*HNO3ROW(I,L) + HNO3ROL(I,L)) /STEPSM 
-        NH3ROW (I,L) = ((STEPSM-1.)*NH3ROW (I,L) + NH3ROL (I,L)) /STEPSM 
-        NH4ROW (I,L) = ((STEPSM-1.)*NH4ROW (I,L) + NH4ROL (I,L)) /STEPSM 
-        IF(ISULF.EQ.0) THEN
-        SO4CROW(I,L) = ((STEPSM-1.)*SO4CROW(I,L) + SO4CROL(I,L)) /STEPSM 
-        ENDIF
-  250 CONTINUE
-C 
-      RETURN
-      END 
+  !     *                       interpolation of chemistry fields, based
+  !     *                       on subroutine "getgtio" (for imask=0 case).
+  !
+  !     * xxrow  = chemistry field    for previous timestep.
+  !     * xxrol  = chemistry field    at next physics time.
+  !
+  !     * delt   = model timestep in seconds.
+  !     * gmt    = number of seconds in current day.
+  !     * iday   = current julian day.
+  !     * mday   = date of target sst.
+  !
+  implicit none
+  real :: day
+  real :: daysm
+  real :: delt
+  real :: fmday
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: istepsm
+  integer :: isulf
+  integer :: l
+  integer :: mday
+  real :: stepsm
+  !
+  !     * surface emissions/concentrations.
+  !
+  real, dimension(ilg) :: dmsorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dmsorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: edmsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: edmsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: suz0row !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: suz0rol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pdsfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pdsfrol !< Variable description\f$[units]\f$
+  !
+  !     * multi-level species.
+  !
+  real, dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ohrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: h2o2rol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: o3rol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: no3rol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: hno3rol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: nh3rol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: nh4rol !< Variable description\f$[units]\f$
+  !
+  !     * climatological sulfate field (from unit nuxsfx, iff isulf=0).
+  !
+  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: so4crol !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  day = real(iday) + gmt/86400.
+  fmday = real(mday)
+  if (fmday < day) fmday = fmday + 365.
+  daysm = fmday - day
+  istepsm = nint(daysm * 86400./delt)
+  stepsm = real(istepsm)
+  !
+  !     * general interpolation.
+  !
+  do i = il1,il2
+    dmsorow(i)  = ((stepsm - 1.) * dmsorow(i) + dmsorol(i)) / stepsm
+    edmsrow(i)  = ((stepsm - 1.) * edmsrow(i) + edmsrol(i)) / stepsm
+    suz0row(i)  = ((stepsm - 1.) * suz0row(i) + suz0rol(i)) / stepsm
+    pdsfrow(i)  = ((stepsm - 1.) * pdsfrow(i) + pdsfrol(i)) / stepsm
+  end do ! loop 210
+  !
+  do l = 1,ilev
+    do i = il1,il2
+      ohrow  (i,l) = ((stepsm - 1.) * ohrow  (i,l) + ohrol  (i,l)) /stepsm
+      h2o2row(i,l) = ((stepsm - 1.) * h2o2row(i,l) + h2o2rol(i,l)) /stepsm
+      o3row  (i,l) = ((stepsm - 1.) * o3row  (i,l) + o3rol  (i,l)) /stepsm
+      no3row (i,l) = ((stepsm - 1.) * no3row (i,l) + no3rol (i,l)) /stepsm
+      hno3row(i,l) = ((stepsm - 1.) * hno3row(i,l) + hno3rol(i,l)) /stepsm
+      nh3row (i,l) = ((stepsm - 1.) * nh3row (i,l) + nh3rol (i,l)) /stepsm
+      nh4row (i,l) = ((stepsm - 1.) * nh4row (i,l) + nh4rol (i,l)) /stepsm
+      if (isulf == 0) then
+        so4crow(i,l) = ((stepsm - 1.) * so4crow(i,l) + so4crol(i,l)) /stepsm
+      end if
+    end do
+  end do ! loop 250
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

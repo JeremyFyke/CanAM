@@ -1,103 +1,105 @@
-      SUBROUTINE SDMAP(FIL1,FIL2,FIDDN,FIFRC,FIVOLW,FIVOLA,FIPHIC,VOLGF, &
-                       PIDDN,PIFRC,PIWETRC,PIMAS,PIPSI,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     MAPPING OF PLA SIZE DISTRIBUTION ONTO PICEWISE LINEAR SIZE
-!     DISTRIBUTION WITH DOUBLING OF VOLUME BETWEEN SECTION BOUNDARIES
-!     FOR COAGULATION CALCULATIONS.
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIDDN,PIWETRC,PIMAS, &
-                                                   PIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
-      REAL(R8), INTENT(INOUT), DIMENSION(ILGA,LEVA,ISFINT) :: FIL1,FIL2
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) ::   VOLGF
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT) :: &
-                                                   FIDDN,FIPHIC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINTB) :: &
-                                                   FIVOLW
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,KINT) :: &
-                                                   FIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFTRI) :: &
-                                                   FIVOLA
-      REAL, DIMENSION(ILGA,LEVA,ISFTRI) ::         TERM,FIPHIA0
-      REAL, DIMENSION(ILGA,LEVA) :: TOTM,TOTX,GRWTHF,DPHIT
-      LOGICAL, DIMENSION(ILGA,LEVA) :: KOK
-!
-!-----------------------------------------------------------------------
-!     * MASS-WEIGHTED PARTICLE SIZE GROWTH FACTOR. IN THE FOLLOWING,
-!     * IT IS APPLIED TO ALL SIZE SECTIONS SO THAT THERE ARE NO
-!     * OVERLAPPING SIZE SECTIONS FOR THE WET SIZE DISTRIBUTION. NOTE
-!     * THAT THE CODE CURRENTLY DOES NOT PERMIT DIFFERENT GROWTH
-!     * FACTORS FOR INDIVIDUAL SECTIONS.
-!
-      TOTM=0.
-      TOTX=0.
-      KOK=.TRUE.
-      DO IS=1,ISAINT
-        WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-          TOTX(:,:)=TOTX(:,:)+MAX(PIWETRC(:,:,IS)/PIDRYRC(IS),1.) &
-                                 *PIMAS(:,:,IS)
-          TOTM(:,:)=TOTM(:,:)+PIMAS(:,:,IS)
-        ELSEWHERE
-          KOK(:,:)=.FALSE.
-        ENDWHERE
-      ENDDO
-      GRWTHF=1.
-      WHERE ( TOTM > MAX(TOTX/YLARGE,YTINY) .AND. TOTX > YTINY &
-                                                            .AND. KOK )
-        GRWTHF=MAX(TOTX/TOTM,1.)
-      ENDWHERE
-!
-      DPHIT=LOG(GRWTHF)
-      VOLGF=GRWTHF**3.
-!
-!     * PARTICLE SIZE AT LOWER BOUNDARY OF EACH SECTION AND SECTION
-!     * WIDTH.
-!
-      DO IS=1,ISFINTB
-        FIVOLW(:,:,IS)=FIDRYVB(IS)*VOLGF(:,:)
-      ENDDO
-      DO IS=1,ISFINT
-        FIL1  (:,:,IS)=FIL1(:,:,IS)/VOLGF(:,:)
-        FIL2  (:,:,IS)=FIL2(:,:,IS)/VOLGF(:,:)**2
-        FIPHIC(:,:,IS)=FIPHI(IS)%VL+DPHIT(:,:)+.5*COAGP%DPSTAR
-      ENDDO
-!
-!     * COPY PLA PARAMETERS INTO CORRESPONDING ARRAYS FOR COAGULATION
-!     * CALCULATIONS.
-!
-      ISC=0
-      DO IS=1,ISAINT
-      DO IST=1,COAGP%ISEC
-        ISC=ISC+1
-        FIDDN (:,:,ISC)  =PIDDN (:,:,IS)
-        FIFRC (:,:,ISC,:)=PIFRC (:,:,IS,:)
-      ENDDO
-      ENDDO
-      ITRI=0
-      DO IS=1,ISFINT
-      DO IK=1,IS
-        ITRI=ITRI+1
-        FIPHIA0(:,:,ITRI)=FIPHIB0(IS,IK)+DPHIT(:,:)
-      ENDDO
-      ENDDO
-      TERM=3.*FIPHIA0
-      FIVOLA=EXP(TERM)
-      R03=R0**3
-      FIVOLA=R03*FIVOLA
-!
-      END SUBROUTINE SDMAP
+subroutine sdmap(fil1,fil2,fiddn,fifrc,fivolw,fivola,fiphic,volgf, &
+                 piddn,pifrc,piwetrc,pimas,pipsi,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     mapping of pla size distribution onto picewise linear size
+  !     distribution with doubling of volume between section boundaries
+  !     for coagulation calculations.
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2010 - k.vonsalzen   newly installed.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real(r8), intent(inout), dimension(ilga,leva,isfint) :: fil1
+  real(r8), intent(inout), dimension(ilga,leva,isfint) :: fil2
+  real, intent(out), dimension(ilga,leva) :: volgf
+  real, intent(out), dimension(ilga,leva,isfint) :: fiddn
+  real, intent(out), dimension(ilga,leva,isfint) :: fiphic
+  real, intent(out), dimension(ilga,leva,isfintb) :: fivolw
+  real, intent(out), dimension(ilga,leva,isfint,kint) :: fifrc
+  real, intent(out), dimension(ilga,leva,isftri) :: fivola
+  real, dimension(ilga,leva,isftri) :: term
+  real, dimension(ilga,leva,isftri) :: fiphia0
+  real, dimension(ilga,leva) :: totm
+  real, dimension(ilga,leva) :: totx
+  real, dimension(ilga,leva) :: grwthf
+  real, dimension(ilga,leva) :: dphit
+  logical, dimension(ilga,leva) :: kok
+  !
+  !-----------------------------------------------------------------------
+  !     * mass-weighted particle size growth factor. in the following,
+  !     * it is applied to all size sections so that there are no
+  !     * overlapping size sections for the wet size distribution. note
+  !     * that the code currently does not permit different growth
+  !     * factors for individual sections.
+  !
+  totm = 0.
+  totx = 0.
+  kok = .true.
+  do is = 1,isaint
+    where (abs(pipsi(:,:,is) - yna) > ytiny)
+      totx(:,:) = totx(:,:) + max(piwetrc(:,:,is)/pidryrc(is),1.) &
+                  * pimas(:,:,is)
+      totm(:,:) = totm(:,:) + pimas(:,:,is)
+    else where
+      kok(:,:) = .false.
+    end where
+  end do
+  grwthf = 1.
+  where (totm > max(totx/ylarge,ytiny) .and. totx > ytiny &
+      .and. kok)
+    grwthf = max(totx/totm,1.)
+  end where
+  !
+  dphit = log(grwthf)
+  volgf = grwthf ** 3.
+  !
+  !     * particle size at lower boundary of each section and section
+  !     * width.
+  !
+  do is = 1,isfintb
+    fivolw(:,:,is) = fidryvb(is) * volgf(:,:)
+  end do
+  do is = 1,isfint
+    fil1  (:,:,is) = fil1(:,:,is)/volgf(:,:)
+    fil2  (:,:,is) = fil2(:,:,is)/volgf(:,:) ** 2
+    fiphic(:,:,is) = fiphi(is)%vl + dphit(:,:) + .5 * coagp%dpstar
+  end do
+  !
+  !     * copy pla parameters into corresponding arrays for coagulation
+  !     * calculations.
+  !
+  isc = 0
+  do is = 1,isaint
+    do ist = 1,coagp%isec
+      isc = isc + 1
+      fiddn (:,:,isc)  = piddn (:,:,is)
+      fifrc (:,:,isc,:) = pifrc (:,:,is,:)
+    end do
+  end do
+  itri = 0
+  do is = 1,isfint
+    do ik = 1,is
+      itri = itri + 1
+      fiphia0(:,:,itri) = fiphib0(is,ik) + dphit(:,:)
+    end do
+  end do
+  term = 3. * fiphia0
+  fivola = exp(term)
+  r03 = r0 ** 3
+  fivola = r03 * fivola
+  !
+end subroutine sdmap

@@ -1,91 +1,101 @@
-      SUBROUTINE DUNNEPAR(SCLNCL,ADU,CNH3N,CNH3CH,RKBN,RKBCH,RKTN,RKTCH, &
-                          DUALFA,PRION,TA,RH,RHOA,H2SO4,NH3,YSCALE, &
-                          YM3TOCM3,YSDUNNE,ILGA,LEVA)
-!
-      USE SDPARM
-      USE SDPHYS
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(20) :: ADU
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA) :: CNH3N,CNH3CH,RKBN, &
-                                                     RKBCH,RKTN,RKTCH, &
-                                                     DUALFA,PRION,SCLNCL
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA) :: H2SO4
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RH,RHOA,NH3
-      REAL, INTENT(IN) :: YSCALE
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, DIMENSION(:,:), ALLOCATABLE :: TEMP,AIRD,NH3P,H2SO4P
-      REAL, INTENT(OUT) :: YM3TOCM3
-      REAL, INTENT(OUT) :: YSDUNNE
-!
-!-----------------------------------------------------------------------
-!
-      YM3TOCM3=1.E+06
-      YSDUNNE=1.E-06
-!
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE(TEMP(ILGA,LEVA))
-      ALLOCATE(AIRD(ILGA,LEVA))
-      ALLOCATE(NH3P(ILGA,LEVA))
-      ALLOCATE(H2SO4P(ILGA,LEVA))
-!
-!     * COLLECTION OF PARAMETERS IN NUCLEATION PARAMETERIZATION.
-!
-      ADU = (/3.95451,9.702973,12.62259,-0.007066146,182.4495,1.203451, &
-             -4.188065,9.003471,636801.6,2.891024,-11.48166,25.49469, &
-              0.1810722,3.373738,4.071246,-23.8002,37.03029,0.227413, &
-              206.9792,3.138719 /)
-      TEMP=TA/1000.
-!
-!     * NUMBER DENSITY OF AIR (MOLECULES/CM3).
-!
-      AIRD=RHOA*AVO/WA/YM3TOCM3
-!
-!     * SCALE AMMONIA CONCENTRATION TO CONVERT FROM VOLUME MIXING RATIO
-!     * TO 10E6*MOLECULES/CM3
-!
-      NH3P=NH3*AIRD*YSDUNNE
-!
-!     * SCALE SULPHURIC ACID CONCENTRATION TO CONVERT FROM FMOL/M3 
-!     * TO 10E6*MOLECULES/CM3
-!
-      H2SO4P=H2SO4*(AVO/(YSCALE*YM3TOCM3))*YSDUNNE
-!
-!     * COEFFICIENTS IN DUNNE'S PARAMETERIZATION.
-!
-      CNH3N=ADU(9) * (NH3P**(1-ADU(8))) &
-               / (1 + ADU(9) * (NH3P**(1-ADU(8)))*(H2SO4P**ADU(10)) )
-      CNH3CH=ADU(19) * (NH3P**(1-ADU(15))) &
-               / (1 + ADU(19) * (NH3P**(1-ADU(15)))*(H2SO4P**ADU(20)) )
-      RKBN=EXP(ADU(2) - EXP(ADU(3)*(TEMP-ADU(4))))
-      RKBCH=EXP(ADU(11) - EXP(ADU(12)*(TEMP-ADU(13))))  
-      RKTN=(EXP(ADU(5) - EXP(ADU(6)*(TEMP-ADU(7)))))*CNH3N* &
-               (NH3P / 100.)**ADU(8) * 100**ADU(8)
-      RKTCH=(EXP(ADU(16)-EXP(ADU(17)*(TEMP-ADU(18)))))*CNH3CH* &
-            (NH3P**ADU(15))    
-!
-!     * ION-ION RECOMBINATION RATE (BRASSEUR AND CHATTEL).
-!
-      DUALFA=6.E-08*SQRT(300./TA)+6.E-26*AIRD*(300./TA)**4.
-!
-!     * ION PRODUCTION RATE (ION PAIRS/CM3/SEC).
-!
-      PRION=5.
-!
-!     * NUCLEATION RATE SCALING PARAMETER TO ACCOUNT FOR DEPENDENCY
-!     * ON RELATIVE HUMIDITY.
-!
-      SCLNCL=(1.+1.5*(RH-0.38)+0.045*((RH-0.38)**3)*(TA-208.)**2)
-      SCLNCL=MAX(SCLNCL,0.)
-!
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(TEMP)
-      DEALLOCATE(AIRD)
-      DEALLOCATE(NH3P)
-      DEALLOCATE(H2SO4P)
-!
-      END SUBROUTINE DUNNEPAR
+subroutine dunnepar(sclncl,adu,cnh3n,cnh3ch,rkbn,rkbch,rktn,rktch, &
+                    dualfa,prion,ta,rh,rhoa,h2so4,nh3,yscale, &
+                    ym3tocm3,ysdunne,ilga,leva)
+  !
+  use sdparm
+  use sdphys
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(20) :: adu
+  real(r8), intent(out), dimension(ilga,leva) :: cnh3n
+  real(r8), intent(out), dimension(ilga,leva) :: cnh3ch
+  real(r8), intent(out), dimension(ilga,leva) :: rkbn
+  real(r8), intent(out), dimension(ilga,leva) :: rkbch
+  real(r8), intent(out), dimension(ilga,leva) :: rktn
+  real(r8), intent(out), dimension(ilga,leva) :: rktch
+  real(r8), intent(out), dimension(ilga,leva) :: dualfa
+  real(r8), intent(out), dimension(ilga,leva) :: prion
+  real(r8), intent(out), dimension(ilga,leva) :: sclncl
+  real(r8), intent(in), dimension(ilga,leva) :: h2so4
+  real, intent(in), dimension(ilga,leva) :: ta
+  real, intent(in), dimension(ilga,leva) :: rh
+  real, intent(in), dimension(ilga,leva) :: rhoa
+  real, intent(in), dimension(ilga,leva) :: nh3
+  real, intent(in) :: yscale
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  real, dimension(:,:), allocatable :: temp,aird,nh3p,h2so4p
+  real, intent(out) :: ym3tocm3
+  real, intent(out) :: ysdunne
+  !
+  !-----------------------------------------------------------------------
+  !
+  ym3tocm3 = 1.e+06
+  ysdunne = 1.e-06
+  !
+  !     * allocate work arrays.
+  !
+  allocate(temp(ilga,leva))
+  allocate(aird(ilga,leva))
+  allocate(nh3p(ilga,leva))
+  allocate(h2so4p(ilga,leva))
+  !
+  !     * collection of parameters in nucleation parameterization.
+  !
+  adu = (/3.95451,9.702973,12.62259, - 0.007066146,182.4495,1.203451, &
+        - 4.188065,9.003471,636801.6,2.891024, - 11.48166,25.49469, &
+        0.1810722,3.373738,4.071246, - 23.8002,37.03029,0.227413, &
+        206.9792,3.138719 /)
+  temp = ta/1000.
+  !
+  !     * number density of air (molecules/cm3).
+  !
+  aird = rhoa * avo/wa/ym3tocm3
+  !
+  !     * scale ammonia concentration to convert from volume mixing ratio
+  !     * to 10e6*molecules/cm3
+  !
+  nh3p = nh3 * aird * ysdunne
+  !
+  !     * scale sulphuric acid concentration to convert from fmol/m3
+  !     * to 10e6*molecules/cm3
+  !
+  h2so4p = h2so4 * (avo/(yscale * ym3tocm3)) * ysdunne
+  !
+  !     * coefficients in dunne's parameterization.
+  !
+  cnh3n = adu(9) * (nh3p ** (1 - adu(8))) &
+          / (1 + adu(9) * (nh3p ** (1 - adu(8))) * (h2so4p ** adu(10)) )
+  cnh3ch = adu(19) * (nh3p ** (1 - adu(15))) &
+           / (1 + adu(19) * (nh3p ** (1 - adu(15))) * (h2so4p ** adu(20)) )
+  rkbn = exp(adu(2) - exp(adu(3) * (temp - adu(4))))
+  rkbch = exp(adu(11) - exp(adu(12) * (temp - adu(13))))
+  rktn = (exp(adu(5) - exp(adu(6) * (temp - adu(7))))) * cnh3n * &
+         (nh3p / 100.) ** adu(8) * 100 ** adu(8)
+  rktch = (exp(adu(16) - exp(adu(17) * (temp - adu(18))))) * cnh3ch * &
+          (nh3p ** adu(15))
+  !
+  !     * ion-ion recombination rate (brasseur and chattel).
+  !
+  dualfa = 6.e-08 * sqrt(300./ta) + 6.e-26 * aird * (300./ta) ** 4.
+  !
+  !     * ion production rate (ion pairs/cm3/sec).
+  !
+  prion = 5.
+  !
+  !     * nucleation rate scaling parameter to account for dependency
+  !     * on relative humidity.
+  !
+  sclncl = (1. + 1.5 * (rh - 0.38) + 0.045 * ((rh - 0.38) ** 3) * (ta - 208.) ** 2)
+  sclncl = max(sclncl,0.)
+  !
+  !     * deallocate work arrays.
+  !
+  deallocate(temp)
+  deallocate(aird)
+  deallocate(nh3p)
+  deallocate(h2so4p)
+  !
+end subroutine dunnepar

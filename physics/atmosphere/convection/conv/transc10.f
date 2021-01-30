@@ -1,772 +1,921 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE TRANSC10(T,Q,X,XA,P,PF,Z,ZF,DTDT,DQDT,DXDT,MCT,ISHALL,
-     1                    LALMA,MB,PRESSG,PCP,DT,RRL,A,B,EPS1,EPS2,GRAV,
-     2                    RGAS,RGASV,CPRES,ILEV,ILEVM,ILG,ILGG,IL1,IL2,
-     3                    MSG,MSGG,NTRAC,ITRAC,ISULF,NEQP,ITRPHS,NTRACA,
-     4                    INH3,IHNO3,IO3,ICO2,ISO2,ISO4,IHPO,ISSA,ISSC,
-     5                    IPAM,PHSROW,CSCBROW,CSCBROL,
-     6                    BCSROW,TCSROW,SO4CROW,
-     7                    CVMC,SMCT,CQFXROW,CHFXROW,SCLF,XSRC,XSNK,
-     9                    SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,
-     A                    SAVERAD)  
-C-------------------------------------------------------------------------
-C     * FEB 02/2017 - M.LAZARE.    REMOVE REFERENCES TO (UNUSED) CAPEN.
-C     * MAY 01/2015 - M.LAZARE.    New version for GCM18:
-C     *                            - Calls new PARPRP4 instead of PARPRP3.
-C     *                            - Unused GCROW removed; this was only
-C     *                              in call to SCPRP7 so new SCPRP8
-C     *                              called.
-C     * JUN 16/2013 - K.VONSALZEN. PREVIOUS ROUTINE TRANSC9 FOR GCM17:
-C     *                            - PASSES "IPAM" THROUGH TO NEW SCPRP7
-C     *                              TO SUPPORT PLA OPTION.
-C     *                            - CALLS NEW TDCAL6.
-C     * APR 23/2010 - M.LAZARE/    PREVIOUS VERSION TRANSC8 FOR GCM15I+:
-C     *               K.VONSALZEN. - CALLS NEW SCPRP6,TDCAL5.
-C     *                            - MODIFIED DIAGNOSTIC FIELDS.
-C     * FEB 16/2009 - M.LAZARE.    PREVIOUS VERSION TRANSC7 FOR GCM15H:
-C     *                            - CALLS NEW SCPRP5.
-C     * DEC 18/2007 - M.LAZARE/    PREVIOUS VERSION TRANSC6 FOR GCM15G:
-C     *               K.VONSALZEN. ADD CALCULATIONS FOR DIAGNOSTIC FIELDS
-C     *                            WDS4ROL,WDS6ROL. THIS INCLUDES CALL
-C     *                            TO NEW TDCAL4 ACCORDINGLY.    
-C     * NOV 26/2006 - M.LAZARE/    PREVIOUS VERSION TRANSC5 FOR GCM15F.
-C     *               K.VONSALZEN. - PASS IN AND CALCULATE NEW DIAGNOSTIC
-C     *                              FIELD "SMCT" UNDER CONTROL OF "ISVCONV".   
-C     * NOV 24/2006 - M.LAZARE.    - SELECTED VARIABLES PROMOTED TO REAL*8
-C     *                              TO WORK IN 32-BIT MODE.  
-C     *                            - OPTIMIZE EXPRESSION FOR ATEMPO.
-C     * JUN 15/2006 - M.LAZARE.    - NOW USES INTERNAL WORK ARRAYS
-C     *                              INSTEAD OF PASSED WORKSPACE.    
-C     *                            - CALLS NEW VERSIONS OF PARPRP3,
-C     *                              SCPRP4 AND TDCAL3.  
-C     *                            - "ZERO" DATA CONSTANT ADDED AND USED
-C     *                              IN CALL TO INTRINSICS.
-C     * MAY 04/2006 - M.LAZARE/    PREVIOUS VERSION TRANSC4 FOR GCM15E:
-C     *               K.VONSALZEN. - CALLS NEW PARPRP2,SCPRP3.
-C     *                              THIS REQUIRES PASSING IN EPS2.
-C     *                            - CALCULATION OF SATURATION VAPOUR
-C     *                              PRESSURE MODIFIED TO WORK OVER
-C     *                              COMPLETE VERTICAL DOMAIN, BY
-C     *                              SPECIFYING LIMIT AS ES->P.
-C     *                            - STORE MASS FLUX IN NEW PROGNOSTIC
-C     *                              ARRAY "CVMC", TO BE USED 
-C     *                              SUBSEQUENTLY IN PROVIDING CONVECTIVE
-C     *                              CONTRIBUTION TO CLOUD VARIANCE.
-C     * DEC 15/2005 - K.VONSALZEN/ PREVIOUS VERSION TRANSC3 FOR GCM15D.
-C     *               M.LAZARE.  
-C
-C     * PERFORMS TRANSIENT SHALLOW CONVECTION ADJUSTMENT BASED ON
-C     * MASS-FLUX ALGORITHM (VON SALZEN AND MCFARLANE, JAS, 2001).
-C                                               
-C     ************************ INDEX OF VARIABLES **********************
-C     *  I     => INPUT ARRAYS.              
-C     *  O     => OUTPUT ARRAYS.
-C     *  W     => WORK ARRAYS.       
-C     * IC     => INPUT DATA CONSTANTS.    
-C     *  C     => DATA CONSTANTS PERTAINING TO SUBROUTINE ITSELF. 
-C
-C IC  * A        FOR CALCULATION OF SATURATION VAPOUR PRESSURE 
-C                (=21.656).
-C  W  * ACOR     CORRECTION FACTOR FOR CLOUD BASE MASS FLUX, USED IN
-C                EMERGENCY FEATURE IN TDCAL.
-C  W  * ACORX    CORRECTION FACTOR FOR CLOUD BASE MASS FLUX, USED IN
-C                EMERGENCY FEATURE IN TDCAL (FOR TRACERS).
-C  W  * ACHPA    CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.
-C  W  * ALPHA    GATHERED PARAMETER FOR CLOUD-TOP ENTRAINMENT 
-C                (DIMENSIONLESS,FOR CLOUD VERTICAL COORDINATES).
-C  W  * AMHVAL   WORK ARRAY TO STORE ROW OF "AMH" REQUIRED FOR  PHS
-C                DIAGNOSTIC FIELD CALCULATION.
-C  W  * AUTO     GATHERED AUTOCONVERSION RATE IN KG/KG/S.
-C IC  * B        FOR CALCULATION OF SATURATION VAPOUR PRESSURE 
-C                (=5418.).
-C  W  * BUOY     GATHERED BUOYANCY IN M/SEC^2.
-C  W  * COND     GATHERED CONDENSATION RATE IN KG/KG/S.
-C IC  * CPRES    HEAT CAPACITY AT CONSTANT PRESSURE FOR DRY AIR 
-C                (=RGAS/RGOCP).
-C  O  * CHFXROW  FLUX OF LIQUID WATER STATIC ENERGY (POSITIVE UPWARD)
-C     *          AT CLOUD BASE.
-C  O  * CQFXROW  FLUX OF TOTAL WATER MIXING RATIO (POSITIVE UPWARD)
-C     *          AT CLOUD BASE.
-C  W  * DADZF    GATHERED VERTICAL DERIVATIVE OF ALPHA AT GRID CELL
-C                INTERFACES IN 1/M.
-C  W  * DC       GATHERED, AVERAGED, AND NORMALIZED DETRAINMENT RATE 
-C                IN 1/SEC.
-C  W  * DG       GATHERED VERTICAL GRID SIZE FROM DDG/DZ=PE 
-C                (DIMENSIONLESS).
-C  W  * DP       GATHERED VERTICAL GRID SIZE IN PASCAL.
-C  O  * DQDT     GATHERED TENDENCY FOR TOTAL WATER MIXING RATIO 
-C                IN KG/KG/SEC AT MID-LAYER.
-C  W  * DSR      RATIO OF WET AND DRY AIR DENSITIES.
-C IC  * DT       TOTAL MODEL TIME STEP IN SEC (DT=2*DELT).
-C  O  * DTDT     GATHERED TENDENCY FOR TEMPERATURE IN K/SEC AT 
-C                MID-LAYER.
-C  O  * DXDT     GATHERED TENDENCY FOR TRACER MIXING RATIOS IN 
-C                KG/KG/SEC AT MID-LAYER.
-C  W  * DZ       GATHERED VERTICAL GRID SIZE IN METRES 
-C                (FOR CLOUD VERTICAL COORDINATES).
-C  W  * DZO      GATHERED VERTICAL GRID SIZE IN METRES.
-C  W  * EC       GATHERED, AVERAGED, AND NORMALIZED ENTRAINMENT RATE 
-C                IN 1/SEC.
-C IC  * EPS1     EPS1=RGAS/RGASV (=0.622).
-C  W  * FCB      GATHERED WEIGHT FACTOR USED TO ESTIMATE BASE OF
-C                CLOUD LAYER (DIMENSIONLESS).
-C  W  * FCT      GATHERED WEIGHT FACTOR USED TO ESTIMATE TOP OF 
-C                CLOUD LAYER (DIMENSIONLESS).
-C IC  * GRAV     ACCELERATION DUE TO GRAVITY (=9.80616).  
-C  W  * HCT      GATHERED, MOIST STATIC ENERGY IN CLOUD CORE IN M^2/SEC^2 
-C                (FOR BOTH CLOUD AND ENVIRONMENT VERTICAL COORDINATES).
-C  W  * HMN      MOIST STATIC ENERGY IN CLOUD ENVIRONMENT AT MID-LAYER 
-C                IN M^2/SEC^2. 
-C  W  * HMNC     GATHERED HORIZONTALLY AVERAGED MOIST STATIC ENERGY 
-C                IN CLOUD IN M^2/SEC^2 (FOR CLOUD VERTICAL COORDINATES).
-C  W  * HMNF     GATHERED MOIST STATIC ENERGY AT GRID CELL-INTERFACES 
-C                IN M^2/SEC^2 (FOR CLOUD VERTICAL COORDINATES).
-C  W  * HMNG     GATHERED MOIST STATIC ENERGY AT MID-LAYERS IN M^2/SEC^2
-C                AT INITIAL TIME.
-C  W  * HMNMG    GATHERED MOIST STATIC ENERGY IN PARCEL LAUNCHING LAYER
-C                IN M^2/SEC^2.
-C IC  * ISVCHEM  SWITCH TO SAVE DIAGNOSTIC CHEMISTRY FIELDS.
-C IC  * ISVCONV  SWITCH TO SAVE DIAGNOSTICS SHALLOW CONVECTION FIELDS. 
-C IC  * ILEV     NUMBER OF MODEL LEVELS, EXCLUDING MOON LAYER.   
-C IC  * ILEVM    ILEVM=ILEV-1. 
-C IC  * ILG      ILG=LON+2 => SIZE OF HORIZONTAL GRID SLICE. 
-C IC  * ILGG     SIZE OF GATHERED GRID SLICE. 
-C IC  * IL1      START LONGITUDE INDEX FOR LATITUDE CIRCLE. 
-C IC  * IL2      END LONGITUDE INDEX FOR LATITUDE CIRCLE. 
-C  I  * ISHALL   INDEX FOR GATHERED GRID CELLS WHICH ARE SUBJECT TO 
-C                CONVECTION.
-C  W  * ISKIP    ISKIP=1 FOR CASES IN WHICH CONVECTION IS NOT ALLOWED 
-C                TO OCCUR.
-C IC  * ITRAC    TRACER SWITCH.
-C  I  * LALMA    MAXIMUM VERTICAL INDEX OF PARCEL LAUNCHING LAYER 
-C                (AT MID-LAYER).
-C  W  * LCL      GATHERED INDEX OF LIFTING CONDENSATION LEVEL.
-C IC  * LEV      TOTAL NUMBER OF MODEL LEVELS.
-C  W  * LMAG     GATHERED VALUE OF LALMA.
-C  W  * LNB      GATHERED INDEX OF LEVEL OF NEUTRAL BUOYANCY.
-C  W  * LTM      WORK ARRAY USED IN INDEX CALCULATIONS.
-C  I  * MB       CLOUD BASE MASS FLUX IN KG/M^2/S.
-C  W  * MBG      GATHERED CLOUD BASE MASS FLUX IN KG/M^2/S.
-C  W  * MC       GATHERED NORMALIZED VERTICAL MASS FLUX (DIMENSIONLESS, 
-C                FOR BOTH CLOUD AND ENVIRONMENT VERTICAL COORDINATES).
-C  I  * MCT      NORMALIZED VERTICAL MASS FLUX FOR DEEP(DIMENSIONLESS),
-C                USED TO LIMIT CLOUD-BASE MASS FLUX FOR SHALLOW TO
-C                THEORETICAL MAXIMUM.
-C IC  * MSG      NUMBER OF OMITTED LEVELS AT THE TOP OF MODEL.
-C  O  * MSGG     DEFINES THE UPPER BOUNDARY OF THE DOMAIN.
-C IC  * NTRAC    NUMBER OF TRACERS.
-C  I  * P        AMBIENT MID-LAYER PRESSURE IN HECTOPASCAL. 
-C  O  * PCP      PRECIPITATION IN G/M**2.
-C  W  * PE       GATHERED ENTRAINMENT PARAMETER FOR LATERAL ENTRAINMENT 
-C                IN 1/M (FOR CLOUD VERTICAL COORDINATES).   
-C  I  * PF       AMBIENT GRID CELL-INTERFACE PRESSURE IN HECTOPASCAL. 
-C  W  * PFO      GATHERED GRID CELL-INTERFACE PRESSURE IN HECTOPASCAL.
-C  W  * PFG      GATHERED GRID CELL-INTERFACE PRESSURE IN HECTOPASCAL
-C                (FOR CLOUD VERTICAL COORDINATES).
-C  W  * PG       GATHERED AMBIENT PRESSURE AT MID-LAYERS IN HECTOPASCAL. 
-C  I  * PRESSG   SURFACE PRESSURE IN PASCAL.
-C  I  * Q        TOTAL WATER MIXING RATIO IN CLOUD ENVIRONMENT 
-C                AT MID-LAYER. 
-C  W  * QC       GATHERED HORIZONTALLY AVERAGED TOTAL WATER MIXING 
-C                RATIO IN CLOUD IN KG/KG (FOR CLOUD VERTICAL 
-C                COORDINATES).
-C  W  * QCT      GATHERED, TOTAL WATER MIXING RATIO IN CLOUD CORE
-C                IN KG/KG (FOR BOTH CLOUD AND ENVIRONMENT VERTICAL COORDINATES).
-C  W  * QF       GATHERED TOTAL WATER MIXING RATIO AT GRID-CELL 
-C                INTERFACES IN KG/KG (FOR CLOUD VERTICAL COORDINATES).
-C  W  * QFO      GATHERED TOTAL WATER MIXING RATIO AT GRID-CELL 
-C                INTERFACE IN KG/KG AT INITIAL TIME.
-C  W  * QG       GATHERED TOTAL WATER MIXING RATIO AT MID-LAYERS 
-C                IN KG/KG AT INITIAL TIME.
-C  W  * QLCT     GATHERED CLOUD WATER MIXING RATIO IN CLOUD CORE
-C                IN KG/KG (FOR BOTH CLOUD AND ENVIRONMENT VERTICAL COORDINATES).
-C  W  * QLWC     IN-CLOUD CLOUD WATER MIXING RATIO IN KG/KG.
-C  W  * QMG      GATHERED TOTAL WATER MIXING RATIO IN PARCEL LAUNCHING 
-C                LAYER IN KG/KG.
-C  W  * QSTC     GATHERED HORIZONTALL AVERAGED WATER VAPOUR MIXING RATIO 
-C                IN CLOUD IN KG/KG. 
-C  IC * RGAS     TOTAL (WET) AIR GAS CONSTANT. 
-C  IC * RGASV    GAS CONSTANT OF WATER VAPOUR (=461.50).
-C  IC * RGOCP    RGOCP=RGAS/CPRES (=2./7.).
-C  IC * RRL      LATENT HEAT OF VAPOURIZATION (=2.501E+06).
-C  W  * RU       GATHERED SCAVENGING RATE FOR TRACERS IN KG/KG/S.
-C  W  * RUA      GATHERED SCAVENGING RATE FOR ADDITIONAL TRACERS IN KG/KG/S.
-C  W  * SC       GATHERED IN-CLOUD SOURCES/SINKS OF TRACERS IN KG/KG/S.
-C  O  * SCDN     CLOUD DROPLET NUMBER CONCENTRATION IN 1/M3.
-C  O  * SCLF     CLOUD FRACTION (0..1.)
-C  O  * SLWC     GRID-CELL MEAN CLOUD WATER CONTENT IN KG/KG.
-C  I  * T        TEMPERATURE AT MID-LAYER IN K. 
-C  W  * TAUC     GATHERED CLOUD LIFETIME.
-C  W  * TC       GATHERED HORIZONTALLY AVERAGED TEMPERATURE IN CLOUD 
-C                IN K.
-C  W  * TDRY     GATHERED THEORETICAL TEMPERATURE IN CLOUD BELOW 
-C                SATURATION IN K.
-C  W  * TFE      GATHERED TEMPERATURE AT GRID CELL-INTERFACES IN K
-C                (FOR CLOUD VERTICAL COORDINATES). 
-C  W  * TG       GATHERED AMBIENT TEMPERATURE AT MID-LAYERS IN K.
-C  W  * TSTAR    GATHERED TIME AT WHICH THE CLOUD TOP REACHES THE 
-C                ACTUAL LEVEL IN SEC.
-C  C  * TVFA     CONSTANT USED IN APPROXIMATION OF VIRTUAL 
-C                TEMPERATURE (=0.608).
-C  W  * WC       GATHERED HORIZONTALLY AVERAGED VERTICAL VELOCITY IN 
-C                CLOUD IN M/SEC (FOR CLOUD VERTICAL COORDINATES).
-C  W  * WRKX     WORK ARRAY FOR TRACERS.
-C  W  * WRK1     WORK ARRAY.
-C  W  * WRK2     WORK ARRAY.
-C  W  * WRK3     WORK ARRAY.
-C  W  * WRK4     WORK ARRAY.
-C  I  * X        TRACER MIXING RATIOS AT MID-LAYER.
-C  I  * XA       MIXING RATIOS OF ADDITIONAL TRACERS AT MID-LAYER.
-C  W  * XC       GATHERED HORIZONTALLY AVERAGED TRACER MIXING RATIOS 
-C                IN CLOUD IN KG/KG (FOR CLOUD VERTICAL COORDINATES).
-C  W  * XCT      GATHERED, TRACER MIXING RATIO IN CLOUD CORE IN KG/KG 
-C                (FOR BOTH CLOUD AND ENVIRONMENT VERTICAL COORDINATES).
-C  W  * XCTA     GATHERED, MIXING RATIO OF ADDITIONAL TRACERS IN CLOUD 
-C                CORE IN KG/KG (FOR BOTH CLOUD AND ENVIRONMENT 
-C                VERTICAL COORDINATES).
-C  W  * XF       GATHERED AMBIENT TRACER MIXING RATIOS AT GRID 
-C                CELL-INTERFACES IN KG/KG (FOR CLOUD VERTICAL 
-C                COORDINATES).
-C  W  * XFO      GATHERED AMBIENT TRACER MIXING RATIOS AT GRID 
-C                CELL-INTERFACES IN KG/KG.
-C  W  * XG       GATHERED AMBIENT TRACER MIXING RATIOS AT MID-LAYERS 
-C                IN KG/KG.
-C  W  * XGA      GATHERED AMBIENT MIXING RATIOS OF ADDITIONAL TRACERS
-C                AT MID-LAYERS IN KG/KG.
-C  I  * Z        AMBIENT MID-LAYER HEIGHT IN METRES. 
-C  I  * ZF       AMBIENT GRID CELL-INTERFACE HEIGHT IN METRES.
-C  W  * ZFG      GATHERED GRID CELL-INTERFACE HEIGHT IN METRES
-C                (FOR CLOUD VERTICAL COORDINATES).
-C  W  * ZFO      GATHERED GRID CELL-INTERFACE HEIGHT IN METRES.
-C  W  * ZG       GATHERED AMBIENT MID-LAYER HEIGHT IN METRES. 
-C
-C     ******************************************************************
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C      
-C     * MULTI-LEVEL I/O FIELDS.
-C
-      REAL T(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL Z(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DTDT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL ZF(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL PF(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL Q(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DQDT(ILG,ILEV)!<Variable description\f$[units]\f$
-      REAL P(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL MCT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL CVMC(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL SO4CROW(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL PHSROW(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL CLDSROW(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL SCLF(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL SCDN(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL SLWC(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL SMCT(ILG,ILEV) !<Variable description\f$[units]\f$
+subroutine transc10(t,q,x,xa,p,pf,z,zf,dtdt,dqdt,dxdt,mct,ishall, &
+                          lalma,mb,pressg,pcp,dt,rrl,a,b,eps1,eps2,grav, &
+                          rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg,il1,il2, &
+                          msg,msgg,ntrac,itrac,isulf,neqp,itrphs,ntraca, &
+                          inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa,issc, &
+                          ipam,phsrow,cscbrow,cscbrol, &
+                          bcsrow,tcsrow,so4crow, &
+                          cvmc,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
+                          scdn,slwc,isvconv,isvchem,itrcch,idua,iduc, &
+                          saverad)
+  !-------------------------------------------------------------------------
+  !     * feb 02/2017 - m.lazare.    remove references to (unused) capen.
+  !     * may 01/2015 - m.lazare.    new version for gcm18:
+  !     *                            - calls new parprp4 instead of parprp3.
+  !     *                            - unused gcrow removed; this was only
+  !     *                              in call to scprp7 so new scprp8
+  !     *                              called.
+  !     * jun 16/2013 - k.vonsalzen. previous routine transc9 for gcm17:
+  !     *                            - passes "IPAM" through to new scprp7
+  !     *                              to support pla option.
+  !     *                            - calls new tdcal6.
+  !     * apr 23/2010 - m.lazare/    previous version transc8 for gcm15i+:
+  !     *               k.vonsalzen. - calls new scprp6,tdcal5.
+  !     *                            - modified diagnostic fields.
+  !     * feb 16/2009 - m.lazare.    previous version transc7 for gcm15h:
+  !     *                            - calls new scprp5.
+  !     * dec 18/2007 - m.lazare/    previous version transc6 for gcm15g:
+  !     *               k.vonsalzen. add calculations for diagnostic fields
+  !     *                            wds4rol,wds6rol. this includes call
+  !     *                            to new tdcal4 accordingly.
+  !     * nov 26/2006 - m.lazare/    previous version transc5 for gcm15f.
+  !     *               k.vonsalzen. - pass in and calculate new diagnostic
+  !     *                              field "SMCT" under control of "ISVCONV".
+  !     * nov 24/2006 - m.lazare.    - selected variables promoted to real(8)
+  !     *                              to work in 32-bit mode.
+  !     *                            - optimize expression for atempo.
+  !     * jun 15/2006 - m.lazare.    - now uses internal work arrays
+  !     *                              instead of passed workspace.
+  !     *                            - calls new versions of parprp3,
+  !     *                              scprp4 and tdcal3.
+  !     *                            - "ZERO" data constant added and used
+  !     *                              in call to intrinsics.
+  !     * may 04/2006 - m.lazare/    previous version transc4 for gcm15e:
+  !     *               k.vonsalzen. - calls new parprp2,scprp3.
+  !     *                              this requires passing in eps2.
+  !     *                            - calculation of saturation vapour
+  !     *                              pressure modified to work over
+  !     *                              complete vertical domain, by
+  !     *                              specifying limit as es->p.
+  !     *                            - store mass flux in new prognostic
+  !     *                              array "CVMC", to be used
+  !     *                              subsequently in providing convective
+  !     *                              contribution to cloud variance.
+  !     * dec 15/2005 - k.vonsalzen/ previous version transc3 for gcm15d.
+  !     *               m.lazare.
+  !
+  !     * performs transient shallow convection adjustment based on
+  !     * mass-flux algorithm (von salzen and mcfarlane, jas, 2001).
+  !
+  !     ************************ index of variables **********************
+  !     *  i     => input arrays.
+  !     *  o     => output arrays.
+  !     *  w     => work arrays.
+  !     * ic     => input data constants.
+  !     *  c     => data constants pertaining to subroutine itself.
+  !
+  ! ic  * a        for calculation of saturation vapour pressure
+  !                (=21.656).
+  !  w  * acor     correction factor for cloud base mass flux, used in
+  !                emergency feature in tdcal.
+  !  w  * acorx    correction factor for cloud base mass flux, used in
+  !                emergency feature in tdcal (for tracers).
+  !  W  * ACHPA    CHEMICAL PARAMETERS, I.E. HENRY'S LAW CONSTANTS ETC.
+  !  w  * alpha    gathered parameter for cloud-top entrainment
+  !                (dimensionless,for cloud vertical coordinates).
+  !  w  * amhval   work array to store row of "AMH" required for  phs
+  !                diagnostic field calculation.
+  !  w  * auto     gathered autoconversion rate in kg/kg/s.
+  ! ic  * b        for calculation of saturation vapour pressure
+  !                (=5418.).
+  !  w  * buoy     gathered buoyancy in m/sec^2.
+  !  w  * cond     gathered condensation rate in kg/kg/s.
+  ! ic  * cpres    heat capacity at constant pressure for dry air
+  !                (=rgas/rgocp).
+  !  o  * chfxrow  flux of liquid water static energy (positive upward)
+  !     *          at cloud base.
+  !  o  * cqfxrow  flux of total water mixing ratio (positive upward)
+  !     *          at cloud base.
+  !  w  * dadzf    gathered vertical derivative of alpha at grid cell
+  !                interfaces in 1/m.
+  !  w  * dc       gathered, averaged, and normalized detrainment rate
+  !                in 1/sec.
+  !  w  * dg       gathered vertical grid size from ddg/dz=pe
+  !                (dimensionless).
+  !  w  * dp       gathered vertical grid size in pascal.
+  !  o  * dqdt     gathered tendency for total water mixing ratio
+  !                in kg/kg/sec at mid-layer.
+  !  w  * dsr      ratio of wet and dry air densities.
+  ! ic  * dt       total model time step in sec (dt=2*delt).
+  !  o  * dtdt     gathered tendency for temperature in k/sec at
+  !                mid-layer.
+  !  o  * dxdt     gathered tendency for tracer mixing ratios in
+  !                kg/kg/sec at mid-layer.
+  !  w  * dz       gathered vertical grid size in metres
+  !                (for cloud vertical coordinates).
+  !  w  * dzo      gathered vertical grid size in metres.
+  !  w  * ec       gathered, averaged, and normalized entrainment rate
+  !                in 1/sec.
+  ! ic  * eps1     eps1=rgas/rgasv (=0.622).
+  !  w  * fcb      gathered weight factor used to estimate base of
+  !                cloud layer (dimensionless).
+  !  w  * fct      gathered weight factor used to estimate top of
+  !                cloud layer (dimensionless).
+  ! ic  * grav     acceleration due to gravity (=9.80616).
+  !  w  * hct      gathered, moist static energy in cloud core in m^2/sec^2
+  !                (for both cloud and environment vertical coordinates).
+  !  w  * hmn      moist static energy in cloud environment at mid-layer
+  !                in m^2/sec^2.
+  !  w  * hmnc     gathered horizontally averaged moist static energy
+  !                in cloud in m^2/sec^2 (for cloud vertical coordinates).
+  !  w  * hmnf     gathered moist static energy at grid cell-interfaces
+  !                in m^2/sec^2 (for cloud vertical coordinates).
+  !  w  * hmng     gathered moist static energy at mid-layers in m^2/sec^2
+  !                at initial time.
+  !  w  * hmnmg    gathered moist static energy in parcel launching layer
+  !                in m^2/sec^2.
+  ! ic  * isvchem  switch to save diagnostic chemistry fields.
+  ! ic  * isvconv  switch to save diagnostics shallow convection fields.
+  ! ic  * ilev     number of model levels, excluding moon layer.
+  ! ic  * ilevm    ilevm=ilev-1.
+  ! ic  * ilg      ilg=lon+2 => size of horizontal grid slice.
+  ! ic  * ilgg     size of gathered grid slice.
+  ! ic  * il1      start longitude index for latitude circle.
+  ! ic  * il2      end longitude index for latitude circle.
+  !  i  * ishall   index for gathered grid cells which are subject to
+  !                convection.
+  !  w  * iskip    iskip=1 for cases in which convection is not allowed
+  !                to occur.
+  ! ic  * itrac    tracer switch.
+  !  i  * lalma    maximum vertical index of parcel launching layer
+  !                (at mid-layer).
+  !  w  * lcl      gathered index of lifting condensation level.
+  ! ic  * lev      total number of model levels.
+  !  w  * lmag     gathered value of lalma.
+  !  w  * lnb      gathered index of level of neutral buoyancy.
+  !  w  * ltm      work array used in index calculations.
+  !  i  * mb       cloud base mass flux in kg/m^2/s.
+  !  w  * mbg      gathered cloud base mass flux in kg/m^2/s.
+  !  w  * mc       gathered normalized vertical mass flux (dimensionless,
+  !                for both cloud and environment vertical coordinates).
+  !  i  * mct      normalized vertical mass flux for deep(dimensionless),
+  !                used to limit cloud-base mass flux for shallow to
+  !                theoretical maximum.
+  ! ic  * msg      number of omitted levels at the top of model.
+  !  o  * msgg     defines the upper boundary of the domain.
+  ! ic  * ntrac    number of tracers.
+  !  i  * p        ambient mid-layer pressure in hectopascal.
+  !  o  * pcp      precipitation in g/m**2.
+  !  w  * pe       gathered entrainment parameter for lateral entrainment
+  !                in 1/m (for cloud vertical coordinates).
+  !  i  * pf       ambient grid cell-interface pressure in hectopascal.
+  !  w  * pfo      gathered grid cell-interface pressure in hectopascal.
+  !  w  * pfg      gathered grid cell-interface pressure in hectopascal
+  !                (for cloud vertical coordinates).
+  !  w  * pg       gathered ambient pressure at mid-layers in hectopascal.
+  !  i  * pressg   surface pressure in pascal.
+  !  i  * q        total water mixing ratio in cloud environment
+  !                at mid-layer.
+  !  w  * qc       gathered horizontally averaged total water mixing
+  !                ratio in cloud in kg/kg (for cloud vertical
+  !                coordinates).
+  !  w  * qct      gathered, total water mixing ratio in cloud core
+  !                in kg/kg (for both cloud and environment vertical coordinates).
+  !  w  * qf       gathered total water mixing ratio at grid-cell
+  !                interfaces in kg/kg (for cloud vertical coordinates).
+  !  w  * qfo      gathered total water mixing ratio at grid-cell
+  !                interface in kg/kg at initial time.
+  !  w  * qg       gathered total water mixing ratio at mid-layers
+  !                in kg/kg at initial time.
+  !  w  * qlct     gathered cloud water mixing ratio in cloud core
+  !                in kg/kg (for both cloud and environment vertical coordinates).
+  !  w  * qlwc     in-cloud cloud water mixing ratio in kg/kg.
+  !  w  * qmg      gathered total water mixing ratio in parcel launching
+  !                layer in kg/kg.
+  !  w  * qstc     gathered horizontall averaged water vapour mixing ratio
+  !                in cloud in kg/kg.
+  !  ic * rgas     total (wet) air gas constant.
+  !  ic * rgasv    gas constant of water vapour (=461.50).
+  !  ic * rgocp    rgocp=rgas/cpres (=2./7.).
+  !  ic * rrl      latent heat of vapourization (=2.501e+06).
+  !  w  * ru       gathered scavenging rate for tracers in kg/kg/s.
+  !  w  * rua      gathered scavenging rate for additional tracers in kg/kg/s.
+  !  w  * sc       gathered in-cloud sources/sinks of tracers in kg/kg/s.
+  !  o  * scdn     cloud droplet number concentration in 1/m3.
+  !  o  * sclf     cloud fraction (0..1.)
+  !  o  * slwc     grid-cell mean cloud water content in kg/kg.
+  !  i  * t        temperature at mid-layer in k.
+  !  w  * tauc     gathered cloud lifetime.
+  !  w  * tc       gathered horizontally averaged temperature in cloud
+  !                in k.
+  !  w  * tdry     gathered theoretical temperature in cloud below
+  !                saturation in k.
+  !  w  * tfe      gathered temperature at grid cell-interfaces in k
+  !                (for cloud vertical coordinates).
+  !  w  * tg       gathered ambient temperature at mid-layers in k.
+  !  w  * tstar    gathered time at which the cloud top reaches the
+  !                actual level in sec.
+  !  c  * tvfa     constant used in approximation of virtual
+  !                temperature (=0.608).
+  !  w  * wc       gathered horizontally averaged vertical velocity in
+  !                cloud in m/sec (for cloud vertical coordinates).
+  !  w  * wrkx     work array for tracers.
+  !  w  * wrk1     work array.
+  !  w  * wrk2     work array.
+  !  w  * wrk3     work array.
+  !  w  * wrk4     work array.
+  !  i  * x        tracer mixing ratios at mid-layer.
+  !  i  * xa       mixing ratios of additional tracers at mid-layer.
+  !  w  * xc       gathered horizontally averaged tracer mixing ratios
+  !                in cloud in kg/kg (for cloud vertical coordinates).
+  !  w  * xct      gathered, tracer mixing ratio in cloud core in kg/kg
+  !                (for both cloud and environment vertical coordinates).
+  !  w  * xcta     gathered, mixing ratio of additional tracers in cloud
+  !                core in kg/kg (for both cloud and environment
+  !                vertical coordinates).
+  !  w  * xf       gathered ambient tracer mixing ratios at grid
+  !                cell-interfaces in kg/kg (for cloud vertical
+  !                coordinates).
+  !  w  * xfo      gathered ambient tracer mixing ratios at grid
+  !                cell-interfaces in kg/kg.
+  !  w  * xg       gathered ambient tracer mixing ratios at mid-layers
+  !                in kg/kg.
+  !  w  * xga      gathered ambient mixing ratios of additional tracers
+  !                at mid-layers in kg/kg.
+  !  i  * z        ambient mid-layer height in metres.
+  !  i  * zf       ambient grid cell-interface height in metres.
+  !  w  * zfg      gathered grid cell-interface height in metres
+  !                (for cloud vertical coordinates).
+  !  w  * zfo      gathered grid cell-interface height in metres.
+  !  w  * zg       gathered ambient mid-layer height in metres.
+  !
+  !     ******************************************************************
+  !
+  implicit none
+  real :: a
+  real :: adef
+  real :: aptmp
+  real :: arg1
+  real :: arg2
+  real :: arg3
+  real :: asec
+  real :: atempo
+  real :: b
+  real :: cpres
+  real :: dt
+  real :: eps1
+  real :: eps2
+  real :: epslim
+  real :: est
+  real :: estref
+  real :: etmp
+  real :: gamma
+  real :: grav
+  integer :: ico2
+  integer :: idef
+  integer :: idua
+  integer :: iduc
+  integer :: ihno3
+  integer :: ihpo
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilg
+  integer :: ilgg
+  integer :: inh3
+  integer :: io3
+  integer :: ipam
+  integer :: iso2
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: isulf
+  integer :: isvchem
+  integer :: isvconv
+  integer :: itrac
+  integer :: l
+  integer :: msg
+  integer :: msgg
+  integer :: msggt
+  integer :: n
+  integer :: neqp
+  integer :: ntrac
+  integer :: ntraca
+  real :: qst
+  real :: rgas
+  real :: rgasd
+  real :: rgasv
+  real :: rrl
+  real :: saverad
+  real :: tvfa
+  real :: zero
+  !
+  !     * multi-level i/o fields.
+  !
+  real, dimension(ilg,ilev) :: t !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: z !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dtdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dqdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: p !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: mct !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cvmc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: phsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cldsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sclf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: scdn !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: slwc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: smct !< Variable description\f$[units]\f$
 
-      REAL X(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-C
-C     * SINGLE-LEVEL I/O FIELDS.
-C      
-      REAL   PRESSG(ILG) !<Variable description\f$[units]\f$
-      REAL   PCP(ILG) !<Variable description\f$[units]\f$
-      REAL   CSCBROW(ILG) !<Variable description\f$[units]\f$
-      REAL   BCSROW(ILG)!<Variable description\f$[units]\f$
-      REAL   TCSROW(ILG)!<Variable description\f$[units]\f$
-      REAL   MB(ILG)!<Variable description\f$[units]\f$
-      REAL   CQFXROW(ILG)!<Variable description\f$[units]\f$
-      REAL   CHFXROW(ILG)!<Variable description\f$[units]\f$
-      REAL   CSCBROL(ILG) !<Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: x !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: xa !< Variable description\f$[units]\f$
+  !
+  !     * single-level i/o fields.
+  !
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pcp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cscbrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bcsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tcsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: mb !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cqfxrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: chfxrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cscbrol !< Variable description\f$[units]\f$
 
-      INTEGER ISHALL(ILG) !<Variable description\f$[units]\f$
-      INTEGER LALMA(ILG) !<Variable description\f$[units]\f$
+  integer, dimension(ilg) :: ishall !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: lalma !< Variable description\f$[units]\f$
 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C     * TRACER SWITCHES TO DO PHYSICS AND/OR CHEMISTRY.
-C
-      INTEGER ITRPHS(NTRAC),ITRCCH(NTRAC)
-C
-C*******************************************************************
-C     * INTERNAL WORK FIELDS (FIRST SET ARE PROMOTED FOR CONSISTENCY
-C     * WITH REST OF SHALLOW). 
-C*******************************************************************
-      REAL*8, DIMENSION(ILG,ILEV)      :: BUOY,QF,PFG,QC,QSTC,TC,HMNF,
-     1                                    DZ,ZG,ZFG,TDRY,HMNC,
-     2                                    QCT,HCT,DG,PE,PD,ALPHA,WC,
-     3                                    TSTAR 
-      REAL*8, DIMENSION(ILG)           :: FCB,FCT,TAUC
-C
-      REAL, DIMENSION(ILG,ILEV,NTRAC)  :: XFO,XC,WRKX,XF,XCT,XG,RU,SC
-      REAL, DIMENSION(ILG,ILEV,NTRACA) :: XGA,XCTA,RUA
-      REAL, DIMENSION(ILG,ILEV,NEQP)   :: ACHPA
-      REAL, DIMENSION(ILG,NTRAC)       :: ACORX,XSRC,XSNK
-      REAL, DIMENSION(ILG,ILEV)        :: HMNG,PG,DSNFO,HMN,
-     1                                    TG,WRK4,DP,WRK1,DSNG,DC,
-     2                                    QFO,DADZF,WRK2,DZO,
-     3                                    EC,AUTO,DSRC,ZFO,TFE,
-     4                                    WRK3,QLCT,COND,PFO,
-     5                                    QG,DCT,DSN,MC,DSR,QLWC     
-      REAL, DIMENSION(ILG)             :: HMNMG,QMG,MBG,ACOR,AMHVAL
-      INTEGER,DIMENSION(ILG)           :: LCL,LNB,LMAG,LTM,ISKIP
-C
-C     * LOCAL CONSTANTS.
-C
-      DATA GAMMA  / 5.    /
-      DATA TVFA   / 0.608 /
-      DATA ADEF   /-9.    / 
-      DATA ASEC   / 0.99  /
-      DATA IDEF   /-9     /
-      DATA ZERO   / 0.    /
+  !
+  !     * tracer switches to do physics and/or chemistry.
+  !
+  integer :: itrphs(ntrac)
+  integer :: itrcch(ntrac)
+  !
+  !*******************************************************************
+  !     * internal work fields (first set are promoted for consistency
+  !     * with rest of shallow).
+  !*******************************************************************
+  real * 8, dimension(ilg,ilev)      :: buoy
+  real * 8, dimension(ilg,ilev)      :: qf
+  real * 8, dimension(ilg,ilev)      :: pfg
+  real * 8, dimension(ilg,ilev)      :: qc
+  real * 8, dimension(ilg,ilev)      :: qstc
+  real * 8, dimension(ilg,ilev)      :: tc
+  real * 8, dimension(ilg,ilev)      :: hmnf
+  real * 8, dimension(ilg,ilev)      :: dz
+  real * 8, dimension(ilg,ilev)      :: zg
+  real * 8, dimension(ilg,ilev)      :: zfg
+  real * 8, dimension(ilg,ilev)      :: tdry
+  real * 8, dimension(ilg,ilev)      :: hmnc
+  real * 8, dimension(ilg,ilev)      :: qct
+  real * 8, dimension(ilg,ilev)      :: hct
+  real * 8, dimension(ilg,ilev)      :: dg
+  real * 8, dimension(ilg,ilev)      :: pe
+  real * 8, dimension(ilg,ilev)      :: pd
+  real * 8, dimension(ilg,ilev)      :: alpha
+  real * 8, dimension(ilg,ilev)      :: wc
+  real * 8, dimension(ilg,ilev)      :: tstar
+  real * 8, dimension(ilg)           :: fcb
+  real * 8, dimension(ilg)           :: fct
+  real * 8, dimension(ilg)           :: tauc
+  !
+  real, dimension(ilg,ilev,ntrac)  :: xfo
+  real, dimension(ilg,ilev,ntrac)  :: xc
+  real, dimension(ilg,ilev,ntrac)  :: wrkx
+  real, dimension(ilg,ilev,ntrac)  :: xf
+  real, dimension(ilg,ilev,ntrac)  :: xct
+  real, dimension(ilg,ilev,ntrac)  :: xg
+  real, dimension(ilg,ilev,ntrac)  :: ru
+  real, dimension(ilg,ilev,ntrac)  :: sc
+  real, dimension(ilg,ilev,ntraca) :: xga
+  real, dimension(ilg,ilev,ntraca) :: xcta
+  real, dimension(ilg,ilev,ntraca) :: rua
+  real, dimension(ilg,ilev,neqp)   :: achpa
+  real, dimension(ilg,ntrac)       :: acorx
+  real, dimension(ilg,ntrac)       :: xsrc
+  real, dimension(ilg,ntrac)       :: xsnk
+  real, dimension(ilg,ilev)        :: hmng
+  real, dimension(ilg,ilev)        :: pg
+  real, dimension(ilg,ilev)        :: dsnfo
+  real, dimension(ilg,ilev)        :: hmn
+  real, dimension(ilg,ilev)        :: tg
+  real, dimension(ilg,ilev)        :: wrk4
+  real, dimension(ilg,ilev)        :: dp
+  real, dimension(ilg,ilev)        :: wrk1
+  real, dimension(ilg,ilev)        :: dsng
+  real, dimension(ilg,ilev)        :: dc
+  real, dimension(ilg,ilev)        :: qfo
+  real, dimension(ilg,ilev)        :: dadzf
+  real, dimension(ilg,ilev)        :: wrk2
+  real, dimension(ilg,ilev)        :: dzo
+  real, dimension(ilg,ilev)        :: ec
+  real, dimension(ilg,ilev)        :: auto
+  real, dimension(ilg,ilev)        :: dsrc
+  real, dimension(ilg,ilev)        :: zfo
+  real, dimension(ilg,ilev)        :: tfe
+  real, dimension(ilg,ilev)        :: wrk3
+  real, dimension(ilg,ilev)        :: qlct
+  real, dimension(ilg,ilev)        :: cond
+  real, dimension(ilg,ilev)        :: pfo
+  real, dimension(ilg,ilev)        :: qg
+  real, dimension(ilg,ilev)        :: dct
+  real, dimension(ilg,ilev)        :: dsn
+  real, dimension(ilg,ilev)        :: mc
+  real, dimension(ilg,ilev)        :: dsr
+  real, dimension(ilg,ilev)        :: qlwc
+  real, dimension(ilg)             :: hmnmg
+  real, dimension(ilg)             :: qmg
+  real, dimension(ilg)             :: mbg
+  real, dimension(ilg)             :: acor
+  real, dimension(ilg)             :: amhval
+  integer,dimension(ilg)           :: lcl
+  integer,dimension(ilg)           :: lnb
+  integer,dimension(ilg)           :: lmag
+  integer,dimension(ilg)           :: ltm
+  integer,dimension(ilg)           :: iskip
+  real :: zintp
+  !
+  !     * local constants.
+  !
+  data gamma  / 5.    /
+  data tvfa   / 0.608 /
+  data adef   / - 9.    /
+  data asec   / 0.99  /
+  data idef   / - 9     /
+  data zero   / 0.    /
 
-C     * INTERNAL FUNCTIONS.
-C
-      ZINTP( ARG1,ARG2,ARG3 )=ARG3*ARG1+(1.-ARG3)*ARG2
-C-----------------------------------------------------------------------
-C     * INITIALIZATIONS.
-C
-      DO 50 L=1,ILEV
-      DO 50 IL=IL1,IL2
-         QCT (IL,L)=0.
-         HCT (IL,L)=0.
-         DCT (IL,L)=0.
-         MC  (IL,L)=0.
-         WRK3(IL,L)=0.
-  50  CONTINUE
-      IF ( ITRAC.NE.0 ) THEN
-         DO 100 N=1,NTRAC
-         DO 100 L=1,ILEV
-         DO 100 IL=IL1,IL2
-            XCT(IL,L,N)=0.
-  100    CONTINUE
-      END IF
-C     
-C     * DEFINE MOIST STATIC ENERGY.
-C     
-      EPSLIM=0.001
-      DO 200 L=MSG+1,ILEV 
-      DO 200 IL=IL1,IL2 
-         ETMP=EXP( A-B/T(IL,L) )
-         ESTREF=P(IL,L)*(1.-EPSLIM)/(1.-EPSLIM*EPS2)
-         IF ( ETMP.LT.ESTREF ) THEN
-           EST=ETMP
-         ELSE
-           EST=ESTREF
-         ENDIF
-         QST=EPS1*EST/( P(IL,L)-EST )
-         DSN(IL,L)=CPRES*T(IL,L)+GRAV*Z(IL,L)
-         HMN(IL,L)=DSN(IL,L)+RRL*MIN( Q(IL,L), QST ) 
- 200  CONTINUE  
-C
-C     * GATHER PROPERTIES.
-C
-      DO 220 IL=1,ILGG
-         MBG  (IL)=MB    (ISHALL(IL))
-         LMAG (IL)=LALMA (ISHALL(IL))
- 220  CONTINUE
-      DO 240 L=MSG+1,ILEV 
-      DO 240 IL=1,ILGG
-         PG  (IL,L)=P  (ISHALL(IL),L)
-         ZG  (IL,L)=Z  (ISHALL(IL),L)
-         PFG (IL,L)=PF (ISHALL(IL),L)
-         ZFG (IL,L)=ZF (ISHALL(IL),L)
-         TG  (IL,L)=T  (ISHALL(IL),L)
-         QG  (IL,L)=Q  (ISHALL(IL),L)
-         HMNG(IL,L)=HMN(ISHALL(IL),L)
-         DSNG(IL,L)=DSN(ISHALL(IL),L)
-         ZFO (IL,L)=ZFG(IL,L)
-         PFO (IL,L)=100.*PFG(IL,L)
- 240  CONTINUE
-      IF ( ITRAC.NE.0 ) THEN
-         DO 280 N=1,NTRAC
-         DO 280 L=MSG+1,ILEV 
-         DO 280 IL=1,ILGG 
-            XG(IL,L,N)=X(ISHALL(IL),L,N)
- 280     CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 290 N=1,NTRACA
-            DO 290 L=MSG+1,ILEV 
-            DO 290 IL=1,ILGG 
-               XGA(IL,L,N)=XA(ISHALL(IL),L,N)
- 290        CONTINUE
-         END IF
-      ENDIF
-C
-C     * DIMENSIONS OF VERTICAL GRID.
-C
-      DO 300 IL=1,ILGG
-         DP(IL,ILEV)=PRESSG(ISHALL(IL))-100.*PFG(IL,ILEV)
- 300  CONTINUE 
-      DO 320 L=MSG+1,ILEVM 
-      DO 320 IL=1,ILGG
-         DP(IL,L)=100.*( PFG(IL,L+1)-PFG(IL,L) )
- 320  CONTINUE 
-      DO 380 L=MSG+1,ILEVM 
-      DO 380 IL=1,ILGG
-         DZO(IL,L)=ZFG(IL,L)-ZFG(IL,L+1) 
-         DZ (IL,L)=DZO(IL,L)
- 380  CONTINUE
-      DO 400 IL=1,ILGG
-         DZO(IL,ILEV)=ZFG(IL,ILEV)
-         DZ (IL,ILEV)=DZO(IL,ILEV)
- 400  CONTINUE
-      DO 420 L=MSG+2,ILEV
-      DO 420 IL=1,ILGG
-         WRK4(IL,L)=( ZFG(IL,L)-ZG(IL,L-1) )/( ZG(IL,L)-ZG(IL,L-1) )
- 420  CONTINUE
-      DO 430 L=MSG+1,ILEV
-      DO 430 IL=1,ILGG
-         DSR(IL,L)=(1.+QG(IL,L))
- 430  CONTINUE
-C
-C     * GET PROPERTIES AT GRID BOX INTERFACES.
-C
-      DO 440 L=MSG+2,ILEV 
-      DO 440 IL=1,ILGG
-         QF  (IL,L)=ZINTP( QG  (IL,L),QG  (IL,L-1),WRK4(IL,L) )
-         HMNF(IL,L)=ZINTP( HMNG(IL,L),HMNG(IL,L-1),WRK4(IL,L) )
-         TFE (IL,L)=ZINTP( TG  (IL,L),TG  (IL,L-1),WRK4(IL,L) )
-         QFO  (IL,L)=QF(IL,L)
-         DSNFO(IL,L)=ZINTP( DSNG(IL,L),DSNG(IL,L-1),WRK4(IL,L) )
-  440 CONTINUE
-C
-      L=MSG+1
-      DO 450 IL=1,ILGG
-         QFO  (IL,L)=QG  (IL,L)
-         DSNFO(IL,L)=DSNG(IL,L)
-  450 CONTINUE
-C
-      IF ( ITRAC.NE.0 ) THEN
-         DO 460 N=1,NTRAC
-         DO 460 L=MSG+2,ILEV 
-         DO 460 IL=1,ILGG 
-            XF(IL,L,N)=ZINTP( XG(IL,L,N),XG(IL,L-1,N),WRK4(IL,L) )
-            XFO(IL,L,N)=XF(IL,L,N)
-  460    CONTINUE
-C
-         L=MSG+1
-         DO 470 N=1,NTRAC
-         DO 470 IL=1,ILGG
-            XFO(IL,L,N)=XG(IL,L,N)
-  470    CONTINUE
-      ENDIF
-C
-C     * RESTRICT VERTICAL DOMAIN TO LEVELS BELOW FREEZING LEVEL.
-C     * A MINIMUM OF 4 LEVELS IS REQUIRED IN TOTAL.
-C
-      MSGG=ILEV
-      DO 480 IL=1,ILGG
-         LNB(IL)=IDEF
- 480  CONTINUE
-      DO 500 L=ILEV,MSG+2,-1 
-      DO 500 IL=1,ILGG
-         IF ( LNB(IL).EQ.IDEF .AND. TFE(IL,L).LE.273. ) THEN
-            MSGG=MIN(MSGG,L-2)
-            LNB(IL)=L
-         END IF
- 500  CONTINUE
-      DO 520 IL=1,ILGG
-         IF ( LNB(IL).EQ.IDEF) THEN
-            MSGG=MSG
-         END IF
- 520  CONTINUE
-      IF ( MSGG.GT.(ILEV-4) ) ILGG=0
-C
-C     * INITIATING UPDRAFT PROPERTIES BELOW MAXIMUM PARCEL LAUNCHING 
-C     * LEVEL.
-C
-      DO 540 IL=1,ILGG
-         L=LMAG(IL)
-         QMG  (IL)=QG  (IL,L)
-         HMNMG(IL)=HMNG(IL,L)
-  540 CONTINUE
-C
-      DO 550 L=MSGG+1,ILEV
-      DO 550 IL=1,ILGG
-         IF ( L.GE.LMAG(IL) ) THEN
-            QCT(IL,L)=QMG  (IL)
-            HCT(IL,L)=HMNMG(IL)
-            DCT(IL,L)=DSNG(IL,LMAG(IL))
-         END IF
-  550 CONTINUE
-C
-      IF ( ITRAC.NE.0 ) THEN
-         DO 562 N=1,NTRAC
-            IF ( ITRPHS(N).GT.0 ) THEN
-               DO 560 L=MSGG+1,ILEV
-               DO 560 IL=1,ILGG
-                  IF ( L.GE.LMAG(IL) )                         THEN
-                     XCT(IL,L,N)=XG(IL,LMAG(IL),N)
-                  END IF
-  560          CONTINUE
-            ENDIF
-  562    CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 565 N=1,NTRACA
-            DO 565 L=MSGG+1,ILEV
-            DO 565 IL=1,ILGG
-               IF ( L.GE.LMAG(IL) )                             THEN
-                  XCTA(IL,L,N)=XGA(IL,LMAG(IL),N)
-               END IF
-  565       CONTINUE
-         END IF
-      END IF
-C
-C     * PROPERTIES OF AIR PARCEL FOR UNDILUTE ASCENT FROM CLOUD BASE.
-C
-      CALL PARPRP4(BUOY,TC,QSTC,HMNC,HMNMG,QC,QMG,QF,ILEV,ILEVM,
-     1             ILG,ILGG,MSGG,LMAG,LCL,FCB,TDRY,ZFG,TSTAR,WC,DZ,
-     2             PFG,TFE,ISKIP,RRL,GRAV,CPRES,EPS1,EPS2,A,B,RGAS,
-     3             RGASV,TVFA,ADEF,LTM,MBG,PG,WRK3)
-C
-C     * RESTRICT VERTICAL DOMAIN TO LEVELS WITH CAN BE REACHED BY
-C     * THE UNDILUTED PARCEL (I.E. WC > 0).
-C
-      MSGGT=ILEV
-      DO 570 IL=1,ILGG
-         LNB(IL)=IDEF
- 570  CONTINUE
-      DO 580 L=ILEVM,MSGG+2,-1 
-      DO 580 IL=1,ILGG
-         IF ( LNB(IL).EQ.IDEF .AND. L.LE.LCL(IL) .AND. WC(IL,L).LE.0.
-     1       .AND. ISKIP(IL).EQ.0 ) THEN
-            MSGGT=MIN(MSGGT,L-2)
-            LNB(IL)=L
-         END IF
- 580  CONTINUE
-      DO 590 IL=1,ILGG
-         IF ( LNB(IL).EQ.IDEF .AND. ISKIP(IL).EQ.0 ) THEN
-            MSGGT=MSGG
-         END IF
- 590  CONTINUE
-      MSGG=MAX(MSGGT,MSGG)
-      IF ( MSGG.GT.(ILEV-4) ) ILGG=0
-C
-C     * PROPERTIES AT LCL FROM INTERPOLATION.
-C
-      DO 600 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            L=LCL(IL)
-            PFG (IL,L+1)=FCB(IL)*PFG (IL,L+1)+(1.-FCB(IL))*PFG (IL,L)
-            TFE (IL,L+1)=FCB(IL)*TFE (IL,L+1)+(1.-FCB(IL))*TFE (IL,L)
-            TC  (IL,L+1)=FCB(IL)*TC  (IL,L+1)+(1.-FCB(IL))*TC  (IL,L)
-            QF  (IL,L+1)=FCB(IL)*QF  (IL,L+1)+(1.-FCB(IL))*QF  (IL,L)
-            QSTC(IL,L+1)=FCB(IL)*QSTC(IL,L+1)+(1.-FCB(IL))*QSTC(IL,L)
-            HMNF(IL,L+1)=FCB(IL)*HMNF(IL,L+1)+(1.-FCB(IL))*HMNF(IL,L)
-         ENDIF
- 600  CONTINUE
-      IF ( ITRAC.NE.0 ) THEN
-         DO 620 N=1,NTRAC
-         DO 620 IL=1,ILGG
-            IF ( ISKIP(IL).EQ.0 ) THEN
-               L=LCL(IL)
-               XF(IL,L+1,N)=FCB(IL) *XF(IL,L+1,N)
-     1                 +(1.-FCB(IL))*XF(IL,L,N)
-            ENDIF
- 620     CONTINUE
-      ENDIF
-C
-C     * INITIATING UPDRAFT PROPERTIES BELOW LCL SET TO BE
-C     * EQUAL TO PROPERTIES AT MAXIMUM PARCEL LAUNCHING LEVEL.
-C
-      DO 640 L=ILEVM,MSGG+2,-1
-      DO 640 IL=1,ILGG
-         IF (       L.LT.LMAG(IL) .AND. L.GE.(LCL(IL)+1) 
-     1        .AND. ISKIP(IL).EQ.0 ) THEN
-            QCT(IL,L)=QCT(IL,L+1)
-            DCT(IL,L)=DCT(IL,L+1)
-            HCT(IL,L)=HCT(IL,L+1)
-         ENDIF
- 640  CONTINUE
-      IF ( ITRAC.NE.0 ) THEN
-         DO 665 N=1,NTRAC 
-            IF ( ITRPHS(N).GT.0 ) THEN
-               DO 660 L=ILEVM,MSGG+2,-1
-               DO 660 IL=1,ILGG
-                  IF (  L.LT.LMAG(IL) .AND. L.GE.(LCL(IL)+1)
-     1                 .AND. ISKIP(IL).EQ.0                     ) THEN
-                      XCT(IL,L,N)=XCT(IL,L+1,N)
-                  ENDIF
- 660           CONTINUE
-            ENDIF
- 665     CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 680 N=1,NTRACA
-            DO 680 L=ILEVM,MSGG+2,-1
-            DO 680 IL=1,ILGG
-               IF (  L.LT.LMAG(IL)
-     1              .AND. L.GE.(LCL(IL)+1) .AND. ISKIP(IL).EQ.0 ) THEN
-                  XCTA(IL,L,N)=XCTA(IL,L+1,N)
-               ENDIF
- 680        CONTINUE
-         ENDIF
-      ENDIF
- 999  CONTINUE
-C
-C     * DENSITY OF DRY AIR.
-C
-      DO 690 L=ILEV,MSGG+2,-1
-      DO 690 IL=1,ILGG
-         IF ( L.LE.(LCL(IL)+1) .AND. ISKIP(IL).EQ.0 ) THEN
-            RGASD=RGAS/(1.+QF(IL,L))
-            WRK4(IL,L)=100.*PFG(IL,L)/(RGASD*TFE(IL,L))
-         END IF
- 690  CONTINUE
-C
-      DO L=1,ILEV
-      DO IL=IL1,IL2
-        SCDN(IL,L)=0.
-      ENDDO
-      ENDDO
-C
-C     * CLOUD BUDGETS FOR MASS AND ALL OTHER CONSERVED PROPERTIES. 
-C
-      CALL SCPRP8(MC,HMNC,QC,XC,HMNF,QF,XF,ZFG,TG,HMNG,QG,XG,
-     1            ZG,PG,DG,ILEV,ILEVM,ILG,ILGG,MSGG,NTRAC,ADEF,
-     2            NTRACA,ISO2,ISO4,IHPO,INH3,IHNO3,IO3,ICO2,
-     3            IDUA,IDUC,ISSA,ISSC,ISULF,ITRAC,LCL,LMAG,LTM,
-     4            LNB,FCT,QSTC,PFG,COND,AUTO,RU,RUA,ITRCCH,
-     5            RRL,GRAV,CPRES,EPS1,EPS2,A,B,BUOY,TDRY,TFE,WC,TSTAR,
-     6            TAUC,DZ,TC,DC,EC,PE,PD,ALPHA,WRK1,HCT,QCT,QLCT,
-     7            XCT,NEQP,ACHPA,XCTA,XGA,SC,WRK4,AMHVAL,
-     8            RGAS,RGASV,TVFA,GAMMA,DADZF,WRK2,WRK3,ITRPHS,
-     9            ISKIP,PHSROW,ISHALL,ISVCONV,ISVCHEM,
-     A            SO4CROW,DCT,DZO,DT,QLWC,SCDN,IPAM)
-C
-C     * LIMIT CLOUD BASE MASS FLUX TO ITS THEORETICAL MAXIMUM VALUE.
-C
-      DO 700 L=MSGG+2,ILEV
-      DO 700 IL=1,ILGG
-         IF (       L.LE.LMAG(IL) .AND. L.GE.LNB(IL) 
-     1        .AND. ISKIP(IL).EQ.0 ) THEN
-            APTMP=MIN( DP(IL,L)/DSR(IL,L),DP(IL,L-1)/DSR(IL,L-1) )
-            MBG(IL)=MIN( MBG(IL),ASEC/(MC(IL,L)*GRAV)
-     1                         *(APTMP/DT-MCT(ISHALL(IL),L)) )
-            MBG(IL)=MAX(MBG(IL),ZERO)
-         ENDIF
- 700  CONTINUE
-C
-C     * INITIALIZE ENSUING OUTPUT ARRAYS.
-C
-      DO L=1,ILEV
-      DO IL=IL1,IL2
-        SCLF(IL,L)=0.
-        SLWC(IL,L)=0.
-      ENDDO
-      ENDDO
-C
-      CALL TDCAL6( DQDT,DTDT,DXDT,QG,XG,QFO,XFO,ZG,DCT,DSRC,DSNG,
-     1             DSNFO,ZFO,PG,PFO,DP,DZ,DZO,QCT,XCT,MC,WRK1,
-     2             WRK2,WRK3,TFE,WRKX,MBG,LMAG,LCL,LNB,ISKIP,
-     3             ITRPHS,ILEV,ILEVM,ILG,ILGG,MSGG,MSG,NTRAC,
-     4             ITRAC,CPRES,RRL,GRAV,ACOR,ACORX,DSR,WC,SC,RU,
-     5             AUTO,QLCT,WRK4,PCP,DT,SCLF,ISO2,ISO4,IHPO,
-     6             IDUA,IDUC,XSRC,XSNK,
-     8             ISHALL,ISVCONV,ISVCHEM,ISULF )
-C
-C     * FLUXES OF TOTAL WATER MIXING RATIO AND LIQUID WATER STATIC ENERGY
-C     * AT CLOUD BASE. POSITIVE SIGN FOR UPWARD FLUXES.
-C
-      DO 710 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-           L=LCL(IL)+1
-           CQFXROW(ISHALL(IL))=CQFXROW(ISHALL(IL))
-     1             +MBG(IL)*MC(IL,L)*(QLCT(IL,L)+QCT(IL,L)-QFO(IL,L-1))
-           CHFXROW(ISHALL(IL))=CHFXROW(ISHALL(IL))
-     1             +MBG(IL)*MC(IL,L)*((DCT(IL,L)-RRL*QLCT(IL,L))
-     2                                                  -DSNFO(IL,L-1))
-         ENDIF
- 710  CONTINUE
-C
-C     * CALCULATE SHALLOW CLOUD LIQUID WATER CONTENT.
-C
-      DO L=MSGG+2,ILEVM
-      DO IL=1,ILGG 
-         IF ( ISKIP(IL).EQ.0. .AND. L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1) 
-     1                                                           ) THEN
-           SLWC(ISHALL(IL),L)=WRK3(IL,L)*.5*(QLWC(IL,L)+QLWC(IL,L+1))
-         ENDIF
-      ENDDO
-      ENDDO
-C
-C     * STORE MASS FLUX IN PROGNOSTIC ARRAY TO BE USED SUBSEQUENTLY IN
-C     * PROVIDING CONVECTIVE CONTRIBUTION TO CLOUD VARIANCE.
-C
-      DO IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            DO L=MSG+2,ILEV
-              IF ( L.LE.LCL(IL) .AND. L.GE.LNB(IL) ) THEN
-                CVMC(ISHALL(IL),L)=CVMC(ISHALL(IL),L)+MBG(IL)*MC(IL,L)
-              ENDIF
-            ENDDO
-         ENDIF
-      ENDDO
-C
-      IF(ISVCONV.NE.0) THEN      
-C
-C      * GET MAXIMUM CLOUD COVER AND PRECIPITATION.
-C
-       DO 720 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            ATEMPO=0.
-            DO 730 L=MSG+2,ILEV
-               IF ( L.LE.(LCL(IL)+1) .AND. L.GE.LNB(IL) ) THEN
-                  IF (L.LE.LCL(IL)) THEN
-                    SMCT(ISHALL(IL),L)=MBG(IL)*MC(IL,L)
-                  ENDIF
-               END IF
- 730        CONTINUE
-C
-         ENDIF
- 720   CONTINUE
-C
-C      * CLOUD BASE AND CLOUD TOP.
-C
-       DO 740 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-              CSCBROW(ISHALL(IL))=CSCBROW(ISHALL(IL)) + 1.*SAVERAD
-              BCSROW(ISHALL(IL))= BCSROW(ISHALL(IL)) + 
-     1                             100.*PFG(IL,LCL(IL)+1)*SAVERAD
-               TCSROW(ISHALL(IL))= TCSROW(ISHALL(IL)) +
-     1                             100.*PFG(IL,LNB(IL)-1)*SAVERAD
-         ENDIF
- 740   CONTINUE
-      ENDIF
+  !     * internal functions.
+  !
+  zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  do l = 1,ilev
+    do il = il1,il2
+      qct (il,l) = 0.
+      hct (il,l) = 0.
+      dct (il,l) = 0.
+      mc  (il,l) = 0.
+      wrk3(il,l) = 0.
+    end do
+  end do ! loop 50
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      do l = 1,ilev
+        do il = il1,il2
+          xct(il,l,n) = 0.
+        end do
+      end do
+    end do ! loop 100
+  end if
+  !
+  !     * define moist static energy.
+  !
+  epslim = 0.001
+  do l = msg + 1,ilev
+    do il = il1,il2
+      etmp = exp( a - b/t(il,l) )
+      estref = p(il,l) * (1. - epslim)/(1. - epslim * eps2)
+      if (etmp < estref) then
+        est = etmp
+      else
+        est = estref
+      end if
+      qst = eps1 * est/( p(il,l) - est)
+      dsn(il,l) = cpres * t(il,l) + grav * z(il,l)
+      hmn(il,l) = dsn(il,l) + rrl * min( q(il,l), qst)
+    end do
+  end do ! loop 200
+  !
+  !     * gather properties.
+  !
+  do il = 1,ilgg
+    mbg  (il) = mb    (ishall(il))
+    lmag (il) = lalma (ishall(il))
+  end do ! loop 220
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      pg  (il,l) = p  (ishall(il),l)
+      zg  (il,l) = z  (ishall(il),l)
+      pfg (il,l) = pf (ishall(il),l)
+      zfg (il,l) = zf (ishall(il),l)
+      tg  (il,l) = t  (ishall(il),l)
+      qg  (il,l) = q  (ishall(il),l)
+      hmng(il,l) = hmn(ishall(il),l)
+      dsng(il,l) = dsn(ishall(il),l)
+      zfo (il,l) = zfg(il,l)
+      pfo (il,l) = 100. * pfg(il,l)
+    end do
+  end do ! loop 240
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      do l = msg + 1,ilev
+        do il = 1,ilgg
+          xg(il,l,n) = x(ishall(il),l,n)
+        end do
+      end do
+    end do ! loop 280
+    if (isulf /= 0) then
+      do n = 1,ntraca
+        do l = msg + 1,ilev
+          do il = 1,ilgg
+            xga(il,l,n) = xa(ishall(il),l,n)
+          end do
+        end do
+      end do ! loop 290
+    end if
+  end if
+  !
+  !     * dimensions of vertical grid.
+  !
+  do il = 1,ilgg
+    dp(il,ilev) = pressg(ishall(il)) - 100. * pfg(il,ilev)
+  end do ! loop 300
+  do l = msg + 1,ilevm
+    do il = 1,ilgg
+      dp(il,l) = 100. * ( pfg(il,l + 1) - pfg(il,l) )
+    end do
+  end do ! loop 320
+  do l = msg + 1,ilevm
+    do il = 1,ilgg
+      dzo(il,l) = zfg(il,l) - zfg(il,l + 1)
+      dz (il,l) = dzo(il,l)
+    end do
+  end do ! loop 380
+  do il = 1,ilgg
+    dzo(il,ilev) = zfg(il,ilev)
+    dz (il,ilev) = dzo(il,ilev)
+  end do ! loop 400
+  do l = msg + 2,ilev
+    do il = 1,ilgg
+      wrk4(il,l) = ( zfg(il,l) - zg(il,l - 1) )/( zg(il,l) - zg(il,l - 1) )
+    end do
+  end do ! loop 420
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      dsr(il,l) = (1. + qg(il,l))
+    end do
+  end do ! loop 430
+  !
+  !     * get properties at grid box interfaces.
+  !
+  do l = msg + 2,ilev
+    do il = 1,ilgg
+      qf  (il,l) = zintp( qg  (il,l),qg  (il,l - 1),wrk4(il,l) )
+      hmnf(il,l) = zintp( hmng(il,l),hmng(il,l - 1),wrk4(il,l) )
+      tfe (il,l) = zintp( tg  (il,l),tg  (il,l - 1),wrk4(il,l) )
+      qfo  (il,l) = qf(il,l)
+      dsnfo(il,l) = zintp( dsng(il,l),dsng(il,l - 1),wrk4(il,l) )
+    end do
+  end do ! loop 440
+  !
+  l = msg + 1
+  do il = 1,ilgg
+    qfo  (il,l) = qg  (il,l)
+    dsnfo(il,l) = dsng(il,l)
+  end do ! loop 450
+  !
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      do l = msg + 2,ilev
+        do il = 1,ilgg
+          xf(il,l,n) = zintp( xg(il,l,n),xg(il,l - 1,n),wrk4(il,l) )
+          xfo(il,l,n) = xf(il,l,n)
+        end do
+      end do
+    end do ! loop 460
+    !
+    l = msg + 1
+    do n = 1,ntrac
+      do il = 1,ilgg
+        xfo(il,l,n) = xg(il,l,n)
+      end do
+    end do ! loop 470
+  end if
+  !
+  !     * restrict vertical domain to levels below freezing level.
+  !     * a minimum of 4 levels is required in total.
+  !
+  msgg = ilev
+  do il = 1,ilgg
+    lnb(il) = idef
+  end do ! loop 480
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      if (lnb(il) == idef .and. tfe(il,l) <= 273. ) then
+        msgg = min(msgg,l - 2)
+        lnb(il) = l
+      end if
+    end do
+  end do ! loop 500
+  do il = 1,ilgg
+    if (lnb(il) == idef) then
+      msgg = msg
+    end if
+  end do ! loop 520
+  if (msgg > (ilev - 4) ) ilgg = 0
+  !
+  !     * initiating updraft properties below maximum parcel launching
+  !     * level.
+  !
+  do il = 1,ilgg
+    l = lmag(il)
+    qmg  (il) = qg  (il,l)
+    hmnmg(il) = hmng(il,l)
+  end do ! loop 540
+  !
+  do l = msgg + 1,ilev
+    do il = 1,ilgg
+      if (l >= lmag(il) ) then
+        qct(il,l) = qmg  (il)
+        hct(il,l) = hmnmg(il)
+        dct(il,l) = dsng(il,lmag(il))
+      end if
+    end do
+  end do ! loop 550
+  !
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      if (itrphs(n) > 0) then
+        do l = msgg + 1,ilev
+          do il = 1,ilgg
+            if (l >= lmag(il) ) then
+              xct(il,l,n) = xg(il,lmag(il),n)
+            end if
+          end do
+        end do ! loop 560
+      end if
+    end do ! loop 562
+    if (isulf /= 0) then
+      do n = 1,ntraca
+        do l = msgg + 1,ilev
+          do il = 1,ilgg
+            if (l >= lmag(il) ) then
+              xcta(il,l,n) = xga(il,lmag(il),n)
+            end if
+          end do
+        end do
+      end do ! loop 565
+    end if
+  end if
+  !
+  !     * properties of air parcel for undilute ascent from cloud base.
+  !
+  call parprp4(buoy,tc,qstc,hmnc,hmnmg,qc,qmg,qf,ilev,ilevm, &
+                   ilg,ilgg,msgg,lmag,lcl,fcb,tdry,zfg,tstar,wc,dz, &
+                   pfg,tfe,iskip,rrl,grav,cpres,eps1,eps2,a,b,rgas, &
+                   rgasv,tvfa,adef,ltm,mbg,pg,wrk3)
+  !
+  !     * restrict vertical domain to levels with can be reached by
+  !     * the undiluted parcel (i.e. wc > 0).
+  !
+  msggt = ilev
+  do il = 1,ilgg
+    lnb(il) = idef
+  end do ! loop 570
+  do l = ilevm,msgg + 2, - 1
+    do il = 1,ilgg
+      if (lnb(il) == idef .and. l <= lcl(il) .and. wc(il,l) <= 0. &
+          .and. iskip(il) == 0) then
+        msggt = min(msggt,l - 2)
+        lnb(il) = l
+      end if
+    end do
+  end do ! loop 580
+  do il = 1,ilgg
+    if (lnb(il) == idef .and. iskip(il) == 0) then
+      msggt = msgg
+    end if
+  end do ! loop 590
+  msgg = max(msggt,msgg)
+  if (msgg > (ilev - 4) ) ilgg = 0
+  !
+  !     * properties at lcl from interpolation.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lcl(il)
+      pfg (il,l + 1) = fcb(il) * pfg (il,l + 1) + (1. - fcb(il)) * pfg (il,l)
+      tfe (il,l + 1) = fcb(il) * tfe (il,l + 1) + (1. - fcb(il)) * tfe (il,l)
+      tc  (il,l + 1) = fcb(il) * tc  (il,l + 1) + (1. - fcb(il)) * tc  (il,l)
+      qf  (il,l + 1) = fcb(il) * qf  (il,l + 1) + (1. - fcb(il)) * qf  (il,l)
+      qstc(il,l + 1) = fcb(il) * qstc(il,l + 1) + (1. - fcb(il)) * qstc(il,l)
+      hmnf(il,l + 1) = fcb(il) * hmnf(il,l + 1) + (1. - fcb(il)) * hmnf(il,l)
+    end if
+  end do ! loop 600
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      do il = 1,ilgg
+        if (iskip(il) == 0) then
+          l = lcl(il)
+          xf(il,l + 1,n) = fcb(il) * xf(il,l + 1,n) &
+                                + (1. - fcb(il)) * xf(il,l,n)
+        end if
+      end do
+    end do ! loop 620
+  end if
+  !
+  !     * initiating updraft properties below lcl set to be
+  !     * equal to properties at maximum parcel launching level.
+  !
+  do l = ilevm,msgg + 2, - 1
+    do il = 1,ilgg
+      if (l < lmag(il) .and. l >= (lcl(il) + 1) &
+          .and. iskip(il) == 0) then
+        qct(il,l) = qct(il,l + 1)
+        dct(il,l) = dct(il,l + 1)
+        hct(il,l) = hct(il,l + 1)
+      end if
+    end do
+  end do ! loop 640
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      if (itrphs(n) > 0) then
+        do l = ilevm,msgg + 2, - 1
+          do il = 1,ilgg
+            if (l < lmag(il) .and. l >= (lcl(il) + 1) &
+                .and. iskip(il) == 0) then
+              xct(il,l,n) = xct(il,l + 1,n)
+            end if
+          end do
+        end do ! loop 660
+      end if
+    end do ! loop 665
+    if (isulf /= 0) then
+      do n = 1,ntraca
+        do l = ilevm,msgg + 2, - 1
+          do il = 1,ilgg
+            if (l < lmag(il) &
+                .and. l >= (lcl(il) + 1) .and. iskip(il) == 0) then
+              xcta(il,l,n) = xcta(il,l + 1,n)
+            end if
+          end do
+        end do
+      end do ! loop 680
+    end if
+  end if
+  !
+  !     * density of dry air.
+  !
+  do l = ilev,msgg + 2, - 1
+    do il = 1,ilgg
+      if (l <= (lcl(il) + 1) .and. iskip(il) == 0) then
+        rgasd = rgas/(1. + qf(il,l))
+        wrk4(il,l) = 100. * pfg(il,l)/(rgasd * tfe(il,l))
+      end if
+    end do
+  end do ! loop 690
+  !
+  do l = 1,ilev
+    do il = il1,il2
+      scdn(il,l) = 0.
+    end do
+  end do
+  !
+  !     * cloud budgets for mass and all other conserved properties.
+  !
+  call scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zfg,tg,hmng,qg,xg, &
+                  zg,pg,dg,ilev,ilevm,ilg,ilgg,msgg,ntrac,adef, &
+                  ntraca,iso2,iso4,ihpo,inh3,ihno3,io3,ico2, &
+                  idua,iduc,issa,issc,isulf,itrac,lcl,lmag,ltm, &
+                  lnb,fct,qstc,pfg,cond,auto,ru,rua,itrcch, &
+                  rrl,grav,cpres,eps1,eps2,a,b,buoy,tdry,tfe,wc,tstar, &
+                  tauc,dz,tc,dc,ec,pe,pd,alpha,wrk1,hct,qct,qlct, &
+                  xct,neqp,achpa,xcta,xga,sc,wrk4,amhval, &
+                  rgas,rgasv,tvfa,gamma,dadzf,wrk2,wrk3,itrphs, &
+                  iskip,phsrow,ishall,isvconv,isvchem, &
+                  so4crow,dct,dzo,dt,qlwc,scdn,ipam)
+  !
+  !     * limit cloud base mass flux to its theoretical maximum value.
+  !
+  do l = msgg + 2,ilev
+    do il = 1,ilgg
+      if (l <= lmag(il) .and. l >= lnb(il) &
+          .and. iskip(il) == 0) then
+        aptmp = min( dp(il,l)/dsr(il,l),dp(il,l - 1)/dsr(il,l - 1) )
+        mbg(il) = min( mbg(il),asec/(mc(il,l) * grav) &
+                      * (aptmp/dt - mct(ishall(il),l)) )
+        mbg(il) = max(mbg(il),zero)
+      end if
+    end do
+  end do ! loop 700
+  !
+  !     * initialize ensuing output arrays.
+  !
+  do l = 1,ilev
+    do il = il1,il2
+      sclf(il,l) = 0.
+      slwc(il,l) = 0.
+    end do
+  end do
+  !
+  call tdcal6(dqdt,dtdt,dxdt,qg,xg,qfo,xfo,zg,dct,dsrc,dsng, &
+                  dsnfo,zfo,pg,pfo,dp,dz,dzo,qct,xct,mc,wrk1, &
+                  wrk2,wrk3,tfe,wrkx,mbg,lmag,lcl,lnb,iskip, &
+                  itrphs,ilev,ilevm,ilg,ilgg,msgg,msg,ntrac, &
+                  itrac,cpres,rrl,grav,acor,acorx,dsr,wc,sc,ru, &
+                  auto,qlct,wrk4,pcp,dt,sclf,iso2,iso4,ihpo, &
+                  idua,iduc,xsrc,xsnk, &
+                  ishall,isvconv,isvchem,isulf)
+  !
+  !     * fluxes of total water mixing ratio and liquid water static energy
+  !     * at cloud base. positive sign for upward fluxes.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lcl(il) + 1
+      cqfxrow(ishall(il)) = cqfxrow(ishall(il)) &
+                                 + mbg(il) * mc(il,l) * (qlct(il,l) + qct(il,l) - qfo(il,l - 1))
+      chfxrow(ishall(il)) = chfxrow(ishall(il)) &
+                                 + mbg(il) * mc(il,l) * ((dct(il,l) - rrl * qlct(il,l)) &
+                                 - dsnfo(il,l - 1))
+    end if
+  end do ! loop 710
+  !
+  !     * calculate shallow cloud liquid water content.
+  !
+  do l = msgg + 2,ilevm
+    do il = 1,ilgg
+      if (iskip(il) == 0. .and. l <= lcl(il) .and. l >= (lnb(il) - 1) &
+          ) then
+        slwc(ishall(il),l) = wrk3(il,l) * .5 * (qlwc(il,l) + qlwc(il,l + 1))
+      end if
+    end do
+  end do
+  !
+  !     * store mass flux in prognostic array to be used subsequently in
+  !     * providing convective contribution to cloud variance.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      do l = msg + 2,ilev
+        if (l <= lcl(il) .and. l >= lnb(il) ) then
+          cvmc(ishall(il),l) = cvmc(ishall(il),l) + mbg(il) * mc(il,l)
+        end if
+      end do
+    end if
+  end do
+  !
+  if (isvconv /= 0) then
+    !
+    !      * get maximum cloud cover and precipitation.
+    !
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        atempo = 0.
+        do l = msg + 2,ilev
+          if (l <= (lcl(il) + 1) .and. l >= lnb(il) ) then
+            if (l <= lcl(il)) then
+              smct(ishall(il),l) = mbg(il) * mc(il,l)
+            end if
+          end if
+        end do ! loop 730
+        !
+      end if
+    end do ! loop 720
+    !
+    !      * cloud base and cloud top.
+    !
+    do il = 1,ilgg
+      if (iskip(il) == 0) then
+        cscbrow(ishall(il)) = cscbrow(ishall(il)) + 1. * saverad
+        bcsrow(ishall(il)) = bcsrow(ishall(il)) + &
+                                   100. * pfg(il,lcl(il) + 1) * saverad
+        tcsrow(ishall(il)) = tcsrow(ishall(il)) + &
+                                    100. * pfg(il,lnb(il) - 1) * saverad
+      end if
+    end do ! loop 740
+  end if
 
-      DO IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            CSCBROL(ISHALL(IL))=1.0
-         END IF
-      END DO ! IL
-C
-      RETURN
-      END
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      cscbrol(ishall(il)) = 1.0
+    end if
+  end do ! il
+  !
+  return
+end
 
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

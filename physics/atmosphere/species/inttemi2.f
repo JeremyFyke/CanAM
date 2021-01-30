@@ -1,114 +1,124 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INTTEMI2(SAIRROW,SAIRROL,SSFCROW,SSFCROL,SBIOROW,
-     1                    SBIOROL,SSHIROW,SSHIROL,SSTKROW,SSTKROL,
-     2                    SFIRROW,SFIRROL,OAIRROW,OAIRROL,OSFCROW,
-     3                    OSFCROL,OBIOROW,OBIOROL,OSHIROW,OSHIROL,
-     4                    OSTKROW,OSTKROL,OFIRROW,OFIRROL,BAIRROW,
-     5                    BAIRROL,BSFCROW,BSFCROL,BBIOROW,BBIOROL,
-     6                    BSHIROW,BSHIROL,BSTKROW,BSTKROL,BFIRROW,
-     7                    BFIRROL,ILG,IL1,IL2,DELT,GMT,IDAY,MDAY)
-C
-C     * JUN 18/2013 - K.VONSALZEN. NEW VERSION FOR GCM17+:
-C     *                            - ADD {SBIO,SSHI,OBIO,OSHI,BBIO,BSHI}.  
-C     * APR 20/2010 - K.VONSALZEN. PREVIOUS VERSION INTTEMI FOR GCM15I+.
-C
-C     * INTERPOLATE TRANSIENT EMISSION DATA.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-C
-      REAL, DIMENSION(ILG) :: SAIRROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SAIRROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SSFCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SSFCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SBIOROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SBIOROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SSHIROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SSHIROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SSTKROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SSTKROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFIRROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFIRROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OAIRROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OAIRROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OSFCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OSFCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OBIOROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OBIOROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OSHIROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OSHIROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OSTKROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OSTKROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OFIRROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: OFIRROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BAIRROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BAIRROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSFCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSFCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BBIOROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BBIOROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSHIROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSHIROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSTKROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSTKROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BFIRROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BFIRROL   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C---------------------------------------------------------------------
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY.
-C
-      SEC0=REAL(IDAY)*86400. + GMT
-C
-      FMSEC=REAL(MDAY)*86400.
-      IF(FMSEC.LT.SEC0) FMSEC=FMSEC+365.*86400.
-C
-      SECSM=FMSEC-SEC0
-C
-C     * GENERAL INTERPOLATION.
-C
-      DO I=IL1,IL2
-        SAIRROW(I)=((SECSM-DELT)*SAIRROW(I)+DELT*SAIRROL(I))/SECSM
-        SSFCROW(I)=((SECSM-DELT)*SSFCROW(I)+DELT*SSFCROL(I))/SECSM
-        SBIOROW(I)=((SECSM-DELT)*SBIOROW(I)+DELT*SBIOROL(I))/SECSM
-        SSHIROW(I)=((SECSM-DELT)*SSHIROW(I)+DELT*SSHIROL(I))/SECSM
-        SSTKROW(I)=((SECSM-DELT)*SSTKROW(I)+DELT*SSTKROL(I))/SECSM
-        SFIRROW(I)=((SECSM-DELT)*SFIRROW(I)+DELT*SFIRROL(I))/SECSM
-        OAIRROW(I)=((SECSM-DELT)*OAIRROW(I)+DELT*OAIRROL(I))/SECSM
-        OSFCROW(I)=((SECSM-DELT)*OSFCROW(I)+DELT*OSFCROL(I))/SECSM
-        OBIOROW(I)=((SECSM-DELT)*OBIOROW(I)+DELT*OBIOROL(I))/SECSM
-        OSHIROW(I)=((SECSM-DELT)*OSHIROW(I)+DELT*OSHIROL(I))/SECSM
-        OSTKROW(I)=((SECSM-DELT)*OSTKROW(I)+DELT*OSTKROL(I))/SECSM
-        OFIRROW(I)=((SECSM-DELT)*OFIRROW(I)+DELT*OFIRROL(I))/SECSM
-        BAIRROW(I)=((SECSM-DELT)*BAIRROW(I)+DELT*BAIRROL(I))/SECSM
-        BSFCROW(I)=((SECSM-DELT)*BSFCROW(I)+DELT*BSFCROL(I))/SECSM
-        BBIOROW(I)=((SECSM-DELT)*BBIOROW(I)+DELT*BBIOROL(I))/SECSM
-        BSHIROW(I)=((SECSM-DELT)*BSHIROW(I)+DELT*BSHIROL(I))/SECSM
-        BSTKROW(I)=((SECSM-DELT)*BSTKROW(I)+DELT*BSTKROL(I))/SECSM
-        BFIRROW(I)=((SECSM-DELT)*BFIRROW(I)+DELT*BFIRROL(I))/SECSM
-      ENDDO
-C
-      RETURN
-      END 
+subroutine inttemi2(sairrow,sairrol,ssfcrow,ssfcrol,sbiorow, &
+                    sbiorol,sshirow,sshirol,sstkrow,sstkrol, &
+                    sfirrow,sfirrol,oairrow,oairrol,osfcrow, &
+                    osfcrol,obiorow,obiorol,oshirow,oshirol, &
+                    ostkrow,ostkrol,ofirrow,ofirrol,bairrow, &
+                    bairrol,bsfcrow,bsfcrol,bbiorow,bbiorol, &
+                    bshirow,bshirol,bstkrow,bstkrol,bfirrow, &
+                    bfirrol,ilg,il1,il2,delt,gmt,iday,mday)
+  !
+  !     * jun 18/2013 - k.vonsalzen. new version for gcm17+:
+  !     *                            - add {sbio,sshi,obio,oshi,bbio,bshi}.
+  !     * apr 20/2010 - k.vonsalzen. previous version inttemi for gcm15i+.
+  !
+  !     * interpolate transient emission data.
+  !
+  implicit none
+  real :: delt
+  real :: fmsec
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: mday
+  real :: sec0
+  real :: secsm
+  !
+  real, dimension(ilg) :: sairrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sairrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ssfcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ssfcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sbiorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sbiorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sshirow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sshirol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sstkrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sstkrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfirrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfirrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: oairrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: oairrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: osfcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: osfcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: obiorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: obiorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: oshirow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: oshirol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ostkrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ostkrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ofirrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ofirrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bairrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bairrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bsfcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bsfcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bbiorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bbiorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bshirow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bshirol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bstkrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bstkrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bfirrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bfirrol !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !---------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  sec0 = real(iday) * 86400. + gmt
+  !
+  fmsec = real(mday) * 86400.
+  if (fmsec < sec0) fmsec = fmsec + 365. * 86400.
+  !
+  secsm = fmsec - sec0
+  !
+  !     * general interpolation.
+  !
+  do i = il1,il2
+    sairrow(i) = ((secsm - delt) * sairrow(i) + delt * sairrol(i))/secsm
+    ssfcrow(i) = ((secsm - delt) * ssfcrow(i) + delt * ssfcrol(i))/secsm
+    sbiorow(i) = ((secsm - delt) * sbiorow(i) + delt * sbiorol(i))/secsm
+    sshirow(i) = ((secsm - delt) * sshirow(i) + delt * sshirol(i))/secsm
+    sstkrow(i) = ((secsm - delt) * sstkrow(i) + delt * sstkrol(i))/secsm
+    sfirrow(i) = ((secsm - delt) * sfirrow(i) + delt * sfirrol(i))/secsm
+    oairrow(i) = ((secsm - delt) * oairrow(i) + delt * oairrol(i))/secsm
+    osfcrow(i) = ((secsm - delt) * osfcrow(i) + delt * osfcrol(i))/secsm
+    obiorow(i) = ((secsm - delt) * obiorow(i) + delt * obiorol(i))/secsm
+    oshirow(i) = ((secsm - delt) * oshirow(i) + delt * oshirol(i))/secsm
+    ostkrow(i) = ((secsm - delt) * ostkrow(i) + delt * ostkrol(i))/secsm
+    ofirrow(i) = ((secsm - delt) * ofirrow(i) + delt * ofirrol(i))/secsm
+    bairrow(i) = ((secsm - delt) * bairrow(i) + delt * bairrol(i))/secsm
+    bsfcrow(i) = ((secsm - delt) * bsfcrow(i) + delt * bsfcrol(i))/secsm
+    bbiorow(i) = ((secsm - delt) * bbiorow(i) + delt * bbiorol(i))/secsm
+    bshirow(i) = ((secsm - delt) * bshirow(i) + delt * bshirol(i))/secsm
+    bstkrow(i) = ((secsm - delt) * bstkrow(i) + delt * bstkrol(i))/secsm
+    bfirrow(i) = ((secsm - delt) * bfirrow(i) + delt * bfirrol(i))/secsm
+  end do
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

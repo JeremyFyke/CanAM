@@ -1,36 +1,36 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      MODULE PHYS_PARM_DEFS
+module phys_parm_defs
 
-      !--- Jason Cole  ...8 Dec 2017
+  !--- jason cole  ...8 dec 2017
 
-      !-------------------------------------------------------------
-      !--- Set up namelists to hold physical parameters
-      !-------------------------------------------------------------
+  !-------------------------------------------------------------
+  !--- set up namelists to hold physical parameters
+  !-------------------------------------------------------------
 
-      !--- This module will hold a list of physical parameters
-      !--- used in the AGCM.
-      
-      !--- Define defaults.
+  !--- this module will hold a list of physical parameters
+  !--- used in the agcm.
 
-      real ::  pp_solar_const
-      integer :: pp_rdm_num_pert
+  !--- define defaults.
+  implicit none
+  real :: pp_solar_const
+  integer :: pp_rdm_num_pert
 
-      !--- namelist used to read in parmsub parameters
-      !--- This namelist is read in init_phys_parm
+  !--- namelist used to read in parmsub parameters
+  !--- this namelist is read in init_phys_parm
 
-      namelist /phys_parm/ pp_solar_const,
-     &                     pp_rdm_num_pert
+  namelist /phys_parm/ pp_solar_const, &
+                      pp_rdm_num_pert
 
-      END MODULE PHYS_PARM_DEFS
+end module phys_parm_defs
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

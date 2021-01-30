@@ -1,382 +1,398 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_DSP2 (DRAG_U,DRAG_V,HEAT,DIFFCO,FLUX_U,FLUX_V,
-     1                       VEL_U,VEL_V,BVFREQ,DENSITY,VISC_MOL,ALT,
-     2                       RMS_WIND,K_ALPHA,V_ALPHA,M_ALPHA,
-     3                       SIGMA_ALPHA,SIGSQH_ALPHA,AK_ALPHA,
-     &                       SPECFAC,DO_ALPHA,DRAG,DRAGIL,  
-     4                       MMIN_ALPHA,I_ALPHA,SIGMA_T,DENSB,BVFB,
-     5                       UBOT,VBOT,IHEATCAL,ICUTOFF,IPRNT1,IPRNT2,
-     6                       NSMAX,SMCO,ALT_CUTOFF,KSTAR,M_MIN,SLOPE,
-     7                       F1,F2,F3,F5,F6,NAZ,IL1,IL2,
-     8                       LEVBOT,LEVTOP,NLONS,NLEVS,NAZMTH,wrk1,wrk2,
-     9                       wrk3)
-C
-C  Main routine for Hines Doppler spread gravity wave parameterization
-C  scheme which calculates zonal and meridional components of gravity 
-C  wave drag, heating rates and diffusion coefficient on a longitude 
-C  by altitude grid.
-C
-C  Aug. 13/95 - C. McLandress
-C
-C  Modifications:
-C  --------------
-C  Aug.25/99 - C. McLandress (heating formulation corrected)
-C  Aug. 8/99 - C. McLandress (nonzero M_MIN for all other values of SLOPE)
-C  Feb. 2/96 - C. McLandress (added: minimum cutoff wavenumber M_MIN;
-C                             12 and 16 azimuths; inclusion of introwaves
-C                             by UBOT and VBOT; diffusion and heating
-C                             calculated at half level; logical flags;
-C                             V_ALPHA array only at single level;
-C                             new print routine) 
-C
-C  Output arguements:
-C  ------------------
-C
-C     * DRAG_U = zonal component of gravity wave drag (m/s^2).
-C     * DRAG_V = meridional component of gravity wave drag (m/s^2).
-C     * HEAT   = gravity wave heating (K/sec).
-C     * DIFFCO = diffusion coefficient (m^2/sec)
-C     * FLUX_U = zonal component of vertical momentum flux (Pascals)
-C     * FLUX_V = meridional component of vertical momentum flux (Pascals)
-C
-C  Input arguements:
-C  -----------------
-C
-C     * VEL_U      = background zonal wind component (m/s) (positive is
-C     *              eastward).
-C     * VEL_V      = background meridional wind component (m/s) (positive
-C     *              northward).
-C     * BVFREQ     = background Brunt Vassala frequency (radians/sec).
-C     * DENSITY    = background density (kg/m^3) 
-C     * VISC_MOL   = molecular viscosity (m^2/s)
-C     * ALT        = altitude of momentum, density, buoyancy levels (m)
-C     *              (levels must be ordered so ALT(I,LEVTOP) > ALT(I,LEVBOT))
-C     * RMS_WIND   = root mean square gravity wave wind at bottom (reference)
-C     *              level (m/s).
-C     * K_ALPHA    = horizontal wavenumber of each azimuth (1/m).
-C     * IHEATCAL   = 1 to calculate heating rates and diffusion coefficient.
-C     * IPRNT1     = 1 to print out flux, drag arrays at specified longitudes.
-C     * IPRNT2     = 1 to print out azimuthal arrays at specified longitudes.
-C     * ICUTOFF    = 1 to exponentially damp drag, heating and diffusion 
-C     *              arrays above the altitude ALT_CUTOFF.
-C     * ALT_CUTOFF = altitude in meters above which exponential decay applied.
-C     * SMCO       = smoothing factor used to smooth cutoff vertical 
-C     *              wavenumbers and total rms winds in vertical direction
-C     *              before calculating drag or heating
-C     *              (SMCO >= 1 ==>  a 1:SMCO:1 three-point stencil is used).
-C     * NSMAX      = number of times smoother applied ( >= 1),
-C     *            = 0 means no smoothing performed.
-C     * KSTAR      = typical gravity wave horizontal wavenumber (1/m).
-C     * M_MIN      = minimum allowable cutoff wavenumber, e.g., 1/(3km). 
-C     * SLOPE      = slope of incident vertical wavenumber spectrum
-C     *              (SLOPE must equal 1., 1.5, 2. or 3.).
-C     * F1 to F6   = Hines's fudge factors (F4 not needed since used for
-C     *              vertical flux of vertical momentum).
-C     * NAZ        = number of horizontal azimuths used (4, 8, 12 or 16).
-C     * IL1        = first longitudinal index to use (IL1 >= 1).
-C     * IL2        = last longitudinal index to use (IL1 <= IL2 <= NLONS).
-C     * LEVBOT     = index of bottom (reference) drag level.
-C     * LEVTOP     = index of top drag level (if LEVBOT > LEVTOP then the
-C     *              vertical indexes increase from top down, otherwise
-C     *              indexes increase from bottom up).
-C     * NLONS      = number of longitudes.
-C     * NLEVS      = number of vertical levels.
-C     * NAZMTH     = azimuthal array dimension (NAZMTH >= NAZ).
-C 
-C  Input work arrays:
-C  ------------------
-C
-C     * M_ALPHA      = cutoff vertical wavenumber (1/m).
-C     * V_ALPHA      = wind component at each azimuth (m/s).
-C     * SIGMA_ALPHA  = total rms wind in each azimuth (m/s).
-C     * SIGSQH_ALPHA = portion of wind variance from waves having wave
-C     *                normals in the alpha azimuth (m/s).
-C     * SIGMA_T      = total rms horizontal wind (m/s).
-C     * AK_ALPHA     = spectral amplitude factor at each azimuth 
-C     *                (i.e.,{AjKj}) in m^4/s^2.
-C     * SPECFAC      = AK_ALPHA * K_ALPHA.
-C     * DO_ALPHA     = logical flag indicating azimuths and longitudes
-C     *                where calculations to be performed.
-C     * DRAG         = logical flag indicating longitudes where calculations
-C     *                to be performed.
-C     * DRAGIL       = logical flag indicating longitudes and levels where 
-C     *                calculations to be performed.
-C     * I_ALPHA      = Hines' integral.
-C     * MMIN_ALPHA   = minimum value of cutoff wavenumber.
-C     * DENSB        = background density at reference level.
-C     * BVFB         = buoyancy frequency at bottom reference and
-C     *                work array for ICUTOFF = 1.
-C     * UBOT         = background zonal wind component at reference level.
-C     * VBOT         = background meridional wind component at reference level.
-C
-      IMPLICIT NONE
-      INTEGER  NAZ                              !<Variable description\f$[units]\f$
-      INTEGER  NLONS                            !<Variable description\f$[units]\f$
-      INTEGER  NLEVS                            !<Variable description\f$[units]\f$
-      INTEGER  NAZMTH                           !<Variable description\f$[units]\f$
-      INTEGER  IL1                              !<Variable description\f$[units]\f$
-      INTEGER  IL2                              !<Variable description\f$[units]\f$
-      INTEGER  LEVBOT                           !<Variable description\f$[units]\f$
-      INTEGER  LEVTOP                           !<Variable description\f$[units]\f$
-      INTEGER  ICUTOFF                          !<Variable description\f$[units]\f$
-      INTEGER  NSMAX                            !<Variable description\f$[units]\f$
-      INTEGER  IHEATCAL                         !<Variable description\f$[units]\f$
-      INTEGER  IPRNT1                           !<Variable description\f$[units]\f$
-      INTEGER  IPRNT2                           !<Variable description\f$[units]\f$
-cccc      LOGICAL  DRAGIL(NLONS,NLEVS), DRAG(NLONS), DO_ALPHA(NLONS,NAZMTH)
-      INTEGER  DRAGIL(NLONS,NLEVS)              !<Variable description\f$[units]\f$
-      INTEGER  DRAG(NLONS)                      !<Variable description\f$[units]\f$
-      INTEGER  DO_ALPHA(NLONS,NAZMTH)           !<Variable description\f$[units]\f$
-      REAL KSTAR                                !<Variable description\f$[units]\f$
-      REAL M_MIN                                !<Variable description\f$[units]\f$
-      REAL F1                                   !<Variable description\f$[units]\f$
-      REAL F2                                   !<Variable description\f$[units]\f$
-      REAL F3                                   !<Variable description\f$[units]\f$
-      REAL F5                                   !<Variable description\f$[units]\f$
-      REAL F6                                   !<Variable description\f$[units]\f$
-      REAL SLOPE                                !<Variable description\f$[units]\f$
-      REAL ALT_CUTOFF                           !<Variable description\f$[units]\f$
-      REAL SMCO                                 !<Variable description\f$[units]\f$
-      REAL DRAG_U(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL DRAG_V(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL HEAT(NLONS,NLEVS)                    !<Variable description\f$[units]\f$
-      REAL DIFFCO(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL FLUX_U(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL FLUX_V(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL VEL_U(NLONS,NLEVS)                   !<Variable description\f$[units]\f$
-      REAL VEL_V(NLONS,NLEVS)                   !<Variable description\f$[units]\f$
-      REAL BVFREQ(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL DENSITY(NLONS,NLEVS)                 !<Variable description\f$[units]\f$
-      REAL VISC_MOL(NLONS,NLEVS)                !<Variable description\f$[units]\f$
-      REAL ALT(NLONS,NLEVS)                     !<Variable description\f$[units]\f$
-      REAL RMS_WIND(NLONS)                      !<Variable description\f$[units]\f$
-      REAL BVFB(NLONS)                          !<Variable description\f$[units]\f$
-      REAL DENSB(NLONS)                         !<Variable description\f$[units]\f$
-      REAL UBOT(NLONS)                          !<Variable description\f$[units]\f$
-      REAL VBOT(NLONS)                          !<Variable description\f$[units]\f$
-      REAL SIGMA_T(NLONS,NLEVS)                 !<Variable description\f$[units]\f$
-      REAL SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)      !<Variable description\f$[units]\f$
-      REAL SIGSQH_ALPHA(NLONS,NLEVS,NAZMTH)     !<Variable description\f$[units]\f$
-      REAL M_ALPHA(NLONS,NLEVS,NAZMTH)          !<Variable description\f$[units]\f$
-      REAL V_ALPHA(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
-      REAL AK_ALPHA(NLONS,NAZMTH)               !<Variable description\f$[units]\f$
-      REAL K_ALPHA(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
-      REAL MMIN_ALPHA(NLONS,NAZMTH)             !<Variable description\f$[units]\f$
-      REAL I_ALPHA(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
-      REAL SPECFAC(NLONS,NAZMTH)                !<Variable description\f$[units]\f$
+subroutine hines_dsp2 (drag_u,drag_v,heat,diffco,flux_u,flux_v, &
+                             vel_u,vel_v,bvfreq,density,visc_mol,alt, &
+                             rms_wind,k_alpha,v_alpha,m_alpha, &
+                             sigma_alpha,sigsqh_alpha,ak_alpha, &
+                             specfac,do_alpha,drag,dragil, &
+                             mmin_alpha,i_alpha,sigma_t,densb,bvfb, &
+                             ubot,vbot,iheatcal,icutoff,iprnt1,iprnt2, &
+                             nsmax,smco,alt_cutoff,kstar,m_min,slope, &
+                             f1,f2,f3,f5,f6,naz,il1,il2, &
+                             levbot,levtop,nlons,nlevs,nazmth,wrk1,wrk2, &
+                             wrk3)
+  !
+  !  main routine for hines doppler spread gravity wave parameterization
+  !  scheme which calculates zonal and meridional components of gravity
+  !  wave drag, heating rates and diffusion coefficient on a longitude
+  !  by altitude grid.
+  !
+  !  aug. 13/95 - c. mclandress
+  !
+  !  modifications:
+  !  --------------
+  !  aug.25/99 - c. mclandress (heating formulation corrected)
+  !  aug. 8/99 - c. mclandress (nonzero m_min for all other values of slope)
+  !  feb. 2/96 - c. mclandress (added: minimum cutoff wavenumber m_min
+  !                             12 and 16 azimuths; inclusion of introwaves
+  !                             by ubot and vbot; diffusion and heating
+  !                             calculated at half level; logical flags
+  !                             v_alpha array only at single level
+  !                             new print routine)
+  !
+  !  output arguements:
+  !  ------------------
+  !
+  !     * drag_u = zonal component of gravity wave drag (m/s^2).
+  !     * drag_v = meridional component of gravity wave drag (m/s^2).
+  !     * heat   = gravity wave heating (k/sec).
+  !     * diffco = diffusion coefficient (m^2/sec)
+  !     * flux_u = zonal component of vertical momentum flux (pascals)
+  !     * flux_v = meridional component of vertical momentum flux (pascals)
+  !
+  !  input arguements:
+  !  -----------------
+  !
+  !     * vel_u      = background zonal wind component (m/s) (positive is
+  !     *              eastward).
+  !     * vel_v      = background meridional wind component (m/s) (positive
+  !     *              northward).
+  !     * bvfreq     = background brunt vassala frequency (radians/sec).
+  !     * density    = background density (kg/m^3)
+  !     * visc_mol   = molecular viscosity (m^2/s)
+  !     * alt        = altitude of momentum, density, buoyancy levels (m)
+  !     *              (levels must be ordered so alt(i,levtop) > alt(i,levbot))
+  !     * rms_wind   = root mean square gravity wave wind at bottom (reference)
+  !     *              level (m/s).
+  !     * k_alpha    = horizontal wavenumber of each azimuth (1/m).
+  !     * iheatcal   = 1 to calculate heating rates and diffusion coefficient.
+  !     * iprnt1     = 1 to print out flux, drag arrays at specified longitudes.
+  !     * iprnt2     = 1 to print out azimuthal arrays at specified longitudes.
+  !     * icutoff    = 1 to exponentially damp drag, heating and diffusion
+  !     *              arrays above the altitude alt_cutoff.
+  !     * alt_cutoff = altitude in meters above which exponential decay applied.
+  !     * smco       = smoothing factor used to smooth cutoff vertical
+  !     *              wavenumbers and total rms winds in vertical direction
+  !     *              before calculating drag or heating
+  !     *              (smco >= 1 ==>  a 1:smco:1 three-point stencil is used).
+  !     * nsmax      = number of times smoother applied ( >= 1),
+  !     *            = 0 means no smoothing performed.
+  !     * kstar      = typical gravity wave horizontal wavenumber (1/m).
+  !     * m_min      = minimum allowable cutoff wavenumber, e.g., 1/(3km).
+  !     * slope      = slope of incident vertical wavenumber spectrum
+  !     *              (slope must equal 1., 1.5, 2. or 3.).
+  !     * F1 to F6   = Hines's fudge factors (F4 not needed since used for
+  !     *              vertical flux of vertical momentum).
+  !     * naz        = number of horizontal azimuths used (4, 8, 12 or 16).
+  !     * il1        = first longitudinal index to use (il1 >= 1).
+  !     * il2        = last longitudinal index to use (il1 <= il2 <= nlons).
+  !     * levbot     = index of bottom (reference) drag level.
+  !     * levtop     = index of top drag level (if levbot > levtop then the
+  !     *              vertical indexes increase from top down, otherwise
+  !     *              indexes increase from bottom up).
+  !     * nlons      = number of longitudes.
+  !     * nlevs      = number of vertical levels.
+  !     * nazmth     = azimuthal array dimension (nazmth >= naz).
+  !
+  !  input work arrays:
+  !  ------------------
+  !
+  !     * m_alpha      = cutoff vertical wavenumber (1/m).
+  !     * v_alpha      = wind component at each azimuth (m/s).
+  !     * sigma_alpha  = total rms wind in each azimuth (m/s).
+  !     * sigsqh_alpha = portion of wind variance from waves having wave
+  !     *                normals in the alpha azimuth (m/s).
+  !     * sigma_t      = total rms horizontal wind (m/s).
+  !     * ak_alpha     = spectral amplitude factor at each azimuth
+  !     *                (i.e.,{ajkj}) in m^4/s^2.
+  !     * specfac      = ak_alpha * k_alpha.
+  !     * do_alpha     = logical flag indicating azimuths and longitudes
+  !     *                where calculations to be performed.
+  !     * drag         = logical flag indicating longitudes where calculations
+  !     *                to be performed.
+  !     * dragil       = logical flag indicating longitudes and levels where
+  !     *                calculations to be performed.
+  !     * I_ALPHA      = Hines' integral.
+  !     * mmin_alpha   = minimum value of cutoff wavenumber.
+  !     * densb        = background density at reference level.
+  !     * bvfb         = buoyancy frequency at bottom reference and
+  !     *                work array for icutoff = 1.
+  !     * ubot         = background zonal wind component at reference level.
+  !     * vbot         = background meridional wind component at reference level.
+  !
+  implicit none
+  integer  :: naz !< Variable description\f$[units]\f$
+  integer  :: nlons !< Variable description\f$[units]\f$
+  integer  :: nlevs !< Variable description\f$[units]\f$
+  integer  :: nazmth !< Variable description\f$[units]\f$
+  integer  :: il1 !< Variable description\f$[units]\f$
+  integer  :: il2 !< Variable description\f$[units]\f$
+  integer  :: levbot !< Variable description\f$[units]\f$
+  integer  :: levtop !< Variable description\f$[units]\f$
+  integer  :: icutoff !< Variable description\f$[units]\f$
+  integer  :: nsmax !< Variable description\f$[units]\f$
+  integer  :: iheatcal !< Variable description\f$[units]\f$
+  integer  :: iprnt1 !< Variable description\f$[units]\f$
+  integer  :: iprnt2 !< Variable description\f$[units]\f$
+  ! ccc      logical  dragil(nlons,nlevs), drag(nlons), do_alpha(nlons,nazmth)
+  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  integer  :: do_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real :: kstar !< Variable description\f$[units]\f$
+  real :: m_min !< Variable description\f$[units]\f$
+  real :: f1 !< Variable description\f$[units]\f$
+  real :: f2 !< Variable description\f$[units]\f$
+  real :: f3 !< Variable description\f$[units]\f$
+  real :: f5 !< Variable description\f$[units]\f$
+  real :: f6 !< Variable description\f$[units]\f$
+  real :: slope !< Variable description\f$[units]\f$
+  real :: alt_cutoff !< Variable description\f$[units]\f$
+  real :: smco !< Variable description\f$[units]\f$
+  real :: drag_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real :: drag_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: heat !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: diffco !< Variable description\f$[units]\f$
+  real :: flux_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real :: flux_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: bvfreq !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: density !< Variable description\f$[units]\f$
+  real :: visc_mol(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real :: rms_wind(nlons) !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: bvfb !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: densb !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
+  real :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
+  real :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real :: sigsqh_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real :: ak_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real :: k_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real :: mmin_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real :: i_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nazmth) :: specfac !< Variable description\f$[units]\f$
 
-      real wrk1(nlons)                          !<Variable description\f$[units]\f$
-      REAL wrk2(nlons)                          !<Variable description\f$[units]\f$
-      REAL wrk3(nazmth)                         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(nlons) :: wrk1 !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: wrk2 !< Variable description\f$[units]\f$
+  real, dimension(nazmth) :: wrk3 !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C  Internal variables.
-C  -------------------
-C
-      INTEGER  IERROR, I, N, L, LEV1P, LEV2M, NUNIT
-      INTEGER  ILPRT1, ILPRT2, LEV1, LEV2, IORDER, ICOUNT
-      REAL    ZERO, RMS_MIN
-      DATA  ZERO / 0. /, RMS_MIN / 0.001 / 
-C----------------------------------------------------------------------- 
-C
-C  Check that things set up correctly, abort if not.
-C 
-      IERROR = 0
-      IF (NAZ .GT. NAZMTH)                                  IERROR = 10
-      IF (NAZ.NE.4 .AND. NAZ.NE.8 
-     & .AND. NAZ.NE.12 .AND. NAZ.NE.16 )                    IERROR = 20
-      IF (SLOPE.NE.1. .AND. SLOPE.NE.1.5 
-     & .AND. SLOPE.NE.2. .AND. SLOPE.NE.3.)                 IERROR = 30
-      IF (IERROR.NE.0)  THEN
-        WRITE (6,*) 'aborting in HINES_DSP2: IERROR=',IERROR
-        STOP
-      END IF 
-C
-C  Ordering of levels.
-C
-      IF (LEVBOT.LT.LEVTOP)  THEN
-        LEV1 = LEVBOT
-        LEV2 = LEVTOP
-        IORDER = -1
-      ELSE
-        LEV1 = LEVTOP
-        LEV2 = LEVBOT
-        IORDER = 1
-      END IF
-C
-      LEV1P = LEV1 + 1
-      LEV2M = LEV2 - 1
-C
-C  Initialize output and some work arrays.
-C
-      DO 5 L = 1,NLEVS
-      DO 5 I = IL1,IL2
-        DRAG_U(I,L) = ZERO
-        DRAG_V(I,L) = ZERO
-        HEAT(I,L)   = ZERO
-        DIFFCO(I,L) = ZERO
-        FLUX_U(I,L) = ZERO
-        FLUX_V(I,L) = ZERO
-        SIGMA_T(I,L) = ZERO
- 5    CONTINUE
-C
-C  Initialize cutoff wavenumber array to minimum value. 
-C
-      DO 10 N = 1,NAZ
-      DO 10 L = 1,NLEVS
-      DO 10 I = IL1,IL2
-        M_ALPHA(I,L,N) = M_MIN
- 10   CONTINUE
-C
-C  Longitudes where drag to be calculated.
-C
-      ICOUNT = 0
-      DO 15 I = IL1,IL2
-        DRAG(I) = 0
-        IF (RMS_WIND(I).GE.RMS_MIN)  THEN
-          DRAG(I) = 1
-          ICOUNT = ICOUNT + 1
-        END IF
- 15   CONTINUE
-C
-C  Return to calling program if no drag.
-C
-      IF (ICOUNT.EQ.0)  RETURN
-C
-C  Buoyancy, density and winds at bottom level.
-C
-      DO 20 I = IL1,IL2
-        IF (DRAG(I).eq.1)  THEN
-          BVFB(I)  = BVFREQ(I,LEVBOT)
-          DENSB(I) = DENSITY(I,LEVBOT)
-          UBOT(I)  = VEL_U(I,LEVBOT)
-          VBOT(I)  = VEL_V(I,LEVBOT)
-        END IF
- 20   CONTINUE
-C
-C  Calculate cutoff vertical wavenumber and velocity variances.
-C
-      CALL HINES_WAVNUM2 (M_ALPHA, SIGMA_ALPHA, SIGSQH_ALPHA, SIGMA_T, 
-     ^                    AK_ALPHA, VEL_U, VEL_V, UBOT, VBOT, 
-     ^                    VISC_MOL, DENSITY, DENSB, BVFREQ, BVFB, 
-     ^                    RMS_WIND, V_ALPHA, I_ALPHA, MMIN_ALPHA,
-     ^                    DO_ALPHA, DRAGIL, DRAG, M_MIN, KSTAR, SLOPE, 
-     ^                    F1, F2, F3, NAZ, LEVBOT, LEVTOP, 
-     ^                    IL1, IL2,  NLONS, NLEVS, NAZMTH,wrk1,wrk2)
-C
-C  Multiplicative spectral factor at each azimuth.
-C
-      DO 50 N = 1,NAZ
-      DO 50 I = IL1,IL2
-        IF (DRAG(I).eq.1)  THEN
-          SPECFAC(I,N) = AK_ALPHA(I,N) * K_ALPHA(I,N)
-        END IF
- 50   CONTINUE
-C
-C  Smooth cutoff wavenumbers and total rms velocity in the vertical 
-C  direction NSMAX times, using FLUX_U as temporary work array.
-C   
-      IF (NSMAX.GT.0)  THEN
-        DO 80 N = 1,NAZ
-          CALL HINES_SMOOTH ( M_ALPHA(1,1,N), 
-     ^                        FLUX_U, DRAGIL, SMCO, NSMAX,
-     ^                        IL1, IL2, LEV1, LEV2, NLONS, NLEVS )
- 80     CONTINUE
-        CALL HINES_SMOOTH ( SIGMA_T, 
-     ^                      FLUX_U, DRAGIL, SMCO, NSMAX,
-     ^                      IL1, IL2, LEV1, LEV2, NLONS, NLEVS )
-      END IF
-C
-C  Calculate zonal and meridional components of the
-C  momentum flux and drag.
-C
-      CALL HINES_DRAG2 (FLUX_U, FLUX_V, DRAG_U, DRAG_V, 
-     ^                  ALT, DENSITY, DENSB, M_ALPHA, 
-     ^                  SPECFAC, DRAGIL, M_MIN, SLOPE, NAZ,
-     ^                  IL1, IL2, LEV1, LEV2, NLONS, NLEVS, NAZMTH )
-C
-C  Heating rate and diffusion coefficient at midpoint between momentum levels.
-C
-      IF (IHEATCAL.EQ.1)  THEN 
-        CALL HINES_HEAT2 (HEAT, DIFFCO, 
-     ^                    ALT, M_ALPHA, SPECFAC, DRAGIL, 
-     ^                    BVFREQ, DENSITY, DENSB, 
-     ^                    SIGMA_T, SIGMA_ALPHA, VISC_MOL, 
-     ^                    KSTAR, SLOPE, F1, F2, F3, F5, F6, 
-     ^                    NAZ, IL1, IL2,
-     ^                    LEVBOT, LEVTOP, NLONS, NLEVS, NAZMTH)
-      END IF
-C
-C  Apply exponential decay to drag, heating and diffusion above 
-C  ALT_CUTOFF (use BVFB as temporary work array).
-C
-      IF (ICUTOFF.EQ.1)  THEN
-        CALL HINES_EXP ( DRAG_U, 
-     ^                   BVFB, ALT, ALT_CUTOFF, IORDER,
-     ^                   IL1, IL2, LEV1, LEV2, NLONS, NLEVS )
-        CALL HINES_EXP ( DRAG_V, 
-     ^                   BVFB, ALT, ALT_CUTOFF, IORDER,
-     ^                   IL1, IL2, LEV1, LEV2, NLONS, NLEVS )
-        IF (IHEATCAL.EQ.1)  THEN
-          CALL HINES_EXP ( HEAT,
-     ^                     BVFB, ALT, ALT_CUTOFF, IORDER,
-     ^                     IL1, IL2, LEV1, LEV2, NLONS, NLEVS )
-          CALL HINES_EXP ( DIFFCO, 
-     ^                     BVFB, ALT, ALT_CUTOFF, IORDER,
-     ^                     IL1, IL2, LEV1, LEV2, NLONS, NLEVS )
-        END IF   
-      END IF   
-C
-C  Print out flux, drag, etc arrays for diagnostic purposes.
-C
-      IF (IPRNT1.EQ.1)  THEN
-        ILPRT1 = 1
-        ILPRT2 = 1
-        NUNIT  = 11
-        CALL HINES_PRNT1 ( FLUX_U, FLUX_V, DRAG_U, DRAG_V, VEL_U, VEL_V,
-     ^                     ALT, SIGMA_T, SIGMA_ALPHA, M_ALPHA,
-     ^                     1, 1, NUNIT, ILPRT1, ILPRT2, LEV1, LEV2,
-     ^                     NAZ, NLONS, NLEVS, NAZMTH)
-      END IF
-C
-C  Print out azimuthal arrays for diagnostic purposes.
-C
-      IF (IPRNT2.EQ.1)  THEN
-        ILPRT1 = 1
-        ILPRT2 = 1
-        NUNIT  = 11
-        CALL HINES_PRNT2 (M_ALPHA, SIGMA_ALPHA, VEL_U, VEL_V,
-     ^                    UBOT, VBOT, ALT, DRAGIL, V_ALPHA,
-     ^                    NUNIT, ILPRT1, ILPRT2, LEV1, LEV2,
-     ^                    NAZ, NLONS, NLEVS, NAZMTH,wrk3)
-      END IF
-C
-C  Finished.
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  !
+  !  internal variables.
+  !  -------------------
+  !
+  integer  :: ierror
+  integer  :: i
+  integer  :: n
+  integer  :: l
+  integer  :: lev1p
+  integer  :: lev2m
+  integer  :: nunit
+  integer  :: ilprt1
+  integer  :: ilprt2
+  integer  :: lev1
+  integer  :: lev2
+  integer  :: iorder
+  integer  :: icount
+  real    :: zero
+  real    :: rms_min
+  data  zero / 0. /, rms_min / 0.001 /
+  !-----------------------------------------------------------------------
+  !
+  !  check that things set up correctly, abort if not.
+  !
+  ierror = 0
+  if (naz > nazmth)                                  ierror = 10
+  if (naz /= 4 .and. naz /= 8 &
+      .and. naz /= 12 .and. naz /= 16)                    ierror = 20
+  if (slope /= 1. .and. slope /= 1.5 &
+      .and. slope /= 2. .and. slope /= 3.)                 ierror = 30
+  if (ierror /= 0) then
+    write (6, * ) 'aborting in HINES_DSP2: IERROR = ',ierror
+    stop
+  end if
+  !
+  !  ordering of levels.
+  !
+  if (levbot < levtop) then
+    lev1 = levbot
+    lev2 = levtop
+    iorder = - 1
+  else
+    lev1 = levtop
+    lev2 = levbot
+    iorder = 1
+  end if
+  !
+  lev1p = lev1 + 1
+  lev2m = lev2 - 1
+  !
+  !  initialize output and some work arrays.
+  !
+  do l = 1,nlevs
+    do i = il1,il2
+      drag_u(i,l) = zero
+      drag_v(i,l) = zero
+      heat(i,l)   = zero
+      diffco(i,l) = zero
+      flux_u(i,l) = zero
+      flux_v(i,l) = zero
+      sigma_t(i,l) = zero
+    end do
+  end do ! loop 5
+  !
+  !  initialize cutoff wavenumber array to minimum value.
+  !
+  do n = 1,naz
+    do l = 1,nlevs
+      do i = il1,il2
+        m_alpha(i,l,n) = m_min
+      end do
+    end do
+  end do ! loop 10
+  !
+  !  longitudes where drag to be calculated.
+  !
+  icount = 0
+  do i = il1,il2
+    drag(i) = 0
+    if (rms_wind(i) >= rms_min) then
+      drag(i) = 1
+      icount = icount + 1
+    end if
+  end do ! loop 15
+  !
+  !  return to calling program if no drag.
+  !
+  if (icount == 0)  return
+  !
+  !  buoyancy, density and winds at bottom level.
+  !
+  do i = il1,il2
+    if (drag(i) == 1) then
+      bvfb(i)  = bvfreq(i,levbot)
+      densb(i) = density(i,levbot)
+      ubot(i)  = vel_u(i,levbot)
+      vbot(i)  = vel_v(i,levbot)
+    end if
+  end do ! loop 20
+  !
+  !  calculate cutoff vertical wavenumber and velocity variances.
+  !
+  call hines_wavnum2 (m_alpha, sigma_alpha, sigsqh_alpha, sigma_t, &
+                          ak_alpha, vel_u, vel_v, ubot, vbot, &
+                          visc_mol, density, densb, bvfreq, bvfb, &
+                          rms_wind, v_alpha, i_alpha, mmin_alpha, &
+                          do_alpha, dragil, drag, m_min, kstar, slope, &
+                          f1, f2, f3, naz, levbot, levtop, &
+                          il1, il2,  nlons, nlevs, nazmth,wrk1,wrk2)
+  !
+  !  multiplicative spectral factor at each azimuth.
+  !
+  do n = 1,naz
+    do i = il1,il2
+      if (drag(i) == 1) then
+        specfac(i,n) = ak_alpha(i,n) * k_alpha(i,n)
+      end if
+    end do
+  end do ! loop 50
+  !
+  !  smooth cutoff wavenumbers and total rms velocity in the vertical
+  !  direction nsmax times, using flux_u as temporary work array.
+  !
+  if (nsmax > 0) then
+    do n = 1,naz
+      call hines_smooth (m_alpha(1,1,n), &
+                             flux_u, dragil, smco, nsmax, &
+                             il1, il2, lev1, lev2, nlons, nlevs)
+    end do ! loop 80
+    call hines_smooth (sigma_t, &
+                           flux_u, dragil, smco, nsmax, &
+                           il1, il2, lev1, lev2, nlons, nlevs)
+  end if
+  !
+  !  calculate zonal and meridional components of the
+  !  momentum flux and drag.
+  !
+  call hines_drag2 (flux_u, flux_v, drag_u, drag_v, &
+                        alt, density, densb, m_alpha, &
+                        specfac, dragil, m_min, slope, naz, &
+                        il1, il2, lev1, lev2, nlons, nlevs, nazmth)
+  !
+  !  heating rate and diffusion coefficient at midpoint between momentum levels.
+  !
+  if (iheatcal == 1) then
+    call hines_heat2 (heat, diffco, &
+                          alt, m_alpha, specfac, dragil, &
+                          bvfreq, density, densb, &
+                          sigma_t, sigma_alpha, visc_mol, &
+                          kstar, slope, f1, f2, f3, f5, f6, &
+                          naz, il1, il2, &
+                          levbot, levtop, nlons, nlevs, nazmth)
+  end if
+  !
+  !  apply exponential decay to drag, heating and diffusion above
+  !  alt_cutoff (use bvfb as temporary work array).
+  !
+  if (icutoff == 1) then
+    call hines_exp (drag_u, &
+                        bvfb, alt, alt_cutoff, iorder, &
+                        il1, il2, lev1, lev2, nlons, nlevs)
+    call hines_exp (drag_v, &
+                        bvfb, alt, alt_cutoff, iorder, &
+                        il1, il2, lev1, lev2, nlons, nlevs)
+    if (iheatcal == 1) then
+      call hines_exp (heat, &
+                          bvfb, alt, alt_cutoff, iorder, &
+                          il1, il2, lev1, lev2, nlons, nlevs)
+      call hines_exp (diffco, &
+                          bvfb, alt, alt_cutoff, iorder, &
+                          il1, il2, lev1, lev2, nlons, nlevs)
+    end if
+  end if
+  !
+  !  print out flux, drag, etc arrays for diagnostic purposes.
+  !
+  if (iprnt1 == 1) then
+    ilprt1 = 1
+    ilprt2 = 1
+    nunit  = 11
+    call hines_prnt1 (flux_u, flux_v, drag_u, drag_v, vel_u, vel_v, &
+                          alt, sigma_t, sigma_alpha, m_alpha, &
+                          1, 1, nunit, ilprt1, ilprt2, lev1, lev2, &
+                          naz, nlons, nlevs, nazmth)
+  end if
+  !
+  !  print out azimuthal arrays for diagnostic purposes.
+  !
+  if (iprnt2 == 1) then
+    ilprt1 = 1
+    ilprt2 = 1
+    nunit  = 11
+    call hines_prnt2 (m_alpha, sigma_alpha, vel_u, vel_v, &
+                          ubot, vbot, alt, dragil, v_alpha, &
+                          nunit, ilprt1, ilprt2, lev1, lev2, &
+                          naz, nlons, nlevs, nazmth,wrk3)
+  end if
+  !
+  !  finished.
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

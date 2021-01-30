@@ -1,73 +1,84 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INTHEM2(EBOCROW,EBOCROL,EBBCROW,EBBCROL,
-     1                   EAOCROW,EAOCROL,EABCROW,EABCROL,
-     2                   EASLROW,EASLROL,EASHROW,EASHROL,
-     3                   ILG,IL1,IL2,LEVWF,DELT,GMT,IDAY,MDAY)
-C
-C     * KNUT VON SALZEN - JUL 27,2009. NEW VERSION FOR GCM15I:
-C     *                                - REMOVE FBBC.
-C     * KNUT VON SALZEN - FEB 07,2009. PREVIOUS VERSION INTHEM FOR GCM15H: 
-C     *                                - DOES INTERPOLATION OF:
-C     *                                  EBOC,EBBC,EAOC,EABC,EASL,EASH,FBBC.
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, DIMENSION(ILG) :: EBOCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EBOCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EBBCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EBBCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EAOCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EAOCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EABCROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EABCROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EASLROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EASLROL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EASHROW   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EASHROL   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C--------------------------------------------------------------------
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY.
-C
-      SEC0=REAL(IDAY)*86400. + GMT
-C
-      FMSEC=REAL(MDAY)*86400.
-      IF(FMSEC.LT.SEC0) FMSEC=FMSEC+365.*86400.
-C
-      SECSM=FMSEC-SEC0
-C
-C     * GENERAL INTERPOLATION.
-C
-      DO 10 I=IL1,IL2
-        EBOCROW(I) = ((SECSM-DELT)*EBOCROW(I) + DELT*EBOCROL(I))/SECSM
-        EBBCROW(I) = ((SECSM-DELT)*EBBCROW(I) + DELT*EBBCROL(I))/SECSM
-        EAOCROW(I) = ((SECSM-DELT)*EAOCROW(I) + DELT*EAOCROL(I))/SECSM
-        EABCROW(I) = ((SECSM-DELT)*EABCROW(I) + DELT*EABCROL(I))/SECSM
-        EASLROW(I) = ((SECSM-DELT)*EASLROW(I) + DELT*EASLROL(I))/SECSM
-        EASHROW(I) = ((SECSM-DELT)*EASHROW(I) + DELT*EASHROL(I))/SECSM
-  10  CONTINUE
-C
-      RETURN
-      END 
+subroutine inthem2(ebocrow,ebocrol,ebbcrow,ebbcrol, &
+                   eaocrow,eaocrol,eabcrow,eabcrol, &
+                   easlrow,easlrol,eashrow,eashrol, &
+                   ilg,il1,il2,levwf,delt,gmt,iday,mday)
+  !
+  !     * knut von salzen - jul 27,2009. new version for gcm15i:
+  !     *                                - remove fbbc.
+  !     * knut von salzen - feb 07,2009. previous version inthem for gcm15h:
+  !     *                                - does interpolation of:
+  !     *                                  eboc,ebbc,eaoc,eabc,easl,eash,fbbc.
+  implicit none
+  real :: delt
+  real :: fmsec
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: levwf
+  integer :: mday
+  real :: sec0
+  real :: secsm
+  !
+  real, dimension(ilg) :: ebocrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ebocrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ebbcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ebbcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eaocrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eaocrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eabcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eabcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: easlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: easlrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eashrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eashrol !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  sec0 = real(iday) * 86400. + gmt
+  !
+  fmsec = real(mday) * 86400.
+  if (fmsec < sec0) fmsec = fmsec + 365. * 86400.
+  !
+  secsm = fmsec - sec0
+  !
+  !     * general interpolation.
+  !
+  do i = il1,il2
+    ebocrow(i) = ((secsm - delt) * ebocrow(i) + delt * ebocrol(i))/secsm
+    ebbcrow(i) = ((secsm - delt) * ebbcrow(i) + delt * ebbcrol(i))/secsm
+    eaocrow(i) = ((secsm - delt) * eaocrow(i) + delt * eaocrol(i))/secsm
+    eabcrow(i) = ((secsm - delt) * eabcrow(i) + delt * eabcrol(i))/secsm
+    easlrow(i) = ((secsm - delt) * easlrow(i) + delt * easlrol(i))/secsm
+    eashrow(i) = ((secsm - delt) * eashrow(i) + delt * eashrol(i))/secsm
+  end do ! loop 10
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

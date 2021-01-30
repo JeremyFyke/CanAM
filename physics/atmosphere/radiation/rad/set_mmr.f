@@ -1,81 +1,88 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SET_MMR(CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM, F12_PPM,
-     1                   F113_PPM, F114_PPM)
-c
-c=======================================================================
-c Set mass mixing ratios in common TRACE from input concentrations.
-c   L. Solheim ...Jan, 2008
-c
-c This has been extracted from subroutine RADCONS to provide a modular
-c approach that will allow a consistent way to change these mixing
-c ratios to thread specific values inside an openmp parallel region.
-c=======================================================================
-C
-      IMPLICIT NONE
-C
-      REAL :: CO2_PPM   !<Variable description\f$[units]\f$
-      REAL :: CH4_PPM   !<Variable description\f$[units]\f$
-      REAL :: N2O_PPM   !<Variable description\f$[units]\f$
-      REAL :: F11_PPM   !<Variable description\f$[units]\f$
-      REAL :: F12_PPM   !<Variable description\f$[units]\f$
-      REAL :: F113_PPM  !<Variable description\f$[units]\f$
-      REAL :: F114_PPM  !<Variable description\f$[units]\f$\
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * COMMON BLOCK FOR ABSORBER MIXING RATIOS.
-C
-      REAL :: RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113, RMF114
-      COMMON /TRACE / RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113,
-     1                RMF114
-!$OMP THREADPRIVATE (/TRACE/)
-C=======================================================================
-C
-C----------------------------------------------------------------------C
-C     INPUT TRACE GAS CONCENTRATIONS IN UNIT PPMV,                     C
-C     PARTS PER MILLION BY VOLUME, TRANSFORM TO MASS MIXING RATIO.     C
-C     THE SAME AS WATER VAPOR AND OZONE.                               C
-C     1.5188126 = 44.    / 28.97                                       C
-C     0.5522955 = 16.    / 28.97                                       C
-C     1.5188126 = 44.    / 28.97                                       C
-C     O2 INPUT AS A CONSTANT, UNIT MIXING RATO BY MASS                 C
-C     4.7418019 = 137.37 / 28.97                                       C
-C     4.1736279 = 120.91 / 28.97                                       C
-C     6.4704867 = 187.45 / 28.97                                       C
-C     5.6920953 = 164.90 / 28.97                                       C
-C     28.97 MOLECULAR WEIGHT OF AIR, E-06 PER MILLION                  C
-C----------------------------------------------------------------------C
-C
-      RMCO2  =  CO2_PPM  * 1.5188126
-      RMCH4  =  CH4_PPM  * 0.5522955
-      RMN2O  =  N2O_PPM  * 1.5188126
-      RMO2   =  0.2315
-      RMF11  =  F11_PPM  * 4.7418019
-      RMF12  =  F12_PPM  * 4.1736279
-      RMF113 =  F113_PPM * 6.4704867
-      RMF114 =  F114_PPM * 5.6920953
+subroutine set_mmr(co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, f12_ppm, &
+                   f113_ppm, f114_ppm)
+  !
+  !=======================================================================
+  ! set mass mixing ratios in common trace from input concentrations.
+  !   l. solheim ...jan, 2008
+  !
+  ! this has been extracted from subroutine radcons to provide a modular
+  ! approach that will allow a consistent way to change these mixing
+  ! ratios to thread specific values inside an openmp parallel region.
+  !=======================================================================
+  !
+  implicit none
+  !
+  real :: co2_ppm !< Variable description\f$[units]\f$
+  real :: ch4_ppm !< Variable description\f$[units]\f$
+  real :: n2o_ppm !< Variable description\f$[units]\f$
+  real :: f11_ppm !< Variable description\f$[units]\f$
+  real :: f12_ppm !< Variable description\f$[units]\f$
+  real :: f113_ppm !< Variable description\f$[units]\f$
+  real :: f114_ppm !< Variable description\f$[units]\f$\
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * common block for absorber mixing ratios.
+  !
+  real :: rmco2
+  real :: rmch4
+  real :: rmn2o
+  real :: rmo2
+  real :: rmf11
+  real :: rmf12
+  real :: rmf113
+  real :: rmf114
+  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
+                 rmf114
+  !$omp threadprivate (/trace/)
+  !=======================================================================
+  !
+  !----------------------------------------------------------------------c
+  !     input trace gas concentrations in unit ppmv,                     c
+  !     parts per million by volume, transform to mass mixing ratio.     c
+  !     the same as water vapor and ozone.                               c
+  !     1.5188126 = 44.    / 28.97                                       c
+  !     0.5522955 = 16.    / 28.97                                       c
+  !     1.5188126 = 44.    / 28.97                                       c
+  !     o2 input as a constant, unit mixing rato by mass                 c
+  !     4.7418019 = 137.37 / 28.97                                       c
+  !     4.1736279 = 120.91 / 28.97                                       c
+  !     6.4704867 = 187.45 / 28.97                                       c
+  !     5.6920953 = 164.90 / 28.97                                       c
+  !     28.97 molecular weight of air, e-06 per million                  c
+  !----------------------------------------------------------------------c
+  !
+  rmco2  =  co2_ppm  * 1.5188126
+  rmch4  =  ch4_ppm  * 0.5522955
+  rmn2o  =  n2o_ppm  * 1.5188126
+  rmo2   =  0.2315
+  rmf11  =  f11_ppm  * 4.7418019
+  rmf12  =  f12_ppm  * 4.1736279
+  rmf113 =  f113_ppm * 6.4704867
+  rmf114 =  f114_ppm * 5.6920953
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -83,4 +90,4 @@ C
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

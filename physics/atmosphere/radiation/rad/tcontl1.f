@@ -1,131 +1,146 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TCONTL1(TAUG, COEF1, COEF2, S, DP, DIP, DT, LC, INPT,
-     1                   MCONT, GH, IL1, IL2, ILG, LAY)
-C
-C     * MAY 05,2006 - M.LAZARE. NEW VERSION FOR GCM15E:
-C     *                         - IMPLEMENT RPN FIX FOR INPT.
-C     * APR 25,2003 - J.LI.     PREVIOUS VERSION TCONTL FOR GCM15D.
-C----------------------------------------------------------------------C
-C     INFRARED WATER VAPOR CONTINUUM, COEF1 IS THE COEFFICIENT FOR     C
-C     SELF, COEF2 IS THE COEFFICIENT FOR FOREIGN. THE CONTINUUM ONLY   C
-C     APPLIES TO THE LAYERS BELOW 138.9440 MB OR EVEN LOWER REGION     C
-C     DEPENDING ON EACH BAND. LC IS NUMBER OF LEVEL FOR STANDARD       C
-C     PRESSURE CONSIDERED IN CALCULATING THE CONTINUUM.                C
-C     1.608 = 28.97 / 18.016, A FCTR FOR WATER VAPOR PARTIAL PRESSURE  C
-C                                                                      C
-C     TAUG:  GASEOUS OPTICAL DEPTH                                     C
-C     S:     INPUT H2O MIXING RATIO FOR EACH LAYER                     C
-C     DP:    AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).    C
-C     DIP:   INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO            C
-C            NEIGHBORING STANDARD INPUT DATA PRESSURE LEVELS           C
-C     DT:    LAYER TEMPERATURE - 250 K                                 C
-C     INPT:  NUMBER OF THE LEVEL FOR THE STANDARD INPUT DATA PRESSURES C
-C     MCONT: THE HIGHEST LEVEL FOR WATER VAPOR CONTINUUM CALCULATION   C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   COEF1(5,LC)        !<Variable description\f$[units]\f$
-      REAL   COEF2(5,LC)        !<Variable description\f$[units]\f$
-      REAL   S(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL   DP(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   DIP(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   DT(ILG,LAY)        !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG,LAY)     !<Variable description\f$[units]\f$
-      LOGICAL GH                !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C=======================================================================
-      IF (GH)                                                       THEN
-        NC =  29 - LC
-      ELSE
-        NC =  19 - LC
-      ENDIF
-C 
-      DO 200 K = MCONT, LAY
-        IF (INPT(1,K) .LT. 950)                                     THEN
-          DO 100 I = IL1, IL2
-            J =  INPT(I,K)
-            IF (J .GE. NC)                                          THEN
-              M  =  J - NC + 1
-              N  =  M + 1
-              X1        =  COEF1(1,M) + DT(I,K) * (COEF1(2,M) +
-     1                     DT(I,K) * (COEF1(3,M) + DT(I,K) *
-     2                    (COEF1(4,M) + DT(I,K) * COEF1(5,M))))
-C
-              X2        =  COEF1(1,N) + DT(I,K) * (COEF1(2,N) +
-     1                     DT(I,K) * (COEF1(3,N) + DT(I,K) *
-     2                    (COEF1(4,N) + DT(I,K) * COEF1(5,N))))
-C
-              Y1        =  COEF2(1,M) + DT(I,K) * (COEF2(2,M) +
-     1                     DT(I,K) * (COEF2(3,M) + DT(I,K) *
-     2                    (COEF2(4,M) + DT(I,K) * COEF2(5,M))))
-C
-              Y2        =  COEF2(1,N) + DT(I,K) * (COEF2(2,N) +
-     1                     DT(I,K) * (COEF2(3,N) + DT(I,K) *
-     2                    (COEF2(4,N) + DT(I,K) * COEF2(5,N))))
-C
-              TAUG(I,K) =  TAUG(I,K) +
-     1                    ( (X1 - Y1 + (X2 - X1 - Y2 + Y1) *
-     2                     DIP(I,K)) * 1.608 * S(I,K) +
-     3                       Y1 + (Y2 - Y1) * DIP(I,K) ) *
-     4                      S(I,K) * DP(I,K)
-            ENDIF
-  100     CONTINUE
-        ELSE
-          J  =  INPT(1,K) - 1000
-          M  =  J - NC + 1
-          N  =  M + 1
-          DO 150 I = IL1, IL2
-            IF (J .GE. NC)                                          THEN
-              X1        =  COEF1(1,M) + DT(I,K) * (COEF1(2,M) +
-     1                     DT(I,K) * (COEF1(3,M) + DT(I,K) *
-     2                    (COEF1(4,M) + DT(I,K) * COEF1(5,M))))
-C
-              X2        =  COEF1(1,N) + DT(I,K) * (COEF1(2,N) +
-     1                     DT(I,K) * (COEF1(3,N) + DT(I,K) *
-     2                    (COEF1(4,N) + DT(I,K) * COEF1(5,N))))
-C
-              Y1        =  COEF2(1,M) + DT(I,K) * (COEF2(2,M) +
-     1                     DT(I,K) * (COEF2(3,M) + DT(I,K) *
-     2                    (COEF2(4,M) + DT(I,K) * COEF2(5,M))))
-C
-              Y2        =  COEF2(1,N) + DT(I,K) * (COEF2(2,N) +
-     1                     DT(I,K) * (COEF2(3,N) + DT(I,K) *
-     2                    (COEF2(4,N) + DT(I,K) * COEF2(5,N))))
-C
-              TAUG(I,K) =  TAUG(I,K) +
-     1                    ( (X1 - Y1 + (X2 - X1 - Y2 + Y1) *
-     2                     DIP(I,K)) * 1.608 * S(I,K) +
-     3                       Y1 + (Y2 - Y1) * DIP(I,K) ) *
-     4                      S(I,K) * DP(I,K)
-            ENDIF
-  150     CONTINUE
-        ENDIF
-  200 CONTINUE
-C
-      RETURN
-      END
+subroutine tcontl1(taug, coef1, coef2, s, dp, dip, dt, lc, inpt, &
+                   mcont, gh, il1, il2, ilg, lay)
+  !
+  !     * may 05,2006 - m.lazare. new version for gcm15e:
+  !     *                         - implement rpn fix for inpt.
+  !     * apr 25,2003 - j.li.     previous version tcontl for gcm15d.
+  !----------------------------------------------------------------------c
+  !     infrared water vapor continuum, coef1 is the coefficient for     c
+  !     self, coef2 is the coefficient for foreign. the continuum only   c
+  !     applies to the layers below 138.9440 mb or even lower region     c
+  !     depending on each band. lc is number of level for standard       c
+  !     pressure considered in calculating the continuum.                c
+  !     1.608 = 28.97 / 18.016, a fctr for water vapor partial pressure  c
+  !                                                                      c
+  !     taug:  gaseous optical depth                                     c
+  !     s:     input h2o mixing ratio for each layer                     c
+  !     dp:    air mass path for a model layer (exlained in raddriv).    c
+  !     dip:   interpretation factor for pressure between two            c
+  !            neighboring standard input data pressure levels           c
+  !     dt:    layer temperature - 250 k                                 c
+  !     inpt:  number of the level for the standard input data pressures c
+  !     mcont: the highest level for water vapor continuum calculation   c
+  !----------------------------------------------------------------------c
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: lay
+  integer :: lc
+  integer :: m
+  integer :: mcont
+  integer :: n
+  integer :: nc
+  real :: x1
+  real :: x2
+  real :: y1
+  real :: y2
+  !
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
+  real, dimension(5,lc) :: coef2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  logical gh                !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !=======================================================================
+  if (gh) then
+    nc =  29 - lc
+  else
+    nc =  19 - lc
+  end if
+  !
+  do k = mcont, lay
+    if (inpt(1,k) < 950) then
+      do i = il1, il2
+        j =  inpt(i,k)
+        if (j >= nc) then
+          m  =  j - nc + 1
+          n  =  m + 1
+          x1        =  coef1(1,m) + dt(i,k) * (coef1(2,m) + &
+                      dt(i,k) * (coef1(3,m) + dt(i,k) * &
+                      (coef1(4,m) + dt(i,k) * coef1(5,m))))
+          !
+          x2        =  coef1(1,n) + dt(i,k) * (coef1(2,n) + &
+                      dt(i,k) * (coef1(3,n) + dt(i,k) * &
+                      (coef1(4,n) + dt(i,k) * coef1(5,n))))
+          !
+          y1        =  coef2(1,m) + dt(i,k) * (coef2(2,m) + &
+                      dt(i,k) * (coef2(3,m) + dt(i,k) * &
+                      (coef2(4,m) + dt(i,k) * coef2(5,m))))
+          !
+          y2        =  coef2(1,n) + dt(i,k) * (coef2(2,n) + &
+                      dt(i,k) * (coef2(3,n) + dt(i,k) * &
+                      (coef2(4,n) + dt(i,k) * coef2(5,n))))
+          !
+          taug(i,k) =  taug(i,k) + &
+                      ( (x1 - y1 + (x2 - x1 - y2 + y1) * &
+                      dip(i,k)) * 1.608 * s(i,k) + &
+                      y1 + (y2 - y1) * dip(i,k) ) * &
+                      s(i,k) * dp(i,k)
+        end if
+      end do ! loop 100
+    else
+      j  =  inpt(1,k) - 1000
+      m  =  j - nc + 1
+      n  =  m + 1
+      do i = il1, il2
+        if (j >= nc) then
+          x1        =  coef1(1,m) + dt(i,k) * (coef1(2,m) + &
+                      dt(i,k) * (coef1(3,m) + dt(i,k) * &
+                      (coef1(4,m) + dt(i,k) * coef1(5,m))))
+          !
+          x2        =  coef1(1,n) + dt(i,k) * (coef1(2,n) + &
+                      dt(i,k) * (coef1(3,n) + dt(i,k) * &
+                      (coef1(4,n) + dt(i,k) * coef1(5,n))))
+          !
+          y1        =  coef2(1,m) + dt(i,k) * (coef2(2,m) + &
+                      dt(i,k) * (coef2(3,m) + dt(i,k) * &
+                      (coef2(4,m) + dt(i,k) * coef2(5,m))))
+          !
+          y2        =  coef2(1,n) + dt(i,k) * (coef2(2,n) + &
+                      dt(i,k) * (coef2(3,n) + dt(i,k) * &
+                      (coef2(4,n) + dt(i,k) * coef2(5,n))))
+          !
+          taug(i,k) =  taug(i,k) + &
+                      ( (x1 - y1 + (x2 - x1 - y2 + y1) * &
+                      dip(i,k)) * 1.608 * s(i,k) + &
+                      y1 + (y2 - y1) * dip(i,k) ) * &
+                      s(i,k) * dp(i,k)
+        end if
+      end do ! loop 150
+    end if
+  end do ! loop 200
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

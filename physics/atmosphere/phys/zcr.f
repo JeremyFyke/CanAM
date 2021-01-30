@@ -1,89 +1,94 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      FUNCTION ZCR(Q1,IMOD)
-C
-C     * FEB 25/2018 - S. KHARIN, K. VONSALZEN
-C     * ADJUSTED CODE SO IT HANDLES CASE OF Q1=Q1MIN OR Q1=Q1MAX
-C
-C     * JUN 26/2013 - K.VONSALZEN.
-C
-C     * CALLED BY STATCLD5.
-C
-C     * RATIO OF MOMENTS OF CLOUD LIQUID WATER CONTENT. THE RATIO
-C     * <QLWC**COEFF>/<QLWC>**COEFF IS CALCULATED BY INTEGRATING
-C     * OVER A GAUSSIAN DISTRIBUTION USING THE STATISTICAL CLOUD
-C     * SCHEME BY MELLOR (1977). FOR IMOD=0 -> COEFF=2.47 AND
-C     * FOR IMOD=1 -> COEFF=3.
-C
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-C
-      REAL :: ZCR
-      REAL, PARAMETER :: Q1MIN=-2., Q1MAX=2.
-      INTEGER, PARAMETER :: INUM=61
-      REAL, PARAMETER :: Q1DELT=(Q1MAX-Q1MIN)/REAL(INUM-1)
-      REAL, DIMENSION(INUM,2) :: ZCRRR
-      DATA ZCRRR /
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C     IMOD=0
-     &              708.636,  560.461,  445.761,  356.524,  286.721,
-     1              231.848,  188.502,  154.094,  126.637,  104.629,
-     2               86.902,   72.556,   60.895,   51.368,   43.552,
-     3               37.112,   31.781,   27.350,   23.650,   20.549,
-     4               17.939,   15.733,   13.862,   12.269,   10.908,
-     5                9.739,    8.733,    7.864,    7.111,    6.456,
-     6                5.885,    5.385,    4.946,    4.559,    4.218,
-     7                3.916,    3.649,    3.410,    3.198,    3.008,
-     8                2.838,    2.685,    2.548,    2.424,    2.312,
-     9                2.211,    2.119,    2.036,    1.961,    1.892,
-     1                1.829,    1.772,    1.720,    1.672,    1.628,
-     2                1.588,    1.551,    1.517,    1.485,    1.457,
-     3                1.430,
-C     IMOD=1
-     &             8889.942, 6454.475, 4721.926, 3480.747, 2584.975,
-     1             1934.007, 1457.707, 1106.815,  846.462,  652.041,
-     2              505.868,  395.250,  311.001,  246.407,  196.574,
-     3              157.888,  127.668,  103.925,   85.150,   70.220,
-     4               58.278,   48.672,   40.903,   34.586,   29.420,
-     5               25.173,   21.665,   18.752,   16.322,   14.284,
-     6               12.568,   11.117,    9.883,    8.830,    7.928,
-     7                7.152,    6.482,    5.900,    5.395,    4.953,
-     8                4.567,    4.227,    3.927,    3.662,    3.427,
-     9                3.218,    3.032,    2.866,    2.716,    2.582,
-     1                2.462,    2.353,    2.254,    2.165,    2.084,
-     2                2.011,    1.944,    1.883,    1.827,    1.776,
-     3                1.729 /
-C
-      IF ( Q1 <= Q1MIN ) THEN
-        ZCR=ZCRRR(1,IMOD+1)
-      ELSE IF ( Q1 >= Q1MAX ) THEN
-        ZCR=ZCRRR(INUM,IMOD+1)
-      ELSE
-        Q1V=(Q1-Q1MIN)/Q1DELT+1.
-        IND=INT(Q1V)
-        WGT=Q1V-REAL(IND)
-        ZCR=WGT*ZCRRR(IND+1,IMOD+1)+(1.-WGT)*ZCRRR(IND,IMOD+1)
-      ENDIF
-C
-      END FUNCTION ZCR
+function zcr(q1,imod)
+  !
+  !     * feb 25/2018 - s. kharin, k. vonsalzen
+  !     * adjusted code so it handles case of q1=q1min or q1=q1max
+  !
+  !     * jun 26/2013 - k.vonsalzen.
+  !
+  !     * called by statcld5.
+  !
+  !     * ratio of moments of cloud liquid water content. the ratio
+  !     * <qlwc**coeff>/<qlwc>**coeff is calculated by integrating
+  !     * over a gaussian distribution using the statistical cloud
+  !     * scheme by mellor (1977). for imod=0 -> coeff=2.47 and
+  !     * for imod=1 -> coeff=3.
+  !
+  implicit none
+  integer :: imod
+  integer :: ind
+  real :: q1
+  real :: q1v
+  real :: wgt
+  !
+  real :: zcr
+  real, parameter :: q1min = - 2., q1max = 2.
+  integer, parameter :: inum = 61
+  real, parameter :: q1delt = (q1max - q1min)/real(inum - 1)
+  real, dimension(inum,2) :: zcrrr
+  data zcrrr / &
+!==================================================================
+! physical (adjustable) parameters
+!
+! define and document here any adjustable parameters.
+! this should be variable described using the doxygen format above as
+! well as a description of its minimum/default/maximum.
+!
+! here is an example,
+!
+! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+!           !! It is compute differently when using bulk or PAM aerosols.
+!           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+!==================================================================
+!     imod=0
+               708.636,  560.461,  445.761,  356.524,  286.721, &
+               231.848,  188.502,  154.094,  126.637,  104.629, &
+                86.902,   72.556,   60.895,   51.368,   43.552, &
+                37.112,   31.781,   27.350,   23.650,   20.549, &
+                17.939,   15.733,   13.862,   12.269,   10.908, &
+                 9.739,    8.733,    7.864,    7.111,    6.456, &
+                 5.885,    5.385,    4.946,    4.559,    4.218, &
+                 3.916,    3.649,    3.410,    3.198,    3.008, &
+                 2.838,    2.685,    2.548,    2.424,    2.312, &
+                 2.211,    2.119,    2.036,    1.961,    1.892, &
+                 1.829,    1.772,    1.720,    1.672,    1.628, &
+                 1.588,    1.551,    1.517,    1.485,    1.457, &
+                 1.430, &
+!     imod=1
+              8889.942, 6454.475, 4721.926, 3480.747, 2584.975, &
+              1934.007, 1457.707, 1106.815,  846.462,  652.041, &
+               505.868,  395.250,  311.001,  246.407,  196.574, &
+               157.888,  127.668,  103.925,   85.150,   70.220, &
+                58.278,   48.672,   40.903,   34.586,   29.420, &
+                25.173,   21.665,   18.752,   16.322,   14.284, &
+                12.568,   11.117,    9.883,    8.830,    7.928, &
+                 7.152,    6.482,    5.900,    5.395,    4.953, &
+                 4.567,    4.227,    3.927,    3.662,    3.427, &
+                 3.218,    3.032,    2.866,    2.716,    2.582, &
+                 2.462,    2.353,    2.254,    2.165,    2.084, &
+                 2.011,    1.944,    1.883,    1.827,    1.776, &
+                 1.729 /
+  !
+  if (q1 <= q1min) then
+    zcr = zcrrr(1,imod + 1)
+  else if (q1 >= q1max) then
+    zcr = zcrrr(inum,imod + 1)
+  else
+    q1v = (q1 - q1min)/q1delt + 1.
+    ind = int(q1v)
+    wgt = q1v - real(ind)
+    zcr = wgt * zcrrr(ind + 1,imod + 1) + (1. - wgt) * zcrrr(ind,imod + 1)
+  end if
+  !
+end function zcr
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -24,7 +24,7 @@ C calls nothing
       REAL   X1(N1)     !<Variable description\f$[units]\f$
       REAL   X2(N2)     !<Variable description\f$[units]\f$
       REAL   Y1(N1)     !<Variable description\f$[units]\f$
-      REAL   Y2(N2)     !<Variable description\f$[units]\f$
+      REAL   Y2(N2),A(150),E(150),F(150),H(150)     !<Variable description\f$[units]\f$
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C
@@ -38,8 +38,6 @@ C REAL BETA !< This is the adjustable factor for computing liquid cloud effectiv
 C           !! It is compute differently when using bulk or PAM aerosols.
 C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
-
-     *,A(150),E(150),F(150),H(150)
       H2=X1(1)
       NVS=N1-1
       DO 1 K=1,NVS

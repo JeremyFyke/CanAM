@@ -1,84 +1,89 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RADLABT(LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
+subroutine radlabt(lsw,llw,lswt,llwt,nbs,nbl,im)
 
-C     * Jan 26/14 - M.Lazare. New routine for gcm18.
-C 
-C     * DEFINES LEVEL INDEX VALUES FOR SOLAR AND LONGWAVE RADIATION.
-C 
-      IMPLICIT NONE
+  !     * jan 26/14 - m.lazare. new routine for gcm18.
+  !
+  !     * defines level index values for solar and longwave radiation.
+  !
+  implicit none
 
-      INTEGER NBS       !<Variable description\f$[units]\f$
-      INTEGER NBL       !<Variable description\f$[units]\f$
-      INTEGER IM        !<Variable description\f$[units]\f$
-      INTEGER L,M,MSW,MLW
+  integer :: nbs !< Variable description\f$[units]\f$
+  integer :: nbl !< Variable description\f$[units]\f$
+  integer :: im !< Variable description\f$[units]\f$
+  integer :: l
+  integer :: m
+  integer :: msw
+  integer :: mlw
 
-      INTEGER LSW(NBS)          !<Variable description\f$[units]\f$
-      INTEGER LLW(NBL)          !<Variable description\f$[units]\f$
-      INTEGER LSWT(IM*NBS)      !<Variable description\f$[units]\f$
-      INTEGER LLWT(IM*NBL)      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-C     * NON-TILED USUAL INPUT/OUTPUT.
-C
-      DO 10 L=1,NBS 
-        LSW(L)=L 
-  10  CONTINUE
-  
-      DO 20 L=1,NBL
-        LLW(L)=L 
-  20  CONTINUE
-C
-C     * TILED INPUT/OUTPUT.
-C
-      IF(IM.EQ.1)                                                THEN
-        DO 100 L=1,NBS 
-          LSWT(L)=L 
-  100   CONTINUE
-  
-        DO 200 L=1,NBL
-          LLWT(L)=L 
-  200   CONTINUE
+  integer, dimension(nbs) :: lsw !< Variable description\f$[units]\f$
+  integer, dimension(nbl) :: llw !< Variable description\f$[units]\f$
+  integer :: lswt(im * nbs) !< Variable description\f$[units]\f$
+  integer :: llwt(im * nbl) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !     * non-tiled usual input/output.
+  !
+  do l = 1,nbs
+    lsw(l) = l
+  end do ! loop 10
 
-      ELSE
+  do l = 1,nbl
+    llw(l) = l
+  end do ! loop 20
+  !
+  !     * tiled input/output.
+  !
+  if (im == 1) then
+    do l = 1,nbs
+      lswt(l) = l
+    end do ! loop 100
 
-        MSW=0
-        DO 300 L=1,NBS
-        DO 300 M=1,IM
-          MSW      = MSW+1
-          LSWT(MSW) = 1000*L + M 
-  300   CONTINUE
-C
-        MLW=0   
-        DO 400 L=1,NBL
-        DO 400 M=1,IM
-          MLW      = MLW+1
-          LLWT(MLW) = 1000*L + M 
-  400   CONTINUE
+    do l = 1,nbl
+      llwt(l) = l
+    end do ! loop 200
 
-      ENDIF
-  
-      RETURN
-      END 
+  else
+
+    msw = 0
+    do l = 1,nbs
+      do m = 1,im
+        msw      = msw + 1
+        lswt(msw) = 1000 * l + m
+      end do
+    end do ! loop 300
+    !
+    mlw = 0
+    do l = 1,nbl
+      do m = 1,im
+        mlw      = mlw + 1
+        llwt(mlw) = 1000 * l + m
+      end do
+    end do ! loop 400
+
+  end if
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

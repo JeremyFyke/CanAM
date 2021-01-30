@@ -1,1465 +1,1652 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-! 
-      SUBROUTINE SCPRP8(MC,HMNC,QC,XC,HMNF,QF,XF,ZF,TG,HMNG,QG,XG,
-     1                  ZG,PG,DG,ILEV,ILEVM,ILG,ILGG,MSG,NTRAC,ADEF,
-     2                  NTRACA,ISO2,ISO4,IHPO,INH3,IHNO3,IO3,ICO2,
-     3                  IDUA,IDUC,ISSA,ISSC,ISULF,ITRAC,LCL,LMAG,LTM,
-     4                  LNB,FCT,QSTC,PF,COND,AUTO,RU,RUA,ITRCCH,
-     5                  RRL,GRAV,CPRES,EPS1,EPS2,A,B,
-     6                  BUOY,TDRY,TFE,WC,TSTAR,
-     7                  TAUC,DZ,TC,DC,EC,PE,PD,ALPHA,ALPHM,HCT,QCT,QLCT,
-     8                  XCT,NEQP,ACHPA,XCTA,XGA,SC,RHOA,AMHVAL,
-     9                  RGAS,RGASV,TVFA,GAMMA,DADZF,WRK,AFMAX,ITRPHS,
-     A                  ISKIP,PHSROW,ISHALL,ISVCONV,ISVCHEM,
-     B                  SO4CROW,DCT,DZO,DTO,QLWC,SCDN,IPAM) 
-C-----------------------------------------------------------------------
-C     * FEB 10/2015 - M.LAZARE/    New routine for GCM18:
-C     *               K.VONSALZEN. - GCROW removed (wasn't being used).
-C     *                            - Scavenging now allowed for SO2.
-C     *                            - Bugfix to possible accuracy 
-C     *                              issue in ZINTE, especially at 32-bit.
-C     * JUN 16/2013 - K.VONSALZEN. PREVIOUS VERSION SCPRP7 FOR GCM17:
-C     *                            - ADD IN PLA OPTION (THROUGH "IPAM").
-C     * APR 23/2010 - K.VONSALZEN. PREVIOUS VERSION SCPRP6 FOR GCM15I+:
-C     *                            - MODIFIED DIAGNOSTIC FIELDS.
-C     *                            - ASRSO4 INCREASED FROM 0.75 TO 0.90.
-C     *                            - SLIGHTLY LESS INDIRECT EFFECT (PCDNC).
-C     * FEB 16/2009 - K.VONSALZEN. PREVIOUS VERSION SCPRP5 FOR GCM15H:
-C     *                            - REVISED CLOUD DROPLET DENSITY
-C     *                              (PCDNC) CALCULATION, CONSISTENT
-C     *                              WITH LARGESCALE.
-C     * NOV 25/2006 - M.LAZARE.    PREVIOUS VERSION SCPRP4 FOR GCM15G.
-C     *                            - SELECTED PROMOTION OF VARIABLES TO
-C     *                              64BIT AND REVISED EXPRESSIONS,
-C     *                              TO WORK IN 32-BIT MODE.
-C     *                            - CALLS NEW OEQUIP2 AND TINCLD3.
-C     * JUN 14/2006 - M.LAZARE.    PREVIOUS VERSION SCPRP3 FOR GCM15F:
-C     *                            - DATA CONSTANTS ADDED AND USED
-C     *                              IN CALL TO INTRINSICS. 
-C     * MAY 04/2006 - M.LAZARE/    PREVIOUS VERSION SCPRP3 FOR GCM15E:
-C     *               K.VONSALZEN. - CALLS NEW TINCLD2.
-C     *                              THIS REQUIRES PASSING IN EPS2.
-C     * DEC 13/2005 - K.VONSALZEN/ PREVIOUS VERSION SCPRP2 FOR GCM15D.
-C
-C     * CALCULATES CLOUD PROPERTIES AND FLUXES IN TRANSIENT SHALLOW 
-C     * CUMULUS CLOUDS.
-C-----------------------------------------------------------------------
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C     
-C     * WORK FIELDS (FIRST SET ARE PROMOTED FOR CONSISTENCY
-C     * WITH REST OF SHALLOW). 
-C
-      REAL*8,  DIMENSION(ILG,ILEV)         ::BUOY !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::QF !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::PF !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::QC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::QSTC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::TC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNF !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::DZ !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::ZG !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::ZF !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::TDRY !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::HMNC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::QCT !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::HCT !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::DG !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::PE !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::PD !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::ALPHA !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::WC !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG,ILEV)         ::TSTAR !<Variable description\f$[units]\f$
+!
+subroutine scprp8(mc,hmnc,qc,xc,hmnf,qf,xf,zf,tg,hmng,qg,xg, &
+                        zg,pg,dg,ilev,ilevm,ilg,ilgg,msg,ntrac,adef, &
+                        ntraca,iso2,iso4,ihpo,inh3,ihno3,io3,ico2, &
+                        idua,iduc,issa,issc,isulf,itrac,lcl,lmag,ltm, &
+                        lnb,fct,qstc,pf,cond,auto,ru,rua,itrcch, &
+                        rrl,grav,cpres,eps1,eps2,a,b, &
+                        buoy,tdry,tfe,wc,tstar, &
+                        tauc,dz,tc,dc,ec,pe,pd,alpha,alphm,hct,qct,qlct, &
+                        xct,neqp,achpa,xcta,xga,sc,rhoa,amhval, &
+                        rgas,rgasv,tvfa,gamma,dadzf,wrk,afmax,itrphs, &
+                        iskip,phsrow,ishall,isvconv,isvchem, &
+                        so4crow,dct,dzo,dto,qlwc,scdn,ipam)
+  !-----------------------------------------------------------------------
+  !     * feb 10/2015 - m.lazare/    new routine for gcm18:
+  !     *               K.VONSALZEN. - GCROW removed (wasn't being used).
+  !     *                            - scavenging now allowed for so2.
+  !     *                            - bugfix to possible accuracy
+  !     *                              issue in zinte, especially at 32-bit.
+  !     * jun 16/2013 - k.vonsalzen. previous version scprp7 for gcm17:
+  !     *                            - add in pla option (through "IPAM").
+  !     * apr 23/2010 - k.vonsalzen. previous version scprp6 for gcm15i+:
+  !     *                            - modified diagnostic fields.
+  !     *                            - asrso4 increased from 0.75 to 0.90.
+  !     *                            - slightly less indirect effect (pcdnc).
+  !     * feb 16/2009 - k.vonsalzen. previous version scprp5 for gcm15h:
+  !     *                            - revised cloud droplet density
+  !     *                              (pcdnc) calculation, consistent
+  !     *                              with largescale.
+  !     * nov 25/2006 - m.lazare.    previous version scprp4 for gcm15g.
+  !     *                            - selected promotion of variables to
+  !     *                              64bit and revised expressions,
+  !     *                              to work in 32-bit mode.
+  !     *                            - calls new oequip2 and tincld3.
+  !     * jun 14/2006 - m.lazare.    previous version scprp3 for gcm15f:
+  !     *                            - data constants added and used
+  !     *                              in call to intrinsics.
+  !     * may 04/2006 - m.lazare/    previous version scprp3 for gcm15e:
+  !     *               k.vonsalzen. - calls new tincld2.
+  !     *                              this requires passing in eps2.
+  !     * dec 13/2005 - k.vonsalzen/ previous version scprp2 for gcm15d.
+  !
+  !     * calculates cloud properties and fluxes in transient shallow
+  !     * cumulus clouds.
+  !-----------------------------------------------------------------------
+  implicit none
+  real :: a
+  real :: aco2
+  real :: actmp
+  real :: adef
+  real :: adelta
+  real :: adfun
+  real :: aeps
+  real :: af1
+  real :: af2
+  real :: af2c
+  real :: afc
+  real :: afcl
+  real :: afco3
+  real :: afhso
+  real :: afnh4
+  real :: afno3
+  real :: afoh
+  real :: afrah
+  real :: afras
+  real :: afun
+  real :: agtco2
+  real :: agthcl
+  real :: agthno3
+  real :: agtnh3
+  real :: agtso2
+  real :: agtso4
+  real :: ahno3
+  real :: alphar
+  real :: alwcvmr
+  real :: amcl
+  real :: amh
+  real :: amna
+  real :: amnh4
+  real :: amno3
+  real :: amr2m
+  real :: amso3
+  real :: amso4
+  real :: amu
+  real :: anh3
+  real :: ap1
+  real :: ap2
+  real :: ap3
+  real :: ap4
+  real :: ap5
+  real :: ap6
+  real :: apa0
+  real :: apb
+  real :: apc
+  real :: apdmax
+  real :: aphi
+  real :: arat
+  real :: asrco2
+  real :: asrhno
+  real :: asrhpo
+  real :: asrnh3
+  real :: asro3
+  real :: asrphob
+  real :: asrso2
+  real :: asrso4
+  real :: atc
+  real :: atmp
+  real :: atqc
+  real :: atqsc
+  real :: atval
+  real :: atvo3
+  real :: autcf
+  real :: b
+  real :: beta
+  real :: cpres
+  real :: cso4
+  real :: css
+  real :: dbcdz
+  real :: dgn
+  real :: dgt
+  real :: dhdz
+  real :: dl
+  real :: dpdz
+  real :: dpldg
+  real :: dqsdp
+  real :: dredz
+  real :: drpdz
+  real :: drtdz
+  real :: dt
+  real :: dtedz
+  real :: dto
+  real :: dtpdz
+  real :: eps1
+  real :: eps2
+  real :: gamma
+  real :: grav
+  real :: hpot
+  integer :: ico2
+  integer :: idua
+  integer :: iduc
+  integer :: ihno3
+  integer :: ihpo
+  integer :: il
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilg
+  integer :: ilgg
+  integer :: inh3
+  integer :: io3
+  integer :: ipam
+  integer :: iso2
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: isulf
+  integer :: isvchem
+  integer :: isvconv
+  integer :: itrac
+  integer :: l
+  integer :: ldef
+  integer :: msg
+  integer :: n
+  integer :: neqp
+  integer :: ntrac
+  integer :: ntraca
+  real :: one
+  real :: opem1
+  real :: opem10
+  real :: opem2
+  real :: pcdnc
+  real :: plyh
+  real :: plyl
+  real :: rgas
+  real :: rgasv
+  real :: rrl
+  real :: rufac
+  real :: so2t
+  real :: so4mass
+  real :: so4t
+  real :: ssamass
+  real :: sscmass
+  real :: suraer
+  real :: tfhun
+  real :: tpv
+  real :: tv
+  real :: tvfa
+  real :: tvfap1
+  real :: yapn
+  real :: yautex
+  real :: ycom3l
+  real :: ycuth
+  real :: ycutl
+  real :: yeps
+  real :: yna
+  real :: yrhowat
+  real :: ysmall
+  real :: ysmass
+  real :: zcdnmin
+  real :: zcraut
+  real :: zero
+  real :: zrho0
+  !
+  !     * work fields (first set are promoted for consistency
+  !     * with rest of shallow).
+  !
+  real * 8,  dimension(ilg,ilev)         :: buoy !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: qf !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: pf !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: qc !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: qstc !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: tc !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: hmnf !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: dz !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: zg !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: zf !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: tdry !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: hmnc !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: qct !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: hct !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: dg !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: pe !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: pd !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: alpha !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: wc !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg,ilev)         :: tstar !< Variable description\f$[units]\f$
 
 
-      REAL*8,  DIMENSION(ILG)              ::FCT !<Variable description\f$[units]\f$
-      REAL*8,  DIMENSION(ILG)              ::TAUC !<Variable description\f$[units]\f$
+  real * 8,  dimension(ilg)              :: fct !< Variable description\f$[units]\f$
+  real * 8,  dimension(ilg)              :: tauc !< Variable description\f$[units]\f$
 
-      REAL*8   ATL,ATH,WTHRES,DHDF,DTDF,DQDF,DQSDT
+  real * 8   atl,ath,wthres,dhdf,dtdf,dqdf,dqsdt
 
-C     
-      REAL,   DIMENSION(ILG,ILEV)         ::AUTO !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::TFE !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::EC !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::TG !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::RHOA !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::MC !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::DADZF !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::WRK !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::QG !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::PG !<Variable description\f$[units]\f$      
-      REAL,   DIMENSION(ILG,ILEV)         ::ALPHM !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::HMNG !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::COND !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::QLCT !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::AFMAX !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::DCT !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::DZO !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::QLWC !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::SCDN !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::PHSROW !<Variable description\f$[units]\f$
-      REAL,   DIMENSION(ILG,ILEV)         ::DC !<Variable description\f$[units]\f$
+  !
+  real,   dimension(ilg,ilev)         :: auto !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: tfe !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: ec !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: rhoa !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: mc !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: dadzf !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: wrk !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: pg !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: alphm !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: hmng !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: cond !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: qlct !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: afmax !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: dct !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: dzo !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: qlwc !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: scdn !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: phsrow !< Variable description\f$[units]\f$
+  real,   dimension(ilg,ilev)         :: dc !< Variable description\f$[units]\f$
 
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XC !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XF !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XCT !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::XG !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::SC !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRAC)   ::RU !<Variable description\f$[units]\f$
-C
-C
-C     * CHEMISTRY-RELATED FIELDS.
-C
-      REAL SO4CROW(ILG,ILEV) !<Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntrac)   :: xc !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntrac)   :: xf !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntrac)   :: xct !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntrac)   :: sc !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntrac)   :: ru !< Variable description\f$[units]\f$
+  !
+  !
+  !     * chemistry-related fields.
+  !
+  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
 
-      REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::XGA !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::XCTA !<Variable description\f$[units]\f$
-      REAL,    DIMENSION(ILG,ILEV,NTRACA)  ::RUA !<Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntraca)  :: xga !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntraca)  :: xcta !< Variable description\f$[units]\f$
+  real,    dimension(ilg,ilev,ntraca)  :: rua !< Variable description\f$[units]\f$
 
-C
-      REAL ACHPA(ILG,ILEV,NEQP) !<Variable description\f$[units]\f$
-C     
-C     * SINGLE-LEVEL WORK FIELDS.
-C
-      REAL      AMHVAL(ILG) !<Variable description\f$[units]\f$
-C
-      INTEGER    LCL(ILG) !<Variable description\f$[units]\f$
-      INTEGER    LTM(ILG) !<Variable description\f$[units]\f$
-      INTEGER    LNB(ILG) !<Variable description\f$[units]\f$
-      INTEGER    LMAG(ILG) !<Variable description\f$[units]\f$
-      INTEGER    ISKIP(ILG) !<Variable description\f$[units]\f$      
-      INTEGER    ISHALL(ILG) !<Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ilev,neqp) :: achpa !< Variable description\f$[units]\f$
+  !
+  !     * single-level work fields.
+  !
+  real, dimension(ilg) :: amhval !< Variable description\f$[units]\f$
+  !
+  integer, dimension(ilg) :: lcl !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: ltm !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: lnb !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: lmag !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: iskip !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: ishall !< Variable description\f$[units]\f$
 
-      INTEGER ITRPHS(NTRAC) !<Variable description\f$[units]\f$
-      INTEGER ITRCCH(NTRAC) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  integer, dimension(ntrac) :: itrcch !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C     * OTHER FIELDS AND PARAMETERS.
-C
-      LOGICAL KCTDET, KEQPROB, KCHEM, KRIT1, KRIT2
-C
-C     * LOCAL CONSTANTS.
-C
-      PARAMETER ( AMU    =4.5     )    ! determines lateral mixing
-      PARAMETER ( APHI   =4.E-04  )    ! determines cloud-top mixing
-      PARAMETER ( AEPS   =0.      ) 
-      PARAMETER ( KCTDET =.FALSE. )    ! switch for cloud-top detrainmen
-      PARAMETER ( KEQPROB=.FALSE. )    ! switch for version EQPROB
-      PARAMETER ( YCOM3L =1.E+03       )
-      PARAMETER ( YEPS   =1.E-20       )
-      PARAMETER ( YSMALL =1.E-03       )
-      PARAMETER ( YRHOWAT=1.E+03       )
-      PARAMETER ( YSMASS =32.06E-03    )
-      PARAMETER ( YNA    =6.022045E+23 )
-      PARAMETER ( BETA   =.5           )
-      PARAMETER ( ZCRAUT = 1.          )
-      PARAMETER ( YAUTEX = 4.7         )
-      PARAMETER ( YAPN   = 0.02        )
-      PARAMETER ( ASRSO4 = 0.90        )                                
-      PARAMETER ( ASRCO2 = 0.          )
-      PARAMETER ( ASRPHOB= 0.          )
-      PARAMETER ( YCUTL  = -3.05E-02   )  ! Accuracy 3% for exponential
-      PARAMETER ( YCUTH  =  2.96E-02   )  ! Accuracy 3% for exponential
-      PARAMETER ( ZCDNMIN= 1.E6        )
-C
-      REAL*8 ZINTE, ARG1, ARG2, YEFPA, APA, AEXPF, APP, AG, APDF0, 
-     1       ATEMPO, AETMP, SMALLZINTE
-      REAL*8 YFPA, YFPB, YFPC 
-C
-      DATA YFPA / -2.1066  / 
-      DATA YFPB / 1.0443   / 
-      DATA YFPC / -0.87296 / 
-C
-      DATA ZERO   / 0.    /
-      DATA ONE    / 1.    /
-      DATA OPEM1  /1.E-1  /
-      DATA OPEM2  /1.E-2  /
-      DATA OPEM10 /1.E-10 /
-      DATA TFHUN  /2400.  /
-C
-C     * INTERNAL FUNCTIONS.
-C
-      ZINTE(ARG1,ARG2)=(1./ARG2)*(ARG1 - 5.*(1./ARG2)*(ARG1 -
-     1     4.*(1./ARG2)*(ARG1 - 3.*(1./ARG2)*(ARG1 -
-     2     2.*(1./ARG2)*(ARG1 + (1./ARG2)*(1-ARG1))))))
-C
-C-----------------------------------------------------------------------
-C
-C     * INITIALIZATIONS.
-C
-      YEFPA=EXP(YFPA) 
-      APA0=YFPB*ZINTE(YEFPA,YFPA)-YFPC/6.
-      TVFAP1=TVFA+1.
-      DO 10 IL=1,ILGG
-         TAUC(IL)=ADEF
- 10   CONTINUE
-      DO 20 L=ILEV,MSG+2,-1 
-      DO 20 IL=1,ILGG 
-         AFMAX(IL,L)=0.
-         ALPHA(IL,L)=0.
-         ALPHM(IL,L)=0.
-         DADZF(IL,L)=0.
-         PE   (IL,L)=0.
-         PD   (IL,L)=0.
-         DG   (IL,L)=1.
-         WRK  (IL,L)=0.
-         COND (IL,L)=0.
-         AUTO (IL,L)=0.
-         QLCT (IL,L)=0.
-         QLWC (IL,L)=0.
- 20   CONTINUE
-      IF ( ITRAC.NE.0 ) THEN
-         DO 30 N=1,NTRAC
-         DO 30 L=MSG+1,ILEV
-         DO 30 IL=1,ILGG
-            SC(IL,L,N)=0.
-            RU(IL,L,N)=0.
- 30      CONTINUE
-         IF ( ISULF.NE.0 ) THEN
-            DO 40 N=1,NTRACA
-            DO 40 L=MSG+1,ILEV
-            DO 40 IL=1,ILGG
-               RUA(IL,L,N)=0.
- 40         CONTINUE
-         END IF
-      END IF
-C
-C     * FRACTIONAL ENTRAINMENT RATE E=AMU*DBU/DZ FOR LATERAL 
-C     * ENTRAINMENT AND PD FOR LATERAL DETRAINMENT. ALL CLOUD 
-C     * PROPERTIES REFER TO THE UNDILUTED PARCEL ASCENDING FROM 
-C     * CLOUD BASE.
-C
-      DO 50 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            L=LCL(IL)+1
-            TV=TFE(IL,L)*(1.+TVFA*QF(IL,L))
-            TPV=TC(IL,L)*(1.-QC(IL,L)+TVFAP1*QSTC(IL,L))
-            IF ( ZF(IL,L).LE.ZG(IL,L-1) ) THEN
-               DTEDZ=(TG(IL,L-1)-TG(IL,L))/(ZG(IL,L-1)-ZG(IL,L))
-               DREDZ=(QG(IL,L-1)-QG(IL,L))/(ZG(IL,L-1)-ZG(IL,L))
-               DPDZ =(PG(IL,L-1)-PG(IL,L))/(ZG(IL,L-1)-ZG(IL,L))
-            ELSE
-               DTEDZ=(TG(IL,L-2)-TG(IL,L-1))/(ZG(IL,L-2)-ZG(IL,L-1))
-               DREDZ=(QG(IL,L-2)-QG(IL,L-1))/(ZG(IL,L-2)-ZG(IL,L-1))
-               DPDZ =(PG(IL,L-2)-PG(IL,L-1))/(ZG(IL,L-2)-ZG(IL,L-1))
-            ENDIF
-            DHDZ=0.
-            DRTDZ=0.
-            DQSDP=-QSTC(IL,L)/(PF(IL,L)-EXP(A-B/TC(IL,L)))
-            DQSDT=B*QSTC(IL,L)*(QSTC(IL,L)+EPS1)/(EPS1*TC(IL,L)**2)
-            DTPDZ=-(GRAV+RRL*DQSDP*DPDZ-DHDZ)/(CPRES+RRL*DQSDT)
-            DRPDZ=DQSDP*DPDZ+DQSDT*DTPDZ
-            DBCDZ=(TPV/TV)*((TVFAP1*DRPDZ-DRTDZ)
-     1               /(1.-QC(IL,L)+TVFAP1*QSTC(IL,L))
-     2               +DTPDZ/TC(IL,L)-(TVFA*DREDZ/(1.+TVFA*QF(IL,L))
-     3               +DTEDZ/TFE(IL,L)))*GRAV
-C
-C         *** PUT BOUNDS ON PE AND PD.
-C
-            PE(IL,L)=MIN(MAX( AMU*DBCDZ,ZERO),OPEM2)
-            PD(IL,L)=MIN(MAX(-AMU*DBCDZ,ZERO),OPEM2)
-C
-C         *** SET LATERAL DETRAINMENT TO ZERO.
-C
-C            PD(IL,L)=0.
-         ENDIF
- 50   CONTINUE
-      DO 70 L=ILEV,MSG+2,-1
-      DO 70 IL=1,ILGG
-         IF (       L.LT.(LCL(IL)+1) .AND. L.GE.LTM(IL) 
-     1        .AND. ISKIP(IL).EQ.0 ) THEN
-            TV=TFE(IL,L)*(1.+TVFA*QF(IL,L))
-            TPV=TC(IL,L)*(1.-QC(IL,L)+TVFAP1*QSTC(IL,L))
-            DTEDZ=( TG(IL,L-1)-TFE(IL,L) )/( ZG(IL,L-1)-ZF(IL,L) )
-            DREDZ=( QG(IL,L-1)- QF(IL,L) )/( ZG(IL,L-1)-ZF(IL,L) )
-            DPDZ =( PG(IL,L-1)- PF(IL,L) )/( ZG(IL,L-1)-ZF(IL,L) )
-            DHDZ=0.
-            DRTDZ=0.
-            DQSDP=-QSTC(IL,L)/(PF(IL,L)-EXP(A-B/TC(IL,L)))
-            DQSDT=B*QSTC(IL,L)*(QSTC(IL,L)+EPS1)/(EPS1*TC(IL,L)**2)
-            DTPDZ=-(GRAV+RRL*DQSDP*DPDZ-DHDZ)/(CPRES+RRL*DQSDT)
-            DRPDZ=DQSDP*DPDZ+DQSDT*DTPDZ
-            DBCDZ=(TPV/TV)*((TVFAP1*DRPDZ-DRTDZ)
-     1               /(1.-QC(IL,L)+TVFAP1*QSTC(IL,L))
-     2               +DTPDZ/TC(IL,L)-(TVFA*DREDZ/(1.+TVFA*QF(IL,L))
-     3               +DTEDZ/TFE(IL,L)))*GRAV
-C
-C         *** PUT BOUNDS ON PE AND PD.
-C
-            PE(IL,L)=MIN(MAX( AMU*DBCDZ,ZERO),OPEM2)
-            PD(IL,L)=MIN(MAX(-AMU*DBCDZ,ZERO),OPEM2)
-C
-C         *** SET LATERAL DETRAINMENT TO ZERO.
-C
-C            PD(IL,L)=0.
-         ENDIF
- 70   CONTINUE
-C
-C     * PROBABILITY DENSITY FUNCTION AND ALPHA FOR CLOUD
-C     * INHOMOGENEITIES, EXPRESSED IN TERMS OF UNDILUTE PARCEL 
-C     * PROPERTIES.
-C
-      DO 80 L=ILEV,MSG+2,-1
-      DO 80 IL=1,ILGG
-         IF ( L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0 ) THEN
-C
-C         *** MIXING FRACTION AT THE EDGE OF THE CLOUD.
-C
-            DHDF=HMNF(IL,L)-HMNC(IL,L)
-            DQDF=QF(IL,L)-QC(IL,L)
-C
-            DQSDT=B*QSTC(IL,L)*(QSTC(IL,L)+EPS1)/(EPS1*TC(IL,L)**2)
-            DTDF=DHDF/(CPRES+RRL*DQSDT)
-            AFMAX(IL,L)=(QC(IL,L)-QSTC(IL,L))/(DQSDT*DTDF-DQDF)
-            AFMAX(IL,L)=MAX(MIN(AFMAX(IL,L),ONE),ZERO)
-C
-C         *** CLOUD-TOP ENTAINMENT PARAMETER AND HORIZONTALLY AVERAGED
-C         *** BUOYANCY IN THE CLOUD FOR AN EXPONENTIALLY DECAYING PDF.
-C
-            AFC=0.
-            AF2C=0.
-            IF ( .NOT.KEQPROB ) THEN
-               IF ( APHI.GT.0. ) THEN
-                  IF ( TSTAR(IL,L).NE.ADEF .AND. TSTAR(IL,L).GT.YSMALL
-     1                 .AND. AFMAX(IL,L).GT.0. ) THEN
-                     AG=EXP(-APHI*TSTAR(IL,L))
-                     APP=AG/(1.-AG)
-                     AEXPF=EXP(-APP*AFMAX(IL,L))
-                     IF ( AEXPF.EQ.0. ) THEN
-                        AFC=0.
-                        AF2C=0.
-                     ELSE IF ( AEXPF.EQ.1. ) THEN
-                        AFC=.5*AFMAX(IL,L)
-                        AF2C=(AFMAX(IL,L)**2)/3.
-                     ELSE
-                        AFC=1./APP-AFMAX(IL,L)*AEXPF/(1.-AEXPF)
-                        AFC=MAX(MIN(AFC,.5*AFMAX(IL,L)),ZERO)
-                        AF2C=2./APP**2-(2.*AFMAX(IL,L)/APP
-     1                      +AFMAX(IL,L)**2)*AEXPF/(1.-AEXPF)
-                        AF2C=MAX(MIN(AF2C,(AFMAX(IL,L)**2)/3.),ZERO)
-                     END IF
-                  ELSE IF ( TSTAR(IL,L).EQ.ADEF ) THEN
-                     AFC=.5*AFMAX(IL,L)
-                     AF2C=(AFMAX(IL,L)**2)/3.
-                  ELSE
-                     AFC=0.
-                     AF2C=0.
-                  END IF
-               END IF 
-            ELSE
-               AFC=.5*AFMAX(IL,L)
-               AF2C=(AFMAX(IL,L)**2)/3.
-            END IF
-            IF ( AFC.NE.1. ) THEN
-               WRK(IL,L)=AF2C
-               ALPHA(IL,L)=AFC/(1.-AFC)
-            ELSE
-               AFC=0.999999
-               WRK(IL,L)=0.999999**2
-               ALPHA(IL,L)=AFC/(1.-AFC)
-            END IF
-         END IF
- 80   CONTINUE
-C
-C     * CLOUD CORE PROPERTIES OF TOTAL WATER AND MOIST STATIC ENERGY.
-C
-      DO 140 L=ILEVM,MSG+2,-1
-      DO 140 IL=1,ILGG
-         IF ( L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0 ) THEN
-            ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                     *PD(IL,L+1)
-            ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                     *PD(IL,L  )
-            IF ( ATL*ATH.GT.0. ) THEN
-C
-C            *** MAXIMUM VALUE OF PD. THIS IS BASED ON THE ASSUMPTION
-C            *** THAT LATERAL DETRAINMENT CANNOT INCREASE THE VALUES
-C            *** OF THE PROPERTIES IN THE CLOUD CORE TO VALUES ABOVE
-C            *** THOSE OF THE INIITIATING PARCEL OF AIR OR DECREASE
-C            *** THE VALUES BELOW ZERO.
-C
-               ACTMP=QCT(IL,L+1)-QG(IL,L)
-               IF ( ALPHA(IL,L).NE.0. .AND. PD(IL,L).NE.0. 
-     1             .AND. ACTMP.LT.0. ) THEN
-                  ARAT=-ACTMP/(QG(IL,L)*0.99)
-                  APDMAX=(ATL-2.*LOG(ARAT)/DZ(IL,L)+PE(IL,L))
-     1                  *((ALPHA(IL,L)+1.)/ALPHA(IL,L))
-                  IF ( PD(IL,L).GT.APDMAX ) THEN
-                     PD(IL,L)=APDMAX
-                     ATH=PE(IL,L)-(ALPHA(IL,L)/(1.+ALPHA(IL,L)))
-     1                            *PD(IL,L)
-                  END IF
-               END IF
-               IF ( ATL*ATH.GT.0. ) THEN
-                  DG(IL,L)=EXP(-.5*DZ(IL,L)*(ATH+ATL))
-                  QCT(IL,L)=QG  (IL,L)+(QCT(IL,L+1)-  QG(IL,L))
-     1                     *DG(IL,L)
-                  HCT(IL,L)=HMNG(IL,L)+(HCT(IL,L+1)-HMNG(IL,L))
-     1                     *DG(IL,L)
-               ELSE
-                  QCT(IL,L)=QCT(IL,L+1)
-                  HCT(IL,L)=HCT(IL,L+1)
-               END IF
-            ELSE
-               QCT(IL,L)=QCT(IL,L+1)
-               HCT(IL,L)=HCT(IL,L+1)
-            END IF
-         ENDIF
- 140  CONTINUE
-C
-C     * OBTAIN TEMPERATURE OF CLOUD CORE FROM MOIST STATIC ENERGY.
-C
-      DO 160 IL=1,ILGG 
-         LTM(IL)=LCL(IL)+1
- 160  CONTINUE
-      CALL TINCLD3(TC,ILG,ILEV,MSG,1,ILGG,LTM,TDRY,HCT,QCT,QSTC,ZF,
-     1             PF,RRL,GRAV,CPRES,EPS1,EPS2,A,B,ISKIP)
-C
-C     * CLOUD CORE DRY STATIC ENERGY.
-C
-      DO 180 L=ILEVM,MSG+2,-1
-      DO 180 IL=1,ILGG
-         IF ( L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0 ) THEN
-            DCT(IL,L)=HCT(IL,L)-RRL*QSTC(IL,L)
-         END IF
- 180  CONTINUE
-C
-C     * DERIVED CLOUD PROPERTIES. 
-C
-      DO 220 L=ILEV,MSG+2,-1
-      DO 220 IL=1,ILGG
-         IF ( L.LE.(LCL(IL)+1) .AND. ISKIP(IL).EQ.0 ) THEN
-C
-C         *** MIXING FRACTION AT THE EDGE OF THE CLOUD.
-C
-            DHDF=HMNF(IL,L)-HCT(IL,L)
-            DQDF=QF(IL,L)-QCT(IL,L)
-            IF ( TC(IL,L).GT.0. ) THEN
-               DQSDT=B*QSTC(IL,L)*(QSTC(IL,L)+EPS1)/(EPS1*TC(IL,L)**2)
-            ELSE
-               DQSDT=0.
-            END IF
-            DTDF=DHDF/(CPRES+RRL*DQSDT)
-            AFMAX(IL,L)=(QCT(IL,L)-QSTC(IL,L))/(DQSDT*DTDF-DQDF)
-            AFMAX(IL,L)=MAX(MIN(AFMAX(IL,L),ONE),ZERO)
-C
-C         *** PUT AN UPPER BOUND ON ALPHA IF FC EXCEEDS AFMAX.
-C
-            ALPHAR=ALPHA(IL,L)/(1.+ALPHA(IL,L))
-            AFC=MAX(MIN(ALPHAR,AFMAX(IL,L)),ZERO)
-            AF2C=MAX(MIN(WRK(IL,L),AFMAX(IL,L)**2),ZERO)
-            ALPHA(IL,L)=AFC/(1.-AFC)
-C
-C         *** MEAN BUOYANCY IN THE CLOUD.
-C
-            ATC=TC(IL,L)+DTDF*AFC
-            ATQC =TC(IL,L)*QCT (IL,L)+(DTDF*QCT (IL,L)
-     1           +DQDF      *TC(IL,L))*AFC+DTDF   *DQDF *AF2C
-            ATQSC=TC(IL,L)*QSTC(IL,L)+(DTDF*QSTC(IL,L)
-     1           +DQSDT*DTDF*TC(IL,L))*AFC+DTDF**2*DQSDT*AF2C
-            TPV=ATC-ATQC+TVFAP1*ATQSC
-            TV=TFE(IL,L)*(1.+TVFA*QF(IL,L))
-            BUOY(IL,L)=GRAV*( TPV-TV )/( TV*(1.+GAMMA) )
-C
-C         *** LIQUID WATER CONTENT (WITHOUT PRECIPITATION).
-C
-            QLCT(IL,L)=MAX(QCT(IL,L)-QSTC(IL,L),0.*QCT(IL,L))
-         ENDIF
- 220  CONTINUE
-C
-C     * MEAN AND VERTICAL GRADIENT OF CLOUD-TOP ENTRAINMENT PARAMETER.
-C
-      DO 280 L=ILEVM,MSG+2,-1
-      DO 280 IL=1,ILGG
-         IF ( L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0  ) THEN
-            ALPHM(IL,L)=.5*( ALPHA(IL,L)+ALPHA(IL,L+1) )
-         ENDIF 
- 280  CONTINUE
-      DO 300 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            L=LCL(IL)+1
-            DADZF(IL,L)=( ALPHA(IL,L-1)-ALPHA(IL,L) )
-     1                 /(    ZF(IL,L-1)-   ZF(IL,L) )
-         ENDIF
- 300  CONTINUE
-      DO 320 L=ILEV,MSG+3,-1
-      DO 320 IL=1,ILGG
-         IF ( L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0  ) THEN
-            DADZF(IL,L)=2.*( ALPHM(IL,L-1)-ALPHM(IL,L) )
-     1                    /( ZF(IL,L-1)-ZF(IL,L+1) )
-         ENDIF
- 320  CONTINUE
-      DO 330 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            L=MSG+2
-            DADZF(IL,L)=( ALPHA(IL,L)-ALPHA(IL,L+1) )
-     1                 /(    ZF(IL,L)-   ZF(IL,L+1) )
-         ENDIF
- 330  CONTINUE
-C
-C     * HORIZONTALLY AVERAGED VERTICAL VELOCITY.
-C
-      DO 340 L=ILEVM,MSG+2,-1
-      DO 340 IL=1,ILGG
-         IF ( L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0  ) THEN
-            ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                     *PD(IL,L+1)
-            ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                     *PD(IL,L  )
-            ATH=ATH+DADZF(IL,L  )/(1.+ALPHA(IL,L  ))
-            ATL=ATL+DADZF(IL,L+1)/(1.+ALPHA(IL,L+1))
-            IF ( WC(IL,L+1).LT. 0. ) THEN
-               ATMP=ADEF
-            ELSE IF ( ATL*ATH.LE.0. ) THEN
-               ATMP=.5*DZ(IL,L)*(BUOY(IL,L)+BUOY(IL,L+1))
-               ATMP=WC(IL,L+1)**2+2.*ATMP/(1.+ALPHM(IL,L))
-            ELSE 
-               DGT=DZ(IL,L)*(ATH+ATL)
-               PLYH=BUOY(IL,L  )/(ATH*(1.+ALPHA(IL,L  )))
-               PLYL=BUOY(IL,L+1)/(ATL*(1.+ALPHA(IL,L+1)))
-               DPLDG=( PLYH-PLYL )/DGT
-               ATMP=PLYH-DPLDG+(DPLDG+WC(IL,L+1)**2-PLYL)/EXP(DGT)
-            ENDIF
-            WC(IL,L)=SIGN(SQRT(ABS(ATMP)),ATMP)
-         ENDIF
- 340  CONTINUE
-C
-C     * SKIP PATHOLOGICAL CASE.
-C
-      DO 350 IL=1,ILGG
-         L=LCL(IL)
-         WTHRES=DZO(IL,L-1)/MAX(DTO,TFHUN)
-         IF ( WC(IL,L).LE.WTHRES .AND. ISKIP(IL).EQ.0 ) ISKIP(IL)=2
- 350  CONTINUE
-C
-C     * ASSIGN TOP OF CLOUD LAYER TO LEVEL OF NEUTRAL BUOYANCY (LNB).
-C     * THE LNB IS DEFINED AS THE FIRST LEVEL AT WHICH THE CLOUDY AIR
-C     * IS NEUTRALLY BUOYANT BELOW THAT LEVEL AT WHICH THE MEAN VERTICAL
-C     * VELOCITY IN THE CLOUD DROPS TO ZERO. 
-C
-      LDEF=ILEV
-      DO 360 IL=1,ILGG
-         LNB(IL)=LDEF
-         LTM(IL)=LDEF
-         FCT(IL)=0.
- 360  CONTINUE
-      DO 370 L=ILEVM-1,MSG+2,-1
-      DO 370 IL=1,ILGG 
-         IF (       L.LT.LCL(IL) .AND. LTM(IL).EQ.LDEF 
-     1        .AND. ISKIP(IL).EQ.0  ) THEN
-            WTHRES=DZO(IL,L-1)/MAX(DTO,TFHUN)	
-            IF ( WC(IL,L).LE.WTHRES .AND. WC(IL,L+1).GT.WTHRES ) THEN
-               LTM(IL)=L+1
-               FCT(IL)=(WTHRES-WC(IL,L))/(WC(IL,L+1)-WC(IL,L))
-            ELSE IF ( WC(IL,L+1).LE.WTHRES .AND. (L+1).LT.LCL(IL)) THEN
-               LTM(IL)=L+2
-               FCT(IL)=0.
-            ENDIF
-         ENDIF
- 370  CONTINUE
-      DO 380 IL=1,ILGG 
-         IF ( LNB(IL).EQ.LDEF .AND. ISKIP(IL).EQ.0 ) THEN
-            IF ( LTM(IL).NE.LDEF ) THEN 
-               LNB(IL)=LTM(IL)
-            ELSE
-               ISKIP(IL)=4
-            ENDIF
-         ENDIF
- 380  CONTINUE
-C
-C     * CALCULATE PROPERTIES AT TOP OF THE CLOUD.
-C
-      DO 385 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            L=LNB(IL)-1
-            BUOY (IL,L)=FCT(IL)*BUOY (IL,L+1)+(1.-FCT(IL))*BUOY (IL,L)
-            PF   (IL,L)=FCT(IL)*PF   (IL,L+1)+(1.-FCT(IL))*PF   (IL,L)
-            ZF   (IL,L)=FCT(IL)*ZF   (IL,L+1)+(1.-FCT(IL))*ZF   (IL,L)
-            DZ   (IL,L)=ZF(IL,L)-ZF(IL,L+1)
-            WC   (IL,L)=FCT(IL)*WC   (IL,L+1)+(1.-FCT(IL))*WC   (IL,L)
-            WC   (IL,L)=MAX(WC(IL,L),0.*WC(IL,L))
-            QSTC (IL,L)=FCT(IL)*QSTC (IL,L+1)+(1.-FCT(IL))*QSTC (IL,L)
-            QLCT (IL,L)=FCT(IL)*QLCT (IL,L+1)+(1.-FCT(IL))*QLCT (IL,L)
-            QF   (IL,L)=FCT(IL)*QF   (IL,L+1)+(1.-FCT(IL))*QF   (IL,L)
-            HMNF (IL,L)=FCT(IL)*HMNF (IL,L+1)+(1.-FCT(IL))*HMNF (IL,L)
-            TC   (IL,L)=FCT(IL)*TC   (IL,L+1)+(1.-FCT(IL))*TC   (IL,L)
-            TFE  (IL,L)=FCT(IL)*TFE  (IL,L+1)+(1.-FCT(IL))*TFE  (IL,L)
-            RHOA (IL,L)=FCT(IL)*RHOA (IL,L+1)+(1.-FCT(IL))*RHOA (IL,L)
-            ALPHA(IL,L)=FCT(IL)*ALPHA(IL,L+1)+(1.-FCT(IL))*ALPHA(IL,L)
-            PE   (IL,L)=FCT(IL)*PE   (IL,L+1)+(1.-FCT(IL))*PE   (IL,L)
-            PD   (IL,L)=FCT(IL)*PD   (IL,L+1)+(1.-FCT(IL))*PD   (IL,L)
-            ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                     *PD(IL,L+1)
-            ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                     *PD(IL,L  )
-            IF ( ATL*ATH.GT.0. ) THEN
-               DG(IL,L)=EXP(-.5*DZ(IL,L)*(ATH+ATL))
-            ELSE
-               DG(IL,L)=1.
-            END IF
-         ENDIF
- 385  CONTINUE
-      IF ( ITRAC.NE.0 ) THEN
-         DO 390 N=1,NTRAC
-         DO 390 IL=1,ILGG
-            IF ( ISKIP(IL).EQ.0 ) THEN
-               L=LNB(IL)-1
-               XF (IL,L,N)=    FCT(IL) *XF (IL,L+1,N)
-     1                    +(1.-FCT(IL))*XF (IL,L,N  )
-            END IF
- 390     CONTINUE
-      END IF
-C
-C     * CONDENSATION RATE.
-C
-      DO 395 L=ILEVM,MSG+2,-1
-      DO 395 IL=1,ILGG
-         IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1        .AND. ISKIP(IL).EQ.0                              ) THEN
-            ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                     *PD(IL,L+1)
-            ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                     *PD(IL,L  )
-            IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-               APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
-               COND(IL,L)=-APA*((QSTC(IL,L)-DG(IL,L)*QSTC(IL,L+1))
-     1                        /(1.-DG(IL,L))-QG(IL,L))
-            ELSE
-               DT=2.*DZ(IL,L)/(WC(IL,L+1)+WC(IL,L))
-               COND(IL,L)=-(QSTC(IL,L)-QSTC(IL,L+1))/DT
-            END IF
-         END IF
- 395  CONTINUE
-C
-C     * PRELIMINARY CONCENTRATIONS FOR CALCULATION OF
-C     * DROPLET NUMBER CONCENTRATION IN AUTOCONVERSION.
-C
-      IF ( ISULF.EQ.1 ) THEN
-         DO 396 N=1,NTRAC 
-           IF ( ((N.EQ.ISO4).OR.(N.EQ.ISSA).OR.(N.EQ.ISSC))
-     1                                       .AND.ITRPHS(N).GT.0 ) THEN
-             DO 397 L=ILEVM,MSG+2,-1
-             DO 397 IL=1,ILGG
-                IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1               .AND. ISKIP(IL).EQ.0                     ) THEN
-                   ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                            *PD(IL,L+1)
-                   ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                            *PD(IL,L  )
-                   IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-                      APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
-                      APB=1.-DG(IL,L)
-                      XCT(IL,L,N)=APA*(XG(IL,L,N)+(XCT(IL,L+1,N)
-     1                                -XG(IL,L,N))*DG(IL,L))
-     2                                 /(APA+APB*RU(IL,L,N))
-                      XCT(IL,L,N)=MAX(XCT(IL,L,N),ZERO)
-                   ELSE
-                      DT=2.*DZ(IL,L)/(WC(IL,L+1)+WC(IL,L))
-                      XCT(IL,L,N)=XCT(IL,L+1,N)/(1.+DT*RU(IL,L,N))
-                   ENDIF
-                ENDIF
- 397         CONTINUE
-           ENDIF
- 396     CONTINUE
-      ELSE
-         DO 398 L=ILEVM,MSG+2,-1
-         DO 398 IL=1,ILGG
-            IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1           .AND. ISKIP(IL).EQ.0                     ) THEN
-               XCT(IL,L,N)=SO4CROW(ISHALL(IL),L)
-            ENDIF
- 398     CONTINUE
-      ENDIF
-C
-C     * MASS SCALING FACTOR. ASSUME THAT ALL SULPHATE AEROSOL
-C     * IS IN THE FORM OF SO4.
-C     
-      SO4MASS=96.058/32.064
-      SSAMASS=22.990/58.443
-      SSCMASS=22.990/58.443
-C
-C
-      DO 400 L=ILEVM,MSG+2,-1
-      DO 400 IL=1,ILGG
-         IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1        .AND. QLCT(IL,L).GT.0. .AND. ISKIP(IL).EQ.0       ) THEN
-            ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                     *PD(IL,L+1)
-            ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                     *PD(IL,L  )
-C
-            IF ( IPAM.EQ.0 ) THEN
-              ZRHO0=100.*PF(IL,L)/(RGAS*TFE(IL,L))
-              CSO4=XCT(IL,L,ISO4)*SO4MASS*ZRHO0*1.E+09
-              CSS =XCT(IL,L,ISSA)*SSAMASS*ZRHO0*1.E+09
-     1            +XCT(IL,L,ISSC)*SSCMASS*ZRHO0*1.E+09
-              SURAER=CSO4+0.27*CSS
-              PCDNC=100.*CSO4**0.2
-              PCDNC=PCDNC*0.6
-              PCDNC=MAX(1.E+06*PCDNC,ZCDNMIN)
-            ELSE
-              PCDNC=1.E+08
-            ENDIF
-            SCDN(ISHALL(IL),L)=PCDNC
-            AUTCF=(ZCRAUT*6.E+28*YAPN*(PCDNC
-     1           *1.E-06)**(-3.3)*(1.E-03*RHOA(IL,L))**YAUTEX)
-     2           /RHOA(IL,L)
-C
-C           * ACCOUNT FOR CLOUD INHOMOGENEITY. THIS IS BASED
-C           * ON BEHENG'S FORMULATION OF THE AUTOCONVERSION RATE.
+  !
+  !     * other fields and parameters.
+  !
+  logical kctdet, keqprob, kchem, krit1, krit2
+  !
+  !     * local constants.
+  !
+  parameter (amu    = 4.5)    ! determines lateral mixing
+  parameter (aphi   = 4.e-04)    ! determines cloud-top mixing
+  parameter (aeps   = 0.      )
+  parameter (kctdet = .false. )    ! switch for cloud-top detrainmen
+  parameter (keqprob = .false. )    ! switch for version eqprob
+  parameter (ycom3l = 1.e+03)
+  parameter (yeps   = 1.e-20)
+  parameter (ysmall = 1.e-03)
+  parameter (yrhowat = 1.e+03)
+  parameter (ysmass = 32.06e-03)
+  parameter (yna    = 6.022045e+23)
+  parameter (beta   = .5)
+  parameter (zcraut = 1.          )
+  parameter (yautex = 4.7)
+  parameter (yapn   = 0.02)
+  parameter (asrso4 = 0.90)
+  parameter (asrco2 = 0.          )
+  parameter (asrphob = 0.          )
+  parameter (ycutl  = - 3.05e-02)  ! accuracy 3% for exponential
+  parameter (ycuth  =  2.96e-02)  ! accuracy 3% for exponential
+  parameter (zcdnmin = 1.e6)
+  !
+  real * 8 zinte, arg1, arg2, yefpa, apa, aexpf, app, ag, apdf0, &
+        atempo, aetmp, smallzinte
+  real * 8 yfpa, yfpb, yfpc
+  !
+  data yfpa / - 2.1066  /
+  data yfpb / 1.0443   /
+  data yfpc / - 0.87296 /
+  !
+  data zero   / 0.    /
+  data one    / 1.    /
+  data opem1  /1.e-1  /
+  data opem2  /1.e-2  /
+  data opem10 /1.e-10 /
+  data tfhun  /2400.  /
+  !
+  !     * internal functions.
+  !
+  zinte(arg1,arg2) = (1./arg2) * (arg1 - 5. * (1./arg2) * (arg1 - &
+                         4. * (1./arg2) * (arg1 - 3. * (1./arg2) * (arg1 - &
+                         2. * (1./arg2) * (arg1 + (1./arg2) * (1 - arg1))))))
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * initializations.
+  !
+  yefpa = exp(yfpa)
+  apa0 = yfpb * zinte(yefpa,yfpa) - yfpc/6.
+  tvfap1 = tvfa + 1.
+  do il = 1,ilgg
+    tauc(il) = adef
+  end do ! loop 10
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      afmax(il,l) = 0.
+      alpha(il,l) = 0.
+      alphm(il,l) = 0.
+      dadzf(il,l) = 0.
+      pe   (il,l) = 0.
+      pd   (il,l) = 0.
+      dg   (il,l) = 1.
+      wrk  (il,l) = 0.
+      cond (il,l) = 0.
+      auto (il,l) = 0.
+      qlct (il,l) = 0.
+      qlwc (il,l) = 0.
+    end do
+  end do ! loop 20
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      do l = msg + 1,ilev
+        do il = 1,ilgg
+          sc(il,l,n) = 0.
+          ru(il,l,n) = 0.
+        end do
+      end do
+    end do ! loop 30
+    if (isulf /= 0) then
+      do n = 1,ntraca
+        do l = msg + 1,ilev
+          do il = 1,ilgg
+            rua(il,l,n) = 0.
+          end do
+        end do
+      end do ! loop 40
+    end if
+  end if
+  !
+  !     * fractional entrainment rate e=amu*dbu/dz for lateral
+  !     * entrainment and pd for lateral detrainment. all cloud
+  !     * properties refer to the undiluted parcel ascending from
+  !     * cloud base.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lcl(il) + 1
+      tv = tfe(il,l) * (1. + tvfa * qf(il,l))
+      tpv = tc(il,l) * (1. - qc(il,l) + tvfap1 * qstc(il,l))
+      if (zf(il,l) <= zg(il,l - 1) ) then
+        dtedz = (tg(il,l - 1) - tg(il,l))/(zg(il,l - 1) - zg(il,l))
+        dredz = (qg(il,l - 1) - qg(il,l))/(zg(il,l - 1) - zg(il,l))
+        dpdz = (pg(il,l - 1) - pg(il,l))/(zg(il,l - 1) - zg(il,l))
+      else
+        dtedz = (tg(il,l - 2) - tg(il,l - 1))/(zg(il,l - 2) - zg(il,l - 1))
+        dredz = (qg(il,l - 2) - qg(il,l - 1))/(zg(il,l - 2) - zg(il,l - 1))
+        dpdz = (pg(il,l - 2) - pg(il,l - 1))/(zg(il,l - 2) - zg(il,l - 1))
+      end if
+      dhdz = 0.
+      drtdz = 0.
+      dqsdp = - qstc(il,l)/(pf(il,l) - exp(a - b/tc(il,l)))
+      dqsdt = b * qstc(il,l) * (qstc(il,l) + eps1)/(eps1 * tc(il,l) ** 2)
+      dtpdz = - (grav + rrl * dqsdp * dpdz - dhdz)/(cpres + rrl * dqsdt)
+      drpdz = dqsdp * dpdz + dqsdt * dtpdz
+      dbcdz = (tpv/tv) * ((tvfap1 * drpdz - drtdz) &
+                    /(1. - qc(il,l) + tvfap1 * qstc(il,l)) &
+                    + dtpdz/tc(il,l) - (tvfa * dredz/(1. + tvfa * qf(il,l)) &
+                    + dtedz/tfe(il,l))) * grav
+      !
+      !         *** put bounds on pe and pd.
+      !
+      pe(il,l) = min(max( amu * dbcdz,zero),opem2)
+      pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+      !
+      !         *** set lateral detrainment to zero.
+      !
+      !            pd(il,l)=0.
+    end if
+  end do ! loop 50
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      if (l < (lcl(il) + 1) .and. l >= ltm(il) &
+          .and. iskip(il) == 0) then
+        tv = tfe(il,l) * (1. + tvfa * qf(il,l))
+        tpv = tc(il,l) * (1. - qc(il,l) + tvfap1 * qstc(il,l))
+        dtedz = ( tg(il,l - 1) - tfe(il,l) )/( zg(il,l - 1) - zf(il,l) )
+        dredz = ( qg(il,l - 1) - qf(il,l) )/( zg(il,l - 1) - zf(il,l) )
+        dpdz = ( pg(il,l - 1) - pf(il,l) )/( zg(il,l - 1) - zf(il,l) )
+        dhdz = 0.
+        drtdz = 0.
+        dqsdp = - qstc(il,l)/(pf(il,l) - exp(a - b/tc(il,l)))
+        dqsdt = b * qstc(il,l) * (qstc(il,l) + eps1)/(eps1 * tc(il,l) ** 2)
+        dtpdz = - (grav + rrl * dqsdp * dpdz - dhdz)/(cpres + rrl * dqsdt)
+        drpdz = dqsdp * dpdz + dqsdt * dtpdz
+        dbcdz = (tpv/tv) * ((tvfap1 * drpdz - drtdz) &
+                    /(1. - qc(il,l) + tvfap1 * qstc(il,l)) &
+                    + dtpdz/tc(il,l) - (tvfa * dredz/(1. + tvfa * qf(il,l)) &
+                    + dtedz/tfe(il,l))) * grav
+        !
+        !         *** put bounds on pe and pd.
+        !
+        pe(il,l) = min(max( amu * dbcdz,zero),opem2)
+        pd(il,l) = min(max( - amu * dbcdz,zero),opem2)
+        !
+        !         *** set lateral detrainment to zero.
+        !
+        !            pd(il,l)=0.
+      end if
+    end do
+  end do ! loop 70
+  !
+  !     * probability density function and alpha for cloud
+  !     * inhomogeneities, expressed in terms of undilute parcel
+  !     * properties.
+  !
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0) then
+        !
+        !         *** mixing fraction at the edge of the cloud.
+        !
+        dhdf = hmnf(il,l) - hmnc(il,l)
+        dqdf = qf(il,l) - qc(il,l)
+        !
+        dqsdt = b * qstc(il,l) * (qstc(il,l) + eps1)/(eps1 * tc(il,l) ** 2)
+        dtdf = dhdf/(cpres + rrl * dqsdt)
+        afmax(il,l) = (qc(il,l) - qstc(il,l))/(dqsdt * dtdf - dqdf)
+        afmax(il,l) = max(min(afmax(il,l),one),zero)
+        !
+        !         *** cloud-top entainment parameter and horizontally averaged
+        !         *** buoyancy in the cloud for an exponentially decaying pdf.
+        !
+        afc = 0.
+        af2c = 0.
+        if ( .not.keqprob) then
+          if (aphi > 0. ) then
+            if (tstar(il,l) /= adef .and. tstar(il,l) > ysmall &
+                .and. afmax(il,l) > 0. ) then
+              ag = exp( - aphi * tstar(il,l))
+              app = ag/(1. - ag)
+              aexpf = exp( - app * afmax(il,l))
+              if (aexpf == 0. ) then
+                afc = 0.
+                af2c = 0.
+              else if (aexpf == 1. ) then
+                afc = .5 * afmax(il,l)
+                af2c = (afmax(il,l) ** 2)/3.
+              else
+                afc = 1./app - afmax(il,l) * aexpf/(1. - aexpf)
+                afc = max(min(afc,.5 * afmax(il,l)),zero)
+                af2c = 2./app ** 2 - (2. * afmax(il,l)/app &
+                               + afmax(il,l) ** 2) * aexpf/(1. - aexpf)
+                af2c = max(min(af2c,(afmax(il,l) ** 2)/3.),zero)
+              end if
+            else if (tstar(il,l) == adef) then
+              afc = .5 * afmax(il,l)
+              af2c = (afmax(il,l) ** 2)/3.
+            else
+              afc = 0.
+              af2c = 0.
+            end if
+          end if
+        else
+          afc = .5 * afmax(il,l)
+          af2c = (afmax(il,l) ** 2)/3.
+        end if
+        if (afc /= 1. ) then
+          wrk(il,l) = af2c
+          alpha(il,l) = afc/(1. - afc)
+        else
+          afc = 0.999999
+          wrk(il,l) = 0.999999 ** 2
+          alpha(il,l) = afc/(1. - afc)
+        end if
+      end if
+    end do
+  end do ! loop 80
+  !
+  !     * cloud core properties of total water and moist static energy.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0) then
+        atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+        if (atl * ath > 0. ) then
+          !
+          !            *** maximum value of pd. this is based on the assumption
+          !            *** that lateral detrainment cannot increase the values
+          !            *** of the properties in the cloud core to values above
+          !            *** those of the iniitiating parcel of air or decrease
+          !            *** the values below zero.
+          !
+          actmp = qct(il,l + 1) - qg(il,l)
+          if (alpha(il,l) /= 0. .and. pd(il,l) /= 0. &
+              .and. actmp < 0. ) then
+            arat = - actmp/(qg(il,l) * 0.99)
+            apdmax = (atl - 2. * log(arat)/dz(il,l) + pe(il,l)) &
+                           * ((alpha(il,l) + 1.)/alpha(il,l))
+            if (pd(il,l) > apdmax) then
+              pd(il,l) = apdmax
+              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                           * pd(il,l)
+            end if
+          end if
+          if (atl * ath > 0. ) then
+            dg(il,l) = exp( - .5 * dz(il,l) * (ath + atl))
+            qct(il,l) = qg  (il,l) + (qct(il,l + 1) -  qg(il,l)) &
+                              * dg(il,l)
+            hct(il,l) = hmng(il,l) + (hct(il,l + 1) - hmng(il,l)) &
+                              * dg(il,l)
+          else
+            qct(il,l) = qct(il,l + 1)
+            hct(il,l) = hct(il,l + 1)
+          end if
+        else
+          qct(il,l) = qct(il,l + 1)
+          hct(il,l) = hct(il,l + 1)
+        end if
+      end if
+    end do
+  end do ! loop 140
+  !
+  !     * obtain temperature of cloud core from moist static energy.
+  !
+  do il = 1,ilgg
+    ltm(il) = lcl(il) + 1
+  end do ! loop 160
+  call tincld3(tc,ilg,ilev,msg,1,ilgg,ltm,tdry,hct,qct,qstc,zf, &
+                   pf,rrl,grav,cpres,eps1,eps2,a,b,iskip)
+  !
+  !     * cloud core dry static energy.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0) then
+        dct(il,l) = hct(il,l) - rrl * qstc(il,l)
+      end if
+    end do
+  end do ! loop 180
+  !
+  !     * derived cloud properties.
+  !
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= (lcl(il) + 1) .and. iskip(il) == 0) then
+        !
+        !         *** mixing fraction at the edge of the cloud.
+        !
+        dhdf = hmnf(il,l) - hct(il,l)
+        dqdf = qf(il,l) - qct(il,l)
+        if (tc(il,l) > 0. ) then
+          dqsdt = b * qstc(il,l) * (qstc(il,l) + eps1)/(eps1 * tc(il,l) ** 2)
+        else
+          dqsdt = 0.
+        end if
+        dtdf = dhdf/(cpres + rrl * dqsdt)
+        afmax(il,l) = (qct(il,l) - qstc(il,l))/(dqsdt * dtdf - dqdf)
+        afmax(il,l) = max(min(afmax(il,l),one),zero)
+        !
+        !         *** put an upper bound on alpha if fc exceeds afmax.
+        !
+        alphar = alpha(il,l)/(1. + alpha(il,l))
+        afc = max(min(alphar,afmax(il,l)),zero)
+        af2c = max(min(wrk(il,l),afmax(il,l) ** 2),zero)
+        alpha(il,l) = afc/(1. - afc)
+        !
+        !         *** mean buoyancy in the cloud.
+        !
+        atc = tc(il,l) + dtdf * afc
+        atqc = tc(il,l) * qct (il,l) + (dtdf * qct (il,l) &
+                   + dqdf      * tc(il,l)) * afc + dtdf   * dqdf * af2c
+        atqsc = tc(il,l) * qstc(il,l) + (dtdf * qstc(il,l) &
+                    + dqsdt * dtdf * tc(il,l)) * afc + dtdf ** 2 * dqsdt * af2c
+        tpv = atc - atqc + tvfap1 * atqsc
+        tv = tfe(il,l) * (1. + tvfa * qf(il,l))
+        buoy(il,l) = grav * ( tpv - tv)/( tv * (1. + gamma) )
+        !
+        !         *** liquid water content (without precipitation).
+        !
+        qlct(il,l) = max(qct(il,l) - qstc(il,l),0. * qct(il,l))
+      end if
+    end do
+  end do ! loop 220
+  !
+  !     * mean and vertical gradient of cloud-top entrainment parameter.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0) then
+        alphm(il,l) = .5 * ( alpha(il,l) + alpha(il,l + 1) )
+      end if
+    end do
+  end do ! loop 280
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lcl(il) + 1
+      dadzf(il,l) = ( alpha(il,l - 1) - alpha(il,l) ) &
+                          /(zf(il,l - 1) -   zf(il,l) )
+    end if
+  end do ! loop 300
+  do l = ilev,msg + 3, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0) then
+        dadzf(il,l) = 2. * ( alphm(il,l - 1) - alphm(il,l) ) &
+                          /(zf(il,l - 1) - zf(il,l + 1) )
+      end if
+    end do
+  end do ! loop 320
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = msg + 2
+      dadzf(il,l) = ( alpha(il,l) - alpha(il,l + 1) ) &
+                          /(zf(il,l) -   zf(il,l + 1) )
+    end if
+  end do ! loop 330
+  !
+  !     * horizontally averaged vertical velocity.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. iskip(il) == 0) then
+        atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+        ath = ath + dadzf(il,l)/(1. + alpha(il,l))
+        atl = atl + dadzf(il,l + 1)/(1. + alpha(il,l + 1))
+        if (wc(il,l + 1) < 0. ) then
+          atmp = adef
+        else if (atl * ath <= 0. ) then
+          atmp = .5 * dz(il,l) * (buoy(il,l) + buoy(il,l + 1))
+          atmp = wc(il,l + 1) ** 2 + 2. * atmp/(1. + alphm(il,l))
+        else
+          dgt = dz(il,l) * (ath + atl)
+          plyh = buoy(il,l)/(ath * (1. + alpha(il,l)))
+          plyl = buoy(il,l + 1)/(atl * (1. + alpha(il,l + 1)))
+          dpldg = ( plyh - plyl)/dgt
+          atmp = plyh - dpldg + (dpldg + wc(il,l + 1) ** 2 - plyl)/exp(dgt)
+        end if
+        wc(il,l) = sign(sqrt(abs(atmp)),atmp)
+      end if
+    end do
+  end do ! loop 340
+  !
+  !     * skip pathological case.
+  !
+  do il = 1,ilgg
+    l = lcl(il)
+    wthres = dzo(il,l - 1)/max(dto,tfhun)
+    if (wc(il,l) <= wthres .and. iskip(il) == 0) iskip(il) = 2
+  end do ! loop 350
+  !
+  !     * assign top of cloud layer to level of neutral buoyancy (lnb).
+  !     * the lnb is defined as the first level at which the cloudy air
+  !     * is neutrally buoyant below that level at which the mean vertical
+  !     * velocity in the cloud drops to zero.
+  !
+  ldef = ilev
+  do il = 1,ilgg
+    lnb(il) = ldef
+    ltm(il) = ldef
+    fct(il) = 0.
+  end do ! loop 360
+  do l = ilevm - 1,msg + 2, - 1
+    do il = 1,ilgg
+      if (l < lcl(il) .and. ltm(il) == ldef &
+          .and. iskip(il) == 0) then
+        wthres = dzo(il,l - 1)/max(dto,tfhun)
+        if (wc(il,l) <= wthres .and. wc(il,l + 1) > wthres) then
+          ltm(il) = l + 1
+          fct(il) = (wthres - wc(il,l))/(wc(il,l + 1) - wc(il,l))
+        else if (wc(il,l + 1) <= wthres .and. (l + 1) < lcl(il)) then
+          ltm(il) = l + 2
+          fct(il) = 0.
+        end if
+      end if
+    end do
+  end do ! loop 370
+  do il = 1,ilgg
+    if (lnb(il) == ldef .and. iskip(il) == 0) then
+      if (ltm(il) /= ldef) then
+        lnb(il) = ltm(il)
+      else
+        iskip(il) = 4
+      end if
+    end if
+  end do ! loop 380
+  !
+  !     * calculate properties at top of the cloud.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lnb(il) - 1
+      buoy (il,l) = fct(il) * buoy (il,l + 1) + (1. - fct(il)) * buoy (il,l)
+      pf   (il,l) = fct(il) * pf   (il,l + 1) + (1. - fct(il)) * pf   (il,l)
+      zf   (il,l) = fct(il) * zf   (il,l + 1) + (1. - fct(il)) * zf   (il,l)
+      dz   (il,l) = zf(il,l) - zf(il,l + 1)
+      wc   (il,l) = fct(il) * wc   (il,l + 1) + (1. - fct(il)) * wc   (il,l)
+      wc   (il,l) = max(wc(il,l),0. * wc(il,l))
+      qstc (il,l) = fct(il) * qstc (il,l + 1) + (1. - fct(il)) * qstc (il,l)
+      qlct (il,l) = fct(il) * qlct (il,l + 1) + (1. - fct(il)) * qlct (il,l)
+      qf   (il,l) = fct(il) * qf   (il,l + 1) + (1. - fct(il)) * qf   (il,l)
+      hmnf (il,l) = fct(il) * hmnf (il,l + 1) + (1. - fct(il)) * hmnf (il,l)
+      tc   (il,l) = fct(il) * tc   (il,l + 1) + (1. - fct(il)) * tc   (il,l)
+      tfe  (il,l) = fct(il) * tfe  (il,l + 1) + (1. - fct(il)) * tfe  (il,l)
+      rhoa (il,l) = fct(il) * rhoa (il,l + 1) + (1. - fct(il)) * rhoa (il,l)
+      alpha(il,l) = fct(il) * alpha(il,l + 1) + (1. - fct(il)) * alpha(il,l)
+      pe   (il,l) = fct(il) * pe   (il,l + 1) + (1. - fct(il)) * pe   (il,l)
+      pd   (il,l) = fct(il) * pd   (il,l + 1) + (1. - fct(il)) * pd   (il,l)
+      atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+      ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+      if (atl * ath > 0. ) then
+        dg(il,l) = exp( - .5 * dz(il,l) * (ath + atl))
+      else
+        dg(il,l) = 1.
+      end if
+    end if
+  end do ! loop 385
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      do il = 1,ilgg
+        if (iskip(il) == 0) then
+          l = lnb(il) - 1
+          xf (il,l,n) =    fct(il) * xf (il,l + 1,n) &
+                             + (1. - fct(il)) * xf (il,l,n)
+        end if
+      end do
+    end do ! loop 390
+  end if
+  !
+  !     * condensation rate.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+          .and. iskip(il) == 0) then
+        atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+        if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+          apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+          cond(il,l) = - apa * ((qstc(il,l) - dg(il,l) * qstc(il,l + 1)) &
+                            /(1. - dg(il,l)) - qg(il,l))
+        else
+          dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+          cond(il,l) = - (qstc(il,l) - qstc(il,l + 1))/dt
+        end if
+      end if
+    end do
+  end do ! loop 395
+  !
+  !     * preliminary concentrations for calculation of
+  !     * droplet number concentration in autoconversion.
+  !
+  if (isulf == 1) then
+    do n = 1,ntrac
+      if ( ((n == iso4) .or. (n == issa) .or. (n == issc)) &
+          .and. itrphs(n) > 0) then
+        do l = ilevm,msg + 2, - 1
+          do il = 1,ilgg
+            if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+                .and. iskip(il) == 0) then
+              atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                         * pd(il,l + 1)
+              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                         * pd(il,l)
+              if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+                apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+                apb = 1. - dg(il,l)
+                xct(il,l,n) = apa * (xg(il,l,n) + (xct(il,l + 1,n) &
+                                    - xg(il,l,n)) * dg(il,l)) &
+                                    /(apa + apb * ru(il,l,n))
+                xct(il,l,n) = max(xct(il,l,n),zero)
+              else
+                dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+                xct(il,l,n) = xct(il,l + 1,n)/(1. + dt * ru(il,l,n))
+              end if
+            end if
+          end do
+        end do ! loop 397
+      end if
+    end do ! loop 396
+  else
+    do l = ilevm,msg + 2, - 1
+      do il = 1,ilgg
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0) then
+          xct(il,l,n) = so4crow(ishall(il),l)
+        end if
+      end do
+    end do ! loop 398
+  end if
+  !
+  !     * mass scaling factor. assume that all sulphate aerosol
+  !     * is in the form of so4.
+  !
+  so4mass = 96.058/32.064
+  ssamass = 22.990/58.443
+  sscmass = 22.990/58.443
+  !
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+          .and. qlct(il,l) > 0. .and. iskip(il) == 0) then
+        atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                  * pd(il,l + 1)
+        ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                  * pd(il,l)
+        !
+        if (ipam == 0) then
+          zrho0 = 100. * pf(il,l)/(rgas * tfe(il,l))
+          cso4 = xct(il,l,iso4) * so4mass * zrho0 * 1.e+09
+          css = xct(il,l,issa) * ssamass * zrho0 * 1.e+09 &
+                    + xct(il,l,issc) * sscmass * zrho0 * 1.e+09
+          suraer = cso4 + 0.27 * css
+          pcdnc = 100. * cso4 ** 0.2
+          pcdnc = pcdnc * 0.6
+          pcdnc = max(1.e+06 * pcdnc,zcdnmin)
+        else
+          pcdnc = 1.e+08
+        end if
+        scdn(ishall(il),l) = pcdnc
+        autcf = (zcraut * 6.e+28 * yapn * (pcdnc &
+                    * 1.e-06) ** ( - 3.3) * (1.e-03 * rhoa(il,l)) ** yautex) &
+                    /rhoa(il,l)
+        !
+        !           * account for cloud inhomogeneity. this is based
+        !           * ON BEHENG'S FORMULATION OF THE AUTOCONVERSION RATE.
 
-            IF ( .NOT.KEQPROB ) THEN
-               APA=1.
-               IF ( APHI.GT.0. ) THEN
-                  IF ( TSTAR(IL,L).NE.ADEF .AND. TSTAR(IL,L).GT.YSMALL
-     1                 .AND. AFMAX(IL,L).GT.0. ) THEN
-                     AG=EXP(-APHI*TSTAR(IL,L))
-                     IF ( AG.GT. 23.1/(23.1+AFMAX(IL,L)) ) THEN
-                        AEXPF=1.E-10
-                     ELSE
-                        APP=AG/(1.-AG)
-                        AEXPF=EXP(-APP*AFMAX(IL,L))
-                     ENDIF
-                     IF ( ABS(AEXPF).LE.1.E-10 ) THEN
-                        APA=1.
-                     ELSE IF ( AEXPF.EQ.1. ) THEN
-                        APA=APA0
-                     ELSE
-                        APDF0=APP/(1.-AEXPF)
-                        ATEMPO=YFPA+APP*AFMAX(IL,L)
-                        AETMP =YEFPA/AEXPF
-                        IF ( ATEMPO.LT.YCUTH .AND. ATEMPO.GT.YCUTL 
-     1                                                          ) THEN
-                           APA=YFPB/6.
-                        ELSE
-                           APA=YFPB*ZINTE(AETMP,ATEMPO)
-                        END IF
-                        ATEMPO=APP*AFMAX(IL,L)
-                        AETMP =1./AEXPF
-                        IF ( ATEMPO.LT.YCUTH .AND. ATEMPO.GT.YCUTL 
-     1                                                          ) THEN
-                           APA=APA-YFPC/6.
-                        ELSE
-                           APA=APA-YFPC*ZINTE(AETMP,ATEMPO)
-                        END IF
-                        APA=APA*AEXPF*AFMAX(IL,L)*APDF0
-                     END IF
-                  ELSE IF ( TSTAR(IL,L).EQ.ADEF ) THEN
-                     APA=APA0
-                  ELSE
-                     APA=1.
-                  END IF
-               END IF 
-            ELSE
-               APA=APA0
-            END IF
-               if(apa.lt.0.) then
-                 print *, '0apa = ',apa
-                 call abort
-               endif
-            AUTCF=AUTCF*APA
-C
-            IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-               APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
-               APB=(1.-DG(IL,L))/APA
-               APC=-(1.-DG(IL,L))*COND(IL,L)/APA-DG(IL,L)*QLCT(IL,L+1)
-               QLCT(IL,L)=(1.-DG(IL,L))*COND(IL,L)/APA
-     1                   +DG(IL,L)*QLCT(IL,L+1)
-               QLCT(IL,L)=MIN(QLCT(IL,L)
-     1                       ,(MAX(-APC/(APB*AUTCF),ZERO))**(1/YAUTEX))
-C
-C            *** FIRST ITERATION.
-C
-               AUTO(IL,L)=SIGN(AUTCF*ABS(QLCT(IL,L))**YAUTEX,QLCT(IL,L))
-               AFUN=QLCT(IL,L)+APC+APB*AUTO(IL,L)
-               IF ( QLCT(IL,L).GT.(1./(APB*AUTCF))**(1./(YAUTEX-1.)) 
-     1                                                            ) THEN 
-                  ADFUN=AUTCF/(YAUTEX*AUTO(IL,L)/QLCT(IL,L))+APB*AUTCF
-                  QLCT(IL,L)=(AUTO(IL,L)/AUTCF-AFUN/ADFUN)**(1./YAUTEX)
-               ELSE IF ( QLCT(IL,L).NE.0. ) THEN
-                  ADFUN=1.+YAUTEX*APB*AUTO(IL,L)/QLCT(IL,L)
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN/ADFUN
-               ELSE
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN
-               END IF
-               QLCT(IL,L)=MIN(QLCT(IL,L)
-     1                       ,(MAX(-APC/(APB*AUTCF),ZERO))**(1/YAUTEX))
-C
-C            *** SECOND ITERATION.
-C
-               AUTO(IL,L)=SIGN(AUTCF*ABS(QLCT(IL,L))**YAUTEX,QLCT(IL,L))
-               AFUN=QLCT(IL,L)+APC+APB*AUTO(IL,L)
-               IF ( QLCT(IL,L).GT.(1./(APB*AUTCF))**(1./(YAUTEX-1.)) 
-     1                                                            ) THEN 
-                  ADFUN=AUTCF/(YAUTEX*AUTO(IL,L)/QLCT(IL,L))+APB*AUTCF
-                  QLCT(IL,L)=(AUTO(IL,L)/AUTCF-AFUN/ADFUN)**(1./YAUTEX)
-               ELSE IF ( QLCT(IL,L).NE.0. ) THEN
-                  ADFUN=1.+YAUTEX*APB*AUTO(IL,L)/QLCT(IL,L)
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN/ADFUN
-               ELSE
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN
-               END IF
-               QLCT(IL,L)=MIN(QLCT(IL,L)
-     1                       ,(MAX(-APC/(APB*AUTCF),ZERO))**(1/YAUTEX))
-C
-C            *** THIRD ITERATION.
-C
-               AUTO(IL,L)=SIGN(AUTCF*ABS(QLCT(IL,L))**YAUTEX,QLCT(IL,L))
-               AFUN=QLCT(IL,L)+APC+APB*AUTO(IL,L)
-               IF ( QLCT(IL,L).GT.(1./(APB*AUTCF))**(1./(YAUTEX-1.)) 
-     1                                                            ) THEN 
-                  ADFUN=AUTCF/(YAUTEX*AUTO(IL,L)/QLCT(IL,L))+APB*AUTCF
-                  QLCT(IL,L)=(AUTO(IL,L)/AUTCF-AFUN/ADFUN)**(1./YAUTEX)
-               ELSE IF ( QLCT(IL,L).NE.0. ) THEN
-                  ADFUN=1.+YAUTEX*APB*AUTO(IL,L)/QLCT(IL,L)
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN/ADFUN
-               ELSE
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN
-               END IF
-               QLCT(IL,L)=MIN(QLCT(IL,L)
-     1                       ,(MAX(-APC/(APB*AUTCF),ZERO))**(1/YAUTEX))
-            ELSE
-               DT=2.*DZ(IL,L)/(WC(IL,L)+WC(IL,L+1))
-               QLCT(IL,L)=QLCT(IL,L+1)+DT*COND(IL,L)
-               QLCT(IL,L)=MIN(QLCT(IL,L),(MAX((QLCT(IL,L+1)
-     1                   +DT*COND(IL,L))/(DT*AUTCF),ZERO))**(1/YAUTEX))
-C
-C            *** FIRST ITERATION.
-C
-               AUTO(IL,L)=SIGN(AUTCF*ABS(QLCT(IL,L))**YAUTEX,QLCT(IL,L))
-               AFUN=QLCT(IL,L)-QLCT(IL,L+1)+DT*(AUTO(IL,L)-COND(IL,L))
-               IF ( QLCT(IL,L).GT.(1./(DT*AUTCF))**(1./(YAUTEX-1.))
-     1                                                            ) THEN 
-                  ADFUN=AUTCF/(YAUTEX*AUTO(IL,L)/QLCT(IL,L))+DT*AUTCF
-                  QLCT(IL,L)=(AUTO(IL,L)/AUTCF-AFUN/ADFUN)**(1./YAUTEX)
-               ELSE IF ( QLCT(IL,L).NE.0. ) THEN
-                  ADFUN=1.+YAUTEX*DT*AUTO(IL,L)/QLCT(IL,L)
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN/ADFUN
-               ELSE
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN
-               END IF
-               QLCT(IL,L)=MIN(QLCT(IL,L),(MAX((QLCT(IL,L+1)
-     1                   +DT*COND(IL,L))/(DT*AUTCF),ZERO))**(1/YAUTEX))
-C
-C            *** SECOND ITERATION.
-C
-               AUTO(IL,L)=SIGN(AUTCF*ABS(QLCT(IL,L))**YAUTEX,QLCT(IL,L))
-               AFUN=QLCT(IL,L)-QLCT(IL,L+1)+DT*(AUTO(IL,L)-COND(IL,L))
-               IF ( QLCT(IL,L).GT.(1./(DT*AUTCF))**(1./(YAUTEX-1.))
-     1                                                            ) THEN 
-                  ADFUN=AUTCF/(YAUTEX*AUTO(IL,L)/QLCT(IL,L))+DT*AUTCF
-                  QLCT(IL,L)=(AUTO(IL,L)/AUTCF-AFUN/ADFUN)**(1./YAUTEX)
-               ELSE IF ( QLCT(IL,L).NE.0. ) THEN
-                  ADFUN=1.+YAUTEX*DT*AUTO(IL,L)/QLCT(IL,L)
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN/ADFUN
-               ELSE
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN
-               END IF
-               QLCT(IL,L)=MIN(QLCT(IL,L),(MAX((QLCT(IL,L+1)
-     1                   +DT*COND(IL,L))/(DT*AUTCF),ZERO))**(1/YAUTEX))
-C
-C            *** THIRD ITERATION.
-C
-               AUTO(IL,L)=SIGN(AUTCF*ABS(QLCT(IL,L))**YAUTEX,QLCT(IL,L))
-               AFUN=QLCT(IL,L)-QLCT(IL,L+1)+DT*(AUTO(IL,L)-COND(IL,L))
-               IF ( QLCT(IL,L).GT.(1./(DT*AUTCF))**(1./(YAUTEX-1.))
-     1                                                            ) THEN 
-                  ADFUN=AUTCF/(YAUTEX*AUTO(IL,L)/QLCT(IL,L))+DT*AUTCF
-                  QLCT(IL,L)=(AUTO(IL,L)/AUTCF-AFUN/ADFUN)**(1./YAUTEX)
-               ELSE IF ( QLCT(IL,L).NE.0. ) THEN
-                  ADFUN=1.+YAUTEX*DT*AUTO(IL,L)/QLCT(IL,L)
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN/ADFUN
-               ELSE
-                  QLCT(IL,L)=QLCT(IL,L)-AFUN
-               END IF
-               QLCT(IL,L)=MIN(QLCT(IL,L),(MAX((QLCT(IL,L+1)
-     1                   +DT*COND(IL,L))/(DT*AUTCF),ZERO))**(1/YAUTEX))
-            END IF
-            QLCT(IL,L)=MAX(QLCT(IL,L),ZERO)
-            AUTO(IL,L)=MAX(AUTO(IL,L),ZERO)
-         ENDIF
- 400  CONTINUE
-C
-C     * ALLOW ONLY NON-ZERO LIQUID WATER BELOW TOP OF THE CLOUD.
-C
-      DO 405 L=ILEVM,MSG+2,-1
-      DO 405 IL=1,ILGG 
-         IF (      L.LT.LCL(IL) .AND. L.GE.LNB(IL) .AND. ISKIP(IL).EQ.0 
-     1       .AND. QLCT(IL,L).EQ.0.  ) THEN
-            LNB(IL)=L+1
-            FCT(IL)=0.
-         ENDIF
- 405  CONTINUE
-C
-C     * TOTAL CLOUD WATER CONTENT AFTER PRECIPITATION HAS BEEN 
-C     * ACCOUNTED FOR. 
-C
-      DO 410 L=ILEVM,MSG+2,-1
-      DO 410 IL=1,ILGG
-         IF (      L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1       .AND. ISKIP(IL).EQ.0                               ) THEN
-            QCT(IL,L)=QSTC(IL,L)+QLCT(IL,L)
-         END IF 
- 410  CONTINUE
-C
-C     * HORIZONALLY AVERAGED CLOUD PROPERTIES.
-C
-      DO L=ILEV,MSG+2,-1
-      DO IL=1,ILGG
-         IF (       L.LE.(LCL(IL)+1) .AND. L.GE.(LNB(IL)-1) 
-     1        .AND. ISKIP(IL).EQ.0                              ) THEN
-            DHDF=HMNF(IL,L)-HCT(IL,L)
-            DQDF=QF(IL,L)-QCT(IL,L)
-            IF ( TC(IL,L).GT.0. ) THEN
-               DQSDT=B*QSTC(IL,L)*(QSTC(IL,L)+EPS1)/(EPS1*TC(IL,L)**2)
-            ELSE
-               DQSDT=0.
-            END IF
-            DTDF=DHDF/(CPRES+RRL*DQSDT)
-            AFC=ALPHA(IL,L)/(1.+ALPHA(IL,L))
-            QLWC(IL,L)=MAX(QCT(IL,L)-QSTC(IL,L)+(DQDF-DQSDT*DTDF)*AFC
-     1                   ,0.*QCT(IL,L))
-         ENDIF
-      ENDDO
-      ENDDO
-C
-      DO 415 L=ILEV,MSG+2,-1
-      DO 415 IL=1,ILGG
-         IF (       L.LE.(LCL(IL)+1) .AND. L.GE.(LNB(IL)-1) 
-     1        .AND. ISKIP(IL).EQ.0                              ) THEN
-            QC  (IL,L)=( QCT(IL,L)+ALPHA(IL,L)*QF(IL,L) )
-     1                /( 1.+ALPHA(IL,L) )
-            HMNC(IL,L)=( HCT(IL,L)+ALPHA(IL,L)*HMNF(IL,L) )
-     1                /( 1.+ALPHA(IL,L) )
-         ENDIF
- 415  CONTINUE
-C
-C     * IN-CLOUD MIXING RATIOS OF CHEMICAL TRACERS.
-C
-      KCHEM=.FALSE.
-      IF ( ITRAC.NE.0 ) THEN
-         KCHEM=.TRUE.
-C
-C      *** NON-REACTIVE TRACERS.
-C
-         DO 420 N=1,NTRAC 
-            IF ( IPAM.EQ.0 ) THEN
-              KRIT1=ITRPHS(N).GT.0 
-     1          .AND. ( (N.NE.ISO2 .AND. N.NE.ISO4 .AND. N.NE.IHPO) 
-     2                  .OR. .NOT.KCHEM )
-            ELSE
-              KRIT1=ITRPHS(N).GT.0
-            ENDIF
-            IF ( KRIT1 ) THEN
-               DO 430 L=ILEVM,MSG+2,-1
-               DO 430 IL=1,ILGG
-                  IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1                 .AND. ISKIP(IL).EQ.0                     ) THEN
-                     ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                              *PD(IL,L+1)
-                     ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                              *PD(IL,L  )
-C
-C                    *** PRELIMINARY SCAVENGING RATES IN 1/S.
-C
-                     ALWCVMR=(     BETA *QLCT(IL,L+1)*RHOA(IL,L+1)
-     1                        +(1.-BETA)*QLCT(IL,L  )*RHOA(IL,L  ))
-     2                          /YRHOWAT
-                     IF (       L.LT.LCL(IL) .AND. WC(IL,L).GT.0.
-     1                 .AND. ALWCVMR.GT.YEPS  ) THEN
-                        APA=BETA*QLCT(IL,L+1)+(1.-BETA)*QLCT(IL,L)
-                        APB=BETA*AUTO(IL,L+1)+(1.-BETA)*AUTO(IL,L)
-C
-                        IF ( IPAM.EQ.0 ) THEN
-                          KRIT2=ITRCCH(N).EQ.-1
-                        ELSE
-                          KRIT2=ITRCCH(N).EQ.-1 .OR. N.EQ.IHPO
-                        ENDIF
-                        IF(KRIT2) THEN
-                         RUFAC=ASRPHOB
-                        ELSE IF ( ITRCCH(N).EQ.1 ) THEN
-                         RUFAC=ASRSO4
-                        ELSE
-                         RUFAC=0.
-                        ENDIF
-                        RU (IL,L,N) = RUFAC*APB/APA
-                     ENDIF
-                     IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-                        APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
-                        APB=1.-DG(IL,L)
-                        XCT(IL,L,N)=APA*(XG(IL,L,N)+(XCT(IL,L+1,N)
-     1                             -XG(IL,L,N))*DG(IL,L))
-     2                             /(APA+APB*RU(IL,L,N))
-                        XCT(IL,L,N)=MAX(XCT(IL,L,N),ZERO)
-                     ELSE
-                        DT=2.*DZ(IL,L)/(WC(IL,L+1)+WC(IL,L))
-                        XCT(IL,L,N)=XCT(IL,L+1,N)/(1.+DT*RU(IL,L,N))
-                     ENDIF
-                     RU (IL,L,N) = RU(IL,L,N)*XCT(IL,L,N)
-                  ENDIF
- 430           CONTINUE
-            ENDIF
- 420     CONTINUE
-         IF ( IPAM.EQ.0 ) THEN
-C
-C        * S(IV) OXIDATION. CHEMICAL SOURCES/SINKS ARE CONSIDERED 
-C        * FOR SULPHUR DIOXIDE, HYDROGEN PEROXIDE, OZONE. THEY
-C        * ARE ONLY APPLIED IF ALL OF THESE THREE TRACERS PLUS
-C        * SULPHATE ARE AVAILABLE. THE CORRESPONDING SULPHATE 
-C        * PRODUCTION RATE IS GIVEN BY AF1*[O3]*[SO2]+AF2*[H2O2]*[SO2]
-C        * (IN KG-SULPHUR/KG-AIR/SEC), WHERE THE CONCENTRATIONS
-C        * REFER TO THE TOTAL (GAS PHASE + DISSOLVED) SPECIES (IN
-C        * KG-SULPHUR/KG-AIR).
-C
-         IF ( KCHEM ) THEN
-C
-C         *** HENRY'S LAW CONSTANTS AT AMBIENT TEMPERATURES.
-C
-            CALL OEQUIP2(ILG,ILEV,NEQP,MSG+2,1,ILGG,ACHPA,TFE)
-C
-C         *** MIXING RATIOS OF CHEMICAL SPECIES AT NEXT LEVEL ABOVE.
-C
-            DO 450 L=ILEVM,MSG+2,-1
-              DO 440 IL=1,ILGG
-C
-C              * INITIALIZE WORK FIELDS.
-C
-               AMHVAL(IL)=0.
-C
-               IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1              .AND. ISKIP(IL).EQ.0                        ) THEN
-                  ATL=PE(IL,L+1)-(ALPHA(IL,L+1)/(1.+ALPHA(IL,L+1)))
-     1                           *PD(IL,L+1)
-                  ATH=PE(IL,L  )-(ALPHA(IL,L  )/(1.+ALPHA(IL,L  )))
-     1                           *PD(IL,L  )
-                  AF1=0.
-                  AF2=0.
-                  DGN=DG(IL,L)
-                  SO2T=MAX(XG(IL,L,ISO2)
-     1                +(XCT(IL,L+1,ISO2)-XG(IL,L,ISO2))*DGN,ZERO)
-                  HPOT=MAX(XG(IL,L,IHPO)
-     1                +(XCT(IL,L+1,IHPO)-XG(IL,L,IHPO))*DGN,ZERO)
-                  SO4T=MAX(XG(IL,L,ISO4)
-     1                +(XCT(IL,L+1,ISO4)-XG(IL,L,ISO4))*DGN,ZERO)
-C
-C               *** VOLUME FRACTION OF CLOUD LIQUID WATER (IN M^3/M^3).
-C
-                  ALWCVMR=(     BETA *QLCT(IL,L+1)*RHOA(IL,L+1)
-     1                     +(1.-BETA)*QLCT(IL,L  )*RHOA(IL,L  ))
-     2                        /YRHOWAT
-                  IF (       L.LT.LCL(IL) .AND. WC(IL,L).GT.0.
-     1                 .AND. ALWCVMR.GT.YEPS ) THEN
-C
-C                  *** REACTION RATES AF1 AND AF2 (IN LITRE/MOL/SEC).
-C                  *** THE PH AND CONCENTRATIONS RELEVANT TO AF1 AND AF2
-C                  *** ARE OBTAINED FROM LINEAR INERPOLATION OF THE 
-C                  *** RESULTS AT THE LEVEL BELOW AND AT THE ACTUAL
-C                  *** LEVEL UNDER THE ASSUMPTION THAT IN-CLOUD OXIDATIO
-C                  *** CAN BE OMITTED IN THE CALCULATION OF THE VALUES A
-C                  *** THE ACTUAL LEVEL. 
-C    
-C                    Total (gas + aq. phase) concentrations. 
-C                    Conversion kg-S/kg -> mol/l.
-C
-                     AMR2M =(BETA*RHOA(IL,L+1)+(1.-BETA)*RHOA(IL,L))
-     1                     /(YSMASS*YCOM3L)
-                     AGTSO2=AMR2M*(    BETA*XCT(IL,L+1,ISO2)
-     1                           +(1.-BETA)*SO2T )
-                     AGTSO4 =AMR2M*(  BETA*XCT (IL,L+1,ISO4 )
-     1                           +(1.-BETA)*SO4T  )
-                     AHNO3=MAX(ZERO,XGA(IL,L,IHNO3)
-     1                   +(XCTA(IL,L+1,IHNO3)-XGA(IL,L,IHNO3))*DGN)
-                     AGTHNO3=AMR2M*(  BETA*XCTA(IL,L+1,IHNO3)
-     1                           +(1.-BETA)*AHNO3 )
-                     ANH3 =MAX(ZERO,XGA(IL,L,INH3 )
-     1                   +(XCTA(IL,L+1,INH3 )-XGA(IL,L,INH3 ))*DGN)
-                     AGTNH3 =AMR2M*(  BETA*XCTA(IL,L+1,INH3 )
-     1                           +(1.-BETA)*ANH3  )
-                     ACO2 =MAX(ZERO,XGA(IL,L,ICO2 )
-     1                   +(XCTA(IL,L+1,ICO2 )-XGA(IL,L,ICO2 ))*DGN)
-                     AGTCO2 =AMR2M*(  BETA*XCTA(IL,L+1,ICO2 )
-     1                           +(1.-BETA)*ACO2  )
-C
-C                    Sodium molarity (mol/l-water).
-C
-                     AMNA=0./ALWCVMR     
-C
-C                    Chlorine molarity (mol/l-water).
-C
-                     AMCL  =MAX(AMNA-2.E-06,ZERO) 
-                     AGTHCL=AMCL*ALWCVMR 
-C
-C                  *** INITIAL GUESS FOR PH.
-C
-C                    Initial molarities in cloud water.
-C
-                     AMSO3=0.                  ! SO3(2-)
-                     AMNH4=AGTNH3 /ALWCVMR      ! NH4(+)
-                     AMNO3=AGTHNO3/ALWCVMR      ! NO3(-)
-                     AMSO4=AGTSO4 /ALWCVMR      ! SO4(2-)
-C
-C                    Initial guess H+ molarity from initial ion 
-C                    molarities.
-C
-                     ADELTA=AMNO3+2.*(AMSO4+AMSO3)+AMCL-AMNH4-AMNA
-                     AFOH=1.E-14
-                     AMH=0.5*( ADELTA+SQRT(ADELTA**2+4.*(AFOH
-     1                  +ACHPA(IL,L,2)*AGTSO2+ACHPA(IL,L,5)*AGTCO2)) )
-                     AMH=MAX(MIN(AMH,OPEM1),OPEM10)  
-C
-C                    Equilibrium parameters for soluble species.
-C
-                     ATVAL=ACHPA(IL,L,1)+ACHPA(IL,L,2)/AMH
-     1                    +ACHPA(IL,L,3)/AMH**2
-                     AFRAS=1./( 1.+ALWCVMR*ATVAL )
-                     AFNH4=1./( 1.+AGTNH3/(1./ACHPA(IL,L,9)
-     1                    +ALWCVMR*AMH) )
-                     AFNO3=AGTHNO3/( 1./ACHPA(IL,L,8)+ALWCVMR/AMH )
-C
-C                    First iteration H+ molarity calculation.
-C
-                     AFCL =AGTHCL/( 1./ACHPA(IL,L,10)+ALWCVMR/AMH )
-                     AFHSO=AGTSO2*AFRAS*ACHPA(IL,L,2)
-                     AFCO3=AGTCO2*ACHPA(IL,L,5) 
-                     AMSO3=( AGTSO2*AFRAS*ACHPA(IL,L,3) )/AMH**2
-                     ADELTA=AFNH4*( 2.*(AMSO4+AMSO3)-AMNA )
-                     AMH=0.5*( ADELTA+SQRT(ADELTA**2+4.*AFNH4*(AFOH
-     1                                    +AFCO3+AFHSO+AFNO3+AFCL)) )
-                     AMH=MAX(MIN(AMH,OPEM1),OPEM10)
-                     ATVAL=ACHPA(IL,L,1)+ACHPA(IL,L,2)/AMH
-     1                    +ACHPA(IL,L,3)/AMH**2
-                     AFRAS=1./( 1.+ALWCVMR*ATVAL )
-                     AFNH4=1./( 1.+AGTNH3/(1./ACHPA(IL,L,9)
-     1                    +ALWCVMR*AMH) )
-                     AFNO3=AGTHNO3/( 1./ACHPA(IL,L,8)+ALWCVMR/AMH )
-C
-C                    Second iteration H+ molarity calculation.
-C
-                     AFCL =AGTHCL/( 1./ACHPA(IL,L,10)+ALWCVMR/AMH )
-                     AFHSO=AGTSO2*AFRAS*ACHPA(IL,L,2)
-                     AFCO3=AGTCO2*ACHPA(IL,L,5) 
-                     AMSO3=( AGTSO2*AFRAS*ACHPA(IL,L,3) )/AMH**2
-                     ADELTA=AFNH4*( 2.*(AMSO4+AMSO3)-AMNA )
-                     AMH=0.5*( ADELTA+SQRT(ADELTA**2+4.*AFNH4*(AFOH
-     1                                    +AFCO3+AFHSO+AFNO3+AFCL)) )
-                     AMH=MAX(MIN(AMH,OPEM1),OPEM10)
-                     ATVAL=ACHPA(IL,L,1)+ACHPA(IL,L,2)/AMH
-     1                    +ACHPA(IL,L,3)/AMH**2
-                     AFRAS=1./( 1.+ALWCVMR*ATVAL )
-C
-                     AMHVAL(IL)=AMH
-C
-C                    Ozone oxidation parameter (in litre-air/mol/sec).
-C
-                     ATVO3=1./( 1.+ALWCVMR*ACHPA(IL,L,7) )
-                     AF1=( ACHPA(IL,L,11)+ACHPA(IL,L,12)/AMH )*AFRAS
-     1                   *ATVAL*ATVO3*ACHPA(IL,L,7)*ALWCVMR
-C
-C                    Hydrogen peroxide oxidation parameter 
-C                    (in litre-air/mol/sec).
-C
-                     AFRAH=1./( 1.+ALWCVMR*ACHPA(IL,L,6) )
-                     AF2=( ACHPA(IL,L,13)/(0.1+AMH) )*AFRAS
-     1                    *ACHPA(IL,L,1)*AFRAH*ACHPA(IL,L,6)*ALWCVMR
-C
-C                  *** CONVERSION FROM LITRE/MOL/SEC TO 
-C                  *** KG-AIR/KG-SULPHUR/SEC.
-C
-                     AF1=AF1*AMR2M
-                     AF2=AF2*AMR2M
-C
-C                  *** SCAVENGING RATIOS.
-C
-                     ASRSO2=MAX( 1.-AFRAS, ZERO )
-                     ASRHPO=MAX( 1.-AFRAH, ZERO )
-                     ASRO3 =MAX( 1.-ATVO3, ZERO )
-                     ASRNH3=MAX( ALWCVMR*AMH*(1./AFNH4 - 1.)  
-     1                     /MAX(AGTNH3,YEPS), ZERO )                      
-                     ASRHNO=MAX( ALWCVMR*AFNO3 
-     1                   /( MAX(AGTHNO3,YEPS)*AMH ), ZERO )               
-C
-C                  *** PRELIMINARY SCAVENGING RATES IN 1/S.
-C
-                     APA=BETA*QLCT(IL,L+1)+(1.-BETA)*QLCT(IL,L)
-                     APB=BETA*AUTO(IL,L+1)+(1.-BETA)*AUTO(IL,L)
-C
-                     RU (IL,L,ISO4) = ASRSO4*APB/APA
-                     RU (IL,L,ISO2) = ASRSO2*APB/APA
-                     RU (IL,L,IHPO) = ASRHPO*APB/APA
-                     RUA(IL,L,INH3) = ASRNH3*APB/APA
-                     RUA(IL,L,IHNO3)= ASRHNO*APB/APA
-                     RUA(IL,L,ICO2) = ASRCO2*APB/APA
-                     RUA(IL,L,IO3)  = ASRO3 *APB/APA
-                  ENDIF
-                  APA=.5*(WC(IL,L+1)*ATL+WC(IL,L)*ATH)
-                  APB=1.-DG(IL,L)
-                  DT=2.*DZ(IL,L)/(WC(IL,L+1)+WC(IL,L))
-                  IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-                     XCTA(IL,L,INH3 )=APA*MAX(ZERO,XGA(IL,L,INH3 )
-     1                   +(XCTA(IL,L+1,INH3 )-XGA(IL,L,INH3 ))*DGN)
-     2                   /(APA+APB*RUA(IL,L,INH3 ))
-                     XCTA(IL,L,IHNO3)=APA*MAX(ZERO,XGA(IL,L,IHNO3)
-     1                   +(XCTA(IL,L+1,IHNO3)-XGA(IL,L,IHNO3))*DGN)
-     2                   /(APA+APB*RUA(IL,L,IHNO3))
-                     XCTA(IL,L,ICO2 )=APA*MAX(ZERO,XGA(IL,L,ICO2 )
-     1                   +(XCTA(IL,L+1,ICO2 )-XGA(IL,L,ICO2 ))*DGN)
-     2                   /(APA+APB*RUA(IL,L,ICO2 ))
-                     XCTA(IL,L,IO3  )=APA*MAX(ZERO,XGA(IL,L,IO3  )
-     1                   +(XCTA(IL,L+1,IO3  )-XGA(IL,L,IO3  ))*DGN)
-     2                   /(APA+APB*RUA(IL,L,IO3  ))
-                  ELSE
-                     XCTA(IL,L,INH3 )=XCTA(IL,L+1,INH3 )
-     1                               /(1.+DT*RUA(IL,L,INH3 ))
-                     XCTA(IL,L,IHNO3)=XCTA(IL,L+1,IHNO3)
-     1                               /(1.+DT*RUA(IL,L,IHNO3))
-                     XCTA(IL,L,ICO2 )=XCTA(IL,L+1,ICO2 )
-     1                               /(1.+DT*RUA(IL,L,ICO2 ))
-                     XCTA(IL,L,IO3  )=XCTA(IL,L+1,IO3  )
-     1                               /(1.+DT*RUA(IL,L,IO3  ))
-                  END IF
-C
-C               *** SEMI-IMPLICIT SOLUTION OF FULL IN-CLOUD BUDGET FOR
-C               *** GIVEN AF1 AND AF2. IT IS ASSUMED THAT OZONE 
-C               *** CONCENTRATIONS DO NOT CHANGE DUE TO CHEMICAL 
-C               *** REACTIONS OWING TO THE RELATIVELY LOW MAGNITUDE OF 
-C               *** IN-CLOUD S(IV) OXIDATION. 
-C
-                  IF ( (AF1*XCTA(IL,L,IO3)*SO2T+AF2*HPOT*SO2T).GT.0.
-     1               ) THEN
-                     IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN
-                        AP1=APB*(AF1*XCTA(IL,L,IO3)+RU(IL,L,ISO2))+APA
-                        AP2=APB*AF2
-                        AP3=AP1+AP2*(HPOT-SO2T)
-                        AP4=4.*SO2T*AP1*AP2
-                        AP5=APA/(2.*AP1*AP2)
-                        AP6=(APA+APB*(AF1*XCTA(IL,L,IO3)+RU(IL,L,ISO2)
-     1                     +AF2*(HPOT-SO2T)))*AP5
-                        XCT(IL,L,ISO2)=-AP6+ABS(AP5)*SQRT(AP3**2+AP4)
-                        XCT(IL,L,ISO2)=MAX(XCT(IL,L,ISO2),ZERO)
-                        XCT(IL,L,IHPO)=APA*HPOT/(APA
-     1                      +APB*(AF2*XCT(IL,L,ISO2)+RU(IL,L,IHPO)))
-                        XCT(IL,L,IHPO)=MAX(XCT(IL,L,IHPO),ZERO)
-                        XCT(IL,L,ISO4)=( APB*( XG(IL,L,ISO4)
-     1                     +(AF1*XCTA(IL,L,IO3 )+AF2*XCT(IL,L,IHPO)
-     2                      )*XCT(IL,L,ISO2)/APA )
-     3                      +DG(IL,L)*XCT(IL,L+1,ISO4) )
-     4                      /( 1.+APB*RU(IL,L,ISO4)/APA )
-                        XCT(IL,L,ISO4)=MAX(XCT(IL,L,ISO4),ZERO)
-                     ELSE
-                        AP1=0.5*( 1.+DT*(RU(IL,L,ISO2)
-     1                     +AF1*XCTA(IL,L,IO3 )+AF2*(XCT(IL,L+1,IHPO)
-     2                      -XCT(IL,L+1,ISO2))) )
-     3                      /(DT*AF2*(DT*(RU(IL,L,ISO2)
-     4                       +AF1*XCTA(IL,L,IO3))+1.))
-                        AP2=-XCT(IL,L+1,ISO2)
-     1                     /(DT*AF2*(DT*(RU(IL,L,ISO2)
-     2                       +AF1*XCTA(IL,L,IO3))+1.))
-                        XCT(IL,L,ISO2)=-AP1+SQRT(AP1**2-AP2)
-                        XCT(IL,L,ISO2)=MAX(XCT(IL,L,ISO2),ZERO)
-                        XCT(IL,L,IHPO)=XCT(IL,L+1,IHPO)
-     1                                /(1.+DT*(RU(IL,L,IHPO)
-     2                                +AF2*XCT(IL,L,ISO2)))
-                        XCT(IL,L,IHPO)=MAX(XCT(IL,L,IHPO),ZERO)
-                        XCT(IL,L,ISO4)=( XCT(IL,L+1,ISO4)
-     1                      +DT*((AF1*XCTA(IL,L,IO3)+AF2*XCT(IL,L,IHPO))
-     2                         *XCT(IL,L,ISO2)) )
-     3                      /( 1.+DT*RU(IL,L,ISO4) )
-                        XCT(IL,L,ISO4)=MAX(XCT(IL,L,ISO4),ZERO)
-                     ENDIF
-C
-C                  *** FINAL MEAN CHEMCIAL SINKS AND SOURCES IN THE CLOU
-C                  *** (IN KG/KG/SEC).
-C
-                     SC(IL,L,ISO2)=-( AF1*XCTA(IL,L,IO3 )
-     1                               +AF2*XCT (IL,L,IHPO) )
-     2                              *XCT(IL,L,ISO2)
-                     SC(IL,L,IHPO)=-AF2*XCT(IL,L,IHPO)*XCT(IL,L,ISO2)
-                     SC(IL,L,ISO4)=-SC(IL,L,ISO2)
-                  ELSE
-                     IF ( ATL*ATH.GT.0. .AND. DG(IL,L).NE.1.) THEN 
-                        XCT(IL,L,ISO2)=APA*SO2T/(APA+APB*RU(IL,L,ISO2))
-                        XCT(IL,L,IHPO)=APA*HPOT/(APA+APB*RU(IL,L,IHPO))
-                        XCT(IL,L,ISO4)=APA*SO4T/(APA+APB*RU(IL,L,ISO4))
-                     ELSE
-                        XCT(IL,L,ISO2)=XCT(IL,L+1,ISO2)
-     1                                /(1.+DT*RU(IL,L,ISO2))
-                        XCT(IL,L,IHPO)=XCT(IL,L+1,IHPO)
-     1                                /(1.+DT*RU(IL,L,IHPO))
-                        XCT(IL,L,ISO4)=XCT(IL,L+1,ISO4)
-     1                                /(1.+DT*RU(IL,L,ISO4))
-                     ENDIF
-                  ENDIF
-                  RU (IL,L,ISO2) = RU(IL,L,ISO2)*XCT(IL,L,ISO2)
-                  RU (IL,L,IHPO) = RU(IL,L,IHPO)*XCT(IL,L,IHPO)
-                  RU (IL,L,ISO4) = RU(IL,L,ISO4)*XCT(IL,L,ISO4)
-               ENDIF
-  440        CONTINUE
-C
-             IF(ISVCHEM.NE.0)                       THEN  
-              DO 445 IL=1,ILGG
-                IF ( AMHVAL(IL) > 1.E-20 ) THEN
-                  PHSROW(ISHALL(IL),L)=-LOG10(AMHVAL(IL))
-                ELSE
-                  PHSROW(ISHALL(IL),L)=0.
-                ENDIF
-  445         CONTINUE
-             ENDIF
-  450      CONTINUE
-         ENDIF
-         ENDIF
-         DO 465 N=1,NTRAC 
-            IF ( ITRPHS(N).GT.0 ) THEN
-               DO 460 L=ILEV,MSG+2,-1 
-               DO 460 IL=1,ILGG 
-                  IF (       L.LE.(LCL(IL)+1) .AND. L.GE.(LNB(IL)-1)
-     1                 .AND. ISKIP(IL).EQ.0  ) THEN
-                     XC(IL,L,N)=( XCT(IL,L,N)+ALPHA(IL,L)*XF(IL,L,N) )
-     1                         /( 1.+ALPHA(IL,L) )
-                  ENDIF
- 460           CONTINUE
-            ENDIF
- 465     CONTINUE
-      ENDIF
-C
-C     * RESET IF THE TOP OF THE CLOUD IS ABOVE THE FREEZING LEVEL.
-C
-      DO 600 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 ) THEN
-           IF ( TFE(IL,LNB(IL)-1).LT.273.  )     ISKIP(IL)=5
-        ENDIF
- 600  CONTINUE
-C
-C     * TIME AT WHICH THE CLOUD TOP REACHES A CERTAIN LEVEL.
-C
-      DO 620 L=MSG+1,ILEV
-      DO 620 IL=1,ILGG
-         TSTAR(IL,L)=0.
- 620  CONTINUE
-      IF ( KCTDET ) THEN
-         DO 640 L=ILEVM,MSG+2,-1 
-         DO 640 IL=1,ILGG 
-            IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1           .AND. ISKIP(IL).EQ.0  ) THEN
-               TSTAR(IL,L)=TSTAR(IL,L+1)+2.*DZ(IL,L)
-     1                             /( WC(IL,L)+WC(IL,L+1) )
-            ENDIF
- 640     CONTINUE
-      ELSE
-         DO 660 L=ILEVM,MSG+2,-1 
-         DO 660 IL=1,ILGG 
-            IF (       L.LE.LCL(IL) .AND. L.GE.(LNB(IL)-1)
-     1           .AND. ISKIP(IL).EQ.0  ) THEN
-               TSTAR(IL,L)=TSTAR(IL,L+1)+2.*DZ(IL,L)
-     1                          /( WC(IL,L  )*(1.+ALPHA(IL,L  ))
-     2                            +WC(IL,L+1)*(1.+ALPHA(IL,L+1)) )
-            ENDIF
- 660     CONTINUE
-      END IF
-C
-C     * CLOUD LIFE TIME.
-C
-      DO 700 IL=1,ILGG 
-         IF ( ISKIP(IL).EQ.0 ) THEN
-            L=LNB(IL)-1
-            TAUC(IL)=TSTAR(IL,L)
-         ENDIF
- 700  CONTINUE
-C
-C     * DIMENSIONLESS UPDRAFT MASS FLUX.
-C
-      DO 710 L=MSG+1,ILEV
-      DO 710 IL=1,ILGG
-         MC (IL,L)=0.
-         WRK(IL,L)=0.
- 710  CONTINUE
-      DO 720 L=MSG+2,ILEV
-      DO 720 IL=1,ILGG
-         IF ( ISKIP(IL).EQ.0 .AND. L.LE.LMAG(IL) 
-     1                       .AND. L.GT.LCL(IL)                 ) THEN
-            MC(IL,L)=1.
-            WRK(IL,L)=1.
-         END IF 
- 720  CONTINUE
-      DO 740 L=ILEVM,MSG+2,-1
-      DO 740 IL=1,ILGG 
-         IF (       L.LE.LCL(IL) .AND. L.GE.LNB(IL) 
-     1        .AND. ISKIP(IL).EQ.0 .AND. WC(IL,L).GT.0. ) THEN
-            ATL=PE(IL,L+1)-PD(IL,L+1)
-            ATH=PE(IL,L  )-PD(IL,L  )
-            DL=ATH-ATL
-            DGT=( ATL*DZ(IL,L)-DL*ZF(IL,L+1) )
-     1          +.5*DL*( ZF(IL,L)**2-ZF(IL,L+1)**2 )/DZ(IL,L)
-            WRK(IL,L)=WRK(IL,L+1)*EXP(DGT)
-            MC(IL,L)=WRK(IL,L)*( 1.-TSTAR(IL,L)/TAUC(IL) )
-         ENDIF
- 740  CONTINUE
-      DO 760 IL=1,ILGG 
-         L=LNB(IL)-1
-         IF (       L.LE.LCL(IL) .AND. ISKIP(IL).EQ.0 
-     1        .AND. WC(IL,L).GT.0. ) THEN
-            ATL=PE(IL,L+1)-PD(IL,L+1)
-            ATH=PE(IL,L  )-PD(IL,L  )
-            DL=ATH-ATL
-            DGT=( ATL*DZ(IL,L)-DL*ZF(IL,L+1) )
-     1          +.5*DL*( ZF(IL,L)**2-ZF(IL,L+1)**2 )/DZ(IL,L)
-            WRK(IL,L)=WRK(IL,L+1)*EXP(DGT)
-         END IF
- 760  CONTINUE
-C
-C     * DETRAINMENT AND ENTRAINMENT RATES (FOR DIAGNOSTIC PURPOSES).
-C
-      DO 780 L=MSG+1,ILEV
-      DO 780 IL=1,ILGG
-         EC(IL,L)=0.
-         DC(IL,L)=0.
- 780  CONTINUE
-      IF ( KCTDET ) THEN
-         DO 800 L=MSG+2,ILEV
-         DO 800 IL=1,ILGG  
-            IF (       L.LE.(LCL(IL)+1) .AND. L.GE.(LNB(IL)-1)
-     1           .AND. ISKIP(IL).EQ.0 .AND. WC(IL,L).GT.0. ) THEN
-               DC(IL,L)=WRK(IL,L)*( 1.+ALPHA(IL,L) )
-     1                 /( WC(IL,L)*TAUC(IL) )  +MC(IL,L)*PD(IL,L)
-               EC(IL,L)=WRK(IL,L)*( ALPHA(IL,L)
-     1                 /( WC(IL,L)*TAUC(IL) ) )+MC(IL,L)*PE(IL,L)
-            ENDIF
- 800     CONTINUE
-      ELSE
-         DO 820 L=MSG+2,ILEV
-         DO 820 IL=1,ILGG  
-            IF (       L.LE.(LCL(IL)+1) .AND. L.GE.(LNB(IL)-1)
-     1           .AND. ISKIP(IL).EQ.0 .AND. WC(IL,L).GT.0. ) THEN
-               DC(IL,L)=WRK(IL,L)/( WC(IL,L)*TAUC(IL) )
-     1                 +MC(IL,L)*PD(IL,L) 
-               EC(IL,L)=WRK(IL,L)*( ALPHA(IL,L)/( WC(IL,L)*TAUC(IL) 
-     1                 *(1.+ALPHA(IL,L)) ) )+MC(IL,L)*PE(IL,L)
-            ENDIF
- 820     CONTINUE
-      END IF
-C
-      RETURN 
-      END
+        if ( .not.keqprob) then
+          apa = 1.
+          if (aphi > 0. ) then
+            if (tstar(il,l) /= adef .and. tstar(il,l) > ysmall &
+                .and. afmax(il,l) > 0. ) then
+              ag = exp( - aphi * tstar(il,l))
+              if (ag > 23.1/(23.1 + afmax(il,l)) ) then
+                aexpf = 1.e-10
+              else
+                app = ag/(1. - ag)
+                aexpf = exp( - app * afmax(il,l))
+              end if
+              if (abs(aexpf) <= 1.e-10) then
+                apa = 1.
+              else if (aexpf == 1. ) then
+                apa = apa0
+              else
+                apdf0 = app/(1. - aexpf)
+                atempo = yfpa + app * afmax(il,l)
+                aetmp = yefpa/aexpf
+                if (atempo < ycuth .and. atempo > ycutl &
+                    ) then
+                  apa = yfpb/6.
+                else
+                  apa = yfpb * zinte(aetmp,atempo)
+                end if
+                atempo = app * afmax(il,l)
+                aetmp = 1./aexpf
+                if (atempo < ycuth .and. atempo > ycutl &
+                    ) then
+                  apa = apa - yfpc/6.
+                else
+                  apa = apa - yfpc * zinte(aetmp,atempo)
+                end if
+                apa = apa * aexpf * afmax(il,l) * apdf0
+              end if
+            else if (tstar(il,l) == adef) then
+              apa = apa0
+            else
+              apa = 1.
+            end if
+          end if
+        else
+          apa = apa0
+        end if
+        if (apa < 0.) then
+          print * , '0apa = ',apa
+          call abort
+        end if
+        autcf = autcf * apa
+        !
+        if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+          apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+          apb = (1. - dg(il,l))/apa
+          apc = - (1. - dg(il,l)) * cond(il,l)/apa - dg(il,l) * qlct(il,l + 1)
+          qlct(il,l) = (1. - dg(il,l)) * cond(il,l)/apa &
+                            + dg(il,l) * qlct(il,l + 1)
+          qlct(il,l) = min(qlct(il,l) &
+                            ,(max( - apc/(apb * autcf),zero)) ** (1/yautex))
+          !
+          !            *** first iteration.
+          !
+          auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
+          afun = qlct(il,l) + apc + apb * auto(il,l)
+          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) &
+              ) then
+            adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + apb * autcf
+            qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
+          else if (qlct(il,l) /= 0. ) then
+            adfun = 1. + yautex * apb * auto(il,l)/qlct(il,l)
+            qlct(il,l) = qlct(il,l) - afun/adfun
+          else
+            qlct(il,l) = qlct(il,l) - afun
+          end if
+          qlct(il,l) = min(qlct(il,l) &
+                            ,(max( - apc/(apb * autcf),zero)) ** (1/yautex))
+          !
+          !            *** second iteration.
+          !
+          auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
+          afun = qlct(il,l) + apc + apb * auto(il,l)
+          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) &
+              ) then
+            adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + apb * autcf
+            qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
+          else if (qlct(il,l) /= 0. ) then
+            adfun = 1. + yautex * apb * auto(il,l)/qlct(il,l)
+            qlct(il,l) = qlct(il,l) - afun/adfun
+          else
+            qlct(il,l) = qlct(il,l) - afun
+          end if
+          qlct(il,l) = min(qlct(il,l) &
+                            ,(max( - apc/(apb * autcf),zero)) ** (1/yautex))
+          !
+          !            *** third iteration.
+          !
+          auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
+          afun = qlct(il,l) + apc + apb * auto(il,l)
+          if (qlct(il,l) > (1./(apb * autcf)) ** (1./(yautex - 1.)) &
+              ) then
+            adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + apb * autcf
+            qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
+          else if (qlct(il,l) /= 0. ) then
+            adfun = 1. + yautex * apb * auto(il,l)/qlct(il,l)
+            qlct(il,l) = qlct(il,l) - afun/adfun
+          else
+            qlct(il,l) = qlct(il,l) - afun
+          end if
+          qlct(il,l) = min(qlct(il,l) &
+                            ,(max( - apc/(apb * autcf),zero)) ** (1/yautex))
+        else
+          dt = 2. * dz(il,l)/(wc(il,l) + wc(il,l + 1))
+          qlct(il,l) = qlct(il,l + 1) + dt * cond(il,l)
+          qlct(il,l) = min(qlct(il,l),(max((qlct(il,l + 1) &
+                            + dt * cond(il,l))/(dt * autcf),zero)) ** (1/yautex))
+          !
+          !            *** first iteration.
+          !
+          auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
+          afun = qlct(il,l) - qlct(il,l + 1) + dt * (auto(il,l) - cond(il,l))
+          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) &
+              ) then
+            adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + dt * autcf
+            qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
+          else if (qlct(il,l) /= 0. ) then
+            adfun = 1. + yautex * dt * auto(il,l)/qlct(il,l)
+            qlct(il,l) = qlct(il,l) - afun/adfun
+          else
+            qlct(il,l) = qlct(il,l) - afun
+          end if
+          qlct(il,l) = min(qlct(il,l),(max((qlct(il,l + 1) &
+                            + dt * cond(il,l))/(dt * autcf),zero)) ** (1/yautex))
+          !
+          !            *** second iteration.
+          !
+          auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
+          afun = qlct(il,l) - qlct(il,l + 1) + dt * (auto(il,l) - cond(il,l))
+          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) &
+              ) then
+            adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + dt * autcf
+            qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
+          else if (qlct(il,l) /= 0. ) then
+            adfun = 1. + yautex * dt * auto(il,l)/qlct(il,l)
+            qlct(il,l) = qlct(il,l) - afun/adfun
+          else
+            qlct(il,l) = qlct(il,l) - afun
+          end if
+          qlct(il,l) = min(qlct(il,l),(max((qlct(il,l + 1) &
+                            + dt * cond(il,l))/(dt * autcf),zero)) ** (1/yautex))
+          !
+          !            *** third iteration.
+          !
+          auto(il,l) = sign(autcf * abs(qlct(il,l)) ** yautex,qlct(il,l))
+          afun = qlct(il,l) - qlct(il,l + 1) + dt * (auto(il,l) - cond(il,l))
+          if (qlct(il,l) > (1./(dt * autcf)) ** (1./(yautex - 1.)) &
+              ) then
+            adfun = autcf/(yautex * auto(il,l)/qlct(il,l)) + dt * autcf
+            qlct(il,l) = (auto(il,l)/autcf - afun/adfun) ** (1./yautex)
+          else if (qlct(il,l) /= 0. ) then
+            adfun = 1. + yautex * dt * auto(il,l)/qlct(il,l)
+            qlct(il,l) = qlct(il,l) - afun/adfun
+          else
+            qlct(il,l) = qlct(il,l) - afun
+          end if
+          qlct(il,l) = min(qlct(il,l),(max((qlct(il,l + 1) &
+                            + dt * cond(il,l))/(dt * autcf),zero)) ** (1/yautex))
+        end if
+        qlct(il,l) = max(qlct(il,l),zero)
+        auto(il,l) = max(auto(il,l),zero)
+      end if
+    end do
+  end do ! loop 400
+  !
+  !     * allow only non-zero liquid water below top of the cloud.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l < lcl(il) .and. l >= lnb(il) .and. iskip(il) == 0 &
+          .and. qlct(il,l) == 0.  ) then
+        lnb(il) = l + 1
+        fct(il) = 0.
+      end if
+    end do
+  end do ! loop 405
+  !
+  !     * total cloud water content after precipitation has been
+  !     * accounted for.
+  !
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+          .and. iskip(il) == 0) then
+        qct(il,l) = qstc(il,l) + qlct(il,l)
+      end if
+    end do
+  end do ! loop 410
+  !
+  !     * horizonally averaged cloud properties.
+  !
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+          .and. iskip(il) == 0) then
+        dhdf = hmnf(il,l) - hct(il,l)
+        dqdf = qf(il,l) - qct(il,l)
+        if (tc(il,l) > 0. ) then
+          dqsdt = b * qstc(il,l) * (qstc(il,l) + eps1)/(eps1 * tc(il,l) ** 2)
+        else
+          dqsdt = 0.
+        end if
+        dtdf = dhdf/(cpres + rrl * dqsdt)
+        afc = alpha(il,l)/(1. + alpha(il,l))
+        qlwc(il,l) = max(qct(il,l) - qstc(il,l) + (dqdf - dqsdt * dtdf) * afc &
+                         ,0. * qct(il,l))
+      end if
+    end do
+  end do
+  !
+  do l = ilev,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+          .and. iskip(il) == 0) then
+        qc  (il,l) = ( qct(il,l) + alpha(il,l) * qf(il,l) ) &
+                         /(1. + alpha(il,l) )
+        hmnc(il,l) = ( hct(il,l) + alpha(il,l) * hmnf(il,l) ) &
+                         /(1. + alpha(il,l) )
+      end if
+    end do
+  end do ! loop 415
+  !
+  !     * in-cloud mixing ratios of chemical tracers.
+  !
+  kchem = .false.
+  if (itrac /= 0) then
+    kchem = .true.
+    !
+    !      *** non-reactive tracers.
+    !
+    do n = 1,ntrac
+      if (ipam == 0) then
+        krit1 = itrphs(n) > 0 &
+                      .and. ( (n /= iso2 .and. n /= iso4 .and. n /= ihpo) &
+                      .or. .not.kchem)
+      else
+        krit1 = itrphs(n) > 0
+      end if
+      if (krit1) then
+        do l = ilevm,msg + 2, - 1
+          do il = 1,ilgg
+            if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+                .and. iskip(il) == 0) then
+              atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                           * pd(il,l + 1)
+              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                           * pd(il,l)
+              !
+              !                    *** preliminary scavenging rates in 1/s.
+              !
+              alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
+                               + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
+                               /yrhowat
+              if (l < lcl(il) .and. wc(il,l) > 0. &
+                  .and. alwcvmr > yeps) then
+                apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
+                apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
+                !
+                if (ipam == 0) then
+                  krit2 = itrcch(n) == - 1
+                else
+                  krit2 = itrcch(n) == - 1 .or. n == ihpo
+                end if
+                if (krit2) then
+                  rufac = asrphob
+                else if (itrcch(n) == 1) then
+                  rufac = asrso4
+                else
+                  rufac = 0.
+                end if
+                ru (il,l,n) = rufac * apb/apa
+              end if
+              if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+                apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+                apb = 1. - dg(il,l)
+                xct(il,l,n) = apa * (xg(il,l,n) + (xct(il,l + 1,n) &
+                                      - xg(il,l,n)) * dg(il,l)) &
+                                      /(apa + apb * ru(il,l,n))
+                xct(il,l,n) = max(xct(il,l,n),zero)
+              else
+                dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+                xct(il,l,n) = xct(il,l + 1,n)/(1. + dt * ru(il,l,n))
+              end if
+              ru (il,l,n) = ru(il,l,n) * xct(il,l,n)
+            end if
+          end do
+        end do ! loop 430
+      end if
+    end do ! loop 420
+    if (ipam == 0) then
+      !
+      !        * s(iv) oxidation. chemical sources/sinks are considered
+      !        * for sulphur dioxide, hydrogen peroxide, ozone. they
+      !        * are only applied if all of these three tracers plus
+      !        * sulphate are available. the corresponding sulphate
+      !        * production rate is given by af1*[o3]*[so2]+af2*[h2o2]*[so2]
+      !        * (in kg-sulphur/kg-air/sec), where the concentrations
+      !        * refer to the total (gas phase + dissolved) species (in
+      !        * kg-sulphur/kg-air).
+      !
+      if (kchem) then
+        !
+        !         *** HENRY'S LAW CONSTANTS AT AMBIENT TEMPERATURES.
+        !
+        call oequip2(ilg,ilev,neqp,msg + 2,1,ilgg,achpa,tfe)
+        !
+        !         *** mixing ratios of chemical species at next level above.
+        !
+        do l = ilevm,msg + 2, - 1
+          do il = 1,ilgg
+            !
+            !              * initialize work fields.
+            !
+            amhval(il) = 0.
+            !
+            if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+                .and. iskip(il) == 0) then
+              atl = pe(il,l + 1) - (alpha(il,l + 1)/(1. + alpha(il,l + 1))) &
+                        * pd(il,l + 1)
+              ath = pe(il,l) - (alpha(il,l)/(1. + alpha(il,l))) &
+                        * pd(il,l)
+              af1 = 0.
+              af2 = 0.
+              dgn = dg(il,l)
+              so2t = max(xg(il,l,iso2) &
+                         + (xct(il,l + 1,iso2) - xg(il,l,iso2)) * dgn,zero)
+              hpot = max(xg(il,l,ihpo) &
+                         + (xct(il,l + 1,ihpo) - xg(il,l,ihpo)) * dgn,zero)
+              so4t = max(xg(il,l,iso4) &
+                         + (xct(il,l + 1,iso4) - xg(il,l,iso4)) * dgn,zero)
+              !
+              !               *** volume fraction of cloud liquid water (in m^3/m^3).
+              !
+              alwcvmr = (     beta * qlct(il,l + 1) * rhoa(il,l + 1) &
+                            + (1. - beta) * qlct(il,l) * rhoa(il,l)) &
+                            /yrhowat
+              if (l < lcl(il) .and. wc(il,l) > 0. &
+                  .and. alwcvmr > yeps) then
+                !
+                !                  *** reaction rates af1 and af2 (in litre/mol/sec).
+                !                  *** the ph and concentrations relevant to af1 and af2
+                !                  *** are obtained from linear inerpolation of the
+                !                  *** results at the level below and at the actual
+                !                  *** level under the assumption that in-cloud oxidatio
+                !                  *** can be omitted in the calculation of the values a
+                !                  *** the actual level.
+                !
+                !                    total (gas + aq. phase) concentrations.
+                !                    conversion kg-s/kg -> mol/l.
+                !
+                amr2m = (beta * rhoa(il,l + 1) + (1. - beta) * rhoa(il,l)) &
+                             /(ysmass * ycom3l)
+                agtso2 = amr2m * (    beta * xct(il,l + 1,iso2) &
+                              + (1. - beta) * so2t)
+                agtso4 = amr2m * (  beta * xct (il,l + 1,iso4) &
+                              + (1. - beta) * so4t)
+                ahno3 = max(zero,xga(il,l,ihno3) &
+                             + (xcta(il,l + 1,ihno3) - xga(il,l,ihno3)) * dgn)
+                agthno3 = amr2m * (  beta * xcta(il,l + 1,ihno3) &
+                               + (1. - beta) * ahno3)
+                anh3 = max(zero,xga(il,l,inh3) &
+                            + (xcta(il,l + 1,inh3) - xga(il,l,inh3)) * dgn)
+                agtnh3 = amr2m * (  beta * xcta(il,l + 1,inh3) &
+                              + (1. - beta) * anh3)
+                aco2 = max(zero,xga(il,l,ico2) &
+                            + (xcta(il,l + 1,ico2) - xga(il,l,ico2)) * dgn)
+                agtco2 = amr2m * (  beta * xcta(il,l + 1,ico2) &
+                              + (1. - beta) * aco2)
+                !
+                !                    sodium molarity (mol/l-water).
+                !
+                amna = 0./alwcvmr
+                !
+                !                    chlorine molarity (mol/l-water).
+                !
+                amcl  = max(amna - 2.e-06,zero)
+                agthcl = amcl * alwcvmr
+                !
+                !                  *** initial guess for ph.
+                !
+                !                    initial molarities in cloud water.
+                !
+                amso3 = 0.                  ! so3(2-)
+                amnh4 = agtnh3 /alwcvmr      ! nh4(+)
+                amno3 = agthno3/alwcvmr      ! no3(-)
+                amso4 = agtso4 /alwcvmr      ! so4(2-)
+                !
+                !                    initial guess h+ molarity from initial ion
+                !                    molarities.
+                !
+                adelta = amno3 + 2. * (amso4 + amso3) + amcl - amnh4 - amna
+                afoh = 1.e-14
+                amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * (afoh &
+                           + achpa(il,l,2) * agtso2 + achpa(il,l,5) * agtco2)) )
+                amh = max(min(amh,opem1),opem10)
+                !
+                !                    equilibrium parameters for soluble species.
+                !
+                atval = achpa(il,l,1) + achpa(il,l,2)/amh &
+                             + achpa(il,l,3)/amh ** 2
+                afras = 1./( 1. + alwcvmr * atval)
+                afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
+                             + alwcvmr * amh) )
+                afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
+                !
+                !                    first iteration h+ molarity calculation.
+                !
+                afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
+                afhso = agtso2 * afras * achpa(il,l,2)
+                afco3 = agtco2 * achpa(il,l,5)
+                amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
+                adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
+                amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
+                           + afco3 + afhso + afno3 + afcl)) )
+                amh = max(min(amh,opem1),opem10)
+                atval = achpa(il,l,1) + achpa(il,l,2)/amh &
+                             + achpa(il,l,3)/amh ** 2
+                afras = 1./( 1. + alwcvmr * atval)
+                afnh4 = 1./( 1. + agtnh3/(1./achpa(il,l,9) &
+                             + alwcvmr * amh) )
+                afno3 = agthno3/( 1./achpa(il,l,8) + alwcvmr/amh)
+                !
+                !                    second iteration h+ molarity calculation.
+                !
+                afcl = agthcl/( 1./achpa(il,l,10) + alwcvmr/amh)
+                afhso = agtso2 * afras * achpa(il,l,2)
+                afco3 = agtco2 * achpa(il,l,5)
+                amso3 = ( agtso2 * afras * achpa(il,l,3) )/amh ** 2
+                adelta = afnh4 * ( 2. * (amso4 + amso3) - amna)
+                amh = 0.5 * ( adelta + sqrt(adelta ** 2 + 4. * afnh4 * (afoh &
+                           + afco3 + afhso + afno3 + afcl)) )
+                amh = max(min(amh,opem1),opem10)
+                atval = achpa(il,l,1) + achpa(il,l,2)/amh &
+                             + achpa(il,l,3)/amh ** 2
+                afras = 1./( 1. + alwcvmr * atval)
+                !
+                amhval(il) = amh
+                !
+                !                    ozone oxidation parameter (in litre-air/mol/sec).
+                !
+                atvo3 = 1./( 1. + alwcvmr * achpa(il,l,7) )
+                af1 = ( achpa(il,l,11) + achpa(il,l,12)/amh) * afras &
+                           * atval * atvo3 * achpa(il,l,7) * alwcvmr
+                !
+                !                    hydrogen peroxide oxidation parameter
+                !                    (in litre-air/mol/sec).
+                !
+                afrah = 1./( 1. + alwcvmr * achpa(il,l,6) )
+                af2 = ( achpa(il,l,13)/(0.1 + amh) ) * afras &
+                           * achpa(il,l,1) * afrah * achpa(il,l,6) * alwcvmr
+                !
+                !                  *** conversion from litre/mol/sec to
+                !                  *** kg-air/kg-sulphur/sec.
+                !
+                af1 = af1 * amr2m
+                af2 = af2 * amr2m
+                !
+                !                  *** scavenging ratios.
+                !
+                asrso2 = max( 1. - afras, zero)
+                asrhpo = max( 1. - afrah, zero)
+                asro3 = max( 1. - atvo3, zero)
+                asrnh3 = max( alwcvmr * amh * (1./afnh4 - 1.) &
+                              /max(agtnh3,yeps), zero)
+                asrhno = max( alwcvmr * afno3 &
+                              /(max(agthno3,yeps) * amh), zero)
+                !
+                !                  *** preliminary scavenging rates in 1/s.
+                !
+                apa = beta * qlct(il,l + 1) + (1. - beta) * qlct(il,l)
+                apb = beta * auto(il,l + 1) + (1. - beta) * auto(il,l)
+                !
+                ru (il,l,iso4) = asrso4 * apb/apa
+                ru (il,l,iso2) = asrso2 * apb/apa
+                ru (il,l,ihpo) = asrhpo * apb/apa
+                rua(il,l,inh3) = asrnh3 * apb/apa
+                rua(il,l,ihno3) = asrhno * apb/apa
+                rua(il,l,ico2) = asrco2 * apb/apa
+                rua(il,l,io3)  = asro3 * apb/apa
+              end if
+              apa = .5 * (wc(il,l + 1) * atl + wc(il,l) * ath)
+              apb = 1. - dg(il,l)
+              dt = 2. * dz(il,l)/(wc(il,l + 1) + wc(il,l))
+              if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+                xcta(il,l,inh3) = apa * max(zero,xga(il,l,inh3) &
+                                       + (xcta(il,l + 1,inh3) - xga(il,l,inh3)) * dgn) &
+                                       /(apa + apb * rua(il,l,inh3))
+                xcta(il,l,ihno3) = apa * max(zero,xga(il,l,ihno3) &
+                                        + (xcta(il,l + 1,ihno3) - xga(il,l,ihno3)) * dgn) &
+                                        /(apa + apb * rua(il,l,ihno3))
+                xcta(il,l,ico2) = apa * max(zero,xga(il,l,ico2) &
+                                       + (xcta(il,l + 1,ico2) - xga(il,l,ico2)) * dgn) &
+                                       /(apa + apb * rua(il,l,ico2))
+                xcta(il,l,io3) = apa * max(zero,xga(il,l,io3) &
+                                      + (xcta(il,l + 1,io3) - xga(il,l,io3)) * dgn) &
+                                      /(apa + apb * rua(il,l,io3))
+              else
+                xcta(il,l,inh3) = xcta(il,l + 1,inh3) &
+                                       /(1. + dt * rua(il,l,inh3))
+                xcta(il,l,ihno3) = xcta(il,l + 1,ihno3) &
+                                        /(1. + dt * rua(il,l,ihno3))
+                xcta(il,l,ico2) = xcta(il,l + 1,ico2) &
+                                       /(1. + dt * rua(il,l,ico2))
+                xcta(il,l,io3) = xcta(il,l + 1,io3) &
+                                      /(1. + dt * rua(il,l,io3))
+              end if
+              !
+              !               *** semi-implicit solution of full in-cloud budget for
+              !               *** given af1 and af2. it is assumed that ozone
+              !               *** concentrations do not change due to chemical
+              !               *** reactions owing to the relatively low magnitude of
+              !               *** in-cloud s(iv) oxidation.
+              !
+              if ( (af1 * xcta(il,l,io3) * so2t + af2 * hpot * so2t) > 0. &
+                  ) then
+                if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+                  ap1 = apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2)) + apa
+                  ap2 = apb * af2
+                  ap3 = ap1 + ap2 * (hpot - so2t)
+                  ap4 = 4. * so2t * ap1 * ap2
+                  ap5 = apa/(2. * ap1 * ap2)
+                  ap6 = (apa + apb * (af1 * xcta(il,l,io3) + ru(il,l,iso2) &
+                              + af2 * (hpot - so2t))) * ap5
+                  xct(il,l,iso2) = - ap6 + abs(ap5) * sqrt(ap3 ** 2 + ap4)
+                  xct(il,l,iso2) = max(xct(il,l,iso2),zero)
+                  xct(il,l,ihpo) = apa * hpot/(apa &
+                                         + apb * (af2 * xct(il,l,iso2) + ru(il,l,ihpo)))
+                  xct(il,l,ihpo) = max(xct(il,l,ihpo),zero)
+                  xct(il,l,iso4) = ( apb * ( xg(il,l,iso4) &
+                                         + (af1 * xcta(il,l,io3) + af2 * xct(il,l,ihpo) &
+                                         ) * xct(il,l,iso2)/apa) &
+                                         + dg(il,l) * xct(il,l + 1,iso4) ) &
+                                         /(1. + apb * ru(il,l,iso4)/apa)
+                  xct(il,l,iso4) = max(xct(il,l,iso4),zero)
+                else
+                  ap1 = 0.5 * ( 1. + dt * (ru(il,l,iso2) &
+                              + af1 * xcta(il,l,io3) + af2 * (xct(il,l + 1,ihpo) &
+                              - xct(il,l + 1,iso2))) ) &
+                              /(dt * af2 * (dt * (ru(il,l,iso2) &
+                              + af1 * xcta(il,l,io3)) + 1.))
+                  ap2 = - xct(il,l + 1,iso2) &
+                              /(dt * af2 * (dt * (ru(il,l,iso2) &
+                              + af1 * xcta(il,l,io3)) + 1.))
+                  xct(il,l,iso2) = - ap1 + sqrt(ap1 ** 2 - ap2)
+                  xct(il,l,iso2) = max(xct(il,l,iso2),zero)
+                  xct(il,l,ihpo) = xct(il,l + 1,ihpo) &
+                                         /(1. + dt * (ru(il,l,ihpo) &
+                                         + af2 * xct(il,l,iso2)))
+                  xct(il,l,ihpo) = max(xct(il,l,ihpo),zero)
+                  xct(il,l,iso4) = ( xct(il,l + 1,iso4) &
+                                         + dt * ((af1 * xcta(il,l,io3) + af2 * xct(il,l,ihpo)) &
+                                         * xct(il,l,iso2)) ) &
+                                         /(1. + dt * ru(il,l,iso4) )
+                  xct(il,l,iso4) = max(xct(il,l,iso4),zero)
+                end if
+                !
+                !                  *** final mean chemcial sinks and sources in the clou
+                !                  *** (in kg/kg/sec).
+                !
+                sc(il,l,iso2) = - ( af1 * xcta(il,l,io3) &
+                                     + af2 * xct (il,l,ihpo) ) &
+                                     * xct(il,l,iso2)
+                sc(il,l,ihpo) = - af2 * xct(il,l,ihpo) * xct(il,l,iso2)
+                sc(il,l,iso4) = - sc(il,l,iso2)
+              else
+                if (atl * ath > 0. .and. dg(il,l) /= 1.) then
+                  xct(il,l,iso2) = apa * so2t/(apa + apb * ru(il,l,iso2))
+                  xct(il,l,ihpo) = apa * hpot/(apa + apb * ru(il,l,ihpo))
+                  xct(il,l,iso4) = apa * so4t/(apa + apb * ru(il,l,iso4))
+                else
+                  xct(il,l,iso2) = xct(il,l + 1,iso2) &
+                                         /(1. + dt * ru(il,l,iso2))
+                  xct(il,l,ihpo) = xct(il,l + 1,ihpo) &
+                                         /(1. + dt * ru(il,l,ihpo))
+                  xct(il,l,iso4) = xct(il,l + 1,iso4) &
+                                         /(1. + dt * ru(il,l,iso4))
+                end if
+              end if
+              ru (il,l,iso2) = ru(il,l,iso2) * xct(il,l,iso2)
+              ru (il,l,ihpo) = ru(il,l,ihpo) * xct(il,l,ihpo)
+              ru (il,l,iso4) = ru(il,l,iso4) * xct(il,l,iso4)
+            end if
+          end do ! loop 440
+          !
+          if (isvchem /= 0) then
+            do il = 1,ilgg
+              if (amhval(il) > 1.e-20) then
+                phsrow(ishall(il),l) = - log10(amhval(il))
+              else
+                phsrow(ishall(il),l) = 0.
+              end if
+            end do ! loop 445
+          end if
+        end do ! loop 450
+      end if
+    end if
+    do n = 1,ntrac
+      if (itrphs(n) > 0) then
+        do l = ilev,msg + 2, - 1
+          do il = 1,ilgg
+            if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+                .and. iskip(il) == 0) then
+              xc(il,l,n) = ( xct(il,l,n) + alpha(il,l) * xf(il,l,n) ) &
+                                  /(1. + alpha(il,l) )
+            end if
+          end do
+        end do ! loop 460
+      end if
+    end do ! loop 465
+  end if
+  !
+  !     * reset if the top of the cloud is above the freezing level.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      if (tfe(il,lnb(il) - 1) < 273.  )     iskip(il) = 5
+    end if
+  end do ! loop 600
+  !
+  !     * time at which the cloud top reaches a certain level.
+  !
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      tstar(il,l) = 0.
+    end do
+  end do ! loop 620
+  if (kctdet) then
+    do l = ilevm,msg + 2, - 1
+      do il = 1,ilgg
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0) then
+          tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
+                             /(wc(il,l) + wc(il,l + 1) )
+        end if
+      end do
+    end do ! loop 640
+  else
+    do l = ilevm,msg + 2, - 1
+      do il = 1,ilgg
+        if (l <= lcl(il) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0) then
+          tstar(il,l) = tstar(il,l + 1) + 2. * dz(il,l) &
+                             /(wc(il,l) * (1. + alpha(il,l)) &
+                             + wc(il,l + 1) * (1. + alpha(il,l + 1)) )
+        end if
+      end do
+    end do ! loop 660
+  end if
+  !
+  !     * cloud life time.
+  !
+  do il = 1,ilgg
+    if (iskip(il) == 0) then
+      l = lnb(il) - 1
+      tauc(il) = tstar(il,l)
+    end if
+  end do ! loop 700
+  !
+  !     * dimensionless updraft mass flux.
+  !
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      mc (il,l) = 0.
+      wrk(il,l) = 0.
+    end do
+  end do ! loop 710
+  do l = msg + 2,ilev
+    do il = 1,ilgg
+      if (iskip(il) == 0 .and. l <= lmag(il) &
+          .and. l > lcl(il)                 ) then
+        mc(il,l) = 1.
+        wrk(il,l) = 1.
+      end if
+    end do
+  end do ! loop 720
+  do l = ilevm,msg + 2, - 1
+    do il = 1,ilgg
+      if (l <= lcl(il) .and. l >= lnb(il) &
+          .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
+        atl = pe(il,l + 1) - pd(il,l + 1)
+        ath = pe(il,l) - pd(il,l)
+        dl = ath - atl
+        dgt = ( atl * dz(il,l) - dl * zf(il,l + 1) ) &
+                  + .5 * dl * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)/dz(il,l)
+        wrk(il,l) = wrk(il,l + 1) * exp(dgt)
+        mc(il,l) = wrk(il,l) * ( 1. - tstar(il,l)/tauc(il) )
+      end if
+    end do
+  end do ! loop 740
+  do il = 1,ilgg
+    l = lnb(il) - 1
+    if (l <= lcl(il) .and. iskip(il) == 0 &
+        .and. wc(il,l) > 0. ) then
+      atl = pe(il,l + 1) - pd(il,l + 1)
+      ath = pe(il,l) - pd(il,l)
+      dl = ath - atl
+      dgt = ( atl * dz(il,l) - dl * zf(il,l + 1) ) &
+                  + .5 * dl * (zf(il,l) ** 2 - zf(il,l + 1) ** 2)/dz(il,l)
+      wrk(il,l) = wrk(il,l + 1) * exp(dgt)
+    end if
+  end do ! loop 760
+  !
+  !     * detrainment and entrainment rates (for diagnostic purposes).
+  !
+  do l = msg + 1,ilev
+    do il = 1,ilgg
+      ec(il,l) = 0.
+      dc(il,l) = 0.
+    end do
+  end do ! loop 780
+  if (kctdet) then
+    do l = msg + 2,ilev
+      do il = 1,ilgg
+        if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
+          dc(il,l) = wrk(il,l) * ( 1. + alpha(il,l) ) &
+                          /(wc(il,l) * tauc(il) )  + mc(il,l) * pd(il,l)
+          ec(il,l) = wrk(il,l) * ( alpha(il,l) &
+                          /(wc(il,l) * tauc(il) ) ) + mc(il,l) * pe(il,l)
+        end if
+      end do
+    end do ! loop 800
+  else
+    do l = msg + 2,ilev
+      do il = 1,ilgg
+        if (l <= (lcl(il) + 1) .and. l >= (lnb(il) - 1) &
+            .and. iskip(il) == 0 .and. wc(il,l) > 0. ) then
+          dc(il,l) = wrk(il,l)/( wc(il,l) * tauc(il) ) &
+                          + mc(il,l) * pd(il,l)
+          ec(il,l) = wrk(il,l) * ( alpha(il,l)/( wc(il,l) * tauc(il) &
+                          * (1. + alpha(il,l)) ) ) + mc(il,l) * pe(il,l)
+        end if
+      end do
+    end do ! loop 820
+  end if
+  !
+  return
+end
 
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

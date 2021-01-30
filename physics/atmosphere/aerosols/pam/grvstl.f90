@@ -1,275 +1,294 @@
-      SUBROUTINE GRVSTL(PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PENUM,PEMAS, &
-                        PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN, &
-                        PEWETRC,PIFRC,PINUM,PIMAS,PIN0,PIPHI0, &
-                        PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
-                        T,P,DP,RHOA,GRAV,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     GRAVITATIONAL SETTLING OF AEROSOL PARTICLES. IT IS NECESSARY
-!     TO PROVIDE CONSISTENT REPRESENTATIONS OF THE AEROSOL SIZE
-!     DISTRIBUTIONS IN TERMS OF NUMBER AND MASS CONCENTRATIONS,
-!     PLA PARAMETERS, AND DRY PARTICLE DENSITY AS INPUT TO THIS SUBROUTINE.
-!
-!     HISTORY:
-!     --------
-!     * FEB 19/2010 - K.VONSALZEN   CORRECT PIFRCS
-!     * MAR 26/2007 - K.VONSALZEN   MODIFIED FOR EXT. AND INT. MIXED
-!                                   AEROSOL SPECIES
-!     * DEC 11/2005 - K.VONSALZEN   NEW.
-!
-!     ************************ INDEX OF VARIABLES **********************
-!
-!     PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!
-! I   DP       DIFFERENCE IN AIR PRESSURE BETWEEN BOTTOM AND TOP OF GRID
-!              CELL (PA)
-! I   DT       TIME STEP (SEC)
-! I   GRAV     GRAVTIATIONAL ACCELARATION (M/S2)
-! I   ILGA     NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION
-! I   LEVA     NUMBER OF GRID POINTA IN VERTICAL DIRECTION
-! I   P        AIR PRESSURE (PA)
-! I   PEDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), EXT. MIXTURE
-! O   PEDMDT   MASS TENDENCY (KG/KG/SEC), EXT. MIXTURE
-! O   PEDNDT   NUMBER TENDENCY (1/KG/SEC), EXT. MIXTURE
-! I   PEDPHI0  SECTION WIDTH, EXT. MIXTURE
-! I   PEMAS    AEROSOL MASS CONCENTRATION (KG/KG), EXT. MIXTURE
-! I   PEN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), EXT.
-!              MIXTURE
-! I   PENUM    AEROSOL NUMBER CONCENTRATION (1/KG), EXT. MIXTURE
-! I   PEPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), EXT.
-!              MIXTURE
-! I   PEPHIS0  PARTICLE SIZE AT THE LOWER SECTION BOUNDARY, EXT. MIXTURE
-! I   PEPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), EXT. MIXTURE
-! I   PEWETRC  TOTAL/WET PARICLE RADIUS (M), EXT. MIXTURE
-! I   PIDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE
-! O   PIDFDT   AEROSOL SPECIES MASS FRACTION TENDENCY (1/SEC), INT.
-!              MIXTURE
-! O   PIDMDT   MASS TENDENCY (KG/KG/SEC), INT. MIXTURE
-! O   PIDNDT   NUMBER TENDENCY (1/KG/SEC), INT. MIXTURE
-! I   PIDPHI0  SECTION WIDTH, INT. MIXTURE
-! I   PIFRC    AEROSOL SPECIES MASS FRACTION
-! I   PIMAS    AEROSOL MASS CONCENTRATION (KG/KG), INT. MIXTURE
-! I   PIN0     1ST PLA SIZE DISTRIBUTION PARAMETER (AMPLITUDE), INT.
-!              MIXTURE
-! I   PINUM    AEROSOL NUMBER CONCENTRATION (1/KG), INT. MIXTURE
-! I   PIPHI0   3RD PLA SIZE DISTRIBUTION PARAMETER (MODE SIZE), INT.
-!              MIXTURE
-! I   PIPHIS0  PARTICLE SIZE AT THE LOWER SECTION BOUNDARY, INT. MIXTURE
-! I   PIPSI    2ND PLA SIZE DISTRIBUTION PARAMETER (WIDTH), INT. MIXTURE
-! I   PIWETRC  TOTAL/WET PARICLE RADIUS (M), INT. MIXTURE
-! I   RH       RELATIVE HUMIDITY (DIMENSIONLESS)
-! I   T        AIR TEMPERATURE (K)
-!
-!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!
-! I   ISAEXT   NUMBER OF AEROSOL TRACERS, EXT. MIXTURE
-! I   ISAINT   NUMBER OF AEROSOL TRACERS, INT. MIXTURE
-! I   KINT     NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE
-! I   YTINY    SMALLEST VALID NUMBER
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                         PEN0,PEPHI0,PEPSI,PEWETRC, &
-                                         PEDDN,PEPHIS0,PEDPHI0,PENUM, &
-                                         PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                         PIN0,PIPHI0,PIPSI,PIWETRC, &
-                                         PIDDN,PIPHIS0,PIDPHI0,PINUM, &
-                                         PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: T,RHOA,DP,P
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEFN,PEFM,PEGSVDN, &
-                                         PEGSVDM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIFN,PIFM,PIGSVDN, &
-                                         PIGSVDM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFMS,PIDMDTS,PIMASS, &
-                                         PIFRCS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PESFN,PESFM
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: PISFN,PISFM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PISFMS,PIMASST
-      REAL, DIMENSION(ILGA,LEVA) :: AMU,AMFP,TERM1,VCFL
-      LOGICAL, PARAMETER :: KSRMV=.TRUE.             ! SURFACE REMOVAL
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK SPACE.
-!
-      IF ( ISAEXT > 0 ) THEN
-        ALLOCATE(PEFN   (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEFM   (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEGSVDN(ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEGSVDM(ILGA,LEVA,ISAEXT))
-        ALLOCATE(PESFN  (ILGA,ISAEXT))
-        ALLOCATE(PESFM  (ILGA,ISAEXT))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PIFRCS (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIMASS (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIDMDTS(ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIFMS  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIMASST(ILGA,LEVA,ISAINT))
-        ALLOCATE(PISFMS (ILGA,ISAINT,KINT))
-        ALLOCATE(PIFN   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIFM   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIGSVDN(ILGA,LEVA,ISAINT))
-        ALLOCATE(PIGSVDM(ILGA,LEVA,ISAINT))
-        ALLOCATE(PISFN  (ILGA,ISAINT))
-        ALLOCATE(PISFM  (ILGA,ISAINT))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DYNAMIC VISCOSITY OF AIR.
-!
-      TERM1=SQRT(T)
-      TERM1=TERM1*T
-      AMU=145.8*1.E-8*TERM1/(T+110.4)
-!
-!     * MEAN FREE PATH (K.V. BEARD, 1976) AND CUNNINGHAM SLIP
-!     * CORRECTION FACTOR.
-!
-      TERM1=SQRT(T/293.15)
-      AMFP=6.54E-8*(AMU/1.818E-5)*(1.013E5/P)*TERM1
-!
-!-----------------------------------------------------------------------
-!     * MAXIMUM FALL VELOCITY ACCORDING TO CFL CRITERION.
-!
-      VCFL=.999*DP/(RHOA*GRAV*DT)
-!
-!-----------------------------------------------------------------------
-!     * TERMINAL FALL VELOCITIES.
-!
-      IF ( ISAEXT > 0 ) &
-        CALL GSPAR(PEGSVDN,PEGSVDM,RHOA,VCFL,AMU,AMFP,PENUM,PEMAS,PEN0, &
-                   PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PEDDN,PEWETRC, &
-                   PEDRYRC,GRAV,ILGA,LEVA,ISAEXT)
-      IF ( ISAINT > 0 ) &
-        CALL GSPAR(PIGSVDN,PIGSVDM,RHOA,VCFL,AMU,AMFP,PINUM,PIMAS,PIN0, &
-                   PIPHI0,PIPSI,PIPHIS0,PIDPHI0,PIDDN,PIWETRC, &
-                   PIDRYRC,GRAV,ILGA,LEVA,ISAINT)
-!
-!-----------------------------------------------------------------------
-!     * TRACER FLUXES AT GRID CELL INTERFACES.
-!
-      L=LEVA
-      DO IS=1,ISAEXT
-        PESFN(:,  IS)=RHOA(:,L)*PEGSVDN(:,L,IS)*PENUM(:,L,IS)
-        PEFN (:,:,IS)=RHOA(:,:)*PEGSVDN(:,:,IS)*PENUM(:,:,IS)
-        PESFM(:,  IS)=RHOA(:,L)*PEGSVDM(:,L,IS)*PEMAS(:,L,IS)
-        PEFM (:,:,IS)=RHOA(:,:)*PEGSVDM(:,:,IS)*PEMAS(:,:,IS)
-      ENDDO
-      L=LEVA
-      DO IS=1,ISAINT
-        PISFN(:,  IS)=RHOA(:,L)*PIGSVDN(:,L,IS)*PINUM(:,L,IS)
-        PIFN (:,:,IS)=RHOA(:,:)*PIGSVDN(:,:,IS)*PINUM(:,:,IS)
-        DO IT=1,KINT
-          PISFMS(:,  IS,IT)=RHOA(:,L)*PIGSVDM(:,L,IS) &
-                                        *PIFRC(:,L,IS,IT)*PIMAS(:,L,IS)
-          PIFMS (:,:,IS,IT)=RHOA(:,:)*PIGSVDM(:,:,IS) &
-                                        *PIFRC(:,:,IS,IT)*PIMAS(:,:,IS)
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * TENDENCIES FROM UPSTREAM CALCULATIONS.
-!
-      DO IS=1,ISAEXT
-        L=1
-        PEDNDT(:,L,IS)=GRAV*(-PEFN(:,L,IS))/DP(:,L)
-        PEDMDT(:,L,IS)=GRAV*(-PEFM(:,L,IS))/DP(:,L)
-        DO L=2,LEVA-1
-          PEDNDT(:,L,IS)=GRAV*(PEFN(:,L-1,IS)-PEFN(:,L,IS))/DP(:,L)
-          PEDMDT(:,L,IS)=GRAV*(PEFM(:,L-1,IS)-PEFM(:,L,IS))/DP(:,L)
-        ENDDO
-      ENDDO
-      DO IS=1,ISAINT
-        L=1
-        PIDNDT(:,L,IS)=GRAV*(-PIFN(:,L,IS))/DP(:,L)
-        DO IT=1,KINT
-          PIDMDTS(:,L,IS,IT)=GRAV*(-PIFMS(:,L,IS,IT))/DP(:,L)
-        ENDDO
-        DO L=2,LEVA-1
-          PIDNDT(:,L,IS)=GRAV*(PIFN(:,L-1,IS)-PIFN(:,L,IS))/DP(:,L)
-          DO IT=1,KINT
-            PIDMDTS(:,L,IS,IT)= &
-                     GRAV*(PIFMS(:,L-1,IS,IT)-PIFMS(:,L,IS,IT))/DP(:,L)
-          ENDDO
-        ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * SURFACE REMOVAL. NOTE THAT THIS PART SHOULD BE INCLUDED IN
-!     * THE PARAMETERIZATION OF DRY DEPOSITION IN LATER MODEL VERSIONS!
-!
-      IF ( KSRMV ) THEN
-        L=LEVA
-        DO IS=1,ISAEXT
-          PEDNDT(:,L,IS)=GRAV*(PEFN(:,L-1,IS)-PESFN(:,IS))/DP(:,L)
-          PEDMDT(:,L,IS)=GRAV*(PEFM(:,L-1,IS)-PESFM(:,IS))/DP(:,L)
-        ENDDO
-        DO IS=1,ISAINT
-          PIDNDT(:,L,IS)=GRAV*(PIFN(:,L-1,IS)-PISFN(:,IS))/DP(:,L)
-          DO IT=1,KINT
-            PIDMDTS(:,L,IS,IT)= &
-                      GRAV*(PIFMS(:,L-1,IS,IT)-PISFMS(:,IS,IT))/DP(:,L)
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * NEW MASS CONCENTRATIONS FOR INTERNALLY MIXED AEROSOL AFTER
-!     * GRAVITATIONAL SETTLING.
-!
-      IF ( ISAINT > 0 ) THEN
-        DO IT=1,KINT
-          PIMASS(:,:,:,IT)=PIFRC(:,:,:,IT)*PIMAS(:,:,:) &
-                                                  +DT*PIDMDTS(:,:,:,IT)
-        ENDDO
-        DO IT=1,KINT
-          PIMASST=SUM(PIMASS,DIM=4)
-          WHERE ( PIMASST > MAX(PIMASS(:,:,:,IT)/YLARGE,YTINY) )
-            PIFRCS(:,:,:,IT)=PIMASS(:,:,:,IT)/PIMASST
-          ELSEWHERE
-            PIFRCS(:,:,:,IT)=PIFRC(:,:,:,IT)
-          ENDWHERE
-        ENDDO
-        PIDMDT=(PIMASST-PIMAS)/DT
-        PIDFDT=(PIFRCS-PIFRC)/DT
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK SPACE.
-!
-      IF ( ISAEXT > 0 ) THEN
-        DEALLOCATE(PEFN   )
-        DEALLOCATE(PEFM   )
-        DEALLOCATE(PEGSVDN)
-        DEALLOCATE(PEGSVDM)
-        DEALLOCATE(PESFN  )
-        DEALLOCATE(PESFM  )
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(PIFRCS )
-        DEALLOCATE(PIMASS )
-        DEALLOCATE(PIDMDTS)
-        DEALLOCATE(PIFMS  )
-        DEALLOCATE(PIMASST)
-        DEALLOCATE(PISFMS )
-        DEALLOCATE(PIFN   )
-        DEALLOCATE(PIFM   )
-        DEALLOCATE(PIGSVDN)
-        DEALLOCATE(PIGSVDM)
-        DEALLOCATE(PISFN  )
-        DEALLOCATE(PISFM  )
-      ENDIF
-!
-      END SUBROUTINE GRVSTL
+subroutine grvstl(pedndt,pedmdt,pidfdt,pidndt,pidmdt,penum,pemas, &
+                  pen0,pephi0,pepsi,pephis0,pedphi0,peddn, &
+                  pewetrc,pifrc,pinum,pimas,pin0,piphi0, &
+                  pipsi,piphis0,pidphi0,piddn,piwetrc, &
+                  t,p,dp,rhoa,grav,dt,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     gravitational settling of aerosol particles. it is necessary
+  !     to provide consistent representations of the aerosol size
+  !     distributions in terms of number and mass concentrations,
+  !     pla parameters, and dry particle density as input to this subroutine.
+  !
+  !     history:
+  !     --------
+  !     * feb 19/2010 - k.vonsalzen   correct pifrcs
+  !     * mar 26/2007 - k.vonsalzen   modified for ext. and int. mixed
+  !                                   aerosol species
+  !     * dec 11/2005 - k.vonsalzen   new.
+  !
+  !     ************************ index of variables **********************
+  !
+  !     primary input/output variables (argument list):
+  !
+  ! i   dp       difference in air pressure between bottom and top of grid
+  !              cell (pa)
+  ! i   dt       time step (sec)
+  ! i   grav     gravtiational accelaration (m/s2)
+  ! i   ilga     number of grid points in horizontal direction
+  ! i   leva     number of grid pointa in vertical direction
+  ! i   p        air pressure (pa)
+  ! i   peddn    density of dry aerosol particle (kg/m3), ext. mixture
+  ! o   pedmdt   mass tendency (kg/kg/sec), ext. mixture
+  ! o   pedndt   number tendency (1/kg/sec), ext. mixture
+  ! i   pedphi0  section width, ext. mixture
+  ! i   pemas    aerosol mass concentration (kg/kg), ext. mixture
+  ! i   pen0     1st pla size distribution parameter (amplitude), ext.
+  !              mixture
+  ! i   penum    aerosol number concentration (1/kg), ext. mixture
+  ! i   pephi0   3rd pla size distribution parameter (mode size), ext.
+  !              mixture
+  ! i   pephis0  particle size at the lower section boundary, ext. mixture
+  ! i   pepsi    2nd pla size distribution parameter (width), ext. mixture
+  ! i   pewetrc  total/wet paricle radius (m), ext. mixture
+  ! i   piddn    density of dry aerosol particle (kg/m3), int. mixture
+  ! o   pidfdt   aerosol species mass fraction tendency (1/sec), int.
+  !              mixture
+  ! o   pidmdt   mass tendency (kg/kg/sec), int. mixture
+  ! o   pidndt   number tendency (1/kg/sec), int. mixture
+  ! i   pidphi0  section width, int. mixture
+  ! i   pifrc    aerosol species mass fraction
+  ! i   pimas    aerosol mass concentration (kg/kg), int. mixture
+  ! i   pin0     1st pla size distribution parameter (amplitude), int.
+  !              mixture
+  ! i   pinum    aerosol number concentration (1/kg), int. mixture
+  ! i   piphi0   3rd pla size distribution parameter (mode size), int.
+  !              mixture
+  ! i   piphis0  particle size at the lower section boundary, int. mixture
+  ! i   pipsi    2nd pla size distribution parameter (width), int. mixture
+  ! i   piwetrc  total/wet paricle radius (m), int. mixture
+  ! i   rh       relative humidity (dimensionless)
+  ! i   t        air temperature (k)
+  !
+  !     secondary input/output variables (via modules and common blocks):
+  !
+  ! i   isaext   number of aerosol tracers, ext. mixture
+  ! i   isaint   number of aerosol tracers, int. mixture
+  ! i   kint     number of internally mixed aerosol types, int. mixture
+  ! i   ytiny    smallest valid number
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
+  real, intent(in), dimension(ilga,leva,isaext) :: pewetrc
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
+  real, intent(in), dimension(ilga,leva,isaext) :: penum
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas
+  real, intent(in), dimension(ilga,leva) :: t
+  real, intent(in), dimension(ilga,leva) :: rhoa
+  real, intent(in), dimension(ilga,leva) :: dp
+  real, intent(in), dimension(ilga,leva) :: p
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  !
+  real, allocatable, dimension(:,:,:) :: pefn,pefm,pegsvdn, &
+                                         pegsvdm
+  real, allocatable, dimension(:,:,:) :: pifn,pifm,pigsvdn, &
+                                         pigsvdm
+  real, allocatable, dimension(:,:,:,:) :: pifms,pidmdts,pimass, &
+                                         pifrcs
+  real, allocatable, dimension(:,:) :: pesfn,pesfm
+  real, allocatable, dimension(:,:) :: pisfn,pisfm
+  real, allocatable, dimension(:,:,:) :: pisfms,pimasst
+  real, dimension(ilga,leva) :: amu
+  real, dimension(ilga,leva) :: amfp
+  real, dimension(ilga,leva) :: term1
+  real, dimension(ilga,leva) :: vcfl
+  logical, parameter :: ksrmv = .true. ! surface removal
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work space.
+  !
+  if (isaext > 0) then
+    allocate(pefn   (ilga,leva,isaext))
+    allocate(pefm   (ilga,leva,isaext))
+    allocate(pegsvdn(ilga,leva,isaext))
+    allocate(pegsvdm(ilga,leva,isaext))
+    allocate(pesfn  (ilga,isaext))
+    allocate(pesfm  (ilga,isaext))
+  end if
+  if (isaint > 0) then
+    allocate(pifrcs (ilga,leva,isaint,kint))
+    allocate(pimass (ilga,leva,isaint,kint))
+    allocate(pidmdts(ilga,leva,isaint,kint))
+    allocate(pifms  (ilga,leva,isaint,kint))
+    allocate(pimasst(ilga,leva,isaint))
+    allocate(pisfms (ilga,isaint,kint))
+    allocate(pifn   (ilga,leva,isaint))
+    allocate(pifm   (ilga,leva,isaint))
+    allocate(pigsvdn(ilga,leva,isaint))
+    allocate(pigsvdm(ilga,leva,isaint))
+    allocate(pisfn  (ilga,isaint))
+    allocate(pisfm  (ilga,isaint))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * dynamic viscosity of air.
+  !
+  term1 = sqrt(t)
+  term1 = term1 * t
+  amu = 145.8 * 1.e-8 * term1/(t + 110.4)
+  !
+  !     * mean free path (k.v. beard, 1976) and cunningham slip
+  !     * correction factor.
+  !
+  term1 = sqrt(t/293.15)
+  amfp = 6.54e-8 * (amu/1.818e-5) * (1.013e5/p) * term1
+  !
+  !-----------------------------------------------------------------------
+  !     * maximum fall velocity according to cfl criterion.
+  !
+  vcfl = .999 * dp/(rhoa * grav * dt)
+  !
+  !-----------------------------------------------------------------------
+  !     * terminal fall velocities.
+  !
+  if (isaext > 0) &
+      call gspar(pegsvdn,pegsvdm,rhoa,vcfl,amu,amfp,penum,pemas,pen0, &
+      pephi0,pepsi,pephis0,pedphi0,peddn,pewetrc, &
+      pedryrc,grav,ilga,leva,isaext)
+  if (isaint > 0) &
+      call gspar(pigsvdn,pigsvdm,rhoa,vcfl,amu,amfp,pinum,pimas,pin0, &
+      piphi0,pipsi,piphis0,pidphi0,piddn,piwetrc, &
+      pidryrc,grav,ilga,leva,isaint)
+  !
+  !-----------------------------------------------------------------------
+  !     * tracer fluxes at grid cell interfaces.
+  !
+  l = leva
+  do is = 1,isaext
+    pesfn(:,  is) = rhoa(:,l) * pegsvdn(:,l,is) * penum(:,l,is)
+    pefn (:,:,is) = rhoa(:,:) * pegsvdn(:,:,is) * penum(:,:,is)
+    pesfm(:,  is) = rhoa(:,l) * pegsvdm(:,l,is) * pemas(:,l,is)
+    pefm (:,:,is) = rhoa(:,:) * pegsvdm(:,:,is) * pemas(:,:,is)
+  end do
+  l = leva
+  do is = 1,isaint
+    pisfn(:,  is) = rhoa(:,l) * pigsvdn(:,l,is) * pinum(:,l,is)
+    pifn (:,:,is) = rhoa(:,:) * pigsvdn(:,:,is) * pinum(:,:,is)
+    do it = 1,kint
+      pisfms(:,  is,it) = rhoa(:,l) * pigsvdm(:,l,is) &
+                          * pifrc(:,l,is,it) * pimas(:,l,is)
+      pifms (:,:,is,it) = rhoa(:,:) * pigsvdm(:,:,is) &
+                          * pifrc(:,:,is,it) * pimas(:,:,is)
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * tendencies from upstream calculations.
+  !
+  do is = 1,isaext
+    l = 1
+    pedndt(:,l,is) = grav * ( - pefn(:,l,is))/dp(:,l)
+    pedmdt(:,l,is) = grav * ( - pefm(:,l,is))/dp(:,l)
+    do l = 2,leva - 1
+      pedndt(:,l,is) = grav * (pefn(:,l - 1,is) - pefn(:,l,is))/dp(:,l)
+      pedmdt(:,l,is) = grav * (pefm(:,l - 1,is) - pefm(:,l,is))/dp(:,l)
+    end do
+  end do
+  do is = 1,isaint
+    l = 1
+    pidndt(:,l,is) = grav * ( - pifn(:,l,is))/dp(:,l)
+    do it = 1,kint
+      pidmdts(:,l,is,it) = grav * ( - pifms(:,l,is,it))/dp(:,l)
+    end do
+    do l = 2,leva - 1
+      pidndt(:,l,is) = grav * (pifn(:,l - 1,is) - pifn(:,l,is))/dp(:,l)
+      do it = 1,kint
+        pidmdts(:,l,is,it) = &
+                             grav * (pifms(:,l - 1,is,it) - pifms(:,l,is,it))/dp(:,l)
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * surface removal. note that this part should be included in
+  !     * the parameterization of dry deposition in later model versions !
+  !
+  if (ksrmv) then
+    l = leva
+    do is = 1,isaext
+      pedndt(:,l,is) = grav * (pefn(:,l - 1,is) - pesfn(:,is))/dp(:,l)
+      pedmdt(:,l,is) = grav * (pefm(:,l - 1,is) - pesfm(:,is))/dp(:,l)
+    end do
+    do is = 1,isaint
+      pidndt(:,l,is) = grav * (pifn(:,l - 1,is) - pisfn(:,is))/dp(:,l)
+      do it = 1,kint
+        pidmdts(:,l,is,it) = &
+                             grav * (pifms(:,l - 1,is,it) - pisfms(:,is,it))/dp(:,l)
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * new mass concentrations for internally mixed aerosol after
+  !     * gravitational settling.
+  !
+  if (isaint > 0) then
+    do it = 1,kint
+      pimass(:,:,:,it) = pifrc(:,:,:,it) * pimas(:,:,:) &
+                         + dt * pidmdts(:,:,:,it)
+    end do
+    do it = 1,kint
+      pimasst = sum(pimass,dim = 4)
+      where (pimasst > max(pimass(:,:,:,it)/ylarge,ytiny) )
+        pifrcs(:,:,:,it) = pimass(:,:,:,it)/pimasst
+      else where
+        pifrcs(:,:,:,it) = pifrc(:,:,:,it)
+      end where
+    end do
+    pidmdt = (pimasst - pimas)/dt
+    pidfdt = (pifrcs - pifrc)/dt
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work space.
+  !
+  if (isaext > 0) then
+    deallocate(pefn)
+    deallocate(pefm)
+    deallocate(pegsvdn)
+    deallocate(pegsvdm)
+    deallocate(pesfn)
+    deallocate(pesfm)
+  end if
+  if (isaint > 0) then
+    deallocate(pifrcs)
+    deallocate(pimass)
+    deallocate(pidmdts)
+    deallocate(pifms)
+    deallocate(pimasst)
+    deallocate(pisfms)
+    deallocate(pifn)
+    deallocate(pifm)
+    deallocate(pigsvdn)
+    deallocate(pigsvdm)
+    deallocate(pisfn)
+    deallocate(pisfm)
+  end if
+  !
+end subroutine grvstl

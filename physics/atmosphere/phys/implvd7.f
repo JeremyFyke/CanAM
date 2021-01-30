@@ -1,84 +1,92 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE IMPLVD7 (A,B,C, CL,X,XG, IL1,IL2,ILG,ILEV,TODT,
-     1                    TEND,DELSIG,RAUS,WORK,VINT) 
-  
-C     * DEC 07/89 - D.VERSEGHY: SAME AS PREVIOUS VERSION IMPLVD6
-C     *                         EXCEPT FOR REMOVAL OF UPDATE OF 
-C     *                         SURFACE FLUXES. 
-  
-C     * CALCULATE TENDENCIES DUE TO VERTICAL DIFFUSION IN HYBRID MODEL. 
-C     * THE SCHEME IS IMPLICIT BACKWARD.
-C     * A,B,C ARE RESPECTIVELY THE LOWER, MAIN AND UPPER DIAG.
-  
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine implvd7 (a,b,c, cl,x,xg, il1,il2,ilg,ilev,todt, &
+                          tend,delsig,raus,work,vint)
 
-      REAL A     (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL B     (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL C     (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL X     (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL WORK  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL CL    (ILG)          !<Variable description\f$[units]\f$
-      REAL XG    (ILG)          !<Variable description\f$[units]\f$
-      REAL VINT  (ILG)          !<Variable description\f$[units]\f$
-      REAL TEND  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL DELSIG(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL RAUS  (ILG)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-C     * GET X+ (IN ARRAY TEND) FROM X-. SAVE X(I,ILEV) IN VINT(I).
-  
-      DO 100 I=IL1,IL2
-         VINT(I)   = X(I,ILEV)
-         X(I,ILEV) = X(I,ILEV) +TODT*CL(I)*XG(I)
-  100 CONTINUE
-  
-      CALL VROSSR(TEND, A,B,C,X,WORK,ILG,IL1,IL2,ILEV)
-  
-      DO 150 I=IL1,IL2
-         X(I,ILEV) = VINT(I)
-  150 CONTINUE
-  
-C     * GET TENDENCY FROM X- AND X+.
-  
-      DO 200 L=1,ILEV 
-      DO 200 I=IL1,IL2
-         TEND(I,L) = (TEND(I,L)-X(I,L))*(1./TODT) 
-  200 CONTINUE
-  
-C     * CALCULATE VERTICAL INTEGRAL VINT. 
-  
-      DO 300 I=IL1,IL2
-         VINT(I) = 0. 
-  300 CONTINUE
-  
-      DO 400 L=1,ILEV 
-      DO 400 I=IL1,IL2
-         VINT(I) = VINT(I) +TEND(I,L)*DELSIG(I,L) 
-  400 CONTINUE
-  
-      RETURN
-      END 
+  !     * dec 07/89 - d.verseghy: same as previous version implvd6
+  !     *                         except for removal of update of
+  !     *                         surface fluxes.
+
+  !     * calculate tendencies due to vertical diffusion in hybrid model.
+  !     * the scheme is implicit backward.
+  !     * a,b,c are respectively the lower, main and upper diag.
+
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: l
+  real :: todt
+
+  real, dimension(ilg,ilev) :: a !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: b !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: c !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: x !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: work !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: xg !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vint !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tend !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: delsig !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: raus !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !     * get x+ (in array tend) from x-. save x(i,ilev) in vint(i).
+
+  do i = il1,il2
+    vint(i)   = x(i,ilev)
+    x(i,ilev) = x(i,ilev) + todt * cl(i) * xg(i)
+  end do ! loop 100
+
+  call vrossr(tend, a,b,c,x,work,ilg,il1,il2,ilev)
+
+  do i = il1,il2
+    x(i,ilev) = vint(i)
+  end do ! loop 150
+
+  !     * get tendency from x- and x+.
+
+  do l = 1,ilev
+    do i = il1,il2
+      tend(i,l) = (tend(i,l) - x(i,l)) * (1./todt)
+    end do
+  end do ! loop 200
+
+  !     * calculate vertical integral vint.
+
+  do i = il1,il2
+    vint(i) = 0.
+  end do ! loop 300
+
+  do l = 1,ilev
+    do i = il1,il2
+      vint(i) = vint(i) + tend(i,l) * delsig(i,l)
+    end do
+  end do ! loop 400
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

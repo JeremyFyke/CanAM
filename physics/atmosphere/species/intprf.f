@@ -1,62 +1,77 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INTPRF(FBBCROW,FBBCROL,FAIRROW,FAIRROL,
-     1                  ILG,IL1,IL2,LEVWF,LEVAIR,DELT,GMT,IDAY,MDAY)
-C
-C     * KNUT VON SALZEN - JUL 27,2009. NEW ROUTINE TO DO INTERPOLATION
-C     *                                OF FBBC AND FAIR, BASED ON INTHEM.
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, DIMENSION(ILG,LEVWF)  :: FBBCROW    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LEVWF)  :: FBBCROL    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LEVAIR) :: FAIRROW    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LEVAIR) :: FAIRROL    !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C--------------------------------------------------------------------
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY.
-C
-      SEC0=REAL(IDAY)*86400. + GMT
-C
-      FMSEC=REAL(MDAY)*86400.
-      IF(FMSEC.LT.SEC0) FMSEC=FMSEC+365.*86400.
-C
-      SECSM=FMSEC-SEC0
-C
-C     * GENERAL INTERPOLATION.
-C
-      DO 20 L=1,LEVWF
-      DO 20 I=IL1,IL2
-        FBBCROW(I,L) = ((SECSM-DELT)*FBBCROW(I,L) + DELT*FBBCROL(I,L))
-     1                 /SECSM
-  20  CONTINUE
-      DO 30 L=1,LEVAIR
-      DO 30 I=IL1,IL2
-        FAIRROW(I,L) = ((SECSM-DELT)*FAIRROW(I,L) + DELT*FAIRROL(I,L))
-     1                 /SECSM
-  30  CONTINUE
-C
-      RETURN
-      END 
+subroutine intprf(fbbcrow,fbbcrol,fairrow,fairrol, &
+                  ilg,il1,il2,levwf,levair,delt,gmt,iday,mday)
+  !
+  !     * knut von salzen - jul 27,2009. new routine to do interpolation
+  !     *                                of fbbc and fair, based on inthem.
+  implicit none
+  real :: delt
+  real :: fmsec
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: l
+  integer :: levair
+  integer :: levwf
+  integer :: mday
+  real :: sec0
+  real :: secsm
+  !
+  real, dimension(ilg,levwf)  :: fbbcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,levwf)  :: fbbcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,levair) :: fairrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,levair) :: fairrol !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  sec0 = real(iday) * 86400. + gmt
+  !
+  fmsec = real(mday) * 86400.
+  if (fmsec < sec0) fmsec = fmsec + 365. * 86400.
+  !
+  secsm = fmsec - sec0
+  !
+  !     * general interpolation.
+  !
+  do l = 1,levwf
+    do i = il1,il2
+      fbbcrow(i,l) = ((secsm - delt) * fbbcrow(i,l) + delt * fbbcrol(i,l)) &
+                     /secsm
+    end do
+  end do ! loop 20
+  do l = 1,levair
+    do i = il1,il2
+      fairrow(i,l) = ((secsm - delt) * fairrow(i,l) + delt * fairrol(i,l)) &
+                     /secsm
+    end do
+  end do ! loop 30
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

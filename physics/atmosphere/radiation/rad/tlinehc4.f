@@ -1,298 +1,321 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!        
-      SUBROUTINE TLINEHC4(TAUG, COEF1U, COEF1D, COEF2U, COEF2D, Q, CO2,
-     1                    DP, DIP, DIR, DT, INPTR, INPT, LEV1,
-     2                    IL1, IL2, ILG, LAY)
-C
-C     * FEB 09,2009 - J.LI.     NEW VERSION FOR GCM15H:
-C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK OR
-C     *                           TEMPORARY WORK ARRAYS TO HOLD
-C     *                           MIXING RATIOS OF GHG DEPENDING ON
-C     *                           A PASSED, SPECIFIED OPTION. 
-C     * APR 18,2008 - M.LAZARE. PREVIOUS VERSION TLINEHC3 FOR GCM15G:
-C     *                         - COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *                           FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                           OF "RADFORCE" MODEL OPTION. 
-C     * MAY 05,2006 - M.LAZARE. PREVIOIUS VERSION TLINEHC2 FOR GCM15E:
-C     *                         - IMPLEMENT RPN FIX FOR INPT.
-C     * APR 25,2003 - J.LI.     PREVIOUS VERSION TLINEHC FOR GCM15D.
-C----------------------------------------------------------------------C
-C     THIS SUBROUTINE DETERMINES THE OPTICAL DEPTH FOR H2O AND CO2 IN  C
-C     THE REGION OF 540-800 CM-1                                      C
-C                                                                      C
-C     TAUG: GASEOUS OPTICAL DEPTH                                      C
-C     S:    INPUT H2O MIXING RATIO FOR EACH LAYER                      C
-C     DP:   AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).     C
-C     DIP:  INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO NEIGHBORING C
-C           STANDARD INPUT DATA PRESSURE LEVELS                        C
-C     DIR:  INTERPRETATION FACTOR FOR MASS RATIO OF H2O / CO2 BETWEEN  C
-C           TWO NEIGHBORING STANDARD INPUT RATIOS                      C
-C     DT:   LAYER TEMPERATURE - 250 K                                  C
-C     INPR: NUMBER OF THE RATIO LEVEL FOR THE STANDARD 5 RATIOS        C
-C     INPT: NUMBER OF THE LEVEL FOR THE STANDARD INPUT DATA PRESSURES  C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   COEF1U(5,11)       !<Variable description\f$[units]\f$
-      REAL   COEF1D(5,5,7)      !<Variable description\f$[units]\f$
-      REAL   COEF2U(5,11)       !<Variable description\f$[units]\f$
-      REAL   COEF2D(5,5,7)      !<Variable description\f$[units]\f$
-      REAL   Q(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL   CO2(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   DP(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   DIP(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   DIR(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   DT(ILG,LAY)        !<Variable description\f$[units]\f$
-      INTEGER INPTR(ILG,LAY)    !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG,LAY)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C=======================================================================
-      DO 300 K = LEV1, LAY
-       IF (INPT(1,K) .LT. 950)                                      THEN
-        DO 100 I = IL1, IL2
-         M =  INPT(I,K)
-         IF (M .LE. 11)                                             THEN
-          N     =  M + 1
-          IF (M .GT. 0)                                             THEN
-            X1  =  COEF1U(1,M) + DT(I,K) * (COEF1U(2,M) + DT(I,K) * 
-     1            (COEF1U(3,M) + DT(I,K) * (COEF1U(4,M) +
-     2             DT(I,K) * COEF1U(5,M))))
-            Y1  =  COEF2U(1,M) + DT(I,K) * (COEF2U(2,M) + DT(I,K) * 
-     1            (COEF2U(3,M) + DT(I,K) * (COEF2U(4,M) +
-     2             DT(I,K) * COEF2U(5,M))))
-          ELSE
-            X1  =  0.0
-            Y1  =  0.0
-          ENDIF
-          IF (M .LT. 11)                                            THEN
-            X2  =  COEF1U(1,N) + DT(I,K) * (COEF1U(2,N) + DT(I,K) * 
-     1            (COEF1U(3,N) + DT(I,K) * (COEF1U(4,N) +
-     2             DT(I,K) * COEF1U(5,N))))
-            Y2  =  COEF2U(1,N) + DT(I,K) * (COEF2U(2,N) + DT(I,K) * 
-     1            (COEF2U(3,N) + DT(I,K) * (COEF2U(4,N) +
-     2             DT(I,K) * COEF2U(5,N))))
-          ELSE
-            X2  =  COEF1D(1,1,1) + DT(I,K) * (COEF1D(2,1,1) + DT(I,K) *
-     1            (COEF1D(3,1,1) + DT(I,K) * (COEF1D(4,1,1) +
-     2             DT(I,K) * COEF1D(5,1,1))))
-            Y2  =  COEF2D(1,1,1) + DT(I,K) * (COEF2D(2,1,1) + DT(I,K) *
-     1            (COEF2D(3,1,1) + DT(I,K) * (COEF2D(4,1,1) +
-     2             DT(I,K) * COEF2D(5,1,1))))
-          ENDIF
-         ELSE
-          J     =  M - 11
-          N     =  J + 1
-          L     =  INPTR(I,K)
-          IF (L .LT. 1)                                             THEN
-            X1  =  COEF1D(1,1,J) + DT(I,K) * (COEF1D(2,1,J) + DT(I,K) * 
-     1            (COEF1D(3,1,J) + DT(I,K) * (COEF1D(4,1,J) +
-     2             DT(I,K) * COEF1D(5,1,J))))
-            X2  =  COEF1D(1,1,N) + DT(I,K) * (COEF1D(2,1,N) + DT(I,K) * 
-     1            (COEF1D(3,1,N) + DT(I,K) * (COEF1D(4,1,N) +
-     2             DT(I,K) * COEF1D(5,1,N))))
-C
-            Y1  =  COEF2D(1,1,J) + DT(I,K) * (COEF2D(2,1,J) + DT(I,K) * 
-     1            (COEF2D(3,1,J) + DT(I,K) * (COEF2D(4,1,J) +
-     2             DT(I,K) * COEF2D(5,1,J))))
-            Y2  =  COEF2D(1,1,N) + DT(I,K) * (COEF2D(2,1,N) + DT(I,K) * 
-     1            (COEF2D(3,1,N) + DT(I,K) * (COEF2D(4,1,N) +
-     2             DT(I,K) * COEF2D(5,1,N))))
-C
-          ELSE IF (L .LT. 5)                                        THEN
-            LP1 =  L + 1
-            X11 =  COEF1D(1,L,J) + DT(I,K) * (COEF1D(2,L,J) + DT(I,K) * 
-     1            (COEF1D(3,L,J) + DT(I,K) * (COEF1D(4,L,J) +
-     2             DT(I,K) * COEF1D(5,L,J))))
-            X21 =  COEF1D(1,L,N) + DT(I,K) * (COEF1D(2,L,N) + DT(I,K) * 
-     1            (COEF1D(3,L,N) + DT(I,K) * (COEF1D(4,L,N) +
-     2             DT(I,K) * COEF1D(5,L,N))))
-C
-            Y11 =  COEF2D(1,L,J) + DT(I,K) * (COEF2D(2,L,J) + DT(I,K) * 
-     1            (COEF2D(3,L,J) + DT(I,K) * (COEF2D(4,L,J) +
-     2             DT(I,K) * COEF2D(5,L,J))))
-            Y21 =  COEF2D(1,L,N) + DT(I,K) * (COEF2D(2,L,N) + DT(I,K) * 
-     1            (COEF2D(3,L,N) + DT(I,K) * (COEF2D(4,L,N) +
-     2             DT(I,K) * COEF2D(5,L,N))))
-C
-            X12 =  COEF1D(1,LP1,J) + DT(I,K) * (COEF1D(2,LP1,J) +
-     1                               DT(I,K) * (COEF1D(3,LP1,J) + 
-     2                               DT(I,K) * (COEF1D(4,LP1,J) + 
-     3                               DT(I,K) * COEF1D(5,LP1,J))))
-            X22 =  COEF1D(1,LP1,N) + DT(I,K) * (COEF1D(2,LP1,N) +
-     1                               DT(I,K) * (COEF1D(3,LP1,N) + 
-     2                               DT(I,K) * (COEF1D(4,LP1,N) + 
-     3                               DT(I,K) * COEF1D(5,LP1,N))))
-C
-            Y12 =  COEF2D(1,LP1,J) + DT(I,K) * (COEF2D(2,LP1,J) +
-     1                               DT(I,K) * (COEF2D(3,LP1,J) + 
-     2                               DT(I,K) * (COEF2D(4,LP1,J) + 
-     3                               DT(I,K) * COEF2D(5,LP1,J))))
-            Y22 =  COEF2D(1,LP1,N) + DT(I,K) * (COEF2D(2,LP1,N) +
-     1                               DT(I,K) * (COEF2D(3,LP1,N) + 
-     2                               DT(I,K) * (COEF2D(4,LP1,N) + 
-     3                               DT(I,K) * COEF2D(5,LP1,N))))
-C
-            X1  =  X11 + (X12 - X11) * DIR(I,K)
-            X2  =  X21 + (X22 - X21) * DIR(I,K)
-            Y1  =  Y11 + (Y12 - Y11) * DIR(I,K)
-            Y2  =  Y21 + (Y22 - Y21) * DIR(I,K)
-          ELSE
-            X1  =  COEF1D(1,5,J) + DT(I,K) * (COEF1D(2,5,J) + DT(I,K) * 
-     1            (COEF1D(3,5,J) + DT(I,K) * (COEF1D(4,5,J) +
-     2             DT(I,K) * COEF1D(5,5,J))))
-            X2  =  COEF1D(1,5,N) + DT(I,K) * (COEF1D(2,5,N) + DT(I,K) * 
-     1            (COEF1D(3,5,N) + DT(I,K) * (COEF1D(4,5,N) +
-     2             DT(I,K) * COEF1D(5,5,N))))
-            Y1  =  COEF2D(1,5,J) + DT(I,K) * (COEF2D(2,5,J) + DT(I,K) * 
-     1            (COEF2D(3,5,J) + DT(I,K) * (COEF2D(4,5,J) +
-     2             DT(I,K) * COEF2D(5,5,J))))
-            Y2  =  COEF2D(1,5,N) + DT(I,K) * (COEF2D(2,5,N) + DT(I,K) *
-     1            (COEF2D(3,5,N) + DT(I,K) * (COEF2D(4,5,N) +
-     2             DT(I,K) * COEF2D(5,5,N))))
-          ENDIF
-         ENDIF
-C
-         TAUG(I,K) = ( (X1 + (X2 - X1) * DIP(I,K)) * Q(I,K) +
-     1                 (Y1 + (Y2 - Y1) * DIP(I,K)) * CO2(I,K) ) * 
-     2                DP(I,K)
-  100   CONTINUE
+!
+subroutine tlinehc4(taug, coef1u, coef1d, coef2u, coef2d, q, co2, &
+                    dp, dip, dir, dt, inptr, inpt, lev1, &
+                    il1, il2, ilg, lay)
+  !
+  !     * feb 09,2009 - j.li.     new version for gcm15h:
+  !     *                         - 3d ghg implemented, thus no need
+  !     *                           for "trace" common block or
+  !     *                           temporary work arrays to hold
+  !     *                           mixing ratios of ghg depending on
+  !     *                           a passed, specified option.
+  !     * apr 18,2008 - m.lazare. previous version tlinehc3 for gcm15g:
+  !     *                         - cosmetic change to add threadprivate
+  !     *                           for common block "trace", in support
+  !     *                           of "radforce" model option.
+  !     * may 05,2006 - m.lazare. previoius version tlinehc2 for gcm15e:
+  !     *                         - implement rpn fix for inpt.
+  !     * apr 25,2003 - j.li.     previous version tlinehc for gcm15d.
+  !----------------------------------------------------------------------c
+  !     this subroutine determines the optical depth for h2o and co2 in  c
+  !     the region of 540-800 cm-1                                      c
+  !                                                                      c
+  !     taug: gaseous optical depth                                      c
+  !     s:    input h2o mixing ratio for each layer                      c
+  !     dp:   air mass path for a model layer (exlained in raddriv).     c
+  !     dip:  interpretation factor for pressure between two neighboring c
+  !           standard input data pressure levels                        c
+  !     dir:  interpretation factor for mass ratio of h2o / co2 between  c
+  !           two neighboring standard input ratios                      c
+  !     dt:   layer temperature - 250 k                                  c
+  !     inpr: number of the ratio level for the standard 5 ratios        c
+  !     inpt: number of the level for the standard input data pressures  c
+  !----------------------------------------------------------------------c
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: l
+  integer :: lay
+  integer :: lev1
+  integer :: lp1
+  integer :: m
+  integer :: n
+  real :: x1
+  real :: x11
+  real :: x12
+  real :: x2
+  real :: x21
+  real :: x22
+  real :: y1
+  real :: y11
+  real :: y12
+  real :: y2
+  real :: y21
+  real :: y22
+  !
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, dimension(5,11) :: coef1u !< Variable description\f$[units]\f$
+  real, dimension(5,5,7) :: coef1d !< Variable description\f$[units]\f$
+  real, dimension(5,11) :: coef2u !< Variable description\f$[units]\f$
+  real, dimension(5,5,7) :: coef2d !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inptr !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !=======================================================================
+  do k = lev1, lay
+    if (inpt(1,k) < 950) then
+      do i = il1, il2
+        m =  inpt(i,k)
+        if (m <= 11) then
+          n     =  m + 1
+          if (m > 0) then
+            x1  =  coef1u(1,m) + dt(i,k) * (coef1u(2,m) + dt(i,k) * &
+                  (coef1u(3,m) + dt(i,k) * (coef1u(4,m) + &
+                  dt(i,k) * coef1u(5,m))))
+            y1  =  coef2u(1,m) + dt(i,k) * (coef2u(2,m) + dt(i,k) * &
+                  (coef2u(3,m) + dt(i,k) * (coef2u(4,m) + &
+                  dt(i,k) * coef2u(5,m))))
+          else
+            x1  =  0.0
+            y1  =  0.0
+          end if
+          if (m < 11) then
+            x2  =  coef1u(1,n) + dt(i,k) * (coef1u(2,n) + dt(i,k) * &
+                  (coef1u(3,n) + dt(i,k) * (coef1u(4,n) + &
+                  dt(i,k) * coef1u(5,n))))
+            y2  =  coef2u(1,n) + dt(i,k) * (coef2u(2,n) + dt(i,k) * &
+                  (coef2u(3,n) + dt(i,k) * (coef2u(4,n) + &
+                  dt(i,k) * coef2u(5,n))))
+          else
+            x2  =  coef1d(1,1,1) + dt(i,k) * (coef1d(2,1,1) + dt(i,k) * &
+                  (coef1d(3,1,1) + dt(i,k) * (coef1d(4,1,1) + &
+                  dt(i,k) * coef1d(5,1,1))))
+            y2  =  coef2d(1,1,1) + dt(i,k) * (coef2d(2,1,1) + dt(i,k) * &
+                  (coef2d(3,1,1) + dt(i,k) * (coef2d(4,1,1) + &
+                  dt(i,k) * coef2d(5,1,1))))
+          end if
+        else
+          j     =  m - 11
+          n     =  j + 1
+          l     =  inptr(i,k)
+          if (l < 1) then
+            x1  =  coef1d(1,1,j) + dt(i,k) * (coef1d(2,1,j) + dt(i,k) * &
+                  (coef1d(3,1,j) + dt(i,k) * (coef1d(4,1,j) + &
+                  dt(i,k) * coef1d(5,1,j))))
+            x2  =  coef1d(1,1,n) + dt(i,k) * (coef1d(2,1,n) + dt(i,k) * &
+                  (coef1d(3,1,n) + dt(i,k) * (coef1d(4,1,n) + &
+                  dt(i,k) * coef1d(5,1,n))))
+            !
+            y1  =  coef2d(1,1,j) + dt(i,k) * (coef2d(2,1,j) + dt(i,k) * &
+                  (coef2d(3,1,j) + dt(i,k) * (coef2d(4,1,j) + &
+                  dt(i,k) * coef2d(5,1,j))))
+            y2  =  coef2d(1,1,n) + dt(i,k) * (coef2d(2,1,n) + dt(i,k) * &
+                  (coef2d(3,1,n) + dt(i,k) * (coef2d(4,1,n) + &
+                  dt(i,k) * coef2d(5,1,n))))
+            !
+          else if (l < 5) then
+            lp1 =  l + 1
+            x11 =  coef1d(1,l,j) + dt(i,k) * (coef1d(2,l,j) + dt(i,k) * &
+                  (coef1d(3,l,j) + dt(i,k) * (coef1d(4,l,j) + &
+                  dt(i,k) * coef1d(5,l,j))))
+            x21 =  coef1d(1,l,n) + dt(i,k) * (coef1d(2,l,n) + dt(i,k) * &
+                  (coef1d(3,l,n) + dt(i,k) * (coef1d(4,l,n) + &
+                  dt(i,k) * coef1d(5,l,n))))
+            !
+            y11 =  coef2d(1,l,j) + dt(i,k) * (coef2d(2,l,j) + dt(i,k) * &
+                  (coef2d(3,l,j) + dt(i,k) * (coef2d(4,l,j) + &
+                  dt(i,k) * coef2d(5,l,j))))
+            y21 =  coef2d(1,l,n) + dt(i,k) * (coef2d(2,l,n) + dt(i,k) * &
+                  (coef2d(3,l,n) + dt(i,k) * (coef2d(4,l,n) + &
+                  dt(i,k) * coef2d(5,l,n))))
+            !
+            x12 =  coef1d(1,lp1,j) + dt(i,k) * (coef1d(2,lp1,j) + &
+                  dt(i,k) * (coef1d(3,lp1,j) + &
+                  dt(i,k) * (coef1d(4,lp1,j) + &
+                  dt(i,k) * coef1d(5,lp1,j))))
+            x22 =  coef1d(1,lp1,n) + dt(i,k) * (coef1d(2,lp1,n) + &
+                  dt(i,k) * (coef1d(3,lp1,n) + &
+                  dt(i,k) * (coef1d(4,lp1,n) + &
+                  dt(i,k) * coef1d(5,lp1,n))))
+            !
+            y12 =  coef2d(1,lp1,j) + dt(i,k) * (coef2d(2,lp1,j) + &
+                  dt(i,k) * (coef2d(3,lp1,j) + &
+                  dt(i,k) * (coef2d(4,lp1,j) + &
+                  dt(i,k) * coef2d(5,lp1,j))))
+            y22 =  coef2d(1,lp1,n) + dt(i,k) * (coef2d(2,lp1,n) + &
+                  dt(i,k) * (coef2d(3,lp1,n) + &
+                  dt(i,k) * (coef2d(4,lp1,n) + &
+                  dt(i,k) * coef2d(5,lp1,n))))
+            !
+            x1  =  x11 + (x12 - x11) * dir(i,k)
+            x2  =  x21 + (x22 - x21) * dir(i,k)
+            y1  =  y11 + (y12 - y11) * dir(i,k)
+            y2  =  y21 + (y22 - y21) * dir(i,k)
+          else
+            x1  =  coef1d(1,5,j) + dt(i,k) * (coef1d(2,5,j) + dt(i,k) * &
+                  (coef1d(3,5,j) + dt(i,k) * (coef1d(4,5,j) + &
+                  dt(i,k) * coef1d(5,5,j))))
+            x2  =  coef1d(1,5,n) + dt(i,k) * (coef1d(2,5,n) + dt(i,k) * &
+                  (coef1d(3,5,n) + dt(i,k) * (coef1d(4,5,n) + &
+                  dt(i,k) * coef1d(5,5,n))))
+            y1  =  coef2d(1,5,j) + dt(i,k) * (coef2d(2,5,j) + dt(i,k) * &
+                  (coef2d(3,5,j) + dt(i,k) * (coef2d(4,5,j) + &
+                  dt(i,k) * coef2d(5,5,j))))
+            y2  =  coef2d(1,5,n) + dt(i,k) * (coef2d(2,5,n) + dt(i,k) * &
+                  (coef2d(3,5,n) + dt(i,k) * (coef2d(4,5,n) + &
+                  dt(i,k) * coef2d(5,5,n))))
+          end if
+        end if
+        !
+        taug(i,k) = ( (x1 + (x2 - x1) * dip(i,k)) * q(i,k) + &
+                    (y1 + (y2 - y1) * dip(i,k)) * co2(i,k) ) * &
+                    dp(i,k)
+      end do ! loop 100
 
-       ELSE
-        M =  INPT(1,K) - 1000
-        DO 200 I = IL1, IL2
-         IF (M .LE. 11)                                             THEN
-          N     =  M + 1
-          IF (M .GT. 0)                                             THEN
-            X1  =  COEF1U(1,M) + DT(I,K) * (COEF1U(2,M) + DT(I,K) * 
-     1            (COEF1U(3,M) + DT(I,K) * (COEF1U(4,M) +
-     2             DT(I,K) * COEF1U(5,M))))
-            Y1  =  COEF2U(1,M) + DT(I,K) * (COEF2U(2,M) + DT(I,K) * 
-     1            (COEF2U(3,M) + DT(I,K) * (COEF2U(4,M) +
-     2             DT(I,K) * COEF2U(5,M))))
-          ELSE
-            X1  =  0.0
-            Y1  =  0.0
-          ENDIF
-          IF (M .LT. 11)                                            THEN
-            X2  =  COEF1U(1,N) + DT(I,K) * (COEF1U(2,N) + DT(I,K) * 
-     1            (COEF1U(3,N) + DT(I,K) * (COEF1U(4,N) +
-     2             DT(I,K) * COEF1U(5,N))))
-            Y2  =  COEF2U(1,N) + DT(I,K) * (COEF2U(2,N) + DT(I,K) * 
-     1            (COEF2U(3,N) + DT(I,K) * (COEF2U(4,N) +
-     2             DT(I,K) * COEF2U(5,N))))
-          ELSE
-            X2  =  COEF1D(1,1,1) + DT(I,K) * (COEF1D(2,1,1) + DT(I,K) *
-     1            (COEF1D(3,1,1) + DT(I,K) * (COEF1D(4,1,1) +
-     2             DT(I,K) * COEF1D(5,1,1))))
-            Y2  =  COEF2D(1,1,1) + DT(I,K) * (COEF2D(2,1,1) + DT(I,K) *
-     1            (COEF2D(3,1,1) + DT(I,K) * (COEF2D(4,1,1) +
-     2             DT(I,K) * COEF2D(5,1,1))))
-          ENDIF
-         ELSE
-          J     =  M - 11
-          N     =  J + 1
-          L     =  INPTR(I,K)
-          IF (L .LT. 1)                                             THEN
-            X1  =  COEF1D(1,1,J) + DT(I,K) * (COEF1D(2,1,J) + DT(I,K) * 
-     1            (COEF1D(3,1,J) + DT(I,K) * (COEF1D(4,1,J) +
-     2             DT(I,K) * COEF1D(5,1,J))))
-            X2  =  COEF1D(1,1,N) + DT(I,K) * (COEF1D(2,1,N) + DT(I,K) * 
-     1            (COEF1D(3,1,N) + DT(I,K) * (COEF1D(4,1,N) +
-     2             DT(I,K) * COEF1D(5,1,N))))
-C
-            Y1  =  COEF2D(1,1,J) + DT(I,K) * (COEF2D(2,1,J) + DT(I,K) * 
-     1            (COEF2D(3,1,J) + DT(I,K) * (COEF2D(4,1,J) +
-     2             DT(I,K) * COEF2D(5,1,J))))
-            Y2  =  COEF2D(1,1,N) + DT(I,K) * (COEF2D(2,1,N) + DT(I,K) * 
-     1            (COEF2D(3,1,N) + DT(I,K) * (COEF2D(4,1,N) +
-     2             DT(I,K) * COEF2D(5,1,N))))
-C
-          ELSE IF (L .LT. 5)                                        THEN
-            LP1 =  L + 1
-            X11 =  COEF1D(1,L,J) + DT(I,K) * (COEF1D(2,L,J) + DT(I,K) * 
-     1            (COEF1D(3,L,J) + DT(I,K) * (COEF1D(4,L,J) +
-     2             DT(I,K) * COEF1D(5,L,J))))
-            X21 =  COEF1D(1,L,N) + DT(I,K) * (COEF1D(2,L,N) + DT(I,K) * 
-     1            (COEF1D(3,L,N) + DT(I,K) * (COEF1D(4,L,N) +
-     2             DT(I,K) * COEF1D(5,L,N))))
-C
-            Y11 =  COEF2D(1,L,J) + DT(I,K) * (COEF2D(2,L,J) + DT(I,K) * 
-     1            (COEF2D(3,L,J) + DT(I,K) * (COEF2D(4,L,J) +
-     2             DT(I,K) * COEF2D(5,L,J))))
-            Y21 =  COEF2D(1,L,N) + DT(I,K) * (COEF2D(2,L,N) + DT(I,K) * 
-     1            (COEF2D(3,L,N) + DT(I,K) * (COEF2D(4,L,N) +
-     2             DT(I,K) * COEF2D(5,L,N))))
-C
-            X12 =  COEF1D(1,LP1,J) + DT(I,K) * (COEF1D(2,LP1,J) +
-     1                               DT(I,K) * (COEF1D(3,LP1,J) + 
-     2                               DT(I,K) * (COEF1D(4,LP1,J) + 
-     3                               DT(I,K) * COEF1D(5,LP1,J))))
-            X22 =  COEF1D(1,LP1,N) + DT(I,K) * (COEF1D(2,LP1,N) +
-     1                               DT(I,K) * (COEF1D(3,LP1,N) + 
-     2                               DT(I,K) * (COEF1D(4,LP1,N) + 
-     3                               DT(I,K) * COEF1D(5,LP1,N))))
-C
-            Y12 =  COEF2D(1,LP1,J) + DT(I,K) * (COEF2D(2,LP1,J) +
-     1                               DT(I,K) * (COEF2D(3,LP1,J) + 
-     2                               DT(I,K) * (COEF2D(4,LP1,J) + 
-     3                               DT(I,K) * COEF2D(5,LP1,J))))
-            Y22 =  COEF2D(1,LP1,N) + DT(I,K) * (COEF2D(2,LP1,N) +
-     1                               DT(I,K) * (COEF2D(3,LP1,N) + 
-     2                               DT(I,K) * (COEF2D(4,LP1,N) + 
-     3                               DT(I,K) * COEF2D(5,LP1,N))))
-C
-            X1  =  X11 + (X12 - X11) * DIR(I,K)
-            X2  =  X21 + (X22 - X21) * DIR(I,K)
-            Y1  =  Y11 + (Y12 - Y11) * DIR(I,K)
-            Y2  =  Y21 + (Y22 - Y21) * DIR(I,K)
-          ELSE
-            X1  =  COEF1D(1,5,J) + DT(I,K) * (COEF1D(2,5,J) + DT(I,K) * 
-     1            (COEF1D(3,5,J) + DT(I,K) * (COEF1D(4,5,J) +
-     2             DT(I,K) * COEF1D(5,5,J))))
-            X2  =  COEF1D(1,5,N) + DT(I,K) * (COEF1D(2,5,N) + DT(I,K) * 
-     1            (COEF1D(3,5,N) + DT(I,K) * (COEF1D(4,5,N) +
-     2             DT(I,K) * COEF1D(5,5,N))))
-            Y1  =  COEF2D(1,5,J) + DT(I,K) * (COEF2D(2,5,J) + DT(I,K) * 
-     1            (COEF2D(3,5,J) + DT(I,K) * (COEF2D(4,5,J) +
-     2             DT(I,K) * COEF2D(5,5,J))))
-            Y2  =  COEF2D(1,5,N) + DT(I,K) * (COEF2D(2,5,N) + DT(I,K) *
-     1            (COEF2D(3,5,N) + DT(I,K) * (COEF2D(4,5,N) +
-     2             DT(I,K) * COEF2D(5,5,N))))
-          ENDIF
-         ENDIF
-C
-         TAUG(I,K) = ( (X1 + (X2 - X1) * DIP(I,K)) * Q(I,K) +
-     1                 (Y1 + (Y2 - Y1) * DIP(I,K)) * CO2(I,K) ) * 
-     2                DP(I,K)
-  200   CONTINUE
-       ENDIF
-  300 CONTINUE
+    else
+      m =  inpt(1,k) - 1000
+      do i = il1, il2
+        if (m <= 11) then
+          n     =  m + 1
+          if (m > 0) then
+            x1  =  coef1u(1,m) + dt(i,k) * (coef1u(2,m) + dt(i,k) * &
+                  (coef1u(3,m) + dt(i,k) * (coef1u(4,m) + &
+                  dt(i,k) * coef1u(5,m))))
+            y1  =  coef2u(1,m) + dt(i,k) * (coef2u(2,m) + dt(i,k) * &
+                  (coef2u(3,m) + dt(i,k) * (coef2u(4,m) + &
+                  dt(i,k) * coef2u(5,m))))
+          else
+            x1  =  0.0
+            y1  =  0.0
+          end if
+          if (m < 11) then
+            x2  =  coef1u(1,n) + dt(i,k) * (coef1u(2,n) + dt(i,k) * &
+                  (coef1u(3,n) + dt(i,k) * (coef1u(4,n) + &
+                  dt(i,k) * coef1u(5,n))))
+            y2  =  coef2u(1,n) + dt(i,k) * (coef2u(2,n) + dt(i,k) * &
+                  (coef2u(3,n) + dt(i,k) * (coef2u(4,n) + &
+                  dt(i,k) * coef2u(5,n))))
+          else
+            x2  =  coef1d(1,1,1) + dt(i,k) * (coef1d(2,1,1) + dt(i,k) * &
+                  (coef1d(3,1,1) + dt(i,k) * (coef1d(4,1,1) + &
+                  dt(i,k) * coef1d(5,1,1))))
+            y2  =  coef2d(1,1,1) + dt(i,k) * (coef2d(2,1,1) + dt(i,k) * &
+                  (coef2d(3,1,1) + dt(i,k) * (coef2d(4,1,1) + &
+                  dt(i,k) * coef2d(5,1,1))))
+          end if
+        else
+          j     =  m - 11
+          n     =  j + 1
+          l     =  inptr(i,k)
+          if (l < 1) then
+            x1  =  coef1d(1,1,j) + dt(i,k) * (coef1d(2,1,j) + dt(i,k) * &
+                  (coef1d(3,1,j) + dt(i,k) * (coef1d(4,1,j) + &
+                  dt(i,k) * coef1d(5,1,j))))
+            x2  =  coef1d(1,1,n) + dt(i,k) * (coef1d(2,1,n) + dt(i,k) * &
+                  (coef1d(3,1,n) + dt(i,k) * (coef1d(4,1,n) + &
+                  dt(i,k) * coef1d(5,1,n))))
+            !
+            y1  =  coef2d(1,1,j) + dt(i,k) * (coef2d(2,1,j) + dt(i,k) * &
+                  (coef2d(3,1,j) + dt(i,k) * (coef2d(4,1,j) + &
+                  dt(i,k) * coef2d(5,1,j))))
+            y2  =  coef2d(1,1,n) + dt(i,k) * (coef2d(2,1,n) + dt(i,k) * &
+                  (coef2d(3,1,n) + dt(i,k) * (coef2d(4,1,n) + &
+                  dt(i,k) * coef2d(5,1,n))))
+            !
+          else if (l < 5) then
+            lp1 =  l + 1
+            x11 =  coef1d(1,l,j) + dt(i,k) * (coef1d(2,l,j) + dt(i,k) * &
+                  (coef1d(3,l,j) + dt(i,k) * (coef1d(4,l,j) + &
+                  dt(i,k) * coef1d(5,l,j))))
+            x21 =  coef1d(1,l,n) + dt(i,k) * (coef1d(2,l,n) + dt(i,k) * &
+                  (coef1d(3,l,n) + dt(i,k) * (coef1d(4,l,n) + &
+                  dt(i,k) * coef1d(5,l,n))))
+            !
+            y11 =  coef2d(1,l,j) + dt(i,k) * (coef2d(2,l,j) + dt(i,k) * &
+                  (coef2d(3,l,j) + dt(i,k) * (coef2d(4,l,j) + &
+                  dt(i,k) * coef2d(5,l,j))))
+            y21 =  coef2d(1,l,n) + dt(i,k) * (coef2d(2,l,n) + dt(i,k) * &
+                  (coef2d(3,l,n) + dt(i,k) * (coef2d(4,l,n) + &
+                  dt(i,k) * coef2d(5,l,n))))
+            !
+            x12 =  coef1d(1,lp1,j) + dt(i,k) * (coef1d(2,lp1,j) + &
+                  dt(i,k) * (coef1d(3,lp1,j) + &
+                  dt(i,k) * (coef1d(4,lp1,j) + &
+                  dt(i,k) * coef1d(5,lp1,j))))
+            x22 =  coef1d(1,lp1,n) + dt(i,k) * (coef1d(2,lp1,n) + &
+                  dt(i,k) * (coef1d(3,lp1,n) + &
+                  dt(i,k) * (coef1d(4,lp1,n) + &
+                  dt(i,k) * coef1d(5,lp1,n))))
+            !
+            y12 =  coef2d(1,lp1,j) + dt(i,k) * (coef2d(2,lp1,j) + &
+                  dt(i,k) * (coef2d(3,lp1,j) + &
+                  dt(i,k) * (coef2d(4,lp1,j) + &
+                  dt(i,k) * coef2d(5,lp1,j))))
+            y22 =  coef2d(1,lp1,n) + dt(i,k) * (coef2d(2,lp1,n) + &
+                  dt(i,k) * (coef2d(3,lp1,n) + &
+                  dt(i,k) * (coef2d(4,lp1,n) + &
+                  dt(i,k) * coef2d(5,lp1,n))))
+            !
+            x1  =  x11 + (x12 - x11) * dir(i,k)
+            x2  =  x21 + (x22 - x21) * dir(i,k)
+            y1  =  y11 + (y12 - y11) * dir(i,k)
+            y2  =  y21 + (y22 - y21) * dir(i,k)
+          else
+            x1  =  coef1d(1,5,j) + dt(i,k) * (coef1d(2,5,j) + dt(i,k) * &
+                  (coef1d(3,5,j) + dt(i,k) * (coef1d(4,5,j) + &
+                  dt(i,k) * coef1d(5,5,j))))
+            x2  =  coef1d(1,5,n) + dt(i,k) * (coef1d(2,5,n) + dt(i,k) * &
+                  (coef1d(3,5,n) + dt(i,k) * (coef1d(4,5,n) + &
+                  dt(i,k) * coef1d(5,5,n))))
+            y1  =  coef2d(1,5,j) + dt(i,k) * (coef2d(2,5,j) + dt(i,k) * &
+                  (coef2d(3,5,j) + dt(i,k) * (coef2d(4,5,j) + &
+                  dt(i,k) * coef2d(5,5,j))))
+            y2  =  coef2d(1,5,n) + dt(i,k) * (coef2d(2,5,n) + dt(i,k) * &
+                  (coef2d(3,5,n) + dt(i,k) * (coef2d(4,5,n) + &
+                  dt(i,k) * coef2d(5,5,n))))
+          end if
+        end if
+        !
+        taug(i,k) = ( (x1 + (x2 - x1) * dip(i,k)) * q(i,k) + &
+                    (y1 + (y2 - y1) * dip(i,k)) * co2(i,k) ) * &
+                    dp(i,k)
+      end do ! loop 200
+    end if
+  end do ! loop 300
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -300,4 +323,4 @@ C
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

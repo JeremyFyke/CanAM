@@ -1,107 +1,132 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE FREECONV(LKICEH,T0,TLAK,RHOIW,NLAK,NLAKMAX,ILG,IL1,IL2)
-C=======================================================================
-C     * DEC 10/16 - M.LAZARE. INTEGER TIMEKEEPING VARIABLES REMOVED.
-      IMPLICIT NONE
-C
-C ----* LAKE MODEL VARIABLES *----------------------------------------
-C
-      INTEGER NLAKMAX                   !<Variable description\f$[units]\f$        
-      INTEGER,DIMENSION(ILG) :: NLAK    !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: T0         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LKICEH     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK!<Variable description\f$[units]\f$
-C
-C ----* INPUT *-------------------------------------------
-C
-      INTEGER ILG       !<Variable description\f$[units]\f$
-      INTEGER IL1       !<Variable description\f$[units]\f$
-      INTEGER IL2       !<Variable description\f$[units]\f$
-      REAL RHOIW        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
+  !=======================================================================
+  !     * dec 10/16 - m.lazare. integer :: timekeeping variables removed.
+  implicit none
+  !
+  ! ----* lake model variables *----------------------------------------
+  !
+  integer :: nlakmax !< Variable description\f$[units]\f$
+  integer,dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  real,dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
+  !
+  ! ----* input *-------------------------------------------
+  !
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  real :: rhoiw !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C ----* CLASS COMMON BLOCKS *------------------------------------------
-C
-      REAL DELT,TFREZ
-      REAL TKECN,TKECF,TKECE,TKECS,TKECL,HDPTHMIN,
-     1     TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,DHMAX,DUMAX
-      COMMON /CLASS1/ DELT,TFREZ                                       
-      COMMON /LAKECON/ TKECN,TKECF,TKECE,TKECS,HDPTHMIN,        
-     2                 TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,
-     3                 DHMAX,TKECL,DUMAX
-C
-C ----* LOCAL VARIABLES *---------------------------------------------
-C
-      INTEGER I,J,K,NMIX
-      REAL ZTOP,ZBOT,TTEST,RHO1,RHO2,TC1,TC2,TBAR,XXX,ICEBOT
-C=======================================================================
-C
-      DO 100 I=IL1,IL2
-         IF (LKICEH(I) .LE. 0.0) THEN
-           TC1=T0(I)-TFREZ
-           TC2=TLAK(I,1)-TFREZ
-           CALL EQNST(XXX,RHO1,TC1,0.05)
-           CALL EQNST(XXX,RHO2,TC2,0.5)
-           IF (RHO1 .GT. RHO2) THEN
-             TBAR=((DELSKIN*RHO1*T0(I))+(DELZLK*RHO2*TLAK(I,1)))/
-     >             ((DELSKIN*RHO1)+(DELZLK*RHO2))
-             T0(I)=TBAR
-             TLAK(I,1)=TBAR
-           ENDIF
-         ENDIF
-         ICEBOT=RHOIW*LKICEH(I)
-        
-        NMIX=1
-        DO 420, J=1,NLAK(I)-1
-          ZTOP=DELSKIN + (J-1)*DELZLK
-          ZBOT=ZTOP+DELZLK
-          IF (ICEBOT .LE. ZTOP) THEN
-           TC1=TLAK(I,J)-TFREZ
-           TC2=TLAK(I,J+1)-TFREZ
-Cmdm       TTEST=(TC1-3.9816)*(TC2-3.9816)
-           TTEST=(TC1-3.98275)*(TC2-3.98275)
-           CALL EQNST(XXX,RHO1,TC1,ZBOT)
-           CALL EQNST(XXX,RHO2,TC2,ZBOT+DELZLK)
-C--------- MIX LAYERS IF RHO1>RHO2 OR TEMPERATURES SPAN 
-C--------- T_MAXDENSITY=3.9816 C.
-          IF ((RHO1 .GT. RHO2) .OR. (TTEST .LT. 0.0)) THEN
-            TBAR=((NMIX*RHO1*TLAK(I,J))+(RHO2*TLAK(I,J+1)))/
-     >                      (NMIX*RHO1+RHO2)
-            DO 430, K=J-NMIX+1,J+1
-              TLAK(I,K)=TBAR
-430         CONTINUE
-            NMIX=NMIX+1
-Cmdm        WRITE(6,6666) "static instability removed under ice:"
-          ELSE
-            NMIX=1
-          ENDIF
-         ENDIF
-420     CONTINUE
-100   CONTINUE
-6666  FORMAT(A37,4I5,F5.1)
-      RETURN
-      END
+  !
+  ! ----* class common blocks *------------------------------------------
+  !
+  real :: delt
+  real :: tfrez
+  real :: tkecn
+  real :: tkecf
+  real :: tkece
+  real :: tkecs
+  real :: tkecl
+  real :: hdpthmin
+  real :: tkemin
+  real :: delmax
+  real :: delmin
+  real :: emsw
+  real :: delzlk
+  real :: delskin
+  real :: dhmax
+  real :: dumax
+  common /class1/ delt,tfrez
+  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
+                  tkemin,delmax,delmin,emsw,delzlk,delskin, &
+                  dhmax,tkecl,dumax
+  !
+  ! ----* local variables *---------------------------------------------
+  !
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: nmix
+  real :: ztop
+  real :: zbot
+  real :: ttest
+  real :: rho1
+  real :: rho2
+  real :: tc1
+  real :: tc2
+  real :: tbar
+  real :: xxx
+  real :: icebot
+  !=======================================================================
+  !
+  do i = il1,il2
+    if (lkiceh(i) <= 0.0) then
+      tc1 = t0(i) - tfrez
+      tc2 = tlak(i,1) - tfrez
+      call eqnst(xxx,rho1,tc1,0.05)
+      call eqnst(xxx,rho2,tc2,0.5)
+      if (rho1 > rho2) then
+        tbar = ((delskin * rho1 * t0(i)) + (delzlk * rho2 * tlak(i,1)))/ &
+                    ((delskin * rho1) + (delzlk * rho2))
+        t0(i) = tbar
+        tlak(i,1) = tbar
+      end if
+    end if
+    icebot = rhoiw * lkiceh(i)
+
+    nmix = 1
+    do, j = 1,nlak(i) - 1
+      ztop = delskin + (j - 1) * delzlk
+      zbot = ztop + delzlk
+      if (icebot <= ztop) then
+        tc1 = tlak(i,j) - tfrez
+        tc2 = tlak(i,j + 1) - tfrez
+        ! mdm       ttest=(tc1-3.9816)*(tc2-3.9816)
+        ttest = (tc1 - 3.98275) * (tc2 - 3.98275)
+        call eqnst(xxx,rho1,tc1,zbot)
+        call eqnst(xxx,rho2,tc2,zbot + delzlk)
+        !--------- mix layers if rho1>rho2 or temperatures span
+        !--------- t_maxdensity=3.9816 c.
+        if ((rho1 > rho2) .or. (ttest < 0.0)) then
+          tbar = ((nmix * rho1 * tlak(i,j)) + (rho2 * tlak(i,j + 1)))/ &
+                   (nmix * rho1 + rho2)
+          do, k = j - nmix + 1,j + 1
+            tlak(i,k) = tbar
+          end do ! loop 430
+          nmix = nmix + 1
+          ! mdm        write(6,6666) "static instability removed under ice:"
+        else
+          nmix = 1
+        end if
+      end if
+    end do ! loop 420
+  end do ! loop 100
+6666 format(a37,4i5,f5.1)
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

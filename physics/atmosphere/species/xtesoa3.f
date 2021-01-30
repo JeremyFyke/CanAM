@@ -1,81 +1,105 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE XTESOA3(XEMIS,PRESSG,DSHJ,EOSTROW,IPAM,DOC,
-     1                   IOCO,IOCY,ILG,IL1,IL2,ILEV,LEV,
-     2                   NTRAC,ZTMST)
-C
-C     * JUN 18/2013 - K.VONSALZEN/ NEW VERSION FOR GCM17+:
-C     *               M.LAZARE.    - ADD CONDITION TO SET WGT=1. FOR
-C     *                              SPECIAL CASE WHERE HSO2=LSO2.
-C     *                            - ADD SUPPORT FOR THE PLA OPTION
-C     *                              "DOC" ARRAY, "IPAM" SWITCH NOW PASSED.  
-C     * APR 26/10 - K.VONSALZEN. PREVIOUS VERSION XTESOA2 FOR GCM15I+:
-C     *                          - ZF AND PF CALCULATED ONE-TIME AT
-C     *                            BEGINNING OF PHYSICS AND ZF
-C     *                            PASSED IN, WITH INTERNAL CALCULATION
-C     *                            THUS REMOVED AND NO NEED TO PASS
-C     *                            IN SHBJ,T.
-C     *                          - EMISSIONS ACCUMULATED INTO GENERAL
-C     *                            "XEMIS" ARRAY RATHER THAN UPDATING
-C     *                            XROW (XROW UPDATED FROM XEMIS IN
-C     *                            THE PHYSICS). 
-C     *                          - REMOVAL OF DIAGNOSTIC FIELDS
-C     *                            CALCULATION, SO NO NEED TO PASS
-C     *                            IN "SAVERAD" OR "ISVCHEM".
-C     *                          - WGT=0 (IE NO EMISSIONS IN LAYER)
-C     *                            IF IT IS ABOVE TOP OR BELOW BASE
-C     *                            OF EMISSIONS.
-C     * KNUT VON SALZEN - FEB 07,2009. PREVIOUS ROUTINE XTESOA FOR 
-C     *                                GCM15H TO APPLY EMISSIONS FOR ESOT.
-C     *                                THIS USED TO BE IN OLD XTEAERO.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, DIMENSION(ILG) :: EOSTROW           !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EOBBROW           !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PRESSG            !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DSHJ         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DOC          !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NTRAC) :: XEMIS  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      COMMON /PARAMS/ WW,     TW,    A,     ASQ,  GRAV, RGAS,  RGOCP,
-     1                RGOASQ, CPRES, RGASV, CPRESV
-C-------------------------------------------------------------------
-      POM2OC=1./1.4
-      DO 30 IL=IL1,IL2
-        FACT = ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))*POM2OC
-        EOC=EOSTROW(IL)
-        IF ( IPAM.EQ.0 ) THEN
-          XEMIS(IL,ILEV,IOCO)=XEMIS(IL,ILEV,IOCO)+0.5*EOC*FACT
-          XEMIS(IL,ILEV,IOCY)=XEMIS(IL,ILEV,IOCY)+0.5*EOC*FACT
-        ELSE
-          DOC(IL,ILEV)=DOC(IL,ILEV)+EOC*FACT/POM2OC/ZTMST
-        ENDIF
-   30 CONTINUE      
-C
-      RETURN
-      END 
+subroutine xtesoa3(xemis,pressg,dshj,eostrow,ipam,doc, &
+                   ioco,iocy,ilg,il1,il2,ilev,lev, &
+                   ntrac,ztmst)
+  !
+  !     * jun 18/2013 - k.vonsalzen/ new version for gcm17+:
+  !     *               m.lazare.    - add condition to set wgt=1. for
+  !     *                              special case where hso2=lso2.
+  !     *                            - add support for the pla option
+  !     *                              "doc" array, "ipam" switch now passed.
+  !     * apr 26/10 - k.vonsalzen. previous version xtesoa2 for gcm15i+:
+  !     *                          - zf and pf calculated one-time at
+  !     *                            beginning of physics and zf
+  !     *                            passed in, with internal calculation
+  !     *                            thus removed and no need to pass
+  !     *                            in shbj,t.
+  !     *                          - emissions accumulated into general
+  !     *                            "xemis" array rather than updating
+  !     *                            xrow (xrow updated from xemis in
+  !     *                            the physics).
+  !     *                          - removal of diagnostic fields
+  !     *                            calculation, so no need to pass
+  !     *                            in "saverad" or "isvchem".
+  !     *                          - wgt=0 (ie no emissions in layer)
+  !     *                            if it is above top or below base
+  !     *                            of emissions.
+  !     * knut von salzen - feb 07,2009. previous routine xtesoa for
+  !     *                                gcm15h to apply emissions for esot.
+  !     *                                this used to be in old xteaero.
+  !
+  implicit none
+  real :: a
+  real :: asq
+  real :: cpres
+  real :: cpresv
+  real :: eoc
+  real :: fact
+  real :: grav
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ioco
+  integer :: iocy
+  integer :: ipam
+  integer :: lev
+  integer :: ntrac
+  real :: pom2oc
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: tw
+  real :: ww
+  real :: ztmst
+  !
+  real, dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eobbrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: doc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
+                 rgoasq, cpres, rgasv, cpresv
+  !-------------------------------------------------------------------
+  pom2oc = 1./1.4
+  do il = il1,il2
+    fact = ztmst * grav/(dshj(il,ilev) * pressg(il)) * pom2oc
+    eoc = eostrow(il)
+    if (ipam == 0) then
+      xemis(il,ilev,ioco) = xemis(il,ilev,ioco) + 0.5 * eoc * fact
+      xemis(il,ilev,iocy) = xemis(il,ilev,iocy) + 0.5 * eoc * fact
+    else
+      doc(il,ilev) = doc(il,ilev) + eoc * fact/pom2oc/ztmst
+    end if
+  end do ! loop 30
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

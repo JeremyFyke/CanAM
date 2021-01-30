@@ -1,188 +1,184 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TOTAL_CLD_FRAC2(CLDT,CLDO,CLWT,CICT,                 ! OUTPUT
-     1                          CLW, CIC, REL, REI, DZ,               ! INPUT  
-     2                          CLDWATMIN, ILG, IL1, IL2, ILEV, NXLOC) 
+subroutine total_cld_frac2(cldt,cldo,clwt,cict, & ! output
+                                 clw, cic, rel, rei, dz, & ! input
+                                 cldwatmin, ilg, il1, il2, ilev, nxloc)
 
-!     APR 29/2012 - M. LAZARE.  SEPARATE CLOUD WATER/ICE CALCULATION.
-!     FEB 5, 2009 - JASON COLE. ORIGINAL VERSION TOTAL_CLD_FRAC FOR GCM15G/H/I.
-!
-! SUBROUTINE TO COMPUTE THE TOTAL CLOUD FRACTION USING SUBCOLUMNS FROM 
-! THE STOCHASTIC CLOUD GENERATOR (CLD_GEN_DRIVER2).  DONE IN TWO WAYS:
-! USING ALL CLOUDY SUBCOLUMNS CONTAINING AT LEAST CLDWATMIN CLOUD WATER (CLDT)
-! AND USING ONLY CLOUDY SUBCOLUMNS WITH VERTICALLY INTEGRATED VISIBLE OPTICAL 
-! THICKNESS OF 0.2 (CLDO) WHICH IS A BIT MORE CONSISTENT WITH ISCCP AND CERES
-! OBSERVATIONS
+  !     apr 29/2012 - m. lazare.  separate cloud water/ice calculation.
+  !     feb 5, 2009 - jason cole. original version total_cld_frac for gcm15g/h/i.
+  !
+  ! subroutine to compute the total cloud fraction using subcolumns from
+  ! the stochastic cloud generator (cld_gen_driver2).  done in two ways:
+  ! using all cloudy subcolumns containing at least cldwatmin cloud water (cldt)
+  ! and using only cloudy subcolumns with vertically integrated visible optical
+  ! thickness of 0.2 (cldo) which is a bit more consistent with isccp and ceres
+  ! observations
 
-      IMPLICIT NONE
+  implicit none
 
-!
-! OUTPUT 
-!
+  !
+  ! output
+  !
 
-      REAL, DIMENSION(ILG),INTENT(OUT) :: CLDT !<TOTAL CLOUD FRACTION (USING CLDWATMIN THRESHOLD)\f$[units]\f$
-      REAL, DIMENSION(ILG),INTENT(OUT) :: CLDO !<TOTAL CLOUD FRACTION (USING TAU > 0.2 THRESHOLD)\f$[units]\f$
-      REAL, DIMENSION(ILG),INTENT(OUT) :: CLWT !<TOTAL CLOUD LIQUID WATER PATH (KG/M2)\f$[units]\f$
-      REAL, DIMENSION(ILG),INTENT(OUT) :: CICT !<TOTAL CLOUD ICE PATH (KG/M2)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: cldt !< TOTAL CLOUD FRACTION (USING CLDWATMIN THRESHOLD)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: cldo !< TOTAL CLOUD FRACTION (USING TAU > 0.2 THRESHOLD)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: clwt !< TOTAL CLOUD LIQUID WATER PATH (KG/M2)\f$[units]\f$
+  real, dimension(ilg),intent(out) :: cict !< TOTAL CLOUD ICE PATH (KG/M2)\f$[units]\f$
 
-!
-! INPUT 
-!
-      
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: CLW !<CLOUD LIQUID WATER                 (UNITS)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: CIC !<CLOUD ICE WATER                     (UNITS)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: REL !<CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: REI !<CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)\f$[units]\f$
+  !
+  ! input
+  !
 
-      REAL, DIMENSION(ILG,ILEV),INTENT(IN) :: DZ !<LAYER THICKNESS (M)\f$[units]\f$
- 
-      REAL, INTENT(IN) :: CLDWATMIN !<THRESHOLD TO COMPUTE CLDT\f$[units]\f$
-      
-      INTEGER, INTENT(IN) :: ILG !<NUMBER OF GCM COLUMNS\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL1 !<STARTING GCM COLUMN\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL2 !<ENDING GCM COLUMN\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILEV !<NUMBER OF VERTICAL LAYERS\f$[units]\f$
-      INTEGER, INTENT(IN) :: NXLOC !<NUMBER OF SUBCOLUMNS\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C=================================================================
+  real, dimension(ilg,ilev,nxloc),intent(in) :: clw !< CLOUD LIQUID WATER                 (UNITS)\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: cic !< CLOUD ICE WATER                     (UNITS)\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: rel !< CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS)\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: rei !< CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)\f$[units]\f$
 
-!
-! LOCAL
-!
-      
-      REAL, PARAMETER :: 
-     1 MIN_TAU = 0.2,    ! THRESHOLD TO COMPUTE CLDO
-     2 R_ONE   = 1.0,
-     3 R_ZERO  = 0.0
- 
-      REAL, DIMENSION(ILG) ::
-     1 CUMTAU,                ! ACCUMULATE CLOUD OPTICAL THICKNESS
-     2 COUNT_CLDY
- 
-      REAL ::
-     1 INVREL,     
-     2 REI_LOC,        
-     3 INVREI,
-     4 TAU_VIS,
-     5 TAULIQVIS,
-     6 TAUICEVIS,
-     7 R_NXLOC,
-     8 CLW_PATH,
-     9 CIC_PATH 
+  real, dimension(ilg,ilev),intent(in) :: dz !< LAYER THICKNESS (M)\f$[units]\f$
 
-      INTEGER ::
-     1 I,
-     2 L,
-     3 ICOL
+  real, intent(in) :: cldwatmin !< THRESHOLD TO COMPUTE CLDT\f$[units]\f$
 
-! INITIALIZE VARIABLES
- 
-      DO I = IL1, IL2
-         CLDT(I) = R_ZERO
-         CLDO(I) = R_ZERO
-         CLWT(I) = R_ZERO
-         CICT(I) = R_ZERO 
-      END DO
+  integer, intent(in) :: ilg !< NUMBER OF GCM COLUMNS\f$[units]\f$
+  integer, intent(in) :: il1 !< STARTING GCM COLUMN\f$[units]\f$
+  integer, intent(in) :: il2 !< ENDING GCM COLUMN\f$[units]\f$
+  integer, intent(in) :: ilev !< NUMBER OF VERTICAL LAYERS\f$[units]\f$
+  integer, intent(in) :: nxloc !< NUMBER OF SUBCOLUMNS\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !=================================================================
 
-      R_NXLOC = REAL(NXLOC)
+  !
+  ! local
+  !
 
-      DO ICOL = 1, NXLOC
+  real, parameter :: min_tau = 0.2, & ! threshold to compute cldo
+                         r_one   = 1.0, &
+                         r_zero  = 0.0
 
-        DO I = IL1, IL2
-           COUNT_CLDY(I) = R_ZERO
-           CUMTAU(I)     = R_ZERO
-        END DO
+  real, dimension(ilg) :: cumtau ! accumulate cloud optical thickness
+  real, dimension(ilg) :: count_cldy
 
-        DO L = 1, ILEV
-           DO I = IL1, IL2
+  real :: invrel
+  real :: rei_loc
+  real :: invrei
+  real :: tau_vis
+  real :: tauliqvis
+  real :: tauicevis
+  real :: r_nxloc
+  real :: clw_path
+  real :: cic_path
 
-              TAU_VIS  = R_ZERO
-              CLW_PATH = CLW(I,L,ICOL)*DZ(I,L)
-              CIC_PATH = CIC(I,L,ICOL)*DZ(I,L)
+  integer :: i
+  integer :: l
+  integer :: icol
 
-! CALCULATION FOR CLDT
-              IF (CLW_PATH .GT. CLDWATMIN) THEN
-                 COUNT_CLDY(I) = R_ONE
-                 CLWT(I) = CLWT(I) + CLW_PATH/1000.
-              END IF
-              IF (CIC_PATH .GT. CLDWATMIN) THEN
-                 COUNT_CLDY(I) = R_ONE
-                 CICT(I) = CICT(I) + CIC_PATH/1000.
-              END IF
+  ! initialize variables
 
-! CALCULATION FOR CLDO
+  do i = il1, il2
+    cldt(i) = r_zero
+    cldo(i) = r_zero
+    clwt(i) = r_zero
+    cict(i) = r_zero
+  end do
 
-              IF ((CLW_PATH .GT. CLDWATMIN  .OR.
-     1             CIC_PATH .GT. CLDWATMIN) .AND.
-     2             CUMTAU(I) .LT. MIN_TAU) THEN
+  r_nxloc = real(nxloc)
 
-! COMPUTE CLOUD OPTICAL THICKNESS FOR THIS VOLUME
+  do icol = 1, nxloc
 
-                 INVREL = R_ONE/REL(I,L,ICOL)
+    do i = il1, il2
+      count_cldy(i) = r_zero
+      cumtau(i)     = r_zero
+    end do
 
-                 REI_LOC = 1.5396*REI(I,L,ICOL) ! CONVERT TO GENERALIZED DIMENSION
-                 INVREI  = R_ONE/REI_LOC
+    do l = 1, ilev
+      do i = il1, il2
 
-                 IF (CLW_PATH .GT. CLDWATMIN) THEN
-                    TAULIQVIS = CLW(I,L,ICOL)
-     1                        * (4.483e-04 + INVREL * (1.501 + INVREL
-     2                        * (7.441e-01 - INVREL * 9.620e-01)))
-                 ELSE
-                    TAULIQVIS = R_ZERO
-                 END IF
-                 
-                 IF (CIC_PATH .GT. CLDWATMIN) THEN
-                    TAUICEVIS = CIC(I,L,ICOL) 
-     1                        * (-0.303108e-04 + 0.251805e+01 * INVREI)  
-                 ELSE
-                    TAUICEVIS = R_ZERO
-                 END IF
+        tau_vis  = r_zero
+        clw_path = clw(i,l,icol) * dz(i,l)
+        cic_path = cic(i,l,icol) * dz(i,l)
 
-                 TAU_VIS = (TAULIQVIS+TAUICEVIS)*DZ(I,L)
-              END IF
+        ! calculation for cldt
+        if (clw_path > cldwatmin) then
+          count_cldy(i) = r_one
+          clwt(i) = clwt(i) + clw_path/1000.
+        end if
+        if (cic_path > cldwatmin) then
+          count_cldy(i) = r_one
+          cict(i) = cict(i) + cic_path/1000.
+        end if
 
-              CUMTAU(I) = CUMTAU(I) + TAU_VIS
+        ! calculation for cldo
 
-           END DO ! I
-        END DO ! L
+        if ((clw_path > cldwatmin  .or. &
+            cic_path > cldwatmin) .and. &
+            cumtau(i) < min_tau) then
 
-        DO I = IL1, IL2
-           CLDT(I) = CLDT(I) + COUNT_CLDY(I)
+          ! compute cloud optical thickness for this volume
 
-           IF (CUMTAU(I) .GT. MIN_TAU) THEN
-              CLDO(I) = CLDO(I) + R_ONE
-           END IF
-        END DO ! I
+          invrel = r_one/rel(i,l,icol)
 
-      END DO ! ICOL
+          rei_loc = 1.5396 * rei(i,l,icol) ! convert to generalized dimension
+          invrei  = r_one/rei_loc
 
-      DO I = IL1, IL2
-         CLDT(I) = CLDT(I)/R_NXLOC
-         CLDO(I) = CLDO(I)/R_NXLOC
-         CLWT(I) = CLWT(I)/R_NXLOC
-         CICT(I) = CICT(I)/R_NXLOC
-      END DO
-      
-      RETURN
-      END
+          if (clw_path > cldwatmin) then
+            tauliqvis = clw(i,l,icol) &
+                                * (4.483e-04 + invrel * (1.501 + invrel &
+                                * (7.441e-01 - invrel * 9.620e-01)))
+          else
+            tauliqvis = r_zero
+          end if
+
+          if (cic_path > cldwatmin) then
+            tauicevis = cic(i,l,icol) &
+                                * ( - 0.303108e-04 + 0.251805e+01 * invrei)
+          else
+            tauicevis = r_zero
+          end if
+
+          tau_vis = (tauliqvis + tauicevis) * dz(i,l)
+        end if
+
+        cumtau(i) = cumtau(i) + tau_vis
+
+      end do ! i
+    end do ! l
+
+    do i = il1, il2
+      cldt(i) = cldt(i) + count_cldy(i)
+
+      if (cumtau(i) > min_tau) then
+        cldo(i) = cldo(i) + r_one
+      end if
+    end do ! i
+
+  end do ! icol
+
+  do i = il1, il2
+    cldt(i) = cldt(i)/r_nxloc
+    cldo(i) = cldo(i)/r_nxloc
+    clwt(i) = clwt(i)/r_nxloc
+    cict(i) = cict(i)/r_nxloc
+  end do
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -190,4 +186,4 @@ C=================================================================
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

@@ -1,196 +1,192 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE COMPUTE_CLD_TAU(WRKB, CLDA,                           ! OUTPUT
-     1                           CLW, CIC, REL, REI, DZ,               ! INPUT  
-     2                           WRKA, CLDWATMIN, ILG, IL1, IL2, ILEV, 
-     3                           NXLOC,NBS) 
+subroutine compute_cld_tau(wrkb, clda, & ! output
+                                 clw, cic, rel, rei, dz, & ! input
+                                 wrka, cldwatmin, ilg, il1, il2, ilev, &
+                                 nxloc,nbs)
 
-!     18 APR 2018 - JASON COLE  INITIAL VERSION
-!
-! COMPUTE THE CLOUD-MEAN CLOUD OPTICAL THICKNESS AT 550 NM AND TO IT ADD
-! THE AEROSOL OPTICAL THICKNESS FROM THE FIRST (VISIBLE) BAND, AKA 
-! WRKA.
+  !     18 apr 2018 - jason cole  initial version
+  !
+  ! compute the cloud-mean cloud optical thickness at 550 nm and to it add
+  ! the aerosol optical thickness from the first (visible) band, aka
+  ! wrka.
 
-      IMPLICIT NONE
+  implicit none
 
-!
-! OUTPUT 
-!
+  !
+  ! output
+  !
 
-      REAL, DIMENSION(ILG,NBS),INTENT(OUT) :: WRKB!<CLOUD PLUS AEROSOL VISIBLE OPITCAL THICKNESS
+  real, dimension(ilg,nbs),intent(out) :: wrkb !< CLOUD PLUS AEROSOL VISIBLE OPITCAL THICKNESS
 
-      REAL, DIMENSION(ILG),INTENT(OUT) :: CLDA !<TOTAL CLOUD FRACTION THAT IS CONSISTENT WITH WRKB
+  real, dimension(ilg),intent(out) :: clda !< TOTAL CLOUD FRACTION THAT IS CONSISTENT WITH WRKB
 
-!
-! INPUT 
-!
-      
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: CLW !<CLOUD LIQUID WATER                  (UNITS)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: CIC !<CLOUD ICE WATER                     (UNITS)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: REL !<CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV,NXLOC),INTENT(IN) :: REI !<CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)\f$[units]\f$
+  !
+  ! input
+  !
 
-      REAL, DIMENSION(ILG,NBS),INTENT(IN) :: WRKA !<AEROSOL OPTICAL THICKNESS FOR EACH BAND\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: clw !< CLOUD LIQUID WATER                  (UNITS)\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: cic !< CLOUD ICE WATER                     (UNITS)\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: rel !< CLOUD LIQUID WATER EFFECTIVE RADIUS (MICRONS)\f$[units]\f$
+  real, dimension(ilg,ilev,nxloc),intent(in) :: rei !< CLOUD ICE WATER EFFECTIVE DIAMETER  (MICRONS)\f$[units]\f$
 
-      REAL, DIMENSION(ILG,ILEV),INTENT(IN) :: DZ !<LAYER THICKNESS (M)\f$[units]\f$
- 
-      REAL, INTENT(IN) :: CLDWATMIN !<THRESHOLD WATER CONTENT\f$[units]\f$
-      
-      INTEGER, INTENT(IN) :: ILG   !<NUMBER OF GCM COLUMNS\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL1   !<STARTING GCM COLUMN\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL2   !<ENDING GCM COLUMN\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILEV  !<NUMBER OF VERTICAL LAYERS\f$[units]\f$
-      INTEGER, INTENT(IN) :: NXLOC !<NUMBER OF SUBCOLUMNS\f$[units]\f$
-      INTEGER, INTENT(IN) :: NBS   !<NUMBER OF SOLAR BANDS\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================      
+  real, dimension(ilg,nbs),intent(in) :: wrka !< AEROSOL OPTICAL THICKNESS FOR EACH BAND\f$[units]\f$
 
-!
-! LOCAL
-!
-      
-      REAL, PARAMETER :: 
-     1 R_ONE   = 1.0,
-     2 R_ZERO  = 0.0
- 
-      REAL, DIMENSION(ILG) ::
-     1 CUMTAU,                ! ACCUMULATE CLOUD OPTICAL THICKNESS IN VERTICAL
-     2 SUMTAU,                ! ACCUMULATE CLOUD OPTICAL THICKNESS FROM EACH SUBCOLUMN
-     2 COUNT_CLDY,
-     3 CLDT
- 
-      REAL ::
-     1 INVREL,     
-     2 REI_LOC,        
-     3 INVREI,
-     4 TAU_VIS,
-     5 TAULIQVIS,
-     6 TAUICEVIS,
-     7 CLW_PATH,
-     8 CIC_PATH,
-     9 R_NXLOC
+  real, dimension(ilg,ilev),intent(in) :: dz !< LAYER THICKNESS (M)\f$[units]\f$
 
-      INTEGER ::
-     1 I,
-     2 L,
-     3 IB,
-     3 ICOL
+  real, intent(in) :: cldwatmin !< THRESHOLD WATER CONTENT\f$[units]\f$
 
-! INITIALIZE VARIABLES
+  integer, intent(in) :: ilg !< NUMBER OF GCM COLUMNS\f$[units]\f$
+  integer, intent(in) :: il1 !< STARTING GCM COLUMN\f$[units]\f$
+  integer, intent(in) :: il2 !< ENDING GCM COLUMN\f$[units]\f$
+  integer, intent(in) :: ilev !< NUMBER OF VERTICAL LAYERS\f$[units]\f$
+  integer, intent(in) :: nxloc !< NUMBER OF SUBCOLUMNS\f$[units]\f$
+  integer, intent(in) :: nbs !< NUMBER OF SOLAR BANDS\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      R_NXLOC = REAL(NXLOC)
+  !
+  ! local
+  !
 
-      DO IB = 1, NBS
-         DO I = IL1, IL2
-            WRKB(I,IB) = R_ZERO
-         END DO ! I
-      END DO ! IB
+  real, parameter :: r_one = 1.0, &
+                         r_zero  = 0.0
 
-      DO I = IL1, IL2
-         CLDT(I)   = R_ZERO
-         CLDA(I)   = R_ZERO
-         SUMTAU(I) = R_ZERO
-      END DO
+  real, dimension(ilg) :: cumtau ! accumulate cloud optical thickness in vertical
+  real, dimension(ilg) :: sumtau ! accumulate cloud optical thickness from each subcolumn
+  real, dimension(ilg) :: count_cldy
+  real, dimension(ilg) :: cldt
 
-      DO ICOL = 1, NXLOC
+  real :: invrel
+  real :: rei_loc
+  real :: invrei
+  real :: tau_vis
+  real :: tauliqvis
+  real :: tauicevis
+  real :: clw_path
+  real :: cic_path
+  real :: r_nxloc
 
-        DO I = IL1, IL2
-           COUNT_CLDY(I) = R_ZERO
-           CUMTAU(I)     = R_ZERO
-        END DO
+  integer :: i
+  integer :: l
+  integer :: ib
+  integer :: icol
 
-        DO L = 1, ILEV
-           DO I = IL1, IL2
+  ! initialize variables
 
-              TAU_VIS  = R_ZERO
-              CLW_PATH = CLW(I,L,ICOL)*DZ(I,L)
-              CIC_PATH = CIC(I,L,ICOL)*DZ(I,L)
+  r_nxloc = real(nxloc)
 
-! CALCULATION FOR CLDT
-              IF (CLW_PATH .GT. CLDWATMIN) THEN
-                 COUNT_CLDY(I) = R_ONE
-              END IF
-              IF (CIC_PATH .GT. CLDWATMIN) THEN
-                 COUNT_CLDY(I) = R_ONE
-              END IF
+  do ib = 1, nbs
+    do i = il1, il2
+      wrkb(i,ib) = r_zero
+    end do ! i
+  end do ! ib
 
-! CALCULATION OF CLOUD OPTICAL THICKNESS
+  do i = il1, il2
+    cldt(i)   = r_zero
+    clda(i)   = r_zero
+    sumtau(i) = r_zero
+  end do
 
-              IF ((CLW_PATH .GT. CLDWATMIN  .OR.
-     1             CIC_PATH .GT. CLDWATMIN)) THEN
+  do icol = 1, nxloc
 
-! COMPUTE CLOUD OPTICAL THICKNESS FOR THIS VOLUME
+    do i = il1, il2
+      count_cldy(i) = r_zero
+      cumtau(i)     = r_zero
+    end do
 
-                 INVREL = R_ONE/REL(I,L,ICOL)
+    do l = 1, ilev
+      do i = il1, il2
 
-                 REI_LOC = 1.5396*REI(I,L,ICOL) ! CONVERT TO GENERALIZED DIMENSION
-                 INVREI  = R_ONE/REI_LOC
+        tau_vis  = r_zero
+        clw_path = clw(i,l,icol) * dz(i,l)
+        cic_path = cic(i,l,icol) * dz(i,l)
 
-                 IF (CLW_PATH .GT. CLDWATMIN) THEN
-                    TAULIQVIS = CLW(I,L,ICOL)
-     1                        * (4.483e-04 + INVREL * (1.501 + INVREL
-     2                        * (7.441e-01 - INVREL * 9.620e-01)))
-                 ELSE
-                    TAULIQVIS = R_ZERO
-                 END IF
-                 
-                 IF (CIC_PATH .GT. CLDWATMIN) THEN
-                    TAUICEVIS = CIC(I,L,ICOL) 
-     1                        * (-0.303108e-04 + 0.251805e+01 * INVREI)  
-                 ELSE
-                    TAUICEVIS = R_ZERO
-                 END IF
+        ! calculation for cldt
+        if (clw_path > cldwatmin) then
+          count_cldy(i) = r_one
+        end if
+        if (cic_path > cldwatmin) then
+          count_cldy(i) = r_one
+        end if
 
-                 TAU_VIS = (TAULIQVIS+TAUICEVIS)*DZ(I,L)
-              END IF
+        ! calculation of cloud optical thickness
 
-              CUMTAU(I) = CUMTAU(I) + TAU_VIS
+        if ((clw_path > cldwatmin  .or. &
+            cic_path > cldwatmin)) then
 
-           END DO ! I
-        END DO ! L
+          ! compute cloud optical thickness for this volume
 
-        DO I = IL1, IL2
-           CLDT(I)   = CLDT(I) + COUNT_CLDY(I)
-           SUMTAU(I) = SUMTAU(I) + CUMTAU(I)
-        END DO ! I
+          invrel = r_one/rel(i,l,icol)
 
-      END DO ! ICOL
+          rei_loc = 1.5396 * rei(i,l,icol) ! convert to generalized dimension
+          invrei  = r_one/rei_loc
 
-      DO IB = 1, NBS
-         DO I = IL1, IL2
-            IF (CLDT(I) > R_ZERO) THEN
-               WRKB(I,IB) = SUMTAU(I)/CLDT(I)
-            ELSE
-               WRKB(I,IB) = R_ZERO
-            END IF
-            
-            CLDA(I) = CLDT(I)/R_NXLOC
+          if (clw_path > cldwatmin) then
+            tauliqvis = clw(i,l,icol) &
+                                * (4.483e-04 + invrel * (1.501 + invrel &
+                                * (7.441e-01 - invrel * 9.620e-01)))
+          else
+            tauliqvis = r_zero
+          end if
 
-! ADD IN THE AEROSOLS FROM BAND 1 (VISIBLE)
-            WRKB(I,IB) = WRKB(I,IB) + WRKA(I,1)
-         END DO ! I
-      END DO ! IB
-      
-      RETURN
-      END
+          if (cic_path > cldwatmin) then
+            tauicevis = cic(i,l,icol) &
+                                * ( - 0.303108e-04 + 0.251805e+01 * invrei)
+          else
+            tauicevis = r_zero
+          end if
+
+          tau_vis = (tauliqvis + tauicevis) * dz(i,l)
+        end if
+
+        cumtau(i) = cumtau(i) + tau_vis
+
+      end do ! i
+    end do ! l
+
+    do i = il1, il2
+      cldt(i)   = cldt(i) + count_cldy(i)
+      sumtau(i) = sumtau(i) + cumtau(i)
+    end do ! i
+
+  end do ! icol
+
+  do ib = 1, nbs
+    do i = il1, il2
+      if (cldt(i) > r_zero) then
+        wrkb(i,ib) = sumtau(i)/cldt(i)
+      else
+        wrkb(i,ib) = r_zero
+      end if
+
+      clda(i) = cldt(i)/r_nxloc
+
+      ! add in the aerosols from band 1 (visible)
+      wrkb(i,ib) = wrkb(i,ib) + wrka(i,1)
+    end do ! i
+  end do ! ib
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -198,4 +194,4 @@ C==================================================================
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

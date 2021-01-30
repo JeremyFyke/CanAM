@@ -1,276 +1,322 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE BCAERO4 (EXTA, EXOMA, EXOMGA, FA, ABSA,
-     1                    EXTA055, OMA055, GA055, 
-     2                    EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055,
-     3                    SSA055, ABS055, BCOLOAD, BCYLOAD, CLD, WCDW,
-     4                    IL1, IL2, ILG, LAY)
-C
-C     * JUN 14,2013 - J. LI.     NEW VERSION FOR GCM17+:
-C     *                          - ADD SEMI-DIRECT EFFECT INSIDE CLOUD
-C     *                            (REQUIRES PASSING AND USING CLD AND WCDW).
-C     * APR 23,2012 - J. LI & Y. PENG. PREVIOUS VERSION BCAERO3 FOR GCM16:
-C     *                                - ADD OPTICAL PROPERTY AT 0.55 UM 
-C     *                                  AND RECALCULTE SOLAR BAND 
-C     *                                  RESULT, IN THE PREVIOUS VERSION
-C     *                                  THE ACC AND COA ARE SET OPPOSITE. 
-C     * FEB 09,2009 - M.LAZARE. PREVIOUS VERSION BCAERO2 FOR GCM15H/I:
-C     *                         - REMOVE UNUSED CODE RELATED TO RH EFFECT.
-C     * SEP/13 2007 - X. MA/    PREVIOUS VERSION BCAERO FOR GCM15F:
-C     *               J. LI.    - SEPERATE THE CODE FOR BC AND OC
-C     *                           INDIVIDUALLY.
-C     *                         - MODIFICATION TO MATCH MORE WITH
-C     *                           OTHER PART OF AEROSOL AND SIMPLIFY 
-C     *                           THE CODE.
-C     * JUNE 08,2004 - DOMINIQUE BAEUMER: ORIGINAL CODING BASED ON: 
-C                      D. BAEUMER, ET AL. J. GEOPHYS, RES. 2007 D10207
-C
-C----------------------------------------------------------------------C
-C     CALCULATION OF OPTICAL PROPERTIES FOR BC (50% ACC, 50% CM)C
-C     THIS FRACTION CAN BE CHANGED IF MORE INFO IS PROVIDED!           C
-C                                                                      C
-C     EXTA:      EXTINCTION COEFFICIENT                                C
-C     EXOMA:     EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO C
-C     EXOMGA:    EXOMA TIMES ASYMMETRY FACTOR                          C
-C     FA:        SQUARE OF ASYMMETRY FACTOR                            C
-C     ABSA:      ABSORPTION COEFFICIENT                                C
-C     BCLOAD:    BC (TOTAL) AEROSOL LOADING FOR EACH LAYER             C
-C     BCOLOAD:   BCO (HYDROPHOBIC) AEROSOL LOADING FOR EACH LAYER      C
-C     BCYLOAD:   BCY (HYDROPHYLIC) AEROSOL LOADING FOR EACH LAYER      C
-C                                                                      C
-C     BCTLDACC:  SCALED BCLOAD FOR ACCUM MODE                          C
-C     BCTLDCOA:  SCALED BCLOAD FOR COARSE MODE                         C
-C                                                                      C
-C     SPHOBC:    SOLAR OPTICAL DATA FOR HYDROPHOBIC BC,                C
-C                (NBS,6), INDEX NBS FOR SOLAR BAND, 6: 1, 2, 3 FOR EXT,C
-C                SINGLE SCATTERING ALBEDO (OMEGA), ASYMMETRY FACTOR (G)C
-C                OF ACCUM MODE, 4, 5, 6 FOR COARSE MODE                C
-C     IPHOBC:    INFRARED OPTICAL DATA FOR HYDROPHOBIC BC,             C
-C                (NBLM1,2), INDEX NBL FOR INFRARED BAND, 2: 1 FOR ACCUMC
-C                2 FOR CORASE                                          C
-C                                                                      C
-C     FBCACC: FRACTION OF BC IN ACCUM MODE                             C
-C----------------------------------------------------------------------C
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      PARAMETER (NBS = 4, NBL = 9, NBLM1 = NBL - 1, 
-     1           FBCACC = 1.0, FBCCOA = 1.0 - FBCACC)
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL EXTA(ILG,LAY,NBS)    !<Variable description\f$[units]\f$
-      REAL EXOMA(ILG,LAY,NBS)   !<Variable description\f$[units]\f$
-      REAL EXOMGA(ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL FA  (ILG,LAY,NBS)    !<Variable description\f$[units]\f$
-      REAL ABSA (ILG,LAY,NBL)   !<Variable description\f$[units]\f$
-      REAL ABSB(ILG,LAY,NBS)    !<Variable description\f$[units]\f$
-      REAL ODFB(ILG,LAY,NBS)    !<Variable description\f$[units]\f$
-      REAL EXTB(ILG,LAY,NBS)    !<Variable description\f$[units]\f$
-      REAL SSAB(ILG,LAY,NBS)    !<Variable description\f$[units]\f$
-      REAL EXTA055(ILG,LAY)     !<Variable description\f$[units]\f$
-      REAL OMA055(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL GA055(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL EXTB055(ILG,LAY)     !<Variable description\f$[units]\f$
-      REAL ODF055(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL SSA055(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL ABS055( ILG,LAY)     !<Variable description\f$[units]\f$
-      REAL CLD(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL WCDW(ILG,LAY)        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INPUT ARRAYS.
-C
-      REAL BCLOAD(ILG,LAY),BCOLOAD(ILG,LAY),BCYLOAD(ILG,LAY)
-C
-C     * INTERNAL WORK ARRAYS.
-C
-      REAL BCTLDACC(ILG,LAY), BCTLDCOA(ILG,LAY)
+subroutine bcaero4 (exta, exoma, exomga, fa, absa, &
+                    exta055, oma055, ga055, &
+                    extb, odfb, ssab, absb, extb055, odf055, &
+                    ssa055, abs055, bcoload, bcyload, cld, wcdw, &
+                    il1, il2, ilg, lay)
+  !
+  !     * jun 14,2013 - j. li.     new version for gcm17+:
+  !     *                          - add semi-direct effect inside cloud
+  !     *                            (requires passing and using cld and wcdw).
+  !     * apr 23,2012 - j. li & y. peng. previous version bcaero3 for gcm16:
+  !     *                                - add optical property at 0.55 um
+  !     *                                  and recalculte solar band
+  !     *                                  result, in the previous version
+  !     *                                  the acc and coa are set opposite.
+  !     * feb 09,2009 - m.lazare. previous version bcaero2 for gcm15h/i:
+  !     *                         - remove unused code related to rh effect.
+  !     * sep/132007 - x. ma/    previous version bcaero for gcm15f:
+  !     *               j. li.    - seperate the code for bc and oc
+  !     *                           individually.
+  !     *                         - modification to match more with
+  !     *                           other part of aerosol and simplify
+  !     *                           the code.
+  !     * june 08,2004 - dominique baeumer: original coding based on:
+  !                      d. baeumer, et al. j. geophys, res. 2007 d10207
+  !
+  !----------------------------------------------------------------------c
+  !     calculation of optical properties for bc (50% acc, 50% cm)c
+  !     this fraction can be changed if more info is provided !           c
+  !                                                                      c
+  !     exta:      extinction coefficient                                c
+  !     exoma:     extinction coefficient times single scattering albedo c
+  !     exomga:    exoma times asymmetry factor                          c
+  !     fa:        square of asymmetry factor                            c
+  !     absa:      absorption coefficient                                c
+  !     bcload:    bc (total) aerosol loading for each layer             c
+  !     bcoload:   bco (hydrophobic) aerosol loading for each layer      c
+  !     bcyload:   bcy (hydrophylic) aerosol loading for each layer      c
+  !                                                                      c
+  !     bctldacc:  scaled bcload for accum mode                          c
+  !     bctldcoa:  scaled bcload for coarse mode                         c
+  !                                                                      c
+  !     sphobc:    solar optical data for hydrophobic bc,                c
+  !                (nbs,6), index nbs for solar band, 6: 1, 2, 3 for ext,c
+  !                single scattering albedo (omega), asymmetry factor (g)c
+  !                of accum mode, 4, 5, 6 for coarse mode                c
+  !     iphobc:    infrared optical data for hydrophobic bc,             c
+  !                (nblm1,2), index nbl for infrared band, 2: 1 for accumc
+  !                2 for corase                                          c
+  !                                                                      c
+  !     fbcacc: fraction of bc in accum mode                             c
+  !----------------------------------------------------------------------c
+  !
+  implicit none
+  !
 
-      REAL SPHOBC(NBS,6), IPHOBC(NBLM1,2)
-      REAL SE055(2), SW055(2), G055(2)
+  real :: abs1
+  real :: abs2
+  real :: actfrc
+  real :: efcld
+  real :: exom
+  real :: exomg
+  real :: exomgg
+  real :: ext
+  real :: ext0551
+  real :: ext0552
+  real :: ext1
+  real :: ext2
+  real :: fbcacc
+  real :: fbccoa
+  real :: ga0551
+  real :: ga0552
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: lay
+  integer :: nbl
+  integer :: nblm1
+  integer :: nbs
+  real :: om0551
+  real :: om0552
+  real :: ssa1
+  real :: ssa2
+  real :: tmass
+  real :: x
+  real :: y
+  real :: z
+  parameter (nbs = 4, nbl = 9, nblm1 = nbl - 1, &
+                   fbcacc = 1.0, fbccoa = 1.0 - fbcacc)
+  !
+  !     * output arrays.
+  !
+  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: wcdw !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * input arrays.
+  !
+  real :: bcload(ilg,lay)
+  real :: bcoload(ilg,lay)
+  real :: bcyload(ilg,lay)
+  !
+  !     * internal work arrays.
+  !
+  real :: bctldacc(ilg,lay)
+  real :: bctldcoa(ilg,lay)
 
-      COMMON /PARAM4/ ACTFRC
-C      
-C  *  HYDROPHOBIC DATA  *
-C 
-C  *  CORRECTED DATA BY JIANGNAN
-C
-      DATA ((SPHOBC(I,J), I = 1, 4), J = 1, 6)  /
-     1 11.309423, 5.300023, 2.691659, 1.354601, 
-     2  0.227982, 0.121912, 0.048024, 0.009951,
-     3  0.357685, 0.252115, 0.160571, 0.076695,
-     1  8.700115, 6.658090, 4.179159, 2.025891,
-     2  0.444720, 0.401069, 0.327568, 0.208560,
-     3  0.676934, 0.574040, 0.459321, 0.315548  /
-C
-      DATA ((IPHOBC(I,J), I = 1, NBLM1), J = 1, 2)                     /
-     1 1.03056, .87149, .68762, .48330, .40322, .33417, .23639, .14938,
-     2  .87573, .74959, .60427, .43853, .37152, .31304, .22652, .14601 /
-C
-      DATA (SE055(J), J = 1, 2)            /
-     1 9.4789, 8.4650                      /
-C
-      DATA (SW055(J), J = 1, 2)            /
-     1 0.2093, 0.4390                      / 
-C
-      DATA (G055(J), J = 1, 2)             /
-     1 0.3348, 0.6577                      / 
-C
-C----------------------------------------------------------------------C
-C     10000. IS THE UNIT SCALED DISCUSSED IN OTHER AEROSOL ROUTINES    C
-C     FOR 0.55 UM THE ACCUMULATION MODE USING SIGMA = 2, GEOMETRY      C
-C     RADIUS R0 = 0.0118 UM (REFF = 0.03922), COARSE MODE SIGMA = 2,   C
-C     R0 = 0.06017 (REFF = 0.2 UM), ACCUMULATION MODE SIZE FOLLOWS     C
-C     HESS ETC BUL OF AMER METEOR SOC 1998                             C
-C----------------------------------------------------------------------C
-C
-      DO 100 K = 1, LAY
-      DO 100 I = IL1, IL2
-        BCLOAD(I,K)    =  BCOLOAD(I,K) + BCYLOAD(I,K)
-        X              =  10000.0 * BCLOAD(I,K)
-C
-C----------------------------------------------------------------------C
-C     ACTFRC% BC IS CONSIDERED IN THE INTERNAL MIXING OF CLOUD,        C
-C     1-ACTFRC IS TREATED AS EXTERNAL MIXING INSIDE CLOUD,             C
-C     1.0 - ACTFRC * CLD = (1.0 - ACTFRC) * CLD + 1.0 - CLD            C
-C----------------------------------------------------------------------C
-C
-        IF (CLD(I,K) .GT. 0.01 .AND. WCDW(I,K) .GT. 0.001)          THEN
-          Y            =  10000.0 * BCYLOAD(I,K)
-          Z            =  10000.0 * BCOLOAD(I,K)
-          EFCLD        =  1.0 - ACTFRC * CLD(I,K)
-          BCTLDACC(I,K)=  EFCLD * FBCACC * Y + FBCACC * Z
-          BCTLDCOA(I,K)=  EFCLD * FBCCOA * Y + FBCCOA * Z
-        ELSE
-          BCTLDACC(I,K)=  FBCACC * X
-          BCTLDCOA(I,K)=  FBCCOA * X
-        ENDIF
-  100 CONTINUE
-C
-C----------------------------------------------------------------------C
-C     SOLAR                                                            C
-C     FOR BC THE HYDROPHYLIC EFFECT ON OPTICAL PROPERTY IS TOO SMALL   C
-C     NOT ACCOUNTED FOR BOTH SOLAR AND INFRARED                        C
-C----------------------------------------------------------------------C
-C
-      DO 200 J = 1, NBS
-      DO 200 K = 1, LAY
-      DO 200 I = IL1, IL2
-C
-C --- BC ACCUMULATION MODE ---
-C
-        EXT            =  BCTLDACC(I,K) * SPHOBC(J,1)
-        EXTA(I,K,J)    =  EXTA(I,K,J) + EXT
-        EXOM           =  EXT * SPHOBC(J,2)
-        EXOMA(I,K,J)   =  EXOMA(I,K,J) + EXOM
-        EXOMG          =  EXOM * SPHOBC(J,3)
-        EXOMGA(I,K,J)  =  EXOMGA(I,K,J) + EXOMG
-        EXOMGG         =  EXOMG * SPHOBC(J,3)
-        FA(I,K,J)      =  FA(I,K,J) + EXOMGG
-C
-        ABS1           =  EXT * (1.0 - SPHOBC(J,2))
-        EXT1           =  EXT
-        SSA1           =  EXOM
-C
-C --- BC COARSE MODE ---
-C
-        EXT            =  BCTLDCOA(I,K) * SPHOBC(J,4)
-        EXTA(I,K,J)    =  EXTA(I,K,J) + EXT
-        EXOM           =  EXT * SPHOBC(J,5)
-        EXOMA(I,K,J)   =  EXOMA(I,K,J) + EXOM
-        EXOMG          =  EXOM * SPHOBC(J,6)
-        EXOMGA(I,K,J)  =  EXOMGA(I,K,J) + EXOMG
-        EXOMGG         =  EXOMG * SPHOBC(J,6)
-        FA(I,K,J)      =  FA(I,K,J) + EXOMGG
-C
-        ABS2           =  EXT * (1.0 - SPHOBC(J,5))
-        ABSB(I,K,J)    =  ABS1 + ABS2
-        EXT2           =  EXT
-        SSA2           =  EXOM
-C
-        TMASS          =  10000.0 * BCLOAD(I,K) 
-        IF (TMASS .GT. 1.E-15) THEN
-         EXTB(I,K,J)   = (EXT1+EXT2)/ TMASS
-         ODFB(I,K,J)   =  EXT1 / BCTLDACC(I,K)
-        ELSE
-         EXTB(I,K,J)   =  0.0
-         ODFB(I,K,J)   =  0.0
-        ENDIF
-C
-        IF ((EXT1+EXT2) .GT. 1.E-20) THEN
-         SSAB(I,K,J)   = (SSA1+SSA2)/(EXT1+EXT2)
-        ELSE
-         SSAB(I,K,J)   =  0.0
-        ENDIF
-C
-  200 CONTINUE
-C
-      DO 250 K = 1, LAY
-      DO 250 I = IL1, IL2
-        EXT0551        =  BCTLDACC(I,K) * SE055(1) 
-        EXT0552        =  BCTLDCOA(I,K) * SE055(2)
-        EXTA055(I,K)   =  EXTA055(I,K) + EXT0551 + EXT0552
-        OM0551         =  EXT0551 * SW055(1)
-        OM0552         =  EXT0552 * SW055(2)
-        OMA055(I,K)    =  OMA055(I,K) + OM0551 + OM0552
-        GA0551         =  OM0551 * G055(1) * G055(1)
-        GA0552         =  OM0552 * G055(2) * G055(2)
-        GA055(I,K)     =  GA055(I,K) + GA0551 + GA0552
-C
-        ABS055(I,K)    =  EXT0551*(1.0-SW055(1))+
-     1                    EXT0552*(1.0-SW055(2))
-        TMASS          =  10000.0 * BCLOAD(I,K) 
-        IF (TMASS .GT. 1.E-15) THEN
-         EXTB055(I,K)  = (EXT0551+EXT0552) / TMASS
-         ODF055(I,K)   =  EXT0551 / BCTLDACC(I,K)
-        ELSE
-         EXTB055(I,K)  =  0.0
-         ODF055(I,K)   =  0.0
-        ENDIF
-C
-        IF ((EXT0551+EXT0552) .GT. 1.E-20) THEN
-         SSA055(I,K)   = (OM0551 + OM0552) / (EXT0551+EXT0552)
-        ELSE
-         SSA055(I,K)   =  0.0
-        ENDIF
-C
-  250 CONTINUE
-C
-C----------------------------------------------------------------------C
-C     INFRARED                                                         C
-C----------------------------------------------------------------------C
-C
-      DO 300 J  = 1, NBLM1
-      DO 300 K  = 1, LAY
-      DO 300 I  = IL1, IL2
-          ABSA(I,K,J)  =  ABSA(I,K,J) + 
-     1                    BCTLDACC(I,K) * IPHOBC(J,1) +
-     2                    BCTLDCOA(I,K) * IPHOBC(J,2)
- 300  CONTINUE      
-C
-      RETURN
-      END
+  real :: sphobc(nbs,6)
+  real :: iphobc(nblm1,2)
+  real :: se055(2)
+  real :: sw055(2)
+  real :: g055(2)
+
+  common /param4/ actfrc
+  !
+  !  *  hydrophobic data  *
+  !
+  !  *  corrected data by jiangnan
+  !
+  data ((sphobc(i,j), i = 1, 4), j = 1, 6)  / &
+                          11.309423, 5.300023, 2.691659, 1.354601, &
+                          0.227982, 0.121912, 0.048024, 0.009951, &
+                          0.357685, 0.252115, 0.160571, 0.076695, &
+                          8.700115, 6.658090, 4.179159, 2.025891, &
+                          0.444720, 0.401069, 0.327568, 0.208560, &
+                          0.676934, 0.574040, 0.459321, 0.315548  /
+  !
+  data ((iphobc(i,j), i = 1, nblm1), j = 1, 2)                     / &
+                          1.03056, .87149, .68762, .48330, .40322, .33417, .23639, .14938, &
+                          .87573, .74959, .60427, .43853, .37152, .31304, .22652, .14601 /
+  !
+  data (se055(j), j = 1, 2)            / &
+                      9.4789, 8.4650                      /
+  !
+  data (sw055(j), j = 1, 2)            / &
+                      0.2093, 0.4390                      /
+  !
+  data (g055(j), j = 1, 2)             / &
+                     0.3348, 0.6577                      /
+  !
+  !----------------------------------------------------------------------c
+  !     10000. is the unit scaled discussed in other aerosol routines    c
+  !     for 0.55 um the accumulation mode using sigma = 2, geometry      c
+  !     radius r0 = 0.0118 um (reff = 0.03922), coarse mode sigma = 2,   c
+  !     r0 = 0.06017 (reff = 0.2 um), accumulation mode size follows     c
+  !     hess etc bul of amer meteor soc 1998                             c
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lay
+    do i = il1, il2
+      bcload(i,k)    =  bcoload(i,k) + bcyload(i,k)
+      x              =  10000.0 * bcload(i,k)
+      !
+      !----------------------------------------------------------------------c
+      !     actfrc% bc is considered in the internal mixing of cloud,        c
+      !     1-actfrc is treated as external mixing inside cloud,             c
+      !     1.0 - actfrc * cld = (1.0 - actfrc) * cld + 1.0 - cld            c
+      !----------------------------------------------------------------------c
+      !
+      if (cld(i,k) > 0.01 .and. wcdw(i,k) > 0.001) then
+        y            =  10000.0 * bcyload(i,k)
+        z            =  10000.0 * bcoload(i,k)
+        efcld        =  1.0 - actfrc * cld(i,k)
+        bctldacc(i,k) =  efcld * fbcacc * y + fbcacc * z
+        bctldcoa(i,k) =  efcld * fbccoa * y + fbccoa * z
+      else
+        bctldacc(i,k) =  fbcacc * x
+        bctldcoa(i,k) =  fbccoa * x
+      end if
+    end do
+  end do ! loop 100
+  !
+  !----------------------------------------------------------------------c
+  !     solar                                                            c
+  !     for bc the hydrophylic effect on optical property is too small   c
+  !     not accounted for both solar and infrared                        c
+  !----------------------------------------------------------------------c
+  !
+  do j = 1, nbs
+    do k = 1, lay
+      do i = il1, il2
+        !
+        ! --- bc accumulation mode ---
+        !
+        ext            =  bctldacc(i,k) * sphobc(j,1)
+        exta(i,k,j)    =  exta(i,k,j) + ext
+        exom           =  ext * sphobc(j,2)
+        exoma(i,k,j)   =  exoma(i,k,j) + exom
+        exomg          =  exom * sphobc(j,3)
+        exomga(i,k,j)  =  exomga(i,k,j) + exomg
+        exomgg         =  exomg * sphobc(j,3)
+        fa(i,k,j)      =  fa(i,k,j) + exomgg
+        !
+        abs1           =  ext * (1.0 - sphobc(j,2))
+        ext1           =  ext
+        ssa1           =  exom
+        !
+        ! --- bc coarse mode ---
+        !
+        ext            =  bctldcoa(i,k) * sphobc(j,4)
+        exta(i,k,j)    =  exta(i,k,j) + ext
+        exom           =  ext * sphobc(j,5)
+        exoma(i,k,j)   =  exoma(i,k,j) + exom
+        exomg          =  exom * sphobc(j,6)
+        exomga(i,k,j)  =  exomga(i,k,j) + exomg
+        exomgg         =  exomg * sphobc(j,6)
+        fa(i,k,j)      =  fa(i,k,j) + exomgg
+        !
+        abs2           =  ext * (1.0 - sphobc(j,5))
+        absb(i,k,j)    =  abs1 + abs2
+        ext2           =  ext
+        ssa2           =  exom
+        !
+        tmass          =  10000.0 * bcload(i,k)
+        if (tmass > 1.e-15) then
+          extb(i,k,j)   = (ext1 + ext2)/ tmass
+          odfb(i,k,j)   =  ext1 / bctldacc(i,k)
+        else
+          extb(i,k,j)   =  0.0
+          odfb(i,k,j)   =  0.0
+        end if
+        !
+        if ((ext1 + ext2) > 1.e-20) then
+          ssab(i,k,j)   = (ssa1 + ssa2)/(ext1 + ext2)
+        else
+          ssab(i,k,j)   =  0.0
+        end if
+        !
+      end do
+    end do
+  end do ! loop 200
+  !
+  do k = 1, lay
+    do i = il1, il2
+      ext0551        =  bctldacc(i,k) * se055(1)
+      ext0552        =  bctldcoa(i,k) * se055(2)
+      exta055(i,k)   =  exta055(i,k) + ext0551 + ext0552
+      om0551         =  ext0551 * sw055(1)
+      om0552         =  ext0552 * sw055(2)
+      oma055(i,k)    =  oma055(i,k) + om0551 + om0552
+      ga0551         =  om0551 * g055(1) * g055(1)
+      ga0552         =  om0552 * g055(2) * g055(2)
+      ga055(i,k)     =  ga055(i,k) + ga0551 + ga0552
+      !
+      abs055(i,k)    =  ext0551 * (1.0 - sw055(1)) + &
+                       ext0552 * (1.0 - sw055(2))
+      tmass          =  10000.0 * bcload(i,k)
+      if (tmass > 1.e-15) then
+        extb055(i,k)  = (ext0551 + ext0552) / tmass
+        odf055(i,k)   =  ext0551 / bctldacc(i,k)
+      else
+        extb055(i,k)  =  0.0
+        odf055(i,k)   =  0.0
+      end if
+      !
+      if ((ext0551 + ext0552) > 1.e-20) then
+        ssa055(i,k)   = (om0551 + om0552) / (ext0551 + ext0552)
+      else
+        ssa055(i,k)   =  0.0
+      end if
+      !
+    end do
+  end do ! loop 250
+  !
+  !----------------------------------------------------------------------c
+  !     infrared                                                         c
+  !----------------------------------------------------------------------c
+  !
+  do j  = 1, nblm1
+    do k  = 1, lay
+      do i  = il1, il2
+        absa(i,k,j)  =  absa(i,k,j) + &
+                       bctldacc(i,k) * iphobc(j,1) + &
+                       bctldcoa(i,k) * iphobc(j,2)
+      end do
+    end do
+  end do ! loop 300
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

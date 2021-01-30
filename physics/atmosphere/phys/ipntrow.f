@@ -1,78 +1,86 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE IPNTROW (IFLD,NAME,LOC,NLEV,LOFF,ILG,IL1,IL2,JLAT) 
-C 
-C     * M.LAZARE. - DEC 03/90. LIKE "PRNTROW", EXCEPT FOR INTEGERS. 
-C 
-C     * PRINTS OUT ROW VALUES (BETWEEN IL1 AND IL2) OF INTEGER ARRAY
-C     * IFLD, FOR EACH OF NLEV LEVELS AT "JLAT" LATITUDE ROW INSIDE 
-C     * ROUTINE.
-C     * 
-C     *      IFLD = INTEGER ARRAY TO BE PRINTED OUT.
-C     *      NAME = NAME OF ARRAY TO BE INCLUDED IN PRINTOUT, 
-C     *             I.E. "TH" FOR THROW.
-C     *      LOC  = LOCATION WHERE PRINTOUT IS OCCURRING, I.E.
-C     *             "AFTER VRTDFS". 
-C     *             BEING DISPLAYED.
-C     *      NLEV = NUMBER OF LEVELS FOR VARIABLE.
-C     *      LOFF = NUMBER OF LEVELS (INCLUDING MOON LAYER) BEFORE
-C     *             VARIABLE HAS VALUES, I.E. LOFF=MSG+1 FOR ESTG,
-C     *             LOFF=0 FOR THROW, LOFF=1 FOR UROW. FOR SINGLE-
-C     *             LEVEL FIELDS, SOME LEVEL INDICATOR (I.E. COULD BE 
-C     *             DONE IN A VERTICAL LEVEL LOOP). 
-C     *             MOON LAYER REFERENCED TO AS LEVEL "0" IN PRINTOUT.
-C     *      ILG  = NUMBER OF EQUALLY-SPACED LONGITUDES TO BE PRINTED OUT.
-C     *      IL1  = STARTING LONGITUDE NUMBER FOR PRINTOUT. 
-C     *      IL2  = FINISHING LONGITUDE NUMBER FOR PRINTOUT.
-C     *      JLAT = CURRENT LATITUDE ROW FOR PRINTOUT.
-C 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine ipntrow (ifld,name,loc,nlev,loff,ilg,il1,il2,jlat)
+  !
+  !     * m.lazare. - dec 03/90. like "PRNTROW", except for integers.
+  !
+  !     * prints out row values (between il1 and il2) of integer :: array
+  !     * ifld, for each of nlev levels at "JLAT" latitude row inside
+  !     * routine.
+  !     *
+  !     *      ifld = integer :: array to be printed out.
+  !     *      name = name of array to be included in printout,
+  !     *             i.e. "TH" for throw.
+  !     *      loc  = location where printout is occurring, i.e.
+  !     *             "AFTER VRTDFS".
+  !     *             being displayed.
+  !     *      nlev = number of levels for variable.
+  !     *      loff = number of levels (including moon layer) before
+  !     *             variable has values, i.e. loff=msg+1 for estg,
+  !     *             loff=0 for throw, loff=1 for urow. for single-
+  !     *             level fields, some level indicator (i.e. could be
+  !     *             done in a vertical level loop).
+  !     *             moon layer referenced to as level "0" in printout.
+  !     *      ilg  = number of equally-spaced longitudes to be printed out.
+  !     *      il1  = starting longitude number for printout.
+  !     *      il2  = finishing longitude number for printout.
+  !     *      jlat = current latitude row for printout.
+  !
+  implicit none
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: jlat
+  integer :: l
+  integer :: lind
+  integer :: loff
+  integer :: nlev
 
-      INTEGER IFLD(ILG,NLEV)    !<Variable description\f$[units]\f$
-      CHARACTER*14 LOC          !<Variable description\f$[units]\f$
-      CHARACTER*7 NAME          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-C 
-C     * DISTINGUISH BETWEEN SINGLE-LEVEL AND MULTI-LEVEL FIELDS.
-C 
-      IF(NLEV.EQ.1) THEN
-             WRITE(6,6100) LOC,LOFF,NAME,JLAT,(IFLD(IL,1),IL=IL1,IL2) 
- 6100        FORMAT ('0',A14,', LEVEL',I3,' FOR VARIABLE ', 
-     1               A7,' AT LATITUDE ROW',I3,' :',/,(10(1X,I12)))
-      ELSE
-         LIND=LOFF-1
-         WRITE(6,6200)
- 6200    FORMAT ('1') 
-         DO 200 L=1,NLEV
-             WRITE(6,6300) LOC,L+LIND,NAME,JLAT,(IFLD(IL,L),IL=IL1,IL2) 
- 6300        FORMAT ('0',A14,', LEVEL',I3,' FOR VARIABLE ', 
-     1               A7,' AT LATITUDE ROW',I3,' :',/,(10(1X,I12)))
-  200    CONTINUE 
-      ENDIF 
-C 
-      RETURN
-      END 
+  integer, dimension(ilg,nlev) :: ifld !< Variable description\f$[units]\f$
+  character * 14 loc          !< Variable description\f$[units]\f$
+  character * 7 name          !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !
+  !     * distinguish between single-level and multi-level fields.
+  !
+  if (nlev == 1) then
+    write(6,6100) loc,loff,name,jlat,(ifld(il,1),il = il1,il2)
+6100 format ('0',a14,', LEVEL',i3,' FOR VARIABLE ', &
+                a7,' AT LATITUDE ROW',i3,' :',/,(10(1x,i12)))
+  else
+    lind = loff - 1
+    write(6,6200)
+6200 format ('1')
+    do l = 1,nlev
+      write(6,6300) loc,l + lind,name,jlat,(ifld(il,l),il = il1,il2)
+6300  format ('0',a14,', LEVEL',i3,' FOR VARIABLE ', &
+                a7,' AT LATITUDE ROW',i3,' :',/,(10(1x,i12)))
+    end do ! loop 200
+  end if
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

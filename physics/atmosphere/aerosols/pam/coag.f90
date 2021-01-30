@@ -1,600 +1,623 @@
-      SUBROUTINE COAG(PIDNDT,PIDMDT,PIDFDT,PINUM,PIMAS,PIFRC,PIN0, &
-                      PIPHI0,PIPSI,PIDDN,PIWETRC,TA,PA,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     BROWNIAN COAGULATION.
-!
-!     HISTORY:
-!     --------
-!     * DEC  6/2017 - K.VONSALZEN   IMPROVED SCALING OF LINEARIZED
-!                                   SIZE DISTRIBUTION
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SDCODE
-      USE COADAT
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIDFDT
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN,PIWETRC, &
-                                                   PINUM,PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: &
-                                                   PIFRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    TA,PA
-      REAL, INTENT(IN) :: DT
-      INTEGER, PARAMETER :: ISS=1
-      INTEGER, PARAMETER ::    IMOM3=1.
-      INTEGER, PARAMETER ::    IMOM6=2.
-      REAL, DIMENSION(ILGA,LEVA,ISAINT) ::         PIL1,PIL2
-      REAL, DIMENSION(ILGA,LEVA,ISAINT) ::         TIMAST,TINUM
-      REAL, DIMENSION(ILGA,LEVA,ISAINT,KINT) ::    TIMAS
-      REAL(R8), DIMENSION(ILGA,LEVA,ISFINT) ::     FMOM0,FMOM3,FMOM6
-      REAL, DIMENSION(ILGA,LEVA,ISFINT) ::         FIDDN,TIMATN,TIMAT, &
-                                                   FIFRCS
-      REAL, DIMENSION(ILGA,LEVA,ISFINT,KINT) ::    TIMA,FIFRC
-      REAL, DIMENSION(ILGA,LEVA,ISFTRI) ::         KERN,CTM
-      REAL(R8), DIMENSION(ILGA,LEVA,ISS) ::        FIL1S,FIL2S,VOLLS, &
-                                                   VOLRS,SDTMP
-      REAL, DIMENSION(ILGA,LEVA) ::                VOLGF,DTC,DNDTT
-      REAL, DIMENSION(ILGA,LEVA) ::                ADIFF,ADT,TEMP,PRES, &
-                                                   RATM,TOTM1,TOTM2
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) ::   FMOM0S,FMOM3S
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) ::   FMOM0I,FMOM0D, &
-                                                   FMOM3I,FMOM3D
-      REAL(R8), ALLOCATABLE, DIMENSION(:,:,:) ::   FIL1,FIL2,FINSD, &
-                                                   FIVOLL,FIVOLR,PAR1N, &
-                                                   PAR2N,PAR1M,PAR2M, &
-                                                   PISCL1,PISCL2
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       FIPHIC,TERM,TERM1, &
-                                                   FIVOLA,FIVOLW
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) ::     DNDTS,DNDT,DMDTS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:,:) ::   DMDT
-      LOGICAL, ALLOCATABLE, DIMENSION(:,:,:) ::    PITST
-      INTEGER, DIMENSION(ILGA,LEVA) :: IDT,IDP
-      INTEGER, DIMENSION(ILGA,LEVA,ISFINT) :: IDR
-      REAL(R8) :: AT1,AT2,AT3
-!
-      REAL, PARAMETER :: TUNE=1.
-      INTEGER, PARAMETER :: IMETH=2
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      IF ( ISAINT > 0 ) THEN
-        PIDNDT=0.
-        PIDMDT=0.
-        PIDFDT=0.
-      ENDIF
-!
-      IF ( KCOAG ) THEN
-!
-!       * ALLOCATE WORK ARRAYS.
-!
-        ALLOCATE (FINSD(ILGA,LEVA,ISFINTB))
-        ALLOCATE (TERM (ILGA,LEVA,ISFINTB))
-        ALLOCATE (TERM1(ILGA,LEVA,ISFINTB))
-        ALLOCATE (FIL1   (ILGA,LEVA,ISFINT))
-        ALLOCATE (FIL2   (ILGA,LEVA,ISFINT))
-!
-!-----------------------------------------------------------------------
-!       * PARAMETERS FOR PIECEWISE LINEAR REPRESENTATION OF SIZE
-!       * DISTRIBUTION. THE USE OF LINEAR DISTRIBUTIONS LEADS TO
-!       * MORE EFFICIENT CALCULATIONS IN THE FOLLOWING COMPARED
-!       * LOGNORMAL DISTRIBUTIONS DESPITE SOMEWHAT REDUCED ACCURACY.
-!
-!       * NUMBER SIZE DISTRIBUTION [D N/D R**3] FOR BOUNDARIES OF
-!       * COAGULATION SIZE SECTIONS FROM PLA SIZE DISTRIBUTION.
-!
-        TERM=0.
-        ISC=0
-        DO IS=1,ISAINT
-        DO IST=1,COAGP%ISEC
-          ISC=ISC+1
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY &
-                                        .AND. PIPSI(:,:,IS) < YLARGES )
-            TERM(:,:,ISC)=-PIPSI(:,:,IS) &
-                                     *(FIPHI(ISC)%VL-PIPHI0(:,:,IS))**2
-          ENDWHERE
-        ENDDO
-        ENDDO
-        IS=ISAINT
-        ISC=ISFINTB
-        WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY &
-                                        .AND. PIPSI(:,:,IS) < YLARGES )
-          TERM(:,:,ISC)=-PIPSI(:,:,IS) &
-                                   *(FIPHI(ISC-1)%VR-PIPHI0(:,:,IS))**2
-        ENDWHERE
-        TERM1=EXP(TERM)
-        FINSD=0._R8
-        ISC=0
-        DO IS=1,ISAINT
-        DO IST=1,COAGP%ISEC
-          ISC=ISC+1
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY &
-              .AND. PINUM(:,:,IS) > YTINY .AND. PIMAS(:,:,IS) > YTINY )
-            FINSD(:,:,ISC)=PIN0(:,:,IS)*TERM1(:,:,ISC) &
-                                                  /(3._R8*FIDRYVB(ISC))
-          ENDWHERE
-        ENDDO
-        ENDDO
-        IS=ISAINT
-        ISC=ISFINTB
-        WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY &
-              .AND. PINUM(:,:,IS) > YTINY .AND. PIMAS(:,:,IS) > YTINY )
-          FINSD(:,:,ISC)=PIN0(:,:,IS)*TERM1(:,:,ISC) &
-                                                  /(3._R8*FIDRYVB(ISC))
-        ENDWHERE
-!
-!       * PARAMETERS FOR PIECE-WISE LINEAR REPRESENTATION OF NUMBER
-!       * SIZE DISTRIBUTION [D N/D R**3 = FIL1 + FIL2 * R**3] FROM
-!       * LINEAR INTERPOLATION OF NUMBER SIZE DISTRIBUTION [FINSD]
-!       * BETWEEN SECTION BOUNDARIES.
-!
-        FIL1=0._R8
-        FIL2=0._R8
-        ISC=0
-        DO IS=1,ISAINT
-        DO IST=1,COAGP%ISEC
-          ISC=ISC+1
-          WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY &
-              .AND. PINUM(:,:,IS) > YTINY .AND. PIMAS(:,:,IS) > YTINY )
-            FIL2(:,:,ISC)=(FINSD(:,:,ISC+1)-FINSD(:,:,ISC)) &
-                         /(FIDRYVB(ISC+1)-FIDRYVB(ISC))
-            FIL1(:,:,ISC)=FINSD(:,:,ISC)-FIL2(:,:,ISC)*FIDRYVB(ISC)
-          ENDWHERE
-        ENDDO
-        ENDDO
-!
-!       * DEALLOCATE AND ALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (FINSD)
-        DEALLOCATE (TERM )
-        DEALLOCATE (TERM1)
-        ALLOCATE (PAR1N (ILGA,LEVA,ISAINT))
-        ALLOCATE (PAR2N (ILGA,LEVA,ISAINT))
-        ALLOCATE (PAR1M (ILGA,LEVA,ISAINT))
-        ALLOCATE (PAR2M (ILGA,LEVA,ISAINT))
-        ALLOCATE (PISCL1(ILGA,LEVA,ISAINT))
-        ALLOCATE (PISCL2(ILGA,LEVA,ISAINT))
-        ALLOCATE (PITST (ILGA,LEVA,ISAINT))
-!
-!       * ADJUST PARAMETERS FOR INDIVIDUAL PIECES OF LINEAR DISTRIBUTIONS
-!       * SO THAT THE TOTAL NUMBER AND MASS IS CONSERVED WITHIN THE
-!       * SIZE RANGES GIVEN BY THE ORIGINAL PLA DISTRIBUTIONS. THIS IS
-!       * ACCOMPLISHED BY SCALING THE PARAMETERS FIL1 AND FIL2 LINEARLY.
-!       * PAR1N+PAR2N IS THE NUMBER AND PARM1+PARM2 IS THE MASS
-!       * CORESSPONDING TO THE LINEAR FIT.
-!
-        PAR1N=0._R8
-        PAR2N=0._R8
-        PAR1M=0._R8
-        PAR2M=0._R8
-        ISC=0
-        DO IS=1,ISAINT
-        DO IST=1,COAGP%ISEC
-          ISC=ISC+1
-          AT1=               FIDRYVB(ISC+1)   -FIDRYVB(ISC)
-          AT2=.5_R8        *(FIDRYVB(ISC+1)**2-FIDRYVB(ISC)**2)
-          AT3=(1._R8/3._R8)*(FIDRYVB(ISC+1)**3-FIDRYVB(ISC)**3)
-          PAR1N(:,:,IS)=PAR1N(:,:,IS)+AT1*FIL1(:,:,ISC)
-          PAR2N(:,:,IS)=PAR2N(:,:,IS)+AT2*FIL2(:,:,ISC)
-          PAR1M(:,:,IS)=PAR1M(:,:,IS)+AT2*FIL1(:,:,ISC)
-          PAR2M(:,:,IS)=PAR2M(:,:,IS)+AT3*FIL2(:,:,ISC)
-        ENDDO
-        ENDDO
-        IF ( IMETH == 1 ) THEN
-          PITST=.FALSE.
-          DO IS=1,ISAINT
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF ( PINUM(IL,L,IS) > YTINY .AND. PIMAS(IL,L,IS) > YTINY &
-                                                               ) THEN
-              PISCL2(IL,L,IS)=PIMAS(IL,L,IS)/(YCNST*PIDDN(IL,L,IS))
-              IF ( ABS(PAR1M(IL,L,IS)) &
-                > MAX(ABS(PISCL2(IL,L,IS))/YLARGE8,YTINY8) ) THEN
-                PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PAR1M(IL,L,IS)
-                PITST(IL,L,IS)=.TRUE.
-              ENDIF
-              PISCL1(IL,L,IS)=PINUM(IL,L,IS)
-              IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
-                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-                PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
-              ELSE
-                PITST(IL,L,IS)=.FALSE.
-              ENDIF
-              IF ( PITST(IL,L,IS) ) PISCL2(IL,L,IS) &
-                 =PISCL2(IL,L,IS)-PISCL1(IL,L,IS)
-              IF ( ABS(PAR1M(IL,L,IS)) > MAX(ABS(PAR2M(IL,L,IS))/YLARGE8, &
-               YTINY8) .AND. ABS(PAR1N(IL,L,IS)) > MAX(ABS(PAR2N(IL,L,IS)) &
-                /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-                PISCL1(IL,L,IS)=PAR2M(IL,L,IS)/PAR1M(IL,L,IS) &
-                               -PAR2N(IL,L,IS)/PAR1N(IL,L,IS)
-              ELSE
-                PITST(IL,L,IS)=.FALSE.
-              ENDIF
-              IF ( ABS(PISCL1(IL,L,IS)) > MAX(ABS(PISCL2(IL,L,IS)) &
-                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-                PISCL2(IL,L,IS)=PISCL2(IL,L,IS)/PISCL1(IL,L,IS)
-              ELSE
-                PITST(IL,L,IS)=.FALSE.
-              ENDIF
-              PISCL1(IL,L,IS)=PINUM(IL,L,IS) &
-                             -PAR2N(IL,L,IS)*PISCL2(IL,L,IS)
-              IF ( ABS(PAR1N(IL,L,IS)) > MAX(ABS(PISCL1(IL,L,IS)) &
-                 /YLARGE8,YTINY8) .AND. PITST(IL,L,IS) ) THEN
-                PISCL1(IL,L,IS)=PISCL1(IL,L,IS)/PAR1N(IL,L,IS)
-              ELSE
-                PITST(IL,L,IS)=.FALSE.
-              ENDIF
-            ENDIF
-          ENDDO
-          ENDDO
-          ENDDO
-          WHERE ( .NOT.PITST )
-            PISCL1=1._R8
-            PISCL2=1._R8
-          ENDWHERE
-        ELSE
-          WHERE ( PAR1N+PAR2N > MAX(ABS(PINUM)/YLARGE8,YTINY8) )
-            PISCL1=PINUM/(PAR1N+PAR2N)
-          ELSEWHERE
-            PISCL1=1._R8
-          ENDWHERE
-          WHERE ( PAR1M+PAR2M > MAX(ABS(PIMAS/(YCNST*PIDDN)) &
-                                    /YLARGE8,YTINY8) )
-            PISCL2=(PIMAS/(YCNST*PIDDN))/(PAR1M+PAR2M)
-          ELSEWHERE
-            PISCL2=1._R8
-          ENDWHERE
-          PISCL1=.5*(PISCL1+PISCL2)
-          PISCL2=PISCL1
-        ENDIF
-        ISC=0
-        DO IS=1,ISAINT
-        DO IST=1,COAGP%ISEC
-          ISC=ISC+1
-          FIL1(:,:,ISC)=FIL1(:,:,ISC)*PISCL1(:,:,IS)
-          FIL2(:,:,ISC)=FIL2(:,:,ISC)*PISCL2(:,:,IS)
-        ENDDO
-        ENDDO
-!
-!       * DEALLOCATE AND ALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (PAR1N )
-        DEALLOCATE (PAR2N )
-        DEALLOCATE (PAR1M )
-        DEALLOCATE (PAR2M )
-        DEALLOCATE (PISCL1)
-        DEALLOCATE (PISCL2)
-        DEALLOCATE (PITST )
-        ALLOCATE (FIPHIC (ILGA,LEVA,ISFINT))
-        ALLOCATE (FMOM0S (ILGA,LEVA,ISFTRI))
-        ALLOCATE (FMOM3S (ILGA,LEVA,ISFTRI))
-        ALLOCATE (FIVOLA (ILGA,LEVA,ISFTRI))
-        ALLOCATE (FIVOLW (ILGA,LEVA,ISFINTB))
-        ALLOCATE (FIVOLL (ILGA,LEVA,ISFINT))
-        ALLOCATE (FIVOLR (ILGA,LEVA,ISFINT))
-!
-!       * MAP PLA SIZE DISTRIBUTION ONTO APPROPRIATE SIZE DISTRIBUTION
-!       * FOR COAGULATION CALCULATIONS. IN THE FOLLOWING, THE SIZE
-!       * DISTRIBUTION FOR COAGULATION CALCULATIONS IS FOR A DOUBLING
-!       * OF PARTICLE VOLUME BETWEEN SECTION BOUNDARIES AND FOR WET
-!       * PARTICLE SIZES.
-!
-        CALL SDMAP(FIL1,FIL2,FIDDN,FIFRC,FIVOLW,FIVOLA,FIPHIC,VOLGF, &
-                   PIDDN,PIFRC,PIWETRC,PIMAS,PIPSI,ILGA,LEVA)
-!
-!       * TEMPERATURE, PRESSURE, AND PARTICLE SIZE CORRESPONDING
-!       * TO TABULATED COAGULATION DATA.
-!
-        ADIFF=YLARGE
-        DO ITT=1,IDA
-          ADT=ABS(TA-CTEM(ITT))
-          WHERE ( ADT < ADIFF )
-            IDT=ITT
-            ADIFF=ADT
-          ENDWHERE
-        ENDDO
-        ADIFF=YLARGE
-        DO ITT=1,IDD
-          ADT=ABS(PA-CPRE(ITT))
-          WHERE ( ADT < ADIFF )
-            IDP=ITT
-            ADIFF=ADT
-          ENDWHERE
-        ENDDO
-        DO IS=1,ISFINT
-          ADIFF=YLARGE
-          DO ITT=1,IDB
-            ADT=ABS(FIPHIC(:,:,IS)-CPHI(ITT))
-            WHERE ( ADT < ADIFF )
-              IDR(:,:,IS)=ITT
-              ADIFF=ADT
-            ENDWHERE
-          ENDDO
-        ENDDO
-!
-!       * COAGULATION COEFFICIENT (KERNEL).
-!
-        ITRI=0
-        DO IS=1,ISFINT
-        DO IK=1,IS
-          ITRI=ITRI+1
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            KERN(IL,L,ITRI)=TUNE &
-                 *CKER(IDR(IL,L,IS),IDR(IL,L,IK),IDT(IL,L),IDP(IL,L))
-          ENDDO
-          ENDDO
-        ENDDO
-        ENDDO
-!
-!       * MOMENTS OF SIZE DISTRIBUTION FOR COMPLETE SECTIONS.
-!
-        FIVOLL=FIVOLW(:,:,1:ISFINT )
-        FIVOLR=FIVOLW(:,:,2:ISFINTB)
-        FMOM0=SDINTL0(FIL1,FIL2,      FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
-        FMOM3=SDINTL (FIL1,FIL2,IMOM3,FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
-        FMOM6=SDINTL (FIL1,FIL2,IMOM6,FIVOLL,FIVOLR,ILGA,LEVA,ISFINT)
-!
-!       * MOMENTS OVER PARTS OF SECTIONS FOR CALCULATION OF MAIN TERMS.
-!
-        ITRI=0
-        DO IS=1,ISFINT
-        DO IK=1,IS
-          ITRI=ITRI+1
-          VOLRS(:,:,ISS)=FIVOLW(:,:,IS+1)
-          VOLLS(:,:,ISS)=MIN(FIVOLA(:,:,ITRI),FIVOLW(:,:,IS+1))
-          FIL1S(:,:,ISS)=FIL1(:,:,IS)
-          FIL2S(:,:,ISS)=FIL2(:,:,IS)
-          SDTMP=SDINTL0(FIL1S,FIL2S,VOLLS,VOLRS,ILGA,LEVA,ISS)
-          FMOM0S(:,:,ITRI)=SDTMP(:,:,ISS)
-          SDTMP=SDINTL (FIL1S,FIL2S,IMOM3,VOLLS,VOLRS,ILGA,LEVA,ISS)
-          FMOM3S(:,:,ITRI)=SDTMP(:,:,ISS)
-        ENDDO
-        ENDDO
+subroutine coag(pidndt,pidmdt,pidfdt,pinum,pimas,pifrc,pin0, &
+                piphi0,pipsi,piddn,piwetrc,ta,pa,dt,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     brownian coagulation.
+  !
+  !     history:
+  !     --------
+  !     * dec  6/2017 - k.vonsalzen   improved scaling of linearized
+  !                                   size distribution
+  !     * feb 10/2010 - k.vonsalzen   newly installed.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use sdcode
+  use coadat
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(in), dimension(ilga,leva,isaint) :: piddn
+  real, intent(in), dimension(ilga,leva,isaint) :: piwetrc
+  real, intent(in), dimension(ilga,leva,isaint) :: pinum
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(in), dimension(ilga,leva) :: ta
+  real, intent(in), dimension(ilga,leva) :: pa
+  real, intent(in) :: dt
+  integer, parameter :: iss = 1
+  integer, parameter :: imom3 = 1.
+  integer, parameter :: imom6 = 2.
+  real, dimension(ilga,leva,isaint) :: pil1
+  real, dimension(ilga,leva,isaint) :: pil2
+  real, dimension(ilga,leva,isaint) :: timast
+  real, dimension(ilga,leva,isaint) :: tinum
+  real, dimension(ilga,leva,isaint,kint) :: timas
+  real(r8), dimension(ilga,leva,isfint) :: fmom0
+  real(r8), dimension(ilga,leva,isfint) :: fmom3
+  real(r8), dimension(ilga,leva,isfint) :: fmom6
+  real, dimension(ilga,leva,isfint) :: fiddn
+  real, dimension(ilga,leva,isfint) :: timatn
+  real, dimension(ilga,leva,isfint) :: timat
+  real, dimension(ilga,leva,isfint) :: fifrcs
+  real, dimension(ilga,leva,isfint,kint) :: tima
+  real, dimension(ilga,leva,isfint,kint) :: fifrc
+  real, dimension(ilga,leva,isftri) :: kern
+  real, dimension(ilga,leva,isftri) :: ctm
+  real(r8), dimension(ilga,leva,iss) :: fil1s
+  real(r8), dimension(ilga,leva,iss) :: fil2s
+  real(r8), dimension(ilga,leva,iss) :: volls
+  real(r8), dimension(ilga,leva,iss) :: volrs
+  real(r8), dimension(ilga,leva,iss) :: sdtmp
+  real, dimension(ilga,leva) :: volgf
+  real, dimension(ilga,leva) :: dtc
+  real, dimension(ilga,leva) :: dndtt
+  real, dimension(ilga,leva) :: adiff
+  real, dimension(ilga,leva) :: adt
+  real, dimension(ilga,leva) :: temp
+  real, dimension(ilga,leva) :: pres
+  real, dimension(ilga,leva) :: ratm
+  real, dimension(ilga,leva) :: totm1
+  real, dimension(ilga,leva) :: totm2
+  real(r8), allocatable, dimension(:,:,:) ::   fmom0s,fmom3s
+  real(r8), allocatable, dimension(:,:,:) ::   fmom0i,fmom0d, &
+                                                   fmom3i,fmom3d
+  real(r8), allocatable, dimension(:,:,:) ::   fil1,fil2,finsd, &
+                                                   fivoll,fivolr,par1n, &
+                                                   par2n,par1m,par2m, &
+                                                   piscl1,piscl2
+  real, allocatable, dimension(:,:,:) ::       fiphic,term,term1, &
+                                                   fivola,fivolw
+  real, allocatable, dimension(:,:,:,:) ::     dndts,dndt,dmdts
+  real, allocatable, dimension(:,:,:,:,:) ::   dmdt
+  logical, allocatable, dimension(:,:,:) ::    pitst
+  integer, dimension(ilga,leva) :: idt
+  integer, dimension(ilga,leva) :: idp
+  integer, dimension(ilga,leva,isfint) :: idr
+  real(r8) :: at1
+  real(r8) :: at2
+  real(r8) :: at3
+  !
+  real, parameter :: tune = 1.
+  integer, parameter :: imeth = 2
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  if (isaint > 0) then
+    pidndt = 0.
+    pidmdt = 0.
+    pidfdt = 0.
+  end if
+  !
+  if (kcoag) then
+    !
+    !       * allocate work arrays.
+    !
+    allocate (finsd(ilga,leva,isfintb))
+    allocate (term (ilga,leva,isfintb))
+    allocate (term1(ilga,leva,isfintb))
+    allocate (fil1   (ilga,leva,isfint))
+    allocate (fil2   (ilga,leva,isfint))
+    !
+    !-----------------------------------------------------------------------
+    !       * parameters for piecewise linear representation of size
+    !       * distribution. the use of linear distributions leads to
+    !       * more efficient calculations in the following compared
+    !       * lognormal distributions despite somewhat reduced accuracy.
+    !
+    !       * number size distribution [d n/d r**3] for boundaries of
+    !       * coagulation size sections from pla size distribution.
+    !
+    term = 0.
+    isc = 0
+    do is = 1,isaint
+      do ist = 1,coagp%isec
+        isc = isc + 1
+        where (abs(pipsi(:,:,is) - yna) > ytiny &
+            .and. pipsi(:,:,is) < ylarges)
+          term(:,:,isc) = - pipsi(:,:,is) &
+                          * (fiphi(isc)%vl - piphi0(:,:,is)) ** 2
+        end where
+      end do
+    end do
+    is = isaint
+    isc = isfintb
+    where (abs(pipsi(:,:,is) - yna) > ytiny &
+        .and. pipsi(:,:,is) < ylarges)
+      term(:,:,isc) = - pipsi(:,:,is) &
+                      * (fiphi(isc - 1)%vr - piphi0(:,:,is)) ** 2
+    end where
+    term1 = exp(term)
+    finsd = 0._r8
+    isc = 0
+    do is = 1,isaint
+      do ist = 1,coagp%isec
+        isc = isc + 1
+        where (abs(pipsi(:,:,is) - yna) > ytiny &
+            .and. pinum(:,:,is) > ytiny .and. pimas(:,:,is) > ytiny)
+          finsd(:,:,isc) = pin0(:,:,is) * term1(:,:,isc) &
+                           /(3._r8 * fidryvb(isc))
+        end where
+      end do
+    end do
+    is = isaint
+    isc = isfintb
+    where (abs(pipsi(:,:,is) - yna) > ytiny &
+        .and. pinum(:,:,is) > ytiny .and. pimas(:,:,is) > ytiny)
+      finsd(:,:,isc) = pin0(:,:,is) * term1(:,:,isc) &
+                       /(3._r8 * fidryvb(isc))
+    end where
+    !
+    !       * parameters for piece-wise linear representation of number
+    !       * size distribution [d n/d r**3 = fil1 + fil2 * r**3] from
+    !       * linear interpolation of number size distribution [finsd]
+    !       * between section boundaries.
+    !
+    fil1 = 0._r8
+    fil2 = 0._r8
+    isc = 0
+    do is = 1,isaint
+      do ist = 1,coagp%isec
+        isc = isc + 1
+        where (abs(pipsi(:,:,is) - yna) > ytiny &
+            .and. pinum(:,:,is) > ytiny .and. pimas(:,:,is) > ytiny)
+          fil2(:,:,isc) = (finsd(:,:,isc + 1) - finsd(:,:,isc)) &
+                          /(fidryvb(isc + 1) - fidryvb(isc))
+          fil1(:,:,isc) = finsd(:,:,isc) - fil2(:,:,isc) * fidryvb(isc)
+        end where
+      end do
+    end do
+    !
+    !       * deallocate and allocate work arrays.
+    !
+    deallocate (finsd)
+    deallocate (term)
+    deallocate (term1)
+    allocate (par1n (ilga,leva,isaint))
+    allocate (par2n (ilga,leva,isaint))
+    allocate (par1m (ilga,leva,isaint))
+    allocate (par2m (ilga,leva,isaint))
+    allocate (piscl1(ilga,leva,isaint))
+    allocate (piscl2(ilga,leva,isaint))
+    allocate (pitst (ilga,leva,isaint))
+    !
+    !       * adjust parameters for individual pieces of linear distributions
+    !       * so that the total number and mass is conserved within the
+    !       * size ranges given by the original pla distributions. this is
+    !       * accomplished by scaling the parameters fil1 and fil2 linearly.
+    !       * par1n+par2n is the number and parm1+parm2 is the mass
+    !       * coressponding to the linear fit.
+    !
+    par1n = 0._r8
+    par2n = 0._r8
+    par1m = 0._r8
+    par2m = 0._r8
+    isc = 0
+    do is = 1,isaint
+      do ist = 1,coagp%isec
+        isc = isc + 1
+        at1 =               fidryvb(isc + 1)   - fidryvb(isc)
+        at2 = .5_r8        * (fidryvb(isc + 1) ** 2 - fidryvb(isc) ** 2)
+        at3 = (1._r8/3._r8) * (fidryvb(isc + 1) ** 3 - fidryvb(isc) ** 3)
+        par1n(:,:,is) = par1n(:,:,is) + at1 * fil1(:,:,isc)
+        par2n(:,:,is) = par2n(:,:,is) + at2 * fil2(:,:,isc)
+        par1m(:,:,is) = par1m(:,:,is) + at2 * fil1(:,:,isc)
+        par2m(:,:,is) = par2m(:,:,is) + at3 * fil2(:,:,isc)
+      end do
+    end do
+    if (imeth == 1) then
+      pitst = .false.
+      do is = 1,isaint
+        do l = 1,leva
+          do il = 1,ilga
+            if (pinum(il,l,is) > ytiny .and. pimas(il,l,is) > ytiny &
+                ) then
+              piscl2(il,l,is) = pimas(il,l,is)/(ycnst * piddn(il,l,is))
+              if (abs(par1m(il,l,is)) &
+                  > max(abs(piscl2(il,l,is))/ylarge8,ytiny8) ) then
+                piscl2(il,l,is) = piscl2(il,l,is)/par1m(il,l,is)
+                pitst(il,l,is) = .true.
+              end if
+              piscl1(il,l,is) = pinum(il,l,is)
+              if (abs(par1n(il,l,is)) > max(abs(piscl1(il,l,is)) &
+                  /ylarge8,ytiny8) .and. pitst(il,l,is) ) then
+                piscl1(il,l,is) = piscl1(il,l,is)/par1n(il,l,is)
+              else
+                pitst(il,l,is) = .false.
+              end if
+              if (pitst(il,l,is) ) piscl2(il,l,is) &
+                  = piscl2(il,l,is) - piscl1(il,l,is)
+              if (abs(par1m(il,l,is)) > max(abs(par2m(il,l,is))/ylarge8, &
+                  ytiny8) .and. abs(par1n(il,l,is)) > max(abs(par2n(il,l,is)) &
+                  /ylarge8,ytiny8) .and. pitst(il,l,is) ) then
+                piscl1(il,l,is) = par2m(il,l,is)/par1m(il,l,is) &
+                                  - par2n(il,l,is)/par1n(il,l,is)
+              else
+                pitst(il,l,is) = .false.
+              end if
+              if (abs(piscl1(il,l,is)) > max(abs(piscl2(il,l,is)) &
+                  /ylarge8,ytiny8) .and. pitst(il,l,is) ) then
+                piscl2(il,l,is) = piscl2(il,l,is)/piscl1(il,l,is)
+              else
+                pitst(il,l,is) = .false.
+              end if
+              piscl1(il,l,is) = pinum(il,l,is) &
+                                - par2n(il,l,is) * piscl2(il,l,is)
+              if (abs(par1n(il,l,is)) > max(abs(piscl1(il,l,is)) &
+                  /ylarge8,ytiny8) .and. pitst(il,l,is) ) then
+                piscl1(il,l,is) = piscl1(il,l,is)/par1n(il,l,is)
+              else
+                pitst(il,l,is) = .false.
+              end if
+            end if
+          end do
+        end do
+      end do
+      where ( .not.pitst)
+        piscl1 = 1._r8
+        piscl2 = 1._r8
+      end where
+    else
+      where (par1n + par2n > max(abs(pinum)/ylarge8,ytiny8) )
+        piscl1 = pinum/(par1n + par2n)
+      else where
+        piscl1 = 1._r8
+      end where
+      where (par1m + par2m > &
+          max(abs(pimas/(ycnst * piddn))/ylarge8,ytiny8) )
+        piscl2 = (pimas/(ycnst * piddn))/(par1m + par2m)
+      else where
+        piscl2 = 1._r8
+      end where
+      piscl1 = .5 * (piscl1 + piscl2)
+      piscl2 = piscl1
+    end if
+    isc = 0
+    do is = 1,isaint
+      do ist = 1,coagp%isec
+        isc = isc + 1
+        fil1(:,:,isc) = fil1(:,:,isc) * piscl1(:,:,is)
+        fil2(:,:,isc) = fil2(:,:,isc) * piscl2(:,:,is)
+      end do
+    end do
+    !
+    !       * deallocate and allocate work arrays.
+    !
+    deallocate (par1n)
+    deallocate (par2n)
+    deallocate (par1m)
+    deallocate (par2m)
+    deallocate (piscl1)
+    deallocate (piscl2)
+    deallocate (pitst)
+    allocate (fiphic (ilga,leva,isfint))
+    allocate (fmom0s (ilga,leva,isftri))
+    allocate (fmom3s (ilga,leva,isftri))
+    allocate (fivola (ilga,leva,isftri))
+    allocate (fivolw (ilga,leva,isfintb))
+    allocate (fivoll (ilga,leva,isfint))
+    allocate (fivolr (ilga,leva,isfint))
+    !
+    !       * map pla size distribution onto appropriate size distribution
+    !       * for coagulation calculations. in the following, the size
+    !       * distribution for coagulation calculations is for a doubling
+    !       * of particle volume between section boundaries and for wet
+    !       * particle sizes.
+    !
+    call sdmap(fil1,fil2,fiddn,fifrc,fivolw,fivola,fiphic,volgf, &
+               piddn,pifrc,piwetrc,pimas,pipsi,ilga,leva)
+    !
+    !       * temperature, pressure, and particle size corresponding
+    !       * to tabulated coagulation data.
+    !
+    adiff = ylarge
+    do itt = 1,ida
+      adt = abs(ta - ctem(itt))
+      where (adt < adiff)
+        idt = itt
+        adiff = adt
+      end where
+    end do
+    adiff = ylarge
+    do itt = 1,idd
+      adt = abs(pa - cpre(itt))
+      where (adt < adiff)
+        idp = itt
+        adiff = adt
+      end where
+    end do
+    do is = 1,isfint
+      adiff = ylarge
+      do itt = 1,idb
+        adt = abs(fiphic(:,:,is) - cphi(itt))
+        where (adt < adiff)
+          idr(:,:,is) = itt
+          adiff = adt
+        end where
+      end do
+    end do
+    !
+    !       * coagulation coefficient (kernel).
+    !
+    itri = 0
+    do is = 1,isfint
+      do ik = 1,is
+        itri = itri + 1
+        do l = 1,leva
+          do il = 1,ilga
+            kern(il,l,itri) = tune &
+                              * cker(idr(il,l,is),idr(il,l,ik),idt(il,l),idp(il,l))
+          end do
+        end do
+      end do
+    end do
+    !
+    !       * moments of size distribution for complete sections.
+    !
+    fivoll = fivolw(:,:,1:isfint)
+    fivolr = fivolw(:,:,2:isfintb)
+    fmom0 = sdintl0(fil1,fil2,      fivoll,fivolr,ilga,leva,isfint)
+    fmom3 = sdintl (fil1,fil2,imom3,fivoll,fivolr,ilga,leva,isfint)
+    fmom6 = sdintl (fil1,fil2,imom6,fivoll,fivolr,ilga,leva,isfint)
+    !
+    !       * moments over parts of sections for calculation of main terms.
+    !
+    itri = 0
+    do is = 1,isfint
+      do ik = 1,is
+        itri = itri + 1
+        volrs(:,:,iss) = fivolw(:,:,is + 1)
+        volls(:,:,iss) = min(fivola(:,:,itri),fivolw(:,:,is + 1))
+        fil1s(:,:,iss) = fil1(:,:,is)
+        fil2s(:,:,iss) = fil2(:,:,is)
+        sdtmp = sdintl0(fil1s,fil2s,volls,volrs,ilga,leva,iss)
+        fmom0s(:,:,itri) = sdtmp(:,:,iss)
+        sdtmp = sdintl (fil1s,fil2s,imom3,volls,volrs,ilga,leva,iss)
+        fmom3s(:,:,itri) = sdtmp(:,:,iss)
+      end do
+    end do
 
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (FIL1   )
-        DEALLOCATE (FIL2   )
-        DEALLOCATE (FIPHIC )
-        DEALLOCATE (FIVOLL )
-        DEALLOCATE (FIVOLR )
-        DEALLOCATE (FIVOLA )
-        ALLOCATE (FMOM0I(ILGA,LEVA,ISFTRIM))
-        ALLOCATE (FMOM0D(ILGA,LEVA,ISFTRIM))
-        ALLOCATE (FMOM3I(ILGA,LEVA,ISFTRIM))
-        ALLOCATE (FMOM3D(ILGA,LEVA,ISFTRIM))
-!
-!       * COEFFICIENTS FOR LINEAR VOLUME INTERPOLATION OF PARTIAL MOMENTS
-!       * BETWEEN ADJACENT SECTION BOUNDARIES.
-!
-        ITRI=0
-        ITRIM=0
-        DO IS=1,ISFINT
-          DO IK=1,IS-1
-            ITRI=ITRI+1
-            ITRIM=ITRIM+1
-            FMOM0I(:,:,ITRIM)=FMOM0S(:,:,ITRI)-FIVOLW(:,:,IK) &
-                                     /(FIVOLW(:,:,IK+1)-FIVOLW(:,:,IK)) &
-                            *(FMOM0S(:,:,ITRI+1)-FMOM0S(:,:,ITRI))
-            FMOM3I(:,:,ITRIM)=FMOM3S(:,:,ITRI)-FIVOLW(:,:,IK) &
-                                     /(FIVOLW(:,:,IK+1)-FIVOLW(:,:,IK)) &
-                            *(FMOM3S(:,:,ITRI+1)-FMOM3S(:,:,ITRI))
-            FMOM0D(:,:,ITRIM)=(FMOM0S(:,:,ITRI+1) &
-                   -FMOM0S(:,:,ITRI))/(FIVOLW(:,:,IK+1)-FIVOLW(:,:,IK))
-            FMOM3D(:,:,ITRIM)=(FMOM3S(:,:,ITRI+1) &
-                   -FMOM3S(:,:,ITRI))/(FIVOLW(:,:,IK+1)-FIVOLW(:,:,IK))
-          ENDDO
-          ITRI=ITRI+1
-        ENDDO
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (FMOM0S)
-        DEALLOCATE (FMOM3S)
-        DEALLOCATE (FIVOLW)
-        ALLOCATE (DNDTS(ILGA,LEVA,ISFINT,ISAINT))
-        ALLOCATE (DNDT (ILGA,LEVA,ISAINT,ISAINT))
-!
-!-----------------------------------------------------------------------
-!       * NUMBER TENDENCY EQUATION.
-!
-        CALL COAGN(DNDTS,KERN,FMOM0,FMOM3,FMOM0I,FMOM0D,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!       * SUM UP TENDENCIES TO MATCH PLA SECTIONS.
-!
-        DNDT=0.
-        ISC=0
-        DO IS=1,ISAINT
-        DO IST=1,COAGP%ISEC
-          ISC=ISC+1
-          WHERE ( ABS(DNDTS(:,:,ISC,:)) > YTINY )
-            DNDT(:,:,IS,:)=DNDT(:,:,IS,:)+DNDTS(:,:,ISC,:)
-          ENDWHERE
-        ENDDO
-        ENDDO
-!
-!       * DEALLOCATE AND ALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (DNDTS)
-        ALLOCATE (DMDT (ILGA,LEVA,ISAINT,ISAINT,KINT))
-        ALLOCATE (DMDTS(ILGA,LEVA,ISFINT,ISAINT))
-!
-!-----------------------------------------------------------------------
-!       * MASS TENDENCY EQUATION. SUM UP TENDENCIES TO MATCH
-!       * PLA SECTIONS.
-!
-        DO IR1=1,ISFINT
-        DO IR2=1,IR1
-          ITS=ITR(IR1,IR2)
-          CTM(:,:,ITS)=KERN(:,:,ITS)*FMOM0(:,:,IR1)*FMOM3(:,:,IR2)
-        ENDDO
-        ENDDO
-        DMDT=0.
-        DO IT=1,KINT
-          FIFRCS(:,:,:)=FIFRC(:,:,:,IT)
-          CALL COAGM(DMDTS,CTM,KERN,FIFRCS,FIDDN,FMOM0,FMOM3,FMOM6, &
-                     FMOM0I,FMOM0D,FMOM3I,FMOM3D,VOLGF,ILGA,LEVA)
-          ISC=0
-          DO IS=1,ISAINT
-          DO IST=1,COAGP%ISEC
-            ISC=ISC+1
-            WHERE ( ABS(DMDTS(:,:,ISC,:)) > YTINY )
-              DMDT(:,:,IS,:,IT)=DMDT(:,:,IS,:,IT)+DMDTS(:,:,ISC,:)
-            ENDWHERE
-          ENDDO
-          ENDDO
-        ENDDO
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (DMDTS)
-        DEALLOCATE (FMOM0I)
-        DEALLOCATE (FMOM0D)
-        DEALLOCATE (FMOM3I)
-        DEALLOCATE (FMOM3D)
-!
-!-----------------------------------------------------------------------
-!       * INITIAL MASS SIZE DISTRIBUTION.
-!
-        DO IT=1,KINT
-          TIMAS(:,:,:,IT)=PIMAS(:,:,:)*PIFRC(:,:,:,IT)
-        ENDDO
-!        DO IT=1,KINT
-!          TIMAS(:,:,:,IT)=0.
-!          ISC=0
-!          DO IS=1,ISAINT
-!          DO IST=1,COAGP%ISEC
-!            ISC=ISC+1
-!            WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-!              TIMAS(:,:,IS,IT)=TIMAS(:,:,IS,IT)+FIFRC(:,:,ISC,IT)
-!     1                  *YCNST*FIDDN(:,:,ISC)*FMOM3(:,:,ISC)/VOLGF(:,:)
-!            ENDWHERE
-!          ENDDO
-!          ENDDO
-!        ENDDO
-!
-!-----------------------------------------------------------------------
-!       * ADJUST TIME STEP, IF NECESSARY. THE ADJUSTMENT IS PERFORMED
-!       * FOR EACH INDIVIDUAL SECTION (OUTER LOOP) BASED ON THE GATHERED
-!       * TENDENCIES FOR COAGULATION OF PARTICLES IN THAT SECTION WITH
-!       * PARTICLES WITH EQUAL OR GREATER SIZES TO ACCOUNT FOR DIFFERENCES
-!       * IN COAGULATION EFFICIENCIES DEPENDING ON PARTICLE SIZES.
-!       * GENERALLY, COAGULATION WILL BE MOST EFFICIENT FOR THE SMALLEST
-!       * PARTICLES RESULTING IN POTENTIALLY NECESSARY REDUCTIONS IN
-!       * TIME STEP TO AVOID NEGATIVE CONCENTRATIONS FROM SIMPLE EULER
-!       * FORWARD INTEGRATION. HOWEVER, LITTLE OR NO ADJUSTMENT MAY BE
-!       * REQUIRED FOR LARGER PARTICLES SO THAT THERE MAY ONLY BE MINOR
-!       * ADJUSTMENTS TO TIME STEPS FOR COAGULATION OF THE LARGER
-!       * PARTICLES.
-!
-        TINUM=PINUM
-        DO ISC=ISAINT,1,-1
-          DTC=DT/YSEC
-          DO IS=1,ISAINT
-          DO L=1,LEVA
-          DO IL=1,ILGA
-            IF ( DNDT(IL,L,IS,ISC) < -MAX(TINUM(IL,L,IS)/YLARGE,YTINY) &
-                                        .AND. DTC(IL,L) > YSMALL ) THEN
-              IF ( -TINUM(IL,L,IS)/DTC(IL,L) > DNDT(IL,L,IS,ISC) ) THEN
-                DTC(IL,L)=-TINUM(IL,L,IS)/DNDT(IL,L,IS,ISC)
-              ENDIF
-!              DTC(IL,L)=MAX(MIN(DTC(IL,L),
-!     1                     -TINUM(IL,L,IS)/DNDT(IL,L,IS,ISC)),0.)
-            ENDIF
-            DO IT=1,KINT
-              IF ( DMDT(IL,L,IS,ISC,IT) &
-                                 < -MAX(TIMAS(IL,L,IS,IT)/YLARGE,YTINY) &
-                                        .AND. DTC(IL,L) > YSMALL ) THEN
-                IF ( -TIMAS(IL,L,IS,IT)/DTC(IL,L) &
-                                          > DMDT(IL,L,IS,ISC,IT) ) THEN
-                  DTC(IL,L)=-TIMAS(IL,L,IS,IT)/DMDT(IL,L,IS,ISC,IT)
-                ENDIF
-!                DTC(IL,L)=MAX(MIN(DTC(IL,L),
-!     1                     -TIMAS(IL,L,IS,IT)/DMDT(IL,L,IS,ISC,IT)),0.)
-              ENDIF
-            ENDDO
-          ENDDO
-          ENDDO
-          ENDDO
-          DTC=MAX(MIN(DT,DTC*YSEC),0.)
-          DO IS=1,ISAINT
-            WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-              DNDT(:,:,IS,ISC)=DNDT(:,:,IS,ISC)*DTC(:,:)/DT
-              TINUM(:,:,IS)=TINUM(:,:,IS)+DNDT(:,:,IS,ISC)*DT
-            ENDWHERE
-            DO IT=1,KINT
-              WHERE ( ABS(PIPSI(:,:,IS)-YNA) > YTINY )
-                DMDT(:,:,IS,ISC,IT)=DMDT(:,:,IS,ISC,IT)*DTC(:,:)/DT
-                TIMAS(:,:,IS,IT)=TIMAS(:,:,IS,IT)+DMDT(:,:,IS,ISC,IT)*DT
-              ENDWHERE
-            ENDDO
-          ENDDO
-        ENDDO
-!
-!       * REJECT NEGATIVE SOLUTIONS FROM NUMERICAL TRUNCATION.
-!
-        TINUM=MAX(TINUM,0.)
-        TIMAS=MAX(TIMAS,0.)
-!
-!       * MASS FIXER TO COMPENSATE FOR TRUNCATION ERRORS.
-!
-        DO IT=1,KINT
-          TOTM1=SUM(PIMAS(:,:,:)*PIFRC(:,:,:,IT),DIM=3)
-          TOTM2=SUM(TIMAS(:,:,:,IT),DIM=3)
-          WHERE ( TOTM2 > MAX(TOTM1/YLARGE,YTINY) )
-            RATM=TOTM1/TOTM2
-          ELSEWHERE
-            RATM=1.
-          ENDWHERE
-          DO IS=1,ISAINT
-            TIMAS(:,:,IS,IT)=TIMAS(:,:,IS,IT)*RATM(:,:)
-          ENDDO
-        ENDDO
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE (DNDT )
-        DEALLOCATE (DMDT )
-!
-!       * PARTICLE NUMBER COAGULATION TENDECY FROM DIFFERENCE
-!       * OF ADJUSTED NEW AND ORIGINAL PARTICLE NUMBER CONCENTRATION.
-!
-        WHERE ( ABS(PIPSI-YNA) > YTINY )
-          PIDNDT=(TINUM-PINUM)/DT
-        ENDWHERE
-!
-!       * PARTICLE MASS COAGULATION TENDECY FROM DIFFERENCE
-!       * OF ADJUSTED NEW AND ORIGINAL PARTICLE MASS CONCENTRATION.
-!
-        TIMAST=0.
-        DO IT=1,KINT
-          TIMAST(:,:,:)=TIMAST(:,:,:)+TIMAS(:,:,:,IT)
-        ENDDO
-        DO IT=1,KINT
-          WHERE ( TIMAST > MAX(TIMAS(:,:,:,IT)/YLARGE,YTINY) &
-                                         .AND. ABS(PIPSI-YNA) > YTINY )
-            PIDFDT(:,:,:,IT)=(TIMAS(:,:,:,IT)/TIMAST(:,:,:) &
-                                                   -PIFRC(:,:,:,IT))/DT
-          ENDWHERE
-        ENDDO
-        WHERE ( ABS(PIPSI-YNA) > YTINY )
-          PIDMDT=(TIMAST-PIMAS)/DT
-        ENDWHERE
-      ENDIF
-!
-      END SUBROUTINE COAG
+    !
+    !       * deallocate work arrays.
+    !
+    deallocate (fil1)
+    deallocate (fil2)
+    deallocate (fiphic)
+    deallocate (fivoll)
+    deallocate (fivolr)
+    deallocate (fivola)
+    allocate (fmom0i(ilga,leva,isftrim))
+    allocate (fmom0d(ilga,leva,isftrim))
+    allocate (fmom3i(ilga,leva,isftrim))
+    allocate (fmom3d(ilga,leva,isftrim))
+    !
+    !       * coefficients for linear volume interpolation of partial moments
+    !       * between adjacent section boundaries.
+    !
+    itri = 0
+    itrim = 0
+    do is = 1,isfint
+      do ik = 1,is - 1
+        itri = itri + 1
+        itrim = itrim + 1
+        fmom0i(:,:,itrim) = fmom0s(:,:,itri) - fivolw(:,:,ik) &
+                            /(fivolw(:,:,ik + 1) - fivolw(:,:,ik)) &
+                            * (fmom0s(:,:,itri + 1) - fmom0s(:,:,itri))
+        fmom3i(:,:,itrim) = fmom3s(:,:,itri) - fivolw(:,:,ik) &
+                            /(fivolw(:,:,ik + 1) - fivolw(:,:,ik)) &
+                            * (fmom3s(:,:,itri + 1) - fmom3s(:,:,itri))
+        fmom0d(:,:,itrim) = (fmom0s(:,:,itri + 1) &
+                            - fmom0s(:,:,itri))/(fivolw(:,:,ik + 1) - fivolw(:,:,ik))
+        fmom3d(:,:,itrim) = (fmom3s(:,:,itri + 1) &
+                            - fmom3s(:,:,itri))/(fivolw(:,:,ik + 1) - fivolw(:,:,ik))
+      end do
+      itri = itri + 1
+    end do
+    !
+    !       * deallocate work arrays.
+    !
+    deallocate (fmom0s)
+    deallocate (fmom3s)
+    deallocate (fivolw)
+    allocate (dndts(ilga,leva,isfint,isaint))
+    allocate (dndt (ilga,leva,isaint,isaint))
+    !
+    !-----------------------------------------------------------------------
+    !       * number tendency equation.
+    !
+    call coagn(dndts,kern,fmom0,fmom3,fmom0i,fmom0d,ilga,leva)
+    !
+    !-----------------------------------------------------------------------
+    !       * sum up tendencies to match pla sections.
+    !
+    dndt = 0.
+    isc = 0
+    do is = 1,isaint
+      do ist = 1,coagp%isec
+        isc = isc + 1
+        where (abs(dndts(:,:,isc,:)) > ytiny)
+          dndt(:,:,is,:) = dndt(:,:,is,:) + dndts(:,:,isc,:)
+        end where
+      end do
+    end do
+    !
+    !       * deallocate and allocate work arrays.
+    !
+    deallocate (dndts)
+    allocate (dmdt (ilga,leva,isaint,isaint,kint))
+    allocate (dmdts(ilga,leva,isfint,isaint))
+    !
+    !-----------------------------------------------------------------------
+    !       * mass tendency equation. sum up tendencies to match
+    !       * pla sections.
+    !
+    do ir1 = 1,isfint
+      do ir2 = 1,ir1
+        its = itr(ir1,ir2)
+        ctm(:,:,its) = kern(:,:,its) * fmom0(:,:,ir1) * fmom3(:,:,ir2)
+      end do
+    end do
+    dmdt = 0.
+    do it = 1,kint
+      fifrcs(:,:,:) = fifrc(:,:,:,it)
+      call coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
+                 fmom0i,fmom0d,fmom3i,fmom3d,volgf,ilga,leva)
+      isc = 0
+      do is = 1,isaint
+        do ist = 1,coagp%isec
+          isc = isc + 1
+          where (abs(dmdts(:,:,isc,:)) > ytiny)
+            dmdt(:,:,is,:,it) = dmdt(:,:,is,:,it) + dmdts(:,:,isc,:)
+          end where
+        end do
+      end do
+    end do
+    !
+    !       * deallocate work arrays.
+    !
+    deallocate (dmdts)
+    deallocate (fmom0i)
+    deallocate (fmom0d)
+    deallocate (fmom3i)
+    deallocate (fmom3d)
+    !
+    !-----------------------------------------------------------------------
+    !       * initial mass size distribution.
+    !
+    do it = 1,kint
+      timas(:,:,:,it) = pimas(:,:,:) * pifrc(:,:,:,it)
+    end do
+    !        do it=1,kint
+    !          timas(:,:,:,it)=0.
+    !          isc=0
+    !          do is=1,isaint
+    !          do ist=1,coagp%isec
+    !            isc=isc+1
+    !            where ( abs(pipsi(:,:,is)-yna) > ytiny)
+    !              timas(:,:,is,it)=timas(:,:,is,it)+fifrc(:,:,isc,it)
+    !     1                  *ycnst*fiddn(:,:,isc)*fmom3(:,:,isc)/volgf(:,:)
+    !            end where
+    !          end do
+    !          end do
+    !        end do
+    !
+    !-----------------------------------------------------------------------
+    !       * adjust time step, if necessary. the adjustment is performed
+    !       * for each individual section (outer loop) based on the gathered
+    !       * tendencies for coagulation of particles in that section with
+    !       * particles with equal or greater sizes to account for differences
+    !       * in coagulation efficiencies depending on particle sizes.
+    !       * generally, coagulation will be most efficient for the smallest
+    !       * particles resulting in potentially necessary reductions in
+    !       * time step to avoid negative concentrations from simple euler
+    !       * forward integration. however, little or no adjustment may be
+    !       * required for larger particles so that there may only be minor
+    !       * adjustments to time steps for coagulation of the larger
+    !       * particles.
+    !
+    tinum = pinum
+    do isc = isaint,1, - 1
+      dtc = dt/ysec
+      do is = 1,isaint
+        do l = 1,leva
+          do il = 1,ilga
+            if (dndt(il,l,is,isc) < - max(tinum(il,l,is)/ylarge,ytiny) &
+                .and. dtc(il,l) > ysmall) then
+              if ( - tinum(il,l,is)/dtc(il,l) > dndt(il,l,is,isc) ) then
+                dtc(il,l) = - tinum(il,l,is)/dndt(il,l,is,isc)
+              end if
+              !              dtc(il,l)=max(min(dtc(il,l),
+              !     1                     -tinum(il,l,is)/dndt(il,l,is,isc)),0.)
+            end if
+            do it = 1,kint
+              if (dmdt(il,l,is,isc,it) &
+                  < - max(timas(il,l,is,it)/ylarge,ytiny) &
+                  .and. dtc(il,l) > ysmall) then
+                if ( - timas(il,l,is,it)/dtc(il,l) &
+                    > dmdt(il,l,is,isc,it) ) then
+                  dtc(il,l) = - timas(il,l,is,it)/dmdt(il,l,is,isc,it)
+                end if
+                !                dtc(il,l)=max(min(dtc(il,l),
+                !     1                     -timas(il,l,is,it)/dmdt(il,l,is,isc,it)),0.)
+              end if
+            end do
+          end do
+        end do
+      end do
+      dtc = max(min(dt,dtc * ysec),0.)
+      do is = 1,isaint
+        where (abs(pipsi(:,:,is) - yna) > ytiny)
+          dndt(:,:,is,isc) = dndt(:,:,is,isc) * dtc(:,:)/dt
+          tinum(:,:,is) = tinum(:,:,is) + dndt(:,:,is,isc) * dt
+        end where
+        do it = 1,kint
+          where (abs(pipsi(:,:,is) - yna) > ytiny)
+            dmdt(:,:,is,isc,it) = dmdt(:,:,is,isc,it) * dtc(:,:)/dt
+            timas(:,:,is,it) = timas(:,:,is,it) + dmdt(:,:,is,isc,it) * dt
+          end where
+        end do
+      end do
+    end do
+    !
+    !       * reject negative solutions from numerical truncation.
+    !
+    tinum = max(tinum,0.)
+    timas = max(timas,0.)
+    !
+    !       * mass fixer to compensate for truncation errors.
+    !
+    do it = 1,kint
+      totm1 = sum(pimas(:,:,:) * pifrc(:,:,:,it),dim = 3)
+      totm2 = sum(timas(:,:,:,it),dim = 3)
+      where (totm2 > max(totm1/ylarge,ytiny) )
+        ratm = totm1/totm2
+      else where
+        ratm = 1.
+      end where
+      do is = 1,isaint
+        timas(:,:,is,it) = timas(:,:,is,it) * ratm(:,:)
+      end do
+    end do
+    !
+    !       * deallocate work arrays.
+    !
+    deallocate (dndt)
+    deallocate (dmdt)
+    !
+    !       * particle number coagulation tendecy from difference
+    !       * of adjusted new and original particle number concentration.
+    !
+    where (abs(pipsi - yna) > ytiny)
+      pidndt = (tinum - pinum)/dt
+    end where
+    !
+    !       * particle mass coagulation tendecy from difference
+    !       * of adjusted new and original particle mass concentration.
+    !
+    timast = 0.
+    do it = 1,kint
+      timast(:,:,:) = timast(:,:,:) + timas(:,:,:,it)
+    end do
+    do it = 1,kint
+      where (timast > max(timas(:,:,:,it)/ylarge,ytiny) &
+          .and. abs(pipsi - yna) > ytiny)
+        pidfdt(:,:,:,it) = (timas(:,:,:,it)/timast(:,:,:) &
+                           - pifrc(:,:,:,it))/dt
+      end where
+    end do
+    where (abs(pipsi - yna) > ytiny)
+      pidmdt = (timast - pimas)/dt
+    end where
+  end if
+  !
+end subroutine coag

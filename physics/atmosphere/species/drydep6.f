@@ -1,266 +1,332 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE DRYDEP6(XROW,
-     1                   FLNDROW,GTROWL,GTROWI,PRESSG,DSHJ,THROW,
-     2                   SHJ,SICNROW,SNOROW,ZSOI,QROW,HMFNROW,
-     3                   ZFOR, DEPB, DD4, DD6, DDD, DDB, DDO,DDS,
-     4                   SAVERAD,ISVCHEM,
-     5                   IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,
-     6                   IDUA,IDUC,ISO2,ISO4,IPAM,ZTMST,
-     7                   ILG,IL1,IL2,ILEV,LEV,NTRAC)
-C
-C    THIS ROUTINE CALCULATES THE  DRY DEPOSITION FLUX.
-C
-C     * MAY 12/2014 - M.LAZARE.   NEW VERSION FOR GCM18+:
-C     *                           - FRACTIONAL LAND (FLNDROW) REPLACES
-C     *                             DISCRETE GROUND COVER (GCROW).
-C     *                           - CHANGED CALL SEQUENCES.
-C     *                           - GT over land (GTROWL) and seaice
-C     *                             (GTROWI) are passed in, instead of
-C     *                             general GTROW, and used in their
-C     *                             respective sections.
-C     * JUN 19/2013 - K.VONSALZEN/PREVIOUS VERSION DRYDEP5 FOR GCM17:
-C     *               M.NAMAZI/   - PASS IN "IPAM" SWITCH TO NOT DO
-C     *               M.LAZARE.     CALCULATIONS/DIAGNOSTICS ON MOST
-C     *                             FIELDS (EXCEPT ISO2) IF USING PLA.
-C     *                           - ALSO PASS IN AND CALCULATE BC DEPOSITION
-C     *                             (DEPB) IF USING BULK.
-C     * APR 25/2010 - M.LAZARE.   PREVIOUS VERSION DRYDEP4 FOR GCM15I,GCM16:
-C     *                           - DDA,DDC REMOVED AND 
-C     *                             DDD,DDB,DDO,DDS ADDED FOR
-C     *                             DIAGNOSTIC FIELDS UNDER
-C     *                             CONTROL OF "ISVCHEM" (DUST,
-C     *                             BLACK CARBON, ORGANIC
-C     *                             CARBON AND SEA-SALT, RESPECTIVELY).
-C     * DEC 18/2007 - M.LAZARE.   PREVIOUS VERSION FOR GCM15G/H:
-C     *                           PASS IN "ADELT" FROM PHYSICS AS
-C     *                           ZTMST AND USE DIRECTLY, RATHER THAN
-C     *                           PASSING IN DELT AND FORMING
-C     *                           ZTMST=2.*DELT INSIDE.
-C     * JUN 20/06 -  M. LAZARE.   PREVIOUS VERSION DRYDEP2 FOR GCM15F:
-C     *                           - USE VARIABLE INSTEAD OF CONSTANT
-C     *                             IN INTRINSICS SUCH AS "MAX",
-C     *                             SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                             WITH REAL*8.  
-C     * DEC 20/02 -  K. VONSALZEN.FINAL PREVIOUS VERSION DRYDEP FOR
-C     *                           GCM15B/C/D/E:
-C     *                           - REMOVE "ITRIND" COMMON BLOCK
-C     *                             AND PASS INDICES INSTEAD. 
-C     *                           - REMOVE XADDROW CALCULATIONS.
-C     *                           - ADD DUST FIELDS.
-C     *                           - OPTIMIZE LOOPS. 
-C     * SEP 21/2001 K.VON SALZEN. CORRECT CALCULATION OF XADDROW.
-C     *                           NOW OPTIONALLY SAVE  DD4, DD6.
-C     * M.LAZARE - NOV 16/2000. PASS IN SICNROW INSTEAD OF SICROW
-C     *                         TO BETTER DEFINE "ALFA", AND
-C     *                         CORRECT "IF" CONDITION ON GCROW
-C     *                         SO THAT FIRST BRANCH IS WATER/ICE
-C     *                         INSTEAD OF JUST WATER.
-C  
-C    JOHANN FEICHTER          UNI/HAMBURG         08/91
-C    MODIFIED  U. SCHLESE    DKRZ-HAMBURG        JAN-95
-C
-C    PURPOSE
-C   ---------
-C    THE LOWER BOUNDARY CONDITION FOR CALCULATING THE
-C    TURBULENT EXCHANGE IN THE BOUNDARY LAYER IS
-C    DETERMINED BY THE EMISSION AND THE DRY DEPOSITION FLUX.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine drydep6(xrow, &
+                   flndrow,gtrowl,gtrowi,pressg,dshj,throw, &
+                   shj,sicnrow,snorow,zsoi,qrow,hmfnrow, &
+                   zfor, depb, dd4, dd6, ddd, ddb, ddo,dds, &
+                   saverad,isvchem, &
+                   ibco,ibcy,ioco,iocy,issa,issc, &
+                   idua,iduc,iso2,iso4,ipam,ztmst, &
+                   ilg,il1,il2,ilev,lev,ntrac)
+  !
+  !    this routine calculates the  dry deposition flux.
+  !
+  !     * may 12/2014 - m.lazare.   new version for gcm18+:
+  !     *                           - fractional land (flndrow) replaces
+  !     *                             discrete ground cover (gcrow).
+  !     *                           - changed call sequences.
+  !     *                           - gt over land (gtrowl) and seaice
+  !     *                             (gtrowi) are passed in, instead of
+  !     *                             general gtrow, and used in their
+  !     *                             respective sections.
+  !     * jun 19/2013 - k.vonsalzen/previous version drydep5 for gcm17:
+  !     *               m.namazi/   - pass in "ipam" switch to not do
+  !     *               m.lazare.     calculations/diagnostics on most
+  !     *                             fields (except iso2) if using pla.
+  !     *                           - also pass in and calculate bc deposition
+  !     *                             (depb) if using bulk.
+  !     * apr 25/2010 - m.lazare.   previous version drydep4 for gcm15i,gcm16:
+  !     *                           - dda,ddc removed and
+  !     *                             ddd,ddb,ddo,dds added for
+  !     *                             diagnostic fields under
+  !     *                             control of "isvchem" (dust,
+  !     *                             black carbon, organic
+  !     *                             carbon and sea-salt, respectively).
+  !     * dec 18/2007 - m.lazare.   previous version for gcm15g/h:
+  !     *                           pass in "adelt" from physics as
+  !     *                           ztmst and use directly, rather than
+  !     *                           passing in delt and forming
+  !     *                           ztmst=2.*delt inside.
+  !     * jun 20/06 -  m. lazare.   previous version drydep2 for gcm15f:
+  !     *                           - use variable instead of constant
+  !     *                             in intrinsics such as "max",
+  !     *                             so that can compile in 32-bit mode
+  !     *                             with real(8).
+  !     * dec 20/02 -  k. vonsalzen.final previous version drydep for
+  !     *                           gcm15b/c/d/e:
+  !     *                           - remove "itrind" common block
+  !     *                             and pass indices instead.
+  !     *                           - remove xaddrow calculations.
+  !     *                           - add dust fields.
+  !     *                           - optimize loops.
+  !     * sep 21/2001 k.von salzen. correct calculation of xaddrow.
+  !     *                           now optionally save  dd4, dd6.
+  !     * m.lazare - nov 16/2000. pass in sicnrow instead of sicrow
+  !     *                         to better define "alfa", and
+  !     *                         correct "if" condition on gcrow
+  !     *                         so that first branch is water/ice
+  !     *                         instead of just water.
+  !
+  !    johann feichter          uni/hamburg         08/91
+  !    modified  u. schlese    dkrz-hamburg        jan-95
+  !
+  !    purpose
+  !   ---------
+  !    the lower boundary condition for calculating the
+  !    turbulent exchange in the boundary layer is
+  !    determined by the emission and the dry deposition flux.
+  !
+  implicit none
+  real :: ai
+  real :: aw
+  real :: bi
+  real :: bw
+  real :: fac
+  real :: fac1
+  real :: fac1l
+  real :: fac1nl
+  real :: fac2
+  real :: fac2l
+  real :: fac2nl
+  real :: fac3
+  real :: fac3nl
+  real :: fac4
+  real :: fac4nl
+  real :: fac5
+  real :: fac6
+  integer :: ibco
+  integer :: ibcy
+  integer :: idua
+  integer :: iduc
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ioco
+  integer :: iocy
+  integer :: ipam
+  integer :: iso2
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: isvchem
+  integer :: lev
+  integer :: ntrac
+  real :: saverad
+  real :: slp
+  real :: t1s
+  real :: t2s
+  real :: zmaxvdry
+  real :: zrho0
+  real :: ztmst
+  real :: zvd2ice
+  real :: zvd2nof
+  real :: zvd4ice
+  real :: zvd4nof
+  real :: zvddust
+  real :: zvdphob
+  real :: zvdrd1
+  real :: zvdrd1l
+  real :: zvdrd1nl
+  real :: zvdrd2
+  real :: zvdrd2l
+  real :: zvdrd2nl
+  real :: zzdp
+  real :: zzfcrow
 
-      REAL   GTROWL(ILG)        !<Variable description\f$[units]\f$
-      REAL   GTROWI(ILG)        !<Variable description\f$[units]\f$
-      REAL   DSHJ(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   PRESSG(ILG)        !<Variable description\f$[units]\f$
-      REAL   SHJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   THROW(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   SICNROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   SNOROW(ILG)        !<Variable description\f$[units]\f$
-      REAL   QROW(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
-      REAL   FLNDROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   HMFNROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   ZVWC2              !<Variable description\f$[units]\f$
-      REAL   ZVW02              !<Variable description\f$[units]\f$
-      REAL   ZVWC4              !<Variable description\f$[units]\f$
-      REAL   ZVW04              !<Variable description\f$[units]\f$
-      REAL   ZSNCRI             !<Variable description\f$[units]\f$
-      REAL   ALFA               !<Variable description\f$[units]\f$
-      REAL   ZSOI(ILG)          !<Variable description\f$[units]\f$
-      REAL   ZFOR(ILG)          !<Variable description\f$[units]\f$
-      REAL   DD4(ILG)           !<Variable description\f$[units]\f$
-      REAL   DD6(ILG)           !<Variable description\f$[units]\f$
-      REAL   DDD(ILG)           !<Variable description\f$[units]\f$
-      REAL   DDB(ILG)           !<Variable description\f$[units]\f$
-      REAL   DDO(ILG)           !<Variable description\f$[units]\f$
-      REAL   DDS(ILG)           !<Variable description\f$[units]\f$
-      REAL   DEPB(ILG)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gtrowi !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: throw !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sicnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: snorow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: flndrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
+  real   :: zvwc2 !< Variable description\f$[units]\f$
+  real   :: zvw02 !< Variable description\f$[units]\f$
+  real   :: zvwc4 !< Variable description\f$[units]\f$
+  real   :: zvw04 !< Variable description\f$[units]\f$
+  real   :: zsncri !< Variable description\f$[units]\f$
+  real   :: alfa !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zsoi !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zfor !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dd4 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dd6 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddd !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddb !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ddo !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dds !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      REAL   WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,RGASV,CPRESV
+  real   :: ww
+  real   :: tw
+  real   :: rayon
+  real   :: asq
+  real   :: grav
+  real   :: rgas
+  real   :: rgocp
+  real   :: rgoasq
+  real   :: cpres
+  real   :: rgasv
+  real   :: cpresv
 
-      COMMON /PARAMS/ WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
-      COMMON /PARAMS/ RGASV,CPRESV
-      COMMON /HTCP/   T1S,T2S,AI,BI,AW,BW,SLP
-C=====================================================================
-C     M WATER EQUIVALENT  CRITICAL SNOW HEIGHT (FROM *SURF*)
-      ZSNCRI=0.025
-C
-C     COEFFICIENTS FOR ZVDRD = FUNCTION OF SOIL MOISTURE
-C
-      ZVWC2=(0.8E-2 - 0.2E-2)/(1. - 0.9)
-      ZVW02=ZVWC2-0.8E-2
-      ZVWC4=(0.2E-2 - 0.025E-2)/(1. - 0.9)
-      ZVW04=ZVWC4-0.2E-2     
-      ZVDPHOB=2.5E-4
-      ZVDDUST=1.E-2
-c
-c
-C*      2.    DRY DEPOSITION.
-C             --- ----------
-      DO 205 IL=IL1,IL2
-       ZRHO0=SHJ(IL,ILEV)*PRESSG(IL)/(RGAS*THROW(IL,ILEV)
-     1             *(1.+(RGASV/RGAS-1.)*QROW(IL,ILEV)))
-C
-       ZZDP=ZRHO0*ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))
- 
-       ZMAXVDRY=1./ZZDP
-       ZVDRD1NL=0.
-       ZVDRD2NL=0.
-       ZVDRD1L =0.
-       ZVDRD2L =0.
-C
-C      * DRY DEPOSITION OF SO2, SO4.
-C
-C      - SEA(WATER OR SEAICE) -
-       IF(FLNDROW(IL).LT.1.) THEN
-C        - MELTING/NOT MELTING SEAICE-
-         IF(GTROWI(IL).GE.(T1S-0.1)) THEN
-            ZVD2ICE=0.8E-2
-            ZVD4ICE=0.2E-2
-         ELSE
-            ZVD2ICE=0.1E-2
-            ZVD4ICE=0.025E-2
-         ENDIF
-         ALFA=SICNROW(IL)
-         ZVDRD1NL=(1.-ALFA)*1.0E-2+ALFA*ZVD2ICE
-         ZVDRD2NL=(1.-ALFA)*0.2E-2+ALFA*ZVD4ICE
-         ZVDRD1NL=MIN(MAX(ZVDRD1NL,0.),ZMAXVDRY)
-         ZVDRD2NL=MIN(MAX(ZVDRD2NL,0.),ZMAXVDRY)
-       ENDIF
-C
-C      - LAND -
-       IF(FLNDROW(IL).GT.0.) THEN
-C        - NON-FOREST AREAS -
-C        - SNOW/NO SNOW -
-         IF(SNOROW(IL).GT.ZSNCRI) THEN
-C          - MELTING/NOT MELTING SNOW -
-           IF(HMFNROW(IL).GT.0.) THEN
-             ZVD2NOF=0.8E-2
-             ZVD4NOF=0.2E-2
-           ELSE
-             ZVD2NOF=0.1E-2
-             ZVD4NOF=0.025E-2
-           ENDIF
-         ELSE
-C          - FROZEN/NOT FROZEN SOIL -
-           IF(GTROWL(IL).LE.T1S) THEN
-             ZVD2NOF=0.2E-2
-             ZVD4NOF=0.025E-2
-           ELSE
-C          - WET/DRY -
-             IF(ZSOI(IL).GE.0.99)     THEN
-               ZVD2NOF=0.8E-2
-               ZVD4NOF=0.2E-2
-             ELSE IF(ZSOI(IL).LT.0.9) THEN
-               ZVD2NOF=0.2E-2
-               ZVD4NOF=0.025E-2
-             ELSE
-               ZVD2NOF=ZVWC2*ZSOI(IL)-ZVW02
-               ZVD4NOF=ZVWC4*ZSOI(IL)-ZVW04
-             ENDIF
-           ENDIF
-         ENDIF
-         ZZFCROW=MAX(ZFOR(IL),0.)
-         ZVDRD1L=ZZFCROW*0.8E-2
-     1                  +(1.-ZZFCROW)*ZVD2NOF
-         ZVDRD2L=ZZFCROW*0.2E-2
-     1                  +(1.-ZZFCROW)*ZVD4NOF
-         ZVDRD1L=MIN(MAX(ZVDRD1L,0.),ZMAXVDRY)
-         ZVDRD2L=MIN(MAX(ZVDRD2L,0.),ZMAXVDRY)
-       ENDIF
-       ZVDRD1 =FLNDROW(IL)*ZVDRD1L + (1.-FLNDROW(IL))*ZVDRD1NL
-       ZVDRD2 =FLNDROW(IL)*ZVDRD2L + (1.-FLNDROW(IL))*ZVDRD2NL
-C
-       FAC    = ZZDP*SICNROW(IL) 
-       FAC1NL = 1.-ZVDRD1NL*ZZDP
-       FAC2NL = 1.-ZVDRD2NL*ZZDP
-       FAC3NL = 1.-ZVDRD2NL*FAC
-       FAC4NL = 1.-ZVDDUST*FAC
-       FAC1L  = 1.-ZVDRD1L*ZZDP
-       FAC2L  = 1.-ZVDRD2L*ZZDP
-       FAC1   = FLNDROW(IL)*FAC1L + (1.-FLNDROW(IL))*FAC1NL
-       FAC2   = FLNDROW(IL)*FAC2L + (1.-FLNDROW(IL))*FAC2NL
-       FAC3   = 1.-ZVDPHOB*ZZDP
-       FAC4   = 1.-ZVDDUST*ZZDP
-       FAC5   = FLNDROW(IL)*FAC2L + (1.-FLNDROW(IL))*FAC3NL
-       FAC6   = FLNDROW(IL)*FAC4  + (1.-FLNDROW(IL))*FAC4NL
-C
-C      * SULPHATE IS DONE REGARDLESS OF "IPAM".
-C
-       XROW(IL,LEV,ISO2)=XROW(IL,LEV,ISO2)*FAC1
-       IF(ISVCHEM.NE.0)                          THEN
-         DD4(IL)= DD4(IL)+XROW(IL,LEV,ISO2)*ZVDRD1*ZRHO0*SAVERAD
-       ENDIF
-C
-       IF(IPAM.EQ.0) THEN
-         DEPB(IL)=DEPB(IL)+(XROW(IL,LEV,IBCO)*ZVDPHOB
-     1                    + XROW(IL,LEV,IBCY)*ZVDRD2)*ZRHO0 
-         XROW(IL,LEV,ISO4)=XROW(IL,LEV,ISO4)*FAC2
-         XROW(IL,LEV,IBCY)=XROW(IL,LEV,IBCY)*FAC2
-         XROW(IL,LEV,IOCY)=XROW(IL,LEV,IOCY)*FAC2
-         XROW(IL,LEV,IBCO)=XROW(IL,LEV,IBCO)*FAC3
-         XROW(IL,LEV,IOCO)=XROW(IL,LEV,IOCO)*FAC3
-         XROW(IL,LEV,IDUA)=XROW(IL,LEV,IDUA)*FAC2
-         XROW(IL,LEV,IDUC)=XROW(IL,LEV,IDUC)*FAC4
-         XROW(IL,LEV,ISSA)=XROW(IL,LEV,ISSA)*FAC5
-         XROW(IL,LEV,ISSC)=XROW(IL,LEV,ISSC)*FAC6
-         IF (ISVCHEM.NE.0 ) THEN
-           DD6(IL)=DD6(IL)+XROW(IL,LEV,ISO4)*ZVDRD2 *ZRHO0 *SAVERAD
-           DDD(IL)=DDD(IL)+XROW(IL,LEV,IDUA)*ZVDRD2 *ZRHO0 *SAVERAD
-           DDD(IL)=DDD(IL)+XROW(IL,LEV,IDUC)*ZVDDUST*ZRHO0 *SAVERAD
-           DDB(IL)=DDB(IL)+XROW(IL,LEV,IBCO)*ZVDPHOB*ZRHO0 *SAVERAD
-           DDB(IL)=DDB(IL)+XROW(IL,LEV,IBCY)*ZVDRD2 *ZRHO0 *SAVERAD
-           DDO(IL)=DDO(IL)+XROW(IL,LEV,IOCO)*ZVDPHOB*ZRHO0 *SAVERAD
-           DDO(IL)=DDO(IL)+XROW(IL,LEV,IOCY)*ZVDRD2 *ZRHO0 *SAVERAD
-           DDS(IL)=DDS(IL)+XROW(IL,LEV,ISSA)*ZVDRD2 *ZRHO0 *SAVERAD
-           DDS(IL)=DDS(IL)+XROW(IL,LEV,ISSC)*ZVDDUST*ZRHO0 *SAVERAD
-         ENDIF
-       ENDIF
-  205 CONTINUE
-C
-      RETURN 
-      END
+  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
+  common /params/ rgasv,cpresv
+  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
+  !=====================================================================
+  !     m water equivalent  critical snow height (from *surf*)
+  zsncri = 0.025
+  !
+  !     coefficients for zvdrd = function of soil moisture
+  !
+  zvwc2 = (0.8e-2 - 0.2e-2)/(1. - 0.9)
+  zvw02 = zvwc2 - 0.8e-2
+  zvwc4 = (0.2e-2 - 0.025e-2)/(1. - 0.9)
+  zvw04 = zvwc4 - 0.2e-2
+  zvdphob = 2.5e-4
+  zvddust = 1.e-2
+  !
+  !
+  !*      2.    dry deposition.
+  !             --- ----------
+  do il = il1,il2
+    zrho0 = shj(il,ilev) * pressg(il)/(rgas * throw(il,ilev) &
+            * (1. + (rgasv/rgas - 1.) * qrow(il,ilev)))
+    !
+    zzdp = zrho0 * ztmst * grav/(dshj(il,ilev) * pressg(il))
+
+    zmaxvdry = 1./zzdp
+    zvdrd1nl = 0.
+    zvdrd2nl = 0.
+    zvdrd1l = 0.
+    zvdrd2l = 0.
+    !
+    !      * dry deposition of so2, so4.
+    !
+    !      - sea(water or seaice) -
+    if (flndrow(il) < 1.) then
+      !        - melting/not melting seaice-
+      if (gtrowi(il) >= (t1s - 0.1)) then
+        zvd2ice = 0.8e-2
+        zvd4ice = 0.2e-2
+      else
+        zvd2ice = 0.1e-2
+        zvd4ice = 0.025e-2
+      end if
+      alfa = sicnrow(il)
+      zvdrd1nl = (1. - alfa) * 1.0e-2 + alfa * zvd2ice
+      zvdrd2nl = (1. - alfa) * 0.2e-2 + alfa * zvd4ice
+      zvdrd1nl = min(max(zvdrd1nl,0.),zmaxvdry)
+      zvdrd2nl = min(max(zvdrd2nl,0.),zmaxvdry)
+    end if
+    !
+    !      - land -
+    if (flndrow(il) > 0.) then
+      !        - non-forest areas -
+      !        - snow/no snow -
+      if (snorow(il) > zsncri) then
+        !          - melting/not melting snow -
+        if (hmfnrow(il) > 0.) then
+          zvd2nof = 0.8e-2
+          zvd4nof = 0.2e-2
+        else
+          zvd2nof = 0.1e-2
+          zvd4nof = 0.025e-2
+        end if
+      else
+        !          - frozen/not frozen soil -
+        if (gtrowl(il) <= t1s) then
+          zvd2nof = 0.2e-2
+          zvd4nof = 0.025e-2
+        else
+          !          - wet/dry -
+          if (zsoi(il) >= 0.99) then
+            zvd2nof = 0.8e-2
+            zvd4nof = 0.2e-2
+          else if (zsoi(il) < 0.9) then
+            zvd2nof = 0.2e-2
+            zvd4nof = 0.025e-2
+          else
+            zvd2nof = zvwc2 * zsoi(il) - zvw02
+            zvd4nof = zvwc4 * zsoi(il) - zvw04
+          end if
+        end if
+      end if
+      zzfcrow = max(zfor(il),0.)
+      zvdrd1l = zzfcrow * 0.8e-2 &
+                + (1. - zzfcrow) * zvd2nof
+      zvdrd2l = zzfcrow * 0.2e-2 &
+                + (1. - zzfcrow) * zvd4nof
+      zvdrd1l = min(max(zvdrd1l,0.),zmaxvdry)
+      zvdrd2l = min(max(zvdrd2l,0.),zmaxvdry)
+    end if
+    zvdrd1 = flndrow(il) * zvdrd1l + (1. - flndrow(il)) * zvdrd1nl
+    zvdrd2 = flndrow(il) * zvdrd2l + (1. - flndrow(il)) * zvdrd2nl
+    !
+    fac    = zzdp * sicnrow(il)
+    fac1nl = 1. - zvdrd1nl * zzdp
+    fac2nl = 1. - zvdrd2nl * zzdp
+    fac3nl = 1. - zvdrd2nl * fac
+    fac4nl = 1. - zvddust * fac
+    fac1l  = 1. - zvdrd1l * zzdp
+    fac2l  = 1. - zvdrd2l * zzdp
+    fac1   = flndrow(il) * fac1l + (1. - flndrow(il)) * fac1nl
+    fac2   = flndrow(il) * fac2l + (1. - flndrow(il)) * fac2nl
+    fac3   = 1. - zvdphob * zzdp
+    fac4   = 1. - zvddust * zzdp
+    fac5   = flndrow(il) * fac2l + (1. - flndrow(il)) * fac3nl
+    fac6   = flndrow(il) * fac4  + (1. - flndrow(il)) * fac4nl
+    !
+    !      * sulphate is done regardless of "ipam".
+    !
+    xrow(il,lev,iso2) = xrow(il,lev,iso2) * fac1
+    if (isvchem /= 0) then
+      dd4(il) = dd4(il) + xrow(il,lev,iso2) * zvdrd1 * zrho0 * saverad
+    end if
+    !
+    if (ipam == 0) then
+      depb(il) = depb(il) + (xrow(il,lev,ibco) * zvdphob &
+                 + xrow(il,lev,ibcy) * zvdrd2) * zrho0
+      xrow(il,lev,iso4) = xrow(il,lev,iso4) * fac2
+      xrow(il,lev,ibcy) = xrow(il,lev,ibcy) * fac2
+      xrow(il,lev,iocy) = xrow(il,lev,iocy) * fac2
+      xrow(il,lev,ibco) = xrow(il,lev,ibco) * fac3
+      xrow(il,lev,ioco) = xrow(il,lev,ioco) * fac3
+      xrow(il,lev,idua) = xrow(il,lev,idua) * fac2
+      xrow(il,lev,iduc) = xrow(il,lev,iduc) * fac4
+      xrow(il,lev,issa) = xrow(il,lev,issa) * fac5
+      xrow(il,lev,issc) = xrow(il,lev,issc) * fac6
+      if (isvchem /= 0) then
+        dd6(il) = dd6(il) + xrow(il,lev,iso4) * zvdrd2 * zrho0 * saverad
+        ddd(il) = ddd(il) + xrow(il,lev,idua) * zvdrd2 * zrho0 * saverad
+        ddd(il) = ddd(il) + xrow(il,lev,iduc) * zvddust * zrho0 * saverad
+        ddb(il) = ddb(il) + xrow(il,lev,ibco) * zvdphob * zrho0 * saverad
+        ddb(il) = ddb(il) + xrow(il,lev,ibcy) * zvdrd2 * zrho0 * saverad
+        ddo(il) = ddo(il) + xrow(il,lev,ioco) * zvdphob * zrho0 * saverad
+        ddo(il) = ddo(il) + xrow(il,lev,iocy) * zvdrd2 * zrho0 * saverad
+        dds(il) = dds(il) + xrow(il,lev,issa) * zvdrd2 * zrho0 * saverad
+        dds(il) = dds(il) + xrow(il,lev,issc) * zvddust * zrho0 * saverad
+      end if
+    end if
+  end do ! loop 205
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

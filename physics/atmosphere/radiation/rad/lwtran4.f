@@ -1,751 +1,820 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LWTRAN4(FU, FD, SLWF, TAUCI, OMCI, GCI, FL, TAUAL,
-     1                   TAUG, BF, BS, URBF, DBF, EM0, CLD, CLDM, ANU,
-     2                   NCT, NCD, NCU, NCUM, NCDM, LEV1, 
-     3                   CUT, MAXC, IL1, IL2, ILG, LAY, LEV)
-C
-C     * FEB 11,2009 - J.COLE.   NEW VERSION FOR GCM15H:
-C     *                         - CORRECT BUG IN SPECIFICATION OF ABSE0.
-C     * DEC 05,2007 - M.LAZARE. PREVIOUS VERSION LWTRAN3 FOR GCM15G:
-C     *                         - S,EMISW,SCATBK,SCATFW,TERM1,S1,T
-C     *                           NOW INTERNAL WORK ARRAYS.
-C     *                         - SUPPORT ADDED FOR EMISSIVITY<1.  
-C     * NOV 22/2006 - M.LAZARE. PREVIOUS VERSION LWTRAN2 FOR GCM15F:
-C     *                         - BOUND OF 1.E-10 USED FOR 1-CLD
-C     *                           INSTEAD OF SUBTRACTING AN EPSILON.
-C     *                         - BOUND OF 1.E-10 USED FOR DENOMINATOR
-C     *                           FOR SSALB. 
-C     *                         - WORK ARAYS FOR THIS ROUTINE NOW
-C     *                           ARE AUTOMATIC ARRAYS AND THEIR
-C     *                           SPACE IS NOT PASSED IN.   
-C     * MAY 14,2003 - J.LI.     PREVIOUS VERSION LWTRAN UP TO GCM15E.
-C----------------------------------------------------------------------C
-C     CALCULATION OF LONGWAVE RADIATIVE TRANSFER USING ABSORPTION      C
-C     APPROXIMATION. THE FINITE CLOUD EFFECT IS PROPERLY CONSIDERED    C
-C     WITH RANDOM AND FULL OVERLAP ASSUMPTION. CLOUD SUBGRID           C
-C     VARIABILITY IS INCLUDED (BASED ON LI, 2002 JAS P3302; LI AND     C
-C     BARKER JAS P3321).                                               C
-C                                                                      C
-C     FU:     UPWARD INFRARED FLUX                                     C
-C     FD:     DOWNWARD INFRARED FLUX                                   C
-C     SLWF:   INPUT SOLAR FLUX AT MODEL TOP LEVEL FOR EACH BAND        C
-C     TAUCI:  CLOUD OPTICAL DEPTH FOR THE INFRARED                     C
-C     OMCI:   CLOUD SINGLE SCATTERING ALBEDO TIMES OPTICAL DEPTH       C
-C     GCI:    CLOUD ASYMMETRY FACTOR TIMES OMCI                        C
-C     FL:     SQUARE OF CLOUD ASYMMETRY FACTOR                         C
-C     TAUAL:  AEROSOL OPTICAL DEPTH FOR THE INFRARED                   C
-C     TAUG:   GASEOUS OPTICAL DEPTH FOR THE INFRARED                   C
-C     BF:     BLACKBODY INTENSITY INTEGRATED OVER EACH BAND AT EACH    C
-C             LEVEL IN UNITS W / M^2 / SR. THEREFOR A PI FACTOR NEEDED C
-C             FOR FLUX                                                 C
-C     BS:     THE BLACKBODY INTENSITY AT THE SURFACE.                  C
-C     URBF:   U TIMES THE DIFFERENCE OF LOG(BF) FOR TWO NEIGHBOR       C
-C             LEVELS USED FOR EXPONENTIAL SOURCE FUNCTION              C
-C     DBF:    DIFFERENCE OF BF FOR TWO NEIGHBOR LEVELS USED FOR        C
-C             LINEAR SOURCE FUNCTION                                   C
-C     EM0:    SURFACE EMISSION                                         C
-C     CLD:    CLOUD FRACTION                                           C
-C     CLDM:   MAXIMUM PORTION IN EACH CLOUD BLOCK, IN WHICH THE EXACT  C
-C             SOLUTION FOR SUBGRID VARIABILITY IS APPLIED LI AND       C
-C             BARKER JAS P3321).                                       C
-C     ANU:    NU FACTOR FOR CLOUD SUBGRID VARIABILITY                  C
-C     S:      TOTAL SCATTERING                                         C
-C     SCATBK: BACKWARD SCATTERING                                      C
-C     SCATFW: FORWARD SCATTERING                                       C
-C     SCATSM: INTERNAL SCATTERING                                      C
-C     TAUM:   TAUM(1) A FACTOR RELATED TO TAU IN ZETA FACTOR FOR       C
-C             LINEAR SOURCE TERM; TAUM(2) THE CUMULATED TAUM(1) FOR    C
-C             SUBGRID VARIABILITY CALCULATION                          C
-C     XU:     THE EMISSION PART IN THE UPWARD FLUX TRANSMISSION        C
-C             (LI, 2002 JAS P3302)                                     C
-C     XD:     THE EMISSION PART IN THE DOWNWARD FLUX TRANSMISSION      C
-C     DTR:    DIRECT TRANSMISSION                                      C
-C     FY:     UPWARD FLUX FOR PURE CLEAR PORTION (1) AND PURE CLOUD    C
-C             PORTION (2)                                              C
-C     FX:     THE SAME AS FY BUT FOR THE DOWNWARD FLUX                 C
-C     FW:     A TERM FOR TRANSFER WITHIN CLDM                          C
-C     NCT:    THE HIGHEST CLOUD TOP LEVEL FOR THE LONGITUDE AND        C
-C             LATITUDE LOOP (ILG)                                      C
-C     NCD:    LAYER INSIDE A CLOUD BLOCK ACCOUNTED FROM CLOUD TOP      C
-C     NCU:    LAYER INSIDE A CLOUD BLOCK ACCOUNTED FROM CLOUD BOTTOM   C
-C     NCUM:   MAXIMUM LOOP NUMBER CLOUD VERTICAL CORRELATION ACCOUNTED C
-C             FROM LOWER LEVEL TO HIGHER LEVEL                         C
-C     NCDM:   MAXIMUM LOOP NUMBER CLOUD VERTICAL CORRELATION ACCOUNTED C
-C             FROM HIGHER LEVEL TO LOWER LEVEL                         C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   FU(ILG,2,LEV)      !<Variable description\f$[units]\f$
-      REAL   FD(ILG,2,LEV)      !<Variable description\f$[units]\f$
-      REAL   SLWF(ILG)          !<Variable description\f$[units]\f$
-      REAL   TAUCI(ILG,LAY)     !<Variable description\f$[units]\f$
-      REAL   OMCI(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   GCI(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   FL(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   TAUAL(ILG,LAY)     !<Variable description\f$[units]\f$
-      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   BF(ILG,LEV)        !<Variable description\f$[units]\f$
-      REAL   BS(ILG)            !<Variable description\f$[units]\f$
-      REAL   URBF(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   DBF(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   EM0(ILG)           !<Variable description\f$[units]\f$
-      REAL   CLD(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   CLDM(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   ANU(ILG,LAY)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-      REAL   SCATSM(ILG,4,LAY), TAUM(ILG,4,LAY),
-     2       XD(ILG,4,LAY), XU(ILG,4,LAY), DTR(ILG,4,LAY), 
-     3       FX(ILG,4,LEV), FY(ILG,4,LEV), FW(ILG,4,LEV)
-C
-C     * INTERNAL WORK ARRAYS.
-C
-      REAL  S(ILG,LAY), EMISW(ILG,LAY), SCATBK(ILG,LAY), SCATFW(ILG,LAY)
-      REAL  TERM1(ILG), S1(ILG), T(ILG)
-      INTEGER NCT(ILG), NCD(ILG,LAY), NCU(ILG,LAY), NCUM(LAY), NCDM(LAY)
-C
-      DATA  RU / 1.6487213 /
-C
-C----------------------------------------------------------------------C
-C     INITIALIZATION FOR FIRST LAYER. CALCULATE THE DOWNWARD FLUX IN   C
-C     THE SECOND LAYER                                                 C
-C     COMBINE THE OPTICAL PROPERTIES FOR THE INFRARED,                 C
-C     1, AEROSOL + GAS; 2, CLOUD + AEROSOL + GAS.                      C
-C     FD (FU) IS DOWN (UPWARD) FLUX, FX (FY) IS THE INCIDENT FLUX      C
-C     ABOVE (BELOW) THE CONSIDERED LAYER.                              C
-C     GAUSSIAN INTEGRATION AND DIFFUSIVITY FACTOR, RU (LI JAS 2000)    C
-C     ABOVE MAXC, EXPONENTIAL SOURCE FUNCTION IS USED                  C
-C     BELOW MAXC, LINEAR SOURCE FUNCTION IS USED                       C
-C----------------------------------------------------------------------C
-C
-      L1 =  LEV1
-      L2 =  LEV1 + 1
-      DO 100 I = IL1, IL2
-        FD(I,1,LEV1)              =  SLWF(I)
-        FD(I,2,LEV1)              =  SLWF(I)
-        FX(I,1,LEV1)              =  FD(I,1,LEV1)
-        FX(I,2,LEV1)              =  FD(I,2,LEV1)
-  100 CONTINUE
-C
-      DO 150 K = L2, MAXC
-        KM1 = K - 1
-        DO 125 I = IL1, IL2
-          TAUL1                   =  TAUAL(I,KM1) + TAUG(I,KM1)
-          RTAUL1                  =  TAUL1 * RU
-          DTR(I,1,KM1)            =  EXP (- RTAUL1)
-          UBETA                   =  URBF(I,KM1) / (TAUL1 + 1.E-20)
-          EPSD                    =  UBETA + 1.0
-          EPSU                    =  UBETA - 1.0
-C
-          IF (ABS(EPSD) .GT. 0.001)                                 THEN
-            XD(I,1,KM1)           = (BF(I,K) - BF(I,KM1) * 
-     1                               DTR(I,1,KM1)) / EPSD
-          ELSE
-            XD(I,1,KM1)           =  RTAUL1 * BF(I,KM1) * DTR(I,1,KM1)
-          ENDIF
-C
-          IF (ABS(EPSU) .GT. 0.001)                                 THEN
-            XU(I,1,KM1)           = (BF(I,K) * DTR(I,1,KM1) - 
-     1                               BF(I,KM1)) / EPSU
-          ELSE
-            XU(I,1,KM1)           =  RTAUL1 * BF(I,K) * DTR(I,1,KM1)
-          ENDIF
-C
-          FD(I,1,K)               =  FD(I,1,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-          FD(I,2,K)               =  FD(I,2,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-          FX(I,1,K)               =  FD(I,2,K)
-          FX(I,2,K)               =  FD(I,2,K)
-  125   CONTINUE
-  150 CONTINUE 
-C
-C----------------------------------------------------------------------C
-C     ADD THE LAYERS DOWNWARD FROM THE SECOND LAYER TO THE SURFACE.    C
-C     DETERMINE THE XU FOR THE UPWARD PATH.                            C
-C     USING EXPONENTIAL SOURCE FUNCTION FOR CLR FLUX CALCULATION AND   C
-C     ALSO FOR ALL SKY FLUX IN CLOUD FREE LAYERS.                      C
-C----------------------------------------------------------------------C
-C
-      IF (MAXC .LT. LEV)                                            THEN
-        DO 250 K = MAXC + 1, LEV
-          KM1 = K - 1
-          KM2 = KM1 - 1
-          DO 225 I = IL1, IL2
-            TAUL1                 =  TAUAL(I,KM1) + TAUG(I,KM1)
-            RTAUL1                =  TAUL1 * RU
-            DTR(I,1,KM1)          =  EXP (- RTAUL1)
-C
-            UBETA                 =  URBF(I,KM1) / (TAUL1 + 1.E-20)
-            EPSD                  =  UBETA + 1.0
-            EPSU                  =  UBETA - 1.0
-C
-            IF (ABS(EPSD) .GT. 0.001)                               THEN
-              XD(I,1,KM1)         = (BF(I,K) - BF(I,KM1) * 
-     1                               DTR(I,1,KM1)) / EPSD
-            ELSE
-              XD(I,1,KM1)         =  RTAUL1 * BF(I,KM1) * DTR(I,1,KM1)
-            ENDIF
-C
-            IF (ABS(EPSU) .GT. 0.001)                               THEN
-              XU(I,1,KM1)         = (BF(I,K) * DTR(I,1,KM1) - 
-     1                               BF(I,KM1)) / EPSU
-            ELSE
-              XU(I,1,KM1)         =  RTAUL1 * BF(I,K) * DTR(I,1,KM1)
-            ENDIF
-C
-            FD(I,1,K)             =  FD(I,1,KM1) * DTR(I,1,KM1) +
-     1                               XD(I,1,KM1)
-            IF (CLD(I,KM1) .LT. CUT)                                THEN
-              FD(I,2,K)           =  FD(I,2,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-              FX(I,1,K)           =  FD(I,2,K)
-              FX(I,2,K)           =  FD(I,2,K)
-            ELSE
-              TAUL2               =  TAUCI(I,KM1) + TAUG(I,KM1)
-              SSALB               =  OMCI(I,KM1) / (TAUL2 + 1.E-10)
-              SF                  =  SSALB * FL(I,KM1)
-              W                   = (SSALB - SF) / (1.0 - SF)
-              COW                 =  1.0 - W
-              TAUM(I,1,KM1)       = (COW * TAUL2 * (1.0 - SF) + 
-     1                               TAUAL(I,KM1)) * RU
-              ZETA                =  DBF(I,KM1) / TAUM(I,1,KM1)
-              TAU2                =  TAUM(I,1,KM1) + TAUM(I,1,KM1)
-C
-              SANU                =  ANU(I,KM1)
-              X                   =  SANU / (SANU + TAUM(I,1,KM1))
-              Y                   =  SANU / (SANU + TAU2)
-C
-              IF (SANU .LE. 0.50)                                   THEN
-                DTR(I,2,KM1)      =  SQRT(X)
-                DTR2              =  SQRT(Y)
-                EMISW(I,KM1)      =  ZETA * (SQRT(1.0 + TAU2) - 1.0)
-                EMBK              =  1.0 - SQRT(1.0 + TAU2 + TAU2)
-              ELSE IF (SANU .GT. 0.50 .AND. SANU .LE. 1.0)          THEN
-                WT                =  2.0 * SANU - 1.0
-                SX                =  SQRT(X)
-                SY                =  SQRT(Y)
-                DTR(I,2,KM1)      =  SX + (X - SX) * WT
-                DTR2              =  SY + (Y - SY) * WT
-                P1                =  SQRT(1.0 + TAU2) - 1.0
-                EMISW(I,KM1)      =  ZETA * (P1 + (LOG(1.0 + 
-     1                               TAUM(I,1,KM1)) - P1) * WT)
-                P2                =  1.0 - SQRT(1.0 + TAU2 + TAU2)
-                EMBK              =  P2 - (LOG(1.0 + TAU2) + P2) * WT
-              ELSE IF (SANU .GT. 1.0 .AND. SANU .LE. 2.0)           THEN
-                WT                =  SANU - 1.0
-                DTR(I,2,KM1)      =  X + (X * X - X) * WT
-                DTR2              =  Y + (Y * Y - Y) * WT
-                Z                 =  SANU / (SANU - 1.0)
-                P1                =  LOG(1.0 + TAUM(I,1,KM1))
-                EMISW(I,KM1)      =  ZETA * (P1 + (Z * (1.0 - X) - P1) *
-     1                               WT)
-                P2                =  - LOG(1.0 + TAU2)
-                EMBK              =  P2 + (Z * (Y - 1.0) - P2) * WT
-              ELSE IF (SANU .GT. 2.0 .AND. SANU .LE. 3.0)           THEN
-                X2                =  X * X
-                Y2                =  Y * Y
-                WT                =  SANU - 2.0
-                DTR(I,2,KM1)      =  X2 + (X * X2 - X2) * WT
-                DTR2              =  Y2 + (Y * Y2 - Y2) * WT
-                Z                 =  SANU / (SANU - 1.0)
-                EMISW(I,KM1)      =  Z * ZETA *
-     1                              (1.0 - X + (X - X2) * WT)
-                EMBK              =  Z * (Y - 1.0 + (Y2 - Y) * WT)
-              ELSE IF (SANU .GT. 3.0 .AND. SANU .LE. 4.0)           THEN
-                X2                =  X * X
-                Y2                =  Y * Y
-                X3                =  X2 * X
-                Y3                =  Y2 * Y
-                WT                =  SANU - 3.0
-                DTR(I,2,KM1)      =  X3 + (X2 * X2 - X3) * WT
-                DTR2              =  Y3 + (Y2 * Y2 - Y3) * WT
-                Z                 =  SANU / (SANU - 1.0)
-                EMISW(I,KM1)      =  Z * ZETA *
-     1                              (1.0 - X2 + (X2 - X3) * WT)
-                EMBK              =  Z * (Y2 - 1.0 + (Y3 - Y2) * WT)
-C
-C----------------------------------------------------------------------C
-C     FOR ANU > 4, THE INHOMOENEITY EFFECT IS VERY WEAK, FOR SAVING    C
-C     THE INTEGER ANU IS ASSUMED. FOR ANU > 20, HOMOGENOUS IS ASSUMED  C 
-C----------------------------------------------------------------------C
-C
-              ELSE IF (SANU .GT. 4.0 .AND. SANU .LE. 20.0)          THEN
-                NANU              =  NINT(SANU)
-                DTR(I,2,KM1)      =  X ** NANU
-                DTR2              =  Y ** NANU
-                Z                 =  SANU / (SANU - 1.0)
-                EMISW(I,KM1)      =  Z * ZETA * (1.0 - DTR(I,2,KM1) / X)
-                EMBK              =  Z * (DTR2 / Y - 1.0)
-              ELSE
-                DTR(I,2,KM1)      =  EXP(- TAUM(I,1,KM1))
-                DTR2              =  EXP(- TAU2)
-                Z                 =  SANU / (SANU - 1.0)
-                EMISW(I,KM1)      =  Z * ZETA * (1.0 - DTR(I,2,KM1) / X)
-                EMBK              =  Z * (DTR2 / Y - 1.0) 
-              ENDIF
-C
-              XD(I,2,KM1)         =  BF(I,K) - BF(I,KM1) * 
-     1                               DTR(I,2,KM1) - EMISW(I,KM1) 
-              XU(I,2,KM1)         =  BF(I,KM1) - BF(I,K) * 
-     1                               DTR(I,2,KM1) + EMISW(I,KM1)
-C
-              WGRCOW              =  W * GCI(I,KM1) / COW
-              TAUDTR              =  TAUM(I,1,KM1) * DTR(I,2,KM1)
-C
-              SCATFW(I,KM1)       =  WGRCOW * X * TAUDTR
-              SCATBK(I,KM1)       =  0.5 * WGRCOW * (DTR2 - 1.0)
-C
-              X                   =  WGRCOW * (2.0 * EMISW(I,KM1) +
-     1                              (0.5 * EMBK - TAUDTR) * ZETA)
-              SCATSM(I,1,KM1)     =  - SCATBK(I,KM1) * BF(I,K) -
-     1                               SCATFW(I,KM1) * BF(I,KM1) - X
-              SCATSM(I,2,KM1)     =  - SCATBK(I,KM1) * BF(I,KM1) -
-     1                               SCATFW(I,KM1) * BF(I,K) + X
-C
-              IF (K .EQ. L2)                                        THEN
-                FX(I,1,K)         =  FX(I,1,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-                FX(I,2,K)         =  FX(I,2,KM1) * DTR(I,2,KM1) + 
-     1                               XD(I,2,KM1)
-              ELSE IF (CLD(I,KM1) .LE. CLD(I,KM2))                  THEN
-                FX(I,1,K)         = ( FX(I,2,KM1) + (1.0 - CLD(I,KM2)) /
-     1                              (MAX(1.0 - CLD(I,KM1),1.E-10)) * 
-     2                              (FX(I,1,KM1) - FX(I,2,KM1)) ) * 
-     3                               DTR(I,1,KM1) + XD(I,1,KM1)
-                FX(I,2,K)         =  FX(I,2,KM1) * DTR(I,2,KM1) + 
-     1                               XD(I,2,KM1)
-              ELSE IF (CLD(I,KM1) .GT. CLD(I,KM2))                  THEN
-                FX(I,1,K)         =  FX(I,1,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-                FX(I,2,K)         = (FX(I,1,KM1) + 
-     1                               CLD(I,KM2) / CLD(I,KM1) * 
-     2                              (FX(I,2,KM1) - FX(I,1,KM1))) * 
-     3                               DTR(I,2,KM1) + XD(I,2,KM1)
-              ENDIF
-C
-              FD(I,2,K)           =  FX(I,1,K) + CLD(I,KM1) * 
-     1                              (FX(I,2,K) - FX(I,1,K))
-            ENDIF   
-  225     CONTINUE
-  250   CONTINUE
-      ENDIF
-C
-C----------------------------------------------------------------------C
-C     INITIALIZATION FOR SURFACE                                       C
-C----------------------------------------------------------------------C
-C
-      K = LEV - 1
-      DO 300 I = IL1, IL2
-        EMBS                      =  EM0(I) * BS(I)
-        ABSE0                     =  1.0 - EM0(I)
-        FU(I,1,LEV)               =  EMBS + ABSE0 * FD(I,1,LEV)
-        FY(I,1,LEV)               =  EMBS + ABSE0 * FX(I,1,LEV)
-        FY(I,2,LEV)               =  EMBS + ABSE0 * FX(I,2,LEV)
-        FU(I,2,LEV)               =  FY(I,1,LEV) + CLD(I,K) *
-     1                              (FY(I,2,LEV) - FY(I,1,LEV))
-        FW(I,2,LEV)               =  FY(I,2,LEV)
-C
-C----------------------------------------------------------------------C
-C     DETERMINING THE UPWARD FLUX FOR THE FIRST LAY ABOVE SURFACE      C
-C----------------------------------------------------------------------C
-C
-        FU(I,1,K)                 =  FU(I,1,LEV) * DTR(I,1,K) +
-     1                               XU(I,1,K) 
-        FY(I,1,K)                 =  FY(I,1,LEV) * DTR(I,1,K) +
-     1                               XU(I,1,K)
-C
-        IF (CLD(I,K) .LT. CUT)                                      THEN
-          S(I,K)                  =  0.0
-          FY(I,2,K)               =  FY(I,2,LEV) * DTR(I,1,K) +
-     1                               XU(I,1,K)
-          FU(I,2,K)               =  FY(I,1,K)
-          FW(I,2,K)               =  FY(I,2,K)
-          TAUM(I,2,K)             =  0.0
-        ELSE
-          S(I,K)                  =  SCATBK(I,K) * FX(I,2,K) +
-     1                               SCATFW(I,K) * FY(I,2,LEV) +
-     2                               SCATSM(I,2,K)
-C
-          FY(I,2,K)               =  FY(I,2,LEV) * DTR(I,2,K) +
-     1                               XU(I,2,K) + S(I,K)                
-          FU(I,2,K)               =  FY(I,1,K) + CLD(I,K) * 
-     1                              (FY(I,2,K) - FY(I,1,K))
-          FW(I,2,K)               =  FY(I,2,K)
-          TAUM(I,2,K)             =  TAUM(I,1,K)
-        ENDIF
-  300 CONTINUE
-C
-C----------------------------------------------------------------------C
-C     ADD THE LAYERS UPWARD FROM THE SECOND LAYER TO MAXC              C
-C     SCATTERING EFFECT FOR UPWARD PATH IS INCLUDED                    C
-C----------------------------------------------------------------------C
-C
-      DO 450 K = LEV - 2, MAXC, - 1
-        KP1 = K + 1
-        KP2 = K + 2
-        DO 400 I = IL1, IL2
-          IF (K .GE. NCT(I))                                        THEN
-            FU(I,1,K)             =  FU(I,1,KP1) * DTR(I,1,K) + 
-     1                               XU(I,1,K)
-C
-            IF (CLD(I,K) .LT. CUT)                                  THEN
-              FU(I,2,K)           =  FU(I,2,KP1) * DTR(I,1,K) + 
-     1                               XU(I,1,K)
-              FY(I,1,K)           =  FU(I,2,K)
-              FY(I,2,K)           =  FU(I,2,K)
-              FW(I,2,K)           =  FU(I,2,K)
-              TAUM(I,2,K)         =  0.0
-            ELSE
-C
-C----------------------------------------------------------------------C
-C     FY(I,2,K) CONTAINS UNPERTURBED + BACKWARD SCATTERING EFFECT +    C
-C     FORWARD SCATTERING EFFECT + INTERNAL SCATTERING EFFECT           C
-C    (LI AND FU, JAS 2000)                                             C
-C----------------------------------------------------------------------C
-C
-              IF (CLD(I,K) .LE. CLD(I,KP1) .OR.
-     1                          CLD(I,K) - CLDM(I,K) .LT. CUT)      THEN
-C
-                FY(I,1,K)         = ( FY(I,2,KP1) + (1.0 - CLD(I,KP1)) /
-     1                              (MAX(1.0 - CLD(I,K),1.E-10)) *
-     2                              (FY(I,1,KP1) - FY(I,2,KP1)) ) * 
-     3                               DTR(I,1,K) + XU(I,1,K)
-                T(I)              =  FY(I,2,KP1)
-              ELSE
-                FY(I,1,K)         =  FY(I,1,KP1) * DTR(I,1,K) + 
-     1                               XU(I,1,K)
-                T(I)              =  FY(I,1,KP1) + 
-     1                              (CLD(I,KP1) - CLDM(I,KP1)) / 
-     2                              (CLD(I,K) - CLDM(I,K)) *
-     3                              (FY(I,2,KP1) - FY(I,1,KP1))
-              ENDIF
-C
-              BKINS               =  SCATBK(I,K) * FX(I,2,K) + 
-     1                               SCATSM(I,2,K)
-              FY(I,2,K)           =  T(I) * (DTR(I,2,K) + SCATFW(I,K)) +
-     1                               XU(I,2,K) + BKINS 
-              TAUM(I,2,K)         =  TAUM(I,2,KP1) + TAUM(I,1,K)
-              S1(I)               =  0.0
-              S(I,K)              =  BKINS + SCATFW(I,K) * FY(I,2,KP1) 
-              TERM1(I)            =  0.0 
-C
-              IF (NCU(I,K) .GT. 1)                                  THEN
-                KX = K + NCU(I,K)
-                KXM = KX - 1
-C
-                SANU              =  ANU(I,KXM)
-                ANUTAU            =  SANU / (SANU + TAUM(I,2,K))
-                IF (SANU .LE. 0.50)                                 THEN
-                  DTRGW           =  SQRT(ANUTAU)
-                ELSE IF (SANU .GT. 0.50 .AND. SANU .LE. 1.0)        THEN
-                  X               =  SQRT(ANUTAU)
-                  DTRGW           =  X + 2.0 * (SANU - 0.50) *
-     1                              (ANUTAU - X)
-                ELSE IF (SANU .GT. 1.0 .AND. SANU .LE. 2.0)         THEN
-                  DTRGW           =  ANUTAU + (SANU - 1.0) * ANUTAU *
-     1                              (ANUTAU - 1.0)
-                ELSE IF (SANU .GT. 2.0 .AND. SANU .LE. 3.0)         THEN
-                  X               =  ANUTAU * ANUTAU
-                  DTRGW           =  X + (SANU - 2.0) * X *
-     1                              (ANUTAU - 1.0)
-                ELSE IF (SANU .GT. 3.0 .AND. SANU .LE. 4.0)         THEN
-                  X               =  ANUTAU * ANUTAU * ANUTAU
-                  DTRGW           =  X + (SANU - 3.0) * X *
-     1                              (ANUTAU - 1.0) 
-                ELSE IF (SANU .GT. 4.0 .AND. SANU .LE. 20.0)        THEN
-                  DTRGW           =  ANUTAU ** (NINT(SANU))
-                ELSE
-                  DTRGW           =  EXP(- TAUM(I,2,K))
-                ENDIF
-C
-                TERM1(I)          = (FW(I,2,KX) - BF(I,KX)) * DTRGW
-                S1(I)             = (EMISW(I,KP1) + S(I,KP1)) * 
-     1                               DTR(I,2,K)
-              ENDIF
-            ENDIF
-          ENDIF 
-  400   CONTINUE
-C
-C----------------------------------------------------------------------C
-C     DETERMINING THE TERMS GOING INTO THE CORRELATION CALCULATIONS    C
-C     FOR SUBGRID VARIABILITY FOR CLDM PORTION.                        C
-C----------------------------------------------------------------------C
-C
-        IF (NCUM(K) .GT. 2)                                         THEN
-          DO 420 KK = KP2, K + NCUM(K) - 1
-          DO 420 I = IL1, IL2
-            IF (K .GE. NCT(I) .AND. CLD(I,K) .GE. CUT .AND.
-     1          NCU(I,K) .GT. 2 .AND. KK .LE. K + NCU(I,K) - 1)     THEN
-C
-              SANU                =  ANU(I,KK)
-              ANUTAU              =  SANU / (SANU + 
-     1                               TAUM(I,2,K) - TAUM(I,2,KK))
-              IF (SANU .LE. 0.50)                                   THEN
-                DTRGW             =  SQRT(ANUTAU)
-              ELSE IF (SANU .GT. 0.50 .AND. SANU .LE. 1.0)          THEN
-                X                 =  SQRT(ANUTAU)
-                DTRGW             =  X + 2.0 * (SANU - 0.50) *
-     1                              (ANUTAU - X)
-              ELSE IF (SANU .GT. 1.0 .AND. SANU .LE. 2.0)           THEN
-                DTRGW             =  ANUTAU + (SANU - 1.0) * ANUTAU *
-     1                              (ANUTAU - 1.0)
-              ELSE IF (SANU .GT. 2.0 .AND. SANU .LE. 3.0)           THEN
-                X                 =  ANUTAU * ANUTAU
-                DTRGW             =  X + (SANU - 2.0) * X *
-     1                              (ANUTAU - 1.0)
-              ELSE IF (SANU .GT. 3.0 .AND. SANU .LE. 4.0)           THEN
-                X                 =  ANUTAU * ANUTAU * ANUTAU
-                DTRGW             =  X + (SANU - 3.0) * X *
-     1                              (ANUTAU - 1.0)
-              ELSE IF (SANU .GT. 4.0 .AND. SANU .LE. 20.0)          THEN
-                DTRGW             =  ANUTAU ** (NINT(SANU))
-              ELSE
-                DTRGW             =  EXP(-(TAUM(I,2,K) - TAUM(I,2,KK)))
-              ENDIF
-C
-              S1(I)               =  S1(I) + 
-     1                              (EMISW(I,KK) + S(I,KK)) * DTRGW
-            ENDIF
-  420     CONTINUE
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     IN CLDM REGION CONSIDER THE CORRELATION BETWEEN DIFFERENT LAYERS C
-C----------------------------------------------------------------------C
-C
-        DO 430 I = IL1, IL2
-          IF (K .GE. NCT(I))                                        THEN
-            IF (CLD(I,K) .GE. CUT)                                  THEN
-              IF (NCU(I,K) .EQ. 1)                                  THEN
-                FW(I,2,K)         =  FY(I,2,K) 
-                FU(I,2,K)         =  FY(I,1,K) + CLD(I,K) * (FY(I,2,K) -
-     1                               FY(I,1,K)) 
-              ELSE
-                FW(I,2,K)         =  TERM1(I) + S1(I) + BF(I,K) + 
-     1                               EMISW(I,K) + S(I,K)
-                FU(I,2,K)         =  CLDM(I,K) * (FW(I,2,K) - 
-     1                               FY(I,2,K)) + FY(I,1,K) + 
-     2                               CLD(I,K) * (FY(I,2,K) - FY(I,1,K))
-              ENDIF
-            ENDIF
-          ENDIF
-  430   CONTINUE        
-  450 CONTINUE
-C
-C----------------------------------------------------------------------C
-C     ADD THE LAYERS UPWARD ABOVE THE HIGHEST CLOUD  TO THE TOA, NO    C
-C     SCATTERING                                                       C
-C----------------------------------------------------------------------C
-C
-      DO 550 K = LEV - 1, L1, - 1
-        KP1 = K + 1
-C
-        DO 500 I = IL1, IL2
-          IF (KP1 .LE. NCT(I))                                      THEN
-            FU(I,1,K)             =  FU(I,1,KP1) * DTR(I,1,K) + 
-     1                               XU(I,1,K)
-            FU(I,2,K)             =  FU(I,2,KP1) * DTR(I,1,K) + 
-     1                               XU(I,1,K)
-          ENDIF
-C
-C----------------------------------------------------------------------C
-C     SCATTERING EFFECT FOR DOWNWARD PATH AT THE TOP LAYER OF THE      C
-C     HIGHEST CLOUD                                                    C
-C----------------------------------------------------------------------C
-C
-          IF (K .EQ. NCT(I))                                        THEN
-            FW(I,1,K)             =  FX(I,1,K)
-            FWINS                 =  SCATSM(I,1,K) + 
-     1                               SCATFW(I,K) * FX(I,2,K)
-            FMBK                  =  FX(I,2,K) * DTR(I,2,K) + 
-     1                               XD(I,2,K) + FWINS
-            FX(I,2,KP1)           =  FMBK + SCATBK(I,K) * FY(I,2,KP1)
-            TAUM(I,2,K)           =  TAUM(I,1,K)
-            S(I,K)                =  SCATBK(I,K) * FW(I,2,KP1) + FWINS
-C
-            FW(I,1,KP1)           =  FMBK + SCATBK(I,K) * FW(I,2,KP1)
-            FD(I,2,KP1)           =  FX(I,1,KP1) + CLD(I,K) *
-     1                              (FX(I,2,KP1) - FX(I,1,KP1))
-          ENDIF
-  500   CONTINUE
-  550 CONTINUE
-C
-C----------------------------------------------------------------------C
-C     SCATTERING EFFECT FOR DOWNWARD PATH IN FROM MAXC TO THE SURFACE  C
-C----------------------------------------------------------------------C
-C
-      DO 750 K = MAXC + 2, LEV
-        KM1 = K - 1
-        KM2 = K - 2
-        KM3 = K - 3  
-        DO 700 I = IL1, IL2
-          IF (KM2 .GE. NCT(I))                                      THEN
-            IF (CLD(I,KM1) .LT. CUT)                                THEN
-              FD(I,2,K)           =  FD(I,2,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-              FX(I,1,K)           =  FD(I,2,K)
-              FX(I,2,K)           =  FD(I,2,K)
-              FW(I,1,K)           =  FD(I,2,K)
-              TAUM(I,2,KM1)       =  0.0
-            ELSE 
-              IF (CLD(I,KM1) .LE. CLD(I,KM2) .OR. 
-     1                        CLD(I,KM1) - CLDM(I,KM1) .LT. CUT)    THEN
-C
-                FX(I,1,K)         = (FX(I,2,KM1) + (1.0 - CLD(I,KM2)) /
-     1                              (MAX(1.0 - CLD(I,KM1),1.E-10)) * 
-     2                              (FX(I,1,KM1) - FX(I,2,KM1))) * 
-     3                               DTR(I,1,KM1) + XD(I,1,KM1)
-                T(I)              =  FX(I,2,KM1)
-              ELSE
-                FX(I,1,K)         =  FX(I,1,KM1) * DTR(I,1,KM1) + 
-     1                               XD(I,1,KM1)
-                T(I)              =  FX(I,1,KM1) + 
-     1                              (CLD(I,KM2) - CLDM(I,KM2)) / 
-     2                              (CLD(I,KM1) - CLDM(I,KM1)) * 
-     3                              (FX(I,2,KM1) -  FX(I,1,KM1))
-              ENDIF
-C
-              FX(I,2,K)           =  T(I) * DTR(I,2,KM1) + XD(I,2,KM1) +
-     1                               SCATBK(I,KM1) * FY(I,2,K) + 
-     2                               SCATFW(I,KM1) * T(I) + 
-     3                               SCATSM(I,1,KM1)
-C
-              TAUM(I,2,KM1)       =  TAUM(I,2,KM2) + TAUM(I,1,KM1)
-              S1(I)               =  0.0
-              S(I,KM1)            =  SCATBK(I,KM1) * FW(I,2,K) + 
-     1                               SCATFW(I,KM1) * FW(I,1,KM1) + 
-     2                               SCATSM(I,1,KM1)
-              TERM1(I)            =  0.0 
-C
-              IF (NCD(I,KM1) .GT. 1)                                THEN
-                KX = K - NCD(I,KM1)
-                SANU              =  ANU(I,KX)
-                ANUTAU            =  SANU / (SANU + TAUM(I,2,KM1))
-                IF (SANU .LE. 0.50)                                 THEN
-                  DTRGW           =  SQRT(ANUTAU)
-                ELSE IF (SANU .GT. 0.50 .AND. SANU .LE. 1.0)        THEN
-                  X               =  SQRT(ANUTAU)
-                  DTRGW           =  X + 2.0 * (SANU - 0.50) *
-     1                              (ANUTAU - X)
-                ELSE IF (SANU .GT. 1.0 .AND. SANU .LE. 2.0)         THEN
-                  DTRGW           =  ANUTAU + (SANU - 1.0) * ANUTAU *
-     1                              (ANUTAU - 1.0)
-                ELSE IF (SANU .GT. 2.0 .AND. SANU .LE. 3.0)         THEN
-                  X               =  ANUTAU * ANUTAU
-                  DTRGW           =  X + (SANU - 2.0) * X *
-     1                              (ANUTAU - 1.0)
-                ELSE IF (SANU .GT. 3.0 .AND. SANU .LE. 4.0)         THEN
-                  X               =  ANUTAU * ANUTAU * ANUTAU
-                  DTRGW           =  X + (SANU - 3.0) * X *
-     1                              (ANUTAU - 1.0)
-                ELSE IF (SANU .GT. 4.0 .AND. SANU .LE. 20.0)        THEN
-                  DTRGW           =  ANUTAU ** (NINT(SANU))
-                ELSE
-                  DTRGW           =  EXP(- TAUM(I,2,KM1))
-                ENDIF
-C
-                TERM1(I)          = (FW(I,1,KX) - BF(I,KX)) * DTRGW
-                S1(I)             = (S(I,KM2) - EMISW(I,KM2)) * 
-     1                               DTR(I,2,KM1)
-              ENDIF
-            ENDIF
-          ENDIF
-  700   CONTINUE          
-C
-C----------------------------------------------------------------------C
-C     DETERMINING THE TERMS GOING INTO THE CORRELATION CALCULATIONS    C
-C     FOR CLDM PORTION.                                                C
-C----------------------------------------------------------------------C
-C
-        IF (NCDM(KM1) .GT. 2)                                       THEN
-C
-C----------------------------------------------------------------------C
-C     NOTE THAT IN THE FOLLOWING LOOP, "KM1" IS ACTUALLY THE           C
-C     REPRESENTATIVE VARIABLE, SO THAT K-NCD(I,KM1) IS ACTUALLY        C
-C     KM1-NCD(I,KM1)+1. THE SIMPLER FORM IS USED ONLY FOR              C
-C     COMPUTATIONAL EFFICIENCY.                                        C
-C----------------------------------------------------------------------C
-C
-          DO 720 KK = KM3, K - NCDM(KM1), - 1
-          DO 720 I = IL1, IL2
-            IF (KM2 .GE. NCT(I) .AND. CLD(I,KM1) .GE. CUT .AND.
-     1          NCD(I,KM1) .GT. 2 .AND. KK .GE. K - NCD(I,KM1))     THEN
-C              
-              SANU                =  ANU(I,KK)
-              ANUTAU              =  SANU / (SANU + 
-     1                               TAUM(I,2,KM1) - TAUM(I,2,KK))
-              IF (SANU .LE. 0.50)                                   THEN
-                DTRGW             =  SQRT(ANUTAU)
-              ELSE IF (SANU .GT. 0.50 .AND. SANU .LE. 1.0)          THEN
-                X                 =  SQRT(ANUTAU)
-                DTRGW             =  X + 2.0 * (SANU - 0.50) *
-     1                              (ANUTAU - X)
-              ELSE IF (SANU .GT. 1.0 .AND. SANU .LE. 2.0)           THEN
-                DTRGW             =  ANUTAU + (SANU - 1.0) * ANUTAU *
-     1                              (ANUTAU - 1.0)
-              ELSE IF (SANU .GT. 2.0 .AND. SANU .LE. 3.0)           THEN
-                X                 =  ANUTAU * ANUTAU
-                DTRGW             =  X + (SANU - 2.0) * X *
-     1                              (ANUTAU - 1.0)
-              ELSE IF (SANU .GT. 3.0 .AND. SANU .LE. 4.0)           THEN
-                X                 =  ANUTAU * ANUTAU * ANUTAU
-                DTRGW             =  X + (SANU - 3.0) * X *
-     1                              (ANUTAU - 1.0)
-              ELSE IF (SANU .GT. 4.0 .AND. SANU .LE. 20.0)          THEN
-                DTRGW             =  ANUTAU ** (NINT(SANU))
-              ELSE
-                DTRGW             =  EXP(-(TAUM(I,2,KM1)-TAUM(I,2,KK)))
-              ENDIF
-C
-              S1(I)               =  S1(I) - 
-     1                              (EMISW(I,KK) - S(I,KK)) * DTRGW
-            ENDIF
-  720     CONTINUE
-        ENDIF
-C
-        DO 730 I = IL1, IL2
-          IF (KM2 .GE. NCT(I))                                      THEN
-            IF (CLD(I,KM1) .GE. CUT)                                THEN
-              IF (NCD(I,KM1) .EQ. 1)                                THEN
-                FW(I,1,K)         =  FX(I,2,K)
-                FD(I,2,K)         =  FX(I,1,K) + CLD(I,KM1) * 
-     1                              (FX(I,2,K) - FX(I,1,K)) 
-              ELSE
-                FW(I,1,K)         =  TERM1(I) + S1(I) + BF(I,K) - 
-     1                               EMISW(I,KM1) + S(I,KM1)
-                FD(I,2,K)         =  CLDM(I,KM1) * 
-     1                              (FW(I,1,K) - FX(I,2,K)) + 
-     2                               FX(I,1,K) + CLD(I,KM1) * 
-     3                              (FX(I,2,K) - FX(I,1,K))
-              ENDIF
-            ENDIF
-          ENDIF
-  730   CONTINUE
-  750 CONTINUE
-C
-      RETURN
-      END
+subroutine lwtran4(fu, fd, slwf, tauci, omci, gci, fl, taual, &
+                   taug, bf, bs, urbf, dbf, em0, cld, cldm, anu, &
+                   nct, ncd, ncu, ncum, ncdm, lev1, &
+                   cut, maxc, il1, il2, ilg, lay, lev)
+  !
+  !     * feb 11,2009 - j.cole.   new version for gcm15h:
+  !     *                         - correct bug in specification of abse0.
+  !     * dec 05,2007 - m.lazare. previous version lwtran3 for gcm15g:
+  !     *                         - s,emisw,scatbk,scatfw,term1,s1,t
+  !     *                           now internal work arrays.
+  !     *                         - support added for emissivity<1.
+  !     * nov 22/2006 - m.lazare. previous version lwtran2 for gcm15f:
+  !     *                         - bound of 1.e-10 used for 1-cld
+  !     *                           instead of subtracting an epsilon.
+  !     *                         - bound of 1.e-10 used for denominator
+  !     *                           for ssalb.
+  !     *                         - work arays for this routine now
+  !     *                           are automatic arrays and their
+  !     *                           space is not passed in.
+  !     * may 14,2003 - j.li.     previous version lwtran up to gcm15e.
+  !----------------------------------------------------------------------c
+  !     calculation of longwave radiative transfer using absorption      c
+  !     approximation. the finite cloud effect is properly considered    c
+  !     with random and full overlap assumption. cloud subgrid           c
+  !     variability is included (based on li, 2002 jas p3302; li and     c
+  !     barker jas p3321).                                               c
+  !                                                                      c
+  !     fu:     upward infrared flux                                     c
+  !     fd:     downward infrared flux                                   c
+  !     slwf:   input solar flux at model top level for each band        c
+  !     tauci:  cloud optical depth for the infrared                     c
+  !     omci:   cloud single scattering albedo times optical depth       c
+  !     gci:    cloud asymmetry factor times omci                        c
+  !     fl:     square of cloud asymmetry factor                         c
+  !     taual:  aerosol optical depth for the infrared                   c
+  !     taug:   gaseous optical depth for the infrared                   c
+  !     bf:     blackbody intensity integrated over each band at each    c
+  !             level in units w / m^2 / sr. therefor a pi factor needed c
+  !             for flux                                                 c
+  !     bs:     the blackbody intensity at the surface.                  c
+  !     urbf:   u times the difference of log(bf) for two neighbor       c
+  !             levels used for exponential source function              c
+  !     dbf:    difference of bf for two neighbor levels used for        c
+  !             linear source function                                   c
+  !     em0:    surface emission                                         c
+  !     cld:    cloud fraction                                           c
+  !     cldm:   maximum portion in each cloud block, in which the exact  c
+  !             solution for subgrid variability is applied li and       c
+  !             barker jas p3321).                                       c
+  !     anu:    nu factor for cloud subgrid variability                  c
+  !     s:      total scattering                                         c
+  !     scatbk: backward scattering                                      c
+  !     scatfw: forward scattering                                       c
+  !     scatsm: internal scattering                                      c
+  !     taum:   taum(1) a factor related to tau in zeta factor for       c
+  !             linear source term; taum(2) the cumulated taum(1) for    c
+  !             subgrid variability calculation                          c
+  !     xu:     the emission part in the upward flux transmission        c
+  !             (li, 2002 jas p3302)                                     c
+  !     xd:     the emission part in the downward flux transmission      c
+  !     dtr:    direct transmission                                      c
+  !     fy:     upward flux for pure clear portion (1) and pure cloud    c
+  !             portion (2)                                              c
+  !     fx:     the same as fy but for the downward flux                 c
+  !     fw:     a term for transfer within cldm                          c
+  !     nct:    the highest cloud top level for the longitude and        c
+  !             latitude loop (ilg)                                      c
+  !     ncd:    layer inside a cloud block accounted from cloud top      c
+  !     ncu:    layer inside a cloud block accounted from cloud bottom   c
+  !     ncum:   maximum loop number cloud vertical correlation accounted c
+  !             from lower level to higher level                         c
+  !     ncdm:   maximum loop number cloud vertical correlation accounted c
+  !             from higher level to lower level                         c
+  !----------------------------------------------------------------------c
+  implicit none
+  real :: abse0
+  real :: anutau
+  real :: bkins
+  real :: cow
+  real :: cut
+  real :: dtr2
+  real :: dtrgw
+  real :: embk
+  real :: embs
+  real :: epsd
+  real :: epsu
+  real :: fmbk
+  real :: fwins
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: k
+  integer :: kk
+  integer :: km1
+  integer :: km2
+  integer :: km3
+  integer :: kp1
+  integer :: kp2
+  integer :: kx
+  integer :: kxm
+  integer :: l1
+  integer :: l2
+  integer :: lay
+  integer :: lev
+  integer :: lev1
+  integer :: maxc
+  integer :: nanu
+  real :: p1
+  real :: p2
+  real :: rtaul1
+  real :: ru
+  real :: sanu
+  real :: sf
+  real :: ssalb
+  real :: sx
+  real :: sy
+  real :: tau2
+  real :: taudtr
+  real :: taul1
+  real :: taul2
+  real :: ubeta
+  real :: w
+  real :: wgrcow
+  real :: wt
+  real :: x
+  real :: x2
+  real :: x3
+  real :: y
+  real :: y2
+  real :: y3
+  real :: z
+  real :: zeta
+  !
+  real, dimension(ilg,2,lev) :: fu !< Variable description\f$[units]\f$
+  real, dimension(ilg,2,lev) :: fd !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slwf !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: tauci !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: omci !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: gci !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bs !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: em0 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: cldm !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: anu !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  real   :: scatsm(ilg,4,lay)
+  real   :: taum(ilg,4,lay)
+  real   :: xd (ilg,4,lay), xu(ilg,4,lay), dtr(ilg,4,lay), &
+            fx(ilg,4,lev), fy(ilg,4,lev), fw(ilg,4,lev)
+  !
+  !     * internal work arrays.
+  !
+  real  :: s(ilg,lay)
+  real  :: emisw(ilg,lay)
+  real  :: scatbk(ilg,lay)
+  real  :: scatfw(ilg,lay)
+  real  :: term1(ilg)
+  real  :: s1(ilg)
+  real  :: t(ilg)
+  integer :: nct(ilg)
+  integer :: ncd(ilg,lay)
+  integer :: ncu(ilg,lay)
+  integer :: ncum(lay)
+  integer :: ncdm(lay)
+  !
+  data  ru / 1.6487213 /
+  !
+  !----------------------------------------------------------------------c
+  !     initialization for first layer. calculate the downward flux in   c
+  !     the second layer                                                 c
+  !     combine the optical properties for the infrared,                 c
+  !     1, aerosol + gas; 2, cloud + aerosol + gas.                      c
+  !     fd (fu) is down (upward) flux, fx (fy) is the incident flux      c
+  !     above (below) the considered layer.                              c
+  !     gaussian integration and diffusivity factor, ru (li jas 2000)    c
+  !     above maxc, exponential source function is used                  c
+  !     below maxc, linear source function is used                       c
+  !----------------------------------------------------------------------c
+  !
+  l1 =  lev1
+  l2 =  lev1 + 1
+  do i = il1, il2
+    fd(i,1,lev1)              =  slwf(i)
+    fd(i,2,lev1)              =  slwf(i)
+    fx(i,1,lev1)              =  fd(i,1,lev1)
+    fx(i,2,lev1)              =  fd(i,2,lev1)
+  end do ! loop 100
+  !
+  do k = l2, maxc
+    km1 = k - 1
+    do i = il1, il2
+      taul1                   =  taual(i,km1) + taug(i,km1)
+      rtaul1                  =  taul1 * ru
+      dtr(i,1,km1)            =  exp ( - rtaul1)
+      ubeta                   =  urbf(i,km1) / (taul1 + 1.e-20)
+      epsd                    =  ubeta + 1.0
+      epsu                    =  ubeta - 1.0
+      !
+      if (abs(epsd) > 0.001) then
+        xd(i,1,km1)           = (bf(i,k) - bf(i,km1) * &
+                                dtr(i,1,km1)) / epsd
+      else
+        xd(i,1,km1)           =  rtaul1 * bf(i,km1) * dtr(i,1,km1)
+      end if
+      !
+      if (abs(epsu) > 0.001) then
+        xu(i,1,km1)           = (bf(i,k) * dtr(i,1,km1) - &
+                                bf(i,km1)) / epsu
+      else
+        xu(i,1,km1)           =  rtaul1 * bf(i,k) * dtr(i,1,km1)
+      end if
+      !
+      fd(i,1,k)               =  fd(i,1,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+      fd(i,2,k)               =  fd(i,2,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+      fx(i,1,k)               =  fd(i,2,k)
+      fx(i,2,k)               =  fd(i,2,k)
+    end do ! loop 125
+  end do ! loop 150
+  !
+  !----------------------------------------------------------------------c
+  !     add the layers downward from the second layer to the surface.    c
+  !     determine the xu for the upward path.                            c
+  !     using exponential source function for clr flux calculation and   c
+  !     also for all sky flux in cloud free layers.                      c
+  !----------------------------------------------------------------------c
+  !
+  if (maxc < lev) then
+    do k = maxc + 1, lev
+      km1 = k - 1
+      km2 = km1 - 1
+      do i = il1, il2
+        taul1                 =  taual(i,km1) + taug(i,km1)
+        rtaul1                =  taul1 * ru
+        dtr(i,1,km1)          =  exp ( - rtaul1)
+        !
+        ubeta                 =  urbf(i,km1) / (taul1 + 1.e-20)
+        epsd                  =  ubeta + 1.0
+        epsu                  =  ubeta - 1.0
+        !
+        if (abs(epsd) > 0.001) then
+          xd(i,1,km1)         = (bf(i,k) - bf(i,km1) * &
+                                dtr(i,1,km1)) / epsd
+        else
+          xd(i,1,km1)         =  rtaul1 * bf(i,km1) * dtr(i,1,km1)
+        end if
+        !
+        if (abs(epsu) > 0.001) then
+          xu(i,1,km1)         = (bf(i,k) * dtr(i,1,km1) - &
+                                bf(i,km1)) / epsu
+        else
+          xu(i,1,km1)         =  rtaul1 * bf(i,k) * dtr(i,1,km1)
+        end if
+        !
+        fd(i,1,k)             =  fd(i,1,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+        if (cld(i,km1) < cut) then
+          fd(i,2,k)           =  fd(i,2,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+          fx(i,1,k)           =  fd(i,2,k)
+          fx(i,2,k)           =  fd(i,2,k)
+        else
+          taul2               =  tauci(i,km1) + taug(i,km1)
+          ssalb               =  omci(i,km1) / (taul2 + 1.e-10)
+          sf                  =  ssalb * fl(i,km1)
+          w                   = (ssalb - sf) / (1.0 - sf)
+          cow                 =  1.0 - w
+          taum(i,1,km1)       = (cow * taul2 * (1.0 - sf) + &
+                                taual(i,km1)) * ru
+          zeta                =  dbf(i,km1) / taum(i,1,km1)
+          tau2                =  taum(i,1,km1) + taum(i,1,km1)
+          !
+          sanu                =  anu(i,km1)
+          x                   =  sanu / (sanu + taum(i,1,km1))
+          y                   =  sanu / (sanu + tau2)
+          !
+          if (sanu <= 0.50) then
+            dtr(i,2,km1)      =  sqrt(x)
+            dtr2              =  sqrt(y)
+            emisw(i,km1)      =  zeta * (sqrt(1.0 + tau2) - 1.0)
+            embk              =  1.0 - sqrt(1.0 + tau2 + tau2)
+          else if (sanu > 0.50 .and. sanu <= 1.0) then
+            wt                =  2.0 * sanu - 1.0
+            sx                =  sqrt(x)
+            sy                =  sqrt(y)
+            dtr(i,2,km1)      =  sx + (x - sx) * wt
+            dtr2              =  sy + (y - sy) * wt
+            p1                =  sqrt(1.0 + tau2) - 1.0
+            emisw(i,km1)      =  zeta * (p1 + (log(1.0 + &
+                                taum(i,1,km1)) - p1) * wt)
+            p2                =  1.0 - sqrt(1.0 + tau2 + tau2)
+            embk              =  p2 - (log(1.0 + tau2) + p2) * wt
+          else if (sanu > 1.0 .and. sanu <= 2.0) then
+            wt                =  sanu - 1.0
+            dtr(i,2,km1)      =  x + (x * x - x) * wt
+            dtr2              =  y + (y * y - y) * wt
+            z                 =  sanu / (sanu - 1.0)
+            p1                =  log(1.0 + taum(i,1,km1))
+            emisw(i,km1)      =  zeta * (p1 + (z * (1.0 - x) - p1) * &
+                                wt)
+            p2                =  - log(1.0 + tau2)
+            embk              =  p2 + (z * (y - 1.0) - p2) * wt
+          else if (sanu > 2.0 .and. sanu <= 3.0) then
+            x2                =  x * x
+            y2                =  y * y
+            wt                =  sanu - 2.0
+            dtr(i,2,km1)      =  x2 + (x * x2 - x2) * wt
+            dtr2              =  y2 + (y * y2 - y2) * wt
+            z                 =  sanu / (sanu - 1.0)
+            emisw(i,km1)      =  z * zeta * &
+                                (1.0 - x + (x - x2) * wt)
+            embk              =  z * (y - 1.0 + (y2 - y) * wt)
+          else if (sanu > 3.0 .and. sanu <= 4.0) then
+            x2                =  x * x
+            y2                =  y * y
+            x3                =  x2 * x
+            y3                =  y2 * y
+            wt                =  sanu - 3.0
+            dtr(i,2,km1)      =  x3 + (x2 * x2 - x3) * wt
+            dtr2              =  y3 + (y2 * y2 - y3) * wt
+            z                 =  sanu / (sanu - 1.0)
+            emisw(i,km1)      =  z * zeta * &
+                                (1.0 - x2 + (x2 - x3) * wt)
+            embk              =  z * (y2 - 1.0 + (y3 - y2) * wt)
+            !
+            !----------------------------------------------------------------------c
+            !     for anu > 4, the inhomoeneity effect is very weak, for saving    c
+            !     the integer :: anu is assumed. for anu > 20, homogenous is assumed  c
+            !----------------------------------------------------------------------c
+            !
+          else if (sanu > 4.0 .and. sanu <= 20.0) then
+            nanu              =  nint(sanu)
+            dtr(i,2,km1)      =  x ** nanu
+            dtr2              =  y ** nanu
+            z                 =  sanu / (sanu - 1.0)
+            emisw(i,km1)      =  z * zeta * (1.0 - dtr(i,2,km1) / x)
+            embk              =  z * (dtr2 / y - 1.0)
+          else
+            dtr(i,2,km1)      =  exp( - taum(i,1,km1))
+            dtr2              =  exp( - tau2)
+            z                 =  sanu / (sanu - 1.0)
+            emisw(i,km1)      =  z * zeta * (1.0 - dtr(i,2,km1) / x)
+            embk              =  z * (dtr2 / y - 1.0)
+          end if
+          !
+          xd(i,2,km1)         =  bf(i,k) - bf(i,km1) * &
+                                dtr(i,2,km1) - emisw(i,km1)
+          xu(i,2,km1)         =  bf(i,km1) - bf(i,k) * &
+                                dtr(i,2,km1) + emisw(i,km1)
+          !
+          wgrcow              =  w * gci(i,km1) / cow
+          taudtr              =  taum(i,1,km1) * dtr(i,2,km1)
+          !
+          scatfw(i,km1)       =  wgrcow * x * taudtr
+          scatbk(i,km1)       =  0.5 * wgrcow * (dtr2 - 1.0)
+          !
+          x                   =  wgrcow * (2.0 * emisw(i,km1) + &
+                                (0.5 * embk - taudtr) * zeta)
+          scatsm(i,1,km1)     =  - scatbk(i,km1) * bf(i,k) - &
+                                scatfw(i,km1) * bf(i,km1) - x
+          scatsm(i,2,km1)     =  - scatbk(i,km1) * bf(i,km1) - &
+                                scatfw(i,km1) * bf(i,k) + x
+          !
+          if (k == l2) then
+            fx(i,1,k)         =  fx(i,1,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+            fx(i,2,k)         =  fx(i,2,km1) * dtr(i,2,km1) + &
+                                xd(i,2,km1)
+          else if (cld(i,km1) <= cld(i,km2)) then
+            fx(i,1,k)         = ( fx(i,2,km1) + (1.0 - cld(i,km2)) / &
+                                (max(1.0 - cld(i,km1),1.e-10)) * &
+                                (fx(i,1,km1) - fx(i,2,km1)) ) * &
+                                dtr(i,1,km1) + xd(i,1,km1)
+            fx(i,2,k)         =  fx(i,2,km1) * dtr(i,2,km1) + &
+                                xd(i,2,km1)
+          else if (cld(i,km1) > cld(i,km2)) then
+            fx(i,1,k)         =  fx(i,1,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+            fx(i,2,k)         = (fx(i,1,km1) + &
+                                cld(i,km2) / cld(i,km1) * &
+                                (fx(i,2,km1) - fx(i,1,km1))) * &
+                                dtr(i,2,km1) + xd(i,2,km1)
+          end if
+          !
+          fd(i,2,k)           =  fx(i,1,k) + cld(i,km1) * &
+                                (fx(i,2,k) - fx(i,1,k))
+        end if
+      end do ! loop 225
+    end do ! loop 250
+  end if
+  !
+  !----------------------------------------------------------------------c
+  !     initialization for surface                                       c
+  !----------------------------------------------------------------------c
+  !
+  k = lev - 1
+  do i = il1, il2
+    embs                      =  em0(i) * bs(i)
+    abse0                     =  1.0 - em0(i)
+    fu(i,1,lev)               =  embs + abse0 * fd(i,1,lev)
+    fy(i,1,lev)               =  embs + abse0 * fx(i,1,lev)
+    fy(i,2,lev)               =  embs + abse0 * fx(i,2,lev)
+    fu(i,2,lev)               =  fy(i,1,lev) + cld(i,k) * &
+                                (fy(i,2,lev) - fy(i,1,lev))
+    fw(i,2,lev)               =  fy(i,2,lev)
+    !
+    !----------------------------------------------------------------------c
+    !     determining the upward flux for the first lay above surface      c
+    !----------------------------------------------------------------------c
+    !
+    fu(i,1,k)                 =  fu(i,1,lev) * dtr(i,1,k) + &
+                                xu(i,1,k)
+    fy(i,1,k)                 =  fy(i,1,lev) * dtr(i,1,k) + &
+                                xu(i,1,k)
+    !
+    if (cld(i,k) < cut) then
+      s(i,k)                  =  0.0
+      fy(i,2,k)               =  fy(i,2,lev) * dtr(i,1,k) + &
+                                xu(i,1,k)
+      fu(i,2,k)               =  fy(i,1,k)
+      fw(i,2,k)               =  fy(i,2,k)
+      taum(i,2,k)             =  0.0
+    else
+      s(i,k)                  =  scatbk(i,k) * fx(i,2,k) + &
+                                scatfw(i,k) * fy(i,2,lev) + &
+                                scatsm(i,2,k)
+      !
+      fy(i,2,k)               =  fy(i,2,lev) * dtr(i,2,k) + &
+                                xu(i,2,k) + s(i,k)
+      fu(i,2,k)               =  fy(i,1,k) + cld(i,k) * &
+                                (fy(i,2,k) - fy(i,1,k))
+      fw(i,2,k)               =  fy(i,2,k)
+      taum(i,2,k)             =  taum(i,1,k)
+    end if
+  end do ! loop 300
+  !
+  !----------------------------------------------------------------------c
+  !     add the layers upward from the second layer to maxc              c
+  !     scattering effect for upward path is included                    c
+  !----------------------------------------------------------------------c
+  !
+  do k = lev - 2, maxc, - 1
+    kp1 = k + 1
+    kp2 = k + 2
+    do i = il1, il2
+      if (k >= nct(i)) then
+        fu(i,1,k)             =  fu(i,1,kp1) * dtr(i,1,k) + &
+                                xu(i,1,k)
+        !
+        if (cld(i,k) < cut) then
+          fu(i,2,k)           =  fu(i,2,kp1) * dtr(i,1,k) + &
+                                xu(i,1,k)
+          fy(i,1,k)           =  fu(i,2,k)
+          fy(i,2,k)           =  fu(i,2,k)
+          fw(i,2,k)           =  fu(i,2,k)
+          taum(i,2,k)         =  0.0
+        else
+          !
+          !----------------------------------------------------------------------c
+          !     fy(i,2,k) contains unperturbed + backward scattering effect +    c
+          !     forward scattering effect + internal scattering effect           c
+          !    (li and fu, jas 2000)                                             c
+          !----------------------------------------------------------------------c
+          !
+          if (cld(i,k) <= cld(i,kp1) .or. &
+              cld(i,k) - cldm(i,k) < cut) then
+            !
+            fy(i,1,k)         = ( fy(i,2,kp1) + (1.0 - cld(i,kp1)) / &
+                                (max(1.0 - cld(i,k),1.e-10)) * &
+                                (fy(i,1,kp1) - fy(i,2,kp1)) ) * &
+                                dtr(i,1,k) + xu(i,1,k)
+            t(i)              =  fy(i,2,kp1)
+          else
+            fy(i,1,k)         =  fy(i,1,kp1) * dtr(i,1,k) + &
+                                xu(i,1,k)
+            t(i)              =  fy(i,1,kp1) + &
+                                (cld(i,kp1) - cldm(i,kp1)) / &
+                                (cld(i,k) - cldm(i,k)) * &
+                                (fy(i,2,kp1) - fy(i,1,kp1))
+          end if
+          !
+          bkins               =  scatbk(i,k) * fx(i,2,k) + &
+                                scatsm(i,2,k)
+          fy(i,2,k)           =  t(i) * (dtr(i,2,k) + scatfw(i,k)) + &
+                                xu(i,2,k) + bkins
+          taum(i,2,k)         =  taum(i,2,kp1) + taum(i,1,k)
+          s1(i)               =  0.0
+          s(i,k)              =  bkins + scatfw(i,k) * fy(i,2,kp1)
+          term1(i)            =  0.0
+          !
+          if (ncu(i,k) > 1) then
+            kx = k + ncu(i,k)
+            kxm = kx - 1
+            !
+            sanu              =  anu(i,kxm)
+            anutau            =  sanu / (sanu + taum(i,2,k))
+            if (sanu <= 0.50) then
+              dtrgw           =  sqrt(anutau)
+            else if (sanu > 0.50 .and. sanu <= 1.0) then
+              x               =  sqrt(anutau)
+              dtrgw           =  x + 2.0 * (sanu - 0.50) * &
+                                (anutau - x)
+            else if (sanu > 1.0 .and. sanu <= 2.0) then
+              dtrgw           =  anutau + (sanu - 1.0) * anutau * &
+                                (anutau - 1.0)
+            else if (sanu > 2.0 .and. sanu <= 3.0) then
+              x               =  anutau * anutau
+              dtrgw           =  x + (sanu - 2.0) * x * &
+                                (anutau - 1.0)
+            else if (sanu > 3.0 .and. sanu <= 4.0) then
+              x               =  anutau * anutau * anutau
+              dtrgw           =  x + (sanu - 3.0) * x * &
+                                (anutau - 1.0)
+            else if (sanu > 4.0 .and. sanu <= 20.0) then
+              dtrgw           =  anutau ** (nint(sanu))
+            else
+              dtrgw           =  exp( - taum(i,2,k))
+            end if
+            !
+            term1(i)          = (fw(i,2,kx) - bf(i,kx)) * dtrgw
+            s1(i)             = (emisw(i,kp1) + s(i,kp1)) * &
+                                dtr(i,2,k)
+          end if
+        end if
+      end if
+    end do ! loop 400
+    !
+    !----------------------------------------------------------------------c
+    !     determining the terms going into the correlation calculations    c
+    !     for subgrid variability for cldm portion.                        c
+    !----------------------------------------------------------------------c
+    !
+    if (ncum(k) > 2) then
+      do kk = kp2, k + ncum(k) - 1
+        do i = il1, il2
+          if (k >= nct(i) .and. cld(i,k) >= cut .and. &
+              ncu(i,k) > 2 .and. kk <= k + ncu(i,k) - 1) then
+            !
+            sanu                =  anu(i,kk)
+            anutau              =  sanu / (sanu + &
+                                  taum(i,2,k) - taum(i,2,kk))
+            if (sanu <= 0.50) then
+              dtrgw             =  sqrt(anutau)
+            else if (sanu > 0.50 .and. sanu <= 1.0) then
+              x                 =  sqrt(anutau)
+              dtrgw             =  x + 2.0 * (sanu - 0.50) * &
+                                  (anutau - x)
+            else if (sanu > 1.0 .and. sanu <= 2.0) then
+              dtrgw             =  anutau + (sanu - 1.0) * anutau * &
+                                  (anutau - 1.0)
+            else if (sanu > 2.0 .and. sanu <= 3.0) then
+              x                 =  anutau * anutau
+              dtrgw             =  x + (sanu - 2.0) * x * &
+                                  (anutau - 1.0)
+            else if (sanu > 3.0 .and. sanu <= 4.0) then
+              x                 =  anutau * anutau * anutau
+              dtrgw             =  x + (sanu - 3.0) * x * &
+                                  (anutau - 1.0)
+            else if (sanu > 4.0 .and. sanu <= 20.0) then
+              dtrgw             =  anutau ** (nint(sanu))
+            else
+              dtrgw             =  exp( - (taum(i,2,k) - taum(i,2,kk)))
+            end if
+            !
+            s1(i)               =  s1(i) + &
+                                  (emisw(i,kk) + s(i,kk)) * dtrgw
+          end if
+        end do
+      end do ! loop 420
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     in cldm region consider the correlation between different layers c
+    !----------------------------------------------------------------------c
+    !
+    do i = il1, il2
+      if (k >= nct(i)) then
+        if (cld(i,k) >= cut) then
+          if (ncu(i,k) == 1) then
+            fw(i,2,k)         =  fy(i,2,k)
+            fu(i,2,k)         =  fy(i,1,k) + cld(i,k) * (fy(i,2,k) - &
+                                fy(i,1,k))
+          else
+            fw(i,2,k)         =  term1(i) + s1(i) + bf(i,k) + &
+                                emisw(i,k) + s(i,k)
+            fu(i,2,k)         =  cldm(i,k) * (fw(i,2,k) - &
+                                fy(i,2,k)) + fy(i,1,k) + &
+                                cld(i,k) * (fy(i,2,k) - fy(i,1,k))
+          end if
+        end if
+      end if
+    end do ! loop 430
+  end do ! loop 450
+  !
+  !----------------------------------------------------------------------c
+  !     add the layers upward above the highest cloud  to the toa, no    c
+  !     scattering                                                       c
+  !----------------------------------------------------------------------c
+  !
+  do k = lev - 1, l1, - 1
+    kp1 = k + 1
+    !
+    do i = il1, il2
+      if (kp1 <= nct(i)) then
+        fu(i,1,k)             =  fu(i,1,kp1) * dtr(i,1,k) + &
+                                xu(i,1,k)
+        fu(i,2,k)             =  fu(i,2,kp1) * dtr(i,1,k) + &
+                                xu(i,1,k)
+      end if
+      !
+      !----------------------------------------------------------------------c
+      !     scattering effect for downward path at the top layer of the      c
+      !     highest cloud                                                    c
+      !----------------------------------------------------------------------c
+      !
+      if (k == nct(i)) then
+        fw(i,1,k)             =  fx(i,1,k)
+        fwins                 =  scatsm(i,1,k) + &
+                                scatfw(i,k) * fx(i,2,k)
+        fmbk                  =  fx(i,2,k) * dtr(i,2,k) + &
+                                xd(i,2,k) + fwins
+        fx(i,2,kp1)           =  fmbk + scatbk(i,k) * fy(i,2,kp1)
+        taum(i,2,k)           =  taum(i,1,k)
+        s(i,k)                =  scatbk(i,k) * fw(i,2,kp1) + fwins
+        !
+        fw(i,1,kp1)           =  fmbk + scatbk(i,k) * fw(i,2,kp1)
+        fd(i,2,kp1)           =  fx(i,1,kp1) + cld(i,k) * &
+                                (fx(i,2,kp1) - fx(i,1,kp1))
+      end if
+    end do ! loop 500
+  end do ! loop 550
+  !
+  !----------------------------------------------------------------------c
+  !     scattering effect for downward path in from maxc to the surface  c
+  !----------------------------------------------------------------------c
+  !
+  do k = maxc + 2, lev
+    km1 = k - 1
+    km2 = k - 2
+    km3 = k - 3
+    do i = il1, il2
+      if (km2 >= nct(i)) then
+        if (cld(i,km1) < cut) then
+          fd(i,2,k)           =  fd(i,2,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+          fx(i,1,k)           =  fd(i,2,k)
+          fx(i,2,k)           =  fd(i,2,k)
+          fw(i,1,k)           =  fd(i,2,k)
+          taum(i,2,km1)       =  0.0
+        else
+          if (cld(i,km1) <= cld(i,km2) .or. &
+              cld(i,km1) - cldm(i,km1) < cut) then
+            !
+            fx(i,1,k)         = (fx(i,2,km1) + (1.0 - cld(i,km2)) / &
+                                (max(1.0 - cld(i,km1),1.e-10)) * &
+                                (fx(i,1,km1) - fx(i,2,km1))) * &
+                                dtr(i,1,km1) + xd(i,1,km1)
+            t(i)              =  fx(i,2,km1)
+          else
+            fx(i,1,k)         =  fx(i,1,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+            t(i)              =  fx(i,1,km1) + &
+                                (cld(i,km2) - cldm(i,km2)) / &
+                                (cld(i,km1) - cldm(i,km1)) * &
+                                (fx(i,2,km1) -  fx(i,1,km1))
+          end if
+          !
+          fx(i,2,k)           =  t(i) * dtr(i,2,km1) + xd(i,2,km1) + &
+                                scatbk(i,km1) * fy(i,2,k) + &
+                                scatfw(i,km1) * t(i) + &
+                                scatsm(i,1,km1)
+          !
+          taum(i,2,km1)       =  taum(i,2,km2) + taum(i,1,km1)
+          s1(i)               =  0.0
+          s(i,km1)            =  scatbk(i,km1) * fw(i,2,k) + &
+                                scatfw(i,km1) * fw(i,1,km1) + &
+                                scatsm(i,1,km1)
+          term1(i)            =  0.0
+          !
+          if (ncd(i,km1) > 1) then
+            kx = k - ncd(i,km1)
+            sanu              =  anu(i,kx)
+            anutau            =  sanu / (sanu + taum(i,2,km1))
+            if (sanu <= 0.50) then
+              dtrgw           =  sqrt(anutau)
+            else if (sanu > 0.50 .and. sanu <= 1.0) then
+              x               =  sqrt(anutau)
+              dtrgw           =  x + 2.0 * (sanu - 0.50) * &
+                                (anutau - x)
+            else if (sanu > 1.0 .and. sanu <= 2.0) then
+              dtrgw           =  anutau + (sanu - 1.0) * anutau * &
+                                (anutau - 1.0)
+            else if (sanu > 2.0 .and. sanu <= 3.0) then
+              x               =  anutau * anutau
+              dtrgw           =  x + (sanu - 2.0) * x * &
+                                (anutau - 1.0)
+            else if (sanu > 3.0 .and. sanu <= 4.0) then
+              x               =  anutau * anutau * anutau
+              dtrgw           =  x + (sanu - 3.0) * x * &
+                                (anutau - 1.0)
+            else if (sanu > 4.0 .and. sanu <= 20.0) then
+              dtrgw           =  anutau ** (nint(sanu))
+            else
+              dtrgw           =  exp( - taum(i,2,km1))
+            end if
+            !
+            term1(i)          = (fw(i,1,kx) - bf(i,kx)) * dtrgw
+            s1(i)             = (s(i,km2) - emisw(i,km2)) * &
+                                dtr(i,2,km1)
+          end if
+        end if
+      end if
+    end do ! loop 700
+    !
+    !----------------------------------------------------------------------c
+    !     determining the terms going into the correlation calculations    c
+    !     for cldm portion.                                                c
+    !----------------------------------------------------------------------c
+    !
+    if (ncdm(km1) > 2) then
+      !
+      !----------------------------------------------------------------------c
+      !     note that in the following loop, "km1" is actually the           c
+      !     representative variable, so that k-ncd(i,km1) is actually        c
+      !     km1-ncd(i,km1)+1. the simpler form is used only for              c
+      !     computational efficiency.                                        c
+      !----------------------------------------------------------------------c
+      !
+      do kk = km3, k - ncdm(km1), - 1
+        do i = il1, il2
+          if (km2 >= nct(i) .and. cld(i,km1) >= cut .and. &
+              ncd(i,km1) > 2 .and. kk >= k - ncd(i,km1)) then
+            !
+            sanu                =  anu(i,kk)
+            anutau              =  sanu / (sanu + &
+                                  taum(i,2,km1) - taum(i,2,kk))
+            if (sanu <= 0.50) then
+              dtrgw             =  sqrt(anutau)
+            else if (sanu > 0.50 .and. sanu <= 1.0) then
+              x                 =  sqrt(anutau)
+              dtrgw             =  x + 2.0 * (sanu - 0.50) * &
+                                  (anutau - x)
+            else if (sanu > 1.0 .and. sanu <= 2.0) then
+              dtrgw             =  anutau + (sanu - 1.0) * anutau * &
+                                  (anutau - 1.0)
+            else if (sanu > 2.0 .and. sanu <= 3.0) then
+              x                 =  anutau * anutau
+              dtrgw             =  x + (sanu - 2.0) * x * &
+                                  (anutau - 1.0)
+            else if (sanu > 3.0 .and. sanu <= 4.0) then
+              x                 =  anutau * anutau * anutau
+              dtrgw             =  x + (sanu - 3.0) * x * &
+                                  (anutau - 1.0)
+            else if (sanu > 4.0 .and. sanu <= 20.0) then
+              dtrgw             =  anutau ** (nint(sanu))
+            else
+              dtrgw             =  exp( - (taum(i,2,km1) - taum(i,2,kk)))
+            end if
+            !
+            s1(i)               =  s1(i) - &
+                                  (emisw(i,kk) - s(i,kk)) * dtrgw
+          end if
+        end do
+      end do ! loop 720
+    end if
+    !
+    do i = il1, il2
+      if (km2 >= nct(i)) then
+        if (cld(i,km1) >= cut) then
+          if (ncd(i,km1) == 1) then
+            fw(i,1,k)         =  fx(i,2,k)
+            fd(i,2,k)         =  fx(i,1,k) + cld(i,km1) * &
+                                (fx(i,2,k) - fx(i,1,k))
+          else
+            fw(i,1,k)         =  term1(i) + s1(i) + bf(i,k) - &
+                                emisw(i,km1) + s(i,km1)
+            fd(i,2,k)         =  cldm(i,km1) * &
+                                (fw(i,1,k) - fx(i,2,k)) + &
+                                fx(i,1,k) + cld(i,km1) * &
+                                (fx(i,2,k) - fx(i,1,k))
+          end if
+        end if
+      end if
+    end do ! loop 730
+  end do ! loop 750
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

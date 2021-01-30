@@ -1,183 +1,187 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!        
-      SUBROUTINE GETRPARM(NFL,SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
-     1                    LAT1,LAT2,LAT3,LAT4,LAT5,LAT6,LAT7,
-     2                    LON1,LON2,LON3,LON4,LON5,LON6,LON7,
-     3                    LANDMASK,NLON,NLAT)
-C
-C=======================================================================
-C     * Aug 20/2016 - M.Lazare. Add in new LANDMASK ("GC") field and
-C     *                         re-order to fit order within Vivek's
-C     *                         new file.
-C     * NOV 10/2015 - M.Lazare. Adapted from coupler routine for AGCM:
-C     *                         - no CPP directives.
-C     *                         - LON,LAT,MAXX passed in instead of
-C     *                           PARAMETER statement.
-C     *                         
-C     * GET THE RIVER ROUTING PARAMETERS FROM THE PARAMETER FILE
-C     *
-C=======================================================================
+!
+subroutine getrparm(nfl,slope,width,length,direction,gw_delay, &
+                          lat1,lat2,lat3,lat4,lat5,lat6,lat7, &
+                          lon1,lon2,lon3,lon4,lon5,lon6,lon7, &
+                          landmask,nlon,nlat)
+  !
+  !=======================================================================
+  !     * aug 20/2016 - m.lazare. add in new landmask ("GC") field and
+  !     *                         re-order to fit order within Vivek's
+  !     *                         new file.
+  !     * nov 10/2015 - m.lazare. adapted from coupler routine for agcm:
+  !     *                         - no cpp directives.
+  !     *                         - lon,lat,maxx passed in instead of
+  !     *                           parameter statement.
+  !     *
+  !     * get the river routing parameters from the parameter file
+  !     *
+  !=======================================================================
 
-      IMPLICIT none
+  implicit none
 
-      INTEGER NLON      !<Variable description\f$[units]\f$
-      INTEGER NLAT      !<Variable description\f$[units]\f$
-      INTEGER NFL       !<Variable description\f$[units]\f$
+  integer :: nlon !< Variable description\f$[units]\f$
+  integer :: nlat !< Variable description\f$[units]\f$
+  integer :: nfl !< Variable description\f$[units]\f$
 
-      REAL        SLOPE     (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        WIDTH     (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LENGTH    (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        DIRECTION (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        GW_DELAY  (NLON,NLAT)          !<Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: slope !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: width !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: length !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: direction !< Variable description\f$[units]\f$
+  real        :: gw_delay  (nlon,nlat) !< Variable description\f$[units]\f$
 
-      REAL        LAT1      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LAT2      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LAT3      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LAT4      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LAT5      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LAT6      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LAT7      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON1      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON2      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON3      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON4      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON5      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON6      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LON7      (NLON,NLAT)          !<Variable description\f$[units]\f$
-      REAL        LANDMASK  (NLON,NLAT)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(nlon,nlat) :: lat1 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lat2 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lat3 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lat4 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lat5 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lat6 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lat7 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon1 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon2 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon3 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon4 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon5 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon6 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: lon7 !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: landmask !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      INTEGER IBUF,IDAT,MACHINE,INTSIZE,MAXX
-      INTEGER :: nc4to8 
-      LOGICAL OK
-C
-      COMMON /ICOM/ IBUF(8),IDAT(1)
-      COMMON /MACHTYP/ MACHINE, INTSIZE
-C-----------------------------------------------------------------------
-      MAXX=( NLON*NLAT + 8 )*MACHINE
-      REWIND NFL      
+  integer :: ibuf
+  integer :: idat
+  integer :: machine
+  integer :: intsize
+  integer :: maxx
+  integer :: nc4to8
+  logical ok
+  !
+  common /icom/ ibuf(8),idat(1)
+  common /machtyp/ machine, intsize
+  !-----------------------------------------------------------------------
+  maxx = ( nlon * nlat + 8) * machine
+  rewind nfl
 
-      CALL GETFLD2(NFL,DIRECTION,-1,-1,nc4to8("DIRE"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-1)
-      ENDIF
+  call getfld2(nfl,direction, - 1, - 1,nc4to8("DIRE"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 1)
+  end if
 
-      CALL GETFLD2(NFL,LENGTH,   -1,-1,nc4to8("DIST"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-2)
-      ENDIF
+  call getfld2(nfl,length,   - 1, - 1,nc4to8("DIST"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 2)
+  end if
 
-      CALL GETFLD2(NFL,LANDMASK, -1,-1,nc4to8("  GC"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-3)
-      ENDIF
+  call getfld2(nfl,landmask, - 1, - 1,nc4to8("  GC"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 3)
+  end if
 
-      CALL GETFLD2(NFL,GW_DELAY, -1,-1,nc4to8("  GW"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-4)
-      ENDIF
+  call getfld2(nfl,gw_delay, - 1, - 1,nc4to8("  GW"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 4)
+  end if
 
-      CALL GETFLD2(NFL,LAT1,     -1,-1,nc4to8("LAT1"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-5)
-      ENDIF
+  call getfld2(nfl,lat1,     - 1, - 1,nc4to8("LAT1"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 5)
+  end if
 
-      CALL GETFLD2(NFL,LAT2,     -1,-1,nc4to8("LAT2"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-6)
-      ENDIF
+  call getfld2(nfl,lat2,     - 1, - 1,nc4to8("LAT2"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 6)
+  end if
 
-      CALL GETFLD2(NFL,LAT3,     -1,-1,nc4to8("LAT3"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-      CALL                                   XIT('GETRPARM',-7)
-      ENDIF
+  call getfld2(nfl,lat3,     - 1, - 1,nc4to8("LAT3"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                   xit('GETRPARM', - 7)
+  end if
 
-      CALL GETFLD2(NFL,LAT4,     -1,-1,nc4to8("LAT4"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-8)
-      ENDIF
+  call getfld2(nfl,lat4,     - 1, - 1,nc4to8("LAT4"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 8)
+  end if
 
-      CALL GETFLD2(NFL,LAT5,     -1,-1,nc4to8("LAT5"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-9)
-      ENDIF
+  call getfld2(nfl,lat5,     - 1, - 1,nc4to8("LAT5"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 9)
+  end if
 
-      CALL GETFLD2(NFL,LAT6,     -1,-1,nc4to8("LAT6"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-10)
-      ENDIF
+  call getfld2(nfl,lat6,     - 1, - 1,nc4to8("LAT6"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 10)
+  end if
 
-      CALL GETFLD2(NFL,LAT7,     -1,-1,nc4to8("LAT7"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-11)
-      ENDIF
+  call getfld2(nfl,lat7,     - 1, - 1,nc4to8("LAT7"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 11)
+  end if
 
-      CALL GETFLD2(NFL,LON1,     -1,-1,nc4to8("LNG1"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-12)
-      ENDIF
+  call getfld2(nfl,lon1,     - 1, - 1,nc4to8("LNG1"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 12)
+  end if
 
-      CALL GETFLD2(NFL,LON2,     -1,-1,nc4to8("LNG2"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-13)
-      ENDIF
+  call getfld2(nfl,lon2,     - 1, - 1,nc4to8("LNG2"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 13)
+  end if
 
-      CALL GETFLD2(NFL,LON3,     -1,-1,nc4to8("LNG3"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-14)
-      ENDIF
+  call getfld2(nfl,lon3,     - 1, - 1,nc4to8("LNG3"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 14)
+  end if
 
-      CALL GETFLD2(NFL,LON4,     -1,-1,nc4to8("LNG4"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-15)
-      ENDIF
+  call getfld2(nfl,lon4,     - 1, - 1,nc4to8("LNG4"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 15)
+  end if
 
-      CALL GETFLD2(NFL,LON5,     -1,-1,nc4to8("LNG5"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-16)
-      ENDIF
+  call getfld2(nfl,lon5,     - 1, - 1,nc4to8("LNG5"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 16)
+  end if
 
-      CALL GETFLD2(NFL,LON6,     -1,-1,nc4to8("LNG6"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-17)
-      ENDIF
+  call getfld2(nfl,lon6,     - 1, - 1,nc4to8("LNG6"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 17)
+  end if
 
-      CALL GETFLD2(NFL,LON7,     -1,-1,nc4to8("LNG7"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-18)
-      ENDIF
+  call getfld2(nfl,lon7,     - 1, - 1,nc4to8("LNG7"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 18)
+  end if
 
-      CALL GETFLD2(NFL,SLOPE,    -1,-1,nc4to8(" SLP"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-19)
-      ENDIF
+  call getfld2(nfl,slope,    - 1, - 1,nc4to8(" SLP"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 19)
+  end if
 
-      CALL GETFLD2(NFL,WIDTH,    -1,-1,nc4to8("WDTH"),-1,IBUF,MAXX,OK)
-      IF(.NOT.OK) THEN
-        CALL                                 XIT('GETRPARM',-20)
-      ENDIF
+  call getfld2(nfl,width,    - 1, - 1,nc4to8("WDTH"), - 1,ibuf,maxx,ok)
+  if (.not.ok) then
+    call                                 xit('GETRPARM', - 20)
+  end if
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

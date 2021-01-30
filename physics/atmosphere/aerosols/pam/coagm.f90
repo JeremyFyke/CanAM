@@ -1,106 +1,110 @@
-      SUBROUTINE COAGM(DMDTS,CTM,KERN,FIFRCS,FIDDN,FMOM0,FMOM3,FMOM6, &
-                       FMOM0I,FMOM0D,FMOM3I,FMOM3D,VOLGF,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     VARIOUS TERMS IN COAGULATION EQUATION FOR AEROSOL MASS.
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
+subroutine coagm(dmdts,ctm,kern,fifrcs,fiddn,fmom0,fmom3,fmom6, &
+                 fmom0i,fmom0d,fmom3i,fmom3d,volgf,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     various terms in coagulation equation for aerosol mass.
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2010 - k.vonsalzen   newly installed.
+  !
+  !-----------------------------------------------------------------------
 
-      USE SDPARM
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISFINT,ISAINT) :: DMDTS
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) :: FMOM0,FMOM3, &
-                                                           FMOM6
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFINT) ::  FIFRCS,FIDDN
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRIM) :: &
-                                                        FMOM0I,FMOM0D, &
-                                                        FMOM3I,FMOM3D
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISFTRI) :: KERN,CTM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::  VOLGF
-      REAL(R8), DIMENSION(ILGA,LEVA) ::          DMDTT
-!
-!-----------------------------------------------------------------------
-!
-      DMDTS=0.
-!
-!     * FIRST AND THIRD TERM IN MASS TENDENCY EQUATION.
-!
-      DO IS=2,ISFINT
-        IR1=IS-1
-        IR2=IR1
-        ITS=ITR(IR1,IR2)
-        DMDTT=FIFRCS(:,:,IR1)*CTM(:,:,ITS)
-        IRX=IRO(IR1,IR2)
-        DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-        DMDTS(:,:,IS  ,IRX)=DMDTS(:,:,IS  ,IRX)+DMDTT
-      ENDDO
-      IS=ISFINT+1
-      IR1=IS-1
-      IR2=IR1
-      ITS=ITR(IR1,IR2)
-      DMDTT=FIFRCS(:,:,IR1)*CTM(:,:,ITS)
-      IRX=IRO(IR1,IR2)
-      DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-!
-!     * SECOND AND FOURTH TERM IN MASS TENDENCY EQUATION.
-!
-      DO IS=3,ISFINT
-        IR1=IS-1
-        DO IK=1,IS-2
-          IR2=IK
-          ITS=ITR(IR1,IR2)
-          ITSM=ITRM(IR1,IR2)
-          DMDTT= FIFRCS(:,:,IS-1) &
-                 *(FMOM0(:,:,IK)*KERN(:,:,ITS)*FMOM3I(:,:,ITSM) &
-                  +FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM3D(:,:,ITSM)) &
-                +FIFRCS(:,:,IK) &
-                 *(FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM0I(:,:,ITSM) &
-                  +FMOM6(:,:,IK)*KERN(:,:,ITS)*FMOM0D(:,:,ITSM))
-          IRX=IRO(IR1,IR2)
-          DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-          DMDTS(:,:,IS  ,IRX)=DMDTS(:,:,IS  ,IRX)+DMDTT
-        ENDDO
-      ENDDO
-      IS=ISFINT+1
-      IR1=IS-1
-      DO IK=1,IS-2
-        IR2=IK
-        ITS=ITR(IR1,IR2)
-        ITSM=ITRM(IR1,IR2)
-        DMDTT= FIFRCS(:,:,IS-1) &
-                 *(FMOM0(:,:,IK)*KERN(:,:,ITS)*FMOM3I(:,:,ITSM) &
-                  +FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM3D(:,:,ITSM)) &
-                +FIFRCS(:,:,IK) &
-                 *(FMOM3(:,:,IK)*KERN(:,:,ITS)*FMOM0I(:,:,ITSM) &
-                  +FMOM6(:,:,IK)*KERN(:,:,ITS)*FMOM0D(:,:,ITSM))
-        IRX=IRO(IR1,IR2)
-        DMDTS(:,:,IS-1,IRX)=DMDTS(:,:,IS-1,IRX)-DMDTT
-      ENDDO
-!
-!     * FIFTH AND SIXTH TERM IN MASS TENDENCY EQUATION.
-!
-      IS=1
-      IR1=IS
-      DO IK=1,IS-1
-        IR2=IK
-        ITS=ITR(IR1,IR2)
-        DMDTT=-FIFRCS(:,:,IR2)*CTM(:,:,ITS)
-        IRX=IRO(IR1,IR2)
-        DMDTS(:,:,IS,IRX)=DMDTS(:,:,IS,IRX)+DMDTT
-      ENDDO
-      DO IRX=1,ISAINT
-      DO IS=1,ISFINT
-        DMDTS(:,:,IS,IRX)=DMDTS(:,:,IS,IRX) &
-                                        *YCNST*FIDDN(:,:,IS)/VOLGF(:,:)
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE COAGM
+  use sdparm
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(ilga,leva,isfint,isaint) :: dmdts
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom0
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom3
+  real(r8), intent(in), dimension(ilga,leva,isfint) :: fmom6
+  real, intent(in), dimension(ilga,leva,isfint) :: fifrcs
+  real, intent(in), dimension(ilga,leva,isfint) :: fiddn
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0i
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom0d
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3i
+  real(r8), intent(in), dimension(ilga,leva,isftrim) :: fmom3d
+  real, intent(in), dimension(ilga,leva,isftri) :: kern
+  real, intent(in), dimension(ilga,leva,isftri) :: ctm
+  real, intent(in), dimension(ilga,leva) :: volgf
+  real(r8), dimension(ilga,leva) :: dmdtt
+  !
+  !-----------------------------------------------------------------------
+  !
+  dmdts = 0.
+  !
+  !     * first and third term in mass tendency equation.
+  !
+  do is = 2,isfint
+    ir1 = is - 1
+    ir2 = ir1
+    its = itr(ir1,ir2)
+    dmdtt = fifrcs(:,:,ir1) * ctm(:,:,its)
+    irx = iro(ir1,ir2)
+    dmdts(:,:,is - 1,irx) = dmdts(:,:,is - 1,irx) - dmdtt
+    dmdts(:,:,is  ,irx) = dmdts(:,:,is  ,irx) + dmdtt
+  end do
+  is = isfint + 1
+  ir1 = is - 1
+  ir2 = ir1
+  its = itr(ir1,ir2)
+  dmdtt = fifrcs(:,:,ir1) * ctm(:,:,its)
+  irx = iro(ir1,ir2)
+  dmdts(:,:,is - 1,irx) = dmdts(:,:,is - 1,irx) - dmdtt
+  !
+  !     * second and fourth term in mass tendency equation.
+  !
+  do is = 3,isfint
+    ir1 = is - 1
+    do ik = 1,is - 2
+      ir2 = ik
+      its = itr(ir1,ir2)
+      itsm = itrm(ir1,ir2)
+      dmdtt = fifrcs(:,:,is - 1) &
+              * (fmom0(:,:,ik) * kern(:,:,its) * fmom3i(:,:,itsm) &
+              + fmom3(:,:,ik) * kern(:,:,its) * fmom3d(:,:,itsm)) &
+              + fifrcs(:,:,ik) &
+              * (fmom3(:,:,ik) * kern(:,:,its) * fmom0i(:,:,itsm) &
+              + fmom6(:,:,ik) * kern(:,:,its) * fmom0d(:,:,itsm))
+      irx = iro(ir1,ir2)
+      dmdts(:,:,is - 1,irx) = dmdts(:,:,is - 1,irx) - dmdtt
+      dmdts(:,:,is  ,irx) = dmdts(:,:,is  ,irx) + dmdtt
+    end do
+  end do
+  is = isfint + 1
+  ir1 = is - 1
+  do ik = 1,is - 2
+    ir2 = ik
+    its = itr(ir1,ir2)
+    itsm = itrm(ir1,ir2)
+    dmdtt = fifrcs(:,:,is - 1) &
+            * (fmom0(:,:,ik) * kern(:,:,its) * fmom3i(:,:,itsm) &
+            + fmom3(:,:,ik) * kern(:,:,its) * fmom3d(:,:,itsm)) &
+            + fifrcs(:,:,ik) &
+            * (fmom3(:,:,ik) * kern(:,:,its) * fmom0i(:,:,itsm) &
+            + fmom6(:,:,ik) * kern(:,:,its) * fmom0d(:,:,itsm))
+    irx = iro(ir1,ir2)
+    dmdts(:,:,is - 1,irx) = dmdts(:,:,is - 1,irx) - dmdtt
+  end do
+  !
+  !     * fifth and sixth term in mass tendency equation.
+  !
+  is = 1
+  ir1 = is
+  do ik = 1,is - 1
+    ir2 = ik
+    its = itr(ir1,ir2)
+    dmdtt = - fifrcs(:,:,ir2) * ctm(:,:,its)
+    irx = iro(ir1,ir2)
+    dmdts(:,:,is,irx) = dmdts(:,:,is,irx) + dmdtt
+  end do
+  do irx = 1,isaint
+    do is = 1,isfint
+      dmdts(:,:,is,irx) = dmdts(:,:,is,irx) &
+                          * ycnst * fiddn(:,:,is)/volgf(:,:)
+    end do
+  end do
+  !
+end subroutine coagm

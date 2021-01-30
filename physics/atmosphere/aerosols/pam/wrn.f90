@@ -1,29 +1,29 @@
-      SUBROUTINE WRN(NAME,N)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PRINTS OUT WARNING MESSAGE.
-!
-!     HISTORY:
-!     --------
-!     * APR 10/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      CHARACTER*(*) NAME
-      CHARACTER*4   DASH, STAR
-      CHARACTER*8   NAME8
-!
-      DATA DASH /'----'/, STAR /'****'/
-!---------------------------------------------------------------------
-!
-      NAME8 = NAME
-      IF(N.GE.0) WRITE(6,6010) (DASH,I=1,2),NAME8,(DASH,I=1,17),N
-!
-      IF(N.LT.0) WRITE(6,6010) (STAR,I=1,2),NAME8,(STAR,I=1,17),N
-!
-!---------------------------------------------------------------------
- 6010 FORMAT('0',2A4,'  WARNING  ',A8,17A4,I8)
-!
-      END SUBROUTINE WRN
+subroutine wrn(name,n)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     prints out warning message.
+  !
+  !     history:
+  !     --------
+  !     * apr 10/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  character * ( * ) name
+  character * 4   dash, star
+  character * 8   name8
+  !
+  data dash /' - - - - '/, star /' **** '/
+  !---------------------------------------------------------------------
+  !
+  name8 = name
+  if (n >= 0) write(6,6010) (dash,i = 1,2),name8,(dash,i = 1,17),n
+  !
+  if (n < 0) write(6,6010) (star,i = 1,2),name8,(star,i = 1,17),n
+  !
+  !---------------------------------------------------------------------
+6010 format('0',2a4,'  warning  ',a8,17a4,i8)
+  !
+end subroutine wrn

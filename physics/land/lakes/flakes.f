@@ -1,83 +1,83 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE FLAKES(LTICROW,LTSNROW,LDMXROW,LTAVROW,LTMXROW,
-     1                  LTWBROW,LSHPROW,LZICROW,LZSNROW,
-     2                  IKMOS,JKMOS,NMK,NL,ILG,
-     3                  LTICGAT,LTSNGAT,LDMXGAT,LTAVGAT,LTMXGAT,
-     4                  LTWBGAT,LSHPGAT,LZICGAT,LZSNGAT        )
-C
-C     * DEC 07/2016 - M.LAZARE. SCATTER OPERATION FOR FLAKE TILE VARIABLES.
-C
-      IMPLICIT NONE
-C
-      INTEGER NMK       !<Variable description\f$[units]\f$
-      INTEGER NL        !<Variable description\f$[units]\f$
-      INTEGER ILG       !<Variable description\f$[units]\f$
-      INTEGER K         !<Variable description\f$[units]\f$
-C
-C     * LAKE TILE PARAMETERS.                                    
-C
-      REAL LTICROW(NL)  !<Variable description\f$[units]\f$
-      REAL LTSNROW(NL)  !<Variable description\f$[units]\f$
-      REAL LDMXROW(NL)  !<Variable description\f$[units]\f$
-      REAL LTAVROW(NL)  !<Variable description\f$[units]\f$
-      REAL LTMXROW(NL)  !<Variable description\f$[units]\f$
-      REAL LTWBROW(NL)  !<Variable description\f$[units]\f$
-      REAL LSHPROW(NL)  !<Variable description\f$[units]\f$
-      REAL LZICROW(NL)  !<Variable description\f$[units]\f$
-      REAL LZSNROW(NL)  !<Variable description\f$[units]\f$
-C
-      REAL LTICGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LTSNGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LDMXGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LTAVGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LTMXGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LTWBGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LSHPGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LZICGAT(ILG) !<Variable description\f$[units]\f$
-      REAL LZSNGAT(ILG) !<Variable description\f$[units]\f$
-C
-      INTEGER  IKMOS(ILG)!<Variable description\f$[units]\f$
-      INTEGER  JKMOS(ILG)!<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine flakes(lticrow,ltsnrow,ldmxrow,ltavrow,ltmxrow, &
+                        ltwbrow,lshprow,lzicrow,lzsnrow, &
+                        ikmos,jkmos,nmk,nl,ilg, &
+                        lticgat,ltsngat,ldmxgat,ltavgat,ltmxgat, &
+                        ltwbgat,lshpgat,lzicgat,lzsngat)
+  !
+  !     * dec 07/2016 - m.lazare. scatter operation for flake tile variables.
+  !
+  implicit none
+  !
+  integer :: nmk !< Variable description\f$[units]\f$
+  integer :: nl !< Variable description\f$[units]\f$
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: k !< Variable description\f$[units]\f$
+  !
+  !     * lake tile parameters.
+  !
+  real, dimension(nl) :: lticrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: ltsnrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: ldmxrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: ltavrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: ltmxrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: ltwbrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: lshprow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: lzicrow !< Variable description\f$[units]\f$
+  real, dimension(nl) :: lzsnrow !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: lticgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ltsngat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ldmxgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ltavgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ltmxgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ltwbgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: lshpgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: lzicgat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: lzsngat !< Variable description\f$[units]\f$
+  !
+  integer, dimension(ilg) :: ikmos !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: jkmos !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C----------------------------------------------------------------------
-C     * SCATTER LAKE RELEVANT VARIABLES OUT OF
-C     * WATER-TILE GAT ARRAYS                               
-C                                                           
-      DO K=1,NMK                                        
-        LTICROW (IKMOS(K))=LTICGAT (K) 
-        LTSNROW (IKMOS(K))=LTSNGAT (K) 
-        LDMXROW (IKMOS(K))=LDMXGAT (K) 
-        LTAVROW (IKMOS(K))=LTAVGAT (K) 
-        LTMXROW (IKMOS(K))=LTMXGAT (K) 
-        LTWBROW (IKMOS(K))=LTWBGAT (K) 
-        LSHPROW (IKMOS(K))=LSHPGAT (K)
-        LZICROW (IKMOS(K))=LZICGAT (K)
-        LZSNROW (IKMOS(K))=LZSNGAT (K)     
-      ENDDO
-C
-      RETURN
-      END  
+  !----------------------------------------------------------------------
+  !     * scatter lake relevant variables out of
+  !     * water-tile gat arrays
+  !
+  do k = 1,nmk
+    lticrow (ikmos(k)) = lticgat (k)
+    ltsnrow (ikmos(k)) = ltsngat (k)
+    ldmxrow (ikmos(k)) = ldmxgat (k)
+    ltavrow (ikmos(k)) = ltavgat (k)
+    ltmxrow (ikmos(k)) = ltmxgat (k)
+    ltwbrow (ikmos(k)) = ltwbgat (k)
+    lshprow (ikmos(k)) = lshpgat (k)
+    lzicrow (ikmos(k)) = lzicgat (k)
+    lzsnrow (ikmos(k)) = lzsngat (k)
+  end do
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

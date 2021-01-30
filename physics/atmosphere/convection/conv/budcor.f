@@ -1,80 +1,86 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE BUDCOR(XSRC1,XSRC2,XSNK,XNET,IL1,IL2,ILG,NTRAC)
-C-----------------------------------------------------------------------
-C     * SEP 18/2009 - K.VONSALZEN. NEW SUBROUTINE
-C
-C     * UPDATES CHEMICAL SOURCE (XSRC) AND SINK (XSNK) TERMS DIAGNOSED 
-C     * IN THE CONVECTION TO CORRECT NUMERICAL ERRORS IN THE DIAGNOSED 
-C     * TERMS. THE IDEA IS TO CORRECT THE TERMS SO THAT THE DIAGNOSED
-C     * SOURCES AND SINKS ARE CONSISTENT WITH THE EXPECTED NET 
-C     * SOURCE/SINK (XNET). THE CORRECTION IS ACHIEVED BY SOLVING 
-C     * XNET=FSRC*XSRC-FSNK*XSNK WHERE THE FACTORS FSRC AND FSNK ARE 
-C     * DETERMINED BY MINIMIZING F=(1.-FSRC)**2+(1.-FSNK)**2. THE 
-C     * UPDATED SINK/SOURCE TERMS ARE THEREFORE FSRC*XSRC RESP. 
-C     * FSNK*XSNK.
-C-----------------------------------------------------------------------
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, INTENT(INOUT), DIMENSION(ILG,NTRAC) :: XSRC1 !<Variable description\f$[units]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILG,NTRAC) :: XSRC2 !<Variable description\f$[units]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILG,NTRAC) :: XSNK !<Variable description\f$[units]\f$
-      REAL, INTENT(INOUT), DIMENSION(ILG,NTRAC) :: XNET !<Variable description\f$[units]\f$
+subroutine budcor(xsrc1,xsrc2,xsnk,xnet,il1,il2,ilg,ntrac)
+  !-----------------------------------------------------------------------
+  !     * sep 18/2009 - k.vonsalzen. new subroutine
+  !
+  !     * updates chemical source (xsrc) and sink (xsnk) terms diagnosed
+  !     * in the convection to correct numerical errors in the diagnosed
+  !     * terms. the idea is to correct the terms so that the diagnosed
+  !     * sources and sinks are consistent with the expected net
+  !     * source/sink (xnet). the correction is achieved by solving
+  !     * xnet=fsrc*xsrc-fsnk*xsnk where the factors fsrc and fsnk are
+  !     * determined by minimizing f=(1.-fsrc)**2+(1.-fsnk)**2. the
+  !     * updated sink/source terms are therefore fsrc*xsrc resp.
+  !     * fsnk*xsnk.
+  !-----------------------------------------------------------------------
+  !
+  implicit none
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: ntrac
+  !
+  real, intent(inout), dimension(ilg,ntrac) :: xsrc1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntrac) :: xsrc2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntrac) :: xsnk !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ntrac) :: xnet !< Variable description\f$[units]\f$
 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      REAL, DIMENSION(ILG,NTRAC) :: XSRC,FSRC,FSNK,ATMP
-      REAL, PARAMETER :: YSMALL=1.E-30
-C-----------------------------------------------------------------------
-C
-      XSRC(IL1:IL2,:)=XSRC1(IL1:IL2,:)+XSRC2(IL1:IL2,:)
-      WHERE ( XSRC(IL1:IL2,:) > YSMALL )
-        ATMP(IL1:IL2,:)=-XSNK(IL1:IL2,:)/XSRC(IL1:IL2,:)
-        FSNK(IL1:IL2,:)=(1.+XNET(IL1:IL2,:)*ATMP(IL1:IL2,:)
-     1                /XSRC(IL1:IL2,:)-ATMP(IL1:IL2,:))
-     2                /(1.+ATMP(IL1:IL2,:)**2)
-      ELSEWHERE
-        WHERE ( XSNK(IL1:IL2,:) > YSMALL )
-          FSNK(IL1:IL2,:)=-XNET(IL1:IL2,:)/XSNK(IL1:IL2,:)
-        ELSEWHERE
-          FSNK(IL1:IL2,:)=0.
-        ENDWHERE
-      ENDWHERE
-      WHERE ( XSRC(IL1:IL2,:) > YSMALL )
-        FSRC(IL1:IL2,:)=(XNET(IL1:IL2,:)
-     1                +FSNK(IL1:IL2,:)*XSNK(IL1:IL2,:))/XSRC(IL1:IL2,:)
-      ELSEWHERE
-        FSRC(IL1:IL2,:)=0.
-      ENDWHERE
-      XSRC1(IL1:IL2,:)=XSRC1(IL1:IL2,:)*FSRC(IL1:IL2,:)
-      XSRC2(IL1:IL2,:)=XSRC2(IL1:IL2,:)*FSRC(IL1:IL2,:)
-      XSNK (IL1:IL2,:)=XSNK (IL1:IL2,:)*FSNK(IL1:IL2,:)
-C
-      RETURN
-      END 
+  real, dimension(ilg,ntrac) :: xsrc
+  real, dimension(ilg,ntrac) :: fsrc
+  real, dimension(ilg,ntrac) :: fsnk
+  real, dimension(ilg,ntrac) :: atmp
+  real, parameter :: ysmall = 1.e-30
+  !-----------------------------------------------------------------------
+  !
+  xsrc(il1:il2,:) = xsrc1(il1:il2,:) + xsrc2(il1:il2,:)
+  where (xsrc(il1:il2,:) > ysmall)
+    atmp(il1:il2,:) = - xsnk(il1:il2,:)/xsrc(il1:il2,:)
+    fsnk(il1:il2,:) = (1. + xnet(il1:il2,:) * atmp(il1:il2,:) &
+                          /xsrc(il1:il2,:) - atmp(il1:il2,:)) &
+                          /(1. + atmp(il1:il2,:) ** 2)
+  else where
+    where (xsnk(il1:il2,:) > ysmall)
+      fsnk(il1:il2,:) = - xnet(il1:il2,:)/xsnk(il1:il2,:)
+    else where
+      fsnk(il1:il2,:) = 0.
+    end where
+  end where
+  where (xsrc(il1:il2,:) > ysmall)
+    fsrc(il1:il2,:) = (xnet(il1:il2,:) &
+                          + fsnk(il1:il2,:) * xsnk(il1:il2,:))/xsrc(il1:il2,:)
+  else where
+    fsrc(il1:il2,:) = 0.
+  end where
+  xsrc1(il1:il2,:) = xsrc1(il1:il2,:) * fsrc(il1:il2,:)
+  xsrc2(il1:il2,:) = xsrc2(il1:il2,:) * fsrc(il1:il2,:)
+  xsnk (il1:il2,:) = xsnk (il1:il2,:) * fsnk(il1:il2,:)
+  !
+  return
+end
 
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

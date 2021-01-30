@@ -1,1137 +1,1304 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE CLASSL (HLAK, LLAK, BLAK, NLAK, TLAK,   
-     1                   T0, HDPTH, LKICEH, SNICEH, ROFICEH, TSED,
-     2                   EXPW, DTEMP, TKE, DELU, GRED, RHOMIX,   
-     3                   SNO, RHOSNO, TSNOW, ALBSNO, WSNOW,
-     4                   CDH, CDM, QSENS, TFLUX, QEVAP, EVAP, QFLUX,
-     5                   EVPPOT, EVAPB, GT, QSURF, DRAG, TCSNOW, GSNOW,
-     6                   ST, SU, SV, SQ, SH, QLWAVG, ALVS, ALIR, 
-     7                   FSGL, FLGL, HFSL, HEVL, HMFL, HTCL,
-     8                   FSGS, FLGS, HFSS, HEVS, HMFN, HTCS,
-     9                   PCPL, PCPN, QFL, QFN, ROFN, FICE, FLS, GZEROSL,
-     A                   QSWINV, QSWINI, QLWIN, UWIND, VWIND, TA, QA,
-     B                   RHOAIR, PADRY, PRES, CSZ, ZREFM, ZREFH, 
-     C                   ZDIAGM, ZDIAGH, R, TR, S, TS, RHOSNI, RADJ,
-     D                   ASVDAT, ASIDAT, FSDB, FSFB, FSSB, REFSN, BCSN,
-     E                   ILG, IL1, IL2, JL, NLAKMAX, ISLFD, IZREF, ITG,
-     F                   IALS, NBS, ISNOALB, IGL, NCOUNT              )
-C
-C=======================================================================
-C     * APR 06/18 - M.MACKAY.   - RESET SNICEH IF ICE HAS COMPLETELY MELTED;
-C     *                           ENSURE CONSISTENCY BETWEEN FICE AND LKICEH.
-C     *                         - IN SNOW/ICE SECTION, CHANGE CONDITIONS IN THE 
-C     *                           INITIAL IF STATEMENT SO THAT THE CODE IS EXECUTED
-C     *                           ONLY WHEN THE EXISTING LAKE ICE IS LESS THAN THE
-C     *                           MINIMUM OF LAKE DEPTH AND 10.0M.
-C     * NOV 09/17 - M.LAZARE.   DEFINE DUMMY ARRAY "ZPONDL", INITIALIZE
-C     *                         IT TO ZERO AND PASS TO TSOLVE IN
-C     *                         APPROPRIATE PLACE.
-C     *                         THIS IS TO SUPPORT COMPATABILITY WITH
-C     *                         THE CHANGES ON THE LAND SIDE FOR INCLUDING
-C     *                         PONDING.                    
-C     * JAN 21/17 - D.VERSEGHY. INCLUDE EFFECTS OF SNOW ICE PRODUCTION
-C     *                         IN ROFN AND HTCS DIAGNOSTICS.
-C     * DEC 19/16 - M.LAZARE/   - DEFINE INTERNAL VARIABLES {THLIQ,THLMIN,DELZW}
-C     *                           TO SATISFY REVISED CALL TO TSOLVE SUPPORTING
-C     *                           "WLOST" BUGFIX.
-C     *                         - INITIALIZE SNOW-RELATED VARIABLES TO ZERO
-C     *                           AT THE END OF LOOP 120, TO AVOID GETTING NAN'S
-C     *                           LATER ON.
-C     *                         - DEFINE {ALVSG,ALIRG} BASED ON ICE ALBEDOS
-C     *                           REQUIRED AS INPUT TO SNOALBA.
-C     *                         - CALCULATE {ALBW,ALBI} HERE (ALBI NEEDED
-C     *                           TO DEFINE {ALVSG,ALIRG}) AND PASS IN TO
-C     *                           TSOLVL, INSTEAD OF HAVING THEM LOCAL IN
-C     *                           TSOLVL, FOR CONSISTENCY SAKE.
-C     *                         - BUGFIX!!! RMELT->RALB IN CALL SNOALBW
-C     *                                     AND RMELT REMOVED AS ARRAY.
-C     * DEC 01/16 - M.LAZARE.   - PASS OUT {TCSNOW,GSNOW} IE NO LONGER
-C     *                           INTERNAL, SO DO {BCSN,REF} CALCULATIONS
-C     *                           SIMILAR TO LAND.
-C     *                         - REMOVE UNNECESSARY "IRSTRT".
-C     *                         - {NSTEP,IYEAR,IDAY,IHOUR,IMIN} REMOVED
-C     *                           (ONLY DIAGNOSTIC FOR MURRAY).
-C     *                         - "TSED" MOVED UP WITH OTHER FIELDS.
-C     * MAY 05/16 - D.VERSEGHY. CLIMATE MODEL VERSION: MOVE UP EXPW TO
-C     *                         RHOMIX INTO PROGNOSTIC VARIABLE SECTION;
-C     *                         ZERO HEAT FLUX INTO BOTTOM SEDIMENT;
-C     *                         REMOVE INITIALIZATION (DONE IN DRIVER);
-C     *                         RESTORE LINEAR VARIATION OF FRACTIONAL
-C     *                         ICE COVER: DISABLE WRITE STATEMENTS.
-C     * APR 11/16 - M.MACKAY.   THERMAL EXPANSION OF ICE BUG CORRECTED
-C     *                         ICE DRAFT,FREEBOARD NOW INCLUDED
-C     *                         SW ATTENUATION THROUGH LEADS INCLUDED
-C     * JAN  25/16 - M.MACKAY.  FRACTIONAL ICE COVER INCLUDED BUT SET
-C     *                         TO 0 OR 100% FOR NOW
-C     * SEP 09/15 - D.VERSEGHY. ADD CALLS TO CLASS SUBROUTINES AND
-C     *                         SUPPLEMENTARY CODE FOR MODELLING OF
-C     *                         SNOW ON LAKE ICE; ADDITIONAL DIAGNOSTIC 
-C     *                         CALCULATIONS.
-C     * APR 13/15 - D.VERSEGHY. RE-ORDERING OF SUBROUTINE CALL;
-C     *                         COSMETIC CHANGES TO CODE AND NAMING.
-C     * FEB 1/2013 - M.MACKAY.  SOLVES FOR LAKE TEMPERATURE PROFILES,
-C     *                         MIXED LAYER DEPTH, AND FLUXES.
-C     *                        	SFC ENERGY BALANCE COMPUTED OVER
-C     *                         SKIN OF FINITE WIDTH
-C=======================================================================
-      IMPLICIT NONE
-C
-C ----* LAKE MODEL VARIABLES *----------------------------------------
-C
-      INTEGER NLAKMAX
-      INTEGER,DIMENSION(ILG) :: NLAK            !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HLAK               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LLAK               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: BLAK               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: T0                 !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HDPTH              !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LKICEH             !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: SNICEH             !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ROFICEH            !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: EXPW               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DTEMP              !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TKE                !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DELU               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: GRED               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RHOMIX             !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TSED               !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: SNO                !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RHOSNO             !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TSNOW              !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALBSNO             !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: WSNOW              !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG,NLAKMAX) :: QFLX       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG,NLAKMAX) :: FFLX       !<Variable description\f$[units]\f$
-C
-C ----* INTEGER CONSTANTS *-------------------------------------------
-C
-      INTEGER ISNOW             !<Variable description\f$[units]\f$                             
-      INTEGER ISLFD             !<Variable description\f$[units]\f$
-      INTEGER IZREF             !<Variable description\f$[units]\f$
-      INTEGER ITG               !<Variable description\f$[units]\f$
-      INTEGER ILG               !<Variable description\f$[units]\f$
-      INTEGER IL1               !<Variable description\f$[units]\f$
-      INTEGER IL2               !<Variable description\f$[units]\f$
-      INTEGER JL                !<Variable description\f$[units]\f$
-      INTEGER IALS              !<Variable description\f$[units]\f$
-      INTEGER NBS               !<Variable description\f$[units]\f$
-      INTEGER ISNOALB           !<Variable description\f$[units]\f$
-      INTEGER IGL               !<Variable description\f$[units]\f$
-      INTEGER IRSTRT            !<Variable description\f$[units]\f$
-      INTEGER NCOUNT            !<Variable description\f$[units]\f$
-C
-C ----* INPUT FIELDS *------------------------------------------------
-C       
-      REAL,DIMENSION(ILG) :: QSWINV     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QSWINI     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QLWIN      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: UWIND      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: VWIND      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TA         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QA         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RHOAIR     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: PADRY      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: PRES       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CSZ        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ZREFM      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ZREFH     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ZDIAGM     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ZDIAGH     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: R          !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TR         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: S          !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TS         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RHOSNI     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RADJ       !<Variable description\f$[units]\f$
-C
-      REAL   ASVDAT(ILG)                !<Variable description\f$[units]\f$
-      REAL   ASIDAT(ILG)                !<Variable description\f$[units]\f$
-      REAL   REFSN (ILG)                !<Variable description\f$[units]\f$
-      REAL   BCSN  (ILG)                !<Variable description\f$[units]\f$
-C
-      REAL   FSDB(ILG,NBS)              !<Variable description\f$[units]\f$
-      REAL   FSFB(ILG,NBS)              !<Variable description\f$[units]\f$
-      REAL   FSSB(ILG,NBS)              !<Variable description\f$[units]\f$
-C
-C ----* DIAGNOSTIC OUTPUT FIELDS *-------------------------------------
-C
-      REAL,DIMENSION(ILG) :: FSGL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FLGL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HFSL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HEVL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HMFL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HTCL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DRAGL      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FSGS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FLGS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HFSS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HEVS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HMFN       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HTCS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DRAGS      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: PCPL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QFL        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: PCPN       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QFN        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ROFN       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CDH        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CDM        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QSENS      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TFLUX      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QEVAP      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: EVAP       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QFLUX      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: EVPPOT     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: EVAPB      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: GT         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QSURF      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DRAG       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TCSNOW     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: GSNOW      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ST         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: SU         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: SV         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: SQ         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: SH         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QLWAVG     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALVS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALIR       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ILMO       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HBL        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: UE         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FTEMP      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FVAP       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: OSW        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine classl (hlak, llak, blak, nlak, tlak, &
+                         t0, hdpth, lkiceh, sniceh, roficeh, tsed, &
+                         expw, dtemp, tke, delu, gred, rhomix, &
+                         sno, rhosno, tsnow, albsno, wsnow, &
+                         cdh, cdm, qsens, tflux, qevap, evap, qflux, &
+                         evppot, evapb, gt, qsurf, drag, tcsnow, gsnow, &
+                         st, su, sv, sq, sh, qlwavg, alvs, alir, &
+                         fsgl, flgl, hfsl, hevl, hmfl, htcl, &
+                         fsgs, flgs, hfss, hevs, hmfn, htcs, &
+                         pcpl, pcpn, qfl, qfn, rofn, fice, fls, gzerosl, &
+                         qswinv, qswini, qlwin, uwind, vwind, ta, qa, &
+                         rhoair, padry, pres, csz, zrefm, zrefh, &
+                         zdiagm, zdiagh, r, tr, s, ts, rhosni, radj, &
+                         asvdat, asidat, fsdb, fsfb, fssb, refsn, bcsn, &
+                         ilg, il1, il2, jl, nlakmax, islfd, izref, itg, &
+                         ials, nbs, isnoalb, igl, ncount)
+  !
+  !=======================================================================
+  !     * apr 06/18 - m.mackay.   - reset sniceh if ice has completely melted
+  !     *                           ensure consistency between fice and lkiceh.
+  !     *                         - in snow/ice section, change conditions in the
+  !     *                           initial if statement so that the code is executed
+  !     *                           only when the existing lake ice is less than the
+  !     *                           minimum of lake depth and 10.0m.
+  !     * nov 09/17 - m.lazare.   define dummy array "ZPONDL", initialize
+  !     *                         it to zero and pass to tsolve in
+  !     *                         appropriate place.
+  !     *                         this is to support compatability with
+  !     *                         the changes on the land side for including
+  !     *                         ponding.
+  !     * jan 21/17 - d.verseghy. include effects of snow ice production
+  !     *                         in rofn and htcs diagnostics.
+  !     * dec 19/16 - m.lazare/   - define internal variables {thliq,thlmin,delzw}
+  !     *                           to satisfy revised call to tsolve supporting
+  !     *                           "WLOST" bugfix.
+  !     *                         - initialize snow-related variables to zero
+  !     *                           AT THE END OF LOOP 120, TO AVOID GETTING NAN'S
+  !     *                           later on.
+  !     *                         - define {alvsg,alirg} based on ice albedos
+  !     *                           required as input to snoalba.
+  !     *                         - calculate {albw,albi} here (albi needed
+  !     *                           to define {alvsg,alirg}) and pass in to
+  !     *                           tsolvl, instead of having them local in
+  !     *                           tsolvl, for consistency sake.
+  !     *                         - bugfix !! ! RMELT->RALB IN CALL SNOALBW
+  !     *                                     and rmelt removed as array.
+  !     * dec 01/16 - m.lazare.   - pass out {tcsnow,gsnow} ie no longer
+  !     *                           internal, so do {bcsn,ref} calculations
+  !     *                           similar to land.
+  !     *                         - remove unnecessary "IRSTRT".
+  !     *                         - {nstep,iyear,iday,ihour,imin} removed
+  !     *                           (only diagnostic for murray).
+  !     *                         - "TSED" moved up with other fields.
+  !     * may 05/16 - d.verseghy. climate model version: move up expw to
+  !     *                         rhomix into prognostic variable section
+  !     *                         zero heat flux into bottom sediment
+  !     *                         remove initialization (done in driver)
+  !     *                         restore linear variation of fractional
+  !     *                         ice cover: disable write statements.
+  !     * apr 11/16 - m.mackay.   thermal expansion of ice bug corrected
+  !     *                         ice draft,freeboard now included
+  !     *                         sw attenuation through leads included
+  !     * jan  25/16 - m.mackay.  fractional ice cover included but set
+  !     *                         to 0 or 100% for now
+  !     * sep 09/15 - d.verseghy. add calls to class subroutines and
+  !     *                         supplementary code for modelling of
+  !     *                         snow on lake ice; additional diagnostic
+  !     *                         calculations.
+  !     * apr 13/15 - d.verseghy. re-ordering of subroutine call
+  !     *                         cosmetic changes to code and naming.
+  !     * feb 1/2013 - m.mackay.  solves for lake temperature profiles,
+  !     *                         mixed layer depth, and fluxes.
+  !     *                          sfc energy balance computed over
+  !     *                         skin of finite width
+  !=======================================================================
+  implicit none
+  !
+  ! ----* lake model variables *----------------------------------------
+  !
+  integer :: nlakmax
+  integer,dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hlak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: llak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: blak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: sniceh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: roficeh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: expw !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tke !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: delu !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: gred !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tsed !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: sno !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: albsno !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  real,dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
+  real,dimension(ilg,nlakmax) :: qflx !< Variable description\f$[units]\f$
+  real,dimension(ilg,nlakmax) :: fflx !< Variable description\f$[units]\f$
+  !
+  ! ----* integer :: constants *-------------------------------------------
+  !
+  integer :: isnow !< Variable description\f$[units]\f$
+  integer :: islfd !< Variable description\f$[units]\f$
+  integer :: izref !< Variable description\f$[units]\f$
+  integer :: itg !< Variable description\f$[units]\f$
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  integer :: jl !< Variable description\f$[units]\f$
+  integer :: ials !< Variable description\f$[units]\f$
+  integer :: nbs !< Variable description\f$[units]\f$
+  integer :: isnoalb !< Variable description\f$[units]\f$
+  integer :: igl !< Variable description\f$[units]\f$
+  integer :: irstrt !< Variable description\f$[units]\f$
+  integer :: ncount !< Variable description\f$[units]\f$
+  !
+  ! ----* input fields *------------------------------------------------
+  !
+  real,dimension(ilg) :: qswinv !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qswini !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qlwin !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: uwind !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: vwind !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ta !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qa !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rhoair !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: padry !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: pres !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: csz !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: zrefm !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: zrefh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: zdiagm !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: zdiagh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: r !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tr !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: s !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ts !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rhosni !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: asvdat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: asidat !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: refsn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bcsn !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,nbs) :: fsdb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: fsfb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: fssb !< Variable description\f$[units]\f$
+  !
+  ! ----* diagnostic output fields *-------------------------------------
+  !
+  real,dimension(ilg) :: fsgl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: flgl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hfsl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hevl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hmfl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: htcl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: dragl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fsgs !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: flgs !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hfss !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hevs !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: htcs !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: drags !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: pcpl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qfl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: pcpn !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qfn !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rofn !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cdh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cdm !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qsens !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tflux !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qevap !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: evap !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qflux !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: evppot !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: evapb !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: gt !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qsurf !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: drag !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: gsnow !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: st !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: su !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: sv !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: sq !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: sh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qlwavg !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: alvs !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: alir !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ilmo !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hbl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ue !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ftemp !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fvap !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: osw !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C ----* INTERNAL ARRAYS *----------------------------------------------
-C
-      REAL,DIMENSION(ILG) :: Q0,DISS,BFLX,FQU,FSHEAR,FENTRA,TRAN,
-     1                       CQ1A, CQ1B, CQ2A, CQ2B, CQ3A, CQ3B,
-     2                       CQ1BI, CQ2BI, CQ3BI, FICE, CDHL, CDML,
-     3                       HRPCPL,HSPCPL,HCONV,ZPONDL
-      REAL,DIMENSION(ILG) :: TCMIX, VA, QSWIN, G0, F0, USTAR, LKICEH0
-      REAL,DIMENSION(NLAKMAX) :: TLAK0
-C
-      REAL   FLS   (ILG),  HCPSNO(ILG),  ZSNOW (ILG),
-     1       ALBW  (ILG),  ALBI  (ILG)   
-C
-      REAL   ALVSSN(ILG),  ALIRSN(ILG),  ALVSSC(ILG),  ALIRSC(ILG),     
-     1       ALVSG (ILG),  ALIRG (ILG),  TRSNOWC(ILG),
-     2       ALVSL (ILG),  ALIRL (ILG)
-C                                                                       
-      REAL   GCONSTS(ILG), GCOEFFS(ILG), CPHCHS(ILG),
-     1       ZRSLDM(ILG),  ZRSLDH(ILG),  ZRSLFM(ILG),  ZRSLFH(ILG),
-     2       ZDSLM (ILG),  ZDSLH (ILG),  ZOSCLM(ILG),  ZOSCLH(ILG),
-     3       ZOMLNS(ILG),  ZOELNS(ILG),  ZOM   (ILG),  ZOH   (ILG),
-     4       TVIRTA(ILG),  TPOTA (ILG),  CRIBS (ILG),  CEVAP (ILG), 
-     5       TSTART(ILG),  FCOR  (ILG),  PCP   (ILG),  FTOT  (ILG),
-     6       TSURF (ILG),  QSURFL(ILG),  TSNBOT(ILG),  FSCALL(ILG),
-     7       RPCN  (ILG),  TRPCN (ILG),  SPCN  (ILG),  TSPCN (ILG)
-C
-      REAL   QMELT (ILG),  RHOMAX(ILG),
-     1       RALB  (ILG),  WLOST (ILG),  SN    (ILG),  SL    (ILG),
-     2       RN    (ILG),  RL    (ILG),
-     2       TRUNOF(ILG),  RUNOFF(ILG),  TOVRFL(ILG),  OVRFLW(ILG)
-C
-      REAL   HTC   (ILG,IGL),  THLIQ (ILG,IGL),  THLMIN (ILG,IGL),
-     1       DELZW (ILG,IGL)
-C
-      INTEGER             IWATER(ILG),   ISAND (ILG,IGL)
-C                                                                                 
-C     * TSOLVE OUTPUT ARRAYS.                                                  
-C                                                                       
-      REAL QSWNS (ILG),    QLWOS (ILG),    QTRANSL(ILG),   QSENSS(ILG), 
-     1     QEVAPS(ILG),    EVAPS (ILG),    TZEROS(ILG),    QZEROS(ILG), 
-     2     GZEROSL(ILG),   QMELTS(ILG),    CDHS  (ILG),    CDMS  (ILG),
-     3     RIBS  (ILG),    CFLUXS(ILG),    FTEMPS(ILG), 
-     4     FVAPS (ILG),    ILMOS (ILG),    UES   (ILG),    HS    (ILG)  
-C                                                                       
-      INTEGER          ITERCT(ILG,6,50),   IEVAP (ILG)                  
-C                                                                       
-C     * RADIATION BAND-DEPENDENT ARRAYS.                                          
-C                                                                       
-      REAL TRSNOWG(ILG,NBS), ALSNO(ILG,NBS), 
-     1     TRTOP  (ILG,NBS)                                             
-C                                                                       
-C     * INTERNAL WORK ARRAYS FOR TSOLVE.                                           
-C                                                                       
-      REAL TSTEP (ILG),    TVIRTS(ILG),    EVBETA(ILG),    Q0SAT (ILG), 
-     1     RESID (ILG),    DCFLXM(ILG),    CFLUXM(ILG),    WZERO (ILG),
-     2     A     (ILG),    B     (ILG),                                 
-     3     LZZ0  (ILG),    LZZ0T (ILG),    FM    (ILG),    FH    (ILG) 
-C                                                                       
-      INTEGER              ITER  (ILG),    NITER (ILG),    JEVAP (ILG), 
-     1                     KF    (ILG)                                  
-C                                                                       
-C ----* COMMON BLOCK PARAMETERS *--------------------------------------
-C
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN,TCW,TCICE,
-     1     TCSAND,TCCLAY,TCOM,TCDRYS,RHOSOL,RHOOM,HCPW,HCPICE,HCPSOL,
-     2     HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     3     TCGLAC,CLHMLT,CLHVAP,DELTA,CGRAV,CKARM,CPD,AS,ASX,CI,BS,
-     4     BETA,FACTN,HMIN,ANGMAX                          
-      REAL TKECN,TKECF,TKECE,TKECS,TKECL,HDPTHMIN,
-     1     TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,DHMAX,DUMAX
-C
-C ----* CLASS COMMON BLOCKS *------------------------------------------
-C
-      COMMON /CLASS1/ DELT,TFREZ                                       
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-      COMMON /CLASS3/ TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,
-     1                RHOSOL,RHOOM
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-      COMMON /PHYCON/ DELTA,CGRAV,CKARM,CPD
-      COMMON /CLASSD2/ AS,ASX,CI,BS,BETA,FACTN,HMIN,ANGMAX              
+  !
+  ! ----* internal arrays *----------------------------------------------
+  !
+  real,dimension(ilg) :: q0
+  real,dimension(ilg) :: diss
+  real,dimension(ilg) :: bflx
+  real,dimension(ilg) :: fqu
+  real,dimension(ilg) :: fshear
+  real,dimension(ilg) :: fentra
+  real,dimension(ilg) :: tran
+  real,dimension(ilg) :: cq1a
+  real,dimension(ilg) :: cq1b
+  real,dimension(ilg) :: cq2a
+  real,dimension(ilg) :: cq2b
+  real,dimension(ilg) :: cq3a
+  real,dimension(ilg) :: cq3b
+  real,dimension(ilg) :: cq1bi
+  real,dimension(ilg) :: cq2bi
+  real,dimension(ilg) :: cq3bi
+  real,dimension(ilg) :: fice
+  real,dimension(ilg) :: cdhl
+  real,dimension(ilg) :: cdml
+  real,dimension(ilg) :: hrpcpl
+  real,dimension(ilg) :: hspcpl
+  real,dimension(ilg) :: hconv
+  real,dimension(ilg) :: zpondl
+  real,dimension(ilg) :: tcmix
+  real,dimension(ilg) :: va
+  real,dimension(ilg) :: qswin
+  real,dimension(ilg) :: g0
+  real,dimension(ilg) :: f0
+  real,dimension(ilg) :: ustar
+  real,dimension(ilg) :: lkiceh0
+  real,dimension(nlakmax) :: tlak0
+  !
+  real   :: fls   (ilg)
+  real   :: hcpsno(ilg)
+  real   :: zsnow (ilg)
+  real   :: albw (ilg),  albi  (ilg)
+  !
+  real   :: alvssn(ilg)
+  real   :: alirsn(ilg)
+  real   :: alvssc(ilg)
+  real   :: alirsc(ilg)
+  real   :: alvsg (ilg),  alirg (ilg),  trsnowc(ilg), &
+                alvsl (ilg),  alirl (ilg)
+  !
+  real   :: gconsts(ilg)
+  real   :: gcoeffs(ilg)
+  real   :: cphchs(ilg)
+  real   :: zrsldm (ilg),  zrsldh(ilg),  zrslfm(ilg),  zrslfh(ilg), &
+                zdslm (ilg),  zdslh (ilg),  zosclm(ilg),  zosclh(ilg), &
+                zomlns(ilg),  zoelns(ilg),  zom   (ilg),  zoh   (ilg), &
+                tvirta(ilg),  tpota (ilg),  cribs (ilg),  cevap (ilg), &
+                tstart(ilg),  fcor  (ilg),  pcp   (ilg),  ftot  (ilg), &
+                tsurf (ilg),  qsurfl(ilg),  tsnbot(ilg),  fscall(ilg), &
+                rpcn  (ilg),  trpcn (ilg),  spcn  (ilg),  tspcn (ilg)
+  !
+  real   :: qmelt (ilg)
+  real   :: rhomax(ilg)
+  real   :: ralb (ilg),  wlost (ilg),  sn    (ilg),  sl    (ilg), &
+                rn    (ilg),  rl    (ilg), &
+                trunof(ilg),  runoff(ilg),  tovrfl(ilg),  ovrflw(ilg)
+  !
+  real   :: htc   (ilg,igl)
+  real   :: thliq (ilg,igl)
+  real   :: thlmin (ilg,igl)
+  real   :: delzw (ilg,igl)
+  !
+  integer             :: iwater(ilg)
+  integer             :: isand (ilg,igl)
+  !
+  !     * tsolve output arrays.
+  !
+  real :: qswns (ilg)
+  real :: qlwos (ilg)
+  real :: qtransl(ilg)
+  real :: qsenss(ilg)
+  real :: qevaps (ilg),    evaps (ilg),    tzeros(ilg),    qzeros(ilg), &
+              gzerosl(ilg),   qmelts(ilg),    cdhs  (ilg),    cdms  (ilg), &
+              ribs  (ilg),    cfluxs(ilg),    ftemps(ilg), &
+              fvaps (ilg),    ilmos (ilg),    ues   (ilg),    hs    (ilg)
+  !
+  integer          :: iterct(ilg,6,50)
+  integer          :: ievap (ilg)
+  !
+  !     * radiation band-dependent arrays.
+  !
+  real :: trsnowg(ilg,nbs)
+  real :: alsno(ilg,nbs)
+  real :: trtop (ilg,nbs)
+  !
+  !     * internal work arrays for tsolve.
+  !
+  real :: tstep (ilg)
+  real :: tvirts(ilg)
+  real :: evbeta(ilg)
+  real :: q0sat (ilg)
+  real :: resid (ilg),    dcflxm(ilg),    cfluxm(ilg),    wzero (ilg), &
+              a     (ilg),    b     (ilg), &
+              lzz0  (ilg),    lzz0t (ilg),    fm    (ilg),    fh    (ilg)
+  !
+  integer              :: iter  (ilg)
+  integer              :: niter (ilg)
+  integer              :: jevap (ilg)
+  integer              :: kf (ilg)
+  !
+  ! ----* common block parameters *--------------------------------------
+  !
+  real :: delt
+  real :: tfrez
+  real :: rgas
+  real :: rgasv
+  real :: grav
+  real :: sbc
+  real :: vkc
+  real :: ct
+  real :: vmin
+  real :: tcw
+  real :: tcice
+  real :: tcsand
+  real :: tcclay
+  real :: tcom
+  real :: tcdrys
+  real :: rhosol
+  real :: rhoom
+  real :: hcpw
+  real :: hcpice
+  real :: hcpsol
+  real :: hcpom
+  real :: hcpsnd
+  real :: hcpcly
+  real :: sphw
+  real :: sphice
+  real :: sphveg
+  real :: sphair
+  real :: rhow
+  real :: rhoice
+  real :: tcglac
+  real :: clhmlt
+  real :: clhvap
+  real :: delta
+  real :: cgrav
+  real :: ckarm
+  real :: cpd
+  real :: as
+  real :: asx
+  real :: ci
+  real :: bs
+  real :: beta
+  real :: factn
+  real :: hmin
+  real :: angmax
+  real :: tkecn
+  real :: tkecf
+  real :: tkece
+  real :: tkecs
+  real :: tkecl
+  real :: hdpthmin
+  real :: tkemin
+  real :: delmax
+  real :: delmin
+  real :: emsw
+  real :: delzlk
+  real :: delskin
+  real :: dhmax
+  real :: dumax
+  !
+  ! ----* class common blocks *------------------------------------------
+  !
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
+                 rhosol,rhoom
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  common /phycon/ delta,cgrav,ckarm,cpd
+  common /classd2/ as,asx,ci,bs,beta,factn,hmin,angmax
 
-      COMMON /LAKECON/ TKECN,TKECF,TKECE,TKECS,HDPTHMIN,        
-     2                 TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,
-     3                 DHMAX,TKECL,DUMAX
-C
-C ----* LOCAL VARIABLES *---------------------------------------------
-C
-      INTEGER I,J,K,JBOT,JTOP,NLEV,JMIX,JMIXP1
-      REAL Z,DAY,DECL,HOUR,TKE_OLD,ZBOT,TBOT,WEDB,
-     1     Z2,TMIX,ZMIX,HTOP,HBOT,ZTOP,TTOP,
-     2     RHO1,RHO2,TC1,TC2,TBAR,ATTEN1,ATTEN2,ATTEN3,DELTHRM,HCAP,
-     3     EAVAIL,EHEAT,ECOOL,EFLUX,ZICE,NEWICE,TC,SNOLIM,ICELIM,
-     4     FACTM,FACTH,RATIOM,RATIOH
-      REAL TSEDT,TSEDB,TCSED,HCPSED,DSED,FFLXSED,ICEMASS
-      REAL ICECAP,PORE,MASSL,SNO0,ALPHA,ETA,ZSNOW0,ICE0,BBLFAC
-      REAL MASS,TC0,RHO0,RHOIW,ICETOP,ICEBOT,ICETOP0,ICEBOT0,ROFICE,
-     1     HFREZ,HWARM,HFLX,HFLXI,HFLXS,HCPRAT,QMLTS,QSED,XXX
-      INTEGER, PARAMETER :: DP=SELECTED_REAL_KIND(15,307)
-Ctst  REAL(dp) :: TBAR,RHO1,RHO2,TC1,TC2
-C
-C SEDIMENT PROPERTIES  ------------------------------------------------
-C     DSED=5.0       !THICKNESS OF SEDIMENT LAYER (m)  (STD)
-C     TSEDB=TFREZ+6.0 !CONSTANT TEMP AT BOTTOM OF SEDIMENT (K)  (STD)
-C     HCPSED=2.13E6  !VOLUMETRIC HEAT CAPACITY OF SEDIMENT      (STD)
-C     TCSED=2.5      !THERMAL CONDUCTIVITY OF SEDIMENT (0 FOR ADIABATIC LOWER BC)
-C----------------------------------------------------------------------
-      DSED=5.0       !THICKNESS OF SEDIMENT LAYER (m)  test
-      TSEDB=TFREZ+4.0 !CONSTANT TEMP AT BOTTOM OF SEDIMENT (K)  (STD)
-      HCPSED=2.13E6  !VOLUMETRIC HEAT CAPACITY OF SEDIMENT 
-      TCSED=0.0      !THERMAL CONDUCTIVITY OF SEDIMENT (0 FOR ADIABATIC LOWER BC)
-      QSED=0.0       !SEDIMENT HEAT FLUX MULTIPLIER
-C ---------------------------------------------------------------------
-      ISNOW=1
-      SNOLIM=0.10
-C      SNOLIM=0.15   !test mdm
-      RHOIW=RHOICE/RHOW
-C
-C======================================================================
-C    * CLASS SMALL LAKE MODULE
-C-----------------------------------------------------------------------
-C     * ICE COVER AND SNOW PARAMETERS AT BEGINNING OF TIMESTEP
-C---------------------------------------
-      DO 120 I=IL1,IL2
-          ZPONDL(I)=0.0
-          LKICEH0(I)=LKICEH(I)
-          ICELIM=LLAK(I)*1.0E-5        
-          FICE(I)=MIN(ICELIM,LKICEH(I))/ICELIM    !Cmdm
-          FTOT(I)=1.0
-          IF(SNO(I).GT.0.0)    THEN
-              ZSNOW(I)=SNO(I)/RHOSNO(I)
-              IF(ZSNOW(I).GE.(SNOLIM-0.00001)) THEN
-                  FLS(I)=1.0
-              ELSE
-                  FLS(I)=ZSNOW(I)/SNOLIM
-                  ZSNOW(I)=SNOLIM
-                  WSNOW(I)=WSNOW(I)/FLS(I)
-              ENDIF
-          ELSE
-              ZSNOW(I)=0.0
-              FLS(I)=0.0
-          ENDIF
-          IF(S(I).GT.0.0)                                THEN
-              IF(LKICEH(I).GE.DELSKIN)          THEN
-                  IF(FLS(I).GT.0.0)         THEN
-                      SN(I)=S(I)*FICE(I)/FLS(I)
-                  ELSE
-                      SN(I)=S(I)
-                  ENDIF
-                  SL(I)=(1.0-FICE(I))*S(I)
-              ELSE
-                  SN(I)=0.0
-                  SL(I)=S(I)
-              ENDIF
-          ELSE
-              SN(I)=0.0
-              SL(I)=0.0
-          ENDIF
-          IF(R(I).GT.0.0)                                THEN
-              IF(FLS(I).GT.0.0)         THEN
-                  RN(I)=R(I)
-                  RL(I)=(1.0-FLS(I))*R(I)
-              ELSE
-                  RN(I)=0.0
-                  RL(I)=R(I)
-              ENDIF
-          ELSE
-              RN(I)=0.0
-              RL(I)=0.0
-          ENDIF
-          IF(FLS(I).GT.0) THEN
-              FSCALL(I)=FLS(I)
-              TSTART(I)=TSNOW(I)
-          ELSE
-              FSCALL(I)=FICE(I)
-              TSTART(I)=TFREZ
-          ENDIF
-C  test without snow
-C          SN(I)=0.
-C
-          PCPN(I) =FLS(I)*RHOW*RN(I)+FSCALL(I)*RHOSNI(I)*SN(I)
-          PCPL(I) =RHOW*RL(I)+RHOSNI(I)*SL(I)
-          HTCS(I)=0.0
-          HMFN(I)=0.0
-          QFN(I)=0.0
-          ROFN(I)=0.0
-          GZEROSL(I)=0.0
-          QMELTS(I)=0.0
-          HRPCPL(I)=(TR(I)+TFREZ-T0(I))*RL(I)*HCPW
-          HSPCPL(I)=(TS(I)+TFREZ-T0(I))*SL(I)*SPHICE*RHOSNI(I)
-          HCONV(I)=CLHMLT*SL(I)*RHOSNI(I)
-          HTCL(I)=HRPCPL(I)+HSPCPL(I)-HCONV(I)
-C  test without adding precip energy content
-C          HTCL(I)=0.0
-C
-C         * INITIALIZE OTHER SNOW-RELATED VARIABLES.
-C
-          SPCN  (I)=0.
-          TSPCN (I)=0.
-          RPCN  (I)=0.
-          TRPCN (I)=0.
-          CDMS  (I)=0.
-          CDHS  (I)=0.
-          DRAGS (I)=0.
-          TZEROS(I)=0.
-          QZEROS(I)=0.
-          ALVSSN(I)=0.
-          ALIRSN(I)=0.
-          QLWOS (I)=0.
-          QSENSS(I)=0.
-          QEVAPS(I)=0.
-          EVAPS (I)=0.
-          HCPSNO(I)=0.
-          TCSNOW(I)=0.
-          GSNOW (I)=0.
-120   CONTINUE
-C-----------------------------------------------------------------------
-C     * WIND SPEED AND PRECIP
-C
-      DO 140 I=IL1,IL2
-          VA(I)=MAX(VMIN,SQRT(UWIND(I)*UWIND(I)+VWIND(I)*VWIND(I)))
-          FCOR(I)=2.0*7.29E-5*SIN(RADJ(I))
-          PCP(I)=R(I)+S(I)
-140   CONTINUE
-C
-C     * DEFINE ICE AND WATER ALBEDOS, USED IN TSOLVL.
-C     * STARTING "GROUND ALBEDOS" FOR ROUTINE SNOALBA.
-C
-      DO 145 I=IL1,IL2
-        ALBW(I)=0.045/MAX(CSZ(I),0.1)          !std value for water
-C
-        ALBI(I)=0.08+0.44*(LKICEH(I))**0.28    !thin ice albedo (Vavrus et al 1996)
-        ALBI(I)=MIN(ALBI(I),0.44)
-C
-        IF(LKICEH(I).GT.0.0)          THEN
-          ALVSG(I)=ALBI(I)
-          ALIRG(I)=ALBI(I)
-        ELSE
-          ALVSG(I)=0.0
-          ALIRG(I)=0.0
-        ENDIF
-145   CONTINUE
-C-----------------------------------------------------------------------
-C     * SNOW PACK ENERGY AND WATER BALANCE
-C
-      CALL SNOALBA(ALVSSN,ALIRSN,ALVSSC,ALIRSC,ALBSNO,            
-     1             TRSNOWC,ALSNO,TRSNOWG,FSDB,FSFB,RHOSNO,   
-     2             REFSN,BCSN,SNO,CSZ,ZSNOW,FLS,ASVDAT,ASIDAT,  
-     3             ALVSG,ALIRG,                                  
-     4             ILG,IGL,IL1,IL2,JL,IALS,NBS,ISNOALB)            
-      CALL TLSPREP(GCOEFFS,GCONSTS,CPHCHS,TCSNOW,HCPSNO,IWATER,
-     1             ZRSLDM,ZRSLDH,ZRSLFM,ZRSLFH,ZDSLM,ZDSLH,
-     2             ZOSCLM,ZOSCLH,ZOMLNS,ZOELNS,ZOM,ZOH,
-     3             TVIRTA,TPOTA,CRIBS,DRAGS,CEVAP,IEVAP,ISAND,
-     4             FLS,ZSNOW,TSNOW,RHOSNO,WSNOW,ZREFM,ZREFH,
-     5             ZDIAGM,ZDIAGH,TA,QA,VA,IZREF,ILG,IL1,IL2,IGL,JL)
-      CALL TSOLVE(ISNOW,FLS,                                       
-     1            QSWNS,QLWOS,QTRANSL,QSENSS,QEVAPS,EVAPS,          
-     2            TZEROS,QZEROS,GSNOW,QMELTS,CDHS,CDMS,RIBS,CFLUXS, 
-     3            FTEMPS,FVAPS,ILMOS,UES,HS,                           
-     4            QLWIN,TPOTA,QA,VA,PADRY,RHOAIR,                 
-     5            ALVSSN,ALIRSN,CRIBS,CPHCHS,CEVAP,TVIRTA,          
-     6            ZOSCLH,ZOSCLM,ZRSLFH,ZRSLFM,ZOH,ZOM,FCOR,       
-     7            GCONSTS,GCOEFFS,TSTART,PCP,TRSNOWG,FSSB,ALSNO,   
-     +            THLIQ,THLMIN,DELZW,RHOSNO,ZSNOW,ZPONDL,
-     8            IWATER,IEVAP,ITERCT,ISAND,                      
-     9            ISLFD,ITG,ILG,IGL,IL1,IL2,JL,NBS,ISNOALB,        
-     A            TSTEP,TVIRTS,EVBETA,Q0SAT,RESID,                
-     B            DCFLXM,CFLUXM,WZERO,TRTOP,A,B,                  
-     C            LZZ0,LZZ0T,FM,FH,ITER,NITER,JEVAP,KF)           
-C
-      CALL TLSPOST(GSNOW,TSNOW,WSNOW,RHOSNO,QMELTS,GZEROSL,
-     1            TSNBOT,HTCS,HMFN,QFN,EVAPS,RPCN,TRPCN,SPCN,TSPCN,
-     2            GCONSTS,GCOEFFS,T0,ZSNOW,TCSNOW,HCPSNO,QTRANSL,
-     3            RN,TR,SN,TS,TZEROS,RHOSNI,
-     4            FLS,DELSKIN,ILG,IL1,IL2,JL   )
-C                                                                       
-      CALL SNOVAP(RHOSNO,ZSNOW,HCPSNO,TSNOW,EVAPS,QFN,QFL,HTCS,
-     1            WLOST,TRUNOF,RUNOFF,TOVRFL,OVRFLW,
-     2            FLS,RPCN,SPCN,RHOSNI,WSNOW,ILG,IL1,IL2,JL)
-      CALL TMELT (ZSNOW,TSNOW,QMELTS,RPCN,TRPCN,GZEROSL,RALB,
-     1            HMFN,HTCS,HTC,FLS,HCPSNO,RHOSNO,WSNOW,
-     2            ISAND,IGL,ILG,IL1,IL2,JL)
-      CALL SNINFL(RPCN,TRPCN,ZSNOW,TSNOW,RHOSNO,HCPSNO,WSNOW,
-     1            HTCS,HMFN,PCPL,ROFN,FLS,ILG,IL1,IL2,JL)   
-      CALL SNOALBW(ALBSNO,RHOSNO,ZSNOW,HCPSNO,TSNOW,              
-     1             FLS,SPCN,RALB,WSNOW,RHOMAX,ISAND,                 
-     2             ILG,IGL,IL1,IL2,JL)                             
-      CALL SNOADD(ALBSNO,TSNOW,RHOSNO,ZSNOW,HCPSNO,HTCS,
-     1            FSCALL,SPCN,TSPCN,RHOSNI,WSNOW,ILG,IL1,IL2,JL)
-      DO I=IL1,IL2
-          IF(ZSNOW(I).GT.0.0)                           THEN
-              TSNOW(I)=TSNOW(I)+TFREZ
-              SNO(I)=ZSNOW(I)*RHOSNO(I)*FSCALL(I)
-              WSNOW(I)=WSNOW(I)*FLS(I)
-          ELSE
-              TSNOW(I)=0.0
-              RHOSNO(I)=0.0
-              SNO(I)=0.0
-              WSNOW(I)=0.0
-          ENDIF
-C-----------------------------------------------------------
-C Melt last bit of snow if below threshold or no ice exists
-C
-          IF(SNO(I).GT.0.0 .AND. (SNO(I).LT.1.0E-6 .OR. LKICEH(I)
-     1        .LE.0.01))                                 THEN
-              ROFN(I)=ROFN(I)+(SNO(I)+WSNOW(I))/DELT
-              PCPL(I)=PCPL(I)+(SNO(I)+WSNOW(I))/DELT
-              SL(I)=SL(I)+SNO(I)/(RHOSNO(I)*DELT)
-              RL(I)=RL(I)+WSNOW(I)/(RHOW*DELT)
-              HTCS(I)=HTCS(I)-TSNOW(I)*(SPHICE*SNO(I)+SPHW*WSNOW(I))/
-     1                DELT
-              TSNOW(I)=0.0
-              RHOSNO(I)=0.0
-              SNO(I)=0.0
-              WSNOW(I)=0.0
-          ENDIF
-C---------------------------------------------------------------
-C Heat capacity calculation for use if necessary by: (1) heat 
-C added from snowmelt/rain runoff; and (2) snow ice production
-C Any heat added goes into layer 1, not the skin layer.
-C
-          ICEBOT=RHOIW*LKICEH0(I)   !bottom of floating ice
-          ZTOP=DELSKIN             !top of first layer
-          ZBOT=DELSKIN + DELZLK    !bottom of first layer
-          IF (ICEBOT .GE. ZBOT) THEN 
-            HCAP=HCPICE
-          ELSE IF (ICEBOT .LE. ZTOP) THEN
-            HCAP=HCPW
-          ELSE 
-            Z=ICEBOT-ZTOP
-            HCAP=(Z*HCPICE + (DELZLK-Z)*HCPW)/DELZLK
-          ENDIF
-C-----------------------------------------------------------
-C Add heat of snow melt/rain reaching bottom of snowcover to ice
-C Heat added to first layer below skin
-C ROFN cools then runs off - ie does not add to LKICEH
-C
-C-----------------------------------------------------------
-C RUNOFF ICE PRODUCTION/HEATING TURNED OFF: JUNE 2016, M.MACKAY
-C
-         IF (ROFN(I).GT.0.0 .AND. LKICEH0(I).GT.0.0) THEN
-            ROFICE=0.0             !runoff ice production turned off
-Cmdm         ROFICE=DELT*ROFN(I)/RHOICE    !ice production this timestep
-C            ROFICEH(I)=ROFICEH(I)+ROFICE  !cumulative diagnostic
-C Cool ROFN to TFREZ, then add heat to ice layer below skin
-            HWARM=HCPW*(TRPCN(I)-0.0)*DELT*ROFN(I)/RHOW
-            HFREZ=RHOICE*CLHMLT*ROFICE
-            TLAK(I,1)=TLAK(I,1) + (HFREZ+HWARM)/(HCAP*DELZLK)
-Cmdm         LKICEH(I)=LKICEH(I)+ROFICE
-         ENDIF
-C======================================================================
-C SNOW ICE
-C---------
-C Produce snow-ice if weight of snow cover sufficient
-C Pore volume in snow fills with water then freezes
-C
-          IF(SNO(I).GT.0.0)    THEN
-              ROFN(I)=ROFN(I)+SNO(I)/DELT
-              HTCS(I)=HTCS(I)-HCPSNO(I)*TSNOW(I)*SNO(I)/(RHOSNO(I)*DELT)
-          ENDIF
-          BBLFAC=1.0                         !non-bubble fraction in snow ice
-          ICECAP =LKICEH0(I)*(RHOW-RHOICE)   !snow holding capacity of ice
-          ZBOT = MIN(10.0, (NLAK(I)-1.)*DELZLK)   !limit snow ice production to 10m or depth of lake (less 0.5m)
-          IF (SNO(I).GT.ICECAP .AND. LKICEH0(I).GT.0.0
-     1       .AND. LKICEH0(I).LE.ZBOT ) THEN
-             ICE0=LKICEH0(I)            !initial ice thickness
-             SNO0=SNO(I)                     !initial snow mass
-             ZSNOW0=SNO(I)/RHOSNO(I)         !initial mean snow depth 
-             PORE=(RHOICE-RHOSNO(I))/RHOICE  !pore volume in snow
-             ALPHA=(RHOW*PORE*BBLFAC + RHOICE*(1.0-PORE))/RHOICE
-             ETA=(RHOW-RHOICE)/RHOSNO(I)
-C Final snow cover mass equals new ice holding capacity
-             SNO(I)=RHOSNO(I)*ETA*(ICE0+ALPHA*ZSNOW0)/
-     1               (1.0+ALPHA*ETA)
-             LKICEH(I)=SNO(I)/(RHOSNO(I)*ETA)
-C Mass of liquid water that freezes in slush layer
-             MASSL=RHOW*PORE*BBLFAC*(SNO0-SNO(I))/RHOSNO(I)
-C Cumulative snow-ice diagnostic
-             SNICEH(I)=SNICEH(I)+LKICEH(I)-ICE0
-C Add heat of fusion to snow pack
-C First warm snow to TFREZ, then freeze lake water
-C Lake water is assumed to be at TFREZ already (ie comes from layer that
-C contains ICEBOT, which is at TFREZ)
-             HWARM=HCPSNO(I)*(TFREZ-TSNOW(I))*(SNO0-SNO(I))/
-     1                    RHOSNO(I)
-             HFREZ=CLHMLT*MASSL
-             HFLX=HFREZ-HWARM
-C Latent heat goes goes into snowpack unless snow too thin
-             IF (SNO(I) .GE. 5.0E-3) THEN
-C             IF (SNO(I) .GE. 15.0) THEN
-C Partition latent heat between ice and snow based on heat capacities
-Cmdm test    HCPRAT=HCPSNO(I)/HCPICE
-Cmdm test    HFLXS=HFLX*(HCPRAT/(1.0+HCPRAT))
-Cmdm test    HFLXS=HFLX/2.0
-               HFLXS=HFLX         !all latent heat goes into snow cover
+  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
+                  tkemin,delmax,delmin,emsw,delzlk,delskin, &
+                  dhmax,tkecl,dumax
+  !
+  ! ----* local variables *---------------------------------------------
+  !
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: jbot
+  integer :: jtop
+  integer :: nlev
+  integer :: jmix
+  integer :: jmixp1
+  real :: z
+  real :: day
+  real :: decl
+  real :: hour
+  real :: tke_old
+  real :: zbot
+  real :: tbot
+  real :: wedb
+  real :: z2
+  real :: tmix
+  real :: zmix
+  real :: htop
+  real :: hbot
+  real :: ztop
+  real :: ttop
+  real :: rho1
+  real :: rho2
+  real :: tc1
+  real :: tc2
+  real :: tbar
+  real :: atten1
+  real :: atten2
+  real :: atten3
+  real :: delthrm
+  real :: hcap
+  real :: eavail
+  real :: eheat
+  real :: ecool
+  real :: eflux
+  real :: zice
+  real :: newice
+  real :: tc
+  real :: snolim
+  real :: icelim
+  real :: factm
+  real :: facth
+  real :: ratiom
+  real :: ratioh
+  real :: tsedt
+  real :: tsedb
+  real :: tcsed
+  real :: hcpsed
+  real :: dsed
+  real :: fflxsed
+  real :: icemass
+  real :: icecap
+  real :: pore
+  real :: massl
+  real :: sno0
+  real :: alpha
+  real :: eta
+  real :: zsnow0
+  real :: ice0
+  real :: bblfac
+  real :: mass
+  real :: tc0
+  real :: rho0
+  real :: rhoiw
+  real :: icetop
+  real :: icebot
+  real :: icetop0
+  real :: icebot0
+  real :: rofice
+  real :: hfrez
+  real :: hwarm
+  real :: hflx
+  real :: hflxi
+  real :: hflxs
+  real :: hcprat
+  real :: qmlts
+  real :: qsed
+  real :: xxx
+  integer, parameter :: dp = selected_real_kind(15,307)
+  ! tst  real(dp) :: tbar,rho1,rho2,tc1,tc2
+  !
+  ! sediment properties  ------------------------------------------------
+  !     dsed=5.0       ! thickness of sediment layer (m)  (std)
+  !     tsedb=tfrez+6.0 ! constant temp at bottom of sediment (k)  (std)
+  !     hcpsed=2.13e6  ! volumetric heat capacity of sediment      (std)
+  !     tcsed=2.5      ! thermal conductivity of sediment (0 for adiabatic lower bc)
+  !----------------------------------------------------------------------
+  dsed = 5.0       ! thickness of sediment layer (m)  test
+  tsedb = tfrez + 4.0 ! constant temp at bottom of sediment (k)  (std)
+  hcpsed = 2.13e6  ! volumetric heat capacity of sediment
+  tcsed = 0.0      ! thermal conductivity of sediment (0 for adiabatic lower bc)
+  qsed = 0.0       ! sediment heat flux multiplier
+  ! ---------------------------------------------------------------------
+  isnow = 1
+  snolim = 0.10
+  !      snolim=0.15   ! test mdm
+  rhoiw = rhoice/rhow
+  !
+  !======================================================================
+  !    * class small lake module
+  !-----------------------------------------------------------------------
+  !     * ice cover and snow parameters at beginning of timestep
+  !---------------------------------------
+  do i = il1,il2
+    zpondl(i) = 0.0
+    lkiceh0(i) = lkiceh(i)
+    icelim = llak(i) * 1.0e-5
+    fice(i) = min(icelim,lkiceh(i))/icelim    ! cmdm
+    ftot(i) = 1.0
+    if (sno(i) > 0.0) then
+      zsnow(i) = sno(i)/rhosno(i)
+      if (zsnow(i) >= (snolim - 0.00001)) then
+        fls(i) = 1.0
+      else
+        fls(i) = zsnow(i)/snolim
+        zsnow(i) = snolim
+        wsnow(i) = wsnow(i)/fls(i)
+      end if
+    else
+      zsnow(i) = 0.0
+      fls(i) = 0.0
+    end if
+    if (s(i) > 0.0) then
+      if (lkiceh(i) >= delskin) then
+        if (fls(i) > 0.0) then
+          sn(i) = s(i) * fice(i)/fls(i)
+        else
+          sn(i) = s(i)
+        end if
+        sl(i) = (1.0 - fice(i)) * s(i)
+      else
+        sn(i) = 0.0
+        sl(i) = s(i)
+      end if
+    else
+      sn(i) = 0.0
+      sl(i) = 0.0
+    end if
+    if (r(i) > 0.0) then
+      if (fls(i) > 0.0) then
+        rn(i) = r(i)
+        rl(i) = (1.0 - fls(i)) * r(i)
+      else
+        rn(i) = 0.0
+        rl(i) = r(i)
+      end if
+    else
+      rn(i) = 0.0
+      rl(i) = 0.0
+    end if
+    if (fls(i) > 0) then
+      fscall(i) = fls(i)
+      tstart(i) = tsnow(i)
+    else
+      fscall(i) = fice(i)
+      tstart(i) = tfrez
+    end if
+    !  test without snow
+    !          sn(i)=0.
+    !
+    pcpn(i) = fls(i) * rhow * rn(i) + fscall(i) * rhosni(i) * sn(i)
+    pcpl(i) = rhow * rl(i) + rhosni(i) * sl(i)
+    htcs(i) = 0.0
+    hmfn(i) = 0.0
+    qfn(i) = 0.0
+    rofn(i) = 0.0
+    gzerosl(i) = 0.0
+    qmelts(i) = 0.0
+    hrpcpl(i) = (tr(i) + tfrez - t0(i)) * rl(i) * hcpw
+    hspcpl(i) = (ts(i) + tfrez - t0(i)) * sl(i) * sphice * rhosni(i)
+    hconv(i) = clhmlt * sl(i) * rhosni(i)
+    htcl(i) = hrpcpl(i) + hspcpl(i) - hconv(i)
+    !  test without adding precip energy content
+    !          htcl(i)=0.0
+    !
+    !         * initialize other snow-related variables.
+    !
+    spcn  (i) = 0.
+    tspcn (i) = 0.
+    rpcn  (i) = 0.
+    trpcn (i) = 0.
+    cdms  (i) = 0.
+    cdhs  (i) = 0.
+    drags (i) = 0.
+    tzeros(i) = 0.
+    qzeros(i) = 0.
+    alvssn(i) = 0.
+    alirsn(i) = 0.
+    qlwos (i) = 0.
+    qsenss(i) = 0.
+    qevaps(i) = 0.
+    evaps (i) = 0.
+    hcpsno(i) = 0.
+    tcsnow(i) = 0.
+    gsnow (i) = 0.
+  end do ! loop 120
+  !-----------------------------------------------------------------------
+  !     * wind speed and precip
+  !
+  do i = il1,il2
+    va(i) = max(vmin,sqrt(uwind(i) * uwind(i) + vwind(i) * vwind(i)))
+    fcor(i) = 2.0 * 7.29e-5 * sin(radj(i))
+    pcp(i) = r(i) + s(i)
+  end do ! loop 140
+  !
+  !     * define ice and water albedos, used in tsolvl.
+  !     * starting "GROUND ALBEDOS" for routine snoalba.
+  !
+  do i = il1,il2
+    albw(i) = 0.045/max(csz(i),0.1)          ! std value for water
+    !
+    albi(i) = 0.08 + 0.44 * (lkiceh(i)) ** 0.28    ! thin ice albedo (vavrus et al 1996)
+    albi(i) = min(albi(i),0.44)
+    !
+    if (lkiceh(i) > 0.0) then
+      alvsg(i) = albi(i)
+      alirg(i) = albi(i)
+    else
+      alvsg(i) = 0.0
+      alirg(i) = 0.0
+    end if
+  end do ! loop 145
+  !-----------------------------------------------------------------------
+  !     * snow pack energy and water balance
+  !
+  call snoalba(alvssn,alirsn,alvssc,alirsc,albsno, &
+                   trsnowc,alsno,trsnowg,fsdb,fsfb,rhosno, &
+                   refsn,bcsn,sno,csz,zsnow,fls,asvdat,asidat, &
+                   alvsg,alirg, &
+                   ilg,igl,il1,il2,jl,ials,nbs,isnoalb)
+  call tlsprep(gcoeffs,gconsts,cphchs,tcsnow,hcpsno,iwater, &
+                   zrsldm,zrsldh,zrslfm,zrslfh,zdslm,zdslh, &
+                   zosclm,zosclh,zomlns,zoelns,zom,zoh, &
+                   tvirta,tpota,cribs,drags,cevap,ievap,isand, &
+                   fls,zsnow,tsnow,rhosno,wsnow,zrefm,zrefh, &
+                   zdiagm,zdiagh,ta,qa,va,izref,ilg,il1,il2,igl,jl)
+  call tsolve(isnow,fls, &
+                  qswns,qlwos,qtransl,qsenss,qevaps,evaps, &
+                  tzeros,qzeros,gsnow,qmelts,cdhs,cdms,ribs,cfluxs, &
+                  ftemps,fvaps,ilmos,ues,hs, &
+                  qlwin,tpota,qa,va,padry,rhoair, &
+                  alvssn,alirsn,cribs,cphchs,cevap,tvirta, &
+                  zosclh,zosclm,zrslfh,zrslfm,zoh,zom,fcor, &
+                  gconsts,gcoeffs,tstart,pcp,trsnowg,fssb,alsno, &
+                  thliq,thlmin,delzw,rhosno,zsnow,zpondl, &
+                  iwater,ievap,iterct,isand, &
+                  islfd,itg,ilg,igl,il1,il2,jl,nbs,isnoalb, &
+                  tstep,tvirts,evbeta,q0sat,resid, &
+                  dcflxm,cfluxm,wzero,trtop,a,b, &
+                  lzz0,lzz0t,fm,fh,iter,niter,jevap,kf)
+  !
+  call tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzerosl, &
+                   tsnbot,htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
+                   gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtransl, &
+                   rn,tr,sn,ts,tzeros,rhosni, &
+                   fls,delskin,ilg,il1,il2,jl)
+  !
+  call snovap(rhosno,zsnow,hcpsno,tsnow,evaps,qfn,qfl,htcs, &
+                  wlost,trunof,runoff,tovrfl,ovrflw, &
+                  fls,rpcn,spcn,rhosni,wsnow,ilg,il1,il2,jl)
+  call tmelt (zsnow,tsnow,qmelts,rpcn,trpcn,gzerosl,ralb, &
+                  hmfn,htcs,htc,fls,hcpsno,rhosno,wsnow, &
+                  isand,igl,ilg,il1,il2,jl)
+  call sninfl(rpcn,trpcn,zsnow,tsnow,rhosno,hcpsno,wsnow, &
+                  htcs,hmfn,pcpl,rofn,fls,ilg,il1,il2,jl)
+  call snoalbw(albsno,rhosno,zsnow,hcpsno,tsnow, &
+                   fls,spcn,ralb,wsnow,rhomax,isand, &
+                   ilg,igl,il1,il2,jl)
+  call snoadd(albsno,tsnow,rhosno,zsnow,hcpsno,htcs, &
+                  fscall,spcn,tspcn,rhosni,wsnow,ilg,il1,il2,jl)
+  do i = il1,il2
+    if (zsnow(i) > 0.0) then
+      tsnow(i) = tsnow(i) + tfrez
+      sno(i) = zsnow(i) * rhosno(i) * fscall(i)
+      wsnow(i) = wsnow(i) * fls(i)
+    else
+      tsnow(i) = 0.0
+      rhosno(i) = 0.0
+      sno(i) = 0.0
+      wsnow(i) = 0.0
+    end if
+    !-----------------------------------------------------------
+    ! melt last bit of snow if below threshold or no ice exists
+    !
+    if (sno(i) > 0.0 .and. (sno(i) < 1.0e-6 .or. lkiceh(i) &
+        <= 0.01)) then
+      rofn(i) = rofn(i) + (sno(i) + wsnow(i))/delt
+      pcpl(i) = pcpl(i) + (sno(i) + wsnow(i))/delt
+      sl(i) = sl(i) + sno(i)/(rhosno(i) * delt)
+      rl(i) = rl(i) + wsnow(i)/(rhow * delt)
+      htcs(i) = htcs(i) - tsnow(i) * (sphice * sno(i) + sphw * wsnow(i))/ &
+                        delt
+      tsnow(i) = 0.0
+      rhosno(i) = 0.0
+      sno(i) = 0.0
+      wsnow(i) = 0.0
+    end if
+    !---------------------------------------------------------------
+    ! heat capacity calculation for use if necessary by: (1) heat
+    ! added from snowmelt/rain runoff; and (2) snow ice production
+    ! any heat added goes into layer 1, not the skin layer.
+    !
+    icebot = rhoiw * lkiceh0(i)   ! bottom of floating ice
+    ztop = delskin             ! top of first layer
+    zbot = delskin + delzlk    ! bottom of first layer
+    if (icebot >= zbot) then
+      hcap = hcpice
+    else if (icebot <= ztop) then
+      hcap = hcpw
+    else
+      z = icebot - ztop
+      hcap = (z * hcpice + (delzlk - z) * hcpw)/delzlk
+    end if
+    !-----------------------------------------------------------
+    ! add heat of snow melt/rain reaching bottom of snowcover to ice
+    ! heat added to first layer below skin
+    ! rofn cools then runs off - ie does not add to lkiceh
+    !
+    !-----------------------------------------------------------
+    ! runoff ice production/heating turned off: june 2016, m.mackay
+    !
+    if (rofn(i) > 0.0 .and. lkiceh0(i) > 0.0) then
+      rofice = 0.0             ! runoff ice production turned off
+      ! mdm         rofice=delt*rofn(i)/rhoice    ! ice production this timestep
+      !            roficeh(i)=roficeh(i)+rofice  ! cumulative diagnostic
+      ! cool rofn to tfrez, then add heat to ice layer below skin
+      hwarm = hcpw * (trpcn(i) - 0.0) * delt * rofn(i)/rhow
+      hfrez = rhoice * clhmlt * rofice
+      tlak(i,1) = tlak(i,1) + (hfrez + hwarm)/(hcap * delzlk)
+      ! mdm         lkiceh(i)=lkiceh(i)+rofice
+    end if
+    !======================================================================
+    ! snow ice
+    !---------
+    ! produce snow-ice if weight of snow cover sufficient
+    ! pore volume in snow fills with water then freezes
+    !
+    if (sno(i) > 0.0) then
+      rofn(i) = rofn(i) + sno(i)/delt
+      htcs(i) = htcs(i) - hcpsno(i) * tsnow(i) * sno(i)/(rhosno(i) * delt)
+    end if
+    bblfac = 1.0                         ! non-bubble fraction in snow ice
+    icecap = lkiceh0(i) * (rhow - rhoice)   ! snow holding capacity of ice
+    zbot = min(10.0, (nlak(i) - 1.) * delzlk)   ! limit snow ice production to 10m or depth of lake (less 0.5m)
+    if (sno(i) > icecap .and. lkiceh0(i) > 0.0 &
+        .and. lkiceh0(i) <= zbot) then
+      ice0 = lkiceh0(i)            ! initial ice thickness
+      sno0 = sno(i)                     ! initial snow mass
+      zsnow0 = sno(i)/rhosno(i)         ! initial mean snow depth
+      pore = (rhoice - rhosno(i))/rhoice  ! pore volume in snow
+      alpha = (rhow * pore * bblfac + rhoice * (1.0 - pore))/rhoice
+      eta = (rhow - rhoice)/rhosno(i)
+      ! final snow cover mass equals new ice holding capacity
+      sno(i) = rhosno(i) * eta * (ice0 + alpha * zsnow0)/ &
+                      (1.0 + alpha * eta)
+      lkiceh(i) = sno(i)/(rhosno(i) * eta)
+      ! mass of liquid water that freezes in slush layer
+      massl = rhow * pore * bblfac * (sno0 - sno(i))/rhosno(i)
+      ! cumulative snow-ice diagnostic
+      sniceh(i) = sniceh(i) + lkiceh(i) - ice0
+      ! add heat of fusion to snow pack
+      ! first warm snow to tfrez, then freeze lake water
+      ! lake water is assumed to be at tfrez already (ie comes from layer that
+      ! contains icebot, which is at tfrez)
+      hwarm = hcpsno(i) * (tfrez - tsnow(i)) * (sno0 - sno(i))/ &
+                     rhosno(i)
+      hfrez = clhmlt * massl
+      hflx = hfrez - hwarm
+      ! latent heat goes goes into snowpack unless snow too thin
+      if (sno(i) >= 5.0e-3) then
+        !             if (sno(i) >= 15.0) then
+        ! partition latent heat between ice and snow based on heat capacities
+        ! mdm test    hcprat=hcpsno(i)/hcpice
+        ! mdm test    hflxs=hflx*(hcprat/(1.0+hcprat))
+        ! mdm test    hflxs=hflx/2.0
+        hflxs = hflx         ! all latent heat goes into snow cover
 
-               HFLXI=HFLX-HFLXS
-               TLAK(I,1)=TLAK(I,1) + HFLXI/(HCAP*DELZLK) !mdm test
-               TSNOW(I)=TSNOW(I)+HFLXS/(HCPSNO(I)*SNO(I)/RHOSNO(I)) 
-               IF(TSNOW(I).GT.TFREZ) THEN
-                 QMLTS=(TSNOW(I)-TFREZ)*HCPSNO(I)*SNO(I)/RHOSNO(I) !J/m2
-                 IF (QMLTS .GT. SNO(I)*CLHMLT) THEN
-C All snow melts. Excess heat put in lake
-                   HFLX=QMLTS-SNO(I)*CLHMLT
-                   TLAK(I,1)=TLAK(I,1) + HFLX/(HCAP*DELZLK)
-                   SNO(I)=0.0
-                   TSNOW(I)=0.0
-                   RHOSNO(I)=0.
-                   WSNOW (I)=0.
-                   ZSNOW (I)=0.
-                 ELSE
-C Some snow melts
-                   SNO(I)=SNO(I)-QMLTS/CLHMLT
-                   TSNOW(I)=TFREZ
-                 ENDIF
-               ENDIF                                                  
-             ELSE
-               TLAK(I,1)=TLAK(I,1) + (HFREZ-HWARM)/(HCAP*DELZLK)
-             ENDIF
-          ENDIF
-          IF(SNO(I).GT.0.0)    THEN
-              ROFN(I)=ROFN(I)-SNO(I)/DELT
-              HTCS(I)=HTCS(I)+HCPSNO(I)*TSNOW(I)*SNO(I)/(RHOSNO(I)*DELT)
-          ENDIF
-      ENDDO
-C
-C-----------------------------------------------------------------------
-C     * LAKE DRAG COEFFICIENTS 
-C
-      CALL DRCOEFL (CDML,CDHL,DRAGL,VA,T0,TA,QA,PRES,ZREFM,ZREFH,FICE,
-     1              FLS,ILG,IL1,IL2)
-C-----------------------------------------------------------------------
-C     * TOTAL SOLAR RADIATION, AND WATER FRICTION VELOCITY
-C
-      DO 150 I=IL1,IL2
-          QSWIN(I) = QSWINV(I) + QSWINI(I)
-          IF (LKICEH(I) .LE. 0) THEN
-              USTAR(I)=VA(I)*SQRT(CDML(I)*RHOAIR(I)/RHOW)
-          ELSE
-              USTAR(I)=0.0            !no wind stress through ice
-          ENDIF
-150   CONTINUE
-C
-C------------------------
-C REMOVE STATIC INSTABILITY IF PRESENT BY MIXING WITH ADJACENT LAYER
-C  - include skin layer if no ice is present
-C  -  Sept 2, 2011 M MacKay
-C
-      CALL FREECONV(LKICEH,T0,TLAK,RHOIW,NLAK,NLAKMAX,ILG,IL1,IL2)
-C
-C-----------------------------------------------------------------------
-C --- * COMPUTE WATER EXTINCTION COEFFICIENTS
-C
-      CALL LKTRANS (CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,BLAK,IL1,IL2,ILG,
-     1              CQ1BI,CQ2BI,CQ3BI)
-C
-C-----------------------------------------------------------------------
-C --- * COMPUTE SURFACE ENERGY BALANCE FOR CURRENT TIMESTEP AND STEP
-C --- * FORWARD SKIN TEMP T0.  COMPUTE ICE COVER IN SKIN LAYER.
-C
-      CALL TSOLVL(TLAK,T0,LKICEH,Q0,F0,QSURFL, 
-     1            FSGL,FLGL,HFSL,HEVL,QFL,ALVSL,ALIRL,
-     2            QSWIN,QLWIN,CSZ,TA,QA,VA,PRES,RHOAIR,CDHL,
-     3            GZEROSL,QTRANSL,HTCL,FLS,FICE,ALBW,ALBI,
-     4            CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,
-     5            CQ1BI,CQ2BI,CQ3BI,G0,
-     6            NLAKMAX,ILG,IL1,IL2   )
-C
-C-----------------------------------------------------------------------
-C --- * COMPUTE SOLAR FLUX (QFLX) FOR CURRENT TIMESTEP
-C        include attenuation through ice (including leads) if present
-C
-      DO 200 I=IL1,IL2
-          ICEBOT=RHOIW*LKICEH(I)
-          ICETOP=LKICEH(I)-ICEBOT
-          DO 180 J=1,NLAK(I)
-              Z=DELSKIN + DELZLK*J 
-              IF ( LKICEH(I) .LE. 0.0) THEN        !NO ICE 
-                  ATTEN1=CQ1B(I)*Z
-                  ATTEN2=CQ2B(I)*Z
-                  ATTEN3=CQ3B(I)*Z
-              ELSE 
-                 IF (ICEBOT .GT. Z) THEN        !Z inside ice
-                     ATTEN1=FICE(I)*(CQ1BI(I)*(Z+ICETOP)) +
-     >                      (1.-FICE(I))*CQ1B(I)*Z
-                     ATTEN2=FICE(I)*(CQ2BI(I)*(Z+ICETOP)) +
-     >                      (1.-FICE(I))*CQ2B(I)*Z
-                     ATTEN3=FICE(I)*(CQ3BI(I)*(Z+ICETOP)) +
-     >                      (1.-FICE(I))*CQ3B(I)*Z
-                 ELSE
-                  ATTEN1=FICE(I)*(CQ1BI(I)*LKICEH(I)+CQ1B(I)*(Z-ICEBOT))
-     >                 + (1.-FICE(I))*CQ1B(I)*Z
-                  ATTEN2=FICE(I)*(CQ2BI(I)*LKICEH(I)+CQ2B(I)*(Z-ICEBOT))
-     >                 + (1.-FICE(I))*CQ2B(I)*Z
-                  ATTEN3=FICE(I)*(CQ3BI(I)*LKICEH(I)+CQ3B(I)*(Z-ICEBOT))
-     >                 + (1.-FICE(I))*CQ3B(I)*Z
-                 ENDIF
-              ENDIF
-              QFLX(I,J)=FSGL(I)*(CQ1A(I)*EXP(-ATTEN1) +
-     >                        CQ2A(I)*EXP(-ATTEN2) +
-     >                        CQ3A(I)*EXP(-ATTEN3) )
-180       CONTINUE
-200   CONTINUE
-C
-C-----------------------------------------------------------------------
-C --- * COMPUTE CONDUCTIVE HEAT FLUX (FFLX) FOR CURRENT TIMESTEP
-C --- * THERMAL CONDUCTIVITY IS WEIGHTED AVERAGE OF ICE AND WATER
-C --- * IF ICE IS PRESENT IN LAYER
-C
-      DO 300 I=IL1,IL2
-        ICEBOT=RHOIW*LKICEH(I)
-        ICETOP=LKICEH(I)-ICEBOT
-        DO 250, J=1,NLAK(I)-1
-          ZTOP=DELSKIN + DELZLK*(J -1)
-          ZBOT=DELSKIN + DELZLK*J
-          IF (ICEBOT .GE. ZBOT) THEN 
-            FFLX(I,J)=(-TCICE/DELZLK)*(TLAK(I,J+1)-TLAK(I,J))
-          ELSE IF (ICEBOT .LT. ZBOT .AND. ICEBOT .GT. ZTOP) THEN
-            TC=((ICEBOT-ZTOP)*TCICE + (ZBOT-ICEBOT)*TCW)/DELZLK
-            FFLX(I,J)=(-TC/DELZLK)*(TLAK(I,J+1)-TLAK(I,J))
-          ELSE
-            FFLX(I,J)=(-TCW/DELZLK)*(TLAK(I,J+1)-TLAK(I,J))
-          ENDIF
-250     CONTINUE
-        NLEV=NLAK(I)
-C ---* COMPUTE THERMAL FLUX AT LAKE BOTTOM INTO SEDIMENT
-C ---* ASSUMES LAKE DOES NOT FREEZE TO BOTTOM
-C ---* (ADIABATIC BC RECOVERED WHEN TCSED=0)
-        TSEDT=( (TCSED*TSED(I)/DSED)+(TCW*TLAK(I,NLEV)/DELZLK) )/
-     >        ( (TCSED/DSED)+(TCW/DELZLK) )
-        FFLX(I,NLEV)= (-2.0*TCW/DELZLK)*(TSEDT-TLAK(I,NLEV))
-        FFLX(I,NLEV)=0.0    !adiabatic lower B.C.
-300   CONTINUE
-C
-C-----------------------------------------------------------------------
-C ---* COMPUTE TEMPERATURE PROFILE (TLAK) BEFORE TURBULENT MIXING 
-C    * FOR NEXT TIMESTEP.  
-C    * HEAT CAPACITY OF LAYER IS WEIGHTED AVERAGE OF WATER AND ICE IF
-C    * NECESSARY
-C
-      DO 400 I=IL1,IL2
-        ICEBOT=RHOIW*LKICEH(I)
-        ICETOP=LKICEH(I)-ICEBOT
-        ICEBOT0=RHOIW*LKICEH0(I)
-        ICETOP0=LKICEH0(I)-ICEBOT
-C
-C --COLUMN  --- TEMP BEFORE MELT/FREEZE
-        DO 310, J=1,NLAK(I)
-          TLAK0(J)=TLAK(I,J)
-          ZTOP=DELSKIN + DELZLK*(J -1)
-          ZBOT=DELSKIN + DELZLK*J
-          IF (ICEBOT .GE. ZBOT) THEN 
-            HCAP=HCPICE
-          ELSE IF (ICEBOT .LE. ZTOP) THEN
-            HCAP=HCPW
-          ELSE 
-            Z=ICEBOT-ZTOP
-            HCAP=(Z*HCPICE + (DELZLK-Z)*HCPW)/DELZLK
-          ENDIF
-          IF (J .EQ. 1) THEN
-            EFLUX=F0(I)-FFLX(I,1)+Q0(I)-QFLX(I,1)
-          ELSE
-            EFLUX=FFLX(I,J-1)-FFLX(I,J)+QFLX(I,J-1)-QFLX(I,J)
-          ENDIF
-          TLAK(I,J)=TLAK(I,J) + (DELT/(DELZLK*HCAP))*EFLUX
-310     CONTINUE
-C --UPDATE SEDIMENT TEMPERATURE
-        NLEV=NLAK(I)
-        FFLXSED=(-2.0*TCSED/DSED)*(TSEDB-TSED(I))
-        TSED(I)=TSED(I) + (DELT/(DSED*HCPSED))*
-     >          (FFLX(I,NLEV)-FFLXSED+QSED*QFLX(I,NLEV))
-C  
-C   ICE GROWTH OR DECAY
-C 
-        DO 320, J=1,NLAK(I)
-          ZTOP=DELSKIN + DELZLK*(J -1)
-          ZBOT=DELSKIN + DELZLK*J
-          IF (J .EQ. 1) THEN
-            EFLUX=F0(I)-FFLX(I,1)+Q0(I)-QFLX(I,1)
-          ELSE
-            EFLUX=FFLX(I,J-1)-FFLX(I,J)+QFLX(I,J-1)-QFLX(I,J)
-          ENDIF
-C
-C --- FREEZING --------------------
-C
-          IF (EFLUX .LT. 0.0 .AND. ICEBOT0 .LT. ZBOT .AND.
-     >                             ICEBOT0 .GE. ZTOP) THEN
-C ----Net energy flux used to lower T to TFREZ
-            IF (TLAK0(J) .GT. TFREZ) THEN
-              ECOOL=(ZBOT-ICEBOT0)*HCPW*(TLAK0(J)-TFREZ)/DELT
-            ELSE
-              ECOOL=0.0
-            ENDIF
-C ----Remaining energy flux (if any) used to freeze ice
-            EAVAIL=EFLUX+ECOOL
-            IF (EAVAIL .LT. 0.0) THEN
-              NEWICE=-(DELT/(RHOICE*CLHMLT))*EAVAIL
-              LKICEH(I)=LKICEH(I)+NEWICE
-              ICEBOT=RHOIW*LKICEH(I)
-              TLAK(I,J)=TFREZ
-C-----LIMIT ICE GROWTH TO THE CURRENT LAYER
-              IF (ICEBOT .GT. ZBOT) THEN
-                EHEAT=(RHOICE*CLHMLT*(ICEBOT-ZBOT))/DELT
-                TLAK(I,J)=TLAK(I,J) - (EHEAT*DELT)/(DELZLK*HCPICE)
-                LKICEH(I)=ZBOT/RHOIW
-              ENDIF
-            ENDIF
-          ENDIF
-C
-C --- MELTING --------------------
-C
-          IF (EFLUX .GT. 0.0 .AND. ICEBOT0 .GT. ZTOP) THEN
-C ----Net energy flux used to raise T to TFREZ
-            ZICE=MIN(DELZLK, ICEBOT0-ZTOP)
-            EHEAT=ZICE*HCPICE*(TFREZ-TLAK0(J))/DELT
-C ----Remaining energy flux (if any) used to melt ice
-            EAVAIL=EFLUX-EHEAT
-            IF (EAVAIL .GT. 0.0) THEN
-              NEWICE=-(DELT/(RHOICE*CLHMLT))*EAVAIL
-              LKICEH(I)=LKICEH(I)+NEWICE
-              ICEBOT=RHOIW*LKICEH(I)
-              TLAK(I,J)=TFREZ
-C-----LIMIT ICE MELT TO THE CURRENT LAYER
-              IF (ICEBOT .LT. ZTOP) THEN
-                EHEAT=RHOICE*CLHMLT*(ZTOP-ICEBOT)/DELT
-                TLAK(I,J)=TFREZ + (EHEAT*DELT)/(DELZLK*HCPW)
-                LKICEH(I)=ZTOP/RHOIW
-              ENDIF
-            ENDIF
-          ENDIF
-320     CONTINUE
-400   CONTINUE
+        hflxi = hflx - hflxs
+        tlak(i,1) = tlak(i,1) + hflxi/(hcap * delzlk) ! mdm test
+        tsnow(i) = tsnow(i) + hflxs/(hcpsno(i) * sno(i)/rhosno(i))
+        if (tsnow(i) > tfrez) then
+          qmlts = (tsnow(i) - tfrez) * hcpsno(i) * sno(i)/rhosno(i) ! j/m2
+          if (qmlts > sno(i) * clhmlt) then
+            ! all snow melts. excess heat put in lake
+            hflx = qmlts - sno(i) * clhmlt
+            tlak(i,1) = tlak(i,1) + hflx/(hcap * delzlk)
+            sno(i) = 0.0
+            tsnow(i) = 0.0
+            rhosno(i) = 0.
+            wsnow (i) = 0.
+            zsnow (i) = 0.
+          else
+            ! some snow melts
+            sno(i) = sno(i) - qmlts/clhmlt
+            tsnow(i) = tfrez
+          end if
+        end if
+      else
+        tlak(i,1) = tlak(i,1) + (hfrez - hwarm)/(hcap * delzlk)
+      end if
+    end if
+    if (sno(i) > 0.0) then
+      rofn(i) = rofn(i) - sno(i)/delt
+      htcs(i) = htcs(i) + hcpsno(i) * tsnow(i) * sno(i)/(rhosno(i) * delt)
+    end if
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * lake drag coefficients
+  !
+  call drcoefl (cdml,cdhl,dragl,va,t0,ta,qa,pres,zrefm,zrefh,fice, &
+                    fls,ilg,il1,il2)
+  !-----------------------------------------------------------------------
+  !     * total solar radiation, and water friction velocity
+  !
+  do i = il1,il2
+    qswin(i) = qswinv(i) + qswini(i)
+    if (lkiceh(i) <= 0) then
+      ustar(i) = va(i) * sqrt(cdml(i) * rhoair(i)/rhow)
+    else
+      ustar(i) = 0.0            ! no wind stress through ice
+    end if
+  end do ! loop 150
+  !
+  !------------------------
+  ! remove static instability if present by mixing with adjacent layer
+  !  - include skin layer if no ice is present
+  !  -  sept 2, 2011 m mackay
+  !
+  call freeconv(lkiceh,t0,tlak,rhoiw,nlak,nlakmax,ilg,il1,il2)
+  !
+  !-----------------------------------------------------------------------
+  ! --- * compute water extinction coefficients
+  !
+  call lktrans (cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,blak,il1,il2,ilg, &
+                    cq1bi,cq2bi,cq3bi)
+  !
+  !-----------------------------------------------------------------------
+  ! --- * compute surface energy balance for current timestep and step
+  ! --- * forward skin temp t0.  compute ice cover in skin layer.
+  !
+  call tsolvl(tlak,t0,lkiceh,q0,f0,qsurfl, &
+                  fsgl,flgl,hfsl,hevl,qfl,alvsl,alirl, &
+                  qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdhl, &
+                  gzerosl,qtransl,htcl,fls,fice,albw,albi, &
+                  cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
+                  cq1bi,cq2bi,cq3bi,g0, &
+                  nlakmax,ilg,il1,il2)
+  !
+  !-----------------------------------------------------------------------
+  ! --- * compute solar flux (qflx) for current timestep
+  !        include attenuation through ice (including leads) if present
+  !
+  do i = il1,il2
+    icebot = rhoiw * lkiceh(i)
+    icetop = lkiceh(i) - icebot
+    do j = 1,nlak(i)
+      z = delskin + delzlk * j
+      if (lkiceh(i) <= 0.0) then        ! no ice
+        atten1 = cq1b(i) * z
+        atten2 = cq2b(i) * z
+        atten3 = cq3b(i) * z
+      else
+        if (icebot > z) then        ! z inside ice
+          atten1 = fice(i) * (cq1bi(i) * (z + icetop)) + &
+                              (1. - fice(i)) * cq1b(i) * z
+          atten2 = fice(i) * (cq2bi(i) * (z + icetop)) + &
+                              (1. - fice(i)) * cq2b(i) * z
+          atten3 = fice(i) * (cq3bi(i) * (z + icetop)) + &
+                              (1. - fice(i)) * cq3b(i) * z
+        else
+          atten1 = fice(i) * (cq1bi(i) * lkiceh(i) + cq1b(i) * (z - icebot)) &
+                           + (1. - fice(i)) * cq1b(i) * z
+          atten2 = fice(i) * (cq2bi(i) * lkiceh(i) + cq2b(i) * (z - icebot)) &
+                           + (1. - fice(i)) * cq2b(i) * z
+          atten3 = fice(i) * (cq3bi(i) * lkiceh(i) + cq3b(i) * (z - icebot)) &
+                           + (1. - fice(i)) * cq3b(i) * z
+        end if
+      end if
+      qflx(i,j) = fsgl(i) * (cq1a(i) * exp( - atten1) + &
+                          cq2a(i) * exp( - atten2) + &
+                          cq3a(i) * exp( - atten3) )
+    end do ! loop 180
+  end do ! loop 200
+  !
+  !-----------------------------------------------------------------------
+  ! --- * compute conductive heat flux (fflx) for current timestep
+  ! --- * thermal conductivity is weighted average of ice and water
+  ! --- * if ice is present in layer
+  !
+  do i = il1,il2
+    icebot = rhoiw * lkiceh(i)
+    icetop = lkiceh(i) - icebot
+    do, j = 1,nlak(i) - 1
+      ztop = delskin + delzlk * (j - 1)
+      zbot = delskin + delzlk * j
+      if (icebot >= zbot) then
+        fflx(i,j) = ( - tcice/delzlk) * (tlak(i,j + 1) - tlak(i,j))
+      else if (icebot < zbot .and. icebot > ztop) then
+        tc = ((icebot - ztop) * tcice + (zbot - icebot) * tcw)/delzlk
+        fflx(i,j) = ( - tc/delzlk) * (tlak(i,j + 1) - tlak(i,j))
+      else
+        fflx(i,j) = ( - tcw/delzlk) * (tlak(i,j + 1) - tlak(i,j))
+      end if
+    end do ! loop 250
+    nlev = nlak(i)
+    ! ---* compute thermal flux at lake bottom into sediment
+    ! ---* assumes lake does not freeze to bottom
+    ! ---* (adiabatic bc recovered when tcsed=0)
+    tsedt = ( (tcsed * tsed(i)/dsed) + (tcw * tlak(i,nlev)/delzlk) )/ &
+                ( (tcsed/dsed) + (tcw/delzlk) )
+    fflx(i,nlev) = ( - 2.0 * tcw/delzlk) * (tsedt - tlak(i,nlev))
+    fflx(i,nlev) = 0.0    ! adiabatic lower b.c.
+  end do ! loop 300
+  !
+  !-----------------------------------------------------------------------
+  ! ---* compute temperature profile (tlak) before turbulent mixing
+  !    * for next timestep.
+  !    * heat capacity of layer is weighted average of water and ice if
+  !    * necessary
+  !
+  do i = il1,il2
+    icebot = rhoiw * lkiceh(i)
+    icetop = lkiceh(i) - icebot
+    icebot0 = rhoiw * lkiceh0(i)
+    icetop0 = lkiceh0(i) - icebot
+    !
+    ! --column  --- temp before melt/freeze
+    do, j = 1,nlak(i)
+      tlak0(j) = tlak(i,j)
+      ztop = delskin + delzlk * (j - 1)
+      zbot = delskin + delzlk * j
+      if (icebot >= zbot) then
+        hcap = hcpice
+      else if (icebot <= ztop) then
+        hcap = hcpw
+      else
+        z = icebot - ztop
+        hcap = (z * hcpice + (delzlk - z) * hcpw)/delzlk
+      end if
+      if (j == 1) then
+        eflux = f0(i) - fflx(i,1) + q0(i) - qflx(i,1)
+      else
+        eflux = fflx(i,j - 1) - fflx(i,j) + qflx(i,j - 1) - qflx(i,j)
+      end if
+      tlak(i,j) = tlak(i,j) + (delt/(delzlk * hcap)) * eflux
+    end do ! loop 310
+    ! --update sediment temperature
+    nlev = nlak(i)
+    fflxsed = ( - 2.0 * tcsed/dsed) * (tsedb - tsed(i))
+    tsed(i) = tsed(i) + (delt/(dsed * hcpsed)) * &
+                  (fflx(i,nlev) - fflxsed + qsed * qflx(i,nlev))
+    !
+    !   ice growth or decay
+    !
+    do, j = 1,nlak(i)
+      ztop = delskin + delzlk * (j - 1)
+      zbot = delskin + delzlk * j
+      if (j == 1) then
+        eflux = f0(i) - fflx(i,1) + q0(i) - qflx(i,1)
+      else
+        eflux = fflx(i,j - 1) - fflx(i,j) + qflx(i,j - 1) - qflx(i,j)
+      end if
+      !
+      ! --- freezing --------------------
+      !
+      if (eflux < 0.0 .and. icebot0 < zbot .and. &
+          icebot0 >= ztop) then
+        ! ----net energy flux used to lower t to tfrez
+        if (tlak0(j) > tfrez) then
+          ecool = (zbot - icebot0) * hcpw * (tlak0(j) - tfrez)/delt
+        else
+          ecool = 0.0
+        end if
+        ! ----remaining energy flux (if any) used to freeze ice
+        eavail = eflux + ecool
+        if (eavail < 0.0) then
+          newice = - (delt/(rhoice * clhmlt)) * eavail
+          lkiceh(i) = lkiceh(i) + newice
+          icebot = rhoiw * lkiceh(i)
+          tlak(i,j) = tfrez
+          !-----limit ice growth to the current layer
+          if (icebot > zbot) then
+            eheat = (rhoice * clhmlt * (icebot - zbot))/delt
+            tlak(i,j) = tlak(i,j) - (eheat * delt)/(delzlk * hcpice)
+            lkiceh(i) = zbot/rhoiw
+          end if
+        end if
+      end if
+      !
+      ! --- melting --------------------
+      !
+      if (eflux > 0.0 .and. icebot0 > ztop) then
+        ! ----net energy flux used to raise t to tfrez
+        zice = min(delzlk, icebot0 - ztop)
+        eheat = zice * hcpice * (tfrez - tlak0(j))/delt
+        ! ----remaining energy flux (if any) used to melt ice
+        eavail = eflux - eheat
+        if (eavail > 0.0) then
+          newice = - (delt/(rhoice * clhmlt)) * eavail
+          lkiceh(i) = lkiceh(i) + newice
+          icebot = rhoiw * lkiceh(i)
+          tlak(i,j) = tfrez
+          !-----limit ice melt to the current layer
+          if (icebot < ztop) then
+            eheat = rhoice * clhmlt * (ztop - icebot)/delt
+            tlak(i,j) = tfrez + (eheat * delt)/(delzlk * hcpw)
+            lkiceh(i) = ztop/rhoiw
+          end if
+        end if
+      end if
+    end do ! loop 320
+  end do ! loop 400
 
-C-----------------------------------------------------------------------
-C ---* COMPUTE MIXED LAYER DEPTH (HDPTH), TKE, SHEAR FLOW (DELU)
-C    * FOR NEXT TIMESTEP
-C
-      CALL MIXLYR(DTEMP,Q0,NLAK,USTAR,IL1,IL2,ILG,NLAKMAX,
-     1              HDPTH,TKE,DELU,FQU,BFLX,DISS,EXPW,FSGL,
-     2              FSHEAR,FENTRA,HLAK,LLAK,GRED,TRAN,
-     3              CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,RHOMIX,
-     4              FLGL,HFSL,HEVL,LKICEH)
-C
-C-----------------------------------------------------------------------
-C ---* MIX TEMP OVER MIXED LAYER (now mass weighted)
-C
-      DO 600 I=IL1,IL2
-       ICEBOT=RHOIW*LKICEH(I)
-C
-       Z2=DELZLK+DELSKIN
-       ZBOT=DELSKIN+DELZLK*NLAK(I)
-       IF (HDPTH(I) .LT. Z2) THEN   !fully stratified: no mixing
-         JMIX=1
-         ZMIX=DELZLK+DELSKIN
-       ELSE IF (HDPTH(I) .GE. ZBOT) THEN   !fully mixed
-         JMIX=NLAK(I)
-         ZMIX=ZBOT
-       ELSE
-         DO 510, J=2,NLAK(I)
-           Z=DELSKIN + DELZLK*J
-           IF (HDPTH(I) .LT. Z) EXIT
-510      CONTINUE
-         JMIX=J-1
-         ZMIX=Z-DELZLK
-       ENDIF
-C ---------------------------------------------------------------------------
-C -- MIXING UNDER ICE ALLOWED (ie temp mixed between bottom of mixed layer
-C                              and bottom of ice cover)
-C ---------------------------------------------------------------------------
-        IF (LKICEH(I) .LE. 0.0) THEN
-          TC1=T0(I)-TFREZ
-          CALL EQNST(XXX,RHO1,TC1,0.05)
-          TBAR=DELSKIN*RHO1*T0(I)
-          MASS=DELSKIN*RHO1
-        ELSE
-          TBAR=0.0
-          MASS=0.0
-        ENDIF
-        DO 520, J=1,JMIX
-          ZTOP=DELSKIN + (J-1)*DELZLK
-          ZBOT=ZTOP+DELZLK
-          IF (ICEBOT .LE. ZTOP) THEN
-           TC1=TLAK(I,J)-TFREZ
-           CALL EQNST(XXX,RHO1,TC1,ZBOT)
-           TBAR=TBAR + RHO1*TLAK(I,J)*DELZLK
-           MASS=MASS + RHO1*DELZLK
-          ENDIF
-520     CONTINUE
-        IF ((JMIX .GE. 2) .AND. ((ZMIX-ICEBOT).GE.DELZLK) ) THEN
-          TMIX=TBAR/MASS
-        ELSE
-          TMIX=TLAK(I,1)
-        ENDIF  
-C-----------------------------------------------------------------------
-C MIX TEMPERATURES: include skin layer if no ice 
-C-----------------------------------------------------------------------
-C--Mix skin with first layer temperature
-C        IF ( (LKICEH(I).LE.0.0) .AND. (JMIX.LT.2) ) THEN
-        IF ( (LKICEH(I).LE.0.0) .AND. (JMIX.EQ.1) ) THEN
-          TC1=T0(I)-TFREZ
-          TC2=TLAK(I,1)-TFREZ
-          CALL EQNST(XXX,RHO1,TC1,0.05)
-          CALL EQNST(XXX,RHO2,TC2,0.5)
-          T0(I) = (RHO1*DELSKIN*T0(I) + RHO2*DELZLK*TLAK(I,1))/
-     1             (RHO1*DELSKIN + RHO2*DELZLK)
-          TLAK(I,1)=T0(I)
-        ELSE IF ( (LKICEH(I).LE.0.0) .AND. (JMIX.GE.2) ) THEN
-          T0(I)=TMIX
-          DO 525, J=1,JMIX
-             TLAK(I,J)=TMIX
-525       CONTINUE
-C
-C--- MIXING UNDER ICE
-        ELSE IF ((JMIX .GE. 2) .AND. ((ZMIX-ICEBOT).GE.DELZLK) ) THEN
-C          print*, "MIXING UNDER ICE"
-          DO 530, J=1,JMIX
-            ZTOP=DELSKIN + (J-1)*DELZLK
-            IF (ICEBOT .LE. ZTOP) THEN
-             TLAK(I,J)=TMIX
-            ENDIF
-530       CONTINUE
-        ENDIF
-C======================================================================
-C ---* COMPUTE TEMPERATURE, DENSITY, EXPANSIVITY OF MIXED LAYER WATER
-C      EQN OF STATE FROM FARMER AND CARMACK, 1982
-C
-       TCMIX(I)=TMIX-TFREZ
-       JMIXP1=MIN(NLAK(I),JMIX+1)
-       CALL EQNST(EXPW(I),RHOMIX(I),TCMIX(I),HDPTH(I))
-       CALL EQNST(XXX,RHO1,TLAK(I,JMIXP1)-TFREZ,HDPTH(I))
-       GRED(I) = GRAV*ABS(RHO1-RHOMIX(I))/RHOW
-       IF (GRED(I).LT.0.)        CALL XIT('CLASSL',-2)
-C
-C-----------------------------------------------------------------------
-C ---* MIX TEMPERATURE IN THERMOCLINE LAYER 
-C          DISABLED FOR NOW: JAN 2013 (M.MACKAY)
-C
-C--Compute thermocline layer thickness (DELTHRM)
-C--Limit allowed values 
-C
-      IF (LKICEH(I) .LE. 0.0) THEN 
-       IF (GRED(I) .GT. 0.0) THEN
-        DELTHRM=0.3*DELU(I)*DELU(I)/GRED(I)
-       ELSE
-        DELTHRM=0.0
-       ENDIF
-       IF (DELTHRM.GT.DELMAX) DELTHRM=DELMAX 
-       IF (DELTHRM.LT.DELMIN) DELTHRM=DELMIN 
+  !-----------------------------------------------------------------------
+  ! ---* compute mixed layer depth (hdpth), tke, shear flow (delu)
+  !    * for next timestep
+  !
+  call mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
+                  hdpth,tke,delu,fqu,bflx,diss,expw,fsgl, &
+                  fshear,fentra,hlak,llak,gred,tran, &
+                  cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
+                  flgl,hfsl,hevl,lkiceh)
+  !
+  !-----------------------------------------------------------------------
+  ! ---* mix temp over mixed layer (now mass weighted)
+  !
+  do i = il1,il2
+    icebot = rhoiw * lkiceh(i)
+    !
+    z2 = delzlk + delskin
+    zbot = delskin + delzlk * nlak(i)
+    if (hdpth(i) < z2) then   ! fully stratified: no mixing
+      jmix = 1
+      zmix = delzlk + delskin
+    else if (hdpth(i) >= zbot) then   ! fully mixed
+      jmix = nlak(i)
+      zmix = zbot
+    else
+      do, j = 2,nlak(i)
+        z = delskin + delzlk * j
+        if (hdpth(i) < z) exit
+      end do ! loop 510
+      jmix = j - 1
+      zmix = z - delzlk
+    end if
+    ! ---------------------------------------------------------------------------
+    ! -- mixing under ice allowed (ie temp mixed between bottom of mixed layer
+    !                              and bottom of ice cover)
+    ! ---------------------------------------------------------------------------
+    if (lkiceh(i) <= 0.0) then
+      tc1 = t0(i) - tfrez
+      call eqnst(xxx,rho1,tc1,0.05)
+      tbar = delskin * rho1 * t0(i)
+      mass = delskin * rho1
+    else
+      tbar = 0.0
+      mass = 0.0
+    end if
+    do, j = 1,jmix
+      ztop = delskin + (j - 1) * delzlk
+      zbot = ztop + delzlk
+      if (icebot <= ztop) then
+        tc1 = tlak(i,j) - tfrez
+        call eqnst(xxx,rho1,tc1,zbot)
+        tbar = tbar + rho1 * tlak(i,j) * delzlk
+        mass = mass + rho1 * delzlk
+      end if
+    end do ! loop 520
+    if ((jmix >= 2) .and. ((zmix - icebot) >= delzlk) ) then
+      tmix = tbar/mass
+    else
+      tmix = tlak(i,1)
+    end if
+    !-----------------------------------------------------------------------
+    ! mix temperatures: include skin layer if no ice
+    !-----------------------------------------------------------------------
+    !--mix skin with first layer temperature
+    !        if ( (lkiceh(i)<=0.0) .and. (jmix<2) ) then
+    if ( (lkiceh(i) <= 0.0) .and. (jmix == 1) ) then
+      tc1 = t0(i) - tfrez
+      tc2 = tlak(i,1) - tfrez
+      call eqnst(xxx,rho1,tc1,0.05)
+      call eqnst(xxx,rho2,tc2,0.5)
+      t0(i) = (rho1 * delskin * t0(i) + rho2 * delzlk * tlak(i,1))/ &
+                  (rho1 * delskin + rho2 * delzlk)
+      tlak(i,1) = t0(i)
+    else if ( (lkiceh(i) <= 0.0) .and. (jmix >= 2) ) then
+      t0(i) = tmix
+      do, j = 1,jmix
+        tlak(i,j) = tmix
+      end do ! loop 525
+      !
+      !--- mixing under ice
+    else if ((jmix >= 2) .and. ((zmix - icebot) >= delzlk) ) then
+      !          print*, "MIXING UNDER ICE"
+      do, j = 1,jmix
+        ztop = delskin + (j - 1) * delzlk
+        if (icebot <= ztop) then
+          tlak(i,j) = tmix
+        end if
+      end do ! loop 530
+    end if
+    !======================================================================
+    ! ---* compute temperature, density, expansivity of mixed layer water
+    !      eqn of state from farmer and carmack, 1982
+    !
+    tcmix(i) = tmix - tfrez
+    jmixp1 = min(nlak(i),jmix + 1)
+    call eqnst(expw(i),rhomix(i),tcmix(i),hdpth(i))
+    call eqnst(xxx,rho1,tlak(i,jmixp1) - tfrez,hdpth(i))
+    gred(i) = grav * abs(rho1 - rhomix(i))/rhow
+    if (gred(i) < 0.)        call xit('CLASSL', - 2)
+    !
+    !-----------------------------------------------------------------------
+    ! ---* mix temperature in thermocline layer
+    !          disabled for now: jan 2013 (m.mackay)
+    !
+    !--compute thermocline layer thickness (delthrm)
+    !--limit allowed values
+    !
+    if (lkiceh(i) <= 0.0) then
+      if (gred(i) > 0.0) then
+        delthrm = 0.3 * delu(i) * delu(i)/gred(i)
+      else
+        delthrm = 0.0
+      end if
+      if (delthrm > delmax) delthrm = delmax
+      if (delthrm < delmin) delthrm = delmin
 
-       HTOP=HDPTH(I)-(DELTHRM/2.)
-       HBOT=HDPTH(I)+(DELTHRM/2.)
-       DO 540, J=1,NLAK(I)
-         Z=DELZLK*J
-         IF (HTOP .LT. Z) EXIT
-540    CONTINUE
-       JTOP=J-1
-       IF (JTOP.LT.1) JTOP=1
-       ZTOP=DELZLK*JTOP
-       TTOP=TLAK(I,JTOP)
+      htop = hdpth(i) - (delthrm/2.)
+      hbot = hdpth(i) + (delthrm/2.)
+      do, j = 1,nlak(i)
+        z = delzlk * j
+        if (htop < z) exit
+      end do ! loop 540
+      jtop = j - 1
+      if (jtop < 1) jtop = 1
+      ztop = delzlk * jtop
+      ttop = tlak(i,jtop)
 
-       DO 550, J=1,NLAK(I)
-         Z=DELZLK*J
-         IF (HBOT .LT. Z) EXIT
-550    CONTINUE
-       JBOT=J-1
-       IF (JBOT.LT.1) JBOT=1
-       ZBOT=DELZLK*JBOT
-       TBOT=TLAK(I,JBOT)
-       IF (JBOT.LT.JTOP)       CALL XIT('CLASSL',-3)
+      do, j = 1,nlak(i)
+        z = delzlk * j
+        if (hbot < z) exit
+      end do ! loop 550
+      jbot = j - 1
+      if (jbot < 1) jbot = 1
+      zbot = delzlk * jbot
+      tbot = tlak(i,jbot)
+      if (jbot < jtop)       call xit('CLASSL', - 3)
 
-C-DISABLED
-C-       IF (JBOT.GT.JTOP) THEN
-C-        DO 560, J=JTOP,JBOT
-C-          Z=DELZLK*J
-C-          TLAK(I,J)=TTOP+((Z-ZTOP)*(TBOT-TTOP)/(ZBOT-ZTOP))
-C-560     CONTINUE
-C-       ENDIF
+      !-disabled
+      !-       if (jbot>jtop) then
+      !-        do 560, j=jtop,jbot
+      !-          z=delzlk*j
+      !-          tlak(i,j)=ttop+((z-ztop)*(tbot-ttop)/(zbot-ztop))
+      !-560     continue
+      !-       end if
 
-C--Compute temperature jump beneath mixed layer
-C--
-       IF (JMIX .LT. NLAK(I)) THEN
-          DTEMP(I)=TMIX-TLAK(I,JBOT)   !see Spigel et al 1986
-       ELSE 
-          DTEMP(I)=0.
-       ENDIF
-      ELSE 
-        DTEMP(I)=0.
-        DELTHRM=0.
-      ENDIF
-600   CONTINUE
-C--Compute Wedderburn number diagnostic
-C--
-      DO 605 I=IL1,IL2
-       IF  (LKICEH(I) .LE. 0.0 .AND. USTAR(I) .GT. 0.0 ) THEN
-         WEDB=GRED(I)*HDPTH(I)*HDPTH(I)/(LLAK(I)*USTAR(I)*USTAR(I))
-       ELSE
-         WEDB=-999   !because USTAR=0
-       ENDIF
-C--Compute heat of melting/freezing for energy balance diagnostic
-C--
-       HMFL(I) = (LKICEH(I)-LKICEH0(I))*RHOICE*CLHMLT/DELT
-C
-       OSW(I) = QSWIN(I) - FLS(I)*(QSWNS(I)-QTRANSL(I)) - FSGL(I)
-C
-C--RESET SNICEH IF ICE HAS COMPLETELY MELTED; ENSURE CONSISTENCY BETWEEN
-C--FICE AND LKICEH
-C
-       IF  (LKICEH(I) .LE. 0.0 ) SNICEH(I)=0.0
-       ICELIM=LLAK(I)*1.0E-5
-       FICE(I)=MIN(ICELIM,LKICEH(I))/ICELIM
-C-----------------------------------------------------------------------
-C ---* WRITE OUTPUT FOR THIS TIMESTEP
-C
-C      WRITE(71,6010) G0(I),F0(I),FSGL(I),
-C     1   Q0(I),FLGL(I),HFSL(I),HEVL(I),T0(I),LKICEH(I),SNO(I),
-C     2   RHOSNI(I)*S(I),RHOW*R(I),OSW(I)
-C      WRITE(72,6020) (TLAK(I,J)-TFREZ,J=1,NLAK(I))
-C      WRITE(73,6030) FQU(I),BFLX(I),DISS(I),
-C     1               TKE(I),DELU(I),HDPTH(I),JMIX,ZMIX,TMIX,DTEMP(I),
-C     2               FSHEAR(I),FENTRA(I)
-C      WRITE(74,6040) USTAR(I),GRED(I),WEDB,
-C     1               HDPTH(I),DELTHRM,DELU(I),
-C     2               ZREFM(I),VA(I),CDML(I)
-C      WRITE(75,6050) TSNOW(I)-TFREZ,WSNOW(I),
-C     1               RHOSNO(I), ZSNOW(I),FLS(I)
-C      WRITE(76,6060) QSWNS(I),QTRANSL(I),
-C     1               QLWIN(I)-QLWOS(I),QSENSS(I),QEVAPS(I),
-C     2               QMELTS(I),GZEROSL(I),CFLUXS(I)
+      !--compute temperature jump beneath mixed layer
+      !--
+      if (jmix < nlak(i)) then
+        dtemp(i) = tmix - tlak(i,jbot)   ! see spigel et al 1986
+      else
+        dtemp(i) = 0.
+      end if
+    else
+      dtemp(i) = 0.
+      delthrm = 0.
+    end if
+  end do ! loop 600
+  !--compute wedderburn number diagnostic
+  !--
+  do i = il1,il2
+    if  (lkiceh(i) <= 0.0 .and. ustar(i) > 0.0) then
+      wedb = gred(i) * hdpth(i) * hdpth(i)/(llak(i) * ustar(i) * ustar(i))
+    else
+      wedb = - 999   ! because ustar=0
+    end if
+    !--compute heat of melting/freezing for energy balance diagnostic
+    !--
+    hmfl(i) = (lkiceh(i) - lkiceh0(i)) * rhoice * clhmlt/delt
+    !
+    osw(i) = qswin(i) - fls(i) * (qswns(i) - qtransl(i)) - fsgl(i)
+    !
+    !--reset sniceh if ice has completely melted; ensure consistency between
+    !--fice and lkiceh
+    !
+    if  (lkiceh(i) <= 0.0) sniceh(i) = 0.0
+    icelim = llak(i) * 1.0e-5
+    fice(i) = min(icelim,lkiceh(i))/icelim
+    !-----------------------------------------------------------------------
+    ! ---* write output for this timestep
+    !
+    !      write(71,6010) g0(i),f0(i),fsgl(i),
+    !     1   q0(i),flgl(i),hfsl(i),hevl(i),t0(i),lkiceh(i),sno(i),
+    !     2   rhosni(i)*s(i),rhow*r(i),osw(i)
+    !      write(72,6020) (tlak(i,j)-tfrez,j=1,nlak(i))
+    !      write(73,6030) fqu(i),bflx(i),diss(i),
+    !     1               tke(i),delu(i),hdpth(i),jmix,zmix,tmix,dtemp(i),
+    !     2               fshear(i),fentra(i)
+    !      write(74,6040) ustar(i),gred(i),wedb,
+    !     1               hdpth(i),delthrm,delu(i),
+    !     2               zrefm(i),va(i),cdml(i)
+    !      write(75,6050) tsnow(i)-tfrez,wsnow(i),
+    !     1               rhosno(i), zsnow(i),fls(i)
+    !      write(76,6060) qswns(i),qtransl(i),
+    !     1               qlwin(i)-qlwos(i),qsenss(i),qevaps(i),
+    !     2               qmelts(i),gzerosl(i),cfluxs(i)
 
-605   CONTINUE
-6010  FORMAT(1X,8F8.2,2F6.3,3E10.3)
-6020  FORMAT(1X,100F7.2)
-6030  FORMAT(1X,4E10.2,F5.2,F6.2,I3,3F7.2,2E10.2)
-6040  FORMAT(1X,3E10.3,3F7.2,F8.3,F8.3,E10.3)
-6050  FORMAT(1X,5E10.3)
-6060  FORMAT(1X,8E10.3)
-C                                                                       
-C     * SCREEN LEVEL DIAGNOSTICS.                                                    
-C                                                                       
-      DO I=IL1,IL2
-          CDM(I)=FLS(I)*CDMS(I)+(1.0-FLS(I))*CDML(I)
-          CDH(I)=FLS(I)*CDHS(I)+(1.0-FLS(I))*CDHL(I)
-          DRAG(I)=FLS(I)*DRAGS(I)+(1.0-FLS(I))*DRAGL(I)
-          ZOM(I)=ZREFM(I)/EXP(VKC/SQRT(DRAG(I)))
-          ZOH(I)=ZOM(I)/3.0
-          TSURF(I)=FLS(I)*TZEROS(I)+(1.0-FLS(I))*T0(I)
-          QSURF(I)=FLS(I)*QZEROS(I)+(1.0-FLS(I))*QSURFL(I)
-          ALVS(I)=FLS(I)*ALVSSN(I)+(1.0-FLS(I))*ALVSL(I)
-          ALIR(I)=FLS(I)*ALIRSN(I)+(1.0-FLS(I))*ALIRL(I)
-      ENDDO
-C
-      IF(ISLFD.EQ.0)                                         THEN   
-          DO I=IL1,IL2                                            
-              FACTM=ZDIAGM(I)+ZOM(I)  
-              FACTH=ZDIAGH(I)+ZOM(I)   
-              RATIOM=SQRT(CDM(I))*LOG(FACTM/ZOM(I))/VKC              
-              RATIOM=MIN(RATIOM,1.)                                   
-              RATIOH=SQRT(CDM(I))*LOG(FACTH/ZOH(I))/VKC              
-              RATIOH=MIN(RATIOH,1.)                                   
-              IF(TSURF(I).GT.TA(I))                THEN
-                  RATIOH=RATIOH*CDH(I)/CDM(I)                         
-                  RATIOH=MIN(RATIOH,(FACTH/ZREFH(I))**(1./3.))         
-              ENDIF                                                   
-              ST(I)=TSURF(I)-(MIN(RATIOH,1.))*(TSURF(I)-TA(I))       
-              SQ(I)=QSURF(I)-(MIN(RATIOH,1.))*(QSURF(I)-QA(I))       
-              SU(I)=RATIOM*UWIND(I)                                  
-              SV(I)=RATIOM*VWIND(I)                                  
-          ENDDO
-C                                                                       
-          CALL SCREENRH(SH,ST,SQ,PRES,FTOT,ILG,IL1,IL2)           
-C                                                                       
-      ELSEIF(ISLFD.EQ.1)                                        THEN
-          CALL SLDIAG(SU,SV,ST,SQ,    
-     1                CDM,CDH,UWIND,VWIND,TA,QA,                 
-     2                TSURF,QSURF,ZOM,ZOH,FTOT,ZREFM,                 
-     3                ZDIAGM,ZDIAGH,ILG,IL1,IL2,JL)                     
-C                                                                       
-          CALL SCREENRH(SH,ST,SQ,PRES,FTOT,ILG,IL1,IL2)           
-C                                                                       
-      ELSEIF(ISLFD.EQ.2)                                        THEN
-          CALL DIASURFZ(SU,SV,ST,SQ,ILG,UWIND,VWIND,TSURF,QSURF,
-     1                  ZOM,ZOH,ILMO,ZREFM,HBL,UE,FTEMP,FVAP,   
-     2                  ZDIAGM,ZDIAGH,RADJ,FTOT,IL1,IL2,JL)     
-      ENDIF                                                         
-C                                                                       
-      DO I=IL1,IL2                                              
-          FSGS(I) =FLS(I)*(QSWNS(I)-QTRANSL(I))           
-          FLGS(I) =FLS(I)*(QLWIN(I)-QLWOS(I))            
-          HFSS(I) =FLS(I)*QSENSS(I)                     
-          HEVS(I) =FLS(I)*QEVAPS(I)                     
-          HTCS(I) =HTCS(I)-(FLS(I)*GZEROSL(I))
-          HTCL(I) =HTCL(I)+(FLS(I)*GZEROSL(I))
-          QLWAVG(I)=FLS(I)*QLWOS(I)+(1.0-FLS(I))*QLWIN(I)-FLGL(I)
-          QSENS(I)=HFSL(I)+HFSS(I)
-          TFLUX(I)=-QSENS(I)/(RHOAIR(I)*SPHAIR)
-          QEVAP(I)=HEVL(I)+HEVS(I)
-          EVAP(I)=QFL(I)+QFN(I)
-          QFLUX(I)=-EVAP(I)/RHOAIR(I)
-          EVPPOT(I)=EVAP(I)
-          EVAPB(I)=1.0
-          GT(I)=FLS(I)*TZEROS(I)+(1.0-FLS(I))*T0(I)
-      ENDDO
-C                                                                       
-      RETURN   
-      END
+  end do ! loop 605
+6010 format(1x,8f8.2,2f6.3,3e10.3)
+6020 format(1x,100f7.2)
+6030 format(1x,4e10.2,f5.2,f6.2,i3,3f7.2,2e10.2)
+6040 format(1x,3e10.3,3f7.2,f8.3,f8.3,e10.3)
+6050 format(1x,5e10.3)
+6060 format(1x,8e10.3)
+  !
+  !     * screen level diagnostics.
+  !
+  do i = il1,il2
+    cdm(i) = fls(i) * cdms(i) + (1.0 - fls(i)) * cdml(i)
+    cdh(i) = fls(i) * cdhs(i) + (1.0 - fls(i)) * cdhl(i)
+    drag(i) = fls(i) * drags(i) + (1.0 - fls(i)) * dragl(i)
+    zom(i) = zrefm(i)/exp(vkc/sqrt(drag(i)))
+    zoh(i) = zom(i)/3.0
+    tsurf(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * t0(i)
+    qsurf(i) = fls(i) * qzeros(i) + (1.0 - fls(i)) * qsurfl(i)
+    alvs(i) = fls(i) * alvssn(i) + (1.0 - fls(i)) * alvsl(i)
+    alir(i) = fls(i) * alirsn(i) + (1.0 - fls(i)) * alirl(i)
+  end do
+  !
+  if (islfd == 0) then
+    do i = il1,il2
+      factm = zdiagm(i) + zom(i)
+      facth = zdiagh(i) + zom(i)
+      ratiom = sqrt(cdm(i)) * log(factm/zom(i))/vkc
+      ratiom = min(ratiom,1.)
+      ratioh = sqrt(cdm(i)) * log(facth/zoh(i))/vkc
+      ratioh = min(ratioh,1.)
+      if (tsurf(i) > ta(i)) then
+        ratioh = ratioh * cdh(i)/cdm(i)
+        ratioh = min(ratioh,(facth/zrefh(i)) ** (1./3.))
+      end if
+      st(i) = tsurf(i) - (min(ratioh,1.)) * (tsurf(i) - ta(i))
+      sq(i) = qsurf(i) - (min(ratioh,1.)) * (qsurf(i) - qa(i))
+      su(i) = ratiom * uwind(i)
+      sv(i) = ratiom * vwind(i)
+    end do
+    !
+    call screenrh(sh,st,sq,pres,ftot,ilg,il1,il2)
+    !
+  else if (islfd == 1) then
+    call sldiag(su,sv,st,sq, &
+                      cdm,cdh,uwind,vwind,ta,qa, &
+                      tsurf,qsurf,zom,zoh,ftot,zrefm, &
+                      zdiagm,zdiagh,ilg,il1,il2,jl)
+    !
+    call screenrh(sh,st,sq,pres,ftot,ilg,il1,il2)
+    !
+  else if (islfd == 2) then
+    call diasurfz(su,sv,st,sq,ilg,uwind,vwind,tsurf,qsurf, &
+                        zom,zoh,ilmo,zrefm,hbl,ue,ftemp,fvap, &
+                        zdiagm,zdiagh,radj,ftot,il1,il2,jl)
+  end if
+  !
+  do i = il1,il2
+    fsgs(i) = fls(i) * (qswns(i) - qtransl(i))
+    flgs(i) = fls(i) * (qlwin(i) - qlwos(i))
+    hfss(i) = fls(i) * qsenss(i)
+    hevs(i) = fls(i) * qevaps(i)
+    htcs(i) = htcs(i) - (fls(i) * gzerosl(i))
+    htcl(i) = htcl(i) + (fls(i) * gzerosl(i))
+    qlwavg(i) = fls(i) * qlwos(i) + (1.0 - fls(i)) * qlwin(i) - flgl(i)
+    qsens(i) = hfsl(i) + hfss(i)
+    tflux(i) = - qsens(i)/(rhoair(i) * sphair)
+    qevap(i) = hevl(i) + hevs(i)
+    evap(i) = qfl(i) + qfn(i)
+    qflux(i) = - evap(i)/rhoair(i)
+    evppot(i) = evap(i)
+    evapb(i) = 1.0
+    gt(i) = fls(i) * tzeros(i) + (1.0 - fls(i)) * t0(i)
+  end do
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

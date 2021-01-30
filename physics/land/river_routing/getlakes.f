@@ -1,249 +1,257 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!        
-      SUBROUTINE GETLAKES(OCEAN_TARGET_I,OCEAN_TARGET_J,OCEAN_TARGET_N,
-     1                  OT_LAKES_I,       OT_LAKES_J,       OT_LAKES_N,
-     2            GLOCEAN_TARGET_I, GLOCEAN_TARGET_J, GLOCEAN_TARGET_N,
-     3                 OT_GLAKES_I,      OT_GLAKES_J,      OT_GLAKES_N,
-     4               LAND_TARGET_I,  LAND_TARGET_J,  LAND_TARGET_N,
-     5                  LT_LAKES_I,     LT_LAKES_J,     LT_LAKES_N,
-     6               GREAT_LAKES_I,  GREAT_LAKES_J,  GREAT_LAKES_N,
-     7                   GL_LAND_I,      GL_LAND_J,      GL_LAND_N,
-     8                    GL_DELAY)
+!
+subroutine getlakes(ocean_target_i,ocean_target_j,ocean_target_n, &
+                          ot_lakes_i,       ot_lakes_j,       ot_lakes_n, &
+                          glocean_target_i, glocean_target_j, glocean_target_n, &
+                          ot_glakes_i,      ot_glakes_j,      ot_glakes_n, &
+                          land_target_i,  land_target_j,  land_target_n, &
+                          lt_lakes_i,     lt_lakes_j,     lt_lakes_n, &
+                          great_lakes_i,  great_lakes_j,  great_lakes_n, &
+                          gl_land_i,      gl_land_j,      gl_land_n, &
+                          gl_delay)
 
 
-C     *  GET THE KEY-DIRECTED TARGETTING INFORMATION FROM THE STANDARD INPUT
-C     *  (STANDARD INPUT OPENED BY JCLPNT IN FLUXADJ MAIN ROUTINE).
+  !     *  get the key-directed targetting information from the standard input
+  !     *  (standard input opened by jclpnt in fluxadj main routine).
 
-C     * Nov 07/2015 - M.Lazare. Coupler code modified for use in AGCM:
-C     *                         - no CPP diretives.
-C     *
-C     * Additional Great Lakes Modifications
-C     *       Jul19/2000     Daniel Robitaille
-C     *
-C     * Original Code
-C     *                      Scott Tinis
-C     *
-C     *
-       
-      IMPLICIT NONE
+  !     * nov 07/2015 - m.lazare. coupler code modified for use in agcm:
+  !     *                         - no cpp diretives.
+  !     *
+  !     * additional great lakes modifications
+  !     *       jul19/2000     daniel robitaille
+  !     *
+  !     * original code
+  !     *                      scott tinis
+  !     *
+  !     *
 
-      INTEGER I,J,K
-      INTEGER IPOINT
+  implicit none
 
-      CHARACTER*32 TOK(32)
-      INTEGER  NTOK
-      CHARACTER*256 RECORD
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: ipoint
 
-      INTEGER IOT                    ! ACCUMULATES NUMBER OF TARGETTED OCEAN POINTS
-      INTEGER IGT                    ! ACCUMULATES NUMBER OF TARGETTED OCEAN POINTS (GREAT LAKES)
-      INTEGER ILT                    ! ACCUMULATES NUMBER OF TARGETTED LAND POINTS
-      INTEGER IGL                    ! ACCUMULATES NUMBER OF GREAT LAKES
+  character * 32 tok(32)
+  integer  :: ntok
+  character * 256 record
 
-      INTEGER OMAX,OLMAX,LMAX,LLMAX,GMAX,GLMAX
-      PARAMETER    (OMAX=30,OLMAX=10,LMAX=10,LLMAX=10,GMAX=20,GLMAX=7)
-      
-      INTEGER OCEAN_TARGET_I (OMAX)             !<Variable description\f$[units]\f$
-      INTEGER OCEAN_TARGET_J (OMAX)             !<Variable description\f$[units]\f$
-      INTEGER OCEAN_TARGET_N                    !<Variable description\f$[units]\f$
-      INTEGER OT_LAKES_I     (OMAX,OLMAX)       !<Variable description\f$[units]\f$
-      INTEGER OT_LAKES_J     (OMAX,OLMAX)       !<Variable description\f$[units]\f$
-      INTEGER OT_LAKES_N     (OMAX)             !<Variable description\f$[units]\f$
-      
-      INTEGER GLOCEAN_TARGET_I (OMAX)           !<Variable description\f$[units]\f$
-      INTEGER GLOCEAN_TARGET_J (OMAX)           !<Variable description\f$[units]\f$
-      INTEGER GLOCEAN_TARGET_N                  !<Variable description\f$[units]\f$
-      INTEGER OT_GLAKES_I     (OMAX,OLMAX)      !<Variable description\f$[units]\f$
-      INTEGER OT_GLAKES_J     (OMAX,OLMAX)      !<Variable description\f$[units]\f$
-      INTEGER OT_GLAKES_N     (OMAX)            !<Variable description\f$[units]\f$
-      
-      INTEGER LAND_TARGET_I  (LMAX)             !<Variable description\f$[units]\f$
-      INTEGER LAND_TARGET_J  (LMAX)             !<Variable description\f$[units]\f$
-      INTEGER LAND_TARGET_N                     !<Variable description\f$[units]\f$
-      INTEGER LT_LAKES_I     (LMAX,LLMAX)       !<Variable description\f$[units]\f$
-      INTEGER LT_LAKES_J     (LMAX,LLMAX)       !<Variable description\f$[units]\f$
-      INTEGER LT_LAKES_N     (LMAX)             !<Variable description\f$[units]\f$
-      
-      INTEGER GREAT_LAKES_I  (GMAX)             !<Variable description\f$[units]\f$
-      INTEGER GREAT_LAKES_J  (GMAX)             !<Variable description\f$[units]\f$
-      INTEGER GREAT_LAKES_N                     !<Variable description\f$[units]\f$
-      INTEGER GL_LAND_I      (GMAX,GLMAX)       !<Variable description\f$[units]\f$
-      INTEGER GL_LAND_J      (GMAX,GLMAX)       !<Variable description\f$[units]\f$
-      INTEGER GL_LAND_N      (GMAX)             !<Variable description\f$[units]\f$
-      
-      REAL    GL_DELAY       (GMAX)             !<Variable description\f$[units]\f$
+  integer :: iot ! accumulates number of targetted ocean points
+  integer :: igt ! accumulates number of targetted ocean points (great lakes)
+  integer :: ilt ! accumulates number of targetted land points
+  integer :: igl ! accumulates number of great lakes
 
-      INTEGER LULK,NEWUNIT
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C---------------------------------------------
-      LULK=NEWUNIT(80)
-      OPEN(LULK,FILE='LAKES')
+  integer :: omax
+  integer :: olmax
+  integer :: lmax
+  integer :: llmax
+  integer :: gmax
+  integer :: glmax
+  parameter    (omax = 30,olmax = 10,lmax = 10,llmax = 10,gmax = 20,glmax = 7)
 
-C     can we do this?
+  integer :: ocean_target_i (omax) !< Variable description\f$[units]\f$
+  integer :: ocean_target_j (omax) !< Variable description\f$[units]\f$
+  integer :: ocean_target_n !< Variable description\f$[units]\f$
+  integer :: ot_lakes_i     (omax,olmax) !< Variable description\f$[units]\f$
+  integer :: ot_lakes_j     (omax,olmax) !< Variable description\f$[units]\f$
+  integer :: ot_lakes_n     (omax) !< Variable description\f$[units]\f$
 
-      IOT = 0
-      IGT = 0
-      ILT = 0 
-      IGL = 0
+  integer :: glocean_target_i (omax) !< Variable description\f$[units]\f$
+  integer :: glocean_target_j (omax) !< Variable description\f$[units]\f$
+  integer :: glocean_target_n !< Variable description\f$[units]\f$
+  integer :: ot_glakes_i     (omax,olmax) !< Variable description\f$[units]\f$
+  integer :: ot_glakes_j     (omax,olmax) !< Variable description\f$[units]\f$
+  integer :: ot_glakes_n     (omax) !< Variable description\f$[units]\f$
 
-      DO I = 1, 99999
+  integer :: land_target_i  (lmax) !< Variable description\f$[units]\f$
+  integer :: land_target_j  (lmax) !< Variable description\f$[units]\f$
+  integer :: land_target_n !< Variable description\f$[units]\f$
+  integer :: lt_lakes_i     (lmax,llmax) !< Variable description\f$[units]\f$
+  integer :: lt_lakes_j     (lmax,llmax) !< Variable description\f$[units]\f$
+  integer :: lt_lakes_n     (lmax) !< Variable description\f$[units]\f$
 
-         READ (LULK, '(A256)', END=999) RECORD
+  integer :: great_lakes_i  (gmax) !< Variable description\f$[units]\f$
+  integer :: great_lakes_j  (gmax) !< Variable description\f$[units]\f$
+  integer :: great_lakes_n !< Variable description\f$[units]\f$
+  integer :: gl_land_i      (gmax,glmax) !< Variable description\f$[units]\f$
+  integer :: gl_land_j      (gmax,glmax) !< Variable description\f$[units]\f$
+  integer :: gl_land_n      (gmax) !< Variable description\f$[units]\f$
 
-         TOK(1) = '  ' 
+  real    :: gl_delay       (gmax) !< Variable description\f$[units]\f$
 
-         CALL GETSTRTOK(RECORD,NTOK,TOK)
+  integer :: lulk
+  integer :: newunit
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !---------------------------------------------
+  lulk = newunit(80)
+  open(lulk,file = 'LAKES')
 
-         IF (TOK(1) .EQ. 'LTO') THEN
-            
-            IOT = IOT + 1
+  !     can we do this?
 
-            READ (TOK(2),*) OCEAN_TARGET_I(IOT)
-            READ (TOK(3),*) OCEAN_TARGET_J(IOT)
-            READ (TOK(4),*) OT_LAKES_N(IOT)
+  iot = 0
+  igt = 0
+  ilt = 0
+  igl = 0
 
-            DO J = 1, OT_LAKES_N(IOT)
-               IPOINT = 4 + J*2 - 1
-               READ (TOK(IPOINT),*) OT_LAKES_I(IOT,J)
-               READ (TOK(IPOINT+1),*) OT_LAKES_J(IOT,J)
-            END DO
+  do i = 1, 99999
 
-         END IF
+    read (lulk, '(A256)', end = 999) record
 
-         IF (TOK(1) .EQ. 'GTO') THEN
+    tok(1) = '  '
 
-            IGT = IGT + 1
+    call getstrtok(record,ntok,tok)
 
-            READ (TOK(2),*) GLOCEAN_TARGET_I(IGT)
-            READ (TOK(3),*) GLOCEAN_TARGET_J(IGT)
-            READ (TOK(4),*) OT_GLAKES_N(IGT)
+    if (tok(1) == 'LTO') then
 
-            DO J = 1, OT_GLAKES_N(IGT)
-               IPOINT = 4 + J*2 - 1
-               READ (TOK(IPOINT),*) OT_GLAKES_I(IGT,J)
-               READ (TOK(IPOINT+1),*) OT_GLAKES_J(IGT,J)
-            END DO
+      iot = iot + 1
 
-         END IF
+      read (tok(2), * ) ocean_target_i(iot)
+      read (tok(3), * ) ocean_target_j(iot)
+      read (tok(4), * ) ot_lakes_n(iot)
 
-         IF (TOK(1) .EQ. 'LTL') THEN
-            
-            ILT = ILT + 1
+      do j = 1, ot_lakes_n(iot)
+        ipoint = 4 + j * 2 - 1
+        read (tok(ipoint), * ) ot_lakes_i(iot,j)
+        read (tok(ipoint + 1), * ) ot_lakes_j(iot,j)
+      end do
 
-            READ (TOK(2),*) LAND_TARGET_I(ILT)
-            READ (TOK(3),*) LAND_TARGET_J(ILT)
-            READ (TOK(4),*) LT_LAKES_N(ILT)
+    end if
 
-            DO J = 1, LT_LAKES_N(ILT)
-               IPOINT = 4 + J*2 - 1
-               READ (TOK(IPOINT),*) LT_LAKES_I(ILT,J)
-               READ (TOK(IPOINT+1),*) LT_LAKES_J(ILT,J)
-            END DO
+    if (tok(1) == 'GTO') then
 
-         END IF
+      igt = igt + 1
 
-         IF (TOK(1) .EQ. 'GL') THEN
+      read (tok(2), * ) glocean_target_i(igt)
+      read (tok(3), * ) glocean_target_j(igt)
+      read (tok(4), * ) ot_glakes_n(igt)
 
-            IGL = IGL + 1
+      do j = 1, ot_glakes_n(igt)
+        ipoint = 4 + j * 2 - 1
+        read (tok(ipoint), * ) ot_glakes_i(igt,j)
+        read (tok(ipoint + 1), * ) ot_glakes_j(igt,j)
+      end do
 
-            READ (TOK(2),*) GREAT_LAKES_I(IGL)
-            READ (TOK(3),*) GREAT_LAKES_J(IGL)
-            READ (TOK(4),*) GL_DELAY(IGL)
-            READ (TOK(5),*) GL_LAND_N(IGL)
+    end if
 
-            DO J = 1, GL_LAND_N(IGL)
-               IPOINT = 5 + J*2 - 1
-               READ (TOK(IPOINT),*)   GL_LAND_I(IGL,J)
-               READ (TOK(IPOINT+1),*) GL_LAND_J(IGL,J)
-            END DO
+    if (tok(1) == 'LTL') then
 
-         END IF
+      ilt = ilt + 1
 
-      END DO
+      read (tok(2), * ) land_target_i(ilt)
+      read (tok(3), * ) land_target_j(ilt)
+      read (tok(4), * ) lt_lakes_n(ilt)
 
-  999 CONTINUE
+      do j = 1, lt_lakes_n(ilt)
+        ipoint = 4 + j * 2 - 1
+        read (tok(ipoint), * ) lt_lakes_i(ilt,j)
+        read (tok(ipoint + 1), * ) lt_lakes_j(ilt,j)
+      end do
 
-      OCEAN_TARGET_N = IOT
-      GLOCEAN_TARGET_N = IGT
-      LAND_TARGET_N  = ILT
-      GREAT_LAKES_N  = IGL
+    end if
 
-C     *
-C     * WRITE OCEAN CELL TARGETTING INFORMATION TO STANDARD OUTPUT
-C     *
-      
-      WRITE(6,'(A)')
-      WRITE(6,'(A)') ' OCEAN CELLS TARGETTED BY LAKES (P-E):'
-      WRITE(6,'(A)')
+    if (tok(1) == 'GL') then
 
-      DO I = 1, OCEAN_TARGET_N
-         WRITE(6,1000) OCEAN_TARGET_I(I),OCEAN_TARGET_J(I),
-     1        (OT_LAKES_I(I,K),OT_LAKES_J(I,K),K=1,OT_LAKES_N(I))
-      END DO
+      igl = igl + 1
 
+      read (tok(2), * ) great_lakes_i(igl)
+      read (tok(3), * ) great_lakes_j(igl)
+      read (tok(4), * ) gl_delay(igl)
+      read (tok(5), * ) gl_land_n(igl)
 
-      WRITE(6,'(A)')
-      WRITE(6,'(A)') ' OCEAN CELLS TARGETTED BY GrLAKES (P-E):'
-      WRITE(6,'(A)')
+      do j = 1, gl_land_n(igl)
+        ipoint = 5 + j * 2 - 1
+        read (tok(ipoint), * )   gl_land_i(igl,j)
+        read (tok(ipoint + 1), * ) gl_land_j(igl,j)
+      end do
 
-      DO I = 1, GLOCEAN_TARGET_N
-         WRITE(6,1000) GLOCEAN_TARGET_I(I),GLOCEAN_TARGET_J(I),
-     1        (OT_GLAKES_I(I,K),OT_GLAKES_J(I,K),K=1,OT_GLAKES_N(I))
-      END DO
+    end if
+
+  end do
+
+999 continue
+
+  ocean_target_n = iot
+  glocean_target_n = igt
+  land_target_n  = ilt
+  great_lakes_n  = igl
+
+  !     *
+  !     * write ocean cell targetting information to standard output
+  !     *
+
+  write(6,'(A)')
+  write(6,'(A)') ' OCEAN CELLS TARGETTED BY LAKES (P - E):'
+  write(6,'(A)')
+
+  do i = 1, ocean_target_n
+    write(6,1000) ocean_target_i(i),ocean_target_j(i), &
+         (ot_lakes_i(i,k),ot_lakes_j(i,k),k = 1,ot_lakes_n(i))
+  end do
 
 
-C     *
-C     * WRITE LAND CELL TARGETTING INFORMATION TO STANDARD OUTPUT
-C     *
-      
-      WRITE(6,'(A)')
-      WRITE(6,'(A)') ' LAND CELLS TARGETTED BY LAKES (SURFACE FLOW):'
-      WRITE(6,'(A)')
+  write(6,'(A)')
+  write(6,'(A)') ' OCEAN CELLS TARGETTED BY GrLAKES (P - E):'
+  write(6,'(A)')
 
-      DO I = 1, LAND_TARGET_N
-         WRITE(6,1000) LAND_TARGET_I(I),LAND_TARGET_J(I),
-     1        (LT_LAKES_I(I,K),LT_LAKES_J(I,K),K=1,LT_LAKES_N(I))
-      END DO
+  do i = 1, glocean_target_n
+    write(6,1000) glocean_target_i(i),glocean_target_j(i), &
+         (ot_glakes_i(i,k),ot_glakes_j(i,k),k = 1,ot_glakes_n(i))
+  end do
 
-C     *
-C     * WRITE GREAT LAKES ROUTING INFORMATION
-C     *
 
-      WRITE(6,'(A)')
-      WRITE(6,'(A,A)') ' GREAT LAKES CELLS TARGETTED BY LAND ', 
-     1               '(SURFACE FLOW):'
-      WRITE(6,'(A)')
+  !     *
+  !     * write land cell targetting information to standard output
+  !     *
 
-      DO I = 1, GREAT_LAKES_N
-         WRITE(6,1001) GREAT_LAKES_I(I),GREAT_LAKES_J(I),GL_DELAY(I),
-     /        (GL_LAND_I(I,K),GL_LAND_J(I,K),K=1,GL_LAND_N(I))
-      END DO
-      CLOSE(LULK)
-C      
-      RETURN
-C---------------------------------------------------------------------
- 1000 FORMAT(I8,',',I2,3X,'<-',3X,10(I2,',',I2,3X))
- 1001 FORMAT(I8,',',I2,' (AT ',F5.1,' DAYS)',3X,'<-',3X,
-     /       10(I2,',',I2,3X))
-      END
+  write(6,'(A)')
+  write(6,'(A)') ' LAND CELLS TARGETTED BY LAKES (SURFACE FLOW):'
+  write(6,'(A)')
+
+  do i = 1, land_target_n
+    write(6,1000) land_target_i(i),land_target_j(i), &
+         (lt_lakes_i(i,k),lt_lakes_j(i,k),k = 1,lt_lakes_n(i))
+  end do
+
+  !     *
+  !     * write great lakes routing information
+  !     *
+
+  write(6,'(A)')
+  write(6,'(A,A)') ' GREAT LAKES CELLS TARGETTED BY LAND ', &
+                '(SURFACE FLOW):'
+  write(6,'(A)')
+
+  do i = 1, great_lakes_n
+    write(6,1001) great_lakes_i(i),great_lakes_j(i),gl_delay(i), &
+         (gl_land_i(i,k),gl_land_j(i,k),k = 1,gl_land_n(i))
+  end do
+  close(lulk)
+  !
+  return
+  !---------------------------------------------------------------------
+1000 format(i8,',',i2,3x,' < - ',3x,10(i2,',',i2,3x))
+1001 format(i8,',',i2,' (AT ',f5.1,' DAYS)',3x,' < - ',3x, &
+        10(i2,',',i2,3x))
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

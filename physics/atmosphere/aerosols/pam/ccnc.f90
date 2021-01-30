@@ -1,376 +1,388 @@
-      SUBROUTINE CCNC(CECDNC,CERCI,CICDNC,CIRCI,CEWETRB,CEDDNSL, &
-                      CEDDNIS,CENUIO,CEMOLW,CEKAPPA,CIWETRB,CIDDNSL, &
-                      CIDDNIS,CINUIO,CIMOLW,CIKAPPA,CIEPSM,PEN0, &
-                      PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                      PIPSI,PIPHIS0,PIDPHI0,ZCLF,CLWC,SV,TA,ZCTHR, &
-                      ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CLOUD CONDENSATION NUMBER NUCLEI CONCENTRATION FOR GIVEN
-!     MAXIMUM SUPERSATURATION IN CLOUD LAYER.
-!
-!     HISTORY:
-!     --------
-!     * JUN 10/2014 - K.VONSALZEN   CODE CLEAN-UP: EXTERNAL CLOUD
-!     *                             THRESHOLD, REPLACE CALCULATIONS OF
-!     *                             CLOUD DROPLET NUMBER AND CRITICAL
-!     *                             SIZE BY INSTANTANEOUS VALUES
-!     * FEB 27/2014 - K.VONSALZEN   MORE EFFICIENT GATHERING
-!                                   OF CLOUD LAYERS
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SCPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,KEXT) :: CECDNC,CERCI
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA)      :: CICDNC,CIRCI
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: SV
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) ::    ZCLF,CLWC,TA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI, &
-                                                   PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIPHIS0,PIDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEXTB) :: &
-                                                   CEWETRB,CEDDNSL, &
-                                                   CEDDNIS,CENUIO, &
-                                                   CEMOLW,CEKAPPA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISINTB) :: &
-                                                   CIWETRB,CIDDNSL, &
-                                                   CIDDNIS,CINUIO, &
-                                                   CIMOLW,CIKAPPA, &
-                                                   CIEPSM
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TEN0,TEPHI0,TEPSI, &
-                                                   TEPHIS0,TEDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TERCI,TECDNC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TIN0,TIPHI0,TIPSI, &
-                                                   TIPHIS0,TIDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:,:) ::         TIRCI,TICDNC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TEWETRB,TEDDNSL, &
-                                                   TEDDNIS,TENUIO, &
-                                                   TEMOLW,TEKAPPA, &
-                                                   TERC,TESC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TIWETRB,TIDDNSL, &
-                                                   TIDDNIS,TINUIO, &
-                                                   TIMOLW,TIKAPPA, &
-                                                   TIRC,TISC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) ::       TIEPSM
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: SVT,TAT
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: ILGAT,LB,LT,L0
-      LOGICAL, ALLOCATABLE, DIMENSION(:,:) :: KLCLC
-!
-!     * PARAMETERS.
-!
-      INTEGER, PARAMETER :: LEVAT=1
-      INTEGER, PARAMETER :: LOFFS=1
-      LOGICAL :: KCLD
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY.
-!
-      ALLOCATE(KLCLC(ILGA,LEVA))
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      IF ( KEXT > 0 ) THEN
-        CECDNC=YNA
-        DO KX=1,KEXT
-          CERCI(:,:,KX)=YNA
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        CICDNC=YNA
-        CIRCI=YNA
-      ENDIF
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( (1.-ZCLF(IL,L)) < ZCTHR .AND. CLWC(IL,L) > YSMALL ) THEN
-          KLCLC(IL,L)=.TRUE.
-        ELSE
-          KLCLC(IL,L)=.FALSE.
-        ENDIF
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * FIND BOTTOM AND TOP INDEX FOR CLOUD LAYERS.
-!
-      ILGATT=0
-      DO IL=1,ILGA
-        KCLD=.FALSE.
-!
-!       * DETERMINE TOTAL NUMBER OF CLOUD LAYERS.
-!
-        IF ( KLCLC(IL,LEVA) ) THEN
-          KCLD=.TRUE.
-          ILGATT=ILGATT+1
-        ENDIF
-        DO L=LEVA,2,-1
-          IF ( .NOT.KCLD .AND. KLCLC(IL,L-1) ) THEN
-            KCLD=.TRUE.
-            ILGATT=ILGATT+1
-          ELSE IF ( KCLD .AND. .NOT.KLCLC(IL,L-1) ) THEN
-            KCLD=.FALSE.
-          ENDIF
-        ENDDO
-        IF ( KCLD .AND. KLCLC(IL,1) ) THEN
-          KCLD=.FALSE.
-        ENDIF
-      ENDDO
-!
-!     * ALLOCATE ARRAYS TO SAVE CLOUD LAYER LOCATION AND LEVEL INDICES.
-!
-      IF ( ILGATT > 0 ) THEN
-        ALLOCATE(ILGAT(ILGATT))
-        ALLOCATE(LB(ILGATT))
-        ALLOCATE(LT(ILGATT))
-        ALLOCATE(L0(ILGATT))
-!
-        ILGT=0
-        DO IL=1,ILGA
-          KCLD=.FALSE.
-!
-!         * DETECT BOTTOM AND TOP OF EACH CLOUD LAYER.
-!
-          IF ( KLCLC(IL,LEVA) ) THEN
-            KCLD=.TRUE.
-            ILGT=ILGT+1
-            LB(ILGT)=LEVA
-            L0(ILGT)=LEVA
-            ILGAT(ILGT)=IL
-          ENDIF
-          DO L=LEVA,2,-1
-            IF ( .NOT.KCLD .AND. KLCLC(IL,L-1) ) THEN
-              KCLD=.TRUE.
-              ILGT=ILGT+1
-              LB(ILGT)=L-1
-              L0(ILGT)=MIN(LB(ILGT)+LOFFS,LEVA)
-              ILGAT(ILGT)=IL
-            ELSE IF ( KCLD .AND. .NOT.KLCLC(IL,L-1) ) THEN
-              KCLD=.FALSE.
-              LT(ILGT)=L
-            ENDIF
-          ENDDO
-          IF ( KCLD .AND. KLCLC(IL,1) ) THEN
-            KCLD=.FALSE.
-            LT(ILGT)=1
-          ENDIF
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATION OF ARRAYS.
-!
-      IF ( ILGATT > 0 ) THEN
-        ALLOCATE(SVT(ILGATT,LEVAT))
-        ALLOCATE(TAT(ILGATT,LEVAT))
-        IF ( ISEXTB > 0 ) THEN
-          ALLOCATE(TEDDNSL(ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TEDDNIS(ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TENUIO (ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TEKAPPA(ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TEMOLW (ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TEWETRB(ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TERC   (ILGATT,LEVAT,ISEXTB))
-          ALLOCATE(TESC   (ILGATT,LEVAT,ISEXTB))
-        ENDIF
-        IF ( ISAEXT > 0 ) THEN
-          ALLOCATE(TEN0   (ILGATT,LEVAT,ISAEXT))
-          ALLOCATE(TEPHI0 (ILGATT,LEVAT,ISAEXT))
-          ALLOCATE(TEPSI  (ILGATT,LEVAT,ISAEXT))
-          ALLOCATE(TEPHIS0(ILGATT,LEVAT,ISAEXT))
-          ALLOCATE(TEDPHI0(ILGATT,LEVAT,ISAEXT))
-        ENDIF
-        IF ( KEXT > 0 ) THEN
-          ALLOCATE(TECDNC (ILGATT,LEVAT,KEXT))
-          ALLOCATE(TERCI  (ILGATT,LEVAT,KEXT))
-        ENDIF
-        IF ( ISINTB > 0 ) THEN
-          ALLOCATE(TIDDNSL(ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TIDDNIS(ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TINUIO (ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TIKAPPA(ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TIMOLW (ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TIWETRB(ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TIRC   (ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TISC   (ILGATT,LEVAT,ISINTB))
-          ALLOCATE(TIEPSM (ILGATT,LEVAT,ISINTB))
-        ENDIF
-        IF ( ISAINT > 0 ) THEN
-          ALLOCATE(TIN0   (ILGATT,LEVAT,ISAINT))
-          ALLOCATE(TIPHI0 (ILGATT,LEVAT,ISAINT))
-          ALLOCATE(TIPSI  (ILGATT,LEVAT,ISAINT))
-          ALLOCATE(TIPHIS0(ILGATT,LEVAT,ISAINT))
-          ALLOCATE(TIDPHI0(ILGATT,LEVAT,ISAINT))
-        ENDIF
-        IF ( KINT > 0 ) THEN
-          ALLOCATE(TICDNC (ILGATT,LEVAT))
-          ALLOCATE(TIRCI  (ILGATT,LEVAT))
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION OF AIR AND AEROSOL PROPERTIES FOR SUBCLOUD LAYER.
-!
-      DO IL=1,ILGATT
-        ILO=ILGAT(IL)
-        SVT(IL,1)=SV(ILO,LB(IL))
-        TAT(IL,1)=TA(ILO,LB(IL))
-        IF ( ISEXTB > 0 ) THEN
-          TEDDNSL (IL,1,:)=CEDDNSL(ILO,L0(IL),:)
-          TEDDNIS (IL,1,:)=CEDDNIS(ILO,L0(IL),:)
-          TENUIO  (IL,1,:)=CENUIO (ILO,L0(IL),:)
-          TEKAPPA (IL,1,:)=CEKAPPA(ILO,L0(IL),:)
-          TEMOLW  (IL,1,:)=CEMOLW (ILO,L0(IL),:)
-          TEWETRB (IL,1,:)=CEWETRB(ILO,L0(IL),:)
-        ENDIF
-        IF ( ISAEXT > 0 ) THEN
-          TEN0   (IL,1,:)=PEN0   (ILO,L0(IL),:)
-          TEPHI0 (IL,1,:)=PEPHI0 (ILO,L0(IL),:)
-          TEPSI  (IL,1,:)=PEPSI  (ILO,L0(IL),:)
-          TEPHIS0(IL,1,:)=PEPHIS0(ILO,L0(IL),:)
-          TEDPHI0(IL,1,:)=PEDPHI0(ILO,L0(IL),:)
-        ENDIF
-        IF ( ISINTB > 0 ) THEN
-          TIDDNSL (IL,1,:)=CIDDNSL(ILO,L0(IL),:)
-          TIDDNIS (IL,1,:)=CIDDNIS(ILO,L0(IL),:)
-          TINUIO  (IL,1,:)=CINUIO (ILO,L0(IL),:)
-          TIKAPPA (IL,1,:)=CIKAPPA(ILO,L0(IL),:)
-          TIMOLW  (IL,1,:)=CIMOLW (ILO,L0(IL),:)
-          TIWETRB (IL,1,:)=CIWETRB(ILO,L0(IL),:)
-          TIEPSM  (IL,1,:)=CIEPSM (ILO,L0(IL),:)
-        ENDIF
-        IF ( ISAINT > 0 ) THEN
-          TIN0   (IL,1,:)=PIN0   (ILO,L0(IL),:)
-          TIPHI0 (IL,1,:)=PIPHI0 (ILO,L0(IL),:)
-          TIPSI  (IL,1,:)=PIPSI  (ILO,L0(IL),:)
-          TIPHIS0(IL,1,:)=PIPHIS0(ILO,L0(IL),:)
-          TIDPHI0(IL,1,:)=PIDPHI0(ILO,L0(IL),:)
-        ENDIF
-      ENDDO
-!
-!     * DIAGNOSE CCN MASS MIXING RATIO AND CRITICAL RADIUS.
-!
-      IF ( ILGATT > 0 ) THEN
-        CALL CCNPAR(TERC,TESC,TIRC,TISC,TAT,TEDDNSL,TEDDNIS, &
-                    TENUIO,TEKAPPA,TEMOLW,TIDDNSL,TIDDNIS,TINUIO, &
-                    TIKAPPA,TIMOLW,TIEPSM,SVT,ILGATT,LEVAT, &
-                    IEXKAP,IINKAP)
-        CALL CNCDNCA(TECDNC,TERCI,TICDNC,TIRCI,TEWETRB,TERC,TESC, &
-                     TIWETRB,TIRC,TISC,TEN0,TEPHI0,TEPSI,TEPHIS0, &
-                     TEDPHI0,TIN0,TIPHI0,TIPSI,TIPHIS0,TIDPHI0,SVT, &
-                     ILGATT,LEVAT)
-      ENDIF
-!
-!     * APPLY RESULTS TO ENTIRE CLOUD LAYER.
-!
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-        DO IL=1,ILGATT
-          ILO=ILGAT(IL)
-          CECDNC(ILO,LT(IL):LB(IL),KX)=TECDNC(IL,1,KX)
-          CERCI (ILO,LT(IL):LB(IL),KX)=TERCI (IL,1,KX)
-        ENDDO
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        DO IL=1,ILGATT
-          ILO=ILGAT(IL)
-          CICDNC(ILO,LT(IL):LB(IL))=TICDNC(IL,1)
-          CIRCI (ILO,LT(IL):LB(IL))=TIRCI (IL,1)
-        ENDDO
-      ENDIF
-      DO IL=1,ILGATT
-        ILO=ILGAT(IL)
-        SV(ILO,LT(IL):LB(IL))=SVT(IL,1)
-      ENDDO
-!
-!     * DEALLOCATION OF ARRAYS.
-!
-      IF ( ILGATT > 0 ) THEN
-        DEALLOCATE(ILGAT)
-        DEALLOCATE(LB)
-        DEALLOCATE(LT)
-        DEALLOCATE(L0)
-        DEALLOCATE(SVT)
-        DEALLOCATE(TAT)
-        IF ( ISEXTB > 0 ) THEN
-          DEALLOCATE(TEDDNSL)
-          DEALLOCATE(TEDDNIS)
-          DEALLOCATE(TENUIO )
-          DEALLOCATE(TEKAPPA)
-          DEALLOCATE(TEMOLW )
-          DEALLOCATE(TEWETRB)
-          DEALLOCATE(TERC   )
-          DEALLOCATE(TESC   )
-        ENDIF
-        IF ( ISAEXT > 0 ) THEN
-          DEALLOCATE(TEN0   )
-          DEALLOCATE(TEPHI0 )
-          DEALLOCATE(TEPSI  )
-          DEALLOCATE(TEPHIS0)
-          DEALLOCATE(TEDPHI0)
-        ENDIF
-        IF ( KEXT > 0 ) THEN
-          DEALLOCATE(TECDNC )
-          DEALLOCATE(TERCI  )
-        ENDIF
-        IF ( ISINTB > 0 ) THEN
-          DEALLOCATE(TIDDNSL)
-          DEALLOCATE(TIDDNIS)
-          DEALLOCATE(TINUIO )
-          DEALLOCATE(TIKAPPA)
-          DEALLOCATE(TIMOLW )
-          DEALLOCATE(TIWETRB)
-          DEALLOCATE(TIRC   )
-          DEALLOCATE(TISC   )
-          DEALLOCATE(TIEPSM )
-        ENDIF
-        IF ( ISAINT > 0 ) THEN
-          DEALLOCATE(TIN0   )
-          DEALLOCATE(TIPHI0 )
-          DEALLOCATE(TIPSI  )
-          DEALLOCATE(TIPHIS0)
-          DEALLOCATE(TIDPHI0)
-        ENDIF
-        IF ( KINT > 0 ) THEN
-          DEALLOCATE(TICDNC )
-          DEALLOCATE(TIRCI  )
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * LIMIT RANGE FOR CRITICAL RADIUS RESULTS.
-!
-      IF ( KEXT > 0 ) THEN
-        DO KX=1,KEXT
-          ISMIN=PEISMNK(KX)
-          ISMAX=PEISMXK(KX)
-          RMIN=PEDRYR(ISMIN)%VL
-          RMAX=PEDRYR(ISMAX)%VR
-          WHERE ( ABS(CERCI(:,:,KX)-YNA) > YTINY )
-            CERCI(:,:,KX)=MIN(MAX(CERCI(:,:,KX),RMIN),RMAX)
-          ENDWHERE
-        ENDDO
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        RMIN=PIDRYR(1     )%VL
-        RMAX=PIDRYR(ISAINT)%VR
-        WHERE ( ABS(CIRCI-YNA) > YTINY )
-          CIRCI=MIN(MAX(CIRCI,RMIN),RMAX)
-        ENDWHERE
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE MEMORY.
-!
-      DEALLOCATE(KLCLC)
-!
-      END SUBROUTINE CCNC
+subroutine ccnc(cecdnc,cerci,cicdnc,circi,cewetrb,ceddnsl, &
+                ceddnis,cenuio,cemolw,cekappa,ciwetrb,ciddnsl, &
+                ciddnis,cinuio,cimolw,cikappa,ciepsm,pen0, &
+                pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
+                pipsi,piphis0,pidphi0,zclf,clwc,sv,ta,zcthr, &
+                ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     cloud condensation number nuclei concentration for given
+  !     maximum supersaturation in cloud layer.
+  !
+  !     history:
+  !     --------
+  !     * jun 10/2014 - k.vonsalzen   code clean-up: external cloud
+  !     *                             threshold, replace calculations of
+  !     *                             cloud droplet number and critical
+  !     *                             size by instantaneous values
+  !     * feb 27/2014 - k.vonsalzen   more efficient gathering
+  !                                   of cloud layers
+  !     * feb 10/2010 - k.vonsalzen   newly installed
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use scparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(inout), dimension(ilga,leva,kext) :: cecdnc
+  real, intent(inout), dimension(ilga,leva,kext) :: cerci
+  real, intent(inout), dimension(ilga,leva)      :: cicdnc
+  real, intent(inout), dimension(ilga,leva)      :: circi
+  real, intent(inout), dimension(ilga,leva) :: sv
+  real, intent(in), dimension(ilga,leva) :: zclf
+  real, intent(in), dimension(ilga,leva) :: clwc
+  real, intent(in), dimension(ilga,leva) :: ta
+  real, intent(in), dimension(ilga,leva,isaext) :: pen0
+  real, intent(in), dimension(ilga,leva,isaext) :: pephi0
+  real, intent(in), dimension(ilga,leva,isaext) :: pepsi
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pin0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
+  real, intent(in), dimension(ilga,leva,isextb) :: cewetrb
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnsl
+  real, intent(in), dimension(ilga,leva,isextb) :: ceddnis
+  real, intent(in), dimension(ilga,leva,isextb) :: cenuio
+  real, intent(in), dimension(ilga,leva,isextb) :: cemolw
+  real, intent(in), dimension(ilga,leva,isextb) :: cekappa
+  real, intent(in), dimension(ilga,leva,isintb) :: ciwetrb
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnsl
+  real, intent(in), dimension(ilga,leva,isintb) :: ciddnis
+  real, intent(in), dimension(ilga,leva,isintb) :: cinuio
+  real, intent(in), dimension(ilga,leva,isintb) :: cimolw
+  real, intent(in), dimension(ilga,leva,isintb) :: cikappa
+  real, intent(in), dimension(ilga,leva,isintb) :: ciepsm
+  real, allocatable, dimension(:,:,:) ::       ten0,tephi0,tepsi, &
+                                                   tephis0,tedphi0
+  real, allocatable, dimension(:,:,:) ::       terci,tecdnc
+  real, allocatable, dimension(:,:,:) ::       tin0,tiphi0,tipsi, &
+                                                   tiphis0,tidphi0
+  real, allocatable, dimension(:,:) ::         tirci,ticdnc
+  real, allocatable, dimension(:,:,:) ::       tewetrb,teddnsl, &
+                                                   teddnis,tenuio, &
+                                                   temolw,tekappa, &
+                                                   terc,tesc
+  real, allocatable, dimension(:,:,:) ::       tiwetrb,tiddnsl, &
+                                                   tiddnis,tinuio, &
+                                                   timolw,tikappa, &
+                                                   tirc,tisc
+  real, allocatable, dimension(:,:,:) ::       tiepsm
+  real, allocatable, dimension(:,:) :: svt,tat
+  integer, allocatable, dimension(:) :: ilgat,lb,lt,l0
+  logical, allocatable, dimension(:,:) :: klclc
+  !
+  !     * parameters.
+  !
+  integer, parameter :: levat = 1
+  integer, parameter :: loffs = 1
+  logical :: kcld
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory.
+  !
+  allocate(klclc(ilga,leva))
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  if (kext > 0) then
+    cecdnc = yna
+    do kx = 1,kext
+      cerci(:,:,kx) = yna
+    end do
+  end if
+  if (kint > 0) then
+    cicdnc = yna
+    circi = yna
+  end if
+  do l = 1,leva
+    do il = 1,ilga
+      if ( (1. - zclf(il,l)) < zcthr .and. clwc(il,l) > ysmall) then
+        klclc(il,l) = .true.
+      else
+        klclc(il,l) = .false.
+      end if
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * find bottom and top index for cloud layers.
+  !
+  ilgatt = 0
+  do il = 1,ilga
+    kcld = .false.
+    !
+    !       * determine total number of cloud layers.
+    !
+    if (klclc(il,leva) ) then
+      kcld = .true.
+      ilgatt = ilgatt + 1
+    end if
+    do l = leva,2, - 1
+      if ( .not.kcld .and. klclc(il,l - 1) ) then
+        kcld = .true.
+        ilgatt = ilgatt + 1
+      else if (kcld .and. .not.klclc(il,l - 1) ) then
+        kcld = .false.
+      end if
+    end do
+    if (kcld .and. klclc(il,1) ) then
+      kcld = .false.
+    end if
+  end do
+  !
+  !     * allocate arrays to save cloud layer location and level indices.
+  !
+  if (ilgatt > 0) then
+    allocate(ilgat(ilgatt))
+    allocate(lb(ilgatt))
+    allocate(lt(ilgatt))
+    allocate(l0(ilgatt))
+    !
+    ilgt = 0
+    do il = 1,ilga
+      kcld = .false.
+      !
+      !         * detect bottom and top of each cloud layer.
+      !
+      if (klclc(il,leva) ) then
+        kcld = .true.
+        ilgt = ilgt + 1
+        lb(ilgt) = leva
+        l0(ilgt) = leva
+        ilgat(ilgt) = il
+      end if
+      do l = leva,2, - 1
+        if ( .not.kcld .and. klclc(il,l - 1) ) then
+          kcld = .true.
+          ilgt = ilgt + 1
+          lb(ilgt) = l - 1
+          l0(ilgt) = min(lb(ilgt) + loffs,leva)
+          ilgat(ilgt) = il
+        else if (kcld .and. .not.klclc(il,l - 1) ) then
+          kcld = .false.
+          lt(ilgt) = l
+        end if
+      end do
+      if (kcld .and. klclc(il,1) ) then
+        kcld = .false.
+        lt(ilgt) = 1
+      end if
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * allocation of arrays.
+  !
+  if (ilgatt > 0) then
+    allocate(svt(ilgatt,levat))
+    allocate(tat(ilgatt,levat))
+    if (isextb > 0) then
+      allocate(teddnsl(ilgatt,levat,isextb))
+      allocate(teddnis(ilgatt,levat,isextb))
+      allocate(tenuio (ilgatt,levat,isextb))
+      allocate(tekappa(ilgatt,levat,isextb))
+      allocate(temolw (ilgatt,levat,isextb))
+      allocate(tewetrb(ilgatt,levat,isextb))
+      allocate(terc   (ilgatt,levat,isextb))
+      allocate(tesc   (ilgatt,levat,isextb))
+    end if
+    if (isaext > 0) then
+      allocate(ten0   (ilgatt,levat,isaext))
+      allocate(tephi0 (ilgatt,levat,isaext))
+      allocate(tepsi  (ilgatt,levat,isaext))
+      allocate(tephis0(ilgatt,levat,isaext))
+      allocate(tedphi0(ilgatt,levat,isaext))
+    end if
+    if (kext > 0) then
+      allocate(tecdnc (ilgatt,levat,kext))
+      allocate(terci  (ilgatt,levat,kext))
+    end if
+    if (isintb > 0) then
+      allocate(tiddnsl(ilgatt,levat,isintb))
+      allocate(tiddnis(ilgatt,levat,isintb))
+      allocate(tinuio (ilgatt,levat,isintb))
+      allocate(tikappa(ilgatt,levat,isintb))
+      allocate(timolw (ilgatt,levat,isintb))
+      allocate(tiwetrb(ilgatt,levat,isintb))
+      allocate(tirc   (ilgatt,levat,isintb))
+      allocate(tisc   (ilgatt,levat,isintb))
+      allocate(tiepsm (ilgatt,levat,isintb))
+    end if
+    if (isaint > 0) then
+      allocate(tin0   (ilgatt,levat,isaint))
+      allocate(tiphi0 (ilgatt,levat,isaint))
+      allocate(tipsi  (ilgatt,levat,isaint))
+      allocate(tiphis0(ilgatt,levat,isaint))
+      allocate(tidphi0(ilgatt,levat,isaint))
+    end if
+    if (kint > 0) then
+      allocate(ticdnc (ilgatt,levat))
+      allocate(tirci  (ilgatt,levat))
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization of air and aerosol properties for subcloud layer.
+  !
+  do il = 1,ilgatt
+    ilo = ilgat(il)
+    svt(il,1) = sv(ilo,lb(il))
+    tat(il,1) = ta(ilo,lb(il))
+    if (isextb > 0) then
+      teddnsl (il,1,:) = ceddnsl(ilo,l0(il),:)
+      teddnis (il,1,:) = ceddnis(ilo,l0(il),:)
+      tenuio  (il,1,:) = cenuio (ilo,l0(il),:)
+      tekappa (il,1,:) = cekappa(ilo,l0(il),:)
+      temolw  (il,1,:) = cemolw (ilo,l0(il),:)
+      tewetrb (il,1,:) = cewetrb(ilo,l0(il),:)
+    end if
+    if (isaext > 0) then
+      ten0   (il,1,:) = pen0   (ilo,l0(il),:)
+      tephi0 (il,1,:) = pephi0 (ilo,l0(il),:)
+      tepsi  (il,1,:) = pepsi  (ilo,l0(il),:)
+      tephis0(il,1,:) = pephis0(ilo,l0(il),:)
+      tedphi0(il,1,:) = pedphi0(ilo,l0(il),:)
+    end if
+    if (isintb > 0) then
+      tiddnsl (il,1,:) = ciddnsl(ilo,l0(il),:)
+      tiddnis (il,1,:) = ciddnis(ilo,l0(il),:)
+      tinuio  (il,1,:) = cinuio (ilo,l0(il),:)
+      tikappa (il,1,:) = cikappa(ilo,l0(il),:)
+      timolw  (il,1,:) = cimolw (ilo,l0(il),:)
+      tiwetrb (il,1,:) = ciwetrb(ilo,l0(il),:)
+      tiepsm  (il,1,:) = ciepsm (ilo,l0(il),:)
+    end if
+    if (isaint > 0) then
+      tin0   (il,1,:) = pin0   (ilo,l0(il),:)
+      tiphi0 (il,1,:) = piphi0 (ilo,l0(il),:)
+      tipsi  (il,1,:) = pipsi  (ilo,l0(il),:)
+      tiphis0(il,1,:) = piphis0(ilo,l0(il),:)
+      tidphi0(il,1,:) = pidphi0(ilo,l0(il),:)
+    end if
+  end do
+  !
+  !     * diagnose ccn mass mixing ratio and critical radius.
+  !
+  if (ilgatt > 0) then
+    call ccnpar(terc,tesc,tirc,tisc,tat,teddnsl,teddnis, &
+                tenuio,tekappa,temolw,tiddnsl,tiddnis,tinuio, &
+                tikappa,timolw,tiepsm,svt,ilgatt,levat, &
+                iexkap,iinkap)
+    call cncdnca(tecdnc,terci,ticdnc,tirci,tewetrb,terc,tesc, &
+                 tiwetrb,tirc,tisc,ten0,tephi0,tepsi,tephis0, &
+                 tedphi0,tin0,tiphi0,tipsi,tiphis0,tidphi0,svt, &
+                 ilgatt,levat)
+  end if
+  !
+  !     * apply results to entire cloud layer.
+  !
+  if (kext > 0) then
+    do kx = 1,kext
+      do il = 1,ilgatt
+        ilo = ilgat(il)
+        cecdnc(ilo,lt(il):lb(il),kx) = tecdnc(il,1,kx)
+        cerci (ilo,lt(il):lb(il),kx) = terci (il,1,kx)
+      end do
+    end do
+  end if
+  if (kint > 0) then
+    do il = 1,ilgatt
+      ilo = ilgat(il)
+      cicdnc(ilo,lt(il):lb(il)) = ticdnc(il,1)
+      circi (ilo,lt(il):lb(il)) = tirci (il,1)
+    end do
+  end if
+  do il = 1,ilgatt
+    ilo = ilgat(il)
+    sv(ilo,lt(il):lb(il)) = svt(il,1)
+  end do
+  !
+  !     * deallocation of arrays.
+  !
+  if (ilgatt > 0) then
+    deallocate(ilgat)
+    deallocate(lb)
+    deallocate(lt)
+    deallocate(l0)
+    deallocate(svt)
+    deallocate(tat)
+    if (isextb > 0) then
+      deallocate(teddnsl)
+      deallocate(teddnis)
+      deallocate(tenuio)
+      deallocate(tekappa)
+      deallocate(temolw)
+      deallocate(tewetrb)
+      deallocate(terc)
+      deallocate(tesc)
+    end if
+    if (isaext > 0) then
+      deallocate(ten0)
+      deallocate(tephi0)
+      deallocate(tepsi)
+      deallocate(tephis0)
+      deallocate(tedphi0)
+    end if
+    if (kext > 0) then
+      deallocate(tecdnc)
+      deallocate(terci)
+    end if
+    if (isintb > 0) then
+      deallocate(tiddnsl)
+      deallocate(tiddnis)
+      deallocate(tinuio)
+      deallocate(tikappa)
+      deallocate(timolw)
+      deallocate(tiwetrb)
+      deallocate(tirc)
+      deallocate(tisc)
+      deallocate(tiepsm)
+    end if
+    if (isaint > 0) then
+      deallocate(tin0)
+      deallocate(tiphi0)
+      deallocate(tipsi)
+      deallocate(tiphis0)
+      deallocate(tidphi0)
+    end if
+    if (kint > 0) then
+      deallocate(ticdnc)
+      deallocate(tirci)
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * limit range for critical radius results.
+  !
+  if (kext > 0) then
+    do kx = 1,kext
+      ismin = peismnk(kx)
+      ismax = peismxk(kx)
+      rmin = pedryr(ismin)%vl
+      rmax = pedryr(ismax)%vr
+      where (abs(cerci(:,:,kx) - yna) > ytiny)
+        cerci(:,:,kx) = min(max(cerci(:,:,kx),rmin),rmax)
+      end where
+    end do
+  end if
+  if (kint > 0) then
+    rmin = pidryr(1)%vl
+    rmax = pidryr(isaint)%vr
+    where (abs(circi - yna) > ytiny)
+      circi = min(max(circi,rmin),rmax)
+    end where
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate memory.
+  !
+  deallocate(klclc)
+  !
+end subroutine ccnc

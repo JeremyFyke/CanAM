@@ -1,93 +1,103 @@
-      SUBROUTINE GETCTEMF (NLU,NEWFRAC,PREFRAC,C_CLIM_TIME,
-     1                     MONTH,IDAY,
-     2                     LNDCVRYR1,LNDCVRYR2,
-     3                     LCTEM,ICC,NTLD,NLON,NLAT,IJPAK,GG)
-C
-C     * FEB 29, 2016 - M.LAZARE. NEW ROUTINE BASED ON FIRST PART OF CTEM_INTERPOL_LAND_COVER.DK
-C     *                          TO OBTAIN NEXT MID-MONTH CTEM VEGETATION FRACTION FIELDS.
-C
-      IMPLICIT NONE
+subroutine getctemf (nlu,newfrac,prefrac,c_clim_time, &
+                           month,iday, &
+                           lndcvryr1,lndcvryr2, &
+                           lctem,icc,ntld,nlon,nlat,ijpak,gg)
+  !
+  !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_interpol_land_cover.dk
+  !     *                          to obtain next mid-month ctem vegetation fraction fields.
+  !
+  implicit none
 
-      integer NLU  ! I/O UNIT NUMBER FOR FILE THAT CONTAINS LAND COVER + MAY BE OTHER VARIABLES
-C
-C     * I/O FIELDS:
-C
-      REAL NEWFRAC(IJPAK,NTLD,ICC), PREFRAC(IJPAK,NTLD,ICC)
-      REAL C_CLIM_TIME(3,2)
-C
-      INTEGER LCTEM(ICC)
+  integer :: nlu ! i/o unit number for file that contains land cover + may be other variables
+  !
+  !     * i/o fields:
+  !
+  real :: newfrac(ijpak,ntld,icc)
+  real :: prefrac(ijpak,ntld,icc)
+  real :: c_clim_time(3,2)
+  !
+  integer, dimension(icc) :: lctem
 
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
-C
-C     * WORK ARRAY.
-C
-      REAL GG(*)
-C
-      INTEGER IJPAK,NTLD,K,M,NLON,NLAT,ICC
+  integer * 4 mynode
+  common /mpinfo/ mynode
+  !
+  !     * work array.
+  !
+  real :: gg( * )
+  !
+  integer :: ijpak
+  integer :: ntld
+  integer :: k
+  integer :: m
+  integer :: nlon
+  integer :: nlat
+  integer :: icc
 
-      INTEGER IDAY           ! Compressed time day     (1, 2, 3 ...   364, 365)
-      INTEGER MONTH          ! Extended time month     (1, 2, 3 ...  12)
-C
-      INTEGER LNDCVRYR1,LNDCVRYR2
-C
-C     * LOCAL DATA.
-C
-      INTEGER :: nc4to8
-C
-      INTEGER START_DAYS_OF_MONTHS(12), MID_MONTH_DAYS(12)
-      INTEGER MONTHP1, TMESTMP2
-C
-      DATA START_DAYS_OF_MONTHS /1,32,60,91,121,152,182,213,244,274,
-     &305,335/
-      DATA MID_MONTH_DAYS /15,46,74,105,135,166,196,227,258,288,319,
-     +349/
-C-----------------------------------------------------------------------------
-C     * FIND THE LAND COVER FOR THE CURRENT DAY USING VALUES
-C     * PREVIOUSLY EXTRACTED.
-C
-      LNDCVRYR1 = LNDCVRYR2*10000 + MONTH * 100 + IDAY - 
-     &            START_DAYS_OF_MONTHS(MONTH) + 1 ! FOR USE IN WRITECS
-C
-C     * AT THIS TIME I DO NOT HAVE LAND COVER BEYOND 2100 SO THE TIME STAMP
-C     * USED IN SAVING LAND COVER IN THE CM FILE IN WRITECS SUBROUTINE CANNOT 
-C     * BE GREATER THAN THE LAST DAY OF 2100.
-C
-      IF(LNDCVRYR1.GT.21001231) THEN
-        LNDCVRYR1 = 21001231
-      ENDIF
-C
-      C_CLIM_TIME(1,1)=LNDCVRYR2
-      C_CLIM_TIME(2,1)=MID_MONTH_DAYS(MONTH)
-      C_CLIM_TIME(3,1)=0.0
-C
-      MONTHP1 = MONTH + 1
-      IF (MONTHP1.NE.13)THEN
-        TMESTMP2 = LNDCVRYR2*100 + MONTH + 1
-        C_CLIM_TIME(1,2)=LNDCVRYR2
-        C_CLIM_TIME(2,2)=MID_MONTH_DAYS(MONTH+1)
-        C_CLIM_TIME(3,2)=0.0
-      ELSE IF( MONTHP1.EQ.13)THEN
-        TMESTMP2 = (LNDCVRYR2+1)*100 + 1 ! JANUARY OF NEXT YEAR
-        IF (TMESTMP2.GT.210012) TMESTMP2=210012
-        C_CLIM_TIME(1,2)=LNDCVRYR2+1
-        C_CLIM_TIME(2,2)=MID_MONTH_DAYS(1)
-        C_CLIM_TIME(3,2)=0.0
-      ENDIF
-C
-C     * 15th OF THIS MONTH VALUES NOW BECOME PREFRAC
-C
-      PREFRAC(:,:,:)=NEWFRAC(:,:,:)
-C
-C     * AND WE GET VALUES FOR THE 15th OF THE NEXT MONTH
-C
-      REWIND NLU
-      DO K = 1, ICC
-      DO M = 1, NTLD
-         CALL GETGGBX(NEWFRAC(1,M,K),NC4TO8("FRAC"),NLU,NLON,NLAT,
-     1                TMESTMP2,LCTEM(K),GG)
-      ENDDO
-      ENDDO
-C
-      RETURN
-      END
+  integer :: iday ! compressed time day     (1, 2, 3...   364, 365)
+  integer :: month ! extended time month     (1, 2, 3...  12)
+  !
+  integer :: lndcvryr1
+  integer :: lndcvryr2
+  !
+  !     * local data.
+  !
+  integer :: nc4to8
+  !
+  integer :: start_days_of_months(12)
+  integer :: mid_month_days(12)
+  integer :: monthp1
+  integer :: tmestmp2
+  !
+  data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
+ 305,335/
+  data mid_month_days /15,46,74,105,135,166,196,227,258,288,319, &
+ 349/
+  !-----------------------------------------------------------------------------
+  !     * find the land cover for the current day using values
+  !     * previously extracted.
+  !
+  lndcvryr1 = lndcvryr2 * 10000 + month * 100 + iday - &
+                  start_days_of_months(month) + 1 ! for use in writecs
+  !
+  !     * at this time i do not have land cover beyond 2100 so the time stamp
+  !     * used in saving land cover in the cm file in writecs subroutine cannot
+  !     * be greater than the last day of 2100.
+  !
+  if (lndcvryr1 > 21001231) then
+    lndcvryr1 = 21001231
+  end if
+  !
+  c_clim_time(1,1) = lndcvryr2
+  c_clim_time(2,1) = mid_month_days(month)
+  c_clim_time(3,1) = 0.0
+  !
+  monthp1 = month + 1
+  if (monthp1 /= 13) then
+    tmestmp2 = lndcvryr2 * 100 + month + 1
+    c_clim_time(1,2) = lndcvryr2
+    c_clim_time(2,2) = mid_month_days(month + 1)
+    c_clim_time(3,2) = 0.0
+  else if (monthp1 == 13) then
+    tmestmp2 = (lndcvryr2 + 1) * 100 + 1 ! january of next year
+    if (tmestmp2 > 210012) tmestmp2 = 210012
+    c_clim_time(1,2) = lndcvryr2 + 1
+    c_clim_time(2,2) = mid_month_days(1)
+    c_clim_time(3,2) = 0.0
+  end if
+  !
+  !     * 15th of this month values now become prefrac
+  !
+  prefrac(:,:,:) = newfrac(:,:,:)
+  !
+  !     * and we get values for the 15th of the next month
+  !
+  rewind nlu
+  do k = 1, icc
+    do m = 1, ntld
+      call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
+                      tmestmp2,lctem(k),gg)
+    end do
+  end do
+  !
+  return
+end

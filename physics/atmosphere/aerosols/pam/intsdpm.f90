@@ -1,138 +1,146 @@
-      SUBROUTINE INTSDPM(FMASS,FMASSD,PNUM,PMAS,PN0,PHI0,PSI, &
-                         PHIS0,DPHI0,DRYDN,WETRC,DRYRC,RADC, &
-                         RHOA,ISN,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PM2.5 AND PM10 CONCENTRATIONS.
-!
-!     HISTORY:
-!     --------
-!     * MAR 5/2018 - K.VONSALZEN   NEW
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SDCODE
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) ::  PHIS0,DPHI0,PNUM, &
-                                                      PMAS,PN0,PSI, &
-                                                      PHI0,WETRC,DRYDN
-      REAL, INTENT(IN), DIMENSION(ISEC)           :: DRYRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)      :: RHOA
-      REAL, INTENT(IN), DIMENSION(ISN)            :: RADC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISN) :: FMASS,FMASSD
-!
-      REAL, DIMENSION(ILGA,LEVA,ISN) :: FMOM3,FMOM3D
-      REAL, DIMENSION(:,:,:), ALLOCATABLE :: TPHIS0,TPHI0, &
-                                                      WETDN,ALFGR
-      REAL, DIMENSION(ISN) :: TPHIC
-!
-!-----------------------------------------------------------------------
-!     * INTEGRATE PLA SIZE DISTRIBUTION OVER GIVEN SUB-SECTIONS.
-!
-      TPHIC=LOG(RADC/R0)
-      RMOM3=3.
-      FMASS=0.
-      FMASSD=0.
-      FMOM3=0.
-      FMOM3D=0.
-      IF ( ISEC > 0 ) THEN
-!        ALLOCATE(TPHIS0(ILGA,LEVA,ISEC))
-!        ALLOCATE(TPHI0(ILGA,LEVA,ISEC))
-!        ALLOCATE(WETDN(ILGA,LEVA,ISEC))
-        ALLOCATE(ALFGR(ILGA,LEVA,ISEC))
-!
-!       * SECTION BOUNDARIES AND DENSITY FOR WET SIZE DISTRIBUTION.
-!
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-!          TPHIS0(IL,L,IS)=PHIS0(IL,L,IS)
-!          TPHI0(IL,L,IS)=PHI0(IL,L,IS)
-!          WETDN(IL,L,IS)=DRYDN(IL,L,IS)
-          ALFGR(IL,L,IS)=0.
-          IF ( PNUM(IL,L,IS) > YTINY .AND. PMAS(IL,L,IS) > YTINY &
-                             .AND. ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-            FGR=WETRC(IL,L,IS)/DRYRC(IS)
-            ALFGR(IL,L,IS)=LOG(FGR)
-!            TPHIS0(IL,L,IS)=TPHIS0(IL,L,IS)+ALFGR(IL,L,IS)
-!            TPHI0(IL,L,IS)=TPHI0(IL,L,IS)+ALFGR(IL,L,IS)
-!            FGR3I=1./FGR(IL,L,IS)**3
-!            WETDN(IL,L,IS)=DNH2O*(1.-FGR3I)+DRYDN(IL,L,IS)*FGR3I
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!       * INTEGRATE DRY MASS SIZE DISTRIBUTION BETWEEN SMALLEST
-!       * AVAILABLE PARTICLE RADIUS AND DRY CUTOFF SIZE.
-!
-        DO ISD=1,ISN
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          FPHIS=PHIS0(IL,L,IS)+ALFGR(IL,L,IS)
-          FPHISD=PHIS0(IL,L,IS)
-!
-!         * THIS ASSUMES THAT THE AIR IN THE INSTRUMENT INLET IS 
-!         * NOT PREHEATED AND PARTICLES ARE COLLECTED AT AMBIENT
-!         * RELATIVE HUMDITY. FILTER SAMPLES ARE SUBJECT TO
-!         * TO GRAVITMETRIC ANALYSIS IN A DRY LABORATORY.
-!
-          IF ( TPHIC(ISD) >= FPHIS ) THEN
-            TCUTD=TPHIC(ISD)-ALFGR(IL,L,IS)
-            FPHIED=MIN(PHIS0(IL,L,IS)+DPHI0(IL,L,IS), &
-                       TCUTD)
-            FDPHID=MAX(FPHIED-FPHISD,0.)
-            IF ( ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FMOM3(IL,L,ISD)=FMOM3(IL,L,ISD) &
-                      +YCNST*DRYDN(IL,L,IS)*PN0(IL,L,IS) &
-                      *SDINTB(PHI0(IL,L,IS),PSI(IL,L,IS), &
-                              RMOM3,FPHISD,FDPHID)
-            ENDIF
-          ENDIF
-!
-!         * THIS ASSUMES THAT THE AIR IN THE INSTRUMENT INLET IS 
-!         * PREHEATED SO THAT ONLY DRY PARTICLES ARE SAMPLED.
-!
-          IF ( TPHIC(ISD) >= FPHISD ) THEN
-            FPHIED=MIN(PHIS0(IL,L,IS)+DPHI0(IL,L,IS), &
-                       TPHIC(ISD))
-            FDPHID=MAX(FPHIED-FPHISD,0.)
-            IF ( ABS(PSI(IL,L,IS)-YNA) > YTINY ) THEN
-              FMOM3D(IL,L,ISD)=FMOM3D(IL,L,ISD) &
-                      +YCNST*DRYDN(IL,L,IS)*PN0(IL,L,IS) &
-                      *SDINTB(PHI0(IL,L,IS),PSI(IL,L,IS), &
-                              RMOM3,FPHISD,FDPHID)
-!
-!              * TOTAL WET MASS, INCLUDING AEROSOL WATER
-!
-!              FPHIE=MIN(TPHIS0(IL,L,IS)+DPHI0(IL,L,IS),TPHIC(ISD))
-!              FDPHI=MAX(FPHIE-FPHIS,0.)
-!              FMOM3(IL,L,ISD)=FMOM3(IL,L,ISD) &
-!                      +YCNST*WETDN(IL,L,IS)*PN0(IL,L,IS) &
-!                      *SDINTB(TPHI0(IL,L,IS),PSI(IL,L,IS), &
-!                              RMOM3,FPHIS,FDPHI)
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-        ENDDO
-!        DEALLOCATE(TPHIS0)
-!        DEALLOCATE(TPHI0)
-!        DEALLOCATE(WETDN)
-        DEALLOCATE(ALFGR)
-      ENDIF
-!
-!     * CONVERT FROM MASS MIXING RATIO TO CONCENTRATION.
-!
-      DO IS=1,ISN
-        FMASS(:,:,IS)=FMOM3(:,:,IS)*RHOA
-        FMASSD(:,:,IS)=FMOM3D(:,:,IS)*RHOA
-      ENDDO
-!
-      END SUBROUTINE INTSDPM
+subroutine intsdpm(fmass,fmassd,pnum,pmas,pn0,phi0,psi, &
+                   phis0,dphi0,drydn,wetrc,dryrc,radc, &
+                   rhoa,isn,ilga,leva,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     pm2.5 and pm10 concentrations.
+  !
+  !     history:
+  !     --------
+  !     * mar 5/2018 - k.vonsalzen   new
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use sdcode
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in), dimension(ilga,leva,isec) :: phis0
+  real, intent(in), dimension(ilga,leva,isec) :: dphi0
+  real, intent(in), dimension(ilga,leva,isec) :: pnum
+  real, intent(in), dimension(ilga,leva,isec) :: pmas
+  real, intent(in), dimension(ilga,leva,isec) :: pn0
+  real, intent(in), dimension(ilga,leva,isec) :: psi
+  real, intent(in), dimension(ilga,leva,isec) :: phi0
+  real, intent(in), dimension(ilga,leva,isec) :: wetrc
+  real, intent(in), dimension(ilga,leva,isec) :: drydn
+  real, intent(in), dimension(isec)           :: dryrc
+  real, intent(in), dimension(ilga,leva)      :: rhoa
+  real, intent(in), dimension(isn)            :: radc
+  real, intent(out), dimension(ilga,leva,isn) :: fmass
+  real, intent(out), dimension(ilga,leva,isn) :: fmassd
+  !
+  real, dimension(ilga,leva,isn) :: fmom3
+  real, dimension(ilga,leva,isn) :: fmom3d
+  real, dimension(:,:,:), allocatable :: tphis0,tphi0, &
+                                                      wetdn,alfgr
+  real, dimension(isn) :: tphic
+  !
+  !-----------------------------------------------------------------------
+  !     * integrate pla size distribution over given sub-sections.
+  !
+  tphic = log(radc/r0)
+  rmom3 = 3.
+  fmass = 0.
+  fmassd = 0.
+  fmom3 = 0.
+  fmom3d = 0.
+  if (isec > 0) then
+    !        allocate(tphis0(ilga,leva,isec))
+    !        allocate(tphi0(ilga,leva,isec))
+    !        allocate(wetdn(ilga,leva,isec))
+    allocate(alfgr(ilga,leva,isec))
+    !
+    !       * section boundaries and density for wet size distribution.
+    !
+    do is = 1,isec
+      do l = 1,leva
+        do il = 1,ilga
+          !          tphis0(il,l,is)=phis0(il,l,is)
+          !          tphi0(il,l,is)=phi0(il,l,is)
+          !          wetdn(il,l,is)=drydn(il,l,is)
+          alfgr(il,l,is) = 0.
+          if (pnum(il,l,is) > ytiny .and. pmas(il,l,is) > ytiny &
+              .and. abs(psi(il,l,is) - yna) > ytiny) then
+            fgr = wetrc(il,l,is)/dryrc(is)
+            alfgr(il,l,is) = log(fgr)
+            !            tphis0(il,l,is)=tphis0(il,l,is)+alfgr(il,l,is)
+            !            tphi0(il,l,is)=tphi0(il,l,is)+alfgr(il,l,is)
+            !            fgr3i=1./fgr(il,l,is)**3
+            !            wetdn(il,l,is)=dnh2o*(1.-fgr3i)+drydn(il,l,is)*fgr3i
+          end if
+        end do
+      end do
+    end do
+    !
+    !       * integrate dry mass size distribution between smallest
+    !       * available particle radius and dry cutoff size.
+    !
+    do isd = 1,isn
+      do is = 1,isec
+        do l = 1,leva
+          do il = 1,ilga
+            fphis = phis0(il,l,is) + alfgr(il,l,is)
+            fphisd = phis0(il,l,is)
+            !
+            !         * this assumes that the air in the instrument inlet is
+            !         * not preheated and particles are collected at ambient
+            !         * relative humdity. filter samples are subject to
+            !         * to gravitmetric analysis in a dry laboratory.
+            !
+            if (tphic(isd) >= fphis) then
+              tcutd = tphic(isd) - alfgr(il,l,is)
+              fphied = min(phis0(il,l,is) + dphi0(il,l,is), &
+                       tcutd)
+              fdphid = max(fphied - fphisd,0.)
+              if (abs(psi(il,l,is) - yna) > ytiny) then
+                fmom3(il,l,isd) = fmom3(il,l,isd) &
+                                  + ycnst * drydn(il,l,is) * pn0(il,l,is) &
+                                  * sdintb(phi0(il,l,is),psi(il,l,is), &
+                                  rmom3,fphisd,fdphid)
+              end if
+            end if
+            !
+            !         * this assumes that the air in the instrument inlet is
+            !         * preheated so that only dry particles are sampled.
+            !
+            if (tphic(isd) >= fphisd) then
+              fphied = min(phis0(il,l,is) + dphi0(il,l,is), &
+                       tphic(isd))
+              fdphid = max(fphied - fphisd,0.)
+              if (abs(psi(il,l,is) - yna) > ytiny) then
+                fmom3d(il,l,isd) = fmom3d(il,l,isd) &
+                                   + ycnst * drydn(il,l,is) * pn0(il,l,is) &
+                                   * sdintb(phi0(il,l,is),psi(il,l,is), &
+                                   rmom3,fphisd,fdphid)
+                !
+                !              * total wet mass, including aerosol water
+                !
+                !              fphie=min(tphis0(il,l,is)+dphi0(il,l,is),tphic(isd))
+                !              fdphi=max(fphie-fphis,0.)
+                !              fmom3(il,l,isd)=fmom3(il,l,isd) &
+                !                      +ycnst*wetdn(il,l,is)*pn0(il,l,is) &
+                !                      *sdintb(tphi0(il,l,is),psi(il,l,is), &
+                !                              rmom3,fphis,fdphi)
+              end if
+            end if
+          end do
+        end do
+      end do
+    end do
+    !        deallocate(tphis0)
+    !        deallocate(tphi0)
+    !        deallocate(wetdn)
+    deallocate(alfgr)
+  end if
+  !
+  !     * convert from mass mixing ratio to concentration.
+  !
+  do is = 1,isn
+    fmass(:,:,is) = fmom3(:,:,is) * rhoa
+    fmassd(:,:,is) = fmom3d(:,:,is) * rhoa
+  end do
+  !
+end subroutine intsdpm

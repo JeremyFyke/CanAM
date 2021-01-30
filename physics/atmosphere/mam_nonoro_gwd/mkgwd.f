@@ -1,208 +1,236 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE MKGWD(U,PF,PH,TF,TH,BVFR,DP,GWKH,RG,
-     1           AX,AXX,USQ,SIGMA,ZKZR,OMEG,ALPHA,BETA,
-     2           RMS,ILEV,NHAR,LEVGWS,LUPP,ILG,IL1,IL2,
-     3           v2,drag,gwkhu,vv2,xx,dz,bvkh,vv) 
+subroutine mkgwd(u,pf,ph,tf,th,bvfr,dp,gwkh,rg, &
+                       ax,axx,usq,sigma,zkzr,omeg,alpha,beta, &
+                       rms,ilev,nhar,levgws,lupp,ilg,il1,il2, &
+                       v2,drag,gwkhu,vv2,xx,dz,bvkh,vv)
 
-C Vectorized version:  A. MEDVEDEV (1998)   OCT 27
-C
-C INPUT PARAMETERS:
-C     U(ILG,ILEV)   - ARRAY OF BACKGROUND WIND
-C    PF(ILG,ILEV)   - STANDARD PRESSURE LEVELS IN "FULL" POINTS
-C    PH(ILG,ILEV)   - STANDARD PRESSURE LEVELS IN "HALF" POINTS
-C    TF(ILG,ILEV)   - TEMPERATURE IN "FULL" VERTICAL POINTS(THROW)
-C    TH(ILG,ILEV)   - TEMPERATURE IN "HALF" VERTICAL POINTS(TFROW)
-C    BVFR(ILG,ILEV) - BRUNT-VAISALA FREQUENCY IN "FULL" POINTS
-C    GWKH       - HORIZONTAL WAVENUMBER
-C    RG         - RGAS/GRAV
-C    NHAR       - NUMBER OF HARMONICS IN THE SPECTRUM
-C    LEVGWS     - HEIGHT LEVEL NUMBER WHERE GW SOURCE IS SPECIFIED
-C    LUPP       - UPPER LEVEL FOR CALCULATION OF GWD (=ILEV usually)
+  ! vectorized version:  a. medvedev (1998)   oct 27
+  !
+  ! input parameters:
+  !     u(ilg,ilev)   - array of background wind
+  !    pf(ilg,ilev)   - standard pressure levels in "FULL" points
+  !    ph(ilg,ilev)   - standard pressure levels in "HALF" points
+  !    tf(ilg,ilev)   - temperature in "FULL" vertical points(throw)
+  !    th(ilg,ilev)   - temperature in "HALF" vertical points(tfrow)
+  !    bvfr(ilg,ilev) - brunt-vaisala frequency in "FULL" points
+  !    gwkh       - horizontal wavenumber
+  !    rg         - rgas/grav
+  !    nhar       - number of harmonics in the spectrum
+  !    levgws     - height level number where gw source is specified
+  !    lupp       - upper level for calculation of gwd (=ilev usually)
 
-C OUTPUT DATA:
-C     USQ(ILG,NHAR,ILEV)- HORIZONTAL VELOCITY SQUARED
-C     AXILG,(ILEV)      - VERTICAL PROFILE OF GWD 
-C     RMS(ILG,ILEV)     - RMS HORIZONTAL WIND
+  ! output data:
+  !     usq(ilg,nhar,ilev)- horizontal velocity squared
+  !     axilg,(ilev)      - vertical profile of gwd
+  !     rms(ilg,ilev)     - rms horizontal wind
 
-C WORKING ARRAYS:
-C     SIGMA(ILG,NHAR)  - INTRINSIC FREQUENCIES
-C     ZKZR(ILG,NHAR,ILEV)-VWN 
-C     OMEG(ILG,NHAR,ILEV)-FREQUENCIES
-C     ALPHA(ILG,NHAR)
-C     BETA(NHAR,ILEV)-DAMPING RATES
-C//////////////////////////////////////////////////////////////////////
+  ! working arrays:
+  !     sigma(ilg,nhar)  - intrinsic frequencies
+  !     zkzr(ilg,nhar,ilev)-vwn
+  !     omeg(ilg,nhar,ilev)-frequencies
+  !     alpha(ilg,nhar)
+  !     beta(nhar,ilev)-damping rates
+  !//////////////////////////////////////////////////////////////////////
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
+  real :: a1
+  real :: a11
+  real :: alpha1
+  real :: bet
+  real :: critampl
+  real :: gwkh
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: k
+  integer :: l
+  integer :: l1p
+  integer :: levgws
+  integer :: ll
+  integer :: llm
+  integer :: lm
+  integer :: lupp
+  integer :: nh
+  integer :: nhar
+  real :: rg
+  real :: sqrt2
+  real :: sqrt2p
+  real :: sqrtkh
+  real :: sqrtp
+  real :: vpzero
+  real :: x
+  real :: xxx
 
-C      PARAMETER(NHAR=15, VPZERO=0.0)
-      PARAMETER(VPZERO=0.0)
-      REAL     U(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    PF(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    PH(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    TF(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    TH(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL  BVFR(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    AX(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   AXX(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    DP(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   RMS(ILG,ILEV)      !<Variable description\f$[units]\f$
+  !      parameter(nhar=15, vpzero=0.0)
+  parameter(vpzero = 0.0)
+  real, dimension(ilg,ilev) :: u !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ph !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: bvfr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: ax !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: axx !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: rms !< Variable description\f$[units]\f$
 
-      REAL    USQ(ILG,NHAR,ILEV)!<Variable description\f$[units]\f$
-      REAL   ZKZR(ILG,NHAR,ILEV) !<Variable description\f$[units]\f$
-      REAL   OMEG(ILG,NHAR,ILEV)!<Variable description\f$[units]\f$
-      REAL   BETA(ILG,NHAR,ILEV)!<Variable description\f$[units]\f$
-      REAL   SIGMA(ILG,NHAR)    !<Variable description\f$[units]\f$
-      REAL   ALPHA(ILG,NHAR)    !<Variable description\f$[units]\f$
-     
-      REAL   V2(ilg,NHAR)       !<Variable description\f$[units]\f$
-      REAL DRAG(ilg,NHAR)       !<Variable description\f$[units]\f$
-      REAL     GWKHU(ilg)       !<Variable description\f$[units]\f$
-      REAL       VV2(ilg)       !<Variable description\f$[units]\f$
-      REAL        XX(ilg)       !<Variable description\f$[units]\f$
-      REAL        DZ(ilg)       !<Variable description\f$[units]\f$
-      REAL      BVKH(ilg)       !<Variable description\f$[units]\f$
-      REAL        VV(ilg)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(ilg,nhar,ilev) :: usq !< Variable description\f$[units]\f$
+  real, dimension(ilg,nhar,ilev) :: zkzr !< Variable description\f$[units]\f$
+  real, dimension(ilg,nhar,ilev) :: omeg !< Variable description\f$[units]\f$
+  real, dimension(ilg,nhar,ilev) :: beta !< Variable description\f$[units]\f$
+  real, dimension(ilg,nhar) :: sigma !< Variable description\f$[units]\f$
+  real, dimension(ilg,nhar) :: alpha !< Variable description\f$[units]\f$
+
+  real, dimension(ilg,nhar) :: v2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,nhar) :: drag !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gwkhu !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vv2 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: xx !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dz !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bvkh !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vv !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      SQRT2 =1.4142136
-      SQRTP =1.7724539
-      SQRT2P=2.5066283
-      SQRTKH=SQRT2*GWKH 
-      CRITAMPL=1.0E-30*0.6E-7/REAL(NHAR)
-c
-c Initialize gravity wave drag tendency to zero
-c
-      L1P=LEVGWS+1
-      DO L=1,LUPP
-         DO I=IL1,IL2
-             AX(I,L)=VPZERO
-            AXX(I,L)=VPZERO
-         END DO
-      END DO
-c
-c Compute parameters at the lower boundary
-c
-      LL=ILEV+1-LEVGWS
-      DO I=IL1,IL2
-         GWKHU(I)=GWKH*U(I,LEVGWS)
-         VV2(I)=VPZERO
-      END DO
+  sqrt2 = 1.4142136
+  sqrtp = 1.7724539
+  sqrt2p = 2.5066283
+  sqrtkh = sqrt2 * gwkh
+  critampl = 1.0e-30 * 0.6e-7/real(nhar)
+  !
+  ! initialize gravity wave drag tendency to zero
+  !
+  l1p = levgws + 1
+  do l = 1,lupp
+    do i = il1,il2
+      ax(i,l) = vpzero
+      axx(i,l) = vpzero
+    end do
+  end do
+  !
+  ! compute parameters at the lower boundary
+  !
+  ll = ilev + 1 - levgws
+  do i = il1,il2
+    gwkhu(i) = gwkh * u(i,levgws)
+    vv2(i) = vpzero
+  end do
 
-      DO K=1,NHAR
-         DO I=IL1,IL2
-            SIGMA(I,K)=OMEG(I,K,LEVGWS)+GWKHU(I)
-            ZKZR(I,K,LEVGWS)=GWKH*BVFR(I,LL)/OMEG(I,K,LEVGWS)
-            VV2(I)=VV2(I)+USQ(I,K,LEVGWS)
-            V2(I,K)=VV2(I)
-            VV(I)=SQRT(VV2(I))
-            ALPHA(I,K)=OMEG(I,K,LEVGWS)/SQRT2/(GWKH*VV(I))
-c     * add this since it appears that beta(i,k,LEVGWS) has not been
-c     * assigned
-            beta(i,k,LEVGWS)=0.
-         END DO
-      END DO
-c
-c Step-by-step integration upward
-c
-      DO L=L1P,LUPP
-         LL=ILEV+1-L
-         LM=L-1
-         LLM=LL+1
-         DO I=IL1,IL2
-            GWKHU(I)=GWKH*U(I,L)
-            XX(I)=TF(I,LL)*PF(I,LM)/TF(I,LLM)/PF(I,L)
-            DZ(I)=-RG*DP(I,LM)*TH(I,LL)/PH(I,L)
-            BVKH(I)=BVFR(I,LL)*GWKH
-         END DO
-c
-         DO NH=1,NHAR
-            DO I=IL1,IL2       !.......... Longitude loop begins........
-c
-c Exclude harmonics which have been filtered out by critical levels
-c
-            IF(USQ(I,NH,LM) .LE. CRITAMPL) THEN
-               USQ(I,NH,L)=VPZERO
-               DRAG(I,NH) =VPZERO
-            ELSE
-c
-c Calculate only for harmonics with nonzero amplitude, i.e. which haven't
-c met critical levels yet
-c
-               VV(I)=SQRT(V2(I,NH)) 
-               OMEG(I,NH,L)=SIGMA(I,NH)-GWKHU(I)
-               ALPHA1=OMEG(I,NH,L)/(SQRTKH*VV(I))
-               A1 =ALPHA1*ALPHA(I,NH)
-               A11=ALPHA1*ALPHA1   
-               IF((A1.LE.VPZERO).OR.(A11.LE.0.5)) THEN
-                  USQ(I,NH,L)=VPZERO
-                  DRAG(I,NH) =VPZERO
-               ELSE 
-                  ALPHA(I,NH)=ALPHA1
-                  BETA(I,NH,L)=SQRT2P*EXP(-A11)*BVFR(I,LL)/VV(I)
-                  ZKZR(I,NH,L)=BVKH(I)/OMEG(I,NH,L)
-                  XXX=ZKZR(I,NH,L)/ZKZR(I,NH,LM)
-                  X=XX(I)*XXX
-                  BET=0.5*(BETA(I,NH,L)+BETA(I,NH,LM))
-                  USQ(I,NH,L)=X*EXP(-BET*DZ(I))*USQ(I,NH,LM)
-                  DRAG(I,NH)=BET*USQ(I,NH,L)*GWKH/ZKZR(I,NH,L)
-               ENDIF
-            ENDIF
-            END DO             !.......... End of longitute loop........
-         END DO
+  do k = 1,nhar
+    do i = il1,il2
+      sigma(i,k) = omeg(i,k,levgws) + gwkhu(i)
+      zkzr(i,k,levgws) = gwkh * bvfr(i,ll)/omeg(i,k,levgws)
+      vv2(i) = vv2(i) + usq(i,k,levgws)
+      v2(i,k) = vv2(i)
+      vv(i) = sqrt(vv2(i))
+      alpha(i,k) = omeg(i,k,levgws)/sqrt2/(gwkh * vv(i))
+      !     * add this since it appears that beta(i,k,levgws) has not been
+      !     * assigned
+      beta(i,k,levgws) = 0.
+    end do
+  end do
+  !
+  ! step-by-step integration upward
+  !
+  do l = l1p,lupp
+    ll = ilev + 1 - l
+    lm = l - 1
+    llm = ll + 1
+    do i = il1,il2
+      gwkhu(i) = gwkh * u(i,l)
+      xx(i) = tf(i,ll) * pf(i,lm)/tf(i,llm)/pf(i,l)
+      dz(i) = - rg * dp(i,lm) * th(i,ll)/ph(i,l)
+      bvkh(i) = bvfr(i,ll) * gwkh
+    end do
+    !
+    do nh = 1,nhar
+      do i = il1,il2       !.......... longitude loop begins........
+        !
+        ! exclude harmonics which have been filtered out by critical levels
+        !
+        if (usq(i,nh,lm) <= critampl) then
+          usq(i,nh,l) = vpzero
+          drag(i,nh) = vpzero
+        else
+          !
+          ! Calculate only for harmonics with nonzero amplitude, i.e. which haven't
+          ! met critical levels yet
+          !
+          vv(i) = sqrt(v2(i,nh))
+          omeg(i,nh,l) = sigma(i,nh) - gwkhu(i)
+          alpha1 = omeg(i,nh,l)/(sqrtkh * vv(i))
+          a1 = alpha1 * alpha(i,nh)
+          a11 = alpha1 * alpha1
+          if ((a1 <= vpzero) .or. (a11 <= 0.5)) then
+            usq(i,nh,l) = vpzero
+            drag(i,nh) = vpzero
+          else
+            alpha(i,nh) = alpha1
+            beta(i,nh,l) = sqrt2p * exp( - a11) * bvfr(i,ll)/vv(i)
+            zkzr(i,nh,l) = bvkh(i)/omeg(i,nh,l)
+            xxx = zkzr(i,nh,l)/zkzr(i,nh,lm)
+            x = xx(i) * xxx
+            bet = 0.5 * (beta(i,nh,l) + beta(i,nh,lm))
+            usq(i,nh,l) = x * exp( - bet * dz(i)) * usq(i,nh,lm)
+            drag(i,nh) = bet * usq(i,nh,l) * gwkh/zkzr(i,nh,l)
+          end if
+        end if
+      end do             !.......... end of longitute loop........
+    end do
 
-         DO I=IL1,IL2 
-            VV2(I)=VPZERO
-         END DO
+    do i = il1,il2
+      vv2(i) = vpzero
+    end do
 
-         DO NH=1,NHAR
-            DO I=IL1,IL2
-               AXX(I,L)=AXX(I,L)+DRAG(I,NH)
-               VV2(I)=VV2(I)+USQ(I,NH,L)
-               V2(I,NH)=VV2(I)
-            END DO
-         END DO
- 
-         DO I=IL1,IL2
-            RMS(I,L)=SQRT(V2(I,NHAR))
-         END DO
+    do nh = 1,nhar
+      do i = il1,il2
+        axx(i,l) = axx(i,l) + drag(i,nh)
+        vv2(i) = vv2(i) + usq(i,nh,l)
+        v2(i,nh) = vv2(i)
+      end do
+    end do
 
-      END DO                   !..........End of altitude loop.........
+    do i = il1,il2
+      rms(i,l) = sqrt(v2(i,nhar))
+    end do
 
-      DO L=2,LUPP-1
-         DO I=IL1,IL2
-            AX(I,L)=(AXX(I,L-1)+2.*AXX(I,L)+AXX(I,L+1))*0.25
-         END DO
-      END DO
+  end do                   !..........end of altitude loop.........
 
-      DO I=IL1,IL2
-         AX(I,1)=AXX(I,1)
-         AX(I,LUPP)=AXX(I,LUPP)
-      END DO
+  do l = 2,lupp - 1
+    do i = il1,il2
+      ax(i,l) = (axx(i,l - 1) + 2. * axx(i,l) + axx(i,l + 1)) * 0.25
+    end do
+  end do
 
-      RETURN
-      END
+  do i = il1,il2
+    ax(i,1) = axx(i,1)
+    ax(i,lupp) = axx(i,lupp)
+  end do
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

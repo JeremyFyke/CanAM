@@ -1,417 +1,455 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LWTRAN_MCICA2(FUT, FDT,
-     1                         SLWF, TAUC, OMC, GC, FL, TAUAL,
-     2                         TAUG, BF, BST, URBF, DBF, EM0T,
-     3                         CLD, NCT, LEV1, CUT, MAXC,
-     4                         ITILE,
-     5                         IL1, IL2, ILG, LAY, LEV,
-     6                         NTILE)
-C
-C     * JUN 02,2015 - M.LAZARE/ NEW VERSION FOR GCM19:
-C     *               J.COLE:   - ADD TILED RADIATION CALCULATIONS
-C     *                           (IE "FUT","FDT"), UNDER CONTROL OF
-C     *                           "ITILRAD".
-C     * FEB 11,2009 - J.COLE.  PREVIOUS VERSION LWTRAN_MCICA2 FOR GCM15H
-C     *                        THROUGH GCM18:
-C     * FEB 20/2007 - J. COLE. PREVIOUS VERSION LWTRAN_MCICA FOR GCM15G:
-C     *                        - UPDATE TO MATCH LWTRAN2, AUTOMATIC ARRAYS.
-C     *                        - USED PETRI'S HARD WORK AND MODIFIED TO 
-C     *                          SUIT MY VERSION. NO LONGER HAS SUBCOLUMNS,
-C     *                          WORKS ON ONLY ONE SUBCOLUMN PER GCM 
-C     *                          COLUMN.
-C     * MAY 31/2004 - P.RAISANEN:
-C 
-C     THIS CODE VERSION HAS BEEN UPDATED FOR McICA RADIATION CALCULATIONS
-C
-C       - Clear-sky fluxes are calculated using mean profiles for the GCM 
-C         column, but cloudy-sky fluxes are calculated separately
-C         for NSUB subcolumns and then averaged. It is assumed that
-C         there are equally many subcolumns for each GCM column IL1...IL2.
-C
-C       - Treatment of cloud overlap and horizontal variability eliminated.
-C         Cloud fraction for subcolumns (CLDSUB) is still included as
-C         input, but the code assumes it is either 0 or 1.          
-C
-C
-C     * FEB 04,2004 - J.LI, M.LAZARE.
-C----------------------------------------------------------------------C
-C     CALCULATION OF LONGWAVE RADIATIVE TRANSFER USING ABSORPTION      C
-C     APPROXIMATION, BUT INCLUDING CORRECTIONS FOR SCATTERING          C   
-C     (UNPERTURBED + BACKWARD SCATTERING EFFECT +  FORWARD SCATTERING  C
-C      EFFECT + INTERNAL SCATTERING EFFECT  (LI AND FU, JAS 2000)      C
-C----------------------------------------------------------------------C
-C     FU:      UPWARD INFRARED FLUX                                    C
-C     FD:      DOWNWARD INFRARED FLUX                                  C
-C    FUT:      TILED UPWARD   INFRARED FLUX                            C
-C    FDT:      TILED DOWNWARD INFRARED FLUX                            C
-C     SLWF:    INPUT SOLAR FLUX AT MODEL TOP LEVEL FOR EACH BAND       C
-C     TAUCSUB: CLOUD SUBCOLUMN OPTICAL DEPTH FOR THE INFRARED          C
-C     OMCSUB:  CLOUD SUBCOLUMN SINGLE SCATTERING ALBEDO TIMES OPTICAL  C
-C              DEPTH                                                   C
-C     GCSUB:   CLOUD SUBCOLUMN ASYMMETRY FACTOR TIMES OMCI             C
-C     FLSUB:   SQUARE OF CLOUD SUBCOLUMN ASYMMETRY FACTOR              C
-C     TAUAL:   AEROSOL OPTICAL DEPTH FOR THE INFRARED                  C
-C     TAUG:    GASEOUS OPTICAL DEPTH FOR THE INFRARED                  C
-C     BF:      BLACKBODY INTENSITY INTEGRATED OVER EACH BAND AT EACH   C
-C              LEVEL IN UNITS W / M^2 / SR. THEREFOR A PI FACTOR NEEDEDC
-C              FOR FLUX                                                C
-C     BST:     THE BLACKBODY INTENSITY FOR EACH TILED SURFACE.         C
-C     URBF:    U TIMES THE DIFFERENCE OF LOG(BF) FOR TWO NEIGHBOR      C
-C              LEVELS USED FOR EXPONENTIAL SOURCE FUNCTION             C
-C     DBF:     DIFFERENCE OF BF FOR TWO NEIGHBOR LEVELS USED FOR       C
-C              LINEAR SOURCE FUNCTION                                  C
-C     EM0T:    SURFACE EMISSION FOR EACH TILED SURFACE                 C
-C     CLDSUB:  SUBCOLUMN CLOUD FRACTION (ASSUMED TO BE 0 OR 1)         C
-C     SCATBK:  BACKWARD SCATTERING                                     C
-C     SCATFW:  FORWARD SCATTERING                                      C
-C     SCATSM:  INTERNAL SCATTERING                                     C
-C     TAUM:    TAUM(1) A FACTOR RELATED TO TAU IN ZETA FACTOR FOR      C
-C              LINEAR SOURCE TERM; TAUM(2) THE CUMULATED TAUM(1) FOR   C
-C              SUBGRID VARIABILITY CALCULATION                         C
-C     XU:      THE EMISSION PART IN THE UPWARD FLUX TRANSMISSION       C
-C              (LI, 2002 JAS P3302)                                    C
-C     XD:      THE EMISSION PART IN THE DOWNWARD FLUX TRANSMISSION     C
-C     DTR:     DIRECT TRANSMISSION                                     C
-C     NCTSUB:  THE HIGHEST CLOUD TOP LEVEL FOR SUBCOLUMNS              C
-C     MAXC:    MINIMUM VALUE OF NCT FOR ALL COLUMNS AND SUBCOLUMNS     C      
-C     NSUB:    NUMBER OF SUBCOLUMNS PER GCM COLUMN                     C
-C     NSUBMX:  MAXIMUM NUMBER OF SUBCOLUMNS PER GCM COLUMN             C  
-C----------------------------------------------------------------------C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL FUT(ILG,NTILE,2,LEV) !<Variable description\f$[units]\f$
-      REAL FDT(ILG,NTILE,2,LEV) !<Variable description\f$[units]\f$
-      REAL SLWF(ILG)            !<Variable description\f$[units]\f$
-      REAL TAUC(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL OMC(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL GC(ILG,LAY)          !<Variable description\f$[units]\f$
-      REAL FL(ILG,LAY)          !<Variable description\f$[units]\f$
-      REAL TAUAL(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL TAUG(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL BF(ILG,LEV)          !<Variable description\f$[units]\f$
-      REAL URBF(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL DBF(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL CLD(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL BST(ILG,NTILE)       !<Variable description\f$[units]\f$
-      REAL EM0T(ILG,NTILE)      !<Variable description\f$[units]\f$
-      INTEGER ITILE(ILG,NTILE)  !<Variable description\f$[units]\f$
-      REAL SCATSM(ILG,2,LAY), TAUM(ILG,2,LAY),
-     2     XD(ILG,2,LAY), XU(ILG,2,LAY), DTR(ILG,2,LAY)
-      INTEGER NCT(ILG)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INTERNAL WORK ARRAYS.
-C
-      REAL EMISW(ILG,LAY), SCATBK(ILG,LAY), SCATFW(ILG,LAY)
-      REAL EMBST(ILG,NTILE), ABSE0T(ILG,NTILE)
-      REAL FD(ILG,2,LEV), FU(ILG,2,LEV)
-C
-      DATA  RU / 1.6487213 /
-C=======================================================================
-C
-C-------------------
-C INITIALIZATIONS
-C-------------------
-C
-      L1 =  LEV1
-      L2 =  LEV1 + 1
-      
-      DO 10 K = L1, LEV
-         DO 20 I = IL1,IL2
-            FU(I,2,K) = 0.
-            FD(I,2,K) = 0.
- 20      CONTINUE
- 10   CONTINUE
-      DO K = LEV1,LEV
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               FDT(I,M,1,K) = 0.0
-               FUT(I,M,1,K) = 0.0               
-               FDT(I,M,2,K) = 0.0
-               FUT(I,M,2,K) = 0.0
-            END DO ! I
-         END DO ! M
-      END DO ! K
+subroutine lwtran_mcica2(fut, fdt, &
+                         slwf, tauc, omc, gc, fl, taual, &
+                         taug, bf, bst, urbf, dbf, em0t, &
+                         cld, nct, lev1, cut, maxc, &
+                         itile, &
+                         il1, il2, ilg, lay, lev, &
+                         ntile)
+  !
+  !     * jun 02,2015 - m.lazare/ new version for gcm19:
+  !     *               j.cole:   - add tiled radiation calculations
+  !     *                           (ie "fut","fdt"), under control of
+  !     *                           "itilrad".
+  !     * feb 11,2009 - j.cole.  previous version lwtran_mcica2 for gcm15h
+  !     *                        through gcm18:
+  !     * feb 20/2007 - j. cole. previous version lwtran_mcica for gcm15g:
+  !     *                        - update to match lwtran2, automatic arrays.
+  !     *                        - used petri's hard work and modified to
+  !     *                          suit my version. no longer has subcolumns,
+  !     *                          works on only one subcolumn per gcm
+  !     *                          column.
+  !     * may 31/2004 - p.raisanen:
+  !
+  !     this code version has been updated for mcica radiation calculations
+  !
+  !       - clear-sky fluxes are calculated using mean profiles for the gcm
+  !         column, but cloudy-sky fluxes are calculated separately
+  !         for nsub subcolumns and then averaged. it is assumed that
+  !         there are equally many subcolumns for each gcm column il1...il2.
+  !
+  !       - treatment of cloud overlap and horizontal variability eliminated.
+  !         cloud fraction for subcolumns (cldsub) is still included as
+  !         input, but the code assumes it is either 0 or 1.
+  !
+  !
+  !     * feb 04,2004 - j.li, m.lazare.
+  !----------------------------------------------------------------------c
+  !     calculation of longwave radiative transfer using absorption      c
+  !     approximation, but including corrections for scattering          c
+  !     (unperturbed + backward scattering effect +  forward scattering  c
+  !      effect + internal scattering effect  (li and fu, jas 2000)      c
+  !----------------------------------------------------------------------c
+  !     fu:      upward infrared flux                                    c
+  !     fd:      downward infrared flux                                  c
+  !    fut:      tiled upward   infrared flux                            c
+  !    fdt:      tiled downward infrared flux                            c
+  !     slwf:    input solar flux at model top level for each band       c
+  !     taucsub: cloud subcolumn optical depth for the infrared          c
+  !     omcsub:  cloud subcolumn single scattering albedo times optical  c
+  !              depth                                                   c
+  !     gcsub:   cloud subcolumn asymmetry factor times omci             c
+  !     flsub:   square of cloud subcolumn asymmetry factor              c
+  !     taual:   aerosol optical depth for the infrared                  c
+  !     taug:    gaseous optical depth for the infrared                  c
+  !     bf:      blackbody intensity integrated over each band at each   c
+  !              level in units w / m^2 / sr. therefor a pi factor neededc
+  !              for flux                                                c
+  !     bst:     the blackbody intensity for each tiled surface.         c
+  !     urbf:    u times the difference of log(bf) for two neighbor      c
+  !              levels used for exponential source function             c
+  !     dbf:     difference of bf for two neighbor levels used for       c
+  !              linear source function                                  c
+  !     em0t:    surface emission for each tiled surface                 c
+  !     cldsub:  subcolumn cloud fraction (assumed to be 0 or 1)         c
+  !     scatbk:  backward scattering                                     c
+  !     scatfw:  forward scattering                                      c
+  !     scatsm:  internal scattering                                     c
+  !     taum:    taum(1) a factor related to tau in zeta factor for      c
+  !              linear source term; taum(2) the cumulated taum(1) for   c
+  !              subgrid variability calculation                         c
+  !     xu:      the emission part in the upward flux transmission       c
+  !              (li, 2002 jas p3302)                                    c
+  !     xd:      the emission part in the downward flux transmission     c
+  !     dtr:     direct transmission                                     c
+  !     nctsub:  the highest cloud top level for subcolumns              c
+  !     maxc:    minimum value of nct for all columns and subcolumns     c
+  !     nsub:    number of subcolumns per gcm column                     c
+  !     nsubmx:  maximum number of subcolumns per gcm column             c
+  !----------------------------------------------------------------------c
+  implicit none
+  real :: cow
+  real :: cut
+  real :: dtr2
+  real :: embk
+  real :: epsd
+  real :: epsu
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: k
+  integer :: km1
+  integer :: kp1
+  integer :: l1
+  integer :: l2
+  integer :: lay
+  integer :: lev
+  integer :: lev1
+  integer :: m
+  integer :: maxc
+  integer :: ntile
+  real :: rtaul1
+  real :: ru
+  real :: sf
+  real :: ssalb
+  real :: tau2
+  real :: taudtr
+  real :: taul1
+  real :: taul2
+  real :: ubeta
+  real :: w
+  real :: wgrcow
+  real :: x
+  real :: zeta
+  !
+  real, dimension(ilg,ntile,2,lev) :: fut !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,2,lev) :: fdt !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slwf !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: tauc !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: omc !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: gc !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: fl !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: taual !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, dimension(ilg,lev) :: bf !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: urbf !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dbf !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: bst !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
+  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  real :: scatsm(ilg,2,lay)
+  real :: taum(ilg,2,lay)
+  real :: xd (ilg,2,lay), xu(ilg,2,lay), dtr(ilg,2,lay)
+  integer, dimension(ilg) :: nct !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * internal work arrays.
+  !
+  real :: emisw(ilg,lay)
+  real :: scatbk(ilg,lay)
+  real :: scatfw(ilg,lay)
+  real :: embst(ilg,ntile)
+  real :: abse0t(ilg,ntile)
+  real :: fd(ilg,2,lev)
+  real :: fu(ilg,2,lev)
+  !
+  data  ru / 1.6487213 /
+  !=======================================================================
+  !
+  !-------------------
+  ! initializations
+  !-------------------
+  !
+  l1 =  lev1
+  l2 =  lev1 + 1
 
-      DO M = 1, NTILE
-         DO I = IL1, IL2
-            IF (ITILE(I,M) .GT. 0) THEN
-               EMBST(I,M)  = EM0T(I,M) * BST(I,M)
-               ABSE0T(I,M) = 1.0 - EM0T(I,M)
-            END IF
-         END DO ! I
-      END DO ! M
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE DOWNWARD FLUXES FIRST WITHOUT SCATTERING           C 
-C     COMBINE THE OPTICAL PROPERTIES FOR THE INFRARED,                 C
-C     1, AEROSOL + GAS; 2, CLOUD + AEROSOL + GAS.                      C
-C     FD (FU) IS DOWN (UPWARD) FLUX.                                   C
-C     GAUSSIAN INTEGRATION AND DIFFUSIVITY FACTOR, RU (LI JAS 2000)    C
-C     ABOVE MAXC, EXPONENTIAL SOURCE FUNCTION IS USED                  C
-C     BELOW MAXC, LINEAR SOURCE FUNCTION IS USED                       C
-C----------------------------------------------------------------------C
-C
-C----------------------------------------------------------------------C
-C COMPUTATION OF CLEAR-SKY DOWNWARD FLUXES USING EXPONENTIAL SOURCE    C
-C FUNCTION                                                             C
-C----------------------------------------------------------------------C
+  do k = l1, lev
+    do i = il1,il2
+      fu(i,2,k) = 0.
+      fd(i,2,k) = 0.
+    end do ! loop 20
+  end do ! loop 10
+  do k = lev1,lev
+    do m = 1, ntile
+      do i = il1, il2
+        fdt(i,m,1,k) = 0.0
+        fut(i,m,1,k) = 0.0
+        fdt(i,m,2,k) = 0.0
+        fut(i,m,2,k) = 0.0
+      end do ! i
+    end do ! m
+  end do ! k
 
-      L1 =  LEV1
-      L2 =  LEV1 + 1
+  do m = 1, ntile
+    do i = il1, il2
+      if (itile(i,m) > 0) then
+        embst(i,m)  = em0t(i,m) * bst(i,m)
+        abse0t(i,m) = 1.0 - em0t(i,m)
+      end if
+    end do ! i
+  end do ! m
+  !
+  !----------------------------------------------------------------------c
+  !     calculate the downward fluxes first without scattering           c
+  !     combine the optical properties for the infrared,                 c
+  !     1, aerosol + gas; 2, cloud + aerosol + gas.                      c
+  !     fd (fu) is down (upward) flux.                                   c
+  !     gaussian integration and diffusivity factor, ru (li jas 2000)    c
+  !     above maxc, exponential source function is used                  c
+  !     below maxc, linear source function is used                       c
+  !----------------------------------------------------------------------c
+  !
+  !----------------------------------------------------------------------c
+  ! computation of clear-sky downward fluxes using exponential source    c
+  ! function                                                             c
+  !----------------------------------------------------------------------c
 
-      DO 100 I = IL1, IL2
-         FD(I,1,LEV1) =  SLWF(I)
- 100  CONTINUE
-C
-      DO 110 K = L2, LEV
-         KM1 = K - 1
-         DO 120 I = IL1, IL2
-            TAUL1                   =  TAUAL(I,KM1) + TAUG(I,KM1)
-            RTAUL1                  =  TAUL1 * RU
-            DTR(I,1,KM1)            =  EXP (- RTAUL1)
-            UBETA                   =  URBF(I,KM1) / (TAUL1 + 1.E-20)
-            EPSD                    =  UBETA + 1.0
-            EPSU                    =  UBETA - 1.0
-C
-            IF (ABS(EPSD) .GT. 0.001)                               THEN
-               XD(I,1,KM1)          = (BF(I,K) - BF(I,KM1) * 
-     1                                 DTR(I,1,KM1)) / EPSD
-            ELSE
-               XD(I,1,KM1)          =  RTAUL1 * BF(I,KM1) * DTR(I,1,KM1)
-            ENDIF
-C
-            IF (ABS(EPSU) .GT. 0.001)                               THEN
-               XU(I,1,KM1)           = (BF(I,K) * DTR(I,1,KM1) - 
-     1                                 BF(I,KM1)) / EPSU
-            ELSE
-               XU(I,1,KM1)           =  RTAUL1 * BF(I,K) * DTR(I,1,KM1)
-            ENDIF
-C
-            FD(I,1,K)               =  FD(I,1,KM1) * DTR(I,1,KM1) + 
-     1                                 XD(I,1,KM1)
- 120     CONTINUE
- 110  CONTINUE 
-      DO K = LEV1,LEV
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  FDT(I,M,1,K) = FD(I,1,K)
-               END IF 
-            END DO ! I
-         END DO ! M
-      END DO ! K
+  l1 =  lev1
+  l2 =  lev1 + 1
 
-C----------------------------------------------------------------------C
-C COMPUTATION OF CLEAR-SKY UPWARD FLUXES                               C
-C----------------------------------------------------------------------C
+  do i = il1, il2
+    fd(i,1,lev1) =  slwf(i)
+  end do ! loop 100
+  !
+  do k = l2, lev
+    km1 = k - 1
+    do i = il1, il2
+      taul1                   =  taual(i,km1) + taug(i,km1)
+      rtaul1                  =  taul1 * ru
+      dtr(i,1,km1)            =  exp ( - rtaul1)
+      ubeta                   =  urbf(i,km1) / (taul1 + 1.e-20)
+      epsd                    =  ubeta + 1.0
+      epsu                    =  ubeta - 1.0
+      !
+      if (abs(epsd) > 0.001) then
+        xd(i,1,km1)          = (bf(i,k) - bf(i,km1) * &
+                               dtr(i,1,km1)) / epsd
+      else
+        xd(i,1,km1)          =  rtaul1 * bf(i,km1) * dtr(i,1,km1)
+      end if
+      !
+      if (abs(epsu) > 0.001) then
+        xu(i,1,km1)           = (bf(i,k) * dtr(i,1,km1) - &
+                                bf(i,km1)) / epsu
+      else
+        xu(i,1,km1)           =  rtaul1 * bf(i,k) * dtr(i,1,km1)
+      end if
+      !
+      fd(i,1,k)               =  fd(i,1,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+    end do ! loop 120
+  end do ! loop 110
+  do k = lev1,lev
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          fdt(i,m,1,k) = fd(i,1,k)
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
 
-      DO M = 1, NTILE
-         DO I = IL1,IL2
-            IF (ITILE(I,M) .GT. 0) THEN
-               FUT(I,M,1,LEV) = EMBST(I,M) + ABSE0T(I,M)*FDT(I,M,1,LEV)
-            END IF
-         END DO ! I
-      END DO ! M
+  !----------------------------------------------------------------------c
+  ! computation of clear-sky upward fluxes                               c
+  !----------------------------------------------------------------------c
 
-      DO K = LEV-1, L1, -1
-         KP1 = K+1
-         DO M = 1, NTILE
-            DO I = IL1,IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  FUT(I,M,1,K)     = FUT(I,M,1,KP1) * DTR(I,1,K) +
-     1                                XU(I,1,K)
-               END IF
-            END DO ! I
-         END DO ! M
-      END DO ! K
+  do m = 1, ntile
+    do i = il1,il2
+      if (itile(i,m) > 0) then
+        fut(i,m,1,lev) = embst(i,m) + abse0t(i,m) * fdt(i,m,1,lev)
+      end if
+    end do ! i
+  end do ! m
 
-C----------------------------------------------------------------------C
-C ALL-SKY DOWNWARD FLUXES ABOVE THE HIGHEST CLOUD TOP                  C
-C----------------------------------------------------------------------C
+  do k = lev - 1, l1, - 1
+    kp1 = k + 1
+    do m = 1, ntile
+      do i = il1,il2
+        if (itile(i,m) > 0) then
+          fut(i,m,1,k)     = fut(i,m,1,kp1) * dtr(i,1,k) + &
+                             xu(i,1,k)
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
 
-      DO 400 I = IL1,IL2
-         FD(I,2,L1)               = SLWF(I) 
- 400  CONTINUE
+  !----------------------------------------------------------------------c
+  ! all-sky downward fluxes above the highest cloud top                  c
+  !----------------------------------------------------------------------c
 
-      DO 410 K = L2, LEV 
-         DO 420 I = IL1,IL2
-            IF (K.LE.NCT(I)) THEN
-               FD(I,2,K)            = FD(I,1,K)
-            END IF
- 420     CONTINUE
- 410  CONTINUE  
+  do i = il1,il2
+    fd(i,2,l1)               = slwf(i)
+  end do ! loop 400
 
-C----------------------------------------------------------------------C
-C     ADD THE LAYERS DOWNWARD FROM THE HIGHEST CLOUD LAYER TO THE      C
-C     SURFACE. DETERMINE THE XU FOR THE UPWARD PATH.                   C
-C     USING EXPONENTIAL SOURCE FUNCTION ALSO FOR ALL SKY FLUX IN CLOUD C
-C     FREE LAYERS.                                                     C
-C----------------------------------------------------------------------C
-C
-      DO 430 K = MAXC+1, LEV
-         KM1 = K - 1
-         DO 440 I = IL1, IL2
-            IF (K.GT.NCT(I)) THEN
-               IF (CLD(I,KM1) .LT. CUT)                         THEN
-                  FD(I,2,K)           =  FD(I,2,KM1) * DTR(I,1,KM1) + 
-     1                                   XD(I,1,KM1)
-               ELSE
-                  TAUL2               =  TAUC(I,KM1) + TAUG(I,KM1)
-                  SSALB               =  OMC(I,KM1) / TAUL2
-                  SF                  =  SSALB * FL(I,KM1)
-                  W                   = (SSALB - SF) / (1.0 - SF)
-                  COW                 =  1.0 - W
-                  TAUM(I,1,KM1)       = (COW * TAUL2 * (1.0 - SF) + 
-     1                                   TAUAL(I,KM1)) * RU
-                  ZETA                =  DBF(I,KM1) / TAUM(I,1,KM1)
-                  TAU2                =  TAUM(I,1,KM1) + TAUM(I,1,KM1)
-C 
-                  DTR(I,2,KM1)        =  EXP(-TAUM(I,1,KM1))
-                  DTR2                =  EXP(-TAU2)
-                  EMISW(I,KM1)        =  ZETA * (1.0 - DTR(I,2,KM1))
-                  EMBK                =  DTR2 - 1.0 
-C
-                  XD(I,2,KM1)         =  BF(I,K) - BF(I,KM1) * 
-     1                                   DTR(I,2,KM1) - EMISW(I,KM1) 
-                  XU(I,2,KM1)         =  BF(I,KM1) - BF(I,K) * 
-     1                                   DTR(I,2,KM1) + EMISW(I,KM1)
-C
-                  WGRCOW              =  W * GC(I,KM1) / COW
-                  TAUDTR              =  TAUM(I,1,KM1) * DTR(I,2,KM1)
-                  SCATFW(I,KM1)       =  WGRCOW * TAUDTR
-                  SCATBK(I,KM1)       =  0.5 * WGRCOW * (DTR2 - 1.0)
-C
-                  X                   =  WGRCOW * (2.0 * EMISW(I,KM1) +
-     1                                   (0.5 * EMBK - TAUDTR) * ZETA)
-                  SCATSM(I,1,KM1)     =  - SCATBK(I,KM1) * BF(I,K) -
-     1                                     SCATFW(I,KM1) * BF(I,KM1) - X
-                  SCATSM(I,2,KM1)     =  - SCATBK(I,KM1) * BF(I,KM1) -
-     1                                     SCATFW(I,KM1) * BF(I,K) + X
-                  FD(I,2,K)           =  FD(I,2,KM1) * DTR(I,2,KM1) + 
-     1                                  XD(I,2,KM1)
-               ENDIF
-            ENDIF
- 440     CONTINUE
- 430  CONTINUE
-      DO K = L1,LEV
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  FDT(I,M,2,K) = FD(I,2,K)
-               END IF 
-            END DO ! I
-         END DO ! M
-      END DO ! K
+  do k = l2, lev
+    do i = il1,il2
+      if (k <= nct(i)) then
+        fd(i,2,k)            = fd(i,1,k)
+      end if
+    end do ! loop 420
+  end do ! loop 410
 
-C----------------------------------------------------------------------C
-C COMPUTATION OF ALL-SKY UPWARD FLUXES                                 C
-C----------------------------------------------------------------------C
-C INITIALIZATION FOR SURFACE                                           C
-C----------------------------------------------------------------------C
-      K = LEV - 1
-      DO M = 1, NTILE
-         DO I = IL1, IL2
-            IF (ITILE(I,M) .GT. 0) THEN
-               FUT(I,M,2,LEV) = EMBST(I,M) + ABSE0T(I,M)*FDT(I,M,2,LEV)
-            END IF
-         END DO ! I
-      END DO ! M
+  !----------------------------------------------------------------------c
+  !     add the layers downward from the highest cloud layer to the      c
+  !     surface. determine the xu for the upward path.                   c
+  !     using exponential source function also for all sky flux in cloud c
+  !     free layers.                                                     c
+  !----------------------------------------------------------------------c
+  !
+  do k = maxc + 1, lev
+    km1 = k - 1
+    do i = il1, il2
+      if (k > nct(i)) then
+        if (cld(i,km1) < cut) then
+          fd(i,2,k)           =  fd(i,2,km1) * dtr(i,1,km1) + &
+                                xd(i,1,km1)
+        else
+          taul2               =  tauc(i,km1) + taug(i,km1)
+          ssalb               =  omc(i,km1) / taul2
+          sf                  =  ssalb * fl(i,km1)
+          w                   = (ssalb - sf) / (1.0 - sf)
+          cow                 =  1.0 - w
+          taum(i,1,km1)       = (cow * taul2 * (1.0 - sf) + &
+                                taual(i,km1)) * ru
+          zeta                =  dbf(i,km1) / taum(i,1,km1)
+          tau2                =  taum(i,1,km1) + taum(i,1,km1)
+          !
+          dtr(i,2,km1)        =  exp( - taum(i,1,km1))
+          dtr2                =  exp( - tau2)
+          emisw(i,km1)        =  zeta * (1.0 - dtr(i,2,km1))
+          embk                =  dtr2 - 1.0
+          !
+          xd(i,2,km1)         =  bf(i,k) - bf(i,km1) * &
+                                dtr(i,2,km1) - emisw(i,km1)
+          xu(i,2,km1)         =  bf(i,km1) - bf(i,k) * &
+                                dtr(i,2,km1) + emisw(i,km1)
+          !
+          wgrcow              =  w * gc(i,km1) / cow
+          taudtr              =  taum(i,1,km1) * dtr(i,2,km1)
+          scatfw(i,km1)       =  wgrcow * taudtr
+          scatbk(i,km1)       =  0.5 * wgrcow * (dtr2 - 1.0)
+          !
+          x                   =  wgrcow * (2.0 * emisw(i,km1) + &
+                                (0.5 * embk - taudtr) * zeta)
+          scatsm(i,1,km1)     =  - scatbk(i,km1) * bf(i,k) - &
+                                scatfw(i,km1) * bf(i,km1) - x
+          scatsm(i,2,km1)     =  - scatbk(i,km1) * bf(i,km1) - &
+                                scatfw(i,km1) * bf(i,k) + x
+          fd(i,2,k)           =  fd(i,2,km1) * dtr(i,2,km1) + &
+                                xd(i,2,km1)
+        end if
+      end if
+    end do ! loop 440
+  end do ! loop 430
+  do k = l1,lev
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          fdt(i,m,2,k) = fd(i,2,k)
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
 
-C----------------------------------------------------------------------C
-C     ADD THE LAYERS UPWARD FROM THE FIRST LAYER TO MAXC               C
-C     SCATTERING EFFECT FOR UPWARD PATH IS INCLUDED                    C
-C----------------------------------------------------------------------C
-C
-      DO K = LEV - 1, MAXC, - 1
-         KP1 = K + 1
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  IF (K .GE. NCT(I)) THEN
-                     IF (CLD(I,K) .LT. CUT) THEN
-                        FUT(I,M,2,K) =  FUT(I,M,2,KP1) * DTR(I,1,K) +
-     1                                  XU(I,1,K)
-                     ELSE
-                        FUT(I,M,2,K) =  FUT(I,M,2,KP1) *
-     1                                 (DTR(I,2,K) + SCATFW(I,K)) +
-     2                                  FDT(I,M,2,K) * SCATBK(I,K) +
-     3                                  SCATSM(I,2,K) + XU(I,2,K)
-                     ENDIF
-                  END IF
-               END IF
-            END DO ! I
-         END DO ! M
-      END DO ! K
-C
-C----------------------------------------------------------------------C
-C     ADD THE LAYERS UPWARD ABOVE THE HIGHEST CLOUD TO THE TOA, NO     C
-C     SCATTERING                                                       C
-C----------------------------------------------------------------------C
-C
-      DO K = LEV - 1, L1, - 1
-         KP1 = K + 1
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  IF (KP1 .LE. NCT(I)) THEN
-                     FUT(I,M,2,K) = FUT(I,M,2,KP1) * DTR(I,1,K) +
-     1                              XU(I,1,K)
-                  ENDIF
-               END IF
-            END DO ! I
-         END DO ! M 
-      END DO ! K
-C
-C----------------------------------------------------------------------C
-C     SCATTERING EFFECT FOR DOWNWARD PATH IN FROM MAXC TO THE SURFACE  C
-C----------------------------------------------------------------------C
-C
-      DO K = MAXC + 1, LEV
-         KM1 = K - 1
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  IF (KM1 .GE. NCT(I)) THEN
-                     IF (CLD(I,KM1) .LT. CUT) THEN
-                        FDT(I,M,2,K) = FDT(I,M,2,KM1) * DTR(I,1,KM1) +
-     1                                 XD(I,1,KM1)
-                     ELSE
-                        FDT(I,M,2,K) = FDT(I,M,2,KM1) *
-     1                                (DTR(I,2,KM1) + SCATFW(I,KM1)) +
-     2                                 FUT(I,M,2,K) * SCATBK(I,KM1) +
-     3                                 SCATSM(I,1,KM1) + XD(I,2,KM1)
-                     ENDIF
-                  ENDIF  
-               END IF
-            END DO ! I
-         END DO ! M
-      END DO ! K
-C
+  !----------------------------------------------------------------------c
+  ! computation of all-sky upward fluxes                                 c
+  !----------------------------------------------------------------------c
+  ! initialization for surface                                           c
+  !----------------------------------------------------------------------c
+  k = lev - 1
+  do m = 1, ntile
+    do i = il1, il2
+      if (itile(i,m) > 0) then
+        fut(i,m,2,lev) = embst(i,m) + abse0t(i,m) * fdt(i,m,2,lev)
+      end if
+    end do ! i
+  end do ! m
 
-      RETURN
-      END
+  !----------------------------------------------------------------------c
+  !     add the layers upward from the first layer to maxc               c
+  !     scattering effect for upward path is included                    c
+  !----------------------------------------------------------------------c
+  !
+  do k = lev - 1, maxc, - 1
+    kp1 = k + 1
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          if (k >= nct(i)) then
+            if (cld(i,k) < cut) then
+              fut(i,m,2,k) =  fut(i,m,2,kp1) * dtr(i,1,k) + &
+                             xu(i,1,k)
+            else
+              fut(i,m,2,k) =  fut(i,m,2,kp1) * &
+                             (dtr(i,2,k) + scatfw(i,k)) + &
+                             fdt(i,m,2,k) * scatbk(i,k) + &
+                             scatsm(i,2,k) + xu(i,2,k)
+            end if
+          end if
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
+  !
+  !----------------------------------------------------------------------c
+  !     add the layers upward above the highest cloud to the toa, no     c
+  !     scattering                                                       c
+  !----------------------------------------------------------------------c
+  !
+  do k = lev - 1, l1, - 1
+    kp1 = k + 1
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          if (kp1 <= nct(i)) then
+            fut(i,m,2,k) = fut(i,m,2,kp1) * dtr(i,1,k) + &
+                           xu(i,1,k)
+          end if
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
+  !
+  !----------------------------------------------------------------------c
+  !     scattering effect for downward path in from maxc to the surface  c
+  !----------------------------------------------------------------------c
+  !
+  do k = maxc + 1, lev
+    km1 = k - 1
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          if (km1 >= nct(i)) then
+            if (cld(i,km1) < cut) then
+              fdt(i,m,2,k) = fdt(i,m,2,km1) * dtr(i,1,km1) + &
+                             xd(i,1,km1)
+            else
+              fdt(i,m,2,k) = fdt(i,m,2,km1) * &
+                             (dtr(i,2,km1) + scatfw(i,km1)) + &
+                             fut(i,m,2,k) * scatbk(i,km1) + &
+                             scatsm(i,1,km1) + xd(i,2,km1)
+            end if
+          end if
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
+  !
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

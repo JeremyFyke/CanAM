@@ -1,198 +1,202 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE CLOUD_TOP_PROPS(RELIQ,REICE,CLDLIQ,                ! OUTPUT
-     1                           CLDICE,CLDTOPLNC,
-     2                           COL_LNC,
-     2                           CLW_SUB, CIC_SUB, REL_SUB,         ! INPUT
-     3                           REI_SUB, CDD, DZ,
-     4                           CLDWATMIN,ILG,IL1,IL2,ILEV,NXLOC)
+subroutine cloud_top_props(reliq,reice,cldliq, & ! output
+                                 cldice,cldtoplnc, &
+                                 col_lnc, &
+                                 clw_sub, cic_sub, rel_sub, & ! input
+                                 rei_sub, cdd, dz, &
+                                 cldwatmin,ilg,il1,il2,ilev,nxloc)
 
-! June 02, 2013 - Jason Cole.
-! This subroutine computes the cloud top effective radius for liquid and ice.
-! This subroutine only works when the stochastic cloud generator is turned on.
-! The code is very simple and works subcolumn-by-subcolumn
-!  - First it finds the uppermost cloud by going downward from TOA until
-!    encountering a layer with ice or liquid
-!  - A decision needs to be made whether the layer is ice or liquid (it can 
-!    have both present) the one with the higher concentration is used to 
-!    select the dominant cloud phase.
-!  - Once this this decided we can accumulate things to compute the
-!    mean cloud radius and cloud fraction for liquid and ice clouds.
-!  - We also use this to compute the particle number concentrations.  They
-!    request it to be computed in two manners.  One is to use the concentration
-!    in the uppermost cloud and the second is to provide the vertical.
+  ! june 02, 2013 - jason cole.
+  ! this subroutine computes the cloud top effective radius for liquid and ice.
+  ! this subroutine only works when the stochastic cloud generator is turned on.
+  ! the code is very simple and works subcolumn-by-subcolumn
+  !  - first it finds the uppermost cloud by going downward from toa until
+  !    encountering a layer with ice or liquid
+  !  - a decision needs to be made whether the layer is ice or liquid (it can
+  !    have both present) the one with the higher concentration is used to
+  !    select the dominant cloud phase.
+  !  - once this this decided we can accumulate things to compute the
+  !    mean cloud radius and cloud fraction for liquid and ice clouds.
+  !  - we also use this to compute the particle number concentrations.  they
+  !    request it to be computed in two manners.  one is to use the concentration
+  !    in the uppermost cloud and the second is to provide the vertical.
 
-      IMPLICIT NONE
+  implicit none
 
-!
-! INPUT DATA
-!
+  !
+  ! input data
+  !
 
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV,NXLOC) :: CLW_SUB    !<Variable description\f$[units]\f$
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV,NXLOC) :: CIC_SUB    !<Variable description\f$[units]\f$
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV,NXLOC) :: REL_SUB    !<Variable description\f$[units]\f$
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV,NXLOC) :: REI_SUB    !<Variable description\f$[units]\f$
-        
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV)       :: CDD,DZ     !<Variable description\f$[units]\f$
-      
-      REAL, INTENT(IN)                            :: CLDWATMIN  !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN)                         :: ILG        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN)                         :: IL1        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN)                         :: IL2        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN)                         :: ILEV       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN)                         :: NXLOC      !<Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,nxloc) :: clw_sub !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,nxloc) :: cic_sub !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,nxloc) :: rel_sub !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,nxloc) :: rei_sub !< Variable description\f$[units]\f$
 
-!
-! OUTPUT DATA
-!
+  real, intent(in), dimension(ilg,ilev)       :: cdd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev)       :: dz !< Variable description\f$[units]\f$
 
-      REAL, INTENT(OUT), DIMENSION(ILG) :: RELIQ        !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: REICE        !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: CLDLIQ       !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: CLDICE       !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: CLDTOPLNC    !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG) :: COL_LNC      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, intent(in)                            :: cldwatmin !< Variable description\f$[units]\f$
+  integer, intent(in)                         :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in)                         :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in)                         :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in)                         :: ilev !< Variable description\f$[units]\f$
+  integer, intent(in)                         :: nxloc !< Variable description\f$[units]\f$
+
+  !
+  ! output data
+  !
+
+  real, intent(out), dimension(ilg) :: reliq !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: reice !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: cldliq !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: cldice !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: cldtoplnc !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg) :: col_lnc !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-!
-! LOCAL DATA
-!
-      
-      INTEGER                       :: IL,L,ICOL
-      REAL                          :: CWT,R_NXLOC
-      REAL, DIMENSION(ILG,NXLOC)    :: NCONC_LIQ
-      LOGICAL, DIMENSION(ILG,NXLOC) :: L_CLD_TOP
-      INTEGER, DIMENSION(ILG,NXLOC) :: I_CLD_TOP,
-     1                                 PHASE_CLD_TOP ! 1 = LIQUID, 2 = ICE
+  !
+  ! local data
+  !
 
-!
-! UNITS
-!
+  integer                       :: il
+  integer                       :: l
+  integer                       :: icol
+  real                          :: cwt
+  real                          :: r_nxloc
+  real, dimension(ilg,nxloc)    :: nconc_liq
+  logical, dimension(ilg,nxloc) :: l_cld_top
+  integer, dimension(ilg,nxloc) :: i_cld_top
+  integer, dimension(ilg,nxloc) :: phase_cld_top ! 1 = liquid, 2 = ice
 
-      R_NXLOC = 1.0/REAL(NXLOC)
+  !
+  ! units
+  !
 
-! INITIALIZE FIELDS
-      
-      DO ICOL = 1, NXLOC
-         DO IL = IL1, IL2
-            L_CLD_TOP(IL,ICOL)     = .FALSE.
-            I_CLD_TOP(IL,ICOL)     = -999
-            PHASE_CLD_TOP(IL,ICOL) = -999
-	    NCONC_LIQ(IL,ICOL)     = 0.0
-         END DO ! IL
-      END DO ! ICOL
+  r_nxloc = 1.0/real(nxloc)
 
-      DO IL = IL1, IL2
-         RELIQ(IL)     = 0.0
-         REICE(IL)     = 0.0
-         CLDLIQ(IL)    = 0.0
-         CLDICE(IL)    = 0.0
-	 CLDTOPLNC(IL) = 0.0
-	 COL_LNC(IL)   = 0.0
-      END DO ! IL
+  ! initialize fields
 
-! WORK OUR WAY DOWN FROM MODEL TOP AND LOOK FOR THE UPPERMOST CLOUD AND
-! ASSIGN A CLOUD PHASE BASED ON CLOUD WATER CONTENT.
-! WHILE WORKING THROUGH THE LOOP COMPUTE THE VERTICAL INTEGRAL OF CLOUD 
-! PARTICLE NUMBER CONCENTRATION.
+  do icol = 1, nxloc
+    do il = il1, il2
+      l_cld_top(il,icol)     = .false.
+      i_cld_top(il,icol)     = - 999
+      phase_cld_top(il,icol) = - 999
+      nconc_liq(il,icol)     = 0.0
+    end do ! il
+  end do ! icol
 
-      DO ICOL = 1, NXLOC
-         DO L = 1,ILEV
-            DO IL = IL1, IL2
-               CWT = CLW_SUB(IL,L,ICOL)+CIC_SUB(IL,L,ICOL)
-               IF (.NOT. L_CLD_TOP(IL,ICOL)) THEN ! No cloud top found
-                  IF (CWT .GT. CLDWATMIN) THEN
-                     L_CLD_TOP(IL,ICOL) = .TRUE.
-                     I_CLD_TOP(IL,ICOL) = L
+  do il = il1, il2
+    reliq(il)     = 0.0
+    reice(il)     = 0.0
+    cldliq(il)    = 0.0
+    cldice(il)    = 0.0
+    cldtoplnc(il) = 0.0
+    col_lnc(il)   = 0.0
+  end do ! il
 
-                     IF ((CIC_SUB(IL,L,ICOL) .LE. 0.0) .OR. 
-     1               (CLW_SUB(IL,L,ICOL) .GE. CIC_SUB(IL,L,ICOL))) THEN ! LIQUID
-                        PHASE_CLD_TOP(IL,ICOL) = 1
-                     ELSEIF ((CLW_SUB(IL,L,ICOL) .LE. 0.0) .OR. 
-     1               (CIC_SUB(IL,L,ICOL) .GT. CLW_SUB(IL,L,ICOL))) THEN ! ICE
-                        PHASE_CLD_TOP(IL,ICOL) = 2
-                     END IF
+  ! work our way down from model top and look for the uppermost cloud and
+  ! assign a cloud phase based on cloud water content.
+  ! while working through the loop compute the vertical integral of cloud
+  ! particle number concentration.
 
-                  END IF
-               END IF
+  do icol = 1, nxloc
+    do l = 1,ilev
+      do il = il1, il2
+        cwt = clw_sub(il,l,icol) + cic_sub(il,l,icol)
+        if (.not. l_cld_top(il,icol)) then ! no cloud top found
+          if (cwt > cldwatmin) then
+            l_cld_top(il,icol) = .true.
+            i_cld_top(il,icol) = l
 
-! COMPUTE VERTICAL INTEGRAL
-               IF (CWT .GT. CLDWATMIN) THEN
-                  IF ((CIC_SUB(IL,L,ICOL) .LE. 0.0) .OR. 
-     1                (CLW_SUB(IL,L,ICOL) .GE. CIC_SUB(IL,L,ICOL))) THEN ! LIQUID
-                     NCONC_LIQ(IL,ICOL) = NCONC_LIQ(IL,ICOL)
-     1                                  + CDD(IL,L)*DZ(IL,L)
-                  END IF
-               END IF	       
-            END DO ! IL
-         END DO ! L
-      END DO ! ICOL
-                     
-! NOW LOOP OVER COLUMNS AND ACCUMULATE CLOUD PROPERTIES
+            if ((cic_sub(il,l,icol) <= 0.0) .or. &
+                (clw_sub(il,l,icol) >= cic_sub(il,l,icol))) then ! liquid
+              phase_cld_top(il,icol) = 1
+            else if ((clw_sub(il,l,icol) <= 0.0) .or. &
+                                                     (cic_sub(il,l,icol) > clw_sub(il,l,icol))) then ! ice
+              phase_cld_top(il,icol) = 2
+            end if
 
-      DO ICOL = 1, NXLOC
-         DO IL = IL1, IL2
-            IF (L_CLD_TOP(IL,ICOL)) THEN
-               L = I_CLD_TOP(IL,ICOL)
-               IF (PHASE_CLD_TOP(IL,ICOL) .EQ. 1) THEN ! LIQUID
-                  RELIQ(IL)     = RELIQ(IL) + REL_SUB(IL,L,ICOL)
-		  CLDTOPLNC(IL) = CLDTOPLNC(IL) + CDD(IL,L)
-                  COL_LNC(IL)   = COL_LNC(IL) + NCONC_LIQ(IL,ICOL)
-                  CLDLIQ(IL) = CLDLIQ(IL) + 1.0
-               END IF
-               IF (PHASE_CLD_TOP(IL,ICOL) .EQ. 2) THEN ! ICE
-                  REICE(IL)    = REICE(IL) + REI_SUB(IL,L,ICOL)
-                  CLDICE(IL)   = CLDICE(IL) + 1.0
-               END IF
-            END IF
-         END DO ! IL
-      END DO ! ICOL
+          end if
+        end if
 
-! COMPUTE THE APPROPRIATE MEANS (RADIUS IS CLOUD-MEAN, CLOUD-FRACTION IS GRID-MEAN)
+        ! compute vertical integral
+        if (cwt > cldwatmin) then
+          if ((cic_sub(il,l,icol) <= 0.0) .or. &
+              (clw_sub(il,l,icol) >= cic_sub(il,l,icol))) then ! liquid
+            nconc_liq(il,icol) = nconc_liq(il,icol) &
+                                          + cdd(il,l) * dz(il,l)
+          end if
+        end if
+      end do ! il
+    end do ! l
+  end do ! icol
 
-      DO IL = IL1, IL2
-         IF (CLDLIQ(IL) .GT. 0.0) THEN
-            RELIQ(IL)     = RELIQ(IL)/CLDLIQ(IL)
-	    CLDTOPLNC(IL) = CLDTOPLNC(IL)/CLDLIQ(IL)
-            COL_LNC(IL)   = COL_LNC(IL)/CLDLIQ(IL)
-            CLDLIQ(IL)    = CLDLIQ(IL)*R_NXLOC
-         ELSE
-            RELIQ(IL)     = 0.0
-	    CLDTOPLNC(IL) = 0.0
-            COL_LNC(IL)   = 0.0
-            CLDLIQ(IL)    = 0.0
-         END IF
-         IF (CLDICE(IL) .GT. 0.0) THEN
-            REICE(IL)     = REICE(IL)/CLDICE(IL)
-            CLDICE(IL)    = CLDICE(IL)*R_NXLOC
-         ELSE
-            REICE(IL)     = 0.0
-            CLDICE(IL)    = 0.0
-         END IF
-      END DO ! IL
-      
-      RETURN
-      END
+  ! now loop over columns and accumulate cloud properties
+
+  do icol = 1, nxloc
+    do il = il1, il2
+      if (l_cld_top(il,icol)) then
+        l = i_cld_top(il,icol)
+        if (phase_cld_top(il,icol) == 1) then ! liquid
+          reliq(il)     = reliq(il) + rel_sub(il,l,icol)
+          cldtoplnc(il) = cldtoplnc(il) + cdd(il,l)
+          col_lnc(il)   = col_lnc(il) + nconc_liq(il,icol)
+          cldliq(il) = cldliq(il) + 1.0
+        end if
+        if (phase_cld_top(il,icol) == 2) then ! ice
+          reice(il)    = reice(il) + rei_sub(il,l,icol)
+          cldice(il)   = cldice(il) + 1.0
+        end if
+      end if
+    end do ! il
+  end do ! icol
+
+  ! compute the appropriate means (radius is cloud-mean, cloud-fraction is grid-mean)
+
+  do il = il1, il2
+    if (cldliq(il) > 0.0) then
+      reliq(il)     = reliq(il)/cldliq(il)
+      cldtoplnc(il) = cldtoplnc(il)/cldliq(il)
+      col_lnc(il)   = col_lnc(il)/cldliq(il)
+      cldliq(il)    = cldliq(il) * r_nxloc
+    else
+      reliq(il)     = 0.0
+      cldtoplnc(il) = 0.0
+      col_lnc(il)   = 0.0
+      cldliq(il)    = 0.0
+    end if
+    if (cldice(il) > 0.0) then
+      reice(il)     = reice(il)/cldice(il)
+      cldice(il)    = cldice(il) * r_nxloc
+    else
+      reice(il)     = 0.0
+      cldice(il)    = 0.0
+    end if
+  end do ! il
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

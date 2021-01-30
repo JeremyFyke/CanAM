@@ -1,286 +1,323 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GASOPTS5 (TAUG, GW, DP, IB, IG, O3, Q, CO2, CH4, O2, 
-     1                     INPT, MCONT, DIP, DT, RMU3, LEV1, GH,
-     2                     IL1, IL2, ILG, LAY)
-C
-C     * MAY 01,2012 - J.LI.     NEW VERSION FOR GCM16:
-C     *                         - INCLUDE WATER VAPOUR CONTINUUM 
-C     *                           (BANDS 2-4).
-C     * FEB 09,2009 - J.LI.     PREVIOUS VERSION GASOPTS4 FOR GCM15H/I:
-C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK OR
-C     *                           TEMPORARY WORK ARRAYS TO HOLD
-C     *                           MIXING RATIOS OF GHG DEPENDING ON
-C     *                           A PASSED, SPECIFIED OPTION. 
-C     *                         - CALLS TLINE{1,2,3}Z INSTEAD OF 
-C     *                           TLINE{1,2,3}Y.
-C     * APR 18,2008 - M.LAZARE/ PREVIOUS VERSION GASOPTS3 FOR GCM15G:
-C     *               L.SOLHEIM/- COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *               J.LI.       FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                         - CALLS TLINE{1,2,3}Y INSTEAD OF 
-C     *                           TLINE{1,2,3}X.
-C     *                         - USING TEMPERTURE DEPENDENT O3 ABSORPTION
-C     *                           DATA, ADDING CH4 IN SOLAR RANGE, USING 
-C     *                           KURUZ SOLAR FUNCTION.
-C     * MAY 05,2006 - M.LAZARE. PREVIOUS VERSION GASOPTS2 FOR GCM15E/F:
-C     *                         - PASS INTEGER VARIABLES "INIT" AND
-C     *                           "MIT" INSTEAD OF ACTUAL INTEGER
-C     *                           VALUES, TO "TLINE_" ROUTINES.
-C     * APR 25,2003 - J.LI.     PREVIOUS VERSION GASOPTS FOR GCM15D.
-C----------------------------------------------------------------------C
-C     CALCULATION OF THE OPTICAL DEPTHS DUE TO NONGRAY GASEOUS         C
-C     ABSORPTION FOR THE SOLAR, IN EACH LAYER FOR A GIVEN BAND IB AND  C
-C     CUMULATIVE PROBABILITY GW.                                       C
-C     RELATIVE SOLAR ENERGY IN EACH SOLAR BAND ARE                     C
-C     BAND 1:   622.8483                                               C
-C     BAND 1GH:   7.5917                                               C     
-C     BAND 2:   430.0919                                               C
-C     BAND 2GH:   8.9036                                               C
-C     BAND 3:   238.6979                                               C
-C     BAND 3GH:   7.4453                                               C
-C     BAND 4:    33.4129                                               C
-C     BAND 4GH:   7.0384                                               C
-C                                                                      C
-C     TOTAL RELATIVE SOLAR ENERGY IN FROM 0.2 - 4 UM IS                C
-C     1356.0300 W / M2, PLUS 11.9096 W / M2 IN 4 - 10 UM.            C
-C     TOTAL  1367.9396 W / M2                                         C 
-C                                                                      C
-C     THIS SUBROUTINE ONLY CALCULATES TAUG BELOW 1 MB                  C
-C                                                                      C
-C     TAUG:  GASEOUS OPTICAL DEPTH                                     C
-C     DP:    AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).    C
-C     O3:    O3 MASS MIXING RATIO                                      C
-C     Q:     WATER VAPOR MASS MIXING RATIO                             C
-C     CO2,   CH4, O2 ALSO ARE MASS MIXING RATIOS                       C
-C     DIP:   INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO            C
-C            NEIGHBORING STANDARD INPUT DATA PRESSURE LEVELS           C
-C     DT:    LAYER TEMPERATURE - 250 K                                 C
-C     INPT:  NUMBER OF THE LEVEL FOR THE STANDARD INPUT DATA PRESSURES C
-C     RMU3:  A FACTOR OF SOLAR ZENITH ANGLE, GIVEN IN RADDRIV          C
-C     MCONT: THE HIGHEST LEVEL FOR WATER VAPOR CONTINUUM CALCULATION   C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, PARAMETER :: R_ZERO=0.0
-C
-      REAL TAUG(ILG,LAY)!<Variable description\f$[units]\f$
-C
-      REAL  DP(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL  O3(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL   Q(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL CO2(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL CH4(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL  O2(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL DIP(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL  DT(ILG,LAY) !<Variable description\f$[units]\f$
-      REAL    RMU3(ILG) !<Variable description\f$[units]\f$
-      REAL   S(ILG,LAY) !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG,LAY)!<Variable description\f$[units]\f$
-      LOGICAL GH        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      COMMON /BANDS1/ GW1(6), CS1O3(3,6), CS1O21
-      COMMON /BANDS2/ GW2(4), CS2H2O(5,18,4), CS2O2(5,18,2), CS2O3(4),
-     1                        CS2CS(5,5,4),   CS2CF(5,5,4)
-      COMMON /BANDS3/ GW3(6), CS3H2O(5,18,6), CS3CO2(5,18,6), 
-     1                        CS3CH4(5,18,2), CS3CS(5,5,6), CS3CF(5,5,6)
-      COMMON /BANDS4/ GW4(4), CS4H2O(5,18,4), CS4CO2(5,18,4),
-     1                        CS4CH4(5,18,2), CS4CS(5,5,4), CS4CF(5,5,4)
+subroutine gasopts5 (taug, gw, dp, ib, ig, o3, q, co2, ch4, o2, &
+                     inpt, mcont, dip, dt, rmu3, lev1, gh, &
+                     il1, il2, ilg, lay)
+  !
+  !     * may 01,2012 - j.li.     new version for gcm16:
+  !     *                         - include water vapour continuum
+  !     *                           (bands 2-4).
+  !     * feb 09,2009 - j.li.     previous version gasopts4 for gcm15h/i:
+  !     *                         - 3d ghg implemented, thus no need
+  !     *                           for "trace" common block or
+  !     *                           temporary work arrays to hold
+  !     *                           mixing ratios of ghg depending on
+  !     *                           a passed, specified option.
+  !     *                         - calls tline{1,2,3}z instead of
+  !     *                           tline{1,2,3}y.
+  !     * apr 18,2008 - m.lazare/ previous version gasopts3 for gcm15g:
+  !     *               l.solheim/- cosmetic change to add threadprivate
+  !     *               j.li.       for common block "trace", in support
+  !     *                         - calls tline{1,2,3}y instead of
+  !     *                           tline{1,2,3}x.
+  !     *                         - using temperture dependent o3 absorption
+  !     *                           data, adding ch4 in solar range, using
+  !     *                           kuruz solar function.
+  !     * may 05,2006 - m.lazare. previous version gasopts2 for gcm15e/f:
+  !     *                         - pass integer :: variables "init" and
+  !     *                           "mit" instead of actual integer
+  !     *                           values, to "tline_" routines.
+  !     * apr 25,2003 - j.li.     previous version gasopts for gcm15d.
+  !----------------------------------------------------------------------c
+  !     calculation of the optical depths due to nongray gaseous         c
+  !     absorption for the solar, in each layer for a given band ib and  c
+  !     cumulative probability gw.                                       c
+  !     relative solar energy in each solar band are                     c
+  !     band 1:   622.8483                                               c
+  !     band 1gh:   7.5917                                               c
+  !     band 2:   430.0919                                               c
+  !     band 2gh:   8.9036                                               c
+  !     band 3:   238.6979                                               c
+  !     band 3gh:   7.4453                                               c
+  !     band 4:    33.4129                                               c
+  !     band 4gh:   7.0384                                               c
+  !                                                                      c
+  !     total relative solar energy in from 0.2 - 4 um is                c
+  !     1356.0300 w / m2, plus 11.9096 w / m2 in 4 - 10 um.            c
+  !     total  1367.9396 w / m2                                         c
+  !                                                                      c
+  !     this subroutine only calculates taug below 1 mb                  c
+  !                                                                      c
+  !     taug:  gaseous optical depth                                     c
+  !     dp:    air mass path for a model layer (exlained in raddriv).    c
+  !     o3:    o3 mass mixing ratio                                      c
+  !     q:     water vapor mass mixing ratio                             c
+  !     co2,   ch4, o2 also are mass mixing ratios                       c
+  !     dip:   interpretation factor for pressure between two            c
+  !            neighboring standard input data pressure levels           c
+  !     dt:    layer temperature - 250 k                                 c
+  !     inpt:  number of the level for the standard input data pressures c
+  !     rmu3:  a factor of solar zenith angle, given in raddriv          c
+  !     mcont: the highest level for water vapor continuum calculation   c
+  !----------------------------------------------------------------------c
+  implicit none
+  real :: cs1o21
+  real, dimension(3,6) :: cs1o3
+  real, dimension(5,5,4) :: cs2cf
+  real, dimension(5,5,4) :: cs2cs
+  real, dimension(5,18,4) :: cs2h2o
+  real, dimension(5,18,2) :: cs2o2
+  real, dimension(4) :: cs2o3
+  real, dimension(5,5,6) :: cs3cf
+  real, dimension(5,18,2) :: cs3ch4
+  real, dimension(5,18,6) :: cs3co2
+  real, dimension(5,5,6) :: cs3cs
+  real, dimension(5,18,6) :: cs3h2o
+  real, dimension(5,5,4) :: cs4cf
+  real, dimension(5,18,2) :: cs4ch4
+  real, dimension(5,18,4) :: cs4co2
+  real, dimension(5,5,4) :: cs4cs
+  real, dimension(5,18,4) :: cs4h2o
+  real :: dto3
+  real :: gw
+  real, dimension(6) :: gw1
+  real, dimension(4) :: gw2
+  real, dimension(6) :: gw3
+  real, dimension(4) :: gw4
+  integer :: i
+  integer :: ib
+  integer :: ig
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: init
+  integer :: k
+  integer :: lay
+  integer :: lc
+  integer :: lev1
+  integer :: m
+  integer :: mcont
+  integer :: mtl
+  real :: x
+  !
+  real, parameter :: r_zero = 0.0
+  !
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rmu3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: s !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  logical gh        !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  common /bands1/ gw1, cs1o3, cs1o21
+  common /bands2/ gw2, cs2h2o, cs2o2, cs2o3, cs2cs, cs2cf
+  common /bands3/ gw3, cs3h2o, cs3co2, cs3ch4, cs3cs, cs3cf
+  common /bands4/ gw4, cs4h2o, cs4co2, cs4ch4, cs4cs, cs4cf
 
-C
-C     * NUMBER OF VERTICAL LEVELS IN ABSORBER PRESSURE-BASED COEFFICIENT
-C     * ARRAY ("M" REFERENCES NON-SATURATED BANDS ACTIVE BELOW 1 MB ONLY).
-C
-      DATA MTL /18/
-C=======================================================================
-      IF (IB .EQ. 1)                                                THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (14500 - 50000 CM-1), NONGRAY GASEOUS ABSORPTION OF O3,    C
-C     H2O AND O2.                                                      C
-C     RELATIVE SOLAR ENERGY 630.4401 WM-2.                            C
-C     IG9 (50000-43000)  UVC                           1.21100 (W M-2)C
-C     IG8 (43000-37500)  UVC                           3.17570         C
-C     IG7 (37500-35700)  UVC                           3.20501         C
-C     UVC ALL INCLUDED IN GH PART                                      C
-C                                                                      C
-C     IG6 (35700-34200)  UVB                           4.73084         C
-C     IG5 (34200-32185)  UVB                          10.14919         C
-C     IG4 (32185-31250)  UVB  J VALUE: 32185 CM-1     6.70594         C
-C                                                                      C
-C     IG3 (31250-25000)  UVA                          83.43346         C
-C                                                                      C
-C     IG2 (25000-19000)  PAR                         236.97212         C
-C     IG1 (19000-14500)  PAR                         280.85678         C
-C     PAR: PHOTOSYNTHETIC ACTIVE RADIATION                             C
-C     NOTE THE SPECTRAL STRUCTURE IS SLIGHTLY DIFF FROM LI & BARKER    C
-C     (2005 JAS)                                                       C
-C                                                                      C
-C     THE EFFECT OF H2O AND O2 IS ADDED WITH SIMPLE METHOD             C
-C----------------------------------------------------------------------C
-C
-        IF(IG .EQ. 1)                                               THEN
-          DO 110 K = LEV1, LAY
-          DO 110 I = IL1, IL2
-            IF (INPT(1,K) .LT. 950)                                 THEN
-              M =  INPT(I,K)
-            ELSE 
-              M =  INPT(I,K) - 1000
-            ENDIF
-C
-            IF (M .LT. 7)                                           THEN
-              X       = (CS1O21 - 0.881E-05 * RMU3(I)) * O2(I,K)
-            ELSE
-              X       = (0.108E-04 - 0.881E-05 * RMU3(I)) * O2(I,K)
-            ENDIF
-C
-            IF (M .LT. 15)                                          THEN
-              X       =  X + (0.199E-02 - 0.952E-03 * RMU3(I)) * Q(I,K) 
-            ELSE
-              X       =  X + (0.208E-02 - 0.952E-03 * RMU3(I)) * Q(I,K)
-            ENDIF
-C
-            DTO3      =  DT(I,K) + 23.13
-            TAUG(I,K) = ((CS1O3(1,IG) + DTO3 * (CS1O3(2,IG) +
-     1                   DTO3 * CS1O3(3,IG))) * O3(I,K) + X) * DP(I,K)
-  110     CONTINUE
-        ELSE
-          DO 120 K = LEV1, LAY
-          DO 120 I = IL1, IL2
-            DTO3      =  DT(I,K) + 23.13
-            TAUG(I,K) = (CS1O3(1,IG) + DTO3 * (CS1O3(2,IG) +
-     1                   DTO3 * CS1O3(3,IG))) * O3(I,K) * DP(I,K)
-  120     CONTINUE
-        ENDIF
-C
-        GW =  GW1(IG)
-C
-      ELSE IF (IB .EQ. 2)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (8400 - 14500 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O,    C
-C     O2 AND O3                                                        C
-C     RELATIVE SOLAR ENERGY 430.0919 W M-2                            C
-C----------------------------------------------------------------------C
-C
-        IF (IG .LE. 2)                                              THEN
-          CALL TLINE2Z (TAUG, CS2H2O(1,1,IG), CS2O2(1,1,IG), Q, O2, 
-     1                  DP, DIP, DT, INPT, LEV1, GH, MTL, 
-     2                  IL1, IL2, ILG, LAY)
-        ELSE 
-          INIT = 2
-          CALL TLINE1Z (TAUG, CS2H2O(1,1,IG), Q, DP, DIP, DT, INPT,
-     1                  LEV1, GH, MTL, INIT, IL1, IL2, ILG, LAY)
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     SIMPLY ADD O3 EFFECT                                             C
-C----------------------------------------------------------------------C
-C
-        DO 200 K = LEV1, LAY
-        DO 200 I = IL1, IL2
-          TAUG(I,K)   =  TAUG(I,K) + CS2O3(IG) * O3(I,K) * DP(I,K)
-  200   CONTINUE
-C
-C----------------------------------------------------------------------C
-C     WATER VAPOUR CONTINUUM                                           C
-C----------------------------------------------------------------------C
-C
-        LC =  5
-        CALL TCONTL1 (TAUG, CS2CS(1,1,IG), CS2CF(1,1,IG), Q, DP, DIP, 
-     1                DT, LC, INPT, MCONT, GH, IL1, IL2, ILG, LAY)
-C
-        GW =  GW2(IG)
-C
-      ELSE IF (IB .EQ. 3)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (4200 - 8400 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O, CO2 C
-C     AND CH4                                                          C
-C     RELATIVE SOLAR ENERGY  238.6979 W M-2                           C
-C----------------------------------------------------------------------C
-C
-        IF (IG .LE. 2)                                              THEN
-          CALL TLINE3Z (TAUG, CS3H2O(1,1,IG), CS3CO2(1,1,IG),
-     1                  CS3CH4(1,1,IG), Q, CO2, CH4, DP, DIP, DT, INPT,
-     2                  LEV1, GH, MTL, IL1, IL2, ILG, LAY)
-        ELSE
-          CALL TLINE2Z (TAUG, CS3H2O(1,1,IG), CS3CO2(1,1,IG), Q, CO2, 
-     1                  DP, DIP, DT, INPT, LEV1, GH, MTL, 
-     2                  IL1, IL2, ILG, LAY)
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     WATER VAPOUR CONTINUUM                                           C
-C----------------------------------------------------------------------C
-C
-        LC =  5
-        CALL TCONTL1 (TAUG, CS3CS(1,1,IG), CS3CF(1,1,IG), Q, DP, DIP,
-     1                DT, LC, INPT, MCONT, GH, IL1, IL2, ILG, LAY)
-C
-        GW =  GW3(IG)
-C
-      ELSE IF (IB .EQ. 4)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (2500 - 4200 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O      C
-C     AND CO2                                                          C
-C     RELATIVE SOLAR ENERGY 33.4129 W M-2                             C
-C----------------------------------------------------------------------C
-C
-        IF (IG .LE. 2)                                              THEN
-          CALL TLINE3Z (TAUG, CS4H2O(1,1,IG), CS4CO2(1,1,IG),
-     1                  CS4CH4(1,1,IG), Q, CO2, CH4, DP, DIP, DT, INPT,
-     2                  LEV1, GH, MTL, IL1, IL2, ILG, LAY)
-        ELSE
-          CALL TLINE2Z (TAUG, CS4H2O(1,1,IG), CS4CO2(1,1,IG), Q, CO2, 
-     1                  DP, DIP, DT, INPT, LEV1, GH, MTL, 
-     2                  IL1, IL2, ILG, LAY)
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     WATER VAPOUR CONTINUUM                                           C
-C----------------------------------------------------------------------C
-C
-        LC =  5
-        CALL TCONTL1 (TAUG, CS4CS(1,1,IG), CS4CF(1,1,IG), Q, DP, DIP,
-     1                DT, LC, INPT, MCONT, GH, IL1, IL2, ILG, LAY)
-C
-        GW =  GW4(IG)
-C
-      ENDIF
-C
-C CHECK TO VERIFY THAT TAUG IS GREATER THAN 0.0
-      
-      DO K = LEV1, LAY
-         DO I = IL1, IL2
-            IF (TAUG(I,K) < R_ZERO) TAUG(I,K) = R_ZERO
-         END DO ! I
-      END DO ! I
+  !
+  !     * number of vertical levels in absorber pressure-based coefficient
+  !     * array ("m" references non-saturated bands active below 1 mb only).
+  !
+  data mtl /18/
+  !=======================================================================
+  if (ib == 1) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (14500 - 50000 cm-1), nongray gaseous absorption of o3,    c
+    !     h2o and o2.                                                      c
+    !     relative solar energy 630.4401 wm-2.                            c
+    !     ig9 (50000-43000)  uvc                           1.21100 (w m-2)c
+    !     ig8 (43000-37500)  uvc                           3.17570         c
+    !     ig7 (37500-35700)  uvc                           3.20501         c
+    !     uvc all included in gh part                                      c
+    !                                                                      c
+    !     ig6 (35700-34200)  uvb                           4.73084         c
+    !     ig5 (34200-32185)  uvb                          10.14919         c
+    !     ig4 (32185-31250)  uvb  j value: 32185 cm-1     6.70594         c
+    !                                                                      c
+    !     ig3 (31250-25000)  uva                          83.43346         c
+    !                                                                      c
+    !     ig2 (25000-19000)  par                         236.97212         c
+    !     ig1 (19000-14500)  par                         280.85678         c
+    !     par: photosynthetic active radiation                             c
+    !     note the spectral structure is slightly diff from li & barker    c
+    !     (2005 jas)                                                       c
+    !                                                                      c
+    !     the effect of h2o and o2 is added with simple method             c
+    !----------------------------------------------------------------------c
+    !
+    if (ig == 1) then
+      do k = lev1, lay
+        do i = il1, il2
+          if (inpt(1,k) < 950) then
+            m =  inpt(i,k)
+          else
+            m =  inpt(i,k) - 1000
+          end if
+          !
+          if (m < 7) then
+            x       = (cs1o21 - 0.881e-05 * rmu3(i)) * o2(i,k)
+          else
+            x       = (0.108e-04 - 0.881e-05 * rmu3(i)) * o2(i,k)
+          end if
+          !
+          if (m < 15) then
+            x       =  x + (0.199e-02 - 0.952e-03 * rmu3(i)) * q(i,k)
+          else
+            x       =  x + (0.208e-02 - 0.952e-03 * rmu3(i)) * q(i,k)
+          end if
+          !
+          dto3      =  dt(i,k) + 23.13
+          taug(i,k) = ((cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
+                      dto3 * cs1o3(3,ig))) * o3(i,k) + x) * dp(i,k)
+        end do
+      end do ! loop 110
+    else
+      do k = lev1, lay
+        do i = il1, il2
+          dto3      =  dt(i,k) + 23.13
+          taug(i,k) = (cs1o3(1,ig) + dto3 * (cs1o3(2,ig) + &
+                      dto3 * cs1o3(3,ig))) * o3(i,k) * dp(i,k)
+        end do
+      end do ! loop 120
+    end if
+    !
+    gw =  gw1(ig)
+    !
+  else if (ib == 2) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (8400 - 14500 cm-1), nongray gaseous absorption of h2o,    c
+    !     o2 and o3                                                        c
+    !     relative solar energy 430.0919 w m-2                            c
+    !----------------------------------------------------------------------c
+    !
+    if (ig <= 2) then
+      call tline2z (taug, cs2h2o(1,1,ig), cs2o2(1,1,ig), q, o2, &
+                    dp, dip, dt, inpt, lev1, gh, mtl, &
+                    il1, il2, ilg, lay)
+    else
+      init = 2
+      call tline1z (taug, cs2h2o(1,1,ig), q, dp, dip, dt, inpt, &
+                    lev1, gh, mtl, init, il1, il2, ilg, lay)
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     simply add o3 effect                                             c
+    !----------------------------------------------------------------------c
+    !
+    do k = lev1, lay
+      do i = il1, il2
+        taug(i,k)   =  taug(i,k) + cs2o3(ig) * o3(i,k) * dp(i,k)
+      end do
+    end do ! loop 200
+    !
+    !----------------------------------------------------------------------c
+    !     water vapour continuum                                           c
+    !----------------------------------------------------------------------c
+    !
+    lc =  5
+    call tcontl1 (taug, cs2cs(1,1,ig), cs2cf(1,1,ig), q, dp, dip, &
+                  dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
+    !
+    gw =  gw2(ig)
+    !
+  else if (ib == 3) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (4200 - 8400 cm-1), nongray gaseous absorption of h2o, co2 c
+    !     and ch4                                                          c
+    !     relative solar energy  238.6979 w m-2                           c
+    !----------------------------------------------------------------------c
+    !
+    if (ig <= 2) then
+      call tline3z (taug, cs3h2o(1,1,ig), cs3co2(1,1,ig), &
+                    cs3ch4(1,1,ig), q, co2, ch4, dp, dip, dt, inpt, &
+                    lev1, gh, mtl, il1, il2, ilg, lay)
+    else
+      call tline2z (taug, cs3h2o(1,1,ig), cs3co2(1,1,ig), q, co2, &
+                    dp, dip, dt, inpt, lev1, gh, mtl, &
+                    il1, il2, ilg, lay)
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     water vapour continuum                                           c
+    !----------------------------------------------------------------------c
+    !
+    lc =  5
+    call tcontl1 (taug, cs3cs(1,1,ig), cs3cf(1,1,ig), q, dp, dip, &
+                  dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
+    !
+    gw =  gw3(ig)
+    !
+  else if (ib == 4) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (2500 - 4200 cm-1), nongray gaseous absorption of h2o      c
+    !     and co2                                                          c
+    !     relative solar energy 33.4129 w m-2                             c
+    !----------------------------------------------------------------------c
+    !
+    if (ig <= 2) then
+      call tline3z (taug, cs4h2o(1,1,ig), cs4co2(1,1,ig), &
+                    cs4ch4(1,1,ig), q, co2, ch4, dp, dip, dt, inpt, &
+                    lev1, gh, mtl, il1, il2, ilg, lay)
+    else
+      call tline2z (taug, cs4h2o(1,1,ig), cs4co2(1,1,ig), q, co2, &
+                    dp, dip, dt, inpt, lev1, gh, mtl, &
+                    il1, il2, ilg, lay)
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     water vapour continuum                                           c
+    !----------------------------------------------------------------------c
+    !
+    lc =  5
+    call tcontl1 (taug, cs4cs(1,1,ig), cs4cf(1,1,ig), q, dp, dip, &
+                  dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
+    !
+    gw =  gw4(ig)
+    !
+  end if
+  !
+  ! check to verify that taug is greater than 0.0
 
-      RETURN
-      END
+  do k = lev1, lay
+    do i = il1, il2
+      if (taug(i,k) < r_zero) taug(i,k) = r_zero
+    end do ! i
+  end do ! i
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

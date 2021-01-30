@@ -1,67 +1,67 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RDSWET(SNOW,WSNOW,REFF,GCROW,REFF0,DELT,ILG,IL1,IL2)
-C
-C     * M. Namazi & K. VON SALZEN, SNOW GRAIN DUE TO WET AGING.
-C     * ONLY OVER LAND HAPPENS. 
-C     * FOR THE REST OF REGIONS KEEP THE SAME VALUE,
-C
-      IMPLICIT NONE
+subroutine rdswet(snow,wsnow,reff,gcrow,reff0,delt,ilg,il1,il2)
+  !
+  !     * m. namazi & k. von salzen, snow grain due to wet aging.
+  !     * only over land happens.
+  !     * for the rest of regions keep the same value,
+  !
+  implicit none
 
-C     * INTEGER AND REAL CONSTANTS.
-      INTEGER ILG       !<Variable description\f$[units]\f$
-      INTEGER IL1       !<Variable description\f$[units]\f$
-      INTEGER IL2       !<Variable description\f$[units]\f$
-      INTEGER I
-      REAL :: REFF0     !<Variable description\f$[units]\f$
-      REAL, PARAMETER :: PI=3.1415927,C1=4.22E-13
+  !     * integer :: and real :: constants.
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  integer :: i
+  real :: reff0 !< Variable description\f$[units]\f$
+  real, parameter :: pi = 3.1415927,c1 = 4.22e-13
 
-C     * INPUT ARRAYS.
-      REAL, DIMENSION(ILG) :: SNOW      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WSNOW     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GCROW     !<Variable description\f$[units]\f$
-      REAL  DELT        !<Variable description\f$[units]\f$
+  !     * input arrays.
+  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real  :: delt !< Variable description\f$[units]\f$
 
-C     * INPUT/OUTPUT ARRAYS.
-      REAL, DIMENSION(ILG) :: REFF      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-                                                                        
-C     * INTERNAL WORK ARRAYS.
-      REAL, DIMENSION(ILG) :: FLIQ
-C----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(GCROW(I).LT.-0.5.AND.SNOW(I).GT.0.)                THEN
-C           IF(REFF(I).EQ.0)  REFF(I)=REFF0
-            REFF(I)=MAX(REFF0,REFF(I))
-            REFF(I)=REFF(I)*1.E+6
-            FLIQ(I)=WSNOW(I)/(SNOW(I)+WSNOW(I))
-            REFF(I)=((0.75E+18*C1/PI)*(FLIQ(I)**3)*DELT
-     1             + REFF(I)**3)**(1./3.)
-            REFF(I)=REFF(I)*1.E-6 
-          ENDIF
-  100 CONTINUE  
- 
-      RETURN
-      END 
+  !     * input/output arrays.
+  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+
+  !     * internal work arrays.
+  real, dimension(ilg) :: fliq
+  !----------------------------------------------------------------------
+  do i = il1,il2
+    if (gcrow(i) < - 0.5 .and. snow(i) > 0.) then
+      !           if (reff(i)==0)  reff(i)=reff0
+      reff(i) = max(reff0,reff(i))
+      reff(i) = reff(i) * 1.e+6
+      fliq(i) = wsnow(i)/(snow(i) + wsnow(i))
+      reff(i) = ((0.75e+18 * c1/pi) * (fliq(i) ** 3) * delt &
+                      + reff(i) ** 3) ** (1./3.)
+      reff(i) = reff(i) * 1.e-6
+    end if
+  end do ! loop 100
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

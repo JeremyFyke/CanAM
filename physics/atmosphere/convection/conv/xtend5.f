@@ -1,451 +1,507 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE XTEND5( DUDT,DVDT,XGA,XFA,XUA,XDA,SCA,DXDT,XG,XF,XU,XD,
-     1                   SC,RU,MU,MD,DSR,WRKX,WRKXA,SUMDX,WRK,DP,PFG,PG,
-     2                   PRESSG,MB,AMBCOR,JB,JT,MX,ITRPHS,DT,GRAV,ROG,
-     3                   ILG,ILEV,IL1G,IL2G,MSG,IU,IV,NTRAC,NTRACA )
-C-----------------------------------------------------------------------
-C     * APR 30/2012 - K.VONSALZEN.    NEW VERSION FOR GCM16:
-C     *                               - BUGFIX TO ADD DSR IN LOOPS 395,
-C     *                                 400,405.
-C     *                               - BUGFIX TO REMOVE SCA IN LOOPS
-C     *                                 675,680. 
-C     * APR 23/2010 - M.LAZARE/       PREVIOUS VERSION XTEND4 FOR GCM15I:
-C     *               K.VONSALZEN.    - BUGFIX FOR TRACER TENDENCIES AT
-C     *                                 END TO INCLUDE "DSR".
-C     * MAY 27/2006 - M.LAZARE.       PREVIOU VERSION XTEND3 FOR GCM15F/G/H:
-C     *                               - CHANGE LOOP STARTING INDEX FOR 
-C     *                                 LOOP 90 FROM "MSG+1" TO '2". THE
-C     *                                 L=1 CASE IS HANDLED IN THE 
-C     *                                 SUBSEQUENT LOOP 110 IN ANY EVENT.
-C     *                                 MIGRATING TO INTERNAL WORK ARRAYS
-C     *                                 FOR CONV11/CONTRA3 PRODUCED A NaN
-C     *                                 WHICH WASN'T PROBLEMATIC PREVIOUSLY
-C     *                                 (SAME ANSWER, ANYWAY). 
-C     * DEC 13/2005 - K.VONSALZEN.    PREVIOUS VERSION XTEND2 FOR GCM15D/E:
-C     *                               - CUMULUS MOMENTUM TENDENCY 
-C     *                                 CALCULATIONS ADDED.
-C     *                               - CORRECT VERTICAL LEVEL INDICES IN
-C     *                                 LOOPS: 2,ILEV -> MSG+1,ILEV.
-C     *                               - IMPOSE LIMIT ON AFRAC IN CASE THAT
-C     *                                 AINTT IS TOO SMALL (BOUND).
-C     *                               - REMOVE IF RESTRICTIONS ON TRACERS
-C     *                                 BEING POSITIVE-DEFINITE, SINCE
-C     *                                 NEW FORMULATION ENSURES THIS.  
-C     * APR 13/2005 - K.VONSALZEN.    PREVIOUS VERSION XTEND FOR GCM15B/C.
-C
-C     * CALCULATES FINAL TENDENCIES FROM VERTICAL FLUXES AND
-C     * CLOUD PROPERTIES WITH AN EXPLICIT METHOD. UPDRAFTS AND
-C     * DOWNDRAFTS ARE DETERMINED FOR THE SAME ENVIRONMENTAL PROFILES.
-C-----------------------------------------------------------------------
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C      
-C     * MULTI-LEVEL WORK FIELDS. 
-C
-      REAL WRK(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL PFG(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DP(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL MU(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL PG(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL MD(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DSR(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DUDT(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL DVDT(ILG,ILEV) !<Variable description\f$[units]\f$
+subroutine xtend5(dudt,dvdt,xga,xfa,xua,xda,sca,dxdt,xg,xf,xu,xd, &
+                        sc,ru,mu,md,dsr,wrkx,wrkxa,sumdx,wrk,dp,pfg,pg, &
+                        pressg,mb,ambcor,jb,jt,mx,itrphs,dt,grav,rog, &
+                        ilg,ilev,il1g,il2g,msg,iu,iv,ntrac,ntraca)
+  !-----------------------------------------------------------------------
+  !     * apr 30/2012 - k.vonsalzen.    new version for gcm16:
+  !     *                               - bugfix to add dsr in loops 395,
+  !     *                                 400,405.
+  !     *                               - bugfix to remove sca in loops
+  !     *                                 675,680.
+  !     * apr 23/2010 - m.lazare/       previous version xtend4 for gcm15i:
+  !     *               k.vonsalzen.    - bugfix for tracer tendencies at
+  !     *                                 end to include "DSR".
+  !     * may 27/2006 - m.lazare.       previou version xtend3 for gcm15f/g/h:
+  !     *                               - change loop starting index for
+  !     *                                 LOOP 90 FROM "MSG+1" TO '2". THE
+  !     *                                 l=1 case is handled in the
+  !     *                                 subsequent loop 110 in any event.
+  !     *                                 migrating to internal work arrays
+  !     *                                 for conv11/contra3 produced a nan
+  !     *                                 WHICH WASN'T PROBLEMATIC PREVIOUSLY
+  !     *                                 (same answer, anyway).
+  !     * dec 13/2005 - k.vonsalzen.    previous version xtend2 for gcm15d/e:
+  !     *                               - cumulus momentum tendency
+  !     *                                 calculations added.
+  !     *                               - correct vertical level indices in
+  !     *                                 loops: 2,ilev -> msg+1,ilev.
+  !     *                               - impose limit on afrac in case that
+  !     *                                 aintt is too small (bound).
+  !     *                               - remove if restrictions on tracers
+  !     *                                 being positive-definite, since
+  !     *                                 new formulation ensures this.
+  !     * apr 13/2005 - k.vonsalzen.    previous version xtend for gcm15b/c.
+  !
+  !     * calculates final tendencies from vertical fluxes and
+  !     * cloud properties with an explicit method. updrafts and
+  !     * downdrafts are determined for the same environmental profiles.
+  !-----------------------------------------------------------------------
+  implicit none
+  real :: afrac
+  real :: aintp
+  real :: aintt
+  real :: arg1
+  real :: arg2
+  real :: arg3
+  real :: arg4
+  real :: arg5
+  real :: atmp
+  real :: dpldh
+  real :: dpldl
+  real :: dt
+  real :: grav
+  integer :: il
+  integer :: il1g
+  integer :: il2g
+  integer :: ilev
+  integer :: ilg
+  integer :: iu
+  integer :: iv
+  integer :: j
+  integer :: l
+  integer :: msg
+  integer :: n
+  integer :: ntrac
+  integer :: ntraca
+  real :: rog
+  real :: zfh
+  real :: zfl
+  real :: zfm
+  !
+  !     * multi-level work fields.
+  !
+  real, dimension(ilg,ilev) :: wrk !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pfg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: mu !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: md !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dudt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dvdt !< Variable description\f$[units]\f$
 
-      REAL XGA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XUA(ILG,ILEV,NTRACA)!<Variable description\f$[units]\f$
-      REAL XDA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL XFA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL WRKXA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
-      REAL SCA(ILG,ILEV,NTRACA) !<Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: xga !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: xua !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: xda !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: xfa !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: wrkxa !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntraca) :: sca !< Variable description\f$[units]\f$
 
-      REAL WRKX(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL DXDT(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XG(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XF(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL XD(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL SC(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-      REAL RU(ILG,ILEV,NTRAC) !<Variable description\f$[units]\f$
-C      
-      REAL   SUMDX(ILG,NTRAC) !<Variable description\f$[units]\f$
-C     
-C     * SINGLE-LEVEL WORK FIELDS. 
-C      
-      REAL MB(ILG) !<Variable description\f$[units]\f$
-      REAL PRESSG(ILG) !<Variable description\f$[units]\f$
-      REAL AMBCOR(ILG) !<Variable description\f$[units]\f$
-      INTEGER MX(ILG) !<Variable description\f$[units]\f$
-      INTEGER JT(ILG)!<Variable description\f$[units]\f$
-      INTEGER JB(ILG) !<Variable description\f$[units]\f$
-      INTEGER ITRPHS(NTRAC) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(ilg,ilev,ntrac) :: wrkx !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: dxdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: xg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: xf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: xu !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: xd !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: sc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: ru !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ntrac) :: sumdx !< Variable description\f$[units]\f$
+  !
+  !     * single-level work fields.
+  !
+  real, dimension(ilg) :: mb !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ambcor !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: mx !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: jt !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: jb !< Variable description\f$[units]\f$
+  integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      
-C
-C     * INTERNAL FUNCTIONS.
-C
-      ZINTP( ARG1,ARG2,ARG3 )=ARG3*ARG1+(1.-ARG3)*ARG2
-      ZMEAN( ARG1,ARG2,ARG3,ARG4,ARG5 )=(ARG1+.5*ARG2*(ARG4-ARG3))
-     1                                 *(ARG4-ARG3)/ARG5
-C                                                   
-C-----------------------------------------------------------------------
-C     * INITIALIZATIONS.
-C
-      DO 50 L=MSG+1,ILEV
-      DO 50 IL=IL1G,IL2G
-         WRK (IL,L)=0.
-         DUDT(IL,L)=0.
-         DVDT(IL,L)=0.
- 50   CONTINUE
-      DO 70 N=1,NTRAC
-      DO 70 L=MSG+1,ILEV
-      DO 70 IL=IL1G,IL2G
-         WRKX(IL,L,N)=0.
-         DXDT(IL,L,N)=0.
- 70   CONTINUE
-      DO 90 N=1,NTRAC
-      DO 90 L=2,ILEV 
-      DO 90 IL=IL1G,IL2G 
-         ATMP=( PFG(IL,L)-PG(IL,L-1) )/( PG(IL,L)-PG(IL,L-1) )
-         XF(IL,L,N)=ZINTP( XG(IL,L,N),XG(IL,L-1,N),ATMP )
-  90  CONTINUE
-      L=1
-      DO 110 N=1,NTRAC
-      DO 110 IL=IL1G,IL2G
-         XF(IL,L,N)=XG(IL,L,N)
-  110 CONTINUE
-C
-      DO 130 N=IU,IV
-      DO 130 L=MSG+1,ILEV
-      DO 130 IL=IL1G,IL2G
-         WRKXA(IL,L,N)=0.
- 130  CONTINUE
-      DO 140 N=IU,IV
-      DO 140 L=2,ILEV 
-      DO 140 IL=IL1G,IL2G 
-         ATMP=( PFG(IL,L)-PG(IL,L-1) )/( PG(IL,L)-PG(IL,L-1) )
-         XFA(IL,L,N)=ZINTP( XGA(IL,L,N),XGA(IL,L-1,N),ATMP )
-  140 CONTINUE
-      L=1
-      DO 150 N=IU,IV
-      DO 150 IL=IL1G,IL2G
-         XFA(IL,L,N)=XGA(IL,L,N)
-  150 CONTINUE
-C
-C     * EFFECTIVE FLUXES OF CLOUD PROPERTIES AT GRID CELL 
-C     * INTERFACES BELOW CLOUD BASE.
-C
-      DO 165 N=1,NTRAC
-         IF ( ITRPHS(N).GT.0 ) THEN
-            DO 160 L=MSG+1,ILEV
-            DO 160 IL=IL1G,IL2G
-              IF ( L.GT.JT(IL) .AND. L.LE.JB(IL) .AND. MB(IL).GT.0.
-     1                                                         ) THEN
-                 WRKX(IL,L,N)=WRKX(IL,L,N)+(MU(IL,L)*XU(IL,L,N)
-     1                                     +MD(IL,L)*XD(IL,L,N))
-     2                                     *AMBCOR(IL)
-              ENDIF
- 160        CONTINUE
-         ENDIF
- 165  CONTINUE
-C
-C     * SAME FOR MOMENTUM.
-C
-      DO 170 N=IU,IV
-      DO 170 L=MSG+1,ILEV
-      DO 170 IL=IL1G,IL2G
-        IF ( L.GT.JT(IL) .AND. L.LE.JB(IL) .AND. MB(IL).GT.0.
-     1                                                         ) THEN
-           WRKXA(IL,L,N)=WRKXA(IL,L,N)+(MU(IL,L)*XUA(IL,L,N)
-     1                                 +MD(IL,L)*XDA(IL,L,N))
-     2                                 *AMBCOR(IL)
-        ENDIF
- 170  CONTINUE
-C
-C     * INTERMEDIATE TENDENCIES FROM EFFECTIVE FLUXES. 
-C
-      DO 365 N=1,NTRAC
-         IF ( ITRPHS(N).GT.0 ) THEN
-            DO 340 IL=IL1G,IL2G 
-               IF ( MB(IL).GT.0. ) THEN
-                 L=JB(IL)
-                 DXDT(IL,L,N)=DXDT(IL,L,N)-WRKX(IL,L,N)*DSR(IL,L)
-     1                                    /DP(IL,L)
-               END IF
-  340       CONTINUE
-            DO 360 L=MSG+1,ILEV-1
-            DO 360 IL=IL1G,IL2G 
-               IF ( L.GT.JT(IL) .AND. L.LT.JB(IL) .AND. MB(IL).GT.0.
-     1                                                         ) THEN
-                  DXDT(IL,L,N)=DXDT(IL,L,N)
-     1                        +( WRKX(IL,L+1,N)-WRKX(IL,L,N) )
-     2                        *DSR(IL,L)/DP(IL,L)
-               ENDIF
-  360       CONTINUE
-            DO 380 IL=IL1G,IL2G 
-               IF ( MB(IL).GT.0. ) THEN
-                 L=JT(IL)
-                 DXDT(IL,L,N)=DXDT(IL,L,N)+WRKX(IL,L+1,N)*DSR(IL,L)
-     1                                    /DP(IL,L)
-               END IF
-  380       CONTINUE
-         ENDIF
-  365 CONTINUE
-C
-C     * MOMENTUM TENDENCIES.
-C
-      DO 395 IL=IL1G,IL2G
-        IF ( MB(IL).GT.0. ) THEN
-          L=JB(IL)
-          DUDT(IL,L)=DUDT(IL,L)-WRKXA(IL,L,IU)*DSR(IL,L)/DP(IL,L)
-          DVDT(IL,L)=DVDT(IL,L)-WRKXA(IL,L,IV)*DSR(IL,L)/DP(IL,L)
-        END IF
- 395  CONTINUE
-      DO 400 L=MSG+1,ILEV-1
-      DO 400 IL=IL1G,IL2G
-         IF ( L.GT.JT(IL) .AND. L.LT.JB(IL) .AND. MB(IL).GT.0.
-     1                                                         ) THEN
-           DUDT(IL,L)=DUDT(IL,L)
-     1        +( WRKXA(IL,L+1,IU)-WRKXA(IL,L,IU) )*DSR(IL,L)/DP(IL,L)
-           DVDT(IL,L)=DVDT(IL,L)
-     1        +( WRKXA(IL,L+1,IV)-WRKXA(IL,L,IV) )*DSR(IL,L)/DP(IL,L)
-          ENDIF
- 400  CONTINUE
-      DO 405 IL=IL1G,IL2G
-         IF ( MB(IL).GT.0. ) THEN
-           L=JT(IL)
-           DUDT(IL,L)=DUDT(IL,L)+WRKXA(IL,L+1,IU)*DSR(IL,L)/DP(IL,L)
-           DVDT(IL,L)=DVDT(IL,L)+WRKXA(IL,L+1,IV)*DSR(IL,L)/DP(IL,L)
-         END IF
- 405  CONTINUE
-C
-C     * LOWER VERTICAL BOUNDS FOR THE CALCULATION OF EFFECTIVE FLUXES.
-C
-      DO 500 L=MSG+1,ILEV
-      DO 500 IL=IL1G,IL2G
-         IF ( L.GT.JT(IL) .AND. L.LE.JB(IL) .AND. MB(IL).GT.0. ) THEN
-            WRK(IL,L)=PFG(IL,L)-(MU(IL,L)+MD(IL,L))*AMBCOR(IL)
-     1                          *DSR(IL,L)*DT
-         ENDIF
- 500  CONTINUE
-C
-C     * EFFECTIVE FLUXES OF LARGE-SCALE PROPERTIES AT GRID CELL INTERFAC
-C     * THE ENVIRONMENTAL PROFILES BETWEEN THE MIDPOINTS OF THE
-C     * GRID CELLS ARE OBTAINED FROM LINEAR INTERPOLATION AS FUNCTION 
-C     * OF HEIGHT. DISCRETIZATION ACCORDING TO BOTT (MWR, 1989).
-C
-      DO 530 N=1,NTRAC
-      DO 530 L=MSG+1,ILEV
-      DO 530 IL=IL1G,IL2G
-         WRKX(IL,L,N)=0.
- 530  CONTINUE
-      DO 575 N=1,NTRAC
-         IF ( ITRPHS(N).GT.0 ) THEN
-            DO 570 L=MSG+1,ILEV-1
-            DO 570 IL=IL1G,IL2G
-               IF ( L.LE.JB(IL) .AND. L.GT.JT(IL) .AND. MB(IL).GT.0. 
-     1                                                           ) THEN
-                  IF ( WRK(IL,L).LT.PFG(IL,L) ) THEN
-                    ZFH=PFG(IL,L-1)
-                    ZFM=PG(IL,L-1)
-                    ZFL=PFG(IL,L)
-                    DPLDL=(XG(IL,L-1,N)-XF(IL,L  ,N))/(ZFM-ZFL)
-                    DPLDH=(XF(IL,L-1,N)-XG(IL,L-1,N))/(ZFH-ZFM)
-                    AINTT=ZMEAN(XF(IL,L,N),DPLDL,ZFL,ZFM,
-     1                          DP(IL,L-1))
-                    IF ( WRK(IL,L).LE.ZFM ) THEN
-                       AINTP=AINTT+ZMEAN(XG(IL,L-1,N),DPLDH,ZFM,
-     1                             WRK(IL,L),DP(IL,L-1))
-                    ELSE
-                       AINTP=ZMEAN(XF(IL,L,N),DPLDL,ZFL,WRK(IL,L),
-     1                             DP(IL,L-1))
-                    ENDIF
-                    AINTT=AINTT+ZMEAN(XG(IL,L-1,N),DPLDH,ZFM,ZFH,
-     1                             DP(IL,L-1))
-                    IF ( ABS(AINTT).GT.1.E-20 ) THEN
-                      AFRAC=XG(IL,L-1,N)/AINTT
-                    ELSE
-                      AFRAC=1.
-                    ENDIF
-                    WRKX(IL,L,N)=AINTP*AFRAC*DP(IL,L-1)
-     1                          /(DT*GRAV*DSR(IL,L))
-                  ELSE IF ( WRK(IL,L).GT.PFG(IL,L) ) THEN
-                    ZFH=PFG(IL,L)
-                    ZFM=PG(IL,L)
-                    ZFL=PFG(IL,L+1)
-                    DPLDL=(XG(IL,L,N)-XF(IL,L+1,N))/(ZFM-ZFL)
-                    DPLDH=(XF(IL,L,N)-XG(IL,L  ,N))/(ZFH-ZFM)
-                    AINTT=ZMEAN(XG(IL,L,N),DPLDH,ZFM,ZFH,
-     1                          DP(IL,L))
-                    IF ( WRK(IL,L).GE.ZFM ) THEN
-                       AINTP=AINTT+ZMEAN(XG(IL,L,N),-DPLDL,WRK(IL,L),
-     1                             ZFM,DP(IL,L))
-                    ELSE
-                       AINTP=ZMEAN(XF(IL,L,N),-DPLDH,WRK(IL,L),ZFL,
-     1                             DP(IL,L))
-                    ENDIF
-                    AINTT=AINTT+ZMEAN(XF(IL,L+1,N),DPLDL,ZFL,ZFM,
-     1                             DP(IL,L))
-                    IF ( ABS(AINTT).GT.1.E-20 ) THEN
-                      AFRAC=XG(IL,L,N)/AINTT
-                    ELSE
-                      AFRAC=1.
-                    ENDIF
-                    WRKX(IL,L,N)=AINTP*AFRAC*DP(IL,L)
-     1                          /(DT*GRAV*DSR(IL,L))
-                  ENDIF
-               ENDIF
- 570        CONTINUE
-            L=ILEV
-            DO 590 IL=IL1G,IL2G
-               IF ( L.LE.JB(IL) .AND. L.GT.JT(IL) .AND. MB(IL).GT.0. 
-     1                                                           ) THEN
-                  IF ( WRK(IL,L).LT.PFG(IL,L) ) THEN
-                    ZFH=PFG(IL,L-1)
-                    ZFM=PG(IL,L-1)
-                    ZFL=PFG(IL,L)
-                    DPLDL=(XG(IL,L-1,N)-XF(IL,L  ,N))/(ZFM-ZFL)
-                    DPLDH=(XF(IL,L-1,N)-XG(IL,L-1,N))/(ZFH-ZFM)
-                    AINTT=ZMEAN(XF(IL,L,N),DPLDL,ZFL,ZFM,
-     1                          DP(IL,L-1))
-                    IF ( WRK(IL,L).LE.ZFM ) THEN
-                       AINTP=AINTT+ZMEAN(XG(IL,L-1,N),DPLDH,ZFM,
-     1                             WRK(IL,L),DP(IL,L-1))
-                    ELSE
-                       AINTP=ZMEAN(XF(IL,L,N),DPLDL,ZFL,WRK(IL,L),
-     1                             DP(IL,L-1))
-                    ENDIF
-                    AINTT=AINTT+ZMEAN(XG(IL,L-1,N),DPLDH,ZFM,ZFH,
-     1                             DP(IL,L-1))
-                    IF ( ABS(AINTT).GT.1.E-20 ) THEN
-                      AFRAC=XG(IL,L-1,N)/AINTT
-                    ELSE
-                      AFRAC=1.
-                    ENDIF
-                    WRKX(IL,L,N)=AINTP*AFRAC*DP(IL,L-1)
-     1                          /(DT*GRAV*DSR(IL,L))
-                  ELSE IF ( WRK(IL,L).GT.PFG(IL,L) ) THEN
-                    ZFH=PFG(IL,L)
-                    ZFM=PG(IL,L)
-                    ZFL=PRESSG(IL)*0.01
-                    DPLDL=0.
-                    DPLDH=(XF(IL,L,N)-XG(IL,L  ,N))/(ZFH-ZFM)
-                    AINTT=ZMEAN(XG(IL,L,N),DPLDH,ZFM,ZFH,
-     1                          DP(IL,L))
-                    IF ( WRK(IL,L).GE.ZFM ) THEN
-                       AINTP=AINTT+ZMEAN(XG(IL,L,N),-DPLDL,WRK(IL,L),
-     1                             ZFM,DP(IL,L))
-                    ELSE
-                       AINTP=ZMEAN(XF(IL,L,N),-DPLDH,WRK(IL,L),ZFL,
-     1                             DP(IL,L))
-                    ENDIF
-                    AINTT=AINTT+ZMEAN(XG(IL,L,N),DPLDL,ZFL,ZFM,
-     1                             DP(IL,L))
-                    IF ( ABS(AINTT).GT.1.E-20 ) THEN
-                      AFRAC=XG(IL,L,N)/AINTT
-                    ELSE
-                      AFRAC=1.
-                    ENDIF
-                    WRKX(IL,L,N)=AINTP*AFRAC*DP(IL,L)
-     1                          /(DT*GRAV*DSR(IL,L))
-                  ENDIF
-               ENDIF
- 590        CONTINUE
-         ENDIF
- 575  CONTINUE
-C
-C     * CALCULATE FLUXES FOR MOMENTUM.
-C
-      DO 605 N=IU,IV
-      DO 605 L=MSG+1,ILEV
-      DO 605 IL=IL1G,IL2G
-         WRKXA(IL,L,N)=0.
- 605  CONTINUE
-      DO 610 N=IU,IV
-         DO 620 L=2,ILEV
-         DO 620 IL=IL1G,IL2G
-            IF ( L.LE.JB(IL) .AND. L.GT.JT(IL) .AND. MB(IL).GT.0. ) THEN 
-               IF ( WRK(IL,L).LT.PFG(IL,L) ) THEN
-                 AINTP=(PFG(IL,L)-WRK(IL,L))*XGA(IL,L-1,N)/DP(IL,L-1)
-                 WRKXA(IL,L,N)=AINTP*DP(IL,L-1)/(DT*GRAV*DSR(IL,L))
-               ELSE IF ( WRK(IL,L).GT.PFG(IL,L) ) THEN
-                 AINTP=(PFG(IL,L)-WRK(IL,L))*XGA(IL,L,N)/DP(IL,L)
-                 WRKXA(IL,L,N)=AINTP*DP(IL,L)/(DT*GRAV*DSR(IL,L))
-               ENDIF
-            ENDIF
- 620     CONTINUE
- 610  CONTINUE
-C
-      L=ILEV
-      DO 675 IL=IL1G,IL2G
-         DUDT(IL,L)=DUDT(IL,L)+WRKXA(IL,L,IU)*GRAV/DP(IL,L)
-     1             *DSR(IL,L)
-         DVDT(IL,L)=DVDT(IL,L)+WRKXA(IL,L,IV)*GRAV/DP(IL,L)
-     1             *DSR(IL,L)
- 675  CONTINUE
-      DO 680 L=MSG+1,ILEV-1
-      DO 680 IL=IL1G,IL2G
-         DUDT(IL,L)=DUDT(IL,L)
-     1               -( WRKXA(IL,L+1,IU)-WRKXA(IL,L,IU) )*GRAV
-     2                 *DSR(IL,L)/DP(IL,L)
-         DVDT(IL,L)=DVDT(IL,L)
-     1               -( WRKXA(IL,L+1,IV)-WRKXA(IL,L,IV) )*GRAV
-     2                 *DSR(IL,L)/DP(IL,L)
- 680  CONTINUE 
-C
-C     * TENDENCIES FROM VERTICAL FLUXES IN CLOUD AND ENVIRONMENT, 
-C     * INCLUDING SOURCES AND SINKS. 
-C
-      DO 660 N=1,NTRAC
-         IF ( ITRPHS(N).GT.0 ) THEN
-            L=ILEV
-            DO 645 IL=IL1G,IL2G 
-               DXDT(IL,L,N)=DXDT(IL,L,N)+WRKX(IL,L,N)*GRAV/DP(IL,L)
-     1                     *DSR(IL,L)+SC(IL,L,N)-RU(IL,L,N)
- 645        CONTINUE
-            DO 650 L=MSG+1,ILEV-1
-            DO 650 IL=IL1G,IL2G 
-                  DXDT(IL,L,N)=DXDT(IL,L,N)
-     1                     -( WRKX(IL,L+1,N)-WRKX(IL,L,N) )*GRAV
-     2                       *DSR(IL,L)/DP(IL,L)+SC(IL,L,N)-RU(IL,L,N)
- 650        CONTINUE
-         ENDIF
- 660  CONTINUE
-C
-C     * INCLUDE DOWNDRAFT EFFECTS.
-C
-      DO 700 N=1,NTRAC
-        IF(ITRPHS(N).GT.0) THEN    
-         DO 720 IL=IL1G,IL2G                                            
-           J=MX(IL)
-           DXDT(IL,J,N)=DXDT(IL,J,N)+SUMDX(IL,N)
-  720    CONTINUE
-        ENDIF      
-  700 CONTINUE
-C                                                                       
-      RETURN                                                            
-      END
+
+  !
+  !     * internal functions.
+  !
+  real :: zintp
+  real :: zmean
+  zintp(arg1,arg2,arg3) = arg3 * arg1 + (1. - arg3) * arg2
+  zmean(arg1,arg2,arg3,arg4,arg5) = (arg1 + .5 * arg2 * (arg4 - arg3)) &
+                                        * (arg4 - arg3)/arg5
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  do l = msg + 1,ilev
+    do il = il1g,il2g
+      wrk (il,l) = 0.
+      dudt(il,l) = 0.
+      dvdt(il,l) = 0.
+    end do
+  end do ! loop 50
+  do n = 1,ntrac
+    do l = msg + 1,ilev
+      do il = il1g,il2g
+        wrkx(il,l,n) = 0.
+        dxdt(il,l,n) = 0.
+      end do
+    end do
+  end do ! loop 70
+  do n = 1,ntrac
+    do l = 2,ilev
+      do il = il1g,il2g
+        atmp = ( pfg(il,l) - pg(il,l - 1) )/( pg(il,l) - pg(il,l - 1) )
+        xf(il,l,n) = zintp( xg(il,l,n),xg(il,l - 1,n),atmp)
+      end do
+    end do
+  end do ! loop 90
+  l = 1
+  do n = 1,ntrac
+    do il = il1g,il2g
+      xf(il,l,n) = xg(il,l,n)
+    end do
+  end do ! loop 110
+  !
+  do n = iu,iv
+    do l = msg + 1,ilev
+      do il = il1g,il2g
+        wrkxa(il,l,n) = 0.
+      end do
+    end do
+  end do ! loop 130
+  do n = iu,iv
+    do l = 2,ilev
+      do il = il1g,il2g
+        atmp = ( pfg(il,l) - pg(il,l - 1) )/( pg(il,l) - pg(il,l - 1) )
+        xfa(il,l,n) = zintp( xga(il,l,n),xga(il,l - 1,n),atmp)
+      end do
+    end do
+  end do ! loop 140
+  l = 1
+  do n = iu,iv
+    do il = il1g,il2g
+      xfa(il,l,n) = xga(il,l,n)
+    end do
+  end do ! loop 150
+  !
+  !     * effective fluxes of cloud properties at grid cell
+  !     * interfaces below cloud base.
+  !
+  do n = 1,ntrac
+    if (itrphs(n) > 0) then
+      do l = msg + 1,ilev
+        do il = il1g,il2g
+          if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
+              ) then
+            wrkx(il,l,n) = wrkx(il,l,n) + (mu(il,l) * xu(il,l,n) &
+                                + md(il,l) * xd(il,l,n)) &
+                                * ambcor(il)
+          end if
+        end do
+      end do ! loop 160
+    end if
+  end do ! loop 165
+  !
+  !     * same for momentum.
+  !
+  do n = iu,iv
+    do l = msg + 1,ilev
+      do il = il1g,il2g
+        if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. &
+            ) then
+          wrkxa(il,l,n) = wrkxa(il,l,n) + (mu(il,l) * xua(il,l,n) &
+                           + md(il,l) * xda(il,l,n)) &
+                           * ambcor(il)
+        end if
+      end do
+    end do
+  end do ! loop 170
+  !
+  !     * intermediate tendencies from effective fluxes.
+  !
+  do n = 1,ntrac
+    if (itrphs(n) > 0) then
+      do il = il1g,il2g
+        if (mb(il) > 0. ) then
+          l = jb(il)
+          dxdt(il,l,n) = dxdt(il,l,n) - wrkx(il,l,n) * dsr(il,l) &
+                                /dp(il,l)
+        end if
+      end do ! loop 340
+      do l = msg + 1,ilev - 1
+        do il = il1g,il2g
+          if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0. &
+              ) then
+            dxdt(il,l,n) = dxdt(il,l,n) &
+                                 + (wrkx(il,l + 1,n) - wrkx(il,l,n) ) &
+                                 * dsr(il,l)/dp(il,l)
+          end if
+        end do
+      end do ! loop 360
+      do il = il1g,il2g
+        if (mb(il) > 0. ) then
+          l = jt(il)
+          dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l + 1,n) * dsr(il,l) &
+                                /dp(il,l)
+        end if
+      end do ! loop 380
+    end if
+  end do ! loop 365
+  !
+  !     * momentum tendencies.
+  !
+  do il = il1g,il2g
+    if (mb(il) > 0. ) then
+      l = jb(il)
+      dudt(il,l) = dudt(il,l) - wrkxa(il,l,iu) * dsr(il,l)/dp(il,l)
+      dvdt(il,l) = dvdt(il,l) - wrkxa(il,l,iv) * dsr(il,l)/dp(il,l)
+    end if
+  end do ! loop 395
+  do l = msg + 1,ilev - 1
+    do il = il1g,il2g
+      if (l > jt(il) .and. l < jb(il) .and. mb(il) > 0. &
+          ) then
+        dudt(il,l) = dudt(il,l) &
+                        + (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * dsr(il,l)/dp(il,l)
+        dvdt(il,l) = dvdt(il,l) &
+                        + (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * dsr(il,l)/dp(il,l)
+      end if
+    end do
+  end do ! loop 400
+  do il = il1g,il2g
+    if (mb(il) > 0. ) then
+      l = jt(il)
+      dudt(il,l) = dudt(il,l) + wrkxa(il,l + 1,iu) * dsr(il,l)/dp(il,l)
+      dvdt(il,l) = dvdt(il,l) + wrkxa(il,l + 1,iv) * dsr(il,l)/dp(il,l)
+    end if
+  end do ! loop 405
+  !
+  !     * lower vertical bounds for the calculation of effective fluxes.
+  !
+  do l = msg + 1,ilev
+    do il = il1g,il2g
+      if (l > jt(il) .and. l <= jb(il) .and. mb(il) > 0. ) then
+        wrk(il,l) = pfg(il,l) - (mu(il,l) + md(il,l)) * ambcor(il) &
+                        * dsr(il,l) * dt
+      end if
+    end do
+  end do ! loop 500
+  !
+  !     * effective fluxes of large-scale properties at grid cell interfac
+  !     * the environmental profiles between the midpoints of the
+  !     * grid cells are obtained from linear interpolation as function
+  !     * of height. discretization according to bott (mwr, 1989).
+  !
+  do n = 1,ntrac
+    do l = msg + 1,ilev
+      do il = il1g,il2g
+        wrkx(il,l,n) = 0.
+      end do
+    end do
+  end do ! loop 530
+  do n = 1,ntrac
+    if (itrphs(n) > 0) then
+      do l = msg + 1,ilev - 1
+        do il = il1g,il2g
+          if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. &
+              ) then
+            if (wrk(il,l) < pfg(il,l) ) then
+              zfh = pfg(il,l - 1)
+              zfm = pg(il,l - 1)
+              zfl = pfg(il,l)
+              dpldl = (xg(il,l - 1,n) - xf(il,l  ,n))/(zfm - zfl)
+              dpldh = (xf(il,l - 1,n) - xg(il,l - 1,n))/(zfh - zfm)
+              aintt = zmean(xf(il,l,n),dpldl,zfl,zfm, &
+                            dp(il,l - 1))
+              if (wrk(il,l) <= zfm) then
+                aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
+                               wrk(il,l),dp(il,l - 1))
+              else
+                aintp = zmean(xf(il,l,n),dpldl,zfl,wrk(il,l), &
+                               dp(il,l - 1))
+              end if
+              aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
+                            dp(il,l - 1))
+              if (abs(aintt) > 1.e-20) then
+                afrac = xg(il,l - 1,n)/aintt
+              else
+                afrac = 1.
+              end if
+              wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
+                                   /(dt * grav * dsr(il,l))
+            else if (wrk(il,l) > pfg(il,l) ) then
+              zfh = pfg(il,l)
+              zfm = pg(il,l)
+              zfl = pfg(il,l + 1)
+              dpldl = (xg(il,l,n) - xf(il,l + 1,n))/(zfm - zfl)
+              dpldh = (xf(il,l,n) - xg(il,l  ,n))/(zfh - zfm)
+              aintt = zmean(xg(il,l,n),dpldh,zfm,zfh, &
+                            dp(il,l))
+              if (wrk(il,l) >= zfm) then
+                aintp = aintt + zmean(xg(il,l,n), - dpldl,wrk(il,l), &
+                               zfm,dp(il,l))
+              else
+                aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl, &
+                               dp(il,l))
+              end if
+              aintt = aintt + zmean(xf(il,l + 1,n),dpldl,zfl,zfm, &
+                            dp(il,l))
+              if (abs(aintt) > 1.e-20) then
+                afrac = xg(il,l,n)/aintt
+              else
+                afrac = 1.
+              end if
+              wrkx(il,l,n) = aintp * afrac * dp(il,l) &
+                                   /(dt * grav * dsr(il,l))
+            end if
+          end if
+        end do
+      end do ! loop 570
+      l = ilev
+      do il = il1g,il2g
+        if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. &
+            ) then
+          if (wrk(il,l) < pfg(il,l) ) then
+            zfh = pfg(il,l - 1)
+            zfm = pg(il,l - 1)
+            zfl = pfg(il,l)
+            dpldl = (xg(il,l - 1,n) - xf(il,l  ,n))/(zfm - zfl)
+            dpldh = (xf(il,l - 1,n) - xg(il,l - 1,n))/(zfh - zfm)
+            aintt = zmean(xf(il,l,n),dpldl,zfl,zfm, &
+                            dp(il,l - 1))
+            if (wrk(il,l) <= zfm) then
+              aintp = aintt + zmean(xg(il,l - 1,n),dpldh,zfm, &
+                               wrk(il,l),dp(il,l - 1))
+            else
+              aintp = zmean(xf(il,l,n),dpldl,zfl,wrk(il,l), &
+                               dp(il,l - 1))
+            end if
+            aintt = aintt + zmean(xg(il,l - 1,n),dpldh,zfm,zfh, &
+                            dp(il,l - 1))
+            if (abs(aintt) > 1.e-20) then
+              afrac = xg(il,l - 1,n)/aintt
+            else
+              afrac = 1.
+            end if
+            wrkx(il,l,n) = aintp * afrac * dp(il,l - 1) &
+                                   /(dt * grav * dsr(il,l))
+          else if (wrk(il,l) > pfg(il,l) ) then
+            zfh = pfg(il,l)
+            zfm = pg(il,l)
+            zfl = pressg(il) * 0.01
+            dpldl = 0.
+            dpldh = (xf(il,l,n) - xg(il,l  ,n))/(zfh - zfm)
+            aintt = zmean(xg(il,l,n),dpldh,zfm,zfh, &
+                            dp(il,l))
+            if (wrk(il,l) >= zfm) then
+              aintp = aintt + zmean(xg(il,l,n), - dpldl,wrk(il,l), &
+                               zfm,dp(il,l))
+            else
+              aintp = zmean(xf(il,l,n), - dpldh,wrk(il,l),zfl, &
+                               dp(il,l))
+            end if
+            aintt = aintt + zmean(xg(il,l,n),dpldl,zfl,zfm, &
+                            dp(il,l))
+            if (abs(aintt) > 1.e-20) then
+              afrac = xg(il,l,n)/aintt
+            else
+              afrac = 1.
+            end if
+            wrkx(il,l,n) = aintp * afrac * dp(il,l) &
+                                   /(dt * grav * dsr(il,l))
+          end if
+        end if
+      end do ! loop 590
+    end if
+  end do ! loop 575
+  !
+  !     * calculate fluxes for momentum.
+  !
+  do n = iu,iv
+    do l = msg + 1,ilev
+      do il = il1g,il2g
+        wrkxa(il,l,n) = 0.
+      end do
+    end do
+  end do ! loop 605
+  do n = iu,iv
+    do l = 2,ilev
+      do il = il1g,il2g
+        if (l <= jb(il) .and. l > jt(il) .and. mb(il) > 0. ) then
+          if (wrk(il,l) < pfg(il,l) ) then
+            aintp = (pfg(il,l) - wrk(il,l)) * xga(il,l - 1,n)/dp(il,l - 1)
+            wrkxa(il,l,n) = aintp * dp(il,l - 1)/(dt * grav * dsr(il,l))
+          else if (wrk(il,l) > pfg(il,l) ) then
+            aintp = (pfg(il,l) - wrk(il,l)) * xga(il,l,n)/dp(il,l)
+            wrkxa(il,l,n) = aintp * dp(il,l)/(dt * grav * dsr(il,l))
+          end if
+        end if
+      end do
+    end do ! loop 620
+  end do ! loop 610
+  !
+  l = ilev
+  do il = il1g,il2g
+    dudt(il,l) = dudt(il,l) + wrkxa(il,l,iu) * grav/dp(il,l) &
+                      * dsr(il,l)
+    dvdt(il,l) = dvdt(il,l) + wrkxa(il,l,iv) * grav/dp(il,l) &
+                      * dsr(il,l)
+  end do ! loop 675
+  do l = msg + 1,ilev - 1
+    do il = il1g,il2g
+      dudt(il,l) = dudt(il,l) &
+                      - (wrkxa(il,l + 1,iu) - wrkxa(il,l,iu) ) * grav &
+                      * dsr(il,l)/dp(il,l)
+      dvdt(il,l) = dvdt(il,l) &
+                      - (wrkxa(il,l + 1,iv) - wrkxa(il,l,iv) ) * grav &
+                      * dsr(il,l)/dp(il,l)
+    end do
+  end do ! loop 680
+  !
+  !     * tendencies from vertical fluxes in cloud and environment,
+  !     * including sources and sinks.
+  !
+  do n = 1,ntrac
+    if (itrphs(n) > 0) then
+      l = ilev
+      do il = il1g,il2g
+        dxdt(il,l,n) = dxdt(il,l,n) + wrkx(il,l,n) * grav/dp(il,l) &
+                              * dsr(il,l) + sc(il,l,n) - ru(il,l,n)
+      end do ! loop 645
+      do l = msg + 1,ilev - 1
+        do il = il1g,il2g
+          dxdt(il,l,n) = dxdt(il,l,n) &
+                                 - (wrkx(il,l + 1,n) - wrkx(il,l,n) ) * grav &
+                                 * dsr(il,l)/dp(il,l) + sc(il,l,n) - ru(il,l,n)
+        end do
+      end do ! loop 650
+    end if
+  end do ! loop 660
+  !
+  !     * include downdraft effects.
+  !
+  do n = 1,ntrac
+    if (itrphs(n) > 0) then
+      do il = il1g,il2g
+        j = mx(il)
+        dxdt(il,j,n) = dxdt(il,j,n) + sumdx(il,n)
+      end do ! loop 720
+    end if
+  end do ! loop 700
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

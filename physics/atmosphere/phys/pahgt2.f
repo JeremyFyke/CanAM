@@ -1,105 +1,118 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE PAHGT2(PF,PH,ZF,ZH,THROW,TFROW,SHJ,SHTJ,PRESSG,RGAS,
-     1                  GRAV,ILG,ILEV,LEV,IL1,IL2,ILEVP1)
-C
-C     * MAY 24/2017 - M.LAZARE.        FOR CONVERSION TO NEW XC40:
-C     *                                - REPLACE IBM INTRINSICS BY GENERIC
-C     *                                  FOR PORTABILITY.
-C     * KNUT VON SALZEN - JUN 03,2013. NEW VERSION FOR GCM17+ WHICH
-C     *                                ALSO CALCULATES MID-LAYER
-C     *                                INFORMATION (PH,ZH).
-C     * KNUT VON SALZEN - JUL 27,2009. PREVIOUS VERSION PAHGT2 FOR GCM15H+
-C     *                                FOR CALCULATION OF PRESSURE AND 
-C     *                                HEIGHT AT MODEL LEVELS.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-C
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV)   :: PF            !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV)   :: PH            !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV)   :: ZF            !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT), DIMENSION(ILG,ILEV)   :: ZH            !<Variable description\f$[units]\f$
-      REAL, INTENT(IN),  DIMENSION(ILG,ILEVP1) :: THROW         !<Variable description\f$[units]\f$
-      REAL, INTENT(IN),  DIMENSION(ILG,ILEVP1) :: TFROW         !<Variable description\f$[units]\f$
-      REAL, INTENT(IN),  DIMENSION(ILG,LEV)    :: SHTJ          !<Variable description\f$[units]\f$
-      REAL, INTENT(IN),  DIMENSION(ILG,ILEV)   :: SHJ           !<Variable description\f$[units]\f$
-      REAL, INTENT(IN),  DIMENSION(ILG)        :: PRESSG        !<Variable description\f$[units]\f$
-      REAL, ALLOCATABLE, DIMENSION(:,:)        :: TERM1         !<Variable description\f$[units]\f$
-      REAL, ALLOCATABLE, DIMENSION(:,:)        :: TERM2         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      INTEGER*4 LEN
-      INTEGER MACHINE,INTSIZE
-C
-C     * COMMON BLOCK TO HOLD WORD SIZE.
-C
-      COMMON /MACHTYP/ MACHINE,INTSIZE
-C
-C---------------------------------------------------------------------
-C     * CALCULATE HEIGHT AND PRESSURE.
-C
-      DO L=1,ILEV
-        PF(IL1:IL2,L)=SHTJ(IL1:IL2,L+1)*PRESSG(IL1:IL2)
-        PH(IL1:IL2,L)=SHJ (IL1:IL2,L  )*PRESSG(IL1:IL2)
-      ENDDO
-      ROG=RGAS/GRAV
-      ILEVM=ILEV-1
-      ZF(IL1:IL2,ILEV) = 0.
-      ILT=IL2-IL1+1
-      ALLOCATE(TERM1(ILT,ILEVM))
-      ALLOCATE(TERM2(ILT,ILEVM))
-      DO L=1,ILEVM
-        TERM1(1:ILT,L)=PF(IL1:IL2,L+1)/PF(IL1:IL2,L)
-      ENDDO
-      DO L=1,ILEVM
-        DO I=1,ILT
-          TERM2(I,L) = LOG(TERM1(I,L))
-        ENDDO
-      ENDDO
-      DO L=ILEVM,1,-1
-        ZF(IL1:IL2,L)=ZF(IL1:IL2,L+1)+ROG*THROW(IL1:IL2,L+2)
-     1                                                *TERM2(1:ILT,L)
-      ENDDO
-      DO L=1,ILEVM
-        TERM1(1:ILT,L)=PH(IL1:IL2,L+1)/PH(IL1:IL2,L)
-      ENDDO
-      DO L=1,ILEVM
-        DO I=1,ILT
-          TERM2(I,L) = LOG(TERM1(I,L))
-        ENDDO
-      ENDDO
-      L=ILEV
-      ZH(IL1:IL2,L)=ROG*TFROW(IL1:IL2,L+1)
-     1                         *LOG(PRESSG(IL1:IL2)/PH(IL1:IL2,ILEV))
-      DO L=ILEVM,1,-1
-        ZH(IL1:IL2,L)=ZH(IL1:IL2,L+1)+ROG*TFROW(IL1:IL2,L+1)
-     1                                                *TERM2(1:ILT,L)
-      ENDDO
-      DEALLOCATE (TERM1)
-      DEALLOCATE (TERM2)
-C
-      RETURN
-      END 
+subroutine pahgt2(pf,ph,zf,zh,throw,tfrow,shj,shtj,pressg,rgas, &
+                        grav,ilg,ilev,lev,il1,il2,ilevp1)
+  !
+  !     * may 24/2017 - m.lazare.        for conversion to new xc40:
+  !     *                                - replace ibm intrinsics by generic
+  !     *                                  for portability.
+  !     * knut von salzen - jun 03,2013. new version for gcm17+ which
+  !     *                                also calculates mid-layer
+  !     *                                information (ph,zh).
+  !     * knut von salzen - jul 27,2009. previous version pahgt2 for gcm15h+
+  !     *                                for calculation of pressure and
+  !     *                                height at model levels.
+  !
+  implicit none
+  real :: grav
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilevp1
+  integer :: ilg
+  integer :: ilt
+  integer :: l
+  integer :: lev
+  real :: rgas
+  real :: rog
+  !
+  real, intent(out), dimension(ilg,ilev)   :: pf !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev)   :: ph !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev)   :: zf !< Variable description\f$[units]\f$
+  real, intent(out), dimension(ilg,ilev)   :: zh !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilevp1) :: throw !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilevp1) :: tfrow !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,lev)    :: shtj !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg,ilev)   :: shj !< Variable description\f$[units]\f$
+  real, intent(in),  dimension(ilg)        :: pressg !< Variable description\f$[units]\f$
+  real, allocatable, dimension(:,:)        :: term1         !< Variable description\f$[units]\f$
+  real, allocatable, dimension(:,:)        :: term2         !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  integer * 4 len
+  integer :: machine
+  integer :: intsize
+  !
+  !     * common block to hold word size.
+  !
+  common /machtyp/ machine,intsize
+  !
+  !---------------------------------------------------------------------
+  !     * calculate height and pressure.
+  !
+  do l = 1,ilev
+    pf(il1:il2,l) = shtj(il1:il2,l + 1) * pressg(il1:il2)
+    ph(il1:il2,l) = shj (il1:il2,l) * pressg(il1:il2)
+  end do
+  rog = rgas/grav
+  ilevm = ilev - 1
+  zf(il1:il2,ilev) = 0.
+  ilt = il2 - il1 + 1
+  allocate(term1(ilt,ilevm))
+  allocate(term2(ilt,ilevm))
+  do l = 1,ilevm
+    term1(1:ilt,l) = pf(il1:il2,l + 1)/pf(il1:il2,l)
+  end do
+  do l = 1,ilevm
+    do i = 1,ilt
+      term2(i,l) = log(term1(i,l))
+    end do
+  end do
+  do l = ilevm,1, - 1
+    zf(il1:il2,l) = zf(il1:il2,l + 1) + rog * throw(il1:il2,l + 2) &
+                        * term2(1:ilt,l)
+  end do
+  do l = 1,ilevm
+    term1(1:ilt,l) = ph(il1:il2,l + 1)/ph(il1:il2,l)
+  end do
+  do l = 1,ilevm
+    do i = 1,ilt
+      term2(i,l) = log(term1(i,l))
+    end do
+  end do
+  l = ilev
+  zh(il1:il2,l) = rog * tfrow(il1:il2,l + 1) &
+                      * log(pressg(il1:il2)/ph(il1:il2,ilev))
+  do l = ilevm,1, - 1
+    zh(il1:il2,l) = zh(il1:il2,l + 1) + rog * tfrow(il1:il2,l + 1) &
+                        * term2(1:ilt,l)
+  end do
+  deallocate (term1)
+  deallocate (term2)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

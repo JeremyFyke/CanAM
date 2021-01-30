@@ -1,318 +1,353 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE STRANDNGH4 (TRANT, ITILE,
-     1                       GWGH, ATTEN, TAUA, TAUOMA, TAUCS,
-     2                       TAUOMC, CLD, RMU, DP, O3, Q, CO2, CH4, O2,
-     3                       IB, IG, INPT, DIP, DT, LEV1, GH, CUT,
-     4                       IL1, IL2, ILG, LAY, LEV, NTILE)
-C
-C     * JUN 02,2015 - M.LAZARE/ NEW VERSION FOR GCM19:
-C     *               J.COLE:   - ADD TILED RADIATION CALCULATIONS
-C     *                           (IE "TRANT")
-C     * FEB 09,2009 - J.LI.     PREVIOUS VERSION STRANDNGH4 FOR GCM15H
-C     *                         THROUGH GCM18:
-C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK OR
-C     *                           TEMPORARY WORK ARRAYS TO HOLD
-C     *                           MIXING RATIOS OF GHG DEPENDING ON
-C     *                           A PASSED, SPECIFIED OPTION. 
-C     *                         - CALLS TLINE{1,2}Z INSTEAD OF TLINE{1,2}Y.
-C     * APR 18,2008 - M.LAZARE/ PREVIOUS VERSION STRANDNGH3 FOR GCM15G:
-C     *               L.SOLHEIM/- COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *               J.LI.       FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                           OF "RADFORCE" MODEL OPTION. 
-C     *                         - CALLS TLINE{1,2}Y INSTEAD OF TLINE{1,2}X.
-C     *                         - UPDATING O3, ADDING CH4 AND USING 
-C     *                           KURUCZ SOLAR FUNCTION.
-C     * MAY 05,2006 - M.LAZARE. PREVIOUS VERSION STRANDNGH2 FOR GCM15E/F:
-C     *                         - PASS INTEGER VARIABLES "INIT" AND
-C     *                           "NIT" INSTEAD OF ACTUAL INTEGER
-C     *                           VALUES, TO "TLINE_" ROUTINES.
-C     * APR 25,2003 - J.LI.     PREVIOUS VERSION STRANDNGH FOR GCM15D.
-C----------------------------------------------------------------------C
-C     CALCULATION OF THE DOWNWARD SOLAR FLUX UNDER THE CONDITION THAT  C
-C     THE EXTINCTION COEFFICIENT OF GAS IS VERY LARGE, THE SCATTERING  C
-C     EFFECTS CAN BE NEGLECTED. THE CLOUD OPTICAL DEPTH IS MUCH SMALLERC
-C     THAN THE GASEOUS OPTICAL DEPTH, THE CLOUD EFFECT IS VERY SMALL   C
-C     AND BE TREATED SIMPLY                                            C
-C                                                                      C
-C     HRS:   SOLAR HEATING RATE (K / SEC)                              C
-C     TRAN:  DOWNWARD FLUX                                             C
-C    TRANT:  TILED DOWNWARD FLUX                                       C
-C    ITILE:  FLAG INDICATING CALCULATION FOR PARTICULAR TILE.          C
-C     ATTEN: ATTENUATION FACTOR FOR DOWNWARD FLUX FROM TOA TO THE      C
-C            MODEL TOP LEVEL                                           C
-C     TAUCS: CLOUD OPTICAL DEPTH                                       C
-C     CLD:   CLOUD FRACTION                                            C
-C     RMU:   COS OF SOLAR ZENITH ANGLE                                 C
-C     DP:    AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).    C
-C     O3:    O3 MASS MIXING RATIO                                      C
-C     Q:     WATER VAPOR MASS MIXING RATIO                             C
-C     CO2:   CH4, O2 ARE MASS MIXING                                   C
-C     INPT:  NUMBER OF THE LEVEL FOR THE STANDARD INPUT DATA PRESSURES C
-C     DIP:   INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO            C
-C            NEIGHBORING STANDARD INPUT DATA PRESSURE LEVELS           C
-C     DT:    LAYER TEMPERATURE - 250 K                                 C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL ATTEN(ILG)           !<Variable description\f$[units]\f$
-      REAL TAUA(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL TAUOMA(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL TAUCS(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL TAUOMC(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL CLD(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL RMU(ILG)             !<Variable description\f$[units]\f$
-      REAL DP(ILG,LAY)          !<Variable description\f$[units]\f$
-      REAL O3(ILG,LAY)          !<Variable description\f$[units]\f$
-      REAL Q(ILG,LAY)           !<Variable description\f$[units]\f$
-      REAL CO2(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL CH4(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL O2(ILG,LAY)          !<Variable description\f$[units]\f$
-      REAL DIP(ILG,LAY)         !<Variable description\f$[units]\f$
-      REAL DT(ILG,LAY)          !<Variable description\f$[units]\f$
-      REAL TRANT(ILG,NTILE,2,LEV)!<Variable description\f$[units]\f$
-      INTEGER ITILE(ILG,NTILE)  !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG,LAY)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INTERNAL WORK ARRAY.
-C
-      REAL TAUG(ILG,LAY),TRAN(ILG,2,LEV)
-      LOGICAL GH
-C
-      COMMON /BANDS1GH/ GWS1GH(3), CS1O3GH(3,3),     CS1O2GH3
-      COMMON /BANDS2GH/ GWS2GH(4), CS2H2OGH(5,28),   CS2O2GH(5,28,3)
-      COMMON /BANDS3GH/ GWS3GH(4), CS3H2OGH(5,28,2), CS3CO2GH(5,28,4)
-      COMMON /BANDS4GH/ GWS4GH(9), CS4H2OGH(5,28,6), CS4CO2GH(5,28,6),
-     1                             CS4CH4GH(5,28)
-C
-C     * NUMBER OF VERTICAL LEVELS IN ABSORBER PRESSURE-BASED COEFFICIENT
-C     * ARRAY.
-C
-      DATA NTL /28/
-C=======================================================================
-      DO 10 I = IL1, IL2
-        TRAN(I,1,1)           =  ATTEN(I)
-        TRAN(I,2,1)           =  ATTEN(I)
-   10 CONTINUE
-C
-      IF (IB .EQ. 1)                                                THEN
-C
-C----------------------------------------------------------------------C
-C     BAND1 FOR UVC (35700 - 50000 CM-1), NONGRAY GASEOUS ABSORPTION  C
-C     OF O2  AND O3. SOLAR ENERGY 7.5917  W M-2                       C
-C----------------------------------------------------------------------C
-C
-        IF (IG .EQ. 3)                                              THEN
-          DO 105 K = 1, LAY
-            KP1 = K + 1
-            DO 100 I = IL1, IL2
-              DTO3            =  DT(I,K) + 23.13
-              TAU             = ((CS1O3GH(1,IG) +
-     1                           DTO3 * (CS1O3GH(2,IG) +
-     2                           DTO3 * CS1O3GH(3,IG))) * O3(I,K) +
-     3                           CS1O2GH3 * O2(I,K)) * DP(I,K) + 
-     4                           TAUA(I,K)
-              DTR1            =  EXP( - (TAU - TAUOMA(I,K)) / RMU(I))
-              TRAN(I,1,KP1)   =  TRAN(I,1,K) * DTR1
-C
-              IF (CLD(I,K) .LT. CUT)                                THEN
-                TRAN(I,2,KP1) =  TRAN(I,2,K) * DTR1
-              ELSE
-                ABSC          = (1.0 - CLD(I,K)) * DTR1 + CLD(I,K) *
-     1                           EXP( - (TAU + TAUCS(I,K) - TAUOMC(I,K))
-     2                           / RMU(I))
-                TRAN(I,2,KP1) =  TRAN(I,2,K) * ABSC
-              ENDIF
-  100       CONTINUE
-  105     CONTINUE
-        ELSE
-          DO 115 K = 1, LAY
-            KP1 = K + 1
-            DO 110 I = IL1, IL2
-              DTO3            =  DT(I,K) + 23.13
-              TAU             = (CS1O3GH(1,IG) + DTO3 * (CS1O3GH(2,IG) +
-     1                           DTO3 * CS1O3GH(3,IG))) * O3(I,K) *
-     2                           DP(I,K) + TAUA(I,K)
-              DTR1            =  EXP( - (TAU - TAUOMA(I,K)) / RMU(I))
-              TRAN(I,1,KP1)   =  TRAN(I,1,K) * DTR1
-C
-              IF (CLD(I,K) .LT. CUT)                                THEN
-                TRAN(I,2,KP1) =  TRAN(I,2,K) * DTR1
-              ELSE
-                ABSC          = (1.0 - CLD(I,K)) * DTR1 + CLD(I,K) *
-     1                           EXP( - (TAU + TAUCS(I,K) - TAUOMC(I,K))
-     2                           / RMU(I))
-                TRAN(I,2,KP1) =  TRAN(I,2,K) * ABSC
-              ENDIF
-  110       CONTINUE
-  115     CONTINUE
-        ENDIF
-      GWGH =  GWS1GH(IG)
-C
-      ELSE IF (IB .EQ. 2)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (8400 - 14500 CM-1), NONGRAY GASEOUS ABSORPTION OF O2      C
-C     AND O3. SOLAR ENERGY 8.9036 W M-2                               C
-C----------------------------------------------------------------------C
-C
-        IF (IG .EQ. 1)                                              THEN
-          INIT = 2
-          CALL TLINE1Z (TAUG, CS2H2OGH(1,1), Q, DP, DIP, DT, INPT,
-     1                  LEV1, GH, NTL, INIT, IL1, IL2, ILG, LAY)
-        ELSE
-          IM =  IG - 1
-          INIT = 2
-          CALL TLINE1Z (TAUG, CS2O2GH(1,1,IM), O2, DP, DIP, DT, INPT,
-     1                  LEV1, GH, NTL, INIT, IL1, IL2, ILG, LAY)
-        ENDIF
-C
-        DO 205 K = 1, LAY
-          KP1 = K + 1
-          DO 200 I = IL1, IL2
-            TAU               =  TAUG(I,K) + TAUA(I,K)
-            DTR1              =  EXP( - (TAU - TAUOMA(I,K)) / RMU(I))
-            TRAN(I,1,KP1)     =  TRAN(I,1,K) * DTR1
-C
-            IF (CLD(I,K) .LT. CUT)                                  THEN
-              TRAN(I,2,KP1)   =  TRAN(I,2,K) * DTR1
-            ELSE
-              ABSC            = (1.0 - CLD(I,K)) * DTR1 + CLD(I,K) *
-     1                           EXP( - (TAU + TAUCS(I,K) - TAUOMC(I,K))
-     2                           / RMU(I))
-              TRAN(I,2,KP1)   =  TRAN(I,2,K) * ABSC
-            ENDIF
-  200     CONTINUE
-  205   CONTINUE
-C
-        GWGH =  GWS2GH(IG)
-C
-      ELSE IF (IB .EQ. 3)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (4200 - 8400 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O AND  C
-C     CO2. SOLAR ENERGY 7.4453 W M-2                                  C
-C----------------------------------------------------------------------C
-C
-        IF (IG .LE. 2)                                              THEN
-          CALL TLINE2Z (TAUG, CS3H2OGH(1,1,IG), CS3CO2GH(1,1,IG), Q, 
-     1                  CO2, DP, DIP, DT, INPT, LEV1, GH, NTL, 
-     2                  IL1, IL2, ILG, LAY)
+subroutine strandngh4 (trant, itile, &
+                       gwgh, atten, taua, tauoma, taucs, &
+                       tauomc, cld, rmu, dp, o3, q, co2, ch4, o2, &
+                       ib, ig, inpt, dip, dt, lev1, gh, cut, &
+                       il1, il2, ilg, lay, lev, ntile)
+  !
+  !     * jun 02,2015 - m.lazare/ new version for gcm19:
+  !     *               j.cole:   - add tiled radiation calculations
+  !     *                           (ie "trant")
+  !     * feb 09,2009 - j.li.     previous version strandngh4 for gcm15h
+  !     *                         through gcm18:
+  !     *                         - 3d ghg implemented, thus no need
+  !     *                           for "trace" common block or
+  !     *                           temporary work arrays to hold
+  !     *                           mixing ratios of ghg depending on
+  !     *                           a passed, specified option.
+  !     *                         - calls tline{1,2}z instead of tline{1,2}y.
+  !     * apr 18,2008 - m.lazare/ previous version strandngh3 for gcm15g:
+  !     *               l.solheim/- cosmetic change to add threadprivate
+  !     *               j.li.       for common block "trace", in support
+  !     *                           of "radforce" model option.
+  !     *                         - calls tline{1,2}y instead of tline{1,2}x.
+  !     *                         - updating o3, adding ch4 and using
+  !     *                           kurucz solar function.
+  !     * may 05,2006 - m.lazare. previous version strandngh2 for gcm15e/f:
+  !     *                         - pass integer :: variables "init" and
+  !     *                           "nit" instead of actual integer
+  !     *                           values, to "tline_" routines.
+  !     * apr 25,2003 - j.li.     previous version strandngh for gcm15d.
+  !----------------------------------------------------------------------c
+  !     calculation of the downward solar flux under the condition that  c
+  !     the extinction coefficient of gas is very large, the scattering  c
+  !     effects can be neglected. the cloud optical depth is much smallerc
+  !     than the gaseous optical depth, the cloud effect is very small   c
+  !     and be treated simply                                            c
+  !                                                                      c
+  !     hrs:   solar heating rate (k / sec)                              c
+  !     tran:  downward flux                                             c
+  !    trant:  tiled downward flux                                       c
+  !    itile:  flag indicating calculation for particular tile.          c
+  !     atten: attenuation factor for downward flux from toa to the      c
+  !            model top level                                           c
+  !     taucs: cloud optical depth                                       c
+  !     cld:   cloud fraction                                            c
+  !     rmu:   cos of solar zenith angle                                 c
+  !     dp:    air mass path for a model layer (exlained in raddriv).    c
+  !     o3:    o3 mass mixing ratio                                      c
+  !     q:     water vapor mass mixing ratio                             c
+  !     co2:   ch4, o2 are mass mixing                                   c
+  !     inpt:  number of the level for the standard input data pressures c
+  !     dip:   interpretation factor for pressure between two            c
+  !            neighboring standard input data pressure levels           c
+  !     dt:    layer temperature - 250 k                                 c
+  !----------------------------------------------------------------------c
+  implicit none
+  integer, external :: mvidx
+  real :: absc
+  real :: cs1o2gh3
+  real, dimension(3,3) :: cs1o3gh
+  real, dimension(5,28) :: cs2h2ogh
+  real, dimension(5,28,3) :: cs2o2gh
+  real, dimension(5,28,4) :: cs3co2gh
+  real, dimension(5,28,2) :: cs3h2ogh
+  real, dimension(5,28) :: cs4ch4gh
+  real, dimension(5,28,6) :: cs4co2gh
+  real, dimension(5,28,6) :: cs4h2ogh
+  real :: cut
+  real :: dto3
+  real :: dtr1
+  real :: gwgh
+  real, dimension(3) :: gws1gh
+  real, dimension(4) :: gws2gh
+  real, dimension(4) :: gws3gh
+  real, dimension(9) :: gws4gh
+  integer :: i
+  integer :: ib
+  integer :: ig
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: im
+  integer :: init
+  integer :: k
+  integer :: kp1
+  integer :: lay
+  integer :: lev
+  integer :: lev1
+  integer :: m
+  integer :: ntile
+  integer :: ntl
+  real :: tau
+  !
+  real, dimension(ilg) :: atten !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: taua !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: tauoma !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: taucs !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: tauomc !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: cld !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,2,lev) :: trant !< Variable description\f$[units]\f$
+  integer, dimension(ilg,ntile) :: itile !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * internal work array.
+  !
+  real :: taug(ilg,lay)
+  real :: tran(ilg,2,lev)
+  logical gh
+  !
+  common /bands1gh/ gws1gh, cs1o3gh, cs1o2gh3
+  common /bands2gh/ gws2gh, cs2h2ogh, cs2o2gh
+  common /bands3gh/ gws3gh, cs3h2ogh, cs3co2gh
+  common /bands4gh/ gws4gh, cs4h2ogh, cs4co2gh, cs4ch4gh
+  !
+  !     * number of vertical levels in absorber pressure-based coefficient
+  !     * array.
+  !
+  data ntl /28/
+  !=======================================================================
+  do i = il1, il2
+    tran(i,1,1)           =  atten(i)
+    tran(i,2,1)           =  atten(i)
+  end do ! loop 10
+  !
+  if (ib == 1) then
+    !
+    !----------------------------------------------------------------------c
+    !     band1 for uvc (35700 - 50000 cm-1), nongray gaseous absorption  c
+    !     of o2  and o3. solar energy 7.5917  w m-2                       c
+    !----------------------------------------------------------------------c
+    !
+    if (ig == 3) then
+      do k = 1, lay
+        kp1 = k + 1
+        do i = il1, il2
+          dto3            =  dt(i,k) + 23.13
+          tau             = ((cs1o3gh(1,ig) + &
+                            dto3 * (cs1o3gh(2,ig) + &
+                            dto3 * cs1o3gh(3,ig))) * o3(i,k) + &
+                            cs1o2gh3 * o2(i,k)) * dp(i,k) + &
+                            taua(i,k)
+          dtr1            =  exp( - (tau - tauoma(i,k)) / rmu(i))
+          tran(i,1,kp1)   =  tran(i,1,k) * dtr1
+          !
+          if (cld(i,k) < cut) then
+            tran(i,2,kp1) =  tran(i,2,k) * dtr1
+          else
+            absc          = (1.0 - cld(i,k)) * dtr1 + cld(i,k) * &
+                            exp( - (tau + taucs(i,k) - tauomc(i,k)) &
+                            / rmu(i))
+            tran(i,2,kp1) =  tran(i,2,k) * absc
+          end if
+        end do ! loop 100
+      end do ! loop 105
+    else
+      do k = 1, lay
+        kp1 = k + 1
+        do i = il1, il2
+          dto3            =  dt(i,k) + 23.13
+          tau             = (cs1o3gh(1,ig) + dto3 * (cs1o3gh(2,ig) + &
+                            dto3 * cs1o3gh(3,ig))) * o3(i,k) * &
+                            dp(i,k) + taua(i,k)
+          dtr1            =  exp( - (tau - tauoma(i,k)) / rmu(i))
+          tran(i,1,kp1)   =  tran(i,1,k) * dtr1
+          !
+          if (cld(i,k) < cut) then
+            tran(i,2,kp1) =  tran(i,2,k) * dtr1
+          else
+            absc          = (1.0 - cld(i,k)) * dtr1 + cld(i,k) * &
+                            exp( - (tau + taucs(i,k) - tauomc(i,k)) &
+                            / rmu(i))
+            tran(i,2,kp1) =  tran(i,2,k) * absc
+          end if
+        end do ! loop 110
+      end do ! loop 115
+    end if
+    gwgh =  gws1gh(ig)
+    !
+  else if (ib == 2) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (8400 - 14500 cm-1), nongray gaseous absorption of o2      c
+    !     and o3. solar energy 8.9036 w m-2                               c
+    !----------------------------------------------------------------------c
+    !
+    if (ig == 1) then
+      init = 2
+      call tline1z (taug, cs2h2ogh(1,1), q, dp, dip, dt, inpt, &
+                    lev1, gh, ntl, init, il1, il2, ilg, lay)
+    else
+      im =  ig - 1
+      init = 2
+      call tline1z (taug, cs2o2gh(1,1,im), o2, dp, dip, dt, inpt, &
+                    lev1, gh, ntl, init, il1, il2, ilg, lay)
+    end if
+    !
+    do k = 1, lay
+      kp1 = k + 1
+      do i = il1, il2
+        tau               =  taug(i,k) + taua(i,k)
+        dtr1              =  exp( - (tau - tauoma(i,k)) / rmu(i))
+        tran(i,1,kp1)     =  tran(i,1,k) * dtr1
+        !
+        if (cld(i,k) < cut) then
+          tran(i,2,kp1)   =  tran(i,2,k) * dtr1
+        else
+          absc            = (1.0 - cld(i,k)) * dtr1 + cld(i,k) * &
+                            exp( - (tau + taucs(i,k) - tauomc(i,k)) &
+                            / rmu(i))
+          tran(i,2,kp1)   =  tran(i,2,k) * absc
+        end if
+      end do ! loop 200
+    end do ! loop 205
+    !
+    gwgh =  gws2gh(ig)
+    !
+  else if (ib == 3) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (4200 - 8400 cm-1), nongray gaseous absorption of h2o and  c
+    !     co2. solar energy 7.4453 w m-2                                  c
+    !----------------------------------------------------------------------c
+    !
+    if (ig <= 2) then
+      call tline2z (taug, cs3h2ogh(1,1,ig), cs3co2gh(1,1,ig), q, &
+                    co2, dp, dip, dt, inpt, lev1, gh, ntl, &
+                    il1, il2, ilg, lay)
 
-        ELSE
-          INIT = 2
-          CALL TLINE1Z (TAUG, CS3CO2GH(1,1,IG), CO2, DP, DIP, DT, 
-     1                  INPT, LEV1, GH, NTL, INIT, IL1, IL2, ILG, LAY)
-        ENDIF
-C
-        DO 305 K = 1, LAY
-          KP1 = K + 1
-          DO 300 I = IL1, IL2
-            TAU               =  TAUG(I,K) + TAUA(I,K)
-            DTR1              =  EXP( - (TAU - TAUOMA(I,K)) / RMU(I))
-            TRAN(I,1,KP1)     =  TRAN(I,1,K) * DTR1
-C
-            IF (CLD(I,K) .LT. CUT)                                  THEN
-              TRAN(I,2,KP1)   =  TRAN(I,2,K) * DTR1
-            ELSE
-              ABSC            = (1.0 - CLD(I,K)) * DTR1 + CLD(I,K) *
-     1                           EXP( - (TAU + TAUCS(I,K) - TAUOMC(I,K))
-     2                           / RMU(I))
-              TRAN(I,2,KP1)   =  TRAN(I,2,K) * ABSC
-            ENDIF
-  300     CONTINUE
-  305   CONTINUE
-C
-        GWGH =  GWS3GH(IG)
-C
-      ELSE IF (IB .EQ. 4)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (2500 - 4200 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O      C
-C     AND CO2. SOLAR ENERGY 7.0384 W M-2                              C
-C----------------------------------------------------------------------C
-C
-        IF (IG .LE. 3)                                              THEN
-          CALL TLINE2Z (TAUG, CS4H2OGH(1,1,IG), CS4CO2GH(1,1,IG), Q, 
-     1                  CO2, DP, DIP, DT, INPT, LEV1, GH, NTL,
-     2                  IL1, IL2, ILG, LAY)
-        ELSE IF (IG .EQ. 6 .OR. IG .EQ. 8)                          THEN
-          IF (IG .EQ. 6)  IM = 5
-          IF (IG .EQ. 8)  IM = 6
-          INIT = 2
-          CALL TLINE1Z (TAUG, CS4H2OGH(1,1,IM), Q, DP, DIP, DT, INPT, 
-     1                  LEV1, GH, NTL, INIT, IL1, IL2, ILG, LAY)
-C
-        ELSE IF (IG .EQ. 5 .OR. IG .EQ. 7 .OR. IG .EQ. 9)           THEN
-          IF (IG .EQ. 5)  IM = 4
-          IF (IG .EQ. 7)  IM = 5
-          IF (IG .EQ. 9)  IM = 6
-          INIT = 2
-          CALL TLINE1Z (TAUG, CS4CO2GH(1,1,IM), CO2, DP, DIP, DT, 
-     1                  INPT, LEV1, GH, NTL, INIT, IL1, IL2, ILG, LAY)
-        ELSE
-          IM = 4
-          CALL TLINE2Z (TAUG, CS4H2OGH(1,1,IM), CS4CH4GH, Q, CH4,
-     1                  DP, DIP, DT, INPT, LEV1, GH, NTL,
-     2                  IL1, IL2, ILG, LAY)
-        ENDIF
-C
-        DO 405 K = 1, LAY
-          KP1 = K + 1
-          DO 400 I = IL1, IL2
-            TAU               =  TAUG(I,K) + TAUA(I,K)
-            DTR1              =  EXP( - (TAU - TAUOMA(I,K)) / RMU(I))
-            TRAN(I,1,KP1)     =  TRAN(I,1,K) * DTR1
-C
-            IF (CLD(I,K) .LT. CUT)                                  THEN
-              TRAN(I,2,KP1)   =  TRAN(I,2,K) * DTR1
-            ELSE
-              ABSC            = (1.0 - CLD(I,K)) * DTR1 + CLD(I,K) *
-     1                           EXP( - (TAU + TAUCS(I,K) - TAUOMC(I,K))
-     2                           / RMU(I))
-              TRAN(I,2,KP1)   =  TRAN(I,2,K) * ABSC
-            ENDIF
-  400     CONTINUE
-  405   CONTINUE
-C
-        GWGH =  GWS4GH(IG)
-C
-      ENDIF
-      DO K = 1, LEV
-         DO M = 1, NTILE
-            DO I = IL1, IL2
-               IF (ITILE(I,M) .GT. 0) THEN
-                  TRANT(I,M,1,K) = TRAN(I,1,K)
-                  TRANT(I,M,2,K) = TRAN(I,2,K)
-               END IF
-            END DO ! I
-         END DO ! M
-      END DO ! K
-C
-      RETURN
-      END
+    else
+      init = 2
+      call tline1z (taug, cs3co2gh(1,1,ig), co2, dp, dip, dt, &
+                    inpt, lev1, gh, ntl, init, il1, il2, ilg, lay)
+    end if
+    !
+    do k = 1, lay
+      kp1 = k + 1
+      do i = il1, il2
+        tau               =  taug(i,k) + taua(i,k)
+        dtr1              =  exp( - (tau - tauoma(i,k)) / rmu(i))
+        tran(i,1,kp1)     =  tran(i,1,k) * dtr1
+        !
+        if (cld(i,k) < cut) then
+          tran(i,2,kp1)   =  tran(i,2,k) * dtr1
+        else
+          absc            = (1.0 - cld(i,k)) * dtr1 + cld(i,k) * &
+                            exp( - (tau + taucs(i,k) - tauomc(i,k)) &
+                            / rmu(i))
+          tran(i,2,kp1)   =  tran(i,2,k) * absc
+        end if
+      end do ! loop 300
+    end do ! loop 305
+    !
+    gwgh =  gws3gh(ig)
+    !
+  else if (ib == 4) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (2500 - 4200 cm-1), nongray gaseous absorption of h2o      c
+    !     and co2. solar energy 7.0384 w m-2                              c
+    !----------------------------------------------------------------------c
+    !
+    if (ig <= 3) then
+      call tline2z (taug, cs4h2ogh(1,1,ig), cs4co2gh(1,1,ig), q, &
+                    co2, dp, dip, dt, inpt, lev1, gh, ntl, &
+                    il1, il2, ilg, lay)
+    else if (ig == 6 .or. ig == 8) then
+      if (ig == 6)  im = 5
+      if (ig == 8)  im = 6
+      init = 2
+      call tline1z (taug, cs4h2ogh(1,1,im), q, dp, dip, dt, inpt, &
+                    lev1, gh, ntl, init, il1, il2, ilg, lay)
+      !
+    else if (ig == 5 .or. ig == 7 .or. ig == 9) then
+      if (ig == 5)  im = 4
+      if (ig == 7)  im = 5
+      if (ig == 9)  im = 6
+      init = 2
+      call tline1z (taug, cs4co2gh(1,1,im), co2, dp, dip, dt, &
+                    inpt, lev1, gh, ntl, init, il1, il2, ilg, lay)
+    else
+      im = 4
+      call tline2z (taug, cs4h2ogh(1,1,im), cs4ch4gh, q, ch4, &
+                    dp, dip, dt, inpt, lev1, gh, ntl, &
+                    il1, il2, ilg, lay)
+    end if
+    !
+    do k = 1, lay
+      kp1 = k + 1
+      do i = il1, il2
+        tau               =  taug(i,k) + taua(i,k)
+        dtr1              =  exp( - (tau - tauoma(i,k)) / rmu(i))
+        tran(i,1,kp1)     =  tran(i,1,k) * dtr1
+        !
+        if (cld(i,k) < cut) then
+          tran(i,2,kp1)   =  tran(i,2,k) * dtr1
+        else
+          absc            = (1.0 - cld(i,k)) * dtr1 + cld(i,k) * &
+                            exp( - (tau + taucs(i,k) - tauomc(i,k)) &
+                            / rmu(i))
+          tran(i,2,kp1)   =  tran(i,2,k) * absc
+        end if
+      end do ! loop 400
+    end do ! loop 405
+    !
+    gwgh =  gws4gh(ig)
+    !
+  end if
+  do k = 1, lev
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          trant(i,m,1,k) = tran(i,1,k)
+          trant(i,m,2,k) = tran(i,2,k)
+        end if
+      end do ! i
+    end do ! m
+  end do ! k
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

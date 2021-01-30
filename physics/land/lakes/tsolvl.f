@@ -1,306 +1,372 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TSOLVL(TLAK,T0,LKICEH,KLAK,GLAK,Q0SAT,
-     1                  KSTAR,LSTAR,QSENS,QEVAP,EVAP,ALVS,ALIR,
-     2                  QSWIN,QLWIN,CSZ,TA,QA,VA,PRES,RHOAIR,CDH,
-     3                  GZEROL,QTRANSL,HTCL,FLS,FICE,ALBW,ALBI,
-     4                  CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,
-     5                  CQ1BI,CQ2BI,CQ3BI,G0,
-     6                  NLAKMAX,ILG,IL1,IL2)
-C======================================================================
-C     * MAY 30/18 - M.LAZARE/   - LIMIT KSTAR TO BE POSITIVE DEFINITE
-C     *             M.MACKAY.     TO AVOID INFREQUENT CRASHES.
-C     * DEC 19/16 - M.LAZARE/   - NSTEP REMOVED (WASN'T USED).
-C     *             D.VERSEGHY. - FEW BUGFIXES.
-C     *                         - {ALBW,ALBI} NOW DEFINED IN CLASSL
-C     *                           AND PASSED IN, FOR CONSISTENCY.
-C     * APR 11/16 - M.MACKAY.   THERMAL EXPANSION OF ICE BUG CORRECTED
-C     *                         ICE DRAFT,FREEBOARD NOW INCLUDED
-C     *                         SW ATTENUATION THROUGH LEADS INCLUDED
-C     * SEP 02/15 - D.VERSEGHY. ADD EFFECTS OF SNOW COVERAGE ON SURFACE
-C     *                         FLUXES; ADDITIONAL DIAGNOSTIC VARIABLES; 
-C     *                         COSMETIC CHANGES TO CODE AND NAMING.
-C     * SEP  2/11 - M.MACKAY.  	ICE COMPUTED IN SKIN LAYER
-C     * SEP 28/07 - M.MACKAY.  	SFC ENERGY BALANCE NOW COMPUTED OVER
-C     *                         SKIN OF FINITE WIDTH
-C     * MAR 15/07 - M.MACKAY.   COMPUTES LAKE SURFACE ENERGY BALANCE
-C     *  
-C
-      IMPLICIT NONE
-C
-C ----* GLOBAL LAKE VARIABLES *---------------------------------------
-C
-      INTEGER NLAKMAX
-      REAL,DIMENSION(ILG) :: T0         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LKICEH     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: KLAK       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: GLAK       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) ::Q0SAT       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG,NLAKMAX) :: TLAK!<Variable description\f$[units]\f$
-C
-C ----* OUTPUT FIELDS *------------------------------------------------
-C
-      REAL,DIMENSION(ILG) :: KSTAR      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LSTAR      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QSENS      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QEVAP      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: EVAP       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALVS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALIR       !<Variable description\f$[units]\f$
-C
-C ----* INPUT FIELDS *------------------------------------------------
-C
-      REAL,DIMENSION(ILG) :: QSWIN      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QLWIN      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CSZ        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TA         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QA         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: VA         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: PRES       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RHOAIR     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CDH        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: GZEROL     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QTRANSL    !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HTCL       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FLS        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FICE       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALBW       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: ALBI       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ1A       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ1B       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ2A       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ2B       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ3A       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ3B       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ1BI      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ2BI      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ3BI      !<Variable description\f$[units]\f$
-      INTEGER ILG                       !<Variable description\f$[units]\f$        
-      INTEGER IL1                       !<Variable description\f$[units]\f$
-      INTEGER IL2                       !<Variable description\f$[units]\f$
-C
-C ----* INTERNAL ARRAYS *----------------------------------------------
-C
-      REAL,DIMENSION(ILG) :: G0         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: XICE       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine tsolvl(tlak,t0,lkiceh,klak,glak,q0sat, &
+                        kstar,lstar,qsens,qevap,evap,alvs,alir, &
+                        qswin,qlwin,csz,ta,qa,va,pres,rhoair,cdh, &
+                        gzerol,qtransl,htcl,fls,fice,albw,albi, &
+                        cq1a,cq1b,cq2a,cq2b,cq3a,cq3b, &
+                        cq1bi,cq2bi,cq3bi,g0, &
+                        nlakmax,ilg,il1,il2)
+  !======================================================================
+  !     * may 30/18 - m.lazare/   - limit kstar to be positive definite
+  !     *             m.mackay.     to avoid infrequent crashes.
+  !     * DEC 19/16 - M.LAZARE/   - NSTEP REMOVED (WASN'T USED).
+  !     *             d.verseghy. - few bugfixes.
+  !     *                         - {albw,albi} now defined in classl
+  !     *                           and passed in, for consistency.
+  !     * apr 11/16 - m.mackay.   thermal expansion of ice bug corrected
+  !     *                         ice draft,freeboard now included
+  !     *                         sw attenuation through leads included
+  !     * sep 02/15 - d.verseghy. add effects of snow coverage on surface
+  !     *                         fluxes; additional diagnostic variables
+  !     *                         cosmetic changes to code and naming.
+  !     * sep  2/11 - m.mackay.    ice computed in skin layer
+  !     * sep 28/07 - m.mackay.    sfc energy balance now computed over
+  !     *                         skin of finite width
+  !     * mar 15/07 - m.mackay.   computes lake surface energy balance
+  !     *
+  !
+  implicit none
+  !
+  ! ----* global lake variables *---------------------------------------
+  !
+  integer :: nlakmax
+  real,dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: klak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: glak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: q0sat !< Variable description\f$[units]\f$
+  real,dimension(ilg,nlakmax) :: tlak !< Variable description\f$[units]\f$
+  !
+  ! ----* output fields *------------------------------------------------
+  !
+  real,dimension(ilg) :: kstar !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: lstar !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qsens !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qevap !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: evap !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: alvs !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: alir !< Variable description\f$[units]\f$
+  !
+  ! ----* input fields *------------------------------------------------
+  !
+  real,dimension(ilg) :: qswin !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qlwin !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: csz !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ta !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qa !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: va !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: pres !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rhoair !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cdh !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: gzerol !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qtransl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: htcl !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fls !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fice !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: albw !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: albi !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq1bi !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq2bi !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq3bi !< Variable description\f$[units]\f$
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  !
+  ! ----* internal arrays *----------------------------------------------
+  !
+  real,dimension(ilg) :: g0 !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: xice !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C ----* COMMON BLOCKS *------------------------------------------------
-C
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN,TCW,TCICE,
-     1     TCSAND,TCCLAY,TCOM,TCDRYS,RHOSOL,RHOOM,HCPW,HCPICE,HCPSOL,
-     2     HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     3     TCGLAC,CLHMLT,CLHVAP,CGRAV,CKARM,CPD,AS,ASX,CI,BS,
-     4     BETA,FACTN,HMIN
-      REAL TKECN,TKECF,TKECE,TKECS,HDPTHMIN,
-     1     TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,DHMAX,
-     2     TKECL,DUMAX
-      COMMON /CLASS1/ DELT,TFREZ                                       
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-      COMMON /CLASS3/ TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,
-     1                RHOSOL,RHOOM
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-      COMMON /LAKECON/ TKECN,TKECF,TKECE,TKECS,HDPTHMIN,          
-     1                 TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,DHMAX,
-     2                 TKECL,DUMAX
-C
-C ----* LOCAL VARIABLES *--------------------------------------------
-C
-      INTEGER I,J,ITMAX
-      REAL DZ,CA,CB,E0SAT,DS
-      REAL ALBTOT,T0old,NEWICE,ESKIN,ECOOL
-      REAL EAVAIL,ATTEN1,ATTEN2,ATTEN3,EHEAT,TC,CPHCH
-      REAL RHOIW,ICETOP,ICEBOT
-C
-C ----* LOCAL PARAMETER DEFINITIONS *-------------------------------
-C
-      DZ=DELZLK
-      DS=DELSKIN
-      RHOIW=RHOICE/RHOW
-C----------------------------------------------------------------------
-      DO 100 I=IL1,IL2
+  !
+  ! ----* common blocks *------------------------------------------------
+  !
+  real :: delt
+  real :: tfrez
+  real :: rgas
+  real :: rgasv
+  real :: grav
+  real :: sbc
+  real :: vkc
+  real :: ct
+  real :: vmin
+  real :: tcw
+  real :: tcice
+  real :: tcsand
+  real :: tcclay
+  real :: tcom
+  real :: tcdrys
+  real :: rhosol
+  real :: rhoom
+  real :: hcpw
+  real :: hcpice
+  real :: hcpsol
+  real :: hcpom
+  real :: hcpsnd
+  real :: hcpcly
+  real :: sphw
+  real :: sphice
+  real :: sphveg
+  real :: sphair
+  real :: rhow
+  real :: rhoice
+  real :: tcglac
+  real :: clhmlt
+  real :: clhvap
+  real :: cgrav
+  real :: ckarm
+  real :: cpd
+  real :: as
+  real :: asx
+  real :: ci
+  real :: bs
+  real :: beta
+  real :: factn
+  real :: hmin
+  real :: tkecn
+  real :: tkecf
+  real :: tkece
+  real :: tkecs
+  real :: hdpthmin
+  real :: tkemin
+  real :: delmax
+  real :: delmin
+  real :: emsw
+  real :: delzlk
+  real :: delskin
+  real :: dhmax
+  real :: tkecl
+  real :: dumax
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
+                 rhosol,rhoom
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
+                  tkemin,delmax,delmin,emsw,delzlk,delskin,dhmax, &
+                  tkecl,dumax
+  !
+  ! ----* local variables *--------------------------------------------
+  !
+  integer :: i
+  integer :: j
+  integer :: itmax
+  real :: dz
+  real :: ca
+  real :: cb
+  real :: e0sat
+  real :: ds
+  real :: albtot
+  real :: t0old
+  real :: newice
+  real :: eskin
+  real :: ecool
+  real :: eavail
+  real :: atten1
+  real :: atten2
+  real :: atten3
+  real :: eheat
+  real :: tc
+  real :: cphch
+  real :: rhoiw
+  real :: icetop
+  real :: icebot
+  !
+  ! ----* local parameter definitions *-------------------------------
+  !
+  dz = delzlk
+  ds = delskin
+  rhoiw = rhoice/rhow
+  !----------------------------------------------------------------------
+  do i = il1,il2
 
-C======================================================================
-C COMPUTE SURFACE ENERGY BALANCE FOR CURRENT TIMESTEP
-C======================================================================
-C COMPUTE SW FLUXES --------------------------------------------------
-C   KSTAR is net SW at surface of skin
-C   KLAK is penetrating SW at base of skin
-C
-        XICE(I)=MAX(FICE(I)-FLS(I),0.0)
-        IF(FICE(I).GT.(FLS(I)+0.001))      THEN
-            ALBTOT=(XICE(I)*ALBI(I)+(1.-FICE(I))*ALBW(I))/(1.0-FLS(I))
-        ELSE
-            ALBTOT=ALBW(I)
-        ENDIF
+    !======================================================================
+    ! compute surface energy balance for current timestep
+    !======================================================================
+    ! compute sw fluxes --------------------------------------------------
+    !   kstar is net sw at surface of skin
+    !   klak is penetrating sw at base of skin
+    !
+    xice(i) = max(fice(i) - fls(i),0.0)
+    if (fice(i) > (fls(i) + 0.001)) then
+      albtot = (xice(i) * albi(i) + (1. - fice(i)) * albw(i))/(1.0 - fls(i))
+    else
+      albtot = albw(i)
+    end if
 
-        KSTAR(I)=(1.-FLS(I))*(1.-ALBTOT)*QSWIN(I)+FLS(I)*QTRANSL(I)
-        KSTAR(I)=MAX(KSTAR(I),0.0)
-        ALVS(I)=ALBTOT
-        ALIR(I)=ALBTOT
+    kstar(i) = (1. - fls(i)) * (1. - albtot) * qswin(i) + fls(i) * qtransl(i)
+    kstar(i) = max(kstar(i),0.0)
+    alvs(i) = albtot
+    alir(i) = albtot
 
-C--- Attenuation through ice (now includes attenuation through leads)
-C---
-          ICEBOT=RHOIW*LKICEH(I)                !ICE DRAFT
-          ICETOP=LKICEH(I)-ICEBOT               !ICE FREEBOARD
-          IF ( LKICEH(I) .LE. 0.0) THEN         !NO ICE 
-            ATTEN1=CQ1B(I)*DS
-            ATTEN2=CQ2B(I)*DS
-            ATTEN3=CQ3B(I)*DS
-          ELSE 
-             IF (ICEBOT .GT. DS) THEN        !Z inside ice
-               ATTEN1=FICE(I)*(CQ1BI(I)*(DS+ICETOP)) + 
-     >                (1.-FICE(I))*CQ1B(I)*DS
-               ATTEN2=FICE(I)*(CQ2BI(I)*(DS+ICETOP)) + 
-     >                (1.-FICE(I))*CQ2B(I)*DS
-               ATTEN3=FICE(I)*(CQ3BI(I)*(DS+ICETOP)) + 
-     >                (1.-FICE(I))*CQ3B(I)*DS
-             ELSE
-               ATTEN1=FICE(I)*(CQ1BI(I)*LKICEH(I) + CQ1B(I)*(DS-ICEBOT))
-     >              + (1.-FICE(I))*CQ1B(I)*DS
-               ATTEN2=FICE(I)*(CQ2BI(I)*LKICEH(I) + CQ2B(I)*(DS-ICEBOT))
-     >              + (1.-FICE(I))*CQ2B(I)*DS
-               ATTEN3=FICE(I)*(CQ3BI(I)*LKICEH(I) + CQ3B(I)*(DS-ICEBOT))
-     >              + (1.-FICE(I))*CQ3B(I)*DS
-             ENDIF
-          ENDIF
-          KLAK(I)=KSTAR(I)*(CQ1A(I)*EXP(-ATTEN1) +
-     >                      CQ2A(I)*EXP(-ATTEN2) +
-     >                      CQ3A(I)*EXP(-ATTEN3) )
-C
-C COMPUTE TURBULENT FLUXES -------------------------------------------
-C     * CALCULATION OF E0SAT CONSISTENT WITH CLASSI
-C     * BUT CONSTANTS DIFFER FROM ROGERS&YAU
-C     * Rogers and Yau values
-C         CA=17.67
-C         CB=29.65
-C
-          IF(T0(I).GE.TFREZ) THEN                              
-              CA=17.269                                       
-              CB=35.86                                       
-          ELSE                                              
-              CA=21.874                                    
-              CB=7.66                                     
-          ENDIF                                          
-      
-        IF(FICE(I).GT.(FLS(I)+0.001))      THEN
-            CPHCH=(XICE(I)*(CLHMLT+CLHVAP)+(1.-FICE(I))*CLHVAP)/
-     1            (1.0-FLS(I))
-        ELSE
-            CPHCH=CLHVAP
-        ENDIF
-        QSENS(I)=(1.-FLS(I))*RHOAIR(I)*SPHAIR*CDH(I)*VA(I)*(T0(I)-TA(I))
-        E0SAT=611.0*EXP(CA*(T0(I)-TFREZ)/(T0(I)-CB))
-        Q0SAT(I)=0.622*E0SAT/(PRES(I)-0.378*E0SAT)
-        EVAP(I)=(1.-FLS(I))*RHOAIR(I)*CDH(I)*VA(I)*(Q0SAT(I)-QA(I))
-Cmdm    QEVAP(I)=CPHCH*EVAP(I)
-        QEVAP(I)=(1.-FLS(I))*RHOAIR(I)*CPHCH*CDH(I)*VA(I)*
-     >                      (Q0SAT(I)-QA(I))
-C
-C COMPUTE NET LW AND NET SFC ENERGY -------------------------------
-C GLAK IS THERMAL FLUX AT BASE OF SKIN.  THERMAL CONDUCTIVITY BASED
-C ON WEIGHTED AVERAGE FOR WATER AND ICE IF ICE PRESENT IN LAYER
-C
-        LSTAR(I)=(1.-FLS(I))*EMSW*(QLWIN(I)-SBC*T0(I)*T0(I)*T0(I)*T0(I))
-        G0(I)=KSTAR(I)-KLAK(I)+LSTAR(I)-QSENS(I)-QEVAP(I)+HTCL(I)+
-     1        FLS(I)*GZEROL(I)
-        IF (ICEBOT .GE. DS) THEN 
-          GLAK(I)=(-2.0*TCICE/(DZ+DS))*(TLAK(I,1)-T0(I))
-        ELSE IF (ICEBOT .LT. DS .AND. LKICEH(I) .GT. 0.0) THEN
-          TC=(ICEBOT*TCICE + (DS-ICEBOT)*TCW)/DS
-Cmdm      TC=20.0          !mdm test
-          GLAK(I)=(-2.0*TC/(DZ+DS))*(TLAK(I,1)-T0(I))
-        ELSE
-          GLAK(I)=(-2.0*TCW/(DZ+DS))*(TLAK(I,1)-T0(I))
-        ENDIF
-C-----NET ENERGY FLUX INTO SKIN (W/M2)
-        ESKIN= G0(I) - GLAK(I)
-C
-C STEP FORWARD SKIN TEMP T0
-C
-        T0old=T0(I)
-        IF (LKICEH(I) .LE. 0.0) THEN
-          T0(I) = T0(I) + (DELT/(DS*HCPW))*ESKIN
-        ELSE IF (LKICEH(I) .GT. 0.0 .AND. ICEBOT .LE. DS) THEN
-          T0(I) = T0(I) + (DELT/((LKICEH(I)*HCPICE)+
-     >                              (DS-ICEBOT)*HCPW))*ESKIN
-        ELSE
-          T0(I) = T0(I) + (DELT/((DS+ICETOP)*HCPICE))*ESKIN
-        ENDIF
-C
-C ICE GROWTH OR DECAY
-C
-        IF (ESKIN .LT. 0.0 .AND. ICEBOT .LT. DS) THEN
-C-----NET ENERGY FLUX USED TO LOWER T0 TO TFREZ 
-          IF (T0old .GT. TFREZ) THEN
-            ECOOL=(DS-ICEBOT)*HCPW*(T0old-TFREZ)/DELT
-          ELSE
-            ECOOL=0.0
-          ENDIF
-C-----REMAINING ENERGY FLUX (IF ANY) USED TO FREEZE ICE
-          EAVAIL=ESKIN+ECOOL
-          IF (EAVAIL .LT. 0.0) THEN
-           NEWICE=-(DELT/(RHOICE*CLHMLT))*EAVAIL
-           LKICEH(I)=LKICEH(I)+NEWICE
-           ICEBOT=RHOIW*LKICEH(I) 
-           T0(I)=TFREZ
-C-----LIMIT ICE GROWTH TO THE CURRENT LAYER
-           IF (ICEBOT .GT. DS) THEN
-             EHEAT=(RHOICE*CLHMLT*(ICEBOT-DS))/DELT
-             T0(I)=TFREZ - (EHEAT*DELT)/(DS*HCPICE)
-             LKICEH(I)=DS/RHOIW
-           ENDIF
-          ENDIF
-        ENDIF
+    !--- attenuation through ice (now includes attenuation through leads)
+    !---
+    icebot = rhoiw * lkiceh(i)                ! ice draft
+    icetop = lkiceh(i) - icebot               ! ice freeboard
+    if (lkiceh(i) <= 0.0) then         ! no ice
+      atten1 = cq1b(i) * ds
+      atten2 = cq2b(i) * ds
+      atten3 = cq3b(i) * ds
+    else
+      if (icebot > ds) then        ! z inside ice
+        atten1 = fice(i) * (cq1bi(i) * (ds + icetop)) + &
+                        (1. - fice(i)) * cq1b(i) * ds
+        atten2 = fice(i) * (cq2bi(i) * (ds + icetop)) + &
+                        (1. - fice(i)) * cq2b(i) * ds
+        atten3 = fice(i) * (cq3bi(i) * (ds + icetop)) + &
+                        (1. - fice(i)) * cq3b(i) * ds
+      else
+        atten1 = fice(i) * (cq1bi(i) * lkiceh(i) + cq1b(i) * (ds - icebot)) &
+                        + (1. - fice(i)) * cq1b(i) * ds
+        atten2 = fice(i) * (cq2bi(i) * lkiceh(i) + cq2b(i) * (ds - icebot)) &
+                        + (1. - fice(i)) * cq2b(i) * ds
+        atten3 = fice(i) * (cq3bi(i) * lkiceh(i) + cq3b(i) * (ds - icebot)) &
+                        + (1. - fice(i)) * cq3b(i) * ds
+      end if
+    end if
+    klak(i) = kstar(i) * (cq1a(i) * exp( - atten1) + &
+                    cq2a(i) * exp( - atten2) + &
+                    cq3a(i) * exp( - atten3) )
+    !
+    ! compute turbulent fluxes -------------------------------------------
+    !     * calculation of e0sat consistent with classi
+    !     * but constants differ from rogers &yau
+    !     * rogers and yau values
+    !         ca=17.67
+    !         cb=29.65
+    !
+    if (t0(i) >= tfrez) then
+      ca = 17.269
+      cb = 35.86
+    else
+      ca = 21.874
+      cb = 7.66
+    end if
 
-        IF (ESKIN .GT. 0.0 .AND. LKICEH(I) .GT. 0.0) THEN
-C-----NET ENERGY FLUX USED FIRST TO RAISE T TO ZERO
-            IF (ICEBOT .LE. DS) THEN 
-             EHEAT=LKICEH(I)*HCPICE*(TFREZ-T0old)/DELT
-            ELSE
-             EHEAT=(DS+ICETOP)*HCPICE*(TFREZ-T0old)/DELT
-            ENDIF
+    if (fice(i) > (fls(i) + 0.001)) then
+      cphch = (xice(i) * (clhmlt + clhvap) + (1. - fice(i)) * clhvap)/ &
+                    (1.0 - fls(i))
+    else
+      cphch = clhvap
+    end if
+    qsens(i) = (1. - fls(i)) * rhoair(i) * sphair * cdh(i) * va(i) * (t0(i) - ta(i))
+    e0sat = 611.0 * exp(ca * (t0(i) - tfrez)/(t0(i) - cb))
+    q0sat(i) = 0.622 * e0sat/(pres(i) - 0.378 * e0sat)
+    evap(i) = (1. - fls(i)) * rhoair(i) * cdh(i) * va(i) * (q0sat(i) - qa(i))
+    ! mdm    qevap(i)=cphch*evap(i)
+    qevap(i) = (1. - fls(i)) * rhoair(i) * cphch * cdh(i) * va(i) * &
+                   (q0sat(i) - qa(i))
+    !
+    ! compute net lw and net sfc energy -------------------------------
+    ! glak is thermal flux at base of skin.  thermal conductivity based
+    ! on weighted average for water and ice if ice present in layer
+    !
+    lstar(i) = (1. - fls(i)) * emsw * (qlwin(i) - sbc * t0(i) * t0(i) * t0(i) * t0(i))
+    g0(i) = kstar(i) - klak(i) + lstar(i) - qsens(i) - qevap(i) + htcl(i) + &
+                fls(i) * gzerol(i)
+    if (icebot >= ds) then
+      glak(i) = ( - 2.0 * tcice/(dz + ds)) * (tlak(i,1) - t0(i))
+    else if (icebot < ds .and. lkiceh(i) > 0.0) then
+      tc = (icebot * tcice + (ds - icebot) * tcw)/ds
+      ! mdm      tc=20.0          ! mdm test
+      glak(i) = ( - 2.0 * tc/(dz + ds)) * (tlak(i,1) - t0(i))
+    else
+      glak(i) = ( - 2.0 * tcw/(dz + ds)) * (tlak(i,1) - t0(i))
+    end if
+    !-----net energy flux into skin (w/m2)
+    eskin = g0(i) - glak(i)
+    !
+    ! step forward skin temp t0
+    !
+    t0old = t0(i)
+    if (lkiceh(i) <= 0.0) then
+      t0(i) = t0(i) + (delt/(ds * hcpw)) * eskin
+    else if (lkiceh(i) > 0.0 .and. icebot <= ds) then
+      t0(i) = t0(i) + (delt/((lkiceh(i) * hcpice) + &
+                  (ds - icebot) * hcpw)) * eskin
+    else
+      t0(i) = t0(i) + (delt/((ds + icetop) * hcpice)) * eskin
+    end if
+    !
+    ! ice growth or decay
+    !
+    if (eskin < 0.0 .and. icebot < ds) then
+      !-----net energy flux used to lower t0 to tfrez
+      if (t0old > tfrez) then
+        ecool = (ds - icebot) * hcpw * (t0old - tfrez)/delt
+      else
+        ecool = 0.0
+      end if
+      !-----remaining energy flux (if any) used to freeze ice
+      eavail = eskin + ecool
+      if (eavail < 0.0) then
+        newice = - (delt/(rhoice * clhmlt)) * eavail
+        lkiceh(i) = lkiceh(i) + newice
+        icebot = rhoiw * lkiceh(i)
+        t0(i) = tfrez
+        !-----limit ice growth to the current layer
+        if (icebot > ds) then
+          eheat = (rhoice * clhmlt * (icebot - ds))/delt
+          t0(i) = tfrez - (eheat * delt)/(ds * hcpice)
+          lkiceh(i) = ds/rhoiw
+        end if
+      end if
+    end if
 
-C-----NET ENERGY FLUX USED TO MELT ICE
-          IF (ESKIN .GT. EHEAT) THEN
-           NEWICE=-(DELT/(RHOICE*CLHMLT))*(ESKIN-EHEAT)
-           LKICEH(I)=LKICEH(I)+NEWICE
-           T0(I)=TFREZ
-C-----LIMIT ICE MELT TO THE CURRENT LAYER
-           IF (LKICEH(I) .LT. 0.0) THEN
-             EHEAT=-(RHOICE*CLHMLT*LKICEH(I))/DELT
-             T0(I)=TFREZ + (EHEAT*DELT)/(DS*HCPW)
-             LKICEH(I)=0.0
-           ENDIF
-          ENDIF
-        ENDIF
-C -----------------
-100     CONTINUE
+    if (eskin > 0.0 .and. lkiceh(i) > 0.0) then
+      !-----net energy flux used first to raise t to zero
+      if (icebot <= ds) then
+        eheat = lkiceh(i) * hcpice * (tfrez - t0old)/delt
+      else
+        eheat = (ds + icetop) * hcpice * (tfrez - t0old)/delt
+      end if
 
-      RETURN
-      END
+      !-----net energy flux used to melt ice
+      if (eskin > eheat) then
+        newice = - (delt/(rhoice * clhmlt)) * (eskin - eheat)
+        lkiceh(i) = lkiceh(i) + newice
+        t0(i) = tfrez
+        !-----limit ice melt to the current layer
+        if (lkiceh(i) < 0.0) then
+          eheat = - (rhoice * clhmlt * lkiceh(i))/delt
+          t0(i) = tfrez + (eheat * delt)/(ds * hcpw)
+          lkiceh(i) = 0.0
+        end if
+      end if
+    end if
+    ! -----------------
+  end do ! loop 100
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

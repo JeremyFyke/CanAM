@@ -1,96 +1,96 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      FUNCTION RD3(X,Y,Z)
-C
-C     * JUN 15/2013 - M.LAZARE.   NEW VERSION FOR GCM17+:
-C     *                           - DEFINE "TINY" AND "BIG" IN
-C     *                             DOUBLE-PRECISION FORMAT, TO 
-C     *                             AVOID INACCURACY WHO SHOWED UP
-C     *                             (ONLY) IN RCM.
-C     * SEP 11/2006 - F.MAJAESS.  PREVIOUS VERSION RD2, HARD-CODING
-C     *                           REAL*8.
-C     * MAR 24/1999 - J SCINOCCA. ORIGINAL VERSION RD IN "COMM".
-C
-C     * NUMERICAL RECIPES ROUTINE USED TO EVALUATE INCOMPLETE
-C     * ELLIPTIC INTEGRALS. CALLED BY GWLOOKU2 THROUGH FUNCTIONS
-C     * EF KF 
-C     * "PAUSE" STATEMENT IS REPLACED WITH WITH A CALL TO THE 
-C     * "XIT" SUBROUTINE.
-C     (C) COPR. 1986-92 NUMERICAL RECIPES SOFTWARE #=!E=#,)]UBCJ
-C
-      IMPLICIT NONE
-      REAL*8 RD3,ERRTOL,TINY,BIG,C1,C2,C3,C4,C5,C6
-      REAL*8 X  !<Variable description\f$[units]\f$
-      REAL*8 Y  !<Variable description\f$[units]\f$
-      REAL*8 Z  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+function rd3(x,y,z)
+  !
+  !     * jun 15/2013 - m.lazare.   new version for gcm17+:
+  !     *                           - define "TINY" and "BIG" in
+  !     *                             double-precision format, to
+  !     *                             avoid inaccuracy who showed up
+  !     *                             (only) in rcm.
+  !     * sep 11/2006 - f.majaess.  previous version rd2, hard-coding
+  !     *                           real(8).
+  !     * mar 24/1999 - j scinocca. original version rd in "COMM".
+  !
+  !     * numerical recipes routine used to evaluate incomplete
+  !     * elliptic integrals. called by gwlooku2 through functions
+  !     * ef kf
+  !     * "PAUSE" statement is replaced with with a call to the
+  !     * "XIT" subroutine.
+  !     (c) copr. 1986-92 numerical recipes software #=! e=#,)]ubcj
+  !
+  implicit none
+  real * 8 rd3,errtol,tiny,big,c1,c2,c3,c4,c5,c6
+  real * 8 x  !< Variable description\f$[units]\f$
+  real * 8 y  !< Variable description\f$[units]\f$
+  real * 8 z  !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      PARAMETER (ERRTOL=0.05E0,TINY=1.D-50,BIG=4.5D42,
-     1           C1=3.E0/14.E0,C2=1.E0/6.E0,C3=9.E0/22.E0,C4=3.E0/26.E0,
-     2           C5=0.25E0*C3,C6=1.5E0*C4)
+  parameter (errtol = 0.05e0,tiny = 1.d-50,big = 4.5d42, &
+                          c1 = 3.e0/14.e0,c2 = 1.e0/6.e0,c3 = 9.e0/22.e0,c4 = 3.e0/26.e0, &
+                          c5 = 0.25e0 * c3,c6 = 1.5e0 * c4)
 
-      REAL*8 ALAMB,AVE,DELX,DELY,DELZ,EA,EB,EC,ED,EE,FAC,
-     1       SQRTX,SQRTY,SQRTZ,SUM,XT,YT,ZT
-C======================================================================
-      IF(MIN(X,Y).LT.0.E0.OR.MIN(X+Y,Z).LT.TINY
-     1                 .OR.MAX(X,Y,Z).GT.BIG) THEN
-        WRITE(6,'(A)') ' INVALID ARGUMENTS IN RD'
-        CALL                                       XIT ('RD3',-1)
-      ENDIF
+  real * 8 alamb,ave,delx,dely,delz,ea,eb,ec,ed,ee,fac, &
+        sqrtx,sqrty,sqrtz,sum,xt,yt,zt
+  !======================================================================
+  if (min(x,y) < 0.e0 .or. min(x + y,z) < tiny &
+      .or. max(x,y,z) > big) then
+    write(6,'(A)') ' INVALID ARGUMENTS IN RD'
+    call                                       xit ('RD3', - 1)
+  end if
 
-      XT=X
-      YT=Y
-      ZT=Z
-      SUM=0.E0
-      FAC=1.E0
+  xt = x
+  yt = y
+  zt = z
+  sum = 0.e0
+  fac = 1.e0
 
-    1 CONTINUE
-        SQRTX=SQRT(XT)
-        SQRTY=SQRT(YT)
-        SQRTZ=SQRT(ZT)
-        ALAMB=SQRTX*(SQRTY+SQRTZ)+SQRTY*SQRTZ
-        SUM=SUM+FAC/(SQRTZ*(ZT+ALAMB))
-        FAC=0.25E0*FAC
-        XT=0.25E0*(XT+ALAMB)
-        YT=0.25E0*(YT+ALAMB)
-        ZT=0.25E0*(ZT+ALAMB)
-        AVE=0.2E0*(XT+YT+3.E0*ZT)
-        DELX=(AVE-XT)/AVE
-        DELY=(AVE-YT)/AVE
-        DELZ=(AVE-ZT)/AVE
-      IF(MAX(ABS(DELX),ABS(DELY),ABS(DELZ)).GT.ERRTOL)GOTO 1
+1 continue
+  sqrtx = sqrt(xt)
+  sqrty = sqrt(yt)
+  sqrtz = sqrt(zt)
+  alamb = sqrtx * (sqrty + sqrtz) + sqrty * sqrtz
+  sum = sum + fac/(sqrtz * (zt + alamb))
+  fac = 0.25e0 * fac
+  xt = 0.25e0 * (xt + alamb)
+  yt = 0.25e0 * (yt + alamb)
+  zt = 0.25e0 * (zt + alamb)
+  ave = 0.2e0 * (xt + yt + 3.e0 * zt)
+  delx = (ave - xt)/ave
+  dely = (ave - yt)/ave
+  delz = (ave - zt)/ave
+  if (max(abs(delx),abs(dely),abs(delz)) > errtol)goto 1
 
-      EA=DELX*DELY
-      EB=DELZ*DELZ
-      EC=EA-EB
-      ED=EA-6.E0*EB
-      EE=ED+EC+EC
-      RD3=3.E0*SUM+FAC*(1.E0+ED*(-C1+C5*ED-C6*DELZ*EE)
-     1                 +DELZ*(C2*EE+
-     2                  DELZ*(-C3*EC+DELZ*C4*EA)))
-     3                 /(AVE*SQRT(AVE))
+  ea = delx * dely
+  eb = delz * delz
+  ec = ea - eb
+  ed = ea - 6.e0 * eb
+  ee = ed + ec + ec
+  rd3 = 3.e0 * sum + fac * (1.e0 + ed * ( - c1 + c5 * ed - c6 * delz * ee) &
+            + delz * (c2 * ee + &
+            delz * ( - c3 * ec + delz * c4 * ea))) &
+            /(ave * sqrt(ave))
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

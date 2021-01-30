@@ -1,714 +1,764 @@
-      SUBROUTINE PAMD(TRAC,TA,RHA,PHA,SSLD,RESS,VESS,MDLD,REMD,VEMD, &
-                      BCLD,REBC,VEBC,OCLD,REOC,VEOC,AMLD,REAM,VEAM, &
-                      FR1,FR2,SO4LDI,RESO4I,VESO4I,FR1SO4I,FR2SO4I, &
-                      BCLDI,REBCI,VEBCI,FR1BCI,FR2BCI,OCLDI, &
-                      REOCI,VEOCI,FR1OCI,FR2OCI,PM2P5,PM10,PM2P5D,PM10D, &
-                      DPA,CLDA,RMUA,TNSS,TNMD,TNIA,TMSS,TMMD,TMOC, &
-                      TMBC,TMSP,SNSS,SNMD,SNIA,SMSS,SMMD,SMOC,SMBC, &
-                      SMSP,SIWH,SEWH,SDNU,SDMA,SDAC,SDCO,SSSN,SMDN, &
-                      SIAN,SSSM,SMDM,SEWM,SSUM,SOCM,SBCM,SIWM,SDVL, &
-                      LEVA,ILGA,IRFRC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     DIAGNOSTIC AEROSOL PARAMETERS FOR RADIATION AND OTHER MODEL
-!     COMPONENTS EXTERNAL TO PAM.
-!
-!     HISTORY:
-!     --------
-!     * MAR 5/2018  - K.VONSALZEN   ADD PM2.5 AND PM10
-!     * JUN 10/2014 - K.VONSALZEN   UPPER BOUND ON RELATIVE HUMIDITY,
-!     *                             ADDITION OF DIAGNOSTIC CODE FOR
-!     *                             SIZE DISTRIBUTIONS FROM PAM
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE SDPHYS
-      USE COMPAR
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-!     * PAM INPUT VARIABLES.
-!
-      REAL, INTENT(IN), DIMENSION(ILGA) :: CLDA,RMUA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: TA,RHA,DPA,PHA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,NTRACT) :: TRAC
-!
-!     * PAM OUTPUT VARIABLES.
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SSLD,RESS,VESS, &
-                                                 MDLD,REMD,VEMD,AMLD, &
-                                                 REAM,VEAM,FR1,FR2, &
-                                                 BCLD,REBC,VEBC,OCLD, &
-                                                 REOC,VEOC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: SO4LDI,RESO4I, &
-                                                 VESO4I,FR1SO4I,FR2SO4I, &
-                                                 BCLDI,REBCI, &
-                                                 VEBCI,FR1BCI,FR2BCI, &
-                                                 OCLDI,REOCI, &
-                                                 VEOCI,FR1OCI,FR2OCI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: PM2P5,PM10,PM2P5D,PM10D
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISDNUM) :: &
-                                                   SDNU,SDMA,SDAC,SDCO, &
-                                                   SSSN,SMDN,SIAN,SSSM, &
-                                                   SMDM,SEWM,SSUM,SOCM, &
-                                                   SBCM,SIWM
-      REAL, INTENT(OUT), DIMENSION(ILGA)        :: TNSS,TNMD,TNIA,TMSS, &
-                                                   TMMD,TMOC,TMBC,TMSP
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDNUM) :: SNSS,SNMD,SNIA,SMSS, &
-                                                   SMMD,SMOC,SMBC,SMSP, &
-                                                   SIWH,SEWH
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: SDVL
-!
-!     * WORK ARRAYS.
-!
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEDPHI0,PEPHIS0,PEDDN, &
-                                             PEWETRC, &
-                                             PIDPHI0,PIPHIS0,PIDDN, &
-                                             PIWETRC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PEN0,PEPHI0,PEPSI,PENUM, &
-                                             PEMAS, &
-                                             PIN0,PIPHI0,PIPSI,PINUM, &
-                                             PIMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PIDM,PIDN,TIDDN,TIN0, &
-                                             TIPHI0,TIPSI,TIWETRC, &
-                                             TINUM,TIMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: PIFRC,PIDF,TIFRC
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: PERE,PEVE,PELOAD
-      REAL, ALLOCATABLE, DIMENSION(:,:)   :: PIRE,PIVE,PILOAD
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: VITRM,DIRSMN,DIRSN, &
-                                           DIRSMS
-      REAL, ALLOCATABLE, DIMENSION(:,:)     :: RHOA
-      REAL, ALLOCATABLE, DIMENSION(:,:)     :: VVOL
-      REAL, ALLOCATABLE, DIMENSION(:,:,:,:) :: FNUMO,FMASO
-      REAL, ALLOCATABLE, DIMENSION(:,:,:)   :: FMASS,FMASSD
-      REAL, ALLOCATABLE, DIMENSION(:)   :: RADC
-      CHARACTER(LEN=70) :: CNAME
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY FOR PLA SECTION SIZE PARAMETER ARRAYS.
-!
-      ALLOCATE(VITRM(ILGA,LEVA))
-      ALLOCATE(DIRSMN(ILGA,LEVA))
-      ALLOCATE(DIRSN(ILGA,LEVA))
-      ALLOCATE(DIRSMS(ILGA,LEVA))
-      ALLOCATE(RHOA(ILGA,LEVA))
-      IF ( ISAEXT > 0 ) THEN
-        ALLOCATE(PEPHIS0(ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEDPHI0(ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEDDN  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEN0   (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEPHI0 (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEPSI  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEWETRC(ILGA,LEVA,ISAEXT))
-        ALLOCATE(PENUM  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PEMAS  (ILGA,LEVA,ISAEXT))
-        ALLOCATE(PERE   (ILGA,LEVA,KEXT))
-        ALLOCATE(PEVE   (ILGA,LEVA,KEXT))
-        ALLOCATE(PELOAD (ILGA,LEVA,KEXT))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE(PIPHIS0(ILGA,LEVA,ISAINT))
-        ALLOCATE(PIDPHI0(ILGA,LEVA,ISAINT))
-        ALLOCATE(PIDDN  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIN0   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIPHI0 (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIPSI  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIWETRC(ILGA,LEVA,ISAINT))
-        ALLOCATE(PINUM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIFRC  (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(PIRE   (ILGA,LEVA))
-        ALLOCATE(PIVE   (ILGA,LEVA))
-        ALLOCATE(PILOAD (ILGA,LEVA))
-        ALLOCATE(PIDM   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIDN   (ILGA,LEVA,ISAINT))
-        ALLOCATE(PIDF   (ILGA,LEVA,ISAINT,KINT))
-        ALLOCATE(TIDDN  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIN0   (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIPHI0 (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIPSI  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIWETRC(ILGA,LEVA,ISAINT))
-        ALLOCATE(TINUM  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIMAS  (ILGA,LEVA,ISAINT))
-        ALLOCATE(TIFRC  (ILGA,LEVA,ISAINT,KINT))
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL SIZE INFORMATION.
-!
-      DO IS=1,ISAEXT
-        PEDPHI0(:,:,IS)=PEDPHIS(IS)
-        PEPHIS0(:,:,IS)=PEPHISS(IS)
-      ENDDO
-      DO IS=1,ISAINT
-        PIDPHI0(:,:,IS)=PIDPHIS(IS)
-        PIPHIS0(:,:,IS)=PIPHISS(IS)
-      ENDDO
-!
-!     * DRY PARTICLE DENSITIES FOR EXTERNALLY MIXED AEROSOL TYPES.
-!
-      DO IS=1,ISAEXT
-        KX=SEXTF%ISAER(IS)%ITYP
-        PEDDN  (:,:,IS)=AEXTF%TP(KX)%DENS
-      ENDDO
-!
-!     * INITIALIZE DRY PARTICLE DENSITIES FOR INTERNALLY MIXED
-!     * AEROSOL TYPES. THE DENSITIES ARE LATER CALCULATED AS A
-!     * FUNCTION OF AEROSOL MASS.
-!
-      DO IS=1,ISAINT
-        PIDDN  (:,:,IS)=YNA
-      ENDDO
-!
-!     * EXTRACT PLA AEROSOL NUMBER AND MASS CONCENTRATIONS FROM BASIC
-!     * TRACER ARRAYS IN THE GCM.
-!
-      IF ( ISAEXT > 0 ) THEN
-        PENUM=TRAC(:,:,INSEX:INFEX)
-        PEMAS=TRAC(:,:,IMSEX:IMFEX)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        PINUM=TRAC(:,:,INSIN:INFIN)
-      ENDIF
-!
-!     * TOTAL MASS AND MASS FRACTIONS FOR INTERNALLY MIXED TYPES
-!     * OF AEROSOL.
-!
-      IF ( ISAINT > 0 ) PIMAS=0.
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        PIMAS(:,:,IS)=PIMAS(:,:,IS)+TRAC(:,:,IMLIN)
-      ENDDO
-      ENDDO
-      DO IS=1,ISAINT
-      DO IST=1,SINTF%ISAER(IS)%ITYPT
-        KX=SINTF%ISAER(IS)%ITYP(IST)
-        IMLIN=SINTF%ISAER(IS)%ISM(IST)
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          XRTMP=TRAC(IL,L,IMLIN)
-          IF ( PIMAS(IL,L,IS) > MAX(XRTMP/YLARGE,YTINY) ) THEN
-            IF ( XRTMP > YTINY ) THEN
-              PIFRC(IL,L,IS,KX)=MIN(MAX(XRTMP/PIMAS(IL,L,IS),0.),1.)
-            ELSE
-              PIFRC(IL,L,IS,KX)=0.
-            ENDIF
-          ELSE
-            PIFRC(IL,L,IS,KX)=1./REAL(SINTF%ISAER(IS)%ITYPT)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDDO
-      ENDDO
-      RHOA=PHA/(RGAS*TA)
-!
-!-----------------------------------------------------------------------
-!     * DENSITY (INTERNAL MIXTURE) AND PLA PARAMETERS.
-!
-      CALL NM2PAR (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                   PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
-                   PINUM,PIMAS,PIFRC,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL RADIATIVE PROPERTIES FOR EXTERNALLY MIXED AEROSOL SPECIES.
-!
-      IF ( KEXT > 0 ) THEN
-        DO IS=1,ISAEXT
-          PEWETRC(:,:,IS)=PEDRYRC(IS)
-        ENDDO
-        CALL RADPARE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                     PEWETRC,PEDDN,PERE,PEVE,PELOAD, &
-                     ILGA,LEVA)
-      ENDIF
-      SSLD=0.
-      RESS=0.
-      VESS=0.
-      IF ( KEXTSS > 0 ) THEN
-        SSLD=PELOAD(:,:,KEXTSS)
-!!!!
-! id  oaerrad
-!        SSLD=0.
-        RESS=PERE(:,:,KEXTSS)
-        VESS=PEVE(:,:,KEXTSS)
-      ENDIF
-      MDLD=0.
-      REMD=0.
-      VEMD=0.
-      IF ( KEXTMD > 0 ) THEN
-        MDLD=PELOAD(:,:,KEXTMD)
-!!!!
-! id  oaerrad
-!        MDLD=0.
-        REMD=PERE(:,:,KEXTMD)
-        VEMD=PEVE(:,:,KEXTMD)
-      ENDIF
-      BCLD=0.
-      REBC=0.
-      VEBC=0.
-      IF ( KEXTBC > 0 ) THEN
-        BCLD=PELOAD(:,:,KEXTBC)
-!!!!
-! id  oaerrad
-!        BCLD=0.
-        REBC=PERE(:,:,KEXTBC)
-        VEBC=PEVE(:,:,KEXTBC)
-      ENDIF
-      OCLD=0.
-      REOC=0.
-      VEOC=0.
-      IF ( KEXTOC > 0 ) THEN
-        OCLD=PELOAD(:,:,KEXTOC)
-!!!!
-! id  oaerrad
-!        OCLD=0.
-        REOC=PERE(:,:,KEXTOC)
-        VEOC=PEVE(:,:,KEXTOC)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL RADIATIVE PROPERTIES FOR INTERNALLY MIXED AEROSOL SPECIES.
-!
-      FR1=1.
-      FR2=0.
-      IF ( KINT > 0 ) THEN
-        DO IS=1,ISAINT
-          PIWETRC(:,:,IS)=PIDRYRC(IS)
-        ENDDO
-        CALL RADPARI(PINUM,PIMAS,PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0, &
-                     PIWETRC,PIDDN,PIRE,PIVE,PILOAD, &
-                     PIFRC,FR1,FR2,ILGA,LEVA)
-      ENDIF
-      AMLD=0.
-      REAM=0.
-      VEAM=0.
-      IF ( KINT > 0 ) THEN
-        AMLD=PILOAD
-!!!!
-! id  oaerrad
-!        AMLD=0.
-        REAM=PIRE
-        VEAM=PIVE
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * SIZE DISTRIBUTIONS FOR INTERNALLY MIXED AEROSOL WITH
-!     * COMPONENTS REMOVED (FOR CALCULATION OF RADIATIVE FORCINGS).
-!
-      SO4LDI=0.
-      RESO4I=0.
-      VESO4I=0.
-      FR1SO4I=0.
-      FR2SO4I=0.
-      OCLDI=0.
-      REOCI=0.
-      VEOCI=0.
-      FR1OCI=0.
-      FR2OCI=0.
-      BCLDI=0.
-      REBCI=0.
-      VEBCI=0.
-      FR1BCI=0.
-      FR2BCI=0.
-      IF ( IRFRC == 1 ) THEN
-        IF ( KINTSO4 > 0 ) THEN
-          CALL EXTAC (PIDN,PIDM,PIDF,DIRSMN,DIRSN,DIRSMS, &
-                      PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
-                      IINSO4,ITSO4,KINTSO4,ISINTSO4,ISO4S,ILGA,LEVA, &
-                      IERR)
-          TINUM=MAX(PINUM+PIDN,0.)
-          TIMAS=MAX(PIMAS+PIDM,0.)
-          TIFRC=MAX(PIFRC+PIDF,0.)
-          CALL NM2PARI(TIN0,TIPHI0,TIPSI,PIPHIS0,PIDPHI0,TIDDN, &
-                       TINUM,TIMAS,TIFRC,ILGA,LEVA)
-          DO IS=1,ISAINT
-            TIWETRC(:,:,IS)=PIDRYRC(IS)
-          ENDDO
-          CALL RADPARI(TINUM,TIMAS,TIN0,TIPHI0,TIPSI,PIPHIS0,PIDPHI0, &
-                       TIWETRC,TIDDN,RESO4I,VESO4I,SO4LDI, &
-                       TIFRC,FR1SO4I,FR2SO4I,ILGA,LEVA)
-        ENDIF
-        IF ( KINTOC > 0 ) THEN
-          CALL EXTAC (PIDN,PIDM,PIDF,DIRSMN,DIRSN,DIRSMS, &
-                      PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
-                      IINOC,ITOC,KINTOC,ISINTOC,IOCS,ILGA,LEVA, &
-                      IERR)
-          TINUM=MAX(PINUM+PIDN,0.)
-          TIMAS=MAX(PIMAS+PIDM,0.)
-          TIFRC=MAX(PIFRC+PIDF,0.)
-          CALL NM2PARI(TIN0,TIPHI0,TIPSI,PIPHIS0,PIDPHI0,TIDDN, &
-                       TINUM,TIMAS,TIFRC,ILGA,LEVA)
-          DO IS=1,ISAINT
-            TIWETRC(:,:,IS)=PIDRYRC(IS)
-          ENDDO
-          CALL RADPARI(TINUM,TIMAS,TIN0,TIPHI0,TIPSI,PIPHIS0,PIDPHI0, &
-                       TIWETRC,TIDDN,REOCI,VEOCI,OCLDI, &
-                       TIFRC,FR1OCI,FR2OCI,ILGA,LEVA)
-        ENDIF
-        IF ( KINTBC > 0 ) THEN
-          CALL EXTAC (PIDN,PIDM,PIDF,DIRSMN,DIRSN,DIRSMS, &
-                      PIMAS,PINUM,PIN0,PIPHI0,PIPSI,PIDDN,PIFRC, &
-                      IINBC,ITBC,KINTBC,ISINTBC,IBCS,ILGA,LEVA, &
-                      IERR)
-          TINUM=MAX(PINUM+PIDN,0.)
-          TIMAS=MAX(PIMAS+PIDM,0.)
-          TIFRC=MAX(PIFRC+PIDF,0.)
-          CALL NM2PARI(TIN0,TIPHI0,TIPSI,PIPHIS0,PIDPHI0,TIDDN, &
-                       TINUM,TIMAS,TIFRC,ILGA,LEVA)
-          DO IS=1,ISAINT
-            TIWETRC(:,:,IS)=PIDRYRC(IS)
-          ENDDO
-          CALL RADPARI(TINUM,TIMAS,TIN0,TIPHI0,TIPSI,PIPHIS0,PIDPHI0, &
-                       TIWETRC,TIDDN,REBCI,VEBCI,BCLDI, &
-                       TIFRC,FR1BCI,FR2BCI,ILGA,LEVA)
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!       * PM2.5 AND PM10
-!
-      IF ( KXTRA1 ) THEN
-        IF ( ISAINT > 0 .OR. ISAEXT > 0 ) THEN
-          CALL SDAPROP (PEWETRC,PIWETRC,PEN0,PEPHI0,PEPSI,PEDDN, &
-                        PIN0,PIPHI0,PIPSI,PIFRC,PIDDN,TA,RHA, &
-                        ILGA,LEVA)
-        ENDIF
-        ISPM=2
-        ALLOCATE(RADC(ISPM))
-        ALLOCATE(FMASS(ILGA,LEVA,ISPM))
-        ALLOCATE(FMASSD(ILGA,LEVA,ISPM))
-        RADC(1)=0.5*2.5E-06
-        RADC(2)=0.5*10.E-06
-        PM2P5=0.
-        PM10=0.
-        PM2P5D=0.
-        PM10D=0.
-        IF ( ISAINT > 0 ) THEN
-          CALL INTSDPM(FMASS,FMASSD,PINUM,PIMAS,PIN0,PIPHI0,PIPSI, &
-                       PIPHIS0,PIDPHI0,PIDDN,PIWETRC,PIDRYRC,RADC, &
-                       RHOA,ISPM,ILGA,LEVA,ISAINT)
-          PM2P5=PM2P5+FMASS(:,:,1)
-          PM10=PM10+FMASS(:,:,2)
-          PM2P5D=PM2P5D+FMASSD(:,:,1)
-          PM10D=PM10D+FMASSD(:,:,2)
-        ENDIF
-        IF ( ISAEXT > 0 ) THEN
-          CALL INTSDPM(FMASS,FMASSD,PENUM,PEMAS,PEN0,PEPHI0,PEPSI, &
-                       PEPHIS0,PEDPHI0,PEDDN,PEWETRC,PEDRYRC,RADC, &
-                       RHOA,ISPM,ILGA,LEVA,ISAEXT)
-          PM2P5=PM2P5+FMASS(:,:,1)
-          PM10=PM10+FMASS(:,:,2)
-          PM2P5D=PM2P5D+FMASSD(:,:,1)
-          PM10D=PM10D+FMASSD(:,:,2)
-        ENDIF
-        DEALLOCATE(RADC)
-        DEALLOCATE(FMASS)
-        DEALLOCATE(FMASSD)
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!       * DIAGNOSE AND FILTER SIZE DISTRIBUTION.
-!
-      VITRM=DPA/GRAV
-      IF ( KXTRA2 ) THEN
-        IF ( ISAINT > 0 .OR. ISAEXT > 0 .AND. ISDNUM > 1 ) THEN
-!
-!         * ARRAYS FOR TOTAL AEROSOL NUMBER SIZE DISTRIBUTION AND
-!         * AEROSOL MASS FOR EACH SEPARATE AEROSOL SPECIES. AEROSOL
-!         * WATER IS ALSO PROVIDED. THE FOLLOWING INDICES ARE USED
-!         * FOR AEROSOL MASS:
-!         * 1 - 1ST EXTERNALLY MIXED SPECIES
-!         * 2 - 2ND EXTERNALLY MIXED SPECIES
-!         * ...
-!         * KEXT - LAST EXTERNALLY MIXED SPECIES
-!         * KEXT+1 - AEROSOL WATER FOR EXTERNALLY MIXED AEROSOL
-!         * KEXT+2 - 1ST INTERNALLY MIXED SPECIES
-!         * ...
-!         * KEXT+KINT+1 - LAST INTERNALLY MIXED SPECIES
-!         * KEXT+KINT+2 - AEROSOL WATER FOR INTERNALLY MIXED AEROSOL
-!
-          ALLOCATE (FNUMO(ILGA,LEVA,ISDNUM,KEXT+1))
-          ALLOCATE (FMASO(ILGA,LEVA,ISDNUM,KEXT+KINT+2))
-!
-          CALL SDFILT(FNUMO,FMASO,PEN0,PEPHI0,PEPSI,PEDDN,PEDPHI0, &
-                      PEPHIS0,PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
-                      PIDDN,PIDPHI0,PIPHIS0,PIFRC,PIWETRC,PINUM, &
-                      PIMAS,ILGA,LEVA)
-!
-!         * CONVERT UNITS SO THAT CONCENTRATIONS WILL BE PROVIDED
-!         * INSTEAD OF MASS MIXING RATIOS.
-!
-          DO KX=1,KEXT+1
-          DO IS=1,ISDNUM
-            FNUMO(:,:,IS,KX)=FNUMO(:,:,IS,KX)*RHOA(:,:)
-          ENDDO
-          ENDDO
-          DO KX=1,KEXT+KINT+2
-          DO IS=1,ISDNUM
-            FMASO(:,:,IS,KX)=FMASO(:,:,IS,KX)*RHOA(:,:)
-          ENDDO
-          ENDDO
-!
-!         * AEROSOL NUMBER FOR EXTERNALLY MIXED TYPES OF AEROSOL.
-!
-          IF ( KEXT > 0 ) THEN
-            TNSS=0.
-            TNMD=0.
-            DO KX=1,KEXT
-              CNAME=AEXTF%TP(KX)%NAME
-              IF ( CNAME(1:7) == 'SEASALT'   ) THEN
-                DO ISD=1,ISDNUM
-                  SSSN(:,:,ISD)=FNUMO(:,:,ISD,KX)
-                  SNSS(:,ISD)=FNUMO(:,LEVA,ISD,KX)
-                  TNSS(:)=TNSS(:)+FNUMO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == 'MINDUST'   ) THEN
-                DO ISD=1,ISDNUM
-                  SMDN(:,:,ISD)=FNUMO(:,:,ISD,KX)
-                  SNMD(:,ISD)=FNUMO(:,LEVA,ISD,KX)
-                  TNMD(:)=TNMD(:)+FNUMO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-            ENDDO
-          ENDIF
-!
-!         * AEROSOL NUMBER FOR INTERNALLY MIXED TYPES OF AEROSOL.
-!
-          IF ( KINT > 0 ) THEN
-            TNIA=0.
-            DO ISD=1,ISDNUM
-              SIAN(:,:,ISD)=FNUMO(:,:,ISD,KEXT+1)
-              SNIA(:,ISD)=FNUMO(:,LEVA,ISD,KEXT+1)
-              TNIA(:)=TNIA(:)+FNUMO(:,LEVA,ISD,KEXT+1)
-            ENDDO
-          ENDIF
-!
-!         * AEROSOL MASS FOR EXTERNALLY MIXED TYPES OF AEROSOL.
-!
-          SSSM=0.
-          SMSS=0.
-          TMSS=0.
-          SMDM=0.
-          SMMD=0.
-          TMMD=0.
-          SSUM=0.
-          SMSP=0.
-          TMSP=0.
-          SOCM=0.
-          SMOC=0.
-          TMOC=0.
-          SBCM=0.
-          SMBC=0.
-          TMBC=0.
-          IF ( KEXT > 0 ) THEN
-            DO KX=1,KEXT
-              CNAME=AEXTF%TP(KX)%NAME
-              IF ( CNAME(1:7) == 'SEASALT'   ) THEN
-                DO ISD=1,ISDNUM
-                  SSSM(:,:,ISD)=FMASO(:,:,ISD,KX)
-                  SMSS(:,ISD)=FMASO(:,LEVA,ISD,KX)
-                  TMSS(:)=TMSS(:)+FMASO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == 'MINDUST'   ) THEN
-                DO ISD=1,ISDNUM
-                  SMDM(:,:,ISD)=FMASO(:,:,ISD,KX)
-                  SMMD(:,ISD)=FMASO(:,LEVA,ISD,KX)
-                  TMMD(:)=TMMD(:)+FMASO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == '(NH4)2SO4' ) THEN
-                DO ISD=1,ISDNUM
-                  SSUM(:,:,ISD)=FMASO(:,:,ISD,KX)
-                  SMSP(:,ISD)=FMASO(:,LEVA,ISD,KX)
-                  TMSP(:)=TMSP(:)+FMASO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == 'ORGCARB'   ) THEN
-                DO ISD=1,ISDNUM
-                  SOCM(:,:,ISD)=FMASO(:,:,ISD,KX)
-                  SMOC(:,ISD)=FMASO(:,LEVA,ISD,KX)
-                  TMOC(:)=TMOC(:)+FMASO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == 'BLCCARB'   ) THEN
-                DO ISD=1,ISDNUM
-                  SBCM(:,:,ISD)=FMASO(:,:,ISD,KX)
-                  SMBC(:,ISD)=FMASO(:,LEVA,ISD,KX)
-                  TMBC(:)=TMBC(:)+FMASO(:,LEVA,ISD,KX)
-                ENDDO
-              ENDIF
-            ENDDO
-          ENDIF
-!
-!         * AEROSOL MASS FOR INTERNALLY MIXED TYPES OF AEROSOL.
-!
-          IF ( KINT > 0 ) THEN
-            DO KX=1,KINT
-              IKF=KEXT+KX+1
-              CNAME=AINTF%TP(KX)%NAME
-              IF ( CNAME(1:9) == 'SEASALT'   ) THEN
-                DO ISD=1,ISDNUM
-                  SSSM(:,:,ISD)=SSSM(:,:,ISD)+FMASO(:,:,ISD,IKF)
-                  SMSS(:,ISD)=SMSS(:,ISD)+FMASO(:,LEVA,ISD,IKF)
-                  TMSS(:)=TMSS(:)+FMASO(:,LEVA,ISD,IKF)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:9) == 'MINDUST'   ) THEN
-                DO ISD=1,ISDNUM
-                  SMDM(:,:,ISD)=SMDM(:,:,ISD)+FMASO(:,:,ISD,IKF)
-                  SMMD(:,ISD)=SMMD(:,ISD)+FMASO(:,LEVA,ISD,IKF)
-                  TMMD(:)=TMMD(:)+FMASO(:,LEVA,ISD,IKF)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:9) == '(NH4)2SO4'   ) THEN
-                DO ISD=1,ISDNUM
-                  SSUM(:,:,ISD)=SSUM(:,:,ISD)+FMASO(:,:,ISD,IKF)
-                  SMSP(:,ISD)=SMSP(:,ISD)+FMASO(:,LEVA,ISD,IKF)
-                  TMSP(:)=TMSP(:)+FMASO(:,LEVA,ISD,IKF)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == 'ORGCARB'   ) THEN
-                DO ISD=1,ISDNUM
-                  SOCM(:,:,ISD)=SOCM(:,:,ISD)+FMASO(:,:,ISD,IKF)
-                  SMOC(:,ISD)=SMOC(:,ISD)+FMASO(:,LEVA,ISD,IKF)
-                  TMOC(:)=TMOC(:)+FMASO(:,LEVA,ISD,IKF)
-                ENDDO
-              ENDIF
-              IF ( CNAME(1:7) == 'BLCCARB'   ) THEN
-                DO ISD=1,ISDNUM
-                  SBCM(:,:,ISD)=SBCM(:,:,ISD)+FMASO(:,:,ISD,IKF)
-                  SMBC(:,ISD)=SMBC(:,ISD)+FMASO(:,LEVA,ISD,IKF)
-                  TMBC(:)=TMBC(:)+FMASO(:,LEVA,ISD,IKF)
-                ENDDO
-              ENDIF
-            ENDDO
-          ENDIF
-!
-!         * AEROSOL WATER CONTENT.
-!
-          IF ( KEXT > 0 ) THEN
-            DO ISD=1,ISDNUM
-              SEWM(:,:,ISD)=FMASO(:,:,ISD,KEXT+1)
-              SEWH(:,ISD)=FMASO(:,LEVA,ISD,KEXT+1)
-            ENDDO
-          ENDIF
-          IF ( KINT > 0 ) THEN
-            IKF=KEXT+KINT+2
-            DO ISD=1,ISDNUM
-              SIWM(:,:,ISD)=FMASO(:,:,ISD,IKF)
-              SIWH(:,ISD)=FMASO(:,LEVA,ISD,IKF)
-            ENDDO
-          ENDIF
-!
-          DO ISD=1,ISDNUM
-!
-!           * AEROSOL NUMBER AND DRY MASS FOR ALL TYPES OF AEROSOL.
-!
-            SDNU(:,:,ISD)=SUM(FNUMO(:,:,ISD,1:KEXT),DIM=3) &
-                         +FNUMO(:,:,ISD,KEXT+1)
-            SDMA(:,:,ISD)=SUM(FMASO(:,:,ISD,1:KEXT),DIM=3) &
-                         +SUM(FMASO(:,:,ISD,KEXT+2:KEXT+KINT+1),DIM=3)
-!
-!           * TOTAL DRY AEROSOL MASS FOR EXTERNALLY MIXED TYPES.
-!
-            DO KX=1,KEXT
-              SDCO(:,:,ISD)=FMASO(:,:,ISD,KX)
-            ENDDO
-!
-!           * TOTAL DRY AEROSOL MASS FOR INTERNALLY MIXED TYPES.
-!
-            DO KXX=1,KINT
-              KX=KXX+KEXT+1
-              SDAC(:,:,ISD)=FMASO(:,:,ISD,KX)
-            ENDDO
-          ENDDO
-!
-          DEALLOCATE (FNUMO)
-          DEALLOCATE (FMASO)
-!
-!         * VERTICALLY INTEGRATED VOLUME SIZE DISTRIBUTION. 
-!         * AERONET SIZE BINS ARE USED.
-!
-          RADS=0.05E-06
-          RADE=15.E-06
-          DRX=0.5*(LOG10(RADE)-LOG(RADS))/(REAL(ISDIAG)-1.)
-          RADS=10.**(LOG10(RADS)-DRX)
-          RADE=10.**(LOG10(RADE)+DRX)
-!
-          ALLOCATE (VVOL(ILGA,ISDIAG))
-!
-          CALL VINTSD (VVOL,PEN0,PEPHI0,PEPSI,PEDPHI0,PEPHIS0, &
-                       PEWETRC,PENUM,PEMAS,PIN0,PIPHI0,PIPSI, &
-                       PIDPHI0,PIPHIS0,PIWETRC,PINUM,PIMAS,VITRM, &
-                       RADS,RADE,ISDIAG,ILGA,LEVA)
-!
-!         * SAVE VOLUME SIZE DISTRIBUTION FOR DAYTIME, 
-!         * CLEAR CONDITIONS.
-!
-          SDVL=0.
-          DO IL=1,ILGA
-            IF ( RMUA(IL) > 0.001 .AND. CLDA(IL) < 0.5 ) THEN
-              SDVL(IL,:)=VVOL(IL,:)
-            ENDIF
-          ENDDO
-!
-          DEALLOCATE (VVOL)
-!
-        ENDIF
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATION OF PLA ARRAYS.
-!
-      DEALLOCATE(VITRM)
-      DEALLOCATE(DIRSMN)
-      DEALLOCATE(DIRSN)
-      DEALLOCATE(DIRSMS)
-      DEALLOCATE(RHOA)
-      IF ( ISAEXT > 0 ) THEN
-        DEALLOCATE(PEPHIS0)
-        DEALLOCATE(PEDPHI0)
-        DEALLOCATE(PEDDN  )
-        DEALLOCATE(PEN0   )
-        DEALLOCATE(PEPHI0 )
-        DEALLOCATE(PEPSI  )
-        DEALLOCATE(PEWETRC)
-        DEALLOCATE(PENUM  )
-        DEALLOCATE(PEMAS  )
-        DEALLOCATE(PERE   )
-        DEALLOCATE(PEVE   )
-        DEALLOCATE(PELOAD )
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE(PIPHIS0)
-        DEALLOCATE(PIDPHI0)
-        DEALLOCATE(PIDDN  )
-        DEALLOCATE(PIN0   )
-        DEALLOCATE(PIPHI0 )
-        DEALLOCATE(PIPSI  )
-        DEALLOCATE(PIWETRC)
-        DEALLOCATE(PINUM  )
-        DEALLOCATE(PIMAS  )
-        DEALLOCATE(PIFRC  )
-        DEALLOCATE(PIRE   )
-        DEALLOCATE(PIVE   )
-        DEALLOCATE(PILOAD )
-        DEALLOCATE(PIDM   )
-        DEALLOCATE(PIDN   )
-        DEALLOCATE(PIDF   )
-        DEALLOCATE(TIDDN  )
-        DEALLOCATE(TIN0   )
-        DEALLOCATE(TIPHI0 )
-        DEALLOCATE(TIPSI  )
-        DEALLOCATE(TIWETRC)
-        DEALLOCATE(TINUM  )
-        DEALLOCATE(TIMAS  )
-        DEALLOCATE(TIFRC  )
-      ENDIF
-!
-      END SUBROUTINE PAMD
+subroutine pamd(trac,ta,rha,pha,ssld,ress,vess,mdld,remd,vemd, &
+                bcld,rebc,vebc,ocld,reoc,veoc,amld,ream,veam, &
+                fr1,fr2,so4ldi,reso4i,veso4i,fr1so4i,fr2so4i, &
+                bcldi,rebci,vebci,fr1bci,fr2bci,ocldi, &
+                reoci,veoci,fr1oci,fr2oci,pm2p5,pm10,pm2p5d,pm10d, &
+                dpa,clda,rmua,tnss,tnmd,tnia,tmss,tmmd,tmoc, &
+                tmbc,tmsp,snss,snmd,snia,smss,smmd,smoc,smbc, &
+                smsp,siwh,sewh,sdnu,sdma,sdac,sdco,sssn,smdn, &
+                sian,sssm,smdm,sewm,ssum,socm,sbcm,siwm,sdvl, &
+                leva,ilga,irfrc)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     diagnostic aerosol parameters for radiation and other model
+  !     components external to pam.
+  !
+  !     history:
+  !     --------
+  !     * mar 5/2018  - k.vonsalzen   add pm2.5 and pm10
+  !     * jun 10/2014 - k.vonsalzen   upper bound on relative humidity,
+  !     *                             addition of diagnostic code for
+  !     *                             size distributions from pam
+  !     * feb 10/2010 - k.vonsalzen   newly installed
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use sdphys
+  use compar
+  !
+  implicit real (a - h,o - z),integer (i - n)
+  !
+  !     * pam input variables.
+  !
+  real, intent(in), dimension(ilga) :: clda
+  real, intent(in), dimension(ilga) :: rmua
+  real, intent(in), dimension(ilga,leva) :: ta
+  real, intent(in), dimension(ilga,leva) :: rha
+  real, intent(in), dimension(ilga,leva) :: dpa
+  real, intent(in), dimension(ilga,leva) :: pha
+  real, intent(in), dimension(ilga,leva,ntract) :: trac
+  !
+  !     * pam output variables.
+  !
+  real, intent(out), dimension(ilga,leva) :: ssld
+  real, intent(out), dimension(ilga,leva) :: ress
+  real, intent(out), dimension(ilga,leva) :: vess
+  real, intent(out), dimension(ilga,leva) :: mdld
+  real, intent(out), dimension(ilga,leva) :: remd
+  real, intent(out), dimension(ilga,leva) :: vemd
+  real, intent(out), dimension(ilga,leva) :: amld
+  real, intent(out), dimension(ilga,leva) :: ream
+  real, intent(out), dimension(ilga,leva) :: veam
+  real, intent(out), dimension(ilga,leva) :: fr1
+  real, intent(out), dimension(ilga,leva) :: fr2
+  real, intent(out), dimension(ilga,leva) :: bcld
+  real, intent(out), dimension(ilga,leva) :: rebc
+  real, intent(out), dimension(ilga,leva) :: vebc
+  real, intent(out), dimension(ilga,leva) :: ocld
+  real, intent(out), dimension(ilga,leva) :: reoc
+  real, intent(out), dimension(ilga,leva) :: veoc
+  real, intent(out), dimension(ilga,leva) :: so4ldi
+  real, intent(out), dimension(ilga,leva) :: reso4i
+  real, intent(out), dimension(ilga,leva) :: veso4i
+  real, intent(out), dimension(ilga,leva) :: fr1so4i
+  real, intent(out), dimension(ilga,leva) :: fr2so4i
+  real, intent(out), dimension(ilga,leva) :: bcldi
+  real, intent(out), dimension(ilga,leva) :: rebci
+  real, intent(out), dimension(ilga,leva) :: vebci
+  real, intent(out), dimension(ilga,leva) :: fr1bci
+  real, intent(out), dimension(ilga,leva) :: fr2bci
+  real, intent(out), dimension(ilga,leva) :: ocldi
+  real, intent(out), dimension(ilga,leva) :: reoci
+  real, intent(out), dimension(ilga,leva) :: veoci
+  real, intent(out), dimension(ilga,leva) :: fr1oci
+  real, intent(out), dimension(ilga,leva) :: fr2oci
+  real, intent(out), dimension(ilga,leva) :: pm2p5
+  real, intent(out), dimension(ilga,leva) :: pm10
+  real, intent(out), dimension(ilga,leva) :: pm2p5d
+  real, intent(out), dimension(ilga,leva) :: pm10d
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdnu
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdma
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdac
+  real, intent(out), dimension(ilga,leva,isdnum) :: sdco
+  real, intent(out), dimension(ilga,leva,isdnum) :: sssn
+  real, intent(out), dimension(ilga,leva,isdnum) :: smdn
+  real, intent(out), dimension(ilga,leva,isdnum) :: sian
+  real, intent(out), dimension(ilga,leva,isdnum) :: sssm
+  real, intent(out), dimension(ilga,leva,isdnum) :: smdm
+  real, intent(out), dimension(ilga,leva,isdnum) :: sewm
+  real, intent(out), dimension(ilga,leva,isdnum) :: ssum
+  real, intent(out), dimension(ilga,leva,isdnum) :: socm
+  real, intent(out), dimension(ilga,leva,isdnum) :: sbcm
+  real, intent(out), dimension(ilga,leva,isdnum) :: siwm
+  real, intent(out), dimension(ilga)        :: tnss
+  real, intent(out), dimension(ilga)        :: tnmd
+  real, intent(out), dimension(ilga)        :: tnia
+  real, intent(out), dimension(ilga)        :: tmss
+  real, intent(out), dimension(ilga)        :: tmmd
+  real, intent(out), dimension(ilga)        :: tmoc
+  real, intent(out), dimension(ilga)        :: tmbc
+  real, intent(out), dimension(ilga)        :: tmsp
+  real, intent(out), dimension(ilga,isdnum) :: snss
+  real, intent(out), dimension(ilga,isdnum) :: snmd
+  real, intent(out), dimension(ilga,isdnum) :: snia
+  real, intent(out), dimension(ilga,isdnum) :: smss
+  real, intent(out), dimension(ilga,isdnum) :: smmd
+  real, intent(out), dimension(ilga,isdnum) :: smoc
+  real, intent(out), dimension(ilga,isdnum) :: smbc
+  real, intent(out), dimension(ilga,isdnum) :: smsp
+  real, intent(out), dimension(ilga,isdnum) :: siwh
+  real, intent(out), dimension(ilga,isdnum) :: sewh
+  real, intent(out), dimension(ilga,isdiag) :: sdvl
+  !
+  !     * work arrays.
+  !
+  real, allocatable, dimension(:,:,:) :: pedphi0,pephis0,peddn, &
+                                             pewetrc, &
+                                             pidphi0,piphis0,piddn, &
+                                             piwetrc
+  real, allocatable, dimension(:,:,:) :: pen0,pephi0,pepsi,penum, &
+                                             pemas, &
+                                             pin0,piphi0,pipsi,pinum, &
+                                             pimas
+  real, allocatable, dimension(:,:,:) :: pidm,pidn,tiddn,tin0, &
+                                             tiphi0,tipsi,tiwetrc, &
+                                             tinum,timas
+  real, allocatable, dimension(:,:,:,:) :: pifrc,pidf,tifrc
+  real, allocatable, dimension(:,:,:) :: pere,peve,peload
+  real, allocatable, dimension(:,:)   :: pire,pive,piload
+  real, allocatable, dimension(:,:) :: vitrm,dirsmn,dirsn, &
+                                           dirsms
+  real, allocatable, dimension(:,:)     :: rhoa
+  real, allocatable, dimension(:,:)     :: vvol
+  real, allocatable, dimension(:,:,:,:) :: fnumo,fmaso
+  real, allocatable, dimension(:,:,:)   :: fmass,fmassd
+  real, allocatable, dimension(:)   :: radc
+  character(len = 70) :: cname
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory for pla section size parameter arrays.
+  !
+  allocate(vitrm(ilga,leva))
+  allocate(dirsmn(ilga,leva))
+  allocate(dirsn(ilga,leva))
+  allocate(dirsms(ilga,leva))
+  allocate(rhoa(ilga,leva))
+  if (isaext > 0) then
+    allocate(pephis0(ilga,leva,isaext))
+    allocate(pedphi0(ilga,leva,isaext))
+    allocate(peddn  (ilga,leva,isaext))
+    allocate(pen0   (ilga,leva,isaext))
+    allocate(pephi0 (ilga,leva,isaext))
+    allocate(pepsi  (ilga,leva,isaext))
+    allocate(pewetrc(ilga,leva,isaext))
+    allocate(penum  (ilga,leva,isaext))
+    allocate(pemas  (ilga,leva,isaext))
+    allocate(pere   (ilga,leva,kext))
+    allocate(peve   (ilga,leva,kext))
+    allocate(peload (ilga,leva,kext))
+  end if
+  if (isaint > 0) then
+    allocate(piphis0(ilga,leva,isaint))
+    allocate(pidphi0(ilga,leva,isaint))
+    allocate(piddn  (ilga,leva,isaint))
+    allocate(pin0   (ilga,leva,isaint))
+    allocate(piphi0 (ilga,leva,isaint))
+    allocate(pipsi  (ilga,leva,isaint))
+    allocate(piwetrc(ilga,leva,isaint))
+    allocate(pinum  (ilga,leva,isaint))
+    allocate(pimas  (ilga,leva,isaint))
+    allocate(pifrc  (ilga,leva,isaint,kint))
+    allocate(pire   (ilga,leva))
+    allocate(pive   (ilga,leva))
+    allocate(piload (ilga,leva))
+    allocate(pidm   (ilga,leva,isaint))
+    allocate(pidn   (ilga,leva,isaint))
+    allocate(pidf   (ilga,leva,isaint,kint))
+    allocate(tiddn  (ilga,leva,isaint))
+    allocate(tin0   (ilga,leva,isaint))
+    allocate(tiphi0 (ilga,leva,isaint))
+    allocate(tipsi  (ilga,leva,isaint))
+    allocate(tiwetrc(ilga,leva,isaint))
+    allocate(tinum  (ilga,leva,isaint))
+    allocate(timas  (ilga,leva,isaint))
+    allocate(tifrc  (ilga,leva,isaint,kint))
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol size information.
+  !
+  do is = 1,isaext
+    pedphi0(:,:,is) = pedphis(is)
+    pephis0(:,:,is) = pephiss(is)
+  end do
+  do is = 1,isaint
+    pidphi0(:,:,is) = pidphis(is)
+    piphis0(:,:,is) = piphiss(is)
+  end do
+  !
+  !     * dry particle densities for externally mixed aerosol types.
+  !
+  do is = 1,isaext
+    kx = sextf%isaer(is)%ityp
+    peddn  (:,:,is) = aextf%tp(kx)%dens
+  end do
+  !
+  !     * initialize dry particle densities for internally mixed
+  !     * aerosol types. the densities are later calculated as a
+  !     * function of aerosol mass.
+  !
+  do is = 1,isaint
+    piddn  (:,:,is) = yna
+  end do
+  !
+  !     * extract pla aerosol number and mass concentrations from basic
+  !     * tracer arrays in the gcm.
+  !
+  if (isaext > 0) then
+    penum = trac(:,:,insex:infex)
+    pemas = trac(:,:,imsex:imfex)
+  end if
+  if (isaint > 0) then
+    pinum = trac(:,:,insin:infin)
+  end if
+  !
+  !     * total mass and mass fractions for internally mixed types
+  !     * of aerosol.
+  !
+  if (isaint > 0) pimas = 0.
+  do is = 1,isaint
+    do ist = 1,sintf%isaer(is)%itypt
+      imlin = sintf%isaer(is)%ism(ist)
+      pimas(:,:,is) = pimas(:,:,is) + trac(:,:,imlin)
+    end do
+  end do
+  do is = 1,isaint
+    do ist = 1,sintf%isaer(is)%itypt
+      kx = sintf%isaer(is)%ityp(ist)
+      imlin = sintf%isaer(is)%ism(ist)
+      do l = 1,leva
+        do il = 1,ilga
+          xrtmp = trac(il,l,imlin)
+          if (pimas(il,l,is) > max(xrtmp/ylarge,ytiny) ) then
+            if (xrtmp > ytiny) then
+              pifrc(il,l,is,kx) = min(max(xrtmp/pimas(il,l,is),0.),1.)
+            else
+              pifrc(il,l,is,kx) = 0.
+            end if
+          else
+            pifrc(il,l,is,kx) = 1./real(sintf%isaer(is)%itypt)
+          end if
+        end do
+      end do
+    end do
+  end do
+  rhoa = pha/(rgas * ta)
+  !
+  !-----------------------------------------------------------------------
+  !     * density (internal mixture) and pla parameters.
+  !
+  call nm2par (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
+               pipsi,piphis0,pidphi0,piddn,penum,pemas,peddn, &
+               pinum,pimas,pifrc,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol radiative properties for externally mixed aerosol species.
+  !
+  if (kext > 0) then
+    do is = 1,isaext
+      pewetrc(:,:,is) = pedryrc(is)
+    end do
+    call radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                 pewetrc,peddn,pere,peve,peload, &
+                 ilga,leva)
+  end if
+  ssld = 0.
+  ress = 0.
+  vess = 0.
+  if (kextss > 0) then
+    ssld = peload(:,:,kextss)
+    !! !!
+    ! id  oaerrad
+    !        ssld=0.
+    ress = pere(:,:,kextss)
+    vess = peve(:,:,kextss)
+  end if
+  mdld = 0.
+  remd = 0.
+  vemd = 0.
+  if (kextmd > 0) then
+    mdld = peload(:,:,kextmd)
+    !! !!
+    ! id  oaerrad
+    !        mdld=0.
+    remd = pere(:,:,kextmd)
+    vemd = peve(:,:,kextmd)
+  end if
+  bcld = 0.
+  rebc = 0.
+  vebc = 0.
+  if (kextbc > 0) then
+    bcld = peload(:,:,kextbc)
+    !! !!
+    ! id  oaerrad
+    !        bcld=0.
+    rebc = pere(:,:,kextbc)
+    vebc = peve(:,:,kextbc)
+  end if
+  ocld = 0.
+  reoc = 0.
+  veoc = 0.
+  if (kextoc > 0) then
+    ocld = peload(:,:,kextoc)
+    !! !!
+    ! id  oaerrad
+    !        ocld=0.
+    reoc = pere(:,:,kextoc)
+    veoc = peve(:,:,kextoc)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol radiative properties for internally mixed aerosol species.
+  !
+  fr1 = 1.
+  fr2 = 0.
+  if (kint > 0) then
+    do is = 1,isaint
+      piwetrc(:,:,is) = pidryrc(is)
+    end do
+    call radpari(pinum,pimas,pin0,piphi0,pipsi,piphis0,pidphi0, &
+                 piwetrc,piddn,pire,pive,piload, &
+                 pifrc,fr1,fr2,ilga,leva)
+  end if
+  amld = 0.
+  ream = 0.
+  veam = 0.
+  if (kint > 0) then
+    amld = piload
+    !! !!
+    ! id  oaerrad
+    !        amld=0.
+    ream = pire
+    veam = pive
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * size distributions for internally mixed aerosol with
+  !     * components removed (for calculation of radiative forcings).
+  !
+  so4ldi = 0.
+  reso4i = 0.
+  veso4i = 0.
+  fr1so4i = 0.
+  fr2so4i = 0.
+  ocldi = 0.
+  reoci = 0.
+  veoci = 0.
+  fr1oci = 0.
+  fr2oci = 0.
+  bcldi = 0.
+  rebci = 0.
+  vebci = 0.
+  fr1bci = 0.
+  fr2bci = 0.
+  if (irfrc == 1) then
+    if (kintso4 > 0) then
+      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
+                  pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
+                  iinso4,itso4,kintso4,isintso4,iso4s,ilga,leva, &
+                  ierr)
+      tinum = max(pinum + pidn,0.)
+      timas = max(pimas + pidm,0.)
+      tifrc = max(pifrc + pidf,0.)
+      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                   tinum,timas,tifrc,ilga,leva)
+      do is = 1,isaint
+        tiwetrc(:,:,is) = pidryrc(is)
+      end do
+      call radpari(tinum,timas,tin0,tiphi0,tipsi,piphis0,pidphi0, &
+                   tiwetrc,tiddn,reso4i,veso4i,so4ldi, &
+                   tifrc,fr1so4i,fr2so4i,ilga,leva)
+    end if
+    if (kintoc > 0) then
+      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
+                  pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
+                  iinoc,itoc,kintoc,isintoc,iocs,ilga,leva, &
+                  ierr)
+      tinum = max(pinum + pidn,0.)
+      timas = max(pimas + pidm,0.)
+      tifrc = max(pifrc + pidf,0.)
+      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                   tinum,timas,tifrc,ilga,leva)
+      do is = 1,isaint
+        tiwetrc(:,:,is) = pidryrc(is)
+      end do
+      call radpari(tinum,timas,tin0,tiphi0,tipsi,piphis0,pidphi0, &
+                   tiwetrc,tiddn,reoci,veoci,ocldi, &
+                   tifrc,fr1oci,fr2oci,ilga,leva)
+    end if
+    if (kintbc > 0) then
+      call extac (pidn,pidm,pidf,dirsmn,dirsn,dirsms, &
+                  pimas,pinum,pin0,piphi0,pipsi,piddn,pifrc, &
+                  iinbc,itbc,kintbc,isintbc,ibcs,ilga,leva, &
+                  ierr)
+      tinum = max(pinum + pidn,0.)
+      timas = max(pimas + pidm,0.)
+      tifrc = max(pifrc + pidf,0.)
+      call nm2pari(tin0,tiphi0,tipsi,piphis0,pidphi0,tiddn, &
+                   tinum,timas,tifrc,ilga,leva)
+      do is = 1,isaint
+        tiwetrc(:,:,is) = pidryrc(is)
+      end do
+      call radpari(tinum,timas,tin0,tiphi0,tipsi,piphis0,pidphi0, &
+                   tiwetrc,tiddn,rebci,vebci,bcldi, &
+                   tifrc,fr1bci,fr2bci,ilga,leva)
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !       * pm2.5 and pm10
+  !
+  if (kxtra1) then
+    if (isaint > 0 .or. isaext > 0) then
+      call sdaprop (pewetrc,piwetrc,pen0,pephi0,pepsi,peddn, &
+                    pin0,piphi0,pipsi,pifrc,piddn,ta,rha, &
+                    ilga,leva)
+    end if
+    ispm = 2
+    allocate(radc(ispm))
+    allocate(fmass(ilga,leva,ispm))
+    allocate(fmassd(ilga,leva,ispm))
+    radc(1) = 0.5 * 2.5e-06
+    radc(2) = 0.5 * 10.e-06
+    pm2p5 = 0.
+    pm10 = 0.
+    pm2p5d = 0.
+    pm10d = 0.
+    if (isaint > 0) then
+      call intsdpm(fmass,fmassd,pinum,pimas,pin0,piphi0,pipsi, &
+                   piphis0,pidphi0,piddn,piwetrc,pidryrc,radc, &
+                   rhoa,ispm,ilga,leva,isaint)
+      pm2p5 = pm2p5 + fmass(:,:,1)
+      pm10 = pm10 + fmass(:,:,2)
+      pm2p5d = pm2p5d + fmassd(:,:,1)
+      pm10d = pm10d + fmassd(:,:,2)
+    end if
+    if (isaext > 0) then
+      call intsdpm(fmass,fmassd,penum,pemas,pen0,pephi0,pepsi, &
+                   pephis0,pedphi0,peddn,pewetrc,pedryrc,radc, &
+                   rhoa,ispm,ilga,leva,isaext)
+      pm2p5 = pm2p5 + fmass(:,:,1)
+      pm10 = pm10 + fmass(:,:,2)
+      pm2p5d = pm2p5d + fmassd(:,:,1)
+      pm10d = pm10d + fmassd(:,:,2)
+    end if
+    deallocate(radc)
+    deallocate(fmass)
+    deallocate(fmassd)
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !       * diagnose and filter size distribution.
+  !
+  vitrm = dpa/grav
+  if (kxtra2) then
+    if (isaint > 0 .or. isaext > 0 .and. isdnum > 1) then
+      !
+      !         * arrays for total aerosol number size distribution and
+      !         * aerosol mass for each separate aerosol species. aerosol
+      !         * water is also provided. the following indices are used
+      !         * for aerosol mass:
+      !         * 1 - 1st externally mixed species
+      !         * 2 - 2nd externally mixed species
+      !         * ...
+      !         * kext - last externally mixed species
+      !         * kext+1 - aerosol water for externally mixed aerosol
+      !         * kext+2 - 1st internally mixed species
+      !         * ...
+      !         * kext+kint+1 - last internally mixed species
+      !         * kext+kint+2 - aerosol water for internally mixed aerosol
+      !
+      allocate (fnumo(ilga,leva,isdnum,kext + 1))
+      allocate (fmaso(ilga,leva,isdnum,kext + kint + 2))
+      !
+      call sdfilt(fnumo,fmaso,pen0,pephi0,pepsi,peddn,pedphi0, &
+                  pephis0,pewetrc,penum,pemas,pin0,piphi0,pipsi, &
+                  piddn,pidphi0,piphis0,pifrc,piwetrc,pinum, &
+                  pimas,ilga,leva)
+      !
+      !         * convert units so that concentrations will be provided
+      !         * instead of mass mixing ratios.
+      !
+      do kx = 1,kext + 1
+        do is = 1,isdnum
+          fnumo(:,:,is,kx) = fnumo(:,:,is,kx) * rhoa(:,:)
+        end do
+      end do
+      do kx = 1,kext + kint + 2
+        do is = 1,isdnum
+          fmaso(:,:,is,kx) = fmaso(:,:,is,kx) * rhoa(:,:)
+        end do
+      end do
+      !
+      !         * aerosol number for externally mixed types of aerosol.
+      !
+      if (kext > 0) then
+        tnss = 0.
+        tnmd = 0.
+        do kx = 1,kext
+          cname = aextf%tp(kx)%name
+          if (cname(1:7) == 'seasalt'   ) then
+            do isd = 1,isdnum
+              sssn(:,:,isd) = fnumo(:,:,isd,kx)
+              snss(:,isd) = fnumo(:,leva,isd,kx)
+              tnss(:) = tnss(:) + fnumo(:,leva,isd,kx)
+            end do
+          end if
+          if (cname(1:7) == 'mindust'   ) then
+            do isd = 1,isdnum
+              smdn(:,:,isd) = fnumo(:,:,isd,kx)
+              snmd(:,isd) = fnumo(:,leva,isd,kx)
+              tnmd(:) = tnmd(:) + fnumo(:,leva,isd,kx)
+            end do
+          end if
+        end do
+      end if
+      !
+      !         * aerosol number for internally mixed types of aerosol.
+      !
+      if (kint > 0) then
+        tnia = 0.
+        do isd = 1,isdnum
+          sian(:,:,isd) = fnumo(:,:,isd,kext + 1)
+          snia(:,isd) = fnumo(:,leva,isd,kext + 1)
+          tnia(:) = tnia(:) + fnumo(:,leva,isd,kext + 1)
+        end do
+      end if
+      !
+      !         * aerosol mass for externally mixed types of aerosol.
+      !
+      sssm = 0.
+      smss = 0.
+      tmss = 0.
+      smdm = 0.
+      smmd = 0.
+      tmmd = 0.
+      ssum = 0.
+      smsp = 0.
+      tmsp = 0.
+      socm = 0.
+      smoc = 0.
+      tmoc = 0.
+      sbcm = 0.
+      smbc = 0.
+      tmbc = 0.
+      if (kext > 0) then
+        do kx = 1,kext
+          cname = aextf%tp(kx)%name
+          if (cname(1:7) == 'seasalt'   ) then
+            do isd = 1,isdnum
+              sssm(:,:,isd) = fmaso(:,:,isd,kx)
+              smss(:,isd) = fmaso(:,leva,isd,kx)
+              tmss(:) = tmss(:) + fmaso(:,leva,isd,kx)
+            end do
+          end if
+          if (cname(1:7) == 'mindust'   ) then
+            do isd = 1,isdnum
+              smdm(:,:,isd) = fmaso(:,:,isd,kx)
+              smmd(:,isd) = fmaso(:,leva,isd,kx)
+              tmmd(:) = tmmd(:) + fmaso(:,leva,isd,kx)
+            end do
+          end if
+          if (cname(1:7) == '(nh4)2so4' ) then
+            do isd = 1,isdnum
+              ssum(:,:,isd) = fmaso(:,:,isd,kx)
+              smsp(:,isd) = fmaso(:,leva,isd,kx)
+              tmsp(:) = tmsp(:) + fmaso(:,leva,isd,kx)
+            end do
+          end if
+          if (cname(1:7) == 'orgcarb'   ) then
+            do isd = 1,isdnum
+              socm(:,:,isd) = fmaso(:,:,isd,kx)
+              smoc(:,isd) = fmaso(:,leva,isd,kx)
+              tmoc(:) = tmoc(:) + fmaso(:,leva,isd,kx)
+            end do
+          end if
+          if (cname(1:7) == 'blccarb'   ) then
+            do isd = 1,isdnum
+              sbcm(:,:,isd) = fmaso(:,:,isd,kx)
+              smbc(:,isd) = fmaso(:,leva,isd,kx)
+              tmbc(:) = tmbc(:) + fmaso(:,leva,isd,kx)
+            end do
+          end if
+        end do
+      end if
+      !
+      !         * aerosol mass for internally mixed types of aerosol.
+      !
+      if (kint > 0) then
+        do kx = 1,kint
+          ikf = kext + kx + 1
+          cname = aintf%tp(kx)%name
+          if (cname(1:9) == 'seasalt'   ) then
+            do isd = 1,isdnum
+              sssm(:,:,isd) = sssm(:,:,isd) + fmaso(:,:,isd,ikf)
+              smss(:,isd) = smss(:,isd) + fmaso(:,leva,isd,ikf)
+              tmss(:) = tmss(:) + fmaso(:,leva,isd,ikf)
+            end do
+          end if
+          if (cname(1:9) == 'mindust'   ) then
+            do isd = 1,isdnum
+              smdm(:,:,isd) = smdm(:,:,isd) + fmaso(:,:,isd,ikf)
+              smmd(:,isd) = smmd(:,isd) + fmaso(:,leva,isd,ikf)
+              tmmd(:) = tmmd(:) + fmaso(:,leva,isd,ikf)
+            end do
+          end if
+          if (cname(1:9) == '(nh4)2so4'   ) then
+            do isd = 1,isdnum
+              ssum(:,:,isd) = ssum(:,:,isd) + fmaso(:,:,isd,ikf)
+              smsp(:,isd) = smsp(:,isd) + fmaso(:,leva,isd,ikf)
+              tmsp(:) = tmsp(:) + fmaso(:,leva,isd,ikf)
+            end do
+          end if
+          if (cname(1:7) == 'orgcarb'   ) then
+            do isd = 1,isdnum
+              socm(:,:,isd) = socm(:,:,isd) + fmaso(:,:,isd,ikf)
+              smoc(:,isd) = smoc(:,isd) + fmaso(:,leva,isd,ikf)
+              tmoc(:) = tmoc(:) + fmaso(:,leva,isd,ikf)
+            end do
+          end if
+          if (cname(1:7) == 'blccarb'   ) then
+            do isd = 1,isdnum
+              sbcm(:,:,isd) = sbcm(:,:,isd) + fmaso(:,:,isd,ikf)
+              smbc(:,isd) = smbc(:,isd) + fmaso(:,leva,isd,ikf)
+              tmbc(:) = tmbc(:) + fmaso(:,leva,isd,ikf)
+            end do
+          end if
+        end do
+      end if
+      !
+      !         * aerosol water content.
+      !
+      if (kext > 0) then
+        do isd = 1,isdnum
+          sewm(:,:,isd) = fmaso(:,:,isd,kext + 1)
+          sewh(:,isd) = fmaso(:,leva,isd,kext + 1)
+        end do
+      end if
+      if (kint > 0) then
+        ikf = kext + kint + 2
+        do isd = 1,isdnum
+          siwm(:,:,isd) = fmaso(:,:,isd,ikf)
+          siwh(:,isd) = fmaso(:,leva,isd,ikf)
+        end do
+      end if
+      !
+      do isd = 1,isdnum
+        !
+        !           * aerosol number and dry mass for all types of aerosol.
+        !
+        sdnu(:,:,isd) = sum(fnumo(:,:,isd,1:kext),dim = 3) &
+                        + fnumo(:,:,isd,kext + 1)
+        sdma(:,:,isd) = sum(fmaso(:,:,isd,1:kext),dim = 3) &
+                        + sum(fmaso(:,:,isd,kext + 2:kext + kint + 1),dim = 3)
+        !
+        !           * total dry aerosol mass for externally mixed types.
+        !
+        do kx = 1,kext
+          sdco(:,:,isd) = fmaso(:,:,isd,kx)
+        end do
+        !
+        !           * total dry aerosol mass for internally mixed types.
+        !
+        do kxx = 1,kint
+          kx = kxx + kext + 1
+          sdac(:,:,isd) = fmaso(:,:,isd,kx)
+        end do
+      end do
+      !
+      deallocate (fnumo)
+      deallocate (fmaso)
+      !
+      !         * vertically integrated volume size distribution.
+      !         * aeronet size bins are used.
+      !
+      rads = 0.05e-06
+      rade = 15.e-06
+      drx = 0.5 * (log10(rade) - log(rads))/(real(isdiag) - 1.)
+      rads = 10. ** (log10(rads) - drx)
+      rade = 10. ** (log10(rade) + drx)
+      !
+      allocate (vvol(ilga,isdiag))
+      !
+      call vintsd (vvol,pen0,pephi0,pepsi,pedphi0,pephis0, &
+                   pewetrc,penum,pemas,pin0,piphi0,pipsi, &
+                   pidphi0,piphis0,piwetrc,pinum,pimas,vitrm, &
+                   rads,rade,isdiag,ilga,leva)
+      !
+      !         * save volume size distribution for daytime,
+      !         * clear conditions.
+      !
+      sdvl = 0.
+      do il = 1,ilga
+        if (rmua(il) > 0.001 .and. clda(il) < 0.5) then
+          sdvl(il,:) = vvol(il,:)
+        end if
+      end do
+      !
+      deallocate (vvol)
+      !
+    end if
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocation of pla arrays.
+  !
+  deallocate(vitrm)
+  deallocate(dirsmn)
+  deallocate(dirsn)
+  deallocate(dirsms)
+  deallocate(rhoa)
+  if (isaext > 0) then
+    deallocate(pephis0)
+    deallocate(pedphi0)
+    deallocate(peddn)
+    deallocate(pen0)
+    deallocate(pephi0)
+    deallocate(pepsi)
+    deallocate(pewetrc)
+    deallocate(penum)
+    deallocate(pemas)
+    deallocate(pere)
+    deallocate(peve)
+    deallocate(peload)
+  end if
+  if (isaint > 0) then
+    deallocate(piphis0)
+    deallocate(pidphi0)
+    deallocate(piddn)
+    deallocate(pin0)
+    deallocate(piphi0)
+    deallocate(pipsi)
+    deallocate(piwetrc)
+    deallocate(pinum)
+    deallocate(pimas)
+    deallocate(pifrc)
+    deallocate(pire)
+    deallocate(pive)
+    deallocate(piload)
+    deallocate(pidm)
+    deallocate(pidn)
+    deallocate(pidf)
+    deallocate(tiddn)
+    deallocate(tin0)
+    deallocate(tiphi0)
+    deallocate(tipsi)
+    deallocate(tiwetrc)
+    deallocate(tinum)
+    deallocate(timas)
+    deallocate(tifrc)
+  end if
+  !
+end subroutine pamd

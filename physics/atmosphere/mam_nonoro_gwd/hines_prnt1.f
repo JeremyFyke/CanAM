@@ -1,153 +1,156 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_PRNT1 (FLUX_U,FLUX_V,DRAG_U,DRAG_V,VEL_U,VEL_V,
-     1                        ALT,SIGMA_T,SIGMA_ALPHA,M_ALPHA,
-     2                        IU_PRINT,IV_PRINT,NMESSG,
-     3                        ILPRT1,ILPRT2,LEVPRT1,LEVPRT2,
-     4                        NAZ,NLONS,NLEVS,NAZMTH)
-C
-C  Print out altitude profiles of various quantities from
-C  Hines Doppler spread gravity wave parameterization scheme.
-C  (NOTE: only for NAZ = 4, 8 or 12). 
-C
-C  Aug. 8/95 - C. McLandress
-C
-C  Modifications:
-C  --------------
-C  Feb. 2/96 - C. McLandress (12 and 16 azimuths)
-C
+subroutine hines_prnt1 (flux_u,flux_v,drag_u,drag_v,vel_u,vel_v, &
+                              alt,sigma_t,sigma_alpha,m_alpha, &
+                              iu_print,iv_print,nmessg, &
+                              ilprt1,ilprt2,levprt1,levprt2, &
+                              naz,nlons,nlevs,nazmth)
+  !
+  !  print out altitude profiles of various quantities from
+  !  hines doppler spread gravity wave parameterization scheme.
+  !  (note: only for naz = 4, 8 or 12).
+  !
+  !  aug. 8/95 - c. mclandress
+  !
+  !  modifications:
+  !  --------------
+  !  feb. 2/96 - c. mclandress (12 and 16 azimuths)
+  !
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
 
-C  Input arguements:
-C  -----------------
-C
-C     * IU_PRINT = 1 to print out values in east-west direction.
-C     * IV_PRINT = 1 to print out values in north-south direction.
-C     * NMESSG   = unit number for printed output.
-C     * ILPRT1   = first longitudinal index to print.
-C     * ILPRT2   = last longitudinal index to print.
-C     * LEVPRT1  = first altitude level to print.
-C     * LEVPRT2  = last altitude level to print.
-C
-      INTEGER  NAZ                              !<Variable description\f$[units]\f$
-      INTEGER  ILPRT1                           !<Variable description\f$[units]\f$
-      INTEGER  ILPRT2                           !<Variable description\f$[units]\f$
-      INTEGER  LEVPRT1                          !<Variable description\f$[units]\f$
-      INTEGER  LEVPRT2                          !<Variable description\f$[units]\f$
-      INTEGER  NLONS                            !<Variable description\f$[units]\f$
-      INTEGER  NLEVS                            !<Variable description\f$[units]\f$
-      INTEGER  NAZMTH                           !<Variable description\f$[units]\f$
-      INTEGER  IU_PRINT                         !<Variable description\f$[units]\f$
-      INTEGER  IV_PRINT                         !<Variable description\f$[units]\f$
-      INTEGER  NMESSG                           !<Variable description\f$[units]\f$!
-      REAL    FLUX_U(NLONS,NLEVS)               !<Variable description\f$[units]\f$
-      REAL    FLUX_V(NLONS,NLEVS)               !<Variable description\f$[units]\f$
-      REAL    DRAG_U(NLONS,NLEVS)               !<Variable description\f$[units]\f$
-      REAL    DRAG_V(NLONS,NLEVS)               !<Variable description\f$[units]\f$
-      REAL    VEL_U(NLONS,NLEVS)                !<Variable description\f$[units]\f$
-      REAL    VEL_V(NLONS,NLEVS)                !<Variable description\f$[units]\f$
-      REAL    ALT(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL    SIGMA_T(NLONS,NLEVS)              !<Variable description\f$[units]\f$
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)   !<Variable description\f$[units]\f$
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !  input arguements:
+  !  -----------------
+  !
+  !     * iu_print = 1 to print out values in east-west direction.
+  !     * iv_print = 1 to print out values in north-south direction.
+  !     * nmessg   = unit number for printed output.
+  !     * ilprt1   = first longitudinal index to print.
+  !     * ilprt2   = last longitudinal index to print.
+  !     * levprt1  = first altitude level to print.
+  !     * levprt2  = last altitude level to print.
+  !
+  integer  :: naz !< Variable description\f$[units]\f$
+  integer  :: ilprt1 !< Variable description\f$[units]\f$
+  integer  :: ilprt2 !< Variable description\f$[units]\f$
+  integer  :: levprt1 !< Variable description\f$[units]\f$
+  integer  :: levprt2 !< Variable description\f$[units]\f$
+  integer  :: nlons !< Variable description\f$[units]\f$
+  integer  :: nlevs !< Variable description\f$[units]\f$
+  integer  :: nazmth !< Variable description\f$[units]\f$
+  integer  :: iu_print !< Variable description\f$[units]\f$
+  integer  :: iv_print !< Variable description\f$[units]\f$
+  integer  :: nmessg !< Variable description\f$[units]\f$!
+  real    :: flux_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: flux_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: drag_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: drag_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real    :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C  Internal variables.
-C  -------------------
-C
-      INTEGER  N_EAST, N_WEST, N_NORTH, N_SOUTH
-      INTEGER  I, L
-C-----------------------------------------------------------------------
-C
-C  Azimuthal indices of cardinal directions.
-C
-      N_EAST = 1
-      IF (NAZ.EQ.4)  THEN
-        N_NORTH = 2
-        N_WEST  = 3       
-        N_SOUTH = 4       
-      ELSE IF (NAZ.EQ.8)  THEN
-        N_NORTH = 3
-        N_WEST  = 5       
-        N_SOUTH = 7       
-      ELSE IF (NAZ.EQ.12)  THEN
-        N_NORTH = 4
-        N_WEST  = 7       
-        N_SOUTH = 10       
-      ELSE IF (NAZ.EQ.16)  THEN
-        N_NORTH = 5
-        N_WEST  = 9       
-        N_SOUTH = 13       
-      END IF
-C
-C  Print out values for range of longitudes.
-C
-      DO 100 I = ILPRT1,ILPRT2
-C
-C  Print east-west wind, sigmas, cutoff wavenumbers, flux and drag.
-C
-        IF (IU_PRINT.EQ.1)  THEN
-          WRITE (NMESSG,*) 
-          WRITE (NMESSG,6001) I
-          WRITE (NMESSG,6005) 
- 6001     FORMAT ( 'Hines GW (east-west) at longitude I =',I3)
- 6005     FORMAT (15x,' U ',2x,'sig_E',2x,'sig_T',3x,'m_E',
-     &            4x,'m_W',4x,'fluxU',5x,'gwdU')
-          DO 10 L = LEVPRT1,LEVPRT2
-            WRITE (NMESSG,6701) ALT(I,L)/1.E3, VEL_U(I,L),
-     &                          SIGMA_ALPHA(I,L,N_EAST), SIGMA_T(I,L),
-     &                          M_ALPHA(I,L,N_EAST)*1.E3, 
-     &                          M_ALPHA(I,L,N_WEST)*1.E3,
-     &                          FLUX_U(I,L)*1.E5, DRAG_U(I,L)*24.*3600.
-  10      CONTINUE
- 6701     FORMAT (' z=',f7.2,1x,3f7.1,2f7.3,f9.4,f9.3)
-        END IF
-C
-C  Print north-south winds, sigmas, cutoff wavenumbers, flux and drag.
-C
-        IF (IV_PRINT.EQ.1)  THEN
-          WRITE(NMESSG,*) 
-          WRITE(NMESSG,6002) 
- 6002     FORMAT ( 'Hines GW (north-south) at longitude I =',I3)
-          WRITE(NMESSG,6006) 
- 6006     FORMAT (15x,' V ',2x,'sig_N',2x,'sig_T',3x,'m_N',
-     &            4x,'m_S',4x,'fluxV',5x,'gwdV')
-          DO 20 L = LEVPRT1,LEVPRT2
-            WRITE (NMESSG,6701) ALT(I,L)/1.E3, VEL_V(I,L),
-     &                          SIGMA_ALPHA(I,L,N_NORTH), SIGMA_T(I,L),
-     &                          M_ALPHA(I,L,N_NORTH)*1.E3, 
-     &                          M_ALPHA(I,L,N_SOUTH)*1.E3,
-     &                          FLUX_V(I,L)*1.E5, DRAG_V(I,L)*24.*3600.
- 20       CONTINUE
-        END IF
-C
- 100  CONTINUE
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  !
+  !  internal variables.
+  !  -------------------
+  !
+  integer  :: n_east
+  integer  :: n_west
+  integer  :: n_north
+  integer  :: n_south
+  integer  :: i
+  integer  :: l
+  !-----------------------------------------------------------------------
+  !
+  !  azimuthal indices of cardinal directions.
+  !
+  n_east = 1
+  if (naz == 4) then
+    n_north = 2
+    n_west  = 3
+    n_south = 4
+  else if (naz == 8) then
+    n_north = 3
+    n_west  = 5
+    n_south = 7
+  else if (naz == 12) then
+    n_north = 4
+    n_west  = 7
+    n_south = 10
+  else if (naz == 16) then
+    n_north = 5
+    n_west  = 9
+    n_south = 13
+  end if
+  !
+  !  print out values for range of longitudes.
+  !
+  do i = ilprt1,ilprt2
+    !
+    !  print east-west wind, sigmas, cutoff wavenumbers, flux and drag.
+    !
+    if (iu_print == 1) then
+      write (nmessg, * )
+      write (nmessg,6001) i
+      write (nmessg,6005)
+6001  format ( 'Hines GW (east - west) at longitude I = ',i3)
+6005  format (15x,' U ',2x,'sig_E',2x,'sig_T',3x,'m_E', &
+             4x,'m_W',4x,'fluxU',5x,'gwdU')
+      do l = levprt1,levprt2
+        write (nmessg,6701) alt(i,l)/1.e3, vel_u(i,l), &
+                           sigma_alpha(i,l,n_east), sigma_t(i,l), &
+                           m_alpha(i,l,n_east) * 1.e3, &
+                           m_alpha(i,l,n_west) * 1.e3, &
+                           flux_u(i,l) * 1.e5, drag_u(i,l) * 24. * 3600.
+      end do ! loop 10
+6701  format (' z = ',f7.2,1x,3f7.1,2f7.3,f9.4,f9.3)
+    end if
+    !
+    !  print north-south winds, sigmas, cutoff wavenumbers, flux and drag.
+    !
+    if (iv_print == 1) then
+      write(nmessg, * )
+      write(nmessg,6002)
+6002  format ( 'Hines GW (north - south) at longitude I = ',i3)
+      write(nmessg,6006)
+6006  format (15x,' V ',2x,'sig_N',2x,'sig_T',3x,'m_N', &
+             4x,'m_S',4x,'fluxV',5x,'gwdV')
+      do l = levprt1,levprt2
+        write (nmessg,6701) alt(i,l)/1.e3, vel_v(i,l), &
+                           sigma_alpha(i,l,n_north), sigma_t(i,l), &
+                           m_alpha(i,l,n_north) * 1.e3, &
+                           m_alpha(i,l,n_south) * 1.e3, &
+                           flux_v(i,l) * 1.e5, drag_v(i,l) * 24. * 3600.
+      end do ! loop 20
+    end if
+    !
+  end do ! loop 100
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

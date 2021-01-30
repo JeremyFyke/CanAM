@@ -1,257 +1,293 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GASOPTLGH6(TAUG, GWGH, DP, IB, IG, O3, Q, CO2, CH4,
-     1                      AN2O, INPT, MCONT, DIR, DIP, DT, LEV1, GH, 
-     2                      IL1, IL2, ILG, LAY)
-C
-C     * APR 22/2010 - J.LI.     NEW VERSION FOR GCM15I:
-C     *                         - ADD ONE EXTRA TERM TO BANDL4GH FOR
-C     *                           GREATER ACCURACY.
-C     * FEB 09,2009 - J.LI.     PREVIOUS VERSION GASOPTLGH5 FOR GCM15H:
-C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK OR
-C     *                           TEMPORARY WORK ARRAYS TO HOLD
-C     *                           MIXING RATIOS OF GHG DEPENDING ON
-C     *                           A PASSED, SPECIFIED OPTION. 
-C     *                         - CALLS TLINE{1,2,3}Z INSTEAD OF 
-C     *                           TLINE{1,2,3}Y.
-C     * APR 18,2008 - M.LAZARE/ PREVIOUS VERSION GASOPTLGH4 FOR GCM15G:
-C     *               J.LI.     - COSMETIC CHANGE TO USE SCALAR VARIABLE
-C     *                           "INITAUG" (=2) IN CALLS TO TLINE1Y
-C     *                           INSTEAD OF THE ACTUAL NUMBER ITSELF.
-C     *                           SIMILAR COSMETIC CHANGE TO USE NTL(=28)
-C     *                           SCALAR VARIABLE INSTEAD OF THE ACTUAL
-C     *                           NUMBER ITSELF IN CALLS TO ALL "TLINE_"
-C     *                           ROUTINES.
-C     *                         - CALLS TLINE{1,2,3}Y INSTEAD OF 
-C     *                           TLINE{1,2,3}X.
-C     * MAY 05/2006 - M.LAZARE. PREVIOUS VERSION GASOPTLGH3 FOR GCM15E/F:
-C     *                         - CALLS NEW VERSIONS OF:
-C     *                           TLINE1X,TLINE2X,TLINE3Y,TCONTL1,
-C     *                           TCONTHL1.
-C     * DEC 07/2004 - J.LI. PREVIOUS VERSION GASOPTLGH2 FOR GCM15C/GCM15D:
-C     *                     BUGFIX TO REVERSE CL4N2OGH AND CL4CH4GH
-C     *                     IN BANDL4GH COMMON BLOCK TO BE CONSISTENT
-C     *                     WITH DATA DEFINED IN CKDLW2.
-C     * APR 25/2003 - J.LI. PREVIOUS VERSION GASOPTLGH FOR GCM15B.
-C----------------------------------------------------------------------C
-C     THE SAME AS GASOPTL BUT FOR INTERVALS CLOSE TO 1 IN THE          C
-C     ACCUMULATED PROBABILITY SPACE                                    C
-C     TLINE, ETC., DEAL WITH LINE ABSORPTION AND TCONTL AND TCONTHL    C
-C     DEAL WITH WATER VAPOR CONTINUUM                                  C
-C                                                                      C
-C     TAUG: GASEOUS OPTICAL DEPTH                                      C
-C     DP:   AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).     C
-C     O3:   O3 MASS MIXING RATIO                                       C
-C     Q:    WATER VAPOR MASS MIXING RATIO                              C
-C     AN2O: N2O, ALSO CO2, CH4, F11, F12, F113, F114 ARE MASS MIXING   C
-C           RATIOS                                                     C
-C     DIP:  INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO             C
-C           NEIGHBORING STANDARD INPUT DATA PRESSURE LEVELS            C
-C     DT:   LAYER TEMPERATURE - 250 K                                  C
-C     INPT: NUMBER OF THE LEVEL FOR THE STANDARD INPUT DATA PRESSURES  C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
-C
-      REAL   DP(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL    Q(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   O3(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL  CO2(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL  CH4(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL AN2O(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL  DIR(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL  DIP(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   DT(ILG,LAY)        !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG,LAY)     !<Variable description\f$[units]\f$
-      LOGICAL GH                !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine gasoptlgh6(taug, gwgh, dp, ib, ig, o3, q, co2, ch4, &
+                      an2o, inpt, mcont, dir, dip, dt, lev1, gh, &
+                      il1, il2, ilg, lay)
+  !
+  !     * apr 22/2010 - j.li.     new version for gcm15i:
+  !     *                         - add one extra term to bandl4gh for
+  !     *                           greater accuracy.
+  !     * feb 09,2009 - j.li.     previous version gasoptlgh5 for gcm15h:
+  !     *                         - 3d ghg implemented, thus no need
+  !     *                           for "trace" common block or
+  !     *                           temporary work arrays to hold
+  !     *                           mixing ratios of ghg depending on
+  !     *                           a passed, specified option.
+  !     *                         - calls tline{1,2,3}z instead of
+  !     *                           tline{1,2,3}y.
+  !     * apr 18,2008 - m.lazare/ previous version gasoptlgh4 for gcm15g:
+  !     *               j.li.     - cosmetic change to use scalar variable
+  !     *                           "initaug" (=2) in calls to tline1y
+  !     *                           instead of the actual number itself.
+  !     *                           similar cosmetic change to use ntl(=28)
+  !     *                           scalar variable instead of the actual
+  !     *                           number itself in calls to all "tline_"
+  !     *                           routines.
+  !     *                         - calls tline{1,2,3}y instead of
+  !     *                           tline{1,2,3}x.
+  !     * may 05/2006 - m.lazare. previous version gasoptlgh3 for gcm15e/f:
+  !     *                         - calls new versions of:
+  !     *                           tline1x,tline2x,tline3y,tcontl1,
+  !     *                           tconthl1.
+  !     * dec 07/2004 - j.li. previous version gasoptlgh2 for gcm15c/gcm15d:
+  !     *                     bugfix to reverse cl4n2ogh and cl4ch4gh
+  !     *                     in bandl4gh common block to be consistent
+  !     *                     with data defined in ckdlw2.
+  !     * apr 25/2003 - j.li. previous version gasoptlgh for gcm15b.
+  !----------------------------------------------------------------------c
+  !     the same as gasoptl but for intervals close to 1 in the          c
+  !     accumulated probability space                                    c
+  !     tline, etc., deal with line absorption and tcontl and tconthl    c
+  !     deal with water vapor continuum                                  c
+  !                                                                      c
+  !     taug: gaseous optical depth                                      c
+  !     dp:   air mass path for a model layer (exlained in raddriv).     c
+  !     o3:   o3 mass mixing ratio                                       c
+  !     q:    water vapor mass mixing ratio                              c
+  !     an2o: n2o, also co2, ch4, f11, f12, f113, f114 are mass mixing   c
+  !           ratios                                                     c
+  !     dip:  interpretation factor for pressure between two             c
+  !           neighboring standard input data pressure levels            c
+  !     dt:   layer temperature - 250 k                                  c
+  !     inpt: number of the level for the standard input data pressures  c
+  !----------------------------------------------------------------------c
+  implicit none
+  real, dimension(5,28,5) :: cl1co2gh
+  real, dimension(5,3) :: cl2cfgh
+  real, dimension(5,3) :: cl2csgh
+  real, dimension(5,28) :: cl2h2ogh
+  real, dimension(5,4) :: cl3cfgh
+  real, dimension(5,4) :: cl3csgh
+  real, dimension(5,28,3) :: cl3h2ogh
+  real, dimension(5,28,5) :: cl4ch4gh
+  real, dimension(5,28,5) :: cl4h2ogh
+  real, dimension(5,28,5) :: cl4n2ogh
+  real, dimension(5,4,2) :: cl5cfgh
+  real, dimension(5,4,2) :: cl5csgh
+  real, dimension(5,28,4) :: cl5h2ogh
+  real, dimension(5,28,4) :: cl5o3gh
+  real, dimension(5,28,7) :: cl7co2gh
+  real, dimension(5,28,4) :: cl7h2ogh
+  real, dimension(2) :: cl7o3gh
+  real, dimension(5,28,3) :: cl8h2ogh
+  real, dimension(5,28,6) :: cl9h2ogh
+  real, dimension(5) :: gw1gh
+  real, dimension(1) :: gw2gh
+  real, dimension(3) :: gw3gh
+  real, dimension(5) :: gw4gh
+  real, dimension(4) :: gw5gh
+  real, dimension(7) :: gw7gh
+  real, dimension(3) :: gw8gh
+  real, dimension(6) :: gw9gh
+  real :: gwgh
+  integer :: i
+  integer :: ib
+  integer :: ig
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: initaug
+  integer :: k
+  integer :: lay
+  integer :: lc
+  integer :: lev1
+  integer :: mcont
+  integer :: ntl
+  !
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: o3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ch4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: an2o !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  logical gh                !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-      COMMON /BANDL1GH/  GW1GH(5),  CL1CO2GH(5,28,5)
-      COMMON /BANDL2GH/  GW2GH(1),  CL2H2OGH(5,28), 
-     1                              CL2CSGH(5,3), CL2CFGH(5,3)
-      COMMON /BANDL3GH/  GW3GH(3),  CL3H2OGH(5,28,3),
-     1                              CL3CSGH(5,4), CL3CFGH(5,4) 
-      COMMON /BANDL4GH/  GW4GH(5),  CL4H2OGH(5,28,5), CL4N2OGH(5,28,5),
-     1                              CL4CH4GH(5,28,5)
-      COMMON /BANDL5GH/  GW5GH(4),  CL5H2OGH(5,28,4), CL5O3GH(5,28,4),
-     1                              CL5CSGH(5,4,2), CL5CFGH(5,4,2)
-C     (NO BAND 6 FOR GH)
-      COMMON /BANDL7GH/  GW7GH(7),  CL7H2OGH(5,28,4), CL7CO2GH(5,28,7),
-     1                              CL7O3GH(2)
-      COMMON /BANDL8GH/  GW8GH(3),  CL8H2OGH(5,28,3)
-      COMMON /BANDL9GH/  GW9GH(6),  CL9H2OGH(5,28,6)
-C
-C     * NUMBER OF VERTICAL LEVELS IN ABSORBER PRESSURE-BASED COEFFICIENT
-C     * ARRAY.
-C
-      DATA NTL /28/
-C
-C     * INITAUG IS A SWITCH USED IN TLINE1Y (AS "IPLUS") WHICH 
-C     * INITIALIZES TAUG TO ZERO IF ITS VALUE IS TWO. THIS IS WHAT
-C     * WE REQUIRE THROUGHOUT THIS ROUTINE.
-C
-      DATA INITAUG /2/
-C=======================================================================
-      IF (IB .EQ. 1)                                                THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (2500 - 2200 CM-1), NONGRAY GASEOUS ABSORPTION OF CO2.     C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE1Z(TAUG, CL1CO2GH(1,1,IG), CO2, DP, DIP, DT, INPT, 
-     1             LEV1, GH, NTL, INITAUG, IL1, IL2, ILG, LAY)
-C
-      GWGH =  GW1GH(IG)
-C
-      ELSE IF (IB .EQ. 2)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (2200 - 1900 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O      C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE1Z(TAUG, CL2H2OGH, Q, DP, DIP, DT, INPT,
-     1             LEV1, GH, NTL, INITAUG, IL1, IL2, ILG, LAY)
-C
-      LC =  3
-      CALL TCONTL1(TAUG, CL2CSGH, CL2CFGH, Q, DP, DIP, DT, LC, INPT, 
-     1             MCONT, GH, IL1, IL2, ILG, LAY)
-C
-      GWGH =  GW2GH(IG)
-C
-      ELSE IF (IB .EQ. 3)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (1900 - 1400 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O.     C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE1Z(TAUG, CL3H2OGH(1,1,IG), Q, DP, DIP, DT, INPT,
-     1             LEV1, GH, NTL, INITAUG, IL1, IL2, ILG, LAY)
-C
-      IF (IG .EQ. 1)                                                THEN
-        LC =  4
-        CALL TCONTL1(TAUG, CL3CSGH, CL3CFGH, Q, DP, DIP, DT, LC, INPT,
-     1               MCONT, GH, IL1, IL2, ILG, LAY)
-C
-      ENDIF
-C
-      GWGH =  GW3GH(IG)
-C
-      ELSE IF (IB .EQ. 4)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND3 (1100 - 1400 CM-1), OVERLAPPING ABSORPTION OF H2O, N2O,   C
-C     AND CH4. DIRECT MAPPING METHOD FOR H2O AND CH4 AND N2O           C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE3Z(TAUG, CL4H2OGH(1,1,IG), CL4CH4GH(1,1,IG), 
-     1             CL4N2OGH(1,1,IG), Q, CH4, AN2O, DP, DIP, DT, INPT,
-     2             LEV1, GH, NTL, IL1, IL2, ILG, LAY)
-C
-      GWGH =  GW4GH(IG)
-C
-      ELSE IF (IB .EQ. 5)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND5 (980 - 1100 CM-1), OVERLAPPING ABSORPTION OF H2O AND O3   C
-C     DIRECT MAPPING METHOD                                            C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE2Z(TAUG, CL5H2OGH(1,1,IG), CL5O3GH(1,1,IG), Q, O3, 
-     1             DP, DIP, DT, INPT, LEV1, GH, NTL, 
-     2             IL1, IL2, ILG, LAY)
-C
-      IF (IG .LE. 2)                                                THEN
-        LC =  4
-        CALL TCONTL1(TAUG, CL5CSGH(1,1,IG), CL5CFGH(1,1,IG), Q, DP, DIP,
-     1               DT, LC, INPT, MCONT, GH, IL1, IL2, ILG, LAY)
-      ENDIF
-C
-      GWGH =  GW5GH(IG)
-C
-C----------------------------------------------------------------------C
-C     BAND (800 - 980 CM-1), NO GH                                    C
-C----------------------------------------------------------------------C
-C
-      ELSE IF (IB .EQ. 7)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND6 (540 - 800 CM-1), OVERLAPPING ABSORPTION OF H2O AND CO2   C
-C     DIRECT MAPPING METHOD. FOR IG > 4, THE CONTRIBUTION BY H2O IS    C
-C     VERY SMALL.                                                      C
-C----------------------------------------------------------------------C
-C
-      IF (IG .LE. 4)                                                THEN
-        CALL TLINE2Z(TAUG, CL7H2OGH(1,1,IG), CL7CO2GH(1,1,IG), Q, CO2, 
-     1               DP, DIP, DT, INPT, LEV1, GH, NTL, 
-     2               IL1, IL2, ILG, LAY)
+  !
+  common /bandl1gh/  gw1gh,  cl1co2gh
+  common /bandl2gh/  gw2gh,  cl2h2ogh, cl2csgh, cl2cfgh
+  common /bandl3gh/  gw3gh,  cl3h2ogh, cl3csgh, cl3cfgh
+  common /bandl4gh/  gw4gh,  cl4h2ogh, cl4n2ogh, cl4ch4gh
+  common /bandl5gh/  gw5gh,  cl5h2ogh, cl5o3gh, cl5csgh, cl5cfgh
+  !     (no band 6 for gh)
+  common /bandl7gh/  gw7gh,  cl7h2ogh, cl7co2gh, cl7o3gh
+  common /bandl8gh/  gw8gh,  cl8h2ogh
+  common /bandl9gh/  gw9gh,  cl9h2ogh
+  !
+  !     * number of vertical levels in absorber pressure-based coefficient
+  !     * array.
+  !
+  data ntl /28/
+  !
+  !     * initaug is a switch used in tline1y (as "iplus") which
+  !     * initializes taug to zero if its value is two. this is what
+  !     * we require throughout this routine.
+  !
+  data initaug /2/
+  !=======================================================================
+  if (ib == 1) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (2500 - 2200 cm-1), nongray gaseous absorption of co2.     c
+    !----------------------------------------------------------------------c
+    !
+    call tline1z(taug, cl1co2gh(1,1,ig), co2, dp, dip, dt, inpt, &
+                 lev1, gh, ntl, initaug, il1, il2, ilg, lay)
+    !
+    gwgh =  gw1gh(ig)
+    !
+  else if (ib == 2) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (2200 - 1900 cm-1), nongray gaseous absorption of h2o      c
+    !----------------------------------------------------------------------c
+    !
+    call tline1z(taug, cl2h2ogh, q, dp, dip, dt, inpt, &
+                 lev1, gh, ntl, initaug, il1, il2, ilg, lay)
+    !
+    lc =  3
+    call tcontl1(taug, cl2csgh, cl2cfgh, q, dp, dip, dt, lc, inpt, &
+                 mcont, gh, il1, il2, ilg, lay)
+    !
+    gwgh =  gw2gh(ig)
+    !
+  else if (ib == 3) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (1900 - 1400 cm-1), nongray gaseous absorption of h2o.     c
+    !----------------------------------------------------------------------c
+    !
+    call tline1z(taug, cl3h2ogh(1,1,ig), q, dp, dip, dt, inpt, &
+                 lev1, gh, ntl, initaug, il1, il2, ilg, lay)
+    !
+    if (ig == 1) then
+      lc =  4
+      call tcontl1(taug, cl3csgh, cl3cfgh, q, dp, dip, dt, lc, inpt, &
+                   mcont, gh, il1, il2, ilg, lay)
+      !
+    end if
+    !
+    gwgh =  gw3gh(ig)
+    !
+  else if (ib == 4) then
+    !
+    !----------------------------------------------------------------------c
+    !     band3 (1100 - 1400 cm-1), overlapping absorption of h2o, n2o,   c
+    !     and ch4. direct mapping method for h2o and ch4 and n2o           c
+    !----------------------------------------------------------------------c
+    !
+    call tline3z(taug, cl4h2ogh(1,1,ig), cl4ch4gh(1,1,ig), &
+                 cl4n2ogh(1,1,ig), q, ch4, an2o, dp, dip, dt, inpt, &
+                 lev1, gh, ntl, il1, il2, ilg, lay)
+    !
+    gwgh =  gw4gh(ig)
+    !
+  else if (ib == 5) then
+    !
+    !----------------------------------------------------------------------c
+    !     band5 (980 - 1100 cm-1), overlapping absorption of h2o and o3   c
+    !     direct mapping method                                            c
+    !----------------------------------------------------------------------c
+    !
+    call tline2z(taug, cl5h2ogh(1,1,ig), cl5o3gh(1,1,ig), q, o3, &
+                 dp, dip, dt, inpt, lev1, gh, ntl, &
+                 il1, il2, ilg, lay)
+    !
+    if (ig <= 2) then
+      lc =  4
+      call tcontl1(taug, cl5csgh(1,1,ig), cl5cfgh(1,1,ig), q, dp, dip, &
+                   dt, lc, inpt, mcont, gh, il1, il2, ilg, lay)
+    end if
+    !
+    gwgh =  gw5gh(ig)
+    !
+    !----------------------------------------------------------------------c
+    !     band (800 - 980 cm-1), no gh                                    c
+    !----------------------------------------------------------------------c
+    !
+  else if (ib == 7) then
+    !
+    !----------------------------------------------------------------------c
+    !     band6 (540 - 800 cm-1), overlapping absorption of h2o and co2   c
+    !     direct mapping method. for ig > 4, the contribution by h2o is    c
+    !     very small.                                                      c
+    !----------------------------------------------------------------------c
+    !
+    if (ig <= 4) then
+      call tline2z(taug, cl7h2ogh(1,1,ig), cl7co2gh(1,1,ig), q, co2, &
+                   dp, dip, dt, inpt, lev1, gh, ntl, &
+                   il1, il2, ilg, lay)
 
-C----------------------------------------------------------------------C
-C     SIMPLY ADD THE O3 EFFECT                                         C
-C----------------------------------------------------------------------C
-C
-        IF (IG .LE. 2)                                              THEN
-          DO 700 K = 1, LAY
-          DO 700 I = IL1, IL2
-            TAUG(I,K) =  TAUG(I,K) + CL7O3GH(IG) * O3(I,K) * DP(I,K)
-  700     CONTINUE
-        ENDIF
-      ELSE
-C
-        CALL TLINE1Z(TAUG, CL7CO2GH(1,1,IG), CO2, DP, DIP, DT, INPT,
-     1               LEV1, GH, NTL, INITAUG, IL1, IL2, ILG, LAY)
-      ENDIF
-C
-      GWGH =  GW7GH(IG)
-C
-      ELSE IF (IB .EQ. 8)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (340 - 540 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O.       C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE1Z(TAUG, CL8H2OGH(1,1,IG), Q, DP, DIP, DT, INPT,
-     1             LEV1, GH, NTL, INITAUG, IL1, IL2, ILG, LAY)
-C
-      GWGH =  GW8GH(IG)
-C
-      ELSE IF (IB .EQ. 9)                                           THEN
-C
-C----------------------------------------------------------------------C
-C     BAND (0 - 340 CM-1), NONGRAY GASEOUS ABSORPTION OF H2O.         C
-C----------------------------------------------------------------------C
-C
-      CALL TLINE1Z(TAUG, CL9H2OGH(1,1,IG), Q, DP, DIP, DT, INPT,
-     1             LEV1, GH, NTL, INITAUG, IL1, IL2, ILG, LAY)
-C
-      GWGH =  GW9GH(IG)
-C
-      ENDIF
-C
-      RETURN
-      END
+      !----------------------------------------------------------------------c
+      !     simply add the o3 effect                                         c
+      !----------------------------------------------------------------------c
+      !
+      if (ig <= 2) then
+        do k = 1, lay
+          do i = il1, il2
+            taug(i,k) =  taug(i,k) + cl7o3gh(ig) * o3(i,k) * dp(i,k)
+          end do
+        end do ! loop 700
+      end if
+    else
+      !
+      call tline1z(taug, cl7co2gh(1,1,ig), co2, dp, dip, dt, inpt, &
+                   lev1, gh, ntl, initaug, il1, il2, ilg, lay)
+    end if
+    !
+    gwgh =  gw7gh(ig)
+    !
+  else if (ib == 8) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (340 - 540 cm-1), nongray gaseous absorption of h2o.       c
+    !----------------------------------------------------------------------c
+    !
+    call tline1z(taug, cl8h2ogh(1,1,ig), q, dp, dip, dt, inpt, &
+                 lev1, gh, ntl, initaug, il1, il2, ilg, lay)
+    !
+    gwgh =  gw8gh(ig)
+    !
+  else if (ib == 9) then
+    !
+    !----------------------------------------------------------------------c
+    !     band (0 - 340 cm-1), nongray gaseous absorption of h2o.         c
+    !----------------------------------------------------------------------c
+    !
+    call tline1z(taug, cl9h2ogh(1,1,ig), q, dp, dip, dt, inpt, &
+                 lev1, gh, ntl, initaug, il1, il2, ilg, lay)
+    !
+    gwgh =  gw9gh(ig)
+    !
+  end if
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

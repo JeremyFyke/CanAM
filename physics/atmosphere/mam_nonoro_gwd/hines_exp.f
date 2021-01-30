@@ -1,117 +1,120 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_EXP (DATA,DATA_ZMAX,ALT,ALT_EXP,IORDER,
-     1                      IL1,IL2,LEV1,LEV2,NLONS,NLEVS)
-C
-C  This routine exponentially damps a longitude by altitude array 
-C  of data above a specified altitude.
-C
-C  Aug. 13/95 - C. McLandress
-C
-C  Output arguement:
-C  -----------------
-C
-C     * DATA = modified data array.
-C
-C  Input arguements:
-C  -----------------
-C
-C     * DATA    = original data array.
-C     * ALT     = altitudes.
-C     * ALT_EXP = altitude above which exponential decay applied.
-C     * IORDER  = 1 means vertical levels are indexed from top down 
-C     *           (i.e., highest level indexed 1 and lowest level NLEVS);
-C     *           .NE. 1 highest level is index NLEVS.
-C     * IL1     = first longitudinal index to use (IL1 >= 1).
-C     * IL2     = last longitudinal index to use (IL1 <= IL2 <= NLONS).
-C     * LEV1    = first altitude level to use (LEV1 >=1). 
-C     * LEV2    = last altitude level to use (LEV1 < LEV2 <= NLEVS).
-C     * NLONS   = number of longitudes.
-C     * NLEVS   = number of vertical
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine hines_exp (data,data_zmax,alt,alt_exp,iorder, &
+                            il1,il2,lev1,lev2,nlons,nlevs)
+  !
+  !  this routine exponentially damps a longitude by altitude array
+  !  of data above a specified altitude.
+  !
+  !  aug. 13/95 - c. mclandress
+  !
+  !  output arguement:
+  !  -----------------
+  !
+  !     * data = modified data array.
+  !
+  !  input arguements:
+  !  -----------------
+  !
+  !     * data    = original data array.
+  !     * alt     = altitudes.
+  !     * alt_exp = altitude above which exponential decay applied.
+  !     * iorder  = 1 means vertical levels are indexed from top down
+  !     *           (i.e., highest level indexed 1 and lowest level nlevs)
+  !     *           /= 1 highest level is index nlevs.
+  !     * il1     = first longitudinal index to use (il1 >= 1).
+  !     * il2     = last longitudinal index to use (il1 <= il2 <= nlons).
+  !     * lev1    = first altitude level to use (lev1 >=1).
+  !     * lev2    = last altitude level to use (lev1 < lev2 <= nlevs).
+  !     * nlons   = number of longitudes.
+  !     * nlevs   = number of vertical
+  !
+  implicit none
 
-C  Input work arrays:
-C  ------------------
-C
-C     * DATA_ZMAX = data values just above altitude ALT_EXP.
-C
-      INTEGER IORDER            !<Variable description\f$[units]\f$	
-      INTEGER IL1               !<Variable description\f$[units]\f$	
-      INTEGER IL2               !<Variable description\f$[units]\f$	
-      INTEGER LEV1              !<Variable description\f$[units]\f$	
-      INTEGER LEV2              !<Variable description\f$[units]\f$	
-      INTEGER NLONS             !<Variable description\f$[units]\f$	
-      INTEGER NLEVS             !<Variable description\f$[units]\f$	
-      REAL    ALT_EXP           !<Variable description\f$[units]\f$	
-      REAL    DATA(NLONS,NLEVS) !<Variable description\f$[units]\f$	
-      REAL    DATA_ZMAX(NLONS)  !<Variable description\f$[units]\f$	
-      REAL    ALT(NLONS,NLEVS)  !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !  input work arrays:
+  !  ------------------
+  !
+  !     * data_zmax = data values just above altitude alt_exp.
+  !
+  integer :: iorder !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  integer :: lev1 !< Variable description\f$[units]\f$
+  integer :: lev2 !< Variable description\f$[units]\f$
+  integer :: nlons !< Variable description\f$[units]\f$
+  integer :: nlevs !< Variable description\f$[units]\f$
+  real    :: alt_exp !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: data !< Variable description\f$[units]\f$
+  real    :: data_zmax(nlons) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C  Internal variables.
-C  -------------------
-C
-      INTEGER  LEVBOT, LEVTOP, LINCR, I, L
-      REAL    HSCALE
-      DATA  HSCALE / 5.E3 /
-C-----------------------------------------------------------------------     
-C
-C  Index of lowest altitude level (bottom of drag calculation).
-C
-      LEVBOT = LEV2
-      LEVTOP = LEV1
-      LINCR  = 1
-      IF (IORDER.NE.1)  THEN
-        LEVBOT = LEV1
-        LEVTOP = LEV2
-        LINCR  = -1
-      END IF
-C
-C  Data values at first level above ALT_EXP.
-C
-      DO 20 I = IL1,IL2
-        DO 10 L = LEVTOP,LEVBOT,LINCR
-          IF (ALT(I,L) .GE. ALT_EXP)  THEN
-            DATA_ZMAX(I) = DATA(I,L) 
-          END IF   
- 10     CONTINUE
- 20   CONTINUE
-C
-C  Exponentially damp field above ALT_EXP to model top at L=1.
-C
-      DO 40 L = 1,LEV2 
-        DO 30 I = IL1,IL2
-          IF (ALT(I,L) .GE. ALT_EXP)  THEN
-            DATA(I,L) = DATA_ZMAX(I) * EXP( (ALT_EXP-ALT(I,L))/HSCALE )
-          END IF
- 30     CONTINUE
- 40   CONTINUE
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  !
+  !  internal variables.
+  !  -------------------
+  !
+  integer  :: levbot
+  integer  :: levtop
+  integer  :: lincr
+  integer  :: i
+  integer  :: l
+  real    :: hscale
+  data  hscale / 5.e3 /
+  !-----------------------------------------------------------------------
+  !
+  !  index of lowest altitude level (bottom of drag calculation).
+  !
+  levbot = lev2
+  levtop = lev1
+  lincr  = 1
+  if (iorder /= 1) then
+    levbot = lev1
+    levtop = lev2
+    lincr  = - 1
+  end if
+  !
+  !  data values at first level above alt_exp.
+  !
+  do i = il1,il2
+    do l = levtop,levbot,lincr
+      if (alt(i,l) >= alt_exp) then
+        data_zmax(i) = data(i,l)
+      end if
+    end do ! loop 10
+  end do ! loop 20
+  !
+  !  exponentially damp field above alt_exp to model top at l=1.
+  !
+  do l = 1,lev2
+    do i = il1,il2
+      if (alt(i,l) >= alt_exp) then
+        data(i,l) = data_zmax(i) * exp( (alt_exp - alt(i,l))/hscale)
+      end if
+    end do ! loop 30
+  end do ! loop 40
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

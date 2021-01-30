@@ -1,341 +1,385 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SSALTAERO5(EXTA,  EXOMA, EXOMGA, FA, ABSA, 
-     1                      EXTA055, OMA055, GA055,
-     2                      EXTB, ODFB, SSAB, ABSB, EXTB055, ODF055, 
-     3                      SSA055, ABS055, RH, ALOAD1,  ALOAD2, 
-     4                      IL1, IL2, ILG, LAY) 
-C
-C     * APR 23, 2012 - J.LI & Y.PENG. NEW VERSION FOR GCM16:
-C     *                             - ADD THE OPTICAL DEPTH CALCULATION
-C     *                             FOR 0.55 UM, TWO MODES ARE 0.732 AND
-C     *                             6.13 UM AS THE WET SIZE, PLEASE NOTE
-C     *                             THE BAND CALCULTION ARE BASED ON DRY
-C     *                             RECALCUTE THE 4 BAND SHORTWAVE PART
-C     *                             TO MAKE IT IN THE SAME SIZE AS 0.55
-C     *                             KEEP THE LONGWAVE PART AS BEFORE (GLEN).
-C     * FEB 13,2009 - M.LAZARE. PREVIOUS VERSION SSALTAERO4 FOR GCM15H/I:
-C     *                         - RHMAX LOWERED FROM 0.98 TO 0.95. 
-C     *                         - USE BOUNDED RH (SRH) INSTEAD OF RH TO
-C     *                           CALCULATE GROWTH FACTOR X.
-C     * DEC 05,2007 - M.LAZARE. PREVIOUS VERSION SSALTAERO3 FOR GCM15G:
-C     *                         - SRH,FRH,SLOAD1,SLOAD2 NOW INTERNAL 
-C     *                           WORK ARRAYS.
-C     * JUN 19/06 -  M.LAZARE. PREVIOUS VERSION SSALTAERO2 FOR GCM15F:
-C     *                        - COSMETIC: USE VARIABLE INSTEAD OF 
-C     *                          CONSTANT IN INTRINSICS SUCH AS "MAX",
-C     *                          SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                          WITH REAL*8.  
-C     * APR 25,2003 - J.LI.    PREVIOUS VERSION SSALTAERO FOR UP TO
-C     *                        AND INCLUDING GCM15E.  
-C----------------------------------------------------------------------C
-C     CALCULATION OF OPTICAL PROPERTIES FOR SEA SALT WITH TWO MODES    C
-C                                                                      C
-C     EXTA:   EXTINCTION COEFFICIENT                                   C
-C     EXOMA:  EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO    C
-C     EXOMGA: EXOMA TIMES ASYMMETRY FACTOR                             C
-C     FA:     SQUARE OF ASYMMETRY FACTOR                               C
-C     ABSA:   ABSORPTION COEFFICIENT                                   C
-C     RH:     RELATIVE HUMIDITY                                        C
-C     SLOAD1: SEA SALT LOADING FOR FINE MODE                           C
-C     SLOAD2: SEA SALT LOADING FOR COARSE MODE                         C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      PARAMETER (NBS = 4, NBL = 9)
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTA       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: EXOMA      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: EXOMGA     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: FA         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: ABSB       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: ODFB       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: EXTB       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS):: SSAB       !<Variable description\f$[units]\f$
-      REAL ABSA(ILG,LAY,NBL)
-C
-      REAL, DIMENSION(ILG,LAY):: EXTA055        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: OMA055         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: GA055          !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: EXTB055        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: ODF055         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: SSA055         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: ABS055         !<Variable description\f$[units]\f$
-C
-C     * INPUT ARRAYS.
-C
-      REAL, DIMENSION(ILG,LAY):: RH             !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: ALOAD1         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY):: ALOAD2         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INTERNAL WORK ARRAYS.
-C
-      REAL, DIMENSION(ILG,LAY):: SRH, FRH, SLOAD1, SLOAD2
-      REAL, DIMENSION(4,NBS,2):: SE, SW, SG
-      REAL SA(4,NBL,2)
-C
-      REAL   SE055(4,2),CW055(2,2),G055(4,2)
-      REAL   SLOAD551(ILG,LAY), SLOAD552(ILG,LAY)
-      REAL   FACSS
-C
-CCCC Jiangnan corrected parameters for band calculation
-C
-        DATA (((SE(I,J,K), I = 1, 4), J = 1, NBS), K= 1, 2) /
-     1  1.391E+00,-1.545E-01, 4.648E-02, 1.281E+00,
-     1  1.309E+00, 5.348E-02, 5.152E-02, 1.226E+00,
-     1  8.957E-01, 3.558E-01, 4.128E-02, 9.062E-01,
-     1  4.099E-01, 3.625E-01, 1.496E-02, 4.504E-01,
-     2  1.317E-01,-7.488E-03, 4.379E-03, 1.218E-01,
-     2  1.362E-01,-9.357E-03, 4.498E-03, 1.262E-01,
-     2  1.434E-01,-1.308E-02, 4.664E-03, 1.330E-01,
-     2  1.554E-01,-1.798E-02, 5.028E-03, 1.330E-01           /
-C
-        DATA (((SW(I,J,K), I = 1, 4), J = 1, NBS), K= 1, 2) /
-     1  3.938E-06,-2.809E-06, 5.888E-09, 8.927E-06,
-     1  3.236E-04,-2.417E-04,-6.789E-07, 7.616E-04,
-     1  3.045E-03,-1.918E-03,-1.590E-04, 4.597E-03,
-     1  2.221E-01,-6.472E-03, 1.382E-03, 3.493E-02,
-     2  3.277E-05,-2.335E-05, 9.002E-08, 7.038E-05,
-     2  2.869E-03,-2.044E-03, 4.838E-06, 6.325E-03,
-     2  1.950E-02,-8.772E-03,-1.112E-03, 2.904E-02,
-     2  2.218E-01, 3.505E-02,-4.841E-03, 9.729E-02          /
-C
-        DATA (((SG(I,J,K), I = 1, 4), J = 1, NBS), K= 1, 2) /
-     1  7.667E-01, 1.750E-02,-2.244E-03, 6.964E-01,
-     1  7.764E-01, 2.025E-02,-3.875E-04, 7.049E-01,
-     1  7.682E-01, 4.617E-02, 2.603E-04, 7.028E-01,
-     1  7.245E-01, 7.342E-02,-3.145E-03, 6.550E-01,
-     2  8.102E-01, 7.596E-02, 1.021E-02, 7.908E-01,
-     2  8.030E-01, 7.067E-02, 3.140E-03, 7.784E-01,
-     2  7.973E-01, 4.625E-02,-8.634E-04, 7.613E-01,
-     2  8.404E-01, 3.119E-02,-2.783E-03, 7.470E-01          /
-C
-        DATA (((SA(I,J,K), I = 1, 4), J = 1, NBL), K= 1, 2) /
-     1  1.300E-02, 2.315E-02,-3.508E-04, 2.517E-03,
-     1  1.322E-02, 2.226E-02,-4.119E-04, 3.647E-03,
-     1  4.858E-02, 7.799E-02, 7.454E-04, 1.185E-02,
-     1  2.469E-02, 2.915E-02,-4.593E-04, 1.497E-02,
-     1  2.434E-02, 3.196E-02,-3.737E-04, 1.115E-02,
-     1  4.888E-02, 7.948E-02, 1.013E-03, 6.968E-03,
-     1  9.355E-02, 1.607E-01, 3.343E-03, 1.769E-02,
-     1  6.312E-02, 9.555E-02, 8.945E-05, 3.203E-02,
-     1  2.530E-02, 2.432E-02,-4.512E-04, 1.908E-02,
-     2  1.621E-02, 1.378E-02, 6.919E-04, 3.440E-03,
-     2  1.691E-02, 1.455E-02, 7.138E-04, 5.132E-03,
-     2  4.295E-02, 1.331E-02, 1.832E-03, 1.481E-02,
-     2  2.903E-02, 1.505E-02, 1.161E-03, 2.070E-02,
-     2  2.939E-02, 1.525E-02, 1.167E-03, 1.781E-02,
-     2  4.336E-02, 1.393E-02, 1.806E-03, 1.142E-02,
-     2  6.891E-02, 7.288E-03, 2.792E-03, 2.550E-02,
-     2  6.488E-02, 1.362E-02, 2.775E-03, 4.389E-02,
-     2  2.800E-02, 9.300E-03, 1.212E-03, 2.329E-02           /
+subroutine ssaltaero5(exta,  exoma, exomga, fa, absa, &
+                      exta055, oma055, ga055, &
+                      extb, odfb, ssab, absb, extb055, odf055, &
+                      ssa055, abs055, rh, aload1,  aload2, &
+                      il1, il2, ilg, lay)
+  !
+  !     * apr 23, 2012 - j.li & y.peng. new version for gcm16:
+  !     *                             - add the optical depth calculation
+  !     *                             for 0.55 um, two modes are 0.732 and
+  !     *                             6.13 um as the wet size, please note
+  !     *                             the band calcultion are based on dry
+  !     *                             recalcute the 4 band shortwave part
+  !     *                             to make it in the same size as 0.55
+  !     *                             keep the longwave part as before (glen).
+  !     * feb 13,2009 - m.lazare. previous version ssaltaero4 for gcm15h/i:
+  !     *                         - rhmax lowered from 0.98 to 0.95.
+  !     *                         - use bounded rh (srh) instead of rh to
+  !     *                           calculate growth factor x.
+  !     * dec 05,2007 - m.lazare. previous version ssaltaero3 for gcm15g:
+  !     *                         - srh,frh,sload1,sload2 now internal
+  !     *                           work arrays.
+  !     * jun 19/06 -  m.lazare. previous version ssaltaero2 for gcm15f:
+  !     *                        - cosmetic: use variable instead of
+  !     *                          constant in intrinsics such as "max",
+  !     *                          so that can compile in 32-bit mode
+  !     *                          with real(8).
+  !     * apr 25,2003 - j.li.    previous version ssaltaero for up to
+  !     *                        and including gcm15e.
+  !----------------------------------------------------------------------c
+  !     calculation of optical properties for sea salt with two modes    c
+  !                                                                      c
+  !     exta:   extinction coefficient                                   c
+  !     exoma:  extinction coefficient times single scattering albedo    c
+  !     exomga: exoma times asymmetry factor                             c
+  !     fa:     square of asymmetry factor                               c
+  !     absa:   absorption coefficient                                   c
+  !     rh:     relative humidity                                        c
+  !     sload1: sea salt loading for fine mode                           c
+  !     sload2: sea salt loading for coarse mode                         c
+  !----------------------------------------------------------------------c
+  implicit none
+  real :: abs1
+  real :: abs2
+  real :: exom1
+  real :: exom2
+  real :: exomg1
+  real :: exomg2
+  real :: ext0551
+  real :: ext0552
+  real :: ext1
+  real :: ext2
+  real :: g1
+  real :: g2
+  real :: ga0551
+  real :: ga0552
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: lay
+  integer :: nbl
+  integer :: nbs
+  real :: om0551
+  real :: om0552
+  real :: om1
+  real :: om2
+  real :: omasum
+  real :: rhmax
+  real :: tmass
+  real :: x
+  !
+  parameter (nbs = 4, nbl = 9)
+  !
+  !     * output arrays.
+  !
+  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbl) :: absa
+  !
+  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg,lay) :: rh !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: aload1 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: aload2 !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * internal work arrays.
+  !
+  real, dimension(ilg,lay) :: srh
+  real, dimension(ilg,lay) :: frh
+  real, dimension(ilg,lay) :: sload1
+  real, dimension(ilg,lay) :: sload2
+  real, dimension(4,nbs,2) :: se
+  real, dimension(4,nbs,2) :: sw
+  real, dimension(4,nbs,2) :: sg
+  real, dimension(4,nbl,2) :: sa
+  !
+  real   :: se055(4,2)
+  real   :: cw055(2,2)
+  real   :: g055(4,2)
+  real   :: sload551(ilg,lay)
+  real   :: sload552(ilg,lay)
+  real   :: facss
+  !
+  ! ccc jiangnan corrected parameters for band calculation
+  !
+  data (((se(i,j,k), i = 1, 4), j = 1, nbs), k = 1, 2) / &
+                         1.391e+00, - 1.545e-01, 4.648e-02, 1.281e+00, &
+                         1.309e+00, 5.348e-02, 5.152e-02, 1.226e+00, &
+                         8.957e-01, 3.558e-01, 4.128e-02, 9.062e-01, &
+                         4.099e-01, 3.625e-01, 1.496e-02, 4.504e-01, &
+                         1.317e-01, - 7.488e-03, 4.379e-03, 1.218e-01, &
+                         1.362e-01, - 9.357e-03, 4.498e-03, 1.262e-01, &
+                         1.434e-01, - 1.308e-02, 4.664e-03, 1.330e-01, &
+                         1.554e-01, - 1.798e-02, 5.028e-03, 1.330e-01           /
+  !
+  data (((sw(i,j,k), i = 1, 4), j = 1, nbs), k = 1, 2) / &
+                         3.938e-06, - 2.809e-06, 5.888e-09, 8.927e-06, &
+                         3.236e-04, - 2.417e-04, - 6.789e-07, 7.616e-04, &
+                         3.045e-03, - 1.918e-03, - 1.590e-04, 4.597e-03, &
+                         2.221e-01, - 6.472e-03, 1.382e-03, 3.493e-02, &
+                         3.277e-05, - 2.335e-05, 9.002e-08, 7.038e-05, &
+                         2.869e-03, - 2.044e-03, 4.838e-06, 6.325e-03, &
+                         1.950e-02, - 8.772e-03, - 1.112e-03, 2.904e-02, &
+                         2.218e-01, 3.505e-02, - 4.841e-03, 9.729e-02          /
+  !
+  data (((sg(i,j,k), i = 1, 4), j = 1, nbs), k = 1, 2) / &
+                         7.667e-01, 1.750e-02, - 2.244e-03, 6.964e-01, &
+                         7.764e-01, 2.025e-02, - 3.875e-04, 7.049e-01, &
+                         7.682e-01, 4.617e-02, 2.603e-04, 7.028e-01, &
+                         7.245e-01, 7.342e-02, - 3.145e-03, 6.550e-01, &
+                         8.102e-01, 7.596e-02, 1.021e-02, 7.908e-01, &
+                         8.030e-01, 7.067e-02, 3.140e-03, 7.784e-01, &
+                         7.973e-01, 4.625e-02, - 8.634e-04, 7.613e-01, &
+                         8.404e-01, 3.119e-02, - 2.783e-03, 7.470e-01          /
+  !
+  data (((sa(i,j,k), i = 1, 4), j = 1, nbl), k = 1, 2) / &
+                         1.300e-02, 2.315e-02, - 3.508e-04, 2.517e-03, &
+                         1.322e-02, 2.226e-02, - 4.119e-04, 3.647e-03, &
+                         4.858e-02, 7.799e-02, 7.454e-04, 1.185e-02, &
+                         2.469e-02, 2.915e-02, - 4.593e-04, 1.497e-02, &
+                         2.434e-02, 3.196e-02, - 3.737e-04, 1.115e-02, &
+                         4.888e-02, 7.948e-02, 1.013e-03, 6.968e-03, &
+                         9.355e-02, 1.607e-01, 3.343e-03, 1.769e-02, &
+                         6.312e-02, 9.555e-02, 8.945e-05, 3.203e-02, &
+                         2.530e-02, 2.432e-02, - 4.512e-04, 1.908e-02, &
+                         1.621e-02, 1.378e-02, 6.919e-04, 3.440e-03, &
+                         1.691e-02, 1.455e-02, 7.138e-04, 5.132e-03, &
+                         4.295e-02, 1.331e-02, 1.832e-03, 1.481e-02, &
+                         2.903e-02, 1.505e-02, 1.161e-03, 2.070e-02, &
+                         2.939e-02, 1.525e-02, 1.167e-03, 1.781e-02, &
+                         4.336e-02, 1.393e-02, 1.806e-03, 1.142e-02, &
+                         6.891e-02, 7.288e-03, 2.792e-03, 2.550e-02, &
+                         6.488e-02, 1.362e-02, 2.775e-03, 4.389e-02, &
+                         2.800e-02, 9.300e-03, 1.212e-03, 2.329e-02           /
 
-C
-        DATA ((SE055(I,K), I = 1, 4), K= 1, 2) /
-     1  1.415E+00,-1.692E-01, 4.704E-02, 1.30086, 
-     1  1.320E-01,-7.585E-03, 4.385E-03, 0.12199             /
-C
-        DATA ((CW055(I,K), I = 1, 2), K= 1, 2) /
-     1  0.99999,  0.99999, 
-     1  0.99999,  0.99999                                    /
-C
-        DATA ((G055(I,K), I = 1, 4), K= 1, 2)  /
-     1  7.646E-01, 4.447E-02,-1.197E-03, 0.69225,
-     1  7.731E-01,-6.938E-02, 1.272E-02, 0.79106             /
-C
-      DATA RHMAX /0.95/
-C
-C----------------------------------------------------------------------C
-C     SEA SALT WITH TWO MODES: ACCUMULATION MODE WITH MODEL RADIUS     C
-C     0.209 UM, SIGMA 2.03; COARSE MODE WITH MODEL RADIUS 1.75 UM,     C
-C     SIGMA 2.03. DENSITY 2.24 KG/M^3                                  C
-C                                                                      C
-C     SOLAR, SE: SPECIFIC EXTINCTION, OMA: SINGLE SCATTERING ALBEDO,   C
-C     GA: ASYMMETRY FACTOR, EXTA: EXTINCTION COEFFICIENT               C
-C     FACTOR 10000 BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOL C
-C     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV WE USE SAME  C
-C     DP (AIR DENSITY * LAYER THICKNESS) IS USED FOR BOTH GA AND       C
-C     AEROSOL. ALOAD S SALT AEROSOL LOADING IN UNIT G (AEROSOL) / G    C
-C     (AIR). TAU = ALOAD * SPECIFIC EXTINCTION * AIR DENSITY *         C
-C     LAYER THICKNESS                                                  C
-C     DATA BY G. LENSINS, CODE BY J. LI (2002, 2)                      C
-C----------------------------------------------------------------------C
-C
-      FACSS              =  0.90
-      DO 100 K = 1, LAY
-      DO 100 I = IL1, IL2
-        SRH(I,K)         =  MIN (RH(I,K), RHMAX)
-        FRH(I,K)         =  1.0 / (SRH(I,K) - 1.05)
-        X                =  10000.0 * EXP(2.9115E-03 + 1.5673 * 
-     1                      SRH(I,K) + 1.1818E-02 / ((SRH(I,K) - 1.06) *
-     2                      (SRH(I,K) - 1.06)))
-        SLOAD1(I,K)      =  X * ALOAD1(I,K)
-        SLOAD2(I,K)      =  X * ALOAD2(I,K)
-        SLOAD551(I,K)    =  X * ALOAD1(I,K) * FACSS
-        SLOAD552(I,K)    =  X * (ALOAD2(I,K) + ALOAD1(I,K)*(1.0-FACSS)) 
-  100 CONTINUE
-C
-      DO 200 J = 1, NBS
-      DO 200 K = 1, LAY
-      DO 200 I = IL1, IL2
-        IF (RH(I,K) .GE. 0.45)                                      THEN
-          EXT1           =  SLOAD551(I,K) * (SE(1,J,1) + SE(2,J,1) * 
-     1                      SRH(I,K) + SE(3,J,1) * FRH(I,K))
-          EXT2           =  SLOAD552(I,K) * (SE(1,J,2) + SE(2,J,2) * 
-     1                      SRH(I,K) + SE(3,J,2) * FRH(I,K))
-C
-          OM1            =  1.0 - (SW(1,J,1) + SW(2,J,1) * SRH(I,K) + 
-     1                      SW(3,J,1) * FRH(I,K))
-          OM2            =  1.0 - (SW(1,J,2) + SW(2,J,2) * SRH(I,K) +
-     1                      SW(3,J,2) * FRH(I,K))
-          EXOM1          =  EXT1 * OM1
-          EXOM2          =  EXT2 * OM2
-C
-          G1             =  SG(1,J,1) + SG(2,J,1) * SRH(I,K) + 
-     1                      SG(3,J,1) * FRH(I,K)
-          G2             =  SG(1,J,2) + SG(2,J,2) * SRH(I,K) + 
-     1                      SG(3,J,2) * FRH(I,K)
-          EXOMG1         =  EXOM1 * G1
-          EXOMG2         =  EXOM2 * G2 
-C 
-          ABSB(I,K,J)    =  EXT1 * (1.0 - OM1) + EXT2 * (1.0 - OM2)   
-C
-        ELSE
-          EXT1           =  SLOAD551(I,K) * SE(4,J,1)
-          EXT2           =  SLOAD552(I,K) * SE(4,J,2)
-          EXOM1          =  EXT1 * (1.0 - SW(4,J,1))
-          EXOM2          =  EXT2 * (1.0 - SW(4,J,2))
-          G1             =  SG(4,J,1)
-          G2             =  SG(4,J,2)
-          EXOMG1         =  EXOM1 * G1
-          EXOMG2         =  EXOM2 * G2
+  !
+  data ((se055(i,k), i = 1, 4), k = 1, 2) / &
+                         1.415e+00, - 1.692e-01, 4.704e-02, 1.30086, &
+                         1.320e-01, - 7.585e-03, 4.385e-03, 0.12199             /
+  !
+  data ((cw055(i,k), i = 1, 2), k = 1, 2) / &
+                         0.99999,  0.99999, &
+                         0.99999,  0.99999                                    /
+  !
+  data ((g055(i,k), i = 1, 4), k = 1, 2)  / &
+                        7.646e-01, 4.447e-02, - 1.197e-03, 0.69225, &
+                        7.731e-01, - 6.938e-02, 1.272e-02, 0.79106             /
+  !
+  data rhmax /0.95/
+  !
+  !----------------------------------------------------------------------c
+  !     sea salt with two modes: accumulation mode with model radius     c
+  !     0.209 um, sigma 2.03; coarse mode with model radius 1.75 um,     c
+  !     sigma 2.03. density 2.24 kg/m^3                                  c
+  !                                                                      c
+  !     solar, se: specific extinction, oma: single scattering albedo,   c
+  !     ga: asymmetry factor, exta: extinction coefficient               c
+  !     factor 10000 because the unit of specific extinction for aerosol c
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv we use same  c
+  !     dp (air density * layer thickness) is used for both ga and       c
+  !     aerosol. aload s salt aerosol loading in unit g (aerosol) / g    c
+  !     (air). tau = aload * specific extinction * air density *         c
+  !     layer thickness                                                  c
+  !     data by g. lensins, code by j. li (2002, 2)                      c
+  !----------------------------------------------------------------------c
+  !
+  facss              =  0.90
+  do k = 1, lay
+    do i = il1, il2
+      srh(i,k)         =  min (rh(i,k), rhmax)
+      frh(i,k)         =  1.0 / (srh(i,k) - 1.05)
+      x                =  10000.0 * exp(2.9115e-03 + 1.5673 * &
+                         srh(i,k) + 1.1818e-02 / ((srh(i,k) - 1.06) * &
+                         (srh(i,k) - 1.06)))
+      sload1(i,k)      =  x * aload1(i,k)
+      sload2(i,k)      =  x * aload2(i,k)
+      sload551(i,k)    =  x * aload1(i,k) * facss
+      sload552(i,k)    =  x * (aload2(i,k) + aload1(i,k) * (1.0 - facss))
+    end do
+  end do ! loop 100
+  !
+  do j = 1, nbs
+    do k = 1, lay
+      do i = il1, il2
+        if (rh(i,k) >= 0.45) then
+          ext1           =  sload551(i,k) * (se(1,j,1) + se(2,j,1) * &
+                           srh(i,k) + se(3,j,1) * frh(i,k))
+          ext2           =  sload552(i,k) * (se(1,j,2) + se(2,j,2) * &
+                           srh(i,k) + se(3,j,2) * frh(i,k))
+          !
+          om1            =  1.0 - (sw(1,j,1) + sw(2,j,1) * srh(i,k) + &
+                           sw(3,j,1) * frh(i,k))
+          om2            =  1.0 - (sw(1,j,2) + sw(2,j,2) * srh(i,k) + &
+                           sw(3,j,2) * frh(i,k))
+          exom1          =  ext1 * om1
+          exom2          =  ext2 * om2
+          !
+          g1             =  sg(1,j,1) + sg(2,j,1) * srh(i,k) + &
+                           sg(3,j,1) * frh(i,k)
+          g2             =  sg(1,j,2) + sg(2,j,2) * srh(i,k) + &
+                           sg(3,j,2) * frh(i,k)
+          exomg1         =  exom1 * g1
+          exomg2         =  exom2 * g2
+          !
+          absb(i,k,j)    =  ext1 * (1.0 - om1) + ext2 * (1.0 - om2)
+          !
+        else
+          ext1           =  sload551(i,k) * se(4,j,1)
+          ext2           =  sload552(i,k) * se(4,j,2)
+          exom1          =  ext1 * (1.0 - sw(4,j,1))
+          exom2          =  ext2 * (1.0 - sw(4,j,2))
+          g1             =  sg(4,j,1)
+          g2             =  sg(4,j,2)
+          exomg1         =  exom1 * g1
+          exomg2         =  exom2 * g2
 
-          ABSB(I,K,J)    =  EXT1 * SW(4,J,1) + EXT2 * SW(4,J,2)
-        ENDIF
-C
-        EXTA(I,K,J)      =  EXTA(I,K,J) + EXT1 + EXT2
-        EXOMA(I,K,J)     =  EXOMA(I,K,J) + EXOM1 + EXOM2
-        EXOMGA(I,K,J)    =  EXOMGA(I,K,J) + EXOMG1 + EXOMG2
-        FA(I,K,J)        =  FA(I,K,J) + EXOMG1 * G1 + EXOMG2 * G2
-C
-        TMASS            =  10000.0 * (ALOAD1(I,K) + ALOAD2(I,K))
-        IF (TMASS.GT.1.E-15) THEN
-         EXTB(I,K,J)     =  (EXT1 + EXT2) / TMASS
-        ELSE
-         EXTB(I,K,J)     =  0.0
-        ENDIF
-        IF (ALOAD1(I,K).GT.1.E-19) THEN
-         ODFB(I,K,J)     =  EXT1 / (10000.0 * ALOAD1(I,K))
-        ELSE
-         ODFB(I,K,J)     =  0.0
-        ENDIF
-C
-        IF ((EXT1 + EXT2) .GT. 1.E-20) THEN
-         SSAB(I,K,J)     =  (EXOM1 + EXOM2) / (EXT1 + EXT2)
-        ELSE
-         SSAB(I,K,J)     =  0.0
-        ENDIF
-C
-  200  CONTINUE
-C
-      DO 250 K = 1, LAY
-      DO 250 I = IL1, IL2
-        IF (RH(I,K) .GE. 0.45) THEN
-          EXT0551        =  SLOAD551(I,K) * (SE055(1,1) + SE055(2,1) *
-     1                      SRH(I,K) + SE055(3,1) * FRH(I,K))
-          EXT0552        =  SLOAD552(I,K) * (SE055(1,2) + SE055(2,2) *
-     1                      SRH(I,K) + SE055(3,2) * FRH(I,K))
-C
-          OM0551         =  CW055(1,1)
-          OM0552         =  CW055(1,2)
-C
-          GA0551         =  G055(1,1) + G055(2,1) * SRH(I,K) +
-     1                      G055(3,1) * FRH(I,K)
-          GA0552         =  G055(1,2) + G055(2,2) * SRH(I,K) +
-     1                      G055(3,2) * FRH(I,K)
-        ELSE
-          EXT0551        =  SLOAD551(I,K) * SE055(4,1)
-          EXT0552        =  SLOAD552(I,K) * SE055(4,2)
-          OM0551         =  CW055(2,1)
-          OM0552         =  CW055(2,2)
-          GA0551         =  G055(4,1)
-          GA0552         =  G055(4,2)
-        ENDIF
-C
-        EXTA055(I,K)     =  EXTA055(I,K) + EXT0551 + EXT0552
-        OMASUM           =  EXT0551 * OM0551 + EXT0552 * OM0552
-        OMA055(I,K)      =  OMA055(I,K) + OMASUM
-        GA055(I,K)       =  GA055(I,K) + (EXT0551 * OM0551 * GA0551 * 
-     1                      GA0551 + EXT0552 * OM0552 * GA0552 * GA0552)
-C
-        ABS055(I,K)      =  EXT0551*(1.0 - OM0551) + 
-     1                      EXT0552*(1.0 - OM0552)
-        TMASS            =  10000.0 * (ALOAD1(I,K) + ALOAD2(I,K))
-        IF (TMASS.GT.1.E-15) THEN
-         EXTB055(I,K)    =  (EXT0551 + EXT0552) / TMASS
-        ELSE
-         EXTB055(I,K)    =  0.0
-        ENDIF
-        IF (ALOAD1(I,K).GT.1.E-19) THEN
-         ODF055(I,K)     =  EXT0551 / (10000.0 * ALOAD1(I,K))
-        ELSE
-         ODF055(I,K)     =  0.0
-        ENDIF
-C
-        IF ((EXT0551+EXT0552).GT.1.E-20) THEN
-         SSA055(I,K)     =  OMASUM / (EXT0551 + EXT0552)
-        ELSE
-         SSA055(I,K)     =  0.0
-        ENDIF
-C
- 250  CONTINUE
-C
-C----------------------------------------------------------------------C
-C     INFRARED, SA: SPECIFIC ABSORPTANCE, ABS: ABSORPTION              C
-C----------------------------------------------------------------------C
-C
-      DO 400 J = 1, NBL
-      DO 400 K = 1, LAY
-      DO 400 I = IL1, IL2
-C
-        IF (RH(I,K) .GE. 0.45)                                      THEN
-          ABS1           =  SLOAD551(I,K) * (SA(1,J,1) + SA(2,J,1) *
-     1                      SRH(I,K) + SA(3,J,1) * FRH(I,K))
-          ABS2           =  SLOAD552(I,K) * (SA(1,J,2) + SA(2,J,2) *
-     1                      SRH(I,K) + SA(3,J,2) * FRH(I,K))
-        ELSE
-          ABS1           =  SLOAD551(I,K) * SA(4,J,1)
-          ABS2           =  SLOAD552(I,K) * SA(4,J,2)
-        ENDIF
-C
-        ABSA(I,K,J)      =  ABSA(I,K,J) + ABS1 + ABS2
- 400  CONTINUE
-C
-      RETURN
-      END
+          absb(i,k,j)    =  ext1 * sw(4,j,1) + ext2 * sw(4,j,2)
+        end if
+        !
+        exta(i,k,j)      =  exta(i,k,j) + ext1 + ext2
+        exoma(i,k,j)     =  exoma(i,k,j) + exom1 + exom2
+        exomga(i,k,j)    =  exomga(i,k,j) + exomg1 + exomg2
+        fa(i,k,j)        =  fa(i,k,j) + exomg1 * g1 + exomg2 * g2
+        !
+        tmass            =  10000.0 * (aload1(i,k) + aload2(i,k))
+        if (tmass > 1.e-15) then
+          extb(i,k,j)     =  (ext1 + ext2) / tmass
+        else
+          extb(i,k,j)     =  0.0
+        end if
+        if (aload1(i,k) > 1.e-19) then
+          odfb(i,k,j)     =  ext1 / (10000.0 * aload1(i,k))
+        else
+          odfb(i,k,j)     =  0.0
+        end if
+        !
+        if ((ext1 + ext2) > 1.e-20) then
+          ssab(i,k,j)     =  (exom1 + exom2) / (ext1 + ext2)
+        else
+          ssab(i,k,j)     =  0.0
+        end if
+        !
+      end do
+    end do
+  end do ! loop 200
+  !
+  do k = 1, lay
+    do i = il1, il2
+      if (rh(i,k) >= 0.45) then
+        ext0551        =  sload551(i,k) * (se055(1,1) + se055(2,1) * &
+                         srh(i,k) + se055(3,1) * frh(i,k))
+        ext0552        =  sload552(i,k) * (se055(1,2) + se055(2,2) * &
+                         srh(i,k) + se055(3,2) * frh(i,k))
+        !
+        om0551         =  cw055(1,1)
+        om0552         =  cw055(1,2)
+        !
+        ga0551         =  g055(1,1) + g055(2,1) * srh(i,k) + &
+                         g055(3,1) * frh(i,k)
+        ga0552         =  g055(1,2) + g055(2,2) * srh(i,k) + &
+                         g055(3,2) * frh(i,k)
+      else
+        ext0551        =  sload551(i,k) * se055(4,1)
+        ext0552        =  sload552(i,k) * se055(4,2)
+        om0551         =  cw055(2,1)
+        om0552         =  cw055(2,2)
+        ga0551         =  g055(4,1)
+        ga0552         =  g055(4,2)
+      end if
+      !
+      exta055(i,k)     =  exta055(i,k) + ext0551 + ext0552
+      omasum           =  ext0551 * om0551 + ext0552 * om0552
+      oma055(i,k)      =  oma055(i,k) + omasum
+      ga055(i,k)       =  ga055(i,k) + (ext0551 * om0551 * ga0551 * &
+                         ga0551 + ext0552 * om0552 * ga0552 * ga0552)
+      !
+      abs055(i,k)      =  ext0551 * (1.0 - om0551) + &
+                         ext0552 * (1.0 - om0552)
+      tmass            =  10000.0 * (aload1(i,k) + aload2(i,k))
+      if (tmass > 1.e-15) then
+        extb055(i,k)    =  (ext0551 + ext0552) / tmass
+      else
+        extb055(i,k)    =  0.0
+      end if
+      if (aload1(i,k) > 1.e-19) then
+        odf055(i,k)     =  ext0551 / (10000.0 * aload1(i,k))
+      else
+        odf055(i,k)     =  0.0
+      end if
+      !
+      if ((ext0551 + ext0552) > 1.e-20) then
+        ssa055(i,k)     =  omasum / (ext0551 + ext0552)
+      else
+        ssa055(i,k)     =  0.0
+      end if
+      !
+    end do
+  end do ! loop 250
+  !
+  !----------------------------------------------------------------------c
+  !     infrared, sa: specific absorptance, abs: absorption              c
+  !----------------------------------------------------------------------c
+  !
+  do j = 1, nbl
+    do k = 1, lay
+      do i = il1, il2
+        !
+        if (rh(i,k) >= 0.45) then
+          abs1           =  sload551(i,k) * (sa(1,j,1) + sa(2,j,1) * &
+                           srh(i,k) + sa(3,j,1) * frh(i,k))
+          abs2           =  sload552(i,k) * (sa(1,j,2) + sa(2,j,2) * &
+                           srh(i,k) + sa(3,j,2) * frh(i,k))
+        else
+          abs1           =  sload551(i,k) * sa(4,j,1)
+          abs2           =  sload552(i,k) * sa(4,j,2)
+        end if
+        !
+        absa(i,k,j)      =  absa(i,k,j) + abs1 + abs2
+      end do
+    end do
+  end do ! loop 400
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,1439 +1,1657 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE CONV17(T,QH,U,V,PCP,PCPS,PRESSG,TCV,PBLT,DEL,SHJ,
-     1                 SHBJ, TF, WST, UTG, VTG, SHTJ, XH,
-     2                 DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
-     3                 CO2ROW,O3ROW,SSO3ROW,SSHPROW,
-     4                 SDO3ROW,SDHPROW, PHSROW, PHDROW,
-     5                 CAPEROW, BCDROW, BCSROW, TCDROW, TCSROW,CDCBROW,
-     6                 CSCBROW,DEPBROL, BCDROL, TCDROL,
-     7                 WDD4ROW,WDD6ROW,WDS4ROW,WDS6ROW,
-     8                 CLCVROW,SO4CROW,QFXROW,TFXROW,WDDDROW,
-     9                 WDDBROW,WDDOROW,WDDSROW,WDSDROW,WDSBROW,WDSOROW,
-     A                 WDSSROW,
-     B                 CBMF,CQFXROW,CHFXROW,SCLF,SCDN,SLWC,
-     C                 CVMCROW,DMCROW,SMCROW,DMCUROW,DMCDROW,CINHROW,
-     D                 TTPM,TTPC,QTPM,QTPC,XTPM,XTPC,
-     +                 CSCBROL, CDCBROL, DMCROL,
-     E                 ILEV,ILEVM,LEV,ILG,IL1,IL2,
-     F                 RGAS,GRAV,CPRES,DELT,ZTMST,JLAT,JLATPR,KOUNT,
-     G                 ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
-     H                 NTRAC,ITRAC,ISULF,ITRPHS,ITRCCH,
-     I                 ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
-     J                 IOCO,IOCY,IPAM)
-C
-C     * FEB 27/2017 - M.LAZARE.    NUPS removed.
-C     * JUN 24/2013 - K.VONSALZEN/ New routine for gcm18:
-C     *               M.LAZARE.    - GCROW removed (only was in call
-C     *                              to TRANSC9).
-C     *                            - Calls to new routines TRANSC10
-C     *                              and CONTRA9.
-C     * JUN 24/2013 - K.VONSALZEN/ Previous version CONV16 for gcm17:
-C     *               M.LAZARE/    - PLA option added, resulting
-C     *               M.NAMAZI.      in new called subroutines
-C     *                              TRANSC9,CONTRA8,SCPRP7.
-C     *                            - BUDCOR/sources/sinks now
-C     *                              calculated for all tracers
-C     *                              for both bulk and PLA aerosols,
-C     *                              regardless of "ISVCHEM" setting.
-C     *                              This results in new called
-C     *                              subroutine TRANSC9, TDCAL6 and
-C     *                              CONTRA8.
-C     *                            - BC deposition calculated and
-C     *                              passed out as DEPBROL.
-C     * APR 30/2012 - M.LAZARE.    PREVIOUS VERSION CONV15 FOR GCM16:
-C     *                            - CALLS NEW CONTRA7 AND CLOSUR10.
-C     * APR 23/2010 - M.LAZARE/    PREVIOUS VERSION CONV14 FOR GCM15I:
-C     *               K.VONSALZEN. - CALLS NEW CONTRA6,XTEND8.
-C     *                            - REVISED DIAGNOSTIC FIELDS.
-C     *                            - PHYSICS WORK ARRAY "CO2ROW" IN
-C     *                              PPV NOW PASSED IN INSTEAD OF
-C     *                              CONSTANT CO2_PPM (MORE GENERAL
-C     *                              FOR CARBON CYCLE APPLICATIONS).
-C     *                            - EXPLICT SOURCE/SINK CALCULATION
-C     *                              FOR EACH TRACER (XSRC/XSNK).
-C     * FEB 16/2009 - M.LAZARE/    PREVIOUS VERSION CONV13 FOR GCM15H:
-C     *                            - BUGFIX TO USE GATHERED PRESSG FOR
-C     *                              SHALLOW CONVECTION.
-C     *                            - SET CLOUD BASE MASS FLUX (CBMF) TO
-C     *                              ZERO OUTSIDE DEEP IN CASE THERE
-C     *                              ARE LATITUDES WITHOUT POSITIVE CAPE.
-C     *                            - INITIALIZE CHFX AND CQFX AT START
-C     *                              BEFORE DEEP IN CASE THERE ARE
-C     *                              LATITUDES WITHOUT POSITIVE CAPE.
-C     *                            - TUNING OF C0FAC.
-C     *                            - CALLS TO REVISED NEW ROUTINES:
-C     *                              CLDPRPC, CONTRA5 AND
-C     *                              TRANSC7/SCPRP5.
-C     * DEC 18/2007 - M.LAZARE/    PREVIOUS VERSION CONV12 FOR GCM15G:
-C     *               K.VONSALZEN. - ADD CALCULATIONS FOR DIAGNOSTIC
-C     *                              FIELDS: WDS4,WDS6,WDD4.
-C     *                            - PASS IN "ADELT" FROM PHYSICS AS
-C     *                              ZTMST AND USE DIRECTLY, RATHER THAN
-C     *                              PASSING IN DELT AND FORMING
-C     *                              ZTMST=2.*DELT INSIDE.
-C     *                            - CALLS NEW TDCAL4,CLOSUR9,CONTRA4.
-C     * NOV 26/2006 - M.LAZARE/    PREVIOUS VERSION CONV11 FOR GCM15F:
-C     *               K.VONSALZEN. - CALCULATE NEW DIAGNOSTIC FIELDS
-C     *                              DMCROW AND SMCROW UNDER CONTROL
-C     *                              OF "ISVCONV". THIS INCLUDES ADDING
-C     *                              AN INTERNAL WORK ARRAY "SMCT" FOR
-C     *                              INTERFACING WITH TRANSC5 TO CALCULATE
-C     *                              THE SHALLOW PART.
-C     * JUL 30/2006 - M.LAZARE.    - C0FAC NOW DEFINED IN DATA STATEMENT
-C     *                              AND PASSED TO CLDPRPB AND CONTRA3,
-C     *                              TO ENSURE CONSISTENT USEAGE.
-C     * MAY 27/2006 - M.LAZARE.    - "ZERO","CLDCVM" DATA CONSTANTS
-C     *                              ADDED AND USED IN CALLS TO
-C     *                              INTRINSICS.
-C     *                            - NOW USES INTERNAL WORK ARRAYS
-C     *                              INSTEAD OF PASSED WORKSPACE.
-C     *                            - CALLS TO OTHER SUBROUTINES NO
-C     *                              LONGER USE THE INTERNAL WORKSPACE
-C     *                              VA(IVA); RATHER THE CALLED ROUTINES
-C     *                              ALSO USE INTERNAL WORKSPACE. THIS
-C     *                              RESULTS IN NEW ROUTINES: TRANSC5,
-C     *                              MOMENT2, EVALSC3, TQTEND2, CONTRA3,
-C     *                              CLOSUR8, CLDPRPB, BUOYANA.
-C     *                            - UNUSED COMMON BLOCK EPSICE REMOVED.
-C     * MAY 04/2006 - M.LAZARE/    PREVIOUS VERSION CONV10 FOR GCM15E:
-C     *               K.VONSALZEN. - CALLS NEW BUOYAN9,TRANSC4,CLDPRPA.
-C     *                              THIS REQUIRES PASSING IN EPS2.
-C     *                            - CALCULATION OF SATURATION VAPOUR
-C     *                              PRESSURE MODIFIED TO WORK OVER
-C     *                              COMPLETE VERTICAL DOMAIN, BY
-C     *                              SPECIFYING LIMIT AS ES->P.
-C     *                              THIS ELIMINATES THE NEED FOR
-C     *                              "MSGPHYS" AND "MTOP", WHICH
-C     *                              ARE REMOVED IN THE CALL, AND WE
-C     *                              SET MSG=0 SO THAT WE DON'T HAVE TO
-C     *                              MODIFY ALL THE SUBSEQUENT ROUTINES.
-C     *                            - STORE MASS FLUX IN NEW PROGNOSTIC
-C     *                              ARRAY "CVMC", TO BE USED
-C     *                              SUBSEQUENTLY IN PROVIDING CONVECTIVE
-C     *                              CONTRIBUTION TO CLOUD VARIANCE.
-C     * DEC 14/2005 - K.VONSALZEN/ PREVIOUS VERSION CONV9 FOR GCM15D.
-C     *               M.LAZARE.
-C
-C     * PERFORMS DEEP CONVECTIVE ADJUSTMENT BASED ON MASS-FLUX CLOSURE
-C     * ALGORITHM.
+subroutine conv17(t,qh,u,v,pcp,pcps,pressg,tcv,pblt,del,shj, &
+                        shbj, tf, wst, utg, vtg, shtj, xh, &
+                        dqldt,zxql,rgasv,hno3row,nh3row,nh4row, &
+                        co2row,o3row,sso3row,sshprow, &
+                        sdo3row,sdhprow, phsrow, phdrow, &
+                        caperow, bcdrow, bcsrow, tcdrow, tcsrow,cdcbrow, &
+                        cscbrow,depbrol, bcdrol, tcdrol, &
+                        wdd4row,wdd6row,wds4row,wds6row, &
+                        clcvrow,so4crow,qfxrow,tfxrow,wdddrow, &
+                        wddbrow,wddorow,wddsrow,wdsdrow,wdsbrow,wdsorow, &
+                        wdssrow, &
+                        cbmf,cqfxrow,chfxrow,sclf,scdn,slwc, &
+                        cvmcrow,dmcrow,smcrow,dmcurow,dmcdrow,cinhrow, &
+                        ttpm,ttpc,qtpm,qtpc,xtpm,xtpc, &
+                        cscbrol, cdcbrol, dmcrol, &
+                        ilev,ilevm,lev,ilg,il1,il2, &
+                        rgas,grav,cpres,delt,ztmst,jlat,jlatpr,kount, &
+                        isvchem,isvconv,saverad,ifizcon, &
+                        ntrac,itrac,isulf,itrphs,itrcch, &
+                        iso2,iso4,ihpo,issa,issc,idua,iduc,ibco,ibcy, &
+                        ioco,iocy,ipam)
+  !
+  !     * feb 27/2017 - m.lazare.    nups removed.
+  !     * jun 24/2013 - k.vonsalzen/ new routine for gcm18:
+  !     *               m.lazare.    - gcrow removed (only was in call
+  !     *                              to transc9).
+  !     *                            - calls to new routines transc10
+  !     *                              and contra9.
+  !     * jun 24/2013 - k.vonsalzen/ previous version conv16 for gcm17:
+  !     *               m.lazare/    - pla option added, resulting
+  !     *               m.namazi.      in new called subroutines
+  !     *                              transc9,contra8,scprp7.
+  !     *                            - budcor/sources/sinks now
+  !     *                              calculated for all tracers
+  !     *                              for both bulk and pla aerosols,
+  !     *                              regardless of "ISVCHEM" setting.
+  !     *                              this results in new called
+  !     *                              subroutine transc9, tdcal6 and
+  !     *                              contra8.
+  !     *                            - bc deposition calculated and
+  !     *                              passed out as depbrol.
+  !     * apr 30/2012 - m.lazare.    previous version conv15 for gcm16:
+  !     *                            - calls new contra7 and closur10.
+  !     * apr 23/2010 - m.lazare/    previous version conv14 for gcm15i:
+  !     *               k.vonsalzen. - calls new contra6,xtend8.
+  !     *                            - revised diagnostic fields.
+  !     *                            - physics work array "CO2ROW" in
+  !     *                              ppv now passed in instead of
+  !     *                              constant co2_ppm (more general
+  !     *                              for carbon cycle applications).
+  !     *                            - explict source/sink calculation
+  !     *                              for each tracer (xsrc/xsnk).
+  !     * feb 16/2009 - m.lazare/    previous version conv13 for gcm15h:
+  !     *                            - bugfix to use gathered pressg for
+  !     *                              shallow convection.
+  !     *                            - set cloud base mass flux (cbmf) to
+  !     *                              zero outside deep in case there
+  !     *                              are latitudes without positive cape.
+  !     *                            - initialize chfx and cqfx at start
+  !     *                              before deep in case there are
+  !     *                              latitudes without positive cape.
+  !     *                            - tuning of c0fac.
+  !     *                            - calls to revised new routines:
+  !     *                              cldprpc, contra5 and
+  !     *                              transc7/scprp5.
+  !     * dec 18/2007 - m.lazare/    previous version conv12 for gcm15g:
+  !     *               k.vonsalzen. - add calculations for diagnostic
+  !     *                              fields: wds4,wds6,wdd4.
+  !     *                            - pass in "ADELT" from physics as
+  !     *                              ztmst and use directly, rather than
+  !     *                              passing in delt and forming
+  !     *                              ztmst=2.*delt inside.
+  !     *                            - calls new tdcal4,closur9,contra4.
+  !     * nov 26/2006 - m.lazare/    previous version conv11 for gcm15f:
+  !     *               k.vonsalzen. - calculate new diagnostic fields
+  !     *                              dmcrow and smcrow under control
+  !     *                              of "ISVCONV". this includes adding
+  !     *                              an internal work array "SMCT" for
+  !     *                              interfacing with transc5 to calculate
+  !     *                              the shallow part.
+  !     * jul 30/2006 - m.lazare.    - c0fac now defined in data statement
+  !     *                              and passed to cldprpb and contra3,
+  !     *                              to ensure consistent useage.
+  !     * may 27/2006 - m.lazare.    - "ZERO","CLDCVM" data constants
+  !     *                              added and used in calls to
+  !     *                              intrinsics.
+  !     *                            - now uses internal work arrays
+  !     *                              instead of passed workspace.
+  !     *                            - calls to other subroutines no
+  !     *                              longer use the internal workspace
+  !     *                              va(iva); rather the called routines
+  !     *                              also use internal workspace. this
+  !     *                              results in new routines: transc5,
+  !     *                              moment2, evalsc3, tqtend2, contra3,
+  !     *                              closur8, cldprpb, buoyana.
+  !     *                            - unused common block epsice removed.
+  !     * may 04/2006 - m.lazare/    previous version conv10 for gcm15e:
+  !     *               k.vonsalzen. - calls new buoyan9,transc4,cldprpa.
+  !     *                              this requires passing in eps2.
+  !     *                            - calculation of saturation vapour
+  !     *                              pressure modified to work over
+  !     *                              complete vertical domain, by
+  !     *                              specifying limit as es->p.
+  !     *                              this eliminates the need for
+  !     *                              "MSGPHYS" and "MTOP", which
+  !     *                              are removed in the call, and we
+  !     *                              SET MSG=0 SO THAT WE DON'T HAVE TO
+  !     *                              modify all the subsequent routines.
+  !     *                            - store mass flux in new prognostic
+  !     *                              array "CVMC", to be used
+  !     *                              subsequently in providing convective
+  !     *                              contribution to cloud variance.
+  !     * dec 14/2005 - k.vonsalzen/ previous version conv9 for gcm15d.
+  !     *               m.lazare.
+  !
+  !     * performs deep convective adjustment based on mass-flux closure
+  !     * algorithm.
 
-C     ************************ INDEX OF VARIABLES **********************
-C     *  I     => INPUT ARRAYS.
-C     * I/O    => INPUT/OUTPUT ARRAYS.
-C     *  W     => WORK ARRAYS.
-C     *  WG    => WORK ARRAYS OPERATING ONLY ON GATHERED POINTS.
-C     * IC     => INPUT DATA CONSTANTS.
-C     *  C     => DATA CONSTANTS PERTAINING TO SUBROUTINE ITSELF.
+  !     ************************ index of variables **********************
+  !     *  i     => input arrays.
+  !     * i/o    => input/output arrays.
+  !     *  w     => work arrays.
+  !     *  wg    => work arrays operating only on gathered points.
+  !     * ic     => input data constants.
+  !     *  c     => data constants pertaining to subroutine itself.
 
-C  WG * ACOR     CORRECTION FACTOR FOR CLOUD BASE MASS FLUX.
-C  WG * ACORX    CORRECTION FACTOR FOR CLOUD BASE MASS FLUX FOR TRACERS.
-C  WG * ALPHA    ARRAY OF VERTICAL DIFFERENCING USED (=1. FOR UPSTREAM).
-C  WG * BETAD    DOWNWARD MASS FLUX AT CLOUD BASE.
-C  WG * BETAU    UPWARD   MASS FLUX AT CLOUD BASE.
-C  W  * CAPE     CONVECTIVE AVAILABLE POTENTIAL ENERGY.
-C  WG * CAPEG    GATHERED CONVECTIVE AVAILABLE POTENTIAL ENERGY.
-C  C  * CAPELMT  THRESHOLD VALUE FOR CAPE FOR DEEP CONVECTION.
-C IC  * CPRES    SPECIFIC HEAT AT CONSTANT PRESSURE IN J/KG-DEGK.
-C  O  * CHFXROW  FLUX OF LIQUID WATER STATIC ENERGY (POSITIVE UPWARD)
-C     *          AT CLOUD BASE.
-C  O  * CQFXROW  FLUX OF TOTAL WATER MIXING RATIO (POSITIVE UPWARD)
-C     *          AT CLOUD BASE.
-C  O  * CVMC     MASS-FLUX (SAVED AS OUTPUT FIELD FOR CLOUD VARIANCE).
-C  I  * DEL      LOCAL SIGMA HALF-LEVEL THICKNESS (I.E. DSHJ).
-C IC  * DELT     LENGTH OF MODEL TIME-STEP IN SECONDS.
-C IC  * ZTMST    LENGTH OF MODEL ADVECTION TIME-STEP IN SECONDS.
-C I/O * DMCROW   GRID SLICE OF DEEP MASS FLUX IN KG/M2-S (ISVCONV).
-C I   * CO2ROW   GRID SLICE OF CO2 (PPV)
-C I/O * DMCUROW  GRID SLICE OF UPWARD DEEP MASS FLUX IN KG/M2-S (ISVCONV).
-C I/O * DMCDROW  GRID SLICE OF DOWNWD DEEP MASS FLUX IN KG/M2-S (ISVCONV).
-C  WG * DP       LAYER THICKNESS IN MBS (BETWEEN UPPER/LOWER INTERFACE).
-C  WG * DQDT     MIXING RATIO TENDENCY AT GATHERED POINTS.
-C  WG * DSDT     DRY STATIC ENERGY ("TEMP") TENDENCY AT GATHERED POINTS.
-C  WG * DSR      DENSITY RATIO RHO(AIR)/RHO(DRY_AIR). UNITS: KG/M**3.
-C  WG * DUDT     U-WIND TENDENCY AT GATHERED POINTS.
-C  WG * DVDT     V-WIND TENDENCY AT GATHERED POINTS.
-C  WG * DXDT     TRACER TENDENCY AT GATHERED POINTS.
-C  WG * DSUBCLD  LAYER THICKNESS IN MBS BETWEEN LCL AND MAXI.
-C IC  * GRAV     ACCELERATION DUE TO GRAVITY IN M/SEC2.
-C  WG * DU       DETRAINMENT IN UPDRAFT.
-C  WG * ED       ENTRAINMENT IN DOWNDRAFT.
-C  WG * EDO      ENTRAINMENT IN DOWNDRAFT (PASSED FROM CLDPRPB TO CONTRA3).
-C  WG * EU       ENTRAINMENT IN UPDRAFT.
-C  WG * HMN      MOIST STATIC ENERGY.
-C  WG * HSAT     SATURATED MOIST STATIC ENERGY.
-C  W  * IDEEP    HOLDS POSITION OF GATHERED POINTS VS LONGITUDE INDEX.
-C IC  * ILEV     NUMBER OF MODEL LEVELS.
-C IC  * ILEVM    ILEV-1.
-C IC  * ILG      LON+2 = SIZE OF GRID SLICE.
-C IC  * IL1,IL2  START AND END LONGITUDE INDICES FOR LATITUDE CIRCLE.
-C IC  * ISVCHEM  SWITCH TO SAVE EXTRA CHEMISTRY  FIELDS (=1) OR NOT (=0).
-C IC  * ISVCONV  SWITCH TO SAVE EXTRA CONVECTION FIELDS (=1) OR NOT (=0).
-C  WG * J0       DETRAINMENT INITIATION LEVEL INDEX.
-C  WG * JD       DOWNDRAFT   INITIATION LEVEL INDEX.
-C IC  * JLAT     GAUSSIAN LATITUDE INDEX.
-C IC  * JLATPR   GAUSSIAN LATITUDE INDEX FOR PRINTING GRIDS (IF NEEDED).
-C  WG * JT       TOP  LEVEL INDEX OF DEEP CUMULUS CONVECTION.
-C IC  * KOUNT    CURRENT MODEL TIMESTEP NUMBER.
-C  W  * LCL      BASE LEVEL INDEX OF DEEP CUMULUS CONVECTION.
-C  WG * LCLG     GATHERED VALUES OF LCL.
-C  W  * LEL      INDEX OF HIGHEST THEORETICAL CONVECTIVE PLUME.
-C  WG * LELG     GATHERED VALUES OF LEL.
-C  W  * LON      INDEX OF ONSET LEVEL FOR DEEP CONVECTION.
-C  WG * LONG     GATHERED VALUES OF LON.
-C IC  * LEV      ILEV+1.
-C  W  * MAXI     INDEX OF LEVEL WITH LARGEST MOIST STATIC ENERGY.
-C  WG * MAXG     GATHERED VALUES OF MAXI.
-C  WG * MB       CLOUD BASE MASS FLUX.
-C  WG * MC       NET UPWARD (SCALED BY MB) CLOUD MASS FLUX.
-C  WG * MD       DOWNWARD CLOUD MASS FLUX (POSITIVE UP).
-C  WG * MU       UPWARD   CLOUD MASS FLUX (POSITIVE UP).
-C  W  * P        GRID SLICE OF AMBIENT MID-LAYER PRESSURE IN MBS.
-C  I  * PBLT     ROW OF PBL TOP INDICES.
-C I/O * PCP      ROW OF PRECIPITABLE WATER IN METRES.
-C  W  * PCPDH    SCALED SURFACE PRESSURE.
-C  W  * PF       GRID SLICE OF AMBIENT INTERFACE PRESSURE IN MBS.
-C  WG * PG       GRID SLICE OF GATHERED VALUES OF P.
-C  I  * PRESSG   ROW OF SURFACE PRESSURE IN PA.
-C  W  * Q        GRID SLICE OF MIXING RATIO.
-C  WG * QD       GRID SLICE OF MIXING RATIO IN DOWNDRAFT.
-C  WG * QDB      ROW OF QD AT CLOUD BASE.
-C  WG * QG       GRID SLICE OF GATHERED VALUES OF Q.
-C I/O * QH       GRID SLICE OF SPECIFIC HUMIDITY.
-C  W  * QH0      GRID SLICE OF INITIAL SPECIFIC HUMIDITY.
-C  WG * QHAT     GRID SLICE OF UPPER INTERFACE MIXING RATIO.
-C  WG * QL       GRID SLICE OF CLOUD LIQUID WATER.
-C  WG * QS       GRID SLICE OF SATURATION MIXING RATIO.
-C  W  * QSTP     GRID SLICE OF PARCEL TEMP. SATURATION MIXING RATIO.
-C  WG * QSTPG    GRID SLICE OF GATHERED VALUES OF QSTP.
-C  WG * QU       GRID SLICE OF MIXING RATIO IN UPDRAFT.
-C  IC * RGAS     TOTAL (WET) AIR GAS CONSTANT.
-C  WG * RL       ROW OF LATENT HEAT OF VAPORIZATION.
-C  W  * S        GRID SLICE OF SCALED DRY STATIC ENERGY (T+GZ/CP).
-C  O  * SCDN     CLOUD DROPLET NUMBER CONCENTRATION IN 1/M3.
-C  O  * SCLF     CLOUD FRACTION (0..1.)
-C  WG * SD       GRID SLICE OF DRY STATIC ENERGY IN DOWNDRAFT.
-C  WG * SDB      ROW OF SD AT CLOUD BASE.
-C  WG * SG       GRID SLICE OF GATHERED VALUES OF S.
-C  WG * SHAT     GRID SLICE OF UPPER INTERFACE DRY STATIC ENERGY.
-C  I  * SHBJ     GRID SLICE OF LOCAL BOTTOM INTERFACE SIGMA VALUES.
-C  I  * SHJ      GRID SLICE OF LOCAL HALF-LEVEL SIGMA VALUES.
-C  I  * SHTJ     ROW OF LOCAL TOP INTERFACES OF FIRST LEVEL.
-C  O  * SLWC     GRID-CELL MEAN CLOUD WATER CONTENT IN KG/KG.
-C I/O * SMCROW   GRID SLICE OF SHALLOW MASS FLUX IN KG/M2-S (ISVCONV).
-C  WG * SU       GRID SLICE OF DRY STATIC ENERGY IN UPDRAFT.
-C  WG * SUMDQ    ROW OF VERTICALLY-INTEGRATED SCALED MIXING RATIO CHANGE.
-C  WG * SUMDT    ROW OF VERTICALLY-INTEGRATED DRY STATIC ENERGY CHANGE.
-C  WG * SUMDX    ROW OF VERTICALLY-INTEGRATED TRACER VALUES.
-C  WG * SUMDX2   CHAINED-LATITUDE SUM OF VERTICALLY-INTEGRATED TRACER
-C                VALUES (FOR CONSERVATION CHECK).
-C  WG * SUMQ     ROW OF VERTICALLY-INTEGRATED MIXING RATIO CHANGE.
-C I/O * T        GRID SLICE OF TEMPERATURE AT MID-LAYER.
-C  O  * TCV      ROW OF TOP-OF-DEEP-CONVECTION INDICES PASSED OUT.
-C  W  * TF       GRID SLICE OF TEMPERATURE AT INTERFACE.
-C  WG * TG       GRID SLICE OF GATHERED VALUES OF T.
-C  W  * TL       ROW OF PARCEL TEMPERATURE AT LCL.
-C  WG * TLG      GRID SLICE OF GATHERED VALUES OF TL.
-C  W  * TP       GRID SLICE OF PARCEL TEMPERATURES.
-C  WG * TPG      GRID SLICE OF GATHERED VALUES OF TP.
-C I/O * U        GRID SLICE OF U-WIND (REAL).
-C  WG * UG       GRID SLICE OF GATHERED VALUES OF U.
-C I/O * UTG      GRID SLICE OF U-WIND TENDENCY (REAL).
-C I/O * V        GRID SLICE OF V-WIND (REAL).
-C  WG * VG       GRID SLICE OF GATHERED VALUES OF V.
-C I/O * VTG      GRID SLICE OF V-WIND TENDENCY (REAL).
-C  I  * W        GRID SLICE OF DIAGNOSED LARGE-SCALE VERTICAL VELOCITY.
-C  O  * WST      ROW OF WSTAR FROM SHALLOW CONVECTION.
-C  W  * X        GRID SLICE OF TRACER MIXING RATIOS.
-C  W  * XD       GRID SLICE OF CLOUD DOWNDRAFT TRACER VALUES.
-C  W  * XG       GRID SLICE OF GATHERED TRACER VALUES.
-C I/O * XH       GRID SLICE OF TRACERS (POSSIBLY NOT MIXING RATIO).
-C  W  * XHAT     GRID SLICE OF UPPER INTERFACE TRACER VALUES.
-C  W  * XU       GRID SLICE OF CLOUD UPDRAFT TRACER VALUES.
-C  W  * Z        GRID SLICE OF AMBIENT MID-LAYER HEIGHT IN METRES.
-C  W  * ZF       GRID SLICE OF AMBIENT INTERFACE HEIGHT IN METRES.
-C  WG * ZFG      GRID SLICE OF GATHERED VALUES OF ZF.
-C  WG * ZG       GRID SLICE OF GATHERED VALUES OF Z.
-C     ******************************************************************
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  !  wg * acor     correction factor for cloud base mass flux.
+  !  wg * acorx    correction factor for cloud base mass flux for tracers.
+  !  wg * alpha    array of vertical differencing used (=1. for upstream).
+  !  wg * betad    downward mass flux at cloud base.
+  !  wg * betau    upward   mass flux at cloud base.
+  !  w  * cape     convective available potential energy.
+  !  wg * capeg    gathered convective available potential energy.
+  !  c  * capelmt  threshold value for cape for deep convection.
+  ! ic  * cpres    specific heat at constant pressure in j/kg-degk.
+  !  o  * chfxrow  flux of liquid water static energy (positive upward)
+  !     *          at cloud base.
+  !  o  * cqfxrow  flux of total water mixing ratio (positive upward)
+  !     *          at cloud base.
+  !  o  * cvmc     mass-flux (saved as output field for cloud variance).
+  !  i  * del      local sigma half-level thickness (i.e. dshj).
+  ! ic  * delt     length of model time-step in seconds.
+  ! ic  * ztmst    length of model advection time-step in seconds.
+  ! i/o * dmcrow   grid slice of deep mass flux in kg/m2-s (isvconv).
+  ! i   * co2row   grid slice of co2 (ppv)
+  ! i/o * dmcurow  grid slice of upward deep mass flux in kg/m2-s (isvconv).
+  ! i/o * dmcdrow  grid slice of downwd deep mass flux in kg/m2-s (isvconv).
+  !  wg * dp       layer thickness in mbs (between upper/lower interface).
+  !  wg * dqdt     mixing ratio tendency at gathered points.
+  !  wg * dsdt     dry static energy ("TEMP") tendency at gathered points.
+  !  wg * dsr      density ratio rho(air)/rho(dry_air). units: kg/m**3.
+  !  wg * dudt     u-wind tendency at gathered points.
+  !  wg * dvdt     v-wind tendency at gathered points.
+  !  wg * dxdt     tracer tendency at gathered points.
+  !  wg * dsubcld  layer thickness in mbs between lcl and maxi.
+  ! ic  * grav     acceleration due to gravity in m/sec2.
+  !  wg * du       detrainment in updraft.
+  !  wg * ed       entrainment in downdraft.
+  !  wg * edo      entrainment in downdraft (passed from cldprpb to contra3).
+  !  wg * eu       entrainment in updraft.
+  !  wg * hmn      moist static energy.
+  !  wg * hsat     saturated moist static energy.
+  !  w  * ideep    holds position of gathered points vs longitude index.
+  ! ic  * ilev     number of model levels.
+  ! ic  * ilevm    ilev-1.
+  ! ic  * ilg      lon+2 = size of grid slice.
+  ! ic  * il1,il2  start and end longitude indices for latitude circle.
+  ! ic  * isvchem  switch to save extra chemistry  fields (=1) or not (=0).
+  ! ic  * isvconv  switch to save extra convection fields (=1) or not (=0).
+  !  wg * j0       detrainment initiation level index.
+  !  wg * jd       downdraft   initiation level index.
+  ! ic  * jlat     gaussian latitude index.
+  ! ic  * jlatpr   gaussian latitude index for printing grids (if needed).
+  !  wg * jt       top  level index of deep cumulus convection.
+  ! ic  * kount    current model timestep number.
+  !  w  * lcl      base level index of deep cumulus convection.
+  !  wg * lclg     gathered values of lcl.
+  !  w  * lel      index of highest theoretical convective plume.
+  !  wg * lelg     gathered values of lel.
+  !  w  * lon      index of onset level for deep convection.
+  !  wg * long     gathered values of lon.
+  ! ic  * lev      ilev+1.
+  !  w  * maxi     index of level with largest moist static energy.
+  !  wg * maxg     gathered values of maxi.
+  !  wg * mb       cloud base mass flux.
+  !  wg * mc       net upward (scaled by mb) cloud mass flux.
+  !  wg * md       downward cloud mass flux (positive up).
+  !  wg * mu       upward   cloud mass flux (positive up).
+  !  w  * p        grid slice of ambient mid-layer pressure in mbs.
+  !  i  * pblt     row of pbl top indices.
+  ! i/o * pcp      row of precipitable water in metres.
+  !  w  * pcpdh    scaled surface pressure.
+  !  w  * pf       grid slice of ambient interface pressure in mbs.
+  !  wg * pg       grid slice of gathered values of p.
+  !  i  * pressg   row of surface pressure in pa.
+  !  w  * q        grid slice of mixing ratio.
+  !  wg * qd       grid slice of mixing ratio in downdraft.
+  !  wg * qdb      row of qd at cloud base.
+  !  wg * qg       grid slice of gathered values of q.
+  ! i/o * qh       grid slice of specific humidity.
+  !  w  * qh0      grid slice of initial specific humidity.
+  !  wg * qhat     grid slice of upper interface mixing ratio.
+  !  wg * ql       grid slice of cloud liquid water.
+  !  wg * qs       grid slice of saturation mixing ratio.
+  !  w  * qstp     grid slice of parcel temp. saturation mixing ratio.
+  !  wg * qstpg    grid slice of gathered values of qstp.
+  !  wg * qu       grid slice of mixing ratio in updraft.
+  !  ic * rgas     total (wet) air gas constant.
+  !  wg * rl       row of latent heat of vaporization.
+  !  w  * s        grid slice of scaled dry static energy (t+gz/cp).
+  !  o  * scdn     cloud droplet number concentration in 1/m3.
+  !  o  * sclf     cloud fraction (0..1.)
+  !  wg * sd       grid slice of dry static energy in downdraft.
+  !  wg * sdb      row of sd at cloud base.
+  !  wg * sg       grid slice of gathered values of s.
+  !  wg * shat     grid slice of upper interface dry static energy.
+  !  i  * shbj     grid slice of local bottom interface sigma values.
+  !  i  * shj      grid slice of local half-level sigma values.
+  !  i  * shtj     row of local top interfaces of first level.
+  !  o  * slwc     grid-cell mean cloud water content in kg/kg.
+  ! i/o * smcrow   grid slice of shallow mass flux in kg/m2-s (isvconv).
+  !  wg * su       grid slice of dry static energy in updraft.
+  !  wg * sumdq    row of vertically-integrated scaled mixing ratio change.
+  !  wg * sumdt    row of vertically-integrated dry static energy change.
+  !  wg * sumdx    row of vertically-integrated tracer values.
+  !  wg * sumdx2   chained-latitude sum of vertically-integrated tracer
+  !                values (for conservation check).
+  !  wg * sumq     row of vertically-integrated mixing ratio change.
+  ! i/o * t        grid slice of temperature at mid-layer.
+  !  o  * tcv      row of top-of-deep-convection indices passed out.
+  !  w  * tf       grid slice of temperature at interface.
+  !  wg * tg       grid slice of gathered values of t.
+  !  w  * tl       row of parcel temperature at lcl.
+  !  wg * tlg      grid slice of gathered values of tl.
+  !  w  * tp       grid slice of parcel temperatures.
+  !  wg * tpg      grid slice of gathered values of tp.
+  ! i/o * u        grid slice of u-wind (real).
+  !  wg * ug       grid slice of gathered values of u.
+  ! i/o * utg      grid slice of u-wind tendency (real).
+  ! i/o * v        grid slice of v-wind (real).
+  !  wg * vg       grid slice of gathered values of v.
+  ! i/o * vtg      grid slice of v-wind tendency (real).
+  !  i  * w        grid slice of diagnosed large-scale vertical velocity.
+  !  o  * wst      row of wstar from shallow convection.
+  !  w  * x        grid slice of tracer mixing ratios.
+  !  w  * xd       grid slice of cloud downdraft tracer values.
+  !  w  * xg       grid slice of gathered tracer values.
+  ! i/o * xh       grid slice of tracers (possibly not mixing ratio).
+  !  w  * xhat     grid slice of upper interface tracer values.
+  !  w  * xu       grid slice of cloud updraft tracer values.
+  !  w  * z        grid slice of ambient mid-layer height in metres.
+  !  w  * zf       grid slice of ambient interface height in metres.
+  !  wg * zfg      grid slice of gathered values of zf.
+  !  wg * zg       grid slice of gathered values of z.
+  !     ******************************************************************
+  !
+  implicit none
+  real :: a
+  real :: aa
+  real :: aconv
+  real :: acort
+  real :: afs
+  real :: ai
+  real :: atempo
+  real :: aw
+  real :: b
+  real :: bi
+  real :: bw
+  real :: c0fac
+  real :: capelmt
+  real :: cldcvm
+  real :: cpres
+  real :: delt
+  real :: depth
+  real :: dqdtmin
+  real :: dsdtmin
+  real :: dxdtmin
+  real :: eps1
+  real :: eps2
+  real :: grav
+  real :: hc
+  real :: hf
+  real :: hm
+  integer :: ibco
+  integer :: ibcy
+  integer :: ico2
+  integer :: idua
+  integer :: iduc
+  integer :: ifizcon
+  integer :: ihno3
+  integer :: ihpo
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilg
+  integer :: ilgg
+  integer :: inh3
+  integer :: io3
+  integer :: ioco
+  integer :: iocy
+  integer :: ipam
+  integer :: iso2
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: isulf
+  integer :: isvchem
+  integer :: isvconv
+  integer :: itrac
+  integer :: iu
+  integer :: iv
+  integer :: jlat
+  integer :: jlatpr
+  integer :: jno
+  integer :: jyes
+  integer :: k
+  integer :: kount
+  integer :: l
+  integer :: lengath
+  integer :: lev
+  integer :: lheat
+  integer :: moiadj
+  integer :: moiflx
+  integer :: msg
+  integer :: msgg
+  integer :: n
+  integer :: neqp
+  integer :: ntrac
+  integer :: ntraca
+  real :: qdifr
+  real :: rgas
+  real :: rgasv
+  real :: rgocp
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rog
+  real :: rrl
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: saverad
+  real :: sdifr
+  real :: slp
+  real :: t2s
+  real :: tfreez
+  real :: ttt
+  real :: tvfa
+  real :: zero
+  real :: ztmst
 
-      PARAMETER (NTRACA=6)
-      PARAMETER (NEQP=13 )
-C
-C     * GENERAL I/O FIELDS:
-C
-      REAL  , DIMENSION(ILG,LEV,NTRAC)   :: XH !<Variable description\f$[units]\f$
+  parameter (ntraca = 6)
+  parameter (neqp = 13)
+  !
+  !     * general i/o fields:
+  !
+  real  , dimension(ilg,lev,ntrac)   :: xh !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(ILG,ILEV)        :: T !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QH !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: U !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: V !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: UTG !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: VTG!<Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: t !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: qh !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: u !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: v !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: utg !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: vtg !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(ILG,ILEV)        :: SCLF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SCDN !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SLWC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: ZXQL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DQLDT !<Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: sclf !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: scdn !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: slwc !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: zxql !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: dqldt !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(ILG,ILEV)        :: DEL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SHJ !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SHBJ!<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: TF !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SO4CROW !<Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: del !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: shj !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: shbj !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: tf !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: so4crow !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(ILG)             :: PCP !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PCPS !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCV !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PRESSG !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: PBLT !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WST !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SHTJ !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: QFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CBMF !<Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: pcp !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: pcps !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: tcv !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: pressg !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: pblt !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wst !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: shtj !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: qfxrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: tfxrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cbmf !< Variable description\f$[units]\f$
 
-      INTEGER,DIMENSION(NTRAC)           :: ITRPHS !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(NTRAC)           :: ITRCCH !<Variable description\f$[units]\f$
+  integer,dimension(ntrac)           :: itrphs !< Variable description\f$[units]\f$
+  integer,dimension(ntrac)           :: itrcch !< Variable description\f$[units]\f$
 
-C
-C     * PHYSICS TENDENCIES (ONLY IF IFIZCON.NE.0):
-C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPM !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XTPC !<Variable description\f$[units]\f$
+  !
+  !     * physics tendencies (only if ifizcon/=0):
+  !
+  real  , dimension(ilg,ilev,ntrac)  :: xtpm !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev,ntrac)  :: xtpc !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(ILG,ILEV)        :: TTPM !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: TTPC !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QTPM !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: QTPC !<Variable description\f$[units]\f$
-C
-C     * CHEMISTRY CONSTITUENT INPUT FIELDS:
-C
-  
-      REAL  , DIMENSION(ILG,ILEV)        :: HNO3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: NH3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: NH4ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CO2ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: O3ROW !<Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: ttpm !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: ttpc !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: qtpm !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: qtpc !< Variable description\f$[units]\f$
+  !
+  !     * chemistry constituent input fields:
+  !
 
-C
-C     * OTHER OPTIONALLY-SAVED FIELDS:
-C
+  real  , dimension(ilg,ilev)        :: hno3row !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: nh3row !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: nh4row !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: co2row !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: o3row !< Variable description\f$[units]\f$
 
-      REAL  , DIMENSION(ILG,ILEV)        :: PHSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: PHDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CDPHROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CLCVROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: CVMCROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: SMCROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCUROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG,ILEV)        :: DMCROL !<Variable description\f$[units]\f$
+  !
+  !     * other optionally-saved fields:
+  !
 
-      REAL  , DIMENSION(ILG)             :: SSHPROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SSO3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSOROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDSSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SCMTROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDS4ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDS6ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SDHPROW!<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: SDO3ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CAPEROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: BCDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: BCSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CDCBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CSCBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CINHROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDD6ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CQFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CHFXROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDDROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDBROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDOROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDDSROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: WDD4ROW !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: DEPBROL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CSCBROL!<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: CDCBROL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: BCDROL !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)             :: TCDROL !<Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: phsrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: phdrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: cdphrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: clcvrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: cvmcrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: dmcrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: smcrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: dmcurow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: dmcdrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg,ilev)        :: dmcrol !< Variable description\f$[units]\f$
 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real  , dimension(ilg)             :: sshprow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: sso3row !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdsdrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdsbrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdsorow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdssrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: scmtrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wds4row !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wds6row !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: sdhprow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: sdo3row !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: caperow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: bcdrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: bcsrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: tcdrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: tcsrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cdcbrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cscbrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cinhrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdd6row !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cqfxrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: chfxrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdddrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wddbrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wddorow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wddsrow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: wdd4row !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: depbrol !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cscbrol !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: cdcbrol !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: bcdrol !< Variable description\f$[units]\f$
+  real  , dimension(ilg)             :: tcdrol !< Variable description\f$[units]\f$
+
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-C
-C***************************************************
-C     * INTERNAL WORK FIELDS:
-C***************************************************
-C
-C     * GENERAL WORK FIELDS:
-C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: X
-      REAL  , DIMENSION(ILG,ILEV,NTRACA) :: XGA
-      REAL  , DIMENSION(ILG,NTRAC)       :: ACORX,XSRC,XSNK,XSRC1,XSRC2
-      REAL  , DIMENSION(ILG,ILEV)        :: Q,P,Z,S,QH0,TP,ZF,PF,PFG,
-     1                                      QSTP,DSR
-      REAL  , DIMENSION(ILG)             :: CAPE,TL,SUMQ,PCPDH,RL,SUMDT,
-     1                                      SUMDQ,WRK,ACOR
-      INTEGER,DIMENSION(ILG)             :: LCL,LEL,LON,MAXI,IDEEP
-C
-C     * SELECTED GATHERED WORK FIELDS OF ABOVE:
-C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XG
-      REAL  , DIMENSION(ILG,ILEV)        :: QG,PG,ZG,SG,TG,QSTPG,TPG,
-     1                                      ZFG,UG,VG,DSRG
-      REAL  , DIMENSION(ILG)             :: PRESSGG,CAPEG,TLG
-      INTEGER,DIMENSION(ILG)             :: LCLG,LELG,LONG,MAXG
-C
-C     * WORK FIELDS ARISING FROM DEEP CONVECTION CALCULATIONS.
-C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: XU,XD,XHAT,DXDT
-      REAL  , DIMENSION(ILG,NTRAC)       :: SUMDX
-      REAL  , DIMENSION(ILG,ILEV)        :: MU,EU,DQDT,DSDT,DU,MD,ED,
-     1                                      ALPHA,SD,QD,MC,QHAT,QU,SU,
-     2                                      QS,SHAT,DP,HMN,HSAT,QL,
-     3                                      DQLDTG,DUO,MDO,EUO,EDO,DZO,
-     4                                      CLDCV,DUDT,DVDT
-      REAL  , DIMENSION(ILG)             :: BETAU,BETAD,QDB,SDB,
-     1                                      DSUBCLD,MB,EPS0
-      INTEGER,DIMENSION(ILG)             :: JT,J0,JD
-      REAL  , DIMENSION(NTRAC)           :: SUMDX2
-C
-C     * WORK ARRAYS FOR SHALLOW CONVECTION ADJUSTMENT.
-C
-      REAL  , DIMENSION(ILG,ILEV,NTRAC)  :: DXFDT
-      REAL  , DIMENSION(ILG,ILEV)        :: DZ,DSFDT,DQFDT,MCT,SMCT
-      REAL  , DIMENSION(ILG)             :: CAPEP
-      INTEGER,DIMENSION(ILG)             :: LPTMP,ICLOS,ISHALL,LPBL
+  !
+  !***************************************************
+  !     * internal work fields:
+  !***************************************************
+  !
+  !     * general work fields:
+  !
+  real  , dimension(ilg,ilev,ntrac)  :: x
+  real  , dimension(ilg,ilev,ntraca) :: xga
+  real  , dimension(ilg,ntrac)       :: acorx
+  real  , dimension(ilg,ntrac)       :: xsrc
+  real  , dimension(ilg,ntrac)       :: xsnk
+  real  , dimension(ilg,ntrac)       :: xsrc1
+  real  , dimension(ilg,ntrac)       :: xsrc2
+  real  , dimension(ilg,ilev)        :: q
+  real  , dimension(ilg,ilev)        :: p
+  real  , dimension(ilg,ilev)        :: z
+  real  , dimension(ilg,ilev)        :: s
+  real  , dimension(ilg,ilev)        :: qh0
+  real  , dimension(ilg,ilev)        :: tp
+  real  , dimension(ilg,ilev)        :: zf
+  real  , dimension(ilg,ilev)        :: pf
+  real  , dimension(ilg,ilev)        :: pfg
+  real  , dimension(ilg,ilev)        :: qstp
+  real  , dimension(ilg,ilev)        :: dsr
+  real  , dimension(ilg)             :: cape
+  real  , dimension(ilg)             :: tl
+  real  , dimension(ilg)             :: sumq
+  real  , dimension(ilg)             :: pcpdh
+  real  , dimension(ilg)             :: rl
+  real  , dimension(ilg)             :: sumdt
+  real  , dimension(ilg)             :: sumdq
+  real  , dimension(ilg)             :: wrk
+  real  , dimension(ilg)             :: acor
+  integer,dimension(ilg)             :: lcl
+  integer,dimension(ilg)             :: lel
+  integer,dimension(ilg)             :: lon
+  integer,dimension(ilg)             :: maxi
+  integer,dimension(ilg)             :: ideep
+  !
+  !     * selected gathered work fields of above:
+  !
+  real  , dimension(ilg,ilev,ntrac)  :: xg
+  real  , dimension(ilg,ilev)        :: qg
+  real  , dimension(ilg,ilev)        :: pg
+  real  , dimension(ilg,ilev)        :: zg
+  real  , dimension(ilg,ilev)        :: sg
+  real  , dimension(ilg,ilev)        :: tg
+  real  , dimension(ilg,ilev)        :: qstpg
+  real  , dimension(ilg,ilev)        :: tpg
+  real  , dimension(ilg,ilev)        :: zfg
+  real  , dimension(ilg,ilev)        :: ug
+  real  , dimension(ilg,ilev)        :: vg
+  real  , dimension(ilg,ilev)        :: dsrg
+  real  , dimension(ilg)             :: pressgg
+  real  , dimension(ilg)             :: capeg
+  real  , dimension(ilg)             :: tlg
+  integer,dimension(ilg)             :: lclg
+  integer,dimension(ilg)             :: lelg
+  integer,dimension(ilg)             :: long
+  integer,dimension(ilg)             :: maxg
+  !
+  !     * work fields arising from deep convection calculations.
+  !
+  real  , dimension(ilg,ilev,ntrac)  :: xu
+  real  , dimension(ilg,ilev,ntrac)  :: xd
+  real  , dimension(ilg,ilev,ntrac)  :: xhat
+  real  , dimension(ilg,ilev,ntrac)  :: dxdt
+  real  , dimension(ilg,ntrac)       :: sumdx
+  real  , dimension(ilg,ilev)        :: mu
+  real  , dimension(ilg,ilev)        :: eu
+  real  , dimension(ilg,ilev)        :: dqdt
+  real  , dimension(ilg,ilev)        :: dsdt
+  real  , dimension(ilg,ilev)        :: du
+  real  , dimension(ilg,ilev)        :: md
+  real  , dimension(ilg,ilev)        :: ed
+  real  , dimension(ilg,ilev)        :: alpha
+  real  , dimension(ilg,ilev)        :: sd
+  real  , dimension(ilg,ilev)        :: qd
+  real  , dimension(ilg,ilev)        :: mc
+  real  , dimension(ilg,ilev)        :: qhat
+  real  , dimension(ilg,ilev)        :: qu
+  real  , dimension(ilg,ilev)        :: su
+  real  , dimension(ilg,ilev)        :: qs
+  real  , dimension(ilg,ilev)        :: shat
+  real  , dimension(ilg,ilev)        :: dp
+  real  , dimension(ilg,ilev)        :: hmn
+  real  , dimension(ilg,ilev)        :: hsat
+  real  , dimension(ilg,ilev)        :: ql
+  real  , dimension(ilg,ilev)        :: dqldtg
+  real  , dimension(ilg,ilev)        :: duo
+  real  , dimension(ilg,ilev)        :: mdo
+  real  , dimension(ilg,ilev)        :: euo
+  real  , dimension(ilg,ilev)        :: edo
+  real  , dimension(ilg,ilev)        :: dzo
+  real  , dimension(ilg,ilev)        :: cldcv
+  real  , dimension(ilg,ilev)        :: dudt
+  real  , dimension(ilg,ilev)        :: dvdt
+  real  , dimension(ilg)             :: betau
+  real  , dimension(ilg)             :: betad
+  real  , dimension(ilg)             :: qdb
+  real  , dimension(ilg)             :: sdb
+  real  , dimension(ilg)             :: dsubcld
+  real  , dimension(ilg)             :: mb
+  real  , dimension(ilg)             :: eps0
+  integer,dimension(ilg)             :: jt
+  integer,dimension(ilg)             :: j0
+  integer,dimension(ilg)             :: jd
+  real  , dimension(ntrac)           :: sumdx2
+  !
+  !     * work arrays for shallow convection adjustment.
+  !
+  real  , dimension(ilg,ilev,ntrac)  :: dxfdt
+  real  , dimension(ilg,ilev)        :: dz
+  real  , dimension(ilg,ilev)        :: dsfdt
+  real  , dimension(ilg,ilev)        :: dqfdt
+  real  , dimension(ilg,ilev)        :: mct
+  real  , dimension(ilg,ilev)        :: smct
+  real  , dimension(ilg)             :: capep
+  integer,dimension(ilg)             :: lptmp
+  integer,dimension(ilg)             :: iclos
+  integer,dimension(ilg)             :: ishall
+  integer,dimension(ilg)             :: lpbl
 
-      COMMON /ADJPCP/ HC,HF,HM,AA,DEPTH,LHEAT,MOIADJ,MOIFLX
-      COMMON /EPS   / A,B,EPS1,EPS2
-      COMMON /HTCP  / TFREEZ,T2S,AI,BI,AW,BW,SLP
-C
-C     * PARAMETERS USED IN NEW SATURATION VAPOUR PRESSURE FORMULATION.
-C
-      COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
+  common /adjpcp/ hc,hf,hm,aa,depth,lheat,moiadj,moiflx
+  common /eps   / a,b,eps1,eps2
+  common /htcp  / tfreez,t2s,ai,bi,aw,bw,slp
+  !
+  !     * parameters used in new saturation vapour pressure formulation.
+  !
+  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
 
-      LOGICAL MOMENTM
-C
-      PARAMETER ( RGOCP = 2./7. )
-      PARAMETER ( RRL   = 2.501E+06 )
-      PARAMETER ( TVFA  = 0.608 )
-C
-C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
-C     * OVER WATER.
-C
-      ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
+  logical momentm
+  !
+  parameter (rgocp = 2./7. )
+  parameter (rrl   = 2.501e+06)
+  parameter (tvfa  = 0.608)
+  !
+  !     * statement function to calculate saturation vapour pressure
+  !     * over water.
+  !
+  real :: esw
+  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
 
-      DATA CAPELMT / 0.    /
-      DATA MOMENTM /.FALSE./
-      DATA ZERO    / 0.    /
-      DATA CLDCVM  / 0.35  /
-      DATA C0FAC   / 2.E-02/
-C-----------------------------------------------------------------------
-C     * INITIALIZE NECESSARY ARRAYS.
-C
-      IU = 1
-      IV = IU+1
-      INH3  = IV+1
-      IHNO3 = INH3+1
-      IO3   = IHNO3+1
-      ICO2  = IO3+1
-      DO 10 L=1,ILEV
-      DO 10 IL=IL1,IL2
-         DSR(IL,L)=1./(1.-QH(IL,L))
-   10 CONTINUE
-C
-      DO 20 L=1,ILEV
-      DO 20 IL=IL1,IL2
-        MCT  (IL,L)=0.
-        DSFDT(IL,L)=0.
-        DQFDT(IL,L)=0.
-   20 CONTINUE
-C
-      DO 40 N=1,NTRAC
-      DO 40 L=1,ILEV
-      DO 40 IL=IL1,IL2
-         DXFDT(IL,L,N)=0.
-         DXDT (IL,L,N)=0.
-   40 CONTINUE
-C
-      DO 45 L=1,ILEV
-        DO 45 IL=IL1,IL2
-            TTPM(IL,L)=0.
-            QTPM(IL,L)=0.
-            TTPC(IL,L)=0.
-            QTPC(IL,L)=0.
-   45 CONTINUE
-C
-      IF(IFIZCON.NE.0)                                       THEN
-         IF(ITRAC.NE.0)                                 THEN
-            DO 47 N=1,NTRAC
-            DO 47 L=1,ILEV
-            DO 47 IL=IL1,IL2
-               XTPC(IL,L,N)=0.
-               XTPM(IL,L,N)=0.
-   47       CONTINUE
-         ENDIF
-      ENDIF
-C
-      DO 50 IL=IL1,IL2
-          PCP    (IL) = 0.
-          DSUBCLD(IL) = 0.
-          SUMQ   (IL) = 0.
-          SUMDT  (IL) = 0.
-          SUMDQ  (IL) = 0.
-          PCPDH  (IL) = PRESSG(IL)*DEPTH
-          TCV    (IL) = FLOAT(ILEV)
-          CQFXROW(IL) = 0.
-          CHFXROW(IL) = 0.
-          CDCBROL(IL) = 0.0
-          CSCBROL(IL) = 0.0
-   50 CONTINUE
-C
-      IF(ITRAC.NE.0)        THEN
-C
-C       * COPY XH INTO THE WORK ARRAY. IT IS ASSUMED THAT XH IS IN UNITS
-C       * OF KG-TRACER PER KG OF TOTAL (WET) AIR. IN THE FOLLOWING, THE
-C       * TRACER MIXING RATIOS ARE IN UNITS OF KG-TRACER PER KG OF DRY AIR.
-C
-        DO 54 N=1,NTRAC
-        DO 54 L=1,ILEV
-        DO 54 IL=IL1,IL2
-            X(IL,L,N)=XH(IL,L+1,N)*DSR(IL,L)
-   54   CONTINUE
-      ENDIF
-C
-C     * CALCULATE LOCAL PRESSURE (MBS) AND HEIGHT (M) FOR BOTH INTERFACE
-C     * AND MID-LAYER LOCATIONS.
-C
-      DO 55 IL=IL1,IL2
-        P (IL,1) = SHJ (IL,1) * PRESSG(IL) * 0.01
-        PF(IL,1) = SHTJ(IL)   * PRESSG(IL) * 0.01
-   55 CONTINUE
-C
-      DO 60 L=2,ILEV
-      DO 60 IL=IL1,IL2
-        P (IL,L)   = SHJ (IL,L)   * PRESSG(IL) * 0.01
-        PF(IL,L)   = SHBJ(IL,L-1) * PRESSG(IL) * 0.01
-   60 CONTINUE
+  data capelmt / 0.    /
+  data momentm /.false./
+  data zero    / 0.    /
+  data cldcvm  / 0.35  /
+  data c0fac   / 2.e-02/
+  !-----------------------------------------------------------------------
+  !     * initialize necessary arrays.
+  !
+  iu = 1
+  iv = iu + 1
+  inh3  = iv + 1
+  ihno3 = inh3 + 1
+  io3   = ihno3 + 1
+  ico2  = io3 + 1
+  do l = 1,ilev
+    do il = il1,il2
+      dsr(il,l) = 1./(1. - qh(il,l))
+    end do
+  end do ! loop 10
+  !
+  do l = 1,ilev
+    do il = il1,il2
+      mct  (il,l) = 0.
+      dsfdt(il,l) = 0.
+      dqfdt(il,l) = 0.
+    end do
+  end do ! loop 20
+  !
+  do n = 1,ntrac
+    do l = 1,ilev
+      do il = il1,il2
+        dxfdt(il,l,n) = 0.
+        dxdt (il,l,n) = 0.
+      end do
+    end do
+  end do ! loop 40
+  !
+  do l = 1,ilev
+    do il = il1,il2
+      ttpm(il,l) = 0.
+      qtpm(il,l) = 0.
+      ttpc(il,l) = 0.
+      qtpc(il,l) = 0.
+    end do
+  end do ! loop 45
+  !
+  if (ifizcon /= 0) then
+    if (itrac /= 0) then
+      do n = 1,ntrac
+        do l = 1,ilev
+          do il = il1,il2
+            xtpc(il,l,n) = 0.
+            xtpm(il,l,n) = 0.
+          end do
+        end do
+      end do ! loop 47
+    end if
+  end if
+  !
+  do il = il1,il2
+    pcp    (il) = 0.
+    dsubcld(il) = 0.
+    sumq   (il) = 0.
+    sumdt  (il) = 0.
+    sumdq  (il) = 0.
+    pcpdh  (il) = pressg(il) * depth
+    tcv    (il) = float(ilev)
+    cqfxrow(il) = 0.
+    chfxrow(il) = 0.
+    cdcbrol(il) = 0.0
+    cscbrol(il) = 0.0
+  end do ! loop 50
+  !
+  if (itrac /= 0) then
+    !
+    !       * copy xh into the work array. it is assumed that xh is in units
+    !       * of kg-tracer per kg of total (wet) air. in the following, the
+    !       * tracer mixing ratios are in units of kg-tracer per kg of dry air.
+    !
+    do n = 1,ntrac
+      do l = 1,ilev
+        do il = il1,il2
+          x(il,l,n) = xh(il,l + 1,n) * dsr(il,l)
+        end do
+      end do
+    end do ! loop 54
+  end if
+  !
+  !     * calculate local pressure (mbs) and height (m) for both interface
+  !     * and mid-layer locations.
+  !
+  do il = il1,il2
+    p (il,1) = shj (il,1) * pressg(il) * 0.01
+    pf(il,1) = shtj(il)   * pressg(il) * 0.01
+  end do ! loop 55
+  !
+  do l = 2,ilev
+    do il = il1,il2
+      p (il,l)   = shj (il,l)   * pressg(il) * 0.01
+      pf(il,l)   = shbj(il,l - 1) * pressg(il) * 0.01
+    end do
+  end do ! loop 60
 
-      ROG=RGAS/GRAV
-      DO 70 IL=IL1,IL2
-        Z (IL,ILEV) = ROG*TF(IL,ILEV)*LOG(0.01*PRESSG(IL)/P (IL,ILEV))
-        ZF(IL,ILEV) = ROG*T (IL,ILEV)*LOG(0.01*PRESSG(IL)/PF(IL,ILEV))
-        DZ(IL,ILEV) = ZF(IL,ILEV)
-   70 CONTINUE
+  rog = rgas/grav
+  do il = il1,il2
+    z (il,ilev) = rog * tf(il,ilev) * log(0.01 * pressg(il)/p (il,ilev))
+    zf(il,ilev) = rog * t (il,ilev) * log(0.01 * pressg(il)/pf(il,ilev))
+    dz(il,ilev) = zf(il,ilev)
+  end do ! loop 70
 
-      DO 80 L=ILEVM,1,-1
-      DO 80 IL=IL1,IL2
-        Z (IL,L) = Z (IL,L+1) + ROG*TF(IL,L)*LOG(P (IL,L+1)/P (IL,L))
-        ZF(IL,L) = ZF(IL,L+1) + ROG*T (IL,L)*LOG(PF(IL,L+1)/PF(IL,L))
-        DZ(IL,L) = ZF(IL,L)-ZF(IL,L+1)
-   80 CONTINUE
-C
-      MSG=0
-C
-C    * STORE INCOMING SPECIFIC HUMIDITY FIELD FOR SUBSEQUENT CALCULATION
-C    * OF PRECIPITATION (THROUGH CHANGE IN STORAGE).
-C    * CONVERT FROM SPECIFIC HUMIDITY TO MIXING RATIO.
-C    * DEFINE DRY STATIC ENERGY (NORMALIZED BY CP).
-C
-      DO 100 L=1,ILEV
-      DO 100 IL=IL1,IL2
-          QH0(IL,L)    = QH(IL,L)
-          Q(IL,L)      = QH(IL,L)*DSR(IL,L)
-          S(IL,L)      = T(IL,L) + (GRAV/CPRES)*Z(IL,L)
-          DQLDT(IL,L)  = 0.
-          ZXQL (IL,L)  = 0.
-          CLCVROW(IL,L)= 0.
-          CVMCROW(IL,L)= 0.
-          TP(IL,L)     = T(IL,L)
-          QSTP(IL,L)   = Q(IL,L)
-  100 CONTINUE
-C
-C     * EVALUATE CONVECTIVE AVAILABLE POTENTIAL ENERGY (CAPE).
-C
-      CALL BUOYANA(Z,P,PF,T,Q,PRESSG,ILEV,ILEVM,ILG,IL1,IL2,
-     1             MSG,RRL,GRAV,CPRES,EPS1,EPS2,A,B,RGAS,RGASV,
-     2             TVFA,RGOCP,MAXI,LCL,LEL,LPBL,TL,CAPE,CAPEP,
-     3             TP,QSTP,HMN,PBLT                                  )
-C
-C     *****************************************************************
-C     * PERFORM DEEP CONVECTIVE ADJUSTMENT.
-C     *****************************************************************
-C
-C     * DETERMINE WHETHER GRID POINTS WILL UNDERGO SOME DEEP CONVECTION
-C     * (IDEEP=1) OR NOT (IDEEP=0), BASED ON VALUES OF CAPE,LCL,LEL
-C     * (REQUIRE CAPE.GT.CAPELMT AS MINIMUM CONDITIONS).
-C
-      JYES = 0
-      JNO  = IL2 - IL1 + 2
-      DO 150 IL=IL1,IL2
-        IF(CAPE(IL) .GT. CAPELMT)     THEN
-           JYES        = JYES + 1
-           IDEEP(JYES) = IL
-        ELSE
-           JNO         = JNO  - 1
-           IDEEP(JNO)  = IL
-        ENDIF
-C
-        IF(ISVCONV.NE.0)                             THEN
-           CAPEROW(IL)=CAPEROW(IL)+CAPE(IL)*SAVERAD
-           CINHROW(IL)=CINHROW(IL)+(CAPE(IL)-CAPEP(IL))*SAVERAD
-        ENDIF
-  150 CONTINUE
-      LENGATH = JYES
-      IF(LENGATH.EQ.0)                                         THEN
-C
-C        * SKIP TO SHALLOW CONVECTION.
-C
-         GO TO 500
-      ENDIF
-C
-C     * OBTAIN GATHERED ARRAYS NECESSARY FOR ENSUING CALCULATIONS.
-C
-      DO 155 L=1,ILEV
-      DO 155 K=1,LENGATH
-        DP   (K,L) = 0.01 * PRESSG(IDEEP(K)) * DEL(IDEEP(K),L)
-        QG   (K,L) = Q   (IDEEP(K),L)
-        TG   (K,L) = T   (IDEEP(K),L)
-        PG   (K,L) = P   (IDEEP(K),L)
-        PFG  (K,L) = PF  (IDEEP(K),L)
-        ZG   (K,L) = Z   (IDEEP(K),L)
-        SG   (K,L) = S   (IDEEP(K),L)
-        TPG  (K,L) = TP  (IDEEP(K),L)
-        ZFG  (K,L) = ZF  (IDEEP(K),L)
-        QSTPG(K,L) = QSTP(IDEEP(K),L)
-        UG   (K,L) = U   (IDEEP(K),L)
-        VG   (K,L) = V   (IDEEP(K),L)
-        DSRG (K,L) = DSR (IDEEP(K),L)
-  155 CONTINUE
-C
-      IF(ITRAC.NE.0) THEN
-         DO 158  N=1,NTRAC
-         DO 158  L=1,ILEV
-         DO 158  K=1,LENGATH
-              XG   (K,L,N) = X   (IDEEP(K),L,N)
-  158     CONTINUE
-      ENDIF
-C
-      DO 160 K=1,LENGATH
-        PRESSGG(K) = PRESSG(IDEEP(K))
-        CAPEG  (K) = CAPE  (IDEEP(K))
-        LCLG   (K) = LCL   (IDEEP(K))
-        LELG   (K) = LEL   (IDEEP(K))
-        LONG   (K) = LON   (IDEEP(K))
-        MAXG   (K) = MAXI  (IDEEP(K))
-        TLG    (K) = TL    (IDEEP(K))
-        MB     (K) = CBMF  (IDEEP(K))
-  160 CONTINUE
-C
-C     * CALCULATE SUB-CLOUD LAYER PRESSURE "THICKNESS" FOR USE IN
-C     * CLOSURE AND TENDENCY ROUTINES.
-C
-      DO 170 L=MSG+1,ILEV
-      DO 170 K=1,LENGATH
-        IF(L.EQ.MAXG(K))                                        THEN
-          DSUBCLD(K) = DSUBCLD(K) + DP(K,L)/DSRG(K,L)
-      ENDIF
-  170 CONTINUE
-C
-C     * DEFINE ARRAY OF FACTORS (ALPHA) WHICH DEFINES INTERFACIAL
-C     * VALUES, AS WELL AS INTERFACIAL VALUES FOR (Q,S) USED IN
-C     * SUBSEQUENT ROUTINES.
-C
-      DO 175 L=MSG+2,ILEV
-      DO 175 K=1,LENGATH
-        ALPHA(K,L)=1.0
-        SDIFR=0.
-        QDIFR=0.
-        IF(SG(K,L).GT.0. .OR. SG(K,L-1).GT. 0. )
-     1     SDIFR=ABS((SG(K,L)-SG(K,L-1))/MAX(SG(K,L-1),SG(K,L)))
-        IF(QG(K,L).GT.0. .OR. QG(K,L-1).GT. 0. )
-     1     QDIFR=ABS((QG(K,L)-QG(K,L-1))/MAX(QG(K,L-1),QG(K,L)))
-        IF(SDIFR .GT. 1.E-3)                             THEN
-           SHAT(K,L)=LOG(SG(K,L-1)/SG(K,L))*SG(K,L-1)*SG(K,L)
-     1               /(SG(K,L-1)-SG(K,L))
-        ELSE
-           SHAT(K,L)=0.5*(SG(K,L)+SG(K,L-1))
-        ENDIF
-        IF(QDIFR .GT. 1.E-3)                             THEN
-           QHAT(K,L)=LOG(QG(K,L-1)/QG(K,L))*QG(K,L-1)*QG(K,L)
-     1               /(QG(K,L-1)-QG(K,L))
-        ELSE
-           QHAT(K,L)=0.5*(QG(K,L)+QG(K,L-1))
-        ENDIF
-  175 CONTINUE
-C
-      IF(ITRAC.NE.0) THEN
-         DO 177 N=1,NTRAC
-         DO 177 L=MSG+2,ILEV
-         DO 177 K=1,LENGATH
-           XHAT(K,L,N)=0.5*(XG(K,L,N)+XG(K,L-1,N))
- 177     CONTINUE
-      ENDIF
-C
-C     * OBTAIN CLOUD PROPERTIES.
-C
-      CALL CLDPRPC(QG,TG,PG,ZG,SG,MU,EU,DU,MD,ED,SD,QD,MC,QU,SU,ZFG,QS,
-     1             HMN,HSAT,ALPHA,SHAT,QL,
-     2             EUO,EDO,DZO,DUO,MDO,EPS0,
-     4             MAXG,LELG,JT,MAXG,J0,JD,WRK,ITRPHS,
-     5             ILEV,ILG,1,LENGATH,C0FAC,RGAS,GRAV,CPRES,MSG       )
-C
-C     * DETERMINE CLOUD BASE MASS FLUX.
-C
-      DO 180 K=1,LENGATH
-          QDB(K)=QD(K,MAXG(K))
-          SDB(K)=SD(K,MAXG(K))
-        BETAD(K)=MD(K,MAXG(K))
-        BETAU(K)=MU(K,MAXG(K))
-  180 CONTINUE
-C
-C     * CONVERT DETRAINMENT FROM UNITS OF "1/M" TO "1/MB".
-C
-      DO 185 L=MSG+1,ILEV-1
-      DO 185 K=1,LENGATH
-        DU(K,L)=DU(K,L)*(ZFG(K,L)-ZFG(K,L+1))*DSRG(K,L)/DP(K,L)
- 185  CONTINUE
-C
-      DO 188 K=1,LENGATH
-        DU(K,ILEV)=DU(K,ILEV)*ZFG(K,ILEV)*DSRG(K,ILEV)/DP(K,ILEV)
- 188  CONTINUE
-C
-      CALL CLOSUR10(QG,TG,PG,ZG,SG,TPG,QS,QU,SU,MC,DU,MU,MD,QD,SD,ALPHA,
-     1             QHAT,SHAT,DP,QSTPG,ZFG,QL,DSUBCLD,MB,QDB,SDB,DSRG,
-     2             UG,VG,BETAU,BETAD,CAPEG,TLG,LCLG,LELG,JT,MAXG,J0,
-     3             DELT,ILEV,ILG,1,LENGATH,RGAS,GRAV,CPRES,MSG,CAPELMT)
-C
-C     * LIMIT CLOUD BASE MASS FLUX TO THEORETICAL UPPER BOUND.
-C     * NO DEEP IS DONE FOR PATHOLOGICAL CASE WHERE THE LIFTING
-C     * CONDENSATION LEVEL IS AT OR ABOVE THE MINIMUM OF HSAT.
-C
-      DO 190 L=MSG+2,ILEV
-      DO 190 K=1,LENGATH
-        IF(MU(K,L).GT.0.)                                       THEN
-          MB(K)=MIN( MB(K) , DP(K,L)/(ZTMST*MU(K,L)*DSRG(K,L)) )
-        ENDIF
-  190 CONTINUE
-C
-C     * FURTHER RESTRICTIONS ON MB.
-C
-      DO 192 K=1,LENGATH
-          MB(K)=MAX( MB(K) , ZERO)
-          IF(TG(K,JT(K)).GE.273. .OR. LCLG(K).LE.J0(K))    MB(K)=0.
-  192 CONTINUE
-C
-      DO 200 L=MSG+1,ILEV
-      DO 200 K=1,LENGATH
-        MU(K,L)=MU(K,L)*MB(K)
-        MD(K,L)=MD(K,L)*MB(K)
-        MC(K,L)=MC(K,L)*MB(K)
-        DU(K,L)=DU(K,L)*MB(K)
-        EU(K,L)=EU(K,L)*MB(K)
-        ED(K,L)=ED(K,L)*MB(K)
-        DUDT(K,L)=0.
-        DVDT(K,L)=0.
-  200 CONTINUE
+  do l = ilevm,1, - 1
+    do il = il1,il2
+      z (il,l) = z (il,l + 1) + rog * tf(il,l) * log(p (il,l + 1)/p (il,l))
+      zf(il,l) = zf(il,l + 1) + rog * t (il,l) * log(pf(il,l + 1)/pf(il,l))
+      dz(il,l) = zf(il,l) - zf(il,l + 1)
+    end do
+  end do ! loop 80
+  !
+  msg = 0
+  !
+  !    * store incoming specific humidity field for subsequent calculation
+  !    * of precipitation (through change in storage).
+  !    * convert from specific humidity to mixing ratio.
+  !    * define dry static energy (normalized by cp).
+  !
+  do l = 1,ilev
+    do il = il1,il2
+      qh0(il,l)    = qh(il,l)
+      q(il,l)      = qh(il,l) * dsr(il,l)
+      s(il,l)      = t(il,l) + (grav/cpres) * z(il,l)
+      dqldt(il,l)  = 0.
+      zxql (il,l)  = 0.
+      clcvrow(il,l) = 0.
+      cvmcrow(il,l) = 0.
+      tp(il,l)     = t(il,l)
+      qstp(il,l)   = q(il,l)
+    end do
+  end do ! loop 100
+  !
+  !     * evaluate convective available potential energy (cape).
+  !
+  call buoyana(z,p,pf,t,q,pressg,ilev,ilevm,ilg,il1,il2, &
+                   msg,rrl,grav,cpres,eps1,eps2,a,b,rgas,rgasv, &
+                   tvfa,rgocp,maxi,lcl,lel,lpbl,tl,cape,capep, &
+                   tp,qstp,hmn,pblt)
+  !
+  !     *****************************************************************
+  !     * perform deep convective adjustment.
+  !     *****************************************************************
+  !
+  !     * determine whether grid points will undergo some deep convection
+  !     * (ideep=1) or not (ideep=0), based on values of cape,lcl,lel
+  !     * (require cape>capelmt as minimum conditions).
+  !
+  jyes = 0
+  jno  = il2 - il1 + 2
+  do il = il1,il2
+    if (cape(il) > capelmt) then
+      jyes        = jyes + 1
+      ideep(jyes) = il
+    else
+      jno         = jno  - 1
+      ideep(jno)  = il
+    end if
+    !
+    if (isvconv /= 0) then
+      caperow(il) = caperow(il) + cape(il) * saverad
+      cinhrow(il) = cinhrow(il) + (cape(il) - capep(il)) * saverad
+    end if
+  end do ! loop 150
+  lengath = jyes
+  if (lengath /= 0) then ! * skip to shallow convection if lengath /= 0
+    !
+    !     * obtain gathered arrays necessary for ensuing calculations.
+    !
+    do l = 1,ilev
+      do k = 1,lengath
+        dp   (k,l) = 0.01 * pressg(ideep(k)) * del(ideep(k),l)
+        qg   (k,l) = q   (ideep(k),l)
+        tg   (k,l) = t   (ideep(k),l)
+        pg   (k,l) = p   (ideep(k),l)
+        pfg  (k,l) = pf  (ideep(k),l)
+        zg   (k,l) = z   (ideep(k),l)
+        sg   (k,l) = s   (ideep(k),l)
+        tpg  (k,l) = tp  (ideep(k),l)
+        zfg  (k,l) = zf  (ideep(k),l)
+        qstpg(k,l) = qstp(ideep(k),l)
+        ug   (k,l) = u   (ideep(k),l)
+        vg   (k,l) = v   (ideep(k),l)
+        dsrg (k,l) = dsr (ideep(k),l)
+      end do
+    end do ! loop 155
+    !
+    if (itrac /= 0) then
+      do  n = 1,ntrac
+        do  l = 1,ilev
+          do  k = 1,lengath
+            xg   (k,l,n) = x   (ideep(k),l,n)
+          end do
+        end do
+      end do ! loop 158
+    end if
+    !
+    do k = 1,lengath
+      pressgg(k) = pressg(ideep(k))
+      capeg  (k) = cape  (ideep(k))
+      lclg   (k) = lcl   (ideep(k))
+      lelg   (k) = lel   (ideep(k))
+      long   (k) = lon   (ideep(k))
+      maxg   (k) = maxi  (ideep(k))
+      tlg    (k) = tl    (ideep(k))
+      mb     (k) = cbmf  (ideep(k))
+    end do ! loop 160
+    !
+    !     * calculate sub-cloud layer pressure "THICKNESS" for use in
+    !     * closure and tendency routines.
+    !
+    do l = msg + 1,ilev
+      do k = 1,lengath
+        if (l == maxg(k)) then
+          dsubcld(k) = dsubcld(k) + dp(k,l)/dsrg(k,l)
+        end if
+      end do
+    end do ! loop 170
+    !
+    !     * define array of factors (alpha) which defines interfacial
+    !     * values, as well as interfacial values for (q,s) used in
+    !     * subsequent routines.
+    !
+    do l = msg + 2,ilev
+      do k = 1,lengath
+        alpha(k,l) = 1.0
+        sdifr = 0.
+        qdifr = 0.
+        if (sg(k,l) > 0. .or. sg(k,l - 1) > 0. ) &
+            sdifr = abs((sg(k,l) - sg(k,l - 1))/max(sg(k,l - 1),sg(k,l)))
+        if (qg(k,l) > 0. .or. qg(k,l - 1) > 0. ) &
+            qdifr = abs((qg(k,l) - qg(k,l - 1))/max(qg(k,l - 1),qg(k,l)))
+        if (sdifr > 1.e-3) then
+          shat(k,l) = log(sg(k,l - 1)/sg(k,l)) * sg(k,l - 1) * sg(k,l) &
+                        /(sg(k,l - 1) - sg(k,l))
+        else
+          shat(k,l) = 0.5 * (sg(k,l) + sg(k,l - 1))
+        end if
+        if (qdifr > 1.e-3) then
+          qhat(k,l) = log(qg(k,l - 1)/qg(k,l)) * qg(k,l - 1) * qg(k,l) &
+                        /(qg(k,l - 1) - qg(k,l))
+        else
+          qhat(k,l) = 0.5 * (qg(k,l) + qg(k,l - 1))
+        end if
+      end do
+    end do ! loop 175
+    !
+    if (itrac /= 0) then
+      do n = 1,ntrac
+        do l = msg + 2,ilev
+          do k = 1,lengath
+            xhat(k,l,n) = 0.5 * (xg(k,l,n) + xg(k,l - 1,n))
+          end do
+        end do
+      end do ! loop 177
+    end if
+    !
+    !     * obtain cloud properties.
+    !
+    call cldprpc(qg,tg,pg,zg,sg,mu,eu,du,md,ed,sd,qd,mc,qu,su,zfg,qs, &
+                    hmn,hsat,alpha,shat,ql, &
+                    euo,edo,dzo,duo,mdo,eps0, &
+                    maxg,lelg,jt,maxg,j0,jd,wrk,itrphs, &
+                    ilev,ilg,1,lengath,c0fac,rgas,grav,cpres,msg)
+    !
+    !     * determine cloud base mass flux.
+    !
+    do k = 1,lengath
+      qdb(k) = qd(k,maxg(k))
+      sdb(k) = sd(k,maxg(k))
+      betad(k) = md(k,maxg(k))
+      betau(k) = mu(k,maxg(k))
+    end do ! loop 180
+    !
+    !     * convert detrainment from units of "1/M" to "1/MB".
+    !
+    do l = msg + 1,ilev - 1
+      do k = 1,lengath
+        du(k,l) = du(k,l) * (zfg(k,l) - zfg(k,l + 1)) * dsrg(k,l)/dp(k,l)
+      end do
+    end do ! loop 185
+    !
+    do k = 1,lengath
+      du(k,ilev) = du(k,ilev) * zfg(k,ilev) * dsrg(k,ilev)/dp(k,ilev)
+    end do ! loop 188
+    !
+    call closur10(qg,tg,pg,zg,sg,tpg,qs,qu,su,mc,du,mu,md,qd,sd,alpha, &
+                      qhat,shat,dp,qstpg,zfg,ql,dsubcld,mb,qdb,sdb,dsrg, &
+                      ug,vg,betau,betad,capeg,tlg,lclg,lelg,jt,maxg,j0, &
+                      delt,ilev,ilg,1,lengath,rgas,grav,cpres,msg,capelmt)
+    !
+    !     * limit cloud base mass flux to theoretical upper bound.
+    !     * no deep is done for pathological case where the lifting
+    !     * condensation level is at or above the minimum of hsat.
+    !
+    do l = msg + 2,ilev
+      do k = 1,lengath
+        if (mu(k,l) > 0.) then
+          mb(k) = min( mb(k) , dp(k,l)/(ztmst * mu(k,l) * dsrg(k,l)) )
+        end if
+      end do
+    end do ! loop 190
+    !
+    !     * further restrictions on mb.
+    !
+    do k = 1,lengath
+      mb(k) = max( mb(k) , zero)
+      if (tg(k,jt(k)) >= 273. .or. lclg(k) <= j0(k))    mb(k) = 0.
+    end do ! loop 192
+    !
+    do l = msg + 1,ilev
+      do k = 1,lengath
+        mu(k,l) = mu(k,l) * mb(k)
+        md(k,l) = md(k,l) * mb(k)
+        mc(k,l) = mc(k,l) * mb(k)
+        du(k,l) = du(k,l) * mb(k)
+        eu(k,l) = eu(k,l) * mb(k)
+        ed(k,l) = ed(k,l) * mb(k)
+        dudt(k,l) = 0.
+        dvdt(k,l) = 0.
+      end do
+    end do ! loop 200
 
-      DO 300 K=1,LENGATH
-        BETAU(K)=BETAU(K)*MB(K)
-        BETAD(K)=BETAD(K)*MB(K)
-  300 CONTINUE
-C
-C     * FLUXES OF TOTAL WATER MIXING RATIO AND LIQUID WATER STATIC ENERGY
-C     * AT CLOUD BASE. POSITIVE SIGN FOR UPWARD FLUXES.
-C
-      DO 305 K=1,LENGATH
-        L=MAXG(K)
-        CQFXROW(IDEEP(K))=MB(K)*100./GRAV
-     1      *(MU(K,L)*(QL(K,L)+QU(K,L))+MD(K,L)*QD(K,L)
-     2      -MC(K,L)*QG(K,L-1))
-        CHFXROW(IDEEP(K))=MB(K)*100.*CPRES/GRAV
-     1      *(MU(K,L)*(SU(K,L)-RRL*QL(K,L)/CPRES)+MD(K,L)*SD(K,L)
-     2      -MC(K,L)*SG(K,L-1))
-  305 CONTINUE
-C
-C     * COMPUTE TEMPERATURE AND MOISTURE CHANGES DUE TO CONVECTION.
-C
-      CALL TQTEND2(DQDT,DSDT,QG,SG,QS,QU,SU,MC,DU,QHAT,SHAT,DP,
-     1             MU,MD,SD,QD,QL,DQLDTG,DSRG,
-     2             DSUBCLD,MB,JT,MAXG,
-     3             ZTMST,ILEV,ILG,1,LENGATH,CPRES,MSG           )
-C
-C     * DETERMINE CHANGE IN COLUMN STORAGE DUE TO DEEP CONVECTION.
-C
-      DO 310 L=MSG+1,ILEV
-      DO 310 IL=1,LENGATH
-        SUMQ(IL)  = SUMQ(IL) - DEL(IDEEP(IL),L)*DQDT(IL,L)*ZTMST
-     1                                                     /DSRG(IL,L)
-  310 CONTINUE
-C
-C     * OBTAIN FINAL PRECIPITATION RATE.
-C
-      DO 320 IL=1,LENGATH
-        PCP(IDEEP(IL))  = PCP(IDEEP(IL)) + PCPDH(IDEEP(IL))
-     1                                   * MAX(SUMQ(IL),ZERO)
-  320 CONTINUE
-C
-      DO 330 L=MSG+1,ILEV
-      DO 330 K=1,LENGATH
-         ATEMPO=PCP(IDEEP(K))*1000.*86400./ZTMST
-         CLDCV(K,L)=0.
-         IF ( ATEMPO.GT.0. ) THEN
-            CLDCV(K,L)=1.5*MIN(MAX(0.246+0.125*LOG(ATEMPO),ZERO),CLDCVM)
-         END IF
-  330 CONTINUE
-C
-      IF(ISVCONV.NE.0)                             THEN
-        DO 340 K=1,LENGATH
-          IF ( MB(K).GT.0. ) THEN
-            CDCBROW(IDEEP(K))=CDCBROW(IDEEP(K)) + 1.*SAVERAD
-             BCDROW(IDEEP(K))= BCDROW(IDEEP(K)) +
-     1                         100.*PFG(K,LCLG(K))*SAVERAD
-             TCDROW(IDEEP(K))= TCDROW(IDEEP(K)) +
-     1                         100.*PFG(K,JT(K))*SAVERAD
-          ENDIF
-  340   CONTINUE
-      ENDIF
+    do k = 1,lengath
+      betau(k) = betau(k) * mb(k)
+      betad(k) = betad(k) * mb(k)
+    end do ! loop 300
+    !
+    !     * fluxes of total water mixing ratio and liquid water static energy
+    !     * at cloud base. positive sign for upward fluxes.
+    !
+    do k = 1,lengath
+      l = maxg(k)
+      cqfxrow(ideep(k)) = mb(k) * 100./grav &
+                              * (mu(k,l) * (ql(k,l) + qu(k,l)) + md(k,l) * qd(k,l) &
+                              - mc(k,l) * qg(k,l - 1))
+      chfxrow(ideep(k)) = mb(k) * 100. * cpres/grav &
+                              * (mu(k,l) * (su(k,l) - rrl * ql(k,l)/cpres) + md(k,l) * sd(k,l) &
+                              - mc(k,l) * sg(k,l - 1))
+    end do ! loop 305
+    !
+    !     * compute temperature and moisture changes due to convection.
+    !
+    call tqtend2(dqdt,dsdt,qg,sg,qs,qu,su,mc,du,qhat,shat,dp, &
+                    mu,md,sd,qd,ql,dqldtg,dsrg, &
+                    dsubcld,mb,jt,maxg, &
+                    ztmst,ilev,ilg,1,lengath,cpres,msg)
+    !
+    !     * determine change in column storage due to deep convection.
+    !
+    do l = msg + 1,ilev
+      do il = 1,lengath
+        sumq(il)  = sumq(il) - del(ideep(il),l) * dqdt(il,l) * ztmst &
+                      /dsrg(il,l)
+      end do
+    end do ! loop 310
+    !
+    !     * obtain final precipitation rate.
+    !
+    do il = 1,lengath
+      pcp(ideep(il))  = pcp(ideep(il)) + pcpdh(ideep(il)) &
+                            * max(sumq(il),zero)
+    end do ! loop 320
+    !
+    do l = msg + 1,ilev
+      do k = 1,lengath
+        atempo = pcp(ideep(k)) * 1000. * 86400./ztmst
+        cldcv(k,l) = 0.
+        if (atempo > 0. ) then
+          cldcv(k,l) = 1.5 * min(max(0.246 + 0.125 * log(atempo),zero),cldcvm)
+        end if
+      end do
+    end do ! loop 330
+    !
+    if (isvconv /= 0) then
+      do k = 1,lengath
+        if (mb(k) > 0. ) then
+          cdcbrow(ideep(k)) = cdcbrow(ideep(k)) + 1. * saverad
+          bcdrow(ideep(k)) = bcdrow(ideep(k)) + &
+                                  100. * pfg(k,lclg(k)) * saverad
+          tcdrow(ideep(k)) = tcdrow(ideep(k)) + &
+                                  100. * pfg(k,jt(k)) * saverad
+        end if
+      end do ! loop 340
+    end if
 
-      DO K=1,LENGATH
-         IF ( MB(K).GT.0. ) THEN
-            CDCBROL(IDEEP(K))=1.0
-            BCDROL(IDEEP(K)) = 100.*PFG(K,LCLG(K))
-            TCDROL(IDEEP(K)) = 100.*PFG(K,JT(K))
-         ENDIF
-      END DO ! K
-C
-C     * TRACER INITIALIZATIONS.
-C
-      IF(ITRAC.NE.0)                                                THEN
-C
-C       * ALL CHEMICAL SPECIES WHICH ARE NOT SUBJECT TO
-C       * OTHER PROCESSES THAN CLOUD-CHEMICAL PROCESSES.
-C       * CONVERSION FROM VMR TO KG-S/KG-AIR.
-C
-        ACONV=32.06/28.84
-        DO 350 L=1,ILEV
-        DO 350 K=1,LENGATH
-           XGA(K,L,IU)=UG(K,L)
-           XGA(K,L,IV)=VG(K,L)
-           XGA(K,L,INH3 ) = ACONV*(NH3ROW(IDEEP(K),L)
-     1                            +NH4ROW(IDEEP(K),L))
-           XGA(K,L,IHNO3) = ACONV*HNO3ROW(IDEEP(K),L)
-           XGA(K,L,IO3  ) = ACONV*O3ROW(IDEEP(K),L)
-           XGA(K,L,ICO2 ) = ACONV*CO2ROW(IDEEP(K),L)
-  350   CONTINUE
-C
-C       * DETERMINE UPDRAFT AND DOWNDRAFT PROPERTIES FOR COMPONENTS
-C       * OF SULPHUR CYCLE.
-C
-        DO 360 N=1,NTRAC
-        DO 360 K=1,LENGATH
-          SUMDX(K,N)=0.
-  360   CONTINUE
-        CALL CONTRA9 (XG,XU,XD,DXDT,DUDT,DVDT,XGA,SUMDX,CLDCV,WRK,
-     1                IDEEP,DUO,EUO,EDO,MU,MD,MDO,QL,QG,TG,PG,PFG,DZO,
-     2                DP,PRESSGG,MB,EPS0,MAXG,JT,MAXG,JD,ITRPHS,ITRCCH,
-     3                XSRC,XSNK,PHDROW,DSRG,NTRAC,
-     4                NTRACA,IU,IV,INH3,IHNO3,
-     6                IO3,ICO2,ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
-     7                C0FAC,EPS1,RGAS,GRAV,ROG,ILG,ILEV,1,LENGATH,
-     8                MSG,ZTMST,NEQP,ISVCHEM,IPAM )
-      ENDIF
-C
-C     * COMPUTE MOMENTUM CHANGES DUE TO CONVECTION, IF DESIRED (I.E
-C     * IF LOGICAL SWITCH SET).
-C
-      IF(MOMENTM)                                                   THEN
-        CALL MOMENT2(DUDT,DVDT,DU,ALPHA,DP,ED,EU,MC,MD,MU,
-     1              PG,QD,QU,QHAT,SD,SU,SHAT,TG,UG,VG,ZG,ZFG,
-     2              DSRG,DSUBCLD,MAXG,JD,JT,
-     3              MSG,ZTMST,GRAV,CPRES,RGAS,ILEV,1,LENGATH,ILG,JLAT)
-      ENDIF
-C
-C     * PRINT OUT QUANTITIES.
-C
-      IF(JLAT.EQ.JLATPR)                                       THEN
-           CALL IPNTROW(IDEEP,'IDEEP','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(CAPEG,'CAPE','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MB,'MB','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(LONG,'LON','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(MAXG,'MAX','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(LCLG,'LCL','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(LELG,'LEL','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(JT,'JT','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(J0,'J0','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(JD,'JD','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QG,'Q','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(TG,'T','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(PG,'P','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(ZG,'Z','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(ZFG,'ZF','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(UG,'U','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(VG,'V','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(TPG,'TP','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QSTPG,'QSTP','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MU,'MU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(EU,'EU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DU,'DU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MD,'MD','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(ED,'ED','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SD,'SD','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QD,'QD','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QU,'QU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SU,'SU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SG,'S','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QL,'QL','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QS,'QS','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(HMN,'HMN','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(HSAT,'HSAT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MC,'MC','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QHAT,'QHAT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SHAT,'SHAT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DP,'DP','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DSUBCLD,'DSUBCLD','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QDB,'QDB','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SDB,'SDB','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(BETAU,'BETAU','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(BETAD,'BETAD','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DQDT,'DQDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DSDT,'DSDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DUDT,'DUDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DVDT,'DVDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           IF(ITRAC.NE.0) THEN
-              DO 440 N=1,NTRAC
-                 PRINT *,'DXDT FOR TRACER NO.: ',N
-                 CALL PRNTROW(DXDT(1,1,N),'DXDT','INSIDE CONV9',ILEV,1,
-     1                        ILG,1,LENGATH,JLAT)
- 440          CONTINUE
-           ENDIF
-      ENDIF
-C
-      DO 450 L=MSG+1,ILEV
-      DO 450 K=1,LENGATH
-        U(IDEEP(K),L) = U(IDEEP(K),L) + ZTMST*DUDT(K,L)
-        V(IDEEP(K),L) = V(IDEEP(K),L) + ZTMST*DVDT(K,L)
-        UTG(IDEEP(K),L)=UTG(IDEEP(K),L)+DUDT(K,L)
-        VTG(IDEEP(K),L)=VTG(IDEEP(K),L)+DVDT(K,L)
-        CLCVROW(IDEEP(K),L)=CLDCV (K,L)
-        CVMCROW(IDEEP(K),L)=MC    (K,L)*100./GRAV
-        ZXQL   (IDEEP(K),L)=QL    (K,L)
-        DQLDT  (IDEEP(K),L)=DQLDTG(K,L)
-  450 CONTINUE
-C
-      DO 470 K=1,LENGATH
-        TCV (IDEEP(K)) = FLOAT(JT(K))
-        CBMF(IDEEP(K)) = MB(K)
-  470 CONTINUE
-C
-C     * SET SPECIFIC HUMIDITY AND TEMPERATURE TENDENCIES.
-C
-      DO 480 L=MSG+1,ILEV
-      DO 480 K=1,LENGATH
-         MCT  (IDEEP(K),L)=100.*MU(K,L)
-         DSFDT(IDEEP(K),L)=DSFDT(IDEEP(K),L)+DSDT(K,L)
-         DQFDT(IDEEP(K),L)=DQFDT(IDEEP(K),L)+DQDT(K,L)
-         QTPC(IDEEP(K),L) = DQDT(K,L)
-         TTPC(IDEEP(K),L) = DSDT(K,L)
-  480 CONTINUE
-C
-      IF(ISVCONV.NE.0)                             THEN
-C
-C       *** DIAGNOSTICS.
-C
-        DO 481 L=MSG+1,ILEV
-        DO 481 K=1,LENGATH
-          DMCROW (IDEEP(K),L) = DMCROW (IDEEP(K),L)
-     1                        + MC(K,L)*100./GRAV*SAVERAD
-          DMCUROW(IDEEP(K),L) = DMCUROW(IDEEP(K),L)
-     1                        + MU(K,L)*100./GRAV*SAVERAD
-          DMCDROW(IDEEP(K),L) = DMCDROW(IDEEP(K),L)
-     1                        + MD(K,L)*100./GRAV*SAVERAD
-  481   CONTINUE
-      ENDIF
+    do k = 1,lengath
+      if (mb(k) > 0. ) then
+        cdcbrol(ideep(k)) = 1.0
+        bcdrol(ideep(k)) = 100. * pfg(k,lclg(k))
+        tcdrol(ideep(k)) = 100. * pfg(k,jt(k))
+      end if
+    end do ! k
+    !
+    !     * tracer initializations.
+    !
+    if (itrac /= 0) then
+      !
+      !       * all chemical species which are not subject to
+      !       * other processes than cloud-chemical processes.
+      !       * conversion from vmr to kg-s/kg-air.
+      !
+      aconv = 32.06/28.84
+      do l = 1,ilev
+        do k = 1,lengath
+          xga(k,l,iu) = ug(k,l)
+          xga(k,l,iv) = vg(k,l)
+          xga(k,l,inh3) = aconv * (nh3row(ideep(k),l) &
+                            + nh4row(ideep(k),l))
+          xga(k,l,ihno3) = aconv * hno3row(ideep(k),l)
+          xga(k,l,io3) = aconv * o3row(ideep(k),l)
+          xga(k,l,ico2) = aconv * co2row(ideep(k),l)
+        end do
+      end do ! loop 350
+      !
+      !       * determine updraft and downdraft properties for components
+      !       * of sulphur cycle.
+      !
+      do n = 1,ntrac
+        do k = 1,lengath
+          sumdx(k,n) = 0.
+        end do
+      end do ! loop 360
+      call contra9 (xg,xu,xd,dxdt,dudt,dvdt,xga,sumdx,cldcv,wrk, &
+                        ideep,duo,euo,edo,mu,md,mdo,ql,qg,tg,pg,pfg,dzo, &
+                        dp,pressgg,mb,eps0,maxg,jt,maxg,jd,itrphs,itrcch, &
+                        xsrc,xsnk,phdrow,dsrg,ntrac, &
+                        ntraca,iu,iv,inh3,ihno3, &
+                        io3,ico2,iso2,iso4,ihpo,issa,issc,idua,iduc, &
+                        c0fac,eps1,rgas,grav,rog,ilg,ilev,1,lengath, &
+                        msg,ztmst,neqp,isvchem,ipam)
+    end if
+    !
+    !     * compute momentum changes due to convection, if desired (i.e
+    !     * if logical switch set).
+    !
+    if (momentm) then
+      call moment2(dudt,dvdt,du,alpha,dp,ed,eu,mc,md,mu, &
+                      pg,qd,qu,qhat,sd,su,shat,tg,ug,vg,zg,zfg, &
+                      dsrg,dsubcld,maxg,jd,jt, &
+                      msg,ztmst,grav,cpres,rgas,ilev,1,lengath,ilg,jlat)
+    end if
+    !
+    !     * print out quantities.
+    !
+    if (jlat == jlatpr) then
+      call ipntrow(ideep,'IDEEP','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(capeg,'CAPE','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(mb,'MB','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(long,'LON','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(maxg,'MAX','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(lclg,'LCL','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(lelg,'LEL','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(jt,'JT','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(j0,'J0','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call ipntrow(jd,'JD','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qg,'Q','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(tg,'T','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(pg,'P','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(zg,'Z','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(zfg,'ZF','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(ug,'U','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(vg,'V','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(tpg,'TP','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qstpg,'QSTP','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(mu,'MU','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(eu,'EU','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(du,'DU','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(md,'MD','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(ed,'ED','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(sd,'SD','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qd,'QD','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qu,'QU','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(su,'SU','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(sg,'S','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(ql,'QL','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qs,'QS','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(hmn,'HMN','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(hsat,'HSAT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(mc,'MC','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qhat,'QHAT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(shat,'SHAT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(dp,'DP','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(dsubcld,'DSUBCLD','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(qdb,'QDB','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(sdb,'SDB','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(betau,'BETAU','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(betad,'BETAD','INSIDE CONV9',1,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(dqdt,'DQDT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(dsdt,'DSDT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(dudt,'DUDT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      call prntrow(dvdt,'DVDT','INSIDE CONV9',ilev,1, &
+                          ilg,1,lengath,jlat)
+      if (itrac /= 0) then
+        do n = 1,ntrac
+          print * ,'DXDT FOR TRACER NO.: ',n
+          call prntrow(dxdt(1,1,n),'DXDT','INSIDE CONV9',ilev,1, &
+                                ilg,1,lengath,jlat)
+        end do ! loop 440
+      end if
+    end if
+    !
+    do l = msg + 1,ilev
+      do k = 1,lengath
+        u(ideep(k),l) = u(ideep(k),l) + ztmst * dudt(k,l)
+        v(ideep(k),l) = v(ideep(k),l) + ztmst * dvdt(k,l)
+        utg(ideep(k),l) = utg(ideep(k),l) + dudt(k,l)
+        vtg(ideep(k),l) = vtg(ideep(k),l) + dvdt(k,l)
+        clcvrow(ideep(k),l) = cldcv (k,l)
+        cvmcrow(ideep(k),l) = mc    (k,l) * 100./grav
+        zxql   (ideep(k),l) = ql    (k,l)
+        dqldt  (ideep(k),l) = dqldtg(k,l)
+      end do
+    end do ! loop 450
+    !
+    do k = 1,lengath
+      tcv (ideep(k)) = float(jt(k))
+      cbmf(ideep(k)) = mb(k)
+    end do ! loop 470
+    !
+    !     * set specific humidity and temperature tendencies.
+    !
+    do l = msg + 1,ilev
+      do k = 1,lengath
+        mct  (ideep(k),l) = 100. * mu(k,l)
+        dsfdt(ideep(k),l) = dsfdt(ideep(k),l) + dsdt(k,l)
+        dqfdt(ideep(k),l) = dqfdt(ideep(k),l) + dqdt(k,l)
+        qtpc(ideep(k),l) = dqdt(k,l)
+        ttpc(ideep(k),l) = dsdt(k,l)
+      end do
+    end do ! loop 480
+    !
+    if (isvconv /= 0) then
+      !
+      !       *** diagnostics.
+      !
+      do l = msg + 1,ilev
+        do k = 1,lengath
+          dmcrow (ideep(k),l) = dmcrow (ideep(k),l) &
+                                  + mc(k,l) * 100./grav * saverad
+          dmcurow(ideep(k),l) = dmcurow(ideep(k),l) &
+                                  + mu(k,l) * 100./grav * saverad
+          dmcdrow(ideep(k),l) = dmcdrow(ideep(k),l) &
+                                  + md(k,l) * 100./grav * saverad
+        end do
+      end do ! loop 481
+    end if
 
-C INSTANT SAMPLE OF DMC
-        DO L=MSG+1,ILEV
-          DO K=1,LENGATH
-            DMCROL (IDEEP(K),L) = MC(K,L)*100./GRAV
-          END DO ! K
-        END DO ! L
-C
-C     * SET TRACERS TENDENCIES.
-C
-      IF(ITRAC.NE.0 )                                            THEN
-         DO 485 N=1,NTRAC
-           IF(ITRPHS(N).GT.0)            THEN
-             DO 483 L=MSG+1,ILEV
-             DO 483 K=1,LENGATH
-               DXFDT(IDEEP(K),L,N)=DXFDT(IDEEP(K),L,N)+DXDT(K,L,N)
-               IF(IFIZCON.NE.0)                              THEN
-                 XTPC(IDEEP(K),L,N) = DXDT(K,L,N)
-               ENDIF
-  483        CONTINUE
-           ENDIF
-  485    CONTINUE
-      ENDIF
-C
-C     * DIAGNOSE RESIDUAL SOURCE/SINK TERMS.
-C
-      DO 488 N=1,NTRAC
-        IF (ITRPHS(N).GT.0)                                      THEN
-          DO 486 K=1,LENGATH
-            SUMDX(K,N)=0.
-  486     CONTINUE
-C
-          DO 487 L=MSG+1,ILEV
-          DO 487 K=1,LENGATH
-            SUMDX(K,N)=SUMDX(K,N)+DXDT(K,L,N)*DEL(IDEEP(K),L)
-     1                           *PRESSG(IDEEP(K))/GRAV/DSRG(K,L)
-  487     CONTINUE
-        ENDIF
-  488 CONTINUE
-C
-      XSRC1(1:LENGATH,:)=0.
-      XSRC2(1:LENGATH,:)=0.
-      IF (IPAM .EQ. 0)  THEN
-        XSRC1(1:LENGATH,ISO4)=XSRC(1:LENGATH,ISO4)
-     1                       +XSRC(1:LENGATH,IHPO)
-        XSRC2(1:LENGATH,ISO4)=-XSRC(1:LENGATH,IHPO)
-        XSRC1(1:LENGATH,ISO2)=-XSRC1(1:LENGATH,ISO4)
-        XSRC2(1:LENGATH,ISO2)=-XSRC2(1:LENGATH,ISO4)
-      ENDIF
-      CALL BUDCOR(XSRC1,XSRC2,XSNK,SUMDX,1,LENGATH,ILG,NTRAC)
-      XSRC1(1:LENGATH,:)=MAX(XSRC1(1:LENGATH,:),0.)
-      XSRC2(1:LENGATH,:)=MAX(XSRC2(1:LENGATH,:),0.)
-      XSNK (1:LENGATH,:)=MAX(XSNK (1:LENGATH,:),0.)
-C
-      IF(ISVCHEM.NE.0)                           THEN
-        DO K=1,LENGATH
-          IL=IDEEP(K)
-          WDD4ROW(IL)=WDD4ROW(IL)+XSNK (K,ISO2)*SAVERAD
-          IF ( IPAM.EQ.0 ) THEN
-            SDO3ROW(IL)=SDO3ROW(IL)+XSRC1(K,ISO4)*SAVERAD
-            SDHPROW(IL)=SDHPROW(IL)+XSRC2(K,ISO4)*SAVERAD
-            WDD6ROW(IL)=WDD6ROW(IL)+XSNK (K,ISO4)*SAVERAD
-            WDDDROW(IL)=WDDDROW(IL)+XSNK (K,IDUA)*SAVERAD
-            WDDDROW(IL)=WDDDROW(IL)+XSNK (K,IDUC)*SAVERAD
-            WDDBROW(IL)=WDDBROW(IL)+XSNK (K,IBCO)*SAVERAD
-            WDDBROW(IL)=WDDBROW(IL)+XSNK (K,IBCY)*SAVERAD
-            WDDOROW(IL)=WDDOROW(IL)+XSNK (K,IOCO)*SAVERAD
-            WDDOROW(IL)=WDDOROW(IL)+XSNK (K,IOCY)*SAVERAD
-            WDDSROW(IL)=WDDSROW(IL)+XSNK (K,ISSA)*SAVERAD
-            WDDSROW(IL)=WDDSROW(IL)+XSNK (K,ISSC)*SAVERAD
-          ENDIF
-        ENDDO
-      ENDIF
-C
-      IF ( IPAM.EQ.0 )THEN
-        DO K=1,LENGATH
-          IL=IDEEP(K)
-          DEPBROL(IL)=DEPBROL(IL)+XSNK(K,IBCO)+XSNK(K,IBCY)
-        ENDDO
-      ENDIF
-C
-  500 CONTINUE
-C
-C     * SET CLOUD-BASE MASS FLUX TO ZERO WHEN NOT GATHERED.
-C
-      DO 501 K=LENGATH+1,IL2
-         CBMF(IDEEP(K))=0.
-  501 CONTINUE
-C
-C     * OBTAIN INITIAL PARCEL AND CLOUD BASE MASS FLUX.
-C     * DEFINE GATHERED POINTS UPON WHICH SHALLOW WILL ACT.
-C
-      CALL EVALSC3(T,Q,Z,P,DZ,MB,QFXROW,TFXROW,MAXI,LPBL,
-     1             ICLOS,ISHALL,ILG,ILGG,IL1,IL2,ILEV,MSG,GRAV,
-     2             EPS1,RGAS,RGASV,RGOCP,TVFA,WST             )
-C
-C     * INITIALIZE FIELDS IN CASE NO SHALLOW POINTS AROUND CHAINED
-C     * LATITUDE CIRCLE.
-C
-      DO 505 IL=IL1,IL2
-        PCPS(IL)=0.
-  505 CONTINUE
-C
-      IF(ISVCONV.NE.0)                             THEN
-        DO 508 L=1,ILEV
-        DO 508 IL=IL1,IL2
-          SMCT   (IL,L)=0.
-  508   CONTINUE
-      ENDIF
+    ! instant sample of dmc
+    do l = msg + 1,ilev
+      do k = 1,lengath
+        dmcrol (ideep(k),l) = mc(k,l) * 100./grav
+      end do ! k
+    end do ! l
+    !
+    !     * set tracers tendencies.
+    !
+    if (itrac /= 0) then
+      do n = 1,ntrac
+        if (itrphs(n) > 0) then
+          do l = msg + 1,ilev
+            do k = 1,lengath
+              dxfdt(ideep(k),l,n) = dxfdt(ideep(k),l,n) + dxdt(k,l,n)
+              if (ifizcon /= 0) then
+                xtpc(ideep(k),l,n) = dxdt(k,l,n)
+              end if
+            end do
+          end do ! loop 483
+        end if
+      end do ! loop 485
+    end if
+    !
+    !     * diagnose residual source/sink terms.
+    !
+    do n = 1,ntrac
+      if (itrphs(n) > 0) then
+        do k = 1,lengath
+          sumdx(k,n) = 0.
+        end do ! loop 486
+        !
+        do l = msg + 1,ilev
+          do k = 1,lengath
+            sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * del(ideep(k),l) &
+                          * pressg(ideep(k))/grav/dsrg(k,l)
+          end do
+        end do ! loop 487
+      end if
+    end do ! loop 488
+    !
+    xsrc1(1:lengath,:) = 0.
+    xsrc2(1:lengath,:) = 0.
+    if (ipam == 0) then
+      xsrc1(1:lengath,iso4) = xsrc(1:lengath,iso4) &
+                                  + xsrc(1:lengath,ihpo)
+      xsrc2(1:lengath,iso4) = - xsrc(1:lengath,ihpo)
+      xsrc1(1:lengath,iso2) = - xsrc1(1:lengath,iso4)
+      xsrc2(1:lengath,iso2) = - xsrc2(1:lengath,iso4)
+    end if
+    call budcor(xsrc1,xsrc2,xsnk,sumdx,1,lengath,ilg,ntrac)
+    xsrc1(1:lengath,:) = max(xsrc1(1:lengath,:),0.)
+    xsrc2(1:lengath,:) = max(xsrc2(1:lengath,:),0.)
+    xsnk (1:lengath,:) = max(xsnk (1:lengath,:),0.)
+    !
+    if (isvchem /= 0) then
+      do k = 1,lengath
+        il = ideep(k)
+        wdd4row(il) = wdd4row(il) + xsnk (k,iso2) * saverad
+        if (ipam == 0) then
+          sdo3row(il) = sdo3row(il) + xsrc1(k,iso4) * saverad
+          sdhprow(il) = sdhprow(il) + xsrc2(k,iso4) * saverad
+          wdd6row(il) = wdd6row(il) + xsnk (k,iso4) * saverad
+          wdddrow(il) = wdddrow(il) + xsnk (k,idua) * saverad
+          wdddrow(il) = wdddrow(il) + xsnk (k,iduc) * saverad
+          wddbrow(il) = wddbrow(il) + xsnk (k,ibco) * saverad
+          wddbrow(il) = wddbrow(il) + xsnk (k,ibcy) * saverad
+          wddorow(il) = wddorow(il) + xsnk (k,ioco) * saverad
+          wddorow(il) = wddorow(il) + xsnk (k,iocy) * saverad
+          wddsrow(il) = wddsrow(il) + xsnk (k,issa) * saverad
+          wddsrow(il) = wddsrow(il) + xsnk (k,issc) * saverad
+        end if
+      end do
+    end if
+    !
+    if (ipam == 0) then
+      do k = 1,lengath
+        il = ideep(k)
+        depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
+      end do
+    end if
+  end if
+  !
+500 continue
+  !
+  !     * set cloud-base mass flux to zero when not gathered.
+  !
+  do k = lengath + 1,il2
+    cbmf(ideep(k)) = 0.
+  end do ! loop 501
+  !
+  !     * obtain initial parcel and cloud base mass flux.
+  !     * define gathered points upon which shallow will act.
+  !
+  call evalsc3(t,q,z,p,dz,mb,qfxrow,tfxrow,maxi,lpbl, &
+                   iclos,ishall,ilg,ilgg,il1,il2,ilev,msg,grav, &
+                   eps1,rgas,rgasv,rgocp,tvfa,wst)
+  !
+  !     * initialize fields in case no shallow points around chained
+  !     * latitude circle.
+  !
+  do il = il1,il2
+    pcps(il) = 0.
+  end do ! loop 505
+  !
+  if (isvconv /= 0) then
+    do l = 1,ilev
+      do il = il1,il2
+        smct   (il,l) = 0.
+      end do
+    end do ! loop 508
+  end if
 
-C
-      IF(ILGG.GT.0)                                              THEN
-C
-C       *****************************************************************
-C       * PERFORM SHALLOW CONVECTIVE ADJUSTMENT.
-C       *****************************************************************
-C
-        IF(JLAT.EQ.JLATPR) THEN
-         PRINT*,'ILG = ',ILG,' ILGG = ',ILGG
-         CALL IPNTROW(ISHALL,'ISHALL','INSIDE CONV9',1,1,
-     1                 ILG,1,ILGG,JLAT)
-         CALL IPNTROW(LPTMP,'LPTMP','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(QFXROW,'QFXROW','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(TFXROW,'TFXROW','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(PBLT,'PBLT','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(MB,'MB','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-        ENDIF
-C
-C       *** ADDITIONAL TRACERS.
-C
-        IF ( ITRAC.NE.0 .AND. ISULF.NE.0 ) THEN
-           DO 510 L=1,ILEV
-           DO 510 IL=IL1,IL2
-              XGA(IL,L,IU ) = 0.
-              XGA(IL,L,IV ) = 0.
-C
-C           *** CONVERSION FROM VMR TO KG-S/KG-AIR.
-C
-              ACONV=32.06/28.84
-              XGA(IL,L,INH3 ) = ACONV*(NH3ROW(IL,L)+NH4ROW(IL,L))
-              XGA(IL,L,IHNO3) = ACONV*HNO3ROW(IL,L)
-              XGA(IL,L,IO3  ) = ACONV*O3ROW(IL,L)
-              XGA(IL,L,ICO2 ) = ACONV*CO2ROW(IL,L)
-  510      CONTINUE
-        END IF
-C
-C
-        CALL TRANSC10(T,Q,X,XGA,P,PF,Z,ZF,DSDT,DQDT,DXDT,MCT,ISHALL,
-     1               MAXI,MB,PRESSG,PCPS,ZTMST,RRL,A,B,EPS1,EPS2,
-     2               GRAV,RGAS,RGASV,CPRES,ILEV,ILEVM,ILG,ILGG,
-     3               IL1,IL2,MSG,MSGG,NTRAC,ITRAC,ISULF,NEQP,ITRPHS,
-     4               NTRACA,INH3,IHNO3,IO3,ICO2,ISO2,ISO4,IHPO,ISSA,
-     5               ISSC,IPAM,
-     6               PHSROW,CSCBROW,CSCBROL,
-     7               BCSROW,TCSROW,SO4CROW,
-     8               CVMCROW,SMCT,CQFXROW,CHFXROW,SCLF,XSRC,XSNK,
-     9               SCDN,SLWC,ISVCONV,ISVCHEM,ITRCCH,IDUA,IDUC,SAVERAD)
-C
-C       * CALCULATE CORRECTION FACTOR FOR SHALLOW TENDENCIES
-C       * IN ORDER TO AVOID NEGATIVE VALUES IF IT HAPPENS THAT THE
-C       * TOTAL TENDENCIES (DEEP+SHALLOW) ARE EXCESSIVE.
-C
-        AFS=0.999999999
-        DO 520 IL=1,ILG
-           ACOR (IL)=1.
-  520   CONTINUE
-        DO 522 N=1,NTRAC
-        DO 522 IL=1,ILG
-           ACORX(IL,N)=1.
-  522   CONTINUE
-        DO 525 L=MSG+1,ILEV
-        DO 525 IL=1,ILGG
-           DSDTMIN= -(AFS *(T(ISHALL(IL),L)
-     1              +DSFDT(ISHALL(IL),L)*ZTMST))/ZTMST
-           IF ( DSDT(IL,L).LT.DSDTMIN ) THEN
-              ACORT=-(AFS*(T(ISHALL(IL),L)
-     1             +DSFDT(ISHALL(IL),L)*ZTMST))/(DSDT(IL,L)*ZTMST)
-              ACOR(IL)=MAX(MIN(ACOR(IL),ACORT),ZERO)
-           END IF
-           DQDTMIN=-(AFS*(Q(ISHALL(IL),L)
-     1             +DQFDT(ISHALL(IL),L)*ZTMST))/ZTMST
-           IF ( DQDT(IL,L).LT.DQDTMIN ) THEN
-              ACORT=-(AFS*(Q(ISHALL(IL),L)
-     1             +DQFDT(ISHALL(IL),L)*ZTMST))/(DQDT(IL,L)*ZTMST)
-              ACOR(IL)=MAX(MIN(ACOR(IL),ACORT),ZERO)
-           END IF
-  525   CONTINUE
-        IF(ITRAC.NE.0 )                                            THEN
-          DO 527 N=1,NTRAC
-            IF (ITRPHS(N).GT.0)                        THEN
-             DO 526 L=MSG+1,ILEV
-             DO 526 IL=1,ILGG
-           DXDTMIN=-(AFS*(X(ISHALL(IL),L,N)
-     1             +DXFDT(ISHALL(IL),L,N)*ZTMST))/ZTMST
-           IF ( DXDT(IL,L,N).LT.DXDTMIN) THEN
-                 ACORT=-(AFS*(X(ISHALL(IL),L,N)
-     1                +DXFDT(ISHALL(IL),L,N)*ZTMST))
-     2                 /(DXDT(IL,L,N)*ZTMST)
-                 ACORX(IL,N)=MAX(MIN(ACORX(IL,N),ACORT),ZERO)
-              END IF
-  526        CONTINUE
-            END IF
-  527     CONTINUE
-        END IF
-C
-C       * UPDATE SPECIFIC HUMIDITY AND TEMPERATURE TENDENCIES.
-C
-        DO 530 L=MSG+1,ILEV
-        DO 530 IL=1,ILGG
-           DSFDT(ISHALL(IL),L)=DSFDT(ISHALL(IL),L)+DSDT(IL,L)*ACOR(IL)
-           DQFDT(ISHALL(IL),L)=DQFDT(ISHALL(IL),L)+DQDT(IL,L)*ACOR(IL)
-  530   CONTINUE
-C
-        DO 533 IL=1,ILGG
-           PCPS(ISHALL(IL))=PCPS(ISHALL(IL))*ACOR(IL)
-  533   CONTINUE
-C
-        IF(ISVCONV.NE.0)                             THEN
-C
-C         *** DIAGNOSTICS.
-C
-          DO 535 L=MSG+1,ILEV
-          DO 535 IL=1,ILGG
-             SMCROW (ISHALL(IL),L)=SMCROW (ISHALL(IL),L)
-     1                           +SMCT(ISHALL(IL),L)*ACOR(IL)*SAVERAD
-  535     CONTINUE
-C
-        ENDIF
-C
-C       * UPDATE TRACERS TENDENCIES.
-C
-        IF(ITRAC.NE.0 )                                            THEN
-          DO 540 N=1,NTRAC
-            IF (ITRPHS(N).GT.0)                        THEN
-             DO 538 L=MSG+1,ILEV
-             DO 538 IL=1,ILGG
-               DXFDT(ISHALL(IL),L,N)=DXFDT(ISHALL(IL),L,N)
-     1                              +DXDT(IL,L,N)*ACORX(IL,N)
-  538        CONTINUE
-            ENDIF
-  540     CONTINUE
-        ENDIF
-C
-        SUMDX(1:ILGG,:)=0.
-        DO 546 N=1,NTRAC
-        DO 546 L=MSG+1,ILEV
-        DO 546 K=1,ILGG
-            SUMDX(K,N)=SUMDX(K,N)+DXDT(K,L,N)*ACORX(K,N)
-     1                 *DEL(ISHALL(K),L)*PRESSG(ISHALL(K))/GRAV
-     2                 /DSR(ISHALL(K),L)
-  546   CONTINUE
-C
-        XSRC1(1:ILGG,:)=0.
-        XSRC2(1:ILGG,:)=0.
-        IF(IPAM.EQ.0)                                 THEN
-          XSRC1(1:ILGG,ISO4)=(XSRC(1:ILGG,ISO4)
-     1                      +XSRC(1:ILGG,IHPO))*ACORX(1:ILGG,ISO4)
-          XSRC2(1:ILGG,ISO4)=-XSRC(1:ILGG,IHPO)*ACORX(1:ILGG,ISO4)
-          XSRC1(1:ILGG,ISO2)=-XSRC1(1:ILGG,ISO4)*ACORX(1:ILGG,ISO2)
-          XSRC2(1:ILGG,ISO2)=-XSRC2(1:ILGG,ISO4)*ACORX(1:ILGG,ISO2)
-        ENDIF
-        CALL BUDCOR(XSRC1,XSRC2,XSNK,SUMDX,1,ILGG,ILG,NTRAC)
-        XSRC1(1:ILGG,:)=MAX(XSRC1(1:ILGG,:),0.)
-        XSRC2(1:ILGG,:)=MAX(XSRC2(1:ILGG,:),0.)
-        XSNK (1:ILGG,:)=MAX(XSNK (1:ILGG,:),0.)
-C
-        IF(ISVCHEM.NE.0)                           THEN
-          DO K=1,ILGG
-            IL=ISHALL(K)
-            WDS4ROW(IL)=WDS4ROW(IL)+XSNK (K,ISO2)*SAVERAD
-            IF(IPAM.EQ.0)                                 THEN
-              SSO3ROW(IL)=SSO3ROW(IL)+XSRC1(K,ISO4)*SAVERAD
-              SSHPROW(IL)=SSHPROW(IL)+XSRC2(K,ISO4)*SAVERAD
-              WDS6ROW(IL)=WDS6ROW(IL)+XSNK (K,ISO4)*SAVERAD
-              WDSDROW(IL)=WDSDROW(IL)+XSNK (K,IDUA)*SAVERAD
-              WDSDROW(IL)=WDSDROW(IL)+XSNK (K,IDUC)*SAVERAD
-              WDSBROW(IL)=WDSBROW(IL)+XSNK (K,IBCO)*SAVERAD
-              WDSBROW(IL)=WDSBROW(IL)+XSNK (K,IBCY)*SAVERAD
-              WDSOROW(IL)=WDSOROW(IL)+XSNK (K,IOCO)*SAVERAD
-              WDSOROW(IL)=WDSOROW(IL)+XSNK (K,IOCY)*SAVERAD
-              WDSSROW(IL)=WDSSROW(IL)+XSNK (K,ISSA)*SAVERAD
-              WDSSROW(IL)=WDSSROW(IL)+XSNK (K,ISSC)*SAVERAD
-            ENDIF
-          ENDDO
-        ENDIF
-C
-        IF(IPAM.EQ.0)                                           THEN
-          DO K=1,ILGG
-            IL=ISHALL(K)
-            DEPBROL(IL)=DEPBROL(IL)+XSNK(K,IBCO)+XSNK(K,IBCY)
-          ENDDO
-        ENDIF
-C
-        IF(JLAT.EQ.JLATPR) THEN
-         CALL PRNTROW(DSFDT,'DSFDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(DQFDT,'DQFDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,IL1,IL2,JLAT)
-        ENDIF
-C
-C       * UPDATE TENDENCIES IF IN "FIZ" MODE.
-C
-           DO 547 L=MSG+1,ILEV
-           DO 547 IL=1,ILGG
-              TTPM(ISHALL(IL),L)=DSDT(IL,L)*ACOR(IL)
-              QTPM(ISHALL(IL),L)=DQDT(IL,L)*ACOR(IL)
-  547      CONTINUE
-C
-        IF(IFIZCON.NE.0)                                       THEN
-           IF(ITRAC.NE.0)                                 THEN
-              DO 549 N=1,NTRAC
-                IF (ITRPHS(N).GT.0)                               THEN
-                  DO 548 L=MSG+1,ILEV
-                  DO 548 IL=1,ILGG
-                    XTPM(ISHALL(IL),L,N)=DXDT(IL,L,N)*ACORX(IL,N)
-  548             CONTINUE
-                ENDIF
-  549         CONTINUE
-           ENDIF
-        ENDIF
-      ENDIF
-C
-C    * CONVERT BACK TO SPECIFIC HUMIDITY FROM MIXING RATIO.
-C    * TAKE INTO ACCOUNT ANY MOISTURE ADDED TO ENSURE POSITIVENESS
-C    * OF SPECIFIC HUMIDITY AT START OF ROUTINE.
-C
-      DO 550 L=MSG+1,ILEV
-      DO 550 IL=IL1,IL2
-          T (IL,L) = T(IL,L) + ZTMST*DSFDT(IL,L)
-          IF(DQFDT(IL,L).NE.0.)                             THEN
-             Q (IL,L) = Q(IL,L) + ZTMST*DQFDT(IL,L)
-             QH(IL,L) = Q(IL,L)/DSR(IL,L)
-          ENDIF
-  550 CONTINUE
-C
-      IF(ITRAC.NE.0) THEN
-        DO 565 N=1,NTRAC
-          IF (ITRPHS(N).GT.0)                        THEN
-           DO 560 L=MSG+1,ILEV
-           DO 560 IL=IL1,IL2
-             X (IL,L,N)   = X(IL,L,N) + ZTMST*DXFDT(IL,L,N)
-             XH(IL,L+1,N) = X(IL,L,N)/DSR(IL,L)
-  560      CONTINUE
-          ENDIF
-  565   CONTINUE
-      ENDIF
-C
-C     * CALCULATE CONSERVATION OF QUANTITIES.
-C
-      IF(JLAT.EQ.JLATPR)                                       THEN
-        DO 800 L=MSG+1,ILEV
-        DO 800 IL=IL1,IL2
-          RL (IL)   = 2.501E6
-          SUMDQ(IL) = SUMDQ(IL) + ZTMST*(RL(IL)/CPRES)*DEL(IL,L)*
-     1                            DQFDT(IL,L)/DSR(IL,L)
-          SUMDT(IL) = SUMDT(IL) + ZTMST*DEL(IL,L)*DSFDT(IL,L)
-     1                                                      /DSR(IL,L)
-  800   CONTINUE
-C
-        DO 900 IL=IL1,IL2
-          WRK(IL) = SUMDT(IL) + SUMDQ(IL)
-  900   CONTINUE
+  !
+  if (ilgg > 0) then
+    !
+    !       *****************************************************************
+    !       * perform shallow convective adjustment.
+    !       *****************************************************************
+    !
+    if (jlat == jlatpr) then
+      print * ,'ILG = ',ilg,' ILGG = ',ilgg
+      call ipntrow(ishall,'ISHALL','INSIDE CONV9',1,1, &
+                      ilg,1,ilgg,jlat)
+      call ipntrow(lptmp,'LPTMP','INSIDE CONV9',1,1, &
+                      ilg,il1,il2,jlat)
+      call prntrow(qfxrow,'QFXROW','INSIDE CONV9',1,1, &
+                      ilg,il1,il2,jlat)
+      call prntrow(tfxrow,'TFXROW','INSIDE CONV9',1,1, &
+                      ilg,il1,il2,jlat)
+      call prntrow(pblt,'PBLT','INSIDE CONV9',1,1, &
+                      ilg,il1,il2,jlat)
+      call prntrow(mb,'MB','INSIDE CONV9',1,1, &
+                      ilg,il1,il2,jlat)
+    end if
+    !
+    !       *** additional tracers.
+    !
+    if (itrac /= 0 .and. isulf /= 0) then
+      do l = 1,ilev
+        do il = il1,il2
+          xga(il,l,iu) = 0.
+          xga(il,l,iv) = 0.
+          !
+          !           *** conversion from vmr to kg-s/kg-air.
+          !
+          aconv = 32.06/28.84
+          xga(il,l,inh3) = aconv * (nh3row(il,l) + nh4row(il,l))
+          xga(il,l,ihno3) = aconv * hno3row(il,l)
+          xga(il,l,io3) = aconv * o3row(il,l)
+          xga(il,l,ico2) = aconv * co2row(il,l)
+        end do
+      end do ! loop 510
+    end if
+    !
+    !
+    call transc10(t,q,x,xga,p,pf,z,zf,dsdt,dqdt,dxdt,mct,ishall, &
+                      maxi,mb,pressg,pcps,ztmst,rrl,a,b,eps1,eps2, &
+                      grav,rgas,rgasv,cpres,ilev,ilevm,ilg,ilgg, &
+                      il1,il2,msg,msgg,ntrac,itrac,isulf,neqp,itrphs, &
+                      ntraca,inh3,ihno3,io3,ico2,iso2,iso4,ihpo,issa, &
+                      issc,ipam, &
+                      phsrow,cscbrow,cscbrol, &
+                      bcsrow,tcsrow,so4crow, &
+                      cvmcrow,smct,cqfxrow,chfxrow,sclf,xsrc,xsnk, &
+                      scdn,slwc,isvconv,isvchem,itrcch,idua,iduc,saverad)
+    !
+    !       * calculate correction factor for shallow tendencies
+    !       * in order to avoid negative values if it happens that the
+    !       * total tendencies (deep+shallow) are excessive.
+    !
+    afs = 0.999999999
+    do il = 1,ilg
+      acor (il) = 1.
+    end do ! loop 520
+    do n = 1,ntrac
+      do il = 1,ilg
+        acorx(il,n) = 1.
+      end do
+    end do ! loop 522
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        dsdtmin = - (afs * (t(ishall(il),l) &
+                     + dsfdt(ishall(il),l) * ztmst))/ztmst
+        if (dsdt(il,l) < dsdtmin) then
+          acort = - (afs * (t(ishall(il),l) &
+                      + dsfdt(ishall(il),l) * ztmst))/(dsdt(il,l) * ztmst)
+          acor(il) = max(min(acor(il),acort),zero)
+        end if
+        dqdtmin = - (afs * (q(ishall(il),l) &
+                     + dqfdt(ishall(il),l) * ztmst))/ztmst
+        if (dqdt(il,l) < dqdtmin) then
+          acort = - (afs * (q(ishall(il),l) &
+                      + dqfdt(ishall(il),l) * ztmst))/(dqdt(il,l) * ztmst)
+          acor(il) = max(min(acor(il),acort),zero)
+        end if
+      end do
+    end do ! loop 525
+    if (itrac /= 0) then
+      do n = 1,ntrac
+        if (itrphs(n) > 0) then
+          do l = msg + 1,ilev
+            do il = 1,ilgg
+              dxdtmin = - (afs * (x(ishall(il),l,n) &
+                     + dxfdt(ishall(il),l,n) * ztmst))/ztmst
+              if (dxdt(il,l,n) < dxdtmin) then
+                acort = - (afs * (x(ishall(il),l,n) &
+                         + dxfdt(ishall(il),l,n) * ztmst)) &
+                         /(dxdt(il,l,n) * ztmst)
+                acorx(il,n) = max(min(acorx(il,n),acort),zero)
+              end if
+            end do
+          end do ! loop 526
+        end if
+      end do ! loop 527
+    end if
+    !
+    !       * update specific humidity and temperature tendencies.
+    !
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        dsfdt(ishall(il),l) = dsfdt(ishall(il),l) + dsdt(il,l) * acor(il)
+        dqfdt(ishall(il),l) = dqfdt(ishall(il),l) + dqdt(il,l) * acor(il)
+      end do
+    end do ! loop 530
+    !
+    do il = 1,ilgg
+      pcps(ishall(il)) = pcps(ishall(il)) * acor(il)
+    end do ! loop 533
+    !
+    if (isvconv /= 0) then
+      !
+      !         *** diagnostics.
+      !
+      do l = msg + 1,ilev
+        do il = 1,ilgg
+          smcrow (ishall(il),l) = smcrow (ishall(il),l) &
+                                     + smct(ishall(il),l) * acor(il) * saverad
+        end do
+      end do ! loop 535
+      !
+    end if
+    !
+    !       * update tracers tendencies.
+    !
+    if (itrac /= 0) then
+      do n = 1,ntrac
+        if (itrphs(n) > 0) then
+          do l = msg + 1,ilev
+            do il = 1,ilgg
+              dxfdt(ishall(il),l,n) = dxfdt(ishall(il),l,n) &
+                                       + dxdt(il,l,n) * acorx(il,n)
+            end do
+          end do ! loop 538
+        end if
+      end do ! loop 540
+    end if
+    !
+    sumdx(1:ilgg,:) = 0.
+    do n = 1,ntrac
+      do l = msg + 1,ilev
+        do k = 1,ilgg
+          sumdx(k,n) = sumdx(k,n) + dxdt(k,l,n) * acorx(k,n) &
+                         * del(ishall(k),l) * pressg(ishall(k))/grav &
+                         /dsr(ishall(k),l)
+        end do
+      end do
+    end do ! loop 546
+    !
+    xsrc1(1:ilgg,:) = 0.
+    xsrc2(1:ilgg,:) = 0.
+    if (ipam == 0) then
+      xsrc1(1:ilgg,iso4) = (xsrc(1:ilgg,iso4) &
+                               + xsrc(1:ilgg,ihpo)) * acorx(1:ilgg,iso4)
+      xsrc2(1:ilgg,iso4) = - xsrc(1:ilgg,ihpo) * acorx(1:ilgg,iso4)
+      xsrc1(1:ilgg,iso2) = - xsrc1(1:ilgg,iso4) * acorx(1:ilgg,iso2)
+      xsrc2(1:ilgg,iso2) = - xsrc2(1:ilgg,iso4) * acorx(1:ilgg,iso2)
+    end if
+    call budcor(xsrc1,xsrc2,xsnk,sumdx,1,ilgg,ilg,ntrac)
+    xsrc1(1:ilgg,:) = max(xsrc1(1:ilgg,:),0.)
+    xsrc2(1:ilgg,:) = max(xsrc2(1:ilgg,:),0.)
+    xsnk (1:ilgg,:) = max(xsnk (1:ilgg,:),0.)
+    !
+    if (isvchem /= 0) then
+      do k = 1,ilgg
+        il = ishall(k)
+        wds4row(il) = wds4row(il) + xsnk (k,iso2) * saverad
+        if (ipam == 0) then
+          sso3row(il) = sso3row(il) + xsrc1(k,iso4) * saverad
+          sshprow(il) = sshprow(il) + xsrc2(k,iso4) * saverad
+          wds6row(il) = wds6row(il) + xsnk (k,iso4) * saverad
+          wdsdrow(il) = wdsdrow(il) + xsnk (k,idua) * saverad
+          wdsdrow(il) = wdsdrow(il) + xsnk (k,iduc) * saverad
+          wdsbrow(il) = wdsbrow(il) + xsnk (k,ibco) * saverad
+          wdsbrow(il) = wdsbrow(il) + xsnk (k,ibcy) * saverad
+          wdsorow(il) = wdsorow(il) + xsnk (k,ioco) * saverad
+          wdsorow(il) = wdsorow(il) + xsnk (k,iocy) * saverad
+          wdssrow(il) = wdssrow(il) + xsnk (k,issa) * saverad
+          wdssrow(il) = wdssrow(il) + xsnk (k,issc) * saverad
+        end if
+      end do
+    end if
+    !
+    if (ipam == 0) then
+      do k = 1,ilgg
+        il = ishall(k)
+        depbrol(il) = depbrol(il) + xsnk(k,ibco) + xsnk(k,ibcy)
+      end do
+    end if
+    !
+    if (jlat == jlatpr) then
+      call prntrow(dsfdt,'DSFDT','INSIDE CONV9',ilev,1, &
+                      ilg,il1,il2,jlat)
+      call prntrow(dqfdt,'DQFDT','INSIDE CONV9',ilev,1, &
+                      ilg,il1,il2,jlat)
+    end if
+    !
+    !       * update tendencies if in "FIZ" mode.
+    !
+    do l = msg + 1,ilev
+      do il = 1,ilgg
+        ttpm(ishall(il),l) = dsdt(il,l) * acor(il)
+        qtpm(ishall(il),l) = dqdt(il,l) * acor(il)
+      end do
+    end do ! loop 547
+    !
+    if (ifizcon /= 0) then
+      if (itrac /= 0) then
+        do n = 1,ntrac
+          if (itrphs(n) > 0) then
+            do l = msg + 1,ilev
+              do il = 1,ilgg
+                xtpm(ishall(il),l,n) = dxdt(il,l,n) * acorx(il,n)
+              end do
+            end do ! loop 548
+          end if
+        end do ! loop 549
+      end if
+    end if
+  end if
+  !
+  !    * convert back to specific humidity from mixing ratio.
+  !    * take into account any moisture added to ensure positiveness
+  !    * of specific humidity at start of routine.
+  !
+  do l = msg + 1,ilev
+    do il = il1,il2
+      t (il,l) = t(il,l) + ztmst * dsfdt(il,l)
+      if (dqfdt(il,l) /= 0.) then
+        q (il,l) = q(il,l) + ztmst * dqfdt(il,l)
+        qh(il,l) = q(il,l)/dsr(il,l)
+      end if
+    end do
+  end do ! loop 550
+  !
+  if (itrac /= 0) then
+    do n = 1,ntrac
+      if (itrphs(n) > 0) then
+        do l = msg + 1,ilev
+          do il = il1,il2
+            x (il,l,n)   = x(il,l,n) + ztmst * dxfdt(il,l,n)
+            xh(il,l + 1,n) = x(il,l,n)/dsr(il,l)
+          end do
+        end do ! loop 560
+      end if
+    end do ! loop 565
+  end if
+  !
+  !     * calculate conservation of quantities.
+  !
+  if (jlat == jlatpr) then
+    do l = msg + 1,ilev
+      do il = il1,il2
+        rl (il)   = 2.501e6
+        sumdq(il) = sumdq(il) + ztmst * (rl(il)/cpres) * del(il,l) * &
+                      dqfdt(il,l)/dsr(il,l)
+        sumdt(il) = sumdt(il) + ztmst * del(il,l) * dsfdt(il,l) &
+                      /dsr(il,l)
+      end do
+    end do ! loop 800
+    !
+    do il = il1,il2
+      wrk(il) = sumdt(il) + sumdq(il)
+    end do ! loop 900
 
-        CALL PRNTROW(  WRK,'  WRK','INSIDE CONV9',1,1,
-     1               ILG,IL1,IL2,JLAT)
-        CALL PRNTROW(SUMDT,'SUMDT','INSIDE CONV9',1,1,
-     1               ILG,IL1,IL2,JLAT)
-        CALL PRNTROW(SUMDQ,'SUMDQ','INSIDE CONV9',1,1,
-     1               ILG,IL1,IL2,JLAT)
-C
-        IF(ITRAC.NE.0)        THEN
-C
-C         * INITIALIZE TRACER CONSERVATION FIELDS.
-C
-          DO 922 N=1,NTRAC
-              SUMDX2(N)=0.
-              DO 920 IL=IL1,IL2
-                  SUMDX(IL,N)=0.
-  920         CONTINUE
-  922     CONTINUE
-C
-C         * DETERMINE ACCURACY OF CONSERVATION.
-C
-          DO 925 N=1,NTRAC
-          DO 925 L=1,ILEV
-          DO 925 IL=IL1,IL2
-              SUMDX(IL,N)=SUMDX(IL,N)+ZTMST*DEL(IL,L)*DXFDT(IL,L,N)
-     1                                                      /DSR(IL,L)
-  925     CONTINUE
-C
-          DO 960 N=1,NTRAC
-              DO 950 IL=IL1,IL2
-                  SUMDX2(N)=SUMDX2(N)+SUMDX(IL,N)**2
-  950         CONTINUE
-              PRINT *, '0N,SUMDX2 = ',N,SUMDX2(N)
-  960     CONTINUE
-        ENDIF
+    call prntrow(wrk,'  WRK','INSIDE CONV9',1,1, &
+                     ilg,il1,il2,jlat)
+    call prntrow(sumdt,'SUMDT','INSIDE CONV9',1,1, &
+                     ilg,il1,il2,jlat)
+    call prntrow(sumdq,'SUMDQ','INSIDE CONV9',1,1, &
+                     ilg,il1,il2,jlat)
+    !
+    if (itrac /= 0) then
+      !
+      !         * initialize tracer conservation fields.
+      !
+      do n = 1,ntrac
+        sumdx2(n) = 0.
+        do il = il1,il2
+          sumdx(il,n) = 0.
+        end do ! loop 920
+      end do ! loop 922
+      !
+      !         * determine accuracy of conservation.
+      !
+      do n = 1,ntrac
+        do l = 1,ilev
+          do il = il1,il2
+            sumdx(il,n) = sumdx(il,n) + ztmst * del(il,l) * dxfdt(il,l,n) &
+                            /dsr(il,l)
+          end do
+        end do
+      end do ! loop 925
+      !
+      do n = 1,ntrac
+        do il = il1,il2
+          sumdx2(n) = sumdx2(n) + sumdx(il,n) ** 2
+        end do ! loop 950
+        print * , '0N,SUMDX2 = ',n,sumdx2(n)
+      end do ! loop 960
+    end if
 
-      ENDIF
-      RETURN
-      END
+  end if
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

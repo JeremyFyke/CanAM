@@ -1,595 +1,679 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GWDSAT3(UM,VM,TSG,TSGB,SGJ,SGBJ,PRESSG,RADJ,
-     1                   RGAS,RGOCP,ILEV,IL1,IL2,ILG,LAUN_Z,EPLAUNCH,
-     2                   NADIM,NCDIM,UTEND,VTEND,TWODTI)
-C
-C     * APR 29, 2012 - J.SCINOCCA. NEW VERSION FOR GCM16:
-C     *                            - DEPOSIT ALL OUTGOING GWD IN TOP
-C     *                              LAYER.
-C     * JUN 27, 2006 - M.LAZARE.   PREVIOUS VERSION GWDSAT FOR GCM15F/G/H/I:
-C     *                            - RADJ PASSED IN AND USED AS SIN(RADJ)
-C     *                              INSTEAD OF PASSING IN SINJ (SINCE
-C     *                              SINJ NO LONGER IN PHYSICS). NOTE
-C     *                              THAT IT IS REAL AND NOT REAL*8.
-C     *                            - WORK ARRAYS ARE NOW LOCAL TO THE
-C     *                              ROUTINE, IE NOT PASSED IN WITH
-C     *                              "WRK" POINTERS.
-C     *                            - REPLACE CONSTANTS BY VARIABLES IN 
-C     *                              INTRINSIC CALLS SUCH AS "MAX" TO
-C     *                              ENABLE COMPILING IN 32-BITS WITH REAL*8.
-C
-C     NON-OROGRAPHIC GRAVITY-WAVE DRAG PARAMETERIZATION SCINOCCA (JAS 2003).
-C     EXACT HYDROSTATIC, NON-ROTATING, VERSION OF WARNER AND MCINTYRE (1996) 
-C     THIS VERSION INCLUDES A CRITICAL-LEVEL CORRECTION THAT PREVENTS THE MOMEMTUM
-C     DEPOSITION IN EACH AZIMUTH FROM DRIVING THE FLOW TO SPEEDS FASTER THAN
-C     THE PHASE SPEED OF THE WAVES THAT MEET THAIR CRITICAL LEVELS.
-C     
-C     PTWO - 2*P, WHERE -P IS THE EXPONENT OF THE INTRINSIC FREQUENCY IN THE
-C            EXPRESSION FOR LAUNCH ENERGY DENSITY
-C     IPREAL - FLAG TO INDICATE IF P IS INTEGER OR REAL -> USED FOR OPTIMIZATION
+subroutine gwdsat3(um,vm,tsg,tsgb,sgj,sgbj,pressg,radj, &
+                         rgas,rgocp,ilev,il1,il2,ilg,laun_z,eplaunch, &
+                         nadim,ncdim,utend,vtend,twodti)
+  !
+  !     * apr 29, 2012 - j.scinocca. new version for gcm16:
+  !     *                            - deposit all outgoing gwd in top
+  !     *                              layer.
+  !     * jun 27, 2006 - m.lazare.   previous version gwdsat for gcm15f/g/h/i:
+  !     *                            - radj passed in and used as sin(radj)
+  !     *                              instead of passing in sinj (since
+  !     *                              sinj no longer in physics). note
+  !     *                              that it is real :: and not real(8).
+  !     *                            - work arrays are now local to the
+  !     *                              routine, ie not passed in with
+  !     *                              "WRK" pointers.
+  !     *                            - replace constants by variables in
+  !     *                              intrinsic calls such as "MAX" to
+  !     *                              enable compiling in 32-bits with real(8).
+  !
+  !     non-orographic gravity-wave drag parameterization scinocca (jas 2003).
+  !     exact hydrostatic, non-rotating, version of warner and mcintyre (1996)
+  !     this version includes a critical-level correction that prevents the momemtum
+  !     deposition in each azimuth from driving the flow to speeds faster than
+  !     the phase speed of the waves that meet thair critical levels.
+  !
+  !     ptwo - 2*p, where -p is the exponent of the intrinsic frequency in the
+  !            expression for launch energy density
+  !     ipreal - flag to indicate if p is integer :: or real -> used for optimization
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
+  real :: a
+  real :: afct
+  real :: afdp
+  real :: anorm
+  real :: atmp
+  real :: az
+  real :: az_fct
+  real :: b
+  real :: bs
+  real :: bv3
+  real :: bvmmin
+  real :: cimax
+  real :: cimin
+  real :: cin
+  real :: cin3
+  real :: cinc
+  real :: cng
+  real :: da
+  real :: dep
+  real :: dft
+  real :: dtds
+  real :: dtx
+  real :: eplaunch
+  real :: eps
+  real :: epsq
+  real :: f
+  real :: f0
+  real :: f1
+  real :: fct1
+  real :: fct2
+  real :: fct3
+  real :: gam
+  real :: grav
+  real :: grsq
+  integer :: i
+  integer :: ia
+  integer :: ic
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilg
+  integer :: imcons
+  integer :: ipreal
+  integer :: l
+  integer :: laun_z
+  integer :: nadim
+  integer :: ncdim
+  real :: p5
+  real :: pexp
+  real :: pi
+  real :: ptwo
+  real :: ratio
+  real :: rd
+  real :: rgas
+  real :: rgocp
+  real :: rog
+  real :: rot
+  real :: s1
+  real :: twodti
+  real :: twodtinv
+  real :: tx
+  real :: u
+  real :: ulm
+  real :: ulon
+  real :: xmax
+  real :: xmin
+  real :: xrng
+  real :: zero
 
-      PARAMETER(PTWO=3.E0,IPREAL=1)
-C
-C     I/O ARRAYS.
-C
-      REAL    UM(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL    VM(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   TSG(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL  TSGB(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   SGJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL  SGBJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL     PRESSG(ILG)      !<Variable description\f$[units]\f$
-      REAL UTEND(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL VTEND(ILG,ILEV)      !<Variable description\f$[units]\f$
-C
-C     * ARRAYS PASSED THROUGH CALL TO PHYSICS ARE NATIVE REAL.
-C
-      REAL   RADJ(ILG)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  parameter(ptwo = 3.e0,ipreal = 1)
+  !
+  !     i/o arrays.
+  !
+  real, dimension(ilg,ilev) :: um !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vm !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tsg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tsgb !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sgbj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: utend !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vtend !< Variable description\f$[units]\f$
+  !
+  !     * arrays passed through call to physics are native real.
+  !
+  real, dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C     * LOCAL INTERNAL WORK ARRAYS.
-C
-      REAL   UB(ILG,ILEV),VB(ILG,ILEV),BVM(ILG,ILEV),BVB(ILG,ILEV)
-      REAL   PM(ILG,ILEV),PB(ILG,ILEV),RHOM(ILG,ILEV),RHOB(ILG,ILEV)
+  !
+  !     * local internal work arrays.
+  !
+  real   :: ub(ilg,ilev)
+  real   :: vb(ilg,ilev)
+  real   :: bvm(ilg,ilev)
+  real   :: bvb(ilg,ilev)
+  real   :: pm(ilg,ilev)
+  real   :: pb(ilg,ilev)
+  real   :: rhom(ilg,ilev)
+  real   :: rhob(ilg,ilev)
 
-      REAL   X(NCDIM),CI(NCDIM),DCI(NCDIM)
-      REAL   UI(ILG,NADIM,ILEV)
-      REAL   UL(ILG,NADIM),NL(ILG),UNIT(2,NADIM)
-      REAL   FCT(ILG,ILEV),FNORM(ILG)
-      REAL   CI_MIN(ILG,NADIM)
+  real   :: x(ncdim)
+  real   :: ci(ncdim)
+  real   :: dci(ncdim)
+  real, dimension(ilg,nadim,ilev) :: ui
+  real   :: ul(ilg,nadim)
+  real   :: nl(ilg)
+  real   :: unit(2,nadim)
+  real   :: fct(ilg,ilev)
+  real   :: fnorm(ilg)
+  real   :: ci_min(ilg,nadim)
 
-      REAL   EP(ILG,NCDIM,NADIM),ACT(ILG,NCDIM,NADIM)
-      REAL   PU(ILG,ILEV,NADIM)
-      REAL   EPF(ILG,ILEV,2)
-      REAL   CRT(ILG,ILEV,NADIM),DFL(ILG,ILEV,NADIM)
-      REAL   ACC(ILG,NCDIM,NADIM)
+  real   :: ep(ilg,ncdim,nadim)
+  real   :: act(ilg,ncdim,nadim)
+  real, dimension(ilg,ilev,nadim) :: pu
+  real, dimension(ilg,ilev,2) :: epf
+  real   :: crt(ilg,ilev,nadim)
+  real   :: dfl(ilg,ilev,nadim)
+  real, dimension(ilg,ncdim,nadim) :: acc
 
-      REAL   ZM(ILG,ILEV),ZB(ILG,ILEV)
+  real   :: zm(ilg,ilev)
+  real   :: zb(ilg,ilev)
 
-      REAL   MS_L,MS
-      DATA GRAV /9.80616/
-      DATA ZERO /0./
-      DATA BVMMIN /1.E-20/
-      DATA P5 /0.5/
-C=====================================================================
-      ILEVM=ILEV-1
-      GRSQ=GRAV**2
-      PI=2*ASIN(1.E0)
-      ROT=7.292E-5
-      TWODTINV=TWODTI
-C     INPUT SPECTRA INFO
-C     MS_L,MS - SPECIFICATION OF M-STAR IN LAUNCH SPECTRA
-      MS_L=1000.E0
-      MS=2*PI/MS_L
-      PEXP=PTWO/2.E0
-
-
-C     COORDINATE TRANSFORM
-C     CIMIN,CIMAX - MIN,MAX INTRINSIC LAUNCH-LEVEL PHASE SPEED (C-U_O) (M/S)
-      CIMIN=0.25
-      CIMAX=100.
-C     X=1/CI - TRANSFORMATION VARIABLE
-      XMAX=1./CIMIN
-      XMIN=1./CIMAX
-C     PARAMETERS FOR COORDINATE TRANSFORM
-      GAM=0.25
-      XRNG=XMAX-XMIN
-      DTX=XRNG/FLOAT(NCDIM-1)
-      A=XRNG/(EXP(XRNG/GAM)-1.)
-      B=XMIN-A
-
-C     SET INITIAL MIN CI IN EACH COLUMN AND AZIMUTH (USED FOR CRITICAL LEVELS)
-      DO IA=1,NADIM
-         DO IL=IL1,IL2
-            CI_MIN(IL,IA)=CIMIN
-         ENDDO
-      ENDDO
-
-
-C     *     MOMENTUM         
-C     * MID LAYER  INTERFACE 
-C     *                      
-C     *//////////////////////
-C     *                      
-C     *                      
-C     *......SGJ(1).......... 
-C     *                      
-C     *-------------- SGBJ(1) 
-C     *                      
-C     *......SGJ(2).......... 
-C     *                      
-C     *-------------- SGBJ(2) 
-C     *                      
-C     *......SGJ(3).......... 
-C     *                      
-C     *-------------- SGBJ(3) 
-C     *                      
-C     *......SGJ(4).......... 
-C     *                      
-C     *-------------- SGBJ(4) 
-C     *                      
-C     *......SGJ(5).......... 
-C     *                      
-C     *                      
-C     *////////////// SGBJ(5)=1.
-
-
-C     CALCULATE PRESSUE ON MID AND BASE LEVELS
-      DO IL=IL1,IL2
-        PB(IL,1) = SGBJ(IL,1) * PRESSG(IL)    
-        PM(IL,1)  = SGJ(IL,1) * PRESSG(IL)    
-      ENDDO
-
-      DO L=2,ILEV
-         DO IL=IL1,IL2
-            PB(IL,L)   = SGBJ(IL,L)   * PRESSG(IL)
-            PM(IL,L)    = SGJ(IL,L)   * PRESSG(IL)
-         ENDDO
-      ENDDO
- 
-C     CALCULATE HEIGHT ON MID AND BASE LEVELS
-      ROG=RGAS/GRAV                                                     
-      DO IL=IL1,IL2                                                 
-        ZB(IL,ILEV) = 0      
-      ENDDO                                                       
-                                                                        
-      DO  L=ILEVM,1,-1                                               
-         DO IL=IL1,IL2                                                 
-            ZB(IL,L) = ZB(IL,L+1) + 
-     1                 ROG*TSG(IL,L+1)*LOG(PB(IL,L+1)/PB(IL,L))  
-         ENDDO
-      ENDDO
-                                                          
-      DO IL=IL1,IL2                                                 
-         ZM(IL,ILEV) = ROG*TSGB(IL,ILEV)*LOG(PRESSG(IL)/PM(IL,ILEV)) 
-      ENDDO                                                       
-                                                                        
-      DO  L=ILEVM,1,-1                                               
-         DO IL=IL1,IL2                                                 
-            ZM(IL,L) = ZM(IL,L+1) + 
-     1                 ROG*TSGB(IL,L)*LOG(PM(IL,L+1)/PM(IL,L))
-         ENDDO
-      ENDDO
-                                                          
-C     CALCULATE BV FREQUENCY ON MID LEVEL
-      DO L=2,ILEV                                                 
-         DO I=IL1,IL2                                                
-          DTDS=-SGJ(I,L)/TSG(I,L)
-     1        *(TSGB(I,L)-TSGB(I,L-1))/(SGBJ(I,L)-SGBJ(I,L-1))   
-     2          +RGOCP                                                
-          BVM(I,L)=MAX(GRSQ*(DTDS/(RGAS*TSG(I,L))),BVMMIN)         
-          BVM(I,L)=SQRT(BVM(I,L))                               
-       ENDDO
-      ENDDO
-
-      DO I=IL1,IL2                                                
-         BVM(I,1)=BVM(I,2)                                     
-      ENDDO
-
-C     GET BASE-LEVEL WINDS AND BVF
-
-      DO L=1,ILEV-1  
-        DO I=IL1,IL2                                        
-           FCT1=LOG(SGJ (I,L)/SGBJ(I,L))
-           FCT2=LOG(SGBJ(I,L)/SGJ(I,L+1))
-           FCT3=1./LOG(SGJ (I,L)/SGJ(I,L+1))
-           UB(I,L) =    (UM(I,L+1)*FCT1+ UM(I,L)*FCT2)*FCT3
-           VB(I,L) =    (VM(I,L+1)*FCT1+ VM(I,L)*FCT2)*FCT3
-           BVB(I,L) = (BVM(I,L+1)*FCT1+BVM(I,L)*FCT2)*FCT3
-        ENDDO
-      ENDDO
-
-      DO I=IL1,IL2
-         UB(I,ILEV)=UB(I,ILEV-1)
-         VB(I,ILEV)=VB(I,ILEV-1)
-         BVB(I,ILEV)=BVB(I,ILEV-1)
-      ENDDO
-
-C     REMOVE DIURNAL CYCLE IN BVF TO BE CONSISTENT WITH ORO SCHEME
-      DO L=2,ILEV                                                 
-         DO I=IL1,IL2                                                
-            RATIO=5.*LOG(SGJ(I,L)/SGJ(I,L-1))                           
-            BVM(I,L) = (BVM(I,L-1) + RATIO*BVM(I,L))           
-     1           /(1.+RATIO)                                  
-         ENDDO
-      ENDDO
-
-      DO L=2,ILEV                                                 
-         DO I=IL1,IL2                                                
-            RATIO=5.*LOG(SGBJ(I,L)/SGBJ(I,L-1))                           
-            BVB(I,L) = (BVB(I,L-1) + RATIO*BVB(I,L))           
-     1           /(1.+RATIO)                                  
-         ENDDO
-      ENDDO
-
-C     MID AND BASE LEVEL DENSITY
-      DO L=1,ILEV
-         DO IL=IL1,IL2
-            RHOM(IL,L)=PM(IL,L)/(RGAS*TSG(IL,L))
-            RHOB(IL,L)=PB(IL,L)/(RGAS*TSGB(IL,L))
-         ENDDO
-      ENDDO
-      
-
-C     SET UP AZIMUTH DIRECTIONS AND SOME TRIG FACTORS
-      DA=2*PI/NADIM
-      AZ_FCT=1.
-C     GET NORMALIZATION FACTOR TO ENSURE THAT THE SAME AMOUNT OF E-P
-C     FLUX IS DIRECTED (N,S,E,W) NO MATER HOW MANY AZIMUTHS ARE SELECTED.
-C     NOTE, HOWEVER, THE CODE BELOW ASSUMES A SYMMETRIC DISTRIBUTION OF
-C     OF AZIMUTHAL DIRECTIONS (IE 4,8,16,32,...)
-      ANORM=0.
-      DO IA=1,NADIM
-        AZ=(IA-1)*DA
-        UNIT(1,IA)=COS(AZ)
-        UNIT(2,IA)=SIN(AZ)
-        ANORM=ANORM+ABS(COS(AZ))
-      ENDDO
-      AZ_FCT=2.*AZ_FCT/ANORM
+  real   :: ms_l
+  real   :: ms
+  data grav /9.80616/
+  data zero /0./
+  data bvmmin /1.e-20/
+  data p5 /0.5/
+  !=====================================================================
+  ilevm = ilev - 1
+  grsq = grav ** 2
+  pi = 2 * asin(1.e0)
+  rot = 7.292e-5
+  twodtinv = twodti
+  !     input spectra info
+  !     ms_l,ms - specification of m-star in launch spectra
+  ms_l = 1000.e0
+  ms = 2 * pi/ms_l
+  pexp = ptwo/2.e0
 
 
-C     DEFINE COORDINATE TRANSFORMATION
-C     NOTE THAT THIS IS EXPRESED IN TERMS OF THE INTRINSIC PHASE SPEED
-C     AT LAUNCH CI=C-U_O SO THAT THE TRANSFORMATION IS IDENTICAL AT EVERY
-C     LAUNCH SITE.
-      DO I=1,NCDIM
-         TX=FLOAT(I-1)*DTX+XMIN
-         X(I)=A*EXP((TX-XMIN)/GAM)+B
-         CI(I)=1./X(I)
-         DCI(I)=CI(I)**2*(A/GAM)*EXP((TX-XMIN)/GAM)*DTX
-      ENDDO
+  !     coordinate transform
+  !     cimin,cimax - min,max intrinsic launch-level phase speed (c-u_o) (m/s)
+  cimin = 0.25
+  cimax = 100.
+  !     x=1/ci - transformation variable
+  xmax = 1./cimin
+  xmin = 1./cimax
+  !     parameters for coordinate transform
+  gam = 0.25
+  xrng = xmax - xmin
+  dtx = xrng/float(ncdim - 1)
+  a = xrng/(exp(xrng/gam) - 1.)
+  b = xmin - a
 
-C     IF CONSTANT RESOLUTION DESIRED JUST UNCOMMENT THE LOOP BELOW
-CCCC      DCIINC=(CIMAX-CIMIN)/(NCDIM-1)
-CCCC      DO I=1,NCDIM
-CCCC         CI(I)=FLOAT(NCDIM-I)*DCIINC+CIMIN
-CCCC         X(I)=1./CI(I)
-CCCC         DCI(I)=DCIINC
-CCCC      ENDDO
-
-C     DEFINE INTRINSIC VELOCITY U(Z)-U(Z_LAUNCH), AND COEFFICIENTS
-      DO IA=1,NADIM
-         DO IL=IL1,IL2
-            UL(IL,IA)=UNIT(1,IA)*UB(IL,LAUN_Z)+UNIT(2,IA)*VB(IL,LAUN_Z)
-         ENDDO
-      ENDDO
-      DO IL=IL1,IL2
-         NL(IL)=BVB(IL,LAUN_Z)
-      ENDDO
-
-            
-      DO L=1,LAUN_Z
-         DO IA=1,NADIM
-            DO IL=IL1,IL2
-               U=UNIT(1,IA)*UB(IL,L)+UNIT(2,IA)*VB(IL,L)
-               UI(IL,IA,L)=U-UL(IL,IA)
-            ENDDO
-         ENDDO
-      ENDDO
-
-C     SET PROPORTIONALITY CONSTANTS
-      DO L=1,LAUN_Z
-         DO IL=IL1,IL2
-            F=2.E0*ROT*ABS(SIN(RADJ(IL)))
-            IF(PEXP.NE.1.) THEN
-               RD=1.-PEXP
-               BS=RD/(BVB(IL,L)**RD-F**RD)
-            ELSE
-               BS=1./LOG(BVB(IL,L)/F)
-            ENDIF
-            FCT(IL,L)=BS*RHOB(IL,L)/BVB(IL,L)
-         ENDDO
-      ENDDO
-
-C     INITIALIZE INTEGRATED E-P FLUX TO ZERO
-      DO IA=1,NADIM
-         DO L=1,ILEV
-            DO IL=IL1,IL2
-               PU(IL,L,IA)=0.E0
-               CRT(IL,L,IA)=0.E0
-               DFL(IL,L,IA)=0.E0
-            ENDDO
-         ENDDO      
-      ENDDO         
-
-C     INITIALIZE TENDENCIES TO ZERO
-      DO L=1,ILEV
-         DO IL=IL1,IL2
-            UTEND(IL,L)=0.E0
-            VTEND(IL,L)=0.E0
-         ENDDO
-      ENDDO
-
-C     ZERO FINAL EP FLUX VECTOR AND FORCING VECTOR
-      DO L=1,ILEV
-         DO IL=IL1,IL2
-          EPF(IL,L,1)=0.D0
-          EPF(IL,L,2)=0.D0
-          ENDDO
-      ENDDO
+  !     set initial min ci in each column and azimuth (used for critical levels)
+  do ia = 1,nadim
+    do il = il1,il2
+      ci_min(il,ia) = cimin
+    end do
+  end do
 
 
-
-C     SET LAUNCH EP FLUX DENSITY
-C     DO THIS FOR ONLY ONE AZIMUTH SINCE IT IS IDENTICAL TO ALL AZIMUTHS
-C     AND IT WILL BE RENORMALIZED
-C     S=1 CASE
-CCCC      DO IC=1,NCDIM
-CCCC         CIN=CI(IC)
-CCCC         CIN4=(MS*CIN)**4
-CCCC         DO IL=IL1,IL2
-CCCC            BV4=NL(IL)**4
-CCCC            DENOM=(BV4+CIN4)
-CCCC            EP(IL,IC,1)=FCT(IL,LAUN_Z)*BV4*CIN/(BV4+CIN4)
-CCCC            ACT(IL,IC,1)=1.E0
-CCCC         ENDDO
-CCCC      ENDDO
-C     S=-1 CASE
-CCCC      DO IC=1,NCDIM
-CCCC         CIN=CI(IC)
-CCCC         CIN2=(MS*CIN)**2
-CCCC         DO IL=IL1,IL2
-CCCC            BV2=NL(IL)**2
-CCCC            EP(IL,IC,1)=FCT(IL,LAUN_Z)*BV2*CIN/(BV2+CIN2)
-CCCC            ACT(IL,IC,1)=1.E0
-CCCC         ENDDO
-CCCC      ENDDO
-C     S=0 CASE
-      DO IC=1,NCDIM
-         CIN=CI(IC)
-         CIN3=(MS*CIN)**3
-         DO IL=IL1,IL2
-            BV3=NL(IL)**3
-            EP(IL,IC,1)=FCT(IL,LAUN_Z)*BV3*CIN/(BV3+CIN3)
-            ACT(IL,IC,1)=1.E0
-            ACC(IL,IC,1)=1.E0
-         ENDDO
-      ENDDO
+  !     *     momentum
+  !     * mid layer  interface
+  !     *
+  !     *//////////////////////
+  !     *
+  !     *
+  !     *......sgj(1)..........
+  !     *
+  !     *-------------- sgbj(1)
+  !     *
+  !     *......sgj(2)..........
+  !     *
+  !     *-------------- sgbj(2)
+  !     *
+  !     *......sgj(3)..........
+  !     *
+  !     *-------------- sgbj(3)
+  !     *
+  !     *......sgj(4)..........
+  !     *
+  !     *-------------- sgbj(4)
+  !     *
+  !     *......sgj(5)..........
+  !     *
+  !     *
+  !     *////////////// sgbj(5)=1.
 
 
-C     NORMALIZE LAUNCH EP FLUX
-C     FIRST INTEGRATE
-      DO IC=1,NCDIM
-         CINC=DCI(IC)
-         DO IL=IL1,IL2
-            PU(IL,LAUN_Z,1)=PU(IL,LAUN_Z,1)+EP(IL,IC,1)*CINC
-         ENDDO
-      ENDDO
-      DO IL=IL1,IL2
-         FNORM(IL)=EPLAUNCH/PU(IL,LAUN_Z,1)
-      ENDDO
-      DO IA=1,NADIM
-         DO IL=IL1,IL2
-            PU(IL,LAUN_Z,IA)=EPLAUNCH
-         ENDDO
-      ENDDO
+  !     calculate pressue on mid and base levels
+  do il = il1,il2
+    pb(il,1) = sgbj(il,1) * pressg(il)
+    pm(il,1)  = sgj(il,1) * pressg(il)
+  end do
 
-C     ADJUST PROPORTIONALITY CONSTANT FCT USED TO NORMALIZE SATURATION
-C     BOUND
-      DO L=1,LAUN_Z
-         DO IL=IL1,IL2
-            FCT(IL,L)=FNORM(IL)*FCT(IL,L)
-         ENDDO
-      ENDDO
+  do l = 2,ilev
+    do il = il1,il2
+      pb(il,l)   = sgbj(il,l)   * pressg(il)
+      pm(il,l)    = sgj(il,l)   * pressg(il)
+    end do
+  end do
 
-C     RENORMALIZE EACH SPECTRAL ELEMENT IN ONE AZIMUTH
-      DO IC=1,NCDIM
-         DO IL=IL1,IL2
-            EP(IL,IC,1)=FNORM(IL)*EP(IL,IC,1)
-         ENDDO
-      ENDDO
+  !     calculate height on mid and base levels
+  rog = rgas/grav
+  do il = il1,il2
+    zb(il,ilev) = 0
+  end do
 
-C     COPY RESULTS INTO ALL OTHER AZIMUTHS
-C     ACT - HAS A VALUE OF 1 OR 0 USED TO IENTIFY ACTIVE SPECTRAL
-C           ELEMENTS (IE THOSE THAT HAVE NOT BEEN REMOVED BY CRITICAL 
-C           LEVELS
-      DO IA=2,NADIM
-         DO IC=1,NCDIM
-            DO IL=IL1,IL2
-               EP(IL,IC,IA)=EP(IL,IC,1)
-               ACT(IL,IC,IA)=1.E0
-               ACC(IL,IC,IA)=1.E0
-            ENDDO
-         ENDDO
-      ENDDO
+  do  l = ilevm,1, - 1
+    do il = il1,il2
+      zb(il,l) = zb(il,l + 1) + &
+                       rog * tsg(il,l + 1) * log(pb(il,l + 1)/pb(il,l))
+    end do
+  end do
 
-C     BEGIN MAIN LOOP OVER LEVELS
+  do il = il1,il2
+    zm(il,ilev) = rog * tsgb(il,ilev) * log(pressg(il)/pm(il,ilev))
+  end do
 
-      DO L=LAUN_Z-1,1,-1
+  do  l = ilevm,1, - 1
+    do il = il1,il2
+      zm(il,l) = zm(il,l + 1) + &
+                       rog * tsgb(il,l) * log(pm(il,l + 1)/pm(il,l))
+    end do
+  end do
 
-         DO IA=1,NADIM
+  !     calculate bv frequency on mid level
+  do l = 2,ilev
+    do i = il1,il2
+      dtds = - sgj(i,l)/tsg(i,l) &
+                 * (tsgb(i,l) - tsgb(i,l - 1))/(sgbj(i,l) - sgbj(i,l - 1)) &
+                 + rgocp
+      bvm(i,l) = max(grsq * (dtds/(rgas * tsg(i,l))),bvmmin)
+      bvm(i,l) = sqrt(bvm(i,l))
+    end do
+  end do
 
-C     FIRST DO CRITICAL LEVELS
-            DO IL=IL1,IL2
-               CI_MIN(IL,IA)=MAX(CI_MIN(IL,IA),UI(IL,IA,L))               
-            ENDDO
+  do i = il1,il2
+    bvm(i,1) = bvm(i,2)
+  end do
+
+  !     get base-level winds and bvf
+
+  do l = 1,ilev - 1
+    do i = il1,il2
+      fct1 = log(sgj (i,l)/sgbj(i,l))
+      fct2 = log(sgbj(i,l)/sgj(i,l + 1))
+      fct3 = 1./log(sgj (i,l)/sgj(i,l + 1))
+      ub(i,l) =    (um(i,l + 1) * fct1 + um(i,l) * fct2) * fct3
+      vb(i,l) =    (vm(i,l + 1) * fct1 + vm(i,l) * fct2) * fct3
+      bvb(i,l) = (bvm(i,l + 1) * fct1 + bvm(i,l) * fct2) * fct3
+    end do
+  end do
+
+  do i = il1,il2
+    ub(i,ilev) = ub(i,ilev - 1)
+    vb(i,ilev) = vb(i,ilev - 1)
+    bvb(i,ilev) = bvb(i,ilev - 1)
+  end do
+
+  !     remove diurnal cycle in bvf to be consistent with oro scheme
+  do l = 2,ilev
+    do i = il1,il2
+      ratio = 5. * log(sgj(i,l)/sgj(i,l - 1))
+      bvm(i,l) = (bvm(i,l - 1) + ratio * bvm(i,l)) &
+                       /(1. + ratio)
+    end do
+  end do
+
+  do l = 2,ilev
+    do i = il1,il2
+      ratio = 5. * log(sgbj(i,l)/sgbj(i,l - 1))
+      bvb(i,l) = (bvb(i,l - 1) + ratio * bvb(i,l)) &
+                       /(1. + ratio)
+    end do
+  end do
+
+  !     mid and base level density
+  do l = 1,ilev
+    do il = il1,il2
+      rhom(il,l) = pm(il,l)/(rgas * tsg(il,l))
+      rhob(il,l) = pb(il,l)/(rgas * tsgb(il,l))
+    end do
+  end do
 
 
-C     SET ACT TO ZERO IF CRITICAL LEVEL ENCOUNTERED
-            DO IC=1,NCDIM
-               CIN=CI(IC)
-               DO IL=IL1,IL2
-                  ATMP=0.5E0+SIGN(P5,CIN-CI_MIN(IL,IA))
-                  ACC(IL,IC,IA)=ACT(IL,IC,IA)-ATMP
-                  ACT(IL,IC,IA)=ATMP
-               ENDDO
-            ENDDO
-
-C     INTEGRATE TO GET CRITICAL-LEVEL CONTRIBUTION TO MOM DEPOSITION ON THIS LEVEL
-            DO IC=1,NCDIM
-               CINC=DCI(IC)
-               DO IL=IL1,IL2
-                  DFL(IL,L,IA)=DFL(IL,L,IA)+
-     1                        ACC(IL,IC,IA)*EP(IL,IC,IA)*CINC
-               ENDDO
-            ENDDO
-
-C     GET WEIGHTED AVERAGE OF PHASE SPEED IN LAYER
-            DO IL=IL1,IL2
-               IF(DFL(IL,L,IA).GT.0.) THEN
-                  DO IC=1,NCDIM
-                     CRT(IL,L,IA)=CRT(IL,L,IA)+CI(IC)*
-     1                    ACC(IL,IC,IA)*EP(IL,IC,IA)*DCI(IC)
-                  ENDDO
-                  CRT(IL,L,IA)=CRT(IL,L,IA)/DFL(IL,L,IA)
-               ELSE
-                  CRT(IL,L,IA)=CRT(IL,L+1,IA)
-               ENDIF
-            ENDDO
+  !     set up azimuth directions and some trig factors
+  da = 2 * pi/nadim
+  az_fct = 1.
+  !     get normalization factor to ensure that the same amount of e-p
+  !     flux is directed (n,s,e,w) no mater how many azimuths are selected.
+  !     note, however, the code below assumes a symmetric distribution of
+  !     of azimuthal directions (ie 4,8,16,32,...)
+  anorm = 0.
+  do ia = 1,nadim
+    az = (ia - 1) * da
+    unit(1,ia) = cos(az)
+    unit(2,ia) = sin(az)
+    anorm = anorm + abs(cos(az))
+  end do
+  az_fct = 2. * az_fct/anorm
 
 
-C     DO SATURATION
-C     SLOW FOR IPREAL
-            IF(IPREAL.NE.1) THEN
-               RD=2.-PEXP
-               DO IC=1,NCDIM
-                  CIN=CI(IC)
-                  DO IL=IL1,IL2
-                     F0=ABS(CIN-UI(IL,IA,L))
-                     EPS=FCT(IL,L)*F0*(F0/CIN)**RD
-                     DEP=ACT(IL,IC,IA)*(EP(IL,IC,IA)-EPS)
-                     IF(DEP.GT.0.E0) EP(IL,IC,IA)=EPS
-                  ENDDO
-               ENDDO
-            ELSEIF(PTWO.EQ.3.E0) THEN
-              DO IC=1,NCDIM
-                  CIN=CI(IC)
-                  DO IL=IL1,IL2
-                     F0=CIN-UI(IL,IA,L)
-                     F1=FCT(IL,L)*F0
-                     EPSQ=F1*F1*F0/CIN
-                     DEP=ACT(IL,IC,IA)*(EP(IL,IC,IA)**2-EPSQ)
-                     IF(DEP.GT.0.E0) EP(IL,IC,IA)=SQRT(EPSQ)
-                  ENDDO
-               ENDDO
-            ELSEIF(PTWO.EQ.2.E0) THEN
-               DO IC=1,NCDIM
-                  CIN=CI(IC)
-                  DO IL=IL1,IL2
-                     EPS=FCT(IL,L)*(CIN-UI(IL,IA,L))**2/CIN
-                     DEP=ACT(IL,IC,IA)*(EP(IL,IC,IA)-EPS)
-                     IF(DEP.GT.0.E0) EP(IL,IC,IA)=EPS
-                  ENDDO
-               ENDDO
-            ENDIF
+  !     define coordinate transformation
+  !     note that this is expresed in terms of the intrinsic phase speed
+  !     at launch ci=c-u_o so that the transformation is identical at every
+  !     launch site.
+  do i = 1,ncdim
+    tx = float(i - 1) * dtx + xmin
+    x(i) = a * exp((tx - xmin)/gam) + b
+    ci(i) = 1./x(i)
+    dci(i) = ci(i) ** 2 * (a/gam) * exp((tx - xmin)/gam) * dtx
+  end do
+
+  !     if constant resolution desired just uncomment the loop below
+  ! ccc      dciinc=(cimax-cimin)/(ncdim-1)
+  ! ccc      do i=1,ncdim
+  ! ccc         ci(i)=float(ncdim-i)*dciinc+cimin
+  ! ccc         x(i)=1./ci(i)
+  ! ccc         dci(i)=dciinc
+  ! ccc      end do
+
+  !     define intrinsic velocity u(z)-u(z_launch), and coefficients
+  do ia = 1,nadim
+    do il = il1,il2
+      ul(il,ia) = unit(1,ia) * ub(il,laun_z) + unit(2,ia) * vb(il,laun_z)
+    end do
+  end do
+  do il = il1,il2
+    nl(il) = bvb(il,laun_z)
+  end do
+
+
+  do l = 1,laun_z
+    do ia = 1,nadim
+      do il = il1,il2
+        u = unit(1,ia) * ub(il,l) + unit(2,ia) * vb(il,l)
+        ui(il,ia,l) = u - ul(il,ia)
+      end do
+    end do
+  end do
+
+  !     set proportionality constants
+  do l = 1,laun_z
+    do il = il1,il2
+      f = 2.e0 * rot * abs(sin(radj(il)))
+      if (pexp /= 1.) then
+        rd = 1. - pexp
+        bs = rd/(bvb(il,l) ** rd - f ** rd)
+      else
+        bs = 1./log(bvb(il,l)/f)
+      end if
+      fct(il,l) = bs * rhob(il,l)/bvb(il,l)
+    end do
+  end do
+
+  !     initialize integrated e-p flux to zero
+  do ia = 1,nadim
+    do l = 1,ilev
+      do il = il1,il2
+        pu(il,l,ia) = 0.e0
+        crt(il,l,ia) = 0.e0
+        dfl(il,l,ia) = 0.e0
+      end do
+    end do
+  end do
+
+  !     initialize tendencies to zero
+  do l = 1,ilev
+    do il = il1,il2
+      utend(il,l) = 0.e0
+      vtend(il,l) = 0.e0
+    end do
+  end do
+
+  !     zero final ep flux vector and forcing vector
+  do l = 1,ilev
+    do il = il1,il2
+      epf(il,l,1) = 0.d0
+      epf(il,l,2) = 0.d0
+    end do
+  end do
 
 
 
-C     INTEGRATE SPECTRUM
-            DO IC=1,NCDIM
-               CINC=DCI(IC)
-               DO IL=IL1,IL2
-                  PU(IL,L,IA)=PU(IL,L,IA)+
-     1                        ACT(IL,IC,IA)*EP(IL,IC,IA)*CINC
-               ENDDO
-            ENDDO
+  !     set launch ep flux density
+  !     do this for only one azimuth since it is identical to all azimuths
+  !     and it will be renormalized
+  !     s=1 case
+  ! ccc      do ic=1,ncdim
+  ! ccc         cin=ci(ic)
+  ! ccc         cin4=(ms*cin)**4
+  ! ccc         do il=il1,il2
+  ! ccc            bv4=nl(il)**4
+  ! ccc            denom=(bv4+cin4)
+  ! ccc            ep(il,ic,1)=fct(il,laun_z)*bv4*cin/(bv4+cin4)
+  ! ccc            act(il,ic,1)=1.e0
+  ! ccc         end do
+  ! ccc      end do
+  !     s=-1 case
+  ! ccc      do ic=1,ncdim
+  ! ccc         cin=ci(ic)
+  ! ccc         cin2=(ms*cin)**2
+  ! ccc         do il=il1,il2
+  ! ccc            bv2=nl(il)**2
+  ! ccc            ep(il,ic,1)=fct(il,laun_z)*bv2*cin/(bv2+cin2)
+  ! ccc            act(il,ic,1)=1.e0
+  ! ccc         end do
+  ! ccc      end do
+  !     s=0 case
+  do ic = 1,ncdim
+    cin = ci(ic)
+    cin3 = (ms * cin) ** 3
+    do il = il1,il2
+      bv3 = nl(il) ** 3
+      ep(il,ic,1) = fct(il,laun_z) * bv3 * cin/(bv3 + cin3)
+      act(il,ic,1) = 1.e0
+      acc(il,ic,1) = 1.e0
+    end do
+  end do
 
-         ENDDO
-      ENDDO
 
-C     MAKE CORRECTION FOR CRITICAL-LEVEL MOMENTUM DEPOSITION
-      DO IA=1,NADIM
-         DO IL=IL1,IL2
-            CNG=0.E0
-            ULON=UL(IL,IA)
-            DO L=2,LAUN_Z
-               ULM=UNIT(1,IA)*UM(IL,L)+UNIT(2,IA)*VM(IL,L)-ULON
-               DFL(IL,L-1,IA)=DFL(IL,L-1,IA)+CNG
-               DFT=MIN(DFL(IL,L-1,IA),(ZB(IL,L-1)-ZB(IL,L))*RHOM(IL,L)*
-     1                 (CRT(IL,L-1,IA)-ULM)*TWODTINV)
-               DFT=MAX(DFT,ZERO)
-               CNG=(DFL(IL,L-1,IA)-DFT)
-           ENDDO
-         ENDDO
-      ENDDO
+  !     normalize launch ep flux
+  !     first integrate
+  do ic = 1,ncdim
+    cinc = dci(ic)
+    do il = il1,il2
+      pu(il,laun_z,1) = pu(il,laun_z,1) + ep(il,ic,1) * cinc
+    end do
+  end do
+  do il = il1,il2
+    fnorm(il) = eplaunch/pu(il,laun_z,1)
+  end do
+  do ia = 1,nadim
+    do il = il1,il2
+      pu(il,laun_z,ia) = eplaunch
+    end do
+  end do
 
-C     SUM CONTRIBUTION FOR TOTAL ZONAL AND MERIDIONAL FLUX
-      DO IA=1,NADIM
-         DO L=LAUN_Z,1,-1
-            DO IL=IL1,IL2
-               EPF(IL,L,1)=EPF(IL,L,1)+(PU(IL,L,IA))
-     1              *AZ_FCT*UNIT(1,IA)
-               EPF(IL,L,2)=EPF(IL,L,2)+(PU(IL,L,IA))
-     1              *AZ_FCT*UNIT(2,IA)
-            ENDDO
-         ENDDO
-      ENDDO
+  !     adjust proportionality constant fct used to normalize saturation
+  !     bound
+  do l = 1,laun_z
+    do il = il1,il2
+      fct(il,l) = fnorm(il) * fct(il,l)
+    end do
+  end do
 
-C     PERFORM VERTICAL DIFFERENCE OF FLUX TO GET FORCING TENDENCY
-      DO L=2,LAUN_Z
-         DO IL=IL1,IL2
-            S1=ZB(IL,L-1)-ZB(IL,L)
-            AFCT=-1.E0/(RHOM(IL,L)*S1)
-            UTEND(IL,L)=AFCT*(EPF(IL,L-1,1)-EPF(IL,L,1)) 
-            VTEND(IL,L)=AFCT*(EPF(IL,L-1,2)-EPF(IL,L,2))  
-         ENDDO
-      ENDDO 
+  !     renormalize each spectral element in one azimuth
+  do ic = 1,ncdim
+    do il = il1,il2
+      ep(il,ic,1) = fnorm(il) * ep(il,ic,1)
+    end do
+  end do
 
-      IMCONS=1
-      IF(IMCONS.EQ.1) THEN
-C     DEPOSIT ALL MOMENTUM IN TOP LAYER
-         L=1
-         DO IL=IL1,IL2
-            S1=ZB(IL,1)-ZB(IL,2)
-            AFCT=-1.E0/(RHOM(IL,L)*S1)
-            AFDP=RHOM(IL,L)
-            UTEND(IL,L)=-AFCT*(EPF(IL,L,1))
-            VTEND(IL,L)=-AFCT*(EPF(IL,L,2))
-         ENDDO
-      ELSE
-c     LET MOM ESCAPE OUT THE TOP OF MODEL
-         DO IL=IL1,IL2
-            UTEND(IL,1)=0.E0
-            VTEND(IL,1)=0.E0
-         ENDDO
-      ENDIF
+  !     copy results into all other azimuths
+  !     act - has a value of 1 or 0 used to ientify active spectral
+  !           elements (ie those that have not been removed by critical
+  !           levels
+  do ia = 2,nadim
+    do ic = 1,ncdim
+      do il = il1,il2
+        ep(il,ic,ia) = ep(il,ic,1)
+        act(il,ic,ia) = 1.e0
+        acc(il,ic,ia) = 1.e0
+      end do
+    end do
+  end do
 
-      RETURN
-      END  
+  !     begin main loop over levels
+
+  do l = laun_z - 1,1, - 1
+
+    do ia = 1,nadim
+
+      !     first do critical levels
+      do il = il1,il2
+        ci_min(il,ia) = max(ci_min(il,ia),ui(il,ia,l))
+      end do
+
+
+      !     set act to zero if critical level encountered
+      do ic = 1,ncdim
+        cin = ci(ic)
+        do il = il1,il2
+          atmp = 0.5e0 + sign(p5,cin - ci_min(il,ia))
+          acc(il,ic,ia) = act(il,ic,ia) - atmp
+          act(il,ic,ia) = atmp
+        end do
+      end do
+
+      !     integrate to get critical-level contribution to mom deposition on this level
+      do ic = 1,ncdim
+        cinc = dci(ic)
+        do il = il1,il2
+          dfl(il,l,ia) = dfl(il,l,ia) + &
+                                 acc(il,ic,ia) * ep(il,ic,ia) * cinc
+        end do
+      end do
+
+      !     get weighted average of phase speed in layer
+      do il = il1,il2
+        if (dfl(il,l,ia) > 0.) then
+          do ic = 1,ncdim
+            crt(il,l,ia) = crt(il,l,ia) + ci(ic) * &
+                                    acc(il,ic,ia) * ep(il,ic,ia) * dci(ic)
+          end do
+          crt(il,l,ia) = crt(il,l,ia)/dfl(il,l,ia)
+        else
+          crt(il,l,ia) = crt(il,l + 1,ia)
+        end if
+      end do
+
+
+      !     do saturation
+      !     slow for ipreal
+      if (ipreal /= 1) then
+        rd = 2. - pexp
+        do ic = 1,ncdim
+          cin = ci(ic)
+          do il = il1,il2
+            f0 = abs(cin - ui(il,ia,l))
+            eps = fct(il,l) * f0 * (f0/cin) ** rd
+            dep = act(il,ic,ia) * (ep(il,ic,ia) - eps)
+            if (dep > 0.e0) ep(il,ic,ia) = eps
+          end do
+        end do
+      else if (ptwo == 3.e0) then
+        do ic = 1,ncdim
+          cin = ci(ic)
+          do il = il1,il2
+            f0 = cin - ui(il,ia,l)
+            f1 = fct(il,l) * f0
+            epsq = f1 * f1 * f0/cin
+            dep = act(il,ic,ia) * (ep(il,ic,ia) ** 2 - epsq)
+            if (dep > 0.e0) ep(il,ic,ia) = sqrt(epsq)
+          end do
+        end do
+      else if (ptwo == 2.e0) then
+        do ic = 1,ncdim
+          cin = ci(ic)
+          do il = il1,il2
+            eps = fct(il,l) * (cin - ui(il,ia,l)) ** 2/cin
+            dep = act(il,ic,ia) * (ep(il,ic,ia) - eps)
+            if (dep > 0.e0) ep(il,ic,ia) = eps
+          end do
+        end do
+      end if
+
+
+
+      !     integrate spectrum
+      do ic = 1,ncdim
+        cinc = dci(ic)
+        do il = il1,il2
+          pu(il,l,ia) = pu(il,l,ia) + &
+                                act(il,ic,ia) * ep(il,ic,ia) * cinc
+        end do
+      end do
+
+    end do
+  end do
+
+  !     make correction for critical-level momentum deposition
+  do ia = 1,nadim
+    do il = il1,il2
+      cng = 0.e0
+      ulon = ul(il,ia)
+      do l = 2,laun_z
+        ulm = unit(1,ia) * um(il,l) + unit(2,ia) * vm(il,l) - ulon
+        dfl(il,l - 1,ia) = dfl(il,l - 1,ia) + cng
+        dft = min(dfl(il,l - 1,ia),(zb(il,l - 1) - zb(il,l)) * rhom(il,l) * &
+                     (crt(il,l - 1,ia) - ulm) * twodtinv)
+        dft = max(dft,zero)
+        cng = (dfl(il,l - 1,ia) - dft)
+      end do
+    end do
+  end do
+
+  !     sum contribution for total zonal and meridional flux
+  do ia = 1,nadim
+    do l = laun_z,1, - 1
+      do il = il1,il2
+        epf(il,l,1) = epf(il,l,1) + (pu(il,l,ia)) &
+                             * az_fct * unit(1,ia)
+        epf(il,l,2) = epf(il,l,2) + (pu(il,l,ia)) &
+                             * az_fct * unit(2,ia)
+      end do
+    end do
+  end do
+
+  !     perform vertical difference of flux to get forcing tendency
+  do l = 2,laun_z
+    do il = il1,il2
+      s1 = zb(il,l - 1) - zb(il,l)
+      afct = - 1.e0/(rhom(il,l) * s1)
+      utend(il,l) = afct * (epf(il,l - 1,1) - epf(il,l,1))
+      vtend(il,l) = afct * (epf(il,l - 1,2) - epf(il,l,2))
+    end do
+  end do
+
+  imcons = 1
+  if (imcons == 1) then
+    !     deposit all momentum in top layer
+    l = 1
+    do il = il1,il2
+      s1 = zb(il,1) - zb(il,2)
+      afct = - 1.e0/(rhom(il,l) * s1)
+      afdp = rhom(il,l)
+      utend(il,l) = - afct * (epf(il,l,1))
+      vtend(il,l) = - afct * (epf(il,l,2))
+    end do
+  else
+    !     let mom escape out the top of model
+    do il = il1,il2
+      utend(il,1) = 0.e0
+      vtend(il,1) = 0.e0
+    end do
+  end if
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

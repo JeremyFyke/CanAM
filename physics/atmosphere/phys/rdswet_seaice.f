@@ -1,126 +1,140 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RDSWET_SEAICE(SNOW,DENS,REFF,GC,GT,
-     +                         REFF0,DELT,ILG,IL1,IL2,GC_MIN,GC_MAX)
+subroutine rdswet_seaice(snow,dens,reff,gc,gt, &
+                               reff0,delt,ilg,il1,il2,gc_min,gc_max)
 
-C
-C     * 26 April 2018 - J. Cole -> Modified version of rdswet for sea-ice
-C     *                            that estimate amount of liquid in snow.
-      
-C     
-      IMPLICIT NONE
-      
-C     * INPUT SCALARS
-      INTEGER ILG       !<Variable description\f$[units]\f$
-      INTEGER IL1       !<Variable description\f$[units]\f$
-      INTEGER IL2       !<Variable description\f$[units]\f$
-      REAL DELT         !<Variable description\f$[units]\f$
-      REAL GC_MIN       !<Variable description\f$[units]\f$
-      REAL GC_MAX       !<Variable description\f$[units]\f$
-      REAL REFF0        !<Variable description\f$[units]\f$
-      
-C     * INPUT ARRAYS.
-      REAL, DIMENSION(ILG) :: SNOW      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: DENS      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GC        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GT        !<Variable description\f$[units]\f
-C     * INPUT/OUTPUT ARRAYS.
-      REAL, DIMENSION(ILG) :: REFF      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !
+  !     * 26 april 2018 - j. cole -> modified version of rdswet for sea-ice
+  !     *                            that estimate amount of liquid in snow.
 
-C     * INTERNAL SCALAR VARIABLES
-      REAL :: FLIQ, FLIQ_MAX, MELT, HF, HC
-      INTEGER :: I
+  !
+  implicit none
 
-C     * PARAMETERS 
-      REAL, PARAMETER :: C1=4.22E-13
-      REAL, PARAMETER :: CR_MIN=0.03, CR_MAX=0.1, RHO_T=200.0 ! kg/m^3
-      REAL, PARAMETER :: TFREZ_LIM=273.15 ! K
-      REAL, PARAMETER :: EPS=1.0E-7
+  !     * input scalars
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  real :: delt !< Variable description\f$[units]\f$
+  real :: gc_min !< Variable description\f$[units]\f$
+  real :: gc_max !< Variable description\f$[units]\f$
+  real :: reff0 !< Variable description\f$[units]\f$
 
-      REAL :: PI, RVORD, TFREZ, HS, HV, DAYLNT
-      REAL :: CSNO, CPACK, GTFSW, RKHI, SBC, SNOMAX
+  !     * input arrays.
+  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dens !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gc !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gt !< Variable description\f$[units]\f
+  !     * input/output arrays.
+  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      COMMON /PARAM1/PI,RVORD,TFREZ,HS,HV,DAYLNT
-      COMMON /PARAM3/CSNO,CPACK,GTFSW,RKHI,SBC,SNOMAX
+  !     * internal scalar variables
+  real :: fliq
+  real :: fliq_max
+  real :: melt
+  real :: hf
+  real :: hc
+  integer :: i
 
-!----------------------------------------------------------------------
+  !     * parameters
+  real, parameter :: c1 = 4.22e-13
+  real, parameter :: cr_min = 0.03, cr_max = 0.1, rho_t = 200.0 ! kg/m^3
+  real, parameter :: tfrez_lim = 273.15 ! k
+  real, parameter :: eps = 1.0e-7
 
-! Latent heat of fusion (J kg-1) of snow or sea ice = HS-HV
-      HF = HS-HV
+  real :: pi
+  real :: rvord
+  real :: tfrez
+  real :: hs
+  real :: hv
+  real :: daylnt
+  real :: csno
+  real :: cpack
+  real :: gtfsw
+  real :: rkhi
+  real :: sbc
+  real :: snomax
 
-! Heat capacity of pack ice (normalized by sqrt(2)).
-! 
-      HC = CPACK*SQRT(2.) 
-      
-      DO I=IL1,IL2
+  common /param1/pi,rvord,tfrez,hs,hv,daylnt
+  common /param3/csno,cpack,gtfsw,rkhi,sbc,snomax
 
-         IF(GC(I) > GC_MIN .AND. GC(I) < GC_MAX) THEN
-            
-            IF (SNOW(I) > 0.0) THEN
+  !----------------------------------------------------------------------
 
-               IF (GT(I) >= (TFREZ_LIM-EPS)) THEN ! The snow is melting
+  ! latent heat of fusion (j kg-1) of snow or sea ice = hs-hv
+  hf = hs - hv
 
-! Reuse some code from oifpst10 to compute the amount of melt that can occur.
+  ! heat capacity of pack ice (normalized by sqrt(2)).
+  !
+  hc = cpack * sqrt(2.)
 
-                  MELT = (GT(I)-TFREZ_LIM)*HC/HF
+  do i = il1,il2
 
-! Andersen, 1975 provides a simple parameterization of maximum liquid water 
-! retention for a snow pack as a function of snow density.
+    if (gc(i) > gc_min .and. gc(i) < gc_max) then
 
-                  IF (DENS(I) >= RHO_T) THEN
-                     FLIQ_MAX = CR_MIN
-                  ELSE
-                     FLIQ_MAX = CR_MIN 
-     +                        + (CR_MAX-CR_MIN)*(RHO_T-DENS(I))/RHO_T
-                  END IF
+      if (snow(i) > 0.0) then
 
-                  FLIQ = MELT/SNOW(I)
+        if (gt(i) >= (tfrez_lim - eps)) then ! the snow is melting
 
-!               IF (FLIQ > FLIQ_MAX) FLIQ=FLIQ_MAX
+          ! reuse some code from oifpst10 to compute the amount of melt that can occur.
 
-! As a sensitivity test set FLIQ=FLIQ_MAX since the max GT=TREZ_LIM
-                  FLIQ=FLIQ_MAX
+          melt = (gt(i) - tfrez_lim) * hc/hf
 
-! Compute the change in grain size due to wet growth. 
-                  REFF(I)=MAX(REFF0,REFF(I))
-                  
-                  REFF(I)=REFF(I)*1.E+6
-                  
-                  REFF(I)=((0.75E+18*C1/PI)*(FLIQ**3)*DELT
-     1                   + REFF(I)**3)**(1./3.)
-                  
-                  REFF(I)=REFF(I)*1.E-6 
-                  
-               ENDIF  ! GT
-            
-            ENDIF ! SNOW
+          ! andersen, 1975 provides a simple parameterization of maximum liquid water
+          ! retention for a snow pack as a function of snow density.
 
-         ENDIF ! GC
-         
-      END DO !I
-      
-      RETURN
-      END
+          if (dens(i) >= rho_t) then
+            fliq_max = cr_min
+          else
+            fliq_max = cr_min &
+                                + (cr_max - cr_min) * (rho_t - dens(i))/rho_t
+          end if
+
+          fliq = melt/snow(i)
+
+          !               if (fliq > fliq_max) fliq=fliq_max
+
+          ! as a sensitivity test set fliq=fliq_max since the max gt=trez_lim
+          fliq = fliq_max
+
+          ! compute the change in grain size due to wet growth.
+          reff(i) = max(reff0,reff(i))
+
+          reff(i) = reff(i) * 1.e+6
+
+          reff(i) = ((0.75e+18 * c1/pi) * (fliq ** 3) * delt &
+                            + reff(i) ** 3) ** (1./3.)
+
+          reff(i) = reff(i) * 1.e-6
+
+        end if  ! gt
+
+      end if ! snow
+
+    end if ! gc
+
+  end do ! i
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

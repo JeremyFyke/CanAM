@@ -1,83 +1,83 @@
-      SUBROUTINE AVGTNDD(DADT,PGVB,PGCB,PGMB, &
-                         KOUNT,ICFRQ,IAVGPRD,IUPDATP,NRMFLD,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TIME-AVERAGED TENDENCIES FOR AEROSOL DIAGNOSTIC SOURCES/SINKS.
-!     INSTANTANEOUSLY CALCULATED TENDENCIES ARE AVERAGED AND SAVED.
-!     RESULTS ARE SUBSEQUENTLY SCALED TO ALLOW UPDATES TO PAM TRACERS
-!     ON A PER-TIME-STEP BASIS.
-!
-!     HISTORY:
-!     --------
-!     * DEC 29/2010 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: DADT
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: PGVB
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGMB
-      INTEGER, INTENT(INOUT), DIMENSION(ILGA,LEVA,NRMFLD) :: PGCB
-!
-      REAL, DIMENSION(ILGA,LEVA) :: PGVM
-      REAL, DIMENSION(ILGA,LEVA,NRMFLD) :: PGMM
-      INTEGER, DIMENSION(ILGA,LEVA,NRMFLD) :: PGCM
-!
-!-----------------------------------------------------------------------
-!
-      IF ( MOD(KOUNT,ICFRQ) /= 0 ) THEN
-        DADT=YNA
-      ENDIF
-!
-!     * RETRIEVE MEAN AND ACCUMULATED RESULT AND COUNTER FROM
-!     * PREVIOUS TIME STEP.
-!
-      PGVM=PGVB
-      PGCM=PGCB
-      PGMM=PGMB
-!
-!     * LOOP OVER ALL FIELDS INVOLVED IN CALCULATION OF RUNNING
-!     * MEAN RESULTS.
-!
-      NRMFLDL=CEILING(REAL(IAVGPRD)/REAL(IUPDATP))
-      DO IND=1,NRMFLDL
-        IOFF=(KOUNT+IAVGPRD-1)-(IND-1)*IUPDATP
-        IF ( IOFF >= 1 .AND. MOD(IOFF,IAVGPRD)==0 ) THEN
-!
-!         * RUNNING MEAN TENDENCIES.
-!
-          WHERE ( PGCM(:,:,IND) > 0 )
-            PGVM(:,:)=PGMM(:,:,IND)/REAL(PGCM(:,:,IND))
-          ELSEWHERE
-            PGVM(:,:)=YNA
-          ENDWHERE
-!
-!         * RESET ACCUMULATED RESULT AND COUNTER.
-!
-          PGMM(:,:,IND)=0.
-          PGCM(:,:,IND)=0
-        ENDIF
-!
-!       * ACCUMULATE INSTANTANEOUS RESULT AND ADVANCE COUNTER.
-!
-        WHERE ( ABS(DADT(:,:)-YNA) > YTINY )
-          PGMM(:,:,IND)=PGMM(:,:,IND)+DADT(:,:)
-          PGCM(:,:,IND)=PGCM(:,:,IND)+1
-        ENDWHERE
-      ENDDO
-!
-!     * SAVE MEAN AND ACCUMULATED RESULTS AND COUNTER.
-!
-      PGVB=PGVM
-      PGCB=PGCM
-      PGMB=PGMM
-!
-!     * RESTORE TENDENCIES TO MEAN VALUES.
-!
-      DADT=PGVM
-!
-      END SUBROUTINE AVGTNDD
+subroutine avgtndd(dadt,pgvb,pgcb,pgmb, &
+                   kount,icfrq,iavgprd,iupdatp,nrmfld,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     time-averaged tendencies for aerosol diagnostic sources/sinks.
+  !     instantaneously calculated tendencies are averaged and saved.
+  !     results are subsequently scaled to allow updates to pam tracers
+  !     on a per-time-step basis.
+  !
+  !     history:
+  !     --------
+  !     * dec 29/2010 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(inout), dimension(ilga,leva) :: dadt
+  real, intent(inout), dimension(ilga,leva) :: pgvb
+  real, intent(inout), dimension(ilga,leva,nrmfld) :: pgmb
+  integer, intent(inout), dimension(ilga,leva,nrmfld) :: pgcb
+  !
+  real, dimension(ilga,leva) :: pgvm
+  real, dimension(ilga,leva,nrmfld) :: pgmm
+  integer, dimension(ilga,leva,nrmfld) :: pgcm
+  !
+  !-----------------------------------------------------------------------
+  !
+  if (mod(kount,icfrq) /= 0) then
+    dadt = yna
+  end if
+  !
+  !     * retrieve mean and accumulated result and counter from
+  !     * previous time step.
+  !
+  pgvm = pgvb
+  pgcm = pgcb
+  pgmm = pgmb
+  !
+  !     * loop over all fields involved in calculation of running
+  !     * mean results.
+  !
+  nrmfldl = ceiling(real(iavgprd)/real(iupdatp))
+  do ind = 1,nrmfldl
+    ioff = (kount + iavgprd - 1) - (ind - 1) * iupdatp
+    if (ioff >= 1 .and. mod(ioff,iavgprd) == 0) then
+      !
+      !         * running mean tendencies.
+      !
+      where (pgcm(:,:,ind) > 0)
+        pgvm(:,:) = pgmm(:,:,ind)/real(pgcm(:,:,ind))
+      else where
+        pgvm(:,:) = yna
+      end where
+      !
+      !         * reset accumulated result and counter.
+      !
+      pgmm(:,:,ind) = 0.
+      pgcm(:,:,ind) = 0
+    end if
+    !
+    !       * accumulate instantaneous result and advance counter.
+    !
+    where (abs(dadt(:,:) - yna) > ytiny)
+      pgmm(:,:,ind) = pgmm(:,:,ind) + dadt(:,:)
+      pgcm(:,:,ind) = pgcm(:,:,ind) + 1
+    end where
+  end do
+  !
+  !     * save mean and accumulated results and counter.
+  !
+  pgvb = pgvm
+  pgcb = pgcm
+  pgmb = pgmm
+  !
+  !     * restore tendencies to mean values.
+  !
+  dadt = pgvm
+  !
+end subroutine avgtndd

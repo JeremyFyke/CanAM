@@ -1,56 +1,69 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INTRANOZ(OZROW,OZROL,
-     1                    ILG,IL1,IL2,LEVOZ,DELT,GMT,IDAY,MDAY)
-C
-C     * MIKE LAZARE - JUL 31,2009. NEW ROUTINE TO DO INTERPOLATION
-C     *                            OF TRANSIENT OZONE.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL, DIMENSION(ILG,LEVOZ) :: OZROW !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LEVOZ) :: OZROL !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C--------------------------------------------------------------------
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY.
-C
-      SEC0=REAL(IDAY)*86400. + GMT
-C
-      FMSEC=REAL(MDAY)*86400.
-      IF(FMSEC.LT.SEC0) FMSEC=FMSEC+365.*86400.
-C
-      SECSM=FMSEC-SEC0
-C
-C     * GENERAL INTERPOLATION.
-C
-      DO 20 L=1,LEVOZ
-      DO 20 I=IL1,IL2
-        OZROW(I,L) = ((SECSM-DELT)*OZROW(I,L) + DELT*OZROL(I,L))
-     1                 /SECSM
-  20  CONTINUE
-C
-      RETURN
-      END
+subroutine intranoz(ozrow,ozrol, &
+                          ilg,il1,il2,levoz,delt,gmt,iday,mday)
+  !
+  !     * mike lazare - jul 31,2009. new routine to do interpolation
+  !     *                            of transient ozone.
+  !
+  implicit none
+  real :: delt
+  real :: fmsec
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: l
+  integer :: levoz
+  integer :: mday
+  real :: sec0
+  real :: secsm
+  !
+  real, dimension(ilg,levoz) :: ozrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,levoz) :: ozrol !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  sec0 = real(iday) * 86400. + gmt
+  !
+  fmsec = real(mday) * 86400.
+  if (fmsec < sec0) fmsec = fmsec + 365. * 86400.
+  !
+  secsm = fmsec - sec0
+  !
+  !     * general interpolation.
+  !
+  do l = 1,levoz
+    do i = il1,il2
+      ozrow(i,l) = ((secsm - delt) * ozrow(i,l) + delt * ozrol(i,l)) &
+                     /secsm
+    end do
+  end do ! loop 20
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,141 +1,139 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE CLD_PARTICLE_SIZE_CLD_GEN2(REL_SUB, REI_SUB,      ! OUTPUT
-     1                                      CDD, RADEQVW, RADEQVI, ! INPUT
-     3                                      CLW_SUB, CIC_SUB,
-     4                                      IL1, IL2, ILG, LAY, LEV, 
-     5                                      NX_LOC, IPPH_RE)
+subroutine cld_particle_size_cld_gen2(rel_sub, rei_sub, & ! output
+                                            cdd, radeqvw, radeqvi, & ! input
+                                            clw_sub, cic_sub, &
+                                            il1, il2, ilg, lay, lev, &
+                                            nx_loc, ipph_re)
 
-!      * FEB 12/2009 - JASON COLE.  NEW VERSION FOR GCM15H:
-!      *                            - HARD-CODED VALUE OF 75.46 FOR
-!      *                              LIQUID EQUIVILENT RADIUS IS
-!      *                              NOW PROPERLY DECOMPOSED INTO
-!      *                              PIFAC=62.035 AND THE "TUNABLE"
-!      *                              FACTOR BETA (INCREASED TO 1.3
-!      *                              TO GIVE BETTER AGREEMENT WITH
-!      *                              OBSERVATIONS OF LIQUID EQUIVILENT
-!      *                              RADIUS). 
-!      * DEC 12/2007 - JASON COLE.  PREVIOUS VERSION 
-!      *                            CLD_PARTICLE_SIZE_CLD_GEN FOR GCM15G:
-!      *                            - INITIAL VERSION OF CLOUD GENERATOR
-C      *                              FOR MCICA.
+  !      * feb 12/2009 - jason cole.  new version for gcm15h:
+  !      *                            - hard-coded value of 75.46 for
+  !      *                              liquid equivilent radius is
+  !      *                              now properly decomposed into
+  !      *                              pifac=62.035 and the "TUNABLE"
+  !      *                              factor beta (increased to 1.3
+  !      *                              to give better agreement with
+  !      *                              observations of liquid equivilent
+  !      *                              radius).
+  !      * dec 12/2007 - jason cole.  previous version
+  !      *                            cld_particle_size_cld_gen for gcm15g:
+  !      *                            - initial version of cloud generator
+  !      *                              for mcica.
 
-      IMPLICIT NONE
+  implicit none
 
-!
-! INPUT DATA
-!
+  !
+  ! input data
+  !
 
-      REAL, INTENT(IN) :: CLW_SUB(ILG,LAY,NX_LOC) ! Subgrid cloud liquid water\f$[units]\f$
-      REAL, INTENT(IN) :: CIC_SUB(ILG,LAY,NX_LOC) !<Subgrid cloud ice water\f$[units]\f$
-      REAL, INTENT(IN) :: CDD(ILG,LAY)            !<Cloud liquid water droplet number concentration\f$[units]\f$
-      REAL, INTENT(IN) :: RADEQVW(ILG,LAY)        !<Liquid cloud particle size\f$[units]\f$
-      REAL, INTENT(IN) :: RADEQVI(ILG,LAY)        !<Ice cloud particle size\f$[units]\f$
+  real, intent(in) :: clw_sub(ilg,lay,nx_loc) ! subgrid cloud liquid water\f$[units]\f$
+  real, intent(in) :: cic_sub(ilg,lay,nx_loc) !< Subgrid cloud ice water\f$[units]\f$
+  real, intent(in) :: cdd(ilg,lay) !< Cloud liquid water droplet number concentration\f$[units]\f$
+  real, intent(in) :: radeqvw(ilg,lay) !< Liquid cloud particle size\f$[units]\f$
+  real, intent(in) :: radeqvi(ilg,lay) !< Ice cloud particle size\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: IL1                !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL2                !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILG                !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: LAY                !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: LEV                !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: NX_LOC             !<Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: lay !< Variable description\f$[units]\f$
+  integer, intent(in) :: lev !< Variable description\f$[units]\f$
+  integer, intent(in) :: nx_loc !< Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: IPPH_RE            !<Variable description\f$[units]\f$
+  integer, intent(in) :: ipph_re !< Variable description\f$[units]\f$
 
-!
-! OUTPUT DATA
-!
+  !
+  ! output data
+  !
 
-      REAL, INTENT(OUT) :: REL_SUB(ILG,LAY,NX_LOC)      !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: REI_SUB(ILG,LAY,NX_LOC)      !<Variable description\f$[units]\f$
+  real, intent(out) :: rel_sub(ilg,lay,nx_loc) !< Variable description\f$[units]\f$
+  real, intent(out) :: rei_sub(ilg,lay,nx_loc) !< Variable description\f$[units]\f$
 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-!
-! LOCAL DATA
-!
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  ! local data
+  !
 
-      REAL :: 
-     1 WCDW,
-     2 WCDI,
-     3 REI_LOC,
-     4 REL_LOC,
-     5 CIC_LOC,
-     6 PCDNC,
-     7 ROG
+  real :: wcdw
+  real :: wcdi
+  real :: rei_loc
+  real :: rel_loc
+  real :: cic_loc
+  real :: pcdnc
+  real :: rog
 
-      INTEGER ::
-     1 IL,
-     2 ILAY,
-     3 ICOL
+  integer :: il
+  integer :: ilay
+  integer :: icol
 
-!
-! PARAMETERS
-!
+  !
+  ! parameters
+  !
 
-      REAL, PARAMETER :: THIRD    = 0.3333333333333
+  real, parameter :: third = 0.3333333333333
 
-! THE FOLLOWING PARAMETERS ARE DEFINED IN CLOUDS16. MAKE SURE THESE ARE
-! CONSISTENT!
+  ! the following parameters are defined in clouds16. make sure these are
+  ! consistent !
 
-      REAL, PARAMETER :: CICMIN   = 0.00001  
-      REAL, PARAMETER :: CLWMIN   = 0.00001         
-      REAL, PARAMETER :: RIEFFMAX = 50.0
-      REAL, PARAMETER :: RWEFFMIN = 2.0
-      REAL, PARAMETER :: RWEFFMAX = 30.0 
-      REAL, PARAMETER :: PIFAC   = 62.035
-      REAL, PARAMETER :: BETA    = 1.3   
-!-------------------------------------------------------------------------
-      IF (IPPH_RE .EQ. 0) THEN  ! HORIZONTALLY HOMOGENEOUS CLOUD PARTICLE EFFECTIVE SIZE
+  real, parameter :: cicmin = 0.00001
+  real, parameter :: clwmin = 0.00001
+  real, parameter :: rieffmax = 50.0
+  real, parameter :: rweffmin = 2.0
+  real, parameter :: rweffmax = 30.0
+  real, parameter :: pifac = 62.035
+  real, parameter :: beta = 1.3
+  !-------------------------------------------------------------------------
+  if (ipph_re == 0) then  ! horizontally homogeneous cloud particle effective size
 
-! ASSIGN THE HORIZONTALLY CONSTANT PARTICLE SIZES TO EACH CLOUDY CELL
-! IN THE GENERATED SUBCOLUMNS
+    ! assign the horizontally constant particle sizes to each cloudy cell
+    ! in the generated subcolumns
 
-         DO ICOL = 1, NX_LOC
-            DO ILAY = 1, LAY
-               DO IL = IL1, IL2
-                  REL_SUB(IL,ILAY,ICOL) = RADEQVW(IL,ILAY)
-                  REI_SUB(IL,ILAY,ICOL) = RADEQVI(IL,ILAY)
-               END DO ! IL
-            END DO ! ILAY
-         END DO ! ICOL
+    do icol = 1, nx_loc
+      do ilay = 1, lay
+        do il = il1, il2
+          rel_sub(il,ilay,icol) = radeqvw(il,ilay)
+          rei_sub(il,ilay,icol) = radeqvi(il,ilay)
+        end do ! il
+      end do ! ilay
+    end do ! icol
 
-      ELSEIF (IPPH_RE .EQ. 1) THEN !HORIZONTALLY INHOMOGENEOUS CLOUD PARTICLE SIZES
+  else if (ipph_re == 1) then ! horizontally inhomogeneous cloud particle sizes
 
-         DO ICOL = 1, NX_LOC
-            DO ILAY = 1, LAY
-               DO IL = IL1, IL2
-                     REL_LOC = BETA*PIFAC
-     1                    * (CLW_SUB(IL,ILAY,ICOL)/CDD(IL,ILAY))**THIRD
-                     REL_SUB(IL,ILAY,ICOL) = 
-     1                             MAX(MIN(REL_LOC,RWEFFMAX),RWEFFMIN)
-                     CIC_LOC = MAX(CIC_SUB(IL,ILAY,ICOL),CICMIN)
-                     REI_LOC = 83.8*CIC_LOC**0.216
-                     REI_SUB(IL,ILAY,ICOL) = MIN(REI_LOC,RIEFFMAX)
-               END DO ! IL
-            END DO ! ILAY
-         END DO ! ICOL
-      END IF
-      
-      RETURN
-      END 
+    do icol = 1, nx_loc
+      do ilay = 1, lay
+        do il = il1, il2
+          rel_loc = beta * pifac &
+                               * (clw_sub(il,ilay,icol)/cdd(il,ilay)) ** third
+          rel_sub(il,ilay,icol) = &
+                                             max(min(rel_loc,rweffmax),rweffmin)
+          cic_loc = max(cic_sub(il,ilay,icol),cicmin)
+          rei_loc = 83.8 * cic_loc ** 0.216
+          rei_sub(il,ilay,icol) = min(rei_loc,rieffmax)
+        end do ! il
+      end do ! ilay
+    end do ! icol
+  end if
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,177 +1,209 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LW_CLD_PROPS3(CLDG, TAUCI, OMCI, GCI, F2,             ! OUTPUT
-     1                         DZ, CLD, CLW, CIC, RADEQVW, RADEQVI,    ! INPUT
-     2                         CUT, UU3, IL1, IL2, ILG, LAY, IB)       ! CONTROL
-C
-C     * FEB 10/2015 - J.LI.     New version for gcm18+:
-C     *                         - Revised ice cloud optical properties
-C     *                           from Yang et al (2012).
-C     * FEB 10/2009 - M.LAZARE. PREVIOUS VERSION LW_CLD_PROPS2 FOR GCM15H:
-C     *                         - CALCULATE OPTICAL PROPERTIES REGARDLESS
-C     *                           OF CLOUD LAYER WATER CONTENT, IT NO
-C     *                           CUTOFF TO ZERO BELOW CERTAIN THRESHOLD.
-C     * OCT 22/2007 - J.COLE/   PREVIOUS VERSION LW_CLD_PROPS FOR GCM15G:
-C     *               M.LAZARE. COMPUTE CLOUD L/W OPTICAL PROPERTIES
-C     *                         REQUIRED FOR RADIATION. IT IS COMPOSED
-C     *                         OF THREE PARTS:
-C     *                          1. ASSIGNS "CLD" TO "CLDG". 
-C     *                          2. CALCULATION OF {TAUCL,OMCL,GCL}
-C     *                             MIGRATED FROM CLOUDS15 ROUTINES IN
-C     *                             PHYSICS (SEPARATED INTO S/W AND L/W
-C     *                             SEPARATE COMPONENTS).
-C     *                          3. CALCULATION OF RESULTING OPTICAL
-C     *                             PROPERTIES ARRAYS REQUIRED FOR
-C     *                             RADIATION.
-C     *                         NOTE THAT THIS MEANS {TAUCL,OMCL,GCL}
-C     *                         MERELY BECOME SCALARS.
-C
-      IMPLICIT NONE
-C
-      INTEGER NBS, NBL
-      PARAMETER (NBS = 4, NBL = 9)
-C
-C     * OUTPUT DATA.
-C
-      REAL, INTENT(OUT) :: CLDG (ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: TAUCI(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: OMCI (ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: GCI  (ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL, INTENT(OUT) :: F2   (ILG,LAY)       !<Variable description\f$[units]\f$
-C
-C     * INPUT DATA.
-C
-      REAL, INTENT(IN) :: DZ     (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: CLD    (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: CLW    (ILG,LAY)      !<IN G/M^3\f$[units]\f$
-      REAL, INTENT(IN) :: CIC    (ILG,LAY)      !<IN G/M^3\f$[units]\f$
-      REAL, INTENT(IN) :: RADEQVW(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: RADEQVI(ILG,LAY)      !<Variable description\f$[units]\f$
+subroutine lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
+                         dz, cld, clw, cic, radeqvw, radeqvi, & ! input
+                         cut, uu3, il1, il2, ilg, lay, ib)       ! control
+  !
+  !     * feb 10/2015 - j.li.     new version for gcm18+:
+  !     *                         - revised ice cloud optical properties
+  !     *                           from yang et al (2012).
+  !     * feb 10/2009 - m.lazare. previous version lw_cld_props2 for gcm15h:
+  !     *                         - calculate optical properties regardless
+  !     *                           of cloud layer water content, it no
+  !     *                           cutoff to zero below certain threshold.
+  !     * oct 22/2007 - j.cole/   previous version lw_cld_props for gcm15g:
+  !     *               m.lazare. compute cloud l/w optical properties
+  !     *                         required for radiation. it is composed
+  !     *                         of three parts:
+  !     *                          1. assigns "cld" to "cldg".
+  !     *                          2. calculation of {taucl,omcl,gcl}
+  !     *                             migrated from clouds15 routines in
+  !     *                             physics (separated into s/w and l/w
+  !     *                             separate components).
+  !     *                          3. calculation of resulting optical
+  !     *                             properties arrays required for
+  !     *                             radiation.
+  !     *                         note that this means {taucl,omcl,gcl}
+  !     *                         merely become scalars.
+  !
+  implicit none
+  !
+  integer :: nbs
+  integer :: nbl
+  parameter (nbs = 4, nbl = 9)
+  !
+  !     * output data.
+  !
+  real, intent(out) :: cldg (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(out) :: tauci(ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(out) :: omci (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(out) :: gci  (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(out) :: f2   (ilg,lay) !< Variable description\f$[units]\f$
+  !
+  !     * input data.
+  !
+  real, intent(in) :: dz     (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: cld    (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: clw    (ilg,lay) !< IN G/M^3\f$[units]\f$
+  real, intent(in) :: cic    (ilg,lay) !< IN G/M^3\f$[units]\f$
+  real, intent(in) :: radeqvw(ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: radeqvi(ilg,lay) !< Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) :: CUT   !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: UU3   !<Variable description\f$[units]\f$
+  real, intent(in) :: cut !< Variable description\f$[units]\f$
+  real, intent(in) :: uu3 !< Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: IL1!<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL2!<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILG!<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: LAY!<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IB !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * LOCAL DATA (SCALAR) 
-C
-      REAL  AWS, BWS, CWS, AWL, BWL, CWL, AIS, BIS, CIS, AIL, BIL, CIL
-      REAL  WCDW, WCDI, WCLW, WCLI, REW1, REW2, REW3, DG, DG2, DG3, 
-     1      TAULW, OMLW, GLW, TAULI, OMLI, GLI, TAUCL, OMCL, GCL, Y1, Y2
-      REAL ABSLI
-      INTEGER I, K
-C
-      COMMON / WATOP / AWS(4,NBS), BWS(4,NBS), CWS(4,NBS),
-     1                 AWL(5,NBL), BWL(4,NBL), CWL(4,NBL)
-      COMMON / ICEOP / AIS(3,NBS), BIS(4,NBS), CIS(4,NBS),
-     1                 AIL(3,NBL), BIL(4,NBL), CIL(4,NBL)
-C----------------------------------------------------------------------C
-C     CLOUD RADIATIVE PROPERTIES FOR RADIATION.                        C
-C     TAUCS, OMCS, GCS (TAUCL, OMCL, GCL): OPTICAL DEPTH, SINGLE       C
-C     SCATTERING ALBEDO, ASYMMETRY FACTOR FOR SOLAR (INFRARED).        C
-C     RADEQVW: EFFECTIVE RADIUS(IN MICROMETER) FOR WATER CLOUD         C
-C     RADEQVI: EFFECTIVE RADIUS(IN MICROMETER) FOR ICE CLOUD           C
-C     DG: GEOMETRY LENGTH FOR ICE CLOUD                                C
-C     WCDW (WCDI): LIQUID WATER (ICE) CONTENT (IN GRAM / M^3)          C
-C     WCLW (WCLI): LIQUID WATER (ICE) PATH LENGTH (IN GRAM / M^2)      C
-C     CCLD: CLOUD FRACTION                                             C
-C     PARAMETERIZATION FOR WATER CLOUD:                                C
-C     DOBBIE, ETC. 1999, JGR, 104, 2067-2079                           C
-C     LINDNER, T. H. AND J. LI., 2000, J. CLIM., 13, 1797-1805.        C
-C     PARAMETERIZATION FOR ICE CLOUD:                                  C
-C     ICE CLOUD OPTICAL PROPERTY BASED ON Yang et al. (2012) JAS       C
-C     AND A SERIRS PAPERS BY GROUP OF U A&M AND U WISCONSIN            C
-C     DG IS THE EFFECTIVE DIAMETER                                     C
- 
-C----------------------------------------------------------------------C
-C
-      DO K = 1, LAY
-      DO I = IL1, IL2
-         CLDG(I,K) = CLD(I,K)
-         IF (CLD(I,K) .LE. CUT)                                     THEN
-            TAUCI(I,K)          =  0.0 
-            OMCI(I,K)           =  0.0 
-            GCI(I,K)            =  0.0 
-            F2(I,K)             =  0.0 
-         ELSE
-            WCDW = CLW(I,K)
-            WCDI = CIC(I,K)
-            WCLW = WCDW*DZ(I,K)
-            WCLI = WCDI*DZ(I,K)
-            REW1 = RADEQVW(I,K)
-            REW2 = REW1 * REW1
-            REW3 = REW2 * REW1
-            DG   = 2.0 * MIN (MAX (RADEQVI(I,K), 5.0), 60.0)
-            DG2  = DG  * DG
-            DG3  = DG2 * DG
-C     
-            TAULW =  WCLW * (AWL(1,IB) + AWL(2,IB) * REW1 + 
-     1               AWL(3,IB) / REW1 + AWL(4,IB) / REW2  +
-     2               AWL(5,IB) / REW3)
-            OMLW  =  1.0 - (BWL(1,IB) + BWL(2,IB) / REW1 + 
-     1               BWL(3,IB) * REW1 + BWL(4,IB) * REW2)
-            GLW   =  CWL(1,IB) + CWL(2,IB) / REW1 + 
-     1               CWL(3,IB) * REW1 + CWL(4,IB) * REW2
-C
-C----------------------------------------------------------------------C
-C     SINCE IN YANG, IT IS A PARAM FOR ABSORPTANCE DEPTH
-C----------------------------------------------------------------------C
-C
-            ABSLI =  AIL(1,IB) + AIL(2,IB) / DG + AIL(3,IB) / DG2 
-            OMLI  =  1.0 - (BIL(1,IB) + BIL(2,IB) * DG + 
-     1               BIL(3,IB) * DG2 + BIL(4,IB) * DG3) 
-            TAULI =  WCLI * (ABSLI / (1.0 - OMLI))
-            GLI   =  CIL(1,IB) + CIL(2,IB) * DG + CIL(3,IB) * DG2 + 
-     1               CIL(4,IB) * DG3
-C
-            TAUCL    =  TAULW + TAULI
-            IF (TAUCL .GT. 0.)                             THEN
-               Y1    =  OMLW * TAULW 
-               Y2    =  OMLI * TAULI
-               OMCL  = (Y1 + Y2) / TAUCL
-               GCL   = (GLW * Y1 + GLI * Y2) / (Y1 + Y2)
-            ELSE
-                OMCL =  0.
-                GCL  =  0.
-            ENDIF
-C
-            TAUCI(I,K) =  TAUCL
-            OMCI(I,K)  =  OMCL * TAUCI(I,K)
-            F2(I,K)    =  GCL * GCL
-            GCI(I,K)   = (GCL - F2(I,K)) / 
-     1                    (1.0 - F2(I,K))
-            GCI(I,K)   =  - 0.5 * (1.0 - UU3 
-     1                    * GCI(I,K))
-        ENDIF
-      ENDDO
-      ENDDO
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: lay !< Variable description\f$[units]\f$
+  integer, intent(in) :: ib !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * local data (scalar)
+  !
+  real  :: aws
+  real  :: bws
+  real  :: cws
+  real  :: awl
+  real  :: bwl
+  real  :: cwl
+  real  :: ais
+  real  :: bis
+  real  :: cis
+  real  :: ail
+  real  :: bil
+  real  :: cil
+  real  :: wcdw
+  real  :: wcdi
+  real  :: wclw
+  real  :: wcli
+  real  :: rew1
+  real  :: rew2
+  real  :: rew3
+  real  :: dg
+  real  :: dg2
+  real  :: dg3
+  real  :: taulw
+  real  :: omlw
+  real  :: glw
+  real  :: tauli
+  real  :: omli
+  real  :: gli
+  real  :: taucl
+  real  :: omcl
+  real  :: gcl
+  real  :: y1
+  real  :: y2
+  real :: absli
+  integer :: i
+  integer :: k
+  !
+  common / watop / aws(4,nbs), bws(4,nbs), cws(4,nbs), &
+                  awl(5,nbl), bwl(4,nbl), cwl(4,nbl)
+  common / iceop / ais(3,nbs), bis(4,nbs), cis(4,nbs), &
+                  ail(3,nbl), bil(4,nbl), cil(4,nbl)
+  !----------------------------------------------------------------------c
+  !     cloud radiative properties for radiation.                        c
+  !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single       c
+  !     scattering albedo, asymmetry factor for solar (infrared).        c
+  !     radeqvw: effective radius(in micrometer) for water cloud         c
+  !     radeqvi: effective radius(in micrometer) for ice cloud           c
+  !     dg: geometry length for ice cloud                                c
+  !     wcdw (wcdi): liquid water (ice) content (in gram / m^3)          c
+  !     wclw (wcli): liquid water (ice) path length (in gram / m^2)      c
+  !     ccld: cloud fraction                                             c
+  !     parameterization for water cloud:                                c
+  !     dobbie, etc. 1999, jgr, 104, 2067-2079                           c
+  !     lindner, t. h. and j. li., 2000, j. clim., 13, 1797-1805.        c
+  !     parameterization for ice cloud:                                  c
+  !     ice cloud optical property based on yang et al. (2012) jas       c
+  !     and a serirs papers by group of u a &m and u wisconsin            c
+  !     dg is the effective diameter                                     c
 
-      RETURN
-      END
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lay
+    do i = il1, il2
+      cldg(i,k) = cld(i,k)
+      if (cld(i,k) <= cut) then
+        tauci(i,k)          =  0.0
+        omci(i,k)           =  0.0
+        gci(i,k)            =  0.0
+        f2(i,k)             =  0.0
+      else
+        wcdw = clw(i,k)
+        wcdi = cic(i,k)
+        wclw = wcdw * dz(i,k)
+        wcli = wcdi * dz(i,k)
+        rew1 = radeqvw(i,k)
+        rew2 = rew1 * rew1
+        rew3 = rew2 * rew1
+        dg   = 2.0 * min (max (radeqvi(i,k), 5.0), 60.0)
+        dg2  = dg  * dg
+        dg3  = dg2 * dg
+        !
+        taulw =  wclw * (awl(1,ib) + awl(2,ib) * rew1 + &
+                awl(3,ib) / rew1 + awl(4,ib) / rew2  + &
+                awl(5,ib) / rew3)
+        omlw  =  1.0 - (bwl(1,ib) + bwl(2,ib) / rew1 + &
+                bwl(3,ib) * rew1 + bwl(4,ib) * rew2)
+        glw   =  cwl(1,ib) + cwl(2,ib) / rew1 + &
+                cwl(3,ib) * rew1 + cwl(4,ib) * rew2
+        !
+        !----------------------------------------------------------------------c
+        !     since in yang, it is a param for absorptance depth
+        !----------------------------------------------------------------------c
+        !
+        absli =  ail(1,ib) + ail(2,ib) / dg + ail(3,ib) / dg2
+        omli  =  1.0 - (bil(1,ib) + bil(2,ib) * dg + &
+                bil(3,ib) * dg2 + bil(4,ib) * dg3)
+        tauli =  wcli * (absli / (1.0 - omli))
+        gli   =  cil(1,ib) + cil(2,ib) * dg + cil(3,ib) * dg2 + &
+                cil(4,ib) * dg3
+        !
+        taucl    =  taulw + tauli
+        if (taucl > 0.) then
+          y1    =  omlw * taulw
+          y2    =  omli * tauli
+          omcl  = (y1 + y2) / taucl
+          gcl   = (glw * y1 + gli * y2) / (y1 + y2)
+        else
+          omcl =  0.
+          gcl  =  0.
+        end if
+        !
+        tauci(i,k) =  taucl
+        omci(i,k)  =  omcl * tauci(i,k)
+        f2(i,k)    =  gcl * gcl
+        gci(i,k)   = (gcl - f2(i,k)) / &
+                     (1.0 - f2(i,k))
+        gci(i,k)   =  - 0.5 * (1.0 - uu3 &
+                     * gci(i,k))
+      end if
+    end do
+  end do
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,74 +1,79 @@
-      SUBROUTINE DPLAOUT (DEN0,DEPHI0,DEPSI,DEDDN, &
-                          ISDIAG,ILGA,DESIZE,DEFLUX,DEFNUM)
-!
-      USE SDPARM
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL(R8), PARAMETER :: Y2CM3=1.E-06_R8
-      REAL(R8), PARAMETER :: Y2UG=1.E+15_R8
-      REAL, INTENT(IN), DIMENSION(ILGA,1,ISEXTMD) :: DEN0, &
-                                        DEPHI0,DEPSI,DEDDN
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE, &
-                                             DEFLUX,DEFNUM
-!
-      REAL, DIMENSION(ISDIAG) :: ANSD,AMSD,APHIP
-      REAL(R8) :: ATMP
-!
-      ISEC=ISEXTMD
-      RADB=AEXTF%TP(KEXTMD)%RADB
-      RADE=AEXTF%TP(KEXTMD)%RADE
-      PH0=LOG(RADB/R0)
-      PH1=LOG(RADE/R0)
-      DPH=PH1-PH0
-      DO IL=1,ILGA
-      DO IS=1,ISEXTMD
-        DO IP=1,ISDIAG
-          PH=PH0+REAL(IP-1)*DPH/REAL(ISDIAG-1)
-          RAD=EXP(PH)
-          APHIP(IP)=PH
-          ISP=INA
-          IF ( APHIP(IP) <= AEXTF%TP(KEXTMD)%PHI(1)%VL ) THEN
-            ISP=1
-          ELSE IF ( APHIP(IP) > AEXTF%TP(KEXTMD)%PHI(ISEC)%VR ) THEN
-            ISP=ISEC
-          ELSE
-            DO ISI=1,ISEC
-              IF (      APHIP(IP) >  AEXTF%TP(KEXTMD)%PHI(ISI)%VL &
-                  .AND. APHIP(IP) <= AEXTF%TP(KEXTMD)%PHI(ISI)%VR) THEN
-                ISP=ISI
-              END IF
-            ENDDO
-          ENDIF
-          IF ( ISP /= INA ) THEN
-            IF ( DEN0(IL,1,ISP) > YTINY &
-                          .AND. ABS(DEPSI(IL,1,ISP)-YNA) > YTINY ) THEN
-              ATMP=-DEPSI(IL,1,ISP)*(APHIP(IP)-DEPHI0(IL,1,ISP))**2
-              ATMP=                                                    &!PROC-DEPEND
-                   EXP(ATMP)
-              ANSD(IP)=DEN0(IL,1,ISP)*Y2CM3*ATMP
-              AMSD(IP)=Y2UG*YCNST*((R0*RAD)**3)*DEDDN(IL,1,ISP)*ANSD(IP)
-            ELSE
-              ANSD(IP)=0.
-              AMSD(IP)=0.
-            ENDIF
-          ELSE
-            ANSD(IP)=0.
-            AMSD(IP)=0.
-          ENDIF
-        ENDDO
-!
-        DO IP=1,ISDIAG
-!        radius [um]
-          DESIZE(IL,IP)=EXP(APHIP(IP))
-!        dM/dlogR [ug/m3]
-          DEFLUX(IL,IP)=AMSD(IP)
-!        dN/dlogR [1/cm3]
-          DEFNUM(IL,IP)=ANSD(IP)
-        ENDDO
-!
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE DPLAOUT
+subroutine dplaout (den0,dephi0,depsi,deddn, &
+                    isdiag,ilga,desize,deflux,defnum)
+  !
+  use sdparm
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real(r8), parameter :: y2cm3 = 1.e-06_r8
+  real(r8), parameter :: y2ug = 1.e+15_r8
+  real, intent(in), dimension(ilga,1,isextmd) :: den0
+  real, intent(in), dimension(ilga,1,isextmd) :: dephi0
+  real, intent(in), dimension(ilga,1,isextmd) :: depsi
+  real, intent(in), dimension(ilga,1,isextmd) :: deddn
+  real, intent(out), dimension(ilga,isdiag) :: desize
+  real, intent(out), dimension(ilga,isdiag) :: deflux
+  real, intent(out), dimension(ilga,isdiag) :: defnum
+  !
+  real, dimension(isdiag) :: ansd
+  real, dimension(isdiag) :: amsd
+  real, dimension(isdiag) :: aphip
+  real(r8) :: atmp
+  !
+  isec = isextmd
+  radb = aextf%tp(kextmd)%radb
+  rade = aextf%tp(kextmd)%rade
+  ph0 = log(radb/r0)
+  ph1 = log(rade/r0)
+  dph = ph1 - ph0
+  do il = 1,ilga
+    do is = 1,isextmd
+      do ip = 1,isdiag
+        ph = ph0 + real(ip - 1) * dph/real(isdiag - 1)
+        rad = exp(ph)
+        aphip(ip) = ph
+        isp = ina
+        if (aphip(ip) <= aextf%tp(kextmd)%phi(1)%vl) then
+          isp = 1
+        else if (aphip(ip) > aextf%tp(kextmd)%phi(isec)%vr) then
+          isp = isec
+        else
+          do isi = 1,isec
+            if (aphip(ip) >  aextf%tp(kextmd)%phi(isi)%vl &
+                .and. aphip(ip) <= aextf%tp(kextmd)%phi(isi)%vr) then
+              isp = isi
+            end if
+          end do
+        end if
+        if (isp /= ina) then
+          if (den0(il,1,isp) > ytiny &
+              .and. abs(depsi(il,1,isp) - yna) > ytiny) then
+            atmp = - depsi(il,1,isp) * (aphip(ip) - dephi0(il,1,isp)) ** 2
+            atmp = &! proc-depend
+                   exp(atmp)
+            ansd(ip) = den0(il,1,isp) * y2cm3 * atmp
+            amsd(ip) = y2ug * ycnst * ((r0 * rad) ** 3) * deddn(il,1,isp) * ansd(ip)
+          else
+            ansd(ip) = 0.
+            amsd(ip) = 0.
+          end if
+        else
+          ansd(ip) = 0.
+          amsd(ip) = 0.
+        end if
+      end do
+      !
+      do ip = 1,isdiag
+        !        radius [um]
+        desize(il,ip) = exp(aphip(ip))
+        !        dm/dlogr [ug/m3]
+        deflux(il,ip) = amsd(ip)
+        !        dn/dlogr [1/cm3]
+        defnum(il,ip) = ansd(ip)
+      end do
+      !
+    end do
+  end do
+  !
+end subroutine dplaout

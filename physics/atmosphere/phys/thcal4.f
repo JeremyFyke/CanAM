@@ -1,105 +1,114 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE THCAL4 (TSH,TSHB, TG,GT, SH,SHT,SHXKJ, 
-     1                   ILEV,LEV, ILG,IS,IF)
-C
-C     * JAN 05/2003 - M.LAZARE. UNUSED "IRAD" REMOVED FROM CALL.
-C     * MAR 22/2001 - M.LAZARE. NEW VERSION FOR GCMIV ONWARD.
-C     *                         LIKE THCAL3 EXCEPT TSHB(1)=TSH(1)=TSH(2),
-C     *                         I.E. NO EXTRAPOLATION. CONSEQUENTLY,
-C     *                         "SIG1" IS NO LONGER NEEDED AND ALL
-C     *                         REFERENCES TO THE "LWCONS" COMMON BLOCK
-C     *                         IS REMOVED.
-C     * MAY 20/97 - M.LAZARE.   PREVIOUS VERSION THCAL3 FOR GCMIII.
-C     * SEP 23/88 - M.LAZARE.   PREVIOUS MODEL VERSION THCAL2 FOR GCMII.
-C 
-C     * SET TEMPERATURE ARRAYS FOR PHYSICS ON THERMODYNAMICS LEVELS 
-C     * FOR HYBRID VERSION OF MODEL.
-C     * SHB ARE THERMODYNAMICS LAYER INTERFACES,
-C     * SH  ARE THERMODYNAMICS MID LAYER POSITIONS. 
-C     * LEV = ILEV+1. 
-C     * 
-C     *        THERMODYNAMICS 
-C     *     INTERFACE   MID LAYER  TG(MODEL) TSH(TH)     TSHB(TF) 
-C     * 
-C     *        SIGMA=0. ////////////////////////////////////////////////
-C     *                  MOON LAYER          TSH(1) 
-C     * SHT(1)=THERMO.TOP ------------------------------ TSHB(1)
-C     *                  SH(1)     TG(1)     TSH(2) 
-C     * SHT(2)=SHB(1) ---------------------------------- TSHB(2)
-C     *                  SH(2)     TG(2)     TSH(3) 
-C     * SHT(3)=SHB(2) ---------------------------------- TSHB(3)
-C     *                  SH(3)     TG(3)     TSH(4) 
-C     * SHT(4)=SHB(3) ---------------------------------- TSHB(4)
-C     *                  SH(4)     TG(4)     TSH(5) 
-C     * SHT(5)=SHB(4) ---------------------------------- TSHB(5)
-C     *                  SH(5)     TG(5)     TSH(6) 
-C     * SHT(6)=SHB(5)=1. /////////////////////////////// TSHB(6)
+subroutine thcal4 (tsh,tshb, tg,gt, sh,sht,shxkj, &
+                         ilev,lev, ilg,is,if)
+  !
+  !     * jan 05/2003 - m.lazare. unused "IRAD" removed from call.
+  !     * mar 22/2001 - m.lazare. new version for gcmiv onward.
+  !     *                         like thcal3 except tshb(1)=tsh(1)=tsh(2),
+  !     *                         i.e. no extrapolation. consequently,
+  !     *                         "SIG1" is no longer needed and all
+  !     *                         references to the "LWCONS" common block
+  !     *                         is removed.
+  !     * may 20/97 - m.lazare.   previous version thcal3 for gcmiii.
+  !     * sep 23/88 - m.lazare.   previous model version thcal2 for gcmii.
+  !
+  !     * set temperature arrays for physics on thermodynamics levels
+  !     * for hybrid version of model.
+  !     * shb are thermodynamics layer interfaces,
+  !     * sh  are thermodynamics mid layer positions.
+  !     * lev = ilev+1.
+  !     *
+  !     *        thermodynamics
+  !     *     interface   mid layer  tg(model) tsh(th)     tshb(tf)
+  !     *
+  !     *        sigma=0. ////////////////////////////////////////////////
+  !     *                  moon layer          tsh(1)
+  !     * sht(1)=thermo.top ------------------------------ tshb(1)
+  !     *                  sh(1)     tg(1)     tsh(2)
+  !     * sht(2)=shb(1) ---------------------------------- tshb(2)
+  !     *                  sh(2)     tg(2)     tsh(3)
+  !     * sht(3)=shb(2) ---------------------------------- tshb(3)
+  !     *                  sh(3)     tg(3)     tsh(4)
+  !     * sht(4)=shb(3) ---------------------------------- tshb(4)
+  !     *                  sh(4)     tg(4)     tsh(5)
+  !     * sht(5)=shb(4) ---------------------------------- tshb(5)
+  !     *                  sh(5)     tg(5)     tsh(6)
+  !     * sht(6)=shb(5)=1. /////////////////////////////// tshb(6)
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-  
-      REAL    TG (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   TSH (ILG, LEV)     !<Variable description\f$[units]\f$
-      REAL  TSHB (ILG, LEV)     !<Variable description\f$[units]\f$
-      REAL       GT   (ILG)     !<Variable description\f$[units]\f$
-      REAL    SH (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   SHT (ILG, LEV)     !<Variable description\f$[units]\f$
-      REAL  SHXKJ(ILG,ILEV)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-C     * MID LAYER TEMPERATURES, WITH EXTRA ONE AT TOP.
-C 
-      DO 100 L=1,ILEV 
-      DO 100 I=IS,IF
-      TSH(I,L+1) = TG(I,L)
-  100 CONTINUE
-C 
-C     * LAYER INTERFACE TEMPERATURES, WITH EXTRA ONE AT TOP.
-C     * TEMPERATURE DISCONTINUITY AT THE GROUND BASED ON ADIABATIC
-C     * EXTRAPOLATION TO SURFACE UNDER UNSTABLE CONDITIONS ONLY, I.E. 
-C     * FOR THESE CASES MOST OF THE SUPERADIABATIC LAPSE RATE IS
-C     * CONTAINED VERY CLOSE TO THE SURFACE.
-C 
-      DO 200 I=IS,IF
-  200 TSHB(I,LEV)=MIN( TSH(I,LEV)/SHXKJ(I,ILEV), GT(I) )
-C 
-      DO 300 L=1,ILEV-1 
-      DO 300 I=IS,IF
-      TSHB(I,L+1) = (TSH(I,L+1)*LOG(SH (I,L+1)/SHT(I,L+1)) 
-     1              +TSH(I,L+2)*LOG(SHT(I,L+1)/SH (I  ,L)))
-     2                         /LOG(SH (I,L+1)/SH (I  ,L)) 
-  300 CONTINUE
-C 
-C     * TOP LAYER BASE AND MOON LAYER TEMPERATURE. 
-C
-      DO 400 I=IS,IF 
-         TSHB(I,1)=TSH(I,2)
-          TSH(I,1)=TSH(I,2)
-  400 CONTINUE 
-C 
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+  implicit none
+  integer :: i
+  integer :: if
+  integer :: ilev
+  integer :: ilg
+  integer :: is
+  integer :: l
+  integer :: lev
+
+  real, dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
+  real, dimension(ilg, lev) :: tsh !< Variable description\f$[units]\f$
+  real, dimension(ilg, lev) :: tshb !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sh !< Variable description\f$[units]\f$
+  real, dimension(ilg, lev) :: sht !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shxkj !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !     * mid layer temperatures, with extra one at top.
+  !
+  do l = 1,ilev
+    do i = is,if
+      tsh(i,l + 1) = tg(i,l)
+    end do
+  end do ! loop 100
+  !
+  !     * layer interface temperatures, with extra one at top.
+  !     * temperature discontinuity at the ground based on adiabatic
+  !     * extrapolation to surface under unstable conditions only, i.e.
+  !     * for these cases most of the superadiabatic lapse rate is
+  !     * contained very close to the surface.
+  !
+  do i = is,if
+    tshb(i,lev) = min( tsh(i,lev)/shxkj(i,ilev), gt(i) )
+  end do ! loop 200
+  !
+  do l = 1,ilev - 1
+    do i = is,if
+      tshb(i,l + 1) = (tsh(i,l + 1) * log(sh (i,l + 1)/sht(i,l + 1)) &
+                    + tsh(i,l + 2) * log(sht(i,l + 1)/sh (i  ,l))) &
+                    /log(sh (i,l + 1)/sh (i  ,l))
+    end do
+  end do ! loop 300
+  !
+  !     * top layer base and moon layer temperature.
+  !
+  do i = is,if
+    tshb(i,1) = tsh(i,2)
+    tsh(i,1) = tsh(i,2)
+  end do ! loop 400
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

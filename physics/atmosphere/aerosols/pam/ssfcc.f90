@@ -1,50 +1,53 @@
-      SUBROUTINE SSFCC (PN0,PHI0,PSI,ZSPD,FWAT,ILGA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CACULATION OF SEA SALT CONCENTRATIONS IN FIRST MODEL LAYER
-!
-!     HISTORY:
-!     --------
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - FWAT PASSED IN INSTEAD OF {GC,MASK},
-!     *                             - CHANGE TO "PHI0" VALUE.
-!     *                             - TUNESS INCREASED FROM 6 TO 12.
-!     * NOV 14/2013 - M.LAZARE.     TUNESS CHANGED TO VALUE OF 6.
-!     * JUN 14/2007 - K.VONSALZEN   REVISED FOR NEW PLA FRAMEWORK.
-!     * APR 19/2005 - X.Y. MA       NEW
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: ZSPD,FWAT
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISEC) :: PN0,PHI0,PSI
-!
-      REAL, PARAMETER :: TUNESS=12.
+subroutine ssfcc (pn0,phi0,psi,zspd,fwat,ilga,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     caculation of sea salt concentrations in first model layer
+  !
+  !     history:
+  !     --------
+  !     * feb 05/2015 - m.lazare/     new version for gcm18:
+  !     *               k.vonsalzen.  - fwat passed in instead of {gc,mask},
+  !     *                             - change to "phi0" value.
+  !     *                             - tuness increased from 6 to 12.
+  !     * nov 14/2013 - m.lazare.     tuness changed to value of 6.
+  !     * jun 14/2007 - k.vonsalzen   revised for new pla framework.
+  !     * apr 19/2005 - x.y. ma       new
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in),  dimension(ilga) :: zspd
+  real, intent(in),  dimension(ilga) :: fwat
+  real, intent(out), dimension(ilga,isec) :: pn0
+  real, intent(out), dimension(ilga,isec) :: phi0
+  real, intent(out), dimension(ilga,isec) :: psi
+  !
+  real, parameter :: tuness = 12.
 
-!-----------------------------------------------------------------------
-!     * INITIALIZATION OF PLA PARAMETERS.
-!
-      PN0 =0.
-      PHI0=YNA
-      PSI =YNA
-!
-!     * WIND-SPEED DEPENDENT PLA PARAMETERS BASED ON PARAMETERIZATION
-!     * BY LEWIS AND SCHWARTZ. A GROWTH FACTOR OF 2.1859 IS ASSUMED
-!     * TO CONVERT THE PARTICLE SIZE AT 80% TO 0% RELATIVE HUMIDITY.
-!
-      DO IL=1,ILGA
-        IF (FWAT(IL).GT.0.) THEN
-          PN0 (IL,:)=TUNESS*30400.*ZSPD(IL)**2
-!          PHI0(IL,:)=-0.3085E+01
-          PHI0(IL,:)=-0.2679E+01
-!          PHI0(IL,:)=-0.2391E+01
-!          PHI0(IL,:)=-0.1986E+01
-          PSI (IL,:)=0.4716E+00
-        ENDIF
-      ENDDO
-!
-      END SUBROUTINE SSFCC
+  !-----------------------------------------------------------------------
+  !     * initialization of pla parameters.
+  !
+  pn0 = 0.
+  phi0 = yna
+  psi = yna
+  !
+  !     * wind-speed dependent pla parameters based on parameterization
+  !     * by lewis and schwartz. a growth factor of 2.1859 is assumed
+  !     * to convert the particle size at 80% to 0% relative humidity.
+  !
+  do il = 1,ilga
+    if (fwat(il) > 0.) then
+      pn0 (il,:) = tuness * 30400. * zspd(il) ** 2
+      !          phi0(il,:)=-0.3085e+01
+      phi0(il,:) = - 0.2679e+01
+      !          phi0(il,:)=-0.2391e+01
+      !          phi0(il,:)=-0.1986e+01
+      psi (il,:) = 0.4716e+00
+    end if
+  end do
+  !
+end subroutine ssfcc

@@ -1,51 +1,58 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SIGXK2X(SHTXKJ,SHXKJ, SHJ,SHTJ, NK,NK1,ILG,IL1,IL2,
-     1                   RGOCP)
-C
-C     * JUN 10/03 - MLAZARE.  CHANGE 1,LON TO IL1,IL2 (PASSED IN).  
-C     * JUL 15/88 - M.LAZARE. PREVIOUS VERSION SIGXK2.
-C
-C     * DEFINE SIGMA**(RGAS/CPRES) AT LAYERS CENTRES AND TOPS.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-  
-      REAL   SHTXKJ (ILG,NK )   !<Variable description\f$[units]\f$	
-      REAL    SHXKJ (ILG,NK )   !<Variable description\f$[units]\f$	
-      REAL   SHTJ   (ILG,NK1)   !<Variable description\f$[units]\f$	
-      REAL    SHJ   (ILG,NK )   !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-      DO 500  K=1,NK
-         DO 100 I=IL1,IL2
-            SHXKJ (I,K)=SHJ (I,K)**RGOCP
-            SHTXKJ(I,K)=SHTJ(I,K)**RGOCP
-  100    CONTINUE 
-  500 CONTINUE
-  
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+subroutine sigxk2x(shtxkj,shxkj, shj,shtj, nk,nk1,ilg,il1,il2, &
+                         rgocp)
+  !
+  !     * jun 10/03 - mlazare.  change 1,lon to il1,il2 (passed in).
+  !     * jul 15/88 - m.lazare. previous version sigxk2.
+  !
+  !     * define sigma**(rgas/cpres) at layers centres and tops.
+  !
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: k
+  integer :: nk
+  integer :: nk1
+  real :: rgocp
+
+  real, dimension(ilg,nk) :: shtxkj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: shxkj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  do  k = 1,nk
+    do i = il1,il2
+      shxkj (i,k) = shj (i,k) ** rgocp
+      shtxkj(i,k) = shtj(i,k) ** rgocp
+    end do ! loop 100
+  end do ! loop 500
+
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

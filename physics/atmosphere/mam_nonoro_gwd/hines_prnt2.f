@@ -1,176 +1,180 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_PRNT2 (M_ALPHA,SIGMA_ALPHA,VEL_U,VEL_V,
-     1                        UBOT,VBOT,ALT,DRAGIL,V_ALPHA,
-     2                        NMESSG,ILPRT1,ILPRT2,LEVPRT1,LEVPRT2,
-     3                        NAZ,NLONS,NLEVS,NAZMTH,work)
-C
-C  Print out altitude profiles of cutoff wavenumbers, rms winds and
-C  background winds at each horizontal azimuth for the Hines Doppler spread 
-C  gravity wave parameterization scheme.
-C
-C  Feb. 2/96 - C. McLandress
-C
+subroutine hines_prnt2 (m_alpha,sigma_alpha,vel_u,vel_v, &
+                              ubot,vbot,alt,dragil,v_alpha, &
+                              nmessg,ilprt1,ilprt2,levprt1,levprt2, &
+                              naz,nlons,nlevs,nazmth,work)
+  !
+  !  print out altitude profiles of cutoff wavenumbers, rms winds and
+  !  background winds at each horizontal azimuth for the hines doppler spread
+  !  gravity wave parameterization scheme.
+  !
+  !  feb. 2/96 - c. mclandress
+  !
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
+  real :: zkm
 
-C  Input arguements:
-C  -----------------
-C
-C     * M_ALPHA      = cutoff wavenumber at each azimuth (1/m).
-C     * SIGMA_ALPHA  = total rms wind in each azimuth (m/s).
-C     * VEL_U    = background zonal wind component (m/s).
-C     * VEL_V    = background meridional wind component (m/s).
-C     * UBOT     = background zonal wind component at bottom level.
-C     * VBOT     = background meridional wind component at bottom level.
-C     * ALT      = altitude (m).
-C     * DRAGIL   = logical flag indicating longitudes and levels where 
-C     *            calculations to be performed.
-C     * NMESSG   = unit number for printed output.
-C     * ILPRT1   = first longitudinal index to print.
-C     * ILPRT2   = last longitudinal index to print.
-C     * LEVPRT1  = first altitude level to print.
-C     * LEVPRT2  = last altitude level to print.
-C     * NAZ      = actual number of horizontal azimuths used.
-C     * NLONS    = number of longitudes.
-C     * NLEVS    = number of vertical levels.
-C     * NAZMTH   = azimuthal array dimension (NAZMTH >= NAZ).
-C
-C  Input work arrays:
-C  ------------------
-C
-C     * V_ALPHA  = wind component at each azimuth (m/s). 
-C
-      INTEGER  NAZ      !<Variable description\f$[units]\f$
-      INTEGER  ILPRT1   !<Variable description\f$[units]\f$
-      INTEGER  ILPRT2   !<Variable description\f$[units]\f$
-      INTEGER  LEVPRT1  !<Variable description\f$[units]\f$
-      INTEGER  LEVPRT2  !<Variable description\f$[units]\f$
-      INTEGER  NMESSG   !<Variable description\f$[units]\f$
-      INTEGER  NLONS    !<Variable description\f$[units]\f$
-      INTEGER  NLEVS    !<Variable description\f$[units]\f$
-      INTEGER  NAZMTH   !<Variable description\f$[units]\f$
-cccc      LOGICAL DRAGIL(NLONS,NLEVS)
-      INTEGER DRAGIL(NLONS,NLEVS)               !<Variable description\f$[units]\f$
-      REAL    M_ALPHA(NLONS,NLEVS,NAZMTH)       !<Variable description\f$[units]\f$
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)   !<Variable description\f$[units]\f$
-      REAL    VEL_U(NLONS,NLEVS)                !<Variable description\f$[units]\f$
-      REAL    VEL_V(NLONS,NLEVS)                !<Variable description\f$[units]\f$
-      REAL    ALT(NLONS,NLEVS)                  !<Variable description\f$[units]\f$
-      REAL    UBOT(NLONS)                       !<Variable description\f$[units]\f$
-      REAL    VBOT(NLONS)                       !<Variable description\f$[units]\f$
-      REAL    V_ALPHA(NLONS,NAZMTH)             !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !  input arguements:
+  !  -----------------
+  !
+  !     * m_alpha      = cutoff wavenumber at each azimuth (1/m).
+  !     * sigma_alpha  = total rms wind in each azimuth (m/s).
+  !     * vel_u    = background zonal wind component (m/s).
+  !     * vel_v    = background meridional wind component (m/s).
+  !     * ubot     = background zonal wind component at bottom level.
+  !     * vbot     = background meridional wind component at bottom level.
+  !     * alt      = altitude (m).
+  !     * dragil   = logical flag indicating longitudes and levels where
+  !     *            calculations to be performed.
+  !     * nmessg   = unit number for printed output.
+  !     * ilprt1   = first longitudinal index to print.
+  !     * ilprt2   = last longitudinal index to print.
+  !     * levprt1  = first altitude level to print.
+  !     * levprt2  = last altitude level to print.
+  !     * naz      = actual number of horizontal azimuths used.
+  !     * nlons    = number of longitudes.
+  !     * nlevs    = number of vertical levels.
+  !     * nazmth   = azimuthal array dimension (nazmth >= naz).
+  !
+  !  input work arrays:
+  !  ------------------
+  !
+  !     * v_alpha  = wind component at each azimuth (m/s).
+  !
+  integer  :: naz !< Variable description\f$[units]\f$
+  integer  :: ilprt1 !< Variable description\f$[units]\f$
+  integer  :: ilprt2 !< Variable description\f$[units]\f$
+  integer  :: levprt1 !< Variable description\f$[units]\f$
+  integer  :: levprt2 !< Variable description\f$[units]\f$
+  integer  :: nmessg !< Variable description\f$[units]\f$
+  integer  :: nlons !< Variable description\f$[units]\f$
+  integer  :: nlevs !< Variable description\f$[units]\f$
+  integer  :: nazmth !< Variable description\f$[units]\f$
+  ! ccc      logical dragil(nlons,nlevs)
+  integer, dimension(nlons,nlevs) :: dragil !< Variable description\f$[units]\f$
+  real    :: m_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real    :: vel_u(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: vel_v(nlons,nlevs) !< Variable description\f$[units]\f$
+  real, dimension(nlons,nlevs) :: alt !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: ubot !< Variable description\f$[units]\f$
+  real, dimension(nlons) :: vbot !< Variable description\f$[units]\f$
+  real    :: v_alpha(nlons,nazmth) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C Internal variables.
-C -------------------
-C
-      INTEGER  IBIG, I, L, N, NAZ1
-cccc      PARAMETER  ( IBIG = 50 )
-cccc      REAL  ZKM, WORK(IBIG)
-      real work(nazmth)
-C-----------------------------------------------------------------------  
+  !
+  ! internal variables.
+  ! -------------------
+  !
+  integer  :: ibig
+  integer  :: i
+  integer  :: l
+  integer  :: n
+  integer  :: naz1
+  ! ccc      parameter  ( ibig = 50)
+  ! ccc      real  :: zkm, work(ibig)
+  real, dimension(nazmth) :: work
+  !-----------------------------------------------------------------------
 
-      NAZ1 = NAZ
-      IF (NAZ.GT.12)  NAZ1 = 12
-C
-C  Print out values for range of longitudes.
-C
-      DO 100 I = ILPRT1,ILPRT2
-C
-C Print cutoff wavenumber at all azimuths.
-C
-        WRITE (NMESSG,*) 
-        WRITE (NMESSG,6001) I
-        WRITE (NMESSG,*) 
- 6001   FORMAT ('Cutoff wavenumber (X 1.E3) at longitude I =',I3)
-        DO 10 L = LEVPRT1,LEVPRT2
-          ZKM = ALT(I,L)/1.E3
-          DO 5 N = 1,NAZ1
-            WORK(N) = M_ALPHA(I,L,N) * 1.E3
-  5       CONTINUE
-          WRITE (NMESSG,6100) ZKM, (WORK(N),N=1,NAZ1)
- 10     CONTINUE
-        IF (NAZ.GT.12)  THEN
-          DO 11 L = LEVPRT1,LEVPRT2
-            ZKM = ALT(I,L)/1.E3
-            DO 6 N = 13,NAZ
-              WORK(N) = M_ALPHA(I,L,N) * 1.E3
-  6         CONTINUE
-            WRITE (NMESSG,6100) ZKM, (WORK(N),N=13,NAZ)
- 11       CONTINUE
-        END IF
-        WRITE (NMESSG,*) 
- 6100   FORMAT (F5.1,'km',12F6.2)
-C
-C Print rms wind at all azimuths.
-C
-        WRITE (NMESSG,*) 
-        WRITE (NMESSG,6002) I
-        WRITE (NMESSG,*) 
- 6002   FORMAT ('RMS wind (m/s) at longitude I =',I3)
-        DO 20 L = LEVPRT1,LEVPRT2
-          ZKM = ALT(I,L)/1.E3
-          WRITE (NMESSG,6110) ZKM, (SIGMA_ALPHA(I,L,N),N=1,NAZ1)
- 20     CONTINUE
-        IF (NAZ.GT.12)  THEN
-          DO 21 L = LEVPRT1,LEVPRT2
-            ZKM = ALT(I,L)/1.E3
-            WRITE (NMESSG,6110) ZKM, (SIGMA_ALPHA(I,L,N),N=13,NAZ)
- 21       CONTINUE
-        END IF
-        WRITE (NMESSG,*) 
- 6110   FORMAT (F5.1,'km',12F6.1)
-C
-C Print background wind at all azimuths.
-C
-        WRITE (NMESSG,*) 
-        WRITE (NMESSG,6003) I
-        WRITE (NMESSG,*) 
- 6003   FORMAT ('Background wind (m/s) at longitude I =',I3)
-        DO 30 L = LEVPRT1,LEVPRT2
-          ZKM = ALT(I,L)/1.E3
-          CALL HINES_WIND ( V_ALPHA, 
-     ^                      VEL_U(1,L), VEL_V(1,L), UBOT, VBOT, 
-     ^                      DRAGIL(1,L), NAZ, I, I, NLONS, NAZMTH )
-          WRITE (NMESSG,6110) ZKM, (V_ALPHA(I,N),N=1,NAZ1)
- 30     CONTINUE
-        IF (NAZ.GT.12)  THEN
-          DO 31 L = LEVPRT1,LEVPRT2
-            ZKM = ALT(I,L)/1.E3
-            CALL HINES_WIND ( V_ALPHA, 
-     ^                        VEL_U(1,L), VEL_V(1,L), UBOT, VBOT, 
-     ^                        DRAGIL(1,L), NAZ, I, I, NLONS, NAZMTH )
-            WRITE (NMESSG,6110) ZKM, (V_ALPHA(I,N),N=13,NAZ)
- 31       CONTINUE
-        END IF
-C
- 100  CONTINUE
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  naz1 = naz
+  if (naz > 12)  naz1 = 12
+  !
+  !  print out values for range of longitudes.
+  !
+  do i = ilprt1,ilprt2
+    !
+    ! print cutoff wavenumber at all azimuths.
+    !
+    write (nmessg, * )
+    write (nmessg,6001) i
+    write (nmessg, * )
+6001 format ('Cutoff wavenumber (X 1.E3) at longitude I = ',i3)
+    do l = levprt1,levprt2
+      zkm = alt(i,l)/1.e3
+      do n = 1,naz1
+        work(n) = m_alpha(i,l,n) * 1.e3
+      end do ! loop 5
+      write (nmessg,6100) zkm, (work(n),n = 1,naz1)
+    end do ! loop 10
+    if (naz > 12) then
+      do l = levprt1,levprt2
+        zkm = alt(i,l)/1.e3
+        do n = 13,naz
+          work(n) = m_alpha(i,l,n) * 1.e3
+        end do ! loop 6
+        write (nmessg,6100) zkm, (work(n),n = 13,naz)
+      end do ! loop 11
+    end if
+    write (nmessg, * )
+6100 format (f5.1,'km',12f6.2)
+    !
+    ! print rms wind at all azimuths.
+    !
+    write (nmessg, * )
+    write (nmessg,6002) i
+    write (nmessg, * )
+6002 format ('RMS wind (m/s) at longitude I = ',i3)
+    do l = levprt1,levprt2
+      zkm = alt(i,l)/1.e3
+      write (nmessg,6110) zkm, (sigma_alpha(i,l,n),n = 1,naz1)
+    end do ! loop 20
+    if (naz > 12) then
+      do l = levprt1,levprt2
+        zkm = alt(i,l)/1.e3
+        write (nmessg,6110) zkm, (sigma_alpha(i,l,n),n = 13,naz)
+      end do ! loop 21
+    end if
+    write (nmessg, * )
+6110 format (f5.1,'km',12f6.1)
+    !
+    ! print background wind at all azimuths.
+    !
+    write (nmessg, * )
+    write (nmessg,6003) i
+    write (nmessg, * )
+6003 format ('Background wind (m/s) at longitude I = ',i3)
+    do l = levprt1,levprt2
+      zkm = alt(i,l)/1.e3
+      call hines_wind (v_alpha, &
+                           vel_u(1,l), vel_v(1,l), ubot, vbot, &
+                           dragil(1,l), naz, i, i, nlons, nazmth)
+      write (nmessg,6110) zkm, (v_alpha(i,n),n = 1,naz1)
+    end do ! loop 30
+    if (naz > 12) then
+      do l = levprt1,levprt2
+        zkm = alt(i,l)/1.e3
+        call hines_wind (v_alpha, &
+                             vel_u(1,l), vel_v(1,l), ubot, vbot, &
+                             dragil(1,l), naz, i, i, nlons, nazmth)
+        write (nmessg,6110) zkm, (v_alpha(i,n),n = 13,naz)
+      end do ! loop 31
+    end if
+    !
+  end do ! loop 100
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

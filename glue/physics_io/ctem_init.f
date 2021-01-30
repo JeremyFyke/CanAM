@@ -1,138 +1,151 @@
-      SUBROUTINE CTEM_INIT(NLU,NEWFRAC,PREFRAC,C_CLIM_TIME,
-     1                     MONTH,IYEAR,IDAY,
-     2                     LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
-     3                     LCTEM,ICC,NTLD,NLON,NLAT,IJPAK,GG)
-C
-C     * FEB 29, 2016 - M.LAZARE. NEW ROUTINE BASED ON FIRST PART OF CTEM_INIT.DK
-C     *                          TO GET CTEM LAND FRACTIONS FOR PRESENT AND 
-C     *                          NEXT MONTH.
-C     *                          AS WELL, WE CALCULATE CTEM TIME-COUNTING VARIABLES
-C     *                          AND PLACE THEM IN A COMMON BLOCK PASSED
-C     *                          TO ROUTINE INTCTEMF.
-C
-      IMPLICIT NONE
-C
-      integer NLU  ! I/O UNIT NUMBER FOR FILE THAT CONTAINS LAND COVER + MAY BE OTHER VARIABLES
-C
-C     * OUTPUT FIELDS:
-C
-      REAL NEWFRAC(IJPAK,NTLD,ICC), PREFRAC(IJPAK,NTLD,ICC)
-      REAL C_CLIM_TIME(3,2)
-C
-C     * REST.
-C
-      INTEGER LCTEM(ICC)
+subroutine ctem_init(nlu,newfrac,prefrac,c_clim_time, &
+                           month,iyear,iday, &
+                           lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
+                           lctem,icc,ntld,nlon,nlat,ijpak,gg)
+  !
+  !     * feb 29, 2016 - m.lazare. new routine based on first part of ctem_init.dk
+  !     *                          to get ctem land fractions for present and
+  !     *                          next month.
+  !     *                          as well, we calculate ctem time-counting variables
+  !     *                          and place them in a common block passed
+  !     *                          to routine intctemf.
+  !
+  implicit none
+  !
+  integer :: nlu ! i/o unit number for file that contains land cover + may be other variables
+  !
+  !     * output fields:
+  !
+  real :: newfrac(ijpak,ntld,icc)
+  real :: prefrac(ijpak,ntld,icc)
+  real :: c_clim_time(3,2)
+  !
+  !     * rest.
+  !
+  integer, dimension(icc) :: lctem
 
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
-C
-C     * I/O WORK ARRAY.
-C
-      REAL GG(*)
-C
-      INTEGER MID_MONTH_DAYS(12)
-C
-      INTEGER IYEAR          ! Compressed time year    (... -2, -1, 0, 1, 2 ....)
-      INTEGER IDAY           ! Compressed time day     (1, 2, 3 ...   364, 365)
-      INTEGER MONTH          ! Extended time month     (1, 2, 3 ...  12)
-C
-      INTEGER LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET
-      INTEGER MONTHL1,TMESTMP1,TMESTMP2,nc4to8
-      INTEGER IJPAK,NTLD,K,M,NLON,NLAT,ICC
-C
-      DATA MID_MONTH_DAYS /15,46,74,105,135,166,196,227,258,288,319,
-     +349/
-C-----------------------------------------------------------------------------
-      IF(LNDCVRMOD.EQ.12345)THEN
-         LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
-C
-         MONTHL1 = MONTH - 1
-         IF (MONTHL1.NE.0) THEN
-           TMESTMP1 = LNDCVRYR2*100 + MONTHL1
-           C_CLIM_TIME(1,1)=REAL(LNDCVRYR2) 
-           C_CLIM_TIME(2,1)=REAL(MID_MONTH_DAYS(MONTHL1))
-           C_CLIM_TIME(3,1)=0.0
-         ELSE IF( MONTHL1.EQ.0) THEN
-           TMESTMP1 = (LNDCVRYR2-1)*100 + 12 ! DECEMBER OF LAST YEAR
-           C_CLIM_TIME(1,1)=REAL(LNDCVRYR2-1) 
-           C_CLIM_TIME(2,1)=REAL(MID_MONTH_DAYS(12))
-           C_CLIM_TIME(3,1)=0.0
-         ENDIF
-         TMESTMP2 = LNDCVRYR2*100 + MONTH 
-         C_CLIM_TIME(1,2)=REAL(LNDCVRYR2)
-         C_CLIM_TIME(2,2)=REAL(MID_MONTH_DAYS(MONTH))
-         C_CLIM_TIME(3,2)=0.0
-      ELSE
-C
-C        *  GET LAND COVER FOR THE PARTICULAR YEAR, LNDCVRMOD. SINCE LAND
-C        *  COVER DATA ARE AT MONTHLY RESOLUTION WE GET THE VALUES FOR THE
-C        *  1st OF JULY FOR THIS YEAR
-C
-         LNDCVRYR2 = LNDCVRMOD 
-C
-C        *  ALSO BOTH TIME STAMPS ARE SAME BECAUSE WHEN RUNNING CTEM FOR A
-C        *  GIVEN YEAR OVER AND OVER AGAIN WE DON'T WANT ANY LAND USE CHANGE
-C        *  TO BE HAPPENING
-C
-         TMESTMP1 = LNDCVRYR2*100 + 7   ! 7 FOR JULY
-         TMESTMP2 = LNDCVRYR2*100 + 7   
-C
-C        * HOWEVER, FOR INTERPOLATION USING WARREN'S SUBROUTINE I DO NEED 
-C        * C_CLIM_TIME SO LETS SET THEM AS THE START AND END OF THE GIVEN
-C        * YEAR
-C          
-         C_CLIM_TIME(1,1)=REAL(LNDCVRYR2)
-         C_CLIM_TIME(2,1)=1.0
-         C_CLIM_TIME(3,1)=0.0
-C
-         C_CLIM_TIME(1,2)=REAL(LNDCVRYR2+1)
-         C_CLIM_TIME(2,2)=1.0
-         C_CLIM_TIME(3,2)=0.0
+  integer * 4 mynode
+  common /mpinfo/ mynode
+  !
+  !     * i/o work array.
+  !
+  real :: gg( * )
+  !
+  integer :: mid_month_days(12)
+  !
+  integer :: iyear ! compressed time year    (... -2, -1, 0, 1, 2....)
+  integer :: iday ! compressed time day     (1, 2, 3...   364, 365)
+  integer :: month ! extended time month     (1, 2, 3...  12)
+  !
+  integer :: lndcvryr1
+  integer :: lndcvryr2
+  integer :: lndcvrmod
+  integer :: lndcvr_offset
+  integer :: monthl1
+  integer :: tmestmp1
+  integer :: tmestmp2
+  integer :: nc4to8
+  integer :: ijpak
+  integer :: ntld
+  integer :: k
+  integer :: m
+  integer :: nlon
+  integer :: nlat
+  integer :: icc
+  !
+  data mid_month_days /15,46,74,105,135,166,196,227,258,288,319, &
+ 349/
+  !-----------------------------------------------------------------------------
+  if (lndcvrmod == 12345) then
+    lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+    !
+    monthl1 = month - 1
+    if (monthl1 /= 0) then
+      tmestmp1 = lndcvryr2 * 100 + monthl1
+      c_clim_time(1,1) = real(lndcvryr2)
+      c_clim_time(2,1) = real(mid_month_days(monthl1))
+      c_clim_time(3,1) = 0.0
+    else if (monthl1 == 0) then
+      tmestmp1 = (lndcvryr2 - 1) * 100 + 12 ! december of last year
+      c_clim_time(1,1) = real(lndcvryr2 - 1)
+      c_clim_time(2,1) = real(mid_month_days(12))
+      c_clim_time(3,1) = 0.0
+    end if
+    tmestmp2 = lndcvryr2 * 100 + month
+    c_clim_time(1,2) = real(lndcvryr2)
+    c_clim_time(2,2) = real(mid_month_days(month))
+    c_clim_time(3,2) = 0.0
+  else
+    !
+    !        *  get land cover for the particular year, lndcvrmod. since land
+    !        *  cover data are at monthly resolution we get the values for the
+    !        *  1st of july for this year
+    !
+    lndcvryr2 = lndcvrmod
+    !
+    !        *  also both time stamps are same because when running ctem for a
+    !        *  GIVEN YEAR OVER AND OVER AGAIN WE DON'T WANT ANY LAND USE CHANGE
+    !        *  to be happening
+    !
+    tmestmp1 = lndcvryr2 * 100 + 7   ! 7 for july
+    tmestmp2 = lndcvryr2 * 100 + 7
+    !
+    !        * HOWEVER, FOR INTERPOLATION USING WARREN'S SUBROUTINE I DO NEED
+    !        * c_clim_time so lets set them as the start and end of the given
+    !        * year
+    !
+    c_clim_time(1,1) = real(lndcvryr2)
+    c_clim_time(2,1) = 1.0
+    c_clim_time(3,1) = 0.0
+    !
+    c_clim_time(1,2) = real(lndcvryr2 + 1)
+    c_clim_time(2,2) = 1.0
+    c_clim_time(3,2) = 0.0
 
-      ENDIF
-C
-C     * IF ANY TIME STAMP IS GREATER THAN 210012 THAN SET IT TO
-C     * 210012 SO THAT AFTER 1st DECEMBER, 2100 THE LAND COVER
-C     * DOESN'T CHANGE.
-C
-      IF(TMESTMP1.GT.210012)THEN
-        TMESTMP1 = 210012
-      ENDIF
-      IF(TMESTMP2.GT.210012)THEN
-        TMESTMP2 = 210012
-      ENDIF
-C
-C     * IF ANY TIME STAMP IS LESS THAN 185001 THEN SET IT TO
-C     * 185001 SO THAT BEFORE 1st JANUARY, 1850 THE LAND COVER
-C     * USED IS THAT OF 1850
-C
-      IF(TMESTMP1.LT.185001)THEN
-        TMESTMP1 = 185001
-      ENDIF
-      IF(TMESTMP2.LT.185001)THEN
-        TMESTMP2 = 185001
-      ENDIF
-C
-C     * EXTRACT LAND COVER DATA FOR THIS AND THE NEXT MONTH 
-C
-      REWIND NLU
-      DO K = 1, ICC
-      DO M = 1, NTLD
-        CALL GETGGBX(PREFRAC(1,M,K),NC4TO8("FRAC"),NLU,NLON,NLAT,
-     1               TMESTMP1,LCTEM(K),GG)
-      ENDDO
-      ENDDO
-C
-      IF(LNDCVRMOD.EQ.12345.AND.TMESTMP1.NE.TMESTMP2)THEN
-        DO K = 1, ICC
-        DO M = 1, NTLD
-          CALL GETGGBX(NEWFRAC(1,M,K),NC4TO8("FRAC"),NLU,NLON,NLAT,
-     1                 TMESTMP2,LCTEM(K),GG)
-        ENDDO
-        ENDDO
-      ELSE
-        NEWFRAC(:,:,:)=PREFRAC(:,:,:)
-      ENDIF
+  end if
+  !
+  !     * if any time stamp is greater than 210012 than set it to
+  !     * 210012 so that after 1st december, 2100 the land cover
+  !     * DOESN'T CHANGE.
+  !
+  if (tmestmp1 > 210012) then
+    tmestmp1 = 210012
+  end if
+  if (tmestmp2 > 210012) then
+    tmestmp2 = 210012
+  end if
+  !
+  !     * if any time stamp is less than 185001 then set it to
+  !     * 185001 so that before 1st january, 1850 the land cover
+  !     * used is that of 1850
+  !
+  if (tmestmp1 < 185001) then
+    tmestmp1 = 185001
+  end if
+  if (tmestmp2 < 185001) then
+    tmestmp2 = 185001
+  end if
+  !
+  !     * extract land cover data for this and the next month
+  !
+  rewind nlu
+  do k = 1, icc
+    do m = 1, ntld
+      call getggbx(prefrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
+                     tmestmp1,lctem(k),gg)
+    end do
+  end do
+  !
+  if (lndcvrmod == 12345 .and. tmestmp1 /= tmestmp2) then
+    do k = 1, icc
+      do m = 1, ntld
+        call getggbx(newfrac(1,m,k),nc4to8("FRAC"),nlu,nlon,nlat, &
+                       tmestmp2,lctem(k),gg)
+      end do
+    end do
+  else
+    newfrac(:,:,:) = prefrac(:,:,:)
+  end if
 
-      RETURN
-      END
+  return
+end

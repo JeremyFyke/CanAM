@@ -1,277 +1,326 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SW_CLD_PROPS4(CLDG, TAUCSG, TAUOMC, TAUOMGC, F2,   ! OUTPUT
-     1                         WRKA, WRKB,                          ! OUTPUT 
-     2                         DZ, CLD, CLW, CIC, RADEQVW, RADEQVI, ! INPUT
-     3                         TAUA, TAUOMA, TAUOMGA, F1, ANU,      ! INPUT
-     4                         CLDT, RMUG, ETA, ISUN,               ! INPUT
-     5                         MCICA, CUT, LENGATH,                 ! CONTROL
-     6                         IL1, IL2, ILG, LAY, IB)              ! CONTROL
-C
-C     * FEB 10/2015 - J.LI.     New version for gcm18+:
-C     *                         - Revised ice cloud optical properties
-C     *                           from Yang et al (2012).
-C     * JUN 14/2013 - J. LI.    PREVIOUS VERSION SW_CLD_PROPS3 FOR GCM17+:
-C                               - ADD SEMI-DIRECT EFFECT.
-C     * FEB 10/2009 - M.LAZARE. PREVIOUS VERSION SW_CLD_PROPS2 FOR GCM15H
-C     *                         THROUGH GCM16). 
-C     *                         - CALCULATE OPTICAL PROPERTIES REGARDLESS
-C     *                           OF CLOUD LAYER WATER CONTENT, IT NO
-C     *                           CUTOFF TO ZERO BELOW CERTAIN THRESHOLD.
-C     * OCT 22/2007 - J.COLE/   PREVIOUS VERSION SW_CLD_PROPS FOR GCM15G:
-C     *               M.LAZARE. COMPUTE CLOUD S/W OPTICAL PROPERTIES
-C     *                         REQUIRED FOR RADIATION. IT IS COMPOSED
-C     *                         OF THREE PARTS:
-C     *                          1. ASSIGNS "CLD" TO "CLDG". 
-C     *                          2. CALCULATION OF {TAUCS,OMCS,GCS}
-C     *                             MIGRATED FROM CLOUDS15 ROUTINES IN
-C     *                             PHYSICS (SEPARATED INTO S/W AND L/W
-C     *                             SEPARATE COMPONENTS).
-C     *                          3. CALCULATION OF RESULTING OPTICAL
-C     *                             PROPERTIES ARRAYS REQUIRED FOR
-C     *                             RADIATION.
-C     *                          4. CALCULATES WRKA AND WRKB AS INPUT
-C     *                             TO ENSUING SURFACE ALBEDO
-C     *                             CALCULATION. 
-C     *                         NOTE THAT THIS MEANS {TAUCS,OMCS,GCS}
-C     *                         MERELY BECOME INTERNAL WORK ARRAYS.         
-C
-      IMPLICIT NONE
-C
-      INTEGER NBS, NBL
-      PARAMETER (NBS = 4, NBL = 9)
-C
-C     * OUTPUT DATA.
-C
-      REAL, INTENT(OUT) :: CLDG   (ILG,LAY)
-      REAL, INTENT(OUT) :: TAUCSG (ILG,LAY)
-      REAL, INTENT(OUT) :: TAUOMC (ILG,LAY)
-      REAL, INTENT(OUT) :: TAUOMGC(ILG,LAY)
-      REAL, INTENT(OUT) :: F2     (ILG,LAY)
+subroutine sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
+                         wrka, wrkb, & ! output
+                         dz, cld, clw, cic, radeqvw, radeqvi, & ! input
+                         taua, tauoma, tauomga, f1, anu, & ! input
+                         cldt, rmug, eta, isun, & ! input
+                         mcica, cut, lengath, & ! control
+                         il1, il2, ilg, lay, ib)              ! control
+  !
+  !     * feb 10/2015 - j.li.     new version for gcm18+:
+  !     *                         - revised ice cloud optical properties
+  !     *                           from yang et al (2012).
+  !     * jun 14/2013 - j. li.    previous version sw_cld_props3 for gcm17+:
+  !                               - add semi-direct effect.
+  !     * feb 10/2009 - m.lazare. previous version sw_cld_props2 for gcm15h
+  !     *                         through gcm16).
+  !     *                         - calculate optical properties regardless
+  !     *                           of cloud layer water content, it no
+  !     *                           cutoff to zero below certain threshold.
+  !     * oct 22/2007 - j.cole/   previous version sw_cld_props for gcm15g:
+  !     *               m.lazare. compute cloud s/w optical properties
+  !     *                         required for radiation. it is composed
+  !     *                         of three parts:
+  !     *                          1. assigns "cld" to "cldg".
+  !     *                          2. calculation of {taucs,omcs,gcs}
+  !     *                             migrated from clouds15 routines in
+  !     *                             physics (separated into s/w and l/w
+  !     *                             separate components).
+  !     *                          3. calculation of resulting optical
+  !     *                             properties arrays required for
+  !     *                             radiation.
+  !     *                          4. calculates wrka and wrkb as input
+  !     *                             to ensuing surface albedo
+  !     *                             calculation.
+  !     *                         note that this means {taucs,omcs,gcs}
+  !     *                         merely become internal work arrays.
+  !
+  implicit none
+  !
+  integer :: nbs
+  integer :: nbl
+  parameter (nbs = 4, nbl = 9)
+  !
+  !     * output data.
+  !
+  real, intent(out) :: cldg   (ilg,lay)
+  real, intent(out) :: taucsg (ilg,lay)
+  real, intent(out) :: tauomc (ilg,lay)
+  real, intent(out) :: tauomgc(ilg,lay)
+  real, intent(out) :: f2     (ilg,lay)
 
-      REAL, INTENT(OUT) :: WRKA   (ILG)
-      REAL, INTENT(OUT) :: WRKB   (ILG)  
-C
-C     * INPUT DATA.
-C
-      REAL, INTENT(IN) :: DZ     (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: CLD    (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: CLW    (ILG,LAY)      !<IN G/M^3\f$[units]\f$
-      REAL, INTENT(IN) :: CIC    (ILG,LAY)      !<IN G/M^3\f$[units]\f$
-      REAL, INTENT(IN) :: RADEQVW(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: RADEQVI(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: TAUA   (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: TAUOMA (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: TAUOMGA(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: F1     (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: ANU    (ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: ETA    (ILG,LAY)      !<Variable description\f$[units]\f$
+  real, intent(out) :: wrka   (ilg)
+  real, intent(out) :: wrkb   (ilg)
+  !
+  !     * input data.
+  !
+  real, intent(in) :: dz     (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: cld    (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: clw    (ilg,lay) !< IN G/M^3\f$[units]\f$
+  real, intent(in) :: cic    (ilg,lay) !< IN G/M^3\f$[units]\f$
+  real, intent(in) :: radeqvw(ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: radeqvi(ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: taua   (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: tauoma (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: tauomga(ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: f1     (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: anu    (ilg,lay) !< Variable description\f$[units]\f$
+  real, intent(in) :: eta    (ilg,lay) !< Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) :: CLDT   (ILG)  !<Variable description\f$[units]\f$
-      REAL, INTENT(IN) :: RMUG   (ILG)  !<Variable description\f$[units]\f$
+  real, intent(in) :: cldt   (ilg) !< Variable description\f$[units]\f$
+  real, intent(in) :: rmug   (ilg) !< Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: ISUN(ILG)  !<Variable description\f$[units]\f$
+  integer, intent(in) :: isun(ilg) !< Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) :: CUT           !<Variable description\f$[units]\f$
+  real, intent(in) :: cut !< Variable description\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: MCICA      !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: LENGATH    !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL1        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL2        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILG        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: LAY        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IB         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * LOCAL DATA.
-C
-      REAL, DIMENSION(ILG,LAY) :: TAUCS, OMCS, GCS
-      REAL, DIMENSION(ILG)     :: VI_TAUCS
-C
-      REAL  AWS, BWS, CWS, AWL, BWL, CWL, AIS, BIS, CIS, AIL, BIL, CIL
-      REAL  WCDW, WCDI, WCLW, WCLI, REW1, REW2, REW3, DG, DG2, DG3, 
-     1      TAUSW, OMSW, GSW, TAUSI, OMSI, GSI, Y1, Y2
-      REAL  OMSM, GSM, SOM, SG, SETA, X1, X2, DLT, ETA_TAB(6)
-      REAL  C20, C30, TAUCSI, X, X_CAS, VI_TAUCSM, RMUGFAC, ANUFAC
-      INTEGER I, J, K, L, LP1
-C
-      COMMON / WATOP / AWS(4,NBS), BWS(4,NBS), CWS(4,NBS),
-     1                 AWL(5,NBL), BWL(4,NBL), CWL(4,NBL)
-      COMMON / ICEOP / AIS(3,NBS), BIS(4,NBS), CIS(4,NBS),
-     1                 AIL(3,NBL), BIL(4,NBL), CIL(4,NBL)
-      COMMON / CLDSM / SOM(3,NBS,6), SG(3,NBS,6)
-C
-      DATA ETA_TAB/1.E-08, 1.E-07, 1.E-06, 1.E-05, 1.E-04, 1.E-03/
-C----------------------------------------------------------------------C
-C     CLOUD RADIATIVE PROPERTIES FOR RADIATION.                        C
-C     TAUCS, OMCS, GCS (TAUCL, OMCL, GCL): OPTICAL DEPTH, SINGLE       C
-C     SCATTERING ALBEDO, ASYMMETRY FACTOR FOR SOLAR (INFRARED).        C
-C     RADEQVW: EFFECTIVE RADIUS(IN MICROMETER) FOR WATER CLOUD         C
-C     RADEQVI: EFFECTIVE RADIUS(IN MICROMETER) FOR ICE CLOUD           C
-C     DG: GEOMETRY LENGTH FOR ICE CLOUD                                C
-C     WCDW (WCDI): LIQUID WATER (ICE) CONTENT (IN GRAM / M^3)          C
-C     WCLW (WCLI): LIQUID WATER (ICE) PATH LENGTH (IN GRAM / M^2)      C
-C     CCLD: CLOUD FRACTION                                             C
-C     PARAMETERIZATION FOR WATER CLOUD:                                C
-C     DOBBIE, ETC. 1999, JGR, 104, 2067-2079                           C
-C     LINDNER, T. H. AND J. LI., 2000, J. CLIM., 13, 1797-1805.        C
-C     PARAMETERIZATION FOR ICE CLOUD:                                  C
-C     ICE CLOUD OPTICAL PROPERTY BASED ON Yang et al. (2012) JAS       C
-C     AND A SERIRS PAPERS BY GROUP OF U A&M AND U WISCONSIN            C
-C     DG IS THE EFFECTIVE DIAMETER                                     C
-C----------------------------------------------------------------------C
-C
-      DO K = 1, LAY
-      DO I = IL1, IL2
-         IF(CLD(I,K) .LE. CUT)                                      THEN
-            TAUCS(I,K) =  0.0
-            OMCS (I,K) =  0.0
-            GCS  (I,K) =  0.0
-         ELSE
-            WCDW = CLW(I,K)
-            WCDI = CIC(I,K)
-            WCLW = WCDW*DZ(I,K)
-            WCLI = WCDI*DZ(I,K)
+  integer, intent(in) :: mcica !< Variable description\f$[units]\f$
+  integer, intent(in) :: lengath !< Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: lay !< Variable description\f$[units]\f$
+  integer, intent(in) :: ib !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * local data.
+  !
+  real, dimension(ilg,lay) :: taucs
+  real, dimension(ilg,lay) :: omcs
+  real, dimension(ilg,lay) :: gcs
+  real, dimension(ilg)     :: vi_taucs
+  !
+  real  :: aws
+  real  :: bws
+  real  :: cws
+  real  :: awl
+  real  :: bwl
+  real  :: cwl
+  real  :: ais
+  real  :: bis
+  real  :: cis
+  real  :: ail
+  real  :: bil
+  real  :: cil
+  real  :: wcdw
+  real  :: wcdi
+  real  :: wclw
+  real  :: wcli
+  real  :: rew1
+  real  :: rew2
+  real  :: rew3
+  real  :: dg
+  real  :: dg2
+  real  :: dg3
+  real  :: tausw
+  real  :: omsw
+  real  :: gsw
+  real  :: tausi
+  real  :: omsi
+  real  :: gsi
+  real  :: y1
+  real  :: y2
+  real  :: omsm
+  real  :: gsm
+  real  :: som
+  real  :: sg
+  real  :: seta
+  real  :: x1
+  real  :: x2
+  real  :: dlt
+  real  :: eta_tab(6)
+  real  :: c20
+  real  :: c30
+  real  :: taucsi
+  real  :: x
+  real  :: x_cas
+  real  :: vi_taucsm
+  real  :: rmugfac
+  real  :: anufac
+  integer :: i
+  integer :: j
+  integer :: k
+  integer :: l
+  integer :: lp1
+  !
+  common / watop / aws(4,nbs), bws(4,nbs), cws(4,nbs), &
+                  awl(5,nbl), bwl(4,nbl), cwl(4,nbl)
+  common / iceop / ais(3,nbs), bis(4,nbs), cis(4,nbs), &
+                  ail(3,nbl), bil(4,nbl), cil(4,nbl)
+  common / cldsm / som(3,nbs,6), sg(3,nbs,6)
+  !
+  data eta_tab/1.e-08, 1.e-07, 1.e-06, 1.e-05, 1.e-04, 1.e-03/
+  !----------------------------------------------------------------------c
+  !     cloud radiative properties for radiation.                        c
+  !     taucs, omcs, gcs (taucl, omcl, gcl): optical depth, single       c
+  !     scattering albedo, asymmetry factor for solar (infrared).        c
+  !     radeqvw: effective radius(in micrometer) for water cloud         c
+  !     radeqvi: effective radius(in micrometer) for ice cloud           c
+  !     dg: geometry length for ice cloud                                c
+  !     wcdw (wcdi): liquid water (ice) content (in gram / m^3)          c
+  !     wclw (wcli): liquid water (ice) path length (in gram / m^2)      c
+  !     ccld: cloud fraction                                             c
+  !     parameterization for water cloud:                                c
+  !     dobbie, etc. 1999, jgr, 104, 2067-2079                           c
+  !     lindner, t. h. and j. li., 2000, j. clim., 13, 1797-1805.        c
+  !     parameterization for ice cloud:                                  c
+  !     ice cloud optical property based on yang et al. (2012) jas       c
+  !     and a serirs papers by group of u a &m and u wisconsin            c
+  !     dg is the effective diameter                                     c
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lay
+    do i = il1, il2
+      if (cld(i,k) <= cut) then
+        taucs(i,k) =  0.0
+        omcs (i,k) =  0.0
+        gcs  (i,k) =  0.0
+      else
+        wcdw = clw(i,k)
+        wcdi = cic(i,k)
+        wclw = wcdw * dz(i,k)
+        wcli = wcdi * dz(i,k)
 
-            REW2 =  RADEQVW(I,K) * RADEQVW(I,K)
-            REW3 =  REW2 * RADEQVW(I,K)
-            DG   =  2.0 * MIN (MAX (RADEQVI(I,K), 5.0), 60.0)
-            DG2  =  DG  * DG
-            DG3  =  DG2 * DG
-C
-C----------------------------------------------------------------------C
-C     ADD SEMI-DIRECT EFFECT INSIDE CLOUD                              C
-C----------------------------------------------------------------------C
-C
-            IF (ETA(I,K) .GT. 1.E-03 .OR. ETA(I,K) .LT. 1.E-08)     THEN
-              OMSM =  0.0
-              GSM  =  0.0
-            ELSE
-              SETA =  LOG10(ETA(I,K)) + 9.
-              L    =  INT(SETA)
-              LP1  =  L + 1
-              X1   =  SOM(1,IB,L) + SOM(2,IB,L) * RADEQVW(I,K) +
-     1                SOM(3,IB,L) * REW2
-              Y1   =  SG(1,IB,L) + SG(2,IB,L) * RADEQVW(I,K) +
-     1                SG(3,IB,L) * REW2
-              IF (LP1 .LE. 6)                                       THEN
-                X2 =  SOM(1,IB,LP1) + SOM(2,IB,LP1) * RADEQVW(I,K) +
-     1                SOM(3,IB,LP1) * REW2
-                Y2 =  SG(1,IB,LP1) + SG(2,IB,LP1) * RADEQVW(I,K) +
-     1                SG(3,IB,LP1) * REW2
-              ELSE
-                X2 =  0.
-                Y2 =  0.
-              ENDIF
-              DLT  = (ETA(I,K) - ETA_TAB(L)) / 
-     1               (ETA_TAB(LP1) - ETA_TAB(L))
-              OMSM =  X1 + DLT * (X2 - X1)
-              GSM  =  Y1 + DLT * (Y2 - Y1)
-            ENDIF
-C
-            TAUSW = WCLW * 
-     1             (AWS(1,IB) + AWS(2,IB) / RADEQVW(I,K) + 
-     2              AWS(3,IB) / REW2 + AWS(4,IB) / REW3)
-            OMSW  = 1.0 - (BWS(1,IB) + BWS(2,IB) * RADEQVW(I,K) +
-     1              BWS(3,IB) * REW2 + BWS(4,IB) * REW3) + OMSM
-            GSW   = CWS(1,IB) + CWS(2,IB) * RADEQVW(I,K) +
-     1              CWS(3,IB) * REW2 + CWS(4,IB) * REW3 + GSM
-C
-            TAUSI = WCLI * ( AIS(1,IB) + AIS(2,IB) / DG +
-     1              AIS(3,IB) / DG2)
-            OMSI  = 1.0 - (BIS(1,IB) + BIS(2,IB) * DG +
-     1              BIS(3,IB) * DG2 + BIS(4,IB) * DG3)
-            GSI   = CIS(1,IB) + CIS(2,IB) * DG + CIS(3,IB) * DG2 + 
-     1              CIS(4,IB) * DG3
-C
-            TAUCS(I,K)  =  TAUSW + TAUSI
-            IF (TAUCS(I,K) .GT. 0.)                             THEN
-               Y1          =  OMSW * TAUSW 
-               Y2          =  OMSI * TAUSI 
-               OMCS(I,K) = (Y1 + Y2) / TAUCS(I,K) 
-               GCS (I,K) = (Y1 * GSW + Y2 * GSI) / (Y1 + Y2)
-            ELSE
-               OMCS(I,K) =  0.
-               GCS (I,K) =  0.
-            ENDIF
-         ENDIF
-      ENDDO
-      ENDDO
-C
-      WRKA(1:LENGATH) = 0.
-      WRKB(1:LENGATH) = 0.
-C
-      DO I = 1, LENGATH
-        VI_TAUCS(I) = 0.
-      ENDDO
-C
-      DO K = 1, LAY
-      DO I = 1, LENGATH
-         J = ISUN(I)
-         CLDG(I,K) = CLD(J,K)
-C
-C----------------------------------------------------------------------C
-C     SCALING THE CLOUD OPTICAL PROPERTIES                             C
-C----------------------------------------------------------------------C
-C
-         TAUCSI                 =  TAUCS(J,K)
-         IF (CLDG(I,K) .GE. CUT)                                    THEN
-            VI_TAUCSM           =  VI_TAUCS(I)
-            VI_TAUCS(I)         =  VI_TAUCS(I) + TAUCSI
-            IF(MCICA.EQ.0)                                     THEN
-              RMUGFAC           =  (2.0 - RMUG(I)) ** 0.40
-              ANUFAC            =  1.0 / (1.0 + 5.68 * ANU(J,K) ** 1.4)
-              X                 =  TAUCSI + 9.2 * SQRT(VI_TAUCSM) 
-              TAUCSG(I,K)       =  TAUCSI / (1.0 + 0.185 *
-     1                             X * RMUGFAC * ANUFAC)
-            ELSE
-              TAUCSG(I,K)       =  TAUCSI
-            ENDIF
-            IF (CLDT(J).GT.0.) THEN
-              X_CAS = MAX(MIN(CLDG(I,K)/CLDT(J),1.),0.)
-            ELSE
-              X_CAS = 0.0
-            ENDIF
-            C20                 =  TAUCSG(I,K) * OMCS(J,K)
-            TAUOMC(I,K)         =  TAUOMA(I,K) + C20
-            C30                 =  C20 * GCS(J,K)
-            TAUOMGC(I,K)        =  TAUOMGA(I,K) + C30
-            F2(I,K)             =  F1(I,K) + C30 * GCS(J,K)
-         ELSE
-            X_CAS        = 0.
-            VI_TAUCS(I)  = 0.   
-            TAUCSG(I,K)  = 0.
-            TAUOMC(I,K)  = 0.
-            TAUOMGC(I,K) = 0.
-            F2(I,K)      = 0.     
-         ENDIF
-C
-         WRKA(I) = WRKA(I) + TAUA(I,K)         
-         WRKB(I) = WRKB(I) + X_CAS*TAUCSI + TAUA(I,K)
-      ENDDO
-      ENDDO
+        rew2 =  radeqvw(i,k) * radeqvw(i,k)
+        rew3 =  rew2 * radeqvw(i,k)
+        dg   =  2.0 * min (max (radeqvi(i,k), 5.0), 60.0)
+        dg2  =  dg  * dg
+        dg3  =  dg2 * dg
+        !
+        !----------------------------------------------------------------------c
+        !     add semi-direct effect inside cloud                              c
+        !----------------------------------------------------------------------c
+        !
+        if (eta(i,k) > 1.e-03 .or. eta(i,k) < 1.e-08) then
+          omsm =  0.0
+          gsm  =  0.0
+        else
+          seta =  log10(eta(i,k)) + 9.
+          l    =  int(seta)
+          lp1  =  l + 1
+          x1   =  som(1,ib,l) + som(2,ib,l) * radeqvw(i,k) + &
+                 som(3,ib,l) * rew2
+          y1   =  sg(1,ib,l) + sg(2,ib,l) * radeqvw(i,k) + &
+                 sg(3,ib,l) * rew2
+          if (lp1 <= 6) then
+            x2 =  som(1,ib,lp1) + som(2,ib,lp1) * radeqvw(i,k) + &
+                 som(3,ib,lp1) * rew2
+            y2 =  sg(1,ib,lp1) + sg(2,ib,lp1) * radeqvw(i,k) + &
+                 sg(3,ib,lp1) * rew2
+          else
+            x2 =  0.
+            y2 =  0.
+          end if
+          dlt  = (eta(i,k) - eta_tab(l)) / &
+                 (eta_tab(lp1) - eta_tab(l))
+          omsm =  x1 + dlt * (x2 - x1)
+          gsm  =  y1 + dlt * (y2 - y1)
+        end if
+        !
+        tausw = wclw * &
+                (aws(1,ib) + aws(2,ib) / radeqvw(i,k) + &
+                aws(3,ib) / rew2 + aws(4,ib) / rew3)
+        omsw  = 1.0 - (bws(1,ib) + bws(2,ib) * radeqvw(i,k) + &
+                bws(3,ib) * rew2 + bws(4,ib) * rew3) + omsm
+        gsw   = cws(1,ib) + cws(2,ib) * radeqvw(i,k) + &
+                cws(3,ib) * rew2 + cws(4,ib) * rew3 + gsm
+        !
+        tausi = wcli * ( ais(1,ib) + ais(2,ib) / dg + &
+                ais(3,ib) / dg2)
+        omsi  = 1.0 - (bis(1,ib) + bis(2,ib) * dg + &
+                bis(3,ib) * dg2 + bis(4,ib) * dg3)
+        gsi   = cis(1,ib) + cis(2,ib) * dg + cis(3,ib) * dg2 + &
+                cis(4,ib) * dg3
+        !
+        taucs(i,k)  =  tausw + tausi
+        if (taucs(i,k) > 0.) then
+          y1          =  omsw * tausw
+          y2          =  omsi * tausi
+          omcs(i,k) = (y1 + y2) / taucs(i,k)
+          gcs (i,k) = (y1 * gsw + y2 * gsi) / (y1 + y2)
+        else
+          omcs(i,k) =  0.
+          gcs (i,k) =  0.
+        end if
+      end if
+    end do
+  end do
+  !
+  wrka(1:lengath) = 0.
+  wrkb(1:lengath) = 0.
+  !
+  do i = 1, lengath
+    vi_taucs(i) = 0.
+  end do
+  !
+  do k = 1, lay
+    do i = 1, lengath
+      j = isun(i)
+      cldg(i,k) = cld(j,k)
+      !
+      !----------------------------------------------------------------------c
+      !     scaling the cloud optical properties                             c
+      !----------------------------------------------------------------------c
+      !
+      taucsi                 =  taucs(j,k)
+      if (cldg(i,k) >= cut) then
+        vi_taucsm           =  vi_taucs(i)
+        vi_taucs(i)         =  vi_taucs(i) + taucsi
+        if (mcica == 0) then
+          rmugfac           =  (2.0 - rmug(i)) ** 0.40
+          anufac            =  1.0 / (1.0 + 5.68 * anu(j,k) ** 1.4)
+          x                 =  taucsi + 9.2 * sqrt(vi_taucsm)
+          taucsg(i,k)       =  taucsi / (1.0 + 0.185 * &
+                              x * rmugfac * anufac)
+        else
+          taucsg(i,k)       =  taucsi
+        end if
+        if (cldt(j) > 0.) then
+          x_cas = max(min(cldg(i,k)/cldt(j),1.),0.)
+        else
+          x_cas = 0.0
+        end if
+        c20                 =  taucsg(i,k) * omcs(j,k)
+        tauomc(i,k)         =  tauoma(i,k) + c20
+        c30                 =  c20 * gcs(j,k)
+        tauomgc(i,k)        =  tauomga(i,k) + c30
+        f2(i,k)             =  f1(i,k) + c30 * gcs(j,k)
+      else
+        x_cas        = 0.
+        vi_taucs(i)  = 0.
+        taucsg(i,k)  = 0.
+        tauomc(i,k)  = 0.
+        tauomgc(i,k) = 0.
+        f2(i,k)      = 0.
+      end if
+      !
+      wrka(i) = wrka(i) + taua(i,k)
+      wrkb(i) = wrkb(i) + x_cas * taucsi + taua(i,k)
+    end do
+  end do
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

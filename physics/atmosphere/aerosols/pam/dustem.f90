@@ -1,363 +1,389 @@
-      SUBROUTINE DUSTEM (PEDNDT,PEDMDT,PIDFDT,PIDNDT,PIDMDT,PIMAS, &
-                         PEDPHI0,PEPHIS0,PIDPHI0,PIPHIS0, &
-                         PIFRC,DPA,DT,GRAV,ILGA,LEVA, &
-                         FLND,GT,SMFR,FN,ZSPD,USTARD, &
-                         SUZ0,SLAI,SPOT,ST02,ST03,ST04,ST06, &
-                         ST13,ST14,ST15,ST16,ST17, &
-                         ISVDUST,DEFA,DEFC, &
-                         FALL,FA10,FA2,FA1, &
-                         DUWD,DUST,DUTH,USMK, &
-                         DIAGMAS,DIAGNUM,ISDUST,DESIZE,DEFLUX,DEFNUM, &
-                         ISDIAG)
+subroutine dustem (pedndt,pedmdt,pidfdt,pidndt,pidmdt,pimas, &
+                   pedphi0,pephis0,pidphi0,piphis0, &
+                   pifrc,dpa,dt,grav,ilga,leva, &
+                   flnd,gt,smfr,fn,zspd,ustard, &
+                   suz0,slai,spot,st02,st03,st04,st06, &
+                   st13,st14,st15,st16,st17, &
+                   isvdust,defa,defc, &
+                   fall,fa10,fa2,fa1, &
+                   duwd,dust,duth,usmk, &
+                   diagmas,diagnum,isdust,desize,deflux,defnum, &
+                   isdiag)
 
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     MINERAL DUST EMISSIONS.
-!
-!     HISTORY:
-!     --------
-!     * FEB 05/2015 - M.LAZARE/     NEW VERSION FOR GCM18:
-!     *               K.VONSALZEN.  - FLND PASSED IN INSTEAD OF {GC,MASK},
-!     *                               FOR FRACTIONAL LAND MASK SUPPORT.
-!     *                             - {ZSPD,USTARD} PASSED IN INSTEAD OF {SFCU,SFCV,GUST}
-!     *                               BECAUSE THIS SCREEN-LEVEL QUANTITY
-!     *                               ALREADY CALCULATED IN EARLIER ROUTINES.
-!     *                               THIS CHANGES AND SIMPLIFIES THE CALCULATION OF
-!     *                               USTAR.
-!     *                             - ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF
-!     *                               MIN. DUST TO ACCOUNT FOR LACK OF EMISSIONS FROM
-!     *                               NON-LAND FRACTION OF GRID CELL. EMISSIONS ARE
-!     *                               DONE ONLY OVER THE LAND FRACTION OF THE GRID SQUARE.
-!     * AUG 25/2009 - K.VONSALZEN   MODIFIED FOR AEROCOM SIZE PARAMETERS
-!                                   AND EMISSION FLUX FROM BULK SCHEME.
-!     * JUN 14/2007 - K.VONSALZEN   NEW
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE DUPARM1
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: PEDNDT,PEDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDNDT,PIDMDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIDFDT
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDUST*2) :: DIAGMAS,DIAGNUM
-      REAL, INTENT(OUT), DIMENSION(ILGA,ISDIAG) :: DESIZE,DEFLUX, &
-                                                   DEFNUM
-      REAL, INTENT(IN) :: DT,GRAV
-      REAL, INTENT(IN),  DIMENSION(ILGA) :: FLND,GT,SMFR,FN, &
-                                            ZSPD,USTARD,SUZ0,SLAI, &
-                                            SPOT,ST02,ST03,ST04,ST06, &
-                                            ST13,ST14,ST15,ST16,ST17
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA) :: DPA
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                 PEDPHI0,PEPHIS0
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                 PIDPHI0,PIPHIS0
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS
-      REAL, ALLOCATABLE, DIMENSION(:) :: FEDPHIS,FEPHISS,FEDDNS
-      REAL, ALLOCATABLE, DIMENSION(:) :: FIDPHIS,FIPHISS,FIDDNS
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AEPHI0,AEN0,AEPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: AIPHI0,AIN0,AIPSI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: CIMAST
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: FEPHI0,FEN0,FEPSI,FEDDN, &
-                                             FEDPHI0,FEPHIS0,FENUM, &
-                                             FEMAS,CENUM,CEMAS
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: FIPHI0,FIN0,FIPSI,FIDDN, &
-                                             FIDPHI0,FIPHIS0,FINUM, &
-                                             FIMAS,CINUM,CIMAS, &
-                                             CIMAF
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA) :: DEFA,DEFC, &
-                               FALL,FA10,FA2,FA1, &
-                               DUWD,DUST,DUTH,USMK
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATION OF WORK ARRAYS.
-!
-      IF ( ISEXTMD > 0 ) THEN
-        ALLOCATE (FEDPHIS(ISEXTMD))
-        ALLOCATE (FEPHISS(ISEXTMD))
-        ALLOCATE (FEDDNS (ISEXTMD))
-        ALLOCATE (AEPHI0 (ILGA,ISEXTMD))
-        ALLOCATE (AEN0   (ILGA,ISEXTMD))
-        ALLOCATE (AEPSI  (ILGA,ISEXTMD))
-        ALLOCATE (FEPHI0 (ILGA,1,ISEXTMD))
-        ALLOCATE (FEN0   (ILGA,1,ISEXTMD))
-        ALLOCATE (FEPSI  (ILGA,1,ISEXTMD))
-        ALLOCATE (FEDDN  (ILGA,1,ISEXTMD))
-        ALLOCATE (FEDPHI0(ILGA,1,ISEXTMD))
-        ALLOCATE (FEPHIS0(ILGA,1,ISEXTMD))
-        ALLOCATE (FENUM  (ILGA,1,ISEXTMD))
-        ALLOCATE (FEMAS  (ILGA,1,ISEXTMD))
-        ALLOCATE (CENUM  (ILGA,1,ISEXTMD))
-        ALLOCATE (CEMAS  (ILGA,1,ISEXTMD))
-      ENDIF
-      IF ( ISINTMD > 0 ) THEN
-        ALLOCATE (FIDPHIS(ISINTMD))
-        ALLOCATE (FIPHISS(ISINTMD))
-        ALLOCATE (FIDDNS (ISINTMD))
-        ALLOCATE (AIPHI0 (ILGA,ISINTMD))
-        ALLOCATE (AIN0   (ILGA,ISINTMD))
-        ALLOCATE (AIPSI  (ILGA,ISINTMD))
-        ALLOCATE (FIPHI0 (ILGA,1,ISINTMD))
-        ALLOCATE (FIN0   (ILGA,1,ISINTMD))
-        ALLOCATE (FIPSI  (ILGA,1,ISINTMD))
-        ALLOCATE (FIDDN  (ILGA,1,ISINTMD))
-        ALLOCATE (FIDPHI0(ILGA,1,ISINTMD))
-        ALLOCATE (FIPHIS0(ILGA,1,ISINTMD))
-        ALLOCATE (FINUM  (ILGA,1,ISINTMD))
-        ALLOCATE (FIMAS  (ILGA,1,ISINTMD))
-        ALLOCATE (CINUM  (ILGA,1,ISINTMD))
-        ALLOCATE (CIMAS  (ILGA,1,ISINTMD))
-        ALLOCATE (CIMAST (ILGA,ISINTMD))
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        ALLOCATE (CIMAF  (ILGA,ISAINT,KINT))
-      ENDIF
-!
-!     * PLA SECTION INFORMATION.
-!
-      IF ( KEXTMD > 0 ) THEN
-        DO IS=1,ISEXTMD
-          FEDPHI0(:,1,IS)=PEDPHI0(:,LEVA,IEXMD(IS))
-          FEPHIS0(:,1,IS)=PEPHIS0(:,LEVA,IEXMD(IS))
-          FEDPHIS(IS)=PEDPHIS(IEXMD(IS))
-          FEPHISS(IS)=PEPHISS(IEXMD(IS))
-          FEDDNS (IS)=AEXTF%TP(KEXTMD)%DENS
-        ENDDO
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        DO IS=1,ISINTMD
-          FIDPHI0(:,1,IS)=PIDPHI0(:,LEVA,IINMD(IS))
-          FIPHIS0(:,1,IS)=PIPHIS0(:,LEVA,IINMD(IS))
-          FIDPHIS(IS)=PIDPHIS(IINMD(IS))
-          FIPHISS(IS)=PIPHISS(IINMD(IS))
-          FIDDNS (IS)=AINTF%TP(KINTMD)%DENS
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * MINERAL DUST FLUX IN TERMS OF PLA PARAMETERS.
-!
-      IF ( KEXTMD > 0 ) THEN
-       CALL DUSTP(AEN0,AEPHI0,AEPSI,ILGA,ISEXTMD, &
-                  FLND,GT,SMFR,FN,ZSPD,USTARD, &
-                  SUZ0,SLAI,SPOT,ST02,ST03,ST04,ST06, &
-                  ST13,ST14,ST15,ST16,ST17, &
-                  ISVDUST,DEFA,DEFC, &
-                  FALL,FA10,FA2,FA1, &
-                  DUWD,DUST,DUTH,USMK, &
-                  DIAGMAS,DIAGNUM,ISDUST)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     mineral dust emissions.
+  !
+  !     history:
+  !     --------
+  !     * feb 05/2015 - m.lazare/     new version for gcm18:
+  !     *               k.vonsalzen.  - flnd passed in instead of {gc,mask},
+  !     *                               for fractional land mask support.
+  !     *                             - {zspd,ustard} passed in instead of {sfcu,sfcv,gust}
+  !     *                               because this screen-level quantity
+  !     *                               already calculated in earlier routines.
+  !     *                               this changes and simplifies the calculation of
+  !     *                               ustar.
+  !     *                             - adjust total concentrations after emission of
+  !     *                               min. dust to account for lack of emissions from
+  !     *                               non-land fraction of grid cell. emissions are
+  !     *                               done only over the land fraction of the grid square.
+  !     * aug 25/2009 - k.vonsalzen   modified for aerocom size parameters
+  !                                   and emission flux from bulk scheme.
+  !     * jun 14/2007 - k.vonsalzen   new
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use duparm1
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(ilga,leva,isaext) :: pedndt
+  real, intent(out), dimension(ilga,leva,isaext) :: pedmdt
+  real, intent(out), dimension(ilga,leva,isaint) :: pidndt
+  real, intent(out), dimension(ilga,leva,isaint) :: pidmdt
+  real, intent(out), dimension(ilga,leva,isaint,kint) :: pidfdt
+  real, intent(out), dimension(ilga,isdust * 2) :: diagmas
+  real, intent(out), dimension(ilga,isdust * 2) :: diagnum
+  real, intent(out), dimension(ilga,isdiag) :: desize
+  real, intent(out), dimension(ilga,isdiag) :: deflux
+  real, intent(out), dimension(ilga,isdiag) :: defnum
+  real, intent(in) :: dt
+  real, intent(in) :: grav
+  real, intent(in),  dimension(ilga) :: flnd
+  real, intent(in),  dimension(ilga) :: gt
+  real, intent(in),  dimension(ilga) :: smfr
+  real, intent(in),  dimension(ilga) :: fn
+  real, intent(in),  dimension(ilga) :: zspd
+  real, intent(in),  dimension(ilga) :: ustard
+  real, intent(in),  dimension(ilga) :: suz0
+  real, intent(in),  dimension(ilga) :: slai
+  real, intent(in),  dimension(ilga) :: spot
+  real, intent(in),  dimension(ilga) :: st02
+  real, intent(in),  dimension(ilga) :: st03
+  real, intent(in),  dimension(ilga) :: st04
+  real, intent(in),  dimension(ilga) :: st06
+  real, intent(in),  dimension(ilga) :: st13
+  real, intent(in),  dimension(ilga) :: st14
+  real, intent(in),  dimension(ilga) :: st15
+  real, intent(in),  dimension(ilga) :: st16
+  real, intent(in),  dimension(ilga) :: st17
+  real, intent(in),  dimension(ilga,leva) :: dpa
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in),  dimension(ilga,leva,isaint) :: pidphi0
+  real, intent(in),  dimension(ilga,leva,isaint) :: piphis0
+  real, intent(in),  dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(in),  dimension(ilga,leva,isaint) :: pimas
+  real, allocatable, dimension(:) :: fedphis,fephiss,feddns
+  real, allocatable, dimension(:) :: fidphis,fiphiss,fiddns
+  real, allocatable, dimension(:,:) :: aephi0,aen0,aepsi
+  real, allocatable, dimension(:,:) :: aiphi0,ain0,aipsi
+  real, allocatable, dimension(:,:) :: cimast
+  real, allocatable, dimension(:,:,:) :: fephi0,fen0,fepsi,feddn, &
+                                             fedphi0,fephis0,fenum, &
+                                             femas,cenum,cemas
+  real, allocatable, dimension(:,:,:) :: fiphi0,fin0,fipsi,fiddn, &
+                                             fidphi0,fiphis0,finum, &
+                                             fimas,cinum,cimas, &
+                                             cimaf
+  !
+  real, intent(out), dimension(ilga) :: defa
+  real, intent(out), dimension(ilga) :: defc
+  real, intent(out), dimension(ilga) :: fall
+  real, intent(out), dimension(ilga) :: fa10
+  real, intent(out), dimension(ilga) :: fa2
+  real, intent(out), dimension(ilga) :: fa1
+  real, intent(out), dimension(ilga) :: duwd
+  real, intent(out), dimension(ilga) :: dust
+  real, intent(out), dimension(ilga) :: duth
+  real, intent(out), dimension(ilga) :: usmk
+  !
+  !-----------------------------------------------------------------------
+  !     * allocation of work arrays.
+  !
+  if (isextmd > 0) then
+    allocate (fedphis(isextmd))
+    allocate (fephiss(isextmd))
+    allocate (feddns (isextmd))
+    allocate (aephi0 (ilga,isextmd))
+    allocate (aen0   (ilga,isextmd))
+    allocate (aepsi  (ilga,isextmd))
+    allocate (fephi0 (ilga,1,isextmd))
+    allocate (fen0   (ilga,1,isextmd))
+    allocate (fepsi  (ilga,1,isextmd))
+    allocate (feddn  (ilga,1,isextmd))
+    allocate (fedphi0(ilga,1,isextmd))
+    allocate (fephis0(ilga,1,isextmd))
+    allocate (fenum  (ilga,1,isextmd))
+    allocate (femas  (ilga,1,isextmd))
+    allocate (cenum  (ilga,1,isextmd))
+    allocate (cemas  (ilga,1,isextmd))
+  end if
+  if (isintmd > 0) then
+    allocate (fidphis(isintmd))
+    allocate (fiphiss(isintmd))
+    allocate (fiddns (isintmd))
+    allocate (aiphi0 (ilga,isintmd))
+    allocate (ain0   (ilga,isintmd))
+    allocate (aipsi  (ilga,isintmd))
+    allocate (fiphi0 (ilga,1,isintmd))
+    allocate (fin0   (ilga,1,isintmd))
+    allocate (fipsi  (ilga,1,isintmd))
+    allocate (fiddn  (ilga,1,isintmd))
+    allocate (fidphi0(ilga,1,isintmd))
+    allocate (fiphis0(ilga,1,isintmd))
+    allocate (finum  (ilga,1,isintmd))
+    allocate (fimas  (ilga,1,isintmd))
+    allocate (cinum  (ilga,1,isintmd))
+    allocate (cimas  (ilga,1,isintmd))
+    allocate (cimast (ilga,isintmd))
+  end if
+  if (isaint > 0) then
+    allocate (cimaf  (ilga,isaint,kint))
+  end if
+  !
+  !     * pla section information.
+  !
+  if (kextmd > 0) then
+    do is = 1,isextmd
+      fedphi0(:,1,is) = pedphi0(:,leva,iexmd(is))
+      fephis0(:,1,is) = pephis0(:,leva,iexmd(is))
+      fedphis(is) = pedphis(iexmd(is))
+      fephiss(is) = pephiss(iexmd(is))
+      feddns (is) = aextf%tp(kextmd)%dens
+    end do
+  end if
+  if (kintmd > 0) then
+    do is = 1,isintmd
+      fidphi0(:,1,is) = pidphi0(:,leva,iinmd(is))
+      fiphis0(:,1,is) = piphis0(:,leva,iinmd(is))
+      fidphis(is) = pidphis(iinmd(is))
+      fiphiss(is) = piphiss(iinmd(is))
+      fiddns (is) = aintf%tp(kintmd)%dens
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * mineral dust flux in terms of pla parameters.
+  !
+  if (kextmd > 0) then
+    call dustp(aen0,aephi0,aepsi,ilga,isextmd, &
+               flnd,gt,smfr,fn,zspd,ustard, &
+               suz0,slai,spot,st02,st03,st04,st06, &
+               st13,st14,st15,st16,st17, &
+               isvdust,defa,defc, &
+               fall,fa10,fa2,fa1, &
+               duwd,dust,duth,usmk, &
+               diagmas,diagnum,isdust)
 
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-       CALL DUSTP(AIN0,AIPHI0,AIPSI,ILGA,ISINTMD, &
-                  FLND,GT,SMFR,FN,ZSPD,USTARD, &
-                  SUZ0,SLAI,SPOT,ST02,ST03,ST04,ST06, &
-                  ST13,ST14,ST15,ST16,ST17, &
-                  ISVDUST,DEFA,DEFC, &
-                  FALL,FA10,FA2,FA1, &
-                  DUWD,DUST,DUTH,USMK, &
-                  DIAGMAS,DIAGNUM,ISDUST)
-      ENDIF
-!
-!     * SCALE DIAGNOSTIC OUTPUT ARRAYS BY FRACTION OF LAND.
-!
-      DO IL=1,ILGA
-        DIAGMAS(IL,:)=FLND(IL)*DIAGMAS(IL,:)
-        DIAGNUM(IL,:)=FLND(IL)*DIAGNUM(IL,:)
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * CONVERT RESULTS IN PREPARATION OF CONVERSION FROM
-!     * PLA PARAMETERS TO AEROSOL NUMBER AND MASS CONCENTRATIONS.
-!
-      IF ( KEXTMD > 0 ) THEN
-        FEN0   (:,1,:)=AEN0 (:,:)
-        FEPHI0 (:,1,:)=AEPHI0(:,:)
-        FEPSI  (:,1,:)=AEPSI (:,:)
-        DO IS=1,ISEXTMD
-          FEDDN(:,1,IS)=AEXTF%TP(KEXTMD)%DENS
-        ENDDO
-!
-        IF (ISVDUST.GT.0) THEN
-         CALL DPLAOUT(FEN0,FEPHI0,FEPSI,FEDDN, &
-                      ISDIAG,ILGA,DESIZE,DEFLUX,DEFNUM)
-        ENDIF
-!
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        FIN0   (:,1,:)=AIN0 (:,:)
-        FIPHI0 (:,1,:)=AIPHI0(:,:)
-        FIPSI  (:,1,:)=AIPSI (:,:)
-        DO IS=1,ISINTMD
-          FIDDN(:,1,IS)=AINTF%TP(KINTMD)%DENS
-        ENDDO
-      ENDIF
-!
-!     * MASS AND NUMBER FLUXES (KG/M2/SEC, RESP. 1/M2/SEC).
-!
-      IF ( KEXTMD > 0 ) THEN
-        CALL PLA2NM(FENUM,FEMAS,FEN0,FEPHI0,FEPSI,FEPHIS0,FEDPHI0, &
-                    FEDDN,ILGA,1,ISEXTMD)
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        CALL PLA2NM(FINUM,FIMAS,FIN0,FIPHI0,FIPSI,FIPHIS0,FIDPHI0, &
-                    FIDDN,ILGA,1,ISINTMD)
-      ENDIF
-!
-!     * CONVERT FLUXES TO CHANGE IN CONCENTRATIONS IN FIRST MODEL
-!     * LAYER.
-!
-      IF ( KEXTMD > 0 ) THEN
-        DO IS=1,ISEXTMD
-          WHERE (      ABS(FENUM(:,1,IS)-YNA) > YTINY &
-                 .AND. ABS(FEMAS(:,1,IS)-YNA) > YTINY )
-            CENUM(:,1,IS)=FENUM(:,1,IS)*GRAV*DT/DPA(:,LEVA)
-            CEMAS(:,1,IS)=FEMAS(:,1,IS)*GRAV*DT/DPA(:,LEVA)
-          ELSEWHERE
-            CENUM(:,1,IS)=0.
-            CEMAS(:,1,IS)=0.
-          ENDWHERE
-        ENDDO
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        DO IS=1,ISINTMD
-          WHERE (      ABS(FINUM(:,1,IS)-YNA) > YTINY &
-                 .AND. ABS(FIMAS(:,1,IS)-YNA) > YTINY )
-            CINUM(:,1,IS)=FINUM(:,1,IS)*GRAV*DT/DPA(:,LEVA)
-            CIMAS(:,1,IS)=FIMAS(:,1,IS)*GRAV*DT/DPA(:,LEVA)
-          ELSEWHERE
-            CINUM(:,1,IS)=0.
-            CIMAS(:,1,IS)=0.
-          ENDWHERE
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * MASS AND NUMBER TENDENCIES FOR EXTERNALLY MIXED AEROSOL.
-!
-      IF ( ISAEXT > 0 ) THEN
-        PEDNDT=0.
-        PEDMDT=0.
-      ENDIF
-      DO IS=1,ISEXTMD
-        PEDNDT(:,LEVA,IEXMD(IS))=CENUM(:,1,IS)/DT
-        PEDMDT(:,LEVA,IEXMD(IS))=CEMAS(:,1,IS)/DT
-      ENDDO
-!
-!     * SCALE OUTPUT ARRAYS FOR EXTERNALLY MIXED AEROSOLS
-!     * BY FRACTION OF LAND.
-!
-      DO IL=1,ILGA
-        PEDNDT(IL,:,:)=FLND(IL)*PEDNDT(IL,:,:)
-        PEDMDT(IL,:,:)=FLND(IL)*PEDMDT(IL,:,:)
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!
-!     * ADJUST TOTAL CONCENTRATIONS AFTER EMISSION OF MIN. DUST TO
-!     * ACCOUNT FOR LACK OF EMISSIONS FROM NON-LAND FRACTION OF GRID CELL.
-!
-      IF ( KINTMD > 0 ) THEN
-        DO IS=1,ISINTMD
-          CIMAST(:,IS)=PIMAS(:,LEVA,IINMD(IS))+FLND(:)*CIMAS(:,1,IS)
-        ENDDO
-      ENDIF
-!
-!     * NEW MINERAL DUST FRACTION FOR INTERNALLY MIXED TYPES OF
-!     * AEROSOL.
-!
-      IF ( KINT > 0 ) THEN
-        CIMAF=PIFRC(:,LEVA,:,:)
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        DO IS=1,ISINTMD
-        DO IL=1,ILGA
-          IF ( CIMAST(IL,IS) > YTINY ) THEN
-            CIMAF(IL,IINMD(IS),:)=CIMAF(IL,IINMD(IS),:) &
-                                *PIMAS(IL,LEVA,IINMD(IS))/CIMAST(IL,IS)
-            CIMAF(IL,IINMD(IS),KINTMD)=CIMAF(IL,IINMD(IS),KINTMD) &
-                                 +FLND(IL)*CIMAS(IL,1,IS)/CIMAST(IL,IS)
-          ELSE
-            CIMAF(IL,IINMD(IS),:)=PIFRC(IL,LEVA,IINMD(IS),:)
-          ENDIF
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!     * MASS, NUMBER, AND MASS FRACTION TENDENCIES FOR INTERNALLY
-!     * MIXED TYPES OF AEROSOL.
-!
-      IF ( ISAINT > 0 ) THEN
-        PIDNDT=0.
-        PIDMDT=0.
-        PIDFDT=0.
-      ENDIF
-      IF ( KINT > 0 ) THEN
-        PIDFDT(:,LEVA,:,:)=(CIMAF-PIFRC(:,LEVA,:,:))/DT
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        DO IS=1,ISINTMD
-          PIDNDT(:,LEVA,IINMD(IS))=CINUM(:,1,IS)/DT
-          PIDMDT(:,LEVA,IINMD(IS))=CIMAS(:,1,IS)/DT
-        ENDDO
-      ENDIF
-!
-!     * SCALE OUTPUT ARRAYS FOR INERNALLY MIXED AEROSOLS
-!     * BY FRACTION OF LAND.
-!
-      DO IL=1,ILGA
-        PIDNDT(IL,:,:)=FLND(IL)*PIDNDT(IL,:,:)
-        PIDMDT(IL,:,:)=FLND(IL)*PIDMDT(IL,:,:)
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATION.
-!
-      IF ( ISEXTMD > 0 ) THEN
-        DEALLOCATE (FEDPHIS)
-        DEALLOCATE (FEPHISS)
-        DEALLOCATE (FEDDNS )
-        DEALLOCATE (AEPHI0 )
-        DEALLOCATE (AEN0   )
-        DEALLOCATE (AEPSI  )
-        DEALLOCATE (FEPHI0 )
-        DEALLOCATE (FEN0   )
-        DEALLOCATE (FEPSI  )
-        DEALLOCATE (FEDDN  )
-        DEALLOCATE (FEDPHI0)
-        DEALLOCATE (FEPHIS0)
-        DEALLOCATE (FENUM  )
-        DEALLOCATE (FEMAS  )
-        DEALLOCATE (CENUM  )
-        DEALLOCATE (CEMAS  )
-      ENDIF
-      IF ( ISINTMD > 0 ) THEN
-        DEALLOCATE (FIDPHIS)
-        DEALLOCATE (FIPHISS)
-        DEALLOCATE (FIDDNS )
-        DEALLOCATE (AIPHI0 )
-        DEALLOCATE (AIN0   )
-        DEALLOCATE (AIPSI  )
-        DEALLOCATE (FIPHI0 )
-        DEALLOCATE (FIN0   )
-        DEALLOCATE (FIPSI  )
-        DEALLOCATE (FIDDN  )
-        DEALLOCATE (FIDPHI0)
-        DEALLOCATE (FIPHIS0)
-        DEALLOCATE (FINUM  )
-        DEALLOCATE (FIMAS  )
-        DEALLOCATE (CINUM  )
-        DEALLOCATE (CIMAS  )
-        DEALLOCATE (CIMAST )
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        DEALLOCATE (CIMAF  )
-      ENDIF
-!
-      END SUBROUTINE DUSTEM
+  end if
+  if (kintmd > 0) then
+    call dustp(ain0,aiphi0,aipsi,ilga,isintmd, &
+               flnd,gt,smfr,fn,zspd,ustard, &
+               suz0,slai,spot,st02,st03,st04,st06, &
+               st13,st14,st15,st16,st17, &
+               isvdust,defa,defc, &
+               fall,fa10,fa2,fa1, &
+               duwd,dust,duth,usmk, &
+               diagmas,diagnum,isdust)
+  end if
+  !
+  !     * scale diagnostic output arrays by fraction of land.
+  !
+  do il = 1,ilga
+    diagmas(il,:) = flnd(il) * diagmas(il,:)
+    diagnum(il,:) = flnd(il) * diagnum(il,:)
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * convert results in preparation of conversion from
+  !     * pla parameters to aerosol number and mass concentrations.
+  !
+  if (kextmd > 0) then
+    fen0   (:,1,:) = aen0 (:,:)
+    fephi0 (:,1,:) = aephi0(:,:)
+    fepsi  (:,1,:) = aepsi (:,:)
+    do is = 1,isextmd
+      feddn(:,1,is) = aextf%tp(kextmd)%dens
+    end do
+    !
+    if (isvdust > 0) then
+      call dplaout(fen0,fephi0,fepsi,feddn, &
+                   isdiag,ilga,desize,deflux,defnum)
+    end if
+    !
+  end if
+  if (kintmd > 0) then
+    fin0   (:,1,:) = ain0 (:,:)
+    fiphi0 (:,1,:) = aiphi0(:,:)
+    fipsi  (:,1,:) = aipsi (:,:)
+    do is = 1,isintmd
+      fiddn(:,1,is) = aintf%tp(kintmd)%dens
+    end do
+  end if
+  !
+  !     * mass and number fluxes (kg/m2/sec, resp. 1/m2/sec).
+  !
+  if (kextmd > 0) then
+    call pla2nm(fenum,femas,fen0,fephi0,fepsi,fephis0,fedphi0, &
+                feddn,ilga,1,isextmd)
+  end if
+  if (kintmd > 0) then
+    call pla2nm(finum,fimas,fin0,fiphi0,fipsi,fiphis0,fidphi0, &
+                fiddn,ilga,1,isintmd)
+  end if
+  !
+  !     * convert fluxes to change in concentrations in first model
+  !     * layer.
+  !
+  if (kextmd > 0) then
+    do is = 1,isextmd
+      where (abs(fenum(:,1,is) - yna) > ytiny &
+          .and. abs(femas(:,1,is) - yna) > ytiny)
+        cenum(:,1,is) = fenum(:,1,is) * grav * dt/dpa(:,leva)
+        cemas(:,1,is) = femas(:,1,is) * grav * dt/dpa(:,leva)
+      else where
+        cenum(:,1,is) = 0.
+        cemas(:,1,is) = 0.
+      end where
+    end do
+  end if
+  if (kintmd > 0) then
+    do is = 1,isintmd
+      where (abs(finum(:,1,is) - yna) > ytiny &
+          .and. abs(fimas(:,1,is) - yna) > ytiny)
+        cinum(:,1,is) = finum(:,1,is) * grav * dt/dpa(:,leva)
+        cimas(:,1,is) = fimas(:,1,is) * grav * dt/dpa(:,leva)
+      else where
+        cinum(:,1,is) = 0.
+        cimas(:,1,is) = 0.
+      end where
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * mass and number tendencies for externally mixed aerosol.
+  !
+  if (isaext > 0) then
+    pedndt = 0.
+    pedmdt = 0.
+  end if
+  do is = 1,isextmd
+    pedndt(:,leva,iexmd(is)) = cenum(:,1,is)/dt
+    pedmdt(:,leva,iexmd(is)) = cemas(:,1,is)/dt
+  end do
+  !
+  !     * scale output arrays for externally mixed aerosols
+  !     * by fraction of land.
+  !
+  do il = 1,ilga
+    pedndt(il,:,:) = flnd(il) * pedndt(il,:,:)
+    pedmdt(il,:,:) = flnd(il) * pedmdt(il,:,:)
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * adjust total concentrations after emission of min. dust to
+  !     * account for lack of emissions from non-land fraction of grid cell.
+  !
+  if (kintmd > 0) then
+    do is = 1,isintmd
+      cimast(:,is) = pimas(:,leva,iinmd(is)) + flnd(:) * cimas(:,1,is)
+    end do
+  end if
+  !
+  !     * new mineral dust fraction for internally mixed types of
+  !     * aerosol.
+  !
+  if (kint > 0) then
+    cimaf = pifrc(:,leva,:,:)
+  end if
+  if (kintmd > 0) then
+    do is = 1,isintmd
+      do il = 1,ilga
+        if (cimast(il,is) > ytiny) then
+          cimaf(il,iinmd(is),:) = cimaf(il,iinmd(is),:) &
+                                  * pimas(il,leva,iinmd(is))/cimast(il,is)
+          cimaf(il,iinmd(is),kintmd) = cimaf(il,iinmd(is),kintmd) &
+                                       + flnd(il) * cimas(il,1,is)/cimast(il,is)
+        else
+          cimaf(il,iinmd(is),:) = pifrc(il,leva,iinmd(is),:)
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * mass, number, and mass fraction tendencies for internally
+  !     * mixed types of aerosol.
+  !
+  if (isaint > 0) then
+    pidndt = 0.
+    pidmdt = 0.
+    pidfdt = 0.
+  end if
+  if (kint > 0) then
+    pidfdt(:,leva,:,:) = (cimaf - pifrc(:,leva,:,:))/dt
+  end if
+  if (kintmd > 0) then
+    do is = 1,isintmd
+      pidndt(:,leva,iinmd(is)) = cinum(:,1,is)/dt
+      pidmdt(:,leva,iinmd(is)) = cimas(:,1,is)/dt
+    end do
+  end if
+  !
+  !     * scale output arrays for inernally mixed aerosols
+  !     * by fraction of land.
+  !
+  do il = 1,ilga
+    pidndt(il,:,:) = flnd(il) * pidndt(il,:,:)
+    pidmdt(il,:,:) = flnd(il) * pidmdt(il,:,:)
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocation.
+  !
+  if (isextmd > 0) then
+    deallocate (fedphis)
+    deallocate (fephiss)
+    deallocate (feddns)
+    deallocate (aephi0)
+    deallocate (aen0)
+    deallocate (aepsi)
+    deallocate (fephi0)
+    deallocate (fen0)
+    deallocate (fepsi)
+    deallocate (feddn)
+    deallocate (fedphi0)
+    deallocate (fephis0)
+    deallocate (fenum)
+    deallocate (femas)
+    deallocate (cenum)
+    deallocate (cemas)
+  end if
+  if (isintmd > 0) then
+    deallocate (fidphis)
+    deallocate (fiphiss)
+    deallocate (fiddns)
+    deallocate (aiphi0)
+    deallocate (ain0)
+    deallocate (aipsi)
+    deallocate (fiphi0)
+    deallocate (fin0)
+    deallocate (fipsi)
+    deallocate (fiddn)
+    deallocate (fidphi0)
+    deallocate (fiphis0)
+    deallocate (finum)
+    deallocate (fimas)
+    deallocate (cinum)
+    deallocate (cimas)
+    deallocate (cimast)
+  end if
+  if (isaint > 0) then
+    deallocate (cimaf)
+  end if
+  !
+end subroutine dustem

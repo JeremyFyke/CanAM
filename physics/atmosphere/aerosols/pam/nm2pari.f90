@@ -1,64 +1,71 @@
-      SUBROUTINE NM2PARI(PIN0,PIPHI0,PIPSI,PIPHIS0,PIDPHI0,PIDDN, &
-                         PINUM,PIMAS,PIFRC,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TRANSFORMATION OF NUMBER AND MASS TO PLA PARAMETERS FOR INTERNALLY
-!     MIXED TYPES OF AEROSOL, INCLUDING CALCULATION OF AEROSOL DENSITY AND
-!     MASS AND NUMBER CORRECTIONS, IF NECESSARY.
-!
-!     HISTORY:
-!     --------
-!     * JUL 25/2015 - K.VONSALZEN   NEW, BASED ON NM2PAR.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PINUM,PIMAS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIPHIS0,PIDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, DIMENSION(ILGA,LEVA) :: CORN,CORM,RESN,RESM,CORNT,CORMT, &
-                                    RESNT,RESMT
-!
-!-----------------------------------------------------------------------
-!     * UPDATE DRY PARTICLE DENSITY (INTERNALLY MIXED AEROSOL).
-!
-      IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      CORN=0.
-      CORM=0.
-      RESN=0.
-      RESM=0.
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL NUMBER AND MASS ADJUSTMENTS.
-!
-      IF ( ISAINT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PINUM,PIMAS,PIDDN, &
-                    PIISMIN,PIISMAX,PIPHISS,PIDPHIS,ILGA,LEVA,ISAINT)
-        CORN=CORN+CORNT
-        CORM=CORM+CORMT
-        RESN=RESN+RESNT
-        RESM=RESM+RESMT
-      ENDIF
-!
-!     * UPDATE BASIC PLA PARAMETERS.
-!
-      IF ( ISAINT > 0 ) THEN
-        CALL NM2PLA(PIN0,PIPHI0,PIPSI,RESN,RESM,PINUM,PIMAS, &
-                    PIDDN,PIPHISS,PIDPHIS,PIPHIS0,PIDPHI0, &
-                    ILGA,LEVA,ISAINT,KPINT)
-      ENDIF
-!
-      END SUBROUTINE NM2PARI
+subroutine nm2pari(pin0,piphi0,pipsi,piphis0,pidphi0,piddn, &
+                   pinum,pimas,pifrc,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     transformation of number and mass to pla parameters for internally
+  !     mixed types of aerosol, including calculation of aerosol density and
+  !     mass and number corrections, if necessary.
+  !
+  !     history:
+  !     --------
+  !     * jul 25/2015 - k.vonsalzen   new, based on nm2par.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinum
+  real, intent(inout), dimension(ilga,leva,isaint) :: pimas
+  real, intent(out), dimension(ilga,leva,isaint) :: pin0
+  real, intent(out), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(out), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(out), dimension(ilga,leva,isaint) :: piddn
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, dimension(ilga,leva) :: corn
+  real, dimension(ilga,leva) :: corm
+  real, dimension(ilga,leva) :: resn
+  real, dimension(ilga,leva) :: resm
+  real, dimension(ilga,leva) :: cornt
+  real, dimension(ilga,leva) :: cormt
+  real, dimension(ilga,leva) :: resnt
+  real, dimension(ilga,leva) :: resmt
+  !
+  !-----------------------------------------------------------------------
+  !     * update dry particle density (internally mixed aerosol).
+  !
+  if (isaint > 0) call sddens(piddn,pifrc,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  corn = 0.
+  corm = 0.
+  resn = 0.
+  resm = 0.
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol number and mass adjustments.
+  !
+  if (isaint > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,pinum,pimas,piddn, &
+                piismin,piismax,piphiss,pidphis,ilga,leva,isaint)
+    corn = corn + cornt
+    corm = corm + cormt
+    resn = resn + resnt
+    resm = resm + resmt
+  end if
+  !
+  !     * update basic pla parameters.
+  !
+  if (isaint > 0) then
+    call nm2pla(pin0,piphi0,pipsi,resn,resm,pinum,pimas, &
+                piddn,piphiss,pidphis,piphis0,pidphi0, &
+                ilga,leva,isaint,kpint)
+  end if
+  !
+end subroutine nm2pari

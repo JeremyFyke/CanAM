@@ -1,185 +1,231 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SPWCON11 (FVORT,PII) 
-C
-C     * JUN 05/2013 - J.LI/     NEW VERSION FOR GCM17+:
-C     *               M.LAZARE. - "ACTFRC" VARIABLE ADDED FOR SEMI-
-C     *                           DIRECT EFFECT.
-C     *                         - "HS" CHANGED TO BE CONSISTENT WITH
-C     *                           WHAT IS USED ELSEWHERE IN CODE.
-C     * NOV 14/2006 - M.LAZARE. PREVIOUS VERSION SPWCON10 FOR GCM15F+:
-C     *                         - SCOPE VARIABLES USING
-C     *                           IMPLICIT NONE.
-C     *                         - EPSICE REMOVED (ONLY
-C     *                           ONE ACTIVE WAS QMIN AND
-C     *                           IS NOW DEFINED IN TRINFO4). 
-C     * DEC 20/2002 - M.LAZARE. PREVIOUS VERSION SPWCON9.
-C     * MAY 17/2000 - M.LAZARE. PREVIOUS VERSION SPWCON8.
-  
-C     * SETS CONSTANTS FOR GCM17.
-C
-C     * ILEVM = JUST ILEV-1.
-C     *  LEVS = THE NUMBER OF PROGNOSTIC MOISTURE LEVELS. 
-C     *    SH = SIGMA VALUE AT MID POINT OF THERMO. LAYERS. 
-C     *   SHB = SIGMA VALUE AT BASE OF THERMO. LAYERS.
-C     *    WW = EARTH ROTATION RATE (1/SEC).
-C     *     A = EARTH RADIUS (M). 
-C     *  GRAV = GRAVITY ACCELERATION (M/SEC**2).
-C     *  RGAS = DRY AIR GAS CONSTANT (JOULE/(KG*DEG)).
-C     * RGOCP = RGAS/(DRY AIR SPECIFIC HEAT)
-C     * FVORT = VORTICITY OF EARTH ROTATION.
-C 
-      IMPLICIT NONE
-C     
-C     * OUTPUT PARAMETERS FOR TRANSFORMS.
-C
-      REAL FVORT!<Variable description\f$[units]\f$	
-      REAL PII  !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * PARAMETERS USED IN PHYSICS (NOTE THAT PARAMS ALSO USED IN
-C     * DYNAMICS!).
-C
-      REAL            WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,
-     1                RGASV,CPRESV
-      REAL            PI,RVORD,TFREZ,HS,HV,DAYLNT
-      REAL            CSNO,CPACK,GTFSW,RKHI,SBC,SNOMAX
-      REAL            CONI,DENI,SICMIN,DFSIC,CONF,ACTFRC
-      COMMON /PARAMS/ WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,
-     1                RGASV,CPRESV
-      COMMON /PARAM1/ PI,     RVORD, TFREZ, HS,   HV,   DAYLNT
-      COMMON /PARAM3/ CSNO,   CPACK, GTFSW, RKHI, SBC,  SNOMAX
-      COMMON /PARAM4/ ACTFRC
-      COMMON /PARAM5/ CONI,   DENI,  SICMIN,DFSIC,CONF
-C 
-C     * PARAMETERS USED BY  FUNCTION  HTVOCP. 
-C 
-      REAL          T1S,T2S,AI,BI,AW,BW,SLP 
-      COMMON /HTCP/ T1S,T2S,AI,BI,AW,BW,SLP 
-C 
-C     * PARAMETERS USED BY  FUNCTIONS  DEWPNT,  SPCHUM,  DELTAQ.
-C 
-      REAL         A,B,EPS1,EPS2
-      COMMON /EPS/ A,B,EPS1,EPS2 
-C 
-C     * PARAMETERS USED BY  FUNCTION  GAMSAT. 
-C 
-      REAL          EPSS,CAPA
-      COMMON /GAMS/ EPSS,CAPA 
-C 
-C     * PARAMETERS USED IN MOIST CONVECTIVE ADJUSTMENT. 
-C
-      REAL            HC,HF,HM,AA,DEPTH
-      INTEGER         LHEAT,MOIADJ,MOIFLX  
-      COMMON /ADJPCP/ HC,HF,HM,AA,DEPTH,LHEAT,MOIADJ,MOIFLX 
-C
-C     * PARAMETERS USED IN NEW SATURATION VAPOUR PRESSURE FORMULATION.
-C
-      REAL           RW1,RW2,RW3,RI1,RI2,RI3
-      COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
-C
-C     * INTERNAL PARAMETERS.
-C
-      REAL RAUW,CP
-C
-C     * DATA STATEMENTS FOR PARAM1,PARAM3,PARAM5 ORIGINALLY IN THE
-C     * PHYSICS.
-C
-      DATA PI / 3.1415926535898 /
+subroutine spwcon11 (fvort,pii)
+  !
+  !     * jun 05/2013 - j.li/     new version for gcm17+:
+  !     *               m.lazare. - "ACTFRC" variable added for semi-
+  !     *                           direct effect.
+  !     *                         - "HS" changed to be consistent with
+  !     *                           what is used else where in code.
+  !     * nov 14/2006 - m.lazare. previous version spwcon10 for gcm15f+:
+  !     *                         - scope variables using
+  !     *                           implicit none.
+  !     *                         - epsice removed (only
+  !     *                           one active was qmin and
+  !     *                           is now defined in trinfo4).
+  !     * dec 20/2002 - m.lazare. previous version spwcon9.
+  !     * may 17/2000 - m.lazare. previous version spwcon8.
 
-      DATA    RVORD      ,TFREZ    ,HS       ,HV       ,DAYLNT
-     1/       0.622      ,273.16   ,2.835E6  ,2.501E6  ,86400.   /
+  !     * sets constants for gcm17.
+  !
+  !     * ilevm = just ilev-1.
+  !     *  levs = the number of prognostic moisture levels.
+  !     *    sh = sigma value at mid point of thermo. layers.
+  !     *   shb = sigma value at base of thermo. layers.
+  !     *    ww = earth rotation rate (1/sec).
+  !     *     a = earth radius (m).
+  !     *  grav = gravity acceleration (m/sec**2).
+  !     *  rgas = dry air gas constant (joule/(kg*deg)).
+  !     * rgocp = rgas/(dry air specific heat)
+  !     * fvort = vorticity of earth rotation.
+  !
+  implicit none
+  !
+  !     * output parameters for transforms.
+  !
+  real :: fvort !< Variable description\f$[units]\f$
+  real :: pii !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * parameters used in physics (note that params also used in
+  !     * dynamics !).
+  !
+  real            :: ww
+  real            :: tw
+  real            :: rayon
+  real            :: asq
+  real            :: grav
+  real            :: rgas
+  real            :: rgocp
+  real            :: rgoasq
+  real            :: cpres
+  real            :: rgasv
+  real            :: cpresv
+  real            :: pi
+  real            :: rvord
+  real            :: tfrez
+  real            :: hs
+  real            :: hv
+  real            :: daylnt
+  real            :: csno
+  real            :: cpack
+  real            :: gtfsw
+  real            :: rkhi
+  real            :: sbc
+  real            :: snomax
+  real            :: coni
+  real            :: deni
+  real            :: sicmin
+  real            :: dfsic
+  real            :: conf
+  real            :: actfrc
+  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres, &
+                 rgasv,cpresv
+  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
+  common /param3/ csno,   cpack, gtfsw, rkhi, sbc,  snomax
+  common /param4/ actfrc
+  common /param5/ coni,   deni,  sicmin,dfsic,conf
+  !
+  !     * parameters used by  function  htvocp.
+  !
+  real          :: t1s
+  real          :: t2s
+  real          :: ai
+  real          :: bi
+  real          :: aw
+  real          :: bw
+  real          :: slp
+  common /htcp/ t1s,t2s,ai,bi,aw,bw,slp
+  !
+  !     * parameters used by  functions  dewpnt,  spchum,  deltaq.
+  !
+  real         :: a
+  real         :: b
+  real         :: eps1
+  real         :: eps2
+  common /eps/ a,b,eps1,eps2
+  !
+  !     * parameters used by  function  gamsat.
+  !
+  real          :: epss
+  real          :: capa
+  common /gams/ epss,capa
+  !
+  !     * parameters used in moist convective adjustment.
+  !
+  real            :: hc
+  real            :: hf
+  real            :: hm
+  real            :: aa
+  real            :: depth
+  integer         :: lheat
+  integer         :: moiadj
+  integer         :: moiflx
+  common /adjpcp/ hc,hf,hm,aa,depth,lheat,moiadj,moiflx
+  !
+  !     * parameters used in new saturation vapour pressure formulation.
+  !
+  real           :: rw1
+  real           :: rw2
+  real           :: rw3
+  real           :: ri1
+  real           :: ri2
+  real           :: ri3
+  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
+  !
+  !     * internal parameters.
+  !
+  real :: rauw
+  real :: cp
+  !
+  !     * data statements for param1,param3,param5 originally in the
+  !     * physics.
+  !
+  data pi / 3.1415926535898 /
 
-      DATA    CSNO       ,CPACK    ,GTFSW    ,RKHI
-     1/       9.6E4      ,2.1E5    ,271.2    ,0.7      /
+  data    rvord      ,tfrez    ,hs       ,hv       ,daylnt &
+ /       0.622      ,273.16   ,2.835e6  ,2.501e6  ,86400.   /
 
-      DATA    SBC        ,SNOMAX   
-     1/       5.66796E-8 ,10.      /
+  data    csno       ,cpack    ,gtfsw    ,rkhi &
+ /       9.6e4      ,2.1e5    ,271.2    ,0.7      /
 
-      DATA    CONI       ,DENI     ,SICMIN   ,DFSIC
-     1/       2.25       ,913.     ,45.0     ,0.05     /
+  data    sbc        ,snomax &
+ /       5.66796e-8 ,10.      /
 
-      DATA    CONF
-     1/       1.00       /
+  data    coni       ,deni     ,sicmin   ,dfsic &
+ /       2.25       ,913.     ,45.0     ,0.05     /
 
-      DATA    ACTFRC / 0.9 /
-C-----------------------------------------------------------------------
-      PII    =PI
-      WW     =7.292E-5
-      TW     =WW+WW 
-      RAYON  =6.37122E06
-      ASQ    =RAYON*RAYON 
-      GRAV   =9.80616 
-      RGAS   =287.04
-      RGOCP  =2./7. 
-      RGOASQ =RGAS/ASQ
-      CPRES  =RGAS/RGOCP
-      CPRESV =1870. 
-      RGASV  =461.50
-      FVORT  =TW*SQRT(2./3.)
-C 
-      RAUW   =1.E+3 
-      GRAV   =9.80616 
-      DEPTH  = 1./(RAUW*GRAV) 
-      CP     =1004.5
-      CAPA   =RGOCP 
-      T1S    =273.16
-      T2S    =233.16
-      AW     =3.15213E+6/CP 
-      BW     =2.38E+3/CP
-      AI     =2.88053E+6/CP 
-      BI     =0.167E+3/CP 
-      A      =21.656
-      B      =5418. 
-C     AICE   =24.292
-C     BICE   =6141. 
-C     TICE   =233.16
-C     QMIN   =1.E-40
-      SLP    =1./(T1S-T2S)
-      EPS1   =0.622 
-      EPS2   =0.378 
-      EPSS   =EPS1
-C 
-      HC     =.95 
-      HF     =.95 
-      HM     =.95 
-      LHEAT  =1 
-      MOIADJ =1 
-      MOIFLX =1 
-      AA     =0.0 
-      IF(HM.LT.1.)  AA=1./(6.*(1.-HM)**2) 
-C
-C     * ADDED CONSTANTS FOR KNUT'S NEW SATURATION VAPOUR PRESSURE FORMULATION.
-C
-      RW1 = 53.67957
-      RW2 = -6743.769
-      RW3 = -4.8451
-      RI1 = 23.33086
-      RI2 = -6111.72784
-      RI3 = 0.15215
-C      
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  data    conf &
+ /       1.00       /
+
+  data    actfrc / 0.9 /
+  !-----------------------------------------------------------------------
+  pii    = pi
+  ww     = 7.292e-5
+  tw     = ww + ww
+  rayon  = 6.37122e06
+  asq    = rayon * rayon
+  grav   = 9.80616
+  rgas   = 287.04
+  rgocp  = 2./7.
+  rgoasq = rgas/asq
+  cpres  = rgas/rgocp
+  cpresv = 1870.
+  rgasv  = 461.50
+  fvort  = tw * sqrt(2./3.)
+  !
+  rauw   = 1.e+3
+  grav   = 9.80616
+  depth  = 1./(rauw * grav)
+  cp     = 1004.5
+  capa   = rgocp
+  t1s    = 273.16
+  t2s    = 233.16
+  aw     = 3.15213e+6/cp
+  bw     = 2.38e+3/cp
+  ai     = 2.88053e+6/cp
+  bi     = 0.167e+3/cp
+  a      = 21.656
+  b      = 5418.
+  !     aice   =24.292
+  !     bice   =6141.
+  !     tice   =233.16
+  !     qmin   =1.e-40
+  slp    = 1./(t1s - t2s)
+  eps1   = 0.622
+  eps2   = 0.378
+  epss   = eps1
+  !
+  hc     = .95
+  hf     = .95
+  hm     = .95
+  lheat  = 1
+  moiadj = 1
+  moiflx = 1
+  aa     = 0.0
+  if (hm < 1.)  aa = 1./(6. * (1. - hm) ** 2)
+  !
+  !     * ADDED CONSTANTS FOR KNUT'S NEW SATURATION VAPOUR PRESSURE FORMULATION.
+  !
+  rw1 = 53.67957
+  rw2 = - 6743.769
+  rw3 = - 4.8451
+  ri1 = 23.33086
+  ri2 = - 6111.72784
+  ri3 = 0.15215
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

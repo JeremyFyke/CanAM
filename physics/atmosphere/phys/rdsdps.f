@@ -1,80 +1,83 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RDSDPS(SNOW,ZSNOW,SPCP,RHOSNO,REFF,GCROW,
-     1                  REFF0,DELT,ZSNMIN,ZSNMAX,ILG,IL1,IL2,GCMIN,
-     2                  GCMAX) 
-C
-C     * M. Namazi &  K. V. SALZEN,SNOW GRAIN DUE TO DEPOSITION.
-C 
-      IMPLICIT NONE
+subroutine rdsdps(snow,zsnow,spcp,rhosno,reff,gcrow, &
+                        reff0,delt,zsnmin,zsnmax,ilg,il1,il2,gcmin, &
+                        gcmax)
+  !
+  !     * m. namazi &  k. v. salzen,snow grain due to deposition.
+  !
+  implicit none
 
-      REAL :: REFF0
-      INTEGER ILG,IL1,IL2,I
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL, DIMENSION(ILG) :: SNOW      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ZSNOW     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SPCP      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: RHOSNO    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: REFF      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GCROW     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TAUD      !<Variable description\f$[units]\f$
-      REAL, PARAMETER :: SPCMIN=1.157407407E-8,
-     1                   TAUINF=1.E+20      
-      REAL  DELT        !<Variable description\f$[units]\f$
-      REAL  ZSNMIN      !<Variable description\f$[units]\f$
-      REAL  ZSNMAX      !<Variable description\f$[units]\f$
-      REAL  GCMIN       !<Variable description\f$[units]\f$
-      REAL  GCMAX       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C------------------------------------------------------------------------------
-      DO 100 I=IL1,IL2
-          IF(GCROW(I).GT.GCMIN.AND.GCROW(I).LT.GCMAX)              THEN 
-             IF(SNOW(I).GT.0.)                                    THEN
-                REFF(I)=MAX(REFF0,REFF(I))
-                IF(SPCP(I).GT.SPCMIN)                   THEN
-                  IF(ZSNOW(I).LT.ZSNMAX.AND.ZSNOW(I).GT.ZSNMIN)   THEN
-                     TAUD(I)=(ZSNOW(I)*RHOSNO(I))/SPCP(I)
-                     REFF(I)=REFF0+(REFF(I)-REFF0)*EXP(-DELT/TAUD(I))
-                  ELSEIF(ZSNOW(I).GT.ZSNMAX)                      THEN
-                     TAUD(I)=(ZSNMAX*RHOSNO(I))/SPCP(I)
-                     REFF(I)=REFF0+(REFF(I)-REFF0)*EXP(-DELT/TAUD(I))
-                  ELSE
-                     TAUD(I)=0.
-                     REFF(I)=0.  
-                  ENDIF
-                ELSE
-                  TAUD(I)=TAUINF 
-                ENDIF
-             ELSE
-                TAUD(I)=0. 
-                REFF(I)=0.
-             ENDIF
-          ENDIF
-  100 CONTINUE 
+  real :: reff0
+  integer :: ilg
+  integer :: il1
+  integer :: il2
+  integer :: i
+  !
+  !     * input/output arrays.
+  !
+  real, dimension(ilg) :: snow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: spcp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: reff !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: taud !< Variable description\f$[units]\f$
+  real, parameter :: spcmin = 1.157407407e-8, &
+                         tauinf = 1.e+20
+  real  :: delt !< Variable description\f$[units]\f$
+  real  :: zsnmin !< Variable description\f$[units]\f$
+  real  :: zsnmax !< Variable description\f$[units]\f$
+  real  :: gcmin !< Variable description\f$[units]\f$
+  real  :: gcmax !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !------------------------------------------------------------------------------
+  do i = il1,il2
+    if (gcrow(i) > gcmin .and. gcrow(i) < gcmax) then
+      if (snow(i) > 0.) then
+        reff(i) = max(reff0,reff(i))
+        if (spcp(i) > spcmin) then
+          if (zsnow(i) < zsnmax .and. zsnow(i) > zsnmin) then
+            taud(i) = (zsnow(i) * rhosno(i))/spcp(i)
+            reff(i) = reff0 + (reff(i) - reff0) * exp( - delt/taud(i))
+          else if (zsnow(i) > zsnmax) then
+            taud(i) = (zsnmax * rhosno(i))/spcp(i)
+            reff(i) = reff0 + (reff(i) - reff0) * exp( - delt/taud(i))
+          else
+            taud(i) = 0.
+            reff(i) = 0.
+          end if
+        else
+          taud(i) = tauinf
+        end if
+      else
+        taud(i) = 0.
+        reff(i) = 0.
+      end if
+    end if
+  end do ! loop 100
 
-      RETURN
-      END 
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

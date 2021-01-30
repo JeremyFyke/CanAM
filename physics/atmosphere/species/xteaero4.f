@@ -1,182 +1,220 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE XTEAERO4(XEMIS,PRESSG,DSHJ,ZF,
-     1                    EBBTROW,EOBTROW,EBFTROW,EOFTROW,ESPTROW,
-     2                    ESITROW,ESDTROW,ESSTROW,ESOTROW,ESRTROW,
-     3                    IPAM,DOCEM1,DBCEM1,DOCEM2,DBCEM2,DSUEM2,
-     4                    DSUEM3,PSUEF2,PSUEF3,
-     5                    IOCO,IOCY,IBCO,IBCY,ISO2,
-     6                    ILG,IL1,IL2,ILEV,LEV,NTRAC,ZTMST)
-C
-C     * JUN 17/2013 - K.VONSALZEN/ NEW VERSION FOR GCM17+:
-C     *               M.LAZARE.    - ADD CONDITION TO SET WGT=1. FOR
-C     *                              SPECIAL CASE WHERE HSO2=LSO2.
-C     *                            - ADD SUPPORT FOR PLA OPTION.
-C     * APR 28/2012 - K.VONSALZEN/ PREVIOUS VERSION XTEAERO3 FOR GCM16:
-C     *               M.LAZARE.    - INITIALIZE LSO2 AND HSO2 TO
-C     *                              ILEV INSTEAD OF ZERO, TO
-C     *                              AVOID POSSIBLE INVALID 
-C     *                              MEMORY REFERENCES.
-C     *                            - BUGFIX FOR INCORRECT MEMORY
-C     *                              REFERENCE: LSO2(L)->LSO2(IL).
-C     * APR 26/2010 - K.VONSALZEN. PREVIOUS VERSION XTEAERO2 FOR GCM15I:
-C     *                            - ZF AND PF CALCULATED ONE-TIME AT
-C     *                              BEGINNING OF PHYSICS AND ZF
-C     *                              PASSED IN, WITH INTERNAL CALCULATION
-C     *                              THUS REMOVED AND NO NEED TO PASS
-C     *                              IN SHBJ,T.
-C     *                            - EMISSIONS ACCUMULATED INTO GENERAL
-C     *                              "XEMIS" ARRAY RATHER THAN UPDATING
-C     *                              XROW (XROW UPDATED FROM XEMIS IN
-C     *                              THE PHYSICS). 
-C     *                            - REMOVAL OF DIAGNOSTIC FIELDS
-C     *                              CALCULATION, SO NO NEED TO PASS
-C     *                              IN "SAVERAD" OR "ISVCHEM".
-C     *                            - WGT=0 (IE NO EMISSIONS IN LAYER)
-C     *                              IF IT IS ABOVE TOP OR BELOW BASE
-C     *                              OF EMISSIONS.
-C     * FEB 05/09 - K.VONSALZEN. PREVIOUS VERSION XTEAERO1 FOR GCM15H:
-C                                - REMOVE NATURAL EMISSIONS.
-C     * JAN 18/08 - X.MA/     PREVIOUS VERSION XTEAERO FOR GCM15G.
-C                   M.LAZARE. 
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * I/O FIELDS.
-C
-      REAL XEMIS(ILG,ILEV,NTRAC)!<Variable description\f$[units]\f$
-      REAL DSHJ(ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL PRESSG(ILG)          !<Variable description\f$[units]\f$
-      REAL ZF(ILG,ILEV)         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DOCEM1       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DBCEM1       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DOCEM2       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DBCEM2       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DSUEM2       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV) :: DSUEM3       !<Variable description\f$[units]\f$
-C
-      REAL EBBTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL EOBTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL EBFTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL EOFTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL ESPTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL ESITROW(ILG)         !<Variable description\f$[units]\f$
-      REAL ESDTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL ESSTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL ESOTROW(ILG)         !<Variable description\f$[units]\f$
-      REAL ESRTROW(ILG)         !<Variable description\f$[units]\f$
-C
-C     * INTERNAL WORK FIELDS.
-C
-      INTEGER, DIMENSION(ILG) ::  LSO2  !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(ILG) ::  HSO2 
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      COMMON /PARAMS/ WW,     TW,    A,     ASQ,  GRAV, RGAS,  RGOCP,
-     1                RGOASQ, CPRES, RGASV, CPRESV
-C
-      REAL, PARAMETER :: WSO2    =64.059
-      REAL, PARAMETER :: WH2SO4  =98.073
-      REAL, PARAMETER :: WNH3    =17.030
-      REAL, PARAMETER :: WAMSUL  =WH2SO4+2.*WNH3 
-      REAL, PARAMETER :: WRAT    =WAMSUL/WSO2
-C-------------------------------------------------------------------
-C
-C     * EBBT, EBFT, EOBT, AND EOFT
-C
-      POM2OC=1./1.4
-      DO 30 IL=IL1,IL2
-        FACT                 = ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))
-        EBC=EBBTROW(IL)+EBFTROW(IL)
-        EOC=POM2OC*(EOBTROW(IL)+EOFTROW(IL))
-        IF ( IPAM.EQ.0 ) THEN
-          XEMIS(IL,ILEV,IBCO)=XEMIS(IL,ILEV,IBCO)+0.8*EBC*FACT
-          XEMIS(IL,ILEV,IBCY)=XEMIS(IL,ILEV,IBCY)+0.2*EBC*FACT
-          XEMIS(IL,ILEV,IOCO)=XEMIS(IL,ILEV,IOCO)+0.5*EOC*FACT
-          XEMIS(IL,ILEV,IOCY)=XEMIS(IL,ILEV,IOCY)+0.5*EOC*FACT
-        ELSE
-          DOCEM1(IL,ILEV)=DOCEM1(IL,ILEV)+EOBTROW(IL)*FACT/ZTMST
-          DOCEM2(IL,ILEV)=DOCEM2(IL,ILEV)+EOFTROW(IL)*FACT/ZTMST
-          DBCEM1(IL,ILEV)=DBCEM1(IL,ILEV)+EBBTROW(IL)*FACT/ZTMST
-          DBCEM2(IL,ILEV)=DBCEM2(IL,ILEV)+EBFTROW(IL)*FACT/ZTMST
-        ENDIF
-   30 CONTINUE      
-C
-      JT=ISO2
-C
-C     * ESDT, ESST, ESOT AND ESRT
-C
-      DO 50 IL=IL1,IL2
-        FACT    = ZTMST*GRAV/(DSHJ(IL,ILEV)*PRESSG(IL))
-        ESDT=ESDTROW(IL)*(1.-PSUEF2)*32.064/64.059
-        ESO2=ESSTROW(IL)*(1.-PSUEF2)*32.064/64.059
-        ESO2=ESO2+( ESOTROW(IL)+ESRTROW(IL) )*(1.-PSUEF2)*32.064/64.059
-        XEMIS(IL,ILEV,JT)=XEMIS(IL,ILEV,JT)+(ESDT+ESO2)*FACT
-        IF ( IPAM.EQ.1 ) THEN
-          DSUEM2(IL,ILEV)=DSUEM2(IL,ILEV)
-     1          +(ESDTROW(IL)+ESOTROW(IL)+ESRTROW(IL)+ESSTROW(IL))*FACT
-     2                    *WRAT*PSUEF2/ZTMST
-        ENDIF
-   50 CONTINUE
-C
-C     * DETERMINE LAYER CORRESPONDING TO POWER PLANT (ESPTROW) AND
-C     * INDUSTRIAL (ESITROW) SO2 EMISSIONS (100-300m).
-C
-      DO 100 IL = IL1, IL2
-        LSO2(IL) = ILEV
-        HSO2(IL) = ILEV
-  100 CONTINUE
-C
-      DO 105 L = ILEV, 1, -1
-      DO 105 IL = IL1, IL2
-          IF(ZF(IL,L) .LE. 100.)   LSO2(IL)=L
-          IF(ZF(IL,L) .LE. 300.)   HSO2(IL)=L
-  105 CONTINUE
-C
-      DO 110 L=1, ILEV
-      DO 110 IL = IL1, IL2
-        ESPI = ESPTROW(IL)+ESITROW(IL)
-        FACT                 = ZTMST*GRAV/(DSHJ(IL,L)*PRESSG(IL))
-        IF(L.EQ.HSO2(IL) .AND. L.EQ.LSO2(IL)) THEN
-         WGT=1.
-        ELSE IF(L.EQ.HSO2(IL)) THEN
-         WGT=(300.-ZF(IL,L))/200.
-        ELSE IF(L.GT.HSO2(IL).AND.L.LT.LSO2(IL)) THEN
-         WGT=(ZF(IL,L-1)-ZF(IL,L))/200.
-        ELSE IF(L.EQ.LSO2(IL)) THEN
-         WGT=(ZF(IL,L-1)-100.)/200.
-        ELSE
-         WGT=0.
-        ENDIF
-        XEMIS(IL,L,JT)=XEMIS(IL,L,JT)+WGT*ESPI*FACT*32.064/64.059
-     1                 *(1.-PSUEF2)
-        IF ( IPAM.EQ.1 ) THEN
-          DSUEM2(IL,L)=DSUEM2(IL,L)+WGT*ESPI*FACT*WRAT*PSUEF2/ZTMST
-        ENDIF
-  110 CONTINUE
-C
-      RETURN
-      END
+subroutine xteaero4(xemis,pressg,dshj,zf, &
+                    ebbtrow,eobtrow,ebftrow,eoftrow,esptrow, &
+                    esitrow,esdtrow,esstrow,esotrow,esrtrow, &
+                    ipam,docem1,dbcem1,docem2,dbcem2,dsuem2, &
+                    dsuem3,psuef2,psuef3, &
+                    ioco,iocy,ibco,ibcy,iso2, &
+                    ilg,il1,il2,ilev,lev,ntrac,ztmst)
+  !
+  !     * jun 17/2013 - k.vonsalzen/ new version for gcm17+:
+  !     *               m.lazare.    - add condition to set wgt=1. for
+  !     *                              special case where hso2=lso2.
+  !     *                            - add support for pla option.
+  !     * apr 28/2012 - k.vonsalzen/ previous version xteaero3 for gcm16:
+  !     *               m.lazare.    - initialize lso2 and hso2 to
+  !     *                              ilev instead of zero, to
+  !     *                              avoid possible invalid
+  !     *                              memory references.
+  !     *                            - bugfix for incorrect memory
+  !     *                              reference: lso2(l)->lso2(il).
+  !     * apr 26/2010 - k.vonsalzen. previous version xteaero2 for gcm15i:
+  !     *                            - zf and pf calculated one-time at
+  !     *                              beginning of physics and zf
+  !     *                              passed in, with internal calculation
+  !     *                              thus removed and no need to pass
+  !     *                              in shbj,t.
+  !     *                            - emissions accumulated into general
+  !     *                              "xemis" array rather than updating
+  !     *                              xrow (xrow updated from xemis in
+  !     *                              the physics).
+  !     *                            - removal of diagnostic fields
+  !     *                              calculation, so no need to pass
+  !     *                              in "saverad" or "isvchem".
+  !     *                            - wgt=0 (ie no emissions in layer)
+  !     *                              if it is above top or below base
+  !     *                              of emissions.
+  !     * feb 05/09 - k.vonsalzen. previous version xteaero1 for gcm15h:
+  !                                - remove natural emissions.
+  !     * jan 18/08 - x.ma/     previous version xteaero for gcm15g.
+  !                   m.lazare.
+  !
+  implicit none
+  real :: a
+  real :: asq
+  real :: cpres
+  real :: cpresv
+  real :: ebc
+  real :: eoc
+  real :: esdt
+  real :: eso2
+  real :: espi
+  real :: fact
+  real :: grav
+  integer :: ibco
+  integer :: ibcy
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ioco
+  integer :: iocy
+  integer :: ipam
+  integer :: iso2
+  integer :: jt
+  integer :: l
+  integer :: lev
+  integer :: ntrac
+  real :: pom2oc
+  real :: psuef2
+  real :: psuef3
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: tw
+  real :: wgt
+  real :: ww
+  real :: ztmst
+  !
+  !     * i/o fields.
+  !
+  real, dimension(ilg,ilev,ntrac) :: xemis !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: docem1 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dbcem1 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: docem2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dbcem2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsuem2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dsuem3 !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: ebbtrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eobtrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ebftrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eoftrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esptrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esitrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esdtrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esstrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esotrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: esrtrow !< Variable description\f$[units]\f$
+  !
+  !     * internal work fields.
+  !
+  integer, dimension(ilg) :: lso2 !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: hso2
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
+                 rgoasq, cpres, rgasv, cpresv
+  !
+  real, parameter :: wso2 = 64.059
+  real, parameter :: wh2so4 = 98.073
+  real, parameter :: wnh3 = 17.030
+  real, parameter :: wamsul = wh2so4 + 2. * wnh3
+  real, parameter :: wrat = wamsul/wso2
+  !-------------------------------------------------------------------
+  !
+  !     * ebbt, ebft, eobt, and eoft
+  !
+  pom2oc = 1./1.4
+  do il = il1,il2
+    fact                 = ztmst * grav/(dshj(il,ilev) * pressg(il))
+    ebc = ebbtrow(il) + ebftrow(il)
+    eoc = pom2oc * (eobtrow(il) + eoftrow(il))
+    if (ipam == 0) then
+      xemis(il,ilev,ibco) = xemis(il,ilev,ibco) + 0.8 * ebc * fact
+      xemis(il,ilev,ibcy) = xemis(il,ilev,ibcy) + 0.2 * ebc * fact
+      xemis(il,ilev,ioco) = xemis(il,ilev,ioco) + 0.5 * eoc * fact
+      xemis(il,ilev,iocy) = xemis(il,ilev,iocy) + 0.5 * eoc * fact
+    else
+      docem1(il,ilev) = docem1(il,ilev) + eobtrow(il) * fact/ztmst
+      docem2(il,ilev) = docem2(il,ilev) + eoftrow(il) * fact/ztmst
+      dbcem1(il,ilev) = dbcem1(il,ilev) + ebbtrow(il) * fact/ztmst
+      dbcem2(il,ilev) = dbcem2(il,ilev) + ebftrow(il) * fact/ztmst
+    end if
+  end do ! loop 30
+  !
+  jt = iso2
+  !
+  !     * esdt, esst, esot and esrt
+  !
+  do il = il1,il2
+    fact    = ztmst * grav/(dshj(il,ilev) * pressg(il))
+    esdt = esdtrow(il) * (1. - psuef2) * 32.064/64.059
+    eso2 = esstrow(il) * (1. - psuef2) * 32.064/64.059
+    eso2 = eso2 + ( esotrow(il) + esrtrow(il) ) * (1. - psuef2) * 32.064/64.059
+    xemis(il,ilev,jt) = xemis(il,ilev,jt) + (esdt + eso2) * fact
+    if (ipam == 1) then
+      dsuem2(il,ilev) = dsuem2(il,ilev) &
+                        + (esdtrow(il) + esotrow(il) + esrtrow(il) + esstrow(il)) * fact &
+                        * wrat * psuef2/ztmst
+    end if
+  end do ! loop 50
+  !
+  !     * determine layer corresponding to power plant (esptrow) and
+  !     * industrial (esitrow) so2 emissions (100-300m).
+  !
+  do il = il1, il2
+    lso2(il) = ilev
+    hso2(il) = ilev
+  end do ! loop 100
+  !
+  do l = ilev, 1, - 1
+    do il = il1, il2
+      if (zf(il,l) <= 100.)   lso2(il) = l
+      if (zf(il,l) <= 300.)   hso2(il) = l
+    end do
+  end do ! loop 105
+  !
+  do l = 1, ilev
+    do il = il1, il2
+      espi = esptrow(il) + esitrow(il)
+      fact                 = ztmst * grav/(dshj(il,l) * pressg(il))
+      if (l == hso2(il) .and. l == lso2(il)) then
+        wgt = 1.
+      else if (l == hso2(il)) then
+        wgt = (300. - zf(il,l))/200.
+      else if (l > hso2(il) .and. l < lso2(il)) then
+        wgt = (zf(il,l - 1) - zf(il,l))/200.
+      else if (l == lso2(il)) then
+        wgt = (zf(il,l - 1) - 100.)/200.
+      else
+        wgt = 0.
+      end if
+      xemis(il,l,jt) = xemis(il,l,jt) + wgt * espi * fact * 32.064/64.059 &
+                       * (1. - psuef2)
+      if (ipam == 1) then
+        dsuem2(il,l) = dsuem2(il,l) + wgt * espi * fact * wrat * psuef2/ztmst
+      end if
+    end do
+  end do ! loop 110
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

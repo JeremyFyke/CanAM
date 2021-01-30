@@ -1,95 +1,97 @@
-      SUBROUTINE CNRAT(RATP0,IRDS,AK,BK,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     SELECTION OF APPROPRIATE LOOK-UP-TABLE FOR GIVEN KOEHLER TERMS
-!     FOR DROPLET GROWTH CALCULATIONS.
-!
-!     HISTORY:
-!     --------
-!     * AUG 11/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE CNPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      LOGICAL, PARAMETER :: KIO=.FALSE.
-!      LOGICAL, PARAMETER :: KIO=.TRUE.
-      INTEGER, PARAMETER :: IOF=50
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: AK
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: BK
-      INTEGER, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: IRDS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: RATP0
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: RAT0,RDIFF,RDIFFT
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE(RAT0  (ILGA,LEVA,ISEC))
-      ALLOCATE(RDIFF (ILGA,LEVA,ISEC))
-      ALLOCATE(RDIFFT(ILGA,LEVA,ISEC))
-!
-!-----------------------------------------------------------------------
-!     * KOEHLER PARAMETER RATIO TO DETERMINE THE APPROPRIATE DATA TABLE.
-!     * THE APPROACH IS TO SELECT THE TABLE THAT PRODUCES THE BEST
-!     * AGREEMENT FOR THE PARAMETER RATIO.
-!
-      RAT0=YNA
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( ABS(BK(IL,L,IS)-YNA) > YSMALL ) THEN
-          RAT0(IL,L,IS)=BK(IL,L,IS)/(2.*AK(IL,L))
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-      RDIFF=YLARGE
-      RATP0=YNA
-      IRDS=IDEF
-      DO IRAT=1,IRDP
-      DO IS=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-        IF ( ABS(RAT0(IL,L,IS)-YNA) > YSMALL ) THEN
-          RDIFFT(IL,L,IS)=ABS(RAT0(IL,L,IS)-RATP(IRAT))
-          IF ( RDIFFT(IL,L,IS) < RDIFF(IL,L,IS) ) THEN
-            RDIFF(IL,L,IS)=RDIFFT(IL,L,IS)
-            IRDS(IL,L,IS)=IRAT
-            RATP0(IL,L,IS)=RATP(IRAT)
-          ENDIF
-        ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * WRITE OUT POINTS.
-!
-      IF ( KIO ) THEN
-        DO IS=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          WRITE(IOF, &
-            '(A30,I3,1X,I3,1X,I3,I3,E10.4,1X,E10.4,1X,E10.4,1X,E10.4)') &
-                 'IL,L,IS,IRDS,RAT0,RATP0,AK,BK=',IL,L,IS, &
-                 IRDS(IL,L,IS),RAT0(IL,L,IS),RATP0(IL,L,IS), &
-                 AK(IL,L),BK(IL,L,IS)
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDIF
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(RAT0)
-      DEALLOCATE(RDIFF)
-      DEALLOCATE(RDIFFT)
-!
-      END SUBROUTINE CNRAT
+subroutine cnrat(ratp0,irds,ak,bk,ilga,leva,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     selection of appropriate look-up-table for given koehler terms
+  !     for droplet growth calculations.
+  !
+  !     history:
+  !     --------
+  !     * aug 11/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use cnparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  logical, parameter :: kio = .false.
+  !      logical, parameter :: kio=.true.
+  integer, parameter :: iof = 50
+  !
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  integer, intent(in) :: isec
+  real, intent(in), dimension(ilga,leva) :: ak
+  real, intent(in), dimension(ilga,leva,isec) :: bk
+  integer, intent(out), dimension(ilga,leva,isec) :: irds
+  real, intent(out), dimension(ilga,leva,isec) :: ratp0
+  real, allocatable, dimension(:,:,:) :: rat0,rdiff,rdifft
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  allocate(rat0  (ilga,leva,isec))
+  allocate(rdiff (ilga,leva,isec))
+  allocate(rdifft(ilga,leva,isec))
+  !
+  !-----------------------------------------------------------------------
+  !     * koehler parameter ratio to determine the appropriate data table.
+  !     * the approach is to select the table that produces the best
+  !     * agreement for the parameter ratio.
+  !
+  rat0 = yna
+  do is = 1,isec
+    do l = 1,leva
+      do il = 1,ilga
+        if (abs(bk(il,l,is) - yna) > ysmall) then
+          rat0(il,l,is) = bk(il,l,is)/(2. * ak(il,l))
+        end if
+      end do
+    end do
+  end do
+  rdiff = ylarge
+  ratp0 = yna
+  irds = idef
+  do irat = 1,irdp
+    do is = 1,isec
+      do l = 1,leva
+        do il = 1,ilga
+          if (abs(rat0(il,l,is) - yna) > ysmall) then
+            rdifft(il,l,is) = abs(rat0(il,l,is) - ratp(irat))
+            if (rdifft(il,l,is) < rdiff(il,l,is) ) then
+              rdiff(il,l,is) = rdifft(il,l,is)
+              irds(il,l,is) = irat
+              ratp0(il,l,is) = ratp(irat)
+            end if
+          end if
+        end do
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * write out points.
+  !
+  if (kio) then
+    do is = 1,isec
+      do l = 1,leva
+        do il = 1,ilga
+          write(iof, &
+            '(a30,i3,1x,i3,1x,i3,i3,e10.4,1x,e10.4,1x,e10.4,1x,e10.4)') &
+                 'il,l,is,irds,rat0,ratp0,ak,bk = ',il,l,is, &
+                 irds(il,l,is),rat0(il,l,is),ratp0(il,l,is), &
+                 ak(il,l),bk(il,l,is)
+        end do
+      end do
+    end do
+  end if
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate work arrays.
+  !
+  deallocate(rat0)
+  deallocate(rdiff)
+  deallocate(rdifft)
+  !
+end subroutine cnrat

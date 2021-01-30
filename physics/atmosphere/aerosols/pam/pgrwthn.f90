@@ -1,98 +1,104 @@
-      SUBROUTINE PGRWTHN (TMAS,RESM,FRC,I0L,I0R,DP3L,DP3R, &
-                          DP3S,PN0,DRYDN,ILGA,LEVA,ITRS,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PARTICLE GROWTH FROM CONDENSATION OF AEROSOL MASS FOR PASSIVE
-!     AEROSOL SPECIES WITHOUT CHANGE IN SPECIES MASS.
-!
-!     IT IS ASSUMED THAT SECTIONS INITIALLY HAVE THE SAME SIZE AND THAT
-!     GROWTH LEADS TO A AN EQUAL OR SMALLER WIDTH OF EACH SECTION.
-!     THE SUBROUTINE TREATS GROWTH IN PARTICLE SIZE SPACE BASED ON
-!     A LAGRANGIAN APPROACH.
-!
-!     HISTORY:
-!     --------
-!     * FEB 20/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC,ITRS) :: TMAS
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ITRS) :: RESM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC,ITRS) :: FRC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: PN0,DRYDN
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: DP3L,DP3R,DP3S
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: I0L,I0R
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      TMAS=0.
-!
-!-----------------------------------------------------------------------
-!     * CALCULATE NUMBER AND MASS IN EACH SECTION.
-!
-      DO IT=1,ITRS
-        DO ISI=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-!
-!          * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE LEFT-HAND
-!          * SIDE PART OF THE MODIFIED SECTION.
-!
-           IS=I0L(IL,L,ISI)
-           IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-                                                                )  THEN
-!
-!            * MASS SIZE DISTRIBUTION FROM
-!            * M(PHI(T))=F*(R(T=0))**3*N(PHI(T=0))
-!
-             C0=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*FRC(IL,L,ISI,IT)*YCNST
-             TMAS(IL,L,IS,IT)=TMAS(IL,L,IS,IT)+C0*DP3L(IL,L,ISI)
-           ENDIF
-!
-!          * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE RIGHT-HAND
-!          * SIDE PART OF THE MODIFIED SECTION.
-!
-           IS=I0R(IL,L,ISI)
-           IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-             .AND. I0L(IL,L,ISI) /= IS                          )  THEN
-!
-!            * MASS SIZE DISTRIBUTION FROM
-!            * M(PHI(T))=F*(R(T=0))**3*N(PHI(T=0))
-!
-             C0=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*FRC(IL,L,ISI,IT)*YCNST
-             TMAS(IL,L,IS,IT)=TMAS(IL,L,IS,IT)+C0*DP3R(IL,L,ISI)
-           ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-!
-!-----------------------------------------------------------------------
-!       * RESIDUUM DUE TO PARTICLES GROWING TO SIZES LARGER THAN
-!       * THE SPECTRUM CUTOFF.
-!
-        DO ISI=1,ISEC
-        DO L=1,LEVA
-        DO IL=1,ILGA
-           IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
-               .AND. PN0(IL,L,ISI) > YTINY ) THEN
-!
-!            * MASS SIZE DISTRIBUTION FROM
-!            * M(PHI(T))=F*(R(T=0))**3*N(PHI(T=0))
-!
-             C0=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*FRC(IL,L,ISI,IT)*YCNST
-             RESM(IL,L,IT)=RESM(IL,L,IT)+C0*DP3S(IL,L,ISI)
-           ENDIF
-        ENDDO
-        ENDDO
-        ENDDO
-      ENDDO
-!
-      END SUBROUTINE PGRWTHN
+subroutine pgrwthn (tmas,resm,frc,i0l,i0r,dp3l,dp3r, &
+                    dp3s,pn0,drydn,ilga,leva,itrs,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     particle growth from condensation of aerosol mass for passive
+  !     aerosol species without change in species mass.
+  !
+  !     it is assumed that sections initially have the same size and that
+  !     growth leads to a an equal or smaller width of each section.
+  !     the subroutine treats growth in particle size space based on
+  !     a lagrangian approach.
+  !
+  !     history:
+  !     --------
+  !     * feb 20/2005 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real(r8), intent(out), dimension(ilga,leva,isec,itrs) :: tmas
+  real, intent(inout), dimension(ilga,leva,itrs) :: resm
+  real, intent(in), dimension(ilga,leva,isec,itrs) :: frc
+  real, intent(in), dimension(ilga,leva,isec) :: pn0
+  real, intent(in), dimension(ilga,leva,isec) :: drydn
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  integer, intent(in) :: isec
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  tmas = 0.
+  !
+  !-----------------------------------------------------------------------
+  !     * calculate number and mass in each section.
+  !
+  do it = 1,itrs
+    do isi = 1,isec
+      do l = 1,leva
+        do il = 1,ilga
+          !
+          !          * calculate contribution in each section from the left-hand
+          !          * side part of the modified section.
+          !
+          is = i0l(il,l,isi)
+          if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+              ) then
+            !
+            !            * mass size distribution from
+            !            * m(phi(t))=f*(r(t=0))**3*n(phi(t=0))
+            !
+            c0 = pn0(il,l,isi) * drydn(il,l,isi) * frc(il,l,isi,it) * ycnst
+            tmas(il,l,is,it) = tmas(il,l,is,it) + c0 * dp3l(il,l,isi)
+          end if
+          !
+          !          * calculate contribution in each section from the right-hand
+          !          * side part of the modified section.
+          !
+          is = i0r(il,l,isi)
+          if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+              .and. i0l(il,l,isi) /= is) then
+            !
+            !            * mass size distribution from
+            !            * m(phi(t))=f*(r(t=0))**3*n(phi(t=0))
+            !
+            c0 = pn0(il,l,isi) * drydn(il,l,isi) * frc(il,l,isi,it) * ycnst
+            tmas(il,l,is,it) = tmas(il,l,is,it) + c0 * dp3r(il,l,isi)
+          end if
+        end do
+      end do
+    end do
+    !
+    !-----------------------------------------------------------------------
+    !       * residuum due to particles growing to sizes larger than
+    !       * the spectrum cutoff.
+    !
+    do isi = 1,isec
+      do l = 1,leva
+        do il = 1,ilga
+          if ( (i0r(il,l,isi) == (isec + 1) .or. i0l(il,l,isi) == 0) &
+              .and. pn0(il,l,isi) > ytiny) then
+            !
+            !            * mass size distribution from
+            !            * m(phi(t))=f*(r(t=0))**3*n(phi(t=0))
+            !
+            c0 = pn0(il,l,isi) * drydn(il,l,isi) * frc(il,l,isi,it) * ycnst
+            resm(il,l,it) = resm(il,l,it) + c0 * dp3s(il,l,isi)
+          end if
+        end do
+      end do
+    end do
+  end do
+  !
+end subroutine pgrwthn

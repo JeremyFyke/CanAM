@@ -1,263 +1,326 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE MIXLYR(DTEMP,Q0,NLAK,USTAR,IL1,IL2,ILG,NLAKMAX,
-     1                  HDPTH,TKE,DELU,FQU,BFLX,DISS,EXPW,QSTAR,
-     2                  FSHEAR,FENTRA,HLAK,LLAK,GRED,TRAN,
-     3                  CQ1A,CQ1B,CQ2A,CQ2B,CQ3A,CQ3B,RHOMIX,
-     4                  LSTAR,QSENS,QEVAP,LKICEH)
-C=======================================================================
-C     * MAY 30/18 - M.MACKAY.   REMOVE XIT,-1 CALL DUE TO CHANGE IN TSOLVL.
-C     * FEB 3/12  - M.MACKAY.   SUPPRESS BUOYANCY PRODUCTION UNDER ICE
-C     *
-C     * MAR 9/09  - M.MACKAY.   COMPUTE BFLX USING RHO INSTEAD OF RHO0 
-C     *                         IN HCPW
-C     * NOV 15/07 - M.MACKAY.   THERMOCLINE TKE LEAKAGE ADDED
-C     * 
-C     * OCT  5/07 - M.MACKAY.   LIMIT SET ON MAXIMUM DEEPENING ALLOWED 
-C     *                         IN ONE TIMESTEP
-C     * OCT  1/07 - M.MACKAY.   BFLX MODIFIED TO INCLUDE SKIN THICKNESS
-C     *  
-C     * MAR 15/07 - M.MACKAY.   COMPUTES LAKE MIXED LAYER DEPTH, TKE
-C     *  
-C
-      IMPLICIT NONE
-C
-C ----* GLOBAL LAKE VARIABLES *---------------------------------------
-C
-      INTEGER NLAKMAX                   !<Variable description\f$[units]\f$
-      INTEGER,DIMENSION(ILG) :: NLAK    !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QSTAR      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: Q0         !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: EXPW       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DTEMP      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HDPTH      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TKE        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DELU       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: DISS       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: BFLX       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FQU        !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FSHEAR     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: FENTRA     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: HLAK       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LLAK       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: GRED       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: TRAN       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: RHOMIX     !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LKICEH     !<Variable description\f$[units]\f$
-C
-C ----* INPUT FIELDS *------------------------------------------------
-C
-      INTEGER ILG                       !<Variable description\f$[units]\f$
-      INTEGER IL1                       !<Variable description\f$[units]\f$
-      INTEGER IL2                       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: USTAR      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ1A       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ1B       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ2A       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ2B       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ3A       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: CQ3B       !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: LSTAR      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QSENS      !<Variable description\f$[units]\f$
-      REAL,DIMENSION(ILG) :: QEVAP      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine mixlyr(dtemp,q0,nlak,ustar,il1,il2,ilg,nlakmax, &
+                        hdpth,tke,delu,fqu,bflx,diss,expw,qstar, &
+                        fshear,fentra,hlak,llak,gred,tran, &
+                        cq1a,cq1b,cq2a,cq2b,cq3a,cq3b,rhomix, &
+                        lstar,qsens,qevap,lkiceh)
+  !=======================================================================
+  !     * may 30/18 - m.mackay.   remove xit,-1 call due to change in tsolvl.
+  !     * feb 3/12  - m.mackay.   suppress buoyancy production under ice
+  !     *
+  !     * mar 9/09  - m.mackay.   compute bflx using rho instead of rho0
+  !     *                         in hcpw
+  !     * nov 15/07 - m.mackay.   thermocline tke leakage added
+  !     *
+  !     * oct  5/07 - m.mackay.   limit set on maximum deepening allowed
+  !     *                         in one timestep
+  !     * oct  1/07 - m.mackay.   bflx modified to include skin thickness
+  !     *
+  !     * mar 15/07 - m.mackay.   computes lake mixed layer depth, tke
+  !     *
+  !
+  implicit none
+  !
+  ! ----* global lake variables *---------------------------------------
+  !
+  integer :: nlakmax !< Variable description\f$[units]\f$
+  integer,dimension(ilg) :: nlak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qstar !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: q0 !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: expw !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: dtemp !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hdpth !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tke !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: delu !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: diss !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: bflx !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fqu !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fshear !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: fentra !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: hlak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: llak !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: gred !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: tran !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: rhomix !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: lkiceh !< Variable description\f$[units]\f$
+  !
+  ! ----* input fields *------------------------------------------------
+  !
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: ustar !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq1a !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq1b !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq2a !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq2b !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq3a !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: cq3b !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: lstar !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qsens !< Variable description\f$[units]\f$
+  real,dimension(ilg) :: qevap !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C ----* COMMON BLOCKS *------------------------------------------------
-C
-      REAL DELT,TFREZ,RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN,
-     1     HCPW,HCPICE,HCPSOL,
-     2     HCPOM,HCPSND,HCPCLY,SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     3     TCGLAC,CLHMLT,CLHVAP,DELTA,CGRAV,CKARM,CPD,AS,ASX,CI,BS,
-     4     BETA,FACTN,HMIN
-      REAL TKECN,TKECF,TKECE,TKECS,HDPTHMIN,
-     1     TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,DHMAX,
-     2     TKECL,DUMAX
-      COMMON /CLASS1/ DELT,TFREZ                                       
-      COMMON /CLASS2/ RGAS,RGASV,GRAV,SBC,VKC,CT,VMIN
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-      COMMON /LAKECON/ TKECN,TKECF,TKECE,TKECS,HDPTHMIN,          
-     2                 TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,DHMAX,
-     3                 TKECL,DUMAX
-C
-C ----* LOCAL VARIABLES *--------------------------------------------
-C
-      INTEGER I,J
-      REAL CN,CF,CE,CS,C1,QH,QINT,QTERM,TKE1,TKE2,DENOM,DPTHMAX,MOL,
-     >     H2,TI,UMAX,HDPTH_OLD,TKE_OLD,DELU_OLD,G,DEPTH,CL,DELTADU,
-     >     LTERM
-      REAL,DIMENSION(ILG) :: DHDT
-C
-C ----* LOCAL PARAMETERS *--------------------------------------------
-C
-      CN=TKECN
-      CF=TKECF
-      CE=TKECE
-      CS=TKECS
-      CL=TKECL
-       G=GRAV
-C
-C=======================================================================
-      DO 100 I=IL1,IL2
-C-----------------------------------------------------------------------
-       HDPTH_OLD=HDPTH(I)
-       TKE_OLD=TKE(I)
-       DELU_OLD=DELU(I)
-C
-C=======================================================================
-C MEAN MIXING LAYER TKE 
-C-----------------------------------------------------------------------
-C (1) Buoyancy Flux 	
-C
-       LTERM=LSTAR(I)-QSENS(I)-QEVAP(I)
-       DEPTH = HDPTH_OLD + DELSKIN
-       QH = QSTAR(I)*( CQ1A(I)*EXP(-CQ1B(I)*DEPTH) + 
-     >                 CQ2A(I)*EXP(-CQ2B(I)*DEPTH) +
-     >                 CQ3A(I)*EXP(-CQ3B(I)*DEPTH) )
-       QINT=(2.*QSTAR(I)/DEPTH)*
-     >            ( (CQ1A(I)/CQ1B(I))*(EXP(-CQ1B(I)*DEPTH)-1.)
-     >         + (CQ2A(I)/CQ2B(I))*(EXP(-CQ2B(I)*DEPTH)-1.) 
-     >         + (CQ3A(I)/CQ3B(I))*(EXP(-CQ3B(I)*DEPTH)-1.) )
-       QTERM=QSTAR(I)+QH+QINT
-C      IF (QTERM .LT. 0.)   CALL XIT('MIXLYR',-1)
+  !
+  ! ----* common blocks *------------------------------------------------
+  !
+  real :: delt
+  real :: tfrez
+  real :: rgas
+  real :: rgasv
+  real :: grav
+  real :: sbc
+  real :: vkc
+  real :: ct
+  real :: vmin
+  real :: hcpw
+  real :: hcpice
+  real :: hcpsol
+  real :: hcpom
+  real :: hcpsnd
+  real :: hcpcly
+  real :: sphw
+  real :: sphice
+  real :: sphveg
+  real :: sphair
+  real :: rhow
+  real :: rhoice
+  real :: tcglac
+  real :: clhmlt
+  real :: clhvap
+  real :: delta
+  real :: cgrav
+  real :: ckarm
+  real :: cpd
+  real :: as
+  real :: asx
+  real :: ci
+  real :: bs
+  real :: beta
+  real :: factn
+  real :: hmin
+  real :: tkecn
+  real :: tkecf
+  real :: tkece
+  real :: tkecs
+  real :: hdpthmin
+  real :: tkemin
+  real :: delmax
+  real :: delmin
+  real :: emsw
+  real :: delzlk
+  real :: delskin
+  real :: dhmax
+  real :: tkecl
+  real :: dumax
+  common /class1/ delt,tfrez
+  common /class2/ rgas,rgasv,grav,sbc,vkc,ct,vmin
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
+                  tkemin,delmax,delmin,emsw,delzlk,delskin,dhmax, &
+                  tkecl,dumax
+  !
+  ! ----* local variables *--------------------------------------------
+  !
+  integer :: i
+  integer :: j
+  real :: cn
+  real :: cf
+  real :: ce
+  real :: cs
+  real :: c1
+  real :: qh
+  real :: qint
+  real :: qterm
+  real :: tke1
+  real :: tke2
+  real :: denom
+  real :: dpthmax
+  real :: mol
+  real :: h2
+  real :: ti
+  real :: umax
+  real :: hdpth_old
+  real :: tke_old
+  real :: delu_old
+  real :: g
+  real :: depth
+  real :: cl
+  real :: deltadu
+  real :: lterm
+  real,dimension(ilg) :: dhdt
+  !
+  ! ----* local parameters *--------------------------------------------
+  !
+  cn = tkecn
+  cf = tkecf
+  ce = tkece
+  cs = tkecs
+  cl = tkecl
+  g = grav
+  !
+  !=======================================================================
+  do i = il1,il2
+    !-----------------------------------------------------------------------
+    hdpth_old = hdpth(i)
+    tke_old = tke(i)
+    delu_old = delu(i)
+    !
+    !=======================================================================
+    ! mean mixing layer tke
+    !-----------------------------------------------------------------------
+    ! (1) buoyancy flux
+    !
+    lterm = lstar(i) - qsens(i) - qevap(i)
+    depth = hdpth_old + delskin
+    qh = qstar(i) * ( cq1a(i) * exp( - cq1b(i) * depth) + &
+            cq2a(i) * exp( - cq2b(i) * depth) + &
+            cq3a(i) * exp( - cq3b(i) * depth) )
+    qint = (2. * qstar(i)/depth) * &
+              ( (cq1a(i)/cq1b(i)) * (exp( - cq1b(i) * depth) - 1.) &
+              + (cq2a(i)/cq2b(i)) * (exp( - cq2b(i) * depth) - 1.) &
+              + (cq3a(i)/cq3b(i)) * (exp( - cq3b(i) * depth) - 1.) )
+    qterm = qstar(i) + qh + qint
+    !      IF (QTERM < 0.)   CALL XIT('MIXLYR',-1)
 
-       BFLX(I)=0.5*DEPTH*(G*EXPW(I)/(SPHW*RHOMIX(I)))*
-     >                    (-LTERM - QTERM)                    !m3/s3
-C----------
-C Suppress buoyancy production under ice
-C
-       IF (LKICEH(I) .GT. 0.0) THEN
-         BFLX(I)=0.0
-       ENDIF
+    bflx(i) = 0.5 * depth * (g * expw(i)/(sphw * rhomix(i))) * &
+                 ( - lterm - qterm)                    ! m3/s3
+    !----------
+    ! suppress buoyancy production under ice
+    !
+    if (lkiceh(i) > 0.0) then
+      bflx(i) = 0.0
+    end if
 
-C-----------------------------------------------------------------------
-C (2) Mechanical Forcing 
-C
-       FQU(I)= 0.5*CN*CN*CN*USTAR(I)*USTAR(I)*USTAR(I)      !m3/s3
+    !-----------------------------------------------------------------------
+    ! (2) mechanical forcing
+    !
+    fqu(i) = 0.5 * cn * cn * cn * ustar(i) * ustar(i) * ustar(i)      ! m3/s3
 
-C-----------------------------------------------------------------------
-C (3) Dissipation and transport of TKE to thermocline
-C       (tendency in TKE due to dissipation and transport)
-C
-       DISS(I)=0.5*CE*SQRT(TKE_OLD*TKE_OLD*TKE_OLD)   !m3/s3
-       TRAN(I)=0.5*CF*SQRT(TKE_OLD*TKE_OLD*TKE_OLD)   !m3/s3
+    !-----------------------------------------------------------------------
+    ! (3) dissipation and transport of tke to thermocline
+    !       (tendency in tke due to dissipation and transport)
+    !
+    diss(i) = 0.5 * ce * sqrt(tke_old * tke_old * tke_old)   ! m3/s3
+    tran(i) = 0.5 * cf * sqrt(tke_old * tke_old * tke_old)   ! m3/s3
 
-C-----------------------------------------------------------------------
-C (4) TKE (m2/s2)
-C
-C-- Forced tendency
-       TKE1= (2.0*DELT/HDPTH_OLD)*( FQU(I)  + BFLX(I) )
+    !-----------------------------------------------------------------------
+    ! (4) tke (m2/s2)
+    !
+    !-- forced tendency
+    tke1 = (2.0 * delt/hdpth_old) * ( fqu(i)  + bflx(i) )
 
-C-- Dissipation and transport tendency
-C-- Solved analytically using HDPTH_OLD for MLD  
-       C1=(CE+CF)/HDPTH_OLD
-       TKE2= (1.0/( (0.5*C1*DELT)+(1.0/SQRT(TKE_OLD)) ))
-     >     * (1.0/( (0.5*C1*DELT)+(1.0/SQRT(TKE_OLD)) )) - TKE_OLD
+    !-- dissipation and transport tendency
+    !-- solved analytically using hdpth_old for mld
+    c1 = (ce + cf)/hdpth_old
+    tke2 = (1.0/( (0.5 * c1 * delt) + (1.0/sqrt(tke_old)) )) &
+              * (1.0/( (0.5 * c1 * delt) + (1.0/sqrt(tke_old)) )) - tke_old
 
-       TKE(I)= TKE_OLD + TKE1 + TKE2
-C
-C=======================================================================
-C MIXING LAYER DEPTH (HDPTH) AND TENDENCY (DHDT)
-C
-       DENOM=TKE_OLD-CS*DELU_OLD*DELU_OLD+EXPW(I)*G*HDPTH_OLD*DTEMP(I)
-       IF (ABS(DENOM) .LE. 1.E-10) THEN      
-        IF (ABS(DTEMP(I)) .GT. 1.E-10) THEN   
-C *** set H to shear penetration depth (Pollard et al 1973) ****
-C --need to add correction from Spigel at al 1986
-          HDPTH(I)=CS*DELU_OLD*DELU_OLD/(EXPW(I)*G*DTEMP(I)) 
-C         print*, "reset to shear penetration depth=========: ",HDPTH(I)
-        ELSE
-          HDPTH(I)=HDPTH_OLD
-        ENDIF
-       ELSE
-        HDPTH(I)=HDPTH_OLD + 
-     >           DELT*((CF-CL)*SQRT(TKE_OLD*TKE_OLD*TKE_OLD))/DENOM
-       ENDIF
-C
-C *** limit deepening to a maximum of DHMAX in 1 timestep
-C
-       IF ( (HDPTH(I)-HDPTH_OLD) .GT. DHMAX ) THEN
-         HDPTH(I) = HDPTH_OLD + DHMAX
-       ENDIF
+    tke(i) = tke_old + tke1 + tke2
+    !
+    !=======================================================================
+    ! mixing layer depth (hdpth) and tendency (dhdt)
+    !
+    denom = tke_old - cs * delu_old * delu_old + expw(i) * g * hdpth_old * dtemp(i)
+    if (abs(denom) <= 1.e-10) then
+      if (abs(dtemp(i)) > 1.e-10) then
+        ! *** set h to shear penetration depth (pollard et al 1973) ****
+        ! --need to add correction from spigel at al 1986
+        hdpth(i) = cs * delu_old * delu_old/(expw(i) * g * dtemp(i))
+        !         print*, "reset to shear penetration depth=========: ",hdpth(i)
+      else
+        hdpth(i) = hdpth_old
+      end if
+    else
+      hdpth(i) = hdpth_old + &
+                   delt * ((cf - cl) * sqrt(tke_old * tke_old * tke_old))/denom
+    end if
+    !
+    ! *** limit deepening to a maximum of dhmax in 1 timestep
+    !
+    if ( (hdpth(i) - hdpth_old) > dhmax) then
+      hdpth(i) = hdpth_old + dhmax
+    end if
 
-       DPTHMAX=NLAK(I)*DELZLK
-       HDPTH(I)=MIN(MAX(HDPTH(I),HDPTHMIN),DPTHMAX)
-       DHDT(I)=(HDPTH(I)-HDPTH_OLD)/DELT
+    dpthmax = nlak(i) * delzlk
+    hdpth(i) = min(max(hdpth(i),hdpthmin),dpthmax)
+    dhdt(i) = (hdpth(i) - hdpth_old)/delt
 
-C-----------------------------------------------------------------------
-C MIXED LAYER RETREAT FOLLOWING RAYNER (1980)
-C
-       IF (TKE(I) .LE. TKEMIN) THEN
-        TKE(I)=TKEMIN
-        IF (-BFLX(I) .GE. 1.0E-15) THEN
-         MOL=-HDPTH_OLD*FQU(I)/BFLX(I)   !Monin-Obukhov length
-Cmdm     HDPTH(I)=MAX(HDPTHMIN,MOL)
-         HDPTH(I)=MIN(MAX(MOL,HDPTHMIN),DPTHMAX)
-        ELSE
-         HDPTH(I)=HDPTHMIN
-        ENDIF
-        IF (HDPTH(I) .LE. 0.)   CALL XIT('MIXLYR',-2)
-        DHDT(I)=0.0
-        DELU(I)=0.0
-       ENDIF
-     
-C=======================================================================
-C SHEAR PRODUCTION AND ENTRAINMENT FLUXES DIAGNOSTIC
-C
-       FSHEAR(I)=0.5*CS*DELU_OLD*DELU_OLD*DHDT(I)
-       FENTRA(I)=0.5*EXPW(I)*G*HDPTH_OLD*DTEMP(I)*DHDT(I)
-C
-C=======================================================================
-C MEAN MIXING LAYER MOMENTUM (DELU)
-C
-       DELU(I)=DELU_OLD + DELT*(  (USTAR(I)*USTAR(I)/HDPTH_OLD)
-     >                      - (DHDT(I)*DELU_OLD/HDPTH_OLD) )
-       DELU(I)=MAX(DELU(I),0.)
-       DELTADU=DELU(I)-DELU_OLD
-       IF (DELTADU .GT. DUMAX) THEN
-         DELU(I)=DELU_OLD + DUMAX
-       ENDIF
-C
-C-----------------------------------------------------------------------
-C RESET DELU IF MAXIMUM VALUE REACHED
-C (EG Spigel and Imberger, 1980; Spigel et al 1986) 
-C
-       H2=HLAK(I)-HDPTH(I)
-       IF (H2 .GE. 1.0E-12 .AND. GRED(I) .GT. 0.0) THEN
-         TI=2.0*LLAK(I)/(SQRT(GRED(I)*HDPTH(I)*H2/HLAK(I)))
-       ELSE
-         TI=0.0
-       ENDIF
-       UMAX=USTAR(I)*USTAR(I)*TI/(4.0*HDPTH(I))
-       IF (DELU(I) .GE. UMAX) THEN
-         DELU(I)=0.0
-       ENDIF
-C-----------------------------------------------------------------------
-100   CONTINUE
+    !-----------------------------------------------------------------------
+    ! mixed layer retreat following rayner (1980)
+    !
+    if (tke(i) <= tkemin) then
+      tke(i) = tkemin
+      if ( - bflx(i) >= 1.0e-15) then
+        mol = - hdpth_old * fqu(i)/bflx(i)   ! monin-obukhov length
+        ! mdm     hdpth(i)=max(hdpthmin,mol)
+        hdpth(i) = min(max(mol,hdpthmin),dpthmax)
+      else
+        hdpth(i) = hdpthmin
+      end if
+      if (hdpth(i) <= 0.)   call xit('MIXLYR', - 2)
+      dhdt(i) = 0.0
+      delu(i) = 0.0
+    end if
 
-      RETURN
-      END
+    !=======================================================================
+    ! shear production and entrainment fluxes diagnostic
+    !
+    fshear(i) = 0.5 * cs * delu_old * delu_old * dhdt(i)
+    fentra(i) = 0.5 * expw(i) * g * hdpth_old * dtemp(i) * dhdt(i)
+    !
+    !=======================================================================
+    ! mean mixing layer momentum (delu)
+    !
+    delu(i) = delu_old + delt * (  (ustar(i) * ustar(i)/hdpth_old) &
+                 - (dhdt(i) * delu_old/hdpth_old) )
+    delu(i) = max(delu(i),0.)
+    deltadu = delu(i) - delu_old
+    if (deltadu > dumax) then
+      delu(i) = delu_old + dumax
+    end if
+    !
+    !-----------------------------------------------------------------------
+    ! reset delu if maximum value reached
+    ! (eg spigel and imberger, 1980; spigel et al 1986)
+    !
+    h2 = hlak(i) - hdpth(i)
+    if (h2 >= 1.0e-12 .and. gred(i) > 0.0) then
+      ti = 2.0 * llak(i)/(sqrt(gred(i) * hdpth(i) * h2/hlak(i)))
+    else
+      ti = 0.0
+    end if
+    umax = ustar(i) * ustar(i) * ti/(4.0 * hdpth(i))
+    if (delu(i) >= umax) then
+      delu(i) = 0.0
+    end if
+    !-----------------------------------------------------------------------
+  end do ! loop 100
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

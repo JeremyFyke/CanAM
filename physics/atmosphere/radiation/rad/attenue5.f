@@ -1,169 +1,180 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE ATTENUE5(ATTEN, COEF1, S1, DP, DIP, DT, DT0, RMU,
-     1                    INPT, LC, ISL, IL1, IL2, ILG)
-C
-C     * MAY 01,2012 - M.LAZARE. NEW VERSION FOR GCM16:
-C     *                         - CORRECTS BUG WHICH (IT TURNS OUT)
-C     *                           DOESN'T CHANGE THE BIT-PATTERN
-C     *                           BECAUSE OF PFULL(1)~0.5 BEING
-C     *                           BETWEEN PRESSURE LEVELS IN
-C     *                           STANDP OF ROUTINE PREINTP2, THIS
-C     *                           PART OF THE ROUTINE IS NEVER
-C     *                           ACTIVATED AT THE MOMENT. 
-C     *                           OTHERWISE, THERE WOULD HAVE BEEN A
-C     *                           MEMORY FAULT. THIS REFERS TO THE
-C     *                           CALCULATION OF "N" AT THE START OF
-C     *                           LOOP 2000.
-C     * FEB 09,2009 - J.LI.     PREVIOUS VERSION ATTENUE4 FOR GCM15H/I:
-C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK OR
-C     *                           TEMPORARY WORK ARRAYS TO HOLD
-C     *                           MIXING RATIOS OF GHG DEPENDING ON
-C     *                           A PASSED, SPECIFIED OPTION. 
-C     * APR 18,2008 - M.LAZARE. PREVIOUS VERSION ATTENUE3 FOR GCM15G:
-C     *                         - COSMETIC CHANGE OF N->LC PASSED
-C     *                           IN AND USED IN DIMENSION OF COEF
-C     *                           ARRAY(S), SO THAT IT IS NOT REDEFINED
-C     *                           AND PASSED BACK OUT TO CALLING
-C     *                           ROUTINE, CHANGING VALUE IN DATA
-C     *                           STATEMENT!
-C     *                         - COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *                           FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                           OF "RADFORCE" MODEL OPTION. 
-C     * DEC 05,2007 - M.LAZARE/ NEW VERSION FOR GCM15G:
-C     *               J.LI.     - WORK ARRAY "S1" NOW LOCAL INSTEAD
-C     *                           OF PASSED IN.
-C     *                         - METHANE CONTRIBUTION ADDED THROUGH
-C     *                           NG=4. 
-C     * MAY 05,2006 - M.LAZARE. PREVIOUS VERSION ATTENUE2 FOR GCM15E/F:
-C     *                         - IMPLEMENT RPN FIX FOR INPT.
-C     *                         PREVIOUS VERSION ATTENUE BY JIANGNAN LI.
-C----------------------------------------------------------------------C
-C     THIS SUBROUTINE CALCULATES THE DOWNWARD FLUX ATTENUATION ABOVE   C
-C     THE MODEL TOP LEVEL                                              C
-C     ISL = 1 FOR SOLAR, ISL = 2 FOR INFRARED.                         C
-C     NG = 1, H2O; NG = 2, O3; NG = 3, CO2; NG = 6, O2                 C
-C     ASSUMING THE TEMPERATURE AT 0.0005 MB IS 210 K                   C
-C                                                                      C
-C     ATTEN: FOR SOLAR: THE ATTENUATION FACTOR FOR DOWNWARD FLUX FROM  C
-C            TOA TO THE MODEL TOP LEVEL; FOR LONGWAVE: THE OPTICAL     C
-C            / DIFFUSE FACTOR                                          C
-C     DP:    AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).    C
-C     O3:    O3 MASS MIXING RATIO                                      C
-C     Q:     WATER VAPOR MASS MIXING RATIO                             C
-C     DIP:   INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO            C
-C            NEIGHBORING STANDARD INPUT DATA PRESSURE LEVELS           C
-C     DT:    LAYER TEMPERATURE - 250 K                                 C
-C     DT0:   TEMPERATURE IN MOON LAYER - 250 K                         C
-C     RMU:   COS OF SOLAR ZENITH ANGLE                                 C
-C----------------------------------------------------------------------C
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL  ATTEN(ILG)  !<Variable description\f$[units]\f$
-      REAL  COEF1(5,LC) !<Variable description\f$[units]\f$
-      REAL  DP(ILG)     !<Variable description\f$[units]\f$
-      REAL  S1(ILG)     !<Variable description\f$[units]\f$
-      REAL  DIP(ILG)    !<Variable description\f$[units]\f$
-      REAL  DT(ILG)     !<Variable description\f$[units]\f$
-      REAL  DT0(ILG)    !<Variable description\f$[units]\f$
-      REAL  RMU(ILG)    !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      DATA RU / 1.6487213 /
-C=======================================================================
-C
-      IF (ISL .EQ. 1)                                               THEN
-       IF(INPT(1).LT.950)                                           THEN
-        DO 1000 I = IL1, IL2
-          N =  INPT(I)
-          NM1 =  MAX (N - 1, 1)
-          X1       =   COEF1(1,NM1) + DT0(I) * (COEF1(2,NM1) + DT0(I) *
-     1                (COEF1(3,NM1) + DT0(I) * (COEF1(4,NM1) + DT0(I) *
-     2                 COEF1(5,1))))
-          X2       =   COEF1(1,N) + DT(I) * (COEF1(2,N) + DT(I) *
-     1                (COEF1(3,N) + DT(I) * (COEF1(4,N) + DT(I) *
-     2                 COEF1(5,N))))
-C
-          TAU      =  (X1 + (X2 - X1) * DIP(I)) * 1.02 * S1(I) * DP(I)
-C
-          ATTEN(I) =   EXP( - TAU / RMU(I))
- 1000   CONTINUE
-       ELSE
-        N =  INPT(1) - 1000
-        NM1 =  MAX (N - 1, 1)
-        DO 1002 I = IL1, IL2
-          X1       =   COEF1(1,NM1) + DT0(I) * (COEF1(2,NM1) + DT0(I) *
-     1                (COEF1(3,NM1) + DT0(I) * (COEF1(4,NM1) + DT0(I) *
-     2                 COEF1(5,1))))
-          X2       =   COEF1(1,N) + DT(I) * (COEF1(2,N) + DT(I) *
-     1                (COEF1(3,N) + DT(I) * (COEF1(4,N) + DT(I) *
-     2                 COEF1(5,N))))
-C
-          TAU      =  (X1 + (X2 - X1) * DIP(I)) * 1.02 * S1(I) * DP(I)
-C
-          ATTEN(I) =   EXP( - TAU / RMU(I))
- 1002   CONTINUE
-       ENDIF
-C
-      ELSE
-       IF(INPT(1).LT.950)                                          THEN
-        DO 2000 I = IL1, IL2
-          N =  INPT(I)
-          NM1 =  MAX (N - 1, 1)
-          X1       =   COEF1(1,NM1) + DT0(I) * (COEF1(2,NM1) + DT0(I) *
-     1                (COEF1(3,NM1) + DT0(I) * (COEF1(4,NM1) + DT0(I) *
-     2                 COEF1(5,1))))
-          X2       =   COEF1(1,N) + DT(I) * (COEF1(2,N) + DT(I) *
-     1                (COEF1(3,N) + DT(I) * (COEF1(4,N) + DT(I) *
-     2                 COEF1(5,N))))
-C
-          TAU      =  (X1 + (X2 - X1) * DIP(I)) * 1.02 * S1(I) * DP(I)
-C
-          ATTEN(I) =   RU * TAU
- 2000   CONTINUE
-       ELSE
-        N =  INPT(1) - 1000
-        NM1 =  MAX (N - 1, 1)
-        DO 2002 I = IL1, IL2
-          X1       =   COEF1(1,NM1) + DT0(I) * (COEF1(2,NM1) + DT0(I) *
-     1                (COEF1(3,NM1) + DT0(I) * (COEF1(4,NM1) + DT0(I) *
-     2                 COEF1(5,1))))
-          X2       =   COEF1(1,N) + DT(I) * (COEF1(2,N) + DT(I) *
-     1                (COEF1(3,N) + DT(I) * (COEF1(4,N) + DT(I) *
-     2                 COEF1(5,N))))
-C
-          TAU      =  (X1 + (X2 - X1) * DIP(I)) * 1.02 * S1(I) * DP(I)
-C
-          ATTEN(I) =   RU * TAU
- 2002   CONTINUE
-       ENDIF 
-      ENDIF
-C
-      RETURN
-      END
+subroutine attenue5(atten, coef1, s1, dp, dip, dt, dt0, rmu, &
+                    inpt, lc, isl, il1, il2, ilg)
+  !
+  !     * may 01,2012 - m.lazare. new version for gcm16:
+  !     *                         - corrects bug which (it turns out)
+  !     *                           doesn't change the bit-pattern
+  !     *                           because of pfull(1)~0.5 being
+  !     *                           between pressure levels in
+  !     *                           standp of routine preintp2, this
+  !     *                           part of the routine is never
+  !     *                           activated at the moment.
+  !     *                           otherwise, there would have been a
+  !     *                           memory fault. this refers to the
+  !     *                           calculation of "n" at the start of
+  !     *                           loop 2000.
+  !     * feb 09,2009 - j.li.     previous version attenue4 for gcm15h/i:
+  !     *                         - 3d ghg implemented, thus no need
+  !     *                           for "trace" common block or
+  !     *                           temporary work arrays to hold
+  !     *                           mixing ratios of ghg depending on
+  !     *                           a passed, specified option.
+  !     * apr 18,2008 - m.lazare. previous version attenue3 for gcm15g:
+  !     *                         - cosmetic change of n->lc passed
+  !     *                           in and used in dimension of coef
+  !     *                           array(s), so that it is not redefined
+  !     *                           and passed back out to calling
+  !     *                           routine, changing value in data
+  !     *                           statement !
+  !     *                         - cosmetic change to add threadprivate
+  !     *                           for common block "trace", in support
+  !     *                           of "radforce" model option.
+  !     * dec 05,2007 - m.lazare/ new version for gcm15g:
+  !     *               j.li.     - work array "s1" now local instead
+  !     *                           of passed in.
+  !     *                         - methane contribution added through
+  !     *                           ng=4.
+  !     * may 05,2006 - m.lazare. previous version attenue2 for gcm15e/f:
+  !     *                         - implement rpn fix for inpt.
+  !     *                         previous version attenue by jiangnan li.
+  !----------------------------------------------------------------------c
+  !     this subroutine calculates the downward flux attenuation above   c
+  !     the model top level                                              c
+  !     isl = 1 for solar, isl = 2 for infrared.                         c
+  !     ng = 1, h2o; ng = 2, o3; ng = 3, co2; ng = 6, o2                 c
+  !     assuming the temperature at 0.0005 mb is 210 k                   c
+  !                                                                      c
+  !     atten: for solar: the attenuation factor for downward flux from  c
+  !            toa to the model top level; for longwave: the optical     c
+  !            / diffuse factor                                          c
+  !     dp:    air mass path for a model layer (exlained in raddriv).    c
+  !     o3:    o3 mass mixing ratio                                      c
+  !     q:     water vapor mass mixing ratio                             c
+  !     dip:   interpretation factor for pressure between two            c
+  !            neighboring standard input data pressure levels           c
+  !     dt:    layer temperature - 250 k                                 c
+  !     dt0:   temperature in moon layer - 250 k                         c
+  !     rmu:   cos of solar zenith angle                                 c
+  !----------------------------------------------------------------------c
+  !
+  implicit none
+  !
+  real, dimension(ilg) :: atten !< Variable description\f$[units]\f$
+  real, dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: s1 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dt !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dt0 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rmu !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: inpt !< Variable description\f$[units]\f$
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: isl
+  integer :: lc
+  integer :: n
+  integer :: nm1
+  real :: ru
+  real :: tau
+  real :: x1
+  real :: x2
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  data ru / 1.6487213 /
+  !=======================================================================
+  !
+  if (isl == 1) then
+    if (inpt(1) < 950) then
+      do i = il1, il2
+        n =  inpt(i)
+        nm1 =  max (n - 1, 1)
+        x1       =   coef1(1,nm1) + dt0(i) * (coef1(2,nm1) + dt0(i) * &
+                   (coef1(3,nm1) + dt0(i) * (coef1(4,nm1) + dt0(i) * &
+                   coef1(5,1))))
+        x2       =   coef1(1,n) + dt(i) * (coef1(2,n) + dt(i) * &
+                   (coef1(3,n) + dt(i) * (coef1(4,n) + dt(i) * &
+                   coef1(5,n))))
+        !
+        tau      =  (x1 + (x2 - x1) * dip(i)) * 1.02 * s1(i) * dp(i)
+        !
+        atten(i) =   exp( - tau / rmu(i))
+      end do ! loop 1000
+    else
+      n =  inpt(1) - 1000
+      nm1 =  max (n - 1, 1)
+      do i = il1, il2
+        x1       =   coef1(1,nm1) + dt0(i) * (coef1(2,nm1) + dt0(i) * &
+                   (coef1(3,nm1) + dt0(i) * (coef1(4,nm1) + dt0(i) * &
+                   coef1(5,1))))
+        x2       =   coef1(1,n) + dt(i) * (coef1(2,n) + dt(i) * &
+                   (coef1(3,n) + dt(i) * (coef1(4,n) + dt(i) * &
+                   coef1(5,n))))
+        !
+        tau      =  (x1 + (x2 - x1) * dip(i)) * 1.02 * s1(i) * dp(i)
+        !
+        atten(i) =   exp( - tau / rmu(i))
+      end do ! loop 1002
+    end if
+    !
+  else
+    if (inpt(1) < 950) then
+      do i = il1, il2
+        n =  inpt(i)
+        nm1 =  max (n - 1, 1)
+        x1       =   coef1(1,nm1) + dt0(i) * (coef1(2,nm1) + dt0(i) * &
+                   (coef1(3,nm1) + dt0(i) * (coef1(4,nm1) + dt0(i) * &
+                   coef1(5,1))))
+        x2       =   coef1(1,n) + dt(i) * (coef1(2,n) + dt(i) * &
+                   (coef1(3,n) + dt(i) * (coef1(4,n) + dt(i) * &
+                   coef1(5,n))))
+        !
+        tau      =  (x1 + (x2 - x1) * dip(i)) * 1.02 * s1(i) * dp(i)
+        !
+        atten(i) =   ru * tau
+      end do ! loop 2000
+    else
+      n =  inpt(1) - 1000
+      nm1 =  max (n - 1, 1)
+      do i = il1, il2
+        x1       =   coef1(1,nm1) + dt0(i) * (coef1(2,nm1) + dt0(i) * &
+                   (coef1(3,nm1) + dt0(i) * (coef1(4,nm1) + dt0(i) * &
+                   coef1(5,1))))
+        x2       =   coef1(1,n) + dt(i) * (coef1(2,n) + dt(i) * &
+                   (coef1(3,n) + dt(i) * (coef1(4,n) + dt(i) * &
+                   coef1(5,n))))
+        !
+        tau      =  (x1 + (x2 - x1) * dip(i)) * 1.02 * s1(i) * dp(i)
+        !
+        atten(i) =   ru * tau
+      end do ! loop 2002
+    end if
+  end if
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

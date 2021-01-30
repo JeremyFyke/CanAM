@@ -1,77 +1,78 @@
-      SUBROUTINE SDDENS(PIDDN,PIFRC,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATION OF DRY AEROSOL DENSITY FOR INTERNALLY MIXED AEROSOL.
-!
-!     HISTORY:
-!     --------
-!     * APR 07/2006 - K.VONSALZEN   NEW.
-!
-!     ************************ INDEX OF VARIABLES **********************
-!
-!     PRIMARY INPUT/OUTPUT VARIABLES (ARGUMENT LIST):
-!
-! I   ILGA     NUMBER OF GRID POINTS IN HORIZONTAL DIRECTION
-! I   LEVA     NUMBER OF GRID POINTA IN VERTICAL DIRECTION
-! I   PIFRC    AEROSOL SPECIES MASS FRACTION
-! O   PIDDN    DENSITY OF DRY AEROSOL PARTICLE (KG/M3), INT. MIXTURE
-!
-!     SECONDARY INPUT/OUTPUT VARIABLES (VIA MODULES AND COMMON BLOCKS):
-!
-! I   AINTF%TP(:)%DENS
-!              DRY PARTICLE DENSITY (KG/M3), INT. MIXTURE
-! I   ISAINT   NUMBER OF AEROSOL TRACERS, INT. MIXTURE
-! I   KINT     NUMBER OF INTERNALLY MIXED AEROSOL TYPES, INT. MIXTURE
-! I   SINTF%ISAER(:)%ISI
-!              AEROSOL TRACER INDEX, INT. MIXTURE
-! I   SINTF%ISAER(:)%ITYP(:)
-!              AEROSOL TYPE INDEX, INT. MIXTURE
-! I   SINTF%ISAER(:)%ITYPT
-!              NUMBER OF AEROSOL TYPES, INT. MIXTURE
-! I   YTINY    SMALLEST VALID NUMBER
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: PIDDN
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: DM0,DV0
-!
-!-----------------------------------------------------------------------
-!
-      IF ( ISAINT > 0 ) THEN
-!
-!       * ALLOCATE AND INITIALIZE WORK ARRAYS.
-!
-        ALLOCATE(DM0(ILGA,LEVA,ISAINT))
-        ALLOCATE(DV0(ILGA,LEVA,ISAINT))
-        DM0=0.
-        DV0=0.
-!
-!       * AEROSOL MASSES AND VOLUMES IN EACH SECTION.
-!
-        DO IS=1,ISAINT
-          DO KXT=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(KXT)
-            ISI=SINTF%ISAER(IS)%ISI
-            DM0(:,:,IS)=DM0(:,:,IS)+PIFRC(:,:,ISI,KX)
-            DV0(:,:,IS)=DV0(:,:,IS)+PIFRC(:,:,ISI,KX)/AINTF%TP(KX)%DENS
-          ENDDO
-        ENDDO
-        PIDDN=YNA
-        WHERE ( DV0 > MAX(DM0/YLARGE,YTINY) )
-          PIDDN=DM0/DV0
-        ENDWHERE
-!
-!       * DEALLOCATE WORK ARRAYS.
-!
-        DEALLOCATE(DM0)
-        DEALLOCATE(DV0)
-      ENDIF
-!
-      END SUBROUTINE SDDENS
+subroutine sddens(piddn,pifrc,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     calculation of dry aerosol density for internally mixed aerosol.
+  !
+  !     history:
+  !     --------
+  !     * apr 07/2006 - k.vonsalzen   new.
+  !
+  !     ************************ index of variables **********************
+  !
+  !     primary input/output variables (argument list):
+  !
+  ! i   ilga     number of grid points in horizontal direction
+  ! i   leva     number of grid pointa in vertical direction
+  ! i   pifrc    aerosol species mass fraction
+  ! o   piddn    density of dry aerosol particle (kg/m3), int. mixture
+  !
+  !     secondary input/output variables (via modules and common blocks):
+  !
+  ! i   aintf%tp(:)%dens
+  !              dry particle density (kg/m3), int. mixture
+  ! i   isaint   number of aerosol tracers, int. mixture
+  ! i   kint     number of internally mixed aerosol types, int. mixture
+  ! i   sintf%isaer(:)%isi
+  !              aerosol tracer index, int. mixture
+  ! i   sintf%isaer(:)%ityp(:)
+  !              aerosol type index, int. mixture
+  ! i   sintf%isaer(:)%itypt
+  !              number of aerosol types, int. mixture
+  ! i   ytiny    smallest valid number
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(out), dimension(ilga,leva,isaint) :: piddn
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  real, allocatable, dimension(:,:,:) :: dm0,dv0
+  !
+  !-----------------------------------------------------------------------
+  !
+  if (isaint > 0) then
+    !
+    !       * allocate and initialize work arrays.
+    !
+    allocate(dm0(ilga,leva,isaint))
+    allocate(dv0(ilga,leva,isaint))
+    dm0 = 0.
+    dv0 = 0.
+    !
+    !       * aerosol masses and volumes in each section.
+    !
+    do is = 1,isaint
+      do kxt = 1,sintf%isaer(is)%itypt
+        kx = sintf%isaer(is)%ityp(kxt)
+        isi = sintf%isaer(is)%isi
+        dm0(:,:,is) = dm0(:,:,is) + pifrc(:,:,isi,kx)
+        dv0(:,:,is) = dv0(:,:,is) + pifrc(:,:,isi,kx)/aintf%tp(kx)%dens
+      end do
+    end do
+    piddn = yna
+    where (dv0 > max(dm0/ylarge,ytiny) )
+      piddn = dm0/dv0
+    end where
+    !
+    !       * deallocate work arrays.
+    !
+    deallocate(dm0)
+    deallocate(dv0)
+  end if
+  !
+end subroutine sddens

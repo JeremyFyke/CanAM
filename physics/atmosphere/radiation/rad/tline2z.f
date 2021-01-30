@@ -1,146 +1,161 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TLINE2Z(TAUG, COEF1, COEF2, S1, S2, DP, DIP, DT,
-     1                   INPT, LEV1, GH, LC, IL1, IL2, ILG, LAY)
-C
-C     * FEB 09,2009 - J.LI.     NEW VERSION FOR GCM15H:
-C     *                         - 3D GHG IMPLEMENTED, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK OR
-C     *                           TEMPORARY WORK ARRAYS TO HOLD
-C     *                           MIXING RATIOS OF GHG DEPENDING ON
-C     *                           A PASSED, SPECIFIED OPTION. 
-C     * APR 18,2008 - M.LAZARE. PREVIOUS VERSION TLINE2Y FOR GCM15G:
-C     *                         - COSMETIC CHANGE OF N->LC PASSED
-C     *                           IN AND USED IN DIMENSION OF COEF
-C     *                           ARRAY(S), SO THAT IT IS NOT REDEFINED
-C     *                           AND PASSED BACK OUT TO CALLING
-C     *                           ROUTINE, CHANGING VALUE IN DATA
-C     *                           STATEMENT!
-C     *                         - COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *                           FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                           OF "RADFORCE" MODEL OPTION. 
-C     *                         - WORK ARRAY "S2" NOW LOCAL INSTEAD OF
-C     *                           PASSED-IN WORKSPACE. 
-C     * MAY 05,2006 - M.LAZARE. PREVIOUS VERSION TLINE2X FOR GCM15E/F:
-C     *                         - IMPLEMENT RPN FIX FOR INPT.
-C     * APR 25,2003 - J.LI.     PREVIOUS VERSION TLINE2 FOR GCM15D.
-C----------------------------------------------------------------------C
-C     THE SAME AS TLINE1, BUT WITH TWO MIXED GASES, ONE MUST BE H2O    C
-C                                                                      C
-C     TAUG: GASEOUS OPTICAL DEPTH                                      C
-C     S1:   INPUT H2O MIXING RATIO FOR EACH LAYER                      C
-C     S:    INPUT ANOTHER GAS MIXING RATIO FOR EACH LAYER              C
-C     DP:   AIR MASS PATH FOR A MODEL LAYER (EXLAINED IN RADDRIV).     C
-C     DIP:  INTERPRETATION FACTOR FOR PRESSURE BETWEEN TWO NEIGHBORING C
-C           STANDARD INPUT DATA PRESSURE LEVELS                        C
-C     DT:   LAYER TEMPERATURE - 250 K                                  C
-C     INPT: NUMBER OF THE LEVEL FOR THE STANDARD INPUT DATA PRESSURES  C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   TAUG(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   COEF1(5,LC)        !<Variable description\f$[units]\f$
-      REAL   COEF2(5,LC)        !<Variable description\f$[units]\f$
-      REAL   S1(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   S2(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   DP(ILG,LAY)        !<Variable description\f$[units]\f$
-      REAL   DIP(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   DT(ILG,LAY)        !<Variable description\f$[units]\f$
-      INTEGER INPT(ILG,LAY)     !<Variable description\f$[units]\f$
-C
-      LOGICAL GH                !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C=======================================================================
-      IF (GH)                                                       THEN
-        LAY1 =  1
-      ELSE
-        LAY1 =  LEV1
-      ENDIF
-      LAY2   =  LAY
-C
-      DO 2000 K = LAY1, LAY2
-        IF (INPT(1,K) .LT. 950)                                     THEN
-          DO 1000 I = IL1, IL2
-            M  =  INPT(I,K)
-            N  =  M + 1
-            X2        =  COEF1(1,N) + DT(I,K) * (COEF1(2,N) + DT(I,K) * 
-     1                  (COEF1(3,N) + DT(I,K) * (COEF1(4,N) +
-     2                   DT(I,K) * COEF1(5,N))))
-C
-            Y2        =  COEF2(1,N) + DT(I,K) * (COEF2(2,N) + DT(I,K) * 
-     1                  (COEF2(3,N) + DT(I,K) * (COEF2(4,N) +
-     2                   DT(I,K) * COEF2(5,N))))
-            IF (M .GT. 0)                                           THEN
-              X1      =  COEF1(1,M) + DT(I,K) * (COEF1(2,M) + DT(I,K) *
-     1                  (COEF1(3,M) + DT(I,K) * (COEF1(4,M) +
-     2                   DT(I,K) * COEF1(5,M))))
-C
-              Y1      =  COEF2(1,M) + DT(I,K) * (COEF2(2,M) + DT(I,K) * 
-     1                  (COEF2(3,M) + DT(I,K) * (COEF2(4,M) +
-     2                   DT(I,K) * COEF2(5,M))))
-            ELSE
-              X1      =  0.0
-              Y1      =  0.0
-            ENDIF
-C
-            TAUG(I,K) = ( (X1 + (X2 - X1) * DIP(I,K)) * S1(I,K) +
-     1                    (Y1 + (Y2 - Y1) * DIP(I,K)) * S2(I,K) ) * 
-     1                     DP(I,K)
- 1000     CONTINUE        
-        ELSE
-          M  =  INPT(1,K) - 1000
-          N  =  M + 1
-          DO 1500 I = IL1, IL2
-            X2        =  COEF1(1,N) + DT(I,K) * (COEF1(2,N) + DT(I,K) *
-     1                  (COEF1(3,N) + DT(I,K) * (COEF1(4,N) +
-     2                   DT(I,K) * COEF1(5,N))))
-C
-            Y2        =  COEF2(1,N) + DT(I,K) * (COEF2(2,N) + DT(I,K) *
-     1                  (COEF2(3,N) + DT(I,K) * (COEF2(4,N) +
-     2                   DT(I,K) * COEF2(5,N))))
-            IF (M .GT. 0)                                           THEN
-              X1      =  COEF1(1,M) + DT(I,K) * (COEF1(2,M) + DT(I,K) *
-     1                  (COEF1(3,M) + DT(I,K) * (COEF1(4,M) +
-     2                   DT(I,K) * COEF1(5,M))))
-C
-              Y1      =  COEF2(1,M) + DT(I,K) * (COEF2(2,M) + DT(I,K) *
-     1                  (COEF2(3,M) + DT(I,K) * (COEF2(4,M) +
-     2                   DT(I,K) * COEF2(5,M))))
-            ELSE
-              X1      =  0.0
-              Y1      =  0.0
-            ENDIF
-C
-            TAUG(I,K) = ( (X1 + (X2 - X1) * DIP(I,K)) * S1(I,K) +
-     1                    (Y1 + (Y2 - Y1) * DIP(I,K)) * S2(I,K) ) *
-     1                     DP(I,K)
- 1500     CONTINUE
-        ENDIF 
- 2000 CONTINUE
-C
-      RETURN
-      END
+subroutine tline2z(taug, coef1, coef2, s1, s2, dp, dip, dt, &
+                   inpt, lev1, gh, lc, il1, il2, ilg, lay)
+  !
+  !     * feb 09,2009 - j.li.     new version for gcm15h:
+  !     *                         - 3d ghg implemented, thus no need
+  !     *                           for "trace" common block or
+  !     *                           temporary work arrays to hold
+  !     *                           mixing ratios of ghg depending on
+  !     *                           a passed, specified option.
+  !     * apr 18,2008 - m.lazare. previous version tline2y for gcm15g:
+  !     *                         - cosmetic change of n->lc passed
+  !     *                           in and used in dimension of coef
+  !     *                           array(s), so that it is not redefined
+  !     *                           and passed back out to calling
+  !     *                           routine, changing value in data
+  !     *                           statement !
+  !     *                         - cosmetic change to add threadprivate
+  !     *                           for common block "trace", in support
+  !     *                           of "radforce" model option.
+  !     *                         - work array "s2" now local instead of
+  !     *                           passed-in workspace.
+  !     * may 05,2006 - m.lazare. previous version tline2x for gcm15e/f:
+  !     *                         - implement rpn fix for inpt.
+  !     * apr 25,2003 - j.li.     previous version tline2 for gcm15d.
+  !----------------------------------------------------------------------c
+  !     the same as tline1, but with two mixed gases, one must be h2o    c
+  !                                                                      c
+  !     taug: gaseous optical depth                                      c
+  !     s1:   input h2o mixing ratio for each layer                      c
+  !     s:    input another gas mixing ratio for each layer              c
+  !     dp:   air mass path for a model layer (exlained in raddriv).     c
+  !     dip:  interpretation factor for pressure between two neighboring c
+  !           standard input data pressure levels                        c
+  !     dt:   layer temperature - 250 k                                  c
+  !     inpt: number of the level for the standard input data pressures  c
+  !----------------------------------------------------------------------c
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: k
+  integer :: lay
+  integer :: lay1
+  integer :: lay2
+  integer :: lc
+  integer :: lev1
+  integer :: m
+  integer :: n
+  real :: x1
+  real :: x2
+  real :: y1
+  real :: y2
+  !
+  real, dimension(ilg,lay) :: taug !< Variable description\f$[units]\f$
+  real, dimension(5,lc) :: coef1 !< Variable description\f$[units]\f$
+  real, dimension(5,lc) :: coef2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: s1 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: s2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dp !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dip !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: dt !< Variable description\f$[units]\f$
+  integer, dimension(ilg,lay) :: inpt !< Variable description\f$[units]\f$
+  !
+  logical gh                !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !=======================================================================
+  if (gh) then
+    lay1 =  1
+  else
+    lay1 =  lev1
+  end if
+  lay2   =  lay
+  !
+  do k = lay1, lay2
+    if (inpt(1,k) < 950) then
+      do i = il1, il2
+        m  =  inpt(i,k)
+        n  =  m + 1
+        x2        =  coef1(1,n) + dt(i,k) * (coef1(2,n) + dt(i,k) * &
+                    (coef1(3,n) + dt(i,k) * (coef1(4,n) + &
+                    dt(i,k) * coef1(5,n))))
+        !
+        y2        =  coef2(1,n) + dt(i,k) * (coef2(2,n) + dt(i,k) * &
+                    (coef2(3,n) + dt(i,k) * (coef2(4,n) + &
+                    dt(i,k) * coef2(5,n))))
+        if (m > 0) then
+          x1      =  coef1(1,m) + dt(i,k) * (coef1(2,m) + dt(i,k) * &
+                    (coef1(3,m) + dt(i,k) * (coef1(4,m) + &
+                    dt(i,k) * coef1(5,m))))
+          !
+          y1      =  coef2(1,m) + dt(i,k) * (coef2(2,m) + dt(i,k) * &
+                    (coef2(3,m) + dt(i,k) * (coef2(4,m) + &
+                    dt(i,k) * coef2(5,m))))
+        else
+          x1      =  0.0
+          y1      =  0.0
+        end if
+        !
+        taug(i,k) = ( (x1 + (x2 - x1) * dip(i,k)) * s1(i,k) + &
+                    (y1 + (y2 - y1) * dip(i,k)) * s2(i,k) ) * &
+                    dp(i,k)
+      end do ! loop 1000
+    else
+      m  =  inpt(1,k) - 1000
+      n  =  m + 1
+      do i = il1, il2
+        x2        =  coef1(1,n) + dt(i,k) * (coef1(2,n) + dt(i,k) * &
+                    (coef1(3,n) + dt(i,k) * (coef1(4,n) + &
+                    dt(i,k) * coef1(5,n))))
+        !
+        y2        =  coef2(1,n) + dt(i,k) * (coef2(2,n) + dt(i,k) * &
+                    (coef2(3,n) + dt(i,k) * (coef2(4,n) + &
+                    dt(i,k) * coef2(5,n))))
+        if (m > 0) then
+          x1      =  coef1(1,m) + dt(i,k) * (coef1(2,m) + dt(i,k) * &
+                    (coef1(3,m) + dt(i,k) * (coef1(4,m) + &
+                    dt(i,k) * coef1(5,m))))
+          !
+          y1      =  coef2(1,m) + dt(i,k) * (coef2(2,m) + dt(i,k) * &
+                    (coef2(3,m) + dt(i,k) * (coef2(4,m) + &
+                    dt(i,k) * coef2(5,m))))
+        else
+          x1      =  0.0
+          y1      =  0.0
+        end if
+        !
+        taug(i,k) = ( (x1 + (x2 - x1) * dip(i,k)) * s1(i,k) + &
+                    (y1 + (y2 - y1) * dip(i,k)) * s2(i,k) ) * &
+                    dp(i,k)
+      end do ! loop 1500
+    end if
+  end do ! loop 2000
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

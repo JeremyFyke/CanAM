@@ -1,57 +1,71 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!       
-      SUBROUTINE INTCAC(EOSTROW,EOSTROL,
-     1                  IL1,IL2,ILG,ILEV,DELT,GMT,IDAY,MDAY,ISULF)
-C
-C     * KNUT VON SALZEN - FEB 07,2009. NEW ROUTINE FOR GCM15H TO DO 
-C     *                                INTERPOLATION OF EOST 
-C     *                                (USED TO BE DONE BEFORE
-C     *                                IN INTCHEM2).
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N) 
-C 
-C     * SURFACE EMISSIONS/CONCENTRATIONS.
-C
-      REAL   EOSTROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   EOSTROL(ILG)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY. 
-C
-      DAY=REAL(IDAY)+GMT/86400. 
-      FMDAY=REAL(MDAY) 
-      IF(FMDAY.LT.DAY) FMDAY=FMDAY+365. 
-      DAYSM=FMDAY-DAY 
-      ISTEPSM=NINT(DAYSM*86400./DELT)
-      STEPSM=REAL(ISTEPSM)
-C 
-C     * GENERAL INTERPOLATION.
-C 
-      DO 210 I=IL1,IL2
-        EOSTROW(I)  = ((STEPSM-1.) * EOSTROW(I) + EOSTROL(I)) / STEPSM 
-  210 CONTINUE
-C 
-      RETURN
-      END 
+!
+subroutine intcac(eostrow,eostrol, &
+                  il1,il2,ilg,ilev,delt,gmt,iday,mday,isulf)
+  !
+  !     * knut von salzen - feb 07,2009. new routine for gcm15h to do
+  !     *                                interpolation of eost
+  !     *                                (used to be done before
+  !     *                                in intchem2).
+  implicit none
+  real :: day
+  real :: daysm
+  real :: delt
+  real :: fmday
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: istepsm
+  integer :: isulf
+  integer :: mday
+  real :: stepsm
+  !
+  !     * surface emissions/concentrations.
+  !
+  real, dimension(ilg) :: eostrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: eostrol !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  day = real(iday) + gmt/86400.
+  fmday = real(mday)
+  if (fmday < day) fmday = fmday + 365.
+  daysm = fmday - day
+  istepsm = nint(daysm * 86400./delt)
+  stepsm = real(istepsm)
+  !
+  !     * general interpolation.
+  !
+  do i = il1,il2
+    eostrow(i)  = ((stepsm - 1.) * eostrow(i) + eostrol(i)) / stepsm
+  end do ! loop 210
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

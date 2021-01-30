@@ -1,148 +1,192 @@
-      SUBROUTINE PGRWTHS (TMAS,RESM,FRC,I0L,I0R, &
-                          DP0L,DP1L,DP2L,DP3L,DM1L,DM2L,DM3L, &
-                          DP0R,DP1R,DP2R,DP3R,DM1R,DM2R,DM3R, &
-                          DP0S,DP1S,DP2S,DP3S,DM1S,DM2S,DM3S, &
-                          CGR1,CGR2,PN0,DRYDN,ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     PARTICLE GROWTH FROM CONDENSATION OF AEROSOL MASS WITH AN
-!     ASSOCIATED CHANGE IN PARTICLE RADIUS R -> R+C/R.
-!
-!     IT IS ASSUMED THAT SECTIONS INITIALLY HAVE THE SAME SIZE AND THAT
-!     GROWTH LEADS TO A AN EQUAL OR SMALLER WIDTH OF EACH SECTION.
-!     THE SUBROUTINE TREATS GROWTH IN PARTICLE SIZE SPACE BASED ON
-!     A LAGRANGIAN APPROACH.
-!
-!     HISTORY:
-!     --------
-!     * FEB 19/2010 - K.VONSALZEN   CORRECT USE OF MASS FRACTION
-!     * FEB 20/2005 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL(R8), INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: TMAS
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) :: RESM
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                    CGR1,CGR2,PN0,DRYDN,FRC
-      REAL(R8), INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: &
-                                    DP0L,DP1L,DP2L,DP3L,DM1L,DM2L,DM3L, &
-                                    DP0R,DP1R,DP2R,DP3R,DM1R,DM2R,DM3R, &
-                                    DP0S,DP1S,DP2S,DP3S,DM1S,DM2S,DM3S
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: I0L,I0R
-      REAL(R8) :: C0,C1,C2,TP0L,TP1L,TP2L,TP3L,TP0R,TP1R,TP2R,TP3R, &
-                  TP0S,TP1S,TP2S,TP3S,TM1L,TM2L,TM3L,TM1R,TM2R,TM3R, &
-                  TM1S,TM2S,TM3S
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      TMAS=0.
-!
-!-----------------------------------------------------------------------
-!     * CALCULATE NUMBER AND MASS IN EACH SECTION.
-!
-      DO ISI=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-!
-!        * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE LEFT-HAND
-!        * SIDE PART OF THE MODIFIED SECTION.
-!
-         IS=I0L(IL,L,ISI)
-         IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-                                                                )  THEN
-!
-!          * MASS SIZE DISTRIBUTION FROM
-!          * M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
-!
-           CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
-           C0=CT*FRC(IL,L,ISI)
-           C1=CGR1(IL,L,ISI)
-           C2=CGR2(IL,L,ISI)
-           TP0L=DP0L(IL,L,ISI)
-           TP1L=DP1L(IL,L,ISI)
-           TP2L=DP2L(IL,L,ISI)
-           TP3L=DP3L(IL,L,ISI)
-           TM1L=DM1L(IL,L,ISI)
-           TM2L=DM2L(IL,L,ISI)
-           TM3L=DM3L(IL,L,ISI)
-           TMAS(IL,L,IS)=TMAS(IL,L,IS)+C0*TP3L &
-                                    +CT*(3._R8*TP2L*C2+3._R8*TP1L*(C1 &
-                                    +C2**2)+TP0L*C2*(6._R8*C1+C2**2) &
-                                    +3._R8*TM1L*C1*(C1+C2**2) &
-                                    +3._R8*TM2L*(C1**2*C2)+TM3L*C1**3)
-         ENDIF
-!
-!        * CALCULATE CONTRIBUTION IN EACH SECTION FROM THE RIGHT-HAND
-!        * SIDE PART OF THE MODIFIED SECTION.
-!
-         IS=I0R(IL,L,ISI)
-         IF ( IS >= 1 .AND. IS <= ISEC .AND. PN0(IL,L,ISI) > YTINY &
-             .AND. I0L(IL,L,ISI) /= IS                          )  THEN
-!
-!          * MASS SIZE DISTRIBUTION FROM
-!          * M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
-!
-           CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
-           C0=CT*FRC(IL,L,ISI)
-           C1=CGR1(IL,L,ISI)
-           C2=CGR2(IL,L,ISI)
-           TP0R=DP0R(IL,L,ISI)
-           TP1R=DP1R(IL,L,ISI)
-           TP2R=DP2R(IL,L,ISI)
-           TP3R=DP3R(IL,L,ISI)
-           TM1R=DM1R(IL,L,ISI)
-           TM2R=DM2R(IL,L,ISI)
-           TM3R=DM3R(IL,L,ISI)
-           TMAS(IL,L,IS)=TMAS(IL,L,IS)+C0*TP3R &
-                                    +CT*(3._R8*TP2R*C2+3._R8*TP1R*(C1 &
-                                    +C2**2)+TP0R*C2*(6._R8*C1+C2**2) &
-                                    +3._R8*TM1R*C1*(C1+C2**2) &
-                                    +3._R8*TM2R*(C1**2*C2)+TM3R*C1**3)
-         ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * RESIDUUM DUE TO PARTICLES GROWING TO SIZES LARGER THAN
-!     * THE SPECTRUM CUTOFF.
-!
-      DO ISI=1,ISEC
-      DO L=1,LEVA
-      DO IL=1,ILGA
-         IF ( (I0R(IL,L,ISI) == (ISEC+1) .OR. I0L(IL,L,ISI) == 0) &
-            .AND. PN0(IL,L,ISI) > YTINY ) THEN
-!
-!          * MASS SIZE DISTRIBUTION FROM
-!          * M(PHI(T))=F*(R(T=0)+C/R(T=0))**3*N(PHI(T=0))
-!
-           CT=PN0(IL,L,ISI)*DRYDN(IL,L,ISI)*YCNST
-           C0=CT*FRC(IL,L,ISI)
-           C1=CGR1(IL,L,ISI)
-           C2=CGR2(IL,L,ISI)
-           TP0S=DP0S(IL,L,ISI)
-           TP1S=DP1S(IL,L,ISI)
-           TP2S=DP2S(IL,L,ISI)
-           TP3S=DP3S(IL,L,ISI)
-           TM1S=DM1S(IL,L,ISI)
-           TM2S=DM2S(IL,L,ISI)
-           TM3S=DM3S(IL,L,ISI)
-           RESM(IL,L)=RESM(IL,L)+C0*TP3S &
-                                    +CT*(3._R8*TP2S*C2+3._R8*TP1S*(C1 &
-                                    +C2**2)+TP0S*C2*(6._R8*C1+C2**2) &
-                                    +3._R8*TM1S*C1*(C1+C2**2) &
-                                    +3._R8*TM2S*(C1**2*C2)+TM3S*C1**3)
-         ENDIF
-      ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE PGRWTHS
+subroutine pgrwths (tmas,resm,frc,i0l,i0r, &
+                    dp0l,dp1l,dp2l,dp3l,dm1l,dm2l,dm3l, &
+                    dp0r,dp1r,dp2r,dp3r,dm1r,dm2r,dm3r, &
+                    dp0s,dp1s,dp2s,dp3s,dm1s,dm2s,dm3s, &
+                    cgr1,cgr2,pn0,drydn,ilga,leva,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     particle growth from condensation of aerosol mass with an
+  !     associated change in particle radius r -> r+c/r.
+  !
+  !     it is assumed that sections initially have the same size and that
+  !     growth leads to a an equal or smaller width of each section.
+  !     the subroutine treats growth in particle size space based on
+  !     a lagrangian approach.
+  !
+  !     history:
+  !     --------
+  !     * feb 19/2010 - k.vonsalzen   correct use of mass fraction
+  !     * feb 20/2005 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real(r8), intent(out), dimension(ilga,leva,isec) :: tmas
+  real, intent(inout), dimension(ilga,leva) :: resm
+  real, intent(in), dimension(ilga,leva,isec) :: cgr1
+  real, intent(in), dimension(ilga,leva,isec) :: cgr2
+  real, intent(in), dimension(ilga,leva,isec) :: pn0
+  real, intent(in), dimension(ilga,leva,isec) :: drydn
+  real, intent(in), dimension(ilga,leva,isec) :: frc
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3l
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3r
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp0s
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp1s
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp2s
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dp3s
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm1s
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm2s
+  real(r8), intent(in), dimension(ilga,leva,isec) :: dm3s
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  integer, intent(in) :: isec
+  integer, intent(in), dimension(ilga,leva,isec) :: i0l
+  integer, intent(in), dimension(ilga,leva,isec) :: i0r
+  real(r8) :: c0
+  real(r8) :: c1
+  real(r8) :: c2
+  real(r8) :: tp0l
+  real(r8) :: tp1l
+  real(r8) :: tp2l
+  real(r8) :: tp3l
+  real(r8) :: tp0r
+  real(r8) :: tp1r
+  real(r8) :: tp2r
+  real(r8) :: tp3r
+  real(r8) :: tp0s
+  real(r8) :: tp1s
+  real(r8) :: tp2s
+  real(r8) :: tp3s
+  real(r8) :: tm1l
+  real(r8) :: tm2l
+  real(r8) :: tm3l
+  real(r8) :: tm1r
+  real(r8) :: tm2r
+  real(r8) :: tm3r
+  real(r8) :: tm1s
+  real(r8) :: tm2s
+  real(r8) :: tm3s
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  tmas = 0.
+  !
+  !-----------------------------------------------------------------------
+  !     * calculate number and mass in each section.
+  !
+  do isi = 1,isec
+    do l = 1,leva
+      do il = 1,ilga
+        !
+        !        * calculate contribution in each section from the left-hand
+        !        * side part of the modified section.
+        !
+        is = i0l(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            ) then
+          !
+          !          * mass size distribution from
+          !          * m(phi(t))=f*(r(t=0)+c/r(t=0))**3*n(phi(t=0))
+          !
+          ct = pn0(il,l,isi) * drydn(il,l,isi) * ycnst
+          c0 = ct * frc(il,l,isi)
+          c1 = cgr1(il,l,isi)
+          c2 = cgr2(il,l,isi)
+          tp0l = dp0l(il,l,isi)
+          tp1l = dp1l(il,l,isi)
+          tp2l = dp2l(il,l,isi)
+          tp3l = dp3l(il,l,isi)
+          tm1l = dm1l(il,l,isi)
+          tm2l = dm2l(il,l,isi)
+          tm3l = dm3l(il,l,isi)
+          tmas(il,l,is) = tmas(il,l,is) + c0 * tp3l &
+                          + ct * (3._r8 * tp2l * c2 + 3._r8 * tp1l * (c1 &
+                          + c2 ** 2) + tp0l * c2 * (6._r8 * c1 + c2 ** 2) &
+                          + 3._r8 * tm1l * c1 * (c1 + c2 ** 2) &
+                          + 3._r8 * tm2l * (c1 ** 2 * c2) + tm3l * c1 ** 3)
+        end if
+        !
+        !        * calculate contribution in each section from the right-hand
+        !        * side part of the modified section.
+        !
+        is = i0r(il,l,isi)
+        if (is >= 1 .and. is <= isec .and. pn0(il,l,isi) > ytiny &
+            .and. i0l(il,l,isi) /= is) then
+          !
+          !          * mass size distribution from
+          !          * m(phi(t))=f*(r(t=0)+c/r(t=0))**3*n(phi(t=0))
+          !
+          ct = pn0(il,l,isi) * drydn(il,l,isi) * ycnst
+          c0 = ct * frc(il,l,isi)
+          c1 = cgr1(il,l,isi)
+          c2 = cgr2(il,l,isi)
+          tp0r = dp0r(il,l,isi)
+          tp1r = dp1r(il,l,isi)
+          tp2r = dp2r(il,l,isi)
+          tp3r = dp3r(il,l,isi)
+          tm1r = dm1r(il,l,isi)
+          tm2r = dm2r(il,l,isi)
+          tm3r = dm3r(il,l,isi)
+          tmas(il,l,is) = tmas(il,l,is) + c0 * tp3r &
+                          + ct * (3._r8 * tp2r * c2 + 3._r8 * tp1r * (c1 &
+                          + c2 ** 2) + tp0r * c2 * (6._r8 * c1 + c2 ** 2) &
+                          + 3._r8 * tm1r * c1 * (c1 + c2 ** 2) &
+                          + 3._r8 * tm2r * (c1 ** 2 * c2) + tm3r * c1 ** 3)
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * residuum due to particles growing to sizes larger than
+  !     * the spectrum cutoff.
+  !
+  do isi = 1,isec
+    do l = 1,leva
+      do il = 1,ilga
+        if ( (i0r(il,l,isi) == (isec + 1) .or. i0l(il,l,isi) == 0) &
+            .and. pn0(il,l,isi) > ytiny) then
+          !
+          !          * mass size distribution from
+          !          * m(phi(t))=f*(r(t=0)+c/r(t=0))**3*n(phi(t=0))
+          !
+          ct = pn0(il,l,isi) * drydn(il,l,isi) * ycnst
+          c0 = ct * frc(il,l,isi)
+          c1 = cgr1(il,l,isi)
+          c2 = cgr2(il,l,isi)
+          tp0s = dp0s(il,l,isi)
+          tp1s = dp1s(il,l,isi)
+          tp2s = dp2s(il,l,isi)
+          tp3s = dp3s(il,l,isi)
+          tm1s = dm1s(il,l,isi)
+          tm2s = dm2s(il,l,isi)
+          tm3s = dm3s(il,l,isi)
+          resm(il,l) = resm(il,l) + c0 * tp3s &
+                       + ct * (3._r8 * tp2s * c2 + 3._r8 * tp1s * (c1 &
+                       + c2 ** 2) + tp0s * c2 * (6._r8 * c1 + c2 ** 2) &
+                       + 3._r8 * tm1s * c1 * (c1 + c2 ** 2) &
+                       + 3._r8 * tm2s * (c1 ** 2 * c2) + tm3s * c1 ** 3)
+        end if
+      end do
+    end do
+  end do
+  !
+end subroutine pgrwths

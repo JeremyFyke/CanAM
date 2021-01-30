@@ -1,109 +1,108 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE PREP_CLD_GEN2(SIGMA_QCW, RLC_CF, RLC_CW, ! OUTPUT
-     2                         ANU,                       ! INPUT
-     3                         IL1, IL2, ILG, LAY)
-C
-C      * DEC 12/2007 - JASON COLE.   NEW VERSION FOR GCM15G:
-C      *                             - HANDLE 3 DIFFERENT OVERLAP
-C      *                               METHODS (DEFINED USING IOVERLAP).
-C      *                             - REMOVE CODE RELATED TO SETTING
-C      *                               LPPH AND IMAXRAN SINCE NOW USING
-C      *                               IPPH AND IOVERLAP.
-C   * J. COLE. OCT. 4, 2006  STRIPPED DOWN VERSION FOR GCM15E.2 AND GCM15.
-C   * J. COLE, K. VON SALZEN. JUNE 5, 2006. MODIFY SUBROUTINE TO USE NEW METHOD TO COMPUTE 
-C                                           NU IN GCM.  IT IS COMPUTED IN COND4 AND SO IS
-C                                           SIMPLY PASSED INTO THIS SUBROUTINE.
-C   * J. COLE. JAN 16, 2006. SUBROUTINE TO SET THE VARIOUS PARAMETERS NEEDED 
-C                            IN THE STOCHASTIC CLOUD GENERATOR.  ALSO SET
-C                            VARIOUS FIELDS DIAGNOSED FROM CLOUD PROPERTIES
-C                            SUCH AS CLOUD AMOUNT, CLOUD WATER CONTENT
+subroutine prep_cld_gen2(sigma_qcw, rlc_cf, rlc_cw, & ! output
+                               anu, & ! input
+                               il1, il2, ilg, lay)
+  !
+  !      * dec 12/2007 - jason cole.   new version for gcm15g:
+  !      *                             - handle 3 different overlap
+  !      *                               methods (defined using ioverlap).
+  !      *                             - remove code related to setting
+  !      *                               lpph and imaxran since now using
+  !      *                               ipph and ioverlap.
+  !   * j. cole. oct. 4, 2006  stripped down version for gcm15e.2 and gcm15.
+  !   * j. cole, k. von salzen. june 5, 2006. modify subroutine to use new method to compute
+  !                                           nu in gcm.  it is computed in cond4 and so is
+  !                                           simply passed into this subroutine.
+  !   * j. cole. jan 16, 2006. subroutine to set the various parameters needed
+  !                            in the stochastic cloud generator.  also set
+  !                            various fields diagnosed from cloud properties
+  !                            such as cloud amount, cloud water content
 
-      IMPLICIT NONE
+  implicit none
 
-!
-! INPUT DATA
-!
+  !
+  ! input data
+  !
 
-      REAL, INTENT(IN) :: ANU(ILG,LAY)      !<SQUARE OF MEAN OVER STANDARD DEVIATION OF TAU (OR CLOUD WATER)\f$[units]\f$
+  real, intent(in) :: anu(ilg,lay) !< SQUARE OF MEAN OVER STANDARD DEVIATION OF TAU (OR CLOUD WATER)\f$[units]\f$
 
-      INTEGER, INTENT(IN) :: IL1        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: IL2        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILG        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: LAY        !<Variable description\f$[units]\f$
+  integer, intent(in) :: il1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: il2 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilg !< Variable description\f$[units]\f$
+  integer, intent(in) :: lay !< Variable description\f$[units]\f$
 
-!
-! OUTPUT DATA
-!
-      REAL, INTENT(OUT) :: SIGMA_QCW(ILG,LAY) !<NORMALIZED STANDARD DEVIATION OF CLOUD CONDENSATE\f$[units]\f$
-      REAL, INTENT(OUT) :: RLC_CF(ILG,LAY)    !<CLOUD FRACTION DECORRELATION LENGTHS IN (KM)\f$[units]\f$
-      REAL, INTENT(OUT) :: RLC_CW(ILG,LAY)    !<CLOUD CONDENSATE DECORRELATION LENGTHS IN (KM)\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-
-
-!
-! LOCAL DATA
-!
-
-      INTEGER :: ! COUNTERS
-     1 IL,      
-     2 KK
-
-! ZERO OUT THE OUTPUT ARRAYS
-      DO KK = 1, LAY
-         DO IL = IL1, IL2
-            SIGMA_QCW(IL,KK) = 0.0
-            RLC_CF(IL,KK)    = 0.0
-            RLC_CW(IL,KK)    = 0.0
-         END DO ! IL
-      END DO ! KK
+  !
+  ! output data
+  !
+  real, intent(out) :: sigma_qcw(ilg,lay) !< NORMALIZED STANDARD DEVIATION OF CLOUD CONDENSATE\f$[units]\f$
+  real, intent(out) :: rlc_cf(ilg,lay) !< CLOUD FRACTION DECORRELATION LENGTHS IN (KM)\f$[units]\f$
+  real, intent(out) :: rlc_cw(ilg,lay) !< CLOUD CONDENSATE DECORRELATION LENGTHS IN (KM)\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-! FOR NOW, SET THE DECORRELATION LENGTHS TO BE REASONABLE ESTIMATES
-! UPDATE WHEN HAVE SOME CLUE ABOUT HOW TO DO THIS BASED ON LARGE-SCALE
-! VARIABLES
+  !
+  ! local data
+  !
 
-      DO KK = 1, LAY
-         DO IL = IL1, IL2
-            RLC_CF(IL,KK) = 2.0 ! IN KILOMETERS
-            RLC_CW(IL,KK) = 1.0 ! IN KILOMETERS
-         END DO
-      END DO
+  integer :: il
+  integer :: kk
 
-! COMPUTE THE NORMALIZED STANDARD DEVIATION OF CLOUD CONDENSATE
-! USING ANU FROM CLDIFM3
+  ! zero out the output arrays
+  do kk = 1, lay
+    do il = il1, il2
+      sigma_qcw(il,kk) = 0.0
+      rlc_cf(il,kk)    = 0.0
+      rlc_cw(il,kk)    = 0.0
+    end do ! il
+  end do ! kk
 
-      DO KK = 1, LAY
-         DO IL = IL1, IL2
-            IF (ANU(IL,KK) .LE. 0.0) THEN
-               SIGMA_QCW(IL,KK) = 0.0
-            ELSE
-               SIGMA_QCW(IL,KK) = 1.0/SQRT(ANU(IL,KK))
-            END IF
-         END DO ! IL
-      END DO ! KK
-      
-      RETURN
-      END
+
+  ! for now, set the decorrelation lengths to be reasonable estimates
+  ! update when have some clue about how to do this based on large-scale
+  ! variables
+
+  do kk = 1, lay
+    do il = il1, il2
+      rlc_cf(il,kk) = 2.0 ! in kilometers
+      rlc_cw(il,kk) = 1.0 ! in kilometers
+    end do
+  end do
+
+  ! compute the normalized standard deviation of cloud condensate
+  ! using anu from cldifm3
+
+  do kk = 1, lay
+    do il = il1, il2
+      if (anu(il,kk) <= 0.0) then
+        sigma_qcw(il,kk) = 0.0
+      else
+        sigma_qcw(il,kk) = 1.0/sqrt(anu(il,kk))
+      end if
+    end do ! il
+  end do ! kk
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -111,4 +110,4 @@ C==================================================================
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

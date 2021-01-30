@@ -1,123 +1,139 @@
-      SUBROUTINE NM2PARX (PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0,PIN0,PIPHI0, &
-                          PIPSI,PIPHIS0,PIDPHI0,PIDDN,PENUM,PEMAS,PEDDN, &
-                          PINUM,PIMAS,PIFRC, &
-                          CNR,CMR,RN1R,RM1R,VN1R,VM1R, &
-                          RN2R,RM2R,VN2R,VM2R,VI,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     TRANSFORMATION OF NUMBER AND MASS TO PLA PARAMETERS, INCLUDING
-!     CALCULATION OF AEROSOL DENSITY FOR INTERNALLY MIXED AEROSOL AND
-!     MASS AND NUMBER CORRECTIONS, IF NECESSARY.
-!
-!     HISTORY:
-!     --------
-!     * FEB 04/2015 - K.VONSALZEN   COSMETIC CHANGE FOR GCM18:
-!     *                             PENUM,PEMAS AND PINUM,PIMAS DECLARED
-!     *                             WITH INTENT(INOUT) INSTEAD OF INTENT(IN).
-!     * MAY 26/2010 - K.VONSALZEN   CHANGE ARGUMENT LIST
-!     * JAN 12/2009 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA) ::   CNR,CMR,RN1R,RM1R, &
-                                                     RN2R,RM2R
-      REAL, INTENT(INOUT), DIMENSION(ILGA) ::        VN1R,VM1R,VN2R, &
-                                                     VM2R
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PENUM,PEMAS
-      REAL, INTENT(INOUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PINUM,PIMAS
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEN0,PEPHI0,PEPSI
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIN0,PIPHI0,PIPSI, &
-                                                   PIDDN
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: VI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                                   PEDDN,PEPHIS0,PEDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: &
-                                                   PIPHIS0,PIDPHI0
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, DIMENSION(ILGA,LEVA) :: CORN,CORM,RESN,RESM,CORNT,CORMT, &
-                                    RESNT,RESMT
-      LOGICAL :: KARGS1,KARGS2
-!
-!-----------------------------------------------------------------------
-!     * UPDATE DRY PARTICLE DENSITY (INTERNALLY MIXED AEROSOL).
-!
-      IF ( ISAINT > 0 ) CALL SDDENS(PIDDN,PIFRC,ILGA,LEVA)
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      KARGS1=.TRUE.
-      KARGS2=.TRUE.
-!
-      CORN=0.
-      CORM=0.
-      RESN=0.
-      RESM=0.
-!
-!-----------------------------------------------------------------------
-!     * AEROSOL NUMBER AND MASS ADJUSTMENTS.
-!
-      IF ( ISAEXT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PENUM,PEMAS,PEDDN, &
-                    PEISMIN,PEISMAX,PEPHISS,PEDPHIS,ILGA,LEVA,ISAEXT)
-        CORN=CORN+CORNT
-        CORM=CORM+CORMT
-        RESN=RESN+RESNT
-        RESM=RESM+RESMT
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        CALL CORNMI(RESMT,RESNT,CORMT,CORNT,PINUM,PIMAS,PIDDN, &
-                    PIISMIN,PIISMAX,PIPHISS,PIDPHIS,ILGA,LEVA,ISAINT)
-        CORN=CORN+CORNT
-        CORM=CORM+CORMT
-        RESN=RESN+RESNT
-        RESM=RESM+RESMT
-      ENDIF
-!
-!     * DIAGNOSE NUMBER AND MASS CORRECTION TERMS.
-!
-      IF ( KARGS1 ) THEN
-        CNR=CNR+CORN
-        CMR=CMR+CORM
-        RN1R=RN1R+RESN
-        RM1R=RM1R+RESM
-        DO L=1,LEVA
-          VN1R(:)=VN1R(:)+VI(:,L)*RESN(:,L)
-          VM1R(:)=VM1R(:)+VI(:,L)*RESM(:,L)
-        ENDDO
-      ENDIF
-!
-!     * UPDATE BASIC PLA PARAMETERS.
-!
-      IF ( ISAEXT > 0 ) THEN
-        CALL NM2PLA(PEN0,PEPHI0,PEPSI,RESN,RESM,PENUM,PEMAS, &
-                    PEDDN,PEPHISS,PEDPHIS,PEPHIS0,PEDPHI0, &
-                    ILGA,LEVA,ISAEXT,KPEXT)
-      ENDIF
-      IF ( ISAINT > 0 ) THEN
-        CALL NM2PLA(PIN0,PIPHI0,PIPSI,RESN,RESM,PINUM,PIMAS, &
-                    PIDDN,PIPHISS,PIDPHIS,PIPHIS0,PIDPHI0, &
-                    ILGA,LEVA,ISAINT,KPINT)
-      ENDIF
-!
-!     * DIAGNOSE NUMBER AND MASS CORRECTION TERMS.
-!
-      IF ( KARGS2 ) THEN
-        RN2R=RN2R+RESN
-        RM2R=RM2R+RESM
-        DO L=1,LEVA
-          VN2R(:)=VN2R(:)+VI(:,L)*RESN(:,L)
-          VM2R(:)=VM2R(:)+VI(:,L)*RESM(:,L)
-        ENDDO
-      ENDIF
-!
-      END SUBROUTINE NM2PARX
+subroutine nm2parx (pen0,pephi0,pepsi,pephis0,pedphi0,pin0,piphi0, &
+                    pipsi,piphis0,pidphi0,piddn,penum,pemas,peddn, &
+                    pinum,pimas,pifrc, &
+                    cnr,cmr,rn1r,rm1r,vn1r,vm1r, &
+                    rn2r,rm2r,vn2r,vm2r,vi,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     transformation of number and mass to pla parameters, including
+  !     calculation of aerosol density for internally mixed aerosol and
+  !     mass and number corrections, if necessary.
+  !
+  !     history:
+  !     --------
+  !     * feb 04/2015 - k.vonsalzen   cosmetic change for gcm18:
+  !     *                             penum,pemas and pinum,pimas declared
+  !     *                             with intent(inout) instead of intent(in).
+  !     * may 26/2010 - k.vonsalzen   change argument list
+  !     * jan 12/2009 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(inout), dimension(ilga,leva) :: cnr
+  real, intent(inout), dimension(ilga,leva) :: cmr
+  real, intent(inout), dimension(ilga,leva) :: rn1r
+  real, intent(inout), dimension(ilga,leva) :: rm1r
+  real, intent(inout), dimension(ilga,leva) :: rn2r
+  real, intent(inout), dimension(ilga,leva) :: rm2r
+  real, intent(inout), dimension(ilga) :: vn1r
+  real, intent(inout), dimension(ilga) :: vm1r
+  real, intent(inout), dimension(ilga) :: vn2r
+  real, intent(inout), dimension(ilga) :: vm2r
+  real, intent(inout), dimension(ilga,leva,isaext) :: penum
+  real, intent(inout), dimension(ilga,leva,isaext) :: pemas
+  real, intent(inout), dimension(ilga,leva,isaint) :: pinum
+  real, intent(inout), dimension(ilga,leva,isaint) :: pimas
+  real, intent(out), dimension(ilga,leva,isaext) :: pen0
+  real, intent(out), dimension(ilga,leva,isaext) :: pephi0
+  real, intent(out), dimension(ilga,leva,isaext) :: pepsi
+  real, intent(out), dimension(ilga,leva,isaint) :: pin0
+  real, intent(out), dimension(ilga,leva,isaint) :: piphi0
+  real, intent(out), dimension(ilga,leva,isaint) :: pipsi
+  real, intent(out), dimension(ilga,leva,isaint) :: piddn
+  real, intent(in), dimension(ilga,leva) :: vi
+  real, intent(in), dimension(ilga,leva,isaext) :: peddn
+  real, intent(in), dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in), dimension(ilga,leva,isaext) :: pedphi0
+  real, intent(in), dimension(ilga,leva,isaint) :: piphis0
+  real, intent(in), dimension(ilga,leva,isaint) :: pidphi0
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, dimension(ilga,leva) :: corn
+  real, dimension(ilga,leva) :: corm
+  real, dimension(ilga,leva) :: resn
+  real, dimension(ilga,leva) :: resm
+  real, dimension(ilga,leva) :: cornt
+  real, dimension(ilga,leva) :: cormt
+  real, dimension(ilga,leva) :: resnt
+  real, dimension(ilga,leva) :: resmt
+  logical :: kargs1
+  logical :: kargs2
+  !
+  !-----------------------------------------------------------------------
+  !     * update dry particle density (internally mixed aerosol).
+  !
+  if (isaint > 0) call sddens(piddn,pifrc,ilga,leva)
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  kargs1 = .true.
+  kargs2 = .true.
+  !
+  corn = 0.
+  corm = 0.
+  resn = 0.
+  resm = 0.
+  !
+  !-----------------------------------------------------------------------
+  !     * aerosol number and mass adjustments.
+  !
+  if (isaext > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,penum,pemas,peddn, &
+                peismin,peismax,pephiss,pedphis,ilga,leva,isaext)
+    corn = corn + cornt
+    corm = corm + cormt
+    resn = resn + resnt
+    resm = resm + resmt
+  end if
+  if (isaint > 0) then
+    call cornmi(resmt,resnt,cormt,cornt,pinum,pimas,piddn, &
+                piismin,piismax,piphiss,pidphis,ilga,leva,isaint)
+    corn = corn + cornt
+    corm = corm + cormt
+    resn = resn + resnt
+    resm = resm + resmt
+  end if
+  !
+  !     * diagnose number and mass correction terms.
+  !
+  if (kargs1) then
+    cnr = cnr + corn
+    cmr = cmr + corm
+    rn1r = rn1r + resn
+    rm1r = rm1r + resm
+    do l = 1,leva
+      vn1r(:) = vn1r(:) + vi(:,l) * resn(:,l)
+      vm1r(:) = vm1r(:) + vi(:,l) * resm(:,l)
+    end do
+  end if
+  !
+  !     * update basic pla parameters.
+  !
+  if (isaext > 0) then
+    call nm2pla(pen0,pephi0,pepsi,resn,resm,penum,pemas, &
+                peddn,pephiss,pedphis,pephis0,pedphi0, &
+                ilga,leva,isaext,kpext)
+  end if
+  if (isaint > 0) then
+    call nm2pla(pin0,piphi0,pipsi,resn,resm,pinum,pimas, &
+                piddn,piphiss,pidphis,piphis0,pidphi0, &
+                ilga,leva,isaint,kpint)
+  end if
+  !
+  !     * diagnose number and mass correction terms.
+  !
+  if (kargs2) then
+    rn2r = rn2r + resn
+    rm2r = rm2r + resm
+    do l = 1,leva
+      vn2r(:) = vn2r(:) + vi(:,l) * resn(:,l)
+      vm2r(:) = vm2r(:) + vi(:,l) * resm(:,l)
+    end do
+  end if
+  !
+end subroutine nm2parx

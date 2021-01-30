@@ -1,160 +1,177 @@
-      SUBROUTINE SWETDEP(DPXDT,PDCLR,PDCLD,DWR1,DWR2,DWR3, &
-                         DWS1,DWS2,DWS3,PXCLR,PXCLD,PHENRY, &
-                         PCEF,RHOA,DPA,PMREP,ZMLWC,PFSNOW,PFRAIN, &
-                         ZCLF,CLRFR,CLRFS,PFEVAP,PFSUBL,ZCTHR,DT, &
-                         ILGA,LEVA,ISEC)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     WET DEPOSITION OF TRACE GASES OR AEROSOLS
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN  NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPHYS
-!
-      IMPLICIT REAL   (A-H,O-Z), INTEGER (I-N)
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN) :: DT
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA,ISEC) :: &
-                                     PXCLR,PXCLD,PHENRY,PCEF
-      REAL, INTENT(IN), DIMENSION (ILGA,LEVA) :: &
-                                     ZMLWC,RHOA,DPA,PMREP,PFSNOW, &
-                                     PFEVAP,ZCLF,CLRFR,PFRAIN,CLRFS, &
-                                     PFSUBL
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: &
-                                     DPXDT,PDCLR,PDCLD
-      REAL, INTENT(OUT), DIMENSION (ILGA,LEVA,ISEC) :: &
-                                     DWR1,DWR2,DWR3,DWS1,DWS2,DWS3
-      REAL, DIMENSION(ILGA,ISEC) :: ZDEPR,ZDEPS
-      REAL, DIMENSION(ILGA,LEVA,ISEC) :: PDEPR,PDEPS
-!
-      REAL, PARAMETER :: ZERO=0.
-      REAL, PARAMETER :: ONE =1.
-      REAL, PARAMETER :: ZMIN=1.E-20
-      REAL, PARAMETER :: ZCLRFM=0.05
-      REAL, PARAMETER :: ZEP=1.
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATION.
-!
-      PDEPS=0.
-      PDEPR=0.
-      ZDEPR=0.
-      ZDEPS=0.
-      DPXDT=0.
-      PDCLD=0.
-      PDCLR=0.
-      DWR1=0.
-      DWR2=0.
-      DWR3=0.
-      DWS1=0.
-      DWS2=0.
-      DWS3=0.
-!
-!-----------------------------------------------------------------------
-!
-      DO IS=1,ISEC
-      DO L=1,LEVA
-!
-!     * IN-CLOUD SCAVENGING FOR LIQUID WATER CLOUDS.
-!
-        DO IL=1,ILGA
-          IF ( PMREP(IL,L) > ZMIN ) THEN
-            IF (ZMLWC(IL,L) > ZMIN) THEN
-              ZICSCAV=PMREP(IL,L)/ZMLWC(IL,L)
-            ELSE
-              ZICSCAV=ZERO
-            END IF
-            ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
-            ZEPS=ZEP*PHENRY(IL,L,IS)
-            ZICSCAV=ZEPS*ZICSCAV
-            DWR1(IL,L,IS)=PXCLD(IL,L,IS)*ZICSCAV*ZCLF(IL,L)
-            PDEPR(IL,L,IS)=PDEPR(IL,L,IS)+DWR1(IL,L,IS)
-            PDCLD(IL,L,IS)=PDCLD(IL,L,IS)+PXCLD(IL,L,IS)*ZICSCAV
-          END IF
-        ENDDO
-!
-!       * BELOW CLOUD SCAVENGING FOR ICE AND WATER CLOUDS (SCOTT, 1978).
-!
-        DO IL=1,ILGA
-          IF ( PFSNOW(IL,L) > ZMIN .AND. CLRFS(IL,L) >= ZCLRFM ) THEN
-            ZFTOM=DT*GRAV/DPA(IL,L)
-            ZBCSCAV=3.7*PCEF(IL,L,IS)*(PFSNOW(IL,L)/CLRFS(IL,L))*ZFTOM &
-                   *RHOA(IL,L)
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            DWS2(IL,L,IS)=ZBCSCAV*PXCLR(IL,L,IS)*CLRFS(IL,L)
-            PDEPS(IL,L,IS)=PDEPS(IL,L,IS)+DWS2(IL,L,IS)
-            IF ( ZCLF(IL,L) < ZCTHR ) THEN
-              PDCLR(IL,L,IS)=PDCLR(IL,L,IS)+ZBCSCAV*PXCLR(IL,L,IS) &
-                            *CLRFS(IL,L)/(1.-ZCLF(IL,L))
-            ENDIF
-          END IF
-        ENDDO
-        DO IL=1,ILGA
-          IF ( PFRAIN(IL,L) > ZMIN .AND. CLRFR(IL,L) >= ZCLRFM ) THEN
-            ZFTOM=DT*GRAV/DPA(IL,L)
-            ZBCSCAV=5.2*PCEF(IL,L,IS)*(PFRAIN(IL,L)/CLRFR(IL,L))*ZFTOM &
-                   *RHOA(IL,L)
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            DWR2(IL,L,IS)=ZBCSCAV*PXCLR(IL,L,IS)*CLRFR(IL,L)
-            PDEPR(IL,L,IS)=PDEPR(IL,L,IS)+DWR2(IL,L,IS)
-            IF ( ZCLF(IL,L) < ZCTHR ) THEN
-              PDCLR(IL,L,IS)=PDCLR(IL,L,IS)+ZBCSCAV*PXCLR(IL,L,IS) &
-                            *CLRFR(IL,L)/(1.-ZCLF(IL,L))
-            ENDIF
-          END IF
-        ENDDO
-        DO IL=1,ILGA
-          ZMTOF=DPA(IL,L)/(DT*GRAV)
-          ZDEPR(IL,IS)=ZDEPR(IL,IS)+PDEPR(IL,L,IS)*ZMTOF
-          ZDEPS(IL,IS)=ZDEPS(IL,IS)+PDEPS(IL,L,IS)*ZMTOF
-        ENDDO
-!
-!       * REEVAPORATION. ONLY COMPLETE EVAPORATION OF RRECIP IN THE
-!       * CLEAR-SKY PORTION OF THE GRID CELL THAT IS AFFECTED BY RAIN)
-!       * WILL CAUSE TRACERS TO BE RELEASED INTO THE ENVIRONMENT.
-!
-        DO IL=1,ILGA
-          ZFTOM=DT*GRAV/DPA(IL,L)
-          DWS3(IL,L,IS)=-ZDEPS(IL,IS)*ZFTOM*PFSUBL(IL,L)
-          PDEPS(IL,L,IS)=PDEPS(IL,L,IS)+DWS3(IL,L,IS)
-          ZDEPS(IL,IS)=ZDEPS(IL,IS)*(1.-PFSUBL(IL,L))
-          IF ( ZCLF(IL,L) < ZCTHR ) THEN
-            PDCLR(IL,L,IS)=PDCLR(IL,L,IS) &
-                       -ZDEPS(IL,IS)*ZFTOM*PFSUBL(IL,L)/(1.-ZCLF(IL,L))
-          ENDIF
-        ENDDO
-        DO IL=1,ILGA
-          ZFTOM=DT*GRAV/DPA(IL,L)
-          DWR3(IL,L,IS)=-ZDEPR(IL,IS)*ZFTOM*PFEVAP(IL,L)
-          PDEPR(IL,L,IS)=PDEPR(IL,L,IS)+DWR3(IL,L,IS)
-          ZDEPR(IL,IS)=ZDEPR(IL,IS)*(1.-PFEVAP(IL,L))
-          IF ( ZCLF(IL,L) < ZCTHR ) THEN
-            PDCLR(IL,L,IS)=PDCLR(IL,L,IS) &
-                       -ZDEPR(IL,IS)*ZFTOM*PFEVAP(IL,L)/(1.-ZCLF(IL,L))
-          ENDIF
-        ENDDO
-!
-!       * DIAGNOSE TENDENCIES AND CONCENTRATIONS.
-!
-        DO IL=1,ILGA
-          DPXDT(IL,L,IS)=-(PDEPR(IL,L,IS)+PDEPS(IL,L,IS))/DT
-          DWR1(IL,L,IS)=-DWR1(IL,L,IS)/DT
-          DWR2(IL,L,IS)=-DWR2(IL,L,IS)/DT
-          DWR3(IL,L,IS)=-DWR3(IL,L,IS)/DT
-          DWS1(IL,L,IS)=-DWS1(IL,L,IS)/DT
-          DWS2(IL,L,IS)=-DWS2(IL,L,IS)/DT
-          DWS3(IL,L,IS)=-DWS3(IL,L,IS)/DT
-!
-          PDCLR(IL,L,IS)=MIN(PDCLR(IL,L,IS),PXCLR(IL,L,IS))
-          PDCLD(IL,L,IS)=MIN(PDCLD(IL,L,IS),PXCLD(IL,L,IS))
-        ENDDO
-      ENDDO
-      ENDDO
-!
-      END SUBROUTINE SWETDEP
+subroutine swetdep(dpxdt,pdclr,pdcld,dwr1,dwr2,dwr3, &
+                   dws1,dws2,dws3,pxclr,pxcld,phenry, &
+                   pcef,rhoa,dpa,pmrep,zmlwc,pfsnow,pfrain, &
+                   zclf,clrfr,clrfs,pfevap,pfsubl,zcthr,dt, &
+                   ilga,leva,isec)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     wet deposition of trace gases or aerosols
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2010 - k.vonsalzen  newly installed.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdphys
+  !
+  implicit real   (a - h,o - z), integer (i - n)
+  !
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  real, intent(in) :: dt
+  real, intent(in), dimension (ilga,leva,isec) :: pxclr
+  real, intent(in), dimension (ilga,leva,isec) :: pxcld
+  real, intent(in), dimension (ilga,leva,isec) :: phenry
+  real, intent(in), dimension (ilga,leva,isec) :: pcef
+  real, intent(in), dimension (ilga,leva) :: zmlwc
+  real, intent(in), dimension (ilga,leva) :: rhoa
+  real, intent(in), dimension (ilga,leva) :: dpa
+  real, intent(in), dimension (ilga,leva) :: pmrep
+  real, intent(in), dimension (ilga,leva) :: pfsnow
+  real, intent(in), dimension (ilga,leva) :: pfevap
+  real, intent(in), dimension (ilga,leva) :: zclf
+  real, intent(in), dimension (ilga,leva) :: clrfr
+  real, intent(in), dimension (ilga,leva) :: pfrain
+  real, intent(in), dimension (ilga,leva) :: clrfs
+  real, intent(in), dimension (ilga,leva) :: pfsubl
+  real, intent(out), dimension (ilga,leva,isec) :: dpxdt
+  real, intent(out), dimension (ilga,leva,isec) :: pdclr
+  real, intent(out), dimension (ilga,leva,isec) :: pdcld
+  real, intent(out), dimension (ilga,leva,isec) :: dwr1
+  real, intent(out), dimension (ilga,leva,isec) :: dwr2
+  real, intent(out), dimension (ilga,leva,isec) :: dwr3
+  real, intent(out), dimension (ilga,leva,isec) :: dws1
+  real, intent(out), dimension (ilga,leva,isec) :: dws2
+  real, intent(out), dimension (ilga,leva,isec) :: dws3
+  real, dimension(ilga,isec) :: zdepr
+  real, dimension(ilga,isec) :: zdeps
+  real, dimension(ilga,leva,isec) :: pdepr
+  real, dimension(ilga,leva,isec) :: pdeps
+  !
+  real, parameter :: zero = 0.
+  real, parameter :: one = 1.
+  real, parameter :: zmin = 1.e-20
+  real, parameter :: zclrfm = 0.05
+  real, parameter :: zep = 1.
+  !
+  !-----------------------------------------------------------------------
+  !     * initialization.
+  !
+  pdeps = 0.
+  pdepr = 0.
+  zdepr = 0.
+  zdeps = 0.
+  dpxdt = 0.
+  pdcld = 0.
+  pdclr = 0.
+  dwr1 = 0.
+  dwr2 = 0.
+  dwr3 = 0.
+  dws1 = 0.
+  dws2 = 0.
+  dws3 = 0.
+  !
+  !-----------------------------------------------------------------------
+  !
+  do is = 1,isec
+    do l = 1,leva
+      !
+      !     * in-cloud scavenging for liquid water clouds.
+      !
+      do il = 1,ilga
+        if (pmrep(il,l) > zmin) then
+          if (zmlwc(il,l) > zmin) then
+            zicscav = pmrep(il,l)/zmlwc(il,l)
+          else
+            zicscav = zero
+          end if
+          zicscav = max(zero,min(one,zicscav))
+          zeps = zep * phenry(il,l,is)
+          zicscav = zeps * zicscav
+          dwr1(il,l,is) = pxcld(il,l,is) * zicscav * zclf(il,l)
+          pdepr(il,l,is) = pdepr(il,l,is) + dwr1(il,l,is)
+          pdcld(il,l,is) = pdcld(il,l,is) + pxcld(il,l,is) * zicscav
+        end if
+      end do
+      !
+      !       * below cloud scavenging for ice and water clouds (scott, 1978).
+      !
+      do il = 1,ilga
+        if (pfsnow(il,l) > zmin .and. clrfs(il,l) >= zclrfm) then
+          zftom = dt * grav/dpa(il,l)
+          zbcscav = 3.7 * pcef(il,l,is) * (pfsnow(il,l)/clrfs(il,l)) * zftom &
+                    * rhoa(il,l)
+          zbcscav = max(zero,min(one,zbcscav))
+          dws2(il,l,is) = zbcscav * pxclr(il,l,is) * clrfs(il,l)
+          pdeps(il,l,is) = pdeps(il,l,is) + dws2(il,l,is)
+          if (zclf(il,l) < zcthr) then
+            pdclr(il,l,is) = pdclr(il,l,is) + zbcscav * pxclr(il,l,is) &
+                             * clrfs(il,l)/(1. - zclf(il,l))
+          end if
+        end if
+      end do
+      do il = 1,ilga
+        if (pfrain(il,l) > zmin .and. clrfr(il,l) >= zclrfm) then
+          zftom = dt * grav/dpa(il,l)
+          zbcscav = 5.2 * pcef(il,l,is) * (pfrain(il,l)/clrfr(il,l)) * zftom &
+                    * rhoa(il,l)
+          zbcscav = max(zero,min(one,zbcscav))
+          dwr2(il,l,is) = zbcscav * pxclr(il,l,is) * clrfr(il,l)
+          pdepr(il,l,is) = pdepr(il,l,is) + dwr2(il,l,is)
+          if (zclf(il,l) < zcthr) then
+            pdclr(il,l,is) = pdclr(il,l,is) + zbcscav * pxclr(il,l,is) &
+                             * clrfr(il,l)/(1. - zclf(il,l))
+          end if
+        end if
+      end do
+      do il = 1,ilga
+        zmtof = dpa(il,l)/(dt * grav)
+        zdepr(il,is) = zdepr(il,is) + pdepr(il,l,is) * zmtof
+        zdeps(il,is) = zdeps(il,is) + pdeps(il,l,is) * zmtof
+      end do
+      !
+      !       * reevaporation. only complete evaporation of rrecip in the
+      !       * clear-sky portion of the grid cell that is affected by rain)
+      !       * will cause tracers to be released into the environment.
+      !
+      do il = 1,ilga
+        zftom = dt * grav/dpa(il,l)
+        dws3(il,l,is) = - zdeps(il,is) * zftom * pfsubl(il,l)
+        pdeps(il,l,is) = pdeps(il,l,is) + dws3(il,l,is)
+        zdeps(il,is) = zdeps(il,is) * (1. - pfsubl(il,l))
+        if (zclf(il,l) < zcthr) then
+          pdclr(il,l,is) = pdclr(il,l,is) &
+                           - zdeps(il,is) * zftom * pfsubl(il,l)/(1. - zclf(il,l))
+        end if
+      end do
+      do il = 1,ilga
+        zftom = dt * grav/dpa(il,l)
+        dwr3(il,l,is) = - zdepr(il,is) * zftom * pfevap(il,l)
+        pdepr(il,l,is) = pdepr(il,l,is) + dwr3(il,l,is)
+        zdepr(il,is) = zdepr(il,is) * (1. - pfevap(il,l))
+        if (zclf(il,l) < zcthr) then
+          pdclr(il,l,is) = pdclr(il,l,is) &
+                           - zdepr(il,is) * zftom * pfevap(il,l)/(1. - zclf(il,l))
+        end if
+      end do
+      !
+      !       * diagnose tendencies and concentrations.
+      !
+      do il = 1,ilga
+        dpxdt(il,l,is) = - (pdepr(il,l,is) + pdeps(il,l,is))/dt
+        dwr1(il,l,is) = - dwr1(il,l,is)/dt
+        dwr2(il,l,is) = - dwr2(il,l,is)/dt
+        dwr3(il,l,is) = - dwr3(il,l,is)/dt
+        dws1(il,l,is) = - dws1(il,l,is)/dt
+        dws2(il,l,is) = - dws2(il,l,is)/dt
+        dws3(il,l,is) = - dws3(il,l,is)/dt
+        !
+        pdclr(il,l,is) = min(pdclr(il,l,is),pxclr(il,l,is))
+        pdcld(il,l,is) = min(pdcld(il,l,is),pxcld(il,l,is))
+      end do
+    end do
+  end do
+  !
+end subroutine swetdep

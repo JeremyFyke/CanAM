@@ -1,14 +1,14 @@
-      SUBROUTINE RDCONF(NURAD)
-!
-      USE RDMOD
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      DO IREC=1,IDIM2
-        READ(NURAD,'(6(1X,E14.7))') SEXTT2(IREC,:)
-        READ(NURAD,'(5(1X,E14.7))') SOMGT2(IREC,:)
-        READ(NURAD,'(5(1X,E14.7))')   SGT2(IREC,:)
-        READ(NURAD,'(9(1X,E14.7))') SABST2(IREC,:)
-      ENDDO
-!
-      END SUBROUTINE RDCONF
+subroutine rdconf(nurad)
+  !
+  use rdmod
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  do irec = 1,idim2
+    read(nurad,'(6(1x,e14.7))') sextt2(irec,:)
+    read(nurad,'(5(1x,e14.7))') somgt2(irec,:)
+    read(nurad,'(5(1x,e14.7))')   sgt2(irec,:)
+    read(nurad,'(9(1x,e14.7))') sabst2(irec,:)
+  end do
+  !
+end subroutine rdconf

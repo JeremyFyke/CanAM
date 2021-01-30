@@ -1,595 +1,768 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE XTCHEMIE6(XROW,
-     1                    TH,QV,DQLDT,DSHJ,SHJ,CSZROW,PRESSG,
-     2                    SFRC,OHROW,H2O2ROW,O3ROW,NO3ROW,
-     3                    HNO3ROW,NH3ROW,NH4ROW,WDLD,WDLB,WDLO,
-     4                    WDLS,SLO3ROW,SLHPROW,PHLROW,ISVCHEM,
-     5                    WDL4,WDL6,DEPB,DOX4ROW,DOXDROW,NOXDROW, 
-     6                    ZCLF,ZMRATEP,ZFSNOW,ZFRAIN,ZMLWC,ZFEVAP,
-     7                    CLRFR,CLRFS,ZFSUBL,ITRAC,ITRPHS,ITRWET,ISULF,
-     8                    ISO2,IDMS,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,
-     9                    IBCO,IBCY,IOCO,IOCY,KOUNT,ZTMST,NLATJ,
-     A                    SAVERAD,NTRAC,ILG,IL1,IL2,ILEV,LEV)
-C
-C**** *XTCHEMIE5*  CALCULATES DRY AND WET CHEMISTRY
-C
-C     * JUN 20/2013 - M.NAMAZI.     NEW VERSION FOR GCM17:
-C     *                             - CALCULATE "DEPB" AND PASS OUT
-C     *                               TO PHYSICS.
-C     * APR 25/2010 - M.LAZARE/     PREVIOUS VERSION XTCHEMIE5 FOR 
-C     *               K.VONSALZEN.  GCM15I/GCM16:
-C     *                             - CALLS NEW OXISTR3.
-C     *                             - IF CONDITION FOR NIGHT-TIME
-C     *                               CHEMISTRY NOW PROPERLY BASED
-C     *                               ON "CSZROW(IL).LE.0." INSTEAD
-C     *                               OF "CSZROW(IL).LT.0.".
-C     *                             - UNDER CONTROL OF "ISVCHEM" FOR
-C     *                               ADDITIONAL DIAGNOSTIC CHEMISTRY
-C     *                               FIELDS, {WDLA,WDLC} REMOVED AND
-C     *                               {WDLD,WDLB,WDLO,WDLS} (FOR DUST,
-C     *                               BLACK CARBON, ORGANIC CARBON AND
-C     *                               SEA-SALT, RESPECTIVELY) ADDED.
-C     *                               ALSO, CLPHROW REMOVED AND 
-C     *                               CALCULATION OF ALL DIAGNOSTIC
-C     *                               FIELDS REVISED AND STREAMLINED.
-C     *                             - ASRSO4 INCREASED FROM 0.75 TO 0.9.
-C     * FEB 16/2009 - K.VONSALZEN.  PREVIOUS VERSION FOR GCM15H:   
-C     *                             - INITALIZE IN-CLOUD AND CLEAR-SKY
-C     *                               TRACER MIXING RATIOS USING THE 
-C     *                               RATIO OF IN-CLOUD OVER CLEAR-SKY
-C     *                               FROM THE PREVIOUS TIME STEP.
-C     *                             - CALLS NEW WETDEP4. 
-C     * DEC 18/2007 - K.VONSALZEN/  PREVIOUS VERSION XTCHEMIE3 FOR GCM15G:
-C     *               M.LAZARE.     - REMOVE UNUSED KHANS=.TRUE. CODE.
-C     *                             - PASS IN "ADELT" FROM PHYSICS AS
-C     *                               ZTMST AND USE DIRECTLY, RATHER THAN
-C     *                               PASSING IN DELT AND FORMING
-C     *                               ZTMST=2.*DELT INSIDE.C
-C     *                             - CALLS NEW WETDEP3.     
-C     *                             - REMOVE SETTING OF ZCLF TO ZERO IN
-C     *                               LOOP 210 IF ZCLF<1.E-4.
-C     * NOV 23/2006 - M.LAZARE.     PREVIOUS VERSION XTCHEMIE2 FOR GCM15F:
-C     *                             - OPTIMIZED TO AVOID UNNECESSARY 
-C     *                               CALCULATIONS FOR KHANS=.TRUE.
-C     *                             - ZDEP NOW AN INTERNAL WORK ARRAY
-C     *                               AND NOT PASSED OUT.
-C     *                             - CALLS REVISED WETDEP2 and OXISTR2.
-C     *                             - USE VARIABLE INSTEAD OF CONSTANT
-C     *                               IN INTRINSICS SUCH AS "MAX",
-C     *                               SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                               WITH REAL*8.  
-C     *                             - WORK ARRAYS NOW LOCAL.
-C     *                             - ZZO3 NOW A WORK ARRAY AND NOT 
-C     *                               PASSED (NEVER REALLY USED IN PHYSICS). 
-C     * OCT 24/2002 - K.VONSALZEN.  PREVIOUS VERSION XTCHEMIE UP TO GCM15E.
-C      M.LAZARE/K.VONSALZEN    CCCMA          30/08/2000.
-C      J. FEICHTER             UNI HAMBURG    30/06/92
-C
-C      PURPOSE
-C      ---------
-C      THIS ROUTINE COMPUTES THE OXIDATION AND THE WET SCAVENGING
-C      OF CHEMICAL SPECIES.
-C
-C**    INTERFACE
-C      -----------
-C      *XTCHEMIE5*   IS CALLED FROM   *PHYSICS*
-C
-C      EXTERNALS
-C      ------------
-C          *WETDEP4* CALCULATES THE WET DEPOSITION
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
-      REAL   SFRC(ILG,ILEV,NTRAC)!<Variable description\f$[units]\f$
-C       
-      REAL   TH  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   QV  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   DQLDT(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   DSHJ(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   SHJ (ILG,ILEV)     !<Variable description\f$[units]\f$
-C       
-      REAL   CSZROW(ILG)        !<Variable description\f$[units]\f$
-      REAL   PRESSG(ILG)        !<Variable description\f$[units]\f$
-C
-C     * SPECIES PASSED IN VMR (DIMENSIONLESS).
-C
-      REAL   OHROW  (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   H2O2ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   O3ROW  (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   NO3ROW (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   HNO3ROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   NH3ROW (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   NH4ROW (ILG,ILEV)  !<Variable description\f$[units]\f$
-C
-      REAL   WDL4(ILG)          !<Variable description\f$[units]\f$
-      REAL   WDL6(ILG)          !<Variable description\f$[units]\f$
-      REAL   DOX4ROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   DOXDROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   NOXDROW(ILG)       !<Variable description\f$[units]\f$
-C
-C     * ARRAYS SHARED WITH COND IN PHYSICS.
-C
-      REAL   WDLD(ILG)          !<Variable description\f$[units]\f$
-      REAL   WDLB(ILG)          !<Variable description\f$[units]\f$
-      REAL   WDLO(ILG)          !<Variable description\f$[units]\f$
-      REAL   WDLS(ILG)          !<Variable description\f$[units]\f$
-      REAL   DEPB(ILG)          !<Variable description\f$[units]\f$
-      REAL   ZCLF(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   ZMRATEP(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   ZFRAIN(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   CLRFR(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   ZFSNOW(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   ZMLWC(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   ZFEVAP(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   CLRFS(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   ZFSUBL(ILG,ILEV)   !<Variable description\f$[units]\f$
-C
-C     * OPTIONAL DIAGNOSTIC ARRAYS UNDER CONTROL OF "ISVCHEM":
-C
-      REAL   PHLROW(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   SLO3ROW(ILG)       !<Variable description\f$[units]\f$
-      REAL   SLHPROW(ILG)       !<Variable description\f$[units]\f$
-C
-C     * CONTROL INDEX ARRAYS FOR TRACERS.
-C
-      INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
-      INTEGER ITRWET(NTRAC)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INTERNAL WORK ARRAYS:
-C
-C     * GENERAL WORK ARRAYS FOR XTCHEMIE5
-C
-      REAL  ,  DIMENSION(ILG,ILEV,NTRAC)  :: ZXTE, XCLD, XCLR
-      REAL  ,  DIMENSION(ILG,ILEV)  :: ZXTP10,ZXTP1C,ZHENRY,ZSO4,
-     1                                 ZRKH2O2,ZZOH,ZZH2O2,ZZO3,
-     2                                 ZZNO3,AGTHPO,ZRHO0,ZRHCTOX,
-     3                                 ZRHXTOC,ZDEP3D,PDCLR,PDCLD
-      REAL  ,  DIMENSION(ILG)  :: ZA21,ZA22,ZDT,ZE3,ZFAC1,ZF_O3,
-     1                            ZF_SO2,ZH2O2M,ZSO2M,ZSO4M,ZSUMH2O2,
-     2                            ZSUMO3,ZXTP1,ZZA,ZDAYL
-C
-C     * WORK ARRAYS USED IN OXISTR3 ONLY.
-C
-      PARAMETER (NEQP=13)
-      LOGICAL, DIMENSION(ILG,ILEV)  ::  KCALC
-      REAL  ,  DIMENSION(ILG,ILEV,NEQP)  :: ACHPA
-      REAL  ,  DIMENSION(ILG,ILEV)  :: ROAROW,THG,AGTSO2,AGTSO4,
-     1                                 AGTO3,AGTCO2,AGTHO2,AGTHNO3,
-     2                                 AGTNH3,ANTSO2,ANTHO2,ANTSO4,
-     3                                 AOH2O2,ARESID,WRK1,WRK2,WRK3 
-      INTEGER, DIMENSION(ILG)       :: ILWCP,ICHEM
-C
-      COMMON /EPS/    A,B,EPS1,EPS2
-      COMMON /PARAMS/ WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
-      COMMON /PARAMS/ RGASV,CPRESV
-      COMMON /HTCP/   T1S,T2S,AI,BI,AW,BW,SLP
-C
-      DATA YTAU / 1800. /                                      
-C
-      DATA ZERO,ONE,PLARGE /0., 1., 1.E+02/
-      DATA ZFARR1,ZFARR2,ZFARR3,ZFARR4 /8.E+04, -3650., 9.7E+04, 6600./
-C=======================================================================
-C
-C     DEFINE FUNCTION FOR CHANGING THE UNITS
-C     FROM MASS-MIXING RATIO TO MOLECULES PER CM**3 AND VICE VERSA
-      XTOC(X,Y)=X*6.022E+20/Y
-      CTOX(X,Y)=Y/(6.022E+20*X)
-C   X = DENSITY OF AIR, Y = MOL WEIGHT IN GRAMM
-C
-      ZFARR(ZK,ZH,ZTPQ)=ZK*EXP(ZH*ZTPQ)
-C-----------------------------------------------------------------------
-C
-C    CONSTANTS
-C
-      PCONS2=1./(ZTMST*GRAV)
-      PQTMST=1./ZTMST
-      ZMIN=1.E-20
-      NITER=3
-      ASRSO4 = 0.9
-      ASRPHOB= 0.
-C
-C    REACTION RATE SO2-OH
-      ZK2I=2.0E-12
-      ZK2=4.0E-31
-      ZK2F=0.45
-C   REACTION RATE DMS-NO3
-      ZK3=1.9E-13
-C   MOLECULAR WEIGHTS IN G
-      ZMOLGS=32.064
-      ZMOLGH2O2=34.01474
-      ZMOLGAIR=28.84
-      ZMOLGW=18.015
-C
-      ZHPBASE=2.5E-06
-      ZE1K=1.1E-02
-      ZE1H=2300.
-      ZE2K=1.23
-      ZE2H=3020.
-      ZE3K=1.2E-02
-      ZE3H=2010.
-      ZE4K=6.6E-08
-      ZE4H=1510.
-      ZQ298=1./298.
-      ZRGAS=8.2E-02
-C
-      ZAVO=6.022E+23
-      ZNAMAIR=1.E-03*ZAVO/ZMOLGAIR
-C
-      ZLWCMIN=1.E-07
-C
-C  DEFINE CONSTANT 2-D SLICES.
-C
-      DO 100 JK=1,ILEV
-      DO 100 IL=IL1,IL2
-        ZRHO0(IL,JK)=SHJ(IL,JK)*PRESSG(IL)/(RGAS*TH(IL,JK)
-     1              *(1.+(RGASV/RGAS-1.)*QV(IL,JK)))
-        ZRHXTOC(IL,JK)=XTOC(ZRHO0(IL,JK),ZMOLGS)
-        ZRHCTOX(IL,JK)=CTOX(ZRHO0(IL,JK),ZMOLGS)
-  100 CONTINUE 
-C
-C  OXIDANT CONCENTRATIONS in MOLECULE/CM**3
-C
-      DO 115 JK=1,ILEV
-      DO 115 IL=IL1,IL2
-        ZX=ZRHO0(IL,JK)*1.E-03
-C
-C---    convert to molecules/cm3 from VMR
-C
-        FACTCON = ZX*6.022045E23/ZMOLGAIR
-        ZZOH  (IL,JK)=OHROW  (IL,JK)*FACTCON
-        ZZH2O2(IL,JK)=H2O2ROW(IL,JK)*FACTCON
-        ZZO3  (IL,JK)=O3ROW  (IL,JK)*FACTCON
-        ZZNO3 (IL,JK)=NO3ROW (IL,JK)*FACTCON
-  115 CONTINUE
-      IF(KOUNT.LT.2) RETURN
-C----------------------------------------------------------------- 
-C  CALCULATE HYDROGEN PEROXIDE PRODUCTION AND INITIALIZE FIELDS.  
-C
-      DO 120 JK=1,ILEV
-      DO 120 IL=IL1,IL2
-C                                                                  
-C---    convert molecules/cm**3 to kg-S/kg                      
-C
-        AGTHPO(IL,JK) = ZZH2O2(IL,JK) * 1.E+06 * 32.06E-03      
-     1                / (6.022045E+23 * ZRHO0(IL,JK))                  
-C                                                                  
-        IF (KOUNT.EQ.2) XROW(IL,JK+1,IHPO)=AGTHPO(IL,JK)        
-        XROW(IL,JK+1,IHPO) = XROW(IL,JK+1,IHPO)                   
-     1                     - MIN ( ZTMST/YTAU, ONE )                 
-     2                     * ( XROW(IL,JK+1,IHPO) - AGTHPO(IL,JK) )   
-C
-        ZDEP3D(IL,JK)=0.
-  120 CONTINUE
-C
-      DO 200 JT=1,NTRAC
-      DO 200 JK=1,ILEV
-      DO 200 IL=IL1,IL2
-        ZXTE(IL,JK,JT)=0.
-  200 CONTINUE
-C
-      DO 212 JK=1,ILEV
-        DO 210 IL=IL1,IL2
-         ZHENRY(IL,JK)=0.
-         IF(ZCLF(IL,JK).LT.1.E-04.OR.ZMLWC(IL,JK).LT.ZMIN) THEN                
-           ZMRATEP(IL,JK)=0.            
-           ZMLWC(IL,JK)=0.  
-         ENDIF  
-  210   CONTINUE
-  212 CONTINUE
-C
-C   CALCULATES PROCESSES WHICH ARE DIFERENT INSIDE AND OUTSIDE OF CLOUDS
-C
-      JT=ISO4
-      DO 304 JK=1,ILEV
-        DO 302 IL=IL1,IL2
-          XCLR(IL,JK,JT)=MAX(XROW(IL,JK+1,JT),ZERO)
-     1           /(ZCLF(IL,JK)*(SFRC(IL,JK,JT)-1.)+1.)
-          ZSO4(IL,JK)=SFRC(IL,JK,JT)*XCLR(IL,JK,JT)
-          XCLD(IL,JK,JT)=ZSO4(IL,JK)
-          ZSO4(IL,JK)=MAX(ZERO,ZSO4(IL,JK))
-  302   CONTINUE
-  304 CONTINUE
-C
-C
-C   CALCULATE THE REACTION-RATES FOR SO2-H2O2
-      DO 308 JK=1,ILEV
-       DO 306 IL=IL1,IL2
-        IF(ZMLWC(IL,JK).GT.ZMIN) THEN
-         ZLWCL=ZMLWC(IL,JK)*ZRHO0(IL,JK)*1.E-06
-         ZLWCV=ZMLWC(IL,JK)*ZRHO0(IL,JK)*1.E-03
-         ZHP=ZHPBASE+ZSO4(IL,JK)*1000./(ZMLWC(IL,JK)*ZMOLGS)
-         ZQTP1=1./TH(IL,JK)-ZQ298
-         ZRK=ZFARR(ZFARR1,ZFARR2,ZQTP1)/(0.1+ZHP)
-         ZRKE=ZRK/(ZLWCL*ZAVO)
-C
-         ZH_SO2=ZFARR(ZE2K,ZE2H,ZQTP1)
-         ZPFAC=ZRGAS*ZLWCV*TH(IL,JK)
-         ZP_SO2=ZH_SO2*ZPFAC
-         ZF_SO2(IL)=ZP_SO2/(1.+ZP_SO2)
-C
-         ZH_H2O2=ZFARR(ZFARR3,ZFARR4,ZQTP1)
-         ZP_H2O2=ZH_H2O2*ZPFAC
-         ZF_H2O2=ZP_H2O2/(1.+ZP_H2O2)
-C
-         ZRKH2O2(IL,JK)=ZRKE*ZF_SO2(IL)*ZF_H2O2
-        ELSE
-         ZRKH2O2(IL,JK)=0.
-        ENDIF
-  306  CONTINUE
-  308 CONTINUE
-C
-C     * HETEROGENOUS CHEMISTRY.
-C
-      JT=ISO2
-C
-C     * INITIALIZE.
-C
-      DO JK=1,ILEV
-      DO IL=IL1,IL2
-        ZXTP10(IL,JK)=XROW(IL,JK+1,JT)
-     1               /(ZCLF(IL,JK)*(SFRC(IL,JK,JT)-1.)+1.)
-        ZXTP1C(IL,JK)=SFRC(IL,JK,JT)*ZXTP10(IL,JK)
-        XCLD(IL,JK,JT)=ZXTP1C(IL,JK)
-        XCLR(IL,JK,JT)=ZXTP10(IL,JK)
-      ENDDO
-      ENDDO
-C
-         CALL OXISTR3(    IL1,     IL2,    ILEV,    ILG,   NTRAC,  
-     1                   NEQP,    ISO2,    ISO4,   IHPO,    ISSA,
-     2                   ISSC,   ITRAC,    
-     2                 ROAROW,  NH3ROW,  NH4ROW, HNO3ROW,   ZZO3,  
-     3                 AGTSO2,  AGTSO4,   AGTO3, AGTCO2,  AGTHO2,
-     4                AGTHNO3,  AGTNH3,   ACHPA, ANTSO2,  ANTHO2,
-     5                 ANTSO4,    XROW,  AOH2O2, ARESID,   ZMLWC,  
-     6                   ZCLF,   KCALC,      TH,     QV,     SHJ,
-     7                 PRESSG,     THG,    RGAS,   EPS1,   DQLDT,   
-     8                  ZTMST,  ZXTP1C,  ZSO4, ZA21, ZA22, ZZA,
-     9                  ITRPHS, ISULF, ILWCP,   ICHEM, 
-     A                SLO3ROW, SLHPROW,  PHLROW, SAVERAD,
-     B                    LEV, ISVCHEM,    GRAV,    DSHJ,
-     C                   WRK1,    WRK2,    WRK3, ZHENRY          )
-C
-C    CALCULATE THE WET DEPOSITION
-C
-C     * SO2 WET DEPOSITION.
-C
-      JT=ISO2
-      CALL WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, ZXTP10, 
-     1             ZXTP1C,DSHJ,SHJ,PRESSG,TH,QV, ZMRATEP,ZMLWC, 
-     2             ZFSNOW,ZFRAIN,ZDEP3D,ZCLF,CLRFR,ZHENRY,
-     3             CLRFS,ZFEVAP,ZFSUBL,PDCLR,PDCLD,JT,ISO4)
-C
-C     * CALCULATE NEW TENDENCIES.
-C
-      DO 325 JK=1,ILEV
-       DO 324 IL=IL1,IL2
-          ZXTP1(IL)=(1.-ZCLF(IL,JK))*ZXTP10(IL,JK)+
-     1           ZCLF(IL,JK)*ZXTP1C(IL,JK)
-          ZXTP1(IL)=ZXTP1(IL)-ZDEP3D(IL,JK)
-          ZXTE(IL,JK,JT)=(ZXTP1(IL)-XROW(IL,JK+1,JT))*PQTMST
-          XCLD(IL,JK,JT)=ZXTP1C(IL,JK)-PDCLD(IL,JK)
-          XCLR(IL,JK,JT)=ZXTP10(IL,JK)-PDCLR(IL,JK)
-          IF (ISVCHEM.NE.0) THEN
-            ATMP=MAX(ZDEP3D(IL,JK)*PCONS2*DSHJ(IL,JK)*PRESSG(IL)
-     1               *SAVERAD,0.)
-            WDL4(IL)=WDL4(IL)+ATMP
-          ENDIF
-  324  CONTINUE
-  325 CONTINUE
-C
-      DO 354 JT=1,NTRAC
-      IF(ITRWET(JT).NE.0 .AND. JT.NE.ISO2)                THEN
+subroutine xtchemie6(xrow, &
+                     th,qv,dqldt,dshj,shj,cszrow,pressg, &
+                     sfrc,ohrow,h2o2row,o3row,no3row, &
+                     hno3row,nh3row,nh4row,wdld,wdlb,wdlo, &
+                     wdls,slo3row,slhprow,phlrow,isvchem, &
+                     wdl4,wdl6,depb,dox4row,doxdrow,noxdrow, &
+                     zclf,zmratep,zfsnow,zfrain,zmlwc,zfevap, &
+                     clrfr,clrfs,zfsubl,itrac,itrphs,itrwet,isulf, &
+                     iso2,idms,iso4,ihpo,issa,issc,idua,iduc, &
+                     ibco,ibcy,ioco,iocy,kount,ztmst,nlatj, &
+                     saverad,ntrac,ilg,il1,il2,ilev,lev)
+  !
+  !**** *xtchemie5*  calculates dry and wet chemistry
+  !
+  !     * jun 20/2013 - m.namazi.     new version for gcm17:
+  !     *                             - calculate "depb" and pass out
+  !     *                               to physics.
+  !     * apr 25/2010 - m.lazare/     previous version xtchemie5 for
+  !     *               k.vonsalzen.  gcm15i/gcm16:
+  !     *                             - calls new oxistr3.
+  !     *                             - if condition for night-time
+  !     *                               chemistry now properly based
+  !     *                               on "cszrow(il)<=0." instead
+  !     *                               of "cszrow(il)<0.".
+  !     *                             - under control of "isvchem" for
+  !     *                               additional diagnostic chemistry
+  !     *                               fields, {wdla,wdlc} removed and
+  !     *                               {wdld,wdlb,wdlo,wdls} (for dust,
+  !     *                               black carbon, organic carbon and
+  !     *                               sea-salt, respectively) added.
+  !     *                               also, clphrow removed and
+  !     *                               calculation of all diagnostic
+  !     *                               fields revised and streamlined.
+  !     *                             - asrso4 increased from 0.75 to 0.9.
+  !     * feb 16/2009 - k.vonsalzen.  previous version for gcm15h:
+  !     *                             - initalize in-cloud and clear-sky
+  !     *                               tracer mixing ratios using the
+  !     *                               ratio of in-cloud over clear-sky
+  !     *                               from the previous time step.
+  !     *                             - calls new wetdep4.
+  !     * dec 18/2007 - k.vonsalzen/  previous version xtchemie3 for gcm15g:
+  !     *               m.lazare.     - remove unused khans=.true. code.
+  !     *                             - pass in "adelt" from physics as
+  !     *                               ztmst and use directly, rather than
+  !     *                               passing in delt and forming
+  !     *                               ztmst=2.*delt inside.c
+  !     *                             - calls new wetdep3.
+  !     *                             - remove setting of zclf to zero in
+  !     *                               loop 210 if zclf<1.e-4.
+  !     * nov 23/2006 - m.lazare.     previous version xtchemie2 for gcm15f:
+  !     *                             - optimized to avoid unnecessary
+  !     *                               calculations for khans=.true.
+  !     *                             - zdep now an internal work array
+  !     *                               and not passed out.
+  !     *                             - calls revised wetdep2 and oxistr2.
+  !     *                             - use variable instead of constant
+  !     *                               in intrinsics such as "max",
+  !     *                               so that can compile in 32-bit mode
+  !     *                               with real(8).
+  !     *                             - work arrays now local.
+  !     *                             - zzo3 now a work array and not
+  !     *                               passed (never really used in physics).
+  !     * oct 24/2002 - k.vonsalzen.  previous version xtchemie up to gcm15e.
+  !      m.lazare/k.vonsalzen    cccma          30/08/2000.
+  !      j. feichter             uni hamburg    30/06/92
+  !
+  !      purpose
+  !      ---------
+  !      this routine computes the oxidation and the wet scavenging
+  !      of chemical species.
+  !
+  !**    interface
+  !      -----------
+  !      *xtchemie5*   is called from   *physics*
+  !
+  !      externals
+  !      ------------
+  !          *wetdep4* calculates the wet deposition
+  !
+  implicit none
+  real :: a
+  real :: ai
+  real :: asq
+  real :: asrphob
+  real :: asrso4
+  real :: atmp
+  real :: aw
+  real :: b
+  real :: bi
+  real :: bw
+  real :: cpres
+  real :: cpresv
+  real :: eps1
+  real :: eps2
+  real :: factcon
+  real :: grav
+  integer :: ibco
+  integer :: ibcy
+  integer :: idms
+  integer :: idua
+  integer :: iduc
+  integer :: ihpo
+  integer :: ii
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ioco
+  integer :: iocy
+  integer :: iso2
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: isulf
+  integer :: isvchem
+  integer :: itrac
+  integer :: jj
+  integer :: jk
+  integer :: jt
+  integer :: kount
+  integer :: lev
+  integer :: lonsl
+  integer :: neqp
+  integer :: niter
+  integer :: nlatj
+  integer :: ntrac
+  real :: one
+  real :: pcons2
+  real :: plarge
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: saverad
+  real :: slp
+  real :: t
+  real :: t1s
+  real :: t2s
+  real :: tw
+  real :: ww
+  real :: x
+  real :: y
+  real :: ytau
+  real :: zavo
+  real :: zdms
+  real :: ze1h
+  real :: ze1k
+  real :: ze2h
+  real :: ze2k
+  real :: ze3h
+  real :: ze3k
+  real :: ze4h
+  real :: ze4k
+  real :: zero
+  real :: zexp
+  real :: zfarr1
+  real :: zfarr2
+  real :: zfarr3
+  real :: zfarr4
+  real :: zf_h2o2
+  real :: zh
+  real :: zhil
+  real :: zhp
+  real :: zhpbase
+  real :: zh_h2o2
+  real :: zh_so2
+  real :: zk
+  real :: zk2
+  real :: zk2f
+  real :: zk2i
+  real :: zk3
+  real :: zlwcl
+  real :: zlwcmin
+  real :: zlwcv
+  real :: zm
+  real :: zmin
+  real :: zmolgair
+  real :: zmolgh2o2
+  real :: zmolgs
+  real :: zmolgw
+  real :: znamair
+  real :: zpfac
+  real :: zp_h2o2
+  real :: zp_so2
+  real :: zq298
+  real :: zqtp1
+  real :: zrgas
+  real :: zrk
+  real :: zrke
+  real :: zso2
+  real :: ztk1
+  real :: ztk2
+  real :: ztk23b
+  real :: ztk3
+  real :: ztmst
+  real :: ztpq
+  real :: zvdayl
+  real :: zx
+  real :: zxtp1dms
+  real :: zxtp1so2
+  !
+  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: sfrc !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  !
+  !     * species passed in vmr (dimensionless).
+  !
+  real, dimension(ilg,ilev) :: ohrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: h2o2row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: o3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: no3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: hno3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: nh3row !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: nh4row !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: wdl4 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdl6 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dox4row !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: doxdrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: noxdrow !< Variable description\f$[units]\f$
+  !
+  !     * arrays shared with cond in physics.
+  !
+  real, dimension(ilg) :: wdld !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdlb !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdlo !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wdls !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: depb !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
+  !
+  !     * optional diagnostic arrays under control of "isvchem":
+  !
+  real, dimension(ilg,ilev) :: phlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slo3row !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slhprow !< Variable description\f$[units]\f$
+  !
+  !     * control index arrays for tracers.
+  !
+  integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  integer, dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * internal work arrays:
+  !
+  !     * general work arrays for xtchemie5
+  !
+  real  ,  dimension(ilg,ilev,ntrac)  :: zxte
+  real  ,  dimension(ilg,ilev,ntrac)  :: xcld
+  real  ,  dimension(ilg,ilev,ntrac)  :: xclr
+  real  ,  dimension(ilg,ilev)  :: zxtp10
+  real  ,  dimension(ilg,ilev)  :: zxtp1c
+  real  ,  dimension(ilg,ilev)  :: zhenry
+  real  ,  dimension(ilg,ilev)  :: zso4
+  real  ,  dimension(ilg,ilev)  :: zrkh2o2
+  real  ,  dimension(ilg,ilev)  :: zzoh
+  real  ,  dimension(ilg,ilev)  :: zzh2o2
+  real  ,  dimension(ilg,ilev)  :: zzo3
+  real  ,  dimension(ilg,ilev)  :: zzno3
+  real  ,  dimension(ilg,ilev)  :: agthpo
+  real  ,  dimension(ilg,ilev)  :: zrho0
+  real  ,  dimension(ilg,ilev)  :: zrhctox
+  real  ,  dimension(ilg,ilev)  :: zrhxtoc
+  real  ,  dimension(ilg,ilev)  :: zdep3d
+  real  ,  dimension(ilg,ilev)  :: pdclr
+  real  ,  dimension(ilg,ilev)  :: pdcld
+  real  ,  dimension(ilg)  :: za21
+  real  ,  dimension(ilg)  :: za22
+  real  ,  dimension(ilg)  :: zdt
+  real  ,  dimension(ilg)  :: ze3
+  real  ,  dimension(ilg)  :: zfac1
+  real  ,  dimension(ilg)  :: zf_o3
+  real  ,  dimension(ilg)  :: zf_so2
+  real  ,  dimension(ilg)  :: zh2o2m
+  real  ,  dimension(ilg)  :: zso2m
+  real  ,  dimension(ilg)  :: zso4m
+  real  ,  dimension(ilg)  :: zsumh2o2
+  real  ,  dimension(ilg)  :: zsumo3
+  real  ,  dimension(ilg)  :: zxtp1
+  real  ,  dimension(ilg)  :: zza
+  real  ,  dimension(ilg)  :: zdayl
+  !
+  !     * work arrays used in oxistr3 only.
+  !
+  parameter (neqp = 13)
+  logical, dimension(ilg,ilev)  :: kcalc
+  real  ,  dimension(ilg,ilev,neqp)  :: achpa
+  real  ,  dimension(ilg,ilev)  :: roarow
+  real  ,  dimension(ilg,ilev)  :: thg
+  real  ,  dimension(ilg,ilev)  :: agtso2
+  real  ,  dimension(ilg,ilev)  :: agtso4
+  real  ,  dimension(ilg,ilev)  :: agto3
+  real  ,  dimension(ilg,ilev)  :: agtco2
+  real  ,  dimension(ilg,ilev)  :: agtho2
+  real  ,  dimension(ilg,ilev)  :: agthno3
+  real  ,  dimension(ilg,ilev)  :: agtnh3
+  real  ,  dimension(ilg,ilev)  :: antso2
+  real  ,  dimension(ilg,ilev)  :: antho2
+  real  ,  dimension(ilg,ilev)  :: antso4
+  real  ,  dimension(ilg,ilev)  :: aoh2o2
+  real  ,  dimension(ilg,ilev)  :: aresid
+  real  ,  dimension(ilg,ilev)  :: wrk1
+  real  ,  dimension(ilg,ilev)  :: wrk2
+  real  ,  dimension(ilg,ilev)  :: wrk3
+  integer, dimension(ilg)       :: ilwcp
+  integer, dimension(ilg)       :: ichem
+  !
+  common /eps/    a,b,eps1,eps2
+  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
+  common /params/ rgasv,cpresv
+  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
+  !
+  data ytau / 1800. /
+  !
+  data zero,one,plarge /0., 1., 1.e+02/
+  data zfarr1,zfarr2,zfarr3,zfarr4 /8.e+04, - 3650., 9.7e+04, 6600./
+  !=======================================================================
+  !
+  !     define function for changing the units
+  !     from mass-mixing ratio to molecules per cm**3 and vice versa
+  real :: ctox
+  real :: xtoc
+  real :: zfarr
+  xtoc(x,y) = x * 6.022e+20/y
+  ctox(x,y) = y/(6.022e+20 * x)
+  !   x = density of air, y = mol weight in gramm
+  !
+  zfarr(zk,zh,ztpq) = zk * exp(zh * ztpq)
+  !-----------------------------------------------------------------------
+  !
+  !    constants
+  !
+  pcons2 = 1./(ztmst * grav)
+  pqtmst = 1./ztmst
+  zmin = 1.e-20
+  niter = 3
+  asrso4 = 0.9
+  asrphob = 0.
+  !
+  !    reaction rate so2-oh
+  zk2i = 2.0e-12
+  zk2 = 4.0e-31
+  zk2f = 0.45
+  !   reaction rate dms-no3
+  zk3 = 1.9e-13
+  !   molecular weights in g
+  zmolgs = 32.064
+  zmolgh2o2 = 34.01474
+  zmolgair = 28.84
+  zmolgw = 18.015
+  !
+  zhpbase = 2.5e-06
+  ze1k = 1.1e-02
+  ze1h = 2300.
+  ze2k = 1.23
+  ze2h = 3020.
+  ze3k = 1.2e-02
+  ze3h = 2010.
+  ze4k = 6.6e-08
+  ze4h = 1510.
+  zq298 = 1./298.
+  zrgas = 8.2e-02
+  !
+  zavo = 6.022e+23
+  znamair = 1.e-03 * zavo/zmolgair
+  !
+  zlwcmin = 1.e-07
+  !
+  !  define constant 2-d slices.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      zrho0(il,jk) = shj(il,jk) * pressg(il)/(rgas * th(il,jk) &
+                     * (1. + (rgasv/rgas - 1.) * qv(il,jk)))
+      zrhxtoc(il,jk) = xtoc(zrho0(il,jk),zmolgs)
+      zrhctox(il,jk) = ctox(zrho0(il,jk),zmolgs)
+    end do
+  end do ! loop 100
+  !
+  !  oxidant concentrations in molecule/cm**3
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      zx = zrho0(il,jk) * 1.e-03
+      !
+      !---    convert to molecules/cm3 from vmr
+      !
+      factcon = zx * 6.022045e23/zmolgair
+      zzoh  (il,jk) = ohrow  (il,jk) * factcon
+      zzh2o2(il,jk) = h2o2row(il,jk) * factcon
+      zzo3  (il,jk) = o3row  (il,jk) * factcon
+      zzno3 (il,jk) = no3row (il,jk) * factcon
+    end do
+  end do ! loop 115
+  if (kount < 2) return
+  !-----------------------------------------------------------------
+  !  calculate hydrogen peroxide production and initialize fields.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      !
+      !---    convert molecules/cm**3 to kg-s/kg
+      !
+      agthpo(il,jk) = zzh2o2(il,jk) * 1.e+06 * 32.06e-03 &
+                      / (6.022045e+23 * zrho0(il,jk))
+      !
+      if (kount == 2) xrow(il,jk + 1,ihpo) = agthpo(il,jk)
+      xrow(il,jk + 1,ihpo) = xrow(il,jk + 1,ihpo) &
+                             - min (ztmst/ytau, one) &
+                             * (xrow(il,jk + 1,ihpo) - agthpo(il,jk) )
+      !
+      zdep3d(il,jk) = 0.
+    end do
+  end do ! loop 120
+  !
+  do jt = 1,ntrac
+    do jk = 1,ilev
+      do il = il1,il2
+        zxte(il,jk,jt) = 0.
+      end do
+    end do
+  end do ! loop 200
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      zhenry(il,jk) = 0.
+      if (zclf(il,jk) < 1.e-04 .or. zmlwc(il,jk) < zmin) then
+        zmratep(il,jk) = 0.
+        zmlwc(il,jk) = 0.
+      end if
+    end do ! loop 210
+  end do ! loop 212
+  !
+  !   calculates processes which are diferent inside and outside of clouds
+  !
+  jt = iso4
+  do jk = 1,ilev
+    do il = il1,il2
+      xclr(il,jk,jt) = max(xrow(il,jk + 1,jt),zero) &
+                       /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+      zso4(il,jk) = sfrc(il,jk,jt) * xclr(il,jk,jt)
+      xcld(il,jk,jt) = zso4(il,jk)
+      zso4(il,jk) = max(zero,zso4(il,jk))
+    end do ! loop 302
+  end do ! loop 304
+  !
+  !
+  !   calculate the reaction-rates for so2-h2o2
+  do jk = 1,ilev
+    do il = il1,il2
+      if (zmlwc(il,jk) > zmin) then
+        zlwcl = zmlwc(il,jk) * zrho0(il,jk) * 1.e-06
+        zlwcv = zmlwc(il,jk) * zrho0(il,jk) * 1.e-03
+        zhp = zhpbase + zso4(il,jk) * 1000./(zmlwc(il,jk) * zmolgs)
+        zqtp1 = 1./th(il,jk) - zq298
+        zrk = zfarr(zfarr1,zfarr2,zqtp1)/(0.1 + zhp)
+        zrke = zrk/(zlwcl * zavo)
+        !
+        zh_so2 = zfarr(ze2k,ze2h,zqtp1)
+        zpfac = zrgas * zlwcv * th(il,jk)
+        zp_so2 = zh_so2 * zpfac
+        zf_so2(il) = zp_so2/(1. + zp_so2)
+        !
+        zh_h2o2 = zfarr(zfarr3,zfarr4,zqtp1)
+        zp_h2o2 = zh_h2o2 * zpfac
+        zf_h2o2 = zp_h2o2/(1. + zp_h2o2)
+        !
+        zrkh2o2(il,jk) = zrke * zf_so2(il) * zf_h2o2
+      else
+        zrkh2o2(il,jk) = 0.
+      end if
+    end do ! loop 306
+  end do ! loop 308
+  !
+  !     * heterogenous chemistry.
+  !
+  jt = iso2
+  !
+  !     * initialize.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      zxtp10(il,jk) = xrow(il,jk + 1,jt) &
+                      /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+      zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+      xcld(il,jk,jt) = zxtp1c(il,jk)
+      xclr(il,jk,jt) = zxtp10(il,jk)
+    end do
+  end do
+  !
+  call oxistr3(il1,     il2,    ilev,    ilg,   ntrac, &
+               neqp,    iso2,    iso4,   ihpo,    issa, &
+               issc,   itrac, &
+               roarow,  nh3row,  nh4row, hno3row,   zzo3, &
+               agtso2,  agtso4,   agto3, agtco2,  agtho2, &
+               agthno3,  agtnh3,   achpa, antso2,  antho2, &
+               antso4,    xrow,  aoh2o2, aresid,   zmlwc, &
+               zclf,   kcalc,      th,     qv,     shj, &
+               pressg,     thg,    rgas,   eps1,   dqldt, &
+               ztmst,  zxtp1c,  zso4, za21, za22, zza, &
+               itrphs, isulf, ilwcp,   ichem, &
+               slo3row, slhprow,  phlrow, saverad, &
+               lev, isvchem,    grav,    dshj, &
+               wrk1,    wrk2,    wrk3, zhenry)
+  !
+  !    calculate the wet deposition
+  !
+  !     * so2 wet deposition.
+  !
+  jt = iso2
+  call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
+               zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
+               zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
+               clrfs,zfevap,zfsubl,pdclr,pdcld,jt,iso4)
+  !
+  !     * calculate new tendencies.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      zxtp1(il) = (1. - zclf(il,jk)) * zxtp10(il,jk) + &
+                  zclf(il,jk) * zxtp1c(il,jk)
+      zxtp1(il) = zxtp1(il) - zdep3d(il,jk)
+      zxte(il,jk,jt) = (zxtp1(il) - xrow(il,jk + 1,jt)) * pqtmst
+      xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
+      xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
+      if (isvchem /= 0) then
+        atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il) &
+               * saverad,0.)
+        wdl4(il) = wdl4(il) + atmp
+      end if
+    end do ! loop 324
+  end do ! loop 325
+  !
+  do jt = 1,ntrac
+    if (itrwet(jt) /= 0 .and. jt /= iso2) then
 
-       IF(JT.EQ.ISO4) THEN
-        DO 331 JK=1,ILEV
-          DO 330 IL=IL1,IL2
-            ZXTP1C(IL,JK)=ZSO4(IL,JK)
-            ZXTP10(IL,JK)=XROW(IL,JK+1,JT)
-     1               /(ZCLF(IL,JK)*(SFRC(IL,JK,JT)-1.)+1.)
-            XCLD(IL,JK,JT)=ZSO4(IL,JK)
-            XCLR(IL,JK,JT)=ZXTP10(IL,JK)
-            ZDEP3D(IL,JK)=0.
-  330     CONTINUE
-  331   CONTINUE
-       ELSE                               
-        DO 333 JK=1,ILEV                                        
-          DO 332 IL=IL1,IL2                                     
-            ZXTP10(IL,JK)=XROW(IL,JK+1,JT)
-     1                   /(ZCLF(IL,JK)*(SFRC(IL,JK,JT)-1.)+1.)
-            ZXTP1C(IL,JK)=SFRC(IL,JK,JT)*ZXTP10(IL,JK)
-            XCLD(IL,JK,JT)=ZXTP1C(IL,JK)
-            XCLR(IL,JK,JT)=ZXTP10(IL,JK)
-            ZDEP3D(IL,JK)=0.
-  332     CONTINUE                                              
-  333   CONTINUE                                                
-       ENDIF   
-C
-       IF(ITRWET(JT).EQ.1) THEN
-         DO 334 JK=1,ILEV                                        
-         DO 334 IL=IL1,IL2                                     
-           ZHENRY(IL,JK)=ASRSO4
-  334    CONTINUE                                              
-       ELSE
-         DO 335 JK=1,ILEV                                        
-         DO 335 IL=IL1,IL2                                     
-           ZHENRY(IL,JK)=ASRPHOB
-  335    CONTINUE                                              
-       ENDIF
-C
-       CALL WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, ZXTP10, 
-     1              ZXTP1C,DSHJ,SHJ,PRESSG,TH,QV, ZMRATEP,ZMLWC, 
-     2              ZFSNOW,ZFRAIN,ZDEP3D,ZCLF,CLRFR,ZHENRY,
-     3              CLRFS,ZFEVAP,ZFSUBL,PDCLR,PDCLD,JT,ISO4)
-C
-C   CALCULATE NEW TENDENCIES
-      DO 336 JK=1,ILEV
-      DO 336 IL=IL1,IL2
-          ZXTP1(IL)=(1.-ZCLF(IL,JK))*ZXTP10(IL,JK)+
-     1           ZCLF(IL,JK)*ZXTP1C(IL,JK)
-          ZXTP1(IL)=ZXTP1(IL)-ZDEP3D(IL,JK)
-          ZXTE(IL,JK,JT)=(ZXTP1(IL)-XROW(IL,JK+1,JT))*PQTMST
-          XCLD(IL,JK,JT)=ZXTP1C(IL,JK)-PDCLD(IL,JK)
-          XCLR(IL,JK,JT)=ZXTP10(IL,JK)-PDCLR(IL,JK)
-          ATMP=MAX(ZDEP3D(IL,JK)*PCONS2*DSHJ(IL,JK)*PRESSG(IL),0.)
-          IF (JT.EQ.IBCO .OR. JT.EQ.IBCY) DEPB(IL)=DEPB(IL)+ATMP
-          ATMP=ATMP*SAVERAD
-          IF ( ISVCHEM.NE.0 ) THEN 
-            IF (JT.EQ.ISO4) 
-     1        WDL6(IL)=WDL6(IL)+ATMP
-            IF (JT.EQ.IDUA .OR. JT.EQ.IDUC) 
-     1        WDLD(IL)=WDLD(IL)+ATMP
-            IF (JT.EQ.IBCO .OR. JT.EQ.IBCY) 
-     1        WDLB(IL)=WDLB(IL)+ATMP
-            IF (JT.EQ.IOCO .OR. JT.EQ.IOCY) 
-     1        WDLO(IL)=WDLO(IL)+ATMP
-            IF (JT.EQ.ISSA .OR. JT.EQ.ISSC) 
-     1        WDLS(IL)=WDLS(IL)+ATMP
-          ENDIF
-  336 CONTINUE
-C
-      ENDIF
-  354 CONTINUE
-C   END OF TRACER LOOP
-C
-C   OXIDATION WITH OH
-C
-C
-C     * CALCULATE THE DAY-LENGTH.
-C
-      LONSL=IL2/NLATJ 
-      DO 403 JJ=1,NLATJ
-        ZVDAYL=0.
-        DO 401 II=1,LONSL
-          IL=II+(JJ-1)*LONSL
-          IF(CSZROW(IL).GT.0.) THEN
-            ZVDAYL=ZVDAYL+1.
-          ENDIF
-  401   CONTINUE
-        IF(ZVDAYL.GT.0.) ZVDAYL=REAL(LONSL)/ZVDAYL
-C
-        DO 402 II=1,LONSL
-          IL=II+(JJ-1)*LONSL
-          ZDAYL(IL)=ZVDAYL
-  402   CONTINUE     
-  403 CONTINUE
-C
-      JT=ISO2
-C   DAY-TIME CHEMISTRY
-      DO 412 JK=1,ILEV
-       DO 410 IL=IL1,IL2
-        IF(CSZROW(IL).GT.0.) THEN
-         ZXTP1SO2=XROW(IL,JK+1,JT)+ZXTE(IL,JK,JT)*ZTMST
-         IF(ZXTP1SO2.LE.ZMIN) THEN
-           ZSO2=0.
-         ELSE
-           ZTK2=ZK2*(TH(IL,JK)/300.)**(-3.3)
-           ZM=ZRHO0(IL,JK)*ZNAMAIR
-           ZHIL=ZTK2*ZM/ZK2I
-           ZEXP=LOG10(ZHIL)
-           ZEXP=1./(1.+ZEXP*ZEXP)
-           ZTK23B=ZTK2*ZM/(1.+ZHIL)*ZK2F**ZEXP
-           ZSO2=ZXTP1SO2*ZRHXTOC(IL,JK)*ZZOH(IL,JK)*ZTK23B
-     1         *ZDAYL(IL)
-           ZSO2=ZSO2*ZRHCTOX(IL,JK)
-           ZSO2=MIN(ZSO2,ZXTP1SO2*PQTMST)
-           ZXTE(IL,JK,JT)=ZXTE(IL,JK,JT)-ZSO2
-           ZXTE(IL,JK,ISO4)=ZXTE(IL,JK,ISO4)+ZSO2
-         ENDIF
-C
-         ZXTP1DMS=XROW(IL,JK+1,IDMS)+ ZXTE(IL,JK,IDMS)*ZTMST
-         IF(ZXTP1DMS.LE.ZMIN) THEN
-           ZDMS=0.
-         ELSE
-          T=TH(IL,JK)
-          ZTK1=(T*EXP(-234./T)+8.46E-10*EXP(7230./T)+
-     1         2.68E-10*EXP(7810./T))/(1.04E+11*T+88.1*EXP(7460./T))
-          ZDMS=ZXTP1DMS*ZRHXTOC(IL,JK)*ZZOH(IL,JK)*ZTK1
-     1        *ZDAYL(IL)
-          ZDMS=ZDMS*ZRHCTOX(IL,JK)
-          ZDMS=MIN(ZDMS,ZXTP1DMS*PQTMST)
-          ZXTE(IL,JK,IDMS)=ZXTE(IL,JK,IDMS)-ZDMS
-          ZXTE(IL,JK,JT)=ZXTE(IL,JK,JT)+ZDMS
-         ENDIF
-C
-         IF(ISVCHEM.NE.0)                            THEN
-          DOX4ROW(IL)=DOX4ROW(IL)+ZSO2*DSHJ(IL,JK)*PRESSG(IL)
-     1               /GRAV*SAVERAD
-          DOXDROW(IL)=DOXDROW(IL)+ZDMS*DSHJ(IL,JK)*PRESSG(IL)
-     1               /GRAV*SAVERAD
-         ENDIF
-        ENDIF
-  410  CONTINUE
-  412 CONTINUE
-C
-C   NIGHT-TIME CHEMISTRY
-      DO 416 JK=1,ILEV
-       DO 414 IL=IL1,IL2
-        IF(CSZROW(IL).LE.0.) THEN
-         ZXTP1DMS=XROW(IL,JK+1,IDMS)+ ZXTE(IL,JK,IDMS)*ZTMST
-         IF(ZXTP1DMS.LE.ZMIN) THEN
-           ZDMS=0.
-         ELSE
-           ZTK3=ZK3*EXP(520./TH(IL,JK))
-           ZDMS=ZXTP1DMS*ZRHXTOC(IL,JK)*ZZNO3(IL,JK)*ZTK3
-           ZDMS=ZDMS*ZRHCTOX(IL,JK)
-           ZDMS=MIN(ZDMS,ZXTP1DMS*PQTMST)
-           ZXTE(IL,JK,IDMS)=ZXTE(IL,JK,IDMS)-ZDMS
-           ZXTE(IL,JK,JT)=ZXTE(IL,JK,JT)+ZDMS
-           IF(ISVCHEM.NE.0)                            THEN
-             NOXDROW(IL)=NOXDROW(IL)+ZDMS*DSHJ(IL,JK)*PRESSG(IL)
-     1                  /GRAV*SAVERAD
-           ENDIF
-         ENDIF
-        ENDIF
-  414  CONTINUE
-  416 CONTINUE
-C
-      DO 422 JT=1,NTRAC
-       DO 421 JK=1,ILEV
-        DO 420 IL=IL1,IL2
-          XROW(IL,JK+1,JT)=XROW(IL,JK+1,JT)+ZXTE(IL,JK,JT)*ZTMST
-          XROW(IL,JK+1,JT)=MAX(XROW(IL,JK+1,JT),ZERO)
-          IF ( ITRWET(JT).NE.0 .AND. XROW(IL,JK+1,JT) > ZMIN 
-     1         .AND. ZCLF(IL,JK) > 1.E-02 .AND. JT /= ISO2 .AND.
-     2                                          JT /= IHPO ) THEN
-            IF ( XCLR(IL,JK,JT) > ZMIN ) THEN
-              SFRC(IL,JK,JT)=XCLD(IL,JK,JT)/XCLR(IL,JK,JT)
-              SFRC(IL,JK,JT)=MIN(PLARGE,MAX(1./PLARGE,SFRC(IL,JK,JT)))
-            ELSE
-              SFRC(IL,JK,JT)=PLARGE
-            ENDIF
-          ELSE
-            SFRC(IL,JK,JT)=1.
-          ENDIF
- 420    CONTINUE
- 421   CONTINUE
- 422  CONTINUE
-C
-      RETURN
-      END
+      if (jt == iso4) then
+        do jk = 1,ilev
+          do il = il1,il2
+            zxtp1c(il,jk) = zso4(il,jk)
+            zxtp10(il,jk) = xrow(il,jk + 1,jt) &
+                            /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            xcld(il,jk,jt) = zso4(il,jk)
+            xclr(il,jk,jt) = zxtp10(il,jk)
+            zdep3d(il,jk) = 0.
+          end do ! loop 330
+        end do ! loop 331
+      else
+        do jk = 1,ilev
+          do il = il1,il2
+            zxtp10(il,jk) = xrow(il,jk + 1,jt) &
+                            /(zclf(il,jk) * (sfrc(il,jk,jt) - 1.) + 1.)
+            zxtp1c(il,jk) = sfrc(il,jk,jt) * zxtp10(il,jk)
+            xcld(il,jk,jt) = zxtp1c(il,jk)
+            xclr(il,jk,jt) = zxtp10(il,jk)
+            zdep3d(il,jk) = 0.
+          end do ! loop 332
+        end do ! loop 333
+      end if
+      !
+      if (itrwet(jt) == 1) then
+        do jk = 1,ilev
+          do il = il1,il2
+            zhenry(il,jk) = asrso4
+          end do
+        end do ! loop 334
+      else
+        do jk = 1,ilev
+          do il = il1,il2
+            zhenry(il,jk) = asrphob
+          end do
+        end do ! loop 335
+      end if
+      !
+      call wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, zxtp10, &
+                   zxtp1c,dshj,shj,pressg,th,qv, zmratep,zmlwc, &
+                   zfsnow,zfrain,zdep3d,zclf,clrfr,zhenry, &
+                   clrfs,zfevap,zfsubl,pdclr,pdcld,jt,iso4)
+      !
+      !   calculate new tendencies
+      do jk = 1,ilev
+        do il = il1,il2
+          zxtp1(il) = (1. - zclf(il,jk)) * zxtp10(il,jk) + &
+                      zclf(il,jk) * zxtp1c(il,jk)
+          zxtp1(il) = zxtp1(il) - zdep3d(il,jk)
+          zxte(il,jk,jt) = (zxtp1(il) - xrow(il,jk + 1,jt)) * pqtmst
+          xcld(il,jk,jt) = zxtp1c(il,jk) - pdcld(il,jk)
+          xclr(il,jk,jt) = zxtp10(il,jk) - pdclr(il,jk)
+          atmp = max(zdep3d(il,jk) * pcons2 * dshj(il,jk) * pressg(il),0.)
+          if (jt == ibco .or. jt == ibcy) depb(il) = depb(il) + atmp
+          atmp = atmp * saverad
+          if (isvchem /= 0) then
+            if (jt == iso4) &
+                wdl6(il) = wdl6(il) + atmp
+            if (jt == idua .or. jt == iduc) &
+                wdld(il) = wdld(il) + atmp
+            if (jt == ibco .or. jt == ibcy) &
+                wdlb(il) = wdlb(il) + atmp
+            if (jt == ioco .or. jt == iocy) &
+                wdlo(il) = wdlo(il) + atmp
+            if (jt == issa .or. jt == issc) &
+                wdls(il) = wdls(il) + atmp
+          end if
+        end do
+      end do ! loop 336
+      !
+    end if
+  end do ! loop 354
+  !   end of tracer loop
+  !
+  !   oxidation with oh
+  !
+  !
+  !     * calculate the day-length.
+  !
+  lonsl = il2/nlatj
+  do jj = 1,nlatj
+    zvdayl = 0.
+    do ii = 1,lonsl
+      il = ii + (jj - 1) * lonsl
+      if (cszrow(il) > 0.) then
+        zvdayl = zvdayl + 1.
+      end if
+    end do ! loop 401
+    if (zvdayl > 0.) zvdayl = real(lonsl)/zvdayl
+    !
+    do ii = 1,lonsl
+      il = ii + (jj - 1) * lonsl
+      zdayl(il) = zvdayl
+    end do ! loop 402
+  end do ! loop 403
+  !
+  jt = iso2
+  !   day-time chemistry
+  do jk = 1,ilev
+    do il = il1,il2
+      if (cszrow(il) > 0.) then
+        zxtp1so2 = xrow(il,jk + 1,jt) + zxte(il,jk,jt) * ztmst
+        if (zxtp1so2 <= zmin) then
+          zso2 = 0.
+        else
+          ztk2 = zk2 * (th(il,jk)/300.) ** ( - 3.3)
+          zm = zrho0(il,jk) * znamair
+          zhil = ztk2 * zm/zk2i
+          zexp = log10(zhil)
+          zexp = 1./(1. + zexp * zexp)
+          ztk23b = ztk2 * zm/(1. + zhil) * zk2f ** zexp
+          zso2 = zxtp1so2 * zrhxtoc(il,jk) * zzoh(il,jk) * ztk23b &
+                 * zdayl(il)
+          zso2 = zso2 * zrhctox(il,jk)
+          zso2 = min(zso2,zxtp1so2 * pqtmst)
+          zxte(il,jk,jt) = zxte(il,jk,jt) - zso2
+          zxte(il,jk,iso4) = zxte(il,jk,iso4) + zso2
+        end if
+        !
+        zxtp1dms = xrow(il,jk + 1,idms) + zxte(il,jk,idms) * ztmst
+        if (zxtp1dms <= zmin) then
+          zdms = 0.
+        else
+          t = th(il,jk)
+          ztk1 = (t * exp( - 234./t) + 8.46e-10 * exp(7230./t) + &
+                 2.68e-10 * exp(7810./t))/(1.04e+11 * t + 88.1 * exp(7460./t))
+          zdms = zxtp1dms * zrhxtoc(il,jk) * zzoh(il,jk) * ztk1 &
+                 * zdayl(il)
+          zdms = zdms * zrhctox(il,jk)
+          zdms = min(zdms,zxtp1dms * pqtmst)
+          zxte(il,jk,idms) = zxte(il,jk,idms) - zdms
+          zxte(il,jk,jt) = zxte(il,jk,jt) + zdms
+        end if
+        !
+        if (isvchem /= 0) then
+          dox4row(il) = dox4row(il) + zso2 * dshj(il,jk) * pressg(il) &
+                        /grav * saverad
+          doxdrow(il) = doxdrow(il) + zdms * dshj(il,jk) * pressg(il) &
+                        /grav * saverad
+        end if
+      end if
+    end do ! loop 410
+  end do ! loop 412
+  !
+  !   night-time chemistry
+  do jk = 1,ilev
+    do il = il1,il2
+      if (cszrow(il) <= 0.) then
+        zxtp1dms = xrow(il,jk + 1,idms) + zxte(il,jk,idms) * ztmst
+        if (zxtp1dms <= zmin) then
+          zdms = 0.
+        else
+          ztk3 = zk3 * exp(520./th(il,jk))
+          zdms = zxtp1dms * zrhxtoc(il,jk) * zzno3(il,jk) * ztk3
+          zdms = zdms * zrhctox(il,jk)
+          zdms = min(zdms,zxtp1dms * pqtmst)
+          zxte(il,jk,idms) = zxte(il,jk,idms) - zdms
+          zxte(il,jk,jt) = zxte(il,jk,jt) + zdms
+          if (isvchem /= 0) then
+            noxdrow(il) = noxdrow(il) + zdms * dshj(il,jk) * pressg(il) &
+                          /grav * saverad
+          end if
+        end if
+      end if
+    end do ! loop 414
+  end do ! loop 416
+  !
+  do jt = 1,ntrac
+    do jk = 1,ilev
+      do il = il1,il2
+        xrow(il,jk + 1,jt) = xrow(il,jk + 1,jt) + zxte(il,jk,jt) * ztmst
+        xrow(il,jk + 1,jt) = max(xrow(il,jk + 1,jt),zero)
+        if (itrwet(jt) /= 0 .and. xrow(il,jk + 1,jt) > zmin &
+            .and. zclf(il,jk) > 1.e-02 .and. jt /= iso2 .and. &
+            jt /= ihpo) then
+          if (xclr(il,jk,jt) > zmin) then
+            sfrc(il,jk,jt) = xcld(il,jk,jt)/xclr(il,jk,jt)
+            sfrc(il,jk,jt) = min(plarge,max(1./plarge,sfrc(il,jk,jt)))
+          else
+            sfrc(il,jk,jt) = plarge
+          end if
+        else
+          sfrc(il,jk,jt) = 1.
+        end if
+      end do ! loop 420
+    end do ! loop 421
+  end do ! loop 422
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,3520 +1,3780 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RADDRIV10(HRS, HRL, HRSC, HRLC,
-     1                    HRSH2O, HRSO3, HRSCO2, HRSO2, HRSCH4,
-     2                    HRLH2O, HRLO3, HRLCO2, HRLCH4, HRLN2O,
-     +                    FSAU,FSAD,FLAU,FLAD,
-     +                    FSCU,FSCD,FLCU,FLCD,
-     4                    FSG, FSD, FSF, FSV, FSI, FDL,
-     5                    FLG, FDLC, CSB, CLB, FSR, FSRC, OLR, OLRC,
-     6                    PAR, CSD, CSF, FSLO, FSAMOON, FLAMOON, FSO,
-     7                    FSDB, FSFB, CSDB, CSFB, FSSB, FSSCB,
-     8                    WRKA, WRKB,
-     +                    FSGT, FSDT, FSFT, FSVT, FSIT,
-     +                    FDLT, FLGT, FDLCT, CSBT, CLBT,
-     +                    PART, CSDT, CSFT,
-     +                    FSDBT, FSFBT, CSDBT, CSFBT, FSSBT, FSSCBT,
-     +                    TBND, EXTA055,
-     9                    SHTJ, TFULL, SHJ, DSHJ, DZ, T, O3, Q,
-     A                    CO2, CH4, AN2O, F11, F12, F113, F114,
-     B                    CLD, RH, ANU, ETA, AERIN, IDIMR, IPAM,
-     C                    EXB1,EXB2,EXB3,EXB4,EXB5,EXBT,
-     D                    ODB1,ODB2,ODB3,ODB4,ODB5,ODBT,ODBV,
-     E                    OFB1,OFB2,OFB3,OFB4,OFB5,OFBT,
-     F                    ABB1,ABB2,ABB3,ABB4,ABB5,ABBT,
-     G                    EXS1,EXS2,EXS3,EXS4,EXS5,EXST,
-     H                    ODS1,ODS2,ODS3,ODS4,ODS5,ODST,ODSV,
-     I                    OFS1,OFS2,OFS3,OFS4,OFS5,OFST,
-     J                    ABS1,ABS2,ABS3,ABS4,ABS5,ABST,
-     K                    ISVAOD,IMAM,
-     L                    SALB, CSAL, PRESSG, GT, O3TOP, RMU, SOLV,
-     M                    IEXPLVOL, IVTAU, VTAU, TROP,
-     +                    SW_EXT_SA, SW_SSA_SA, SW_G_SA, LW_ABS_SA,
-     N                    EM0, CLDT, RADJ, WCDW,
-     O                    REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,
-     +                    SALBT, CSALT, EM0T, GTT, FARET,
-     Q                    COLNUM_SW, COLNUM_LW, MAX_SAM, ISEEDROW,
-     R                    LCSW, LCLW, IL1, IL2, ILG, LAY, LEV, NXLOC,
-     S                    NTILE, SOLAR_C, CLDWATMIN, IVERS, JLAT, KOUNT,
-     T                    MCICA, IRADFORCE, IRAD_FLUX_PROFS, IACTIVE_RT,
-     +                    ITILERAD)
-C
-C     * Nov 02/2018 - J. Cole     - Add radiative flux profiles
-C     * Nov 01/2017 - J. Cole     - Added CMIP6 stratospheric aerosols.
-C     * Feb 10/2015 - M.Lazare/   New version for gcm18:
-C     *               J.Cole/     - KSALB and ZSPD not needed, and
-C     *               J.LI.         also remove PBLT since never used.
-C     *                           - WRKA,WRKB now dimensioned over IB
-C     *                             and passed out to physics, etc,
-C     *                             ie no longer a work field.
-C     *                           - Calls to new subroutines
-C     *                             SW_CLD_PROPS4 and LW_CLD_PROPS3.
-C     *                           - Compute the direct beam using the
-C     *                             unscaled cloud optical properties.
-C     * Jun 25,2013 - M.Lazare/   New version for gcm17:
-C     *               J.Cole/     - Compute and save the band-mean
-C     *               J.Li/         values for FSD,FSF,FSSB,CSD,CSF.
-C     *               K.Vonsalzen.- Support for PAM.
-C     *                           - Calculate heating rates in usual
-C     *                             manner (aggregate into HRS or HRL
-C     *                             rather than separate gas band
-C     *                             interactions) if not running MAM.
-C     *                           - Include semi-direct effect.
-C     *                           - Calls to revised new routines:
-C     *                             {BCAERO4,OCAERO4,SW_CLD_PROPS3,
-C     *                             SATTENU6,LATTENU6}.
-C     * MAY 01,2012 - J.LI/       PREVIOUS VERSION RADDRIV8 FOR GCM16:
-C     *               J.COLE/     - REVISED CALLS FOR CHANGES TO
-C     *               M.LAZARE.     ISCCP SIMULATOR.
-C     *                           - REMOVE BACKGROUND AEROSOLS.
-C     *                           - ADD DIAGNOSTIC CAPABILITY FOR
-C     *                             AEROSOL OPTICAL DEPTH.
-C     *                           - MODIFICATIONS TO RADIATIVE FORCING.
-C     *                           - ADD SOLAR CONTINUUM, WHICH ALSO
-C     *                             REQUIRES CHANGES TO NEW VERSIONS
-C     *                             GASOPTS5 AND CKDSW4 CALLS.
-C     *                           - REVISED SOLAR VARIABLITY TAKEN
-C     *                             FROM LEAN'S RECOMMENDATION.
-C     *                           - INTEGRATION OF CORRELATED-K WITH
-C     *                             MAM RADIATION.
-C     *                           - BUGFIX TO INCLUDE SECOND SUB-BAND
-C     *                             OF IB=1 IN PAR.
-C     *                           - ISOTHERMAL, NOT EXTRAPOLATE, FOR
-C     *                             MOON LAYER (IN THIS ROUTINE AND
-C     *                             ALSO NEW PLANCK3).
-C     *                           - IMPROVEMENTS TO RADIATIVE FLUXES,
-C     *                             WHICH INVOLVE SAVING
-C     *                             {FSR,FSRC,OLR,OLRC} AND NOT
-C     *                             CALCULATING {FSA,FLA} FROM VERTICALLY
-C     *                             INTEGRATING HEATING RATES. AS WELL,
-C     *                             ABSORPTION IN MOON LAYER OF L/W
-C     *                             RADIATION IS ALSO ADDED.
-C     * APR 21,2010 - J.LI/       PREVIOUS VERSION RADDRIV7 FOR GCM15I:
-C     *               J.COLE/     - ADD CALCULATION OF "TRUE" DIAGNOSTIC
-C     *               M.LAZARE.     FSO INCLUDING SOLAR VARIABILITY.
-C     *                             THIS REQUIRES AN ADDITIONAL DATA
-C     *                             STATEMENT IN NEW CALLED CKDSW3 FOR
-C     *                             INCIDENT SOLAR IN EACH BAND (NEW
-C     *                             COMMON BLOCK "SWBAND").
-C     *                           - CHANGES TO THE S/W OPTICAL PROPERTIES
-C     *                             OF EXPLOSIVE VOLCANOES BY CHANGING
-C     *                             PARTICLE SIZES FROM 0.166 MICRONS TO
-C     *                             0.35 MICRONS.
-C     *                           - ADD L/W EFFECT OF VOLCANOES.
-C     *                           - IMPROVEMENTS FOR ACCURACY TO L/W
-C     *                             (CHANGES IN CALLS TO NEW ROUTINES:
-C     *                             CKDLW4,GASOPTL7,GASOPTLGH6).
-C     * FEB 18,2009 - L.SOLHEIM/  PREVIOUS VERSION RADDRIV6 FOR GCM15H:
-C     * FEB 18,2009 - M.LAZARE /  - IMPLEMENTATION OF 3D GHG (NEW CALLS).
-C     *               J.LI.       - INCLUDE EFFECT OF EXPLOSIVE
-C     *                             VOLCANOES UNDER CONTROL OF "IEXPLVOL".
-C     *                           - INCLUDE POSSIBILITY OF SOLAR
-C     *                             VARIABILITY.
-C     *                           - NEW CALLS TO REVISED RAD ROUTINES.
-C     *                           - RADCON_T COMMON BLOCK REMOVED AND
-C     *                             SOLAR CONSTANT PASSED INSTEAD.
-C     * APR 21,2008 - L.SOLHEIM/  - COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *               M.LAZARE.     FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                             OF "RADFORCE" MODEL OPTION.
-C     *                           - ADD CALCULATION OF NEW OPTIONAL
-C     *                             DIAGNOSTIC RADIATIVE FORCING FIELDS
-C     *                             UNDER CONTROL OF NEW PASSED-IN
-C     *                             SWITCH "IRADFORCE" (COSMETIC).
-C     *                           - USE {IL1G,IL2G} INSTEAD OF {1,LENGATH}
-C     *                             IN S/W SECTION, TO AVOID PASSING
-C     *                             "1" TO SUBROUTINE(S) CALL (BAD FORM).
-C     *                             ALSO COSMETIC.
-C     *                           - COMBINED MCICA/NON-MCICA VERSION:
-C     *                             WATER CONTENT AND EQUIVILENT
-C     *                             RADIUS PASSED IN AND ALL
-C     *                             OPTICAL PROPERTIES CALCULATED
-C     *                             INSIDE IN NEW ROUTINES.
-C     *                           - SURFACE EMISSIVITY FIELD (EM0) NOW
-C     *                             PASSED IN AND USED (NON-UNITY ONLY
-C     *                             OVER WATER) AND WORK FIELD REMOVED.
-C     *                           - GUSTINESS FIELD (GUST) PASSED IN
-C     *                             AND USED FOR SURFACE ALBEDO
-C     *                             FORMULATION (IFF KSALB=1).
-C     *                           - INTERNAL WORK FIELDS REMOVED IN
-C     *                             CALLS TO ROUTINES.
-C     *                           - METHANE EFFECT ADDED TO SOLAR.
-C     *                           - MORE ACCURATE SOLAR CALCULATIONS
-C     *                             (CONSTANTS, STRANDN2, STRANUP2).
-C     *                           - EFFECT OF BLACK CARBON AND ORGANIC
-C     *                             CARBON ADDED.
-C     *                           - GUSTINESS FIELD NO LONGER PASSED
-C     *                             IN SINCE EFFECT IS NOW ALREADY
-C     *                             CONTAINED IN ZSPD FROM PHYSICS.
-C     *                           - CALLS TO NEW ROUTINES.
-C     * JAN 13/2007 - K.VONSALZEN/  PREVIOUS VERSION RADDRIV4 FOR GCM15F.
-C     *               M.LAZARE/
-C     *               J.LI/
-C     *               P.VAILLANCOURT.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      PARAMETER (NBS = 4, NBL = 9, MAXNG = 10)
-      REAL, PARAMETER :: M2KM = 0.001
-      REAL, PARAMETER :: MIN_TEMP=120.0 ! Minimum temperature in Kelvins
-      REAL, PARAMETER :: MAX_TEMP=400.0 ! Maximum temperature in Kelvins
-
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL, DIMENSION(ILG,LAY) ::   HRS         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY) ::   HRL         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY) ::   HRSC        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY) ::   HRLC        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,3) :: HRSH2O      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,9) :: HRSO3       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,9) :: HRLH2O      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,2) :: HRSO2       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,2) :: HRLCO2      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)   :: HRSCO2      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)   :: HRSCH4      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)   :: HRLO3       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)   :: HRLCH4      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)   :: HRLN2O      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)   :: EXTA055     
-
-      REAL, DIMENSION(ILG)     ::   FSG         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSD         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSF         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSV         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSI         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FDL         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FLG         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FDLC        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   CSB         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   CLB         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   PAR         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSR         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSRC        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   OLR         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   OLRC        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   CSD         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   CSF         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSLO        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSAMOON     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FLAMOON     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::   FSO         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   FSDB        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   FSFB        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   CSDB        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   CSFB        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   FSSB        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   FSSCB       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   WRKA        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) ::   WRKB        !<Variable description\f$[units]\f$
-C
-C     * TILED RADIATION ARRAYS.
-C
-C     * INPUT:
-C
-      REAL, DIMENSION(ILG,NTILE,NBS) :: SALBT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: CSALT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FARET       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: EM0T        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: GTT         !<Variable description\f$[units]\f$
-C
-C     * OUTPUT:
-C
-      REAL, DIMENSION(ILG,NTILE) :: FSGT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FSDT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FSFT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FSVT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FSIT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FDLT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FLGT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: FDLCT       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: CSBT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: CLBT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: CSDT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: CSFT        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE) :: PART        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: FSDBT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: FSFBT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: CSDBT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: CSFBT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: FSSBT   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTILE,NBS) :: FSSCBT  !<Variable description\f$[units]\f$
-C
-C     * WORK ARRAYS.
-C
-      REAL  ,  DIMENSION(ILG,NTILE,LEV)     :: FLXUT,FLXDT
-      REAL  ,  DIMENSION(ILG,NTILE,2,LEV)   :: REFLT,TRANT
-      REAL  ,  DIMENSION(ILG,NTILE)         :: ALBSURT, CSALGT
-      REAL  ,  DIMENSION(ILG,NTILE)         :: BST,EM0TL,GTTL, FAREL
-      REAL  ,  DIMENSION(ILG,NTILE,NBS)     :: SALBTL, CSALTL
-      INTEGER, DIMENSION(ILG,NTILE)         :: ITILE, ITILEG
-C
-C     * INPUT ARRAYS.
-C
-      REAL, DIMENSION(ILG,LEV)       :: SHTJ    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LEV)       :: TFULL   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: SHJ     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: DSHJ    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: DZ      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: T       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: O3      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: Q       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: CO2     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: CH4     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: AN2O    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: F11     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: F12     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: F113    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: F114    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: CLD     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: RH      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: ANU     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: ETA     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY)       :: TBND    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,IDIMR) :: AERIN   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS)       :: SALB, CSAL      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: PRESSG  !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: GT      !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: O3TOP   !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: RMU     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: EM0     !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: CLDT    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: RADJ    !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)           :: VTAU,TROP       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_EXT_SA       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_SSA_SA       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBS)   :: SW_G_SA         !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NBL)   :: LW_ABS_SA       !<Variable description\f$[units]\f$
-      REAL, DIMENSION(12)            :: SOLV            !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXB1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXB2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXB3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXB4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXB5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXBT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODB1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODB2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODB3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODB4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODB5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODBT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODBV !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFB1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFB2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFB3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFB4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFB5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFBT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABB1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABB2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABB3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABB4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABB5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABBT !<Variable description\f$[units]\f$
-C
-      REAL, DIMENSION(ILG)     ::  EXS1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXS2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXS3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXS4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXS5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  EXST !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODS1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODS2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODS3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODS4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODS5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODST !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ODSV !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFS1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFS2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFS3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFS4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFS5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  OFST !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABS1 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABS2 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABS3 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABS4 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABS5 !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     ::  ABST !<Variable description\f$[units]\f$
-C
-C     * INPUT ARRAYS FOR MCICA.
-C
-      REAL, DIMENSION(ILG,LAY,NXLOC) :: REL_SUB !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NXLOC) :: REI_SUB !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NXLOC) :: CLW_SUB !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY,NXLOC) :: CIC_SUB !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(ILG) :: NCLDY          !<Variable description\f$[units]\f$
-C
-C     * INPUT ARRAY FOR BC CALCULATIONS.
-C
-      REAL, DIMENSION(ILG,LAY)       :: WCDW    !<Variable description\f$[units]\f$
-C
-C     * RADIATIVE FLUX PROFILES UNDER CONTROL OF "IRAD_FLUX_PROFS"
-C
-      !--- Solar (FS*) and thermal (FL*) all-sky and clear-sky
-      !--- upward and downward
-      REAL, DIMENSION(ILG,LAY+2) :: FSAU        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FSAD        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FLAU        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FLAD        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FSCU        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FSCD        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FLCU        !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,LAY+2) :: FLCD        !<Variable description\f$[units]\f$
-
-C INOUT arrays used for random number generator
-      INTEGER, DIMENSION(ILG,4) :: ISEEDROW     !<Variable description\f$[units]\f$
-
-! Arrays containing the indices of the subcolumns used for the
-! SW and LW radiative transfer calculations
-
-      REAL, DIMENSION(ILG,MAX_SAM) :: COLNUM_SW, COLNUM_LW
-      INTEGER :: ICOLUMN
-C
-C****************************
-C     * INTERNAL WORK ARRAYS:
-C****************************
-C
-C     * GENERAL WORK ARRAYS.
-C
-      INTEGER, DIMENSION(NBS,MAXNG,2) :: NSAMPLE_SW     !<Variable description\f$[units]\f$
-      INTEGER, DIMENSION(NBL,MAXNG,2) :: NSAMPLE_LW     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-      REAL  ,  DIMENSION(ILG,LAY)     :: PG,QG,P,DP,TAUR,TAUG,TAUA,
-     1                                   F1,F2,TAUOMC,O3G,CO2G,CH4G,
-     2                                   O2, DIP, DT, CLDG, O2G,
-     3                                   EXTA086, FR1BC, FR2BC, FR1OC,
-     4                                   FR2OC, RHOC, T_CLIP
-      REAL  ,  DIMENSION(ILG,LEV)     :: FLXU,FLXD,PFULL,TF_CLIP
-      REAL  ,  DIMENSION(ILG,2,LEV)   :: REFL,TRAN
-      REAL  ,  DIMENSION(ILG,12)      :: A1
-      REAL  ,  DIMENSION(ILG)         :: C1,C2,BS
-      REAL  ,  DIMENSION(ILG,LAY,NBS) :: VSTAU,VSSSA,VSG
-      REAL  ,  DIMENSION(ILG,LAY,NBL) :: VSABS
-      REAL  ,  DIMENSION(ILG)         :: SUMSIG
-      REAL  ,  DIMENSION(4)           :: SWEIGHT, VSSSCA, VSCGA
-      REAL  ,  DIMENSION(9)           :: VOLABS
-      INTEGER, DIMENSION(ILG)         :: MTOP
-      REAL  ,  DIMENSION(12)          :: SVAR
-      REAL  , DIMENSION(ILG,LAY) ::  AM3LOAD, REAM3, VEAM3, FR1, FR2,
-     +                               SSLOAD, RESS, VESS, DSLOAD, REDS,
-     +                               VEDS, BCLOAD, REBC, VEBC, OCLOAD,
-     +                               REOC, VEOC, SO4LOAD, MSO4LOAD,
-     +                               SSLOAD1, SSLOAD2, DSLOAD1,
-     +                               DSLOAD2, BCOLOAD, BCYLOAD,
-     +                               OCOLOAD, OCYLOAD, MOCOLOAD,
-     +                               MOCYLOAD, RESO4, VESO4,
-     +                               REBCY, VEBCY, REOCY, VEOCY,
-     +                               REBCO, VEBCO, REOCO, VEOCO
-C
-      REAL  ,  DIMENSION(ILG,LAY,4):: TAUA055, TAUA086, ABSA055
-C
-C     * GATHERED AND OTHER WORK ARRAYS USED GENERALLY BY SOLAR.
-C
-      REAL  ,  DIMENSION(ILG,LAY,NBS) :: EXTA,EXOMA,EXOMGA,FA
-      REAL  ,  DIMENSION(ILG,LAY,NBS) :: EXTB,ODFB,SSAB,ABSB
-      REAL  ,  DIMENSION(ILG,LAY)     :: OMA055,GA055,
-     1                                   EXTB055,ODF055,SSA055,ABS055
-      REAL  ,  DIMENSION(ILG,LAY)     :: TAUCSG,TAUOMGC,CLDMG,
-     1                                   TG,TAUOMA,TAUOMGA
-      REAL  ,  DIMENSION(ILG,LEV)     :: PFULLG
-      REAL  ,  DIMENSION(ILG,2,LEV)   :: CUMDTR
-      REAL  ,  DIMENSION(ILG,12)      :: A1G
-      REAL  ,  DIMENSION(ILG)         :: O3TOPG,ALBSUR,RMUG,CSALG,
-     1                                   WRKAG,WRKBG
-      INTEGER, DIMENSION(ILG,LAY)     :: INPTG,INPTMG,NBLK,NBLKG
-      INTEGER, DIMENSION(ILG)         :: ISUN,NCTG
-C
-      REAL, DIMENSION(ILG,LAY)        :: BXT1ROL,BXT2ROL,BXT3ROL,
-     1                                   BXT4ROL,BXT5ROL,BXTTROL
-      REAL, DIMENSION(ILG,LAY)        :: BOD1ROL,BOD2ROL,BOD3ROL,
-     1                                   BOD4ROL,BOD5ROL,BODTROL
-      REAL, DIMENSION(ILG,LAY)        :: BOF1ROL,BOF2ROL,BOF3ROL,
-     1                                   BOF4ROL,BOF5ROL,BOFTROL
-      REAL, DIMENSION(ILG,LAY)        :: BAB1ROL,BAB2ROL,BAB3ROL,
-     1                                   BAB4ROL,BAB5ROL,BABTROL
-C
-      REAL, DIMENSION(ILG,LAY)        :: SXT1ROL,SXT2ROL,SXT3ROL,
-     1                                   SXT4ROL,SXT5ROL,SXTTROL
-      REAL, DIMENSION(ILG,LAY)        :: SOD1ROL,SOD2ROL,SOD3ROL,
-     1                                   SOD4ROL,SOD5ROL,SODTROL
-      REAL, DIMENSION(ILG,LAY)        :: SOF1ROL,SOF2ROL,SOF3ROL,
-     1                                   SOF4ROL,SOF5ROL,SOFTROL
-      REAL, DIMENSION(ILG,LAY)        :: SAB1ROL,SAB2ROL,SAB3ROL,
-     1                                   SAB4ROL,SAB5ROL,SABTROL
-C
-C     * WORK ARRAYS USED GENERALLY BY LONGWAVE.
-C
-      REAL  ,  DIMENSION(ILG,LAY,NBL) :: ABSA
-      REAL  ,  DIMENSION(ILG,LAY)     :: TAUCI,OMCI,GCI,CLDM,URBF
-      REAL  ,  DIMENSION(ILG,LEV)     :: BF
-      INTEGER, DIMENSION(ILG,LAY)     :: INPT,INPTM,INPR,NCD,NCU
-      REAL, DIMENSION(ILG,2)          :: TOA_OLR
-      INTEGER, DIMENSION(ILG)         :: NCT
-      INTEGER, DIMENSION(LAY)         :: NCUM,NCDM
-C
-C     * WORK ARRAYS USED BY MCICA
-C
-      REAL(8), DIMENSION(ILG)         :: RAN_NUM
-      REAL, DIMENSION(ILG,LAY)        :: CF_MCICA,LWC,IWC,REL,REI
-      INTEGER, DIMENSION(ILG)         :: RAN_INDEX, TMP_COUNT
-C
-C     * WORK ARRAYS USED FOR DIAGNOSIS OF AEROSOL OPTICAL PROPERTIES.
-C
-      REAL, DIMENSION (ILG,6):: AODS, EXTS, ABSS, MASS, ANGSTR, AOD86
-C
-C     * BAND INFORMATION.
-C
-      REAL   SFINPTL(NBL)
-      INTEGER KGS(NBS), KGSGH(NBS), KGL(NBL), KGLGH(NBL)
-C
-      LOGICAL LCSW, LCLW
-      LOGICAL GH, RADUST
-C
-      COMMON /ECCENT/ RRSQ,COSD,SIND
-      COMMON /ITOPLW/ LEV1
-C
-      DATA KGS   / 6, 4, 6, 4 /
-      DATA KGL   / 1, 1, 2, 5, 2, 3, 3, 6, 4 /
-C
-C     * FOR MAXIMUM HEIGHT ABOUT 0.005 MB (100 KM).
-C
-      DATA KGSGH / 3, 4, 4, 9 /
-      DATA KGLGH / 5, 1, 3, 5, 4, 0, 7, 3, 6 /
-C
-C----------------------------------------------------------------------C
-C     THIS CODE CAN BE EXTENDED TO ABOUT 100 KM, IF THE MODEL TOP LEVELC
-C     IS LOWER THAN THE MAXIMUM HEIGHT, THE CALCULATION CAN BE         C
-C     SIMPLIFIED WITH LESS NUMBERS OF KGSGH AND KGLGH ACCOUNTED        C
-C     IF MODEL TOP LEVEL IS CLOSE TO 1 MB:                             C
-C                                                                      C
-C     DATA KGSGH / 3, 3, 3, 6 /                                        C
-C     DATA KGLGH / 2, 1, 2, 4, 3, 0, 6, 2, 3 /                         C
-C----------------------------------------------------------------------C
-C
-C     * FRACTION OF INCIDENT SOLAR RADIATION IN VISIBLE AND NEAR-IR
-C     * SPECTRAL INTERVALS (CONSISTENT WITH THOSE USED IN NEW RADIATION)
-C
-      REAL SUN(NBS)
-      DATA SUN /0.46288996, 0.32269499, 0.18182821, 0.032586781/
-
-      COMMON /SWBAND/ BAND_GW(4)
-C
-C...  WEIGHT = SPECIFIC EXTINCTION FOR EACH BAND / THAT AT 0.55 UM
-      DATA (SWEIGHT(I), I = 1, 4) /  1.0704744, 0.6936452,
-     1                               0.2615633, 0.0870727  /
-C
-C...  SINGLE SCATTERING ALBEDO / ASYMMETRY FACTOR FOR VOCANO
-C     STYRATOSPHERIC AEROSOL, ASSUMING THE MAIN COMPONENT IS H2SO4 AND
-C     THE DRY SIZE 0.35 UM (DATA FROM LI ET AL 2002 JAS)
-C
-      DATA (VSSSCA(I), I = 1, 4) /
-     1                     0.9999998,0.9999966,0.9976643,0.4911379  /
-      DATA (VSCGA(I), I = 1, 4) /
-     1                     0.7328027,0.7189081,0.6573516,0.5193004  /
-C...  L/W DATA FOR EXPLOSIVE VOLCANOES
-      DATA (VOLABS(I), I = 1, 9) /0.0573556, 0.0552949, 0.0532003,
-     1                            0.1229232, 0.0880285, 0.0417163,
-     2                            0.0282683, 0.0169088, 0.0/
-C
-      DATA RADUST /.TRUE./
-C
-C----------------------------------------------------------------------C
-C     FOR HRCOEF, 9.80665 / 1004.64 / 100 = 9.761357E-05, IN (K / SEC),C
-C     SINCE WE USE DP (DIFF IN PRESSURE) INSTEAD OF DIFF IN METER,     C
-C     THERE IS A FACTOR 1.02. THUS 9.761357E-05 * 1.02 = 9.9565841E-05 C
-C     UU3 = 3 * U * U, U = 1 / e0.5                                   C
-C----------------------------------------------------------------------C
-C
-      DATA HRCOEF, UU3, CUT / 9.9565841E-05, 1.1036383, 0.001 /
-C     THE VALUE FOR SCALE_SOLAR WAS TAKEN FROM LEAN'S RECOMMENDATION  C
-C     IN THE CMIP5 DOCUMENTATION.                                     C
-      DATA SPECIRR,SCALE_SOLAR /1367.9396,0.9965/
-      DATA QMIN     /2.E-6 /
-C=======================================================================
-      PI                        =  3.1415926
-C
-C----------------------------------------------------------------------C
-C     SCALE MEAN (ANNUAL) VALUE OF SOLAR CONSTANT BY RRSQ ACCOUNTING   C
-C     FOR ECCENTRICITY (PASSED THROUGH COMMON BLOCK "ECCENT" - SEE     C
-C     ROUTINE SDET4). THE SPECTRAL IRRADIANCE FOR MODEL IS 1367.9396   C
-C     W/m2  WHICH IS THE SOLAR ENERGY CONTAINED IN THE SPECTRAL       C
-C     REGION 0.2 - 10 UM (50000 - 1000 CM).                         C
-C     FOR LONGWAVE, FROM BAND1 TO BAND4, THE SOLAR AND INFRARED        C
-C     INTERACTION IS CONSIDERED. THE TOTAL SOLAR ENERGY CONSIDERED IN  C
-C     THE INFRARED REGION IS 11.9096 W / M2. SFINPTL IS THE INPUT     C
-C     SOLAR FLUX IN EACH LONGWAVE BAND                                 C
-C     THE SOLAR INPUT IN SHORTWAVE REGION IS 1367.9396 - 11.9096 =     C
-C     1356.0300, THE SOLAR FRACTIONS FOR EACH BAND ARE SET IN GASOPTS2 C
-C----------------------------------------------------------------------C
-C
-      SOLARC                    =  SOLAR_C
-      FRACS                     =  RRSQ * SOLARC / SPECIRR
-      X                         =  FRACS / PI
-C
-      SFINPTL(1)                =  3.67839 * X
-      SFINPTL(2)                =  2.79694 * X
-      SFINPTL(3)                =  3.20284 * X
-      SFINPTL(4)                =  1.13984 * X
-      SFINPTL(5)                =  0.31893 * X
-      SFINPTL(6)                =  0.35404 * X
-      SFINPTL(7)                =  0.29578 * X
-      SFINPTL(8)                =  0.99624E-01 * X
-      SFINPTL(9)                =  0.23220E-01 * X
-C
-C----------------------------------------------------------------------C
-C     INITIALIZATION                                                   C
-C----------------------------------------------------------------------C
-      DO 10 I = 1, 12
-        SVAR(I)                 = SOLV(I) * RRSQ * SCALE_SOLAR
-   10 CONTINUE
-C
-      DO 20 I = IL1, IL2
-        PFULL(I,LEV)            =  0.01 * PRESSG(I) * SHTJ(I,LEV)
-        MTOP(I)                 =  0
-        ISUN(I)                 =  1
-   20 CONTINUE
-C------------------------------------------------------------------------C
-C Create mask indicating if calculation should be performed for current  C
-C tile (1) or not (0).  If ITILERAD=0 (no tiles) it defaults to only one C
-C tile, if ITILERAD=1 it uses FARET to decide if calculation should      C
-C be performed and if ITILERAD=2 then tiles will be randomly sampled,    C
-C as in McICA.                                                           C
-C------------------------------------------------------------------------C
-
-      IF (ITILERAD .EQ. 0) THEN
-! JNSC Add computation of the mean surface emissivity, albedo and skin temperature
-         ITILE(IL1:IL2,1) = 1
-         DO K = 1, NTILE
-            DO I = IL1, IL2
-               IF (K .EQ. 1) THEN
-                  ITILE(I,K) = 1
-                  FAREL(I,K) = 1.0
-               ELSE
-                  ITILE(I,K) = 0
-                  FAREL(I,K) = 0.0
-               END IF
-               EM0TL(I,K) = EM0(I)
-               GTTL(I,K)  = GT(I)
-               DO IB = 1, NBS
-                  SALBTL(I,K,IB) = SALB(I,IB)
-                  CSALTL(I,K,IB) = CSAL(I,IB)
-               END DO ! IB
-            END DO ! I
-         END DO ! K
-      ELSEIF (ITILERAD .EQ. 1) THEN
-         DO K = 1, NTILE
-            DO I = IL1, IL2
-               IF (FARET(I,K) .GT. 0.0) THEN
-                  ITILE(I,K) = 1
-               ELSE
-                  ITILE(I,K) = 0
-               END IF
-               EM0TL(I,K) = EM0T(I,K)
-               GTTL(I,K)  = GTT(I,K)
-               FAREL(I,K) = FARET(I,K)
-               DO IB = 1, NBS
-                  SALBTL(I,K,IB) = SALBT(I,K,IB)
-                  CSALTL(I,K,IB) = CSALT(I,K,IB)
-               END DO ! IB
-            END DO ! I
-         END DO ! K
-      END IF
-C
-      DO 30 K = 1, LAY
-      DO 30 I = IL1, IL2
-        X                       =  0.01 * PRESSG(I)
-        P(I,K)                  =  SHJ (I,K) * X
-        PFULL(I,K)              =  SHTJ(I,K) * X
-C
-C----------------------------------------------------------------------C
-C     O2 MASS MIXING RATIO, NOT TREATED AS GHG BUT MAKE IT 3D          C
-C     CONSISTENT WITH OTHER GASES                                      C
-C----------------------------------------------------------------------C
-C
-        O2(I,K)                 =  0.2315
-   30 CONTINUE
-
-      DO IB = 1, NBS
-         DO K = 1, LAY
-            DO I = IL1, IL2
-               VSTAU(I,K,IB) = 0.0
-               VSSSA(I,K,IB) = 0.0
-               VSG(I,K,IB)   = 0.0
-            END DO ! I
-         END DO ! K
-      END DO ! IB
-
-      DO IB = 1, NBL
-         DO K = 1, LAY
-            DO I = IL1, IL2
-               VSABS(I,K,IB) = 0.0
-            END DO ! I
-         END DO ! K
-      END DO ! IB
-
-C
-C----------------------------------------------------------------------C
-C     DETERMINATION OF THE HIGHEST PRESSURE LEVEL FOR CONTINUUM        C
-C     CALCULATIONS (> 200 MB). REUSING SPACES OF MTOP AND ISUN.        C
-C----------------------------------------------------------------------C
-C
-      DO 35 K = 1, LEV
-      DO 35 I = IL1, IL2
-        IF (PFULL(I,K) .GE. 200.)                                   THEN
-          MTOP(I)               =  MTOP(I) + 1
-          IF (MTOP(I) .EQ. 1) ISUN(I) =  K
-        ENDIF
-   35 CONTINUE
-C
-      MCONT = LEV
-C
-      DO 36 I = IL1, IL2
-        MCONT                   =  MIN (ISUN(I), MCONT)
-   36 CONTINUE
-      MCONT = MCONT - 1
-
-C
-C----------------------------------------------------------------------C
-C Clip the temperature profiles as needed so they are limited to be    C
-C within the allowed range.                                            C
-C----------------------------------------------------------------------C
-C
-
-      DO K = 1, LAY
-         DO I = IL1, IL2
-            TBND(I,K) =  0.0
-         END DO ! I
-      END DO ! K
-
-      DO K = 1, LEV
-         DO  I = IL1, IL2
-
-            TF_CLIP(I,K) = TFULL(I,K)
-
-            IF (TF_CLIP(I,K) .LE. MIN_TEMP) THEN
-               TF_CLIP(I,K) = MIN_TEMP
-            ENDIF
-
-            IF (TF_CLIP(I,K) .GE. MAX_TEMP) THEN
-               TF_CLIP(I,K) = MAX_TEMP
-            END IF
-
-         END DO ! I
-      END DO ! K
-
-      DO K = 1, LAY
-         DO  I = IL1, IL2
-
-            T_CLIP(I,K) = T(I,K)
-
-            IF (T_CLIP(I,K) .LE. MIN_TEMP) THEN
-               T_CLIP(I,K) = MIN_TEMP
-               TBND(I,K) = TBND(I,K) + 1.0
-            ENDIF
-
-            IF (T_CLIP(I,K) .GE. MAX_TEMP) THEN
-               T_CLIP(I,K) = MAX_TEMP
-               TBND(I,K) = TBND(I,K) + 1.0
-            END IF
-
-         END DO ! I
-      END DO ! K
-
-C
-C     * AEROSOL INPUT INFORMATION.
-C
-      IF ( IPAM.EQ.0 ) THEN
-        SO4LOAD=AERIN(:,:,1)
-        SSLOAD1=AERIN(:,:,2)
-        SSLOAD2=AERIN(:,:,3)
-        DSLOAD1=AERIN(:,:,4)
-        DSLOAD2=AERIN(:,:,5)
-        BCOLOAD=AERIN(:,:,6)
-        BCYLOAD=AERIN(:,:,7)
-        OCOLOAD=AERIN(:,:,8)
-        OCYLOAD=AERIN(:,:,9)
-      ELSE
-        AM3LOAD=AERIN(:,:,1)
-        REAM3  =AERIN(:,:,2)
-        VEAM3  =AERIN(:,:,3)
-        FR1    =AERIN(:,:,4)
-        FR2    =AERIN(:,:,5)
-        SSLOAD =AERIN(:,:,6)
-        RESS   =AERIN(:,:,7)
-        VESS   =AERIN(:,:,8)
-        DSLOAD =AERIN(:,:,9)
-        REDS   =AERIN(:,:,10)
-        VEDS   =AERIN(:,:,11)
-        BCLOAD =AERIN(:,:,12)
-        REBC   =AERIN(:,:,13)
-        VEBC   =AERIN(:,:,14)
-        OCLOAD =AERIN(:,:,15)
-        REOC   =AERIN(:,:,16)
-        VEOC   =AERIN(:,:,17)
-      ENDIF
-C
-C     * CALCULATIONS RELATIVING TO EXPLOSIVE VOLCANOES.
-C     * NOTE THAT IF THIS SWITCH IS NOT SET (IE IEXPLVOL=0), THEN
-C     * THE INITIALIZED ZERO VALUE OF VSTAU IS USED IN THE OPTICAL
-C     * DEPTH CALCULATIONS. WE DO THIS SO THAT THE CODE DOES NOT
-C     * GET TOO CONFUSING WITH TOO MANY REFERENCES TO THE
-C     * "IEXPLVOL" SWITCH.
-C
-      IF(IEXPLVOL.NE.0)                                             THEN
-         IF (IVTAU .EQ. 1) THEN
-         ! Sato-like dataset providing vertically integrated optical thickness
-         ! at visible wavelength.  Total optical thickness is spread across
-         ! each layer and optical properties at other wavelengths are
-         ! determined.
-
-            SUMSIG(IL1:IL2)=0.
-            DO K = 1, LAY
-               DO I = IL1, IL2
-                  TROPCRIT = 0.01 * TROP(I)
-                  PFULLP = 0.01 * PRESSG(I) * SHTJ(I,K+1)
-                  IF (PFULL(I,K) .GE. 10. .AND.
-     &                PFULLP .LE. TROPCRIT) THEN
-                     SUMSIG(I) =  SUMSIG(I) + PFULLP - PFULL(I,K)
-                  ENDIF
-               ENDDO ! I
-            ENDDO ! K
-
-            DO IB = 1, NBS
-               DO  K = 1, LAY
-                  DO  I = IL1, IL2
-                     TROPCRIT = 0.01 * TROP(I)
-                     IF (PFULL(I,K) .GE. 10. .AND.
-     &                   PFULL(I,K+1) .LE. TROPCRIT) THEN
-                        VSTAU(I,K,IB) = VTAU(I)
-     &                                * (PFULL(I,K+1) - PFULL(I,K))
-     &                                   /MAX(SUMSIG(I), 0.01)
-     &                                * SWEIGHT(IB)
-                        VSSSA(I,K,IB) = VSSSCA(IB)
-                        VSG(I,K,IB)   = VSCGA(IB)
-                     ENDIF ! PFULL
-                  END DO ! I
-               END DO ! K
-            END DO ! IB
-
-            DO IB = 1, NBL
-               DO  K = 1, LAY
-                  DO  I = IL1, IL2
-                     TROPCRIT = 0.01 * TROP(I)
-                     IF (PFULL(I,K) .GE. 10. .AND.
-     &                   PFULL(I,K+1) .LE. TROPCRIT) THEN
-                        VSABS(I,K,IB) = VTAU(I)
-     &                                * (PFULL(I,K+1) - PFULL(I,K))
-     &                                   /MAX(SUMSIG(I), 0.01)
-     &                                * VOLABS(IB)
-                     ENDIF ! PFULL
-                  END DO ! I
-               END DO ! K
-            END DO ! IB
-
-         ELSE IF (IVTAU .EQ. 2) THEN
-
-         ! ETHZ dataset that provides vertically and wavelength resolved data.
-            DO IB = 1, NBS
-               DO  K = 1, LAY
-                  DO  I = IL1, IL2
-                     VSTAU(I,K,IB) = SW_EXT_SA(I,K,IB)*DZ(I,K)*M2KM
-                     VSSSA(I,K,IB) = SW_SSA_SA(I,K,IB)
-                     VSG(I,K,IB)   = SW_G_SA(I,K,IB)
-                  END DO ! I
-               END DO ! K
-            END DO ! IB
-
-            DO IB = 1, NBL
-               DO  K = 1, LAY
-                  DO  I = IL1, IL2
-                     VSABS(I,K,IB) = LW_ABS_SA(I,K,IB)*DZ(I,K)*M2KM
-                  END DO ! I
-               END DO ! K
-            END DO ! IB
-
-         ENDIF ! IVTAU
-      ENDIF ! IEXPLVOL
-
-C
-C----------------------------------------------------------------------C
-C DEFINE THE SPECTRAL SAMPLING FOR THE SHORTWAVE AND LONGWAVE.         C
-C----------------------------------------------------------------------C
-C
-      CALL INITSPECSAMPL2(NSAMPLE_SW, NSAMPLE_LW, NBS, NBL,
-     1                    MAXNG, IVERS, IRADFORCE, MAX_SAM)
-C
-C----------------------------------------------------------------------C
-C     INITIALIZE THE BAND-DEPENDANT OPTICAL PROPERTY ARRAYS            C
-C----------------------------------------------------------------------C
-C
-      IF ( ISVAOD.NE.0 ) THEN
-       DO 38 I = IL1, IL2
-C
-        EXB1(I) = 0.0
-        EXB2(I) = 0.0
-        EXB3(I) = 0.0
-        EXB4(I) = 0.0
-        EXB5(I) = 0.0
-        EXBT(I) = 0.0
-        ODB1(I) = 0.0
-        ODB2(I) = 0.0
-        ODB3(I) = 0.0
-        ODB4(I) = 0.0
-        ODB5(I) = 0.0
-        ODBT(I) = 0.0
-        ODBV(I) = 0.0
-        OFB1(I) = 0.0
-        OFB2(I) = 0.0
-        OFB3(I) = 0.0
-        OFB4(I) = 0.0
-        OFB5(I) = 0.0
-        OFBT(I) = 0.0
-        ABB1(I) = 0.0
-        ABB2(I) = 0.0
-        ABB3(I) = 0.0
-        ABB4(I) = 0.0
-        ABB5(I) = 0.0
-        ABBT(I) = 0.0
-C
-        EXS1(I) = 0.0
-        EXS2(I) = 0.0
-        EXS3(I) = 0.0
-        EXS4(I) = 0.0
-        EXS5(I) = 0.0
-        EXST(I) = 0.0
-        ODS1(I) = 0.0
-        ODS2(I) = 0.0
-        ODS3(I) = 0.0
-        ODS4(I) = 0.0
-        ODS5(I) = 0.0
-        ODST(I) = 0.0
-        ODSV(I) = 0.0
-        OFS1(I) = 0.0
-        OFS2(I) = 0.0
-        OFS3(I) = 0.0
-        OFS4(I) = 0.0
-        OFS5(I) = 0.0
-        OFST(I) = 0.0
-        ABS1(I) = 0.0
-        ABS2(I) = 0.0
-        ABS3(I) = 0.0
-        ABS4(I) = 0.0
-        ABS5(I) = 0.0
-        ABST(I) = 0.0
-  38   CONTINUE
-      ENDIF
-C
-      DO 40 IB = 1, NBS
-      DO 40 K  = 1, LAY
-      DO 40 I  = IL1, IL2
-        EXTA  (I,K,IB)          =  1.0E-20
-        EXOMA (I,K,IB)          =  1.0E-20
-        EXOMGA(I,K,IB)          =  1.0E-20
-        FA    (I,K,IB)          =  0.0
-C
-        EXTB  (I,K,IB)          =  0.0
-        ODFB  (I,K,IB)          =  0.0
-        SSAB  (I,K,IB)          =  0.0
-        ABSB  (I,K,IB)          =  0.0
-  40  CONTINUE
-C
-      DO 45 K  = 1, LAY
-      DO 45 I  = IL1, IL2
-        EXTA055(I,K) = 1.0E-20
-        OMA055(I,K)  = 1.0E-20
-        GA055(I,K)   = 0.0
-        EXTB055(I,K)          =  0.0
-        ODF055(I,K)           =  0.0
-        SSA055(I,K)           =  0.0
-        ABS055(I,K)           =  0.0
-  45  CONTINUE
-
-      DO 60 IB = 1, NBL
-      DO 60 K  = 1, LAY
-      DO 60 I  = IL1, IL2
-        ABSA  (I,K,IB)          =  1.0E-20
-  60  CONTINUE
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE CLOUD PARAMETERS FOR SWTRAN AND LWTRAN             C
-C     REUSING INPTG, INPTMG, TAUOMGC SPACE                             C
-C----------------------------------------------------------------------C
-C
-      CALL CLDIFM5(CLDM, TAUOMGC, CLD, A1, NCD, NCU, NBLK, NCT,
-     1             NCUM, NCDM, INPTMG, CUT, MAXC,
-     2             IL1, IL2, ILG, LAY, LEV)
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE SULFATE AEROSOL OPTICAL PROPERTIES, THE AEROSOL IS C
-C     HYGROSCOPIC GROWTH DEPENDENT                                     C
-C----------------------------------------------------------------------C
-C
-      DO 65 K = 1, LAY
-        KP1 = K + 1
-        DO 62 I = IL1,IL2
-          DP(I,K)               =  0.0102 * PRESSG(I) *
-     1                            (SHTJ(I,KP1) - SHTJ(I,K))
-  62    CONTINUE
-  65  CONTINUE
-C
-      IF ( ISVAOD.NE.0 ) THEN
-C
-C----------------------------------------------------------------------C
-C     DIAGONOSTIC RESULT OF 0.55 AND ANGSTROM PARAMETER: 1, 2, 3, 4, 5 C
-C     ARE FOR SULFATE, SSALT, DUST, BC AND OC, 6 IS FOR THE TOTAL      C
-C     AODS IS VERTICAL INTEGRATED AOD AT 0.55 UM                       C
-C     EXTS IS VERTICAL MASS WEIGHTED MEAN EXTINCTION COEFFICIENT       C
-C     ABSS IS ABSORPTANCE = AOD (1 - SSA)                              C
-C----------------------------------------------------------------------C
-C
-        IF (IPAM .EQ. 1)                                           THEN
-          DO 67 I = IL1, IL2
-          DO 67 J = 1, 6
-              MASS(I,J)  =  0.0
-              AODS(I,J)  =  0.0
-              EXTS(I,J)  =  0.0
-              ABSS(I,J)  =  0.0
-              AOD86(I,J) =  0.0
-  67      CONTINUE
-        ELSE
-          DO 70 K = 1, LAY
-          DO 70 I = IL1,IL2
-              BOD1ROL(I,K)=0.0
-              BOD2ROL(I,K)=0.0
-              BOD3ROL(I,K)=0.0
-              BOD4ROL(I,K)=0.0
-              BOD5ROL(I,K)=0.0
-              BODTROL(I,K)=0.0
-C
-              BXT1ROL(I,K)=0.0
-              BXT2ROL(I,K)=0.0
-              BXT3ROL(I,K)=0.0
-              BXT4ROL(I,K)=0.0
-              BXT5ROL(I,K)=0.0
-              BXTTROL(I,K)=0.0
-C
-              BOF1ROL(I,K)=0.0
-              BOF2ROL(I,K)=0.0
-              BOF3ROL(I,K)=0.0
-              BOF4ROL(I,K)=0.0
-              BOF5ROL(I,K)=0.0
-              BOFTROL(I,K)=0.0
-C
-              BAB1ROL(I,K)=0.0
-              BAB2ROL(I,K)=0.0
-              BAB3ROL(I,K)=0.0
-              BAB4ROL(I,K)=0.0
-              BAB5ROL(I,K)=0.0
-              BABTROL(I,K)=0.0
-C
-              SOD1ROL(I,K)=0.0
-              SOD2ROL(I,K)=0.0
-              SOD3ROL(I,K)=0.0
-              SOD4ROL(I,K)=0.0
-              SOD5ROL(I,K)=0.0
-              SODTROL(I,K)=0.0
-C
-              SXT1ROL(I,K)=0.0
-              SXT2ROL(I,K)=0.0
-              SXT3ROL(I,K)=0.0
-              SXT4ROL(I,K)=0.0
-              SXT5ROL(I,K)=0.0
-              SXTTROL(I,K)=0.0
-C
-              SOF1ROL(I,K)=0.0
-              SOF2ROL(I,K)=0.0
-              SOF3ROL(I,K)=0.0
-              SOF4ROL(I,K)=0.0
-              SOF5ROL(I,K)=0.0
-              SOFTROL(I,K)=0.0
-C
-              SAB1ROL(I,K)=0.0
-              SAB2ROL(I,K)=0.0
-              SAB3ROL(I,K)=0.0
-              SAB4ROL(I,K)=0.0
-              SAB5ROL(I,K)=0.0
-              SABTROL(I,K)=0.0
-  70      CONTINUE
-        ENDIF
-      ENDIF
-C
-      IF ( IPAM.EQ.0 ) THEN
-        DO K = 1, LAY
-        DO I = IL1, IL2
-          REAM3(I,K)   =  0.166
-          VEAM3(I,K)   =  0.617
-          REBCY(I,K)   =  0.166
-          VEBCY(I,K)   =  0.617
-          REOCY(I,K)   =  0.166
-          VEOCY(I,K)   =  0.617
-C
-          RESO4(I,K)   =  0.166
-          VESO4(I,K)   =  0.617
-          REBCO(I,K)   =  0.05
-          VEBCO(I,K)   =  0.617
-          REOCO(I,K)   =  0.1
-          VEOCO(I,K)   =  0.617
-C
-C----------------------------------------------------------------------C
-C  SCALE SO4 TO (NH)4SO4, ORGANIC AEROSOL MASS = 1.4 * OCYLOAD, FOR BLKC
-C----------------------------------------------------------------------C
-C
-          MSO4LOAD(I,K)=  4.12 * SO4LOAD(I,K)
-          MOCOLOAD(I,K)=  1.40 * OCOLOAD(I,K)
-          MOCYLOAD(I,K)=  1.40 * OCYLOAD(I,K)
-        ENDDO
-        ENDDO
-C
-        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055,
-     1                  ABSA055, TAUA086, RH, MSO4LOAD, BCOLOAD,
-     2                  BCYLOAD, MOCOLOAD, MOCYLOAD, REAM3, VEAM3,
-     3                  RESO4, VESO4, REBCY, VEBCY, REOCY, VEOCY,
-     4                  REBCO, VEBCO, REOCO, VEOCO, IL1, IL2, ILG,
-     5                  LAY)
-C
-C       *  SULFATE/BC/OC AOD
-C
-        IF ( ISVAOD.NE.0 ) THEN
-          DO 75 K = 1, LAY
-          DO 75 I = IL1,IL2
-            SOD1ROL(I,K) = TAUA055(I,K,1)
-            SOD4ROL(I,K) = TAUA055(I,K,2)
-            SOD5ROL(I,K) = TAUA055(I,K,3)
-            SODTROL(I,K) = SODTROL(I,K) + TAUA055(I,K,4)
-            SAB1ROL(I,K) = ABSA055(I,K,1)
-            SAB4ROL(I,K) = ABSA055(I,K,2)
-            SAB5ROL(I,K) = ABSA055(I,K,3)
-            SABTROL(I,K) = SABTROL(I,K) + ABSA055(I,K,4)
-  75      CONTINUE
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE SEA SALT (SS) AEROSOL OPTICAL PROPERTIES,          C
-C     THE AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT.                     C
-C     2 MODE: 1 (FINE) AND 2 (COARSE)                                  C
-C----------------------------------------------------------------------C
-C
-        CALL SSALTAERO5 (EXTA, EXOMA, EXOMGA, FA, ABSA,
-     1                   EXTA055, OMA055, GA055,
-     2                   EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055,
-     3                   SSA055, ABS055, RH, SSLOAD1, SSLOAD2,
-     4                   IL1, IL2, ILG, LAY)
-C
-C       *  SEA SALT AOD
-C
-        IF ( ISVAOD.NE.0 ) THEN
-          DO 80 K = 1, LAY
-          DO 80 I = IL1,IL2
-            BOD2ROL(I,K)=EXTB(I,K,1)*10000.0*
-     &                   (SSLOAD1(I,K)+SSLOAD2(I,K))
-            BODTROL(I,K)=BODTROL(I,K)+BOD2ROL(I,K)
-            BXT2ROL(I,K)=EXTB(I,K,1)
-            BOF2ROL(I,K)=ODFB(I,K,1)*10000.0*SSLOAD1(I,K)
-            BOFTROL(I,K)=BOFTROL(I,K)+BOF2ROL(I,K)
-            BAB2ROL(I,K)=ABSB(I,K,1)
-            BABTROL(I,K)=BABTROL(I,K)+ABSB(I,K,1)
-            SOD2ROL(I,K)=EXTB055(I,K)*10000.0*
-     &                   (SSLOAD1(I,K)+SSLOAD2(I,K))
-            SODTROL(I,K)=SODTROL(I,K)+SOD2ROL(I,K)
-            SXT2ROL(I,K)=EXTB055(I,K)
-            SOF2ROL(I,K)=ODF055(I,K)*10000.0*SSLOAD1(I,K)
-            SOFTROL(I,K)=SOFTROL(I,K)+SOF2ROL(I,K)
-            SAB2ROL(I,K)=ABS055(I,K)
-            SABTROL(I,K)=SABTROL(I,K)+ABS055(I,K)
-  80      CONTINUE
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE DUST (DS) AEROSOL OPTICAL PROPERTIES,              C
-C     2 MODE: 1 (FINE) AND 2 (COARSE)                                  C
-C----------------------------------------------------------------------C
-C
-        CALL DUSTAERO3(EXTA, EXOMA, EXOMGA, FA, ABSA,
-     1                 EXTA055, OMA055, GA055,
-     2                 EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055,
-     3                 SSA055, ABS055, DSLOAD1, DSLOAD2,
-     4                 IL1, IL2, ILG, LAY)
-C
-C       *  DUST AOD
-C
-        IF ( ISVAOD.NE.0 ) THEN
-          DO 85 K = 1, LAY
-          DO 85 I = IL1,IL2
-            BOD3ROL(I,K)=EXTB(I,K,1)*10000.0*
-     &                   (DSLOAD1(I,K)+DSLOAD2(I,K))
-            BODTROL(I,K)=BODTROL(I,K)+BOD3ROL(I,K)
-            BXT3ROL(I,K)=EXTB(I,K,1)
-            BOF3ROL(I,K)=ODFB(I,K,1)*10000.0*DSLOAD1(I,K)
-            BOFTROL(I,K)=BOFTROL(I,K)+BOF3ROL(I,K)
-            BAB3ROL(I,K)=ABSB(I,K,1)
-            BABTROL(I,K)=BABTROL(I,K)+ABSB(I,K,1)
-            SOD3ROL(I,K)=EXTB055(I,K)*10000.0*
-     &                   (DSLOAD1(I,K)+DSLOAD2(I,K))
-            SODTROL(I,K)=SODTROL(I,K)+SOD3ROL(I,K)
-            SXT3ROL(I,K)=EXTB055(I,K)
-            SOF3ROL(I,K)=ODF055(I,K)*10000.0*DSLOAD1(I,K)
-            SOFTROL(I,K)=SOFTROL(I,K)+SOF3ROL(I,K)
-            SAB3ROL(I,K)=ABS055(I,K)
-            SABTROL(I,K)=SABTROL(I,K)+ABS055(I,K)
-  85      CONTINUE
-        ENDIF
-C
-C          * GATHER RESULTS FOR AEROSOL OPTICAL PROPERTIES.
-C
-        IF ( ISVAOD.NE.0 ) THEN
-           DO 100 K = 1, LAY
-           DO 100 I = IL1,IL2
-             EXB1(I)=EXB1(I)+BXT1ROL(I,K)
-             EXB2(I)=EXB2(I)+BXT2ROL(I,K)
-             EXB3(I)=EXB3(I)+BXT3ROL(I,K)
-             EXB4(I)=EXB4(I)+BXT4ROL(I,K)
-             EXB5(I)=EXB5(I)+BXT5ROL(I,K)
-             EXBT(I)=EXBT(I)+BXTTROL(I,K)
-C
-             ODB1(I)=ODB1(I)+BOD1ROL(I,K) * DP(I,K)
-             ODB2(I)=ODB2(I)+BOD2ROL(I,K) * DP(I,K)
-             ODB3(I)=ODB3(I)+BOD3ROL(I,K) * DP(I,K)
-             ODB4(I)=ODB4(I)+BOD4ROL(I,K) * DP(I,K)
-             ODB5(I)=ODB5(I)+BOD5ROL(I,K) * DP(I,K)
-             ODBT(I)=ODBT(I)+BODTROL(I,K) * DP(I,K)
-             ODBV(I)=ODBV(I)+VSTAU(I,K,1)
-C
-             OFB1(I)=OFB1(I)+BOF1ROL(I,K) * DP(I,K)
-             OFB2(I)=OFB2(I)+BOF2ROL(I,K) * DP(I,K)
-             OFB3(I)=OFB3(I)+BOF3ROL(I,K) * DP(I,K)
-             OFB4(I)=OFB4(I)+BOF4ROL(I,K) * DP(I,K)
-             OFB5(I)=OFB5(I)+BOF5ROL(I,K) * DP(I,K)
-             OFBT(I)=OFBT(I)+BOFTROL(I,K) * DP(I,K)
-C
-             ABB1(I)=ABB1(I)+BAB1ROL(I,K) * DP(I,K)
-             ABB2(I)=ABB2(I)+BAB2ROL(I,K) * DP(I,K)
-             ABB3(I)=ABB3(I)+BAB3ROL(I,K) * DP(I,K)
-             ABB4(I)=ABB4(I)+BAB4ROL(I,K) * DP(I,K)
-             ABB5(I)=ABB5(I)+BAB5ROL(I,K) * DP(I,K)
-             ABBT(I)=ABBT(I)+BABTROL(I,K) * DP(I,K)
-C
-             EXS1(I)=EXS1(I)+SXT1ROL(I,K)
-             EXS2(I)=EXS2(I)+SXT2ROL(I,K)
-             EXS3(I)=EXS3(I)+SXT3ROL(I,K)
-             EXS4(I)=EXS4(I)+SXT4ROL(I,K)
-             EXS5(I)=EXS5(I)+SXT5ROL(I,K)
-             EXST(I)=EXST(I)+SXTTROL(I,K)
-C
-             ODS1(I)=ODS1(I)+SOD1ROL(I,K) * DP(I,K)
-             ODS2(I)=ODS2(I)+SOD2ROL(I,K) * DP(I,K)
-             ODS3(I)=ODS3(I)+SOD3ROL(I,K) * DP(I,K)
-             ODS4(I)=ODS4(I)+SOD4ROL(I,K) * DP(I,K)
-             ODS5(I)=ODS5(I)+SOD5ROL(I,K) * DP(I,K)
-             ODST(I)=ODST(I)+SODTROL(I,K) * DP(I,K)
-C
-             OFS1(I)=OFS1(I)+SOF1ROL(I,K) * DP(I,K)
-             OFS2(I)=OFS2(I)+SOF2ROL(I,K) * DP(I,K)
-             OFS3(I)=OFS3(I)+SOF3ROL(I,K) * DP(I,K)
-             OFS4(I)=OFS4(I)+SOF4ROL(I,K) * DP(I,K)
-             OFS5(I)=OFS5(I)+SOF5ROL(I,K) * DP(I,K)
-             OFST(I)=OFST(I)+SOFTROL(I,K) * DP(I,K)
-C
-             ABS1(I)=ABS1(I)+SAB1ROL(I,K) * DP(I,K)
-             ABS2(I)=ABS2(I)+SAB2ROL(I,K) * DP(I,K)
-             ABS3(I)=ABS3(I)+SAB3ROL(I,K) * DP(I,K)
-             ABS4(I)=ABS4(I)+SAB4ROL(I,K) * DP(I,K)
-             ABS5(I)=ABS5(I)+SAB5ROL(I,K) * DP(I,K)
-             ABST(I)=ABST(I)+SABTROL(I,K) * DP(I,K)
- 100       CONTINUE
-C
-           DO 110 I = IL1,IL2
-             EXB1(I)=EXB1(I)/LAY
-             EXB2(I)=EXB2(I)/LAY
-             EXB3(I)=EXB3(I)/LAY
-             EXB4(I)=EXB4(I)/LAY
-             EXB5(I)=EXB5(I)/LAY
-             EXBT(I)=EXBT(I)/LAY
-C
-             EXS1(I)=EXS1(I)/LAY
-             EXS2(I)=EXS2(I)/LAY
-             EXS3(I)=EXS3(I)/LAY
-             EXS4(I)=EXS4(I)/LAY
-             EXS5(I)=EXS5(I)/LAY
-             EXST(I)=EXST(I)/LAY
-C
-             IF(IEXPLVOL.NE.0)THEN
-               ODSV(I)=VTAU(I)
-             ELSE
-               ODSV(I)=0.
-             ENDIF
- 110       CONTINUE
-        ENDIF
-      ELSE
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE AEROSOL OPTICAL PROPERTIES FOR INTERNAL MIXING OF  C
-C     SULFATE, BC AND OC. AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT.     C
-C     CONTINOUS SIZE DISTRIBUTION                                      C
-C----------------------------------------------------------------------C
-C
-C
-C     * MASS MIXING RATIOS OF INTERNALLY MIXED AEROSOL SPECIES.
-C
-        DO K = 1, LAY
-        DO I = IL1, IL2
-          FR3          = MIN(MAX((1. - FR1(I,K) - FR2(I,K)), 0.),1.)
-          SO4LOAD(I,K) = FR1(I,K) * AM3LOAD(I,K)
-          BCYLOAD(I,K) = FR2(I,K) * AM3LOAD(I,K)
-          OCYLOAD(I,K) = FR3 * AM3LOAD(I,K)
-C
-C     * MASS MIXING RATIOS OF EXTERNALLY MIXED AEROSOL SPECIES.
-C
-          BCOLOAD(I,K) = BCLOAD(I,K)
-          OCOLOAD(I,K) = OCLOAD(I,K)
-C
-C     * EFFECTIVE RADIUS AND VARIANCE OF HYDROPHILIC SPECIES THAT
-C     * ARE TREATED AS EXTERNALLY MIXED (UNUSED).
-C
-          RESO4(I,K) = REAM3(I,K)
-          REBCY(I,K) = REAM3(I,K)
-          REOCY(I,K) = REAM3(I,K)
-          VESO4(I,K) = VEAM3(I,K)
-          VEBCY(I,K) = VEAM3(I,K)
-          VEOCY(I,K) = VEAM3(I,K)
-        ENDDO
-        ENDDO
-C
-        CALL AEROMX3OP (EXTA, EXOMA, EXOMGA, FA, ABSA, TAUA055, ABSA055,
-     1                  TAUA086, RH, SO4LOAD, BCOLOAD, BCYLOAD, OCOLOAD,
-     2                  OCYLOAD, REAM3, VEAM3, RESO4, VESO4, REBCY,
-     3                  VEBCY, REOCY, VEOCY, REBC, VEBC, REOC, VEOC,
-     4                  IL1, IL2, ILG, LAY)
-C
-        IF (ISVAOD .NE. 0)                                          THEN
-          DO K = 1, LAY
-          DO I = IL1, IL2
-            FR3           =  MIN(MAX((1. - FR1(I,K) - FR2(I,K)),0.), 1.)
-            AM3LOADS      =  10000. * AM3LOAD(I,K) * DP(I,K)
-C
-            AODS(I,1)     =  AODS(I,1) +  TAUA055(I,K,1) * DP(I,K)
-            AODS(I,4)     =  AODS(I,4) +  TAUA055(I,K,2) * DP(I,K)
-            AODS(I,5)     =  AODS(I,5) +  TAUA055(I,K,3) * DP(I,K)
-            AODS(I,6)     =  AODS(I,6) +  TAUA055(I,K,4) * DP(I,K)
-            AOD86(I,1)    =  AOD86(I,1) + TAUA086(I,K,1) * DP(I,K)
-            AOD86(I,4)    =  AOD86(I,4) + TAUA086(I,K,2) * DP(I,K)
-            AOD86(I,5)    =  AOD86(I,5) + TAUA086(I,K,3) * DP(I,K)
-            AOD86(I,6)    =  AOD86(I,6) + TAUA086(I,K,4) * DP(I,K)
-C
-            MASS(I,1)     =  MASS(I,1) + AM3LOADS * FR1(I,K)
-            MASS(I,4)     =  MASS(I,4) + AM3LOADS * FR2(I,K)
-            MASS(I,5)     =  MASS(I,5) + AM3LOADS * FR3
-            MASS(I,6)     =  MASS(I,6) + AM3LOADS
-C
-            ABSS(I,1)     =  ABSS(I,1) + ABSA055(I,K,1) * DP(I,K)
-            ABSS(I,4)     =  ABSS(I,4) + ABSA055(I,K,2) * DP(I,K)
-            ABSS(I,5)     =  ABSS(I,5) + ABSA055(I,K,3) * DP(I,K)
-            ABSS(I,6)     =  ABSS(I,6) + ABSA055(I,K,4) * DP(I,K)
-          ENDDO
-          ENDDO
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE SEA SALT (SS) AEROSOL OPTICAL PROPERTIES, THE      C
-C     AEROSOL IS HYGROSCOPIC GROWTH DEPENDENT, CONTINOUS SIZE          C
-C     DISTRIBUTION                                                     C
-C----------------------------------------------------------------------C
-C
-        CALL SSALTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, EXTA086,
-     1                  SSA055, RH, SSLOAD, RESS, VESS,
-     2                  IL1, IL2, ILG, LAY)
-C
-        IF (ISVAOD .NE. 0)                                          THEN
-          DO K = 1, LAY
-          DO I = IL1, IL2
-            SSLOADS       =  10000.0 * SSLOAD(I,K) * DP(I,K)
-            X55           =  EXTA055(I,K) * SSLOADS
-            X86           =  EXTA086(I,K) * SSLOADS
-C
-            AOD86(I,2)    =  AOD86(I,2) + X86
-            AODS(I,2)     =  AODS(I,2) + X55
-            MASS(I,2)     =  MASS(I,2) + SSLOADS
-            ABSS(I,2)     =  ABSS(I,2) + X55 * (1.0 - SSA055(I,K))
-          ENDDO
-          ENDDO
-        ENDIF
-C
-C----------------------------------------------------------------------C
-C     CALCULATE THE DUST (DS) AEROSOL OPTICAL PROPERTIES, NO           C
-C     HYGROSCOPIC EFFECT, CONTINOUS SIZE DISTRIBUTION                  C
-C----------------------------------------------------------------------C
-C
-        CALL DUSTAEROP(EXTA, EXOMA, EXOMGA, FA, ABSA, EXTA055, EXTA086,
-     1                 SSA055, DSLOAD, REDS, VEDS, IL1, IL2, ILG, LAY)
-C
-        IF (ISVAOD .NE. 0)                                          THEN
-          AODRMN=EXP(-10.)
-          AODRMX=EXP(10.)
-          DO K = 1, LAY
-          DO I = IL1, IL2
-            DSLOADS       =  10000.0 * DSLOAD(I,K) * DP(I,K)
-            X55           =  EXTA055(I,K) * DSLOADS
-            X86           =  EXTA086(I,K) * DSLOADS
-C
-            AOD86(I,3)    =  AOD86(I,3) + X86
-            AODS(I,3)     =  AODS(I,3) + X55
-            MASS(I,3)     =  MASS(I,3) + DSLOADS
-            ABSS(I,3)     =  ABSS(I,3) + X55 * (1.0 - SSA055(I,K))
-          ENDDO
-          ENDDO
-C
-          DO I = IL1, IL2
-            AODS(I,6)     =  AODS(I,6) + AODS(I,2) + AODS(I,3)
-            ABSS(I,6)     =  ABSS(I,6) + ABSS(I,2) + ABSS(I,3)
-            MASS(I,6)     =  MASS(I,6) + MASS(I,2) + MASS(I,3)
-            AOD86(I,6)    =  AOD86(I,6) + AOD86(I,2) + AOD86(I,3)
-            DO J = 1, 6
-              IF (MASS(I,J) .GT. 0.0)                               THEN
-                EXTS(I,J) =  AODS(I,J) / MASS(I,J)
-              ELSE
-                EXTS(I,J) =  0.0
-              ENDIF
-            ENDDO
-C----------------------------------------------------------------------C
-C     ANGSTROM PARAMETER, BASED ON 0.55 AND 0.865 UM,                  C
-C     2.20843 = - 1 / LOG (0.55 / 0.865)                               C
-C----------------------------------------------------------------------C
-C
-            DO J = 1, 6
-              IF (      (AODS(I,J)/AOD86(I,J).GT.AODRMN)
-     1            .AND. (AODS(I,J)/AOD86(I,J).LT.AODRMX) )          THEN
-                ANGSTR(I,J)   =  2.20843 * LOG (AODS(I,J) / AOD86(I,J))
-              ELSE
-                ANGSTR(I,J)   =  0.0
-              ENDIF
-            ENDDO
-          ENDDO
-C
-C        * SAVE RESULTS IN OUTPUT ARRAYS.
-C
-          DO I = IL1, IL2
-            ODS1(I)=AODS(I,1)
-            ODS2(I)=AODS(I,2)
-            ODS3(I)=AODS(I,3)
-            ODS4(I)=AODS(I,4)
-            ODS5(I)=AODS(I,5)
-            ODST(I)=AODS(I,6)
-C
-C           * SAVE TOTAL AEROSOL OPTICAL DEPTH FOR DAYTIME/CLEAR CONDITIONS.
-C
-C            ODST(I)=0.
-C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
-C              ODST(I)=AODS(I,6)
-C            ENDIF
-C
-            EXS1(I)=EXTS(I,1)
-            EXS2(I)=EXTS(I,2)
-            EXS3(I)=EXTS(I,3)
-            EXS4(I)=EXTS(I,4)
-            EXS5(I)=EXTS(I,5)
-            EXST(I)=EXTS(I,6)
-C
-            ABS1(I)=ABSS(I,1)
-            ABS2(I)=ABSS(I,2)
-            ABS3(I)=ABSS(I,3)
-            ABS4(I)=ABSS(I,4)
-            ABS5(I)=ABSS(I,5)
-            ABST(I)=ABSS(I,6)
-C
-C           * SAVE TOTAL ABSORPTION AEROSOL OPTICAL DEPTH FOR
-C           * DAYTIME/CLEAR CONDITIONS.
-C
-C            ABST(I)=0.
-C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
-C              ABST(I)=ABSS(I,6)
-C            ENDIF
-C
-            OFS1(I)=ANGSTR(I,1)
-            OFS2(I)=ANGSTR(I,2)
-            OFS3(I)=ANGSTR(I,3)
-            OFS4(I)=ANGSTR(I,4)
-            OFS5(I)=ANGSTR(I,5)
-            OFST(I)=ANGSTR(I,6)
-C
-C           * SAVE ANGSTROM EXPONENT FOR DAYTIME/CLEAR CONDITIONS.
-C
-C            OFST(I)=0.
-C            IF ( RMU(I) .GT. 0.001 .AND. CLDT(I) < 0.5 ) THEN
-C              OFST(I)=ANGSTR(I,6)
-C            ENDIF
-          ENDDO
-          DO I = IL1, IL2
-            ODB1(I)=0.
-            ODB2(I)=0.
-            ODB3(I)=0.
-            ODB4(I)=0.
-            ODB5(I)=0.
-            ODBT(I)=0.
-C
-            EXB1(I)=0.
-            EXB2(I)=0.
-            EXB3(I)=0.
-            EXB4(I)=0.
-            EXB5(I)=0.
-            EXBT(I)=0.
-C
-            ABB1(I)=0.
-            ABB2(I)=0.
-            ABB3(I)=0.
-            ABB4(I)=0.
-            ABB5(I)=0.
-            ABBT(I)=0.
-C
-            OFB1(I)=0.
-            OFB2(I)=0.
-            OFB3(I)=0.
-            OFB4(I)=0.
-            OFB5(I)=0.
-            OFBT(I)=0.
-          ENDDO
-        ENDIF
-      ENDIF
-C
-C----------------------------------------------------------------------C
-C     DETERMINATION OF THE INTERPRETATION POINTS IN PRESSURE. INPT FOR C
-C     28 REFERENCE LEVELS AND INPTM FOR 18 LEVELS                      C
-C----------------------------------------------------------------------C
-C
-      CALL PREINTP2(INPT, INPTM, DIP, A1(1,12), P, IL1, IL2, ILG, LAY)
-C
-      IF (LCSW)                                                     THEN
-      CSD(IL1:IL2)=0.0
-      CSF(IL1:IL2)=0.0
-      FSR (IL1:IL2)=0.0
-      FSRC(IL1:IL2)=0.0
-      CSB(IL1:IL2)=0.0
-      FSG(IL1:IL2)=0.0
-      FSD(IL1:IL2)=0.0
-      FSF(IL1:IL2)=0.0
-      FSI(IL1:IL2)=0.0
-      FSV(IL1:IL2)=0.0
-      PAR(IL1:IL2)=0.0
-      FSAMOON(IL1:IL2)=0.0
-      CSDB(IL1:IL2,1:NBS)  = 0.0
-      CSFB(IL1:IL2,1:NBS)  = 0.0
-      FSDB(IL1:IL2,1:NBS)  = 0.0
-      FSFB(IL1:IL2,1:NBS)  = 0.0
-      FSSB(IL1:IL2,1:NBS)  = 0.0
-      FSSCB(IL1:IL2,1:NBS) = 0.0
-      WRKA(IL1:IL2,1:NBS) = 0.0
-      WRKB(IL1:IL2,1:NBS) = 0.0
-      CSDT(IL1:IL2,1:NTILE)=0.0
-      CSFT(IL1:IL2,1:NTILE)=0.0
-      CSBT(IL1:IL2,1:NTILE)=0.0
-      FSGT(IL1:IL2,1:NTILE)=0.0
-      FSDT(IL1:IL2,1:NTILE)=0.0
-      FSFT(IL1:IL2,1:NTILE)=0.0
-      FSIT(IL1:IL2,1:NTILE)=0.0
-      FSVT(IL1:IL2,1:NTILE)=0.0
-C
-      CSDBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
-      CSFBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
-      FSDBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
-      FSFBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
-      FSSBT (IL1:IL2,1:NTILE,1:NBS) = 0.0
-      FSSCBT(IL1:IL2,1:NTILE,1:NBS) = 0.0
-C
-      REFLT (IL1:IL2,1:NTILE,1:2,1:LEV)=0.0
-      TRANT (IL1:IL2,1:NTILE,1:2,1:LEV)=0.0
-
-C
-      DO I = IL1, IL2
-        FSLO(I)                 =  11.9096 * RMU(I) * FRACS
-C
-C       * NOTE: No perturbation in the "overlap" region beyond 4 microns
-C       *       and initialize FSO to FSLO.
-C
-        FSO(I)                  = FSLO(I)
-      ENDDO
-C
-      DO K = 1, LAY
-      DO I = IL1, IL2
-        HRS(I,K)                =  0.0
-        HRL(I,K)                =  0.0
-        HRSC(I,K)               =  0.0
-        HRLC(I,K)               =  0.0
-        HRSH2O(I,K,1)           =  0.0
-        HRSH2O(I,K,2)           =  0.0
-        HRSH2O(I,K,3)           =  0.0
-        HRSO3 (I,K,1)           =  0.0
-        HRSO3 (I,K,2)           =  0.0
-        HRSO3 (I,K,3)           =  0.0
-        HRSO3 (I,K,4)           =  0.0
-        HRSO3 (I,K,5)           =  0.0
-        HRSO3 (I,K,6)           =  0.0
-        HRSO3 (I,K,7)           =  0.0
-        HRSO3 (I,K,8)           =  0.0
-        HRSO3 (I,K,9)           =  0.0
-        HRSCO2(I,K)             =  0.0
-        HRSCH4(I,K)             =  0.0
-        HRSO2(I,K,1)            =  0.0
-        HRSO2(I,K,2)            =  0.0
-      ENDDO
-      ENDDO
-
-      IF (IRAD_FLUX_PROFS .NE. 0) THEN
-! Initialize radiative flux profiles to zero
-         DO L = 1, LAY+2
-            DO IL = IL1, IL2
-               FSAU(IL,L) = 0.0
-               FSAD(IL,L) = 0.0
-               FLAU(IL,L) = 0.0
-               FLAD(IL,L) = 0.0
-               FSCU(IL,L) = 0.0
-               FSCD(IL,L) = 0.0
-               FLCU(IL,L) = 0.0
-               FLCD(IL,L) = 0.0
-            END DO ! IL
-         END DO ! L
-      END IF
-
-C
-C----------------------------------------------------------------------C
-C     DETERMINE WHETHER GRID POINTS ARE IN DAYLIGHT. GATHER THE        C
-C     REQUIRED FIELD FOR DAYLIGHT REGION                               C
-C----------------------------------------------------------------------C
-C
-      JYES = 0
-      DO 200 I = IL1, IL2
-        IF (RMU(I) .GT. 0.001)                                      THEN
-          JYES                  =  JYES + 1
-          ISUN(JYES)            =  I
-        ENDIF
-  200 CONTINUE
-      LENGATH = JYES
-      IL1G=1
-      IL2G=LENGATH
-      IF(LENGATH.EQ.0) GO TO 499              ! SKIP UNNECESSARY SOLAR!
-C
-      DO 230 I = IL1G, IL2G
-        J = ISUN(I)
-        O3TOPG(I)               =  O3TOP(J)
-C
-C----------------------------------------------------------------------C
-C     C1 AND C2 ARE COEFFICIENTS FOR SWTRAN                            C
-C----------------------------------------------------------------------C
-C
-        RMUG(I)                 = (2.0 * RMU(J) + SQRT(498.5225 *
-     1                             RMU(J) * RMU(J) + 1.0)) / 24.35
-        C1(I)                   =  0.75 * RMUG(I)
-        C2(I)                   =  2.0 * C1(I) * RMUG(I)
-C
-        A1G(I,1)                =  A1(J,1)
-        A1G(I,2)                =  A1(J,2)
-        A1G(I,3)                =  A1(J,3)
-        A1G(I,4)                =  A1(J,4)
-        A1G(I,5)                =  A1(J,5)
-        A1G(I,6)                =  A1(J,6)
-        A1G(I,7)                =  1.0 - A1G(I,1) - A1G(I,2) - A1G(I,3)
-        IF (A1G(I,2) .GE . CUT)                                     THEN
-          A1G(I,8)              =  A1G(I,4) / A1G(I,2)
-        ELSE
-          A1G(I,8)              =  0.0
-        ENDIF
-C
-        A1G(I,9)                =  0.0
-        A1G(I,10)               =  0.0
-        A1G(I,11)               =  0.0
-        X                       =  A1G(I,3) + A1G(I,5) + A1G(I,6)
-        IF (X .GE . CUT)                                            THEN
-          IF (A1G(I,1) .GE . CUT)                                   THEN
-            A1G(I,9)            =  A1G(I,6) / (X * A1G(I,1))
-          ENDIF
-          IF (A1G(I,2) .GE . CUT)                                   THEN
-            A1G(I,10)           =  A1G(I,5) / (X * A1G(I,2))
-          ENDIF
-          A1G(I,11)             =  A1G(I,3) / X
-        ENDIF
-C
-        A1G(I,12)               =  A1(J,12)
-        NCTG(I)                 =  NCT(J)
-        FLXU(I,LEV)             =  0.0
-        FLXD(I,LEV)             =  0.0
-        PFULLG(I,LEV)           =  PFULL(J,LEV)
-C
-C----------------------------------------------------------------------C
-C     USING A1(I,3) FOR RMU3                                           C
-C----------------------------------------------------------------------C
-C
-        X                       =  1.0 - RMUG(I)
-        A1(I,3)                 =  X * X * X
-C
-        A1(I,4)                 =  0.0
-        A1(I,5)                 =  T_CLIP(J,1) - 250.0
-  230 CONTINUE
-C
-      DO 255 K = 1, LAY
-        KP1 = K + 1
-        DO 250 I = IL1G, IL2G
-          J = ISUN(I)
-          FLXU(I,K)             =  0.0
-          FLXD(I,K)             =  0.0
-          PFULLG(I,K)           =  PFULL(J,K)
-C
-C----------------------------------------------------------------------C
-C     CONVERT FROM SPECIFIC HUMIDITY TO MIXING RATIO (BOUNDED).        C
-C     REUSING OMCI FOR DIPG                                            C
-C----------------------------------------------------------------------C
-C
-          QMR                   =  Q(J,K) / (1.0 - Q(J,K))
-          QG(I,K)               =  MAX (QMR, QMIN)
-C
-          CLDMG(I,K)            =  TAUOMGC(J,K)
-          CLDG(I,K)             =  CLD(J,K)
-          NBLKG(I,K)            =  NBLK (J,K)
-C
-          O2G(I,K)              =  O2(J,K)
-          O3G(I,K)              =  O3(J,K)
-          CO2G(I,K)             =  CO2(J,K)
-          CH4G(I,K)             =  CH4(J,K)
-          TG(I,K)               =  T_CLIP(J,K)
-          DT(I,K)               =  TG(I,K) - 250.0
-          PG(I,K)               =  P(J,K)
-          OMCI(I,K)             =  DIP(J,K)
-C
-          INPTG(I,K)            =  INPT(J,K)
-          INPTMG(I,K)           =  INPTM(J,K)
-C
-C----------------------------------------------------------------------C
-C     HERE DP = DIFP / G = RHO * DZ, WHERE DIFP IS THE LAYER PRESSURE  C
-C     DIFFERENCE (IN MB), G IS THE GRAVITY CONSTANT, RHO IS AIR        C
-C     DENSITY, AND DZ IS LAYER THICKNESS (IN CM). THEREFORE GAS MIXING C
-C     RATIO * DP = GAS MASS * DZ. OR WE CAN CALL DP AS THE AIR MASS    C
-C     PATH FOR A MODEL LAYER.                                          C
-C     0.0102 = 1.02 * 0.01                                             C
-C     1MB = 100 PASCAL = 1000 DYNES / CM2,                            C
-C     1.02 = (1000 DYNES / CM2) / (980 CM / (SECOND2)).              C
-C     PRESSG, SURFACE PRESSURE IN UNIT PASCAL, SO WITH 0.01 FACTOR     C
-C----------------------------------------------------------------------C
-C
-          DP(I,K)               =  0.0102 * PRESSG(J) *
-     1                            (SHTJ(J,KP1) - SHTJ(J,K))
-  250   CONTINUE
-  255 CONTINUE
-        DO M = 1, NTILE
-           DO I = IL1G, IL2G
-              J = ISUN(I)
-              ITILEG(I,M) = ITILE(J,M)
-           END DO ! I
-        END DO ! M
-C
-C----------------------------------------------------------------------C
-C     SOLAR: 4 BAND FOR CLOUD, AEROSOL, AND RAYLEIGH,                  C
-C     20 + 15 (20) MONOCHROMATIC CALCULATIONS FOR GAS AND RADIATIVE    C
-C     TRANSFER                                                         C
-C                                                                      C
-C     FLXU:   ALL SKY SW UPWARD FLUX.                                  C
-C     FLXD:   ALL SKY SW DOWNWARD FLUX.                                C
-C     FSG:    DOWNWARD FLUX ABSORBED BY GROUND.                        C
-C     FSD:    DIRECT DOWNWARD FLUX AT THE SURFACE.                     C
-C     FSF:    DIFFUSE DOWNWARD FLUX AT THE SURFACE.                    C
-C     FSV:    VISIBLE DOWNWARD FLUX AT THE SURFACE.                    C
-C     FSI:    NEAR INFRARED DOWNWARD FLUX AT THE SURFACE.              C
-C     PAR:    PHOTOSYNTHETIC ACTIVE RADIATION.                         C
-C     ALBPLA: PLANETARY ALBEDO.                                        C
-C     FSR:    REFLECTED ALL-SKY SOLAR FLUX AT TOP.                     C
-C     FSRC:   REFLECTED CLEAR-SKY SOLAR FLUX AT TOP.                   C
-C     FSAMOON:ABSORBED ALL-SKY SOLAR FLUX IN MOON LAYER.               C
-C     CSB:    NET CLEAR SKY FLUX AT SURFACE.                           C
-C     CSD:    DIRECT CLEAR SKY FLUX AT SURFACE.                        C
-C     CSF:    DIFFUSE CLEAR SKY FLUX AT SURFACE.                       C
-C     CSDB:   CLEAR SKY DIRECT DOWNWARD AT THE SURFACE FOR EACH BAND.  C
-C     CSFB:   CLEAR SKY DIFFUSE DOWNWARD AT THE SURFACE FOR EACH BAND. C
-C     FSDB:   ALL SKY DIRECT DOWNWARD AT THE SURFACE FOR EACH BAND.    C
-C     FSFB:   ALL SKY DIFFUSE DOWNWARD AT THE SURFACE FOR EACH BAND.   C
-C     FSSB:   ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.           C
-C     FSSCB:  CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.         C
-
-C     FLXUT:  TILED ALL SKY SW UPWARD FLUX.                            C
-C     FLXDT:  TILED ALL SKY SW DOWNWARD FLUX.                          C
-C     FSGT:   TILED DOWNWARD FLUX ABSORBED BY GROUND.                  C
-C     FSDT:   TILED DIRECT DOWNWARD FLUX AT THE SURFACE.               C
-C     FSFT:   TILED DIFFUSE DOWNWARD FLUX AT THE SURFACE.              C
-C     FSVT:   TILED VISIBLE DOWNWARD FLUX AT THE SURFACE.              C
-C     FSIT:   TILED NEAR INFRARED DOWNWARD FLUX AT THE SURFACE.        C
-C     CSBT:   TILED NET CLEAR SKY FLUX AT SURFACE.                     C
-C     CSDT:   TILED DIRECT CLEAR SKY FLUX AT SURFACE.                  C
-C     CSFT:   TILED DIFFUSE CLEAR SKY FLUX AT SURFACE.                 C
-C     CSDBT:  TILED CLEAR SKY DIRECT DOWNWARD AT THE SURFACE           C
-C             FOR EACH BAND.                                           C
-C     CSFBT:  TILED CLEAR SKY DIFFUSE DOWNWARD AT THE SURFACE          C
-C             FOR EACH BAND.                                           C
-C     FSDBT:  TILED ALL SKY DIRECT DOWNWARD AT THE SURFACE             C
-C             FOR EACH BAND.                                           C
-C     FSFBT:  TILED ALL SKY DIFFUSE DOWNWARD AT THE SURFACE            C
-C             FOR EACH BAND.                                           C
-C     FSSBT:  TILED ALL SKY DOWNWARD AT THE SURFACE FOR EACH BAND.     C
-C     FSSCBT: TILED CLEAR SKY DOWNWARD AT THE SURFACE FOR EACH BAND.   C
-C----------------------------------------------------------------------C
-C
-      ICOLUMN = 1
-C
-C     * INITIALIZE TILED WORK FIELDS.
-C
-      DO 275 K = 1, LEV
-      DO 275 M = 1,NTILE
-      DO 275 I = IL1G, IL2G
-        FLXUT(I,M,K) = 0.
-        FLXDT(I,M,K) = 0.
-  275 CONTINUE
-
-      DO 480 IB = 1, NBS
-C
-C----------------------------------------------------------------------C
-C     SCALING AEROSOL OPTICAL PROPERTIES. TAUA IS AEROSOL OPTICAL DEPTHC
-C----------------------------------------------------------------------C
-C
-        DO K = 1, LAY
-        DO I = IL1G, IL2G
-          J = ISUN(I)
-          X1            =  VSTAU(J,K,IB)
-          TAUA(I,K)     =  EXTA(J,K,IB) * DP(I,K) + X1
-
-          X2            =  X1 * VSSSA(J,K,IB)
-          TAUOMA(I,K)   =  EXOMA(J,K,IB) * DP(I,K) + X2
-
-          X3            =  X2 * VSG(J,K,IB)
-          TAUOMGA(I,K)  =  EXOMGA(J,K,IB) * DP(I,K) + X3
-
-          F1(I,K)       =  FA(J,K,IB) * DP(I,K) + X3 * VSG(J,K,IB)
-C
-        ENDDO
-        ENDDO
-C
-C----------------------------------------------------------------------C
-C     RAYLEI, NEAR-IR RAYLEIGH SCATTERING, IT IS INDEPENDENT OF IG.    C
-C     REUSING A1(I,1) FOR MOON LAYER ATTENUATION                       C
-C----------------------------------------------------------------------C
-C
-        IF (IB .NE. 1)                                              THEN
-          CALL RAYLEI (TAUR, IB, DP, IL1G, IL2G, ILG, LAY)
-        ENDIF
-C
-C
-        DO 460 IGTMP = 1, KGS(IB)+KGSGH(IB)
-
-         IF (IGTMP .LE. KGS(IB)) THEN
-           GH  = .FALSE.
-           IG  = IGTMP
-           IGH = 1
-         ELSE
-           GH  = .TRUE.
-           IG  = IGTMP-KGS(IB)
-           IGH = 2
-         END IF
-C
-C        * Multiple samples for this IG to reduce McICA noise.
-C
-         WWW = 1.0/REAL(NSAMPLE_SW(IB,IG,IGH))
-
-         DO 450 ISAMPLE = 1, NSAMPLE_SW(IB,IG,IGH)
-
-C
-C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM
-C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
-C
-            CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
-     1                   ISEEDROW(1,3),ISEEDROW(1,4),
-     2                   RAN_NUM,IL1,IL2,ILG)
-
-           DO I = IL1, IL2
-              IND1 = FLOOR(RAN_NUM(I)*REAL(NCLDY(I)))+1
-              IF (IND1 .GT. NCLDY(I)) IND1 = NCLDY(I)
-              IF (IND1 .LT. 1)        IND1 = 1
-              RAN_INDEX(I) = IND1
-              IF (IRADFORCE .NE. 0) THEN ! Radiative forcing on
-                 IF (IACTIVE_RT .EQ. 1) THEN ! Interactive computation
-                    COLNUM_SW(I,ICOLUMN) = IND1
-                 ELSE           ! Diagnostic computation
-                    RAN_INDEX(I) = COLNUM_SW(I,ICOLUMN)
-                 END IF
-              END IF
-
-           END DO             ! I
-
-           ICOLUMN = ICOLUMN + 1
-
-           DO I = IL1, IL2
-              IND1 = RAN_INDEX(I)
-              DO K = 1, LAY
-                 LWC(I,K)     = CLW_SUB(I,K,IND1)
-                 IWC(I,K)     = CIC_SUB(I,K,IND1)
-                 REL(I,K)     = REL_SUB(I,K,IND1)
-                 REI(I,K)     = REI_SUB(I,K,IND1)
-                 IF (LWC(I,K)*DZ(I,K) .GT. CLDWATMIN .OR.
-     1               IWC(I,K)*DZ(I,K) .GT. CLDWATMIN) THEN
-                    CF_MCICA(I,K) = 1.0
-                 ELSE
-                    CF_MCICA(I,K) = 0.0
-                 END IF
-              END DO          ! K
-           END DO             ! I
-C----------------------------------------------------------------------C
-C COMPUTE NCT AND MAXC FOR THE SELECTED SUBCOLUMNS.                    C
-C----------------------------------------------------------------------C
-           DO I = IL1,IL2
-              NCT(I)       = LEV
-              TMP_COUNT(I) = 0
-           END DO             ! I
-
-           MAXC = LEV
-
-           DO K = 1, LAY
-              DO I = IL1, IL2
-                 IF (CF_MCICA(I,K) .GT. CUT) THEN
-                    TMP_COUNT(I) = TMP_COUNT(I) + 1
-                 END IF
-                 IF (TMP_COUNT(I) .EQ. 1) THEN
-                    NCT(I) = K
-                    TMP_COUNT(I) = TMP_COUNT(I) + 1
-                 END IF
-              END DO          ! I
-           END DO             ! K
-
-           DO I = IL1, IL2
-              MAXC =  MIN (NCT(I), MAXC)
-           END DO
-C
-C----------------------------------------------------------------------C
-C COMPUTE THE SHORTWAVE CLOUD PROPERTIES FOR THIS WAVELENGTH BAND
-C AND CLOUDY SUB-COLUMN
-C----------------------------------------------------------------------C
-C
-          CALL SW_CLD_PROPS4(CLDG, TAUCSG, TAUOMC, TAUOMGC, F2,          ! OUTPUT
-     1                      WRKAG,WRKBG,                           ! OUTPUT
-     2                      DZ, CF_MCICA, LWC, IWC, REL, REI,            ! INPUT
-     3                      TAUA, TAUOMA, TAUOMGA, F1, ANU,              ! INPUT
-     4                      CLDT, RMUG, ETA, ISUN,                       ! INPUT
-     5                      MCICA, CUT, LENGATH, IL1, IL2, ILG, LAY, IB) ! CONTROL
-C
-          DO K = 1, NTILE
-             DO I = IL1G, IL2G
-                J = ISUN(I)
-                ALBSURT(I,K) = SALBTL(J,K,IB)
-                CSALGT (I,K) = CSALTL(J,K,IB)
-             ENDDO
-          END DO
-C
-           DO I = IL1G, IL2G
-             NCTG(I)   =  NCT(ISUN(I))
-           ENDDO
-C
-         IF (.NOT. GH) THEN ! Perform integration over these ig values
-
-          IF (IB .EQ. 1)                                            THEN
-C
-C----------------------------------------------------------------------C
-C     RAYLEV, VISIBLE RAYLEIGH SCATTERING, IT IS DEPENDANT ON IG.      C
-C----------------------------------------------------------------------C
-C
-            CALL RAYLEV2(TAUR, IG, DP, A1(1,3), IL1G, IL2G, ILG, LAY)
-C
-C----------------------------------------------------------------------C
-C     SOLAR ATTENUATION ABOVE THE MODEL TOP LAY. ONLY APPLY TO BAND    C
-C     ONE FOR O3 AND O2. THIS IS TRUE ONLY FOR MODEL TOP LEVEL ABOVE   C
-C     ABOUT 1 MB, WATER VAPOR CONTRIBUTION IS SMALL.                   C
-C----------------------------------------------------------------------C
-C
-            CALL SATTENU6(A1, IB, IG, RMUG, O3TOPG, CO2G, CH4G, O2G,
-     1                    PFULLG, A1G(1,12), DT, A1(1,5), INPTG, GH,
-     2                    IL1G, IL2G, ILG)
-          ELSE
-            DO 320 I = IL1G, IL2G
-              A1(I,1)           =  1.0
-  320       CONTINUE
-          ENDIF
-C
-C----------------------------------------------------------------------C
-C     DOWNWARD FLUX ABOVE 1 MB, FURTHER FLUX ATTENUATION FACTOR FOR    C
-C     THE LOWER REGION                                                 C
-C----------------------------------------------------------------------C
-C
-          IF (LEV1 .GT. 1)                                          THEN
-            CALL STRANDN3(TRANT, BS, A1, RMUG, DP, DT, O3G, O2G,
-     1                    A1(1,3),ITILEG,
-     2                    IB, IG, LEV1, IL1G, IL2G, ILG, LAY, LEV,
-     3                    NTILE)
-          ELSE
-            DO 330 I = IL1G, IL2G
-              BS(I)             =  A1(I,1)
-  330       CONTINUE
-          ENDIF
-C
-          CALL GASOPTS5(TAUG, GW, DP, IB, IG, O3G, QG, CO2G, CH4G, O2G,
-     1                  INPTMG, MCONT, OMCI, DT, A1(1,3), LEV1, GH,
-     2                  IL1G, IL2G, ILG, LAY)
-C
-          CALL SWTRAN_MCICA(REFLT, TRANT, ITILEG,
-     1                      CUMDTR, BS, TAUA, TAUR, TAUG,
-     2                      TAUOMA, TAUOMGA, F1, F2, TAUCSG,
-     3                      TAUOMC, TAUOMGC, CLDG,
-     4                      RMUG, C1, C2, ALBSURT, CSALGT, NCTG,
-     5                      CUT, LEV1, IL1G, IL2G, ILG, LAY, LEV,
-     6                      NTILE)
-C
-          IF (LEV1 .GT. 1)                                          THEN
-            CALL STRANUP3(REFLT, ITILEG, DP, DT, O3G, O2G, IB, IG,
-     1                    LEV1, IL1G, IL2G, ILG, LAY, LEV, NTILE)
-          ENDIF
-C
-C----------------------------------------------------------------------C
-C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
-C fraction covered by each tile.                                       C
-C----------------------------------------------------------------------C
-C
-          REFL(IL1:IL2,1:2,1:LEV) = 0.0
-          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
-
-          DO K = 1, LEV
-             DO M = 1, NTILE
-                DO I = IL1G, IL2G
-                   J = ISUN(I)
-                   IF (ITILEG(I,M) .GT. 0) THEN
-                      REFL(I,1,K) = REFL(I,1,K)
-     1                            + REFLT(I,M,1,K)*FAREL(J,M)
-                      REFL(I,2,K) = REFL(I,2,K)
-     1                            + REFLT(I,M,2,K)*FAREL(J,M)
-                      TRAN(I,1,K) = TRAN(I,1,K)
-     1                            + TRANT(I,M,1,K)*FAREL(J,M)
-                      TRAN(I,2,K) = TRAN(I,2,K)
-     1                            + TRANT(I,M,2,K)*FAREL(J,M)
-                   END IF
-                END DO ! I
-             END DO ! M
-          END DO ! K
-
-C         * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
-C         * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
-C
-          DO K = 1, LEV
-          DO I = IL1G, IL2G
-            J = ISUN(I)
-            IF (CLDT(J).LT.1.0) THEN
-              REFL(I,2,K) = (1.0 - CLDT(J)) * REFL(I,1,K) +
-     1                      CLDT(J)  * REFL(I,2,K)
-              TRAN(I,2,K) = (1.0 - CLDT(J)) * TRAN(I,1,K) +
-     1                      CLDT(J)  * TRAN(I,2,K)
-           END IF
-          END DO ! I
-          END DO ! K
-C
-          DO K = 1, LEV
-             DO M = 1, NTILE
-                DO I = IL1G, IL2G
-                   J = ISUN(I)
-                   IF (ITILEG(I,M) .GT. 0) THEN
-                      IF (CLDT(J).LT.1.0) THEN
-                         REFLT(I,M,2,K) = (1.0-CLDT(J))*REFLT(I,M,1,K)
-     1                                  + CLDT(J)*REFLT(I,M,2,K)
-                         TRANT(I,M,2,K) = (1.0-CLDT(J))*TRANT(I,M,1,K)
-     1                                  + CLDT(J)*TRANT(I,M,2,K)
-                      END IF
-                   END IF
-                END DO ! I
-             END DO ! M
-          END DO ! K
-C
-C----------------------------------------------------------------------C
-C     GATHER BACK THE REQUIRED FIELDS                                  C
-C----------------------------------------------------------------------C
-C
-          IF (IB .EQ. 1)                                            THEN
-            X       = SVAR(10 - IG)
-            SCALE_X = 1.0 ! Not needed for band 1
-          ELSE
-            X       = SVAR(8 + IB)
-            SCALE_X = GW/BAND_GW(IB)
-          ENDIF
-          RGW = (GW*FRACS + SCALE_X*X) * WWW
-          DO I = IL1, IL2
-            FSO(I) = FSO(I) + RGW*RMU(I)
-          END DO ! I
-          DO 350 I = IL1G, IL2G
-            J = ISUN(I)
-            X                 =  (1.0 - CLDT(J)) * CUMDTR(I,1,LEV) +
-     1                           CLDT(J) * CUMDTR(I,2,LEV)
-            A1(I,2)             =  RGW * RMU(J)
-            WRKA(J,IB)          =  WRKA(J,IB)+WRKAG(I)*WWW/REAL(KGS(IB))
-            WRKB(J,IB)          =  WRKB(J,IB)+WRKBG(I)*WWW/REAL(KGS(IB))
-            FSD(J)              =  FSD(J) + X * BS(I) * A1(I,2)
-            FSR(J)          =  FSR (J) + REFL(I,2,1) * A1(I,1) * A1(I,2)
-            FSRC(J)         =  FSRC(J) + REFL(I,1,1) * A1(I,1) * A1(I,2)
-            CSB(J)              =  CSB(J) + (TRAN(I,1,LEV) -
-     1                             REFL(I,1,LEV)) * A1(I,2)
-C
-            CSD(J)              =  CSD(J) +
-     1                             CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
-            CSF(J)              =  CSF(J) + TRAN(I,1,LEV) * A1(I,2)
-            FLXU(I,1)           =  FLXU(I,1) + REFL(I,2,1) * A1(I,2)
-            FLXD(I,1)           =  FLXD(I,1) + TRAN(I,2,1) * A1(I,2)
-C
-            FSDB(J,IB)          =  FSDB(J,IB) + X * BS(I) * A1(I,2)
-            FSSB(J,IB)          =  FSSB(J,IB) + TRAN(I,2,LEV)* A1(I,2)
-            CSDB(J,IB)          =  CSDB(J,IB) +
-     1                             CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
-            FSSCB(J,IB)         =  FSSCB(J,IB) + TRAN(I,1,LEV)* A1(I,2)
- 350     CONTINUE
-
-         IF (IRAD_FLUX_PROFS .NE. 0) THEN
-            DO I = IL1G, IL2G
-               J = ISUN(I)
-               A1(I,2) =  RGW * RMU(J)
-! Top of atmosphere
-               FSCU(J,1) = FSCU(J,1) + REFL(I,1,1)*A1(I,1)*A1(I,2)
-               FSCD(J,1) = FSCD(J,1) + A1(I,2)
-               FSAU(J,1) = FSAU(J,1) + REFL(I,2,1)*A1(I,1)*A1(I,2)
-               FSAD(J,1) = FSAD(J,1) + A1(I,2)
-! Top of model
-               FSCU(J,2) = FSCU(J,2) + REFL(I,1,1)*A1(I,2)
-               FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
-            END DO ! I
-         END IF ! IRAD_FLUX_PROFS
-
-C
-C----------------------------------------------------------------------C
-C     HEATING RATE CALCULATION, FOR STABILITY IN CALCULATION, EACH IG  C
-C     IS DONE SEPARATELY. HEATING RATE IN (K / SEC),                   C
-C----------------------------------------------------------------------C
-C
-          DO 375 K = 1, LAY
-            KP1 = K + 1
-            DO 370 I = IL1G, IL2G
-              J = ISUN(I)
-              FLXU(I,KP1)       =  FLXU(I,KP1) + REFL(I,2,KP1) * A1(I,2)
-              FLXD(I,KP1)       =  FLXD(I,KP1) + TRAN(I,2,KP1) * A1(I,2)
-C
-C             * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
-C             * USUAL MANNER.
-C
-              IF(IMAM.EQ.0)                      THEN
-                 DFNET          = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
-     2                             A1(I,2)
-                 HRS(J,K)       =  HRS(J,K) + HRCOEF * MAX(DFNET,0.) /
-     1                             DP(I,K)
-                 DFNETC         = (TRAN(I,1,K) - TRAN(I,1,KP1) -
-     1                             REFL(I,1,K) + REFL(I,1,KP1)) *
-     2                             A1(I,2)
-                 HRSC(J,K)      =  HRSC(J,K) + HRCOEF * MAX(DFNETC,0.) /
-     1                             DP(I,K)
-              ENDIF
-C
-              IF (IRAD_FLUX_PROFS .NE. 0) THEN
-                 FSCU(J,KP1+1) = FSCU(J,KP1+1) + REFL(I,1,KP1)*A1(I,2)
-                 FSCD(J,KP1+1) = FSCD(J,KP1+1) + TRAN(I,1,KP1)*A1(I,2)
-              END IF
-
-  370       CONTINUE
-  375     CONTINUE
-C
-          DO M = 1, NTILE
-             DO I = IL1G, IL2G
-                J = ISUN(I)
-                IF (ITILEG(I,M) .GT. 0) THEN
-                   X              = (1.0 - CLDT(J)) * CUMDTR(I,1,LEV) +
-     1                              CLDT(J) * CUMDTR(I,2,LEV)
-                   FLXUT(I,M,LEV) = FLXUT(I,M,LEV) + REFLT(I,M,2,LEV)
-     1                            * A1(I,2)
-                   FLXDT(I,M,LEV) = FLXDT(I,M,LEV) + TRANT(I,M,2,LEV) *
-     1                              A1(I,2)
-                   FSDT(J,M)      = FSDT(J,M) + X * BS(I) * A1(I,2)
-                   CSBT(J,M)      = CSBT(J,M) + (TRANT(I,M,1,LEV) -
-     1                              REFLT(I,M,1,LEV)) * A1(I,2)
-                   CSDT(J,M)      = CSDT(J,M) +
-     1                              CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
-                   CSFT(J,M)      = CSFT(J,M) + TRANT(I,M,1,LEV)*A1(I,2)
-
-                   FSDBT (J,M,IB) = FSDBT (J,M,IB) + X * BS(I) * A1(I,2)
-                   FSSBT (J,M,IB) = FSSBT (J,M,IB) + TRANT(I,M,2,LEV) *
-     1                              A1(I,2)
-                   CSDBT (J,M,IB) = CSDBT (J,M,IB) +
-     1                              CUMDTR(I,1,LEV) * BS(I) * A1(I,2)
-                   FSSCBT(J,M,IB) = FSSCBT(J,M,IB) + TRANT(I,M,1,LEV) *
-     1                              A1(I,2)
-                END IF
-             ENDDO
-          ENDDO
-C
-C----------------------------------------------------------------------C
-C     FSAMOON IS THE ENERGY ABSORBED BETWEEN TOA AND MODEL TOP LEVEL.  C
-C     A1(I,4) IS THE ADJUSTMENT FOR UPWARD FLUX FROM MODEL TOP LEVEL   C
-C     TO TOA USED FOR PLANETARY ALBEDO                                 C
-C----------------------------------------------------------------------C
-C
-          IF (IB .EQ. 1)                                            THEN
-            DO 380 I = IL1G, IL2G
-              J = ISUN(I)
-              X                 = (1.0 - A1(I,1)) * A1(I,2)
-              FSAMOON(J)        =  FSAMOON(J) + X * (1.0 + REFL(I,2,1))
-              A1(I,4)           =  A1(I,4) - X * REFL(I,2,1)
-  380       CONTINUE
-          ENDIF
-          IF(IMAM.NE.0)                      THEN
-C
-C----------------------------------------------------------------------C
-C     SEPARATE THE HEATING RATE FOR EACH GAS FOR MAM PROJECT           C
-C     SINCE THE INTERACTION BETWEEN EACH GASES, THE HEATING RATE COULD C
-C     NOT BE EXACTLY SEPARATED. FOR MAIN K INTERVALS, HRSO3 ARE        C
-C     OBTAINED FOR EACH K OF VISIBLE BAND                              C
-C                                                                      C
-C     O3(1), O2(1),  50000 - 42000 (CM-1)                              C
-C     O3(2),         42000 - 37400                                     C
-C     O3(3),         37400 - 35700                                     C
-C     O3(4),         35700 - 34000                                     C
-C     O3(5),         34000 - 32185                                     C
-C     O3(6),         32185 - 30300                                     C
-C     O3(7),         30300 - 25000                                     C
-C     O3(8),         25000 - 20000                                     C
-C     O3(9),  O2(2), 20000 - 14500 -> H2O IS SET TO 0 ABOVE 100 MB     C
-C     H2O(1), O2(2), 8400 - 14500  -> BELOW IT H2O AND O3 ARE COMBINED C
-C     H2O(2), CO2,   4200 - 8400                                       C
-C     H2O(3), CO2,   8400 - 2500                                       C
-C     HRSCO2 + HRLCO2(1) (IN LONGWAVE) ARE 4.3 UM CO2 BAND             C
-C     HRSCH4         8400 - 2500  ONLY CONSIDER THAT IN GH             C
-C----------------------------------------------------------------------C
-C
-          IF (IB .EQ. 1)                                            THEN
-            L = 10 - IG
-            DO K = 1, LAY
-              KP1 = K + 1
-              DO I = IL1G, IL2G
-                J = ISUN(I)
-                DFNET           = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
-     2                             A1(I,2)
-                HRSO3(J,K,L)    =  HRCOEF * MAX(DFNET,0.) / DP(I,K)
-              ENDDO
-            ENDDO
-C
-            IF (IG .EQ. 1)                                          THEN
-C
-C----------------------------------------------------------------------C
-C     SEPARATE THE O2 HEATING OUT ABOVE 1 MB                           C
-C----------------------------------------------------------------------C
-C
-              DO I = IL1G, IL2G
-                TAU             = (0.511E-04 - 0.881E-05 * A1(I,3)) *
-     1                             O2(I,1) * A1G(1,12)
-                TRAN(I,2,1)     =  EXP( - TAU / RMUG(I))
-              ENDDO
-C
-              DO K = 1, LEV1 + 1
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  TAU           = (0.511E-04 - 0.881E-05 * A1(I,3)) *
-     1                             O2(I,K) * DP(I,K)
-                  TRAN(I,2,KP1) =  TRAN(I,2,K) * EXP( - TAU / RMUG(I))
-                ENDDO
-              ENDDO
-C
-              DO K = 1, LEV1 + 1
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         = (TRAN(I,2,K) - TRAN(I,2,KP1)) *
-     1                             A1(I,2)
-                  X             =  HRCOEF * MAX(DFNET,0.) / DP(I,K)
-                  HRSO3(J,K,L)  =  HRSO3(J,K,L) - X
-                  HRSO2(J,K,2)  =  X
-                ENDDO
-              ENDDO
-            ENDIF
-C
-          ELSE IF (IB .EQ. 2)                                       THEN
-            IF (IG .LE. 2)                                          THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
-     2                             A1(I,2)
-                  HRSO2(J,K,2)  =  HRSO2(J,K,2) +
-     1                             HRCOEF * MAX(DFNET,0.) / DP(I,K)
-                ENDDO
-              ENDDO
-            ELSE
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
-     2                             A1(I,2)
-C
-C----------------------------------------------------------------------C
-C     ZERO THE H2O ABOVE 100 MB FOR NON-LTE CONSIDERATION              C
-C----------------------------------------------------------------------C
-C
-                  IF (PFULL(I,K) .GT. 100.0)                        THEN
-                    HRSH2O(J,K,1)
-     1                          =  HRSH2O(J,K,1) +
-     2                             HRCOEF * MAX(DFNET,0.) / DP(I,K)
-                  ENDIF
-                ENDDO
-              ENDDO
-            ENDIF
-C
-          ELSE IF (IB .EQ. 3)                                       THEN
-            DO K = 1, LAY
-              KP1 = K + 1
-              DO I = IL1G, IL2G
-                J = ISUN(I)
-                DFNET           = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
-     2                             A1(I,2)
-                HRSH2O(J,K,2)   =  HRSH2O(J,K,2) +
-     1                             HRCOEF * MAX(DFNET,0.) / DP(I,K)
-              ENDDO
-            ENDDO
-C
-          ELSE IF (IB .EQ. 4)                                       THEN
-            DO K = 1, LAY
-              KP1 = K + 1
-              DO I = IL1G, IL2G
-                J = ISUN(I)
-                DFNET           = (TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)) *
-     2                             A1(I,2)
-                HRSH2O(J,K,3)   =  HRSH2O(J,K,3) +
-     1                             HRCOEF * MAX(DFNET,0.) / DP(I,K)
-              ENDDO
-            ENDDO
-          ENDIF
-          ENDIF
-C
-         ELSEIF (GH) THEN ! Perform integration over these ig points
-C
-C----------------------------------------------------------------------C
-C     IN ACCUMULATED SPACE WITH INTERVAL CLOSE TO 1, THE EXTINCTION    C
-C     COEFFICIENTS IS EXTREMELY LARGE, THE CALCULATION PROCESS CAN BE  C
-C     SIMPLIFIED BY IGNORING SCATTERING, REFLECTION, CLOUD AND AEROSOL.C
-C----------------------------------------------------------------------C
-C
-          CALL SATTENU6(A1, IB, IG, RMUG, O3TOPG, CO2G, CH4G, O2G,
-     1                  PFULLG, A1G(1,12), DT, A1(1,5), INPTG, GH,
-     2                  IL1G, IL2G, ILG)
-C
-          CALL STRANDNGH4(TRANT, ITILEG,
-     1                    GWGH, A1, TAUA, TAUOMA, TAUCSG, TAUOMC,
-     2                    CLDG, RMUG, DP, O3G, QG, CO2G, CH4G, O2G, IB,
-     3                    IG, INPTG, OMCI, DT, LEV1, GH, CUT,
-     4                    IL1G, IL2G, ILG, LAY, LEV, NTILE)
-C
-C----------------------------------------------------------------------C
-C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
-C fraction covered by each tile.                                       C
-C----------------------------------------------------------------------C
-C
-          REFL(IL1:IL2,1:2,1:LEV) = 0.0
-          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
-
-          DO K = 1, LEV
-             DO M = 1, NTILE
-                DO I = IL1G, IL2G
-                   J = ISUN(I)
-                   IF (ITILEG(I,M) .GT. 0) THEN
-                      TRAN(I,1,K) = TRAN(I,1,K)
-     1                            + TRANT(I,M,1,K)*FAREL(J,M)
-                      TRAN(I,2,K) = TRAN(I,2,K)
-     1                            + TRANT(I,M,2,K)*FAREL(J,M)
-                   END IF
-                END DO ! I
-             END DO ! M
-          END DO ! K
-
-C
-C         * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
-C         * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
-C
-          DO K = 1, LEV
-          DO I = IL1G, IL2G
-            J = ISUN(I)
-            IF (CLDT(J).LT.1.0) THEN
-              TRAN(I,2,K) = (1.0 - CLDT(J)) * TRAN(I,1,K) +
-     1                      CLDT(J)  * TRAN(I,2,K)
-            END IF
-          END DO ! I
-          END DO ! K
-C
-          DO K = 1, LEV
-             DO M = 1, NTILE
-                DO I = IL1G, IL2G
-                   J = ISUN(I)
-                   IF (ITILEG(I,M) .GT. 0) THEN
-                      IF (CLDT(J).LT.1.0) THEN
-                         TRANT(I,M,2,K) = (1.0-CLDT(J))*TRANT(I,M,1,K)
-     1                                  + CLDT(J) * TRANT(I,M,2,K)
-                      END IF
-                   END IF
-                END DO ! I
-             END DO ! M
-          END DO ! K
-
-          IF (IB .EQ. 1)                                            THEN
-            X       =  SVAR(4 - IG)
-            SCALE_X = 1.0 ! Not needed for band 1
-          ELSE
-            X       =  SVAR(8 + IB)
-            SCALE_X = GWGH/BAND_GW(IB)
-          ENDIF
-          RGW = (GWGH*FRACS + SCALE_X*X) * WWW
-          DO I = IL1, IL2
-            FSO(I) = FSO(I) + RGW*RMU(I)
-          END DO ! I
-C
-          DO 430 I = IL1G, IL2G
-            J = ISUN(I)
-            A1(I,2)             =  RGW * RMU(J)
-            CSB(J)              =  CSB(J) + TRAN(I,1,LEV) * A1(I,2)
-C
-            FSAMOON(J)          =  FSAMOON(J) +
-     1                             A1(I,2) * (1.0 - TRAN(I,2,1))
-            FLXD(I,1)           =  FLXD(I,1) + A1(I,2) * TRAN(I,2,1)
-C
- 430     CONTINUE
-
-         IF (IRAD_FLUX_PROFS .NE. 0) THEN
-            DO I = IL1G, IL2G
-               J = ISUN(I)
-               A1(I,2) =  RGW * RMU(J)
-! Top of atmosphere
-               FSCD(J,1) = FSCD(J,1) + A1(I,2)
-               FSAD(J,1) = FSAD(J,1) + A1(I,2)
-! Top of model
-               FSCD(J,2) = FSCD(J,2) + TRAN(I,1,1)*A1(I,2)
-            END DO ! I
-         END IF
-
-          DO 445 K = 1, LAY
-            KP1 = K + 1
-            DO 440 I = IL1G, IL2G
-              J = ISUN(I)
-              FLXD(I,KP1)       =  FLXD(I,KP1) + A1(I,2) * TRAN(I,2,KP1)
-C
-C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
-C         * USUAL MANNER.
-C
-          IF(IMAM.EQ.0)                      THEN
-              DFNET             =  TRAN(I,2,K) - TRAN(I,2,KP1)
-              HRS(J,K)          =  HRS(J,K) + HRCOEF * A1(I,2) *
-     1                             MAX(DFNET,0.) / DP(I,K)
-              DFNETC            =  TRAN(I,1,K) - TRAN(I,1,KP1)
-              HRSC(J,K)         =  HRSC(J,K) + HRCOEF * A1(I,2) *
-     1                             MAX(DFNETC,0.) / DP(I,K)
-          ENDIF
-C
-          IF (IRAD_FLUX_PROFS .NE. 0) THEN
-             FSCD(J,KP1+1) = FSCD(J,KP1+1) + TRAN(I,1,KP1)*A1(I,2)
-          END IF
-
-  440       CONTINUE
-  445     CONTINUE
-C
-      DO M = 1, NTILE
-         DO I = IL1G, IL2G
-            J = ISUN(I)
-            IF (ITILEG(I,M) .GT. 0) THEN
-               FLXDT(I,M,LEV) =  FLXDT(I,M,LEV) + A1(I,2) *
-     1                              TRANT(I,M,2,LEV)
-               CSBT(J,M)      =  CSBT(J,M) + TRANT(I,M,1,LEV)*A1(I,2)
-            END IF
-         ENDDO ! I
-      ENDDO ! M
-          IF(IMAM.NE.0)                      THEN
-C
-C----------------------------------------------------------------------C
-C     CALCULATIONS OF HEATING RATES FOR EACH SEPARATE GASES            C
-C----------------------------------------------------------------------C
-C
-          IF (IB .EQ. 1)                                            THEN
-            L = 4 - IG
-            DO K = 1, LAY
-              KP1 = K + 1
-              DO I = IL1G, IL2G
-                J = ISUN(I)
-                DFNET           =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                HRSO3(J,K,L)    =  HRCOEF * A1(I,2) * DFNET / DP(I,K)
-              ENDDO
-            ENDDO
-C
-            IF (IG .EQ. 3)                                          THEN
-C
-C----------------------------------------------------------------------C
-C     AT IB = 1, IG = 3, O2 AND O3 HEATING RATE ARE COMBINED, FOLLOWINGC
-C     CALCULATION FOR O3 HEATING RATE ONLY, THEN USING (O3 + O2) - O3  C
-C     TO GET O2 HEATING, THE RESULTS FOR EACH GAS COULD NOT BE AACUATE C
-C     BELOW 1 MB SINCE THE STRONG OVERLPAP OF TWO GASES                C
-C----------------------------------------------------------------------C
-C
-              DO I = IL1G, IL2G
-                TAU             =  1.02 * (47069.96875 * O3TOPG(I) +
-     1                             0.792006E-01 * O2(I,1)) * A1G(I,12)
-                TRAN(I,2,1)     =  EXP( - TAU / RMUG(I))
-              ENDDO
-C
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  TAU           =  47069.96875 * O3G(I,K) * DP(I,K) +
-     1                             TAUA(I,K)
-                  DTR1          =  EXP( - (TAU - TAUOMA(I,K)) / RMUG(I))
-C
-                  IF (CLDG(I,K) .LT. CUT)                           THEN
-                    TRAN(I,2,KP1)
-     1                          =  TRAN(I,2,K) * DTR1
-                  ELSE
-                    ABSC        = (1.0 - CLDG(I,K)) * DTR1 + CLDG(I,K) *
-     1                             EXP( - (TAU + TAUCSG(I,K) -
-     2                             TAUOMC(I,K)) / RMUG(I))
-                    TRAN(I,2,KP1)
-     1                          =  TRAN(I,2,K) * ABSC
-                  ENDIF
-                ENDDO
-              ENDDO
-C
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  X             =  HRCOEF * A1(I,2) * DFNET / DP(I,K)
-                  HRSO2(J,K,1)  =  HRSO3(J,K,L) - X
-                  HRSO3(J,K,L)  =  X
-                ENDDO
-              ENDDO
-            ENDIF
-C
-          ELSE IF (IB .EQ. 2)                                       THEN
-            IF(IG .EQ. 1)                                           THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-C
-C----------------------------------------------------------------------C
-C     ZERO THE H2O ABOVE 100 MB FOR NON-LTE CONSIDERATION              C
-C----------------------------------------------------------------------C
-C
-                  IF (PFULL(I,K) .GT. 100.)                         THEN
-                    DFNET       =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                    HRSH2O(J,K,1)
-     1                          =  HRSH2O(J,K,1) + HRCOEF * A1(I,2) *
-     2                             DFNET / DP(I,K)
-                  ENDIF
-                ENDDO
-              ENDDO
-            ELSE
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  HRSO2(J,K,2)  =  HRSO2(J,K,2) + HRCOEF * A1(I,2) *
-     1                             DFNET / DP(I,K)
-                ENDDO
-              ENDDO
-            ENDIF
-C
-          ELSE IF (IB .EQ. 3)                                       THEN
-            IF (IG .LE. 2)                                          THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  HRSH2O(J,K,2) =  HRSH2O(J,K,2) + HRCOEF * A1(I,2) *
-     1                             DFNET / DP(I,K)
-                ENDDO
-              ENDDO
-            ELSE
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  HRSCO2(J,K)   =  HRSCO2(J,K) + HRCOEF * A1(I,2) *
-     1                             DFNET / DP(I,K)
-                ENDDO
-              ENDDO
-            ENDIF
-C
-          ELSE IF (IB .EQ. 4)                                       THEN
-            IF (IG .EQ. 6 .OR. IG .EQ. 8)                           THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  HRSH2O(J,K,3) =  HRSH2O(J,K,3) + HRCOEF * A1(I,2) *
-     1                             DFNET / DP(I,K)
-                ENDDO
-              ENDDO
-            ELSE IF (IG .EQ. 4)                                     THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  HRSCH4(J,K)   =  HRSCH4(J,K) + HRCOEF * A1(I,2) *
-     1                             DFNET / DP(I,K)
-                ENDDO
-              ENDDO
-            ELSE
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1G, IL2G
-                  J = ISUN(I)
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1)
-                  HRSCO2(J,K)   =  HRSCO2(J,K) + HRCOEF * A1(I,2) *
-     1                             DFNET / DP(I,K)
-                ENDDO
-              ENDDO
-            ENDIF
-          ENDIF
-          ENDIF
-
-C
-         END IF !GH
-C
-  450   CONTINUE
-C
-        IF (IB .EQ. 1 .AND. IGTMP .LE. 2) THEN
-           DO 455 I = IL1G, IL2G
-              PAR(ISUN(I))      =  PAR(ISUN(I)) + FLXD(I,LEV)
-  455      CONTINUE
-        ENDIF
-  460  CONTINUE
-C
-       IF (IB .EQ. 1) THEN
-         DO 470 I = IL1G, IL2G
-            FSV(ISUN(I))        =  FLXD(I,LEV)
-  470    CONTINUE
-       ENDIF
-C
-       IF (IB .EQ. 1) THEN
-          DO M = 1, NTILE
-             DO I = IL1G, IL2G
-                J = ISUN(I)
-                IF (ITILEG(I,M) .GT. 0) THEN
-                   FSVT(J,M) =  FLXDT(I,M,LEV)
-                END IF
-             END DO
-          END DO
-       ENDIF
-  480 CONTINUE
-      ZERO = 0.0
-      DO IB = 1, NBS
-         DO I = IL1G, IL2G
-            J = ISUN(I)
-            FSFB(J,IB) = MAX(FSSB (J,IB)-FSDB(J,IB),ZERO)
-            CSFB(J,IB) = MAX(FSSCB(J,IB)-CSDB(J,IB),ZERO)
-            IF (FSFB(J,IB) .LT. 0.0 .OR. CSFB(J,IB) .LT. 0.0) THEN
-               WRITE(6,*) J,IB,FSFB(J,IB),FSSB(J,IB),FSDB(J,IB),
-     1                         CSFB(J,IB),FSSCB(J,IB),CSDB(J,IB)
-               CALL XIT('RADDRIV10',-10)
-            END IF
-         END DO ! I
-C
-      DO M = 1, NTILE
-         DO I = IL1G, IL2G
-            J = ISUN(I)
-            IF (ITILEG(I,M) .GT. 0) THEN
-               FSFBT(J,M,IB) = MAX(FSSBT (J,M,IB)-FSDBT(J,M,IB),ZERO)
-               CSFBT(J,M,IB) = MAX(FSSCBT(J,M,IB)-CSDBT(J,M,IB),ZERO)
-            END IF
-         END DO ! I
-      END DO ! M
-      END DO ! IB
-C
-C----------------------------------------------------------------------C
-C     GATHER BACK REQUIRED FIELD. FOR PLANETARY ALBEDO THE INCOMING    C
-C     ENERGY OF 11.9096 * FRACS IS TOTALLY ABSORBED IN LONGWAVE PART   C
-C----------------------------------------------------------------------C
-C
-      RSOLARC = RRSQ * SOLARC
-      DO 490 I = IL1G, IL2G
-        J = ISUN(I)
-        FSG(J)                  =  FLXD(I,LEV) - FLXU(I,LEV)
-        FSI(J)                  =  FLXD(I,LEV) - FSV(J)
-        FSF(J)                  =  FLXD(I,LEV) - FSD(J)
-C
-        CSF(J)                  =  CSF(J) - CSD(J)
-  490 CONTINUE
-      DO 495 M = 1, NTILE
-      DO 495 I = IL1G, IL2G
-         J = ISUN(I)
-         IF (ITILEG(I,M) .GT. 0) THEN
-            FSGT(J,M)               =  FLXDT(I,M,LEV) - FLXUT(I,M,LEV)
-            FSIT(J,M)               =  FLXDT(I,M,LEV) - FSVT(J,M)
-            FSFT(J,M)               =  FLXDT(I,M,LEV) - FSDT(J,M)
-            CSFT(J,M)               =  CSFT(J,M) - CSDT(J,M)
-         END IF
-  495     CONTINUE
-C
-      IF (IRAD_FLUX_PROFS .NE. 0) THEN
-        DO K = 1, LEV
-           DO I = IL1G, IL2G
-              J = ISUN(I)
-              FSAU(J,K+1) = FLXU(I,K)
-              FSAD(J,K+1) = FLXD(I,K)
-           END DO ! I
-        END DO ! K
-      END IF
-
-      IF(IMAM.NE.0)                      THEN
-C
-C----------------------------------------------------------------------C
-C     ADD THE HEATING RATE FOR EACH GAS TOGETHER                       C
-C----------------------------------------------------------------------C
-C
-         DO K = 1, LAY
-            DO I = IL1G, IL2G
-               J = ISUN(I)
-               HRS(J,K) =  HRSH2O(J,K,1) + HRSH2O(J,K,2)
-     1                  +  HRSH2O(J,K,3)
-     2                  +  HRSO3 (J,K,1) + HRSO3 (J,K,2)
-     3                  +  HRSO3 (J,K,3) + HRSO3 (J,K,4)
-     4                  +  HRSO3 (J,K,5) + HRSO3 (J,K,6)
-     5                  +  HRSO3 (J,K,7) + HRSO3 (J,K,8)
-     6                  +  HRSO3 (J,K,9)
-     7                  +  HRSCO2(J,K)   + HRSCH4(J,K)
-     8                  +  HRSO2(J,K,1)  + HRSO2(J,K,2)
-
-               HRSC(J,K) = HRS(J,K)
-            ENDDO
-         ENDDO
-      ENDIF ! IMAM
-
-  499 CONTINUE
-      ENDIF
-C     (LCSW)
-C
-C----------------------------------------------------------------------C
-C     LONGWAVE: 9 BAND FOR CLOUD, AEROSOL, CONTINUUM, AND PLANCK.      C
-C     24+22 MONOCHROMATIC CALCULATIONS FOR GAS AND RADIATIVE TRANSFER  C
-C                                                                      C
-C     FLXU: ALL SKY LW UPWARD FLUX.                                    C
-C     FLXD: ALL SKY LW DOWNWARD FLUX.                                  C
-C     FDL:  DOWN LW FLUX RECEIVED AT THE GROUND.                       C
-C     FDLC: DOWN CLEAR-SKY LW FLUX RECEIVED AT THE GROUND.             C
-C     FLG:  NET  LW FLUX RECEIVED AT THE GROUND.                       C
-C     OLR:    ALL-SKY UPWARD L/W FLUX AT THE TOP.                      C
-C     OLRC:   CLEAR-SKY UPWARD L/W FLUX AT THE TOP.                    C
-C     FLAMOON:ABSORBED ALL-SKY LW FLUX IN MOON LAYER.                  C
-C     CLB:  NET CLEAR SKY DOWNWARD FLUX AT THE SURFACE.                C
-C
-C     FLXUT: TILED ALL SKY LW UPWARD FLUX.                             C
-C     FLXTD: TILED ALL SKY LW DOWNWARD FLUX.                           C
-C     FDLT:  TILED DOWN LW FLUX RECEIVED AT THE GROUND.                C
-C     FDLCT: TILED DOWN CLEAR-SKY LW FLUX RECEIVED AT THE GROUND.      C
-C     FLGT:  TILED NET  LW FLUX RECEIVED AT THE GROUND.                C
-C     CLBT:  TILED NET CLEAR SKY DOWNWARD FLUX AT THE SURFACE.         C
-C----------------------------------------------------------------------C
-C
-      IF (LCLW)                                                     THEN
-C
-C----------------------------------------------------------------------C
-C     CONVERT FROM SPECIFIC HUMIDITY TO MIXING RATIO (BOUNDED) AND     C
-C     BOUND TEMPERATURE FOR PLANCK CALCULATION.                        C
-C----------------------------------------------------------------------C
-C
-      DO 505 K = 1, LAY
-        KP1 = K + 1
-        DO 500 I = IL1, IL2
-C
-C----------------------------------------------------------------------C
-C     CONVERT FROM SPECIFIC HUMIDITY TO MIXING RATIO.                  C
-C----------------------------------------------------------------------C
-C
-          QMR                   =  Q(I,K) / (1.0 - Q(I,K))
-          QG(I,K)               =  MAX (QMR, QMIN)
-C
-          HRL(I,K)              =  0.0
-          HRLC(I,K)             =  0.0
-          HRLH2O(I,K,1)         =  0.0
-          HRLH2O(I,K,2)         =  0.0
-          HRLH2O(I,K,3)         =  0.0
-          HRLH2O(I,K,4)         =  0.0
-          HRLH2O(I,K,5)         =  0.0
-          HRLH2O(I,K,6)         =  0.0
-          HRLH2O(I,K,7)         =  0.0
-          HRLH2O(I,K,8)         =  0.0
-          HRLH2O(I,K,9)         =  0.0
-          HRLO3(I,K)            =  0.0
-          HRLCO2(I,K,1)         =  0.0
-          HRLCO2(I,K,2)         =  0.0
-          HRLCH4(I,K)           =  0.0
-          HRLN2O(I,K)           =  0.0
-
-          DP(I,K)               =  0.0102 * PRESSG(I) *
-     1                            (SHTJ(I,KP1) - SHTJ(I,K))
-          DT(I,K)               =  T_CLIP(I,K) - 250.0
-  500   CONTINUE
-  505 CONTINUE
-C
-      DO 510 I = IL1, IL2
-        OLR(I)                  =  0.0
-        OLRC(I)                 =  0.0
-        TOA_OLR(I,:)            =  0.0
-        FLAMOON(I)              =  0.0
-        CLB(I)                  =  0.0
-        FLG(I)                  =  0.0
-        FDLC(I)                 =  0.0
-        MTOP(I)                 =  0
-        ISUN(I)                 =  1
-        A1(I,5)                 =  T_CLIP(I,1) - 250.0
-  510 CONTINUE
-      DO 520 K = 1, LEV
-      DO 520 I = IL1, IL2
-        FLXU(I,K)               =  0.0
-        FLXD(I,K)               =  0.0
-  520 CONTINUE
-C
-      DO 530 M = 1, NTILE
-      DO 530 I = IL1, IL2
-        CLBT (I,M)              =  0.0
-        FDLCT(I,M)              =  0.0
-        FLGT (I,M)              =  0.0
-  530 CONTINUE
-C
-C     * RE-INITIALIZE TILED WORK FIELDS.
-C
-      DO 550 K = 1, LEV
-      DO 550 M = 1, NTILE
-      DO 550 I = IL1, IL2
-        FLXUT(I,M,K) = 0.
-        FLXDT(I,M,K) = 0.
-  550 CONTINUE
-C
-C----------------------------------------------------------------------C
-C     DETERMINATION OF THE INTERPRETATION POINTS IN THE RATIO OF CO2   C
-C     TO WATER VAPOR FOR TLINEHC. REUSE THE SPACE OF PG FOR DIR        C
-C     AND REUSE TAUOMC AS A WORK ARRAY                                 C
-C----------------------------------------------------------------------C
-C
-      CALL PREINTR3 (INPR, PG, QG, CO2, TAUOMC, IL1, IL2, ILG, LAY)
-C
-      ICOLUMN = 1
-
-      DO 900 IB = 1, NBL
-C
-C----------------------------------------------------------------------C
-C     USING C1 SPACE FOR SLWF WHICH IS THE INPUT SOLAR ENERGY IN THE   C
-C     INFRARED REGION. TOTAL 11.9096 W / M2 FROM STANDARD             C
-C     CALCULATION                                                      C
-C     SCALING CLOUD OPTICAL PROPERTIES FOR IR SCATTERING CALCULATION   C
-C----------------------------------------------------------------------C
-C
-        DO 605 I = IL1, IL2
-          IF (RMU(I) .GT. 0.0)                                      THEN
-            C1(I)               =  RMU(I) * SFINPTL(IB)
-          ELSE
-            C1(I)               =  0.0
-          ENDIF
- 605    CONTINUE
-C
-C       * CALCULATE AEROSOL OPTICAL DEPTH INCLUDING EXPLOSIVE VOLCANOES.
-C
-        DO K = 1, LAY
-        DO I = IL1, IL2
-          TAUA(I,K)             =  ABSA(I,K,IB) * DP(I,K) +
-     1                             VSABS(I,K,IB)
-        ENDDO
-        ENDDO
-C
-C----------------------------------------------------------------------C
-C    REUSING SPACE O3G FOR DBF                                         C
-C----------------------------------------------------------------------C
-C
-        CALL PLANCK3(BF, BST, URBF, A1(1,2), A1(1,3), O3G, TF_CLIP,GTTL,
-     1               IB, ITILE,
-     2               IL1, IL2, ILG, LAY, LEV, NTILE)
-C
-
-        DO 875 IGTMP = 1, KGL(IB)+KGLGH(IB)
-
-         IF (IGTMP .LE. KGL(IB)) THEN
-           GH  = .FALSE.
-           IG  = IGTMP
-           IGH = 1
-         ELSE
-           GH  = .TRUE.
-           IG  = IGTMP-KGL(IB)
-           IGH = 2
-         ENDIF
-
-         WWW = 1.0/REAL(NSAMPLE_LW(IB,IG,IGH))
-
-         DO 850 ISAMPLE = 1, NSAMPLE_LW(IB,IG,IGH)
-
-C
-C          * RANDOMLY SELECT A SUBCOLUMN UPON WHICH TO PERFORM
-C          * RADIATIVE TRANSFER FOR THIS TIMESTEP AND INTEGRATION POINT.
-C
-            CALL KISSVEC(ISEEDROW(1,1),ISEEDROW(1,2),
-     1                   ISEEDROW(1,3),ISEEDROW(1,4),
-     2                   RAN_NUM,IL1,IL2,ILG)
-
-           DO I = IL1, IL2
-              IND1 = FLOOR(RAN_NUM(I)*REAL(NCLDY(I)))+1
-              IF (IND1 .GT. NCLDY(I)) IND1 = NCLDY(I)
-              IF (IND1 .LT. 1)        IND1 = 1
-              RAN_INDEX(I) = IND1
-              IF (IRADFORCE .NE. 0) THEN ! Radiative forcing on
-                 IF (IACTIVE_RT .EQ. 1) THEN ! Interactive computation
-                    COLNUM_LW(I,ICOLUMN) = IND1
-                 ELSE           ! Diagnostic computation
-                    RAN_INDEX(I) = COLNUM_LW(I,ICOLUMN)
-                 END IF
-              END IF
-
-           END DO            ! I
-      ICOLUMN = ICOLUMN + 1
-
-
-           DO I = IL1, IL2
-              IND1 = RAN_INDEX(I)
-              DO K = 1, LAY
-                 LWC(I,K) = CLW_SUB(I,K,IND1)
-                 IWC(I,K) = CIC_SUB(I,K,IND1)
-                 REL(I,K) = REL_SUB(I,K,IND1)
-                 REI(I,K) = REI_SUB(I,K,IND1)
-                 IF (LWC(I,K)*DZ(I,K) .GT. CLDWATMIN .OR.
-     1               IWC(I,K)*DZ(I,K) .GT. CLDWATMIN) THEN
-                    CF_MCICA(I,K) = 1.0
-                 ELSE
-                    CF_MCICA(I,K) = 0.0
-                 END IF
-              END DO        ! K
-           END DO           ! I
-C----------------------------------------------------------------------C
-C COMPUTE NCT AND MAXC FOR THE SELECTED SUBCOLUMNS.                    C
-C----------------------------------------------------------------------C
-           DO I = IL1,IL2
-              NCT(I)       = LEV
-              TMP_COUNT(I) = 0
-           END DO            ! I
-
-           MAXC = LEV
-
-           DO K = 1, LAY
-              DO I = IL1, IL2
-                 IF (CF_MCICA(I,K) .GT. CUT) THEN
-                    TMP_COUNT(I) = TMP_COUNT(I) + 1
-                 END IF
-                 IF (TMP_COUNT(I) .EQ. 1) THEN
-                    NCT(I) = K
-                    TMP_COUNT(I) = TMP_COUNT(I) + 1
-                 END IF
-              END DO         ! I
-           END DO            ! K
-
-           DO I = IL1, IL2
-              MAXC =  MIN (NCT(I), MAXC)
-           END DO
-C
-C          * COMPUTE THE LONGWAVE CLOUD PROPERTIES FOR THIS
-C          * WAVELENGTH BAND.
-C
-           CALL LW_CLD_PROPS3(CLDG, TAUCI, OMCI, GCI, F2,       ! OUTPUT
-     1                        DZ, CF_MCICA, LWC, IWC, REL, REI, ! INPUT
-     2                        CUT, UU3, IL1, IL2, ILG, LAY, IB) ! CONTROL
-C
-          IF (.NOT. GH) THEN      ! Perform integration over these ig values
-C
-           CALL GASOPTL7(TAUG, GW, DP, IB, IG, O3, QG, CO2, CH4, AN2O,
-     1                   F11, F12, F113, F114, INPR, INPTM, MCONT, PG,
-     2                   DIP, DT, LEV1, GH, IL1, IL2, ILG, LAY)
-C
-           CALL LWTRAN_MCICA2(REFLT, TRANT,
-     1                        C1, TAUCI, OMCI, GCI, F2, TAUA,
-     2                        TAUG, BF, BST, URBF, O3G, EM0TL,
-     3                        CLDG, NCT, LEV1, CUT, MAXC,
-     4                        ITILE,
-     5                        IL1, IL2, ILG, LAY, LEV,
-     6                        NTILE)
-
-C
-C----------------------------------------------------------------------C
-C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
-C fraction covered by each tile.                                       C
-C----------------------------------------------------------------------C
-C
-          REFL(IL1:IL2,1:2,1:LEV) = 0.0
-          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
-          DO K = 1, LEV
-             DO M = 1, NTILE
-                DO I = IL1, IL2
-                   IF (ITILE(I,M) .GT. 0) THEN
-                      TRAN(I,1,K) = TRAN(I,1,K)
-     1                            + TRANT(I,M,1,K)*FAREL(I,M)
-                      TRAN(I,2,K) = TRAN(I,2,K)
-     1                            + TRANT(I,M,2,K)*FAREL(I,M)
-                      REFL(I,1,K) = REFL(I,1,K)
-     1                            + REFLT(I,M,1,K)*FAREL(I,M)
-                      REFL(I,2,K) = REFL(I,2,K)
-     1                            + REFLT(I,M,2,K)*FAREL(I,M)
-                   END IF
-                END DO ! I
-             END DO ! M
-          END DO ! K
-
-C
-C          * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
-C          * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
-C
-           DO K = LEV1,LEV
-           DO I = IL1,IL2
-             IF (CLDT(I).LT.1.0) THEN
-               REFL(I,2,K) = (1.0 - CLDT(I)) * REFL(I,1,K) +
-     1                        CLDT(I)  * REFL(I,2,K)
-               TRAN(I,2,K) = (1.0 - CLDT(I)) * TRAN(I,1,K) +
-     1                        CLDT(I)  * TRAN(I,2,K)
-             END IF
-           END DO ! I
-           END DO ! K
-C
-           DO K = LEV1, LEV
-           DO M = 1, NTILE
-           DO I = IL1, IL2
-              IF (ITILE(I,M) .GT. 0) THEN
-                 IF (CLDT(I).LT.1.0) THEN
-                    REFLT(I,M,2,K) = (1.0 - CLDT(I)) * REFLT(I,M,1,K) +
-     1                               CLDT(I)  * REFLT(I,M,2,K)
-                    TRANT(I,M,2,K) = (1.0 - CLDT(I)) * TRANT(I,M,1,K) +
-     1                                CLDT(I)  * TRANT(I,M,2,K)
-                 END IF
-              END IF
-           END DO ! I
-           END DO ! M
-           END DO ! K
-
-           PGW = PI * GW * WWW
-
-           DO 650 K = LEV1, LAY
-            KP1 = K + 1
-            DO 600 I = IL1, IL2
-              FLXU(I,K)         =  FLXU(I,K) + REFL(I,2,K) * PGW
-              FLXD(I,K)         =  FLXD(I,K) + TRAN(I,2,K) * PGW
-C
-C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
-C         * USUAL MANNER.
-C
-          IF(IMAM.EQ.0)                      THEN
-              DFNET             =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-              HRL(I,K)          =  HRL(I,K) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-
-              DFNETC            =  TRAN(I,1,K) - TRAN(I,1,KP1) -
-     1                             REFL(I,1,K) + REFL(I,1,KP1)
-              HRLC(I,K)         =  HRLC(I,K) +
-     1                             HRCOEF * DFNETC / DP(I,K) * PGW
-
-          ENDIF
-C
-
-          IF (IRAD_FLUX_PROFS .NE. 0) THEN
-             FLCU(I,KP1) = FLCU(I,KP1) + REFL(I,1,K)*PGW
-             FLCD(I,KP1) = FLCD(I,KP1) + TRAN(I,1,K)*PGW
-          END IF
-
-  600       CONTINUE
-  650      CONTINUE
-C
-           DO 660 I = IL1, IL2
-            FLXU(I,LEV)         =  FLXU(I,LEV) + REFL(I,2,LEV) * PGW
-            FLXD(I,LEV)         =  FLXD(I,LEV) + TRAN(I,2,LEV) * PGW
-
-            IF (IRAD_FLUX_PROFS .NE. 0) THEN
-               FLCU(I,LEV+1) = FLCU(I,LEV+1) + REFL(I,1,LEV)*PGW
-               FLCD(I,LEV+1) = FLCD(I,LEV+1) + TRAN(I,1,LEV)*PGW
-            END IF
-C
-            OLRC(I)             =  OLRC(I) + (REFL(I,1,LEV1)) * PGW
-            OLR(I)              =  OLR(I)  + (REFL(I,2,LEV1)) * PGW
-            FLG(I)              =  FLG(I) -
-     1                            (REFL(I,2,LEV) - TRAN(I,2,LEV)) * PGW
-            FDLC(I)             =  FDLC(I) + TRAN(I,1,LEV) * PGW
-            CLB(I)              =  CLB(I) -
-     1                            (REFL(I,1,LEV) - TRAN(I,1,LEV)) * PGW
-C
-  660      CONTINUE
-C
-             DO 665 M = 1, NTILE
-             DO 665 I = IL1, IL2
-                IF (ITILE(I,M) .GT. 0) THEN
-                   FLXUT(I,M,LEV)      = FLXUT(I,M,LEV)
-     1                                 + REFLT(I,M,2,LEV)*PGW
-                   FLXDT(I,M,LEV)      = FLXDT(I,M,LEV)
-     1                                 + TRANT(I,M,2,LEV)*PGW
-                   FLGT (I,M)          = FLGT(I,M) -
-     1                               (REFLT(I,M,2,LEV)-TRANT(I,M,2,LEV))
-     2                                 * PGW
-                   FDLCT(I,M)          = FDLCT(I,M) + TRANT(I,M,1,LEV)
-     1                                 * PGW
-                   CLBT (I,M)          =  CLBT(I,M) -
-     1                               (REFLT(I,M,1,LEV)-TRANT(I,M,1,LEV))
-     2                                 * PGW
-                END IF
-  665        CONTINUE
-C
-           IF (LEV1 .GT. 1)                                         THEN
-            DO 680 K = LEV1 - 1, 1, - 1
-              KP1 =  K + 1
-              DO 670 I = IL1, IL2
-                FLXU(I,K)       =  FLXU(I,K) + REFL(I,2,LEV1) * PGW
-                FLXD(I,K)       =  FLXD(I,K) + C1(I) * PGW
-C
-                IF (IRAD_FLUX_PROFS .NE. 0) THEN
-                   FLCU(I,KP1) = FLCU(I,KP1) + REFL(I,1,LEV1)*PGW
-                   FLCD(I,KP1) = FLCD(I,KP1) + C1(I)*PGW
-                END IF
-
-  670         CONTINUE
-  680       CONTINUE
-           ENDIF
-           IF (IRAD_FLUX_PROFS .NE. 0) THEN
-              DO I = IL1, IL2
-! Top of atmosphere
-                 FLCU(I,1) = FLCU(I,1) + REFL(I,1,LEV1)*PGW
-                 FLCD(I,1) = FLCD(I,1) + C1(I)*PGW
-                 FLAU(I,1) = FLAU(I,1) + REFL(I,2,LEV1)*PGW
-                 FLAD(I,1) = FLAD(I,1) + C1(I)*PGW
-              END DO !I
-           END IF
-
-          IF(IMAM.NE.0)                      THEN
-C
-C----------------------------------------------------------------------C
-C     SEPARATE THE COOLING RATE FOR EACH GAS FOR MAM PROJECT           C
-C     SINCE THE INTERACTION BETWEEN EACH GASES, THE HEATING RATE COULD C
-C     NOT BE EXACTLY SEPARATED. FOR MAIN K INTERVALS, HRSO3 ARE        C
-C     OBTAINED FOR EACH K OF VISIBLE BAND                              C
-C                                                                      C
-C     H2O(1), CO2(1),    2500 - 2200 (CM-1) N2O IS COMBINED WITH CO2   C
-C     H2O(2),            2200 - 1900        N2O IS COMBINED WITH H2O(2)C
-C     H2O(3),            1900 - 1400                                   C
-C     H2O(4), CH4, N2O,  1100 - 1400                                   C
-C     H2O(5), O3         980  - 1100                                   C
-C     H2O(6), CO2(2),    800  - 980                                    C
-C     H2O(7), CO2(2),    540  - 800                                    C
-C     H2O(8),            340  - 540                                    C
-C     H2O(9),            0    - 340                                    C
-C----------------------------------------------------------------------C
-C
-          IF (IB .NE. 5 .AND. IB .NE. 6)                            THEN
-            DO K = LEV1, LAY
-              KP1 = K + 1
-              DO I = IL1, IL2
-                DFNET           =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                HRLH2O(I,K,IB)  =  HRLH2O(I,K,IB) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-              ENDDO
-            ENDDO
-C
-          ELSE IF (IB .EQ. 5)                                       THEN
-            DO K = LEV1, LAY
-              KP1 = K + 1
-              DO I = IL1, IL2
-                DFNET           =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                HRLO3(I,K)      =  HRLO3(I,K) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-              ENDDO
-            ENDDO
-C
-          ELSE IF (IB .EQ. 6)                                       THEN
-            IF (IG .EQ. 1)                                          THEN
-              DO K = LEV1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLCO2(I,K,2) =  HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ELSE
-              DO K = LEV1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLH2O(I,K,6) =  HRLH2O(I,K,6) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-          ENDIF
-          ENDIF
-
-C
-          ELSE IF(GH .AND. IB.NE.6) THEN ! Perform integration over these ig points
-C
-           CALL GASOPTLGH6(TAUG, GWGH, DP, IB, IG, O3, QG, CO2, CH4,
-     1                     AN2O, INPT, MCONT, PG, DIP, DT, LEV1, GH,
-     2                     IL1, IL2, ILG, LAY)
-C
-C----------------------------------------------------------------------C
-C     CONSIDER THE ATTENUATION FOR THE DOWNWARD FLUX ABOVE THE MODEL   C
-C     TOP LEVEL. THIS IS IMPORTANT TO GET THE CORRECT COOLING RATE. IF C
-C     THE MODEL TOP LEVEL PRESSURE IS LOWER THAN 0.01. THIS IS NOT     C
-C     NECESSARY                                                        C
-C----------------------------------------------------------------------C
-C
-           CALL LATTENU6(A1, IB, IG, O3TOP, QG, CO2, PFULL, A1(1,12),
-     1                   DT, A1(1,5), INPT, IL1, IL2, ILG)
-C
-           DO 710 I = IL1, IL2
-            TRAN0             =  EXP(- A1(I,1))
-C
-            IF (PFULL(I,1) .GT. 0.001)                            THEN
-              X               =  MAX(A1(I,1), 1.E-10)
-              UBETA0          =  1.6487213 * A1(I,3) / X
-              EPSD0           =  UBETA0 + 1.0
-              IF (ABS(EPSD0) .GT. 0.001)                          THEN
-                C2(I)         =  C1(I) * TRAN0 + (BF(I,1) - A1(I,2) *
-     1                           TRAN0) / EPSD0
-              ELSE
-                C2(I)         =  C1(I) * TRAN0 + X * A1(I,2) * TRAN0
-              ENDIF
-            ELSE
-              C2(I)           =  C1(I) * TRAN0
-            ENDIF
-  710      CONTINUE
-C
-           CALL LWTRAGH4(REFLT, TRANT,
-     1                   C2, TAUCI, OMCI, TAUA, TAUG,
-     2                   BF, URBF, CLDG, EM0TL, BST, ITILE, CUT,
-     3                   IL1, IL2, ILG, LAY, LEV,
-     4                   NTILE)
-C
-C----------------------------------------------------------------------C
-C Compute the gridbox mean REFL and TRAN using REFLT, TRANT and the    C
-C fraction covered by each tile.                                       C
-C----------------------------------------------------------------------C
-C
-          REFL(IL1:IL2,1:2,1:LEV) = 0.0
-          TRAN(IL1:IL2,1:2,1:LEV) = 0.0
-
-          DO K = 1, LEV
-             DO M = 1, NTILE
-                DO I = IL1, IL2
-                   IF (ITILE(I,M) .GT. 0) THEN
-                      TRAN(I,1,K) = TRAN(I,1,K)
-     1                            + TRANT(I,M,1,K)*FAREL(I,M)
-                      TRAN(I,2,K) = TRAN(I,2,K)
-     1                            + TRANT(I,M,2,K)*FAREL(I,M)
-                      REFL(I,1,K) = REFL(I,1,K)
-     1                            + REFLT(I,M,1,K)*FAREL(I,M)
-                      REFL(I,2,K) = REFL(I,2,K)
-     1                            + REFLT(I,M,2,K)*FAREL(I,M)
-                   END IF
-                END DO ! I
-             END DO ! M
-          END DO ! K
-
-C
-C          * FOR THE TOTAL SKY FLUXES WEIGHT THE CLEAR AND CLOUDY SKY
-C          * FLUXES BY THE TOTAL VERTICALLY PROJECTED CLOUD FRACTION.
-C
-           DO K = 1, LEV
-           DO I = IL1,IL2
-             IF (CLDT(I).LT.1.0) THEN
-                 REFL(I,2,K) = (1.0 - CLDT(I))*REFL(I,1,K)
-     1                          + CLDT(I)  * REFL(I,2,K)
-                 TRAN(I,2,K) = (1.0 - CLDT(I))*TRAN(I,1,K)
-     1                          + CLDT(I)  * TRAN(I,2,K)
-             END IF
-           END DO ! I
-           END DO ! K
-C
-           DO K = 1, LEV
-           DO M = 1, NTILE
-           DO I = IL1, IL2
-              IF (ITILE(I,M) .GT. 0) THEN
-                 IF (CLDT(I).LT.1.0) THEN
-                    REFLT(I,M,2,K) = (1.0 - CLDT(I)) * REFLT(I,M,1,K) +
-     1                               CLDT(I)  * REFLT(I,M,2,K)
-                    TRANT(I,M,2,K) = (1.0 - CLDT(I)) * TRANT(I,M,1,K) +
-     1                                CLDT(I)  * TRANT(I,M,2,K)
-                 END IF
-              END IF
-           END DO ! I
-           END DO ! M
-           END DO ! K
-
-           PGW = PI * GWGH * WWW
-C
-           DO 740 K = 1, LAY
-            KP1 = K + 1
-            DO 730 I = IL1, IL2
-              FLXU(I,K)       =  FLXU(I,K) + REFL(I,2,K) * PGW
-              FLXD(I,K)       =  FLXD(I,K) + TRAN(I,2,K) * PGW
-              IF (IRAD_FLUX_PROFS .NE. 0) THEN
-                 FLCU(I,KP1) = FLCU(I,KP1) + REFL(I,1,K)*PGW
-                 FLCD(I,KP1) = FLCD(I,KP1) + TRAN(I,1,K)*PGW
-              END IF
-C
-C         * FOR NON-MAM APPLICATIONS, CALCULATE HEATING RATE IN
-C         * USUAL MANNER.
-C
-          IF(IMAM.EQ.0)                      THEN
-              DFNET           =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                           REFL(I,2,K) + REFL(I,2,KP1)
-              HRL(I,K)        =  HRL(I,K) +
-     1                           HRCOEF * DFNET / DP(I,K) * PGW
-
-              DFNETC          =  TRAN(I,1,K) - TRAN(I,1,KP1) -
-     1                           REFL(I,1,K) + REFL(I,1,KP1)
-              HRLC(I,K)       =  HRLC(I,K) +
-     1                           HRCOEF * DFNETC / DP(I,K) * PGW
-          ENDIF
-C
-
-  730       CONTINUE
-  740      CONTINUE
-C
-C----------------------------------------------------------------------C
-C Compute the TOA OLR accounting for the presence of a "moon layer"    C
-C with some assumed properties.  This must be consistent with what was C
-C used for the downward flux between the TOA and top of model.         C
-C----------------------------------------------------------------------C
-C
-
-           DO 720 I = IL1, IL2
-              TRAN0             =  EXP(- A1(I,1))
-C
-              IF (PFULL(I,1) .GT. 0.001)                            THEN
-                 X               =  MAX(A1(I,1), 1.E-10)
-                 UBETA0          =  1.6487213 * A1(I,3) / X
-                 EPSD0           =  UBETA0 - 1.0
-                 IF (ABS(EPSD0) .GT. 0.001)                         THEN
-                    TOA_OLR(I,1)  =  REFL(I,1,1) * TRAN0
-     1                            + (BF(I,1)*TRAN0 - A1(I,2))/EPSD0
-                    TOA_OLR(I,2)  =  REFL(I,2,1) * TRAN0
-     1                            + (BF(I,1)*TRAN0 - A1(I,2))/EPSD0
-                 ELSE
-                    TOA_OLR(I,1)  =  REFL(I,1,1) * TRAN0
-     1                            +  X * BF(I,1) * TRAN0
-                    TOA_OLR(I,2)  =  REFL(I,2,1) * TRAN0
-     1                            +  X * BF(I,1) * TRAN0
-                 ENDIF
-              ELSE
-                 TOA_OLR(I,1)    =  REFL(I,1,1) * TRAN0
-                 TOA_OLR(I,2)    =  REFL(I,2,1) * TRAN0
-              ENDIF
-
-              IF (CLDT(I).LT.1.0) THEN
-                 TOA_OLR(I,2) = (1.0-CLDT(I))*TOA_OLR(I,1)
-     1                        + CLDT(I)*TOA_OLR(I,2)
-              END IF
- 720       CONTINUE
-
-           DO 750 I = IL1, IL2
-            FLXU(I,LEV)       =  FLXU(I,LEV) + REFL(I,2,LEV) * PGW
-            FLXD(I,LEV)       =  FLXD(I,LEV) + TRAN(I,2,LEV) * PGW
-            IF (IRAD_FLUX_PROFS .NE. 0) THEN
-               FLCU(I,LEV+1) = FLCU(I,LEV+1) + REFL(I,1,LEV)*PGW
-               FLCD(I,LEV+1) = FLCD(I,LEV+1) + TRAN(I,1,LEV)*PGW
-               FLCU(I,1) = FLCU(I,1) + TOA_OLR(I,1)*PGW
-               FLAU(I,1) = FLAU(I,1) + TOA_OLR(I,2)*PGW
-            END IF
-
-            OLRC(I)           =  OLRC(I) + TOA_OLR(I,1) * PGW
-            OLR(I)            =  OLR(I)  + TOA_OLR(I,2) * PGW
-            FLG(I)            =  FLG(I) -
-     1                           (REFL(I,2,LEV) - TRAN(I,2,LEV)) * PGW
-            FDLC(I)           =  FDLC(I) + TRAN(I,1,LEV) * PGW
-            FLAMOON(I)        =  FLAMOON(I) + ( (C1(I)-TOA_OLR(I,2)) -
-     2                                          (C2(I)-REFL(I,2,1)))*PGW
-
-            CLB(I)            =  CLB(I) -
-     1                           (REFL(I,1,LEV) - TRAN(I,1,LEV)) * PGW
-C
-  750      CONTINUE
-             DO 760 M = 1, NTILE
-             DO 760 I = IL1, IL2
-                IF (ITILE(I,M) .GT. 0) THEN
-                   FLXUT(I,M,LEV) = FLXUT(I,M,LEV)
-     1                            + REFLT(I,M,2,LEV) * PGW
-                   FLXDT(I,M,LEV) = FLXDT(I,M,LEV)
-     1                            + TRANT(I,M,2,LEV) * PGW
-                   FLGT(I,M)      = FLGT(I,M)
-     1                            -(REFLT(I,M,2,LEV)-TRANT(I,M,2,LEV))
-     2                            * PGW
-                   FDLCT(I,M)     = FDLCT(I,M) + TRANT(I,M,1,LEV)* PGW
-                   CLBT(I,M)      = CLBT(I,M)
-     1                            -(REFLT(I,M,1,LEV)-TRANT(I,M,1,LEV))
-     2                            * PGW
-                END IF
- 760         CONTINUE
-          IF(IMAM.NE.0)                      THEN
-C
-C----------------------------------------------------------------------C
-C     CALCULATION OF COOLING RATES FOR SEPARATE GASES,                 C
-C----------------------------------------------------------------------C
-C
-            IF (IB.EQ.2 .OR. IB.EQ.3 .OR.
-     1          (IB.EQ.4 .AND. IG.EQ.1) .OR.
-     2          (IB.EQ.5 .AND. IG.EQ.2) .OR. IB.GE.8)      THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLH2O(I,K,IB)=  HRLH2O(I,K,IB) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-C
-            IF (IB .EQ. 5 .AND. IG .NE. 2)                          THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLO3(I,K)    =  HRLO3(I,K) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-C
-            IF (IB .EQ. 1)                                          THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLCO2(I,K,1) =  HRLCO2(I,K,1) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-C
-            IF (IB .EQ. 7)                                          THEN
-C
-C----------------------------------------------------------------------C
-C     15 UM BAND CO2 AND H2O ARE STRONGLY OVERLAPPED. IT IS DIFFICULT  C
-C     TO SEPARATE THE COOLING OF THEM IN THE LOWER ATMOSPHERE, WE PUT  C
-C     MOST COOLING RATE IN H2O(7) BELOW 100 MB (FOR ALL MAIN K VALUES),C
-C     AND ASSUME ALL COOLING IN THE UPPER PART ARE FROM CO2 (FOR ALL   C
-C     MINOR K VALUES).                                                 C
-C----------------------------------------------------------------------C
-C
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLCO2(I,K,2) =  HRLCO2(I,K,2) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-C
-            IF (IB .EQ. 4 .AND. IG .GE. 3)                          THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLCH4(I,K)   =  HRLCH4(I,K) +
-     1                             HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-            IF (IB .EQ. 4 .AND. IG .EQ. 2)                          THEN
-              DO K = 1, LAY
-                KP1 = K + 1
-                DO I = IL1, IL2
-                  DFNET         =  TRAN(I,2,K) - TRAN(I,2,KP1) -
-     1                             REFL(I,2,K) + REFL(I,2,KP1)
-                  HRLN2O(I,K)   =  HRCOEF * DFNET / DP(I,K) * PGW
-                ENDDO
-              ENDDO
-            ENDIF
-          ENDIF
-
-          ENDIF
-  850    CONTINUE
-  875   CONTINUE
-  900 CONTINUE
-C
-      DO 950 I = IL1, IL2
-        FDL(I)                  =  FLXD(I,LEV)
-  950 CONTINUE
-C
-        DO 975 M = 1, NTILE
-        DO 975 I = IL1, IL2
-           IF (ITILE(I,M) .GT. 0) THEN
-              FDLT(I,M) = FLXDT(I,M,LEV)
-           END IF
-  975   CONTINUE
-
-        IF(IMAM.NE.0)                      THEN
-C
-C----------------------------------------------------------------------C
-C     ADD THE COOLING RATE FOR EACH GAS TOGETHER                       C
-C----------------------------------------------------------------------C
-C
-           DO K = 1, LAY
-              DO I = IL1, IL2
-                 HRL(I,K) =  HRLH2O(I,K,1) + HRLH2O(I,K,2)
-     1                    + HRLH2O(I,K,3) + HRLH2O(I,K,4)
-     2                    + HRLH2O(I,K,5) + HRLH2O(I,K,6)
-     3                    + HRLH2O(I,K,7) + HRLH2O(I,K,8)
-     4                    + HRLH2O(I,K,9)
-     5                    + HRLO3(I,K)
-     6                    + HRLCO2(I,K,1) + HRLCO2(I,K,2)
-     7                    + HRLCH4(I,K) + HRLN2O(I,K)
-              ENDDO
-           ENDDO
-        ENDIF ! IMAM
-C
-      IF (IRAD_FLUX_PROFS .NE. 0) THEN
-         DO K = 1, LEV
-            KP1 = K + 1
-            DO I = IL1, IL2
-               FLAU(I,KP1) = FLXU(I,K)
-               FLAD(I,KP1) = FLXD(I,K)
-            END DO ! I
-         END DO ! K
-      END IF
-C
-      ENDIF
-C     (LCLW)
-C
-      RETURN
-      END
+subroutine raddriv10(hrs, hrl, hrsc, hrlc, &
+                     hrsh2o, hrso3, hrsco2, hrso2, hrsch4, &
+                     hrlh2o, hrlo3, hrlco2, hrlch4, hrln2o, &
+                     fsau,fsad,flau,flad, &
+                     fscu,fscd,flcu,flcd, &
+                     fsg, fsd, fsf, fsv, fsi, fdl, &
+                     flg, fdlc, csb, clb, fsr, fsrc, olr, olrc, &
+                     par, csd, csf, fslo, fsamoon, flamoon, fso, &
+                     fsdb, fsfb, csdb, csfb, fssb, fsscb, &
+                     wrka, wrkb, &
+                     fsgt, fsdt, fsft, fsvt, fsit, &
+                     fdlt, flgt, fdlct, csbt, clbt, &
+                     part, csdt, csft, &
+                     fsdbt, fsfbt, csdbt, csfbt, fssbt, fsscbt, &
+                     tbnd, exta055, &
+                     shtj, tfull, shj, dshj, dz, t, o3, q, &
+                     co2, ch4, an2o, f11, f12, f113, f114, &
+                     cld, rh, anu, eta, aerin, idimr, ipam, &
+                     exb1,exb2,exb3,exb4,exb5,exbt, &
+                     odb1,odb2,odb3,odb4,odb5,odbt,odbv, &
+                     ofb1,ofb2,ofb3,ofb4,ofb5,ofbt, &
+                     abb1,abb2,abb3,abb4,abb5,abbt, &
+                     exs1,exs2,exs3,exs4,exs5,exst, &
+                     ods1,ods2,ods3,ods4,ods5,odst,odsv, &
+                     ofs1,ofs2,ofs3,ofs4,ofs5,ofst, &
+                     abs1,abs2,abs3,abs4,abs5,abst, &
+                     isvaod,imam, &
+                     salb, csal, pressg, gt, o3top, rmu, solv, &
+                     iexplvol, ivtau, vtau, trop, &
+                     sw_ext_sa, sw_ssa_sa, sw_g_sa, lw_abs_sa, &
+                     em0, cldt, radj, wcdw, &
+                     rel_sub, rei_sub, clw_sub, cic_sub, ncldy, &
+                     salbt, csalt, em0t, gtt, faret, &
+                     colnum_sw, colnum_lw, max_sam, iseedrow, &
+                     lcsw, lclw, il1, il2, ilg, lay, lev, nxloc, &
+                     ntile, solar_c, cldwatmin, ivers, jlat, kount, &
+                     mcica, iradforce, irad_flux_profs, iactive_rt, &
+                     itilerad)
+  !
+  !     * nov 02/2018 - j. cole     - add radiative flux profiles
+  !     * nov 01/2017 - j. cole     - added cmip6 stratospheric aerosols.
+  !     * feb 10/2015 - m.lazare/   new version for gcm18:
+  !     *               j.cole/     - ksalb and zspd not needed, and
+  !     *               j.li.         also remove pblt since never used.
+  !     *                           - wrka,wrkb now dimensioned over ib
+  !     *                             and passed out to physics, etc,
+  !     *                             ie no longer a work field.
+  !     *                           - calls to new subroutines
+  !     *                             sw_cld_props4 and lw_cld_props3.
+  !     *                           - compute the direct beam using the
+  !     *                             unscaled cloud optical properties.
+  !     * jun 25,2013 - m.lazare/   new version for gcm17:
+  !     *               j.cole/     - compute and save the band-mean
+  !     *               j.li/         values for fsd,fsf,fssb,csd,csf.
+  !     *               k.vonsalzen.- support for pam.
+  !     *                           - calculate heating rates in usual
+  !     *                             manner (aggregate into hrs or hrl
+  !     *                             rather than separate gas band
+  !     *                             interactions) if not running mam.
+  !     *                           - include semi-direct effect.
+  !     *                           - calls to revised new routines:
+  !     *                             {bcaero4,ocaero4,sw_cld_props3,
+  !     *                             sattenu6,lattenu6}.
+  !     * may 01,2012 - j.li/       previous version raddriv8 for gcm16:
+  !     *               j.cole/     - revised calls for changes to
+  !     *               m.lazare.     isccp simulator.
+  !     *                           - remove background aerosols.
+  !     *                           - add diagnostic capability for
+  !     *                             aerosol optical depth.
+  !     *                           - modifications to radiative forcing.
+  !     *                           - add solar continuum, which also
+  !     *                             requires changes to new versions
+  !     *                             gasopts5 and ckdsw4 calls.
+  !     *                           - revised solar variablity taken
+  !     *                             from lean's recommendation.
+  !     *                           - integration of correlated-k with
+  !     *                             mam radiation.
+  !     *                           - bugfix to include second sub-band
+  !     *                             of ib=1 in par.
+  !     *                           - isothermal, not extrapolate, for
+  !     *                             moon layer (in this routine and
+  !     *                             also new planck3).
+  !     *                           - improvements to radiative fluxes,
+  !     *                             which involve saving
+  !     *                             {fsr,fsrc,olr,olrc} and not
+  !     *                             calculating {fsa,fla} from vertically
+  !     *                             integrating heating rates. as well,
+  !     *                             absorption in moon layer of l/w
+  !     *                             radiation is also added.
+  !     * apr 21,2010 - j.li/       previous version raddriv7 for gcm15i:
+  !     *               j.cole/     - add calculation of "true" diagnostic
+  !     *               m.lazare.     fso including solar variability.
+  !     *                             this requires an additional data
+  !     *                             statement in new called ckdsw3 for
+  !     *                             incident solar in each band (new
+  !     *                             common block "swband").
+  !     *                           - changes to the s/w optical properties
+  !     *                             of explosive volcanoes by changing
+  !     *                             particle sizes from 0.166 microns to
+  !     *                             0.35 microns.
+  !     *                           - add l/w effect of volcanoes.
+  !     *                           - improvements for accuracy to l/w
+  !     *                             (changes in calls to new routines:
+  !     *                             ckdlw4,gasoptl7,gasoptlgh6).
+  !     * feb 18,2009 - l.solheim/  previous version raddriv6 for gcm15h:
+  !     * feb 18,2009 - m.lazare /  - implementation of 3d ghg (new calls).
+  !     *               j.li.       - include effect of explosive
+  !     *                             volcanoes under control of "iexplvol".
+  !     *                           - include possibility of solar
+  !     *                             variability.
+  !     *                           - new calls to revised rad routines.
+  !     *                           - radcon_t common block removed and
+  !     *                             solar constant passed instead.
+  !     * apr 21,2008 - l.solheim/  - cosmetic change to add threadprivate
+  !     *               m.lazare.     for common block "trace", in support
+  !     *                             of "radforce" model option.
+  !     *                           - add calculation of new optional
+  !     *                             diagnostic radiative forcing fields
+  !     *                             under control of new passed-in
+  !     *                             switch "iradforce" (cosmetic).
+  !     *                           - use {il1g,il2g} instead of {1,lengath}
+  !     *                             in s/w section, to avoid passing
+  !     *                             "1" to subroutine(s) call (bad form).
+  !     *                             also cosmetic.
+  !     *                           - combined mcica/non-mcica version:
+  !     *                             water content and equivilent
+  !     *                             radius passed in and all
+  !     *                             optical properties calculated
+  !     *                             inside in new routines.
+  !     *                           - surface emissivity field (em0) now
+  !     *                             passed in and used (non-unity only
+  !     *                             over water) and work field removed.
+  !     *                           - gustiness field (gust) passed in
+  !     *                             and used for surface albedo
+  !     *                             formulation (iff ksalb=1).
+  !     *                           - internal work fields removed in
+  !     *                             calls to routines.
+  !     *                           - methane effect added to solar.
+  !     *                           - more accurate solar calculations
+  !     *                             (constants, strandn2, stranup2).
+  !     *                           - effect of black carbon and organic
+  !     *                             carbon added.
+  !     *                           - gustiness field no longer passed
+  !     *                             in since effect is now already
+  !     *                             contained in zspd from physics.
+  !     *                           - calls to new routines.
+  !     * jan 13/2007 - k.vonsalzen/  previous version raddriv4 for gcm15f.
+  !     *               m.lazare/
+  !     *               j.li/
+  !     *               p.vaillancourt.
+  !
+  implicit none
+  real :: absc
+  real :: am3loads
+  real :: aodrmn
+  real :: aodrmx
+  real :: band_gw(4)
+  real :: cldwatmin
+  real :: cosd
+  real :: cut
+  real :: dfnet
+  real :: dfnetc
+  real :: dsloads
+  real :: dtr1
+  real :: epsd0
+  real :: fr3
+  real :: fracs
+  real :: gw
+  real :: gwgh
+  real :: hrcoef
+  integer :: i
+  integer :: iactive_rt
+  integer :: ib
+  integer :: idimr
+  integer :: iexplvol
+  integer :: ig
+  integer :: igh
+  integer :: igtmp
+  integer :: il
+  integer :: il1
+  integer :: il1g
+  integer :: il2
+  integer :: il2g
+  integer :: ilg
+  integer :: imam
+  integer :: ind1
+  integer :: ipam
+  integer :: iradforce
+  integer :: irad_flux_profs
+  integer :: isample
+  integer :: isvaod
+  integer :: itilerad
+  integer :: ivers
+  integer :: ivtau
+  integer :: j
+  integer :: jlat
+  integer :: jyes
+  integer :: k
+  integer :: kount
+  integer :: kp1
+  integer :: l
+  integer :: lay
+  integer :: lengath
+  integer :: lev
+  integer :: lev1
+  integer :: m
+  integer :: maxc
+  integer :: maxng
+  integer :: max_sam
+  integer :: mcica
+  integer :: mcont
+  integer :: nbl
+  integer :: nbs
+  integer :: ntile
+  integer :: nxloc
+  real :: pfullp
+  real :: pgw
+  real :: pi
+  real :: qmin
+  real :: qmr
+  real :: rgw
+  real :: rrsq
+  real :: rsolarc
+  real :: scale_solar
+  real :: scale_x
+  real :: sind
+  real :: solarc
+  real :: solar_c
+  real :: specirr
+  real :: ssloads
+  real :: tau
+  real :: tran0
+  real :: tropcrit
+  real :: ubeta0
+  real :: uu3
+  real :: www
+  real :: x
+  real :: x1
+  real :: x2
+  real :: x3
+  real :: x55
+  real :: x86
+  real :: zero
+  !
+  parameter (nbs = 4, nbl = 9, maxng = 10)
+  real, parameter :: m2km = 0.001
+  real, parameter :: min_temp = 120.0 ! minimum temperature in kelvins
+  real, parameter :: max_temp = 400.0 ! maximum temperature in kelvins
+
+  !
+  !     * output arrays.
+  !
+  real, dimension(ilg,lay) :: hrs !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: hrl !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: hrsc !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: hrlc !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,3) :: hrsh2o !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,9) :: hrso3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,9) :: hrlh2o !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,2) :: hrso2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,2) :: hrlco2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)   :: hrsco2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)   :: hrsch4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)   :: hrlo3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)   :: hrlch4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)   :: hrln2o !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)   :: exta055
+
+  real, dimension(ilg)     :: fsg !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsd !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsf !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsv !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsi !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fdl !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: flg !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fdlc !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: csb !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: clb !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: par !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsr !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsrc !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: olr !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: olrc !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: csd !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: csf !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fslo !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fsamoon !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: flamoon !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: fso !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: fsdb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: fsfb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: csdb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: csfb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: fssb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: fsscb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: wrka !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: wrkb !< Variable description\f$[units]\f$
+  !
+  !     * tiled radiation arrays.
+  !
+  !     * input:
+  !
+  real, dimension(ilg,ntile,nbs) :: salbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: csalt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: faret !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: em0t !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: gtt !< Variable description\f$[units]\f$
+  !
+  !     * output:
+  !
+  real, dimension(ilg,ntile) :: fsgt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: fsdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: fsft !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: fsvt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: fsit !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: fdlt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: flgt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: fdlct !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: csbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: clbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: csdt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: csft !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile) :: part !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: fsdbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: fsfbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: csdbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: csfbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: fssbt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntile,nbs) :: fsscbt !< Variable description\f$[units]\f$
+  !
+  !     * work arrays.
+  !
+  real  ,  dimension(ilg,ntile,lev)     :: flxut
+  real  ,  dimension(ilg,ntile,lev)     :: flxdt
+  real  ,  dimension(ilg,ntile,2,lev)   :: reflt
+  real  ,  dimension(ilg,ntile,2,lev)   :: trant
+  real  ,  dimension(ilg,ntile)         :: albsurt
+  real  ,  dimension(ilg,ntile)         :: csalgt
+  real  ,  dimension(ilg,ntile)         :: bst
+  real  ,  dimension(ilg,ntile)         :: em0tl
+  real  ,  dimension(ilg,ntile)         :: gttl
+  real  ,  dimension(ilg,ntile)         :: farel
+  real  ,  dimension(ilg,ntile,nbs)     :: salbtl
+  real  ,  dimension(ilg,ntile,nbs)     :: csaltl
+  integer, dimension(ilg,ntile)         :: itile
+  integer, dimension(ilg,ntile)         :: itileg
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg,lev)       :: shtj !< Variable description\f$[units]\f$
+  real, dimension(ilg,lev)       :: tfull !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: dz !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: t !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: o3 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: co2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: ch4 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: an2o !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: f11 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: f12 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: f113 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: f114 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: cld !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: rh !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: anu !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: eta !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay)       :: tbnd !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,idimr) :: aerin !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs)       :: salb !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs)       :: csal !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: gt !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: o3top !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: rmu !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: em0 !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: cldt !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: radj !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: vtau !< Variable description\f$[units]\f$
+  real, dimension(ilg)           :: trop !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs)   :: sw_ext_sa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs)   :: sw_ssa_sa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs)   :: sw_g_sa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbl)   :: lw_abs_sa !< Variable description\f$[units]\f$
+  real, dimension(12)            :: solv !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exb1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exb2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exb3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exb4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exb5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exbt !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odb1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odb2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odb3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odb4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odb5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odbt !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odbv !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofb1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofb2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofb3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofb4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofb5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofbt !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abb1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abb2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abb3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abb4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abb5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abbt !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg)     :: exs1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exs2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exs3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exs4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exs5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: exst !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ods1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ods2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ods3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ods4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ods5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odst !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: odsv !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofs1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofs2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofs3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofs4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofs5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: ofst !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abs1 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abs2 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abs3 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abs4 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abs5 !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: abst !< Variable description\f$[units]\f$
+  !
+  !     * input arrays for mcica.
+  !
+  real, dimension(ilg,lay,nxloc) :: rel_sub !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nxloc) :: rei_sub !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nxloc) :: clw_sub !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nxloc) :: cic_sub !< Variable description\f$[units]\f$
+  integer, dimension(ilg) :: ncldy !< Variable description\f$[units]\f$
+  !
+  !     * input array for bc calculations.
+  !
+  real, dimension(ilg,lay)       :: wcdw !< Variable description\f$[units]\f$
+  !
+  !     * radiative flux profiles under control of "irad_flux_profs"
+  !
+  !--- solar (fs*) and thermal (fl*) all-sky and clear-sky
+  !--- upward and downward
+  real, dimension(ilg,lay + 2) :: fsau !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: fsad !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: flau !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: flad !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: fscu !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: fscd !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: flcu !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay + 2) :: flcd !< Variable description\f$[units]\f$
+
+  ! inout arrays used for random number generator
+  integer, dimension(ilg,4) :: iseedrow !< Variable description\f$[units]\f$
+
+  ! arrays containing the indices of the subcolumns used for the
+  ! sw and lw radiative transfer calculations
+
+  real, dimension(ilg,max_sam) :: colnum_sw
+  real, dimension(ilg,max_sam) :: colnum_lw
+  integer :: icolumn
+  !
+  !****************************
+  !     * internal work arrays:
+  !****************************
+  !
+  !     * general work arrays.
+  !
+  integer, dimension(nbs,maxng,2) :: nsample_sw !< Variable description\f$[units]\f$
+  integer, dimension(nbl,maxng,2) :: nsample_lw !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  real  ,  dimension(ilg,lay)     :: pg
+  real  ,  dimension(ilg,lay)     :: qg
+  real  ,  dimension(ilg,lay)     :: p
+  real  ,  dimension(ilg,lay)     :: dp
+  real  ,  dimension(ilg,lay)     :: taur
+  real  ,  dimension(ilg,lay)     :: taug
+  real  ,  dimension(ilg,lay)     :: taua
+  real  ,  dimension(ilg,lay)     :: f1
+  real  ,  dimension(ilg,lay)     :: f2
+  real  ,  dimension(ilg,lay)     :: tauomc
+  real  ,  dimension(ilg,lay)     :: o3g
+  real  ,  dimension(ilg,lay)     :: co2g
+  real  ,  dimension(ilg,lay)     :: ch4g
+  real  ,  dimension(ilg,lay)     :: o2
+  real  ,  dimension(ilg,lay)     :: dip
+  real  ,  dimension(ilg,lay)     :: dt
+  real  ,  dimension(ilg,lay)     :: cldg
+  real  ,  dimension(ilg,lay)     :: o2g
+  real  ,  dimension(ilg,lay)     :: exta086
+  real  ,  dimension(ilg,lay)     :: fr1bc
+  real  ,  dimension(ilg,lay)     :: fr2bc
+  real  ,  dimension(ilg,lay)     :: fr1oc
+  real  ,  dimension(ilg,lay)     :: fr2oc
+  real  ,  dimension(ilg,lay)     :: rhoc
+  real  ,  dimension(ilg,lay)     :: t_clip
+  real  ,  dimension(ilg,lev)     :: flxu
+  real  ,  dimension(ilg,lev)     :: flxd
+  real  ,  dimension(ilg,lev)     :: pfull
+  real  ,  dimension(ilg,lev)     :: tf_clip
+  real  ,  dimension(ilg,2,lev)   :: refl
+  real  ,  dimension(ilg,2,lev)   :: tran
+  real  ,  dimension(ilg,12)      :: a1
+  real  ,  dimension(ilg)         :: c1
+  real  ,  dimension(ilg)         :: c2
+  real  ,  dimension(ilg)         :: bs
+  real  ,  dimension(ilg,lay,nbs) :: vstau
+  real  ,  dimension(ilg,lay,nbs) :: vsssa
+  real  ,  dimension(ilg,lay,nbs) :: vsg
+  real  ,  dimension(ilg,lay,nbl) :: vsabs
+  real  ,  dimension(ilg)         :: sumsig
+  real  ,  dimension(4)           :: sweight
+  real  ,  dimension(4)           :: vsssca
+  real  ,  dimension(4)           :: vscga
+  real  ,  dimension(9)           :: volabs
+  integer, dimension(ilg)         :: mtop
+  real  ,  dimension(12)          :: svar
+  real  , dimension(ilg,lay) :: am3load
+  real  , dimension(ilg,lay) :: ream3
+  real  , dimension(ilg,lay) :: veam3
+  real  , dimension(ilg,lay) :: fr1
+  real  , dimension(ilg,lay) :: fr2
+  real  , dimension(ilg,lay) :: ssload
+  real  , dimension(ilg,lay) :: ress
+  real  , dimension(ilg,lay) :: vess
+  real  , dimension(ilg,lay) :: dsload
+  real  , dimension(ilg,lay) :: reds
+  real  , dimension(ilg,lay) :: veds
+  real  , dimension(ilg,lay) :: bcload
+  real  , dimension(ilg,lay) :: rebc
+  real  , dimension(ilg,lay) :: vebc
+  real  , dimension(ilg,lay) :: ocload
+  real  , dimension(ilg,lay) :: reoc
+  real  , dimension(ilg,lay) :: veoc
+  real  , dimension(ilg,lay) :: so4load
+  real  , dimension(ilg,lay) :: mso4load
+  real  , dimension(ilg,lay) :: ssload1
+  real  , dimension(ilg,lay) :: ssload2
+  real  , dimension(ilg,lay) :: dsload1
+  real  , dimension(ilg,lay) :: dsload2
+  real  , dimension(ilg,lay) :: bcoload
+  real  , dimension(ilg,lay) :: bcyload
+  real  , dimension(ilg,lay) :: ocoload
+  real  , dimension(ilg,lay) :: ocyload
+  real  , dimension(ilg,lay) :: mocoload
+  real  , dimension(ilg,lay) :: mocyload
+  real  , dimension(ilg,lay) :: reso4
+  real  , dimension(ilg,lay) :: veso4
+  real  , dimension(ilg,lay) :: rebcy
+  real  , dimension(ilg,lay) :: vebcy
+  real  , dimension(ilg,lay) :: reocy
+  real  , dimension(ilg,lay) :: veocy
+  real  , dimension(ilg,lay) :: rebco
+  real  , dimension(ilg,lay) :: vebco
+  real  , dimension(ilg,lay) :: reoco
+  real  , dimension(ilg,lay) :: veoco
+  !
+  real  ,  dimension(ilg,lay,4) :: taua055
+  real  ,  dimension(ilg,lay,4) :: taua086
+  real  ,  dimension(ilg,lay,4) :: absa055
+  !
+  !     * gathered and other work arrays used generally by solar.
+  !
+  real  ,  dimension(ilg,lay,nbs) :: exta
+  real  ,  dimension(ilg,lay,nbs) :: exoma
+  real  ,  dimension(ilg,lay,nbs) :: exomga
+  real  ,  dimension(ilg,lay,nbs) :: fa
+  real  ,  dimension(ilg,lay,nbs) :: extb
+  real  ,  dimension(ilg,lay,nbs) :: odfb
+  real  ,  dimension(ilg,lay,nbs) :: ssab
+  real  ,  dimension(ilg,lay,nbs) :: absb
+  real  ,  dimension(ilg,lay)     :: oma055
+  real  ,  dimension(ilg,lay)     :: ga055
+  real  ,  dimension(ilg,lay)     :: extb055
+  real  ,  dimension(ilg,lay)     :: odf055
+  real  ,  dimension(ilg,lay)     :: ssa055
+  real  ,  dimension(ilg,lay)     :: abs055
+  real  ,  dimension(ilg,lay)     :: taucsg
+  real  ,  dimension(ilg,lay)     :: tauomgc
+  real  ,  dimension(ilg,lay)     :: cldmg
+  real  ,  dimension(ilg,lay)     :: tg
+  real  ,  dimension(ilg,lay)     :: tauoma
+  real  ,  dimension(ilg,lay)     :: tauomga
+  real  ,  dimension(ilg,lev)     :: pfullg
+  real  ,  dimension(ilg,2,lev)   :: cumdtr
+  real  ,  dimension(ilg,12)      :: a1g
+  real  ,  dimension(ilg)         :: o3topg
+  real  ,  dimension(ilg)         :: albsur
+  real  ,  dimension(ilg)         :: rmug
+  real  ,  dimension(ilg)         :: csalg
+  real  ,  dimension(ilg)         :: wrkag
+  real  ,  dimension(ilg)         :: wrkbg
+  integer, dimension(ilg,lay)     :: inptg
+  integer, dimension(ilg,lay)     :: inptmg
+  integer, dimension(ilg,lay)     :: nblk
+  integer, dimension(ilg,lay)     :: nblkg
+  integer, dimension(ilg)         :: isun
+  integer, dimension(ilg)         :: nctg
+  !
+  real, dimension(ilg,lay)        :: bxt1rol
+  real, dimension(ilg,lay)        :: bxt2rol
+  real, dimension(ilg,lay)        :: bxt3rol
+  real, dimension(ilg,lay)        :: bxt4rol
+  real, dimension(ilg,lay)        :: bxt5rol
+  real, dimension(ilg,lay)        :: bxttrol
+  real, dimension(ilg,lay)        :: bod1rol
+  real, dimension(ilg,lay)        :: bod2rol
+  real, dimension(ilg,lay)        :: bod3rol
+  real, dimension(ilg,lay)        :: bod4rol
+  real, dimension(ilg,lay)        :: bod5rol
+  real, dimension(ilg,lay)        :: bodtrol
+  real, dimension(ilg,lay)        :: bof1rol
+  real, dimension(ilg,lay)        :: bof2rol
+  real, dimension(ilg,lay)        :: bof3rol
+  real, dimension(ilg,lay)        :: bof4rol
+  real, dimension(ilg,lay)        :: bof5rol
+  real, dimension(ilg,lay)        :: boftrol
+  real, dimension(ilg,lay)        :: bab1rol
+  real, dimension(ilg,lay)        :: bab2rol
+  real, dimension(ilg,lay)        :: bab3rol
+  real, dimension(ilg,lay)        :: bab4rol
+  real, dimension(ilg,lay)        :: bab5rol
+  real, dimension(ilg,lay)        :: babtrol
+  !
+  real, dimension(ilg,lay)        :: sxt1rol
+  real, dimension(ilg,lay)        :: sxt2rol
+  real, dimension(ilg,lay)        :: sxt3rol
+  real, dimension(ilg,lay)        :: sxt4rol
+  real, dimension(ilg,lay)        :: sxt5rol
+  real, dimension(ilg,lay)        :: sxttrol
+  real, dimension(ilg,lay)        :: sod1rol
+  real, dimension(ilg,lay)        :: sod2rol
+  real, dimension(ilg,lay)        :: sod3rol
+  real, dimension(ilg,lay)        :: sod4rol
+  real, dimension(ilg,lay)        :: sod5rol
+  real, dimension(ilg,lay)        :: sodtrol
+  real, dimension(ilg,lay)        :: sof1rol
+  real, dimension(ilg,lay)        :: sof2rol
+  real, dimension(ilg,lay)        :: sof3rol
+  real, dimension(ilg,lay)        :: sof4rol
+  real, dimension(ilg,lay)        :: sof5rol
+  real, dimension(ilg,lay)        :: softrol
+  real, dimension(ilg,lay)        :: sab1rol
+  real, dimension(ilg,lay)        :: sab2rol
+  real, dimension(ilg,lay)        :: sab3rol
+  real, dimension(ilg,lay)        :: sab4rol
+  real, dimension(ilg,lay)        :: sab5rol
+  real, dimension(ilg,lay)        :: sabtrol
+  !
+  !     * work arrays used generally by longwave.
+  !
+  real  ,  dimension(ilg,lay,nbl) :: absa
+  real  ,  dimension(ilg,lay)     :: tauci
+  real  ,  dimension(ilg,lay)     :: omci
+  real  ,  dimension(ilg,lay)     :: gci
+  real  ,  dimension(ilg,lay)     :: cldm
+  real  ,  dimension(ilg,lay)     :: urbf
+  real  ,  dimension(ilg,lev)     :: bf
+  integer, dimension(ilg,lay)     :: inpt
+  integer, dimension(ilg,lay)     :: inptm
+  integer, dimension(ilg,lay)     :: inpr
+  integer, dimension(ilg,lay)     :: ncd
+  integer, dimension(ilg,lay)     :: ncu
+  real, dimension(ilg,2)          :: toa_olr
+  integer, dimension(ilg)         :: nct
+  integer, dimension(lay)         :: ncum
+  integer, dimension(lay)         :: ncdm
+  !
+  !     * work arrays used by mcica
+  !
+  real(8), dimension(ilg)         :: ran_num
+  real, dimension(ilg,lay)        :: cf_mcica
+  real, dimension(ilg,lay)        :: lwc
+  real, dimension(ilg,lay)        :: iwc
+  real, dimension(ilg,lay)        :: rel
+  real, dimension(ilg,lay)        :: rei
+  integer, dimension(ilg)         :: ran_index
+  integer, dimension(ilg)         :: tmp_count
+  !
+  !     * work arrays used for diagnosis of aerosol optical properties.
+  !
+  real, dimension (ilg,6) :: aods
+  real, dimension (ilg,6) :: exts
+  real, dimension (ilg,6) :: abss
+  real, dimension (ilg,6) :: mass
+  real, dimension (ilg,6) :: angstr
+  real, dimension (ilg,6) :: aod86
+  !
+  !     * band information.
+  !
+  real, dimension(nbl) :: sfinptl
+  integer :: kgs(nbs)
+  integer :: kgsgh(nbs)
+  integer :: kgl(nbl)
+  integer :: kglgh(nbl)
+  !
+  logical lcsw, lclw
+  logical gh, radust
+  !
+  common /eccent/ rrsq,cosd,sind
+  common /itoplw/ lev1
+  !
+  data kgs   / 6, 4, 6, 4 /
+  data kgl   / 1, 1, 2, 5, 2, 3, 3, 6, 4 /
+  !
+  !     * for maximum height about 0.005 mb (100 km).
+  !
+  data kgsgh / 3, 4, 4, 9 /
+  data kglgh / 5, 1, 3, 5, 4, 0, 7, 3, 6 /
+  !
+  !----------------------------------------------------------------------c
+  !     this code can be extended to about 100 km, if the model top levelc
+  !     is lower than the maximum height, the calculation can be         c
+  !     simplified with less numbers of kgsgh and kglgh accounted        c
+  !     if model top level is close to 1 mb:                             c
+  !                                                                      c
+  !     data kgsgh / 3, 3, 3, 6 /                                        c
+  !     data kglgh / 2, 1, 2, 4, 3, 0, 6, 2, 3 /                         c
+  !----------------------------------------------------------------------c
+  !
+  !     * fraction of incident solar radiation in visible and near-ir
+  !     * spectral intervals (consistent with those used in new radiation)
+  !
+  real, dimension(nbs) :: sun
+  data sun /0.46288996, 0.32269499, 0.18182821, 0.032586781/
+
+  common /swband/ band_gw
+  !
+  !...  weight = specific extinction for each band / that at 0.55 um
+  data (sweight(i), i = 1, 4) /  1.0704744, 0.6936452, &
+                        0.2615633, 0.0870727  /
+  !
+  !...  single scattering albedo / asymmetry factor for vocano
+  !     styratospheric aerosol, assuming the main component is h2so4 and
+  !     the dry size 0.35 um (data from li et al 2002 jas)
+  !
+  data (vsssca(i), i = 1, 4) / &
+                       0.9999998,0.9999966,0.9976643,0.4911379  /
+  data (vscga(i), i = 1, 4) / &
+                      0.7328027,0.7189081,0.6573516,0.5193004  /
+  !...  l/w data for explosive volcanoes
+  data (volabs(i), i = 1, 9) /0.0573556, 0.0552949, 0.0532003, &
+                       0.1229232, 0.0880285, 0.0417163, &
+                       0.0282683, 0.0169088, 0.0/
+  !
+  data radust /.true./
+  !
+  !----------------------------------------------------------------------c
+  !     for hrcoef, 9.80665 / 1004.64 / 100 = 9.761357e-05, in (k / sec),c
+  !     since we use dp (diff in pressure) instead of diff in meter,     c
+  !     there is a factor 1.02. thus 9.761357e-05 * 1.02 = 9.9565841e-05 c
+  !     uu3 = 3 * u * u, u = 1 / e0.5                                   c
+  !----------------------------------------------------------------------c
+  !
+  data hrcoef, uu3, cut / 9.9565841e-05, 1.1036383, 0.001 /
+  !     the value for scale_solar was taken from lean's recommendation  c
+  !     in the cmip5 documentation.                                     c
+  data specirr,scale_solar /1367.9396,0.9965/
+  data qmin     /2.e-6 /
+  !=======================================================================
+  pi                        =  3.1415926
+  !
+  !----------------------------------------------------------------------c
+  !     scale mean (annual) value of solar constant by rrsq accounting   c
+  !     for eccentricity (passed through common block "eccent" - see     c
+  !     routine sdet4). the spectral irradiance for model is 1367.9396   c
+  !     w/m2  which is the solar energy contained in the spectral       c
+  !     region 0.2 - 10 um (50000 - 1000 cm).                         c
+  !     for longwave, from band1 to band4, the solar and infrared        c
+  !     interaction is considered. the total solar energy considered in  c
+  !     the infrared region is 11.9096 w / m2. sfinptl is the input     c
+  !     solar flux in each longwave band                                 c
+  !     the solar input in shortwave region is 1367.9396 - 11.9096 =     c
+  !     1356.0300, the solar fractions for each band are set in gasopts2 c
+  !----------------------------------------------------------------------c
+  !
+  solarc                    =  solar_c
+  fracs                     =  rrsq * solarc / specirr
+  x                         =  fracs / pi
+  !
+  sfinptl(1)                =  3.67839 * x
+  sfinptl(2)                =  2.79694 * x
+  sfinptl(3)                =  3.20284 * x
+  sfinptl(4)                =  1.13984 * x
+  sfinptl(5)                =  0.31893 * x
+  sfinptl(6)                =  0.35404 * x
+  sfinptl(7)                =  0.29578 * x
+  sfinptl(8)                =  0.99624e-01 * x
+  sfinptl(9)                =  0.23220e-01 * x
+  !
+  !----------------------------------------------------------------------c
+  !     initialization                                                   c
+  !----------------------------------------------------------------------c
+  do i = 1, 12
+    svar(i)                 = solv(i) * rrsq * scale_solar
+  end do ! loop 10
+  !
+  do i = il1, il2
+    pfull(i,lev)            =  0.01 * pressg(i) * shtj(i,lev)
+    mtop(i)                 =  0
+    isun(i)                 =  1
+  end do ! loop 20
+  !------------------------------------------------------------------------c
+  ! create mask indicating if calculation should be performed for current  c
+  ! tile (1) or not (0).  if itilerad=0 (no tiles) it defaults to only one c
+  ! tile, if itilerad=1 it uses faret to decide if calculation should      c
+  ! be performed and if itilerad=2 then tiles will be randomly sampled,    c
+  ! as in mcica.                                                           c
+  !------------------------------------------------------------------------c
+
+  if (itilerad == 0) then
+    ! jnsc add computation of the mean surface emissivity, albedo and skin temperature
+    itile(il1:il2,1) = 1
+    do k = 1, ntile
+      do i = il1, il2
+        if (k == 1) then
+          itile(i,k) = 1
+          farel(i,k) = 1.0
+        else
+          itile(i,k) = 0
+          farel(i,k) = 0.0
+        end if
+        em0tl(i,k) = em0(i)
+        gttl(i,k)  = gt(i)
+        do ib = 1, nbs
+          salbtl(i,k,ib) = salb(i,ib)
+          csaltl(i,k,ib) = csal(i,ib)
+        end do ! ib
+      end do ! i
+    end do ! k
+  else if (itilerad == 1) then
+    do k = 1, ntile
+      do i = il1, il2
+        if (faret(i,k) > 0.0) then
+          itile(i,k) = 1
+        else
+          itile(i,k) = 0
+        end if
+        em0tl(i,k) = em0t(i,k)
+        gttl(i,k)  = gtt(i,k)
+        farel(i,k) = faret(i,k)
+        do ib = 1, nbs
+          salbtl(i,k,ib) = salbt(i,k,ib)
+          csaltl(i,k,ib) = csalt(i,k,ib)
+        end do ! ib
+      end do ! i
+    end do ! k
+  end if
+  !
+  do k = 1, lay
+    do i = il1, il2
+      x                       =  0.01 * pressg(i)
+      p(i,k)                  =  shj (i,k) * x
+      pfull(i,k)              =  shtj(i,k) * x
+      !
+      !----------------------------------------------------------------------c
+      !     o2 mass mixing ratio, not treated as ghg but make it 3d          c
+      !     consistent with other gases                                      c
+      !----------------------------------------------------------------------c
+      !
+      o2(i,k)                 =  0.2315
+    end do
+  end do ! loop 30
+
+  do ib = 1, nbs
+    do k = 1, lay
+      do i = il1, il2
+        vstau(i,k,ib) = 0.0
+        vsssa(i,k,ib) = 0.0
+        vsg(i,k,ib)   = 0.0
+      end do ! i
+    end do ! k
+  end do ! ib
+
+  do ib = 1, nbl
+    do k = 1, lay
+      do i = il1, il2
+        vsabs(i,k,ib) = 0.0
+      end do ! i
+    end do ! k
+  end do ! ib
+
+  !
+  !----------------------------------------------------------------------c
+  !     determination of the highest pressure level for continuum        c
+  !     calculations (> 200 mb). reusing spaces of mtop and isun.        c
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lev
+    do i = il1, il2
+      if (pfull(i,k) >= 200.) then
+        mtop(i)               =  mtop(i) + 1
+        if (mtop(i) == 1) isun(i) =  k
+      end if
+    end do
+  end do ! loop 35
+  !
+  mcont = lev
+  !
+  do i = il1, il2
+    mcont                   =  min (isun(i), mcont)
+  end do ! loop 36
+  mcont = mcont - 1
+
+  !
+  !----------------------------------------------------------------------c
+  ! clip the temperature profiles as needed so they are limited to be    c
+  ! within the allowed range.                                            c
+  !----------------------------------------------------------------------c
+  !
+
+  do k = 1, lay
+    do i = il1, il2
+      tbnd(i,k) =  0.0
+    end do ! i
+  end do ! k
+
+  do k = 1, lev
+    do  i = il1, il2
+
+      tf_clip(i,k) = tfull(i,k)
+
+      if (tf_clip(i,k) <= min_temp) then
+        tf_clip(i,k) = min_temp
+      end if
+
+      if (tf_clip(i,k) >= max_temp) then
+        tf_clip(i,k) = max_temp
+      end if
+
+    end do ! i
+  end do ! k
+
+  do k = 1, lay
+    do  i = il1, il2
+
+      t_clip(i,k) = t(i,k)
+
+      if (t_clip(i,k) <= min_temp) then
+        t_clip(i,k) = min_temp
+        tbnd(i,k) = tbnd(i,k) + 1.0
+      end if
+
+      if (t_clip(i,k) >= max_temp) then
+        t_clip(i,k) = max_temp
+        tbnd(i,k) = tbnd(i,k) + 1.0
+      end if
+
+    end do ! i
+  end do ! k
+
+  !
+  !     * aerosol input information.
+  !
+  if (ipam == 0) then
+    so4load = aerin(:,:,1)
+    ssload1 = aerin(:,:,2)
+    ssload2 = aerin(:,:,3)
+    dsload1 = aerin(:,:,4)
+    dsload2 = aerin(:,:,5)
+    bcoload = aerin(:,:,6)
+    bcyload = aerin(:,:,7)
+    ocoload = aerin(:,:,8)
+    ocyload = aerin(:,:,9)
+  else
+    am3load = aerin(:,:,1)
+    ream3  = aerin(:,:,2)
+    veam3  = aerin(:,:,3)
+    fr1    = aerin(:,:,4)
+    fr2    = aerin(:,:,5)
+    ssload = aerin(:,:,6)
+    ress   = aerin(:,:,7)
+    vess   = aerin(:,:,8)
+    dsload = aerin(:,:,9)
+    reds   = aerin(:,:,10)
+    veds   = aerin(:,:,11)
+    bcload = aerin(:,:,12)
+    rebc   = aerin(:,:,13)
+    vebc   = aerin(:,:,14)
+    ocload = aerin(:,:,15)
+    reoc   = aerin(:,:,16)
+    veoc   = aerin(:,:,17)
+  end if
+  !
+  !     * calculations relativing to explosive volcanoes.
+  !     * note that if this switch is not set (ie iexplvol=0), then
+  !     * the initialized zero value of vstau is used in the optical
+  !     * depth calculations. we do this so that the code does not
+  !     * get too confusing with too many references to the
+  !     * "iexplvol" switch.
+  !
+  if (iexplvol /= 0) then
+    if (ivtau == 1) then
+      ! sato-like dataset providing vertically integrated optical thickness
+      ! at visible wavelength.  total optical thickness is spread across
+      ! each layer and optical properties at other wavelengths are
+      ! determined.
+
+      sumsig(il1:il2) = 0.
+      do k = 1, lay
+        do i = il1, il2
+          tropcrit = 0.01 * trop(i)
+          pfullp = 0.01 * pressg(i) * shtj(i,k + 1)
+          if (pfull(i,k) >= 10. .and. &
+              pfullp <= tropcrit) then
+            sumsig(i) =  sumsig(i) + pfullp - pfull(i,k)
+          end if
+        end do ! i
+      end do ! k
+
+      do ib = 1, nbs
+        do  k = 1, lay
+          do  i = il1, il2
+            tropcrit = 0.01 * trop(i)
+            if (pfull(i,k) >= 10. .and. &
+                pfull(i,k + 1) <= tropcrit) then
+              vstau(i,k,ib) = vtau(i) &
+                              * (pfull(i,k + 1) - pfull(i,k)) &
+                              /max(sumsig(i), 0.01) &
+                              * sweight(ib)
+              vsssa(i,k,ib) = vsssca(ib)
+              vsg(i,k,ib)   = vscga(ib)
+            end if ! pfull
+          end do ! i
+        end do ! k
+      end do ! ib
+
+      do ib = 1, nbl
+        do  k = 1, lay
+          do  i = il1, il2
+            tropcrit = 0.01 * trop(i)
+            if (pfull(i,k) >= 10. .and. &
+                pfull(i,k + 1) <= tropcrit) then
+              vsabs(i,k,ib) = vtau(i) &
+                              * (pfull(i,k + 1) - pfull(i,k)) &
+                              /max(sumsig(i), 0.01) &
+                              * volabs(ib)
+            end if ! pfull
+          end do ! i
+        end do ! k
+      end do ! ib
+
+    else if (ivtau == 2) then
+
+      ! ethz dataset that provides vertically and wavelength resolved data.
+      do ib = 1, nbs
+        do  k = 1, lay
+          do  i = il1, il2
+            vstau(i,k,ib) = sw_ext_sa(i,k,ib) * dz(i,k) * m2km
+            vsssa(i,k,ib) = sw_ssa_sa(i,k,ib)
+            vsg(i,k,ib)   = sw_g_sa(i,k,ib)
+          end do ! i
+        end do ! k
+      end do ! ib
+
+      do ib = 1, nbl
+        do  k = 1, lay
+          do  i = il1, il2
+            vsabs(i,k,ib) = lw_abs_sa(i,k,ib) * dz(i,k) * m2km
+          end do ! i
+        end do ! k
+      end do ! ib
+
+    end if ! ivtau
+  end if ! iexplvol
+
+  !
+  !----------------------------------------------------------------------c
+  ! define the spectral sampling for the shortwave and longwave.         c
+  !----------------------------------------------------------------------c
+  !
+  call initspecsampl2(nsample_sw, nsample_lw, nbs, nbl, &
+                      maxng, ivers, iradforce, max_sam)
+  !
+  !----------------------------------------------------------------------c
+  !     initialize the band-dependant optical property arrays            c
+  !----------------------------------------------------------------------c
+  !
+  if (isvaod /= 0) then
+    do i = il1, il2
+      !
+      exb1(i) = 0.0
+      exb2(i) = 0.0
+      exb3(i) = 0.0
+      exb4(i) = 0.0
+      exb5(i) = 0.0
+      exbt(i) = 0.0
+      odb1(i) = 0.0
+      odb2(i) = 0.0
+      odb3(i) = 0.0
+      odb4(i) = 0.0
+      odb5(i) = 0.0
+      odbt(i) = 0.0
+      odbv(i) = 0.0
+      ofb1(i) = 0.0
+      ofb2(i) = 0.0
+      ofb3(i) = 0.0
+      ofb4(i) = 0.0
+      ofb5(i) = 0.0
+      ofbt(i) = 0.0
+      abb1(i) = 0.0
+      abb2(i) = 0.0
+      abb3(i) = 0.0
+      abb4(i) = 0.0
+      abb5(i) = 0.0
+      abbt(i) = 0.0
+      !
+      exs1(i) = 0.0
+      exs2(i) = 0.0
+      exs3(i) = 0.0
+      exs4(i) = 0.0
+      exs5(i) = 0.0
+      exst(i) = 0.0
+      ods1(i) = 0.0
+      ods2(i) = 0.0
+      ods3(i) = 0.0
+      ods4(i) = 0.0
+      ods5(i) = 0.0
+      odst(i) = 0.0
+      odsv(i) = 0.0
+      ofs1(i) = 0.0
+      ofs2(i) = 0.0
+      ofs3(i) = 0.0
+      ofs4(i) = 0.0
+      ofs5(i) = 0.0
+      ofst(i) = 0.0
+      abs1(i) = 0.0
+      abs2(i) = 0.0
+      abs3(i) = 0.0
+      abs4(i) = 0.0
+      abs5(i) = 0.0
+      abst(i) = 0.0
+    end do ! loop 38
+  end if
+  !
+  do ib = 1, nbs
+    do k  = 1, lay
+      do i  = il1, il2
+        exta  (i,k,ib)          =  1.0e-20
+        exoma (i,k,ib)          =  1.0e-20
+        exomga(i,k,ib)          =  1.0e-20
+        fa    (i,k,ib)          =  0.0
+        !
+        extb  (i,k,ib)          =  0.0
+        odfb  (i,k,ib)          =  0.0
+        ssab  (i,k,ib)          =  0.0
+        absb  (i,k,ib)          =  0.0
+      end do
+    end do
+  end do ! loop 40
+  !
+  do k  = 1, lay
+    do i  = il1, il2
+      exta055(i,k) = 1.0e-20
+      oma055(i,k)  = 1.0e-20
+      ga055(i,k)   = 0.0
+      extb055(i,k)          =  0.0
+      odf055(i,k)           =  0.0
+      ssa055(i,k)           =  0.0
+      abs055(i,k)           =  0.0
+    end do
+  end do ! loop 45
+
+  do ib = 1, nbl
+    do k  = 1, lay
+      do i  = il1, il2
+        absa  (i,k,ib)          =  1.0e-20
+      end do
+    end do
+  end do ! loop 60
+  !
+  !----------------------------------------------------------------------c
+  !     calculate the cloud parameters for swtran and lwtran             c
+  !     reusing inptg, inptmg, tauomgc space                             c
+  !----------------------------------------------------------------------c
+  !
+  call cldifm5(cldm, tauomgc, cld, a1, ncd, ncu, nblk, nct, &
+               ncum, ncdm, inptmg, cut, maxc, &
+               il1, il2, ilg, lay, lev)
+  !
+  !----------------------------------------------------------------------c
+  !     calculate the sulfate aerosol optical properties, the aerosol is c
+  !     hygroscopic growth dependent                                     c
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lay
+    kp1 = k + 1
+    do i = il1,il2
+      dp(i,k)               =  0.0102 * pressg(i) * &
+                              (shtj(i,kp1) - shtj(i,k))
+    end do ! loop 62
+  end do ! loop 65
+  !
+  if (isvaod /= 0) then
+    !
+    !----------------------------------------------------------------------c
+    !     diagonostic result of 0.55 and angstrom parameter: 1, 2, 3, 4, 5 c
+    !     are for sulfate, ssalt, dust, bc and oc, 6 is for the total      c
+    !     aods is vertical integrated aod at 0.55 um                       c
+    !     exts is vertical mass weighted mean extinction coefficient       c
+    !     abss is absorptance = aod (1 - ssa)                              c
+    !----------------------------------------------------------------------c
+    !
+    if (ipam == 1) then
+      do i = il1, il2
+        do j = 1, 6
+          mass(i,j)  =  0.0
+          aods(i,j)  =  0.0
+          exts(i,j)  =  0.0
+          abss(i,j)  =  0.0
+          aod86(i,j) =  0.0
+        end do
+      end do ! loop 67
+    else
+      do k = 1, lay
+        do i = il1,il2
+          bod1rol(i,k) = 0.0
+          bod2rol(i,k) = 0.0
+          bod3rol(i,k) = 0.0
+          bod4rol(i,k) = 0.0
+          bod5rol(i,k) = 0.0
+          bodtrol(i,k) = 0.0
+          !
+          bxt1rol(i,k) = 0.0
+          bxt2rol(i,k) = 0.0
+          bxt3rol(i,k) = 0.0
+          bxt4rol(i,k) = 0.0
+          bxt5rol(i,k) = 0.0
+          bxttrol(i,k) = 0.0
+          !
+          bof1rol(i,k) = 0.0
+          bof2rol(i,k) = 0.0
+          bof3rol(i,k) = 0.0
+          bof4rol(i,k) = 0.0
+          bof5rol(i,k) = 0.0
+          boftrol(i,k) = 0.0
+          !
+          bab1rol(i,k) = 0.0
+          bab2rol(i,k) = 0.0
+          bab3rol(i,k) = 0.0
+          bab4rol(i,k) = 0.0
+          bab5rol(i,k) = 0.0
+          babtrol(i,k) = 0.0
+          !
+          sod1rol(i,k) = 0.0
+          sod2rol(i,k) = 0.0
+          sod3rol(i,k) = 0.0
+          sod4rol(i,k) = 0.0
+          sod5rol(i,k) = 0.0
+          sodtrol(i,k) = 0.0
+          !
+          sxt1rol(i,k) = 0.0
+          sxt2rol(i,k) = 0.0
+          sxt3rol(i,k) = 0.0
+          sxt4rol(i,k) = 0.0
+          sxt5rol(i,k) = 0.0
+          sxttrol(i,k) = 0.0
+          !
+          sof1rol(i,k) = 0.0
+          sof2rol(i,k) = 0.0
+          sof3rol(i,k) = 0.0
+          sof4rol(i,k) = 0.0
+          sof5rol(i,k) = 0.0
+          softrol(i,k) = 0.0
+          !
+          sab1rol(i,k) = 0.0
+          sab2rol(i,k) = 0.0
+          sab3rol(i,k) = 0.0
+          sab4rol(i,k) = 0.0
+          sab5rol(i,k) = 0.0
+          sabtrol(i,k) = 0.0
+        end do
+      end do ! loop 70
+    end if
+  end if
+  !
+  if (ipam == 0) then
+    do k = 1, lay
+      do i = il1, il2
+        ream3(i,k)   =  0.166
+        veam3(i,k)   =  0.617
+        rebcy(i,k)   =  0.166
+        vebcy(i,k)   =  0.617
+        reocy(i,k)   =  0.166
+        veocy(i,k)   =  0.617
+        !
+        reso4(i,k)   =  0.166
+        veso4(i,k)   =  0.617
+        rebco(i,k)   =  0.05
+        vebco(i,k)   =  0.617
+        reoco(i,k)   =  0.1
+        veoco(i,k)   =  0.617
+        !
+        !----------------------------------------------------------------------c
+        !  scale so4 to (nh)4so4, organic aerosol mass = 1.4 * ocyload, for blkc
+        !----------------------------------------------------------------------c
+        !
+        mso4load(i,k) =  4.12 * so4load(i,k)
+        mocoload(i,k) =  1.40 * ocoload(i,k)
+        mocyload(i,k) =  1.40 * ocyload(i,k)
+      end do
+    end do
+    !
+    call aeromx3op (exta, exoma, exomga, fa, absa, taua055, &
+                    absa055, taua086, rh, mso4load, bcoload, &
+                    bcyload, mocoload, mocyload, ream3, veam3, &
+                    reso4, veso4, rebcy, vebcy, reocy, veocy, &
+                    rebco, vebco, reoco, veoco, il1, il2, ilg, &
+                    lay)
+    !
+    !       *  sulfate/bc/oc aod
+    !
+    if (isvaod /= 0) then
+      do k = 1, lay
+        do i = il1,il2
+          sod1rol(i,k) = taua055(i,k,1)
+          sod4rol(i,k) = taua055(i,k,2)
+          sod5rol(i,k) = taua055(i,k,3)
+          sodtrol(i,k) = sodtrol(i,k) + taua055(i,k,4)
+          sab1rol(i,k) = absa055(i,k,1)
+          sab4rol(i,k) = absa055(i,k,2)
+          sab5rol(i,k) = absa055(i,k,3)
+          sabtrol(i,k) = sabtrol(i,k) + absa055(i,k,4)
+        end do
+      end do ! loop 75
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     calculate the sea salt (ss) aerosol optical properties,          c
+    !     the aerosol is hygroscopic growth dependent.                     c
+    !     2 mode: 1 (fine) and 2 (coarse)                                  c
+    !----------------------------------------------------------------------c
+    !
+    call ssaltaero5 (exta, exoma, exomga, fa, absa, &
+                     exta055, oma055, ga055, &
+                     extb, odfb, ssab, absb, extb055,odf055, &
+                     ssa055, abs055, rh, ssload1, ssload2, &
+                     il1, il2, ilg, lay)
+    !
+    !       *  sea salt aod
+    !
+    if (isvaod /= 0) then
+      do k = 1, lay
+        do i = il1,il2
+          bod2rol(i,k) = extb(i,k,1) * 10000.0 * &
+                         (ssload1(i,k) + ssload2(i,k))
+          bodtrol(i,k) = bodtrol(i,k) + bod2rol(i,k)
+          bxt2rol(i,k) = extb(i,k,1)
+          bof2rol(i,k) = odfb(i,k,1) * 10000.0 * ssload1(i,k)
+          boftrol(i,k) = boftrol(i,k) + bof2rol(i,k)
+          bab2rol(i,k) = absb(i,k,1)
+          babtrol(i,k) = babtrol(i,k) + absb(i,k,1)
+          sod2rol(i,k) = extb055(i,k) * 10000.0 * &
+                         (ssload1(i,k) + ssload2(i,k))
+          sodtrol(i,k) = sodtrol(i,k) + sod2rol(i,k)
+          sxt2rol(i,k) = extb055(i,k)
+          sof2rol(i,k) = odf055(i,k) * 10000.0 * ssload1(i,k)
+          softrol(i,k) = softrol(i,k) + sof2rol(i,k)
+          sab2rol(i,k) = abs055(i,k)
+          sabtrol(i,k) = sabtrol(i,k) + abs055(i,k)
+        end do
+      end do ! loop 80
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     calculate the dust (ds) aerosol optical properties,              c
+    !     2 mode: 1 (fine) and 2 (coarse)                                  c
+    !----------------------------------------------------------------------c
+    !
+    call dustaero3(exta, exoma, exomga, fa, absa, &
+                   exta055, oma055, ga055, &
+                   extb, odfb, ssab, absb, extb055,odf055, &
+                   ssa055, abs055, dsload1, dsload2, &
+                   il1, il2, ilg, lay)
+    !
+    !       *  dust aod
+    !
+    if (isvaod /= 0) then
+      do k = 1, lay
+        do i = il1,il2
+          bod3rol(i,k) = extb(i,k,1) * 10000.0 * &
+                         (dsload1(i,k) + dsload2(i,k))
+          bodtrol(i,k) = bodtrol(i,k) + bod3rol(i,k)
+          bxt3rol(i,k) = extb(i,k,1)
+          bof3rol(i,k) = odfb(i,k,1) * 10000.0 * dsload1(i,k)
+          boftrol(i,k) = boftrol(i,k) + bof3rol(i,k)
+          bab3rol(i,k) = absb(i,k,1)
+          babtrol(i,k) = babtrol(i,k) + absb(i,k,1)
+          sod3rol(i,k) = extb055(i,k) * 10000.0 * &
+                         (dsload1(i,k) + dsload2(i,k))
+          sodtrol(i,k) = sodtrol(i,k) + sod3rol(i,k)
+          sxt3rol(i,k) = extb055(i,k)
+          sof3rol(i,k) = odf055(i,k) * 10000.0 * dsload1(i,k)
+          softrol(i,k) = softrol(i,k) + sof3rol(i,k)
+          sab3rol(i,k) = abs055(i,k)
+          sabtrol(i,k) = sabtrol(i,k) + abs055(i,k)
+        end do
+      end do ! loop 85
+    end if
+    !
+    !          * gather results for aerosol optical properties.
+    !
+    if (isvaod /= 0) then
+      do k = 1, lay
+        do i = il1,il2
+          exb1(i) = exb1(i) + bxt1rol(i,k)
+          exb2(i) = exb2(i) + bxt2rol(i,k)
+          exb3(i) = exb3(i) + bxt3rol(i,k)
+          exb4(i) = exb4(i) + bxt4rol(i,k)
+          exb5(i) = exb5(i) + bxt5rol(i,k)
+          exbt(i) = exbt(i) + bxttrol(i,k)
+          !
+          odb1(i) = odb1(i) + bod1rol(i,k) * dp(i,k)
+          odb2(i) = odb2(i) + bod2rol(i,k) * dp(i,k)
+          odb3(i) = odb3(i) + bod3rol(i,k) * dp(i,k)
+          odb4(i) = odb4(i) + bod4rol(i,k) * dp(i,k)
+          odb5(i) = odb5(i) + bod5rol(i,k) * dp(i,k)
+          odbt(i) = odbt(i) + bodtrol(i,k) * dp(i,k)
+          odbv(i) = odbv(i) + vstau(i,k,1)
+          !
+          ofb1(i) = ofb1(i) + bof1rol(i,k) * dp(i,k)
+          ofb2(i) = ofb2(i) + bof2rol(i,k) * dp(i,k)
+          ofb3(i) = ofb3(i) + bof3rol(i,k) * dp(i,k)
+          ofb4(i) = ofb4(i) + bof4rol(i,k) * dp(i,k)
+          ofb5(i) = ofb5(i) + bof5rol(i,k) * dp(i,k)
+          ofbt(i) = ofbt(i) + boftrol(i,k) * dp(i,k)
+          !
+          abb1(i) = abb1(i) + bab1rol(i,k) * dp(i,k)
+          abb2(i) = abb2(i) + bab2rol(i,k) * dp(i,k)
+          abb3(i) = abb3(i) + bab3rol(i,k) * dp(i,k)
+          abb4(i) = abb4(i) + bab4rol(i,k) * dp(i,k)
+          abb5(i) = abb5(i) + bab5rol(i,k) * dp(i,k)
+          abbt(i) = abbt(i) + babtrol(i,k) * dp(i,k)
+          !
+          exs1(i) = exs1(i) + sxt1rol(i,k)
+          exs2(i) = exs2(i) + sxt2rol(i,k)
+          exs3(i) = exs3(i) + sxt3rol(i,k)
+          exs4(i) = exs4(i) + sxt4rol(i,k)
+          exs5(i) = exs5(i) + sxt5rol(i,k)
+          exst(i) = exst(i) + sxttrol(i,k)
+          !
+          ods1(i) = ods1(i) + sod1rol(i,k) * dp(i,k)
+          ods2(i) = ods2(i) + sod2rol(i,k) * dp(i,k)
+          ods3(i) = ods3(i) + sod3rol(i,k) * dp(i,k)
+          ods4(i) = ods4(i) + sod4rol(i,k) * dp(i,k)
+          ods5(i) = ods5(i) + sod5rol(i,k) * dp(i,k)
+          odst(i) = odst(i) + sodtrol(i,k) * dp(i,k)
+          !
+          ofs1(i) = ofs1(i) + sof1rol(i,k) * dp(i,k)
+          ofs2(i) = ofs2(i) + sof2rol(i,k) * dp(i,k)
+          ofs3(i) = ofs3(i) + sof3rol(i,k) * dp(i,k)
+          ofs4(i) = ofs4(i) + sof4rol(i,k) * dp(i,k)
+          ofs5(i) = ofs5(i) + sof5rol(i,k) * dp(i,k)
+          ofst(i) = ofst(i) + softrol(i,k) * dp(i,k)
+          !
+          abs1(i) = abs1(i) + sab1rol(i,k) * dp(i,k)
+          abs2(i) = abs2(i) + sab2rol(i,k) * dp(i,k)
+          abs3(i) = abs3(i) + sab3rol(i,k) * dp(i,k)
+          abs4(i) = abs4(i) + sab4rol(i,k) * dp(i,k)
+          abs5(i) = abs5(i) + sab5rol(i,k) * dp(i,k)
+          abst(i) = abst(i) + sabtrol(i,k) * dp(i,k)
+        end do
+      end do ! loop 100
+      !
+      do i = il1,il2
+        exb1(i) = exb1(i)/lay
+        exb2(i) = exb2(i)/lay
+        exb3(i) = exb3(i)/lay
+        exb4(i) = exb4(i)/lay
+        exb5(i) = exb5(i)/lay
+        exbt(i) = exbt(i)/lay
+        !
+        exs1(i) = exs1(i)/lay
+        exs2(i) = exs2(i)/lay
+        exs3(i) = exs3(i)/lay
+        exs4(i) = exs4(i)/lay
+        exs5(i) = exs5(i)/lay
+        exst(i) = exst(i)/lay
+        !
+        if (iexplvol /= 0) then
+          odsv(i) = vtau(i)
+        else
+          odsv(i) = 0.
+        end if
+      end do ! loop 110
+    end if
+  else
+    !
+    !----------------------------------------------------------------------c
+    !     calculate the aerosol optical properties for internal mixing of  c
+    !     sulfate, bc and oc. aerosol is hygroscopic growth dependent.     c
+    !     continous size distribution                                      c
+    !----------------------------------------------------------------------c
+    !
+    !
+    !     * mass mixing ratios of internally mixed aerosol species.
+    !
+    do k = 1, lay
+      do i = il1, il2
+        fr3          = min(max((1. - fr1(i,k) - fr2(i,k)), 0.),1.)
+        so4load(i,k) = fr1(i,k) * am3load(i,k)
+        bcyload(i,k) = fr2(i,k) * am3load(i,k)
+        ocyload(i,k) = fr3 * am3load(i,k)
+        !
+        !     * mass mixing ratios of externally mixed aerosol species.
+        !
+        bcoload(i,k) = bcload(i,k)
+        ocoload(i,k) = ocload(i,k)
+        !
+        !     * effective radius and variance of hydrophilic species that
+        !     * are treated as externally mixed (unused).
+        !
+        reso4(i,k) = ream3(i,k)
+        rebcy(i,k) = ream3(i,k)
+        reocy(i,k) = ream3(i,k)
+        veso4(i,k) = veam3(i,k)
+        vebcy(i,k) = veam3(i,k)
+        veocy(i,k) = veam3(i,k)
+      end do
+    end do
+    !
+    call aeromx3op (exta, exoma, exomga, fa, absa, taua055, absa055, &
+                    taua086, rh, so4load, bcoload, bcyload, ocoload, &
+                    ocyload, ream3, veam3, reso4, veso4, rebcy, &
+                    vebcy, reocy, veocy, rebc, vebc, reoc, veoc, &
+                    il1, il2, ilg, lay)
+    !
+    if (isvaod /= 0) then
+      do k = 1, lay
+        do i = il1, il2
+          fr3           =  min(max((1. - fr1(i,k) - fr2(i,k)),0.), 1.)
+          am3loads      =  10000. * am3load(i,k) * dp(i,k)
+          !
+          aods(i,1)     =  aods(i,1) +  taua055(i,k,1) * dp(i,k)
+          aods(i,4)     =  aods(i,4) +  taua055(i,k,2) * dp(i,k)
+          aods(i,5)     =  aods(i,5) +  taua055(i,k,3) * dp(i,k)
+          aods(i,6)     =  aods(i,6) +  taua055(i,k,4) * dp(i,k)
+          aod86(i,1)    =  aod86(i,1) + taua086(i,k,1) * dp(i,k)
+          aod86(i,4)    =  aod86(i,4) + taua086(i,k,2) * dp(i,k)
+          aod86(i,5)    =  aod86(i,5) + taua086(i,k,3) * dp(i,k)
+          aod86(i,6)    =  aod86(i,6) + taua086(i,k,4) * dp(i,k)
+          !
+          mass(i,1)     =  mass(i,1) + am3loads * fr1(i,k)
+          mass(i,4)     =  mass(i,4) + am3loads * fr2(i,k)
+          mass(i,5)     =  mass(i,5) + am3loads * fr3
+          mass(i,6)     =  mass(i,6) + am3loads
+          !
+          abss(i,1)     =  abss(i,1) + absa055(i,k,1) * dp(i,k)
+          abss(i,4)     =  abss(i,4) + absa055(i,k,2) * dp(i,k)
+          abss(i,5)     =  abss(i,5) + absa055(i,k,3) * dp(i,k)
+          abss(i,6)     =  abss(i,6) + absa055(i,k,4) * dp(i,k)
+        end do
+      end do
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     calculate the sea salt (ss) aerosol optical properties, the      c
+    !     aerosol is hygroscopic growth dependent, continous size          c
+    !     distribution                                                     c
+    !----------------------------------------------------------------------c
+    !
+    call ssaltaerop(exta, exoma, exomga, fa, absa, exta055, exta086, &
+                    ssa055, rh, ssload, ress, vess, &
+                    il1, il2, ilg, lay)
+    !
+    if (isvaod /= 0) then
+      do k = 1, lay
+        do i = il1, il2
+          ssloads       =  10000.0 * ssload(i,k) * dp(i,k)
+          x55           =  exta055(i,k) * ssloads
+          x86           =  exta086(i,k) * ssloads
+          !
+          aod86(i,2)    =  aod86(i,2) + x86
+          aods(i,2)     =  aods(i,2) + x55
+          mass(i,2)     =  mass(i,2) + ssloads
+          abss(i,2)     =  abss(i,2) + x55 * (1.0 - ssa055(i,k))
+        end do
+      end do
+    end if
+    !
+    !----------------------------------------------------------------------c
+    !     calculate the dust (ds) aerosol optical properties, no           c
+    !     hygroscopic effect, continous size distribution                  c
+    !----------------------------------------------------------------------c
+    !
+    call dustaerop(exta, exoma, exomga, fa, absa, exta055, exta086, &
+                   ssa055, dsload, reds, veds, il1, il2, ilg, lay)
+    !
+    if (isvaod /= 0) then
+      aodrmn = exp( - 10.)
+      aodrmx = exp(10.)
+      do k = 1, lay
+        do i = il1, il2
+          dsloads       =  10000.0 * dsload(i,k) * dp(i,k)
+          x55           =  exta055(i,k) * dsloads
+          x86           =  exta086(i,k) * dsloads
+          !
+          aod86(i,3)    =  aod86(i,3) + x86
+          aods(i,3)     =  aods(i,3) + x55
+          mass(i,3)     =  mass(i,3) + dsloads
+          abss(i,3)     =  abss(i,3) + x55 * (1.0 - ssa055(i,k))
+        end do
+      end do
+      !
+      do i = il1, il2
+        aods(i,6)     =  aods(i,6) + aods(i,2) + aods(i,3)
+        abss(i,6)     =  abss(i,6) + abss(i,2) + abss(i,3)
+        mass(i,6)     =  mass(i,6) + mass(i,2) + mass(i,3)
+        aod86(i,6)    =  aod86(i,6) + aod86(i,2) + aod86(i,3)
+        do j = 1, 6
+          if (mass(i,j) > 0.0) then
+            exts(i,j) =  aods(i,j) / mass(i,j)
+          else
+            exts(i,j) =  0.0
+          end if
+        end do
+        !----------------------------------------------------------------------c
+        !     angstrom parameter, based on 0.55 and 0.865 um,                  c
+        !     2.20843 = - 1 / log (0.55 / 0.865)                               c
+        !----------------------------------------------------------------------c
+        !
+        do j = 1, 6
+          if (      (aods(i,j)/aod86(i,j) > aodrmn) &
+              .and. (aods(i,j)/aod86(i,j) < aodrmx) ) then
+            angstr(i,j)   =  2.20843 * log (aods(i,j) / aod86(i,j))
+          else
+            angstr(i,j)   =  0.0
+          end if
+        end do
+      end do
+      !
+      !        * save results in output arrays.
+      !
+      do i = il1, il2
+        ods1(i) = aods(i,1)
+        ods2(i) = aods(i,2)
+        ods3(i) = aods(i,3)
+        ods4(i) = aods(i,4)
+        ods5(i) = aods(i,5)
+        odst(i) = aods(i,6)
+        !
+        !           * save total aerosol optical depth for daytime/clear conditions.
+        !
+        !            odst(i)=0.
+        !            if ( rmu(i) > 0.001 .and. cldt(i) < 0.5) then
+        !              odst(i)=aods(i,6)
+        !            end if
+        !
+        exs1(i) = exts(i,1)
+        exs2(i) = exts(i,2)
+        exs3(i) = exts(i,3)
+        exs4(i) = exts(i,4)
+        exs5(i) = exts(i,5)
+        exst(i) = exts(i,6)
+        !
+        abs1(i) = abss(i,1)
+        abs2(i) = abss(i,2)
+        abs3(i) = abss(i,3)
+        abs4(i) = abss(i,4)
+        abs5(i) = abss(i,5)
+        abst(i) = abss(i,6)
+        !
+        !           * save total absorption aerosol optical depth for
+        !           * daytime/clear conditions.
+        !
+        !            abst(i)=0.
+        !            if ( rmu(i) > 0.001 .and. cldt(i) < 0.5) then
+        !              abst(i)=abss(i,6)
+        !            end if
+        !
+        ofs1(i) = angstr(i,1)
+        ofs2(i) = angstr(i,2)
+        ofs3(i) = angstr(i,3)
+        ofs4(i) = angstr(i,4)
+        ofs5(i) = angstr(i,5)
+        ofst(i) = angstr(i,6)
+        !
+        !           * save angstrom exponent for daytime/clear conditions.
+        !
+        !            ofst(i)=0.
+        !            if ( rmu(i) > 0.001 .and. cldt(i) < 0.5) then
+        !              ofst(i)=angstr(i,6)
+        !            end if
+      end do
+      do i = il1, il2
+        odb1(i) = 0.
+        odb2(i) = 0.
+        odb3(i) = 0.
+        odb4(i) = 0.
+        odb5(i) = 0.
+        odbt(i) = 0.
+        !
+        exb1(i) = 0.
+        exb2(i) = 0.
+        exb3(i) = 0.
+        exb4(i) = 0.
+        exb5(i) = 0.
+        exbt(i) = 0.
+        !
+        abb1(i) = 0.
+        abb2(i) = 0.
+        abb3(i) = 0.
+        abb4(i) = 0.
+        abb5(i) = 0.
+        abbt(i) = 0.
+        !
+        ofb1(i) = 0.
+        ofb2(i) = 0.
+        ofb3(i) = 0.
+        ofb4(i) = 0.
+        ofb5(i) = 0.
+        ofbt(i) = 0.
+      end do
+    end if
+  end if
+  !
+  !----------------------------------------------------------------------c
+  !     determination of the interpretation points in pressure. inpt for c
+  !     28 reference levels and inptm for 18 levels                      c
+  !----------------------------------------------------------------------c
+  !
+  call preintp2(inpt, inptm, dip, a1(1,12), p, il1, il2, ilg, lay)
+  !
+  if (lcsw) then
+    csd(il1:il2) = 0.0
+    csf(il1:il2) = 0.0
+    fsr (il1:il2) = 0.0
+    fsrc(il1:il2) = 0.0
+    csb(il1:il2) = 0.0
+    fsg(il1:il2) = 0.0
+    fsd(il1:il2) = 0.0
+    fsf(il1:il2) = 0.0
+    fsi(il1:il2) = 0.0
+    fsv(il1:il2) = 0.0
+    par(il1:il2) = 0.0
+    fsamoon(il1:il2) = 0.0
+    csdb(il1:il2,1:nbs)  = 0.0
+    csfb(il1:il2,1:nbs)  = 0.0
+    fsdb(il1:il2,1:nbs)  = 0.0
+    fsfb(il1:il2,1:nbs)  = 0.0
+    fssb(il1:il2,1:nbs)  = 0.0
+    fsscb(il1:il2,1:nbs) = 0.0
+    wrka(il1:il2,1:nbs) = 0.0
+    wrkb(il1:il2,1:nbs) = 0.0
+    csdt(il1:il2,1:ntile) = 0.0
+    csft(il1:il2,1:ntile) = 0.0
+    csbt(il1:il2,1:ntile) = 0.0
+    fsgt(il1:il2,1:ntile) = 0.0
+    fsdt(il1:il2,1:ntile) = 0.0
+    fsft(il1:il2,1:ntile) = 0.0
+    fsit(il1:il2,1:ntile) = 0.0
+    fsvt(il1:il2,1:ntile) = 0.0
+    !
+    csdbt (il1:il2,1:ntile,1:nbs) = 0.0
+    csfbt (il1:il2,1:ntile,1:nbs) = 0.0
+    fsdbt (il1:il2,1:ntile,1:nbs) = 0.0
+    fsfbt (il1:il2,1:ntile,1:nbs) = 0.0
+    fssbt (il1:il2,1:ntile,1:nbs) = 0.0
+    fsscbt(il1:il2,1:ntile,1:nbs) = 0.0
+    !
+    reflt (il1:il2,1:ntile,1:2,1:lev) = 0.0
+    trant (il1:il2,1:ntile,1:2,1:lev) = 0.0
+
+    !
+    do i = il1, il2
+      fslo(i)                 =  11.9096 * rmu(i) * fracs
+      !
+      !       * note: no perturbation in the "overlap" region beyond 4 microns
+      !       *       and initialize fso to fslo.
+      !
+      fso(i)                  = fslo(i)
+    end do
+    !
+    do k = 1, lay
+      do i = il1, il2
+        hrs(i,k)                =  0.0
+        hrl(i,k)                =  0.0
+        hrsc(i,k)               =  0.0
+        hrlc(i,k)               =  0.0
+        hrsh2o(i,k,1)           =  0.0
+        hrsh2o(i,k,2)           =  0.0
+        hrsh2o(i,k,3)           =  0.0
+        hrso3 (i,k,1)           =  0.0
+        hrso3 (i,k,2)           =  0.0
+        hrso3 (i,k,3)           =  0.0
+        hrso3 (i,k,4)           =  0.0
+        hrso3 (i,k,5)           =  0.0
+        hrso3 (i,k,6)           =  0.0
+        hrso3 (i,k,7)           =  0.0
+        hrso3 (i,k,8)           =  0.0
+        hrso3 (i,k,9)           =  0.0
+        hrsco2(i,k)             =  0.0
+        hrsch4(i,k)             =  0.0
+        hrso2(i,k,1)            =  0.0
+        hrso2(i,k,2)            =  0.0
+      end do
+    end do
+
+    if (irad_flux_profs /= 0) then
+      ! initialize radiative flux profiles to zero
+      do l = 1, lay + 2
+        do il = il1, il2
+          fsau(il,l) = 0.0
+          fsad(il,l) = 0.0
+          flau(il,l) = 0.0
+          flad(il,l) = 0.0
+          fscu(il,l) = 0.0
+          fscd(il,l) = 0.0
+          flcu(il,l) = 0.0
+          flcd(il,l) = 0.0
+        end do ! il
+      end do ! l
+    end if
+
+    !
+    !----------------------------------------------------------------------c
+    !     determine whether grid points are in daylight. gather the        c
+    !     required field for daylight region                               c
+    !----------------------------------------------------------------------c
+    !
+    jyes = 0
+    do i = il1, il2
+      if (rmu(i) > 0.001) then
+        jyes                  =  jyes + 1
+        isun(jyes)            =  i
+      end if
+    end do ! loop 200
+    lengath = jyes
+    il1g = 1
+    il2g = lengath
+    if (lengath /= 0) then ! skip unnecessary solar !
+      !
+      do i = il1g, il2g
+        j = isun(i)
+        o3topg(i)               =  o3top(j)
+        !
+        !----------------------------------------------------------------------c
+        !     c1 and c2 are coefficients for swtran                            c
+        !----------------------------------------------------------------------c
+        !
+        rmug(i)                 = (2.0 * rmu(j) + sqrt(498.5225 * &
+                                  rmu(j) * rmu(j) + 1.0)) / 24.35
+        c1(i)                   =  0.75 * rmug(i)
+        c2(i)                   =  2.0 * c1(i) * rmug(i)
+        !
+        a1g(i,1)                =  a1(j,1)
+        a1g(i,2)                =  a1(j,2)
+        a1g(i,3)                =  a1(j,3)
+        a1g(i,4)                =  a1(j,4)
+        a1g(i,5)                =  a1(j,5)
+        a1g(i,6)                =  a1(j,6)
+        a1g(i,7)                =  1.0 - a1g(i,1) - a1g(i,2) - a1g(i,3)
+        if (a1g(i,2) >= cut) then
+          a1g(i,8)              =  a1g(i,4) / a1g(i,2)
+        else
+          a1g(i,8)              =  0.0
+        end if
+        !
+        a1g(i,9)                =  0.0
+        a1g(i,10)               =  0.0
+        a1g(i,11)               =  0.0
+        x                       =  a1g(i,3) + a1g(i,5) + a1g(i,6)
+        if (x >= cut) then
+          if (a1g(i,1) >= cut) then
+            a1g(i,9)            =  a1g(i,6) / (x * a1g(i,1))
+          end if
+          if (a1g(i,2) >= cut) then
+            a1g(i,10)           =  a1g(i,5) / (x * a1g(i,2))
+          end if
+          a1g(i,11)             =  a1g(i,3) / x
+        end if
+        !
+        a1g(i,12)               =  a1(j,12)
+        nctg(i)                 =  nct(j)
+        flxu(i,lev)             =  0.0
+        flxd(i,lev)             =  0.0
+        pfullg(i,lev)           =  pfull(j,lev)
+        !
+        !----------------------------------------------------------------------c
+        !     using a1(i,3) for rmu3                                           c
+        !----------------------------------------------------------------------c
+        !
+        x                       =  1.0 - rmug(i)
+        a1(i,3)                 =  x * x * x
+        !
+        a1(i,4)                 =  0.0
+        a1(i,5)                 =  t_clip(j,1) - 250.0
+      end do ! loop 230
+      !
+      do k = 1, lay
+        kp1 = k + 1
+        do i = il1g, il2g
+          j = isun(i)
+          flxu(i,k)             =  0.0
+          flxd(i,k)             =  0.0
+          pfullg(i,k)           =  pfull(j,k)
+          !
+          !----------------------------------------------------------------------c
+          !     convert from specific humidity to mixing ratio (bounded).        c
+          !     reusing omci for dipg                                            c
+          !----------------------------------------------------------------------c
+          !
+          qmr                   =  q(j,k) / (1.0 - q(j,k))
+          qg(i,k)               =  max (qmr, qmin)
+          !
+          cldmg(i,k)            =  tauomgc(j,k)
+          cldg(i,k)             =  cld(j,k)
+          nblkg(i,k)            =  nblk (j,k)
+          !
+          o2g(i,k)              =  o2(j,k)
+          o3g(i,k)              =  o3(j,k)
+          co2g(i,k)             =  co2(j,k)
+          ch4g(i,k)             =  ch4(j,k)
+          tg(i,k)               =  t_clip(j,k)
+          dt(i,k)               =  tg(i,k) - 250.0
+          pg(i,k)               =  p(j,k)
+          omci(i,k)             =  dip(j,k)
+          !
+          inptg(i,k)            =  inpt(j,k)
+          inptmg(i,k)           =  inptm(j,k)
+          !
+          !----------------------------------------------------------------------c
+          !     here dp = difp / g = rho * dz, where difp is the layer pressure  c
+          !     difference (in mb), g is the gravity constant, rho is air        c
+          !     density, and dz is layer thickness (in cm). therefore gas mixing c
+          !     ratio * dp = gas mass * dz. or we can call dp as the air mass    c
+          !     path for a model layer.                                          c
+          !     0.0102 = 1.02 * 0.01                                             c
+          !     1mb = 100 pascal = 1000 dynes / cm2,                            c
+          !     1.02 = (1000 dynes / cm2) / (980 cm / (second2)).              c
+          !     pressg, surface pressure in unit pascal, so with 0.01 factor     c
+          !----------------------------------------------------------------------c
+          !
+          dp(i,k)               =  0.0102 * pressg(j) * &
+                                  (shtj(j,kp1) - shtj(j,k))
+        end do ! loop 250
+      end do ! loop 255
+      do m = 1, ntile
+        do i = il1g, il2g
+          j = isun(i)
+          itileg(i,m) = itile(j,m)
+        end do ! i
+      end do ! m
+      !
+      !----------------------------------------------------------------------c
+      !     solar: 4 band for cloud, aerosol, and rayleigh,                  c
+      !     20 + 15 (20) monochromatic calculations for gas and radiative    c
+      !     transfer                                                         c
+      !                                                                      c
+      !     flxu:   all sky sw upward flux.                                  c
+      !     flxd:   all sky sw downward flux.                                c
+      !     fsg:    downward flux absorbed by ground.                        c
+      !     fsd:    direct downward flux at the surface.                     c
+      !     fsf:    diffuse downward flux at the surface.                    c
+      !     fsv:    visible downward flux at the surface.                    c
+      !     fsi:    near infrared downward flux at the surface.              c
+      !     par:    photosynthetic active radiation.                         c
+      !     albpla: planetary albedo.                                        c
+      !     fsr:    reflected all-sky solar flux at top.                     c
+      !     fsrc:   reflected clear-sky solar flux at top.                   c
+      !     fsamoon:absorbed all-sky solar flux in moon layer.               c
+      !     csb:    net clear sky flux at surface.                           c
+      !     csd:    direct clear sky flux at surface.                        c
+      !     csf:    diffuse clear sky flux at surface.                       c
+      !     csdb:   clear sky direct downward at the surface for each band.  c
+      !     csfb:   clear sky diffuse downward at the surface for each band. c
+      !     fsdb:   all sky direct downward at the surface for each band.    c
+      !     fsfb:   all sky diffuse downward at the surface for each band.   c
+      !     fssb:   all sky downward at the surface for each band.           c
+      !     fsscb:  clear sky downward at the surface for each band.         c
+
+      !     flxut:  tiled all sky sw upward flux.                            c
+      !     flxdt:  tiled all sky sw downward flux.                          c
+      !     fsgt:   tiled downward flux absorbed by ground.                  c
+      !     fsdt:   tiled direct downward flux at the surface.               c
+      !     fsft:   tiled diffuse downward flux at the surface.              c
+      !     fsvt:   tiled visible downward flux at the surface.              c
+      !     fsit:   tiled near infrared downward flux at the surface.        c
+      !     csbt:   tiled net clear sky flux at surface.                     c
+      !     csdt:   tiled direct clear sky flux at surface.                  c
+      !     csft:   tiled diffuse clear sky flux at surface.                 c
+      !     csdbt:  tiled clear sky direct downward at the surface           c
+      !             for each band.                                           c
+      !     csfbt:  tiled clear sky diffuse downward at the surface          c
+      !             for each band.                                           c
+      !     fsdbt:  tiled all sky direct downward at the surface             c
+      !             for each band.                                           c
+      !     fsfbt:  tiled all sky diffuse downward at the surface            c
+      !             for each band.                                           c
+      !     fssbt:  tiled all sky downward at the surface for each band.     c
+      !     fsscbt: tiled clear sky downward at the surface for each band.   c
+      !----------------------------------------------------------------------c
+      !
+      icolumn = 1
+      !
+      !     * initialize tiled work fields.
+      !
+      do k = 1, lev
+        do m = 1,ntile
+          do i = il1g, il2g
+            flxut(i,m,k) = 0.
+            flxdt(i,m,k) = 0.
+          end do
+        end do
+      end do ! loop 275
+
+      do ib = 1, nbs
+        !
+        !----------------------------------------------------------------------c
+        !     scaling aerosol optical properties. taua is aerosol optical depthc
+        !----------------------------------------------------------------------c
+        !
+        do k = 1, lay
+          do i = il1g, il2g
+            j = isun(i)
+            x1            =  vstau(j,k,ib)
+            taua(i,k)     =  exta(j,k,ib) * dp(i,k) + x1
+
+            x2            =  x1 * vsssa(j,k,ib)
+            tauoma(i,k)   =  exoma(j,k,ib) * dp(i,k) + x2
+
+            x3            =  x2 * vsg(j,k,ib)
+            tauomga(i,k)  =  exomga(j,k,ib) * dp(i,k) + x3
+
+            f1(i,k)       =  fa(j,k,ib) * dp(i,k) + x3 * vsg(j,k,ib)
+            !
+          end do
+        end do
+        !
+        !----------------------------------------------------------------------c
+        !     raylei, near-ir rayleigh scattering, it is independent of ig.    c
+        !     reusing a1(i,1) for moon layer attenuation                       c
+        !----------------------------------------------------------------------c
+        !
+        if (ib /= 1) then
+          call raylei (taur, ib, dp, il1g, il2g, ilg, lay)
+        end if
+        !
+        !
+        do igtmp = 1, kgs(ib) + kgsgh(ib)
+
+          if (igtmp <= kgs(ib)) then
+            gh  = .false.
+            ig  = igtmp
+            igh = 1
+          else
+            gh  = .true.
+            ig  = igtmp - kgs(ib)
+            igh = 2
+          end if
+          !
+          !        * multiple samples for this ig to reduce mcica noise.
+          !
+          www = 1.0/real(nsample_sw(ib,ig,igh))
+
+          do isample = 1, nsample_sw(ib,ig,igh)
+
+            !
+            !          * randomly select a subcolumn upon which to perform
+            !          * radiative transfer for this timestep and integration point.
+            !
+            call kissvec(iseedrow(1,1),iseedrow(1,2), &
+                         iseedrow(1,3),iseedrow(1,4), &
+                         ran_num,il1,il2,ilg)
+
+            do i = il1, il2
+              ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+              if (ind1 > ncldy(i)) ind1 = ncldy(i)
+              if (ind1 < 1)        ind1 = 1
+              ran_index(i) = ind1
+              if (iradforce /= 0) then ! radiative forcing on
+                if (iactive_rt == 1) then ! interactive computation
+                  colnum_sw(i,icolumn) = ind1
+                else           ! diagnostic computation
+                  ran_index(i) = colnum_sw(i,icolumn)
+                end if
+              end if
+
+            end do             ! i
+
+            icolumn = icolumn + 1
+
+            do i = il1, il2
+              ind1 = ran_index(i)
+              do k = 1, lay
+                lwc(i,k)     = clw_sub(i,k,ind1)
+                iwc(i,k)     = cic_sub(i,k,ind1)
+                rel(i,k)     = rel_sub(i,k,ind1)
+                rei(i,k)     = rei_sub(i,k,ind1)
+                if (lwc(i,k) * dz(i,k) > cldwatmin .or. &
+                    iwc(i,k) * dz(i,k) > cldwatmin) then
+                  cf_mcica(i,k) = 1.0
+                else
+                  cf_mcica(i,k) = 0.0
+                end if
+              end do          ! k
+            end do             ! i
+            !----------------------------------------------------------------------c
+            ! compute nct and maxc for the selected subcolumns.                    c
+            !----------------------------------------------------------------------c
+            do i = il1,il2
+              nct(i)       = lev
+              tmp_count(i) = 0
+            end do             ! i
+
+            maxc = lev
+
+            do k = 1, lay
+              do i = il1, il2
+                if (cf_mcica(i,k) > cut) then
+                  tmp_count(i) = tmp_count(i) + 1
+                end if
+                if (tmp_count(i) == 1) then
+                  nct(i) = k
+                  tmp_count(i) = tmp_count(i) + 1
+                end if
+              end do          ! i
+            end do             ! k
+
+            do i = il1, il2
+              maxc =  min (nct(i), maxc)
+            end do
+            !
+            !----------------------------------------------------------------------c
+            ! compute the shortwave cloud properties for this wavelength band
+            ! and cloudy sub-column
+            !----------------------------------------------------------------------c
+            !
+            call sw_cld_props4(cldg, taucsg, tauomc, tauomgc, f2, & ! output
+                               wrkag,wrkbg, & ! output
+                               dz, cf_mcica, lwc, iwc, rel, rei, & ! input
+                               taua, tauoma, tauomga, f1, anu, & ! input
+                               cldt, rmug, eta, isun, & ! input
+                               mcica, cut, lengath, il1, il2, ilg, lay, ib) ! control
+            !
+            do k = 1, ntile
+              do i = il1g, il2g
+                j = isun(i)
+                albsurt(i,k) = salbtl(j,k,ib)
+                csalgt (i,k) = csaltl(j,k,ib)
+              end do
+            end do
+            !
+            do i = il1g, il2g
+              nctg(i)   =  nct(isun(i))
+            end do
+            !
+            if (.not. gh) then ! perform integration over these ig values
+
+              if (ib == 1) then
+                !
+                !----------------------------------------------------------------------c
+                !     raylev, visible rayleigh scattering, it is dependant on ig.      c
+                !----------------------------------------------------------------------c
+                !
+                call raylev2(taur, ig, dp, a1(1,3), il1g, il2g, ilg, lay)
+                !
+                !----------------------------------------------------------------------c
+                !     solar attenuation above the model top lay. only apply to band    c
+                !     one for o3 and o2. this is true only for model top level above   c
+                !     about 1 mb, water vapor contribution is small.                   c
+                !----------------------------------------------------------------------c
+                !
+                call sattenu6(a1, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
+                              pfullg, a1g(1,12), dt, a1(1,5), inptg, gh, &
+                              il1g, il2g, ilg)
+              else
+                do i = il1g, il2g
+                  a1(i,1)           =  1.0
+                end do ! loop 320
+              end if
+              !
+              !----------------------------------------------------------------------c
+              !     downward flux above 1 mb, further flux attenuation factor for    c
+              !     the lower region                                                 c
+              !----------------------------------------------------------------------c
+              !
+              if (lev1 > 1) then
+                call strandn3(trant, bs, a1, rmug, dp, dt, o3g, o2g, &
+                              a1(1,3),itileg, &
+                              ib, ig, lev1, il1g, il2g, ilg, lay, lev, &
+                              ntile)
+              else
+                do i = il1g, il2g
+                  bs(i)             =  a1(i,1)
+                end do ! loop 330
+              end if
+              !
+              call gasopts5(taug, gw, dp, ib, ig, o3g, qg, co2g, ch4g, o2g, &
+                            inptmg, mcont, omci, dt, a1(1,3), lev1, gh, &
+                            il1g, il2g, ilg, lay)
+              !
+              call swtran_mcica(reflt, trant, itileg, &
+                                cumdtr, bs, taua, taur, taug, &
+                                tauoma, tauomga, f1, f2, taucsg, &
+                                tauomc, tauomgc, cldg, &
+                                rmug, c1, c2, albsurt, csalgt, nctg, &
+                                cut, lev1, il1g, il2g, ilg, lay, lev, &
+                                ntile)
+              !
+              if (lev1 > 1) then
+                call stranup3(reflt, itileg, dp, dt, o3g, o2g, ib, ig, &
+                              lev1, il1g, il2g, ilg, lay, lev, ntile)
+              end if
+              !
+              !----------------------------------------------------------------------c
+              ! compute the gridbox mean refl and tran using reflt, trant and the    c
+              ! fraction covered by each tile.                                       c
+              !----------------------------------------------------------------------c
+              !
+              refl(il1:il2,1:2,1:lev) = 0.0
+              tran(il1:il2,1:2,1:lev) = 0.0
+
+              do k = 1, lev
+                do m = 1, ntile
+                  do i = il1g, il2g
+                    j = isun(i)
+                    if (itileg(i,m) > 0) then
+                      refl(i,1,k) = refl(i,1,k) &
+                                    + reflt(i,m,1,k) * farel(j,m)
+                      refl(i,2,k) = refl(i,2,k) &
+                                    + reflt(i,m,2,k) * farel(j,m)
+                      tran(i,1,k) = tran(i,1,k) &
+                                    + trant(i,m,1,k) * farel(j,m)
+                      tran(i,2,k) = tran(i,2,k) &
+                                    + trant(i,m,2,k) * farel(j,m)
+                    end if
+                  end do ! i
+                end do ! m
+              end do ! k
+
+              !         * for the total sky fluxes weight the clear and cloudy sky
+              !         * fluxes by the total vertically projected cloud fraction.
+              !
+              do k = 1, lev
+                do i = il1g, il2g
+                  j = isun(i)
+                  if (cldt(j) < 1.0) then
+                    refl(i,2,k) = (1.0 - cldt(j)) * refl(i,1,k) + &
+                                  cldt(j)  * refl(i,2,k)
+                    tran(i,2,k) = (1.0 - cldt(j)) * tran(i,1,k) + &
+                                  cldt(j)  * tran(i,2,k)
+                  end if
+                end do ! i
+              end do ! k
+              !
+              do k = 1, lev
+                do m = 1, ntile
+                  do i = il1g, il2g
+                    j = isun(i)
+                    if (itileg(i,m) > 0) then
+                      if (cldt(j) < 1.0) then
+                        reflt(i,m,2,k) = (1.0 - cldt(j)) * reflt(i,m,1,k) &
+                                         + cldt(j) * reflt(i,m,2,k)
+                        trant(i,m,2,k) = (1.0 - cldt(j)) * trant(i,m,1,k) &
+                                         + cldt(j) * trant(i,m,2,k)
+                      end if
+                    end if
+                  end do ! i
+                end do ! m
+              end do ! k
+              !
+              !----------------------------------------------------------------------c
+              !     gather back the required fields                                  c
+              !----------------------------------------------------------------------c
+              !
+              if (ib == 1) then
+                x       = svar(10 - ig)
+                scale_x = 1.0 ! not needed for band 1
+              else
+                x       = svar(8 + ib)
+                scale_x = gw/band_gw(ib)
+              end if
+              rgw = (gw * fracs + scale_x * x) * www
+              do i = il1, il2
+                fso(i) = fso(i) + rgw * rmu(i)
+              end do ! i
+              do i = il1g, il2g
+                j = isun(i)
+                x                 =  (1.0 - cldt(j)) * cumdtr(i,1,lev) + &
+                                    cldt(j) * cumdtr(i,2,lev)
+                a1(i,2)             =  rgw * rmu(j)
+                wrka(j,ib)          =  wrka(j,ib) + wrkag(i) * www/real(kgs(ib))
+                wrkb(j,ib)          =  wrkb(j,ib) + wrkbg(i) * www/real(kgs(ib))
+                fsd(j)              =  fsd(j) + x * bs(i) * a1(i,2)
+                fsr(j)          =  fsr (j) + refl(i,2,1) * a1(i,1) * a1(i,2)
+                fsrc(j)         =  fsrc(j) + refl(i,1,1) * a1(i,1) * a1(i,2)
+                csb(j)              =  csb(j) + (tran(i,1,lev) - &
+                                      refl(i,1,lev)) * a1(i,2)
+                !
+                csd(j)              =  csd(j) + &
+                                      cumdtr(i,1,lev) * bs(i) * a1(i,2)
+                csf(j)              =  csf(j) + tran(i,1,lev) * a1(i,2)
+                flxu(i,1)           =  flxu(i,1) + refl(i,2,1) * a1(i,2)
+                flxd(i,1)           =  flxd(i,1) + tran(i,2,1) * a1(i,2)
+                !
+                fsdb(j,ib)          =  fsdb(j,ib) + x * bs(i) * a1(i,2)
+                fssb(j,ib)          =  fssb(j,ib) + tran(i,2,lev) * a1(i,2)
+                csdb(j,ib)          =  csdb(j,ib) + &
+                                      cumdtr(i,1,lev) * bs(i) * a1(i,2)
+                fsscb(j,ib)         =  fsscb(j,ib) + tran(i,1,lev) * a1(i,2)
+              end do ! loop 350
+
+              if (irad_flux_profs /= 0) then
+                do i = il1g, il2g
+                  j = isun(i)
+                  a1(i,2) =  rgw * rmu(j)
+                  ! top of atmosphere
+                  fscu(j,1) = fscu(j,1) + refl(i,1,1) * a1(i,1) * a1(i,2)
+                  fscd(j,1) = fscd(j,1) + a1(i,2)
+                  fsau(j,1) = fsau(j,1) + refl(i,2,1) * a1(i,1) * a1(i,2)
+                  fsad(j,1) = fsad(j,1) + a1(i,2)
+                  ! top of model
+                  fscu(j,2) = fscu(j,2) + refl(i,1,1) * a1(i,2)
+                  fscd(j,2) = fscd(j,2) + tran(i,1,1) * a1(i,2)
+                end do ! i
+              end if ! irad_flux_profs
+
+              !
+              !----------------------------------------------------------------------c
+              !     heating rate calculation, for stability in calculation, each ig  c
+              !     is done separately. heating rate in (k / sec),                   c
+              !----------------------------------------------------------------------c
+              !
+              do k = 1, lay
+                kp1 = k + 1
+                do i = il1g, il2g
+                  j = isun(i)
+                  flxu(i,kp1)       =  flxu(i,kp1) + refl(i,2,kp1) * a1(i,2)
+                  flxd(i,kp1)       =  flxd(i,kp1) + tran(i,2,kp1) * a1(i,2)
+                  !
+                  !             * for non-mam applications, calculate heating rate in
+                  !             * usual manner.
+                  !
+                  if (imam == 0) then
+                    dfnet          = (tran(i,2,k) - tran(i,2,kp1) - &
+                                     refl(i,2,k) + refl(i,2,kp1)) * &
+                                     a1(i,2)
+                    hrs(j,k)       =  hrs(j,k) + hrcoef * max(dfnet,0.) / &
+                                     dp(i,k)
+                    dfnetc         = (tran(i,1,k) - tran(i,1,kp1) - &
+                                     refl(i,1,k) + refl(i,1,kp1)) * &
+                                     a1(i,2)
+                    hrsc(j,k)      =  hrsc(j,k) + hrcoef * max(dfnetc,0.) / &
+                                     dp(i,k)
+                  end if
+                  !
+                  if (irad_flux_profs /= 0) then
+                    fscu(j,kp1 + 1) = fscu(j,kp1 + 1) + refl(i,1,kp1) * a1(i,2)
+                    fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
+                  end if
+
+                end do ! loop 370
+              end do ! loop 375
+              !
+              do m = 1, ntile
+                do i = il1g, il2g
+                  j = isun(i)
+                  if (itileg(i,m) > 0) then
+                    x              = (1.0 - cldt(j)) * cumdtr(i,1,lev) + &
+                                     cldt(j) * cumdtr(i,2,lev)
+                    flxut(i,m,lev) = flxut(i,m,lev) + reflt(i,m,2,lev) &
+                                     * a1(i,2)
+                    flxdt(i,m,lev) = flxdt(i,m,lev) + trant(i,m,2,lev) * &
+                                     a1(i,2)
+                    fsdt(j,m)      = fsdt(j,m) + x * bs(i) * a1(i,2)
+                    csbt(j,m)      = csbt(j,m) + (trant(i,m,1,lev) - &
+                                     reflt(i,m,1,lev)) * a1(i,2)
+                    csdt(j,m)      = csdt(j,m) + &
+                                     cumdtr(i,1,lev) * bs(i) * a1(i,2)
+                    csft(j,m)      = csft(j,m) + trant(i,m,1,lev) * a1(i,2)
+
+                    fsdbt (j,m,ib) = fsdbt (j,m,ib) + x * bs(i) * a1(i,2)
+                    fssbt (j,m,ib) = fssbt (j,m,ib) + trant(i,m,2,lev) * &
+                                     a1(i,2)
+                    csdbt (j,m,ib) = csdbt (j,m,ib) + &
+                                     cumdtr(i,1,lev) * bs(i) * a1(i,2)
+                    fsscbt(j,m,ib) = fsscbt(j,m,ib) + trant(i,m,1,lev) * &
+                                     a1(i,2)
+                  end if
+                end do
+              end do
+              !
+              !----------------------------------------------------------------------c
+              !     fsamoon is the energy absorbed between toa and model top level.  c
+              !     a1(i,4) is the adjustment for upward flux from model top level   c
+              !     to toa used for planetary albedo                                 c
+              !----------------------------------------------------------------------c
+              !
+              if (ib == 1) then
+                do i = il1g, il2g
+                  j = isun(i)
+                  x                 = (1.0 - a1(i,1)) * a1(i,2)
+                  fsamoon(j)        =  fsamoon(j) + x * (1.0 + refl(i,2,1))
+                  a1(i,4)           =  a1(i,4) - x * refl(i,2,1)
+                end do ! loop 380
+              end if
+              if (imam /= 0) then
+                !
+                !----------------------------------------------------------------------c
+                !     separate the heating rate for each gas for mam project           c
+                !     since the interaction between each gases, the heating rate could c
+                !     not be exactly separated. for main k intervals, hrso3 are        c
+                !     obtained for each k of visible band                              c
+                !                                                                      c
+                !     o3(1), o2(1),  50000 - 42000 (cm-1)                              c
+                !     o3(2),         42000 - 37400                                     c
+                !     o3(3),         37400 - 35700                                     c
+                !     o3(4),         35700 - 34000                                     c
+                !     o3(5),         34000 - 32185                                     c
+                !     o3(6),         32185 - 30300                                     c
+                !     o3(7),         30300 - 25000                                     c
+                !     o3(8),         25000 - 20000                                     c
+                !     o3(9),  o2(2), 20000 - 14500 -> h2o is set to 0 above 100 mb     c
+                !     h2o(1), o2(2), 8400 - 14500  -> below it h2o and o3 are combined c
+                !     h2o(2), co2,   4200 - 8400                                       c
+                !     h2o(3), co2,   8400 - 2500                                       c
+                !     hrsco2 + hrlco2(1) (in longwave) are 4.3 um co2 band             c
+                !     hrsch4         8400 - 2500  only consider that in gh             c
+                !----------------------------------------------------------------------c
+                !
+                if (ib == 1) then
+                  l = 10 - ig
+                  do k = 1, lay
+                    kp1 = k + 1
+                    do i = il1g, il2g
+                      j = isun(i)
+                      dfnet           = (tran(i,2,k) - tran(i,2,kp1) - &
+                                        refl(i,2,k) + refl(i,2,kp1)) * &
+                                        a1(i,2)
+                      hrso3(j,k,l)    =  hrcoef * max(dfnet,0.) / dp(i,k)
+                    end do
+                  end do
+                  !
+                  if (ig == 1) then
+                    !
+                    !----------------------------------------------------------------------c
+                    !     separate the o2 heating out above 1 mb                           c
+                    !----------------------------------------------------------------------c
+                    !
+                    do i = il1g, il2g
+                      tau             = (0.511e-04 - 0.881e-05 * a1(i,3)) * &
+                                        o2(i,1) * a1g(1,12)
+                      tran(i,2,1)     =  exp( - tau / rmug(i))
+                    end do
+                    !
+                    do k = 1, lev1 + 1
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        tau           = (0.511e-04 - 0.881e-05 * a1(i,3)) * &
+                                        o2(i,k) * dp(i,k)
+                        tran(i,2,kp1) =  tran(i,2,k) * exp( - tau / rmug(i))
+                      end do
+                    end do
+                    !
+                    do k = 1, lev1 + 1
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         = (tran(i,2,k) - tran(i,2,kp1)) * &
+                                        a1(i,2)
+                        x             =  hrcoef * max(dfnet,0.) / dp(i,k)
+                        hrso3(j,k,l)  =  hrso3(j,k,l) - x
+                        hrso2(j,k,2)  =  x
+                      end do
+                    end do
+                  end if
+                  !
+                else if (ib == 2) then
+                  if (ig <= 2) then
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         = (tran(i,2,k) - tran(i,2,kp1) - &
+                                        refl(i,2,k) + refl(i,2,kp1)) * &
+                                        a1(i,2)
+                        hrso2(j,k,2)  =  hrso2(j,k,2) + &
+                                        hrcoef * max(dfnet,0.) / dp(i,k)
+                      end do
+                    end do
+                  else
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         = (tran(i,2,k) - tran(i,2,kp1) - &
+                                        refl(i,2,k) + refl(i,2,kp1)) * &
+                                        a1(i,2)
+                        !
+                        !----------------------------------------------------------------------c
+                        !     zero the h2o above 100 mb for non-lte consideration              c
+                        !----------------------------------------------------------------------c
+                        !
+                        if (pfull(i,k) > 100.0) then
+                          hrsh2o(j,k,1) &
+                            =  hrsh2o(j,k,1) + &
+                                hrcoef * max(dfnet,0.) / dp(i,k)
+                        end if
+                      end do
+                    end do
+                  end if
+                  !
+                else if (ib == 3) then
+                  do k = 1, lay
+                    kp1 = k + 1
+                    do i = il1g, il2g
+                      j = isun(i)
+                      dfnet           = (tran(i,2,k) - tran(i,2,kp1) - &
+                                        refl(i,2,k) + refl(i,2,kp1)) * &
+                                        a1(i,2)
+                      hrsh2o(j,k,2)   =  hrsh2o(j,k,2) + &
+                                        hrcoef * max(dfnet,0.) / dp(i,k)
+                    end do
+                  end do
+                  !
+                else if (ib == 4) then
+                  do k = 1, lay
+                    kp1 = k + 1
+                    do i = il1g, il2g
+                      j = isun(i)
+                      dfnet           = (tran(i,2,k) - tran(i,2,kp1) - &
+                                        refl(i,2,k) + refl(i,2,kp1)) * &
+                                        a1(i,2)
+                      hrsh2o(j,k,3)   =  hrsh2o(j,k,3) + &
+                                        hrcoef * max(dfnet,0.) / dp(i,k)
+                    end do
+                  end do
+                end if
+              end if
+              !
+            else if (gh) then ! perform integration over these ig points
+              !
+              !----------------------------------------------------------------------c
+              !     in accumulated space with interval close to 1, the extinction    c
+              !     coefficients is extremely large, the calculation process can be  c
+              !     simplified by ignoring scattering, reflection, cloud and aerosol.c
+              !----------------------------------------------------------------------c
+              !
+              call sattenu6(a1, ib, ig, rmug, o3topg, co2g, ch4g, o2g, &
+                            pfullg, a1g(1,12), dt, a1(1,5), inptg, gh, &
+                            il1g, il2g, ilg)
+              !
+              call strandngh4(trant, itileg, &
+                              gwgh, a1, taua, tauoma, taucsg, tauomc, &
+                              cldg, rmug, dp, o3g, qg, co2g, ch4g, o2g, ib, &
+                              ig, inptg, omci, dt, lev1, gh, cut, &
+                              il1g, il2g, ilg, lay, lev, ntile)
+              !
+              !----------------------------------------------------------------------c
+              ! compute the gridbox mean refl and tran using reflt, trant and the    c
+              ! fraction covered by each tile.                                       c
+              !----------------------------------------------------------------------c
+              !
+              refl(il1:il2,1:2,1:lev) = 0.0
+              tran(il1:il2,1:2,1:lev) = 0.0
+
+              do k = 1, lev
+                do m = 1, ntile
+                  do i = il1g, il2g
+                    j = isun(i)
+                    if (itileg(i,m) > 0) then
+                      tran(i,1,k) = tran(i,1,k) &
+                                    + trant(i,m,1,k) * farel(j,m)
+                      tran(i,2,k) = tran(i,2,k) &
+                                    + trant(i,m,2,k) * farel(j,m)
+                    end if
+                  end do ! i
+                end do ! m
+              end do ! k
+
+              !
+              !         * for the total sky fluxes weight the clear and cloudy sky
+              !         * fluxes by the total vertically projected cloud fraction.
+              !
+              do k = 1, lev
+                do i = il1g, il2g
+                  j = isun(i)
+                  if (cldt(j) < 1.0) then
+                    tran(i,2,k) = (1.0 - cldt(j)) * tran(i,1,k) + &
+                                  cldt(j)  * tran(i,2,k)
+                  end if
+                end do ! i
+              end do ! k
+              !
+              do k = 1, lev
+                do m = 1, ntile
+                  do i = il1g, il2g
+                    j = isun(i)
+                    if (itileg(i,m) > 0) then
+                      if (cldt(j) < 1.0) then
+                        trant(i,m,2,k) = (1.0 - cldt(j)) * trant(i,m,1,k) &
+                                         + cldt(j) * trant(i,m,2,k)
+                      end if
+                    end if
+                  end do ! i
+                end do ! m
+              end do ! k
+
+              if (ib == 1) then
+                x       =  svar(4 - ig)
+                scale_x = 1.0 ! not needed for band 1
+              else
+                x       =  svar(8 + ib)
+                scale_x = gwgh/band_gw(ib)
+              end if
+              rgw = (gwgh * fracs + scale_x * x) * www
+              do i = il1, il2
+                fso(i) = fso(i) + rgw * rmu(i)
+              end do ! i
+              !
+              do i = il1g, il2g
+                j = isun(i)
+                a1(i,2)             =  rgw * rmu(j)
+                csb(j)              =  csb(j) + tran(i,1,lev) * a1(i,2)
+                !
+                fsamoon(j)          =  fsamoon(j) + &
+                                      a1(i,2) * (1.0 - tran(i,2,1))
+                flxd(i,1)           =  flxd(i,1) + a1(i,2) * tran(i,2,1)
+                !
+              end do ! loop 430
+
+              if (irad_flux_profs /= 0) then
+                do i = il1g, il2g
+                  j = isun(i)
+                  a1(i,2) =  rgw * rmu(j)
+                  ! top of atmosphere
+                  fscd(j,1) = fscd(j,1) + a1(i,2)
+                  fsad(j,1) = fsad(j,1) + a1(i,2)
+                  ! top of model
+                  fscd(j,2) = fscd(j,2) + tran(i,1,1) * a1(i,2)
+                end do ! i
+              end if
+
+              do k = 1, lay
+                kp1 = k + 1
+                do i = il1g, il2g
+                  j = isun(i)
+                  flxd(i,kp1)       =  flxd(i,kp1) + a1(i,2) * tran(i,2,kp1)
+                  !
+                  !         * for non-mam applications, calculate heating rate in
+                  !         * usual manner.
+                  !
+                  if (imam == 0) then
+                    dfnet             =  tran(i,2,k) - tran(i,2,kp1)
+                    hrs(j,k)          =  hrs(j,k) + hrcoef * a1(i,2) * &
+                                        max(dfnet,0.) / dp(i,k)
+                    dfnetc            =  tran(i,1,k) - tran(i,1,kp1)
+                    hrsc(j,k)         =  hrsc(j,k) + hrcoef * a1(i,2) * &
+                                        max(dfnetc,0.) / dp(i,k)
+                  end if
+                  !
+                  if (irad_flux_profs /= 0) then
+                    fscd(j,kp1 + 1) = fscd(j,kp1 + 1) + tran(i,1,kp1) * a1(i,2)
+                  end if
+
+                end do ! loop 440
+              end do ! loop 445
+              !
+              do m = 1, ntile
+                do i = il1g, il2g
+                  j = isun(i)
+                  if (itileg(i,m) > 0) then
+                    flxdt(i,m,lev) =  flxdt(i,m,lev) + a1(i,2) * &
+                                     trant(i,m,2,lev)
+                    csbt(j,m)      =  csbt(j,m) + trant(i,m,1,lev) * a1(i,2)
+                  end if
+                end do ! i
+              end do ! m
+              if (imam /= 0) then
+                !
+                !----------------------------------------------------------------------c
+                !     calculations of heating rates for each separate gases            c
+                !----------------------------------------------------------------------c
+                !
+                if (ib == 1) then
+                  l = 4 - ig
+                  do k = 1, lay
+                    kp1 = k + 1
+                    do i = il1g, il2g
+                      j = isun(i)
+                      dfnet           =  tran(i,2,k) - tran(i,2,kp1)
+                      hrso3(j,k,l)    =  hrcoef * a1(i,2) * dfnet / dp(i,k)
+                    end do
+                  end do
+                  !
+                  if (ig == 3) then
+                    !
+                    !----------------------------------------------------------------------c
+                    !     at ib = 1, ig = 3, o2 and o3 heating rate are combined, followingc
+                    !     calculation for o3 heating rate only, then using (o3 + o2) - o3  c
+                    !     to get o2 heating, the results for each gas could not be aacuate c
+                    !     below 1 mb since the strong overlpap of two gases                c
+                    !----------------------------------------------------------------------c
+                    !
+                    do i = il1g, il2g
+                      tau             =  1.02 * (47069.96875 * o3topg(i) + &
+                                        0.792006e-01 * o2(i,1)) * a1g(i,12)
+                      tran(i,2,1)     =  exp( - tau / rmug(i))
+                    end do
+                    !
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        tau           =  47069.96875 * o3g(i,k) * dp(i,k) + &
+                                        taua(i,k)
+                        dtr1          =  exp( - (tau - tauoma(i,k)) / rmug(i))
+                        !
+                        if (cldg(i,k) < cut) then
+                          tran(i,2,kp1) &
+                            =  tran(i,2,k) * dtr1
+                        else
+                          absc        = (1.0 - cldg(i,k)) * dtr1 + cldg(i,k) * &
+                                        exp( - (tau + taucsg(i,k) - &
+                                        tauomc(i,k)) / rmug(i))
+                          tran(i,2,kp1) &
+                            =  tran(i,2,k) * absc
+                        end if
+                      end do
+                    end do
+                    !
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        x             =  hrcoef * a1(i,2) * dfnet / dp(i,k)
+                        hrso2(j,k,1)  =  hrso3(j,k,l) - x
+                        hrso3(j,k,l)  =  x
+                      end do
+                    end do
+                  end if
+                  !
+                else if (ib == 2) then
+                  if (ig == 1) then
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        !
+                        !----------------------------------------------------------------------c
+                        !     zero the h2o above 100 mb for non-lte consideration              c
+                        !----------------------------------------------------------------------c
+                        !
+                        if (pfull(i,k) > 100.) then
+                          dfnet       =  tran(i,2,k) - tran(i,2,kp1)
+                          hrsh2o(j,k,1) &
+                            =  hrsh2o(j,k,1) + hrcoef * a1(i,2) * &
+                                dfnet / dp(i,k)
+                        end if
+                      end do
+                    end do
+                  else
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        hrso2(j,k,2)  =  hrso2(j,k,2) + hrcoef * a1(i,2) * &
+                                        dfnet / dp(i,k)
+                      end do
+                    end do
+                  end if
+                  !
+                else if (ib == 3) then
+                  if (ig <= 2) then
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        hrsh2o(j,k,2) =  hrsh2o(j,k,2) + hrcoef * a1(i,2) * &
+                                        dfnet / dp(i,k)
+                      end do
+                    end do
+                  else
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        hrsco2(j,k)   =  hrsco2(j,k) + hrcoef * a1(i,2) * &
+                                        dfnet / dp(i,k)
+                      end do
+                    end do
+                  end if
+                  !
+                else if (ib == 4) then
+                  if (ig == 6 .or. ig == 8) then
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        hrsh2o(j,k,3) =  hrsh2o(j,k,3) + hrcoef * a1(i,2) * &
+                                        dfnet / dp(i,k)
+                      end do
+                    end do
+                  else if (ig == 4) then
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        hrsch4(j,k)   =  hrsch4(j,k) + hrcoef * a1(i,2) * &
+                                        dfnet / dp(i,k)
+                      end do
+                    end do
+                  else
+                    do k = 1, lay
+                      kp1 = k + 1
+                      do i = il1g, il2g
+                        j = isun(i)
+                        dfnet         =  tran(i,2,k) - tran(i,2,kp1)
+                        hrsco2(j,k)   =  hrsco2(j,k) + hrcoef * a1(i,2) * &
+                                        dfnet / dp(i,k)
+                      end do
+                    end do
+                  end if
+                end if
+              end if
+
+              !
+            end if ! gh
+            !
+          end do ! loop 450
+          !
+          if (ib == 1 .and. igtmp <= 2) then
+            do i = il1g, il2g
+              par(isun(i))      =  par(isun(i)) + flxd(i,lev)
+            end do ! loop 455
+          end if
+        end do ! loop 460
+        !
+        if (ib == 1) then
+          do i = il1g, il2g
+            fsv(isun(i))        =  flxd(i,lev)
+          end do ! loop 470
+        end if
+        !
+        if (ib == 1) then
+          do m = 1, ntile
+            do i = il1g, il2g
+              j = isun(i)
+              if (itileg(i,m) > 0) then
+                fsvt(j,m) =  flxdt(i,m,lev)
+              end if
+            end do
+          end do
+        end if
+      end do ! loop 480
+      zero = 0.0
+      do ib = 1, nbs
+        do i = il1g, il2g
+          j = isun(i)
+          fsfb(j,ib) = max(fssb (j,ib) - fsdb(j,ib),zero)
+          csfb(j,ib) = max(fsscb(j,ib) - csdb(j,ib),zero)
+          if (fsfb(j,ib) < 0.0 .or. csfb(j,ib) < 0.0) then
+            write(6, * ) j,ib,fsfb(j,ib),fssb(j,ib),fsdb(j,ib), &
+                            csfb(j,ib),fsscb(j,ib),csdb(j,ib)
+            call xit('raddriv10', - 10)
+          end if
+        end do ! i
+        !
+        do m = 1, ntile
+          do i = il1g, il2g
+            j = isun(i)
+            if (itileg(i,m) > 0) then
+              fsfbt(j,m,ib) = max(fssbt (j,m,ib) - fsdbt(j,m,ib),zero)
+              csfbt(j,m,ib) = max(fsscbt(j,m,ib) - csdbt(j,m,ib),zero)
+            end if
+          end do ! i
+        end do ! m
+      end do ! ib
+      !
+      !----------------------------------------------------------------------c
+      !     gather back required field. for planetary albedo the incoming    c
+      !     energy of 11.9096 * fracs is totally absorbed in longwave part   c
+      !----------------------------------------------------------------------c
+      !
+      rsolarc = rrsq * solarc
+      do i = il1g, il2g
+        j = isun(i)
+        fsg(j)                  =  flxd(i,lev) - flxu(i,lev)
+        fsi(j)                  =  flxd(i,lev) - fsv(j)
+        fsf(j)                  =  flxd(i,lev) - fsd(j)
+        !
+        csf(j)                  =  csf(j) - csd(j)
+      end do ! loop 490
+      do m = 1, ntile
+        do i = il1g, il2g
+          j = isun(i)
+          if (itileg(i,m) > 0) then
+            fsgt(j,m)               =  flxdt(i,m,lev) - flxut(i,m,lev)
+            fsit(j,m)               =  flxdt(i,m,lev) - fsvt(j,m)
+            fsft(j,m)               =  flxdt(i,m,lev) - fsdt(j,m)
+            csft(j,m)               =  csft(j,m) - csdt(j,m)
+          end if
+        end do
+      end do ! loop 495
+      !
+      if (irad_flux_profs /= 0) then
+        do k = 1, lev
+          do i = il1g, il2g
+            j = isun(i)
+            fsau(j,k + 1) = flxu(i,k)
+            fsad(j,k + 1) = flxd(i,k)
+          end do ! i
+        end do ! k
+      end if
+
+      if (imam /= 0) then
+        !
+        !----------------------------------------------------------------------c
+        !     add the heating rate for each gas together                       c
+        !----------------------------------------------------------------------c
+        !
+        do k = 1, lay
+          do i = il1g, il2g
+            j = isun(i)
+            hrs(j,k) =  hrsh2o(j,k,1) + hrsh2o(j,k,2) &
+                       +  hrsh2o(j,k,3) &
+                       +  hrso3 (j,k,1) + hrso3 (j,k,2) &
+                       +  hrso3 (j,k,3) + hrso3 (j,k,4) &
+                       +  hrso3 (j,k,5) + hrso3 (j,k,6) &
+                       +  hrso3 (j,k,7) + hrso3 (j,k,8) &
+                       +  hrso3 (j,k,9) &
+                       +  hrsco2(j,k)   + hrsch4(j,k) &
+                       +  hrso2(j,k,1)  + hrso2(j,k,2)
+
+            hrsc(j,k) = hrs(j,k)
+          end do
+        end do
+      end if ! imam
+    end if
+  end if
+  !     (lcsw)
+  !
+  !----------------------------------------------------------------------c
+  !     longwave: 9 band for cloud, aerosol, continuum, and planck.      c
+  !     24+22 monochromatic calculations for gas and radiative transfer  c
+  !                                                                      c
+  !     flxu: all sky lw upward flux.                                    c
+  !     flxd: all sky lw downward flux.                                  c
+  !     fdl:  down lw flux received at the ground.                       c
+  !     fdlc: down clear-sky lw flux received at the ground.             c
+  !     flg:  net  lw flux received at the ground.                       c
+  !     olr:    all-sky upward l/w flux at the top.                      c
+  !     olrc:   clear-sky upward l/w flux at the top.                    c
+  !     flamoon:absorbed all-sky lw flux in moon layer.                  c
+  !     clb:  net clear sky downward flux at the surface.                c
+  !
+  !     flxut: tiled all sky lw upward flux.                             c
+  !     flxtd: tiled all sky lw downward flux.                           c
+  !     fdlt:  tiled down lw flux received at the ground.                c
+  !     fdlct: tiled down clear-sky lw flux received at the ground.      c
+  !     flgt:  tiled net  lw flux received at the ground.                c
+  !     clbt:  tiled net clear sky downward flux at the surface.         c
+  !----------------------------------------------------------------------c
+  !
+  if (lclw) then
+    !
+    !----------------------------------------------------------------------c
+    !     convert from specific humidity to mixing ratio (bounded) and     c
+    !     bound temperature for planck calculation.                        c
+    !----------------------------------------------------------------------c
+    !
+    do k = 1, lay
+      kp1 = k + 1
+      do i = il1, il2
+        !
+        !----------------------------------------------------------------------c
+        !     convert from specific humidity to mixing ratio.                  c
+        !----------------------------------------------------------------------c
+        !
+        qmr                   =  q(i,k) / (1.0 - q(i,k))
+        qg(i,k)               =  max (qmr, qmin)
+        !
+        hrl(i,k)              =  0.0
+        hrlc(i,k)             =  0.0
+        hrlh2o(i,k,1)         =  0.0
+        hrlh2o(i,k,2)         =  0.0
+        hrlh2o(i,k,3)         =  0.0
+        hrlh2o(i,k,4)         =  0.0
+        hrlh2o(i,k,5)         =  0.0
+        hrlh2o(i,k,6)         =  0.0
+        hrlh2o(i,k,7)         =  0.0
+        hrlh2o(i,k,8)         =  0.0
+        hrlh2o(i,k,9)         =  0.0
+        hrlo3(i,k)            =  0.0
+        hrlco2(i,k,1)         =  0.0
+        hrlco2(i,k,2)         =  0.0
+        hrlch4(i,k)           =  0.0
+        hrln2o(i,k)           =  0.0
+
+        dp(i,k)               =  0.0102 * pressg(i) * &
+                                (shtj(i,kp1) - shtj(i,k))
+        dt(i,k)               =  t_clip(i,k) - 250.0
+      end do ! loop 500
+    end do ! loop 505
+    !
+    do i = il1, il2
+      olr(i)                  =  0.0
+      olrc(i)                 =  0.0
+      toa_olr(i,:)            =  0.0
+      flamoon(i)              =  0.0
+      clb(i)                  =  0.0
+      flg(i)                  =  0.0
+      fdlc(i)                 =  0.0
+      mtop(i)                 =  0
+      isun(i)                 =  1
+      a1(i,5)                 =  t_clip(i,1) - 250.0
+    end do ! loop 510
+    do k = 1, lev
+      do i = il1, il2
+        flxu(i,k)               =  0.0
+        flxd(i,k)               =  0.0
+      end do
+    end do ! loop 520
+    !
+    do m = 1, ntile
+      do i = il1, il2
+        clbt (i,m)              =  0.0
+        fdlct(i,m)              =  0.0
+        flgt (i,m)              =  0.0
+      end do
+    end do ! loop 530
+    !
+    !     * re-initialize tiled work fields.
+    !
+    do k = 1, lev
+      do m = 1, ntile
+        do i = il1, il2
+          flxut(i,m,k) = 0.
+          flxdt(i,m,k) = 0.
+        end do
+      end do
+    end do ! loop 550
+    !
+    !----------------------------------------------------------------------c
+    !     determination of the interpretation points in the ratio of co2   c
+    !     to water vapor for tlinehc. reuse the space of pg for dir        c
+    !     and reuse tauomc as a work array                                 c
+    !----------------------------------------------------------------------c
+    !
+    call preintr3 (inpr, pg, qg, co2, tauomc, il1, il2, ilg, lay)
+    !
+    icolumn = 1
+
+    do ib = 1, nbl
+      !
+      !----------------------------------------------------------------------c
+      !     using c1 space for slwf which is the input solar energy in the   c
+      !     infrared region. total 11.9096 w / m2 from standard             c
+      !     calculation                                                      c
+      !     scaling cloud optical properties for ir scattering calculation   c
+      !----------------------------------------------------------------------c
+      !
+      do i = il1, il2
+        if (rmu(i) > 0.0) then
+          c1(i)               =  rmu(i) * sfinptl(ib)
+        else
+          c1(i)               =  0.0
+        end if
+      end do ! loop 605
+      !
+      !       * calculate aerosol optical depth including explosive volcanoes.
+      !
+      do k = 1, lay
+        do i = il1, il2
+          taua(i,k)             =  absa(i,k,ib) * dp(i,k) + &
+                                  vsabs(i,k,ib)
+        end do
+      end do
+      !
+      !----------------------------------------------------------------------c
+      !    reusing space o3g for dbf                                         c
+      !----------------------------------------------------------------------c
+      !
+      call planck3(bf, bst, urbf, a1(1,2), a1(1,3), o3g, tf_clip,gttl, &
+                   ib, itile, &
+                   il1, il2, ilg, lay, lev, ntile)
+      !
+
+      do igtmp = 1, kgl(ib) + kglgh(ib)
+
+        if (igtmp <= kgl(ib)) then
+          gh  = .false.
+          ig  = igtmp
+          igh = 1
+        else
+          gh  = .true.
+          ig  = igtmp - kgl(ib)
+          igh = 2
+        end if
+
+        www = 1.0/real(nsample_lw(ib,ig,igh))
+
+        do isample = 1, nsample_lw(ib,ig,igh)
+
+          !
+          !          * randomly select a subcolumn upon which to perform
+          !          * radiative transfer for this timestep and integration point.
+          !
+          call kissvec(iseedrow(1,1),iseedrow(1,2), &
+                       iseedrow(1,3),iseedrow(1,4), &
+                       ran_num,il1,il2,ilg)
+
+          do i = il1, il2
+            ind1 = floor(ran_num(i) * real(ncldy(i))) + 1
+            if (ind1 > ncldy(i)) ind1 = ncldy(i)
+            if (ind1 < 1)        ind1 = 1
+            ran_index(i) = ind1
+            if (iradforce /= 0) then ! radiative forcing on
+              if (iactive_rt == 1) then ! interactive computation
+                colnum_lw(i,icolumn) = ind1
+              else           ! diagnostic computation
+                ran_index(i) = colnum_lw(i,icolumn)
+              end if
+            end if
+
+          end do            ! i
+          icolumn = icolumn + 1
+
+
+          do i = il1, il2
+            ind1 = ran_index(i)
+            do k = 1, lay
+              lwc(i,k) = clw_sub(i,k,ind1)
+              iwc(i,k) = cic_sub(i,k,ind1)
+              rel(i,k) = rel_sub(i,k,ind1)
+              rei(i,k) = rei_sub(i,k,ind1)
+              if (lwc(i,k) * dz(i,k) > cldwatmin .or. &
+                  iwc(i,k) * dz(i,k) > cldwatmin) then
+                cf_mcica(i,k) = 1.0
+              else
+                cf_mcica(i,k) = 0.0
+              end if
+            end do        ! k
+          end do           ! i
+          !----------------------------------------------------------------------c
+          ! compute nct and maxc for the selected subcolumns.                    c
+          !----------------------------------------------------------------------c
+          do i = il1,il2
+            nct(i)       = lev
+            tmp_count(i) = 0
+          end do            ! i
+
+          maxc = lev
+
+          do k = 1, lay
+            do i = il1, il2
+              if (cf_mcica(i,k) > cut) then
+                tmp_count(i) = tmp_count(i) + 1
+              end if
+              if (tmp_count(i) == 1) then
+                nct(i) = k
+                tmp_count(i) = tmp_count(i) + 1
+              end if
+            end do         ! i
+          end do            ! k
+
+          do i = il1, il2
+            maxc =  min (nct(i), maxc)
+          end do
+          !
+          !          * compute the longwave cloud properties for this
+          !          * wavelength band.
+          !
+          call lw_cld_props3(cldg, tauci, omci, gci, f2, & ! output
+                             dz, cf_mcica, lwc, iwc, rel, rei, & ! input
+                             cut, uu3, il1, il2, ilg, lay, ib) ! control
+          !
+          if (.not. gh) then      ! perform integration over these ig values
+            !
+            call gasoptl7(taug, gw, dp, ib, ig, o3, qg, co2, ch4, an2o, &
+                          f11, f12, f113, f114, inpr, inptm, mcont, pg, &
+                          dip, dt, lev1, gh, il1, il2, ilg, lay)
+            !
+            call lwtran_mcica2(reflt, trant, &
+                               c1, tauci, omci, gci, f2, taua, &
+                               taug, bf, bst, urbf, o3g, em0tl, &
+                               cldg, nct, lev1, cut, maxc, &
+                               itile, &
+                               il1, il2, ilg, lay, lev, &
+                               ntile)
+
+            !
+            !----------------------------------------------------------------------c
+            ! compute the gridbox mean refl and tran using reflt, trant and the    c
+            ! fraction covered by each tile.                                       c
+            !----------------------------------------------------------------------c
+            !
+            refl(il1:il2,1:2,1:lev) = 0.0
+            tran(il1:il2,1:2,1:lev) = 0.0
+            do k = 1, lev
+              do m = 1, ntile
+                do i = il1, il2
+                  if (itile(i,m) > 0) then
+                    tran(i,1,k) = tran(i,1,k) &
+                                  + trant(i,m,1,k) * farel(i,m)
+                    tran(i,2,k) = tran(i,2,k) &
+                                  + trant(i,m,2,k) * farel(i,m)
+                    refl(i,1,k) = refl(i,1,k) &
+                                  + reflt(i,m,1,k) * farel(i,m)
+                    refl(i,2,k) = refl(i,2,k) &
+                                  + reflt(i,m,2,k) * farel(i,m)
+                  end if
+                end do ! i
+              end do ! m
+            end do ! k
+
+            !
+            !          * for the total sky fluxes weight the clear and cloudy sky
+            !          * fluxes by the total vertically projected cloud fraction.
+            !
+            do k = lev1,lev
+              do i = il1,il2
+                if (cldt(i) < 1.0) then
+                  refl(i,2,k) = (1.0 - cldt(i)) * refl(i,1,k) + &
+                                cldt(i)  * refl(i,2,k)
+                  tran(i,2,k) = (1.0 - cldt(i)) * tran(i,1,k) + &
+                                cldt(i)  * tran(i,2,k)
+                end if
+              end do ! i
+            end do ! k
+            !
+            do k = lev1, lev
+              do m = 1, ntile
+                do i = il1, il2
+                  if (itile(i,m) > 0) then
+                    if (cldt(i) < 1.0) then
+                      reflt(i,m,2,k) = (1.0 - cldt(i)) * reflt(i,m,1,k) + &
+                                       cldt(i)  * reflt(i,m,2,k)
+                      trant(i,m,2,k) = (1.0 - cldt(i)) * trant(i,m,1,k) + &
+                                       cldt(i)  * trant(i,m,2,k)
+                    end if
+                  end if
+                end do ! i
+              end do ! m
+            end do ! k
+
+            pgw = pi * gw * www
+
+            do k = lev1, lay
+              kp1 = k + 1
+              do i = il1, il2
+                flxu(i,k)         =  flxu(i,k) + refl(i,2,k) * pgw
+                flxd(i,k)         =  flxd(i,k) + tran(i,2,k) * pgw
+                !
+                !         * for non-mam applications, calculate heating rate in
+                !         * usual manner.
+                !
+                if (imam == 0) then
+                  dfnet             =  tran(i,2,k) - tran(i,2,kp1) - &
+                                      refl(i,2,k) + refl(i,2,kp1)
+                  hrl(i,k)          =  hrl(i,k) + &
+                                      hrcoef * dfnet / dp(i,k) * pgw
+
+                  dfnetc            =  tran(i,1,k) - tran(i,1,kp1) - &
+                                      refl(i,1,k) + refl(i,1,kp1)
+                  hrlc(i,k)         =  hrlc(i,k) + &
+                                      hrcoef * dfnetc / dp(i,k) * pgw
+
+                end if
+                !
+
+                if (irad_flux_profs /= 0) then
+                  flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
+                  flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
+                end if
+
+              end do ! loop 600
+            end do ! loop 650
+            !
+            do i = il1, il2
+              flxu(i,lev)         =  flxu(i,lev) + refl(i,2,lev) * pgw
+              flxd(i,lev)         =  flxd(i,lev) + tran(i,2,lev) * pgw
+
+              if (irad_flux_profs /= 0) then
+                flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
+                flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
+              end if
+              !
+              olrc(i)             =  olrc(i) + (refl(i,1,lev1)) * pgw
+              olr(i)              =  olr(i)  + (refl(i,2,lev1)) * pgw
+              flg(i)              =  flg(i) - &
+                                    (refl(i,2,lev) - tran(i,2,lev)) * pgw
+              fdlc(i)             =  fdlc(i) + tran(i,1,lev) * pgw
+              clb(i)              =  clb(i) - &
+                                    (refl(i,1,lev) - tran(i,1,lev)) * pgw
+              !
+            end do ! loop 660
+            !
+            do m = 1, ntile
+              do i = il1, il2
+                if (itile(i,m) > 0) then
+                  flxut(i,m,lev)      = flxut(i,m,lev) &
+                                        + reflt(i,m,2,lev) * pgw
+                  flxdt(i,m,lev)      = flxdt(i,m,lev) &
+                                        + trant(i,m,2,lev) * pgw
+                  flgt (i,m)          = flgt(i,m) - &
+                                        (reflt(i,m,2,lev) - trant(i,m,2,lev)) &
+                                        * pgw
+                  fdlct(i,m)          = fdlct(i,m) + trant(i,m,1,lev) &
+                                        * pgw
+                  clbt (i,m)          =  clbt(i,m) - &
+                                        (reflt(i,m,1,lev) - trant(i,m,1,lev)) &
+                                        * pgw
+                end if
+              end do
+            end do ! loop 665
+            !
+            if (lev1 > 1) then
+              do k = lev1 - 1, 1, - 1
+                kp1 =  k + 1
+                do i = il1, il2
+                  flxu(i,k)       =  flxu(i,k) + refl(i,2,lev1) * pgw
+                  flxd(i,k)       =  flxd(i,k) + c1(i) * pgw
+                  !
+                  if (irad_flux_profs /= 0) then
+                    flcu(i,kp1) = flcu(i,kp1) + refl(i,1,lev1) * pgw
+                    flcd(i,kp1) = flcd(i,kp1) + c1(i) * pgw
+                  end if
+
+                end do ! loop 670
+              end do ! loop 680
+            end if
+            if (irad_flux_profs /= 0) then
+              do i = il1, il2
+                ! top of atmosphere
+                flcu(i,1) = flcu(i,1) + refl(i,1,lev1) * pgw
+                flcd(i,1) = flcd(i,1) + c1(i) * pgw
+                flau(i,1) = flau(i,1) + refl(i,2,lev1) * pgw
+                flad(i,1) = flad(i,1) + c1(i) * pgw
+              end do ! i
+            end if
+
+            if (imam /= 0) then
+              !
+              !----------------------------------------------------------------------c
+              !     separate the cooling rate for each gas for mam project           c
+              !     since the interaction between each gases, the heating rate could c
+              !     not be exactly separated. for main k intervals, hrso3 are        c
+              !     obtained for each k of visible band                              c
+              !                                                                      c
+              !     h2o(1), co2(1),    2500 - 2200 (cm-1) n2o is combined with co2   c
+              !     h2o(2),            2200 - 1900        n2o is combined with h2o(2)c
+              !     h2o(3),            1900 - 1400                                   c
+              !     h2o(4), ch4, n2o,  1100 - 1400                                   c
+              !     h2o(5), o3         980  - 1100                                   c
+              !     h2o(6), co2(2),    800  - 980                                    c
+              !     h2o(7), co2(2),    540  - 800                                    c
+              !     h2o(8),            340  - 540                                    c
+              !     h2o(9),            0    - 340                                    c
+              !----------------------------------------------------------------------c
+              !
+              if (ib /= 5 .and. ib /= 6) then
+                do k = lev1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet           =  tran(i,2,k) - tran(i,2,kp1) - &
+                                      refl(i,2,k) + refl(i,2,kp1)
+                    hrlh2o(i,k,ib)  =  hrlh2o(i,k,ib) + &
+                                      hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+                !
+              else if (ib == 5) then
+                do k = lev1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet           =  tran(i,2,k) - tran(i,2,kp1) - &
+                                      refl(i,2,k) + refl(i,2,kp1)
+                    hrlo3(i,k)      =  hrlo3(i,k) + &
+                                      hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+                !
+              else if (ib == 6) then
+                if (ig == 1) then
+                  do k = lev1, lay
+                    kp1 = k + 1
+                    do i = il1, il2
+                      dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                      refl(i,2,k) + refl(i,2,kp1)
+                      hrlco2(i,k,2) =  hrcoef * dfnet / dp(i,k) * pgw
+                    end do
+                  end do
+                else
+                  do k = lev1, lay
+                    kp1 = k + 1
+                    do i = il1, il2
+                      dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                      refl(i,2,k) + refl(i,2,kp1)
+                      hrlh2o(i,k,6) =  hrlh2o(i,k,6) + &
+                                      hrcoef * dfnet / dp(i,k) * pgw
+                    end do
+                  end do
+                end if
+              end if
+            end if
+
+            !
+          else if (gh .and. ib /= 6) then ! perform integration over these ig points
+            !
+            call gasoptlgh6(taug, gwgh, dp, ib, ig, o3, qg, co2, ch4, &
+                            an2o, inpt, mcont, pg, dip, dt, lev1, gh, &
+                            il1, il2, ilg, lay)
+            !
+            !----------------------------------------------------------------------c
+            !     consider the attenuation for the downward flux above the model   c
+            !     top level. this is important to get the correct cooling rate. if c
+            !     the model top level pressure is lower than 0.01. this is not     c
+            !     necessary                                                        c
+            !----------------------------------------------------------------------c
+            !
+            call lattenu6(a1, ib, ig, o3top, qg, co2, pfull, a1(1,12), &
+                          dt, a1(1,5), inpt, il1, il2, ilg)
+            !
+            do i = il1, il2
+              tran0             =  exp( - a1(i,1))
+              !
+              if (pfull(i,1) > 0.001) then
+                x               =  max(a1(i,1), 1.e-10)
+                ubeta0          =  1.6487213 * a1(i,3) / x
+                epsd0           =  ubeta0 + 1.0
+                if (abs(epsd0) > 0.001) then
+                  c2(i)         =  c1(i) * tran0 + (bf(i,1) - a1(i,2) * &
+                                  tran0) / epsd0
+                else
+                  c2(i)         =  c1(i) * tran0 + x * a1(i,2) * tran0
+                end if
+              else
+                c2(i)           =  c1(i) * tran0
+              end if
+            end do ! loop 710
+            !
+            call lwtragh4(reflt, trant, &
+                          c2, tauci, omci, taua, taug, &
+                          bf, urbf, cldg, em0tl, bst, itile, cut, &
+                          il1, il2, ilg, lay, lev, &
+                          ntile)
+            !
+            !----------------------------------------------------------------------c
+            ! compute the gridbox mean refl and tran using reflt, trant and the    c
+            ! fraction covered by each tile.                                       c
+            !----------------------------------------------------------------------c
+            !
+            refl(il1:il2,1:2,1:lev) = 0.0
+            tran(il1:il2,1:2,1:lev) = 0.0
+
+            do k = 1, lev
+              do m = 1, ntile
+                do i = il1, il2
+                  if (itile(i,m) > 0) then
+                    tran(i,1,k) = tran(i,1,k) &
+                                  + trant(i,m,1,k) * farel(i,m)
+                    tran(i,2,k) = tran(i,2,k) &
+                                  + trant(i,m,2,k) * farel(i,m)
+                    refl(i,1,k) = refl(i,1,k) &
+                                  + reflt(i,m,1,k) * farel(i,m)
+                    refl(i,2,k) = refl(i,2,k) &
+                                  + reflt(i,m,2,k) * farel(i,m)
+                  end if
+                end do ! i
+              end do ! m
+            end do ! k
+
+            !
+            !          * for the total sky fluxes weight the clear and cloudy sky
+            !          * fluxes by the total vertically projected cloud fraction.
+            !
+            do k = 1, lev
+              do i = il1,il2
+                if (cldt(i) < 1.0) then
+                  refl(i,2,k) = (1.0 - cldt(i)) * refl(i,1,k) &
+                                + cldt(i)  * refl(i,2,k)
+                  tran(i,2,k) = (1.0 - cldt(i)) * tran(i,1,k) &
+                                + cldt(i)  * tran(i,2,k)
+                end if
+              end do ! i
+            end do ! k
+            !
+            do k = 1, lev
+              do m = 1, ntile
+                do i = il1, il2
+                  if (itile(i,m) > 0) then
+                    if (cldt(i) < 1.0) then
+                      reflt(i,m,2,k) = (1.0 - cldt(i)) * reflt(i,m,1,k) + &
+                                       cldt(i)  * reflt(i,m,2,k)
+                      trant(i,m,2,k) = (1.0 - cldt(i)) * trant(i,m,1,k) + &
+                                       cldt(i)  * trant(i,m,2,k)
+                    end if
+                  end if
+                end do ! i
+              end do ! m
+            end do ! k
+
+            pgw = pi * gwgh * www
+            !
+            do k = 1, lay
+              kp1 = k + 1
+              do i = il1, il2
+                flxu(i,k)       =  flxu(i,k) + refl(i,2,k) * pgw
+                flxd(i,k)       =  flxd(i,k) + tran(i,2,k) * pgw
+                if (irad_flux_profs /= 0) then
+                  flcu(i,kp1) = flcu(i,kp1) + refl(i,1,k) * pgw
+                  flcd(i,kp1) = flcd(i,kp1) + tran(i,1,k) * pgw
+                end if
+                !
+                !         * for non-mam applications, calculate heating rate in
+                !         * usual manner.
+                !
+                if (imam == 0) then
+                  dfnet           =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                  hrl(i,k)        =  hrl(i,k) + &
+                                    hrcoef * dfnet / dp(i,k) * pgw
+
+                  dfnetc          =  tran(i,1,k) - tran(i,1,kp1) - &
+                                    refl(i,1,k) + refl(i,1,kp1)
+                  hrlc(i,k)       =  hrlc(i,k) + &
+                                    hrcoef * dfnetc / dp(i,k) * pgw
+                end if
+                !
+
+              end do ! loop 730
+            end do ! loop 740
+            !
+            !----------------------------------------------------------------------c
+            ! compute the toa olr accounting for the presence of a "moon layer"    c
+            ! with some assumed properties.  this must be consistent with what was c
+            ! used for the downward flux between the toa and top of model.         c
+            !----------------------------------------------------------------------c
+            !
+
+            do i = il1, il2
+              tran0             =  exp( - a1(i,1))
+              !
+              if (pfull(i,1) > 0.001) then
+                x               =  max(a1(i,1), 1.e-10)
+                ubeta0          =  1.6487213 * a1(i,3) / x
+                epsd0           =  ubeta0 - 1.0
+                if (abs(epsd0) > 0.001) then
+                  toa_olr(i,1)  =  refl(i,1,1) * tran0 &
+                                  + (bf(i,1) * tran0 - a1(i,2))/epsd0
+                  toa_olr(i,2)  =  refl(i,2,1) * tran0 &
+                                  + (bf(i,1) * tran0 - a1(i,2))/epsd0
+                else
+                  toa_olr(i,1)  =  refl(i,1,1) * tran0 &
+                                  +  x * bf(i,1) * tran0
+                  toa_olr(i,2)  =  refl(i,2,1) * tran0 &
+                                  +  x * bf(i,1) * tran0
+                end if
+              else
+                toa_olr(i,1)    =  refl(i,1,1) * tran0
+                toa_olr(i,2)    =  refl(i,2,1) * tran0
+              end if
+
+              if (cldt(i) < 1.0) then
+                toa_olr(i,2) = (1.0 - cldt(i)) * toa_olr(i,1) &
+                               + cldt(i) * toa_olr(i,2)
+              end if
+            end do ! loop 720
+
+            do i = il1, il2
+              flxu(i,lev)       =  flxu(i,lev) + refl(i,2,lev) * pgw
+              flxd(i,lev)       =  flxd(i,lev) + tran(i,2,lev) * pgw
+              if (irad_flux_profs /= 0) then
+                flcu(i,lev + 1) = flcu(i,lev + 1) + refl(i,1,lev) * pgw
+                flcd(i,lev + 1) = flcd(i,lev + 1) + tran(i,1,lev) * pgw
+                flcu(i,1) = flcu(i,1) + toa_olr(i,1) * pgw
+                flau(i,1) = flau(i,1) + toa_olr(i,2) * pgw
+              end if
+
+              olrc(i)           =  olrc(i) + toa_olr(i,1) * pgw
+              olr(i)            =  olr(i)  + toa_olr(i,2) * pgw
+              flg(i)            =  flg(i) - &
+                                  (refl(i,2,lev) - tran(i,2,lev)) * pgw
+              fdlc(i)           =  fdlc(i) + tran(i,1,lev) * pgw
+              flamoon(i)        =  flamoon(i) + ( (c1(i) - toa_olr(i,2)) - &
+                                  (c2(i) - refl(i,2,1))) * pgw
+
+              clb(i)            =  clb(i) - &
+                                  (refl(i,1,lev) - tran(i,1,lev)) * pgw
+              !
+            end do ! loop 750
+            do m = 1, ntile
+              do i = il1, il2
+                if (itile(i,m) > 0) then
+                  flxut(i,m,lev) = flxut(i,m,lev) &
+                                   + reflt(i,m,2,lev) * pgw
+                  flxdt(i,m,lev) = flxdt(i,m,lev) &
+                                   + trant(i,m,2,lev) * pgw
+                  flgt(i,m)      = flgt(i,m) &
+                                   - (reflt(i,m,2,lev) - trant(i,m,2,lev)) &
+                                   * pgw
+                  fdlct(i,m)     = fdlct(i,m) + trant(i,m,1,lev) * pgw
+                  clbt(i,m)      = clbt(i,m) &
+                                   - (reflt(i,m,1,lev) - trant(i,m,1,lev)) &
+                                   * pgw
+                end if
+              end do
+            end do ! loop 760
+            if (imam /= 0) then
+              !
+              !----------------------------------------------------------------------c
+              !     calculation of cooling rates for separate gases,                 c
+              !----------------------------------------------------------------------c
+              !
+              if (ib == 2 .or. ib == 3 .or. &
+                  (ib == 4 .and. ig == 1) .or. &
+                  (ib == 5 .and. ig == 2) .or. ib >= 8) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                    hrlh2o(i,k,ib) =  hrlh2o(i,k,ib) + &
+                                     hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+              end if
+              !
+              if (ib == 5 .and. ig /= 2) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                    hrlo3(i,k)    =  hrlo3(i,k) + &
+                                    hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+              end if
+              !
+              if (ib == 1) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                    hrlco2(i,k,1) =  hrlco2(i,k,1) + &
+                                    hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+              end if
+              !
+              if (ib == 7) then
+                !
+                !----------------------------------------------------------------------c
+                !     15 um band co2 and h2o are strongly overlapped. it is difficult  c
+                !     to separate the cooling of them in the lower atmosphere, we put  c
+                !     most cooling rate in h2o(7) below 100 mb (for all main k values),c
+                !     and assume all cooling in the upper part are from co2 (for all   c
+                !     minor k values).                                                 c
+                !----------------------------------------------------------------------c
+                !
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                    hrlco2(i,k,2) =  hrlco2(i,k,2) + &
+                                    hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+              end if
+              !
+              if (ib == 4 .and. ig >= 3) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                    hrlch4(i,k)   =  hrlch4(i,k) + &
+                                    hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+              end if
+              if (ib == 4 .and. ig == 2) then
+                do k = 1, lay
+                  kp1 = k + 1
+                  do i = il1, il2
+                    dfnet         =  tran(i,2,k) - tran(i,2,kp1) - &
+                                    refl(i,2,k) + refl(i,2,kp1)
+                    hrln2o(i,k)   =  hrcoef * dfnet / dp(i,k) * pgw
+                  end do
+                end do
+              end if
+            end if
+
+          end if
+        end do ! loop 850
+      end do ! loop 875
+    end do ! loop 900
+    !
+    do i = il1, il2
+      fdl(i)                  =  flxd(i,lev)
+    end do ! loop 950
+    !
+    do m = 1, ntile
+      do i = il1, il2
+        if (itile(i,m) > 0) then
+          fdlt(i,m) = flxdt(i,m,lev)
+        end if
+      end do
+    end do ! loop 975
+
+    if (imam /= 0) then
+      !
+      !----------------------------------------------------------------------c
+      !     add the cooling rate for each gas together                       c
+      !----------------------------------------------------------------------c
+      !
+      do k = 1, lay
+        do i = il1, il2
+          hrl(i,k) =  hrlh2o(i,k,1) + hrlh2o(i,k,2) &
+                     + hrlh2o(i,k,3) + hrlh2o(i,k,4) &
+                     + hrlh2o(i,k,5) + hrlh2o(i,k,6) &
+                     + hrlh2o(i,k,7) + hrlh2o(i,k,8) &
+                     + hrlh2o(i,k,9) &
+                     + hrlo3(i,k) &
+                     + hrlco2(i,k,1) + hrlco2(i,k,2) &
+                     + hrlch4(i,k) + hrln2o(i,k)
+        end do
+      end do
+    end if ! imam
+    !
+    if (irad_flux_profs /= 0) then
+      do k = 1, lev
+        kp1 = k + 1
+        do i = il1, il2
+          flau(i,kp1) = flxu(i,k)
+          flad(i,kp1) = flxd(i,k)
+        end do ! i
+      end do ! k
+    end if
+    !
+  end if
+  !     (lclw)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

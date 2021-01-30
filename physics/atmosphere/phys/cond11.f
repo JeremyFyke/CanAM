@@ -1,1385 +1,1667 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE COND11(ISULF,XROW,TH,QV,RH,ZCLF,ZCDN,DSHJ,SHJ,SHTJ,
-     1                  ZRFL,ZSFL,PRESSG,SO4CROW,QLWC,
-     2                  QIWC,TF,DQLDT,ZFEVAP,ZMRATEP,ZFSNOW,ZMLWC,
-     3                  CLRFR,ZFRAIN,CVAR,CVDU,CVSG,PBLT,QC,RHC,
-     4                  CLRFS,ZFSUBL,QCWVAR,
-     5                  ALMC,ALMX,ZTMST,NTRAC,ILG,IL1,IL2,ILEV,LEV,LEVS,
-     6                  IPAM,ISAVLS,ILWC,IIWC,ISO4,ISSA,ISSC,ICOSP,
-     7                  RMIXROL, SMIXROL, RREFROL, SREFROL,
-     8                  AGGROL,AUTROL,CNDROL,DEPROL,
-     9                  EVPROL,FRHROL,FRKROL,FRSROL,
-     A                  MLTIROL,MLTSROL,RACLROL,RAINROL,
-     B                  SACIROL,SACLROL,SNOWROL,SUBROL,SEDIROL,
-     C                  QTNC,HMNNC)
-C
-C     * FEB 25/2015 - M.LAZARE/      New version for gcm18:
-C     *               K.VONSALZEN:   - Comment-out lower bound on total
-C     *                                water (don't think we need it
-C     *                                any more due to implemented
-C     *                                improvements and bugfixes elsewhere).
-C     *                              - Modifications to autoconversion
-C     *                                and ice crystal fall velocity for
-C     *                                both bulk and PLA aerosols.
-C     *                              - Removed unused ZCR.
-C     *                              - Removed unused GCROW.
-C     *                              - ZRFL and ZSFL now output in
-C     *                                proper MKS units, so no conversion
-C     *                                done at end (loop 721 removed).
-C     * NOV 14/2013 - M.LAZARE.      Previous version cond10 for gcm17:
-C     *                              - UICE lowered from 5000. to 4000.
-C     *                              - Autoconversion efficiency for
-C     *                                PLA lowered from 1.00 to 0.65.
-C     * JUL 31/2013 - M.LAZARE.      Cosmetic changes (since QTN.ge.0. in
-C     *                              our tests) to:
-C     *                              - Print out warning if QTN<0 before
-C     *                                calling statcld5, then limit
-C     *                                it to be non-negative.
-C     *                              - Pass in LVL and ICALL to statcld5
-C     *                                to aid in future debugging.
-C     *                              - Correct calculation of QTNC,HMNNC
-C     *                                for diagnostic "ISAVLS" calculations.
-C     * JUN 26/2013 - K.VONSALZEN/   New version for gcm17:
-C     *               M.LAZARE/      - Implement support for new PAM
-C     *               J.COLE.          option (IPAM passed in).
-C     *                              - No statcld above 10 mbs in order
-C     *                                to prevent spurious crashes.
-C     *                              - Tuning of UICE from 4000. to 5000.
-C     *                              - Revised call to new STATCLD5.
-C     *                              - Calculate and save extra cloud
-C     *                                microphysics field, SEDIROL
-C     *                                (ice crystal sedimentation).
-C     *                              - Revised second indirect effect
-C     *                                implemented for PAM.
-C     *                              - Pass {RAIN,SNOW} to physics
-C     *                                separately, instead of total.
-C     *                              - MCICA integer switch removed
-C     *                                (since always is true).
-C     * APR 29/2012 - K.VONSALZEN/   PREVIOUS VERSION COND9 FOR GCM16:
-C     *                M.LAZARE/     - ZRNFT,ZCLRR,ZCLFR,ZSNFT,ZCLRS,
-C     *                J.COLE.         ZCLFS INITIALIZED IN LOOP 202 
-C     *                                INSTEAD OF 2D LOOP 201.
-C     *                              - TUNING CHANGES FOR FCAUT
-C     *                                (2.5 INSTEAD OF 1.3) AND UICE
-C     *                                (4000 INSTEAD OF 6000).
-C     *                              - CALLS NEW STATCLD4 INSTEAD OF
-C     *                                STATCLD3.
-C     *                              - REVISED CALCULATION OF RH 
-C     *                                USING SATURATION VAPOUR PRESSURE
-C     *                                INSTEAD OF SATURATION SPECIFIC
-C     *                                HUMIDITY.
-C     *                              - PROVIDE THE GRIDBOX MEAN SNOW
-C     *                                AND RAIN MIXING RATIO TO COSP.
-C     *                              - STATISTICAL CLOUD SCHEME ONLY
-C     *                                CALLED FOR L>LEV1 (DEFINED IN RAD
-C     *                                AND PASSED IN ITOPLW COMMON BLOCK)
-C     *                                AND EST<1.01*P.
-C     * APR 21/2010 - K.VONSALZEN/   PREVIOUS VERSION COND8 FOR GCM15I:
-C     *               M.LAZARE/      - ADD DIAGNOSTIC ARRAYS {RMIXROL,
-C     *               J.COLE.          SMIXROL,RREFROL,SREFROL} FOR
-C     *                                EXTRA DIAGNOSTIC OUTPUT ARRAYS
-C     *                                UNDER CONTROL OF "ICOSP". 
-C     *                              - SLIGHT TWEAK TO INDIRECT EFFECT
-C     *                                FOR BETTER AEROSOL FORCING (PCDNC).
-C     * FEB 17/2009 - K.VONSALZEN/   PREVIOUS VERSION COND7 FOR GCM15H:
-C     *               M.LAZARE.      - BUGFIX TO DEFINE ZMRATEP,ZMLWC
-C     *                                IN PROPER PORTION OF CODE.
-C     *                              - "REMOVAL" OF SECOND INDIRECT
-C     *                                EFFECT BY SETTING CONSTANT
-C     *                                CLOUD DROPLET DENSITY IN 
-C     *                                AUTOCONVERSION.
-C     *                              - SET ACCRETION FACTOR TO UNITY
-C     *                                AND TUNING OF AUTOCONVERSION
-C     *                                FACTOR TO GIVE GOOD BUDGETS (FOR
-C     *                                MCICA). 
-C     *                              - REVISED CLOUD DROPLET DENSITY
-C     *                                (PCDNC) CALCULATION, CONSISTENT
-C     *                                WITH SHALLOW CONVECTION.
-C     * DEC 20/2007 - K.VONSALZEN/   PREVIOUS VERSION COND6 FOR GCM15G:
-C     *               M.LAZARE.      - SWITCH "MCICA" PASSED IN AND USED
-C     *                                TO DEFINE FACTOR IN FRONT OF
-C     *                                AUTOCONVERSION AND AUTOCORRELATION
-C     *                                (LARGER FOR MCICA).
-C     *                              - MANY BUGFIXES, SUCH AS IN EVAPORATION
-C     *                                OF RAIN AND SUBLIMATION OF SNOW, TO
-C     *                                PROPERLY CONSERVE.
-C     *                              - USE THE ROECKEL WATER VAPOUR 
-C     *                                PROBABILITY CURVE.
-C     *                              - CALLS NEW STATCLD3.
-C     *                              - USES CLEAR-SKY AND ALL-SKY MIXING
-C     *                                LENGTHS (ALMC AND ALMX, RESPECTIVELY)
-C     *                                TO DEFINE A CONSISTENT TOTAL
-C     *                                MIXING LENGTH (ALMIX) PASSED TO
-C     *                                STATCLD3.
-C     *                              - PASSES IN ADELT=2.*DELT FROM PHYSICS
-C     *                                AS ZTMST WHICH IS USED THROUGHOUT
-C     *                                ROUTINE IN PLACE OF HARD-CODED 2.*DELT.
-C     *                              - NOW DEFINES {QLWC,QIWC} AT THE END
-C     *                                OF THE ROUTINE INSTEAD OF AT THE
-C     *                                BEGINNING, FOR SUBSEQUENT USE IN THE
-C     *                                PHYSICS.
-C     * MAR 27/2007 - M.LAZARE/      PREVIOUS FINAL VERSION COND5 FOR GCM15F.
-C     * JAN 15/2007 - K.VONSALZEN.   - UICE INCREASED FROM 2000 TO 4000.
-C     *                              - MODIFIED CALL TO STATCLD2, IN
-C     *                                CONJUNCTION WITH CHANGES TO ADD
-C     *                                "QCWVAR".  
-C     *                              - INITIALIZE ZSAUT,ZSACI,FRSTEMP
-C     *                                FOR "XTRALS" OPTION.
-C     * NOV 28/2006 - M.LAZARE.      NEW ENHANCEMENTS BASED ON GCM15E.2:
-C     *                              - CORRECT CALCULATION OF CLEAR-SKY
-C     *                                RELATIVE HUMIDITY.
-C     *                              - CORRECT LARGE-SCALE BUDGETS
-C     *                                (%DF XTRALS"). 
-C     * JUN 19/2006 - M.LAZARE.      NEW VERSION FOR GCM15F:
-C     *                              - USE VARIABLE INSTEAD OF 
-C     *                                CONSTANT IN INTRINSICS SUCH AS "MAX",
-C     *                                SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                                WITH REAL*8.  
-C     *                              - UNUSED "EPSICE" COMMON BLOCK 
-C     *                                REMOVED.
-C     *                              - WORK ARRAYS NOW LOCAL.
-C     *                              - CALLS NEW VERSION STATCLD2. 
-C     *                              - DEFINE ALMIX,DHLDZ,DRWDZ,RRL,CPM
-C     *                                OUTSIDE OF CONDITIONAL TEST ON
-C     *                                ES<P, TO AVOID NAN'S ENTERING
-C     *                                STATCLD.
-C     * MAY 06/2006 - K.VONSALZEN/   PREVIOUS VERSION COND4 FOR GCM15E:
-C     *               M.LAZARE.    - USE SUBROUTINE STATCLD TO PERFORM
-C     *                              UNRAVELLING AND STATISTICAL CLOUD
-C     *                              CALCULATIONS.
-C     *                            - DEFINE ESAT OVER COMPLETE VERTICAL
-C     *                              DOMAIN (SPECIAL HANDLING FOR ES>P)
-C     *                              SO THAT CAN REMOVE IF CONDITIONS
-C     *                              ON CHTOP PASSED FROM PHYSICS (NO
-C     *                              LONGER NEEDED) AND DON'T REQUIRE
-C     *                              "MTOP".
-C     *                            - CLEANUP TO REMOVE ALL OLD UNNECESSARY
-C     *                              ARRAYS.
-C     *                            - INCLUDE CALCULATION OF CLEAR-SKY
-C     *                              RELATIVE HUMIDITY (RHC) AND SPECIFIC
-C     *                              HUMIDITY (QC) WHICH EVOLVE FROM
-C     *                              CLEAR-SKY SATURATION SPECIFIC 
-C     *                              HUMIDITY PASSED OUT FROM STATISTICAL
-C     *                              CLOUD SCHEME (SSH).
-C
-C**** *COND4* - COMPUTES LARGE-SCALE WATER PHASE CHANGES AND CLOUD COVER. 
-C                                                                        
-C     SUBJECT.                                                           
-C     --------                                                           
-C                                                                        
-C          THIS ROUTINE COMPUTES THE PHYSICAL TENDENCIES OF THE FOUR
-C     PROGNOSTIC VARIABLES T, Q, AND XL, XI  DUE TO WATER PHASE  
-C     CHANGES (CONDENSATION, EVAPORATION OF FALLING PRECIPITATION IN     
-C     UNSATURATED LAYERS AND MELTING OR FREEZING OF THE FALLING WATER)   
-C     AND PRECIPITAION FORMATION (AUTOCONVERSION AND ACCRETION IN THE
-C     WARM PHASE AND AGGREGATION AND ACCRETION IN THE COLD PHASE).
-C                                                                        
-C     RAIN, SNOWFALL, SURFACE FLUXES, CLOUD WATER AND CLOUD COVER        
-C     LATER TO BE USED FOR SOIL PROCESSES AND RADIATION ARE STORED.      
-C                                                                        
-C**   INTERFACE.                                                         
-C     ----------                                                         
-C                                                                        
-C     *CALL* *COND*                                                      
-C                                                                        
-C     INPUT ARGUMENTS.                                                   
-C     ----- ----------                                                   
-C  - 2D                                                                  
-C  QV     : SPECIFIC HUMIDITY 
-C  TH     : TEMPERATURE 
-C  XROW(X,X,ILWC)    : CLOUD WATER (KG/KG)
-C  XROW(X,X,IIWC)    : CLOUD ICE   (KG/KG)                                    
-C  SHJ    : SIGMA LEVELS
-C
-C  PRESSG  : SURFACE PRESSURE
-C  PCP   : STRATIFORM PRECIPITAION
-C                                                                        
-C                                                                        
-C     REFERENCES.                                                        
-C     ----------                                                         
-C                                                                        
-C     LOHMANN AND ROECKNER, 1995: MPI-REPORT NO. 179
-C     LEVKOV ET AL., 1992: BEITR. PHYS. ATMOS. 35-58. (ICE PHASE)
-C     BEHENG, 1994: ATMOS. RES. 193-206.              (WARM PHASE)
-C     ECHAM3/4-DESCRIPTION, 1992: MPI-REPORT NO. 93   (CLOUD COVER,
-C                   CONDENSATION,EVAPORATION)
-C                                                                        
-C     AUTHOR.                                                            
-C     -------                                                            
-C     U.LOHMANN     MPI-HAMBURG  1995     
-C                                                                        
-C     MODIFICATIONS.                                                     
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * ARRAYS SHARED WITH PHYSICS.
-C
-      REAL   XROW(ILG,LEV,NTRAC)!<Variable description\f$[units]\f$
-      REAL   TH  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   QV  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   RH  (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   ZCLF(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   ZCDN(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL     TF(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   DSHJ(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   SHJ (ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL    SHTJ(ILG,LEV)     !<Variable description\f$[units]\f$
-      REAL   ZRFL   (ILG)       !<Variable description\f$[units]\f$
-      REAL    ZSFL  (ILG)       !<Variable description\f$[units]\f$
-      REAL    PRESSG(ILG)       !<Variable description\f$[units]\f$
-      REAL   SO4CROW(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL      QLWC(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL      QIWC(ILG,ILEV)  !<Variable description\f$[units]\f$
-C
-      REAL    DQLDT  (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     ZFEVAP(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    ZMRATEP(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     ZFSNOW(ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    ZMLWC  (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     QC    (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    RHC    (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     CVAR  (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     ALMX  (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    ALMC   (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    CVDU   (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     CVSG  (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    QCWVAR (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     CLRFR (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    ZFRAIN (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL     CLRFS (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    ZFSUBL (ILG,ILEV) !<Variable description\f$[units]\f$
-      REAL    PBLT   (ILG)      !<Variable description\f$[units]\f$
+subroutine cond11(isulf,xrow,th,qv,rh,zclf,zcdn,dshj,shj,shtj, &
+                        zrfl,zsfl,pressg,so4crow,qlwc, &
+                        qiwc,tf,dqldt,zfevap,zmratep,zfsnow,zmlwc, &
+                        clrfr,zfrain,cvar,cvdu,cvsg,pblt,qc,rhc, &
+                        clrfs,zfsubl,qcwvar, &
+                        almc,almx,ztmst,ntrac,ilg,il1,il2,ilev,lev,levs, &
+                        ipam,isavls,ilwc,iiwc,iso4,issa,issc,icosp, &
+                        rmixrol, smixrol, rrefrol, srefrol, &
+                        aggrol,autrol,cndrol,deprol, &
+                        evprol,frhrol,frkrol,frsrol, &
+                        mltirol,mltsrol,raclrol,rainrol, &
+                        sacirol,saclrol,snowrol,subrol,sedirol, &
+                        qtnc,hmnnc)
+  !
+  !     * feb 25/2015 - m.lazare/      new version for gcm18:
+  !     *               k.vonsalzen:   - comment-out lower bound on total
+  !     *                                water (don't think we need it
+  !     *                                any more due to implemented
+  !     *                                improvements and bugfixes else where).
+  !     *                              - modifications to autoconversion
+  !     *                                and ice crystal fall velocity for
+  !     *                                both bulk and pla aerosols.
+  !     *                              - removed unused zcr.
+  !     *                              - removed unused gcrow.
+  !     *                              - zrfl and zsfl now output in
+  !     *                                proper mks units, so no conversion
+  !     *                                done at end (loop 721 removed).
+  !     * nov 14/2013 - m.lazare.      previous version cond10 for gcm17:
+  !     *                              - uice lowered from 5000. to 4000.
+  !     *                              - autoconversion efficiency for
+  !     *                                pla lowered from 1.00 to 0.65.
+  !     * jul 31/2013 - m.lazare.      cosmetic changes (since qtn>=0. in
+  !     *                              our tests) to:
+  !     *                              - print out warning if qtn<0 before
+  !     *                                calling statcld5, then limit
+  !     *                                it to be non-negative.
+  !     *                              - pass in lvl and icall to statcld5
+  !     *                                to aid in future debugging.
+  !     *                              - correct calculation of qtnc,hmnnc
+  !     *                                for diagnostic "ISAVLS" calculations.
+  !     * jun 26/2013 - k.vonsalzen/   new version for gcm17:
+  !     *               m.lazare/      - implement support for new pam
+  !     *               j.cole.          option (ipam passed in).
+  !     *                              - no statcld above 10 mbs in order
+  !     *                                to prevent spurious crashes.
+  !     *                              - tuning of uice from 4000. to 5000.
+  !     *                              - revised call to new statcld5.
+  !     *                              - calculate and save extra cloud
+  !     *                                microphysics field, sedirol
+  !     *                                (ice crystal sedimentation).
+  !     *                              - revised second indirect effect
+  !     *                                implemented for pam.
+  !     *                              - pass {rain,snow} to physics
+  !     *                                separately, instead of total.
+  !     *                              - mcica integer :: switch removed
+  !     *                                (since always is true).
+  !     * apr 29/2012 - k.vonsalzen/   previous version cond9 for gcm16:
+  !     *                m.lazare/     - zrnft,zclrr,zclfr,zsnft,zclrs,
+  !     *                j.cole.         zclfs initialized in loop 202
+  !     *                                instead of 2d loop 201.
+  !     *                              - tuning changes for fcaut
+  !     *                                (2.5 instead of 1.3) and uice
+  !     *                                (4000 instead of 6000).
+  !     *                              - calls new statcld4 instead of
+  !     *                                statcld3.
+  !     *                              - revised calculation of rh
+  !     *                                using saturation vapour pressure
+  !     *                                instead of saturation specific
+  !     *                                humidity.
+  !     *                              - provide the gridbox mean snow
+  !     *                                and rain mixing ratio to cosp.
+  !     *                              - statistical cloud scheme only
+  !     *                                called for l>lev1 (defined in rad
+  !     *                                and passed in itoplw common block)
+  !     *                                and est<1.01*p.
+  !     * apr 21/2010 - k.vonsalzen/   previous version cond8 for gcm15i:
+  !     *               m.lazare/      - add diagnostic arrays {rmixrol,
+  !     *               j.cole.          smixrol,rrefrol,srefrol} for
+  !     *                                extra diagnostic output arrays
+  !     *                                under control of "ICOSP".
+  !     *                              - slight tweak to indirect effect
+  !     *                                for better aerosol forcing (pcdnc).
+  !     * feb 17/2009 - k.vonsalzen/   previous version cond7 for gcm15h:
+  !     *               m.lazare.      - bugfix to define zmratep,zmlwc
+  !     *                                in proper portion of code.
+  !     *                              - "REMOVAL" of second indirect
+  !     *                                effect by setting constant
+  !     *                                cloud droplet density in
+  !     *                                autoconversion.
+  !     *                              - set accretion factor to unity
+  !     *                                and tuning of autoconversion
+  !     *                                factor to give good budgets (for
+  !     *                                mcica).
+  !     *                              - revised cloud droplet density
+  !     *                                (pcdnc) calculation, consistent
+  !     *                                with shallow convection.
+  !     * dec 20/2007 - k.vonsalzen/   previous version cond6 for gcm15g:
+  !     *               m.lazare.      - switch "MCICA" passed in and used
+  !     *                                to define factor in front of
+  !     *                                autoconversion and autocorrelation
+  !     *                                (larger for mcica).
+  !     *                              - many bugfixes, such as in evaporation
+  !     *                                of rain and sublimation of snow, to
+  !     *                                properly conserve.
+  !     *                              - use the roeckel water vapour
+  !     *                                probability curve.
+  !     *                              - calls new statcld3.
+  !     *                              - uses clear-sky and all-sky mixing
+  !     *                                lengths (almc and almx, respectively)
+  !     *                                to define a consistent total
+  !     *                                mixing length (almix) passed to
+  !     *                                statcld3.
+  !     *                              - passes in adelt=2.*delt from physics
+  !     *                                as ztmst which is used throughout
+  !     *                                routine in place of hard-coded 2.*delt.
+  !     *                              - now defines {qlwc,qiwc} at the end
+  !     *                                of the routine instead of at the
+  !     *                                beginning, for subsequent use in the
+  !     *                                physics.
+  !     * mar 27/2007 - m.lazare/      previous final version cond5 for gcm15f.
+  !     * jan 15/2007 - k.vonsalzen.   - uice increased from 2000 to 4000.
+  !     *                              - modified call to statcld2, in
+  !     *                                conjunction with changes to add
+  !     *                                "QCWVAR".
+  !     *                              - initialize zsaut,zsaci,frstemp
+  !     *                                for "XTRALS" option.
+  !     * nov 28/2006 - m.lazare.      new enhancements based on gcm15e.2:
+  !     *                              - correct calculation of clear-sky
+  !     *                                relative humidity.
+  !     *                              - correct large-scale budgets
+  !     *                                (%df xtrals").
+  !     * jun 19/2006 - m.lazare.      new version for gcm15f:
+  !     *                              - use variable instead of
+  !     *                                constant in intrinsics such as "MAX",
+  !     *                                so that can compile in 32-bit mode
+  !     *                                with real(8).
+  !     *                              - unused "EPSICE" common block
+  !     *                                removed.
+  !     *                              - work arrays now local.
+  !     *                              - calls new version statcld2.
+  !     *                              - define almix,dhldz,drwdz,rrl,cpm
+  !     *                                outside of conditional test on
+  !     *                                ES<P, TO AVOID NAN'S ENTERING
+  !     *                                statcld.
+  !     * may 06/2006 - k.vonsalzen/   previous version cond4 for gcm15e:
+  !     *               m.lazare.    - use subroutine statcld to perform
+  !     *                              unravelling and statistical cloud
+  !     *                              calculations.
+  !     *                            - define esat over complete vertical
+  !     *                              domain (special handling for es>p)
+  !     *                              so that can remove if conditions
+  !     *                              on chtop passed from physics (no
+  !     *                              LONGER NEEDED) AND DON'T REQUIRE
+  !     *                              "MTOP".
+  !     *                            - cleanup to remove all old unnecessary
+  !     *                              arrays.
+  !     *                            - include calculation of clear-sky
+  !     *                              relative humidity (rhc) and specific
+  !     *                              humidity (qc) which evolve from
+  !     *                              clear-sky saturation specific
+  !     *                              humidity passed out from statistical
+  !     *                              cloud scheme (ssh).
+  !
+  !**** *cond4* - computes large-scale water phase changes and cloud cover.
+  !
+  !     subject.
+  !     --------
+  !
+  !          this routine computes the physical tendencies of the four
+  !     prognostic variables t, q, and xl, xi  due to water phase
+  !     changes (condensation, evaporation of falling precipitation in
+  !     unsaturated layers and melting or freezing of the falling water)
+  !     and precipitaion formation (autoconversion and accretion in the
+  !     warm phase and aggregation and accretion in the cold phase).
+  !
+  !     rain, snowfall, surface fluxes, cloud water and cloud cover
+  !     later to be used for soil processes and radiation are stored.
+  !
+  !**   interface.
+  !     ----------
+  !
+  !     *call* *cond*
+  !
+  !     input arguments.
+  !     ----- ----------
+  !  - 2d
+  !  qv     : specific humidity
+  !  th     : temperature
+  !  xrow(x,x,ilwc)    : cloud water (kg/kg)
+  !  xrow(x,x,iiwc)    : cloud ice   (kg/kg)
+  !  shj    : sigma levels
+  !
+  !  pressg  : surface pressure
+  !  pcp   : stratiform precipitaion
+  !
+  !
+  !     references.
+  !     ----------
+  !
+  !     lohmann and roeckner, 1995: mpi-report no. 179
+  !     levkov et al., 1992: beitr. phys. atmos. 35-58. (ice phase)
+  !     beheng, 1994: atmos. res. 193-206.              (warm phase)
+  !     echam3/4-description, 1992: mpi-report no. 93   (cloud cover,
+  !                   condensation,evaporation)
+  !
+  !     author.
+  !     -------
+  !     u.lohmann     mpi-hamburg  1995
+  !
+  !     modifications.
+  !
+  implicit none
+  real :: a
+  real :: a19
+  real :: aaaa
+  real :: acor
+  real :: adfun
+  real :: aexpf
+  real :: afun
+  real :: ai
+  real :: akr
+  real :: alambr
+  real :: alpha
+  real :: api
+  real :: apk
+  real :: aqhat
+  real :: aqhat1
+  real :: aqhat2
+  real :: ascl
+  real :: asq
+  real :: asum
+  real :: aterm1
+  real :: aterm2
+  real :: aterm3
+  real :: aterm4
+  real :: aw
+  real :: b
+  real :: bbbb
+  real :: beta6
+  real :: bi
+  real :: bw
+  real :: cccc
+  real :: cddfix
+  real :: cfac4c
+  real :: clambs
+  real :: coacc
+  real :: coaut
+  real :: coeff
+  real :: cotmp1
+  real :: cotmp2
+  real :: cp
+  real :: cpres
+  real :: cpresv
+  real :: csigma
+  real :: cso4
+  real :: daylnt
+  real :: dqhdq
+  real :: dsr
+  real :: dst
+  real :: dz
+  real :: ep
+  real :: eps1
+  real :: eps2
+  real :: epslim
+  real :: esat
+  real :: est
+  real :: estref
+  real :: etmp
+  real :: ev
+  real :: expm1
+  real :: fa
+  real :: faacc
+  real :: faaut
+  real :: facacc
+  real :: facaut
+  real :: facautn
+  real :: fact
+  real :: facte
+  real :: fb
+  real :: fracw
+  real :: frktemp
+  real :: frstemp
+  real :: grav
+  real :: hs
+  real :: hv
+  integer :: i2ndie
+  integer :: icall
+  integer :: icosp
+  integer :: icvsg
+  integer :: iiwc
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilevm
+  integer :: ilg
+  integer :: ilwc
+  integer :: ipam
+  integer :: isavls
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: isubg
+  integer :: isulf
+  integer :: itotevp
+  integer :: itotsub
+  integer :: jk
+  integer :: jkp
+  integer :: l
+  integer :: lev
+  integer :: lev1
+  integer :: levs
+  integer :: msg
+  integer :: nex
+  integer :: ntrac
+  real :: one
+  real :: pcdnc
+  real :: pi
+  real :: pref
+  real :: psi
+  real :: qcwi
+  real :: qcwl
+  real :: qcwx
+  real :: qr
+  real :: qsi
+  real :: qsw
+  real :: r6
+  real :: r6c
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: rhci
+  real :: rhcw
+  real :: rhodz
+  real :: rhoh2o
+  real :: rhosno
+  real :: ri1
+  real :: ri2
+  real :: ri3
+  real :: rnzeros
+  real :: rog
+  real :: rrlx
+  real :: rvol
+  real :: rvord
+  real :: rw1
+  real :: rw2
+  real :: rw3
+  real :: sce
+  real :: slp
+  real :: so4mass
+  real :: ssamass
+  real :: sscmass
+  real :: susati
+  real :: susatw
+  real :: t1s
+  real :: t2s
+  real :: tfrez
+  real :: therco
+  real :: ttt
+  real :: tww
+  real :: tx
+  real :: uice
+  real :: uicefac
+  real :: uuu
+  real :: wcfac
+  real :: wcmin
+  real :: ww
+  real :: xsum
+  real :: yfr
+  real :: zast
+  real :: zbst
+  real :: zc1
+  real :: zcdnmin
+  real :: zcgamma
+  real :: zcloia
+  real :: zcnd
+  real :: zcoleff
+  real :: zcons
+  real :: zcons2
+  real :: zcp
+  real :: zcsaut
+  real :: zcxu
+  real :: zdep
+  real :: zdt
+  real :: zdt2
+  real :: zdv
+  real :: zdxicor
+  real :: zdxlcor
+  real :: zeac
+  real :: zepclc
+  real :: zero
+  real :: zf1
+  real :: zka
+  real :: zlams
+  real :: zlfdcp
+  real :: zlsdcp
+  real :: zlv
+  real :: zlvdcp
+  real :: zmeltp2
+  real :: zn0f
+  real :: zn0s
+  real :: znu
+  real :: znzeros
+  real :: zplim
+  real :: zqest
+  real :: zqest1
+  real :: zqest2
+  real :: zqrho0
+  real :: zqte
+  real :: zqtmst
+  real :: zradl
+  real :: zrflnl
+  real :: zrflnl_max
+  real :: zrho0
+  real :: zrhoi
+  real :: zrhsc
+  real :: zri
+  real :: zrieff0
+  real :: zrih0
+  real :: zrimin
+  real :: zrs
+  real :: zrt
+  real :: zsatsc
+  real :: zsec
+  real :: zsec2
+  real :: zsecfrl
+  real :: zsflnl
+  real :: zsnmlt
+  real :: zsr
+  real :: zss
+  real :: zthomi
+  real :: ztmst
+  real :: ztte
+  real :: zxibic
+  real :: zxima
+  real :: zxiold
+  real :: zxite
+  real :: zxlma
+  real :: zxlold
+  real :: zxlte
+  real :: zxrp1
+  real :: zxsec
+  real :: zxsp1
+  real :: zzdrr
+  real :: zzdrs
+  real :: zzepr
+  real :: zzepr1
+  real :: zzeps
+  !
+  !     * arrays shared with physics.
+  !
+  real, dimension(ilg,lev,ntrac) :: xrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: rh !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zcdn !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,lev) :: shtj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zrfl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zsfl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: so4crow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qlwc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qiwc !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ilev) :: dqldt !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfevap !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zmratep !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: rhc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cvar !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: almx !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: almc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cvdu !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cvsg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qcwvar !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfrain !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zfsubl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pblt !< Variable description\f$[units]\f$
 
-C
-C     * DIAGNOSTIC OUTPUT ARRAYS, UNDER CONTROL OF "ISAVLS".
-C
-      REAL   AGGROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   AUTROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   CNDROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   DEPROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   EVPROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   FRHROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   FRKROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   FRSROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   MLTIROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   MLTSROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   RACLROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   RAINROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SACIROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SACLROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SNOWROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SUBROL (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   SEDIROL(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   HMNNC  (ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   QTNC   (ILG,ILEV)  !<Variable description\f$[units]\f$
+  !
+  !     * diagnostic output arrays, under control of "ISAVLS".
+  !
+  real, dimension(ilg,ilev) :: aggrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: autrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: cndrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: deprol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: evprol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: frhrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: frkrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: frsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: mltirol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: mltsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: raclrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: rainrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sacirol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: saclrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: snowrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: subrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sedirol !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: hmnnc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qtnc !< Variable description\f$[units]\f$
 
-C
-C     * DIAGNOSTIC OUTPUT ARRAYS, UNDER CONTROL OF "ICOSP".
-C
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: RMIXROL !<Rain mixing ratio (kg/kg)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: SMIXROL !<Snow mixing ratio (kg/kg)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: RREFROL !<Effective raindrop size (meters)\f$[units]\f$
-      REAL, DIMENSION(ILG,ILEV), INTENT(OUT) :: SREFROL !<Effective snow particle size (meters)\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !
+  !     * diagnostic output arrays, under control of "ICOSP".
+  !
+  real, dimension(ilg,ilev), intent(out) :: rmixrol !< Rain mixing ratio (kg/kg)\f$[units]\f$
+  real, dimension(ilg,ilev), intent(out) :: smixrol !< Snow mixing ratio (kg/kg)\f$[units]\f$
+  real, dimension(ilg,ilev), intent(out) :: rrefrol !< Effective raindrop size (meters)\f$[units]\f$
+  real, dimension(ilg,ilev), intent(out) :: srefrol !< Effective snow particle size (meters)\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C     * INTERNAL WORK ARRAYS.
-C
-      REAL  ,  DIMENSION(ILG,ILEV)  :: ZCRAUT,ZFRAC,ZXIB,Z,P,HMNN,QTN
-      REAL  ,  DIMENSION(ILG) :: ZDP,ZEVP,ZFRL,ZIMLT,ZSMLT,ZSACL
-      REAL  ,  DIMENSION(ILG) :: ZRPR,ZSPR,ZSUB,ZXLB
-      REAL  ,  DIMENSION(ILG) :: ZRFLN,ZSFLN,ZQNL,ZTFALL,ZFALLO,ZFALLI
-      REAL  ,  DIMENSION(ILG) :: ZSACI,ZSAUT,QCW,SSH,RRL,CPM,ALMIX
-      REAL  ,  DIMENSION(ILG) :: DHLDZ,DRWDZ,PMBS,FLAGEST,RAT,VTR,ZRNFT
-      REAL  ,  DIMENSION(ILG) :: ZSNFT,ZCLRR,ZCLRS,ZCLFR,ZCLFS,ZCLFRM
-      REAL  ,  DIMENSION(ILG) :: ZCLFSM,ZRCLR,ZSCLR
-C
-      LOGICAL LO,LO1,LO2
-      COMMON /HTCP/   T1S,T2S,AI,BI,AW,BW,SLP
-      COMMON /PARAMS/ WW,TWW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
-      COMMON /PARAMS/ RGASV,CPRESV
-      COMMON /PARAM1/ PI,     RVORD, TFREZ, HS,   HV,   DAYLNT
-      COMMON /EPS   / A,B,EPS1,EPS2    
-C
-C     * THERE MUST BE NO CLOUD WITHIN FIRST "LEV1" LAYERS FOR RADIATION
-C     * TO WORK PROPERLY. THIS IS DEFINED IN THE "TOPLW" SUBROUTINE
-C     * CALLED AT THE BEGINNING OF THE MODEL.
-C
-      COMMON /ITOPLW/ LEV1
-C
-C     * PARAMETERS USED IN NEW SATURATION VAPOUR PRESSURE FORMULATION.
-C
-      COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
-                                                                      
-C     * B) COMPUTES THE RATIO OF LATENT HEAT OF VAPORIZATION OF      
-C     *    WATER OR ICE TO THE SPECIFIC HEAT OF AIR AT CONSTANT      
-C     *    PRESSURE CP.                                              
-                                                                     
-      TW(TTT)     = AW-BW*TTT                                        
-      TI(TTT)     = AI-BI*TTT                                        
-      HTVOCP(TTT,UUU) = UUU*TW(TTT) + (1.-UUU)*TI(TTT)               
-                                                                     
-C     * C) COMPUTES THE SATURATION VAPOUR PRESSURE OVER WATER OR ICE.
-C
-      ESW(TTT)    = EXP(RW1+RW2/TTT)*TTT**RW3
-      ESI(TTT)    = EXP(RI1+RI2/TTT)*TTT**RI3
-c     ESTEFF(TTT,UUU) = (1.-UUU)*ESW(TTT) + UUU*ESI(TTT)   
-C
-      DATA ZERO,ONE /0., 1./
-      DATA ZRIMIN,ZRFLNL_MAX/1.E-5, 0.028/
-C=======================================================================
-C
-C*    SECURITY PARAMETERS.
-C     --------------------
-C
-      ZSEC=1.E-9
-      ZSECFRL=1.E-7
-      ZEPCLC=1.E-2
-C
-C*    COMPUTATIONAL CONSTANTS.
-C     ------------- ----------
-C
-C         1. INPUT
- 100  CONTINUE
-C
-C     * XU AND RANDALL CONSTANTS (COMMENTED-OUT ONES ARE THEIR
-C     * ORIGINAL VALUES!).
-C
-      ZCGAMMA=-0.49
-      ZCXU=100.
-      ZCP=0.25
-C
-      API=3.1415926535897
-      RHOH2O=1000.
-C          RHOSNO ---> BULK DENSITY OF SNOW
-      RHOSNO=100.
-      CP=1004.5
-      ZMELTP2=T1S+2.
-      PREF=101325.
-      ZRT=0.9
-      NEX=4
-      ZRS=0.975
-      ZCLOIA=1.0E+02
-      ZRHSC=0.4
-      ZSATSC=0.8
-      ZTHOMI=238.16
-      ZN0S=3.E6
-      ZRHOI=500.
-C
-C
-C     * DEFINE FACTORS FOR AUTOCONVERSION, ICE CRYSTAL FALL VELOCITY,
-C     * ACCRETION AND SECOND INDIRECT EFFECT, BASED ON WHETHER PAM 
-C     * APPROACH IS BEING USED OR NOT.
-C
-      IF ( IPAM .NE. 1 ) THEN
-        I2NDIE=1
-        COAUT=3.
-        FACAUT=1.3E+09/1.08E+10
-        FACACC=15.
-        UICEFAC=4200.
-      ELSE
-        I2NDIE=1
-        COAUT=3.
-        FACAUT=2.E+09/1.08E+10
-        FACACC=10.
-        UICEFAC=4200.
-      ENDIF
+  !
+  !     * internal work arrays.
+  !
+  real  ,  dimension(ilg,ilev)  :: zcraut
+  real  ,  dimension(ilg,ilev)  :: zfrac
+  real  ,  dimension(ilg,ilev)  :: zxib
+  real  ,  dimension(ilg,ilev)  :: z
+  real  ,  dimension(ilg,ilev)  :: p
+  real  ,  dimension(ilg,ilev)  :: hmnn
+  real  ,  dimension(ilg,ilev)  :: qtn
+  real  ,  dimension(ilg) :: zdp
+  real  ,  dimension(ilg) :: zevp
+  real  ,  dimension(ilg) :: zfrl
+  real  ,  dimension(ilg) :: zimlt
+  real  ,  dimension(ilg) :: zsmlt
+  real  ,  dimension(ilg) :: zsacl
+  real  ,  dimension(ilg) :: zrpr
+  real  ,  dimension(ilg) :: zspr
+  real  ,  dimension(ilg) :: zsub
+  real  ,  dimension(ilg) :: zxlb
+  real  ,  dimension(ilg) :: zrfln
+  real  ,  dimension(ilg) :: zsfln
+  real  ,  dimension(ilg) :: zqnl
+  real  ,  dimension(ilg) :: ztfall
+  real  ,  dimension(ilg) :: zfallo
+  real  ,  dimension(ilg) :: zfalli
+  real  ,  dimension(ilg) :: zsaci
+  real  ,  dimension(ilg) :: zsaut
+  real  ,  dimension(ilg) :: qcw
+  real  ,  dimension(ilg) :: ssh
+  real  ,  dimension(ilg) :: rrl
+  real  ,  dimension(ilg) :: cpm
+  real  ,  dimension(ilg) :: almix
+  real  ,  dimension(ilg) :: dhldz
+  real  ,  dimension(ilg) :: drwdz
+  real  ,  dimension(ilg) :: pmbs
+  real  ,  dimension(ilg) :: flagest
+  real  ,  dimension(ilg) :: rat
+  real  ,  dimension(ilg) :: vtr
+  real  ,  dimension(ilg) :: zrnft
+  real  ,  dimension(ilg) :: zsnft
+  real  ,  dimension(ilg) :: zclrr
+  real  ,  dimension(ilg) :: zclrs
+  real  ,  dimension(ilg) :: zclfr
+  real  ,  dimension(ilg) :: zclfs
+  real  ,  dimension(ilg) :: zclfrm
+  real  ,  dimension(ilg) :: zclfsm
+  real  ,  dimension(ilg) :: zrclr
+  real  ,  dimension(ilg) :: zsclr
+  !
+  logical lo,lo1,lo2
+  common /htcp/   t1s,t2s,ai,bi,aw,bw,slp
+  common /params/ ww,tww,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
+  common /params/ rgasv,cpresv
+  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
+  common /eps   / a,b,eps1,eps2
+  !
+  !     * there must be no cloud within first "LEV1" layers for radiation
+  !     * to work properly. this is defined in the "TOPLW" subroutine
+  !     * called at the beginning of the model.
+  !
+  common /itoplw/ lev1
+  !
+  !     * parameters used in new saturation vapour pressure formulation.
+  !
+  common /estwi/ rw1,rw2,rw3,ri1,ri2,ri3
 
-      COACC=1.15
-      COTMP1=COAUT-2.
-      COTMP2=COACC-1.
-      ZCSAUT=50.
-      ZCDNMIN=1.E6
-      ZQTMST=1./ZTMST
-      ZCONS2=1./(ZTMST*GRAV)
-      ZEAC=0.7
-      WCMIN=0.00001
-      EPSLIM=0.001
-C
-C
-C          SCE    ---> SCHMIDT NUMBER
-      SCE= 0.64
-C          ZNU     ---> KINEMATIC VISCOSITY OF AIR
-      ZNU= 0.1346E-4
-C          THERCO ---> THERMAL CONDUCTIVITY OF AIR (AT 0 CELSIUS)
-      THERCO= 2.43E-2
-C          PSI    ---> WATER VAPOR DIFFUSIVITY 
-      PSI= 0.211E-4
-C          NZEROS ---> INTERCEPT PARAMETER FOR SNOW DISTRIBUTION
-      ZNZEROS= 3.0E6
-C          A19    ---> C-PARAMETER IN SNOW FALL VELOCITY
-      A19= 4.8361
-      FACT = 0.4495*(SCE**0.33)*((A19/ZNU)**0.5)
-      YFR=0.50
-      EXPM1=EXP(-1.)
-      FACTE=1./EPS1-1.
-C          RNZEROS ---> INTERCEPT PARAMETER FOR RAIN DISTRIBUTION
-      RNZEROS= 8.0E6 ! m-4
-C
-C*         2.  QUANTITIES NEEDED FOR
-C*             ---------- ------ ---
-C*                CONDENSATION AND PRECIPITATION CALCULATIONS.
-C*                ------------ --- ------------- ------------
-C
-C*         2.0     INITIALIZE FIELDS.
-C
-      DO 201 JK=1,ILEV
-      DO 201 IL=IL1,IL2
-        RH     (IL,JK)=0.
-        ZCLF   (IL,JK)=0.
-        ZFEVAP (IL,JK)=0.
-        ZMRATEP(IL,JK)=0.
-        ZFSNOW (IL,JK)=0.
-        ZMLWC  (IL,JK)=0.
-        ZCRAUT (IL,JK)=1.
-        QC     (IL,JK)=0.
-        RHC    (IL,JK)=0.
-        ZFSUBL (IL,JK)=0.
-        ZFRAIN (IL,JK)=0.
-        CLRFR  (IL,JK)=0.
-        CLRFS  (IL,JK)=0.
-        IF(ISAVLS.NE.0) THEN
-          RAINROL(IL,JK)=0.
-          SNOWROL(IL,JK)=0.
-        ENDIF
-  201 CONTINUE
-C
-      DO 202 IL=IL1,IL2
-        ZRFL(IL)=0.
-        ZSFL(IL)=0.
-        ZSMLT(IL)=0.
-        ZRFLN(IL)=0.
-        ZSFLN(IL)=0.
-        ZFALLI(IL)=0.
-        ZFALLO(IL)=0.
-        ZRNFT(IL)=0.
-        ZCLRR(IL)=1.
-        ZCLFR(IL)=0.
-        ZSNFT(IL)=0.
-        ZCLRS(IL)=1.
-        ZCLFS(IL)=0.
- 202  CONTINUE
-C
-C*         2.1    CALCULATE WATER/ICE FRACTION.
-C
-      MSG=ILEV-LEVS
-      DO 210 JK=ILEV,1,-1
-      DO 210 IL=IL1,IL2
-        P(IL,JK)   = SHJ(IL,JK) * PRESSG(IL)
-        IF( XROW(IL,JK+1,IIWC).GT.ZSECFRL ) THEN
-          ZFRAC(IL,JK)=1./(1.+XROW(IL,JK+1,ILWC)/XROW(IL,JK+1,IIWC))
-        ELSE
-          IF ( XROW(IL,JK+1,ILWC).GT.ZSECFRL ) THEN
-            ZFRAC(IL,JK)=0.
-          ELSE
-C 
-C           * COMPUTE THE FRACTIONAL PROBABILITY OF WATER PHASE      
-C           * EXISTING AS A FUNCTION OF TEMPERATURE (FROM ROCKEL,     
-C           * RASCHKE AND WEYRES, BEITR. PHYS. ATMOSPH., 1991.)       
-C
-            FRACW = MERGE( 1.,    
-     1                  0.0059+0.9941*EXP(-0.003102*(T1S-TH(IL,JK))**2),
-     2                  TH(IL,JK).GE.T1S )  
-            ZFRAC(IL,JK)=1.-FRACW
-          ENDIF
-        ENDIF 
-  210 CONTINUE
-C                                                                       
-C     * CALCULATE LOCAL HEIGHT (M) AND VARIANCE.
-C                             
-      ROG=RGAS/GRAV                                                     
-      DO 30 IL=IL1,IL2                                                  
-        Z(IL,ILEV)     = ROG*TF(IL,ILEV)*LOG(PRESSG(IL)/P(IL,ILEV))  
-   30 CONTINUE                                                          
-      ILEVM=ILEV-1 
-C
-      DO 40 JK=ILEVM,1,-1
-      DO 40 IL=IL1,IL2                                 
-        Z(IL,JK)=Z (IL,JK+1)+ROG*TF(IL,JK)*LOG(P(IL,JK+1)/P(IL,JK))   
-   40 CONTINUE
-C
-      DSR=1.
-      CSIGMA=0.2
-      DO 50 JK=1,ILEV
-        JKP = JK+1
-        DO 45 IL=IL1,IL2                                 
-C
-C         * TOTAL WATER MIXING RATIO AND LIQUID WATER STATIC ENERGY,
-C         * AND DRY STATIC ENERGY.
-C 
-          QCWX=(XROW(IL,JKP,ILWC)+XROW(IL,JKP,IIWC))*DSR
-          QR=QV(IL,JK)*DSR
-          QTN(IL,JK)=QR+QCWX
-          IF ( QTN(IL,JK).LE.0. ) CALL WRN('COND10',-1)
-c         QTN(IL,JK)=MAX(QTN(IL,JK),0.) 
-          DST=CPRES*TH(IL,JK)+GRAV*Z(IL,JK)
-          RRLX=(1.-ZFRAC(IL,JK))*HV+ZFRAC(IL,JK)*HS
-          HMNN(IL,JK)=DST-RRLX*QCWX
-   45   CONTINUE
-   50 CONTINUE
-C
-C     * CLOUD FRACTION, EVAPORATION, AND CONDENSATION FROM STATISTICAL
-C     * CLOUD SCHEME.
-C
-      ICVSG=1
-      ISUBG=1
-      DO 240 JK=1,ILEV
-       JKP = JK+1
-       DO 200 IL=IL1,IL2
-        PMBS(IL)=0.01*P(IL,JK)
-        RRL(IL)=(1.-ZFRAC(IL,JK))*HV+ZFRAC(IL,JK)*HS
-        CPM(IL)=CPRES
-C
-        ALMIX(IL)=MAX(ALMC(IL,JK),ALMX(IL,JK),10.)
-C
-        IF(JK.GT.1)                              THEN
-          DZ       =Z   (IL,JK-1)-Z  (IL,JK)
-          DHLDZ(IL)=(HMNN(IL,JK-1)-HMNN(IL,JK))/DZ
-          DRWDZ(IL)=(QTN (IL,JK-1)-QTN (IL,JK))/DZ
-        ELSE
-          DHLDZ(IL)=0.
-          DRWDZ(IL)=0.
-        ENDIF  
-C
-        TX=TH(IL,JK)
-        EST=(1.-ZFRAC(IL,JK))*ESW(TX)+ZFRAC(IL,JK)*ESI(TX)
-        IF(JK.GT.LEV1 .AND.
-     1     EST.LT.PMBS(IL) .AND. PMBS(IL).GE.10.)    THEN
-          FLAGEST(IL)=1.
-        ELSE
-          FLAGEST(IL)=0.
-        ENDIF
-  200  CONTINUE
-C
-       ICALL=1
-       CALL STATCLD5(QCW,ZCLF(1,JK),CVAR(1,JK),ZCRAUT(1,JK),
-     1               QCWVAR(1,JK),SSH,CVSG(1,JK),QTN(1,JK),
-     2               HMNN(1,JK),ZFRAC(1,JK),CPM,
-     3               PMBS,Z(1,JK),RRL,CVDU(1,JK),FLAGEST,
-     4               ALMIX,DHLDZ,DRWDZ,I2NDIE,
-     5               GRAV,ZTMST,ILEV,ILG,IL1,IL2,ICVSG,ISUBG,
-     6               JK,ICALL                               )
-C
-       DO 220 IL=IL1,IL2
-        QCWI=ZFRAC(IL,JK)*QCW(IL)/DSR
-        QCWL=(1.-ZFRAC(IL,JK))*QCW(IL)/DSR
-C
-C       * CONDENSATION AND EVAPORATION.
-C
-        ZCND=QCWL-XROW(IL,JKP,ILWC)
-        ZDEP=QCWI-XROW(IL,JKP,IIWC)
-        ZCND=MAX(ZCND,-XROW(IL,JKP,ILWC))
-        ZDEP=MAX(ZDEP,-XROW(IL,JKP,IIWC))
-        ASUM=ZCND+ZDEP
-        ASCL=1.
-        IF ( ASUM.GT.0. ) THEN
-          ASCL=MIN(MAX((QV(IL,JK)-ZSEC)/ASUM,0.),1.)
-        ENDIF
-        ZLVDCP=HTVOCP(TH(IL,JK),1.)
-        ZLSDCP=HTVOCP(TH(IL,JK),0.)
-        ZCND=ASCL*ZCND
-        ZDEP=ASCL*ZDEP
-C
-C       * UPDATE TEMPERATURE, VAPOUR, AND CONDENSATE.
-C
-        TH(IL,JK)=TH(IL,JK)+ZCND*ZLVDCP+ZDEP*ZLSDCP
-        QV(IL,JK)=QV(IL,JK)-ZCND-ZDEP
-        XROW(IL,JKP,ILWC)=XROW(IL,JKP,ILWC)+ZCND
-        XROW(IL,JKP,IIWC)=XROW(IL,JKP,IIWC)+ZDEP
-        IF(ISAVLS.NE.0) THEN
-          CNDROL (IL,JK)=ZCND*ZQTMST
-          DEPROL (IL,JK)=ZDEP*ZQTMST
-        ENDIF
-C
-C       * RELATIVE HUMIDITY FOR ALL- AND CLEAR-SKY. THE RELATIVE
-C       * HUMIDITY IS CALCULATED BASED ON THE VAPOUR PRESSURE IF THE
-C       * SATURATION VAPOUR PRESSURE EXCEEDS THE TOTAL AIR PRESSURE,
-C       * I.E. FOR CONDITIONS THAT DO NOT PERMIT FORMATION OF CLOUDS.
-C       * OTHERWISE, THE RELATIVE HUMIDITY IS CALCULATED BASED ON
-C       * SPECIFIC HUMIDITY (SEE CHAPTER 4 IN EMANUEL'S TEXTBOOK ON
-C       * CONVECTION) IN ORDER TO PERMIT CALCULATIONS FOR CLEAR-SKY.
-C
-        IF (FLAGEST(IL).LE.0.)                         THEN
-          QC(IL,JK)=QV(IL,JK)
-          TX=TH(IL,JK)
-          EST=(1.-ZFRAC(IL,JK))*ESW(TX)+ZFRAC(IL,JK)*ESI(TX)
-          EV=PMBS(IL)*QV(IL,JK)/((1.-QV(IL,JK))*EPS1+QV(IL,JK))
-          RHC(IL,JK)=MIN(MAX(EV/EST,0.),1.)
-          RH (IL,JK)=RHC(IL,JK)
-        ELSE
-          IF(ZCLF(IL,JK).LT..99) THEN
-            QC (IL,JK)=(QV(IL,JK)-ZCLF(IL,JK)*SSH(IL))/(1.-ZCLF(IL,JK))
-            RHC(IL,JK)=MIN(MAX((QC(IL,JK)*(1.+SSH(IL)*FACTE))
-     1                      /(SSH(IL)*(1.+QC(IL,JK)*FACTE)),0.),1.)
-            RH (IL,JK)=ZCLF(IL,JK)+(1.-ZCLF(IL,JK))*RHC(IL,JK)
-          ELSE
-            QC (IL,JK)=QV(IL,JK)
-            RH (IL,JK)=1.
-            RHC(IL,JK)=RH(IL,JK)
-          ENDIF
-        ENDIF
-C
-C       * DIAGNOSE LIQUID WATER STATIC ENERGY AND TOTAL WATER
-C       * IN THE CLEAR-SKY ENVIRONMENT OF THE CLOUD.
-C
-        QTNC(IL,JK)=QC(IL,JK)*DSR
-        DST=CPRES*TH(IL,JK)+GRAV*Z(IL,JK)
-        HMNNC(IL,JK)=DST
-  220  CONTINUE
-  240 CONTINUE 
-C
-      IF ( IPAM .NE. 1 ) THEN
-C
-C       * MASS SCALING FACTOR. ASSUME THAT ALL SULPHATE AEROSOL
-C       * IS IN THE FORM OF SO4.
-C     
-        SO4MASS=96.058/32.064
-        SSAMASS=22.990/58.443
-        SSCMASS=22.990/58.443
-C
-C       * CALCULATE CLOUD DROPLET NUMBER CONCENTRATION (IN DROPLETS/M**3)
-C       * USING SEMI-EMPIRICAL PARAMETERIZATION.
-C
-        DO 300 L=1,ILEV
-        DO 300 IL=IL1,IL2
-          ZRHO0=P(IL,L)/(RGAS*TH(IL,L))
-          CSO4=XROW(IL,L+1,ISO4)*SO4MASS*ZRHO0*1.E+09
-          PCDNC=100.*CSO4**0.2
-          PCDNC=PCDNC*0.6
-          ZCDN(IL,L)=MAX(1.E+06*PCDNC,ZCDNMIN)
-  300   CONTINUE
-      ENDIF
-C
-C     * SEDIMENTATION OF ICE CRYSTALS.
-C
-      DO JK=LEV1,ILEV 
-        JKP=JK+1
-        DO IL=IL1,IL2
-C
-C         * DENSITY OF WET AIR AND LAYER DEPTH.
-C
-          ZRHO0=P(IL,JK)/(RGAS*TH(IL,JK))
-          DZ=LOG(SHTJ(IL,JK+1)/SHTJ(IL,JK))*RGAS*TH(IL,JK)/GRAV
-C
-C         * IN-CLOUD ICE CONTENT FOR EQUIVILENT RADIUS
-C         * CALCULATION (KEPT AS SCALAR TO AVOID UNNECESSARY
-C         * MEMORY MOVEMENT!)
-C
-          ZXIBIC=XROW(IL,JKP,IIWC)
-          IF(ZCLF(IL,JK).GT.ZEPCLC.AND.XROW(IL,JKP,IIWC).GT.ZSEC)
-     1       ZXIBIC=XROW(IL,JKP,IIWC)/ZCLF(IL,JK)
-C
-C         * ICE PARTICLE SIZE.
-C
-          WCFAC=MAX(ZXIBIC*ZRHO0*1000.,WCMIN)
-          ZRIEFF0=83.8*WCFAC**0.216
-          ZRIH0=-2261.236+SQRT(5113188.044+2809.*ZRIEFF0**3)
-          ZRI=MAX(ZRIMIN,1.E-6*ZRIH0**(1./3.))
-C
-C         * TERMINAL FALL VELOCITY.
-C
-          UICE =UICEFAC*2.*ZRI*(1.3/ZRHO0)**0.35*ZRHO0
-C
-C         * ICE TENDENCY FROM FALLING OF ICE.
-C
-          ZFALLO(IL)=ZFALLI(IL)
-          ZFALLI(IL)=MIN(UICE,.99*DZ/ZTMST)*XROW(IL,JKP,IIWC)*ZRHO0
-          IF(JK.EQ.ILEV) ZFALLI(IL)=0.  !ensure zero flux at surface
-          ZTFALL(IL)=GRAV*(ZFALLO(IL)-ZFALLI(IL))
-     1              /(DSHJ(IL,JK)*PRESSG(IL))
-C
-C         * UPDATE ICE MIXING RATIO.
-C
-          XROW(IL,JKP,IIWC)=XROW(IL,JKP,IIWC)+ZTFALL(IL)*ZTMST
-          IF(ISAVLS.NE.0) THEN
-             SEDIROL(IL,JK) = ZTFALL(IL)
-          END IF
-        ENDDO
-      ENDDO
-C
-      DO 700 JK=LEV1,ILEV
-      JKP=JK+1
-      ZSR=0.
-      ZSS=0.
-      DO 410 IL=IL1,IL2
-      ZLVDCP=HTVOCP(TH(IL,JK),ONE)
-      ZLSDCP=HTVOCP(TH(IL,JK),ZERO)
-      ZLFDCP=ZLSDCP-ZLVDCP
-      ZFRL(IL)=0.
-      ZRPR(IL)=0.
-      ZSPR(IL)=0.
-      ZIMLT(IL)=0.
-      ZSACL(IL)=0.
-      ZSAUT(IL)=0.
-      ZSACI(IL)=0.
-      RAT(IL)=1.
-C
-C     * RAIN AREA FRACTION FROM MAXIMUM/RANDOM CLOUD OVERLAP ASSUMPTION.
-C     * ONLY CLOUDS THAT ARE SUBJECT TO WARM RAIN PROCESSES ARE 
-C     * CONSIDERED.
-C
-       ZCLFRM(IL)=ZCLFR(IL)
-       IF ( ZRFLN(IL) .GT. 1.E-20 ) THEN
-         ZCLFR(IL)=ZCLF(IL,JK)
-       ELSE
-         ZCLFR(IL)=0.
-       ENDIF
-       IF ( ZCLFRM(IL).LT.1. ) THEN
-         ZCLRR(IL)=ZCLRR(IL)*(1.-MAX(ZCLFR(IL),ZCLFRM(IL)))
-     1                      /(1.-ZCLFRM(IL))
-       ENDIF
-       ZRNFT(IL)=1.-ZCLRR(IL)
-C
-C      * FRACTION OF GRID CELL FOR WHICH CLEAR-SKY IS AFFECTED BY RAIN.
-C
-       ZRCLR(IL)=MIN(MAX(ZRNFT(IL)-ZCLFR(IL),0.),1.)
-C
-C     * SNOW AREA FRACTION FROM MAXIMUM/RANDOM CLOUD OVERLAP ASSUMPTION.
-C     * ONLY CLOUDS THAT ARE AFFECTED BY SNOW ARE CONSIDERED.
-C
-       ZCLFSM(IL)=ZCLFS(IL)
-       IF ( ZSFLN(IL) .GT. 1.E-20 ) THEN
-         ZCLFS(IL)=ZCLF(IL,JK)
-       ELSE
-         ZCLFS(IL)=0.
-       ENDIF
-       IF ( ZCLFSM(IL).LT.1. ) THEN
-         ZCLRS(IL)=ZCLRS(IL)*(1.-MAX(ZCLFS(IL),ZCLFSM(IL)))
-     1                      /(1.-ZCLFSM(IL))
-       ENDIF
-       ZSNFT(IL)=1.-ZCLRS(IL)
-C
-C      * FRACTION OF GRID CELL FOR WHICH CLEAR-SKY IS AFFECTED BY SNOW.
-C
-       ZSCLR(IL)=MIN(MAX(ZSNFT(IL)-ZCLFS(IL),0.),1.)
-C
-C*       3.0    CALCULATION OF CLOUD WATER AND CLOUD ICE IN THE
-C*              CLOUDY AND CLOUD FREE PART OF THE GRID BOX FOR T-1
-C
-      ZXLB(IL)=XROW(IL,JK+1,ILWC)
-      ZXIB(IL,JK)=XROW(IL,JK+1,IIWC)
+  !     * b) computes the ratio of latent heat of vaporization of
+  !     *    water or ice to the specific heat of air at constant
+  !     *    pressure cp.
+  real :: esi
+  real :: esw
+  real :: htvocp
+  real :: ti
+  real :: tw
+  tw(ttt)     = aw - bw * ttt
+  ti(ttt)     = ai - bi * ttt
+  htvocp(ttt,uuu) = uuu * tw(ttt) + (1. - uuu) * ti(ttt)
 
-      ZXLMA=ZXLB(IL)
-      ZXIMA=ZXIB(IL,JK)
-      ZQNL(IL)=ZCDN(IL,JK)
+  !     * c) computes the saturation vapour pressure over water or ice.
+  !
+  esw(ttt)    = exp(rw1 + rw2/ttt) * ttt ** rw3
+  esi(ttt)    = exp(ri1 + ri2/ttt) * ttt ** ri3
+  !     esteff(ttt,uuu) = (1.-uuu)*esw(ttt) + uuu*esi(ttt)
+  !
+  data zero,one /0., 1./
+  data zrimin,zrflnl_max/1.e-5, 0.028/
+  !=======================================================================
+  !
+  !*    security parameters.
+  !     --------------------
+  !
+  zsec = 1.e-9
+  zsecfrl = 1.e-7
+  zepclc = 1.e-2
+  !
+  !*    computational constants.
+  !     ------------- ----------
+  !
+  !         1. input
+  !
+  !     * xu and randall constants (commented-out ones are their
+  !     * original values !).
+  !
+  zcgamma = - 0.49
+  zcxu = 100.
+  zcp = 0.25
+  !
+  api = 3.1415926535897
+  rhoh2o = 1000.
+  !          rhosno ---> bulk density of snow
+  rhosno = 100.
+  cp = 1004.5
+  zmeltp2 = t1s + 2.
+  pref = 101325.
+  zrt = 0.9
+  nex = 4
+  zrs = 0.975
+  zcloia = 1.0e+02
+  zrhsc = 0.4
+  zsatsc = 0.8
+  zthomi = 238.16
+  zn0s = 3.e6
+  zrhoi = 500.
+  !
+  !
+  !     * define factors for autoconversion, ice crystal fall velocity,
+  !     * accretion and second indirect effect, based on whether pam
+  !     * approach is being used or not.
+  !
+  if (ipam /= 1) then
+    i2ndie = 1
+    coaut = 3.
+    facaut = 1.3e+09/1.08e+10
+    facacc = 15.
+    uicefac = 4200.
+  else
+    i2ndie = 1
+    coaut = 3.
+    facaut = 2.e+09/1.08e+10
+    facacc = 10.
+    uicefac = 4200.
+  end if
 
-      IF(ZCLF(IL,JK).GT.ZEPCLC.AND.XROW(IL,JK+1,ILWC).GT.ZSEC) THEN
-       ZXLB(IL)=XROW(IL,JK+1,ILWC)/ZCLF(IL,JK)
-       ZXLMA=0.
-      ENDIF
-      IF(ZCLF(IL,JK).GT.ZEPCLC.AND.XROW(IL,JK+1,IIWC).GT.ZSEC) THEN
-       ZXIB(IL,JK)=XROW(IL,JK+1,IIWC)/ZCLF(IL,JK)
-       ZXIMA=0.
-      ENDIF
-C                                                                       
-C*       3.1    MELTING OF INCOMING SNOW AND
-C
-      ZDP(IL)=DSHJ(IL,JK)*PRESSG(IL)
-      ZCONS=ZCONS2*ZDP(IL)/ZLFDCP
-      ZSNMLT=MIN(ZSFL(IL),ZCONS*MAX(ZERO,(TH(IL,JK)-ZMELTP2)))
-      ZSMLT(IL)=ZSMLT(IL)+ZSNMLT
-      ZRFLN(IL)=ZRFL(IL)+ZSNMLT
-      ZSFLN(IL)=MAX(ZSFL(IL)-ZSNMLT,ZERO)
-      ZDT=-ZSNMLT/ZCONS
-      TH(IL,JK)=TH(IL,JK)+ZDT
-      IF(ISAVLS.NE.0) THEN
-        MLTSROL(IL,JK)=ZSNMLT*GRAV/ZDP(IL)
-      ENDIF
-C
-C*       3.2    INSTANTENOUS MELTING OF CLOUD ICE AND
-C
-      IF (TH(IL,JK).GE.T1S) THEN
-       ZIMLT(IL)=ZXIB(IL,JK)*ZCLF(IL,JK)
-       TH(IL,JK)=TH(IL,JK)-ZLFDCP*ZIMLT(IL)
-       ZXLB(IL)=ZXLB(IL)+ZXIB(IL,JK)
-       ZXIB(IL,JK)=0.
-       IF(ISAVLS.NE.0) THEN
-         MLTIROL(IL,JK)=ZIMLT(IL)*ZQTMST
-       ENDIF
-      ENDIF 
-C
-C*       3.3    INSTANTENOUS FREEZING OF CLOUD WATER
-C
-      IF (TH(IL,JK).LE.ZTHOMI) THEN
-       ZIMLT(IL)=-ZXLB(IL)*ZCLF(IL,JK)
-       TH(IL,JK)=TH(IL,JK)-ZLFDCP*ZIMLT(IL)
-       ZXIB(IL,JK)=ZXIB(IL,JK)+ZXLB(IL)
-       ZXLB(IL)=0.
-       IF(ISAVLS.NE.0) THEN
-         FRHROL (IL,JK)=-ZIMLT(IL)*ZQTMST
-       ENDIF
-      ENDIF
-      ZXLB(IL)=ZXLB(IL)+(1.-ZFRAC(IL,JK))*DQLDT(IL,JK)
-      ZXIB(IL,JK)=ZXIB(IL,JK)+ZFRAC(IL,JK)*DQLDT(IL,JK)
-C
-C*       3.6    FREEZING OF CLOUD WATER BETWEEN 238 AND 273 K
-C
-      ZRHO0=P(IL,JK)/(RGAS*TH(IL,JK))
-      LO=ZXLB(IL)*ZCLF(IL,JK).GE.ZSEC
-     1   .AND.TH(IL,JK).LT.T1S.AND.TH(IL,JK).GT.ZTHOMI
-      IF (LO) THEN
-       ZFRL(IL)=100.*(EXP(0.66*(T1S-TH(IL,JK)))-1.)*
-     1  ZRHO0*0.001/ZQNL(IL)*ZTMST
-C******************************************************************
-C      * NOTE THAT THE FOLLOWING EXPRESSION IS ESSENTIALLY
-C      * BOUNDING ZFRL SO THAT IT APPROACHES ZXLB AS IT GETS
-C      * BIG ENOUGH (IE DOESN'T REMOVE MORE THAN ZXLB).
-C      * WE PROBABLY SHOULD REPLACE THIS BY THE EXPONENTIAL
-C      * EXPRESSION USED ELSEWHERE (TO TEST?)
-C
-C*******************************************************************
-       ZFRL(IL)=ZFRL(IL)*ZXLB(IL)*ZXLB(IL)/(1.+ZFRL(IL)*ZXLB(IL))
-       IF(ISAVLS.NE.0) THEN
-         FRKTEMP=ZFRL(IL)*ZQTMST
-       ENDIF
-       ZRADL=(0.75*ZXLB(IL)*ZRHO0/(API*RHOH2O*ZQNL(IL)))**(1./3.)
-       ZF1=4.*API*ZRADL*ZQNL(IL)*2.E5*(270.16-TH(IL,JK))/ZRHO0
-       ZF1=MAX(ZERO,ZF1)
-       ZFRL(IL)=ZFRL(IL)+ZTMST*1.4E-20*ZF1
-       ZFRL(IL)=MAX(ZERO,MIN(ZFRL(IL),ZXLB(IL)))
-       ZXLB(IL)=ZXLB(IL)-ZFRL(IL)
-       ZXIB(IL,JK)=ZXIB(IL,JK)+ZFRL(IL)
-       ZFRL(IL)=ZCLF(IL,JK)*ZFRL(IL)
-       ZXLB(IL)=MAX(ZXLB(IL),ZERO)
-       IF(ISAVLS.NE.0) THEN
-         FRSTEMP=1.4E-20*ZF1
-         XSUM=ZCLF(IL,JK)*(FRKTEMP+FRSTEMP)*ZTMST
-         IF ( XSUM > 0. ) THEN
-           FRKROL(IL,JK)=FRKTEMP*(ZFRL(IL)/XSUM)*ZCLF(IL,JK)
-           FRSROL(IL,JK)=FRSTEMP*(ZFRL(IL)/XSUM)*ZCLF(IL,JK)
-         ENDIF
-       ENDIF
-      ENDIF
-C
-C     * NEW TEMPERATURE AND MOISTURE.
-C
-      ZLVDCP=HTVOCP(TH(IL,JK),ONE)
-      ZLSDCP=HTVOCP(TH(IL,JK),ZERO)
-      ZLFDCP=ZLSDCP-ZLVDCP
-      TH(IL,JK)=TH(IL,JK)+ZLFDCP*ZFRL(IL)
-  410 CONTINUE
-C
-C*       4.  CLOUD PHYSICS AND PRECIPITATION FLUXES.
-C            ----- ------- --- ------------- ------
-C
-      DO 425 IL=IL1,IL2
-C
-C      * 4.1 WARM CLOUD PHYSICS (AFTER KHAIROUTDINOV AND KOGAN, 2000).
-C            
-       ZRHO0=P(IL,JK)/(RGAS*TH(IL,JK))
-       ZQRHO0=1.3/ZRHO0
-C
-C      * RAIN WATER MIXING RATIO FROM RAINFALL RATE (ROTSTAYN, 1997)
-C
-       ZXRP1=0.
-       VTR(IL)=0.
-       AKR=141.4
-       IF ( ZRNFT(IL).GT.ZEPCLC ) THEN
-         ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
-         ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
-         IF ( ZRFLNL.GT.1.E-20 ) THEN
-           ALAMBR=714.*(1.2/ZRHO0)**(1./9.)*ZRFLNL**(-0.22)
-           VTR(IL)=1.94*AKR*SQRT(1.2/(ZRHO0*ALAMBR))
-           ZXRP1=ZRFLNL/(ZRHO0*VTR(IL))
-         ENDIF
-       ENDIF
+  coacc = 1.15
+  cotmp1 = coaut - 2.
+  cotmp2 = coacc - 1.
+  zcsaut = 50.
+  zcdnmin = 1.e6
+  zqtmst = 1./ztmst
+  zcons2 = 1./(ztmst * grav)
+  zeac = 0.7
+  wcmin = 0.00001
+  epslim = 0.001
+  !
+  !
+  !          sce    ---> schmidt number
+  sce = 0.64
+  !          znu     ---> kinematic viscosity of air
+  znu = 0.1346e-4
+  !          therco ---> thermal conductivity of air (at 0 celsius)
+  therco = 2.43e-2
+  !          psi    ---> water vapor diffusivity
+  psi = 0.211e-4
+  !          nzeros ---> intercept parameter for snow distribution
+  znzeros = 3.0e6
+  !          a19    ---> c-parameter in snow fall velocity
+  a19 = 4.8361
+  fact = 0.4495 * (sce ** 0.33) * ((a19/znu) ** 0.5)
+  yfr = 0.50
+  expm1 = exp( - 1.)
+  facte = 1./eps1 - 1.
+  !          rnzeros ---> intercept parameter for rain distribution
+  rnzeros = 8.0e6 ! m-4
+  !
+  !*         2.  quantities needed for
+  !*             ---------- ------ ---
+  !*                condensation and precipitation calculations.
+  !*                ------------ --- ------------- ------------
+  !
+  !*         2.0     initialize fields.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      rh     (il,jk) = 0.
+      zclf   (il,jk) = 0.
+      zfevap (il,jk) = 0.
+      zmratep(il,jk) = 0.
+      zfsnow (il,jk) = 0.
+      zmlwc  (il,jk) = 0.
+      zcraut (il,jk) = 1.
+      qc     (il,jk) = 0.
+      rhc    (il,jk) = 0.
+      zfsubl (il,jk) = 0.
+      zfrain (il,jk) = 0.
+      clrfr  (il,jk) = 0.
+      clrfs  (il,jk) = 0.
+      if (isavls /= 0) then
+        rainrol(il,jk) = 0.
+        snowrol(il,jk) = 0.
+      end if
+    end do
+  end do ! loop 201
+  !
+  do il = il1,il2
+    zrfl(il) = 0.
+    zsfl(il) = 0.
+    zsmlt(il) = 0.
+    zrfln(il) = 0.
+    zsfln(il) = 0.
+    zfalli(il) = 0.
+    zfallo(il) = 0.
+    zrnft(il) = 0.
+    zclrr(il) = 1.
+    zclfr(il) = 0.
+    zsnft(il) = 0.
+    zclrs(il) = 1.
+    zclfs(il) = 0.
+  end do ! loop 202
+  !
+  !*         2.1    calculate water/ice fraction.
+  !
+  msg = ilev - levs
+  do jk = ilev,1, - 1
+    do il = il1,il2
+      p(il,jk)   = shj(il,jk) * pressg(il)
+      if (xrow(il,jk + 1,iiwc) > zsecfrl) then
+        zfrac(il,jk) = 1./(1. + xrow(il,jk + 1,ilwc)/xrow(il,jk + 1,iiwc))
+      else
+        if (xrow(il,jk + 1,ilwc) > zsecfrl) then
+          zfrac(il,jk) = 0.
+        else
+          !
+          !           * compute the fractional probability of water phase
+          !           * existing as a function of temperature (from rockel,
+          !           * raschke and weyres, beitr. phys. atmosph., 1991.)
+          !
+          fracw = merge( 1., &
+                    0.0059 + 0.9941 * exp( - 0.003102 * (t1s - th(il,jk)) ** 2), &
+                    th(il,jk) >= t1s)
+          zfrac(il,jk) = 1. - fracw
+        end if
+      end if
+    end do
+  end do ! loop 210
+  !
+  !     * calculate local height (m) and variance.
+  !
+  rog = rgas/grav
+  do il = il1,il2
+    z(il,ilev)     = rog * tf(il,ilev) * log(pressg(il)/p(il,ilev))
+  end do ! loop 30
+  ilevm = ilev - 1
+  !
+  do jk = ilevm,1, - 1
+    do il = il1,il2
+      z(il,jk) = z (il,jk + 1) + rog * tf(il,jk) * log(p(il,jk + 1)/p(il,jk))
+    end do
+  end do ! loop 40
+  !
+  dsr = 1.
+  csigma = 0.2
+  do jk = 1,ilev
+    jkp = jk + 1
+    do il = il1,il2
+      !
+      !         * total water mixing ratio and liquid water static energy,
+      !         * and dry static energy.
+      !
+      qcwx = (xrow(il,jkp,ilwc) + xrow(il,jkp,iiwc)) * dsr
+      qr = qv(il,jk) * dsr
+      qtn(il,jk) = qr + qcwx
+      if (qtn(il,jk) <= 0. ) call wrn('COND10', - 1)
+      !         qtn(il,jk)=max(qtn(il,jk),0.)
+      dst = cpres * th(il,jk) + grav * z(il,jk)
+      rrlx = (1. - zfrac(il,jk)) * hv + zfrac(il,jk) * hs
+      hmnn(il,jk) = dst - rrlx * qcwx
+    end do ! loop 45
+  end do ! loop 50
+  !
+  !     * cloud fraction, evaporation, and condensation from statistical
+  !     * cloud scheme.
+  !
+  icvsg = 1
+  isubg = 1
+  do jk = 1,ilev
+    jkp = jk + 1
+    do il = il1,il2
+      pmbs(il) = 0.01 * p(il,jk)
+      rrl(il) = (1. - zfrac(il,jk)) * hv + zfrac(il,jk) * hs
+      cpm(il) = cpres
+      !
+      almix(il) = max(almc(il,jk),almx(il,jk),10.)
+      !
+      if (jk > 1) then
+        dz       = z   (il,jk - 1) - z  (il,jk)
+        dhldz(il) = (hmnn(il,jk - 1) - hmnn(il,jk))/dz
+        drwdz(il) = (qtn (il,jk - 1) - qtn (il,jk))/dz
+      else
+        dhldz(il) = 0.
+        drwdz(il) = 0.
+      end if
+      !
+      tx = th(il,jk)
+      est = (1. - zfrac(il,jk)) * esw(tx) + zfrac(il,jk) * esi(tx)
+      if (jk > lev1 .and. &
+          est < pmbs(il) .and. pmbs(il) >= 10.) then
+        flagest(il) = 1.
+      else
+        flagest(il) = 0.
+      end if
+    end do ! loop 200
+    !
+    icall = 1
+    call statcld5(qcw,zclf(1,jk),cvar(1,jk),zcraut(1,jk), &
+                     qcwvar(1,jk),ssh,cvsg(1,jk),qtn(1,jk), &
+                     hmnn(1,jk),zfrac(1,jk),cpm, &
+                     pmbs,z(1,jk),rrl,cvdu(1,jk),flagest, &
+                     almix,dhldz,drwdz,i2ndie, &
+                     grav,ztmst,ilev,ilg,il1,il2,icvsg,isubg, &
+                     jk,icall)
+    !
+    do il = il1,il2
+      qcwi = zfrac(il,jk) * qcw(il)/dsr
+      qcwl = (1. - zfrac(il,jk)) * qcw(il)/dsr
+      !
+      !       * condensation and evaporation.
+      !
+      zcnd = qcwl - xrow(il,jkp,ilwc)
+      zdep = qcwi - xrow(il,jkp,iiwc)
+      zcnd = max(zcnd, - xrow(il,jkp,ilwc))
+      zdep = max(zdep, - xrow(il,jkp,iiwc))
+      asum = zcnd + zdep
+      ascl = 1.
+      if (asum > 0. ) then
+        ascl = min(max((qv(il,jk) - zsec)/asum,0.),1.)
+      end if
+      zlvdcp = htvocp(th(il,jk),1.)
+      zlsdcp = htvocp(th(il,jk),0.)
+      zcnd = ascl * zcnd
+      zdep = ascl * zdep
+      !
+      !       * update temperature, vapour, and condensate.
+      !
+      th(il,jk) = th(il,jk) + zcnd * zlvdcp + zdep * zlsdcp
+      qv(il,jk) = qv(il,jk) - zcnd - zdep
+      xrow(il,jkp,ilwc) = xrow(il,jkp,ilwc) + zcnd
+      xrow(il,jkp,iiwc) = xrow(il,jkp,iiwc) + zdep
+      if (isavls /= 0) then
+        cndrol (il,jk) = zcnd * zqtmst
+        deprol (il,jk) = zdep * zqtmst
+      end if
+      !
+      !       * relative humidity for all- and clear-sky. the relative
+      !       * humidity is calculated based on the vapour pressure if the
+      !       * saturation vapour pressure exceeds the total air pressure,
+      !       * i.e. for conditions that do not permit formation of clouds.
+      !       * otherwise, the relative humidity is calculated based on
+      !       * SPECIFIC HUMIDITY (SEE CHAPTER 4 IN EMANUEL'S TEXTBOOK ON
+      !       * convection) in order to permit calculations for clear-sky.
+      !
+      if (flagest(il) <= 0.) then
+        qc(il,jk) = qv(il,jk)
+        tx = th(il,jk)
+        est = (1. - zfrac(il,jk)) * esw(tx) + zfrac(il,jk) * esi(tx)
+        ev = pmbs(il) * qv(il,jk)/((1. - qv(il,jk)) * eps1 + qv(il,jk))
+        rhc(il,jk) = min(max(ev/est,0.),1.)
+        rh (il,jk) = rhc(il,jk)
+      else
+        if (zclf(il,jk) < .99) then
+          qc (il,jk) = (qv(il,jk) - zclf(il,jk) * ssh(il))/(1. - zclf(il,jk))
+          rhc(il,jk) = min(max((qc(il,jk) * (1. + ssh(il) * facte)) &
+                         /(ssh(il) * (1. + qc(il,jk) * facte)),0.),1.)
+          rh (il,jk) = zclf(il,jk) + (1. - zclf(il,jk)) * rhc(il,jk)
+        else
+          qc (il,jk) = qv(il,jk)
+          rh (il,jk) = 1.
+          rhc(il,jk) = rh(il,jk)
+        end if
+      end if
+      !
+      !       * diagnose liquid water static energy and total water
+      !       * in the clear-sky environment of the cloud.
+      !
+      qtnc(il,jk) = qc(il,jk) * dsr
+      dst = cpres * th(il,jk) + grav * z(il,jk)
+      hmnnc(il,jk) = dst
+    end do ! loop 220
+  end do ! loop 240
+  !
+  if (ipam /= 1) then
+    !
+    !       * mass scaling factor. assume that all sulphate aerosol
+    !       * is in the form of so4.
+    !
+    so4mass = 96.058/32.064
+    ssamass = 22.990/58.443
+    sscmass = 22.990/58.443
+    !
+    !       * calculate cloud droplet number concentration (in droplets/m**3)
+    !       * using semi-empirical parameterization.
+    !
+    do l = 1,ilev
+      do il = il1,il2
+        zrho0 = p(il,l)/(rgas * th(il,l))
+        cso4 = xrow(il,l + 1,iso4) * so4mass * zrho0 * 1.e+09
+        pcdnc = 100. * cso4 ** 0.2
+        pcdnc = pcdnc * 0.6
+        zcdn(il,l) = max(1.e+06 * pcdnc,zcdnmin)
+      end do
+    end do ! loop 300
+  end if
+  !
+  !     * sedimentation of ice crystals.
+  !
+  do jk = lev1,ilev
+    jkp = jk + 1
+    do il = il1,il2
+      !
+      !         * density of wet air and layer depth.
+      !
+      zrho0 = p(il,jk)/(rgas * th(il,jk))
+      dz = log(shtj(il,jk + 1)/shtj(il,jk)) * rgas * th(il,jk)/grav
+      !
+      !         * in-cloud ice content for equivilent radius
+      !         * calculation (kept as scalar to avoid unnecessary
+      !         * memory movement !)
+      !
+      zxibic = xrow(il,jkp,iiwc)
+      if (zclf(il,jk) > zepclc .and. xrow(il,jkp,iiwc) > zsec) &
+          zxibic = xrow(il,jkp,iiwc)/zclf(il,jk)
+      !
+      !         * ice particle size.
+      !
+      wcfac = max(zxibic * zrho0 * 1000.,wcmin)
+      zrieff0 = 83.8 * wcfac ** 0.216
+      zrih0 = - 2261.236 + sqrt(5113188.044 + 2809. * zrieff0 ** 3)
+      zri = max(zrimin,1.e-6 * zrih0 ** (1./3.))
+      !
+      !         * terminal fall velocity.
+      !
+      uice = uicefac * 2. * zri * (1.3/zrho0) ** 0.35 * zrho0
+      !
+      !         * ice tendency from falling of ice.
+      !
+      zfallo(il) = zfalli(il)
+      zfalli(il) = min(uice,.99 * dz/ztmst) * xrow(il,jkp,iiwc) * zrho0
+      if (jk == ilev) zfalli(il) = 0.  ! ensure zero flux at surface
+      ztfall(il) = grav * (zfallo(il) - zfalli(il)) &
+                       /(dshj(il,jk) * pressg(il))
+      !
+      !         * update ice mixing ratio.
+      !
+      xrow(il,jkp,iiwc) = xrow(il,jkp,iiwc) + ztfall(il) * ztmst
+      if (isavls /= 0) then
+        sedirol(il,jk) = ztfall(il)
+      end if
+    end do
+  end do
+  !
+  do jk = lev1,ilev
+    jkp = jk + 1
+    zsr = 0.
+    zss = 0.
+    do il = il1,il2
+      zlvdcp = htvocp(th(il,jk),one)
+      zlsdcp = htvocp(th(il,jk),zero)
+      zlfdcp = zlsdcp - zlvdcp
+      zfrl(il) = 0.
+      zrpr(il) = 0.
+      zspr(il) = 0.
+      zimlt(il) = 0.
+      zsacl(il) = 0.
+      zsaut(il) = 0.
+      zsaci(il) = 0.
+      rat(il) = 1.
+      !
+      !     * rain area fraction from maximum/random cloud overlap assumption.
+      !     * only clouds that are subject to warm rain processes are
+      !     * considered.
+      !
+      zclfrm(il) = zclfr(il)
+      if (zrfln(il) > 1.e-20) then
+        zclfr(il) = zclf(il,jk)
+      else
+        zclfr(il) = 0.
+      end if
+      if (zclfrm(il) < 1. ) then
+        zclrr(il) = zclrr(il) * (1. - max(zclfr(il),zclfrm(il))) &
+                     /(1. - zclfrm(il))
+      end if
+      zrnft(il) = 1. - zclrr(il)
+      !
+      !      * fraction of grid cell for which clear-sky is affected by rain.
+      !
+      zrclr(il) = min(max(zrnft(il) - zclfr(il),0.),1.)
+      !
+      !     * snow area fraction from maximum/random cloud overlap assumption.
+      !     * only clouds that are affected by snow are considered.
+      !
+      zclfsm(il) = zclfs(il)
+      if (zsfln(il) > 1.e-20) then
+        zclfs(il) = zclf(il,jk)
+      else
+        zclfs(il) = 0.
+      end if
+      if (zclfsm(il) < 1. ) then
+        zclrs(il) = zclrs(il) * (1. - max(zclfs(il),zclfsm(il))) &
+                     /(1. - zclfsm(il))
+      end if
+      zsnft(il) = 1. - zclrs(il)
+      !
+      !      * fraction of grid cell for which clear-sky is affected by snow.
+      !
+      zsclr(il) = min(max(zsnft(il) - zclfs(il),0.),1.)
+      !
+      !*       3.0    calculation of cloud water and cloud ice in the
+      !*              cloudy and cloud free part of the grid box for t-1
+      !
+      zxlb(il) = xrow(il,jk + 1,ilwc)
+      zxib(il,jk) = xrow(il,jk + 1,iiwc)
 
-       IF (ZXLB(IL)*ZCLF(IL,JK).GE.ZSEC)            THEN
-         ZSEC2=ZSEC
-         CDDFIX=50.
-         IF ( I2NDIE .EQ. 1 ) THEN
-           RVOL=1.E+06*(3.*ZXLB(IL)/(4.*API*RHOH2O*ZQNL(IL)))**(1./3.)
-           BETA6=((RVOL+3.)/RVOL)**(1./3.)
-           R6=BETA6*RVOL
-           R6C=7.5/(ZXLB(IL)**(1./6.)*SQRT(R6))
-           FACAUTN=1.08*FACAUT
-           EP=FACAUTN*1.E+10*(BETA6**6)
-           IF ( R6 >= R6C ) THEN
-             FAAUT=ZCRAUT(IL,JK)*EP/ZQNL(IL)
-           ELSE
-             FAAUT=0.
-           ENDIF
-         ELSE
-           FAAUT=FACAUT*ZCRAUT(IL,JK)*1350.
-           FAAUT=FAAUT*(CDDFIX)**(-1.79)
-         ENDIF
-C
-C        *** INITIAL GUESS.
-C
-         ZQEST1=(ZXLB(IL)**(1.-COAUT)
-     1         -ZTMST*FAAUT*(1.-COAUT))**(1./(1.-COAUT))
-         ZQEST=MIN(MAX(ZQEST1,ZSEC2),ZXLB(IL))
-         FAACC=0.
-         IF ( ZXRP1.GT.ZSEC2 ) THEN
-           FAACC=FACACC*67.*ZXRP1**COACC
-           ZQEST2=(ZXLB(IL)**(1.-COACC)
-     1           -ZTMST*FAACC*(1.-COACC))**(1./(1.-COACC))
-           ZQEST=MAX(MIN(ZQEST,ZQEST2),ZSEC2)
-           APK=-LOG(ZQEST/ZXLB(IL))/ZTMST
-           IF ( ZQEST.LT.ZXLB(IL) .AND. APK.GT.0. ) THEN
-             ALPHA=((1.-ZQEST/ZXLB(IL))*ZXLB(IL)/(APK*ZTMST)-ZQEST)
-     1            /(ZXLB(IL)-ZQEST)
-             ALPHA=MIN(MAX(ALPHA,ZERO),ONE)
-C
-C            *** FIRST ITERATION.
-C
-             AQHAT =ALPHA*ZXLB(IL)+(1.-ALPHA)*ZQEST
-             AQHAT1=AQHAT**COTMP1
-             AQHAT2=AQHAT**COTMP2
-             ATERM1=FAAUT*AQHAT1*ZXLB(IL)+FAACC*AQHAT2
-             ATERM2=FAAUT*AQHAT1*ZQEST   +FAACC*AQHAT2
-             AEXPF =EXP(-FAACC*AQHAT2*ZTMST)
-             AFUN=ATERM1*ZQEST-AEXPF*ATERM2*ZXLB(IL)
-             DQHDQ=1.-ALPHA
-             ATERM3=FAAUT*COTMP1*AQHAT1*DQHDQ/AQHAT
-             ATERM4=FAACC*COTMP2*AQHAT2*DQHDQ/AQHAT
-             ADFUN=ATERM1+ZQEST*(ATERM3*ZXLB(IL)+ATERM4)
-     1            +AEXPF*ZXLB(IL)*(ZTMST*ATERM4*ATERM2
-     2                          -ATERM3*ZQEST+FAAUT*AQHAT1+ATERM4)
-             ZQEST=MAX(ZQEST-AFUN/ADFUN,ZSEC2)
-C
-C            *** SECOND ITERATION.
-C
-             AQHAT =ALPHA*ZXLB(IL)+(1.-ALPHA)*ZQEST
-             AQHAT1=AQHAT**COTMP1
-             AQHAT2=AQHAT**COTMP2
-             ATERM1=FAAUT*AQHAT1*ZXLB(IL)+FAACC*AQHAT2
-             ATERM2=FAAUT*AQHAT1*ZQEST   +FAACC*AQHAT2
-             AEXPF =EXP(-FAACC*AQHAT2*ZTMST)
-             AFUN=ATERM1*ZQEST-AEXPF*ATERM2*ZXLB(IL)
-             DQHDQ=1.-ALPHA
-             ATERM3=FAAUT*COTMP1*AQHAT1*DQHDQ/AQHAT
-             ATERM4=FAACC*COTMP2*AQHAT2*DQHDQ/AQHAT
-             ADFUN=ATERM1+ZQEST*(ATERM3*ZXLB(IL)+ATERM4)
-     1            +AEXPF*ZXLB(IL)*(ZTMST*ATERM4*ATERM2
-     2                          -ATERM3*ZQEST+FAAUT*AQHAT1+ATERM4)
-             ZQEST=MAX(ZQEST-AFUN/ADFUN,ZSEC2)
-C
-C            *** THIRD ITERATION.
-C
-             AQHAT =ALPHA*ZXLB(IL)+(1.-ALPHA)*ZQEST
-             AQHAT1=AQHAT**COTMP1
-             AQHAT2=AQHAT**COTMP2
-             ATERM1=FAAUT*AQHAT1*ZXLB(IL)+FAACC*AQHAT2
-             ATERM2=FAAUT*AQHAT1*ZQEST   +FAACC*AQHAT2
-             AEXPF =EXP(-FAACC*AQHAT2*ZTMST)
-             AFUN=ATERM1*ZQEST-AEXPF*ATERM2*ZXLB(IL)
-             DQHDQ=1.-ALPHA
-             ATERM3=FAAUT*COTMP1*AQHAT1*DQHDQ/AQHAT
-             ATERM4=FAACC*COTMP2*AQHAT2*DQHDQ/AQHAT
-             ADFUN=ATERM1+ZQEST*(ATERM3*ZXLB(IL)+ATERM4)
-     1            +AEXPF*ZXLB(IL)*(ZTMST*ATERM4*ATERM2
-     2                          -ATERM3*ZQEST+FAAUT*AQHAT1+ATERM4)
-             ZQEST=MAX(ZQEST-AFUN/ADFUN,ZSEC2)
-           ENDIF
-         ENDIF
-         ZRPR(IL)=MIN(ZCLF(IL,JK)*ZXLB(IL),
-     1                MAX(-ZCLF(IL,JK)*(ZQEST-ZXLB(IL)),ZERO))
-         IF(ISAVLS.NE.0) THEN
-           APK=-LOG(ZQEST/ZXLB(IL))/ZTMST
-           IF ( APK > 0. ) THEN
-             FA=FAAUT*(ZXLB(IL)**COAUT)*(1.-EXP(-APK*COAUT*ZTMST))
-     1         /(APK*COAUT*ZTMST)
-             FB=FAACC*(ZXLB(IL)**COACC)*(1.-EXP(-APK*COACC*ZTMST))
-     1         /(APK*COACC*ZTMST)
-             IF ( (FA+FB) /= 0. ) RAT(IL)=FA/(FA+FB)
-           ENDIF
-         ENDIF
-       ELSE
-         ZRPR(IL)=ZCLF(IL,JK)*ZXLB(IL)
-       ENDIF
-       IF(ZCLF(IL,JK).GT.ZEPCLC) THEN
-         ZMRATEP(IL,JK)=ZRPR(IL)/ZCLF(IL,JK)
-         ZMLWC(IL,JK)=ZXLB(IL)
-       ENDIF
-C
-C      * CORRECT, IF SUM OF PROCESSES SO FAR RESULTS IN NEGATIVE CLOUD
-C      * LIQUID WATER CONTENT.
-C
-       ZXLTE=-ZRPR(IL)+ZIMLT(IL)-ZFRL(IL)
-       IF ( XROW(IL,JK+1,ILWC)+ZXLTE .LT. 0. .AND. ZRPR(IL).GT. 0.
-     1                                                           ) THEN
-          ACOR=(ZIMLT(IL)-ZFRL(IL)+XROW(IL,JK+1,ILWC))/ZRPR(IL)
-          ZRPR(IL)=MIN(MAX(ACOR,ZERO),ONE)*ZRPR(IL)
-       ENDIF
-       IF(ISAVLS.NE.0) THEN
-         RACLROL(IL,JK)=ZRPR(IL)*ZQTMST*(1.-RAT(IL))
-         AUTROL (IL,JK)=ZRPR(IL)*ZQTMST*RAT(IL)
-       ENDIF
-C
-C        * 4.2  COLD CLOUD PHYSICS
-C 
-C        AGGREGATION OF CLOUD ICE TO SNOW.
-C 
-       IF (ZXIB(IL,JK)*ZCLF(IL,JK).GT.ZSEC)          THEN
-         WCFAC=MAX(ZXIB(IL,JK)*ZRHO0*1000.,WCMIN)
-         ZRIEFF0=83.8*WCFAC**0.216
-         ZRIH0=-2261.236+SQRT(5113188.044+2809.*ZRIEFF0**3)
-         ZRI=MAX(ZRIMIN,1.E-6*ZRIH0**(1./3.))
-         IF (ZRI.LE.0.9999E-4)             THEN
-           ZC1=17.5*ZXIB(IL,JK)*ZRHO0/ZRHOI*ZQRHO0**0.33
-           ZDT2=-6./ZC1*LOG10(ZRI*1.E4)
-           ZSAUT(IL)=ZCSAUT*ZTMST/ZDT2
-         ELSE
-C
-C          * FOR SUITABLY LARGE ICE CRYSTALS, THE PROCESS
-C          * IS EFFECTIVE ENOUGH TO CONVERT EVERYTHING.
-C          * SO, WE ESSENTIALLY SET ZSAUT TO A LARGE
-C          * ENOUGH NUMBER SO THAT THE BOUNDED EXPRESSION
-C          * BELOW REMOVES ALL OF THE ICE.
-C 
-           ZSAUT(IL)=ZTMST
-         ENDIF
-         ZSAUT(IL)=ZXIB(IL,JK)*(1.-EXP(-ZSAUT(IL)))
-C
-C        * ACCRETION OF SNOW BY ICE CRYSTALS (BASED ON ROTSTAYN, 1997)
-C
-         IF (ZSFLN(IL).GE.ZSEC) THEN
-           ZCOLEFF=EXP(0.025*(TH(IL,JK)-T1S))  
-           ZLAMS=1.6E+03*10.**(0.023*(T1S-TH(IL,JK)))
-           ZSACI(IL)=-ZCOLEFF*ZLAMS*ZSFLN(IL)*ZTMST
-     1                                 /(2.*RHOSNO*ZCLF(IL,JK))
-           ZSACI(IL)=ZXIB(IL,JK)*(1.-EXP(ZSACI(IL)))
-         ELSE
-           ZSACI(IL)=0.
-         ENDIF
-C
-         ZSPR(IL)=ZCLF(IL,JK)*MAX(ZERO,MIN(ZSACI(IL)+ZSAUT(IL),
-     1            ZXIB(IL,JK)))
-       ELSE
-         ZSPR(IL)=ZCLF(IL,JK)*ZXIB(IL,JK)
-       ENDIF
-C
-C      * CORRECT, IF SUM OF PROCESSES SO FAR RESULTS IN NEGATIVE CLOUD
-C      * ICE WATER CONTENT.
-C
-       ZXITE=-ZSPR(IL)-ZIMLT(IL)+ZFRL(IL)
-       IF ( XROW(IL,JK+1,IIWC)+ZXITE .LT. 0. .AND. ZSPR(IL).GT. 0.
-     1                                                           ) THEN
-          ACOR=(-ZIMLT(IL)+ZFRL(IL)+XROW(IL,JK+1,IIWC))/ZSPR(IL)
-          ZSPR(IL)=MIN(MAX(ACOR,ZERO),ONE)*ZSPR(IL)
-       ENDIF
-C
-       IF(ISAVLS.NE.0) THEN
-C
-C        * WEIGHT TERMS TO GET TRUE PICTURE.
-C
-         XSUM=ZCLF(IL,JK)*(ZSACI(IL)+ZSAUT(IL))
-         IF(XSUM  > 0.)                                    THEN
-           AGGROL (IL,JK)=ZCLF(IL,JK)*ZSAUT(IL)*(ZSPR(IL)/XSUM)*ZQTMST
-           SACIROL(IL,JK)=ZCLF(IL,JK)*ZSACI(IL)*(ZSPR(IL)/XSUM)*ZQTMST
-         ENDIF
-       ENDIF
-C
-C      * ACCRETION ON OF SNOW BY CLOUD DROPLETS (ROTSTAYN, 1997)
-C
-       IF (ZXLB(IL)*ZCLF(IL,JK).GT.ZSEC.AND.ZSFLN(IL).GE.ZSEC) THEN
-         ZLAMS=1.6E+03*10.**(0.023*(T1S-TH(IL,JK)))
-         ZSACL(IL)=-ZEAC*ZLAMS*ZSFLN(IL)*ZTMST
-     1                                 /(2.*RHOSNO*ZCLF(IL,JK))
-         ZSACL(IL)=ZXLB(IL)*(1.-EXP(ZSACL(IL)))
-         ZSACL(IL)=MAX(ZERO,MIN(ZCLF(IL,JK)*ZSACL(IL),
-     1             (ZCLF(IL,JK)*ZXLB(IL)-ZRPR(IL))))
-C
-C        * CORRECT, IF SUM OF PROCESSES SO FAR RESULTS IN NEGATIVE CLOUD
-C        * LIQUID WATER CONTENT.
-C
-         ZXLTE=-ZRPR(IL)+ZIMLT(IL)-ZFRL(IL)-ZSACL (IL)
-         IF ( XROW(IL,JK+1,ILWC)+ZXLTE .LT. 0. .AND. ZSACL(IL).GT. 0.
-     1                                                           ) THEN
-            ACOR=(-ZRPR(IL)+ZIMLT(IL)-ZFRL(IL)+XROW(IL,JK+1,ILWC))
-     1          /ZSACL(IL)
-            ZSACL(IL)=MIN(MAX(ACOR,ZERO),ONE)*ZSACL(IL)
-         ENDIF
-         IF(ISAVLS.NE.0) THEN
-           SACLROL(IL,JK)=ZSACL(IL)*ZQTMST
-         ENDIF
-       ENDIF
- 425  CONTINUE
-C
-      DO 500 IL=IL1,IL2
-        ZEVP(IL)=0.
-        ZSUB(IL)=0.
-C
-C*      5.1   NEW PRECIPITATION FLUXES AFTER CONSIDERATION OF
-C*            COALESCENCE AND SEDIMENTATION PROCESSES.
-C
-        ZZDRR=MAX(ZERO,ZCONS2*ZDP(IL)*ZRPR(IL))
-        ZZDRS=MAX(ZERO,ZCONS2*ZDP(IL)*(ZSPR(IL)+ZSACL(IL)))
-        ZRFLN(IL)=ZRFLN(IL)+ZZDRR
-        ZSFLN(IL)=ZSFLN(IL)+ZZDRS
-  500 CONTINUE
-C
-C*    5.2     IF THERE IS NO PRECIPITATION AVOID EVAPORATION.
-C
-      DO 510 IL=IL1,IL2
-        ZSR=ZSR+ZRFLN(IL)
- 510  CONTINUE
-      IF (ZSR.GT.0.)                                             THEN
-C
-C*     5.3     EVAPORATION OF RAIN
-C*             ----------- -- ----
-C
-       DO 530 IL=IL1,IL2
-        IF ( ZRFLN(IL).GT.0. .AND. ZRCLR(IL).GT.0. ) THEN
-          ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
-          ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
-          ZRHO0=P(IL,JK)/(RGAS*TH(IL,JK))
-          RHODZ=ZDP(IL)/GRAV
-C
-          ETMP=ESW(TH(IL,JK))
-          ESTREF=0.01*P(IL,JK)*(1.-EPSLIM)/(1.-EPSLIM*EPS2)
-          IF ( ETMP.LT.ESTREF ) THEN
-            ESAT=ETMP
-          ELSE
-            ESAT=ESTREF
-          ENDIF
-C
-          QSW=EPS1*ESAT/(0.01*P(IL,JK)-EPS2*ESAT)
-          RHCW=MIN(MAX((QC(IL,JK)*(1.+QSW*FACTE))
-     1                /(QSW*(1.+QC(IL,JK)*FACTE)),0.),1.)
-          SUSATW=RHCW-1.
-          ZXSEC=1.-1.E-12
-          ZKA=0.024
-          ZDV=2.21/P(IL,JK)
-          ZLV=ZLVDCP*CP
-          ZAST=ZLV*(ZLV/(RGASV*TH(IL,JK))-1.)/(ZKA*TH(IL,JK))
-          ZBST=RGASV*TH(IL,JK)/(ZDV*ESAT)
-          ZZEPR1=870.*SUSATW*ZRFLNL**0.61/(SQRT(ZRHO0)*(ZAST+ZBST))
-          ZZEPR=ZZEPR1*RHODZ
-          ZPLIM=-ZXSEC*ZRFLN(IL)/ZRNFT(IL)
-          ITOTEVP=0
-          IF ( ZZEPR .LT. ZPLIM ) THEN
-            ZZEPR=ZPLIM
-            ITOTEVP=1
-          ENDIF
-          ZEVP(IL)=-ZZEPR*ZTMST*ZRCLR(IL)/RHODZ
-          ZEVP(IL)=MIN(ZEVP(IL),
-     1           MAX(ZXSEC*((1.-RHCW)*QC(IL,JK))*ZRCLR(IL),ZERO))
-          ZEVP(IL)=MAX(ZEVP(IL),ZERO)
-          ZZEPR=-ZEVP(IL)*RHODZ/ZTMST
-          ZFRAIN(IL,JK)=ZFRAIN(IL,JK)+ZRFLN(IL)
-          CLRFR(IL,JK)=ZRCLR(IL)
-          IF ( ITOTEVP .EQ. 1 ) THEN
-            ZFEVAP(IL,JK)=MIN(MAX(0.,-ZZEPR/ZRFLN(IL)),1.)
-          ENDIF
-          ZRFLN(IL)=ZRFLN(IL)+ZZEPR
-          IF(ISAVLS.NE.0) THEN
-             EVPROL (IL,JK)=ZEVP(IL)*ZQTMST
-             RAINROL(IL,JK)=ZRFLN(IL)-RAINROL(IL,JK-1)
-          ENDIF
-        ENDIF
-  530  CONTINUE
-      ENDIF
-C
-      DO 535 IL=IL1,IL2
-        ZSS=ZSS+ZSFLN(IL)
- 535  CONTINUE
-      IF (ZSS.GT.0.)                                             THEN
-C
-C*        5.4     SUBLIMATION OF SNOW
-C*                ----------- -- ----
-C
-       DO 540 IL=IL1,IL2
-         IF(TH(IL,JK).LE.ZMELTP2 .AND. ZSFLN(IL).GT.ZSEC
-     1                                     .AND. ZSCLR(IL).GT.0.)  THEN
-           ZRHO0=P(IL,JK)/(RGAS*TH(IL,JK))
-           RHODZ=ZDP(IL)/GRAV
-           IF ( ZSNFT(IL).GT.ZEPCLC ) THEN
-             ZSFLNL=ZSFLN(IL)/ZSNFT(IL)
-             ZXSP1=(1./ZRHO0)*(ZSFLNL/3.23)**(1./1.17)
-           ELSE
-             ZXSP1=0.
-           ENDIF
-           ETMP=ESI(TH(IL,JK))
-           ESTREF=0.01*P(IL,JK)*(1.-EPSLIM)/(1.-EPSLIM*EPS2)
-           IF ( ETMP.LT.ESTREF ) THEN
-             ESAT=ETMP
-           ELSE
-             ESAT=ESTREF
-           ENDIF
-           QSI=EPS1*ESAT/(0.01*P(IL,JK)-EPS2*ESAT)
+      zxlma = zxlb(il)
+      zxima = zxib(il,jk)
+      zqnl(il) = zcdn(il,jk)
 
-           RHCI=MIN(MAX((QC(IL,JK)*(1.+QSI*FACTE))
-     1                 /(QSI*(1.+QC(IL,JK)*FACTE)),0.),1.)
-           SUSATI=RHCI-1.
-           CLAMBS=(ZRHO0*ZXSP1/(API*RHOSNO*ZN0S))**0.25
-           ZLSDCP=HTVOCP(TH(IL,JK),ZERO)
-           CFAC4C     = 0.78 * CLAMBS**2.
-     1                + FACT * (1.3/ZRHO0)**.25 * CLAMBS**2.625
-           AAAA       = 2.*API*SUSATI
-           BBBB       = ZLSDCP**2. / (THERCO*RGASV*(TH(IL,JK)**2.))
-           CCCC       = 1. / (ZRHO0 * QSI * PSI)
-           COEFF      = ZNZEROS * AAAA/ (ZRHO0 * (BBBB + CCCC))
-           ZXSEC=1.-1.E-12
-           ZZEPS=COEFF*CFAC4C*RHODZ
-           ZPLIM=-ZXSEC*ZSFLN(IL)/ZSNFT(IL)
-           ITOTSUB=0
-           IF ( ZZEPS .LT. ZPLIM ) THEN
-             ZZEPS=ZPLIM
-             ITOTSUB=1
-           ENDIF
-           ZSUB(IL)=-ZZEPS*ZTMST*ZSCLR(IL)/RHODZ
-           ZSUB(IL)=MIN(ZSUB(IL),
-     1           MAX(ZXSEC*((1.-RHCI)*QC(IL,JK))*ZSCLR(IL),ZERO))
-           ZSUB(IL)=MAX(ZSUB(IL),ZERO)
-           ZZEPS=-ZSUB(IL)*RHODZ/ZTMST
-           ZFSNOW(IL,JK)=ZFSNOW(IL,JK)+ZSFLN(IL)
-           CLRFS(IL,JK)=ZSCLR(IL)
-           IF ( ITOTSUB .EQ. 1 ) THEN
-             ZFSUBL(IL,JK)=MIN(MAX(0.,-ZZEPS/ZSFLN(IL)),1.)
-           ENDIF
-           ZSFLN(IL)=ZSFLN(IL)+ZZEPS
-           IF(ISAVLS.NE.0) THEN
-             SUBROL (IL,JK)=ZSUB(IL)*ZQTMST
-             SNOWROL(IL,JK)=ZSFLN(IL)-SNOWROL(IL,JK-1)
-           ENDIF
-         ENDIF
-  540  CONTINUE
-      ENDIF
-C
-C*      6.    INCREMENTATION OF T,Q AND X TENDENCIES AND SURFACE FLUXES
-C             -------------- -- - - --- - ---------- --- ------- ------
-C
-      DO 600 IL=IL1,IL2
-C
-C*      6.1     MODIFICATION OF THE T,Q AND X TENDENCIES,
-C*                 CLOUD COVER FOR DIAGNOSTICS AND RADIATION.
-C
-        ZLVDCP=HTVOCP(TH(IL,JK),ONE)
-        ZLSDCP=HTVOCP(TH(IL,JK),ZERO)
-        ZQTE=ZEVP(IL)+ZSUB(IL)
-        ZTTE=-ZLVDCP*ZEVP(IL)-ZLSDCP*ZSUB(IL)
-     1       +(ZLSDCP-ZLVDCP)*ZSACL(IL)
-C
-        ZXLTE=-ZRPR(IL)+ZIMLT(IL)-ZFRL(IL)-ZSACL (IL)
-        ZXITE=-ZSPR(IL)-ZIMLT(IL)+ZFRL(IL)
-C
-        ZXITE=ZXITE + ZFRAC(IL,JK)     * DQLDT(IL,JK)
-        ZXLTE=ZXLTE + (1.-ZFRAC(IL,JK))* DQLDT(IL,JK)
-C
-        TH(IL,JK)=TH(IL,JK)+ZTTE
-        QV(IL,JK)=QV(IL,JK)+ZQTE
-        XROW(IL,JK+1,ILWC)=XROW(IL,JK+1,ILWC)+ZXLTE
-        XROW(IL,JK+1,IIWC)=XROW(IL,JK+1,IIWC)+ZXITE
-C
-C       * CORRECTION: AVOID SMALL OR NEGATIVE CLOUD WATER AND ICE.
-C
-        ZXLOLD=XROW(IL,JK+1,ILWC)
-        LO=(XROW(IL,JK+1,ILWC).LT.ZSEC)
-        IF(LO) XROW(IL,JK+1,ILWC)=0.
-        ZDXLCOR=(XROW(IL,JK+1,ILWC)-ZXLOLD)
-C 
-        ZXIOLD=XROW(IL,JK+1,IIWC)
-        LO=(XROW(IL,JK+1,IIWC).LT.ZSEC)
-        IF(LO) XROW(IL,JK+1,IIWC)=0.
-        ZDXICOR=(XROW(IL,JK+1,IIWC)-ZXIOLD)
-C
-        QV(IL,JK)=QV(IL,JK)-ZDXLCOR-ZDXICOR
-        TH(IL,JK)=TH(IL,JK)+ZDXLCOR*ZLVDCP+ZDXICOR*ZLSDCP
-        IF ( ZCLF(IL,JK).LT.ZSEC ) ALMC(IL,JK)=0.
-  600 CONTINUE
-C
-C*         6.4     SWAP OF THE FLUXES AND END OF THE VERTICAL LOOP.
-C
-      DO 641 IL=IL1,IL2
-        ZRFL(IL)=ZRFLN(IL)
-        ZSFL(IL)=ZSFLN(IL)
-  641 CONTINUE
-C
-C     * DEFINE CLOUD WATER AND ICE CONTENTS TO BE SUBSEQUENTLY USED
-C     * IN CLOUDS.
-C
-      DO 650 IL=IL1,IL2
-        IF(ZCLF(IL,JK).GT.0.)                        THEN
-          QLWC(IL,JK)=XROW(IL,JK+1,ILWC)
-          QIWC(IL,JK)=XROW(IL,JK+1,IIWC)
-        ELSE
-          QLWC(IL,JK)=0.
-          QIWC(IL,JK)=0.
-        ENDIF
-  650 CONTINUE
-C
-C     * EXTRA COSP FIELDS.
-C
-      IF (ICOSP .EQ. 1) THEN
-        DO IL = IL1,IL2
-C
-C         * Rain parameters.
-C
-          ZRHO0=P(IL,JK)/(RGAS*TH(IL,JK))
-          ZXRP1=0.
-          VTR(IL)=0.
-          AKR=141.4
-          RMIXROL(IL,JK)=0.0
-          RREFROL(IL,JK) = 0.0
-          IF ( ZRNFT(IL).GT.ZEPCLC ) THEN
-            ZRFLNL=ZRFLN(IL)/ZRNFT(IL)
-            ZRFLNL=MIN(ZRFLNL,ZRFLNL_MAX)
-            IF ( ZRFLNL.GT.1.E-20) THEN
-              ALAMBR  = 714.*(1.2/ZRHO0)**(1./9.)*ZRFLNL**(-0.22)
-              VTR(IL) = 1.94*AKR*SQRT(1.2/(ZRHO0*ALAMBR))
-              ZXRP1   = ZRFLNL/(ZRHO0*VTR(IL))
-              IF (ZXRP1 .GE. ZSEC) THEN ! Do I need this check?
-                RMIXROL(IL,JK) = ZXRP1*ZRNFT(IL)
-                RREFROL(IL,JK) = (3.0/2.0)/ALAMBR
-              ENDIF
-            ENDIF
-          ENDIF
-C            
-C         * Snow parameters.
-C
-          SMIXROL(IL,JK)=0.0
-          SREFROL(IL,JK)=0.0
-          IF ( ZSNFT(IL).GT.ZEPCLC ) THEN
-            ZSFLNL=ZSFLN(IL)/ZSNFT(IL)
-            ZXSP1=(1./ZRHO0)*(ZSFLNL/3.23)**(1./1.17)
-            IF (ZXSP1 .GE. ZSEC) THEN ! Do I need this check?
-              SMIXROL(IL,JK) = ZXSP1*ZSNFT(IL)
-C
-C             * Use Rotstayn, 1997 approach to set slope and
-C             * intercept parameter (Eq. 27 and 28).
-C
-              ZLAMS = 1.6E+03*10.**(0.023*(T1S-TH(IL,JK)))
-              ZN0F  = (ZRHO0*ZXSP1/API*RHOSNO)*ZLAMS**4
-C
-C             * Compute snow particle size, noting there is 
-C             * quite abit of uncertainity what a mean diameter
-C             * means for a snow particle.
-C
-              SREFROL(IL,JK) = (3.0/2.0)/ZLAMS
-            ENDIF
-          ELSE
-            ZXSP1=0.
-          ENDIF
-        END DO ! IL
-      ENDIF
+      if (zclf(il,jk) > zepclc .and. xrow(il,jk + 1,ilwc) > zsec) then
+        zxlb(il) = xrow(il,jk + 1,ilwc)/zclf(il,jk)
+        zxlma = 0.
+      end if
+      if (zclf(il,jk) > zepclc .and. xrow(il,jk + 1,iiwc) > zsec) then
+        zxib(il,jk) = xrow(il,jk + 1,iiwc)/zclf(il,jk)
+        zxima = 0.
+      end if
+      !
+      !*       3.1    melting of incoming snow and
+      !
+      zdp(il) = dshj(il,jk) * pressg(il)
+      zcons = zcons2 * zdp(il)/zlfdcp
+      zsnmlt = min(zsfl(il),zcons * max(zero,(th(il,jk) - zmeltp2)))
+      zsmlt(il) = zsmlt(il) + zsnmlt
+      zrfln(il) = zrfl(il) + zsnmlt
+      zsfln(il) = max(zsfl(il) - zsnmlt,zero)
+      zdt = - zsnmlt/zcons
+      th(il,jk) = th(il,jk) + zdt
+      if (isavls /= 0) then
+        mltsrol(il,jk) = zsnmlt * grav/zdp(il)
+      end if
+      !
+      !*       3.2    instantenous melting of cloud ice and
+      !
+      if (th(il,jk) >= t1s) then
+        zimlt(il) = zxib(il,jk) * zclf(il,jk)
+        th(il,jk) = th(il,jk) - zlfdcp * zimlt(il)
+        zxlb(il) = zxlb(il) + zxib(il,jk)
+        zxib(il,jk) = 0.
+        if (isavls /= 0) then
+          mltirol(il,jk) = zimlt(il) * zqtmst
+        end if
+      end if
+      !
+      !*       3.3    instantenous freezing of cloud water
+      !
+      if (th(il,jk) <= zthomi) then
+        zimlt(il) = - zxlb(il) * zclf(il,jk)
+        th(il,jk) = th(il,jk) - zlfdcp * zimlt(il)
+        zxib(il,jk) = zxib(il,jk) + zxlb(il)
+        zxlb(il) = 0.
+        if (isavls /= 0) then
+          frhrol (il,jk) = - zimlt(il) * zqtmst
+        end if
+      end if
+      zxlb(il) = zxlb(il) + (1. - zfrac(il,jk)) * dqldt(il,jk)
+      zxib(il,jk) = zxib(il,jk) + zfrac(il,jk) * dqldt(il,jk)
+      !
+      !*       3.6    freezing of cloud water between 238 and 273 k
+      !
+      zrho0 = p(il,jk)/(rgas * th(il,jk))
+      lo = zxlb(il) * zclf(il,jk) >= zsec &
+           .and. th(il,jk) < t1s .and. th(il,jk) > zthomi
+      if (lo) then
+        zfrl(il) = 100. * (exp(0.66 * (t1s - th(il,jk))) - 1.) * &
+                  zrho0 * 0.001/zqnl(il) * ztmst
+        !******************************************************************
+        !      * note that the following expression is essentially
+        !      * bounding zfrl so that it approaches zxlb as it gets
+        !      * BIG ENOUGH (IE DOESN'T REMOVE MORE THAN ZXLB).
+        !      * we probably should replace this by the exponential
+        !      * expression used else where (to test?)
+        !
+        !*******************************************************************
+        zfrl(il) = zfrl(il) * zxlb(il) * zxlb(il)/(1. + zfrl(il) * zxlb(il))
+        if (isavls /= 0) then
+          frktemp = zfrl(il) * zqtmst
+        end if
+        zradl = (0.75 * zxlb(il) * zrho0/(api * rhoh2o * zqnl(il))) ** (1./3.)
+        zf1 = 4. * api * zradl * zqnl(il) * 2.e5 * (270.16 - th(il,jk))/zrho0
+        zf1 = max(zero,zf1)
+        zfrl(il) = zfrl(il) + ztmst * 1.4e-20 * zf1
+        zfrl(il) = max(zero,min(zfrl(il),zxlb(il)))
+        zxlb(il) = zxlb(il) - zfrl(il)
+        zxib(il,jk) = zxib(il,jk) + zfrl(il)
+        zfrl(il) = zclf(il,jk) * zfrl(il)
+        zxlb(il) = max(zxlb(il),zero)
+        if (isavls /= 0) then
+          frstemp = 1.4e-20 * zf1
+          xsum = zclf(il,jk) * (frktemp + frstemp) * ztmst
+          if (xsum > 0. ) then
+            frkrol(il,jk) = frktemp * (zfrl(il)/xsum) * zclf(il,jk)
+            frsrol(il,jk) = frstemp * (zfrl(il)/xsum) * zclf(il,jk)
+          end if
+        end if
+      end if
+      !
+      !     * new temperature and moisture.
+      !
+      zlvdcp = htvocp(th(il,jk),one)
+      zlsdcp = htvocp(th(il,jk),zero)
+      zlfdcp = zlsdcp - zlvdcp
+      th(il,jk) = th(il,jk) + zlfdcp * zfrl(il)
+    end do ! loop 410
+    !
+    !*       4.  cloud physics and precipitation fluxes.
+    !            ----- ------- --- ------------- ------
+    !
+    do il = il1,il2
+      !
+      !      * 4.1 warm cloud physics (after khairoutdinov and kogan, 2000).
+      !
+      zrho0 = p(il,jk)/(rgas * th(il,jk))
+      zqrho0 = 1.3/zrho0
+      !
+      !      * rain water mixing ratio from rainfall rate (rotstayn, 1997)
+      !
+      zxrp1 = 0.
+      vtr(il) = 0.
+      akr = 141.4
+      if (zrnft(il) > zepclc) then
+        zrflnl = zrfln(il)/zrnft(il)
+        zrflnl = min(zrflnl,zrflnl_max)
+        if (zrflnl > 1.e-20) then
+          alambr = 714. * (1.2/zrho0) ** (1./9.) * zrflnl ** ( - 0.22)
+          vtr(il) = 1.94 * akr * sqrt(1.2/(zrho0 * alambr))
+          zxrp1 = zrflnl/(zrho0 * vtr(il))
+        end if
+      end if
 
-  700 CONTINUE
-C                                                                    
-      RETURN
-      END
+      if (zxlb(il) * zclf(il,jk) >= zsec) then
+        zsec2 = zsec
+        cddfix = 50.
+        if (i2ndie == 1) then
+          rvol = 1.e+06 * (3. * zxlb(il)/(4. * api * rhoh2o * zqnl(il))) ** (1./3.)
+          beta6 = ((rvol + 3.)/rvol) ** (1./3.)
+          r6 = beta6 * rvol
+          r6c = 7.5/(zxlb(il) ** (1./6.) * sqrt(r6))
+          facautn = 1.08 * facaut
+          ep = facautn * 1.e+10 * (beta6 ** 6)
+          if (r6 >= r6c) then
+            faaut = zcraut(il,jk) * ep/zqnl(il)
+          else
+            faaut = 0.
+          end if
+        else
+          faaut = facaut * zcraut(il,jk) * 1350.
+          faaut = faaut * (cddfix) ** ( - 1.79)
+        end if
+        !
+        !        *** initial guess.
+        !
+        zqest1 = (zxlb(il) ** (1. - coaut) &
+                  - ztmst * faaut * (1. - coaut)) ** (1./(1. - coaut))
+        zqest = min(max(zqest1,zsec2),zxlb(il))
+        faacc = 0.
+        if (zxrp1 > zsec2) then
+          faacc = facacc * 67. * zxrp1 ** coacc
+          zqest2 = (zxlb(il) ** (1. - coacc) &
+                    - ztmst * faacc * (1. - coacc)) ** (1./(1. - coacc))
+          zqest = max(min(zqest,zqest2),zsec2)
+          apk = - log(zqest/zxlb(il))/ztmst
+          if (zqest < zxlb(il) .and. apk > 0. ) then
+            alpha = ((1. - zqest/zxlb(il)) * zxlb(il)/(apk * ztmst) - zqest) &
+                     /(zxlb(il) - zqest)
+            alpha = min(max(alpha,zero),one)
+            !
+            !            *** first iteration.
+            !
+            aqhat = alpha * zxlb(il) + (1. - alpha) * zqest
+            aqhat1 = aqhat ** cotmp1
+            aqhat2 = aqhat ** cotmp2
+            aterm1 = faaut * aqhat1 * zxlb(il) + faacc * aqhat2
+            aterm2 = faaut * aqhat1 * zqest   + faacc * aqhat2
+            aexpf = exp( - faacc * aqhat2 * ztmst)
+            afun = aterm1 * zqest - aexpf * aterm2 * zxlb(il)
+            dqhdq = 1. - alpha
+            aterm3 = faaut * cotmp1 * aqhat1 * dqhdq/aqhat
+            aterm4 = faacc * cotmp2 * aqhat2 * dqhdq/aqhat
+            adfun = aterm1 + zqest * (aterm3 * zxlb(il) + aterm4) &
+                     + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
+                     - aterm3 * zqest + faaut * aqhat1 + aterm4)
+            zqest = max(zqest - afun/adfun,zsec2)
+            !
+            !            *** second iteration.
+            !
+            aqhat = alpha * zxlb(il) + (1. - alpha) * zqest
+            aqhat1 = aqhat ** cotmp1
+            aqhat2 = aqhat ** cotmp2
+            aterm1 = faaut * aqhat1 * zxlb(il) + faacc * aqhat2
+            aterm2 = faaut * aqhat1 * zqest   + faacc * aqhat2
+            aexpf = exp( - faacc * aqhat2 * ztmst)
+            afun = aterm1 * zqest - aexpf * aterm2 * zxlb(il)
+            dqhdq = 1. - alpha
+            aterm3 = faaut * cotmp1 * aqhat1 * dqhdq/aqhat
+            aterm4 = faacc * cotmp2 * aqhat2 * dqhdq/aqhat
+            adfun = aterm1 + zqest * (aterm3 * zxlb(il) + aterm4) &
+                     + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
+                     - aterm3 * zqest + faaut * aqhat1 + aterm4)
+            zqest = max(zqest - afun/adfun,zsec2)
+            !
+            !            *** third iteration.
+            !
+            aqhat = alpha * zxlb(il) + (1. - alpha) * zqest
+            aqhat1 = aqhat ** cotmp1
+            aqhat2 = aqhat ** cotmp2
+            aterm1 = faaut * aqhat1 * zxlb(il) + faacc * aqhat2
+            aterm2 = faaut * aqhat1 * zqest   + faacc * aqhat2
+            aexpf = exp( - faacc * aqhat2 * ztmst)
+            afun = aterm1 * zqest - aexpf * aterm2 * zxlb(il)
+            dqhdq = 1. - alpha
+            aterm3 = faaut * cotmp1 * aqhat1 * dqhdq/aqhat
+            aterm4 = faacc * cotmp2 * aqhat2 * dqhdq/aqhat
+            adfun = aterm1 + zqest * (aterm3 * zxlb(il) + aterm4) &
+                     + aexpf * zxlb(il) * (ztmst * aterm4 * aterm2 &
+                     - aterm3 * zqest + faaut * aqhat1 + aterm4)
+            zqest = max(zqest - afun/adfun,zsec2)
+          end if
+        end if
+        zrpr(il) = min(zclf(il,jk) * zxlb(il), &
+                    max( - zclf(il,jk) * (zqest - zxlb(il)),zero))
+        if (isavls /= 0) then
+          apk = - log(zqest/zxlb(il))/ztmst
+          if (apk > 0. ) then
+            fa = faaut * (zxlb(il) ** coaut) * (1. - exp( - apk * coaut * ztmst)) &
+                  /(apk * coaut * ztmst)
+            fb = faacc * (zxlb(il) ** coacc) * (1. - exp( - apk * coacc * ztmst)) &
+                  /(apk * coacc * ztmst)
+            if ( (fa + fb) /= 0. ) rat(il) = fa/(fa + fb)
+          end if
+        end if
+      else
+        zrpr(il) = zclf(il,jk) * zxlb(il)
+      end if
+      if (zclf(il,jk) > zepclc) then
+        zmratep(il,jk) = zrpr(il)/zclf(il,jk)
+        zmlwc(il,jk) = zxlb(il)
+      end if
+      !
+      !      * correct, if sum of processes so far results in negative cloud
+      !      * liquid water content.
+      !
+      zxlte = - zrpr(il) + zimlt(il) - zfrl(il)
+      if (xrow(il,jk + 1,ilwc) + zxlte < 0. .and. zrpr(il) > 0. &
+          ) then
+        acor = (zimlt(il) - zfrl(il) + xrow(il,jk + 1,ilwc))/zrpr(il)
+        zrpr(il) = min(max(acor,zero),one) * zrpr(il)
+      end if
+      if (isavls /= 0) then
+        raclrol(il,jk) = zrpr(il) * zqtmst * (1. - rat(il))
+        autrol (il,jk) = zrpr(il) * zqtmst * rat(il)
+      end if
+      !
+      !        * 4.2  cold cloud physics
+      !
+      !        aggregation of cloud ice to snow.
+      !
+      if (zxib(il,jk) * zclf(il,jk) > zsec) then
+        wcfac = max(zxib(il,jk) * zrho0 * 1000.,wcmin)
+        zrieff0 = 83.8 * wcfac ** 0.216
+        zrih0 = - 2261.236 + sqrt(5113188.044 + 2809. * zrieff0 ** 3)
+        zri = max(zrimin,1.e-6 * zrih0 ** (1./3.))
+        if (zri <= 0.9999e-4) then
+          zc1 = 17.5 * zxib(il,jk) * zrho0/zrhoi * zqrho0 ** 0.33
+          zdt2 = - 6./zc1 * log10(zri * 1.e4)
+          zsaut(il) = zcsaut * ztmst/zdt2
+        else
+          !
+          !          * for suitably large ice crystals, the process
+          !          * is effective enough to convert everything.
+          !          * so, we essentially set zsaut to a large
+          !          * enough number so that the bounded expression
+          !          * below removes all of the ice.
+          !
+          zsaut(il) = ztmst
+        end if
+        zsaut(il) = zxib(il,jk) * (1. - exp( - zsaut(il)))
+        !
+        !        * accretion of snow by ice crystals (based on rotstayn, 1997)
+        !
+        if (zsfln(il) >= zsec) then
+          zcoleff = exp(0.025 * (th(il,jk) - t1s))
+          zlams = 1.6e+03 * 10. ** (0.023 * (t1s - th(il,jk)))
+          zsaci(il) = - zcoleff * zlams * zsfln(il) * ztmst &
+                       /(2. * rhosno * zclf(il,jk))
+          zsaci(il) = zxib(il,jk) * (1. - exp(zsaci(il)))
+        else
+          zsaci(il) = 0.
+        end if
+        !
+        zspr(il) = zclf(il,jk) * max(zero,min(zsaci(il) + zsaut(il), &
+                    zxib(il,jk)))
+      else
+        zspr(il) = zclf(il,jk) * zxib(il,jk)
+      end if
+      !
+      !      * correct, if sum of processes so far results in negative cloud
+      !      * ice water content.
+      !
+      zxite = - zspr(il) - zimlt(il) + zfrl(il)
+      if (xrow(il,jk + 1,iiwc) + zxite < 0. .and. zspr(il) > 0. &
+          ) then
+        acor = ( - zimlt(il) + zfrl(il) + xrow(il,jk + 1,iiwc))/zspr(il)
+        zspr(il) = min(max(acor,zero),one) * zspr(il)
+      end if
+      !
+      if (isavls /= 0) then
+        !
+        !        * weight terms to get true picture.
+        !
+        xsum = zclf(il,jk) * (zsaci(il) + zsaut(il))
+        if (xsum  > 0.) then
+          aggrol (il,jk) = zclf(il,jk) * zsaut(il) * (zspr(il)/xsum) * zqtmst
+          sacirol(il,jk) = zclf(il,jk) * zsaci(il) * (zspr(il)/xsum) * zqtmst
+        end if
+      end if
+      !
+      !      * accretion on of snow by cloud droplets (rotstayn, 1997)
+      !
+      if (zxlb(il) * zclf(il,jk) > zsec .and. zsfln(il) >= zsec) then
+        zlams = 1.6e+03 * 10. ** (0.023 * (t1s - th(il,jk)))
+        zsacl(il) = - zeac * zlams * zsfln(il) * ztmst &
+                     /(2. * rhosno * zclf(il,jk))
+        zsacl(il) = zxlb(il) * (1. - exp(zsacl(il)))
+        zsacl(il) = max(zero,min(zclf(il,jk) * zsacl(il), &
+                     (zclf(il,jk) * zxlb(il) - zrpr(il))))
+        !
+        !        * correct, if sum of processes so far results in negative cloud
+        !        * liquid water content.
+        !
+        zxlte = - zrpr(il) + zimlt(il) - zfrl(il) - zsacl (il)
+        if (xrow(il,jk + 1,ilwc) + zxlte < 0. .and. zsacl(il) > 0. &
+            ) then
+          acor = ( - zrpr(il) + zimlt(il) - zfrl(il) + xrow(il,jk + 1,ilwc)) &
+                   /zsacl(il)
+          zsacl(il) = min(max(acor,zero),one) * zsacl(il)
+        end if
+        if (isavls /= 0) then
+          saclrol(il,jk) = zsacl(il) * zqtmst
+        end if
+      end if
+    end do ! loop 425
+    !
+    do il = il1,il2
+      zevp(il) = 0.
+      zsub(il) = 0.
+      !
+      !*      5.1   new precipitation fluxes after consideration of
+      !*            coalescence and sedimentation processes.
+      !
+      zzdrr = max(zero,zcons2 * zdp(il) * zrpr(il))
+      zzdrs = max(zero,zcons2 * zdp(il) * (zspr(il) + zsacl(il)))
+      zrfln(il) = zrfln(il) + zzdrr
+      zsfln(il) = zsfln(il) + zzdrs
+    end do ! loop 500
+    !
+    !*    5.2     if there is no precipitation avoid evaporation.
+    !
+    do il = il1,il2
+      zsr = zsr + zrfln(il)
+    end do ! loop 510
+    if (zsr > 0.) then
+      !
+      !*     5.3     evaporation of rain
+      !*             ----------- -- ----
+      !
+      do il = il1,il2
+        if (zrfln(il) > 0. .and. zrclr(il) > 0. ) then
+          zrflnl = zrfln(il)/zrnft(il)
+          zrflnl = min(zrflnl,zrflnl_max)
+          zrho0 = p(il,jk)/(rgas * th(il,jk))
+          rhodz = zdp(il)/grav
+          !
+          etmp = esw(th(il,jk))
+          estref = 0.01 * p(il,jk) * (1. - epslim)/(1. - epslim * eps2)
+          if (etmp < estref) then
+            esat = etmp
+          else
+            esat = estref
+          end if
+          !
+          qsw = eps1 * esat/(0.01 * p(il,jk) - eps2 * esat)
+          rhcw = min(max((qc(il,jk) * (1. + qsw * facte)) &
+                 /(qsw * (1. + qc(il,jk) * facte)),0.),1.)
+          susatw = rhcw - 1.
+          zxsec = 1. - 1.e-12
+          zka = 0.024
+          zdv = 2.21/p(il,jk)
+          zlv = zlvdcp * cp
+          zast = zlv * (zlv/(rgasv * th(il,jk)) - 1.)/(zka * th(il,jk))
+          zbst = rgasv * th(il,jk)/(zdv * esat)
+          zzepr1 = 870. * susatw * zrflnl ** 0.61/(sqrt(zrho0) * (zast + zbst))
+          zzepr = zzepr1 * rhodz
+          zplim = - zxsec * zrfln(il)/zrnft(il)
+          itotevp = 0
+          if (zzepr < zplim) then
+            zzepr = zplim
+            itotevp = 1
+          end if
+          zevp(il) = - zzepr * ztmst * zrclr(il)/rhodz
+          zevp(il) = min(zevp(il), &
+                     max(zxsec * ((1. - rhcw) * qc(il,jk)) * zrclr(il),zero))
+          zevp(il) = max(zevp(il),zero)
+          zzepr = - zevp(il) * rhodz/ztmst
+          zfrain(il,jk) = zfrain(il,jk) + zrfln(il)
+          clrfr(il,jk) = zrclr(il)
+          if (itotevp == 1) then
+            zfevap(il,jk) = min(max(0., - zzepr/zrfln(il)),1.)
+          end if
+          zrfln(il) = zrfln(il) + zzepr
+          if (isavls /= 0) then
+            evprol (il,jk) = zevp(il) * zqtmst
+            rainrol(il,jk) = zrfln(il) - rainrol(il,jk - 1)
+          end if
+        end if
+      end do ! loop 530
+    end if
+    !
+    do il = il1,il2
+      zss = zss + zsfln(il)
+    end do ! loop 535
+    if (zss > 0.) then
+      !
+      !*        5.4     sublimation of snow
+      !*                ----------- -- ----
+      !
+      do il = il1,il2
+        if (th(il,jk) <= zmeltp2 .and. zsfln(il) > zsec &
+            .and. zsclr(il) > 0.) then
+          zrho0 = p(il,jk)/(rgas * th(il,jk))
+          rhodz = zdp(il)/grav
+          if (zsnft(il) > zepclc) then
+            zsflnl = zsfln(il)/zsnft(il)
+            zxsp1 = (1./zrho0) * (zsflnl/3.23) ** (1./1.17)
+          else
+            zxsp1 = 0.
+          end if
+          etmp = esi(th(il,jk))
+          estref = 0.01 * p(il,jk) * (1. - epslim)/(1. - epslim * eps2)
+          if (etmp < estref) then
+            esat = etmp
+          else
+            esat = estref
+          end if
+          qsi = eps1 * esat/(0.01 * p(il,jk) - eps2 * esat)
+
+          rhci = min(max((qc(il,jk) * (1. + qsi * facte)) &
+                  /(qsi * (1. + qc(il,jk) * facte)),0.),1.)
+          susati = rhci - 1.
+          clambs = (zrho0 * zxsp1/(api * rhosno * zn0s)) ** 0.25
+          zlsdcp = htvocp(th(il,jk),zero)
+          cfac4c     = 0.78 * clambs ** 2. &
+                        + fact * (1.3/zrho0) ** .25 * clambs ** 2.625
+          aaaa       = 2. * api * susati
+          bbbb       = zlsdcp ** 2. / (therco * rgasv * (th(il,jk) ** 2.))
+          cccc       = 1. / (zrho0 * qsi * psi)
+          coeff      = znzeros * aaaa/ (zrho0 * (bbbb + cccc))
+          zxsec = 1. - 1.e-12
+          zzeps = coeff * cfac4c * rhodz
+          zplim = - zxsec * zsfln(il)/zsnft(il)
+          itotsub = 0
+          if (zzeps < zplim) then
+            zzeps = zplim
+            itotsub = 1
+          end if
+          zsub(il) = - zzeps * ztmst * zsclr(il)/rhodz
+          zsub(il) = min(zsub(il), &
+                      max(zxsec * ((1. - rhci) * qc(il,jk)) * zsclr(il),zero))
+          zsub(il) = max(zsub(il),zero)
+          zzeps = - zsub(il) * rhodz/ztmst
+          zfsnow(il,jk) = zfsnow(il,jk) + zsfln(il)
+          clrfs(il,jk) = zsclr(il)
+          if (itotsub == 1) then
+            zfsubl(il,jk) = min(max(0., - zzeps/zsfln(il)),1.)
+          end if
+          zsfln(il) = zsfln(il) + zzeps
+          if (isavls /= 0) then
+            subrol (il,jk) = zsub(il) * zqtmst
+            snowrol(il,jk) = zsfln(il) - snowrol(il,jk - 1)
+          end if
+        end if
+      end do ! loop 540
+    end if
+    !
+    !*      6.    incrementation of t,q and x tendencies and surface fluxes
+    !             -------------- -- - - --- - ---------- --- ------- ------
+    !
+    do il = il1,il2
+      !
+      !*      6.1     modification of the t,q and x tendencies,
+      !*                 cloud cover for diagnostics and radiation.
+      !
+      zlvdcp = htvocp(th(il,jk),one)
+      zlsdcp = htvocp(th(il,jk),zero)
+      zqte = zevp(il) + zsub(il)
+      ztte = - zlvdcp * zevp(il) - zlsdcp * zsub(il) &
+               + (zlsdcp - zlvdcp) * zsacl(il)
+      !
+      zxlte = - zrpr(il) + zimlt(il) - zfrl(il) - zsacl (il)
+      zxite = - zspr(il) - zimlt(il) + zfrl(il)
+      !
+      zxite = zxite + zfrac(il,jk)     * dqldt(il,jk)
+      zxlte = zxlte + (1. - zfrac(il,jk)) * dqldt(il,jk)
+      !
+      th(il,jk) = th(il,jk) + ztte
+      qv(il,jk) = qv(il,jk) + zqte
+      xrow(il,jk + 1,ilwc) = xrow(il,jk + 1,ilwc) + zxlte
+      xrow(il,jk + 1,iiwc) = xrow(il,jk + 1,iiwc) + zxite
+      !
+      !       * correction: avoid small or negative cloud water and ice.
+      !
+      zxlold = xrow(il,jk + 1,ilwc)
+      lo = (xrow(il,jk + 1,ilwc) < zsec)
+      if (lo) xrow(il,jk + 1,ilwc) = 0.
+      zdxlcor = (xrow(il,jk + 1,ilwc) - zxlold)
+      !
+      zxiold = xrow(il,jk + 1,iiwc)
+      lo = (xrow(il,jk + 1,iiwc) < zsec)
+      if (lo) xrow(il,jk + 1,iiwc) = 0.
+      zdxicor = (xrow(il,jk + 1,iiwc) - zxiold)
+      !
+      qv(il,jk) = qv(il,jk) - zdxlcor - zdxicor
+      th(il,jk) = th(il,jk) + zdxlcor * zlvdcp + zdxicor * zlsdcp
+      if (zclf(il,jk) < zsec) almc(il,jk) = 0.
+    end do ! loop 600
+    !
+    !*         6.4     swap of the fluxes and end of the vertical loop.
+    !
+    do il = il1,il2
+      zrfl(il) = zrfln(il)
+      zsfl(il) = zsfln(il)
+    end do ! loop 641
+    !
+    !     * define cloud water and ice contents to be subsequently used
+    !     * in clouds.
+    !
+    do il = il1,il2
+      if (zclf(il,jk) > 0.) then
+        qlwc(il,jk) = xrow(il,jk + 1,ilwc)
+        qiwc(il,jk) = xrow(il,jk + 1,iiwc)
+      else
+        qlwc(il,jk) = 0.
+        qiwc(il,jk) = 0.
+      end if
+    end do ! loop 650
+    !
+    !     * extra cosp fields.
+    !
+    if (icosp == 1) then
+      do il = il1,il2
+        !
+        !         * rain parameters.
+        !
+        zrho0 = p(il,jk)/(rgas * th(il,jk))
+        zxrp1 = 0.
+        vtr(il) = 0.
+        akr = 141.4
+        rmixrol(il,jk) = 0.0
+        rrefrol(il,jk) = 0.0
+        if (zrnft(il) > zepclc) then
+          zrflnl = zrfln(il)/zrnft(il)
+          zrflnl = min(zrflnl,zrflnl_max)
+          if (zrflnl > 1.e-20) then
+            alambr  = 714. * (1.2/zrho0) ** (1./9.) * zrflnl ** ( - 0.22)
+            vtr(il) = 1.94 * akr * sqrt(1.2/(zrho0 * alambr))
+            zxrp1   = zrflnl/(zrho0 * vtr(il))
+            if (zxrp1 >= zsec) then ! do i need this check?
+              rmixrol(il,jk) = zxrp1 * zrnft(il)
+              rrefrol(il,jk) = (3.0/2.0)/alambr
+            end if
+          end if
+        end if
+        !
+        !         * snow parameters.
+        !
+        smixrol(il,jk) = 0.0
+        srefrol(il,jk) = 0.0
+        if (zsnft(il) > zepclc) then
+          zsflnl = zsfln(il)/zsnft(il)
+          zxsp1 = (1./zrho0) * (zsflnl/3.23) ** (1./1.17)
+          if (zxsp1 >= zsec) then ! do i need this check?
+            smixrol(il,jk) = zxsp1 * zsnft(il)
+            !
+            !             * use rotstayn, 1997 approach to set slope and
+            !             * intercept parameter (eq. 27 and 28).
+            !
+            zlams = 1.6e+03 * 10. ** (0.023 * (t1s - th(il,jk)))
+            zn0f  = (zrho0 * zxsp1/api * rhosno) * zlams ** 4
+            !
+            !             * compute snow particle size, noting there is
+            !             * quite abit of uncertainity what a mean diameter
+            !             * means for a snow particle.
+            !
+            srefrol(il,jk) = (3.0/2.0)/zlams
+          end if
+        else
+          zxsp1 = 0.
+        end if
+      end do ! il
+    end if
+
+  end do ! loop 700
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

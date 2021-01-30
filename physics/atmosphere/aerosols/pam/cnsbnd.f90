@@ -1,108 +1,118 @@
-      SUBROUTINE CNSBND(SVI,QRVN,RSN,TEMPN,QRC,HLST,DHDT,QR, &
-                        DRDT,ZH,PRES,DT,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CALCULATES SUPERSATURATION FOR GIVEN CLOUD WATER CONTENT BASED
-!     ON CONSERVATION OF ENERGY AND WATER.
-!
-!     HISTORY:
-!     --------
-!     * JUN 20/2008 - K.VONSALZEN   ADD OPTION TO USE LIQUID WATER
-!                                   STATIC ENERGY IN ADDITION TO MOIST
-!                                   STATIC ENERGY.
-!     * AUG 25/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE CNPARM
-      USE SDPHYS
-      USE FPDEF
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: QR,DRDT,HLST,DHDT,ZH, &
-                                                PRES,QRC,DT
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: RSN,TEMPN,QRVN,SVI
-      REAL, ALLOCATABLE, DIMENSION(:,:) :: RELH,TMP1,TMP2,TMP3,ESW,QRCT
-      REAL, PARAMETER :: YEPSM=0.999
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE WORK ARRAYS.
-!
-      ALLOCATE(RELH(ILGA,LEVA))
-      ALLOCATE(TMP1(ILGA,LEVA))
-      ALLOCATE(TMP2(ILGA,LEVA))
-      ALLOCATE(TMP3(ILGA,LEVA))
-      ALLOCATE(ESW (ILGA,LEVA))
-      ALLOCATE(QRCT(ILGA,LEVA))
-!
-!     * MAKE SURE CLOUD WATER MIXING RATIO DOES NOT EXCEED
-!     * TOTAL WATER MIXING RATIO.
-!
-      QRCT=QRC
-      TMP1=QR+DRDT*DT
-      WHERE ( QRCT >= TMP1 )
-        QRCT=YEPSM*TMP1
-      ENDWHERE
-!
-!     * UPDATE WATER VAPOUR AND TEMPERATURE. EITHER MOIST STATIC
-!     * ENERGY OR LIQUID/ICE WATER STATIC ENERGY IS USED, DEPENDING
-!     * ON THE MODEL INPUT.
-!
-      QRVN=QR+DRDT*DT-QRCT
-      IF ( KNORM ) THEN
-        TEMPN=(HLST+DHDT*DT-RL*QRVN-GRAV*ZH)/CPRES
-      ELSE
-        TEMPN=(HLST+DHDT*DT+RL*QRCT-GRAV*ZH)/CPRES
-      ENDIF
-!
-!     * UPDATE SATURATION MIXING RATIO.
-!
-      IF ( KSATF ) THEN
-        IF ( KDBL ) THEN
-          TMP3=RW1+RW2/TEMPN
-          TMP1=EXP(TMP3)
-          TMP3=RW3
-          TMP2=TEMPN**TMP3
-        ELSE
-          TMP3=RW1+RW2/TEMPN
-          TMP1=EXP(TMP3)
-          TMP3=RW3
-          TMP2=TEMPN**TMP3
-        ENDIF
-        ESW=1.E+02*TMP1*TMP2
-      ELSE
-        DO L=1,LEVA
-        DO IL=1,ILGA
-          ESW(IL,L)=1.E+02*EXP(PPA-PPB/TEMPN(IL,L))
-        ENDDO
-        ENDDO
-      ENDIF
-      WHERE ( ABS(PRES-ESW) > YSMALL )
-        RSN=EPS1*ESW/(PRES-ESW)
-      ELSEWHERE
-        RSN=YLARGE
-      ENDWHERE
-!
-!     * IMPLIED RELATIVE HUMIDITY AND SUPERSATURATION FOR GIVEN
-!     * TEMPERATURE AND WATER VAPOUR.
-!
-      WHERE ( ABS(RSN-YLARGE) > YSMALL )
-        RELH=QRVN/RSN*(1.+RSN/EPS1)/(1.+QRVN/EPS1)
-      ELSEWHERE
-        RELH=0.
-      ENDWHERE
-      SVI=RELH-1.
-!
-!     * DEALLOCATE WORK ARRAYS.
-!
-      DEALLOCATE(RELH)
-      DEALLOCATE(TMP1)
-      DEALLOCATE(TMP2)
-      DEALLOCATE(TMP3)
-      DEALLOCATE(ESW)
-      DEALLOCATE(QRCT)
-!
-      END SUBROUTINE CNSBND
+subroutine cnsbnd(svi,qrvn,rsn,tempn,qrc,hlst,dhdt,qr, &
+                  drdt,zh,pres,dt,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     calculates supersaturation for given cloud water content based
+  !     on conservation of energy and water.
+  !
+  !     history:
+  !     --------
+  !     * jun 20/2008 - k.vonsalzen   add option to use liquid water
+  !                                   static energy in addition to moist
+  !                                   static energy.
+  !     * aug 25/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use cnparm
+  use sdphys
+  use fpdef
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  real, intent(in), dimension(ilga,leva) :: qr
+  real, intent(in), dimension(ilga,leva) :: drdt
+  real, intent(in), dimension(ilga,leva) :: hlst
+  real, intent(in), dimension(ilga,leva) :: dhdt
+  real, intent(in), dimension(ilga,leva) :: zh
+  real, intent(in), dimension(ilga,leva) :: pres
+  real, intent(in), dimension(ilga,leva) :: qrc
+  real, intent(in), dimension(ilga,leva) :: dt
+  real, intent(out), dimension(ilga,leva) :: rsn
+  real, intent(out), dimension(ilga,leva) :: tempn
+  real, intent(out), dimension(ilga,leva) :: qrvn
+  real, intent(out), dimension(ilga,leva) :: svi
+  real, allocatable, dimension(:,:) :: relh,tmp1,tmp2,tmp3,esw,qrct
+  real, parameter :: yepsm = 0.999
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate work arrays.
+  !
+  allocate(relh(ilga,leva))
+  allocate(tmp1(ilga,leva))
+  allocate(tmp2(ilga,leva))
+  allocate(tmp3(ilga,leva))
+  allocate(esw (ilga,leva))
+  allocate(qrct(ilga,leva))
+  !
+  !     * make sure cloud water mixing ratio does not exceed
+  !     * total water mixing ratio.
+  !
+  qrct = qrc
+  tmp1 = qr + drdt * dt
+  where (qrct >= tmp1)
+    qrct = yepsm * tmp1
+  end where
+  !
+  !     * update water vapour and temperature. either moist static
+  !     * energy or liquid/ice water static energy is used, depending
+  !     * on the model input.
+  !
+  qrvn = qr + drdt * dt - qrct
+  if (knorm) then
+    tempn = (hlst + dhdt * dt - rl * qrvn - grav * zh)/cpres
+  else
+    tempn = (hlst + dhdt * dt + rl * qrct - grav * zh)/cpres
+  end if
+  !
+  !     * update saturation mixing ratio.
+  !
+  if (ksatf) then
+    if (kdbl) then
+      tmp3 = rw1 + rw2/tempn
+      tmp1 = exp(tmp3)
+      tmp3 = rw3
+      tmp2 = tempn ** tmp3
+    else
+      tmp3 = rw1 + rw2/tempn
+      tmp1 = exp(tmp3)
+      tmp3 = rw3
+      tmp2 = tempn ** tmp3
+    end if
+    esw = 1.e+02 * tmp1 * tmp2
+  else
+    do l = 1,leva
+      do il = 1,ilga
+        esw(il,l) = 1.e+02 * exp(ppa - ppb/tempn(il,l))
+      end do
+    end do
+  end if
+  where (abs(pres - esw) > ysmall)
+    rsn = eps1 * esw/(pres - esw)
+  else where
+    rsn = ylarge
+  end where
+  !
+  !     * implied relative humidity and supersaturation for given
+  !     * temperature and water vapour.
+  !
+  where (abs(rsn - ylarge) > ysmall)
+    relh = qrvn/rsn * (1. + rsn/eps1)/(1. + qrvn/eps1)
+  else where
+    relh = 0.
+  end where
+  svi = relh - 1.
+  !
+  !     * deallocate work arrays.
+  !
+  deallocate(relh)
+  deallocate(tmp1)
+  deallocate(tmp2)
+  deallocate(tmp3)
+  deallocate(esw)
+  deallocate(qrct)
+  !
+end subroutine cnsbnd

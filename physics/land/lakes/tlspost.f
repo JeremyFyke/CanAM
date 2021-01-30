@@ -1,206 +1,231 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TLSPOST(GSNOW,TSNOW,WSNOW,RHOSNO,QMELTS,GZERO,TSNBOT,
-     1                  HTCS,HMFN,QFN,EVAPS,RPCN,TRPCN,SPCN,TSPCN,
-     2                  GCONSTS,GCOEFFS,T0,ZSNOW,TCSNOW,HCPSNO,QTRANS,
-     3                  RPCP,TRPCP,SPCP,TSPCP,TZEROS,RHOSNI,
-     4                  FLS,DELSKIN,ILG,IL1,IL2,JL          )
-C
-C     * JAN 30/18 - M.LAZARE.   LAST ELEMENT IN CALL, "N", REMOVED
-C     *                         BECAUSE NOT IN CALL STATEMENT FROM 
-C     *                         ROUTINE CLASSL, AND IS NOT USED.
-C     * SEP 01/15 - D.VERSEGHY. LAKE SNOW TEMPERATURE AND HEAT FLUX
-C     *                         CALCULATIONS (BASED ON CLASS SUBROUTINE
-C     *                         TSPOST); NET SURFACE WATER FLUX TERMS
-C     *                         (BASED ON CLASS SUBROUTINE WPREP).
-C
-      IMPLICIT NONE
-C                                                                                 
-C     * INTEGER CONSTANTS.
-C
-      INTEGER ILG       !<Variable description\f$[units]\f$
-      INTEGER IL1       !<Variable description\f$[units]\f$
-      INTEGER IL2       !<Variable description\f$[units]\f$
-      INTEGER JL        !<Variable description\f$[units]\f$
-      INTEGER I         !<Variable description\f$[units]\f$
-      INTEGER J         !<Variable description\f$[units]\f$
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL GZERO (ILG)  !<Variable description\f$[units]\f$
-      REAL TSNBOT(ILG)  !<Variable description\f$[units]\f$
-      REAL RPCN  (ILG)  !<Variable description\f$[units]\f$
-      REAL TRPCN (ILG)  !<Variable description\f$[units]\f$
-      REAL SPCN  (ILG)  !<Variable description\f$[units]\f$
-      REAL TSPCN (ILG)  !<Variable description\f$[units]\f$
-C
-C     * INPUT/OUTPUT ARRAYS.
-C
-      REAL GSNOW (ILG)  !<Variable description\f$[units]\f$
-      REAL TSNOW (ILG)  !<Variable description\f$[units]\f$
-      REAL WSNOW (ILG)  !<Variable description\f$[units]\f$
-      REAL RHOSNO(ILG)  !<Variable description\f$[units]\f$
-      REAL QMELTS(ILG)  !<Variable description\f$[units]\f$
-      REAL HTCS  (ILG)  !<Variable description\f$[units]\f$
-      REAL HMFN  (ILG)  !<Variable description\f$[units]\f$
-      REAL QFN   (ILG)  !<Variable description\f$[units]\f$
-      REAL EVAPS (ILG)  !<Variable description\f$[units]\f$
-C
-C     * INPUT ARRAYS.
-C
-      REAL T0    (ILG)  !<Variable description\f$[units]\f$
-      REAL ZSNOW (ILG)  !<Variable description\f$[units]\f$
-      REAL TCSNOW(ILG)  !<Variable description\f$[units]\f$
-      REAL HCPSNO(ILG)  !<Variable description\f$[units]\f$
-      REAL QTRANS(ILG)  !<Variable description\f$[units]\f$
-      REAL GCONSTS(ILG) !<Variable description\f$[units]\f$
-      REAL GCOEFFS(ILG) !<Variable description\f$[units]\f$
-      REAL RPCP  (ILG)  !<Variable description\f$[units]\f$
-      REAL TRPCP  (ILG) !<Variable description\f$[units]\f$
-      REAL SPCP   (ILG) !<Variable description\f$[units]\f$
-      REAL TSPCP (ILG)  !<Variable description\f$[units]\f$
-      REAL TZEROS(ILG)  !<Variable description\f$[units]\f$
-      REAL RHOSNI (ILG) !<Variable description\f$[units]\f$
-      REAL FLS    (ILG) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine tlspost(gsnow,tsnow,wsnow,rhosno,qmelts,gzero,tsnbot, &
+                         htcs,hmfn,qfn,evaps,rpcn,trpcn,spcn,tspcn, &
+                         gconsts,gcoeffs,t0,zsnow,tcsnow,hcpsno,qtrans, &
+                         rpcp,trpcp,spcp,tspcp,tzeros,rhosni, &
+                         fls,delskin,ilg,il1,il2,jl)
+  !
+  !     * jan 30/18 - m.lazare.   last element in call, "N", removed
+  !     *                         because not in call statement from
+  !     *                         routine classl, and is not used.
+  !     * sep 01/15 - d.verseghy. lake snow temperature and heat flux
+  !     *                         calculations (based on class subroutine
+  !     *                         tspost); net surface water flux terms
+  !     *                         (based on class subroutine wprep).
+  !
+  implicit none
+  !
+  !     * integer :: constants.
+  !
+  integer :: ilg !< Variable description\f$[units]\f$
+  integer :: il1 !< Variable description\f$[units]\f$
+  integer :: il2 !< Variable description\f$[units]\f$
+  integer :: jl !< Variable description\f$[units]\f$
+  integer :: i !< Variable description\f$[units]\f$
+  integer :: j !< Variable description\f$[units]\f$
+  !
+  !     * output arrays.
+  !
+  real, dimension(ilg) :: gzero !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tsnbot !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rpcn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: trpcn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: spcn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tspcn !< Variable description\f$[units]\f$
+  !
+  !     * input/output arrays.
+  !
+  real, dimension(ilg) :: gsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhosno !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qmelts !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: htcs !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmfn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfn !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: evaps !< Variable description\f$[units]\f$
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg) :: t0 !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tcsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hcpsno !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qtrans !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gconsts !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gcoeffs !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rpcp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: trpcp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: spcp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tspcp !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tzeros !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhosni !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fls !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-      REAL DELSKIN
-C
-C     * TEMPORARY VARIABLES.
-C
-      REAL RADD  (ILG),    SADD  (ILG)
-C
-      REAL HADD,HCONV,WFREZ
-C
-C     * COMMON BLOCK PARAMETERS.
-C
-      REAL DELT,TFREZ,TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,
-     1     RHOSOL,RHOOM,HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     2     SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,TCGLAC,CLHMLT,CLHVAP
-C
-      COMMON /CLASS1/ DELT,TFREZ                                       
-      COMMON /CLASS3/ TCW,TCICE,TCSAND,TCCLAY,TCOM,TCDRYS,
-     1                RHOSOL,RHOOM
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-C-----------------------------------------------------------------------
-C
-      DO 100 I=IL1,IL2
-          IF(FLS(I).GT.0.)                                          THEN
-              TSNBOT(I)=(ZSNOW(I)*TSNOW(I)+DELSKIN*T0(I))/
-     1             (ZSNOW(I)+DELSKIN)
-              GZERO(I)=-2.0*TCSNOW(I)*(TSNBOT(I)-TSNOW(I))/ZSNOW(I)
-C     1                 +TCICE*(T0(I)-TSNBOT(I))/DELSKIN)
-              IF(QMELTS(I).LT.0.)                               THEN
-                  GSNOW(I)=GSNOW(I)+QMELTS(I)                           
-                  QMELTS(I)=0.                                          
-              ENDIF                                                     
-              TSNOW(I)=TSNOW(I)+(GSNOW(I)-GZERO(I))*DELT/
-     1                          (HCPSNO(I)*ZSNOW(I))-TFREZ             
-              IF(TSNOW(I).GT.0.)                                THEN
-                  QMELTS(I)=QMELTS(I)+TSNOW(I)*HCPSNO(I)*ZSNOW(I)/DELT
-                  GSNOW(I)=GSNOW(I)-TSNOW(I)*HCPSNO(I)*ZSNOW(I)/DELT
-                  TSNOW(I)=0.                                         
-              ENDIF                                                  
-C              GZERO(I)=GZERO(I)+QMELTS(I)
-C              QMELTS(I)=0.0
-          ENDIF
-  100 CONTINUE
-C 
-      DO 200 I=IL1,IL2
-           IF(FLS(I).GT.0. .AND. TSNOW(I).LT.0. .AND. WSNOW(I).GT.0.)
-     1                                                              THEN
-             HTCS(I)=HTCS(I)-FLS(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*ZSNOW(I)/
-     1               DELT
-             HADD=-TSNOW(I)*HCPSNO(I)*ZSNOW(I)
-             HCONV=CLHMLT*WSNOW(I)
-             IF(HADD.LE.HCONV)                           THEN      
-                 WFREZ=HADD/CLHMLT
-                 HADD=0.0
-                 WSNOW(I)=MAX(0.0,WSNOW(I)-WFREZ)
-                 TSNOW(I)=0.0
-                 RHOSNO(I)=RHOSNO(I)+WFREZ/ZSNOW(I)
-                 HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE+HCPW*WSNOW(I)/
-     1               (RHOW*ZSNOW(I))
-             ELSE                 
-                 HADD=HADD-HCONV 
-                 WFREZ=WSNOW(I)
-                 WSNOW(I)=0.0
-                 RHOSNO(I)=RHOSNO(I)+WFREZ/ZSNOW(I)
-                 HCPSNO(I)=HCPICE*RHOSNO(I)/RHOICE
-                 TSNOW(I)=-HADD/(HCPSNO(I)*ZSNOW(I))
-             ENDIF
-             HMFN(I)=HMFN(I)-FLS(I)*CLHMLT*WFREZ/DELT
-             HTCS(I)=HTCS(I)-FLS(I)*CLHMLT*WFREZ/DELT
-             HTCS(I)=HTCS(I)+FLS(I)*HCPSNO(I)*(TSNOW(I)+TFREZ)*ZSNOW(I)/
-     1               DELT
-          ENDIF
-  200 CONTINUE
-C
-      DO 300 I=IL1,IL2
-        QFN(I)=FLS(I)*EVAPS(I)*RHOW
-        IF(SPCP(I).GT.0. .OR. EVAPS(I).LT.0.) THEN           
-            SADD(I)=SPCP(I)-EVAPS(I)*RHOW/RHOSNI(I)
-            IF(ABS(SADD(I)).LT.1.0E-12) SADD(I)=0.0
-            IF(SADD(I).GT.0.0) THEN                          
-                SPCN (I)=SADD(I)                            
-                IF(SPCP(I).GT.0.0) THEN
-                    TSPCN(I)=TSPCP(I)
-                ELSE
-                    TSPCN(I)=MIN((TZEROS(I)-TFREZ),0.0)
-                ENDIF
-                EVAPS(I)=0.0                               
-            ELSE                                            
-                EVAPS(I)=-SADD(I)*RHOSNI(I)/RHOW           
-                SPCN (I)=0.0                               
-                TSPCN(I)=0.0                               
-            ENDIF                                           
-        ELSE                                                
-            SPCN (I)=0.0                                   
-            TSPCN(I)=0.0                                   
-        ENDIF
+  !
+  real :: delskin
+  !
+  !     * temporary variables.
+  !
+  real :: radd  (ilg)
+  real :: sadd  (ilg)
+  !
+  real :: hadd
+  real :: hconv
+  real :: wfrez
+  !
+  !     * common block parameters.
+  !
+  real :: delt
+  real :: tfrez
+  real :: tcw
+  real :: tcice
+  real :: tcsand
+  real :: tcclay
+  real :: tcom
+  real :: tcdrys
+  real :: rhosol
+  real :: rhoom
+  real :: hcpw
+  real :: hcpice
+  real :: hcpsol
+  real :: hcpom
+  real :: hcpsnd
+  real :: hcpcly
+  real :: sphw
+  real :: sphice
+  real :: sphveg
+  real :: sphair
+  real :: rhow
+  real :: rhoice
+  real :: tcglac
+  real :: clhmlt
+  real :: clhvap
+  !
+  common /class1/ delt,tfrez
+  common /class3/ tcw,tcice,tcsand,tcclay,tcom,tcdrys, &
+                 rhosol,rhoom
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !-----------------------------------------------------------------------
+  !
+  do i = il1,il2
+    if (fls(i) > 0.) then
+      tsnbot(i) = (zsnow(i) * tsnow(i) + delskin * t0(i))/ &
+                          (zsnow(i) + delskin)
+      gzero(i) = - 2.0 * tcsnow(i) * (tsnbot(i) - tsnow(i))/zsnow(i)
+      !     1                 +tcice*(t0(i)-tsnbot(i))/delskin)
+      if (qmelts(i) < 0.) then
+        gsnow(i) = gsnow(i) + qmelts(i)
+        qmelts(i) = 0.
+      end if
+      tsnow(i) = tsnow(i) + (gsnow(i) - gzero(i)) * delt/ &
+                         (hcpsno(i) * zsnow(i)) - tfrez
+      if (tsnow(i) > 0.) then
+        qmelts(i) = qmelts(i) + tsnow(i) * hcpsno(i) * zsnow(i)/delt
+        gsnow(i) = gsnow(i) - tsnow(i) * hcpsno(i) * zsnow(i)/delt
+        tsnow(i) = 0.
+      end if
+      !              gzero(i)=gzero(i)+qmelts(i)
+      !              qmelts(i)=0.0
+    end if
+  end do ! loop 100
+  !
+  do i = il1,il2
+    if (fls(i) > 0. .and. tsnow(i) < 0. .and. wsnow(i) > 0.) &
+        then
+      htcs(i) = htcs(i) - fls(i) * hcpsno(i) * (tsnow(i) + tfrez) * zsnow(i)/ &
+                       delt
+      hadd = - tsnow(i) * hcpsno(i) * zsnow(i)
+      hconv = clhmlt * wsnow(i)
+      if (hadd <= hconv) then
+        wfrez = hadd/clhmlt
+        hadd = 0.0
+        wsnow(i) = max(0.0,wsnow(i) - wfrez)
+        tsnow(i) = 0.0
+        rhosno(i) = rhosno(i) + wfrez/zsnow(i)
+        hcpsno(i) = hcpice * rhosno(i)/rhoice + hcpw * wsnow(i)/ &
+                             (rhow * zsnow(i))
+      else
+        hadd = hadd - hconv
+        wfrez = wsnow(i)
+        wsnow(i) = 0.0
+        rhosno(i) = rhosno(i) + wfrez/zsnow(i)
+        hcpsno(i) = hcpice * rhosno(i)/rhoice
+        tsnow(i) = - hadd/(hcpsno(i) * zsnow(i))
+      end if
+      hmfn(i) = hmfn(i) - fls(i) * clhmlt * wfrez/delt
+      htcs(i) = htcs(i) - fls(i) * clhmlt * wfrez/delt
+      htcs(i) = htcs(i) + fls(i) * hcpsno(i) * (tsnow(i) + tfrez) * zsnow(i)/ &
+                       delt
+    end if
+  end do ! loop 200
+  !
+  do i = il1,il2
+    qfn(i) = fls(i) * evaps(i) * rhow
+    if (spcp(i) > 0. .or. evaps(i) < 0.) then
+      sadd(i) = spcp(i) - evaps(i) * rhow/rhosni(i)
+      if (abs(sadd(i)) < 1.0e-12) sadd(i) = 0.0
+      if (sadd(i) > 0.0) then
+        spcn (i) = sadd(i)
+        if (spcp(i) > 0.0) then
+          tspcn(i) = tspcp(i)
+        else
+          tspcn(i) = min((tzeros(i) - tfrez),0.0)
+        end if
+        evaps(i) = 0.0
+      else
+        evaps(i) = - sadd(i) * rhosni(i)/rhow
+        spcn (i) = 0.0
+        tspcn(i) = 0.0
+      end if
+    else
+      spcn (i) = 0.0
+      tspcn(i) = 0.0
+    end if
 
-        IF(RPCP(I).GT.0.)                         THEN     
-            RADD(I)=RPCP(I)-EVAPS(I)                      
-            IF(ABS(RADD(I)).LT.1.0E-12) RADD(I)=0.0
-            IF(RADD(I).GT.0.)   THEN                      
-                RPCN (I)=RADD(I)                         
-                TRPCN(I)=TRPCP(I)
-                EVAPS(I)=0.0                            
-            ELSE                                         
-                EVAPS(I)=-RADD(I)                       
-                RPCN (I)=0.0                            
-                TRPCN(I)=0.0                           
-            ENDIF                                       
-        ELSE                                            
-            RPCN (I)=0.0                               
-            TRPCN(I)=0.0                               
-        ENDIF                                             
-  300 CONTINUE
-C
-      RETURN                    
-      END
+    if (rpcp(i) > 0.) then
+      radd(i) = rpcp(i) - evaps(i)
+      if (abs(radd(i)) < 1.0e-12) radd(i) = 0.0
+      if (radd(i) > 0.) then
+        rpcn (i) = radd(i)
+        trpcn(i) = trpcp(i)
+        evaps(i) = 0.0
+      else
+        evaps(i) = - radd(i)
+        rpcn (i) = 0.0
+        trpcn(i) = 0.0
+      end if
+    else
+      rpcn (i) = 0.0
+      trpcn(i) = 0.0
+    end if
+  end do ! loop 300
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

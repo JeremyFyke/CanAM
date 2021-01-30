@@ -1,92 +1,102 @@
-      SUBROUTINE RADPARE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                         PEWETRC,PEDDN,PERE,PEVE,PELOAD, &
-                         ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     RADIATION PARAMETERS (LOAD, EFFECTIVE RADIUS, EFFECTIVE VARIANCE).
-!
-!     HISTORY:
-!     --------
-!     * NOV 21/2012 - K. VON SALZEN    REMOVE INTERNALLY MIXED AEROSOL
-!     * JAN 17/2012 - K. VON SALZEN    BASED ON SSRAD
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                      PENUM,PEMAS,PEWETRC,PEDDN, &
-                                      PEN0,PEPSI,PEPHI0,PEPHIS0,PEDPHI0
-      REAL, INTENT(OUT),  DIMENSION(ILGA,LEVA,KEXT) :: PERE,PEVE,PELOAD
-      REAL,  DIMENSION(ILGA,LEVA,ISAEXT) :: PEWETRT
-      REAL,  DIMENSION(ILGA,LEVA) :: TRE,TVE,TLOAD
-!
-!-----------------------------------------------------------------------
-!     * INITIALIZATIONS.
-!
-      IF ( KEXT > 0 ) THEN
-        PELOAD=0.
-        PERE=0.
-        PEVE=0.
-      ENDIF
-!
-!     * EXTERNALLY MIXED SEA SALT AEROSOL.
-!
-      IF ( KEXTSS > 0 ) THEN
-        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                    PEWETRC,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXSS, &
-                    KEXTSS,ISEXTSS)
-        PELOAD(:,:,KEXTSS)=TLOAD
-        PERE(:,:,KEXTSS)=TRE
-        PEVE(:,:,KEXTSS)=TVE
-      ENDIF
-!
-!     * EXTERNALLY MIXED MINERAL DUST AEROSOL. ONLY CONSIDER
-!     * DRY SIZE DISTRIBUTION (FOR CONSISTENCY WITH RADIATION).
-!
-      IF ( KEXTMD > 0 ) THEN
-        DO IS=1,ISEXTMD
-          ISX=IEXMD(IS)
-          PEWETRT(:,:,ISX)=PEDRYRC(ISX)
-        ENDDO
-        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                    PEWETRT,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXMD, &
-                    KEXTMD,ISEXTMD)
-        PELOAD(:,:,KEXTMD)=TLOAD
-        PERE(:,:,KEXTMD)=TRE
-        PEVE(:,:,KEXTMD)=TVE
-      ENDIF
-!
-!     * EXTERNALLY MIXED BLACK CARBON AEROSOL.
-!
-      IF ( KEXTBC > 0 ) THEN
-        DO IS=1,ISEXTBC
-          ISX=IEXBC(IS)
-          PEWETRT(:,:,ISX)=PEDRYRC(ISX)
-        ENDDO
-        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                    PEWETRT,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXBC, &
-                    KEXTBC,ISEXTBC)
-        PELOAD(:,:,KEXTBC)=TLOAD
-        PERE(:,:,KEXTBC)=TRE
-        PEVE(:,:,KEXTBC)=TVE
-      ENDIF
-!
-!     * EXTERNALLY MIXED ORGANIC CARBON AEROSOL.
-!
-      IF ( KEXTOC > 0 ) THEN
-        DO IS=1,ISEXTOC
-          ISX=IEXOC(IS)
-          PEWETRT(:,:,ISX)=PEDRYRC(ISX)
-        ENDDO
-        CALL EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                    PEWETRT,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXOC, &
-                    KEXTOC,ISEXTOC)
-        PELOAD(:,:,KEXTOC)=TLOAD
-        PERE(:,:,KEXTOC)=TRE
-        PEVE(:,:,KEXTOC)=TVE
-      ENDIF
-!
-      END SUBROUTINE RADPARE
+subroutine radpare(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                   pewetrc,peddn,pere,peve,peload, &
+                   ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     radiation parameters (load, effective radius, effective variance).
+  !
+  !     history:
+  !     --------
+  !     * nov 21/2012 - k. von salzen    remove internally mixed aerosol
+  !     * jan 17/2012 - k. von salzen    based on ssrad
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  real, intent(in),  dimension(ilga,leva,isaext) :: penum
+  real, intent(in),  dimension(ilga,leva,isaext) :: pemas
+  real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc
+  real, intent(in),  dimension(ilga,leva,isaext) :: peddn
+  real, intent(in),  dimension(ilga,leva,isaext) :: pen0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pepsi
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephi0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
+  real, intent(out),  dimension(ilga,leva,kext) :: pere
+  real, intent(out),  dimension(ilga,leva,kext) :: peve
+  real, intent(out),  dimension(ilga,leva,kext) :: peload
+  real,  dimension(ilga,leva,isaext) :: pewetrt
+  real,  dimension(ilga,leva) :: tre
+  real,  dimension(ilga,leva) :: tve
+  real,  dimension(ilga,leva) :: tload
+  !
+  !-----------------------------------------------------------------------
+  !     * initializations.
+  !
+  if (kext > 0) then
+    peload = 0.
+    pere = 0.
+    peve = 0.
+  end if
+  !
+  !     * externally mixed sea salt aerosol.
+  !
+  if (kextss > 0) then
+    call effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                pewetrc,peddn,tre,tve,tload,ilga,leva,iexss, &
+                kextss,isextss)
+    peload(:,:,kextss) = tload
+    pere(:,:,kextss) = tre
+    peve(:,:,kextss) = tve
+  end if
+  !
+  !     * externally mixed mineral dust aerosol. only consider
+  !     * dry size distribution (for consistency with radiation).
+  !
+  if (kextmd > 0) then
+    do is = 1,isextmd
+      isx = iexmd(is)
+      pewetrt(:,:,isx) = pedryrc(isx)
+    end do
+    call effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                pewetrt,peddn,tre,tve,tload,ilga,leva,iexmd, &
+                kextmd,isextmd)
+    peload(:,:,kextmd) = tload
+    pere(:,:,kextmd) = tre
+    peve(:,:,kextmd) = tve
+  end if
+  !
+  !     * externally mixed black carbon aerosol.
+  !
+  if (kextbc > 0) then
+    do is = 1,isextbc
+      isx = iexbc(is)
+      pewetrt(:,:,isx) = pedryrc(isx)
+    end do
+    call effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                pewetrt,peddn,tre,tve,tload,ilga,leva,iexbc, &
+                kextbc,isextbc)
+    peload(:,:,kextbc) = tload
+    pere(:,:,kextbc) = tre
+    peve(:,:,kextbc) = tve
+  end if
+  !
+  !     * externally mixed organic carbon aerosol.
+  !
+  if (kextoc > 0) then
+    do is = 1,isextoc
+      isx = iexoc(is)
+      pewetrt(:,:,isx) = pedryrc(isx)
+    end do
+    call effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                pewetrt,peddn,tre,tve,tload,ilga,leva,iexoc, &
+                kextoc,isextoc)
+    peload(:,:,kextoc) = tload
+    pere(:,:,kextoc) = tre
+    peve(:,:,kextoc) = tve
+  end if
+  !
+end subroutine radpare

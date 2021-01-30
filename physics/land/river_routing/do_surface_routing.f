@@ -1,147 +1,147 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE DO_SURFACE_ROUTING(GOING_IN,COMING_OUT,PREVIOUS_DEPTH,
-     1              CUR_SLOPE,CUR_DISTANCE,PREVIOUS_GOING_IN,CUR_DEPTH,
-     2              VEL,CUR_WIDTH,DTCOUP)
+subroutine do_surface_routing(going_in,coming_out,previous_depth, &
+                                    cur_slope,cur_distance,previous_going_in,cur_depth, &
+                                    vel,cur_width,dtcoup)
 
-C=======================================================================
-C     * Aug 27/2016 - M.Lazare. Coupler code modified for use in AGCM:
-C     *                         - no CPP diretives.
-C     *                         - pass in DTCOUP and use instead of
-C     *                           hardcoded 86400.
-C     *                         - replace "NO_OF_STEPS_IN_A_DAY" by
-C     *                           "NSTEPS".
-C=======================================================================
-     
-      IMPLICIT NONE 
+  !=======================================================================
+  !     * aug 27/2016 - m.lazare. coupler code modified for use in agcm:
+  !     *                         - no cpp diretives.
+  !     *                         - pass in dtcoup and use instead of
+  !     *                           hardcoded 86400.
+  !     *                         - replace "NO_OF_STEPS_IN_A_DAY" by
+  !     *                           "NSTEPS".
+  !=======================================================================
 
-      REAL GOING_IN             !<Variable description\f$[units]\f$
-      REAL COMING_OUT           !<Variable description\f$[units]\f$
-      REAL PREVIOUS_DEPTH       !<Variable description\f$[units]\f$
-      REAL CUR_SLOPE            !<Variable description\f$[units]\f$
-      REAL CUR_DISTANCE         !<Variable description\f$[units]\f$
-      REAL PREVIOUS_GOING_IN    !<Variable description\f$[units]\f$
-      REAL CUR_DEPTH            !<Variable description\f$[units]\f$
-      REAL VEL                  !<Variable description\f$[units]\f$
-      REAL CUR_WIDTH            !<Variable description\f$[units]\f$
-      REAL DTCOUP               !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  implicit none
 
-      REAL WIDTH
-      REAL MANNINGSN
-      REAL TIME_STEP
-      REAL MULTIPLIER
-      REAL INFLOW(55)
-      REAL DEPTH(55)
-      REAL D1
-      REAL D2
-      REAL RHS
-      REAL RHS2
+  real :: going_in !< Variable description\f$[units]\f$
+  real :: coming_out !< Variable description\f$[units]\f$
+  real :: previous_depth !< Variable description\f$[units]\f$
+  real :: cur_slope !< Variable description\f$[units]\f$
+  real :: cur_distance !< Variable description\f$[units]\f$
+  real :: previous_going_in !< Variable description\f$[units]\f$
+  real :: cur_depth !< Variable description\f$[units]\f$
+  real :: vel !< Variable description\f$[units]\f$
+  real :: cur_width !< Variable description\f$[units]\f$
+  real :: dtcoup !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      INTEGER NSTEPS
-      INTEGER N
+  real :: width
+  real :: manningsn
+  real :: time_step
+  real :: multiplier
+  real, dimension(55) :: inflow
+  real, dimension(55) :: depth
+  real :: d1
+  real :: d2
+  real :: rhs
+  real :: rhs2
 
-
-      WIDTH = CUR_WIDTH
-      IF(WIDTH.LT.10.0)WIDTH=10.0
-
-      MANNINGSN = 0.040
-      CUR_SLOPE = CUR_SLOPE
-
-C     TAKE INTO ACCOUNT THE MEANDERING OF THE RIVER CHANNEL  
-
-      CUR_DISTANCE = CUR_DISTANCE *1.40
-
-C     FOR STABLE SOLUTION OF THE FORWARD DIFF. EXPLICIT EQN. 
-C     DELTAT/(DISTANCE.WIDTH) MUST BE LESS THAN ABOUT 0.0004 (I FOUND THIS)
-C     AND THEREFORE WE CAN USE THIS TO DETERMINE THE TIME STEPS WE
-C     WILL USE OVER A PERIOD OF A DAY
-
-      TIME_STEP = 0.0004*CUR_DISTANCE*WIDTH
-      NSTEPS = NINT(DTCOUP/TIME_STEP) + 1
-
-C     HOWEVER, JUST TO BE ON THE SAFER SIDE LETS FIX THE NSTEPS
-C     TO A MINIMUM OF 10
-
-      IF(NSTEPS.LT.10)NSTEPS=10
-
-C     BUT DO NOT LET THE NSTEPS INCREASE BEYOND 50
-
-      IF(NSTEPS.GT.50)NSTEPS = 50
-
-      TIME_STEP = DTCOUP/REAL(NSTEPS)
-      MULTIPLIER = TIME_STEP/(CUR_DISTANCE*WIDTH)
-
-C     INTERPOLATE INFLOW FOR ALL TIME STEPS BETWEEN GOING_IN AND
-C     PREVIOUS_GOING_IN. IF WE HAVE 5 TIME STEPS IN A COUPLING FREQUENCY, THAT 
-C     MEANS WE NEED TO INTERPOLATE 4 VALUES IN BETWEEN PREVIOUS_GOING_IN AND
-C     GOING_IN
+  integer :: nsteps
+  integer :: n
 
 
-      INFLOW(1) = PREVIOUS_GOING_IN
-      INFLOW(NSTEPS+1) = GOING_IN
+  width = cur_width
+  if (width < 10.0)width = 10.0
 
-      DO N = 2,NSTEPS
-         INFLOW(N) = ((GOING_IN-PREVIOUS_GOING_IN)*((N-1.)/
-     /   NSTEPS))+PREVIOUS_GOING_IN
-      ENDDO
+  manningsn = 0.040
+  cur_slope = cur_slope
+
+  !     take into account the meandering of the river channel
+
+  cur_distance = cur_distance * 1.40
+
+  !     for stable solution of the forward diff. explicit eqn.
+  !     deltat/(distance.width) must be less than about 0.0004 (i found this)
+  !     and therefore we can use this to determine the time steps we
+  !     will use over a period of a day
+
+  time_step = 0.0004 * cur_distance * width
+  nsteps = nint(dtcoup/time_step) + 1
+
+  !     however, just to be on the safer side lets fix the nsteps
+  !     to a minimum of 10
+
+  if (nsteps < 10)nsteps = 10
+
+  !     but do not let the nsteps increase beyond 50
+
+  if (nsteps > 50)nsteps = 50
+
+  time_step = dtcoup/real(nsteps)
+  multiplier = time_step/(cur_distance * width)
+
+  !     interpolate inflow for all time steps between going_in and
+  !     previous_going_in. if we have 5 time steps in a coupling frequency, that
+  !     means we need to interpolate 4 values in between previous_going_in and
+  !     going_in
 
 
-C     NOW WE GO THRU ALL THE TIME STEPS AND FIND THE DEPTH
-C     OF FLOW AT NSTEPS+1 TIME STEP, WHICH IS THE
-C     DEPTH WE WILL USE TO FIND OUTFLOW
+  inflow(1) = previous_going_in
+  inflow(nsteps + 1) = going_in
 
-      DEPTH(1) = PREVIOUS_DEPTH
+  do n = 2,nsteps
+    inflow(n) = ((going_in - previous_going_in) * ((n - 1.)/ &
+                     nsteps)) + previous_going_in
+  end do
 
-      DO N = 2,(NSTEPS+1)
-       D1 = DEPTH(N-1)
-       IF (D1 .LT. 1.E-20) D1 = 0.
-       RHS2 = ((WIDTH**(5./3.))*(D1**(5./3.))*
-     / (CUR_SLOPE**(0.5)))/(MANNINGSN*((WIDTH+2*D1)**(2./3.)))    
-       RHS = MULTIPLIER*(INFLOW(N-1)-RHS2)
-       DEPTH(N) = DEPTH(N-1) + RHS
-       IF (DEPTH(N).LT.0.0)THEN 
-        WRITE(*,*)' -VE FLOW DEPTH'
-        CALL           XIT('DO_SURFACE_ROUTING',-1) 
-       ENDIF
-      ENDDO
 
-C     NOW WE USE THE FINAL DEPTH TO FIND OUTFLOW
+  !     now we go thru all the time steps and find the depth
+  !     of flow at nsteps+1 time step, which is the
+  !     depth we will use to find outflow
 
-      D2 = DEPTH(NSTEPS+1)
-      CUR_DEPTH = D2
+  depth(1) = previous_depth
 
-      VEL = (1/MANNINGSN)*(CUR_SLOPE**0.5)*
-     / (((WIDTH*D2)/(WIDTH+2*D2))**(2./3.))
+  do n = 2,(nsteps + 1)
+    d1 = depth(n - 1)
+    if (d1 < 1.e-20) d1 = 0.
+    rhs2 = ((width ** (5./3.)) * (d1 ** (5./3.)) * &
+              (cur_slope ** (0.5)))/(manningsn * ((width + 2 * d1) ** (2./3.)))
+    rhs = multiplier * (inflow(n - 1) - rhs2)
+    depth(n) = depth(n - 1) + rhs
+    if (depth(n) < 0.0) then
+      write( * , * )' - VE FLOW DEPTH'
+      call           xit('DO_SURFACE_ROUTING', - 1)
+    end if
+  end do
 
-      COMING_OUT = VEL*(WIDTH*D2)
+  !     now we use the final depth to find outflow
 
-C     D2 SHOULD NOT BE -VE, DEPTH CANNOT BE -VE, IF THAT HAPPENS
-C     THEN EXIT
+  d2 = depth(nsteps + 1)
+  cur_depth = d2
 
-      IF (D2.LT.0.0) CALL                  XIT('DO_SURFACE_ROUTING',-2) 
+  vel = (1/manningsn) * (cur_slope ** 0.5) * &
+            (((width * d2)/(width + 2 * d2)) ** (2./3.))
 
-      RETURN
-      END
+  coming_out = vel * (width * d2)
+
+  !     d2 should not be -ve, depth cannot be -ve, if that happens
+  !     then exit
+
+  if (d2 < 0.0) call                  xit('DO_SURFACE_ROUTING', - 2)
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

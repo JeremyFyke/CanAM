@@ -1,84 +1,92 @@
-      SUBROUTINE EFFRVE(PENUM,PEMAS,PEN0,PEPHI0,PEPSI,PEPHIS0,PEDPHI0, &
-                        PEWETRC,PEDDN,TRE,TVE,TLOAD,ILGA,LEVA,IEXTP, &
-                        KEXTTP,ISEXTTP)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     RADIATION PARAMETERS FOR EXTERNALLY MIXED TYPES OF AEROSOLS.
-!
-!     HISTORY:
-!     --------
-!     * JAN 17/2012 - K. VON SALZEN    BASED ON EFFRV
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      REAL, INTENT(IN),  DIMENSION(ILGA,LEVA,ISAEXT) :: &
-                                      PENUM,PEMAS,PEWETRC,PEDDN, &
-                                      PEN0,PEPSI,PEPHI0,PEPHIS0,PEDPHI0
-      INTEGER, INTENT(IN), DIMENSION(ISEXTTP) :: IEXTP
-      REAL, INTENT(OUT),  DIMENSION(ILGA,LEVA) :: TRE,TVE,TLOAD
-      REAL, ALLOCATABLE, DIMENSION(:,:,:) :: &
-                                      SENUM,SEMAS,SEWETRC,SEDDN, &
-                                      SEN0,SEPSI,SEPHI0,SEPHIS0,SEDPHI0
-      REAL, ALLOCATABLE, DIMENSION(:) :: SEDRYRC
-!
-!-----------------------------------------------------------------------
-!     * ALLOCATE MEMORY.
-!
-      IF ( KEXTTP > 0 ) THEN
-        ALLOCATE (SENUM  (ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEMAS  (ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEN0   (ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEPSI  (ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEPHI0 (ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEPHIS0(ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEDPHI0(ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEWETRC(ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEDDN  (ILGA,LEVA,ISEXTTP))
-        ALLOCATE (SEDRYRC(ISEXTTP))
-      ENDIF
-!
-!     * TYPE-SPECIFIC AEROSOL SIZE DISTRIBUTION PARAMETERS.
-!
-      IF ( KEXTTP > 0 ) THEN
-        DO IS=1,ISEXTTP
-          SENUM  (:,:,IS)=PENUM  (:,:,IEXTP(IS))
-          SEMAS  (:,:,IS)=PEMAS  (:,:,IEXTP(IS))
-          SEN0   (:,:,IS)=PEN0   (:,:,IEXTP(IS))
-          SEPSI  (:,:,IS)=PEPSI  (:,:,IEXTP(IS))
-          SEPHI0 (:,:,IS)=PEPHI0 (:,:,IEXTP(IS))
-          SEPHIS0(:,:,IS)=PEPHIS0(:,:,IEXTP(IS))
-          SEDPHI0(:,:,IS)=PEDPHI0(:,:,IEXTP(IS))
-          SEWETRC(:,:,IS)=PEWETRC(:,:,IEXTP(IS))
-          SEDDN  (:,:,IS)=PEDDN  (:,:,IEXTP(IS))
-          SEDRYRC(IS) = PEDRYRC(IEXTP(IS))
-        ENDDO
-      ENDIF
-!
-!      EFFECTIVE RADIUS AND VARIANCE FOR WET AEROSOL.
-!
-      IF ( KEXTTP > 0 ) THEN
-        CALL EFFRV(SENUM,SEMAS,SEN0,SEPHI0,SEPSI,SEPHIS0,SEDPHI0, &
-                   SEWETRC,SEDRYRC,SEDDN,TLOAD,TRE,TVE,ILGA,LEVA, &
-                   ISEXTTP)
-      ENDIF
-!
-!     * DEALLOCATE MEMORY.
-!
-      IF ( KEXTTP > 0 ) THEN
-        DEALLOCATE (SENUM  )
-        DEALLOCATE (SEMAS  )
-        DEALLOCATE (SEN0   )
-        DEALLOCATE (SEPSI  )
-        DEALLOCATE (SEPHI0 )
-        DEALLOCATE (SEPHIS0)
-        DEALLOCATE (SEDPHI0)
-        DEALLOCATE (SEWETRC)
-        DEALLOCATE (SEDRYRC)
-        DEALLOCATE (SEDDN  )
-      ENDIF
-!
-      END SUBROUTINE EFFRVE
+subroutine effrve(penum,pemas,pen0,pephi0,pepsi,pephis0,pedphi0, &
+                  pewetrc,peddn,tre,tve,tload,ilga,leva,iextp, &
+                  kexttp,isexttp)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     radiation parameters for externally mixed types of aerosols.
+  !
+  !     history:
+  !     --------
+  !     * jan 17/2012 - k. von salzen    based on effrv
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  real, intent(in),  dimension(ilga,leva,isaext) :: penum
+  real, intent(in),  dimension(ilga,leva,isaext) :: pemas
+  real, intent(in),  dimension(ilga,leva,isaext) :: pewetrc
+  real, intent(in),  dimension(ilga,leva,isaext) :: peddn
+  real, intent(in),  dimension(ilga,leva,isaext) :: pen0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pepsi
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephi0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pephis0
+  real, intent(in),  dimension(ilga,leva,isaext) :: pedphi0
+  integer, intent(in), dimension(isexttp) :: iextp
+  real, intent(out),  dimension(ilga,leva) :: tre
+  real, intent(out),  dimension(ilga,leva) :: tve
+  real, intent(out),  dimension(ilga,leva) :: tload
+  real, allocatable, dimension(:,:,:) :: &
+                                      senum,semas,sewetrc,seddn, &
+                                      sen0,sepsi,sephi0,sephis0,sedphi0
+  real, allocatable, dimension(:) :: sedryrc
+  !
+  !-----------------------------------------------------------------------
+  !     * allocate memory.
+  !
+  if (kexttp > 0) then
+    allocate (senum  (ilga,leva,isexttp))
+    allocate (semas  (ilga,leva,isexttp))
+    allocate (sen0   (ilga,leva,isexttp))
+    allocate (sepsi  (ilga,leva,isexttp))
+    allocate (sephi0 (ilga,leva,isexttp))
+    allocate (sephis0(ilga,leva,isexttp))
+    allocate (sedphi0(ilga,leva,isexttp))
+    allocate (sewetrc(ilga,leva,isexttp))
+    allocate (seddn  (ilga,leva,isexttp))
+    allocate (sedryrc(isexttp))
+  end if
+  !
+  !     * type-specific aerosol size distribution parameters.
+  !
+  if (kexttp > 0) then
+    do is = 1,isexttp
+      senum  (:,:,is) = penum  (:,:,iextp(is))
+      semas  (:,:,is) = pemas  (:,:,iextp(is))
+      sen0   (:,:,is) = pen0   (:,:,iextp(is))
+      sepsi  (:,:,is) = pepsi  (:,:,iextp(is))
+      sephi0 (:,:,is) = pephi0 (:,:,iextp(is))
+      sephis0(:,:,is) = pephis0(:,:,iextp(is))
+      sedphi0(:,:,is) = pedphi0(:,:,iextp(is))
+      sewetrc(:,:,is) = pewetrc(:,:,iextp(is))
+      seddn  (:,:,is) = peddn  (:,:,iextp(is))
+      sedryrc(is) = pedryrc(iextp(is))
+    end do
+  end if
+  !
+  !      effective radius and variance for wet aerosol.
+  !
+  if (kexttp > 0) then
+    call effrv(senum,semas,sen0,sephi0,sepsi,sephis0,sedphi0, &
+               sewetrc,sedryrc,seddn,tload,tre,tve,ilga,leva, &
+               isexttp)
+  end if
+  !
+  !     * deallocate memory.
+  !
+  if (kexttp > 0) then
+    deallocate (senum)
+    deallocate (semas)
+    deallocate (sen0)
+    deallocate (sepsi)
+    deallocate (sephi0)
+    deallocate (sephis0)
+    deallocate (sedphi0)
+    deallocate (sewetrc)
+    deallocate (sedryrc)
+    deallocate (seddn)
+  end if
+  !
+end subroutine effrve

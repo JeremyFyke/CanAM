@@ -1,75 +1,87 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INTGTIO2(GTROW,  GTROL, GCROW, 
-     1                    IL1,IL2,ILG,DELT,GMT,IDAY,MDAY,IMASK)
-C
-C     * APR 29/03 - M.LAZARE. 1,LON -> IL1,IL2.
-C     * OCT 16/97 - M.LAZARE. PREVIOUS VERSION INTGTIO.
-C
-C     * GTROW  = GROUND TEMPERATURE    FOR PREVIOUS TIMESTEP. 
-C     * GTROL  = GROUND TEMPERATURE    AT NEXT PHYSICS TIME.
-C     * GCROW  = GROUND COVER (-1.,0,+1.).
-C
-C     * IL1    = START LONGITUDE INDEX.
-C     * IL2    = END   LONGITUDE INDEX.
-C     * ILG    = DIMENSION OF LONGITUDE ARRAYS.
-C     * DELT   = MODEL TIMESTEP IN SECONDS. 
-C     * GMT    = NUMBER OF SECONDS IN CURRENT DAY.
-C     * IDAY   = CURRENT JULIAN DAY.  
-C     * MDAY   = DATE OF TARGET SST.
-C     * IMASK  = SWITCH TO ONLY DO BASED ON GCROW MASK (IMASK=1) OR
-C     *          TO NOT USE AS MASK, I.E. FOR TRACER SOURCES (IMASK=0).
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)                                         
- 
-      REAL     GTROW(ILG)       !<Variable description\f$[units]\f$
-      REAL     GTROL(ILG)       !<Variable description\f$[units]\f$
-      REAL     GCROW(ILG)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAY. 
-C
-      DAY=REAL(IDAY)+GMT/86400. 
-      FMDAY=REAL(MDAY) 
-      IF(FMDAY.LT.DAY) FMDAY=FMDAY+365. 
-      DAYSM=FMDAY-DAY 
-      STEPSM=DAYSM*86400./DELT
-C 
-C     * INTERPOLATE NEW GT ONLY OVER SEA (WHERE GC=0.) FOR IMASK=1.
-C     * GENERAL INTERPLATION FOR IMASK=0.
-C 
-      DO 210 I=IL1,IL2
-        IF(IMASK.EQ.1)                                             THEN        
-         IF(GCROW(I).EQ.0.) THEN
-          GTROW  (I) = ((STEPSM-1.) * GTROW  (I) + GTROL  (I)) / STEPSM
-         ENDIF
-        ELSE
-         GTROW  (I)  = ((STEPSM-1.) * GTROW  (I) + GTROL  (I)) / STEPSM      
-       ENDIF  
-  210 CONTINUE
-C 
-      RETURN
-      END 
+subroutine intgtio2(gtrow,  gtrol, gcrow, &
+                          il1,il2,ilg,delt,gmt,iday,mday,imask)
+  !
+  !     * apr 29/03 - m.lazare. 1,lon -> il1,il2.
+  !     * oct 16/97 - m.lazare. previous version intgtio.
+  !
+  !     * gtrow  = ground temperature    for previous timestep.
+  !     * gtrol  = ground temperature    at next physics time.
+  !     * gcrow  = ground cover (-1.,0,+1.).
+  !
+  !     * il1    = start longitude index.
+  !     * il2    = end   longitude index.
+  !     * ilg    = dimension of longitude arrays.
+  !     * delt   = model timestep in seconds.
+  !     * gmt    = number of seconds in current day.
+  !     * iday   = current julian day.
+  !     * mday   = date of target sst.
+  !     * imask  = switch to only do based on gcrow mask (imask=1) or
+  !     *          to not use as mask, i.e. for tracer sources (imask=0).
+  !
+  implicit none
+  real :: day
+  real :: daysm
+  real :: delt
+  real :: fmday
+  real :: gmt
+  integer :: i
+  integer :: iday
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: imask
+  integer :: mday
+  real :: stepsm
+
+  real, dimension(ilg) :: gtrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gtrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gcrow !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mday.
+  !
+  day = real(iday) + gmt/86400.
+  fmday = real(mday)
+  if (fmday < day) fmday = fmday + 365.
+  daysm = fmday - day
+  stepsm = daysm * 86400./delt
+  !
+  !     * interpolate new gt only over sea (where gc=0.) for imask=1.
+  !     * general interplation for imask=0.
+  !
+  do i = il1,il2
+    if (imask == 1) then
+      if (gcrow(i) == 0.) then
+        gtrow  (i) = ((stepsm - 1.) * gtrow  (i) + gtrol  (i)) / stepsm
+      end if
+    else
+      gtrow  (i)  = ((stepsm - 1.) * gtrow  (i) + gtrol  (i)) / stepsm
+    end if
+  end do ! loop 210
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

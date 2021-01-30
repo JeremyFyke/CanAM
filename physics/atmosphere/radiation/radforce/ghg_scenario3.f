@@ -1,420 +1,447 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GHG_SCENARIO3(RF_SCENARIO,NRF,CURR_GHG,NGHG)
-C
-C     * June  24, 2013 - K.Vonsalzen. New version for gcm17:
-C     *                               - Add option for PAM
-C     *                                 aerosol module.
-C     * Oct   02, 2012 - J.Cole.    Modified (upwardly
-C     *                             compatible):
-C     *                             - Add "TEST" scenario.
-C     *                             - Initialize output aerosol
-C     *                               values so always exist
-C     *                               regardless of scenario 
-C     *                               chosen.
-C     * April 29, 2012 - Y.Peng.    Previous version ghg_scenario2
-C     *                             for gcm16:
-C     *                             - Add "AERORF" aerosol
-C     *                               forcing definitions.
-C     * March 03, 2008 - L.Solheim/ Previous version
-C     *                  M.Lazare.  ghg_scenario for gcm15h/i.       
-C
-C     * set ghg concentrations etc, depending on RF_SCENARIO
-C     * and the value of the loop counter NRF.
-C
-      IMPLICIT NONE
-C
-      !--- Current values of time dependent GHG constituents
-      REAL :: CURR_GHG(NGHG)    !<Variable description\f$[units]\f$
-C
-      CHARACTER(LEN=10) :: RF_SCENARIO  !<Variable description\f$[units]\f$
-      INTEGER NRF       !<Variable description\f$[units]\f$
-      INTEGER NGHG      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================      
-C
-C     * INPUT PPM VALUES FROM RADCONS SUBROUTINE:
-C
-      REAL :: SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
-     1        F12_PPM, F113_PPM, F114_PPM
-      COMMON /RADCON/ SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
-     1                F12_PPM, F113_PPM, F114_PPM
-C
-C     * OUTPUT PPM VALUES BASED ON SCENARIO REQUESTED:
-C
-      REAL :: SOLAR_C_T, CO2_PPM_T, CH4_PPM_T, N2O_PPM_T,
-     1        F11_PPM_T, F12_PPM_T, F113_PPM_T, F114_PPM_T
-      COMMON /RADCON_T/ SOLAR_C_T, CO2_PPM_T, CH4_PPM_T, N2O_PPM_T,
-     1                  F11_PPM_T, F12_PPM_T, F113_PPM_T, F114_PPM_T
-!$OMP THREADPRIVATE (/RADCON_T/)
-C
-C     * OUTPUT AEROSOL VALUES BASED ON SCENARIO REQUESTED:
-C
-      REAL :: RMSO4,RMSSA,RMSSC,RMDUA,RMDUC,RMBCO,RMBCY,RMOCO,RMOCY
-      COMMON /TRACEA / RMSO4,RMSSA,RMSSC,RMDUA,RMDUC,
-     1                 RMBCO,RMBCY,RMOCO,RMOCY
-!$OMP THREADPRIVATE (/TRACEA/)
-C
-C     * OUTPUT BASED ON PAM AEROSOL MODEL.
-C
-      REAL :: RMAI, RMSO4I, RMOCI, RMBCI, RMOC, RMBC, RMDU, RMSS
-      COMMON /PAMSCL/ RMAI, RMSO4I, RMOCI, RMBCI, RMOC, RMBC, RMDU, RMSS
-!$OMP THREADPRIVATE (/PAMSCL/)
-C=================================================================
-C     * INITIALIZE OUTPUT AEROSOL VALUES SO ALWAYS EXIST REGARDLESS
-C     * OF CHOSEN SCENARIO.
-C
-      RMSO4      = 1.0
-      RMBCO      = 1.0
-      RMBCY      = 1.0
-      RMOCO      = 1.0
-      RMOCY      = 1.0
-      RMSSA      = 1.0
-      RMSSC      = 1.0
-      RMDUA      = 1.0
-      RMDUC      = 1.0
-C
-C     * DEFAULT PARAMETERS FOR PAM AEROSOL MODEL.
-C
-      RMAI       = 1.0     ! INTERNALLY MIXED AEROSOL (ACCUMULATION MODE)
-      RMSO4I     = 0.0     ! INT. MIXED, WITHOUT SULPHATE
-      RMOCI      = 0.0     ! INT. MIXED, WITHOUT ORGANIC CARBON
-      RMBCI      = 0.0     ! INT. MIXED, WITHOUT BLACK CARBON
-      RMOC       = 1.0     ! EXTERNALLY MIXED ORGANIC CARBON
-      RMBC       = 1.0     ! EXTERNALLY MIXED BLACK CARBON
-      RMDU       = 1.0     ! EXTERNALLY MIXED MINERAL DUST
-      RMSS       = 1.0     ! EXTERNALLY MIXED SEA SALT
-C
-      IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'2XCO2') THEN
-        if (NRF.eq.1) then
-          !--- 2x CO2
-          CO2_PPM_T = 2.0*CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-1)
-        endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'4XCO2') THEN
-        if (NRF.eq.1) then
-          !--- 4x CO2
-          CO2_PPM_T = 4.0*CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-2)
-        endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'2X4XCO2') THEN
-        if (NRF.eq.1) then
-          !--- 2x CO2
-          CO2_PPM_T = 2.0*CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else if (NRF.eq.2) then
-          !--- 4x CO2
-          CO2_PPM_T = 4.0*CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-2)
-        endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'CFMIPA') THEN
-        if (NRF.eq.1) then
-          !--- 2x CO2
-          SOLAR_C_T = SOLAR_C
-          CO2_PPM_T = 2.0*CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else if (NRF.eq.2) then
-          !--- increased solar constant
-          SOLAR_C_T = 1.025*SOLAR_C
-          CO2_PPM_T = CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else if (NRF.eq.3) then
-          !--- no cfcs
-          SOLAR_C_T = SOLAR_C
-          CO2_PPM_T = CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = 0.0
-          F12_PPM_T = 0.0
-          F113_PPM_T= 0.0
-          F114_PPM_T= 0.0
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-3)
-        endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESA1B' .OR.
-     &         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESA2'  .OR.
-     &         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESB1')     THEN
-        !--- These are scenarios used in the IPCC AR4 report.
-        !--- NOTE: When these scenario runs were done using GCM13
-        !--- aerosol forcing was included via a kludge that used a
-        !--- time dependent aerosol loading pattern to modify surface
-        !--- reflectance in the short wave. The code to implement
-        !--- this kludge was not ported to gcm15.
-        if (NRF.eq.1) then
-          !--- set ghg concentrations to scenario values
-          CO2_PPM_T = CURR_GHG(1)
-          CH4_PPM_T = CURR_GHG(2)
-          N2O_PPM_T = CURR_GHG(3)
-          F11_PPM_T = CURR_GHG(4)
-          F12_PPM_T = CURR_GHG(5)
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-4)
-        endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'AERORF') THEN
-       if  (NRF.eq.1) then
-         !--- zero out  SO4 sulfate
-         RMSO4  = 0.0
-         RMBCO  = 1.0
-         RMBCY  = 1.0
-         RMOCO  = 1.0 
-         RMOCY  = 1.0
-         RMSSA  = 1.0
-         RMSSC  = 1.0
-         RMDUA  = 1.0
-         RMDUC  = 1.0
-       else if (NRF.eq.2) then
-         !--- zero out  SS seasalt
-         RMSSA  = 0.0
-         RMSSC  = 0.0
-         RMSO4  = 1.0
-         RMBCO  = 1.0
-         RMBCY  = 1.0
-         RMOCO  = 1.0 
-         RMOCY  = 1.0
-         RMDUA  = 1.0
-         RMDUC  = 1.0
-       else if (NRF.eq.3) then
-         !--- zero out  DU dust
-         RMDUA  = 0.0
-         RMDUC  = 0.0
-         RMSO4  = 1.0
-         RMBCO  = 1.0
-         RMBCY  = 1.0
-         RMOCO  = 1.0 
-         RMOCY  = 1.0
-         RMSSA  = 1.0
-         RMSSC  = 1.0
-       else if (NRF.eq.4) then
-         !--- zero out  BC black carbon
-         RMBCO  = 0.0
-         RMBCY  = 0.0
-         RMSO4  = 1.0
-         RMOCO  = 1.0 
-         RMOCY  = 1.0
-         RMSSA  = 1.0
-         RMSSC  = 1.0
-         RMDUA  = 1.0
-         RMDUC  = 1.0
-       else if (NRF.eq.5) then
-         !--- zero out  OC organic carbon
-         RMOCO  = 0.0
-         RMOCY  = 0.0
-         RMSO4  = 1.0
-         RMBCO  = 1.0 
-         RMBCY  = 1.0
-         RMSSA  = 1.0
-         RMSSC  = 1.0
-         RMDUA  = 1.0
-         RMDUC  = 1.0
-       else if (NRF.eq.6) then
-         !--- zero out  all aerosols
-         RMSO4  = 0.0
-         RMBCO  = 0.0
-         RMBCY  = 0.0
-         RMOCO  = 0.0 
-         RMOCY  = 0.0
-         RMSSA  = 0.0
-         RMSSC  = 0.0
-         RMDUA  = 0.0
-         RMDUC  = 0.0
-       else
-         WRITE(6,6010) NRF
-         CALL XIT('GHG_SCENARIO3',-5)
-       endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'PAMRF') THEN
-       if (NRF.eq.1) then
-         !--- zero out all aerosols
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
-         RMOC       = 0.0
-         RMBC       = 0.0
-         RMDU       = 0.0
-         RMSS       = 0.0
-       else if (NRF.eq.2) then
-         !--- include all aerosols
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 1.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.3) then
-         !--- zero out SS seasalt
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 1.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 0.0
-       else if (NRF.eq.4) then
-         !--- zero out DU dust
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 1.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 0.0
-         RMSS       = 1.0
-       else if (NRF.eq.5) then
-         !--- zero out fossil and biofuel aerosols
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
-         RMOC       = 0.0
-         RMBC       = 0.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.6) then
-         !--- zero out internally mixed mode
-         RMSO4I     = 0.0
-         RMOCI      = 0.0
-         RMBCI      = 0.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.7) then
-         !--- zero out SO4 sulfate
-         RMSO4I     = 0.0
-         RMOCI      = 1.0
-         RMBCI      = 1.0
-         RMOC       = 1.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.8) then
-         !--- zero out BC black carbon
-         RMSO4I     = 1.0
-         RMOCI      = 1.0
-         RMBCI      = 0.0
-         RMOC       = 1.0
-         RMBC       = 0.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else if (NRF.eq.9) then
-         !--- zero out OC organic carbon
-         RMSO4I     = 1.0
-         RMOCI      = 0.0
-         RMBCI      = 1.0
-         RMOC       = 0.0
-         RMBC       = 1.0
-         RMDU       = 1.0
-         RMSS       = 1.0
-       else
-         WRITE(6,6010) NRF
-         CALL XIT('GHG_SCENARIO',-6)
-       endif
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'TEST' .OR.
-     1         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'VOL'.OR.
-     2         TRIM(ADJUSTL(RF_SCENARIO)).EQ.'GHAN') THEN
-         if (NRF.eq.1) then
-          CO2_PPM_T  = CO2_PPM
-          CH4_PPM_T  = CH4_PPM
-          N2O_PPM_T  = N2O_PPM
-          F11_PPM_T  = F11_PPM
-          F12_PPM_T  = F12_PPM
-          F113_PPM_T = F113_PPM
-          F114_PPM_T = F114_PPM
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-8)
-        endif         
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'4XCO2_GHAN') THEN
-        if (NRF.eq.1) then
-          !--- 4xCO2
-          CO2_PPM_T = 4.0*CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else if (NRF.eq.2) then
-          !--- GHAN
-          CO2_PPM_T = CO2_PPM
-          CH4_PPM_T = CH4_PPM
-          N2O_PPM_T = N2O_PPM
-          F11_PPM_T = F11_PPM
-          F12_PPM_T = F12_PPM
-          F113_PPM_T= F113_PPM
-          F114_PPM_T= F114_PPM
-        else
-          WRITE(6,6010) NRF
-          CALL XIT('GHG_SCENARIO3',-9)
-        endif
-      ELSE
-        WRITE(6,6020) TRIM(RF_SCENARIO)
-        CALL XIT('GHG_SCENARIO3',-10)
-      ENDIF
-C-----------------------------------------------------------------
- 6010 FORMAT('GHG_SCENARIO2: NRF is out of range. NRF = ',I5)
- 6020 FORMAT('GHG_SCENARIO2: UNKNOWN RF SCENARIO :: ',A10)
-      RETURN
-      END
+subroutine ghg_scenario3(rf_scenario,nrf,curr_ghg,nghg)
+  !
+  !     * june  24, 2013 - k.vonsalzen. new version for gcm17:
+  !     *                               - add option for pam
+  !     *                                 aerosol module.
+  !     * oct   02, 2012 - j.cole.    modified (upwardly
+  !     *                             compatible):
+  !     *                             - add "test" scenario.
+  !     *                             - initialize output aerosol
+  !     *                               values so always exist
+  !     *                               regardless of scenario
+  !     *                               chosen.
+  !     * april 29, 2012 - y.peng.    previous version ghg_scenario2
+  !     *                             for gcm16:
+  !     *                             - add "aerorf" aerosol
+  !     *                               forcing definitions.
+  !     * march 03, 2008 - l.solheim/ previous version
+  !     *                  m.lazare.  ghg_scenario for gcm15h/i.
+  !
+  !     * set ghg concentrations etc, depending on rf_scenario
+  !     * and the value of the loop counter nrf.
+  !
+  implicit none
+  !
+  !--- current values of time dependent ghg constituents
+  real :: curr_ghg(nghg) !< Variable description\f$[units]\f$
+  !
+  character(len = 10) :: rf_scenario  !< Variable description\f$[units]\f$
+  integer :: nrf !< Variable description\f$[units]\f$
+  integer :: nghg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * input ppm values from radcons subroutine:
+  !
+  real :: solar_c
+  real :: co2_ppm
+  real :: ch4_ppm
+  real :: n2o_ppm
+  real :: f11_ppm
+  real :: f12_ppm
+  real :: f113_ppm
+  real :: f114_ppm
+  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
+                 f12_ppm, f113_ppm, f114_ppm
+  !
+  !     * output ppm values based on scenario requested:
+  !
+  real :: solar_c_t
+  real :: co2_ppm_t
+  real :: ch4_ppm_t
+  real :: n2o_ppm_t
+  real :: f11_ppm_t
+  real :: f12_ppm_t
+  real :: f113_ppm_t
+  real :: f114_ppm_t
+  common /radcon_t/ solar_c_t, co2_ppm_t, ch4_ppm_t, n2o_ppm_t, &
+                   f11_ppm_t, f12_ppm_t, f113_ppm_t, f114_ppm_t
+  !$omp threadprivate (/radcon_t/)
+  !
+  !     * output aerosol values based on scenario requested:
+  !
+  real :: rmso4
+  real :: rmssa
+  real :: rmssc
+  real :: rmdua
+  real :: rmduc
+  real :: rmbco
+  real :: rmbcy
+  real :: rmoco
+  real :: rmocy
+  common /tracea / rmso4,rmssa,rmssc,rmdua,rmduc, &
+                  rmbco,rmbcy,rmoco,rmocy
+  !$omp threadprivate (/tracea/)
+  !
+  !     * output based on pam aerosol model.
+  !
+  real :: rmai
+  real :: rmso4i
+  real :: rmoci
+  real :: rmbci
+  real :: rmoc
+  real :: rmbc
+  real :: rmdu
+  real :: rmss
+  common /pamscl/ rmai, rmso4i, rmoci, rmbci, rmoc, rmbc, rmdu, rmss
+  !$omp threadprivate (/pamscl/)
+  !=================================================================
+  !     * initialize output aerosol values so always exist regardless
+  !     * of chosen scenario.
+  !
+  rmso4      = 1.0
+  rmbco      = 1.0
+  rmbcy      = 1.0
+  rmoco      = 1.0
+  rmocy      = 1.0
+  rmssa      = 1.0
+  rmssc      = 1.0
+  rmdua      = 1.0
+  rmduc      = 1.0
+  !
+  !     * default parameters for pam aerosol model.
+  !
+  rmai       = 1.0     ! internally mixed aerosol (accumulation mode)
+  rmso4i     = 0.0     ! int. mixed, without sulphate
+  rmoci      = 0.0     ! int. mixed, without organic carbon
+  rmbci      = 0.0     ! int. mixed, without black carbon
+  rmoc       = 1.0     ! externally mixed organic carbon
+  rmbc       = 1.0     ! externally mixed black carbon
+  rmdu       = 1.0     ! externally mixed mineral dust
+  rmss       = 1.0     ! externally mixed sea salt
+  !
+  if (trim(adjustl(rf_scenario)) == '2xco2') then
+    if (nrf == 1) then
+      !--- 2x co2
+      co2_ppm_t = 2.0 * co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 1)
+    end if
+  else if (trim(adjustl(rf_scenario)) == '4xco2') then
+    if (nrf == 1) then
+      !--- 4x co2
+      co2_ppm_t = 4.0 * co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 2)
+    end if
+  else if (trim(adjustl(rf_scenario)) == '2x4xco2') then
+    if (nrf == 1) then
+      !--- 2x co2
+      co2_ppm_t = 2.0 * co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else if (nrf == 2) then
+      !--- 4x co2
+      co2_ppm_t = 4.0 * co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 2)
+    end if
+  else if (trim(adjustl(rf_scenario)) == 'cfmipa') then
+    if (nrf == 1) then
+      !--- 2x co2
+      solar_c_t = solar_c
+      co2_ppm_t = 2.0 * co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else if (nrf == 2) then
+      !--- increased solar constant
+      solar_c_t = 1.025 * solar_c
+      co2_ppm_t = co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else if (nrf == 3) then
+      !--- no cfcs
+      solar_c_t = solar_c
+      co2_ppm_t = co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = 0.0
+      f12_ppm_t = 0.0
+      f113_ppm_t = 0.0
+      f114_ppm_t = 0.0
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 3)
+    end if
+  else if (trim(adjustl(rf_scenario)) == 'sresa1b' .or. &
+          trim(adjustl(rf_scenario)) == 'sresa2'  .or. &
+          trim(adjustl(rf_scenario)) == 'sresb1') then
+    !--- these are scenarios used in the ipcc ar4 report.
+    !--- note: when these scenario runs were done using gcm13
+    !--- aerosol forcing was included via a kludge that used a
+    !--- time dependent aerosol loading pattern to modify surface
+    !--- reflectance in the short wave. the code to implement
+    !--- this kludge was not ported to gcm15.
+    if (nrf == 1) then
+      !--- set ghg concentrations to scenario values
+      co2_ppm_t = curr_ghg(1)
+      ch4_ppm_t = curr_ghg(2)
+      n2o_ppm_t = curr_ghg(3)
+      f11_ppm_t = curr_ghg(4)
+      f12_ppm_t = curr_ghg(5)
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 4)
+    end if
+  else if (trim(adjustl(rf_scenario)) == 'aerorf') then
+    if  (nrf == 1) then
+      !--- zero out  so4 sulfate
+      rmso4  = 0.0
+      rmbco  = 1.0
+      rmbcy  = 1.0
+      rmoco  = 1.0
+      rmocy  = 1.0
+      rmssa  = 1.0
+      rmssc  = 1.0
+      rmdua  = 1.0
+      rmduc  = 1.0
+    else if (nrf == 2) then
+      !--- zero out  ss seasalt
+      rmssa  = 0.0
+      rmssc  = 0.0
+      rmso4  = 1.0
+      rmbco  = 1.0
+      rmbcy  = 1.0
+      rmoco  = 1.0
+      rmocy  = 1.0
+      rmdua  = 1.0
+      rmduc  = 1.0
+    else if (nrf == 3) then
+      !--- zero out  du dust
+      rmdua  = 0.0
+      rmduc  = 0.0
+      rmso4  = 1.0
+      rmbco  = 1.0
+      rmbcy  = 1.0
+      rmoco  = 1.0
+      rmocy  = 1.0
+      rmssa  = 1.0
+      rmssc  = 1.0
+    else if (nrf == 4) then
+      !--- zero out  bc black carbon
+      rmbco  = 0.0
+      rmbcy  = 0.0
+      rmso4  = 1.0
+      rmoco  = 1.0
+      rmocy  = 1.0
+      rmssa  = 1.0
+      rmssc  = 1.0
+      rmdua  = 1.0
+      rmduc  = 1.0
+    else if (nrf == 5) then
+      !--- zero out  oc organic carbon
+      rmoco  = 0.0
+      rmocy  = 0.0
+      rmso4  = 1.0
+      rmbco  = 1.0
+      rmbcy  = 1.0
+      rmssa  = 1.0
+      rmssc  = 1.0
+      rmdua  = 1.0
+      rmduc  = 1.0
+    else if (nrf == 6) then
+      !--- zero out  all aerosols
+      rmso4  = 0.0
+      rmbco  = 0.0
+      rmbcy  = 0.0
+      rmoco  = 0.0
+      rmocy  = 0.0
+      rmssa  = 0.0
+      rmssc  = 0.0
+      rmdua  = 0.0
+      rmduc  = 0.0
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 5)
+    end if
+  else if (trim(adjustl(rf_scenario)) == 'pamrf') then
+    if (nrf == 1) then
+      !--- zero out all aerosols
+      rmso4i     = 0.0
+      rmoci      = 0.0
+      rmbci      = 0.0
+      rmoc       = 0.0
+      rmbc       = 0.0
+      rmdu       = 0.0
+      rmss       = 0.0
+    else if (nrf == 2) then
+      !--- include all aerosols
+      rmso4i     = 1.0
+      rmoci      = 1.0
+      rmbci      = 1.0
+      rmoc       = 1.0
+      rmbc       = 1.0
+      rmdu       = 1.0
+      rmss       = 1.0
+    else if (nrf == 3) then
+      !--- zero out ss seasalt
+      rmso4i     = 1.0
+      rmoci      = 1.0
+      rmbci      = 1.0
+      rmoc       = 1.0
+      rmbc       = 1.0
+      rmdu       = 1.0
+      rmss       = 0.0
+    else if (nrf == 4) then
+      !--- zero out du dust
+      rmso4i     = 1.0
+      rmoci      = 1.0
+      rmbci      = 1.0
+      rmoc       = 1.0
+      rmbc       = 1.0
+      rmdu       = 0.0
+      rmss       = 1.0
+    else if (nrf == 5) then
+      !--- zero out fossil and biofuel aerosols
+      rmso4i     = 0.0
+      rmoci      = 0.0
+      rmbci      = 0.0
+      rmoc       = 0.0
+      rmbc       = 0.0
+      rmdu       = 1.0
+      rmss       = 1.0
+    else if (nrf == 6) then
+      !--- zero out internally mixed mode
+      rmso4i     = 0.0
+      rmoci      = 0.0
+      rmbci      = 0.0
+      rmoc       = 1.0
+      rmbc       = 1.0
+      rmdu       = 1.0
+      rmss       = 1.0
+    else if (nrf == 7) then
+      !--- zero out so4 sulfate
+      rmso4i     = 0.0
+      rmoci      = 1.0
+      rmbci      = 1.0
+      rmoc       = 1.0
+      rmbc       = 1.0
+      rmdu       = 1.0
+      rmss       = 1.0
+    else if (nrf == 8) then
+      !--- zero out bc black carbon
+      rmso4i     = 1.0
+      rmoci      = 1.0
+      rmbci      = 0.0
+      rmoc       = 1.0
+      rmbc       = 0.0
+      rmdu       = 1.0
+      rmss       = 1.0
+    else if (nrf == 9) then
+      !--- zero out oc organic carbon
+      rmso4i     = 1.0
+      rmoci      = 0.0
+      rmbci      = 1.0
+      rmoc       = 0.0
+      rmbc       = 1.0
+      rmdu       = 1.0
+      rmss       = 1.0
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario', - 6)
+    end if
+  else if (trim(adjustl(rf_scenario)) == 'test' .or. &
+          trim(adjustl(rf_scenario)) == 'vol' .or. &
+          trim(adjustl(rf_scenario)) == 'ghan') then
+    if (nrf == 1) then
+      co2_ppm_t  = co2_ppm
+      ch4_ppm_t  = ch4_ppm
+      n2o_ppm_t  = n2o_ppm
+      f11_ppm_t  = f11_ppm
+      f12_ppm_t  = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 8)
+    end if
+  else if (trim(adjustl(rf_scenario)) == '4xco2_ghan') then
+    if (nrf == 1) then
+      !--- 4xco2
+      co2_ppm_t = 4.0 * co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else if (nrf == 2) then
+      !--- ghan
+      co2_ppm_t = co2_ppm
+      ch4_ppm_t = ch4_ppm
+      n2o_ppm_t = n2o_ppm
+      f11_ppm_t = f11_ppm
+      f12_ppm_t = f12_ppm
+      f113_ppm_t = f113_ppm
+      f114_ppm_t = f114_ppm
+    else
+      write(6,6010) nrf
+      call xit('ghg_scenario3', - 9)
+    end if
+  else
+    write(6,6020) trim(rf_scenario)
+    call xit('ghg_scenario3', - 10)
+  end if
+  !-----------------------------------------------------------------
+6010 format('ghg_scenario2: nrf is out of range. nrf = ',i5)
+6020 format('ghg_scenario2: unknown rf scenario :: ',a10)
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

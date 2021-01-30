@@ -1,102 +1,135 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LAKEPRP (SNO,SIC,DENS,
-     1                    GC,SNOW,HLAT,
-     2                    DELT,ILG,IS,IF)
-C.......................................................................
-C     * SEP 06/16 - M.LAZARE.    NEW VERSION FOR GCM19+:
-C     *                          - BASED ON OIFPST10 BUT MUCH SIMPLIFIED
-C     *                            FOR LAKE STUFF NOT DONE IN "FLAKE".
-C     *                            SNOWFALL CONTRIBUTION MOVED FROM 
-C     *                            OIFPRP10.
-C---------------------------------------------------------------------- 
-C     * DICTIONARY OF VARIABLES
-C
-C  DELT  - model time step (s)
-C  DENS  - snow density (kg m-3)
-C  EVAPR - ground evaporation rate (kg m-2 s-1)
-C  GC    - ground cover type (1.=pack ice, 0.=open water, -1.=land)
-C  HLAT  - latent heat flux (W m-2)
-C  HS    - latent heat of sublimation (J kg-1)
-C  SIC   - sea ice amount (kg m-2)
-C  SNO   - snow amount (kg m-2)
-C  SNOW  - snowfall rate (kg/m2-s)
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * OUTPUT FIELDS:
-C
-      REAL  , DIMENSION(ILG)  :: SNO    !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)  :: SIC    !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)  :: DENS   !<Variable description\f$[units]\f$
-C       
-C     * INPUT FIELDS:
-C
-      REAL  , DIMENSION(ILG)  :: GC     !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)  :: SNOW   !<Variable description\f$[units]\f$
-      REAL  , DIMENSION(ILG)  :: HLAT   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine lakeprp (sno,sic,dens, &
+                          gc,snow,hlat, &
+                          delt,ilg,is,if)
+  !.......................................................................
+  !     * sep 06/16 - m.lazare.    new version for gcm19+:
+  !     *                          - based on oifpst10 but much simplified
+  !     *                            for lake stuff not done in "FLAKE".
+  !     *                            snowfall contribution moved from
+  !     *                            oifprp10.
+  !----------------------------------------------------------------------
+  !     * dictionary of variables
+  !
+  !  delt  - model time step (s)
+  !  dens  - snow density (kg m-3)
+  !  evapr - ground evaporation rate (kg m-2 s-1)
+  !  gc    - ground cover type (1.=pack ice, 0.=open water, -1.=land)
+  !  hlat  - latent heat flux (w m-2)
+  !  hs    - latent heat of sublimation (j kg-1)
+  !  sic   - sea ice amount (kg m-2)
+  !  sno   - snow amount (kg m-2)
+  !  snow  - snowfall rate (kg/m2-s)
+  !
+  implicit none
+  real :: a
+  real :: asq
+  real :: conf
+  real :: coni
+  real :: cpack
+  real :: cpres
+  real :: csno
+  real :: daylnt
+  real :: dele
+  real :: delt
+  real :: deni
+  real :: dfsic
+  real :: evapr
+  real :: grav
+  real :: gtfsw
+  real :: hs
+  real :: hv
+  integer :: i
+  integer :: if
+  integer :: ilg
+  integer :: is
+  real :: pi
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: rkhi
+  real :: rvord
+  real :: sbc
+  real :: snomax
+  real :: tfrez
+  real :: tw
+  real :: ww
+  real :: xxx
+  !
+  !     * output fields:
+  !
+  real  , dimension(ilg)  :: sno !< Variable description\f$[units]\f$
+  real  , dimension(ilg)  :: sic !< Variable description\f$[units]\f$
+  real  , dimension(ilg)  :: dens !< Variable description\f$[units]\f$
+  !
+  !     * input fields:
+  !
+  real  , dimension(ilg)  :: gc !< Variable description\f$[units]\f$
+  real  , dimension(ilg)  :: snow !< Variable description\f$[units]\f$
+  real  , dimension(ilg)  :: hlat !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-      COMMON /PARAMS/WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,
-     1               RGASV
-      COMMON /PARAM1/PI,RVORD,TFREZ,HS,HV,DAYLNT
-      COMMON /PARAM3/CSNO,CPACK,GTFSW,RKHI,SBC,SNOMAX 
-      COMMON /PARAM5/CONI,DENI,XXX,DFSIC,CONF 
-C-------------------------------------------------------------------
-      DO 100 I=IS,IF
-        IF(GC(I).GT.0.5)                        THEN
-C
-C         * SNOW ACCUMULATION OVER ICE.
-C 
-          IF(SNOW(I).GT.0.)                     THEN
-            SNO(I)=SNO(I)+SNOW(I)*DELT
-          ENDIF
-C     
-C         * SUBLIMATION/DEPOSITION. 
-C 
-          EVAPR=HLAT(I)/HS
-          DELE=EVAPR*DELT 
-          IF(SNO(I).GT.DELE)         THEN
-            SNO(I)=SNO(I)-DELE 
-          ELSE
-            SIC(I)=SIC(I)-(DELE-SNO(I)) 
-            SNO(I)=0. 
-          ENDIF 
-          SIC(I)=MAX(SIC(I),0.) 
-C
-C         * SNOW DENSITY.
-C
-          IF(SNO(I).GT.SNOMAX) THEN 
-            DENS(I)=0.54*SNO(I)/LOG(1.+0.54*SNO(I)/275.)
-          ELSE 
-            DENS(I)=275. 
-          ENDIF
-        ENDIF
-  100 CONTINUE
-C-----------------------------------------------------------------------
-      RETURN
-      END 
+  !
+  common /params/ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
+                rgasv
+  common /param1/pi,rvord,tfrez,hs,hv,daylnt
+  common /param3/csno,cpack,gtfsw,rkhi,sbc,snomax
+  common /param5/coni,deni,xxx,dfsic,conf
+  !-------------------------------------------------------------------
+  do i = is,if
+    if (gc(i) > 0.5) then
+      !
+      !         * snow accumulation over ice.
+      !
+      if (snow(i) > 0.) then
+        sno(i) = sno(i) + snow(i) * delt
+      end if
+      !
+      !         * sublimation/deposition.
+      !
+      evapr = hlat(i)/hs
+      dele = evapr * delt
+      if (sno(i) > dele) then
+        sno(i) = sno(i) - dele
+      else
+        sic(i) = sic(i) - (dele - sno(i))
+        sno(i) = 0.
+      end if
+      sic(i) = max(sic(i),0.)
+      !
+      !         * snow density.
+      !
+      if (sno(i) > snomax) then
+        dens(i) = 0.54 * sno(i)/log(1. + 0.54 * sno(i)/275.)
+      else
+        dens(i) = 275.
+      end if
+    end if
+  end do ! loop 100
+  !-----------------------------------------------------------------------
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

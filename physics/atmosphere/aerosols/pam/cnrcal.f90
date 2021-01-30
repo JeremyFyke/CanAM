@@ -1,261 +1,266 @@
-      SUBROUTINE CNRCAL (XPN,XP,DU,XPS,TPS,KOP,KGR,IRS,IRSMAX,ILGA, &
-                         LEVA,ISEC,IRSTMAX)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     SCALED PARTICLE SIZE FROM NON-DIMENSIONALIZED PARTICLE GROWTH
-!     CURVES AFTER SCALED TIME INTERVAL.
-!
-!     HISTORY:
-!     --------
-!     * APR 21/2006 - K.VONSALZEN   NEW.
-!
-!-----------------------------------------------------------------------
-!
-      USE CNPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      INTEGER, INTENT(IN) :: ILGA,LEVA,ISEC
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC,IRSTMAX) :: XPS,TPS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: XP,DU
-      LOGICAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: KOP,KGR
-      INTEGER, INTENT(IN), DIMENSION(ILGA,LEVA,ISEC) :: IRS
-      INTEGER, INTENT(IN), DIMENSION(LEVA,ISEC) :: IRSMAX
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA,ISEC) :: XPN
-      LOGICAL, ALLOCATABLE, DIMENSION(:) :: KGRL
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: IRXL,IRXU,IRSL
-      REAL, ALLOCATABLE, DIMENSION(:) :: DUT,UPN,XPL,DUL
-!
-!-----------------------------------------------------------------------
-!
-!     * ALLOCATE TEMPORARY ARRAYS.
-!
-      ALLOCATE(IRXU(ILGA))
-      ALLOCATE(IRXL(ILGA))
-      ALLOCATE(DUT (ILGA))
-      ALLOCATE(UPN (ILGA))
-      ALLOCATE(XPL (ILGA))
-      ALLOCATE(KGRL(ILGA))
-      ALLOCATE(IRSL(ILGA))
-      ALLOCATE(DUL (ILGA))
-!
-      DO IS=1,ISEC
-      DO L=1,LEVA
-!
-!-----------------------------------------------------------------------
-!       * FIND DISCRETE SCALED PARTICLE SIZE ON GROWTH CURVE THAT IS NEXT
-!       * TO THE INITIAL SCALED PARTICLE SIZE.
-!
-        XPL(:)=XP(:,L,IS)
-        IRXL=IDEF
-        DO IR=1,IRSMAX(L,IS)-1
-        DO IL=1,ILGA
-          IF ( IR <= IRS(IL,L,IS)-1 ) THEN
-            IF (       XPL(IL) >= XPS(IL,L,IS,IR) &
-                 .AND. XPL(IL)  < XPS(IL,L,IS,IR+1)              ) THEN
-              IRXL(IL)=IR
-            ENDIF
-          ENDIF
-        ENDDO
-        ENDDO
-!
-        IRXMIN=ILARGE
-        IRXMAX=ISMALL
-        UPN=YNA
-        DUT=YNA
-        IRXU=INA
-        DO IL=1,ILGA
-          IRST=IRS(IL,L,IS)
-          IF ( IRST > 0 ) THEN
-            IRXLT=IRXL(IL)
-!
-!           * NORMALIZED START TIME AT BEGINNING OF TIME STEP.
-!
-            IF ( IRXLT /= IDEF ) THEN
-              IRXMIN=MIN(IRXMIN,IRXLT)
-              IRXMAX=MAX(IRXMAX,IRXLT)
-!
-!             * THE INITIAL PARTICLE SIZE IS WITHIN THE RANGE OF THE ARRAYS
-!             * FOR THE GROWTH DATA.
-!
-              UP=TPS(IL,L,IS,IRXLT) &
-                +(XP(IL,L,IS)-XPS(IL,L,IS,IRXLT)) &
-                  /(XPS(IL,L,IS,IRXLT+1)-XPS(IL,L,IS,IRXLT)) &
-                  *(TPS(IL,L,IS,IRXLT+1)-TPS(IL,L,IS,IRXLT))
-            ELSE
-!
-!             * THE INITIAL PARTICLE IS BIGGER THAN THE BIGGEST SIZE
-!             * ACCORDING TO THE GROWTH DATA. THIS IS BASED ON A SIMPLE
-!             * EXTRAPOLATION OF THE GROWTH DATA UNDER THE ASSUMPTION
-!             * OF A VANISHING SURFACE VPOUR CONCENTRATION, WHICH MEANS
-!             * THAT THE DIFFERENCE IN NORMALIZED TIME EQUALS THE
-!             * DIFFERENCE IN NORMALIZED PARTICLE SIZE.
-!
-              IF ( KGR(IL,L,IS) ) THEN
-                UP=TPS(IL,L,IS,IRST)+(XP(IL,L,IS)-XPS(IL,L,IS,IRST))
-              ELSE
-                UP=TPS(IL,L,IS,IRST)-(XP(IL,L,IS)-XPS(IL,L,IS,IRST))
-              ENDIF
-            ENDIF
-!
-!           * NORMALIZED TIME AT END OF TIME STEP.
-!
-            UPN(IL)=UP+DU(IL,L,IS)
-!
-!           * DETERMINE FIRST SCALED TIME INCREMENT. DISTINGUISH BETWEEN
-!           * SITUATIONS IN WHICH THE PARTICLE WILL BE LIMITED TO
-!           * BE WITHIN THE BOUNDARIES OF THE GROWTH DATA AND OTHERWISE.
-!
-            IF ( KGR(IL,L,IS) ) THEN
-              IF ( UPN(IL) >= TPS(IL,L,IS,IRST) ) THEN
-!
-!               * PARTICLES COULD GROW TO SIZES BIGGER THAN THE MAXIMUM SIZE
-!               * FROM THE GROWTH DATA BECAUSE THE TIME INTERVAL FOR
-!               * PARICLE GROWTH IS SUFFICIENTLY LONG. LIMIT GROWTH TO
-!               * MAXIMUM SIZE IN CASE THE BOUNDARY AT THAT SIZE IS NOT
-!               * OPEN.
-!
-                IF ( KOP(IL,L,IS) ) THEN
-                  DUT(IL)=UPN(IL)-TPS(IL,L,IS,IRST)
-                ELSE
-                  DUT(IL)=0.
-                ENDIF
-                IRXU(IL)=IRST
-              ELSE
-!
-!               * IF FINAL PARTICLE SIZES ARE SMALLER THAN MAXIMUM SIZE,
-!               * LET PARTICLE GROW TO NEXT AVAILABLE SIZE.
-!
-                DUT(IL)=TPS(IL,L,IS,IRXLT+1)-UP
-                IRXU(IL)=IRXLT
-              ENDIF
-            ELSE
-              IF ( UPN(IL) <= TPS(IL,L,IS,IRST) ) THEN
-!
-!               * PARTICLES WILL SHRINK TO SIZES THAT ARE STILL BIGGER
-!               * THAN THE MAXIMUM SIZE ACCORDING TO THE GROWTH DATA.
-!
-                DUT(IL)=DU(IL,L,IS)
-                IRXU(IL)=IRST+1
-              ELSE
-                IF ( UP < TPS(IL,L,IS,IRST) ) THEN
-!
-!                 * THE PARTICLE WILL SHRINK AT LEAST TO THE MAXIMUM
-!                 * SIZE ACCORDING TO THE GROWTH DATA. SAVE THE TIME
-!                 * IT TAKES THE PARICLES TO SHRINK TO THAT SIZE.
-!
-                  DUT(IL)=TPS(IL,L,IS,IRST)-UP
-                  IRXU(IL)=IRST
-                ELSE
-!
-!                 * THE PARTICLES ARE INITIALLY SMALLER THAN THE MAXIMUM
-!                 * SIZE AND WILL CONTINUE TO SHRINK. SAVE THE FIRST TIME
-!                 * INTERVAL.
-!
-                  DUT(IL)=TPS(IL,L,IS,IRXLT)-UP
-                  IRXU(IL)=IRXLT
-                ENDIF
-              ENDIF
-            ENDIF
-          ENDIF
-        ENDDO
-!
-!-----------------------------------------------------------------------
-!       * INCREMENT SCALED TIME UNTIL IT IS ALMOST REACHES THE TOTAL
-!       * SCALED TIME FOR POSITIVE PARTICLE GROWTH.
-!
-        KGRL(:)=KGR(:,L,IS)
-        IRSL(:)=IRS(:,L,IS)
-        DUL(:)=DU(:,L,IS)
-        DO IR=IRXMIN+1,IRSMAX(L,IS)-1
-        DO IL=1,ILGA
-          IF ( IRSL(IL) > 0 .AND. KGRL(IL) &
-               .AND. IR >= IRXU(IL)+1 .AND. IR <= IRSL(IL)-1 &
-               .AND. DUT(IL) < DUL(IL)                           ) THEN
-            DUT(IL)=DUT(IL) &
-                   +(TPS(IL,L,IS,IR+1)-TPS(IL,L,IS,IR))
-            IRXU(IL)=IR
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!       * INCREMENT SCALED TIME UNTIL IT IS ALMOST REACHES THE TOTAL
-!       * SCALED TIME FOR NEGATIVE PARTICLE GROWTH.
-!
-!        DO IR=IRXMAX,2,-1
-        DO IR=IRXMAX,1,-1
-        DO IL=1,ILGA
-          IF ( IRSL(IL) > 0 .AND. .NOT.KGRL(IL) &
-               .AND. IR <= IRXU(IL)-1 .AND. IR <= IRSL(IL)-1 &
-               .AND. DUT(IL) < DUL(IL)                           ) THEN
-            DUT(IL)=DUT(IL)+(TPS(IL,L,IS,IR)-TPS(IL,L,IS,IR+1))
-            IRXU(IL)=IR
-          ENDIF
-        ENDDO
-        ENDDO
-!
-!-----------------------------------------------------------------------
-!       * FINAL SCALED PARTICLE SIZE.
-!
-        DO IL=1,ILGA
-          IRST=IRS(IL,L,IS)
-          IF ( IRST > 0 ) THEN
-            IF ( IRXU(IL) < IRST ) THEN
-!
-!             * NEW SCALED PARTICLE SIZE FROM INTERPOLATION FOR POSITIVE
-!             * PARTICLE GROWTH.
-!
-              IRT=IRXU(IL)
-              DTIM=TPS(IL,L,IS,IRT+1)-TPS(IL,L,IS,IRT)
-              IF ( ABS(DTIM) > YSMALL ) THEN
-                XPNN=XPS(IL,L,IS,IRT) &
-                  +(UPN(IL)-TPS(IL,L,IS,IRT)) &
-                     /(TPS(IL,L,IS,IRT+1)-TPS(IL,L,IS,IRT)) &
-                     *(XPS(IL,L,IS,IRT+1)-XPS(IL,L,IS,IRT))
-              ELSE
-                IF ( KGR(IL,L,IS) ) THEN
-                  XPNN=XPS(IL,L,IS,IRT+1)
-                ELSE
-                  XPNN=XPS(IL,L,IS,IRT)
-                ENDIF
-              ENDIF
-              XPN(IL,L,IS)=MAX(XPNN,XPS(IL,L,IS,1))
-            ELSE
-              IF ( KGR(IL,L,IS) ) THEN
-!
-!               * CONTINUE PARTICLE GROWTH UNDER ASSUMPTION OF VANISHING
-!               * PARTICLE SURFACE SUPERSATURATION.
-!
-                XPN(IL,L,IS)=XPS(IL,L,IS,IRST)+DUT(IL)
-              ELSE
-!
-!               * PARTICLE GROWTH UNDER ASSUMPTION OF VANISHING PARTICLE
-!               * SURFACE CONCENTRATION.
-!
-                XPN(IL,L,IS)=XP(IL,L,IS)-DUT(IL)
-              ENDIF
-            ENDIF
-          ELSE
-!
-!           * PARTICLE SIZE IS NEAR EQUILIBRIUM SIZE.
-!
-            XPN(IL,L,IS)=XP(IL,L,IS)
-          ENDIF
-        ENDDO
-      ENDDO
-      ENDDO
-!
-!-----------------------------------------------------------------------
-!     * DEALLOCATE TEMPORARY ARRAYS.
-!
-      DEALLOCATE(IRXU)
-      DEALLOCATE(IRXL)
-      DEALLOCATE(DUT)
-      DEALLOCATE(UPN)
-      DEALLOCATE(XPL)
-      DEALLOCATE(KGRL)
-      DEALLOCATE(IRSL)
-      DEALLOCATE(DUL)
-!
-      END SUBROUTINE CNRCAL
+subroutine cnrcal (xpn,xp,du,xps,tps,kop,kgr,irs,irsmax,ilga, &
+                   leva,isec,irstmax)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     scaled particle size from non-dimensionalized particle growth
+  !     curves after scaled time interval.
+  !
+  !     history:
+  !     --------
+  !     * apr 21/2006 - k.vonsalzen   new.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use cnparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  integer, intent(in) :: ilga
+  integer, intent(in) :: leva
+  integer, intent(in) :: isec
+  real, intent(in), dimension(ilga,leva,isec,irstmax) :: xps
+  real, intent(in), dimension(ilga,leva,isec,irstmax) :: tps
+  real, intent(in), dimension(ilga,leva,isec) :: xp
+  real, intent(in), dimension(ilga,leva,isec) :: du
+  logical, intent(in), dimension(ilga,leva,isec) :: kop
+  logical, intent(in), dimension(ilga,leva,isec) :: kgr
+  integer, intent(in), dimension(ilga,leva,isec) :: irs
+  integer, intent(in), dimension(leva,isec) :: irsmax
+  real, intent(out), dimension(ilga,leva,isec) :: xpn
+  logical, allocatable, dimension(:) :: kgrl
+  integer, allocatable, dimension(:) :: irxl,irxu,irsl
+  real, allocatable, dimension(:) :: dut,upn,xpl,dul
+  !
+  !-----------------------------------------------------------------------
+  !
+  !     * allocate temporary arrays.
+  !
+  allocate(irxu(ilga))
+  allocate(irxl(ilga))
+  allocate(dut (ilga))
+  allocate(upn (ilga))
+  allocate(xpl (ilga))
+  allocate(kgrl(ilga))
+  allocate(irsl(ilga))
+  allocate(dul (ilga))
+  !
+  do is = 1,isec
+    do l = 1,leva
+      !
+      !-----------------------------------------------------------------------
+      !       * find discrete scaled particle size on growth curve that is next
+      !       * to the initial scaled particle size.
+      !
+      xpl(:) = xp(:,l,is)
+      irxl = idef
+      do ir = 1,irsmax(l,is) - 1
+        do il = 1,ilga
+          if (ir <= irs(il,l,is) - 1) then
+            if (xpl(il) >= xps(il,l,is,ir) &
+                .and. xpl(il)  < xps(il,l,is,ir + 1)              ) then
+              irxl(il) = ir
+            end if
+          end if
+        end do
+      end do
+      !
+      irxmin = ilarge
+      irxmax = ismall
+      upn = yna
+      dut = yna
+      irxu = ina
+      do il = 1,ilga
+        irst = irs(il,l,is)
+        if (irst > 0) then
+          irxlt = irxl(il)
+          !
+          !           * normalized start time at beginning of time step.
+          !
+          if (irxlt /= idef) then
+            irxmin = min(irxmin,irxlt)
+            irxmax = max(irxmax,irxlt)
+            !
+            !             * the initial particle size is within the range of the arrays
+            !             * for the growth data.
+            !
+            up = tps(il,l,is,irxlt) &
+                 + (xp(il,l,is) - xps(il,l,is,irxlt)) &
+                 /(xps(il,l,is,irxlt + 1) - xps(il,l,is,irxlt)) &
+                 * (tps(il,l,is,irxlt + 1) - tps(il,l,is,irxlt))
+          else
+            !
+            !             * the initial particle is bigger than the biggest size
+            !             * according to the growth data. this is based on a simple
+            !             * extrapolation of the growth data under the assumption
+            !             * of a vanishing surface vpour concentration, which means
+            !             * that the difference in normalized time equals the
+            !             * difference in normalized particle size.
+            !
+            if (kgr(il,l,is) ) then
+              up = tps(il,l,is,irst) + (xp(il,l,is) - xps(il,l,is,irst))
+            else
+              up = tps(il,l,is,irst) - (xp(il,l,is) - xps(il,l,is,irst))
+            end if
+          end if
+          !
+          !           * normalized time at end of time step.
+          !
+          upn(il) = up + du(il,l,is)
+          !
+          !           * determine first scaled time increment. distinguish between
+          !           * situations in which the particle will be limited to
+          !           * be within the boundaries of the growth data and otherwise.
+          !
+          if (kgr(il,l,is) ) then
+            if (upn(il) >= tps(il,l,is,irst) ) then
+              !
+              !               * particles could grow to sizes bigger than the maximum size
+              !               * from the growth data because the time interval for
+              !               * paricle growth is sufficiently long. limit growth to
+              !               * maximum size in case the boundary at that size is not
+              !               * open.
+              !
+              if (kop(il,l,is) ) then
+                dut(il) = upn(il) - tps(il,l,is,irst)
+              else
+                dut(il) = 0.
+              end if
+              irxu(il) = irst
+            else
+              !
+              !               * if final particle sizes are smaller than maximum size,
+              !               * let particle grow to next available size.
+              !
+              dut(il) = tps(il,l,is,irxlt + 1) - up
+              irxu(il) = irxlt
+            end if
+          else
+            if (upn(il) <= tps(il,l,is,irst) ) then
+              !
+              !               * particles will shrink to sizes that are still bigger
+              !               * than the maximum size according to the growth data.
+              !
+              dut(il) = du(il,l,is)
+              irxu(il) = irst + 1
+            else
+              if (up < tps(il,l,is,irst) ) then
+                !
+                !                 * the particle will shrink at least to the maximum
+                !                 * size according to the growth data. save the time
+                !                 * it takes the paricles to shrink to that size.
+                !
+                dut(il) = tps(il,l,is,irst) - up
+                irxu(il) = irst
+              else
+                !
+                !                 * the particles are initially smaller than the maximum
+                !                 * size and will continue to shrink. save the first time
+                !                 * interval.
+                !
+                dut(il) = tps(il,l,is,irxlt) - up
+                irxu(il) = irxlt
+              end if
+            end if
+          end if
+        end if
+      end do
+      !
+      !-----------------------------------------------------------------------
+      !       * increment scaled time until it is almost reaches the total
+      !       * scaled time for positive particle growth.
+      !
+      kgrl(:) = kgr(:,l,is)
+      irsl(:) = irs(:,l,is)
+      dul(:) = du(:,l,is)
+      do ir = irxmin + 1,irsmax(l,is) - 1
+        do il = 1,ilga
+          if (irsl(il) > 0 .and. kgrl(il) &
+              .and. ir >= irxu(il) + 1 .and. ir <= irsl(il) - 1 &
+              .and. dut(il) < dul(il)                           ) then
+            dut(il) = dut(il) &
+                      + (tps(il,l,is,ir + 1) - tps(il,l,is,ir))
+            irxu(il) = ir
+          end if
+        end do
+      end do
+      !
+      !       * increment scaled time until it is almost reaches the total
+      !       * scaled time for negative particle growth.
+      !
+      !        do ir=irxmax,2,-1
+      do ir = irxmax,1, - 1
+        do il = 1,ilga
+          if (irsl(il) > 0 .and. .not.kgrl(il) &
+              .and. ir <= irxu(il) - 1 .and. ir <= irsl(il) - 1 &
+              .and. dut(il) < dul(il)                           ) then
+            dut(il) = dut(il) + (tps(il,l,is,ir) - tps(il,l,is,ir + 1))
+            irxu(il) = ir
+          end if
+        end do
+      end do
+      !
+      !-----------------------------------------------------------------------
+      !       * final scaled particle size.
+      !
+      do il = 1,ilga
+        irst = irs(il,l,is)
+        if (irst > 0) then
+          if (irxu(il) < irst) then
+            !
+            !             * new scaled particle size from interpolation for positive
+            !             * particle growth.
+            !
+            irt = irxu(il)
+            dtim = tps(il,l,is,irt + 1) - tps(il,l,is,irt)
+            if (abs(dtim) > ysmall) then
+              xpnn = xps(il,l,is,irt) &
+                     + (upn(il) - tps(il,l,is,irt)) &
+                     /(tps(il,l,is,irt + 1) - tps(il,l,is,irt)) &
+                     * (xps(il,l,is,irt + 1) - xps(il,l,is,irt))
+            else
+              if (kgr(il,l,is) ) then
+                xpnn = xps(il,l,is,irt + 1)
+              else
+                xpnn = xps(il,l,is,irt)
+              end if
+            end if
+            xpn(il,l,is) = max(xpnn,xps(il,l,is,1))
+          else
+            if (kgr(il,l,is) ) then
+              !
+              !               * continue particle growth under assumption of vanishing
+              !               * particle surface supersaturation.
+              !
+              xpn(il,l,is) = xps(il,l,is,irst) + dut(il)
+            else
+              !
+              !               * particle growth under assumption of vanishing particle
+              !               * surface concentration.
+              !
+              xpn(il,l,is) = xp(il,l,is) - dut(il)
+            end if
+          end if
+        else
+          !
+          !           * particle size is near equilibrium size.
+          !
+          xpn(il,l,is) = xp(il,l,is)
+        end if
+      end do
+    end do
+  end do
+  !
+  !-----------------------------------------------------------------------
+  !     * deallocate temporary arrays.
+  !
+  deallocate(irxu)
+  deallocate(irxl)
+  deallocate(dut)
+  deallocate(upn)
+  deallocate(xpl)
+  deallocate(kgrl)
+  deallocate(irsl)
+  deallocate(dul)
+  !
+end subroutine cnrcal

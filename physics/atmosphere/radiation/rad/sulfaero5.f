@@ -1,287 +1,335 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SULFAERO5 (EXTA, EXOMA, EXOMGA, FA, ABSA,
-     1                      EXTA055, OMA055, GA055, 
-     2                      EXTB, ODFB, SSAB, ABSB, EXTB055,ODF055, 
-     3                      SSA055, ABS055, RHIN, ALOAD, 
-     4                      IL1, IL2, ILG, LAY) 
-C
-C     * APR 23,2012 - J.LI & Y.PENG. NEW VERSION FOR GCM16:
-C     *                         - ADD THE OPTICAL DEPTH CALCULATION
-C     *                           FOR 0.55 UM
-C     * FEB 13,2009 - M.LAZARE. PREVIOUS VERSION SULFAERO4 FOR GCM15H/I:
-C     *                         RHMAX LOWERED FROM 0.98 TO 0.95. 
-C     * DEC 05,2007 - M.LAZARE. PREVIOUS VERSION SULFAERO3 FOR GCM15G:
-C     *                         - HF,RS2,FR1,FR2,FR3,RE,RH NOW
-C     *                           INTERNAL WORK ARRAYS.
-C     * JUN 19/06 -  M.LAZARE. PREVIOUS VERSION SULFAERO2 FOR GCM15F:
-C     *                        - COSMETIC: USE VARIABLE INSTEAD OF 
-C     *                          CONSTANT IN INTRINSICS SUCH AS "MAX",
-C     *                          SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                          WITH REAL*8.  
-C     * MAY 14,2003 - J.LI.    PREVIOUS VERSION SULFAERO FOR UP TO
-C     *                        AND INCLUDING GCM15E.  
-C
-C----------------------------------------------------------------------C
-C     CALCULATION OF OPTICAL PROPERTIES FOR SULFATE AEROSOL, H2SO4,    C
-C     (NH4)2SO4 AND NH4HSO4 (LI ET AL 2001 JAS P193; LI AND MIN 2002   C
-C     JAS P3130)                                                       C
-C     S1: H2SO4, S2: (NH4)2SO4, S3: NH4HSO4,                           C
-C     9: 1-3 FOR RE = 0.166 UM; 4-6 FOR RE = 0.5 UM; 7-9 FOR RE = 1.0  C
-C                                                                      C
-C     EXTA:   EXTINCTION COEFFICIENT                                   C
-C     EXOMA:  EXTINCTION COEFFICIENT TIMES SINGLE SCATTERING ALBEDO    C
-C     EXOMGA: EXOMA TIMES ASYMMETRY FACTOR                             C
-C     FA:     SQUARE OF ASYMMETRY FACTOR                               C
-C     ABSA:   ABSORPTION COEFFICIENT                                   C
-C     RHIN:   INPUT RELATIVE HUMIDITY                                  C
-C     ALOAD:  SULFATE AEROSOL LOADING FOR EACH LAYER                   C
-C     RE:     EFFECTIVE RADIUS                                         C
-C     RH:     RELATIVE HUMIDITY                                        C
-C     FR1-3:  INTERPOLATION FACTORS                                    C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      PARAMETER (NBS = 4, NBL = 9, NBLM1 = 8)
-C
-C     * OUTPUT ARRAYS.
-C
-      REAL   EXTA(ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL   EXOMA(ILG,LAY,NBS) !<Variable description\f$[units]\f$
-      REAL   EXOMGA(ILG,LAY,NBS)!<Variable description\f$[units]\f$
-      REAL   FA  (ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL   ABSB(ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL   ODFB(ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL   EXTB(ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL   SSAB(ILG,LAY,NBS)  !<Variable description\f$[units]\f$
-      REAL   ABSA (ILG,LAY,NBL) !<Variable description\f$[units]\f$
-C
-      REAL   EXTA055(ILG,LAY)   !<Variable description\f$[units]\f$
-      REAL   OMA055(ILG,LAY)    !<Variable description\f$[units]\f$
-      REAL   GA055(ILG,LAY)     !<Variable description\f$[units]\f$
-      REAL   EXTB055(ILG,LAY)   !<Variable description\f$[units]\f$
-      REAL   ODF055(ILG,LAY)    !<Variable description\f$[units]\f$
-      REAL   SSA055(ILG,LAY)    !<Variable description\f$[units]\f$
-      REAL   ABS055(ILG,LAY)    !<Variable description\f$[units]\f$
-C
-C     * INPUT ARRAYS.
-C
-      REAL   RHIN(ILG,LAY)      !<Variable description\f$[units]\f$
-      REAL   ALOAD(ILG,LAY)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * INTERNAL WORK ARRAYS.
-C
-      REAL   HF(ILG,LAY), RS2(ILG,LAY), FR1(ILG,LAY), FR2(ILG,LAY), 
-     1       FR3(ILG,LAY), RE(ILG,LAY), RH(ILG,LAY)
-C
-      REAL   SE2(9,NBS), CW2(9,NBS), G2(9,NBS), SA2(9,NBLM1)
-      REAL   SE055(3), CW055, G055(2)
-C
-       DATA ((SE2(I,J), I = 1, 9), J = 1, NBS)                         /
-     1  3.94   , 9.46E-1, 7.56E-2, 2.44   , 1.34E-1, 8.80E-2,
-     2  1.16   , 1.85E-2, 4.07E-2, 1.64   , 5.55E-1,-3.05E-2,
-     3  2.04   , 3.24E-1, 6.64E-2, 1.24   , 5.11E-2, 4.49E-2,
-     4  5.27E-1, 1.38E-1,-4.33E-2, 1.22   , 3.20E-1, 2.00E-2,
-     5  1.07   , 1.40E-1, 3.58E-2, 1.86E-1, 8.73E-2,-1.75E-2,
-     6  4.51E-1, 1.86E-1,-7.23E-3, 5.97E-1, 1.59E-1, 1.13E-2           /
-C
-       DATA ((CW2(I,J), I = 1, 9), J = 1, NBS)                         /
-     1  6.71E-7,-4.52E-7, 7.34E-9, 1.36E-6,-8.83E-7, 9.43E-9,
-     2  2.93E-6,-1.84E-6, 2.51E-8, 2.89E-6, 2.73E-6,-7.21E-8,
-     3  3.65E-6, 1.25E-6,-5.96E-7, 6.88E-6, 1.09E-6,-1.48E-6,
-     4  1.49E-3, 6.05E-4, 2.99E-5, 9.64E-4, 2.89E-4,-5.47E-5,
-     5  1.38E-3, 7.31E-5,-1.54E-4, 6.64E-1, 3.33E-2, 1.73E-2,
-     6  3.05E-1, 4.78E-2, 7.74E-3, 2.19E-1, 3.67E-2, 3.41E-3           /
-C
-       DATA ((G2(I,J), I = 1, 9), J = 1, NBS)                          /
-     1  .639, .116,-2.73E-3, .671, .100,-1.56E-3, .687, .084,-2.99E-3,
-     2  .591, .114,-5.56E-3, .675, .107,-1.13E-3, .683, .091,-1.62E-3,
-     3  .512, .108,-9.00E-3, .658, .111,-2.76E-3, .689, .102,-1.11E-3,
-     4  .349, .067,-1.41E-2, .597, .100,-6.89E-3, .697, .097,-3.16E-3  /
-C
-       DATA ((SA2(I,J), I = 1, 9), J = 1, NBLM1)                       /
-     1  1.20E-2,  8.16E-3, -5.83E-4, 1.68E-2,  1.04E-2, -6.24E-4,
-     2  2.22E-2,  1.09E-2, -3.54E-4, 3.04E-1, -1.62E-1,  6.23E-3,
-     3  2.74E-1, -1.23E-1,  6.16E-3, 2.05E-1, -6.27E-2,  5.43E-3,
-     4  3.15E-1, -1.35E-1,  5.29E-3, 2.94E-1, -1.05E-1,  5.20E-3,
-     5  2.32E-1, -5.06E-2,  5.07E-3, 3.54E-1, -2.11E-1,  5.25E-3,
-     6  3.22E-1, -1.78E-1,  4.83E-3, 2.56E-1, -1.17E-1,  4.45E-3,
-     7  2.34E-1,  4.69E-2,  1.34E-2, 3.03E-1, -1.35E-2,  1.37E-2,
-     8  3.25E-1, -6.14E-2,  1.21E-2, 2.35E-3,  3.21E-2, -1.34E-3,
-     9  1.36E-3,  3.60E-2, -9.26E-4, 3.30E-3,  3.59E-2, -2.26E-4,
-     A  3.03E-2,  1.37E-1, -6.75E-3, 2.63E-2,  1.62E-1, -4.78E-3,
-     B  3.06E-2,  1.75E-1, -7.06E-4, 5.75E-3,  1.01E-1, -3.85E-3,
-     C  7.97E-3,  1.08E-1, -4.22E-3, 8.59E-3,  1.24E-1, -2.95E-3      /
-C
-       DATA (SE055(I), I =1, 3)                                       /
-     1  3.44744,  0.88011, 0.38768E-2                                 /
-C
-       DATA CW055 /0.99999/
-C
-       DATA (G055(I), I=1, 2)                                         /
-     1  0.61204,  1.6612E-01                                          /
-C
-      DATA RHMAX /0.95/
-C
-C----------------------------------------------------------------------C
-C     LI ET AL (2001) CAN HANDLE S1: H2SO4, S2: (NH4)2SO4, S3: NH4HSO4,C
-C     WE ONLY CONSIDER 2 HERE                                          C
-C     RS: RATIO OF WET TO DRY SULFATE AEROSOL CONTENT, RE: EFFECTIVE   C
-C     RADIUS OF SULFATE AEROSOL, FR1,2,3 ARE COEFFICIENTS FOR          C
-C     LAGRANGIAN INTERPOLATION BASED ON RESULTS OF RE = 0.166, 0.5 AND C
-C     1 UM.                                                            C
-C----------------------------------------------------------------------C
-C
-C----------------------------------------------------------------------C
-C     SOLAR, SE: SPECIFIC EXTINCTION, OMAS: SINGLE SCATTERING ALBEDO,  C
-C     GAS: ASYMMETRY FACTOR, EXTAS: EXTINCTION COEFFICIENT             C
-C     10000 IN RS2, BECAUSE THE UNIT OF SPECIFIC EXTINCTION FOR AEROSOLC
-C     IS M^2/GRAM, WHILE FOR GAS IS CM^2/GRAM, IN RADDRIV WE SAME      C
-C     DP (AIR DENSITY * LAYER THICKNESS) IS USED FOR BOTH GAS AND      C
-C     AEROSOL. ALOAD IS PURE SO4 LOADING IN UNIT G (SULFUR) / G        C
-C     (AIR). TAU = ALOAD * SPECIFIC EXTINCTION * AIR DENSITY *         C
-C     LAYER THICKNESS                                                  C
-C     4.12: CONVERT THE MASS OF SULFUR TO MASS OF (NH4)2SO4            C
-C           (NOT FOR PLA MASS!!)                                       C
-C----------------------------------------------------------------------C
-C
-      DO 100 K = 1, LAY
-      DO 100 I = IL1, IL2
-        RE(I,K)         =  0.166
-        RH(I,K)         =  MIN (RHIN(I,K), RHMAX)
-        HF(I,K)         =  1.0 / (RH(I,K) - 1.05)
-        RS2(I,K)        =  10000.0 * EXP(-0.2373 + 1.135 * RH(I,K) +
-     1                     0.01048 / ((RH(I,K) - 1.06) *
-     2                    (RH(I,K) - 1.06)))
-        RE0166          =  RE(I,K) - 0.166
-        RE05            =  RE(I,K) - 0.5
-        RE10            =  RE(I,K) - 1.0
-        FR1(I,K)        =  3.5899424 * RE05 * RE10
-        FR2(I,K)        =  - 5.988024 * RE0166 * RE10
-        FR3(I,K)        =  2.3980815 * RE0166 * RE05
-  100 CONTINUE
-C
-      DO 200 J = 1, NBS
-      DO 200 K = 1, LAY
-      DO 200 I = IL1, IL2
-        SE20166         =  SE2(1,J) + SE2(2,J) * RH(I,K) +
-     1                     SE2(3,J) * HF(I,K)
-        SE205           =  SE2(4,J) + SE2(5,J) * RH(I,K) +
-     1                     SE2(6,J) * HF(I,K)
-        SE210           =  SE2(7,J) + SE2(8,J) * RH(I,K) +
-     1                     SE2(9,J) * HF(I,K)
-        EXT             =  4.12 * ALOAD(I,K) * RS2(I,K) *
-     1                    (FR1(I,K) * SE20166 + FR2(I,K) * SE205 +
-     2                     FR3(I,K) * SE210)
-C
-        CW20166         =  CW2(1,J) + CW2(2,J) * RH(I,K) +
-     1                     CW2(3,J) * HF(I,K)
-        CW205           =  CW2(4,J) + CW2(5,J) * RH(I,K) +
-     1                     CW2(6,J) * HF(I,K)
-        CW210           =  CW2(7,J) + CW2(8,J) * RH(I,K) +
-     1                     CW2(9,J) * HF(I,K)
-        OM              =  1.0 - FR1(I,K) * CW20166 - FR2(I,K) * CW205 -
-     1                     FR3(I,K) * CW210
-        EXOM            =  EXT * OM
-C
-        G20166          =  G2(1,J) + G2(2,J) * RH(I,K) +
-     1                     G2(3,J) * HF(I,K)
-        G205            =  G2(4,J) + G2(5,J) * RH(I,K) +
-     1                     G2(6,J) * HF(I,K)
-        G210            =  G2(7,J) + G2(8,J) * RH(I,K) +
-     1                     G2(9,J) * HF(I,K)
-        G               =  FR1(I,K) * G20166 + FR2(I,K) * G205 +
-     1                     FR3(I,K) * G210
-        EXOMG           =  EXOM * G
-        EXTA(I,K,J)     =  EXTA(I,K,J) + EXT
-        EXOMA(I,K,J)    =  EXOMA(I,K,J) + EXOM
-        EXOMGA(I,K,J)   =  EXOMGA(I,K,J) + EXOMG
-        FA(I,K,J)       =  FA(I,K,J) + EXOMG * G
-C
-        ABSB(I,K,J)     =  EXT * (1.0 - OM)
-        TMASS           =  4.12*10000.0*ALOAD(I,K)
-        IF (TMASS .GT. 1.E-15) THEN
-         EXTB(I,K,J)    =  EXT / TMASS
-        ELSE
-         EXTB(I,K,J)    =  0.0
-        ENDIF
-        ODFB(I,K,J)     =  EXTB(I,K,J)
-        SSAB(I,K,J)     =  OM
-C
- 200  CONTINUE
-C
-      DO 250 K = 1, LAY
-      DO 250 I = IL1, IL2
-C
-C * 550 NM, WET APPROACH, SAME AS BAND CAL., VM
-C
-        EXT055          =  4.12*ALOAD(I,K) * RS2(I,K) *
-     1                    (SE055(1) + SE055(2) * RH(I,K) + 
-     2                     SE055(3) * HF(I,K))
-        EXTA055(I,K)    =  EXTA055(I,K) + EXT055
-        OMA055(I,K)     =  OMA055(I,K) + EXT055 * CW055
-        GG055           =  G055(1) + G055(2) * RH(I,K)
-        GA055(I,K)      =  GA055(I,K) + EXT055 * CW055 * GG055 **2
-C
-        ABS055(I,K)     =  EXT055 * (1.0 - CW055)
-        TMASS           =  4.12*10000.0*ALOAD(I,K)
-        IF (TMASS .GT. 1.E-15) THEN
-         EXTB055(I,K)   =  EXT055/TMASS
-        ELSE
-         EXTB055(I,K)   =  0.0
-        ENDIF
-        ODF055(I,K)     =  EXTB055(I,K)
-        SSA055(I,K)     =  CW055
-C
- 250  CONTINUE
-C
-C----------------------------------------------------------------------C
-C     INFRARED, SA: SPECIFIC ABSORPTANCE, ABSAS: ABSORPTION            C
-C     COEFFICIENT THE CONTRIBUTION OF BAND 9 IS VERY SMALL, NEGLECTED  C
-C----------------------------------------------------------------------C
-C
-      DO 400 J = 1, NBLM1
-      DO 400 K = 1, LAY
-      DO 400 I = IL1, IL2
-        SA20166         =  SA2(1,J) + SA2(2,J) * RH(I,K) +
-     1                     SA2(3,J) * HF(I,K)
-        SA205           =  SA2(4,J) + SA2(5,J) * RH(I,K) +
-     1                     SA2(6,J) * HF(I,K)
-        SA210           =  SA2(7,J) + SA2(8,J) * RH(I,K) +
-     1                     SA2(9,J) * HF(I,K)
-        ABSA(I,K,J)     =  ABSA(I,K,J) + 4.12*ALOAD(I,K) * RS2(I,K) *
-     1                    (FR1(I,K) * SA20166 + FR2(I,K) * SA205 +
-     2                     FR3(I,K) * SA210)
- 400  CONTINUE
-C
-      DO 600 K = 1, LAY
-      DO 600 I = IL1, IL2
-        ABSA(I,K,9)     =  0.0
- 600  CONTINUE
-C
-      RETURN
-      END
+subroutine sulfaero5 (exta, exoma, exomga, fa, absa, &
+                      exta055, oma055, ga055, &
+                      extb, odfb, ssab, absb, extb055,odf055, &
+                      ssa055, abs055, rhin, aload, &
+                      il1, il2, ilg, lay)
+  !
+  !     * apr 23,2012 - j.li & y.peng. new version for gcm16:
+  !     *                         - add the optical depth calculation
+  !     *                           for 0.55 um
+  !     * feb 13,2009 - m.lazare. previous version sulfaero4 for gcm15h/i:
+  !     *                         rhmax lowered from 0.98 to 0.95.
+  !     * dec 05,2007 - m.lazare. previous version sulfaero3 for gcm15g:
+  !     *                         - hf,rs2,fr1,fr2,fr3,re,rh now
+  !     *                           internal work arrays.
+  !     * jun 19/06 -  m.lazare. previous version sulfaero2 for gcm15f:
+  !     *                        - cosmetic: use variable instead of
+  !     *                          constant in intrinsics such as "max",
+  !     *                          so that can compile in 32-bit mode
+  !     *                          with real(8).
+  !     * may 14,2003 - j.li.    previous version sulfaero for up to
+  !     *                        and including gcm15e.
+  !
+  !----------------------------------------------------------------------c
+  !     calculation of optical properties for sulfate aerosol, h2so4,    c
+  !     (nh4)2so4 and nh4hso4 (li et al 2001 jas p193; li and min 2002   c
+  !     jas p3130)                                                       c
+  !     s1: h2so4, s2: (nh4)2so4, s3: nh4hso4,                           c
+  !     9: 1-3 for re = 0.166 um; 4-6 for re = 0.5 um; 7-9 for re = 1.0  c
+  !                                                                      c
+  !     exta:   extinction coefficient                                   c
+  !     exoma:  extinction coefficient times single scattering albedo    c
+  !     exomga: exoma times asymmetry factor                             c
+  !     fa:     square of asymmetry factor                               c
+  !     absa:   absorption coefficient                                   c
+  !     rhin:   input relative humidity                                  c
+  !     aload:  sulfate aerosol loading for each layer                   c
+  !     re:     effective radius                                         c
+  !     rh:     relative humidity                                        c
+  !     fr1-3:  interpolation factors                                    c
+  !----------------------------------------------------------------------c
+  implicit none
+  real :: cw20166
+  real :: cw205
+  real :: cw210
+  real :: exom
+  real :: exomg
+  real :: ext
+  real :: ext055
+  real :: g
+  real :: g20166
+  real :: g205
+  real :: g210
+  real :: gg055
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: lay
+  integer :: nbl
+  integer :: nblm1
+  integer :: nbs
+  real :: om
+  real :: re0166
+  real :: re05
+  real :: re10
+  real :: rhmax
+  real :: sa20166
+  real :: sa205
+  real :: sa210
+  real :: se20166
+  real :: se205
+  real :: se210
+  real :: tmass
+  !
+  parameter (nbs = 4, nbl = 9, nblm1 = 8)
+  !
+  !     * output arrays.
+  !
+  real, dimension(ilg,lay,nbs) :: exta !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: exoma !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: exomga !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: fa !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: absb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: odfb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: extb !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbs) :: ssab !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay,nbl) :: absa !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,lay) :: exta055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: oma055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ga055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: extb055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: odf055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: ssa055 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: abs055 !< Variable description\f$[units]\f$
+  !
+  !     * input arrays.
+  !
+  real, dimension(ilg,lay) :: rhin !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: aload !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * internal work arrays.
+  !
+  real   :: hf(ilg,lay)
+  real   :: rs2(ilg,lay)
+  real   :: fr1(ilg,lay)
+  real   :: fr2(ilg,lay)
+  real   :: fr3 (ilg,lay), re(ilg,lay), rh(ilg,lay)
+  !
+  real   :: se2(9,nbs)
+  real   :: cw2(9,nbs)
+  real   :: g2(9,nbs)
+  real   :: sa2(9,nblm1)
+  real   :: se055(3)
+  real   :: cw055
+  real   :: g055(2)
+  !
+  data ((se2(i,j), i = 1, 9), j = 1, nbs)                         / &
+                       3.94   , 9.46e-1, 7.56e-2, 2.44   , 1.34e-1, 8.80e-2, &
+                       1.16   , 1.85e-2, 4.07e-2, 1.64   , 5.55e-1, - 3.05e-2, &
+                       2.04   , 3.24e-1, 6.64e-2, 1.24   , 5.11e-2, 4.49e-2, &
+                       5.27e-1, 1.38e-1, - 4.33e-2, 1.22   , 3.20e-1, 2.00e-2, &
+                       1.07   , 1.40e-1, 3.58e-2, 1.86e-1, 8.73e-2, - 1.75e-2, &
+                       4.51e-1, 1.86e-1, - 7.23e-3, 5.97e-1, 1.59e-1, 1.13e-2           /
+  !
+  data ((cw2(i,j), i = 1, 9), j = 1, nbs)                         / &
+                       6.71e-7, - 4.52e-7, 7.34e-9, 1.36e-6, - 8.83e-7, 9.43e-9, &
+                       2.93e-6, - 1.84e-6, 2.51e-8, 2.89e-6, 2.73e-6, - 7.21e-8, &
+                       3.65e-6, 1.25e-6, - 5.96e-7, 6.88e-6, 1.09e-6, - 1.48e-6, &
+                       1.49e-3, 6.05e-4, 2.99e-5, 9.64e-4, 2.89e-4, - 5.47e-5, &
+                       1.38e-3, 7.31e-5, - 1.54e-4, 6.64e-1, 3.33e-2, 1.73e-2, &
+                       3.05e-1, 4.78e-2, 7.74e-3, 2.19e-1, 3.67e-2, 3.41e-3           /
+  !
+  data ((g2(i,j), i = 1, 9), j = 1, nbs)                          / &
+                      .639, .116, - 2.73e-3, .671, .100, - 1.56e-3, .687, .084, - 2.99e-3, &
+                      .591, .114, - 5.56e-3, .675, .107, - 1.13e-3, .683, .091, - 1.62e-3, &
+                      .512, .108, - 9.00e-3, .658, .111, - 2.76e-3, .689, .102, - 1.11e-3, &
+                      .349, .067, - 1.41e-2, .597, .100, - 6.89e-3, .697, .097, - 3.16e-3  /
+  !
+  data ((sa2(i,j), i = 1, 9), j = 1, nblm1)                       / &
+                       1.20e-2,  8.16e-3, - 5.83e-4, 1.68e-2,  1.04e-2, - 6.24e-4, &
+                       2.22e-2,  1.09e-2, - 3.54e-4, 3.04e-1, - 1.62e-1,  6.23e-3, &
+                       2.74e-1, - 1.23e-1,  6.16e-3, 2.05e-1, - 6.27e-2,  5.43e-3, &
+                       3.15e-1, - 1.35e-1,  5.29e-3, 2.94e-1, - 1.05e-1,  5.20e-3, &
+                       2.32e-1, - 5.06e-2,  5.07e-3, 3.54e-1, - 2.11e-1,  5.25e-3, &
+                       3.22e-1, - 1.78e-1,  4.83e-3, 2.56e-1, - 1.17e-1,  4.45e-3, &
+                       2.34e-1,  4.69e-2,  1.34e-2, 3.03e-1, - 1.35e-2,  1.37e-2, &
+                       3.25e-1, - 6.14e-2,  1.21e-2, 2.35e-3,  3.21e-2, - 1.34e-3, &
+                       1.36e-3,  3.60e-2, - 9.26e-4, 3.30e-3,  3.59e-2, - 2.26e-4, &
+                       3.03e-2,  1.37e-1, - 6.75e-3, 2.63e-2,  1.62e-1, - 4.78e-3, &
+                       3.06e-2,  1.75e-1, - 7.06e-4, 5.75e-3,  1.01e-1, - 3.85e-3, &
+                       7.97e-3,  1.08e-1, - 4.22e-3, 8.59e-3,  1.24e-1, - 2.95e-3      /
+  !
+  data (se055(i), i = 1, 3)                                       / &
+                      3.44744,  0.88011, 0.38768e-2                                 /
+  !
+  data cw055 /0.99999/
+  !
+  data (g055(i), i = 1, 2)                                         / &
+                     0.61204,  1.6612e-01                                          /
+  !
+  data rhmax /0.95/
+  !
+  !----------------------------------------------------------------------c
+  !     li et al (2001) can handle s1: h2so4, s2: (nh4)2so4, s3: nh4hso4,c
+  !     we only consider 2 here                                          c
+  !     rs: ratio of wet to dry sulfate aerosol content, re: effective   c
+  !     radius of sulfate aerosol, fr1,2,3 are coefficients for          c
+  !     lagrangian interpolation based on results of re = 0.166, 0.5 and c
+  !     1 um.                                                            c
+  !----------------------------------------------------------------------c
+  !
+  !----------------------------------------------------------------------c
+  !     solar, se: specific extinction, omas: single scattering albedo,  c
+  !     gas: asymmetry factor, extas: extinction coefficient             c
+  !     10000 in rs2, because the unit of specific extinction for aerosolc
+  !     is m^2/gram, while for gas is cm^2/gram, in raddriv we same      c
+  !     dp (air density * layer thickness) is used for both gas and      c
+  !     aerosol. aload is pure so4 loading in unit g (sulfur) / g        c
+  !     (air). tau = aload * specific extinction * air density *         c
+  !     layer thickness                                                  c
+  !     4.12: convert the mass of sulfur to mass of (nh4)2so4            c
+  !           (not for pla mass !! )                                       C
+  !----------------------------------------------------------------------c
+  !
+  do k = 1, lay
+    do i = il1, il2
+      re(i,k)         =  0.166
+      rh(i,k)         =  min (rhin(i,k), rhmax)
+      hf(i,k)         =  1.0 / (rh(i,k) - 1.05)
+      rs2(i,k)        =  10000.0 * exp( - 0.2373 + 1.135 * rh(i,k) + &
+                        0.01048 / ((rh(i,k) - 1.06) * &
+                        (rh(i,k) - 1.06)))
+      re0166          =  re(i,k) - 0.166
+      re05            =  re(i,k) - 0.5
+      re10            =  re(i,k) - 1.0
+      fr1(i,k)        =  3.5899424 * re05 * re10
+      fr2(i,k)        =  - 5.988024 * re0166 * re10
+      fr3(i,k)        =  2.3980815 * re0166 * re05
+    end do
+  end do ! loop 100
+  !
+  do j = 1, nbs
+    do k = 1, lay
+      do i = il1, il2
+        se20166         =  se2(1,j) + se2(2,j) * rh(i,k) + &
+                          se2(3,j) * hf(i,k)
+        se205           =  se2(4,j) + se2(5,j) * rh(i,k) + &
+                          se2(6,j) * hf(i,k)
+        se210           =  se2(7,j) + se2(8,j) * rh(i,k) + &
+                          se2(9,j) * hf(i,k)
+        ext             =  4.12 * aload(i,k) * rs2(i,k) * &
+                          (fr1(i,k) * se20166 + fr2(i,k) * se205 + &
+                          fr3(i,k) * se210)
+        !
+        cw20166         =  cw2(1,j) + cw2(2,j) * rh(i,k) + &
+                          cw2(3,j) * hf(i,k)
+        cw205           =  cw2(4,j) + cw2(5,j) * rh(i,k) + &
+                          cw2(6,j) * hf(i,k)
+        cw210           =  cw2(7,j) + cw2(8,j) * rh(i,k) + &
+                          cw2(9,j) * hf(i,k)
+        om              =  1.0 - fr1(i,k) * cw20166 - fr2(i,k) * cw205 - &
+                          fr3(i,k) * cw210
+        exom            =  ext * om
+        !
+        g20166          =  g2(1,j) + g2(2,j) * rh(i,k) + &
+                          g2(3,j) * hf(i,k)
+        g205            =  g2(4,j) + g2(5,j) * rh(i,k) + &
+                          g2(6,j) * hf(i,k)
+        g210            =  g2(7,j) + g2(8,j) * rh(i,k) + &
+                          g2(9,j) * hf(i,k)
+        g               =  fr1(i,k) * g20166 + fr2(i,k) * g205 + &
+                          fr3(i,k) * g210
+        exomg           =  exom * g
+        exta(i,k,j)     =  exta(i,k,j) + ext
+        exoma(i,k,j)    =  exoma(i,k,j) + exom
+        exomga(i,k,j)   =  exomga(i,k,j) + exomg
+        fa(i,k,j)       =  fa(i,k,j) + exomg * g
+        !
+        absb(i,k,j)     =  ext * (1.0 - om)
+        tmass           =  4.12 * 10000.0 * aload(i,k)
+        if (tmass > 1.e-15) then
+          extb(i,k,j)    =  ext / tmass
+        else
+          extb(i,k,j)    =  0.0
+        end if
+        odfb(i,k,j)     =  extb(i,k,j)
+        ssab(i,k,j)     =  om
+        !
+      end do
+    end do
+  end do ! loop 200
+  !
+  do k = 1, lay
+    do i = il1, il2
+      !
+      ! * 550 nm, wet approach, same as band cal., vm
+      !
+      ext055          =  4.12 * aload(i,k) * rs2(i,k) * &
+                        (se055(1) + se055(2) * rh(i,k) + &
+                        se055(3) * hf(i,k))
+      exta055(i,k)    =  exta055(i,k) + ext055
+      oma055(i,k)     =  oma055(i,k) + ext055 * cw055
+      gg055           =  g055(1) + g055(2) * rh(i,k)
+      ga055(i,k)      =  ga055(i,k) + ext055 * cw055 * gg055 ** 2
+      !
+      abs055(i,k)     =  ext055 * (1.0 - cw055)
+      tmass           =  4.12 * 10000.0 * aload(i,k)
+      if (tmass > 1.e-15) then
+        extb055(i,k)   =  ext055/tmass
+      else
+        extb055(i,k)   =  0.0
+      end if
+      odf055(i,k)     =  extb055(i,k)
+      ssa055(i,k)     =  cw055
+      !
+    end do
+  end do ! loop 250
+  !
+  !----------------------------------------------------------------------c
+  !     infrared, sa: specific absorptance, absas: absorption            c
+  !     coefficient the contribution of band 9 is very small, neglected  c
+  !----------------------------------------------------------------------c
+  !
+  do j = 1, nblm1
+    do k = 1, lay
+      do i = il1, il2
+        sa20166         =  sa2(1,j) + sa2(2,j) * rh(i,k) + &
+                          sa2(3,j) * hf(i,k)
+        sa205           =  sa2(4,j) + sa2(5,j) * rh(i,k) + &
+                          sa2(6,j) * hf(i,k)
+        sa210           =  sa2(7,j) + sa2(8,j) * rh(i,k) + &
+                          sa2(9,j) * hf(i,k)
+        absa(i,k,j)     =  absa(i,k,j) + 4.12 * aload(i,k) * rs2(i,k) * &
+                          (fr1(i,k) * sa20166 + fr2(i,k) * sa205 + &
+                          fr3(i,k) * sa210)
+      end do
+    end do
+  end do ! loop 400
+  !
+  do k = 1, lay
+    do i = il1, il2
+      absa(i,k,9)     =  0.0
+    end do
+  end do ! loop 600
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

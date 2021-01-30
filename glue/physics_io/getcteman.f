@@ -1,65 +1,75 @@
-      SUBROUTINE GETCTEMAN(NUAN,WETFPAK,WETSPAK,LGHTPAK,
-     1                     MONTH,NLON,NLAT,IJPAK,GG)
-C
-C     * FEB 26/2018 - V.ARORA REMOVE READING OF WETF (PRESCRIBED
-C                             WETLAND FRACTION AND SET IT TO ZERO)
-C                             READ IN LIGHTNING LGT1 (LIS/OTD LIGHTNING)
-C
-C     * FEB 23/2018 - V.ARORA REMOVE READING OF PROB. OF FIRE
-C                             DUE TO HUMANS & FIRE EXTN. PROB.
-C
-C     * MAR 01/2016 - M.LAZARE. NEW VERSION FOR GCM19:
-C     *                         READ IN CTEM INVARIANT FIELDS.
-C
-C     * READ IN CTEM INVARIANT FIELDS.
-C
-      IMPLICIT NONE
-C
-C     * FIELDS READ:
-C
-      REAL WETFPAK(IJPAK), WETSPAK(IJPAK)
-      REAL LGHTPAK(IJPAK)
-C
-      REAL GG(*)
-C
-      INTEGER NLON,NLAT,IJPAK,NUAN,MONTH
-C
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE 
-C
-C     * LOCAL DATA.
-C
-      INTEGER :: nc4to8,machine,intsize,ibuf,idat,maxx
-      LOGICAL OK
+subroutine getcteman(nuan,wetfpak,wetspak,lghtpak, &
+                           month,nlon,nlat,ijpak,gg)
+  !
+  !     * feb 26/2018 - v.arora remove reading of wetf (prescribed
+  !                             wetland fraction and set it to zero)
+  !                             read in lightning lgt1 (lis/otd lightning)
+  !
+  !     * feb 23/2018 - v.arora remove reading of prob. of fire
+  !                             due to humans & fire extn. prob.
+  !
+  !     * mar 01/2016 - m.lazare. new version for gcm19:
+  !     *                         read in ctem invariant fields.
+  !
+  !     * read in ctem invariant fields.
+  !
+  implicit none
+  !
+  !     * fields read:
+  !
+  real :: wetfpak(ijpak)
+  real :: wetspak(ijpak)
+  real, dimension(ijpak) :: lghtpak
+  !
+  real :: gg( * )
+  !
+  integer :: nlon
+  integer :: nlat
+  integer :: ijpak
+  integer :: nuan
+  integer :: month
+  !
+  integer * 4 mynode
+  common /mpinfo/ mynode
+  !
+  !     * local data.
+  !
+  integer :: nc4to8
+  integer :: machine
+  integer :: intsize
+  integer :: ibuf
+  integer :: idat
+  integer :: maxx
+  logical ok
 
-      COMMON /ICOM/ IBUF(8),IDAT(1)   
-      COMMON /MACHTYP/ MACHINE, INTSIZE
-C----------------------------------------------------------------------
-      MAXX=( NLON*NLAT + 8 )*MACHINE
-C
-C     * READ SOME TIME-INVARIANT QUANTITIES FROM CTEMs AN FILE, NUCTEMAN
-C
-C     * SPECIFIED WETLAND FRACTION.
-C
-C     CALL RECGET(NUAN,NC4TO8("LABL"),-1,NC4TO8("LABL"),-1,IBUF,MAXX,OK)
-C     CALL GETGGBX(WETFPAK,NC4TO8("WETF"),NUAN,NLON,NLAT,1,1,GG)
-C     IF (.NOT. OK)                           CALL XIT('GETCTEMAN',-3)
-      WETFPAK(:)=0
+  common /icom/ ibuf(8),idat(1)
+  common /machtyp/ machine, intsize
+  !----------------------------------------------------------------------
+  maxx = ( nlon * nlat + 8) * machine
+  !
+  !     * read some time-invariant quantities from ctems an file, nucteman
+  !
+  !     * specified wetland fraction.
+  !
+  !     call recget(nuan,nc4to8("LABL"),-1,nc4to8("LABL"),-1,ibuf,maxx,ok)
+  !     call getggbx(wetfpak,nc4to8("WETF"),nuan,nlon,nlat,1,1,gg)
+  !     IF (.NOT. OK)                           CALL XIT('GETCTEMAN',-3)
+  wetfpak(:) = 0
 
-C
-C     * SLOPE BASED WETLAND FRACTION.
-C
-      CALL RECGET(NUAN,NC4TO8("LABL"),-1,NC4TO8("LABL"),-1,IBUF,MAXX,OK)
-      CALL GETGGBX(WETSPAK,NC4TO8("WETS"),NUAN,NLON,NLAT,1,1,GG)
-      IF (.NOT. OK)                           CALL XIT('GETCTEMAN',-1)
-C
-C     * LIGHTNING FREQUENCY FOR THE CURRENT MONTH.
-C
-      CALL RECGET(NUAN,NC4TO8("LABL"),-1,NC4TO8("LABL"),-1,IBUF,MAXX,OK)
-      CALL GETGGBX(LGHTPAK,NC4TO8("LGT1"),NUAN,NLON,NLAT,MONTH,1,GG)
-      IF (.NOT. OK)                           CALL XIT('GETCTEMAN',-2)
-C
-      CLOSE(NUAN)
+  !
+  !     * slope based wetland fraction.
+  !
+  call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+  call getggbx(wetspak,nc4to8("WETS"),nuan,nlon,nlat,1,1,gg)
+  if (.not. ok)                           call xit('GETCTEMAN', - 1)
+  !
+  !     * lightning frequency for the current month.
+  !
+  call recget(nuan,nc4to8("LABL"), - 1,nc4to8("LABL"), - 1,ibuf,maxx,ok)
+  call getggbx(lghtpak,nc4to8("LGT1"),nuan,nlon,nlat,month,1,gg)
+  if (.not. ok)                           call xit('GETCTEMAN', - 2)
+  !
+  close(nuan)
 
-      RETURN
-      END
+  return
+end

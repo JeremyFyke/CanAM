@@ -1,102 +1,120 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HOLEFIL3(QROW,QADDROL,QMIN,ILG,LONSL,IL1,IL2)
-C
-C     * JUN 27/2006 - M.LAZARE.  NEW VERSION FOR GCM15F:
-C     *                          - QADDROL AND QMIN ARE NATIVE REAL.
-C     *                          - USE VARIABLE INSTEAD OF CONSTANT
-C     *                            IN INTRINSICS SUCH AS "MAX", SO
-C     *                            THAT CAN COMPILE IN 32-BIT MODE
-C     *                            WITH REAL*8.  
-C     * NOV 01/04 - M.LAZARE.    PREVIOUS VERSION HOLEFIL2.
-C
-C     * SUBROUTINE TO FILL HOLES FOR A GIVEN LEVEL, ALONG A
-C     * SINGLE LONGITUDE PASS (CHAINED LATITUDES ARE TAKEN INTO
-C     * ACCOUNT).
-C
-C     * IF THERE IS SUFFICIENT MOISTURE TO BORROW FROM OTHER POINTS
-C     * IN THE LONGITUDE PASS, THIS IS DONE TO MINIMIZE GLOBAL
-C     * CORRECTION SUBSEQUENTLY DONE IN SPECTRAL SPACE.
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C  
-      REAL   QROW(ILG)          !<Variable description\f$[units]\f$	
-      REAL   QADDROL(ILG)       !<Variable description\f$[units]\f$	
-      REAL   QMIN               !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine holefil3(qrow,qaddrol,qmin,ilg,lonsl,il1,il2)
+  !
+  !     * jun 27/2006 - m.lazare.  new version for gcm15f:
+  !     *                          - qaddrol and qmin are native real.
+  !     *                          - use variable instead of constant
+  !     *                            in intrinsics such as "MAX", so
+  !     *                            that can compile in 32-bit mode
+  !     *                            with real(8).
+  !     * nov 01/04 - m.lazare.    previous version holefil2.
+  !
+  !     * subroutine to fill holes for a given level, along a
+  !     * single longitude pass (chained latitudes are taken into
+  !     * account).
+  !
+  !     * if there is sufficient moisture to borrow from other points
+  !     * in the longitude pass, this is done to minimize global
+  !     * correction subsequently done in spectral space.
+  !
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: k
+  integer :: lonsl
+  integer :: nlatj
+  real :: qd1
+  real :: qd2
+  real :: qdef
+  real :: qdif
+  real :: qexc
+  real :: qnew
+  real :: qold
+  real :: ratio
+  real :: sumqdef
+  real :: sumqex
+  real :: zero
+  !
+  real, dimension(ilg) :: qrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qaddrol !< Variable description\f$[units]\f$
+  real   :: qmin !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-      DATA ZERO /0./
-C----------------------------------------------------------------
-C     * CALCULATE NUMBER OF CHAINED LATITUDES.
-C
-      NLATJ = IL2/LONSL
-C
-C     * HOLEFILLING CORRECTION FOR EACH LATITUDE.
-C
-      DO J=1,NLATJ 
-        SUMQEX=0.0
-        SUMQDEF=0.0
-C
-        DO K=1,LONSL
-          I       = (J-1)*LONSL+K
-          QD1     = QROW(I)-QMIN
-          QD2     = QMIN-QROW(I)
-          QEXC    = MAX(QD1,ZERO)
-          QDEF    = MAX(QD2,ZERO)
-          SUMQEX  = SUMQEX  + QEXC
-          SUMQDEF = SUMQDEF + QDEF
-        ENDDO
-C
-        IF(SUMQEX.EQ.0.)                                   THEN
-          DO K=1,LONSL
-            I          = (J-1)*LONSL+K
-            QOLD       = QROW(I)
-            QROW(I)    = QMIN
-            QADDROL(I) = QROW(I)-QOLD
-          ENDDO
-        ELSE IF(SUMQEX.GT.SUMQDEF)                         THEN
-          RATIO=MAX(SUMQEX-SUMQDEF,ZERO)/SUMQEX
-          DO K=1,LONSL
-            I          = (J-1)*LONSL+K
-            QOLD       = QROW(I)
-            QDIF       = QROW(I)-QMIN
-            QROW(I)    = QMIN+RATIO*MAX(QDIF,ZERO)
-            QADDROL(I) = QROW(I)-QOLD
-          ENDDO
-        ELSE IF(SUMQEX.LE.SUMQDEF)                         THEN
-          DO K=1,LONSL
-            I          = (J-1)*LONSL+K
-            QOLD       = QROW(I)
-            QNEW       = QMIN
-            QROW(I)    = MAX(QROW(I),QNEW)
-            QADDROL(I) = QROW(I)-QOLD
-          ENDDO
-        ENDIF
-      ENDDO
-C
-      RETURN
-      END
+  !
+  data zero /0./
+  !----------------------------------------------------------------
+  !     * calculate number of chained latitudes.
+  !
+  nlatj = il2/lonsl
+  !
+  !     * holefilling correction for each latitude.
+  !
+  do j = 1,nlatj
+    sumqex = 0.0
+    sumqdef = 0.0
+    !
+    do k = 1,lonsl
+      i       = (j - 1) * lonsl + k
+      qd1     = qrow(i) - qmin
+      qd2     = qmin - qrow(i)
+      qexc    = max(qd1,zero)
+      qdef    = max(qd2,zero)
+      sumqex  = sumqex  + qexc
+      sumqdef = sumqdef + qdef
+    end do
+    !
+    if (sumqex == 0.) then
+      do k = 1,lonsl
+        i          = (j - 1) * lonsl + k
+        qold       = qrow(i)
+        qrow(i)    = qmin
+        qaddrol(i) = qrow(i) - qold
+      end do
+    else if (sumqex > sumqdef) then
+      ratio = max(sumqex - sumqdef,zero)/sumqex
+      do k = 1,lonsl
+        i          = (j - 1) * lonsl + k
+        qold       = qrow(i)
+        qdif       = qrow(i) - qmin
+        qrow(i)    = qmin + ratio * max(qdif,zero)
+        qaddrol(i) = qrow(i) - qold
+      end do
+    else if (sumqex <= sumqdef) then
+      do k = 1,lonsl
+        i          = (j - 1) * lonsl + k
+        qold       = qrow(i)
+        qnew       = qmin
+        qrow(i)    = max(qrow(i),qnew)
+        qaddrol(i) = qrow(i) - qold
+      end do
+    end if
+  end do
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

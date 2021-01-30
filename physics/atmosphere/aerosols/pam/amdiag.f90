@@ -1,90 +1,93 @@
-      SUBROUTINE AMDIAG(ACAS,ACOA,ACBC,ACSS,ACMD,PEMAS,PIMAS,PIFRC, &
-                        RHOA,ILGA,LEVA)
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA) :: ACAS,ACOA,ACBC,ACSS, &
-                                                 ACMD
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA) :: RHOA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT) :: PEMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT) :: PIMAS
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-!
-!     * AMMONIUM SULPHATE.
-!
-      ACAS=0.
-      IF ( KEXTSO4 > 0 ) THEN
-        DO IS=1,ISEXTSO4
-          ACAS=ACAS+PEMAS(:,:,IEXSO4(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTSO4 > 0 ) THEN
-        DO IS=1,ISINTSO4
-          ACAS=ACAS+PIMAS(:,:,IINSO4(IS))*PIFRC(:,:,IINSO4(IS),KINTSO4)
-        ENDDO
-      ENDIF
-      ACAS=ACAS*RHOA
-!
-!     * ORGANIC AEROSOL.
-!
-      ACOA=0.
-      IF ( KEXTOC > 0 ) THEN
-        DO IS=1,ISEXTOC
-          ACOA=ACOA+PEMAS(:,:,IEXOC(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTOC > 0 ) THEN
-        DO IS=1,ISINTOC
-          ACOA=ACOA+PIMAS(:,:,IINOC(IS))*PIFRC(:,:,IINOC(IS),KINTOC)
-        ENDDO
-      ENDIF
-      ACOA=ACOA*RHOA
-!
-!     * BLACK CARBON.
-!
-      ACBC=0.
-      IF ( KEXTBC > 0 ) THEN
-        DO IS=1,ISEXTBC
-          ACBC=ACBC+PEMAS(:,:,IEXBC(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTBC > 0 ) THEN
-        DO IS=1,ISINTBC
-          ACBC=ACBC+PIMAS(:,:,IINBC(IS))*PIFRC(:,:,IINBC(IS),KINTBC)
-        ENDDO
-      ENDIF
-      ACBC=ACBC*RHOA
-!
-!     * SEA SALT.
-!
-      ACSS=0.
-      IF ( KEXTSS > 0 ) THEN
-        DO IS=1,ISEXTSS
-          ACSS=ACSS+PEMAS(:,:,IEXSS(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTSS > 0 ) THEN
-        DO IS=1,ISINTSS
-          ACSS=ACSS+PIMAS(:,:,IINSS(IS))*PIFRC(:,:,IINSS(IS),KINTSS)
-        ENDDO
-      ENDIF
-      ACSS=ACSS*RHOA
-!
-!     * MINERAL DUST.
-!
-      ACMD=0.
-      IF ( KEXTMD > 0 ) THEN
-        DO IS=1,ISEXTMD
-          ACMD=ACMD+PEMAS(:,:,IEXMD(IS))
-        ENDDO
-      ENDIF
-      IF ( KINTMD > 0 ) THEN
-        DO IS=1,ISINTMD
-          ACMD=ACMD+PIMAS(:,:,IINMD(IS))*PIFRC(:,:,IINMD(IS),KINTMD)
-        ENDDO
-      ENDIF
-      ACMD=ACMD*RHOA
-!
-      END SUBROUTINE AMDIAG
+subroutine amdiag(acas,acoa,acbc,acss,acmd,pemas,pimas,pifrc, &
+                  rhoa,ilga,leva)
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(out), dimension(ilga,leva) :: acas
+  real, intent(out), dimension(ilga,leva) :: acoa
+  real, intent(out), dimension(ilga,leva) :: acbc
+  real, intent(out), dimension(ilga,leva) :: acss
+  real, intent(out), dimension(ilga,leva) :: acmd
+  real, intent(in), dimension(ilga,leva) :: rhoa
+  real, intent(in), dimension(ilga,leva,isaext) :: pemas
+  real, intent(in), dimension(ilga,leva,isaint) :: pimas
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  !
+  !     * ammonium sulphate.
+  !
+  acas = 0.
+  if (kextso4 > 0) then
+    do is = 1,isextso4
+      acas = acas + pemas(:,:,iexso4(is))
+    end do
+  end if
+  if (kintso4 > 0) then
+    do is = 1,isintso4
+      acas = acas + pimas(:,:,iinso4(is)) * pifrc(:,:,iinso4(is),kintso4)
+    end do
+  end if
+  acas = acas * rhoa
+  !
+  !     * organic aerosol.
+  !
+  acoa = 0.
+  if (kextoc > 0) then
+    do is = 1,isextoc
+      acoa = acoa + pemas(:,:,iexoc(is))
+    end do
+  end if
+  if (kintoc > 0) then
+    do is = 1,isintoc
+      acoa = acoa + pimas(:,:,iinoc(is)) * pifrc(:,:,iinoc(is),kintoc)
+    end do
+  end if
+  acoa = acoa * rhoa
+  !
+  !     * black carbon.
+  !
+  acbc = 0.
+  if (kextbc > 0) then
+    do is = 1,isextbc
+      acbc = acbc + pemas(:,:,iexbc(is))
+    end do
+  end if
+  if (kintbc > 0) then
+    do is = 1,isintbc
+      acbc = acbc + pimas(:,:,iinbc(is)) * pifrc(:,:,iinbc(is),kintbc)
+    end do
+  end if
+  acbc = acbc * rhoa
+  !
+  !     * sea salt.
+  !
+  acss = 0.
+  if (kextss > 0) then
+    do is = 1,isextss
+      acss = acss + pemas(:,:,iexss(is))
+    end do
+  end if
+  if (kintss > 0) then
+    do is = 1,isintss
+      acss = acss + pimas(:,:,iinss(is)) * pifrc(:,:,iinss(is),kintss)
+    end do
+  end if
+  acss = acss * rhoa
+  !
+  !     * mineral dust.
+  !
+  acmd = 0.
+  if (kextmd > 0) then
+    do is = 1,isextmd
+      acmd = acmd + pemas(:,:,iexmd(is))
+    end do
+  end if
+  if (kintmd > 0) then
+    do is = 1,isintmd
+      acmd = acmd + pimas(:,:,iinmd(is)) * pifrc(:,:,iinmd(is),kintmd)
+    end do
+  end if
+  acmd = acmd * rhoa
+  !
+end subroutine amdiag

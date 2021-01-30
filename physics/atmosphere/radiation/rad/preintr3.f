@@ -1,94 +1,104 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-      SUBROUTINE PREINTR3 (INPR, DIR, Q, CO2, RHC, IL1, IL2, ILG, LAY)
-C
-C     * FEB 09,2009 - J.LI.     NEW VERSION FOR GCM15H:
-C     *                         - CO2 PASSED DIRECTLY, THUS NO NEED
-C     *                           FOR "TRACE" COMMON BLOCK.
-C     * APR 21,2008 - L.SOLHEIM. PREVIOUS VERSION PRINTR2 FOR GCM15G:
-C     *                          - COSMETIC CHANGE TO ADD THREADPRIVATE
-C     *                            FOR COMMON BLOCK "TRACE", IN SUPPORT
-C     *                            OF "RADFORCE" MODEL OPTION. 
-C     * APR 25,2003 - J.LI.  PREVIOUS VERSION PREINTR FOR GCM15E/GCM15F.
-C----------------------------------------------------------------------C
-C     THIS SUBROUTINE DETERMINES THE INTERPRETION POINTS FOR THE RATIO C
-C     OF H2O AND CO2.                                                  C
-C                                                                      C
-C     INPR:  NUMBER OF THE RATIO LEVEL FOR THE STANDARD 5 RATIOS       C
-C     DIR:   INTERPRETATION FACTOR FOR MASS RATIO OF H2O / CO2         C
-C            BETWEEN TWO NEIGHBORING STANDARD INPUT RATIOS             C
-C     Q:     WATER VAPOR MASS MIXING RATIO                             C
-C     CO2:   CO2 MASS MIXING RATIO                                     C
-C     RHC:   THE RATIO OF THE H2O MASS MIXING TO CO2 MASS MIXING       C
-C----------------------------------------------------------------------C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   DIR(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL     Q(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   CO2(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL   RHC(ILG,LAY)       !<Variable description\f$[units]\f$
-      REAL      STANDR(5)       
-      INTEGER INPR(ILG,LAY)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      DATA STANDR / .06,  .24,  1., 4., 16. /
-C=======================================================================
-      JENDR  =  5
-      DO 400 K = 1, LAY
-C
-        DO 100 I = IL1, IL2
-          INPR(I,K)   =  0
-          RHC(I,K)    =  Q(I,K) / MAX(CO2(I,K), 1.0E-10)
-  100   CONTINUE
-C
-        DO 200 J = 1, JENDR
-        DO 200 I = IL1, IL2
-          IF (RHC(I,K) .GT. STANDR(J))                              THEN
-            INPR(I,K) =  INPR(I,K) + 1
-          ENDIF
-  200   CONTINUE
-C
-        DO 300 I = IL1, IL2
-          L   =  INPR(I,K)
-          LP1 =  L + 1
-          IF (L .GE. 1 .AND. L .LT. 5)                              THEN
-            DIR(I,K)  = (RHC(I,K) - STANDR(L)) / 
-     1                  (STANDR(LP1) - STANDR(L))
-          ELSE
-C
-C----------------------------------------------------------------------C
-C     DIR IS NOT USED WITH VALUES OF {0,5} IN TLINEHC, BUT WE          C
-C     INITIALIZE HERE TO AVOID PROBLEMS WITH NaN WHEN USED             C
-C     IN MULTITASKING MODE.                                            C
-C----------------------------------------------------------------------C
-C
-            DIR(I,K)  =  0.0
-          ENDIF
-  300   CONTINUE
-C
-  400 CONTINUE
-C
-      RETURN
-      END
+subroutine preintr3 (inpr, dir, q, co2, rhc, il1, il2, ilg, lay)
+  !
+  !     * feb 09,2009 - j.li.     new version for gcm15h:
+  !     *                         - co2 passed directly, thus no need
+  !     *                           for "trace" common block.
+  !     * apr 21,2008 - l.solheim. previous version printr2 for gcm15g:
+  !     *                          - cosmetic change to add threadprivate
+  !     *                            for common block "trace", in support
+  !     *                            of "radforce" model option.
+  !     * apr 25,2003 - j.li.  previous version preintr for gcm15e/gcm15f.
+  !----------------------------------------------------------------------c
+  !     this subroutine determines the interpretion points for the ratio c
+  !     of h2o and co2.                                                  c
+  !                                                                      c
+  !     inpr:  number of the ratio level for the standard 5 ratios       c
+  !     dir:   interpretation factor for mass ratio of h2o / co2         c
+  !            between two neighboring standard input ratios             c
+  !     q:     water vapor mass mixing ratio                             c
+  !     co2:   co2 mass mixing ratio                                     c
+  !     rhc:   the ratio of the h2o mass mixing to co2 mass mixing       c
+  !----------------------------------------------------------------------c
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: j
+  integer :: jendr
+  integer :: k
+  integer :: l
+  integer :: lay
+  integer :: lp1
+  !
+  real, dimension(ilg,lay) :: dir !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: q !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: co2 !< Variable description\f$[units]\f$
+  real, dimension(ilg,lay) :: rhc !< Variable description\f$[units]\f$
+  real, dimension(5) :: standr
+  integer, dimension(ilg,lay) :: inpr !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  data standr / .06,  .24,  1., 4., 16. /
+  !=======================================================================
+  jendr  =  5
+  do k = 1, lay
+    !
+    do i = il1, il2
+      inpr(i,k)   =  0
+      rhc(i,k)    =  q(i,k) / max(co2(i,k), 1.0e-10)
+    end do ! loop 100
+    !
+    do j = 1, jendr
+      do i = il1, il2
+        if (rhc(i,k) > standr(j)) then
+          inpr(i,k) =  inpr(i,k) + 1
+        end if
+      end do
+    end do ! loop 200
+    !
+    do i = il1, il2
+      l   =  inpr(i,k)
+      lp1 =  l + 1
+      if (l >= 1 .and. l < 5) then
+        dir(i,k)  = (rhc(i,k) - standr(l)) / &
+                    (standr(lp1) - standr(l))
+      else
+        !
+        !----------------------------------------------------------------------c
+        !     dir is not used with values of {0,5} in tlinehc, but we          c
+        !     initialize here to avoid problems with nan when used             c
+        !     in multitasking mode.                                            c
+        !----------------------------------------------------------------------c
+        !
+        dir(i,k)  =  0.0
+      end if
+    end do ! loop 300
+    !
+  end do ! loop 400
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -96,4 +106,4 @@ C
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

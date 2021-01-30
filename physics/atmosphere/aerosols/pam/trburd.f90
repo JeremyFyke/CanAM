@@ -1,195 +1,198 @@
-      SUBROUTINE TRBURD (VOABRD,VBCBRD,VASBRD,VMDBRD,VSSBRD,XROW,IAIND, &
-                         DSHJ,PRESSG,GRAV,NTRAC,NTRACP,IL1,IL2,ILG,ILEV, &
-                         ILEVP1,MSG)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2015 - K.VONSALZEN  CORRECTION OF VERTICAL LEVELS
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z),INTEGER (I-N)
-!
-      INTEGER, INTENT(IN), DIMENSION(NTRACP) :: IAIND
-      REAL, INTENT(IN), DIMENSION(ILG) :: PRESSG
-      REAL, INTENT(IN), DIMENSION(ILG,ILEV) :: DSHJ
-      REAL, INTENT(IN), DIMENSION(ILG,ILEVP1,NTRAC) :: XROW
-      REAL, INTENT(OUT), DIMENSION(ILG) :: VOABRD,VBCBRD,VASBRD, &
-                                           VMDBRD,VSSBRD
-!
-!     * INITIALIZATION.
-!
-      IOFF=ILEVP1-ILEV
-      VOABRD=0.
-      VBCBRD=0.
-      VASBRD=0.
-      VMDBRD=0.
-      VSSBRD=0.
-!
-!     * ORGANIC CARBON BURDEN.
-!
-      IF ( ISEXTOC > 0 ) THEN
-        DO ISX=1,ISEXTOC
-          IS=IEXOC(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            VOABRD(IL)=VOABRD(IL) &
-                      +XROW(IL,L+IOFF,IMLEX)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTOC > 0 ) THEN
-        DO ISX=1,ISINTOC
-          IS=IINOC(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTOC ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                VOABRD(IL)=VOABRD(IL) &
-                      +XROW(IL,L+IOFF,IMLIN)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     * BLACK CARBON BURDEN.
-!
-      IF ( ISEXTBC > 0 ) THEN
-        DO ISX=1,ISEXTBC
-          IS=IEXBC(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            VBCBRD(IL)=VBCBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLEX)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTBC > 0 ) THEN
-        DO ISX=1,ISINTBC
-          IS=IINBC(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTBC ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                VBCBRD(IL)=VBCBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLIN)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     * SULPHATE BURDEN.
-!
-      IF ( ISEXTSO4 > 0 ) THEN
-        DO ISX=1,ISEXTSO4
-          IS=IEXSO4(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            VASBRD(IL)=VASBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLEX)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTSO4 > 0 ) THEN
-        DO ISX=1,ISINTSO4
-          IS=IINSO4(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTSO4 ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                VASBRD(IL)=VASBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLIN)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     * MINERAL DUST BURDEN.
-!
-      IF ( ISEXTMD > 0 ) THEN
-        DO ISX=1,ISEXTMD
-          IS=IEXMD(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            VMDBRD(IL)=VMDBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLEX)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTMD > 0 ) THEN
-        DO ISX=1,ISINTMD
-          IS=IINMD(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTMD ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                VMDBRD(IL)=VMDBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLIN)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-!     * SEA SALT BURDEN.
-!
-      IF ( ISEXTSS > 0 ) THEN
-        DO ISX=1,ISEXTSS
-          IS=IEXSS(ISX)
-          IMLEX=IAIND(SEXTF%ISAER(IS)%ISM)
-          DO IL=IL1,IL2
-          DO L=MSG+1,ILEV
-            VSSBRD(IL)=VSSBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLEX)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-          ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-      IF ( ISINTSS > 0 ) THEN
-        DO ISX=1,ISINTSS
-          IS=IINSS(ISX)
-          DO IST=1,SINTF%ISAER(IS)%ITYPT
-            KX=SINTF%ISAER(IS)%ITYP(IST)
-            IF ( KX == KINTSS ) THEN
-              IMLIN=IAIND(SINTF%ISAER(IS)%ISM(IST))
-              DO IL=IL1,IL2
-              DO L=MSG+1,ILEV
-                VSSBRD(IL)=VSSBRD(IL) &
-                      +XROW(IL,L+IOFF,IMLIN)*PRESSG(IL)*DSHJ(IL,L)/GRAV
-              ENDDO
-              ENDDO
-            ENDIF
-          ENDDO
-        ENDDO
-      ENDIF
-!
-      END SUBROUTINE TRBURD
+subroutine trburd (voabrd,vbcbrd,vasbrd,vmdbrd,vssbrd,xrow,iaind, &
+                   dshj,pressg,grav,ntrac,ntracp,il1,il2,ilg,ilev, &
+                   ilevp1,msg)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2015 - k.vonsalzen  correction of vertical levels
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z),integer (i - n)
+  !
+  integer, intent(in), dimension(ntracp) :: iaind
+  real, intent(in), dimension(ilg) :: pressg
+  real, intent(in), dimension(ilg,ilev) :: dshj
+  real, intent(in), dimension(ilg,ilevp1,ntrac) :: xrow
+  real, intent(out), dimension(ilg) :: voabrd
+  real, intent(out), dimension(ilg) :: vbcbrd
+  real, intent(out), dimension(ilg) :: vasbrd
+  real, intent(out), dimension(ilg) :: vmdbrd
+  real, intent(out), dimension(ilg) :: vssbrd
+  !
+  !     * initialization.
+  !
+  ioff = ilevp1 - ilev
+  voabrd = 0.
+  vbcbrd = 0.
+  vasbrd = 0.
+  vmdbrd = 0.
+  vssbrd = 0.
+  !
+  !     * organic carbon burden.
+  !
+  if (isextoc > 0) then
+    do isx = 1,isextoc
+      is = iexoc(isx)
+      imlex = iaind(sextf%isaer(is)%ism)
+      do il = il1,il2
+        do l = msg + 1,ilev
+          voabrd(il) = voabrd(il) &
+                       + xrow(il,l + ioff,imlex) * pressg(il) * dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  if (isintoc > 0) then
+    do isx = 1,isintoc
+      is = iinoc(isx)
+      do ist = 1,sintf%isaer(is)%itypt
+        kx = sintf%isaer(is)%ityp(ist)
+        if (kx == kintoc) then
+          imlin = iaind(sintf%isaer(is)%ism(ist))
+          do il = il1,il2
+            do l = msg + 1,ilev
+              voabrd(il) = voabrd(il) &
+                           + xrow(il,l + ioff,imlin) * pressg(il) * dshj(il,l)/grav
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * black carbon burden.
+  !
+  if (isextbc > 0) then
+    do isx = 1,isextbc
+      is = iexbc(isx)
+      imlex = iaind(sextf%isaer(is)%ism)
+      do il = il1,il2
+        do l = msg + 1,ilev
+          vbcbrd(il) = vbcbrd(il) &
+                       + xrow(il,l + ioff,imlex) * pressg(il) * dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  if (isintbc > 0) then
+    do isx = 1,isintbc
+      is = iinbc(isx)
+      do ist = 1,sintf%isaer(is)%itypt
+        kx = sintf%isaer(is)%ityp(ist)
+        if (kx == kintbc) then
+          imlin = iaind(sintf%isaer(is)%ism(ist))
+          do il = il1,il2
+            do l = msg + 1,ilev
+              vbcbrd(il) = vbcbrd(il) &
+                           + xrow(il,l + ioff,imlin) * pressg(il) * dshj(il,l)/grav
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * sulphate burden.
+  !
+  if (isextso4 > 0) then
+    do isx = 1,isextso4
+      is = iexso4(isx)
+      imlex = iaind(sextf%isaer(is)%ism)
+      do il = il1,il2
+        do l = msg + 1,ilev
+          vasbrd(il) = vasbrd(il) &
+                       + xrow(il,l + ioff,imlex) * pressg(il) * dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  if (isintso4 > 0) then
+    do isx = 1,isintso4
+      is = iinso4(isx)
+      do ist = 1,sintf%isaer(is)%itypt
+        kx = sintf%isaer(is)%ityp(ist)
+        if (kx == kintso4) then
+          imlin = iaind(sintf%isaer(is)%ism(ist))
+          do il = il1,il2
+            do l = msg + 1,ilev
+              vasbrd(il) = vasbrd(il) &
+                           + xrow(il,l + ioff,imlin) * pressg(il) * dshj(il,l)/grav
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * mineral dust burden.
+  !
+  if (isextmd > 0) then
+    do isx = 1,isextmd
+      is = iexmd(isx)
+      imlex = iaind(sextf%isaer(is)%ism)
+      do il = il1,il2
+        do l = msg + 1,ilev
+          vmdbrd(il) = vmdbrd(il) &
+                       + xrow(il,l + ioff,imlex) * pressg(il) * dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  if (isintmd > 0) then
+    do isx = 1,isintmd
+      is = iinmd(isx)
+      do ist = 1,sintf%isaer(is)%itypt
+        kx = sintf%isaer(is)%ityp(ist)
+        if (kx == kintmd) then
+          imlin = iaind(sintf%isaer(is)%ism(ist))
+          do il = il1,il2
+            do l = msg + 1,ilev
+              vmdbrd(il) = vmdbrd(il) &
+                           + xrow(il,l + ioff,imlin) * pressg(il) * dshj(il,l)/grav
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+  !     * sea salt burden.
+  !
+  if (isextss > 0) then
+    do isx = 1,isextss
+      is = iexss(isx)
+      imlex = iaind(sextf%isaer(is)%ism)
+      do il = il1,il2
+        do l = msg + 1,ilev
+          vssbrd(il) = vssbrd(il) &
+                       + xrow(il,l + ioff,imlex) * pressg(il) * dshj(il,l)/grav
+        end do
+      end do
+    end do
+  end if
+  if (isintss > 0) then
+    do isx = 1,isintss
+      is = iinss(isx)
+      do ist = 1,sintf%isaer(is)%itypt
+        kx = sintf%isaer(is)%ityp(ist)
+        if (kx == kintss) then
+          imlin = iaind(sintf%isaer(is)%ism(ist))
+          do il = il1,il2
+            do l = msg + 1,ilev
+              vssbrd(il) = vssbrd(il) &
+                           + xrow(il,l + ioff,imlin) * pressg(il) * dshj(il,l)/grav
+            end do
+          end do
+        end if
+      end do
+    end do
+  end if
+  !
+end subroutine trburd

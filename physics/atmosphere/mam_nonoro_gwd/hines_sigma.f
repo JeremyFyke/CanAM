@@ -1,276 +1,292 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HINES_SIGMA (SIGMA_T,SIGMA_ALPHA,SIGSQH_ALPHA,DRAG,
-     1                        NAZ,LEV,IL1,IL2,NLONS,NLEVS,NAZMTH)
-C
-C  This routine calculates the total rms and azimuthal rms horizontal 
-C  velocities at a given level on a longitude by altitude grid for 
-C  the Hines' Doppler spread GWD parameterization scheme.
-C  NOTE: only 4, 8, 12 or 16 azimuths can be used.
-C
-C  Aug. 7/95 - C. McLandress
-C
-C  Modifications:
-C  --------------
-C  Feb. 2/96 - C. McLandress (added: 12 and 16 azimuths; logical flags) 
-C
+subroutine hines_sigma (sigma_t,sigma_alpha,sigsqh_alpha,drag, &
+                              naz,lev,il1,il2,nlons,nlevs,nazmth)
+  !
+  !  this routine calculates the total rms and azimuthal rms horizontal
+  !  velocities at a given level on a longitude by altitude grid for
+  !  the Hines' Doppler spread GWD parameterization scheme.
+  !  note: only 4, 8, 12 or 16 azimuths can be used.
+  !
+  !  aug. 7/95 - c. mclandress
+  !
+  !  modifications:
+  !  --------------
+  !  feb. 2/96 - c. mclandress (added: 12 and 16 azimuths; logical flags)
+  !
 
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit none
 
-C  Output arguements:
-C  ------------------
-C
-C     * SIGMA_T     = total rms horizontal wind (m/s).
-C     * SIGMA_ALPHA = total rms wind in each azimuth (m/s).
-C
-C  Input arguements:
-C  -----------------
-C
-C     * SIGSQH_ALPHA = portion of wind variance from waves having wave
-C     *                normals in the alpha azimuth (m/s).
-C     * DRAG      = logical flag indicating longitudes where calculations
-C     *             to be performed.
-C     * NAZ       = number of horizontal azimuths used (4, 8, 12 or 16).
-C     * LEV       = altitude level to process.
-C     * IL1       = first longitudinal index to use (IL1 >= 1).
-C     * IL2       = last longitudinal index to use (IL1 <= IL2 <= NLONS).
-C     * NLONS     = number of longitudes.
-C     * NLEVS     = number of vertical levels.
-C     * NAZMTH    = azimuthal array dimension (NAZMTH >= NAZ).
-C
-C  Subroutine arguements.
-C  ---------------------
-C
-      INTEGER  LEV      !<Variable description\f$[units]\f$
-      INTEGER  NAZ      !<Variable description\f$[units]\f$
-      INTEGER  IL1      !<Variable description\f$[units]\f$
-      INTEGER  IL2      !<Variable description\f$[units]\f$
-      INTEGER  NLONS    !<Variable description\f$[units]\f$
-      INTEGER  NLEVS    !<Variable description\f$[units]\f$
-      INTEGER  NAZMTH   !<Variable description\f$[units]\f$
-cccc      LOGICAL  DRAG(NLONS)
-      INTEGER  DRAG(NLONS)                      !<Variable description\f$[units]\f$
-      REAL    SIGMA_T(NLONS,NLEVS)              !<Variable description\f$[units]\f$
-      REAL    SIGMA_ALPHA(NLONS,NLEVS,NAZMTH)   !<Variable description\f$[units]\f$
-      REAL    SIGSQH_ALPHA(NLONS,NLEVS,NAZMTH)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !  output arguements:
+  !  ------------------
+  !
+  !     * sigma_t     = total rms horizontal wind (m/s).
+  !     * sigma_alpha = total rms wind in each azimuth (m/s).
+  !
+  !  input arguements:
+  !  -----------------
+  !
+  !     * sigsqh_alpha = portion of wind variance from waves having wave
+  !     *                normals in the alpha azimuth (m/s).
+  !     * drag      = logical flag indicating longitudes where calculations
+  !     *             to be performed.
+  !     * naz       = number of horizontal azimuths used (4, 8, 12 or 16).
+  !     * lev       = altitude level to process.
+  !     * il1       = first longitudinal index to use (il1 >= 1).
+  !     * il2       = last longitudinal index to use (il1 <= il2 <= nlons).
+  !     * nlons     = number of longitudes.
+  !     * nlevs     = number of vertical levels.
+  !     * nazmth    = azimuthal array dimension (nazmth >= naz).
+  !
+  !  subroutine arguements.
+  !  ---------------------
+  !
+  integer  :: lev !< Variable description\f$[units]\f$
+  integer  :: naz !< Variable description\f$[units]\f$
+  integer  :: il1 !< Variable description\f$[units]\f$
+  integer  :: il2 !< Variable description\f$[units]\f$
+  integer  :: nlons !< Variable description\f$[units]\f$
+  integer  :: nlevs !< Variable description\f$[units]\f$
+  integer  :: nazmth !< Variable description\f$[units]\f$
+  ! ccc      logical  drag(nlons)
+  integer, dimension(nlons) :: drag !< Variable description\f$[units]\f$
+  real    :: sigma_t(nlons,nlevs) !< Variable description\f$[units]\f$
+  real    :: sigma_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  real    :: sigsqh_alpha(nlons,nlevs,nazmth) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C  Internal variables.
-C  -------------------
-C
-      INTEGER  I, N
-      REAL    SUM_2468,   SUM_1357 
-      REAL    SUM_26812,  SUM_35911,  SUM_1379
-      REAL    SUM_461012, SUM_24810,  SUM_15711  
-      REAL    SUM_281016, SUM_371115, SUM_461214, SUM_13911  
-      REAL    SUM_481216, SUM_571315, SUM_241012, SUM_15913
-      REAL    SUM_681416, SUM_351113, SUM_261014, SUM_17915
-      REAL    C22SQ, C67SQ
-      DATA  C22SQ / 0.8535534 /, C67SQ / 0.1464466 /  
-C-----------------------------------------------------------------------     
-C
-C  Calculate azimuthal rms velocity for the 4 azimuth case.
-C
-      IF (NAZ.EQ.4)  THEN
-        DO 10 I = IL1,IL2
-          IF (DRAG(I).eq.1)  THEN
-            SIGMA_ALPHA(I,LEV,1) = SQRT ( SIGSQH_ALPHA(I,LEV,1)
-     ^                                  + SIGSQH_ALPHA(I,LEV,3) )
-            SIGMA_ALPHA(I,LEV,2) = SQRT ( SIGSQH_ALPHA(I,LEV,2)
-     ^                                  + SIGSQH_ALPHA(I,LEV,4) )
-            SIGMA_ALPHA(I,LEV,3) = SIGMA_ALPHA(I,LEV,1)
-            SIGMA_ALPHA(I,LEV,4) = SIGMA_ALPHA(I,LEV,2)
-          END IF
- 10     CONTINUE
-      END IF
-C
-C  Calculate azimuthal rms velocity for the 8 azimuth case.
-C
-      IF (NAZ.EQ.8)  THEN
-        DO 20 I = IL1,IL2
-          IF (DRAG(I).eq.1)  THEN
-            SUM_1357 = SIGSQH_ALPHA(I,LEV,1) + SIGSQH_ALPHA(I,LEV,3) 
-     ^               + SIGSQH_ALPHA(I,LEV,5) + SIGSQH_ALPHA(I,LEV,7) 
-            SUM_2468 = SIGSQH_ALPHA(I,LEV,2) + SIGSQH_ALPHA(I,LEV,4)
-     ^               + SIGSQH_ALPHA(I,LEV,6) + SIGSQH_ALPHA(I,LEV,8)
-            SIGMA_ALPHA(I,LEV,1) = SQRT ( SIGSQH_ALPHA(I,LEV,1) 
-     ^                           + SIGSQH_ALPHA(I,LEV,5) + SUM_2468/2. )
-            SIGMA_ALPHA(I,LEV,2) = SQRT ( SIGSQH_ALPHA(I,LEV,2) 
-     ^                           + SIGSQH_ALPHA(I,LEV,6) + SUM_1357/2. )
-            SIGMA_ALPHA(I,LEV,3) = SQRT ( SIGSQH_ALPHA(I,LEV,3) 
-     ^                           + SIGSQH_ALPHA(I,LEV,7) + SUM_2468/2. )
-            SIGMA_ALPHA(I,LEV,4) = SQRT ( SIGSQH_ALPHA(I,LEV,4) 
-     ^                           + SIGSQH_ALPHA(I,LEV,8) + SUM_1357/2. )
-            SIGMA_ALPHA(I,LEV,5) = SIGMA_ALPHA(I,LEV,1)
-            SIGMA_ALPHA(I,LEV,6) = SIGMA_ALPHA(I,LEV,2)
-            SIGMA_ALPHA(I,LEV,7) = SIGMA_ALPHA(I,LEV,3)
-            SIGMA_ALPHA(I,LEV,8) = SIGMA_ALPHA(I,LEV,4)
-          END IF
- 20     CONTINUE
-      END IF
-C
-C  Calculate azimuthal rms velocity for the 12 azimuth case.
-C
-      IF (NAZ.EQ.12)  THEN
-        DO 30 I = IL1,IL2
-          IF (DRAG(I).eq.1)  THEN
-            SUM_26812  = SIGSQH_ALPHA(I,LEV, 2) + SIGSQH_ALPHA(I,LEV, 6)
-     ^                 + SIGSQH_ALPHA(I,LEV, 8) + SIGSQH_ALPHA(I,LEV,12)
-            SUM_35911  = SIGSQH_ALPHA(I,LEV, 3) + SIGSQH_ALPHA(I,LEV, 5)
-     ^                 + SIGSQH_ALPHA(I,LEV, 9) + SIGSQH_ALPHA(I,LEV,11)
-            SUM_1379   = SIGSQH_ALPHA(I,LEV, 1) + SIGSQH_ALPHA(I,LEV, 3)
-     ^                 + SIGSQH_ALPHA(I,LEV, 7) + SIGSQH_ALPHA(I,LEV, 9)
-            SUM_461012 = SIGSQH_ALPHA(I,LEV, 4) + SIGSQH_ALPHA(I,LEV, 6)
-     ^                 + SIGSQH_ALPHA(I,LEV,10) + SIGSQH_ALPHA(I,LEV,12)
-            SUM_24810  = SIGSQH_ALPHA(I,LEV, 2) + SIGSQH_ALPHA(I,LEV, 4)
-     ^                 + SIGSQH_ALPHA(I,LEV, 8) + SIGSQH_ALPHA(I,LEV,10)
-            SUM_15711  = SIGSQH_ALPHA(I,LEV, 1) + SIGSQH_ALPHA(I,LEV, 5)
-     ^                 + SIGSQH_ALPHA(I,LEV, 7) + SIGSQH_ALPHA(I,LEV,11)
-            SIGMA_ALPHA(I,LEV,1)  = SQRT ( SIGSQH_ALPHA(I,LEV,1) 
-     ^                            + SIGSQH_ALPHA(I,LEV,7) 
-     ^                            + 0.75*SUM_26812 + 0.25*SUM_35911 )
-            SIGMA_ALPHA(I,LEV,2)  = SQRT ( SIGSQH_ALPHA(I,LEV,2) 
-     ^                            + SIGSQH_ALPHA(I,LEV,8) 
-     ^                            + 0.75*SUM_1379 + 0.25*SUM_461012 )
-            SIGMA_ALPHA(I,LEV,3)  = SQRT ( SIGSQH_ALPHA(I,LEV,3) 
-     ^                            + SIGSQH_ALPHA(I,LEV,9) 
-     ^                            + 0.75*SUM_24810 + 0.25*SUM_15711 )
-            SIGMA_ALPHA(I,LEV,4)  = SQRT ( SIGSQH_ALPHA(I,LEV,4) 
-     ^                            + SIGSQH_ALPHA(I,LEV,10) 
-     ^                            + 0.75*SUM_35911 + 0.25*SUM_26812 )
-            SIGMA_ALPHA(I,LEV,5)  = SQRT ( SIGSQH_ALPHA(I,LEV,5) 
-     ^                            + SIGSQH_ALPHA(I,LEV,11) 
-     ^                            + 0.75*SUM_461012 + 0.25*SUM_1379 )
-            SIGMA_ALPHA(I,LEV,6)  = SQRT ( SIGSQH_ALPHA(I,LEV,6) 
-     ^                            + SIGSQH_ALPHA(I,LEV,12) 
-     ^                            + 0.75*SUM_15711 + 0.25*SUM_24810 )
-            SIGMA_ALPHA(I,LEV,7)  = SIGMA_ALPHA(I,LEV,1)
-            SIGMA_ALPHA(I,LEV,8)  = SIGMA_ALPHA(I,LEV,2)
-            SIGMA_ALPHA(I,LEV,9)  = SIGMA_ALPHA(I,LEV,3)
-            SIGMA_ALPHA(I,LEV,10) = SIGMA_ALPHA(I,LEV,4)
-            SIGMA_ALPHA(I,LEV,11) = SIGMA_ALPHA(I,LEV,5)
-            SIGMA_ALPHA(I,LEV,12) = SIGMA_ALPHA(I,LEV,6)
-          END IF
- 30    CONTINUE
-      END IF
-C
-C  Calculate azimuthal rms velocity for the 16 azimuth case.
-C
-      IF (NAZ.EQ.16)  THEN
-        DO 40 I = IL1,IL2
-          IF (DRAG(I).eq.1)  THEN
-            SUM_281016 = SIGSQH_ALPHA(I,LEV, 2) + SIGSQH_ALPHA(I,LEV, 8)
-     ^                 + SIGSQH_ALPHA(I,LEV,10) + SIGSQH_ALPHA(I,LEV,16)
-            SUM_371115 = SIGSQH_ALPHA(I,LEV, 3) + SIGSQH_ALPHA(I,LEV, 7)
-     ^                 + SIGSQH_ALPHA(I,LEV,11) + SIGSQH_ALPHA(I,LEV,15)
-            SUM_461214 = SIGSQH_ALPHA(I,LEV, 4) + SIGSQH_ALPHA(I,LEV, 6)
-     ^                 + SIGSQH_ALPHA(I,LEV,12) + SIGSQH_ALPHA(I,LEV,14)
-            SUM_13911  = SIGSQH_ALPHA(I,LEV, 1) + SIGSQH_ALPHA(I,LEV, 3)
-     ^                 + SIGSQH_ALPHA(I,LEV, 9) + SIGSQH_ALPHA(I,LEV,11)
-            SUM_481216 = SIGSQH_ALPHA(I,LEV, 4) + SIGSQH_ALPHA(I,LEV, 8)
-     ^                 + SIGSQH_ALPHA(I,LEV,12) + SIGSQH_ALPHA(I,LEV,16)
-            SUM_571315 = SIGSQH_ALPHA(I,LEV, 5) + SIGSQH_ALPHA(I,LEV, 7)
-     ^                 + SIGSQH_ALPHA(I,LEV,13) + SIGSQH_ALPHA(I,LEV,15)
-            SUM_241012 = SIGSQH_ALPHA(I,LEV, 2) + SIGSQH_ALPHA(I,LEV, 4)
-     ^                 + SIGSQH_ALPHA(I,LEV,10) + SIGSQH_ALPHA(I,LEV,12)
-            SUM_15913  = SIGSQH_ALPHA(I,LEV, 1) + SIGSQH_ALPHA(I,LEV, 5)
-     ^                 + SIGSQH_ALPHA(I,LEV, 9) + SIGSQH_ALPHA(I,LEV,13)
-            SUM_681416 = SIGSQH_ALPHA(I,LEV, 6) + SIGSQH_ALPHA(I,LEV, 8)
-     ^                 + SIGSQH_ALPHA(I,LEV,14) + SIGSQH_ALPHA(I,LEV,16)
-            SUM_351113 = SIGSQH_ALPHA(I,LEV, 3) + SIGSQH_ALPHA(I,LEV, 5)
-     ^                 + SIGSQH_ALPHA(I,LEV,11) + SIGSQH_ALPHA(I,LEV,13)
-            SUM_261014 = SIGSQH_ALPHA(I,LEV, 2) + SIGSQH_ALPHA(I,LEV, 6)
-     ^                 + SIGSQH_ALPHA(I,LEV,10) + SIGSQH_ALPHA(I,LEV,14)
-            SUM_17915  = SIGSQH_ALPHA(I,LEV, 1) + SIGSQH_ALPHA(I,LEV, 7)
-     ^                 + SIGSQH_ALPHA(I,LEV, 9) + SIGSQH_ALPHA(I,LEV,15)
-            SIGMA_ALPHA(I,LEV,1)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 1) + SIGSQH_ALPHA(I,LEV, 9)
-     ^                 + C22SQ * SUM_281016     + 0.5 * SUM_371115 
-     ^                 + C67SQ * SUM_461214 ) 
-            SIGMA_ALPHA(I,LEV,2)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 2) + SIGSQH_ALPHA(I,LEV,10)
-     ^                 + C22SQ * SUM_13911      + 0.5 * SUM_481216 
-     ^                 + C67SQ * SUM_571315 ) 
-            SIGMA_ALPHA(I,LEV,3)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 3) + SIGSQH_ALPHA(I,LEV,11)
-     ^                 + C22SQ * SUM_241012     + 0.5 * SUM_15913
-     ^                 + C67SQ * SUM_681416 ) 
-            SIGMA_ALPHA(I,LEV,4)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 4) + SIGSQH_ALPHA(I,LEV,12)
-     ^                 + C22SQ * SUM_351113     + 0.5 * SUM_261014
-     ^                 + C67SQ * SUM_17915 ) 
-            SIGMA_ALPHA(I,LEV,5)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 5) + SIGSQH_ALPHA(I,LEV,13)
-     ^                 + C22SQ * SUM_461214     + 0.5 * SUM_371115
-     ^                 + C67SQ * SUM_281016 ) 
-            SIGMA_ALPHA(I,LEV,6)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 6) + SIGSQH_ALPHA(I,LEV,14)
-     ^                 + C22SQ * SUM_571315     + 0.5 * SUM_481216
-     ^                 + C67SQ * SUM_13911 ) 
-            SIGMA_ALPHA(I,LEV,7)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 7) + SIGSQH_ALPHA(I,LEV,15)
-     ^                 + C22SQ * SUM_681416     + 0.5 * SUM_15913
-     ^                 + C67SQ * SUM_241012 ) 
-            SIGMA_ALPHA(I,LEV,8)  = SQRT (  
-     ^                   SIGSQH_ALPHA(I,LEV, 8) + SIGSQH_ALPHA(I,LEV,16)
-     ^                 + C22SQ * SUM_17915      + 0.5 * SUM_261014
-     ^                 + C67SQ * SUM_351113 ) 
-            SIGMA_ALPHA(I,LEV,9)  = SIGMA_ALPHA(I,LEV,1)
-            SIGMA_ALPHA(I,LEV,10) = SIGMA_ALPHA(I,LEV,2)
-            SIGMA_ALPHA(I,LEV,11) = SIGMA_ALPHA(I,LEV,3)
-            SIGMA_ALPHA(I,LEV,12) = SIGMA_ALPHA(I,LEV,4)
-            SIGMA_ALPHA(I,LEV,13) = SIGMA_ALPHA(I,LEV,5)
-            SIGMA_ALPHA(I,LEV,14) = SIGMA_ALPHA(I,LEV,6)
-            SIGMA_ALPHA(I,LEV,15) = SIGMA_ALPHA(I,LEV,7)
-            SIGMA_ALPHA(I,LEV,16) = SIGMA_ALPHA(I,LEV,8)
-          END IF
- 40    CONTINUE
-      END IF
-C
-C  Initialize rms wind.
-C
-      DO 50 I = IL1,IL2
-        SIGMA_T(I,LEV) = 0.
- 50   CONTINUE
-C
-C  Calculate total rms wind.
-C
-      DO 60 N = 1,NAZ
-      DO 60 I = IL1,IL2
-        IF (DRAG(I).eq.1)  THEN
-          SIGMA_T(I,LEV) = SIGMA_T(I,LEV) + SIGSQH_ALPHA(I,LEV,N)
-        END IF   
- 60   CONTINUE
-      DO 70 I = IL1,IL2
-        IF (DRAG(I).eq.1)  THEN
-          SIGMA_T(I,LEV) = SQRT ( SIGMA_T(I,LEV) )
-        END IF   
- 70   CONTINUE
-C
-      RETURN
-C-----------------------------------------------------------------------     
-      END
+  !
+  !  internal variables.
+  !  -------------------
+  !
+  integer  :: i
+  integer  :: n
+  real    :: sum_2468
+  real    :: sum_1357
+  real    :: sum_26812
+  real    :: sum_35911
+  real    :: sum_1379
+  real    :: sum_461012
+  real    :: sum_24810
+  real    :: sum_15711
+  real    :: sum_281016
+  real    :: sum_371115
+  real    :: sum_461214
+  real    :: sum_13911
+  real    :: sum_481216
+  real    :: sum_571315
+  real    :: sum_241012
+  real    :: sum_15913
+  real    :: sum_681416
+  real    :: sum_351113
+  real    :: sum_261014
+  real    :: sum_17915
+  real    :: c22sq
+  real    :: c67sq
+  data  c22sq / 0.8535534 /, c67sq / 0.1464466 /
+  !-----------------------------------------------------------------------
+  !
+  !  calculate azimuthal rms velocity for the 4 azimuth case.
+  !
+  if (naz == 4) then
+    do i = il1,il2
+      if (drag(i) == 1) then
+        sigma_alpha(i,lev,1) = sqrt ( sigsqh_alpha(i,lev,1) &
+                                   + sigsqh_alpha(i,lev,3) )
+        sigma_alpha(i,lev,2) = sqrt ( sigsqh_alpha(i,lev,2) &
+                                   + sigsqh_alpha(i,lev,4) )
+        sigma_alpha(i,lev,3) = sigma_alpha(i,lev,1)
+        sigma_alpha(i,lev,4) = sigma_alpha(i,lev,2)
+      end if
+    end do ! loop 10
+  end if
+  !
+  !  calculate azimuthal rms velocity for the 8 azimuth case.
+  !
+  if (naz == 8) then
+    do i = il1,il2
+      if (drag(i) == 1) then
+        sum_1357 = sigsqh_alpha(i,lev,1) + sigsqh_alpha(i,lev,3) &
+                       + sigsqh_alpha(i,lev,5) + sigsqh_alpha(i,lev,7)
+        sum_2468 = sigsqh_alpha(i,lev,2) + sigsqh_alpha(i,lev,4) &
+                       + sigsqh_alpha(i,lev,6) + sigsqh_alpha(i,lev,8)
+        sigma_alpha(i,lev,1) = sqrt ( sigsqh_alpha(i,lev,1) &
+                                   + sigsqh_alpha(i,lev,5) + sum_2468/2. )
+        sigma_alpha(i,lev,2) = sqrt ( sigsqh_alpha(i,lev,2) &
+                                   + sigsqh_alpha(i,lev,6) + sum_1357/2. )
+        sigma_alpha(i,lev,3) = sqrt ( sigsqh_alpha(i,lev,3) &
+                                   + sigsqh_alpha(i,lev,7) + sum_2468/2. )
+        sigma_alpha(i,lev,4) = sqrt ( sigsqh_alpha(i,lev,4) &
+                                   + sigsqh_alpha(i,lev,8) + sum_1357/2. )
+        sigma_alpha(i,lev,5) = sigma_alpha(i,lev,1)
+        sigma_alpha(i,lev,6) = sigma_alpha(i,lev,2)
+        sigma_alpha(i,lev,7) = sigma_alpha(i,lev,3)
+        sigma_alpha(i,lev,8) = sigma_alpha(i,lev,4)
+      end if
+    end do ! loop 20
+  end if
+  !
+  !  calculate azimuthal rms velocity for the 12 azimuth case.
+  !
+  if (naz == 12) then
+    do i = il1,il2
+      if (drag(i) == 1) then
+        sum_26812  = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 6) &
+                         + sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,12)
+        sum_35911  = sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev, 5) &
+                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,11)
+        sum_1379   = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 3) &
+                         + sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev, 9)
+        sum_461012 = sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev, 6) &
+                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,12)
+        sum_24810  = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 4) &
+                         + sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,10)
+        sum_15711  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 5) &
+                         + sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev,11)
+        sigma_alpha(i,lev,1)  = sqrt ( sigsqh_alpha(i,lev,1) &
+                                    + sigsqh_alpha(i,lev,7) &
+                                    + 0.75 * sum_26812 + 0.25 * sum_35911)
+        sigma_alpha(i,lev,2)  = sqrt ( sigsqh_alpha(i,lev,2) &
+                                    + sigsqh_alpha(i,lev,8) &
+                                    + 0.75 * sum_1379 + 0.25 * sum_461012)
+        sigma_alpha(i,lev,3)  = sqrt ( sigsqh_alpha(i,lev,3) &
+                                    + sigsqh_alpha(i,lev,9) &
+                                    + 0.75 * sum_24810 + 0.25 * sum_15711)
+        sigma_alpha(i,lev,4)  = sqrt ( sigsqh_alpha(i,lev,4) &
+                                    + sigsqh_alpha(i,lev,10) &
+                                    + 0.75 * sum_35911 + 0.25 * sum_26812)
+        sigma_alpha(i,lev,5)  = sqrt ( sigsqh_alpha(i,lev,5) &
+                                    + sigsqh_alpha(i,lev,11) &
+                                    + 0.75 * sum_461012 + 0.25 * sum_1379)
+        sigma_alpha(i,lev,6)  = sqrt ( sigsqh_alpha(i,lev,6) &
+                                    + sigsqh_alpha(i,lev,12) &
+                                    + 0.75 * sum_15711 + 0.25 * sum_24810)
+        sigma_alpha(i,lev,7)  = sigma_alpha(i,lev,1)
+        sigma_alpha(i,lev,8)  = sigma_alpha(i,lev,2)
+        sigma_alpha(i,lev,9)  = sigma_alpha(i,lev,3)
+        sigma_alpha(i,lev,10) = sigma_alpha(i,lev,4)
+        sigma_alpha(i,lev,11) = sigma_alpha(i,lev,5)
+        sigma_alpha(i,lev,12) = sigma_alpha(i,lev,6)
+      end if
+    end do ! loop 30
+  end if
+  !
+  !  calculate azimuthal rms velocity for the 16 azimuth case.
+  !
+  if (naz == 16) then
+    do i = il1,il2
+      if (drag(i) == 1) then
+        sum_281016 = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 8) &
+                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,16)
+        sum_371115 = sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev, 7) &
+                         + sigsqh_alpha(i,lev,11) + sigsqh_alpha(i,lev,15)
+        sum_461214 = sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev, 6) &
+                         + sigsqh_alpha(i,lev,12) + sigsqh_alpha(i,lev,14)
+        sum_13911  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 3) &
+                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,11)
+        sum_481216 = sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev, 8) &
+                         + sigsqh_alpha(i,lev,12) + sigsqh_alpha(i,lev,16)
+        sum_571315 = sigsqh_alpha(i,lev, 5) + sigsqh_alpha(i,lev, 7) &
+                         + sigsqh_alpha(i,lev,13) + sigsqh_alpha(i,lev,15)
+        sum_241012 = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 4) &
+                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,12)
+        sum_15913  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 5) &
+                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,13)
+        sum_681416 = sigsqh_alpha(i,lev, 6) + sigsqh_alpha(i,lev, 8) &
+                         + sigsqh_alpha(i,lev,14) + sigsqh_alpha(i,lev,16)
+        sum_351113 = sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev, 5) &
+                         + sigsqh_alpha(i,lev,11) + sigsqh_alpha(i,lev,13)
+        sum_261014 = sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev, 6) &
+                         + sigsqh_alpha(i,lev,10) + sigsqh_alpha(i,lev,14)
+        sum_17915  = sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 7) &
+                         + sigsqh_alpha(i,lev, 9) + sigsqh_alpha(i,lev,15)
+        sigma_alpha(i,lev,1)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 1) + sigsqh_alpha(i,lev, 9) &
+                                    + c22sq * sum_281016     + 0.5 * sum_371115 &
+                                    + c67sq * sum_461214)
+        sigma_alpha(i,lev,2)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 2) + sigsqh_alpha(i,lev,10) &
+                                    + c22sq * sum_13911      + 0.5 * sum_481216 &
+                                    + c67sq * sum_571315)
+        sigma_alpha(i,lev,3)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 3) + sigsqh_alpha(i,lev,11) &
+                                    + c22sq * sum_241012     + 0.5 * sum_15913 &
+                                    + c67sq * sum_681416)
+        sigma_alpha(i,lev,4)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 4) + sigsqh_alpha(i,lev,12) &
+                                    + c22sq * sum_351113     + 0.5 * sum_261014 &
+                                    + c67sq * sum_17915)
+        sigma_alpha(i,lev,5)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 5) + sigsqh_alpha(i,lev,13) &
+                                    + c22sq * sum_461214     + 0.5 * sum_371115 &
+                                    + c67sq * sum_281016)
+        sigma_alpha(i,lev,6)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 6) + sigsqh_alpha(i,lev,14) &
+                                    + c22sq * sum_571315     + 0.5 * sum_481216 &
+                                    + c67sq * sum_13911)
+        sigma_alpha(i,lev,7)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 7) + sigsqh_alpha(i,lev,15) &
+                                    + c22sq * sum_681416     + 0.5 * sum_15913 &
+                                    + c67sq * sum_241012)
+        sigma_alpha(i,lev,8)  = sqrt ( &
+                                    sigsqh_alpha(i,lev, 8) + sigsqh_alpha(i,lev,16) &
+                                    + c22sq * sum_17915      + 0.5 * sum_261014 &
+                                    + c67sq * sum_351113)
+        sigma_alpha(i,lev,9)  = sigma_alpha(i,lev,1)
+        sigma_alpha(i,lev,10) = sigma_alpha(i,lev,2)
+        sigma_alpha(i,lev,11) = sigma_alpha(i,lev,3)
+        sigma_alpha(i,lev,12) = sigma_alpha(i,lev,4)
+        sigma_alpha(i,lev,13) = sigma_alpha(i,lev,5)
+        sigma_alpha(i,lev,14) = sigma_alpha(i,lev,6)
+        sigma_alpha(i,lev,15) = sigma_alpha(i,lev,7)
+        sigma_alpha(i,lev,16) = sigma_alpha(i,lev,8)
+      end if
+    end do ! loop 40
+  end if
+  !
+  !  initialize rms wind.
+  !
+  do i = il1,il2
+    sigma_t(i,lev) = 0.
+  end do ! loop 50
+  !
+  !  calculate total rms wind.
+  !
+  do n = 1,naz
+    do i = il1,il2
+      if (drag(i) == 1) then
+        sigma_t(i,lev) = sigma_t(i,lev) + sigsqh_alpha(i,lev,n)
+      end if
+    end do
+  end do ! loop 60
+  do i = il1,il2
+    if (drag(i) == 1) then
+      sigma_t(i,lev) = sqrt ( sigma_t(i,lev) )
+    end if
+  end do ! loop 70
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

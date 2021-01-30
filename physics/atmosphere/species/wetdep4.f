@@ -1,208 +1,243 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE WETDEP4(ILG,IL1,IL2,ILEV,ZTMST, PCONS2, PXTP10, 
-     1                   PXTP1C,DSHJ,SHJ,PRESSG,TH,QV,PMRATEP,ZMLWC,
-     2                   PFSNOW,PFRAIN,PDEP3D,ZCLF,CLRFR,PHENRY,
-     3                   CLRFS,PFEVAP,PFSUBL,PDCLR,PDCLD,JT,ISO4)
-C
-C     *WETDEP4* CALCULATES THE WET DEPOSITION OF TRACE GASES OR AEROSOLS
-C
-C     * FEB 18/2009 - K.VONSALZEN. NEW VERSION FOR GCM15H:
-C     *                            - ADD DIAGNOSTICS FOR IN-CLOUD AND 
-C     *                              CLEAR-SKY SOURCES AND SINKS OF
-C     *                              TRACERS.
-C     * DEC 16/07 -  K. VONSALZEN. PREVIOUS VERSION WETDEP3 FOR GCM15G:
-C     *                            - BUGFIXES FOR SCAVENGING.
-C     * JUN 20/06 -  M. LAZARE.    PREVIOUS VERSION WETDEP2 FOR GCM15F:
-C     *                            - USE VARIABLE INSTEAD OF CONSTANT
-C     *                              IN INTRINSICS SUCH AS "MAX",
-C     *                              SO THAT CAN COMPILE IN 32-BIT MODE
-C     *                              WITH REAL*8.  
-C
-C   PURPOSE
-C  ---------
-C   TO CALCULATE THE WET SCAVENGING OF GASES OR AEROSOLS IN CLOUDS
-C
-C   INTERFACE
-C  -------------
-C   THIS ROUTINE IS CALLED FROM *XTCHEMIE*
-C   C
-C  METHOD
-C  -------
-C
-C   NO EXTERNALS
-C---------------
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL   ZMLWC(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   PXTP10(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   PXTP1C(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   DSHJ(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   SHJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-      REAL   PMRATEP(ILG,ILEV)  !<Variable description\f$[units]\f$
-      REAL   PFSNOW(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   TH(ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL   PFEVAP(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   ZCLF(ILG,ILEV)     !<Variable description\f$[units]\f$
-      REAL   CLRFR(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   PRESSG(ILG)        !<Variable description\f$[units]\f$
-      REAL   QV(ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL   PFRAIN(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   CLRFS(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   PFSUBL(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   PDEP3D(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   PHENRY(ILG,ILEV)   !<Variable description\f$[units]\f$
-      REAL   ZDEPR(ILG)         !<Variable description\f$[units]\f$
-      REAL   ZDEPS(ILG)         !<Variable description\f$[units]\f$
-      REAL   PDEPR(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   PDEPS(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   PDCLR(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   PDCLD(ILG,ILEV)    !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      COMMON /PARAMS/ WW,TW,RAYON,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES
-      COMMON /PARAMS/ RGASV,CPRESV
-C
-      DATA ZERO,ONE /0., 1./
-C====================================================================
-C     * PHYSICAL CONSTANTS
-C
-      PQTMST=1./ZTMST
-      ZCONS1=5.2
-      ZCOLLEFF=0.1
-      ZMIN=1.E-20
-      ZEP=1.
-      VTMPC1=RGASV/RGAS-1.
-C
-      PDEPS=0.
-      PDEPR=0.
-      PDCLR=0.
-      PDCLD=0.
-      DO 100 IL=IL1,IL2
-         ZDEPR(IL)=0.
-         ZDEPS(IL)=0.
- 100  CONTINUE
-C
-C     * MAJOR VERTICAL LOOP.
-C
-      DO 160 JK=1,ILEV
-         DO 110 IL=IL1,IL2
-          PXTP1C(IL,JK)=MAX(ZERO,PXTP1C(IL,JK))
-          PXTP10(IL,JK)=MAX(ZERO,PXTP10(IL,JK))
-  110    CONTINUE
-C
-C   2. IN-CLOUD SCAVENGING (GIORGI + CHAMEIDES)
-C
-         DO 120 IL=IL1,IL2
-          IF(PMRATEP(IL,JK).GT.ZMIN) THEN
-            ZICSCAV=PMRATEP(IL,JK)/ZMLWC(IL,JK)
-            ZICSCAV=MAX(ZERO,MIN(ONE,ZICSCAV))
-            ZEPS=ZEP*PHENRY(IL,JK)
-            ZICSCAV=ZEPS*ZICSCAV
-C
-C           NO SCAVENGING IN ICE-CLOUDS
-C
-            PDEPR(IL,JK)=PDEPR(IL,JK)+PXTP1C(IL,JK)*ZICSCAV
-     1             *ZCLF(IL,JK)
-            PDCLD(IL,JK)=PDCLD(IL,JK)+PXTP1C(IL,JK)*ZICSCAV
-C           PXTP1C(IL,JK)=PXTP1C(IL,JK)*(1.-ZICSCAV)
-          END IF
-  120    CONTINUE
-C
-C   3. BELOW CLOUD SCAVENGING FOR ICE AND WATER CLOUDS.
-C
-         DO 140 IL=IL1,IL2
-          IF(PFSNOW(IL,JK).GT.ZMIN.AND.CLRFS(IL,JK).GE.0.05) THEN
-            ZZEFF=ZCOLLEFF*3.
-            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK)
-     1               *(1.+VTMPC1*QV(IL,JK)))
-            ZBCSCAV=ZCONS1*ZZEFF*(PFSNOW(IL,JK)/CLRFS(IL,JK))
-     1             *ZFTOM*ZRHO0
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            PDEPS(IL,JK)=PDEPS(IL,JK)+ZBCSCAV*PXTP10(IL,JK)*
-     1                   CLRFS(IL,JK)
-            IF ( ZCLF(IL,JK) < 0.99 ) THEN
-              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK)
-     1                    *CLRFS(IL,JK)/(1.-ZCLF(IL,JK))
-            ENDIF
-          END IF
-  140    CONTINUE
-         DO 145 IL=IL1,IL2
-          IF(PFRAIN(IL,JK).GT.ZMIN.AND.CLRFR(IL,JK).GE.0.05) THEN
-            ZZEFF=ZCOLLEFF*3.
-            ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-            ZRHO0=PRESSG(IL)*SHJ(IL,JK)/(RGAS*TH(IL,JK)
-     1               *(1.+VTMPC1*QV(IL,JK)))
-            ZBCSCAV=ZCONS1*ZZEFF*(PFRAIN(IL,JK)/CLRFR(IL,JK))
-     1             *ZFTOM*ZRHO0
-            ZBCSCAV=MAX(ZERO,MIN(ONE,ZBCSCAV))
-            PDEPR(IL,JK)=PDEPR(IL,JK)+ZBCSCAV*PXTP10(IL,JK)*
-     1                   CLRFR(IL,JK)
-            IF ( ZCLF(IL,JK) < 0.99 ) THEN
-              PDCLR(IL,JK)=PDCLR(IL,JK)+ZBCSCAV*PXTP10(IL,JK)
-     1                    *CLRFR(IL,JK)/(1.-ZCLF(IL,JK))
-            ENDIF
-          END IF
-  145    CONTINUE
-         DO IL=IL1,IL2
-          ZMTOF=DSHJ(IL,JK)*PRESSG(IL)*PCONS2
-          ZDEPR(IL)=ZDEPR(IL)+PDEPR(IL,JK)*ZMTOF
-          ZDEPS(IL)=ZDEPS(IL)+PDEPS(IL,JK)*ZMTOF
-         ENDDO
-C
-C   4. REEVAPORATION. ONLY COMPLETE EVAPORATION OF RRECIP IN THE 
-C      CLEAR-SKY PORTION OF THE GRID CELL THAT IS AFFECTED BY RAIN) 
-C      WILL CAUSE TRACERS TO BE RELEASED INTO THE ENVIRONMENT.
-C
-         DO IL=IL1,IL2
-          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-          PDEPS(IL,JK)=PDEPS(IL,JK)-ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)
-          IF ( ZCLF(IL,JK) < 0.99 ) THEN
-            PDCLR(IL,JK)=PDCLR(IL,JK)
-     1                  -ZDEPS(IL)*ZFTOM*PFSUBL(IL,JK)/(1.-ZCLF(IL,JK))
-          ENDIF
-          ZDEPS(IL)=ZDEPS(IL)*(1.-PFSUBL(IL,JK))
-         ENDDO
-         DO IL=IL1,IL2
-          ZFTOM=1./(DSHJ(IL,JK)*PRESSG(IL)*PCONS2)
-          PDEPR(IL,JK)=PDEPR(IL,JK)-ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)
-          IF ( ZCLF(IL,JK) < 0.99 ) THEN
-            PDCLR(IL,JK)=PDCLR(IL,JK)
-     1                  -ZDEPR(IL)*ZFTOM*PFEVAP(IL,JK)/(1.-ZCLF(IL,JK))
-          ENDIF
-          ZDEPR(IL)=ZDEPR(IL)*(1.-PFEVAP(IL,JK))
-         ENDDO
-         DO IL=IL1,IL2
-           PDEP3D(IL,JK)=PDEP3D(IL,JK)+PDEPR(IL,JK)+PDEPS(IL,JK)
-           PDCLR (IL,JK)=MIN(PDCLR(IL,JK),PXTP10(IL,JK))
-           PDCLD (IL,JK)=MIN(PDCLD(IL,JK),PXTP1C(IL,JK))
-         ENDDO
-  160 CONTINUE
-C
-      RETURN
-      END
+subroutine wetdep4(ilg,il1,il2,ilev,ztmst, pcons2, pxtp10, &
+                   pxtp1c,dshj,shj,pressg,th,qv,pmratep,zmlwc, &
+                   pfsnow,pfrain,pdep3d,zclf,clrfr,phenry, &
+                   clrfs,pfevap,pfsubl,pdclr,pdcld,jt,iso4)
+  !
+  !     *wetdep4* calculates the wet deposition of trace gases or aerosols
+  !
+  !     * feb 18/2009 - k.vonsalzen. new version for gcm15h:
+  !     *                            - add diagnostics for in-cloud and
+  !     *                              clear-sky sources and sinks of
+  !     *                              tracers.
+  !     * dec 16/07 -  k. vonsalzen. previous version wetdep3 for gcm15g:
+  !     *                            - bugfixes for scavenging.
+  !     * jun 20/06 -  m. lazare.    previous version wetdep2 for gcm15f:
+  !     *                            - use variable instead of constant
+  !     *                              in intrinsics such as "max",
+  !     *                              so that can compile in 32-bit mode
+  !     *                              with real(8).
+  !
+  !   purpose
+  !  ---------
+  !   to calculate the wet scavenging of gases or aerosols in clouds
+  !
+  !   interface
+  !  -------------
+  !   this routine is called from *xtchemie*
+  !   c
+  !  method
+  !  -------
+  !
+  !   no externals
+  !---------------
+  !
+  implicit none
+  real :: asq
+  real :: cpres
+  real :: cpresv
+  real :: grav
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: iso4
+  integer :: jk
+  integer :: jt
+  real :: one
+  real :: pcons2
+  real :: pqtmst
+  real :: rayon
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: tw
+  real :: vtmpc1
+  real :: ww
+  real :: zbcscav
+  real :: zcolleff
+  real :: zcons1
+  real :: zep
+  real :: zeps
+  real :: zero
+  real :: zftom
+  real :: zicscav
+  real :: zmin
+  real :: zmtof
+  real :: zrho0
+  real :: ztmst
+  real :: zzeff
+  !
+  real, dimension(ilg,ilev) :: zmlwc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pxtp10 !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pxtp1c !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pmratep !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pfsnow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: th !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pfevap !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: zclf !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: clrfr !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: qv !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pfrain !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: clrfs !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pfsubl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pdep3d !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: phenry !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zdepr !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zdeps !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pdepr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pdeps !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pdclr !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: pdcld !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  common /params/ ww,tw,rayon,asq,grav,rgas,rgocp,rgoasq,cpres
+  common /params/ rgasv,cpresv
+  !
+  data zero,one /0., 1./
+  !====================================================================
+  !     * physical constants
+  !
+  pqtmst = 1./ztmst
+  zcons1 = 5.2
+  zcolleff = 0.1
+  zmin = 1.e-20
+  zep = 1.
+  vtmpc1 = rgasv/rgas - 1.
+  !
+  pdeps = 0.
+  pdepr = 0.
+  pdclr = 0.
+  pdcld = 0.
+  do il = il1,il2
+    zdepr(il) = 0.
+    zdeps(il) = 0.
+  end do ! loop 100
+  !
+  !     * major vertical loop.
+  !
+  do jk = 1,ilev
+    do il = il1,il2
+      pxtp1c(il,jk) = max(zero,pxtp1c(il,jk))
+      pxtp10(il,jk) = max(zero,pxtp10(il,jk))
+    end do ! loop 110
+    !
+    !   2. in-cloud scavenging (giorgi + chameides)
+    !
+    do il = il1,il2
+      if (pmratep(il,jk) > zmin) then
+        zicscav = pmratep(il,jk)/zmlwc(il,jk)
+        zicscav = max(zero,min(one,zicscav))
+        zeps = zep * phenry(il,jk)
+        zicscav = zeps * zicscav
+        !
+        !           no scavenging in ice-clouds
+        !
+        pdepr(il,jk) = pdepr(il,jk) + pxtp1c(il,jk) * zicscav &
+                       * zclf(il,jk)
+        pdcld(il,jk) = pdcld(il,jk) + pxtp1c(il,jk) * zicscav
+        !           pxtp1c(il,jk)=pxtp1c(il,jk)*(1.-zicscav)
+      end if
+    end do ! loop 120
+    !
+    !   3. below cloud scavenging for ice and water clouds.
+    !
+    do il = il1,il2
+      if (pfsnow(il,jk) > zmin .and. clrfs(il,jk) >= 0.05) then
+        zzeff = zcolleff * 3.
+        zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
+        zrho0 = pressg(il) * shj(il,jk)/(rgas * th(il,jk) &
+                * (1. + vtmpc1 * qv(il,jk)))
+        zbcscav = zcons1 * zzeff * (pfsnow(il,jk)/clrfs(il,jk)) &
+                  * zftom * zrho0
+        zbcscav = max(zero,min(one,zbcscav))
+        pdeps(il,jk) = pdeps(il,jk) + zbcscav * pxtp10(il,jk) * &
+                       clrfs(il,jk)
+        if (zclf(il,jk) < 0.99) then
+          pdclr(il,jk) = pdclr(il,jk) + zbcscav * pxtp10(il,jk) &
+                         * clrfs(il,jk)/(1. - zclf(il,jk))
+        end if
+      end if
+    end do ! loop 140
+    do il = il1,il2
+      if (pfrain(il,jk) > zmin .and. clrfr(il,jk) >= 0.05) then
+        zzeff = zcolleff * 3.
+        zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
+        zrho0 = pressg(il) * shj(il,jk)/(rgas * th(il,jk) &
+                * (1. + vtmpc1 * qv(il,jk)))
+        zbcscav = zcons1 * zzeff * (pfrain(il,jk)/clrfr(il,jk)) &
+                  * zftom * zrho0
+        zbcscav = max(zero,min(one,zbcscav))
+        pdepr(il,jk) = pdepr(il,jk) + zbcscav * pxtp10(il,jk) * &
+                       clrfr(il,jk)
+        if (zclf(il,jk) < 0.99) then
+          pdclr(il,jk) = pdclr(il,jk) + zbcscav * pxtp10(il,jk) &
+                         * clrfr(il,jk)/(1. - zclf(il,jk))
+        end if
+      end if
+    end do ! loop 145
+    do il = il1,il2
+      zmtof = dshj(il,jk) * pressg(il) * pcons2
+      zdepr(il) = zdepr(il) + pdepr(il,jk) * zmtof
+      zdeps(il) = zdeps(il) + pdeps(il,jk) * zmtof
+    end do
+    !
+    !   4. reevaporation. only complete evaporation of rrecip in the
+    !      clear-sky portion of the grid cell that is affected by rain)
+    !      will cause tracers to be released into the environment.
+    !
+    do il = il1,il2
+      zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
+      pdeps(il,jk) = pdeps(il,jk) - zdeps(il) * zftom * pfsubl(il,jk)
+      if (zclf(il,jk) < 0.99) then
+        pdclr(il,jk) = pdclr(il,jk) &
+                       - zdeps(il) * zftom * pfsubl(il,jk)/(1. - zclf(il,jk))
+      end if
+      zdeps(il) = zdeps(il) * (1. - pfsubl(il,jk))
+    end do
+    do il = il1,il2
+      zftom = 1./(dshj(il,jk) * pressg(il) * pcons2)
+      pdepr(il,jk) = pdepr(il,jk) - zdepr(il) * zftom * pfevap(il,jk)
+      if (zclf(il,jk) < 0.99) then
+        pdclr(il,jk) = pdclr(il,jk) &
+                       - zdepr(il) * zftom * pfevap(il,jk)/(1. - zclf(il,jk))
+      end if
+      zdepr(il) = zdepr(il) * (1. - pfevap(il,jk))
+    end do
+    do il = il1,il2
+      pdep3d(il,jk) = pdep3d(il,jk) + pdepr(il,jk) + pdeps(il,jk)
+      pdclr (il,jk) = min(pdclr(il,jk),pxtp10(il,jk))
+      pdcld (il,jk) = min(pdcld(il,jk),pxtp1c(il,jk))
+    end do
+  end do ! loop 160
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

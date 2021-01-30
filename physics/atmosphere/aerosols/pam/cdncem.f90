@@ -1,58 +1,61 @@
-      SUBROUTINE CDNCEM(EMCDNC,PEMAS,PEPSI,PIMAS,PIPSI,PIFRC, &
-                        RHOA,ILGA,LEVA)
-!-----------------------------------------------------------------------
-!     PURPOSE:
-!     --------
-!     CLOUD DROPLET NUMBER CONCENTRATION BASED ON SIMPLE EMPIRICAL
-!     RELATIONSHIP BETWEEN CDNC AND SULPHATE CONCENTRATION.
-!
-!     HISTORY:
-!     --------
-!     * FEB 10/2010 - K.VONSALZEN   NEWLY INSTALLED.
-!
-!-----------------------------------------------------------------------
-!
-      USE SDPARM
-!
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-!
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA)             :: RHOA
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAEXT)      :: PEMAS,PEPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT)      :: PIMAS,PIPSI
-      REAL, INTENT(IN), DIMENSION(ILGA,LEVA,ISAINT,KINT) :: PIFRC
-      REAL, INTENT(OUT), DIMENSION(ILGA,LEVA)            :: EMCDNC
-      REAL, DIMENSION(ILGA,LEVA)                         :: SULPH,TERM
-!
-!-----------------------------------------------------------------------
-!     * SULPHATE CONCENTRATION (MG/M**3).
-!
-      SULPH=0.
-      IF ( KINTSO4 > 0 ) THEN
-        DO IS=1,ISINTSO4
-          WHERE ( ABS(PIPSI(:,:,IINSO4(IS))-YNA) > YTINY )
-            SULPH=SULPH+PIMAS(:,:,IINSO4(IS)) &
-                                         *PIFRC(:,:,IINSO4(IS),KINTSO4)
-          ENDWHERE
-        ENDDO
-      ENDIF
-      IF ( KEXTSO4 > 0 ) THEN
-        DO IS=1,ISEXTSO4
-          WHERE ( ABS(PEPSI(:,:,IEXSO4(IS))-YNA) > YTINY )
-            SULPH=SULPH+PEMAS(:,:,IEXSO4(IS))
-          ENDWHERE
-        ENDDO
-      ENDIF
-      WHERE ( SULPH > YSMALL )
-        SULPH=SULPH*WSO4/WAMSUL*RHOA*1.E+09
-      ELSEWHERE
-        SULPH=0.
-      ENDWHERE
-!
-!-----------------------------------------------------------------------
-!     * CDNC CONCENTRATION (PER KG OF AIR).
-!
-      TERM=0.3
-      EMCDNC=SULPH**TERM
-      EMCDNC=EMCDNC*66.*1.E+06/RHOA
-!
-      END SUBROUTINE CDNCEM
+subroutine cdncem(emcdnc,pemas,pepsi,pimas,pipsi,pifrc, &
+                  rhoa,ilga,leva)
+  !-----------------------------------------------------------------------
+  !     purpose:
+  !     --------
+  !     cloud droplet number concentration based on simple empirical
+  !     relationship between cdnc and sulphate concentration.
+  !
+  !     history:
+  !     --------
+  !     * feb 10/2010 - k.vonsalzen   newly installed.
+  !
+  !-----------------------------------------------------------------------
+  !
+  use sdparm
+  !
+  implicit real (a - h,o - z), integer (i - n)
+  !
+  real, intent(in), dimension(ilga,leva)             :: rhoa
+  real, intent(in), dimension(ilga,leva,isaext)      :: pemas
+  real, intent(in), dimension(ilga,leva,isaext)      :: pepsi
+  real, intent(in), dimension(ilga,leva,isaint)      :: pimas
+  real, intent(in), dimension(ilga,leva,isaint)      :: pipsi
+  real, intent(in), dimension(ilga,leva,isaint,kint) :: pifrc
+  real, intent(out), dimension(ilga,leva)            :: emcdnc
+  real, dimension(ilga,leva)                         :: sulph
+  real, dimension(ilga,leva)                         :: term
+  !
+  !-----------------------------------------------------------------------
+  !     * sulphate concentration (mg/m**3).
+  !
+  sulph = 0.
+  if (kintso4 > 0) then
+    do is = 1,isintso4
+      where (abs(pipsi(:,:,iinso4(is)) - yna) > ytiny)
+        sulph = sulph + pimas(:,:,iinso4(is)) &
+                * pifrc(:,:,iinso4(is),kintso4)
+      end where
+    end do
+  end if
+  if (kextso4 > 0) then
+    do is = 1,isextso4
+      where (abs(pepsi(:,:,iexso4(is)) - yna) > ytiny)
+        sulph = sulph + pemas(:,:,iexso4(is))
+      end where
+    end do
+  end if
+  where (sulph > ysmall)
+    sulph = sulph * wso4/wamsul * rhoa * 1.e+09
+  else where
+    sulph = 0.
+  end where
+  !
+  !-----------------------------------------------------------------------
+  !     * cdnc concentration (per kg of air).
+  !
+  term = 0.3
+  emcdnc = sulph ** term
+  emcdnc = emcdnc * 66. * 1.e+06/rhoa
+  !
+end subroutine cdncem

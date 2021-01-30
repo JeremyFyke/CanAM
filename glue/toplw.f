@@ -1,67 +1,74 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TOPLW(SHB,PTOIT,ILEV)
-C
-C     * APR 26/2006 - M.LAZARE. DEFINES INTEGER VARIABLE "LWTOP" WHICH
-C     *                         SEPARATES FULL L/W ASSUMPTIONS (BELOW
-C     *                         THIS MODEL LEVEL) FROM SIMPLIFIED ONES
-C     *                         ABOVE IT.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL SHB(ILEV)    !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine toplw(shb,ptoit,ilev)
+  !
+  !     * apr 26/2006 - m.lazare. defines integer :: variable "lwtop" which
+  !     *                         separates full l/w assumptions (below
+  !     *                         this model level) from simplified ones
+  !     *                         above it.
+  !
+  implicit none
+  integer :: ilev
+  integer :: istep
+  integer :: l
+  integer :: lwtop
+  real :: pfull
+  real :: pfull0
+  real :: ptoit
+  real :: thresh
+  !
+  real, dimension(ilev) :: shb !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-      COMMON /ITOPLW/ LWTOP
-C
-C     * THRESHOLD IN MBS.
-C
-      DATA THRESH/0.99/
-C============================================================================
-C     * PRESSURE IN MBS OF UPPER INTERFACE OF TOP LAYER.
-C
-C
-      PFULL0=0.01*PTOIT
-      LWTOP=1
-C
-C     * IF TOP LAYER BELOW THRESHOLD, XIT WITH LWTOP=1. OTHERWISE, CALCULATE
-C     * LAYAER INDEX FOR WHICH THE TOP INTERFACE PRESSURE FIRST EXCEEDS 
-C     * "THRESH".
-C
-      IF(PFULL0.LT.THRESH)                                     THEN
-        ISTEP=0
-        DO L=1,ILEV
-          PFULL=SHB(L)*1000.
-          IF(ISTEP.EQ.0 .AND. PFULL.GE.THRESH)          THEN
-            LWTOP=L+1
-            ISTEP=1        
-          ENDIF
-        ENDDO
-      ENDIF
-C
-      RETURN
-      END
+  !
+  common /itoplw/ lwtop
+  !
+  !     * threshold in mbs.
+  !
+  data thresh/0.99/
+  !============================================================================
+  !     * pressure in mbs of upper interface of top layer.
+  !
+  !
+  pfull0 = 0.01 * ptoit
+  lwtop = 1
+  !
+  !     * if top layer below threshold, xit with lwtop=1. otherwise, calculate
+  !     * layaer index for which the top interface pressure first exceeds
+  !     * "thresh".
+  !
+  if (pfull0 < thresh) then
+    istep = 0
+    do l = 1,ilev
+      pfull = shb(l) * 1000.
+      if (istep == 0 .and. pfull >= thresh) then
+        lwtop = l + 1
+        istep = 1
+      end if
+    end do
+  end if
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

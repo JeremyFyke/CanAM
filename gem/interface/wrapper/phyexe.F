@@ -30,6 +30,7 @@
         use phy_options
  	use phybus
         use psizes_19
+        use clip_boundary_values
 !	use comrow12
         Implicit None
 #include <arch_specific.hf>
@@ -159,6 +160,7 @@
 
 !QMW>>>
         INTEGER :: IVTAU
+        REAL :: GTANO(NI)
 !QMW<<<
 
 
@@ -208,6 +210,13 @@
 
 	v=0.
         call bus2rowi (f,v,d,ni,nk-1)
+
+        GTANO=0.
+        call apply_clipping_gt_sic_sicn(GTROW,GTANO,SICROW,SICNROW,
+     +  FLNDROW,ni,1,ni,45.0,271.2)
+!sic_min and t_freeze will be in the gem_setting in the future
+!        call apply_clipping_gt_sic_sicn(GTROW,GTANO,SICROW,SICNROW,
+!     +  FLNDROW,ni,1,ni,sic_min,t_freeze)
 
 !***********************************************************************
 !     obtain fields from dynamics bus

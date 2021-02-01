@@ -22,16 +22,17 @@
 
 #include "cppdef_config.h"
 
-  function phystep_init (F_stepcount, F_stepdriver) result(F_istat)
-    use phy_options
-    use solvar2	, only: SOLV
+      function phystep_init (F_stepcount, F_stepdriver) result(F_istat)
+        use phy_options
+        use solvar2	, only: SOLV
+        use msizes
 
-    implicit none
+        implicit none
 
-    !@objective Apply the physical processes: CMC/RPN package
-    integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
-    integer, intent(in) :: F_stepdriver    !< Step number of the driving model
-    integer :: F_istat                     !< Return status (RMN_OK or RMN_ERR)
+!@objective Apply the physical processes: CMC/RPN package
+        integer, intent(in) :: F_stepcount     !< Step kount incrementing from 0
+        integer, intent(in) :: F_stepdriver    !< Step number of the driving model
+        integer :: F_istat                     !< Return status (RMN_OK or RMN_ERR)
 
 
 #include <rmnlib_basics.hf>
@@ -44,8 +45,8 @@
 #include "setaexe.cdk"
 !#include "cccma_options.cdk"
 
-      real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
-              f12_ppm, f113_ppm, f114_ppm
+      real :: solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,          &
+              f12_ppm, f113_ppm, f114_ppm                            
       common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm,  &
                       f12_ppm, f113_ppm, f114_ppm
       real :: rad_params (8)
@@ -55,6 +56,7 @@
       integer:: timestamp_at_zero, timestamp_at_current
       logical:: lsday
       logical, save:: first_call_L = .true.
+      logical, save:: ctem_done_L = .true.
       real   :: rday
       integer:: mynode,err
       real*8 :: one,sid,hid,hours,seconds,sec0,tmp_out,curr_time
@@ -64,19 +66,32 @@
       integer::      xndate(14)
       integer:: nyears, i
       integer:: mmd(14),bmd(13),lmd(12),nmd(12)
+
+      integer :: isst
+      logical :: ls3hr,lsst
+
       equivalence (xndate(14), timestamp_at_current)
+
+#if defined (agcm_ctem)
+      integer start_days_of_months(12)
+      data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
+      305,335/
+
+#include "ctem_time.h"
+#endif      
 
       data mmd/ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365/
       data bmd/ 0, 31, 59, 90,120,151,181,212,243,273,304,334,365/
       data lmd/32, 60, 91,121,152,182,213,244,274,305,335,1/  
       data nmd/31,28,31,30,31,30,31,31,30,31,30,31/
 
-
     !
     !---------------------------------------------------------------
     !
 
-    F_istat = RMN_ERR
+        F_istat = RMN_ERR
+
+        isst=2
 
         mynode = 0
         sec0 = 0
@@ -122,12 +137,33 @@
       rday = float( iday )+gmt/sid
       call sdet4( month,rday )
 
+#if defined (agcm_ctem)
+!     * get land cover for first step of each job (current and next month).
+
+      if(ctem_done_L) then
+        lndcvryr2 = year + lndcvr_offset ! year for which we want to get the land cover
+        call ctem_init_gem(c_clim_time,lndcvryr2,  &
+                           month,year,iday,       &
+                           lndcvrmod,lndcvr_offset)
+
+      endif  
+      ctem_done_L=.false.
+!     * update ctem interpolation variables if have reach new
+!     * mid-month on final coupling step of day.
+      
+      if(gmt.eq.0. .and.                              &
+         iday.eq.start_days_of_months(month)+14 .and. &
+         lndcvrmod.eq.12345) then      
+        call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
+      endif
+#endif      
+
 #if defined (with_solvar)
 !
 !     * interpolate solar constant variability to current time step.
 !
-      sv_curr_time=(year-sv_start_year)*3.1536e7
-     &             + (rday-1.0)*86400
+      sv_curr_time=(year-sv_start_year)*3.1536e7  &
+                   + (rday-1.0)*86400
       call tsint(solv,sv_curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
 !
@@ -143,9 +179,8 @@
       endif
 
       call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
-                    issp,isgg,israd,isbeg,istr,ishf,icsw,iclw, &
-                    iscosp,lsday,delt,ndays,nsecs) 
- 
+                    issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
+                    isst,lsday,ls3hr,lsst,delt,ndays,nsecs) 
 !
 !     * calculate monthly saving frequency for current timestep.
 !
@@ -188,13 +223,13 @@
 
       if(lclw) lcsw=.true.
 
-    F_istat = RMN_OK
+        F_istat = RMN_OK
     
     !
     !---------------------------------------------------------------
     !
-    return
-  end function phystep_init
+        return
+      end function phystep_init
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

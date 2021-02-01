@@ -4,16 +4,23 @@
 !! @author Routine author name(s)
 !
 
-C     * MAY 05/2015 - M.Lazare.
+!     * MAY 05/2015 - M.Lazare.
 
-C     * Define some timekeeping variable types for inter-communication
-C     * between CTEM routines in AGCM driver and those inside the
-C     * surfaces processes driver.
+!     * Define some timekeeping variable types for inter-communication
+!     * between CTEM routines in AGCM driver and those inside the
+!     * surfaces processes driver.
 
+#ifdef use_spectral
       real c_clim_time(3,1:2)
       integer month,lndcvryr1,lndcvryr2
-C
+!
       COMMON /CTEMT/ month,lndcvryr1,lndcvryr2,c_clim_time
+#elif defined use_gem
+      real c_clim_time(3,1:2)
+      integer lndcvryr1,lndcvryr2
+!
+      COMMON /CTEMT/ lndcvryr1,lndcvryr2,c_clim_time
+#endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

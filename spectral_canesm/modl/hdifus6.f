@@ -38,6 +38,8 @@ C
       COMPLEX T(LA,ILEV)        !<Variable description\f$[units]\f$
       COMPLEX ES(LA,LEVS)       !<Variable description\f$[units]\f$
       COMPLEX X(LA,ILEV,NTRAC)  !<Variable description\f$[units]\f$
+
+      LOGICAL LMAM
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
 C

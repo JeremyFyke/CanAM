@@ -19,7 +19,7 @@
      A    ICSW,   ISGG,  ISBEG,  ISRAD,  ISMON,   ISHF,   IEXPLVOL,
      +    IVTAU,
      A    KSTART,  KOUNT,    GMT,  MOIST,
-     C     LEV,    IL1,    IL2, IL1Z, IL2Z, JLATPR,
+     C     LEV,    IL1,    IL2, IL1Z, IL2Z,
      D   ITRAC,ITRAFLX,
      E  ITRADV, ITRPHS, ITRLVS, ITRLVF, ITRWET, ITRCCH, ITRDRY,
      E  IAIND,NTRACP,ITRSRF,CONTRAC,MW,TMIN)
@@ -744,7 +744,7 @@ C
      1                                       OZTOP,BSFRAC,GTROWL,
      +                                       SNOROWL,FNROL,PREROW,
      +                                       GTROWBS,USTARBS,CDML,CDMNL,
-     2                                       HRSLROW,HRLLROW,CSZROW,
+     2                                       CSZROW,
      3                                       SFCTROW,
      4                                       SFCQROW,SFCHROW,
      5                                       SFCUROW,SFCVROW,
@@ -763,6 +763,14 @@ C
 C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
 C
       COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
+C
+C     * Monin-Obukov stability theory parameters.
+C     * These are used in routines vrtdftke.f and drcoef.f.
+C      
+      REAL RMOS1,RMOS2
+      COMMON /RMOS/ RMOS1, RMOS2
+      DATA RMOS1/ 16.0/
+      DATA RMOS2/ 16.0/ 
 C
 c
 c     * common block to hold switches controlling bit-for-bit for development
@@ -1335,24 +1343,6 @@ C     * PREPARE SLICE OF SPECIFIC HUMIDITY ON PHYSICS GRID.
       QROW(IL1:IL2, 1)     = 0.
       QROW(IL1:IL2, 2:LEV) = QG(IL1:IL2, 1:ILEV)
 
-      IF(JLAT.EQ.JLATPR)                                       THEN
-           WRITE(6,6000)
-           CALL PRNTROW(GTROW,'GT     ','AT START      ',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(THROW,'TH     ','AT START      ',LEV,0,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(QROW, 'Q      ','AT START      ',LEV,0,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(UROW, 'U      ','AT START      ',ILEV,1,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(VROW, 'V      ','AT START      ',ILEV,1,
-     1                  ILG,IL1,IL2,JLAT)
-          DO 140 N=1,NTRAC
-              CALL PRNTROW(XROW(1,1,N),'XROW   ','AT START      ',
-     1                     LEV,1,ILG,IL1,IL2,JLAT)
-  140     CONTINUE
-      ENDIF
-
       XROW(IL1:IL2, 1, :)     = 0.
       XROW(IL1:IL2, 2:LEV, :) = XG(IL1:IL2, 1:ILEV, :)
 
@@ -1613,13 +1603,6 @@ C
 #endif
         ENDDO
       ENDDO
-
-      IF(JLAT.EQ.JLATPR)                                       THEN
-           CALL PRNTROW(THROW,  'TH     ','AFTER CONVEC11 ',LEV,0,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(QROW,   'Q      ','AFTER CONVEC11 ',LEV,0,
-     1                  ILG,IL1,IL2,JLAT)
-      ENDIF
 C====================================================================
 C     * CLOUD MICROPHYSICS.
 C
@@ -1816,19 +1799,7 @@ C     * ZERO OUT LIQUID/ICE AND CLOUD AMOUNT IN UPPER STRATOSPHERE.
       XROW(IL1:IL2, 1:MSG+1, IIWC) = 0.0
       QLWC(IL1:IL2, 1:LEV1) = 0.0
       QIWC(IL1:IL2, 1:LEV1) = 0.0
-C
       HROW(IL1:IL2, 1:MSG+1) = 0.0
-
-      IF(JLAT.EQ.JLATPR)                                       THEN
-           CALL PRNTROW(RAINLS,'RAINLS ','AFTER COND ',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(SNOW,  'SNOW   ','AFTER COND ',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(THROW,  'TH     ','AFTER COND ',LEV,0,
-     1                  ILG,IL1,IL2,JLAT)
-           CALL PRNTROW(QROW,   'Q      ','AFTER COND ',LEV,0,
-     1                  ILG,IL1,IL2,JLAT)
-      ENDIF
 C=======================================================================
 C     * STORE TEMPERATURE IN UNOTND PRIOR TO CONVECTION, TO
 C     * BE PASSED AS INPUT TO RADIATION WHICH IS CONSISTENT WITH
@@ -1865,12 +1836,6 @@ C
      1               CCLD, QCWVAR, IL1, IL2, ILG, ILEV, LEV, ! INPUT
      2               MCICA)                                  ! INPUT
 
-        IF(JLAT.EQ.JLATPR) THEN
-          DO L = 1, ILEV
-            WRITE(6,6500) L,(CLDROW(IL,L),IL=IL1,IL2)
-          ENDDO
- 6500     FORMAT('0CLD(',I2,') = ',/,(10(5X,F7.4)))
-        ENDIF
 !      ENDIF
 C
       DO L=1,ILEV
@@ -1969,7 +1934,7 @@ C
      F           TPROW,TCROW,QPROW,QCROW,XPROW,XCROW,
      +           CSCBROL, CDCBROL, DMCROL,
      G           ILEV,ILEV-1,LEV,ILG,IL1,IL2,
-     H           RGAS,GRAV,CPRES,DELT,DTADV,JLAT,JLATPR,KOUNT,
+     H           RGAS,GRAV,CPRES,DELT,DTADV,JLAT,KOUNT,
      I           ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
      J           NTRAC,ITRAC,ITRPHS,ITRCCH,
      K           ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
@@ -2008,26 +1973,6 @@ C     * STORE DETRAINED WATER IN THIS TIMESTEP.
 C
       ZDETROW(IL1:IL2, 1:ILEV) = DTADV * DQLDT(IL1:IL2, 1:ILEV)
 C
-      IF(JLAT.EQ.JLATPR)                                       THEN
-         CALL PRNTROW(RAINDC,'RAINDC','AFTER CONV    ',1,1,
-     1                ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(RAINSC,'RAINSC','AFTER CONV    ',1,1,
-     1                ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(THROW,       'TH     ','AFTER CONV7   ',LEV,0,
-     1                ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(QROW,        'Q      ','AFTER CONV7   ',LEV,0,
-     1                ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(UROW,        'U      ','AFTER CONV7   ',ILEV,1,
-     1                ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(VROW,        'V      ','AFTER CONV7   ',ILEV,1,
-     1                ILG,IL1,IL2,JLAT)
-         DO N=1,NTRAC
-           PRINT*,'0XROW AFTER CONV7 FOR TRACER NO: ',N
-           CALL PRNTROW(XROW(1,1,N),'X      ','AFTER CONV7   ',
-     1                  LEV,0,ILG,IL1,IL2,JLAT)
-         ENDDO
-      ENDIF
-
       DO L=1,ILEV
         DO IL=IL1,IL2
 #if defined (tprhsc)
@@ -3168,22 +3113,6 @@ C
          END DO ! IL
       END DO ! L
 #endif
-      IF(JLAT.EQ.JLATPR)                                       THEN
-C
-C         * CALCULATE SHORTWAVE AND LONGWAVE HEATING RATES IN DEG/DAY,
-C         * FOR PRINTOUT WITHIN LEVEL LOOP.
-C
-          DO 380 L=1,ILEV
-             DO 370 IL=IL1,IL2
-               HRSLROW(IL)=HRSROW(IL,L)*3600.*24.
-               HRLLROW(IL)=HRLROW(IL,L)*3600.*24.
-  370        CONTINUE
-             CALL PRNTROW(HRSLROW,'HRSL   ','AFTER RAD     ',1,L,
-     1                    ILG,IL1,IL2,JLAT)
-             CALL PRNTROW(HRLLROW,'HRLL   ','AFTER RAD     ',1,L,
-     1                    ILG,IL1,IL2,JLAT)
-  380     CONTINUE
-      ENDIF
 #if defined (agcm_ctem)
 C
 C     * TAKE CO2 CONCENTRATION FROM THE LOWEST ATMOSPHERE LAYER FOR
@@ -3382,7 +3311,7 @@ C====================================================================
      +                MVROW,WSNOROW,FAREROT,FSDBROT,FSFBROT,FSSBROT,
      +              CSDBROT,CSFBROT,WRKAROL,WRKBROL,
      +                 RADJ,   AREAROW, ILSL,     JL,
-     +                 JLAT,    IL1,    IL2, JLATPR,
+     +                 JLAT,    IL1,    IL2,
      +                 DELT,   IDAY,   MDAY,   INCD,  KSTART,
      +                 KOUNT,  GMT,
      +             SAVEBEG, SAVERAD, SAVE3HR, ICTEMMOD, SICN_CRT, KSALB,
@@ -3689,21 +3618,6 @@ C
      F             IM,         ILEV,      ILEV+1,    LEVS,    NTRAC,   
      G             IPAM,       ISAVLS,    SAVERAD,   SAVEBEG           )
       ENDIF   
-      
-      IF(JLAT.EQ.JLATPR)                                       THEN
-        CALL PRNTROW(THROW,'TH     ','AFTER VRTDFS  ',LEV,0,
-     1               ILG,IL1,IL2,JLAT)
-        CALL PRNTROW(QROW, 'Q      ','AFTER VRTDFS  ',LEV,0,
-     1               ILG,IL1,IL2,JLAT)
-        CALL PRNTROW(UROW, 'U      ','AFTER VRTDFS  ',ILEV,1,
-     1               ILG,IL1,IL2,JLAT)
-        CALL PRNTROW(VROW, 'V      ','AFTER VRTDFS  ',ILEV,1,
-     1               ILG,IL1,IL2,JLAT)
-        DO N=1,NTRAC
-          CALL PRNTROW(XROW(1,1,N),'XROW   ','AFTER VRTDFS  ',LEV,1,
-     1                 ILG,IL1,IL2,JLAT)
-        ENDDO
-      ENDIF
 C
 #if defined (xtrals)
 C     * ACCUMULATE CONDENSATION AND DEPOSITION FROM MIXING

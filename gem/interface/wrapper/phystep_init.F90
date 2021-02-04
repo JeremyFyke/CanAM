@@ -62,7 +62,7 @@
       real*8 :: one,sid,hid,hours,seconds,sec0,tmp_out,curr_time
       integer:: delta_t
       parameter(one=1d0, sid=86400d0, hid=24d0)
-      integer:: year,month,day,hour,mins,secs
+      integer:: year,day,hour,mins,secs
       integer::      xndate(14)
       integer:: nyears, i
       integer:: mmd(14),bmd(13),lmd(12),nmd(12)
@@ -146,8 +146,8 @@
                            month,year,iday,       &
                            lndcvrmod,lndcvr_offset)
 
-      endif  
       ctem_done_L=.false.
+      endif  
 !     * update ctem interpolation variables if have reach new
 !     * mid-month on final coupling step of day.
       

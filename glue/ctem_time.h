@@ -10,17 +10,10 @@
 !     * between CTEM routines in AGCM driver and those inside the
 !     * surfaces processes driver.
 
-#ifdef use_spectral
       real c_clim_time(3,1:2)
       integer month,lndcvryr1,lndcvryr2
 !
       COMMON /CTEMT/ month,lndcvryr1,lndcvryr2,c_clim_time
-#elif defined use_gem
-      real c_clim_time(3,1:2)
-      integer lndcvryr1,lndcvryr2
-!
-      COMMON /CTEMT/ lndcvryr1,lndcvryr2,c_clim_time
-#endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific

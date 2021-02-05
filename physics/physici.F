@@ -1136,6 +1136,21 @@ C SAVE INSTANTANEOUS SURFACE PRESSURE FOR OUTPUT
         PSROL(IL)     = PRESSG(IL)
       END DO ! IL
 
+!
+! Initilize to zero "right-hand side" terms that are sampled instantaneously.
+! It is possible that they will not be computed unless the correct cpp keys
+! are used which will cause problems for accumulation of these variables.
+      DO L = 1, ILEV
+        DO IL=IL1,IL2
+          TXROW(IL,L) = 0.0
+          TPROW(IL,L) = 0.0
+          TCROW(IL,L) = 0.0
+          QXROW(IL,L) = 0.0
+          QPROW(IL,L) = 0.0
+          QCROW(IL,L) = 0.0
+        END DO ! IL
+      END DO ! L
+
 C=======================================================================
 #if defined (mam)
 C

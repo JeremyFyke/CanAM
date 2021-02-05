@@ -147,13 +147,15 @@ C
       REAL   TVPPBL (ILG)       !<Variable description\f$[units]\f$
       REAL   TAU    (ILG)       !<Variable description\f$[units]\f$
       REAL   BCR    (ILG)       !<Variable description\f$[units]\f$
-      REAL   XINT(ILG,NTRAC)    !<Variable description\f$[units]\f$
-      REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
+      REAL   XINT (ILG,NTRAC)   !<Variable description\f$[units]\f$
+      REAL   SXFLX(ILG,NTRAC)   !<Variable description\f$[units]\f$
       REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
       REAL   QCWVAR (ILG)       !<Variable description\f$[units]\f$
       REAL   WCINV  (ILG)       !<Variable description\f$[units]\f$
       REAL   QTNEF  (ILG)       !<Variable description\f$[units]\f$
-      REAL   HMNNEF (ILG)       !<Variable description\f$[units]\f$            
+      REAL   HMNNEF (ILG)       !<Variable description\f$[units]\f$
+      REAL   USTAR  (ILG)       !<Variable description\f$[units]\f$
+      REAL   WSTAR  (ILG)       !<Variable description\f$[units]\f$                  
 
       INTEGER IMXL(ILG)         !<Variable description\f$[units]\f$
       INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
@@ -174,6 +176,10 @@ C
       PARAMETER ( QCWCRIT=0. )
       PARAMETER ( TAUPRP=1.0 )
       PARAMETER ( YSEC=0.999 )
+c*oct19/28      
+      PARAMETER ( CSTAR=0.6)
+      PARAMETER ( ALPH=0.6)
+c*oct19/28
 C
       COMMON /EPS  / A,B,EPS1,EPS2                                     
       COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
@@ -220,7 +226,12 @@ C
         BCR(IL)=9.E+20
         HMNMIN(IL)=HMN(IL,L)
         QTMIN(IL)=QT(IL,L)
-        WCINV(IL)=0.        
+        WCINV(IL)=0.
+c*oct19
+        HMNN(IL)=HMN(IL,L)
+        QTN(IL) =QT(IL,L)  
+        USTAR(IL)=MAX(SQRT(CDM(IL))*VMODL(IL),PZ3)
+c*oct19              
  100  CONTINUE
 C
 C     * PERFORM SEMI-IMPLICIT TIME INTEGRATION TO DETERMINE
@@ -241,33 +252,45 @@ C
           VPTFLX=(SHFLX(IL)/(RHO*CPM(IL,ILEV)))*(1.+TVFA*QH(IL,ILEV))
      1           +TVFA*RFX*TPOT
           DPBL=ZF(IL,L+1)
-          WSTAR=MAX(GRAV*VPTFLX*DPBL/(TVPPBL(IL)/DPBL),ZERO)**(1./3.)
-          USTAR=SQRT(CDM(IL))*VMODL(IL)
-c*FC      TAU(IL)=TAUPRP*DPBL/MAX(SQRT(0.6*WSTAR**2+USTAR**2),PZ3)
-          WC(IL,L+1)=MAX((USTAR**3
-     1                  +0.6*(Z(IL,L+1)/DPBL)*WSTAR**3)**(1./3.),PZ3)
-          WCINV(IL)=WCINV(IL)
-     1                  +RGAS*TH(IL,ILEV)*DSHJ(IL,L+1)/(GRAV*WC(IL,L+1))
-          TAU(IL)=TAUPRP*WCINV(IL)
-          FCWGT(IL,L+1)=(1./WC(IL,L+1)
-     1                  -WCINV(IL)*GRAV/(RGAS*TH(IL,ILEV)*DSMIX(IL)))
+c         WSTAR(IL)=MAX(GRAV*VPTFLX*DPBL/(TVPPBL(IL)/DPBL),0.)**(1./3.)
+          WSTAR(IL)=MAX(GRAV*VPTFLX*DPBL/(TVPPBL(IL)/DPBL),PZ3**3)**
+     1              (1./3.)          
+c*oct19          USTAR=SQRT(CDM(IL))*VMODL(IL)
+c*FC         TAU(IL)=TAUPRP*DPBL/MAX(SQRT(0.6*WSTAR**2+USTAR**2),PZ3)
+c*oct19          WC(IL,L+1)=MAX((USTAR**3
+c*oct19     1                  +0.6*(Z(IL,L+1)/DPBL)*WSTAR**3)**(1./3.),PZ3)
+c*oct19          WCINV(IL)=WCINV(IL)
+c*oct19     1                  +RGAS*TH(IL,ILEV)*DSHJ(IL,L+1)/(GRAV*WC(IL,L+1))
+c*oct19          TAU(IL)=TAUPRP*WCINV(IL)
+c*oct19          FCWGT(IL,L+1)=(1./WC(IL,L+1)
+c*oct19     1                  -WCINV(IL)*GRAV/(RGAS*TH(IL,ILEV)*DSMIX(IL)))
+
+c*oct20 Revised definition of the convective velocity variable
+          ETA=MIN(ZF(IL,L+1)/DPBL,1.)
+          ETA1=ETA**(1./3.)
+          USTAREF=SQRT(USTAR(IL)**2+0.55*CDM(IL)*WSTAR(IL)**2)
+          ARATIO=0.4*USTAREF/(3.*CSTAR*MAX(WSTAR(IL),PZ3))
+          DENF1=(1.+0.5*ETA)/ETA1
+          DENF2=LOG((1.+ARATIO*DENF1)/(1.+ALPH*ARATIO*TANH(ARATIO)))
+          WC(IL,L+1)=CSTAR*WSTAR(IL)*ARATIO/DENF2        
 C     
 C         * LIQ. WATER STATIC ENERGY AND TOTAL WATER AT TOP OF MIXED LAYER.
 C
           FAC=GRAV/(PRESSG(IL)*DSMIX(IL))
-c*FC      WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
-          WEIGH=EXP(-DT/TAU(IL))
+c*FC         WEIGH=MIN(MAX(TAU(IL)/(TAU(IL)+DT),ZERO),ONE)
+c*oct19          WEIGH=EXP(-DT/TAU(IL))
+          WEIGH=0.
 c*FC          
-          HMNMIN(IL)=MIN(HMNMIN(IL),HMN(IL,L+1))
-          THFLXT=MIN(THFLX(IL),SHFLX(IL)+YSEC*HMNMIN(IL)/(DT*FAC))
-          QTMIN(IL)=MIN(QTMIN(IL),QT(IL,L+1))
-          TQFLXT=MIN(TQFLX(IL),SQFLX(IL)+YSEC*QTMIN(IL)/(DT*FAC))
+c*oct19          HMNMIN(IL)=MIN(HMNMIN(IL),HMN(IL,L+1))
+c*oct19          THFLXT=MIN(THFLX(IL),SHFLX(IL)+YSEC*HMNMIN(IL)/(DT*FAC))
+c*oct19          QTMIN(IL)=MIN(QTMIN(IL),QT(IL,L+1))
+c*oct19          TQFLXT=MIN(TQFLX(IL),SQFLX(IL)+YSEC*QTMIN(IL)/(DT*FAC))
           HMNN(IL)=WEIGH*HMN(IL,L+1)+(1.-WEIGH)*HINT(IL)/DSMIX(IL)
-     1            +DT*FAC*(SHFLX(IL)-THFLXT)
+c*oct19     1            +DT*FAC*(SHFLX(IL)-THFLXT)
           QTN (IL)=WEIGH*QT (IL,L+1)+(1.-WEIGH)*QINT(IL)/DSMIX(IL)
-     1            +DT*FAC*(SQFLX(IL)-TQFLXT)
+c*oct19     1            +DT*FAC*(SQFLX(IL)-TQFLXT)
           IF ( QTN(IL).LE.0. ) CALL WRN('NLCLMXTKE',-1)
-c         QT(IL,L)=MAX(QT(IL,L),0.) 
+c            QT(IL,L)=MAX(QT(IL,L),0.)
 C
           DZ       =Z   (IL,L-1)-Z  (IL,L)
           DHLDZ(IL)=(HMN(IL,L-1)-HMN(IL,L))/DZ
@@ -276,12 +299,13 @@ C
           ALMIX(IL)=XLMTKE(IL,L)
           X(IL)=1.
         ELSE
-          X(IL)=0. 
-       ENDIF
+          X(IL)=0.
+        ENDIF
 c*FC
-       QTNEF (IL)=QTN (IL)+(1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L+1)
-       HMNNEF(IL)=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L+1)
-c*FC       
+c*oct19       QTNEF (IL)=QTN (IL)+(1.-WEIGH)*SQFLX(IL)*FCWGT(IL,L+1)
+c*oct19       HMNNEF(IL)=HMNN(IL)+(1.-WEIGH)*SHFLX(IL)*FCWGT(IL,L+1)
+        QTNEF(IL)=QTN  (IL)+SQFLX(IL)/WC(IL,L+1)
+        HMNNEF(IL)=HMNN(IL)+SHFLX(IL)/WC(IL,L+1)
   125  CONTINUE 
 C
        IDUM=0
@@ -335,6 +359,26 @@ C
         ENDIF
   150  CONTINUE
   200  CONTINUE
+c*oct19
+      DO 205 L=ILEV,MSG+1,-1
+      DO 205 IL=IL1,IL2
+        IF(L.GE.IMXL(IL)) THEN
+          ETA=MIN(ZF(IL,L)/ZF(IL,IMXL(IL)),1.)
+          ETA1=ETA**(1./3.)
+          USTAREF=SQRT(USTAR(IL)**2+0.55*CDM(IL)*WSTAR(IL)**2)
+          ARATIO=0.4*USTAREF/(3.*CSTAR*MAX(WSTAR(IL),PZ3))
+          DENF1=(1.+0.5*ETA)/ETA1
+          DENF2=LOG((1.+ARATIO*DENF1)/(1.+ALPH*ARATIO*TANH(ARATIO)))
+          WC(IL,L)=CSTAR*WSTAR(IL)*ARATIO/DENF2
+          WCINV(IL)=WCINV(IL)
+     1              +RGAS*TH(IL,ILEV)*DSHJ(IL,L)/(GRAV*WC(IL,L))          
+        ENDIF
+  205 CONTINUE
+C                       
+      DO 206 IL=IL1,IL2
+        TAU(IL)=TAUPRP*WCINV(IL)
+  206 CONTINUE
+c*oct19      
 c*FC
 c*FC update the free convective increment profile function.
 c*FC

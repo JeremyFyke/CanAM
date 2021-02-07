@@ -4,14 +4,14 @@
 !! @author Routine author name(s)
 !
 subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
-                          suz0pak,suz0pal,pdsfpak,pdsfpal, &
-                          ohpak,  ohpal, &
-                          h2o2pak,h2o2pal,  o3pak,  o3pal, &
-                          no3pak, no3pal,hno3pak,hno3pal, &
-                          nh3pak, nh3pal, nh4pak, nh4pal, &
-                          so4cpak,so4cpal, &
-                          nlon,nlat,ilev,incd,iday,mday,mday1, &
-                          kount,ijpak,nuch,nuox,nuxsfx,isulf,lh,gg)
+                    suz0pak,suz0pal,pdsfpak,pdsfpal, &
+                    ohpak,  ohpal, &
+                    h2o2pak,h2o2pal,  o3pak,  o3pal, &
+                    no3pak, no3pal,hno3pak,hno3pal, &
+                    nh3pak, nh3pal, nh4pak, nh4pal, &
+                    so4cpak,so4cpal, &
+                    nlon,nlat,ilev,incd,iday,mday,mday1, &
+                    kount,ijpak,nuch,nuox,nuxsfx,isulf,lh,gg)
   !
   !     * jun 11, 2018 - m.lazare. read from unit number nuch ("llchem" file)
   !     *                          instead of nugg for non-transient chemistry
@@ -156,44 +156,44 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       do   l = 1,ilev
         call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 8
       !
       do   l = 1,ilev
         call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 9
       !
       do  l = 1,ilev
         call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 10
       !
       do  l = 1,ilev
         call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 11
       !
       do  l = 1,ilev
         call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 12
       !
       do  l = 1,ilev
         call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 13
       !
       do  l = 1,ilev
         call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,iday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 14
       !
       if (isulf == 0) then
         rewind nuxsfx
         do  l = 1,ilev
           call getggbx(so4cpak(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
-                           iday,lh(l),gg)
+                       iday,lh(l),gg)
         end do ! loop 15
       end if
       !
@@ -237,44 +237,44 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       do  l = 1,ilev
         call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 20
       !
       do  l = 1,ilev
         call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 21
       !
       do  l = 1,ilev
         call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 22
       !
       do  l = 1,ilev
         call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 23
       !
       do  l = 1,ilev
         call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 24
       !
       do  l = 1,ilev
         call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 25
       !
       do  l = 1,ilev
         call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 26
       !
       if (isulf == 0) then
         rewind nuxsfx
         do  l = 1,ilev
           call getggbx(so4cpak(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
-                          jour1,lh(l),gg)
+                       jour1,lh(l),gg)
         end do ! loop 27
       end if
       !
@@ -289,44 +289,44 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       do  l = 1,ilev
         call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 30
       !
       do  l = 1,ilev
         call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 31
       !
       do  l = 1,ilev
         call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 32
       !
       do  l = 1,ilev
         call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 33
       !
       do  l = 1,ilev
         call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 34
       !
       do  l = 1,ilev
         call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 35
       !
       do  l = 1,ilev
         call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 36
       !
       if (isulf == 0) then
         rewind nuxsfx
         do  l = 1,ilev
           call getggbx(so4cpal(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
-                          jour,lh(l),gg)
+                       jour,lh(l),gg)
         end do ! loop 37
       end if
       !
@@ -377,37 +377,37 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
       !
       do  l = 1,ilev
         call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 230
       !
       do  l = 1,ilev
         call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 231
       !
       do  l = 1,ilev
         call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 232
       !
       do  l = 1,ilev
         call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 233
       !
       do  l = 1,ilev
         call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 234
       !
       do  l = 1,ilev
         call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 235
       !
       do  l = 1,ilev
         call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 236
     end if
 

@@ -37,8 +37,8 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   integer :: nlath
   integer :: nlatq
   !
-  real, intent(inout) :: pako(lon * ilat) !< Variable description\f$[units]\f$
-  real, intent(in) :: paki(lon + 1,nlat) !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(lon * ilat) :: pako !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon + 1,nlat) :: paki !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
-                         incd,iday,mday,kount,gg,namts)
+                   incd,iday,mday,kount,gg,namts)
   !
   !     * may 28, 2003 - m. lazare. new version which removes "ROW"
   !     *                           fields and internal packing densities.
@@ -26,8 +26,8 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   real, intent(in), dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
   real, intent(in), dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
   real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
-  integer :: nfdm(12)
-  integer :: mmd(12)
+  integer, dimension(12) :: nfdm
+  integer, dimension(12) :: mmd
 
   integer, intent(in) :: nf !< Variable description\f$[units]\f$
   integer, intent(in) :: nlon !< Variable description\f$[units]\f$

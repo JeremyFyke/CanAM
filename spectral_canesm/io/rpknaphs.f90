@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
-                          itrlvs,itrlvf,lh,gg,ok)
+                    itrlvs,itrlvf,lh,gg,ok)
 
   !     *                        new routine, based on rpkphs4, for na tracers
   !

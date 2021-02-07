@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine getso2(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
-                        esdtpak,esitpak,esstpak,esotpak,esptpak,esrtpak, &
-                        escvpak,ehcvpak,esevpak,ehevpak, &
-                        ijpak,nlon,nlat,gg)
+                  esdtpak,esitpak,esstpak,esotpak,esptpak,esrtpak, &
+                  escvpak,ehcvpak,esevpak,ehevpak, &
+                  ijpak,nlon,nlat,gg)
   !
   !     * jan 30/07 - x.ma. read emissions from aerocom.
   !

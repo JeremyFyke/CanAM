@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
-                             kount,la,lrlmt,ilev,levs,ls,lh, &
-                             lsrtotal,latotal,lmtotal,gll)
+                       kount,la,lrlmt,ilev,levs,ls,lh, &
+                       lsrtotal,latotal,lmtotal,gll)
 
   !
   !     * apr 24/10 - j. cole   modified version of putstg9 that saves
@@ -54,7 +54,7 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   complex :: es(la,levs)               !< Variable description\f$[units]\f$
   complex :: gll(latotal)              !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf
@@ -101,15 +101,15 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   !
   ibuf(3) = iphis
   call putspn (nf,phis,la, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   ibuf,max,ipio,ok)
+               lsrtotal,latotal,lmtotal,gll, &
+               ibuf,max,ipio,ok)
   !
   !     * save ln(ps) in pascals.
   !
   ibuf(3) = ilnsp
   call putspn (nf,ps,la, &
-                   lsrtotal,latotal,lmtotal,gll, &
-                   ibuf,max,ipio,ok)
+               lsrtotal,latotal,lmtotal,gll, &
+               ibuf,max,ipio,ok)
   !
   !     * save temperature for ilev levels.
   !
@@ -117,8 +117,8 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   do l = 1,ilev
     ibuf(4) = lh(l)
     call putspn (nf,t(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
   end do ! loop 310
   !
   !     * save vorticity and divergence in pairs for each level.
@@ -128,13 +128,13 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
 
     ibuf(3) = ivort
     call putspn (nf,p(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
 
     ibuf(3) = idiv
     call putspn (nf,c(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
   end do ! loop 410
   !
   !     * moisture variable saved for levs levels.
@@ -145,8 +145,8 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
     l = (ilev - levs) + n
     ibuf(4) = lh(l)
     call putspn (nf,es(1,n),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
   end do ! loop 510
   !
   return

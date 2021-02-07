@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine getcac2(eostpak,eostpal, &
-                         nlon,nlat,incd,iday,mday,mday1, &
-                         kount,ijpak,nuan,gg)
+                   nlon,nlat,incd,iday,mday,mday1, &
+                   kount,ijpak,nuan,gg)
   !
   !     * may 10/2012 - m.lazare. new version for gcm16:
   !     *                         - mdayt,mdayt1 passed in (as

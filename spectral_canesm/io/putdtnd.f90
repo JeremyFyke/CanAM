@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
-                         kount,la,lrlmt,ilev,levs,ls,lh, &
-                         lsrtotal,latotal,lmtotal,gll)
+                   kount,la,lrlmt,ilev,levs,ls,lh, &
+                   lsrtotal,latotal,lmtotal,gll)
 
   !     * feb 29/2012 - m.lazare.
   !
@@ -43,7 +43,7 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   complex :: estd(la,levs)         !< Variable description\f$[units]\f$
   complex :: gll(latotal)          !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf
@@ -90,8 +90,8 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   do l = 1,ilev
     ibuf(4) = lh(l)
     call putspn (nf,ttd(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
   end do ! loop 310
   !
   !     * save vorticity and divergence tendencies in pairs for each level.
@@ -101,13 +101,13 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
 
     ibuf(3) = ivort
     call putspn (nf,ptd(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
 
     ibuf(3) = idiv
     call putspn (nf,ctd(1,l),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
   end do ! loop 410
   !
   !     * moisture variable tendencies saved for levs levels.
@@ -118,8 +118,8 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
     l = (ilev - levs) + n
     ibuf(4) = lh(l)
     call putspn (nf,estd(1,n),la, &
-                      lsrtotal,latotal,lmtotal,gll, &
-                      ibuf,max,ipio,ok)
+                 lsrtotal,latotal,lmtotal,gll, &
+                 ibuf,max,ipio,ok)
   end do ! loop 510
   !
   return

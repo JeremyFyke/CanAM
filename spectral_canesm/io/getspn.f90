@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
-                        kind,nstep,name,nlevel,ok)
+                  kind,nstep,name,nlevel,ok)
   !
   !     * nov 03/03 - m.lazare. new routine to read spectral data into
   !     *                       reordered form for loadbalancing, and
@@ -13,7 +13,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !
   complex :: g(la)                 !< Variable description\f$[units]\f$
   complex :: wrk(latotal)          !< Variable description\f$[units]\f$
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer*4 :: mynode
   !
   !==================================================================
@@ -63,7 +63,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
     !
     mval = m
     mc = mc + 1
-    if (mc >= mstart .and. mc .le. mend) then
+    if (mc >= mstart .and. mc <= mend) then
       nl = lsrtotal(1,mval)
       nr = lsrtotal(1,mval + 1) - 1
       do n = nl,nr
@@ -74,7 +74,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
     !
     mval = lmtotal - m + 1
     mc = mc + 1
-    if (mc >= mstart .and. mc .le. mend) then
+    if (mc >= mstart .and. mc <= mend) then
       nl = lsrtotal(1,mval)
       nr = lsrtotal(1,mval + 1) - 1
       do n = nl,nr

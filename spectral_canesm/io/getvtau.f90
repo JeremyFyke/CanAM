@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
-                         irefyr,irefmn,iday,kount,ijpak,nuvt,gg)
+                   irefyr,irefmn,iday,kount,ijpak,nuvt,gg)
   !
 
   !     * dec 20, 2016 - j. cole.    modified code so it can read the data
@@ -156,7 +156,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
     ibuf2 = 1000000 * year_prev + 10000 * mon_prev + 100 * mm_dom(mon_prev)
     rewind nuvt
     call getggbx(vtaupak,nc4to8("VTAU"),nuvt, &
-                     nlon1,nlat,ibuf2,1,gg)
+                 nlon1,nlat,ibuf2,1,gg)
 
     !--- get field for next mid-month day
     if (mynode == 0) then
@@ -167,7 +167,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
     ibuf2 = 1000000 * year_next + 10000 * mon_next + 100 * mm_dom(mon_next)
     rewind nuvt
     call getggbx(vtaupal,nc4to8("VTAU"),nuvt, &
-                     nlon1,nlat,ibuf2,1,gg)
+                 nlon1,nlat,ibuf2,1,gg)
 
     !--- interpolate to current day
     day1 = real(mm_doy(mon_prev))
@@ -198,7 +198,7 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
     ibuf2 = 1000000 * year_next + 10000 * mon_next + 100 * mm_dom(mon_next)
     rewind nuvt
     call getggbx(vtaupal,nc4to8("VTAU"),nuvt, &
-                     nlon1,nlat,ibuf2,1,gg)
+                 nlon1,nlat,ibuf2,1,gg)
   end if
 
   return

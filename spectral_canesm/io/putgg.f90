@@ -172,8 +172,8 @@ subroutine putgg(ggpak,ilg1,ilat,khem,npgg,kount, &
     sz     = ilat * ilg1
     gbuf => xpak(1:ilg1 * nlat)
     call wrap_gather(gll , sz, my_real_type, &
-                         gbuf, sz, my_real_type, &
-                         master, agcm_commwrld, ierr)
+                     gbuf, sz, my_real_type, &
+                     master, agcm_commwrld, ierr)
 
     ! write out global gathered field
     if (mynode == 0) then

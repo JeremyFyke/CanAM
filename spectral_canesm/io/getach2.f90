@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
-                         mday,mday1,mon,mon1,kount,ijpak,nuan,la,gg)
+                   mday,mday1,mon,mon1,kount,ijpak,nuan,la,gg)
   !
   !     * may 10/2012 - m.lazare. new version for gcm16:
   !     *                         - mdayt,mdayt1 passed in (as
@@ -79,7 +79,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       rewind nuan
       do   l = 1,levair
         call getggbx(fairpak(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon1, &
-                        la(l),gg)
+                     la(l),gg)
       end do ! loop 8
       !
       do l = 1,levair
@@ -104,14 +104,14 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       !
       do  l = 1,levair
         call getggbx(fairpak(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon1, &
-                       la(l),gg)
+                     la(l),gg)
       end do ! loop 20
       !
       rewind nuan
       !
       do  l = 1,levair
         call getggbx(fairpal(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon, &
-                       la(l),gg)
+                     la(l),gg)
       end do ! loop 30
       !
       lon = nlon - 1
@@ -137,7 +137,7 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
       !
       do  l = 1,levair
         call getggbx(fairpal(1,l),nc4to8("FAIR"),nuan,nlon,nlat,mon, &
-                        la(l),gg)
+                     la(l),gg)
       end do ! loop 230
     end if
     !

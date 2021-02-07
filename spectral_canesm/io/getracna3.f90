@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
-                           indxna,itrnam,itric,itrlvs,itrlvf, &
-                           ijpak,nlon,nlat,gg)
+                     indxna,itrnam,itric,itrlvs,itrlvf, &
+                     ijpak,nlon,nlat,gg)
   !
   !     * feb 20/2004 - j.scinocca. new version (getracna3) for gcm13d
   !     *                           onward, passing in and using itrlvs

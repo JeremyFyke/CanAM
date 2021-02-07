@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine getozon2(ozpak,ozpal,name, &
-                          lo,nlon,nlat,levoz,incd,iday,mday, &
-                          kount,ijpak,nuan,gg)
+                    lo,nlon,nlat,levoz,incd,iday,mday, &
+                    kount,ijpak,nuan,gg)
   !
   !     * jul 31/09 - m.lazare. new routine for gcm15i.
   !     *                       - gets ozone at "MDAY".
@@ -127,7 +127,7 @@ subroutine getozon2(ozpak,ozpal,name, &
       rewind nuan
       do  l = 1,levoz
         call getggbx(ozpak(1,l),name,nuan,nlon,nlat,mday, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 10
       !
       do l = 1,levoz
@@ -153,13 +153,13 @@ subroutine getozon2(ozpak,ozpal,name, &
       rewind nuan
       do  l = 1,levoz
         call getggbx(ozpak(1,l),name,nuan,nlon,nlat,jour1, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 22
       !
       rewind nuan
       do  l = 1,levoz
         call getggbx(ozpal(1,l),name,nuan,nlon,nlat,jour, &
-                       lh(l),gg)
+                     lh(l),gg)
       end do ! loop 32
       !
       lon = nlon - 1
@@ -186,7 +186,7 @@ subroutine getozon2(ozpak,ozpal,name, &
       !
       do  l = 1,levoz
         call getggbx(ozpal(1,l),name,nuan,nlon,nlat,jour, &
-                        lh(l),gg)
+                     lh(l),gg)
       end do ! loop 232
     end if
 

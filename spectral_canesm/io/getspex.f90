@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
-                         latotal,lmtotal,lsrtotal,gll)
+                   latotal,lmtotal,lsrtotal,gll)
   !
   !     * nov 03/03 - m.lazare. new version based on getspe, which
   !     *                       calls new routine "GETSPN" using
@@ -46,7 +46,7 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
 
   integer, intent(in), dimension(1) :: ls !< Variable description\f$[units]\f$
   integer, intent(in), dimension(1) :: lh !< Variable description\f$[units]\f$
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf
   !==================================================================
   ! physical (adjustable) parameters
@@ -73,19 +73,19 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !     * log of surface pressure (newtons /m**2) converted from mb.
   !
   call getspn(nf,ps,gll,latotal,lmtotal,la,lm,lsrtotal, &
-                  nc4to8("SPEC"),0,nc4to8("LNSP"),1,ok)
+              nc4to8("SPEC"),0,nc4to8("LNSP"),1,ok)
   if (mynode == 0) ps(1) = ps(1) + log(100.) * sqrt(2.0)
   !
   !     * mountains (m/sec)**2.
   !
   call getspn(nf,phis,gll,latotal,lmtotal,la,lm,lsrtotal, &
-                  nc4to8("SPEC"),0,nc4to8("PHIS"),1,ok)
+              nc4to8("SPEC"),0,nc4to8("PHIS"),1,ok)
   !
   !     * temperature  (deg k).
   !
   do l = 1,ilev
     call getspn(nf,t(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                  nc4to8("SPEC"),0,nc4to8("TEMP"),lh(l),ok)
+                nc4to8("SPEC"),0,nc4to8("TEMP"),lh(l),ok)
   end do ! loop 250
   !
   !     * vorticity and divergence (1./sec).
@@ -93,10 +93,10 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !
   do l = 1,ilev
     call getspn(nf,p(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                  nc4to8("SPEC"),0,nc4to8("VORT"),ls(l),ok)
+                nc4to8("SPEC"),0,nc4to8("VORT"),ls(l),ok)
     !
     call getspn(nf,c(1,l),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                  nc4to8("SPEC"),0,nc4to8(" DIV"),ls(l),ok)
+                nc4to8("SPEC"),0,nc4to8(" DIV"),ls(l),ok)
     if (.not.idiv) call scof2(c(1,l),la,1,0)
   end do ! loop 350
   !
@@ -106,7 +106,7 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   do n = 1,levs
     l = (ilev - levs) + n
     call getspn(nf, es(1,n),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                  nc4to8("SPEC"),0,nc4to8("  ES"),lh(l),ok)
+                nc4to8("SPEC"),0,nc4to8("  ES"),lh(l),ok)
   end do ! loop 450
   return
   !------------------------------------------------------------------

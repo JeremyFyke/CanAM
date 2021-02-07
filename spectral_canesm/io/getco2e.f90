@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
-                         irefyr,irefmn,iday,kount,ijpak,nuem,gg)
+                   irefyr,irefmn,iday,kount,ijpak,nuem,gg)
   !
 
   !     * april 28, 2018 - m. lazare.    routine built on getco2e, but
@@ -147,7 +147,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
     ib2p = year_prev * 100 + mon_prev
     rewind nuem
     call getggbx(co2epak,nc4to8(" CO2"),nuem, &
-                     nlon1,nlat,ib2p,1,gg)
+                 nlon1,nlat,ib2p,1,gg)
 
     !--- get field for next mid-month day
     if (mynode == 0) then
@@ -158,7 +158,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
     ib2n = year_next * 100 + mon_next
     rewind nuem
     call getggbx(co2epal,nc4to8(" CO2"),nuem, &
-                     nlon1,nlat,ib2n,1,gg)
+                 nlon1,nlat,ib2n,1,gg)
 
     !--- interpolate to current day
     day1 = real(mm_doy(mon_prev))
@@ -189,7 +189,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
     ib2n = year_next * 100 + mon_next
     rewind nuem
     call getggbx(co2epal,nc4to8(" CO2"),nuem, &
-                     nlon1,nlat,ib2n,1,gg)
+                 nlon1,nlat,ib2n,1,gg)
   end if
 
   return

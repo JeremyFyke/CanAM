@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine putspnr(nf,g,la, &
-                         lsrtotal,latotal,lmtotal,gll, &
-                         jbuf,maxj,ipiosw,ok)
+                   lsrtotal,latotal,lmtotal,gll, &
+                   jbuf,maxj,ipiosw,ok)
 
   !     * may 01/18 - s.kharin.  write re-ordered fields.
   !     * oct 11/06 - f.majaess (replace direct binary "DATA" record
@@ -31,7 +31,7 @@ subroutine putspnr(nf,g,la, &
   complex :: gll(latotal)              !< Variable description\f$[units]\f$
   complex :: fll(latotal)
 
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(8) :: jbuf !< Variable description\f$[units]\f$
 
   integer*4 :: mynode
@@ -79,8 +79,8 @@ subroutine putspnr(nf,g,la, &
     master =  0
     sz     =  la
     call wrap_gather(g,      sz,            my_cmplx_type, &
-                         gll,    sz,            my_cmplx_type, &
-                         master, agcm_commwrld, ierr)
+                     gll,    sz,            my_cmplx_type, &
+                     master, agcm_commwrld, ierr)
 
     if (mynode == 0) then
 

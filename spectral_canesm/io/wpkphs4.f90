@@ -117,8 +117,8 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   !     * hard code "XBUF" dimension due to problem with "NANS" initialization
   !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
-  real :: xbuf(205120)
-  real :: gbuf(205120)
+  real, dimension(205120) :: xbuf
+  real, dimension(205120) :: gbuf
   integer*4 :: sz
   integer*4 :: master
   integer*4 :: ierr
@@ -150,8 +150,8 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
     !
     if (nnode > 1) then
       call wrap_gather(g(jx) , sz,            my_int_type, &
-                           xbuf  , sz,            my_int_type, &
-                           master, agcm_commwrld, ierr)
+                       xbuf  , sz,            my_int_type, &
+                       master, agcm_commwrld, ierr)
     else
       xbuf(1:lon * nlat) = g(jx:jx + ilat * lon - 1)
     end if

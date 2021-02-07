@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine putspn(nf,g,la, &
-                        lsrtotal,latotal,lmtotal,gll, &
-                        jbuf,maxj,ipiosw,ok)
+                  lsrtotal,latotal,lmtotal,gll, &
+                  jbuf,maxj,ipiosw,ok)
 
   !     * oct 11/06 - f.majaess (replace direct binary "DATA" record
   !     *                        writes by "PUTFLD2" calls).
@@ -29,7 +29,7 @@ subroutine putspn(nf,g,la, &
   complex :: g(la)                     !< Variable description\f$[units]\f$
   complex :: gll(latotal)              !< Variable description\f$[units]\f$
 
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description\f$[units]\f$
   integer, intent(in), dimension(8) :: jbuf !< Variable description\f$[units]\f$
 
   integer*4 :: mynode
@@ -77,8 +77,8 @@ subroutine putspn(nf,g,la, &
     master =  0
     sz     =  la
     call wrap_gather(g,      sz,            my_cmplx_type, &
-                         gll,    sz,            my_cmplx_type, &
-                         master, agcm_commwrld, ierr)
+                     gll,    sz,            my_cmplx_type, &
+                     master, agcm_commwrld, ierr)
 
     if (mynode == 0) then
 

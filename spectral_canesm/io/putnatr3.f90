@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
-                          khem,ntrac,itrnam,itrlvs,itrlvf, &
-                          indxna,ntracn,gll,wrks)
+                    khem,ntrac,itrnam,itrlvs,itrlvf, &
+                    indxna,ntracn,gll,wrks)
   !
   !     * jan 05/04 - m.lazare.   modified for revised model structure
   !     *                         following ibm conversion.
@@ -79,7 +79,7 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
     ibuf3 = itrnam(n)
     do l = itrlvs(n),itrlvf(n)
       call putgg(tracnap(1,l,nn),lon1,ilat,khem,npgg,ibuf2,nf, &
-                      ibuf3,lh(l),gll,wrks)
+                 ibuf3,lh(l),gll,wrks)
     end do ! loop 200
   end do ! loop 300
   !-----------------------------------------------------------------------

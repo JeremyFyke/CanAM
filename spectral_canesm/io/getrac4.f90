@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
-                          indxa,itrnam,itric, &
-                          latotal,lmtotal,lsrtotal,gll)
+                   indxa,itrnam,itric, &
+                   latotal,lmtotal,lsrtotal,gll)
   !
   !     * nov 03/03 - m.lazare.   new version based on getrac3, which
   !     *                         calls new routine "GETSPEN" using
@@ -65,7 +65,7 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
       nam = itrnam(n)
       do l = 1,ilev
         call getspn(nf,trac(1,l,na),gll,latotal,lmtotal,la,lm,lsrtotal, &
-                     nc4to8("SPEC"),0,nam,lh(l),ok)
+                    nc4to8("SPEC"),0,nam,lh(l),ok)
       end do ! loop 200
     end if
   end do ! loop 300

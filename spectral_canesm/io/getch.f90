@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
-                       eaocpak,eaocpal,eabcpak,eabcpal, &
-                       easlpak,easlpal,eashpak,eashpal, &
-                       nlon,nlat,incd,irefyr,iday,kount,ijpak,nuan,gg)
+                 eaocpak,eaocpal,eabcpak,eabcpal, &
+                 easlpak,easlpal,eashpak,eashpal, &
+                 nlon,nlat,incd,irefyr,iday,kount,ijpak,nuan,gg)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block

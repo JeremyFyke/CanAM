@@ -4,7 +4,7 @@
 !! @author Routine author name(s)
 !
 subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
-                          incd,irefyr,iday,kount,ijpak,nuan,gg)
+                    incd,irefyr,iday,kount,ijpak,nuan,gg)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block

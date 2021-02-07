@@ -4,14 +4,14 @@
 !! @author Routine author name(s)
 !
 subroutine get_zonal(dataout, & ! output
-                           nlat, & ! input
-                           nlon, &
-                           ilat, &
-                           igrid, &
-                           iday, &
-                           nf, &
-                           nlev, &
-                           cname)
+                     nlat, & ! input
+                     nlon, &
+                     ilat, &
+                     igrid, &
+                     iday, &
+                     nf, &
+                     nlev, &
+                     cname)
 
   !
   !     * dec 21/16 - j. cole
@@ -59,14 +59,14 @@ subroutine get_zonal(dataout, & ! output
   ! output data
   !
 
-  real, intent(out) :: dataout (igrid,nlev)
+  real, intent(out) , dimension(igrid,nlev) :: dataout
 
   !
   ! local data
   !
   logical :: ok
 
-  real :: dataloc (nlat,nlev)
+  real, dimension(nlat,nlev) :: dataloc
 
   integer :: maxx
   integer :: iz
@@ -120,7 +120,7 @@ subroutine get_zonal(dataout, & ! output
 
   iz = 1
   call getfld2(nf,dataloc,nc4to8("GRID"),iday,nc4to8(cname), &
-                   iz,ibuf,maxx,ok)
+               iz,ibuf,maxx,ok)
 
   if (.not. ok) then
     print * , '0PROBLEM WITH DATA'

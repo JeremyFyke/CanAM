@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
-                           eswapak,eswapal, &
-                           nlon,nlat,levwf,incd,iday,mday,mday1, &
-                           kount,ijpak,nuan,lf,gg)
+                     eswapak,eswapal, &
+                     nlon,nlat,levwf,incd,iday,mday,mday1, &
+                     kount,ijpak,nuan,lf,gg)
   !
   !     * may 10/2012 - m.lazare. new version for gcm16:
   !     *                         - mdayt,mdayt1 passed in (as
@@ -89,17 +89,17 @@ subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
       rewind nuan
       do   l = 1,levwf
         call getggbx(ebwapak(1,l),nc4to8("EBWA"),nuan,nlon,nlat,iday, &
-                        levf(l),gg)
+                     levf(l),gg)
       end do ! loop 8
       !
       do   l = 1,levwf
         call getggbx(eowapak(1,l),nc4to8("EOWA"),nuan,nlon,nlat,iday, &
-                        levf(l),gg)
+                     levf(l),gg)
       end do ! loop 9
       !
       do  l = 1,levwf
         call getggbx(eswapak(1,l),nc4to8("ESWA"),nuan,nlon,nlat,iday, &
-                        levf(l),gg)
+                     levf(l),gg)
       end do ! loop 10
       !
       do l = 1,levwf
@@ -129,34 +129,34 @@ subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
       !
       do  l = 1,levwf
         call getggbx(ebwapak(1,l),nc4to8("EBWA"),nuan,nlon,nlat,jour1, &
-                       levf(l),gg)
+                     levf(l),gg)
       end do ! loop 20
       !
       do  l = 1,levwf
         call getggbx(eowapak(1,l),nc4to8("EOWA"),nuan,nlon,nlat,jour1, &
-                       levf(l),gg)
+                     levf(l),gg)
       end do ! loop 21
       !
       do  l = 1,levwf
         call getggbx(eswapak(1,l),nc4to8("ESWA"),nuan,nlon,nlat,jour1, &
-                       levf(l),gg)
+                     levf(l),gg)
       end do ! loop 22
       !
       rewind nuan
       !
       do  l = 1,levwf
         call getggbx(ebwapal(1,l),nc4to8("EBWA"),nuan,nlon,nlat,jour, &
-                       levf(l),gg)
+                     levf(l),gg)
       end do ! loop 30
       !
       do  l = 1,levwf
         call getggbx(eowapal(1,l),nc4to8("EOWA"),nuan,nlon,nlat,jour, &
-                       levf(l),gg)
+                     levf(l),gg)
       end do ! loop 31
       !
       do  l = 1,levwf
         call getggbx(eswapal(1,l),nc4to8("ESWA"),nuan,nlon,nlat,jour, &
-                       levf(l),gg)
+                     levf(l),gg)
       end do ! loop 32
       !
       lon = nlon - 1
@@ -185,17 +185,17 @@ subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
       !
       do  l = 1,levwf
         call getggbx(ebwapal(1,l),nc4to8("EBWA"),nuan,nlon,nlat,jour, &
-                        levf(l),gg)
+                     levf(l),gg)
       end do ! loop 230
       !
       do  l = 1,levwf
         call getggbx(eowapal(1,l),nc4to8("EOWA"),nuan,nlon,nlat,jour, &
-                        levf(l),gg)
+                     levf(l),gg)
       end do ! loop 231
       !
       do  l = 1,levwf
         call getggbx(eswapal(1,l),nc4to8("ESWA"),nuan,nlon,nlat,jour, &
-                        levf(l),gg)
+                     levf(l),gg)
       end do ! loop 232
     end if
     !

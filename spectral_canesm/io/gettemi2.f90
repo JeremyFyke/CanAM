@@ -4,16 +4,16 @@
 !! @author Routine author name(s)
 !
 subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
-                           sstkpak,sfirpak,sairpal,ssfcpal, &
-                           sbiopal,sshipal,sstkpal,sfirpal, &
-                           oairpak,osfcpak,obiopak,oshipak, &
-                           ostkpak,ofirpak,oairpal,osfcpal, &
-                           obiopal,oshipal,ostkpal,ofirpal, &
-                           bairpak,bsfcpak,bbiopak,bshipak, &
-                           bstkpak,bfirpak,bairpal,bsfcpal, &
-                           bbiopal,bshipal,bstkpal,bfirpal, &
-                           nlon,nlat,incd,irefyr,iday,kount, &
-                           ijpak,nuan,gg)
+                     sstkpak,sfirpak,sairpal,ssfcpal, &
+                     sbiopal,sshipal,sstkpal,sfirpal, &
+                     oairpak,osfcpak,obiopak,oshipak, &
+                     ostkpak,ofirpak,oairpal,osfcpal, &
+                     obiopal,oshipal,ostkpal,ofirpal, &
+                     bairpak,bsfcpak,bbiopak,bshipak, &
+                     bstkpak,bfirpak,bairpal,bsfcpal, &
+                     bbiopal,bshipal,bstkpal,bfirpal, &
+                     nlon,nlat,incd,irefyr,iday,kount, &
+                     ijpak,nuan,gg)
   !
   !     * april 17, 2015 - m.lazare.     cosmetic revision (same name kept)
   !     *                                to have "keeptim" common block

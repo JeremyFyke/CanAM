@@ -4,9 +4,9 @@
 !! @author Routine author name(s)
 !
 subroutine getdue(nf,spotpak,st01pak,st02pak, &
-                          st03pak,st04pak,st06pak,st13pak, &
-                          st14pak,st15pak,st16pak,st17pak, &
-                          ijpak,nlon,nlat,gg)
+                  st03pak,st04pak,st06pak,st13pak, &
+                  st14pak,st15pak,st16pak,st17pak, &
+                  ijpak,nlon,nlat,gg)
   !
   !     * may/08 - y.peng. new routine for gcm16 to get
   !     *                  fields required for new dust

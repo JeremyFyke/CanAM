@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
-                          lsrtotal,latotal,lmtotal,gll, &
-                          itrac,ntrspec,ntrac,itrnam,indxa)
+                    lsrtotal,latotal,lmtotal,gll, &
+                    itrac,ntrspec,ntrac,itrnam,indxa)
 
   !     * nov 04/03 - m.lazare.   new version to support mpi, which uses
   !     *                         new variable "IPIOSW" and work array "GLL".
@@ -37,7 +37,7 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
   integer, intent(in) :: ntrspec
   integer :: nc4to8
   !
-  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description \f$[units]\f$
+  integer, intent(in), dimension(2,lmtotal + 1) :: lsrtotal !< Variable description \f$[units]\f$
   integer, intent(in), dimension(ilev) :: lh !< Variable description \f$[units]\f$
   integer, dimension(8) :: ibuf !< Variable description \f$[units]\f$
   !
@@ -69,7 +69,7 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
   end if
   !
   call setlab(ibuf,nc4to8("SPEC"),ibuf2,nc4to8("TRAC"),0, - 1,1, &
-                  lrlmt,0)
+              lrlmt,0)
   !
   do na = 1,ntrspec
     n = indxa(na)
@@ -77,8 +77,8 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
     do l = 1,ilev
       ibuf(4) = lh(l)
       call putspn (nf,trac(1,l,na),la, &
-                         lsrtotal,latotal,lmtotal,gll, &
-                         ibuf,max,ipio,ok)
+                   lsrtotal,latotal,lmtotal,gll, &
+                   ibuf,max,ipio,ok)
     end do ! loop 200
   end do ! loop 300
   !-----------------------------------------------------------------------

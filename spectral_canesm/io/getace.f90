@@ -4,8 +4,8 @@
 !! @author Routine author name(s)
 !
 subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
-                        esdtpak,esitpak,esstpak,esotpak,esptpak, &
-                        esrtpak,ijpak,nlon,nlat,gg)
+                  esdtpak,esitpak,esstpak,esotpak,esptpak, &
+                  esrtpak,ijpak,nlon,nlat,gg)
   !
   !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
   !     *                                ebbt,eobt,ebft,eoft

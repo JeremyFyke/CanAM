@@ -68,18 +68,18 @@ subroutine getgbnrx(ggpak,name,nf,nlon,nlat,iday,gg)
   maxx = ( nlon * nlat + 8) * machine
   call getfld2(nf,gg,nc4to8("GRID"),iday,name,1,ibuf,maxx,ok)
   if (.not.ok) then
-  !     * error exit - stop if grid missing or wrong size.    
+    !     * error exit - stop if grid missing or wrong size.
     write(6,6020) iday,name,nlon,nlat
     call xit('GETGBNRX', - 1)
   end if
   write(6,6025) ibuf
   if (ibuf(5) /= nlon) then
-    !     * error exit - stop if grid missing or wrong size.    
+    !     * error exit - stop if grid missing or wrong size.
     write(6,6020) iday,name,nlon,nlat
     call xit('GETGBNRX', - 1)
   end if
   if (ibuf(6) /= nlat) then
-    !     * error exit - stop if grid missing or wrong size.    
+    !     * error exit - stop if grid missing or wrong size.
     write(6,6020) iday,name,nlon,nlat
     call xit('GETGBNRX', - 1)
   end if

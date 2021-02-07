@@ -10,8 +10,12 @@ subroutine getso2(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   !
   !     * jan 30/07 - x.ma. read emissions from aerocom.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ijpak
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: nc4to8
   !
   !     * invariant fields:
   !

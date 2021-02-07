@@ -27,8 +27,26 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   !
   !     * read-in transient emission data.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: iday
+  integer :: ijpak
+  integer :: imdh
+  integer :: incd
+  integer :: irefyr
+  integer :: isavdts
+  integer :: iyear
+  integer :: kount
+  integer :: myrssti
+  integer :: nlat
+  integer :: nlon
+  integer :: nuan
+  integer :: nc4to8
+  real :: w1
+  real :: w2
   !
   !     * 2d emission fields.
   !

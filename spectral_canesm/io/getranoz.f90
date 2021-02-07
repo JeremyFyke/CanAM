@@ -16,8 +16,28 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   !     *                            transient ozone. based on routine
   !     *                            getch developed by knut.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: iday
+  integer :: ijpak
+  integer :: imdh
+  integer :: incd
+  integer :: irefyr
+  integer :: isavdts
+  integer :: iyear
+  integer :: kount
+  integer :: l
+  integer :: levoz
+  integer :: myrssti
+  integer :: name
+  integer :: nlat
+  integer :: nlon
+  integer :: nuan
+  real :: w1
+  real :: w2
   !
   !     * surface emissions/concentrations.
   !

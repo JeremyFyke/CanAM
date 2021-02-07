@@ -13,8 +13,29 @@ subroutine putdtnd(nf ,ptd,ctd,ttd,estd, &
   !     * all fields are written unpacked.
   !     * ls,lh = output label values for full,half levels.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf2
+  integer :: idiv
+  integer :: ies
+  integer :: ilev
+  integer :: ipio
+  integer :: isavdts
+  integer :: itmp
+  integer :: ivort
+  integer :: iyear
+  integer :: iymdh
+  integer :: kount
+  integer :: l
+  integer :: la
+  integer :: latotal
+  integer :: levs
+  integer :: lmtotal
+  integer :: lrlmt
+  integer :: max
+  integer :: myrssti
+  integer :: n
+  integer :: nf
+  integer :: nc4to8
 
   complex :: ttd(la,ilev)          !< Variable description\f$[units]\f$
   complex :: ptd(la,ilev)          !< Variable description\f$[units]\f$

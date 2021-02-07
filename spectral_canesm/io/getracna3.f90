@@ -18,8 +18,19 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   !
   !     * selectively gets non-advected tracers for spectral case.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ijpak
+  integer :: ilev
+  integer :: itrac
+  integer :: l
+  integer :: n
+  integer :: nam
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: nn
+  integer :: ntrac
+  integer :: ntracn
   !
   real, dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
   integer, dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$

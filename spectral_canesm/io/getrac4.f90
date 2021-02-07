@@ -16,8 +16,21 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !     * selectively gets the input spectral tracer fields, under control
   !     * of "ITRIC".
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ilev
+  integer :: itrac
+  integer :: l
+  integer :: la
+  integer :: latotal
+  integer :: lm
+  integer :: lmtotal
+  integer :: n
+  integer :: na
+  integer :: nam
+  integer :: nf
+  integer :: ntrac
+  integer :: ntraca
+  integer :: nc4to8
 
   complex :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
   complex :: gll(latotal)         !< Variable description\f$[units]\f$

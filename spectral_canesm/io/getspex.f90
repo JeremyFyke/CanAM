@@ -24,8 +24,17 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !
   !     * note - if any field is missing, the program stops.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ilev
+  integer :: l
+  integer :: la
+  integer :: latotal
+  integer :: levs
+  integer :: lm
+  integer :: lmtotal
+  integer :: n
+  integer :: nf
+  integer :: nc4to8
 
   complex :: phis(1)     !< Variable description\f$[units]\f$
   complex :: ps(1)       !< Variable description\f$[units]\f$

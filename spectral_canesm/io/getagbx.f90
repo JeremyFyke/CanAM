@@ -18,11 +18,22 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   !     * just a copy of the first point in the row.
   !     * iday is the day of the year.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf
+  integer :: idat
+  integer, intent(in) :: iday
+  integer :: ilat
+  integer :: intsize
+  integer :: machine
+  integer :: maxx
+  integer, intent(in) :: name
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer :: nc4to8
   !
-  real, dimension(1) :: ggpak !< Variable description\f$[units]\f$
-  real, dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: ggpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

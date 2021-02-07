@@ -18,15 +18,35 @@ subroutine getcac2(eostpak,eostpal, &
   !     *                                eost (used to be done before
   !     *                                in getchem2).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  real :: edmspak
+  real :: edmspal
+  integer :: i
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: incd
+  integer :: jour
+  integer :: jour1
+  integer, intent(in) :: kount
+  integer :: lon
+  integer, intent(in) :: mday
+  integer, intent(in) :: mday1
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
+  integer :: nc4to8
+  real :: w1
+  real :: w2
   !
   !     * surface emissions/concentrations.
   !
-  real, dimension(ijpak) :: eostpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eostpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eostpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: eostpal !< Variable description\f$[units]\f$
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

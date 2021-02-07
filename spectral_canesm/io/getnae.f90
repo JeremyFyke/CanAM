@@ -11,8 +11,12 @@ subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
   !     *                                ehev. (used to be done before in
   !     *                                getchem2).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ijpak
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: nc4to8
   !
   !     * invariant fields:
   !

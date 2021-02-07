@@ -52,8 +52,24 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   !     * output: g    = packed array preceded by the eight word
   !     *                label ibuf.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: i
+  integer :: idat
+  integer :: ilat
+  integer :: ilev
+  integer :: intsize
+  integer :: j
+  integer :: jbuf
+  integer :: jx
+  integer :: l
+  integer :: lev
+  integer :: lon
+  integer :: lon1
+  integer :: machine
+  integer :: nf
+  integer :: nlat
+  integer :: nlev
+  integer :: nc4to8
   !
   integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf

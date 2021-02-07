@@ -25,8 +25,20 @@ subroutine getggbx(ggpak,name,nf,nlon,nlat,itim,lvl,gg)
   !     * must be specified for ibuf(4), i.e. the level indicator (rather
   !     * than assuming ibuf(4)=1).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf
+  integer :: idat
+  integer :: ilat
+  integer :: intsize
+  integer :: itim
+  integer :: lvl
+  integer :: machine
+  integer :: maxx
+  integer :: name
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: nc4to8
   !
   real, dimension(1) :: ggpak !< Variable description\f$[units]\f$
   real, dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$

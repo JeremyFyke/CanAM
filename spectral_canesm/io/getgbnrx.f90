@@ -22,8 +22,19 @@ subroutine getgbnrx(ggpak,name,nf,nlon,nlat,iday,gg)
   !     * except that the input file is not rewound (to be used to save
   !     * i/o on operations that work with sequential data).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf
+  integer :: idat
+  integer :: iday
+  integer :: ilat
+  integer :: intsize
+  integer :: machine
+  integer :: maxx
+  integer :: name
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: nc4to8
   !
   real, dimension(1) :: ggpak !< Variable description\f$[units]\f$
   real, dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$

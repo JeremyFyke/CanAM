@@ -14,8 +14,26 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   !     * save tracer field onto model grid history file,
   !     * if ntracn/=0 (when spectral model option selected).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf2
+  integer :: ibuf3
+  integer :: ijpak
+  integer :: ilat
+  integer :: ilev
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: khem
+  integer :: kount
+  integer :: l
+  integer :: lon1
+  integer :: myrssti
+  integer :: n
+  integer :: nf
+  integer :: nn
+  integer :: npgg
+  integer :: ntrac
+  integer :: ntracn
   !
   real, dimension(ijpak,ilev,ntracn) :: tracnap !< Variable description\f$[units]\f$
   real :: gll( * ) !< Variable description\f$[units]\f$

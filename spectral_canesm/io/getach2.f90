@@ -15,19 +15,39 @@ subroutine getach2(fairpak,fairpal,nlon,nlat,levair,incd,iday, &
   !     *                                gcm15i to read in aircraft
   !     *                                emissions.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: incd
+  integer, intent(in) :: kount
+  integer :: l
+  integer, intent(in) :: levair
+  integer :: lon
+  integer, intent(in) :: mday
+  integer, intent(in) :: mday1
+  integer, intent(in) :: mon
+  integer, intent(in) :: mon1
+  integer, intent(in) :: nlat
+  integer :: nc4to8
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
+  real :: w1
+  real :: w2
   !
   !     * aircraft emissions.
   !
   !     * multi-level species.
   !
-  real, dimension(ijpak,levair) :: fairpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levair) :: fairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levair) :: fairpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levair) :: fairpal !< Variable description\f$[units]\f$
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
-  integer, dimension(levair) :: la !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levair) :: la !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -12,27 +12,31 @@ subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
   !     *                                (used to be done before in
   !     *                                getchem2).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer :: nc4to8
   !
   !     * invariant fields:
   !
-  real, dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
   !
-  real, dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
   !
-  real, dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
-  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

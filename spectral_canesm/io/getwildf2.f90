@@ -17,8 +17,28 @@ subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
   !
   !     * read in wildfire emissions from aerocom
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: iday
+  integer :: ijpak
+  integer :: incd
+  integer :: jour
+  integer :: jour1
+  integer :: kount
+  integer :: l
+  integer :: levwf
+  integer :: lon
+  integer :: mday
+  integer :: mday1
+  integer :: nlat
+  integer :: nlon
+  integer :: nuan
+  integer :: nc4to8
+  real :: w1
+  real :: w2
   !
   !     * surface emissions/concentrations.
   !

@@ -16,8 +16,28 @@ subroutine getwfh2(fbbcpak,fbbcpal,nlon,nlat,levwf,incd,iday, &
   !     *                                (used to be done before in
   !     *                                getchem2).
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: iday
+  integer :: ijpak
+  integer :: incd
+  integer :: kount
+  integer :: l
+  integer :: levwf
+  integer :: lon
+  integer :: mday
+  integer :: mday1
+  integer :: mon
+  integer :: mon1
+  integer :: nlat
+  integer :: nlon
+  integer :: nuan
+  integer :: nc4to8
+  real :: w1
+  real :: w2
   !
   !     * surface emissions/concentrations.
   !

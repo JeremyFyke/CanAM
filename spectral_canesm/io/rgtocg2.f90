@@ -20,8 +20,22 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   !     * fields from the "AN" file.
   !     * "RGTOCG" should ** not ** be used.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: i
+  integer :: ilat
+  integer :: j
+  integer :: jend
+  integer :: jne
+  integer :: jnp
+  integer :: jse
+  integer :: jsp
+  integer :: jstart
+  integer :: lon
+  integer :: ni
+  integer :: nl
+  integer :: nlat
+  integer :: nlath
+  integer :: nlatq
   !
   real :: pako(lon * ilat) !< Variable description\f$[units]\f$
   real :: paki(lon + 1,nlat) !< Variable description\f$[units]\f$

@@ -16,8 +16,16 @@ subroutine putspnr(nf,g,la, &
   !     * saves global spectral forecast on restart file.
   !     * all fields are written unpacked.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf
+  integer :: idat
+  integer :: ipiosw
+  integer :: la
+  integer :: latotal
+  integer :: lmtotal
+  integer :: maxj
+  integer :: maxx
+  integer :: nf
 
   complex :: g(la)                     !< Variable description\f$[units]\f$
   complex :: gll(latotal)              !< Variable description\f$[units]\f$

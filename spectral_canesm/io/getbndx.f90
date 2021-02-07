@@ -41,20 +41,47 @@ subroutine getbndx(gtpak,  gtpal,  gtpam, &
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
 
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer, intent(in) :: iday
+  integer :: imdh
+  integer :: imo
+  integer :: imot
+  integer, intent(in) :: incd
+  integer :: isavdts
+  integer :: iyear
+  integer :: iymdh
+  integer :: iyrmo
+  integer :: iyrmot
+  integer :: jour
+  integer :: jour1
+  integer, intent(in) :: kount
+  integer :: m
+  integer :: m1
+  integer :: mbuf1
+  integer :: mbuf2
+  integer, intent(inout) :: mday
+  integer :: mday1
+  integer :: myrssti
+  integer :: n
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer :: nuan
+  integer, intent(in) :: nugc
+  integer, intent(in) :: nugt
+  integer, intent(in) :: nusic
+  integer :: nc4to8
 
-  real   :: gtpak( * ) !< Variable description\f$[units]\f$
-  real   :: gtpal( * ) !< Variable description\f$[units]\f$
-  real   :: gtpam( * ) !< Variable description\f$[units]\f$
-  real  :: sicpak( * ) !< Variable description\f$[units]\f$
-  real  :: sicpal( * ) !< Variable description\f$[units]\f$
-  real  :: sicpam( * ) !< Variable description\f$[units]\f$
-  real :: sicnpak( * ) !< Variable description\f$[units]\f$
-  real :: sicnpal( * ) !< Variable description\f$[units]\f$
-  real :: sicnpam( * ) !< Variable description\f$[units]\f$
-  real :: maskpak( * ) !< Variable description\f$[units]\f$
-  real      :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in)   :: gtpak( * ) !< Variable description\f$[units]\f$
+  real, intent(in)   :: gtpal( * ) !< Variable description\f$[units]\f$
+  real, intent(in)   :: gtpam( * ) !< Variable description\f$[units]\f$
+  real, intent(in)  :: sicpak( * ) !< Variable description\f$[units]\f$
+  real, intent(in)  :: sicpal( * ) !< Variable description\f$[units]\f$
+  real, intent(in)  :: sicpam( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: sicnpak( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: sicnpal( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: sicnpam( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: maskpak( * ) !< Variable description\f$[units]\f$
+  real, intent(in)      :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

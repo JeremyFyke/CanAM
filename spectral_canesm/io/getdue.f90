@@ -12,8 +12,13 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
   !     *                  fields required for new dust
   !     *                  emission scheme.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ijpak
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: nc4to8
+  real :: st01pak
   !
   !     * invariant fields:
   !

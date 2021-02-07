@@ -48,8 +48,17 @@ subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
   !     *         ok   = logical :: switch. when the execution is incorrect
   !     *                ok is false.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: i
+  integer :: ilat
+  integer :: l
+  integer :: lev
+  integer :: lon
+  integer :: lon1
+  integer :: nf
+  integer :: nlat
+  integer :: nlev
+  integer :: nc4to8
 
   integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf !< Variable description\f$[units]\f$

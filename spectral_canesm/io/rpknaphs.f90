@@ -8,8 +8,18 @@ subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
 
   !     *                        new routine, based on rpkphs4, for na tracers
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: i
+  integer :: ilat
+  integer :: itrlvf
+  integer :: itrlvs
+  integer :: l
+  integer :: lev
+  integer :: lon
+  integer :: lon1
+  integer :: nf
+  integer :: nlat
+  integer :: nlev
 
   integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf

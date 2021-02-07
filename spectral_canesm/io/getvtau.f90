@@ -27,7 +27,26 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   ! larry solheim nov,2007
   !***********************************************************************
 
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: curr_year
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ibuf2
+  integer :: iday
+  integer :: ijpak
+  integer :: imdh
+  integer :: isavdts
+  integer :: iyear
+  integer :: kount
+  integer :: myrssti
+  integer :: nlat
+  integer :: nlon1
+  integer :: nuvt
+  integer :: nc4to8
+  real :: w1
+  real :: w2
 
   integer :: irefyr !< Reference year\f$[units]\f$
   integer :: irefmn !< Reference month\f$[units]\f$

@@ -16,7 +16,26 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   ! routine also depends on iyear, passed in via common /keeptim/.
   !***********************************************************************
 
-  implicit real (a - h,o - z), integer (i - n)
+  implicit none
+  real :: curr_year
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: ib2n
+  integer :: ib2p
+  integer :: iday
+  integer :: ijpak
+  integer :: isavdts
+  integer :: iyear
+  integer :: iymdh
+  integer :: kount
+  integer :: myrssti
+  integer :: nlat
+  integer :: nlon1
+  integer :: nuem
+  real :: w1
+  real :: w2
   integer :: irefyr !< Reference year\f$[units]\f$
   integer :: irefmn !< Reference month\f$[units]\f$
 
@@ -44,6 +63,7 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   integer :: year_next
   integer :: mon_prev
   integer :: mon_next
+  integer :: nc4to8
 
   !--- keeptime is required for iyear
   common /keeptim/ iyear,iymdh,myrssti,isavdts

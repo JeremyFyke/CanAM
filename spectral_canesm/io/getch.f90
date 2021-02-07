@@ -17,8 +17,25 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
   !     *                                ebbc,eobc,eabc,eaoc,easl,eash.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: iday
+  integer :: ijpak
+  integer :: imdh
+  integer :: incd
+  integer :: irefyr
+  integer :: isavdts
+  integer :: iyear
+  integer :: kount
+  integer :: myrssti
+  integer :: nlat
+  integer :: nlon
+  integer :: nuan
+  real :: w1
+  real :: w2
   !
   !     * surface emissions/concentrations.
   !
@@ -70,6 +87,7 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   integer :: ib2p
   integer :: ib2n
   integer :: curr_year
+  integer :: nc4to8
 
   !--- a list containing mid month days of the year
   integer, parameter, dimension(12) :: mm_doy = (/ 16,46,75,106,136,167,197,228,259,289,320,350 /)

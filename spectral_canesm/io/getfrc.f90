@@ -26,8 +26,28 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   !     * and interpolation will be done between the two adjacent
   !     * mid month days. "PAK" is the precedent, "PAL" is the target.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  real :: day1
+  real :: day2
+  real :: day3
+  integer :: i
+  integer :: iday
+  integer :: ijpak
+  integer :: ilev
+  integer :: incd
+  integer :: jour
+  integer :: jour1
+  integer :: kount
+  integer :: l
+  integer :: lon
+  integer :: mday
+  integer :: mday1
+  integer :: nlat
+  integer :: nlon
+  integer :: nupf
+  integer :: nc4to8
+  real :: w1
+  real :: w2
   !
   !     * single-level fields.
   !

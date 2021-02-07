@@ -14,8 +14,28 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
   !     * save tracer fields onto model spectral history file,
   !     * if itrac/=0.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ibuf2
+  integer :: ilev
+  integer :: imdh
+  integer :: ipio
+  integer :: isavdts
+  integer :: itrac
+  integer :: iyear
+  integer :: kount
+  integer :: l
+  integer :: la
+  integer :: latotal
+  integer :: lmtotal
+  integer :: lrlmt
+  integer :: max
+  integer :: myrssti
+  integer :: n
+  integer :: na
+  integer :: nf
+  integer :: ntrac
+  integer :: ntrspec
+  integer :: nc4to8
   !
   integer :: lsrtotal(2,lmtotal + 1) !< Variable description \f$[units]\f$
   integer, dimension(ilev) :: lh !< Variable description \f$[units]\f$

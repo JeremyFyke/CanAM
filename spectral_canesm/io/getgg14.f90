@@ -46,8 +46,19 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat,snopak, &
   !     * input grids can be in any order on the file.
   !     * row length in the model is nlon-1.
   !
-  implicit real (a - h,o - z), &
- integer (i - n)
+  implicit none
+  integer :: ican
+  integer :: icanp1
+  integer :: iday
+  integer :: ignd
+  integer :: ijpak
+  integer :: l
+  integer :: m
+  integer :: ml
+  integer :: nf
+  integer :: nlat
+  integer :: nlon
+  integer :: ntld
   !
   !     * fields read-in for initial iday:
   !
@@ -106,6 +117,7 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat,snopak, &
   integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$
   integer :: lct(ntld * icanp1) !< Variable description\f$[units]\f$
   integer :: lgt(ntld * ignd) !< Variable description\f$[units]\f$
+  integer :: nc4to8
   !==================================================================
   ! physical (adjustable) parameters
   !

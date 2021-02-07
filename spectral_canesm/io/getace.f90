@@ -1,75 +1,75 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETACE(NF,EBBTPAK,EOBTPAK,EBFTPAK,EOFTPAK,
-     1                  ESDTPAK,ESITPAK,ESSTPAK,ESOTPAK,ESPTPAK,
-     2                  ESRTPAK,IJPAK,NLON,NLAT,GG)
-C
-C     * KNUT VON SALZEN - FEB 07,2009. NEW ROUTINE FOR GCM15H TO READ IN
-C     *                                EBBT,EOBT,EBFT,EOFT
-C     *                                (USED TO BE DONE BEFORE IN
-C     *                                GETCHEM2).
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * INVARIANT FIELDS:
-C
-      REAL EBBTPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL EOBTPAK(IJPAK)!<Variable description\f$[units]\f$
-      REAL EBFTPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL EOFTPAK(IJPAK) !<Variable description\f$[units]\f$
-C
-      REAL ESDTPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ESITPAK(IJPAK)!<Variable description\f$[units]\f$
-      REAL ESSTPAK(IJPAK) !<Variable description\f$[units]\f$
-C
-      REAL ESOTPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ESPTPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ESRTPAK(IJPAK) !<Variable description\f$[units]\f$
-C
-C     * WORK FIELD:
-C
-      REAL GG(1) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine getace(nf,ebbtpak,eobtpak,ebftpak,eoftpak, &
+                        esdtpak,esitpak,esstpak,esotpak,esptpak, &
+                        esrtpak,ijpak,nlon,nlat,gg)
+  !
+  !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
+  !     *                                ebbt,eobt,ebft,eoft
+  !     *                                (used to be done before in
+  !     *                                getchem2).
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * invariant fields:
+  !
+  real, dimension(ijpak) :: ebbtpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: eobtpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: ebftpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: eoftpak !< Variable description\f$[units]\f$
+  !
+  real, dimension(ijpak) :: esdtpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: esitpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: esstpak !< Variable description\f$[units]\f$
+  !
+  real, dimension(ijpak) :: esotpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: esptpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: esrtpak !< Variable description\f$[units]\f$
+  !
+  !     * work field:
+  !
+  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-----------------------------------------------------------------------
-C     * GRIDS READ FROM FILE NF.
+  !-----------------------------------------------------------------------
+  !     * grids read from file nf.
 
-      REWIND NF
+  rewind nf
 
-      CALL GETGGBX(EBBTPAK,NC4TO8("EBBT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(EOBTPAK,NC4TO8("EOBT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(EBFTPAK,NC4TO8("EBFT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(EOFTPAK,NC4TO8("EOFT"),NF,NLON,NLAT,0,1,GG)
-C
-      CALL GETGGBX(ESDTPAK,NC4TO8("ESDT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ESITPAK,NC4TO8("ESIT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ESSTPAK,NC4TO8("ESST"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ESOTPAK,NC4TO8("ESOT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ESPTPAK,NC4TO8("ESPT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ESRTPAK,NC4TO8("ESRT"),NF,NLON,NLAT,0,1,GG)
-C
-      RETURN
-      END
+  call getggbx(ebbtpak,nc4to8("EBBT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(eobtpak,nc4to8("EOBT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(ebftpak,nc4to8("EBFT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(eoftpak,nc4to8("EOFT"),nf,nlon,nlat,0,1,gg)
+  !
+  call getggbx(esdtpak,nc4to8("ESDT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esitpak,nc4to8("ESIT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esstpak,nc4to8("ESST"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esotpak,nc4to8("ESOT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esptpak,nc4to8("ESPT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esrtpak,nc4to8("ESRT"),nf,nlon,nlat,0,1,gg)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

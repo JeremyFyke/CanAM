@@ -1,76 +1,76 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-        SUBROUTINE GETDUE(NF,SPOTPAK,ST01PAK,ST02PAK,
-     1                  ST03PAK,ST04PAK,ST06PAK,ST13PAK,
-     2                  ST14PAK,ST15PAK,ST16PAK,ST17PAK,
-     3                  IJPAK,NLON,NLAT,GG)
-C
-C     * MAY/08 - Y.PENG. NEW ROUTINE FOR GCM16 TO GET
-C     *                  FIELDS REQUIRED FOR NEW DUST
-C     *                  EMISSION SCHEME.   
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * INVARIANT FIELDS:
-C
-      REAL SPOTPAK(IJPAK) !<Variable description\f$[units]\f$ 
-      REAL ST01PAL(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST02PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST03PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST04PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST06PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST13PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST14PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST15PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST16PAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ST17PAK(IJPAK) !<Variable description\f$[units]\f$
+subroutine getdue(nf,spotpak,st01pak,st02pak, &
+                          st03pak,st04pak,st06pak,st13pak, &
+                          st14pak,st15pak,st16pak,st17pak, &
+                          ijpak,nlon,nlat,gg)
+  !
+  !     * may/08 - y.peng. new routine for gcm16 to get
+  !     *                  fields required for new dust
+  !     *                  emission scheme.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * invariant fields:
+  !
+  real, dimension(ijpak) :: spotpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st01pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st02pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st03pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st04pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st06pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st13pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st14pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st15pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st16pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: st17pak !< Variable description\f$[units]\f$
 
-C
-C     * WORK FIELD:
-C
-      REAL GG(1) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !
+  !     * work field:
+  !
+  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-C-----------------------------------------------------------------------
-C     * GRIDS READ FROM FILE NF.
+  !-----------------------------------------------------------------------
+  !     * grids read from file nf.
 
-      REWIND NF
-C
-      CALL GETGGBX(SPOTPAK,NC4TO8("SPOT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST01PAK,NC4TO8("ST01"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST02PAK,NC4TO8("ST02"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST03PAK,NC4TO8("ST03"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST04PAK,NC4TO8("ST04"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST06PAK,NC4TO8("ST06"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST13PAK,NC4TO8("ST13"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST14PAK,NC4TO8("ST14"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST15PAK,NC4TO8("ST15"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST16PAK,NC4TO8("ST16"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ST17PAK,NC4TO8("ST17"),NF,NLON,NLAT,0,1,GG)
-C
-      RETURN
-      END
+  rewind nf
+  !
+  call getggbx(spotpak,nc4to8("SPOT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st01pak,nc4to8("ST01"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st02pak,nc4to8("ST02"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st03pak,nc4to8("ST03"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st04pak,nc4to8("ST04"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st06pak,nc4to8("ST06"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st13pak,nc4to8("ST13"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st14pak,nc4to8("ST14"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st15pak,nc4to8("ST15"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st16pak,nc4to8("ST16"),nf,nlon,nlat,0,1,gg)
+  call getggbx(st17pak,nc4to8("ST17"),nf,nlon,nlat,0,1,gg)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

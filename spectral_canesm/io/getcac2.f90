@@ -1,117 +1,117 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETCAC2(EOSTPAK,EOSTPAL,
-     1                   NLON,NLAT,INCD,IDAY,MDAY,MDAY1,
-     2                   KOUNT,IJPAK,NUAN,GG)
-C
-C     * MAY 10/2012 - M.LAZARE. NEW VERSION FOR GCM16:
-C     *                         - MDAYT,MDAYT1 PASSED IN (AS
-C     *                           "MDAY" AND "MDAY1", RESPECTIVELY),
-C     *                           FROM MODEL DRIVER, INSTEAD OF
-C     *                           BEING CALCULATED INSIDE THIS ROUTINE.
-C     *                         - UNUSED ILEV,NUXSFX,ISULF,LH REMOVED.
-C     * KNUT VON SALZEN - FEB 07,2009. PREVIOUS VERSION GETCAC
-C     *                                FOR GCM15H/I TO READ IN
-C     *                                EOST (USED TO BE DONE BEFORE
-C     *                                IN GETCHEM2).
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-C
-C     * SURFACE EMISSIONS/CONCENTRATIONS.
-C
-      REAL EOSTPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL EOSTPAL(IJPAK) !<Variable description\f$[units]\f$
-C
-      REAL GG(*)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine getcac2(eostpak,eostpal, &
+                         nlon,nlat,incd,iday,mday,mday1, &
+                         kount,ijpak,nuan,gg)
+  !
+  !     * may 10/2012 - m.lazare. new version for gcm16:
+  !     *                         - mdayt,mdayt1 passed in (as
+  !     *                           "MDAY" and "MDAY1", respectively),
+  !     *                           from model driver, instead of
+  !     *                           being calculated inside this routine.
+  !     *                         - unused ilev,nuxsfx,isulf,lh removed.
+  !     * knut von salzen - feb 07,2009. previous version getcac
+  !     *                                for gcm15h/i to read in
+  !     *                                eost (used to be done before
+  !     *                                in getchem2).
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * surface emissions/concentrations.
+  !
+  real, dimension(ijpak) :: eostpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: eostpal !< Variable description\f$[units]\f$
+  !
+  real :: gg( * ) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-C
-      INTEGER*4 MYNODE
-C
-      COMMON /MPINFO/ MYNODE 
-C----------------------------------------------------------------------
-      JOUR=MDAY
-      JOUR1=MDAY1
-C
-      IF(INCD.EQ.0) THEN
-C 
-C       * MODEL IS STATIONARY.
-C
-        IF(KOUNT.EQ.0) THEN 
-C         
-C         * START-UP TIME. READ-IN FIELDS FOR AVERAGE OF MONTH. 
-C         * INITIALIZE TARGET FIELDS AS WELL, ALTHOUGH NOT USED.
-C
-          CALL GETAGBX(EDMSPAK,NC4TO8("EOST"),NUAN,NLON,NLAT,IDAY,GG) 
-          CALL GETAGBX(EDMSPAL,NC4TO8("EOST"),NUAN,NLON,NLAT,IDAY,GG) 
-C
-        ELSE
-C         
-C         * NOT A NEW INTEGRATION. NO NEW FIELDS REQUIRED. 
-C         
-        ENDIF 
-      ELSE
-C      
-C       * THE MODEL IS MOVING.
-C      
-        IF(KOUNT.EQ.0) THEN 
-C         
-C        * START-UP TIME. GET FIELDS FOR PREVIOUS AND TARGET MID-MONTH DAYS.
-C
-         REWIND NUAN         
-         CALL GETGGBX(EOSTPAK,NC4TO8("EOST"),NUAN,NLON,NLAT,JOUR1,1,GG)
-C
-         REWIND NUAN
-         CALL GETGGBX(EOSTPAL,NC4TO8("EOST"),NUAN,NLON,NLAT,JOUR,1,GG)
-C
-         LON=NLON-1
-         DAY1=REAL(MDAY1) 
-         DAY2=REAL(IDAY)
-         DAY3=REAL(MDAY)
-         IF(DAY2.LT.DAY1) DAY2=DAY2+365. 
-         IF(DAY3.LT.DAY2) DAY3=DAY3+365. 
-         W1=(DAY2-DAY1)/(DAY3-DAY1)
-         W2=(DAY3-DAY2)/(DAY3-DAY1)
-         IF(MYNODE.EQ.0) WRITE(6,6000) IDAY,MDAY1,MDAY,W1,W2 
-C 
-         DO 125 I=1,IJPAK
-           EOSTPAK(I)=W1*EOSTPAL(I) + W2*EOSTPAK(I)
-  125    CONTINUE
-        ELSE
-C 
-C         * THIS IS IN THE MIDDLE OF A RUN. 
-C
-          REWIND NUAN
-C
-          CALL GETGGBX(EOSTPAL,NC4TO8("EOST"),NUAN,NLON,NLAT,JOUR,1,GG)
-        ENDIF
-      ENDIF 
-      RETURN
-C---------------------------------------------------------------------
- 6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
-     1       I5, ' WITH WEIGHTS=', 2F7.3)
-      END
+  !
+  integer*4 :: mynode
+  !
+  common /mpinfo/ mynode
+  !----------------------------------------------------------------------
+  jour = mday
+  jour1 = mday1
+  !
+  if (incd == 0) then
+    !
+    !       * model is stationary.
+    !
+    if (kount == 0) then
+      !
+      !         * start-up time. read-in fields for average of month.
+      !         * initialize target fields as well, although not used.
+      !
+      call getagbx(edmspak,nc4to8("EOST"),nuan,nlon,nlat,iday,gg)
+      call getagbx(edmspal,nc4to8("EOST"),nuan,nlon,nlat,iday,gg)
+      !
+    else
+      !
+      !         * not a new integration. no new fields required.
+      !
+    end if
+  else
+    !
+    !       * the model is moving.
+    !
+    if (kount == 0) then
+      !
+      !        * start-up time. get fields for previous and target mid-month days.
+      !
+      rewind nuan
+      call getggbx(eostpak,nc4to8("EOST"),nuan,nlon,nlat,jour1,1,gg)
+      !
+      rewind nuan
+      call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1,gg)
+      !
+      lon = nlon - 1
+      day1 = real(mday1)
+      day2 = real(iday)
+      day3 = real(mday)
+      if (day2 < day1) day2 = day2 + 365.
+      if (day3 < day2) day3 = day3 + 365.
+      w1 = (day2 - day1)/(day3 - day1)
+      w2 = (day3 - day2)/(day3 - day1)
+      if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
+      !
+      do i = 1,ijpak
+        eostpak(i) = w1 * eostpal(i) + w2 * eostpak(i)
+      end do ! loop 125
+    else
+      !
+      !         * this is in the middle of a run.
+      !
+      rewind nuan
+      !
+      call getggbx(eostpal,nc4to8("EOST"),nuan,nlon,nlat,jour,1,gg)
+    end if
+  end if
+  return
+  !---------------------------------------------------------------------
+6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
+        i5, ' WITH WEIGHTS = ', 2f7.3)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,401 +1,403 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETCHEM4(DMSOPAK,DMSOPAL,EDMSPAK,EDMSPAL,
-     1                    SUZ0PAK,SUZ0PAL,PDSFPAK,PDSFPAL,  
-     2                      OHPAK,  OHPAL,
-     3                    H2O2PAK,H2O2PAL,  O3PAK,  O3PAL,
-     4                     NO3PAK, NO3PAL,HNO3PAK,HNO3PAL,
-     5                     NH3PAK, NH3PAL, NH4PAK, NH4PAL,
-     6                    SO4CPAK,SO4CPAL,
-     7                    NLON,NLAT,ILEV,INCD,IDAY,MDAY,MDAY1,
-     8                    KOUNT,IJPAK,NUCH,NUOX,NUXSFX,ISULF,LH,GG)
-C
-C     * JUN 11, 2018 - M.LAZARE. Read from unit number NUCH ("llchem" file)
-C     *                          instead of NUGG for non-transient chemistry
-C     *                          forcing (several calls). Also read from unit
-C     *                          number NUOX ("oxi" file) for non-transient
-C     *                          oxidants in GETCHEM4 (subroutine also changed).
-C     * MAY 10/2012 - Y.PENG/   NEW VERSION FOR GCM16:
-C     *               M.LAZARE. - ADD SUZ0,PDSF INPUT FIELDS FOR NEW
-C     *                           DUST SCHEME.
-C     *                         - MDAY AND MDAY1 PASSED IN (CALCULATED
-C     *                           IN "GETMDAY") RATHER THAN BEING
-C     *                           DETERMINED HERE.
-C     * KNUT VON SALZEN - FEB 07,2009. PREVIOUS VERSION GETCHEM3 FOR 
-C     *                                GCM15H/I:
-C     *                                REMOVE EOST (NOW DONE IN GETCAC).
-C     * JAN 17/08 - X.MA/     PREVIOUS VERSION GETCHEM2 FOR GCM15G:
-C     *             M.LAZARE. ADD EOST AND REMOVE EBC,EOC,EOCF.
-C     * DEC 15/03 - M.LAZARE. PREVIOUS VERSION GETCHEMX UP TO GCM15F:
-C     *                       - ROW FIELDS REMOVED.
-C     *                       - USES MPI-READY I/O INTERFACE ROUTINES. 
-C     *                       - ONLY PRINTS OUT ON NODE ZERO.
-C     *                       - "IFIZ" REMOVED.
-C     * JUL 16/01 - M.LAZARE. PREVIOUS VERSION GETCHEM FOR GCM15.
-C
-C     * READ IN CHEMISTRY FIELDS (SURFACE EMISSIONS AND ATMOSPHERIC
-C     * SPECIES CONCENTRATIONS) AND INTERPOLATE TO CURRENT IDAY.
-C
-C     * TIME LABEL IS THE JULIAN DATE OF THE FIRST OF THE MONTH 
-C     * (NFDM) FOR WHICH THE SST ARE THE MONTHLY AVERAGE. 
-C
-C     * WHEN THE MODEL IS MOVING THROUGH THE YEAR (INCD.NE.0),
-C     * THEN NEW FIELDS ARE READ ON EVERY MID MONTH DAY (MMD), 
-C     * AND INTERPOLATION WILL BE DONE BETWEEN THE TWO ADJACENT 
-C     * MID MONTH DAYS. "PAK" IS THE PRECEDENT, "PAL" IS THE TARGET.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-C
-C     * SURFACE EMISSIONS/CONCENTRATIONS.
-C
-      REAL DMSOPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL DMSOPAL(IJPAK) !<Variable description\f$[units]\f$
-      REAL EDMSPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL EDMSPAL(IJPAK) !<Variable description\f$[units]\f$
-      REAL SUZ0PAK(IJPAK) !<Variable description\f$[units]\f$ 
-      REAL SUZ0PAL(IJPAK) !<Variable description\f$[units]\f$
-      REAL PDSFPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL PDSFPAL(IJPAK) !<Variable description\f$[units]\f$
-C
-C     * MULTI-LEVEL SPECIES.
-C
-      REAL OHPAK(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL OHPAL(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL H2O2PAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL H2O2PAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL O3PAK(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL O3PAL(IJPAK,ILEV)   !<Variable description\f$[units]\f$
-      REAL NO3PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NO3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL HNO3PAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL HNO3PAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL NH3PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NH3PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NH4PAK(IJPAK,ILEV)  !<Variable description\f$[units]\f$
-      REAL NH4PAL(IJPAK,ILEV)  !<Variable description\f$[units]\f$
+subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
+                          suz0pak,suz0pal,pdsfpak,pdsfpal, &
+                          ohpak,  ohpal, &
+                          h2o2pak,h2o2pal,  o3pak,  o3pal, &
+                          no3pak, no3pal,hno3pak,hno3pal, &
+                          nh3pak, nh3pal, nh4pak, nh4pal, &
+                          so4cpak,so4cpal, &
+                          nlon,nlat,ilev,incd,iday,mday,mday1, &
+                          kount,ijpak,nuch,nuox,nuxsfx,isulf,lh,gg)
+  !
+  !     * jun 11, 2018 - m.lazare. read from unit number nuch ("llchem" file)
+  !     *                          instead of nugg for non-transient chemistry
+  !     *                          forcing (several calls). also read from unit
+  !     *                          number nuox ("oxi" file) for non-transient
+  !     *                          oxidants in getchem4 (subroutine also changed).
+  !     * may 10/2012 - y.peng/   new version for gcm16:
+  !     *               m.lazare. - add suz0,pdsf input fields for new
+  !     *                           dust scheme.
+  !     *                         - mday and mday1 passed in (calculated
+  !     *                           in "GETMDAY") rather than being
+  !     *                           determined here.
+  !     * knut von salzen - feb 07,2009. previous version getchem3 for
+  !     *                                gcm15h/i:
+  !     *                                remove eost (now done in getcac).
+  !     * jan 17/08 - x.ma/     previous version getchem2 for gcm15g:
+  !     *             m.lazare. add eost and remove ebc,eoc,eocf.
+  !     * dec 15/03 - m.lazare. previous version getchemx up to gcm15f:
+  !     *                       - row fields removed.
+  !     *                       - uses mpi-ready i/o interface routines.
+  !     *                       - only prints out on node zero.
+  !     *                       - "IFIZ" removed.
+  !     * jul 16/01 - m.lazare. previous version getchem for gcm15.
+  !
+  !     * read in chemistry fields (surface emissions and atmospheric
+  !     * species concentrations) and interpolate to current iday.
+  !
+  !     * time label is the julian date of the first of the month
+  !     * (nfdm) for which the sst are the monthly average.
+  !
+  !     * when the model is moving through the year (incd/=0),
+  !     * then new fields are read on every mid month day (mmd),
+  !     * and interpolation will be done between the two adjacent
+  !     * mid month days. "PAK" is the precedent, "PAL" is the target.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * surface emissions/concentrations.
+  !
+  real, dimension(ijpak) :: dmsopak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: dmsopal !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: edmspak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: edmspal !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: suz0pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: suz0pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: pdsfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: pdsfpal !< Variable description\f$[units]\f$
+  !
+  !     * multi-level species.
+  !
+  real, dimension(ijpak,ilev) :: ohpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ohpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: h2o2pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: h2o2pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: o3pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: o3pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: no3pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: no3pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: hno3pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: hno3pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: nh3pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: nh3pal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: nh4pak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: nh4pal !< Variable description\f$[units]\f$
 
-C
-C     * CLIMATOLOGICAL SULFATE CONCENTRATIONS FROM FILE NUXSFX (IFF ISULF=0).
-C
-      REAL SO4CPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL SO4CPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-C
-      REAL GG(*)               !<Variable description\f$[units]\f$
-C
-      INTEGER LH(ILEV)         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !
+  !     * climatological :: sulfate concentrations from file nuxsfx (iff isulf=0).
+  !
+  real, dimension(ijpak,ilev) :: so4cpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: so4cpal !< Variable description\f$[units]\f$
+  !
+  real :: gg( * ) !< Variable description\f$[units]\f$
+  !
+  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      INTEGER*4 MYNODE
-C
-      COMMON /MPINFO/ MYNODE 
-C----------------------------------------------------------------------
-      JOUR =MDAY
-      JOUR1=MDAY1
-C
-      IF(INCD.EQ.0) THEN
-C 
-C       * MODEL IS STATIONARY.
-C
-        IF(KOUNT.EQ.0) THEN 
-C         
-C         * START-UP TIME. READ-IN FIELDS FOR AVERAGE OF MONTH. 
-C         * INITIALIZE TARGET FIELDS AS WELL, ALTHOUGH NOT USED.
-C
-          REWIND NUCH
-C
-          CALL GETAGBX(DMSOPAK,NC4TO8("DMSO"),NUCH,NLON,NLAT,IDAY,GG) 
-          CALL GETAGBX(DMSOPAL,NC4TO8("DMSO"),NUCH,NLON,NLAT,IDAY,GG) 
-          CALL GETAGBX(EDMSPAK,NC4TO8("EDMS"),NUCH,NLON,NLAT,IDAY,GG) 
-          CALL GETAGBX(EDMSPAL,NC4TO8("EDMS"),NUCH,NLON,NLAT,IDAY,GG) 
-          CALL GETAGBX(SUZ0PAK,NC4TO8("SUZ0"),NUCH,NLON,NLAT,IDAY,GG)
-          CALL GETAGBX(SUZ0PAL,NC4TO8("SUZ0"),NUCH,NLON,NLAT,IDAY,GG) 
-          CALL GETAGBX(PDSFPAK,NC4TO8("SLAI"),NUCH,NLON,NLAT,IDAY,GG)
-          CALL GETAGBX(PDSFPAL,NC4TO8("SLAI"),NUCH,NLON,NLAT,IDAY,GG)
-C
-          REWIND NUOX
-C
-          DO  8  L=1,ILEV
-           CALL GETGGBX(  OHPAK(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-    8     CONTINUE     
-C
-          DO  9  L=1,ILEV
-           CALL GETGGBX(H2O2PAK(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-    9     CONTINUE     
-C
-          DO 10  L=1,ILEV
-           CALL GETGGBX(  O3PAK(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-   10     CONTINUE     
-C
-          DO 11  L=1,ILEV
-           CALL GETGGBX( NO3PAK(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-   11     CONTINUE     
-C
-          DO 12  L=1,ILEV
-           CALL GETGGBX(HNO3PAK(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-   12     CONTINUE    
-C
-          DO 13  L=1,ILEV
-           CALL GETGGBX( NH3PAK(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-   13     CONTINUE     
-C
-          DO 14  L=1,ILEV
-           CALL GETGGBX( NH4PAK(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,IDAY,
-     1                  LH(L),GG)
-   14     CONTINUE     
-C
-          IF(ISULF.EQ.0) THEN
-            REWIND NUXSFX
-            DO 15  L=1,ILEV
-              CALL GETGGBX(SO4CPAK(1,L),NC4TO8("SO4C"),NUXSFX,NLON,NLAT,
-     1                     IDAY,LH(L),GG)
-   15       CONTINUE     
-          ENDIF  
-C
-          DO 16 L=1,ILEV
-          DO 16 I=1,IJPAK
-             OHPAL  (I,L) = OHPAK  (I,L)
-             H2O2PAL(I,L) = H2O2PAK(I,L)
-             O3PAL  (I,L) = O3PAK  (I,L)
-             NO3PAL (I,L) = NO3PAK (I,L)
-             HNO3PAL(I,L) = HNO3PAK(I,L)
-             NH3PAL (I,L) = NH3PAK (I,L)
-             NH4PAL (I,L) = NH4PAK (I,L)
-             IF(ISULF.EQ.0) THEN
-             SO4CPAL(I,L) = SO4CPAK(I,L)
-             ENDIF  
-   16     CONTINUE     
+  integer*4 :: mynode
+  !
+  common /mpinfo/ mynode
+  !----------------------------------------------------------------------
+  jour = mday
+  jour1 = mday1
+  !
+  if (incd == 0) then
+    !
+    !       * model is stationary.
+    !
+    if (kount == 0) then
+      !
+      !         * start-up time. read-in fields for average of month.
+      !         * initialize target fields as well, although not used.
+      !
+      rewind nuch
+      !
+      call getagbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,iday,gg)
+      call getagbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,iday,gg)
+      call getagbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,iday,gg)
+      call getagbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,iday,gg)
+      call getagbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,iday,gg)
+      call getagbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,iday,gg)
+      call getagbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,iday,gg)
+      call getagbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,iday,gg)
+      !
+      rewind nuox
+      !
+      do   l = 1,ilev
+        call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 8
+      !
+      do   l = 1,ilev
+        call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 9
+      !
+      do  l = 1,ilev
+        call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 10
+      !
+      do  l = 1,ilev
+        call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 11
+      !
+      do  l = 1,ilev
+        call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 12
+      !
+      do  l = 1,ilev
+        call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 13
+      !
+      do  l = 1,ilev
+        call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,iday, &
+                        lh(l),gg)
+      end do ! loop 14
+      !
+      if (isulf == 0) then
+        rewind nuxsfx
+        do  l = 1,ilev
+          call getggbx(so4cpak(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
+                           iday,lh(l),gg)
+        end do ! loop 15
+      end if
+      !
+      do l = 1,ilev
+        do i = 1,ijpak
+          ohpal  (i,l) = ohpak  (i,l)
+          h2o2pal(i,l) = h2o2pak(i,l)
+          o3pal  (i,l) = o3pak  (i,l)
+          no3pal (i,l) = no3pak (i,l)
+          hno3pal(i,l) = hno3pak(i,l)
+          nh3pal (i,l) = nh3pak (i,l)
+          nh4pal (i,l) = nh4pak (i,l)
+          if (isulf == 0) then
+            so4cpal(i,l) = so4cpak(i,l)
+          end if
+        end do
+      end do ! loop 16
 
-        ELSE
-C         
-C         * NOT A NEW INTEGRATION. NO NEW FIELDS REQUIRED. 
-C         
-        ENDIF 
+    else
+      !
+      !         * not a new integration. no new fields required.
+      !
+    end if
 
-      ELSE
-C      
-C       * THE MODEL IS MOVING.
-C      
-        IF(KOUNT.EQ.0) THEN 
-C         
-C        * START-UP TIME. GET FIELDS FOR PREVIOUS AND TARGET MID-MONTH DAYS.
-C
-         REWIND NUCH         
-C
-         CALL GETGGBX(DMSOPAK,NC4TO8("DMSO"),NUCH,NLON,NLAT,JOUR1,1,GG)
-         CALL GETGGBX(EDMSPAK,NC4TO8("EDMS"),NUCH,NLON,NLAT,JOUR1,1,GG)
-         CALL GETGGBX(SUZ0PAK,NC4TO8("SUZ0"),NUCH,NLON,NLAT,JOUR1,1,GG)   
-         CALL GETGGBX(PDSFPAK,NC4TO8("SLAI"),NUCH,NLON,NLAT,JOUR1,1,GG)
-C
-         REWIND NUOX
-C
-         DO 20  L=1,ILEV
-          CALL GETGGBX(  OHPAK(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   20    CONTINUE     
-C
-         DO 21  L=1,ILEV
-          CALL GETGGBX(H2O2PAK(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   21    CONTINUE     
-C
-         DO 22  L=1,ILEV
-          CALL GETGGBX(  O3PAK(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   22    CONTINUE     
-C
-         DO 23  L=1,ILEV
-          CALL GETGGBX( NO3PAK(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   23    CONTINUE     
-C
-         DO 24  L=1,ILEV
-          CALL GETGGBX(HNO3PAK(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   24    CONTINUE     
-C
-         DO 25  L=1,ILEV
-          CALL GETGGBX( NH3PAK(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   25    CONTINUE     
-C
-         DO 26  L=1,ILEV
-          CALL GETGGBX( NH4PAK(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,JOUR1,
-     1                 LH(L),GG)
-   26    CONTINUE     
-C
-         IF(ISULF.EQ.0) THEN
-           REWIND NUXSFX
-           DO 27  L=1,ILEV
-             CALL GETGGBX(SO4CPAK(1,L),NC4TO8("SO4C"),NUXSFX,NLON,NLAT,
-     1                    JOUR1,LH(L),GG)
-   27      CONTINUE     
-         ENDIF
-C
-         REWIND NUCH
-C
-         CALL GETGGBX(DMSOPAL,NC4TO8("DMSO"),NUCH,NLON,NLAT,JOUR,1,GG)
-         CALL GETGGBX(EDMSPAL,NC4TO8("EDMS"),NUCH,NLON,NLAT,JOUR,1,GG)
-         CALL GETGGBX(SUZ0PAL,NC4TO8("SUZ0"),NUCH,NLON,NLAT,JOUR,1,GG)  
-         CALL GETGGBX(PDSFPAL,NC4TO8("SLAI"),NUCH,NLON,NLAT,JOUR,1,GG)   
-C
-         REWIND NUOX
-C
-         DO 30  L=1,ILEV
-          CALL GETGGBX(  OHPAL(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   30    CONTINUE     
-C
-         DO 31  L=1,ILEV
-          CALL GETGGBX(H2O2PAL(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   31    CONTINUE     
-C
-         DO 32  L=1,ILEV
-          CALL GETGGBX(  O3PAL(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   32    CONTINUE     
-C
-         DO 33  L=1,ILEV
-          CALL GETGGBX( NO3PAL(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   33    CONTINUE     
-C
-         DO 34  L=1,ILEV
-          CALL GETGGBX(HNO3PAL(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   34    CONTINUE     
-C
-         DO 35  L=1,ILEV
-          CALL GETGGBX( NH3PAL(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   35    CONTINUE     
-C
-         DO 36  L=1,ILEV
-          CALL GETGGBX( NH4PAL(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,JOUR,
-     1                 LH(L),GG)
-   36    CONTINUE     
-C
-         IF(ISULF.EQ.0) THEN
-           REWIND NUXSFX
-           DO 37  L=1,ILEV
-             CALL GETGGBX(SO4CPAL(1,L),NC4TO8("SO4C"),NUXSFX,NLON,NLAT,
-     1                    JOUR,LH(L),GG)
-   37      CONTINUE     
-         ENDIF
-C
-         LON=NLON-1
-         DAY1=REAL(MDAY1) 
-         DAY2=REAL(IDAY)
-         DAY3=REAL(MDAY)
-         IF(DAY2.LT.DAY1) DAY2=DAY2+365. 
-         IF(DAY3.LT.DAY2) DAY3=DAY3+365. 
-         W1=(DAY2-DAY1)/(DAY3-DAY1)
-         W2=(DAY3-DAY2)/(DAY3-DAY1)
-         IF(MYNODE.EQ.0) WRITE(6,6000) IDAY,MDAY1,MDAY,W1,W2 
-C 
-         DO 125 I=1,IJPAK
-           DMSOPAK(I)=W1*DMSOPAL(I) + W2*DMSOPAK(I)
-           EDMSPAK(I)=W1*EDMSPAL(I) + W2*EDMSPAK(I)
-           SUZ0PAK(I)=W1*SUZ0PAL(I) + W2*SUZ0PAK(I)
-           PDSFPAK(I)=W1*PDSFPAL(I) + W2*PDSFPAK(I)
-  125    CONTINUE
-C
-         DO 150 L=1,ILEV
-         DO 150 I=1,IJPAK
-           OHPAK  (I,L)=W1*OHPAL  (I,L) + W2*OHPAK  (I,L)
-           H2O2PAK(I,L)=W1*H2O2PAL(I,L) + W2*H2O2PAK(I,L)
-           O3PAK  (I,L)=W1*O3PAL  (I,L) + W2*O3PAK  (I,L)
-           NO3PAK (I,L)=W1*NO3PAL (I,L) + W2*NO3PAK (I,L)
-           HNO3PAK(I,L)=W1*HNO3PAL(I,L) + W2*HNO3PAK(I,L)
-           NH3PAK (I,L)=W1*NH3PAL (I,L) + W2*NH3PAK (I,L)
-           NH4PAK (I,L)=W1*NH4PAL (I,L) + W2*NH4PAK (I,L)
-           IF(ISULF.EQ.0) THEN
-             SO4CPAK(I,L)=W1*SO4CPAL(I,L) + W2*SO4CPAK(I,L)
-           ENDIF
-  150    CONTINUE    
+  else
+    !
+    !       * the model is moving.
+    !
+    if (kount == 0) then
+      !
+      !        * start-up time. get fields for previous and target mid-month days.
+      !
+      rewind nuch
+      !
+      call getggbx(dmsopak,nc4to8("DMSO"),nuch,nlon,nlat,jour1,1,gg)
+      call getggbx(edmspak,nc4to8("EDMS"),nuch,nlon,nlat,jour1,1,gg)
+      call getggbx(suz0pak,nc4to8("SUZ0"),nuch,nlon,nlat,jour1,1,gg)
+      call getggbx(pdsfpak,nc4to8("SLAI"),nuch,nlon,nlat,jour1,1,gg)
+      !
+      rewind nuox
+      !
+      do  l = 1,ilev
+        call getggbx(ohpak(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 20
+      !
+      do  l = 1,ilev
+        call getggbx(h2o2pak(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 21
+      !
+      do  l = 1,ilev
+        call getggbx(o3pak(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 22
+      !
+      do  l = 1,ilev
+        call getggbx(no3pak(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 23
+      !
+      do  l = 1,ilev
+        call getggbx(hno3pak(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 24
+      !
+      do  l = 1,ilev
+        call getggbx(nh3pak(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 25
+      !
+      do  l = 1,ilev
+        call getggbx(nh4pak(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour1, &
+                       lh(l),gg)
+      end do ! loop 26
+      !
+      if (isulf == 0) then
+        rewind nuxsfx
+        do  l = 1,ilev
+          call getggbx(so4cpak(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
+                          jour1,lh(l),gg)
+        end do ! loop 27
+      end if
+      !
+      rewind nuch
+      !
+      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,jour,1,gg)
+      !
+      rewind nuox
+      !
+      do  l = 1,ilev
+        call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 30
+      !
+      do  l = 1,ilev
+        call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 31
+      !
+      do  l = 1,ilev
+        call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 32
+      !
+      do  l = 1,ilev
+        call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 33
+      !
+      do  l = 1,ilev
+        call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 34
+      !
+      do  l = 1,ilev
+        call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 35
+      !
+      do  l = 1,ilev
+        call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
+                       lh(l),gg)
+      end do ! loop 36
+      !
+      if (isulf == 0) then
+        rewind nuxsfx
+        do  l = 1,ilev
+          call getggbx(so4cpal(1,l),nc4to8("SO4C"),nuxsfx,nlon,nlat, &
+                          jour,lh(l),gg)
+        end do ! loop 37
+      end if
+      !
+      lon = nlon - 1
+      day1 = real(mday1)
+      day2 = real(iday)
+      day3 = real(mday)
+      if (day2 < day1) day2 = day2 + 365.
+      if (day3 < day2) day3 = day3 + 365.
+      w1 = (day2 - day1)/(day3 - day1)
+      w2 = (day3 - day2)/(day3 - day1)
+      if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
+      !
+      do i = 1,ijpak
+        dmsopak(i) = w1 * dmsopal(i) + w2 * dmsopak(i)
+        edmspak(i) = w1 * edmspal(i) + w2 * edmspak(i)
+        suz0pak(i) = w1 * suz0pal(i) + w2 * suz0pak(i)
+        pdsfpak(i) = w1 * pdsfpal(i) + w2 * pdsfpak(i)
+      end do ! loop 125
+      !
+      do l = 1,ilev
+        do i = 1,ijpak
+          ohpak  (i,l) = w1 * ohpal  (i,l) + w2 * ohpak  (i,l)
+          h2o2pak(i,l) = w1 * h2o2pal(i,l) + w2 * h2o2pak(i,l)
+          o3pak  (i,l) = w1 * o3pal  (i,l) + w2 * o3pak  (i,l)
+          no3pak (i,l) = w1 * no3pal (i,l) + w2 * no3pak (i,l)
+          hno3pak(i,l) = w1 * hno3pal(i,l) + w2 * hno3pak(i,l)
+          nh3pak (i,l) = w1 * nh3pal (i,l) + w2 * nh3pak (i,l)
+          nh4pak (i,l) = w1 * nh4pal (i,l) + w2 * nh4pak (i,l)
+          if (isulf == 0) then
+            so4cpak(i,l) = w1 * so4cpal(i,l) + w2 * so4cpak(i,l)
+          end if
+        end do
+      end do ! loop 150
 
-        ELSE
-C 
-C         * THIS IS IN THE MIDDLE OF A RUN. 
-C
-          REWIND NUCH
-C
-          CALL GETGGBX(DMSOPAL,NC4TO8("DMSO"),NUCH,NLON,NLAT,JOUR,1,GG)
-          CALL GETGGBX(EDMSPAL,NC4TO8("EDMS"),NUCH,NLON,NLAT,JOUR,1,GG)
-          CALL GETGGBX(SUZ0PAL,NC4TO8("SUZ0"),NUCH,NLON,NLAT,JOUR,1,GG) 
-          CALL GETGGBX(PDSFPAL,NC4TO8("SLAI"),NUCH,NLON,NLAT,JOUR,1,GG)
-C
-          REWIND NUOX
-C
-          DO 230  L=1,ILEV
-           CALL GETGGBX(  OHPAL(1,L),NC4TO8("  OH"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  230     CONTINUE     
-C
-          DO 231  L=1,ILEV
-           CALL GETGGBX(H2O2PAL(1,L),NC4TO8("H2O2"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  231     CONTINUE     
-C
-          DO 232  L=1,ILEV
-           CALL GETGGBX(  O3PAL(1,L),NC4TO8("  O3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  232     CONTINUE     
-C
-          DO 233  L=1,ILEV
-           CALL GETGGBX( NO3PAL(1,L),NC4TO8(" NO3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  233     CONTINUE     
-C
-          DO 234  L=1,ILEV
-           CALL GETGGBX(HNO3PAL(1,L),NC4TO8("HNO3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  234     CONTINUE     
-C
-          DO 235  L=1,ILEV
-           CALL GETGGBX( NH3PAL(1,L),NC4TO8(" NH3"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  235     CONTINUE     
-C
-          DO 236  L=1,ILEV
-           CALL GETGGBX( NH4PAL(1,L),NC4TO8(" NH4"),NUOX,NLON,NLAT,JOUR,
-     1                  LH(L),GG)
-  236     CONTINUE     
-        ENDIF
+    else
+      !
+      !         * this is in the middle of a run.
+      !
+      rewind nuch
+      !
+      call getggbx(dmsopal,nc4to8("DMSO"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(edmspal,nc4to8("EDMS"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(suz0pal,nc4to8("SUZ0"),nuch,nlon,nlat,jour,1,gg)
+      call getggbx(pdsfpal,nc4to8("SLAI"),nuch,nlon,nlat,jour,1,gg)
+      !
+      rewind nuox
+      !
+      do  l = 1,ilev
+        call getggbx(ohpal(1,l),nc4to8("  OH"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 230
+      !
+      do  l = 1,ilev
+        call getggbx(h2o2pal(1,l),nc4to8("H2O2"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 231
+      !
+      do  l = 1,ilev
+        call getggbx(o3pal(1,l),nc4to8("  O3"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 232
+      !
+      do  l = 1,ilev
+        call getggbx(no3pal(1,l),nc4to8(" NO3"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 233
+      !
+      do  l = 1,ilev
+        call getggbx(hno3pal(1,l),nc4to8("HNO3"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 234
+      !
+      do  l = 1,ilev
+        call getggbx(nh3pal(1,l),nc4to8(" NH3"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 235
+      !
+      do  l = 1,ilev
+        call getggbx(nh4pal(1,l),nc4to8(" NH4"),nuox,nlon,nlat,jour, &
+                        lh(l),gg)
+      end do ! loop 236
+    end if
 
-      ENDIF 
-      RETURN
-C---------------------------------------------------------------------
- 6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
-     1       I5, ' WITH WEIGHTS=', 2F7.3)
-      END
+  end if
+  return
+  !---------------------------------------------------------------------
+6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
+        i5, ' WITH WEIGHTS = ', 2f7.3)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

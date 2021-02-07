@@ -1,193 +1,195 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETWILDF2(EBWAPAK,EBWAPAL,EOWAPAK,EOWAPAL,
-     1                     ESWAPAK,ESWAPAL,
-     2                     NLON,NLAT,LEVWF,INCD,IDAY,MDAY,MDAY1,
-     3                     KOUNT,IJPAK,NUAN,LF,GG)
-C
-C     * MAY 10/2012 - M.LAZARE. NEW VERSION FOR GCM16:
-C     *                         - MDAYT,MDAYT1 PASSED IN (AS
-C     *                           "MDAY" AND "MDAY1", RESPECTIVELY),
-C     *                           FROM MODEL DRIVER, INSTEAD OF
-C     *                           BEING CALCULATED INSIDE THIS ROUTINE.
-C     * MAR 06/2007 - X.MA.     PREVIOUS VERSION GETWILDF. 
-C
-C     * READ IN WILDFIRE EMISSIONS FROM AEROCOM
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * SURFACE EMISSIONS/CONCENTRATIONS.
-C
-C     * MULTI-LEVEL SPECIES.
-C
-      REAL EBWAPAK(IJPAK,LEVWF) !<Variable description\f$[units]\f$
-      REAL EBWAPAL(IJPAK,LEVWF) !<Variable description\f$[units]\f$
-      REAL EOWAPAK(IJPAK,LEVWF) !<Variable description\f$[units]\f$
-      REAL EOWAPAL(IJPAK,LEVWF) !<Variable description\f$[units]\f$
-      REAL ESWAPAK(IJPAK,LEVWF) !<Variable description\f$[units]\f$
-      REAL ESWAPAL(IJPAK,LEVWF) !<Variable description\f$[units]\f$
-C 
-      REAL GG(*)                !<Variable description\f$[units]\f$
-C
-      INTEGER LF(LEVWF)         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-      INTEGER LEVF(6)
-      INTEGER*4 MYNODE
-C
-      COMMON /MPINFO/ MYNODE
-C
-      DATA  LEVF/ 100, 500, 1000, 2000, 3000, 6000/
-C----------------------------------------------------------------------
-      JOUR =MDAY
-      JOUR1=MDAY1
-C
-      IF(INCD.EQ.0) THEN
-C
-C       * MODEL IS STATIONARY.
-C
-        IF(KOUNT.EQ.0) THEN
-C
-C         * START-UP TIME. READ-IN FIELDS FOR AVERAGE OF MONTH.
-C         * INITIALIZE TARGET FIELDS AS WELL, ALTHOUGH NOT USED.
-C
-          REWIND NUAN
-          DO  8  L=1,LEVWF
-           CALL GETGGBX(EBWAPAK(1,L),NC4TO8("EBWA"),NUAN,NLON,NLAT,IDAY,
-     1                  LEVF(L),GG)
-    8     CONTINUE
-C
-          DO  9  L=1,LEVWF
-           CALL GETGGBX(EOWAPAK(1,L),NC4TO8("EOWA"),NUAN,NLON,NLAT,IDAY,
-     1                  LEVF(L),GG)
-    9     CONTINUE
-C
-          DO 10  L=1,LEVWF
-           CALL GETGGBX(ESWAPAK(1,L),NC4TO8("ESWA"),NUAN,NLON,NLAT,IDAY,
-     1                  LEVF(L),GG)
-   10     CONTINUE
-C
-          DO 16 L=1,LEVWF
-          DO 16 I=1,IJPAK
-             EBWAPAL(I,L) = EBWAPAK(I,L)
-             EOWAPAL(I,L) = EOWAPAK(I,L)
-             ESWAPAL(I,L) = ESWAPAK(I,L)
-   16     CONTINUE
+subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
+                           eswapak,eswapal, &
+                           nlon,nlat,levwf,incd,iday,mday,mday1, &
+                           kount,ijpak,nuan,lf,gg)
+  !
+  !     * may 10/2012 - m.lazare. new version for gcm16:
+  !     *                         - mdayt,mdayt1 passed in (as
+  !     *                           "MDAY" and "MDAY1", respectively),
+  !     *                           from model driver, instead of
+  !     *                           being calculated inside this routine.
+  !     * mar 06/2007 - x.ma.     previous version getwildf.
+  !
+  !     * read in wildfire emissions from aerocom
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * surface emissions/concentrations.
+  !
+  !     * multi-level species.
+  !
+  real, dimension(ijpak,levwf) :: ebwapak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,levwf) :: ebwapal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,levwf) :: eowapak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,levwf) :: eowapal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,levwf) :: eswapak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,levwf) :: eswapal !< Variable description\f$[units]\f$
+  !
+  real :: gg( * ) !< Variable description\f$[units]\f$
+  !
+  integer, dimension(levwf) :: lf !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  integer, dimension(6) :: levf
+  integer*4 :: mynode
+  !
+  common /mpinfo/ mynode
+  !
+  data  levf/ 100, 500, 1000, 2000, 3000, 6000/
+  !----------------------------------------------------------------------
+  jour = mday
+  jour1 = mday1
+  !
+  if (incd == 0) then
+    !
+    !       * model is stationary.
+    !
+    if (kount == 0) then
+      !
+      !         * start-up time. read-in fields for average of month.
+      !         * initialize target fields as well, although not used.
+      !
+      rewind nuan
+      do   l = 1,levwf
+        call getggbx(ebwapak(1,l),nc4to8("EBWA"),nuan,nlon,nlat,iday, &
+                        levf(l),gg)
+      end do ! loop 8
+      !
+      do   l = 1,levwf
+        call getggbx(eowapak(1,l),nc4to8("EOWA"),nuan,nlon,nlat,iday, &
+                        levf(l),gg)
+      end do ! loop 9
+      !
+      do  l = 1,levwf
+        call getggbx(eswapak(1,l),nc4to8("ESWA"),nuan,nlon,nlat,iday, &
+                        levf(l),gg)
+      end do ! loop 10
+      !
+      do l = 1,levwf
+        do i = 1,ijpak
+          ebwapal(i,l) = ebwapak(i,l)
+          eowapal(i,l) = eowapak(i,l)
+          eswapal(i,l) = eswapak(i,l)
+        end do
+      end do ! loop 16
 
-        ELSE
-C
-C         * NOT A NEW INTEGRATION. NO NEW FIELDS REQUIRED.
-C
-        ENDIF
+    else
+      !
+      !         * not a new integration. no new fields required.
+      !
+    end if
 
-      ELSE
-C
-C       * THE MODEL IS MOVING.
-C
-        IF(KOUNT.EQ.0) THEN
-C
-C        * START-UP TIME. GET FIELDS FOR PREVIOUS AND TARGET MID-MONTH DAYS.
-C
-C
-         REWIND NUAN
-C
-         DO 20  L=1,LEVWF
-          CALL GETGGBX(EBWAPAK(1,L),NC4TO8("EBWA"),NUAN,NLON,NLAT,JOUR1,
-     1                 LEVF(L),GG)
-   20    CONTINUE
-C
-         DO 21  L=1,LEVWF
-          CALL GETGGBX(EOWAPAK(1,L),NC4TO8("EOWA"),NUAN,NLON,NLAT,JOUR1,
-     1                 LEVF(L),GG)
-   21    CONTINUE
-C
-         DO 22  L=1,LEVWF
-          CALL GETGGBX(ESWAPAK(1,L),NC4TO8("ESWA"),NUAN,NLON,NLAT,JOUR1,
-     1                 LEVF(L),GG)
-   22    CONTINUE
-C
-         REWIND NUAN
-C
-         DO 30  L=1,LEVWF
-          CALL GETGGBX(EBWAPAL(1,L),NC4TO8("EBWA"),NUAN,NLON,NLAT,JOUR,
-     1                 LEVF(L),GG)
-   30    CONTINUE
-C
-         DO 31  L=1,LEVWF
-          CALL GETGGBX(EOWAPAL(1,L),NC4TO8("EOWA"),NUAN,NLON,NLAT,JOUR,
-     1                 LEVF(L),GG)
-   31    CONTINUE
-C
-         DO 32  L=1,LEVWF
-          CALL GETGGBX(ESWAPAL(1,L),NC4TO8("ESWA"),NUAN,NLON,NLAT,JOUR,
-     1                 LEVF(L),GG)
-   32    CONTINUE
-C
-         LON=NLON-1
-         DAY1=REAL(MDAY1)
-         DAY2=REAL(IDAY)
-         DAY3=REAL(MDAY)
-         IF(DAY2.LT.DAY1) DAY2=DAY2+365.
-         IF(DAY3.LT.DAY2) DAY3=DAY3+365.
-         W1=(DAY2-DAY1)/(DAY3-DAY1)
-         W2=(DAY3-DAY2)/(DAY3-DAY1)
-         IF(MYNODE.EQ.0) WRITE(6,6000) IDAY,MDAY1,MDAY,W1,W2
-C
-         DO 150 L=1,LEVWF
-         DO 150 I=1,IJPAK
-           EBWAPAK(I,L)=W1*EBWAPAL(I,L) + W2*EBWAPAK(I,L)
-           EOWAPAK(I,L)=W1*EOWAPAL(I,L) + W2*EOWAPAK(I,L)
-           ESWAPAK(I,L)=W1*ESWAPAL(I,L) + W2*ESWAPAK(I,L)
-  150    CONTINUE
+  else
+    !
+    !       * the model is moving.
+    !
+    if (kount == 0) then
+      !
+      !        * start-up time. get fields for previous and target mid-month days.
+      !
+      !
+      rewind nuan
+      !
+      do  l = 1,levwf
+        call getggbx(ebwapak(1,l),nc4to8("EBWA"),nuan,nlon,nlat,jour1, &
+                       levf(l),gg)
+      end do ! loop 20
+      !
+      do  l = 1,levwf
+        call getggbx(eowapak(1,l),nc4to8("EOWA"),nuan,nlon,nlat,jour1, &
+                       levf(l),gg)
+      end do ! loop 21
+      !
+      do  l = 1,levwf
+        call getggbx(eswapak(1,l),nc4to8("ESWA"),nuan,nlon,nlat,jour1, &
+                       levf(l),gg)
+      end do ! loop 22
+      !
+      rewind nuan
+      !
+      do  l = 1,levwf
+        call getggbx(ebwapal(1,l),nc4to8("EBWA"),nuan,nlon,nlat,jour, &
+                       levf(l),gg)
+      end do ! loop 30
+      !
+      do  l = 1,levwf
+        call getggbx(eowapal(1,l),nc4to8("EOWA"),nuan,nlon,nlat,jour, &
+                       levf(l),gg)
+      end do ! loop 31
+      !
+      do  l = 1,levwf
+        call getggbx(eswapal(1,l),nc4to8("ESWA"),nuan,nlon,nlat,jour, &
+                       levf(l),gg)
+      end do ! loop 32
+      !
+      lon = nlon - 1
+      day1 = real(mday1)
+      day2 = real(iday)
+      day3 = real(mday)
+      if (day2 < day1) day2 = day2 + 365.
+      if (day3 < day2) day3 = day3 + 365.
+      w1 = (day2 - day1)/(day3 - day1)
+      w2 = (day3 - day2)/(day3 - day1)
+      if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
+      !
+      do l = 1,levwf
+        do i = 1,ijpak
+          ebwapak(i,l) = w1 * ebwapal(i,l) + w2 * ebwapak(i,l)
+          eowapak(i,l) = w1 * eowapal(i,l) + w2 * eowapak(i,l)
+          eswapak(i,l) = w1 * eswapal(i,l) + w2 * eswapak(i,l)
+        end do
+      end do ! loop 150
 
-        ELSE
-C
-C         * THIS IS IN THE MIDDLE OF A RUN.
-C
-          REWIND NUAN
-C
-          DO 230  L=1,LEVWF
-           CALL GETGGBX(EBWAPAL(1,L),NC4TO8("EBWA"),NUAN,NLON,NLAT,JOUR,
-     1                  LEVF(L),GG)
-  230     CONTINUE
-C
-          DO 231  L=1,LEVWF
-           CALL GETGGBX(EOWAPAL(1,L),NC4TO8("EOWA"),NUAN,NLON,NLAT,JOUR,
-     1                  LEVF(L),GG)
-  231     CONTINUE
-C
-          DO 232  L=1,LEVWF
-           CALL GETGGBX(ESWAPAL(1,L),NC4TO8("ESWA"),NUAN,NLON,NLAT,JOUR,
-     1                  LEVF(L),GG)
-  232     CONTINUE
-        ENDIF
-C
+    else
+      !
+      !         * this is in the middle of a run.
+      !
+      rewind nuan
+      !
+      do  l = 1,levwf
+        call getggbx(ebwapal(1,l),nc4to8("EBWA"),nuan,nlon,nlat,jour, &
+                        levf(l),gg)
+      end do ! loop 230
+      !
+      do  l = 1,levwf
+        call getggbx(eowapal(1,l),nc4to8("EOWA"),nuan,nlon,nlat,jour, &
+                        levf(l),gg)
+      end do ! loop 231
+      !
+      do  l = 1,levwf
+        call getggbx(eswapal(1,l),nc4to8("ESWA"),nuan,nlon,nlat,jour, &
+                        levf(l),gg)
+      end do ! loop 232
+    end if
+    !
 
-      ENDIF
-      RETURN
-C---------------------------------------------------------------------
- 6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
-     1       I5, ' WITH WEIGHTS=', 2F7.3)
-      END
+  end if
+  return
+  !---------------------------------------------------------------------
+6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
+        i5, ' WITH WEIGHTS = ', 2f7.3)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

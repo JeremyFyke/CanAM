@@ -1,605 +1,605 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETFRC  (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
-     1                    SSLDFPAK,RESSFPAK,VESSFPAK,DSLDFPAK,REDSFPAK,
-     2                    VEDSFPAK,BCLDFPAK,REBCFPAK,VEBCFPAK,OCLDFPAK,
-     3                    REOCFPAK,VEOCFPAK,ZCDNFPAK,BCICFPAK,BCDPFPAK,
-     4                    AMLDFPAL,REAMFPAL,VEAMFPAL,FR1FPAL,FR2FPAL,
-     5                    SSLDFPAL,RESSFPAL,VESSFPAL,DSLDFPAL,REDSFPAL,
-     6                    VEDSFPAL,BCLDFPAL,REBCFPAL,VEBCFPAL,OCLDFPAL,
-     7                    REOCFPAL,VEOCFPAL,ZCDNFPAL,BCICFPAL,BCDPFPAL,
-     8                    NLON,NLAT,ILEV,INCD,IDAY,MDAY,MDAY1,
-     9                    KOUNT,IJPAK,NUPF,LH,GG)
-C
-C     * MAR 26/13 - K.VON SALZEN. NEW.
-C
-C     * READ IN AEROSOL FORCING FIELDS BASED ON PLA CALCULATIONS.
-C
-C     * TIME LABEL IS THE JULIAN DATE OF THE FIRST OF THE MONTH 
-C     * (NFDM) FOR WHICH THE SST ARE THE MONTHLY AVERAGE. 
-C
-C     * WHEN THE MODEL IS MOVING THROUGH THE YEAR (INCD.NE.0),
-C     * THEN NEW FIELDS ARE READ ON EVERY MID MONTH DAY (MMD), 
-C     * AND INTERPOLATION WILL BE DONE BETWEEN THE TWO ADJACENT 
-C     * MID MONTH DAYS. "PAK" IS THE PRECEDENT, "PAL" IS THE TARGET.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-C
-C     * SINGLE-LEVEL FIELDS.
-C
-      REAL BCDPFPAK(IJPAK)        !<Variable description\f$[units]\f$
-      REAL BCDPFPAL(IJPAK)        !<Variable description\f$[units]\f$
-C
-C     * MULTI-LEVEL FIELDS.
-C
-      REAL   AMLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   AMLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REAMFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REAMFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEAMFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEAMFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   FR1FPAK (IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   FR1FPAL (IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   FR2FPAK (IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   FR2FPAL (IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   SSLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   SSLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   RESSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   RESSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VESSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VESSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   DSLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   DSLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REDSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REDSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEDSFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEDSFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   BCLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   BCLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REBCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REBCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEBCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEBCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   OCLDFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   OCLDFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REOCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   REOCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEOCFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   VEOCFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   ZCDNFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   ZCDNFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   BCICFPAK(IJPAK,ILEV) !<Variable description\f$[units]\f$
-      REAL   BCICFPAL(IJPAK,ILEV) !<Variable description\f$[units]\f$
-C
-      REAL GG(*)                  !<Variable description\f$[units]\f$
-C
-      INTEGER LH(ILEV)            !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
+                          ssldfpak,ressfpak,vessfpak,dsldfpak,redsfpak, &
+                          vedsfpak,bcldfpak,rebcfpak,vebcfpak,ocldfpak, &
+                          reocfpak,veocfpak,zcdnfpak,bcicfpak,bcdpfpak, &
+                          amldfpal,reamfpal,veamfpal,fr1fpal,fr2fpal, &
+                          ssldfpal,ressfpal,vessfpal,dsldfpal,redsfpal, &
+                          vedsfpal,bcldfpal,rebcfpal,vebcfpal,ocldfpal, &
+                          reocfpal,veocfpal,zcdnfpal,bcicfpal,bcdpfpal, &
+                          nlon,nlat,ilev,incd,iday,mday,mday1, &
+                          kount,ijpak,nupf,lh,gg)
+  !
+  !     * mar 26/13 - k.von salzen. new.
+  !
+  !     * read in aerosol forcing fields based on pla calculations.
+  !
+  !     * time label is the julian date of the first of the month
+  !     * (nfdm) for which the sst are the monthly average.
+  !
+  !     * when the model is moving through the year (incd/=0),
+  !     * then new fields are read on every mid month day (mmd),
+  !     * and interpolation will be done between the two adjacent
+  !     * mid month days. "PAK" is the precedent, "PAL" is the target.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * single-level fields.
+  !
+  real, dimension(ijpak) :: bcdpfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: bcdpfpal !< Variable description\f$[units]\f$
+  !
+  !     * multi-level fields.
+  !
+  real, dimension(ijpak,ilev) :: amldfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: amldfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: reamfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: reamfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: veamfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: veamfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: fr1fpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: fr1fpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: fr2fpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: fr2fpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ssldfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ssldfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ressfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ressfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: vessfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: vessfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: dsldfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: dsldfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: redsfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: redsfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: vedsfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: vedsfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: bcldfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: bcldfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: rebcfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: rebcfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: vebcfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: vebcfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ocldfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: ocldfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: reocfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: reocfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: veocfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: veocfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: zcdnfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: zcdnfpal !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: bcicfpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ilev) :: bcicfpal !< Variable description\f$[units]\f$
+  !
+  real :: gg( * ) !< Variable description\f$[units]\f$
+  !
+  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      INTEGER*4 MYNODE
-C
-      COMMON /MPINFO/ MYNODE 
-C----------------------------------------------------------------------
-      JOUR =MDAY
-      JOUR1=MDAY1
-C
-      IF(INCD.EQ.0) THEN
-C 
-C       * MODEL IS STATIONARY.
-C
-        IF(KOUNT.EQ.0) THEN 
-C         
-C         * START-UP TIME. READ-IN FIELDS FOR AVERAGE OF MONTH. 
-C         * INITIALIZE TARGET FIELDS AS WELL, ALTHOUGH NOT USED.
-C
-          REWIND NUPF
-          DO L=1,ILEV
-           CALL GETGGBX(AMLDFPAK(1,L),NC4TO8("AMLD"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(REAMFPAK(1,L),NC4TO8("REAM"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(VEAMFPAK(1,L),NC4TO8("VEAM"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(FR1FPAK(1,L),NC4TO8(" FR1"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(FR2FPAK(1,L),NC4TO8(" FR2"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(SSLDFPAK(1,L),NC4TO8("SSLD"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(RESSFPAK(1,L),NC4TO8("RESS"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(VESSFPAK(1,L),NC4TO8("VESS"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(DSLDFPAK(1,L),NC4TO8("DSLD"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(REDSFPAK(1,L),NC4TO8("REDS"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(VEDSFPAK(1,L),NC4TO8("VEDS"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(BCLDFPAK(1,L),NC4TO8("BCLD"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(REBCFPAK(1,L),NC4TO8("REBC"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(VEBCFPAK(1,L),NC4TO8("VEBC"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(OCLDFPAK(1,L),NC4TO8("OCLD"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(REOCFPAK(1,L),NC4TO8("REOC"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(VEOCFPAK(1,L),NC4TO8("VEOC"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(ZCDNFPAK(1,L),NC4TO8("ZCDN"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-           CALL GETGGBX(BCICFPAK(1,L),NC4TO8("BCIC"),NUPF,NLON,NLAT,
-     1                  JOUR,LH(L),GG)
-          ENDDO
-C
-          DO L=1,ILEV
-          DO I=1,IJPAK
-             AMLDFPAL(I,L) = AMLDFPAK(I,L)
-             REAMFPAL(I,L) = REAMFPAK(I,L)
-             VEAMFPAL(I,L) = VEAMFPAK(I,L)
-             FR1FPAL (I,L) = FR1FPAK (I,L)
-             FR2FPAL (I,L) = FR2FPAK (I,L)
-             SSLDFPAL(I,L) = SSLDFPAK(I,L)
-             RESSFPAL(I,L) = RESSFPAK(I,L)
-             VESSFPAL(I,L) = VESSFPAK(I,L)
-             DSLDFPAL(I,L) = DSLDFPAK(I,L)
-             REDSFPAL(I,L) = REDSFPAK(I,L)
-             VEDSFPAL(I,L) = VEDSFPAK(I,L)
-             BCLDFPAL(I,L) = BCLDFPAK(I,L)
-             REBCFPAL(I,L) = REBCFPAK(I,L)
-             VEBCFPAL(I,L) = VEBCFPAK(I,L)
-             OCLDFPAL(I,L) = OCLDFPAK(I,L)
-             REOCFPAL(I,L) = REOCFPAK(I,L)
-             VEOCFPAL(I,L) = VEOCFPAK(I,L)
-             ZCDNFPAL(I,L) = ZCDNFPAK(I,L)
-             BCICFPAL(I,L) = BCICFPAK(I,L)
-          ENDDO
-          ENDDO
-C
-          CALL GETAGBX(BCDPFPAK,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR,GG) 
-          DO I=1,IJPAK
-             BCDPFPAL(I) = BCDPFPAK(I)
-          ENDDO
+  integer*4 :: mynode
+  !
+  common /mpinfo/ mynode
+  !----------------------------------------------------------------------
+  jour = mday
+  jour1 = mday1
+  !
+  if (incd == 0) then
+    !
+    !       * model is stationary.
+    !
+    if (kount == 0) then
+      !
+      !         * start-up time. read-in fields for average of month.
+      !         * initialize target fields as well, although not used.
+      !
+      rewind nupf
+      do l = 1,ilev
+        call getggbx(amldfpak(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reamfpak(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veamfpak(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr1fpak(1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr2fpak(1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ssldfpak(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ressfpak(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vessfpak(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(dsldfpak(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(redsfpak(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vedsfpak(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcldfpak(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(rebcfpak(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vebcfpak(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ocldfpak(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reocfpak(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veocfpak(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(zcdnfpak(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcicfpak(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
+                        jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        do i = 1,ijpak
+          amldfpal(i,l) = amldfpak(i,l)
+          reamfpal(i,l) = reamfpak(i,l)
+          veamfpal(i,l) = veamfpak(i,l)
+          fr1fpal (i,l) = fr1fpak (i,l)
+          fr2fpal (i,l) = fr2fpak (i,l)
+          ssldfpal(i,l) = ssldfpak(i,l)
+          ressfpal(i,l) = ressfpak(i,l)
+          vessfpal(i,l) = vessfpak(i,l)
+          dsldfpal(i,l) = dsldfpak(i,l)
+          redsfpal(i,l) = redsfpak(i,l)
+          vedsfpal(i,l) = vedsfpak(i,l)
+          bcldfpal(i,l) = bcldfpak(i,l)
+          rebcfpal(i,l) = rebcfpak(i,l)
+          vebcfpal(i,l) = vebcfpak(i,l)
+          ocldfpal(i,l) = ocldfpak(i,l)
+          reocfpal(i,l) = reocfpak(i,l)
+          veocfpal(i,l) = veocfpak(i,l)
+          zcdnfpal(i,l) = zcdnfpak(i,l)
+          bcicfpal(i,l) = bcicfpak(i,l)
+        end do
+      end do
+      !
+      call getagbx(bcdpfpak,nc4to8("DEPB"),nupf,nlon,nlat,jour,gg)
+      do i = 1,ijpak
+        bcdpfpal(i) = bcdpfpak(i)
+      end do
 
-        ELSE
-C         
-C         * NOT A NEW INTEGRATION. NO NEW FIELDS REQUIRED. 
-C         
-        ENDIF 
+    else
+      !
+      !         * not a new integration. no new fields required.
+      !
+    end if
 
-      ELSE
-C      
-C       * THE MODEL IS MOVING.
-C      
-        IF(KOUNT.EQ.0) THEN 
-C         
-C        * START-UP TIME. GET FIELDS FOR PREVIOUS AND TARGET MID-MONTH DAYS.
-C
-         REWIND NUPF         
-         DO L=1,ILEV
-          CALL GETGGBX(AMLDFPAK(1,L),NC4TO8("AMLD"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REAMFPAK(1,L),NC4TO8("REAM"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEAMFPAK(1,L),NC4TO8("VEAM"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(FR1FPAK (1,L),NC4TO8(" FR1"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(FR2FPAK (1,L),NC4TO8(" FR2"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(SSLDFPAK(1,L),NC4TO8("SSLD"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(RESSFPAK(1,L),NC4TO8("RESS"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VESSFPAK(1,L),NC4TO8("VESS"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(DSLDFPAK(1,L),NC4TO8("DSLD"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REDSFPAK(1,L),NC4TO8("REDS"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEDSFPAK(1,L),NC4TO8("VEDS"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(BCLDFPAK(1,L),NC4TO8("BCLD"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REBCFPAK(1,L),NC4TO8("REBC"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEBCFPAK(1,L),NC4TO8("VEBC"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(OCLDFPAK(1,L),NC4TO8("OCLD"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REOCFPAK(1,L),NC4TO8("REOC"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEOCFPAK(1,L),NC4TO8("VEOC"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(ZCDNFPAK(1,L),NC4TO8("ZCDN"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(BCICFPAK(1,L),NC4TO8("BCIC"),NUPF,NLON,NLAT,
-     1                 JOUR1,LH(L),GG)
-         ENDDO
-C
-         CALL GETGGBX(BCDPFPAK,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR1,1,
-     1                GG)
-C
-         REWIND NUPF
-C
-         DO L=1,ILEV
-          CALL GETGGBX(AMLDFPAL(1,L),NC4TO8("AMLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REAMFPAL(1,L),NC4TO8("REAM"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEAMFPAL(1,L),NC4TO8("VEAM"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(FR1FPAL (1,L),NC4TO8(" FR1"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(FR2FPAL (1,L),NC4TO8(" FR2"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(SSLDFPAL(1,L),NC4TO8("SSLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(RESSFPAL(1,L),NC4TO8("RESS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VESSFPAL(1,L),NC4TO8("VESS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(DSLDFPAL(1,L),NC4TO8("DSLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REDSFPAL(1,L),NC4TO8("REDS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEDSFPAL(1,L),NC4TO8("VEDS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(BCLDFPAL(1,L),NC4TO8("BCLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REBCFPAL(1,L),NC4TO8("REBC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEBCFPAL(1,L),NC4TO8("VEBC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(OCLDFPAL(1,L),NC4TO8("OCLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REOCFPAL(1,L),NC4TO8("REOC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEOCFPAL(1,L),NC4TO8("VEOC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(ZCDNFPAL(1,L),NC4TO8("ZCDN"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(BCICFPAL(1,L),NC4TO8("BCIC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         CALL GETGGBX(BCDPFPAL,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR,1,
-     1                GG)
-C
-         LON=NLON-1
-         DAY1=REAL(MDAY1) 
-         DAY2=REAL(IDAY)
-         DAY3=REAL(MDAY)
-         IF(DAY2.LT.DAY1) DAY2=DAY2+365. 
-         IF(DAY3.LT.DAY2) DAY3=DAY3+365. 
-         W1=(DAY2-DAY1)/(DAY3-DAY1)
-         W2=(DAY3-DAY2)/(DAY3-DAY1)
-         IF(MYNODE.EQ.0) WRITE(6,6000) IDAY,MDAY1,MDAY,W1,W2 
-C 
-         DO I=1,IJPAK
-           BCDPFPAK(I)=W1*BCDPFPAL(I) + W2*BCDPFPAK(I)
-         ENDDO
-C
-         DO L=1,ILEV
-         DO I=1,IJPAK
-           AMLDFPAK(I,L)=W1*AMLDFPAL(I,L) + W2*AMLDFPAK(I,L)
-           REAMFPAK(I,L)=W1*REAMFPAL(I,L) + W2*REAMFPAK(I,L)
-           VEAMFPAK(I,L)=W1*VEAMFPAL(I,L) + W2*VEAMFPAK(I,L)
-           FR1FPAK (I,L)=W1*FR1FPAL (I,L) + W2*FR1FPAK (I,L)
-           FR2FPAK (I,L)=W1*FR2FPAL (I,L) + W2*FR2FPAK (I,L)
-           SSLDFPAK(I,L)=W1*SSLDFPAL(I,L) + W2*SSLDFPAK(I,L)
-           RESSFPAK(I,L)=W1*RESSFPAL(I,L) + W2*RESSFPAK(I,L)
-           VESSFPAK(I,L)=W1*VESSFPAL(I,L) + W2*VESSFPAK(I,L)
-           DSLDFPAK(I,L)=W1*DSLDFPAL(I,L) + W2*DSLDFPAK(I,L)
-           REDSFPAK(I,L)=W1*REDSFPAL(I,L) + W2*REDSFPAK(I,L)
-           VEDSFPAK(I,L)=W1*VEDSFPAL(I,L) + W2*VEDSFPAK(I,L)
-           BCLDFPAK(I,L)=W1*BCLDFPAL(I,L) + W2*BCLDFPAK(I,L)
-           REBCFPAK(I,L)=W1*REBCFPAL(I,L) + W2*REBCFPAK(I,L)
-           VEBCFPAK(I,L)=W1*VEBCFPAL(I,L) + W2*VEBCFPAK(I,L)
-           OCLDFPAK(I,L)=W1*OCLDFPAL(I,L) + W2*OCLDFPAK(I,L)
-           REOCFPAK(I,L)=W1*REOCFPAL(I,L) + W2*REOCFPAK(I,L)
-           VEOCFPAK(I,L)=W1*VEOCFPAL(I,L) + W2*VEOCFPAK(I,L)
-           ZCDNFPAK(I,L)=W1*ZCDNFPAL(I,L) + W2*ZCDNFPAK(I,L)
-           BCICFPAK(I,L)=W1*BCICFPAL(I,L) + W2*BCICFPAK(I,L)
-         ENDDO
-         ENDDO
+  else
+    !
+    !       * the model is moving.
+    !
+    if (kount == 0) then
+      !
+      !        * start-up time. get fields for previous and target mid-month days.
+      !
+      rewind nupf
+      do l = 1,ilev
+        call getggbx(amldfpak(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reamfpak(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veamfpak(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr1fpak (1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr2fpak (1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ssldfpak(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ressfpak(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vessfpak(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(dsldfpak(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(redsfpak(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vedsfpak(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcldfpak(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(rebcfpak(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vebcfpak(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ocldfpak(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reocfpak(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veocfpak(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(zcdnfpak(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcicfpak(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
+                       jour1,lh(l),gg)
+      end do
+      !
+      call getggbx(bcdpfpak,nc4to8("DEPB"),nupf,nlon,nlat,jour1,1, &
+                      gg)
+      !
+      rewind nupf
+      !
+      do l = 1,ilev
+        call getggbx(amldfpal(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reamfpal(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veamfpal(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr1fpal (1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr2fpal (1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ssldfpal(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ressfpal(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vessfpal(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(dsldfpal(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(redsfpal(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vedsfpal(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcldfpal(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(rebcfpal(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vebcfpal(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ocldfpal(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reocfpal(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veocfpal(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(zcdnfpal(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcicfpal(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      call getggbx(bcdpfpal,nc4to8("DEPB"),nupf,nlon,nlat,jour,1, &
+                      gg)
+      !
+      lon = nlon - 1
+      day1 = real(mday1)
+      day2 = real(iday)
+      day3 = real(mday)
+      if (day2 < day1) day2 = day2 + 365.
+      if (day3 < day2) day3 = day3 + 365.
+      w1 = (day2 - day1)/(day3 - day1)
+      w2 = (day3 - day2)/(day3 - day1)
+      if (mynode == 0) write(6,6000) iday,mday1,mday,w1,w2
+      !
+      do i = 1,ijpak
+        bcdpfpak(i) = w1 * bcdpfpal(i) + w2 * bcdpfpak(i)
+      end do
+      !
+      do l = 1,ilev
+        do i = 1,ijpak
+          amldfpak(i,l) = w1 * amldfpal(i,l) + w2 * amldfpak(i,l)
+          reamfpak(i,l) = w1 * reamfpal(i,l) + w2 * reamfpak(i,l)
+          veamfpak(i,l) = w1 * veamfpal(i,l) + w2 * veamfpak(i,l)
+          fr1fpak (i,l) = w1 * fr1fpal (i,l) + w2 * fr1fpak (i,l)
+          fr2fpak (i,l) = w1 * fr2fpal (i,l) + w2 * fr2fpak (i,l)
+          ssldfpak(i,l) = w1 * ssldfpal(i,l) + w2 * ssldfpak(i,l)
+          ressfpak(i,l) = w1 * ressfpal(i,l) + w2 * ressfpak(i,l)
+          vessfpak(i,l) = w1 * vessfpal(i,l) + w2 * vessfpak(i,l)
+          dsldfpak(i,l) = w1 * dsldfpal(i,l) + w2 * dsldfpak(i,l)
+          redsfpak(i,l) = w1 * redsfpal(i,l) + w2 * redsfpak(i,l)
+          vedsfpak(i,l) = w1 * vedsfpal(i,l) + w2 * vedsfpak(i,l)
+          bcldfpak(i,l) = w1 * bcldfpal(i,l) + w2 * bcldfpak(i,l)
+          rebcfpak(i,l) = w1 * rebcfpal(i,l) + w2 * rebcfpak(i,l)
+          vebcfpak(i,l) = w1 * vebcfpal(i,l) + w2 * vebcfpak(i,l)
+          ocldfpak(i,l) = w1 * ocldfpal(i,l) + w2 * ocldfpak(i,l)
+          reocfpak(i,l) = w1 * reocfpal(i,l) + w2 * reocfpak(i,l)
+          veocfpak(i,l) = w1 * veocfpal(i,l) + w2 * veocfpak(i,l)
+          zcdnfpak(i,l) = w1 * zcdnfpal(i,l) + w2 * zcdnfpak(i,l)
+          bcicfpak(i,l) = w1 * bcicfpal(i,l) + w2 * bcicfpak(i,l)
+        end do
+      end do
 
-        ELSE
-C 
-C        * THIS IS IN THE MIDDLE OF A RUN. 
-C
-         REWIND NUPF
-         DO L=1,ILEV
-          CALL GETGGBX(AMLDFPAL(1,L),NC4TO8("AMLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REAMFPAL(1,L),NC4TO8("REAM"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEAMFPAL(1,L),NC4TO8("VEAM"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(FR1FPAL (1,L),NC4TO8(" FR1"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(FR2FPAL (1,L),NC4TO8(" FR2"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(SSLDFPAL(1,L),NC4TO8("SSLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(RESSFPAL(1,L),NC4TO8("RESS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VESSFPAL(1,L),NC4TO8("VESS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(DSLDFPAL(1,L),NC4TO8("DSLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REDSFPAL(1,L),NC4TO8("REDS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEDSFPAL(1,L),NC4TO8("VEDS"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(BCLDFPAL(1,L),NC4TO8("BCLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REBCFPAL(1,L),NC4TO8("REBC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEBCFPAL(1,L),NC4TO8("VEBC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(OCLDFPAL(1,L),NC4TO8("OCLD"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(REOCFPAL(1,L),NC4TO8("REOC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(VEOCFPAL(1,L),NC4TO8("VEOC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(ZCDNFPAL(1,L),NC4TO8("ZCDN"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         DO L=1,ILEV
-          CALL GETGGBX(BCICFPAL(1,L),NC4TO8("BCIC"),NUPF,NLON,NLAT,
-     1                 JOUR,LH(L),GG)
-         ENDDO
-C
-         CALL GETGGBX(BCDPFPAL,NC4TO8("DEPB"),NUPF,NLON,NLAT,JOUR,1,
-     1                GG)
-C
-        ENDIF
+    else
+      !
+      !        * this is in the middle of a run.
+      !
+      rewind nupf
+      do l = 1,ilev
+        call getggbx(amldfpal(1,l),nc4to8("AMLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reamfpal(1,l),nc4to8("REAM"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veamfpal(1,l),nc4to8("VEAM"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr1fpal (1,l),nc4to8(" FR1"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(fr2fpal (1,l),nc4to8(" FR2"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ssldfpal(1,l),nc4to8("SSLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ressfpal(1,l),nc4to8("RESS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vessfpal(1,l),nc4to8("VESS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(dsldfpal(1,l),nc4to8("DSLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(redsfpal(1,l),nc4to8("REDS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vedsfpal(1,l),nc4to8("VEDS"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcldfpal(1,l),nc4to8("BCLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(rebcfpal(1,l),nc4to8("REBC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(vebcfpal(1,l),nc4to8("VEBC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(ocldfpal(1,l),nc4to8("OCLD"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(reocfpal(1,l),nc4to8("REOC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(veocfpal(1,l),nc4to8("VEOC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(zcdnfpal(1,l),nc4to8("ZCDN"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      do l = 1,ilev
+        call getggbx(bcicfpal(1,l),nc4to8("BCIC"),nupf,nlon,nlat, &
+                       jour,lh(l),gg)
+      end do
+      !
+      call getggbx(bcdpfpal,nc4to8("DEPB"),nupf,nlon,nlat,jour,1, &
+                      gg)
+      !
+    end if
 
-      ENDIF 
-      RETURN
-C---------------------------------------------------------------------
- 6000 FORMAT(' INTERPOLATING FOR', I5, ' BETWEEN', I5, ' AND',
-     1       I5, ' WITH WEIGHTS=', 2F7.3)
-      END
+  end if
+  return
+  !---------------------------------------------------------------------
+6000 format(' INTERPOLATING FOR', i5, ' BETWEEN', i5, ' AND', &
+        i5, ' WITH WEIGHTS = ', 2f7.3)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,135 +1,135 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE PUTSTG9(NF ,PS,P,C,T,ES,PHIS,
-     1                   KOUNT,LA,LRLMT,ILEV,LEVS,LS,LH,
-     2                   LSRTOTAL,LATOTAL,LMTOTAL,GLL)
+subroutine putstg9(nf ,ps,p,c,t,es,phis, &
+                         kount,la,lrlmt,ilev,levs,ls,lh, &
+                         lsrtotal,latotal,lmtotal,gll)
 
-C     * NOV 04/03 - M.LAZARE. NEW VERSION TO SUPPORT MPI, WHICH USES
-C     *                       NEW ROUTINE "PUTSPN" AND WORK ARRAY "GLL".
-C     * MAY 29/95 - M.LAZARE. PREVIOUS VERSION PUTSTG8.
-C
-C     * SAVES GLOBAL SPECTRAL FORECAST ON SEQUENTIAL FILE NF. 
-C     * ALL FIELDS ARE WRITTEN UNPACKED.
-C     * LS,LH = OUTPUT LABEL VALUES FOR FULL,HALF LEVELS. 
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * nov 04/03 - m.lazare. new version to support mpi, which uses
+  !     *                       new routine "PUTSPN" and work array "GLL".
+  !     * may 29/95 - m.lazare. previous version putstg8.
+  !
+  !     * saves global spectral forecast on sequential file nf.
+  !     * all fields are written unpacked.
+  !     * ls,lh = output label values for full,half levels.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
 
-      COMPLEX PS(LA)                    !<Variable description\f$[units]\f$
-      COMPLEX PHIS(LA)                  !<Variable description\f$[units]\f$
-      COMPLEX T(LA,ILEV)                !<Variable description\f$[units]\f$
-      COMPLEX P(LA,ILEV)                !<Variable description\f$[units]\f$
-      COMPLEX C(LA,ILEV)                !<Variable description\f$[units]\f$
-      COMPLEX ES(LA,LEVS)               !<Variable description\f$[units]\f$
-      COMPLEX GLL(LATOTAL)              !<Variable description\f$[units]\f$
+  complex :: ps(la)                    !< Variable description\f$[units]\f$
+  complex :: phis(la)                  !< Variable description\f$[units]\f$
+  complex :: t(la,ilev)                !< Variable description\f$[units]\f$
+  complex :: p(la,ilev)                !< Variable description\f$[units]\f$
+  complex :: c(la,ilev)                !< Variable description\f$[units]\f$
+  complex :: es(la,levs)               !< Variable description\f$[units]\f$
+  complex :: gll(latotal)              !< Variable description\f$[units]\f$
 
-      INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
-      INTEGER LS(ILEV)                  !<Variable description\f$[units]\f$
-      INTEGER LH(ILEV)                  !<Variable description\f$[units]\f$
-      INTEGER IBUF(8) 
-  
-      LOGICAL OK                        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, dimension(ilev) :: ls !< Variable description\f$[units]\f$
+  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, dimension(8) :: ibuf
+
+  logical :: ok !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      COMMON /IPARIO/  IPIO
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-C-------------------------------------------------------------------- 
-      MAX=2*LATOTAL
-C
-      IPHIS=NC4TO8("PHIS")
-      ILNSP=NC4TO8("LNSP")
-       ITMP=NC4TO8("TEMP")
-      IVORT=NC4TO8("VORT")
-       IDIV=NC4TO8(" DIV")
-        IES=NC4TO8("  ES")
+  common /ipario/  ipio
+  common /keeptim/ iyear,imdh,myrssti,isavdts
+  !--------------------------------------------------------------------
+  max = 2 * latotal
+  !
+  iphis = nc4to8("PHIS")
+  ilnsp = nc4to8("LNSP")
+  itmp = nc4to8("TEMP")
+  ivort = nc4to8("VORT")
+  idiv = nc4to8(" DIV")
+  ies = nc4to8("  ES")
 
-C     * DETERMINE PROPER IBUF(2) TO USE FOR SAVED FIELDS, BASED ON
-C     * VALUE OF OPTION SWITCH "ISAVDTS".
-C
-      IF(ISAVDTS.NE.0)                   THEN
-C        * IN 32-BIT, THIS ONLY WORKS UNTIL IYEAR=2147!
-         IBUF2=1000000*IYEAR + IMDH
-      ELSE
-         IBUF2=KOUNT
-      ENDIF
-C
-      CALL SETLAB(IBUF,NC4TO8("SPEC"),IBUF2,-1,1,-1,1,LRLMT,0)
-C 
-C     * SURFACE GEOPOTENTIAL (MOUNTAINS) ARE SAVED EVERY TIME.
-C
-      IBUF(3)=IPHIS
-      CALL PUTSPN (NF,PHIS,LA,
-     1             LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2             IBUF,MAX,IPIO,OK)
-C
-C     * SAVE LN(PS) IN PASCALS. 
-C 
-      IBUF(3)=ILNSP
-      CALL PUTSPN (NF,PS,LA,
-     1             LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2             IBUF,MAX,IPIO,OK)
-C 
-C     * SAVE TEMPERATURE FOR ILEV LEVELS. 
-C
-      IBUF(3)=ITMP 
-      DO 310 L=1,ILEV 
-         IBUF(4)=LH(L) 
-         CALL PUTSPN (NF,T(1,L),LA,
-     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                IBUF,MAX,IPIO,OK)
-  310 CONTINUE
-C 
-C     * SAVE VORTICITY AND DIVERGENCE IN PAIRS FOR EACH LEVEL.
-C 
-      DO 410 L=1,ILEV 
-         IBUF(4)=LS(L) 
+  !     * determine proper ibuf(2) to use for saved fields, based on
+  !     * value of option switch "ISAVDTS".
+  !
+  if (isavdts /= 0) then
+    !        * in 32-bit, this only works until iyear=2147 !
+    ibuf2 = 1000000 * iyear + imdh
+  else
+    ibuf2 = kount
+  end if
+  !
+  call setlab(ibuf,nc4to8("SPEC"),ibuf2, - 1,1, - 1,1,lrlmt,0)
+  !
+  !     * surface geopotential (mountains) are saved every time.
+  !
+  ibuf(3) = iphis
+  call putspn (nf,phis,la, &
+                   lsrtotal,latotal,lmtotal,gll, &
+                   ibuf,max,ipio,ok)
+  !
+  !     * save ln(ps) in pascals.
+  !
+  ibuf(3) = ilnsp
+  call putspn (nf,ps,la, &
+                   lsrtotal,latotal,lmtotal,gll, &
+                   ibuf,max,ipio,ok)
+  !
+  !     * save temperature for ilev levels.
+  !
+  ibuf(3) = itmp
+  do l = 1,ilev
+    ibuf(4) = lh(l)
+    call putspn (nf,t(1,l),la, &
+                      lsrtotal,latotal,lmtotal,gll, &
+                      ibuf,max,ipio,ok)
+  end do ! loop 310
+  !
+  !     * save vorticity and divergence in pairs for each level.
+  !
+  do l = 1,ilev
+    ibuf(4) = ls(l)
 
-         IBUF(3)=IVORT
-         CALL PUTSPN (NF,P(1,L),LA,
-     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                IBUF,MAX,IPIO,OK)
+    ibuf(3) = ivort
+    call putspn (nf,p(1,l),la, &
+                      lsrtotal,latotal,lmtotal,gll, &
+                      ibuf,max,ipio,ok)
 
-         IBUF(3)=IDIV
-         CALL PUTSPN (NF,C(1,L),LA,
-     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                IBUF,MAX,IPIO,OK)
-  410 CONTINUE
-C 
-C     * MOISTURE VARIABLE SAVED FOR LEVS LEVELS.
-C 
-      IF(LEVS.EQ.0) RETURN
-      IBUF(3)=IES
-      DO 510 N=1,LEVS 
-         L=(ILEV-LEVS)+N 
-         IBUF(4)=LH(L) 
-         CALL PUTSPN (NF,ES(1,N),LA,
-     1                LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                IBUF,MAX,IPIO,OK)
-  510 CONTINUE
-C 
-      RETURN
-C-----------------------------------------------------------------------
-      END
+    ibuf(3) = idiv
+    call putspn (nf,c(1,l),la, &
+                      lsrtotal,latotal,lmtotal,gll, &
+                      ibuf,max,ipio,ok)
+  end do ! loop 410
+  !
+  !     * moisture variable saved for levs levels.
+  !
+  if (levs == 0) return
+  ibuf(3) = ies
+  do n = 1,levs
+    l = (ilev - levs) + n
+    ibuf(4) = lh(l)
+    call putspn (nf,es(1,n),la, &
+                      lsrtotal,latotal,lmtotal,gll, &
+                      ibuf,max,ipio,ok)
+  end do ! loop 510
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

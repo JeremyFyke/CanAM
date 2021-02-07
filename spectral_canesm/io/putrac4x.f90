@@ -3,72 +3,72 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE PUTRAC4X(NF,TRAC,LA,LRLMT,ILEV,LH,KOUNT,LSTR,
-     1                    LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                    ITRAC,NTRSPEC,NTRAC,ITRNAM,INDXA)
+subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
+                          lsrtotal,latotal,lmtotal,gll, &
+                          itrac,ntrspec,ntrac,itrnam,indxa)
 
-C     * NOV 04/03 - M.LAZARE.   NEW VERSION TO SUPPORT MPI, WHICH USES
-C     *                         NEW VARIABLE "IPIOSW" AND WORK ARRAY "GLL".
-C     * OCT 31/02 - J.SCINOCCA. PREVIOUS VERSION PUTRAC4A.
-  
-C     * SAVE TRACER FIELDS ONTO MODEL SPECTRAL HISTORY FILE, 
-C     * IF ITRAC.NE.0.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      INTEGER LSRTOTAL(2,LMTOTAL+1)  !< Variable description \f$[units]\f$
-      INTEGER LH(ILEV)               !< Variable description \f$[units]\f$
-      INTEGER IBUF(8)                !< Variable description \f$[units]\f$
-C 
-      COMPLEX TRAC(LA,ILEV,NTRSPEC)  !< Variable description \f$[units]\f$
-      INTEGER ITRNAM(NTRAC)          !< Variable description \f$[units]\f$
-      INTEGER INDXA(NTRSPEC)         !< Variable description \f$[units]\f$
-C
-      COMPLEX GLL(LATOTAL)           !< Variable description \f$[units]\f$
-C
-      LOGICAL LSTR                   !< Variable description \f$[units]\f$
+  !     * nov 04/03 - m.lazare.   new version to support mpi, which uses
+  !     *                         new variable "IPIOSW" and work array "GLL".
+  !     * oct 31/02 - j.scinocca. previous version putrac4a.
 
-      LOGICAL OK
+  !     * save tracer fields onto model spectral history file,
+  !     * if itrac/=0.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  integer :: lsrtotal(2,lmtotal + 1) !< Variable description \f$[units]\f$
+  integer, dimension(ilev) :: lh !< Variable description \f$[units]\f$
+  integer, dimension(8) :: ibuf !< Variable description \f$[units]\f$
+  !
+  complex :: trac(la,ilev,ntrspec)  !< Variable description \f$[units]\f$
+  integer, dimension(ntrac) :: itrnam !< Variable description \f$[units]\f$
+  integer, dimension(ntrspec) :: indxa !< Variable description \f$[units]\f$
+  !
+  complex :: gll(latotal)           !< Variable description \f$[units]\f$
+  !
+  logical :: lstr !< Variable description \f$[units]\f$
 
-      COMMON /IPARIO/  IPIO
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-C-------------------------------------------------------------------------
-      IF(ITRAC.EQ.0 .OR. .NOT.LSTR)RETURN 
-C
-      MAX=2*LA
-C
-C     * DETERMINE PROPER IBUF(2) TO USE FOR SAVED FIELDS, BASED ON
-C     * VALUE OF OPTION SWITCH "ISAVDTS".
-C
-      IF(ISAVDTS.NE.0)                   THEN
-C        * IN 32-BIT, THIS ONLY WORKS UNTIL IYEAR=2147!
-         IBUF2=1000000*IYEAR + IMDH
-      ELSE
-         IBUF2=KOUNT
-      ENDIF
-C
-      CALL SETLAB(IBUF,NC4TO8("SPEC"),IBUF2,NC4TO8("TRAC"),0,-1,1,
-     1                                                    LRLMT,0)
-C
-      DO 300 NA=1,NTRSPEC
-         N=INDXA(NA)
-         IBUF(3)=ITRNAM(N)
-         DO 200 L=1,ILEV 
-            IBUF(4)=LH(L)
-            CALL PUTSPN (NF,TRAC(1,L,NA),LA,
-     1                   LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                   IBUF,MAX,IPIO,OK)
-  200    CONTINUE
-  300 CONTINUE
-C-----------------------------------------------------------------------
- 6026 FORMAT(' ',60X,A4,1X,I10,2X,A4,5I6)
-      RETURN
-      END
+  logical :: ok
+
+  common /ipario/  ipio
+  common /keeptim/ iyear,imdh,myrssti,isavdts
+  !-------------------------------------------------------------------------
+  if (itrac == 0 .or. .not.lstr)return
+  !
+  max = 2 * la
+  !
+  !     * determine proper ibuf(2) to use for saved fields, based on
+  !     * value of option switch "ISAVDTS".
+  !
+  if (isavdts /= 0) then
+    !        * in 32-bit, this only works until iyear=2147 !
+    ibuf2 = 1000000 * iyear + imdh
+  else
+    ibuf2 = kount
+  end if
+  !
+  call setlab(ibuf,nc4to8("SPEC"),ibuf2,nc4to8("TRAC"),0, - 1,1, &
+                  lrlmt,0)
+  !
+  do na = 1,ntrspec
+    n = indxa(na)
+    ibuf(3) = itrnam(n)
+    do l = 1,ilev
+      ibuf(4) = lh(l)
+      call putspn (nf,trac(1,l,na),la, &
+                         lsrtotal,latotal,lmtotal,gll, &
+                         ibuf,max,ipio,ok)
+    end do ! loop 200
+  end do ! loop 300
+  !-----------------------------------------------------------------------
+6026 format(' ',60x,a4,1x,i10,2x,a4,5i6)
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -76,4 +76,4 @@ C-----------------------------------------------------------------------
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f} 
+!! \f}

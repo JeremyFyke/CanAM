@@ -1,60 +1,60 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETNAE(NF,ESCVPAK,EHCVPAK,ESEVPAK,EHEVPAK,
-     1                  IJPAK,NLON,NLAT,GG)
-C
-C     * KNUT VON SALZEN - FEB 07,2009. NEW ROUTINE FOR GCM15H TO READ IN
-C     *                                VOLCANIC FIELDS: ESCV,EHCV,ESEV,
-C     *                                EHEV. (USED TO BE DONE BEFORE IN
-C     *                                GETCHEM2).
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * INVARIANT FIELDS:
-C
-      REAL ESCVPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL EHCVPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL ESEVPAK(IJPAK) !<Variable description\f$[units]\f$
-      REAL EHEVPAK(IJPAK) !<Variable description\f$[units]\f$
-C
-C     * WORK FIELD:
-C
-      REAL GG(1)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
+                        ijpak,nlon,nlat,gg)
+  !
+  !     * knut von salzen - feb 07,2009. new routine for gcm15h to read in
+  !     *                                volcanic fields: escv,ehcv,esev,
+  !     *                                ehev. (used to be done before in
+  !     *                                getchem2).
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * invariant fields:
+  !
+  real, dimension(ijpak) :: escvpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: ehcvpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: esevpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: ehevpak !< Variable description\f$[units]\f$
+  !
+  !     * work field:
+  !
+  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-C-----------------------------------------------------------------------
-C     * GRIDS READ FROM FILE NF.
+  !-----------------------------------------------------------------------
+  !     * grids read from file nf.
 
-      REWIND NF
-C
-      CALL GETGGBX(ESCVPAK,NC4TO8("ESCV"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(EHCVPAK,NC4TO8("EHCV"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ESEVPAK,NC4TO8("ESEV"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(EHEVPAK,NC4TO8("EHEV"),NF,NLON,NLAT,0,1,GG)
-C
-      RETURN
-      END
+  rewind nf
+  !
+  call getggbx(escvpak,nc4to8("ESCV"),nf,nlon,nlat,0,1,gg)
+  call getggbx(ehcvpak,nc4to8("EHCV"),nf,nlon,nlat,0,1,gg)
+  call getggbx(esevpak,nc4to8("ESEV"),nf,nlon,nlat,0,1,gg)
+  call getggbx(ehevpak,nc4to8("EHEV"),nf,nlon,nlat,0,1,gg)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

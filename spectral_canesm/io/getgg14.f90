@@ -1,273 +1,274 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETGG14(NF,TBARPAT,THLQPAT,THICPAT,SNOPAK,
-     1                   LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
-     2                   ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     3                   ALSWPAK,ALLWPAK,PHISPAK,
-     4                   SANDPAT,CLAYPAT,ORGMPAT,
-     5                   DPTHPAT,DRNPAT,SOCIPAT,
-     6                   FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,                   
-     7                   LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
-     8                   HLAKPAK,LLAKPAK,BLAKPAK,
-     9                   FLKUPAK,FLKRPAK,GICNPAK,FLNDPAK,
-     A                   LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
-     B                   NLON,NLAT,IDAY,GG)          
-C
-C     * AUG 14/18 - M.LAZARE. REMOVE MASKPAK.
-C     * NOV 29/16 - M.LAZARE. NEW VERSION FOR GCM19+:
-C     *                       - ADD "LLAK" AND "BLAK" FOR DIANA.
-C     *                       - "FLAK" -> "FLKU" AND ADD "FLKR".
-C     *                       - {"LICN","LIC"} -> {"LUIN","LUIM","LRIN","LRIM"}.
-C     *                       - ADD "HLAK" FIELD.
-C     *                       - "LUIN" -> "GICN".
-C     *                       - ADD {"LGT","LUIN","LIC"} IN CONJUNCTION
-C     *                         WITH CHANGES TO NEW INITIALIZATION
-C     *                         PROGRAM INITG14.
-C     * AUG 08/14 - M.LAZARE. NEW VERSION FOR GCM18:
-C     *                       - ADD {FLAK,LICN,FLND)PAK AND SOCIPAT IN 
-C     *                         CONJUNCTION WITH CHANGES TO INITIALIZATION.
-C     *                       - TBAR,THLQ,THIC ARE ALSO "PAT" ARRAYS NOW.
-C     * FEB 14/13 - M.LAZARE. PREVIOUS VERSION GETGG13 FOR GCM17 USING
-C     *                       CLASS_V3.6 AND TILES.
-C     * MAR 30/09 - M.LAZARE. PREVIOUS VERSION GETGG12 FOR GCM15I:
-C     *                       - PHISPAK ADDED.
-C     * JAN 17/08 - M.LAZARE. PREVIOUS VERSION GETGG11 FOR GCM15G/H.
-C     *                       - EVOL,HVOL,ESO2 REMOVED (NOT
-C     *                         USED SINCE NEW AEROCOM).
-C     * DEC 15/03 - M.LAZARE. PREVIOUS VERSION GETGG10X FOR GCM15B->F.
-C     *                       - "EVOL","HVOL" AND "ESO2" ADDED.
-C     * MAY 30/03 - M.LAZARE. PREVIOUS VERSION GETGG9X FOR GCM13B.
-C                                                                              
-C     * GETS GAUSSIAN GRIDS (NLON,NLAT) FROM FILE NF FOR THE GCM.              
-C     * IDAY IS THE DAY OF THE YEAR.                                           
-C     * INPUT GRIDS CAN BE IN ANY ORDER ON THE FILE.                           
-C     * ROW LENGTH IN THE MODEL IS NLON-1.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
-C
-C     * FIELDS READ-IN FOR INITIAL IDAY:
-C
-      REAL TBARPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
-      REAL THLQPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
-      REAL THICPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
+subroutine getgg14(nf,tbarpat,thlqpat,thicpat,snopak, &
+                         luinpak,luimpak,lrinpak,lrimpak, &
+                         envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
+                         alswpak,allwpak,phispak, &
+                         sandpat,claypat,orgmpat, &
+                         dpthpat,drnpat,socipat, &
+                         fcanpat,alvcpat,alicpat,lnz0pat, &
+                         lamxpat,lamnpat,cmaspat,rootpat, &
+                         hlakpak,llakpak,blakpak, &
+                         flkupak,flkrpak,gicnpak,flndpak, &
+                         lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
+                         nlon,nlat,iday,gg)
+  !
+  !     * aug 14/18 - m.lazare. remove maskpak.
+  !     * nov 29/16 - m.lazare. new version for gcm19+:
+  !     *                       - add "LLAK" and "BLAK" for diana.
+  !     *                       - "FLAK" -> "FLKU" and add "FLKR".
+  !     *                       - {"LICN","LIC"} -> {"LUIN","LUIM","LRIN","LRIM"}.
+  !     *                       - add "HLAK" field.
+  !     *                       - "LUIN" -> "GICN".
+  !     *                       - add {"LGT","LUIN","LIC"} in conjunction
+  !     *                         with changes to new initialization
+  !     *                         program initg14.
+  !     * aug 08/14 - m.lazare. new version for gcm18:
+  !     *                       - add {flak,licn,flnd)pak and socipat in
+  !     *                         conjunction with changes to initialization.
+  !     *                       - tbar,thlq,thic are also "PAT" arrays now.
+  !     * feb 14/13 - m.lazare. previous version getgg13 for gcm17 using
+  !     *                       class_v3.6 and tiles.
+  !     * mar 30/09 - m.lazare. previous version getgg12 for gcm15i:
+  !     *                       - phispak added.
+  !     * jan 17/08 - m.lazare. previous version getgg11 for gcm15g/h.
+  !     *                       - evol,hvol,eso2 removed (not
+  !     *                         used since new aerocom).
+  !     * dec 15/03 - m.lazare. previous version getgg10x for gcm15b->f.
+  !     *                       - "EVOL","HVOL" and "ESO2" added.
+  !     * may 30/03 - m.lazare. previous version getgg9x for gcm13b.
+  !
+  !     * gets gaussian grids (nlon,nlat) from file nf for the gcm.
+  !     * iday is the day of the year.
+  !     * input grids can be in any order on the file.
+  !     * row length in the model is nlon-1.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  !     * fields read-in for initial iday:
+  !
+  real, dimension(ijpak,ntld,ignd) :: tbarpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ignd) :: thlqpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ignd) :: thicpat !< Variable description\f$[units]\f$
 
-      REAL SNOPAK (IJPAK)           !<Variable description\f$[units]\f$
-      REAL LUINPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL LUIMPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL LRINPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL LRIMPAK(IJPAK)           !<Variable description\f$[units]\f$
-C
-C     * INVARIANT FIELDS:
-C
-      REAL SANDPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
-      REAL CLAYPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
-      REAL ORGMPAT(IJPAK,NTLD,IGND) !<Variable description\f$[units]\f$
-      REAL FCANPAT(IJPAK,NTLD,ICANP1) !<Variable description\f$[units]\f$
-      REAL ALVCPAT(IJPAK,NTLD,ICANP1) !<Variable description\f$[units]\f$
-      REAL ALICPAT(IJPAK,NTLD,ICANP1) !<Variable description\f$[units]\f$
-      REAL LNZ0PAT(IJPAK,NTLD,ICANP1) !<Variable description\f$[units]\f$
-      REAL LAMXPAT(IJPAK,NTLD,ICAN) !<Variable description\f$[units]\f$
-      REAL LAMNPAT(IJPAK,NTLD,ICAN) !<Variable description\f$[units]\f$
-      REAL CMASPAT(IJPAK,NTLD,ICAN) !<Variable description\f$[units]\f$
-      REAL ROOTPAT(IJPAK,NTLD,ICAN) !<Variable description\f$[units]\f$
+  real, dimension(ijpak) :: snopak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: luinpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: luimpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: lrinpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: lrimpak !< Variable description\f$[units]\f$
+  !
+  !     * invariant fields:
+  !
+  real, dimension(ijpak,ntld,ignd) :: sandpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ignd) :: claypat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ignd) :: orgmpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,icanp1) :: fcanpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,icanp1) :: alvcpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,icanp1) :: alicpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,icanp1) :: lnz0pat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ican) :: lamxpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ican) :: lamnpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ican) :: cmaspat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld,ican) :: rootpat !< Variable description\f$[units]\f$
 
-      REAL DPTHPAT(IJPAK,NTLD)      !<Variable description\f$[units]\f$
-      REAL DRNPAT (IJPAK,NTLD)      !<Variable description\f$[units]\f$
-      REAL SOCIPAT(IJPAK,NTLD)      !<Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld) :: dpthpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld) :: drnpat !< Variable description\f$[units]\f$
+  real, dimension(ijpak,ntld) :: socipat !< Variable description\f$[units]\f$
 
-      REAL ALSWPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL ALLWPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL ENVPAK (IJPAK)           !<Variable description\f$[units]\f$
-      REAL GAMPAK (IJPAK)           !<Variable description\f$[units]\f$
-      REAL PSIPAK (IJPAK)           !<Variable description\f$[units]\f$
-      REAL ALPHPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL DELTPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL SIGXPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL GICNPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL FLNDPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL HLAKPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL LLAKPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL BLAKPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL FLKUPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL FLKRPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL PHISPAK(IJPAK)           !<Variable description\f$[units]\f$
-C
-C     * WORK FIELD:
-C
-      REAL GG(1)                    !<Variable description\f$[units]\f$                                               
-C
-C     * LEVEL INDEX INPUT ARRAYS:
-C
-      INTEGER LC(ICANP1)            !<Variable description\f$[units]\f$
-      INTEGER LG(IGND)              !<Variable description\f$[units]\f$
-      INTEGER LCT(NTLD*ICANP1)      !<Variable description\f$[units]\f$
-      INTEGER LGT(NTLD*IGND)        !<Variable description\f$[units]\f$                                    
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------      
-C     * GRIDS READ FROM FILE NF.                                               
+  real, dimension(ijpak) :: alswpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: allwpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: envpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: gampak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: psipak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: alphpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: deltpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: sigxpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: gicnpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: flndpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: hlakpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: llakpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: blakpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: flkupak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: flkrpak !< Variable description\f$[units]\f$
+  real, dimension(ijpak) :: phispak !< Variable description\f$[units]\f$
+  !
+  !     * work field:
+  !
+  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  !
+  !     * level index input arrays:
+  !
+  integer, dimension(icanp1) :: lc !< Variable description\f$[units]\f$
+  integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$
+  integer :: lct(ntld * icanp1) !< Variable description\f$[units]\f$
+  integer :: lgt(ntld * ignd) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !     * grids read from file nf.
 
-      REWIND NF                 
+  rewind nf
 
-      CALL GETGGBX(LUINPAK,NC4TO8("LUIN"),NF,NLON,NLAT,IDAY,1,GG)
-      CALL GETGGBX(LUIMPAK,NC4TO8("LUIM"),NF,NLON,NLAT,IDAY,1,GG)
-      CALL GETGGBX(LRINPAK,NC4TO8("LRIN"),NF,NLON,NLAT,IDAY,1,GG)
-      CALL GETGGBX(LRIMPAK,NC4TO8("LRIM"),NF,NLON,NLAT,IDAY,1,GG)
-      CALL GETGGBX(SNOPAK ,NC4TO8(" SNO"),NF,NLON,NLAT,IDAY,1,GG)
-C
-      ML=0
-      DO 10 L=1,IGND 
-      DO 10 M=1,NTLD
-        ML=ML+1
-        CALL GETGGBX(TBARPAT(1,M,L),NC4TO8("TBAR"),NF,NLON,NLAT,IDAY,
-     1               LGT(ML),GG)
-        CALL GETGGBX(THLQPAT(1,M,L),NC4TO8("THLQ"),NF,NLON,NLAT,IDAY,
-     1               LGT(ML),GG)  
-        CALL GETGGBX(THICPAT(1,M,L),NC4TO8("THIC"),NF,NLON,NLAT,IDAY,
-     1               LGT(ML),GG)    
-   10 CONTINUE                    
-C
-      CALL GETGGBX( ENVPAK,NC4TO8("  SD"),NF,NLON,NLAT,0,1,GG) 
-      CALL GETGGBX( GAMPAK,NC4TO8(" GAM"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX( PSIPAK,NC4TO8(" PSI"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(ALPHPAK,NC4TO8("ALPH"),NF,NLON,NLAT,0,1,GG) 
-      CALL GETGGBX(DELTPAK,NC4TO8("DELT"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(SIGXPAK,NC4TO8("SIGX"),NF,NLON,NLAT,0,1,GG)
-C
-      DO M=1,NTLD
-        CALL GETGGBX(DPTHPAT(1,M),NC4TO8("DPTH"),NF,NLON,NLAT,0,M,GG)
-        CALL GETGGBX( DRNPAT(1,M),NC4TO8(" DRN"),NF,NLON,NLAT,0,M,GG)
-        CALL GETGGBX(SOCIPAT(1,M),NC4TO8("SOCI"),NF,NLON,NLAT,0,M,GG)
-      ENDDO
-C
-      DO 20 L=1,IGND
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(SANDPAT(1,M,L),NC4TO8("SAND"),NF,NLON,NLAT,0,
-     1                 LGT(ML),GG)  
-        ENDDO
+  call getggbx(luinpak,nc4to8("LUIN"),nf,nlon,nlat,iday,1,gg)
+  call getggbx(luimpak,nc4to8("LUIM"),nf,nlon,nlat,iday,1,gg)
+  call getggbx(lrinpak,nc4to8("LRIN"),nf,nlon,nlat,iday,1,gg)
+  call getggbx(lrimpak,nc4to8("LRIM"),nf,nlon,nlat,iday,1,gg)
+  call getggbx(snopak ,nc4to8(" SNO"),nf,nlon,nlat,iday,1,gg)
+  !
+  ml = 0
+  do l = 1,ignd
+    do m = 1,ntld
+      ml = ml + 1
+      call getggbx(tbarpat(1,m,l),nc4to8("TBAR"),nf,nlon,nlat,iday, &
+                     lgt(ml),gg)
+      call getggbx(thlqpat(1,m,l),nc4to8("THLQ"),nf,nlon,nlat,iday, &
+                     lgt(ml),gg)
+      call getggbx(thicpat(1,m,l),nc4to8("THIC"),nf,nlon,nlat,iday, &
+                     lgt(ml),gg)
+    end do
+  end do ! loop 10
+  !
+  call getggbx(envpak,nc4to8("  SD"),nf,nlon,nlat,0,1,gg)
+  call getggbx(gampak,nc4to8(" GAM"),nf,nlon,nlat,0,1,gg)
+  call getggbx(psipak,nc4to8(" PSI"),nf,nlon,nlat,0,1,gg)
+  call getggbx(alphpak,nc4to8("ALPH"),nf,nlon,nlat,0,1,gg)
+  call getggbx(deltpak,nc4to8("DELT"),nf,nlon,nlat,0,1,gg)
+  call getggbx(sigxpak,nc4to8("SIGX"),nf,nlon,nlat,0,1,gg)
+  !
+  do m = 1,ntld
+    call getggbx(dpthpat(1,m),nc4to8("DPTH"),nf,nlon,nlat,0,m,gg)
+    call getggbx(drnpat(1,m),nc4to8(" DRN"),nf,nlon,nlat,0,m,gg)
+    call getggbx(socipat(1,m),nc4to8("SOCI"),nf,nlon,nlat,0,m,gg)
+  end do
+  !
+  do l = 1,ignd
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(sandpat(1,m,l),nc4to8("SAND"),nf,nlon,nlat,0, &
+                       lgt(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(CLAYPAT(1,M,L),NC4TO8("CLAY"),NF,NLON,NLAT,0,
-     1                 LGT(ML),GG)  
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(claypat(1,m,l),nc4to8("CLAY"),nf,nlon,nlat,0, &
+                       lgt(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(ORGMPAT(1,M,L),NC4TO8("ORGM"),NF,NLON,NLAT,0,
-     1                 LGT(ML),GG)  
-        ENDDO
-   20 CONTINUE                          
-C
-      DO 30 L=1,ICAN                                                          
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(FCANPAT(1,M,L),NC4TO8("FCAN"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)      
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(orgmpat(1,m,l),nc4to8("ORGM"),nf,nlon,nlat,0, &
+                       lgt(ml),gg)
+    end do
+  end do ! loop 20
+  !
+  do l = 1,ican
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(ALVCPAT(1,M,L),NC4TO8("ALVC"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)    
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(alvcpat(1,m,l),nc4to8("ALVC"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(ALICPAT(1,M,L),NC4TO8("ALIC"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)      
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(alicpat(1,m,l),nc4to8("ALIC"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(LNZ0PAT(1,M,L),NC4TO8("LNZ0"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)      
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(lnz0pat(1,m,l),nc4to8("LNZ0"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(LAMXPAT(1,M,L),NC4TO8("LAMX"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)      
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(lamxpat(1,m,l),nc4to8("LAMX"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(LAMNPAT(1,M,L),NC4TO8("LAMN"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)    
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(lamnpat(1,m,l),nc4to8("LAMN"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(CMASPAT(1,M,L),NC4TO8("CMAS"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)      
-        ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(cmaspat(1,m,l),nc4to8("CMAS"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
 
-        DO M=1,NTLD
-          ML=(L-1)*NTLD+M
-          CALL GETGGBX(ROOTPAT(1,M,L),NC4TO8("ROOT"),NF,NLON,NLAT,0,
-     1                 LCT(ML),GG)      
-        ENDDO
-   30 CONTINUE                                        
-C
-      L=ICANP1
-      DO M=1,NTLD
-        ML=(L-1)*NTLD+M
-        CALL GETGGBX(FCANPAT(1,M,L),NC4TO8("FCAN"),NF,NLON,NLAT,0,
-     1               LCT(ML),GG)        
-      ENDDO
+    do m = 1,ntld
+      ml = (l - 1) * ntld + m
+      call getggbx(rootpat(1,m,l),nc4to8("ROOT"),nf,nlon,nlat,0, &
+                       lct(ml),gg)
+    end do
+  end do ! loop 30
+  !
+  l = icanp1
+  do m = 1,ntld
+    ml = (l - 1) * ntld + m
+    call getggbx(fcanpat(1,m,l),nc4to8("FCAN"),nf,nlon,nlat,0, &
+                     lct(ml),gg)
+  end do
 
-      DO M=1,NTLD
-        ML=(L-1)*NTLD+M
-        CALL GETGGBX(ALVCPAT(1,M,L),NC4TO8("ALVC"),NF,NLON,NLAT,0,
-     1               LCT(ML),GG)        
-      ENDDO
+  do m = 1,ntld
+    ml = (l - 1) * ntld + m
+    call getggbx(alvcpat(1,m,l),nc4to8("ALVC"),nf,nlon,nlat,0, &
+                     lct(ml),gg)
+  end do
 
-      DO M=1,NTLD
-        ML=(L-1)*NTLD+M
-        CALL GETGGBX(ALICPAT(1,M,L),NC4TO8("ALIC"),NF,NLON,NLAT,0,
-     1               LCT(ML),GG)         
-      ENDDO
+  do m = 1,ntld
+    ml = (l - 1) * ntld + m
+    call getggbx(alicpat(1,m,l),nc4to8("ALIC"),nf,nlon,nlat,0, &
+                     lct(ml),gg)
+  end do
 
-      DO M=1,NTLD
-        ML=(L-1)*NTLD+M
-        CALL GETGGBX(LNZ0PAT(1,M,L),NC4TO8("LNZ0"),NF,NLON,NLAT,0,
-     1               LCT(ML),GG)
-      ENDDO
-C
-      CALL GETGGBX(ALSWPAK,NC4TO8("ALSW"),NF,NLON,NLAT,0,1,GG)          
-      CALL GETGGBX(ALLWPAK,NC4TO8("ALLW"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(GICNPAK,NC4TO8("GICN"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(FLNDPAK,NC4TO8("FLND"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(FLKUPAK,NC4TO8("FLKU"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(HLAKPAK,NC4TO8("LDEP"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(LLAKPAK,NC4TO8("LLAK"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(BLAKPAK,NC4TO8("BLAK"),NF,NLON,NLAT,0,1,GG)
-      CALL GETGGBX(FLKRPAK,NC4TO8("FLKR"),NF,NLON,NLAT,0,1,GG)
-C
-      CALL GETGGBX(PHISPAK,NC4TO8("PHIS"),NF,NLON,NLAT,0,1,GG)
+  do m = 1,ntld
+    ml = (l - 1) * ntld + m
+    call getggbx(lnz0pat(1,m,l),nc4to8("LNZ0"),nf,nlon,nlat,0, &
+                     lct(ml),gg)
+  end do
+  !
+  call getggbx(alswpak,nc4to8("ALSW"),nf,nlon,nlat,0,1,gg)
+  call getggbx(allwpak,nc4to8("ALLW"),nf,nlon,nlat,0,1,gg)
+  call getggbx(gicnpak,nc4to8("GICN"),nf,nlon,nlat,0,1,gg)
+  call getggbx(flndpak,nc4to8("FLND"),nf,nlon,nlat,0,1,gg)
+  call getggbx(flkupak,nc4to8("FLKU"),nf,nlon,nlat,0,1,gg)
+  call getggbx(hlakpak,nc4to8("LDEP"),nf,nlon,nlat,0,1,gg)
+  call getggbx(llakpak,nc4to8("LLAK"),nf,nlon,nlat,0,1,gg)
+  call getggbx(blakpak,nc4to8("BLAK"),nf,nlon,nlat,0,1,gg)
+  call getggbx(flkrpak,nc4to8("FLKR"),nf,nlon,nlat,0,1,gg)
+  !
+  call getggbx(phispak,nc4to8("PHIS"),nf,nlon,nlat,0,1,gg)
 
-      RETURN                                                                   
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,61 +1,61 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RPKNAPHS(NF,G,NLEV,IBUF,LON,NLAT,ILAT,LEV,
-     1                    ITRLVS,ITRLVF,LH,GG,OK) 
+subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
+                          itrlvs,itrlvf,lh,gg,ok)
 
-C     *                        NEW ROUTINE, BASED ON RPKPHS4, FOR NA TRACERS
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-  
-      INTEGER IBUF(8)           !<Variable description\f$[units]\f$
-      INTEGER KBUF(8)
-      INTEGER LH(NLEV)          !<Variable description\f$[units]\f$
-      REAL G ( LON*ILAT+1, NLEV)!<Variable description\f$[units]\f$
-      REAL GG( (LON+1)*NLAT)    !<Variable description\f$[units]\f$
-      LOGICAL OK                !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     *                        new routine, based on rpkphs4, for na tracers
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
 
-C-----------------------------------------------------------------------
-      OK = .FALSE. 
-      LON1=LON+1
-C
-      DO 30 I=1,8
-          KBUF(I)=IBUF(I)
-   30 CONTINUE
-C
-      DO 100 L = ITRLVS,ITRLVF
-         KBUF(4) = LH(L)
-         CALL GETGGBX(G(1,L),KBUF(3),NF,LON1,NLAT,KBUF(2),KBUF(4),GG)
-  100 CONTINUE
-C
-      DO 300 I=1,8
-          IBUF(I)=KBUF(I)
-  300 CONTINUE
-C
-      OK = .TRUE. 
-      RETURN
-C-------------------------------------------------------------------- 
-      END
+  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, dimension(8) :: kbuf
+  integer, dimension(nlev) :: lh !< Variable description\f$[units]\f$
+  real :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
+  real :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
+  logical :: ok !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+
+  !-----------------------------------------------------------------------
+  ok = .false.
+  lon1 = lon + 1
+  !
+  do i = 1,8
+    kbuf(i) = ibuf(i)
+  end do ! loop 30
+  !
+  do l = itrlvs,itrlvf
+    kbuf(4) = lh(l)
+    call getggbx(g(1,l),kbuf(3),nf,lon1,nlat,kbuf(2),kbuf(4),gg)
+  end do ! loop 100
+  !
+  do i = 1,8
+    ibuf(i) = kbuf(i)
+  end do ! loop 300
+  !
+  ok = .true.
+  return
+  !--------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

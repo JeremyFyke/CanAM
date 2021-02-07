@@ -1,143 +1,156 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETXFXX(NF,XSFXPAK,XSFXPAL,NLON,NLAT,
-     1                   INCD,IDAY,MDAY,KOUNT,GG,NAMTS)
-C
-C     * MAY 28, 2003 - M. LAZARE. NEW VERSION WHICH REMOVES "ROW"
-C     *                           FIELDS AND INTERNAL PACKING DENSITIES.    
-C     *                           ALSO, USES NEW ROUTINE "GETAGBX" INSTEAD 
-C     *                           OF "GETAGB". 
-C     *                           NOTE THAT NO INTERPOLATION IS DONE AT
-C     *                           FIRST STEP (REMOVES CALL TO INTXFX).
-C     * MAY  7/98 - R.HARVEY - PREVIOUS VERSION GETXFX.
-C
-C     * READ IN TRACER SURFACE FLUX FIELD(S).
-C     * TIME LABEL IS THE JULIAN DATE OF THE FIRST OF THE MONTH 
-C     * (NFDM) FOR WHICH THE SST ARE THE MONTHLY AVERAGE. 
-C     * WHEN THE MODEL IS MOVING THROUGH THE YEAR (INCD.NE.0),
-C     * THEN NEW FIELDS ARE READ ON EVERY MID MONTH DAY (MMD), 
-C     * AND INTERPOLATION WILL BE DONE BETWEEN THE TWO ADJACENT 
-C     * MID MONTH DAYS. XSFXPAK IS THE PRECEDENT, XSFXPAL THE FOLLOWING.
-C 
-      IMPLICIT NONE
-      REAL XSFXPAK(1) !<Variable description\f$[units]\f$
-      REAL XSFXPAL(1) !<Variable description\f$[units]\f$
-      REAL GG(1)      !<Variable description\f$[units]\f$
-      INTEGER NFDM(12),MMD(12)
-  
-      INTEGER NF    !<Variable description\f$[units]\f$
-      INTEGER NLON  !<Variable description\f$[units]\f$
-      INTEGER NLAT  !<Variable description\f$[units]\f$
-      INTEGER INCD  !<Variable description\f$[units]\f$
-      INTEGER IDAY  !<Variable description\f$[units]\f$
-      INTEGER MDAY  !<Variable description\f$[units]\f$
-      INTEGER KOUNT !<Variable description\f$[units]\f$
-      INTEGER NAMTS !<Variable description\f$[units]\f$
+subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
+                         incd,iday,mday,kount,gg,namts)
+  !
+  !     * may 28, 2003 - m. lazare. new version which removes "ROW"
+  !     *                           fields and internal packing densities.
+  !     *                           also, uses new routine "GETAGBX" instead
+  !     *                           of "GETAGB".
+  !     *                           note that no interpolation is done at
+  !     *                           first step (removes call to intxfx).
+  !     * may  7/98 - r.harvey - previous version getxfx.
+  !
+  !     * read in tracer surface flux field(s).
+  !     * time label is the julian date of the first of the month
+  !     * (nfdm) for which the sst are the monthly average.
+  !     * when the model is moving through the year (incd/=0),
+  !     * then new fields are read on every mid month day (mmd),
+  !     * and interpolation will be done between the two adjacent
+  !     * mid month days. xsfxpak is the precedent, xsfxpal the following.
+  !
+  implicit none
+  real, dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
+  real, dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
+  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  integer :: nfdm(12)
+  integer :: mmd(12)
 
-      INTEGER IMO, IMOT, IYRMOT
-      INTEGER JOUR1, JOUR, N
-      INTEGER MBUF2, L1, MDAY1, M, L
-  
-      INTEGER IYEAR,IYMDH,IMDH,MYRSSTI,ISAVDTS
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-C 
-      DATA NFDM/  1, 32, 60, 91,121,152,182,213,244,274,305,335/
-      DATA  MMD/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
-C----------------------------------------------------------------------
-C     * VALUE TO SEARCH FOR IN IBUF(2) IS DEPENDANT ON WHETHER RUN
-C     * IS USING STANDARD BOUNDARY FORCING OR MULTI-YEAR CONDITIONS.
-C 
-C     * IN 32-BIT, THIS ONLY WORKS UNTIL IYEAR=2147!
-      IYMDH = 1000000*IYEAR + IMDH
-      IMO=(IYMDH-(1000000*IYEAR))/10000
-      IF(IMO.NE.12)                          THEN
-        IMOT=IMO+1
-        IYRMOT=1000000*IYEAR + 10000*IMOT + 100
-      ELSE
-        IMOT=1
-        IYRMOT=(IYEAR+1)*1000000 + 10000*IMOT + 100
-      ENDIF
-C
-      IF(INCD.EQ.0) THEN
-C       * 
-C       * MODEL IS STATIONARY.
-C       * ABORT IF RUNNING AMIP-LIKE EXPERIMENT.
-C
-        IF(MYRSSTI.NE.0)           CALL XIT('GETXFXX',-1)
-        IF(KOUNT.EQ.0) THEN 
-C         * 
-C         * START-UP TIME. READ-IN XSFX FOR AVERAGE OF MONTH. 
-C         * 
-C          MDAY=IDAY 
-          CALL GETAGBX(XSFXPAK,NAMTS,NF,NLON,NLAT,IDAY,GG) 
-          RETURN
-        ELSE
-C         * 
-C         * NOT A NEW INTEGRATION. NO NEW FIELD REQUIRED. 
-C         * 
-          RETURN
-        ENDIF 
-      ELSE
-C       * 
-C       * THE MODEL IS MOVING.
-C       * 
-        IF(KOUNT.EQ.0) THEN 
-C         * 
-C         * START-UP TIME. GET XSFX FOR PREVIOUS AND FOLLOWING MID MONTH DAYS.
-C         * NOTE THAT FOR AMIP-LIKE RUNS, NO "PREVIOUS" CONDITIONS
-C         * EXIST SO THAT START CONDITIONS HELD CONSTANT THROUGH FIRST
-C         * HALF-MONTH.
-C         * 
-          L=0 
-          DO 150 N=1,12 
-            IF(IDAY.GE.MMD(N)) L=N+1
-  150     CONTINUE
+  integer :: nf !< Variable description\f$[units]\f$
+  integer :: nlon !< Variable description\f$[units]\f$
+  integer :: nlat !< Variable description\f$[units]\f$
+  integer :: incd !< Variable description\f$[units]\f$
+  integer :: iday !< Variable description\f$[units]\f$
+  integer :: mday !< Variable description\f$[units]\f$
+  integer :: kount !< Variable description\f$[units]\f$
+  integer :: namts !< Variable description\f$[units]\f$
 
-          IF(L.EQ.0.OR.L.EQ.13) L=1 
-          MDAY=MMD(L) 
-          WRITE(6,6020) MDAY
-          CALL GETAGBX(XSFXPAK,NAMTS,NF,NLON,NLAT,IYMDH,GG)
-          CALL GETAGBX(XSFXPAL,NAMTS,NF,NLON,NLAT,IYMDH,GG)
+  integer :: imo
+  integer :: imot
+  integer :: iyrmot
+  integer :: jour1
+  integer :: jour
+  integer :: n
+  integer :: mbuf2
+  integer :: l1
+  integer :: mday1
+  integer :: m
+  integer :: l
 
-          RETURN
-        ELSE
-C         * 
-C         * THIS IS IN THE MIDDLE OF A RUN. 
-C         * 
-          PRINT*,'INSIDE GETXFX -- IDAY, MDAY= ',IDAY,' ',MDAY
+  integer :: iyear
+  integer :: iymdh
+  integer :: imdh
+  integer :: myrssti
+  integer :: isavdts
+  common /keeptim/ iyear,imdh,myrssti,isavdts
+  !
+  data nfdm/  1, 32, 60, 91,121,152,182,213,244,274,305,335/
+  data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
+  !----------------------------------------------------------------------
+  !     * value to search for in ibuf(2) is dependant on whether run
+  !     * is using standard boundary forcing or multi-year conditions.
+  !
+  !     * in 32-bit, this only works until iyear=2147 !
+  iymdh = 1000000 * iyear + imdh
+  imo = (iymdh - (1000000 * iyear))/10000
+  if (imo /= 12) then
+    imot = imo + 1
+    iyrmot = 1000000 * iyear + 10000 * imot + 100
+  else
+    imot = 1
+    iyrmot = (iyear + 1) * 1000000 + 10000 * imot + 100
+  end if
+  !
+  if (incd == 0) then
+    !       *
+    !       * model is stationary.
+    !       * abort if running amip-like experiment.
+    !
+    if (myrssti /= 0)           call xit('GETXFXX', - 1)
+    if (kount == 0) then
+      !         *
+      !         * start-up time. read-in xsfx for average of month.
+      !         *
+      !          mday=iday
+      call getagbx(xsfxpak,namts,nf,nlon,nlat,iday,gg)
+      return
+    else
+      !         *
+      !         * not a new integration. no new field required.
+      !         *
+      return
+    end if
+  else
+    !       *
+    !       * the model is moving.
+    !       *
+    if (kount == 0) then
+      !         *
+      !         * start-up time. get xsfx for previous and following mid month days.
+      !         * note that for amip-like runs, no "PREVIOUS" conditions
+      !         * exist so that start conditions held constant through first
+      !         * half-month.
+      !         *
+      l = 0
+      do n = 1,12
+        if (iday >= mmd(n)) l = n + 1
+      end do ! loop 150
 
-          PRINT*,'TIME TO RESET MDAYT.'
-            WRITE(6,6010) 
-C           * 
-C           * TIME TO GET NEW TRACER SURFACE FLUX FIELDS FOR NEXT
-C           * MID-MONTH DAY. 
-C           * 
-            M=0 
-            DO 250 N=1,12 
-              IF(IDAY.EQ.MMD(N)) M=N+1
-  250       CONTINUE
+      if (l == 0 .or. l == 13) l = 1
+      mday = mmd(l)
+      write(6,6020) mday
+      call getagbx(xsfxpak,namts,nf,nlon,nlat,iymdh,gg)
+      call getagbx(xsfxpal,namts,nf,nlon,nlat,iymdh,gg)
 
-            IF(M.EQ.13) M=1 
-            IF(M.EQ.0)                         CALL XIT('GETXFXX',-2) 
-            MDAY=MMD(M) 
-            JOUR=NFDM(M)
-            WRITE(6,6020) MDAY
-            IF(MYRSSTI.EQ.0)     THEN
-              MBUF2=JOUR
-            ELSE
-              MBUF2=IYRMOT
-            ENDIF
-            PRINT*,'BEFORE GETAGBX -- IDAY, MDAY= ',IDAY,' ',MDAY
-            CALL GETAGBX(XSFXPAL,NAMTS,NF,NLON,NLAT,MBUF2,GG)
-            PRINT*,'AFTER GETAGBX -- IDAY, MDAY= ',IDAY,' ',MDAY
-            RETURN
+      return
+    else
+      !         *
+      !         * this is in the middle of a run.
+      !         *
+      print * ,'INSIDE GETXFX - - IDAY, MDAY = ',iday,' ',mday
 
-        ENDIF 
-      ENDIF 
-C---------------------------------------------------------------------
- 6010 FORMAT('0    NEW TRACER SURFACE FLUX FIELDS REQUIRED') 
- 6020 FORMAT('0    MDAYT RESET TO',I6)
-      END 
+      print * ,'TIME TO RESET MDAYT.'
+      write(6,6010)
+      !           *
+      !           * time to get new tracer surface flux fields for next
+      !           * mid-month day.
+      !           *
+      m = 0
+      do n = 1,12
+        if (iday == mmd(n)) m = n + 1
+      end do ! loop 250
+
+      if (m == 13) m = 1
+      if (m == 0)                         call xit('GETXFXX', - 2)
+      mday = mmd(m)
+      jour = nfdm(m)
+      write(6,6020) mday
+      if (myrssti == 0) then
+        mbuf2 = jour
+      else
+        mbuf2 = iyrmot
+      end if
+      print * ,'BEFORE GETAGBX - - IDAY, MDAY = ',iday,' ',mday
+      call getagbx(xsfxpal,namts,nf,nlon,nlat,mbuf2,gg)
+      print * ,'AFTER GETAGBX - - IDAY, MDAY = ',iday,' ',mday
+      return
+
+    end if
+  end if
+  !---------------------------------------------------------------------
+6010 format('0    NEW TRACER SURFACE FLUX FIELDS REQUIRED')
+6020 format('0    MDAYT RESET TO',i6)
+end

@@ -1,85 +1,85 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GETGBNRX(GGPAK,NAME,NF,NLON,NLAT,IDAY,GG)
-C
-C     * JUN 20/03 - M.LAZARE. - CONVERT GRID TO ORDERED S-N PAIRS
-C     *                         WITH CYCLIC LONGITUDE REMOVED, AS
-C     *                         INPUT TO THE MODEL.
-C     *                       - NPACK REMOVED FROM CALL.
-C     * SEP 27/92 - M.LAZARE. PREVIOUS VERSION GETGBNR.
-C
-C     * GETS GAUSSIAN GRID GG(NLON,NLAT) CALLED NAME FROM FILE NF.
-C     * AND PACKS IT, IN ORDERED S-N PAIRS, INTO ARRAY GGPAK.
+subroutine getgbnrx(ggpak,name,nf,nlon,nlat,iday,gg)
+  !
+  !     * jun 20/03 - m.lazare. - convert grid to ordered s-n pairs
+  !     *                         with cyclic longitude removed, as
+  !     *                         input to the model.
+  !     *                       - npack removed from call.
+  !     * sep 27/92 - m.lazare. previous version getgbnr.
+  !
+  !     * gets gaussian grid gg(nlon,nlat) called name from file nf.
+  !     * and packs it, in ordered s-n pairs, into array ggpak.
 
-C     * THE LAST POINT IN EACH ROW IS OMITTED SINCE IT IS 
-C     * JUST A COPY OF THE FIRST POINT IN THE ROW. 
-C     * IDAY IS THE DAY OF THE YEAR.
-C
-C     * NOTE THAT THIS ROUTINE IS EXACTLY THE SAME AS ROUTINE "GETAGBX", 
-C     * EXCEPT THAT THE INPUT FILE IS NOT REWOUND (TO BE USED TO SAVE 
-C     * I/O ON OPERATIONS THAT WORK WITH SEQUENTIAL DATA). 
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
-C
-      REAL GGPAK(1) !<Variable description\f$[units]\f$
-      REAL GG(NLON,NLAT) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     * the last point in each row is omitted since it is
+  !     * just a copy of the first point in the row.
+  !     * iday is the day of the year.
+  !
+  !     * note that this routine is exactly the same as routine "GETAGBX",
+  !     * except that the input file is not rewound (to be used to save
+  !     * i/o on operations that work with sequential data).
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+  !
+  real, dimension(1) :: ggpak !< Variable description\f$[units]\f$
+  real, dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      LOGICAL OK
-C 
-C     * ICOM IS A SHARED SCM I/O AREA. IT MUST BE LARGE ENOUGH
-C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID. 
-C 
-      COMMON /ICOM/ IBUF(8),IDAT(1) 
-      COMMON /MACHTYP/ MACHINE, INTSIZE
-      COMMON /MPILAT/ ILAT
-C-----------------------------------------------------------------------
-C     * READ THE FIELD. 
-C     * STOP IF NOT FOUND OR WRONG SIZE IS READ.
-C 
-      MAXX=( NLON*NLAT + 8 )*MACHINE
-      CALL GETFLD2(NF,GG,NC4TO8("GRID"),IDAY,NAME,1,IBUF,MAXX,OK)
-      IF(.NOT.OK) GO TO 900 
-      WRITE(6,6025) IBUF
-      IF(IBUF(5).NE.NLON) GO TO 900 
-      IF(IBUF(6).NE.NLAT) GO TO 900 
-C
-C     * CONVERT TO ORDERED S-N PAIRS.
-C
-      CALL RGTOCG2(GGPAK,GG,NLON-1,NLAT,ILAT)
+  logical :: ok
+  !
+  !     * icom is a shared scm i/o area. it must be large enough
+  !     * for an 8 word label followed by a packed gaussian grid.
+  !
+  common /icom/ ibuf(8),idat(1)
+  common /machtyp/ machine, intsize
+  common /mpilat/ ilat
+  !-----------------------------------------------------------------------
+  !     * read the field.
+  !     * stop if not found or wrong size is read.
+  !
+  maxx = ( nlon * nlat + 8) * machine
+  call getfld2(nf,gg,nc4to8("GRID"),iday,name,1,ibuf,maxx,ok)
+  if (.not.ok) go to 900
+  write(6,6025) ibuf
+  if (ibuf(5) /= nlon) go to 900
+  if (ibuf(6) /= nlat) go to 900
+  !
+  !     * convert to ordered s-n pairs.
+  !
+  call rgtocg2(ggpak,gg,nlon - 1,nlat,ilat)
 
-      RETURN
-C 
-C     * ERROR EXIT - STOP IF GRID MISSING OR WRONG SIZE.
-C 
-  900 WRITE(6,6020) IDAY,NAME,NLON,NLAT 
-      CALL XIT('GETGBNRX',-1) 
-C-----------------------------------------------------------------------
- 6020 FORMAT('0GRID',I10,1X,A4,5X,'SIZE',2I6,5X,'NOT FOUND') 
- 6025 FORMAT(' ',A4,I10,1X,A4,5I6)
- 6030 FORMAT('+',55X,A4,' BIAS =',1PE12.4)
-      END  
+  return
+  !
+  !     * error exit - stop if grid missing or wrong size.
+  !
+900 write(6,6020) iday,name,nlon,nlat
+  call xit('GETGBNRX', - 1)
+  !-----------------------------------------------------------------------
+6020 format('0GRID',i10,1x,a4,5x,'SIZE',2i6,5x,'NOT FOUND')
+6025 format(' ',a4,i10,1x,a4,5i6)
+6030 format(' + ',55x,a4,' BIAS = ',1pe12.4)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,114 +1,114 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RPKPHS4(NF,G,NLEV,IBUF,LON,NLAT,ILAT,LEV,LH,GG,OK) 
+subroutine rpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,lev,lh,gg,ok)
 
-C     * JUL 10/03 - M. LAZARE. NEW ROUTINE, BASED ON RPKPHS3, BUT USING
-C     *                        CODE SIMILAR TO OTHER INPUT ROUTINES TO
-C     *                        PRODUCE "PAK" REORDERED DATA RELEVANT
-C     *                        FOR THE PARTICULAR NODE. "NLAT" IS PASSED
-C     *                        INSTEAD OF "ILEV" AND WORK ARRAY "GG"
-C     *                        ADDED TO CALL. ** NOTE ** THAT THESE
-C     *                        CHANGES ARE NOT PART OF THE WRITE
-C     *                        (WPKPHS4) REVISION, SINCE THERE EACH NODE
-C     *                        WRITES OUT ITS OWN REORDERED DATA WHICH
-C     *                        IS POST-PROCESSED OUTSIDE OF THE MODEL. 
+  !     * jul 10/03 - m. lazare. new routine, based on rpkphs3, but using
+  !     *                        code similar to other input routines to
+  !     *                        produce "PAK" reordered data relevant
+  !     *                        for the particular node. "NLAT" is passed
+  !     *                        instead of "ILEV" and work array "GG"
+  !     *                        added to call. ** note ** that these
+  !     *                        changes are not part of the write
+  !     *                        (wpkphs4) revision, since there each node
+  !     *                        writes out its own reordered data which
+  !     *                        is post-processed outside of the model.
 
-C     * NOV 20/94 - M. LAZARE. PREVIOUS VERSION RPKPHS3.
-  
-C     * READS FROM THE SEQUENTIAL FILE NF THE PACKED ARRAY G WHOSE
-C     * EIGHT WORD LABEL IS GIVEN BY IBUF.
+  !     * nov 20/94 - m. lazare. previous version rpkphs3.
 
-C     * THE REPEATING GRENWICH LONGITUDE IS STRIPPED OFF BEFORE
-C     * INSERTING INTO ARRAY G.
-C     * NOTE THAT THIS CALCULATION, TO AVOID THE OVERHEAD OF GOING
-C     * THROUGH THE PACKER, ASSUMES ALL GRID FIELDS ARE UNPACKED
-C     * INTERNALLY IN THE GCM (NEW STANDARD).
+  !     * reads from the sequential file nf the packed array g whose
+  !     * eight word label is given by ibuf.
 
-C     * G CAN BE MULTIDIMENTIONAL, BUT OTHERWISE NLEV HAS TO BE SET 
-C     * TO ONE. 
-  
-C     * THE FIELDS EMD,EMM ARE HANDLED DIFFERENTLY BECAUSE THEY HAVE
-C     * "LEV" LEVELS AND ARE ORDERED BOTTOM UP. 
-C
-C     * 
-C     * INPUT: NF    = SEQUENTIAL RESTART FILE. 
-C     *        NLEV  = NUMBER OF LEVELS. CAN BE EITHER 1,LEV,ILEV,LEVS. 
-C     *        IBUF  = EIGHT WORD LABEL.
-C     *         LON  = NUMBER OF DISTINCT EQUALLY-SPACED LONGITUDES.
-C     *        NLAT  = NUMBER OF GAUSSIAN LATITUDES.
-C     *        ILAT  = NUMBER OF GAUSSIAN LATITUDES ON EACH NODE.
-C     *         LEV  = ILEV+1 
-C     *          LH  = VECTOR OF MODEL HALF-LEVEL SIGMA VALUES. 
-C     *          GG  = WORK FIELD TO DO ACTUAL I/O.
-C     * 
-C     * OUTPUT: G    = PACKED ARRAY.
-C     *         OK   = LOGICAL SWITCH. WHEN THE EXECUTION IS INCORRECT
-C     *                OK IS FALSE. 
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N) 
-  
-      INTEGER IBUF(8)           !<Variable description\f$[units]\f$
-      INTEGER KBUF(8)           !<Variable description\f$[units]\f$
-      INTEGER LH(NLEV)          !<Variable description\f$[units]\f$
-      REAL G ( LON*ILAT+1, NLEV)!<Variable description\f$[units]\f$
-      REAL GG( (LON+1)*NLAT)    !<Variable description\f$[units]\f$
-      LOGICAL OK                !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     * the repeating grenwich longitude is stripped off before
+  !     * inserting into array g.
+  !     * note that this calculation, to avoid the overhead of going
+  !     * through the packer, assumes all grid fields are unpacked
+  !     * internally in the gcm (new standard).
 
-C-----------------------------------------------------------------------
-      OK = .FALSE. 
-      LON1=LON+1
-C
-      DO 30 I=1,8
-          KBUF(I)=IBUF(I)
-   30 CONTINUE
-C
-      DO 100 L = 1,NLEV 
-          IF( NLEV.EQ.1 )         THEN
-              KBUF(4) = 1
-          ELSE IF( NLEV.EQ.LEV )  THEN
-              IF( L.EQ.LEV ) THEN 
-              IF(KBUF(3).NE.NC4TO8(" EMD") .AND. 
-     1           KBUF(3).NE.NC4TO8(" EMM")      ) CALL XIT('RPKPHS4',-1)
-                 KBUF(4) = 0
-              ELSE
-                 KBUF(4) = LH(LEV-L)
-              ENDIF 
-          ELSE
-              KBUF(4) = LH(L)
-          ENDIF 
-C
-          CALL GETGGBX(G(1,L),KBUF(3),NF,LON1,NLAT,KBUF(2),KBUF(4),GG)
-  100 CONTINUE
-C
-      DO 300 I=1,8
-          IBUF(I)=KBUF(I)
-  300 CONTINUE
-C
-      OK = .TRUE. 
-      RETURN
-C-------------------------------------------------------------------- 
-      END
+  !     * g can be multidimentional, but otherwise nlev has to be set
+  !     * to one.
+
+  !     * the fields emd,emm are handled differently because they have
+  !     * "LEV" levels and are ordered bottom up.
+  !
+  !     *
+  !     * input: nf    = sequential restart file.
+  !     *        nlev  = number of levels. can be either 1,lev,ilev,levs.
+  !     *        ibuf  = eight word label.
+  !     *         lon  = number of distinct equally-spaced longitudes.
+  !     *        nlat  = number of gaussian latitudes.
+  !     *        ilat  = number of gaussian latitudes on each node.
+  !     *         lev  = ilev+1
+  !     *          lh  = vector of model half-level sigma values.
+  !     *          gg  = work field to do actual i/o.
+  !     *
+  !     * output: g    = packed array.
+  !     *         ok   = logical :: switch. when the execution is incorrect
+  !     *                ok is false.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
+
+  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, dimension(8) :: kbuf !< Variable description\f$[units]\f$
+  integer, dimension(nlev) :: lh !< Variable description\f$[units]\f$
+  real :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
+  real :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
+  logical :: ok !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+
+  !-----------------------------------------------------------------------
+  ok = .false.
+  lon1 = lon + 1
+  !
+  do i = 1,8
+    kbuf(i) = ibuf(i)
+  end do ! loop 30
+  !
+  do l = 1,nlev
+    if (nlev == 1) then
+      kbuf(4) = 1
+    else if (nlev == lev) then
+      if (l == lev) then
+        if (kbuf(3) /= nc4to8(" EMD") .and. &
+            kbuf(3) /= nc4to8(" EMM")      ) call xit('RPKPHS4', - 1)
+        kbuf(4) = 0
+      else
+        kbuf(4) = lh(lev - l)
+      end if
+    else
+      kbuf(4) = lh(l)
+    end if
+    !
+    call getggbx(g(1,l),kbuf(3),nf,lon1,nlat,kbuf(2),kbuf(4),gg)
+  end do ! loop 100
+  !
+  do i = 1,8
+    ibuf(i) = kbuf(i)
+  end do ! loop 300
+  !
+  ok = .true.
+  return
+  !--------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

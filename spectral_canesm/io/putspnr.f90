@@ -1,99 +1,104 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE PUTSPNR(NF,G,LA,
-     1                  LSRTOTAL,LATOTAL,LMTOTAL,GLL,
-     2                  JBUF,MAXJ,IPIOSW,OK)
+subroutine putspnr(nf,g,la, &
+                         lsrtotal,latotal,lmtotal,gll, &
+                         jbuf,maxj,ipiosw,ok)
 
-C     * MAY 01/18 - S.KHARIN.  WRITE RE-ORDERED FIELDS.
-C     * OCT 11/06 - F.MAJAESS (REPLACE DIRECT BINARY "DATA" RECORD
-C     *                        WRITES BY "PUTFLD2" CALLS).
-C     * NOV 04/03 - M.LAZARE. NEW VERSION TO SUPPORT MPI, WHICH USES
-C     *                       NEW SWITCH "IPIOSW" AND WORK ARRAY "GLL".
-C
-C     * SAVES GLOBAL SPECTRAL FORECAST ON RESTART FILE.
-C     * ALL FIELDS ARE WRITTEN UNPACKED.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * may 01/18 - s.kharin.  write re-ordered fields.
+  !     * oct 11/06 - f.majaess (replace direct binary "DATA" record
+  !     *                        writes by "PUTFLD2" calls).
+  !     * nov 04/03 - m.lazare. new version to support mpi, which uses
+  !     *                       new switch "IPIOSW" and work array "GLL".
+  !
+  !     * saves global spectral forecast on restart file.
+  !     * all fields are written unpacked.
+  !
+  implicit real (a - h,o - z), &
+ integer (i - n)
 
-      COMPLEX G(LA)                     !<Variable description\f$[units]\f$
-      COMPLEX GLL(LATOTAL)              !<Variable description\f$[units]\f$
-      COMPLEX FLL(LATOTAL)
-                
-      INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
-      INTEGER JBUF(8)                   !<Variable description\f$[units]\f$
+  complex :: g(la)                     !< Variable description\f$[units]\f$
+  complex :: gll(latotal)              !< Variable description\f$[units]\f$
+  complex :: fll(latotal)
 
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
+  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, dimension(8) :: jbuf !< Variable description\f$[units]\f$
 
-      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
-      INTEGER*4 MY_INT_TYPE
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     1                 MY_INT_TYPE
+  integer*4 :: mynode
+  common /mpinfo/ mynode
 
-      INTEGER*4 SZ, MASTER, IERR
+  integer*4 :: nnode
+  integer*4 :: agcm_commwrld
+  integer*4 :: my_cmplx_type
+  integer*4 :: my_real_type
+  integer*4 :: my_int_type
+  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
 
-      LOGICAL OK                        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  integer*4 :: sz
+  integer*4 :: master
+  integer*4 :: ierr
 
-
-C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
-C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
-C
-      COMMON /ICOM/ IBUF(8),IDAT(1)
-C--------------------------------------------------------------------
+  logical :: ok !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      IF (NNODE.GT.1 .AND. IPIOSW.EQ.0) THEN
-C
-C       * MPI CALL TO GATHER DATA IN LOAD-BALANCED (NON-TRIANGULAR) ORDER.
-C
-        MASTER =  0
-        SZ     =  LA
-        CALL WRAP_GATHER(G,      SZ,            MY_CMPLX_TYPE,
-     1                   GLL,    SZ,            MY_CMPLX_TYPE,
-     2                   MASTER, AGCM_COMMWRLD, IERR)
+  !     * icom is a shared i/o area. it must be large enough
+  !     * for an 8 word label followed by a packed gaussian grid.
+  !
+  common /icom/ ibuf(8),idat(1)
+  !--------------------------------------------------------------------
 
-        IF(MYNODE.EQ.0) THEN
 
-          IBUF(1:8)=JBUF(1:8)
-          IBUF(5)  =LATOTAL
-          MAXX=2*LATOTAL
-          CALL REC2TRI(FLL,GLL,LATOTAL,LSRTOTAL,LMTOTAL)
-          CALL PUTFLD2(NF,FLL,IBUF,MAXX)
+  if (nnode > 1 .and. ipiosw == 0) then
+    !
+    !       * mpi call to gather data in load-balanced (non-triangular) order.
+    !
+    master =  0
+    sz     =  la
+    call wrap_gather(g,      sz,            my_cmplx_type, &
+                         gll,    sz,            my_cmplx_type, &
+                         master, agcm_commwrld, ierr)
 
-        ENDIF
+    if (mynode == 0) then
 
-      ELSE
+      ibuf(1:8) = jbuf(1:8)
+      ibuf(5)  = latotal
+      maxx = 2 * latotal
+      call rec2tri(fll,gll,latotal,lsrtotal,lmtotal)
+      call putfld2(nf,fll,ibuf,maxx)
 
-         IBUF(1:8)=JBUF(1:8)
-         IBUF(5)=LA
-         MAXX=2*LA
-         CALL PUTFLD2(NF,G,IBUF,MAXX)
+    end if
 
-      ENDIF
-C
-      RETURN
-      END
+  else
+
+    ibuf(1:8) = jbuf(1:8)
+    ibuf(5) = la
+    maxx = 2 * la
+    call putfld2(nf,g,ibuf,maxx)
+
+  end if
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -24,7 +24,7 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   integer :: ibuf2
   integer :: idiv
   integer :: ies
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: ilnsp
   integer :: iphis
   integer :: ipio
@@ -33,17 +33,17 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   integer :: ivort
   integer :: iyear
   integer :: iymdh
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: la
-  integer :: latotal
-  integer :: levs
-  integer :: lmtotal
-  integer :: lrlmt
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: levs
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: lrlmt
   integer :: max
   integer :: myrssti
   integer :: n
-  integer :: nf
+  integer, intent(in) :: nf
   integer :: nc4to8
 
   complex :: ps(la)                    !< Variable description\f$[units]\f$
@@ -54,9 +54,9 @@ subroutine putstg9last(nf ,ps,p,c,t,es,phis, &
   complex :: es(la,levs)               !< Variable description\f$[units]\f$
   complex :: gll(latotal)              !< Variable description\f$[units]\f$
 
-  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf
   !==================================================================
   ! physical (adjustable) parameters

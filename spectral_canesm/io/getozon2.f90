@@ -29,33 +29,33 @@ subroutine getozon2(ozpak,ozpal,name, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
-  integer :: incd
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: incd
   integer :: jour
   integer :: jour1
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: levoz
+  integer, intent(in) :: levoz
   integer :: lon
   integer :: m
-  integer :: mday
+  integer, intent(in) :: mday
   integer :: mday1
   integer :: n
-  integer :: name
-  integer :: nlat
-  integer :: nlon
-  integer :: nuan
+  integer, intent(in) :: name
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
   integer :: nc4to8
   real :: w1
   real :: w2
   !
-  real, dimension(ijpak,levoz) :: ozpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levoz) :: ozpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levoz) :: ozpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levoz) :: ozpal !< Variable description\f$[units]\f$
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
-  integer, dimension(levoz) :: lo !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

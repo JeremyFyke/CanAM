@@ -24,25 +24,25 @@ subroutine getco2e(co2epak,co2epal,nlon1,nlat, &
   integer :: i
   integer :: ib2n
   integer :: ib2p
-  integer :: iday
-  integer :: ijpak
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
   integer :: isavdts
   integer :: iyear
   integer :: iymdh
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: myrssti
-  integer :: nlat
-  integer :: nlon1
-  integer :: nuem
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon1
+  integer, intent(in) :: nuem
   real :: w1
   real :: w2
-  integer :: irefyr !< Reference year\f$[units]\f$
-  integer :: irefmn !< Reference month\f$[units]\f$
+  integer, intent(in) :: irefyr !< Reference year\f$[units]\f$
+  integer, intent(in) :: irefmn !< Reference month\f$[units]\f$
 
-  real, dimension(ijpak) :: co2epak !< pak is the interpolated value\f$[units]\f$
-  real, dimension(ijpak) :: co2epal !< pal is the target value\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: co2epak !< pak is the interpolated value\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: co2epal !< pal is the target value\f$[units]\f$
 
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

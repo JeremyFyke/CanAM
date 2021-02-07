@@ -52,64 +52,64 @@ subroutine getchem4(dmsopak,dmsopal,edmspak,edmspal, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
-  integer :: ilev
-  integer :: incd
-  integer :: isulf
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilev
+  integer, intent(in) :: incd
+  integer, intent(in) :: isulf
   integer :: jour
   integer :: jour1
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
   integer :: lon
-  integer :: mday
-  integer :: mday1
-  integer :: nlat
-  integer :: nlon
+  integer, intent(in) :: mday
+  integer, intent(in) :: mday1
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
   integer :: nc4to8
-  integer :: nuch
-  integer :: nuox
-  integer :: nuxsfx
+  integer, intent(in) :: nuch
+  integer, intent(in) :: nuox
+  integer, intent(in) :: nuxsfx
   real :: w1
   real :: w2
   !
   !     * surface emissions/concentrations.
   !
-  real, dimension(ijpak) :: dmsopak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: dmsopal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: edmspak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: edmspal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: suz0pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: suz0pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: pdsfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: pdsfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: dmsopak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: dmsopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: edmspak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: edmspal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: suz0pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: suz0pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: pdsfpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: pdsfpal !< Variable description\f$[units]\f$
   !
   !     * multi-level species.
   !
-  real, dimension(ijpak,ilev) :: ohpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ohpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: h2o2pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: h2o2pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: o3pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: o3pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: no3pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: no3pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: hno3pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: hno3pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: nh3pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: nh3pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: nh4pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: nh4pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ohpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ohpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: h2o2pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: h2o2pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: o3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: o3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: no3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: no3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: hno3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: hno3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: nh3pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: nh3pal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: nh4pak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: nh4pal !< Variable description\f$[units]\f$
 
   !
   !     * climatological :: sulfate concentrations from file nuxsfx (iff isulf=0).
   !
-  real, dimension(ijpak,ilev) :: so4cpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: so4cpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: so4cpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: so4cpal !< Variable description\f$[units]\f$
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

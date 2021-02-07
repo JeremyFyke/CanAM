@@ -19,30 +19,30 @@ subroutine getracna3(nf,tracna,ilev,lh,itrac,ntrac,ntracn, &
   !     * selectively gets non-advected tracers for spectral case.
   !
   implicit none
-  integer :: ijpak
-  integer :: ilev
-  integer :: itrac
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilev
+  integer, intent(in) :: itrac
   integer :: l
   integer :: n
   integer :: nam
-  integer :: nf
-  integer :: nlat
-  integer :: nlon
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
   integer :: nn
-  integer :: ntrac
-  integer :: ntracn
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracn
   !
-  real, dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: indxna !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itric !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: indxna !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itric !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
-  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

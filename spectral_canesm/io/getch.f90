@@ -22,35 +22,35 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
   integer :: imdh
-  integer :: incd
-  integer :: irefyr
+  integer, intent(in) :: incd
+  integer, intent(in) :: irefyr
   integer :: isavdts
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: myrssti
-  integer :: nlat
-  integer :: nlon
-  integer :: nuan
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
   real :: w1
   real :: w2
   !
   !     * surface emissions/concentrations.
   !
-  real, dimension(ijpak) :: ebocpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ebocpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ebbcpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ebbcpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eaocpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eaocpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eabcpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eabcpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: easlpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: easlpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eashpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: eashpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ebocpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ebocpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ebbcpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ebbcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eaocpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: eaocpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eabcpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: eabcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: easlpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: easlpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: eashpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: eashpal !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters
@@ -70,7 +70,7 @@ subroutine getch(ebocpak,ebocpal,ebbcpak,ebbcpal, &
   !
   !     * work space
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
 
   !--- mynode used to control i/o to stdout
   integer*4 :: mynode

@@ -17,33 +17,33 @@ subroutine putnatr3(nf,tracnap,lon1,ilat,ijpak,ilev,lh,kount,lstr, &
   implicit none
   integer :: ibuf2
   integer :: ibuf3
-  integer :: ijpak
-  integer :: ilat
-  integer :: ilev
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilat
+  integer, intent(in) :: ilev
   integer :: imdh
   integer :: isavdts
   integer :: iyear
-  integer :: khem
-  integer :: kount
+  integer, intent(in) :: khem
+  integer, intent(in) :: kount
   integer :: l
-  integer :: lon1
+  integer, intent(in) :: lon1
   integer :: myrssti
   integer :: n
-  integer :: nf
+  integer, intent(in) :: nf
   integer :: nn
   integer :: npgg
-  integer :: ntrac
-  integer :: ntracn
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracn
   !
-  real, dimension(ijpak,ilev,ntracn) :: tracnap !< Variable description\f$[units]\f$
-  real :: gll( * ) !< Variable description\f$[units]\f$
-  real, dimension(1) :: wrks !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
-  integer, dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
-  logical :: lstr !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ilev,ntracn) :: tracnap !< Variable description\f$[units]\f$
+  real, intent(in) :: gll( * ) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
+  logical, intent(in) :: lstr !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

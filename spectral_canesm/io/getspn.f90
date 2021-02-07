@@ -13,7 +13,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !
   complex :: g(la)                 !< Variable description\f$[units]\f$
   complex :: wrk(latotal)          !< Variable description\f$[units]\f$
-  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
   integer*4 :: mynode
   !
   !==================================================================
@@ -29,7 +29,7 @@ subroutine getspn(nf,g,wrk,latotal,lmtotal,la,lm,lsrtotal, &
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  logical :: ok
+  logical, intent(inout) :: ok
   !
   common /mpinfo/ mynode
   !

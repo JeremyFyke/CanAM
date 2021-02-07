@@ -19,20 +19,20 @@ subroutine putspnr(nf,g,la, &
   implicit none
   integer :: ibuf
   integer :: idat
-  integer :: ipiosw
-  integer :: la
-  integer :: latotal
-  integer :: lmtotal
-  integer :: maxj
+  integer, intent(in) :: ipiosw
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: maxj
   integer :: maxx
-  integer :: nf
+  integer, intent(in) :: nf
 
   complex :: g(la)                     !< Variable description\f$[units]\f$
   complex :: gll(latotal)              !< Variable description\f$[units]\f$
   complex :: fll(latotal)
 
-  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
-  integer, dimension(8) :: jbuf !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(8) :: jbuf !< Variable description\f$[units]\f$
 
   integer*4 :: mynode
   common /mpinfo/ mynode
@@ -49,7 +49,7 @@ subroutine putspnr(nf,g,la, &
   integer*4 :: master
   integer*4 :: ierr
 
-  logical :: ok !< Variable description\f$[units]\f$
+  logical, intent(in) :: ok !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

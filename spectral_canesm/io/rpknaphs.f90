@@ -10,23 +10,23 @@ subroutine rpknaphs(nf,g,nlev,ibuf,lon,nlat,ilat,lev, &
   !
   implicit none
   integer :: i
-  integer :: ilat
-  integer :: itrlvf
-  integer :: itrlvs
+  integer, intent(in) :: ilat
+  integer, intent(in) :: itrlvf
+  integer, intent(in) :: itrlvs
   integer :: l
-  integer :: lev
-  integer :: lon
+  integer, intent(in) :: lev
+  integer, intent(in) :: lon
   integer :: lon1
-  integer :: nf
-  integer :: nlat
-  integer :: nlev
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlev
 
-  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf
-  integer, dimension(nlev) :: lh !< Variable description\f$[units]\f$
-  real :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
-  real :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
-  logical :: ok !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
+  real, intent(in) :: g (lon * ilat + 1, nlev) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( (lon + 1) * nlat) !< Variable description\f$[units]\f$
+  logical, intent(inout) :: ok !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

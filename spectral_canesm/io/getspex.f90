@@ -25,15 +25,15 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   !     * note - if any field is missing, the program stops.
   !
   implicit none
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: l
-  integer :: la
-  integer :: latotal
-  integer :: levs
-  integer :: lm
-  integer :: lmtotal
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: levs
+  integer, intent(in) :: lm
+  integer, intent(in) :: lmtotal
   integer :: n
-  integer :: nf
+  integer, intent(in) :: nf
   integer :: nc4to8
 
   complex :: phis(1)     !< Variable description\f$[units]\f$
@@ -44,9 +44,9 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   complex :: es(la,1)    !< Variable description\f$[units]\f$
   complex :: gll(latotal)!< Variable description\f$[units]\f$
 
-  integer, dimension(1) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(1) :: lh !< Variable description\f$[units]\f$
-  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(1) :: ls !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(1) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf
   !==================================================================
   ! physical (adjustable) parameters
@@ -68,7 +68,7 @@ subroutine getspex(nf,phis,ps,t,p,c,es,la,lm,ilev,levs,ls,lh,idiv, &
   common /mpinfo/ mynode
 
   logical :: ok
-  logical :: idiv
+  logical, intent(in) :: idiv
   !------------------------------------------------------------------
   !     * log of surface pressure (newtons /m**2) converted from mb.
   !

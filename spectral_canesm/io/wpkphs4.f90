@@ -55,25 +55,25 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   implicit none
   integer :: i
   integer :: idat
-  integer :: ilat
-  integer :: ilev
+  integer, intent(in) :: ilat
+  integer, intent(in) :: ilev
   integer :: intsize
   integer :: j
   integer :: jbuf
   integer :: jx
   integer :: l
-  integer :: lev
-  integer :: lon
+  integer, intent(in) :: lev
+  integer, intent(in) :: lon
   integer :: lon1
   integer :: machine
-  integer :: nf
-  integer :: nlat
-  integer :: nlev
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlev
   integer :: nc4to8
   !
-  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
   integer, dimension(8) :: kbuf
-  integer, dimension(nlev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nlev) :: lh !< Variable description\f$[units]\f$
 
   common /icom/ jbuf(8), idat(1)
   common /machtyp/ machine,intsize
@@ -98,7 +98,7 @@ subroutine wpkphs4(nf,g,nlev,ibuf,lon,nlat,ilat,ilev,lev,lh)
   integer*4 :: mpi_int_sz
   common /mpisize/ mpi_int_sz
 
-  real :: g( (lon * ilat + 1) * nlev) !< Variable description\f$[units]\f$
+  real, intent(in) :: g( (lon * ilat + 1) * nlev) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

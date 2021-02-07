@@ -31,73 +31,73 @@ subroutine getfrc  (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
-  integer :: ilev
-  integer :: incd
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilev
+  integer, intent(in) :: incd
   integer :: jour
   integer :: jour1
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
   integer :: lon
-  integer :: mday
-  integer :: mday1
-  integer :: nlat
-  integer :: nlon
-  integer :: nupf
+  integer, intent(in) :: mday
+  integer, intent(in) :: mday1
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nupf
   integer :: nc4to8
   real :: w1
   real :: w2
   !
   !     * single-level fields.
   !
-  real, dimension(ijpak) :: bcdpfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bcdpfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bcdpfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bcdpfpal !< Variable description\f$[units]\f$
   !
   !     * multi-level fields.
   !
-  real, dimension(ijpak,ilev) :: amldfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: amldfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: reamfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: reamfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: veamfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: veamfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: fr1fpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: fr1fpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: fr2fpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: fr2fpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ssldfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ssldfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ressfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ressfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: vessfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: vessfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: dsldfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: dsldfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: redsfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: redsfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: vedsfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: vedsfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: bcldfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: bcldfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: rebcfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: rebcfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: vebcfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: vebcfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ocldfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: ocldfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: reocfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: reocfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: veocfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: veocfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: zcdnfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: zcdnfpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: bcicfpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: bcicfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: amldfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: amldfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: reamfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: reamfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: veamfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: veamfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: fr1fpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: fr1fpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: fr2fpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: fr2fpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ssldfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ssldfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ressfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ressfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: vessfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: vessfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: dsldfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: dsldfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: redsfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: redsfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: vedsfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: vedsfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: bcldfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: bcldfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: rebcfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: rebcfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: vebcfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: vebcfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ocldfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: ocldfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: reocfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: reocfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: veocfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: veocfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: zcdnfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: zcdnfpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: bcicfpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: bcicfpal !< Variable description\f$[units]\f$
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

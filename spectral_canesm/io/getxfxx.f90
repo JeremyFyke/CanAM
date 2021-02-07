@@ -23,20 +23,20 @@ subroutine getxfxx(nf,xsfxpak,xsfxpal,nlon,nlat, &
   !     * mid month days. xsfxpak is the precedent, xsfxpal the following.
   !
   implicit none
-  real, dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
-  real, dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
-  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: xsfxpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: xsfxpal !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   integer :: nfdm(12)
   integer :: mmd(12)
 
-  integer :: nf !< Variable description\f$[units]\f$
-  integer :: nlon !< Variable description\f$[units]\f$
-  integer :: nlat !< Variable description\f$[units]\f$
-  integer :: incd !< Variable description\f$[units]\f$
-  integer :: iday !< Variable description\f$[units]\f$
-  integer :: mday !< Variable description\f$[units]\f$
-  integer :: kount !< Variable description\f$[units]\f$
-  integer :: namts !< Variable description\f$[units]\f$
+  integer, intent(in) :: nf !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlon !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlat !< Variable description\f$[units]\f$
+  integer, intent(in) :: incd !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(inout) :: mday !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) :: namts !< Variable description\f$[units]\f$
 
   integer :: imo
   integer :: imot

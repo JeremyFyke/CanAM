@@ -16,38 +16,38 @@ subroutine putrac4x(nf,trac,la,lrlmt,ilev,lh,kount,lstr, &
   !
   implicit none
   integer :: ibuf2
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: imdh
   integer :: ipio
   integer :: isavdts
-  integer :: itrac
+  integer, intent(in) :: itrac
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: la
-  integer :: latotal
-  integer :: lmtotal
-  integer :: lrlmt
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: lrlmt
   integer :: max
   integer :: myrssti
   integer :: n
   integer :: na
-  integer :: nf
-  integer :: ntrac
-  integer :: ntrspec
+  integer, intent(in) :: nf
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntrspec
   integer :: nc4to8
   !
-  integer :: lsrtotal(2,lmtotal + 1) !< Variable description \f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description \f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description \f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description \f$[units]\f$
   integer, dimension(8) :: ibuf !< Variable description \f$[units]\f$
   !
   complex :: trac(la,ilev,ntrspec)  !< Variable description \f$[units]\f$
-  integer, dimension(ntrac) :: itrnam !< Variable description \f$[units]\f$
-  integer, dimension(ntrspec) :: indxa !< Variable description \f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description \f$[units]\f$
+  integer, intent(in), dimension(ntrspec) :: indxa !< Variable description \f$[units]\f$
   !
   complex :: gll(latotal)           !< Variable description \f$[units]\f$
   !
-  logical :: lstr !< Variable description \f$[units]\f$
+  logical, intent(in) :: lstr !< Variable description \f$[units]\f$
 
   logical :: ok
 

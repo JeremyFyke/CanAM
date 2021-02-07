@@ -34,27 +34,27 @@ subroutine getvtau(vtaupak,vtaupal,nlon1,nlat, &
   real :: day3
   integer :: i
   integer :: ibuf2
-  integer :: iday
-  integer :: ijpak
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
   integer :: imdh
   integer :: isavdts
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: myrssti
-  integer :: nlat
-  integer :: nlon1
-  integer :: nuvt
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon1
+  integer, intent(in) :: nuvt
   integer :: nc4to8
   real :: w1
   real :: w2
 
-  integer :: irefyr !< Reference year\f$[units]\f$
-  integer :: irefmn !< Reference month\f$[units]\f$
+  integer, intent(in) :: irefyr !< Reference year\f$[units]\f$
+  integer, intent(in) :: irefmn !< Reference month\f$[units]\f$
 
-  real, dimension(ijpak) :: vtaupak !< pak is the interpolated value\f$[units]\f$
-  real, dimension(ijpak) :: vtaupal !< pal is the target value\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: vtaupak !< pak is the interpolated value\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: vtaupal !< pal is the target value\f$[units]\f$
 
-  real :: gg( * ) !< Reference year\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Reference year\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

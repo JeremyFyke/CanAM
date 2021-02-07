@@ -22,7 +22,7 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   !
   implicit none
   integer :: i
-  integer :: ilat
+  integer, intent(in) :: ilat
   integer :: j
   integer :: jend
   integer :: jne
@@ -30,15 +30,15 @@ subroutine rgtocg2(pako,paki,lon,nlat,ilat)
   integer :: jse
   integer :: jsp
   integer :: jstart
-  integer :: lon
+  integer, intent(in) :: lon
   integer :: ni
   integer :: nl
-  integer :: nlat
+  integer, intent(in) :: nlat
   integer :: nlath
   integer :: nlatq
   !
-  real :: pako(lon * ilat) !< Variable description\f$[units]\f$
-  real :: paki(lon + 1,nlat) !< Variable description\f$[units]\f$
+  real, intent(inout) :: pako(lon * ilat) !< Variable description\f$[units]\f$
+  real, intent(in) :: paki(lon + 1,nlat) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

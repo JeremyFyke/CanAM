@@ -22,20 +22,20 @@ subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
-  integer :: incd
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: incd
   integer :: jour
   integer :: jour1
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: levwf
+  integer, intent(in) :: levwf
   integer :: lon
-  integer :: mday
-  integer :: mday1
-  integer :: nlat
-  integer :: nlon
-  integer :: nuan
+  integer, intent(in) :: mday
+  integer, intent(in) :: mday1
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
   integer :: nc4to8
   real :: w1
   real :: w2
@@ -44,16 +44,16 @@ subroutine getwildf2(ebwapak,ebwapal,eowapak,eowapal, &
   !
   !     * multi-level species.
   !
-  real, dimension(ijpak,levwf) :: ebwapak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levwf) :: ebwapal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levwf) :: eowapak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levwf) :: eowapal !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levwf) :: eswapak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levwf) :: eswapal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levwf) :: ebwapak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levwf) :: ebwapal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levwf) :: eowapak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levwf) :: eowapal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levwf) :: eswapak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levwf) :: eswapal !< Variable description\f$[units]\f$
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !
-  integer, dimension(levwf) :: lf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levwf) :: lf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -47,76 +47,76 @@ subroutine getgg14(nf,tbarpat,thlqpat,thicpat,snopak, &
   !     * row length in the model is nlon-1.
   !
   implicit none
-  integer :: ican
-  integer :: icanp1
-  integer :: iday
-  integer :: ignd
-  integer :: ijpak
+  integer, intent(in) :: ican
+  integer, intent(in) :: icanp1
+  integer, intent(in) :: iday
+  integer, intent(in) :: ignd
+  integer, intent(in) :: ijpak
   integer :: l
   integer :: m
   integer :: ml
-  integer :: nf
-  integer :: nlat
-  integer :: nlon
-  integer :: ntld
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: ntld
   !
   !     * fields read-in for initial iday:
   !
-  real, dimension(ijpak,ntld,ignd) :: tbarpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ignd) :: thlqpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ignd) :: thicpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ignd) :: tbarpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ignd) :: thlqpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ignd) :: thicpat !< Variable description\f$[units]\f$
 
-  real, dimension(ijpak) :: snopak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: luinpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: luimpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: lrinpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: lrimpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: snopak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: luinpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: luimpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: lrinpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: lrimpak !< Variable description\f$[units]\f$
   !
   !     * invariant fields:
   !
-  real, dimension(ijpak,ntld,ignd) :: sandpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ignd) :: claypat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ignd) :: orgmpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,icanp1) :: fcanpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,icanp1) :: alvcpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,icanp1) :: alicpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,icanp1) :: lnz0pat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ican) :: lamxpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ican) :: lamnpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ican) :: cmaspat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld,ican) :: rootpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ignd) :: sandpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ignd) :: claypat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ignd) :: orgmpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,icanp1) :: fcanpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,icanp1) :: alvcpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,icanp1) :: alicpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,icanp1) :: lnz0pat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ican) :: lamxpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ican) :: lamnpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ican) :: cmaspat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld,ican) :: rootpat !< Variable description\f$[units]\f$
 
-  real, dimension(ijpak,ntld) :: dpthpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld) :: drnpat !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ntld) :: socipat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld) :: dpthpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld) :: drnpat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,ntld) :: socipat !< Variable description\f$[units]\f$
 
-  real, dimension(ijpak) :: alswpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: allwpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: envpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: gampak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: psipak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: alphpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: deltpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sigxpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: gicnpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: flndpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: hlakpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: llakpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: blakpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: flkupak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: flkrpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: phispak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: alswpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: allwpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: envpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: gampak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: psipak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: alphpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: deltpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: sigxpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: gicnpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: flndpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: hlakpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: llakpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: blakpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: flkupak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: flkrpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: phispak !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
-  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   !
   !     * level index input arrays:
   !
-  integer, dimension(icanp1) :: lc !< Variable description\f$[units]\f$
-  integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$
-  integer :: lct(ntld * icanp1) !< Variable description\f$[units]\f$
-  integer :: lgt(ntld * ignd) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ignd) :: lg !< Variable description\f$[units]\f$
+  integer, intent(in) :: lct(ntld * icanp1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lgt(ntld * ignd) !< Variable description\f$[units]\f$
   integer :: nc4to8
   !==================================================================
   ! physical (adjustable) parameters

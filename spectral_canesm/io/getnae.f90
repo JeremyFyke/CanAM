@@ -12,22 +12,22 @@ subroutine getnae(nf,escvpak,ehcvpak,esevpak,ehevpak, &
   !     *                                getchem2).
   !
   implicit none
-  integer :: ijpak
-  integer :: nf
-  integer :: nlat
-  integer :: nlon
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
   integer :: nc4to8
   !
   !     * invariant fields:
   !
-  real, dimension(ijpak) :: escvpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ehcvpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: esevpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ehevpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: escvpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ehcvpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: esevpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ehevpak !< Variable description\f$[units]\f$
   !
   !     * work field:
   !
-  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

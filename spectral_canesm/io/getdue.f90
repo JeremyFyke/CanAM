@@ -13,31 +13,31 @@ subroutine getdue(nf,spotpak,st01pak,st02pak, &
   !     *                  emission scheme.
   !
   implicit none
-  integer :: ijpak
-  integer :: nf
-  integer :: nlat
-  integer :: nlon
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
   integer :: nc4to8
-  real :: st01pak
+  real, intent(in) :: st01pak
   !
   !     * invariant fields:
   !
-  real, dimension(ijpak) :: spotpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: spotpak !< Variable description\f$[units]\f$
   real, dimension(ijpak) :: st01pal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st02pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st03pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st04pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st06pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st13pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st14pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st15pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st16pak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: st17pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st02pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st03pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st04pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st06pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st13pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st14pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st15pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st16pak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: st17pak !< Variable description\f$[units]\f$
 
   !
   !     * work field:
   !
-  real, dimension(1) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

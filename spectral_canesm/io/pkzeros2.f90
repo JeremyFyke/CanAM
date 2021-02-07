@@ -14,9 +14,9 @@ subroutine pkzeros2(pkfld,ijpak,ilev)
   implicit none
   integer :: l
   integer :: ij
-  integer :: ijpak !< Variable description\f$[units]\f$
-  integer :: ilev !< Variable description\f$[units]\f$
-  real, dimension(ijpak,ilev) :: pkfld !< Variable description\f$[units]\f$
+  integer, intent(in) :: ijpak !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilev !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev) :: pkfld !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -17,29 +17,29 @@ subroutine getrac4(nf,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
   !     * of "ITRIC".
   !
   implicit none
-  integer :: ilev
-  integer :: itrac
+  integer, intent(in) :: ilev
+  integer, intent(in) :: itrac
   integer :: l
-  integer :: la
-  integer :: latotal
-  integer :: lm
-  integer :: lmtotal
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: lm
+  integer, intent(in) :: lmtotal
   integer :: n
   integer :: na
   integer :: nam
-  integer :: nf
-  integer :: ntrac
-  integer :: ntraca
+  integer, intent(in) :: nf
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntraca
   integer :: nc4to8
 
   complex :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
   complex :: gll(latotal)         !< Variable description\f$[units]\f$
   !
-  integer, dimension(ntrac) :: indxa !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itric !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: indxa !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrnam !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itric !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal + 1) !< Variable description\f$[units]\f$
   !
   logical :: ok
   !==================================================================

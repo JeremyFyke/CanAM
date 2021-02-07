@@ -32,64 +32,64 @@ subroutine gettemi2 (sairpak,ssfcpak,sbiopak,sshipak, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
   integer :: imdh
-  integer :: incd
-  integer :: irefyr
+  integer, intent(in) :: incd
+  integer, intent(in) :: irefyr
   integer :: isavdts
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: myrssti
-  integer :: nlat
-  integer :: nlon
-  integer :: nuan
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
   integer :: nc4to8
   real :: w1
   real :: w2
   !
   !     * 2d emission fields.
   !
-  real, dimension(ijpak) :: sairpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sairpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ssfcpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ssfcpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sbiopak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sbiopal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sshipak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sshipal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sstkpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sstkpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sfirpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: sfirpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: oairpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: oairpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: osfcpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: osfcpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: obiopak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: obiopal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: oshipak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: oshipal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ostkpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ostkpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ofirpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ofirpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bairpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bairpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bsfcpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bsfcpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bbiopak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bbiopal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bshipak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bshipal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bstkpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bstkpal !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bfirpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: bfirpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sairpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: sairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ssfcpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ssfcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sbiopak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: sbiopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sshipak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: sshipal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sstkpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: sstkpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: sfirpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: sfirpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: oairpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: oairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: osfcpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: osfcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: obiopak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: obiopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: oshipak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: oshipal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ostkpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ostkpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ofirpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: ofirpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bairpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: bairpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bsfcpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: bsfcpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bbiopak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: bbiopal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bshipak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: bshipal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bstkpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: bstkpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: bfirpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak) :: bfirpal !< Variable description\f$[units]\f$
   !
   !     * work space
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

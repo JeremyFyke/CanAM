@@ -25,19 +25,19 @@ subroutine getgbnrx(ggpak,name,nf,nlon,nlat,iday,gg)
   implicit none
   integer :: ibuf
   integer :: idat
-  integer :: iday
+  integer, intent(in) :: iday
   integer :: ilat
   integer :: intsize
   integer :: machine
   integer :: maxx
-  integer :: name
-  integer :: nf
-  integer :: nlat
-  integer :: nlon
+  integer, intent(in) :: name
+  integer, intent(in) :: nf
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
   integer :: nc4to8
   !
-  real, dimension(1) :: ggpak !< Variable description\f$[units]\f$
-  real, dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: ggpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nlon,nlat) :: gg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -67,10 +67,22 @@ subroutine getgbnrx(ggpak,name,nf,nlon,nlat,iday,gg)
   !
   maxx = ( nlon * nlat + 8) * machine
   call getfld2(nf,gg,nc4to8("GRID"),iday,name,1,ibuf,maxx,ok)
-  if (.not.ok) go to 900
+  if (.not.ok) then
+  !     * error exit - stop if grid missing or wrong size.    
+    write(6,6020) iday,name,nlon,nlat
+    call xit('GETGBNRX', - 1)
+  end if
   write(6,6025) ibuf
-  if (ibuf(5) /= nlon) go to 900
-  if (ibuf(6) /= nlat) go to 900
+  if (ibuf(5) /= nlon) then
+    !     * error exit - stop if grid missing or wrong size.    
+    write(6,6020) iday,name,nlon,nlat
+    call xit('GETGBNRX', - 1)
+  end if
+  if (ibuf(6) /= nlat) then
+    !     * error exit - stop if grid missing or wrong size.    
+    write(6,6020) iday,name,nlon,nlat
+    call xit('GETGBNRX', - 1)
+  end if
   !
   !     * convert to ordered s-n pairs.
   !
@@ -78,10 +90,6 @@ subroutine getgbnrx(ggpak,name,nf,nlon,nlat,iday,gg)
 
   return
   !
-  !     * error exit - stop if grid missing or wrong size.
-  !
-900 write(6,6020) iday,name,nlon,nlat
-  call xit('GETGBNRX', - 1)
   !-----------------------------------------------------------------------
 6020 format('0GRID',i10,1x,a4,5x,'SIZE',2i6,5x,'NOT FOUND')
 6025 format(' ',a4,i10,1x,a4,5i6)

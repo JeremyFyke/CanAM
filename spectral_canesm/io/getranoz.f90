@@ -21,36 +21,36 @@ subroutine getranoz(ozpak,ozpal,name,lo,levoz,nlon,nlat, &
   real :: day2
   real :: day3
   integer :: i
-  integer :: iday
-  integer :: ijpak
+  integer, intent(in) :: iday
+  integer, intent(in) :: ijpak
   integer :: imdh
-  integer :: incd
-  integer :: irefyr
+  integer, intent(in) :: incd
+  integer, intent(in) :: irefyr
   integer :: isavdts
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: levoz
+  integer, intent(in) :: levoz
   integer :: myrssti
-  integer :: name
-  integer :: nlat
-  integer :: nlon
-  integer :: nuan
+  integer, intent(in) :: name
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
+  integer, intent(in) :: nuan
   real :: w1
   real :: w2
   !
   !     * surface emissions/concentrations.
   !
-  real, dimension(ijpak,levoz) :: ozpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak,levoz) :: ozpal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,levoz) :: ozpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ijpak,levoz) :: ozpal !< Variable description\f$[units]\f$
   !
   !     * integer :: level index array for ozone.
   !
-  integer, dimension(levoz) :: lo !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
   !
   !     * work space
   !
-  real :: gg( * ) !< Variable description\f$[units]\f$
+  real, intent(in) :: gg( * ) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -64,10 +64,20 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
   rewind nf
   maxx = ( nlon * nlat + 8) * machine
   call getfld2(nf,gg,nc4to8("GRID"),iday,name,1,ibuf,maxx,ok)
-  if (.not.ok) go to 900
+  if (.not. ok) then
+  !     * error exit - stop if grid missing or wrong size.
+    write(6,6020) iday,name,nlon,nlat
+    call xit('GETAGBX', - 1)
+  end if
   !     write(6,6025) ibuf
-  if (ibuf(5) /= nlon) go to 900
-  if (ibuf(6) /= nlat) go to 900
+  if (ibuf(5) /= nlon) then
+    write(6,6020) iday,name,nlon,nlat
+    call xit('GETAGBX', - 1)
+  end if
+  if (ibuf(6) /= nlat) then
+    write(6,6020) iday,name,nlon,nlat
+    call xit('GETAGBX', - 1)
+  end if
   !
   !     * convert to ordered s-n pairs.
   !
@@ -75,10 +85,7 @@ subroutine getagbx(ggpak,name,nf,nlon,nlat,iday,gg)
 
   return
   !
-  !     * error exit - stop if grid missing or wrong size.
-  !
-900 write(6,6020) iday,name,nlon,nlat
-  call xit('GETAGBX', - 1)
+
   !-----------------------------------------------------------------------
 6020 format('0GRID',i10,1x,a4,5x,'SIZE',2i6,5x,'NOT FOUND')
 6025 format(' ',a4,i10,1x,a4,5i6)

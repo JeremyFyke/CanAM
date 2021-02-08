@@ -57,6 +57,11 @@ module msizes
     integer :: LONSL, NLATJ, LEVS, ICOORD, LAY, ILEVP1, PTOIT
     common /ISIZES/ LONSL, NLATJ, LEVS, ICOORD, LAY, ILEVP1, PTOIT
 
+#if defined (agcm_ctem)
+    integer, parameter :: LNDCVRMOD=_PAR_LNDCVRMOD
+    integer, parameter :: LNDCVR_OFFSET=_PAR_LNDCVR_OFFSET
+#endif
+
 #else if defined use_spectral
     integer, parameter :: ILEVP1 = ILEV + 1
 

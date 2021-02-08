@@ -456,7 +456,7 @@ C
 C         * UNRESOLVED LAKES.
 C
           if(f(N_FLKUROW + i).gt.0.) then
-            if(f(N_LUIMROW + i).gt.0.) then
+            if(f(N_LUINROW + i).gt.0.) then
 	      f(N_GTROT   + ik(i,iulak))=273.15
               f(N_EMISROT + ik(i,iulak))=1.
               f(N_CSALROT + ikl(i,iulak,1,im))=0.778

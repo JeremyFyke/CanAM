@@ -226,6 +226,30 @@
                 kstart_done = .true.
         endif
 
+#if defined (agcm_ctem)
+      if(kstart.eq.kount) then
+!
+! CTEM - INITIALIZE INTERCELLULAR CO2 CONCENTRATIONS TO ZERO
+!
+          TARTL = 0.
+       FSNOWRTL = 0.
+       TCANORTL = 0.
+       TCANSRTL = 0.
+        TBARRTL = 0.
+       TBARCRTL = 0.
+      TBARCSRTL = 0.
+       TBARGRTL = 0.
+      TBARGSRTL = 0.
+      THLIQCRTL = 0.
+      THLIQGRTL = 0.
+        ANCSRTL = 0.
+        ANCGRTL = 0.
+       RMLCSRTL = 0.
+       RMLCGRTL = 0.
+      THICECRTL = 0.
+      endif
+#endif
+
       do k = 1,nk-1
       do i = 1,ni
          tempg(i,k) = d(tplus  +ik(i,k))
@@ -446,7 +470,7 @@
      A    icsw,   isgg,  isbeg,  israd,  ismon,   ishf,   iexplvol,     
      +    ivtau, 
      B    kstart,  kount,    gmt,  moist, 
-     C      nk,      1, ni,    1, ni, jlatpr,                         
+     C      nk,      1, ni,    1, ni, 
      D   itrac,itraflx,                                                 
      E  itradv, itrphs, itrlvs, itrlvf, itrwet, itrcch, itrdry,         
      F  iaind,ntracp,itrsrf,contrac,mw,tmin)

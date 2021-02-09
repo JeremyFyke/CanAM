@@ -7,5 +7,5 @@
          cpu="1x4x10" 
          cpu_multiplier="1" 
          soumet_args="-mpi -waste 100" />
-  <ABORT_ACTION name="rerun" />
+  <ABORT_ACTION name="stop" />
 </NODE_RESOURCES>

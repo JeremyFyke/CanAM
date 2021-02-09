@@ -283,11 +283,11 @@
 #undef xprhs
 
 ! - Save the component tendencies
-#undef tprhsc
-#undef qprhsc
+#define tprhsc
+#define qprhsc
 #undef uprhsc
 #undef vprhsc
-#undef xprhsc
+#define xprhsc
 
 ! - Save the dynamic tendencies (t, q, u and v)
 #undef dynrhs

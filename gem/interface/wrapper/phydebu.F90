@@ -203,6 +203,13 @@ function phydebu2(p_ni, p_nj, p_nk, F_path_S) result(F_istat)
         IF(ITRIC (N).NE.0) ITRINIT=ITRINIT+1
         IF(ITRSRF(N).EQ.1) ITRAFLX=ITRAFLX+1
       ENDDO
+
+!
+!   * integer switches for physics, passed through "debaexe" to physics.
+!
+     ibfb=0
+     ibfb_froot=0
+     itke=0
 !
 !     * PHYSICAL CONSTANTS.
 !

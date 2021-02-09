@@ -7,9 +7,9 @@
  &step
   Step_runstrt_S = "20030101.000000"
   Fcst_nesdt_S   = '12h'
-  Fcst_end_S     = "2d"
-  Fcst_rstrt_S   = "48h"
-  Fcst_gstat_s   = '1h'
+  Fcst_end_S     = "2190d"
+  Fcst_rstrt_S   = "30d"
+  Fcst_gstat_s   = '48h'
   Step_dt        = 1800.
   Step_leapyears_L = .false.
 /

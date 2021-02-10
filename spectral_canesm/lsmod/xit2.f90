@@ -1,129 +1,136 @@
 #include "cppdef_config.h"
-!!--- NEW: #define with_COUPLED_
-!!--- NEW: #define with_MPI_
+!! --- NEW: #define with_COUPLED_
+!! --- NEW: #define with_MPI_
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE XIT(NAME,N)
-C
-C     * JUL 03/12 - F.MAJAESS.- ADDED CLOSURE OF I/O UNITS.
-C     * JUL 02/09 - F.MAJAESS.- IN THE "MPI" CASE, ALLOW SOME 
-C     *                         TIME DELAY BEFORE TERMINATING.
-C     * DEC 23/08 - F.MAJAESS.- CALL "MPI_ABORT" IN THE "MPI" 
-C     *                         MODE ANORMAL TERMINATION CASE.
-C     * APR 24/06 - F.MAJAESS.- LIMIT "MPI_FINALIZE" CALL 
-C                               UNDER "MPI" MODE TO JUST THE 
-C                               NORMAL TERMINATION CASE.
-C     * JAN 07/05 - M.LAZARE. - ADD "COUPLED" TO CONDITIONAL
-C     *                         DIRECTIVES ALONG WITH "MPI".
-C     * JAN 24/04 - F.MAJAESS. PREVIOUS VERSION XIT.
-C 
-C     * TERMINATES A PROGRAM BY PRINTING THE PROGRAM NAME AND 
-C     * A LINE ACROSS THE PAGE FOLLOWED BY A NUMBER N. 
-C 
-C     * N.GE.0 IS FOR A NORMAL END. THE LINE IS DASHED. 
-C     * NORMAL ENDS TERMINATE WITH   STOP.
-C 
-C     * N.LT.0 IS FOR AN ABNORMAL END. THE LINE IS DOTTED.
-C     * IF N IS LESS THAN -100 THE PROGRAM SIMPLY TERMINATES. 
-C     * OTHERWISE IF N IS LESS THAN ZERO THE PROGRAM ABORTS.
-C 
+subroutine xit(name,n)
+  !
+  !     * jul 03/12 - f.majaess.- added closure of i/o units.
+  !     * jul 02/09 - f.majaess.- in the "MPI" case, allow some
+  !     *                         time delay before terminating.
+  !     * dec 23/08 - f.majaess.- call "MPI_ABORT" in the "MPI"
+  !     *                         mode anormal termination case.
+  !     * apr 24/06 - f.majaess.- limit "MPI_FINALIZE" call
+  !                               under "MPI" mode to just the
+  !                               normal termination case.
+  !     * jan 07/05 - m.lazare. - add "COUPLED" to conditional
+  !     *                         directives along with "MPI".
+  !     * jan 24/04 - f.majaess. previous version xit.
+  !
+  !     * terminates a program by printing the program name and
+  !     * a line across the page followed by a number n.
+  !
+  !     * n>=0 is for a normal end. the line is dashed.
+  !     * normal ends terminate with   stop.
+  !
+  !     * n<0 is for an abnormal end. the line is dotted.
+  !     * if n is less than -100 the program simply terminates.
+  !     * otherwise if n is less than zero the program aborts.
+  !
 #if defined with_MPI_ || defined with_COUPLED_
-      USE MPI
+      use mpi
 #endif
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-      CHARACTER*(*) NAME	!<Variable description\f$[units]\f$
-      CHARACTER*80  DASH, STAR
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
-C
-      INTEGER*4 IERR,IOU,IO5,IO6
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
+  implicit real (a - h,o - z),  integer (i - n)
+  character*( * ) :: name !< Variable description\f$[units]\f$
+  character*80  :: dash !<
+  character*80  :: star !<
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * common block to hold the number of nodes and communicator.
+  !
+  integer*4 :: ierr !<
+  integer*4 :: iou !<
+  integer*4 :: io5 !<
+  integer*4 :: io6 !<
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
 #if defined with_MPI_ || defined with_COUPLED_
-      INTEGER(4) :: NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
-      INTEGER(4) :: MY_INT_TYPE,N4
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     +                 MY_INT_TYPE
+integer(4) :: nnode !<
+integer(4) :: agcm_commwrld !<
+integer(4) :: my_cmplx_type !<
+integer(4) :: my_real_type !<
+integer(4) :: my_int_type !<
+integer(4) :: n4 !<
+      common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
 #endif
-C 
-      DATA DASH( 1:40)/'----------------------------------------'/
-      DATA DASH(41:80)/'----------------------------------------'/
-      DATA STAR( 1:40)/'****************************************'/
-      DATA STAR(41:80)/'****************************************'/
-C---------------------------------------------------------------------
-C     * IN THE NORMAL TERMINATION CASE, AVOID DUPLICATE OUTPUT 
-C     * AND LIMIT IT ONLY TO NODE=0.
-C     
-      IF (MYNODE.EQ.0 .OR. (N.LT.0 .AND. N.GE.-100) ) THEN
+  !
+  data dash(1:40)/'----------------------------------------'/
+  data dash(41:80)/'----------------------------------------'/
+  data star(1:40)/'****************************************'/
+  data star(41:80)/'****************************************'/
+  !---------------------------------------------------------------------
+  !     * in the normal termination case, avoid duplicate output
+  !     * and limit it only to node=0.
+  !
+  if (mynode == 0 .or. (n < 0 .and. n >= - 100) ) then
 
-        LENAME=LEN_TRIM(NAME)
-        IF (LENAME.LT.1) LENAME=1
-  
-        IF(N.GE.0) WRITE(6,6010) DASH(1:8),NAME(1:LENAME),
-     1                           DASH(1:81-LENAME),N
-C 
-        IF(N.LT.0) WRITE(6,6010) STAR(1:8),NAME(1:LENAME),
-     1                           STAR(1:81-LENAME),N
+    lename = len_trim(name)
+    if (lename < 1) lename = 1
 
-      ENDIF
-      IF (MYNODE.EQ.0) THEN
-       IO5=5
-       IO6=6
-       print *, '0Closing data I/O units'
-       DO IOU=1,100
-        IF (IOU.NE.IO5.AND.IOU.NE.IO6) CLOSE (IOU)
-       ENDDO
-      ENDIF
-      CALL FLUSH(6)
-C 
-      IF ( N.GE.0 .OR. N.LT.-100 ) THEN
+    if (n >= 0) write(6,6010) dash(1:8),name(1:lename), &
+        dash(1:81 - lename),n
+    !
+    if (n < 0) write(6,6010) star(1:8),name(1:lename), &
+        star(1:81 - lename),n
+
+  end if
+  if (mynode == 0) then
+    io5 = 5
+    io6 = 6
+    print * , '0Closing data I/O units'
+    do iou = 1,100
+      if (iou /= io5 .and. iou /= io6) close (iou)
+    end do
+  end if
+  call flush(6)
+  !
+  if (n >= 0 .or. n < - 100) then
 
 #if defined with_MPI_ || defined with_COUPLED_
-        CALL SYSTEM('sleep 3')
-        print *, '0got to before mpi_finalize'
-        CALL FLUSH(6)
-        CALL MPI_FINALIZE(IERR)
-        print *, '0got to after mpi_finalize'
-        CALL FLUSH(6)
+        call system('sleep 3')
+        print * , '0got to before mpi_finalize'
+        call flush(6)
+        call mpi_finalize(ierr)
+        print * , '0got to after mpi_finalize'
+        call flush(6)
 #endif
-        STOP 
-      ELSE
+    stop
+  else
 #if defined with_MPI_ || defined with_COUPLED_
-        N4=N
-        CALL SYSTEM('sleep 3')
-        CALL MPI_ABORT(AGCM_COMMWRLD,N4,IERR)
+        n4 = n
+        call system('sleep 3')
+        call mpi_abort(agcm_commwrld,n4,ierr)
 #endif
-        CALL ABORT
-      ENDIF
-C 
-C---------------------------------------------------------------------
- 6008 FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***') 
- 6010 FORMAT('0',A,'  END  ',A,1X,A,I8)
- 9000 FORMAT(A4)
-      END SUBROUTINE XIT 
+    call abort
+  end if
+  !
+  !---------------------------------------------------------------------
+  6008 format('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
+  6010 format('0',a,'  END  ',a,1x,a,i8)
+  9000 format(a4)
+end subroutine xit
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -131,4 +138,4 @@ C---------------------------------------------------------------------
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f} 
+!! \f}

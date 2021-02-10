@@ -1,182 +1,193 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE MPI_PUTGGB2(GGPAK,ILG1,ILAT,KHEM,NPGG,KOUNT,
-     1                       NF,NAME,LEV,GLL,WRKS,tag)
-C
-C     * APR 26/10 - M.LAZARE.     New version for GCM15I:
-C     *                           - Remove unnecessary call
-C     *                             to TAGINFO_H.
-C     * JAN 09/04 - D.ROBITAILLE. Original version MPI_PUTGGB:
-C     *                           Added MPI calls for coupler 
-C     *                           to PUTGGB
-C
-C     * UNPACKS A GAUSSIAN GRID IN GGPAK ROW BY ROW FROM THE GCM. 
-C     * THE UNPACKED GRID IS SAVED ON FILE NF.
-C     * THE FIRST POINT IN EACH ROW IS COPIED INTO THE LAST POINT.
-C 
-C     * LEVEL 2,GGPAK,GLL 
+subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
+                             nf,name,lev,gll,wrks,tag)
+  !
+  !     * apr 26/10 - m.lazare.     new version for gcm15i:
+  !     *                           - remove unnecessary call
+  !     *                             to taginfo_h.
+  !     * jan 09/04 - d.robitaille. original version mpi_putggb:
+  !     *                           added mpi calls for coupler
+  !     *                           to putggb
+  !
+  !     * unpacks a gaussian grid in ggpak row by row from the gcm.
+  !     * the unpacked grid is saved on file nf.
+  !     * the first point in each row is copied into the last point.
+  !
+  !     * level 2,ggpak,gll
 #ifdef use_cancpl
-      use com_cpl, only: Send_fld
+      use com_cpl, only: send_fld
 #endif
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real (a-h,o-z),  integer (i-n)
 
-      include 'mpif.h'
-      INTEGER tag(3)	!<Variable description\f$[units]\f$
+  include 'mpif.h'
+  integer, dimension(3) :: tag !< Variable description\f$[units]\f$
 
 #include "coupling_h.h"
 #if defined use_canam_32bit
-      INTEGER*4 ILAT,LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,MOIST
-      REAL*4 PTOIT
+integer*4 :: ilat !<
+integer*4 :: lonsl !<
+integer*4 :: nlat !<
+integer*4 :: ilev !<
+integer*4 :: levs !<
+integer*4 :: lrlmt !<
+integer*4 :: icoord !<
+integer*4 :: lay !<
+integer*4 :: moist !<
+real*4 :: ptoit !<
 #endif
-      COMMON /SIZES/  LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
 
-      INTEGER*4 MYNODE 
-      COMMON /MPINFO/ MYNODE 
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
 
-C     * COMMON BLOCK to hold the number of nodes and communicator. 
+  !     * common block to hold the number of nodes and communicator.
 
-      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
-      INTEGER*4 MY_INT_TYPE
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     1                 MY_INT_TYPE
+  integer*4 :: nnode !<
+  integer*4 :: agcm_commwrld !<
+  integer*4 :: my_cmplx_type !<
+  integer*4 :: my_real_type !<
+  integer*4 :: my_int_type !<
+  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
 
-      REAL GGPAK(ILAT*(ILG1-1))		!<Variable description\f$[units]\f$
-      REAL WRKS(1)			!<Variable description\f$[units]\f$
-      INTEGER IBUF(8)
+  real :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
+  real, dimension(1) :: wrks !< Variable description\f$[units]\f$
+  integer, dimension(8) :: ibuf !<
 
-      REAL, TARGET  :: GLL(ILG1*ILAT) 	!<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C     REAL, TARGET  :: XPAK(NLAT*ILG1)
- 
-C     * HARD CODE "XPAK" DIMENSION DUE TO PROBLEM WITH "NANS" INITIALIZATION
-C     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
- 
-      REAL, TARGET  :: XPAK(205120)
-      REAL, POINTER :: GBUF(:)
+  real, target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !     real, target  :: xpak(nlat*ilg1)
 
-      REAL GG(205120)
+  !     * hard code "XPAK" dimension due to problem with "NANS" initialization
+  !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
-      INTEGER*4 SZ, MASTER
-C---------------------------------------------------------------------
-      IF(ILG1*NLAT.GT.205120) CALL                XIT('MPI_PUTGGB2',-1)
-      MASTER = 0
-      SZ     = ILAT*ILG1
-      IGRID=NC4TO8("GRID")
-C 
-C     * STORE VALUES OF GGPAK INTO GLL, ADDING CYCLIC LONGITUDE.
-C
-      ILG=ILG1-1
-      DO 210 J=1,ILAT 
-          IJ   = (J-1)*ILG1
-          IOFF = (J-1)*ILG
-          DO 200 I=1,ILG
-            GLL(IJ+I)=GGPAK(IOFF+I)
-  200     CONTINUE
-          GLL(IJ+ILG1)=GLL(IJ+1)
-  210 CONTINUE
-C
-C     * GATHER GLL into GBUF (=>XBUF) FROM ALL NBR NODES.
-C
-      IF (NNODE  > 1) THEN
-        GBUF => XPAK(1:ILG1*NLAT)
+  real, target  , dimension(205120) :: xpak !<
+  real, pointer , dimension(:) :: gbuf !<
+
+  real, dimension(205120) :: gg !<
+
+  integer*4 :: sz !<
+  integer*4 :: master !<
+  !---------------------------------------------------------------------
+  if (ilg1*nlat>205120) call                xit('MPI_PUTGGB2',-1)
+  master = 0
+  sz     = ilat*ilg1
+  igrid=nc4to8("GRID")
+  !
+  !     * store values of ggpak into gll, adding cyclic longitude.
+  !
+  ilg=ilg1-1
+  do j=1,ilat
+    ij   = (j-1)*ilg1
+    ioff = (j-1)*ilg
+    do i=1,ilg
+      gll(ij+i)=ggpak(ioff+i)
+    end do ! loop 200
+    gll(ij+ilg1)=gll(ij+1)
+  end do ! loop 210
+  !
+  !     * gather gll into gbuf (=>xbuf) from all nbr nodes.
+  !
+  if (nnode  > 1) then
+    gbuf => xpak(1:ilg1*nlat)
 #if defined use_canam_32bit
-          CALL WRAP_GATHER(GLL   , SZ,            MPI_DOUBLE_PRECISION,
-     1                     GBUF  , SZ,            MPI_DOUBLE_PRECISION,
-     2                     MASTER, AGCM_COMMWRLD, IERR)
+          call wrap_gather(gll   , sz,            mpi_double_precision, &
+                      gbuf  , sz,            mpi_double_precision, &
+                      master, agcm_commwrld, ierr)
 #else
-          CALL WRAP_GATHER(GLL   , SZ,            MY_REAL_TYPE,
-     1                     GBUF  , SZ,            MY_REAL_TYPE,
-     2                     MASTER, AGCM_COMMWRLD, IERR)
+          call wrap_gather(gll   , sz,            my_real_type, &
+                      gbuf  , sz,            my_real_type, &
+                      master, agcm_commwrld, ierr)
 #endif
-      ELSE
-        GBUF => GLL
-      ENDIF
-C 
-      KFLD=IGRID
-      NPACK=0 
-      IF (MYNODE == 0) THEN
-       NLATX=NLAT
-       CALL CGTORG_CPL(GG,GBUF,ILG1,NLATX)
+  else
+    gbuf => gll
+  end if
+  !
+  kfld=igrid
+  npack=0
+  if (mynode == 0) then
+    nlatx=nlat
+    call cgtorg_cpl(gg,gbuf,ilg1,nlatx)
 
-       CALL SETLAB(IBUF,KFLD,KOUNT,tag(2),LEV,ILG1,NLAT,KHEM,0)
-       call Send_fld (GG, IBUF, coupler, tag)
+    call setlab(ibuf,kfld,kount,tag(2),lev,ilg1,nlat,khem,0)
+    call send_fld (gg, ibuf, coupler, tag)
 
-      ENDIF
-      RETURN
-C---------------------------------------------------------------------
-      END 
+  end if
+  return
+  !---------------------------------------------------------------------
+end
 
-      SUBROUTINE CGTORG_CPL(PAKO,PAKI,LON1,ILAT)
+subroutine cgtorg_cpl(pako,paki,lon1,ilat)
 
-C     * APRIL 08, 2003 - M.LAZARE.
-C
-C     * THIS ROUTINE TAKES AN ORDERED S-N PAIR GRID FIELD, "PAKI"
-C     * AND CONVERTS IT INTO A NORMAL GRID, "PAKO",
-C     * WHICH IS SUBSEQUENTLY WRITTEN TO OUTPUT.
-C     * THIS ROUTINE IS THE OPPOSITE OPERATION OF "RGTOCG".
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL PAKO(LON1,ILAT), PAKI(LON1*ILAT)
-C==================================================================
-      NI=0
-      IF(MOD(ILAT,4).NE.0) CALL                    XIT('CGTORG_CPL',-1)
-      ILATH=ILAT/2
-      ILATQ=ILAT/4
-C
-      DO J=1,ILATQ
-          JSP=J
-          DO I=1,LON1
-            NI=NI+1
-            PAKO(I,JSP) = PAKI(NI)
-          ENDDO
-C
-          JNP=ILAT-J+1
-          DO I=1,LON1
-            NI=NI+1
-            PAKO(I,JNP) = PAKI(NI)
-          ENDDO
-C
-          JSE=ILATH-J+1
-          DO I=1,LON1
-            NI=NI+1
-            PAKO(I,JSE) = PAKI(NI)
-          ENDDO
-C
-          JNE=ILATH+J
-          DO I=1,LON1
-            NI=NI+1
-            PAKO(I,JNE) = PAKI(NI)
-          ENDDO
-      ENDDO
-C
-      RETURN
-      END
+  !     * april 08, 2003 - m.lazare.
+  !
+  !     * this routine takes an ordered s-n pair grid field, "PAKI"
+  !     * and converts it into a normal grid, "PAKO",
+  !     * which is subsequently written to output.
+  !     * this routine is the opposite operation of "RGTOCG".
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real :: pako(lon1,ilat) !<
+  real :: paki(lon1*ilat) !<
+  !==================================================================
+  ni=0
+  if (mod(ilat,4)/=0) call                    xit('CGTORG_CPL',-1)
+  ilath=ilat/2
+  ilatq=ilat/4
+  !
+  do j=1,ilatq
+    jsp=j
+    do i=1,lon1
+      ni=ni+1
+      pako(i,jsp) = paki(ni)
+    end do
+    !
+    jnp=ilat-j+1
+    do i=1,lon1
+      ni=ni+1
+      pako(i,jnp) = paki(ni)
+    end do
+    !
+    jse=ilath-j+1
+    do i=1,lon1
+      ni=ni+1
+      pako(i,jse) = paki(ni)
+    end do
+    !
+    jne=ilath+j
+    do i=1,lon1
+      ni=ni+1
+      pako(i,jne) = paki(ni)
+    end do
+  end do
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,1346 +1,1413 @@
 #include "cppdef_config.h"
-!!--- NEW: #define with_MPI_
+!! --- NEW: #define with_MPI_
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      PROGRAM GCM18_INIT
-C
-C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT=0 only. Copy taken from
-C     *                             gcm18.dk after other "agcm_cleanup" revisions.
-C     *                             Further work will follow to remove physics, dynamics etc.
-C     *                             - remove Section 1-A.
-C     *                             - removed timers.
-C     *                             - remove coupler code.
-C     *                             - remove "relax" code.
-C     *                             - remove ctem code.
-C     *                             - remove river_routing code.
-C     *                             - remove biogeochem code.
-C     *                             - conditional code with kount.le.kstart always done.
-C     *                             - remove parallel i/o code.
-C     *                             - remove radforce code.
-C     *                             - remove saves.
-C     *                             - remove relaxed_co2 code.
-C     *                             - remove use_cosp.
-C     *                             - remove setup for lakes code.
-C
-C     ********************************************************************
-C     * CANADIAN SPECTRAL GLOBAL ATMOSPHERIC G.C.M. INITIALIZATION       *
-C     * USING A PIECEWISE CONSTANT FINITE ELEMENT VERTICAL DISCRETIZATION*
-C     * WITH GENERALIZED STAGGERING OF VARIABLES,                        *
-C     * HYBRID VERTICAL COORDINATE WITH VARIABLE PRESSURE LEVEL          *
-C     * AT WHICH THE UPPER BOUNDARY CONDITION APPLIED,                   *
-C     * AND MOISTURE/TRACER VARIABLES AS Q, QHYB, SL3D OR SLQB.          *
-C     ********************************************************************
-C     *
-C     * FILES...
-C     *
-C     * START  = INPUT INITIAL SPECTRAL FIELDS (OR RESTART FILE).
-C     * PHYS   = INPUT INITIAL PHYSICS FIELDS.
-C     * OUTGCM = OUTPUT FORECAST FIELDS.
-C     * RSTART = OUTPUT RESTART FILE.
-C     * IA     = ATMOSPHERE TO OCEAN INTERACTIVE FILE.
-C     * OUTEND = OUTPUT MULTI-LEVEL TENDENCY FIELDS (PHYSICS/DYNAMICS).
-C     * OUTINV = OUTPUT FILE FOR INVARIANT FIELDS.
-C     *
-C     * CONTROL PARAMETERS...
-C     *
-C     * SG, SH = MID LAYER POSITIONS OF MOMENTUM AND THERMODYNAMIC VARIABLES.
-C     * LAY    = DEFINITION OF LAYER INTERFACES POSITION FROM THE MID LAYERS
-C     * COORD  = VERTICAL COORDINATE IS SIGMA OR ETA.
-C     * PTOIT  = (PLID) PRESSURE (PA) WHERE UPPER BOUNDARY CONDITION APPLIED.
-C     * MOIST  = MOISTURE VARIABLE MAY BE Q, QHYB, SL3D, SLQB.
-C     * ITRVAR = TRACER   VARIABLE MAY BE Q, QHYB, SL3D, SLQB.
-C     *
-C     * THE MAIN ARRAYS HAVE VARIABLE DIMENSIONS AND THE CODE MUST BE
-C     * PREPROCESSED BEFORE COMPILING **(USE PARMSUB TO PREPROCESS)**.
-C     * A PROGRAM IS AVAILABLE TO COMPUTE THE APPROPRIATE SIZES USED IN
-C     * THE PREPROCESSOR **(USE GCMPARM)**.
-C
-C     * THE MODEL CAN SAVE HEATING RATES AND/OR PHYSICS TENDENCIES
-C     * THROUGH SPECIFICATION OF APPROPRIATE UPDATE DIRECTIVES. THE
-C     * SAVING FREQUENCY IS CONTROLLED BY THE PARMSUB PARAMETER ISRAD.
-C     *
-C     * ONLY TWO TIME LEVELS OF SPECTRAL FIELDS ARE AVAILABLE IN CORE.
-C     * PRECIP, SFC FLUXES, RADIATION FLUXES AND PHYSICS TENDENCIES ARE
-C     * ACCUMULATED BETWEEN SAVE INTERVALS (NORMALIZED BY SAVE INTERVAL).
-C     * PHYSICS FORCINGS TERMS ON MOMENTUM, TEMPERATURE AND MOISTURE ARE
-C     * INCLUDED WITH FORWARD TIME STEP BY DOING I/O ON THE GRID SLICES
-C     * OF THESE TENDENCIES.
-C     *
-C     * SINCE THE TRANSFORMS ARE VECTORIZED ACROSS VARIABLES BOUNDARIES
-C     * CARE SHOULD BE EXERTED WHEN MOVING OR ADDING MEMBERS IN
-C     * /SP/ AND /GR/.
-C     *
-C     * IF IOCEAN .NE.0 , SEA SURFACE TEMPERATURE ARE PRODUCED BY AN
-C     *                   EXTERNAL OCEAN MODEL, THEN
-C     * IF ICEMOD .NE.0 , AN INTERNAL INTERACTIVE SEA ICE SCHEME IS USED.
-C     *
-C     * ILG  = FIRST DIMENSION OF REAL (GRID) ARRAYS.
-C     * ILH  = FIRST DIMENSION OF COMPLEX (FOURIER) ARRAYS,
-C     *        ILH = ILG/2, EXACTLY.
-C     * LONP = NUMBER OF DISTINCT LONGITUDES.
-C     * LON1 = NUMBER OF LONGITUDES SAVED IN HISTORY FILE, LON1=LONP+1.
-C=====================================================================
-C     * DOCUMENTATION COMDECKS.
-C
-C     * EMISSIONS DATA.
-C
+program gcm18_init
+  !
+  !     * aug 18/2018 - m.lazare.     new deck to run model for kount=0 only. copy taken from
+  !     *                             gcm18.dk after other "agcm_cleanup" revisions.
+  !     *                             further work will follow to remove physics, dynamics etc.
+  !     *                             - remove section 1-a.
+  !     *                             - removed timers.
+  !     *                             - remove coupler code.
+  !     *                             - remove "relax" code.
+  !     *                             - remove ctem code.
+  !     *                             - remove river_routing code.
+  !     *                             - remove biogeochem code.
+  !     *                             - conditional code with kount<=kstart always done.
+  !     *                             - remove parallel i/o code.
+  !     *                             - remove radforce code.
+  !     *                             - remove saves.
+  !     *                             - remove relaxed_co2 code.
+  !     *                             - remove use_cosp.
+  !     *                             - remove setup for lakes code.
+  !
+  !     ********************************************************************
+  !     * canadian spectral global atmospheric g.c.m. initialization       *
+  !     * using a piecewise constant finite element vertical discretization*
+  !     * with generalized staggering of variables,                        *
+  !     * hybrid vertical coordinate with variable pressure level          *
+  !     * at which the upper boundary condition applied,                   *
+  !     * and moisture/tracer variables as q, qhyb, sl3d or slqb.          *
+  !     ********************************************************************
+  !     *
+  !     * files...
+  !     *
+  !     * start  = input initial spectral fields (or restart file).
+  !     * phys   = input initial physics fields.
+  !     * outgcm = output forecast fields.
+  !     * rstart = output restart file.
+  !     * ia     = atmosphere to ocean interactive file.
+  !     * outend = output multi-level tendency fields (physics/dynamics).
+  !     * outinv = output file for invariant fields.
+  !     *
+  !     * control parameters...
+  !     *
+  !     * sg, sh = mid layer positions of momentum and thermodynamic variables.
+  !     * lay    = definition of layer interfaces position from the mid layers
+  !     * coord  = vertical coordinate is sigma or eta.
+  !     * ptoit  = (plid) pressure (pa) where upper boundary condition applied.
+  !     * moist  = moisture variable may be q, qhyb, sl3d, slqb.
+  !     * itrvar = tracer   variable may be q, qhyb, sl3d, slqb.
+  !     *
+  !     * the main arrays have variable dimensions and the code must be
+  !     * preprocessed before compiling **(use parmsub to preprocess)**.
+  !     * a program is available to compute the appropriate sizes used in
+  !     * the preprocessor **(use gcmparm)**.
+  !
+  !     * the model can save heating rates and/or physics tendencies
+  !     * through specification of appropriate update directives. the
+  !     * saving frequency is controlled by the parmsub parameter israd.
+  !     *
+  !     * only two time levels of spectral fields are available in core.
+  !     * precip, sfc fluxes, radiation fluxes and physics tendencies are
+  !     * accumulated between save intervals (normalized by save interval).
+  !     * physics forcings terms on momentum, temperature and moisture are
+  !     * included with forward time step by doing i/o on the grid slices
+  !     * of these tendencies.
+  !     *
+  !     * since the transforms are vectorized across variables boundaries
+  !     * care should be exerted when moving or adding members in
+  !     * /sp/ and /gr/.
+  !     *
+  !     * if iocean /=0 , sea surface temperature are produced by an
+  !     *                   external ocean model, then
+  !     * if icemod /=0 , an internal interactive sea ice scheme is used.
+  !     *
+  !     * ilg  = first dimension of real (grid) arrays.
+  !     * ilh  = first dimension of complex (fourier) arrays,
+  !     *        ilh = ilg/2, exactly.
+  !     * lonp = number of distinct longitudes.
+  !     * lon1 = number of longitudes saved in history file, lon1=lonp+1.
+  !=====================================================================
+  !     * documentation comdecks.
+  !
+  !     * emissions data.
+  !
 #include "emissions_data_doc.h"
-C=====================================================================
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-      USE PSIZES_19
+  !=====================================================================
+  ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  use psizes_19
 #if defined mam
-      USE MAMRAD_SIZES
+      use mamrad_sizes
 #endif
 #if (defined(pla) && defined(pam))
-      USE COMPAR
-      USE SDPARM
+      use compar
+      use sdparm
 #endif
 #if defined with_solvar
-      USE SOLVAR2
-#endif 
-#ifdef with_MPI_
-      USE MPI
+      use solvar2
 #endif
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      
-      EXTERNAL CCOPY
-C
-C     * GET FIELDS.
-C
+#ifdef with_MPI_
+      use mpi
+#endif
+  implicit real (a - h,o - z), integer (i - n)
+
+  external ccopy
+  !
+  !     * get fields.
+  !
 #include "com15i.h"
-C
-C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
-C
-      REAL LSB(ILEV),LHB(ILEV)
+  !
+  !     * equivilent "LS","LH" arrays for new saved gwd fields.
+  !
+  real :: lsb(ilev) !<
+  real :: lhb(ilev) !<
 #include "compak12.h"
-C
-C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
-C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS 
-C     * (TO HOLD TRANSFORMED TENDENCIES PER TASK PRIOR TO SUMMATION).
-C
-      COMPLEX, ALLOCATABLE, DIMENSION(:,:) :: SPTP
-C
-C     * FOURIER ARRAYS FOR LEGENDRE TRANSFORM FROM SPECTRAL
-C     * SPACE (PHYSICS/DYNAMICS).
-C
-      real, target  :: four1d(2, 5*ILEV+LEVS+
-     +                           NTRACA*ILEV+
-     1                           3, NLATD, ILHD)
+  !
+  !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
+  !     * arrays to be used as temporary space by the transforms
+  !     * (to hold transformed tendencies per task prior to summation).
+  !
+  complex, allocatable, dimension(:,:) :: sptp !<
+  !
+  !     * fourier arrays for legendre transform from spectral
+  !     * space (physics/dynamics).
+  !
+  real, target  :: four1d(2, 5 * ilev + levs + ntraca * ilev + 3, nlatd, ilhd) !<
 
-      real, target  :: four1p(2, 5*ILEV+LEVS+
-     +                           NTRACA*ILEV+
-     1                           3, NLAT,   ILH)
-C
-C     * FOURIER ARRAYS FOR LEGENDRE TRANSFORM TO SPECTRAL
-C     * SPACE (PHYSICS AND DYNAMICS).
-C
-      real, target  :: fourd1(2, 3*ILEV+LEVS+
-     +                           NTRACA*ILEV+
-     1                           2, NLATD, ILHD)
+  real, target  :: four1p(2, 5 * ilev + levs + ntraca * ilev + 3, nlat,   ilh) !<
+  !
+  !     * fourier arrays for legendre transform to spectral
+  !     * space (physics and dynamics).
+  !
+  real, target  :: fourd1(2, 3 * ilev + levs + ntraca * ilev + 2, nlatd, ilhd) !<
 
-      real, target  :: fourd2(2, 3*ILEV+LEVS
-     +                           +NTRACA*ILEV
-     1                           ,  NLATD, ILHD)
+  real, target  :: fourd2(2, 3 * ilev + levs + ntraca * ilev,  nlatd, ilhd) !<
 
-      real, target  :: fourd3(2, 2*ILEV+LEVS
-     +                           +NTRACA*ILEV   
-     1                           ,  NLATD, ILHD)
-C
-      real, target  :: fourp1(2, 3*ILEV+LEVS
-     +                           +NTRACA*ILEV   
-     1                           ,  NLAT,   ILH)
+  real, target  :: fourd3(2, 2 * ilev + levs + ntraca * ilev,  nlatd, ilhd) !<
+  !
+  real, target  :: fourp1(2, 3 * ilev + levs + ntraca * ilev,  nlat,   ilh) !<
 
 #ifdef with_MPI_
-C
-C     * POINTERS.
-C
-      real, pointer :: four1dj(:,:,:,:), four1dm(:,:,:,:) 
-      real, pointer :: four1pj(:,:,:,:), four1pm(:,:,:,:)
-      real, pointer :: fourd1j(:,:,:,:), fourd1m(:,:,:,:) 
-      real, pointer :: fourd2j(:,:,:,:), fourd2m(:,:,:,:) 
-      real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:) 
-      real, pointer :: fourp1j(:,:,:,:), fourp1m(:,:,:,:)
-      real, pointer :: sbuf(:)
+!
+!     * pointers.
+!
+real, pointer :: four1dj(:,:,:,:) !<
+real, pointer :: four1dm(:,:,:,:) !<
+real, pointer :: four1pj(:,:,:,:) !<
+real, pointer :: four1pm(:,:,:,:) !<
+real, pointer :: fourd1j(:,:,:,:) !<
+real, pointer :: fourd1m(:,:,:,:) !<
+real, pointer :: fourd2j(:,:,:,:) !<
+real, pointer :: fourd2m(:,:,:,:) !<
+real, pointer :: fourd3j(:,:,:,:) !<
+real, pointer :: fourd3m(:,:,:,:) !<
+real, pointer :: fourp1j(:,:,:,:) !<
+real, pointer :: fourp1m(:,:,:,:) !<
+real, pointer , dimension(:) :: sbuf !<
 #endif
-C
-C     * DYNAMIC MEMORY POINTERS FOR SCRATCH ARRAY "SC".
-C
-      REAL, ALLOCATABLE, DIMENSION(:) :: SC
+  !
+  !     * dynamic memory pointers for scratch array "SC".
+  !
+  real, allocatable, dimension(:) :: sc !<
 
-      COMPLEX    PM    (RL),CM    (RL)
-      COMPLEX    TM    (RL),ESM   (RS)
-      COMPLEX    TRACM (RL,NTRACA)
-      COMPLEX    PSM   (LA)
-      COMPLEX    PHI   (RL)
-      EQUIVALENCE (PM    ,PT   ),(CM    ,CT   )
-      EQUIVALENCE (TM    ,TT   ),(ESM   ,EST  )
-      EQUIVALENCE (PSM   ,PST  )
-      EQUIVALENCE (T     ,PHI  )
-      EQUIVALENCE (TRACM ,TRACT)
+  complex    :: pm    (rl) !<
+  complex    :: cm    (rl) !<
+  complex    :: tm    (rl) !<
+  complex    :: esm   (rs) !<
+  complex    :: tracm (rl,ntraca) !<
+  complex    :: psm   (la) !<
+  complex    :: phi   (rl) !<
+  equivalence (pm    ,pt),(cm    ,ct)
+  equivalence (tm    ,tt),(esm   ,est)
+  equivalence (psm   ,pst)
+  equivalence (t     ,phi)
+  equivalence (tracm ,tract)
 
-      COMPLEX    PMB   (RL),CMB   (RL)
-      COMPLEX    TMB   (RL),ESMB  (RS)
-      COMPLEX    TRACMB(RL,NTRACA)
-      COMPLEX    PSMB  (LA)
-      COMPLEX    HOSKF(LA),unitf(la)
-      complex truncf(LA),tfwrk(LATOTAL)
-C
-C     * IMPLICIT ARRAYS AND UTILITY ARRAYS.
-C
-      REAL RNS2LA(LA)
-      REAL   AM (ILEV,ILEV)
-      REAL   BM (ILEV,ILEV)
-      REAL   CMM(ILEV,ILEV)
-      REAL  OSII(LMTOTAL,ILEV,ILEV), DEL2(LMTOTAL)
-      REAL  OSIILA(LA,ILEV,ILEV), DEL2LA(LA)
+  complex    :: pmb   (rl) !<
+  complex    :: cmb   (rl) !<
+  complex    :: tmb   (rl) !<
+  complex    :: esmb  (rs) !<
+  complex    :: tracmb(rl,ntraca) !<
+  complex    :: psmb  (la) !<
+  complex    :: hoskf(la) !<
+  complex    :: unitf(la) !<
+  complex :: truncf(la) !<
+  complex :: tfwrk(latotal) !<
+  !
+  !     * implicit arrays and utility arrays.
+  !
+  real, dimension(la) :: rns2la !<
+  real, dimension(ilev,ilev) :: am !<
+  real, dimension(ilev,ilev) :: bm !<
+  real, dimension(ilev,ilev) :: cmm !<
+  real  :: osii(lmtotal,ilev,ilev) !<
+  real  :: del2(lmtotal) !<
+  real  :: osiila(la,ilev,ilev) !<
+  real  :: del2la(la) !<
 
-      REAL  TOTENER(ILEV,7),  TOTENERJ(ILEV,7,NTASK_P) 
+  real  :: totener(ilev,7) !<
+  real  :: totenerj(ilev,7,ntask_p) !<
 
-      REAL TRACOL (ILEV,NTRAC)
-      REAL TRACOLJ(ILEV,NTRAC,NTASK_P)
+  real, dimension(ilev,ntrac) :: tracol !<
+  real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
 
-      REAL TFICQL (ILEV)
-      REAL TFICQJ (ILEV,NTASK_P) 
-      REAL  QMOM(ILEV),  QMOMJ(ILEV,NTASK_P) 
-      REAL  SCAL(ILEV),  SCALJ(ILEV,NTASK_P)
+  real, dimension(ilev) :: tficql !<
+  real, dimension(ilev,ntask_p) :: tficqj !<
+  real  :: qmom(ilev) !<
+  real  :: qmomj(ilev,ntask_p) !<
+  real  :: scal(ilev) !<
+  real  :: scalj(ilev,ntask_p) !<
 
-      REAL TTOT  (NTRAC), TSCM(NTRAC)
-      REAL TFICX (NTRAC)
-      REAL TFICXL (ILEV,NTRAC), TPHSXL(ILEV,NTRAC)
-      REAL TFICXJ (ILEV,NTRAC,NTASK_P), TPHSXJ(ILEV,NTRAC,NTASK_P)
-      REAL TMOM (ILEV,NTRAC), TMOMJ (ILEV,NTRAC,NTASK_P)
-      REAL TSCAL(ILEV,NTRAC), TSCALJ(ILEV,NTRAC,NTASK_P)
-C
-C     * LEVEL INFORMATION FOR CLASS AND OZONE.
-C
-      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC)
-      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
-     1        LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
-      INTEGER LSW(NBS), LLW(NBL)
-      INTEGER LSWT(IM*NBS),LLWT(IM*NBL)
-      INTEGER LF(LEVWF)
-      INTEGER LAIR(LEVAIR)
-C
-C     * ARRAYS FOR INIT12.CDK INITIALIZATION.
-C
-      REAL ALSWPAK(IP0J), ALLWPAK(IP0J)
-C
-C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
-C
-      INTEGER LSA(LEVSA)
+  real :: ttot  (ntrac) !<
+  real :: tscm(ntrac) !<
+  real, dimension(ntrac) :: tficx !<
+  real :: tficxl (ilev,ntrac) !<
+  real :: tphsxl(ilev,ntrac) !<
+  real :: tficxj (ilev,ntrac,ntask_p) !<
+  real :: tphsxj(ilev,ntrac,ntask_p) !<
+  real :: tmom (ilev,ntrac) !<
+  real :: tmomj (ilev,ntrac,ntask_p) !<
+  real :: tscal(ilev,ntrac) !<
+  real :: tscalj(ilev,ntrac,ntask_p) !<
+  !
+  !     * level information for class and ozone.
+  !
+  integer :: lc(ican + 1) !<
+  integer :: lg(ignd) !<
+  integer :: lo(levoz) !<
+  integer :: lochem(levozc) !<
+  integer :: lct(ntld * icanp1) !<
+  integer :: lgt(ntld * ignd) !<
+  integer :: lctem(ntld * ictemp1) !<
+  integer :: lctg(ntld * ignd * ican) !<
+  integer :: lctemg(ntld * ignd * ictem) !<
+  integer :: lsw(nbs) !<
+  integer :: llw(nbl) !<
+  integer :: lswt(im * nbs) !<
+  integer :: llwt(im * nbl) !<
+  integer, dimension(levwf) :: lf !<
+  integer, dimension(levair) :: lair !<
+  !
+  !     * arrays for init12.cdk initialization.
+  !
+  real :: alswpak(ip0j) !<
+  real :: allwpak(ip0j) !<
+  !
+  !     * level information for stratospheric aerosols
+  !
+  integer, dimension(levsa) :: lsa !<
 
-C     * 8 byte variables to hold time in years info used by interpolation
-      REAL*8 :: steps_per_year, steps_this_year, curr_time
+  !     * 8 byte variables to hold time in years info used by interpolation
+  real*8 :: steps_per_year !<
+  real*8 :: steps_this_year !<
+  real*8 :: curr_time !<
 
-C     * logical switch used to flag interpolation of GHG time series
-      LOGICAL :: interp_ghgts=.false.
+  !     * logical :: switch used to flag interpolation of ghg time series
+  logical :: interp_ghgts = .false. !<
 
-C     * ICOM IS I/O BUFFER SPACE ONLY. ICOMSC IS USED FOR SCRATCH (WORK)
-C     * ARRAYS. THIS IS DIFFERENT FOR PREVIOUS VERSIONS WHERE SC() WAS 
-C     * PART OF ICOM.
-C
-C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
-C
+  !     * icom is i/o buffer space only. icomsc is used for scratch (work)
+  !     * arrays. this is different for previous versions where sc() was
+  !     * part of icom.
+  !
+  !     * common block to hold index of tracers.
+  !
 #if (defined(pla) && defined(pam))
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
-      COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
-      COMMON /ITRIND/ IA06,IA07,IA08,IA09,IA10
-      COMMON /ITRIND/ IA11,IA12,IA13,IA14,IA15
-      COMMON /ITRIND/ IA16,IA17,IA18,IA19,IA20
-      COMMON /ITRIND/ IA21,IA22,IA23,IA24,IA25
-      COMMON /ITRIND/ IA26,IA27,IA28,IA29,IA30
-      COMMON /ITRIND/ IA31,IA32,IA33,IA34,IA35
-      COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
-      COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
-      COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
-      COMMON /ITRIND/ IGS6,IGSP
+      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
+      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+      common /itrind/ ia01,ia02,ia03,ia04,ia05
+      common /itrind/ ia06,ia07,ia08,ia09,ia10
+      common /itrind/ ia11,ia12,ia13,ia14,ia15
+      common /itrind/ ia16,ia17,ia18,ia19,ia20
+      common /itrind/ ia21,ia22,ia23,ia24,ia25
+      common /itrind/ ia26,ia27,ia28,ia29,ia30
+      common /itrind/ ia31,ia32,ia33,ia34,ia35
+      common /itrind/ ia36,ia37,ia38,ia39,ia40
+      common /itrind/ ia41,ia42,ia43,ia44,ia45
+      common /itrind/ ia46,ia47,ia48,ia49,ia50
+      common /itrind/ igs6,igsp
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO 
-      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IH2O
+      common /itrind/ ilwc,iiwc,idms,iso2,iso4,ihpo
+      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+      common /itrind/ ih2o
 #endif
-      COMMON /ITRIND/ ICO2
-C
-      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
-C
-C     * COMMON BLOCK TO HOLD INDEX OF TILES.
-C
-      INTEGER ILTNAM,IKTNAM,IWTNAM
-      COMMON /ILTILE/ ILTNAM (NTLD)
-      COMMON /IKTILE/ IKTNAM (NTLKD)
-      COMMON /IWTILE/ IWTNAM (NTWT)
-C
-      COMMON /ICOM/ IBUF(8), IDAT(IP0F)
-C
-C     * "WRKS" USED TO BE IN THE "VHOLD2" COMMON BLOCK WITH SIZE
-C     * DETERMINED BY GCMPARM. IT IS NOT USED ANYMORE IN THE I/O
-C     * ROUTINES AND WAS MAINLY REQUIRED FOR NON-INTERACTIVE
-C     * CLOUDS MANY YEARS AGO. RATHER THAN CHANGE ALL THE CALLS TO
-C     * PKGR,UPGR,UPGG AND PKZEROS2, WE NOW SIMPLY GIVE IT A SIZE OF
-C     * ONE AND TAKE IT OUT OF A COMMON BLOCK WHICH IMPEDES EFFECTIVE
-C     * PARALLELIZATION. 
+  common /itrind/ ico2
+  !
+  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  !
+  !     * common block to hold index of tiles.
+  !
+  integer :: iltnam !<
+  integer :: iktnam !<
+  integer :: iwtnam !<
+  common /iltile/ iltnam (ntld)
+  common /iktile/ iktnam (ntlkd)
+  common /iwtile/ iwtnam (ntwt)
+  !
+  common /icom/ ibuf(8), idat(ip0f)
+  !
+  !     * "WRKS" used to be in the "VHOLD2" common block with size
+  !     * determined by gcmparm. it is not used anymore in the i/o
+  !     * routines and was mainly required for non-interactive
+  !     * clouds many years ago. rather than change all the calls to
+  !     * pkgr,upgr,upgg and pkzeros2, we now simply give it a size of
+  !     * one and take it out of a common block which impedes effective
+  !     * parallelization.
 
-      REAL WRKS(1)
-      REAL GLL(NGLL)
-      INTEGER KFIRST(LM+1),KLAST(LM+1),NFIRST(LM+1)
+  real, dimension(1) :: wrks !<
+  real, dimension(ngll) :: gll !<
+  integer :: kfirst(lm + 1) !<
+  integer :: klast(lm + 1) !<
+  integer :: nfirst(lm + 1) !<
 
-C     * RSMXSZ COMMON BLOCK HOLDS THE MAXIMUM SIZE OF ALL RESTART INPUT
-C     * RECORDS IN THE GCM, CORRESPONDING TO ((LONSL+1)*ILAT+8).
+  !     * rsmxsz common block holds the maximum size of all restart input
+  !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
 
-      COMMON /RSMXSZ/ LREC8
+  common /rsmxsz/ lrec8
 
-C     * I/O ARRAY FOR SAVES TO OCEAN INTERACTIVE FILE (AT END OF JOB).
-C     * NOTE THAT THE SIZE OF "JDAT" MUST BE TWICE THAT OF "OCDATA"
-C     * IN ORDER TO WORK PROPERLY ON 32-BIT MACHINES RUNNING IN 64-BIT
-C     * REAL MODE.
+  !     * i/o array for saves to ocean interactive file (at end of job).
+  !     * note that the size of "JDAT" must be twice that of "OCDATA"
+  !     * in order to work properly on 32-bit machines running in 64-bit
+  !     * real :: mode.
 
-      COMMON /JCOM  / JBUF(8),JDAT(8)
-      REAL OCDATA(4)
-C
-C     * COMMON BLOCK FOR MOISTURE CONSERVATION (MOIST.EQ."   Q").
-C
-      COMMON /CONSQL/QSRCRATL(ILEV)
-C
-C     * COMMON BLOCK FOR TRACER CONSERVATION (ITRVAR.EQ."   Q").
-C
-      COMMON /CONSTRL/XSRCRATL(ILEV,NTRAC)
-C
-C     * PHYSICS ZONAL AVERAGE OZONE CROSS-SECTION ARRAYS AND WORKSPACE. 
-C
-      REAL, ALLOCATABLE :: OZZX(:), OZZXL(:)
-C
-C     * COMMON BLOCK FOR ABSORBER MIXING RATIOS
-C     * THIS IS USED IN THE DRIVER TO STORE THE MMR VALUE INTO THE 
-C     * (0,0) COEFFICIENT OF SPECTRAL CO2 FOR THE INVERSE CALCULATION
-C     * (ONLY) OF THE CARBON CYCLE.
-C
-      REAL :: RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113, RMF114
-      COMMON /TRACE / RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113,
-     1                RMF114
-!$OMP THREADPRIVATE (/TRACE/)
-C
-C     * RADIATION CONSTANTS
-C
-      REAL   N2O_PPM
-      COMMON /RADCON/ SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
-     1                F12_PPM, F113_PPM, F114_PPM
-C
-C     * COMMON DECK TO HOLD SIZE TO "SLICE" THROUGH TRANSFORMS.
-C
-      COMMON /ITRANS/ MAXLOT
-C
-C     * COMMON BLOCKS TO HOLD INFORMATION PERTINENT TO MPI.
-C     * IN PARTICULAR, THIS IS SHARED WITH THE I/O ROUTINES (FOR INPUT).
-C     * THESE VARIABLES ARE DEFINED IN SECTION 0.
-C
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
-      INTEGER*8 ILATX
-      COMMON /MPILAT/ ILATX
-C
-C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
-C
-      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE, 
-     1          MY_INT_TYPE
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     1                 MY_INT_TYPE
-C
-C     * INTEGER WORK ARRAYS FOR INTERNAL MPI TRANSFER ROUTINES.
-C
-      INTEGER*4 SZ(NNODEX),SOFFSET(NNODEX),ROFFSET(NNODEX) 
-C 
-C     * ON THE IBM, THE MPI_INTEGER IS 32 BITS.  MPI_INT_SZ IS THE NUMBER OF
-C     * MPI_INTEGERs THAT COMPRISE AN INTEGER SO NORMALLY MPI_INT_SZ 
-C     * IS 2.  THAT IS THERE ARE 2 32 BIT INTEGERS IN A 64-BIT INTEGER.
-C
-      INTEGER*4 MPI_INT_SZ
-      COMMON /MPISIZE/ MPI_INT_SZ
-C
-C     * SIZE IN BYTES FOR REAL and INTEGER (must be int*4 for IBM MPI).
-C
-      INTEGER*4 NBYTE_REAL, NBYTE_INT, NUM, XFERTYPE
-      INTEGER*4 ZERO_4, ONE_4, THREE_4
-      INTEGER*4 COUNTS(0:10), ADDR(0:10), MPITYP(0:10)
+  common /jcom  / jbuf(8),jdat(8)
+  real, dimension(4) :: ocdata !<
+  !
+  !     * common block for moisture conservation (moist=="   Q").
+  !
+  common /consql/qsrcratl(ilev)
+  !
+  !     * common block for tracer conservation (itrvar=="   Q").
+  !
+  common /constrl/xsrcratl(ilev,ntrac)
+  !
+  !     * physics zonal average ozone cross-section arrays and workspace.
+  !
+  real, allocatable :: ozzx(:) !<
+  real, allocatable :: ozzxl(:) !<
+  !
+  !     * common block for absorber mixing ratios
+  !     * this is used in the driver to store the mmr value into the
+  !     * (0,0) coefficient of spectral co2 for the inverse calculation
+  !     * (only) of the carbon cycle.
+  !
+  real :: rmco2 !<
+  real :: rmch4 !<
+  real :: rmn2o !<
+  real :: rmo2 !<
+  real :: rmf11 !<
+  real :: rmf12 !<
+  real :: rmf113 !<
+  real :: rmf114 !<
+  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
+                 rmf114
+  !$omp threadprivate (/trace/)
+  !
+  !     * radiation constants
+  !
+  real   :: n2o_ppm !<
+  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
+                 f12_ppm, f113_ppm, f114_ppm
+  !
+  !     * common deck to hold size to "SLICE" through transforms.
+  !
+  common /itrans/ maxlot
+  !
+  !     * common blocks to hold information pertinent to mpi.
+  !     * in particular, this is shared with the i/o routines (for input).
+  !     * these variables are defined in section 0.
+  !
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
+  integer*8 :: ilatx !<
+  common /mpilat/ ilatx
+  !
+  !     * common block to hold the number of nodes and communicator.
+  !
+  integer*4 :: nnode !<
+  integer*4 :: agcm_commwrld !<
+  integer*4 :: my_cmplx_type !<
+  integer*4 :: my_real_type !<
+  integer*4 :: my_int_type !<
+  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
+  !
+  !     * integer :: work arrays for internal mpi transfer routines.
+  !
+  integer*4 :: sz(nnodex) !<
+  integer*4 :: soffset(nnodex) !<
+  integer*4 :: roffset(nnodex) !<
+  !
+  !     * on the ibm, the mpi_integer :: is 32 bits.  mpi_int_sz is the number of
+  !     * mpi_integers that comprise an integer :: so normally mpi_int_sz
+  !     * is 2.  that is there are 232 bit integers in a 64-bit integer.
+  !
+  integer*4 :: mpi_int_sz !<
+  common /mpisize/ mpi_int_sz
+  !
+  !     * size in bytes for real :: and integer (must be int*4 for ibm mpi).
+  !
+  integer*4 :: nbyte_real !<
+  integer*4 :: nbyte_int !<
+  integer*4 :: num !<
+  integer*4 :: xfertype !<
+  integer*4 :: zero_4 !<
+  integer*4 :: one_4 !<
+  integer*4 :: three_4 !<
+  integer*4 :: counts(0:10) !<
+  integer*4 :: addr(0:10) !<
+  integer*4 :: mpityp(0:10) !<
 
-      TYPE XFER_T
-         SEQUENCE
-         REAL    :: TFICQJ(ILEV,NTASK_P)
-         REAL    :: TOTENERJ(ILEV,7,NTASK_P)
-         REAL    :: TRACOLJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: TFICXJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: TPHSXJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: QMOMJ(ILEV,NTASK_P)
-         REAL    :: SCALJ(ILEV,NTASK_P) 
-         REAL    :: TMOMJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: TSCALJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: BWGK(NTASK_P)
-         REAL    :: QFSO(NTASK_P)
-      END TYPE XFER_T
-      
-      TYPE (XFER_T), POINTER :: XFER, XF_PTR
-      TYPE (XFER_T), POINTER :: TOTXFER(:)
-C
-C     * LVECT CONTROLS VECTORIZATION OF TRANSFORMS ACROSS VARIABLES.
-C     * ENVELOP INDICATES WHETHER ENVELOPE OROGRAPHY FIELD IS TO BE USED
-C     *         (SHOULD ALWAYS BE TRUE, SINCE OLD GRAVITY WAVE DRAG
-C     *          SCHEME HAS BEEN REMOVED!).
-C     * DOPHYS DETERMINES WHETHER PHYSICS ROUTINE IS CALLED OR NOT.
-C     * IDIV CONTROLS USE OF T=0 DIVERGENCE.
-C     * FP,...,FS ARE TIME FILTER COEFFICIENTS.
-C     * LTF2 IS LOGICAL SWITCH FOR CENTRED TIMESTEP (LTF2=.TRUE.).
-C
-      LOGICAL LVECT, ENVELOP, DOPHYS, DODYN
-      LOGICAL GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, LMAM
-      LOGICAL LSSP, LSGG, LSRAD, LSBEG, LSDAY, LSTR, LSHF, LCSW, LCLW,
-     +        LSCOSP
-      LOGICAL LSINST_EXTRAGWD 
-      LOGICAL IDIV, LTF2
-      LOGICAL :: OK
-C
-C     * ALL MPI integers must be INTEGER*4.       
-C
-      logical, parameter :: with_biogeochem = .false.
-      logical, parameter :: with_agcm_river_routing = .false.
-C
-C     * TIME FILTER COEFFICIENTS.
-C
-      DATA FP     /   0.05/
-      DATA FC     /   0.05/
-      DATA FT     /   0.05/
-      DATA FPS    /   0.05/
-      DATA FS     /   0.05/
-      DATA FX     /   0.05/
+  type xfer_t
+    sequence
+    real, dimension(ilev,ntask_p) :: tficqj !<
+    real, dimension(ilev,7,ntask_p) :: totenerj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tficxj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tphsxj !<
+    real, dimension(ilev,ntask_p) :: qmomj !<
+    real, dimension(ilev,ntask_p) :: scalj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
+    real, dimension(ntask_p) :: bwgk !<
+    real, dimension(ntask_p) :: qfso !<
+  end type xfer_t
 
-      DATA SCRIT  / 0.100 /
-      DATA IGWD   /1/
-      DATA IDIV   /.TRUE./
-      DATA LVECT  /.TRUE./
-      DATA ENVELOP/.TRUE./
+  type (xfer_t), pointer :: xfer, xf_ptr
+    type (xfer_t), pointer :: totxfer(:)
+      !
+      !     * lvect controls vectorization of transforms across variables.
+      !     * envelop indicates whether envelope orography field is to be used
+      !     *         (should always be true, since old gravity wave drag
+      !     *          scheme has been removed !).
+      !     * dophys determines whether physics routine is called or not.
+      !     * idiv controls use of t=0 divergence.
+      !     * fp,...,fs are time filter coefficients.
+      !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
+      !
+      logical :: lvect !<
+      logical :: envelop !<
+      logical :: dophys !<
+      logical :: dodyn !<
+      logical :: gspong !<
+      logical :: gnogwds !<
+      logical :: gnogwdh !<
+      logical :: gnogwdm !<
+      logical :: lmam !<
+      logical :: lssp !<
+      logical :: lsgg !<
+      logical :: lsrad !<
+      logical :: lsbeg !<
+      logical :: lsday !<
+      logical :: lstr !<
+      logical :: lshf !<
+      logical :: lcsw !<
+      logical :: lclw !<
+      logical :: lscosp !<
+      logical :: lsinst_extragwd !<
+      logical :: idiv !<
+      logical :: ltf2 !<
+      logical :: ok !<
+      !
+      !     * all mpi integers must be integer*4.
+      !
+      logical, parameter :: with_biogeochem = .false. !<
+      logical, parameter :: with_agcm_river_routing = .false. !<
+      !
+      !     * time filter coefficients.
+      !
+      data fp     /   0.05/
+      data fc     /   0.05/
+      data ft     /   0.05/
+      data fps    /   0.05/
+      data fs     /   0.05/
+      data fx     /   0.05/
+
+      data scrit  / 0.100 /
+      data igwd   /1/
+      data idiv   /.true./
+      data lvect  /.true./
+      data envelop/.true./
 #if defined mam
 
-C     * IN MAM MODE GSPONG=TRUE/FALSE MEANS NON-ZONAL SPONG ON/OFF
-C     * PUT LMAM=.FALSE. WITH LONG TIME STEP TO KEEP ROOF DRAG AND
-C     * ALLOW LONGER TIME STEP.
-C     * "NAZMTH" IS THE NUMBER OF AZIMUTHS FOR THE HINES NON-OROGRAPHIC
-C     * GWD SCHEME AND "NHAR" IS THE NUMBER OF HARMONICS FOR THE 
-C     * MEDVEDEV-KLASSEN NON-OROGRAPHIC GWD SCHEME.
-C
-C     * FOR SCINOCCA NON-ORO SCHEME:
-C     * NCDIM - NUMBER OF PHASE SPEEDS USED TO DISCRETIZE THE SPECTRUM.
-C     * NADIM - NUMBER OF AZIMUTHAL DIRECTIONS.
-C
+!     * in mam mode gspong=true/false means non-zonal spong on/off
+!     * put lmam=.false. with long time step to keep roof drag and
+!     * allow longer time step.
+!     * "NAZMTH" is the number of azimuths for the hines non-orographic
+!     * gwd scheme and "NHAR" is the number of harmonics for the
+!     * medvedev-klassen non-orographic gwd scheme.
+!
+!     * for scinocca non-oro scheme:
+!     * ncdim - number of phase speeds used to discretize the spectrum.
+!     * nadim - number of azimuthal directions.
+!
 
-      DATA LMAM    /.TRUE./
-      DATA GSPONG  /.TRUE./
-      DATA GNOGWDS /.TRUE./
-      DATA GNOGWDH /.FALSE./
-      DATA GNOGWDM /.FALSE./
-      DATA NAZMTH,NHAR /8,15/ 
-      DATA NCDIM,NADIM /15,4/
+      data lmam    /.true./
+      data gspong  /.true./
+      data gnogwds /.true./
+      data gnogwdh /.false./
+      data gnogwdm /.false./
+      data nazmth,nhar /8,15/
+      data ncdim,nadim /15,4/
 #endif
 #ifndef mam
 
-C     * GSPONG TURNS ON/OFF OLD ROOF DRAG
-C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
+!     * gspong turns on/off old roof drag
+!     * and nazmth,nhar,ncdim,nadim are not used.
 
-      DATA LMAM    /.FALSE./
-      DATA GSPONG  /.TRUE./
-      DATA NAZMTH,NHAR /8,15/ 
-      DATA NCDIM,NADIM /15,4/
+      data lmam    /.false./
+      data gspong  /.true./
+      data nazmth,nhar /8,15/
+      data ncdim,nadim /15,4/
 #endif
 
-      DATA DOPHYS /.TRUE./
-      DATA ALFMOD/1.0/
-      DATA PTMIN  /  1.E-10/
-      DATA TREF   /  300.00/
-      DATA PSREF  /  80000./
-C
-      DATA RLIM   /  0.025/
-      DATA RHOW   /  1.0E3/
-      DATA RHOICE /0.917E3/
-C
-C     * PARAMETERS FOR ADDITIONAL PLA TRACERS.
-C
-      LOGICAL :: KCOAGD,KACTD,KRAD,PFFRC
-      INTEGER :: NTRACP
-      INTEGER, DIMENSION(NTRAC) :: IAINDT
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: IAIND
-C
-c     * For random number generation:
-C     * We first prime an array RANDUMB that is NLON*NLAT large 
-C     * and then put it into the "ISEED" PAK array. This is then
-C     * used by the ROW array to seed the RNG in the physics where needed.
-C
-      REAL, DIMENSION(LONSL+1,NLAT) :: RANDUMB
-      INTEGER, DIMENSION(IP0J) :: ISEED
-      REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
-C======================================================================
+      data dophys /.true./
+      data alfmod/1.0/
+      data ptmin  /  1.e-10/
+      data tref   /  300.00/
+      data psref  /  80000./
+      !
+      data rlim   /  0.025/
+      data rhow   /  1.0e3/
+      data rhoice /0.917e3/
+      !
+      !     * parameters for additional pla tracers.
+      !
+      logical :: kcoagd !<
+      logical :: kactd !<
+      logical :: krad !<
+      logical :: pffrc !<
+      integer :: ntracp !<
+      integer, dimension(ntrac) :: iaindt !<
+      integer, allocatable, dimension(:) :: iaind !<
+      !
+      !     * for random number generation:
+      !     * we first prime an array randumb that is nlon*nlat large
+      !     * and then put it into the "ISEED" pak array. this is then
+      !     * used by the row array to seed the rng in the physics where needed.
+      !
+      real, dimension(lonsl + 1,nlat) :: randumb !<
+      integer, dimension(ip0j) :: iseed !<
+      real*8 :: rmax_int !<
+      real*8 :: r_one !<
+      real*8 :: random_loc !<
+      !======================================================================
 #include "comopen10.h"
-      CALL CPU_TIME(SECM0)
-      open(5,file='modl.dat')
-C
-C     * PERFORM CONSISTENCY CHECKS ON "PARMSUB" PARAMETERS AND CALCULATE
-C     * IPID WORK SPACE DIMENSIONS.
-C
-      CALL INPARMS_16(IPID)
-C
-C     * 4-BYTE VALUE OF BASIC INTEGERS FOR MPI_ALLGATHER CALLS.
-C
-      ZERO_4  = 0
-      ONE_4   = 1
-      THREE_4 = 3
-C
-C     * DETERMINE WHAT NODE WE ARE ON.
-C
-      MYNODE = 0
-      NNODE  = 1
+      call cpu_time(secm0)
+      open(5,file = 'modl.dat')
+      !
+      !     * perform consistency checks on "PARMSUB" parameters and calculate
+      !     * ipid work space dimensions.
+      !
+      call inparms_16(ipid)
+      !
+      !     * 4-byte value of basic integers for mpi_allgather calls.
+      !
+      zero_4  = 0
+      one_4   = 1
+      three_4 = 3
+      !
+      !     * determine what node we are on.
+      !
+      mynode = 0
+      nnode  = 1
 #ifdef with_MPI_
-      AGCM_COMMWRLD = MPI_COMM_WORLD  
-      CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
-      CALL MPI_COMM_SIZE(AGCM_COMMWRLD, NNODE,  IERR)
-C
-C     * MUST SET THE REAL AND COMPLEX TYPES USED.
-C
-      MY_CMPLX_TYPE = MPI_DOUBLE_COMPLEX
-      MY_REAL_TYPE  = MPI_DOUBLE_PRECISION
+      agcm_commwrld = mpi_comm_world
+      call mpi_comm_rank(agcm_commwrld, mynode, ierr)
+      call mpi_comm_size(agcm_commwrld, nnode,  ierr)
+!
+!     * must set the real :: and complex :: types used.
+!
+      my_cmplx_type = mpi_double_complex
+      my_real_type  = mpi_double_precision
 
-      IF (MACHINE .NE. INTSIZE) THEN
-        MY_CMPLX_TYPE = MPI_COMPLEX
-        MY_REAL_TYPE  = MPI_REAL
-      ENDIF
-      MY_INT_TYPE     = MPI_INTEGER
-      CALL MPI_TYPE_EXTENT(MY_REAL_TYPE, NBYTE_REAL, IERR)
-      CALL MPI_TYPE_EXTENT(MPI_INTEGER,  NBYTE_INT,  IERR)
-      MPI_INT_SZ = (3 - MACHINE)
-      IF (INTSIZE.NE.1) CALL XIT('GCM', -1)
+      if (machine /= intsize) then
+        my_cmplx_type = mpi_complex
+        my_real_type  = mpi_real
+      end if
+      my_int_type     = mpi_integer
+      call mpi_type_extent(my_real_type, nbyte_real, ierr)
+      call mpi_type_extent(mpi_integer,  nbyte_int,  ierr)
+      mpi_int_sz = (3 - machine)
+      if (intsize /= 1) call xit('GCM', - 1)
 
-C     * MPI TYPE INFO for TFICQJ      
+!     * mpi type info for tficqj
 
-      NUM = 0
-      COUNTS(NUM) = ILEV * NTASK_P
-      ADDR(NUM)   = 0
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      num = 0
+      counts(num) = ilev * ntask_p
+      addr(num)   = 0
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for TOTENERJ
+!     * mpi type info for totenerj
 
-      COUNTS(NUM) = ILEV * 7 * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * 7 * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for TRACOLJ
+!     * mpi type info for tracolj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for TFICXJ
+!     * mpi type info for tficxj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for TPHSXJ
+!     * mpi type info for tphsxj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for QMOMJ
+!     * mpi type info for qmomj
 
-      COUNTS(NUM) = ILEV * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for SCALJ
+!     * mpi type info for scalj
 
-      COUNTS(NUM) = ILEV * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for TMOMJ
+!     * mpi type info for tmomj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for TSCALJ
+!     * mpi type info for tscalj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for BWGK
+!     * mpi type info for bwgk
 
-      COUNTS(NUM) = NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
 
-C     * MPI TYPE INFO for QFSO
+!     * mpi type info for qfso
 
-      COUNTS(NUM) = NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
-C
-      CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
-      CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
+      counts(num) = ntask_p
+      addr(num)   = addr(num - 1) + counts(num - 1) * nbyte_real
+      mpityp(num) = my_real_type
+      num = num + 1
+!
+      call mpi_type_struct(num, counts, addr, mpityp, xfertype, ierr)
+      call mpi_type_commit(xfertype, ierr)
 
 #endif
-C
-C     * OPEN OUTGCM,OUTEND AND OUTINV LOGICAL UNITS DIFFERENTLY, BASED ON
-C     * WHETHER DOING PARALLEL I/O OR NOT.
-C
-      OPEN(NUPR, FILE='OUTGCM',FORM='UNFORMATTED')
-      OPEN(NUTD, FILE='OUTEND',FORM='UNFORMATTED')
-      OPEN(NUINV,FILE='OUTINV',FORM='UNFORMATTED')
-C
-C     * The following will always allocate at least 1 entry in TOTXFER
-C     * So the right thing will happen when MPI/NO-MPI.
-C
-      ALLOCATE(TOTXFER(NNODE))
-      XFER => TOTXFER(1)
-      IF (NNODE > 1) ALLOCATE(XFER)
-C
-      NUVT=0
-      NUTP=0
-      IEXPLVOL=0
+      !
+      !     * open outgcm,outend and outinv logical :: units differently, based on
+      !     * whether doing parallel i/o or not.
+      !
+      open(nupr, file = 'OUTGCM',form = 'UNFORMATTED')
+      open(nutd, file = 'OUTEND',form = 'UNFORMATTED')
+      open(nuinv,file = 'OUTINV',form = 'UNFORMATTED')
+      !
+      !     * the following will always allocate at least 1 entry in totxfer
+      !     * so the right thing will happen when mpi/no-mpi.
+      !
+      allocate(totxfer(nnode))
+      xfer => totxfer(1)
+      if (nnode > 1) allocate(xfer)
+      !
+      nuvt = 0
+      nutp = 0
+      iexplvol = 0
 #if defined explvol
-      IEXPLVOL=1
+      iexplvol = 1
 
-C     * READ THE STRATOSPHERIC AEROSOL NAMELIST
+!     * read the stratospheric aerosol namelist
 
-      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE,IVTAU)
+      call init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau)
 
-C
-C     * OPEN THE FILE CONTAINING VOLCANIC OPTICAL DEPTH VALUES
-C
-      NUVT=NEWUNIT(70)
-      OPEN(NUVT,FILE='VTAU',FORM='UNFORMATTED')
-C
-C     * OPEN A FILE CONTAINING TROPOPAUSE PRESSURE CLIMATOLOGY
-C
-      NUTP=NEWUNIT(70)
-      OPEN(NUTP,FILE='TROPC',FORM='UNFORMATTED')
+!
+!     * open the file containing volcanic optical depth values
+!
+      nuvt = newunit(70)
+      open(nuvt,file = 'VTAU',form = 'UNFORMATTED')
+!
+!     * open a file containing tropopause pressure climatology
+!
+      nutp = newunit(70)
+      open(nutp,file = 'TROPC',form = 'UNFORMATTED')
 #endif
-C---------------------------------------------------------------------
-C     * SECTION 0. READ MODEL CONTROLS AND INITIALIZE CONSTANTS.
-C                  SET BUFFER UNITS AND GRID SLICE DIMENSION SIZES.
-C
-C     * SET PARAMETER WHICH CONTROLS THE SIZE IN WHICH THE TRANSFORMS
-C     * ARE "SLICED".
-C
-      IF(NLATJ.LE.2 .OR. NLATJD.LE.2) THEN
-        MAXLOT=32
-      ELSE
-        MAXLOT=256
-      ENDIF
+      !---------------------------------------------------------------------
+      !     * section 0. read model controls and initialize constants.
+      !                  set buffer units and grid slice dimension sizes.
+      !
+      !     * set parameter which controls the size in which the transforms
+      !     * are "SLICED".
+      !
+      if (nlatj <= 2 .or. nlatjd <= 2) then
+        maxlot = 32
+      else
+        maxlot = 256
+      end if
 
-      IF (NNODEX .NE. NNODE)     CALL XIT('GCM',-2)  
+      if (nnodex /= nnode)     call xit('GCM', - 2)
 
-C     
-C     * ENSURE TRANSFORM ROW SIZE IS AT LEAST AS BIG AS THAT FOR GENERAL
-C     * COMPUTATIONS.
-C
-      IF(ILG.GT.ILG_TP)                   CALL XIT('GCM',-3) 
-C
-C     
-C     * ENSURE TRANSFORM ROW SIZE IS AT LEAST AS BIG AS THAT FOR GENERAL
-C     * COMPUTATIONS.
-C
-      IF(ILGD.GT.ILG_TD)                   CALL XIT('GCM',-4) 
-C
-C     * SET VALUE FOR USE IN "MPILAT" COMMON BLOCK, EQUIVILENT TO ILAT.
-C     * THIS IS NECESSARY BECAUSE ILAT IS DEFINED IN A PARAMETER STATEMENT.
-C
-      ILATX=ILAT
-C
-C     * SET ITRAC TO ONE, SINCE ALWAYS RUNNING WITH TRACERS.
-C     * SIMILARILY SET ISULF TO ONE , SINCE ALWAYS RUNNING WITH SULFUR CYCLE.
-C
-      ITRAC = 1
-      ISULF = 1
-C
-      CALL INGCM12 (NUSP,SG,SH,SEC2,KFINAL,AVGPS,LEVOZ,ILEV,LEVS,
-     1              NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
-     2              XPP,XP0,XPM,TFICXM,XSRC0,XSRCM,XSCL0,XSCLM)
-C
-C     * ABORT IF READ-IN VALUES OF LONSL AND NLAT (IN COMMON BLOCK "SIZES")
-C     * ARE NOT THE SAME AS THOSE DEFINED THROUGH GCMPARM.
-C
-      IF(LONSL.NE.LONSLX)                             THEN
-         PRINT *, '0LONSL,LONSLX = ',LONSL,LONSLX 
-         CALL XIT('GCM',-6)  
-      ENDIF
-C
-      IF(NLAT.NE.NLATX)                             THEN
-         PRINT *, '0NLAT,NLATX = ',NLAT,NLATX
-         CALL XIT('GCM',-7)  
-      ENDIF
-C
-C     * DETERMINE IF RUNNING SPECTRAL WITH ADVECTED TRACERS OR NOT.
-C     * IF ARE, THEN ENSURE CONSISTENCY BETWEEN GCMPARM VALUES NTRACA,NTRACN
-C     * (SPECIFIC TO SPECTRAL OPTION) AND DEFINITION OF TRACERS IN ROUTINE
-C     * TRINFO8, USING THIS SWITCH.
-C
-      ISPTR=0
-      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))ISPTR=1
-      IF(ISPTR.EQ.1 .AND. NTRAC.NE.NTRACA+NTRACN) CALL XIT ('GCM',-8)
-      IF(ISPTR.EQ.0 .AND. NTRACA.NE.0)            CALL XIT ('GCM',-9)
-C
-C     * DEFINE INDEX OF TRACERS (PASSED IN COMMON BLOCK "ITRIND" TO
-C     * VARIOUS ROUTINES) AND ARRAYS TO INDICATE WHETHER TRACER IS
-C     * ADVECTED OR NOT ("ITRADV") AND WHETHER PHYSICS IS DONE
-C     * ("ITRPHS").
-C
-      CALL TRINFO10(SREF,SPOW,ITRVAR,ITRAFLX,ITRINIT,QMIN,
-     1              NTRACP,IAINDT) 
-C
-C     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
-C
+      !
+      !     * ensure transform row size is at least as big as that for general
+      !     * computations.
+      !
+      if (ilg > ilg_tp)                   call xit('GCM', - 3)
+      !
+      !
+      !     * ensure transform row size is at least as big as that for general
+      !     * computations.
+      !
+      if (ilgd > ilg_td)                   call xit('GCM', - 4)
+      !
+      !     * set value for use in "MPILAT" common block, equivilent to ilat.
+      !     * this is necessary because ilat is defined in a parameter statement.
+      !
+      ilatx = ilat
+      !
+      !     * set itrac to one, since always running with tracers.
+      !     * similarily set isulf to one , since always running with sulfur cycle.
+      !
+      itrac = 1
+      isulf = 1
+      !
+      call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
+                    ntrac,itrvar,xsrcrat,xsrcrm1, &
+                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+      !
+      !     * abort if read-in values of lonsl and nlat (in common block "SIZES")
+      !     * are not the same as those defined through gcmparm.
+      !
+      if (lonsl /= lonslx) then
+        print * , '0LONSL,LONSLX = ',lonsl,lonslx
+        call xit('GCM', - 6)
+      end if
+      !
+      if (nlat /= nlatx) then
+        print * , '0NLAT,NLATX = ',nlat,nlatx
+        call xit('GCM', - 7)
+      end if
+      !
+      !     * determine if running spectral with advected tracers or not.
+      !     * if are, then ensure consistency between gcmparm values ntraca,ntracn
+      !     * (specific to spectral option) and definition of tracers in routine
+      !     * trinfo8, using this switch.
+      !
+      isptr = 0
+      if (itrvar /= nc4to8("SL3D") .and. itrvar /= nc4to8("SLQB"))isptr = 1
+      if (isptr == 1 .and. ntrac /= ntraca + ntracn) call xit ('GCM', - 8)
+      if (isptr == 0 .and. ntraca /= 0)            call xit ('GCM', - 9)
+      !
+      !     * define index of tracers (passed in common block "ITRIND" to
+      !     * various routines) and arrays to indicate whether tracer is
+      !     * advected or not ("ITRADV") and whether physics is done
+      !     * ("ITRPHS").
+      !
+      call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
+                    ntracp,iaindt)
+      !
+      !     * allocate and initialize array for aerosol tracer indices.
+      !
 #if (defined(pla) && defined(pam))
-      IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
-      DO N=1,NTRACP
-        IAIND(N)=IAINDT(N)
-      ENDDO
+      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
+      do n = 1,ntracp
+        iaind(n) = iaindt(n)
+      end do
 #else
-      NTRACP=1
-      IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
-      IAIND(NTRACP)=NTRAC+1
+      ntracp = 1
+      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
+      iaind(ntracp) = ntrac + 1
 #endif
-C
-C     * CALCULATE INDEX ARRAYS FOR ADVECTED/NONADVECTED SPECIES IN
-C     * SPECTRAL SPACE ONLY, AND THE RESPECTIVE TOTAL NUMBERS.
-C     * ABORT IF TOTAL NUMBER OF ADVECTED/NON-ADVECTED SPECIES DO NOT
-C     * MATCH THOSE FROM GCMPARM (FOR SPECTRAL TRACERS ONLY).
-C
-      NNADV=0
-      DO N=1,NTRAC                                          
-        IF(ITRADV(N).EQ.0) THEN
-          NNADV=NNADV+1
-          INDXNA(NNADV)=N
-        ENDIF
-      ENDDO
-      IF(NNADV.NE.NTRACN)                  THEN
-        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-        PRINT *, ' NNADV,NTRACN = ',NNADV,NTRACN
-        CALL XIT('GCM',-10)
-      ENDIF
-C
-      NADV=0
-      DO N=1,NTRAC                                          
-        IF(ITRADV(N).NE.0) THEN
-          NADV=NADV+1
-          INDXA(NADV)=N
-        ENDIF
-      ENDDO
-      IF(NADV.NE.NTRACA)                  THEN
-        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-        PRINT *, ' NADV,NTRACA = ',NADV,NTRACA
-        CALL XIT('GCM',-11)
-      ENDIF
+      !
+      !     * calculate index arrays for advected/nonadvected species in
+      !     * spectral space only, and the respective total numbers.
+      !     * abort if total number of advected/non-advected species do not
+      !     * match those from gcmparm (for spectral tracers only).
+      !
+      nnadv = 0
+      do n = 1,ntrac
+        if (itradv(n) == 0) then
+          nnadv = nnadv + 1
+          indxna(nnadv) = n
+        end if
+      end do
+      if (nnadv /= ntracn) then
+        print * , '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+        print * , ' NNADV,NTRACN = ',nnadv,ntracn
+        call xit('GCM', - 10)
+      end if
+      !
+      nadv = 0
+      do n = 1,ntrac
+        if (itradv(n) /= 0) then
+          nadv = nadv + 1
+          indxa(nadv) = n
+        end if
+      end do
+      if (nadv /= ntraca) then
+        print * , '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+        print * , ' NADV,NTRACA = ',nadv,ntraca
+        call xit('GCM', - 11)
+      end if
 #if defined carbon
-      IF (ITRSRF(ICO2).NE.2) THEN
-        WRITE(6,*)'GCM: ITRSRF(ICO2).NE.2 with carbon turned on.'
-        CALL XIT("GCM",-99)
-      ENDIF
+      if (itrsrf(ico2) /= 2) then
+        write(6, * )'GCM: ITRSRF(ICO2) /= 2 with carbon turned on.'
+        call xit("GCM", - 99)
+      end if
 #endif
-C
-      IF(LONSL.LE.96)                              THEN
-         DISP = 30.E-6
-         DISC = 30.E-6
-         DIST = 30.E-6
-         DISES= 5.E-9
-         DISX = 5.E-9
-      ELSE
-         DISP = 45.E-6
-         DISC = 45.E-6
-         DIST = 45.E-6
-         DISES= 4.E-9
-         DISX = 4.E-9
-      ENDIF
+      !
+      if (lonsl <= 96) then
+        disp = 30.e-6
+        disc = 30.e-6
+        dist = 30.e-6
+        dises = 5.e-9
+        disx = 5.e-9
+      else
+        disp = 45.e-6
+        disc = 45.e-6
+        dist = 45.e-6
+        dises = 4.e-9
+        disx = 4.e-9
+      end if
 
-      LREC8       = (LONSL+1)*ILAT+8
-      KSTEPS      = KTOTAL-KSTART
-C
-C     * INTERPOLATE GHG VALUES TO CURRENT DAY.
-C
-      STEPS_PER_YEAR=31536000.0/DELT
-      if (nint(STEPS_PER_YEAR) .ne. STEPS_PER_YEAR) then
-        write(6,*)'GCM: *** ERROR *** There is not an integer ',
-     &            'number of time steps in 1 year'
-        write(6,*)'                        DELT = ',DELT
-        write(6,*)'              STEPS_PER_YEAR = ',STEPS_PER_YEAR
-        call xit('GCM',-1)
-      endif
-C
-C     * ABORT IF SHORTWAVE CALCULATIONS NOT DONE AT EVERY FULL LONGWAVE
-C     * CALCULATION (NEED OZONE WHICH IS CONTROLLED BY "ICSW", IN LONGWAVE).
-C     * ALSO ABORT IF SHORTWAVE CALCULATIONS (AND HENCE CLOUD 
-C     * CALCULATIONS) ARE NOT DONE AT EVERY SAVE STEP FOR DIAGNOSTIC
-C     * FIELDS (FOR CALCULATION OF TOTAL CLOUD COVER DIAGNOSTIC,ETC.).
-C
-      IF(MOD(ICLW, ICSW).NE.0)                     CALL XIT ('GCM', -12)
-      IF(MOD(ISRAD,ICSW).NE.0)                     CALL XIT ('GCM', -13)
- 
-      IF(MOD(ISGG, ICSW).NE.0)                     CALL XIT ('GCM', -14)
-      !--- Remove this line in order to couple more frequently than 1 day
-C     IF(MOD(KSTEPS, ISRAD).NE.0)              CALL XIT ('GCM', -44)
-C
-C     * ABORT IF LM IS NOT A MULTIPLE OF "NNODEX", SINCE OTHERWISE THIS WILL
-C     * RESULT IN BAD LOAD-BALANCING FOR THE LEGENDRE TRANSFORM AMONG
-C     * NODES (DUE TO HIGH-LOW WAVE NUMBER PAIRING).
-C     * NOTE: USE "NNODEX" INSTEAD OF "NNODE" BECAUSE "NNODE" IS
-C     *       INTEGER*4 AND CODE MAY NOT COMPILE FOR "MOD" INTRINSIC!
-C
-      IF(MOD(LMTOTAL,2)     .NE.0)                 CALL XIT ('GCM', -15)
-      IF(MOD(LMTOTAL,NNODEX).NE.0)                 CALL XIT ('GCM', -16)
-C
-C     * CALCULATE GENERAL SPECTRAL INDEX INFORMATION.
-C
-      CALL DIMGT2(LSRTOTAL,LMTOTAL,LSR,LA,LM,MINDEX)
-C
-      LR=LMTOTAL   ! ALWAYS TRIANGULAR TRUNCATION!!!
-      KTR=2        ! ALWAYS TRIANGULAR TRUNCATION!!!
+      lrec8       = (lonsl + 1) * ilat + 8
+      ksteps      = ktotal - kstart
+      !
+      !     * interpolate ghg values to current day.
+      !
+      steps_per_year = 31536000.0/delt
+      if (nint(steps_per_year) /= steps_per_year) then
+        write(6, * )'GCM: *** ERROR *** There is not an integer ', &
+             'number of time steps in 1 year'
+        write(6, * )'                        DELT = ',delt
+        write(6, * )'              STEPS_PER_YEAR = ',steps_per_year
+        call xit('GCM', - 1)
+      end if
+      !
+      !     * abort if shortwave calculations not done at every full longwave
+      !     * calculation (need ozone which is controlled by "ICSW", in longwave).
+      !     * also abort if shortwave calculations (and hence cloud
+      !     * calculations) are not done at every save step for diagnostic
+      !     * fields (for calculation of total cloud cover diagnostic,etc.).
+      !
+      if (mod(iclw, icsw) /= 0)                     call xit ('GCM', - 12)
+      if (mod(israd,icsw) /= 0)                     call xit ('GCM', - 13)
 
-      IF(MYNODE.EQ.0)                                          THEN
-         WRITE(6,6005) NTRAC,NTRACA
-         WRITE(6,6015) LATOTAL,LR,LMTOTAL,KTR,LRLMT
-      ENDIF
-C
-      CALL FTSETUP (TRIGS, IFAX, LONSL)
-      CALL FTSETUP (TRIGSD,IFAXD,LONSLD)     
-C
-      KHEM     = 0
-      KOUNT    = KSTART
-      KSTARTC  = KSTART
-      NLATH    = NLAT/2
-      LON1     = LONSL+1
-      LEV      = ILEV+1
-      LTBS     = ILEV-LEVS
-      IJPAK    = LONSL*ILAT+1
-      IJPAKZ   = LONSZ*ILAT+1
-      DJPAK    = LONSLD*ILATD+1
-      NLATHD   = NLATD/2
-C
-C     * DEFINE VARIABLES TO BE PASSED TO SUBROUTINES WORKING WITH SPECTRAL
-C     * MOISTURE VARIABLE AND/OR TRACERS, TO HANDLE BOTH SPECTRAL AND
-C     * SEMI-LAGRANGIAN CASES OPTIMALLY BY BYPASSING REDUNDANT CALCULATONS.
-C
-      IF (MOIST.EQ.NC4TO8("SL3D") .OR. MOIST.EQ.NC4TO8("SLQB"))  THEN
-         LEVSPEC=0
-      ELSE
-         LEVSPEC=LEVS
-      ENDIF
-C
-      IF(NTRAC.EQ.0 .OR. (ITRVAR.EQ.NC4TO8("SL3D") .OR. 
-     1                    ITRVAR.EQ.NC4TO8("SLQB")))           THEN
-         NTRSPEC=0
-         ITRSPEC=0
-      ELSE
-         NTRSPEC=NTRACA
-         ITRSPEC=1
-      ENDIF
-C
-      IF (IFDIFF.EQ.1)THEN
-         DT    =DELT/2.
-         LTF2  =.FALSE.
-      ELSE
-         DT    =DELT
-         LTF2  =.TRUE.
-      ENDIF
+      if (mod(isgg, icsw) /= 0)                     call xit ('GCM', - 14)
+      !--- remove this line in order to couple more frequently than 1 day
+      !     IF (MOD(KSTEPS, ISRAD)/=0)              CALL XIT ('GCM', -44)
+      !
+      !     * abort if lm is not a multiple of "NNODEX", since otherwise this will
+      !     * result in bad load-balancing for the legendre transform among
+      !     * nodes (due to high-low wave number pairing).
+      !     * note: use "NNODEX" instead of "NNODE" because "NNODE" is
+      !     *       integer*4 :: and code may not compile for "MOD" intrinsic !
+      !
+      if (mod(lmtotal,2)     /= 0)                 call xit ('GCM', - 15)
+      if (mod(lmtotal,nnodex) /= 0)                 call xit ('GCM', - 16)
+      !
+      !     * calculate general spectral index information.
+      !
+      call dimgt2(lsrtotal,lmtotal,lsr,la,lm,mindex)
+      !
+      lr = lmtotal   ! always triangular truncation !! !
+      ktr = 2        ! always triangular truncation !! !
 
-      IF(MYNODE.EQ.0)                                          THEN
-         WRITE(6,6020) FP,FC,FT,FPS,FS,FX
-         WRITE(6,6021) DISP,DISC,DIST,DISES,DISX,SCRIT
-      ENDIF
-C
-C    * SIZES FOR TRANSFORMS.
-C
-      NLEVI  = 5*ILEV+LEVS+NTRSPEC*ILEV+3
-      NLEVOP = 3*ILEV+LEVS+NTRSPEC*ILEV
-      NLEVO1 = 3*ILEV+LEVS+NTRSPEC*ILEV+2
-      NLEVO2 = 3*ILEV+LEVS+NTRSPEC*ILEV
-      NLEVO3 = 2*ILEV+LEVS+NTRSPEC*ILEV
+      if (mynode == 0) then
+        write(6,6005) ntrac,ntraca
+        write(6,6015) latotal,lr,lmtotal,ktr,lrlmt
+      end if
+      !
+      call ftsetup (trigs, ifax, lonsl)
+      call ftsetup (trigsd,ifaxd,lonsld)
+      !
+      khem     = 0
+      kount    = kstart
+      kstartc  = kstart
+      nlath    = nlat/2
+      lon1     = lonsl + 1
+      lev      = ilev + 1
+      ltbs     = ilev - levs
+      ijpak    = lonsl * ilat + 1
+      ijpakz   = lonsz * ilat + 1
+      djpak    = lonsld * ilatd + 1
+      nlathd   = nlatd/2
+      !
+      !     * define variables to be passed to subroutines working with spectral
+      !     * moisture variable and/or tracers, to handle both spectral and
+      !     * semi-lagrangian cases optimally by bypassing redundant calculatons.
+      !
+      if (moist == nc4to8("SL3D") .or. moist == nc4to8("SLQB")) then
+        levspec = 0
+      else
+        levspec = levs
+      end if
+      !
+      if (ntrac == 0 .or. (itrvar == nc4to8("SL3D") .or. &
+          itrvar == nc4to8("SLQB"))) then
+        ntrspec = 0
+        itrspec = 0
+      else
+        ntrspec = ntraca
+        itrspec = 1
+      end if
+      !
+      if (ifdiff == 1) then
+        dt    = delt/2.
+        ltf2  = .false.
+      else
+        dt    = delt
+        ltf2  = .true.
+      end if
+
+      if (mynode == 0) then
+        write(6,6020) fp,fc,ft,fps,fs,fx
+        write(6,6021) disp,disc,dist,dises,disx,scrit
+      end if
+      !
+      !    * sizes for transforms.
+      !
+      nlevi  = 5 * ilev + levs + ntrspec * ilev + 3
+      nlevop = 3 * ilev + levs + ntrspec * ilev
+      nlevo1 = 3 * ilev + levs + ntrspec * ilev + 2
+      nlevo2 = 3 * ilev + levs + ntrspec * ilev
+      nlevo3 = 2 * ilev + levs + ntrspec * ilev
 #ifdef with_MPI_
-C
-C    * Setup "FOUR" workspace.
-C    * For the "M" arrays, these are pointers to the true arrays.
-C    * For the "J" arrays, these are allocatable arrays.
-C
-      FOUR1PM => FOUR1P
-      FOUR1DM => FOUR1D
+!
+!    * setup "FOUR" workspace.
+!    * for the "M" arrays, these are pointers to the true arrays.
+!    * for the "J" arrays, these are allocatable arrays.
+!
+      four1pm => four1p
+      four1dm => four1d
 
-      FOURP1M => FOURP1
-      FOURD1M => FOURD1
-      FOURD2M => FOURD2
-      FOURD3M => FOURD3
+      fourp1m => fourp1
+      fourd1m => fourd1
+      fourd2m => fourd2
+      fourd3m => fourd3
 
-      ALLOCATE(FOUR1PJ(2, NLEVI,  ILAT,  ILH))
-      ALLOCATE(FOUR1DJ(2, NLEVI,  ILATD, ILHD))
+      allocate(four1pj(2, nlevi,  ilat,  ilh))
+      allocate(four1dj(2, nlevi,  ilatd, ilhd))
 
-      ALLOCATE(FOURP1J(2, NLEVOP, ILAT,  ILH))
-      ALLOCATE(FOURD1J(2, NLEVO1, ILATD, ILHD))
-      ALLOCATE(FOURD2J(2, NLEVO2, ILATD, ILHD))
-      ALLOCATE(FOURD3J(2, NLEVO3, ILATD, ILHD))
-C
-C     * WORKSPACE FOR TRANSFER ROUTINES.
-C     * NOTE THAT NLEVOS DOES NOT FACTOR INTO NLEVSBUF CALCULATION
-C     * SINCE NLEVOS=LEVS AND THUS SMALLER THAN OTHERS.
-C     * ILATD IS USED FOR MAXIMUM SIZE, COMPARED TO ILAT.
-C
-      NLEVSBUF=MAX(NLEVI,NLEVOP,NLEVO1,NLEVO2,NLEVO3)
-      ALLOCATE(SBUF(2*NLEVSBUF*ILATD*(LM/2)*NNODEX))
+      allocate(fourp1j(2, nlevop, ilat,  ilh))
+      allocate(fourd1j(2, nlevo1, ilatd, ilhd))
+      allocate(fourd2j(2, nlevo2, ilatd, ilhd))
+      allocate(fourd3j(2, nlevo3, ilatd, ilhd))
+!
+!     * workspace for transfer routines.
+!     * note that nlevos does not factor into nlevsbuf calculation
+!     * since nlevos=levs and thus smaller than others.
+!     * ilatd is used for maximum size, compared to ilat.
+!
+      nlevsbuf = max(nlevi,nlevop,nlevo1,nlevo2,nlevo3)
+      allocate(sbuf(2 * nlevsbuf * ilatd * (lm/2) * nnodex))
 #endif
 
-C     * CALCULATE WORK SPACE POINTERS FOR "SC" WORK ARRAY REQUIRED
-C     * WITHIN GCM ITSELF. THE LENGTH OF THE DYNAMICS ROW IS
-C     * PASSED SINCE THE PHYSICS WORK SPACE IS NOT DEFINED HERE
-C     * AND ILG_TD IS GE. ILG_TP IN GCMPARM, SO THAT SPACE RESERVED
-C     * FOR THE TRANSFORMS WILL WORK FOR BOTH IN A DOUBLE TRANSFORM
-C     * METHODOLOGY.
+      !     * calculate work space pointers for "SC" work array required
+      !     * within gcm itself. the length of the dynamics row is
+      !     * passed since the physics work space is not defined here
+      !     * and ilg_td is ge. ilg_tp in gcmparm, so that space reserved
+      !     * for the transforms will work for both in a double transform
+      !     * methodology.
 
-      CALL SCADR15(IR,IE,IXD,IXP,ID,
-     1             LEN_IR, LEN_IE, LEN_MAXD, LEN_MAXP,
-     2             NLATJD,ILGSLD,ILG_TD,ILEV,LEVS,LA,NTRSPEC,
-     3             NLATJ,ILGSL,ILAT,ILG_TP,NTRAC,IPID)
-C
-C     * CALCULATE "EPSILON" SPECTRAL INFORMATION USED TO GENERATE
-C     * LEGENDRE POLYNOMIALS.
-C
-      CALL EPSCAL  (EPSI,LSRTOTAL,LMTOTAL)
-C
-C     * CALCULATE INVARIANT SPECTRAL TRIANGLE ARRAY OF CONVERSION
-C     * FACTOR REPRESENTING LAPLACIAN (USED LATER TO CONVERT FROM
-C     * VORTICITY/DIVERGENCE TO STREAMFUNCTION/VELOCITY POTENTIAL).
-C
-      CALL CALCNS3(RNS2LA,LSR,MINDEX,LM,LA)
-C
-C     * GET THERMODYNAMIC CONSTANTS.
-C
-      CALL SPWCON11( FVORT,PII)
-C
-C     * CALCULATE TRIGNOMETRIC ARRAYS.
-C     * THE "X" VARIABLES ARE WORKING ARRAYS.
-C     * THE "A" VARIABLES ARE THE RE-ORDERED ARRAYS APPLICABLE ON THE
-C     * COMPLETE SET OF LATITUDES (FOR THE LEGENDRE TRANSFORM).
-C     * THE OTHERS APPLY LOCALLY ON EACH NODE ONLY.
+      call scadr15(ir,ie,ixd,ixp,id, &
+                   len_ir, len_ie, len_maxd, len_maxp, &
+                   nlatjd,ilgsld,ilg_td,ilev,levs,la,ntrspec, &
+                   nlatj,ilgsl,ilat,ilg_tp,ntrac,ipid)
+      !
+      !     * calculate "EPSILON" spectral information used to generate
+      !     * legendre polynomials.
+      !
+      call epscal  (epsi,lsrtotal,lmtotal)
+      !
+      !     * calculate invariant spectral triangle array of conversion
+      !     * factor representing laplacian (used later to convert from
+      !     * vorticity/divergence to streamfunction/velocity potential).
+      !
+      call calcns3(rns2la,lsr,mindex,lm,la)
+      !
+      !     * get thermodynamic constants.
+      !
+      call spwcon11(fvort,pii)
+      !
+      !     * calculate trignometric arrays.
+      !     * the "X" variables are working arrays.
+      !     * the "A" variables are the re-ordered arrays applicable on the
+      !     * complete set of latitudes (for the legendre transform).
+      !     * the others apply locally on each node only.
 
-      CALL GAUSS  (NLATH,SLX,WLX,CLX,RADLX,WOCSLX)
-      CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,
-     1             SLX,WLX,CLX,RADLX,WOCSLX,PII)
-      CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,
-     1             WL,RADL,ILAT,LONSL,IJPAK)
-      CALL TRIGML4A(NLATH,NLAT,SLA,WLA,CLA,RADLA,WOCSLA,
-     1              SLX,WLX,CLX,RADLX,WOCSLX,PII)
-C
-      CALL GAUSS (NLATHD,SLDA,WLDA,CLDA,RADLDA,WOCSLDA)
-      CALL TRIGLX2(NLATHD,ILATD,SLD,WLD,CLD,RADLD,WOCSLD,
-     1             SLDA,WLDA,CLDA,RADLDA,WOCSLDA,PII) 
+      call gauss  (nlath,slx,wlx,clx,radlx,wocslx)
+      call trigml4(nlath,ilat,sl,wl,cl,radl,wocsl, &
+                   slx,wlx,clx,radlx,wocslx,pii)
+      call trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak, &
+                   wl,radl,ilat,lonsl,ijpak)
+      call trigml4a(nlath,nlat,sla,wla,cla,radla,wocsla, &
+                    slx,wlx,clx,radlx,wocslx,pii)
+      !
+      call gauss (nlathd,slda,wlda,clda,radlda,wocslda)
+      call triglx2(nlathd,ilatd,sld,wld,cld,radld,wocsld, &
+                   slda,wlda,clda,radlda,wocslda,pii)
 
-      CALL BASCALX (SGB,SHB,SG,SH, ILEV, LAY)
-      PTOIT = MAX(PTOIT,PTMIN)
-      IF(PTOIT.GT.PTMIN) ALFMOD=1.
+      call bascalx (sgb,shb,sg,sh, ilev, lay)
+      ptoit = max(ptoit,ptmin)
+      if (ptoit > ptmin) alfmod = 1.
 
-      CALL COORDAB (ACG,BCG, ILEV,SG ,ICOORD,PTOIT)
-      CALL COORDAB (ACH,BCH, ILEV,SH ,ICOORD,PTOIT)
-      CALL COORDAB (AG ,BG , ILEV,SGB,ICOORD,PTOIT)
-      CALL COORDAB (AH ,BH , ILEV,SHB,ICOORD,PTOIT)
-      CALL COORDDB (DB ,D2B, BG,BH, ILEV)
+      call coordab (acg,bcg, ilev,sg ,icoord,ptoit)
+      call coordab (ach,bch, ilev,sh ,icoord,ptoit)
+      call coordab (ag ,bg , ilev,sgb,icoord,ptoit)
+      call coordab (ah ,bh , ilev,shb,icoord,ptoit)
+      call coorddb (db ,d2b, bg,bh, ilev)
 
-      CALL SIGLAB2 (LS,LH,SG,SH,ILEV)
-      CALL SIGLAB2 (LSB,LHB,SGB,SHB,ILEV)
+      call siglab2 (ls,lh,sg,sh,ilev)
+      call siglab2 (lsb,lhb,sgb,shb,ilev)
 
-C     * DEFINE NUMBER OF CANOPY (C) AND SOIL (G) "LEVELS" AND ASSIGN
-C     * INTEGER LABEL VALUES TO AID IN READING/WRITING RESTART FILE.
-C     * EXTRA CANOPY LEVEL IS FOR "URBAN" SPECIAL CLASS - THE
-C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
+      !     * define number of canopy (c) and soil (g) "LEVELS" and assign
+      !     * integer :: label values to aid in reading/writing restart file.
+      !     * extra canopy level is for "URBAN" special class - the
+      !     * lc array is extended to include this.
 
-      CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
-     1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
-      CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)  
-C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
-C     * WRITING RESTART FILE.
-C
-      CALL OZILAB2(LO,LEVOZ,IOZTYP)
-C
-C     * DEFINE LOCHEM FOR RANDEL CHEMISTRY OZONE REGARDLESS OF
-C     * WHETHER IT IS BEING USED IN PHYSICS OR NOT (IE REGARDLESS
-C     * OF CHOICE FOR "IOZCHEM" IN PHYSICS). THIS IS IOZTYP=4 AND
-C     * HAS "LEVOZC" LEVELS IRRESPECTIVE OF CHOICE FOR "LEVOZ" WHICH
-C     * APPLIES TO RADIATIVE OZONE.
-C
-      IOZTYP4=4
-      CALL OZILAB2(LOCHEM,LEVOZC,IOZTYP4)
-C
-C     * DEFINE INTEGER LABEL VALUES FOR STRATOSPHERIC AEROSOL TO
-C     * AID IN READING/WRITING RESTART FILE.
-C
-      CALL STRAT_AEROSOL_LAB(LSA,LEVSA,IVTAU)
-C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISIION FROM WILD FIRE TO
-C     * AID IN READING/WRITING RESTART FILE.
-C
-      CALL WILDFLAB(LF,LEVWF)
-C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISSION FROM AIRCRAFT.
-C
-      CALL AIRLAB(LAIR,LEVAIR)
-C
-C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
-C
-      INP=1
-      INM=2
+      call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
+                    ican,icanp1,ignd,ictem,ictemp1,ntld)
+      call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
+      !
+      !     * define integer :: label values for input ozone to aid in reading/
+      !     * writing restart file.
+      !
+      call ozilab2(lo,levoz,ioztyp)
+      !
+      !     * define lochem for randel chemistry ozone regardless of
+      !     * whether it is being used in physics or not (ie regardless
+      !     * of choice for "IOZCHEM" in physics). this is ioztyp=4 and
+      !     * has "LEVOZC" levels irrespective of choice for "LEVOZ" which
+      !     * applies to radiative ozone.
+      !
+      ioztyp4 = 4
+      call ozilab2(lochem,levozc,ioztyp4)
+      !
+      !     * define integer :: label values for stratospheric aerosol to
+      !     * aid in reading/writing restart file.
+      !
+      call strat_aerosol_lab(lsa,levsa,ivtau)
+      !
+      !     * define integer :: label values for input emisiion from wild fire to
+      !     * aid in reading/writing restart file.
+      !
+      call wildflab(lf,levwf)
+      !
+      !     * define integer :: label values for input emission from aircraft.
+      !
+      call airlab(lair,levair)
+      !
+      !     * set index values of trana for present and previous time levels.
+      !
+      inp = 1
+      inm = 2
 #if defined (pla)
 #if defined (pfrc)
-      INQUIRE(FILE="PLAFRC",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
+      inquire(file = "PLAFRC",exist = pffrc)
+      if ( .not.pffrc) then
+        call xit('GCM:PLA', - 5)
+      end if
+      open(nupf,file = 'PLAFRC',form = 'UNFORMATTED')
 #endif
-C
-C     * SET TRACER INDICES FOR BULK AEROSOLS.
-C
-      ISO4=0
-      IBCO=0
-      IBCY=0
-      IOCO=0
-      IOCY=0
-      ISSA=0
-      ISSC=0
-      IDUA=0
-      IDUC=0
+!
+!     * set tracer indices for bulk aerosols.
+!
+      iso4 = 0
+      ibco = 0
+      ibcy = 0
+      ioco = 0
+      iocy = 0
+      issa = 0
+      issc = 0
+      idua = 0
+      iduc = 0
 #if defined (pam)
-C
-C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
-C
-      INQUIRE(FILE="COAGDAT",EXIST=KCOAGD)
-      IF ( .NOT.KCOAGD ) THEN
-        CALL XIT('GCM:PLA',-1)
-      ENDIF
-      OPEN(NUCOA,FILE='COAGDAT')
-      INQUIRE(FILE="ACTDAT1",EXIST=KACTD)
-      IF ( .NOT.KACTD ) THEN
-        CALL XIT('GCM:PLA',-2)
-      ENDIF
-      OPEN(NUACT,FILE='ACTDAT1',RECL=4000)
-      INQUIRE(FILE="SSDAT",EXIST=KRAD)
-      IF ( .NOT.KRAD ) THEN
-        CALL XIT('GCM:PLA',-4)
-      ENDIF
-      OPEN(NURAD1,FILE='SSDAT')
-      CALL SDCONF(NUCOA)
-      CALL SDPEMI
-      CALL SCCONF
-      CALL CNCONF(NUACT)
-      CALL RDCONF(NURAD1)
-      CLOSE(NUCOA)
-      CLOSE(NUACT)
-      CLOSE(NURAD1)
+!
+!     * initialize aerosol properties and set up pla calculations.
+!
+      inquire(file = "COAGDAT",exist = kcoagd)
+      if ( .not.kcoagd) then
+        call xit('GCM:PLA', - 1)
+      end if
+      open(nucoa,file = 'COAGDAT')
+      inquire(file = "ACTDAT1",exist = kactd)
+      if ( .not.kactd) then
+        call xit('GCM:PLA', - 2)
+      end if
+      open(nuact,file = 'ACTDAT1',recl = 4000)
+      inquire(file = "SSDAT",exist = krad)
+      if ( .not.krad) then
+        call xit('GCM:PLA', - 4)
+      end if
+      open(nurad1,file = 'SSDAT')
+      call sdconf(nucoa)
+      call sdpemi
+      call scconf
+      call cnconf(nuact)
+      call rdconf(nurad1)
+      close(nucoa)
+      close(nuact)
+      close(nurad1)
 #endif
 #endif
-C
+      !
 #if defined explvol
-C
-C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
-C
-      IF (IVTAU .EQ. 1) THEN    ! Sato-like
-         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
-      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
-         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
-     &                                 SW_EXT_SA_PAL,
-     &                                 SW_SSA_SA_PAK,
-     &                                 SW_SSA_SA_PAL,
-     &                                 SW_G_SA_PAK,
-     &                                 SW_G_SA_PAL,
-     &                                 LW_EXT_SA_PAK,
-     &                                 LW_EXT_SA_PAL,
-     &                                 LW_SSA_SA_PAK,
-     &                                 LW_SSA_SA_PAL,
-     &                                 LW_G_SA_PAK,
-     &                                 LW_G_SA_PAL,
-     &                                 W055_EXT_SA_PAK,
-     &                                 W055_EXT_SA_PAL,
-     &                                 W110_EXT_SA_PAK,
-     &                                 W110_EXT_SA_PAL,
-     &                                 PRESSURE_SA_PAK,
-     &                                 PRESSURE_SA_PAL,
-     &                                 INCD,           ! INPUT
-     &                                 KOUNT,
-     &                                 IREFYRV,
-     &                                 IREFMNV,
-     &                                 IDAY,
-     &                                 ILAT,
-     &                                 NUVT,
-     &                                 IJPAKZ,
-     &                                 NLAT,
-     &                                 LONSZ,
-     &                                 LEVSA,
-     &                                 NBS,
-     &                                 NBL)
-      END IF
+!
+!         * get monthly volcanic aerosol optical depth values
+!
+      if (ivtau == 1) then    ! sato-like
+         call getvtau(vtaupak,vtaupal,lon1,nlat, &
+                 irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
+      else if (ivtau == 2) then ! ethz
+         call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
+ sw_ext_sa_pal, &
+                                  sw_ssa_sa_pak, &
+                                  sw_ssa_sa_pal, &
+                                  sw_g_sa_pak, &
+                                  sw_g_sa_pal, &
+                                  lw_ext_sa_pak, &
+                                  lw_ext_sa_pal, &
+                                  lw_ssa_sa_pak, &
+                                  lw_ssa_sa_pal, &
+                                  lw_g_sa_pak, &
+                                  lw_g_sa_pal, &
+                                  w055_ext_sa_pak, &
+                                  w055_ext_sa_pal, &
+                                  w110_ext_sa_pak, &
+                                  w110_ext_sa_pal, &
+                                  pressure_sa_pak, &
+                                  pressure_sa_pal, &
+                                  incd, & ! input
+ kount, &
+                                  irefyrv, &
+                                  irefmnv, &
+                                  iday, &
+                                  ilat, &
+                                  nuvt, &
+                                  ijpakz, &
+                                  nlat, &
+                                  lonsz, &
+                                  levsa, &
+                                  nbs, &
+                                  nbl)
+      end if
 
-C
-C         * INITIALIZE TROPOPAUSE PRESSURE CLIMATOLOGY
-C         * TROPPAL GETS JAN AVERAGE VALUES
-C         * TROPPAK GETS DEC AVERAGE VALUES
-C
-      CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,1,1,GLL)
-      CALL GETGGBX(TROPPAK,NC4TO8("TROP"),NUTP,LON1,NLAT,12,1,GLL)
-      REWIND NUTP
+!
+!         * initialize tropopause pressure climatology
+!         * troppal gets jan average values
+!         * troppak gets dec average values
+!
+      call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat,1,1,gll)
+      call getggbx(troppak,nc4to8("TROP"),nutp,lon1,nlat,12,1,gll)
+      rewind nutp
 #endif
-C
-C     * ERROR INCONSISTENCY CHECKS.
-C
+      !
+      !     * error inconsistency checks.
+      !
 #ifndef transient_aerosol_emissions
-      CALL XIT('GCM',-34)
-#endif  
-#ifndef transient_ozone_concentrations
-      CALL XIT('GCM',-35)
-#endif  
-#if defined mam
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, 
-     1                  cpvf, gvf, co2vf,
-     2                  effh, effsrc, to2, effo2nir,
-     3                  x1chem, x2chem, dxchem, wchem, k1chem,
-     4                  wwvs2, wwvs3, wco2s, wco2st,
-     5                  wwvl3, wch4l, wo3l, k1co2s, k2co2s,
-     6                  pdr, pcd, idr, icd,
-     7                  sg,ptoit,co2_ppm,ilev)
+      call xit('GCM', - 34)
 #endif
-C---------------------------------------------------------------------
-C     * SECTION 1.   INPUT FOR INITIAL START OF THE MODEL, I.E. KOUNT=0.
-C     *              GET GRID PHYSICS FROM NUGG AND
-C     *              SPECTRAL FIELDS FROM NUSP.
+#ifndef transient_ozone_concentrations
+      call xit('GCM', - 35)
+#endif
+#if defined mam
+      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
+                   cpvf, gvf, co2vf, &
+                   effh, effsrc, to2, effo2nir, &
+                   x1chem, x2chem, dxchem, wchem, k1chem, &
+                   wwvs2, wwvs3, wco2s, wco2st, &
+                   wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
+                   pdr, pcd, idr, icd, &
+                   sg,ptoit,co2_ppm,ilev)
+#endif
+      !---------------------------------------------------------------------
+      !     * section 1.   input for initial start of the model, i.e. kount=0.
+      !     *              get grid physics from nugg and
+      !     *              spectral fields from nusp.
 
-      CALL GETNAE(NUGG,ESCVPAK,EHCVPAK,ESEVPAK,EHEVPAK,
-     1            IJPAK,LON1,NLAT,GLL)
-      CALL GETGG14(NUGG,TGPAT,THLQPAT,THICPAT,SNOPAK,
-     1             LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
-     2             ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     3             ALSWPAK,ALLWPAK,PHISPAK,
-     4             SANDPAT,CLAYPAT,ORGMPAT,DPTHPAT,DRNPAT,SOCIPAT,
-     5             FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,
-     6             LAMXPAT,LAMNPAT,CMASPAT,ROOTPAT,
-     7             HLAKPAK,LLAKPAK,BLAKPAK,
-     8             FLKUPAK,FLKRPAK,GICNPAK,FLNDPAK,
-     9             LC,LG,LCT,LGT,ICAN,ICANP1,IGND,NTLD,IJPAK,
-     A             LON1,NLAT,IDAY,GLL)
+      call getnae(nugg,escvpak,ehcvpak,esevpak,ehevpak, &
+                  ijpak,lon1,nlat,gll)
+      call getgg14(nugg,tgpat,thlqpat,thicpat,snopak, &
+                   luinpak,luimpak,lrinpak,lrimpak, &
+                   envpak,gampak,psipak,alphpak,deltpak,sigxpak, &
+                   alswpak,allwpak,phispak, &
+                   sandpat,claypat,orgmpat,dpthpat,drnpat,socipat, &
+                   fcanpat,alvcpat,alicpat,lnz0pat, &
+                   lamxpat,lamnpat,cmaspat,rootpat, &
+                   hlakpak,llakpak,blakpak, &
+                   flkupak,flkrpak,gicnpak,flndpak, &
+                   lc,lg,lct,lgt,ican,icanp1,ignd,ntld,ijpak, &
+                   lon1,nlat,iday,gll)
 
-      CALL GETDUE (NUGG,SPOTPAK,ST01PAK,ST02PAK,
-     1             ST03PAK,ST04PAK,ST06PAK,ST13PAK,
-     2             ST14PAK,ST15PAK,ST16PAK,ST17PAK,
-     3             IJPAK,LON1,NLAT,GLL)
-C
-C     * GET LDAY VALUE.
-C
-      CALL GETLDAY(LDAY,IDAY)
+      call getdue (nugg,spotpak,st01pak,st02pak, &
+                   st03pak,st04pak,st06pak,st13pak, &
+                   st14pak,st15pak,st16pak,st17pak, &
+                   ijpak,lon1,nlat,gll)
+      !
+      !     * get lday value.
+      !
+      call getlday(lday,iday)
 
-      CALL GETSPEX (NUSP,PHIS,PS, T ,P,C,ES,LA,LM,ILEV,LEVSPEC, 
-     1              LS,LH,IDIV,LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-C
-C     * INITIALIZE TRACER FIELDS ABOUT TO BE READ.
-C     * THEN READ FROM START FILE IF NOT USING SURFACE INPUT.
-C
-      CALL PUTZERO(TRAC,LA*2*ILEV*NTRACA)
-      CALL PUTZERO(TRACNA,IP0J*ILEV*NTRACN*2)
-      IF(ITRINIT.NE.0)                                          THEN
-        IF(NTRACA.GT.0)                                        THEN
-          CALL GETRAC4(NUSP,TRAC,LA,LM,ILEV,LH,ITRAC,NTRAC,NTRACA,
-     1                 INDXA,ITRNAM,ITRIC,
-     2                 LATOTAL,LMTOTAL,LSRTOTAL,GLL)
-        ENDIF
-C
-        IF(NTRACN.GT.0)                                        THEN
-          CALL GETRACNA3(NUSP,TRACNA,ILEV,LH,ITRAC,NTRAC,NTRACN,
-     1                     INDXNA,ITRNAM,ITRIC,ITRLVS,ITRLVF,
-     2                     IP0J,LON1,NLAT,GLL)   
-        ENDIF
-      ENDIF
-C
-      IF(NTRACN.GT.0)                                          THEN    
-C
-C       * COPY INP TIME  LEVEL INTO INM TIME LEVEL
-C
-        DO II=1,IP0J*ILEV*NTRACN
-          TRACNA(II,INM)=TRACNA(II,INP)
-        ENDDO
-      ENDIF
-C
-C     * INITIALIZE GRID FIELDS.
-C
+      call getspex (nusp,phis,ps, t ,p,c,es,la,lm,ilev,levspec, &
+                    ls,lh,idiv,latotal,lmtotal,lsrtotal,gll)
+      !
+      !     * initialize tracer fields about to be read.
+      !     * then read from start file if not using surface input.
+      !
+      call putzero(trac,la * 2 * ilev * ntraca)
+      call putzero(tracna,ip0j * ilev * ntracn * 2)
+      if (itrinit /= 0) then
+        if (ntraca > 0) then
+          call getrac4(nusp,trac,la,lm,ilev,lh,itrac,ntrac,ntraca, &
+                       indxa,itrnam,itric, &
+                       latotal,lmtotal,lsrtotal,gll)
+        end if
+        !
+        if (ntracn > 0) then
+          call getracna3(nusp,tracna,ilev,lh,itrac,ntrac,ntracn, &
+                         indxna,itrnam,itric,itrlvs,itrlvf, &
+                         ip0j,lon1,nlat,gll)
+        end if
+      end if
+      !
+      if (ntracn > 0) then
+        !
+        !       * copy inp time  level into inm time level
+        !
+        do ii = 1,ip0j * ilev * ntracn
+          tracna(ii,inm) = tracna(ii,inp)
+        end do
+      end if
+      !
+      !     * initialize grid fields.
+      !
 #include "init12.h"
-C
-C     * READ SPECIFIED CHEMISTRY FORCING FROM A FILE AT START
-C     * OF RUN. 
-C
-        CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
+      !
+      !     * read specified chemistry forcing from a file at start
+      !     * of run.
+      !
+      call getmdayt(mdayt,mdayt1,iday,mon,mon1)
 #include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
-      CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
-     1             SSLDFPAK,RESSFPAK,VESSFPAK,DSLDFPAK,REDSFPAK,
-     2             VEDSFPAK,BCLDFPAK,REBCFPAK,VEBCFPAK,OCLDFPAK,
-     3             REOCFPAK,VEOCFPAK,ZCDNFPAK,BCICFPAK,BCDPFPAK,
-     4             AMLDFPAL,REAMFPAL,VEAMFPAL,FR1FPAL,FR2FPAL,
-     5             SSLDFPAL,RESSFPAL,VESSFPAL,DSLDFPAL,REDSFPAL,
-     6             VEDSFPAL,BCLDFPAL,REBCFPAL,VEBCFPAL,OCLDFPAL,
-     7             REOCFPAL,VEOCFPAL,ZCDNFPAL,BCICFPAL,BCDPFPAL,
-     8             LON1,NLAT,ILEV,INCD,IDAY,MDAYT,MDAYT1,
-     9             KOUNT,IJPAK,NUPF,LH,GLL)
+      call getfrc (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
+              ssldfpak,ressfpak,vessfpak,dsldfpak,redsfpak, &
+              vedsfpak,bcldfpak,rebcfpak,vebcfpak,ocldfpak, &
+              reocfpak,veocfpak,zcdnfpak,bcicfpak,bcdpfpak, &
+              amldfpal,reamfpal,veamfpal,fr1fpal,fr2fpal, &
+              ssldfpal,ressfpal,vessfpal,dsldfpal,redsfpal, &
+              vedsfpal,bcldfpal,rebcfpal,vebcfpal,ocldfpal, &
+              reocfpal,veocfpal,zcdnfpal,bcicfpal,bcdpfpal, &
+              lon1,nlat,ilev,incd,iday,mdayt,mdayt1, &
+              kount,ijpak,nupf,lh,gll)
 #endif
 #endif
-C
+      !
 #if defined transient_ozone_concentrations
-      CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
-     1              LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-     2              NUOZ_RAD,GLL)
-C
-c     CALL GETRANOZ(O3CPAK,O3CPAL,NC4TO8("  O3"),LOCHEM,LEVOZC,
-c    1              LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-c    2              NUOZ_CHEM,GLL)
-C
-C     * THESE ARE ZEROED OUT BECAUSE USING OXIDANT OZONE FOR "OZCHM".
-C
-      O3CPAK=0.
-      O3CPAL=0.
+      call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
+               lon1,nlat,incd,irefyro,iday,kount,ijpak, &
+               nuoz_rad,gll)
+!
+!     call getranoz(o3cpak,o3cpal,nc4to8("  O3"),lochem,levozc,
+!    1              lon1,nlat,incd,irefyro,iday,kount,ijpak,
+!    2              nuoz_chem,gll)
+!
+!     * these are zeroed out because using oxidant ozone for "OZCHM".
+!
+      o3cpak = 0.
+      o3cpal = 0.
 #endif
-C
-C     * INITIALIZE T-1 SPECTRAL FIELDS.
-C
-      CALL CCOPY (LA*ILEV,  P ,1,  PM  ,1)
-      CALL CCOPY (LA*ILEV,  C ,1,  CM  ,1)
-      CALL CCOPY (LA*ILEV,  T ,1,  TM  ,1)
-      CALL CCOPY (LA*LEVS, ES ,1, ESM  ,1)
-      CALL CCOPY (LA     , PS ,1, PSM  ,1)
-      CALL CCOPY (LA*ILEV*NTRSPEC,TRAC,1,TRACM,1)
-C
-C     * CALCULATE LAND SURFACE FIELDS AVERAGED OVER MOSAIC.
-C     * INITIALIZE PAK OUTPUT ARRAYS BEFORE SUM OVER MOSAIC.
-C
-      TGPAK=0.   ; WGLPAK=0.  ; WGFPAK=0.
-      ZPNDPAK=0. ; TBASPAK=0. ;
-      TVPAK=0.   ; WVLPAK=0.  ; WVFPAK=0.
-      TTPAK=0.   ; MVPAK=0.   ; WSNOPAK=0. 
-      DPTHPAK=0.
+      !
+      !     * initialize t-1 spectral fields.
+      !
+      call ccopy (la * ilev,  p ,1,  pm  ,1)
+      call ccopy (la * ilev,  c ,1,  cm  ,1)
+      call ccopy (la * ilev,  t ,1,  tm  ,1)
+      call ccopy (la * levs, es ,1, esm  ,1)
+      call ccopy (la     , ps ,1, psm  ,1)
+      call ccopy (la * ilev * ntrspec,trac,1,tracm,1)
+      !
+      !     * calculate land surface fields averaged over mosaic.
+      !     * initialize pak output arrays before sum over mosaic.
+      !
+      tgpak = 0.   ; wglpak = 0.  ; wgfpak = 0.
+      zpndpak = 0. ; tbaspak = 0.
+      tvpak = 0.   ; wvlpak = 0.  ; wvfpak = 0.
+      ttpak = 0.   ; mvpak = 0.   ; wsnopak = 0.
+      dpthpak = 0.
 
-      DO I=1,LONSL*ILAT
-        IF(FLNDPAK(I).GT.0.) THEN
-          DO M=1,NTLD
-            FACG=FAREPAT(I,M)/FLNDPAK(I)
-            DPTHPAK(I) = DPTHPAK(I) + DPTHPAT(I,M)*FACG
-            ZPNDPAK(I) = ZPNDPAK(I) + ZPNDPAT(I,M)*FACG
-            TBASPAK(I) = TBASPAK(I) + TBASPAT(I,M)*FACG
-            TVPAK  (I) = TVPAK  (I) + TVPAT  (I,M)*FACG
-            WVLPAK (I) = WVLPAK (I) + WVLPAT (I,M)*FACG
-            WVFPAK (I) = WVFPAK (I) + WVFPAT (I,M)*FACG
-            TTPAK  (I) = TTPAK  (I) + TTPAT  (I,M)*FACG
-            MVPAK  (I) = MVPAK  (I) + MVPAT  (I,M)*FACG
-            WSNOPAK(I) = WSNOPAK(I) + WSNOPAT(I,M)*FACG
-C
-            DO L=1,IGND
-              TGPAK (I,L)=TGPAK (I,L)+TGPAT(I,M,L)*FACG
-C
-C             * Convert {THLQ,THIC}->{WGL,WGF} using temporary DZG.
-C
-              IF(SANDPAT(I,M,1).EQ.-4.) THEN
-                DZG=DELZ(L)
-              ELSEIF(SANDPAT(I,M,L).EQ.-3) THEN
-                DZG=0.0
-              ELSEIF(DPTHPAT(I,M).GE.ZBOT(L)) THEN
-                DZG=DELZ(L)
-              ELSEIF(DPTHPAT(I,M).LT.(ZBOT(L)-DELZ(L)+RLIM)) THEN
-                DZG=0.0
-              ELSE
-                DZG=MAX(0.05,(DPTHPAT(I,M)-(ZBOT(L)-DELZ(L))))
-              ENDIF
-              WGLPAK(I,L)=WGLPAK(I,L)+THLQPAT(I,M,L)*DZG*RHOW*FACG
-              WGFPAK(I,L)=WGFPAK(I,L)+THICPAT(I,M,L)*DZG*RHOICE*FACG
-            ENDDO
-          ENDDO
-        ENDDO
-      ENDIF
-C----------------------------------------------------------------------
-C     * SECTION 6 - SAVE RESTART INFORMATION.
-C                   END OF TIME STEP LOOP.
-C
+      do i = 1,lonsl * ilat
+        if (flndpak(i) > 0.) then
+          do m = 1,ntld
+            facg = farepat(i,m)/flndpak(i)
+            dpthpak(i) = dpthpak(i) + dpthpat(i,m) * facg
+            zpndpak(i) = zpndpak(i) + zpndpat(i,m) * facg
+            tbaspak(i) = tbaspak(i) + tbaspat(i,m) * facg
+            tvpak  (i) = tvpak  (i) + tvpat  (i,m) * facg
+            wvlpak (i) = wvlpak (i) + wvlpat (i,m) * facg
+            wvfpak (i) = wvfpak (i) + wvfpat (i,m) * facg
+            ttpak  (i) = ttpak  (i) + ttpat  (i,m) * facg
+            mvpak  (i) = mvpak  (i) + mvpat  (i,m) * facg
+            wsnopak(i) = wsnopak(i) + wsnopat(i,m) * facg
+            !
+            do l = 1,ignd
+              tgpak (i,l) = tgpak (i,l) + tgpat(i,m,l) * facg
+              !
+              !             * convert {thlq,thic}->{wgl,wgf} using temporary dzg.
+              !
+              if (sandpat(i,m,1) == - 4.) then
+                dzg = delz(l)
+              else if (sandpat(i,m,l) == - 3) then
+                dzg = 0.0
+              else if (dpthpat(i,m) >= zbot(l)) then
+                dzg = delz(l)
+              else if (dpthpat(i,m) < (zbot(l) - delz(l) + rlim)) then
+                dzg = 0.0
+              else
+                dzg = max(0.05,(dpthpat(i,m) - (zbot(l) - delz(l))))
+              end if
+              wglpak(i,l) = wglpak(i,l) + thlqpat(i,m,l) * dzg * rhow * facg
+              wgfpak(i,l) = wgfpak(i,l) + thicpat(i,m,l) * dzg * rhoice * facg
+            end do
+          end do
+        end do
+      end if
+      !----------------------------------------------------------------------
+      !     * section 6 - save restart information.
+      !                   end of time step loop.
+      !
 
-C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
+      !     * restart data is saved on file nurs before ending job.
 
-      CALL RSTARTH(
-     1       -1,   NUSP, 
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
-     5    KOUNT,  LRLMT,   KHEM,     SG,     SH, 
-     6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
-     7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
-     8    INDXA,
-     9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, IVTAU,
-     B        P,      C,      T,     ES, 
-     C       PM,     CM,     TM,    ESM, 
-     D       PS,    PSM,   PHIS,   TRAC,   TRACM, 
-     E      GLL,LSRTOTAL,
-     F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN)
+      call rstarth( &
+                   - 1,   nusp, &
+                   lc,     lg,     lo,    lf, lair,    ls,    lh, &
+                   lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, lsa, &
+                   lev,   ibuf,   idat,  ijpak, &
+                   kount,  lrlmt,   khem,     sg,     sh, &
+                   delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps, &
+                   lay, icoord,  ptoit,  moist, itrvar, &
+                   indxa, &
+                   indxna, tracna(1,inp), tracna(1,inm), &
+                   itrlvs, itrlvf, ivtau, &
+                   p,      c,      t,     es, &
+                   pm,     cm,     tm,    esm, &
+                   ps,    psm,   phis,   trac,   tracm, &
+                   gll,lsrtotal, &
+                   xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
+                   xsrc0,  xsrcm,  xscl0,  xsclm,   tmin)
 
-        IF(MYNODE.EQ.0)                         THEN
-C
-C         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
-C         * SUCCESSFUL COMPLETION OF MODEL RUN (USED AT THE SCRIPT LEVEL)
-C         * AND CLOSE OUTPUT FILES.
-C 
-          WRITE(6,6008)
- 6008     FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***') 
-          CALL OFAPPND(98,'Switches','FORMATTED',IOS)
-          WRITE(98,9000) 'g0 0' 
- 9000     FORMAT(A4)
-          CLOSE (98)
-          CLOSE (NUPR)
-          CLOSE (NUTD)
-          CLOSE (NUINV)
-          CLOSE (NUTM)
-        ENDIF
-C
-      CALL XIT ('GCM', 0)
-C-----------------------------------------------------------------------
+      if (mynode == 0) then
+        !
+        !         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
+        !         * successful completion of model run (used at the script level)
+        !         * and close output files.
+        !
+        write(6,6008)
+        6008     format('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
+        call ofappnd(98,'Switches','FORMATTED',ios)
+        write(98,9000) 'g0 0'
+        9000     format(a4)
+        close (98)
+        close (nupr)
+        close (nutd)
+        close (nuinv)
+        close (nutm)
+      end if
+      !
+      call xit ('GCM', 0)
+      !-----------------------------------------------------------------------
 
- 6005 FORMAT ('NTRAC,NTRACA = ',2I5)
- 6015 FORMAT (' LA,LR,LM,KTR,LRLMT=',5I6)
- 6020 FORMAT (' TIM.FILT.(Z,D,T,PS,ES,X)=',1P,6E12.3)
- 6021 FORMAT (' HOR.DIFU.(Z,D,T,ES,X)=',1P,5E12.3,' S CRIT=',E12.3)
-C
-      END
+      6005 format ('NTRAC,NTRACA = ',2i5)
+      6015 format (' LA,LR,LM,KTR,LRLMT=',5i6)
+      6020 format (' TIM.FILT.(Z,D,T,PS,ES,X)=',1p,6e12.3)
+      6021 format (' HOR.DIFU.(Z,D,T,ES,X)=',1p,5e12.3,' S CRIT=',e12.3)
+      !
+    end
 #include "xit2.F"
-!> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+    !> \file
+    !> This is an example of adding text at the end of the routine.
+    !! Your detailed description of the routine can be put here, including scientific
+    !! numerics, and another other important information.
+    !! Doxygen should be able to translate LaTeX and it is possible to include
+    !! references using "\cite", for example, \cite vonSalzen2013.
+    !! Equations can be included as well, as inline equations \f$ F=ma \f$,
+    !! or in the equation environment \n
+    !! (NOTE that HTML will not number the equation but it will in LaTeX),
+    !! \f{equation}{
+    !!  F_1=ma_1
+    !! \f}
 

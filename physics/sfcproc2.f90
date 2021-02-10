@@ -1,3804 +1,4204 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE SFCPROC2(
-     1               HFSROL, HFLROL, QFSROL, TFXROW, QFXROW,
-     2               HFSROT, CDMROT, QGROT,  QFSROT,
-     3               QGROW,  CDHROW, CDMROW,  EFROW, GSNOROW,
-     +              ROF3HROL, PCPN3HROW,
-     4                FCROL,   FGROL,   FCSROL,       FGSROL,
-     5              SFCTROW,SFCQROW,SFCUROW,SFCVROW,SFCHROW,
-     6              CSALROL,SALBROL,EMISROW,CSALROT,SALBROT,EMISROT,
-     7                GTROT, SNOROT,  ANROT,RHONROT, FNROT,
-     8                TNROT,  TTROT,  TVROT, WVLROT, WVFROT,  MVROT,
-     9               SICROW,  ZNROL,SICNROW,  GTROW,
-     A              FLNDROW, FLKRROW, FLKUROW, FWATROW,
-     B              LRINROW, LRIMROW, LUINROW, LUIMROW, 
-     C              HLAKROW, LLAKROW, BLAKROW, 
-     D              LDMXROW, LZICROW,
+subroutine sfcproc2( &
+                          hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
+                          hfsrot, cdmrot, qgrot,  qfsrot, &
+                          qgrow,  cdhrow, cdmrow,  efrow, gsnorow, &
+                          rof3hrol, pcpn3hrow, &
+                          fcrol,   fgrol,   fcsrol,       fgsrol, &
+                          sfctrow,sfcqrow,sfcurow,sfcvrow,sfchrow, &
+                          csalrol,salbrol,emisrow,csalrot,salbrot,emisrot, &
+                          gtrot, snorot,  anrot,rhonrot, fnrot, &
+                          tnrot,  ttrot,  tvrot, wvlrot, wvfrot,  mvrot, &
+                          sicrow,  znrol,sicnrow,  gtrow, &
+                          flndrow, flkrrow, flkurow, fwatrow, &
+                          lrinrow, lrimrow, luinrow, luimrow, &
+                          hlakrow, llakrow, blakrow, &
+                          ldmxrow, lzicrow, &
 #if defined (cslm)
-     +              DELUROW, DTMPROW, EXPWROW, GREDROW,
-     +              NLKLROW, RHOMROW, T0LKROW, TKELROW,
-     +              TLAKROW,
-     +              FLGLROW, FNLROW,  FSGLROW,
-     +              HFCLROW, HFLLROW, HFSLROW, HMFLROW,
-     +              PILROW,  QFLROW,
+               delurow, dtmprow, expwrow, gredrow, &
+               nlklrow, rhomrow, t0lkrow, tkelrow, &
+               tlakrow, &
+               flglrow, fnlrow,  fsglrow, &
+               hfclrow, hfllrow, hfslrow, hmflrow, &
+               pilrow,  qflrow, &
 #endif
 #if defined (flake)
-     +              LSHPROW, LTICROW, LTSNROW,
-     +              LTAVROW, LTWBROW, LTMXROW,
-     +              LZSNROW, 
+               lshprow, lticrow, ltsnrow, &
+               ltavrow, ltwbrow, ltmxrow, &
+               lzsnrow, &
 #endif
-     E             ALGDVROT,ALGDNROT,ALGWVROT,ALGWNROT,
-     F              HMFNROL, DZGROW,PORGROW,FCAPROW,
-     I              BEGIROL,BEGKROL,BEGLROL,BEGOROL,BEGROL,
-     +              BWGIROL,BWGKROL,BWGLROL,BWGOROL,BWGROL,
-     J              QFSLROL,QFSOROL,
-     K              ROFROL, ROFROW, ROFOROL,ROFOROW,
-     L              SLIMROL,SLIMRsh,SLIMRlh,
-     +              QFNROL, QFVFROL,
-     M              FSGVROW,FSGGROW,FLGVROW,FLGGROW,HFSVROW,HFSGROW,
-     N              HMFVROW,HMFNROW,HFCNROW,HFCVROW,PIVFROW,PIVLROW,
-     O               PINROW, PIGROW, QFGROW, QFNROW,QFVLROW,QFVFROW,
-     P              FSGNROW,FLGNROW,HFSNROW,ROFVROW,ROFNROW,ROVGROW,
-     Q              WTRVROW,WTRNROW,WTRGROW,HFLVROW,HFLNROW,
-     R              HFLGROW,  TGROT,THLQROT,THICROT, WGFROW, WGLROW,
-     S              HFCGROW,QFVGROW,HMFGROW,GFLXROW, PETROW,  GAROW,
-     T              ROFSROW,ROFBROW,WTABROW,ILMOROW,  UEROW, HBLROW,
-     U              FCANROT,ALVCROT,ALICROT,LNZ0ROT,PAMXROT,PAMNROT,
-     V              CMASROT,ROOTROT,SANDROT,CLAYROT,ORGMROT,
-     W              DLZWROT,PORGROT, THRROT, THMROT,  BIROT,PSISROT,
-     X              GRKSROT,THRAROT,HCPSROT, TCSROT,THFCROT,PSIWROT,
-     Y              THLWROT, SOCIROT,ZBTWROT,ISNDROT,IGDRROT,
-     Z              THLROW, ULROW,  VLROW, 
-     +              VMODL,   GUSTROL,CO2ROW, DLONROW,
-     +              BSFRAC, SMFRAC, GTROWL,SNOROWL,FNROL,
-     +               VMODSO,  VMODSBS,GTROWBS,USTARBS,CDML,CDMNL,
-     +               FCANROW,LNZ0ROW,
-     +              TAROW,  QAROW,   ZRFMROW,ZRFHROW,
-     +               PREROW, RPREROW, SPREROW, SDEPROT, DRNROT,
-     +              TBASROT,  FNROW,PCPNROW, PCPNROL, SMLTROL,
-     +               FSFROL, FDLROL, FSDROL, FSVROL, FSIROL,
-     +               CSDROL, CSFROL, FSGROL, FLGROL,
-     +               FSFROT, FDLROT, FSDROT, FSVROT, FSIROT,
-     +               CSDROT, CSFROT, FSGROT, FLGROT,
-     +               FVGROW, FVNROW,SKYGROW,SKYNROW,HSEAROL,
-     +               CSZROW,PRESROW, GTAROW,  DRROW,CLDTROL,
-     +              TPNDROT,ZPNDROT, TACROT, QACROT,WSNOROT,TSFSROT,
-     +                TGROW,ZPNDROW,TBASROW,  ANROW,  TNROW,RHONROW,
-     +               SNOROW,  TVROW, WVLROW, WVFROW,  TTROW,
-     +                MVROW,WSNOROW,FAREROT,FSDBROT,FSFBROT,FSSBROT,
-     +              CSDBROT,CSFBROT,WRKAROL,WRKBROL,
-     +                 RADJ,   AREAROW, ILSL,     JL,
-     +                 JLAT,    IL1,    IL2, JLATPR,
-     +                 DELT,   IDAY,   MDAY,   INCD, KSTART,
-     +                KOUNT,   GMT,
-     +                SAVEBEG,SAVERAD,SAVE3HR,ICTEMMOD,SICN_CRT,KSALB,
-     +             RMATCROT,  RTCTMROT,  AILCROT,   PAICROT,
-     +             SLAICROT,  FCANCROT,  TODFCROT,
-     +             AILCGROT,  SLAIROT,
-     +             CFCANROT,  CALVCROT,  CALICROT,
-     +             ZOLNCROT,  CMASCROT,
-     +             CO2CG1ROT, CO2CG2ROT, CO2CS1ROT, CO2CS2ROT,
-     +             CFLUXCSROT,CFLUXCGROT,
-     +             TARTL,    FSNOWRTL, TCANORTL,  TCANSRTL,
-     +             TBARRTL,  TBARCRTL, TBARCSRTL, TBARGRTL,
-     +             TBARGSRTL,THLIQCRTL,THLIQGRTL, THICECRTL,
-     +             ANCSRTL,  ANCGRTL,  RMLCSRTL,  RMLCGRTL,
-     +             SOILCROT, LITRCROT, ROOTCROT,  STEMCROT,
-     +             GLEAFCROT,BLEAFCROT,FALLHROT,  POSPHROT,
-     +             LEAFSROT, GROWTROT, LASTRROT,  LASTSROT,
-     +             THISYLROT,STEMHROT, ROOTHROT,  TEMPCROT,
-     +             AILCBROT, BMASVROT, VEGHROT,   ROOTDROT,
-     +             CVEGROT,  CDEBROT,  CHUMROT,
-     +             PREFROT,  NEWFROT,  FCOLROT,
-     +             CVEGROW,  CDEBROW,  CHUMROW,
-     +             CLAIROW,  CFNPROW,  CFNEROW,
-     +             CFRVROW,  CFGPROW,  CFNBROW,
-     +             CFFVROW,  CFFDROW,  CFLVROW,
-     +             CFLDROW,  CFLHROW,  CBRNROW,
-     +             CFRHROW,  CFHTROW,  CFLFROW,
-     +             CFRDROW,  CFRGROW,  CFRMROW,
-     +             CVGLROW,  CVGSROW,  CVGRROW,
-     +             CFNLROW,  CFNSROW,  CFNRROW,
-     +             CH4HROW,  CH4NROW,  WFRAROW,
-     +             CW1DROW,  CW2DROW,  FCOLROW,   CURFROW,
-     +             WETFROW,  WETSROW,  LGHTROW,
-     +             CFGPROL,  CFRVROL,  CFRHROL,  CFRDROL,
-     +             REFROW, REFROT, BCSNROW, BCSNROT, DEPBROW,
-C
-C    following are CMIP6 CTEM related land cover output variables
-C
-     +             BRFRROW, C3CRROW, C4CRROW, CRPFROW,
-     +             C3GRROW, C4GRROW, GRSFROW, BDTFROW, 
-     +             BETFROW, NDTFROW, NETFROW, TREEROW,
-     +             VEGFROW, C3PFROW, C4PFROW, 
-C
-C    more additional CTEM related CMIP6 output
-C
-     +             CLNDROW)
-C
-C     * Nov 03/2018 - M.Lazare.   - Pass in GSNOROW to be accumulated and
-C     *                             saved out after.
-C     *                           - Pass in SAVE3HR, also ROF3HROL,PCPN3HROW to
-C     *                             be accumulated and saved out after.
-C     * Oct 05/2018 - M.Lazare.   - Saved CTEM fields now represent values over
-C     *                             land portion of grid cell, not over whole
-C     *                             grid cell area.
-C     * Oct 02/2018 - M.Lazare.   - Add FCOL to CTEMG so that exists on timesteps
-C     *                             where CTEM is not called, so garbage is not
-C     *                             put into FCOLROT from FCOLGAT in the call to
-C     *                             CTEMS at those timesteps.
-C     * Sep 25/2018 - M.Lazare.   - Remove setting of GTROT(IL,IOWAT)=GTROL
-C     *                             (comes directly from COUPLER_IN directly).
-C     * Aug 23/2018 - Vivek Arora - Remove PFHC and PEXF from arguments list
-C     *                             and subsequent passing to CTEM
-C     *                             Include additional CMIP6 output variables
-C     * Aug 14/2018 - M.Lazare.     - Remove GTROL.
-C     * Aug 13/2018 - M.Lazare.     - Removes first settings of GCROT (redone below).
-C     * Aug 13/2018 - M.Lazare.     - Removes IOCEAN and ICEMOD and related old
-C     *                               code to mixed-layer model.
-C     *                             - Removes "coupler_specified_bc" references.
-C     *                             - Removes {GT,SIC,SICN}ROM and {SIC,SICN}ROL.
-C     * Aug 12/2018 - M.Lazare.     Removes IOCEAN.EQ.0 section and internal arrays 
-C     *                             {DSICROW/GAT,GCROW,GCPREV,GTPREV,SICNPREV}
-C     * Aug 02/2018 - M.Lazare.   - DRNGAT increased from 0.005 to 0.1.
-C     * Aug 01/2018 - M.Lazare.     Remove unused RESROW.
-C     * Jul 30/2018 - M.Lazare.   - Unused FMIROW removed.
-C     * Mar 09/2018 - M.Lazare.   - BEG  and BWG  changed from PAK/ROW to 
-C     *                             PAL/ROL.
-C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-C     * Feb 02/2018 - M.Lazare.   Bugfix: QEVPGAT->HFLGAT in call to
-C     *                           CLASSL. 
-C     * Aug 10/2017 - M.Lazare.   - Add calculations for new FNROT
-C     *                             and FNROW now aggregated over
-C     *                             all tiles in usual manner.
-C     *                           - WSNOROT now dimensioned IM 
-C     *                             instead of NTLD to support
-C     *                             calculations over sea/lake ice.
-C     * Aug 07/2017 - M.Lazare.   New Git verison.
-C     * Mar 03/2015 - M.Lazare.   Final version for gcm18 with:
-C     *                           - Added diagnostic fields for NEMO/CICE.
-C     *                           - Seaice/snow thermodynamics now
-C     *                             done similar to previous way
-C     *                             with a single ice-sheet over
-C     *                             the grid. So, a slightly
-C     *                             modified oifpst8 is called outside
-C     *                             the gathered region, similar to
-C     *                             icadjst5.
-C     *                           - Water and ice are separate as 
-C     *                             separate tiles under the "NTWT"
-C     *                             section, so typically NTWT=2.
-C     *                             Various indices are calculated
-C     *                             as pointers into the NTWT arrays
-C     *                             to deal with water and ice 
-C     *                             separately.
-C     *                           - Background support for fractional
-C     *                             lakes is put in place. FLAKROW is
-C     *                             passed in from the initialization
-C     *                             and an empty section for lakes is 
-C     *                             added. FWATROW is calculated as a 
-C     *                             residual.
-C     *                           - As a consequence of the above,
-C     *                             a generalized GATPREP is called
-C     *                             separately for each of {land,lakes,ocean}.
-C     *                           - The dimensions of land arrays are
-C     *                             now based on NLND and not IM.
-C     *                           - The ocean/ice section has been 
-C     *                             completely revised, with separate
-C     *                             ocean/ice albedoe routines
-C     *                           - As a consequence of the above,
-C     *                             surface emissivity has been promoted
-C     *                             to a tiled EMISROT field and defined
-C     *                             for each tile appropriately. The
-C     *                             same is true for all-sky surface
-C     *                             albedo (SALBROT) and clear-sky
-C     *                             surface albedo (CSALROT).
-C     *                           - The dynamic seaice model calculations
-C     *                             have been moved out of OIFPST_ into
-C     *                             this routine.
-C     *                           - If running with CTEM read through
-C     *                             the coupler, we fool CLASST into
-C     *                             thinking that we are not running
-C     *                             with CTEM, so that the CLASS
-C     *                             canopy resistance is used. This
-C     *                             is done by defining locally a new
-C     *                             variable ICTEMMODT accordingly
-C     *                             and passing that into CLASST as
-C     *                             ICTEMMOD. Note that for CLASSA,
-C     *                             we still pass in ICTEMMOD so that
-C     *                             the CTEM calculations are done there.
-C     *                             This approach may be revisited!!!
-C     *                           - The drainage field is set to a
-C     *                             lower value of 0.005.
-C     *                           - The land surface albedo is now
-C     *                             based on a look-up table pointing
-C     *                             into a new initialization SOCI
-C     *                             (soil colour index) field.
-C     * Oct 28/2014 - M.Lazare.   Interim version SFCPROC2 for gcm18 to 
-C     *                           support general tiling (not just land)
-C     *                           integrated with fractional land
-C     *                           mask:
-C     *                           - The number of tiles for land,
-C     *                             lake and water/ice are
-C     *                             specified (as input) as:
-C     *                             NTLD, NTLK AND NTWT,
-C     *                             respectively. These **must** sum
-C     *                             to IM, the total number of tiles,
-C     *                             or an abort condition is generated.
-C     *                             Also, that must **always** be the 
-C     *                             tiling sequence order.
-C     *                           - Added NTLD,NTLK and NTWT
-C     *                             to call.
-C     *                           - Added {ILKMOS,JLKMOS} in addition
-C     *                             to {ILMOS,JLMOS} and {IWMOS,JWMOS}
-C     *                             and we use start/end indexes to access 
-C     *                             the appropriate sections for each of
-C     *                             the land,lake and water/ice. 
-C     *                           - Call to new GATPREP2 to support
-C     *                             the above philosophy.
-C     *                           - A placeholder is created for
-C     *                             the lakes code.
-C     *                           - MIDROT is removed since not used
-C     *                             in the new formulation.
-C     *                           - The fractional area of land within
-C     *                             a grid square (FLNDROW) is 
-C     *                             used to do calculations
-C     *                             grid fractions of water and land
-C     *                             within each grid square. 
-C     *                           - In-line COISS code into water/ice
-C     *                             subsection and adjust to fit new
-C     *                             methodology.
-C     *                           - ALTGROL removed for land, replaced
-C     *                             by usual CSALROL and SALBROL, with
-C     *                             CSALGAT,SALBGAT now
-C     *                             defined/declared/calculated over
-C     *                             land.
-C     *                           - Remove unused ALSWROL and ALLWROL.
-C     *                             Now, ALSWGAT and ALLWGAT, which
-C     *                             used to be scattered into the ROL
-C     *                             counterparts, are stored into ALTG
-C     *                             for Jason's 4-band formulation.
-C     *                           - TISLROW and TZSROW are removed
-C     *                             since the gathered arrays are
-C     *                             now used for ocean/ice now also.
-C     *                           - GTROT added and used similar to SNOROT.
-C     *                           - Ocean BC now done in gathered space
-C     *                             (over water/ice).
-C     *                           - DSICROW removed (physics too), since
-C     *                             only needed internally as DSICGAT. 
-C     *                             FLNDROW is passed in and gathered/
-C     *                             scattered, used to define changed
-C     *                             FAREGAT.
-C     *                           - Remove MASKGAT which is not needed
-C     *                             with the new PHSIL7.
-C     *                           - Set GCROW=-1. if MASKROW=-1. near
-C     *                             the end of the routine, needed for
-C     *                             fractional land mask.
-C     * Nov 22/2013 - M.Lazare.   Cosmetic change to remove GFLXROT
-C     *                           and accumulate over gathered tiles.
-C     *                           This required a change to not
-C     *                           scatter GFLXGAT into GFLXROT in
-C     *                           CLASSS.
-C     * Nov 17/2013 - M.Lazare/   Final version for gcm17:
-C     *               M.Namazi/   - ZSNMAX1 passed into BCCONC
-C     *               J.Cole/       instead of ZSNMAX and ZSNMAX2 
-C     *               K.Vonsalzen.  passed into RDSDPS instead of
-C     *                             ZSNMAX and these values now
-C     *                             defined, based on "pla" switch.
-C     *                           - Proper calculation of ROFN
-C     *                             accumulated diagnostic array
-C     *                             (several places).
-C     *                           - Set AN to zero if SNO is zero
-C     *                             (consistency checks) for both
-C     *                             land and water/ice.
-C     *                           - No snowfall melt term for BEGROL
-C     *                             over water.
-C     *                           - No SNOROW term in call to BCCONC
-C     *                             in conjunction with changes in
-C     *                             that routine (not used).                 
-C     * Aug 29/2013 - M.Lazare.   - Bugfix which removes
-C     *                             "ELSEWHERE" after snowgrain
-C     *                             size calculations over seaice.
-C     * Aug 19/2013 - M.Lazare.   - Move calculation of QFXGAT
-C     *                             from CLASST to CLASSW, to be
-C     *                             consistent with modifcation to
-C     *                             QFSGAT done in CLASSW.
-C     * Aug  6/2013 - M.Lazare/   - Implement code changes
-C     *               M.Namazi/     to support CTEM.
-C     *               J.Cole/     - Change BEG calculation for
-C     *               D.Verseghy/   more accurate and
-C     *               V.Aurora.     consistent energy conservation.
-C     *                             BEGROL over water now includes
-C     *                             melting of snowfall, while
-C     *                             BEGROL over land now includes
-C     *                             the contribution of all canopy,
-C     *                             snow and ground energy terms.
-C     *                           - Add code for new
-C     *                             "coupler_specified_bc" option.
-C     *                           - Set drainage formulation to
-C     *                             that of CLASS_v2.7.
-C     *                           - Implement extensive code
-C     *                             changes to support new
-C     *                             "isnoalb" cpp option.
-C     *                           - Revised calls to new PSIZES_17
-C     *                             and revised COISS.
-C     *                           - DRNGAT=0.1 everywhere.
-C     * Jan 06/2012 - M.Lazare.   Properly declare PRESGAT to be of
-C     *                           size ILGM instead of ILG. 
-C     * Nov 26/2011 - M.Lazare.   Support for CTEM in CLASSA/APREP,
-C     *                           including passing through new
-C     *                           coupler field PAIC.
-C     * Nov 23/2011 - M.Lazare.   Default now IPCP=4, with RPREROW
-C     *                           and SPREROW passed in and then
-C     *                           into COISS.
-C     * Oct 21/2011 - M.Lazare.   Ocean/ice code now self-contained
-C     *                           in a new called subroutine "COISS"
-C     *                           and this renamed from CLASS15J to
-C     *                           SFCPROC.     
-C     * Oct 18/2011 - M.Lazare.   Pass IGDR through the machinery, 
-C     *                           originating in CLASSB, so that one
-C     *                           consistent calculation is used
-C     *                           in GRDRAN/GRINFL/WEND.
-C     * Oct 13/2011 - M.Lazare.   - Remove TSFGAT.
-C     * Oct 07/2011 - M.Lazare.   - Add QLWAVG as an internal work array
-C     *                             output from CLASST (instead of being
-C     *                             internal to CLASST) to accomodate RPN.
-C     *                           - Gather VMODGAT from VMODL in CLASSG 
-C     *                             and use in CLASST (with possible
-C     *                             gustiness effect) instead of calculating
-C     *                             it internally (as "VA").
-C     * Oct 06/2011 - M.Lazare.   Add: GFLX,GA,HBL,PET,ILMO,ROFB,ROFS,UE,WTAB.
-C     * SEP 08/2011 - M.LAZARE/   NEW VERSION FOR GCM15J:
-C     *               E.CHAN.     - ENV,QROWL,DSHJL REMOVED (UNUSED).
-C     *                           - NEW VERSION CLASS 3.5 REPLACING 2.7X.
-C     * MAY 10/2010 - M.LAZARE.   PREVIOUS VERSION FOR GCM15I:
-C     *                           - BSFRAC DEFINED INSTEAD OF (1.-VGFRAC),
-C     *                             IN CONJUNCTION WITH CHANGES TO
-C     *                             PHYSICS DRIVER.
-C     *                           - CTEM IMPLEMENTATION WITH CPP
-C     *                             DIRECTIVES.
-C     *                           - ADD DIAGNOSTIC CALCULATION OF
-C     *                             SURFACE RELATIVE HUMIDITY.
-C     *                           - REVISED CALLS TO NEW SUBROUTINE
-C     *                             VERSIONS: PHSIL6,ICADJST4,OIFLUX9,
-C     *                             CLASSA7,CLASST9.
-C     *                           - CONDITIONAL SECTIONS ON IOCEAN
-C     *                             COMBINED NEAR BEGINNING OF ROUTINE,
-C     *                             MOVING DEFINITION OF SICN_CRT
-C     *                             INSIDE (REPLACING UPDATE DIRECTIVE
-C     *                             BY CPP DIRECTIVE) AND ALSO DEFINING
-C     *                             SICN_CRT=0.15 FOR COUPLED RUNS EVEN
-C     *                             THOUGH NOT USED AT THE MOMENT.
-C     *                           - INITIALIZE QG,ROF,EF GATHERED
-C     *                             ARRAYS (LIKE DID IN GEM).
-C     * FEB 23/2009 - M.LAZARE.   PREVIOUS VERSION CLASS15H FOR GCM15H:
-C     *                           - REMOVE UNNEEDED DEFINITIONS OF
-C     *                             "ROFTMP", "EFTMP" AND "QGTMP"
-C     *                             BEFORE CLEAR-SKY CALL TO OIFPRP8.
-C     *                             THESE ARE NOT NEEDED AS THEY ARE
-C     *                             WELL-DEFINED OUTPUT FOR THAT ROUTINE.  
-C     *                           - USES NEW "PSIZES_15H".
-C     * JAN 17/2008 - M.LAZARE.   PREVIOUS VERSION CLASS15G FOR GCM15G:
-C     *                           - PASS IN EMISS (SURFACE EMISSIVITY)
-C     *                             AND USE IN SURFACE ENERGY BALANCE
-C     *                             CALCULATION.
-C     *                           - ZSPD PASSED IN FROM PHYSICS (AS
-C     *                             VMODL) INSTEAD OF GUSTROL, SINCE
-C     *                             ZSPD CONTAINS GUSINESS EFFECT 
-C     *                             ALREADY. A GATHERED ARRAY VMODGAT
-C     *                             IS THUS DEFINED INSTEAD OF GUSTGAT
-C     *                             AND VMODGAT IS USED DIRECTLY
-C     *                             IN SUBSEQUENT ROUTINES.
-C     *                           - CALLS NEW ROUTINES: OIFPRP8,
-C     *                             OIFLUX8, CLASSA6, CLASST8,
-C     *                             CLASSW7, PSIZES_15G.
-C     * JUN 26/2006 - M.LAZARE.   PREVIOUS VERSION CLASS15F FOR GCM15F:
-C     *                           - DEFINE TWO NEW GATHERED 1-D FIELDS
-C     *                             (DLONGAT,RADJGAT) AND PASS THESE
-C     *                             TO CLASSA5 (AND THEN ON TO APREP3),
-C     *                             INSTEAD OF PASSING UNGATHERED
-C     *                             FIELDS AND "ILAND" GATHERED INDEX
-C     *                             COUNTER. THIS HELPS WITH PLUG
-C     *                             COMPATABILITY BETWEEN GCM/RCM USE
-C     *                             AND STAND-ALONE USE, AND HELPS
-C     *                             RESOLVING ISSUES OF REAL VS REAL*8.
-C     *                           - USE VARIABLES INSTEAD OF CONSTANTS
-C     *                             IN INTRINSICS SUCH AS "MAX" OR 
-C     *                             "MIN", TO ENABLE COMPILING WITH
-C     *                             IMPLICIT REAL*8 IN 32-BIT MODE.  
-C     *                           - DELT,IDAY,MDAY,INCD PASSED THROUGH 
-C     *                             CALL AND "TIMES" COMMON BLOCK REMOVED.
-C     *                           - INTERNAL WORKSPACE "WRK" AND ASSOCIATED
-C     *                             POINTERS NO LONGER USED - ALL ROUTINES
-C     *                             USE THEIR OWN INTERNAL WORKSPACE. THIS
-C     *                             RESULTS IN NEW ROUTINES WITH ASSOCIATED
-C     *                             REVISED CALLS: ICADJST3,OIFLUX7,OIFPST6,
-C     *                             CLASSA5,CLASST7,CLASSW6.
-C     *                           - FOR EXTRA CALL TO OIFPRP6 FOR CLEAR-SKY
-C     *                             CALCULATIONS, THE USE OF "WRK" AND
-C     *                             ASSOCIATED POINTERS IS REPLACED BY 
-C     *                             NEW INTERNAL WORK ARRAYS: SNOTMP,ROFTMP,
-C     *                             EFTMP,QGTMP,ANTMP.   
-C     *                           - "USES" PSIZES_15F INSTEAD OF PSIZES_15D. 
-C     *                           - CALLS NEW OIFPRP7 INSTEAD OF OIFPRP6,
-C     *                             IE UNUSED COMMON BLOCK "EPSICE" REMOVED).
-C     *                           - CALLS NEW PHSIL5 INSTEAD OF PHSIL4,  
-C     *                             IE VARIABLES NOT CONSTANTS PASSED TO
-C     *                             INTRINSICS SUCH AS "MAX".
-C     * DEC 15/2005 - M.LAZARE.   PREVIOUS VERSION CLASS15D FOR GCM15D/E:
-C     *                           - "USES" PSIZES_15D INSTEAD OF PSIZES_15B.
-C     *                           - NOW PASSES IN SPACE FOR WORK ARRAY GUSTL
-C     *                             AND SCATTERS THIS TO GUSTROL, WHICH IS
-C     *                             PASSED BACK TO AGCM AND SUBSEQUENTLY 
-C     *                             USED.
-C     *                           - CALLS NEW VERSION OF ROUTINES WHICH
-C     *                             NOW CALCULATE THIS GUSTINESS FIELD:
-C     *                             CLASST6,OIFPRP6,OIFLUX6.  
-C     *                           - CALLS NEW CLASSA4 WHICH IN TURN CALLS
-C     *                             NEW GRALB3, FOR REVISED DRY SOIL
-C     *                             SURFACE ALBEDO. 
-C     *                           - USES NEW PSIZES_15I MODULE.
-C
-      USE PSIZES_19
-C
-      IMPLICIT REAL   (A-H,O-Z),
-     +INTEGER (I-N)
-C*************************************************************************
-C     * DRIVER ROUTINE FOR "CLASS" (CANADIAN LAND SURFACE SCHEME) (GCM15J).
-C*************************************************************************
-C
-C     * GATHERED ARRAY SIZES.
-C
-      INTEGER, PARAMETER :: ILGLC=ILGL*ICAN
-      INTEGER, PARAMETER :: ILGIM=ILG*IM
-C
-C     * SURFACE TYPE INFORMATION ARRAYS (FRACTIONS).
-C
-      REAL, DIMENSION(ILG)  :: FLNDROW 		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)  :: FLKRROW		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)  :: FLKUROW		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)  :: FWATROW 		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM) :: FLKRGAT		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM) :: FLKUGAT		!<Variable description\f$[units]\f$
-C
-C     * Arrays to calculate soil albedo.
-C
-      REAL, DIMENSION(ILG)     :: ALGWVROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     :: ALGWNROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     :: ALGDVROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     :: ALGDNROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG)     :: ALGWVGAT,ALGWNGAT,ALGDVGAT,ALGDNGAT
+                          algdvrot,algdnrot,algwvrot,algwnrot, &
+                          hmfnrol, dzgrow,porgrow,fcaprow, &
+                          begirol,begkrol,beglrol,begorol,begrol, &
+                          bwgirol,bwgkrol,bwglrol,bwgorol,bwgrol, &
+                          qfslrol,qfsorol, &
+                          rofrol, rofrow, roforol,roforow, &
+                          slimrol,slimrsh,slimrlh, &
+                          qfnrol, qfvfrol, &
+                          fsgvrow,fsggrow,flgvrow,flggrow,hfsvrow,hfsgrow, &
+                          hmfvrow,hmfnrow,hfcnrow,hfcvrow,pivfrow,pivlrow, &
+                          pinrow, pigrow, qfgrow, qfnrow,qfvlrow,qfvfrow, &
+                          fsgnrow,flgnrow,hfsnrow,rofvrow,rofnrow,rovgrow, &
+                          wtrvrow,wtrnrow,wtrgrow,hflvrow,hflnrow, &
+                          hflgrow,  tgrot,thlqrot,thicrot, wgfrow, wglrow, &
+                          hfcgrow,qfvgrow,hmfgrow,gflxrow, petrow,  garow, &
+                          rofsrow,rofbrow,wtabrow,ilmorow,  uerow, hblrow, &
+                          fcanrot,alvcrot,alicrot,lnz0rot,pamxrot,pamnrot, &
+                          cmasrot,rootrot,sandrot,clayrot,orgmrot, &
+                          dlzwrot,porgrot, thrrot, thmrot,  birot,psisrot, &
+                          grksrot,thrarot,hcpsrot, tcsrot,thfcrot,psiwrot, &
+                          thlwrot, socirot,zbtwrot,isndrot,igdrrot, &
+                          thlrow, ulrow,  vlrow, &
+                          vmodl,   gustrol,co2row, dlonrow, &
+                          bsfrac, smfrac, gtrowl,snorowl,fnrol, &
+                          vmodso,  vmodsbs,gtrowbs,ustarbs,cdml,cdmnl, &
+                          fcanrow,lnz0row, &
+                          tarow,  qarow,   zrfmrow,zrfhrow, &
+                          prerow, rprerow, sprerow, sdeprot, drnrot, &
+                          tbasrot,  fnrow,pcpnrow, pcpnrol, smltrol, &
+                          fsfrol, fdlrol, fsdrol, fsvrol, fsirol, &
+                          csdrol, csfrol, fsgrol, flgrol, &
+                          fsfrot, fdlrot, fsdrot, fsvrot, fsirot, &
+                          csdrot, csfrot, fsgrot, flgrot, &
+                          fvgrow, fvnrow,skygrow,skynrow,hsearol, &
+                          cszrow,presrow, gtarow,  drrow,cldtrol, &
+                          tpndrot,zpndrot, tacrot, qacrot,wsnorot,tsfsrot, &
+                          tgrow,zpndrow,tbasrow,  anrow,  tnrow,rhonrow, &
+                          snorow,  tvrow, wvlrow, wvfrow,  ttrow, &
+                          mvrow,wsnorow,farerot,fsdbrot,fsfbrot,fssbrot, &
+                          csdbrot,csfbrot,wrkarol,wrkbrol, &
+                          radj,   arearow, ilsl,     jl, &
+                          jlat,    il1,    il2, jlatpr, &
+                          delt,   iday,   mday,   incd, kstart, &
+                          kount,   gmt, &
+                          savebeg,saverad,save3hr,ictemmod,sicn_crt,ksalb, &
+                          rmatcrot,  rtctmrot,  ailcrot,   paicrot, &
+                          slaicrot,  fcancrot,  todfcrot, &
+                          ailcgrot,  slairot, &
+                          cfcanrot,  calvcrot,  calicrot, &
+                          zolncrot,  cmascrot, &
+                          co2cg1rot, co2cg2rot, co2cs1rot, co2cs2rot, &
+                          cfluxcsrot,cfluxcgrot, &
+                          tartl,    fsnowrtl, tcanortl,  tcansrtl, &
+                          tbarrtl,  tbarcrtl, tbarcsrtl, tbargrtl, &
+                          tbargsrtl,thliqcrtl,thliqgrtl, thicecrtl, &
+                          ancsrtl,  ancgrtl,  rmlcsrtl,  rmlcgrtl, &
+                          soilcrot, litrcrot, rootcrot,  stemcrot, &
+                          gleafcrot,bleafcrot,fallhrot,  posphrot, &
+                          leafsrot, growtrot, lastrrot,  lastsrot, &
+                          thisylrot,stemhrot, roothrot,  tempcrot, &
+                          ailcbrot, bmasvrot, veghrot,   rootdrot, &
+                          cvegrot,  cdebrot,  chumrot, &
+                          prefrot,  newfrot,  fcolrot, &
+                          cvegrow,  cdebrow,  chumrow, &
+                          clairow,  cfnprow,  cfnerow, &
+                          cfrvrow,  cfgprow,  cfnbrow, &
+                          cffvrow,  cffdrow,  cflvrow, &
+                          cfldrow,  cflhrow,  cbrnrow, &
+                          cfrhrow,  cfhtrow,  cflfrow, &
+                          cfrdrow,  cfrgrow,  cfrmrow, &
+                          cvglrow,  cvgsrow,  cvgrrow, &
+                          cfnlrow,  cfnsrow,  cfnrrow, &
+                          ch4hrow,  ch4nrow,  wfrarow, &
+                          cw1drow,  cw2drow,  fcolrow,   curfrow, &
+                          wetfrow,  wetsrow,  lghtrow, &
+                          cfgprol,  cfrvrol,  cfrhrol,  cfrdrol, &
+                          refrow, refrot, bcsnrow, bcsnrot, depbrow, &
+  !
+  !    following are cmip6 ctem related land cover output variables
+  !
+                          brfrrow, c3crrow, c4crrow, crpfrow, &
+                          c3grrow, c4grrow, grsfrow, bdtfrow, &
+                          betfrow, ndtfrow, netfrow, treerow, &
+                          vegfrow, c3pfrow, c4pfrow, &
+  !
+  !    more additional ctem related cmip6 output
+  !
+                          clndrow)
+  !
+  !     * nov 03/2018 - m.lazare.   - pass in gsnorow to be accumulated and
+  !     *                             saved out after.
+  !     *                           - pass in save3hr, also rof3hrol,pcpn3hrow to
+  !     *                             be accumulated and saved out after.
+  !     * oct 05/2018 - m.lazare.   - saved ctem fields now represent values over
+  !     *                             land portion of grid cell, not over whole
+  !     *                             grid cell area.
+  !     * oct 02/2018 - m.lazare.   - add fcol to ctemg so that exists on timesteps
+  !     *                             where ctem is not called, so garbage is not
+  !     *                             put into fcolrot from fcolgat in the call to
+  !     *                             ctems at those timesteps.
+  !     * sep 25/2018 - m.lazare.   - remove setting of gtrot(il,iowat)=gtrol
+  !     *                             (comes directly from coupler_in directly).
+  !     * aug 23/2018 - vivek arora - remove pfhc and pexf from arguments list
+  !     *                             and subsequent passing to ctem
+  !     *                             include additional cmip6 output variables
+  !     * aug 14/2018 - m.lazare.     - remove gtrol.
+  !     * aug 13/2018 - m.lazare.     - removes first settings of gcrot (redone below).
+  !     * aug 13/2018 - m.lazare.     - removes iocean and icemod and related old
+  !     *                               code to mixed-layer model.
+  !     *                             - removes "coupler_specified_bc" references.
+  !     *                             - removes {gt,sic,sicn}rom and {sic,sicn}rol.
+  !     * aug 12/2018 - m.lazare.     removes iocean==0 section and internal arrays
+  !     *                             {dsicrow/gat,gcrow,gcprev,gtprev,sicnprev}
+  !     * aug 02/2018 - m.lazare.   - drngat increased from 0.005 to 0.1.
+  !     * aug 01/2018 - m.lazare.     remove unused resrow.
+  !     * jul 30/2018 - m.lazare.   - unused fmirow removed.
+  !     * mar 09/2018 - m.lazare.   - beg  and bwg  changed from pak/row to
+  !     *                             pal/rol.
+  !     * feb 27/2018 - m.lazare.   - qfsl and begl changed from pak/row to
+  !     *                             pal/rol.
+  !     *                           - added {begk,bwgk,bwgl,qfso}.
+  !     * feb 02/2018 - m.lazare.   bugfix: qevpgat->hflgat in call to
+  !     *                           classl.
+  !     * aug 10/2017 - m.lazare.   - add calculations for new fnrot
+  !     *                             and fnrow now aggregated over
+  !     *                             all tiles in usual manner.
+  !     *                           - wsnorot now dimensioned im
+  !     *                             instead of ntld to support
+  !     *                             calculations over sea/lake ice.
+  !     * aug 07/2017 - m.lazare.   new git verison.
+  !     * mar 03/2015 - m.lazare.   final version for gcm18 with:
+  !     *                           - added diagnostic fields for nemo/cice.
+  !     *                           - seaice/snow thermodynamics now
+  !     *                             done similar to previous way
+  !     *                             with a single ice-sheet over
+  !     *                             the grid. so, a slightly
+  !     *                             modified oifpst8 is called outside
+  !     *                             the gathered region, similar to
+  !     *                             icadjst5.
+  !     *                           - water and ice are separate as
+  !     *                             separate tiles under the "NTWT"
+  !     *                             section, so typically ntwt=2.
+  !     *                             various indices are calculated
+  !     *                             as pointers into the ntwt arrays
+  !     *                             to deal with water and ice
+  !     *                             separately.
+  !     *                           - background support for fractional
+  !     *                             lakes is put in place. flakrow is
+  !     *                             passed in from the initialization
+  !     *                             and an empty section for lakes is
+  !     *                             added. fwatrow is calculated as a
+  !     *                             residual.
+  !     *                           - as a consequence of the above,
+  !     *                             a generalized gatprep is called
+  !     *                             separately for each of {land,lakes,ocean}.
+  !     *                           - the dimensions of land arrays are
+  !     *                             now based on nlnd and not im.
+  !     *                           - the ocean/ice section has been
+  !     *                             completely revised, with separate
+  !     *                             ocean/ice albedoe routines
+  !     *                           - as a consequence of the above,
+  !     *                             surface emissivity has been promoted
+  !     *                             to a tiled emisrot field and defined
+  !     *                             for each tile appropriately. the
+  !     *                             same is true for all-sky surface
+  !     *                             albedo (salbrot) and clear-sky
+  !     *                             surface albedo (csalrot).
+  !     *                           - the dynamic seaice model calculations
+  !     *                             have been moved out of oifpst_ into
+  !     *                             this routine.
+  !     *                           - if running with ctem read through
+  !     *                             the coupler, we fool classt into
+  !     *                             thinking that we are not running
+  !     *                             with ctem, so that the class
+  !     *                             canopy resistance is used. this
+  !     *                             is done by defining locally a new
+  !     *                             variable ictemmodt accordingly
+  !     *                             and passing that into classt as
+  !     *                             ictemmod. note that for classa,
+  !     *                             we still pass in ictemmod so that
+  !     *                             the ctem calculations are done there.
+  !     *                             this approach may be revisited !! !
+  !     *                           - the drainage field is set to a
+  !     *                             lower value of 0.005.
+  !     *                           - the land surface albedo is now
+  !     *                             based on a look-up table pointing
+  !     *                             into a new initialization soci
+  !     *                             (soil colour index) field.
+  !     * oct 28/2014 - m.lazare.   interim version sfcproc2 for gcm18 to
+  !     *                           support general tiling (not just land)
+  !     *                           integrated with fractional land
+  !     *                           mask:
+  !     *                           - the number of tiles for land,
+  !     *                             lake and water/ice are
+  !     *                             specified (as input) as:
+  !     *                             ntld, ntlk and ntwt,
+  !     *                             respectively. these **must** sum
+  !     *                             to im, the total number of tiles,
+  !     *                             or an abort condition is generated.
+  !     *                             also, that must **always** be the
+  !     *                             tiling sequence order.
+  !     *                           - added ntld,ntlk and ntwt
+  !     *                             to call.
+  !     *                           - added {ilkmos,jlkmos} in addition
+  !     *                             to {ilmos,jlmos} and {iwmos,jwmos}
+  !     *                             and we use start/end indexes to access
+  !     *                             the appropriate sections for each of
+  !     *                             the land,lake and water/ice.
+  !     *                           - call to new gatprep2 to support
+  !     *                             the above philosophy.
+  !     *                           - a placeholder is created for
+  !     *                             the lakes code.
+  !     *                           - midrot is removed since not used
+  !     *                             in the new formulation.
+  !     *                           - the fractional area of land within
+  !     *                             a grid square (flndrow) is
+  !     *                             used to do calculations
+  !     *                             grid fractions of water and land
+  !     *                             within each grid square.
+  !     *                           - in-line coiss code into water/ice
+  !     *                             subsection and adjust to fit new
+  !     *                             methodology.
+  !     *                           - altgrol removed for land, replaced
+  !     *                             by usual csalrol and salbrol, with
+  !     *                             csalgat,salbgat now
+  !     *                             defined/declared/calculated over
+  !     *                             land.
+  !     *                           - remove unused alswrol and allwrol.
+  !     *                             now, alswgat and allwgat, which
+  !     *                             used to be scattered into the rol
+  !     *                             counterparts, are stored into altg
+  !     *                             for Jason's 4-band formulation.
+  !     *                           - tislrow and tzsrow are removed
+  !     *                             since the gathered arrays are
+  !     *                             now used for ocean/ice now also.
+  !     *                           - gtrot added and used similar to snorot.
+  !     *                           - ocean bc now done in gathered space
+  !     *                             (over water/ice).
+  !     *                           - dsicrow removed (physics too), since
+  !     *                             only needed internally as dsicgat.
+  !     *                             flndrow is passed in and gathered/
+  !     *                             scattered, used to define changed
+  !     *                             faregat.
+  !     *                           - remove maskgat which is not needed
+  !     *                             with the new phsil7.
+  !     *                           - set gcrow=-1. if maskrow=-1. near
+  !     *                             the end of the routine, needed for
+  !     *                             fractional land mask.
+  !     * nov 22/2013 - m.lazare.   cosmetic change to remove gflxrot
+  !     *                           and accumulate over gathered tiles.
+  !     *                           this required a change to not
+  !     *                           scatter gflxgat into gflxrot in
+  !     *                           classs.
+  !     * nov 17/2013 - m.lazare/   final version for gcm17:
+  !     *               m.namazi/   - zsnmax1 passed into bcconc
+  !     *               j.cole/       instead of zsnmax and zsnmax2
+  !     *               k.vonsalzen.  passed into rdsdps instead of
+  !     *                             zsnmax and these values now
+  !     *                             defined, based on "pla" switch.
+  !     *                           - proper calculation of rofn
+  !     *                             accumulated diagnostic array
+  !     *                             (several places).
+  !     *                           - set an to zero if sno is zero
+  !     *                             (consistency checks) for both
+  !     *                             land and water/ice.
+  !     *                           - no snowfall melt term for begrol
+  !     *                             over water.
+  !     *                           - no snorow term in call to bcconc
+  !     *                             in conjunction with changes in
+  !     *                             that routine (not used).
+  !     * aug 29/2013 - m.lazare.   - bugfix which removes
+  !     *                             "ELSEWHERE" after snowgrain
+  !     *                             size calculations over seaice.
+  !     * aug 19/2013 - m.lazare.   - move calculation of qfxgat
+  !     *                             from classt to classw, to be
+  !     *                             consistent with modifcation to
+  !     *                             qfsgat done in classw.
+  !     * aug  6/2013 - m.lazare/   - implement code changes
+  !     *               m.namazi/     to support ctem.
+  !     *               j.cole/     - change beg calculation for
+  !     *               d.verseghy/   more accurate and
+  !     *               v.aurora.     consistent energy conservation.
+  !     *                             begrol over water now includes
+  !     *                             melting of snowfall, while
+  !     *                             begrol over land now includes
+  !     *                             the contribution of all canopy,
+  !     *                             snow and ground energy terms.
+  !     *                           - add code for new
+  !     *                             "coupler_specified_bc" option.
+  !     *                           - set drainage formulation to
+  !     *                             that of class_v2.7.
+  !     *                           - implement extensive code
+  !     *                             changes to support new
+  !     *                             "ISNOALB" cpp option.
+  !     *                           - revised calls to new psizes_17
+  !     *                             and revised coiss.
+  !     *                           - drngat=0.1 everywhere.
+  !     * jan 06/2012 - m.lazare.   properly declare presgat to be of
+  !     *                           size ilgm instead of ilg.
+  !     * nov 26/2011 - m.lazare.   support for ctem in classa/aprep,
+  !     *                           including passing through new
+  !     *                           coupler field paic.
+  !     * nov 23/2011 - m.lazare.   default now ipcp=4, with rprerow
+  !     *                           and sprerow passed in and then
+  !     *                           into coiss.
+  !     * oct 21/2011 - m.lazare.   ocean/ice code now self-contained
+  !     *                           in a new called subroutine "COISS"
+  !     *                           and this renamed from class15j to
+  !     *                           sfcproc.
+  !     * oct 18/2011 - m.lazare.   pass igdr through the machinery,
+  !     *                           originating in classb, so that one
+  !     *                           consistent calculation is used
+  !     *                           in grdran/grinfl/wend.
+  !     * oct 13/2011 - m.lazare.   - remove tsfgat.
+  !     * oct 07/2011 - m.lazare.   - add qlwavg as an internal work array
+  !     *                             output from classt (instead of being
+  !     *                             internal to classt) to accomodate rpn.
+  !     *                           - gather vmodgat from vmodl in classg
+  !     *                             and use in classt (with possible
+  !     *                             gustiness effect) instead of calculating
+  !     *                             it internally (as "VA").
+  !     * oct 06/2011 - m.lazare.   add: gflx,ga,hbl,pet,ilmo,rofb,rofs,ue,wtab.
+  !     * sep 08/2011 - m.lazare/   new version for gcm15j:
+  !     *               e.chan.     - env,qrowl,dshjl removed (unused).
+  !     *                           - new version class 3.5 replacing 2.7x.
+  !     * may 10/2010 - m.lazare.   previous version for gcm15i:
+  !     *                           - bsfrac defined instead of (1.-vgfrac),
+  !     *                             in conjunction with changes to
+  !     *                             physics driver.
+  !     *                           - ctem implementation with cpp
+  !     *                             directives.
+  !     *                           - add diagnostic calculation of
+  !     *                             surface relative humidity.
+  !     *                           - revised calls to new subroutine
+  !     *                             versions: phsil6,icadjst4,oiflux9,
+  !     *                             classa7,classt9.
+  !     *                           - conditional sections on iocean
+  !     *                             combined near beginning of routine,
+  !     *                             moving definition of sicn_crt
+  !     *                             inside (replacing update directive
+  !     *                             by cpp directive) and also defining
+  !     *                             sicn_crt=0.15 for coupled runs even
+  !     *                             though not used at the moment.
+  !     *                           - initialize qg,rof,ef gathered
+  !     *                             arrays (like did in gem).
+  !     * feb 23/2009 - m.lazare.   previous version class15h for gcm15h:
+  !     *                           - remove unneeded definitions of
+  !     *                             "ROFTMP", "EFTMP" and "QGTMP"
+  !     *                             before clear-sky call to oifprp8.
+  !     *                             these are not needed as they are
+  !     *                             well-defined output for that routine.
+  !     *                           - uses new "PSIZES_15H".
+  !     * jan 17/2008 - m.lazare.   previous version class15g for gcm15g:
+  !     *                           - pass in emiss (surface emissivity)
+  !     *                             and use in surface energy balance
+  !     *                             calculation.
+  !     *                           - zspd passed in from physics (as
+  !     *                             vmodl) instead of gustrol, since
+  !     *                             zspd contains gusiness effect
+  !     *                             already. a gathered array vmodgat
+  !     *                             is thus defined instead of gustgat
+  !     *                             and vmodgat is used directly
+  !     *                             in subsequent routines.
+  !     *                           - calls new routines: oifprp8,
+  !     *                             oiflux8, classa6, classt8,
+  !     *                             classw7, psizes_15g.
+  !     * jun 26/2006 - m.lazare.   previous version class15f for gcm15f:
+  !     *                           - define two new gathered 1-d fields
+  !     *                             (dlongat,radjgat) and pass these
+  !     *                             to classa5 (and then on to aprep3),
+  !     *                             instead of passing ungathered
+  !     *                             fields and "ILAND" gathered index
+  !     *                             counter. this helps with plug
+  !     *                             compatability between gcm/rcm use
+  !     *                             and stand-alone use, and helps
+  !     *                             resolving issues of real :: vs real*8.
+  !     *                           - use variables instead of constants
+  !     *                             in intrinsics such as "MAX" or
+  !     *                             "MIN", to enable compiling with
+  !     *                             implicit real*8 :: in 32-bit mode.
+  !     *                           - delt,iday,mday,incd passed through
+  !     *                             call and "TIMES" common block removed.
+  !     *                           - internal workspace "WRK" and associated
+  !     *                             pointers no longer used - all routines
+  !     *                             use their own internal workspace. this
+  !     *                             results in new routines with associated
+  !     *                             revised calls: icadjst3,oiflux7,oifpst6,
+  !     *                             classa5,classt7,classw6.
+  !     *                           - for extra call to oifprp6 for clear-sky
+  !     *                             calculations, the use of "WRK" and
+  !     *                             associated pointers is replaced by
+  !     *                             new internal work arrays: snotmp,roftmp,
+  !     *                             eftmp,qgtmp,antmp.
+  !     *                           - "USES" psizes_15f instead of psizes_15d.
+  !     *                           - calls new oifprp7 instead of oifprp6,
+  !     *                             ie unused common block "EPSICE" removed).
+  !     *                           - calls new phsil5 instead of phsil4,
+  !     *                             ie variables not constants passed to
+  !     *                             intrinsics such as "MAX".
+  !     * dec 15/2005 - m.lazare.   previous version class15d for gcm15d/e:
+  !     *                           - "USES" psizes_15d instead of psizes_15b.
+  !     *                           - now passes in space for work array gustl
+  !     *                             and scatters this to gustrol, which is
+  !     *                             passed back to agcm and subsequently
+  !     *                             used.
+  !     *                           - calls new version of routines which
+  !     *                             now calculate this gustiness field:
+  !     *                             classt6,oifprp6,oiflux6.
+  !     *                           - calls new classa4 which in turn calls
+  !     *                             new gralb3, for revised dry soil
+  !     *                             surface albedo.
+  !     *                           - uses new psizes_15i module.
+  !
+  use psizes_19
+  !
+  implicit real   (a-h,o-z),  integer (i-n)
+  !*************************************************************************
+  !     * driver routine for "CLASS" (canadian land surface scheme) (gcm15j).
+  !*************************************************************************
+  !
+  !     * gathered array sizes.
+  !
+  integer, parameter :: ilglc=ilgl*ican !<
+  integer, parameter :: ilgim=ilg*im !<
+  !
+  !     * surface type information arrays (fractions).
+  !
+  real, dimension(ilg)  :: flndrow !< Variable description\f$[units]\f$
+  real, dimension(ilg)  :: flkrrow !< Variable description\f$[units]\f$
+  real, dimension(ilg)  :: flkurow !< Variable description\f$[units]\f$
+  real, dimension(ilg)  :: fwatrow !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: flkrgat !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: flkugat !< Variable description\f$[units]\f$
+  !
+  !     * arrays to calculate soil albedo.
+  !
+  real, dimension(ilg)     :: algwvrot !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: algwnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: algdvrot !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: algdnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg)     :: algwvgat !<
+  real, dimension(ilg)     :: algwngat !<
+  real, dimension(ilg)     :: algdvgat !<
+  real, dimension(ilg)     :: algdngat !<
 
-      REAL, DIMENSION(ILG,NTLD,IGND) :: TGROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THLQROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THICROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,IGND) ::     TGGAT, THLQGAT, THICGAT
-C
-      REAL, DIMENSION(ILG,NTLD) :: TPNDROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: ZPNDROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: TBASROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: TVROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: WVLROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: WVFROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: TTROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: MVROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: TACROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD) :: QACROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM) ::
-     1      TPNDGAT, ZPNDGAT, TBASGAT,
-     2      TVGAT,   WVLGAT,  WVFGAT,
-     3      TTGAT,   MVGAT,   TACGAT,
-     4      QACGAT
-C
-      REAL, DIMENSION(ILG,IM) ::ANROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::TNROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::RHONROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::FNROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::SNOROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::GTROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::FAREROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::WSNOROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::REFROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::BCSNROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::EMISROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::CDMROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::QGROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::HFSROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) ::QFSROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM) ::
-     1      ANGAT,   TNGAT,   RHONGAT, FNGAT,
-     2      SNOGAT,  GTGAT,   FAREGAT, WSNOGAT,
-     3      REFGAT,  BCSNGAT, EMISGAT
-C
-      REAL, DIMENSION(ILG,IM,NBS) :: CSALROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM,NBS) :: SALBROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,NBS) :: CSALGAT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,NBS) :: SALBGAT	!<Variable description\f$[units]\f$
-C
-C     * TILE AGGREGATES OF THE ABOVE ROT FIELDS:
-C
-      REAL, DIMENSION(ILG,NBS) :: CSALROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS) :: SALBROL	!<Variable description\f$[units]\f$
-C     
-      REAL, DIMENSION(ILG,NTLD,4) :: TSFSROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,4) ::     TSFSGAT
-C
-      REAL, DIMENSION(ILGM,IGND) ::  GFLXGAT
-      REAL, DIMENSION(ILGM) ::
-     1      DEPBGAT, ZSNGAT,  TZSGAT,
-     2      TCSNGAT, GSNOGAT
-C    
-C     * GRID-AVERAGED VERSIONS OF LAND SURFACE PROGNOSTIC VARIABLES (OUTPUT).
-C
-      REAL, DIMENSION(ILG,IGND) :: TGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND) :: GFLXROW	!<Variable description\f$[units]\f$
-C
-      REAL, DIMENSION(ILG) :: ZPNDROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TBASROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ANROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: RHONROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SNOROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GTROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WVLROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WVFROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TTROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: MVROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WSNOROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: REFROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BCSNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EMISROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: DEPBROW	!<Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: tgrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thlqrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thicrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,ignd) :: tggat !<
+  real, dimension(ilgm,ignd) :: thlqgat !<
+  real, dimension(ilgm,ignd) :: thicgat !<
+  !
+  real, dimension(ilg,ntld) :: tpndrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: zpndrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: tbasrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: tvrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: wvlrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: wvfrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: ttrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: mvrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: tacrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: qacrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: tpndgat !<
+  real, dimension(ilgm) :: zpndgat !<
+  real, dimension(ilgm) :: tbasgat !<
+  real, dimension(ilgm) :: tvgat !<
+  real, dimension(ilgm) :: wvlgat !<
+  real, dimension(ilgm) :: wvfgat !<
+  real, dimension(ilgm) :: ttgat !<
+  real, dimension(ilgm) :: mvgat !<
+  real, dimension(ilgm) :: tacgat !<
+  real, dimension(ilgm) :: qacgat !<
+  !
+  real, dimension(ilg,im) :: anrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: tnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: rhonrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: fnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: snorot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: gtrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: farerot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: wsnorot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: refrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: bcsnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: emisrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: cdmrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: qgrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: hfsrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: qfsrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: angat !<
+  real, dimension(ilgm) :: tngat !<
+  real, dimension(ilgm) :: rhongat !<
+  real, dimension(ilgm) :: fngat !<
+  real, dimension(ilgm) :: snogat !<
+  real, dimension(ilgm) :: gtgat !<
+  real, dimension(ilgm) :: faregat !<
+  real, dimension(ilgm) :: wsnogat !<
+  real, dimension(ilgm) :: refgat !<
+  real, dimension(ilgm) :: bcsngat !<
+  real, dimension(ilgm) :: emisgat !<
+  !
+  real, dimension(ilg,im,nbs) :: csalrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im,nbs) :: salbrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,nbs) :: csalgat !< Variable description\f$[units]\f$
+  real, dimension(ilgm,nbs) :: salbgat !< Variable description\f$[units]\f$
+  !
+  !     * tile aggregates of the above rot fields:
+  !
+  real, dimension(ilg,nbs) :: csalrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs) :: salbrol !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ntld,4) :: tsfsrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,4) :: tsfsgat !<
+  !
+  real, dimension(ilgm,ignd) :: gflxgat !<
+  real, dimension(ilgm) :: depbgat !<
+  real, dimension(ilgm) :: zsngat !<
+  real, dimension(ilgm) :: tzsgat !<
+  real, dimension(ilgm) :: tcsngat !<
+  real, dimension(ilgm) :: gsnogat !<
+  !
+  !     * grid-averaged versions of land surface prognostic variables (output).
+  !
+  real, dimension(ilg,ignd) :: tgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd) :: gflxrow !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: zpndrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tbasrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: anrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhonrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: snorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gtrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wvlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wvfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ttrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: mvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wsnorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: refrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bcsnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: emisrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: depbrow !< Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG) :: BEGIROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BEGKROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BEGLROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BEGOROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BEGROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BWGIROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BWGKROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BWGLROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BWGOROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BWGROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFSLROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFSOROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SLIMROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SLIMRsh	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SLIMRlh	!<Variable description\f$[units]\f$
+  real, dimension(ilg) :: begirol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: begkrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: beglrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: begorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: begrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bwgirol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bwgkrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bwglrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bwgorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bwgrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfslrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfsorol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slimrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slimrsh !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: slimrlh !< Variable description\f$[units]\f$
 
-      REAL, DIMENSION(ILG) :: QFNROL
-      REAL, DIMENSION(ILG) :: QFVFROL
-C
-C     * LOCAL GATHERED ARRAYS.
-C
-      REAL, DIMENSION(ILGM) :: PCSNGAT, GCGAT, GTROWBSGAT,
-     1                         SFCUBSGAT, SFCVBSGAT, USTARBSGAT,
-     2                         TISLGAT, HSEAGAT
-C
-C     * GATHER-SCATTER INDEX ARRAYS.
-C
-      INTEGER, DIMENSION(ILGM) :: ILMOS, JLMOS, IKMOS, JKMOS,
-     1                            IWMOS, JWMOS
-C
-C     * CANOPY AND SOIL INFORMATION ARRAYS.
-C     * (THE LAST DIMENSION OF MOST OF THESE ARRAYS IS GIVEN BY
-C     * THE NUMBER OF SOIL LAYERS (IGND), THE NUMBER OF BROAD 
-C     * VEGETATION CATEGORIES (ICAN), OR ICAN+1.
-C     * **NOTE**: THE FIRST 7 SETS ARE PASSED THROUGH THE CALL WHILE
-C     *           THE REMAINING ARE INTERNAL ONLY!
-C
-      REAL, DIMENSION(ILG,NTLD,ICANP1) ::FCANROT!<Variable description\f$[units]\f$ 
-      REAL, DIMENSION(ILG,NTLD,ICANP1) ::LNZ0RO !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,ICANP1) ::ALVCROT!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,ICANP1) ::ALICROT!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,ICANP1)   :: FCANGAT,LNZ0GAT,ALVCGAT,ALICGAT
-C      
-      REAL, DIMENSION(ILG,NTLD,ICAN) :: PAMXROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,ICAN) :: PAMNROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,ICAN) :: CMASROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,ICAN) :: ROOTROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,ICAN)     :: PAMXGAT,PAMNGAT,CMASGAT,ROOTGAT
-C
-      REAL, DIMENSION(ILG,NTLD,IGND) :: PORGROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: DLZWROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THRROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THMROT  !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: BIROT   !<Variable description\f$[units]\f$	
-      REAL, DIMENSION(ILG,NTLD,IGND) :: PSISROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: GRKSROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THRAROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: HCPSROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: TCSROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THFCROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: THLWROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: PSIWROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: ZBTWROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,IGND)     :: PORGGAT,DLZWGAT, THRGAT, THMGAT,  
-     1                                    BIGAT,PSISGAT,GRKSGAT,THRAGAT,
-     2                                  HCPSGAT, TCSGAT,THFCGAT,THLWGAT,
-     3                                  PSIWGAT,ZBTWGAT
-C
-      REAL, DIMENSION(ILG,NTLD)      ::  DRNROT		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD)      ::  SOCIROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM)          ::  DRNGAT,SOCIGAT
+  real, dimension(ilg) :: qfnrol !<
+  real, dimension(ilg) :: qfvfrol !<
+  !
+  !     * local gathered arrays.
+  !
+  real, dimension(ilgm) :: pcsngat !<
+  real, dimension(ilgm) :: gcgat !<
+  real, dimension(ilgm) :: gtrowbsgat !<
+  real, dimension(ilgm) :: sfcubsgat !<
+  real, dimension(ilgm) :: sfcvbsgat !<
+  real, dimension(ilgm) :: ustarbsgat !<
+  real, dimension(ilgm) :: tislgat !<
+  real, dimension(ilgm) :: hseagat !<
+  !
+  !     * gather-scatter index arrays.
+  !
+  integer, dimension(ilgm) :: ilmos !<
+  integer, dimension(ilgm) :: jlmos !<
+  integer, dimension(ilgm) :: ikmos !<
+  integer, dimension(ilgm) :: jkmos !<
+  integer, dimension(ilgm) :: iwmos !<
+  integer, dimension(ilgm) :: jwmos !<
+  !
+  !     * canopy and soil information arrays.
+  !     * (the last dimension of most of these arrays is given by
+  !     * the number of soil layers (ignd), the number of broad
+  !     * vegetation categories (ican), or ican+1.
+  !     * **note**: the first 7 sets are passed through the call while
+  !     *           the remaining are internal only !
+  !
+  real, dimension(ilg,ntld,icanp1) :: fcanrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,icanp1) :: lnz0ro !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,icanp1) :: alvcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,icanp1) :: alicrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,icanp1)   :: fcangat !<
+  real, dimension(ilgm,icanp1)   :: lnz0gat !<
+  real, dimension(ilgm,icanp1)   :: alvcgat !<
+  real, dimension(ilgm,icanp1)   :: alicgat !<
+  !
+  real, dimension(ilg,ntld,ican) :: pamxrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: pamnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: cmasrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: rootrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,ican)     :: pamxgat !<
+  real, dimension(ilgm,ican)     :: pamngat !<
+  real, dimension(ilgm,ican)     :: cmasgat !<
+  real, dimension(ilgm,ican)     :: rootgat !<
+  !
+  real, dimension(ilg,ntld,ignd) :: porgrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: dlzwrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thrrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thmrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: birot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: psisrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: grksrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thrarot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: hcpsrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: tcsrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thfcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thlwrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: psiwrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: zbtwrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,ignd)     :: porggat !<
+  real, dimension(ilgm,ignd)     :: dlzwgat !<
+  real, dimension(ilgm,ignd)     :: thrgat !<
+  real, dimension(ilgm,ignd)     :: thmgat !<
+  real, dimension(ilgm,ignd)     :: bigat !<
+  real, dimension(ilgm,ignd)     :: psisgat !<
+  real, dimension(ilgm,ignd)     :: grksgat !<
+  real, dimension(ilgm,ignd)     :: thragat !<
+  real, dimension(ilgm,ignd)     :: hcpsgat !<
+  real, dimension(ilgm,ignd)     :: tcsgat !<
+  real, dimension(ilgm,ignd)     :: thfcgat !<
+  real, dimension(ilgm,ignd)     :: thlwgat !<
+  real, dimension(ilgm,ignd)     :: psiwgat !<
+  real, dimension(ilgm,ignd)     :: zbtwgat !<
+  !
+  real, dimension(ilg,ntld)      :: drnrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld)      :: socirot !< Variable description\f$[units]\f$
+  real, dimension(ilgm)          :: drngat !<
+  real, dimension(ilgm)          :: socigat !<
 
-      INTEGER ISNDROT(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
-      INTEGER ISNDGAT(ILGM,IGND)
-      INTEGER IGDRROT(ILG,NTLD)		!<Variable description\f$[units]\f$
-      INTEGER IGDRGAT(ILGM)      
+  integer, dimension(ilg,ntld,ignd) :: isndrot !< Variable description\f$[units]\f$
+  integer, dimension(ilgm,ignd) :: isndgat !<
+  integer, dimension(ilg,ntld) :: igdrrot !< Variable description\f$[units]\f$
+  integer, dimension(ilgm) :: igdrgat !<
 
-      REAL, DIMENSION(ILG,NTLD,IGND) :: SANDROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: CLAYROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NTLD,IGND) :: ORGMROT !<Variable description\f$[units]\f$	
-      REAL, DIMENSION(ILGM,IGND)     :: SANDGAT,CLAYGAT
-      
-      REAL, DIMENSION(ILG,NTLD)      :: SDEPROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM)          :: SDEPGAT
-C
-      REAL, DIMENSION(ILG,NTLD,ICAN) :: 
-     1      RSMNROT,QA50ROT,VPDAROT,VPDBROT,PSGAROT,
-     2      PSGBROT,PAIDROT,HGTDROT,ACVDROT,ACIDROT
-      REAL, DIMENSION(ILGM,ICAN) :: 
-     1      RSMNGAT,QA50GAT,VPDAGAT,VPDBGAT,PSGAGAT,
-     2      PSGBGAT,PAIDGAT,HGTDGAT,ACVDGAT,ACIDGAT
-C
-      REAL, DIMENSION(ILG,NTLD) ::
-     1      XSLPROT, GRKFROT, WFSFROT, WFCIROT,
-     2      AGVDROT, AGIDROT, ZSNLROT,
-     3      ZPLGROT, ZPLSROT
-      REAL, DIMENSION(ILGM) ::
-     1      XSLPGAT, GRKFGAT, WFSFGAT, WFCIGAT,
-     2      AGVDGAT, AGIDGAT, ZSNLGAT,
-     3      ZPLGGAT, ZPLSGAT
-C
-      REAL, DIMENSION(ILG,IM) ::
-     1      ASVDROT, ASIDROT
-      REAL, DIMENSION(ILGM) ::
-     1      ASVDGAT, ASIDGAT
-C
-C     * ATMOSPHERIC AND GRID-CONSTANT INPUT VARIABLES.
-C
-      REAL, DIMENSION(ILG) :: RADJ	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: AREAROW	!<Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: sandrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: clayrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: orgmrot !< Variable description\f$[units]\f$
+  real, dimension(ilgm,ignd)     :: sandgat !<
+  real, dimension(ilgm,ignd)     :: claygat !<
 
-      REAL, DIMENSION(ILG) :: ZRFMROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ZRFHROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ZDMROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ZDHROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ZBLDROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: CSZROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: THLROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ULROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: VLROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TAROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QAROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PRESROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PREROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PADRROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: VPDROW  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TADPROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: RHOAROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: RPCPROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TRPCROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SPCPROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TSPCROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: RHSIROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: DLONROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: Z0ORROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GGEOROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: RPREROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SPREROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: CLDTROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: VMODL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GUSTROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: CO2ROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM) ::            
-     1      ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,  ZBLDGAT,
-     2      CSZGAT,  THLGAT,  ULGAT,   VLGAT,
-     3      TAGAT,   QAGAT,   PRESGAT, PREGAT,  PADRGAT, VPDGAT,
-     4      TADPGAT, RHOAGAT, RPCPGAT, TRPCGAT, SPCPGAT, TSPCGAT,
-     5      RHSIGAT, DLONGAT, RADJGAT, Z0ORGAT,
-     6      GGEOGAT, RPREGAT, CLDTGAT,
-     7      VMODGAT, GUSTGAT,  CO2GAT
-C
-      REAL, DIMENSION(ILG,IM,NBS) :: FSFBROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM,NBS) :: FSSBROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM,NBS) :: FSDBROT 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM,NBS) :: CSDBROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM,NBS) :: CSFBROT	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS)    :: WRKAROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,NBS)    :: WRKBROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM,NBS) ::
-     1      FSFBGAT, FSSBGAT, FSDBGAT, CSDBGAT, CSFBGAT,
-     2      WRKAGAT, WRKBGAT
-C
-C     * LAND SURFACE DIAGNOSTIC VARIABLES.
-C     * ALSO: FOR NOW, THE 4 RUNOFF TEMPERATURE ARRAYS
-C     *       (TROF,TROO,TROS,TROB) DO **NOT** HAVE A
-C     *       "ROW" EQUIVILENT AVERAGED OVER THE MOSAIC
-C     *       TILES (ONLY TO BE EVENTUALLY USED FOR
-C     *       RIVER ROUTING).
-C
-      REAL, DIMENSION(ILG) :: CDHROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: CDMROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFSROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: TFXROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFLROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFSROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFXROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PETROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GAROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: EFROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GSNOROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFCTROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFCUROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFCVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFCQROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SFCHROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FCROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FGROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FGSROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FCSROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FSGVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FSGNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FSGGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FLGVROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FLGNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FLGGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFSVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFSNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFSGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFLVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFLNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFLGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HMFVROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HMFNROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFCVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HFCNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PIVFROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PIVLROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PINROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PIGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFVLROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: QFVFROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFOROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFOROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFSROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFBROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROFNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ROVGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WTRVROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WTRNROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WTRGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: DRROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: WTABROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ILMOROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: UEROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HBLROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: HMFNROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: ZNROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SMLTROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) :: FSGROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) :: FLGROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) :: FSFROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) :: FSVROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) :: FSIROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IM) :: FDLROT !<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) ::FSGROL  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) ::FLGROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) ::FSFROL  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) ::FSVROL  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) ::FSIROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) ::FDLROL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILGM) ::    
-     1      CDHGAT,    CDMGAT,    HFSGAT,    TFXGAT,    HFLGAT, 
-     2      QFSGAT,    QFXGAT,    PETGAT,    GAGAT,     EFGAT, 
-     3      QGGAT,     ALSWGAT,   ALLWGAT,
-     4      SFCTGAT,   SFCUGAT,   SFCVGAT,   SFCQGAT,   SFCHGAT,
-     5      FSGVGAT,   FSGNGAT,   FSGGGAT,   FLGVGAT,   FLGNGAT,
-     6      FLGGGAT,   HFSVGAT,   HFSNGAT,   HFSGGAT,   HFLVGAT,
-     7      HFLNGAT,   HFLGGAT,   HMFVGAT,   HMFNGAT,   HFCVGAT,
-     8      HFCNGAT,   PIVFGAT,   PIVLGAT,   PINGAT,    PIGGAT,
-     9      QFGGAT,    QFNGAT,    QFVLGAT,   QFVFGAT,   ROFGAT , 
-     A      ROFOGAT,   ROFSGAT,   ROFBGAT,   TROFGAT,   TROOGAT,
-     B      TROSGAT,   TROBGAT,   ROFVGAT,   ROFNGAT,   ROVGGAT,
-     C      WTRVGAT,   WTRNGAT,   WTRGGAT,   DRGAT,     WTABGAT,
-     D      ILMOGAT,   UEGAT,     HBLGAT,    ZNGAT,
-     E      SMLTGAT,   FTEMP,     FVAP,      RIB
-      REAL, DIMENSION(ILGM) ::
-     1      FSGGAT, FLGGAT, FSFGAT, FSVGAT, FSIGAT, FDLGAT
-C      
-      REAL, DIMENSION(ILGM,IGND)   :: HMFGGAT, HFCGGAT, QFVGGAT
-      REAL, DIMENSION(ILG,IGND)    :: HMFGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND)    :: HFCGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND)    :: QFVGROW	!<Variable description\f$[units]\f$
-C      
-      INTEGER ITCTGAT(ILGM,6,50)    
-C 
-C     * ARRAYS USED FOR OUTPUT AND DISPLAY PURPOSES.
-C
-      REAL, DIMENSION(ILG,IGND)    :: WGFROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND)    :: WGLROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND)    :: DZGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND)    :: PORGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,IGND)    :: FCAPROW	!<Variable description\f$[units]\f$
-C
-      REAL, DIMENSION(ILG) :: ROF3HROL		!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PCPN3HROW      	!<Variable description\f$[units]\f$
-C
-C     * ARRAYS USED FOR OTHER PURPOSES IN PHYSICS.
-C
-      REAL, DIMENSION(ILG,ICANP1)  :: FCANROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG,ICANP1)  :: LNZ0ROW	!<Variable description\f$[units]\f$
-      
-      REAL, DIMENSION(ILG) :: PCPNROW  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: PCPNROL 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FVGROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FVNROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SKYGROW	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SKYNROW 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: BSFRAC 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SMFRAC  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GTROWL   	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: SNOROWL	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: FNROL   	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: VMODSO  	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: VMODSBS 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: GTROWBS 	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: USTARBS	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: CDML	!<Variable description\f$[units]\f$
-      REAL, DIMENSION(ILG) :: CDMNL	!<Variable description\f$[units]\f$
-C
-C     * ARRAYS DEFINED TO PASS INFORMATION BETWEEN THE THREE MAJOR
-C     * SUBSECTIONS OF CLASS ("CLASSA", "CLASST" AND "CLASSW").          
-C     
-      REAL, DIMENSION(ILGM,IGND) ::
-     1      TBARC,  TBARG,  TBARCS, TBARGS, THLIQC, THLIQG,
-     2      THICEC, THICEG, FROOT,  FROOTS, HCPC,   HCPG,
-     3      TCTOPC, TCBOTC, TCTOPG, TCBOTG      
-            
-      REAL, DIMENSION(ILGM) ::
-     1      FC,    FG,    FCS,   FGS,   RBCOEF,  FSVF, FSVFS, 
-     2      ALVSCN,ALIRCN,ALVSG, ALIRG, ALVSCS,ALIRCS,ALVSSN,ALIRSN,
-     3      ALVSGC,ALIRGC,ALVSSC,ALIRSC,TRVSCN,TRIRCN,TRVSCS,TRIRCS,
-     4      RC,    RCS,   FRAINC,FSNOWC,FRAICS,FSNOCS,QLWAVG,
-     5      CMASSC,CMASCS,DISP,  DISPS, ZOMLNC,ZOELNC,ZOMLNG,ZOELNG,
-     6      ZOMLCS,ZOELCS,ZOMLNS,ZOELNS,TRSNOWC,CHCAP, CHCAPS,
-     7      GZEROC,GZEROG,GZROCS,GZROGS,G12C,  G12G,  G12CS, G12GS,
-     8      G23C,  G23G,  G23CS, G23GS, QFREZC,QFREZG,QMELTC,QMELTG,
-     9      EVAPC, EVAPCG,EVAPG, EVAPCS,EVPCSG,EVAPGS,TCANO, TCANS,
-     A      RAICAN,SNOCAN,RAICNS,SNOCNS,CWLCAP,CWFCAP,CWLCPS,CWFCPS,
-     B      TSNOCS,TSNOGS,RHOSCS,RHOSGS,WSNOCS,WSNOGS,
-     C      TPONDC,TPONDG,TPNDCS,TPNDGS,ZPLMCS,ZPLMGS,ZPLIMC,ZPLIMG     
-C
-      REAL, DIMENSION(ILGM,NBS) :: ALTG, ALSNO, TRSNOWG
-C
-C     * DIAGNOSTIC ARRAYS USED FOR CHECKING ENERGY AND WATER 
-C     * BALANCES.
-C
-      REAL, DIMENSION(ILGM) :: CTVSTP,CTSSTP,CT1STP,CT2STP,CT3STP, 
-     1                         WTVSTP,WTSSTP,WTGSTP            
-C===========================================================================
-C     * Internal arrays to support 4-band solar for land surface.
-C
-      REAL, DIMENSION(ILG,NBS) :: LFSDBROL,LFSFBROL,LFSSBROL, 
-     +                            LCSDBROL,LCSFBROL
-      REAL, DIMENSION(ILG,IM,NBS) :: LFSDBROT,LFSFBROT,LFSSBROT,
-     +                               LCSDBROT,LCSFBROT
-C=============================================================================
-C     * CTEM VARIABLES (DIMENSIONED EVEN IF NOT USED).
-C
-      REAL RMATCROT(ILG,NTLD,ICAN,IGND)	!<Variable description\f$[units]\f$
-      REAL RTCTMROT(ILG,NTLD,ICTEM,IGND)!<Variable description\f$[units]\f$
+  real, dimension(ilg,ntld)      :: sdeprot !< Variable description\f$[units]\f$
+  real, dimension(ilgm)          :: sdepgat !<
+  !
+  real, dimension(ilg,ntld,ican) :: rsmnrot !<
+  real, dimension(ilg,ntld,ican) :: qa50rot !<
+  real, dimension(ilg,ntld,ican) :: vpdarot !<
+  real, dimension(ilg,ntld,ican) :: vpdbrot !<
+  real, dimension(ilg,ntld,ican) :: psgarot !<
+  real, dimension(ilg,ntld,ican) :: psgbrot !<
+  real, dimension(ilg,ntld,ican) :: paidrot !<
+  real, dimension(ilg,ntld,ican) :: hgtdrot !<
+  real, dimension(ilg,ntld,ican) :: acvdrot !<
+  real, dimension(ilg,ntld,ican) :: acidrot !<
+  real, dimension(ilgm,ican) :: rsmngat !<
+  real, dimension(ilgm,ican) :: qa50gat !<
+  real, dimension(ilgm,ican) :: vpdagat !<
+  real, dimension(ilgm,ican) :: vpdbgat !<
+  real, dimension(ilgm,ican) :: psgagat !<
+  real, dimension(ilgm,ican) :: psgbgat !<
+  real, dimension(ilgm,ican) :: paidgat !<
+  real, dimension(ilgm,ican) :: hgtdgat !<
+  real, dimension(ilgm,ican) :: acvdgat !<
+  real, dimension(ilgm,ican) :: acidgat !<
+  !
+  real, dimension(ilg,ntld) :: xslprot !<
+  real, dimension(ilg,ntld) :: grkfrot !<
+  real, dimension(ilg,ntld) :: wfsfrot !<
+  real, dimension(ilg,ntld) :: wfcirot !<
+  real, dimension(ilg,ntld) :: agvdrot !<
+  real, dimension(ilg,ntld) :: agidrot !<
+  real, dimension(ilg,ntld) :: zsnlrot !<
+  real, dimension(ilg,ntld) :: zplgrot !<
+  real, dimension(ilg,ntld) :: zplsrot !<
+  real, dimension(ilgm) :: xslpgat !<
+  real, dimension(ilgm) :: grkfgat !<
+  real, dimension(ilgm) :: wfsfgat !<
+  real, dimension(ilgm) :: wfcigat !<
+  real, dimension(ilgm) :: agvdgat !<
+  real, dimension(ilgm) :: agidgat !<
+  real, dimension(ilgm) :: zsnlgat !<
+  real, dimension(ilgm) :: zplggat !<
+  real, dimension(ilgm) :: zplsgat !<
+  !
+  real, dimension(ilg,im) :: asvdrot !<
+  real, dimension(ilg,im) :: asidrot !<
+  real, dimension(ilgm) :: asvdgat !<
+  real, dimension(ilgm) :: asidgat !<
+  !
+  !     * atmospheric and grid-constant input variables.
+  !
+  real, dimension(ilg) :: radj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: arearow !< Variable description\f$[units]\f$
 
-      REAL CFCANROT(ILG,NTLD,ICANP1)	!<Variable description\f$[units]\f$
-      REAL CALVCROT (ILG,NTLD,ICANP1)	!<Variable description\f$[units]\f$
-      REAL CALICROT(ILG,NTLD,ICANP1) 	!<Variable description\f$[units]\f$
+  real, dimension(ilg) :: zrfmrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zrfhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zdmrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zdhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: zbldrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cszrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: thlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ulrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tarow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qarow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: presrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: prerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: padrrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vpdrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tadprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhoarow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rpcprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: trpcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: spcprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tspcrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rhsirow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: dlonrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: z0orrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ggeorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rprerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sprerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cldtrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vmodl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gustrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: co2row !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: zrfmgat !<
+  real, dimension(ilgm) :: zrfhgat !<
+  real, dimension(ilgm) :: zdmgat !<
+  real, dimension(ilgm) :: zdhgat !<
+  real, dimension(ilgm) :: zbldgat !<
+  real, dimension(ilgm) :: cszgat !<
+  real, dimension(ilgm) :: thlgat !<
+  real, dimension(ilgm) :: ulgat !<
+  real, dimension(ilgm) :: vlgat !<
+  real, dimension(ilgm) :: tagat !<
+  real, dimension(ilgm) :: qagat !<
+  real, dimension(ilgm) :: presgat !<
+  real, dimension(ilgm) :: pregat !<
+  real, dimension(ilgm) :: padrgat !<
+  real, dimension(ilgm) :: vpdgat !<
+  real, dimension(ilgm) :: tadpgat !<
+  real, dimension(ilgm) :: rhoagat !<
+  real, dimension(ilgm) :: rpcpgat !<
+  real, dimension(ilgm) :: trpcgat !<
+  real, dimension(ilgm) :: spcpgat !<
+  real, dimension(ilgm) :: tspcgat !<
+  real, dimension(ilgm) :: rhsigat !<
+  real, dimension(ilgm) :: dlongat !<
+  real, dimension(ilgm) :: radjgat !<
+  real, dimension(ilgm) :: z0orgat !<
+  real, dimension(ilgm) :: ggeogat !<
+  real, dimension(ilgm) :: rpregat !<
+  real, dimension(ilgm) :: cldtgat !<
+  real, dimension(ilgm) :: vmodgat !<
+  real, dimension(ilgm) :: gustgat !<
+  real, dimension(ilgm) :: co2gat !<
+  !
+  real, dimension(ilg,im,nbs) :: fsfbrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im,nbs) :: fssbrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im,nbs) :: fsdbrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im,nbs) :: csdbrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im,nbs) :: csfbrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs)    :: wrkarol !< Variable description\f$[units]\f$
+  real, dimension(ilg,nbs)    :: wrkbrol !< Variable description\f$[units]\f$
+  real, dimension(ilgm,nbs) :: fsfbgat !<
+  real, dimension(ilgm,nbs) :: fssbgat !<
+  real, dimension(ilgm,nbs) :: fsdbgat !<
+  real, dimension(ilgm,nbs) :: csdbgat !<
+  real, dimension(ilgm,nbs) :: csfbgat !<
+  real, dimension(ilgm,nbs) :: wrkagat !<
+  real, dimension(ilgm,nbs) :: wrkbgat !<
+  !
+  !     * land surface diagnostic variables.
+  !     * also: for now, the 4 runoff temperature arrays
+  !     *       (trof,troo,tros,trob) do **not** have a
+  !     *       "ROW" equivilent averaged over the mosaic
+  !     *       tiles (only to be eventually used for
+  !     *       river routing).
+  !
+  real, dimension(ilg) :: cdhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cdmrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hfsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: tfxrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hflrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfxrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: petrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: garow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: efrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gsnorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfctrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfcurow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfcvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfcqrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: sfchrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fcrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fgrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fgsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fcsrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsgvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsgnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsggrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: flgvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: flgnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: flggrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hfsvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hfsnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hfsgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hflvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hflnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hflgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmfvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmfnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hfcvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hfcnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pivfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pivlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pinrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pigrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfvlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: qfvfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rofrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rofrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: roforol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: roforow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rofsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rofbrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rofvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rofnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: rovgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wtrvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wtrnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wtrgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: drrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wtabrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ilmorow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: uerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hblrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: hmfnrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: znrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: smltrol !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: fsgrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: flgrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: fsfrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: fsvrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: fsirot !< Variable description\f$[units]\f$
+  real, dimension(ilg,im) :: fdlrot !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsgrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: flgrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsfrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsvrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fsirol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fdlrol !< Variable description\f$[units]\f$
+  real, dimension(ilgm) :: cdhgat !<
+  real, dimension(ilgm) :: cdmgat !<
+  real, dimension(ilgm) :: hfsgat !<
+  real, dimension(ilgm) :: tfxgat !<
+  real, dimension(ilgm) :: hflgat !<
+  real, dimension(ilgm) :: qfsgat !<
+  real, dimension(ilgm) :: qfxgat !<
+  real, dimension(ilgm) :: petgat !<
+  real, dimension(ilgm) :: gagat !<
+  real, dimension(ilgm) :: efgat !<
+  real, dimension(ilgm) :: qggat !<
+  real, dimension(ilgm) :: alswgat !<
+  real, dimension(ilgm) :: allwgat !<
+  real, dimension(ilgm) :: sfctgat !<
+  real, dimension(ilgm) :: sfcugat !<
+  real, dimension(ilgm) :: sfcvgat !<
+  real, dimension(ilgm) :: sfcqgat !<
+  real, dimension(ilgm) :: sfchgat !<
+  real, dimension(ilgm) :: fsgvgat !<
+  real, dimension(ilgm) :: fsgngat !<
+  real, dimension(ilgm) :: fsgggat !<
+  real, dimension(ilgm) :: flgvgat !<
+  real, dimension(ilgm) :: flgngat !<
+  real, dimension(ilgm) :: flgggat !<
+  real, dimension(ilgm) :: hfsvgat !<
+  real, dimension(ilgm) :: hfsngat !<
+  real, dimension(ilgm) :: hfsggat !<
+  real, dimension(ilgm) :: hflvgat !<
+  real, dimension(ilgm) :: hflngat !<
+  real, dimension(ilgm) :: hflggat !<
+  real, dimension(ilgm) :: hmfvgat !<
+  real, dimension(ilgm) :: hmfngat !<
+  real, dimension(ilgm) :: hfcvgat !<
+  real, dimension(ilgm) :: hfcngat !<
+  real, dimension(ilgm) :: pivfgat !<
+  real, dimension(ilgm) :: pivlgat !<
+  real, dimension(ilgm) :: pingat !<
+  real, dimension(ilgm) :: piggat !<
+  real, dimension(ilgm) :: qfggat !<
+  real, dimension(ilgm) :: qfngat !<
+  real, dimension(ilgm) :: qfvlgat !<
+  real, dimension(ilgm) :: qfvfgat !<
+  real, dimension(ilgm) :: rofgat !<
+  real, dimension(ilgm) :: rofogat !<
+  real, dimension(ilgm) :: rofsgat !<
+  real, dimension(ilgm) :: rofbgat !<
+  real, dimension(ilgm) :: trofgat !<
+  real, dimension(ilgm) :: troogat !<
+  real, dimension(ilgm) :: trosgat !<
+  real, dimension(ilgm) :: trobgat !<
+  real, dimension(ilgm) :: rofvgat !<
+  real, dimension(ilgm) :: rofngat !<
+  real, dimension(ilgm) :: rovggat !<
+  real, dimension(ilgm) :: wtrvgat !<
+  real, dimension(ilgm) :: wtrngat !<
+  real, dimension(ilgm) :: wtrggat !<
+  real, dimension(ilgm) :: drgat !<
+  real, dimension(ilgm) :: wtabgat !<
+  real, dimension(ilgm) :: ilmogat !<
+  real, dimension(ilgm) :: uegat !<
+  real, dimension(ilgm) :: hblgat !<
+  real, dimension(ilgm) :: zngat !<
+  real, dimension(ilgm) :: smltgat !<
+  real, dimension(ilgm) :: ftemp !<
+  real, dimension(ilgm) :: fvap !<
+  real, dimension(ilgm) :: rib !<
+  real, dimension(ilgm) :: fsggat !<
+  real, dimension(ilgm) :: flggat !<
+  real, dimension(ilgm) :: fsfgat !<
+  real, dimension(ilgm) :: fsvgat !<
+  real, dimension(ilgm) :: fsigat !<
+  real, dimension(ilgm) :: fdlgat !<
+  !
+  real, dimension(ilgm,ignd)   :: hmfggat !<
+  real, dimension(ilgm,ignd)   :: hfcggat !<
+  real, dimension(ilgm,ignd)   :: qfvggat !<
+  real, dimension(ilg,ignd)    :: hmfgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd)    :: hfcgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd)    :: qfvgrow !< Variable description\f$[units]\f$
+  !
+  integer, dimension(ilgm,6,50) :: itctgat !<
+  !
+  !     * arrays used for output and display purposes.
+  !
+  real, dimension(ilg,ignd)    :: wgfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd)    :: wglrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd)    :: dzgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd)    :: porgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,ignd)    :: fcaprow !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: rof3hrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pcpn3hrow !< Variable description\f$[units]\f$
+  !
+  !     * arrays used for other purposes in physics.
+  !
+  real, dimension(ilg,icanp1)  :: fcanrow !< Variable description\f$[units]\f$
+  real, dimension(ilg,icanp1)  :: lnz0row !< Variable description\f$[units]\f$
 
-      REAL AILCROT  (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
-      REAL PAICROT  (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
-      REAL SLAICROT (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
-      REAL ZOLNCROT (ILG,NTLD,ICAN)	!<Variable description\f$[units]\f$
-      REAL CMASCROT (ILG,NTLD,ICAN) 	!<Variable description\f$[units]\f$
+  real, dimension(ilg) :: pcpnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pcpnrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fvgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fvnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: skygrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: skynrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: bsfrac !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: smfrac !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gtrowl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: snorowl !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fnrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vmodso !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: vmodsbs !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: gtrowbs !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ustarbs !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cdml !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cdmnl !< Variable description\f$[units]\f$
+  !
+  !     * arrays defined to pass information between the three major
+  !     * subsections of class ("CLASSA", "CLASST" and "CLASSW").
+  !
+  real, dimension(ilgm,ignd) :: tbarc !<
+  real, dimension(ilgm,ignd) :: tbarg !<
+  real, dimension(ilgm,ignd) :: tbarcs !<
+  real, dimension(ilgm,ignd) :: tbargs !<
+  real, dimension(ilgm,ignd) :: thliqc !<
+  real, dimension(ilgm,ignd) :: thliqg !<
+  real, dimension(ilgm,ignd) :: thicec !<
+  real, dimension(ilgm,ignd) :: thiceg !<
+  real, dimension(ilgm,ignd) :: froot !<
+  real, dimension(ilgm,ignd) :: froots !<
+  real, dimension(ilgm,ignd) :: hcpc !<
+  real, dimension(ilgm,ignd) :: hcpg !<
+  real, dimension(ilgm,ignd) :: tctopc !<
+  real, dimension(ilgm,ignd) :: tcbotc !<
+  real, dimension(ilgm,ignd) :: tctopg !<
+  real, dimension(ilgm,ignd) :: tcbotg !<
 
-      REAL FCANCROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL TODFCROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL AILCGROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL SLAIROT  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL CO2CG1ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL CO2CG2ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL CO2CS1ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL CO2CS2ROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
+  real, dimension(ilgm) :: fc !<
+  real, dimension(ilgm) :: fg !<
+  real, dimension(ilgm) :: fcs !<
+  real, dimension(ilgm) :: fgs !<
+  real, dimension(ilgm) :: rbcoef !<
+  real, dimension(ilgm) :: fsvf !<
+  real, dimension(ilgm) :: fsvfs !<
+  real, dimension(ilgm) :: alvscn !<
+  real, dimension(ilgm) :: alircn !<
+  real, dimension(ilgm) :: alvsg !<
+  real, dimension(ilgm) :: alirg !<
+  real, dimension(ilgm) :: alvscs !<
+  real, dimension(ilgm) :: alircs !<
+  real, dimension(ilgm) :: alvssn !<
+  real, dimension(ilgm) :: alirsn !<
+  real, dimension(ilgm) :: alvsgc !<
+  real, dimension(ilgm) :: alirgc !<
+  real, dimension(ilgm) :: alvssc !<
+  real, dimension(ilgm) :: alirsc !<
+  real, dimension(ilgm) :: trvscn !<
+  real, dimension(ilgm) :: trircn !<
+  real, dimension(ilgm) :: trvscs !<
+  real, dimension(ilgm) :: trircs !<
+  real, dimension(ilgm) :: rc !<
+  real, dimension(ilgm) :: rcs !<
+  real, dimension(ilgm) :: frainc !<
+  real, dimension(ilgm) :: fsnowc !<
+  real, dimension(ilgm) :: fraics !<
+  real, dimension(ilgm) :: fsnocs !<
+  real, dimension(ilgm) :: qlwavg !<
+  real, dimension(ilgm) :: cmassc !<
+  real, dimension(ilgm) :: cmascs !<
+  real, dimension(ilgm) :: disp !<
+  real, dimension(ilgm) :: disps !<
+  real, dimension(ilgm) :: zomlnc !<
+  real, dimension(ilgm) :: zoelnc !<
+  real, dimension(ilgm) :: zomlng !<
+  real, dimension(ilgm) :: zoelng !<
+  real, dimension(ilgm) :: zomlcs !<
+  real, dimension(ilgm) :: zoelcs !<
+  real, dimension(ilgm) :: zomlns !<
+  real, dimension(ilgm) :: zoelns !<
+  real, dimension(ilgm) :: trsnowc !<
+  real, dimension(ilgm) :: chcap !<
+  real, dimension(ilgm) :: chcaps !<
+  real, dimension(ilgm) :: gzeroc !<
+  real, dimension(ilgm) :: gzerog !<
+  real, dimension(ilgm) :: gzrocs !<
+  real, dimension(ilgm) :: gzrogs !<
+  real, dimension(ilgm) :: g12c !<
+  real, dimension(ilgm) :: g12g !<
+  real, dimension(ilgm) :: g12cs !<
+  real, dimension(ilgm) :: g12gs !<
+  real, dimension(ilgm) :: g23c !<
+  real, dimension(ilgm) :: g23g !<
+  real, dimension(ilgm) :: g23cs !<
+  real, dimension(ilgm) :: g23gs !<
+  real, dimension(ilgm) :: qfrezc !<
+  real, dimension(ilgm) :: qfrezg !<
+  real, dimension(ilgm) :: qmeltc !<
+  real, dimension(ilgm) :: qmeltg !<
+  real, dimension(ilgm) :: evapc !<
+  real, dimension(ilgm) :: evapcg !<
+  real, dimension(ilgm) :: evapg !<
+  real, dimension(ilgm) :: evapcs !<
+  real, dimension(ilgm) :: evpcsg !<
+  real, dimension(ilgm) :: evapgs !<
+  real, dimension(ilgm) :: tcano !<
+  real, dimension(ilgm) :: tcans !<
+  real, dimension(ilgm) :: raican !<
+  real, dimension(ilgm) :: snocan !<
+  real, dimension(ilgm) :: raicns !<
+  real, dimension(ilgm) :: snocns !<
+  real, dimension(ilgm) :: cwlcap !<
+  real, dimension(ilgm) :: cwfcap !<
+  real, dimension(ilgm) :: cwlcps !<
+  real, dimension(ilgm) :: cwfcps !<
+  real, dimension(ilgm) :: tsnocs !<
+  real, dimension(ilgm) :: tsnogs !<
+  real, dimension(ilgm) :: rhoscs !<
+  real, dimension(ilgm) :: rhosgs !<
+  real, dimension(ilgm) :: wsnocs !<
+  real, dimension(ilgm) :: wsnogs !<
+  real, dimension(ilgm) :: tpondc !<
+  real, dimension(ilgm) :: tpondg !<
+  real, dimension(ilgm) :: tpndcs !<
+  real, dimension(ilgm) :: tpndgs !<
+  real, dimension(ilgm) :: zplmcs !<
+  real, dimension(ilgm) :: zplmgs !<
+  real, dimension(ilgm) :: zplimc !<
+  real, dimension(ilgm) :: zplimg !<
+  !
+  real, dimension(ilgm,nbs) :: altg !<
+  real, dimension(ilgm,nbs) :: alsno !<
+  real, dimension(ilgm,nbs) :: trsnowg !<
+  !
+  !     * diagnostic arrays used for checking energy and water
+  !     * balances.
+  !
+  real, dimension(ilgm) :: ctvstp !<
+  real, dimension(ilgm) :: ctsstp !<
+  real, dimension(ilgm) :: ct1stp !<
+  real, dimension(ilgm) :: ct2stp !<
+  real, dimension(ilgm) :: ct3stp !<
+  real, dimension(ilgm) :: wtvstp !<
+  real, dimension(ilgm) :: wtsstp !<
+  real, dimension(ilgm) :: wtgstp !<
+  !===========================================================================
+  !     * internal arrays to support 4-band solar for land surface.
+  !
+  real, dimension(ilg,nbs) :: lfsdbrol !<
+  real, dimension(ilg,nbs) :: lfsfbrol !<
+  real, dimension(ilg,nbs) :: lfssbrol !<
+  real, dimension(ilg,nbs) :: lcsdbrol !<
+  real, dimension(ilg,nbs) :: lcsfbrol !<
+  real, dimension(ilg,im,nbs) :: lfsdbrot !<
+  real, dimension(ilg,im,nbs) :: lfsfbrot !<
+  real, dimension(ilg,im,nbs) :: lfssbrot !<
+  real, dimension(ilg,im,nbs) :: lcsdbrot !<
+  real, dimension(ilg,im,nbs) :: lcsfbrot !<
+  !=============================================================================
+  !     * ctem variables (dimensioned even if not used).
+  !
+  real, dimension(ilg,ntld,ican,ignd) :: rmatcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem,ignd) :: rtctmrot !< Variable description\f$[units]\f$
 
-      REAL CFLUXCSROT(ILG,NTLD)		!<Variable description\f$[units]\f$
-      REAL CFLUXCGROT(ILG,NTLD)		!<Variable description\f$[units]\f$
-C
-C     * INPUT FIELDS TO MAIN CTEM ROUTINE FROM AVERAGE OVER
-C     * COUPLING PERIOD OF PREVIOUS COUPLING CYCLE.
-C
-      REAL TBARRTL  (ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
-      REAL TBARCRTL (ILG,NTLD,IGND) 	!<Variable description\f$[units]\f$
-      REAL TBARCSRTL(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
-      REAL TBARGRTL (ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
-      REAL TBARGSRTL(ILG,NTLD,IGND) 	!<Variable description\f$[units]\f$
-      REAL THLIQCRTL(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
-      REAL THLIQGRTL(ILG,NTLD,IGND)	!<Variable description\f$[units]\f$
-      REAL THICECRTL(ILG,NTLD,IGND) 	!<Variable description\f$[units]\f$
-C
-      REAL ANCSRTL  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL ANCGRTL  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL RMLCSRTL (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL RMLCGRTL (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-C
-      REAL TARTL    (ILG,NTLD)		!<Variable description\f$[units]\f$
-      REAL FSNOWRTL (ILG,NTLD) 		!<Variable description\f$[units]\f$
-      REAL TCANORTL (ILG,NTLD)		!<Variable description\f$[units]\f$
-      REAL TCANSRTL (ILG,NTLD)		!<Variable description\f$[units]\f$
-C
-C     * INPUT/OUTPUT FIELDS FROM MAIN CTEM ROUTINE.
-C
-      REAL SOILCROT (ILG,NTLD,ICTEMP1)	!<Variable description\f$[units]\f$
-      REAL LITRCROT (ILG,NTLD,ICTEMP1)	!<Variable description\f$[units]\f$
-      REAL ROOTCROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
-      REAL STEMCROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL GLEAFCROT(ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
-      REAL BLEAFCROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL FALLHROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
-      REAL POSPHROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL LEAFSROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
-      REAL GROWTROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL LASTRROT (ILG,NTLD,ICTEM) 	!<Variable description\f$[units]\f$
-      REAL LASTSROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL THISYLROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL STEMHROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL ROOTHROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL TEMPCROT (ILG,NTLD,2)	!<Variable description\f$[units]\f$
-      REAL ROOTDROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL AILCBROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL BMASVROT (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL VEGHROT  (ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-C
-      REAL CVEGROT(ILG,NTLD)	!<Variable description\f$[units]\f$
-      REAL CDEBROT(ILG,NTLD)	!<Variable description\f$[units]\f$
-      REAL CHUMROT(ILG,NTLD) 	!<Variable description\f$[units]\f$
-      REAL FCOLROT(ILG,NTLD)	!<Variable description\f$[units]\f$
-C
-      REAL CVEGROW(ILG) !<Variable description\f$[units]\f$
-      REAL CDEBROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CHUMROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CLAIROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFNPROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFNEROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRVROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFGPROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFNBROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFFVROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFFDROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFLVROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFLDROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFLHROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CBRNROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRHROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFHTROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFLFROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRDROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFRGROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRMROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CVGLROW(ILG) !<Variable description\f$[units]\f$
-      REAL CVGSROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CVGRROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFNLROW(ILG) !<Variable description\f$[units]\f$
-      REAL CFNSROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CFNRROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CH4HROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CH4NROW(ILG)	!<Variable description\f$[units]\f$
-      REAL WFRAROW(ILG)	!<Variable description\f$[units]\f$
-      REAL CW1DROW(ILG) !<Variable description\f$[units]\f$
-      REAL CW2DROW(ILG)	!<Variable description\f$[units]\f$
-      REAL FCOLROW(ILG)	!<Variable description\f$[units]\f$
-C
-      REAL CFGPROL(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRVROL(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRHROL(ILG)	!<Variable description\f$[units]\f$
-      REAL CFRDROL(ILG)	!<Variable description\f$[units]\f$
-      
-      REAL CURFROW(ILG,ICTEM)	!<Variable description\f$[units]\f$
-C
-      REAL BRFRROW(ILG)   !< baresoilFrac\f$[units]\f$
-      REAL C3CRROW(ILG)   !< cropFracC3\f$[units]\f$
-      REAL C4CRROW(ILG)   !< cropFracC4\f$[units]\f$
-      REAL CRPFROW(ILG)   !< cropFrac\f$[units]\f$
-      REAL C3GRROW(ILG)   !< grassFracC3\f$[units]\f$
-      REAL C4GRROW(ILG)   !< grassFracC4\f$[units]\f$
-      REAL GRSFROW(ILG)   !< grassFrac\f$[units]\f$
-      REAL BDTFROW(ILG)   !< treeFracBdlDcd\f$[units]\f$
-      REAL BETFROW(ILG)   !< treeFracBdlEvg\f$[units]\f$
-      REAL NDTFROW(ILG)   !< treeFracNdlDcd\f$[units]\f$
-      REAL NETFROW(ILG)   !< treeFracNdlEvg\f$[units]\f$
-      REAL TREEROW(ILG)   !< treeFrac\f$[units]\f$
-      REAL VEGFROW(ILG)   !< vegFrac\f$[units]\f$
-      REAL C3PFROW(ILG)   !< c3PftFrac\f$[units]\f$
-      REAL C4PFROW(ILG)   !< c4PftFrac\f$[units]\f$
-      REAL CLNDROW(ILG)   !< cLand\f$[units]\f$
+  real, dimension(ilg,ntld,icanp1) :: cfcanrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,icanp1) :: calvcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,icanp1) :: calicrot !< Variable description\f$[units]\f$
 
-C
-      REAL WETFROW(ILG)		!<Variable description\f$[units]\f$
-      REAL WETSROW(ILG)		!<Variable description\f$[units]\f$
-      REAL LGHTROW(ILG)		!<Variable description\f$[units]\f$
-C
-C     * CTEM PFT FRACTIONS.
-C
-      REAL PREFROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-      REAL NEWFROT(ILG,NTLD,ICTEM)	!<Variable description\f$[units]\f$
-C
-      INTEGER    ICTEMMOD	!<Variable description\f$[units]\f$
-      INTEGER SPINFAST,PHTSYNON,DYNVEGON,LNDUSEON
-      REAL CTMDELTAT
-      LOGICAL DOFIRE
-      REAL GCMIN, GCMAX                                        
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
+  real, dimension(ilg,ntld,ican) :: ailcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: paicrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: slaicrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: zolncrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ican) :: cmascrot !< Variable description\f$[units]\f$
+
+  real, dimension(ilg,ntld,ictem) :: fcancrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: todfcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: ailcgrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: slairot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: co2cg1rot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: co2cg2rot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: co2cs1rot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: co2cs2rot !< Variable description\f$[units]\f$
+
+  real, dimension(ilg,ntld) :: cfluxcsrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: cfluxcgrot !< Variable description\f$[units]\f$
+  !
+  !     * input fields to main ctem routine from average over
+  !     * coupling period of previous coupling cycle.
+  !
+  real, dimension(ilg,ntld,ignd) :: tbarrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: tbarcrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: tbarcsrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: tbargrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: tbargsrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thliqcrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thliqgrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ignd) :: thicecrtl !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ntld,ictem) :: ancsrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: ancgrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: rmlcsrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: rmlcgrtl !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ntld) :: tartl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: fsnowrtl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: tcanortl !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: tcansrtl !< Variable description\f$[units]\f$
+  !
+  !     * input/output fields from main ctem routine.
+  !
+  real, dimension(ilg,ntld,ictemp1) :: soilcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictemp1) :: litrcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: rootcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: stemcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: gleafcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: bleafcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: fallhrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: posphrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: leafsrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: growtrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: lastrrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: lastsrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: thisylrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: stemhrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: roothrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,2) :: tempcrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: rootdrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: ailcbrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: bmasvrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: veghrot !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg,ntld) :: cvegrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: cdebrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: chumrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld) :: fcolrot !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: cvegrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cdebrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: chumrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: clairow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfnprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfnerow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfgprow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfnbrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cffvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cffdrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cflvrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfldrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cflhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cbrnrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrhrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfhtrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cflfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrdrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrgrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrmrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cvglrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cvgsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cvgrrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfnlrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfnsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfnrrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ch4hrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: ch4nrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wfrarow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cw1drow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cw2drow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: fcolrow !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: cfgprol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrvrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrhrol !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: cfrdrol !< Variable description\f$[units]\f$
+
+  real, dimension(ilg,ictem) :: curfrow !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilg) :: brfrrow !< baresoilFrac\f$[units]\f$
+  real, dimension(ilg) :: c3crrow !< cropFracC3\f$[units]\f$
+  real, dimension(ilg) :: c4crrow !< cropFracC4\f$[units]\f$
+  real, dimension(ilg) :: crpfrow !< cropFrac\f$[units]\f$
+  real, dimension(ilg) :: c3grrow !< grassFracC3\f$[units]\f$
+  real, dimension(ilg) :: c4grrow !< grassFracC4\f$[units]\f$
+  real, dimension(ilg) :: grsfrow !< grassFrac\f$[units]\f$
+  real, dimension(ilg) :: bdtfrow !< treeFracBdlDcd\f$[units]\f$
+  real, dimension(ilg) :: betfrow !< treeFracBdlEvg\f$[units]\f$
+  real, dimension(ilg) :: ndtfrow !< treeFracNdlDcd\f$[units]\f$
+  real, dimension(ilg) :: netfrow !< treeFracNdlEvg\f$[units]\f$
+  real, dimension(ilg) :: treerow !< treeFrac\f$[units]\f$
+  real, dimension(ilg) :: vegfrow !< vegFrac\f$[units]\f$
+  real, dimension(ilg) :: c3pfrow !< c3PftFrac\f$[units]\f$
+  real, dimension(ilg) :: c4pfrow !< c4PftFrac\f$[units]\f$
+  real, dimension(ilg) :: clndrow !< cLand\f$[units]\f$
+
+  !
+  real, dimension(ilg) :: wetfrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: wetsrow !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: lghtrow !< Variable description\f$[units]\f$
+  !
+  !     * ctem pft fractions.
+  !
+  real, dimension(ilg,ntld,ictem) :: prefrot !< Variable description\f$[units]\f$
+  real, dimension(ilg,ntld,ictem) :: newfrot !< Variable description\f$[units]\f$
+  !
+  integer    :: ictemmod !< Variable description\f$[units]\f$
+  integer :: spinfast !<
+  integer :: phtsynon !<
+  integer :: dynvegon !<
+  integer :: lnduseon !<
+  real :: ctmdeltat !<
+  logical :: dofire !<
+  real :: gcmin !<
+  real :: gcmax !<
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
 #if defined (agcm_ctem)
-C
-C     * CTEM GATHERED FIELDS (EXIST ONLY IF RUNNING CTEM).
-C
-      REAL RMATCGAT(ILGM,ICAN,IGND)
-      REAL RTCTMGAT(ILGM,ICTEM,IGND)
+!
+!     * ctem gathered fields (exist only if running ctem).
+!
+real, dimension(ilgm,ican,ignd) :: rmatcgat !<
+real, dimension(ilgm,ictem,ignd) :: rtctmgat !<
 
-      REAL CFCANGAT(ILGM,ICAN),   CALVCGAT(ILGM,ICAN),
-     1     CALICGAT(ILGM,ICAN)
+real :: cfcangat(ilgm,ican) !<
+real :: calvcgat(ilgm,ican) !<
+real :: calicgat(ilgm,ican) !<
 
-      REAL AILCGAT (ILGM,ICAN),   PAICGAT (ILGM,ICAN),
-     1     SLAICGAT(ILGM,ICAN),   ZOLNCGAT(ILGM,ICAN),
-     2     CMASCGAT(ILGM,ICAN)
+real :: ailcgat (ilgm,ican) !<
+real :: paicgat (ilgm,ican) !<
+real :: slaicgat(ilgm,ican) !<
+real :: zolncgat(ilgm,ican) !<
+real :: cmascgat(ilgm,ican) !<
 
-      REAL FCANCGAT (ILGM,ICTEM), TODFCGAT (ILGM,ICTEM),
-     1     AILCGGAT (ILGM,ICTEM), SLAIGAT  (ILGM,ICTEM),
-     2     CO2CG1GAT(ILGM,ICTEM), CO2CG2GAT(ILGM,ICTEM),
-     3     CO2CS1GAT(ILGM,ICTEM), CO2CS2GAT(ILGM,ICTEM)
+real :: fcancgat (ilgm,ictem) !<
+real :: todfcgat (ilgm,ictem) !<
+real :: ailcggat (ilgm,ictem) !<
+real :: slaigat  (ilgm,ictem) !<
+real :: co2cg1gat(ilgm,ictem) !<
+real :: co2cg2gat(ilgm,ictem) !<
+real :: co2cs1gat(ilgm,ictem) !<
+real :: co2cs2gat(ilgm,ictem) !<
 
-      REAL CFLUXCSGAT(ILGM),      CFLUXCGGAT(ILGM)
-C
-C     * INPUT FIELDS TO MAIN CTEM ROUTINE FROM AVERAGE OVER
-C     * COUPLING PERIOD OF PREVIOUS COUPLING CYCLE.
-C
-      REAL TBARGTL  (ILGM,IGND),  TBARCGTL (ILGM,IGND),
-     1     TBARCSGTL(ILGM,IGND),  TBARGGTL (ILGM,IGND),
-     2     TBARGSGTL(ILGM,IGND),  THLIQCGTL(ILGM,IGND),
-     3     THLIQGGTL(ILGM,IGND),  THICECGTL(ILGM,IGND)
-C
-      REAL ANCSGTL  (ILGM,ICTEM), ANCGGTL  (ILGM,ICTEM),
-     1     RMLCSGTL (ILGM,ICTEM), RMLCGGTL (ILGM,ICTEM)
-C
-      REAL TAGTL    (ILGM),       FSNOWGTL (ILGM), 
-     1     TCANOGTL (ILGM),       TCANSGTL (ILGM)
-C
-C     * INPUT/OUTPUT FIELDS FROM MAIN CTEM ROUTINE.
-C
-      REAL    SOILCGAT (ILGM,ICTEMP1),  LITRCGAT (ILGM,ICTEMP1),
-     1        ROOTCGAT (ILGM,ICTEM),    STEMCGAT (ILGM,ICTEM),
-     2        GLEAFCGAT(ILGM,ICTEM),    BLEAFCGAT(ILGM,ICTEM),
-     3        FALLHGAT (ILGM,ICTEM),    GROWTGAT (ILGM,ICTEM),
-     5        LASTRGAT (ILGM,ICTEM),    LASTSGAT (ILGM,ICTEM),
-     6        THISYLGAT(ILGM,ICTEM),    STEMHGAT (ILGM,ICTEM),
-     7        ROOTHGAT (ILGM,ICTEM),
-     8        ROOTDGAT (ILGM,ICTEM),    AILCBGAT (ILGM,ICTEM),
-     9        BMASVGAT (ILGM,ICTEM),    VEGHGAT  (ILGM,ICTEM)
+real :: cfluxcsgat(ilgm) !<
+real :: cfluxcggat(ilgm) !<
+!
+!     * input fields to main ctem routine from average over
+!     * coupling period of previous coupling cycle.
+!
+real :: tbargtl  (ilgm,ignd) !<
+real :: tbarcgtl (ilgm,ignd) !<
+real :: tbarcsgtl(ilgm,ignd) !<
+real :: tbarggtl (ilgm,ignd) !<
+real :: tbargsgtl(ilgm,ignd) !<
+real :: thliqcgtl(ilgm,ignd) !<
+real :: thliqggtl(ilgm,ignd) !<
+real :: thicecgtl(ilgm,ignd) !<
+!
+real :: ancsgtl  (ilgm,ictem) !<
+real :: ancggtl  (ilgm,ictem) !<
+real :: rmlcsgtl (ilgm,ictem) !<
+real :: rmlcggtl (ilgm,ictem) !<
+!
+real :: tagtl    (ilgm) !<
+real :: fsnowgtl (ilgm) !<
+real :: tcanogtl (ilgm) !<
+real :: tcansgtl (ilgm) !<
+!
+!     * input/output fields from main ctem routine.
+!
+real    :: soilcgat (ilgm,ictemp1) !<
+real    :: litrcgat (ilgm,ictemp1) !<
+real    :: rootcgat (ilgm,ictem) !<
+real    :: stemcgat (ilgm,ictem) !<
+real    :: gleafcgat(ilgm,ictem) !<
+real    :: bleafcgat(ilgm,ictem) !<
+real    :: fallhgat (ilgm,ictem) !<
+real    :: growtgat (ilgm,ictem) !<
+real    :: lastrgat (ilgm,ictem) !<
+real    :: lastsgat (ilgm,ictem) !<
+real    :: thisylgat(ilgm,ictem) !<
+real    :: stemhgat (ilgm,ictem) !<
+real    :: roothgat (ilgm,ictem) !<
+real    :: rootdgat (ilgm,ictem) !<
+real    :: ailcbgat (ilgm,ictem) !<
+real    :: bmasvgat (ilgm,ictem) !<
+real    :: veghgat  (ilgm,ictem) !<
 
-      INTEGER POSPHGAT (ILGM,ICTEM),    LEAFSGAT (ILGM,ICTEM),
-     1        TEMPCGAT (ILGM,2)
-C
-      REAL CVEGGAT(ILGM),     CDEBGAT(ILGM),     CHUMGAT(ILGM),
-     1     CLAIGAT(ILGM),     CFNPGAT(ILGM),     CFNEGAT(ILGM),
-     2     CFRVGAT(ILGM),     CFGPGAT(ILGM),     CFNBGAT(ILGM),
-     3     CFFVGAT(ILGM),     CFFDGAT(ILGM),     CFLVGAT(ILGM),
-     4     CFLDGAT(ILGM),     CFLHGAT(ILGM),     CBRNGAT(ILGM),
-     5     CFRHGAT(ILGM),     CFHTGAT(ILGM),     CFLFGAT(ILGM),
-     6     CFRDGAT(ILGM),     CFRGGAT(ILGM),     CFRMGAT(ILGM),
-     7     CVGLGAT(ILGM),     CVGSGAT(ILGM),     CVGRGAT(ILGM),
-     8     CFNLGAT(ILGM),     CFNSGAT(ILGM),     CFNRGAT(ILGM),
-     9     CH4HGAT(ILGM),     CH4NGAT(ILGM),     WFRAGAT(ILGM),
-     A     CW1DGAT(ILGM),     CW2DGAT(ILGM),     FCOLGAT(ILGM),
-     B     AREAGAT(ILGM)
-C
-      REAL WETFGAT(ILGM),
-     1     WETSGAT(ILGM),     LGHTGAT(ILGM)
-C
-C     * CTEM PFT FRACTIONS.
-C
-      REAL PREFGAT (ILGM,ICTEM),    NEWFGAT (ILGM,ICTEM)
-C
-C     * INTERNAL WORK FIELDS FOR MAIN CTEM SUBROUTINE.
-C
-      REAL PFCANCMX(ILGM,ICTEM),    NFCANCMX(ILGM,ICTEM),
-     1     TLTRLEAF(ILGM,ICTEM),    TLTRROOT(ILGM,ICTEM),
-     2     TLTRSTEM(ILGM,ICTEM),    LEAFLITR(ILGM,ICTEM),
-     3     ROOTTEMP(ILGM,ICTEM)
+integer :: posphgat (ilgm,ictem) !<
+integer :: leafsgat (ilgm,ictem) !<
+integer :: tempcgat (ilgm,2) !<
+!
+real :: cveggat(ilgm) !<
+real :: cdebgat(ilgm) !<
+real :: chumgat(ilgm) !<
+real :: claigat(ilgm) !<
+real :: cfnpgat(ilgm) !<
+real :: cfnegat(ilgm) !<
+real :: cfrvgat(ilgm) !<
+real :: cfgpgat(ilgm) !<
+real :: cfnbgat(ilgm) !<
+real :: cffvgat(ilgm) !<
+real :: cffdgat(ilgm) !<
+real :: cflvgat(ilgm) !<
+real :: cfldgat(ilgm) !<
+real :: cflhgat(ilgm) !<
+real :: cbrngat(ilgm) !<
+real :: cfrhgat(ilgm) !<
+real :: cfhtgat(ilgm) !<
+real :: cflfgat(ilgm) !<
+real :: cfrdgat(ilgm) !<
+real :: cfrggat(ilgm) !<
+real :: cfrmgat(ilgm) !<
+real :: cvglgat(ilgm) !<
+real :: cvgsgat(ilgm) !<
+real :: cvgrgat(ilgm) !<
+real :: cfnlgat(ilgm) !<
+real :: cfnsgat(ilgm) !<
+real :: cfnrgat(ilgm) !<
+real :: ch4hgat(ilgm) !<
+real :: ch4ngat(ilgm) !<
+real :: wfragat(ilgm) !<
+real :: cw1dgat(ilgm) !<
+real :: cw2dgat(ilgm) !<
+real :: fcolgat(ilgm) !<
+real :: areagat(ilgm) !<
+!
+real :: wetfgat(ilgm) !<
+real :: wetsgat(ilgm) !<
+real :: lghtgat(ilgm) !<
+!
+!     * ctem pft fractions.
+!
+real :: prefgat (ilgm,ictem) !<
+real :: newfgat (ilgm,ictem) !<
+!
+!     * internal work fields for main ctem subroutine.
+!
+real :: pfcancmx(ilgm,ictem) !<
+real :: nfcancmx(ilgm,ictem) !<
+real :: tltrleaf(ilgm,ictem) !<
+real :: tltrroot(ilgm,ictem) !<
+real :: tltrstem(ilgm,ictem) !<
+real :: leaflitr(ilgm,ictem) !<
+real :: roottemp(ilgm,ictem) !<
 
-      REAL RML     (ILGM),          RMR     (ILGM), 
-     1     RMS     (ILGM),          PROBFIRE(ILGM),
-     2     HETRORES(ILGM),          SOILRESP(ILGM)
-C
-C     * INTERNAL WORK FIELDS FOR ACCUMULATING DIURNAL-AVERAGE
-C     * FIELDS TO BE USED AT NEXT TIMESTEP FOR CLASS.
-C
-      REAL ANCGGAT (ILGM,ICTEM),    ANCSGAT (ILGM,ICTEM),
-     1     RMLCGGAT(ILGM,ICTEM),    RMLCSGAT(ILGM,ICTEM)
-C
-C     * OTHER INTERNAL WORK FIELDS FOR CTEM.
-C
-      REAL XDIFFUS(ILGM), FRACSUM(ILGM), POPDIN(ILGM)
-C
-C     * INTERNAL WORK ARRAYS FOR CTEM PASSED BETWEEN CLASSA AND CLASST.
-C
-      REAL AILCGSGAT(ILGM,ICTEM),
-     1     FCANCGGAT(ILGM,ICTEM), FCANCSGAT(ILGM,ICTEM)
+real :: rml     (ilgm) !<
+real :: rmr     (ilgm) !<
+real :: rms     (ilgm) !<
+real :: probfire(ilgm) !<
+real :: hetrores(ilgm) !<
+real :: soilresp(ilgm) !<
+!
+!     * internal work fields for accumulating diurnal-average
+!     * fields to be used at next timestep for class.
+!
+real :: ancggat (ilgm,ictem) !<
+real :: ancsgat (ilgm,ictem) !<
+real :: rmlcggat(ilgm,ictem) !<
+real :: rmlcsgat(ilgm,ictem) !<
+!
+!     * other internal work fields for ctem.
+!
+real :: xdiffus(ilgm) !<
+real :: fracsum(ilgm) !<
+real :: popdin(ilgm) !<
+!
+!     * internal work arrays for ctem passed between classa and classt.
+!
+real :: ailcgsgat(ilgm,ictem) !<
+real :: fcancggat(ilgm,ictem) !<
+real :: fcancsgat(ilgm,ictem) !<
 #endif
-C===========================================================
-C     * LAKE INPUT FIELDS:
-C
-      REAL, DIMENSION(ILG)  :: HLAKROW, LLAKROW, BLAKROW
-      REAL, DIMENSION(ILGM) :: HLAKGAT, LLAKGAT, BLAKGAT
-C
-C     * LAKE I/O FIELDS:
-C
-      REAL, DIMENSION(ILG)     :: LRIMROW, LRINROW,
-     1                            LUIMROW, LUINROW,
-     2                            LDMXROW, LZICROW
-C
-      REAL, DIMENSION(ILGM)    :: LRIMGAT, LRINGAT,
-     1                            LUIMGAT, LUINGAT,
-     2                            LDMXGAT, LZICGAT 
+  !===========================================================
+  !     * lake input fields:
+  !
+  real, dimension(ilg)  :: hlakrow !<
+  real, dimension(ilg)  :: llakrow !<
+  real, dimension(ilg)  :: blakrow !<
+  real, dimension(ilgm) :: hlakgat !<
+  real, dimension(ilgm) :: llakgat !<
+  real, dimension(ilgm) :: blakgat !<
+  !
+  !     * lake i/o fields:
+  !
+  real, dimension(ilg)     :: lrimrow !<
+  real, dimension(ilg)     :: lrinrow !<
+  real, dimension(ilg)     :: luimrow !<
+  real, dimension(ilg)     :: luinrow !<
+  real, dimension(ilg)     :: ldmxrow !<
+  real, dimension(ilg)     :: lzicrow !<
+  !
+  real, dimension(ilgm)    :: lrimgat !<
+  real, dimension(ilgm)    :: lringat !<
+  real, dimension(ilgm)    :: luimgat !<
+  real, dimension(ilgm)    :: luingat !<
+  real, dimension(ilgm)    :: ldmxgat !<
+  real, dimension(ilgm)    :: lzicgat !<
 #if defined (cslm)
-C
-      REAL, DIMENSION(ILG)     :: DELUROW, DTMPROW,
-     1                            EXPWROW, GREDROW,  
-     2                            RHOMROW, T0LKROW,
-     3                            TKELROW, NLKLROW
-      REAL, DIMENSION(ILG,NLKLM) :: TLAKROW
+!
+real, dimension(ilg)     :: delurow !<
+real, dimension(ilg)     :: dtmprow !<
+real, dimension(ilg)     :: expwrow !<
+real, dimension(ilg)     :: gredrow !<
+real, dimension(ilg)     :: rhomrow !<
+real, dimension(ilg)     :: t0lkrow !<
+real, dimension(ilg)     :: tkelrow !<
+real, dimension(ilg)     :: nlklrow !<
+real, dimension(ilg,nlklm) :: tlakrow !<
 
-      REAL, DIMENSION(ILGM)    :: DELUGAT, DTMPGAT,
-     1                            EXPWGAT, GREDGAT,  
-     2                            RHOMGAT, T0LKGAT,
-     3                            TKELGAT
-      REAL, DIMENSION(ILGM,NLKLM) :: TLAKGAT
-      INTEGER, DIMENSION(ILGM) :: NLKLGAT
-C
-      REAL, DIMENSION(ILG)     :: FLGLROW, FNLROW,
-     1                            FSGLROW, HFCLROW,  
-     2                            HFLLROW, HFSLROW,
-     3                            HMFLROW, PILROW,
-     4                            QFLROW
+real, dimension(ilgm)    :: delugat !<
+real, dimension(ilgm)    :: dtmpgat !<
+real, dimension(ilgm)    :: expwgat !<
+real, dimension(ilgm)    :: gredgat !<
+real, dimension(ilgm)    :: rhomgat !<
+real, dimension(ilgm)    :: t0lkgat !<
+real, dimension(ilgm)    :: tkelgat !<
+real, dimension(ilgm,nlklm) :: tlakgat !<
+integer, dimension(ilgm) :: nlklgat !<
+!
+real, dimension(ilg)     :: flglrow !<
+real, dimension(ilg)     :: fnlrow !<
+real, dimension(ilg)     :: fsglrow !<
+real, dimension(ilg)     :: hfclrow !<
+real, dimension(ilg)     :: hfllrow !<
+real, dimension(ilg)     :: hfslrow !<
+real, dimension(ilg)     :: hmflrow !<
+real, dimension(ilg)     :: pilrow !<
+real, dimension(ilg)     :: qflrow !<
 #endif
 #if defined (flake)
-      REAL, DIMENSION(ILG)     :: LTICROW, LTSNROW,
-     1                            LTAVROW, LSHPROW,  
-     2                            LTMXROW, LTWBROW,
-     3                            LZSNROW
+real, dimension(ilg)     :: lticrow !<
+real, dimension(ilg)     :: ltsnrow !<
+real, dimension(ilg)     :: ltavrow !<
+real, dimension(ilg)     :: lshprow !<
+real, dimension(ilg)     :: ltmxrow !<
+real, dimension(ilg)     :: ltwbrow !<
+real, dimension(ilg)     :: lzsnrow !<
 
-      REAL, DIMENSION(ILGM)    :: LTICGAT, LTSNGAT,
-     2                            LTAVGAT, LSHPGAT,  
-     3                            LTMXGAT, LTWBGAT,
-     4                            LZSNGAT
+real, dimension(ilgm)    :: lticgat !<
+real, dimension(ilgm)    :: ltsngat !<
+real, dimension(ilgm)    :: ltavgat !<
+real, dimension(ilgm)    :: lshpgat !<
+real, dimension(ilgm)    :: ltmxgat !<
+real, dimension(ilgm)    :: ltwbgat !<
+real, dimension(ilgm)    :: lzsngat !<
 #endif
-C=========================================================================
-C     * Arrays used solely for the ocean routines.
-C
-C     Input:
-C 
-      REAL, DIMENSION(ILG,IM) :: GCROT, FSDROT, CSDROT, CSFROT
-      REAL, DIMENSION(ILG) :: 
-     1      FSDROL,  CSDROL,  CSFROL, 
-     2      GTAROW,  HSEAROL
-      
-      INTEGER, DIMENSION(ILG) :: ILSL, JL
-C
-C     Input/Output: 
-C
-      REAL, DIMENSION(ILG) ::  SICROW, SICNROW
-C
-C     Internal:
-C
-      REAL, DIMENSION(ILGM) :: SLIMGAT
-      REAL, DIMENSION(ILGM) :: GTAGAT,   SICGAT,
-     1                         RAINGAT,  SNOWGAT,
-     2                         VMODSOGAT,WCAPGAT
+  !=========================================================================
+  !     * arrays used solely for the ocean routines.
+  !
+  !     input:
+  !
+  real, dimension(ilg,im) :: gcrot !<
+  real, dimension(ilg,im) :: fsdrot !<
+  real, dimension(ilg,im) :: csdrot !<
+  real, dimension(ilg,im) :: csfrot !<
+  real, dimension(ilg) :: fsdrol !<
+  real, dimension(ilg) :: csdrol !<
+  real, dimension(ilg) :: csfrol !<
+  real, dimension(ilg) :: gtarow !<
+  real, dimension(ilg) :: hsearol !<
+
+  integer, dimension(ilg) :: ilsl !<
+  integer, dimension(ilg) :: jl !<
+  !
+  !     input/output:
+  !
+  real, dimension(ilg) :: sicrow !<
+  real, dimension(ilg) :: sicnrow !<
+  !
+  !     internal:
+  !
+  real, dimension(ilgm) :: slimgat !<
+  real, dimension(ilgm) :: gtagat !<
+  real, dimension(ilgm) :: sicgat !<
+  real, dimension(ilgm) :: raingat !<
+  real, dimension(ilgm) :: snowgat !<
+  real, dimension(ilgm) :: vmodsogat !<
+  real, dimension(ilgm) :: wcapgat !<
 #if defined (cslm)
-C
-C     * INTERNAL WORK ARRAYS FOR CSLM ROUTINE "CLASSL":
-C
-      real sniceh(ilgm), roficeh(ilgm), g0slgat(ilgm), tsed(ilgm)
-C
-C     * CLASS COMMON BLOCK FOR CSLM.
-C
-      COMMON /LAKECON/ TKECN,TKECF,TKECE,TKECS,HDPTHMIN,
-     1                 TKEMIN,DELMAX,DELMIN,EMSW,DELZLK,DELSKIN,
-     2                 DHMAX,TKECL,DUMAX
-C
-C     * DEFINE LAKE PARAMETERS.
-C
-      DATA   EMSW,    DHMAX,   DUMAX
-     1/      0.97,    2.0,     0.1  /
+!
+!     * internal work arrays for cslm routine "CLASSL":
+!
+real :: sniceh(ilgm) !<
+real :: roficeh(ilgm) !<
+real :: g0slgat(ilgm) !<
+real :: tsed(ilgm) !<
+!
+!     * class common block for cslm.
+!
+      common /lakecon/ tkecn,tkecf,tkece,tkecs,hdpthmin, &
+                  tkemin,delmax,delmin,emsw,delzlk,delskin, &
+                  dhmax,tkecl,dumax
+!
+!     * define lake parameters.
+!
+      data   emsw,    dhmax,   dumax &
+ /      0.97,    2.0,     0.1  /
 
-      DATA   TKECN,   TKECF,   TKECE,   TKECS,   TKECL
-     1/      1.33,    0.25,    1.15,    0.20,    0.2350 /
+      data   tkecn,   tkecf,   tkece,   tkecs,   tkecl &
+ /      1.33,    0.25,    1.15,    0.20,    0.2350 /
 
-      DATA   HDPTHMIN, TKEMIN, DELMAX, DELMIN, DELZLK, DELSKIN
-     1/      0.5,      1.0E-12, 5.0,   0.5,    0.5,    0.050  /
+      data   hdpthmin, tkemin, delmax, delmin, delzlk, delskin &
+ /      0.5,      1.0e-12, 5.0,   0.5,    0.5,    0.050  /
 #endif
-C======================================================================
-C     * COMMON BLOCKS USED IN CLASS:
-C
-      REAL            WW,     TW,    A,     ASQ,  GRAV, RGAS,  RGOCP,
-     1                RGOASQ, CPRES,  RGASV,  CPRESV
-      REAL            PI,     RVORD, TFREZ, HS,   HV,   DAYLNT
-      REAL            CSNO,   CPACK, GTFSW, RKHI, SBC,  SNOMAX
-      REAL            HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP
-      COMMON /PARAMS/ WW,     TW,    A,     ASQ,  GRAV, RGAS,  RGOCP,
-     1                 RGOASQ, CPRES,  RGASV,  CPRESV
-      COMMON /PARAM1/ PI,     RVORD, TFREZ, HS,   HV,   DAYLNT
-      COMMON /PARAM3/ CSNO,   CPACK, GTFSW, RKHI, SBC,  SNOMAX
-      COMMON /PARAM5/ CONI,DENI,SICMIN,DFSIC,CONF
-      COMMON /CLASS4/ HCPW,HCPICE,HCPSOL,HCPOM,HCPSND,HCPCLY,
-     1                SPHW,SPHICE,SPHVEG,SPHAIR,RHOW,RHOICE,
-     2                TCGLAC,CLHMLT,CLHVAP      
-C
-C     * TILE ARRAYS IN NAMELISTS PASSED IN/OUT THROUGH COMMON BLOCKS.
-C
-      INTEGER ILTNAM,IKTNAM,IWTNAM
-      COMMON /ILTILE/ ILTNAM (NTLD)
-      COMMON /IKTILE/ IKTNAM (NTLKD)
-      COMMON /IWTILE/ IWTNAM (NTWT)
-C
-C     * COMMON BLOCKS TO HOLD INDEX OF WATER/ICE TILES.
-C
-      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
-C
+  !======================================================================
+  !     * common blocks used in class:
+  !
+  real            :: ww !<
+  real            :: tw !<
+  real            :: a !<
+  real            :: asq !<
+  real            :: grav !<
+  real            :: rgas !<
+  real            :: rgocp !<
+  real            :: rgoasq !<
+  real            :: cpres !<
+  real            :: rgasv !<
+  real            :: cpresv !<
+  real            :: pi !<
+  real            :: rvord !<
+  real            :: tfrez !<
+  real            :: hs !<
+  real            :: hv !<
+  real            :: daylnt !<
+  real            :: csno !<
+  real            :: cpack !<
+  real            :: gtfsw !<
+  real            :: rkhi !<
+  real            :: sbc !<
+  real            :: snomax !<
+  real            :: hcpw !<
+  real            :: hcpice !<
+  real            :: hcpsol !<
+  real            :: hcpom !<
+  real            :: hcpsnd !<
+  real            :: hcpcly !<
+  real            :: sphw !<
+  real            :: sphice !<
+  real            :: sphveg !<
+  real            :: sphair !<
+  real            :: rhow !<
+  real            :: rhoice !<
+  real            :: tcglac !<
+  real            :: clhmlt !<
+  real            :: clhvap !<
+  common /params/ ww,     tw,    a,     asq,  grav, rgas,  rgocp, &
+                  rgoasq, cpres,  rgasv,  cpresv
+  common /param1/ pi,     rvord, tfrez, hs,   hv,   daylnt
+  common /param3/ csno,   cpack, gtfsw, rkhi, sbc,  snomax
+  common /param5/ coni,deni,sicmin,dfsic,conf
+  common /class4/ hcpw,hcpice,hcpsol,hcpom,hcpsnd,hcpcly, &
+                 sphw,sphice,sphveg,sphair,rhow,rhoice, &
+                 tcglac,clhmlt,clhvap
+  !
+  !     * tile arrays in namelists passed in/out through common blocks.
+  !
+  integer :: iltnam !<
+  integer :: iktnam !<
+  integer :: iwtnam !<
+  common /iltile/ iltnam (ntld)
+  common /iktile/ iktnam (ntlkd)
+  common /iwtile/ iwtnam (ntwt)
+  !
+  !     * common blocks to hold index of water/ice tiles.
+  !
+  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  !
 #if defined (agcm_ctem)
 #include "ctem_time.h"
 #endif
-C
+  !
 #if defined (pla)
-      REAL, PARAMETER :: ZSNMIN=5.E-2,ZSNMAX1=20.E-2,ZSNMAX2=25.E-2
+real, parameter :: zsnmin=5.e-2 !<
+real, parameter :: zsnmax1=20.e-2 !<
+real, parameter :: zsnmax2=25.e-2 !<
 #else
-      REAL, PARAMETER :: ZSNMIN=5.E-2,ZSNMAX1=10.E-2,ZSNMAX2=25.E-2
+real, parameter :: zsnmin=5.e-2 !<
+real, parameter :: zsnmax1=10.e-2 !<
+real, parameter :: zsnmax2=25.e-2 !<
 #endif
 
-C Define parameters for "climatological" snow grain size.  Use 2 values,
-C one for sea-ice (based on discussion with Josh King, ECCC) and one
-C for all other land types.  Pass them into the snow grain growth routines.
+  ! define parameters for "climatological" snow grain size.  use 2 values,
+  ! one for sea-ice (based on discussion with josh king, eccc) and one
+  ! for all other land types.  pass them into the snow grain growth routines.
 
-      REAL, PARAMETER :: REFF0_LAND = 5.452563E-5 ! SSA = 60 m^2/kg
-      REAL, PARAMETER :: REFF0_SEA  = 1.090513E-4 ! SSA = 30 m^2/kg
+  real, parameter :: reff0_land = 5.452563e-5 ! ssa = 60 m^2/kg
+  real, parameter :: reff0_sea  = 1.090513e-4 ! ssa = 30 m^2/kg
 
-C
-C     * ADDITIONAL CONTROL SWITCHES. "IDISP" CONTROLS WHETHER A CANOPY
-C     * DISPLACEMENT HEIGHT IS USED IN DETERMINING SURFACE ROUGHNESS
-C     * (IDISP=1) OR NOT (IDISP=0), WHILE "ILW" CONTROLS WHETHER
-C     * "FDLROL" CONTAINS JUST THE DOWNWARD L/W RADIATION (ILW=1), AS
-C     * IS CASE FOR THE GCM, OR THE NET L/W RADIATION (ILW=2), AS MIGHT
-C     * BE THE CASE FOR SOME DATASETS WHICH DRIVE STAND-ALONE VERSIONS
-C     * OF THE CLASS SUBROUTINES.
-C
-      DATA ILW,IDISP /1,0/
-C
-C     * THE FOLLOWING SWITCHES SELECT DIFFERENT RUN OPTIONS.
-C
-C     * IF IZREF=1, THE BOTTOM OF THE ATMOSPHERIC MODEL IS TAKEN
-C     * TO LIE AT THE GROUND SURFACE.
-C     * IF IZREF=2, THE BOTTOM OF THE ATMOSPHERIC MODEL IS TAKEN
-C     * TO LIE AT THE LOCAL ROUGHNESS HEIGHT.
-C
-C     * IF ISLFD=0, DRCOEF IS CALLED FOR SURFACE STABILITY CORRECTIONS
-C     * AND THE ORIGINAL GCM SET OF SCREEN-LEVEL DIAGNOSTIC CALCULATIONS 
-C     * IS DONE.
-C     * IF ISLFD=1, DRCOEF IS CALLED FOR SURFACE STABILITY CORRECTIONS
-C     * AND SLDIAG IS CALLED FOR SCREEN-LEVEL DIAGNOSTIC CALCULATIONS. 
-C     * IF ISLFD=2, FLXSURFZ IS CALLED FOR SURFACE STABILITY CORRECTIONS
-C     * AND DIASURF IS CALLED FOR SCREEN-LEVEL DIAGNOSTIC CALCULATIONS. 
-C
-C     * IF IPCP=1, THE RAINFALL-SNOWFALL CUTOFF IS TAKEN TO LIE AT 0 C.
-C     * IF IPCP=2, A LINEAR PARTITIONING OF PRECIPITATION BETWEEEN 
-C     * RAINFALL AND SNOWFALL IS DONE BETWEEN 0 C AND 2 C.
-C     * IF IPCP=3, RAINFALL AND SNOWFALL ARE PARTITIONED ACCORDING TO
-C     * A POLYNOMIAL CURVE BETWEEN O C AND 6 C.
-C     * IF IPCP=4, RAINFALL AND SNOWFALL ARE TAKEN FROM THE RESPECTIVE
-C     * INPUT FIELDS {RPREROW,SPREROW} PASSED FROM THE PHYSICS.
-C
-C     * ITC, ITCG AND ITG ARE SWITCHES TO CHOOSE THE ITERATION SCHEME TO
-C     * BE USED IN CALCULATING THE CANOPY OR GROUND SURFACE TEMPERATURE
-C     * RESPECTIVELY.  IF THE SWITCH IS SET TO 1, A BISECTION METHOD IS
-C     * USED; IF TO 2, THE NEWTON-RAPHSON METHOD IS USED.
-C     * THESE ARE MADE CONSISTENT WITH THE CHOICE OF ISFLD, SINCE
-C     * FOR NOW (SUBJECT TO CHANGE BY DIANA LATER) EACH OF THE TWO
-C     * SURFACE FLUX LAYER SCHEMES ONLY SUPPORT ONE OF THE ITERATION
-C     * METHODS.
-C     
-C     * IF IWF=0, ONLY OVERLAND FLOW AND BASEFLOW ARE MODELLED, AND
-C     * THE GROUND SURFACE SLOPE IS NOT MODELLED.
-C     * IF IWF=n (0<n<4), THE WATFLOOD CALCULATIONS OF OVERLAND FLOW 
-C     * AND INTERFLOW ARE PERFORMED; INTERFLOW IS DRAWN FROM THE TOP 
-C     * n SOIL LAYERS.
-C
-C     * IF IPAI, IHGT, IALC, IALS AND IALG ARE ZERO, THE VALUES OF 
-C     * PLANT AREA INDEX, VEGETATION HEIGHT, CANOPY ALBEDO, SNOW ALBEDO
-C     * AND SOIL ALBEDO RESPECTIVELY CALCULATED BY CLASS ARE USED.
-C     * IF ANY OF THESE SWITCHES IS SET TO 1, THE VALUE OF THE
-C     * CORRESPONDING PARAMETER CALCULATED BY CLASS IS OVERRIDDEN BY
-C     * A USER-SUPPLIED INPUT VALUE. 
-c     * These are useful mainly for specialized stand-alone CLASS runs.
-c     * Normally, they should be set to 0.
-C      
-      DATA IZREF /2/
-      DATA ISLFD /0/  
-      DATA IPCP  /4/
-      DATA IWF   /0/
-C
-      DATA IPAI,IHGT,IALC,IALS,IALG  /0,0,0,0,0/
-C
+  !
+  !     * additional control switches. "IDISP" controls whether a canopy
+  !     * displacement height is used in determining surface roughness
+  !     * (idisp=1) or not (idisp=0), while "ILW" controls whether
+  !     * "FDLROL" contains just the downward l/w radiation (ilw=1), as
+  !     * is case for the gcm, or the net l/w radiation (ilw=2), as might
+  !     * be the case for some datasets which drive stand-alone versions
+  !     * of the class subroutines.
+  !
+  data ilw,idisp /1,0/
+  !
+  !     * the following switches select different run options.
+  !
+  !     * if izref=1, the bottom of the atmospheric model is taken
+  !     * to lie at the ground surface.
+  !     * if izref=2, the bottom of the atmospheric model is taken
+  !     * to lie at the local roughness height.
+  !
+  !     * if islfd=0, drcoef is called for surface stability corrections
+  !     * and the original gcm set of screen-level diagnostic calculations
+  !     * is done.
+  !     * if islfd=1, drcoef is called for surface stability corrections
+  !     * and sldiag is called for screen-level diagnostic calculations.
+  !     * if islfd=2, flxsurfz is called for surface stability corrections
+  !     * and diasurf is called for screen-level diagnostic calculations.
+  !
+  !     * if ipcp=1, the rainfall-snowfall cutoff is taken to lie at 0 c.
+  !     * if ipcp=2, a linear partitioning of precipitation betweeen
+  !     * rainfall and snowfall is done between 0 c and 2 c.
+  !     * if ipcp=3, rainfall and snowfall are partitioned according to
+  !     * a polynomial curve between o c and 6 c.
+  !     * if ipcp=4, rainfall and snowfall are taken from the respective
+  !     * input fields {rprerow,sprerow} passed from the physics.
+  !
+  !     * itc, itcg and itg are switches to choose the iteration scheme to
+  !     * be used in calculating the canopy or ground surface temperature
+  !     * respectively.  if the switch is set to 1, a bisection method is
+  !     * used; if to 2, the newton-raphson method is used.
+  !     * these are made consistent with the choice of isfld, since
+  !     * for now (subject to change by diana later) each of the two
+  !     * surface flux layer schemes only support one of the iteration
+  !     * methods.
+  !
+  !     * if iwf=0, only overland flow and baseflow are modelled, and
+  !     * the ground surface slope is not modelled.
+  !     * if iwf=n (0<n<4), the watflood calculations of overland flow
+  !     * and interflow are performed; interflow is drawn from the top
+  !     * n soil layers.
+  !
+  !     * if ipai, ihgt, ialc, ials and ialg are zero, the values of
+  !     * plant area index, vegetation height, canopy albedo, snow albedo
+  !     * and soil albedo respectively calculated by class are used.
+  !     * if any of these switches is set to 1, the value of the
+  !     * corresponding parameter calculated by class is overridden by
+  !     * a user-supplied input value.
+  !     * these are useful mainly for specialized stand-alone class runs.
+  !     * normally, they should be set to 0.
+  !
+  data izref /2/
+  data islfd /0/
+  data ipcp  /4/
+  data iwf   /0/
+  !
+  data ipai,ihgt,ialc,ials,ialg  /0,0,0,0,0/
+  !
 
-      DATA RSMNROT /ILGL*200.0, ILGL*125.0, ILGL* 85.0, ILGL*100.0/
-      DATA QA50ROT /ILGL* 30.0, ILGL* 40.0, ILGL* 30.0, ILGL* 30.0/
-      DATA VPDAROT /ILGL* 0.65, ILGL* 0.50, ILGL* 0.50, ILGL* 0.50/
-      DATA VPDBROT /ILGL* 1.05, ILGL* 0.60, ILGL* 1.00, ILGL* 1.00/
-      DATA PSGAROT /ILGLC*100.0/
-      DATA PSGBROT /ILGLC*  5.0/
-      DATA PAIDROT /ILGLC*  1.0/
-      DATA HGTDROT /ILGLC*  1.0/
-      DATA ACVDROT /ILGLC*  1.0/
-      DATA ACIDROT /ILGLC*  1.0/
-C
-      DATA XSLPROT /ILGL*   1.0/
-      DATA GRKFROT /ILGL*   1.0/
-      DATA WFSFROT /ILGL*   1.0/
-      DATA WFCIROT /ILGL*   1.0/
-      DATA AGVDROT /ILGL*   1.0/
-      DATA AGIDROT /ILGL*   1.0/
-      DATA ZPLGROT /ILGL*   1.0/
-      DATA ZPLSROT /ILGL*   1.0/
-C
-      DATA ASVDROT /ILGIM*  1.0/
-      DATA ASIDROT /ILGIM*  1.0/
-C=======================================================================
-C     * Zero out fields corresponding to ROT variables which are used
-C     * over BOTH land and water.
-C
-      SNOROW=0.  ; GTROW=0.   ; ANROW=0.   ; TNROW=0.   ; RHONROW=0. 
-      REFROW=0.  ; BCSNROW=0.  ; EMISROW=0.
-C
-C     * Zero out sampled variables which are averaging over ALL tiles.
-C     * NOTE!: This is ONLY to be done for fields not accumulated
-C     *        over SAVERAD or other saving intervals, since
-C     *        these are zeroed out after saving!
-C
-      CDHROW=0.  ; CDMROW=0.  ; HFSROL=0.  ; TFXROW=0.  ; QFSROL=0.
-      QFXROW=0.  ; HFLROL=0.  ; EFROW=0.   ; QGROW=0.
-      SFCTROW=0. ; SFCUROW=0. ; SFCVROW=0. ; SFCQROW=0. ; SFCHROW=0.
-      ZNROL=0.   ; SMLTROL=0. ; GTROWL=0.  ; SNOROWL=0.
-      FNROL=0.   ; SALBROL=0. ; CSALROL=0. ; HMFNROL=0.
-C
-C     * Initialize work arrays only calculated over non-land.
-C
-      CDMNL=0.
-C-----------------------------------------------------------------------
-C     * ABORT IF IPCP.NE.4 (NEW STANDARD).
-C
-      IF(IPCP.NE.4)                CALL XIT('SFCPROC2',-1)
-C----------------------------------------------------------------------
-C     * Set blending, anemometer, and screen level heights.
-C
-      ZBLDROW = 100.0
-      ZDMROW  = 10.0
-      ZDHROW  = 2.0
-C
-C     * General calculations useful over both land and water.
-C
-      CALL CLASSI(VPDROW,TADPROW,PADRROW,RHOAROW,RHSIROW,
-     1            RPCPROW,TRPCROW,SPCPROW,TSPCROW,TAROW,QAROW,
-     2            PREROW,RPREROW,SPREROW,PRESROW,
-     3            IPCP,ILG,IL1,IL2)
-C
-C     * Accumulate the snowfall rate. Use partitioned snowfall
-C     * rate from CLASSI.
-C
-      DO I=IL1,IL2
-        PCPNROW(I)  = PCPNROW(I)   + SPCPROW(I)*RHSIROW(I) * SAVERAD
-        PCPN3HROW(I)= PCPN3HROW(I) + SPCPROW(I)*RHSIROW(I) * SAVE3HR
-        PCPNROL(I)  = SPCPROW(I)*RHSIROW(I)
-      ENDDO
+  data rsmnrot /ilgl*200.0, ilgl*125.0, ilgl* 85.0, ilgl*100.0/
+  data qa50rot /ilgl* 30.0, ilgl* 40.0, ilgl* 30.0, ilgl* 30.0/
+  data vpdarot /ilgl* 0.65, ilgl* 0.50, ilgl* 0.50, ilgl* 0.50/
+  data vpdbrot /ilgl* 1.05, ilgl* 0.60, ilgl* 1.00, ilgl* 1.00/
+  data psgarot /ilglc*100.0/
+  data psgbrot /ilglc*  5.0/
+  data paidrot /ilglc*  1.0/
+  data hgtdrot /ilglc*  1.0/
+  data acvdrot /ilglc*  1.0/
+  data acidrot /ilglc*  1.0/
+  !
+  data xslprot /ilgl*   1.0/
+  data grkfrot /ilgl*   1.0/
+  data wfsfrot /ilgl*   1.0/
+  data wfcirot /ilgl*   1.0/
+  data agvdrot /ilgl*   1.0/
+  data agidrot /ilgl*   1.0/
+  data zplgrot /ilgl*   1.0/
+  data zplsrot /ilgl*   1.0/
+  !
+  data asvdrot /ilgim*  1.0/
+  data asidrot /ilgim*  1.0/
+  !=======================================================================
+  !     * zero out fields corresponding to rot variables which are used
+  !     * over both land and water.
+  !
+  snorow=0.  ; gtrow=0.   ; anrow=0.   ; tnrow=0.   ; rhonrow=0.
+  refrow=0.  ; bcsnrow=0.  ; emisrow=0.
+  !
+  !     * zero out sampled variables which are averaging over all tiles.
+  !     * note !: this is only to be done for fields not accumulated
+  !     *        over saverad or other saving intervals, since
+  !     *        these are zeroed out after saving !
+  !
+  cdhrow=0.  ; cdmrow=0.  ; hfsrol=0.  ; tfxrow=0.  ; qfsrol=0.
+  qfxrow=0.  ; hflrol=0.  ; efrow=0.   ; qgrow=0.
+  sfctrow=0. ; sfcurow=0. ; sfcvrow=0. ; sfcqrow=0. ; sfchrow=0.
+  znrol=0.   ; smltrol=0. ; gtrowl=0.  ; snorowl=0.
+  fnrol=0.   ; salbrol=0. ; csalrol=0. ; hmfnrol=0.
+  !
+  !     * initialize work arrays only calculated over non-land.
+  !
+  cdmnl=0.
+  !-----------------------------------------------------------------------
+  !     * abort if ipcp/=4 (new standard).
+  !
+  if (ipcp/=4)                call xit('SFCPROC2',-1)
+  !----------------------------------------------------------------------
+  !     * set blending, anemometer, and screen level heights.
+  !
+  zbldrow = 100.0
+  zdmrow  = 10.0
+  zdhrow  = 2.0
+  !
+  !     * general calculations useful over both land and water.
+  !
+  call classi(vpdrow,tadprow,padrrow,rhoarow,rhsirow, &
+                  rpcprow,trpcrow,spcprow,tspcrow,tarow,qarow, &
+                  prerow,rprerow,sprerow,presrow, &
+                  ipcp,ilg,il1,il2)
+  !
+  !     * accumulate the snowfall rate. use partitioned snowfall
+  !     * rate from classi.
+  !
+  do i=il1,il2
+    pcpnrow(i)  = pcpnrow(i)   + spcprow(i)*rhsirow(i) * saverad
+    pcpn3hrow(i)= pcpn3hrow(i) + spcprow(i)*rhsirow(i) * save3hr
+    pcpnrol(i)  = spcprow(i)*rhsirow(i)
+  end do
 #if defined isnoalb
-      ISNOALB = 1 ! Use new snow albedo parameterization
+      ISNOALB = 1 ! use new snow albedo parameterization
 #else
-      ISNOALB = 0 ! Use snow albedo parameterization from CLASS 3.6
+      ISNOALB = 0 ! use snow albedo parameterization from class 3.6
 #endif
 
-      DO IB = 1,NBS
-      DO I = IL1,IL2
-        LFSDBROL(I,IB) = 0.
-        LFSFBROL(I,IB) = 0.
-        LCSDBROL(I,IB) = 0.
-        LCSFBROL(I,IB) = 0.
-        LFSSBROL(I,IB) = 0.
-      ENDDO
-      ENDDO
-C
-      IF (ISNOALB .EQ. 0) THEN
-! PUT THE TOTAL FLUX INTO THE BAND MEAN ARRAYS
-         DO M = 1,IM
-           DO IB = 1,NBS
-             DO I = IL1,IL2
-C
-C              * ENSURE POSITIVE DEFINITE.
-C
-               FSDROT(I,M) = MAX(FSDROT(I,M),0.)
-               FSFROT(I,M) = MAX(FSFROT(I,M),0.)
-               CSDROT(I,M) = MAX(CSDROT(I,M),0.)
-               CSFROT(I,M) = MAX(CSFROT(I,M),0.)
-               FSVROT(I,M) = MAX(FSVROT(I,M),0.)
-               FSIROT(I,M) = MAX(FSIROT(I,M),0.)
-C
-               LFSDBROT(I,M,IB)    = FSDROT(I,M)
-               LFSFBROT(I,M,IB)    = FSFROT(I,M)
-               LCSDBROT(I,M,IB)    = CSDROT(I,M)
-               LCSFBROT(I,M,IB)    = CSFROT(I,M)
-               IF (IB .EQ. 1) THEN
-                  LFSSBROT(I,M,IB) = FSVROT(I,M)
-               ELSE
-                  LFSSBROT(I,M,IB) = FSIROT(I,M)
-               END IF
-             END DO ! I
-           END DO ! IB
-         END DO ! M
-      ELSE IF (ISNOALB .EQ. 1) THEN
-! USE THE BAND-BY-BAND RESULTS
-         DO IB = 1,NBS
-           DO M = 1,IM
-             DO I = IL1,IL2
-               LFSDBROT(I,M,IB) = FSDBROT(I,M,IB)
-               LFSFBROT(I,M,IB) = FSFBROT(I,M,IB)
-               LCSDBROT(I,M,IB) = CSDBROT(I,M,IB)
-               LCSFBROT(I,M,IB) = CSFBROT(I,M,IB)
-               LFSSBROT(I,M,IB) = FSSBROT(I,M,IB)
-               IF (FSFBROT(I,M,IB) .LT. 0.0 
-     1             .OR. CSFBROT(I,M,IB) .LT. 0.0) THEN
-                  WRITE(6,*) I,IB,FSDBROT(I,M,IB),FSFBROT(I,M,IB),
-     1                            CSDBROT(I,M,IB),CSFBROT(I,M,IB)
-                  CALL XIT('SFCPROC2',-2)
-               END IF
-             END DO ! I
-           END DO ! IB
-         END DO ! M
-      END IF
-C
-      DO IB = 1,NBS
-      DO I = IL1,IL2
-      DO M = 1,IM
-        LFSDBROL(I,IB) = LFSDBROL(I,IB) + 
-     1                   FAREROT(I,M)*LFSDBROT(I,M,IB)
-        LFSFBROL(I,IB) = LFSFBROL(I,IB) + 
-     1                   FAREROT(I,M)*LFSFBROT(I,M,IB)
-        LCSDBROL(I,IB) = LCSDBROL(I,IB) + 
-     1                   FAREROT(I,M)*LCSDBROT(I,M,IB)
-        LCSFBROL(I,IB) = LCSFBROL(I,IB) + 
-     1                   FAREROT(I,M)*LCSFBROT(I,M,IB)
-        LFSSBROL(I,IB) = LFSSBROL(I,IB) + 
-     1                   FAREROT(I,M)*LFSSBROT(I,M,IB)
-      ENDDO
-      ENDDO
-      ENDDO
-C-----------------------------------------------------------------------
-C       * RESET GTROT OVER SEAICE IF ICE HAS FORMED.
-C       * SET GTROT TO GTFSW OVER "LEADS".
-C       * REDEFINE FAREROT TO ACCOUNT FOR POSSIBLY CHANGED SICNROW.
-C       * DEFINE LOCAL GCROT.
-C
-        DO I=IL1,IL2
-          if(sicnrow(i).gt.sicn_crt .and. sicrow(i).eq.0.) then
-            print *, '0inconsistent sea-ice: i,sicnrow,sicrow = ',
-     1                 i,sicnrow(i),sicrow(i)
-          endif
-c
-          IF(FLNDROW(I).EQ.0.)                               THEN
-            DO N=1,NTLD
-              FAREROT(I,N)=0.
-              GCROT  (I,N)=-999.
-              GTROT  (I,N)=0.
-              SNOROT (I,N)=0.
-            ENDDO
-          ENDIF
-C                                                                                                                                
-          IF(FWATROW(I).EQ.0.)                               THEN                                                                                            
-            FAREROT(I,IOWAT)=0.
-            FAREROT(I,IOSIC)=0.
-            GCROT (I,IOWAT)=-999.                                                                                                                             
-            GCROT (I,IOSIC)=-999.   
-            GTROT (I,IOWAT)=0.
-            GTROT (I,IOSIC)=0.                            
-            SNOROT(I,IOWAT)=0.
-            SNOROT(I,IOSIC)=0.
-          ELSE
-C
-            IF(SICNROW(I).EQ.1.) THEN
-              FAREROT(I,IOWAT)=0.
-              FAREROT(I,IOSIC)=FWATROW(I)       
-              GCROT(I,IOWAT)=-999.
-              GCROT(I,IOSIC)=1.
-              GTROT(I,IOWAT)=GTFSW
-            ELSE IF(SICNROW(I).LT.1. .AND. SICNROW(I).GT.SICN_CRT)THEN
-              FAREROT(I,IOWAT)=(1.-SICNROW(I))*FWATROW(I)
-              FAREROT(I,IOSIC)=SICNROW(I)*FWATROW(I)
-              GCROT(I,IOWAT)=0.
-              GCROT(I,IOSIC)=1.
-            ELSE
-              FAREROT(I,IOWAT)=FWATROW(I)
-              FAREROT(I,IOSIC)=0.
-              GCROT(I,IOWAT)=0.
-              GCROT(I,IOSIC)=-999.
-              GTROT(I,IOSIC)=GTFSW
-C
-C             * SET SNOW-RELATED "ROT" FIELDS TO ZERO.
-C
-              SNOROT (I,IOSIC)=0.
-              BCSNROT(I,IOSIC)=0.
-              ANROT  (I,IOSIC)=0.
-              TNROT  (I,IOSIC)=0.
-              RHONROT(I,IOSIC)=0.
-              REFROT (I,IOSIC)=0.
-C
-C             * ZERO ALBEDO AND EMISSIVITY "ROT" FIELDS.
-C
-              EMISROT(I,IOSIC)   = 0.0
-              SALBROT(I,IOSIC,:) = 0.0
-              CSALROT(I,IOSIC,:) = 0.0
-            ENDIF
-          ENDIF
-C
-C         * ENSURE SEAICE MASS EXISTS WHEN THERE IS A SEA-ICE FRACTION.
-C         * THIS MIGHT HAVE COME ABOUT DUE TO INCONSISTENT INTERPOLATION
-C         * OF BOUNDARY-LAYER FORCING, FOR SICN LESS THAN THE OLD
-C         * MINIMUM VALUE OF 0.15.
-C
-          IF(SICNROW(I).GT.0. .AND. SICROW(I).EQ.0.) THEN
-            IF(SICNROW(I).GT.0.15) THEN
-              CALL XIT('SFCPROC2',-3)
-            ELSE
-              SICROW(I)=300.*SICNROW(I)
-            ENDIF
-          ENDIF
-C
-          IF(FAREROT(I,IOWAT).LT.0. .OR. FAREROT(I,IOWAT).GT.1.) THEN
-            PRINT *, '0N,I,FWAT,SICN,FARE = ',N,I,FWATROW(I),
-     1                 SICNROW(I),FAREROT(I,IOWAT)
-            CALL XIT('SFCPROC2',-4)
-          ENDIF
-C
-          IF(FAREROT(I,IOSIC).LT.0. .OR. FAREROT(I,IOSIC).GT.1.) THEN
-            PRINT *, '0N,I,FWAT,SICN,FARE = ',N,I,FWATROW(I),
-     1                 SICNROW(I),FAREROT(I,IOSIC)
-            CALL XIT('SFCPROC2',-5)
-          ENDIF
-        ENDDO
-C
-C***********************************************************************
-C     * LAND COMPONENT.
-C***********************************************************************
-C     * Initialize sampled variables prior to averaging.
-C     * NOTE!: This is ONLY to be done for fields not accumulated
-C     *        over SAVERAD or other saving intervals, since
-C     *        these are zeroed out after saving!
-C
-      WTABROW=0. ; ILMOROW=0. ; HBLROW=0.  ; UEROW=0.
-      TGROW=0.   ; ZPNDROW=0. ; TBASROW=0. ;
-      TVROW=0.   ; WVLROW=0.  ; WVFROW=0.  ;
-      TTROW=0.   ; MVROW=0.   ; WSNOROW=0. ; 
-      WGFROW=0.  ; WGLROW=0.  ; DZGROW=0.  ; PORGROW=0.  ; FCAPROW=0.
-      BSFRAC=0.  ; SMFRAC=0.  ; GTROWBS=0.  ; VMODSBS=0.  ; 
-      USTARBS=0. ; CDML=0.
-      FCANROW=0. ; LNZ0ROW=0.
-      FCROL=0.   ; FGROL=0.   ; FCSROL=0.  ; FGSROL=0.
-C
+  do ib = 1,nbs
+    do i = il1,il2
+      lfsdbrol(i,ib) = 0.
+      lfsfbrol(i,ib) = 0.
+      lcsdbrol(i,ib) = 0.
+      lcsfbrol(i,ib) = 0.
+      lfssbrol(i,ib) = 0.
+    end do
+  end do
+  !
+  if (ISNOALB == 0) then
+    ! put the total flux into the band mean arrays
+    do m = 1,im
+      do ib = 1,nbs
+        do i = il1,il2
+          !
+          !              * ensure positive definite.
+          !
+          fsdrot(i,m) = max(fsdrot(i,m),0.)
+          fsfrot(i,m) = max(fsfrot(i,m),0.)
+          csdrot(i,m) = max(csdrot(i,m),0.)
+          csfrot(i,m) = max(csfrot(i,m),0.)
+          fsvrot(i,m) = max(fsvrot(i,m),0.)
+          fsirot(i,m) = max(fsirot(i,m),0.)
+          !
+          lfsdbrot(i,m,ib)    = fsdrot(i,m)
+          lfsfbrot(i,m,ib)    = fsfrot(i,m)
+          lcsdbrot(i,m,ib)    = csdrot(i,m)
+          lcsfbrot(i,m,ib)    = csfrot(i,m)
+          if (ib == 1) then
+            lfssbrot(i,m,ib) = fsvrot(i,m)
+          else
+            lfssbrot(i,m,ib) = fsirot(i,m)
+          end if
+        end do ! i
+      end do ! ib
+    end do ! m
+  else if (ISNOALB == 1) then
+    ! use the band-by-band results
+    do ib = 1,nbs
+      do m = 1,im
+        do i = il1,il2
+          lfsdbrot(i,m,ib) = fsdbrot(i,m,ib)
+          lfsfbrot(i,m,ib) = fsfbrot(i,m,ib)
+          lcsdbrot(i,m,ib) = csdbrot(i,m,ib)
+          lcsfbrot(i,m,ib) = csfbrot(i,m,ib)
+          lfssbrot(i,m,ib) = fssbrot(i,m,ib)
+          if (fsfbrot(i,m,ib) < 0.0 &
+              .or. csfbrot(i,m,ib) < 0.0) then
+            write(6,*) i,ib,fsdbrot(i,m,ib),fsfbrot(i,m,ib), &
+                             csdbrot(i,m,ib),csfbrot(i,m,ib)
+            call xit('SFCPROC2',-2)
+          end if
+        end do ! i
+      end do ! ib
+    end do ! m
+  end if
+  !
+  do ib = 1,nbs
+    do i = il1,il2
+      do m = 1,im
+        lfsdbrol(i,ib) = lfsdbrol(i,ib) + &
+                         farerot(i,m)*lfsdbrot(i,m,ib)
+        lfsfbrol(i,ib) = lfsfbrol(i,ib) + &
+                         farerot(i,m)*lfsfbrot(i,m,ib)
+        lcsdbrol(i,ib) = lcsdbrol(i,ib) + &
+                         farerot(i,m)*lcsdbrot(i,m,ib)
+        lcsfbrol(i,ib) = lcsfbrol(i,ib) + &
+                         farerot(i,m)*lcsfbrot(i,m,ib)
+        lfssbrol(i,ib) = lfssbrol(i,ib) + &
+                         farerot(i,m)*lfssbrot(i,m,ib)
+      end do
+    end do
+  end do
+  !-----------------------------------------------------------------------
+  !       * reset gtrot over seaice if ice has formed.
+  !       * set gtrot to gtfsw over "LEADS".
+  !       * redefine farerot to account for possibly changed sicnrow.
+  !       * define local gcrot.
+  !
+  do i=il1,il2
+    if (sicnrow(i)>sicn_crt .and. sicrow(i)==0.) then
+      print *, '0inconsistent sea-ice: i,sicnrow,sicrow = ', &
+                  i,sicnrow(i),sicrow(i)
+    end if
+    !
+    if (flndrow(i)==0.) then
+      do n=1,ntld
+        farerot(i,n)=0.
+        gcrot  (i,n)=-999.
+        gtrot  (i,n)=0.
+        snorot (i,n)=0.
+      end do
+    end if
+    !
+    if (fwatrow(i)==0.) then
+      farerot(i,iowat)=0.
+      farerot(i,iosic)=0.
+      gcrot (i,iowat)=-999.
+      gcrot (i,iosic)=-999.
+      gtrot (i,iowat)=0.
+      gtrot (i,iosic)=0.
+      snorot(i,iowat)=0.
+      snorot(i,iosic)=0.
+    else
+      !
+      if (sicnrow(i)==1.) then
+        farerot(i,iowat)=0.
+        farerot(i,iosic)=fwatrow(i)
+        gcrot(i,iowat)=-999.
+        gcrot(i,iosic)=1.
+        gtrot(i,iowat)=gtfsw
+      else if (sicnrow(i)<1. .and. sicnrow(i)>sicn_crt) then
+        farerot(i,iowat)=(1.-sicnrow(i))*fwatrow(i)
+        farerot(i,iosic)=sicnrow(i)*fwatrow(i)
+        gcrot(i,iowat)=0.
+        gcrot(i,iosic)=1.
+      else
+        farerot(i,iowat)=fwatrow(i)
+        farerot(i,iosic)=0.
+        gcrot(i,iowat)=0.
+        gcrot(i,iosic)=-999.
+        gtrot(i,iosic)=gtfsw
+        !
+        !             * set snow-related "ROT" fields to zero.
+        !
+        snorot (i,iosic)=0.
+        bcsnrot(i,iosic)=0.
+        anrot  (i,iosic)=0.
+        tnrot  (i,iosic)=0.
+        rhonrot(i,iosic)=0.
+        refrot (i,iosic)=0.
+        !
+        !             * zero albedo and emissivity "ROT" fields.
+        !
+        emisrot(i,iosic)   = 0.0
+        salbrot(i,iosic,:) = 0.0
+        csalrot(i,iosic,:) = 0.0
+      end if
+    end if
+    !
+    !         * ensure seaice mass exists when there is a sea-ice fraction.
+    !         * this might have come about due to inconsistent interpolation
+    !         * of boundary-layer forcing, for sicn less than the old
+    !         * minimum value of 0.15.
+    !
+    if (sicnrow(i)>0. .and. sicrow(i)==0.) then
+      if (sicnrow(i)>0.15) then
+        call xit('SFCPROC2',-3)
+      else
+        sicrow(i)=300.*sicnrow(i)
+      end if
+    end if
+    !
+    if (farerot(i,iowat)<0. .or. farerot(i,iowat)>1.) then
+      print *, '0N,I,FWAT,SICN,FARE = ',n,i,fwatrow(i), &
+                  sicnrow(i),farerot(i,iowat)
+      call xit('SFCPROC2',-4)
+    end if
+    !
+    if (farerot(i,iosic)<0. .or. farerot(i,iosic)>1.) then
+      print *, '0N,I,FWAT,SICN,FARE = ',n,i,fwatrow(i), &
+                  sicnrow(i),farerot(i,iosic)
+      call xit('SFCPROC2',-5)
+    end if
+  end do
+  !
+  !***********************************************************************
+  !     * land component.
+  !***********************************************************************
+  !     * initialize sampled variables prior to averaging.
+  !     * note !: this is only to be done for fields not accumulated
+  !     *        over saverad or other saving intervals, since
+  !     *        these are zeroed out after saving !
+  !
+  wtabrow=0. ; ilmorow=0. ; hblrow=0.  ; uerow=0.
+  tgrow=0.   ; zpndrow=0. ; tbasrow=0.
+  tvrow=0.   ; wvlrow=0.  ; wvfrow=0.
+  ttrow=0.   ; mvrow=0.   ; wsnorow=0.
+  wgfrow=0.  ; wglrow=0.  ; dzgrow=0.  ; porgrow=0.  ; fcaprow=0.
+  bsfrac=0.  ; smfrac=0.  ; gtrowbs=0.  ; vmodsbs=0.
+  ustarbs=0. ; cdml=0.
+  fcanrow=0. ; lnz0row=0.
+  fcrol=0.   ; fgrol=0.   ; fcsrol=0.  ; fgsrol=0.
+  !
 #if defined (agcm_ctem)
-        CVEGROW=0.  ; CDEBROW=0.  ; CHUMROW=0.
-        CLAIROW=0.
-        CVGLROW=0.  ; CVGSROW=0.  ; CVGRROW=0.
-        CURFROW=0.
-C
-C       additional CMIP6 CTEM output variables 
-C       name in code        CMIP6 name
-C
-        BRFRROW=0.          ! baresoilFrac
-        C3CRROW=0.          ! cropFracC3
-        C4CRROW=0.          ! cropFracC4
-        CRPFROW=0.          ! cropFrac
-        C3GRROW=0.          ! grassFracC3
-        C4GRROW=0.          ! grassFracC4
-        GRSFROW=0.          ! grassFrac
-        BDTFROW=0.          ! treeFracBdlDcd
-        BETFROW=0.          ! treeFracBdlEvg
-        NDTFROW=0.          ! treeFracNdlDcd
-        NETFROW=0.          ! treeFracNdlEvg
-        TREEROW=0.          ! treeFrac
-        VEGFROW=0.          ! vegFrac
-        C3PFROW=0.          ! c3PftFrac
-        C4PFROW=0.          ! c4PftFrac
-   
-        CLNDROW=0.          ! cLand
+        cvegrow=0.  ; cdebrow=0.  ; chumrow=0.
+        clairow=0.
+        cvglrow=0.  ; cvgsrow=0.  ; cvgrrow=0.
+        curfrow=0.
+!
+!       additional cmip6 ctem output variables
+!       name in code        cmip6 name
+!
+        brfrrow=0.          ! baresoilfrac
+        c3crrow=0.          ! cropfracc3
+        c4crrow=0.          ! cropfracc4
+        crpfrow=0.          ! cropfrac
+        c3grrow=0.          ! grassfracc3
+        c4grrow=0.          ! grassfracc4
+        grsfrow=0.          ! grassfrac
+        bdtfrow=0.          ! treefracbdldcd
+        betfrow=0.          ! treefracbdlevg
+        ndtfrow=0.          ! treefracndldcd
+        netfrow=0.          ! treefracndlevg
+        treerow=0.          ! treefrac
+        vegfrow=0.          ! vegfrac
+        c3pfrow=0.          ! c3pftfrac
+        c4pfrow=0.          ! c4pftfrac
 
-        CFGPROL=0.0
-        CFRVROL=0.0
-        CFRHROL=0.0
-        CFRDROL=0.0
-        
+        clndrow=0.          ! cland
+
+        cfgprol=0.0
+        cfrvrol=0.0
+        cfrhrol=0.0
+        cfrdrol=0.0
+
 #endif
-C-----------------------------------------------------------------------
-C     * Calculate indices for land gather/scatter in mosaic framework.
-C
-      NTSTART = 1
-      NTEND   = NTLD
-      CALL GATPREP (ILMOS,JLMOS,FAREROT,
-     1              NML,NTSTART,NTEND,IM,ILG,ILGM,IL1,IL2)
-C-----------------------------------------------------------------------
-      IF(NML.GT.0)                                                  THEN
-C-----------------------------------------------------------------------
-C        * SET CHOICE OF ITTERATION PARAMATER BASED ON CHOSEN SURFACE
-C        * LAYER FLUX SCHEME.
-C
-         IF(ISLFD.LT.2) THEN
-           ITC=1
-           ITG=1
-           ITCG=1
-         ELSE
-           CALL XIT('SFCPROC2',-6)
-         ENDIF
-C-----------------------------------------------------------------
-C        * Set the (RPN) orographic roughness height.     
-C
-         Z0ORROW = 0.
-C
-C        * Set the limit for snow depth (used in CLASSA).
-C
-         ZSNLROT = 0.10
-C      
-C        * Set the geothermal heat flux.
-C
-         GGEOROW=0.
-C
-         IF(KOUNT.EQ.KSTART) THEN
-C     
-C          * Set various thermal and hydrological properties.
-C          * Note that this is done over land tiles only.
-C 
-           CALL CLASSB(PORGROT,THRROT,THMROT,BIROT,PSISROT,GRKSROT,
-     1                 THRAROT,HCPSROT,TCSROT,THFCROT,THLWROT,PSIWROT,
-     2                 DLZWROT,ZBTWROT,
-     3                 ALGWVROT,ALGWNROT,ALGDVROT,ALGDNROT,
-     4                 SANDROT,CLAYROT,ORGMROT,SOCIROT,DELZ,ZBOT,
-     5                 SDEPROT,ISNDROT,IGDRROT,
-     6                 ILG,NTLD,IL1,IL2,NTLD,IGND)
-         ENDIF
-C-----------------------------------------------------------------------
-C        * Zero out gathered variables.
-C        * These are fields that exist for the water tile also.
-C
-         CDHGAT=0.  ; CDMGAT=0.  ; HFSGAT=0.  ; TFXGAT=0.  ; QFSGAT=0.
-         QFXGAT=0.  ; HFLGAT=0.  ; EFGAT=0.   ; QGGAT=0.
-         SFCTGAT=0. ; SFCUGAT=0. ; SFCVGAT=0. ; SFCQGAT=0. ; SFCHGAT=0.
-         ZNGAT=0.   ; SMLTGAT=0. ; FNGAT=0.   ; DRGAT=0.   
-         SALBGAT=0. ; CSALGAT=0. ; EMISGAT=0.
-         ROFNGAT=0. ; WTRNGAT=0. ; WTRGGAT=0.
-C
-C        * These are the rest.
-C
-      GFLXGAT=0. ; 
+  !-----------------------------------------------------------------------
+  !     * calculate indices for land gather/scatter in mosaic framework.
+  !
+  ntstart = 1
+  ntend   = ntld
+  call gatprep (ilmos,jlmos,farerot, &
+                    nml,ntstart,ntend,im,ilg,ilgm,il1,il2)
+  !-----------------------------------------------------------------------
+  if (nml>0) then
+    !-----------------------------------------------------------------------
+    !        * set choice of itteration paramater based on chosen surface
+    !        * layer flux scheme.
+    !
+    if (islfd<2) then
+      itc=1
+      itg=1
+      itcg=1
+    else
+      call xit('SFCPROC2',-6)
+    end if
+    !-----------------------------------------------------------------
+    !        * set the (rpn) orographic roughness height.
+    !
+    z0orrow = 0.
+    !
+    !        * set the limit for snow depth (used in classa).
+    !
+    zsnlrot = 0.10
+    !
+    !        * set the geothermal heat flux.
+    !
+    ggeorow=0.
+    !
+    if (kount==kstart) then
+      !
+      !          * set various thermal and hydrological :: properties.
+      !          * note that this is done over land tiles only.
+      !
+      call classb(porgrot,thrrot,thmrot,birot,psisrot,grksrot, &
+                       thrarot,hcpsrot,tcsrot,thfcrot,thlwrot,psiwrot, &
+                       dlzwrot,zbtwrot, &
+                       algwvrot,algwnrot,algdvrot,algdnrot, &
+                       sandrot,clayrot,orgmrot,socirot,delz,zbot, &
+                       sdeprot,isndrot,igdrrot, &
+                       ilg,ntld,il1,il2,ntld,ignd)
+    end if
+    !-----------------------------------------------------------------------
+    !        * zero out gathered variables.
+    !        * these are fields that exist for the water tile also.
+    !
+    cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.
+    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.
+    salbgat=0. ; csalgat=0. ; emisgat=0.
+    rofngat=0. ; wtrngat=0. ; wtrggat=0.
+    !
+    !        * these are the rest.
+    !
+    gflxgat=0.
 
-      ALSWGAT=0. ; ALLWGAT=0. 
-      FSGVGAT=0. ; FSGNGAT=0. ; FSGGGAT=0. ; FLGVGAT=0. ; FLGNGAT=0. 
-      FLGGGAT=0. ; HFSVGAT=0. ; HFSNGAT=0. ; HFSGGAT=0. ; HFLVGAT=0. 
-      HFLNGAT=0. ; HFLGGAT=0. ; HMFVGAT=0. ; HMFNGAT=0. ; HFCVGAT=0. 
-      HFCNGAT=0. ; PIVFGAT=0. ; PIVLGAT=0. ; PINGAT=0.  ; PIGGAT=0. 
-      QFGGAT=0.  ; QFNGAT=0.  ; QFVLGAT=0. ; QFVFGAT=0. ; 
-      ROFGAT=0.  ; ROFOGAT=0. ; ROFSGAT=0. ; ROFBGAT=0. ; TROFGAT=0. 
-      TROOGAT=0. ; TROSGAT=0. ; TROBGAT=0. ; ROFVGAT=0. ; ROVGGAT=0.
-      WTRVGAT=0. ; WTABGAT=0. ; DEPBGAT=0.
-      ILMOGAT=0. ; UEGAT=0.   ; HBLGAT=0.  ; PETGAT=0.  ; GAGAT=0.  
-      GTROWBSGAT=0.  ; SFCUBSGAT=0.  ; SFCVBSGAT=0. ;  USTARBSGAT=0.
+    alswgat=0. ; allwgat=0.
+    fsgvgat=0. ; fsgngat=0. ; fsgggat=0. ; flgvgat=0. ; flgngat=0.
+    flgggat=0. ; hfsvgat=0. ; hfsngat=0. ; hfsggat=0. ; hflvgat=0.
+    hflngat=0. ; hflggat=0. ; hmfvgat=0. ; hmfngat=0. ; hfcvgat=0.
+    hfcngat=0. ; pivfgat=0. ; pivlgat=0. ; pingat=0.  ; piggat=0.
+    qfggat=0.  ; qfngat=0.  ; qfvlgat=0. ; qfvfgat=0.
+    rofgat=0.  ; rofogat=0. ; rofsgat=0. ; rofbgat=0. ; trofgat=0.
+    troogat=0. ; trosgat=0. ; trobgat=0. ; rofvgat=0. ; rovggat=0.
+    wtrvgat=0. ; wtabgat=0. ; depbgat=0.
+    ilmogat=0. ; uegat=0.   ; hblgat=0.  ; petgat=0.  ; gagat=0.
+    gtrowbsgat=0.  ; sfcubsgat=0.  ; sfcvbsgat=0. ;  ustarbsgat=0.
 
-      HMFGGAT=0. ; HFCGGAT=0. ; QFVGGAT=0.  
+    hmfggat=0. ; hfcggat=0. ; qfvggat=0.
 
-      ITCTGAT=0. ;
+    itctgat=0.
 
-      QFNROL=0.0 ; QFVFROL=0.0
+    qfnrol=0.0 ; qfvfrol=0.0
 #if defined (agcm_ctem)
-C
-C        * ZERO OUT INTERNAL WORK FIELDS FOR MAIN CTEM SUBROUTINE.
-C
-         PFCANCMX =0. ;   NFCANCMX=0.
-         TLTRLEAF =0  ;   TLTRROOT=0. ;  TLTRSTEM=0.
-         LEAFLITR =0. ;   ROOTTEMP=0.
-C
-         RML      =0. ;   RMR     =0. ;  RMS     =0.
-         PROBFIRE =0. ;   HETRORES=0. ;  SOILRESP=0.
-         ANCSGAT=0. ; ANCGGAT=0. ; RMLCSGAT=0. ; RMLCGGAT=0.
+!
+!        * zero out internal work fields for main ctem subroutine.
+!
+         pfcancmx =0. ;   nfcancmx=0.
+         tltrleaf =0  ;   tltrroot=0. ;  tltrstem=0.
+         leaflitr =0. ;   roottemp=0.
+!
+         rml      =0. ;   rmr     =0. ;  rms     =0.
+         probfire =0. ;   hetrores=0. ;  soilresp=0.
+         ancsgat=0. ; ancggat=0. ; rmlcsgat=0. ; rmlcggat=0.
 #endif
-C--------------------------------------------------------------------
-C        * GATHER REQUIRED FIELDS.
-C
-         CALL CLASSG (TGGAT,  THLQGAT,THICGAT,TPNDGAT,ZPNDGAT,
-     1                TBASGAT,ANGAT,  TNGAT,  RHONGAT,SNOGAT,
-     2                TVGAT,  WVLGAT, WVFGAT, TTGAT,  MVGAT,
-     3                FCANGAT,LNZ0GAT,ALVCGAT,ALICGAT,PAMXGAT,
-     4                PAMNGAT,CMASGAT,ROOTGAT,RSMNGAT,QA50GAT,
-     5                VPDAGAT,VPDBGAT,PSGAGAT,PSGBGAT,PAIDGAT,
-     6                HGTDGAT,ACVDGAT,ACIDGAT,TSFSGAT,WSNOGAT,
-     7                PORGGAT,THRGAT, THMGAT, BIGAT,  PSISGAT,
-     8                GRKSGAT,THRAGAT,HCPSGAT,TCSGAT, IGDRGAT,
-     9                THFCGAT,THLWGAT,PSIWGAT,DLZWGAT,ZBTWGAT,
-     A                VMODGAT,ZSNLGAT,ZPLGGAT,ZPLSGAT,TACGAT,
-     B                QACGAT, DRNGAT, XSLPGAT,GRKFGAT,WFSFGAT,
-     C                WFCIGAT,ALGWVGAT,ALGWNGAT,ALGDVGAT,
-     D                ALGDNGAT,ASVDGAT,ASIDGAT,AGVDGAT,
-     E                AGIDGAT,ISNDGAT,RADJGAT,ZBLDGAT,Z0ORGAT,
-     F                ZRFMGAT,ZRFHGAT,ZDMGAT, ZDHGAT, FSVGAT,
-     +                FSIGAT, FSDBGAT,FSFBGAT,FSSBGAT,CSZGAT,
-     +                FSGGAT, FLGGAT, FDLGAT, ULGAT,  VLGAT,
-     G                TAGAT,  QAGAT,  PRESGAT,PREGAT, PADRGAT,
-     H                VPDGAT, TADPGAT,RHOAGAT,RPCPGAT,TRPCGAT,
-     I                SPCPGAT,TSPCGAT,RHSIGAT,CLDTGAT,DLONGAT,
-     J                GGEOGAT, GUSTGAT,REFGAT,BCSNGAT,DEPBGAT,
-     K                ILMOS,JLMOS,
-     L                NML,ILG,NTLD,IM,ILGM,IGND,ICAN,ICAN+1,NBS,
-     M                TGROT,  THLQROT,THICROT,TPNDROT,ZPNDROT,
-     N                TBASROT,ANROT,  TNROT,  RHONROT,SNOROT,
-     O                TVROT,  WVLROT, WVFROT, TTROT,  MVROT,
-     P                FCANROT,LNZ0ROT,ALVCROT,ALICROT,PAMXROT,
-     Q                PAMNROT,CMASROT,ROOTROT,RSMNROT,QA50ROT,
-     R                VPDAROT,VPDBROT,PSGAROT,PSGBROT,PAIDROT,
-     S                HGTDROT,ACVDROT,ACIDROT,TSFSROT,WSNOROT,
-     T                PORGROT,THRROT, THMROT, BIROT,  PSISROT,
-     U                GRKSROT,THRAROT,HCPSROT,TCSROT, IGDRROT,
-     V                THFCROT,THLWROT,PSIWROT,DLZWROT,ZBTWROT,
-     W                VMODL,  ZSNLROT,ZPLGROT,ZPLSROT,TACROT,
-     X                QACROT, DRNROT, XSLPROT,GRKFROT,WFSFROT,
-     Y                WFCIROT,ALGWVROT,ALGWNROT,ALGDVROT,
-     Z                ALGDNROT,ASVDROT,ASIDROT,AGVDROT,
-     Z                AGIDROT,ISNDROT,RADJ,   ZBLDROW,Z0ORROW,
-     +                ZRFMROW,ZRFHROW,ZDMROW, ZDHROW, FSVROT,
-     +                FSIROT, LFSDBROT, LFSFBROT, LFSSBROT, CSZROW,
-     +                FSGROT, FLGROT, FDLROT, ULROW,  VLROW,
-     +                TAROW,  QAROW,  PRESROW,PREROW, PADRROW,
-     +                VPDROW, TADPROW,RHOAROW,RPCPROW,TRPCROW,
-     +                SPCPROW,TSPCROW,RHSIROW,CLDTROL,DLONROW,
-     +                GGEOROW, GUSTROL,REFROT,BCSNROT,DEPBROW )
+    !--------------------------------------------------------------------
+    !        * gather required fields.
+    !
+    call classg (tggat,  thlqgat,thicgat,tpndgat,zpndgat, &
+                      tbasgat,angat,  tngat,  rhongat,snogat, &
+                      tvgat,  wvlgat, wvfgat, ttgat,  mvgat, &
+                      fcangat,lnz0gat,alvcgat,alicgat,pamxgat, &
+                      pamngat,cmasgat,rootgat,rsmngat,qa50gat, &
+                      vpdagat,vpdbgat,psgagat,psgbgat,paidgat, &
+                      hgtdgat,acvdgat,acidgat,tsfsgat,wsnogat, &
+                      porggat,thrgat, thmgat, bigat,  psisgat, &
+                      grksgat,thragat,hcpsgat,tcsgat, igdrgat, &
+                      thfcgat,thlwgat,psiwgat,dlzwgat,zbtwgat, &
+                      vmodgat,zsnlgat,zplggat,zplsgat,tacgat, &
+                      qacgat, drngat, xslpgat,grkfgat,wfsfgat, &
+                      wfcigat,algwvgat,algwngat,algdvgat, &
+                      algdngat,asvdgat,asidgat,agvdgat, &
+                      agidgat,isndgat,radjgat,zbldgat,z0orgat, &
+                      zrfmgat,zrfhgat,zdmgat, zdhgat, fsvgat, &
+                      fsigat, fsdbgat,fsfbgat,fssbgat,cszgat, &
+                      fsggat, flggat, fdlgat, ulgat,  vlgat, &
+                      tagat,  qagat,  presgat,pregat, padrgat, &
+                      vpdgat, tadpgat,rhoagat,rpcpgat,trpcgat, &
+                      spcpgat,tspcgat,rhsigat,cldtgat,dlongat, &
+                      ggeogat, gustgat,refgat,bcsngat,depbgat, &
+                      ilmos,jlmos, &
+                      nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
+                      tgrot,  thlqrot,thicrot,tpndrot,zpndrot, &
+                      tbasrot,anrot,  tnrot,  rhonrot,snorot, &
+                      tvrot,  wvlrot, wvfrot, ttrot,  mvrot, &
+                      fcanrot,lnz0rot,alvcrot,alicrot,pamxrot, &
+                      pamnrot,cmasrot,rootrot,rsmnrot,qa50rot, &
+                      vpdarot,vpdbrot,psgarot,psgbrot,paidrot, &
+                      hgtdrot,acvdrot,acidrot,tsfsrot,wsnorot, &
+                      porgrot,thrrot, thmrot, birot,  psisrot, &
+                      grksrot,thrarot,hcpsrot,tcsrot, igdrrot, &
+                      thfcrot,thlwrot,psiwrot,dlzwrot,zbtwrot, &
+                      vmodl,  zsnlrot,zplgrot,zplsrot,tacrot, &
+                      qacrot, drnrot, xslprot,grkfrot,wfsfrot, &
+                      wfcirot,algwvrot,algwnrot,algdvrot, &
+                      algdnrot,asvdrot,asidrot,agvdrot, &
+                      agidrot,isndrot,radj,   zbldrow,z0orrow, &
+                      zrfmrow,zrfhrow,zdmrow, zdhrow, fsvrot, &
+                      fsirot, lfsdbrot, lfsfbrot, lfssbrot, cszrow, &
+                      fsgrot, flgrot, fdlrot, ulrow,  vlrow, &
+                      tarow,  qarow,  presrow,prerow, padrrow, &
+                      vpdrow, tadprow,rhoarow,rpcprow,trpcrow, &
+                      spcprow,tspcrow,rhsirow,cldtrol,dlonrow, &
+                      ggeorow, gustrol,refrot,bcsnrot,depbrow)
 
-         DO K=1,NML
-           PCSNGAT(K)=SPCPGAT(K)*RHSIGAT(K)                    
-         ENDDO
-C
-         DRNGAT=0.1
+    do k=1,nml
+      pcsngat(k)=spcpgat(k)*rhsigat(k)
+    end do
+    !
+    drngat=0.1
 #if defined (agcm_ctem)
-C
-C        * PUT CTEM QUANTITIES INTO PROPER FORM (ALL LAND CELLS IN THE
-C        * BEGINNING) JUST LIKE CLASS QUANTITIES.
-C
-         CALL CTEMG (
-     1               CO2CG1GAT,CO2CG2GAT,CO2CS1GAT,CO2CS2GAT,
-     2               CFLUXCSGAT,CFLUXCGGAT,CO2GAT,FSFGAT,
-     3               LGHTGAT,WETFGAT,WETSGAT,
-     4               SOILCGAT,LITRCGAT,ROOTCGAT,STEMCGAT,
-     5               GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
-     6               LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
-     7               THISYLGAT,STEMHGAT,ROOTHGAT,TEMPCGAT,   
-     9               PREFGAT,NEWFGAT,FCOLGAT,AREAGAT,
-     A               SANDGAT,CLAYGAT,SDEPGAT,
-     B               TAGTL,FSNOWGTL,TCANOGTL,TCANSGTL,
-     C               TBARGTL,TBARCGTL,TBARCSGTL,TBARGGTL,
-     D               TBARGSGTL,THLIQCGTL,THLIQGGTL,THICECGTL,
-     E               ANCSGTL,ANCGGTL,RMLCSGTL,RMLCGGTL,
-     F               ILMOS,JLMOS,
-     G               NML,ILG,NTLD,IM,ILGM,IGND,ICAN,ICANP1,
-     H               ICTEM,ICTEMP1,KOUNT,GMT,
-     J               CO2CG1ROT,CO2CG2ROT,CO2CS1ROT,CO2CS2ROT,
-     K               CFLUXCSROT,CFLUXCGROT,CO2ROW,FSFROT,
-     L               LGHTROW,WETFROW,WETSROW,
-     M               SOILCROT,LITRCROT,ROOTCROT,STEMCROT,
-     N               GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
-     O               LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
-     P               THISYLROT,STEMHROT,ROOTHROT,TEMPCROT,
-     R               PREFROT,NEWFROT,FCOLROT,AREAROW,
-     S               SANDROT,CLAYROT,SDEPROT,
-     T               TARTL,FSNOWRTL,TCANORTL,TCANSRTL,
-     U               TBARRTL,TBARCRTL,TBARCSRTL,TBARGRTL,
-     V               TBARGSRTL,THLIQCRTL,THLIQGRTL,THICECRTL,
-     W               ANCSRTL,ANCGRTL,RMLCSRTL,RMLCGRTL    )
-C-----------------------------------------------------------------------
-C     * SET POPULATION DENSITY TO ZERO BUT EVENTUALLY THIS NEEDS
-C     * TO BE READ IN.
-C
-      POPDIN=0.
-C-----------------------------------------------------------------------
-C     * CTEM VEGETATION CLASS FRACTION INTERPOLATION (ONCE PER COUPLING
-C     * CYCLE).
-C
-      IF(GMT.EQ.0. .OR. KOUNT.EQ.KSTART)                           THEN
-        CALL INTCTEMF (FCANCGAT,TODFCGAT,CFCANGAT,
-     1                 NEWFGAT,PREFGAT,SANDGAT,SDEPGAT,NOL2PFTS,
-     2                 C_CLIM_TIME,MONTH,IDAY,GMT,LNDCVRYR2,
-     3                 ICAN,IGND,ICTEM,ILGM,1,NML)
-C
-        DO L=1,ICAN
-        DO K=1,NML
-          IF(SANDGAT(K,1).EQ.-4.) CFCANGAT(K,L)=0.
-        ENDDO
-        ENDDO
-      ELSE
-        DO L=1,ICTEM
-        DO K=1,NML
-          FCANCGAT (K,L)=FCANCROT (ILMOS(K),JLMOS(K),L)
-          TODFCGAT (K,L)=TODFCROT (ILMOS(K),JLMOS(K),L)
-        ENDDO
-        ENDDO
-C
-        DO L=1,ICAN
-        DO K=1,NML
-          CFCANGAT (K,L)=CFCANROT(ILMOS(K),JLMOS(K),L)
-        ENDDO
-        ENDDO
-      ENDIF
-c     write(6,*) 'jlat,nml,co2gat = ',jlat,nml,(co2gat(k),k=1,nml)
-c     call flush(6)
-C-----------------------------------------------------------------------
-      IF(KOUNT.EQ.KSTART) THEN
-C
-C       * DETERMINE STARTING VEGETATION CHARACTERISTICS FOR
-C       * MONTH SIMULATION, SIMILAR TO WHAT WAS DONE IN
-C       * CTEM_INIT.
-C
-C       * FIRST, CALCULATE STORAGE TERMS OVER ALL CTEM CLASSES.
-C
-        CVEGGAT=0. ! VEGETATION BIOMASS
-        CDEBGAT=0. ! LITTER MASS
-        CHUMGAT=0. ! SOIL C MASS
-C
-        FRACSUM=0.
-        DO L=1,ICTEM
-        DO K=1,NML
-          FRACSUM(K) = FRACSUM(K) + FCANCGAT(K,L)
-          CVEGGAT(K) = CVEGGAT(K) +
-     1                 (FCANCGAT(K,L)*(GLEAFCGAT(K,L)+
-     2                  STEMCGAT(K,L)+ROOTCGAT(K,L)+
-     3                  BLEAFCGAT(K,L)))
-          CDEBGAT(K) = CDEBGAT(K) +
-     1                 (FCANCGAT(K,L)*LITRCGAT(K,L))
-          CHUMGAT(K) = CHUMGAT(K) +
-     1                 (FCANCGAT(K,L)*SOILCGAT(K,L))
-        ENDDO
-        ENDDO
-C
-        L=ICTEMP1
-        DO K=1,NML
-          BAREFRAC   = 1.0 - FRACSUM(K)
-          CDEBGAT(K) = CDEBGAT(K) +
-     1                 (BAREFRAC*LITRCGAT(K,L)) 
-          CHUMGAT(K) = CHUMGAT(K) +
-     1                 (BAREFRAC*SOILCGAT(K,L)) 
-        ENDDO
-C
-C       * NEXT, CONVERT BIOMASS TO STRUCTURAL ATTRIBUTES.
-C
-        CALL BIO2STR(GLEAFCGAT,BLEAFCGAT, STEMCGAT, ROOTCGAT,
-     1                   ICTEM,     ILGM,        1,      NML,
-     2                    IGND,     ICAN, FCANCGAT,  ZBTWGAT,
-     3                 DLZWGAT, NOL2PFTS,    L2MAX,  SDEPGAT,
-C    4-------- INPUTS ABOVE THIS LINE, OUTPUTS BELOW --------
-     5                AILCGGAT, AILCBGAT,  AILCGAT, ZOLNCGAT,
-     6                RMATCGAT, RTCTMGAT,  SLAIGAT, BMASVGAT,
-     7                CMASCGAT,  VEGHGAT, ROOTDGAT, CALVCGAT,
-     8                CALICGAT,  PAICGAT, SLAICGAT)
-      ELSE
-C
-C       * DO GATHER OF BIO2STR OUTPUT FIELDS AT SUCCEEDING STEPS.
-C
-        DO K=1,NML
-          CVEGGAT   (K)=CVEGROT   (ILMOS(K),JLMOS(K))  
-          CDEBGAT   (K)=CDEBROT   (ILMOS(K),JLMOS(K))  
-          CHUMGAT   (K)=CHUMROT   (ILMOS(K),JLMOS(K))  
-        ENDDO
-C
-        DO J=1,IGND
-        DO L=1,ICAN
-        DO K=1,NML
-          RMATCGAT(K,L,J)=RMATCROT(ILMOS(K),JLMOS(K),L,J)
-        ENDDO
-        ENDDO
-        ENDDO
-C
-        DO J=1,IGND
-        DO L=1,ICTEM
-        DO K=1,NML
-          RTCTMGAT(K,L,J)=RTCTMROT(ILMOS(K),JLMOS(K),L,J)
-        ENDDO
-        ENDDO
-        ENDDO
-C
-        DO L=1,ICAN
-        DO K=1,NML
-          CALVCGAT (K,L)=CALVCROT(ILMOS(K),JLMOS(K),L)
-          CALICGAT (K,L)=CALICROT(ILMOS(K),JLMOS(K),L)
-        ENDDO
-        ENDDO
-C
-        DO L=1,ICAN
-        DO K=1,NML
-          ZOLNCGAT (K,L)=ZOLNCROT(ILMOS(K),JLMOS(K),L)
-          CMASCGAT (K,L)=CMASCROT(ILMOS(K),JLMOS(K),L)
-          AILCGAT  (K,L)=AILCROT (ILMOS(K),JLMOS(K),L)
-          PAICGAT  (K,L)=PAICROT (ILMOS(K),JLMOS(K),L)
-          SLAICGAT (K,L)=SLAICROT(ILMOS(K),JLMOS(K),L)
-        ENDDO
-        ENDDO
-C
-        DO L=1,ICTEM
-        DO K=1,NML
-          AILCGGAT (K,L)=AILCGROT (ILMOS(K),JLMOS(K),L)
-          SLAIGAT  (K,L)=SLAIROT  (ILMOS(K),JLMOS(K),L)
-          AILCBGAT (K,L)=AILCBROT (ILMOS(K),JLMOS(K),L)
-          BMASVGAT (K,L)=BMASVROT (ILMOS(K),JLMOS(K),L)
-          VEGHGAT  (K,L)=VEGHROT  (ILMOS(K),JLMOS(K),L)
-          ROOTDGAT (K,L)=ROOTDROT (ILMOS(K),JLMOS(K),L)
-        ENDDO
-        ENDDO
-      ENDIF ! (KOUNT.EQ.KSTART)
-C-----------------------------------------------------------------------
-      IF(ICTEMMOD.EQ.1)                         THEN
-C
-C       * OVERRIDE GATHERED VEGETATION CHARACTERISTICS
-C       * (UNPACKED/GATHERED FROM CLASS INVARIANT FIELDS)
-C       * BY THOSE OF CTEM.
-C       * ZERO OUT {PAMN,PAMX,ROOT} ONLY USED IN CLASSA/APREP FOR NON-CTEM.
-C       * NOTE: WE ZERO OUT URBAN **FOR NOW**, AS HAS BEEN DONE HISTORICALLY
-C       *       UP TO THIS POINT,  UNTIL VIVEK HAS THIS WORKING.
-C
-        DO L=1,ICAN
-        DO K=1,NML
-          ALICGAT(K,L)=CALICGAT(K,L)
-          ALVCGAT(K,L)=CALVCGAT(K,L)
-          CMASGAT(K,L)=CMASCGAT(K,L)
-          FCANGAT(K,L)=CFCANGAT(K,L)
-          IF(SANDGAT(K,1).EQ.-4.) FCANGAT(K,L)=0.
-          PAMNGAT(K,L)=0.
-          PAMXGAT(K,L)=0.
-          LNZ0GAT(K,L)=ZOLNCGAT(K,L)
-          ROOTGAT(K,L)=0.
-        ENDDO
-        ENDDO
-C
-        L=ICAN+1
-        DO K=1,NML
-          ALICGAT(K,L)=0.
-          ALVCGAT(K,L)=0.
-          FCANGAT(K,L)=0.
-        ENDDO
-      ENDIF
-C
-C        * FIND XDIFFUS THAT IS USED IN THE TWO-LEAF PHOTOSYNTHESIS
-C        * MODEL BASED ON DIFFUSED AND TOTAL RADIATION.
-C
-         DO K=1,NML
-            IF( ( FSVGAT(K)+FSIGAT(K) ).GT.0.0) THEN
-               XDIFFUS(K)=FSFGAT(K) / ( FSVGAT(K)+FSIGAT(K) )
-            ELSE
-               XDIFFUS(K)=0.0
-            ENDIF
-         ENDDO
+!
+!        * put ctem quantities into proper form (all land cells in the
+!        * beginning) just like class quantities.
+!
+         call ctemg ( &
+                co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
+                cfluxcsgat,cfluxcggat,co2gat,fsfgat, &
+                lghtgat,wetfgat,wetsgat, &
+                soilcgat,litrcgat,rootcgat,stemcgat, &
+                gleafcgat,bleafcgat,fallhgat,posphgat, &
+                leafsgat,growtgat,lastrgat,lastsgat, &
+                thisylgat,stemhgat,roothgat,tempcgat, &
+                prefgat,newfgat,fcolgat,areagat, &
+                sandgat,claygat,sdepgat, &
+                tagtl,fsnowgtl,tcanogtl,tcansgtl, &
+                tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
+                tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
+                ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
+                ilmos,jlmos, &
+                nml,ilg,ntld,im,ilgm,ignd,ican,icanp1, &
+                ictem,ictemp1,kount,gmt, &
+                co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
+                cfluxcsrot,cfluxcgrot,co2row,fsfrot, &
+                lghtrow,wetfrow,wetsrow, &
+                soilcrot,litrcrot,rootcrot,stemcrot, &
+                gleafcrot,bleafcrot,fallhrot,posphrot, &
+                leafsrot,growtrot,lastrrot,lastsrot, &
+                thisylrot,stemhrot,roothrot,tempcrot, &
+                prefrot,newfrot,fcolrot,arearow, &
+                sandrot,clayrot,sdeprot, &
+                tartl,fsnowrtl,tcanortl,tcansrtl, &
+                tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
+                tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
+                ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl)
+!-----------------------------------------------------------------------
+!     * set population density to zero but eventually this needs
+!     * to be read in.
+!
+      popdin=0.
+!-----------------------------------------------------------------------
+!     * ctem vegetation class fraction interpolation (once per coupling
+!     * cycle).
+!
+      if (gmt==0. .or. kount==kstart) then
+        call intctemf (fcancgat,todfcgat,cfcangat, &
+                  newfgat,prefgat,sandgat,sdepgat,nol2pfts, &
+                  c_clim_time,month,iday,gmt,lndcvryr2, &
+                  ican,ignd,ictem,ilgm,1,nml)
+!
+        do l=1,ican
+        do k=1,nml
+          if (sandgat(k,1)==-4.) cfcangat(k,l)=0.
+        end do
+        end do
+      else
+        do l=1,ictem
+        do k=1,nml
+          fcancgat (k,l)=fcancrot (ilmos(k),jlmos(k),l)
+          todfcgat (k,l)=todfcrot (ilmos(k),jlmos(k),l)
+        end do
+        end do
+!
+        do l=1,ican
+        do k=1,nml
+          cfcangat (k,l)=cfcanrot(ilmos(k),jlmos(k),l)
+        end do
+        end do
+      end if
+!     write(6,*) 'jlat,nml,co2gat = ',jlat,nml,(co2gat(k),k=1,nml)
+!     call flush(6)
+!-----------------------------------------------------------------------
+      if (kount==kstart) then
+!
+!       * determine starting vegetation characteristics for
+!       * month simulation, similar to what was done in
+!       * ctem_init.
+!
+!       * first, calculate storage terms over all ctem classes.
+!
+        cveggat=0. ! vegetation biomass
+        cdebgat=0. ! litter mass
+        chumgat=0. ! soil c mass
+!
+        fracsum=0.
+        do l=1,ictem
+        do k=1,nml
+          fracsum(k) = fracsum(k) + fcancgat(k,l)
+          cveggat(k) = cveggat(k) + &
+                  (fcancgat(k,l)*(gleafcgat(k,l)+ &
+                   stemcgat(k,l)+rootcgat(k,l)+ &
+                   bleafcgat(k,l)))
+          cdebgat(k) = cdebgat(k) + &
+                  (fcancgat(k,l)*litrcgat(k,l))
+          chumgat(k) = chumgat(k) + &
+                  (fcancgat(k,l)*soilcgat(k,l))
+        end do
+        end do
+!
+        l=ictemp1
+        do k=1,nml
+          barefrac   = 1.0 - fracsum(k)
+          cdebgat(k) = cdebgat(k) + &
+                  (barefrac*litrcgat(k,l))
+          chumgat(k) = chumgat(k) + &
+                  (barefrac*soilcgat(k,l))
+        end do
+!
+!       * next, convert biomass to structural attributes.
+!
+        call bio2str(gleafcgat,bleafcgat, stemcgat, rootcgat, &
+                    ictem,     ilgm,        1,      nml, &
+                     ignd,     ican, fcancgat,  zbtwgat, &
+                  dlzwgat, nol2pfts,    l2max,  sdepgat, &
+!    4-------- inputs above this line, outputs below --------
+                 ailcggat, ailcbgat,  ailcgat, zolncgat, &
+                 rmatcgat, rtctmgat,  slaigat, bmasvgat, &
+                 cmascgat,  veghgat, rootdgat, calvcgat, &
+                 calicgat,  paicgat, slaicgat)
+      else
+!
+!       * do gather of bio2str output fields at succeeding steps.
+!
+        do k=1,nml
+          cveggat   (k)=cvegrot   (ilmos(k),jlmos(k))
+          cdebgat   (k)=cdebrot   (ilmos(k),jlmos(k))
+          chumgat   (k)=chumrot   (ilmos(k),jlmos(k))
+        end do
+!
+        do j=1,ignd
+        do l=1,ican
+        do k=1,nml
+          rmatcgat(k,l,j)=rmatcrot(ilmos(k),jlmos(k),l,j)
+        end do
+        end do
+        end do
+!
+        do j=1,ignd
+        do l=1,ictem
+        do k=1,nml
+          rtctmgat(k,l,j)=rtctmrot(ilmos(k),jlmos(k),l,j)
+        end do
+        end do
+        end do
+!
+        do l=1,ican
+        do k=1,nml
+          calvcgat (k,l)=calvcrot(ilmos(k),jlmos(k),l)
+          calicgat (k,l)=calicrot(ilmos(k),jlmos(k),l)
+        end do
+        end do
+!
+        do l=1,ican
+        do k=1,nml
+          zolncgat (k,l)=zolncrot(ilmos(k),jlmos(k),l)
+          cmascgat (k,l)=cmascrot(ilmos(k),jlmos(k),l)
+          ailcgat  (k,l)=ailcrot (ilmos(k),jlmos(k),l)
+          paicgat  (k,l)=paicrot (ilmos(k),jlmos(k),l)
+          slaicgat (k,l)=slaicrot(ilmos(k),jlmos(k),l)
+        end do
+        end do
+!
+        do l=1,ictem
+        do k=1,nml
+          ailcggat (k,l)=ailcgrot (ilmos(k),jlmos(k),l)
+          slaigat  (k,l)=slairot  (ilmos(k),jlmos(k),l)
+          ailcbgat (k,l)=ailcbrot (ilmos(k),jlmos(k),l)
+          bmasvgat (k,l)=bmasvrot (ilmos(k),jlmos(k),l)
+          veghgat  (k,l)=veghrot  (ilmos(k),jlmos(k),l)
+          rootdgat (k,l)=rootdrot (ilmos(k),jlmos(k),l)
+        end do
+        end do
+      end if ! (kount==kstart)
+!-----------------------------------------------------------------------
+      if (ictemmod==1) then
+!
+!       * override gathered vegetation characteristics
+!       * (unpacked/gathered from class invariant fields)
+!       * by those of ctem.
+!       * zero out {pamn,pamx,root} only used in classa/aprep for non-ctem.
+!       * note: we zero out urban **for now**, as has been done historically
+!       *       up to this point,  until vivek has this working.
+!
+        do l=1,ican
+        do k=1,nml
+          alicgat(k,l)=calicgat(k,l)
+          alvcgat(k,l)=calvcgat(k,l)
+          cmasgat(k,l)=cmascgat(k,l)
+          fcangat(k,l)=cfcangat(k,l)
+          if (sandgat(k,1)==-4.) fcangat(k,l)=0.
+          pamngat(k,l)=0.
+          pamxgat(k,l)=0.
+          lnz0gat(k,l)=zolncgat(k,l)
+          rootgat(k,l)=0.
+        end do
+        end do
+!
+        l=ican+1
+        do k=1,nml
+          alicgat(k,l)=0.
+          alvcgat(k,l)=0.
+          fcangat(k,l)=0.
+        end do
+      end if
+!
+!        * find xdiffus that is used in the two-leaf photosynthesis
+!        * model based on diffused and total radiation.
+!
+         do k=1,nml
+            if ( (fsvgat(k)+fsigat(k) )>0.0) then
+               xdiffus(k)=fsfgat(k) / ( fsvgat(k)+fsigat(k) )
+            else
+               xdiffus(k)=0.0
+            end if
+         end do
 #endif
-C-----------------------------------------------------------------------
-         IF (JLAT.EQ.JLATPR) THEN
-C
-C        * SET BALANCE CHECK VARIABLES FOR START OF CURRENT TIME STEP.
-C          
-           CALL CLASSZ (0,      CTVSTP, CTSSTP, CT1STP, CT2STP, CT3STP,
-     1                  WTVSTP, WTSSTP, WTGSTP,
-     2                  FSGVGAT,FLGVGAT,HFSVGAT,HFLVGAT,HMFVGAT,HFCVGAT,
-     3                  FSGNGAT,FLGNGAT,HFSNGAT,HFLNGAT,HMFNGAT,HFCNGAT,
-     4                  FSGGGAT,FLGGGAT,HFSGGAT,HFLGGAT,HMFGGAT,HFCGGAT,
-     5                  PIVFGAT,PIVLGAT,QFVFGAT,QFVLGAT,ROFVGAT,WTRVGAT,
-     6                  PINGAT, QFNGAT, ROFNGAT,WTRNGAT,PIGGAT, QFGGAT,
-     7                  QFVGGAT,ROFGAT, WTRGGAT,MVGAT,  WVLGAT, WVFGAT,
-     8                  TVGAT,  SNOGAT, WSNOGAT,TNGAT,  THLQGAT,THICGAT,
-     9                  HCPSGAT,PORGGAT,DLZWGAT,TGGAT,  ZPNDGAT,TPNDGAT,
-     A                  DELZ,   FCS,    FGS,    FC,     FG,
-     B                  1,      NML,    ILGM,   IGND,   KOUNT )
-        
-         ENDIF
-C-----------------------------------------------------------------------
-C        * ALBEDO AND TRANSMISSIVITY CALCULATIONS; GENERAL VEGETATION
-C        * CHARACTERISTICS.
-C     
-        CSZGAT(1:NML)=SIGN(MAX(ABS(CSZGAT(1:NML)),1.0E-3),CSZGAT(1:NML))
-        
-         CALL CLASSA (FC,     FG,     FCS,    FGS,    ALVSCN, ALIRCN,
-     1                ALVSG,  ALIRG,  ALVSCS, ALIRCS, ALVSSN, ALIRSN,
-     2                ALVSGC, ALIRGC, ALVSSC, ALIRSC, TRVSCN, TRIRCN, 
-     3                TRVSCS, TRIRCS, FSVF,   FSVFS,
-     4                RAICAN, RAICNS, SNOCAN, SNOCNS, FRAINC, FSNOWC,
-     5                FRAICS, FSNOCS, DISP,   DISPS,  ZOMLNC, ZOMLCS, 
-     6                ZOELNC, ZOELCS, ZOMLNG, ZOMLNS, ZOELNG, ZOELNS, 
-     7                CHCAP,  CHCAPS, CMASSC, CMASCS, CWLCAP, CWFCAP, 
-     8                CWLCPS, CWFCPS, RC,     RCS,    RBCOEF, FROOT,
-     9                FROOTS, ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, ZNGAT,
-     A                WSNOGAT,ALSWGAT,ALLWGAT,HFCVGAT,HFCNGAT,HFCGGAT, 
-     B                ALTG, ALSNO, TRSNOWC, TRSNOWG,
-     C                WTRVGAT,WTRNGAT,WTRGGAT,MVGAT,  FNGAT,
-     D                FCANGAT,LNZ0GAT,ALVCGAT,ALICGAT,PAMXGAT,PAMNGAT,
-     E                CMASGAT,ROOTGAT,RSMNGAT,QA50GAT,VPDAGAT,VPDBGAT,
-     F                PSGAGAT,PSGBGAT,PAIDGAT,HGTDGAT,ACVDGAT,ACIDGAT, 
-     G                ASVDGAT,ASIDGAT,AGVDGAT,AGIDGAT,
-     H                ALGWVGAT,ALGWNGAT,ALGDVGAT,ALGDNGAT,
-     I                THLQGAT,THICGAT,TGGAT,  WVLGAT, WVFGAT, TVGAT,   
-     J                TTGAT,  SNOGAT, TNGAT,  RHONGAT,ANGAT,  ZBLDGAT,
-     K                Z0ORGAT,ZSNLGAT,ZPLGGAT,ZPLSGAT,
-     L                CLDTGAT,TAGAT,  VPDGAT, RHOAGAT,CSZGAT, 
-     M                FSDBGAT, FSFBGAT, REFGAT, BCSNGAT,
-     N                FSVGAT,RADJGAT,DLONGAT,RHSIGAT,DELZ,   DLZWGAT,
-     O                ZBTWGAT,PORGGAT,THMGAT, PSISGAT,BIGAT,  PSIWGAT,   
-     P                HCPSGAT,        ISNDGAT,
-     Q                FCANCGAT,       ICTEM,  ICTEMMOD, RMATCGAT,
-     R                AILCGAT,     PAICGAT,  L2MAX,  NOL2PFTS, SLAICGAT,
-     S                AILCGGAT,       AILCGSGAT, FCANCGGAT, FCANCSGAT,
-     T                IDAY,   ILGM,   1,      NML, NBS,
-     U                JLAT,KOUNT,ICAN,ICAN+1, IGND,   IDISP,  IZREF,
-     V                IWF,    IPAI,   IHGT,   IALC,   IALS,   IALG, 
-     W                ISNOALB  )
-C-----------------------------------------------------------------------
-C        * SURFACE TEMPERATURE AND FLUX CALCULATIONS.
-C        
-C
-         CALL CLASST   (TBARC,  TBARG,  TBARCS, TBARGS, THLIQC, THLIQG,
-     1  THICEC, THICEG, HCPC,   HCPG,   TCTOPC, TCBOTC, TCTOPG, TCBOTG, 
-     2  GZEROC, GZEROG, GZROCS, GZROGS, G12C,   G12G,   G12CS,  G12GS,
-     3  G23C,   G23G,   G23CS,  G23GS,  QFREZC, QFREZG, QMELTC, QMELTG,
-     4  EVAPC,  EVAPCG, EVAPG,  EVAPCS, EVPCSG, EVAPGS, TCANO,  TCANS,  
-     5  RAICAN, SNOCAN, RAICNS, SNOCNS, CHCAP,  CHCAPS, TPONDC, TPONDG,
-     6  TPNDCS, TPNDGS, TSNOCS, TSNOGS, WSNOCS, WSNOGS, RHOSCS, RHOSGS,
-     7  ITCTGAT,CDHGAT, CDMGAT, HFSGAT, TFXGAT, HFLGAT, QFSGAT,
-     8  PETGAT, GAGAT,  EFGAT,  GTGAT,  QGGAT,  
-     9  SFCTGAT,SFCUGAT,SFCVGAT,SFCQGAT,SFCHGAT,
-     A  GTROWBSGAT,SFCUBSGAT,SFCVBSGAT,USTARBSGAT,
-     B  FSGVGAT,FSGNGAT,FSGGGAT,FLGVGAT,FLGNGAT,FLGGGAT,   
-     C  HFSVGAT,HFSNGAT,HFSGGAT,HFLVGAT,HFLNGAT,HFLGGAT,HMFVGAT,HMFNGAT,   
-     D  HFCVGAT,HFCNGAT,HFCGGAT,QFVFGAT,QFVLGAT,DRGAT,  WTABGAT,ILMOGAT,
-     E  UEGAT,  HBLGAT, TACGAT, QACGAT, ZRFMGAT,ZRFHGAT,ZDMGAT, ZDHGAT,
-     F  VPDGAT, TADPGAT,RHOAGAT,FSVGAT, FSIGAT, FDLGAT, ULGAT,  VLGAT,
-     G  TAGAT,  QAGAT,  PADRGAT,FC,     FG,     FCS,    FGS,    RBCOEF, 
-     H  FSVF,   FSVFS,  PRESGAT,VMODGAT,ALVSCN, ALIRCN, ALVSG,  ALIRG,  
-     I  ALVSCS, ALIRCS, ALVSSN, ALIRSN, ALVSGC, ALIRGC, ALVSSC, ALIRSC,
-     J  TRVSCN, TRIRCN, TRVSCS, TRIRCS, RC,     RCS,    WTRGGAT,QLWAVG,
-     K  FRAINC, FSNOWC, FRAICS, FSNOCS, CMASSC, CMASCS, DISP,   DISPS,  
-     L  ZOMLNC, ZOELNC, ZOMLNG, ZOELNG, ZOMLCS, ZOELCS, ZOMLNS, ZOELNS, 
-     M  TGGAT,  THLQGAT,THICGAT,TPNDGAT,ZPNDGAT,TBASGAT,TVGAT,  TNGAT,
-     N  ZNGAT, RHONGAT,WSNOGAT,PORGGAT,THRGAT, THMGAT, THFCGAT,THLWGAT,
-     O  TRSNOWC, TRSNOWG, ALSNO, FSSBGAT, FROOT, FROOTS,
-     P  RADJGAT,PREGAT, HCPSGAT,TCSGAT, TSFSGAT,DELZ,   DLZWGAT,ZBTWGAT,
-     Q  FTEMP,  FVAP,   RIB,
-     R  ISNDGAT,
-     S  AILCGGAT, AILCGSGAT, FCANCGGAT,   FCANCSGAT,
-     T  CO2GAT,   CO2CG1GAT, CO2CS1GAT,   CO2CG2GAT,
-     U  CO2CS2GAT,    CSZGAT,   XDIFFUS,     SLAIGAT,
-     V  ICTEM,  ICTEMMOD, RTCTMGAT,
-     W  FCANCGAT,     L2MAX,  NOL2PFTS,  CFLUXCGGAT,
-     X  CFLUXCSGAT,
-     Y  ANCSGAT,   ANCGGAT,  RMLCSGAT,    RMLCGGAT,
-     Z  TCSNGAT, GSNOGAT,           
-     +  ITC,    ITCG,   ITG,    ILGM,   1,NML,  JLAT,KOUNT,ICAN,
-     +  IGND,   IZREF,  ISLFD,  NLANDCS,NLANDGS,NLANDC, NLANDG, NLANDI,
-     +  NBS, ISNOALB)
-C-----------------------------------------------------------------------
-C        * WATER BUDGET CALCULATIONS.
-C
-         CALL CLASSW   (THLQGAT,THICGAT,TGGAT,  TVGAT,  WVLGAT, WVFGAT,
-     1                  ROFGAT, TROFGAT,SNOGAT, TNGAT,  RHONGAT,ANGAT,
-     2                  WSNOGAT,ZPNDGAT,TPNDGAT,TTGAT,  TBASGAT,GFLXGAT,
-     3                  PIVFGAT,PIVLGAT,PINGAT, PIGGAT, QFVFGAT,QFVLGAT,
-     4                  QFNGAT, QFGGAT, QFVGGAT,HMFVGAT,HMFGGAT,HMFNGAT,
-     5                  HFCVGAT,HFCNGAT,HFCGGAT,ROFVGAT,ROFNGAT,ROVGGAT,
-     6                  WTRNGAT,WTRGGAT,ROFOGAT,ROFSGAT,ROFBGAT,
-     7                  TROOGAT,TROSGAT,TROBGAT,QFSGAT, QFXGAT, RHOAGAT,
-     8                  TBARC,  TBARG,  TBARCS, TBARGS, THLIQC, THLIQG, 
-     9                  THICEC, THICEG, HCPC,   HCPG,   RPCPGAT,TRPCGAT,  
-     A                  SPCPGAT,TSPCGAT,PREGAT, TAGAT,  RHSIGAT,GGEOGAT,
-     B                  FC,     FG,     FCS,    FGS,    TPONDC, TPONDG,
-     C                  TPNDCS, TPNDGS, EVAPC,  EVAPCG, EVAPG,  EVAPCS,
-     D                  EVPCSG, EVAPGS, QFREZC, QFREZG, QMELTC, QMELTG,
-     E                  RAICAN, SNOCAN, RAICNS, SNOCNS, FSVF,   FSVFS,
-     F                  CWLCAP, CWFCAP, CWLCPS, CWFCPS, TCANO,
-     G                  TCANS,  CHCAP,  CHCAPS, CMASSC, CMASCS, ZNGAT,  
-     H                  GZEROC, GZEROG, GZROCS, GZROGS, G12C,   G12G,
-     I                  G12CS,  G12GS,  G23C,   G23G,   G23CS,  G23GS,
-     J                  TSNOCS, TSNOGS, WSNOCS, WSNOGS, RHOSCS, RHOSGS,
-     K                  ZPLIMC, ZPLIMG, ZPLMCS, ZPLMGS, TSFSGAT,
-     L                  TCTOPC, TCBOTC, TCTOPG, TCBOTG, FROOT, FROOTS,
-     M                  PORGGAT,THRGAT, THMGAT, BIGAT,  PSISGAT,GRKSGAT,
-     N                  THRAGAT,THFCGAT,DRNGAT, HCPSGAT,DELZ,   
-     O                  DLZWGAT,ZBTWGAT,XSLPGAT,GRKFGAT,WFSFGAT,WFCIGAT,
-     P                  ISNDGAT,IGDRGAT,
-     Q                  IWF,    ILGM,   1,      NML,    KOUNT,
-     R                  JLAT,   ICAN,   IGND,   IGND+1, IGND+2,
-     S                  NLANDCS,NLANDGS,NLANDC, NLANDG, NLANDI)          
-C
-C        * CALCULATE SNOW-MELTING RATE OVER LAND. THE CORRESPONDING
-C        * CONTRIBUTION FOR WATER/ICE WILL BE DONE IN COISS ROUTINES.
-C 
-         DO 325 K=1,NML
-            SMLTGAT(K)=(MAX(HMFNGAT(K),0.))/CLHMLT
-  325    CONTINUE
-C
-C        * DEFINE SURFACE EMISSIVITY OVER LAND.
-C        * THIS WILL BE UPGRADED LATER!!!
+    !-----------------------------------------------------------------------
+    if (jlat==jlatpr) then
+      !
+      !        * set balance check variables for start of current time step.
+      !
+      call classz (0,      ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
+                        wtvstp, wtsstp, wtgstp, &
+                        fsgvgat,flgvgat,hfsvgat,hflvgat,hmfvgat,hfcvgat, &
+                        fsgngat,flgngat,hfsngat,hflngat,hmfngat,hfcngat, &
+                        fsgggat,flgggat,hfsggat,hflggat,hmfggat,hfcggat, &
+                        pivfgat,pivlgat,qfvfgat,qfvlgat,rofvgat,wtrvgat, &
+                        pingat, qfngat, rofngat,wtrngat,piggat, qfggat, &
+                        qfvggat,rofgat, wtrggat,mvgat,  wvlgat, wvfgat, &
+                        tvgat,  snogat, wsnogat,tngat,  thlqgat,thicgat, &
+                        hcpsgat,porggat,dlzwgat,tggat,  zpndgat,tpndgat, &
+                        delz,   fcs,    fgs,    fc,     fg, &
+                        1,      nml,    ilgm,   ignd,   kount)
 
-         DO K=1,NML
-            EMISGAT(K)=1.
-         ENDDO
-C
-C        * SET CLEAR-SKY AND ALL-SKY ALBEDOES TO "ALTG".
-C        * THIS MAY ALSO GET UPGRADED LATER!!!
-C
-         DO IB=1,NBS
-         DO K=1,NML
-            SALBGAT(K,IB)=ALTG(K,IB)
-            CSALGAT(K,IB)=ALTG(K,IB)
-         ENDDO
-         ENDDO
-C---------------------------------------------------------------
+    end if
+    !-----------------------------------------------------------------------
+    !        * albedo and transmissivity calculations; general vegetation
+    !        * characteristics.
+    !
+    cszgat(1:nml)=sign(max(abs(cszgat(1:nml)),1.0e-3),cszgat(1:nml))
+
+    call classa (fc,     fg,     fcs,    fgs,    alvscn, alircn, &
+                      alvsg,  alirg,  alvscs, alircs, alvssn, alirsn, &
+                      alvsgc, alirgc, alvssc, alirsc, trvscn, trircn, &
+                      trvscs, trircs, fsvf,   fsvfs, &
+                      raican, raicns, snocan, snocns, frainc, fsnowc, &
+                      fraics, fsnocs, disp,   disps,  zomlnc, zomlcs, &
+                      zoelnc, zoelcs, zomlng, zomlns, zoelng, zoelns, &
+                      chcap,  chcaps, cmassc, cmascs, cwlcap, cwfcap, &
+                      cwlcps, cwfcps, rc,     rcs,    rbcoef, froot, &
+                      froots, zplimc, zplimg, zplmcs, zplmgs, zngat, &
+                      wsnogat,alswgat,allwgat,hfcvgat,hfcngat,hfcggat, &
+                      altg, alsno, trsnowc, trsnowg, &
+                      wtrvgat,wtrngat,wtrggat,mvgat,  fngat, &
+                      fcangat,lnz0gat,alvcgat,alicgat,pamxgat,pamngat, &
+                      cmasgat,rootgat,rsmngat,qa50gat,vpdagat,vpdbgat, &
+                      psgagat,psgbgat,paidgat,hgtdgat,acvdgat,acidgat, &
+                      asvdgat,asidgat,agvdgat,agidgat, &
+                      algwvgat,algwngat,algdvgat,algdngat, &
+                      thlqgat,thicgat,tggat,  wvlgat, wvfgat, tvgat, &
+                      ttgat,  snogat, tngat,  rhongat,angat,  zbldgat, &
+                      z0orgat,zsnlgat,zplggat,zplsgat, &
+                      cldtgat,tagat,  vpdgat, rhoagat,cszgat, &
+                      fsdbgat, fsfbgat, refgat, bcsngat, &
+                      fsvgat,radjgat,dlongat,rhsigat,delz,   dlzwgat, &
+                      zbtwgat,porggat,thmgat, psisgat,bigat,  psiwgat, &
+                      hcpsgat,        isndgat, &
+                      fcancgat,       ictem,  ictemmod, rmatcgat, &
+                      ailcgat,     paicgat,  l2max,  nol2pfts, slaicgat, &
+                      ailcggat,       ailcgsgat, fcancggat, fcancsgat, &
+                      iday,   ilgm,   1,      nml, nbs, &
+                      jlat,kount,ican,ican+1, ignd,   idisp,  izref, &
+                      iwf,    ipai,   ihgt,   ialc,   ials,   ialg, &
+                      ISNOALB)
+    !-----------------------------------------------------------------------
+    !        * surface temperature and flux calculations.
+    !
+    !
+    call classt   (tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
+                        thicec, thiceg, hcpc,   hcpg,   tctopc, tcbotc, tctopg, tcbotg, &
+                        gzeroc, gzerog, gzrocs, gzrogs, g12c,   g12g,   g12cs,  g12gs, &
+                        g23c,   g23g,   g23cs,  g23gs,  qfrezc, qfrezg, qmeltc, qmeltg, &
+                        evapc,  evapcg, evapg,  evapcs, evpcsg, evapgs, tcano,  tcans, &
+                        raican, snocan, raicns, snocns, chcap,  chcaps, tpondc, tpondg, &
+                        tpndcs, tpndgs, tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
+                        itctgat,cdhgat, cdmgat, hfsgat, tfxgat, hflgat, qfsgat, &
+                        petgat, gagat,  efgat,  gtgat,  qggat, &
+                        sfctgat,sfcugat,sfcvgat,sfcqgat,sfchgat, &
+                        gtrowbsgat,sfcubsgat,sfcvbsgat,ustarbsgat, &
+                        fsgvgat,fsgngat,fsgggat,flgvgat,flgngat,flgggat, &
+                        hfsvgat,hfsngat,hfsggat,hflvgat,hflngat,hflggat,hmfvgat,hmfngat, &
+                        hfcvgat,hfcngat,hfcggat,qfvfgat,qfvlgat,drgat,  wtabgat,ilmogat, &
+                        uegat,  hblgat, tacgat, qacgat, zrfmgat,zrfhgat,zdmgat, zdhgat, &
+                        vpdgat, tadpgat,rhoagat,fsvgat, fsigat, fdlgat, ulgat,  vlgat, &
+                        tagat,  qagat,  padrgat,fc,     fg,     fcs,    fgs,    rbcoef, &
+                        fsvf,   fsvfs,  presgat,vmodgat,alvscn, alircn, alvsg,  alirg, &
+                        alvscs, alircs, alvssn, alirsn, alvsgc, alirgc, alvssc, alirsc, &
+                        trvscn, trircn, trvscs, trircs, rc,     rcs,    wtrggat,qlwavg, &
+                        frainc, fsnowc, fraics, fsnocs, cmassc, cmascs, disp,   disps, &
+                        zomlnc, zoelnc, zomlng, zoelng, zomlcs, zoelcs, zomlns, zoelns, &
+                        tggat,  thlqgat,thicgat,tpndgat,zpndgat,tbasgat,tvgat,  tngat, &
+                        zngat, rhongat,wsnogat,porggat,thrgat, thmgat, thfcgat,thlwgat, &
+                        trsnowc, trsnowg, alsno, fssbgat, froot, froots, &
+                        radjgat,pregat, hcpsgat,tcsgat, tsfsgat,delz,   dlzwgat,zbtwgat, &
+                        ftemp,  fvap,   rib, &
+                        isndgat, &
+                        ailcggat, ailcgsgat, fcancggat,   fcancsgat, &
+                        co2gat,   co2cg1gat, co2cs1gat,   co2cg2gat, &
+                        co2cs2gat,    cszgat,   xdiffus,     slaigat, &
+                        ictem,  ictemmod, rtctmgat, &
+                        fcancgat,     l2max,  nol2pfts,  cfluxcggat, &
+                        cfluxcsgat, &
+                        ancsgat,   ancggat,  rmlcsgat,    rmlcggat, &
+                        tcsngat, gsnogat, &
+                        itc,    itcg,   itg,    ilgm,   1,nml,  jlat,kount,ican, &
+                        ignd,   izref,  islfd,  nlandcs,nlandgs,nlandc, nlandg, nlandi, &
+                        nbs, ISNOALB)
+    !-----------------------------------------------------------------------
+    !        * water budget calculations.
+    !
+    call classw   (thlqgat,thicgat,tggat,  tvgat,  wvlgat, wvfgat, &
+                        rofgat, trofgat,snogat, tngat,  rhongat,angat, &
+                        wsnogat,zpndgat,tpndgat,ttgat,  tbasgat,gflxgat, &
+                        pivfgat,pivlgat,pingat, piggat, qfvfgat,qfvlgat, &
+                        qfngat, qfggat, qfvggat,hmfvgat,hmfggat,hmfngat, &
+                        hfcvgat,hfcngat,hfcggat,rofvgat,rofngat,rovggat, &
+                        wtrngat,wtrggat,rofogat,rofsgat,rofbgat, &
+                        troogat,trosgat,trobgat,qfsgat, qfxgat, rhoagat, &
+                        tbarc,  tbarg,  tbarcs, tbargs, thliqc, thliqg, &
+                        thicec, thiceg, hcpc,   hcpg,   rpcpgat,trpcgat, &
+                        spcpgat,tspcgat,pregat, tagat,  rhsigat,ggeogat, &
+                        fc,     fg,     fcs,    fgs,    tpondc, tpondg, &
+                        tpndcs, tpndgs, evapc,  evapcg, evapg,  evapcs, &
+                        evpcsg, evapgs, qfrezc, qfrezg, qmeltc, qmeltg, &
+                        raican, snocan, raicns, snocns, fsvf,   fsvfs, &
+                        cwlcap, cwfcap, cwlcps, cwfcps, tcano, &
+                        tcans,  chcap,  chcaps, cmassc, cmascs, zngat, &
+                        gzeroc, gzerog, gzrocs, gzrogs, g12c,   g12g, &
+                        g12cs,  g12gs,  g23c,   g23g,   g23cs,  g23gs, &
+                        tsnocs, tsnogs, wsnocs, wsnogs, rhoscs, rhosgs, &
+                        zplimc, zplimg, zplmcs, zplmgs, tsfsgat, &
+                        tctopc, tcbotc, tctopg, tcbotg, froot, froots, &
+                        porggat,thrgat, thmgat, bigat,  psisgat,grksgat, &
+                        thragat,thfcgat,drngat, hcpsgat,delz, &
+                        dlzwgat,zbtwgat,xslpgat,grkfgat,wfsfgat,wfcigat, &
+                        isndgat,igdrgat, &
+                        iwf,    ilgm,   1,      nml,    kount, &
+                        jlat,   ican,   ignd,   ignd+1, ignd+2, &
+                        nlandcs,nlandgs,nlandc, nlandg, nlandi)
+    !
+    !        * calculate snow-melting rate over land. the corresponding
+    !        * contribution for water/ice will be done in coiss routines.
+    !
+    do k=1,nml
+      smltgat(k)=(max(hmfngat(k),0.))/clhmlt
+    end do ! loop 325
+    !
+    !        * define surface emissivity over land.
+    !        * this will be upgraded later !! !
+
+    do k=1,nml
+      emisgat(k)=1.
+    end do
+    !
+    !        * set clear-sky and all-sky albedoes to "ALTG".
+    !        * this may also get upgraded later !! !
+    !
+    do ib=1,nbs
+      do k=1,nml
+        salbgat(k,ib)=altg(k,ib)
+        csalgat(k,ib)=altg(k,ib)
+      end do
+    end do
+    !---------------------------------------------------------------
 #if defined (agcm_ctem)
-C
-C     * ACCUMULATE CTEM VARIABLES OVER A DAY.
-C
-      DO K = 1, NML
-         IF(GMT.EQ.0. .OR. KOUNT.EQ.0) THEN
-          TAGTL   (K)=TAGAT   (K)*DELT/DAYLNT
-          FSNOWGTL(K)=FNGAT   (K)*DELT/DAYLNT
-          TCANOGTL(K)=TCANO   (K)*DELT/DAYLNT
-          TCANSGTL(K)=TCANS   (K)*DELT/DAYLNT
-        ELSE
-          TAGTL   (K)=TAGTL   (K)+TAGAT   (K)*DELT/DAYLNT
-          FSNOWGTL(K)=FSNOWGTL(K)+FNGAT   (K)*DELT/DAYLNT
-          TCANOGTL(K)=TCANOGTL(K)+TCANO   (K)*DELT/DAYLNT
-          TCANSGTL(K)=TCANSGTL(K)+TCANS   (K)*DELT/DAYLNT
-        ENDIF
-      ENDDO
-C
-      DO L = 1, IGND
-        DO K = 1, NML
-         IF(GMT.EQ.0. .OR. KOUNT.EQ.0) THEN
-            TBARGTL  (K,L)=TGGAT (K,L)*DELT/DAYLNT
+!
+!     * accumulate ctem variables over a day.
+!
+      do k = 1, nml
+         if (gmt==0. .or. kount==0) then
+          tagtl   (k)=tagat   (k)*delt/daylnt
+          fsnowgtl(k)=fngat   (k)*delt/daylnt
+          tcanogtl(k)=tcano   (k)*delt/daylnt
+          tcansgtl(k)=tcans   (k)*delt/daylnt
+        else
+          tagtl   (k)=tagtl   (k)+tagat   (k)*delt/daylnt
+          fsnowgtl(k)=fsnowgtl(k)+fngat   (k)*delt/daylnt
+          tcanogtl(k)=tcanogtl(k)+tcano   (k)*delt/daylnt
+          tcansgtl(k)=tcansgtl(k)+tcans   (k)*delt/daylnt
+        end if
+      end do
+!
+      do l = 1, ignd
+        do k = 1, nml
+         if (gmt==0. .or. kount==0) then
+            tbargtl  (k,l)=tggat (k,l)*delt/daylnt
 
-c           TBARCGTL (K,L)=(TBARC (K,L)+TFREZ)*DELT/DAYLNT
-c           TBARCSGTL(K,L)=(TBARCS(K,L)+TFREZ)*DELT/DAYLNT
-c           TBARGGTL (K,L)=(TBARG (K,L)+TFREZ)*DELT/DAYLNT
-c           TBARGSGTL(K,L)=(TBARGS(K,L)+TFREZ)*DELT/DAYLNT
-            TBARCGTL (K,L)=TGGAT (K,L)*DELT/DAYLNT
-            TBARCSGTL(K,L)=TGGAT (K,L)*DELT/DAYLNT
-            TBARGGTL (K,L)=TGGAT (K,L)*DELT/DAYLNT
-            TBARGSGTL(K,L)=TGGAT (K,L)*DELT/DAYLNT
+!           tbarcgtl (k,l)=(tbarc (k,l)+tfrez)*delt/daylnt
+!           tbarcsgtl(k,l)=(tbarcs(k,l)+tfrez)*delt/daylnt
+!           tbarggtl (k,l)=(tbarg (k,l)+tfrez)*delt/daylnt
+!           tbargsgtl(k,l)=(tbargs(k,l)+tfrez)*delt/daylnt
+            tbarcgtl (k,l)=tggat (k,l)*delt/daylnt
+            tbarcsgtl(k,l)=tggat (k,l)*delt/daylnt
+            tbarggtl (k,l)=tggat (k,l)*delt/daylnt
+            tbargsgtl(k,l)=tggat (k,l)*delt/daylnt
 
-            THLIQCGTL(K,L)=THLIQC(K,L)*DELT/DAYLNT
-            THLIQGGTL(K,L)=THLIQG(K,L)*DELT/DAYLNT
-            THICECGTL(K,L)=THICEC(K,L)*DELT/DAYLNT
-         ELSE
-            TBARGTL  (K,L)=TBARGTL  (K,L) + TGGAT (K,L)*DELT/DAYLNT
+            thliqcgtl(k,l)=thliqc(k,l)*delt/daylnt
+            thliqggtl(k,l)=thliqg(k,l)*delt/daylnt
+            thicecgtl(k,l)=thicec(k,l)*delt/daylnt
+         else
+            tbargtl  (k,l)=tbargtl  (k,l) + tggat (k,l)*delt/daylnt
 
-c           TBARCGTL (K,L)=TBARCGTL (K,L) + 
-c     1                    (TBARC (K,L)+TFREZ)*DELT/DAYLNT
-c           TBARCSGTL(K,L)=TBARCSGTL(K,L) + 
-c     1                    (TBARCS(K,L)+TFREZ)*DELT/DAYLNT
-c           TBARGGTL (K,L)=TBARGGTL (K,L) + 
-c     1                    (TBARG (K,L)+TFREZ)*DELT/DAYLNT
-c           TBARGSGTL(K,L)=TBARGSGTL(K,L) + 
-c     1                    (TBARGS(K,L)+TFREZ)*DELT/DAYLNT
-            TBARCGTL (K,L)=TBARCGTL (K,L) + TGGAT (K,L)*DELT/DAYLNT
-            TBARCSGTL(K,L)=TBARCSGTL(K,L) + TGGAT (K,L)*DELT/DAYLNT
-            TBARGGTL (K,L)=TBARGGTL (K,L) + TGGAT (K,L)*DELT/DAYLNT
-            TBARGSGTL(K,L)=TBARGSGTL(K,L) + TGGAT (K,L)*DELT/DAYLNT
+!           tbarcgtl (k,l)=tbarcgtl (k,l) +
+!     1                    (tbarc (k,l)+tfrez)*delt/daylnt
+!           tbarcsgtl(k,l)=tbarcsgtl(k,l) +
+!     1                    (tbarcs(k,l)+tfrez)*delt/daylnt
+!           tbarggtl (k,l)=tbarggtl (k,l) +
+!     1                    (tbarg (k,l)+tfrez)*delt/daylnt
+!           tbargsgtl(k,l)=tbargsgtl(k,l) +
+!     1                    (tbargs(k,l)+tfrez)*delt/daylnt
+            tbarcgtl (k,l)=tbarcgtl (k,l) + tggat (k,l)*delt/daylnt
+            tbarcsgtl(k,l)=tbarcsgtl(k,l) + tggat (k,l)*delt/daylnt
+            tbarggtl (k,l)=tbarggtl (k,l) + tggat (k,l)*delt/daylnt
+            tbargsgtl(k,l)=tbargsgtl(k,l) + tggat (k,l)*delt/daylnt
 
-            THLIQCGTL(K,L)=THLIQCGTL(K,L) + THLIQC(K,L)*DELT/DAYLNT
-            THLIQGGTL(K,L)=THLIQGGTL(K,L) + THLIQG(K,L)*DELT/DAYLNT
-            THICECGTL(K,L)=THICECGTL(K,L) + THICEC(K,L)*DELT/DAYLNT
-         ENDIF
-        ENDDO
-      ENDDO
-C
-      DO L = 1, ICTEM
-        DO K = 1, NML
-          IF(GMT.EQ.0. .OR. KOUNT.EQ.0) THEN
-            ANCSGTL (K,L)=ANCSGAT (K,L)*DELT/DAYLNT
-            ANCGGTL (K,L)=ANCGGAT (K,L)*DELT/DAYLNT
-            RMLCSGTL(K,L)=RMLCSGAT(K,L)*DELT/DAYLNT
-            RMLCGGTL(K,L)=RMLCGGAT(K,L)*DELT/DAYLNT
-          ELSE
-            ANCSGTL (K,L)=ANCSGTL (K,L) + ANCSGAT (K,L)*DELT/DAYLNT
-            ANCGGTL (K,L)=ANCGGTL (K,L) + ANCGGAT (K,L)*DELT/DAYLNT
-            RMLCSGTL(K,L)=RMLCSGTL(K,L) + RMLCSGAT(K,L)*DELT/DAYLNT
-            RMLCGGTL(K,L)=RMLCGGTL(K,L) + RMLCGGAT(K,L)*DELT/DAYLNT
-           ENDIF
-        ENDDO
-      ENDDO
-C-----------------------------------------------------------------------
-      IF(GMT.EQ.DAYLNT-DELT) THEN         ! end of coupling period only!!!
-C
-C       * MAIN CTEM CALCULATIONS.
-C
-        CFNPGAT=0.  ; CFNEGAT=0.
-        CFRVGAT=0.  ; CFGPGAT=0.  ; CFNBGAT=0.
-        CFFVGAT=0.  ; CFFDGAT=0.  ; CFLVGAT=0.
-        CFLDGAT=0.  ; CFLHGAT=0.  ; CBRNGAT=0.
-        CFRHGAT=0.  ; CFHTGAT=0.  ; CFLFGAT=0.
-        CFRDGAT=0.  ; CFRGGAT=0.  ; CFRMGAT=0.
-        CFNLGAT=0.  ; CFNSGAT=0.  ; CFNRGAT=0.
-        CH4HGAT=0.  ; CH4NGAT=0.  ; WFRAGAT=0.
-        CW1DGAT=0.  ; CW2DGAT=0.  ; FCOLGAT=0.
-C
-        DOFIRE   = .FALSE.
-        CTMDELTAT= 1. ! CTEM TIMESTEP
-        PHTSYNON = 1
-        DYNVEGON = 1
-        LNDUSEON = 1
-        SPINFAST = 1  ! DEFAULT VALUE = 1. USE HIGHER VALUES FOR FASTER
-C                     ! SPIN UP OF SOIL C POOL
-C
-        CALL    CTEM (FCANCGAT,  FSNOWGTL,   SANDGAT,   CLAYGAT,
-     2                    ICAN,      ILGM,         1,       NML,
-     3                    IGND,     ICTEM,      IDAY,   RADJGAT,
-     4                TCANOGTL,  TCANSGTL,  TBARCGTL, TBARCSGTL,
-     5                TBARGGTL, TBARGSGTL,     TAGTL,   DLZWGAT,
-     6                 ANCSGTL,   ANCGGTL,  RMLCSGTL,  RMLCGGTL,
-     7                 ZBTWGAT, THLIQCGTL, THLIQGGTL, CTMDELTAT,
-     8                 VMODGAT,   LGHTGAT,   
-     9                 TBARGTL,     L2MAX,
-     A                NOL2PFTS,  PFCANCMX,  NFCANCMX,  LNDUSEON,
-     B               THICECGTL,   SDEPGAT,  SPINFAST,  TODFCGAT,
-     C                 WETFGAT,   WETSGAT,    POPDIN,    DOFIRE,
-     D                 ISNDGAT,   AREAGAT,
-C    -------------- INPUTS USED BY CTEM ARE ABOVE THIS LINE ---------
-     C                STEMCGAT,  ROOTCGAT,  LITRCGAT, GLEAFCGAT,
-     D               BLEAFCGAT,  SOILCGAT,  AILCGGAT,   AILCGAT,
-     E                ZOLNCGAT,  RTCTMGAT,  RMATCGAT,  AILCBGAT,
-     F                FALLHGAT,  POSPHGAT,  LEAFSGAT,  GROWTGAT,
-     G                LASTSGAT,  LASTRGAT, THISYLGAT,   CVEGGAT,
-     H                 CDEBGAT,   CHUMGAT,  STEMHGAT,   SLAIGAT,
-     I                BMASVGAT,  CMASCGAT,  TEMPCGAT,  ROOTHGAT,
-     J                CFCANGAT,  CALVCGAT,  CALICGAT,   CLAIGAT,
-     K                 CVGLGAT,   CVGRGAT,   CVGSGAT,
-C    -------------- INPUTS UPDATED BY CTEM ARE ABOVE THIS LINE ------
-     L                 CFNPGAT,   CFNEGAT,  HETRORES,   CFRVGAT,
-     M                SOILRESP,   CFRMGAT,   CFRGGAT,   CFNBGAT,
-     N                 CFRDGAT,   CFRHGAT,   CFGPGAT,   CFFVGAT,
-     O                 CFLFGAT,   CFHTGAT,   VEGHGAT,  ROOTDGAT,
-     P                     RML,       RMS,       RMR,  TLTRLEAF,
-     Q                TLTRSTEM,  TLTRROOT,  LEAFLITR,  ROOTTEMP,
-     R                 CBRNGAT,  PROBFIRE,   CFLVGAT,   CFLDGAT,
-     S                 CFLHGAT,   CFFDGAT,   CFNLGAT,   CFNSGAT,
-     T                 CFNRGAT,   CH4HGAT,   CH4NGAT,   WFRAGAT,
-     U                 CW1DGAT,   CW2DGAT,   PAICGAT,  SLAICGAT)
+            thliqcgtl(k,l)=thliqcgtl(k,l) + thliqc(k,l)*delt/daylnt
+            thliqggtl(k,l)=thliqggtl(k,l) + thliqg(k,l)*delt/daylnt
+            thicecgtl(k,l)=thicecgtl(k,l) + thicec(k,l)*delt/daylnt
+         end if
+        end do
+      end do
+!
+      do l = 1, ictem
+        do k = 1, nml
+          if (gmt==0. .or. kount==0) then
+            ancsgtl (k,l)=ancsgat (k,l)*delt/daylnt
+            ancggtl (k,l)=ancggat (k,l)*delt/daylnt
+            rmlcsgtl(k,l)=rmlcsgat(k,l)*delt/daylnt
+            rmlcggtl(k,l)=rmlcggat(k,l)*delt/daylnt
+          else
+            ancsgtl (k,l)=ancsgtl (k,l) + ancsgat (k,l)*delt/daylnt
+            ancggtl (k,l)=ancggtl (k,l) + ancggat (k,l)*delt/daylnt
+            rmlcsgtl(k,l)=rmlcsgtl(k,l) + rmlcsgat(k,l)*delt/daylnt
+            rmlcggtl(k,l)=rmlcggtl(k,l) + rmlcggat(k,l)*delt/daylnt
+           end if
+        end do
+      end do
+!-----------------------------------------------------------------------
+      if (gmt==daylnt-delt) then         ! end of coupling period only !! !
+!
+!       * main ctem calculations.
+!
+        cfnpgat=0.  ; cfnegat=0.
+        cfrvgat=0.  ; cfgpgat=0.  ; cfnbgat=0.
+        cffvgat=0.  ; cffdgat=0.  ; cflvgat=0.
+        cfldgat=0.  ; cflhgat=0.  ; cbrngat=0.
+        cfrhgat=0.  ; cfhtgat=0.  ; cflfgat=0.
+        cfrdgat=0.  ; cfrggat=0.  ; cfrmgat=0.
+        cfnlgat=0.  ; cfnsgat=0.  ; cfnrgat=0.
+        ch4hgat=0.  ; ch4ngat=0.  ; wfragat=0.
+        cw1dgat=0.  ; cw2dgat=0.  ; fcolgat=0.
+!
+        dofire   = .false.
+        ctmdeltat= 1. ! ctem timestep
+        phtsynon = 1
+        dynvegon = 1
+        lnduseon = 1
+        spinfast = 1  ! default value = 1. use higher values for faster
+!                     ! spin up of soil c pool
+!
+        call    ctem (fcancgat,  fsnowgtl,   sandgat,   claygat, &
+                     ican,      ilgm,         1,       nml, &
+                     ignd,     ictem,      iday,   radjgat, &
+                 tcanogtl,  tcansgtl,  tbarcgtl, tbarcsgtl, &
+                 tbarggtl, tbargsgtl,     tagtl,   dlzwgat, &
+                  ancsgtl,   ancggtl,  rmlcsgtl,  rmlcggtl, &
+                  zbtwgat, thliqcgtl, thliqggtl, ctmdeltat, &
+                  vmodgat,   lghtgat, &
+                  tbargtl,     l2max, &
+                 nol2pfts,  pfcancmx,  nfcancmx,  lnduseon, &
+                thicecgtl,   sdepgat,  spinfast,  todfcgat, &
+                  wetfgat,   wetsgat,    popdin,    dofire, &
+                  isndgat,   areagat, &
+!    -------------- inputs used by ctem are above this line ---------
+                 stemcgat,  rootcgat,  litrcgat, gleafcgat, &
+                bleafcgat,  soilcgat,  ailcggat,   ailcgat, &
+                 zolncgat,  rtctmgat,  rmatcgat,  ailcbgat, &
+                 fallhgat,  posphgat,  leafsgat,  growtgat, &
+                 lastsgat,  lastrgat, thisylgat,   cveggat, &
+                  cdebgat,   chumgat,  stemhgat,   slaigat, &
+                 bmasvgat,  cmascgat,  tempcgat,  roothgat, &
+                 cfcangat,  calvcgat,  calicgat,   claigat, &
+                  cvglgat,   cvgrgat,   cvgsgat, &
+!    -------------- inputs updated by ctem are above this line ------
+                  cfnpgat,   cfnegat,  hetrores,   cfrvgat, &
+                 soilresp,   cfrmgat,   cfrggat,   cfnbgat, &
+                  cfrdgat,   cfrhgat,   cfgpgat,   cffvgat, &
+                  cflfgat,   cfhtgat,   veghgat,  rootdgat, &
+                      rml,       rms,       rmr,  tltrleaf, &
+                 tltrstem,  tltrroot,  leaflitr,  roottemp, &
+                  cbrngat,  probfire,   cflvgat,   cfldgat, &
+                  cflhgat,   cffdgat,   cfnlgat,   cfnsgat, &
+                  cfnrgat,   ch4hgat,   ch4ngat,   wfragat, &
+                  cw1dgat,   cw2dgat,   paicgat,  slaicgat)
 
-C    ---------------- OUTPUTS ARE LISTED ABOVE THIS LINE ------------
-C
-        DO K=1,NML
-          FCOLGAT(K) = -1.0*CFNBGAT(K)*1.e-6                                                                                                                         
-        ENDDO
-C
-C       * CALCULATE THE DIAGNOSTIC OUTPUT RESULTS.
-C       * FIRST, DETERMINE THE NUMBER OF TIMESTEPS TO NORMALIZE WITH. 
-C       * FOR NOW, THE CTEM FIELDS ARE ONLY CALCULATED ONCE PER 
-C       * DAY, SO SAVECTM=1. IF WE CHANGE THIS LATER TO CALCULATE AND
-C       * SAVE EVERY TIMESTEP, WE NEED TO CHANGE TO SAVECTM=SAVEBEG.
-C
-C       SAVECTM=SAVEBEG
-        SAVECTM=1.
-C
-        DO K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           CVEGROW(ILMOS(K))=CVEGROW(ILMOS(K))+CVEGGAT(K)*FAREA
-           CDEBROW(ILMOS(K))=CDEBROW(ILMOS(K))+CDEBGAT(K)*FAREA
-           CHUMROW(ILMOS(K))=CHUMROW(ILMOS(K))+CHUMGAT(K)*FAREA
-           CLAIROW(ILMOS(K))=CLAIROW(ILMOS(K))+CLAIGAT(K)*FAREA
-           CFNPROW(ILMOS(K))=CFNPROW(ILMOS(K))+CFNPGAT(K)*FAREA*SAVECTM
-           CFNEROW(ILMOS(K))=CFNEROW(ILMOS(K))+CFNEGAT(K)*FAREA*SAVECTM
-           CFRVROW(ILMOS(K))=CFRVROW(ILMOS(K))+CFRVGAT(K)*FAREA*SAVECTM
-           CFGPROW(ILMOS(K))=CFGPROW(ILMOS(K))+CFGPGAT(K)*FAREA*SAVECTM
-           CFNBROW(ILMOS(K))=CFNBROW(ILMOS(K))+CFNBGAT(K)*FAREA*SAVECTM
-           CFFVROW(ILMOS(K))=CFFVROW(ILMOS(K))+CFFVGAT(K)*FAREA*SAVECTM
-           CFFDROW(ILMOS(K))=CFFDROW(ILMOS(K))+CFFDGAT(K)*FAREA*SAVECTM
-           CFLVROW(ILMOS(K))=CFLVROW(ILMOS(K))+CFLVGAT(K)*FAREA*SAVECTM
-           CFLDROW(ILMOS(K))=CFLDROW(ILMOS(K))+CFLDGAT(K)*FAREA*SAVECTM
-           CFLHROW(ILMOS(K))=CFLHROW(ILMOS(K))+CFLHGAT(K)*FAREA*SAVECTM
-           CBRNROW(ILMOS(K))=CBRNROW(ILMOS(K))+CBRNGAT(K)*FAREA*SAVECTM
-           CFRHROW(ILMOS(K))=CFRHROW(ILMOS(K))+CFRHGAT(K)*FAREA*SAVECTM
-           CFHTROW(ILMOS(K))=CFHTROW(ILMOS(K))+CFHTGAT(K)*FAREA*SAVECTM
-           CFLFROW(ILMOS(K))=CFLFROW(ILMOS(K))+CFLFGAT(K)*FAREA*SAVECTM
-           CFRDROW(ILMOS(K))=CFRDROW(ILMOS(K))+CFRDGAT(K)*FAREA*SAVECTM
-           CFRGROW(ILMOS(K))=CFRGROW(ILMOS(K))+CFRGGAT(K)*FAREA*SAVECTM
-           CFRMROW(ILMOS(K))=CFRMROW(ILMOS(K))+CFRMGAT(K)*FAREA*SAVECTM
-           CVGLROW(ILMOS(K))=CVGLROW(ILMOS(K))+CVGLGAT(K)*FAREA
-           CVGSROW(ILMOS(K))=CVGSROW(ILMOS(K))+CVGSGAT(K)*FAREA
-           CVGRROW(ILMOS(K))=CVGRROW(ILMOS(K))+CVGRGAT(K)*FAREA
-           CFNLROW(ILMOS(K))=CFNLROW(ILMOS(K))+CFNLGAT(K)*FAREA*SAVECTM
-           CFNSROW(ILMOS(K))=CFNSROW(ILMOS(K))+CFNSGAT(K)*FAREA*SAVECTM
-           CFNRROW(ILMOS(K))=CFNRROW(ILMOS(K))+CFNRGAT(K)*FAREA*SAVECTM
-           CH4HROW(ILMOS(K))=CH4HROW(ILMOS(K))+CH4HGAT(K)*FAREA*SAVECTM
-           CH4NROW(ILMOS(K))=CH4NROW(ILMOS(K))+CH4NGAT(K)*FAREA*SAVECTM
-           WFRAROW(ILMOS(K))=WFRAROW(ILMOS(K))+WFRAGAT(K)*FAREA*SAVECTM
-           CW1DROW(ILMOS(K))=CW1DROW(ILMOS(K))+CW1DGAT(K)*FAREA*SAVECTM
-           CW2DROW(ILMOS(K))=CW2DROW(ILMOS(K))+CW2DGAT(K)*FAREA*SAVECTM
-           FCOLROW(ILMOS(K))=FCOLROW(ILMOS(K))+FCOLGAT(K)*FAREA*SAVECTM
-C
-C          ADDITIONAL CTEM RELATED CMIP6 OUTPUT
-C
-           CLNDROW(ILMOS(K))=CLNDROW(ILMOS(K)) !cLand
-     1                      +(CVEGGAT(K)+CDEBGAT(K)+CHUMGAT(K))*FAREA
+!    ---------------- outputs are listed above this line ------------
+!
+        do k=1,nml
+          fcolgat(k) = -1.0*cfnbgat(k)*1.e-6
+        end do
+!
+!       * calculate the diagnostic output results.
+!       * first, determine the number of timesteps to normalize with.
+!       * for now, the ctem fields are only calculated once per
+!       * day, so savectm=1. if we change this later to calculate and
+!       * save every timestep, we need to change to savectm=savebeg.
+!
+!       savectm=savebeg
+        savectm=1.
+!
+        do k=1,nml
+           if (flndrow(ilmos(k))>0.) then
+             farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+           else
+             farea=0.
+           end if
+!
+           cvegrow(ilmos(k))=cvegrow(ilmos(k))+cveggat(k)*farea
+           cdebrow(ilmos(k))=cdebrow(ilmos(k))+cdebgat(k)*farea
+           chumrow(ilmos(k))=chumrow(ilmos(k))+chumgat(k)*farea
+           clairow(ilmos(k))=clairow(ilmos(k))+claigat(k)*farea
+           cfnprow(ilmos(k))=cfnprow(ilmos(k))+cfnpgat(k)*farea*savectm
+           cfnerow(ilmos(k))=cfnerow(ilmos(k))+cfnegat(k)*farea*savectm
+           cfrvrow(ilmos(k))=cfrvrow(ilmos(k))+cfrvgat(k)*farea*savectm
+           cfgprow(ilmos(k))=cfgprow(ilmos(k))+cfgpgat(k)*farea*savectm
+           cfnbrow(ilmos(k))=cfnbrow(ilmos(k))+cfnbgat(k)*farea*savectm
+           cffvrow(ilmos(k))=cffvrow(ilmos(k))+cffvgat(k)*farea*savectm
+           cffdrow(ilmos(k))=cffdrow(ilmos(k))+cffdgat(k)*farea*savectm
+           cflvrow(ilmos(k))=cflvrow(ilmos(k))+cflvgat(k)*farea*savectm
+           cfldrow(ilmos(k))=cfldrow(ilmos(k))+cfldgat(k)*farea*savectm
+           cflhrow(ilmos(k))=cflhrow(ilmos(k))+cflhgat(k)*farea*savectm
+           cbrnrow(ilmos(k))=cbrnrow(ilmos(k))+cbrngat(k)*farea*savectm
+           cfrhrow(ilmos(k))=cfrhrow(ilmos(k))+cfrhgat(k)*farea*savectm
+           cfhtrow(ilmos(k))=cfhtrow(ilmos(k))+cfhtgat(k)*farea*savectm
+           cflfrow(ilmos(k))=cflfrow(ilmos(k))+cflfgat(k)*farea*savectm
+           cfrdrow(ilmos(k))=cfrdrow(ilmos(k))+cfrdgat(k)*farea*savectm
+           cfrgrow(ilmos(k))=cfrgrow(ilmos(k))+cfrggat(k)*farea*savectm
+           cfrmrow(ilmos(k))=cfrmrow(ilmos(k))+cfrmgat(k)*farea*savectm
+           cvglrow(ilmos(k))=cvglrow(ilmos(k))+cvglgat(k)*farea
+           cvgsrow(ilmos(k))=cvgsrow(ilmos(k))+cvgsgat(k)*farea
+           cvgrrow(ilmos(k))=cvgrrow(ilmos(k))+cvgrgat(k)*farea
+           cfnlrow(ilmos(k))=cfnlrow(ilmos(k))+cfnlgat(k)*farea*savectm
+           cfnsrow(ilmos(k))=cfnsrow(ilmos(k))+cfnsgat(k)*farea*savectm
+           cfnrrow(ilmos(k))=cfnrrow(ilmos(k))+cfnrgat(k)*farea*savectm
+           ch4hrow(ilmos(k))=ch4hrow(ilmos(k))+ch4hgat(k)*farea*savectm
+           ch4nrow(ilmos(k))=ch4nrow(ilmos(k))+ch4ngat(k)*farea*savectm
+           wfrarow(ilmos(k))=wfrarow(ilmos(k))+wfragat(k)*farea*savectm
+           cw1drow(ilmos(k))=cw1drow(ilmos(k))+cw1dgat(k)*farea*savectm
+           cw2drow(ilmos(k))=cw2drow(ilmos(k))+cw2dgat(k)*farea*savectm
+           fcolrow(ilmos(k))=fcolrow(ilmos(k))+fcolgat(k)*farea*savectm
+!
+!          additional ctem related cmip6 output
+!
+           clndrow(ilmos(k))=clndrow(ilmos(k)) & ! cland
+                       +(cveggat(k)+cdebgat(k)+chumgat(k))*farea
 
-C
-C Sampled fields.  This is to fulfill a request for CMIP6 of 3-hourly data.
-C Tricky since CTEM is performed once per day I'll just sample the fields.           
-C
-           CFGPROL(ILMOS(K))=CFGPROL(ILMOS(K))+CFGPGAT(K)*FAREA
-           CFRVROL(ILMOS(K))=CFRVROL(ILMOS(K))+CFRVGAT(K)*FAREA
-           CFRHROL(ILMOS(K))=CFRHROL(ILMOS(K))+CFRHGAT(K)*FAREA
-           CFRDROL(ILMOS(K))=CFRDROL(ILMOS(K))+CFRDGAT(K)*FAREA
+!
+! sampled fields.  this is to fulfill a request for cmip6 of 3-hourly data.
+! Tricky since CTEM is performed once per day I'll just sample the fields.
+!
+           cfgprol(ilmos(k))=cfgprol(ilmos(k))+cfgpgat(k)*farea
+           cfrvrol(ilmos(k))=cfrvrol(ilmos(k))+cfrvgat(k)*farea
+           cfrhrol(ilmos(k))=cfrhrol(ilmos(k))+cfrhgat(k)*farea
+           cfrdrol(ilmos(k))=cfrdrol(ilmos(k))+cfrdgat(k)*farea
 
-        ENDDO
-C
-        DO L=1,ICTEM
-        DO K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           CURFROW(ILMOS(K),L)=CURFROW(ILMOS(K),L) + 
-     1                         FCANCGAT(K,L)*FAREA
-           
-C          vegFrac - ADD OVER ALL PFT FRACTIONS
-C          AND ALL TILES
-           VEGFROW(ILMOS(K))=VEGFROW(ILMOS(K))+
-     1                       FCANCGAT(K,L)*FAREA
-        ENDDO
-        ENDDO
-C
-C       ADDITIONAL CMIP6 OUTPUT VARIABLES
-C       ALL DIFFERENT FORMS OF LAND COVER
-C
-C       THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
-C       THE FOLLOWING WILL HAVE TO BE CHANGED TOO.
-C
-        DO K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           BRFRROW(ILMOS(K))=1.-VEGFROW(ILMOS(K))                       ! baresoilFrac
-           C3CRROW(ILMOS(K))=C3CRROW(ILMOS(K)) + FCANCGAT(K,6)*FAREA    ! cropFracC3
-           C4CRROW(ILMOS(K))=C4CRROW(ILMOS(K)) + FCANCGAT(K,7)*FAREA    ! cropFracC4
-           CRPFROW(ILMOS(K))=CRPFROW(ILMOS(K)) 
-     1                       + (FCANCGAT(K,6) + FCANCGAT(K,7))*FAREA    ! cropFrac
-           C3GRROW(ILMOS(K))=C3GRROW(ILMOS(K)) + FCANCGAT(K,8)*FAREA    ! grassFracC3
-           C4GRROW(ILMOS(K))=C4GRROW(ILMOS(K)) + FCANCGAT(K,9)*FAREA    ! grassFracC4
-           GRSFROW(ILMOS(K))=GRSFROW(ILMOS(K)) 
-     1                       + (FCANCGAT(K,8) + FCANCGAT(K,9))*FAREA    ! grassFrac
+        end do
+!
+        do l=1,ictem
+        do k=1,nml
+           if (flndrow(ilmos(k))>0.) then
+             farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+           else
+             farea=0.
+           end if
+!
+           curfrow(ilmos(k),l)=curfrow(ilmos(k),l) + &
+                          fcancgat(k,l)*farea
 
-           BDTFROW(ILMOS(K))=BDTFROW(ILMOS(K))
-     1                       + (FCANCGAT(K,4) + FCANCGAT(K,5))*FAREA    ! treeFracBdlDcd
-           BETFROW(ILMOS(K))=BETFROW(ILMOS(K)) + FCANCGAT(K,3)*FAREA    ! treeFracBdlEvg
-           NETFROW(ILMOS(K))=NETFROW(ILMOS(K)) + FCANCGAT(K,1)*FAREA    ! treeFracNdlEvg
-           NDTFROW(ILMOS(K))=NDTFROW(ILMOS(K)) + FCANCGAT(K,2)*FAREA    ! treeFracNdlDcd
-           TREEROW(ILMOS(K))=TREEROW(ILMOS(K)) + 
-     1                       ( FCANCGAT(K,1)
-     1                        +FCANCGAT(K,2)
-     1                        +FCANCGAT(K,3)
-     1                        +FCANCGAT(K,4)
-     1                        +FCANCGAT(K,5)
-     1                       )*FAREA                ! treeFrac
+!          vegfrac - add over all pft fractions
+!          and all tiles
+           vegfrow(ilmos(k))=vegfrow(ilmos(k))+ &
+                        fcancgat(k,l)*farea
+        end do
+        end do
+!
+!       additional cmip6 output variables
+!       all different forms of land cover
+!
+!       THE FOLLOWING IS BASED ON CTEM'S 9 PFTS. IF # OF CTEM PFTS CHANGES
+!       the following will have to be changed too.
+!
+        do k=1,nml
+           if (flndrow(ilmos(k))>0.) then
+             farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+           else
+             farea=0.
+           end if
+!
+           brfrrow(ilmos(k))=1.-vegfrow(ilmos(k))                       ! baresoilfrac
+           c3crrow(ilmos(k))=c3crrow(ilmos(k)) + fcancgat(k,6)*farea    ! cropfracc3
+           c4crrow(ilmos(k))=c4crrow(ilmos(k)) + fcancgat(k,7)*farea    ! cropfracc4
+           crpfrow(ilmos(k))=crpfrow(ilmos(k)) &
+                        + (fcancgat(k,6) + fcancgat(k,7))*farea    ! cropfrac
+           c3grrow(ilmos(k))=c3grrow(ilmos(k)) + fcancgat(k,8)*farea    ! grassfracc3
+           c4grrow(ilmos(k))=c4grrow(ilmos(k)) + fcancgat(k,9)*farea    ! grassfracc4
+           grsfrow(ilmos(k))=grsfrow(ilmos(k)) &
+                        + (fcancgat(k,8) + fcancgat(k,9))*farea    ! grassfrac
 
-           C3PFROW(ILMOS(K))=C3PFROW(ILMOS(K)) + 
-     1                       ( FCANCGAT(K,1)
-     1                        +FCANCGAT(K,2)
-     1                        +FCANCGAT(K,3)
-     1                        +FCANCGAT(K,4)
-     1                        +FCANCGAT(K,5)
-     1                        +FCANCGAT(K,6)
-     1                        +FCANCGAT(K,8)
-     1                       )*FAREA                ! c3PftFrac
-           C4PFROW(ILMOS(K))=C4PFROW(ILMOS(K)) +
-     1                       ( FCANCGAT(K,7)
-     1                        +FCANCGAT(K,9)
-     1                       )*FAREA                ! c4PftFrac
-        ENDDO
+           bdtfrow(ilmos(k))=bdtfrow(ilmos(k)) &
+                        + (fcancgat(k,4) + fcancgat(k,5))*farea    ! treefracbdldcd
+           betfrow(ilmos(k))=betfrow(ilmos(k)) + fcancgat(k,3)*farea    ! treefracbdlevg
+           netfrow(ilmos(k))=netfrow(ilmos(k)) + fcancgat(k,1)*farea    ! treefracndlevg
+           ndtfrow(ilmos(k))=ndtfrow(ilmos(k)) + fcancgat(k,2)*farea    ! treefracndldcd
+           treerow(ilmos(k))=treerow(ilmos(k)) + &
+                        (fcancgat(k,1) &
+                         +fcancgat(k,2) &
+                         +fcancgat(k,3) &
+                         +fcancgat(k,4) &
+                         +fcancgat(k,5) &
+                        )*farea                ! treefrac
 
-      ENDIF
+           c3pfrow(ilmos(k))=c3pfrow(ilmos(k)) + &
+                        (fcancgat(k,1) &
+                         +fcancgat(k,2) &
+                         +fcancgat(k,3) &
+                         +fcancgat(k,4) &
+                         +fcancgat(k,5) &
+                         +fcancgat(k,6) &
+                         +fcancgat(k,8) &
+                        )*farea                ! c3pftfrac
+           c4pfrow(ilmos(k))=c4pfrow(ilmos(k)) + &
+                        (fcancgat(k,7) &
+                         +fcancgat(k,9) &
+                        )*farea                ! c4pftfrac
+        end do
+
+      end if
 #endif
-C-----------------------------------------------------------------------
-C
-         IF (JLAT.EQ.JLATPR)                                        THEN
-C
-C          * CHECK ENERGY AND WATER BALANCES OVER THE CURRENT TIME STEP.
-C
-           CALL CLASSZ (1,      CTVSTP, CTSSTP, CT1STP, CT2STP, CT3STP,
-     1                  WTVSTP, WTSSTP, WTGSTP,
-     2                  FSGVGAT,FLGVGAT,HFSVGAT,HFLVGAT,HMFVGAT,HFCVGAT,
-     3                  FSGNGAT,FLGNGAT,HFSNGAT,HFLNGAT,HMFNGAT,HFCNGAT,
-     4                  FSGGGAT,FLGGGAT,HFSGGAT,HFLGGAT,HMFGGAT,HFCGGAT,
-     5                  PIVFGAT,PIVLGAT,QFVFGAT,QFVLGAT,ROFVGAT,WTRVGAT,
-     6                  PINGAT, QFNGAT, ROFNGAT,WTRNGAT,PIGGAT, QFGGAT,
-     7                  QFVGGAT,ROFGAT, WTRGGAT,MVGAT,  WVLGAT, WVFGAT,
-     8                  TVGAT,  SNOGAT, WSNOGAT,TNGAT,  THLQGAT,THICGAT,
-     9                  HCPSGAT,PORGGAT,DLZWGAT,TGGAT,  ZPNDGAT,TPNDGAT,
-     A                  DELZ,   FCS,    FGS,    FC,     FG,
-     B                  1,      NML,    ILGM,   IGND,   KOUNT )
-         ENDIF
-C=======================================================================
-C        * ENSURE CONSISTENCY BETWEEN SNO AND {AN,RHON}. RESTRICT MASK TO
-C        * THOSE POINTS WHICH HAVE VALID VALUES (REST MAY BE UNDEFINED).
-C
-         WHERE (SNOGAT(1:NML).LE.0.) 
-           ANGAT  (1:NML)=0.
-           RHONGAT(1:NML)=0.
-         END WHERE
+    !-----------------------------------------------------------------------
+    !
+    if (jlat==jlatpr) then
+      !
+      !          * check energy and water balances over the current time step.
+      !
+      call classz (1,      ctvstp, ctsstp, ct1stp, ct2stp, ct3stp, &
+                        wtvstp, wtsstp, wtgstp, &
+                        fsgvgat,flgvgat,hfsvgat,hflvgat,hmfvgat,hfcvgat, &
+                        fsgngat,flgngat,hfsngat,hflngat,hmfngat,hfcngat, &
+                        fsgggat,flgggat,hfsggat,hflggat,hmfggat,hfcggat, &
+                        pivfgat,pivlgat,qfvfgat,qfvlgat,rofvgat,wtrvgat, &
+                        pingat, qfngat, rofngat,wtrngat,piggat, qfggat, &
+                        qfvggat,rofgat, wtrggat,mvgat,  wvlgat, wvfgat, &
+                        tvgat,  snogat, wsnogat,tngat,  thlqgat,thicgat, &
+                        hcpsgat,porggat,dlzwgat,tggat,  zpndgat,tpndgat, &
+                        delz,   fcs,    fgs,    fc,     fg, &
+                        1,      nml,    ilgm,   ignd,   kount)
+    end if
+    !=======================================================================
+    !        * ensure consistency between sno and {an,rhon}. restrict mask to
+    !        * those points which have valid values (rest may be undefined).
+    !
+    where (snogat(1:nml)<=0.)
+      angat  (1:nml)=0.
+      rhongat(1:nml)=0.
+    end where
 
-         GCGAT(1:NML)=-1.
+    gcgat(1:nml)=-1.
 
-         WHERE (ZNGAT(1:NML).GT.ZSNMIN)
-           TZSGAT(1:NML)=ABS(-1./TCSNGAT(1:NML)*GSNOGAT(1:NML))
-         ELSEWHERE       
-           TZSGAT(1:NML)=0.0 
-         END WHERE
-       
-         GCMIN=-1.5
-         GCMAX=-0.5                           
+    where (zngat(1:nml)>zsnmin)
+      tzsgat(1:nml)=abs(-1./tcsngat(1:nml)*gsnogat(1:nml))
+    else where
+      tzsgat(1:nml)=0.0
+    end where
 
-         REFF0 = REFF0_LAND
-         CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1               GCGAT,REFF0,DELT,ILGM,1,NML,GCMIN,GCMAX)  
-         CALL RDSWET(SNOGAT,WSNOGAT,REFGAT,GCGAT,REFF0,DELT,ILGM,1,NML)
-         CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1               REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NML,GCMIN,GCMAX)  
-         CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
-     1               RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NML,GCMIN,GCMAX)
-C      
-C        * SCATTER OUT DESIRED FIELDS.
-C
-         CALL CLASSS (TGROT,  THLQROT,THICROT,TSFSROT,TPNDROT,
-     1                ZPNDROT,TBASROT,ANROT,  TNROT,  RHONROT,
-     2                SNOROT, GTROT,  TVROT,  WVLROT, WVFROT,
-     3                TTROT,  MVROT,  TACROT, QACROT, WSNOROT,
-     4                REFROT, BCSNROT,EMISROT,SALBROT,CSALROT,
-     4                CDMROT, QGROT,  HFSROT, QFSROT, FNROT,
-     5                ILMOS,JLMOS,
-     6                NML,ILG,NTLD,IM,ILGM,IGND,ICAN,ICAN+1,NBS,
-     7                TGGAT,  THLQGAT,THICGAT,TSFSGAT,TPNDGAT,
-     8                ZPNDGAT,TBASGAT,ANGAT,  TNGAT,  RHONGAT,
-     9                SNOGAT, GTGAT,  TVGAT,  WVLGAT, WVFGAT,
-     A                TTGAT,  MVGAT,  TACGAT, QACGAT, WSNOGAT,
-     B                REFGAT, BCSNGAT,EMISGAT,SALBGAT,CSALGAT,
-     C                CDMGAT, QGGAT,  HFSGAT, QFSGAT, FNGAT         )
-C
+    gcmin=-1.5
+    gcmax=-0.5
+
+    reff0 = reff0_land
+    call rdsdry(snogat,tngat,zngat,tzsgat,rhongat,refgat, &
+                     gcgat,reff0,delt,ilgm,1,nml,gcmin,gcmax)
+    call rdswet(snogat,wsnogat,refgat,gcgat,reff0,delt,ilgm,1,nml)
+    call rdsdps(snogat,zngat,pcsngat,rhongat,refgat,gcgat, &
+                     reff0,delt,zsnmin,zsnmax2,ilgm,1,nml,gcmin,gcmax)
+    call bcconc(zngat,gcgat,bcsngat,depbgat,pcsngat,rofngat, &
+                     rhongat,delt,zsnmin,zsnmax1,ilgm,1,nml,gcmin,gcmax)
+    !
+    !        * scatter out desired fields.
+    !
+    call classs (tgrot,  thlqrot,thicrot,tsfsrot,tpndrot, &
+                      zpndrot,tbasrot,anrot,  tnrot,  rhonrot, &
+                      snorot, gtrot,  tvrot,  wvlrot, wvfrot, &
+                      ttrot,  mvrot,  tacrot, qacrot, wsnorot, &
+                      refrot, bcsnrot,emisrot,salbrot,csalrot, &
+                      cdmrot, qgrot,  hfsrot, qfsrot, fnrot, &
+                      ilmos,jlmos, &
+                      nml,ilg,ntld,im,ilgm,ignd,ican,ican+1,nbs, &
+                      tggat,  thlqgat,thicgat,tsfsgat,tpndgat, &
+                      zpndgat,tbasgat,angat,  tngat,  rhongat, &
+                      snogat, gtgat,  tvgat,  wvlgat, wvfgat, &
+                      ttgat,  mvgat,  tacgat, qacgat, wsnogat, &
+                      refgat, bcsngat,emisgat,salbgat,csalgat, &
+                      cdmgat, qggat,  hfsgat, qfsgat, fngat)
+    !
 #if defined (agcm_ctem)
-         CALL CTEMS (RMATCROT,RTCTMROT,
-     1               AILCROT,PAICROT,SLAICROT,
-     2               FCANCROT,TODFCROT,AILCGROT,SLAIROT,
-     3               CFCANROT,CALVCROT,CALICROT,
-     4               ZOLNCROT,CMASCROT,
-     5               CFLUXCGROT,CFLUXCSROT,
-     6               CO2CG1ROT,CO2CG2ROT,CO2CS1ROT,CO2CS2ROT,
-     7               TARTL,FSNOWRTL,TCANORTL,TCANSRTL,
-     8               TBARRTL,TBARCRTL,TBARCSRTL,TBARGRTL,
-     9               TBARGSRTL,THLIQCRTL,THLIQGRTL,THICECRTL,
-     A               ANCSRTL,ANCGRTL,RMLCSRTL,RMLCGRTL,
-     B               SOILCROT,LITRCROT,ROOTCROT,STEMCROT,
-     C               GLEAFCROT,BLEAFCROT,FALLHROT,POSPHROT,
-     D               LEAFSROT,GROWTROT,LASTRROT,LASTSROT,
-     E               THISYLROT,STEMHROT,ROOTHROT,TEMPCROT,
-     E               AILCBROT,BMASVROT,VEGHROT,ROOTDROT,
-     G               CVEGROT,CDEBROT,CHUMROT,FCOLROT,
-     H               PREFROT,NEWFROT,
-     I               ILMOS,JLMOS,
-     J               NML,ILG,NTLD,ILGM,IGND,ICAN,ICANP1,ICTEM,ICTEMP1,
-     K               RMATCGAT,RTCTMGAT,
-     L               AILCGAT,PAICGAT,SLAICGAT,
-     M               FCANCGAT,TODFCGAT,AILCGGAT,SLAIGAT,
-     N               CFCANGAT,CALVCGAT,CALICGAT,
-     O               ZOLNCGAT,CMASCGAT,
-     P               CFLUXCGGAT,CFLUXCSGAT,
-     Q               CO2CG1GAT,CO2CG2GAT,CO2CS1GAT,CO2CS2GAT,
-     R               TAGTL,FSNOWGTL,TCANOGTL,TCANSGTL,
-     S               TBARGTL,TBARCGTL,TBARCSGTL,TBARGGTL,
-     T               TBARGSGTL,THLIQCGTL,THLIQGGTL,THICECGTL,
-     U               ANCSGTL,ANCGGTL,RMLCSGTL,RMLCGGTL,
-     V               SOILCGAT,LITRCGAT,ROOTCGAT,STEMCGAT,
-     W               GLEAFCGAT,BLEAFCGAT,FALLHGAT,POSPHGAT,
-     X               LEAFSGAT,GROWTGAT,LASTRGAT,LASTSGAT,
-     Y               THISYLGAT,STEMHGAT,ROOTHGAT,TEMPCGAT,   
-     Z               AILCBGAT,BMASVGAT,VEGHGAT,ROOTDGAT,
-     +               CVEGGAT,CDEBGAT,CHUMGAT,FCOLGAT,
-     +               PREFGAT,NEWFGAT                     )
-C
-C        * ZERO OUT URBAN FIELDS FOR {CFCAN,CALVC,CALIC}.
-C        * THESE ARE ALWAYS ZERO **FOR NOW**.
-C        * NOTE: REMOVE THIS RESTRICTION AND GATHER/SCATTER OVER
-C        *       ICANP1 WHEN VIVEK HAS URBAN IN CTEM!!!!!
-C
-         DO M=1,NTLD
-         DO I=1,ILG
-           CFCANROT(I,M,ICANP1)=0.
-           CALVCROT(I,M,ICANP1)=0.
-           CALICROT(I,M,ICANP1)=0.
-         ENDDO
-         ENDDO
+         call ctems (rmatcrot,rtctmrot, &
+                ailcrot,paicrot,slaicrot, &
+                fcancrot,todfcrot,ailcgrot,slairot, &
+                cfcanrot,calvcrot,calicrot, &
+                zolncrot,cmascrot, &
+                cfluxcgrot,cfluxcsrot, &
+                co2cg1rot,co2cg2rot,co2cs1rot,co2cs2rot, &
+                tartl,fsnowrtl,tcanortl,tcansrtl, &
+                tbarrtl,tbarcrtl,tbarcsrtl,tbargrtl, &
+                tbargsrtl,thliqcrtl,thliqgrtl,thicecrtl, &
+                ancsrtl,ancgrtl,rmlcsrtl,rmlcgrtl, &
+                soilcrot,litrcrot,rootcrot,stemcrot, &
+                gleafcrot,bleafcrot,fallhrot,posphrot, &
+                leafsrot,growtrot,lastrrot,lastsrot, &
+                thisylrot,stemhrot,roothrot,tempcrot, &
+                ailcbrot,bmasvrot,veghrot,rootdrot, &
+                cvegrot,cdebrot,chumrot,fcolrot, &
+                prefrot,newfrot, &
+                ilmos,jlmos, &
+                nml,ilg,ntld,ilgm,ignd,ican,icanp1,ictem,ictemp1, &
+                rmatcgat,rtctmgat, &
+                ailcgat,paicgat,slaicgat, &
+                fcancgat,todfcgat,ailcggat,slaigat, &
+                cfcangat,calvcgat,calicgat, &
+                zolncgat,cmascgat, &
+                cfluxcggat,cfluxcsgat, &
+                co2cg1gat,co2cg2gat,co2cs1gat,co2cs2gat, &
+                tagtl,fsnowgtl,tcanogtl,tcansgtl, &
+                tbargtl,tbarcgtl,tbarcsgtl,tbarggtl, &
+                tbargsgtl,thliqcgtl,thliqggtl,thicecgtl, &
+                ancsgtl,ancggtl,rmlcsgtl,rmlcggtl, &
+                soilcgat,litrcgat,rootcgat,stemcgat, &
+                gleafcgat,bleafcgat,fallhgat,posphgat, &
+                leafsgat,growtgat,lastrgat,lastsgat, &
+                thisylgat,stemhgat,roothgat,tempcgat, &
+                ailcbgat,bmasvgat,veghgat,rootdgat, &
+                cveggat,cdebgat,chumgat,fcolgat, &
+                prefgat,newfgat)
+!
+!        * zero out urban fields for {cfcan,calvc,calic}.
+!        * these are always zero **for now**.
+!        * note: remove this restriction and gather/scatter over
+!        *       icanp1 when vivek has urban in ctem !! !! !
+!
+         do m=1,ntld
+         do i=1,ilg
+           cfcanrot(i,m,icanp1)=0.
+           calvcrot(i,m,icanp1)=0.
+           calicrot(i,m,icanp1)=0.
+         end do
+         end do
 #endif
-C=================================================================
-C        * FINAL POST-PROCESSING SECTION COMMON TO ALL LAND TILES.
-C
-C        * Average over mosaic tiles.
-C
-C        * First, the fields that have contributions
-C        * coming from lakes and water/ice.
-C
-         DO IB=1,NBS
-         DO M=1,NTLD
-         DO I=IL1,IL2
-           SALBROL(I,IB) = SALBROL(I,IB) + SALBROT(I,M,IB)*FAREROT(I,M)
-           CSALROL(I,IB) = CSALROL(I,IB) + CSALROT(I,M,IB)*FAREROT(I,M)
-         ENDDO
-         ENDDO
-         ENDDO
-C
-         DO M=1,NTLD
-         DO I=IL1,IL2
-           ANROW  (I) = ANROW  (I) + ANROT  (I,M)*FAREROT(I,M)
-           TNROW  (I) = TNROW  (I) + TNROT  (I,M)*FAREROT(I,M)
-           RHONROW(I) = RHONROW(I) + RHONROT(I,M)*FAREROT(I,M)
-           SNOROW (I) = SNOROW (I) + SNOROT (I,M)*FAREROT(I,M)
-           GTROW  (I) = GTROW  (I) + GTROT  (I,M)*FAREROT(I,M)
-           REFROW (I) = REFROW (I) + REFROT (I,M)*FAREROT(I,M)
-           BCSNROW(I) = BCSNROW(I) + BCSNROT(I,M)*FAREROT(I,M)
-           EMISROW(I) = EMISROW(I) + EMISROT(I,M)*FAREROT(I,M)
-         ENDDO
-         ENDDO
-C
-C        * These first two loops are done in "ROT" space because
-C        * the actual ROT values are saved to the restart.
-C
-         DO L=1,IGND
-         DO M=1,NTLD
-         DO I=IL1,IL2
-           IF(FLNDROW(I).GT.0.) THEN
-             FACG=FAREROT(I,M)/FLNDROW(I)
-           ELSE
-             FACG=0.
-           ENDIF
-           TGROW  (I,L) = TGROW  (I,L) + TGROT  (I,M,L)*FACG
-         ENDDO
-         ENDDO
-         ENDDO
+    !=================================================================
+    !        * final post-processing section common to all land tiles.
+    !
+    !        * average over mosaic tiles.
+    !
+    !        * first, the fields that have contributions
+    !        * coming from lakes and water/ice.
+    !
+    do ib=1,nbs
+      do m=1,ntld
+        do i=il1,il2
+          salbrol(i,ib) = salbrol(i,ib) + salbrot(i,m,ib)*farerot(i,m)
+          csalrol(i,ib) = csalrol(i,ib) + csalrot(i,m,ib)*farerot(i,m)
+        end do
+      end do
+    end do
+    !
+    do m=1,ntld
+      do i=il1,il2
+        anrow  (i) = anrow  (i) + anrot  (i,m)*farerot(i,m)
+        tnrow  (i) = tnrow  (i) + tnrot  (i,m)*farerot(i,m)
+        rhonrow(i) = rhonrow(i) + rhonrot(i,m)*farerot(i,m)
+        snorow (i) = snorow (i) + snorot (i,m)*farerot(i,m)
+        gtrow  (i) = gtrow  (i) + gtrot  (i,m)*farerot(i,m)
+        refrow (i) = refrow (i) + refrot (i,m)*farerot(i,m)
+        bcsnrow(i) = bcsnrow(i) + bcsnrot(i,m)*farerot(i,m)
+        emisrow(i) = emisrow(i) + emisrot(i,m)*farerot(i,m)
+      end do
+    end do
+    !
+    !        * these first two loops are done in "ROT" space because
+    !        * the actual rot values are saved to the restart.
+    !
+    do l=1,ignd
+      do m=1,ntld
+        do i=il1,il2
+          if (flndrow(i)>0.) then
+            facg=farerot(i,m)/flndrow(i)
+          else
+            facg=0.
+          end if
+          tgrow  (i,l) = tgrow  (i,l) + tgrot  (i,m,l)*facg
+        end do
+      end do
+    end do
 
-         DO M=1,NTLD
-         DO I=IL1,IL2
-           IF(FLNDROW(I).GT.0.) THEN
-             FACG=FAREROT(I,M)/FLNDROW(I)
-           ELSE
-             FACG=0.
-           ENDIF
-C
-           ZPNDROW(I) = ZPNDROW(I) + ZPNDROT(I,M)*FACG
-           TBASROW(I) = TBASROW(I) + TBASROT(I,M)*FACG
-           TVROW  (I) = TVROW  (I) + TVROT  (I,M)*FACG
-           WVLROW (I) = WVLROW (I) + WVLROT (I,M)*FACG
-           WVFROW (I) = WVFROW (I) + WVFROT (I,M)*FACG
-           TTROW  (I) = TTROW  (I) + TTROT  (I,M)*FACG
-           MVROW  (I) = MVROW  (I) + MVROT  (I,M)*FACG
-           WSNOROW(I) = WSNOROW(I) + WSNOROT(I,M)*FACG
-         ENDDO
-         ENDDO
-C
-C        * The remaining loops are done in "GAT" space because
-C        * they are output diagnostic fields and need no 
-C        * associated ROT arrays.
-C
-C        * First, the fields that will also have contributions
-C        * coming from lakes and water/ice:
-C       
-         DO K=1,NML
-           FAREA=FAREROT(ILMOS(K),JLMOS(K))
-           ZNROL  (ILMOS(K)) = ZNROL  (ILMOS(K)) + ZNGAT  (K)*FAREA
-           SMLTROL(ILMOS(K)) = SMLTROL(ILMOS(K)) + SMLTGAT(K)*FAREA
-           CDHROW (ILMOS(K)) = CDHROW (ILMOS(K)) + CDHGAT (K)*FAREA
-           CDMROW (ILMOS(K)) = CDMROW (ILMOS(K)) + CDMGAT (K)*FAREA
-           HFSROL (ILMOS(K)) = HFSROL (ILMOS(K)) + HFSGAT (K)*FAREA
-           TFXROW (ILMOS(K)) = TFXROW (ILMOS(K)) + TFXGAT (K)*FAREA
-           HFLROL (ILMOS(K)) = HFLROL (ILMOS(K)) + HFLGAT (K)*FAREA
-           QFSROL (ILMOS(K)) = QFSROL (ILMOS(K)) + QFSGAT (K)*FAREA
-           QFXROW (ILMOS(K)) = QFXROW (ILMOS(K)) + QFXGAT (K)*FAREA
-           EFROW  (ILMOS(K)) = EFROW  (ILMOS(K)) + EFGAT  (K)*FAREA
-           QGROW  (ILMOS(K)) = QGROW  (ILMOS(K)) + QGGAT  (K)*FAREA
-           SFCTROW(ILMOS(K)) = SFCTROW(ILMOS(K)) + SFCTGAT(K)*FAREA
-           SFCUROW(ILMOS(K)) = SFCUROW(ILMOS(K)) + SFCUGAT(K)*FAREA
-           SFCVROW(ILMOS(K)) = SFCVROW(ILMOS(K)) + SFCVGAT(K)*FAREA
-           SFCQROW(ILMOS(K)) = SFCQROW(ILMOS(K)) + SFCQGAT(K)*FAREA
-           SFCHROW(ILMOS(K)) = SFCHROW(ILMOS(K)) + SFCHGAT(K)*FAREA
-           FNROW  (ILMOS(K)) = FNROW  (ILMOS(K)) + FNGAT  (K)*FAREA*
-     1                         SAVERAD
-           DRROW  (ILMOS(K)) = DRROW  (ILMOS(K)) + DRGAT  (K)*FAREA*
-     1                         SAVERAD
-C
-C          * Energy and water balances and residual.
-C
-           EA       = QAGAT(K)*PRESGAT(K)/(0.622+0.378*QAGAT(K))        
-           PADRY    = PRESGAT(K)-EA                                     
-           CONST    = PADRY/(RGAS*TAGAT(K))+EA/(RGASV*TAGAT(K))
-           PME      = CONST*QFXGAT(K)+PREGAT(K)
-C
-           FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-           BEGROL (ILMOS(K)) = BEGROL (ILMOS(K))+FACTADD  *FAREA*SAVERAD
-C          BWGROL (ILMOS(K)) = BWGROL (ILMOS(K))+ROFGAT(K)*FAREA*SAVERAD
-         ENDDO
-C
-C        * Now the land-specific ones.
-C
-         DO L=1,IGND
-         DO K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           HMFGROW(ILMOS(K),L) = HMFGROW(ILMOS(K),L) + 
-     1                           HMFGGAT(K,L)*FAREA*SAVERAD
-           HFCGROW(ILMOS(K),L) = HFCGROW(ILMOS(K),L) + 
-     1                           HFCGGAT(K,L)*FAREA*SAVERAD
-           QFVGROW(ILMOS(K),L) = QFVGROW(ILMOS(K),L) + 
-     1                           QFVGGAT(K,L)*FAREA*SAVERAD
-           GFLXROW(ILMOS(K),L) = GFLXROW(ILMOS(K),L) + 
-     1                           GFLXGAT(K,L)*FAREA*SAVERAD
-         ENDDO
-         ENDDO
-      
-         DO K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-           FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-C
-           FVGROW (ILMOS(K))=FVGROW (ILMOS(K))+FC     (K)*FAREA*SAVERAD
-           FVNROW (ILMOS(K))=FVNROW (ILMOS(K))+FCS    (K)*FAREA*SAVERAD
-           SKYGROW(ILMOS(K))=SKYGROW(ILMOS(K))+FSVF   (K)*FAREA*SAVERAD
-           SKYNROW(ILMOS(K))=SKYNROW(ILMOS(K))+FSVFS  (K)*FAREA*SAVERAD
-           PETROW (ILMOS(K))=PETROW (ILMOS(K))+PETGAT (K)*FAREA*SAVERAD
-           GAROW  (ILMOS(K))=GAROW  (ILMOS(K))+GAGAT  (K)*FAREA*SAVERAD
-           GSNOROW(ILMOS(K))=GSNOROW(ILMOS(K))+GSNOGAT(K)*FAREA*SAVERAD
-           FSGVROW(ILMOS(K))=FSGVROW(ILMOS(K))+FSGVGAT(K)*FAREA*SAVERAD
-           FSGNROW(ILMOS(K))=FSGNROW(ILMOS(K))+FSGNGAT(K)*FAREA*SAVERAD
-           FSGGROW(ILMOS(K))=FSGGROW(ILMOS(K))+FSGGGAT(K)*FAREA*SAVERAD
-           FLGVROW(ILMOS(K))=FLGVROW(ILMOS(K))+FLGVGAT(K)*FAREA*SAVERAD
-           FLGNROW(ILMOS(K))=FLGNROW(ILMOS(K))+FLGNGAT(K)*FAREA*SAVERAD
-           FLGGROW(ILMOS(K))=FLGGROW(ILMOS(K))+FLGGGAT(K)*FAREA*SAVERAD
-           HFSVROW(ILMOS(K))=HFSVROW(ILMOS(K))+HFSVGAT(K)*FAREA*SAVERAD
-           HFSNROW(ILMOS(K))=HFSNROW(ILMOS(K))+HFSNGAT(K)*FAREA*SAVERAD
-           HFSGROW(ILMOS(K))=HFSGROW(ILMOS(K))+HFSGGAT(K)*FAREA*SAVERAD
-           HFLVROW(ILMOS(K))=HFLVROW(ILMOS(K))+HFLVGAT(K)*FAREA*SAVERAD
-           HFLNROW(ILMOS(K))=HFLNROW(ILMOS(K))+HFLNGAT(K)*FAREA*SAVERAD
-           HFLGROW(ILMOS(K))=HFLGROW(ILMOS(K))+HFLGGAT(K)*FAREA*SAVERAD
-           HMFVROW(ILMOS(K))=HMFVROW(ILMOS(K))+HMFVGAT(K)*FAREA*SAVERAD
-           HMFNROW(ILMOS(K))=HMFNROW(ILMOS(K))+HMFNGAT(K)*FAREA*SAVERAD
-           HMFNROL(ILMOS(K))=HMFNROL(ILMOS(K))+HMFNGAT(K)*FAREA
-           HFCNROW(ILMOS(K))=HFCNROW(ILMOS(K))+HFCNGAT(K)*FAREA*SAVERAD
-           PIVFROW(ILMOS(K))=PIVFROW(ILMOS(K))+PIVFGAT(K)*FAREA*SAVERAD
-           PIVLROW(ILMOS(K))=PIVLROW(ILMOS(K))+PIVLGAT(K)*FAREA*SAVERAD
-           PINROW (ILMOS(K))=PINROW (ILMOS(K))+PINGAT (K)*FAREA*SAVERAD
-           PIGROW (ILMOS(K))=PIGROW (ILMOS(K))+PIGGAT (K)*FAREA*SAVERAD
-           QFGROW (ILMOS(K))=QFGROW (ILMOS(K))+QFGGAT (K)*FAREA*SAVERAD
-           QFNROW (ILMOS(K))=QFNROW (ILMOS(K))+QFNGAT (K)*FAREA*SAVERAD
-           QFVLROW(ILMOS(K))=QFVLROW(ILMOS(K))+QFVLGAT(K)*FAREA*SAVERAD
-           QFVFROW(ILMOS(K))=QFVFROW(ILMOS(K))+QFVFGAT(K)*FAREA*SAVERAD
-           ROFROW (ILMOS(K))=ROFROW (ILMOS(K))+ROFGAT (K)*FAREA*SAVERAD
-           ROFROL (ILMOS(K))=ROFROL (ILMOS(K))+ROFGAT (K)*FAREA*SAVEBEG
-           ROFOROW(ILMOS(K))=ROFOROW(ILMOS(K))+ROFOGAT(K)*FAREA*SAVERAD
-           ROFOROL(ILMOS(K))=ROFOROL(ILMOS(K))+ROFOGAT(K)*FAREA*SAVEBEG
-           ROFSROW(ILMOS(K))=ROFSROW(ILMOS(K))+ROFSGAT(K)*FAREA*SAVERAD
-           ROFBROW(ILMOS(K))=ROFBROW(ILMOS(K))+ROFBGAT(K)*FAREA*SAVERAD
-           ROFVROW(ILMOS(K))=ROFVROW(ILMOS(K))+ROFVGAT(K)*FAREA*SAVERAD
-           ROFNROW(ILMOS(K))=ROFNROW(ILMOS(K))+ROFNGAT(K)*FAREA*SAVERAD
-           ROVGROW(ILMOS(K))=ROVGROW(ILMOS(K))+ROVGGAT(K)*FAREA*SAVERAD
-           WTRVROW(ILMOS(K))=WTRVROW(ILMOS(K))+WTRVGAT(K)*FAREA*SAVERAD
-           WTRNROW(ILMOS(K))=WTRNROW(ILMOS(K))+WTRNGAT(K)*FAREA*SAVERAD
-           WTRGROW(ILMOS(K))=WTRGROW(ILMOS(K))+WTRGGAT(K)*FAREA*SAVERAD
-           WTABROW(ILMOS(K))=WTABROW(ILMOS(K))+WTABGAT(K)*FAREA
-           ILMOROW(ILMOS(K))=ILMOROW(ILMOS(K))+ILMOGAT(K)*FAREA
-           UEROW  (ILMOS(K))=UEROW  (ILMOS(K))+UEGAT  (K)*FAREA*SAVERAD
-           HBLROW (ILMOS(K))=HBLROW (ILMOS(K))+HBLGAT (K)*FAREA
-           QFSLROL(ILMOS(K))=QFSLROL(ILMOS(K))+QFSGAT (K)*FAREA*SAVEBEG
-           BEGLROL(ILMOS(K))=BEGLROL(ILMOS(K))+FACTADD   *FAREA*SAVEBEG
-           BWGLROL(ILMOS(K))=BWGLROL(ILMOS(K))+ROFGAT(K) *FAREA*SAVEBEG
-C
-           ROF3HROL(ILMOS(K))=ROF3HROL(ILMOS(K))+
-     1                        ROFGAT (K)*FAREA*SAVE3HR
+    do m=1,ntld
+      do i=il1,il2
+        if (flndrow(i)>0.) then
+          facg=farerot(i,m)/flndrow(i)
+        else
+          facg=0.
+        end if
+        !
+        zpndrow(i) = zpndrow(i) + zpndrot(i,m)*facg
+        tbasrow(i) = tbasrow(i) + tbasrot(i,m)*facg
+        tvrow  (i) = tvrow  (i) + tvrot  (i,m)*facg
+        wvlrow (i) = wvlrow (i) + wvlrot (i,m)*facg
+        wvfrow (i) = wvfrow (i) + wvfrot (i,m)*facg
+        ttrow  (i) = ttrow  (i) + ttrot  (i,m)*facg
+        mvrow  (i) = mvrow  (i) + mvrot  (i,m)*facg
+        wsnorow(i) = wsnorow(i) + wsnorot(i,m)*facg
+      end do
+    end do
+    !
+    !        * the remaining loops are done in "GAT" space because
+    !        * they are output diagnostic fields and need no
+    !        * associated rot arrays.
+    !
+    !        * first, the fields that will also have contributions
+    !        * coming from lakes and water/ice:
+    !
+    do k=1,nml
+      farea=farerot(ilmos(k),jlmos(k))
+      znrol  (ilmos(k)) = znrol  (ilmos(k)) + zngat  (k)*farea
+      smltrol(ilmos(k)) = smltrol(ilmos(k)) + smltgat(k)*farea
+      cdhrow (ilmos(k)) = cdhrow (ilmos(k)) + cdhgat (k)*farea
+      cdmrow (ilmos(k)) = cdmrow (ilmos(k)) + cdmgat (k)*farea
+      hfsrol (ilmos(k)) = hfsrol (ilmos(k)) + hfsgat (k)*farea
+      tfxrow (ilmos(k)) = tfxrow (ilmos(k)) + tfxgat (k)*farea
+      hflrol (ilmos(k)) = hflrol (ilmos(k)) + hflgat (k)*farea
+      qfsrol (ilmos(k)) = qfsrol (ilmos(k)) + qfsgat (k)*farea
+      qfxrow (ilmos(k)) = qfxrow (ilmos(k)) + qfxgat (k)*farea
+      efrow  (ilmos(k)) = efrow  (ilmos(k)) + efgat  (k)*farea
+      qgrow  (ilmos(k)) = qgrow  (ilmos(k)) + qggat  (k)*farea
+      sfctrow(ilmos(k)) = sfctrow(ilmos(k)) + sfctgat(k)*farea
+      sfcurow(ilmos(k)) = sfcurow(ilmos(k)) + sfcugat(k)*farea
+      sfcvrow(ilmos(k)) = sfcvrow(ilmos(k)) + sfcvgat(k)*farea
+      sfcqrow(ilmos(k)) = sfcqrow(ilmos(k)) + sfcqgat(k)*farea
+      sfchrow(ilmos(k)) = sfchrow(ilmos(k)) + sfchgat(k)*farea
+      fnrow  (ilmos(k)) = fnrow  (ilmos(k)) + fngat  (k)*farea* &
+                               saverad
+      drrow  (ilmos(k)) = drrow  (ilmos(k)) + drgat  (k)*farea* &
+                               saverad
+      !
+      !          * energy and water balances and residual.
+      !
+      ea       = qagat(k)*presgat(k)/(0.622+0.378*qagat(k))
+      padry    = presgat(k)-ea
+      const    = padry/(rgas*tagat(k))+ea/(rgasv*tagat(k))
+      pme      = const*qfxgat(k)+pregat(k)
+      !
+      factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
+      begrol (ilmos(k)) = begrol (ilmos(k))+factadd  *farea*saverad
+      !          bwgrol (ilmos(k)) = bwgrol (ilmos(k))+rofgat(k)*farea*saverad
+    end do
+    !
+    !        * now the land-specific ones.
+    !
+    do l=1,ignd
+      do k=1,nml
+        if (flndrow(ilmos(k))>0.) then
+          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+        else
+          farea=0.
+        end if
+        !
+        hmfgrow(ilmos(k),l) = hmfgrow(ilmos(k),l) + &
+                                 hmfggat(k,l)*farea*saverad
+        hfcgrow(ilmos(k),l) = hfcgrow(ilmos(k),l) + &
+                                 hfcggat(k,l)*farea*saverad
+        qfvgrow(ilmos(k),l) = qfvgrow(ilmos(k),l) + &
+                                 qfvggat(k,l)*farea*saverad
+        gflxrow(ilmos(k),l) = gflxrow(ilmos(k),l) + &
+                                 gflxgat(k,l)*farea*saverad
+      end do
+    end do
 
-           QFNROL (ILMOS(K))=QFNROL (ILMOS(K))+QFNGAT (K)*FAREA
-           QFVFROL(ILMOS(K))=QFVFROL(ILMOS(K))+QFVFGAT(K)*FAREA
-         ENDDO
-C
-C        * Calculate WGL/WGF and invariant IGND fields.
-C
-         DO 410 L=1,IGND
-         DO 410 K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           DZGROW (ILMOS(K),L) = DZGROW (ILMOS(K),L)+DLZWGAT(K,L)*FAREA
-           PORGROW(ILMOS(K),L) = PORGROW(ILMOS(K),L)+PORGGAT(K,L)*FAREA
-           FCAPROW(ILMOS(K),L) = FCAPROW(ILMOS(K),L)+THFCGAT(K,L)*FAREA
-           WGFROW (ILMOS(K),L) = WGFROW (ILMOS(K),L)+
-     1                           THICGAT(K,L)*DLZWGAT(K,L)*RHOICE*FAREA
-           WGLROW (ILMOS(K),L) = WGLROW (ILMOS(K),L)+
-     1                           THLQGAT(K,L)*DLZWGAT(K,L)*RHOW*FAREA
-  410    CONTINUE
-C
-C        * Calculate diagnostic ICAN+1 fields to be used elsewhere in physics.
-C
-         DO 412 L=1,ICANP1
-         DO 412 K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           FCANROW(ILMOS(K),L) = FCANROW(ILMOS(K),L)+FCANGAT(K,L)*FAREA
-           LNZ0ROW(ILMOS(K),L) = LNZ0ROW(ILMOS(K),L)+LNZ0GAT(K,L)*FAREA
-  412    CONTINUE
-C
-C        * CALCULATION OF SOIL MOISTURE AND BARE SOIL FRACTION FOR DUST SOURCE.
-C        * FOR PURPOSES OF DUST GENERATION, SNOW-COVERED BARE GROUND TREATED
-C        * AS "VEGETATION", IE NO GENERATION.
-C        * BOUND SOIL MOISTURE FRACTION TO TAKE INTO ACCOUNT ADDITIONAL
-C        * PONDED WATER STORED IN THLQ(1).
-C
-         DO 415 K=1,NML
-           IF(FLNDROW(ILMOS(K)).GT.0.) THEN
-             FAREA=FAREROT(ILMOS(K),JLMOS(K))/FLNDROW(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
+    do k=1,nml
+      if (flndrow(ilmos(k))>0.) then
+        farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+      else
+        farea=0.
+      end if
+      factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
+      !
+      fvgrow (ilmos(k))=fvgrow (ilmos(k))+fc     (k)*farea*saverad
+      fvnrow (ilmos(k))=fvnrow (ilmos(k))+fcs    (k)*farea*saverad
+      skygrow(ilmos(k))=skygrow(ilmos(k))+fsvf   (k)*farea*saverad
+      skynrow(ilmos(k))=skynrow(ilmos(k))+fsvfs  (k)*farea*saverad
+      petrow (ilmos(k))=petrow (ilmos(k))+petgat (k)*farea*saverad
+      garow  (ilmos(k))=garow  (ilmos(k))+gagat  (k)*farea*saverad
+      gsnorow(ilmos(k))=gsnorow(ilmos(k))+gsnogat(k)*farea*saverad
+      fsgvrow(ilmos(k))=fsgvrow(ilmos(k))+fsgvgat(k)*farea*saverad
+      fsgnrow(ilmos(k))=fsgnrow(ilmos(k))+fsgngat(k)*farea*saverad
+      fsggrow(ilmos(k))=fsggrow(ilmos(k))+fsgggat(k)*farea*saverad
+      flgvrow(ilmos(k))=flgvrow(ilmos(k))+flgvgat(k)*farea*saverad
+      flgnrow(ilmos(k))=flgnrow(ilmos(k))+flgngat(k)*farea*saverad
+      flggrow(ilmos(k))=flggrow(ilmos(k))+flgggat(k)*farea*saverad
+      hfsvrow(ilmos(k))=hfsvrow(ilmos(k))+hfsvgat(k)*farea*saverad
+      hfsnrow(ilmos(k))=hfsnrow(ilmos(k))+hfsngat(k)*farea*saverad
+      hfsgrow(ilmos(k))=hfsgrow(ilmos(k))+hfsggat(k)*farea*saverad
+      hflvrow(ilmos(k))=hflvrow(ilmos(k))+hflvgat(k)*farea*saverad
+      hflnrow(ilmos(k))=hflnrow(ilmos(k))+hflngat(k)*farea*saverad
+      hflgrow(ilmos(k))=hflgrow(ilmos(k))+hflggat(k)*farea*saverad
+      hmfvrow(ilmos(k))=hmfvrow(ilmos(k))+hmfvgat(k)*farea*saverad
+      hmfnrow(ilmos(k))=hmfnrow(ilmos(k))+hmfngat(k)*farea*saverad
+      hmfnrol(ilmos(k))=hmfnrol(ilmos(k))+hmfngat(k)*farea
+      hfcnrow(ilmos(k))=hfcnrow(ilmos(k))+hfcngat(k)*farea*saverad
+      pivfrow(ilmos(k))=pivfrow(ilmos(k))+pivfgat(k)*farea*saverad
+      pivlrow(ilmos(k))=pivlrow(ilmos(k))+pivlgat(k)*farea*saverad
+      pinrow (ilmos(k))=pinrow (ilmos(k))+pingat (k)*farea*saverad
+      pigrow (ilmos(k))=pigrow (ilmos(k))+piggat (k)*farea*saverad
+      qfgrow (ilmos(k))=qfgrow (ilmos(k))+qfggat (k)*farea*saverad
+      qfnrow (ilmos(k))=qfnrow (ilmos(k))+qfngat (k)*farea*saverad
+      qfvlrow(ilmos(k))=qfvlrow(ilmos(k))+qfvlgat(k)*farea*saverad
+      qfvfrow(ilmos(k))=qfvfrow(ilmos(k))+qfvfgat(k)*farea*saverad
+      rofrow (ilmos(k))=rofrow (ilmos(k))+rofgat (k)*farea*saverad
+      rofrol (ilmos(k))=rofrol (ilmos(k))+rofgat (k)*farea*savebeg
+      roforow(ilmos(k))=roforow(ilmos(k))+rofogat(k)*farea*saverad
+      roforol(ilmos(k))=roforol(ilmos(k))+rofogat(k)*farea*savebeg
+      rofsrow(ilmos(k))=rofsrow(ilmos(k))+rofsgat(k)*farea*saverad
+      rofbrow(ilmos(k))=rofbrow(ilmos(k))+rofbgat(k)*farea*saverad
+      rofvrow(ilmos(k))=rofvrow(ilmos(k))+rofvgat(k)*farea*saverad
+      rofnrow(ilmos(k))=rofnrow(ilmos(k))+rofngat(k)*farea*saverad
+      rovgrow(ilmos(k))=rovgrow(ilmos(k))+rovggat(k)*farea*saverad
+      wtrvrow(ilmos(k))=wtrvrow(ilmos(k))+wtrvgat(k)*farea*saverad
+      wtrnrow(ilmos(k))=wtrnrow(ilmos(k))+wtrngat(k)*farea*saverad
+      wtrgrow(ilmos(k))=wtrgrow(ilmos(k))+wtrggat(k)*farea*saverad
+      wtabrow(ilmos(k))=wtabrow(ilmos(k))+wtabgat(k)*farea
+      ilmorow(ilmos(k))=ilmorow(ilmos(k))+ilmogat(k)*farea
+      uerow  (ilmos(k))=uerow  (ilmos(k))+uegat  (k)*farea*saverad
+      hblrow (ilmos(k))=hblrow (ilmos(k))+hblgat (k)*farea
+      qfslrol(ilmos(k))=qfslrol(ilmos(k))+qfsgat (k)*farea*savebeg
+      beglrol(ilmos(k))=beglrol(ilmos(k))+factadd   *farea*savebeg
+      bwglrol(ilmos(k))=bwglrol(ilmos(k))+rofgat(k) *farea*savebeg
+      !
+      rof3hrol(ilmos(k))=rof3hrol(ilmos(k))+ &
+                         rofgat (k)*farea*save3hr
 
-           BSF=FG(K)
-           IF(FCANGAT(K,1)+FCANGAT(K,2).GT.0.75) THEN
-            BSF=0.
-           ENDIF
+      qfnrol (ilmos(k))=qfnrol (ilmos(k))+qfngat (k)*farea
+      qfvfrol(ilmos(k))=qfvfrol(ilmos(k))+qfvfgat(k)*farea
+    end do
+    !
+    !        * calculate wgl/wgf and invariant ignd fields.
+    !
+    do l=1,ignd
+      do k=1,nml
+        if (flndrow(ilmos(k))>0.) then
+          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+        else
+          farea=0.
+        end if
+        !
+        dzgrow (ilmos(k),l) = dzgrow (ilmos(k),l)+dlzwgat(k,l)*farea
+        porgrow(ilmos(k),l) = porgrow(ilmos(k),l)+porggat(k,l)*farea
+        fcaprow(ilmos(k),l) = fcaprow(ilmos(k),l)+thfcgat(k,l)*farea
+        wgfrow (ilmos(k),l) = wgfrow (ilmos(k),l)+ &
+                                 thicgat(k,l)*dlzwgat(k,l)*rhoice*farea
+        wglrow (ilmos(k),l) = wglrow (ilmos(k),l)+ &
+                                 thlqgat(k,l)*dlzwgat(k,l)*rhow*farea
+      end do
+    end do ! loop 410
+    !
+    !        * calculate diagnostic ican+1 fields to be used else where in physics.
+    !
+    do l=1,icanp1
+      do k=1,nml
+        if (flndrow(ilmos(k))>0.) then
+          farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+        else
+          farea=0.
+        end if
+        !
+        fcanrow(ilmos(k),l) = fcanrow(ilmos(k),l)+fcangat(k,l)*farea
+        lnz0row(ilmos(k),l) = lnz0row(ilmos(k),l)+lnz0gat(k,l)*farea
+      end do
+    end do ! loop 412
+    !
+    !        * calculation of soil moisture and bare soil fraction for dust source.
+    !        * for purposes of dust generation, snow-covered bare ground treated
+    !        * as "VEGETATION", ie no generation.
+    !        * bound soil moisture fraction to take into account additional
+    !        * ponded water stored in thlq(1).
+    !
+    do k=1,nml
+      if (flndrow(ilmos(k))>0.) then
+        farea=farerot(ilmos(k),jlmos(k))/flndrow(ilmos(k))
+      else
+        farea=0.
+      end if
 
-           IF (PORGGAT(K,1).GT.0.) THEN
-            SMF=MAX(0.,MIN((THLQGAT(K,1)+THICGAT(K,1))/PORGGAT(K,1),1.)) 
-           ELSE
-            SMF=0.
-           ENDIF
-           BSFRAC (ILMOS(K))=BSFRAC (ILMOS(K)) + BSF       *FAREA
-           SMFRAC (ILMOS(K))=SMFRAC (ILMOS(K)) + SMF       *FAREA
-           GTROWL (ILMOS(K))=GTROWL (ILMOS(K)) + GTGAT  (K)*FAREA
-           SNOROWL(ILMOS(K))=SNOROWL(ILMOS(K)) + SNOGAT (K)*FAREA
-           CDML   (ILMOS(K))=CDML   (ILMOS(K)) + CDMGAT (K)*FAREA
-           FNROL  (ILMOS(K))=FNROL  (ILMOS(K)) + FNGAT  (K)*FAREA
-           FCROL  (ILMOS(K))=FCROL  (ILMOS(K)) + FC     (K)*FAREA
-           FGROL  (ILMOS(K))=FGROL  (ILMOS(K)) + FG     (K)*FAREA
-           FCSROL (ILMOS(K))=FCSROL (ILMOS(K)) + FCS    (K)*FAREA
-           FGSROL (ILMOS(K))=FGSROL (ILMOS(K)) + FGS    (K)*FAREA
-  415    CONTINUE
-C
-         DO K=1,NML
-           BSF=FG(K)
-           IF(FCANGAT(K,1)+FCANGAT(K,2).GT.0.75) THEN
-            BSF=0.
-           ENDIF
-C
-           IF(BSFRAC(ILMOS(K)).GT.0.)            THEN
-             FAREA=BSF/BSFRAC(ILMOS(K))
-           ELSE
-             FAREA=0.
-           ENDIF
-C
-           GTROWBS(ILMOS(K)) = GTROWBS(ILMOS(K)) + GTROWBSGAT(K)*FAREA
-           VMODSBSK          = SQRT( SFCUBSGAT(K)**2 + SFCVBSGAT(K)**2
-     1                       + GUSTGAT(K)**2 )
-           VMODSBS(ILMOS(K)) = VMODSBS(ILMOS(K)) + VMODSBSK     *FAREA
-           USTARBS(ILMOS(K)) = USTARBS(ILMOS(K)) + USTARBSGAT(K)*FAREA
-         ENDDO
-      ENDIF
-C***********************************************************************
-C     * END LAND COMPONENT.
-C***********************************************************************
-C
-C***********************************************************************
-C     * LAKES COMPONENT.
-C***********************************************************************
-C-----------------------------------------------------------------------
-      IF(IULAK.GT.0)                                                THEN
-        DO I=IL1,IL2
-          IF(FLKUROW(I).EQ.0.)                               THEN                                                                                            
-            FAREROT(I,IULAK)=0.
-            GCROT  (I,IULAK)=-999.                                                                                                                             
-            GTROT  (I,IULAK)=0.
-            SNOROT (I,IULAK)=0.
-            BCSNROT(I,IULAK)=0.
-            ANROT  (I,IULAK)=0.
-            TNROT  (I,IULAK)=0.
-            RHONROT(I,IULAK)=0.
-            REFROT (I,IULAK)=0.
-C
-            LUINROW(I)=0.
-            LUIMROW(I)=0.
-          ELSE
-            FAREROT(I,IULAK)=FLKUROW(I)
-          ENDIF
-      ENDDO
-C
-C     * Calculate indices for unresolved lakes (one tile!) gather/scatter 
-C     * in mosaic framework.
-C
-      NTSTART = NTLD+1
-      NTEND   = NTLD+1
-      CALL GATPREP (IKMOS,JKMOS,FAREROT,
-     1              NMK,NTSTART,NTEND,IM,ILG,ILGM,IL1,IL2)
-C
-C-----------------------------------------------------------------------
-C       * Initialize gathered work arrays for lakes, which
-C       * are in common with both land and ocean.
-C
-        CDHGAT=0.  ; CDMGAT=0.  ; HFSGAT=0.  ; TFXGAT=0.  ; QFSGAT=0.
-        QFXGAT=0.  ; HFLGAT=0.  ; EFGAT=0.   ; QGGAT=0.   ; ROFGAT=0.  
-        SFCTGAT=0. ; SFCUGAT=0. ; SFCVGAT=0. ; SFCQGAT=0. ; SFCHGAT=0.
-        SALBGAT=0. ; CSALGAT=0. ; EMISGAT=0.
-        SMLTGAT=0. ; DRGAT=0.   ; ZNGAT=0.   ; DEPBGAT=0. ; FNGAT=0.
-        RPREGAT=0. ; SPCPGAT=0. ; RHSIGAT=0. ; PETGAT=0.  
-        CSZGAT=0.  ; ZRFMGAT=0. ; ZRFHGAT=0. ; ZDMGAT=0.  ; ZDHGAT=0.
-        FSDBGAT=0. ; FSFBGAT=0. ; FSSBGAT=0. ; CSDBGAT=0. ; CSFBGAT=0.
-        FSVGAT =0. ; FSIGAT =0. ; FDLGAT =0. ; FSGGAT=0.  ; FLGGAT=0.
-        RADJGAT=0. ; ROFNGAT=0. ; REFGAT =0. ; BCSNGAT=0. ; TZSGAT=0.
-        GTGAT=0.   ; SNOGAT=0.  ; RHONGAT=0. ; ANGAT=0.   ; TNGAT=0.
-C
-C       * Initialize lake-specific gathered work arrays.
-C
-        FLKUGAT=0. ; LUINGAT=0. ; LUIMGAT=0.  
-        HLAKGAT=0. ; LLAKGAT=0. ; BLAKGAT=0.   
-        LDMXGAT=0. ; LZICGAT=0.
-C----------------------------------------------------------------------
-      IF(NMK.GT.0)                                                  THEN
+      bsf=fg(k)
+      if (fcangat(k,1)+fcangat(k,2)>0.75) then
+        bsf=0.
+      end if
+
+      if (porggat(k,1)>0.) then
+        smf=max(0.,min((thlqgat(k,1)+thicgat(k,1))/porggat(k,1),1.))
+      else
+        smf=0.
+      end if
+      bsfrac (ilmos(k))=bsfrac (ilmos(k)) + bsf       *farea
+      smfrac (ilmos(k))=smfrac (ilmos(k)) + smf       *farea
+      gtrowl (ilmos(k))=gtrowl (ilmos(k)) + gtgat  (k)*farea
+      snorowl(ilmos(k))=snorowl(ilmos(k)) + snogat (k)*farea
+      cdml   (ilmos(k))=cdml   (ilmos(k)) + cdmgat (k)*farea
+      fnrol  (ilmos(k))=fnrol  (ilmos(k)) + fngat  (k)*farea
+      fcrol  (ilmos(k))=fcrol  (ilmos(k)) + fc     (k)*farea
+      fgrol  (ilmos(k))=fgrol  (ilmos(k)) + fg     (k)*farea
+      fcsrol (ilmos(k))=fcsrol (ilmos(k)) + fcs    (k)*farea
+      fgsrol (ilmos(k))=fgsrol (ilmos(k)) + fgs    (k)*farea
+    end do ! loop 415
+    !
+    do k=1,nml
+      bsf=fg(k)
+      if (fcangat(k,1)+fcangat(k,2)>0.75) then
+        bsf=0.
+      end if
+      !
+      if (bsfrac(ilmos(k))>0.) then
+        farea=bsf/bsfrac(ilmos(k))
+      else
+        farea=0.
+      end if
+      !
+      gtrowbs(ilmos(k)) = gtrowbs(ilmos(k)) + gtrowbsgat(k)*farea
+      vmodsbsk          = sqrt( sfcubsgat(k)**2 + sfcvbsgat(k)**2 &
+                               + gustgat(k)**2)
+      vmodsbs(ilmos(k)) = vmodsbs(ilmos(k)) + vmodsbsk     *farea
+      ustarbs(ilmos(k)) = ustarbs(ilmos(k)) + ustarbsgat(k)*farea
+    end do
+  end if
+  !***********************************************************************
+  !     * end land component.
+  !***********************************************************************
+  !
+  !***********************************************************************
+  !     * lakes component.
+  !***********************************************************************
+  !-----------------------------------------------------------------------
+  if (iulak>0) then
+    do i=il1,il2
+      if (flkurow(i)==0.) then
+        farerot(i,iulak)=0.
+        gcrot  (i,iulak)=-999.
+        gtrot  (i,iulak)=0.
+        snorot (i,iulak)=0.
+        bcsnrot(i,iulak)=0.
+        anrot  (i,iulak)=0.
+        tnrot  (i,iulak)=0.
+        rhonrot(i,iulak)=0.
+        refrot (i,iulak)=0.
+        !
+        luinrow(i)=0.
+        luimrow(i)=0.
+      else
+        farerot(i,iulak)=flkurow(i)
+      end if
+    end do
+    !
+    !     * calculate indices for unresolved lakes (one tile !) gather/scatter
+    !     * in mosaic framework.
+    !
+    ntstart = ntld+1
+    ntend   = ntld+1
+    call gatprep (ikmos,jkmos,farerot, &
+                    nmk,ntstart,ntend,im,ilg,ilgm,il1,il2)
+    !
+    !-----------------------------------------------------------------------
+    !       * initialize gathered work arrays for lakes, which
+    !       * are in common with both land and ocean.
+    !
+    cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
+    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    salbgat=0. ; csalgat=0. ; emisgat=0.
+    smltgat=0. ; drgat=0.   ; zngat=0.   ; depbgat=0. ; fngat=0.
+    rpregat=0. ; spcpgat=0. ; rhsigat=0. ; petgat=0.
+    cszgat=0.  ; zrfmgat=0. ; zrfhgat=0. ; zdmgat=0.  ; zdhgat=0.
+    fsdbgat=0. ; fsfbgat=0. ; fssbgat=0. ; csdbgat=0. ; csfbgat=0.
+    fsvgat =0. ; fsigat =0. ; fdlgat =0. ; fsggat=0.  ; flggat=0.
+    radjgat=0. ; rofngat=0. ; refgat =0. ; bcsngat=0. ; tzsgat=0.
+    gtgat=0.   ; snogat=0.  ; rhongat=0. ; angat=0.   ; tngat=0.
+    !
+    !       * initialize lake-specific gathered work arrays.
+    !
+    flkugat=0. ; luingat=0. ; luimgat=0.
+    hlakgat=0. ; llakgat=0. ; blakgat=0.
+    ldmxgat=0. ; lzicgat=0.
+    !----------------------------------------------------------------------
+    if (nmk>0) then
 #if defined (cslm)
-C
-        DELUGAT=0. ; DTMPGAT=0. ; EXPWGAT=0. ; GREDGAT=0.
-        RHOMGAT=0. ; T0LKGAT=0. ; TKELGAT=0. ; TLAKGAT=0.
-        TCSNGAT=0. ; GSNOGAT=0. 
-        QLWAVG=0.  ; ALSWGAT=0. ; ALLWGAT=0.
-        FSGGGAT=0. ; FLGGGAT=0. ; HFSGGAT=0. ; HFLGGAT=0.
-        HMFGGAT=0. ; HFCGGAT=0. ; FSGNGAT=0. ; FLGNGAT=0.
-        HFSNGAT=0. ; HFLNGAT=0. ; HMFNGAT=0. ; HFCNGAT=0.
-        PIGGAT=0.  ; PINGAT=0.  ; QFGGAT=0.  ; QFNGAT=0.
-        g0slgat=0. ; sniceh=0.  ; roficeh=0. ; tsed=0. 
-        RPCPGAT=0. ; TRPCGAT=0. ; TSPCGAT=0.
-        ASVDGAT=0. ; ASIDGAT=0.
-C
-        NLKLGAT=0        
-C
-        CALL CSLMG (HLAKGAT,LLAKGAT,BLAKGAT,NLKLGAT,
-     1              TLAKGAT,T0LKGAT,LZICGAT,LDMXGAT,
-     2              EXPWGAT,DTMPGAT,TKELGAT,DELUGAT,GREDGAT,RHOMGAT,
-     3              SNOGAT,RHONGAT,TNGAT,ANGAT,WSNOGAT,
-     4              FSVGAT,FSIGAT,FDLGAT,FSGGAT,FLGGAT,CSZGAT,
-     5              ULGAT,VLGAT,TAGAT,QAGAT,RHOAGAT,PADRGAT,PRESGAT,
-     6              ZRFMGAT,ZRFHGAT,ZDMGAT,ZDHGAT,RPCPGAT,
-     7              TRPCGAT,SPCPGAT,TSPCGAT,RHSIGAT,RADJGAT,
-     8              ASVDGAT,ASIDGAT,FSDBGAT,FSFBGAT,FSSBGAT,
-     9              REFGAT,BCSNGAT,DEPBGAT,
-     A              IKMOS,JKMOS,NLKLM,NMK,ILG,IM,ILGM,NBS,
-     B              HLAKROW,LLAKROW,BLAKROW,NLKLROW,
-     C              TLAKROW,T0LKROW,LZICROW,LDMXROW,
-     D              EXPWROW,DTMPROW,TKELROW,DELUROW,GREDROW,RHOMROW,
-     E              SNOROT,RHONROT,TNROT,ANROT,WSNOROT,
-     F              FSVROT,FSIROT,FDLROT,FSGROT,FLGROT,CSZROW,
-     G              ULROW,VLROW,TAROW,QAROW,RHOAROW,PADRROW,PRESROW,
-     H              ZRFMROW,ZRFHROW,ZDMROW,ZDHROW,RPCPROW,
-     I              TRPCROW,SPCPROW,TSPCROW,RHSIROW,RADJ,
-     J              ASVDROT,ASIDROT,LFSDBROT,LFSFBROT,LFSSBROT,
-     K              REFROT,BCSNROT,DEPBROW  )
-C
-       CALL CLASSL(HLAKGAT, LLAKGAT, BLAKGAT, NLKLGAT, TLAKGAT,
-     1             T0LKGAT, LDMXGAT, LZICGAT, sniceh,  roficeh, tsed,
-     2             EXPWGAT, DTMPGAT, TKELGAT, DELUGAT, GREDGAT, RHOMGAT,
-     3             SNOGAT,  RHONGAT, TNGAT,   ANGAT,   WSNOGAT,
-     4             CDHGAT,  CDMGAT,  HFSGAT,  TFXGAT,
-     5             HFLGAT,  QFSGAT,  QFXGAT,  PETGAT,
-     6             EFGAT,   GTGAT,   QGGAT,   DRGAT,   TCSNGAT, GSNOGAT,
-     7             SFCTGAT, SFCUGAT, SFCVGAT, SFCQGAT, SFCHGAT,
-     8             QLWAVG,  ALSWGAT, ALLWGAT,
-     9             FSGGGAT, FLGGGAT, HFSGGAT, HFLGGAT, HMFGGAT, HFCGGAT,
-     A             FSGNGAT, FLGNGAT, HFSNGAT, HFLNGAT, HMFNGAT, HFCNGAT,
-     B             PIGGAT,  PINGAT,  QFGGAT,  QFNGAT,
-     C             ROFNGAT, LUINGAT, FNGAT,   g0slgat,
-     D             FSVGAT,  FSIGAT,  FDLGAT,  ULGAT,   VLGAT,   TAGAT,
-     E             QAGAT,   RHOAGAT, PADRGAT, PRESGAT, CSZGAT,
-     F             ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,  RPCPGAT,
-     G             TRPCGAT, SPCPGAT, TSPCGAT, RHSIGAT, RADJGAT,
-     H             ASVDGAT, ASIDGAT, FSDBGAT, FSFBGAT, FSSBGAT,
-     I             REFGAT,  BCSNGAT,
-     J             ILGM, 1, NMK, JLAT, NLKLM, ISLFD, IZREF, ITG,
-     K             IALS, NBS, ISNOALB, IGL, KOUNT               )
-C
-C       * CALCULATION OF OTHER FIELDS ABOUT TO BE SCATTERED BACK.
-C
-        DO K=1,NMK
-          LUIMGAT(K)  =LZICGAT(K)*DENI
-        ENDDO
-C
-        CALL CSLMS(TLAKROW,T0LKROW,LZICROW,LDMXROW,EXPWROW,
-     1             DTMPROW,TKELROW,DELUROW,GREDROW,RHOMROW,
-     2             LUINROW,LUIMROW,WSNOROT,
-     3             IKMOS,JKMOS,NLKLM,NMK,ILG,IM,ILGM,
-     4             TLAKGAT,T0LKGAT,LZICGAT,LDMXGAT,EXPWGAT,
-     5             DTMPGAT,TKELGAT,DELUGAT,GREDGAT,RHOMGAT,
-     6             LUINGAT,LUIMGAT,WSNOGAT,NLKLGAT)
-C
-C       * CALCULATE SNOWMELT, SNOWFALL, RUNOFF, EMISSIVITY AND ALBEDOES.
-C       * NOTE! MUST DO SOMETHING ABOUT "PROPER" ROFGAT OVER ICE
-C       *       PORTION!
-C
-        DO K=1,NMK
-          EMISGAT(K)  =EMSW*(1.-LUINGAT(K)) + 1.*LUINGAT(K)
-          PCSNGAT (K) =SPCPGAT(K)*RHSIGAT(K)
-          SMLTGAT(K)  =(MAX(HMFNGAT(K),0.))/CLHMLT
-C
-          SALBGAT(K,1)=ALSWGAT(K)
-          SALBGAT(K,2)=ALLWGAT(K)
-          SALBGAT(K,3)=ALLWGAT(K)
-          SALBGAT(K,4)=ALLWGAT(K)
-          CSALGAT(K,1)=ALSWGAT(K)
-          CSALGAT(K,2)=ALLWGAT(K)
-          CSALGAT(K,3)=ALLWGAT(K)
-          CSALGAT(K,4)=ALLWGAT(K)
-C
-          ROFGAT(K)   = PREGAT(K)-QFSGAT(K)
-        ENDDO
-C
-        GCGAT(1:NMK)=-1.
-C
-        WHERE (SNOGAT(1:NMK).GT.0.)
-          ZNGAT (1:NMK)=SNOGAT(1:NMK)/RHONGAT(1:NMK)
-        ELSEWHERE
-          ZNGAT (1:NMK)=0.
-        END WHERE
-        WHERE (ZNGAT(1:NMK).GT.ZSNMIN)
-          TZSGAT(1:NMK)=ABS(-1./TCSNGAT(1:NMK)*GSNOGAT(1:NMK))
-        ELSEWHERE
-          TZSGAT(1:NMK)=0.
-        END WHERE
+!
+        delugat=0. ; dtmpgat=0. ; expwgat=0. ; gredgat=0.
+        rhomgat=0. ; t0lkgat=0. ; tkelgat=0. ; tlakgat=0.
+        tcsngat=0. ; gsnogat=0.
+        qlwavg=0.  ; alswgat=0. ; allwgat=0.
+        fsgggat=0. ; flgggat=0. ; hfsggat=0. ; hflggat=0.
+        hmfggat=0. ; hfcggat=0. ; fsgngat=0. ; flgngat=0.
+        hfsngat=0. ; hflngat=0. ; hmfngat=0. ; hfcngat=0.
+        piggat=0.  ; pingat=0.  ; qfggat=0.  ; qfngat=0.
+        g0slgat=0. ; sniceh=0.  ; roficeh=0. ; tsed=0.
+        rpcpgat=0. ; trpcgat=0. ; tspcgat=0.
+        asvdgat=0. ; asidgat=0.
+!
+        nlklgat=0
+!
+        call cslmg (hlakgat,llakgat,blakgat,nlklgat, &
+               tlakgat,t0lkgat,lzicgat,ldmxgat, &
+               expwgat,dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
+               snogat,rhongat,tngat,angat,wsnogat, &
+               fsvgat,fsigat,fdlgat,fsggat,flggat,cszgat, &
+               ulgat,vlgat,tagat,qagat,rhoagat,padrgat,presgat, &
+               zrfmgat,zrfhgat,zdmgat,zdhgat,rpcpgat, &
+               trpcgat,spcpgat,tspcgat,rhsigat,radjgat, &
+               asvdgat,asidgat,fsdbgat,fsfbgat,fssbgat, &
+               refgat,bcsngat,depbgat, &
+               ikmos,jkmos,nlklm,nmk,ilg,im,ilgm,nbs, &
+               hlakrow,llakrow,blakrow,nlklrow, &
+               tlakrow,t0lkrow,lzicrow,ldmxrow, &
+               expwrow,dtmprow,tkelrow,delurow,gredrow,rhomrow, &
+               snorot,rhonrot,tnrot,anrot,wsnorot, &
+               fsvrot,fsirot,fdlrot,fsgrot,flgrot,cszrow, &
+               ulrow,vlrow,tarow,qarow,rhoarow,padrrow,presrow, &
+               zrfmrow,zrfhrow,zdmrow,zdhrow,rpcprow, &
+               trpcrow,spcprow,tspcrow,rhsirow,radj, &
+               asvdrot,asidrot,lfsdbrot,lfsfbrot,lfssbrot, &
+               refrot,bcsnrot,depbrow)
+!
+       call classl(hlakgat, llakgat, blakgat, nlklgat, tlakgat, &
+              t0lkgat, ldmxgat, lzicgat, sniceh,  roficeh, tsed, &
+              expwgat, dtmpgat, tkelgat, delugat, gredgat, rhomgat, &
+              snogat,  rhongat, tngat,   angat,   wsnogat, &
+              cdhgat,  cdmgat,  hfsgat,  tfxgat, &
+              hflgat,  qfsgat,  qfxgat,  petgat, &
+              efgat,   gtgat,   qggat,   drgat,   tcsngat, gsnogat, &
+              sfctgat, sfcugat, sfcvgat, sfcqgat, sfchgat, &
+              qlwavg,  alswgat, allwgat, &
+              fsgggat, flgggat, hfsggat, hflggat, hmfggat, hfcggat, &
+              fsgngat, flgngat, hfsngat, hflngat, hmfngat, hfcngat, &
+              piggat,  pingat,  qfggat,  qfngat, &
+              rofngat, luingat, fngat,   g0slgat, &
+              fsvgat,  fsigat,  fdlgat,  ulgat,   vlgat,   tagat, &
+              qagat,   rhoagat, padrgat, presgat, cszgat, &
+              zrfmgat, zrfhgat, zdmgat,  zdhgat,  rpcpgat, &
+              trpcgat, spcpgat, tspcgat, rhsigat, radjgat, &
+              asvdgat, asidgat, fsdbgat, fsfbgat, fssbgat, &
+              refgat,  bcsngat, &
+              ilgm, 1, nmk, jlat, nlklm, islfd, izref, itg, &
+              ials, nbs, ISNOALB, igl, kount)
+!
+!       * calculation of other fields about to be scattered back.
+!
+        do k=1,nmk
+          luimgat(k)  =lzicgat(k)*deni
+        end do
+!
+        call cslms(tlakrow,t0lkrow,lzicrow,ldmxrow,expwrow, &
+              dtmprow,tkelrow,delurow,gredrow,rhomrow, &
+              luinrow,luimrow,wsnorot, &
+              ikmos,jkmos,nlklm,nmk,ilg,im,ilgm, &
+              tlakgat,t0lkgat,lzicgat,ldmxgat,expwgat, &
+              dtmpgat,tkelgat,delugat,gredgat,rhomgat, &
+              luingat,luimgat,wsnogat,nlklgat)
+!
+!       * calculate snowmelt, snowfall, runoff, emissivity and albedoes.
+!       * note ! must do something about "PROPER" rofgat over ice
+!       *       portion !
+!
+        do k=1,nmk
+          emisgat(k)  =emsw*(1.-luingat(k)) + 1.*luingat(k)
+          pcsngat (k) =spcpgat(k)*rhsigat(k)
+          smltgat(k)  =(max(hmfngat(k),0.))/clhmlt
+!
+          salbgat(k,1)=alswgat(k)
+          salbgat(k,2)=allwgat(k)
+          salbgat(k,3)=allwgat(k)
+          salbgat(k,4)=allwgat(k)
+          csalgat(k,1)=alswgat(k)
+          csalgat(k,2)=allwgat(k)
+          csalgat(k,3)=allwgat(k)
+          csalgat(k,4)=allwgat(k)
+!
+          rofgat(k)   = pregat(k)-qfsgat(k)
+        end do
+!
+        gcgat(1:nmk)=-1.
+!
+        where (snogat(1:nmk)>0.)
+          zngat (1:nmk)=snogat(1:nmk)/rhongat(1:nmk)
+        else where
+          zngat (1:nmk)=0.
+        end where
+        where (zngat(1:nmk)>zsnmin)
+          tzsgat(1:nmk)=abs(-1./tcsngat(1:nmk)*gsnogat(1:nmk))
+        else where
+          tzsgat(1:nmk)=0.
+        end where
 
-        GCMIN=-1.5
-        GCMAX=-0.5
+        gcmin=-1.5
+        gcmax=-0.5
 
-        REFF0 = REFF0_LAND
-        CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1              GCGAT,REFF0,DELT,ILGM,1,NMK,GCMIN,GCMAX)
-        CALL RDSWET(SNOGAT,WSNOGAT,REFGAT,GCGAT,REFF0,DELT,ILGM,1,NMK)
-        CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1              REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMK,GCMIN,GCMAX)
-        CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
-     1              RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NMK,GCMIN,GCMAX)
-C
-C       * LAKE DIAGNOSTIC VARIABLES FOR CSLM NOT IN COMMON WITH FLAKE. 
-C       * THESE ARE THE TILE AVERAGE, SO FAREA=1.
-C
-        DO K=1,NMK                                    
-           FAREA=1.
-           FNLROW (IKMOS(K))=FNLROW (IKMOS(K)) + FNGAT(K)*FAREA*SAVERAD
-           FSGLROW(IKMOS(K))=FSGLROW(IKMOS(K)) +
-     1                       (FSGNGAT(K)+FSGGGAT(K))     *FAREA*SAVERAD
-           FLGLROW(IKMOS(K))=FLGLROW(IKMOS(K)) +
-     1                       (FLGNGAT(K)+FLGGGAT(K))     *FAREA*SAVERAD
-           HFSLROW(IKMOS(K))=HFSLROW(IKMOS(K)) +
-     1                       (HFSNGAT(K)+HFSGGAT(K))     *FAREA*SAVERAD
-           HFLLROW(IKMOS(K))=HFLLROW(IKMOS(K)) +
-     1                       (HFLNGAT(K)+HFLGGAT(K))     *FAREA*SAVERAD
-           HFCLROW(IKMOS(K))=HFCLROW(IKMOS(K)) +
-     1                       (HFCGGAT(K,1)+HFCNGAT(K))   *FAREA*SAVERAD
-           HMFLROW(IKMOS(K))=HMFLROW(IKMOS(K)) +
-     1                       (HMFNGAT(K)+HMFGGAT(K,1))   *FAREA*SAVERAD
-           PILROW (IKMOS(K))=PILROW (IKMOS(K)) +
-     1                       (PINGAT (K)+PIGGAT (K))     *FAREA*SAVERAD
-           QFLROW (IKMOS(K))=QFLROW (IKMOS(K)) +
-     1                       (QFNGAT (K)+QFGGAT (K))     *FAREA*SAVERAD
-        ENDDO
-C
-C       * LAKE DIAGNOSTIC VARIABLES FOR CSLM NOT IN COMMON WITH
-C       * THESE ARE IN COMMON WITH "LAND" SO AGGREGATED AVERAGE
-C       * OVER LAND+LAKE, SO NORMALIZED ACCORDINGLY.
-C
-        DO K=1,NMK
-          FAREADEN=FLNDROW(IKMOS(K))+FLKUROW(IKMOS(K))
-          IF(FLKUROW(IKMOS(K)).GT.0. .AND. FAREADEN.GT.0.) THEN
-             FAREA=FAREROT(IKMOS(K),JKMOS(K))/FAREADEN                                                                                                            
-           ELSE
-             FAREA=0.
-           ENDIF 
-C
-           PETROW (IKMOS(K))=PETROW (IKMOS(K)) +PETGAT (K)*FAREA*SAVERAD
-        ENDDO
+        reff0 = reff0_land
+        call rdsdry(snogat,tngat,zngat,tzsgat,rhongat,refgat, &
+               gcgat,reff0,delt,ilgm,1,nmk,gcmin,gcmax)
+        call rdswet(snogat,wsnogat,refgat,gcgat,reff0,delt,ilgm,1,nmk)
+        call rdsdps(snogat,zngat,pcsngat,rhongat,refgat,gcgat, &
+               reff0,delt,zsnmin,zsnmax2,ilgm,1,nmk,gcmin,gcmax)
+        call bcconc(zngat,gcgat,bcsngat,depbgat,pcsngat,rofngat, &
+               rhongat,delt,zsnmin,zsnmax1,ilgm,1,nmk,gcmin,gcmax)
+!
+!       * lake diagnostic variables for cslm not in common with flake.
+!       * these are the tile average, so farea=1.
+!
+        do k=1,nmk
+           farea=1.
+           fnlrow (ikmos(k))=fnlrow (ikmos(k)) + fngat(k)*farea*saverad
+           fsglrow(ikmos(k))=fsglrow(ikmos(k)) + &
+                        (fsgngat(k)+fsgggat(k))     *farea*saverad
+           flglrow(ikmos(k))=flglrow(ikmos(k)) + &
+                        (flgngat(k)+flgggat(k))     *farea*saverad
+           hfslrow(ikmos(k))=hfslrow(ikmos(k)) + &
+                        (hfsngat(k)+hfsggat(k))     *farea*saverad
+           hfllrow(ikmos(k))=hfllrow(ikmos(k)) + &
+                        (hflngat(k)+hflggat(k))     *farea*saverad
+           hfclrow(ikmos(k))=hfclrow(ikmos(k)) + &
+                        (hfcggat(k,1)+hfcngat(k))   *farea*saverad
+           hmflrow(ikmos(k))=hmflrow(ikmos(k)) + &
+                        (hmfngat(k)+hmfggat(k,1))   *farea*saverad
+           pilrow (ikmos(k))=pilrow (ikmos(k)) + &
+                        (pingat (k)+piggat (k))     *farea*saverad
+           qflrow (ikmos(k))=qflrow (ikmos(k)) + &
+                        (qfngat (k)+qfggat (k))     *farea*saverad
+        end do
+!
+!       * lake diagnostic variables for cslm not in common with
+!       * these are in common with "LAND" so aggregated average
+!       * over land+lake, so normalized accordingly.
+!
+        do k=1,nmk
+          fareaden=flndrow(ikmos(k))+flkurow(ikmos(k))
+          if (flkurow(ikmos(k))>0. .and. fareaden>0.) then
+             farea=farerot(ikmos(k),jkmos(k))/fareaden
+           else
+             farea=0.
+           end if
+!
+           petrow (ikmos(k))=petrow (ikmos(k)) +petgat (k)*farea*saverad
+        end do
 #endif
 #if defined (flake)
-        DO I=IL1,IL2
-         IF(LZICROW(I).GT.1.0E-9) THEN
-            LUINROW(I)=1.
-          ELSE
-            LUINROW(I)=0.
-          ENDIF
-C
-          IF(LUINROW(I).EQ.1.) THEN
-            GCROT(I,IULAK)=1.
-          ELSE
-            GCROT(I,IULAK)=0.
-          ENDIF
-        ENDDO
-C-----------------------------------------------------------------------
-C       * Initialize lake-specific gathered work arrays.
-C
-        LSHPGAT=0.   ; LTMXGAT=0.   ; LTWBGAT=0.   ; LTAVGAT=0.
-        LTICGAT=0.   ; LTSNGAT=0.   ; LZSNGAT=0. 
-C
-        TISLGAT=0.
-C-----------------------------------------------------------------------
-C       * OBTAIN GATHERED FIELDS.
-C
-        CALL FLAKEG (SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT, 
-     1               REFGAT,  BCSNGAT, GCGAT,
-     2               FSVGAT,  FSIGAT,  FDLGAT,  FSGGAT,  FLGGAT,
-     3               HLAKGAT, LLAKGAT, BLAKGAT, 
-     4               RADJGAT, LTICGAT, LTSNGAT, LDMXGAT, LTAVGAT,
-     5               LTMXGAT, LTWBGAT, LSHPGAT, LZICGAT, LZSNGAT,
-     6               SNOWGAT, TAGAT,   ULGAT,   VLGAT,   PRESGAT,
-     7               QAGAT,   THLGAT,
-     8               VMODGAT, GUSTGAT, RHOAGAT, GTAGAT,  CSZGAT,
-     9               ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,
-     A               DEPBGAT, RPREGAT, SPCPGAT, RHSIGAT, PREGAT,
-     B               FSDBGAT, FSFBGAT, CSDBGAT, CSFBGAT,
-     C               IKMOS,   JKMOS,
-     D               NMK,ILG,IM,ILGM,NBS,
-     E               SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,  
-     F               REFROT,  BCSNROT, GCROT,
-     G               FSVROT,  FSIROT,  FDLROT,  FSGROT,  FLGROT,
-     H               HLAKROW, LLAKROW, BLAKROW, 
-     I               RADJ,    LTICROW, LTSNROW, LDMXROW, LTAVROW,
-     J               LTMXROW, LTWBROW, LSHPROW, LZICROW, LZSNROW,
-     K               SPREROW, TAROW,   ULROW,   VLROW,   PRESROW,
-     L               QAROW,   THLROW,
-     M               VMODL,   GUSTROL, RHOAROW, GTAROW,  CSZROW,
-     N               ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW,
-     O               DEPBROW, RPREROW, SPCPROW, RHSIROW, PREROW,
-     P               LFSDBROT,LFSFBROT,LCSDBROT,LCSFBROT        )
-C
-C       * SET SNOW-RELATED "GAT" FIELDS TO ZERO OVER WATER.
-C
-        DO K=1,NMK
-          IF(GCGAT(K).EQ.0.) THEN
-            SNOGAT (K)=0.
-            BCSNGAT(K)=0.
-            ANGAT  (K)=0.
-            TNGAT  (K)=0.
-            RHONGAT(K)=0.
-            REFGAT (K)=0.
-          ENDIF
-        ENDDO
-C-----------------------------------------------------------------------
-C       * DEFINE LAKE/ICE SPECIFIC "GAT" FIELDS.
-C
-        DO K=1,NMK
-          IF(GCGAT(K).EQ.1.) THEN
-            LUIMGAT(K)=LUIMROW(IKMOS(K))/LUINROW(IKMOS(K)) ! value over ice-covered portion
-          ENDIF
-        ENDDO
-C----------------------------------------------------------------
-C       * CALCULATE GROUND SPECIFIC HUMIDITY OVER WATER/ICE
-C       * FOR USE IN OIFLUX11.
-C
-        CALL QGLAKE(QGGAT,
-     1              GTGAT, PRESGAT,
-     2              DELT,ILGM,1,NMK )
-C----------------------------------------------------------------
-C       * LATENT AND SENSIBLE FLUXES OVER LAKE WATER/ICE.
-C
-        CALL OIFLUX11(HFSGAT,  TFXGAT,   HFLGAT,   QFSGAT,
-     1                QFXGAT,  CDHGAT,   CDMGAT,   SLIMGAT,
-     2                SFCTGAT, SFCUGAT,  SFCVGAT,  SFCQGAT,
-     3                SFCHGAT, DRGAT,    GCGAT,    ULGAT,
-     4                VLGAT,   VMODGAT,  THLGAT,  
-     5                TAGAT,   QAGAT,    PRESGAT,
-     6                GTGAT,   QGGAT,
-     7                ZDMGAT,  ZDHGAT,   ZRFMGAT,
-     8                ILGM,1,NMK,JLAT,ISLFD                  )
-C----------------------------------------------------------------
-        NICE=0
-        DO K=1,NMK
-          IF(GCGAT(K).EQ.1.) THEN
-            NICE=NICE+1
-          ENDIF
-        ENDDO
-C-------------------------------------------------------------
-C       * DEFINE SURFACE EMISSIVITY.
-C       * FOR LAKE ICE, IT IS 0.99.
-C       * ALSO DEFINE EVAPORATION EFFICIENCY AND SNOW FRACTION
-C       * CONSISTENT WITH FLAKE.
-C
-        DO K=1,NMK
-          EMISGAT(K) = 0.99
-          EFGAT  (K) = 1.
-          IF(LZSNGAT(K).GE.1.E-5) THEN 
-            FNGAT(K) = 1.
-          ELSE
-            FNGAT(K) = 0.
-          ENDIF
-        ENDDO
-C--------------------------------------------------------------
-C       * SUBLIMATION/DEPOSITION AND SNOWFALL CHANGE TO SIC AND SNO.
-C       * ALSO OBTAIN INITIAL "REF" AND "BCSN" AS USUAL. NOTE
-C       * THAT ALBEDOES WILL BE OVERWRITTEN LATER ON!
-C
-        IF(NICE.GT.0)                                      THEN
+        do i=il1,il2
+         if (lzicrow(i)>1.0e-9) then
+            luinrow(i)=1.
+          else
+            luinrow(i)=0.
+          end if
+!
+          if (luinrow(i)==1.) then
+            gcrot(i,iulak)=1.
+          else
+            gcrot(i,iulak)=0.
+          end if
+        end do
+!-----------------------------------------------------------------------
+!       * initialize lake-specific gathered work arrays.
+!
+        lshpgat=0.   ; ltmxgat=0.   ; ltwbgat=0.   ; ltavgat=0.
+        lticgat=0.   ; ltsngat=0.   ; lzsngat=0.
+!
+        tislgat=0.
+!-----------------------------------------------------------------------
+!       * obtain gathered fields.
+!
+        call flakeg (snogat,  gtgat,   angat,   rhongat, tngat, &
+                refgat,  bcsngat, gcgat, &
+                fsvgat,  fsigat,  fdlgat,  fsggat,  flggat, &
+                hlakgat, llakgat, blakgat, &
+                radjgat, lticgat, ltsngat, ldmxgat, ltavgat, &
+                ltmxgat, ltwbgat, lshpgat, lzicgat, lzsngat, &
+                snowgat, tagat,   ulgat,   vlgat,   presgat, &
+                qagat,   thlgat, &
+                vmodgat, gustgat, rhoagat, gtagat,  cszgat, &
+                zrfmgat, zrfhgat, zdmgat,  zdhgat, &
+                depbgat, rpregat, spcpgat, rhsigat, pregat, &
+                fsdbgat, fsfbgat, csdbgat, csfbgat, &
+                ikmos,   jkmos, &
+                nmk,ilg,im,ilgm,nbs, &
+                snorot,  gtrot,   anrot,   rhonrot, tnrot, &
+                refrot,  bcsnrot, gcrot, &
+                fsvrot,  fsirot,  fdlrot,  fsgrot,  flgrot, &
+                hlakrow, llakrow, blakrow, &
+                radj,    lticrow, ltsnrow, ldmxrow, ltavrow, &
+                ltmxrow, ltwbrow, lshprow, lzicrow, lzsnrow, &
+                sprerow, tarow,   ulrow,   vlrow,   presrow, &
+                qarow,   thlrow, &
+                vmodl,   gustrol, rhoarow, gtarow,  cszrow, &
+                zrfmrow, zrfhrow, zdmrow,  zdhrow, &
+                depbrow, rprerow, spcprow, rhsirow, prerow, &
+                lfsdbrot,lfsfbrot,lcsdbrot,lcsfbrot)
+!
+!       * set snow-related "GAT" fields to zero over water.
+!
+        do k=1,nmk
+          if (gcgat(k)==0.) then
+            snogat (k)=0.
+            bcsngat(k)=0.
+            angat  (k)=0.
+            tngat  (k)=0.
+            rhongat(k)=0.
+            refgat (k)=0.
+          end if
+        end do
+!-----------------------------------------------------------------------
+!       * define lake/ice specific "GAT" fields.
+!
+        do k=1,nmk
+          if (gcgat(k)==1.) then
+            luimgat(k)=luimrow(ikmos(k))/luinrow(ikmos(k)) ! value over ice-covered portion
+          end if
+        end do
+!----------------------------------------------------------------
+!       * calculate ground specific humidity over water/ice
+!       * for use in oiflux11.
+!
+        call qglake(qggat, &
+               gtgat, presgat, &
+               delt,ilgm,1,nmk)
+!----------------------------------------------------------------
+!       * latent and sensible fluxes over lake water/ice.
+!
+        call oiflux11(hfsgat,  tfxgat,   hflgat,   qfsgat, &
+                 qfxgat,  cdhgat,   cdmgat,   slimgat, &
+                 sfctgat, sfcugat,  sfcvgat,  sfcqgat, &
+                 sfchgat, drgat,    gcgat,    ulgat, &
+                 vlgat,   vmodgat,  thlgat, &
+                 tagat,   qagat,    presgat, &
+                 gtgat,   qggat, &
+                 zdmgat,  zdhgat,   zrfmgat, &
+                 ilgm,1,nmk,jlat,islfd)
+!----------------------------------------------------------------
+        nice=0
+        do k=1,nmk
+          if (gcgat(k)==1.) then
+            nice=nice+1
+          end if
+        end do
+!-------------------------------------------------------------
+!       * define surface emissivity.
+!       * for lake ice, it is 0.99.
+!       * also define evaporation efficiency and snow fraction
+!       * consistent with flake.
+!
+        do k=1,nmk
+          emisgat(k) = 0.99
+          efgat  (k) = 1.
+          if (lzsngat(k)>=1.e-5) then
+            fngat(k) = 1.
+          else
+            fngat(k) = 0.
+          end if
+        end do
+!--------------------------------------------------------------
+!       * sublimation/deposition and snowfall change to sic and sno.
+!       * also obtain initial "REF" and "BCSN" as usual. note
+!       * that albedoes will be overwritten later on !
+!
+        if (nice>0) then
 
-          CALL SNOSICA(SALBGAT, CSALGAT,
-     1                 FSDBGAT, FSFBGAT, CSDBGAT, CSFBGAT,
-     2                 SNOGAT,  TAGAT,   ANGAT,   GCGAT,
-     3                 GTAGAT,  LUIMGAT, CSZGAT,
-     4                 RHONGAT, GTGAT,   REFGAT,  BCSNGAT,
-     5                 ILGM,1,NMK,NBS,ISNOALB)
-C
-C         * NEED TO ADD CODE HERE TO CALCULATE "FLING" THIS AMOUNT.
-C
-          CALL LAKEPRP (SNOGAT,LUIMGAT,RHONGAT,
-     1                  GCGAT,SNOWGAT,HFLGAT,
-     2                  DELT,ILGM,1,NMK                   )
-        ENDIF
-C
-C       * ENSURE CONSISTENCY BETWEEN SNO AND {AN,RHON}.
-C
-        DO K=1,NMK
-          IF(SNOGAT(K).LE.0.)    THEN
-            ANGAT  (K)=0.
-            RHONGAT(K)=0.
-            TNGAT  (K)=0.
-            ZNGAT  (K)=0.
-            BCSNGAT(K)=0.
-            REFGAT (K)=0.
-          ENDIF
-        ENDDO
-C
-C       * MAIN FLAKE CALCULATIONS.
-C
-        CALL FLAKE (LTSNGAT, LTICGAT, LTAVGAT, LTMXGAT, LTWBGAT,
-     1              LSHPGAT, LZSNGAT, LZICGAT, LDMXGAT, GTGAT,
-     2              SNOGAT,  ANGAT,   SALBGAT, CSALGAT, ZNGAT,
-     3              TISLGAT, SMLTGAT, ROFNGAT, ROFGAT,  LUIMGAT,
-     4              PCSNGAT,
-     5              HLAKGAT, PREGAT,  QFSGAT,  GCGAT,   RHSIGAT,
-     6              SNOWGAT, FSVGAT,  FSIGAT,  FDLGAT,  RADJGAT,
-     7              HFSGAT,  HFLGAT,  VMODGAT, CDMGAT,  RHOAGAT,
-     8              RHONGAT, RPREGAT, SPCPGAT,
-     9              DELT, RHOW, TW, DENI, NBS, ILGM, NMK       )
-C
-C       * SCATTER BACK NEW FIELDS FROM FLAKE NOT DONE IN "OCEANS".
-C
-        CALL FLAKES(LTICROW,LTSNROW,LDMXROW,LTAVROW,LTMXROW,
-     1              LTWBROW,LSHPROW,LZICROW,LZSNROW,
-     2              IKMOS,JKMOS,NMK,ILG,ILGM,
-     3              LTICGAT,LTSNGAT,LDMXGAT,LTAVGAT,LTMXGAT,
-     4              LTWBGAT,LSHPGAT,LZICGAT,LZSNGAT        )
-C
-C       * DEFINE ICE FIELDS BASED ON VALUE OF ICE THICKNESS COMPARED
-C       * TO FLAKE THRESHOLD:
-C       * h_Ice_min_flk  = 1.0E-9_ireals         , & ! Minimum ice thickness [m]
-C       
-        DO K=1,NMK
-          IF(LZICGAT(K).GT.1.0E-9)                               THEN
-            LUINROW(IKMOS(K))=1.
-            LUIMROW(IKMOS(K))=LUIMGAT(K)*LUINROW(IKMOS(K))
-          ELSE
-            LUINROW(IKMOS(K))=0.
-            LUIMROW(IKMOS(K))=0.
-          ENDIF
-        ENDDO
-C  
-C       * CALCULATE TN AND TZS.
-C
-        DO K=1,NMK
-C
-          IF(SNOGAT(K).LE.0.)    THEN
-            ANGAT  (K)=0.
-            RHONGAT(K)=0.
-            TNGAT  (K)=0.
-            ZNGAT  (K)=0.
-            BCSNGAT(K)=0.
-            REFGAT (K)=0.
-          ENDIF
-C
-          IF(GCGAT(K).EQ.1. .AND. ZNGAT(K).GT.ZSNMIN)         THEN
-            TNGAT(K) = LTSNGAT(K)
-            TZSGAT(K) = ABS( (TISLGAT(K)-GTGAT(K))/
-     1                        MIN(2.E-1,ZNGAT(K)))
-          ELSE
-            TZSGAT(K) = 0.
-          ENDIF
-        ENDDO
+          call snosica(salbgat, csalgat, &
+                  fsdbgat, fsfbgat, csdbgat, csfbgat, &
+                  snogat,  tagat,   angat,   gcgat, &
+                  gtagat,  luimgat, cszgat, &
+                  rhongat, gtgat,   refgat,  bcsngat, &
+                  ilgm,1,nmk,nbs,ISNOALB)
+!
+!         * need to add code here to calculate "FLING" this amount.
+!
+          call lakeprp (snogat,luimgat,rhongat, &
+                   gcgat,snowgat,hflgat, &
+                   delt,ilgm,1,nmk)
+        end if
+!
+!       * ensure consistency between sno and {an,rhon}.
+!
+        do k=1,nmk
+          if (snogat(k)<=0.) then
+            angat  (k)=0.
+            rhongat(k)=0.
+            tngat  (k)=0.
+            zngat  (k)=0.
+            bcsngat(k)=0.
+            refgat (k)=0.
+          end if
+        end do
+!
+!       * main flake calculations.
+!
+        call flake (ltsngat, lticgat, ltavgat, ltmxgat, ltwbgat, &
+               lshpgat, lzsngat, lzicgat, ldmxgat, gtgat, &
+               snogat,  angat,   salbgat, csalgat, zngat, &
+               tislgat, smltgat, rofngat, rofgat,  luimgat, &
+               pcsngat, &
+               hlakgat, pregat,  qfsgat,  gcgat,   rhsigat, &
+               snowgat, fsvgat,  fsigat,  fdlgat,  radjgat, &
+               hfsgat,  hflgat,  vmodgat, cdmgat,  rhoagat, &
+               rhongat, rpregat, spcpgat, &
+               delt, rhow, tw, deni, nbs, ilgm, nmk)
+!
+!       * scatter back new fields from flake not done in "OCEANS".
+!
+        call flakes(lticrow,ltsnrow,ldmxrow,ltavrow,ltmxrow, &
+               ltwbrow,lshprow,lzicrow,lzsnrow, &
+               ikmos,jkmos,nmk,ilg,ilgm, &
+               lticgat,ltsngat,ldmxgat,ltavgat,ltmxgat, &
+               ltwbgat,lshpgat,lzicgat,lzsngat)
+!
+!       * define ice fields based on value of ice thickness compared
+!       * to flake threshold:
+!       * h_ice_min_flk  = 1.0e-9_ireals         , & ! minimum ice thickness [m]
+!
+        do k=1,nmk
+          if (lzicgat(k)>1.0e-9) then
+            luinrow(ikmos(k))=1.
+            luimrow(ikmos(k))=luimgat(k)*luinrow(ikmos(k))
+          else
+            luinrow(ikmos(k))=0.
+            luimrow(ikmos(k))=0.
+          end if
+        end do
+!
+!       * calculate tn and tzs.
+!
+        do k=1,nmk
+!
+          if (snogat(k)<=0.) then
+            angat  (k)=0.
+            rhongat(k)=0.
+            tngat  (k)=0.
+            zngat  (k)=0.
+            bcsngat(k)=0.
+            refgat (k)=0.
+          end if
+!
+          if (gcgat(k)==1. .and. zngat(k)>zsnmin) then
+            tngat(k) = ltsngat(k)
+            tzsgat(k) = abs( (tislgat(k)-gtgat(k))/ &
+                         min(2.e-1,zngat(k)))
+          else
+            tzsgat(k) = 0.
+          end if
+        end do
 
-        GCMIN=0.5
-        GCMAX=1.5                           
+        gcmin=0.5
+        gcmax=1.5
 
-        REFF0 = REFF0_LAND
-        CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1              GCGAT,REFF0,DELT,ILGM,1,NMK,GCMIN,GCMAX)  
-        CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1              REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMK,GCMIN,GCMAX)  
-        CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
-     1              RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NMK,GCMIN,GCMAX)
+        reff0 = reff0_land
+        call rdsdry(snogat,tngat,zngat,tzsgat,rhongat,refgat, &
+               gcgat,reff0,delt,ilgm,1,nmk,gcmin,gcmax)
+        call rdsdps(snogat,zngat,pcsngat,rhongat,refgat,gcgat, &
+               reff0,delt,zsnmin,zsnmax2,ilgm,1,nmk,gcmin,gcmax)
+        call bcconc(zngat,gcgat,bcsngat,depbgat,pcsngat,rofngat, &
+               rhongat,delt,zsnmin,zsnmax1,ilgm,1,nmk,gcmin,gcmax)
 #endif
-C
-C       * THE FOLLOWING LOOPS ARE SCATTERED IN "GAT" SPACE BECAUSE
-C       * THEY ARE OUTPUT DIAGNOSTIC FIELDS AND NEED NO
-C       * ASSOCIATED ROT ARRAYS.
-C
-        DO K=1,NMK
-          FAREA=FAREROT(IKMOS(K),JKMOS(K))
-          CDHROW (IKMOS(K))=CDHROW (IKMOS(K))+CDHGAT (K)*FAREA
-          CDMROW (IKMOS(K))=CDMROW (IKMOS(K))+CDMGAT (K)*FAREA
-          HFSROL (IKMOS(K))=HFSROL (IKMOS(K))+HFSGAT (K)*FAREA
-          TFXROW (IKMOS(K))=TFXROW (IKMOS(K))+TFXGAT (K)*FAREA
-          HFLROL (IKMOS(K))=HFLROL (IKMOS(K))+HFLGAT (K)*FAREA
-          QFSROL (IKMOS(K))=QFSROL (IKMOS(K))+QFSGAT (K)*FAREA
-          QFXROW (IKMOS(K))=QFXROW (IKMOS(K))+QFXGAT (K)*FAREA
-          EFROW  (IKMOS(K))=EFROW  (IKMOS(K))+EFGAT  (K)*FAREA
-          QGROW  (IKMOS(K))=QGROW  (IKMOS(K))+QGGAT  (K)*FAREA
-          SFCTROW(IKMOS(K))=SFCTROW(IKMOS(K))+SFCTGAT(K)*FAREA
-          SFCUROW(IKMOS(K))=SFCUROW(IKMOS(K))+SFCUGAT(K)*FAREA
-          SFCVROW(IKMOS(K))=SFCVROW(IKMOS(K))+SFCVGAT(K)*FAREA
-          SFCQROW(IKMOS(K))=SFCQROW(IKMOS(K))+SFCQGAT(K)*FAREA
-          SFCHROW(IKMOS(K))=SFCHROW(IKMOS(K))+SFCHGAT(K)*FAREA
-          DRROW  (IKMOS(K))=DRROW  (IKMOS(K))+DRGAT  (K)*FAREA*SAVERAD
-          FNROW  (IKMOS(K))=FNROW  (IKMOS(K))+FNGAT  (K)*FAREA*SAVERAD
-          ZNROL  (IKMOS(K))=ZNROL  (IKMOS(K))+ZNGAT  (K)*FAREA
-c         ROFROL (IKMOS(K))=ROFROL (IKMOS(K))+ROFGAT (K)*FAREA
-          SMLTROL(IKMOS(K))=SMLTROL(IKMOS(K))+SMLTGAT(K)*FAREA
-C
-C         * Energy and water balances.
-C
-          FACTADD  = FSGGAT(K) + FLGGAT(K) - HFSGAT(K) - HFLGAT(K)
-          BEGROL (IKMOS(K))=BEGROL (IKMOS(K))+FACTADD  *FAREA*SAVERAD
-C         BWGROL (IKMOS(K))=BWGROL (IKMOS(K))+ROFGAT(K)*FAREA*SAVERAD
-          BEGKROL(IKMOS(K))=BEGKROL(IKMOS(K))+FACTADD        *SAVEBEG
-          BWGKROL(IKMOS(K))=BWGKROL(IKMOS(K))+ROFGAT(K)      *SAVEBEG
-        ENDDO
-C
-        CALL OCEANS (SNOROT,  GTROT,   ANROT,  TNROT,
-     1               RHONROT, BCSNROT, REFROT, EMISROT,
-     2               CDMROT,  QGROT,   HFSROT, QFSROT, FNROT,
-     3               SALBROT, CSALROT,
-     4               IKMOS,   JKMOS,
-     5               NMK,ILG,IM,ILGM,NBS,
-     6               SNOGAT,  GTGAT,   ANGAT,  TNGAT, 
-     7               RHONGAT, BCSNGAT, REFGAT, EMISGAT,
-     8               CDMGAT,  QGGAT,   HFSGAT, QFSGAT, FNGAT,
-     9               SALBGAT, CSALGAT)
-C--------------------------------------------------------------
-C       * Accumulate the remaining fields over mosaic tiles.
-C
-C       * The first two loops are done in "ROT" space because
-C       * the actual ROT values are saved to the restart.
-C
-        DO IB=1,NBS
-        DO M=NTLD+1,NTLD+1
-        DO I=IL1,IL2
-          SALBROL(I,IB) = SALBROL(I,IB) + SALBROT(I,M,IB)*FAREROT(I,M)
-          CSALROL(I,IB) = CSALROL(I,IB) + CSALROT(I,M,IB)*FAREROT(I,M)
-        ENDDO
-        ENDDO
-        ENDDO
-C
-        DO M=NTLD+1,NTLD+1
-        DO I=IL1,IL2
-          SNOROW (I) = SNOROW (I) + SNOROT (I,M)*FAREROT(I,M)
-          GTROW  (I) = GTROW  (I) + GTROT  (I,M)*FAREROT(I,M)
-          ANROW  (I) = ANROW  (I) + ANROT  (I,M)*FAREROT(I,M)
-          TNROW  (I) = TNROW  (I) + TNROT  (I,M)*FAREROT(I,M)
-          RHONROW(I) = RHONROW(I) + RHONROT(I,M)*FAREROT(I,M)
-          REFROW (I) = REFROW (I) + REFROT (I,M)*FAREROT(I,M)
-          BCSNROW(I) = BCSNROW(I) + BCSNROT(I,M)*FAREROT(I,M)
-          EMISROW(I) = EMISROW(I) + EMISROT(I,M)*FAREROT(I,M)
-        ENDDO
-        ENDDO
-C----------------------------------------------------------
-      ENDIF ! nmk.gt.0
-      ENDIF ! iulak.gt.0
-C==============================================================
-      IF(IRLWT.GT.0 .AND. IRLIC.GT.0)                      THEN
-      DO I=IL1,IL2
-        IF(FLKRROW(I).EQ.0.)                               THEN                                                                                            
-          FAREROT(I,IRLWT)=0.
-          FAREROT(I,IRLIC)=0.
-          GCROT  (I,IRLWT)=-999.                                                                                                                             
-          GCROT  (I,IRLIC)=-999.   
-          GTROT  (I,IRLWT)=0.
-          GTROT  (I,IRLIC)=0.                            
-          SNOROT (I,IRLWT)=0.
-          SNOROT (I,IRLIC)=0.
-          BCSNROT(I,IRLWT)=0.
-          BCSNROT(I,IRLIC)=0.
-          ANROT  (I,IRLWT)=0.
-          ANROT  (I,IRLIC)=0.
-          TNROT  (I,IRLWT)=0.
-          TNROT  (I,IRLIC)=0.
-          RHONROT(I,IRLWT)=0.
-          RHONROT(I,IRLIC)=0.
-          REFROT (I,IRLWT)=0.
-          REFROT (I,IRLIC)=0.
-        ELSE
-          IF(LRINROW(I).EQ.1.) THEN
-            FAREROT(I,IRLWT)=0.
-            FAREROT(I,IRLIC)=FLKRROW(I)       
-            GCROT(I,IRLWT)=-999.
-            GCROT(I,IRLIC)=1.
-            GTROT(I,IRLWT)=GTFSW
-          ELSE IF(LRINROW(I).LT.1. .AND. LRINROW(I).GT.0.)THEN
-            FAREROT(I,IRLWT)=(1.-LRINROW(I))*FLKRROW(I)
-            FAREROT(I,IRLIC)=LRINROW(I)*FLKRROW(I)
-            GCROT(I,IRLWT)=0.
-            GCROT(I,IRLIC)=1.
-          ELSE
-            FAREROT(I,IRLWT)=FLKRROW(I)
-            FAREROT(I,IRLIC)=0.
-            GCROT(I,IRLWT)=0.
-            GCROT(I,IRLIC)=-999.
-            GTROT(I,IRLIC)=GTFSW
-          ENDIF
-C
-          IF(FAREROT(I,IRLWT).LT.0. .OR. FAREROT(I,IRLWT).GT.1.) THEN
-            PRINT *, '0N,I,FLKR,LRIN,FARE = ',N,I,FLKRROW(I),
-     1                 LRINROW(I),FAREROT(I,IRLWT)
-            CALL XIT('SFCPROC2',-7)
-          ENDIF
-C
-          IF(FAREROT(I,IRLIC).LT.0. .OR. FAREROT(I,IRLIC).GT.1.) THEN
-            PRINT *, '0N,I,FLKR,LRIN,FARE = ',N,I,FLKRROW(I),
-     1                 LRINROW(I),FAREROT(I,IRLIC)
-            CALL XIT('SFCPROC2',-8)
-          ENDIF
-        ENDIF
-      ENDDO
-C
-C     * Calculate indices for resolved lakes gather/scatter 
-C     * in mosaic framework.
-C
-      NTSTART = NTLD+2
-      NTEND   = NTLD+NTLK
-      CALL GATPREP (IKMOS,JKMOS,FAREROT,
-     1              NMK,NTSTART,NTEND,IM,ILG,ILGM,IL1,IL2)
-C
-      IF(NMK.GT.0)                                                  THEN
-C *** Add relevent code here.
-      ENDIF ! nmk.gt.0
-      ENDIF ! irlwt,irlic.gt.0
-C=======================================================================
-C***********************************************************************
-C     * END LAKES COMPONENT.
-C***********************************************************************
-C
-C***********************************************************************
-C     * WATER/ICE COMPONENT.
-C***********************************************************************
-C-----------------------------------------------------------------------
-C     * Calculate indices for water gather/scatter in mosaic framework.
-C
-      NTSTART = NTLD+NTLK+1
-      NTEND   = IM
-      CALL GATPREP (IWMOS,JWMOS,FAREROT,
-     1              NMW,NTSTART,NTEND,IM,ILG,ILGM,IL1,IL2)
-C
-      IF(NMW.GT.0)                                                  THEN
-C-----------------------------------------------------------------------
-C       * Initialize gathered work arrays for this routine, which
-C       * are in common with land.
-C
-        CDHGAT=0.  ; CDMGAT=0.  ; HFSGAT=0.  ; TFXGAT=0.  ; QFSGAT=0.
-        QFXGAT=0.  ; HFLGAT=0.  ; EFGAT=0.   ; QGGAT=0.   ; ROFGAT=0.  
-        SFCTGAT=0. ; SFCUGAT=0. ; SFCVGAT=0. ; SFCQGAT=0. ; SFCHGAT=0.
-        SALBGAT=0. ; CSALGAT=0. ; EMISGAT=0.
-        ZNGAT=0.   ; SMLTGAT=0. ; FNGAT=0.   ; DRGAT=0.  ; DEPBGAT=0.
-        SPCPGAT=0. ; RHSIGAT=0. ; TZSGAT=0.  ; WTRNGAT=0.; WTRGGAT=0.
-        ROFNGAT=0.
-        ZRFMGAT=0. ; ZRFHGAT=0. ; ZDMGAT=0.  ; ZDHGAT=0.
-        FSDBGAT=0. ; FSFBGAT=0. ; CSDBGAT=0. ; CSFBGAT=0.
-C
-C       * Initialize output-only arrays
-C
-        VMODSO=0.
-C
-C       * Initialize ocean-specific gathered work arrays.
-C
-        VMODSOGAT=0.; TISLGAT=0.; HSEAGAT=0. ; SLIMGAT=0.
-C-----------------------------------------------------------------------
-C       * OBTAIN GATHERED FIELDS.
-C
-        CALL OCEANG (SNOGAT,  GTGAT,   ANGAT,   RHONGAT, TNGAT, 
-     1               REFGAT,  BCSNGAT, GCGAT,
-     2               SNOWGAT, TAGAT,   
-     3               ULGAT,   VLGAT,   CSZGAT,  PRESGAT,
-     4               FSGGAT,  FLGGAT,  QAGAT,   THLGAT,
-     5               VMODGAT, GUSTGAT,
-     6               ZRFMGAT, ZRFHGAT, ZDMGAT,  ZDHGAT,
-     +               DEPBGAT,  SPCPGAT,  RHSIGAT,  PREGAT,
-     7               FSDBGAT, FSFBGAT, CSDBGAT, CSFBGAT,
-     8               WRKAGAT, WRKBGAT, CLDTGAT,
-     9               IWMOS,   JWMOS,
-     A               NMW,ILG,IM,ILGM,NBS,
-     B               SNOROT,  GTROT,   ANROT,   RHONROT, TNROT,  
-     C               REFROT,  BCSNROT, GCROT,
-     D               SPREROW, TAROW,
-     E               ULROW,   VLROW,   CSZROW,  PRESROW,
-     F               FSGROT,  FLGROT,  QAROW,   THLROW,
-     G               VMODL,   GUSTROL,
-     H               ZRFMROW, ZRFHROW, ZDMROW,  ZDHROW,
-     +               DEPBROW,  SPCPROW,  RHSIROW,  PREROW,
-     I              LFSDBROT,LFSFBROT,LCSDBROT,LCSFBROT,
-     J               WRKAROL, WRKBROL, CLDTROL)
-C-----------------------------------------------------------------------
-C       * SET SNOW-RELATED "GAT" FIELDS TO ZERO OVER WATER.
-C
-        DO K=1,NMW
-          IF(GCGAT(K).EQ.0. .OR. GCGAT(K).EQ.-999.) THEN
-            SNOGAT (K)=0.
-            BCSNGAT(K)=0.
-            ANGAT  (K)=0.
-            TNGAT  (K)=0.
-            RHONGAT(K)=0.
-            REFGAT (K)=0.
-          ENDIF
-        ENDDO
-C
-C       * DEFINE OCEAN/ICE SPECIFIC "GAT" FIELDS.
-C       * "WCAPGAT" ={0.,1.} CONTROLS WHETHER SUFFICIENT
-C       * FETCH EXISTS FOR WHITECAPS TO CONTRIBUTE TO
-C       * OCEAN ALBEDOES. THIS IS USED ONLY IN "OCNALB".
-C
-        DO K=1,NMW
-          IF(GCGAT(K).EQ.1.) THEN
-            SICGAT   (K)=SICROW (IWMOS(K))/SICNROW(IWMOS(K)) ! value over ice-covered portion
-            GTAGAT   (K)=GTAROW(IWMOS(K))
-            WCAPGAT  (K)=0.
-          ELSE IF(GCGAT(K).EQ.0.) THEN
-            SICGAT   (K)=0.
-            GTAGAT   (K)=GTGAT(K)
-            IF(SICNROW(IWMOS(K)).GT.SICN_CRT) THEN
-              WCAPGAT(K)=0.
-            ELSE
-              WCAPGAT(K)=1.
-            ENDIF
-          ELSE
-            FARE=FAREROT(IWMOS(K),JWMOS(K))
-            IF(FARE.NE.0.)                                      THEN
-C
-C             * SOMETHING IS WRONG IN CONSISTENCY BETWEEN GCGAT AND FARE.
-C
-              PRINT *, '0NMW,K,IWMOS,JWMOS,GC,FARE,SICN =',NMW,K,
-     1                   IWMOS(K),JWMOS(K),GCGAT(K),FARE,
-     2                   SICNROW(IWMOS(K))
-              CALL XIT('SFCPROC2',-9)
-            ENDIF
-          ENDIF
-        ENDDO
-C----------------------------------------------------------------
-C       * HYDROLOGY PREPARATION OVER WATER/ICE.
-C
-        CALL OIFPRP10(SNOGAT,  EFGAT,   QGGAT,  ANGAT,
-     1                SNOWGAT, GTGAT,   GCGAT,  PRESGAT,
-     2                DELT,ILGM,1,NMW )
-C----------------------------------------------------------------
-C       * LATENT AND SENSIBLE FLUXES OVER WATER/SEA-ICE.
-C
-        CALL OIFLUX11(HFSGAT,  TFXGAT,   HFLGAT,   QFSGAT,
-     1                QFXGAT,  CDHGAT,   CDMGAT,   SLIMGAT,
-     2                SFCTGAT, SFCUGAT,  SFCVGAT,  SFCQGAT,
-     3                SFCHGAT, DRGAT,    GCGAT,    ULGAT,
-     4                VLGAT,   VMODGAT,  THLGAT,  
-     5                TAGAT,   QAGAT,    PRESGAT,
-     6                GTGAT,   QGGAT,
-     7                ZDMGAT,  ZDHGAT,   ZRFMGAT,
-     8                ILGM,1,NMW,JLAT,ISLFD                  )
-C----------------------------------------------------------------
-C        * LIM2 SENSITIVITY FIELDS.
-C
-        NICE=0
-        DO K=1,NMW
-          IF(GCGAT(K).EQ.1.) THEN
-            NICE=NICE+1
-          ENDIF
-        ENDDO
-C
-C       * ALBEDOES OVER ICE.
-C
-        IF(NICE.GT.0) THEN
-          CALL SNOSICA(SALBGAT, CSALGAT,
-     1                 FSDBGAT, FSFBGAT, CSDBGAT, CSFBGAT,
-     2                 SNOGAT,  TAGAT,   ANGAT,   GCGAT,
-     3                 GTAGAT,  SICGAT,  CSZGAT,  
-     4                 RHONGAT, GTGAT,   REFGAT,  BCSNGAT,
-     5                 ILGM,1,NMW,NBS,ISNOALB)
-        ENDIF
-C
-C       * OBTAIN SOME WATER-SPECIFIC FIELDS.
-C
-        NWAT=0
-        DO K=1,NMW
-          IF(GCGAT(K).EQ.0.) THEN
-            NWAT=NWAT+1
-            VMODSOGAT(K)=SQRT( SFCUGAT(K)**2 + SFCVGAT(K)**2 + 
-     1                         GUSTGAT(K)**2 )
-C
-          ENDIF
-          VMODSOGAT(K)=MAX(VMODSOGAT(K),0.1)
-        ENDDO
-C
-C       * ALBEDOES OVER WATER.
-C
-        IF(NWAT.GT.0) THEN
-          CALL OCNALB(SALBGAT,   CSALGAT,                          
-     1                WRKAGAT,   WRKBGAT,
-     2                VMODSOGAT, CLDTGAT, CSZGAT,
-     3                GCGAT,     WCAPGAT, GTGAT, 
-     4                FSDBGAT,   FSFBGAT, CSDBGAT, CSFBGAT,               
-     5                ILGM,1,NMW,NBS,ISNOALB,KSALB)           
-        ENDIF
-C-------------------------------------------------------------
-C       * DEFINE SURFACE EMISSIVITY.
-C       * SURFACE EMISSIVITY IS BASED ON SURFACE WIND OVER OPEN OCEAN.
-C       * FOR SEAICE, IT IS 0.97 FOLLOWING CESM1.
-C
-        DO K=1,NMW
-          IF (GCGAT(K) .EQ. 0.)                               THEN
-            X          =  1.0 / (1.0 + VMODSOGAT(K))
-            EMISGAT(K) = MAX (MIN (1.008 - 0.029 * X +
-     1                   0.015 * X * X - 0.04196 *
-     2                   (1.017 - 0.008 * VMODSOGAT(K)), 1.0), 0.95)
-          ELSE
-            EMISGAT(K) = 0.97
-          ENDIF
-        ENDDO
-C-------------------------------------------------------------------------
-C       * SEA-ICE THERMODYNAMICS.
-C       * GROUND ENERGY BALANCE, GROUND TEMPERATURE UPDATE AND
-C       * THERMODYNAMIC SEA-ICE MODEL OVER SEA-ICE.
-C
-        IF(NICE.GT.0)                                      THEN
-          CALL OIFPST10(GTGAT,   SNOGAT,  SICGAT,
-     1                  ZNGAT,   ANGAT,   GCGAT,
-     2                  GTAGAT,  HSEAGAT,
-     3                  HFSGAT,  HFLGAT,  FSGGAT,  FLGGAT,
-     4                  SMLTGAT,
-     5                  WTRGGAT, WTRNGAT, TISLGAT, RHONGAT,
-     6                  ROFNGAT, FNGAT,
-     7                  DELT,ILGM,1,NMW                  )
-        ENDIF
-C
-        DO K=1,NMW
-          PCSNGAT(K)=SPCPGAT(K)*RHSIGAT(K)
-C
-C         * ENSURE CONSISTENCY BETWEEN SNO AND {AN,RHON}.
-C
-          IF(SNOGAT(K).LE.0.)    THEN
-            ANGAT  (K)=0.
-            RHONGAT(K)=0.
-          ENDIF
-C  
-C         * CALCULATE TN AND TZS.
-C
-          IF(GCGAT(K).EQ.1. .AND. ZNGAT(K).GT.ZSNMIN)         THEN
-            TNGAT (K) = 0.50*(TISLGAT(K)+GTGAT(K))
-            TZSGAT(K) = ABS( (TISLGAT(K)-GTGAT(K))/
-     1                        MIN(2.E-1,ZNGAT(K)))
-          ELSE
-            TNGAT (K)=0.
-            TZSGAT(K)=0.
-          ENDIF
-        ENDDO
-       
-        GCMIN=0.5
-        GCMAX=1.5                           
+      !
+      !       * the following loops are scattered in "GAT" space because
+      !       * they are output diagnostic fields and need no
+      !       * associated rot arrays.
+      !
+      do k=1,nmk
+        farea=farerot(ikmos(k),jkmos(k))
+        cdhrow (ikmos(k))=cdhrow (ikmos(k))+cdhgat (k)*farea
+        cdmrow (ikmos(k))=cdmrow (ikmos(k))+cdmgat (k)*farea
+        hfsrol (ikmos(k))=hfsrol (ikmos(k))+hfsgat (k)*farea
+        tfxrow (ikmos(k))=tfxrow (ikmos(k))+tfxgat (k)*farea
+        hflrol (ikmos(k))=hflrol (ikmos(k))+hflgat (k)*farea
+        qfsrol (ikmos(k))=qfsrol (ikmos(k))+qfsgat (k)*farea
+        qfxrow (ikmos(k))=qfxrow (ikmos(k))+qfxgat (k)*farea
+        efrow  (ikmos(k))=efrow  (ikmos(k))+efgat  (k)*farea
+        qgrow  (ikmos(k))=qgrow  (ikmos(k))+qggat  (k)*farea
+        sfctrow(ikmos(k))=sfctrow(ikmos(k))+sfctgat(k)*farea
+        sfcurow(ikmos(k))=sfcurow(ikmos(k))+sfcugat(k)*farea
+        sfcvrow(ikmos(k))=sfcvrow(ikmos(k))+sfcvgat(k)*farea
+        sfcqrow(ikmos(k))=sfcqrow(ikmos(k))+sfcqgat(k)*farea
+        sfchrow(ikmos(k))=sfchrow(ikmos(k))+sfchgat(k)*farea
+        drrow  (ikmos(k))=drrow  (ikmos(k))+drgat  (k)*farea*saverad
+        fnrow  (ikmos(k))=fnrow  (ikmos(k))+fngat  (k)*farea*saverad
+        znrol  (ikmos(k))=znrol  (ikmos(k))+zngat  (k)*farea
+        !         rofrol (ikmos(k))=rofrol (ikmos(k))+rofgat (k)*farea
+        smltrol(ikmos(k))=smltrol(ikmos(k))+smltgat(k)*farea
+        !
+        !         * energy and water balances.
+        !
+        factadd  = fsggat(k) + flggat(k) - hfsgat(k) - hflgat(k)
+        begrol (ikmos(k))=begrol (ikmos(k))+factadd  *farea*saverad
+        !         bwgrol (ikmos(k))=bwgrol (ikmos(k))+rofgat(k)*farea*saverad
+        begkrol(ikmos(k))=begkrol(ikmos(k))+factadd        *savebeg
+        bwgkrol(ikmos(k))=bwgkrol(ikmos(k))+rofgat(k)      *savebeg
+      end do
+      !
+      call oceans (snorot,  gtrot,   anrot,  tnrot, &
+                     rhonrot, bcsnrot, refrot, emisrot, &
+                     cdmrot,  qgrot,   hfsrot, qfsrot, fnrot, &
+                     salbrot, csalrot, &
+                     ikmos,   jkmos, &
+                     nmk,ilg,im,ilgm,nbs, &
+                     snogat,  gtgat,   angat,  tngat, &
+                     rhongat, bcsngat, refgat, emisgat, &
+                     cdmgat,  qggat,   hfsgat, qfsgat, fngat, &
+                     salbgat, csalgat)
+      !--------------------------------------------------------------
+      !       * accumulate the remaining fields over mosaic tiles.
+      !
+      !       * the first two loops are done in "ROT" space because
+      !       * the actual rot values are saved to the restart.
+      !
+      do ib=1,nbs
+        do m=ntld+1,ntld+1
+          do i=il1,il2
+            salbrol(i,ib) = salbrol(i,ib) + salbrot(i,m,ib)*farerot(i,m)
+            csalrol(i,ib) = csalrol(i,ib) + csalrot(i,m,ib)*farerot(i,m)
+          end do
+        end do
+      end do
+      !
+      do m=ntld+1,ntld+1
+        do i=il1,il2
+          snorow (i) = snorow (i) + snorot (i,m)*farerot(i,m)
+          gtrow  (i) = gtrow  (i) + gtrot  (i,m)*farerot(i,m)
+          anrow  (i) = anrow  (i) + anrot  (i,m)*farerot(i,m)
+          tnrow  (i) = tnrow  (i) + tnrot  (i,m)*farerot(i,m)
+          rhonrow(i) = rhonrow(i) + rhonrot(i,m)*farerot(i,m)
+          refrow (i) = refrow (i) + refrot (i,m)*farerot(i,m)
+          bcsnrow(i) = bcsnrow(i) + bcsnrot(i,m)*farerot(i,m)
+          emisrow(i) = emisrow(i) + emisrot(i,m)*farerot(i,m)
+        end do
+      end do
+      !----------------------------------------------------------
+    end if ! nmk>0
+  end if ! iulak>0
+  !==============================================================
+  if (irlwt>0 .and. irlic>0) then
+    do i=il1,il2
+      if (flkrrow(i)==0.) then
+        farerot(i,irlwt)=0.
+        farerot(i,irlic)=0.
+        gcrot  (i,irlwt)=-999.
+        gcrot  (i,irlic)=-999.
+        gtrot  (i,irlwt)=0.
+        gtrot  (i,irlic)=0.
+        snorot (i,irlwt)=0.
+        snorot (i,irlic)=0.
+        bcsnrot(i,irlwt)=0.
+        bcsnrot(i,irlic)=0.
+        anrot  (i,irlwt)=0.
+        anrot  (i,irlic)=0.
+        tnrot  (i,irlwt)=0.
+        tnrot  (i,irlic)=0.
+        rhonrot(i,irlwt)=0.
+        rhonrot(i,irlic)=0.
+        refrot (i,irlwt)=0.
+        refrot (i,irlic)=0.
+      else
+        if (lrinrow(i)==1.) then
+          farerot(i,irlwt)=0.
+          farerot(i,irlic)=flkrrow(i)
+          gcrot(i,irlwt)=-999.
+          gcrot(i,irlic)=1.
+          gtrot(i,irlwt)=gtfsw
+        else if (lrinrow(i)<1. .and. lrinrow(i)>0.) then
+          farerot(i,irlwt)=(1.-lrinrow(i))*flkrrow(i)
+          farerot(i,irlic)=lrinrow(i)*flkrrow(i)
+          gcrot(i,irlwt)=0.
+          gcrot(i,irlic)=1.
+        else
+          farerot(i,irlwt)=flkrrow(i)
+          farerot(i,irlic)=0.
+          gcrot(i,irlwt)=0.
+          gcrot(i,irlic)=-999.
+          gtrot(i,irlic)=gtfsw
+        end if
+        !
+        if (farerot(i,irlwt)<0. .or. farerot(i,irlwt)>1.) then
+          print *, '0N,I,FLKR,LRIN,FARE = ',n,i,flkrrow(i), &
+                  lrinrow(i),farerot(i,irlwt)
+          call xit('SFCPROC2',-7)
+        end if
+        !
+        if (farerot(i,irlic)<0. .or. farerot(i,irlic)>1.) then
+          print *, '0N,I,FLKR,LRIN,FARE = ',n,i,flkrrow(i), &
+                  lrinrow(i),farerot(i,irlic)
+          call xit('SFCPROC2',-8)
+        end if
+      end if
+    end do
+    !
+    !     * calculate indices for resolved lakes gather/scatter
+    !     * in mosaic framework.
+    !
+    ntstart = ntld+2
+    ntend   = ntld+ntlk
+    call gatprep (ikmos,jkmos,farerot, &
+                    nmk,ntstart,ntend,im,ilg,ilgm,il1,il2)
+    !
+    if (nmk>0) then
+      ! *** add relevent code here.
+    end if ! nmk>0
+  end if ! irlwt,irlic>0
+  !=======================================================================
+  !***********************************************************************
+  !     * end lakes component.
+  !***********************************************************************
+  !
+  !***********************************************************************
+  !     * water/ice component.
+  !***********************************************************************
+  !-----------------------------------------------------------------------
+  !     * calculate indices for water gather/scatter in mosaic framework.
+  !
+  ntstart = ntld+ntlk+1
+  ntend   = im
+  call gatprep (iwmos,jwmos,farerot, &
+                    nmw,ntstart,ntend,im,ilg,ilgm,il1,il2)
+  !
+  if (nmw>0) then
+    !-----------------------------------------------------------------------
+    !       * initialize gathered work arrays for this routine, which
+    !       * are in common with land.
+    !
+    cdhgat=0.  ; cdmgat=0.  ; hfsgat=0.  ; tfxgat=0.  ; qfsgat=0.
+    qfxgat=0.  ; hflgat=0.  ; efgat=0.   ; qggat=0.   ; rofgat=0.
+    sfctgat=0. ; sfcugat=0. ; sfcvgat=0. ; sfcqgat=0. ; sfchgat=0.
+    salbgat=0. ; csalgat=0. ; emisgat=0.
+    zngat=0.   ; smltgat=0. ; fngat=0.   ; drgat=0.  ; depbgat=0.
+    spcpgat=0. ; rhsigat=0. ; tzsgat=0.  ; wtrngat=0.; wtrggat=0.
+    rofngat=0.
+    zrfmgat=0. ; zrfhgat=0. ; zdmgat=0.  ; zdhgat=0.
+    fsdbgat=0. ; fsfbgat=0. ; csdbgat=0. ; csfbgat=0.
+    !
+    !       * initialize output-only arrays
+    !
+    vmodso=0.
+    !
+    !       * initialize ocean-specific gathered work arrays.
+    !
+    vmodsogat=0.; tislgat=0.; hseagat=0. ; slimgat=0.
+    !-----------------------------------------------------------------------
+    !       * obtain gathered fields.
+    !
+    call oceang (snogat,  gtgat,   angat,   rhongat, tngat, &
+                     refgat,  bcsngat, gcgat, &
+                     snowgat, tagat, &
+                     ulgat,   vlgat,   cszgat,  presgat, &
+                     fsggat,  flggat,  qagat,   thlgat, &
+                     vmodgat, gustgat, &
+                     zrfmgat, zrfhgat, zdmgat,  zdhgat, &
+                     depbgat,  spcpgat,  rhsigat,  pregat, &
+                     fsdbgat, fsfbgat, csdbgat, csfbgat, &
+                     wrkagat, wrkbgat, cldtgat, &
+                     iwmos,   jwmos, &
+                     nmw,ilg,im,ilgm,nbs, &
+                     snorot,  gtrot,   anrot,   rhonrot, tnrot, &
+                     refrot,  bcsnrot, gcrot, &
+                     sprerow, tarow, &
+                     ulrow,   vlrow,   cszrow,  presrow, &
+                     fsgrot,  flgrot,  qarow,   thlrow, &
+                     vmodl,   gustrol, &
+                     zrfmrow, zrfhrow, zdmrow,  zdhrow, &
+                     depbrow,  spcprow,  rhsirow,  prerow, &
+                     lfsdbrot,lfsfbrot,lcsdbrot,lcsfbrot, &
+                     wrkarol, wrkbrol, cldtrol)
+    !-----------------------------------------------------------------------
+    !       * set snow-related "GAT" fields to zero over water.
+    !
+    do k=1,nmw
+      if (gcgat(k)==0. .or. gcgat(k)==-999.) then
+        snogat (k)=0.
+        bcsngat(k)=0.
+        angat  (k)=0.
+        tngat  (k)=0.
+        rhongat(k)=0.
+        refgat (k)=0.
+      end if
+    end do
+    !
+    !       * define ocean/ice specific "GAT" fields.
+    !       * "WCAPGAT" ={0.,1.} controls whether sufficient
+    !       * fetch exists for whitecaps to contribute to
+    !       * ocean albedoes. this is used only in "OCNALB".
+    !
+    do k=1,nmw
+      if (gcgat(k)==1.) then
+        sicgat   (k)=sicrow (iwmos(k))/sicnrow(iwmos(k)) ! value over ice-covered portion
+        gtagat   (k)=gtarow(iwmos(k))
+        wcapgat  (k)=0.
+      else if (gcgat(k)==0.) then
+        sicgat   (k)=0.
+        gtagat   (k)=gtgat(k)
+        if (sicnrow(iwmos(k))>sicn_crt) then
+          wcapgat(k)=0.
+        else
+          wcapgat(k)=1.
+        end if
+      else
+        fare=farerot(iwmos(k),jwmos(k))
+        if (fare/=0.) then
+          !
+          !             * something is wrong in consistency between gcgat and fare.
+          !
+          print *, '0NMW,K,IWMOS,JWMOS,GC,FARE,SICN =',nmw,k, &
+                    iwmos(k),jwmos(k),gcgat(k),fare, &
+                    sicnrow(iwmos(k))
+          call xit('SFCPROC2',-9)
+        end if
+      end if
+    end do
+    !----------------------------------------------------------------
+    !       * hydrology preparation over water/ice.
+    !
+    call oifprp10(snogat,  efgat,   qggat,  angat, &
+                      snowgat, gtgat,   gcgat,  presgat, &
+                      delt,ilgm,1,nmw)
+    !----------------------------------------------------------------
+    !       * latent and sensible fluxes over water/sea-ice.
+    !
+    call oiflux11(hfsgat,  tfxgat,   hflgat,   qfsgat, &
+                      qfxgat,  cdhgat,   cdmgat,   slimgat, &
+                      sfctgat, sfcugat,  sfcvgat,  sfcqgat, &
+                      sfchgat, drgat,    gcgat,    ulgat, &
+                      vlgat,   vmodgat,  thlgat, &
+                      tagat,   qagat,    presgat, &
+                      gtgat,   qggat, &
+                      zdmgat,  zdhgat,   zrfmgat, &
+                      ilgm,1,nmw,jlat,islfd)
+    !----------------------------------------------------------------
+    !        * lim2 sensitivity fields.
+    !
+    nice=0
+    do k=1,nmw
+      if (gcgat(k)==1.) then
+        nice=nice+1
+      end if
+    end do
+    !
+    !       * albedoes over ice.
+    !
+    if (nice>0) then
+      call snosica(salbgat, csalgat, &
+                       fsdbgat, fsfbgat, csdbgat, csfbgat, &
+                       snogat,  tagat,   angat,   gcgat, &
+                       gtagat,  sicgat,  cszgat, &
+                       rhongat, gtgat,   refgat,  bcsngat, &
+                       ilgm,1,nmw,nbs,ISNOALB)
+    end if
+    !
+    !       * obtain some water-specific fields.
+    !
+    nwat=0
+    do k=1,nmw
+      if (gcgat(k)==0.) then
+        nwat=nwat+1
+        vmodsogat(k)=sqrt( sfcugat(k)**2 + sfcvgat(k)**2 + &
+                          gustgat(k)**2)
+        !
+      end if
+      vmodsogat(k)=max(vmodsogat(k),0.1)
+    end do
+    !
+    !       * albedoes over water.
+    !
+    if (nwat>0) then
+      call ocnalb(salbgat,   csalgat, &
+                      wrkagat,   wrkbgat, &
+                      vmodsogat, cldtgat, cszgat, &
+                      gcgat,     wcapgat, gtgat, &
+                      fsdbgat,   fsfbgat, csdbgat, csfbgat, &
+                      ilgm,1,nmw,nbs,ISNOALB,ksalb)
+    end if
+    !-------------------------------------------------------------
+    !       * define surface emissivity.
+    !       * surface emissivity is based on surface wind over open ocean.
+    !       * for seaice, it is 0.97 following cesm1.
+    !
+    do k=1,nmw
+      if (gcgat(k) == 0.) then
+        x          =  1.0 / (1.0 + vmodsogat(k))
+        emisgat(k) = max (min (1.008 - 0.029 * x + &
+                         0.015 * x * x - 0.04196 * &
+                         (1.017 - 0.008 * vmodsogat(k)), 1.0), 0.95)
+      else
+        emisgat(k) = 0.97
+      end if
+    end do
+    !-------------------------------------------------------------------------
+    !       * sea-ice thermodynamics.
+    !       * ground energy balance, ground temperature update and
+    !       * thermodynamic sea-ice model over sea-ice.
+    !
+    if (nice>0) then
+      call oifpst10(gtgat,   snogat,  sicgat, &
+                        zngat,   angat,   gcgat, &
+                        gtagat,  hseagat, &
+                        hfsgat,  hflgat,  fsggat,  flggat, &
+                        smltgat, &
+                        wtrggat, wtrngat, tislgat, rhongat, &
+                        rofngat, fngat, &
+                        delt,ilgm,1,nmw)
+    end if
+    !
+    do k=1,nmw
+      pcsngat(k)=spcpgat(k)*rhsigat(k)
+      !
+      !         * ensure consistency between sno and {an,rhon}.
+      !
+      if (snogat(k)<=0.) then
+        angat  (k)=0.
+        rhongat(k)=0.
+      end if
+      !
+      !         * calculate tn and tzs.
+      !
+      if (gcgat(k)==1. .and. zngat(k)>zsnmin) then
+        tngat (k) = 0.50*(tislgat(k)+gtgat(k))
+        tzsgat(k) = abs( (tislgat(k)-gtgat(k))/ &
+                        min(2.e-1,zngat(k)))
+      else
+        tngat (k)=0.
+        tzsgat(k)=0.
+      end if
+    end do
 
-        REFF0 = REFF0_SEA
-        CALL RDSDRY(SNOGAT,TNGAT,ZNGAT,TZSGAT,RHONGAT,REFGAT,
-     1              GCGAT,REFF0,DELT,ILGM,1,NMW,GCMIN,GCMAX)  
-        CALL RDSWET_SEAICE(SNOGAT,RHONGAT,REFGAT,GCGAT,GTGAT,
-     1                     REFF0,DELT,ILGM,1,NMW,GCMIN,GCMAX) 
-        CALL RDSDPS(SNOGAT,ZNGAT,PCSNGAT,RHONGAT,REFGAT,GCGAT,
-     1              REFF0,DELT,ZSNMIN,ZSNMAX2,ILGM,1,NMW,GCMIN,GCMAX)
-        CALL BCCONC(ZNGAT,GCGAT,BCSNGAT,DEPBGAT,PCSNGAT,ROFNGAT,
-     1              RHONGAT,DELT,ZSNMIN,ZSNMAX1,ILGM,1,NMW,
-     2              GCMIN,GCMAX)
-C--------------------------------------------------------------
-C--------------------------------------------------------------
-C       * Do the scattering/accumulation over the ocean points.
-C
-        CALL OCEANS (SNOROT,  GTROT,   ANROT,  TNROT,
-     1               RHONROT, BCSNROT, REFROT, EMISROT,
-     2               CDMROT,  QGROT,   HFSROT, QFSROT, FNROT,
-     3               SALBROT, CSALROT,
-     4               IWMOS,   JWMOS,
-     5               NMW,ILG,IM,ILGM,NBS,
-     6               SNOGAT,  GTGAT,   ANGAT,  TNGAT,
-     7               RHONGAT, BCSNGAT, REFGAT, EMISGAT,
-     8               CDMGAT,  QGGAT,   HFSGAT, QFSGAT, FNGAT,
-     9               SALBGAT, CSALGAT)
-C----------------------------------------------------------
-C       * Accumulate over mosaic tiles.
-C
-C       * First, the fields that have contributions
-C       * coming from lakes and water/ice.
-C
-C       * The first two loops are done in "ROT" space because
-C       * the actual ROT values are saved to the restart.
-C
-        DO IB=1,NBS
-        DO M=NTLD+NTLK+1,IM
-        DO I=IL1,IL2
-          SALBROL(I,IB) = SALBROL(I,IB) + SALBROT(I,M,IB)*FAREROT(I,M)
-          CSALROL(I,IB) = CSALROL(I,IB) + CSALROT(I,M,IB)*FAREROT(I,M)
-        ENDDO
-        ENDDO
-        ENDDO
-C
-        DO M=NTLD+NTLK+1,IM
-        DO I=IL1,IL2
-          SNOROW (I) = SNOROW (I) + SNOROT (I,M)*FAREROT(I,M)
-          GTROW  (I) = GTROW  (I) + GTROT  (I,M)*FAREROT(I,M)
-          ANROW  (I) = ANROW  (I) + ANROT  (I,M)*FAREROT(I,M)
-          TNROW  (I) = TNROW  (I) + TNROT  (I,M)*FAREROT(I,M)
-          RHONROW(I) = RHONROW(I) + RHONROT(I,M)*FAREROT(I,M)
-          REFROW (I) = REFROW (I) + REFROT (I,M)*FAREROT(I,M)
-          BCSNROW(I) = BCSNROW(I) + BCSNROT(I,M)*FAREROT(I,M)
-          EMISROW(I) = EMISROW(I) + EMISROT(I,M)*FAREROT(I,M)
-        ENDDO
-        ENDDO
-C
-C       * The remaining loops are done in "GAT" space because
-C       * they are output diagnostic fields and need no 
-C       * associated ROT arrays.
-C
-        DO K=1,NMW
-          FAREA=FAREROT(IWMOS(K),JWMOS(K))
-          CDHROW (IWMOS(K)) = CDHROW (IWMOS(K)) + CDHGAT (K)*FAREA
-          CDMROW (IWMOS(K)) = CDMROW (IWMOS(K)) + CDMGAT (K)*FAREA
-          HFSROL (IWMOS(K)) = HFSROL (IWMOS(K)) + HFSGAT (K)*FAREA
-          TFXROW (IWMOS(K)) = TFXROW (IWMOS(K)) + TFXGAT (K)*FAREA
-          HFLROL (IWMOS(K)) = HFLROL (IWMOS(K)) + HFLGAT (K)*FAREA
-          QFSROL (IWMOS(K)) = QFSROL (IWMOS(K)) + QFSGAT (K)*FAREA
-          QFXROW (IWMOS(K)) = QFXROW (IWMOS(K)) + QFXGAT (K)*FAREA
-          EFROW  (IWMOS(K)) = EFROW  (IWMOS(K)) + EFGAT  (K)*FAREA
-          QGROW  (IWMOS(K)) = QGROW  (IWMOS(K)) + QGGAT  (K)*FAREA
-          SFCTROW(IWMOS(K)) = SFCTROW(IWMOS(K)) + SFCTGAT(K)*FAREA
-          SFCUROW(IWMOS(K)) = SFCUROW(IWMOS(K)) + SFCUGAT(K)*FAREA
-          SFCVROW(IWMOS(K)) = SFCVROW(IWMOS(K)) + SFCVGAT(K)*FAREA
-          SFCQROW(IWMOS(K)) = SFCQROW(IWMOS(K)) + SFCQGAT(K)*FAREA
-          SFCHROW(IWMOS(K)) = SFCHROW(IWMOS(K)) + SFCHGAT(K)*FAREA
-          HSEAROL(IWMOS(K))=HSEAROL(IWMOS(K))+HSEAGAT(K)*      SAVEBEG
-          FNROW  (IWMOS(K))=FNROW  (IWMOS(K))+FNGAT  (K)*FAREA*SAVERAD
-          ZNROL  (IWMOS(K))=ZNROL  (IWMOS(K))+ZNGAT  (K)*FAREA
-          SMLTROL(IWMOS(K))=SMLTROL(IWMOS(K))+SMLTGAT(K)*FAREA
-          WTRNROW(IWMOS(K))=WTRNROW(IWMOS(K))+WTRNGAT(K)*FAREA*SAVERAD
-          WTRGROW(IWMOS(K))=WTRGROW(IWMOS(K))+WTRGGAT(K)*FAREA*SAVERAD
-          IF(FWATROW(IWMOS(K)).GT.0.) THEN
-            FAREAT=FAREROT(IWMOS(K),JWMOS(K))/FWATROW(IWMOS(K))
-          ELSE
-            FAREAT=0.
-          ENDIF
-          CDMNL  (IWMOS(K)) = CDMNL  (IWMOS(K)) + CDMGAT (K)*FAREAT
-          VMODSO (IWMOS(K)) = VMODSO (IWMOS(K)) + VMODSOGAT(K)*FAREAT
-C
-C         * Energy and water balances.
-C
-          PME      = PREGAT(K)-QFSGAT(K)
-          FACTADD  = FSGGAT(K)+FLGGAT(K)-HFSGAT(K)-HFLGAT(K)
-C
-          BEGROL (IWMOS(K))=BEGROL (IWMOS(K))+FACTADD   *FAREA*SAVERAD
-C         BWGROL (IWMOS(K))=BWGROL (IWMOS(K))+PME       *FAREA*SAVERAD
-          IF(GCGAT(K).EQ.1.)                                       THEN
-           BEGIROL(IWMOS(K))=BEGIROL(IWMOS(K))+FACTADD         *SAVEBEG
-           BWGIROL(IWMOS(K))=BWGIROL(IWMOS(K))+PME             *SAVEBEG
-C
-C          * Lim2 sensitivity field (seaice only!).
-C
-           SLIMFAC   = -SPHAIR*SLIMGAT(K) -
-     1                  (CLHMLT+CLHVAP)*SLIMGAT(K)*
-     2                  (CLHMLT+CLHVAP)*QGGAT(K)/
-     3                  (RGASV*(GTGAT(K)**2))
-           SLIMSHFAC = -SPHAIR*SLIMGAT(K)
-           SLIMLHFAC = -(CLHMLT+CLHVAP)*SLIMGAT(K)*
-     1                  (CLHMLT+CLHVAP)*QGGAT(K)/
-     2                  (RGASV*(GTGAT(K)**2))
-           SLIMROL(IWMOS(K))=SLIMROL(IWMOS(K))+ SLIMFAC        *SAVEBEG
-           SLIMRsh(IWMOS(K))=SLIMRsh(IWMOS(K))+ SLIMSHFAC      *SAVEBEG
-           SLIMRlh(IWMOS(K))=SLIMRlh(IWMOS(K))+ SLIMLHFAC      *SAVEBEG
-C
-          ELSE IF(GCGAT(K).EQ.0.)                                 THEN
-           QFSOROL(IWMOS(K))=QFSOROL(IWMOS(K))+QFSGAT (K)      *SAVEBEG
-           BEGOROL(IWMOS(K))=BEGOROL(IWMOS(K))+FACTADD         *SAVEBEG
-           BWGOROL(IWMOS(K))=BWGOROL(IWMOS(K))+PME             *SAVEBEG
-          ENDIF
-          DRROW  (IWMOS(K)) = DRROW  (IWMOS(K)) + DRGAT(K)*FAREA*SAVERAD
-        ENDDO
-      ENDIF ! nmw.gt.0
-C-----------------------------------------------------------------
-C     * SET LOWER BOUND TO GROUND TEMPERATURE OVER OPEN WATER (GTFSW).
-C     * THERE MAY HAVE BEEN AN INCONSISTENCY BETWEEN GC AND GT FOR
-C     * POINTS WHERE GROUND-COVER CHANGES BETWEEN ADJACENT MONTHS, IN
-C     * THAT INTERPOLATED VALUE OF GT USED WITH GC=0 WAS PARTLY BASED
-C     * ON "COLD" (I.E. TEMPERATURES LESS THAN GTFSW) VALUES IN "AN"
-C     * FILE OF ADJACENT MID-MONTH WHICH HAD SEA-ICE COVER.
-C     * UPDATE GTA.
-C
-      DO IL=IL1,IL2
-        GTROT(IL,IOWAT)=MAX(GTROT(IL,IOWAT),GTFSW)
-        GTAROW(IL)=GTAROW(IL)+(GTROT(IL,IOSIC)-GTAROW(IL))*DELT/DAYLNT
-      ENDDO
-C***********************************************************************
-C     * END WATER/ICE COMPONENT.
-C***********************************************************************
-C========================================================================
-      RETURN
-      END
+    gcmin=0.5
+    gcmax=1.5
+
+    reff0 = reff0_sea
+    call rdsdry(snogat,tngat,zngat,tzsgat,rhongat,refgat, &
+                    gcgat,reff0,delt,ilgm,1,nmw,gcmin,gcmax)
+    call rdswet_seaice(snogat,rhongat,refgat,gcgat,gtgat, &
+                           reff0,delt,ilgm,1,nmw,gcmin,gcmax)
+    call rdsdps(snogat,zngat,pcsngat,rhongat,refgat,gcgat, &
+                    reff0,delt,zsnmin,zsnmax2,ilgm,1,nmw,gcmin,gcmax)
+    call bcconc(zngat,gcgat,bcsngat,depbgat,pcsngat,rofngat, &
+                    rhongat,delt,zsnmin,zsnmax1,ilgm,1,nmw, &
+                    gcmin,gcmax)
+    !--------------------------------------------------------------
+    !--------------------------------------------------------------
+    !       * do the scattering/accumulation over the ocean points.
+    !
+    call oceans (snorot,  gtrot,   anrot,  tnrot, &
+                     rhonrot, bcsnrot, refrot, emisrot, &
+                     cdmrot,  qgrot,   hfsrot, qfsrot, fnrot, &
+                     salbrot, csalrot, &
+                     iwmos,   jwmos, &
+                     nmw,ilg,im,ilgm,nbs, &
+                     snogat,  gtgat,   angat,  tngat, &
+                     rhongat, bcsngat, refgat, emisgat, &
+                     cdmgat,  qggat,   hfsgat, qfsgat, fngat, &
+                     salbgat, csalgat)
+    !----------------------------------------------------------
+    !       * accumulate over mosaic tiles.
+    !
+    !       * first, the fields that have contributions
+    !       * coming from lakes and water/ice.
+    !
+    !       * the first two loops are done in "ROT" space because
+    !       * the actual rot values are saved to the restart.
+    !
+    do ib=1,nbs
+      do m=ntld+ntlk+1,im
+        do i=il1,il2
+          salbrol(i,ib) = salbrol(i,ib) + salbrot(i,m,ib)*farerot(i,m)
+          csalrol(i,ib) = csalrol(i,ib) + csalrot(i,m,ib)*farerot(i,m)
+        end do
+      end do
+    end do
+    !
+    do m=ntld+ntlk+1,im
+      do i=il1,il2
+        snorow (i) = snorow (i) + snorot (i,m)*farerot(i,m)
+        gtrow  (i) = gtrow  (i) + gtrot  (i,m)*farerot(i,m)
+        anrow  (i) = anrow  (i) + anrot  (i,m)*farerot(i,m)
+        tnrow  (i) = tnrow  (i) + tnrot  (i,m)*farerot(i,m)
+        rhonrow(i) = rhonrow(i) + rhonrot(i,m)*farerot(i,m)
+        refrow (i) = refrow (i) + refrot (i,m)*farerot(i,m)
+        bcsnrow(i) = bcsnrow(i) + bcsnrot(i,m)*farerot(i,m)
+        emisrow(i) = emisrow(i) + emisrot(i,m)*farerot(i,m)
+      end do
+    end do
+    !
+    !       * the remaining loops are done in "GAT" space because
+    !       * they are output diagnostic fields and need no
+    !       * associated rot arrays.
+    !
+    do k=1,nmw
+      farea=farerot(iwmos(k),jwmos(k))
+      cdhrow (iwmos(k)) = cdhrow (iwmos(k)) + cdhgat (k)*farea
+      cdmrow (iwmos(k)) = cdmrow (iwmos(k)) + cdmgat (k)*farea
+      hfsrol (iwmos(k)) = hfsrol (iwmos(k)) + hfsgat (k)*farea
+      tfxrow (iwmos(k)) = tfxrow (iwmos(k)) + tfxgat (k)*farea
+      hflrol (iwmos(k)) = hflrol (iwmos(k)) + hflgat (k)*farea
+      qfsrol (iwmos(k)) = qfsrol (iwmos(k)) + qfsgat (k)*farea
+      qfxrow (iwmos(k)) = qfxrow (iwmos(k)) + qfxgat (k)*farea
+      efrow  (iwmos(k)) = efrow  (iwmos(k)) + efgat  (k)*farea
+      qgrow  (iwmos(k)) = qgrow  (iwmos(k)) + qggat  (k)*farea
+      sfctrow(iwmos(k)) = sfctrow(iwmos(k)) + sfctgat(k)*farea
+      sfcurow(iwmos(k)) = sfcurow(iwmos(k)) + sfcugat(k)*farea
+      sfcvrow(iwmos(k)) = sfcvrow(iwmos(k)) + sfcvgat(k)*farea
+      sfcqrow(iwmos(k)) = sfcqrow(iwmos(k)) + sfcqgat(k)*farea
+      sfchrow(iwmos(k)) = sfchrow(iwmos(k)) + sfchgat(k)*farea
+      hsearol(iwmos(k))=hsearol(iwmos(k))+hseagat(k)*      savebeg
+      fnrow  (iwmos(k))=fnrow  (iwmos(k))+fngat  (k)*farea*saverad
+      znrol  (iwmos(k))=znrol  (iwmos(k))+zngat  (k)*farea
+      smltrol(iwmos(k))=smltrol(iwmos(k))+smltgat(k)*farea
+      wtrnrow(iwmos(k))=wtrnrow(iwmos(k))+wtrngat(k)*farea*saverad
+      wtrgrow(iwmos(k))=wtrgrow(iwmos(k))+wtrggat(k)*farea*saverad
+      if (fwatrow(iwmos(k))>0.) then
+        fareat=farerot(iwmos(k),jwmos(k))/fwatrow(iwmos(k))
+      else
+        fareat=0.
+      end if
+      cdmnl  (iwmos(k)) = cdmnl  (iwmos(k)) + cdmgat (k)*fareat
+      vmodso (iwmos(k)) = vmodso (iwmos(k)) + vmodsogat(k)*fareat
+      !
+      !         * energy and water balances.
+      !
+      pme      = pregat(k)-qfsgat(k)
+      factadd  = fsggat(k)+flggat(k)-hfsgat(k)-hflgat(k)
+      !
+      begrol (iwmos(k))=begrol (iwmos(k))+factadd   *farea*saverad
+      !         bwgrol (iwmos(k))=bwgrol (iwmos(k))+pme       *farea*saverad
+      if (gcgat(k)==1.) then
+        begirol(iwmos(k))=begirol(iwmos(k))+factadd         *savebeg
+        bwgirol(iwmos(k))=bwgirol(iwmos(k))+pme             *savebeg
+        !
+        !          * lim2 sensitivity field (seaice only !).
+        !
+        slimfac   = -sphair*slimgat(k) - &
+                       (clhmlt+clhvap)*slimgat(k)* &
+                       (clhmlt+clhvap)*qggat(k)/ &
+                       (rgasv*(gtgat(k)**2))
+        slimshfac = -sphair*slimgat(k)
+        slimlhfac = -(clhmlt+clhvap)*slimgat(k)* &
+                       (clhmlt+clhvap)*qggat(k)/ &
+                       (rgasv*(gtgat(k)**2))
+        slimrol(iwmos(k))=slimrol(iwmos(k))+ slimfac        *savebeg
+        slimrsh(iwmos(k))=slimrsh(iwmos(k))+ slimshfac      *savebeg
+        slimrlh(iwmos(k))=slimrlh(iwmos(k))+ slimlhfac      *savebeg
+        !
+      else if (gcgat(k)==0.) then
+        qfsorol(iwmos(k))=qfsorol(iwmos(k))+qfsgat (k)      *savebeg
+        begorol(iwmos(k))=begorol(iwmos(k))+factadd         *savebeg
+        bwgorol(iwmos(k))=bwgorol(iwmos(k))+pme             *savebeg
+      end if
+      drrow  (iwmos(k)) = drrow  (iwmos(k)) + drgat(k)*farea*saverad
+    end do
+  end if ! nmw>0
+  !-----------------------------------------------------------------
+  !     * set lower bound to ground temperature over open water (gtfsw).
+  !     * there may have been an inconsistency between gc and gt for
+  !     * points where ground-cover changes between adjacent months, in
+  !     * that interpolated value of gt used with gc=0 was partly based
+  !     * on "COLD" (i.e. temperatures less than gtfsw) values in "AN"
+  !     * file of adjacent mid-month which had sea-ice cover.
+  !     * update gta.
+  !
+  do il=il1,il2
+    gtrot(il,iowat)=max(gtrot(il,iowat),gtfsw)
+    gtarow(il)=gtarow(il)+(gtrot(il,iosic)-gtarow(il))*delt/daylnt
+  end do
+  !***********************************************************************
+  !     * end water/ice component.
+  !***********************************************************************
+  !========================================================================
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

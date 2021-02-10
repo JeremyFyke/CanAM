@@ -1,856 +1,856 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-C     * Aug 14/2018 - M.Lazare.   - Remove MASKPAK and use FLND instead.
-C     * Aug 07/2018 - M.Lazare.   - Remove zeroing of FCOO since done in gcm18.dk.
-C     *                           - Added zeroing of a number of fields existing in
-C     *                             restarting which are defined/used in physics. Most,
-C     *                             like the radiation fields, are defined at GMT=0
-C     *                             so these will be overwritten but still need to exist
-C     *                             in restart read.
-C     *                           - Added zeroing of {CLDTPAL,CLDOPAL} since needed in physics.
-C     *                           - Added zeroing of other 
-C     * Aug 01/2018 - M.Lazare.   - Remove unused GC.
-C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-C     *                           - Moved accumulated fields from INIT12 to ZEROACC4.
-C     * May 12/2018 - M.Lazare.    Correct resetting of SAND to -3. so
-C     *                            that it is not being done over water.
-C     * Aug 09/2017 - M.Lazare.    Major changes in initialization of tiled
-C     *                            fields.
-C     * Aug 07/2017 - M.Lazare.    New Git verison.
-C     * Mar 07/2015 - M.Lazare/    Final version for gcm18:
-C     *               K.Vonsalzen. - Define GCPAK for saving at KOUNT=0.
-C     *                            - Define fractional area arrays.
-C     *                            - Initialize CSALPAT,SALBPAT,EMISPAT.
-C     *                            - Initialize BEGIPAL,BEGOPAL,
-C     *                              BWGOPAL,HFLIPAL,HSEAPAL,OBEGPAL,
-C     *                              OBWGPAL.
-C     *                            - Initialize certain PLA arrays. 
-C     * Apr 17/2014 - M.Lazare.    Interim version for gcm18:
-C     *                            - NTLD used instead of IM for land-only   
-C     *                              mosaic fields.
-C     *                            - FLAKPAK,FLNDPAK,LICNPAK added.
-C     *                            - Remove MASKPAK from setting land tile
-C     *                              soil properties (unnecessary because
-C     *                              already has to be land).
-C     *                            - {XFSPAK,XSRFPAK,XTVIPAK} moved to new
-C     *                              ZEROACC4.
-C     *                            - "use_cosp", "pla", fields removed 
-C     *                              to new ZEROACC4.
-C     * Nov 19/2013 - M.Lazare.    Cosmetic: Remove {GFLX,GA,HBL,ILMO,PET,UE,
-C     *                                      WTAB,ROFS,ROFB) "PAT" arrays.
-C     * Jul 10/2013 - M.Lazare/    Previous version init11 for gcm17:
-C     *               K.Vonsalzen/ - Certain PLA fields initialized to zero.
-C     *               E.Chan.      - Remove PORG and only use a temporary
-C     *                              scalar DZG for soil moisture conversion.
-C     *                              The calculation remains for CLASSB
-C     *                              which is saved for these two invariant
-C     *                              fields (along with newly-saved field
-C     *                              capacity FCAP) **after** the physics. 
-C     *                            - Modified for use with packed tile
-C     *                              variables (PAT)
-C     *                            - Added setting of FARE (temporary).
-C     *                            - Added setting/computation of PAK
-C     *                              variables based on the associated PAT
-C     *                              versions, particularly for output at
-C     *                              KOUNT=0.
-C     *                            - Revised to support arbitrary number of
-C     *                              soil layers.
-C     *                            - Define soil layers as in CLASSB.
-C     *                            - Added TPND,ZPND,TAV,QAV,WSNO,TSFS.
-C     *                            - Set SNO values below 1.E-3 to 0.
-C     *                            - Initialized required CTEM fields.
-C     * MAY 08/2012 - M.LAZARE.    PREVIOU VERSION INIT10 FOR GCM16:
-C     *                            - FDLPAL_R REPLACED BY FLGPAL_R FOR
-C     *                              RADIATIVE FORCING.
-C     *                            - REMOVE {FSA,FLA,FSTC,FLTC}.
-C     *                            - ADD {FSAM,FLAM} FIELDS.
-C     * MAY 04/2010 - M.LAZARE.    PREVIOUS VERSION INIT9I FOR GCM15I:
-C     *                            - ADD/REMOVE FIELDS (SEE OTHER
-C     *                              COMMON DECKS FOR DETAILS).
-C     *                            - UPDATE DIRECTIVES CHANGED TO
-C     *                              CPP DIRECTIVES.
-C     * FEB 19/2009 - M.LAZARE.    PREVIOUS VERSION INIT9H FOR GCM15H:
-C     *                            - BUGFIX TO INITIALIZE
-C     *                              CSAL IN THE SAME WAY WE DO FOR SALB. 
-C     *                            - REMOVE THE INITIALIZATION OF ALL THE
-C     *                              SOLAR "PAL" ARRAYS WHICH IS 
-C     *                              UNNECESSARY SINCE THIS IS ALREADY DONE
-C     *                              AT THE BEGINNING OF THE RADIATION.
-C     *                            - ADD NEW FIELDS FOR EMISSIONS: EOFF,
-C     *                              EBFF,EOBB,EBBB.
-C     *                            - ADD NEW FIELDS FOR DIAGNOSTICS OF
-C     *                              CONSERVATION: QTPT,XTPT.
-C     *                            - ADD NEW FIELD FOR CHEMISTRY: SFRC.
-C     *                            - ADD NEW DIAGNOSTIC CLOUD FIELD
-C     *                              (USING OPTICAL DEPTH CUTOFF): CLDO. 
-C     * APR 21/2008 - L.SOLHEIM/   PREVIOUS VERSION INIT9G FOR GCM15G:
-C     *               M.LAZARE/    -  ADD NEW RADIATIVE FORCING ARRAYS
-C     *               K.VONSALZEN/    (UNDER CONTROL OF "%DF RADFORCE").
-C     *               X.MA.        - NEW DIAGNOSTIC FIELDS: WDD4,WDS4,EDSL,
-C     *                              ESBF,ESFF,ESVC,ESVE,ESWF ALONG WITH
-C     *                              TDEM->EDSO (UNDER CONTROL OF
-C     *                              "XTRACHEM"), AS WELL AS ALMX,ALMC
-C     *                              AND INSTANTANEOUS CLWT,CIDT.
-C     *                            - REMOVE UNUSED QTPN,TSEM. 
-C     * JAN 11/2006 - J.COLE/      PREVIOUS VERSION INIT9F FOR GCM15F:
-C     *               M.LAZARE.    ADD ISCCP SIMULATOR FIELDS FROM JASON.  
-C     * NOV 26/2006 - M.LAZARE.    TWO EXTRA NEW FIELDS ("DMC" AND "SMC")
-C     *                            UNDER CONTROL OF "%IF DEF,XTRACONV".
-C     * JUN 20/2006 - M.LAZARE.    NEW VERSION FOR GCM15F:
-C     *                            - USE VARIABLES INSTEAD OF CONSTANTS
-C     *                              IN INTRINSICS SUCH AS "MAX" OR 
-C     *                              "MIN", TO ENABLE COMPILING WITH
-C     *                              IMPLICIT REAL*8 IN 32-BIT MODE.  
-C     * MAY 07/2006 - M.LAZARE.    PREVIOUS VERSION INIT9E FOR GCM15E:
-C     *                            - CVDU->CVMC.
-C     * DEC 15/2005 - M.LAZARE/    PREVIOUS VERSION INIT9D FOR GCM15D.
-C     *               K.VONSALZEN. 
-C======================================================================
-C
-C     * Initialize selected fields.
-C
-      TZEROC=273.16
-C----------------------------------------------------------------------
-C     * Reset FAREPAT if running with fractional glaciers
-C     * and re-define ground properties to those of glaciers
-C     * for this tile.
-C     * Note that one just has to redefine the SAND for
-C     * the first layer; there is code below to re-define
-C     * the other layers, and TG/THLQ/THIC, based on this.
-C ****************************************************************
-C     * NOTE!!! For now, the code below will only work when
-C     *         running with "general" and "land glacier" tiles,
-C     *         ie NTLD=2. To generalize requires more thought
-C     *         and possibly changes to initialization.
-C*****************************************************************
-C
-C--------------------------------------------------------------
-C     * DEFINE FRACTIONAL AREA ARRAYS.
-C
-C     * NOTE THAT THIS OVERRIDES WHAT IS CURRENTLY IN PROGRAM
-C     * INITG14 AND THAT SHOULD BE REMOVED WHEN THIS WORKS
-C     * (AND THIS COMMENT!). ALSO TO BE REMOVED ARE THE
-C     * READING OF "FARE" AND "MASK" IN GETGG14.
-C
-C     * IMPORTANT!!!! THE USER MUST HAND-CODE CHANGES HERE
-C     *               WHEN TILING CHANGES!!!
-C
-      IF(NTLD.GT.0) THEN
-        DO N=1,NTLD
-          FAREPAT(:,N)=FLNDPAK(:)
-        ENDDO
-      ENDIF
-C
-      IF(NTLK.GT.0) THEN
-        DO NT=1,NTLK
-          N=NTLD+NT
-          IF(NTLK.GT.1) THEN
-            IF(IKTNAM(NT).EQ.NC4TO8(" ULK"))      THEN
-              FAREPAT(:,N)=FLKUPAK(:)
-            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RWT"))      THEN
-              FAREPAT(:,N)=(1.-LRINPAK(:))*FLKRPAK(:)
-            ELSE IF(IKTNAM(NT).EQ.NC4TO8(" RIC")) THEN
-              FAREPAT(:,N)=LRINPAK(:)*FLKRPAK(:)
-            ELSE
-              CALL XIT('INIT12',-3)
-            ENDIF
-          ELSE
-            CALL XIT('INIT12',-4)
-          ENDIF
-        ENDDO
-C
-        LDMXPAK = 0.
-        LZICPAK = 0.
+!     * aug 14/2018 - m.lazare.   - remove maskpak and use flnd instead.
+!     * aug 07/2018 - m.lazare.   - remove zeroing of fcoo since done in gcm18.dk.
+!     *                           - added zeroing of a number of fields existing in
+!     *                             restarting which are defined/used in physics. most,
+!     *                             like the radiation fields, are defined at gmt=0
+!     *                             so these will be overwritten but still need to exist
+!     *                             in restart read.
+!     *                           - added zeroing of {cldtpal,cldopal} since needed in physics.
+!     *                           - added zeroing of other
+!     * aug 01/2018 - m.lazare.   - remove unused gc.
+!     * feb 27/2018 - m.lazare.   - qfsl and begl changed from pak/row to
+!     *                             pal/rol.
+!     *                           - added {begk,bwgk,bwgl,qfso}.
+!     *                           - moved accumulated fields from init12 to zeroacc4.
+!     * may 12/2018 - m.lazare.    correct resetting of sand to -3. so
+!     *                            that it is not being done over water.
+!     * aug 09/2017 - m.lazare.    major changes in initialization of tiled
+!     *                            fields.
+!     * aug 07/2017 - m.lazare.    new git verison.
+!     * mar 07/2015 - m.lazare/    final version for gcm18:
+!     *               k.vonsalzen. - define gcpak for saving at kount=0.
+!     *                            - define fractional area arrays.
+!     *                            - initialize csalpat,salbpat,emispat.
+!     *                            - initialize begipal,begopal,
+!     *                              bwgopal,hflipal,hseapal,obegpal,
+!     *                              obwgpal.
+!     *                            - initialize certain pla arrays.
+!     * apr 17/2014 - m.lazare.    interim version for gcm18:
+!     *                            - ntld used instead of im for land-only
+!     *                              mosaic fields.
+!     *                            - flakpak,flndpak,licnpak added.
+!     *                            - remove maskpak from setting land tile
+!     *                              soil properties (unnecessary because
+!     *                              already has to be land).
+!     *                            - {xfspak,xsrfpak,xtvipak} moved to new
+!     *                              zeroacc4.
+!     *                            - "use_cosp", "pla", fields removed
+!     *                              to new zeroacc4.
+!     * nov 19/2013 - m.lazare.    cosmetic: remove {gflx,ga,hbl,ilmo,pet,ue,
+!     *                                      wtab,rofs,rofb) "PAT" arrays.
+!     * jul 10/2013 - m.lazare/    previous version init11 for gcm17:
+!     *               k.vonsalzen/ - certain pla fields initialized to zero.
+!     *               e.chan.      - remove porg and only use a temporary
+!     *                              scalar dzg for soil moisture conversion.
+!     *                              the calculation remains for classb
+!     *                              which is saved for these two invariant
+!     *                              fields (along with newly-saved field
+!     *                              capacity fcap) **after** the physics.
+!     *                            - modified for use with packed tile
+!     *                              variables (pat)
+!     *                            - added setting of fare (temporary).
+!     *                            - added setting/computation of pak
+!     *                              variables based on the associated pat
+!     *                              versions, particularly for output at
+!     *                              kount=0.
+!     *                            - revised to support arbitrary number of
+!     *                              soil layers.
+!     *                            - define soil layers as in classb.
+!     *                            - added tpnd,zpnd,tav,qav,wsno,tsfs.
+!     *                            - set sno values below 1.e-3 to 0.
+!     *                            - initialized required ctem fields.
+!     * may 08/2012 - m.lazare.    previou version init10 for gcm16:
+!     *                            - fdlpal_r replaced by flgpal_r for
+!     *                              radiative forcing.
+!     *                            - remove {fsa,fla,fstc,fltc}.
+!     *                            - add {fsam,flam} fields.
+!     * may 04/2010 - m.lazare.    previous version init9i for gcm15i:
+!     *                            - add/remove fields (see other
+!     *                              common decks for details).
+!     *                            - update directives changed to
+!     *                              cpp directives.
+!     * feb 19/2009 - m.lazare.    previous version init9h for gcm15h:
+!     *                            - bugfix to initialize
+!     *                              csal in the same way we do for salb.
+!     *                            - remove the initialization of all the
+!     *                              solar "PAL" arrays which is
+!     *                              unnecessary since this is already done
+!     *                              at the beginning of the radiation.
+!     *                            - add new fields for emissions: eoff,
+!     *                              ebff,eobb,ebbb.
+!     *                            - add new fields for diagnostics of
+!     *                              conservation: qtpt,xtpt.
+!     *                            - add new field for chemistry: sfrc.
+!     *                            - add new diagnostic cloud field
+!     *                              (using optical depth cutoff): cldo.
+!     * apr 21/2008 - l.solheim/   previous version init9g for gcm15g:
+!     *               m.lazare/    -  add new radiative forcing arrays
+!     *               k.vonsalzen/    (under control of "%DF RADFORCE").
+!     *               x.ma.        - new diagnostic fields: wdd4,wds4,edsl,
+!     *                              esbf,esff,esvc,esve,eswf along with
+!     *                              tdem->edso (under control of
+!     *                              "XTRACHEM"), as well as almx,almc
+!     *                              and instantaneous clwt,cidt.
+!     *                            - remove unused qtpn,tsem.
+!     * jan 11/2006 - j.cole/      previous version init9f for gcm15f:
+!     *               m.lazare.    add isccp simulator fields from jason.
+!     * nov 26/2006 - m.lazare.    two extra new fields ("DMC" and "SMC")
+!     *                            under control of "%IF DEF,XTRACONV".
+!     * jun 20/2006 - m.lazare.    new version for gcm15f:
+!     *                            - use variables instead of constants
+!     *                              in intrinsics such as "MAX" or
+!     *                              "MIN", to enable compiling with
+!     *                              implicit real*8 :: in 32-bit mode.
+!     * may 07/2006 - m.lazare.    previous version init9e for gcm15e:
+!     *                            - cvdu->cvmc.
+!     * dec 15/2005 - m.lazare/    previous version init9d for gcm15d.
+!     *               k.vonsalzen.
+!======================================================================
+!
+!     * initialize selected fields.
+!
+tzeroc = 273.16
+!----------------------------------------------------------------------
+!     * reset farepat if running with fractional glaciers
+!     * and re-define ground properties to those of glaciers
+!     * for this tile.
+!     * note that one just has to redefine the sand for
+!     * the first layer; there is code below to re-define
+!     * the other layers, and tg/thlq/thic, based on this.
+! ****************************************************************
+!     * note !! ! For now, the code below will only work when
+!     *         running with "general" and "land glacier" tiles,
+!     *         ie ntld=2. to generalize requires more thought
+!     *         and possibly changes to initialization.
+!*****************************************************************
+!
+!--------------------------------------------------------------
+!     * define fractional area arrays.
+!
+!     * note that this overrides what is currently in program
+!     * initg14 and that should be removed when this works
+!     * (and this comment !). also to be removed are the
+!     * reading of "FARE" and "MASK" in getgg14.
+!
+!     * important !! !! THE USER MUST HAND-CODE CHANGES HERE
+!     *               when tiling changes !! !
+!
+if (ntld > 0) then
+  do n = 1,ntld
+    farepat(:,n) = flndpak(:)
+  end do
+end if
+!
+if (ntlk > 0) then
+  do nt = 1,ntlk
+    n = ntld + nt
+    if (ntlk > 1) then
+      if (iktnam(nt) == nc4to8(" ULK")) then
+        farepat(:,n) = flkupak(:)
+      else if (iktnam(nt) == nc4to8(" RWT")) then
+        farepat(:,n) = (1. - lrinpak(:)) * flkrpak(:)
+      else if (iktnam(nt) == nc4to8(" RIC")) then
+        farepat(:,n) = lrinpak(:) * flkrpak(:)
+      else
+        call xit('INIT12', - 3)
+      end if
+    else
+      call xit('INIT12', - 4)
+    end if
+  end do
+  !
+  ldmxpak = 0.
+  lzicpak = 0.
 #if defined (cslm)
-        DELUPAK = 0.
-        DTMPPAK = 0.
-        EXPWPAK = 0.
-        GREDPAK = 0.
-        NLKLPAK = 0.
-        RHOMPAK = 0.
-        T0LKPAK = 0.
-        TKELPAK = 0.
-        DO L=1,NLKLM
-          TLAKPAK(:,L) = 0.
-        ENDDO
+        delupak = 0.
+        dtmppak = 0.
+        expwpak = 0.
+        gredpak = 0.
+        nlklpak = 0.
+        rhompak = 0.
+        t0lkpak = 0.
+        tkelpak = 0.
+        do l = 1,nlklm
+          tlakpak(:,l) = 0.
+        end do
 #endif
 #if defined (flake)
-        LSHPPAK = 0.
-        LTAVPAK = 0.
-        LTICPAK = 0.
-        LTMXPAK = 0.
-        LTSNPAK = 0.
-        LTWBPAK = 0.
-        LZSNPAK = 0.
+        lshppak = 0.
+        ltavpak = 0.
+        lticpak = 0.
+        ltmxpak = 0.
+        ltsnpak = 0.
+        ltwbpak = 0.
+        lzsnpak = 0.
 #endif
-        WHERE (FLKUPAK.NE.0.)
-          LZICPAK = LUIMPAK/913.
+  where (flkupak /= 0.)
+    lzicpak = luimpak/913.
 #if defined (cslm)
-          BLAKPAK=0.5   ! overrides zero in forcing file for now.
-          HLAKPAK=MIN( MAX(HLAKPAK,3.0), 100.)
-          LLAKPAK=MAX(LLAKPAK,100.)
-          NLKLPAK=REAL(NINT(HLAKPAK/0.50))    ! DELZLK=0.5
-          DELUPAK=0.
-          T0LKPAK=MAX(GTPAK,277.16)
-          TKELPAK=1.0E-12                ! TKEMIN=1.0E-12
-          LDMXPAK(:)=0.5*NINT(NLKLPAK(:))-1
-          DTMPPAK=0.
-C
-C         * INITIAL MIXED LAYER TEMP (CELSIUS), DENSITY, EXPANSIVITY,
-C         * AND REDUCED GRAVITY
-C
-          RHOMPAK(:) = 999.975*
-     1               (1.-8.2545E-6*((T0LKPAK(:)-TFREZ)-3.9816)*
-     2               ((T0LKPAK(:)-TFREZ)-3.9816))
-          EXPWPAK(:) = -1.0*(-2.*999.975*8.2545E-6*
-     1               ((T0LKPAK(:)-TFREZ)-3.9816))/RHOMPAK(:)
-          GREDPAK(:) = GRAV*ABS(RHOW-RHOMPAK(:))/RHOW
+          blakpak = 0.5   ! overrides zero in forcing file for now.
+          hlakpak = min( max(hlakpak,3.0), 100.)
+          llakpak = max(llakpak,100.)
+          nlklpak = real(nint(hlakpak/0.50))    ! delzlk=0.5
+          delupak = 0.
+          t0lkpak = max(gtpak,277.16)
+          tkelpak = 1.0e-12                ! tkemin=1.0e-12
+          ldmxpak(:) = 0.5 * nint(nlklpak(:)) - 1
+          dtmppak = 0.
+!
+!         * initial mixed layer temp (celsius), density, expansivity,
+!         * and reduced gravity
+!
+          rhompak(:) = 999.975 * &
+                (1. - 8.2545e-6 * ((t0lkpak(:) - tfrez) - 3.9816) * &
+                ((t0lkpak(:) - tfrez) - 3.9816))
+          expwpak(:) = - 1.0 * ( - 2. * 999.975 * 8.2545e-6 * &
+                ((t0lkpak(:) - tfrez) - 3.9816))/rhompak(:)
+          gredpak(:) = grav * abs(rhow - rhompak(:))/rhow
 #endif
 #if defined (flake)
-          HLAKPAK = MIN(HLAKPAK,60.)
-          LDMXPAK = MIN(0.25*HLAKPAK,10.)
-          LSHPPAK = 0.5              ! the value used for C_T_min in Flake.
-          LTAVPAK = 283.15
-          LTICPAK = 273.15
-          LTMXPAK = 283.15
-          LTSNPAK = 273.15
-          LTWBPAK = 283.15
+          hlakpak = min(hlakpak,60.)
+          ldmxpak = min(0.25 * hlakpak,10.)
+          lshppak = 0.5              ! the value used for c_t_min in flake.
+          ltavpak = 283.15
+          lticpak = 273.15
+          ltmxpak = 283.15
+          ltsnpak = 273.15
+          ltwbpak = 283.15
 #endif
-        ENDWHERE
+  end where
 #if defined (cslm)
-C
-C       * ABORT CONDITIONS FOR CSLM.
-C
-        DO I=1,LONSL*ILAT
-          IF(FLKUPAK(I).GT.0.) THEN
-            IF(NLKLPAK(I).GT.REAL(NLKLM)) THEN
-              PRINT *, '0Bad NLAK value: I,NLKLPAK(I),NLKLM = ',
-     1                  I,NLKLPAK(I),NLKLM
-              CALL XIT('GCM18',-12)
-            ENDIF
-C
-            IF (GREDPAK(I).LE.0.)  THEN
-              CALL XIT('GCM18',-14)
-            ENDIF
-C
-            DO L=1,NLKLPAK(I)
-              TLAKPAK(I,L)=MAX(GTPAK(I),277.16)
-            ENDDO
-          ENDIF
-        ENDDO
+!
+!       * abort conditions for cslm.
+!
+        do i = 1,lonsl * ilat
+          if (flkupak(i) > 0.) then
+            if (nlklpak(i) > real(nlklm)) then
+              print * , '0Bad NLAK value: I,NLKLPAK(I),NLKLM = ', &
+                   i,nlklpak(i),nlklm
+              call xit('GCM18', - 12)
+            end if
+!
+            if (gredpak(i) <= 0.) then
+              call xit('GCM18', - 14)
+            end if
+!
+            do l = 1,nlklpak(i)
+              tlakpak(i,l) = max(gtpak(i),277.16)
+            end do
+          end if
+        end do
 #endif
-      ENDIF ! NTLK.gt.0
-C
-      DO NT=1,NTWT
-        N=NTLD+NTLK+NT
-        IF(NTWT.GT.1) THEN
-          IF(IWTNAM(NT).EQ.NC4TO8(" WAT"))      THEN
-            FAREPAT(:,N)=(1.-SICNPAK(:))*
-     1                   (1.-FLNDPAK(:)-FLKUPAK(:)-FLKRPAK(:))
-          ELSE IF(IWTNAM(NT).EQ.NC4TO8(" SIC")) THEN
-            FAREPAT(:,N)=SICNPAK(:)*
-     1                   (1.-FLNDPAK(:)-FLKUPAK(:)-FLKRPAK(:))
-          ELSE
-            CALL XIT('INIT12',-1)
-          ENDIF
-        ELSE
-          CALL XIT('INIT12',-2)
-        ENDIF
-      ENDDO
-C--------------------------------------------------------------    
-C     * THE FOLLOWING CODE CAN BE USED AS A TEMPLATE IN CASE
-C     * RUNNING WITH GLACIERS AS A TILE. IT MIGHT REQUIRE
-C     * FURTHER MODIFICATIONS.
-C
-C     IF(NTLD.GT.1) THEN
-C       DO N=1,NTLD
-C         IF(ILTNAM(N).EQ.NC4TO8(" GIC"))    THEN
-C            FAREPAT(:,N)=GICNPAK*FLNDPAK
-C            SANDPAT(:,N,:)=-4.
-C            FCANPAT(:,N,:)=0.
-C            SNOPAT (:,N)=MIN(SNOPAT(:,N),60.)
-C         ELSE
-C            IF(NTLD.EQ.2)                   THEN
-C              FAREPAT(:,N)=(1.-GICNPAK)*FLNDPAK
-C            ELSE
-C              CALL XIT('INIT12',-1)
-C            ENDIF
-C         ENDIF
-C       ENDDO
-C     ENDIF
-C-------------------------------------------------------------
-C
-      WHERE (SANDPAT(:,1,1).EQ.-4. .AND. SNOPAK.GT.60.) SNOPAK=60.
-C     
-C     * Zero out values of SNO below 1.E-3.
-C
-      WHERE (SNOPAK.GT.1.E-3)
-        RHONPAK = 300.
-        ANPAK = 0.84
-        FNPAK = 1.
-        REFPAK = 5.45256270447e-05  
-        BCSNPAK= 0.
-      ELSEWHERE
-        SNOPAK = 0.
-        RHONPAK = 0.
-        ANPAK = 0.
-        FNPAK = 0.
-        REFPAK = 0.   
-        BCSNPAK= 0.
-      END WHERE
-      EMISPAK=1.
-C
-      TNPAK = MIN(GTPAK,TZEROC)
-C
-      DO I=1,LONSL*ILAT
-C
-         IF(FLNDPAK(I).GT.0.) THEN
-           IF(GTPAK(I).GT.TZEROC) THEN
-             TTPAT(I,:)=1.
-           ELSE
-             TTPAT(I,:)=0.
-           ENDIF
-           TVPAT(I,:) = GTPAK(I)
-         ELSE
-           TTPAT(I,:)=2.
-           TVPAT(I,:)=0.
-         ENDIF
-C
-C        * Ensure total vegetation cover is less than/equal to 1.
-C
-         DO M=1,NTLD
-           FVEG = 0.0
-           DO L=1,ICANP1
-              FVEG = FVEG+FCANPAT(I,M,L)
-           ENDDO
-           IF(FVEG.GT.1.0) THEN
-              DO L=1,ICANP1
-                 FCANPAT(I,M,L)=FCANPAT(I,M,L)/FVEG
-              ENDDO
-           ENDIF
-         ENDDO
-C
-C        * Set liquid/frozen water contents for rock layers
-C        * and glaciers and set TG for glaciers.
-C
-         DO M=1,NTLD
-         DO L=1,IGND
-           SANDX=SANDPAT(I,M,L)
-           DEPTHX=ZBOT(L)-DELZ(L)+RLIM
-           IF(SANDPAT(I,M,1).EQ.-4.) THEN
-             SANDPAT(I,M,L)=-4.
-             THLQPAT(I,M,L) = 0.
-             THICPAT(I,M,L) = 1.
-             TGPAT(I,M,L) = MIN(TGPAT(I,M,L),TZEROC)
-           ELSEIF(SANDX.NE.-3. AND. DPTHPAT(I,M).LT.DEPTHX) THEN
-             SANDPAT(I,M,L)=-3.
-             THLQPAT(I,M,L)=0.
-             THICPAT(I,M,L)=0.
-           ENDIF
-         ENDDO
-         ENDDO
-      ENDDO
-C
-C     * Other tiled fields which exist over ALL tiles.
-C
-      DO I=1,LONSL*ILAT
-C
-C       * GENERAL INITIALIZATION FOR ALL TILES TO START.
-C
-        DO M=1,IM
-          EMISPAT(I,M)=0.
-          CSALPAT(I,M,1)=0.
-          SALBPAT(I,M,1)=0.
-          CSALPAT(I,M,2)=0.
-          SALBPAT(I,M,2)=0.
-          CSALPAT(I,M,3)=0.
-          SALBPAT(I,M,3)=0.
-          CSALPAT(I,M,4)=0.
-          SALBPAT(I,M,4)=0.
-C
-          GTPAT  (I,M) = 0.
-          SNOPAT (I,M) = 0.
-          ANPAT  (I,M) = 0.
-          FNPAT  (I,M) = 0.
-          TNPAT  (I,M) = 0.
-          RHONPAT(I,M) = 0.
-          REFPAT (I,M) = 0.
-          BCSNPAT(I,M) = 0.
-        ENDDO
-C
-C       * LAND TILES.
-C
-        DO M=1,NTLD
-          IF(FLNDPAK(I).GT.0.) THEN
-C
-C           * Set PAT fields from initialized read-in PAK fields (getgg13)
-C           * and above.
-C
-            GTPAT  (I,M)=GTPAK(I)
-            EMISPAT(I,M)=1.
-            CSALPAT(I,M,1)=ALSWPAK(I)
-            SALBPAT(I,M,1)=ALSWPAK(I)
-            CSALPAT(I,M,2)=ALLWPAK(I)
-            SALBPAT(I,M,2)=ALLWPAK(I)
-            CSALPAT(I,M,3)=ALLWPAK(I)
-            SALBPAT(I,M,3)=ALLWPAK(I)
-            CSALPAT(I,M,4)=ALLWPAK(I)
-            SALBPAT(I,M,4)=ALLWPAK(I)
-C
-            IF(SNOPAK(I).GT.0.) THEN
-              SNOPAT (I,M) = SNOPAK (I)
-              ANPAT  (I,M) = ANPAK  (I)
-              FNPAT  (I,M) = FNPAK  (I)
-              TNPAT  (I,M) = TNPAK  (I)
-              RHONPAT(I,M) = RHONPAK(I)
-              REFPAT (I,M) = REFPAK (I)
-              BCSNPAT(I,M) = BCSNPAK(I)
-            ELSE
-              SNOPAT (I,M) = 0.
-              ANPAT  (I,M) = 0.
-              TNPAT  (I,M) = 0.
-              RHONPAT(I,M) = 0.
-              REFPAT (I,M) = 0.
-              BCSNPAT(I,M) = 0.
-            ENDIF
-          ENDIF
-        ENDDO
-C
-C       * UNRESOLVED LAKES.
-C
-        IF(FLKUPAK(I).GT.0.) THEN
-          IF(LUIMPAK(I).GT.0.) THEN
-            GTPAT  (I,IULAK)  =273.15
-            EMISPAT(I,IULAK)  =1.
-            CSALPAT(I,IULAK,1)=0.778
-            SALBPAT(I,IULAK,1)=0.778
-            CSALPAT(I,IULAK,2)=0.443
-            SALBPAT(I,IULAK,2)=0.443
-            CSALPAT(I,IULAK,3)=0.055
-            SALBPAT(I,IULAK,3)=0.055
-            CSALPAT(I,IULAK,4)=0.036
-            SALBPAT(I,IULAK,4)=0.036
-          ELSE
-            GTPAT  (I,IULAK)  =GTPAK(I)
-            EMISPAT(I,IULAK)  =0.97   ! EMSW
-            CSALPAT(I,IULAK,1)=ALSWPAK(I)
-            SALBPAT(I,IULAK,1)=ALSWPAK(I)
-            CSALPAT(I,IULAK,2)=ALLWPAK(I)
-            SALBPAT(I,IULAK,2)=ALLWPAK(I)
-            CSALPAT(I,IULAK,3)=ALLWPAK(I)
-            SALBPAT(I,IULAK,3)=ALLWPAK(I)
-            CSALPAT(I,IULAK,4)=ALLWPAK(I)
-            SALBPAT(I,IULAK,4)=ALLWPAK(I)
-          ENDIF
-        ENDIF
-C
-C       * RESOLVED LAKES (ASSUMED NO INITIAL SNOW AND ALL ICE-COVERED).
-C
-        IF(FLKRPAK(I).GT.0.) THEN
-          IF(LRINPAK(I).GT.0.) THEN
-            GTPAT  (I,IRLIC)  =273.15
-            EMISPAT(I,IRLIC)  =1.
-            CSALPAT(I,IRLIC,1)=0.778
-            SALBPAT(I,IRLIC,1)=0.778
-            CSALPAT(I,IRLIC,2)=0.443
-            SALBPAT(I,IRLIC,2)=0.443
-            CSALPAT(I,IRLIC,3)=0.055
-            SALBPAT(I,IRLIC,3)=0.055
-            CSALPAT(I,IRLIC,4)=0.036
-            SALBPAT(I,IRLIC,4)=0.036
-          ENDIF
-          IF(LRINPAK(I).LT.1.) THEN
-            GTPAT  (I,IRLWT)  =GTPAK(I)
-            EMISPAT(I,IRLWT)  =0.97   ! EMSW
-            CSALPAT(I,IRLWT,1)=ALSWPAK(I)
-            SALBPAT(I,IRLWT,1)=ALSWPAK(I)
-            CSALPAT(I,IRLWT,2)=ALLWPAK(I)
-            SALBPAT(I,IRLWT,2)=ALLWPAK(I)
-            CSALPAT(I,IRLWT,3)=ALLWPAK(I)
-            SALBPAT(I,IRLWT,3)=ALLWPAK(I)
-            CSALPAT(I,IRLWT,4)=ALLWPAK(I)
-            SALBPAT(I,IRLWT,4)=ALLWPAK(I)
-          ENDIF
-        ENDIF
-C
-C       * OCEAN TILES (ASSUME NO SNOW AND ICE-COVERED).
-C
-        FWAT=1.-FLNDPAK(I)-FLKUPAK(I)-FLKRPAK(I)
-        IF(FWAT.GT.0.) THEN
-          IF(SICNPAK(I).GT.0.) THEN
-            GTPAT  (I,IOSIC)  =273.15
-            EMISPAT(I,IOSIC)  =1.
-            CSALPAT(I,IOSIC,1)=0.778
-            SALBPAT(I,IOSIC,1)=0.778
-            CSALPAT(I,IOSIC,2)=0.443
-            SALBPAT(I,IOSIC,2)=0.443
-            CSALPAT(I,IOSIC,3)=0.055
-            SALBPAT(I,IOSIC,3)=0.055
-            CSALPAT(I,IOSIC,4)=0.036
-            SALBPAT(I,IOSIC,4)=0.036
-          ENDIF
-          IF(SICNPAK(I).LT.1.) THEN
-            GTPAT  (I,IOWAT)  =GTPAK(I)
-            EMISPAT(I,IOWAT)  =0.97   ! EMSW
-            CSALPAT(I,IOWAT,1)=ALSWPAK(I)
-            SALBPAT(I,IOWAT,1)=ALSWPAK(I)
-            CSALPAT(I,IOWAT,2)=ALLWPAK(I)
-            SALBPAT(I,IOWAT,2)=ALLWPAK(I)
-            CSALPAT(I,IOWAT,3)=ALLWPAK(I)
-            SALBPAT(I,IOWAT,3)=ALLWPAK(I)
-            CSALPAT(I,IOWAT,4)=ALLWPAK(I)
-            SALBPAT(I,IOWAT,4)=ALLWPAK(I)
-          ENDIF
-        ENDIF
-      ENDDO
-C
-C     * Set TT for glaciers.
-C
-      WHERE(SANDPAT(:,:,1).EQ.-4.) TTPAT=-2.
-C
-C     * Initialize the bedrock temperature, the temperature and humidity
-C     * of the air in the canopy space, and the vegetation canopy mass.
-C
-      TBASPAT = TGPAT(:,:,IGND)
-      TAVPAT = TVPAT
-      QAVPAT = 0.5E-4
-      MVPAT = 0.
-C
-C     * Initialize the temperature of the ground/snow surface
-C     * for each of the 4 subareas.
-C
-      TSFSPAT(:,:,1:2) = TZEROC
-      TSFSPAT(:,:,3) = TGPAT(:,:,1)
-      TSFSPAT(:,:,4) = TGPAT(:,:,1)
-C
-      PBLTPAK = REAL(ILEV)
-      TCVPAK  = REAL(ILEV)
-      GTAPAK  = GTPAK
-      STMXPAK = GTPAK
-      STMNPAK = GTPAK
-C----------------------------------------------------------------------
-C
-C     * INITIALIZE REMAINING PACKED ARRAYS TO ZERO.
-C
-      CALL PKZEROS2(  CLBPAT,IJPAK,  IM)
-      CALL PKZEROS2(  CSBPAT,IJPAK,  IM)
-      CALL PKZEROS2(  CSDPAT,IJPAK,  IM)
-      CALL PKZEROS2(  CSFPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FDLPAT,IJPAK,  IM)
-      CALL PKZEROS2( FDLCPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FLGPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FSDPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FSFPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FSGPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FSIPAT,IJPAK,  IM)
-      CALL PKZEROS2(  FSVPAT,IJPAK,  IM)
-      CALL PKZEROS2(  PARPAT,IJPAK,  IM)
-      CALL PKZEROS2( FSDBPAT,IJPAK,NTBS)
-      CALL PKZEROS2( FSFBPAT,IJPAK,NTBS)
-      CALL PKZEROS2( FSSBPAT,IJPAK,NTBS)
-      CALL PKZEROS2( CSDBPAT,IJPAK,NTBS)
-      CALL PKZEROS2( CSFBPAT,IJPAK,NTBS)
-      CALL PKZEROS2(FSSCBPAT,IJPAK,NTBS)
-C
-      CALL PKZEROS2(  FSOPAL,IJPAK,   1)
-      CALL PKZEROS2( CSALPAL,IJPAK, NBS)
-      CALL PKZEROS2( SALBPAL,IJPAK, NBS)
-      CALL PKZEROS2(  CSDPAL,IJPAK,   1)
-      CALL PKZEROS2(  CSFPAL,IJPAK,   1)
-      CALL PKZEROS2( FSDBPAL,IJPAK, NBS)
-      CALL PKZEROS2( FSFBPAL,IJPAK, NBS)
-      CALL PKZEROS2( FSSBPAL,IJPAK, NBS)
-      CALL PKZEROS2( CSDBPAL,IJPAK, NBS)
-      CALL PKZEROS2( CSFBPAL,IJPAK, NBS)
-      CALL PKZEROS2(FSSCBPAL,IJPAK, NBS)
-      CALL PKZEROS2( WRKAPAL,IJPAK, NBS)
-      CALL PKZEROS2( WRKBPAL,IJPAK, NBS)
-      CALL PKZEROS2(  FSGPAL,IJPAK,   1)
-      CALL PKZEROS2(  FSDPAL,IJPAK,   1)
-      CALL PKZEROS2(  FSFPAL,IJPAK,   1)
-      CALL PKZEROS2(  FSVPAL,IJPAK,   1)
-      CALL PKZEROS2(  FSIPAL,IJPAK,   1)
-      CALL PKZEROS2(  FSRPAL,IJPAK,   1)
-      CALL PKZEROS2( FSRCPAL,IJPAK,   1)
-      CALL PKZEROS2(  FDLPAL,IJPAK,   1)
-      CALL PKZEROS2( FDLCPAL,IJPAK,   1)
-      CALL PKZEROS2(  FLGPAL,IJPAK,   1)
-      CALL PKZEROS2( FSLOPAL,IJPAK,   1)
-      CALL PKZEROS2(  PARPAL,IJPAK,   1)
-      CALL PKZEROS2(  OLRPAL,IJPAK,   1)
-      CALL PKZEROS2( OLRCPAL,IJPAK,   1)
-      CALL PKZEROS2(  CSBPAL,IJPAK,   1)
-      CALL PKZEROS2(  CLBPAL,IJPAK,   1)
-      CALL PKZEROS2( FLAMPAL,IJPAK,   1)
-      CALL PKZEROS2( FSAMPAL,IJPAK,   1)
-      CALL PKZEROS2( FLANPAL,IJPAK,   1)
-      CALL PKZEROS2( FSANPAL,IJPAK,   1)
-C
-      CALL PKZEROS2( PBLHPAK,IJPAK,   1)   
-      CALL PKZEROS2( CLWTPAL,IJPAK,   1)
-      CALL PKZEROS2( CICTPAL,IJPAK,   1)
-      CALL PKZEROS2(  WVLPAK,IJPAK,   1)
-      CALL PKZEROS2(  WVFPAK,IJPAK,   1)
-C
-      CALL PKZEROS2( PWATPAM,IJPAK,   1)
-      CALL PKZEROS2( QTPHPAM,IJPAK,   1)
-      CALL PKZEROS2( QTPFPAM,IJPAK,   1)
-      CALL PKZEROS2( QTPTPAM,IJPAK,   1)
-C
-      CALL PKZEROS2( CLDTPAL,IJPAK,   1)
-      CALL PKZEROS2( CLDOPAL,IJPAK,   1)
-C
-      CALL PKZEROS2(  TFXPAK,IJPAK,   1)
-      CALL PKZEROS2(  QFXPAK,IJPAK,   1)
-      CALL PKZEROS2( CHFXPAK,IJPAK,   1)
-      CALL PKZEROS2( CQFXPAK,IJPAK,   1)
-      CALL PKZEROS2( CBMFPAL,IJPAK,   1)
-C
-      CALL PKZEROS2(  HRSPAK,IJPAK,ILEV)
-      CALL PKZEROS2(  HRLPAK,IJPAK,ILEV)
-      CALL PKZEROS2(  CLDPAK,IJPAK,ILEV)
-      CALL PKZEROS2( TACNPAK,IJPAK,ILEV)
-      CALL PKZEROS2(   RHPAK,IJPAK,ILEV)
-      CALL PKZEROS2(  CLWPAK,IJPAK,ILEV)
-      CALL PKZEROS2(  CICPAK,IJPAK,ILEV)
-      CALL PKZEROS2( CVARPAK,IJPAK,ILEV)
-      CALL PKZEROS2( CVMCPAK,IJPAK,ILEV)
-      CALL PKZEROS2( CVSGPAK,IJPAK,ILEV)
-      CALL PKZEROS2( ALMXPAK,IJPAK,ILEV)
-      CALL PKZEROS2( ALMCPAK,IJPAK,ILEV)
+end if ! ntlk>0
+!
+do nt = 1,ntwt
+  n = ntld + ntlk + nt
+  if (ntwt > 1) then
+    if (iwtnam(nt) == nc4to8(" WAT")) then
+      farepat(:,n) = (1. - sicnpak(:)) * &
+                           (1. - flndpak(:) - flkupak(:) - flkrpak(:))
+    else if (iwtnam(nt) == nc4to8(" SIC")) then
+      farepat(:,n) = sicnpak(:) * &
+                           (1. - flndpak(:) - flkupak(:) - flkrpak(:))
+    else
+      call xit('INIT12', - 1)
+    end if
+  else
+    call xit('INIT12', - 2)
+  end if
+end do
+!--------------------------------------------------------------
+!     * the following code can be used as a template in case
+!     * running with glaciers as a tile. it might require
+!     * further modifications.
+!
+!     if (ntld>1) then
+!       do n=1,ntld
+!         if (iltnam(n)==nc4to8(" GIC"))    then
+!            farepat(:,n)=gicnpak*flndpak
+!            sandpat(:,n,:)=-4.
+!            fcanpat(:,n,:)=0.
+!            snopat (:,n)=min(snopat(:,n),60.)
+!         else
+!            if (ntld==2)                   then
+!              farepat(:,n)=(1.-gicnpak)*flndpak
+!            else
+!              CALL XIT('INIT12',-1)
+!            end if
+!         end if
+!       end do
+!     end if
+!-------------------------------------------------------------
+!
+where (sandpat(:,1,1) == - 4. .and. snopak > 60.) snopak = 60.
+!
+!     * zero out values of sno below 1.e-3.
+!
+where (snopak > 1.e-3)
+  rhonpak = 300.
+  anpak = 0.84
+  fnpak = 1.
+  refpak = 5.45256270447e-05
+  bcsnpak = 0.
+else where
+  snopak = 0.
+  rhonpak = 0.
+  anpak = 0.
+  fnpak = 0.
+  refpak = 0.
+  bcsnpak = 0.
+end where
+emispak = 1.
+!
+tnpak = min(gtpak,tzeroc)
+!
+do i = 1,lonsl * ilat
+  !
+  if (flndpak(i) > 0.) then
+    if (gtpak(i) > tzeroc) then
+      ttpat(i,:) = 1.
+    else
+      ttpat(i,:) = 0.
+    end if
+    tvpat(i,:) = gtpak(i)
+  else
+    ttpat(i,:) = 2.
+    tvpat(i,:) = 0.
+  end if
+  !
+  !        * ensure total vegetation cover is less than/equal to 1.
+  !
+  do m = 1,ntld
+    fveg = 0.0
+    do l = 1,icanp1
+      fveg = fveg + fcanpat(i,m,l)
+    end do
+    if (fveg > 1.0) then
+      do l = 1,icanp1
+        fcanpat(i,m,l) = fcanpat(i,m,l)/fveg
+      end do
+    end if
+  end do
+  !
+  !        * set liquid/frozen water contents for rock layers
+  !        * and glaciers and set tg for glaciers.
+  !
+  do m = 1,ntld
+    do l = 1,ignd
+      sandx = sandpat(i,m,l)
+      depthx = zbot(l) - delz(l) + rlim
+      if (sandpat(i,m,1) == - 4.) then
+        sandpat(i,m,l) = - 4.
+        thlqpat(i,m,l) = 0.
+        thicpat(i,m,l) = 1.
+        tgpat(i,m,l) = min(tgpat(i,m,l),tzeroc)
+      else if (sandx /= - 3. and. dpthpat(i,m) < depthx) then
+        sandpat(i,m,l) = - 3.
+        thlqpat(i,m,l) = 0.
+        thicpat(i,m,l) = 0.
+      end if
+    end do
+  end do
+end do
+!
+!     * other tiled fields which exist over all tiles.
+!
+do i = 1,lonsl * ilat
+  !
+  !       * general initialization for all tiles to start.
+  !
+  do m = 1,im
+    emispat(i,m) = 0.
+    csalpat(i,m,1) = 0.
+    salbpat(i,m,1) = 0.
+    csalpat(i,m,2) = 0.
+    salbpat(i,m,2) = 0.
+    csalpat(i,m,3) = 0.
+    salbpat(i,m,3) = 0.
+    csalpat(i,m,4) = 0.
+    salbpat(i,m,4) = 0.
+    !
+    gtpat  (i,m) = 0.
+    snopat (i,m) = 0.
+    anpat  (i,m) = 0.
+    fnpat  (i,m) = 0.
+    tnpat  (i,m) = 0.
+    rhonpat(i,m) = 0.
+    refpat (i,m) = 0.
+    bcsnpat(i,m) = 0.
+  end do
+  !
+  !       * land tiles.
+  !
+  do m = 1,ntld
+    if (flndpak(i) > 0.) then
+      !
+      !           * set pat fields from initialized read-in pak fields (getgg13)
+      !           * and above.
+      !
+      gtpat  (i,m) = gtpak(i)
+      emispat(i,m) = 1.
+      csalpat(i,m,1) = alswpak(i)
+      salbpat(i,m,1) = alswpak(i)
+      csalpat(i,m,2) = allwpak(i)
+      salbpat(i,m,2) = allwpak(i)
+      csalpat(i,m,3) = allwpak(i)
+      salbpat(i,m,3) = allwpak(i)
+      csalpat(i,m,4) = allwpak(i)
+      salbpat(i,m,4) = allwpak(i)
+      !
+      if (snopak(i) > 0.) then
+        snopat (i,m) = snopak (i)
+        anpat  (i,m) = anpak  (i)
+        fnpat  (i,m) = fnpak  (i)
+        tnpat  (i,m) = tnpak  (i)
+        rhonpat(i,m) = rhonpak(i)
+        refpat (i,m) = refpak (i)
+        bcsnpat(i,m) = bcsnpak(i)
+      else
+        snopat (i,m) = 0.
+        anpat  (i,m) = 0.
+        tnpat  (i,m) = 0.
+        rhonpat(i,m) = 0.
+        refpat (i,m) = 0.
+        bcsnpat(i,m) = 0.
+      end if
+    end if
+  end do
+  !
+  !       * unresolved lakes.
+  !
+  if (flkupak(i) > 0.) then
+    if (luimpak(i) > 0.) then
+      gtpat  (i,iulak)  = 273.15
+      emispat(i,iulak)  = 1.
+      csalpat(i,iulak,1) = 0.778
+      salbpat(i,iulak,1) = 0.778
+      csalpat(i,iulak,2) = 0.443
+      salbpat(i,iulak,2) = 0.443
+      csalpat(i,iulak,3) = 0.055
+      salbpat(i,iulak,3) = 0.055
+      csalpat(i,iulak,4) = 0.036
+      salbpat(i,iulak,4) = 0.036
+    else
+      gtpat  (i,iulak)  = gtpak(i)
+      emispat(i,iulak)  = 0.97   ! emsw
+      csalpat(i,iulak,1) = alswpak(i)
+      salbpat(i,iulak,1) = alswpak(i)
+      csalpat(i,iulak,2) = allwpak(i)
+      salbpat(i,iulak,2) = allwpak(i)
+      csalpat(i,iulak,3) = allwpak(i)
+      salbpat(i,iulak,3) = allwpak(i)
+      csalpat(i,iulak,4) = allwpak(i)
+      salbpat(i,iulak,4) = allwpak(i)
+    end if
+  end if
+  !
+  !       * resolved lakes (assumed no initial snow and all ice-covered).
+  !
+  if (flkrpak(i) > 0.) then
+    if (lrinpak(i) > 0.) then
+      gtpat  (i,irlic)  = 273.15
+      emispat(i,irlic)  = 1.
+      csalpat(i,irlic,1) = 0.778
+      salbpat(i,irlic,1) = 0.778
+      csalpat(i,irlic,2) = 0.443
+      salbpat(i,irlic,2) = 0.443
+      csalpat(i,irlic,3) = 0.055
+      salbpat(i,irlic,3) = 0.055
+      csalpat(i,irlic,4) = 0.036
+      salbpat(i,irlic,4) = 0.036
+    end if
+    if (lrinpak(i) < 1.) then
+      gtpat  (i,irlwt)  = gtpak(i)
+      emispat(i,irlwt)  = 0.97   ! emsw
+      csalpat(i,irlwt,1) = alswpak(i)
+      salbpat(i,irlwt,1) = alswpak(i)
+      csalpat(i,irlwt,2) = allwpak(i)
+      salbpat(i,irlwt,2) = allwpak(i)
+      csalpat(i,irlwt,3) = allwpak(i)
+      salbpat(i,irlwt,3) = allwpak(i)
+      csalpat(i,irlwt,4) = allwpak(i)
+      salbpat(i,irlwt,4) = allwpak(i)
+    end if
+  end if
+  !
+  !       * ocean tiles (assume no snow and ice-covered).
+  !
+  fwat = 1. - flndpak(i) - flkupak(i) - flkrpak(i)
+  if (fwat > 0.) then
+    if (sicnpak(i) > 0.) then
+      gtpat  (i,iosic)  = 273.15
+      emispat(i,iosic)  = 1.
+      csalpat(i,iosic,1) = 0.778
+      salbpat(i,iosic,1) = 0.778
+      csalpat(i,iosic,2) = 0.443
+      salbpat(i,iosic,2) = 0.443
+      csalpat(i,iosic,3) = 0.055
+      salbpat(i,iosic,3) = 0.055
+      csalpat(i,iosic,4) = 0.036
+      salbpat(i,iosic,4) = 0.036
+    end if
+    if (sicnpak(i) < 1.) then
+      gtpat  (i,iowat)  = gtpak(i)
+      emispat(i,iowat)  = 0.97   ! emsw
+      csalpat(i,iowat,1) = alswpak(i)
+      salbpat(i,iowat,1) = alswpak(i)
+      csalpat(i,iowat,2) = allwpak(i)
+      salbpat(i,iowat,2) = allwpak(i)
+      csalpat(i,iowat,3) = allwpak(i)
+      salbpat(i,iowat,3) = allwpak(i)
+      csalpat(i,iowat,4) = allwpak(i)
+      salbpat(i,iowat,4) = allwpak(i)
+    end if
+  end if
+end do
+!
+!     * set tt for glaciers.
+!
+where(sandpat(:,:,1) == - 4.) ttpat = - 2.
+!
+!     * initialize the bedrock temperature, the temperature and humidity
+!     * of the air in the canopy space, and the vegetation canopy mass.
+!
+tbaspat = tgpat(:,:,ignd)
+tavpat = tvpat
+qavpat = 0.5e-4
+mvpat = 0.
+!
+!     * initialize the temperature of the ground/snow surface
+!     * for each of the 4 subareas.
+!
+tsfspat(:,:,1:2) = tzeroc
+tsfspat(:,:,3) = tgpat(:,:,1)
+tsfspat(:,:,4) = tgpat(:,:,1)
+!
+pbltpak = real(ilev)
+tcvpak  = real(ilev)
+gtapak  = gtpak
+stmxpak = gtpak
+stmnpak = gtpak
+!----------------------------------------------------------------------
+!
+!     * initialize remaining packed arrays to zero.
+!
+call pkzeros2(clbpat,ijpak,  im)
+call pkzeros2(csbpat,ijpak,  im)
+call pkzeros2(csdpat,ijpak,  im)
+call pkzeros2(csfpat,ijpak,  im)
+call pkzeros2(fdlpat,ijpak,  im)
+call pkzeros2(fdlcpat,ijpak,  im)
+call pkzeros2(flgpat,ijpak,  im)
+call pkzeros2(fsdpat,ijpak,  im)
+call pkzeros2(fsfpat,ijpak,  im)
+call pkzeros2(fsgpat,ijpak,  im)
+call pkzeros2(fsipat,ijpak,  im)
+call pkzeros2(fsvpat,ijpak,  im)
+call pkzeros2(parpat,ijpak,  im)
+call pkzeros2(fsdbpat,ijpak,ntbs)
+call pkzeros2(fsfbpat,ijpak,ntbs)
+call pkzeros2(fssbpat,ijpak,ntbs)
+call pkzeros2(csdbpat,ijpak,ntbs)
+call pkzeros2(csfbpat,ijpak,ntbs)
+call pkzeros2(fsscbpat,ijpak,ntbs)
+!
+call pkzeros2(fsopal,ijpak,   1)
+call pkzeros2(csalpal,ijpak, nbs)
+call pkzeros2(salbpal,ijpak, nbs)
+call pkzeros2(csdpal,ijpak,   1)
+call pkzeros2(csfpal,ijpak,   1)
+call pkzeros2(fsdbpal,ijpak, nbs)
+call pkzeros2(fsfbpal,ijpak, nbs)
+call pkzeros2(fssbpal,ijpak, nbs)
+call pkzeros2(csdbpal,ijpak, nbs)
+call pkzeros2(csfbpal,ijpak, nbs)
+call pkzeros2(fsscbpal,ijpak, nbs)
+call pkzeros2(wrkapal,ijpak, nbs)
+call pkzeros2(wrkbpal,ijpak, nbs)
+call pkzeros2(fsgpal,ijpak,   1)
+call pkzeros2(fsdpal,ijpak,   1)
+call pkzeros2(fsfpal,ijpak,   1)
+call pkzeros2(fsvpal,ijpak,   1)
+call pkzeros2(fsipal,ijpak,   1)
+call pkzeros2(fsrpal,ijpak,   1)
+call pkzeros2(fsrcpal,ijpak,   1)
+call pkzeros2(fdlpal,ijpak,   1)
+call pkzeros2(fdlcpal,ijpak,   1)
+call pkzeros2(flgpal,ijpak,   1)
+call pkzeros2(fslopal,ijpak,   1)
+call pkzeros2(parpal,ijpak,   1)
+call pkzeros2(olrpal,ijpak,   1)
+call pkzeros2(olrcpal,ijpak,   1)
+call pkzeros2(csbpal,ijpak,   1)
+call pkzeros2(clbpal,ijpak,   1)
+call pkzeros2(flampal,ijpak,   1)
+call pkzeros2(fsampal,ijpak,   1)
+call pkzeros2(flanpal,ijpak,   1)
+call pkzeros2(fsanpal,ijpak,   1)
+!
+call pkzeros2(pblhpak,ijpak,   1)
+call pkzeros2(clwtpal,ijpak,   1)
+call pkzeros2(cictpal,ijpak,   1)
+call pkzeros2(wvlpak,ijpak,   1)
+call pkzeros2(wvfpak,ijpak,   1)
+!
+call pkzeros2(pwatpam,ijpak,   1)
+call pkzeros2(qtphpam,ijpak,   1)
+call pkzeros2(qtpfpam,ijpak,   1)
+call pkzeros2(qtptpam,ijpak,   1)
+!
+call pkzeros2(cldtpal,ijpak,   1)
+call pkzeros2(cldopal,ijpak,   1)
+!
+call pkzeros2(tfxpak,ijpak,   1)
+call pkzeros2(qfxpak,ijpak,   1)
+call pkzeros2(chfxpak,ijpak,   1)
+call pkzeros2(cqfxpak,ijpak,   1)
+call pkzeros2(cbmfpal,ijpak,   1)
+!
+call pkzeros2(hrspak,ijpak,ilev)
+call pkzeros2(hrlpak,ijpak,ilev)
+call pkzeros2(cldpak,ijpak,ilev)
+call pkzeros2(tacnpak,ijpak,ilev)
+call pkzeros2(rhpak,ijpak,ilev)
+call pkzeros2(clwpak,ijpak,ilev)
+call pkzeros2(cicpak,ijpak,ilev)
+call pkzeros2(cvarpak,ijpak,ilev)
+call pkzeros2(cvmcpak,ijpak,ilev)
+call pkzeros2(cvsgpak,ijpak,ilev)
+call pkzeros2(almxpak,ijpak,ilev)
+call pkzeros2(almcpak,ijpak,ilev)
 
-      WSNOPAK=0.
-      WTABPAK=0.
-      ZPNDPAK=0.
-      DEPBPAK=0.                     
-C
-      TPNDPAT=0.
-      WSNOPAT=0.
-      WVLPAT=0.
-      WVFPAT=0.
-      ZPNDPAT=0.
+wsnopak = 0.
+wtabpak = 0.
+zpndpak = 0.
+depbpak = 0.
+!
+tpndpat = 0.
+wsnopat = 0.
+wvlpat = 0.
+wvfpat = 0.
+zpndpat = 0.
 
-      CALL PKZEROS2(SCLFPAK,IJPAK,ILEV)
-      CALL PKZEROS2(SCDNPAK,IJPAK,ILEV)
-      CALL PKZEROS2(SLWCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(OMETPAK,IJPAK,ILEV)
-      CALL PKZEROS2(ZDETPAK,IJPAK,ILEV)
-      CALL PKZEROS2(CLCVPAK,IJPAK,ILEV)
-      CALL PKZEROS2(SO4CPAK,IJPAK,ILEV)
-      CALL PKZEROS2(SO4CPAL,IJPAK,ILEV)     
-      CALL PKZEROS2(QWF0PAL,IJPAK,ILEV)
-      CALL PKZEROS2(QWFMPAL,IJPAK,ILEV)
+call pkzeros2(sclfpak,ijpak,ilev)
+call pkzeros2(scdnpak,ijpak,ilev)
+call pkzeros2(slwcpak,ijpak,ilev)
+call pkzeros2(ometpak,ijpak,ilev)
+call pkzeros2(zdetpak,ijpak,ilev)
+call pkzeros2(clcvpak,ijpak,ilev)
+call pkzeros2(so4cpak,ijpak,ilev)
+call pkzeros2(so4cpal,ijpak,ilev)
+call pkzeros2(qwf0pal,ijpak,ilev)
+call pkzeros2(qwfmpal,ijpak,ilev)
 
 #if defined (agcm_ctem)
-C
-C     * INITIALIZE CTEM RELATED VARIABLES
-C
-      FSNOWPTL  = 0.
-      TCANOPTL  = 0.
-      TCANSPTL  = 0.
-      TAPTL     = 0.
-      TBARPTL   = 0.
-      TBARCPTL  = 0.
-      TBARCSPTL = 0.
-      TBARGPTL  = 0.
-      TBARGSPTL = 0.
-      THLIQCPTL = 0.
-      THLIQGPTL = 0.
-      THICECPTL = 0.
-      ANCSPTL   = 0.
-      ANCGPTL   = 0.
-      RMLCSPTL  = 0.
-      RMLCGPTL  = 0.
-C
-C     * TIME VARYING.
-C
-      SOILCPAT  = 0.
-      LITRCPAT  = 0.
-      ROOTCPAT  = 0.
-      STEMCPAT  = 0.
-      GLEAFCPAT = 0.
-      BLEAFCPAT = 0.
-      FALLHPAT  = 0.
-      POSPHPAT  = 0.
-      LEAFSPAT  = 0.
-      GROWTPAT  = 0.
-      LASTRPAT  = 0.
-      LASTSPAT  = 0.
-      THISYLPAT = 0.
-      STEMHPAT  = 0.
-      ROOTHPAT  = 0.
-      TEMPCPAT  = 0.
-      AILCBPAT  = 0.
-      BMASVPAT  = 0.
-      VEGHPAT   = 0.
-      ROOTDPAT  = 0.
-C
-      PREFPAT   = 0.
-      NEWFPAT   = 0.
-C
-      CVEGPAT   = 0.
-      CDEBPAT   = 0.
-      CHUMPAT   = 0.
+!
+!     * initialize ctem related variables
+!
+      fsnowptl  = 0.
+      tcanoptl  = 0.
+      tcansptl  = 0.
+      taptl     = 0.
+      tbarptl   = 0.
+      tbarcptl  = 0.
+      tbarcsptl = 0.
+      tbargptl  = 0.
+      tbargsptl = 0.
+      thliqcptl = 0.
+      thliqgptl = 0.
+      thicecptl = 0.
+      ancsptl   = 0.
+      ancgptl   = 0.
+      rmlcsptl  = 0.
+      rmlcgptl  = 0.
+!
+!     * time varying.
+!
+      soilcpat  = 0.
+      litrcpat  = 0.
+      rootcpat  = 0.
+      stemcpat  = 0.
+      gleafcpat = 0.
+      bleafcpat = 0.
+      fallhpat  = 0.
+      posphpat  = 0.
+      leafspat  = 0.
+      growtpat  = 0.
+      lastrpat  = 0.
+      lastspat  = 0.
+      thisylpat = 0.
+      stemhpat  = 0.
+      roothpat  = 0.
+      tempcpat  = 0.
+      ailcbpat  = 0.
+      bmasvpat  = 0.
+      veghpat   = 0.
+      rootdpat  = 0.
+!
+      prefpat   = 0.
+      newfpat   = 0.
+!
+      cvegpat   = 0.
+      cdebpat   = 0.
+      chumpat   = 0.
 #endif
 
-      SFRCPAL = 1.
-      QSRCRAT = 1.
-      QSRCRM1 = 1. 
-      QSRCM   = 1. 
-      QSRC0   = 1. 
-      QSCL0   = 1. 
-      QSCLM   = 1. 
-      DO L=1,ILEV
-         QSRCRATL(L) = 0.
-      ENDDO
-C
-      DO N=1,NTRAC
-        XSRCRAT(N)=1.
-        XSRCRM1(N)=1.
-        XSRC0  (N)=1.
-        XSRCM  (N)=1.
-        XSCL0  (N)=1.
-        XSCLM  (N)=1.
-        DO L=1,ILEV
-           XSRCRATL(L,N) = 0.
-        ENDDO
-C
-        CALL PKZEROS2(XSFXPAK(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XSFXPAL(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XSRFPAL(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XTPFPAM(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XTPHPAM(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XTVIPAM(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XTPTPAM(1,N)  ,IJPAK,   1)
-        CALL PKZEROS2(XWF0PAL(1,1,N),IJPAK,ILEV)
-        CALL PKZEROS2(XWFMPAL(1,1,N),IJPAK,ILEV)
-C
-      ENDDO
+sfrcpal = 1.
+qsrcrat = 1.
+qsrcrm1 = 1.
+qsrcm   = 1.
+qsrc0   = 1.
+qscl0   = 1.
+qsclm   = 1.
+do l = 1,ilev
+  qsrcratl(l) = 0.
+end do
+!
+do n = 1,ntrac
+  xsrcrat(n) = 1.
+  xsrcrm1(n) = 1.
+  xsrc0  (n) = 1.
+  xsrcm  (n) = 1.
+  xscl0  (n) = 1.
+  xsclm  (n) = 1.
+  do l = 1,ilev
+    xsrcratl(l,n) = 0.
+  end do
+  !
+  call pkzeros2(xsfxpak(1,n)  ,ijpak,   1)
+  call pkzeros2(xsfxpal(1,n)  ,ijpak,   1)
+  call pkzeros2(xsrfpal(1,n)  ,ijpak,   1)
+  call pkzeros2(xtpfpam(1,n)  ,ijpak,   1)
+  call pkzeros2(xtphpam(1,n)  ,ijpak,   1)
+  call pkzeros2(xtvipam(1,n)  ,ijpak,   1)
+  call pkzeros2(xtptpam(1,n)  ,ijpak,   1)
+  call pkzeros2(xwf0pal(1,1,n),ijpak,ilev)
+  call pkzeros2(xwfmpal(1,1,n),ijpak,ilev)
+  !
+end do
 #if (defined(pla) && defined(pam))
-      CALL PKZEROS2(SSLDPAK,IJPAK,ILEV)
-      CALL PKZEROS2(RESSPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VESSPAK,IJPAK,ILEV)
-      CALL PKZEROS2(DSLDPAK,IJPAK,ILEV)
-      CALL PKZEROS2(REDSPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VEDSPAK,IJPAK,ILEV)
-      CALL PKZEROS2(BCLDPAK,IJPAK,ILEV)
-      CALL PKZEROS2(REBCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VEBCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(OCLDPAK,IJPAK,ILEV)
-      CALL PKZEROS2(REOCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VEOCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(AMLDPAK,IJPAK,ILEV)
-      CALL PKZEROS2(REAMPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VEAMPAK,IJPAK,ILEV)
-      CALL PKZEROS2(FR1PAK ,IJPAK,ILEV)
-      CALL PKZEROS2(FR2PAK ,IJPAK,ILEV)
-      CALL PKZEROS2(ZCDNPAK,IJPAK,ILEV)
-      CALL PKZEROS2(BCICPAK,IJPAK,ILEV)
-      DO ISF=1,KEXTT
-        OEDNPAK(:,:,ISF)=YNA
-        OERCPAK(:,:,ISF)=YNA
-      ENDDO
-      OIDNPAK=YNA
-      OIRCPAK=YNA
-      CALL PKZEROS2(SVVBPAK,IJPAK,ILEV)
-      PSVVPAK=YNA 
-      CALL PKZEROS2(QGVBPAK,IJPAK,ILEV)
-      CALL PKZEROS2(QDVBPAK,IJPAK,ILEV)
-      CALL PKZEROS2(OGVBPAK,IJPAK,ILEV)
-      DO ISI=1,ISAINTT
-        CALL PKZEROS2(PNVBPAK(1,1,ISI),IJPAK,ILEV)
-        CALL PKZEROS2(QNVBPAK(1,1,ISI),IJPAK,ILEV)
-        CALL PKZEROS2(ONVBPAK(1,1,ISI),IJPAK,ILEV)
-        DO K=1,KINTT
-          CALL PKZEROS2(PSVBPAK(1,1,ISI,K),IJPAK,ILEV)
-          CALL PKZEROS2(QSVBPAK(1,1,ISI,K),IJPAK,ILEV)
-          CALL PKZEROS2(OSVBPAK(1,1,ISI,K),IJPAK,ILEV)
-        ENDDO
-      ENDDO
-      DO ISF=1,NRMFLD
-        CALL PKZEROS2(SVMBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(QGMBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(QDMBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(OGMBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(SVCBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(QGCBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(QDCBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(OGCBPAK(1,1,ISF),IJPAK,ILEV)
-        DO ISI=1,ISAINTT
-          CALL PKZEROS2(PNMBPAK(1,1,ISI,ISF),IJPAK,ILEV)
-          CALL PKZEROS2(QNMBPAK(1,1,ISI,ISF),IJPAK,ILEV)
-          CALL PKZEROS2(ONMBPAK(1,1,ISI,ISF),IJPAK,ILEV)
-          CALL PKZEROS2(PNCBPAK(1,1,ISI,ISF),IJPAK,ILEV)
-          CALL PKZEROS2(QNCBPAK(1,1,ISI,ISF),IJPAK,ILEV)
-          CALL PKZEROS2(ONCBPAK(1,1,ISI,ISF),IJPAK,ILEV)
-          DO K=1,KINTT
-            CALL PKZEROS2(PSMBPAK(1,1,ISI,K,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(QSMBPAK(1,1,ISI,K,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(OSMBPAK(1,1,ISI,K,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(PSCBPAK(1,1,ISI,K,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(QSCBPAK(1,1,ISI,K,ISF),IJPAK,ILEV)
-            CALL PKZEROS2(OSCBPAK(1,1,ISI,K,ISF),IJPAK,ILEV)
-          ENDDO
-        ENDDO
-      ENDDO
-      DO ISF=1,KEXTT
-        CALL PKZEROS2(DEVBPAK(1,1,ISF),IJPAK,ILEV)
-        PDEVPAK(:,:,ISF)=YNA
-        DO ISG=1,NRMFLD
-          CALL PKZEROS2(DEMBPAK(1,1,ISF,ISG),IJPAK,ILEV)
-          CALL PKZEROS2(DECBPAK(1,1,ISF,ISG),IJPAK,ILEV)
-        ENDDO
-      ENDDO
-      CALL PKZEROS2(DIVBPAK,IJPAK,ILEV)
-      PDIVPAK=YNA
-      DO ISF=1,NRMFLD
-        CALL PKZEROS2(DIMBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(DICBPAK(1,1,ISF),IJPAK,ILEV)
-      ENDDO
-      DO ISF=1,KEXTT
-        REVBPAK(:,:,ISF)=YNA
-        PREVPAK(:,:,ISF)=YNA
-        DO ISG=1,NRMFLD
-          CALL PKZEROS2(REMBPAK(1,1,ISF,ISG),IJPAK,ILEV)
-          CALL PKZEROS2(RECBPAK(1,1,ISF,ISG),IJPAK,ILEV)
-        ENDDO
-      ENDDO
-      RIVBPAK=YNA
-      PRIVPAK=YNA
-      DO ISF=1,NRMFLD
-        CALL PKZEROS2(RIMBPAK(1,1,ISF),IJPAK,ILEV)
-        CALL PKZEROS2(RICBPAK(1,1,ISF),IJPAK,ILEV)
-      ENDDO
+      call pkzeros2(ssldpak,ijpak,ilev)
+      call pkzeros2(resspak,ijpak,ilev)
+      call pkzeros2(vesspak,ijpak,ilev)
+      call pkzeros2(dsldpak,ijpak,ilev)
+      call pkzeros2(redspak,ijpak,ilev)
+      call pkzeros2(vedspak,ijpak,ilev)
+      call pkzeros2(bcldpak,ijpak,ilev)
+      call pkzeros2(rebcpak,ijpak,ilev)
+      call pkzeros2(vebcpak,ijpak,ilev)
+      call pkzeros2(ocldpak,ijpak,ilev)
+      call pkzeros2(reocpak,ijpak,ilev)
+      call pkzeros2(veocpak,ijpak,ilev)
+      call pkzeros2(amldpak,ijpak,ilev)
+      call pkzeros2(reampak,ijpak,ilev)
+      call pkzeros2(veampak,ijpak,ilev)
+      call pkzeros2(fr1pak ,ijpak,ilev)
+      call pkzeros2(fr2pak ,ijpak,ilev)
+      call pkzeros2(zcdnpak,ijpak,ilev)
+      call pkzeros2(bcicpak,ijpak,ilev)
+      do isf = 1,kextt
+        oednpak(:,:,isf) = yna
+        oercpak(:,:,isf) = yna
+      end do
+      oidnpak = yna
+      oircpak = yna
+      call pkzeros2(svvbpak,ijpak,ilev)
+      psvvpak = yna
+      call pkzeros2(qgvbpak,ijpak,ilev)
+      call pkzeros2(qdvbpak,ijpak,ilev)
+      call pkzeros2(ogvbpak,ijpak,ilev)
+      do isi = 1,isaintt
+        call pkzeros2(pnvbpak(1,1,isi),ijpak,ilev)
+        call pkzeros2(qnvbpak(1,1,isi),ijpak,ilev)
+        call pkzeros2(onvbpak(1,1,isi),ijpak,ilev)
+        do k = 1,kintt
+          call pkzeros2(psvbpak(1,1,isi,k),ijpak,ilev)
+          call pkzeros2(qsvbpak(1,1,isi,k),ijpak,ilev)
+          call pkzeros2(osvbpak(1,1,isi,k),ijpak,ilev)
+        end do
+      end do
+      do isf = 1,nrmfld
+        call pkzeros2(svmbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(qgmbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(qdmbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(ogmbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(svcbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(qgcbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(qdcbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(ogcbpak(1,1,isf),ijpak,ilev)
+        do isi = 1,isaintt
+          call pkzeros2(pnmbpak(1,1,isi,isf),ijpak,ilev)
+          call pkzeros2(qnmbpak(1,1,isi,isf),ijpak,ilev)
+          call pkzeros2(onmbpak(1,1,isi,isf),ijpak,ilev)
+          call pkzeros2(pncbpak(1,1,isi,isf),ijpak,ilev)
+          call pkzeros2(qncbpak(1,1,isi,isf),ijpak,ilev)
+          call pkzeros2(oncbpak(1,1,isi,isf),ijpak,ilev)
+          do k = 1,kintt
+            call pkzeros2(psmbpak(1,1,isi,k,isf),ijpak,ilev)
+            call pkzeros2(qsmbpak(1,1,isi,k,isf),ijpak,ilev)
+            call pkzeros2(osmbpak(1,1,isi,k,isf),ijpak,ilev)
+            call pkzeros2(pscbpak(1,1,isi,k,isf),ijpak,ilev)
+            call pkzeros2(qscbpak(1,1,isi,k,isf),ijpak,ilev)
+            call pkzeros2(oscbpak(1,1,isi,k,isf),ijpak,ilev)
+          end do
+        end do
+      end do
+      do isf = 1,kextt
+        call pkzeros2(devbpak(1,1,isf),ijpak,ilev)
+        pdevpak(:,:,isf) = yna
+        do isg = 1,nrmfld
+          call pkzeros2(dembpak(1,1,isf,isg),ijpak,ilev)
+          call pkzeros2(decbpak(1,1,isf,isg),ijpak,ilev)
+        end do
+      end do
+      call pkzeros2(divbpak,ijpak,ilev)
+      pdivpak = yna
+      do isf = 1,nrmfld
+        call pkzeros2(dimbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(dicbpak(1,1,isf),ijpak,ilev)
+      end do
+      do isf = 1,kextt
+        revbpak(:,:,isf) = yna
+        prevpak(:,:,isf) = yna
+        do isg = 1,nrmfld
+          call pkzeros2(rembpak(1,1,isf,isg),ijpak,ilev)
+          call pkzeros2(recbpak(1,1,isf,isg),ijpak,ilev)
+        end do
+      end do
+      rivbpak = yna
+      privpak = yna
+      do isf = 1,nrmfld
+        call pkzeros2(rimbpak(1,1,isf),ijpak,ilev)
+        call pkzeros2(ricbpak(1,1,isf),ijpak,ilev)
+      end do
 #if defined radforce
-      CALL PKZEROS2(SULIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(RSUIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VSUIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(F1SUPAK,IJPAK,ILEV)
-      CALL PKZEROS2(F2SUPAK,IJPAK,ILEV)
-      CALL PKZEROS2(BCLIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(RBCIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VBCIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(F1BCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(F2BCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(OCLIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(ROCIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(VOCIPAK,IJPAK,ILEV)
-      CALL PKZEROS2(F1OCPAK,IJPAK,ILEV)
-      CALL PKZEROS2(F2OCPAK,IJPAK,ILEV)
+      call pkzeros2(sulipak,ijpak,ilev)
+      call pkzeros2(rsuipak,ijpak,ilev)
+      call pkzeros2(vsuipak,ijpak,ilev)
+      call pkzeros2(f1supak,ijpak,ilev)
+      call pkzeros2(f2supak,ijpak,ilev)
+      call pkzeros2(bclipak,ijpak,ilev)
+      call pkzeros2(rbcipak,ijpak,ilev)
+      call pkzeros2(vbcipak,ijpak,ilev)
+      call pkzeros2(f1bcpak,ijpak,ilev)
+      call pkzeros2(f2bcpak,ijpak,ilev)
+      call pkzeros2(oclipak,ijpak,ilev)
+      call pkzeros2(rocipak,ijpak,ilev)
+      call pkzeros2(vocipak,ijpak,ilev)
+      call pkzeros2(f1ocpak,ijpak,ilev)
+      call pkzeros2(f2ocpak,ijpak,ilev)
 #endif
 #endif
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

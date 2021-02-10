@@ -1,225 +1,228 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE CORE15DI(J, JOFF,
-     1  FOUR1D,   NLEVI,
-     2 ITRSPEC, NTRSPEC,  
-     3  ALFMOD,    SREF,    SPOW,    SMIN,   QMIN,
-     4  FOURD1,  FOURD2,  FOURD3,  NLEVO1, NLEVO2,  NLEVO3             )
-C
-C     * JUL 27/2019 - M.LAZARE. Remove {COM,CSP,CSN} parmsub variables.
-C     * MAY 04/2010 - M.LAZARE. NEW VERSION FOR GCM15I:
-C     *                         - CALL TO NEW COM15I.
-C     * FEB 23/2009 - M.LAZARE. PREVIOUS VERSION CORE15DH FOR GCM15H:
-C     *                         - CALL TO NEW COM15H.
-C     * DEC 21/2007 - M.LAZARE. PREVIOUS VERSION CORE15DG FOR GCM15G:
-C     *                         - REVISED CALL TO NEW HSCALA5.
-C     *                         - REMOVE CODE RELATED TO S/L. 
-C     *                         - CALL TO NEW COM15G. 
-C     * JUN 13/2006 - M.LAZARE. PREVIOUS VERSION CORE15DF FOR GCM15F:
-C     *                         - QMIN PASSED IN AS WELL.
-C     *                         - CALLS "COM15F" INSTEAD OF "COM13C".
-C     *                         - CALLS NEW HSCALA4 WITH NO AH,BH,
-C     *                           TGD,PRESSGD.
-C     * MAY 07/2006 - M.LAZARE. PREVIOUS VERSION CORE15DC FOR GCM15E: 
-C     *                         - BASED ON CORE15DB EXCEPT CALLS 
-C     *                           HSCALA3 INSTEAD OF HSCALA2.
-C     * FEB 21/2004 - M.LAZARE. PREVIOUS VERSION CORE15DB FOR GCM15D.
-C     
-C     * THIS ROUTINE DOES THE SPECTRAL TRANSFORM (SP->GG) COMPONENT
-C     * OF THE NON-LINEAR DYNAMICS CORE. IT IS EXECUTED IN PARALLEL.
-C     * WORK ARRAYS HAD TO BE MADE PRIVATE FOR EACH PROCESSOR.
-C     * THE USE OF DYNAMIC MEMORY ALLOCATION FOR THESE ARRAYS PROVIDES 
-C     * THAT AND ALSO A BETTER USE OF THE MEMORY. SOME WORK ARRAYS ARE 
-C     * STILL DECLARED BY COMMON BLOCKS BUT THE USE OF "THREADPRIVATE"
-C     * MAKES THEM PRIVATE TOO.
-C
-C     * DICTIONARY FOR THE ARGUMENTS OF THIS ROUTINE
-C     * --------------------------------------------
-C
-C            ***  INPUT ARGUMENTS ***
-C                 ---------------
-C
-C     -------------------------------------------------------------------
-C
-C         NAME       TYPE    SIGNIFICATION
-C     * ---------  -------   ------------- 
-C     * J        : INTEGER  : CURRENT LATITUDE SET INDEX.
-C     *
-C     * FOUR1D   : REAL     : FOURIER COMPONENTS OF PROGNOSTIC VARIABLES
-C     *                       FOR THIS NODE LATITUDE SET (SIZE 
-C     *                       (2,NLEVI,ILATD,ILHD)
-C     * JOFF     : INTEGER  : OFFSET INTO NODE LATITUDE SPACE FOR A
-C     *                       GIVEN TASK.
-C     * ITRSPEC  : INTEGER  : SWITCH FOR SPECTRAL TRACERS.
-C     * NTRSPEC  : INTEGER  : NUMBER OF SPECTRALLY-ADVECTED TRACERS.
-C     * ALFMOD   : REAL     : WEIGHT USE IN VERTICAL DISCRETIZATION.
-C     * SREF     : REAL     : REFERENCE MOISTURE VALUE FOR QHYB.
-C     * SPOW     : REAL     : REFERENCE POWER    VALUE FOR QHYB.
-C     * SMIN     : REAL     : MINIMUM   MOISTURE VALUE FOR QHYB.
+subroutine core15di(j, joff, &
+                          four1d,   nlevi, &
+                          itrspec, ntrspec, &
+                          alfmod,    sref,    spow,    smin,   qmin, &
+                          fourd1,  fourd2,  fourd3,  nlevo1, nlevo2,  nlevo3)
+  !
+  !     * jul 27/2019 - m.lazare. remove {com,csp,csn} parmsub variables.
+  !     * may 04/2010 - m.lazare. new version for gcm15i:
+  !     *                         - call to new com15i.
+  !     * feb 23/2009 - m.lazare. previous version core15dh for gcm15h:
+  !     *                         - call to new com15h.
+  !     * dec 21/2007 - m.lazare. previous version core15dg for gcm15g:
+  !     *                         - revised call to new hscala5.
+  !     *                         - remove code related to s/l.
+  !     *                         - call to new com15g.
+  !     * jun 13/2006 - m.lazare. previous version core15df for gcm15f:
+  !     *                         - qmin passed in as well.
+  !     *                         - calls "COM15F" instead of "COM13C".
+  !     *                         - calls new hscala4 with no ah,bh,
+  !     *                           tgd,pressgd.
+  !     * may 07/2006 - m.lazare. previous version core15dc for gcm15e:
+  !     *                         - based on core15db except calls
+  !     *                           hscala3 instead of hscala2.
+  !     * feb 21/2004 - m.lazare. previous version core15db for gcm15d.
+  !
+  !     * this routine does the spectral transform (sp->gg) component
+  !     * of the non-linear dynamics core. it is executed in parallel.
+  !     * work arrays had to be made private for each processor.
+  !     * the use of dynamic memory allocation for these arrays provides
+  !     * that and also a better use of the memory. some work arrays are
+  !     * still declared by common blocks but the use of "THREADPRIVATE"
+  !     * makes them private too.
+  !
+  !     * dictionary for the arguments of this routine
+  !     * --------------------------------------------
+  !
+  !            ***  input arguments ***
+  !                 ---------------
+  !
+  !     -------------------------------------------------------------------
+  !
+  !         name       type    signification
+  !     * ---------  -------   -------------
+  !     * j        : integer  : current latitude set index.
+  !     *
+  !     * four1d   : real     : fourier components of prognostic variables
+  !     *                       for this node latitude set (size
+  !     *                       (2,nlevi,ilatd,ilhd)
+  !     * joff     : integer  : offset into node latitude space for a
+  !     *                       given task.
+  !     * itrspec  : integer  : switch for spectral tracers.
+  !     * ntrspec  : integer  : number of spectrally-advected tracers.
+  !     * alfmod   : real     : weight use in vertical discretization.
+  !     * sref     : real     : reference moisture value for qhyb.
+  !     * spow     : real     : reference power    value for qhyb.
+  !     * smin     : real     : minimum   moisture value for qhyb.
 
-C            ***  OUTPUT  ARGUMENTS ***
-C                 -----------------
+  !            ***  output  arguments ***
+  !                 -----------------
 
-C     * FOURD1   : REAL     : FOURIER COMPONENTS OF VARIABLE SET #1
-C     *                       FOR THIS NODE LATITUDE SET (SIZE 
-C     *                       (2,NLEVO1,ILATD,ILHD)
-C     * FOURD2   : REAL     : FOURIER COMPONENTS OF VARIABLE SET #2
-C     *                       FOR THIS NODE LATITUDE SET (SIZE 
-C     *                       (2,NLEVO2,ILATD,ILHD)
-C     * FOURD3   : REAL     : FOURIER COMPONENTS OF VARIABLE SET #3
-C     *                       FOR THIS NODE LATITUDE SET (SIZE 
-C     *                       (2,NLEVO3,ILATD,ILHD)
-C
-C     -------------------------------------------------------------------
-C
-      USE MSIZES
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-C     * OUTPUT FOURIER ARRAYS (PASSED AND USED AS REAL).
-C
-      REAL FOURD1(2,NLEVO1,ILATD,ILHD)
-      REAL FOURD2(2,NLEVO2,ILATD,ILHD)
-      REAL FOURD3(2,NLEVO3,ILATD,ILHD)
-C
-C     * INPUT FOURIER ARRAY (PASSED AND USED AS REAL).
-C
-      REAL FOUR1D(2,NLEVI, ILATD,ILHD)	!<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     * fourd1   : real     : fourier components of variable set #1
+  !     *                       for this node latitude set (size
+  !     *                       (2,nlevo1,ilatd,ilhd)
+  !     * fourd2   : real     : fourier components of variable set #2
+  !     *                       for this node latitude set (size
+  !     *                       (2,nlevo2,ilatd,ilhd)
+  !     * fourd3   : real     : fourier components of variable set #3
+  !     *                       for this node latitude set (size
+  !     *                       (2,nlevo3,ilatd,ilhd)
+  !
+  !     -------------------------------------------------------------------
+  !
+  use msizes
+  !
+  implicit real (a - h,o - z),  integer (i - n)
+  !
+  !     * output fourier arrays (passed and used as real).
+  !
+  real, dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
+  real, dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
+  real, dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
+  !
+  !     * input fourier array (passed and used as real).
+  !
+  real, dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C     * DYNAMIC MEMORY POINTER FOR SCRATCH ARRAY "SC".
+  !     * dynamic memory pointer for scratch array "SC".
 
-      REAL, ALLOCATABLE, DIMENSION(:) :: SC
-C
-C     * ASSOCIATED "ROW" VECTORS FOR MULTI-LATITUDE FORMULATION.
-C
-      REAL*8 COSJD(ILG_TD)
+  real, allocatable, dimension(:) :: sc !<
+  !
+  !     * associated "ROW" vectors for multi-latitude formulation.
+  !
+  real*8 , dimension(ilg_td) :: cosjd !<
 
 #include "com15i.h"
 #include "com13dc.h"
-C---------------------------------------------------------------------
-C     * GET MEMORY DYNAMICALLY FOR THE SCRATCH ARRAY "SC".
+  !---------------------------------------------------------------------
+  !     * get memory dynamically for the scratch array "SC".
 
-      ALLOCATE(SC(LEN_MAXD))
-C
-C     * CALCULATE COSJD FOR EACH POINT IN A MULTI-LATITUDE FORMULATION.
-C     * THIS IS USED FOR CONVERSION FROM MODEL <-> REAL WINDS.
-C     * *** NOTE!!! *** NO CHAINING DONE FOR DYNAMICS!!!
-C
-      NI=0
-      DO 110 NJ=1,NLATJD
-          DO 100 I=1,LONSLD
-              NI=NI+1 
-              COSJD(NI) = CLD(NJ,J)
-  100     CONTINUE      
-  110 CONTINUE
-C
-C     * ZERO OUT TENDENCIES BEFORE STARTING TO ACCUMULATE.
-C
-      DO 260 L=1,ILEV
-      DO 260 I=1,ILGD
-          TTGD(I,L) = 0.
-          UTGD(I,L) = 0.
-          VTGD(I,L) = 0.
- 260  CONTINUE 
+  allocate(sc(len_maxd))
+  !
+  !     * calculate cosjd for each point in a multi-latitude formulation.
+  !     * this is used for conversion from model <-> real :: winds.
+  !     * *** note !! ! *** NO CHAINING DONE FOR DYNAMICS !! !
+  !
+  ni = 0
+  do nj = 1,nlatjd
+    do i = 1,lonsld
+      ni = ni + 1
+      cosjd(ni) = cld(nj,j)
+    end do ! loop 100
+  end do ! loop 110
+  !
+  !     * zero out tendencies before starting to accumulate.
+  !
+  do l = 1,ilev
+    do i = 1,ilgd
+      ttgd(i,l) = 0.
+      utgd(i,l) = 0.
+      vtgd(i,l) = 0.
+    end do
+  end do ! loop 260
 
-      DO 265 L=1,LEVS
-      DO 265 I=1,ILGD
-          ESTGD(I,L) = 0.
- 265  CONTINUE
+  do l = 1,levs
+    do i = 1,ilgd
+      estgd(i,l) = 0.
+    end do
+  end do ! loop 265
 
-      DO 270 N=1,NTRSPEC
-      DO 270 L=1,ILEV
-      DO 270 I=1,ILGD
-          TRACTGD(I,L,N) = 0.
- 270  CONTINUE
-C
-C     * COMPUTE GRID POINT VALUES FROM SPECTRAL COEFF.
-C     * CONVERT WIND IMAGES TO REAL WINDS FOR NON-LINEAR DYNAMICS.
-C
-      CALL FOURF(PRESSGD,FOUR1D,NLEVI,
-     1           ILHD,LONSLD,LMTOTAL,
-     2           IFAXD,TRIGSD,NLATJD,ILATD,JOFF,
-     3           SC(IXD(1)),SC(IXD(2))          )
-      CALL IMVRAI2 (UGD,VGD,PSDLGD,PSDPGD,COSJD,ILGD,LOND,ILEV,A)
-C
-      DO 320 I=1,LOND
-          PRESSGD(I)=EXP(PRESSGD(I))
-  320 CONTINUE
-C
-C     * MAIN CALCULATIONS.
-C
-      CALL SIGCALH (
-     1              DSGJ,DSHJ,DLNSGJ,
-     2              D1SGJ,A1SGJ,B1SGJ,
-     3              D2SGJ,A2SGJ,B2SGJ,
-     4              ILGD, LOND, ILEV,
-     5              PTOIT,
-     6              PRESSGD,AG,BG,AH,BH,ALFMOD
-     7              )
-C
-      CALL HSCALA5 (
-     1              SC(ID(16)),ESGD,1,LOND,ILGD,ILEV,LEVS,
-     2              MOIST,.TRUE.,SREF,SPOW,QMIN,SMIN)
+  do n = 1,ntrspec
+    do l = 1,ilev
+      do i = 1,ilgd
+        tractgd(i,l,n) = 0.
+      end do
+    end do
+  end do ! loop 270
+  !
+  !     * compute grid point values from spectral coeff.
+  !     * convert wind images to real :: winds for non-linear dynamics.
+  !
+  call fourf(pressgd,four1d,nlevi, &
+                 ilhd,lonsld,lmtotal, &
+                 ifaxd,trigsd,nlatjd,ilatd,joff, &
+                 sc(ixd(1)),sc(ixd(2))          )
+  call imvrai2 (ugd,vgd,psdlgd,psdpgd,cosjd,ilgd,lond,ilev,a)
+  !
+  do i = 1,lond
+    pressgd(i) = exp(pressgd(i))
+  end do ! loop 320
+  !
+  !     * main calculations.
+  !
+  call sigcalh ( &
+                    dsgj,dshj,dlnsgj, &
+                    d1sgj,a1sgj,b1sgj, &
+                    d2sgj,a2sgj,b2sgj, &
+                    ilgd, lond, ilev, &
+                    ptoit, &
+                    pressgd,ag,bg,ah,bh,alfmod &
+                    )
+  !
+  call hscala5 ( &
+                    sc(id(16)),esgd,1,lond,ilgd,ilev,levs, &
+                    moist,.true.,sref,spow,qmin,smin)
 
-      CALL DYNCAL4D(
-     1              UTGD, VTGD, TTGD, ESTGD,  PSTGD, TRACTGD,
-     2              XUTG, XVTG, EG,   TUTG,   TVTG,
-     3              SUTG, SVTG,
-     4              ILGD, LOND, ILEV, LEVS,ITRSPEC,  NTRSPEC,
-     5              PGD,  CGD,  UGD,  VGD,     TGD,  ESGD, 
-     6              PRESSGD, PSDLGD, PSDPGD, TRACGD,
-     7              SC(ID( 1)),SC(ID( 2)),SC(ID( 3)),SC(ID( 4)),
-     8              SC(ID( 5)),SC(ID(16)),SC(ID(17)),SC(ID(18)),
-     9              SC(ID(19)), DSGJ, DSHJ, DLNSGJ,
-     A              D1SGJ, A1SGJ, B1SGJ, D2SGJ, A2SGJ, B2SGJ,
-     B              DB, D2B, 0., RGAS,RGASV,CPRES,CPRESV,GRAV,J)
-C
-C     * RESCALE TENDENCY TERMS IN OLD TRADITION.
-C
-      CALL VRAIMA3(VTGD,UTGD,TUTG,TVTG,EG,TTGD,SUTG,SVTG,XUTG,XVTG,
-     1             ITRSPEC,NTRSPEC,ILGD,LOND,ILEV,LEVS,COSJD,A)
-C
-C     * FOURIER TRANSFORM OF DYNAMICS GRID TENDENCIES.
-C  
-      CALL FOURB(FOURD1,TTGD,NLEVO1,
-     1           ILHD,NLATJD,ILATD,JOFF,LMTOTAL,
-     2           LONSLD,IFAXD,TRIGSD,
-     3           SC(IXD(1)),SC(IXD(2))               )
-      CALL FOURB(FOURD2,TVTG,NLEVO2,
-     1           ILHD,NLATJD,ILATD,JOFF,LMTOTAL,
-     2           LONSLD,IFAXD,TRIGSD,
-     3           SC(IXD(1)),SC(IXD(2))               )
-      CALL FOURB(FOURD3,TUTG,NLEVO3,
-     1           ILHD,NLATJD,ILATD,JOFF,LMTOTAL,
-     2           LONSLD,IFAXD,TRIGSD,
-     3           SC(IXD(1)),SC(IXD(2))               )
+  call dyncal4d( &
+                    utgd, vtgd, ttgd, estgd,  pstgd, tractgd, &
+                    xutg, xvtg, eg,   tutg,   tvtg, &
+                    sutg, svtg, &
+                    ilgd, lond, ilev, levs,itrspec,  ntrspec, &
+                    pgd,  cgd,  ugd,  vgd,     tgd,  esgd, &
+                    pressgd, psdlgd, psdpgd, tracgd, &
+                    sc(id(1)),sc(id(2)),sc(id(3)),sc(id(4)), &
+                    sc(id(5)),sc(id(16)),sc(id(17)),sc(id(18)), &
+                    sc(id(19)), dsgj, dshj, dlnsgj, &
+                    d1sgj, a1sgj, b1sgj, d2sgj, a2sgj, b2sgj, &
+                    db, d2b, 0., rgas,rgasv,cpres,cpresv,grav,j)
+  !
+  !     * rescale tendency terms in old tradition.
+  !
+  call vraima3(vtgd,utgd,tutg,tvtg,eg,ttgd,sutg,svtg,xutg,xvtg, &
+                   itrspec,ntrspec,ilgd,lond,ilev,levs,cosjd,a)
+  !
+  !     * fourier transform of dynamics grid tendencies.
+  !
+  call fourb(fourd1,ttgd,nlevo1, &
+                 ilhd,nlatjd,ilatd,joff,lmtotal, &
+                 lonsld,ifaxd,trigsd, &
+                 sc(ixd(1)),sc(ixd(2))               )
+  call fourb(fourd2,tvtg,nlevo2, &
+                 ilhd,nlatjd,ilatd,joff,lmtotal, &
+                 lonsld,ifaxd,trigsd, &
+                 sc(ixd(1)),sc(ixd(2))               )
+  call fourb(fourd3,tutg,nlevo3, &
+                 ilhd,nlatjd,ilatd,joff,lmtotal, &
+                 lonsld,ifaxd,trigsd, &
+                 sc(ixd(1)),sc(ixd(2))               )
 
-      DEALLOCATE(SC)
+  deallocate(sc)
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

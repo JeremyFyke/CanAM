@@ -1,84 +1,128 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      MODULE RELAX_PARM_DEFS
+module relax_parm_defs
 
-      !--- Slava Kharin  ...20 Sep 2018
+  !--- slava kharin  ...20 sep 2018
 
-      !-------------------------------------------------------------
-      !--- Set up namelists to hold relaxation parameters
-      !-------------------------------------------------------------
+  !-------------------------------------------------------------
+  !--- set up namelists to hold relaxation parameters
+  !-------------------------------------------------------------
 
-      !--- This module will hold a list of relaxation parameters
-      !--- used in the AGCM.
-      
-      !--- Define defaults.
+  !--- this module will hold a list of relaxation parameters
+  !--- used in the agcm.
 
-      integer :: 
-     &     relax_spc, relax_spc_bc,
-     &     relax_tg1, relax_tg1_bc,
-     &     relax_wg1, relax_wg1_bc,
-     &     relax_ocn, relax_ocn_bc,
-     &     iperiod_spc,
-     &     iperiod_lnd,iperiod_lnd_clm,
-     &     iperiod_ocn,iperiod_ocn_clm,
-     &     ntrunc_p,ntrunc_c,ntrunc_t,ntrunc_es,ntrunc_ps,
-     &     itrunc_tnd,itrunc_anl,ivfp
+  !--- define defaults.
 
-      real ::
-     &     relax_p,relax_c,relax_t,relax_es,relax_ps,
-     &     tauh_p, tauh_c, tauh_t, tauh_es, tauh_ps,
-     &     sgtop,shtop,
-     &     sgfullt_p,sgfullt_c,shfullt_t,shfullt_e,
-     &     sgdampt_p,sgdampt_c,shdampt_t,shdampt_e,
-     &     sgbot,shbot,
-     &     sgfullb_p,sgfullb_c,shfullb_t,shfullb_e,
-     &     sgdampb_p,sgdampb_c,shdampb_t,shdampb_e,
-     &     tauh_tg1,tauh_wg1,
-     &     tauh_sst,tauh_sic,tauh_edge,
-     &     rlx_sst,       rlx_sic,
-     &     rlx_tbeg,      rlx_tbei,      rlx_tbes,
-     &     rlc_tbeg,      rlc_tbei,      rlc_tbes,
-     &     rlx_sbeg,      rlx_sbei,      rlx_sbes,
-     &     rlc_sbeg,      rlc_sbei,      rlc_sbes
+  integer :: relax_spc !<
+  integer :: relax_spc_bc !<
+  integer :: relax_tg1 !<
+  integer :: relax_tg1_bc !<
+  integer :: relax_wg1 !<
+  integer :: relax_wg1_bc !<
+  integer :: relax_ocn !<
+  integer :: relax_ocn_bc !<
+  integer :: iperiod_spc !<
+  integer :: iperiod_lnd !<
+  integer :: iperiod_lnd_clm !<
+  integer :: iperiod_ocn !<
+  integer :: iperiod_ocn_clm !<
+  integer :: ntrunc_p !<
+  integer :: ntrunc_c !<
+  integer :: ntrunc_t !<
+  integer :: ntrunc_es !<
+  integer :: ntrunc_ps !<
+  integer :: itrunc_tnd !<
+  integer :: itrunc_anl !<
+  integer :: ivfp !<
 
-      !--- namelist used to read in parmsub parameters
-      !--- This namelist is read in init_relax_parm
+  real :: relax_p !<
+  real :: relax_c !<
+  real :: relax_t !<
+  real :: relax_es !<
+  real :: relax_ps !<
+  real :: tauh_p !<
+  real :: tauh_c !<
+  real :: tauh_t !<
+  real :: tauh_es !<
+  real :: tauh_ps !<
+  real :: sgtop !<
+  real :: shtop !<
+  real :: sgfullt_p !<
+  real :: sgfullt_c !<
+  real :: shfullt_t !<
+  real :: shfullt_e !<
+  real :: sgdampt_p !<
+  real :: sgdampt_c !<
+  real :: shdampt_t !<
+  real :: shdampt_e !<
+  real :: sgbot !<
+  real :: shbot !<
+  real :: sgfullb_p !<
+  real :: sgfullb_c !<
+  real :: shfullb_t !<
+  real :: shfullb_e !<
+  real :: sgdampb_p !<
+  real :: sgdampb_c !<
+  real :: shdampb_t !<
+  real :: shdampb_e !<
+  real :: tauh_tg1 !<
+  real :: tauh_wg1 !<
+  real :: tauh_sst !<
+  real :: tauh_sic !<
+  real :: tauh_edge !<
+  real :: rlx_sst !<
+  real :: rlx_sic !<
+  real :: rlx_tbeg !<
+  real :: rlx_tbei !<
+  real :: rlx_tbes !<
+  real :: rlc_tbeg !<
+  real :: rlc_tbei !<
+  real :: rlc_tbes !<
+  real :: rlx_sbeg !<
+  real :: rlx_sbei !<
+  real :: rlx_sbes !<
+  real :: rlc_sbeg !<
+  real :: rlc_sbei !<
+  real :: rlc_sbes !<
 
-      namelist /relax_parm/
-     &     relax_spc, relax_spc_bc,
-     &     relax_tg1, relax_tg1_bc,
-     &     relax_wg1, relax_wg1_bc,
-     &     relax_ocn, relax_ocn_bc,
-     &     iperiod_spc,
-     &     iperiod_lnd,iperiod_lnd_clm,
-     &     iperiod_ocn,iperiod_ocn_clm,
-     &     ntrunc_p,ntrunc_c,ntrunc_t,ntrunc_es,ntrunc_ps,
-     &     itrunc_tnd,itrunc_anl,ivfp,
-     &     relax_p,relax_c,relax_t,relax_es,relax_ps,
-     &     tauh_p, tauh_c, tauh_t, tauh_es, tauh_ps,
-     &     sgtop,shtop,
-     &     sgfullt_p,sgfullt_c,shfullt_t,shfullt_e,
-     &     sgdampt_p,sgdampt_c,shdampt_t,shdampt_e,
-     &     sgbot,shbot,
-     &     sgfullb_p,sgfullb_c,shfullb_t,shfullb_e,
-     &     sgdampb_p,sgdampb_c,shdampb_t,shdampb_e,
-     &     tauh_tg1,tauh_wg1,
-     &     tauh_sst,tauh_sic,tauh_edge,
-     &     rlx_sst,       rlx_sic,
-     &     rlx_tbeg,      rlx_tbei,      rlx_tbes,
-     &     rlc_tbeg,      rlc_tbei,      rlc_tbes,
-     &     rlx_sbeg,      rlx_sbei,      rlx_sbes,
-     &     rlc_sbeg,      rlc_sbei,      rlc_sbes
+  !--- namelist used to read in parmsub parameters
+  !--- this namelist is read in init_relax_parm
 
-      END MODULE RELAX_PARM_DEFS
+  namelist /relax_parm/ &
+      relax_spc, relax_spc_bc, &
+      relax_tg1, relax_tg1_bc, &
+      relax_wg1, relax_wg1_bc, &
+      relax_ocn, relax_ocn_bc, &
+      iperiod_spc, &
+      iperiod_lnd,iperiod_lnd_clm, &
+      iperiod_ocn,iperiod_ocn_clm, &
+      ntrunc_p,ntrunc_c,ntrunc_t,ntrunc_es,ntrunc_ps, &
+      itrunc_tnd,itrunc_anl,ivfp, &
+      relax_p,relax_c,relax_t,relax_es,relax_ps, &
+      tauh_p, tauh_c, tauh_t, tauh_es, tauh_ps, &
+      sgtop,shtop, &
+      sgfullt_p,sgfullt_c,shfullt_t,shfullt_e, &
+      sgdampt_p,sgdampt_c,shdampt_t,shdampt_e, &
+      sgbot,shbot, &
+      sgfullb_p,sgfullb_c,shfullb_t,shfullb_e, &
+      sgdampb_p,sgdampb_c,shdampb_t,shdampb_e, &
+      tauh_tg1,tauh_wg1, &
+      tauh_sst,tauh_sic,tauh_edge, &
+      rlx_sst,       rlx_sic, &
+      rlx_tbeg,      rlx_tbei,      rlx_tbes, &
+      rlc_tbeg,      rlc_tbei,      rlc_tbes, &
+      rlx_sbeg,      rlx_sbei,      rlx_sbes, &
+      rlc_sbeg,      rlc_sbei,      rlc_sbes
+
+end module relax_parm_defs
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,452 +1,451 @@
 #include "cppdef_config.h"
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE RESTART_CTEM(IN, LU,
-     1                       LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                       LEV, IBUF, IDAT, KOUNT, KHEM, GLL)
-C
-C     * May 21/2016 - M.Lazare.    FCANCPAT removed (not used).
-C     * Feb 14/2016 - M.Lazare.    New version for gcm19, based on
-C     *                            combination of RSTARTH, CTEM_INIT and
-C     *                            CTEM_WRITE_TS to make generalized
-C     *                            for CTEM now in CLASS.
-C     ==================================================================
-C     * READ/WRITE TS FILE
-C     ==================================================================
+subroutine restart_ctem(in, lu, &
+                              lct, lgt, lctem, lctg, lctemg, &
+                              lev, ibuf, idat, kount, khem, gll)
+  !
+  !     * may 21/2016 - m.lazare.    fcancpat removed (not used).
+  !     * feb 14/2016 - m.lazare.    new version for gcm19, based on
+  !     *                            combination of rstarth, ctem_init and
+  !     *                            ctem_write_ts to make generalized
+  !     *                            for ctem now in class.
+  !     ==================================================================
+  !     * read/write ts file
+  !     ==================================================================
 
-C     * READ OR WRITE RE-START CTEM FILE FOR THE CCRN GCM.
-C     * IN = +1, READ-IN
-C     * IN = -1, WRITE-OUT
-C
-      USE PSIZES_19
+  !     * read or write re-start ctem file for the ccrn gcm.
+  !     * in = +1, read-in
+  !     * in = -1, write-out
+  !
+  use psizes_19
 #if (defined(pla) && defined(pam))
-      USE COMPAR
+      use compar
 #endif
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
 #include "compak12.h"
-C     * COMMON BLOCK TO HOLD INFORMATION PERTINENT TO MPI.
-C     * IN PARTICULAR, THIS IS SHARED WITH THE I/O ROUTINES (FOR INPUT).
-C     * THESE VARIABLES ARE DEFINED IN SECTION 0.
-C
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
+  !     * common block to hold information pertinent to mpi.
+  !     * in particular, this is shared with the i/o routines (for input).
+  !     * these variables are defined in section 0.
+  !
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
 
-      INTEGER JBUF(8)
-      INTEGER LCT(NTLD*ICANP1)		!<Variable description\f$[units]\f$
-      INTEGER LGT(NTLD*IGND)		!<Variable description\f$[units]\f$
-      INTEGER LCTEM(NTLD*ICTEMP1)	!<Variable description\f$[units]\f$
-      INTEGER LCTG(NTLD*IGND*ICAN)	!<Variable description\f$[units]\f$
-      INTEGER LCTEMG(NTLD*IGND*ICTEM)	!<Variable description\f$[units]\f$
-C
-C     * WORK FIELD FOR I/O.
-C
-      REAL GLL(*)			!<Variable description\f$[units]\f$
-C
-C     * INPUT/OUTPUT WORK ARRAYS (MUST BE CONTIGUOUS).
-C
-      INTEGER IBUF(8)	!<Variable description\f$[units]\f$
-      INTEGER IDAT(1)	!<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      LOGICAL OK
-C-----------------------------------------------------------------------------------
-      IF (IN.EQ.+1)                                              THEN
+  integer, dimension(8) :: jbuf !<
+  integer :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
+  integer :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
+  integer :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
+  integer :: lctg(ntld*ignd*ican) !< Variable description\f$[units]\f$
+  integer :: lctemg(ntld*ignd*ictem) !< Variable description\f$[units]\f$
+  !
+  !     * work field for i/o.
+  !
+  real :: gll(*) !< Variable description\f$[units]\f$
+  !
+  !     * input/output work arrays (must be contiguous).
+  !
+  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, dimension(1) :: idat !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  logical :: ok !<
+  !-----------------------------------------------------------------------------------
+  if (in==+1) then
 
-C.........Read the label at the current file pointer then reposition the
-C         pointer at the start of this label
-C
-          CALL FBUFFIN (-LU,JBUF,-8,KK,KLEN)
-          IF(KK.GE.0) THEN
-            IBUFBAD=JBUF(3)
-            GO TO 500
-          ENDIF
-          ITIME=JBUF(2)
-          BACKSPACE (LU)
+    !.........read the label at the current file pointer then reposition the
+    !         pointer at the start of this label
+    !
+    call fbuffin (-lu,jbuf,-8,kk,klen)
+    if (kk>=0) then
+      ibufbad=jbuf(3)
+      go to 500
+    end if
+    itime=jbuf(2)
+    backspace (lu)
 
-C         *************************************************************
-C         * READ THE PACKED CTEM FIELDS *******************************
-C         *************************************************************
+    !         *************************************************************
+    !         * read the packed ctem fields *******************************
+    !         *************************************************************
 
-       CALL SETLAB(IBUF,NC4TO8("GRID"),ITIME,-1,-1,LONSL+1,NLAT,KHEM,0)
+    call setlab(ibuf,nc4to8("GRID"),itime,-1,-1,lonsl+1,nlat,khem,0)
 
-          NTLC1=NTLD*ICTEMP1
-          IBUF(3) = NC4TO8("CSOC")
-          CALL RPKPHS4(LU,SOILCPAT, NTLC1,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ntlc1=ntld*ictemp1
+    ibuf(3) = nc4to8("CSOC")
+    call rpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("CLTR")
-          CALL RPKPHS4(LU,LITRCPAT, NTLC1,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("CLTR")
+    call rpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          NTLC=NTLD*ICTEM
-          IBUF(3) = NC4TO8("CRTM")
-          CALL RPKPHS4(LU,ROOTCPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ntlc=ntld*ictem
+    ibuf(3) = nc4to8("CRTM")
+    call rpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("CSTM")
-          CALL RPKPHS4(LU,STEMCPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("CSTM")
+    call rpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("CGLF")
-          CALL RPKPHS4(LU,GLEAFCPAT, NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("CGLF")
+    call rpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("CBLF")
-          CALL RPKPHS4(LU,BLEAFCPAT, NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("CBLF")
+    call rpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HFHL")
-          CALL RPKPHS4(LU,FALLHPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HFHL")
+    call rpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HPAD")
-          CALL RPKPHS4(LU,POSPHPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HPAD")
+    call rpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HLST")
-          CALL RPKPHS4(LU,LEAFSPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HLST")
+    call rpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HGEF")
-          CALL RPKPHS4(LU,GROWTPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HGEF")
+    call rpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HCST")
-          CALL RPKPHS4(LU,LASTSPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HCST")
+    call rpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HCRT")
-          CALL RPKPHS4(LU,LASTRPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HCRT")
+    call rpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          IBUF(3) = NC4TO8("HLAI")
-          CALL RPKPHS4(LU,THISYLPAT, NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-C
-C         * THE FOLLOWING TWO SETS ARE FOR BARE-SOIL PFT'S (6,7) ONLY.
-C
-          STEMHPAT=0.
-          NTLC=NTLD*2
-          LCTEMX=NTLD*5+1
-          IBUF(3) = NC4TO8("HSHL")
-          CALL RPKPHS4(LU,STEMHPAT(1,1,6),NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM(LCTEMX),GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    ibuf(3) = nc4to8("HLAI")
+    call rpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
+    !
+    !         * THE FOLLOWING TWO SETS ARE FOR BARE-SOIL PFT'S (6,7) ONLY.
+    !
+    stemhpat=0.
+    ntlc=ntld*2
+    lctemx=ntld*5+1
+    ibuf(3) = nc4to8("HSHL")
+    call rpkphs4(lu,stemhpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem(lctemx),gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          ROOTHPAT=0.
-          IBUF(3) = NC4TO8("HRHL")
-          CALL RPKPHS4(LU,ROOTHPAT(1,1,6),NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM(LCTEMX),GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
-C
-C         * THE FOLLOWING SET IS FOR TWO COLD DAYS ONLY (1,2).
-C
-          TEMPCPAT=0.
-          IBUF(3) = NC4TO8("HTMP")
-          CALL RPKPHS4(LU,TEMPCPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                 LCTEM,GLL,OK)
-          IF (.NOT.OK )  THEN
-            IBUFBAD=IBUF(3)
-            GO TO 500
-          ENDIF
+    roothpat=0.
+    ibuf(3) = nc4to8("HRHL")
+    call rpkphs4(lu,roothpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem(lctemx),gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
+    !
+    !         * the following set is for two cold days only (1,2).
+    !
+    tempcpat=0.
+    ibuf(3) = nc4to8("HTMP")
+    call rpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                       lctem,gll,ok)
+    if (.not.ok) then
+      ibufbad=ibuf(3)
+      go to 500
+    end if
 
-          NTLC=NTLD*ICTEM
-C
-C         * Initialize seven CTEM extra fields which may not be in the restart.
-C
-          CFLUXCSPAT= 0.
-          CFLUXCGPAT= 0.
-          CO2CG1PAT = 0.
-          CO2CG2PAT = 0.
-          CO2CS1PAT = 0.
-          CO2CS2PAT = 0.
-          FCOLPAT   = 0.
-C
-C         * Read the label at the current file pointer then reposition the
-C         * pointer at the start of this label.
-C
-          CALL FBUFFIN (-LU,JBUF,-8,KK,KLEN)
-          IF(KK.GE.0) GO TO 500
-          BACKSPACE (LU)
-          IF (JBUF(3).NE.NC4TO8("ARCS")) THEN
-            GO TO 410
-          ELSE
+    ntlc=ntld*ictem
+    !
+    !         * initialize seven ctem extra fields which may not be in the restart.
+    !
+    cfluxcspat= 0.
+    cfluxcgpat= 0.
+    co2cg1pat = 0.
+    co2cg2pat = 0.
+    co2cs1pat = 0.
+    co2cs2pat = 0.
+    fcolpat   = 0.
+    !
+    !         * read the label at the current file pointer then reposition the
+    !         * pointer at the start of this label.
+    !
+    call fbuffin (-lu,jbuf,-8,kk,klen)
+    if (kk>=0) go to 500
+    backspace (lu)
+    if (jbuf(3)/=nc4to8("ARCS")) then
+      go to 410
+    else
 
-            IBUF(3) = NC4TO8("ARCS")
-            CALL RPKPHS4(LU,CFLUXCSPAT,NTLD,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCT,GLL,OK)
-C
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ibuf(3) = nc4to8("ARCS")
+      call rpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,lev, &
+                         lct,gll,ok)
+      !
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-            IBUF(3) = NC4TO8("ARCG")
-            CALL RPKPHS4(LU,CFLUXCGPAT,NTLD,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCT,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ibuf(3) = nc4to8("ARCG")
+      call rpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,lev, &
+                         lct,gll,ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-            NTLC=NTLD*ICTEM
-            IBUF(3) = NC4TO8("CCG1")
-            CALL RPKPHS4(LU,CO2CG1PAT,NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCTEM,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ntlc=ntld*ictem
+      ibuf(3) = nc4to8("CCG1")
+      call rpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                         lctem,gll,ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-            IBUF(3) = NC4TO8("CCG2")
-            CALL RPKPHS4(LU,CO2CG2PAT,NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCTEM,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ibuf(3) = nc4to8("CCG2")
+      call rpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                         lctem,gll,ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-            IBUF(3) = NC4TO8("CCS1")
-            CALL RPKPHS4(LU,CO2CS1PAT,NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCTEM,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ibuf(3) = nc4to8("CCS1")
+      call rpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                         lctem,gll,ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-            IBUF(3) = NC4TO8("CCS2")
-            CALL RPKPHS4(LU,CO2CS2PAT,NTLC,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCTEM,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ibuf(3) = nc4to8("CCS2")
+      call rpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,lev, &
+                         lctem,gll,ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-            IBUF(3) = NC4TO8("FCOL")
-            CALL RPKPHS4(LU,FCOLPAT,   NTLD,IBUF,LONSL,NLAT,ILAT,LEV,
-     1                   LCT,GLL,OK)
-            IF (.NOT.OK )  THEN
-              IBUFBAD=IBUF(3)
-              GO TO 500
-            ENDIF
+      ibuf(3) = nc4to8("FCOL")
+      call rpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,lev, &
+                         lct,gll,ok)
+      if (.not.ok) then
+        ibufbad=ibuf(3)
+        go to 500
+      end if
 
-          ENDIF
-  410     CONTINUE
+    end if
+410 continue
 
-  500     IF(.NOT.OK)                                 THEN
-            PRINT *, '0BAD RESTART ORDER FOR FIELD: ',IBUFBAD
-            CALL XIT('RESTART_CTEM',-50)
-          ENDIF
+    500     if (.not.ok) then
+      print *, '0BAD RESTART ORDER FOR FIELD: ',ibufbad
+      call xit('RESTART_CTEM',-50)
+    end if
 
-          CLOSE(LU)
-C----------------------------------------------------------------------
-      ELSE IF (IN.EQ.-1)                                         THEN
+    close(lu)
+    !----------------------------------------------------------------------
+  else if (in==-1) then
 
-C                         ========================
-C                         ========================
-C                         **** END OF THE JOB ****
-C                         ========================
-C                         ========================
+    !                         ========================
+    !                         ========================
+    !                         **** end of the job ****
+    !                         ========================
+    !                         ========================
 
-          OPEN(LU,FILE='NEWTS',FORM='UNFORMATTED')
-          REWIND LU
+    open(lu,file='NEWTS',form='UNFORMATTED')
+    rewind lu
 
-C         *************************************************************
-C         * WRITE THE PACKED PHYSICS **********************************
-C         *************************************************************
+    !         *************************************************************
+    !         * write the packed physics **********************************
+    !         *************************************************************
 
-       CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,-1,LONSL+1,NLAT,KHEM,0)
+    call setlab(ibuf,nc4to8("GRID"),kount,-1,-1,lonsl+1,nlat,khem,0)
 
-          NTLC1=NTLD*ICTEMP1
-          IBUF(3) = NC4TO8("CSOC")
-          CALL WPKPHS4(LU,SOILCPAT, NTLC1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ntlc1=ntld*ictemp1
+    ibuf(3) = nc4to8("CSOC")
+    call wpkphs4(lu,soilcpat, ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("CLTR")
-          CALL WPKPHS4(LU,LITRCPAT, NTLC1,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("CLTR")
+    call wpkphs4(lu,litrcpat, ntlc1,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          NTLC=NTLD*ICTEM
-          IBUF(3) = NC4TO8("CRTM")
-          CALL WPKPHS4(LU,ROOTCPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ntlc=ntld*ictem
+    ibuf(3) = nc4to8("CRTM")
+    call wpkphs4(lu,rootcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("CSTM")
-          CALL WPKPHS4(LU,STEMCPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("CSTM")
+    call wpkphs4(lu,stemcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("CGLF")
-          CALL WPKPHS4(LU,GLEAFCPAT, NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("CGLF")
+    call wpkphs4(lu,gleafcpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("CBLF")
-          CALL WPKPHS4(LU,BLEAFCPAT, NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("CBLF")
+    call wpkphs4(lu,bleafcpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HFHL")
-          CALL WPKPHS4(LU,FALLHPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HFHL")
+    call wpkphs4(lu,fallhpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HPAD")
-          CALL WPKPHS4(LU,POSPHPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HPAD")
+    call wpkphs4(lu,posphpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HLST")
-          CALL WPKPHS4(LU,LEAFSPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HLST")
+    call wpkphs4(lu,leafspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HGEF")
-          CALL WPKPHS4(LU,GROWTPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HGEF")
+    call wpkphs4(lu,growtpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HCST")
-          CALL WPKPHS4(LU,LASTSPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HCST")
+    call wpkphs4(lu,lastspat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HCRT")
-          CALL WPKPHS4(LU,LASTRPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HCRT")
+    call wpkphs4(lu,lastrpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          IBUF(3) = NC4TO8("HLAI")
-          CALL WPKPHS4(LU,THISYLPAT, NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
-C
-C         * THE FOLLOWING TWO SETS ARE FOR BARE-SOIL PFT'S (6,7) ONLY.
-C
-          NTLC=NTLD*2
-          LCTEMX=NTLD*5+1
-          IBUF(3) = NC4TO8("HSHL")
-          CALL WPKPHS4(LU,STEMHPAT(1,1,6),NTLC,IBUF,LONSL,NLAT,ILAT,
-     1                 ILEV,LEV,LCTEM(LCTEMX))
+    ibuf(3) = nc4to8("HLAI")
+    call wpkphs4(lu,thisylpat, ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
+    !
+    !         * THE FOLLOWING TWO SETS ARE FOR BARE-SOIL PFT'S (6,7) ONLY.
+    !
+    ntlc=ntld*2
+    lctemx=ntld*5+1
+    ibuf(3) = nc4to8("HSHL")
+    call wpkphs4(lu,stemhpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat, &
+                       ilev,lev,lctem(lctemx))
 
-          IBUF(3) = NC4TO8("HRHL")
-          CALL WPKPHS4(LU,ROOTHPAT(1,1,6),NTLC,IBUF,LONSL,NLAT,ILAT,
-     1                 ILEV,LEV,LCTEM(LCTEMX))
-C
-C         * THE FOLLOWING SET IS FOR TWO COLD DAYS ONLY (1,2).
-C
-          IBUF(3) = NC4TO8("HTMP")
-          CALL WPKPHS4(LU,TEMPCPAT,  NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCTEM)
+    ibuf(3) = nc4to8("HRHL")
+    call wpkphs4(lu,roothpat(1,1,6),ntlc,ibuf,lonsl,nlat,ilat, &
+                       ilev,lev,lctem(lctemx))
+    !
+    !         * the following set is for two cold days only (1,2).
+    !
+    ibuf(3) = nc4to8("HTMP")
+    call wpkphs4(lu,tempcpat,  ntlc,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lctem)
 
-          NTLC=NTLD*ICTEM
-          IBUF(3) = NC4TO8("ARCS")
-          CALL WPKPHS4(LU,CFLUXCSPAT,NTLD,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCT)
+    ntlc=ntld*ictem
+    ibuf(3) = nc4to8("ARCS")
+    call wpkphs4(lu,cfluxcspat,ntld,ibuf,lonsl,nlat,ilat,ilev, &
+                       lev,lct)
 
-          IBUF(3) = NC4TO8("ARCG")
-          CALL WPKPHS4(LU,CFLUXCGPAT,NTLD,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCT)
+    ibuf(3) = nc4to8("ARCG")
+    call wpkphs4(lu,cfluxcgpat,ntld,ibuf,lonsl,nlat,ilat,ilev, &
+                       lev,lct)
 
-          NTLC=NTLD*ICTEM
-          IBUF(3) = NC4TO8("CCG1")
-          CALL WPKPHS4(LU,CO2CG1PAT,NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCTEM)
+    ntlc=ntld*ictem
+    ibuf(3) = nc4to8("CCG1")
+    call wpkphs4(lu,co2cg1pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
+                       lev,lctem)
 
-          IBUF(3) = NC4TO8("CCG2")
-          CALL WPKPHS4(LU,CO2CG2PAT,NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCTEM)
+    ibuf(3) = nc4to8("CCG2")
+    call wpkphs4(lu,co2cg2pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
+                       lev,lctem)
 
-          IBUF(3) = NC4TO8("CCS1")
-          CALL WPKPHS4(LU,CO2CS1PAT,NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCTEM)
+    ibuf(3) = nc4to8("CCS1")
+    call wpkphs4(lu,co2cs1pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
+                       lev,lctem)
 
-          IBUF(3) = NC4TO8("CCS2")
-          CALL WPKPHS4(LU,CO2CS2PAT,NTLC,IBUF,LONSL,NLAT,ILAT,ILEV,
-     1                 LEV,LCTEM)
+    ibuf(3) = nc4to8("CCS2")
+    call wpkphs4(lu,co2cs2pat,ntlc,ibuf,lonsl,nlat,ilat,ilev, &
+                       lev,lctem)
 
-          IBUF(3) = NC4TO8("FCOL")
-          CALL WPKPHS4(LU,FCOLPAT,   NTLD,IBUF,LONSL,NLAT,ILAT,ILEV,LEV,
-     1                 LCT)
+    ibuf(3) = nc4to8("FCOL")
+    call wpkphs4(lu,fcolpat,   ntld,ibuf,lonsl,nlat,ilat,ilev,lev, &
+                       lct)
 
-        CLOSE(LU)
+    close(lu)
 
-      ENDIF
+  end if
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

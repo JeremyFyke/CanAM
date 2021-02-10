@@ -1,169 +1,168 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      SUBROUTINE READ_GHG_TIMESERIES()
+subroutine read_ghg_timeseries()
 
-! Purpose:
-!
-!-----------------------------------------------------------
-! Read in the greenhouse gas time-series file selected.
-!-----------------------------------------------------------
+  ! purpose:
+  !
+  !-----------------------------------------------------------
+  ! read in the greenhouse gas time-series file selected.
+  !-----------------------------------------------------------
 
-! Method:
-!
-!-----------------------------------------------------------
-! Read in all data from the specified file.  The expectation
-! is that the following data will be in the file in the 
-! following order with the following variable names.
-!
-! It is also assumed that the time-series are "padded" with an
-! extra points at the beginning and end so the values can be
-! interpolated.
-!
-! YRFR - Years associated with each time-series as year fractions
-!        i.e., 1990.5
-!  CO2 - Carbon dioxide
-!  CH4 - Methane
-!  N2O - Nitrous Oxide
-! CE11 - Effective CFC-11
-! CF11 - CFC-11
-! CF12 - CFC-12
-! F113 - CFC-113
-! F114 - CFC-114
-!-----------------------------------------------------------
+  ! method:
+  !
+  !-----------------------------------------------------------
+  ! read in all data from the specified file.  the expectation
+  ! is that the following data will be in the file in the
+  ! following order with the following variable names.
+  !
+  ! it is also assumed that the time-series are "padded" with an
+  ! extra points at the beginning and end so the values can be
+  ! interpolated.
+  !
+  ! yrfr - years associated with each time-series as year fractions
+  !        i.e., 1990.5
+  !  co2 - carbon dioxide
+  !  ch4 - methane
+  !  n2o - nitrous oxide
+  ! ce11 - effective cfc-11
+  ! cf11 - cfc-11
+  ! cf12 - cfc-12
+  ! f113 - cfc-113
+  ! f114 - cfc-114
+  !-----------------------------------------------------------
 
-      USE ghgts2_defs
+  use ghgts2_defs
 
-      IMPLICIT NONE
+  implicit none
 
-! INPUT
+  ! input
 
-! OUTPUT
+  ! output
 
-! LOCAL
+  ! local
 
-! ARRAY
+  ! array
 
-      REAL :: WRK(MAX_GHG_SCN)
-      INTEGER :: IBUF(8), IDAT(2*MAX_GHG_SCN)
-      COMMON /ICOM/ IBUF,IDAT
+  real, dimension(max_ghg_scn) :: wrk !<
+  integer :: ibuf(8) !<
+  integer :: idat(2*max_ghg_scn) !<
+  common /icom/ ibuf,idat
 
-! SCALAR
+  ! scalar
 
-      INTEGER :: 
-     & NUGHG,
-     & NEWUNIT,
-     & NC4TO8
-      
-      LOGICAL :: 
-     & FOUND,
-     & OK
+  integer :: nughg !<
+  integer :: newunit !<
+  integer :: nc4to8 !<
 
-! Open the file
+  logical :: found !<
+  logical :: ok !<
 
-      INQUIRE(FILE=ghgts_fn,EXIST=FOUND)
+  ! open the file
 
-      IF (FOUND) THEN
-         NUGHG=NEWUNIT(70)
-         OPEN(NUGHG,FILE=ghgts_fn,FORM='UNFORMATTED')
-      ELSE
-         WRITE(6,*)'FILE GHGTS IS MISSING.'
-         CALL XIT('GCM:GHGTS',-1)
-      ENDIF
+  inquire(file=ghgts_fn,exist=found)
 
-! Read in the time
+  if (found) then
+    nughg=newunit(70)
+    open(nughg,file=ghgts_fn,form='UNFORMATTED')
+  else
+    write(6,*)'FILE GHGTS IS MISSING.'
+    call xit('GCM:GHGTS',-1)
+  end if
 
-      GHGTS_TIME(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_TIME,NC4TO8("TIME"),-1,NC4TO8("YRFR"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! read in the time
 
-      IF (.NOT. OK) CALL XIT('GCM:GHGTS',-2)
+  ghgts_time(:) = 0.0
+  call getfld2(nughg,ghgts_time,nc4to8("TIME"),-1,nc4to8("YRFR"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (IBUF(5) > max_ghg_scn ) THEN
-         WRITE(6,*)
-     &       'INCREASE THE VALUE OF MAX_GHG_SCN IN MODULE GHGTS2_DEFS',
-     &       ' TO AT LEAST ',IBUF(5)
-         CALL XIT('GCM:GHGTS',-3)
-      ENDIF
+  if (.not. ok) call xit('GCM:GHGTS',-2)
 
-! Set the number of timesteps to IBUF(5) for all gases
-! Note that "f11" will cover CFC-11 and effective CFC-11
-      n_co2_scn  = IBUF(5)
-      n_ch4_scn  = IBUF(5)
-      n_n2o_scn  = IBUF(5)
-      n_f11_scn  = IBUF(5)
-      n_f12_scn  = IBUF(5)
-      n_f113_scn = IBUF(5)
-      n_f114_scn = IBUF(5)
-      
-! Now read in the gases from the file
+  if (ibuf(5) > max_ghg_scn) then
+    write(6,*) &
+        'INCREASE THE VALUE OF MAX_GHG_SCN IN MODULE GHGTS2_DEFS', &
+        ' TO AT LEAST ',ibuf(5)
+    call xit('GCM:GHGTS',-3)
+  end if
 
-! CO2
-      GHGTS_CO2(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_CO2,NC4TO8("TIME"),-1,NC4TO8(" CO2"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! set the number of timesteps to ibuf(5) for all gases
+  ! note that "f11" will cover cfc-11 and effective cfc-11
+  n_co2_scn  = ibuf(5)
+  n_ch4_scn  = ibuf(5)
+  n_n2o_scn  = ibuf(5)
+  n_f11_scn  = ibuf(5)
+  n_f12_scn  = ibuf(5)
+  n_f113_scn = ibuf(5)
+  n_f114_scn = ibuf(5)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  ! now read in the gases from the file
 
-! CH4
-      GHGTS_CH4(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_CH4,NC4TO8("TIME"),-1,NC4TO8(" CH4"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! co2
+  ghgts_co2(:) = 0.0
+  call getfld2(nughg,ghgts_co2,nc4to8("TIME"),-1,nc4to8(" CO2"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-6)
+  if (.not.ok) call xit('GCM:GHGTS',-5)
 
-! N2O
-      GHGTS_N2O(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_N2O,NC4TO8("TIME"),-1,NC4TO8(" N2O"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! ch4
+  ghgts_ch4(:) = 0.0
+  call getfld2(nughg,ghgts_ch4,nc4to8("TIME"),-1,nc4to8(" CH4"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  if (.not.ok) call xit('GCM:GHGTS',-6)
 
-! CE11
-      GHGTS_E11(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_E11,NC4TO8("TIME"),-1,NC4TO8("CE11"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! n2o
+  ghgts_n2o(:) = 0.0
+  call getfld2(nughg,ghgts_n2o,nc4to8("TIME"),-1,nc4to8(" N2O"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  if (.not.ok) call xit('GCM:GHGTS',-5)
 
-! CF11
-      GHGTS_F11(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_F11,NC4TO8("TIME"),-1,NC4TO8("CF11"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! ce11
+  ghgts_e11(:) = 0.0
+  call getfld2(nughg,ghgts_e11,nc4to8("TIME"),-1,nc4to8("CE11"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  if (.not.ok) call xit('GCM:GHGTS',-5)
 
-! CF12
-      GHGTS_F12(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_F12,NC4TO8("TIME"),-1,NC4TO8("CF12"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! cf11
+  ghgts_f11(:) = 0.0
+  call getfld2(nughg,ghgts_f11,nc4to8("TIME"),-1,nc4to8("CF11"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  if (.not.ok) call xit('GCM:GHGTS',-5)
 
-! F113
-      GHGTS_F113(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_F113,NC4TO8("TIME"),-1,NC4TO8("F113"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! cf12
+  ghgts_f12(:) = 0.0
+  call getfld2(nughg,ghgts_f12,nc4to8("TIME"),-1,nc4to8("CF12"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  if (.not.ok) call xit('GCM:GHGTS',-5)
 
-! F114
-      GHGTS_F114(:) = 0.0
-      CALL GETFLD2(NUGHG,GHGTS_F114,NC4TO8("TIME"),-1,NC4TO8("F114"),
-     &             -1,IBUF,2*MAX_GHG_SCN,OK)
+  ! f113
+  ghgts_f113(:) = 0.0
+  call getfld2(nughg,ghgts_f113,nc4to8("TIME"),-1,nc4to8("F113"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      IF (.NOT.OK) CALL XIT('GCM:GHGTS',-5)
+  if (.not.ok) call xit('GCM:GHGTS',-5)
 
-      RETURN
+  ! f114
+  ghgts_f114(:) = 0.0
+  call getfld2(nughg,ghgts_f114,nc4to8("TIME"),-1,nc4to8("F114"), &
+                   -1,ibuf,2*max_ghg_scn,ok)
 
-      END
+  if (.not.ok) call xit('GCM:GHGTS',-5)
+
+  return
+
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

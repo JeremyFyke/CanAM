@@ -1,1072 +1,1253 @@
 #include "cppdef_config.h"
-#define with_COUPLED_
-#define with_MPI_
-!!--- NEW: #define with_COUPLED_
-!!--- NEW: #define with_MPI_
+#define with_coupled_
+#define with_mpi_
+!! --- NEW: #define with_COUPLED_
+!! --- NEW: #define with_MPI_
 
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
 
-      PROGRAM GCM18
-C
-C     * Mar 22/2019 - J. Cole     - Add site history file (controlled by cf_site).
-C     * Dec 04/2018 - M.Lazare.   - Add XMIN to end of two calls to RSTARTH.
-C     * Nov 29/2018 - S.Kharin.   - Save model files for each month in separate files.
-C                                   Rename OUTTM to OUTCTM.
-C     * Nov 28/2018 - M.Lazare.   - Always include sum of component CO2 fluxes into XSFXPAK, now even
-C     *                             for specified_co2.
-C     * Nov 20/2018 - M.Lazare.   - Initialize ECO2PAK and ECO2PAL to zero in Section 0 for all cases.
-C     * Nov 03/2018 - M.Lazare.   - Add LS3HR,HNAME, OUT3HR and NU3HR for 3-hour saving output.
-C     * Oct 31/2018 - S.Kharin.   - Add back SNOPAT8=SNOPAT(:,IOSIC) before COUPLER_IN.
-C     * Oct 22/2018 - M.Lazare.   - Settings of variables before call to COUPLER_IN in
-C     *                             32-bit removed, since overwritten anyway. Tested to
-C     *                             be bit-for-bit.
-C     * Oct 01/2018 - S.Kharin.   - Add quadrature of XSFX and XTVI.
-C     *                             Compute and apply CO2 tracer correction.
-C     * Sep 25/2018 - M.Lazare.   - GTPAT(IOWAT) read in directly in COUPLER_IN
-C     *                             instead of GTPAL.
-C     * Sep 20/2018 - S.Kharin.   - Update relaxation/nudging support. Read relaxation
-C                                   parameters from namelist relax_parm in PHYS_PARM.
-C     * Sep 13/2018 - M.Lazare.     - Remove "LOGICAL OK" from "relax" code since already
-C     *                               define elsewhere.
-C     *                             - Revert back to using GTPAL for SST passed from coupler
-C     *                               and setting GTROT(IOWAT) to GTROL inside sfcproc2, to
-C     *                               get bit-for-bit.
-C     * Aug 23/2018 - Vivek Arora - Remove reading of PFHC and PEXF from CTEMs AN
-C     *                             file.
-C     * Aug 21/2018 - M.Lazare.   - Pass in XREF and XPOW in calls to RSTARTH.
-C     * Aug 18/2018 - M.Lazare.     New deck to run model for KOUNT>0 only. Section 1-A
-C     *                             removed.
-C     * Aug 14/2018 - M.Lazare.     Replace use of GTPAL but GTPAT(1,IOWAT) in call to
-C     *                             COUPLER_IN and COUPLER_OUT.
-C     * Aug 14/2018 - M.Lazare.     Remove MASKPAK in call to GETGG14.
-C     * Aug 14/2018 - M.Lazare.     Remove {GTM,SICP,SICM,SICNP,SICM}.
-C     * Aug 11/2018 - M.Lazare.     Remove MASKPAK in call to coupler_atm_init (2 places)
-C     *                             in conjunction with change in coupler.
-C     * Aug 01/2018 - M.Lazare.     Remove {OBEG,OBWG,RES,GC}.
-C     *                             Remove "coupler_ghg" references.
-C     * Jul 30/2018 - M.Lazare.     Remove non-transient cpp if blocks.
-C     * Jul 29/2018 - M.Lazare.     Remove " #if ndef transient_ozone_concentrations"
-C     *                             sections.
-C     * Jul 27/2018 - M.Lazare.     Remove {COM,CSP,CSN} parmsub variables.
-C     * Jun 06/2018 - S.Kharin.   - Add 32-bit support
-C     * Mar 09/2018 - M.Lazare.   - Aggregate individual BWG components to get BWGPAL
-C     *                             after scaling BWGOPAL.
-C     * Mar 04/2018 - M.Lazare.   - Zero out ROFPAL after saving, since not passed
-C     *                             in and done in COUPLER_OUT.
-C     * Feb 27/2018 - M.Lazare.   - {NUPS,NSUPS} -> {BWGK,QFSO} and scaling
-C     *                             of BWGO to conserve water with lakes included.
-C     * Feb 27/2018 - M.Lazare.   - QFSL and BEGL changed from PAK/ROW to
-C     *                             PAL/ROL.
-C     *                           - Added {BEGK,BWGK,BWGL,QFSO}.
-C     * Feb 06/2018 - M.Lazare/   New changes to support revised GWD from John:
-C     *               J.Scinocca. - New save flags and base {LSB,LHB} for calculations.
-C     * Aug 09/2017 - M.Lazare.   Changes for lakes:
-C     *                           - FLAK -> FLKU.
-C     *                           - Add local RFLNDPAK to pass to
-C     *                             coupler init for non-ocean fraction.
-C     * Aug 07/2017 - M.Lazare.   - Initial GIT version.
-C     * Apr 18/2015 - M.Lazare.   Final version for gcm18:
-C     *                           - Bracket call to "truncflt" by "relax"
-C     *                             CPP directive.
-C     *                           - Remove two "SC" references from
-C     *                             calls to restart (known as LSI and LHI
-C     *                             inside the routine, since they are
-C     *                             not used. Consequently, remove the
-C     *                             ALLOCATE/DEALLOCATE associated
-C     *                             with them as well.
-C     *                           - Calls new PSIZES_18,ZEROACC4,DATCLDOP3,
-C     *                             and SAVEACC6.
-C     *                           - Saves {HFLIPAL,HSEAPAL,RAINSPAL,SNOWSPAL,
-C     *                             BEGIPAL,BEGOPAL,OBEGPAL,BWGOPAL,OBWGPAL}
-C     *                             to history file and zeroes out.
-C     *                             Later, these will also be added to the
-C     *                             call to the coupler.
-C     *                           - {OBEGPAL,OBWGPAL} replaces {BEGPAL,BWGPAL}
-C     *                             in current coupler usage.
-C     *                           - Consistency check to ensure DFCANPAT
-C     *                             is zero over glacier.
-C     *                           - The snow field read from the coupler
-C     *                             is now SNOPAKO (over non-land) instead
-C     *                             of previous SNOPAK which is now a
-C     *                             diagnostic. The same is true of the
-C     *                             write to the coupler.
-C     *                           - GCPAK is defined at KOUNT=0 for
-C     *                             definition of fields dependant on
-C     *                             surface type. Also at the end to
-C     *                             pass to the coupler.
-C     *                           - The soil colour index array SOCIPAK
-C     *                             is added to the call to the new GETGG14.
-C     *                           - Adds LLIDARTMP to LVCOSP common block.
-C     * Feb 04/2014 - M.Lazare.   Interim version for gcm18:
-C     *                           - Calls new INIT12,COMPAK12,RSTARTH,SAVEINP5,
-C     *                             GETGG14,HYDLABT2,CORE18P,TRINFO10,HYDCON5
-C     *                             and new routine RADLAB.
-C     *                           - NTLD passed to getgg14 instead of IM.
-C     *                             Also used to dimension LCT,LGT,LCTEM
-C     *                             instead of IM.
-C     *                           - Define new LCTEM (from new hydlabt2
-C     *                             routine and pass to restart.
-C     *                           - The fractional area of land within
-C     *                             a grid square (FLNDPAT) is used to
-C     *                             normalize land-only CLASS output
-C     *                             fields to be saved at KOUNT=KSTART
-C     *                             (before call to SAVEINP4).
-C     *                           - From the new routine RADLAB, new
-C     *                             IBUF(4) labels are created for the
-C     *                             radiation restart fields which
-C     *                             are passed in and used in the new
-C     *                             RSTARTH version instead of LC
-C     *                             (this includes tiled ones as well).
-C     * Jul 15/2013 - M.Lazare/   Prevsious version gcm17:
-C     *               E.Chan/     - Revised calls to new subroutines and
-C     *               J.Cole/       common decks and modules.
-C     *               M.Namazi/   - Implementation of
-C     *               J.Li/         "specified_anncycle_co2_lowlev"
-C     *               K.Vonsalzen.  cpp option.
-C     *                           - Pass KSTART to core physics and into class
-C     *                             driver.
-C     *                           - Implement PAM capability via cpp
-C     *                             switch (extensive changes).
-C     *                           - Uses CLASS_v3.6 (sfcproc) instead
-C     *                             of CLASS_v2.7 (class16). There are
-C     *                             many changes associated with this,
-C     *                             especially w.r.t. CTEM and the tile
-C     *                             mosaic (PAK/ROW -> PAT/ROT,etc.).
-C     *                             Other changes involve defining tiled
-C     *                             label arrays for i/o (LCT and LGT) in
-C     *                             new hydlabt and using them in a new
-C     *                             GETGG13 and revised restart (PAT arrays).
-C     *                           - Calls new INIT_SNOW_RT_LUT in
-C     *                             Section 0 in support of new
-C     *                             "isnoalb" cpp option.
-C     * MAY 11/2012 - L.SOLHEIM/  Previous version gcm16.
-C     *               M.LAZARE/   - Calls new subroutines, modules and
-C     *               K.VONSALZEN/  comdecks.
-C     *               J.COLE/     - Add input of new dust emission sources
-C     *               V.ARORA/      for Yiran/Knut new dust scheme.
-C     *               J.SCINOCCA/ - Add relaxation optional code under
-C     *               Y.PENG/       control of cpp directive "relax" (from
-C     *               J.LI.         John).
-C     *                           - Revised mamrad_init routine to support
-C     *                             integration of MAM with correlated-K.
-C     *                           - Abort if the first timestep of a run
-C     *                             isn't a full radiation calculation.
-C     *                             This is necessary since we don't save
-C     *                             the intermediate instantaneous
-C     *                             radiative fluxes or heating rates
-C     *                             in the restart.
-C     *                           - Now creates the random number seed
-C     *                             in the GCM driver (ISEED).
-C     *                           - Added functionality for initializing
-C     *                             COSP with allocate/deallocate of
-C     *                             necessary internal arrays.
-C     *                           - No background aerosols (remove call
-C     *                             to AEROS4).
-C     *                           - Calls new routine GETMDAYT prior
-C     *                             to common deck GETEMIP to calculate
-C     *                             MDAYT and 3 other variables used
-C     *                             in the I/O routines inside GETEMIP.
-C     * MAY 06/2010 - L.SOLHEIM/  Previous version gcm15i.
-C     *               M.LAZARE/   - Calls new subroutines, modules and
-C     *               K.VONSALZEN/  comdecks.
-C     *               J.COLE/     - Implements new cosp simulator.
-C     *               V.ARORA.    - Aborts if ksteps is not an exact
-C     *                             multiple of israd, so that
-C     *                             accumulated fields are not required
-C     *                             to be carried through restarts. This
-C     *                             allows us to move them out of the
-C     *                             restarts and be zeroed out in a
-C     *                             new common deck (ZEROACC), called in
-C     *                             Section 0 at the beginning of a job,
-C     *                             and thus are not required to be
-C     *                             defined in INIT9H.
-C     *                           - Add timers for coupler sections.
-C     *                           - Write GHG PPM values to history
-C     *                             file. Note that CO2 is written only
-C     *                             if **not** running with carbon cycle.
-C     *                             Add CO2 to tracer index ITRIND **if**
-C     *                             running with carbon cycle. Read combined
-C     *                             ocean/land/anthropogenic surface flux
-C     *                             of carbon (XSFX) from coupler **if**
-C     *                             running with carbon cycle.
-C     *                           - Add code for defining files and
-C     *                             namelists and reading transient
-C     *                             scenarios for GHG, ozone and aerosols.
-C     *                           - Add extra arrays for general conservation
-C     *                             (TPHSXJ/TPHSXL) for physics tendencies.
-C     *                           - Implement CTEM, including additional
-C     *                             fields read from/written to the coupler.
-C     *                           - Now generally pass OFSG,PMSL,SWA to
-C     *                             coupler (not SWMX anymore).
-C     *                           - Move code to read volcanic optical depth
-C     *                             and tropospheric height to Section 0, so
-C     *                             that not needed at KOUTN=0 (Section 1-A)
-C     *                             or in restart (more flexible in terms of
-C     *                             what restart files a run can be started from).
-C     *                           - update directives turned into cpp directives.
-C     *                           - calls new XIT3 at end with MPI
-C     *                             update directive changed into cpp directive.
-C
-C     * FEB 26/2009 - L.SOLHEIM/  PREVIOUS VERSION GCM15H.
-C     *               M.LAZARE/   - CALLS NEW SUBROUTINES, MODULES AND
-C     *               K.VONSALZEN.  COMDECKS.
-C     *                           - SUPPORT FOR 3-D GHG ADDED, STORED
-C     *                             IN INTERNAL WORK ARRAYS ENDING
-C     *                             IN "ROX".
-C     *                           - TIME-VARYING GHG CONCENTATION
-C     *                             OPTION ADDED, UNDER CONTROL OF
-C     *                             "%IF DEF, TIMED_GHG". THE
-C     *                             INFORMATION IS PASSED OUT OF A
-C     *                             NEW MODULE, "GHGTS_DEFS" AND
-C     *                             TIME INTERPOLATION IS DONE VIA
-C     *                             THE SUBROUTINE "TSINT" IN THE
-C     *                             GCM DRIVER.
-C     *                           - SOLAR VARIABILITY INFORMATION
-C     *                             (IN "SOLV") PASSED TO RADIATION
-C     *                             COMING OUT OF "SOLVAR2" MODULE,
-C     *                             AND TIME INTERPOLATION IS DONE
-C     *                             VIA THE SUBROUTINE "TSINT" IN
-C     *                             THE GCM DRIVER.
-C     *                           - EXPLOSIVE VOLCANOES OPTION,
-C     *                             INCLUDING INTEGER SWITCH "IEXPLVOL"
-C     *                             AND NEW FIELDS "VTAU" AND "TROP"
-C     *                             WHICH ARE PASSED TO RADIATION.
-C     *                           - TRANSIENT AND NATURAL EMISSIONS
-C     *                             ARE SEPARATED IN THEIR OWN
-C     *                             NEW EMISSION PRODUCTION AND
-C     *                             INTERPOLATION ROUTINES. THE
-C     *                             TRANSIENT EMISSIONS ARE CONTROLLED BY
-C     *                             THE UPDATE DIRECTIVE "%DF HISTEMI".
-C     *                             **NOTE**: THE VARIABLE "IREFYR"
-C     *                             CONTROLS THE REFERENCE TIMESLICE
-C     *                             YEAR IF SET (IE >0). VIA UPDATES.
-C     *                             OTHERWISE, THE INSTALLED IREFYR=0
-C     *                             WILL DO A TRANSIENT RUN!
-C     *                           - DOCUMENTATION FOR EMISSIONS NOW IN
-C     *                             NEW CALLED COMMON DECK,
-C     *                             "EMISSIONS_DATA_DOC".
-C     * APR 22/2008 - L.SOLHEIM/  PREVIOUS VERSION GCM15G:
-C     *               M.LAZARE/   - COSMETIC CHANGES TO ADD CODE FOR
-C     *               J.COLE/       RADIATIVE FORCING. THIS INCLUDES
-C     *               K.VONSALZEN.  (ALL UNDER CONTROL OF %DF RADFORCE)
-C     *                             "USING" THE NEW MODULE "RAD_FORCE",
-C     *                             DEFINING AND USING THE INTEGER
-C     *                             ARRAY DEFINING RADIATIVE FORCING
-C     *                             LEVELS FOR MULTI-LEVEL FIELDS
-C     *                             LR(LEVRF) WHERE LEVRF=ILEV+2,
-C     *                             INTERPOLATING SCENARIOS, AND
-C     *                             INTERFACING WITH THE PHYSICS, ETC.
-C     *                             IT ALSO INCLUDE CALLING NEW
-C     *                             SUBROUTINE RADFLAB AND NEW VERSIONS
-C     *                             OF EXISTING ROUTINES (MAMRAD_INIT2
-C     *                             AND RADCONS2).
-C     *                           - REVISED CALLS TO NEW DECKS AND
-C     *                             COMMON DECKS.
-C     *                           - NEW MCICA/ISCCP SIMULATOR VERSION.
-C     *                           - IMPLEMENTATION OF 3-D OZONE
-C     *                             OBTAINED AT MDAY RATHER THAN
-C     *                             ZONAL OZONE OBTAINED AT MDAY.
-C     *                           - NEW I/O ROUTINES FOR NEW AEROCOM
-C     *                             EMISSIONS.
-C     *                           - S/L CODE REMOVED.
-C     *                           - SUB-LATITUTE CODE REMOVED.
-C     *                           - REVISED CALL TO NEW SCADR15.
-C     *                           - CALL TO NEW COM15G.
-C     *                           - ESO2,EVOL,HVOL REMOVED (SINCE
-C     *                             THESE ARE NOW REPLACED BY
-C     *                             NEW EMISSIONS IN AEROCOM). THIS
-C     *                             REQUIRES NEW VERSIONS OF I/O
-C     *                             AND INTERPOLATION ROUTINES:
-C     *                             GETGG11,GETCHEM2,INTCHEM2.
-C     * JAN 11/2007 - C.MCLANDRES/PREVIOUS VERSION GCM15F.
-C     *               J.COLE/       ISSCCP SIMULATOR CODE ADDED FROM
-C     *               M.LAZARE.     JASON. THIS INCLUDES CALLING NEW
-C     *                             MSIZES2 MODULE.
-C     *                           - LAPLACIAN HORIZONTAL DIFFUSION
-C     *                             CODE CORRECTED. THIS INCLUDES
-C     *                             CALLING A NEW ROUTINE "HDIFUS6"
-C     *                             AND TUNING DISES/DISX (NOW A LOT
-C     *                             SMALLER).
-C     * NOV 26/2006 - M.LAZARE.   - CALLS NEW COMPAK9F WITH TWO EXTRA
-C     *                             FIELDS ("DMC" AND "SMC"), UNDER
-C     *                             CONTROL OF "IF DEF,XTRALS".
-C     *                           - CALLS NEW CKDLW3.
-C     * SEP 12/2006 - M.LAZARE.   MANY REVISIONS:
-C     *                           - CALL TO NEW GWLOOKU2.
-C     *                           - CALLS TO NEW SPEC_FWD_XFER2
-C     *                             AND SPEC_BWD_XFER2.
-C     *                           - REVISED CALLS TO NEW LEGF2,
-C     *                             LEGBD2,LEGBP2,LEGBS2 TO SUPPORT
-C     *                             32-BIT MPI.
-C     *                           - DEFINITION OF QCTOFF NO LONGER
-C     *                             DEFINED HERE BUT RATHER IN
-C     *                             REVISED TRINFO4 AND PASSED OUT
-C     *                             TO THIS ROUTINE.
-C     *                           - TIMER CALCULATIONS NOW DONE BY
-C     *                             SINGLE CALLED ROUTINE, "TIMER",
-C     *                             WHICH SUPPORTS A 32-BIT DRIVER
-C     *                             PROPERLY (VARIABLES NOW EXPLICIT
-C     *                             REAL*8).
-C     *                           - CORRECTION TO CALCULATION OF
-C     *                             MPI_INT_SZ TO WORK PROPERLY IN
-C     *                             BOTH REAL*4 AND REAL*8 MODES.
-C     * AUG 22/2006 - M.LAZARE.   NEW MODEL VERSION:
-C     *                           - CALLS SAVEACC3F INSTEAD OF SAVEACC3D.
-C     *                           - CALLS INIT9F INSTEAD OF INIT9E,
-C     *                             WHICH USES VARIABLES INSTEAD OF
-C     *                             CONSTANTS AS ARGUMENTS TO
-C     *                             INTRINSICS SUCH AS "MAX" AND "MIN".
-C     *                           - CALLS COM15F INSTEAD OF COM13C,
-C     *                             AND CALLS NEW VERSIONS OF ALL
-C     *                             CORE ROUTINES.
-C     *                           - CALLS NEW VERSION OF SDET3 (SDET4)
-C     *                             WHICH NO LONGER PASSES OUT
-C     *                             {COSSD,SINSD} (PASSED THROUGH
-C     *                             COMMON BLOCK INSTEAD) AND THESE
-C     *                             ARE REMOVED FROM THE CALL TO
-C     *                             CORE15PF AND CORE15PF_2.
-C     *                           - CALL TO NEW VERSION OF SPWCON
-C     *                             (SPWCON10) TO DO PROPER SCOPING
-C     *                             OF VARIABLES: REAL*8 FOR PHYSICS
-C     *                             CONSTANTS AND NATIVE REAL FOR
-C     *                             EVERYTHING ELSE. THE OUTPUT VARIABLES
-C     *                             FVORT AND PII ARE NATIVE REAL AND
-C     *                             USED ELSEWHERE IN DYNAMICAL CORE.
-C     *                             NEW VERSIONS OF THE TRIG ROUTINES:
-C     *                             {TRIGLX2,TRIGML4,TRIGML4A}, REPLACING
-C     *                             {TRIGLX,TRIGML3,TRIGML3A}, AND NOW
-C     *                             USED, WITH PII PASSED IN AND COMMON
-C     *                             BLOCK "PARAMS" NO LONGER NEEDED AND
-C     *                             THUS REMOVED.
-C     *                           - CLEANUP OF MAM RADIATION: EVERYTHING
-C     *                             HIDDEN IN NEW SUBROUTINE "MAMRAD_INIT"
-C     *                             AND ALL REFERENCED COMMON BLOCKS
-C     *                             (RADCONS,RADSIZE,MESH,THERDAT,THERSH,
-C     *                              REGMESH) REMOVED.
-C     *                           - PHYSICS WORKSPACE (WRK AND VA) AND
-C     *                             ASSOCIATED POINTERS REMOVED. SO,
-C     *                             NO CALL TO POINT15 AND CALLS TO
-C     *                             NEW DECKS AND COMDECKS TO SUPPORT
-C     *                             CHANGE (REFERENCES TO IVA AND
-C     *                             IWRKPH ALSO REMOVED).
-C     * MAY 18/2006 - M.LAZARE.   PREVIOUS VERSION GCM15E:
-C     *                           - 4-BYTE CONSTANTS FOR MPI (0,1,3)
-C     *                             DEFINED WITH UNIQUE NAMES AND IN
-C     *                             ONE LOCATION, THEN PASSED IN CALLS
-C     *                             TO MPI BROADCAST (2 CALLS).
-C     *                             PREVIOUSLY, ONLY "ONE" WAS DEFINED
-C     *                             AND USED (0_4 AND 3_4 WERE PASSED
-C     *                             INSTEAD).
-C     *                           - CALLS REVAMPED PHYSICFE.
-C     *                           - CALLS TO NEW DECKS AND COMMON DECKS
-C     *                             TO SUPPORT CVDU->CVMC.
-C     *                           - TIMERS ADDED UNDER CONTROL OF "%df
-C     *                             timers").
-C     *                           - CALLS NEW "POINT15" SUBROUTINE
-C     *                             CONSISTENT WITH CHANGES TO WORK FIELDS
-C     *                             OF VARIOUS PHYSICS ROUTINES.
-C     *                           - ADDED CALL TO NEW SUBROUTINE "TOPLW"
-C     *                             IN SECTION 0 TO DEFINE "LWTOP" GLOBALLY.
-C
-C     ********************************************************************
-C     * CANADIAN SPECTRAL GLOBAL ATMOSPHERIC G.C.M.                      *
-C     * USING A PIECEWISE CONSTANT FINITE ELEMENT VERTICAL DISCRETIZATION*
-C     * WITH GENERALIZED STAGGERING OF VARIABLES,                        *
-C     * HYBRID VERTICAL COORDINATE WITH VARIABLE PRESSURE LEVEL          *
-C     * AT WHICH THE UPPER BOUNDARY CONDITION APPLIED,                   *
-C     * AND MOISTURE/TRACER VARIABLES AS Q, QHYB, SL3D OR SLQB.          *
-C     ********************************************************************
-C     *
-C     * FILES...
-C     *
-C     * START  = INPUT INITIAL SPECTRAL FIELDS (OR RESTART FILE).
-C     * PHYS   = INPUT INITIAL PHYSICS FIELDS.
-C     * OUTGCM = OUTPUT FORECAST FIELDS.
-C     * OUTCTM = CTEM OUTPUT FORECAST FIELDS.
-C     * OUT3HR = 3HR OUTPUT FORECAST FIELDS.
-C     * OUTSIT = SITE OUTPUT FORECAST FIELDS.
-C     * RSTART = OUTPUT RESTART FILE.
-C     * IA     = ATMOSPHERE TO OCEAN INTERACTIVE FILE.
-C     * OUTEND = OUTPUT MULTI-LEVEL TENDENCY FIELDS (PHYSICS/DYNAMICS).
-C     * OUTINV = OUTPUT FILE FOR INVARIANT FIELDS.
-C     *
-C     * CONTROL PARAMETERS...
-C     *
-C     * SG, SH = MID LAYER POSITIONS OF MOMENTUM AND THERMODYNAMIC VARIABLES.
-C     * LAY    = DEFINITION OF LAYER INTERFACES POSITION FROM THE MID LAYERS
-C     * COORD  = VERTICAL COORDINATE IS SIGMA OR ETA.
-C     * PTOIT  = (PLID) PRESSURE (PA) WHERE UPPER BOUNDARY CONDITION APPLIED.
-C     * MOIST  = MOISTURE VARIABLE MAY BE Q, QHYB, SL3D, SLQB.
-C     * ITRVAR = TRACER   VARIABLE MAY BE Q, QHYB, SL3D, SLQB.
-C     *
-C     * THE MAIN ARRAYS HAVE VARIABLE DIMENSIONS AND THE CODE MUST BE
-C     * PREPROCESSED BEFORE COMPILING **(USE PARMSUB TO PREPROCESS)**.
-C     * A PROGRAM IS AVAILABLE TO COMPUTE THE APPROPRIATE SIZES USED IN
-C     * THE PREPROCESSOR **(USE GCMPARM)**.
-C
-C     * THE MODEL CAN SAVE HEATING RATES AND/OR PHYSICS TENDENCIES
-C     * THROUGH SPECIFICATION OF APPROPRIATE UPDATE DIRECTIVES. THE
-C     * SAVING FREQUENCY IS CONTROLLED BY THE PARMSUB PARAMETER ISRAD.
-C     *
-C     * ONLY TWO TIME LEVELS OF SPECTRAL FIELDS ARE AVAILABLE IN CORE.
-C     * PRECIP, SFC FLUXES, RADIATION FLUXES AND PHYSICS TENDENCIES ARE
-C     * ACCUMULATED BETWEEN SAVE INTERVALS (NORMALIZED BY SAVE INTERVAL).
-C     * PHYSICS FORCINGS TERMS ON MOMENTUM, TEMPERATURE AND MOISTURE ARE
-C     * INCLUDED WITH FORWARD TIME STEP BY DOING I/O ON THE GRID SLICES
-C     * OF THESE TENDENCIES.
-C     *
-C     * SINCE THE TRANSFORMS ARE VECTORIZED ACROSS VARIABLES BOUNDARIES
-C     * CARE SHOULD BE EXERTED WHEN MOVING OR ADDING MEMBERS IN
-C     * /SP/ AND /GR/.
-C     *
-C     * IF IOCEAN .NE.0 , SEA SURFACE TEMPERATURE ARE PRODUCED BY AN
-C     *                   EXTERNAL OCEAN MODEL, THEN
-C     * IF ICEMOD .NE.0 , AN INTERNAL INTERACTIVE SEA ICE SCHEME IS USED.
-C     *
-C     * ILG  = FIRST DIMENSION OF REAL (GRID) ARRAYS.
-C     * ILH  = FIRST DIMENSION OF COMPLEX (FOURIER) ARRAYS,
-C     *        ILH = ILG/2, EXACTLY.
-C     * LONP = NUMBER OF DISTINCT LONGITUDES.
-C     * LON1 = NUMBER OF LONGITUDES SAVED IN HISTORY FILE, LON1=LONP+1.
-C=====================================================================
-C     * DOCUMENTATION COMDECKS.
-C
-C     * EMISSIONS DATA.
-C
+program gcm18
+  !
+  !     * mar 22/2019 - j. cole     - add site history file (controlled by cf_site).
+  !     * dec 04/2018 - m.lazare.   - add xmin to end of two calls to rstarth.
+  !     * nov 29/2018 - s.kharin.   - save model files for each month in separate files.
+  !                                   rename outtm to outctm.
+  !     * nov 28/2018 - m.lazare.   - always include sum of component co2 fluxes into xsfxpak, now even
+  !     *                             for specified_co2.
+  !     * nov 20/2018 - m.lazare.   - initialize eco2pak and eco2pal to zero in section 0 for all cases.
+  !     * nov 03/2018 - m.lazare.   - add ls3hr,hname, out3hr and nu3hr for 3-hour saving output.
+  !     * oct 31/2018 - s.kharin.   - add back snopat8=snopat(:,iosic) before coupler_in.
+  !     * oct 22/2018 - m.lazare.   - settings of variables before call to coupler_in in
+  !     *                             32-bit removed, since overwritten anyway. tested to
+  !     *                             be bit-for-bit.
+  !     * oct 01/2018 - s.kharin.   - add quadrature of xsfx and xtvi.
+  !     *                             compute and apply co2 tracer correction.
+  !     * sep 25/2018 - m.lazare.   - gtpat(iowat) read in directly in coupler_in
+  !     *                             instead of gtpal.
+  !     * sep 20/2018 - s.kharin.   - update relaxation/nudging support. read relaxation
+  !                                   parameters from namelist relax_parm in phys_parm.
+  !     * sep 13/2018 - m.lazare.     - remove "LOGICAL OK" from "relax" code since already
+  !     *                               define else where.
+  !     *                             - revert back to using gtpal for sst passed from coupler
+  !     *                               and setting gtrot(iowat) to gtrol inside sfcproc2, to
+  !     *                               get bit-for-bit.
+  !     * aug 23/2018 - vivek arora - remove reading of pfhc and pexf from ctems an
+  !     *                             file.
+  !     * aug 21/2018 - m.lazare.   - pass in xref and xpow in calls to rstarth.
+  !     * aug 18/2018 - m.lazare.     new deck to run model for kount>0 only. section 1-a
+  !     *                             removed.
+  !     * aug 14/2018 - m.lazare.     replace use of gtpal but gtpat(1,iowat) in call to
+  !     *                             coupler_in and coupler_out.
+  !     * aug 14/2018 - m.lazare.     remove maskpak in call to getgg14.
+  !     * aug 14/2018 - m.lazare.     remove {gtm,sicp,sicm,sicnp,sicm}.
+  !     * aug 11/2018 - m.lazare.     remove maskpak in call to coupler_atm_init (2 places)
+  !     *                             in conjunction with change in coupler.
+  !     * aug 01/2018 - m.lazare.     remove {obeg,obwg,res,gc}.
+  !     *                             remove "coupler_ghg" references.
+  !     * jul 30/2018 - m.lazare.     remove non-transient cpp if blocks.
+  !     * jul 29/2018 - m.lazare.     remove " #if ndef transient_ozone_concentrations"
+  !     *                             sections.
+  !     * jul 27/2018 - m.lazare.     remove {com,csp,csn} parmsub variables.
+  !     * jun 06/2018 - s.kharin.   - add 32-bit support
+  !     * mar 09/2018 - m.lazare.   - aggregate individual bwg components to get bwgpal
+  !     *                             after scaling bwgopal.
+  !     * mar 04/2018 - m.lazare.   - zero out rofpal after saving, since not passed
+  !     *                             in and done in coupler_out.
+  !     * feb 27/2018 - m.lazare.   - {nups,nsups} -> {bwgk,qfso} and scaling
+  !     *                             of bwgo to conserve water with lakes included.
+  !     * feb 27/2018 - m.lazare.   - qfsl and begl changed from pak/row to
+  !     *                             pal/rol.
+  !     *                           - added {begk,bwgk,bwgl,qfso}.
+  !     * feb 06/2018 - m.lazare/   new changes to support revised gwd from john:
+  !     *               j.scinocca. - new save flags and base {lsb,lhb} for calculations.
+  !     * aug 09/2017 - m.lazare.   changes for lakes:
+  !     *                           - flak -> flku.
+  !     *                           - add local rflndpak to pass to
+  !     *                             coupler init for non-ocean fraction.
+  !     * aug 07/2017 - m.lazare.   - initial git version.
+  !     * apr 18/2015 - m.lazare.   final version for gcm18:
+  !     *                           - bracket call to "truncflt" by "relax"
+  !     *                             cpp directive.
+  !     *                           - remove two "SC" references from
+  !     *                             calls to restart (known as lsi and lhi
+  !     *                             inside the routine, since they are
+  !     *                             not used. consequently, remove the
+  !     *                             allocate/deallocate associated
+  !     *                             with them as well.
+  !     *                           - calls new psizes_18,zeroacc4,datcldop3,
+  !     *                             and saveacc6.
+  !     *                           - saves {hflipal,hseapal,rainspal,snowspal,
+  !     *                             begipal,begopal,obegpal,bwgopal,obwgpal}
+  !     *                             to history file and zeroes out.
+  !     *                             later, these will also be added to the
+  !     *                             call to the coupler.
+  !     *                           - {obegpal,obwgpal} replaces {begpal,bwgpal}
+  !     *                             in current coupler usage.
+  !     *                           - consistency check to ensure dfcanpat
+  !     *                             is zero over glacier.
+  !     *                           - the snow field read from the coupler
+  !     *                             is now snopako (over non-land) instead
+  !     *                             of previous snopak which is now a
+  !     *                             diagnostic. the same is true of the
+  !     *                             write to the coupler.
+  !     *                           - gcpak is defined at kount=0 for
+  !     *                             definition of fields dependant on
+  !     *                             surface type. also at the end to
+  !     *                             pass to the coupler.
+  !     *                           - the soil colour index array socipak
+  !     *                             is added to the call to the new getgg14.
+  !     *                           - adds llidartmp to lvcosp common block.
+  !     * feb 04/2014 - m.lazare.   interim version for gcm18:
+  !     *                           - calls new init12,compak12,rstarth,saveinp5,
+  !     *                             getgg14,hydlabt2,core18p,trinfo10,hydcon5
+  !     *                             and new routine radlab.
+  !     *                           - ntld passed to getgg14 instead of im.
+  !     *                             also used to dimension lct,lgt,lctem
+  !     *                             instead of im.
+  !     *                           - define new lctem (from new hydlabt2
+  !     *                             routine and pass to restart.
+  !     *                           - the fractional area of land within
+  !     *                             a grid square (flndpat) is used to
+  !     *                             normalize land-only class output
+  !     *                             fields to be saved at kount=kstart
+  !     *                             (before call to saveinp4).
+  !     *                           - from the new routine radlab, new
+  !     *                             ibuf(4) labels are created for the
+  !     *                             radiation restart fields which
+  !     *                             are passed in and used in the new
+  !     *                             rstarth version instead of lc
+  !     *                             (this includes tiled ones as well).
+  !     * jul 15/2013 - m.lazare/   prevsious version gcm17:
+  !     *               e.chan/     - revised calls to new subroutines and
+  !     *               j.cole/       common decks and modules.
+  !     *               m.namazi/   - implementation of
+  !     *               j.li/         "specified_anncycle_co2_lowlev"
+  !     *               k.vonsalzen.  cpp option.
+  !     *                           - pass kstart to core physics and into class
+  !     *                             driver.
+  !     *                           - implement pam capability via cpp
+  !     *                             switch (extensive changes).
+  !     *                           - uses class_v3.6 (sfcproc) instead
+  !     *                             of class_v2.7 (class16). there are
+  !     *                             many changes associated with this,
+  !     *                             especially w.r.t. ctem and the tile
+  !     *                             mosaic (pak/row -> pat/rot,etc.).
+  !     *                             other changes involve defining tiled
+  !     *                             label arrays for i/o (lct and lgt) in
+  !     *                             new hydlabt and using them in a new
+  !     *                             getgg13 and revised restart (pat arrays).
+  !     *                           - calls new init_snow_rt_lut in
+  !     *                             section 0 in support of new
+  !     *                             "isnoalb" cpp option.
+  !     * may 11/2012 - l.solheim/  previous version gcm16.
+  !     *               m.lazare/   - calls new subroutines, modules and
+  !     *               k.vonsalzen/  comdecks.
+  !     *               j.cole/     - add input of new dust emission sources
+  !     *               v.arora/      for yiran/knut new dust scheme.
+  !     *               j.scinocca/ - add relaxation optional code under
+  !     *               y.peng/       control of cpp directive "relax" (from
+  !     *               j.li.         john).
+  !     *                           - revised mamrad_init routine to support
+  !     *                             integration of mam with correlated-k.
+  !     *                           - abort if the first timestep of a run
+  !     *                             isn't a full radiation calculation.
+  !     *                             This is necessary since we don't save
+  !     *                             the intermediate instantaneous
+  !     *                             radiative fluxes or heating rates
+  !     *                             in the restart.
+  !     *                           - now creates the random number seed
+  !     *                             in the gcm driver (iseed).
+  !     *                           - added functionality for initializing
+  !     *                             cosp with allocate/deallocate of
+  !     *                             necessary internal arrays.
+  !     *                           - no background aerosols (remove call
+  !     *                             to aeros4).
+  !     *                           - calls new routine getmdayt prior
+  !     *                             to common deck getemip to calculate
+  !     *                             mdayt and 3 other variables used
+  !     *                             in the i/o routines inside getemip.
+  !     * may 06/2010 - l.solheim/  previous version gcm15i.
+  !     *               m.lazare/   - calls new subroutines, modules and
+  !     *               k.vonsalzen/  comdecks.
+  !     *               j.cole/     - implements new cosp simulator.
+  !     *               v.arora.    - aborts if ksteps is not an exact
+  !     *                             multiple of israd, so that
+  !     *                             accumulated fields are not required
+  !     *                             to be carried through restarts. this
+  !     *                             allows us to move them out of the
+  !     *                             restarts and be zeroed out in a
+  !     *                             new common deck (zeroacc), called in
+  !     *                             section 0 at the beginning of a job,
+  !     *                             and thus are not required to be
+  !     *                             defined in init9h.
+  !     *                           - add timers for coupler sections.
+  !     *                           - write ghg ppm values to history
+  !     *                             file. note that co2 is written only
+  !     *                             if **not** running with carbon cycle.
+  !     *                             add co2 to tracer index itrind **if**
+  !     *                             running with carbon cycle. read combined
+  !     *                             ocean/land/anthropogenic surface flux
+  !     *                             of carbon (xsfx) from coupler **if**
+  !     *                             running with carbon cycle.
+  !     *                           - add code for defining files and
+  !     *                             namelists and reading transient
+  !     *                             scenarios for ghg, ozone and aerosols.
+  !     *                           - add extra arrays for general conservation
+  !     *                             (tphsxj/tphsxl) for physics tendencies.
+  !     *                           - implement ctem, including additional
+  !     *                             fields read from/written to the coupler.
+  !     *                           - now generally pass ofsg,pmsl,swa to
+  !     *                             coupler (not swmx anymore).
+  !     *                           - move code to read volcanic optical depth
+  !     *                             and tropospheric height to section 0, so
+  !     *                             that not needed at koutn=0 (section 1-a)
+  !     *                             or in restart (more flexible in terms of
+  !     *                             what restart files a run can be started from).
+  !     *                           - update directives turned into cpp directives.
+  !     *                           - calls new xit3 at end with mpi
+  !     *                             update directive changed into cpp directive.
+  !
+  !     * feb 26/2009 - l.solheim/  previous version gcm15h.
+  !     *               m.lazare/   - calls new subroutines, modules and
+  !     *               k.vonsalzen.  comdecks.
+  !     *                           - support for 3-d ghg added, stored
+  !     *                             in internal work arrays ending
+  !     *                             in "ROX".
+  !     *                           - time-varying ghg concentation
+  !     *                             option added, under control of
+  !     *                             "%IF DEF, TIMED_GHG". the
+  !     *                             information is passed out of a
+  !     *                             new module, "GHGTS_DEFS" and
+  !     *                             time interpolation is done via
+  !     *                             the subroutine "TSINT" in the
+  !     *                             gcm driver.
+  !     *                           - solar variability information
+  !     *                             (in "SOLV") passed to radiation
+  !     *                             coming out of "SOLVAR2" module,
+  !     *                             and time interpolation is done
+  !     *                             via the subroutine "TSINT" in
+  !     *                             the gcm driver.
+  !     *                           - explosive volcanoes option,
+  !     *                             including integer :: switch "IEXPLVOL"
+  !     *                             and new fields "VTAU" and "TROP"
+  !     *                             which are passed to radiation.
+  !     *                           - transient and natural emissions
+  !     *                             are separated in their own
+  !     *                             new emission production and
+  !     *                             interpolation routines. the
+  !     *                             transient emissions are controlled by
+  !     *                             the update directive "%DF HISTEMI".
+  !     *                             **note**: the variable "IREFYR"
+  !     *                             controls the reference timeslice
+  !     *                             year if set (ie >0). via updates.
+  !     *                             otherwise, the installed irefyr=0
+  !     *                             will do a transient run !
+  !     *                           - documentation for emissions now in
+  !     *                             new called common deck,
+  !     *                             "EMISSIONS_DATA_DOC".
+  !     * apr 22/2008 - l.solheim/  previous version gcm15g:
+  !     *               m.lazare/   - cosmetic changes to add code for
+  !     *               j.cole/       radiative forcing. this includes
+  !     *               k.vonsalzen.  (all under control of %df radforce)
+  !     *                             "USING" the new module "RAD_FORCE",
+  !     *                             defining and using the integer
+  !     *                             array defining radiative forcing
+  !     *                             levels for multi-level fields
+  !     *                             lr(levrf) where levrf=ilev+2,
+  !     *                             interpolating scenarios, and
+  !     *                             interfacing with the physics, etc.
+  !     *                             it also include calling new
+  !     *                             subroutine radflab and new versions
+  !     *                             of existing routines (mamrad_init2
+  !     *                             and radcons2).
+  !     *                           - revised calls to new decks and
+  !     *                             common decks.
+  !     *                           - new mcica/isccp simulator version.
+  !     *                           - implementation of 3-d ozone
+  !     *                             obtained at mday rather than
+  !     *                             zonal ozone obtained at mday.
+  !     *                           - new i/o routines for new aerocom
+  !     *                             emissions.
+  !     *                           - s/l code removed.
+  !     *                           - sub-latitute code removed.
+  !     *                           - revised call to new scadr15.
+  !     *                           - call to new com15g.
+  !     *                           - eso2,evol,hvol removed (since
+  !     *                             these are now replaced by
+  !     *                             new emissions in aerocom). this
+  !     *                             requires new versions of i/o
+  !     *                             and interpolation routines:
+  !     *                             getgg11,getchem2,intchem2.
+  !     * jan 11/2007 - c.mclandres/previous version gcm15f.
+  !     *               j.cole/       issccp simulator code added from
+  !     *               m.lazare.     jason. this includes calling new
+  !     *                             msizes2 module.
+  !     *                           - laplacian horizontal diffusion
+  !     *                             code corrected. this includes
+  !     *                             calling a new routine "HDIFUS6"
+  !     *                             and tuning dises/disx (now a lot
+  !     *                             smaller).
+  !     * nov 26/2006 - m.lazare.   - calls new compak9f with two extra
+  !     *                             fields ("DMC" and "SMC"), under
+  !     *                             control of "IF DEF,XTRALS".
+  !     *                           - calls new ckdlw3.
+  !     * sep 12/2006 - m.lazare.   many revisions:
+  !     *                           - call to new gwlooku2.
+  !     *                           - calls to new spec_fwd_xfer2
+  !     *                             and spec_bwd_xfer2.
+  !     *                           - revised calls to new legf2,
+  !     *                             legbd2,legbp2,legbs2 to support
+  !     *                             32-bit mpi.
+  !     *                           - definition of qctoff no longer
+  !     *                             defined here but rather in
+  !     *                             revised trinfo4 and passed out
+  !     *                             to this routine.
+  !     *                           - timer calculations now done by
+  !     *                             single called routine, "TIMER",
+  !     *                             which supports a 32-bit driver
+  !     *                             properly (variables now explicit
+  !     *                             real*8).
+  !     *                           - correction to calculation of
+  !     *                             mpi_int_sz to work properly in
+  !     *                             both real*4 :: and real*8 :: modes.
+  !     * aug 22/2006 - m.lazare.   new model version:
+  !     *                           - calls saveacc3f instead of saveacc3d.
+  !     *                           - calls init9f instead of init9e,
+  !     *                             which uses variables instead of
+  !     *                             constants as arguments to
+  !     *                             intrinsics such as "MAX" and "MIN".
+  !     *                           - calls com15f instead of com13c,
+  !     *                             and calls new versions of all
+  !     *                             core routines.
+  !     *                           - calls new version of sdet3 (sdet4)
+  !     *                             which no longer passes out
+  !     *                             {cossd,sinsd} (passed through
+  !     *                             common block instead) and these
+  !     *                             are removed from the call to
+  !     *                             core15pf and core15pf_2.
+  !     *                           - call to new version of spwcon
+  !     *                             (spwcon10) to do proper scoping
+  !     *                             of variables: real*8 :: for physics
+  !     *                             constants and native real :: for
+  !     *                             everything else. the output variables
+  !     *                             fvort and pii are native real :: and
+  !     *                             used else where in dynamical core.
+  !     *                             new versions of the trig routines:
+  !     *                             {triglx2,trigml4,trigml4a}, replacing
+  !     *                             {triglx,trigml3,trigml3a}, and now
+  !     *                             used, with pii passed in and common
+  !     *                             block "PARAMS" no longer needed and
+  !     *                             thus removed.
+  !     *                           - cleanup of mam radiation: everything
+  !     *                             hidden in new subroutine "MAMRAD_INIT"
+  !     *                             and all referenced common blocks
+  !     *                             (radcons,radsize,mesh,therdat,thersh,
+  !     *                              regmesh) removed.
+  !     *                           - physics workspace (wrk and va) and
+  !     *                             associated pointers removed. so,
+  !     *                             no call to point15 and calls to
+  !     *                             new decks and comdecks to support
+  !     *                             change (references to iva and
+  !     *                             iwrkph also removed).
+  !     * may 18/2006 - m.lazare.   previous version gcm15e:
+  !     *                           - 4-byte constants for mpi (0,1,3)
+  !     *                             defined with unique names and in
+  !     *                             one location, then passed in calls
+  !     *                             to mpi broadcast (2 calls).
+  !     *                             previously, only "ONE" was defined
+  !     *                             and used (0_4 and 3_4 were passed
+  !     *                             instead).
+  !     *                           - calls revamped physicfe.
+  !     *                           - calls to new decks and common decks
+  !     *                             to support cvdu->cvmc.
+  !     *                           - timers added under control of "%df
+  !     *                             timers").
+  !     *                           - calls new "POINT15" subroutine
+  !     *                             consistent with changes to work fields
+  !     *                             of various physics routines.
+  !     *                           - added call to new subroutine "TOPLW"
+  !     *                             in section 0 to define "LWTOP" globally.
+  !
+  !     ********************************************************************
+  !     * canadian spectral global atmospheric g.c.m.                      *
+  !     * using a piecewise constant finite element vertical discretization*
+  !     * with generalized staggering of variables,                        *
+  !     * hybrid vertical coordinate with variable pressure level          *
+  !     * at which the upper boundary condition applied,                   *
+  !     * and moisture/tracer variables as q, qhyb, sl3d or slqb.          *
+  !     ********************************************************************
+  !     *
+  !     * files...
+  !     *
+  !     * start  = input initial spectral fields (or restart file).
+  !     * phys   = input initial physics fields.
+  !     * outgcm = output forecast fields.
+  !     * outctm = ctem output forecast fields.
+  !     * out3hr = 3hr output forecast fields.
+  !     * outsit = site output forecast fields.
+  !     * rstart = output restart file.
+  !     * ia     = atmosphere to ocean interactive file.
+  !     * outend = output multi-level tendency fields (physics/dynamics).
+  !     * outinv = output file for invariant fields.
+  !     *
+  !     * control parameters...
+  !     *
+  !     * sg, sh = mid layer positions of momentum and thermodynamic variables.
+  !     * lay    = definition of layer interfaces position from the mid layers
+  !     * coord  = vertical coordinate is sigma or eta.
+  !     * ptoit  = (plid) pressure (pa) where upper boundary condition applied.
+  !     * moist  = moisture variable may be q, qhyb, sl3d, slqb.
+  !     * itrvar = tracer   variable may be q, qhyb, sl3d, slqb.
+  !     *
+  !     * the main arrays have variable dimensions and the code must be
+  !     * preprocessed before compiling **(use parmsub to preprocess)**.
+  !     * a program is available to compute the appropriate sizes used in
+  !     * the preprocessor **(use gcmparm)**.
+  !
+  !     * the model can save heating rates and/or physics tendencies
+  !     * through specification of appropriate update directives. the
+  !     * saving frequency is controlled by the parmsub parameter israd.
+  !     *
+  !     * only two time levels of spectral fields are available in core.
+  !     * precip, sfc fluxes, radiation fluxes and physics tendencies are
+  !     * accumulated between save intervals (normalized by save interval).
+  !     * physics forcings terms on momentum, temperature and moisture are
+  !     * included with forward time step by doing i/o on the grid slices
+  !     * of these tendencies.
+  !     *
+  !     * since the transforms are vectorized across variables boundaries
+  !     * care should be exerted when moving or adding members in
+  !     * /sp/ and /gr/.
+  !     *
+  !     * if iocean /=0 , sea surface temperature are produced by an
+  !     *                   external ocean model, then
+  !     * if icemod /=0 , an internal interactive sea ice scheme is used.
+  !     *
+  !     * ilg  = first dimension of real (grid) arrays.
+  !     * ilh  = first dimension of complex (fourier) arrays,
+  !     *        ilh = ilg/2, exactly.
+  !     * lonp = number of distinct longitudes.
+  !     * lon1 = number of longitudes saved in history file, lon1=lonp+1.
+  !=====================================================================
+  !     * documentation comdecks.
+  !
+  !     * emissions data.
+  !
 #include "emissions_data_doc.h"
-C=====================================================================
-C - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-      USE PSIZES_19
+  !=====================================================================
+  ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+  use psizes_19
 #if defined mam
-      USE MAMRAD_SIZES
+      use mamrad_sizes
 #endif
 #if (defined(pla) && defined(pam))
-      USE COMPAR
-      USE SDPARM
+      use compar
+      use sdparm
 #endif
 #if defined use_cosp
-      USE COSP_DEFS
+      use cosp_defs
 #endif
 #if defined with_solvar
-      USE SOLVAR2
+      use solvar2
 #endif
 #if defined radforce
-      USE RAD_FORCE2
+      use rad_force2
 #endif
 #if defined with_MPI_ || defined with_COUPLED_
-      USE MPI
+      use mpi
 #endif
 #ifdef use_cancpl
-      !--- cpl_agcm contains AGCM procedures used when coupled with CanCPL
+      !--- cpl_agcm contains agcm procedures used when coupled with cancpl
       use cpl_agcm
 #endif
-      USE PHYS_PARM_DEFS, ONLY : pp_rdm_num_pert
+  use phys_parm_defs, only : pp_rdm_num_pert
 #if defined relax
-      USE RELAX_PARM_DEFS
+      use relax_parm_defs
 #endif
 #ifdef cf_sites
-      USE CF_SITES_DEFS
+      use cf_sites_defs
 #endif
-      use agcm_checksum, only : init_agcm_checksum
-      use agcm_checksum, only : checksum_dynamic_state
-      USE TRACER_CORR_DEFS
-      IMPLICIT REAL (A-H,O-Z), INTEGER (I-N)
-      integer chksum_file_unit
+  use agcm_checksum, only : init_agcm_checksum
+  use agcm_checksum, only : checksum_dynamic_state
+  use tracer_corr_defs
+  implicit real (a-h,o-z), integer (i-n)
+  integer :: chksum_file_unit !<
 #ifdef with_COUPLED_
 #include "coupling_h.h"
 #ifndef use_cancpl
 #include "taginfo_h5.h"
 #endif
-C
-      INTEGER*8 MSG(8)
-      INTEGER*4 MSG_MPI
-C
-      LOGICAL LAST_LOOP
-      DATA LAST_LOOP /.FALSE./
+!
+integer*8 , dimension(8) :: msg !<
+integer*4 :: msg_mpi !<
+!
+logical :: last_loop !<
+      data last_loop /.false./
 #endif
 
-      EXTERNAL CCOPY
+  external ccopy
 #if defined (agcm_ctem)
-C
-      INTEGER IYMD      	! Timestamp to use in output file (YYYYMMDD)
+!
+integer :: iymd ! timestamp to use in output file (yyyymmdd)
 #endif
 #if defined agcm_river_routing
-C
-C     * DIMENSIONS FOR RIVER ROUTING.
-C
-      REAL, DIMENSION(LONSL+1,NLAT) :: ROF,ROFO,FLND,FLKU
-      REAL, DIMENSION(LONSL,NLAT)   ::
-     1                        SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,GC,
-     2                        LAT1X,LAT2X,LAT3X,LAT4X,LAT5X,LAT6X,LAT7X,
-     3                        LON1X,LON2X,LON3X,LON4X,LON5X,LON6X,LON7X
+!
+!     * dimensions for river routing.
+!
+real, dimension(lonsl+1,nlat) :: rof !<
+real, dimension(lonsl+1,nlat) :: rofo !<
+real, dimension(lonsl+1,nlat) :: flnd !<
+real, dimension(lonsl+1,nlat) :: flku !<
+real, dimension(lonsl,nlat)   :: slope !<
+real, dimension(lonsl,nlat)   :: width !<
+real, dimension(lonsl,nlat)   :: length !<
+real, dimension(lonsl,nlat)   :: direction !<
+real, dimension(lonsl,nlat)   :: gw_delay !<
+real, dimension(lonsl,nlat)   :: gc !<
+real, dimension(lonsl,nlat)   :: lat1x !<
+real, dimension(lonsl,nlat)   :: lat2x !<
+real, dimension(lonsl,nlat)   :: lat3x !<
+real, dimension(lonsl,nlat)   :: lat4x !<
+real, dimension(lonsl,nlat)   :: lat5x !<
+real, dimension(lonsl,nlat)   :: lat6x !<
+real, dimension(lonsl,nlat)   :: lat7x !<
+real, dimension(lonsl,nlat)   :: lon1x !<
+real, dimension(lonsl,nlat)   :: lon2x !<
+real, dimension(lonsl,nlat)   :: lon3x !<
+real, dimension(lonsl,nlat)   :: lon4x !<
+real, dimension(lonsl,nlat)   :: lon5x !<
+real, dimension(lonsl,nlat)   :: lon6x !<
+real, dimension(lonsl,nlat)   :: lon7x !<
 #endif
 #if defined timers
-C
-C     * CONTROL ARRAYS/VARIABLES FOR TIMERS.
-C
-      real*8 timer
+!
+!     * control arrays/variables for timers.
+!
+real*8 :: timer !<
       external timer
-      character(10) big_ben(3)
-      integer date_time(8)
-C
-      real*8 wc_saveinp,  wc_saveacc,  wc_savener,  wc_bndforc,
-     1       wc_linspec,  wc_postlin,  wc_postdyn,  wc_postphs,
-     2       wc_legfd  ,  wc_specfxd,  wc_cored  ,  wc_specbxd,
-     3       wc_legbd  ,  wc_legfp  ,  wc_specfxp,  wc_corep  ,
-     4       wc_specbxp,  wc_legbp  ,  wc_rrstart,  wc_wrstart,
-     5       wc_rcoup  ,  wc_wcoup  ,  wc_agcm
-      real*8 w1_saveinp,  w1_saveacc,  w1_savener,  w1_bndforc,
-     1       w1_linspec,  w1_postlin,  w1_postdyn,  w1_postphs,
-     2       w1_legfd  ,  w1_specfxd,  w1_cored  ,  w1_specbxd,
-     3       w1_legbd  ,  w1_legfp  ,  w1_specfxp,  w1_corep  ,
-     4       w1_specbxp,  w1_legbp  ,  w1_rrstart,  w1_wrstart,
-     5       w1_rcoup  ,  w1_wcoup  ,  w1_agcm
-      real*8 w2_saveinp,  w2_saveacc,  w2_savener,  w2_bndforc,
-     1       w2_linspec,  w2_postlin,  w2_postdyn,  w2_postphs,
-     2       w2_legfd  ,  w2_specfxd,  w2_cored  ,  w2_specbxd,
-     3       w2_legbd  ,  w2_legfp  ,  w2_specfxp,  w2_corep  ,
-     4       w2_specbxp,  w2_legbp  ,  w2_rrstart,  w2_wrstart,
-     5       w2_rcoup  ,  w2_wcoup  ,  w2_agcm
+character(10) :: big_ben(3) !<
+integer, dimension(8) :: date_time !<
+!
+real*8 :: wc_saveinp !<
+real*8 :: wc_saveacc !<
+real*8 :: wc_savener !<
+real*8 :: wc_bndforc !<
+real*8 :: wc_linspec !<
+real*8 :: wc_postlin !<
+real*8 :: wc_postdyn !<
+real*8 :: wc_postphs !<
+real*8 :: wc_legfd !<
+real*8 :: wc_specfxd !<
+real*8 :: wc_cored !<
+real*8 :: wc_specbxd !<
+real*8 :: wc_legbd !<
+real*8 :: wc_legfp !<
+real*8 :: wc_specfxp !<
+real*8 :: wc_corep !<
+real*8 :: wc_specbxp !<
+real*8 :: wc_legbp !<
+real*8 :: wc_rrstart !<
+real*8 :: wc_wrstart !<
+real*8 :: wc_rcoup !<
+real*8 :: wc_wcoup !<
+real*8 :: wc_agcm !<
+real*8 :: w1_saveinp !<
+real*8 :: w1_saveacc !<
+real*8 :: w1_savener !<
+real*8 :: w1_bndforc !<
+real*8 :: w1_linspec !<
+real*8 :: w1_postlin !<
+real*8 :: w1_postdyn !<
+real*8 :: w1_postphs !<
+real*8 :: w1_legfd !<
+real*8 :: w1_specfxd !<
+real*8 :: w1_cored !<
+real*8 :: w1_specbxd !<
+real*8 :: w1_legbd !<
+real*8 :: w1_legfp !<
+real*8 :: w1_specfxp !<
+real*8 :: w1_corep !<
+real*8 :: w1_specbxp !<
+real*8 :: w1_legbp !<
+real*8 :: w1_rrstart !<
+real*8 :: w1_wrstart !<
+real*8 :: w1_rcoup !<
+real*8 :: w1_wcoup !<
+real*8 :: w1_agcm !<
+real*8 :: w2_saveinp !<
+real*8 :: w2_saveacc !<
+real*8 :: w2_savener !<
+real*8 :: w2_bndforc !<
+real*8 :: w2_linspec !<
+real*8 :: w2_postlin !<
+real*8 :: w2_postdyn !<
+real*8 :: w2_postphs !<
+real*8 :: w2_legfd !<
+real*8 :: w2_specfxd !<
+real*8 :: w2_cored !<
+real*8 :: w2_specbxd !<
+real*8 :: w2_legbd !<
+real*8 :: w2_legfp !<
+real*8 :: w2_specfxp !<
+real*8 :: w2_corep !<
+real*8 :: w2_specbxp !<
+real*8 :: w2_legbp !<
+real*8 :: w2_rrstart !<
+real*8 :: w2_wrstart !<
+real*8 :: w2_rcoup !<
+real*8 :: w2_wcoup !<
+real*8 :: w2_agcm !<
 #endif
-C
-C     * GET FIELDS.
-C
+  !
+  !     * get fields.
+  !
 #include "com15i.h"
-C
-C     * EQUIVILENT "LS","LH" ARRAYS FOR NEW SAVED GWD FIELDS.
-C
-      REAL LSB(ILEV),LHB(ILEV)
+  !
+  !     * equivilent "LS","LH" arrays for new saved gwd fields.
+  !
+  real, dimension(ilev) :: lsb !<
+  real, dimension(ilev) :: lhb !<
 #include "compak12.h"
-C
-C     * TEMPORARY FIELDS FOR TRANSFORM FOR TT,EST,PT,CT,PST,PRESS,TRACT
-C     * ARRAYS TO BE USED AS TEMPORARY SPACE BY THE TRANSFORMS
-C     * (TO HOLD TRANSFORMED TENDENCIES PER TASK PRIOR TO SUMMATION).
-C
-      COMPLEX, ALLOCATABLE, DIMENSION(:,:) :: SPTP
-C
-C     * FOURIER ARRAYS FOR LEGENDRE TRANSFORM FROM SPECTRAL
-C     * SPACE (PHYSICS/DYNAMICS).
-C
-      real, target  :: four1d(2, 5*ILEV+LEVS+
-     +                           NTRACA*ILEV+
-     1                           3, NLATD, ILHD)
+  !
+  !     * temporary fields for transform for tt,est,pt,ct,pst,press,tract
+  !     * arrays to be used as temporary space by the transforms
+  !     * (to hold transformed tendencies per task prior to summation).
+  !
+  complex, allocatable, dimension(:,:) :: sptp !<
+  !
+  !     * fourier arrays for legendre transform from spectral
+  !     * space (physics/dynamics).
+  !
+  real, target  :: four1d(2, 5*ilev+levs+ntraca*ilev+3, nlatd, ilhd) !<
 
-      real, target  :: four1p(2, 5*ILEV+LEVS+
-     +                           NTRACA*ILEV+
-     1                           3, NLAT,   ILH)
-C
-C     * FOURIER ARRAYS FOR LEGENDRE TRANSFORM TO SPECTRAL
-C     * SPACE (PHYSICS AND DYNAMICS).
-C
-      real, target  :: fourd1(2, 3*ILEV+LEVS+
-     +                           NTRACA*ILEV+
-     1                           2, NLATD, ILHD)
+  real, target  :: four1p(2, 5*ilev+levs+ntraca*ilev+3, nlat,   ilh) !<
+  !
+  !     * fourier arrays for legendre transform to spectral
+  !     * space (physics and dynamics).
+  !
+  real, target  :: fourd1(2, 3*ilev+levs+ntraca*ilev+2, nlatd, ilhd) !<
 
-      real, target  :: fourd2(2, 3*ILEV+LEVS
-     +                           +NTRACA*ILEV
-     1                           ,  NLATD, ILHD)
+  real, target  :: fourd2(2, 3*ilev+levs+ntraca*ilev,  nlatd, ilhd) !<
 
-      real, target  :: fourd3(2, 2*ILEV+LEVS
-     +                           +NTRACA*ILEV
-     1                           ,  NLATD, ILHD)
-C
-      real, target  :: fourp1(2, 3*ILEV+LEVS
-     +                           +NTRACA*ILEV
-     1                           ,  NLAT,   ILH)
+  real, target  :: fourd3(2, 2*ilev+levs+ntraca*ilev,  nlatd, ilhd) !<
+  !
+  real, target  :: fourp1(2, 3*ilev+levs+ntraca*ilev,  nlat,   ilh) !<
 
 #ifdef with_MPI_
-C
-C     * POINTERS.
-C
-      real, pointer :: four1dj(:,:,:,:), four1dm(:,:,:,:)
-      real, pointer :: four1pj(:,:,:,:), four1pm(:,:,:,:)
-      real, pointer :: fourd1j(:,:,:,:), fourd1m(:,:,:,:)
-      real, pointer :: fourd2j(:,:,:,:), fourd2m(:,:,:,:)
-      real, pointer :: fourd3j(:,:,:,:), fourd3m(:,:,:,:)
-      real, pointer :: fourp1j(:,:,:,:), fourp1m(:,:,:,:)
-      real, pointer :: sbuf(:)
+!
+!     * pointers.
+!
+real, pointer :: four1dj(:,:,:,:) !<
+real, pointer :: four1dm(:,:,:,:) !<
+real, pointer :: four1pj(:,:,:,:) !<
+real, pointer :: four1pm(:,:,:,:) !<
+real, pointer :: fourd1j(:,:,:,:) !<
+real, pointer :: fourd1m(:,:,:,:) !<
+real, pointer :: fourd2j(:,:,:,:) !<
+real, pointer :: fourd2m(:,:,:,:) !<
+real, pointer :: fourd3j(:,:,:,:) !<
+real, pointer :: fourd3m(:,:,:,:) !<
+real, pointer :: fourp1j(:,:,:,:) !<
+real, pointer :: fourp1m(:,:,:,:) !<
+real, pointer , dimension(:) :: sbuf !<
 #endif
-C
-C     * DYNAMIC MEMORY POINTERS FOR SCRATCH ARRAY "SC".
-C
-      REAL, ALLOCATABLE, DIMENSION(:) :: SC
+  !
+  !     * dynamic memory pointers for scratch array "SC".
+  !
+  real, allocatable, dimension(:) :: sc !<
 
-      COMPLEX    PM    (RL),CM    (RL)
-      COMPLEX    TM    (RL),ESM   (RS)
-      COMPLEX    TRACM (RL,NTRACA)
-      COMPLEX    PSM   (LA)
-      COMPLEX    PHI   (RL)
-      EQUIVALENCE (PM    ,PT   ),(CM    ,CT   )
-      EQUIVALENCE (TM    ,TT   ),(ESM   ,EST  )
-      EQUIVALENCE (PSM   ,PST  )
-      EQUIVALENCE (T     ,PHI  )
-      EQUIVALENCE (TRACM ,TRACT)
+  complex    :: pm    (rl) !<
+  complex    :: cm    (rl) !<
+  complex    :: tm    (rl) !<
+  complex    :: esm   (rs) !<
+  complex    :: tracm (rl,ntraca) !<
+  complex    :: psm   (la) !<
+  complex    :: phi   (rl) !<
+  equivalence (pm    ,pt),(cm    ,ct)
+  equivalence (tm    ,tt),(esm   ,est)
+  equivalence (psm   ,pst)
+  equivalence (t     ,phi)
+  equivalence (tracm ,tract)
 
-      COMPLEX    PMB   (RL),CMB   (RL)
-      COMPLEX    TMB   (RL),ESMB  (RS)
-      COMPLEX    TRACMB(RL,NTRACA)
-      COMPLEX    PSMB  (LA)
-      COMPLEX    HOSKF(LA),unitf(la)
+  complex    :: pmb   (rl) !<
+  complex    :: cmb   (rl) !<
+  complex    :: tmb   (rl) !<
+  complex    :: esmb  (rs) !<
+  complex    :: tracmb(rl,ntraca) !<
+  complex    :: psmb  (la) !<
+  complex    :: hoskf(la) !<
+  complex    :: unitf(la) !<
 #if defined (dynrhs)
-c
-c     * work arrays to store prognostic fields prior to dynamics.
-c
-      COMPLEX    PX    (RL),CX    (RL)
-      COMPLEX    TX    (RL),ESX   (RS)
-c
-c     * arrays to store dynamics tendencies.
-c
-      COMPLEX    PTD   (RL),CTD   (RL)
-      COMPLEX    TTD   (RL),ESTD  (RS)
+!
+!     * work arrays to store prognostic fields prior to dynamics.
+!
+complex    :: px    (rl) !<
+complex    :: cx    (rl) !<
+complex    :: tx    (rl) !<
+complex    :: esx   (rs) !<
+!
+!     * arrays to store dynamics tendencies.
+!
+complex    :: ptd   (rl) !<
+complex    :: ctd   (rl) !<
+complex    :: ttd   (rl) !<
+complex    :: estd  (rs) !<
 #endif
 #if defined (relax)
-      complex truncf_p(LA),truncf_c(LA),
-     1        truncf_t(LA),truncf_es(LA),
-     2        truncf_ps(LA),tfwrk(LATOTAL)
-C
-C     * reanalysis data.
-C
-      COMPLEX    ANL_P(LA,ILEV,2),ANL_C(LA,ILEV,2)
-      COMPLEX    ANL_T(LA,ILEV,2),ANL_ES(LA,LEVS,2)
-      COMPLEX    ANL_PS(LA,2)
-      COMPLEX TND_P(RL),TND_C(RL)
-      COMPLEX TND_T(RL),TND_ES(RS)
-      COMPLEX TND_PS(LA)
-C     * climatological spectral tendencies (empirical corrections)
-      COMPLEX    ANC_P(LA,ILEV,2),ANC_C(LA,ILEV,2)
-      COMPLEX    ANC_T(LA,ILEV,2),ANC_ES(LA,LEVS,2)
-      COMPLEX    ANC_PS(LA,2)
-      COMPLEX TNC_P(RL),TNC_C(RL)
-      COMPLEX TNC_T(RL),TNC_ES(RS)
-      COMPLEX TNC_PS(LA)
-C
-C     * vertical structure data.
-C
-      real fgprof_p(ilev),fgprof_c(ilev)
-      real fhprof_t(ilev),fhprof_e(levs)
-c SST/sea-ice
-c     ocean ref data 24hr end points
-      real REF_SST(IP0J,2),REF_SICN(IP0J,2),REF_SIC(IP0J,2)
-c     interpolated to the time step values
-      real OBS_SST(IP0J),OBS_SICN(IP0J),OBS_SIC(IP0J)
-c     tendencies due to delta SST:
-c     TBEG - model=water, obs=water
-c     TBEI - model=water, obs=ice,
-c     TBES - model=ice,   obs=water,
-c     TBEF - model=ice,   obs=ice. TBEF is effectively zero since temp under ice is the same
-      real TND_TBEG(IP0J),TND_TBEI(IP0J),TND_TBES(IP0J)
-c     climatological tendencies due to delta SST
-      real TNC_TBEG(IP0J),TNC_TBEI(IP0J),TNC_TBES(IP0J)
+complex :: truncf_p(la) !<
+complex :: truncf_c(la) !<
+complex :: truncf_t(la) !<
+complex :: truncf_es(la) !<
+complex :: truncf_ps(la) !<
+complex :: tfwrk(latotal) !<
+!
+!     * reanalysis data.
+!
+complex    :: anl_p(la,ilev,2) !<
+complex    :: anl_c(la,ilev,2) !<
+complex    :: anl_t(la,ilev,2) !<
+complex    :: anl_es(la,levs,2) !<
+complex    :: anl_ps(la,2) !<
+complex :: tnd_p(rl) !<
+complex :: tnd_c(rl) !<
+complex :: tnd_t(rl) !<
+complex :: tnd_es(rs) !<
+complex :: tnd_ps(la) !<
+!     * climatological :: spectral tendencies (empirical corrections)
+complex    :: anc_p(la,ilev,2) !<
+complex    :: anc_c(la,ilev,2) !<
+complex    :: anc_t(la,ilev,2) !<
+complex    :: anc_es(la,levs,2) !<
+complex    :: anc_ps(la,2) !<
+complex :: tnc_p(rl) !<
+complex :: tnc_c(rl) !<
+complex :: tnc_t(rl) !<
+complex :: tnc_es(rs) !<
+complex :: tnc_ps(la) !<
+!
+!     * vertical structure data.
+!
+real :: fgprof_p(ilev) !<
+real :: fgprof_c(ilev) !<
+real :: fhprof_t(ilev) !<
+real :: fhprof_e(levs) !<
+! sst/sea-ice
+!     ocean ref data 24hr end points
+real :: ref_sst(ip0j,2) !<
+real :: ref_sicn(ip0j,2) !<
+real :: ref_sic(ip0j,2) !<
+!     interpolated to the time step values
+real :: obs_sst(ip0j) !<
+real :: obs_sicn(ip0j) !<
+real :: obs_sic(ip0j) !<
+!     tendencies due to delta sst:
+!     tbeg - model=water, obs=water
+!     tbei - model=water, obs=ice,
+!     tbes - model=ice,   obs=water,
+!     tbef - model=ice,   obs=ice. tbef is effectively zero since temp under ice is the same
+real :: tnd_tbeg(ip0j) !<
+real :: tnd_tbei(ip0j) !<
+real :: tnd_tbes(ip0j) !<
+!     climatological :: tendencies due to delta sst
+real :: tnc_tbeg(ip0j) !<
+real :: tnc_tbei(ip0j) !<
+real :: tnc_tbes(ip0j) !<
 
-c     tendencies due to delta SIC:
-c     SBEG - model=ice,   obs=ice.
-c     SBEI - model=water, obs=ice,
-c     SBES - model=ice,   obs=water,
-c     SBEF - model=water, obs=water. SBEF is effectively zero since no ice
-      real TND_SBEG(IP0J),TND_SBEI(IP0J),TND_SBES(IP0J)
-c     climatological tendencies due to delta SIC
-      real TNC_SBEG(IP0J),TNC_SBEI(IP0J),TNC_SBES(IP0J)
+!     tendencies due to delta sic:
+!     sbeg - model=ice,   obs=ice.
+!     sbei - model=water, obs=ice,
+!     sbes - model=ice,   obs=water,
+!     sbef - model=water, obs=water. sbef is effectively zero since no ice
+real :: tnd_sbeg(ip0j) !<
+real :: tnd_sbei(ip0j) !<
+real :: tnd_sbes(ip0j) !<
+!     climatological :: tendencies due to delta sic
+real :: tnc_sbeg(ip0j) !<
+real :: tnc_sbei(ip0j) !<
+real :: tnc_sbes(ip0j) !<
 
-c SOIL
-c     land ref data 24hr end points
-      real REF_TG1(IP0J,2),REF_WG1(IP0J,2)
-c     interpolated to the time step values
-      real OBS_TG1(IP0J),OBS_WG1(IP0J)
-c     tendency first soil level
-      real TND_TG1(IP0J),TND_WG1(IP0J)
-c     climatological tendency due to delta TG1 and delta WG1
-      real REC_TG1(IP0J,2),REC_WG1(IP0J,2)
-      real TNC_TG1(IP0J),  TNC_WG1(IP0J)
+! soil
+!     land ref data 24hr end points
+real :: ref_tg1(ip0j,2) !<
+real :: ref_wg1(ip0j,2) !<
+!     interpolated to the time step values
+real :: obs_tg1(ip0j) !<
+real :: obs_wg1(ip0j) !<
+!     tendency first soil level
+real :: tnd_tg1(ip0j) !<
+real :: tnd_wg1(ip0j) !<
+!     climatological :: tendency due to delta tg1 and delta wg1
+real :: rec_tg1(ip0j,2) !<
+real :: rec_wg1(ip0j,2) !<
+real :: tnc_tg1(ip0j) !<
+real :: tnc_wg1(ip0j) !<
 #endif
-C
-C     * IMPLICIT ARRAYS AND UTILITY ARRAYS.
-C
-      REAL RNS2LA(LA)
-      REAL   AM (ILEV,ILEV)
-      REAL   BM (ILEV,ILEV)
-      REAL   CMM(ILEV,ILEV)
-      REAL  OSII(LMTOTAL,ILEV,ILEV), DEL2(LMTOTAL)
-      REAL  OSIILA(LA,ILEV,ILEV), DEL2LA(LA)
+  !
+  !     * implicit arrays and utility arrays.
+  !
+  real, dimension(la) :: rns2la !<
+  real, dimension(ilev,ilev) :: am !<
+  real, dimension(ilev,ilev) :: bm !<
+  real, dimension(ilev,ilev) :: cmm !<
+  real, dimension(lmtotal,ilev,ilev) :: osii !<
+  real, dimension(lmtotal) :: del2 !<
+  real, dimension(la,ilev,ilev) :: osiila !<
+  real, dimension(la) :: del2la !<
 
-      REAL  TOTENER(ILEV,7),  TOTENERJ(ILEV,7,NTASK_P)
+  real, dimension(ilev,7) :: totener !<
+  real, dimension(ilev,7,ntask_p) :: totenerj !<
 
-      REAL TRACOL (ILEV,NTRAC)
-      REAL TRACOLJ(ILEV,NTRAC,NTASK_P)
+  real, dimension(ilev,ntrac) :: tracol !<
+  real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
 
-      REAL TFICQL (ILEV)
-      REAL TFICQJ (ILEV,NTASK_P)
-      REAL  QMOM(ILEV),  QMOMJ(ILEV,NTASK_P)
-      REAL  SCAL(ILEV),  SCALJ(ILEV,NTASK_P)
+  real, dimension(ilev) :: tficql !<
+  real, dimension(ilev,ntask_p) :: tficqj !<
+  real, dimension(ilev) :: qmom !<
+  real, dimension(ilev,ntask_p) :: qmomj !<
+  real, dimension(ilev) :: scal !<
+  real, dimension(ilev,ntask_p) :: scalj !<
 
-      REAL TTOT  (NTRAC), TSCM(NTRAC)
-      REAL TFICX (NTRAC)
-      REAL TFICXL (ILEV,NTRAC), TPHSXL(ILEV,NTRAC)
-      REAL TFICXJ (ILEV,NTRAC,NTASK_P), TPHSXJ(ILEV,NTRAC,NTASK_P)
-      REAL TMOM (ILEV,NTRAC), TMOMJ (ILEV,NTRAC,NTASK_P)
-      REAL TSCAL(ILEV,NTRAC), TSCALJ(ILEV,NTRAC,NTASK_P)
-C
-C     * LEVEL INFORMATION FOR CLASS AND OZONE.
-C
-      INTEGER LC(ICAN+1), LG(IGND), LO(LEVOZ), LOCHEM(LEVOZC)
-      INTEGER LCT(NTLD*ICANP1),LGT(NTLD*IGND),LCTEM(NTLD*ICTEMP1),
-     1        LCTG(NTLD*IGND*ICAN), LCTEMG(NTLD*IGND*ICTEM)
-      INTEGER LSW(NBS), LLW(NBL)
-      INTEGER LSWT(IM*NBS),LLWT(IM*NBL)
-      INTEGER LF(LEVWF)
-      INTEGER LAIR(LEVAIR)
+  real, dimension(ntrac) :: ttot !<
+  real, dimension(ntrac) :: tscm !<
+  real, dimension(ntrac) :: tficx !<
+  real, dimension(ilev,ntrac) :: tficxl !<
+  real, dimension(ilev,ntrac) :: tphsxl !<
+  real, dimension(ilev,ntrac,ntask_p) :: tficxj !<
+  real, dimension(ilev,ntrac,ntask_p) :: tphsxj !<
+  real, dimension(ilev,ntrac) :: tmom !<
+  real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
+  real, dimension(ilev,ntrac) :: tscal !<
+  real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
+  !
+  !     * level information for class and ozone.
+  !
+  integer :: lc(ican+1) !<
+  integer, dimension(ignd) :: lg !<
+  integer, dimension(levoz) :: lo !<
+  integer, dimension(levozc) :: lochem !<
+  integer :: lct(ntld*icanp1) !<
+  integer :: lgt(ntld*ignd) !<
+  integer :: lctem(ntld*ictemp1) !<
+  integer :: lctg(ntld*ignd*ican) !<
+  integer :: lctemg(ntld*ignd*ictem) !<
+  integer, dimension(nbs) :: lsw !<
+  integer, dimension(nbl) :: llw !<
+  integer :: lswt(im*nbs) !<
+  integer :: llwt(im*nbl) !<
+  integer, dimension(levwf) :: lf !<
+  integer, dimension(levair) :: lair !<
 
-C
-C     * LEVEL INFORMATION FOR STRATOSPHERIC AEROSOLS
-C
-      INTEGER LSA(LEVSA)
+  !
+  !     * level information for stratospheric aerosols
+  !
+  integer, dimension(levsa) :: lsa !<
 
-C     * 8 byte variables to hold time in years info used by interpolation
-      REAL*8 :: steps_per_year, steps_this_year, curr_time
+  !     * 8 byte variables to hold time in years info used by interpolation
+  real*8 :: steps_per_year !<
+  real*8 :: steps_this_year !<
+  real*8 :: curr_time !<
 
-C     * logical switch used to flag interpolation of GHG time series
-      LOGICAL :: interp_ghgts=.false.
+  !     * logical :: switch used to flag interpolation of ghg time series
+  logical :: interp_ghgts=.false. !<
 #if (defined(radforce) || defined(rad_flux_profs))
-      INTEGER LR(LEVRF)
+integer, dimension(levrf) :: lr !<
 #endif
 
-C     * ICOM IS I/O BUFFER SPACE ONLY. ICOMSC IS USED FOR SCRATCH (WORK)
-C     * ARRAYS. THIS IS DIFFERENT FOR PREVIOUS VERSIONS WHERE SC() WAS
-C     * PART OF ICOM.
-C
-C     * COMMON BLOCK TO HOLD INDEX OF TRACERS.
-C
+  !     * icom is i/o buffer space only. icomsc is used for scratch (work)
+  !     * arrays. this is different for previous versions where sc() was
+  !     * part of icom.
+  !
+  !     * common block to hold index of tracers.
+  !
 #if (defined(pla) && defined(pam))
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,IHPO,IH2O
-      COMMON /ITRIND/ ISO4,IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IA01,IA02,IA03,IA04,IA05
-      COMMON /ITRIND/ IA06,IA07,IA08,IA09,IA10
-      COMMON /ITRIND/ IA11,IA12,IA13,IA14,IA15
-      COMMON /ITRIND/ IA16,IA17,IA18,IA19,IA20
-      COMMON /ITRIND/ IA21,IA22,IA23,IA24,IA25
-      COMMON /ITRIND/ IA26,IA27,IA28,IA29,IA30
-      COMMON /ITRIND/ IA31,IA32,IA33,IA34,IA35
-      COMMON /ITRIND/ IA36,IA37,IA38,IA39,IA40
-      COMMON /ITRIND/ IA41,IA42,IA43,IA44,IA45
-      COMMON /ITRIND/ IA46,IA47,IA48,IA49,IA50
-      COMMON /ITRIND/ IGS6,IGSP
+      common /itrind/ ilwc,iiwc,idms,iso2,ihpo,ih2o
+      common /itrind/ iso4,ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+      common /itrind/ ia01,ia02,ia03,ia04,ia05
+      common /itrind/ ia06,ia07,ia08,ia09,ia10
+      common /itrind/ ia11,ia12,ia13,ia14,ia15
+      common /itrind/ ia16,ia17,ia18,ia19,ia20
+      common /itrind/ ia21,ia22,ia23,ia24,ia25
+      common /itrind/ ia26,ia27,ia28,ia29,ia30
+      common /itrind/ ia31,ia32,ia33,ia34,ia35
+      common /itrind/ ia36,ia37,ia38,ia39,ia40
+      common /itrind/ ia41,ia42,ia43,ia44,ia45
+      common /itrind/ ia46,ia47,ia48,ia49,ia50
+      common /itrind/ igs6,igsp
 #else
-      COMMON /ITRIND/ ILWC,IIWC,IDMS,ISO2,ISO4,IHPO
-      COMMON /ITRIND/ IBCO,IBCY,IOCO,IOCY,ISSA,ISSC,IDUA,IDUC
-      COMMON /ITRIND/ IH2O
+      common /itrind/ ilwc,iiwc,idms,iso2,iso4,ihpo
+      common /itrind/ ibco,ibcy,ioco,iocy,issa,issc,idua,iduc
+      common /itrind/ ih2o
 #endif
-      COMMON /ITRIND/ ICO2
-C
-      COMMON /ISTIND  / IULAK, IRLWT, IRLIC, IOWAT, IOSIC
-C
-C     * COMMON BLOCK TO HOLD INDEX OF TILES.
-C
-      INTEGER ILTNAM,IKTNAM,IWTNAM
-      COMMON /ILTILE/ ILTNAM (NTLD)
-      COMMON /IKTILE/ IKTNAM (NTLKD)
-      COMMON /IWTILE/ IWTNAM (NTWT)
+  common /itrind/ ico2
+  !
+  common /istind  / iulak, irlwt, irlic, iowat, iosic
+  !
+  !     * common block to hold index of tiles.
+  !
+  integer :: iltnam !<
+  integer :: iktnam !<
+  integer :: iwtnam !<
+  common /iltile/ iltnam (ntld)
+  common /iktile/ iktnam (ntlkd)
+  common /iwtile/ iwtnam (ntwt)
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
-c
-c     * Common block to hold interpolated lowlevel co2 mmr
-c     * value under this option, passed to physics.
-c
-      common /lowlco2/ offset_co2_mmr_lowlev,
-     1                 offset_co2_mmr_lowlevp
+!
+!     * common block to hold interpolated lowlevel co2 mmr
+!     * value under this option, passed to physics.
+!
+      common /lowlco2/ offset_co2_mmr_lowlev, &
+                  offset_co2_mmr_lowlevp
 #endif
 #endif
-C
-      COMMON /ICOM/ IBUF(8), IDAT(IP0F)
-C
-C     * "WRKS" USED TO BE IN THE "VHOLD2" COMMON BLOCK WITH SIZE
-C     * DETERMINED BY GCMPARM. IT IS NOT USED ANYMORE IN THE I/O
-C     * ROUTINES AND WAS MAINLY REQUIRED FOR NON-INTERACTIVE
-C     * CLOUDS MANY YEARS AGO. RATHER THAN CHANGE ALL THE CALLS TO
-C     * PKGR,UPGR,UPGG AND PKZEROS2, WE NOW SIMPLY GIVE IT A SIZE OF
-C     * ONE AND TAKE IT OUT OF A COMMON BLOCK WHICH IMPEDES EFFECTIVE
-C     * PARALLELIZATION.
+  !
+  common /icom/ ibuf(8), idat(ip0f)
+  !
+  !     * "WRKS" used to be in the "VHOLD2" common block with size
+  !     * determined by gcmparm. it is not used anymore in the i/o
+  !     * routines and was mainly required for non-interactive
+  !     * clouds many years ago. rather than change all the calls to
+  !     * pkgr,upgr,upgg and pkzeros2, we now simply give it a size of
+  !     * one and take it out of a common block which impedes effective
+  !     * parallelization.
 
-      REAL WRKS(1)
-      REAL GLL(NGLL)
-      INTEGER KFIRST(LM+1),KLAST(LM+1),NFIRST(LM+1)
+  real, dimension(1) :: wrks !<
+  real, dimension(ngll) :: gll !<
+  integer :: kfirst(lm+1) !<
+  integer :: klast(lm+1) !<
+  integer :: nfirst(lm+1) !<
 #if defined (agcm_ctem)
 #include "ctem_time.h"
 #endif
 
-C     * RSMXSZ COMMON BLOCK HOLDS THE MAXIMUM SIZE OF ALL RESTART INPUT
-C     * RECORDS IN THE GCM, CORRESPONDING TO ((LONSL+1)*ILAT+8).
+  !     * rsmxsz common block holds the maximum size of all restart input
+  !     * records in the gcm, corresponding to ((lonsl+1)*ilat+8).
 
-      COMMON /RSMXSZ/ LREC8
+  common /rsmxsz/ lrec8
 
-C     * I/O ARRAY FOR SAVES TO OCEAN INTERACTIVE FILE (AT END OF JOB).
-C     * NOTE THAT THE SIZE OF "JDAT" MUST BE TWICE THAT OF "OCDATA"
-C     * IN ORDER TO WORK PROPERLY ON 32-BIT MACHINES RUNNING IN 64-BIT
-C     * REAL MODE.
+  !     * i/o array for saves to ocean interactive file (at end of job).
+  !     * note that the size of "JDAT" must be twice that of "OCDATA"
+  !     * in order to work properly on 32-bit machines running in 64-bit
+  !     * real :: mode.
 
-      COMMON /JCOM  / JBUF(8),JDAT(8)
-      REAL OCDATA(4)
-C
-C     * COMMON BLOCK FOR MOISTURE CONSERVATION (MOIST.EQ."   Q").
-C
-      COMMON /CONSQL/QSRCRATL(ILEV)
-C
-C     * COMMON BLOCK FOR TRACER CONSERVATION (ITRVAR.EQ."   Q").
-C
-      COMMON /CONSTRL/XSRCRATL(ILEV,NTRAC)
-C
-C     * PHYSICS ZONAL AVERAGE OZONE CROSS-SECTION ARRAYS AND WORKSPACE.
-C
-      REAL, ALLOCATABLE :: OZZX(:), OZZXL(:)
-C
-C     * COMMON BLOCK FOR ABSORBER MIXING RATIOS
-C     * THIS IS USED IN THE DRIVER TO STORE THE MMR VALUE INTO THE
-C     * (0,0) COEFFICIENT OF SPECTRAL CO2 FOR THE INVERSE CALCULATION
-C     * (ONLY) OF THE CARBON CYCLE.
-C
-      REAL :: RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113, RMF114
-      COMMON /TRACE / RMCO2, RMCH4, RMN2O, RMO2, RMF11, RMF12, RMF113,
-     1                RMF114
-!$OMP THREADPRIVATE (/TRACE/)
-C
-C     * RADIATION CONSTANTS
-C
-      REAL   N2O_PPM
-      COMMON /RADCON/ SOLAR_C, CO2_PPM, CH4_PPM, N2O_PPM, F11_PPM,
-     1                F12_PPM, F113_PPM, F114_PPM
-C
-C     * COMMON DECK TO HOLD SIZE TO "SLICE" THROUGH TRANSFORMS.
-C
-      COMMON /ITRANS/ MAXLOT
-C
-C     * COMMON BLOCKS TO HOLD INFORMATION PERTINENT TO MPI.
-C     * IN PARTICULAR, THIS IS SHARED WITH THE I/O ROUTINES (FOR INPUT).
-C     * THESE VARIABLES ARE DEFINED IN SECTION 0.
-C
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
-      INTEGER*8 ILATX
-      COMMON /MPILAT/ ILATX
-C
-C     * COMMON BLOCK TO HOLD THE NUMBER OF NODES AND COMMUNICATOR.
-C
-      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE,
-     1          MY_INT_TYPE
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     1                 MY_INT_TYPE
-C
-C     * INTEGER WORK ARRAYS FOR INTERNAL MPI TRANSFER ROUTINES.
-C
-      INTEGER*4 SZ(NNODEX),SOFFSET(NNODEX),ROFFSET(NNODEX)
-C
-C     * ON THE IBM, THE MPI_INTEGER IS 32 BITS.  MPI_INT_SZ IS THE NUMBER OF
-C     * MPI_INTEGERs THAT COMPRISE AN INTEGER SO NORMALLY MPI_INT_SZ
-C     * IS 2.  THAT IS THERE ARE 2 32 BIT INTEGERS IN A 64-BIT INTEGER.
-C
-      INTEGER*4 MPI_INT_SZ
-      COMMON /MPISIZE/ MPI_INT_SZ
-C
-C     * SIZE IN BYTES FOR REAL and INTEGER (must be int*4 for IBM MPI).
-C
-      INTEGER*4 NBYTE_REAL, NBYTE_INT, NUM, XFERTYPE
-      INTEGER*4 ZERO_4, ONE_4, THREE_4
-      INTEGER*4 COUNTS(0:12), ADDR(0:12), MPITYP(0:12)
+  common /jcom  / jbuf(8),jdat(8)
+  real, dimension(4) :: ocdata !<
+  !
+  !     * common block for moisture conservation (moist=="   Q").
+  !
+  common /consql/qsrcratl(ilev)
+  !
+  !     * common block for tracer conservation (itrvar=="   Q").
+  !
+  common /constrl/xsrcratl(ilev,ntrac)
+  !
+  !     * physics zonal average ozone cross-section arrays and workspace.
+  !
+  real, allocatable , dimension(:) :: ozzx !<
+  real, allocatable , dimension(:) :: ozzxl !<
+  !
+  !     * common block for absorber mixing ratios
+  !     * this is used in the driver to store the mmr value into the
+  !     * (0,0) coefficient of spectral co2 for the inverse calculation
+  !     * (only) of the carbon cycle.
+  !
+  real :: rmco2 !<
+  real :: rmch4 !<
+  real :: rmn2o !<
+  real :: rmo2 !<
+  real :: rmf11 !<
+  real :: rmf12 !<
+  real :: rmf113 !<
+  real :: rmf114 !<
+  common /trace / rmco2, rmch4, rmn2o, rmo2, rmf11, rmf12, rmf113, &
+                 rmf114
+  !$omp threadprivate (/trace/)
+  !
+  !     * radiation constants
+  !
+  real   :: n2o_ppm !<
+  common /radcon/ solar_c, co2_ppm, ch4_ppm, n2o_ppm, f11_ppm, &
+                 f12_ppm, f113_ppm, f114_ppm
+  !
+  !     * common deck to hold size to "SLICE" through transforms.
+  !
+  common /itrans/ maxlot
+  !
+  !     * common blocks to hold information pertinent to mpi.
+  !     * in particular, this is shared with the i/o routines (for input).
+  !     * these variables are defined in section 0.
+  !
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
+  integer*8 :: ilatx !<
+  common /mpilat/ ilatx
+  !
+  !     * common block to hold the number of nodes and communicator.
+  !
+  integer*4 :: nnode !<
+  integer*4 :: agcm_commwrld !<
+  integer*4 :: my_cmplx_type !<
+  integer*4 :: my_real_type !<
+  integer*4 :: my_int_type !<
+  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
+  !
+  !     * integer :: work arrays for internal mpi transfer routines.
+  !
+  integer*4 , dimension(nnodex) :: sz !<
+  integer*4 , dimension(nnodex) :: soffset !<
+  integer*4 , dimension(nnodex) :: roffset !<
+  !
+  !     * on the ibm, the mpi_integer :: is 32 bits.  mpi_int_sz is the number of
+  !     * mpi_integers that comprise an integer :: so normally mpi_int_sz
+  !     * is 2.  that is there are 232 bit integers in a 64-bit integer.
+  !
+  integer*4 :: mpi_int_sz !<
+  common /mpisize/ mpi_int_sz
+  !
+  !     * size in bytes for real :: and integer (must be int*4 for ibm mpi).
+  !
+  integer*4 :: nbyte_real !<
+  integer*4 :: nbyte_int !<
+  integer*4 :: num !<
+  integer*4 :: xfertype !<
+  integer*4 :: zero_4 !<
+  integer*4 :: one_4 !<
+  integer*4 :: three_4 !<
+  integer*4 , dimension(0:12) :: counts !<
+  integer*4 , dimension(0:12) :: addr !<
+  integer*4 , dimension(0:12) :: mpityp !<
 
-      TYPE XFER_T
-         SEQUENCE
-         REAL    :: TFICQJ(ILEV,NTASK_P)
-         REAL    :: TOTENERJ(ILEV,7,NTASK_P)
-         REAL    :: TRACOLJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: TFICXJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: TPHSXJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: QMOMJ(ILEV,NTASK_P)
-         REAL    :: SCALJ(ILEV,NTASK_P)
-         REAL    :: TMOMJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: TSCALJ(ILEV,NTRAC,NTASK_P)
-         REAL    :: BWGK(NTASK_P)
-         REAL    :: QFSO(NTASK_P)
-         REAL    :: XSFX(NTRAC,NTASK_P)
-         REAL    :: XTVI(NTRAC,NTASK_P)
-      END TYPE XFER_T
-      REAL*8 XSFXT(NTRAC),XSFXTC(NTRAC)
-      REAL*8 XTVIT(NTRAC),XTVIT0(NTRAC), XSFXCORR(NTRAC)
-      COMMON /XSFXCORR/ XSFXT,XSFXTC,XTVIT0,XTVIT,XSFXCORR
+  type xfer_t
+    sequence
+    real, dimension(ilev,ntask_p) :: tficqj !<
+    real, dimension(ilev,7,ntask_p) :: totenerj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tracolj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tficxj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tphsxj !<
+    real, dimension(ilev,ntask_p) :: qmomj !<
+    real, dimension(ilev,ntask_p) :: scalj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tmomj !<
+    real, dimension(ilev,ntrac,ntask_p) :: tscalj !<
+    real, dimension(ntask_p) :: bwgk !<
+    real, dimension(ntask_p) :: qfso !<
+    real, dimension(ntrac,ntask_p) :: xsfx !<
+    real, dimension(ntrac,ntask_p) :: xtvi !<
+  end type xfer_t
+  real*8 , dimension(ntrac) :: xsfxt !<
+  real*8 , dimension(ntrac) :: xsfxtc !<
+  real*8 , dimension(ntrac) :: xtvit !<
+  real*8 , dimension(ntrac) :: xtvit0 !<
+  real*8 , dimension(ntrac) :: xsfxcorr !<
+  common /xsfxcorr/ xsfxt,xsfxtc,xtvit0,xtvit,xsfxcorr
 
-      TYPE (XFER_T), POINTER :: XFER, XF_PTR
-      TYPE (XFER_T), POINTER :: TOTXFER(:)
-C
-C     * LVECT CONTROLS VECTORIZATION OF TRANSFORMS ACROSS VARIABLES.
-C     * ENVELOP INDICATES WHETHER ENVELOPE OROGRAPHY FIELD IS TO BE USED
-C     *         (SHOULD ALWAYS BE TRUE, SINCE OLD GRAVITY WAVE DRAG
-C     *          SCHEME HAS BEEN REMOVED!).
-C     * DOPHYS DETERMINES WHETHER PHYSICS ROUTINE IS CALLED OR NOT.
-C     * IDIV CONTROLS USE OF T=0 DIVERGENCE.
-C     * FP,...,FS ARE TIME FILTER COEFFICIENTS.
-C     * LTF2 IS LOGICAL SWITCH FOR CENTRED TIMESTEP (LTF2=.TRUE.).
-C
-      LOGICAL LVECT, ENVELOP, DOPHYS, DODYN
-      LOGICAL GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, LMAM
-      LOGICAL LSSP, LSGG, LSRAD, LSBEG, LSDAY, LSTR, LSHF, LCSW, LCLW,
-     +        LS3HR, LSCOSP, LSEMON, LSST
-      LOGICAL LSINST_EXTRAGWD
-      LOGICAL IDIV, LTF2
-      LOGICAL :: OK
-C
-C     * ALL MPI integers must be INTEGER*4.
-C
+  type (xfer_t), pointer :: xfer, xf_ptr
+  type (xfer_t), pointer :: totxfer(:)
+  !
+  !     * lvect controls vectorization of transforms across variables.
+  !     * envelop indicates whether envelope orography field is to be used
+  !     *         (should always be true, since old gravity wave drag
+  !     *          scheme has been removed !).
+  !     * dophys determines whether physics routine is called or not.
+  !     * idiv controls use of t=0 divergence.
+  !     * fp,...,fs are time filter coefficients.
+  !     * ltf2 is logical :: switch for centred timestep (ltf2=.true.).
+  !
+  logical :: lvect !<
+  logical :: envelop !<
+  logical :: dophys !<
+  logical :: dodyn !<
+  logical :: gspong !<
+  logical :: gnogwds !<
+  logical :: gnogwdh !<
+  logical :: gnogwdm !<
+  logical :: lmam !<
+  logical :: lssp !<
+  logical :: lsgg !<
+  logical :: lsrad !<
+  logical :: lsbeg !<
+  logical :: lsday !<
+  logical :: lstr !<
+  logical :: lshf !<
+  logical :: lcsw !<
+  logical :: lclw !<
+  logical :: ls3hr !<
+  logical :: lscosp !<
+  logical :: lsemon !<
+  logical :: lsst !<
+  logical :: lsinst_extragwd !<
+  logical :: idiv !<
+  logical :: ltf2 !<
+  logical :: ok !<
+  !
+  !     * all mpi integers must be integer*4.
+  !
 #ifdef use_cancpl
-      !--- Temporary space for agcm grid info
-      real(kind=8) :: lon_coord(lonsl), lat_coord(nlat)
-      real(kind=8) :: gauss_wgt(nlat)
-      real(kind=8) :: cell_area(lonsl,nlat)
+      !--- temporary space for agcm grid info
+real(kind=8) :: lon_coord(lonsl) !<
+real(kind=8) :: lat_coord(nlat) !<
+real(kind=8) , dimension(nlat) :: gauss_wgt !<
+real(kind=8) , dimension(lonsl,nlat) :: cell_area !<
 #endif
-      real(kind=8), parameter :: earth_radius = 6.37122e6
+  real(kind=8), parameter :: earth_radius = 6.37122e6 !<
 #ifdef biogeochem
-      logical, parameter :: with_biogeochem = .true.
+logical, parameter :: with_biogeochem = .true. !<
 #else
-      logical, parameter :: with_biogeochem = .false.
+logical, parameter :: with_biogeochem = .false. !<
 #endif
 #ifdef agcm_river_routing
-      logical, parameter :: with_agcm_river_routing = .true.
+logical, parameter :: with_agcm_river_routing = .true. !<
 #else
-      logical, parameter :: with_agcm_river_routing = .false.
+logical, parameter :: with_agcm_river_routing = .false. !<
 #endif
-      logical :: cf_sites_flag
-C
-C     * TIME FILTER COEFFICIENTS.
-C
-      DATA FP     /   0.05/
-      DATA FC     /   0.05/
-      DATA FT     /   0.05/
-      DATA FPS    /   0.05/
-      DATA FS     /   0.05/
-      DATA FX     /   0.05/
+  logical :: cf_sites_flag !<
+  !
+  !     * time filter coefficients.
+  !
+  data fp     /   0.05/
+  data fc     /   0.05/
+  data ft     /   0.05/
+  data fps    /   0.05/
+  data fs     /   0.05/
+  data fx     /   0.05/
 
-      DATA SCRIT  / 0.100 /
-      DATA IGWD   /1/
-      DATA IDIV   /.TRUE./
-      DATA LVECT  /.TRUE./
-      DATA ENVELOP/.TRUE./
+  data scrit  / 0.100 /
+  data igwd   /1/
+  data idiv   /.true./
+  data lvect  /.true./
+  data envelop/.true./
 #if defined (agcm_ctem)
-C
-      INTEGER START_DAYS_OF_MONTHS(12)
-      DATA START_DAYS_OF_MONTHS /1,32,60,91,121,152,182,213,244,274,
-     &305,335/
+!
+integer, dimension(12) :: start_days_of_months !<
+      data start_days_of_months /1,32,60,91,121,152,182,213,244,274, &
+ 305,335/
 #endif
 #if defined mam
 
-C     * IN MAM MODE GSPONG=TRUE/FALSE MEANS NON-ZONAL SPONG ON/OFF
-C     * PUT LMAM=.FALSE. WITH LONG TIME STEP TO KEEP ROOF DRAG AND
-C     * ALLOW LONGER TIME STEP.
-C     * "NAZMTH" IS THE NUMBER OF AZIMUTHS FOR THE HINES NON-OROGRAPHIC
-C     * GWD SCHEME AND "NHAR" IS THE NUMBER OF HARMONICS FOR THE
-C     * MEDVEDEV-KLASSEN NON-OROGRAPHIC GWD SCHEME.
-C
-C     * FOR SCINOCCA NON-ORO SCHEME:
-C     * NCDIM - NUMBER OF PHASE SPEEDS USED TO DISCRETIZE THE SPECTRUM.
-C     * NADIM - NUMBER OF AZIMUTHAL DIRECTIONS.
-C
+!     * in mam mode gspong=true/false means non-zonal spong on/off
+!     * put lmam=.false. with long time step to keep roof drag and
+!     * allow longer time step.
+!     * "NAZMTH" is the number of azimuths for the hines non-orographic
+!     * gwd scheme and "NHAR" is the number of harmonics for the
+!     * medvedev-klassen non-orographic gwd scheme.
+!
+!     * for scinocca non-oro scheme:
+!     * ncdim - number of phase speeds used to discretize the spectrum.
+!     * nadim - number of azimuthal directions.
+!
 
-      DATA LMAM    /.TRUE./
-      DATA GSPONG  /.TRUE./
-      DATA GNOGWDS /.TRUE./
-      DATA GNOGWDH /.FALSE./
-      DATA GNOGWDM /.FALSE./
-      DATA NAZMTH,NHAR /8,15/
-      DATA NCDIM,NADIM /15,4/
+      data lmam    /.true./
+      data gspong  /.true./
+      data gnogwds /.true./
+      data gnogwdh /.false./
+      data gnogwdm /.false./
+      data nazmth,nhar /8,15/
+      data ncdim,nadim /15,4/
 #endif
 #ifndef mam
 
-C     * GSPONG TURNS ON/OFF OLD ROOF DRAG
-C     * AND NAZMTH,NHAR,NCDIM,NADIM ARE NOT USED.
+!     * gspong turns on/off old roof drag
+!     * and nazmth,nhar,ncdim,nadim are not used.
 
-      DATA LMAM    /.FALSE./
-      DATA GSPONG  /.TRUE./
-      DATA NAZMTH,NHAR /8,15/
-      DATA NCDIM,NADIM /15,4/
+      data lmam    /.false./
+      data gspong  /.true./
+      data nazmth,nhar /8,15/
+      data ncdim,nadim /15,4/
 #endif
 
-      DATA DOPHYS /.TRUE./
-      DATA ALFMOD/1.0/
-      DATA PTMIN  /  1.E-10/
-      DATA TREF   /  300.00/
-      DATA PSREF  /  80000./
-C
-      DATA RLIM   /  0.025/
-      DATA RHOW   /  1.0E3/
-      DATA RHOICE /0.917E3/
-C
-C     * PARAMETERS FOR ADDITIONAL PLA TRACERS.
-C
-      LOGICAL :: KCOAGD,KACTD,KRAD,PFFRC
-      INTEGER :: NTRACP
-      INTEGER, DIMENSION(NTRAC) :: IAINDT
-      INTEGER, ALLOCATABLE, DIMENSION(:) :: IAIND
+  data dophys /.true./
+  data alfmod/1.0/
+  data ptmin  /  1.e-10/
+  data tref   /  300.00/
+  data psref  /  80000./
+  !
+  data rlim   /  0.025/
+  data rhow   /  1.0e3/
+  data rhoice /0.917e3/
+  !
+  !     * parameters for additional pla tracers.
+  !
+  logical :: kcoagd !<
+  logical :: kactd !<
+  logical :: krad !<
+  logical :: pffrc !<
+  integer :: ntracp !<
+  integer, dimension(ntrac) :: iaindt !<
+  integer, allocatable, dimension(:) :: iaind !<
 #if defined use_cosp
-      INTEGER :: LLIDAR, LRADAR, LLIDARTEMP
-      COMMON /LVCOSP/ LLIDAR(LEV_COSP_MAX), LRADAR(LEV_COSP_MAX),
-     +                LLIDARTEMP(TEMP_COSP_MAX)
+integer :: llidar !<
+integer :: lradar !<
+integer :: llidartemp !<
+      common /lvcosp/ llidar(lev_cosp_max), lradar(lev_cosp_max), &
+                 llidartemp(temp_cosp_max)
 #endif
-C
-c     * For random number generation:
-C     * We first prime an array RANDUMB that is NLON*NLAT large
-C     * and then put it into the "ISEED" PAK array. This is then
-C     * used by the ROW array to seed the RNG in the physics where needed.
-C
-      REAL, DIMENSION(LONSL+1,NLAT) :: RANDUMB
-      INTEGER, DIMENSION(IP0J) :: ISEED
-      REAL*8 :: RMAX_INT, R_ONE, RANDOM_LOC
-C
-C     * ARRAYS FOR COMMUNICATION WITH COUPLER_IN/OUT
-C
-      REAL*8, DIMENSION(IP0J) ::
-     +     GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,
-     +     RFLNDPAK8
+  !
+  !     * for random number generation:
+  !     * we first prime an array randumb that is nlon*nlat large
+  !     * and then put it into the "ISEED" pak array. this is then
+  !     * used by the row array to seed the rng in the physics where needed.
+  !
+  real, dimension(lonsl+1,nlat) :: randumb !<
+  integer, dimension(ip0j) :: iseed !<
+  real*8 :: rmax_int !<
+  real*8 :: r_one !<
+  real*8 :: random_loc !<
+  !
+  !     * arrays for communication with coupler_in/out
+  !
+  real*8, dimension(ip0j) :: gtpat8 !<
+  real*8, dimension(ip0j) :: sicpak8 !<
+  real*8, dimension(ip0j) :: sicnpak8 !<
+  real*8, dimension(ip0j) :: snopat8 !<
+  real*8, dimension(ip0j) :: fcoopak8 !<
+  real*8, dimension(ip0j) :: rflndpak8 !<
 
 #if defined cf_sites
-      CHARACTER(LEN=4) :: VAR_NAME
-! DEFINED AS IN PUTGGB3 FOR UP TO T213 GRID
-! HOLDS GATHERED STATION LOCATIONS
-      REAL, TARGET  :: FLONDPAK(205120)
-      REAL, TARGET  :: FLONUPAK(205120)
-      REAL, TARGET  :: FLATDPAK(205120)
-      REAL, TARGET  :: FLATUPAK(205120)
+character(len=4) :: var_name !<
+! defined as in putggb3 for up to t213 grid
+! holds gathered station locations
+real, target  , dimension(205120) :: flondpak !<
+real, target  , dimension(205120) :: flonupak !<
+real, target  , dimension(205120) :: flatdpak !<
+real, target  , dimension(205120) :: flatupak !<
 #endif
 
-C======================================================================
+  !======================================================================
 #include "comopen10.h"
-      CALL CPU_TIME(SECM0)
-      open(5,file='modl.dat')
-C
-C     * PERFORM CONSISTENCY CHECKS ON "PARMSUB" PARAMETERS AND CALCULATE
-C     * IPID WORK SPACE DIMENSIONS.
-C
-      CALL INPARMS_16(IPID)
-C
-C     * 4-BYTE VALUE OF BASIC INTEGERS FOR MPI_ALLGATHER CALLS.
-C
-      ZERO_4  = 0
-      ONE_4   = 1
-      THREE_4 = 3
-C
-C     * DETERMINE WHAT NODE WE ARE ON.
-C
-      MYNODE = 0
-      NNODE  = 1
+  call cpu_time(secm0)
+  open(5,file='modl.dat')
+  !
+  !     * perform consistency checks on "PARMSUB" parameters and calculate
+  !     * ipid work space dimensions.
+  !
+  call inparms_16(ipid)
+  !
+  !     * 4-byte value of basic integers for mpi_allgather calls.
+  !
+  zero_4  = 0
+  one_4   = 1
+  three_4 = 3
+  !
+  !     * determine what node we are on.
+  !
+  mynode = 0
+  nnode  = 1
 #ifdef with_MPI_
 #ifndef with_COUPLED_
-      AGCM_COMMWRLD = MPI_COMM_WORLD
+      agcm_commwrld = mpi_comm_world
 #endif
 #endif
 #ifdef with_COUPLED_
-C
-C     * Who am I and how many processes?
-C
-      call MPI_Comm_rank ( MPI_COMM_WORLD, me, ierr)
-      call MPI_Comm_size ( MPI_COMM_WORLD, mpiproc, ierr)
-C
+!
+!     * who am i and how many processes?
+!
+      call mpi_comm_rank (mpi_comm_world, me, ierr)
+      call mpi_comm_size (mpi_comm_world, mpiproc, ierr)
+!
 
 #ifdef use_cancpl
       call define_group('atm', agcm_commwrld, group_member=member)
@@ -1087,18 +1268,18 @@ C
       !***
 
       do proc=0,mpiproc-1
-        if (proc.eq.me) then
+        if (proc==me) then
           cmodel = 'atm'
           icolor = 2
           ikey = 2
         else
           cmodel = 'unk'
-        endif
+        end if
 
-        call MPI_BCAST(cmodel, THREE_4, MPI_CHARACTER, proc,
-     &                 MPI_COMM_WORLD, ierr)
+        call mpi_bcast(cmodel, three_4, mpi_character, proc, &
+                  mpi_comm_world, ierr)
 
-        select case(cmodel)
+        select case (cmodel)
         case ('atm')
           atm_rank_min = min(atm_rank_min, proc)
           atm_rank_max = max(atm_rank_max, proc)
@@ -1109,534 +1290,534 @@ C
           cpl_rank_min = min(cpl_rank_min, proc)
           cpl_rank_max = max(cpl_rank_max, proc)
         case default
-          write(6,*) 'Unknown model '
-     +,                    cmodel,' in coupled model domain'
+          write(6,*) 'Unknown model ' &
+ ,                    cmodel,' in coupled model domain'
           write(6,*) 'Model must be atm, cpl, ocn'
           stop
         end select
 
       end do
-C
-C     * DEFINE TASKS FOR POINT-TO-POINT COMMUNICATIONS.  ASSUME THE
-C     * FIRST PROCESSOR IN EACH MODULES IS THE TASK THAT WILL
-C     * COMMUNICATE MODEL MESSAGES
-C
+!
+!     * define tasks for point-to-point communications.  assume the
+!     * first processor in each modules is the task that will
+!     * communicate model messages
+!
       coupler=cpl_rank_min
       atmos=atm_rank_min
       ocean=ocn_rank_min
 
-      if (me.eq.atmos) ikey = 1
-C
-C     * GIVE A MODEL LABEL TO ALL THE PROCESSORS
-C
+      if (me==atmos) ikey = 1
+!
+!     * give a model label to all the processors
+!
       do proc=0,mpiproc-1
-       if ((proc.le.cpl_rank_max).and.(proc.ge.cpl_rank_min))
-     +         member(proc)='coupler '
-       if ((proc.le.atm_rank_max).and.(proc.ge.atm_rank_min))
-     +         member(proc)='atmos   '
-       if ((proc.le.ocn_rank_max).and.(proc.ge.ocn_rank_min))
-     +         member(proc)='ocean   '
-      enddo
+       if ((proc<=cpl_rank_max).and.(proc>=cpl_rank_min)) &
+          member(proc)='coupler '
+       if ((proc<=atm_rank_max).and.(proc>=atm_rank_min)) &
+          member(proc)='atmos   '
+       if ((proc<=ocn_rank_max).and.(proc>=ocn_rank_min)) &
+          member(proc)='ocean   '
+      end do
 
-      call MPI_COMM_SPLIT(MPI_COMM_WORLD,icolor,ikey,
-     +                    AGCM_COMMWRLD,IERR)
+      call mpi_comm_split(mpi_comm_world,icolor,ikey, &
+                     agcm_commwrld,ierr)
 #endif
 #endif
 #if defined with_MPI_ || defined with_COUPLED_
-      CALL MPI_COMM_RANK(AGCM_COMMWRLD, MYNODE, IERR)
-      CALL MPI_COMM_SIZE(AGCM_COMMWRLD, NNODE,  IERR)
-C
-C     * MUST SET THE REAL AND COMPLEX TYPES USED.
-C
-      MY_CMPLX_TYPE = MPI_DOUBLE_COMPLEX
-      MY_REAL_TYPE  = MPI_DOUBLE_PRECISION
+      call mpi_comm_rank(agcm_commwrld, mynode, ierr)
+      call mpi_comm_size(agcm_commwrld, nnode,  ierr)
+!
+!     * must set the real :: and complex :: types used.
+!
+      my_cmplx_type = mpi_double_complex
+      my_real_type  = mpi_double_precision
 
-      IF (MACHINE .NE. INTSIZE) THEN
-        MY_CMPLX_TYPE = MPI_COMPLEX
-        MY_REAL_TYPE  = MPI_REAL
-      ENDIF
-      MY_INT_TYPE     = MPI_INTEGER
-      CALL MPI_TYPE_EXTENT(MY_REAL_TYPE, NBYTE_REAL, IERR)
-      CALL MPI_TYPE_EXTENT(MPI_INTEGER,  NBYTE_INT,  IERR)
-      MPI_INT_SZ = (3 - MACHINE)
-      IF (INTSIZE.NE.1) CALL XIT('GCM', -1)
+      if (machine /= intsize) then
+        my_cmplx_type = mpi_complex
+        my_real_type  = mpi_real
+      end if
+      my_int_type     = mpi_integer
+      call mpi_type_extent(my_real_type, nbyte_real, ierr)
+      call mpi_type_extent(mpi_integer,  nbyte_int,  ierr)
+      mpi_int_sz = (3 - machine)
+      if (intsize/=1) call xit('GCM', -1)
 
-C     * MPI TYPE INFO for TFICQJ
+!     * mpi type info for tficqj
 
-      NUM = 0
-      COUNTS(NUM) = ILEV * NTASK_P
-      ADDR(NUM)   = 0
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      num = 0
+      counts(num) = ilev * ntask_p
+      addr(num)   = 0
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for TOTENERJ
+!     * mpi type info for totenerj
 
-      COUNTS(NUM) = ILEV * 7 * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * 7 * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for TRACOLJ
+!     * mpi type info for tracolj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for TFICXJ
+!     * mpi type info for tficxj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for TPHSXJ
+!     * mpi type info for tphsxj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for QMOMJ
+!     * mpi type info for qmomj
 
-      COUNTS(NUM) = ILEV * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for SCALJ
+!     * mpi type info for scalj
 
-      COUNTS(NUM) = ILEV * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for TMOMJ
+!     * mpi type info for tmomj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for TSCALJ
+!     * mpi type info for tscalj
 
-      COUNTS(NUM) = ILEV * NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ilev * ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for BWGK
+!     * mpi type info for bwgk
 
-      COUNTS(NUM) = NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for QFSO
+!     * mpi type info for qfso
 
-      COUNTS(NUM) = NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for XSFX
+!     * mpi type info for xsfx
 
-      COUNTS(NUM) = NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
+      counts(num) = ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
 
-C     * MPI TYPE INFO for XTVI
+!     * mpi type info for xtvi
 
-      COUNTS(NUM) = NTRAC * NTASK_P
-      ADDR(NUM)   = ADDR(NUM-1) + COUNTS(NUM-1)*NBYTE_REAL
-      MPITYP(NUM) = MY_REAL_TYPE
-      NUM = NUM+1
-C
-      CALL MPI_TYPE_STRUCT(NUM, COUNTS, ADDR, MPITYP, XFERTYPE, IERR)
-      CALL MPI_TYPE_COMMIT(XFERTYPE, IERR)
+      counts(num) = ntrac * ntask_p
+      addr(num)   = addr(num-1) + counts(num-1)*nbyte_real
+      mpityp(num) = my_real_type
+      num = num+1
+!
+      call mpi_type_struct(num, counts, addr, mpityp, xfertype, ierr)
+      call mpi_type_commit(xfertype, ierr)
 
-      call init_agcm_checksum(AGCM_COMMWRLD, atmos, mynode)
+      call init_agcm_checksum(agcm_commwrld, atmos, mynode)
 #endif
-C
-C     * The following will always allocate at least 1 entry in TOTXFER
-C     * So the right thing will happen when MPI/NO-MPI.
-C
-      ALLOCATE(TOTXFER(NNODE))
-      XFER => TOTXFER(1)
-      IF (NNODE > 1) ALLOCATE(XFER)
-C
-      NUEM=0
-      NUVT=0
-      NUTP=0
-      IEXPLVOL=0
+  !
+  !     * the following will always allocate at least 1 entry in totxfer
+  !     * so the right thing will happen when mpi/no-mpi.
+  !
+  allocate(totxfer(nnode))
+  xfer => totxfer(1)
+  if (nnode > 1) allocate(xfer)
+  !
+  nuem=0
+  nuvt=0
+  nutp=0
+  iexplvol=0
 #if defined explvol
-      IEXPLVOL=1
+      iexplvol=1
 
-C     * READ THE STRATOSPHERIC AEROSOL NAMELIST
+!     * read the stratospheric aerosol namelist
 
-      CALL INIT_VTAU_SCENARIO(IREFYRV,IREFMNV,MYNODE,IVTAU,IOFFYRV)
+      call init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau,ioffyrv)
 
-C
-C     * OPEN THE FILE CONTAINING VOLCANIC OPTICAL DEPTH VALUES
-C
-      NUVT=NEWUNIT(70)
-      OPEN(NUVT,FILE='VTAU',FORM='UNFORMATTED')
-C
-C     * OPEN A FILE CONTAINING TROPOPAUSE PRESSURE CLIMATOLOGY
-C
-      NUTP=NEWUNIT(70)
-      OPEN(NUTP,FILE='TROPC',FORM='UNFORMATTED')
+!
+!     * open the file containing volcanic optical depth values
+!
+      nuvt=newunit(70)
+      open(nuvt,file='VTAU',form='UNFORMATTED')
+!
+!     * open a file containing tropopause pressure climatology
+!
+      nutp=newunit(70)
+      open(nutp,file='TROPC',form='UNFORMATTED')
 #endif
-C
+  !
 #if defined (agcm_ctem)
-C
-C     * OPEN THE INPUT CTEM RESTART FILE.
-C
-      LUTS=NEWUNIT(70)
-      OPEN(LUTS,FILE='OLDTS',FORM='UNFORMATTED')
-C
-C     * OPEN THE CTEM AN FILE.
-C
-      NUCTEMAN=NEWUNIT(70)
-      OPEN(NUCTEMAN,FILE='CTEM_AN_FILE',FORM='UNFORMATTED')
-C
-C     * OPEN THE LAND-USE-CHANGE INPUT FILE.
-C
-      NULUC=NEWUNIT(70)
-      OPEN(NULUC,FILE='LNDCVR18502100',FORM='UNFORMATTED')
-C
-C     * ASSIGN THE OUTPUT CTEM RESTART FILE UNIT NUMBER,
-C     * FOR "OUTTS", IE "..._ts".
-C
-      NUTS=NEWUNIT(70)
+!
+!     * open the input ctem restart file.
+!
+      luts=newunit(70)
+      open(luts,file='OLDTS',form='UNFORMATTED')
+!
+!     * open the ctem an file.
+!
+      nucteman=newunit(70)
+      open(nucteman,file='CTEM_AN_FILE',form='UNFORMATTED')
+!
+!     * open the land-use-change input file.
+!
+      nuluc=newunit(70)
+      open(nuluc,file='LNDCVR18502100',form='UNFORMATTED')
+!
+!     * assign the output ctem restart file unit number,
+!     * for "OUTTS", ie "..._ts".
+!
+      nuts=newunit(70)
 #endif
 #if defined agcm_river_routing
-C
-C     * OPEN THE FILE CONTAINING RIVER-ROUTING TARGET INFO.
-C
-      NURT=NEWUNIT(80)
-      OPEN(NURT,FILE='TARGET',FORM='UNFORMATTED')
+!
+!     * open the file containing river-routing target info.
+!
+      nurt=newunit(80)
+      open(nurt,file='TARGET',form='UNFORMATTED')
 #endif
 #if defined carbon
 #ifndef specified_co2
-C
-C     * READ THE SURFACE ANTHROPOGENIC CO2 EMISSIONS NAMELIST
-C
-      CALL INIT_EM_CO2_SCENARIO(IREFYRE,IREFMNE,MYNODE)
-C
-C     * OPEN THE FILE CONTAINING SURFACE ANTHROPOGENIC EMISSIONS VALUES
-C
-      NUEM=NEWUNIT(80)
-      OPEN(NUEM,FILE='EMCO2S',FORM='UNFORMATTED')
+!
+!     * read the surface anthropogenic co2 emissions namelist
+!
+      call init_em_co2_scenario(irefyre,irefmne,mynode)
+!
+!     * open the file containing surface anthropogenic emissions values
+!
+      nuem=newunit(80)
+      open(nuem,file='EMCO2S',form='UNFORMATTED')
 #endif
 #endif
 
-C
-C     * READ/INTIIALIZE THE SITE INFORMATION IF NECESSARY
-C
+  !
+  !     * read/intiialize the site information if necessary
+  !
 #ifdef cf_sites
-      CF_SITES_FLAG=.TRUE.
+      cf_sites_flag=.true.
 #else
-      CF_SITES_FLAG=.FALSE.
+      cf_sites_flag=.false.
 #endif
-      CALL INIT_CF_SITES(MYNODE,CF_SITES_FLAG)
+  call init_cf_sites(mynode,cf_sites_flag)
 
-C
-C     * READ/INTIIALIZE THE TRACER CORRECTION INFORMATION
-C
-      inquire(file='PHYS_PARM',exist=ok)
-      PHYS_PARM_IU=newunit(0)
-      write(6,*) 'GCM18 PHYS_PARM_IU: ', PHYS_PARM_IU
-      if (ok) then
-          open(PHYS_PARM_IU,file='PHYS_PARM',form='formatted', 
-     1         action='READ')
-      endif
-       
-      CALL INIT_TRACER_CORR(MYNODE)
+  !
+  !     * read/intiialize the tracer correction information
+  !
+  inquire(file='PHYS_PARM',exist=ok)
+  phys_parm_iu=newunit(0)
+  write(6,*) 'GCM18 PHYS_PARM_IU: ', phys_parm_iu
+  if (ok) then
+    open(phys_parm_iu,file='PHYS_PARM',form='formatted', &
+          action='READ')
+  end if
 
-C---------------------------------------------------------------------
-C     * SECTION 0. READ MODEL CONTROLS AND INITIALIZE CONSTANTS.
-C                  SET BUFFER UNITS AND GRID SLICE DIMENSION SIZES.
-C
-C     * SET PARAMETER WHICH CONTROLS THE SIZE IN WHICH THE TRANSFORMS
-C     * ARE "SLICED".
-C
-      IF(NLATJ.LE.2 .OR. NLATJD.LE.2) THEN
-        MAXLOT=32
-      ELSE
-        MAXLOT=256
-      ENDIF
+  call init_tracer_corr(mynode)
 
-      IF (NNODEX .NE. NNODE)     CALL XIT('GCM',-2)
+  !---------------------------------------------------------------------
+  !     * section 0. read model controls and initialize constants.
+  !                  set buffer units and grid slice dimension sizes.
+  !
+  !     * set parameter which controls the size in which the transforms
+  !     * are "SLICED".
+  !
+  if (nlatj<=2 .or. nlatjd<=2) then
+    maxlot=32
+  else
+    maxlot=256
+  end if
 
-C
-C     * ENSURE TRANSFORM ROW SIZE IS AT LEAST AS BIG AS THAT FOR GENERAL
-C     * COMPUTATIONS.
-C
-      IF(ILG.GT.ILG_TP)                   CALL XIT('GCM',-3)
-C
-C
-C     * ENSURE TRANSFORM ROW SIZE IS AT LEAST AS BIG AS THAT FOR GENERAL
-C     * COMPUTATIONS.
-C
-      IF(ILGD.GT.ILG_TD)                   CALL XIT('GCM',-4)
-C
-C     * SET VALUE FOR USE IN "MPILAT" COMMON BLOCK, EQUIVILENT TO ILAT.
-C     * THIS IS NECESSARY BECAUSE ILAT IS DEFINED IN A PARAMETER STATEMENT.
-C
-      ILATX=ILAT
-C
-C     * SET ITRAC TO ONE, SINCE ALWAYS RUNNING WITH TRACERS.
-C     * SIMILARILY SET ISULF TO ONE , SINCE ALWAYS RUNNING WITH SULFUR CYCLE.
-C
-      ITRAC = 1
-      ISULF = 1
-C
-      CALL INGCM12 (NUSP,SG,SH,SEC2,KFINAL,AVGPS,LEVOZ,ILEV,LEVS,
-     1              NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
-     2              XPP,XP0,XPM,TFICXM,XSRC0,XSRCM,XSCL0,XSCLM)
-C
+  if (nnodex /= nnode)     call xit('GCM',-2)
+
+  !
+  !     * ensure transform row size is at least as big as that for general
+  !     * computations.
+  !
+  if (ilg>ilg_tp)                   call xit('GCM',-3)
+  !
+  !
+  !     * ensure transform row size is at least as big as that for general
+  !     * computations.
+  !
+  if (ilgd>ilg_td)                   call xit('GCM',-4)
+  !
+  !     * set value for use in "MPILAT" common block, equivilent to ilat.
+  !     * this is necessary because ilat is defined in a parameter statement.
+  !
+  ilatx=ilat
+  !
+  !     * set itrac to one, since always running with tracers.
+  !     * similarily set isulf to one , since always running with sulfur cycle.
+  !
+  itrac = 1
+  isulf = 1
+  !
+  call ingcm12 (nusp,sg,sh,sec2,kfinal,avgps,levoz,ilev,levs, &
+                    ntrac,itrvar,xsrcrat,xsrcrm1, &
+                    xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
+  !
 
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
-C
-C         * READ-IN ADDITIONAL DATA RECORD FOR "specified_anncycle_co2_lowlev"
-C         * OPTION.
-C         * THIS WILL ONLY NOT BE FOUND IF RUNNING FROM A RESTART
-C         * FILE WHICH WAS GENERATED BEFORE THIS OPTION WAS
-C         * ADDED. IN THAT CASE, REWIND THE FILE SO THAT THE SPECTRAL
-C         * DATA CAN BE SUCCESSFULLY FOUND IN THE RESTART SUBROUTINE.
-C
-          CALL GETFLD2(NUSP,GLL,NC4TO8("DATA"),-1,-1,4,IBUF,NGLL,OK)
-          IF (.NOT. OK)                              THEN
-             IF(MYNODE.EQ.0)  PRINT *, '0NO OFFSET IN RESTART FILE!'
-             OFFSET_CO2_MMR_LOWLEV  = 0.
-             OFFSET_CO2_MMR_LOWLEVP = 0.
-             REWIND NUSP
-          ELSE
-             OFFSET_CO2_MMR_LOWLEV  = GLL(1)
-             OFFSET_CO2_MMR_LOWLEVP = GLL(2)
-             IF(MYNODE.EQ.0)  PRINT *, '0OFFSET IN RESTART FILE = ',
-     1                        OFFSET_CO2_MMR_LOWLEV,
-     2                        OFFSET_CO2_MMR_LOWLEVP
-          ENDIF
+!
+!         * read-in additional data record for "specified_anncycle_co2_lowlev"
+!         * option.
+!         * this will only not be found if running from a restart
+!         * file which was generated before this option was
+!         * added. in that case, rewind the file so that the spectral
+!         * data can be successfully found in the restart subroutine.
+!
+          call getfld2(nusp,gll,nc4to8("DATA"),-1,-1,4,ibuf,ngll,ok)
+          if (.not. ok) then
+             if (mynode==0)  print *, '0NO OFFSET IN RESTART FILE !'
+             offset_co2_mmr_lowlev  = 0.
+             offset_co2_mmr_lowlevp = 0.
+             rewind nusp
+          else
+             offset_co2_mmr_lowlev  = gll(1)
+             offset_co2_mmr_lowlevp = gll(2)
+             if (mynode==0)  print *, '0OFFSET IN RESTART FILE = ', &
+                         offset_co2_mmr_lowlev, &
+                         offset_co2_mmr_lowlevp
+          end if
 #endif
 #endif
-C     * ABORT IF READ-IN VALUES OF LONSL AND NLAT (IN COMMON BLOCK "SIZES")
-C     * ARE NOT THE SAME AS THOSE DEFINED THROUGH GCMPARM.
-C
-      IF(LONSL.NE.LONSLX)                             THEN
-         PRINT *, '0LONSL,LONSLX = ',LONSL,LONSLX
-         CALL XIT('GCM',-6)
-      ENDIF
-C
-      IF(NLAT.NE.NLATX)                             THEN
-         PRINT *, '0NLAT,NLATX = ',NLAT,NLATX
-         CALL XIT('GCM',-7)
-      ENDIF
+  !     * abort if read-in values of lonsl and nlat (in common block "SIZES")
+  !     * are not the same as those defined through gcmparm.
+  !
+  if (lonsl/=lonslx) then
+    print *, '0LONSL,LONSLX = ',lonsl,lonslx
+    call xit('GCM',-6)
+  end if
+  !
+  if (nlat/=nlatx) then
+    print *, '0NLAT,NLATX = ',nlat,nlatx
+    call xit('GCM',-7)
+  end if
 
 #if defined relax
-C     * SET ALL RELAXATION PARAMETERS THAT SHOULD BE DEFINED IN THE
-C     * RELAX_PARM NAMELIST IN THE PHYS_PARM FILE.
+!     * set all relaxation parameters that should be defined in the
+!     * relax_parm namelist in the phys_parm file.
 
       call init_relax_parm(mynode)
-C
-C     Spectral nudging
-C
+!
+!     spectral nudging
+!
       irx1=1
       irx2=2
-C
-C     * taui - inverse timescale of nudging in seconds.
-C
+!
+!     * taui - inverse timescale of nudging in seconds.
+!
       taui_p=1./(tauh_p*3600.)
       taui_c=1./(tauh_c*3600.)
       taui_t=1./(tauh_t*3600.)
       taui_es=1./(tauh_es*3600.)
       taui_ps=1./(tauh_ps*3600.)
-C
-C     * derived quantities:
-C
-c kchunk - number of time steps in relax segment (iperiod_spc hrs)
-c set starting values
-      kchunk=iperiod_spc*3600/nint(DELT)
+!
+!     * derived quantities:
+!
+! kchunk - number of time steps in relax segment (iperiod_spc hrs)
+! set starting values
+      kchunk=iperiod_spc*3600/nint(delt)
       rkchunk=float(kchunk)
       kount_rs=kstart
       kount_re=kstart+kchunk
-      if(mynode.eq.0)print *,'kchunk=',kchunk
-      if(mynode.eq.0)print *,'kount_rs=',kount_rs
-      if(mynode.eq.0)print *,'kount_re=',kount_re
+      if (mynode==0)print *,'kchunk=',kchunk
+      if (mynode==0)print *,'kount_rs=',kount_rs
+      if (mynode==0)print *,'kount_re=',kount_re
 
-      if(sgdampt_p.eq.1.0)then
+      if (sgdampt_p==1.0) then
         sghalft_p=1.e12
       else
-        sghalft_p=(sgfullt_p-sgtop)/sqrt(-log(sgdampt_p)) ! Gaussian half width
-      endif
-      if(sgdampt_c.eq.1.0)then
-	sghalft_c=1.e12
+        sghalft_p=(sgfullt_p-sgtop)/sqrt(-log(sgdampt_p)) ! gaussian half width
+      end if
+      if (sgdampt_c==1.0) then
+   sghalft_c=1.e12
       else
-        sghalft_c=(sgfullt_c-sgtop)/sqrt(-log(sgdampt_c)) ! Gaussian half width
-      endif
-      if(shdampt_t.eq.1.0)then
-	shhalft_t=1.e12
+        sghalft_c=(sgfullt_c-sgtop)/sqrt(-log(sgdampt_c)) ! gaussian half width
+      end if
+      if (shdampt_t==1.0) then
+   shhalft_t=1.e12
       else
-	shhalft_t=(shfullt_t-shtop)/sqrt(-log(shdampt_t)) ! Gaussian half width
-      endif
-      if(shdampt_e.eq.1.0)then
-	shhalft_e=1.e12
+   shhalft_t=(shfullt_t-shtop)/sqrt(-log(shdampt_t)) ! gaussian half width
+      end if
+      if (shdampt_e==1.0) then
+   shhalft_e=1.e12
       else
-        shhalft_e=(shfullt_e-shtop)/sqrt(-log(shdampt_e)) ! Gaussian half width
-      endif
+        shhalft_e=(shfullt_e-shtop)/sqrt(-log(shdampt_e)) ! gaussian half width
+      end if
 
-      if(sgdampb_p.eq.1.0)then
+      if (sgdampb_p==1.0) then
         sghalfb_p=1.e12
       else
-        sghalfb_p=(sgfullb_p-sgbot)/sqrt(-log(sgdampb_p)) ! Gaussian half width
-      endif
-      if(sgdampb_c.eq.1.0)then
-	sghalfb_c=1.e12
+        sghalfb_p=(sgfullb_p-sgbot)/sqrt(-log(sgdampb_p)) ! gaussian half width
+      end if
+      if (sgdampb_c==1.0) then
+   sghalfb_c=1.e12
       else
-        sghalfb_c=(sgfullb_c-sgbot)/sqrt(-log(sgdampb_c)) ! Gaussian half width
-      endif
-      if(shdampb_t.eq.1.0)then
-	shhalfb_t=1.e12
+        sghalfb_c=(sgfullb_c-sgbot)/sqrt(-log(sgdampb_c)) ! gaussian half width
+      end if
+      if (shdampb_t==1.0) then
+   shhalfb_t=1.e12
       else
-	shhalfb_t=(shfullb_t-shbot)/sqrt(-log(shdampb_t)) ! Gaussian half width
-      endif
-      if(shdampb_e.eq.1.0)then
-	shhalfb_e=1.e12
+   shhalfb_t=(shfullb_t-shbot)/sqrt(-log(shdampb_t)) ! gaussian half width
+      end if
+      if (shdampb_e==1.0) then
+   shhalfb_e=1.e12
       else
-        shhalfb_e=(shfullb_e-shbot)/sqrt(-log(shdampb_e)) ! Gaussian half width
-      endif
+        shhalfb_e=(shfullb_e-shbot)/sqrt(-log(shdampb_e)) ! gaussian half width
+      end if
 
-      if(ivfp.eq.1) then
-cccc     reduce nudging near the top
+      if (ivfp==1) then
+! ccc     reduce nudging near the top
          do l=ilev,1,-1
-            if(sg(l).le.sgfullt_p.and.sgdampt_p.lt.1.0) then
+            if (sg(l)<=sgfullt_p.and.sgdampt_p<1.0) then
                fgprof_p(l)=exp(-((sg(l)-sgfullt_p)/sghalft_p)**2)
             else
                fgprof_p(l)=1.
-            endif
-            if(sg(l).le.sgfullt_c.and.sgdampt_c.lt.1.0) then
+            end if
+            if (sg(l)<=sgfullt_c.and.sgdampt_c<1.0) then
                fgprof_c(l)=exp(-((sg(l)-sgfullt_c)/sghalft_c)**2)
             else
                fgprof_c(l)=1.
-            endif
-            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+            end if
+            if (sh(l)<=shfullt_t.and.sgdampt_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
             else
                fhprof_t(l)=1.
-            endif
-         enddo
+            end if
+         end do
          do l=levs,1,-1
-            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+            if (sh(l)<=shfullt_e.and.sgdampt_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
             else
                fhprof_e(l)=1.
-            endif
-         enddo
-      else if(ivfp.eq.2) then
-cccc     reduce nudging near the surface
+            end if
+         end do
+      else if (ivfp==2) then
+! ccc     reduce nudging near the surface
          do l=ilev,1,-1
-            if(sg(l).ge.sgfullb_p.and.sgdampb_p.lt.1.0) then
+            if (sg(l)>=sgfullb_p.and.sgdampb_p<1.0) then
                fgprof_p(l)=exp(-((sg(l)-sgfullb_p)/sghalfb_p)**2)
             else
                fgprof_p(l)=1.
-            endif
-            if(sg(l).ge.sgfullb_c.and.sgdampb_c.lt.1.0) then
+            end if
+            if (sg(l)>=sgfullb_c.and.sgdampb_c<1.0) then
                fgprof_c(l)=exp(-((sg(l)-sgfullb_c)/sghalfb_c)**2)
             else
                fgprof_c(l)=1.
-            endif
-            if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+            end if
+            if (sh(l)>=shfullb_t.and.sgdampb_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
-            endif
-         enddo
+            end if
+         end do
          do l=levs,1,-1
-            if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+            if (sh(l)>=shfullb_e.and.sgdampb_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
-            endif
-         enddo
-      else if(ivfp.eq.3) then
-cccc     reduce nudging near the top and near surface
+            end if
+         end do
+      else if (ivfp==3) then
+! ccc     reduce nudging near the top and near surface
          do l=ilev,1,-1
-            if(sg(l).le.sgfullt_p.and.sgdampt_p.lt.1.0) then
+            if (sg(l)<=sgfullt_p.and.sgdampt_p<1.0) then
                fgprof_p(l)=exp(-((sg(l)-sgfullt_p)/sghalft_p)**2)
-            else if(sg(l).ge.sgfullb_p.and.sgdampb_p.lt.1.0) then
+            else if (sg(l)>=sgfullb_p.and.sgdampb_p<1.0) then
                fgprof_p(l)=exp(-((sg(l)-sgfullb_p)/sghalfb_p)**2)
             else
                fgprof_p(l)=1.
-            endif
-            if(sg(l).le.sgfullt_c.and.sgdampt_c.lt.1.0) then
+            end if
+            if (sg(l)<=sgfullt_c.and.sgdampt_c<1.0) then
                fgprof_c(l)=exp(-((sg(l)-sgfullt_c)/sghalft_c)**2)
-            else if(sg(l).ge.sgfullb_c.and.sgdampb_c.lt.1.0) then
+            else if (sg(l)>=sgfullb_c.and.sgdampb_c<1.0) then
                fgprof_c(l)=exp(-((sg(l)-sgfullb_c)/sghalfb_c)**2)
             else
                fgprof_c(l)=1.
-            endif
-            if(sh(l).le.shfullt_t.and.sgdampt_t.lt.1.0) then
+            end if
+            if (sh(l)<=shfullt_t.and.sgdampt_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullt_t)/shhalft_t)**2)
-            else if(sh(l).ge.shfullb_t.and.sgdampb_t.lt.1.0) then
+            else if (sh(l)>=shfullb_t.and.sgdampb_t<1.0) then
                fhprof_t(l)=exp(-((sh(l)-shfullb_t)/shhalfb_t)**2)
             else
                fhprof_t(l)=1.
-            endif
-         enddo
+            end if
+         end do
          do l=levs,1,-1
-            if(sh(l).le.shfullt_e.and.sgdampt_e.lt.1.0) then
+            if (sh(l)<=shfullt_e.and.sgdampt_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullt_e)/shhalft_e)**2)
-            else if(sh(l).ge.shfullb_e.and.sgdampb_e.lt.1.0) then
+            else if (sh(l)>=shfullb_e.and.sgdampb_e<1.0) then
                fhprof_e(l)=exp(-((sh(l)-shfullb_e)/shhalfb_e)**2)
             else
                fhprof_e(l)=1.
-            endif
-         enddo
+            end if
+         end do
       else
-cccc     use full nudging at all levels
+! ccc     use full nudging at all levels
          do l=ilev,1,-1
             fgprof_p(l)=1.0
             fgprof_c(l)=1.0
             fhprof_t(l)=1.0
-         enddo
+         end do
          do l=levs,1,-1
             fhprof_e(l)=1.0
-         enddo
-      endif
+         end do
+      end if
 
-C
-C     * Ocean nudging
-C
+!
+!     * ocean nudging
+!
       taui_sst=1./(tauh_sst*3600.)
       taui_sic=1./(tauh_sic*3600.)
       taui_edge=1./(tauh_edge*3600.)
 
       irx1_ocn=1
       irx2_ocn=2
-c
-c kchunk - number of time steps in relax segment
-c set starting values
-      kchunk_ocn=iperiod_ocn*3600/nint(DELT)
+!
+! kchunk - number of time steps in relax segment
+! set starting values
+      kchunk_ocn=iperiod_ocn*3600/nint(delt)
       rkchunk_ocn=float(kchunk_ocn)
       kount_rs_ocn=kstart
       kount_re_ocn=kstart+kchunk_ocn
 
       irx1_ocn_clm=1
       irx2_ocn_clm=2
-c
-c kchunk - number of time steps in relax segment
-c set starting values
-      kchunk_ocn_clm=iperiod_ocn_clm*3600/nint(DELT)
+!
+! kchunk - number of time steps in relax segment
+! set starting values
+      kchunk_ocn_clm=iperiod_ocn_clm*3600/nint(delt)
       rkchunk_ocn_clm=float(kchunk_ocn_clm)
       kount_rs_ocn_clm=kstart
       kount_re_ocn_clm=kstart+kchunk_ocn_clm
-      if(mynode.eq.0)print *,'kount_rs_ocn_clm=',kount_rs_ocn_clm
-      if(mynode.eq.0)print *,'kount_re_ocn_clm=',kount_re_ocn_clm
+      if (mynode==0)print *,'kount_rs_ocn_clm=',kount_rs_ocn_clm
+      if (mynode==0)print *,'kount_re_ocn_clm=',kount_re_ocn_clm
 
-C     Land nudging
+!     land nudging
 
       tnd_tg1=0.                ! initialize tg1
       tnd_wg1=0.                ! initialize wg1
@@ -1646,1298 +1827,1298 @@ C     Land nudging
 
       irx1_lnd=1
       irx2_lnd=2
-c
-c kchunk - number of time steps in relax segment
-c set starting values
-      kchunk_lnd=iperiod_lnd*3600/nint(DELT)
+!
+! kchunk - number of time steps in relax segment
+! set starting values
+      kchunk_lnd=iperiod_lnd*3600/nint(delt)
       rkchunk_lnd=float(kchunk_lnd)
       kount_rs_lnd=kstart
       kount_re_lnd=kstart+kchunk_lnd
-      if(mynode.eq.0)print *,'kchunk_lnd=',kchunk_lnd
-      if(mynode.eq.0)print *,'kount_rs_lnd=',kount_rs_lnd
-      if(mynode.eq.0)print *,'kount_re_lnd=',kount_re_lnd
+      if (mynode==0)print *,'kchunk_lnd=',kchunk_lnd
+      if (mynode==0)print *,'kount_rs_lnd=',kount_rs_lnd
+      if (mynode==0)print *,'kount_re_lnd=',kount_re_lnd
 
       irx1_lnd_clm=1
       irx2_lnd_clm=2
-C
-c kchunk - number of time steps in relax segment
-c set starting values
-      kchunk_lnd_clm=iperiod_lnd_clm*3600/nint(DELT)
+!
+! kchunk - number of time steps in relax segment
+! set starting values
+      kchunk_lnd_clm=iperiod_lnd_clm*3600/nint(delt)
       rkchunk_lnd_clm=float(kchunk_lnd_clm)
       kount_rs_lnd_clm=kstart
       kount_re_lnd_clm=kstart+kchunk_lnd_clm
-      if(mynode.eq.0)print *,'kchunk_lnd_clm=',kchunk_lnd_clm
-      if(mynode.eq.0)print *,'kount_rs_lnd_clm=',kount_rs_lnd_clm
-      if(mynode.eq.0)print *,'kount_re_lnd_clm=',kount_re_lnd_clm
-c
-c     irelax_kount - (1/0) time stamp on forcing data
-c                     1 - kount value with offset kount_offset
-c                         (perfect model experiments)
-c                     0 - iymdh value
+      if (mynode==0)print *,'kchunk_lnd_clm=',kchunk_lnd_clm
+      if (mynode==0)print *,'kount_rs_lnd_clm=',kount_rs_lnd_clm
+      if (mynode==0)print *,'kount_re_lnd_clm=',kount_re_lnd_clm
+!
+!     irelax_kount - (1/0) time stamp on forcing data
+!                     1 - kount value with offset kount_offset
+!                         (perfect model experiments)
+!                     0 - iymdh value
       irelax_kount_lnd_clm=0
-      kount_offset_lnd_clm=365*86400/nint(DELT)
+      kount_offset_lnd_clm=365*86400/nint(delt)
 #endif
-C
-C     * DETERMINE IF RUNNING SPECTRAL WITH ADVECTED TRACERS OR NOT.
-C     * IF ARE, THEN ENSURE CONSISTENCY BETWEEN GCMPARM VALUES NTRACA,NTRACN
-C     * (SPECIFIC TO SPECTRAL OPTION) AND DEFINITION OF TRACERS IN ROUTINE
-C     * TRINFO8, USING THIS SWITCH.
-C
-      ISPTR=0
-      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))ISPTR=1
-      IF(ISPTR.EQ.1 .AND. NTRAC.NE.NTRACA+NTRACN) CALL XIT ('GCM',-8)
-      IF(ISPTR.EQ.0 .AND. NTRACA.NE.0)            CALL XIT ('GCM',-9)
-C
-C     * DEFINE INDEX OF TRACERS (PASSED IN COMMON BLOCK "ITRIND" TO
-C     * VARIOUS ROUTINES) AND ARRAYS TO INDICATE WHETHER TRACER IS
-C     * ADVECTED OR NOT ("ITRADV") AND WHETHER PHYSICS IS DONE
-C     * ("ITRPHS").
-C
-      CALL TRINFO10(SREF,SPOW,ITRVAR,ITRAFLX,ITRINIT,QMIN,
-     1              NTRACP,IAINDT)
-C
-C     * CONSISTENCY CHECKS FOR LAKES.
-C
-C
-C     * THERE ARE NO LAKE TILES BUT ONE OF LAKE CPP DEFINITIONS IS
-C     * TURNED ON!
-C
-      IF(NTLK.EQ.0) THEN
+  !
+  !     * determine if running spectral with advected tracers or not.
+  !     * if are, then ensure consistency between gcmparm values ntraca,ntracn
+  !     * (specific to spectral option) and definition of tracers in routine
+  !     * trinfo8, using this switch.
+  !
+  isptr=0
+  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB"))isptr=1
+  if (isptr==1 .and. ntrac/=ntraca+ntracn) call xit ('GCM',-8)
+  if (isptr==0 .and. ntraca/=0)            call xit ('GCM',-9)
+  !
+  !     * define index of tracers (passed in common block "ITRIND" to
+  !     * various routines) and arrays to indicate whether tracer is
+  !     * advected or not ("ITRADV") and whether physics is done
+  !     * ("ITRPHS").
+  !
+  call trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
+                    ntracp,iaindt)
+  !
+  !     * consistency checks for lakes.
+  !
+  !
+  !     * there are no lake tiles but one of lake cpp definitions is
+  !     * turned on !
+  !
+  if (ntlk==0) then
 #if defined (cslm)
-        CALL XIT('GCM',-35)
+        call xit('GCM',-35)
 #endif
 #if defined (flake)
-        CALL XIT('GCM',-36)
+        call xit('GCM',-36)
 #endif
-      ENDIF
-C
-C     * THERE ARE LAKE TILES BUT NEITHER OF THE TWO LAKE CPP
-C     * DEFINITIONS IS ACTIVATED!
-C
-      IF(NTLK.NE.0) THEN
-#if (!defined cslm && !defined flake)
-        CALL XIT('GCM',-37)
+  end if
+  !
+  !     * there are lake tiles but neither of the two lake cpp
+  !     * definitions is activated !
+  !
+  if (ntlk/=0) then
+#if (! defined cslm && ! defined flake)
+        call xit('GCM',-37)
 #endif
-      ENDIF
-C
-C     * THERE ARE LAKE TILES AND **BOTH* LAKE CP DEFINITIONS ARE
-C     * ACTIVATED!
-C
-      IF(NTLK.NE.0) THEN
+  end if
+  !
+  !     * there are lake tiles and **both* lake cp definitions are
+  !     * activated !
+  !
+  if (ntlk/=0) then
 #if defined (cslm)
 #if defined (flake)
-        CALL XIT('GCM',-38)
+        call xit('GCM',-38)
 #endif
 #endif
-      ENDIF
-C
-C     * ALLOCATE AND INITIALIZE ARRAY FOR AEROSOL TRACER INDICES.
-C
+  end if
+  !
+  !     * allocate and initialize array for aerosol tracer indices.
+  !
 #if (defined(pla) && defined(pam))
-      IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
-      DO N=1,NTRACP
-        IAIND(N)=IAINDT(N)
-      ENDDO
+      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
+      do n=1,ntracp
+        iaind(n)=iaindt(n)
+      end do
 #else
-      NTRACP=1
-      IF ( .NOT.ALLOCATED(IAIND) ) ALLOCATE(IAIND(NTRACP))
-      IAIND(NTRACP)=NTRAC+1
+      ntracp=1
+      if ( .not.allocated(iaind) ) allocate(iaind(ntracp))
+      iaind(ntracp)=ntrac+1
 #endif
-C
-C     * CALCULATE INDEX ARRAYS FOR ADVECTED/NONADVECTED SPECIES IN
-C     * SPECTRAL SPACE ONLY, AND THE RESPECTIVE TOTAL NUMBERS.
-C     * ABORT IF TOTAL NUMBER OF ADVECTED/NON-ADVECTED SPECIES DO NOT
-C     * MATCH THOSE FROM GCMPARM (FOR SPECTRAL TRACERS ONLY).
-C
-      NNADV=0
-      DO N=1,NTRAC
-        IF(ITRADV(N).EQ.0) THEN
-          NNADV=NNADV+1
-          INDXNA(NNADV)=N
-        ENDIF
-      ENDDO
-      IF(NNADV.NE.NTRACN)                  THEN
-        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-        PRINT *, ' NNADV,NTRACN = ',NNADV,NTRACN
-        CALL XIT('GCM',-10)
-      ENDIF
-C
-      NADV=0
-      DO N=1,NTRAC
-        IF(ITRADV(N).NE.0) THEN
-          NADV=NADV+1
-          INDXA(NADV)=N
-        ENDIF
-      ENDDO
-      IF(NADV.NE.NTRACA)                  THEN
-        PRINT *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
-        PRINT *, ' NADV,NTRACA = ',NADV,NTRACA
-        CALL XIT('GCM',-11)
-      ENDIF
+  !
+  !     * calculate index arrays for advected/nonadvected species in
+  !     * spectral space only, and the respective total numbers.
+  !     * abort if total number of advected/non-advected species do not
+  !     * match those from gcmparm (for spectral tracers only).
+  !
+  nnadv=0
+  do n=1,ntrac
+    if (itradv(n)==0) then
+      nnadv=nnadv+1
+      indxna(nnadv)=n
+    end if
+  end do
+  if (nnadv/=ntracn) then
+    print *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+    print *, ' NNADV,NTRACN = ',nnadv,ntracn
+    call xit('GCM',-10)
+  end if
+  !
+  nadv=0
+  do n=1,ntrac
+    if (itradv(n)/=0) then
+      nadv=nadv+1
+      indxa(nadv)=n
+    end if
+  end do
+  if (nadv/=ntraca) then
+    print *, '0MIS-MATCH BETWEEN GCMPARM VALUES AND MAIN TOTALS'
+    print *, ' NADV,NTRACA = ',nadv,ntraca
+    call xit('GCM',-11)
+  end if
 #if defined carbon
-      IF (ITRSRF(ICO2).NE.2) THEN
-        WRITE(6,*)'GCM: ITRSRF(ICO2).NE.2 with carbon turned on.'
-        CALL XIT("GCM",-99)
-      ENDIF
+      if (itrsrf(ico2)/=2) then
+        write(6,*)'GCM: ITRSRF(ICO2)/=2 with carbon turned on.'
+        call xit("GCM",-99)
+      end if
 #endif
-C
-      IF(LONSL.LE.96)                              THEN
-         DISP = 30.E-6
-         DISC = 30.E-6
-         DIST = 30.E-6
-         DISES= 5.E-9
-         DISX = 5.E-9
-      ELSE
-         DISP = 45.E-6
-         DISC = 45.E-6
-         DIST = 45.E-6
-         DISES= 4.E-9
-         DISX = 4.E-9
-      ENDIF
+  !
+  if (lonsl<=96) then
+    disp = 30.e-6
+    disc = 30.e-6
+    dist = 30.e-6
+    dises= 5.e-9
+    disx = 5.e-9
+  else
+    disp = 45.e-6
+    disc = 45.e-6
+    dist = 45.e-6
+    dises= 4.e-9
+    disx = 4.e-9
+  end if
 
-      LREC8       = (LONSL+1)*ILAT+8
-      KSTEPS      = KTOTAL-KSTART
-C
-C     * INTERPOLATE GHG VALUES TO CURRENT DAY.
-C
-      STEPS_PER_YEAR=31536000.0/DELT
-      if (nint(STEPS_PER_YEAR) .ne. STEPS_PER_YEAR) then
-        write(6,*)'GCM: *** ERROR *** There is not an integer ',
-     &            'number of time steps in 1 year'
-        write(6,*)'                        DELT = ',DELT
-        write(6,*)'              STEPS_PER_YEAR = ',STEPS_PER_YEAR
-        call xit('GCM',-1)
-      endif
-C
-C     * DEFINE WHETHER RUNNING WITH RCM OR NOT.
-C
-      LRCM        = .FALSE.
-C
-C     * ABORT IF SHORTWAVE CALCULATIONS NOT DONE AT EVERY FULL LONGWAVE
-C     * CALCULATION (NEED OZONE WHICH IS CONTROLLED BY "ICSW", IN LONGWAVE).
-C     * ALSO ABORT IF SHORTWAVE CALCULATIONS (AND HENCE CLOUD
-C     * CALCULATIONS) ARE NOT DONE AT EVERY SAVE STEP FOR DIAGNOSTIC
-C     * FIELDS (FOR CALCULATION OF TOTAL CLOUD COVER DIAGNOSTIC,ETC.).
-C
-      IF(MOD(ICLW, ICSW).NE.0)                     CALL XIT ('GCM', -12)
-      IF(MOD(ISRAD,ICSW).NE.0)                     CALL XIT ('GCM', -13)
+  lrec8       = (lonsl+1)*ilat+8
+  ksteps      = ktotal-kstart
+  !
+  !     * interpolate ghg values to current day.
+  !
+  steps_per_year=31536000.0/delt
+  if (nint(steps_per_year) /= steps_per_year) then
+    write(6,*)'GCM: *** ERROR *** There is not an integer ', &
+             'number of time steps in 1 year'
+    write(6,*)'                        DELT = ',delt
+    write(6,*)'              STEPS_PER_YEAR = ',steps_per_year
+    call xit('GCM',-1)
+  end if
+  !
+  !     * define whether running with rcm or not.
+  !
+  lrcm        = .false.
+  !
+  !     * abort if shortwave calculations not done at every full longwave
+  !     * calculation (need ozone which is controlled by "ICSW", in longwave).
+  !     * also abort if shortwave calculations (and hence cloud
+  !     * calculations) are not done at every save step for diagnostic
+  !     * fields (for calculation of total cloud cover diagnostic,etc.).
+  !
+  if (mod(iclw, icsw)/=0)                     call xit ('GCM', -12)
+  if (mod(israd,icsw)/=0)                     call xit ('GCM', -13)
 
-      IF(MOD(ISGG, ICSW).NE.0)                     CALL XIT ('GCM', -14)
-      !--- Remove this line in order to couple more frequently than 1 day
-C     IF(MOD(KSTEPS, ISRAD).NE.0)              CALL XIT ('GCM', -44)
-C
-C     * ABORT IF LM IS NOT A MULTIPLE OF "NNODEX", SINCE OTHERWISE THIS WILL
-C     * RESULT IN BAD LOAD-BALANCING FOR THE LEGENDRE TRANSFORM AMONG
-C     * NODES (DUE TO HIGH-LOW WAVE NUMBER PAIRING).
-C     * NOTE: USE "NNODEX" INSTEAD OF "NNODE" BECAUSE "NNODE" IS
-C     *       INTEGER*4 AND CODE MAY NOT COMPILE FOR "MOD" INTRINSIC!
-C
-      IF(MOD(LMTOTAL,2)     .NE.0)                 CALL XIT ('GCM', -15)
-      IF(MOD(LMTOTAL,NNODEX).NE.0)                 CALL XIT ('GCM', -16)
-C
-C     * CALCULATE GENERAL SPECTRAL INDEX INFORMATION.
-C
-      CALL DIMGT2(LSRTOTAL,LMTOTAL,LSR,LA,LM,MINDEX)
-C
-      LR=LMTOTAL   ! ALWAYS TRIANGULAR TRUNCATION!!!
-      KTR=2        ! ALWAYS TRIANGULAR TRUNCATION!!!
+  if (mod(isgg, icsw)/=0)                     call xit ('GCM', -14)
+  !--- remove this line in order to couple more frequently than 1 day
+  !     IF (MOD(KSTEPS, ISRAD)/=0)              CALL XIT ('GCM', -44)
+  !
+  !     * abort if lm is not a multiple of "NNODEX", since otherwise this will
+  !     * result in bad load-balancing for the legendre transform among
+  !     * nodes (due to high-low wave number pairing).
+  !     * note: use "NNODEX" instead of "NNODE" because "NNODE" is
+  !     *       integer*4 :: and code may not compile for "MOD" intrinsic !
+  !
+  if (mod(lmtotal,2)     /=0)                 call xit ('GCM', -15)
+  if (mod(lmtotal,nnodex)/=0)                 call xit ('GCM', -16)
+  !
+  !     * calculate general spectral index information.
+  !
+  call dimgt2(lsrtotal,lmtotal,lsr,la,lm,mindex)
+  !
+  lr=lmtotal   ! always triangular truncation !! !
+  ktr=2        ! always triangular truncation !! !
 
-      IF(MYNODE.EQ.0)                                          THEN
-         WRITE(6,6005) NTRAC,NTRACA
-         WRITE(6,6015) LATOTAL,LR,LMTOTAL,KTR,LRLMT
-      ENDIF
-C
-      CALL FTSETUP (TRIGS, IFAX, LONSL)
-      CALL FTSETUP (TRIGSD,IFAXD,LONSLD)
-C
-      KHEM     = 0
-      KOUNT    = KSTART
-      KSTARTC  = KSTART
-      NLATH    = NLAT/2
-      LON1     = LONSL+1
-      LEV      = ILEV+1
-      LTBS     = ILEV-LEVS
-      IJPAK    = LONSL*ILAT+1
-      IJPAKZ   = LONSZ*ILAT+1
-      DJPAK    = LONSLD*ILATD+1
-      NLATHD   = NLATD/2
-C
-C     * DEFINE VARIABLES TO BE PASSED TO SUBROUTINES WORKING WITH SPECTRAL
-C     * MOISTURE VARIABLE AND/OR TRACERS, TO HANDLE BOTH SPECTRAL AND
-C     * SEMI-LAGRANGIAN CASES OPTIMALLY BY BYPASSING REDUNDANT CALCULATONS.
-C
-      IF (MOIST.EQ.NC4TO8("SL3D") .OR. MOIST.EQ.NC4TO8("SLQB"))  THEN
-         LEVSPEC=0
-      ELSE
-         LEVSPEC=LEVS
-      ENDIF
-C
-      IF(NTRAC.EQ.0 .OR. (ITRVAR.EQ.NC4TO8("SL3D") .OR.
-     1                    ITRVAR.EQ.NC4TO8("SLQB")))           THEN
-         NTRSPEC=0
-         ITRSPEC=0
-      ELSE
-         NTRSPEC=NTRACA
-         ITRSPEC=1
-      ENDIF
-C
-C     *** ENSURE MOISTURE AND TRACER VARIABLES ARE CONSISTENT ***
-C
-      IF( MOIST.EQ.NC4TO8("SL3D") .OR.  MOIST.EQ.NC4TO8("SLQB") .OR.
-     1   ITRVAR.EQ.NC4TO8("SL3D") .OR. ITRVAR.EQ.NC4TO8("SLQB"))
-     2                       CALL XIT ('GCM',-19)
-C
-      IF (IFDIFF.EQ.1)THEN
-         DT    =DELT/2.
-         LTF2  =.FALSE.
-      ELSE
-         DT    =DELT
-         LTF2  =.TRUE.
-      ENDIF
+  if (mynode==0) then
+    write(6,6005) ntrac,ntraca
+    write(6,6015) latotal,lr,lmtotal,ktr,lrlmt
+  end if
+  !
+  call ftsetup (trigs, ifax, lonsl)
+  call ftsetup (trigsd,ifaxd,lonsld)
+  !
+  khem     = 0
+  kount    = kstart
+  kstartc  = kstart
+  nlath    = nlat/2
+  lon1     = lonsl+1
+  lev      = ilev+1
+  ltbs     = ilev-levs
+  ijpak    = lonsl*ilat+1
+  ijpakz   = lonsz*ilat+1
+  djpak    = lonsld*ilatd+1
+  nlathd   = nlatd/2
+  !
+  !     * define variables to be passed to subroutines working with spectral
+  !     * moisture variable and/or tracers, to handle both spectral and
+  !     * semi-lagrangian cases optimally by bypassing redundant calculatons.
+  !
+  if (moist==nc4to8("SL3D") .or. moist==nc4to8("SLQB")) then
+    levspec=0
+  else
+    levspec=levs
+  end if
+  !
+  if (ntrac==0 .or. (itrvar==nc4to8("SL3D") .or. &
+      itrvar==nc4to8("SLQB"))) then
+    ntrspec=0
+    itrspec=0
+  else
+    ntrspec=ntraca
+    itrspec=1
+  end if
+  !
+  !     *** ensure moisture and tracer variables are consistent ***
+  !
+  if (moist==nc4to8("SL3D") .or.  moist==nc4to8("SLQB") .or. &
+      itrvar==nc4to8("SL3D") .or. itrvar==nc4to8("SLQB")) &
+      call xit ('GCM',-19)
+  !
+  if (ifdiff==1) then
+    dt    =delt/2.
+    ltf2  =.false.
+  else
+    dt    =delt
+    ltf2  =.true.
+  end if
 
-      IF(MYNODE.EQ.0)                                          THEN
-         WRITE(6,6020) FP,FC,FT,FPS,FS,FX
-         WRITE(6,6021) DISP,DISC,DIST,DISES,DISX,SCRIT
-      ENDIF
-C
-C    * SIZES FOR TRANSFORMS.
-C
-      NLEVI  = 5*ILEV+LEVS+NTRSPEC*ILEV+3
-      NLEVOP = 3*ILEV+LEVS+NTRSPEC*ILEV
-      NLEVO1 = 3*ILEV+LEVS+NTRSPEC*ILEV+2
-      NLEVO2 = 3*ILEV+LEVS+NTRSPEC*ILEV
-      NLEVO3 = 2*ILEV+LEVS+NTRSPEC*ILEV
+  if (mynode==0) then
+    write(6,6020) fp,fc,ft,fps,fs,fx
+    write(6,6021) disp,disc,dist,dises,disx,scrit
+  end if
+  !
+  !    * sizes for transforms.
+  !
+  nlevi  = 5*ilev+levs+ntrspec*ilev+3
+  nlevop = 3*ilev+levs+ntrspec*ilev
+  nlevo1 = 3*ilev+levs+ntrspec*ilev+2
+  nlevo2 = 3*ilev+levs+ntrspec*ilev
+  nlevo3 = 2*ilev+levs+ntrspec*ilev
 #ifdef with_MPI_
-C
-C    * Setup "FOUR" workspace.
-C    * For the "M" arrays, these are pointers to the true arrays.
-C    * For the "J" arrays, these are allocatable arrays.
-C
-      FOUR1PM => FOUR1P
-      FOUR1DM => FOUR1D
+!
+!    * setup "FOUR" workspace.
+!    * for the "M" arrays, these are pointers to the true arrays.
+!    * for the "J" arrays, these are allocatable arrays.
+!
+      four1pm => four1p
+      four1dm => four1d
 
-      FOURP1M => FOURP1
-      FOURD1M => FOURD1
-      FOURD2M => FOURD2
-      FOURD3M => FOURD3
+      fourp1m => fourp1
+      fourd1m => fourd1
+      fourd2m => fourd2
+      fourd3m => fourd3
 
-      ALLOCATE(FOUR1PJ(2, NLEVI,  ILAT,  ILH))
-      ALLOCATE(FOUR1DJ(2, NLEVI,  ILATD, ILHD))
+      allocate(four1pj(2, nlevi,  ilat,  ilh))
+      allocate(four1dj(2, nlevi,  ilatd, ilhd))
 
-      ALLOCATE(FOURP1J(2, NLEVOP, ILAT,  ILH))
-      ALLOCATE(FOURD1J(2, NLEVO1, ILATD, ILHD))
-      ALLOCATE(FOURD2J(2, NLEVO2, ILATD, ILHD))
-      ALLOCATE(FOURD3J(2, NLEVO3, ILATD, ILHD))
-C
-C     * WORKSPACE FOR TRANSFER ROUTINES.
-C     * NOTE THAT NLEVOS DOES NOT FACTOR INTO NLEVSBUF CALCULATION
-C     * SINCE NLEVOS=LEVS AND THUS SMALLER THAN OTHERS.
-C     * ILATD IS USED FOR MAXIMUM SIZE, COMPARED TO ILAT.
-C
-      NLEVSBUF=MAX(NLEVI,NLEVOP,NLEVO1,NLEVO2,NLEVO3)
-      ALLOCATE(SBUF(2*NLEVSBUF*ILATD*(LM/2)*NNODEX))
+      allocate(fourp1j(2, nlevop, ilat,  ilh))
+      allocate(fourd1j(2, nlevo1, ilatd, ilhd))
+      allocate(fourd2j(2, nlevo2, ilatd, ilhd))
+      allocate(fourd3j(2, nlevo3, ilatd, ilhd))
+!
+!     * workspace for transfer routines.
+!     * note that nlevos does not factor into nlevsbuf calculation
+!     * since nlevos=levs and thus smaller than others.
+!     * ilatd is used for maximum size, compared to ilat.
+!
+      nlevsbuf=max(nlevi,nlevop,nlevo1,nlevo2,nlevo3)
+      allocate(sbuf(2*nlevsbuf*ilatd*(lm/2)*nnodex))
 #endif
 
-C     * CALCULATE WORK SPACE POINTERS FOR "SC" WORK ARRAY REQUIRED
-C     * WITHIN GCM ITSELF. THE LENGTH OF THE DYNAMICS ROW IS
-C     * PASSED SINCE THE PHYSICS WORK SPACE IS NOT DEFINED HERE
-C     * AND ILG_TD IS GE. ILG_TP IN GCMPARM, SO THAT SPACE RESERVED
-C     * FOR THE TRANSFORMS WILL WORK FOR BOTH IN A DOUBLE TRANSFORM
-C     * METHODOLOGY.
+  !     * calculate work space pointers for "SC" work array required
+  !     * within gcm itself. the length of the dynamics row is
+  !     * passed since the physics work space is not defined here
+  !     * and ilg_td is ge. ilg_tp in gcmparm, so that space reserved
+  !     * for the transforms will work for both in a double transform
+  !     * methodology.
 
-      CALL SCADR15(IR,IE,IXD,IXP,ID,
-     1             LEN_IR, LEN_IE, LEN_MAXD, LEN_MAXP,
-     2             NLATJD,ILGSLD,ILG_TD,ILEV,LEVS,LA,NTRSPEC,
-     3             NLATJ,ILGSL,ILAT,ILG_TP,NTRAC,IPID)
-C
-C     * CALCULATE "EPSILON" SPECTRAL INFORMATION USED TO GENERATE
-C     * LEGENDRE POLYNOMIALS.
-C
-      CALL EPSCAL  (EPSI,LSRTOTAL,LMTOTAL)
-C
-C     * CALCULATE INVARIANT SPECTRAL TRIANGLE ARRAY OF CONVERSION
-C     * FACTOR REPRESENTING LAPLACIAN (USED LATER TO CONVERT FROM
-C     * VORTICITY/DIVERGENCE TO STREAMFUNCTION/VELOCITY POTENTIAL).
-C
-      CALL CALCNS3(RNS2LA,LSR,MINDEX,LM,LA)
-C
-C     * GET THERMODYNAMIC CONSTANTS.
-C
-      CALL SPWCON11( FVORT,PII)
-C
-C     * CALCULATE TRIGNOMETRIC ARRAYS.
-C     * THE "X" VARIABLES ARE WORKING ARRAYS.
-C     * THE "A" VARIABLES ARE THE RE-ORDERED ARRAYS APPLICABLE ON THE
-C     * COMPLETE SET OF LATITUDES (FOR THE LEGENDRE TRANSFORM).
-C     * THE OTHERS APPLY LOCALLY ON EACH NODE ONLY.
+  call scadr15(ir,ie,ixd,ixp,id, &
+                   len_ir, len_ie, len_maxd, len_maxp, &
+                   nlatjd,ilgsld,ilg_td,ilev,levs,la,ntrspec, &
+                   nlatj,ilgsl,ilat,ilg_tp,ntrac,ipid)
+  !
+  !     * calculate "EPSILON" spectral information used to generate
+  !     * legendre polynomials.
+  !
+  call epscal  (epsi,lsrtotal,lmtotal)
+  !
+  !     * calculate invariant spectral triangle array of conversion
+  !     * factor representing laplacian (used later to convert from
+  !     * vorticity/divergence to streamfunction/velocity potential).
+  !
+  call calcns3(rns2la,lsr,mindex,lm,la)
+  !
+  !     * get thermodynamic constants.
+  !
+  call spwcon11(fvort,pii)
+  !
+  !     * calculate trignometric arrays.
+  !     * the "X" variables are working arrays.
+  !     * the "A" variables are the re-ordered arrays applicable on the
+  !     * complete set of latitudes (for the legendre transform).
+  !     * the others apply locally on each node only.
 
-      CALL GAUSS  (NLATH,SLX,WLX,CLX,RADLX,WOCSLX)
-C     * NEED TO BE ABLE TO COMPUTE THE UPPER AND LOWER LATITUDE BOUNDARIES
-C     * FOR THE GAUSSIAN GRID.  COMPUTE THE ACCUMULATED WEIGHTS FOR THE NORTHERN
-C     * GOING FROM THE POLE TO EQUATOR
+  call gauss  (nlath,slx,wlx,clx,radlx,wocslx)
+  !     * need to be able to compute the upper and lower latitude boundaries
+  !     * for the gaussian grid.  compute the accumulated weights for the northern
+  !     * going from the pole to equator
 
-      R2D           =  180.0/3.141592654
-      WLXACCUM      =  1.0
-      RADBX(1)      =  1.0
-      RADBX(NLAT+1) = -1.0
-      RADBX(NLATH)  =  0.0
-      DO I = 2, NLATH
-          IOTHER        = NLAT-I+2
-          WLXACCUM      = WLXACCUM - WLX(I-1)
-          RADBX(I)      = WLXACCUM
-          RADBX(IOTHER) = -RADBX(I)
-      END DO
-      DO I = 1, NLAT
-          RADBXU(I) = ASIN(RADBX(I))*R2D
-          RADBXD(I) = ASIN(RADBX(I+1))*R2D
-      END DO ! I
+  r2d           =  180.0/3.141592654
+  wlxaccum      =  1.0
+  radbx(1)      =  1.0
+  radbx(nlat+1) = -1.0
+  radbx(nlath)  =  0.0
+  do i = 2, nlath
+    iother        = nlat-i+2
+    wlxaccum      = wlxaccum - wlx(i-1)
+    radbx(i)      = wlxaccum
+    radbx(iother) = -radbx(i)
+  end do
+  do i = 1, nlat
+    radbxu(i) = asin(radbx(i))*r2d
+    radbxd(i) = asin(radbx(i+1))*r2d
+  end do ! i
 #ifdef use_cancpl
       lon_coord = 0.0_8
       lat_coord = 0.0_8
       gauss_wgt = 0.0_8
       cell_area = 0.0_8
-      !--- Initialize lat_coord and gauss_wgt with values from the call to gauss
-      !--- These values are only defined for the lower half of these arrays
+      !--- initialize lat_coord and gauss_wgt with values from the call to gauss
+      !--- these values are only defined for the lower half of these arrays
       lat_coord(1:nlat) = radlx(1:nlat)
       gauss_wgt(1:nlat) = wlx(1:nlat)
 #endif
-      CALL TRIGML4(NLATH,ILAT,SL,WL,CL,RADL,WOCSL,RADBU,RADBD,
-     1             SLX,WLX,CLX,RADLX,WOCSLX,RADBXU,RADBXD,PII)
-      CALL TRIGPAK(ILSLPAK,JLPAK,WJPAK,RADJPAK,DLONPAK,LATUPAK,LATDPAK,
-     1             WL,RADL,RADBU,RADBD,ILAT,LONSL,IJPAK)
-C LATITUDES IN DEGREES RATHER THAN RADIANS
-      DLATPAK = RADJPAK*R2D
+  call trigml4(nlath,ilat,sl,wl,cl,radl,wocsl,radbu,radbd, &
+                   slx,wlx,clx,radlx,wocslx,radbxu,radbxd,pii)
+  call trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak,latdpak, &
+                   wl,radl,radbu,radbd,ilat,lonsl,ijpak)
+  ! latitudes in degrees rather than radians
+  dlatpak = radjpak*r2d
 
-      CALL TRIGML4A(NLATH,NLAT,SLA,WLA,CLA,RADLA,WOCSLA,
-     1              SLX,WLX,CLX,RADLX,WOCSLX,PII)
+  call trigml4a(nlath,nlat,sla,wla,cla,radla,wocsla, &
+                    slx,wlx,clx,radlx,wocslx,pii)
 
-C COMPUTE THE LONGITUDE BOUNDARIES FOR EACH GRIDBOX
-      DELTA_LON = 0.5*(DLONPAK(2)-DLONPAK(1)) ! SINCE EQUI-SPACED
-      DO IJ = 1, IJPAK
-         LONDPAK(IJ) = DLONPAK(IJ)-DELTA_LON
-         LONUPAK(IJ) = DLONPAK(IJ)+DELTA_LON
-C CHECKS IF WRAPPED AROUND 0 DEGREE POINT
-         IF (LONDPAK(IJ) .LT. 0.0) THEN
-            LONDPAK(IJ) = LONDPAK(IJ)+360.0
-         ENDIF
-         IF (LONUPAK(IJ) .GT. 360.0) THEN
-            LONUPAK(IJ) = LONUPAK(IJ)-360.0
-         END IF
-      END DO ! IJ
-C
-      CALL GAUSS (NLATHD,SLDA,WLDA,CLDA,RADLDA,WOCSLDA)
-      CALL TRIGLX2(NLATHD,ILATD,SLD,WLD,CLD,RADLD,WOCSLD,
-     1             SLDA,WLDA,CLDA,RADLDA,WOCSLDA,PII)
+  ! compute the longitude boundaries for each gridbox
+  delta_lon = 0.5*(dlonpak(2)-dlonpak(1)) ! since equi-spaced
+  do ij = 1, ijpak
+    londpak(ij) = dlonpak(ij)-delta_lon
+    lonupak(ij) = dlonpak(ij)+delta_lon
+    ! checks if wrapped around 0 degree point
+    if (londpak(ij) < 0.0) then
+      londpak(ij) = londpak(ij)+360.0
+    end if
+    if (lonupak(ij) > 360.0) then
+      lonupak(ij) = lonupak(ij)-360.0
+    end if
+  end do ! ij
+  !
+  call gauss (nlathd,slda,wlda,clda,radlda,wocslda)
+  call triglx2(nlathd,ilatd,sld,wld,cld,radld,wocsld, &
+                   slda,wlda,clda,radlda,wocslda,pii)
 
-      CALL BASCALX (SGB,SHB,SG,SH, ILEV, LAY)
-      PTOIT = MAX(PTOIT,PTMIN)
-      IF(PTOIT.GT.PTMIN) ALFMOD=1.
+  call bascalx (sgb,shb,sg,sh, ilev, lay)
+  ptoit = max(ptoit,ptmin)
+  if (ptoit>ptmin) alfmod=1.
 
-      CALL COORDAB (ACG,BCG, ILEV,SG ,ICOORD,PTOIT)
-      CALL COORDAB (ACH,BCH, ILEV,SH ,ICOORD,PTOIT)
-      CALL COORDAB (AG ,BG , ILEV,SGB,ICOORD,PTOIT)
-      CALL COORDAB (AH ,BH , ILEV,SHB,ICOORD,PTOIT)
-      CALL COORDDB (DB ,D2B, BG,BH, ILEV)
+  call coordab (acg,bcg, ilev,sg ,icoord,ptoit)
+  call coordab (ach,bch, ilev,sh ,icoord,ptoit)
+  call coordab (ag ,bg , ilev,sgb,icoord,ptoit)
+  call coordab (ah ,bh , ilev,shb,icoord,ptoit)
+  call coorddb (db ,d2b, bg,bh, ilev)
 
-      CALL SIGLAB2 (LS,LH,SG,SH,ILEV)
-      CALL SIGLAB2 (LSB,LHB,SGB,SHB,ILEV)
+  call siglab2 (ls,lh,sg,sh,ilev)
+  call siglab2 (lsb,lhb,sgb,shb,ilev)
 #if defined use_cosp
-! If use_vgrid=.true. then grid defined in COSP_SIM_DRIVER
-! If not need to put "flipped" levels in LH into LLIDAR and LRADAR
-      IF (.NOT. use_vgrid) THEN
-         DO II = 1, ILEV
-            LLIDAR(II) = LH(ILEV-II+1)
-            LRADAR(II) = LH(ILEV-II+1)
-         END DO
-      END IF
+! if use_vgrid=.true. then grid defined in cosp_sim_driver
+! if not need to put "flipped" levels in lh into llidar and lradar
+      if (.not. use_vgrid) then
+         do ii = 1, ilev
+            llidar(ii) = lh(ilev-ii+1)
+            lradar(ii) = lh(ilev-ii+1)
+         end do
+      end if
 #endif
 
-C     * DEFINE NUMBER OF CANOPY (C) AND SOIL (G) "LEVELS" AND ASSIGN
-C     * INTEGER LABEL VALUES TO AID IN READING/WRITING RESTART FILE.
-C     * EXTRA CANOPY LEVEL IS FOR "URBAN" SPECIAL CLASS - THE
-C     * LC ARRAY IS EXTENDED TO INCLUDE THIS.
+  !     * define number of canopy (c) and soil (g) "LEVELS" and assign
+  !     * integer :: label values to aid in reading/writing restart file.
+  !     * extra canopy level is for "URBAN" special class - the
+  !     * lc array is extended to include this.
 
-      CALL HYDLABT (LC,LG,LCT,LGT,LCTEM,LCTG,LCTEMG,
-     1              ICAN,ICANP1,IGND,ICTEM,ICTEMP1,NTLD)
-      CALL RADLABT (LSW,LLW,LSWT,LLWT,NBS,NBL,IM)
-C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT OZONE TO AID IN READING/
-C     * WRITING RESTART FILE.
-C
-      CALL OZILAB2(LO,LEVOZ,IOZTYP)
-C
-C     * DEFINE LOCHEM FOR RANDEL CHEMISTRY OZONE REGARDLESS OF
-C     * WHETHER IT IS BEING USED IN PHYSICS OR NOT (IE REGARDLESS
-C     * OF CHOICE FOR "IOZCHEM" IN PHYSICS). THIS IS IOZTYP=4 AND
-C     * HAS "LEVOZC" LEVELS IRRESPECTIVE OF CHOICE FOR "LEVOZ" WHICH
-C     * APPLIES TO RADIATIVE OZONE.
-C
-      IOZTYP4=4
-      CALL OZILAB2(LOCHEM,LEVOZC,IOZTYP4)
+  call hydlabt (lc,lg,lct,lgt,lctem,lctg,lctemg, &
+                    ican,icanp1,ignd,ictem,ictemp1,ntld)
+  call radlabt (lsw,llw,lswt,llwt,nbs,nbl,im)
+  !
+  !     * define integer :: label values for input ozone to aid in reading/
+  !     * writing restart file.
+  !
+  call ozilab2(lo,levoz,ioztyp)
+  !
+  !     * define lochem for randel chemistry ozone regardless of
+  !     * whether it is being used in physics or not (ie regardless
+  !     * of choice for "IOZCHEM" in physics). this is ioztyp=4 and
+  !     * has "LEVOZC" levels irrespective of choice for "LEVOZ" which
+  !     * applies to radiative ozone.
+  !
+  ioztyp4=4
+  call ozilab2(lochem,levozc,ioztyp4)
 
-C
-C     * DEFINE INTEGER LABEL VALUES FOR STRATOSPHERIC AEROSOL TO
-C     * AID IN READING/WRITING RESTART FILE.
-C
-      CALL STRAT_AEROSOL_LAB(LSA,LEVSA,IVTAU)
+  !
+  !     * define integer :: label values for stratospheric aerosol to
+  !     * aid in reading/writing restart file.
+  !
+  call strat_aerosol_lab(lsa,levsa,ivtau)
 
-C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISIION FROM WILD FIRE TO
-C     * AID IN READING/WRITING RESTART FILE.
-C
-      CALL WILDFLAB(LF,LEVWF)
-C
-C     * DEFINE INTEGER LABEL VALUES FOR INPUT EMISSION FROM AIRCRAFT.
-C
-      CALL AIRLAB(LAIR,LEVAIR)
-C
+  !
+  !     * define integer :: label values for input emisiion from wild fire to
+  !     * aid in reading/writing restart file.
+  !
+  call wildflab(lf,levwf)
+  !
+  !     * define integer :: label values for input emission from aircraft.
+  !
+  call airlab(lair,levair)
+  !
 #if defined rad_flux_profs
-C     * CALL ROUTINE TO GET LEVEL VALUES FOR SAVING RADIATIVE
-C     * FORCING DIAGNOSTIC FLUX ARRAYS.
-C
-      CALL RADFLAB(LR,LEVRF,PTOIT,LH,ILEV)
+!     * call routine to get level values for saving radiative
+!     * forcing diagnostic flux arrays.
+!
+      call radflab(lr,levrf,ptoit,lh,ilev)
 #endif
-C
-C     * SET LOWER AND UPPER BOUNDS FOR POSSIBLE MOISTURE CONSERVATION.
-C
-      QREFL = 1.0E-3
-      QREFU = SREF
-C
-C     * CALCULATE LOWER BOUND FOR HOLE-FILLING FOR HYBRID MOISTURE
-C     * VARIABLE.
-C
-      PINV   = 1./SPOW
-      IF(SREF.EQ.0.)                                     THEN
-        SMIN = QMIN
-      ELSE
-        SMIN = SREF/((1.+SPOW*LOG(SREF/QMIN))**PINV)
-      ENDIF
-C
+  !
+  !     * set lower and upper bounds for possible moisture conservation.
+  !
+  qrefl = 1.0e-3
+  qrefu = sref
+  !
+  !     * calculate lower bound for hole-filling for hybrid moisture
+  !     * variable.
+  !
+  pinv   = 1./spow
+  if (sref==0.) then
+    smin = qmin
+  else
+    smin = sref/((1.+spow*log(sref/qmin))**pinv)
+  end if
+  !
 #if defined radforce
-      !--- Read radiative forcing parameters from a file
-      INQUIRE(FILE='RF_RTP',EXIST=FOUND_RF)
-      IF (FOUND_RF) THEN
-        NUSCEN=NEWUNIT(0)
-        OPEN(NUSCEN,FILE='RF_RTP',FORM='FORMATTED')
-        READ(NUSCEN,NML=RF_RTP)
-        CLOSE(NUSCEN)
-      ELSE
-        WRITE(6,*)'File RF_RTP is missing.',
-     &  ' Set parmsub parameter RF_SCENARIO to a valid scenario.'
-        CALL XIT('GCM:RF',-2)
-      ENDIF
+      !--- read radiative forcing parameters from a file
+      inquire(file='RF_RTP',exist=found_rf)
+      if (found_rf) then
+        nuscen=newunit(0)
+        open(nuscen,file='RF_RTP',form='FORMATTED')
+        read(nuscen,nml=rf_rtp)
+        close(nuscen)
+      else
+        write(6,*)'File RF_RTP is missing.', &
+   ' Set parmsub parameter RF_SCENARIO to a valid scenario.'
+        call xit('GCM:RF',-2)
+      end if
 
-      !--- Initialize green house gas time series array GHGTS
-      IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESA1B') THEN
-        GHGTS(1:5,:) = GHGTS_A1B(1:5,:)
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESA2') THEN
-        GHGTS(1:5,:) = GHGTS_A2(1:5,:)
-      ELSE IF (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESB1') THEN
-        GHGTS(1:5,:) = GHGTS_B1(1:5,:)
-      ELSE
-        !--- Only certain scenarios use GHGTS
-        GHGTS(:,:) = 0.0
-      ENDIF
+      !--- initialize green house gas time series array ghgts
+      if (trim(adjustl(rf_scenario))=='SRESA1B') then
+        ghgts(1:5,:) = ghgts_a1b(1:5,:)
+      else if (trim(adjustl(rf_scenario))=='SRESA2') then
+        ghgts(1:5,:) = ghgts_a2(1:5,:)
+      else if (trim(adjustl(rf_scenario))=='SRESB1') then
+        ghgts(1:5,:) = ghgts_b1(1:5,:)
+      else
+        !--- only certain scenarios use ghgts
+        ghgts(:,:) = 0.0
+      end if
 
-      !--- START_YEAR_R is used to offset KOUNT under scenarios
-      !--- SRESA1B, SRESA2 or SRESB1. Otherwise it is not used.
-      IF (START_YEAR_R .LT. -300 .OR. START_YEAR_R .GT. 3000) THEN
-        WRITE(6,*)'START_YEAR_R is out of range. ',
-     &            'START_YEAR_R = ',START_YEAR_R
-        CALL XIT('GCM:RF',-3)
-      ENDIF
+      !--- start_year_r is used to offset kount under scenarios
+      !--- sresa1b, sresa2 or sresb1. otherwise it is not used.
+      if (start_year_r < -300 .or. start_year_r > 3000) then
+        write(6,*)'START_YEAR_R is out of range. ', &
+             'START_YEAR_R = ',start_year_r
+        call xit('GCM:RF',-3)
+      end if
 
-      !---TODO--- Create a subroutine to set the tropopause height
-      !---TODO--- index array. This could read from a file or calculate
-      !---TODO--- tropopause height "on the fly" so that time dependent
-      !---TODO--- and/or a more realistic tropopause height may be used.
+      !---todo--- create a subroutine to set the tropopause height
+      !---todo--- index array. this could read from a file or calculate
+      !---todo--- tropopause height "on the fly" so that time dependent
+      !---todo--- and/or a more realistic tropopause height may be used.
 
-      !--- Initialize the tropopause height index array KTHPAL
-      !--- This should be set to the index of the model level that is
-      !--- closest to the tropopause. Setting KTHPAL(:).eq.0 will result
-      !--- in instantaneous radiative forcing while any KTHPAL(:).ne.0
-      !--- implies adjusted radiative forcing. If TROP_IDX .lt. 0 then
+      !--- initialize the tropopause height index array kthpal
+      !--- this should be set to the index of the model level that is
+      !--- closest to the tropopause. setting kthpal(:)==0 will result
+      !--- in instantaneous radiative forcing while any kthpal(:)/=0
+      !--- implies adjusted radiative forcing. if trop_idx < 0 then
       !--- the following conditional block will pick a level near 200mb.
-      IF (TROP_IDX.LT.0) THEN
+      if (trop_idx<0) then
         !--- determine the level index closest to 200 mb
         !--- and use this as the tropopause height
-        TROP_IDX=0
-        DO I=1,ILEV
-          IF (LH(I).LE.200 .AND.LH(I+1).GE.200) THEN
-            IF (ABS(LH(I)-200).LT.ABS(200-LH(I+1))) THEN
-              TROP_IDX=I
-            ELSE
-              TROP_IDX=I+1
-            ENDIF
-            EXIT
-          ENDIF
-        ENDDO
-        IF (TROP_IDX.EQ.0) THEN
-          WRITE(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
-          CALL XIT('GCM:RF',-4)
-        ENDIF
-      ENDIF
-      KTHPAL(:) = TROP_IDX
+        trop_idx=0
+        do i=1,ilev
+          if (lh(i)<=200 .and.lh(i+1)>=200) then
+            if (abs(lh(i)-200)<abs(200-lh(i+1))) then
+              trop_idx=i
+            else
+              trop_idx=i+1
+            end if
+            exit
+          end if
+        end do
+        if (trop_idx==0) then
+          write(6,*)'CANNOT DETERMINE LEVEL OF TROPOPAUSE'
+          call xit('GCM:RF',-4)
+        end if
+      end if
+      kthpal(:) = trop_idx
 
-      IF (ANY(KTHPAL(:).GT.0)) THEN
-        RF_ADJ=.TRUE.
-        RF_INST=.FALSE.
-      ELSE
-        RF_ADJ=.FALSE.
-        RF_INST=.TRUE.
-      ENDIF
+      if (any(kthpal(:)>0)) then
+        rf_adj=.true.
+        rf_inst=.false.
+      else
+        rf_adj=.false.
+        rf_inst=.true.
+      end if
 
-      IF (MYNODE.EQ.0) THEN
-        WRITE(6,*)'======================================'
-        WRITE(6,*)'RF_SCENARIO :: ',RF_SCENARIO
-        WRITE(6,*)'TROP_IDX    :: ',TROP_IDX
-        WRITE(6,*)'START YEAR  :: ',START_YEAR_R
-        WRITE(6,*)'RF_ADJ=',RF_ADJ,'   RF_INST=',RF_INST
-        WRITE(6,*)'======================================'
-      ENDIF
+      if (mynode==0) then
+        write(6,*)'======================================'
+        write(6,*)'RF_SCENARIO :: ',rf_scenario
+        write(6,*)'TROP_IDX    :: ',trop_idx
+        write(6,*)'START YEAR  :: ',start_year_r
+        write(6,*)'RF_ADJ=',rf_adj,'   RF_INST=',rf_inst
+        write(6,*)'======================================'
+      end if
 
 #endif
-C
-C     * DEFINE SWITCHES BASED ON INPUT DIRECTIVES.
-C     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
-C     * ISAVDTS DEFINES USING "YYYYMMDDHH" DATE-TIME STAMP.
-C
+  !
+  !     * define switches based on input directives.
+  !     * MYRSSTI DEFINES RUNNING WITH MULTI-YEAR SST'S AND SEA-ICE.
+  !     * isavdts defines using "YYYYMMDDHH" date-time stamp.
+  !
 #if defined myrssti
-      MYRSSTI=1
+      myrssti=1
 #else
-      MYRSSTI=0
+      myrssti=0
 #endif
 #if defined isavdts
-      ISAVDTS=1
+      isavdts=1
 #else
-      ISAVDTS=0
+      isavdts=0
 #endif
-C
-C     * SET INDEX VALUES OF TRANA FOR PRESENT AND PREVIOUS TIME LEVELS.
-C
-      INP=1
-      INM=2
-C
-C        * ABORT IF NOT CORRECT NUMBER OF BANDS FOR THIS MODEL VERSION.
-C
-         IF(NBS.NE.4 .OR. NBL.NE.9)        CALL XIT('GCM',-21)
-C
-C        * ABORT IF NBS>ICAN (LC IS USED FOR LEVEL INDEX FOR I/O ON
-C        * SALB IN MODEL).
-C
-         IF(NBS.GT.ICAN)                   CALL XIT('GCM',-22)
-C
-C     * OBTAIN HOSKINS PHYSICS FILTER FROM FILE.
-C
-      IU=newunit(0)
-      open(IU,file='SPFILT',FORM='UNFORMATTED')
-      CALL GETSPN (IU,HOSKF,GLL,LATOTAL,LMTOTAL,LA,LM,LSRTOTAL,
-     1             NC4TO8("SPEC"), -1, NC4TO8("FILT"),-1,
-     2             OK)
-      close(IU)
-      do i=1,la
-         unitf(i)=(1.,0.)
-cccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
-      enddo
+  !
+  !     * set index values of trana for present and previous time levels.
+  !
+  inp=1
+  inm=2
+  !
+  !        * abort if not correct number of bands for this model version.
+  !
+  if (nbs/=4 .or. nbl/=9)        call xit('GCM',-21)
+  !
+  !        * abort if nbs>ican (lc is used for level index for i/o on
+  !        * salb in model).
+  !
+  if (nbs>ican)                   call xit('GCM',-22)
+  !
+  !     * obtain hoskins physics filter from file.
+  !
+  iu=newunit(0)
+  open(iu,file='SPFILT',form='UNFORMATTED')
+  call getspn (iu,hoskf,gll,latotal,lmtotal,la,lm,lsrtotal, &
+                   nc4to8("SPEC"), -1, nc4to8("FILT"),-1, &
+                   ok)
+  close(iu)
+  do i=1,la
+    unitf(i)=(1.,0.)
+    ! ccc     write(6,*) "i,hoskf,unitf ",i,hoskf(i),unitf(i)
+  end do
 #include "zeroacc4.h"
-C--------------------------------------------------------------------------
-C     * THIS BLOCK DEFINES ALL THE TIME-INVARIANT CONSTANTS FOR THE PHYSICS.
-C     * (FROM HERE TO END OF SECTION 0).
-C     * **** ALSO NOTE THAT THE CALL TO "SDET3" OPERATES IN THE SAME MANNER,
-C     *      EXCEPT THAT IT VARIES WITH TIME!!!!! ****
-C
-C     * SET ALL OF THE PHYSICAL PARAMETERS THAT SHOULD BE DEFINED IN THE
-C     * PHYS_PARM NAMELIST IN THE PHYS_PARM FILE.
+  !--------------------------------------------------------------------------
+  !     * this block defines all the time-invariant constants for the physics.
+  !     * (from here to end of section 0).
+  !     * **** also note that the call to "SDET3" operates in the same manner,
+  !     *      except that it varies with time !! !! ! ****
+  !
+  !     * set all of the physical parameters that should be defined in the
+  !     * phys_parm namelist in the phys_parm file.
 
-      call init_phys_parm(mynode)
+  call init_phys_parm(mynode)
 
-C     * DEFINE LEVEL WHICH SERVES AS INTERFACE BETWEEN FULL L/W RADIATION
-C     * AND MORE SIMPLIFIED CODE ABOVE ("LEV1").
-C
-      CALL TOPLW(SHB,PTOIT,ILEV)
-C
-C     * DEFINE RADIATION CONSTANTS AND DATA HERE. NOTE THAT FOR TIME-
-C     * VARYING CONSTANTS, ONE CAN USE THESE AS VALUES AT KOUNT=0, THEN
-C     * MODIFY IN TIME AT START OF SECTION 2, BASED ON VALUES OF KOUNT,DELT.
-C
-      CALL RADCONS4
-      CALL CKDSW4
-      CALL CKDLW4
-      CALL DATCLDOP3
-      CALL AEROMX3DATA
+  !     * define level which serves as interface between full l/w radiation
+  !     * and more simplified code above ("LEV1").
+  !
+  call toplw(shb,ptoit,ilev)
+  !
+  !     * define radiation constants and data here. note that for time-
+  !     * varying constants, one can use these as values at kount=0, then
+  !     * modify in time at start of section 2, based on values of kount,delt.
+  !
+  call radcons4
+  call ckdsw4
+  call ckdlw4
+  call datcldop3
+  call aeromx3data
 #if defined (pla)
 #if defined (pfrc)
-      INQUIRE(FILE="PLAFRC",EXIST=PFFRC)
-      IF ( .NOT.PFFRC ) THEN
-        CALL XIT('GCM:PLA',-2)
-      ENDIF
-      OPEN(NUPF,FILE='PLAFRC',FORM='UNFORMATTED')
+      inquire(file="PLAFRC",exist=pffrc)
+      if ( .not.pffrc) then
+        call xit('GCM:PLA',-2)
+      end if
+      open(nupf,file='PLAFRC',form='UNFORMATTED')
 #endif
-C
-C     * SET TRACER INDICES FOR BULK AEROSOLS.
-C
-      ISO4=0
-      IBCO=0
-      IBCY=0
-      IOCO=0
-      IOCY=0
-      ISSA=0
-      ISSC=0
-      IDUA=0
-      IDUC=0
-C
-C     * INITIALIZE AEROSOL PROPERTIES AND SET UP PLA CALCULATIONS.
-C
-      INQUIRE(FILE="SSDAT",EXIST=KRAD)
-      IF ( .NOT.KRAD ) THEN
-        CALL XIT('GCM:PLA',-3)
-      ENDIF
-      OPEN(NURAD1,FILE='SSDAT')
-      CALL RDCONF(NURAD1)
-      CLOSE(NURAD1)
+!
+!     * set tracer indices for bulk aerosols.
+!
+      iso4=0
+      ibco=0
+      ibcy=0
+      ioco=0
+      iocy=0
+      issa=0
+      issc=0
+      idua=0
+      iduc=0
+!
+!     * initialize aerosol properties and set up pla calculations.
+!
+      inquire(file="SSDAT",exist=krad)
+      if ( .not.krad) then
+        call xit('GCM:PLA',-3)
+      end if
+      open(nurad1,file='SSDAT')
+      call rdconf(nurad1)
+      close(nurad1)
 #if defined (pam)
-      INQUIRE(FILE="COAGDAT",EXIST=KCOAGD)
-      IF ( .NOT.KCOAGD ) THEN
-        CALL XIT('GCM:PLA',-4)
-      ENDIF
-      OPEN(NUCOA,FILE='COAGDAT')
-      INQUIRE(FILE="ACTDAT1",EXIST=KACTD)
-      IF ( .NOT.KACTD ) THEN
-        CALL XIT('GCM:PLA',-5)
-      ENDIF
-      OPEN(NUACT,FILE='ACTDAT1',RECL=4000)
-      CALL SDCONF(NUCOA)
-      CALL SDPEMI
-      CALL SCCONF
-      CALL CNCONF(NUACT)
-      CLOSE(NUCOA)
-      CLOSE(NUACT)
+      inquire(file="COAGDAT",exist=kcoagd)
+      if ( .not.kcoagd) then
+        call xit('GCM:PLA',-4)
+      end if
+      open(nucoa,file='COAGDAT')
+      inquire(file="ACTDAT1",exist=kactd)
+      if ( .not.kactd) then
+        call xit('GCM:PLA',-5)
+      end if
+      open(nuact,file='ACTDAT1',recl=4000)
+      call sdconf(nucoa)
+      call sdpemi
+      call scconf
+      call cnconf(nuact)
+      close(nucoa)
+      close(nuact)
 #endif
 #endif
 #if defined relax
-C
-C     * PRE-CALCULATION FOR RELAXATION.
-C
-      call truncfilt(truncf_p,tfwrk,LM,LA,LATOTAL,LMTOTAL,
-     1               LSRTOTAL,ntrunc_p)
-      call truncfilt(truncf_c,tfwrk,LM,LA,LATOTAL,LMTOTAL,
-     1               LSRTOTAL,ntrunc_c)
-      call truncfilt(truncf_t,tfwrk,LM,LA,LATOTAL,LMTOTAL,
-     1               LSRTOTAL,ntrunc_t)
-      call truncfilt(truncf_es,tfwrk,LM,LA,LATOTAL,LMTOTAL,
-     1               LSRTOTAL,ntrunc_es)
-      call truncfilt(truncf_ps,tfwrk,LM,LA,LATOTAL,LMTOTAL,
-     1               LSRTOTAL,ntrunc_ps)
+!
+!     * pre-calculation for relaxation.
+!
+      call truncfilt(truncf_p,tfwrk,lm,la,latotal,lmtotal, &
+                lsrtotal,ntrunc_p)
+      call truncfilt(truncf_c,tfwrk,lm,la,latotal,lmtotal, &
+                lsrtotal,ntrunc_c)
+      call truncfilt(truncf_t,tfwrk,lm,la,latotal,lmtotal, &
+                lsrtotal,ntrunc_t)
+      call truncfilt(truncf_es,tfwrk,lm,la,latotal,lmtotal, &
+                lsrtotal,ntrunc_es)
+      call truncfilt(truncf_ps,tfwrk,lm,la,latotal,lmtotal, &
+                lsrtotal,ntrunc_ps)
 #endif
-C
-C     * CALL SUBROUTINES THAT FILLS LOOK-UP TABLE FOR NEW GWD AND
-C     * DEFINE LAND-SURFACE PARAMETERS.
-C
-      CALL GWLOOKU3
-      CALL HYDCON5(DELT)
+  !
+  !     * call subroutines that fills look-up table for new gwd and
+  !     * define land-surface parameters.
+  !
+  call gwlooku3
+  call hydcon5(delt)
 
 #if defined cf_sites
-C Gather the boundaries for each GCM gridbox and save it for later use
-C to locate points within the GCM.
+! gather the boundaries for each gcm gridbox and save it for later use
+! to locate points within the gcm.
 
-      CALL GATHER_REAL_FIELD(LONDPAK,LON1,ILAT,FLONDPAK)
-      CALL GATHER_REAL_FIELD(LONUPAK,LON1,ILAT,FLONUPAK)
-      CALL GATHER_REAL_FIELD(LATDPAK,LON1,ILAT,FLATDPAK)
-      CALL GATHER_REAL_FIELD(LATUPAK,LON1,ILAT,FLATUPAK)
+      call gather_real_field(londpak,lon1,ilat,flondpak)
+      call gather_real_field(lonupak,lon1,ilat,flonupak)
+      call gather_real_field(latdpak,lon1,ilat,flatdpak)
+      call gather_real_field(latupak,lon1,ilat,flatupak)
 
-      IF (MYNODE .EQ. 0) THEN
+      if (mynode == 0) then
 
-! Locate the stations on the Gaussian grid here since will not
-! change with time.  For orbit need to compute at each timestep
+! locate the stations on the gaussian grid here since will not
+! change with time.  for orbit need to compute at each timestep
 
-         INVAR = 0
-         CALL FIND_STATIONS(FLONDPAK,FLONUPAK,FLATDPAK,FLATUPAK, ! INPUT
-     1                      INVAR, LON1,ILAT,
-     2                      NUM_SITES, CF_SITE_LON, CF_SITE_LAT,
-     4                      CF_SITE_IND)                      ! OUTPUT
-      END IF
+         invar = 0
+         call find_stations(flondpak,flonupak,flatdpak,flatupak, & ! input
+ invar, lon1,ilat, &
+                       num_sites, cf_site_lon, cf_site_lat, &
+                       cf_site_ind)                      ! output
+      end if
 #endif
-C
+  !
 #if (defined(use_mcica) || defined(use_cosp))
-! JNSC ADD CALL TO READ XCW
-      CALL XCW2_DATA(IDIST)
+! jnsc add call to read xcw
+      call xcw2_data(idist)
 #endif
-      ISCOSP=0
+  iscosp=0
 #if defined use_cosp
-      ISCOSP=ICSW
-      CALL INIT_COSP(MYNODE,IP0J,ILEV,NXLOC)
+      iscosp=icsw
+      call init_cosp(mynode,ip0j,ilev,nxloc)
 #endif
-      IF(MOD(ISCOSP, ICSW).NE.0)                   CALL XIT ('GCM', -17)
-C
-C     * CONSISTENCY CHECK FOR ANNUAL CYCLE CO2 IN LOWEST LEVEL CPP DIRECTIVE.
-C
+  if (mod(iscosp, icsw)/=0)                   call xit ('GCM', -17)
+  !
+  !     * consistency check for annual cycle co2 in lowest level cpp directive.
+  !
 #if defined (specified_anncycle_co2_lowlev)
 #if defined (specified_co2)
-      WRITE(6,*)'GCM: INCOMPATIBLE DUELING SPECIFIED CO2!!'
-      CALL XIT('GCM',-75)
+      write(6,*)'GCM: INCOMPATIBLE DUELING SPECIFIED CO2 !! '
+      call xit('GCM',-75)
 #endif
-      WRITE(6,*)'GCM: FREE-CO2 WITH SPECIFIED ANNUAL CYCLE LOWEST LEVEL'
+      write(6,*)'GCM: FREE-CO2 WITH SPECIFIED ANNUAL CYCLE LOWEST LEVEL'
 #endif
-C
-C     * Initialize surface albedo parameters
-C     * KSALB = 0 ...surface albedo is calculated in CLASS_
-C     * KSALB = 1 ...surface albedo is calculated from a lookup table
-C     * KSALB = 2 ...surface albedo is calculated from a formula
-C
-      KSALB=0
+  !
+  !     * initialize surface albedo parameters
+  !     * ksalb = 0...surface albedo is calculated in class_
+  !     * ksalb = 1...surface albedo is calculated from a lookup table
+  !     * ksalb = 2...surface albedo is calculated from a formula
+  !
+  ksalb=0
 #if defined salbtable
 #if defined salbform1
-      WRITE(6,*)'GCM: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
-      CALL XIT('GCM',-28)
+      write(6,*)'GCM: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
+      call xit('GCM',-28)
 #endif
-      KSALB=1
+      ksalb=1
 #endif
 #if defined salbform1
 #if defined salbtable
-      WRITE(6,*)'GCM: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
-      CALL XIT('GCM',-29)
+      write(6,*)'GCM: BOTH SALBTABLE AND SALBFORM1 ARE DEFINED.'
+      call xit('GCM',-29)
 #endif
-      KSALB=2
+      ksalb=2
 #endif
-      CALL INIT_SURFACE_ALBEDO2 (KSALB)
-      CALL INIT_SNOW_RT_LUT()
-C
-C     * INITIALIZE CO2 EMISSION FIELDS SO THAT ARE DEFINED IN CASE
-C     * WE ARE RUNNING WITH SPECIFIED_CO2. THAT ENSURES WE CAN
-C     * SAVE THESE EMISSIONS FOR ALL CASES.
-C
-      ECO2PAK=0.
-      ECO2PAL=0.
+  call init_surface_albedo2 (ksalb)
+  call init_snow_rt_lut()
+  !
+  !     * initialize co2 emission fields so that are defined in case
+  !     * we are running with specified_co2. that ensures we can
+  !     * save these emissions for all cases.
+  !
+  eco2pak=0.
+  eco2pal=0.
 #if defined carbon
 #ifndef specified_co2
-C
-C     * GET MONTHLY CO2 SURFACE EMISSION VALUES.
-C
-         if(mynode.eq.0) print *, '0irefyre,irefmne = ',irefyre,irefmne
-         CALL GETCO2E(ECO2PAK,ECO2PAL,LON1,NLAT,
-     &                IREFYRE,IREFMNE,IDAY,KOUNT,IJPAK,NUEM,GLL)
+!
+!     * get monthly co2 surface emission values.
+!
+         if (mynode==0) print *, '0irefyre,irefmne = ',irefyre,irefmne
+         call getco2e(eco2pak,eco2pal,lon1,nlat, &
+                 irefyre,irefmne,iday,kount,ijpak,nuem,gll)
 #endif
 #endif
 
 #if defined explvol
-C
-C     * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
-C
-      IF (IVTAU .EQ. 1) THEN    ! Sato-like
-         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
-      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
-         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
-     &                                 SW_EXT_SA_PAL,
-     &                                 SW_SSA_SA_PAK,
-     &                                 SW_SSA_SA_PAL,
-     &                                 SW_G_SA_PAK,
-     &                                 SW_G_SA_PAL,
-     &                                 LW_EXT_SA_PAK,
-     &                                 LW_EXT_SA_PAL,
-     &                                 LW_SSA_SA_PAK,
-     &                                 LW_SSA_SA_PAL,
-     &                                 LW_G_SA_PAK,
-     &                                 LW_G_SA_PAL,
-     &                                 W055_EXT_SA_PAK,
-     &                                 W055_EXT_SA_PAL,
-     &                                 W110_EXT_SA_PAK,
-     &                                 W110_EXT_SA_PAL,
-     &                                 PRESSURE_SA_PAK,
-     &                                 PRESSURE_SA_PAL,
-     &                                 INCD,           ! INPUT
-     &                                 KOUNT,
-     &                                 IREFYRV,
-     &                                 IREFMNV,
-     &                                 IOFFYRV,
-     &                                 IDAY,
-     &                                 ILAT,
-     &                                 NUVT,
-     &                                 IJPAKZ,
-     &                                 NLAT,
-     &                                 LONSZ,
-     &                                 LEVSA,
-     &                                 NBS,
-     &                                 NBL)
-      END IF
+!
+!     * get monthly volcanic aerosol optical depth values
+!
+      if (ivtau == 1) then    ! sato-like
+         call getvtau(vtaupak,vtaupal,lon1,nlat, &
+                 irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
+      else if (ivtau == 2) then ! ethz
+         call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
+ sw_ext_sa_pal, &
+                                  sw_ssa_sa_pak, &
+                                  sw_ssa_sa_pal, &
+                                  sw_g_sa_pak, &
+                                  sw_g_sa_pal, &
+                                  lw_ext_sa_pak, &
+                                  lw_ext_sa_pal, &
+                                  lw_ssa_sa_pak, &
+                                  lw_ssa_sa_pal, &
+                                  lw_g_sa_pak, &
+                                  lw_g_sa_pal, &
+                                  w055_ext_sa_pak, &
+                                  w055_ext_sa_pal, &
+                                  w110_ext_sa_pak, &
+                                  w110_ext_sa_pal, &
+                                  pressure_sa_pak, &
+                                  pressure_sa_pal, &
+                                  incd, & ! input
+ kount, &
+                                  irefyrv, &
+                                  irefmnv, &
+                                  ioffyrv, &
+                                  iday, &
+                                  ilat, &
+                                  nuvt, &
+                                  ijpakz, &
+                                  nlat, &
+                                  lonsz, &
+                                  levsa, &
+                                  nbs, &
+                                  nbl)
+      end if
 
-C
-C         * INITIALIZE TROPOPAUSE PRESSURE CLIMATOLOGY
-C         * TROPPAL GETS JAN AVERAGE VALUES
-C         * TROPPAK GETS DEC AVERAGE VALUES
-C
-      CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,1,1,GLL)
-      CALL GETGGBX(TROPPAK,NC4TO8("TROP"),NUTP,LON1,NLAT,12,1,GLL)
-      REWIND NUTP
+!
+!         * initialize tropopause pressure climatology
+!         * troppal gets jan average values
+!         * troppak gets dec average values
+!
+      call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat,1,1,gll)
+      call getggbx(troppak,nc4to8("TROP"),nutp,lon1,nlat,12,1,gll)
+      rewind nutp
 #endif
-C
-      call init_ghg_scenario2(interp_ghgts, mynode)
-      call init_aerosol_scenario(irefyra,mynode)
-      call init_ozone_scenario(irefyro,mynode)
-C
-C     * ERROR INCONSISTENCY CHECKS.
-C
+  !
+  call init_ghg_scenario2(interp_ghgts, mynode)
+  call init_aerosol_scenario(irefyra,mynode)
+  call init_ozone_scenario(irefyro,mynode)
+  !
+  !     * error inconsistency checks.
+  !
 #ifndef transient_aerosol_emissions
-      CALL XIT('GCM',-34)
+      call xit('GCM',-34)
 #endif
 #ifndef transient_ozone_concentrations
-      CALL XIT('GCM',-35)
+      call xit('GCM',-35)
 #endif
 #if defined mam
-      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf,
-     1                  cpvf, gvf, co2vf,
-     2                  effh, effsrc, to2, effo2nir,
-     3                  x1chem, x2chem, dxchem, wchem, k1chem,
-     4                  wwvs2, wwvs3, wco2s, wco2st,
-     5                  wwvl3, wch4l, wo3l, k1co2s, k2co2s,
-     6                  pdr, pcd, idr, icd,
-     7                  sg,ptoit,co2_ppm,ilev)
+      call mamrad_init3(xvf, pvf, o2vf, cn2vf, ovf, amuvf, &
+                   cpvf, gvf, co2vf, &
+                   effh, effsrc, to2, effo2nir, &
+                   x1chem, x2chem, dxchem, wchem, k1chem, &
+                   wwvs2, wwvs3, wco2s, wco2st, &
+                   wwvl3, wch4l, wo3l, k1co2s, k2co2s, &
+                   pdr, pcd, idr, icd, &
+                   sg,ptoit,co2_ppm,ilev)
 #endif
 #if defined with_solvar
 
-C.........READ TIME SERIES FOR VARIABILITY OF SOLAR CONTSTANT
-C         THERE IS ONE TIME SERIES FOR EACH RADIATION BAND
+!.........read time series for variability of solar contstant
+!         there is one time series for each radiation band
 
-          INQUIRE(FILE='SOLVAR',EXIST=FOUND)
-          IF (FOUND) THEN
-            NUSV=NEWUNIT(70)
-            OPEN(NUSV,FILE='SOLVAR',FORM='UNFORMATTED')
-          ELSE
-            WRITE(6,*)'FILE SOLVAR IS MISSING.'
-            CALL XIT('GCM:SOLV',-1)
-          ENDIF
+          inquire(file='SOLVAR',exist=found)
+          if (found) then
+            nusv=newunit(70)
+            open(nusv,file='SOLVAR',form='UNFORMATTED')
+          else
+            write(6,*)'FILE SOLVAR IS MISSING.'
+            call xit('GCM:SOLV',-1)
+          end if
 
-          DO I=1,9
-            WRITE(SV_IB3,'(A,I2.2)')'B1',I
-            SV_WRK(:) = 0.0
-            CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,
-     &                   NC4TO8(SV_IB3(1:4)),-1,IBUF,2*SV_NTS_MAX,OK)
-            IF (.NOT.OK) CALL XIT('GCM:SOLV',-2)
-            IF (IBUF(5).GT.SV_NTS_MAX) THEN
-              WRITE(6,*)
-     &        'INCREASE THE VALUE OF SV_NTS_MAX IN MODULE SOLVAR',
-     &        ' TO AT LEAST ',IBUF(5)
-              CALL XIT('GCM:SOLV',-3)
-            ENDIF
-            SV_IBUF2=IBUF(2)
-            SV_IBUF7=IBUF(7)
-            SOLVTS(I,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-            SOLVTS(I,1) = SOLVTS(I,2)
-            SOLVTS(I,IBUF(5)+2) = SOLVTS(I,IBUF(5)+1)
-          ENDDO
+          do i=1,9
+            write(sv_ib3,'(A,I2.2)')'B1',i
+            sv_wrk(:) = 0.0
+            call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1, &
+                    nc4to8(sv_ib3(1:4)),-1,ibuf,2*sv_nts_max,ok)
+            if (.not.ok) call xit('GCM:SOLV',-2)
+            if (ibuf(5)>sv_nts_max) then
+              write(6,*) &
+         'INCREASE THE VALUE OF SV_NTS_MAX IN MODULE SOLVAR', &
+         ' TO AT LEAST ',ibuf(5)
+              call xit('GCM:SOLV',-3)
+            end if
+            sv_ibuf2=ibuf(2)
+            sv_ibuf7=ibuf(7)
+            solvts(i,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
+            solvts(i,1) = solvts(i,2)
+            solvts(i,ibuf(5)+2) = solvts(i,ibuf(5)+1)
+          end do
 
-          SV_WRK(:) = 0.0
-          CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("BND2"),
-     &                 -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM:SOLV',-4)
-          SOLVTS(10,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(10,1) = SOLVTS(10,2)
-          SOLVTS(10,IBUF(5)+2) = SOLVTS(10,IBUF(5)+1)
+          sv_wrk(:) = 0.0
+          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND2"), &
+                  -1,ibuf,2*sv_nts_max,ok)
+          if (.not.ok) call xit('GCM:SOLV',-4)
+          solvts(10,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
+          solvts(10,1) = solvts(10,2)
+          solvts(10,ibuf(5)+2) = solvts(10,ibuf(5)+1)
 
-          SV_WRK(:) = 0.0
-          CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("BND3"),
-     &                 -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM:SOLV',-5)
-          SOLVTS(11,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(11,1) = SOLVTS(11,2)
-          SOLVTS(11,IBUF(5)+2) = SOLVTS(11,IBUF(5)+1)
+          sv_wrk(:) = 0.0
+          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND3"), &
+                  -1,ibuf,2*sv_nts_max,ok)
+          if (.not.ok) call xit('GCM:SOLV',-5)
+          solvts(11,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
+          solvts(11,1) = solvts(11,2)
+          solvts(11,ibuf(5)+2) = solvts(11,ibuf(5)+1)
 
-          SV_WRK(:) = 0.0
-          CALL GETFLD2(NUSV,SV_WRK,NC4TO8("TIME"),-1,NC4TO8("BND4"),
-     &                 -1,IBUF,2*SV_NTS_MAX,OK)
-          IF (.NOT.OK) CALL XIT('GCM:SOLV',-6)
-          SOLVTS(12,2:IBUF(5)+1) = SV_WRK(1:IBUF(5))
-          SOLVTS(12,1) = SOLVTS(12,2)
-          SOLVTS(12,IBUF(5)+2) = SOLVTS(12,IBUF(5)+1)
-          CLOSE(NUSV)
+          sv_wrk(:) = 0.0
+          call getfld2(nusv,sv_wrk,nc4to8("TIME"),-1,nc4to8("BND4"), &
+                  -1,ibuf,2*sv_nts_max,ok)
+          if (.not.ok) call xit('GCM:SOLV',-6)
+          solvts(12,2:ibuf(5)+1) = sv_wrk(1:ibuf(5))
+          solvts(12,1) = solvts(12,2)
+          solvts(12,ibuf(5)+2) = solvts(12,ibuf(5)+1)
+          close(nusv)
 
-          !--- THE STARTING YYYYMM OF THE TIME SERIES IS ENCODED IN IBUF(2)
-          SV_START_YEAR=IBUF(2)/100
-          SV_START_MONTH=IBUF(2)-100*SV_START_YEAR
-          !--- THE STOPPING YYYYMM OF THE TIME SERIES IS ENCODED IN IBUF(7)
-          SV_STOP_YEAR=IBUF(7)/100
-          SV_STOP_MONTH=IBUF(7)-100*SV_STOP_YEAR
+          !--- the starting yyyymm of the time series is encoded in ibuf(2)
+          sv_start_year=ibuf(2)/100
+          sv_start_month=ibuf(2)-100*sv_start_year
+          !--- the stopping yyyymm of the time series is encoded in ibuf(7)
+          sv_stop_year=ibuf(7)/100
+          sv_stop_month=ibuf(7)-100*sv_stop_year
 
-          !--- FILL AN ARRAY WITH TIMES CORRESPONDING TO VALUES IN SOLVTS
-          !--- THESE TIMES ARE IN SECONDS SINCE 00H, JAN 1 OF SV_START_YEAR
-          !--- THE FIRST ELEMENT OF SOLVTIMES WILL BE 0. THE SECOND ELEMENT
-          !--- WILL BE THE STARTING MID MONTH OF THE TIME SERIES. THIS IS DONE
-          !--- SO THAT INTERPOLATION BETWEEN 00H, JAN 1 OF SV_START_YEAR AND
-          !--- THE FIRST MID MONTH VALUE OF THE TIME SERIES IS VALID.
-          SOLVTIMES(:)=0.0
-          SV_NTS=1
-          SOLVTIMES(1)=0.0
-          DO I=SV_START_YEAR,SV_STOP_YEAR
-            MON1=1
-            MON2=12
-            IF (I.EQ.SV_START_YEAR) MON1=SV_START_MONTH
-            IF (I.EQ.SV_STOP_YEAR)  MON2=SV_STOP_MONTH
-            DO J=MON1,MON2
-              SV_DAYS=SV_MM_DAYS(J) + (I-SV_START_YEAR)*365
-              SV_NTS=SV_NTS+1
-              IF (SV_NTS.GT.SV_NTS_MAX) THEN
-                WRITE(6,*)
-     &          'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-                CALL XIT('GCM:SOLV',-7)
-              ENDIF
-              SOLVTIMES(SV_NTS) = 86400.0*SV_DAYS
-            ENDDO
-          ENDDO
+          !--- fill an array with times corresponding to values in solvts
+          !--- these times are in seconds since 00h, jan 1 of sv_start_year
+          !--- the first element of solvtimes will be 0. the second element
+          !--- will be the starting mid month of the time series. this is done
+          !--- so that interpolation between 00h, jan 1 of sv_start_year and
+          !--- the first mid month value of the time series is valid.
+          solvtimes(:)=0.0
+          sv_nts=1
+          solvtimes(1)=0.0
+          do i=sv_start_year,sv_stop_year
+            mon1=1
+            mon2=12
+            if (i==sv_start_year) mon1=sv_start_month
+            if (i==sv_stop_year)  mon2=sv_stop_month
+            do j=mon1,mon2
+              sv_days=sv_mm_days(j) + (i-sv_start_year)*365
+              sv_nts=sv_nts+1
+              if (sv_nts>sv_nts_max) then
+                write(6,*) &
+           'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
+                call xit('GCM:SOLV',-7)
+              end if
+              solvtimes(sv_nts) = 86400.0*sv_days
+            end do
+          end do
 
-          !--- ADD AN END POINT TO THE SOLVTIMES ARRAY THAT CORREPONDS TO
-          !--- 24H, DEC 31 OF SV_STOP_YEAR. THIS IS DONE SO THAT INTERPOLATION
-          !--- BETWEEN THAT LAST MID MONTH VALUE OF THE TIME SERIES AND THE END
-          !--- OF SV_STOP_YEAR IS VALID.
-          SV_NTS=SV_NTS+1
-          IF (SV_NTS.GT.SV_NTS_MAX) THEN
-            WRITE(6,*)'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
-            CALL XIT('GCM:SOLV',-8)
-          ENDIF
-          SOLVTIMES(SV_NTS) = SOLVTIMES(SV_NTS-1) +
-     &                         86400.0*(365.0-SV_MM_DAYS(SV_STOP_MONTH))
+          !--- add an end point to the solvtimes array that correponds to
+          !--- 24h, dec 31 of sv_stop_year. this is done so that interpolation
+          !--- between that last mid month value of the time series and the end
+          !--- of sv_stop_year is valid.
+          sv_nts=sv_nts+1
+          if (sv_nts>sv_nts_max) then
+            write(6,*)'YOU NEED TO INCREASE THE VALUE OF SV_NTS_MAX'
+            call xit('GCM:SOLV',-8)
+          end if
+          solvtimes(sv_nts) = solvtimes(sv_nts-1) + &
+                          86400.0*(365.0-sv_mm_days(sv_stop_month))
 #endif
 #if defined relax
-      if(mynode.eq.0)print *,'kount_rs=',kount_rs
+      if (mynode==0)print *,'kount_rs=',kount_rs
       call tstamp(kount_rs,delt,iyr0,imn0,idy0,ihr0,iymdh0_spc)
-      if(mynode.eq.0)print *,'iymdh0_spc1=',iymdh0_spc
+      if (mynode==0)print *,'iymdh0_spc1=',iymdh0_spc
 
-      if(relax_spc.eq.1)then
-c     get the reanalysis data at this time.
-      CALL GETSPN(IORELAX_SPC,ANL_PS(1,irx1),GLL,LATOTAL,LMTOTAL,
-     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2     NC4TO8("LNSP"),-1,OK)
-      IF (.NOT.OK)  CALL XIT('GETANAL',-1)
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_SPC,ANL_T(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8("TEMP"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-2)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_SPC,ANL_P(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8("VORT"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-3)
-         CALL GETSPN(IORELAX_SPC,ANL_C(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8(" DIV"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-4)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_SPC,ANL_ES(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8("  ES"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-5)
-      enddo
-      endif ! relax_spc
+      if (relax_spc==1) then
+!     get the reanalysis data at this time.
+      call getspn(iorelax_spc,anl_ps(1,irx1),gll,latotal,lmtotal, &
+      la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+      nc4to8("LNSP"),-1,ok)
+      if (.not.ok)  call xit('GETANAL',-1)
+      do l=1,ilev
+         call getspn(iorelax_spc,anl_t(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8("TEMP"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-2)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_spc,anl_p(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8("VORT"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-3)
+         call getspn(iorelax_spc,anl_c(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8(" DIV"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-4)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_spc,anl_es(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8("  ES"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-5)
+      end do
+      end if ! relax_spc
 
-      if(relax_spc_bc.eq.1)then
-c     get tendency climatologies at this time
+      if (relax_spc_bc==1) then
+!     get tendency climatologies at this time
       iymdh0_spc_clm=mod(iymdh0_spc,1000000)+1971000000
-      if(mynode.eq.0)print *,'iymdh0_spc_clm1=',iymdh0_spc_clm
-      CALL GETSPN(IORELAX_TSPC,ANC_PS(1,irx1),GLL,LATOTAL,LMTOTAL,
-     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2     NC4TO8("LNSP"),-1,OK)
-      IF (.NOT.OK)  CALL XIT('GETCLIM',-1)
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_TSPC,ANC_T(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8("TEMP"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-2)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_TSPC,ANC_P(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8("VORT"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-3)
-         CALL GETSPN(IORELAX_TSPC,ANC_C(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8(" DIV"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-4)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_TSPC,ANC_ES(1,L,irx1),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8("  ES"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-5)
-      enddo
-      endif ! relax_spc_bc
+      if (mynode==0)print *,'iymdh0_spc_clm1=',iymdh0_spc_clm
+      call getspn(iorelax_tspc,anc_ps(1,irx1),gll,latotal,lmtotal, &
+      la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+      nc4to8("LNSP"),-1,ok)
+      if (.not.ok)  call xit('GETCLIM',-1)
+      do l=1,ilev
+         call getspn(iorelax_tspc,anc_t(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8("TEMP"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-2)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_tspc,anc_p(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8("VORT"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-3)
+         call getspn(iorelax_tspc,anc_c(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8(" DIV"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-4)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_tspc,anc_es(1,l,irx1),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8("  ES"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-5)
+      end do
+      end if ! relax_spc_bc
 
-      if(mynode.eq.0)print *,'kount_re=',kount_re
+      if (mynode==0)print *,'kount_re=',kount_re
       call tstamp(kount_re,delt,iyr0,imn0,idy0,ihr0,iymdh0_spc)
-      if(mynode.eq.0)print *,'iymdh0_spc2=',iymdh0_spc
+      if (mynode==0)print *,'iymdh0_spc2=',iymdh0_spc
 
-      if(relax_spc.eq.1)then
-c     get the reanalysis data at this time.
-      CALL GETSPN(IORELAX_SPC,ANL_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
-     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2     NC4TO8("LNSP"),-1,OK)
-      IF (.NOT.OK)  CALL XIT('GETANAL',-1)
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_SPC,ANL_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8("TEMP"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-6)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_SPC,ANL_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8("VORT"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-7)
-         CALL GETSPN(IORELAX_SPC,ANL_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8(" DIV"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-8)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_SPC,ANL_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc,
-     2        NC4TO8("  ES"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETANAL',-9)
-      enddo
-      endif ! relax_spc
+      if (relax_spc==1) then
+!     get the reanalysis data at this time.
+      call getspn(iorelax_spc,anl_ps(1,irx2),gll,latotal,lmtotal, &
+      la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+      nc4to8("LNSP"),-1,ok)
+      if (.not.ok)  call xit('GETANAL',-1)
+      do l=1,ilev
+         call getspn(iorelax_spc,anl_t(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8("TEMP"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-6)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_spc,anl_p(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8("VORT"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-7)
+         call getspn(iorelax_spc,anl_c(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8(" DIV"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-8)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_spc,anl_es(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc, &
+         nc4to8("  ES"),-1,ok)
+         if (.not.ok)  call xit('GETANAL',-9)
+      end do
+      end if ! relax_spc
 
-      if(relax_spc_bc.eq.1)then
-c     get tendency climatologies at this time
+      if (relax_spc_bc==1) then
+!     get tendency climatologies at this time
       iymdh0_spc_clm=mod(iymdh0_spc,1000000)+1971000000
-      if(mynode.eq.0)print *,'iymdh0_spc_clm2=',iymdh0_spc_clm
-      CALL GETSPN(IORELAX_TSPC,ANC_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
-     1     LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2     NC4TO8("LNSP"),-1,OK)
-      IF (.NOT.OK)  CALL XIT('GETCLIM',-1)
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_TSPC,ANC_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8("TEMP"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-6)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_TSPC,ANC_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8("VORT"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-7)
-         CALL GETSPN(IORELAX_TSPC,ANC_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8(" DIV"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-8)
-      enddo
-      DO L=1,ILEV
-         CALL GETSPN(IORELAX_TSPC,ANC_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1        LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_spc_clm,
-     2        NC4TO8("  ES"),-1,OK)
-         IF (.NOT.OK)  CALL XIT('GETCLIM',-9)
-      enddo
-      endif ! relax_spc_bc
+      if (mynode==0)print *,'iymdh0_spc_clm2=',iymdh0_spc_clm
+      call getspn(iorelax_tspc,anc_ps(1,irx2),gll,latotal,lmtotal, &
+      la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+      nc4to8("LNSP"),-1,ok)
+      if (.not.ok)  call xit('GETCLIM',-1)
+      do l=1,ilev
+         call getspn(iorelax_tspc,anc_t(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8("TEMP"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-6)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_tspc,anc_p(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8("VORT"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-7)
+         call getspn(iorelax_tspc,anc_c(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8(" DIV"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-8)
+      end do
+      do l=1,ilev
+         call getspn(iorelax_tspc,anc_es(1,l,irx2),gll,latotal,lmtotal, &
+         la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_spc_clm, &
+         nc4to8("  ES"),-1,ok)
+         if (.not.ok)  call xit('GETCLIM',-9)
+      end do
+      end if ! relax_spc_bc
 
-c     read first time step (ocean)
+!     read first time step (ocean)
       call tstamp(kount_rs_ocn,delt,iyr0,imn0,idy0,ihr0,iymdh0_ocn)
 
-      if(relax_ocn.eq.1)then
-c     get the reference data at this time.
-        if(mynode.eq.0)print *,'read SST1',iymdh0_ocn
-        CALL GETGGBX(REF_SST(1,irx1_ocn),NC4TO8(" SST"),
-     1       -IORELAX_SST,LONSL+1,NLAT,iymdh0_ocn,-1,GLL)
-c     Use 1958-1962 climatology for years before 1958 (labeled as year 1957)
-        if(iyr0.lt.1958)then
+      if (relax_ocn==1) then
+!     get the reference data at this time.
+        if (mynode==0)print *,'read SST1',iymdh0_ocn
+        call getggbx(ref_sst(1,irx1_ocn),nc4to8(" SST"), &
+        -iorelax_sst,lonsl+1,nlat,iymdh0_ocn,-1,gll)
+!     use 1958-1962 climatology for years before 1958 (labeled as year 1957)
+        if (iyr0<1958) then
           iymdh0_ocn_sicn=1957*1000000+imn0*10000+idy0*100+ihr0
         else
           iymdh0_ocn_sicn=iymdh0_ocn
-        endif
+        end if
 
-        if(mynode.eq.0)print *,'read SICN1',iymdh0_ocn_sicn
-        CALL GETGGBX(REF_SICN(1,irx1_ocn),NC4TO8("SICN"),
-     1       -IORELAX_SICN,LONSL+1,NLAT,iymdh0_ocn_sicn,-1,GLL)
-c     Re-use year 1948 for earlier years
-        if(iyr0.lt.1948)then
+        if (mynode==0)print *,'read SICN1',iymdh0_ocn_sicn
+        call getggbx(ref_sicn(1,irx1_ocn),nc4to8("SICN"), &
+        -iorelax_sicn,lonsl+1,nlat,iymdh0_ocn_sicn,-1,gll)
+!     re-use year 1948 for earlier years
+        if (iyr0<1948) then
           iymdh0_ocn_sic=mod(iymdh0_ocn,1000000)/100+19480000
         else
           iymdh0_ocn_sic=iymdh0_ocn/100
-        endif
-        if(mynode.eq.0)print *,'read SIC1',iymdh0_ocn_sic
-        CALL GETGGBX(REF_SIC(1,irx1_ocn),NC4TO8(" SIC"),
-     1       -IORELAX_SIC,LONSL+1,NLAT,iymdh0_ocn_sic,-1,GLL)
-      endif ! relax_ocn
+        end if
+        if (mynode==0)print *,'read SIC1',iymdh0_ocn_sic
+        call getggbx(ref_sic(1,irx1_ocn),nc4to8(" SIC"), &
+        -iorelax_sic,lonsl+1,nlat,iymdh0_ocn_sic,-1,gll)
+      end if ! relax_ocn
 
-c     read second time step (ocean)
-      call tstamp(kount_re_ocn,delt,
-     1            iyr0,imn0,idy0,ihr0,iymdh0_ocn)
+!     read second time step (ocean)
+      call tstamp(kount_re_ocn,delt, &
+             iyr0,imn0,idy0,ihr0,iymdh0_ocn)
 
-      if(relax_ocn.eq.1)then
-c     get the reference data at this time.
-        if(mynode.eq.0)print *,'read SST2',iymdh0_ocn
-        CALL GETGGBX(REF_SST(1,irx2_ocn),NC4TO8(" SST"),
-     1       -IORELAX_SST,LONSL+1,NLAT,iymdh0_ocn,-1,GLL)
-c     Use 1958-1962 climatology for years before 1958 (labeled as year 1957)
-        if(iyr0.lt.1958)then
+      if (relax_ocn==1) then
+!     get the reference data at this time.
+        if (mynode==0)print *,'read SST2',iymdh0_ocn
+        call getggbx(ref_sst(1,irx2_ocn),nc4to8(" SST"), &
+        -iorelax_sst,lonsl+1,nlat,iymdh0_ocn,-1,gll)
+!     use 1958-1962 climatology for years before 1958 (labeled as year 1957)
+        if (iyr0<1958) then
           iymdh0_ocn_sicn=1957*1000000+imn0*10000+idy0*100+ihr0
         else
           iymdh0_ocn_sicn=iymdh0_ocn
-        endif
+        end if
 
-        if(mynode.eq.0)print *,'read SICN2',iymdh0_ocn_sicn
-        CALL GETGGBX(REF_SICN(1,irx2_ocn),NC4TO8("SICN"),
-     1       -IORELAX_SICN,LONSL+1,NLAT,iymdh0_ocn_sicn,-1,GLL)
-c     Re-use year 1948 for earlier years
-        if(iyr0.lt.1948)then
+        if (mynode==0)print *,'read SICN2',iymdh0_ocn_sicn
+        call getggbx(ref_sicn(1,irx2_ocn),nc4to8("SICN"), &
+        -iorelax_sicn,lonsl+1,nlat,iymdh0_ocn_sicn,-1,gll)
+!     re-use year 1948 for earlier years
+        if (iyr0<1948) then
           iymdh0_ocn_sic=mod(iymdh0_ocn,1000000)/100+19480000
         else
           iymdh0_ocn_sic=iymdh0_ocn/100
-        endif
-        if(mynode.eq.0)print *,'read SIC2',iymdh0_ocn_sic
-        CALL GETGGBX(REF_SIC(1,irx2_ocn),NC4TO8(" SIC"),
-     1       -IORELAX_SIC,LONSL+1,NLAT,iymdh0_ocn_sic,-1,GLL)
-      endif ! relax_ocn
+        end if
+        if (mynode==0)print *,'read SIC2',iymdh0_ocn_sic
+        call getggbx(ref_sic(1,irx2_ocn),nc4to8(" SIC"), &
+        -iorelax_sic,lonsl+1,nlat,iymdh0_ocn_sic,-1,gll)
+      end if ! relax_ocn
 
-c     read first time step (ocean b-c)
-      call tstamp(kount_rs_ocn_clm,delt,
-     1            iyr0,imn0,idy0,ihr0,iymdh0_ocn_clm)
+!     read first time step (ocean b-c)
+      call tstamp(kount_rs_ocn_clm,delt, &
+             iyr0,imn0,idy0,ihr0,iymdh0_ocn_clm)
       iymdh0_ocn_clm=mod(iymdh0_ocn_clm,1000000)+1971000000
-      if(mynode.eq.0)print *,'iymdh0_ocn_clm1=',iymdh0_ocn_clm
+      if (mynode==0)print *,'iymdh0_ocn_clm1=',iymdh0_ocn_clm
 
-      if(relax_ocn_bc.eq.1)then
-c     read climatological tendencies
-        if(mynode.eq.0)print *,'read TBEG1',iymdh0_ocn_clm
-        CALL GETGGBX(TNC_TBEG,NC4TO8("TBEG"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-        CALL GETGGBX(TNC_TBEI,NC4TO8("TBEI"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-        CALL GETGGBX(TNC_TBES,NC4TO8("TBES"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-        CALL GETGGBX(TNC_SBEG,NC4TO8("SBEG"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-        CALL GETGGBX(TNC_SBEI,NC4TO8("SBEI"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-        CALL GETGGBX(TNC_SBES,NC4TO8("SBES"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-      endif ! relax_ocn_bc
+      if (relax_ocn_bc==1) then
+!     read climatological :: tendencies
+        if (mynode==0)print *,'read TBEG1',iymdh0_ocn_clm
+        call getggbx(tnc_tbeg,nc4to8("TBEG"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+        call getggbx(tnc_tbei,nc4to8("TBEI"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+        call getggbx(tnc_tbes,nc4to8("TBES"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+        call getggbx(tnc_sbeg,nc4to8("SBEG"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+        call getggbx(tnc_sbei,nc4to8("SBEI"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+        call getggbx(tnc_sbes,nc4to8("SBES"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+      end if ! relax_ocn_bc
 
-c     read first time step (land)
+!     read first time step (land)
       call tstamp(kount_rs_lnd,delt,iyr0,imn0,idy0,ihr0,iymdh0_lnd)
       iymdh0_lnd=iyr0*10000+imn0*100+idy0
-      if(mynode.eq.0)print *,'iymdh0_lnd1=',iymdh0_lnd
+      if (mynode==0)print *,'iymdh0_lnd1=',iymdh0_lnd
 
-      if(relax_tg1.eq.1)then
-        if(iyr0.ge.1958)then
-c     SOIT data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd
-          CALL GETGGBX(REF_TG1(1,irx1_lnd),NC4TO8("SOIT"),
-     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
+      if (relax_tg1==1) then
+        if (iyr0>=1958) then
+!     soit data are available only from 1958...
+          if (mynode==0)print *,'read SOIT',iymdh0_lnd
+          call getggbx(ref_tg1(1,irx1_lnd),nc4to8("SOIT"), &
+          -iorelax_tg1,lonsl+1,nlat,iymdh0_lnd,0,gll)
         else
-          if(mynode.eq.0)print *,'set SOIT=1e38'
+          if (mynode==0)print *,'set SOIT=1e38'
           do i=1,ip0j
-            REF_TG1(i,irx1_lnd)=1e38
-          enddo
-        endif
-      endif ! relax_tg1
+            ref_tg1(i,irx1_lnd)=1e38
+          end do
+        end if
+      end if ! relax_tg1
 
-      if(relax_wg1.eq.1)then
-        if(iyr0.ge.1958)then
-c     SOIM data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd
-          CALL GETGGBX(REF_WG1(1,irx1_lnd),NC4TO8("SOIM"),
-     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
+      if (relax_wg1==1) then
+        if (iyr0>=1958) then
+!     soim data are available only from 1958...
+          if (mynode==0)print *,'read SOIM',iymdh0_lnd
+          call getggbx(ref_wg1(1,irx1_lnd),nc4to8("SOIM"), &
+          -iorelax_wg1,lonsl+1,nlat,iymdh0_lnd,0,gll)
         else
-          if(mynode.eq.0)print *,'set SOIM=1e38'
+          if (mynode==0)print *,'set SOIM=1e38'
           do i=1,ip0j
-            REF_WG1(i,irx1_lnd)=1e38
-          enddo
-        endif
-      endif ! relax_wg1
+            ref_wg1(i,irx1_lnd)=1e38
+          end do
+        end if
+      end if ! relax_wg1
 
-c     read second time step (land)
+!     read second time step (land)
       call tstamp(kount_re_lnd,delt,iyr0,imn0,idy0,ihr0,iymdh0_lnd)
       iymdh0_lnd=iyr0*10000+imn0*100+idy0
-      if(mynode.eq.0)print *,'iymdh0_lnd2=',iymdh0_lnd
+      if (mynode==0)print *,'iymdh0_lnd2=',iymdh0_lnd
 
-      if(relax_tg1.eq.1)then
-        if(iyr0.ge.1958)then
-c     SOIT data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd
-          CALL GETGGBX(REF_TG1(1,irx2_lnd),NC4TO8("SOIT"),
-     1         -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
+      if (relax_tg1==1) then
+        if (iyr0>=1958) then
+!     soit data are available only from 1958...
+          if (mynode==0)print *,'read SOIT',iymdh0_lnd
+          call getggbx(ref_tg1(1,irx2_lnd),nc4to8("SOIT"), &
+          -iorelax_tg1,lonsl+1,nlat,iymdh0_lnd,0,gll)
         else
-          if(mynode.eq.0)print *,'set SOIT=1e38'
+          if (mynode==0)print *,'set SOIT=1e38'
           do i=1,ip0j
-            REF_TG1(i,irx2_lnd)=1e38
-          enddo
-        endif
-      endif ! relax_tg1
+            ref_tg1(i,irx2_lnd)=1e38
+          end do
+        end if
+      end if ! relax_tg1
 
-      if(relax_wg1.eq.1)then
-        if(iyr0.ge.1958)then
-c     SOIM data are available only from 1958...
-          if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd
-          CALL GETGGBX(REF_WG1(1,irx2_lnd),NC4TO8("SOIM"),
-     1         -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
+      if (relax_wg1==1) then
+        if (iyr0>=1958) then
+!     soim data are available only from 1958...
+          if (mynode==0)print *,'read SOIM',iymdh0_lnd
+          call getggbx(ref_wg1(1,irx2_lnd),nc4to8("SOIM"), &
+          -iorelax_wg1,lonsl+1,nlat,iymdh0_lnd,0,gll)
         else
-          if(mynode.eq.0)print *,'set SOIM=1e38'
+          if (mynode==0)print *,'set SOIM=1e38'
           do i=1,ip0j
-            REF_WG1(i,irx2_lnd)=1e38
-          enddo
-        endif
-      endif ! relax_wg1
+            ref_wg1(i,irx2_lnd)=1e38
+          end do
+        end if
+      end if ! relax_wg1
 
-c     read first time step (land b-c)
-      call tstamp(kount_rs_lnd_clm,delt,
-     1     iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
+!     read first time step (land b-c)
+      call tstamp(kount_rs_lnd_clm,delt, &
+      iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
       iymdh0_lnd_clm=mod(iymdh0_lnd_clm,1000000)+1971000000
-      if(mynode.eq.0)print *,'iymdh0_lnd_clm1=',iymdh0_lnd_clm
+      if (mynode==0)print *,'iymdh0_lnd_clm1=',iymdh0_lnd_clm
 
-      if(relax_tg1_bc.eq.1)then
-        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TTG1=',iymdh0_lnd_clm
-        CALL GETGGBX(REC_TG1(1,irx1_lnd_clm),NC4TO8("TTG1"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
-      endif ! relax_tg1_bc
+      if (relax_tg1_bc==1) then
+        if (mynode==0)print *,'iymdh0_lnd_clm1 TTG1=',iymdh0_lnd_clm
+        call getggbx(rec_tg1(1,irx1_lnd_clm),nc4to8("TTG1"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_lnd_clm,-1,gll)
+      end if ! relax_tg1_bc
 
-      if(relax_wg1_bc.eq.1)then
-        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TWG1=',iymdh0_lnd_clm
-        CALL GETGGBX(REC_WG1(1,irx1_lnd_clm),NC4TO8("TWG1"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
-      endif ! relax_wg1_bc
+      if (relax_wg1_bc==1) then
+        if (mynode==0)print *,'iymdh0_lnd_clm1 TWG1=',iymdh0_lnd_clm
+        call getggbx(rec_wg1(1,irx1_lnd_clm),nc4to8("TWG1"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_lnd_clm,-1,gll)
+      end if ! relax_wg1_bc
 
-c     read second time step (land b-c)
-      call tstamp(kount_re_lnd_clm,delt,
-     1            iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
+!     read second time step (land b-c)
+      call tstamp(kount_re_lnd_clm,delt, &
+             iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
       iymdh0_lnd_clm=mod(iymdh0_lnd_clm,1000000)+1971000000
-      if(mynode.eq.0)print *,'iymdh0_lnd_clm2=',iymdh0_lnd_clm
+      if (mynode==0)print *,'iymdh0_lnd_clm2=',iymdh0_lnd_clm
 
-      if(relax_tg1_bc.eq.1)then
-        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TTG2=',iymdh0_lnd_clm
-        CALL GETGGBX(REC_TG1(1,irx2_lnd_clm),NC4TO8("TTG1"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
-      endif ! relax_tg1_bc
+      if (relax_tg1_bc==1) then
+        if (mynode==0)print *,'iymdh0_lnd_clm1 TTG2=',iymdh0_lnd_clm
+        call getggbx(rec_tg1(1,irx2_lnd_clm),nc4to8("TTG1"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_lnd_clm,-1,gll)
+      end if ! relax_tg1_bc
 
-      if(relax_wg1_bc.eq.1)then
-        if(mynode.eq.0)print *,'iymdh0_lnd_clm1 TWG2=',iymdh0_lnd_clm
-        CALL GETGGBX(REC_WG1(1,irx2_lnd_clm),NC4TO8("TWG1"),
-     1       -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
-      endif ! relax_wg1_bc
+      if (relax_wg1_bc==1) then
+        if (mynode==0)print *,'iymdh0_lnd_clm1 TWG2=',iymdh0_lnd_clm
+        call getggbx(rec_wg1(1,irx2_lnd_clm),nc4to8("TWG1"), &
+        -iorelax_tgrd,lonsl+1,nlat,iymdh0_lnd_clm,-1,gll)
+      end if ! relax_wg1_bc
 #endif
 
 #if defined agcm_river_routing
-C
-C     * GET THE TARGETTING PARAMETERS USED TO MOVE LAND MOISTURE TO OCEANS.
-C
-      CALL GETRPARM(NURT,SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
-     1              LAT1X,LAT2X,LAT3X,LAT4X,LAT5X,LAT6X,LAT7X,
-     2              LON1X,LON2X,LON3X,LON4X,LON5X,LON6X,LON7X,
-     3              GC,LONSL,NLAT)
+!
+!     * get the targetting parameters used to move land moisture to oceans.
+!
+      call getrparm(nurt,slope,width,length,direction,gw_delay, &
+               lat1x,lat2x,lat3x,lat4x,lat5x,lat6x,lat7x, &
+               lon1x,lon2x,lon3x,lon4x,lon5x,lon6x,lon7x, &
+               gc,lonsl,nlat)
 #endif
-C----------------------------------------------------------------------
-C     * SECTION 1. INPUT FOR A RESTART OF THE MODEL.
-C     * READ DATA FROM FILE NUSP
+  !----------------------------------------------------------------------
+  !     * section 1. input for a restart of the model.
+  !     * read data from file nusp
 
 #if defined timers
       if (mynode == 0) then
-        call date_and_time (big_ben(1),big_ben(2),big_ben(3),
-     &                      date_time)
+        call date_and_time (big_ben(1),big_ben(2),big_ben(3), &
+                       date_time)
         w1_rrstart = timer(date_time)
         w1_agcm    = w1_rrstart
-      endif
-c
-c     * initialize accumulation timers to zero.
-c     * for i/o and energetics, only need wall-clock for node0.
-c
+      end if
+!
+!     * initialize accumulation timers to zero.
+!     * for i/o and energetics, only need wall-clock for node0.
+!
       wc_rcoup=0.
       wc_wcoup=0.
       wc_saveinp=0.
@@ -2961,732 +3142,732 @@ c
 #endif
 
 #if defined (agcm_ctem)
-C
-C     * HERE ARE THE TIME VARIABLES USED FOR CTEM:
-C
-C     MONTH             ! Extended time month  (1, 2, 3 ...  12)
-C     IYMD              ! Timestamp to use in restart and output file (YYYYMMDD)
-C
-C
-      MAXC=(LONSL+1)*NLAT
-      MONTH=IMDH/10000
-      IYMD = IYEAR*10000+IMDH/100
-C
-C     * READ CTEM AN FILE.
-C
-      CALL GETCTEMAN(NUCTEMAN,WETFPAK,WETSPAK,LGHTPAK,
-     1               MONTH,LON1,NLAT,IJPAK,GLL)
-C
-C     * READ CTEM RESTART.
-C
-      CALL RESTART_CTEM(+1, LUTS,
-     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
-C
-C     * INITIALIZE CTEM TIMEKEEPING VARIABLES.
-C
-      LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
-C
-      CALL CTEM_INIT(NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
-     1               MONTH,IYEAR,IDAY,
-     2               LNDCVRYR1,LNDCVRYR2,LNDCVRMOD,LNDCVR_OFFSET,
-     3               LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
+!
+!     * here are the time variables used for ctem:
+!
+!     month             ! extended time month  (1, 2, 3...  12)
+!     iymd              ! timestamp to use in restart and output file (yyyymmdd)
+!
+!
+      maxc=(lonsl+1)*nlat
+      month=imdh/10000
+      iymd = iyear*10000+imdh/100
+!
+!     * read ctem an file.
+!
+      call getcteman(nucteman,wetfpak,wetspak,lghtpak, &
+                month,lon1,nlat,ijpak,gll)
+!
+!     * read ctem restart.
+!
+      call restart_ctem(+1, luts, &
+                   lct, lgt, lctem, lctg, lctemg, &
+                   lev, ibuf, idat, iymd, khem, gll)
+!
+!     * initialize ctem timekeeping variables.
+!
+      lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+!
+      call ctem_init(nuluc,newfpat,prefpat,c_clim_time, &
+                month,iyear,iday, &
+                lndcvryr1,lndcvryr2,lndcvrmod,lndcvr_offset, &
+                lctem,ictem,ntld,lon1,nlat,ijpak,gll)
 #endif
-      CALL RSTARTH(
-     1       +1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
-     5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
-     6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
-     7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
-     8    INDXA,
-     9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, IVTAU,
-     B        P,      C,      T,     ES,
-     C       PM,     CM,     TM,    ESM,
-     D       PS,    PSM,   PHIS,   TRAC,   TRACM,
-     E      GLL,LSRTOTAL,
-     F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
+  call rstarth( &
+                   +1,   nusp, &
+                   lc,     lg,     lo,    lf, lair,    ls,    lh, &
+                   lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, lsa, &
+                   lev,   ibuf,   idat,  ijpak, &
+                   kount,  lrlmt,   khem,     sg,     sh, &
+                   delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps, &
+                   lay, icoord,  ptoit,  moist, itrvar, &
+                   indxa, &
+                   indxna, tracna(1,inp), tracna(1,inm), &
+                   itrlvs, itrlvf, ivtau, &
+                   p,      c,      t,     es, &
+                   pm,     cm,     tm,    esm, &
+                   ps,    psm,   phis,   trac,   tracm, &
+                   gll,lsrtotal, &
+                   xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
+                   xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
 
-C     * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
+  !     * WRITE-OUT ARRAYS X WHICH CONTAIN X'(T).
 
-      CALL SPTEMP(+1,P,  C,  T,  ES,  PS,  TRAC,
-     1            PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2            ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
+  call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
+                  pmb,cmb,tmb,esmb,psmb,tracmb, &
+                  itrspec,ntrspec,ilev,levspec,la)
 
-C     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
+  !     * RESTORE X(T) FROM X'(T) IN ARRAYS X AND X''(T-1) IN XMA.
 
-      CALL UFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
-     1              FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
-      IF (ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))
-     1     CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-C
+  call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
+                    fp,fc,ft,fs,fps, ilev,levspec,la)
+  if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) &
+      call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+  !
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
         w2_rrstart = timer(date_time)
         wc_rrstart = w2_rrstart - w1_rrstart
-      endif
+      end if
 #endif
-C
+  !
 #ifdef with_COUPLED_
-C     * IF A COUPLED OCEAN IS USED, GET THE UPDATED FIELDS FROM THE
-C     * COUPLER. ALSO RESET MDAY FOR INTERPOLATION WITHIN AGCM.
-C
+!     * if a coupled ocean is used, get the updated fields from the
+!     * coupler. also reset mday for interpolation within agcm.
+!
 #if defined (agcm_ctem)
-C
-C CTEM - INITIALIZE INTERCELLULAR CO2 CONCENTRATIONS TO ZERO
-C
-          TAPTL = 0.
-       FSNOWPTL = 0.
-       TCANOPTL = 0.
-       TCANSPTL = 0.
-        TBARPTL = 0.
-       TBARCPTL = 0.
-      TBARCSPTL = 0.
-       TBARGPTL = 0.
-      TBARGSPTL = 0.
-      THLIQCPTL = 0.
-      THLIQGPTL = 0.
-        ANCSPTL = 0.
-        ANCGPTL = 0.
-       RMLCSPTL = 0.
-       RMLCGPTL = 0.
-      THICECPTL = 0.
+!
+! ctem - initialize intercellular co2 concentrations to zero
+!
+          taptl = 0.
+       fsnowptl = 0.
+       tcanoptl = 0.
+       tcansptl = 0.
+        tbarptl = 0.
+       tbarcptl = 0.
+      tbarcsptl = 0.
+       tbargptl = 0.
+      tbargsptl = 0.
+      thliqcptl = 0.
+      thliqgptl = 0.
+        ancsptl = 0.
+        ancgptl = 0.
+       rmlcsptl = 0.
+       rmlcgptl = 0.
+      thicecptl = 0.
 
 #endif
 #ifdef use_cancpl
-      !--- Define AGCM coordinates and grid cell area for use
+      !--- define agcm coordinates and grid cell area for use
       !--- in the coupler
-      call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area,
-     1     int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8),
-     2     earth_radius)
+      call coupler_atm_coords(lon_coord,lat_coord,gauss_wgt,cell_area, &
+      int(lonsl,kind=8),int(nlat,kind=8),real(pii,kind=8), &
+      earth_radius)
 
-      !--- Coupler related initialization
+      !--- coupler related initialization
       rflndpak=flndpak+flkupak+flkrpak
 #if defined use_canam_32bit
       rflndpak8=rflndpak
-      call coupler_atm_init(
-     1     int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4),
-     2     int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4),
-     3     int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8),
-     4     rflndpak8,earth_radius,
-     5     lon_coord,lat_coord,gauss_wgt,cell_area,
-     6     logical(with_biogeochem,kind=4),
-     7     logical(with_agcm_river_routing,kind=4))
+      call coupler_atm_init( &
+      int(lonsl,kind=4),int(nlat,kind=4),int(ilat,kind=4), &
+      int(ijpak,kind=4),int(kstart,kind=4),int(ksteps,kind=4), &
+      int(kount,kind=4),int(kfinal,kind=4),real(delt,kind=8), &
+      rflndpak8,earth_radius, &
+      lon_coord,lat_coord,gauss_wgt,cell_area, &
+      logical(with_biogeochem,kind=4), &
+      logical(with_agcm_river_routing,kind=4))
 #else
-      call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps,
-     1     kount,kfinal,delt,rflndpak,earth_radius,
-     2     lon_coord,lat_coord,gauss_wgt,cell_area,
-     3     with_biogeochem,with_agcm_river_routing)
+      call coupler_atm_init(lonsl,nlat,ilat,ijpak,kstart,ksteps, &
+      kount,kfinal,delt,rflndpak,earth_radius, &
+      lon_coord,lat_coord,gauss_wgt,cell_area, &
+      with_biogeochem,with_agcm_river_routing)
 #endif
 #endif
-C
-      DO ICOUNT = 1, 9999999
-C
+!
+      do icount = 1, 9999999
+!
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
         w1_rcoup   = timer(date_time)
-      endif
+      end if
 #endif
-C
-      IF(MYNODE.EQ.0) THEN
+!
+      if (mynode==0) then
 #ifdef use_cancpl
         call recv_data_rec(msg, cpl_master, "MSG")
 #else
-        call Recv_fld (MSG,  JBUF,   coupler, d_msg)
+        call recv_fld (msg,  jbuf,   coupler, d_msg)
 #endif
-      END IF
+      end if
 
-      MSG_MPI = MSG(1)
+      msg_mpi = msg(1)
 
-      IF (NNODE  > 1) THEN
-       CALL MPI_BCAST(MSG_MPI, ONE_4, MY_INT_TYPE, ZERO_4,
-     +                AGCM_COMMWRLD, ierr)
-      ENDIF
-C
-C     * EXIT LOOP IF WE ARE AT THE END OF THE RUN.
-C
-      IF (MSG_MPI .NE. 1) GO TO 999
-C
-C     * OPEN OUTGCM,OUTEND,OUTINV AND OUT3HR LOGICAL UNITS DIFFERENTLY, BASED ON
-C     * WHETHER DOING PARALLEL I/O OR NOT.
-C
-      WRITE(6,*)'ICOUNT,IYEAR,IMDH=',ICOUNT,IYEAR,IMDH
-      IMM=IMDH/10000
-      IDD=(IMDH-IMM*10000)/100
-      IHH=IMDH-IMM*10000-IDD*100
-C
-C     * UPDATE CTEM TIMEKEEPING VARIABLES.
-C
-      IF(LNDCVRMOD.EQ.12345)THEN
-        LNDCVRYR2 = IYEAR + LNDCVR_OFFSET ! YEAR FOR WHICH WE WANT TO GET THE LAND COVER
-      ENDIF
+      if (nnode  > 1) then
+       call mpi_bcast(msg_mpi, one_4, my_int_type, zero_4, &
+                 agcm_commwrld, ierr)
+      end if
+!
+!     * exit loop if we are at the end of the run.
+!
+      if (msg_mpi /= 1) go to 999
+!
+!     * open outgcm,outend,outinv and out3hr logical :: units differently, based on
+!     * whether doing parallel i/o or not.
+!
+      write(6,*)'ICOUNT,IYEAR,IMDH=',icount,iyear,imdh
+      imm=imdh/10000
+      idd=(imdh-imm*10000)/100
+      ihh=imdh-imm*10000-idd*100
+!
+!     * update ctem timekeeping variables.
+!
+      if (lndcvrmod==12345) then
+        lndcvryr2 = iyear + lndcvr_offset ! year for which we want to get the land cover
+      end if
 
-      IF (IDD*100+IHH.EQ.100)THEN
-C
-C     * OPEN NEW FILES AT THE BEGINNING OF EACH MONTH
-C
-        ONAME(1:6)='OUTGCM'
-        TNAME(1:6)='OUTEND'
-        INAME(1:6)='OUTINV'
-        HNAME(1:6)='OUT3HR'
-        CNAME(1:6)='OUTCTM'
-        SNAME(1:6)='OUTSIT'
-        NLNGTH=6
-C
-C     * APPEND YYYYMM
-C
-        WRITE(ONAME((NLNGTH+1):(NLNGTH+6)),'(I0.4,I0.2)')IYEAR,IMM
-        WRITE(TNAME((NLNGTH+1):(NLNGTH+6)),'(I0.4,I0.2)')IYEAR,IMM
-        WRITE(INAME((NLNGTH+1):(NLNGTH+6)),'(I0.4,I0.2)')IYEAR,IMM
-        WRITE(HNAME((NLNGTH+1):(NLNGTH+6)),'(I0.4,I0.2)')IYEAR,IMM
-        WRITE(CNAME((NLNGTH+1):(NLNGTH+6)),'(I0.4,I0.2)')IYEAR,IMM
-        WRITE(SNAME((NLNGTH+1):(NLNGTH+6)),'(I0.4,I0.2)')IYEAR,IMM
-        NLNGTH=NLNGTH+6
+      if (idd*100+ihh==100) then
+!
+!     * open new files at the beginning of each month
+!
+        oname(1:6)='OUTGCM'
+        tname(1:6)='OUTEND'
+        iname(1:6)='OUTINV'
+        hname(1:6)='OUT3HR'
+        cname(1:6)='OUTCTM'
+        sname(1:6)='OUTSIT'
+        nlngth=6
+!
+!     * append yyyymm
+!
+        write(oname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+        write(tname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+        write(iname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+        write(hname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+        write(cname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+        write(sname((nlngth+1):(nlngth+6)),'(I0.4,I0.2)')iyear,imm
+        nlngth=nlngth+6
 #if defined cf_sites
-        WRITE(6,*)'SNAME=',SNAME(1:NLNGTH)
-        OPEN(NUSITE,FILE=SNAME(1:NLNGTH),FORM='UNFORMATTED')
+        write(6,*)'SNAME=',sname(1:nlngth)
+        open(nusite,file=sname(1:nlngth),form='UNFORMATTED')
 #endif
 #if defined parallel_io
-C
-C     * APPEND MYNODE
-C
-        WRITE(ONAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
-        WRITE(TNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
-        WRITE(INAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
-        WRITE(HNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
-        WRITE(CNAME((NLNGTH+1):(NLNGTH+3)),'(A1,I0.2)')'_',MYNODE
-        NLNGTH=NLNGTH+3
+!
+!     * append mynode
+!
+        write(oname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+        write(tname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+        write(iname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+        write(hname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+        write(cname((nlngth+1):(nlngth+3)),'(A1,I0.2)')'_',mynode
+        nlngth=nlngth+3
 #endif
-        WRITE(6,*)'ONAME=',ONAME(1:NLNGTH)
-        WRITE(6,*)'TNAME=',TNAME(1:NLNGTH)
-        WRITE(6,*)'INAME=',INAME(1:NLNGTH)
-        WRITE(6,*)'HNAME=',HNAME(1:NLNGTH)
-        WRITE(6,*)'CNAME=',CNAME(1:NLNGTH)
-        OPEN(NUPR, FILE=ONAME(1:NLNGTH),FORM='UNFORMATTED')
-        OPEN(NUTD, FILE=TNAME(1:NLNGTH),FORM='UNFORMATTED')
-        OPEN(NUINV,FILE=INAME(1:NLNGTH),FORM='UNFORMATTED')
-        OPEN(NU3HR,FILE=HNAME(1:NLNGTH),FORM='UNFORMATTED')
+        write(6,*)'ONAME=',oname(1:nlngth)
+        write(6,*)'TNAME=',tname(1:nlngth)
+        write(6,*)'INAME=',iname(1:nlngth)
+        write(6,*)'HNAME=',hname(1:nlngth)
+        write(6,*)'CNAME=',cname(1:nlngth)
+        open(nupr, file=oname(1:nlngth),form='UNFORMATTED')
+        open(nutd, file=tname(1:nlngth),form='UNFORMATTED')
+        open(nuinv,file=iname(1:nlngth),form='UNFORMATTED')
+        open(nu3hr,file=hname(1:nlngth),form='UNFORMATTED')
 #if defined (agcm_ctem)
-        OPEN(NUTM, FILE=CNAME(1:NLNGTH),FORM='UNFORMATTED')
+        open(nutm, file=cname(1:nlngth),form='UNFORMATTED')
 #endif
-      ENDIF
-C
-C     * INITIALIZE COUPLING ACCUMULATION FIELDS.
-C
-      GTPAX=0.
-      CALL PKZEROS2(BEGIPAL, IJPAK,   1)
-      CALL PKZEROS2(BEGOPAL, IJPAK,   1)
-      CALL PKZEROS2(BWGIPAL, IJPAK,   1)
-      CALL PKZEROS2(BWGOPAL, IJPAK,   1)
-      CALL PKZEROS2( UFSPAL, IJPAK,   1)
-      CALL PKZEROS2( VFSPAL, IJPAK,   1)
-      CALL PKZEROS2(UFSIPAL,IJPAK,   1)
-      CALL PKZEROS2(VFSIPAL,IJPAK,   1)
-      CALL PKZEROS2(UFSOPAL,IJPAK,   1)
-      CALL PKZEROS2(VFSOPAL,IJPAK,   1)
-      CALL PKZEROS2(ROFOPAL, IJPAK,   1)
-      CALL PKZEROS2(FSGIPAL, IJPAK,   1)
-      CALL PKZEROS2(FSGOPAL, IJPAK,   1)
-      CALL PKZEROS2(OFSGPAL, IJPAK,   1)
-      CALL PKZEROS2(HSEAPAL, IJPAK,   1)
-      FCOOPAK=0.
-      CALL PKZEROS2(RAINSPAL,IJPAK,   1)
-      CALL PKZEROS2(SNOWSPAL,IJPAK,   1)
-      CALL PKZEROS2(SLIMPAL, IJPAK,   1)
-      CALL PKZEROS2(SLIMPlw, IJPAK,   1)
-      CALL PKZEROS2(SLIMPsh, IJPAK,   1)
-      CALL PKZEROS2(SLIMPlh, IJPAK,   1)
-      CALL PKZEROS2(PMSLPAL, IJPAK,   1)
-      CALL PKZEROS2( SWAPAL, IJPAK,   1)
-      CALL PKZEROS2(ROFPAL,  IJPAK,   1)
+      end if
+!
+!     * initialize coupling accumulation fields.
+!
+      gtpax=0.
+      call pkzeros2(begipal, ijpak,   1)
+      call pkzeros2(begopal, ijpak,   1)
+      call pkzeros2(bwgipal, ijpak,   1)
+      call pkzeros2(bwgopal, ijpak,   1)
+      call pkzeros2(ufspal, ijpak,   1)
+      call pkzeros2(vfspal, ijpak,   1)
+      call pkzeros2(ufsipal,ijpak,   1)
+      call pkzeros2(vfsipal,ijpak,   1)
+      call pkzeros2(ufsopal,ijpak,   1)
+      call pkzeros2(vfsopal,ijpak,   1)
+      call pkzeros2(rofopal, ijpak,   1)
+      call pkzeros2(fsgipal, ijpak,   1)
+      call pkzeros2(fsgopal, ijpak,   1)
+      call pkzeros2(ofsgpal, ijpak,   1)
+      call pkzeros2(hseapal, ijpak,   1)
+      fcoopak=0.
+      call pkzeros2(rainspal,ijpak,   1)
+      call pkzeros2(snowspal,ijpak,   1)
+      call pkzeros2(slimpal, ijpak,   1)
+      call pkzeros2(slimplw, ijpak,   1)
+      call pkzeros2(slimpsh, ijpak,   1)
+      call pkzeros2(slimplh, ijpak,   1)
+      call pkzeros2(pmslpal, ijpak,   1)
+      call pkzeros2(swapal, ijpak,   1)
+      call pkzeros2(rofpal,  ijpak,   1)
 
-      DO N=1,NTRAC
-        CALL PKZEROS2(XSRFPAL(1,N),IJPAK,   1)
-      ENDDO
-C
-      MDAY=IDAY+NINT(DELT*FLOAT(KSTEPS)/86400.)
+      do n=1,ntrac
+        call pkzeros2(xsrfpal(1,n),ijpak,   1)
+      end do
+!
+      mday=iday+nint(delt*float(ksteps)/86400.)
 
-      CALL CPU_TIME(SECM1)
-      IF(MYNODE.EQ.0)THEN
-        IF(ICOUNT.EQ.1)THEN
-          WRITE(6,6010) KOUNT,(SECM1-SECM0)
-        ELSE
-          WRITE(6,6011) KOUNT,(SECM1-SECM4)*1000.
-        ENDIF
-      ENDIF
-C
+      call cpu_time(secm1)
+      if (mynode==0) then
+        if (icount==1) then
+          write(6,6010) kount,(secm1-secm0)
+        else
+          write(6,6011) kount,(secm1-secm4)*1000.
+        end if
+      end if
+!
 #if defined use_canam_32bit
-C
-C    * SNOPAT8 needs to be defined from the field read in the restart in case it is
-C    * not read in the coupler. This is true for AMIP mode.
-C
-      GTPAT8=0
-      SICPAK8=0.
-      SICNPAK8=0.
-      SNOPAT8=SNOPAT(:,IOSIC)
-      FCOOPAK8=0.
-C
-      CALL COUPLER_IN(
-     1 GTPAT8,SICPAK8,SICNPAK8,SNOPAT8,FCOOPAK8,
-     2 int(IJPAK,kind=8),int(LON1,kind=8),
-     3 int(ILAT,kind=8),int(NLAT,kind=8))
-C
-      GTPAT(:,IOWAT)=GTPAT8
-      SICPAK=SICPAK8
-      SICNPAK=SICNPAK8
-      SNOPAT(:,IOSIC)=SNOPAT8
-      FCOOPAK=FCOOPAK8
+!
+!    * snopat8 needs to be defined from the field read in the restart in case it is
+!    * not read in the coupler. this is true for amip mode.
+!
+      gtpat8=0
+      sicpak8=0.
+      sicnpak8=0.
+      snopat8=snopat(:,iosic)
+      fcoopak8=0.
+!
+      call coupler_in( &
+  gtpat8,sicpak8,sicnpak8,snopat8,fcoopak8, &
+  int(ijpak,kind=8),int(lon1,kind=8), &
+  int(ilat,kind=8),int(nlat,kind=8))
+!
+      gtpat(:,iowat)=gtpat8
+      sicpak=sicpak8
+      sicnpak=sicnpak8
+      snopat(:,iosic)=snopat8
+      fcoopak=fcoopak8
 #else
-      CALL COUPLER_IN(
-     1 GTPAT(1,IOWAT),SICPAK,SICNPAK,SNOPAT(1,IOSIC),FCOOPAK,
-     2 IJPAK,LON1,ILAT,NLAT)
+      call coupler_in( &
+  gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),fcoopak, &
+  ijpak,lon1,ilat,nlat)
 #endif
-C
-      CALL CPU_TIME(SECM2)
-      IF(MYNODE.EQ.0)THEN
-        WRITE(6,6012) KOUNT,(SECM2-SECM1)*1000.
-      ENDIF
+!
+      call cpu_time(secm2)
+      if (mynode==0) then
+        write(6,6012) kount,(secm2-secm1)*1000.
+      end if
 
-      DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2)=0.
-      ENDDO
+      do i=1,lonsl*ilat
+        xsfxpak(i,ico2)=0.
+      end do
 #if defined (carbon)
-C
-C     * OBTAIN INTERPOLATED CO2 SURFACE EMISSIONS TO CURRENT TIMESTEP AND
-C     * ADD TO "XSFX" ARRAY.
-C
-C     * FOR ANTHROPOGENIC EMISSIONS, SINCE MDAYT IS NOT CHANGED UNTIL
-C     * CALL TO ROUTINE "GETMDAYT" FURTHER DOWN, CALL THIS WITH THE COUPLING
-C     * "DELT" AND WITH DUMMY NAMES FOR OTHER VARIABLES BEFORE CALLING "INTFLD",
-C     * TO PRESERVE THE INTEGRITY OF THE SUBSEQUENT CALL.
-C
-      MDAYTX=MDAYT
-      IF (INCD.NE.0 .AND. IDAY.EQ.MDAYT)                    THEN
-       CALL GETMDAYT(MDAYTX,MDAYTX1,IDAY,MONX,MONX1)
-      ENDIF
-C
-      GMT=FLOAT(NSECS)
-      IJST=1
-      IJEND=LONSL*ILAT
-      DELTC=REAL(ISBEG)*DELT
-      CALL INTFLD(ECO2PAK,ECO2PAL,IJST,IJEND,IP0J,DELTC,GMT,IDAY,MDAYTX)
-C
-      DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) + ECO2PAK(I)
-      ENDDO
+!
+!     * obtain interpolated co2 surface emissions to current timestep and
+!     * add to "XSFX" array.
+!
+!     * for anthropogenic emissions, since mdayt is not changed until
+!     * call to routine "GETMDAYT" further down, call this with the coupling
+!     * "DELT" and with dummy names for other variables before calling "INTFLD",
+!     * to preserve the integrity of the subsequent call.
+!
+      mdaytx=mdayt
+      if (incd/=0 .and. iday==mdayt) then
+       call getmdayt(mdaytx,mdaytx1,iday,monx,monx1)
+      end if
+!
+      gmt=float(nsecs)
+      ijst=1
+      ijend=lonsl*ilat
+      deltc=real(isbeg)*delt
+      call intfld(eco2pak,eco2pal,ijst,ijend,ip0j,deltc,gmt,iday,mdaytx)
+!
+      do i=1,lonsl*ilat
+        xsfxpak(i,ico2) = xsfxpak(i,ico2) + eco2pak(i)
+      end do
 #if defined (biogeochem)
-C
-C     * ADD CO2 FLUX FROM COUPLER OVER NON-LAND.
-C
-      DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) +
-     1                    FCOOPAK(I)*(1.-FLNDPAK(I)-FLKUPAK(I))
-      ENDDO
+!
+!     * add co2 flux from coupler over non-land.
+!
+      do i=1,lonsl*ilat
+        xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
+                     fcoopak(i)*(1.-flndpak(i)-flkupak(i))
+      end do
 #endif
 #if defined (agcm_ctem)
-C
-C     * ADD CO2 FLUX FROM CTEM TO THAT (PASSED FROM THE COUPLER) FOR THE OCEAN.
-C
-      DO M=1,NTLD
-      DO I=1,LONSL*ILAT
-        XSFXPAK(I,ICO2) = XSFXPAK(I,ICO2) +
-     1                    (FCOLPAT(I,M)*0.044011)*FAREPAT(I,M)
-      ENDDO
-      ENDDO
+!
+!     * add co2 flux from ctem to that (passed from the coupler) for the ocean.
+!
+      do m=1,ntld
+      do i=1,lonsl*ilat
+        xsfxpak(i,ico2) = xsfxpak(i,ico2) + &
+                     (fcolpat(i,m)*0.044011)*farepat(i,m)
+      end do
+      end do
 #endif
 #endif
 #endif
-C---------------------------------------------------------------------
+  !---------------------------------------------------------------------
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
         w2_rcoup   = timer(date_time)
         wc_rcoup   = w2_rcoup - w1_rcoup
-      endif
+      end if
 #endif
-C     * SECTION 2. BEGIN TIMESTEP.
-C     *            GMT = GREENWICH TIME OF DAY (SEC).
-C     *            GET NEW PHYSICS FIELDS AS REQUIRED.
-
-  200 CONTINUE
+  !     * section 2. begin timestep.
+  !     *            gmt = greenwich time of day (sec).
+  !     *            get new physics fields as required.
+!ignoreLint(1)
+200 continue
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w1_bndforc = timer(date_time)
 #endif
-      IF (INCD.NE.0 .AND. IDAY.EQ.LDAY)                          THEN
-C
-C         * GET NEW LDAY VALUE.
-C
-          CALL GETLDAY(LDAY,IDAY)
-      ENDIF
+  if (incd/=0 .and. iday==lday) then
+    !
+    !         * get new lday value.
+    !
+    call getlday(lday,iday)
+  end if
 
-      IF (INCD.NE.0 .AND. IDAY.EQ.MDAYT)                    THEN
-          CALL GETMDAYT(MDAYT,MDAYT1,IDAY,MON,MON1)
+  if (incd/=0 .and. iday==mdayt) then
+    call getmdayt(mdayt,mdayt1,iday,mon,mon1)
 #include "getemip2.h"
 #if defined (pla)
 #if defined (pfrc)
-      CALL GETFRC (AMLDFPAK,REAMFPAK,VEAMFPAK,FR1FPAK,FR2FPAK,
-     1             SSLDFPAK,RESSFPAK,VESSFPAK,DSLDFPAK,REDSFPAK,
-     2             VEDSFPAK,BCLDFPAK,REBCFPAK,VEBCFPAK,OCLDFPAK,
-     3             REOCFPAK,VEOCFPAK,ZCDNFPAK,BCICFPAK,BCDPFPAK,
-     4             AMLDFPAL,REAMFPAL,VEAMFPAL,FR1FPAL,FR2FPAL,
-     5             SSLDFPAL,RESSFPAL,VESSFPAL,DSLDFPAL,REDSFPAL,
-     6             VEDSFPAL,BCLDFPAL,REBCFPAL,VEBCFPAL,OCLDFPAL,
-     7             REOCFPAL,VEOCFPAL,ZCDNFPAL,BCICFPAL,BCDPFPAL,
-     8             LON1,NLAT,ILEV,INCD,IDAY,MDAYT,MDAYT1,
-     9             KOUNT,IJPAK,NUPF,LH,GLL)
+      call getfrc (amldfpak,reamfpak,veamfpak,fr1fpak,fr2fpak, &
+              ssldfpak,ressfpak,vessfpak,dsldfpak,redsfpak, &
+              vedsfpak,bcldfpak,rebcfpak,vebcfpak,ocldfpak, &
+              reocfpak,veocfpak,zcdnfpak,bcicfpak,bcdpfpak, &
+              amldfpal,reamfpal,veamfpal,fr1fpal,fr2fpal, &
+              ssldfpal,ressfpal,vessfpal,dsldfpal,redsfpal, &
+              vedsfpal,bcldfpal,rebcfpal,vebcfpal,ocldfpal, &
+              reocfpal,veocfpal,zcdnfpal,bcicfpal,bcdpfpal, &
+              lon1,nlat,ilev,incd,iday,mdayt,mdayt1, &
+              kount,ijpak,nupf,lh,gll)
 #endif
 #endif
-C
+    !
 #if defined transient_ozone_concentrations
-      CALL GETRANOZ(OZPAK,OZPAL,NC4TO8("  OZ"),LO,LEVOZ,
-     1              LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-     2              NUOZ_RAD,GLL)
-C
-c     CALL GETRANOZ(O3CPAK,O3CPAL,NC4TO8("  O3"),LOCHEM,LEVOZC,
-c    1              LON1,NLAT,INCD,IREFYRO,IDAY,KOUNT,IJPAK,
-c    2              NUOZ_CHEM,GLL)
-C
-C     * THESE ARE ZEROED OUT BECAUSE USING OXIDANT OZONE FOR "OZCHM".
-C
-      O3CPAK=0.
-      O3CPAL=0.
+      call getranoz(ozpak,ozpal,nc4to8("  OZ"),lo,levoz, &
+               lon1,nlat,incd,irefyro,iday,kount,ijpak, &
+               nuoz_rad,gll)
+!
+!     call getranoz(o3cpak,o3cpal,nc4to8("  O3"),lochem,levozc,
+!    1              lon1,nlat,incd,irefyro,iday,kount,ijpak,
+!    2              nuoz_chem,gll)
+!
+!     * these are zeroed out because using oxidant ozone for "OZCHM".
+!
+      o3cpak=0.
+      o3cpal=0.
 #endif
-C
+    !
 #if defined carbon
 #ifndef specified_co2
-C
-C     * GET MONTHLY CO2 SURFACE EMISSION VALUES.
-C
-         print *, '0before getco2e: iday,mdayt,irefyre,irefmne = ',
-     1                              iday,mdayt,irefyre,irefmne
-         CALL GETCO2E(ECO2PAK,ECO2PAL,LON1,NLAT,
-     &                IREFYRE,IREFMNE,IDAY,KOUNT,IJPAK,NUEM,GLL)
+!
+!     * get monthly co2 surface emission values.
+!
+         print *, '0before getco2e: iday,mdayt,irefyre,irefmne = ', &
+                               iday,mdayt,irefyre,irefmne
+         call getco2e(eco2pak,eco2pal,lon1,nlat, &
+                 irefyre,irefmne,iday,kount,ijpak,nuem,gll)
 #endif
 #endif
-C
+    !
 #if defined explvol
-C
-C         * GET MONTHLY VOLCANIC AEROSOL OPTICAL DEPTH VALUES
-C
-      IF (IVTAU .EQ. 1) THEN ! Sato-like
-         CALL GETVTAU(VTAUPAK,VTAUPAL,LON1,NLAT,
-     &                IREFYRV,IREFMNV,IDAY,KOUNT,IJPAK,NUVT,GLL)
-      ELSEIF (IVTAU .EQ. 2) THEN ! ETHZ
-         CALL GET_STRAT_AEROSOL_OPTICS(SW_EXT_SA_PAK, ! OUTPUT
-     &                                 SW_EXT_SA_PAL,
-     &                                 SW_SSA_SA_PAK,
-     &                                 SW_SSA_SA_PAL,
-     &                                 SW_G_SA_PAK,
-     &                                 SW_G_SA_PAL,
-     &                                 LW_EXT_SA_PAK,
-     &                                 LW_EXT_SA_PAL,
-     &                                 LW_SSA_SA_PAK,
-     &                                 LW_SSA_SA_PAL,
-     &                                 LW_G_SA_PAK,
-     &                                 LW_G_SA_PAL,
-     &                                 W055_EXT_SA_PAK,
-     &                                 W055_EXT_SA_PAL,
-     &                                 W110_EXT_SA_PAK,
-     &                                 W110_EXT_SA_PAL,
-     &                                 PRESSURE_SA_PAK,
-     &                                 PRESSURE_SA_PAL,
-     &                                 INCD,           ! INPUT
-     &                                 KOUNT,
-     &                                 IREFYRV,
-     &                                 IREFMNV,
-     &                                 IOFFYRV,
-     &                                 IDAY,
-     &                                 ILAT,
-     &                                 NUVT,
-     &                                 IJPAKZ,
-     &                                 NLAT,
-     &                                 LONSZ,
-     &                                 LEVSA,
-     &                                 NBS,
-     &                                 NBL)
-      END IF
+!
+!         * get monthly volcanic aerosol optical depth values
+!
+      if (ivtau == 1) then ! sato-like
+         call getvtau(vtaupak,vtaupal,lon1,nlat, &
+                 irefyrv,irefmnv,iday,kount,ijpak,nuvt,gll)
+      else if (ivtau == 2) then ! ethz
+         call get_strat_aerosol_optics(sw_ext_sa_pak, & ! output
+ sw_ext_sa_pal, &
+                                  sw_ssa_sa_pak, &
+                                  sw_ssa_sa_pal, &
+                                  sw_g_sa_pak, &
+                                  sw_g_sa_pal, &
+                                  lw_ext_sa_pak, &
+                                  lw_ext_sa_pal, &
+                                  lw_ssa_sa_pak, &
+                                  lw_ssa_sa_pal, &
+                                  lw_g_sa_pak, &
+                                  lw_g_sa_pal, &
+                                  w055_ext_sa_pak, &
+                                  w055_ext_sa_pal, &
+                                  w110_ext_sa_pak, &
+                                  w110_ext_sa_pal, &
+                                  pressure_sa_pak, &
+                                  pressure_sa_pal, &
+                                  incd, & ! input
+ kount, &
+                                  irefyrv, &
+                                  irefmnv, &
+                                  ioffyrv, &
+                                  iday, &
+                                  ilat, &
+                                  nuvt, &
+                                  ijpakz, &
+                                  nlat, &
+                                  lonsz, &
+                                  levsa, &
+                                  nbs, &
+                                  nbl)
+      end if
 
-C
-C         * GET TROPOPAUSE PRESSURE FOR NEXT MONTH
-C
-          MON_NEXT = IDAY/30+2
-          IF (MON_NEXT.GT.12) MON_NEXT=1
-          IF (MON_NEXT.EQ.1) REWIND NUTP
-          CALL GETGGBX(TROPPAL,NC4TO8("TROP"),NUTP,LON1,NLAT,
-     &                 MON_NEXT,1,GLL)
+!
+!         * get tropopause pressure for next month
+!
+          mon_next = iday/30+2
+          if (mon_next>12) mon_next=1
+          if (mon_next==1) rewind nutp
+          call getggbx(troppal,nc4to8("TROP"),nutp,lon1,nlat, &
+                  mon_next,1,gll)
 #endif
-C
-          IF(ITRAFLX.NE.0)                         THEN
-C
-C           * READ SPECIFIED TRACER SURFACE FLUX FROM A FILE AS RUN IS
-C           * PROGRESSING.
-C
-            DO N=1,NTRAC
-              IF(ITRSRF(N).EQ.1) THEN
-                CALL GETXFXX(NUXSFX,XSFXPAK(1,N),XSFXPAL(1,N),
-     1                       LON1,NLAT,INCD,IDAY,MDAYTP,KOUNT,GLL,
-     2                       ITRNAM(N))
-              ENDIF
-            ENDDO
-          ENDIF
-      ENDIF
+    !
+    if (itraflx/=0) then
+      !
+      !           * read specified tracer surface flux from a file as run is
+      !           * progressing.
+      !
+      do n=1,ntrac
+        if (itrsrf(n)==1) then
+          call getxfxx(nuxsfx,xsfxpak(1,n),xsfxpal(1,n), &
+                           lon1,nlat,incd,iday,mdaytp,kount,gll, &
+                           itrnam(n))
+        end if
+      end do
+    end if
+  end if
 
-      GMT = FLOAT(NSECS)
-      DAY = FLOAT(IDAY)+GMT/86400.
-      CALL SDET4(MONTH,DAY)
+  gmt = float(nsecs)
+  day = float(iday)+gmt/86400.
+  call sdet4(month,day)
 #if defined (agcm_ctem)
-C
-C     * GET NEW CTEM VEGEGATION FRACTION SET IF HAVE REACHED
-C     * NEW MID-MONTH ON FINAL COUPLING STEP OF DAY.
-C
-      IF(GMT.EQ.0. .AND.
-     1   IDAY.EQ.START_DAYS_OF_MONTHS(MONTH)+14 .AND.
-     2   LNDCVRMOD.EQ.12345)                           THEN
-        CALL GETCTEMF (NULUC,NEWFPAT,PREFPAT,C_CLIM_TIME,
-     1                 MONTH,IDAY,
-     2                 LNDCVRYR1,LNDCVRYR2,
-     3                 LCTEM,ICTEM,NTLD,LON1,NLAT,IJPAK,GLL)
-      ENDIF
+!
+!     * get new ctem vegegation fraction set if have reached
+!     * new mid-month on final coupling step of day.
+!
+      if (gmt==0. .and. &
+    iday==start_days_of_months(month)+14 .and. &
+    lndcvrmod==12345) then
+        call getctemf (nuluc,newfpat,prefpat,c_clim_time, &
+                  month,iday, &
+                  lndcvryr1,lndcvryr2, &
+                  lctem,ictem,ntld,lon1,nlat,ijpak,gll)
+      end if
 #endif
 #if defined with_solvar
-C
-C     * INTERPOLATE SOLAR CONSTANT VARIABILITY TO CURRENT TIME STEP.
-C
-      SV_CURR_TIME=(IYEAR-SV_START_YEAR)*3.1536E7
-     &             + (DAY-1.0)*86400
-      CALL TSINT(SOLV,SV_CURR_TIME,SOLVTIMES,SOLVTS,12,12,SV_NTS)
+!
+!     * interpolate solar constant variability to current time step.
+!
+      sv_curr_time=(iyear-sv_start_year)*3.1536e7 &
+              + (day-1.0)*86400
+      call tsint(solv,sv_curr_time,solvtimes,solvts,12,12,sv_nts)
 #endif
-C
-      CALL SAVING9 (LSSP,LSGG,LSRAD,LSBEG,LSTR,LSHF,LCSW,LCLW,LSCOSP,
-     1              ISSP,ISGG,ISRAD,ISBEG,ISTR,ISHF,ICSW,ICLW,ISCOSP,
-     2              ISST,
-     2              LSDAY,LS3HR,LSST,DELT,NDAYS,NSECS)
-C
-C     * ABORT IF FIRST TIMESTEP OF A RUN IS NOT A FULL RADIATION CALCULATION.
-C     * THIS IS NECESSARY SINCE WE DON'T SAVE THE INTERMEDIATE INSTANTANEOUS
-C     * RADIATIVE FLUXES OR HEATING RATES IN THE RESTART!
-C
-      IF(KOUNT.LE.KSTART .AND. (.NOT.LCSW .OR. .NOT.LCLW)) THEN
-        CALL XIT('GCM',-24)
-      ENDIF
-C
-C     * CALCULATE MONTHLY SAVING FREQUENCY FOR CURRENT TIMESTEP.
-C
-      CALL MONSAV(ISMON,IDAY,DELT)
-C
-C     * CALCULATE END OF MONTH SAVING LOGICAL SWITCH LSEMON
-C
-      CALL EMONSAV(LSEMON,IDAY,NSECS,DELT)
-C
-      IF (INTERP_GHGTS .AND. (LSDAY .OR. KOUNT.LE.KSTART)) THEN
+  !
+  call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
+                    issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
+                    isst, &
+                    lsday,ls3hr,lsst,delt,ndays,nsecs)
+  !
+  !     * abort if first timestep of a run is not a full radiation calculation.
+  !     * THIS IS NECESSARY SINCE WE DON'T SAVE THE INTERMEDIATE INSTANTANEOUS
+  !     * radiative fluxes or heating rates in the restart !
+  !
+  if (kount<=kstart .and. (.not.lcsw .or. .not.lclw)) then
+    call xit('GCM',-24)
+  end if
+  !
+  !     * calculate monthly saving frequency for current timestep.
+  !
+  call monsav(ismon,iday,delt)
+  !
+  !     * calculate end of month saving logical :: switch lsemon
+  !
+  call emonsav(lsemon,iday,nsecs,delt)
+  !
+  if (interp_ghgts .and. (lsday .or. kount<=kstart)) then
 
-        !--- curr_time is years since 1850
-        !--- This assumes kount=0 corresponds to 00Z Jan 1, of Iyear
-        !--- where Iyear is the value of iyear on initial start up
-        steps_this_year=mod(kount,nint(steps_per_year))
-        curr_time = iyear+steps_this_year/steps_per_year
+    !--- curr_time is years since 1850
+    !--- this assumes kount=0 corresponds to 00z jan 1, of iyear
+    !--- where iyear is the value of iyear on initial start up
+    steps_this_year=mod(kount,nint(steps_per_year))
+    curr_time = iyear+steps_this_year/steps_per_year
 
-        !--- Interpolate GHG scenario values to the current time
-        call interp_ghg_scenario2(curr_time, kount, mynode)
+    !--- interpolate ghg scenario values to the current time
+    call interp_ghg_scenario2(curr_time, kount, mynode)
 
-      ENDIF
+  end if
 
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
-      !--- Interpolate intra-annual co2 range to current day and add
+      !--- interpolate intra-annual co2 range to current day and add
       !--- to current daily ppm value.
       !--- for ppmv->mmr conversion for co2, 1.5188126 = 44. / 28.97
 
-      call interp_specified_anncycle_co2 (co2_lowlev_anncycle,
-     1         delt,gmt,iday,mdayt)
+      call interp_specified_anncycle_co2 (co2_lowlev_anncycle, &
+          delt,gmt,iday,mdayt)
       co2_mmr_lowlev = 1.5188126*(co2_ppm + 1.e-6*co2_lowlev_anncycle)
 #endif
 #endif
 
 #if defined radforce
-C
-C     * INTERPOLATION OF RADIATIVE FORCING SCENARIOS.
-C
-      IF ((LSDAY .OR. KOUNT.LE.KSTART) .AND.
-     &     (TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESA1B' .OR.
-     &      TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESA2'  .OR.
-     &      TRIM(ADJUSTL(RF_SCENARIO)).EQ.'SRESB1')) THEN
+!
+!     * interpolation of radiative forcing scenarios.
+!
+      if ((lsday .or. kount<=kstart) .and. &
+      (trim(adjustl(rf_scenario))=='SRESA1B' .or. &
+       trim(adjustl(rf_scenario))=='SRESA2'  .or. &
+       trim(adjustl(rf_scenario))=='SRESB1')) then
         !--- curr_time is the time in years and must fall within the range
-        !--- of the YEARS_ array. The YEARS_ array begins at year 0 so the
-        !--- KOUNT value used in the calculation of curr_time must be
+        !--- of the years_ array. the years_ array begins at year 0 so the
+        !--- kount value used in the calculation of curr_time must be
         !--- adjusted accordingly.
-        KOFF=STEPS_PER_YEAR*(START_YEAR_R-1)
-        curr_time = FLOAT(KOUNT-KOFF)/STEPS_PER_YEAR
-        IF (MYNODE.EQ.0) THEN
-          write(6,*)'GCM: Interpolating GHG values at ',
-     &              ' KOUNT = ',KOUNT,'  CURR_TIME = ',CURR_TIME
-        ENDIF
+        koff=steps_per_year*(start_year_r-1)
+        curr_time = float(kount-koff)/steps_per_year
+        if (mynode==0) then
+          write(6,*)'GCM: Interpolating GHG values at ', &
+               ' KOUNT = ',kount,'  CURR_TIME = ',curr_time
+        end if
 
-        IF (CURR_TIME.LE.YEARS_GHG(NTGHG)) THEN
-          !--- interpolate GHG constituents to curr_time
-          CALL TSINT(CURR_GHG,CURR_TIME,YEARS_GHG,GHGTS,NGHG,NGHG,NTGHG)
-        ELSE
-          !--- for times greater than YEARS_GHG(NTGHG) set the GHG
+        if (curr_time<=years_ghg(ntghg)) then
+          !--- interpolate ghg constituents to curr_time
+          call tsint(curr_ghg,curr_time,years_ghg,ghgts,nghg,nghg,ntghg)
+        else
+          !--- for times greater than years_ghg(ntghg) set the ghg
           !--- constituents to a fixed value equal to that at
-          !--- time YEARS_GHG(NTGHG) and issue a warning
-          CURR_GHG(:) = GHGTS(:,NTGHG)
-          IF (MYNODE.EQ.0) THEN
-            WRITE(6,*)'GCM: *** WARNING GHG constituent values fixed ',
-     &                'beyond the end of the available GHG time series'
-          ENDIF
-        ENDIF
-        IF (MYNODE.EQ.0) THEN
-          WRITE(6,'(A,1P6E16.8)')'CURR_GHG(:) = ',CURR_GHG(:)
-        ENDIF
-      ENDIF
+          !--- time years_ghg(ntghg) and issue a warning
+          curr_ghg(:) = ghgts(:,ntghg)
+          if (mynode==0) then
+            write(6,*)'GCM: *** WARNING GHG constituent values fixed ', &
+                 'beyond the end of the available GHG time series'
+          end if
+        end if
+        if (mynode==0) then
+          write(6,'(A,1P6E16.8)')'CURR_GHG(:) = ',curr_ghg(:)
+        end if
+      end if
 #endif
-C
-C CREATE THE RANDOM NUMBER SEED FOR THE RNG
-C
-      IF (KOUNT .GE. 0) THEN
-         ISEED(:) = 2*KOUNT + 2 + pp_rdm_num_pert
-      ELSEIF (KOUNT .LT. 0) THEN
-         WRITE(6,*) 'Negative KOUNT is bad for random number generator'
-         WRITE(6,*) 'Using absolute value of KOUNT'
-         ISEED(:) = ABS(KOUNT)*2 + 2 + pp_rdm_num_pert
-      END IF
-C
-      CALL RANDOM_SEED(SIZE=N_ISEED)
-      CALL RANDOM_SEED(PUT=ISEED(1:N_ISEED))
-C
-C     * Prime the RNG.
-C
-      DO ix = 1,10
-         CALL RANDOM_NUMBER(RANDUMB)
-      END DO
-C
-C     * Fill in the seeds.
-C
-      RMAX_INT = (2D0**30)
-      R_ONE = 1D0
-      DO L = 1, 4
+  !
+  ! create the random number seed for the rng
+  !
+  if (kount >= 0) then
+    iseed(:) = 2*kount + 2 + pp_rdm_num_pert
+  else if (kount < 0) then
+    write(6,*) 'Negative KOUNT is bad for random number generator'
+    write(6,*) 'Using absolute value of KOUNT'
+    iseed(:) = abs(kount)*2 + 2 + pp_rdm_num_pert
+  end if
+  !
+  call random_seed(size=n_iseed)
+  call random_seed(put=iseed(1:n_iseed))
+  !
+  !     * prime the rng.
+  !
+  do ix = 1,10
+    call random_number(randumb)
+  end do
+  !
+  !     * fill in the seeds.
+  !
+  rmax_int = (2d0**30)
+  r_one = 1d0
+  do l = 1, 4
 
-         CALL RANDOM_NUMBER(RANDUMB)
-         RANDOMPAK(IP0J) = 0.0
-         CALL RGTOCG2(RANDOMPAK,RANDUMB,LONSL,NLAT,ILAT)
+    call random_number(randumb)
+    randompak(ip0j) = 0.0
+    call rgtocg2(randompak,randumb,lonsl,nlat,ilat)
 
-         DO I = 1, IP0J
-            RANDOM_LOC     = RANDOMPAK(I)*RMAX_INT
-            RANDOM_LOC     = MAX(RANDOM_LOC, R_ONE)
-            ISEEDPAK(I,L)  = MIN(RANDOM_LOC, RMAX_INT)
-         END DO ! I
-      END DO  ! L
+    do i = 1, ip0j
+      random_loc     = randompak(i)*rmax_int
+      random_loc     = max(random_loc, r_one)
+      iseedpak(i,l)  = min(random_loc, rmax_int)
+    end do ! i
+  end do  ! l
 
-C
-C     * ENSURE CALCULATING SHORTWAVE RADIATION IF THIS IS A FULL
-C     * LONGWAVE RADIATION STEP, SINCE THE FULL LONGWAVE RADIATION
-C     * CALCULATION REQUIRES OZONE WHICH IS CALCULATED AT EACH
-C     * SHORTWAVE RADIATION STEP.
-C
-      IF(LCLW) LCSW=.TRUE.
-C
-C     * INITIALIZE T-1 FIELDS AND WRITE-OUT T FIELDS
-C     * AT FIRST (FORWARD) TIMESTEP.
-C
-      IF(IFDIFF.EQ.1) THEN
-         CALL CCOPY (LA*ILEV,  P ,1,  PM  ,1)
-         CALL CCOPY (LA*ILEV,  C ,1,  CM  ,1)
-         CALL CCOPY (LA*ILEV,  T ,1,  TM  ,1)
-         CALL CCOPY (LA*LEVS, ES ,1, ESM  ,1)
-         CALL CCOPY (LA     , PS ,1, PSM  ,1)
-         CALL CCOPY (LA*ILEV*NTRSPEC,TRAC,1,TRACM,1)
-C
-         CALL SPTEMP(+1,P,  C,  T,  ES,  PS,  TRAC,
-     1               PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2               ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
-      ENDIF
+  !
+  !     * ensure calculating shortwave radiation if this is a full
+  !     * longwave radiation step, since the full longwave radiation
+  !     * calculation requires ozone which is calculated at each
+  !     * shortwave radiation step.
+  !
+  if (lclw) lcsw=.true.
+  !
+  !     * initialize t-1 fields and write-out t fields
+  !     * at first (forward) timestep.
+  !
+  if (ifdiff==1) then
+    call ccopy (la*ilev,  p ,1,  pm  ,1)
+    call ccopy (la*ilev,  c ,1,  cm  ,1)
+    call ccopy (la*ilev,  t ,1,  tm  ,1)
+    call ccopy (la*levs, es ,1, esm  ,1)
+    call ccopy (la     , ps ,1, psm  ,1)
+    call ccopy (la*ilev*ntrspec,trac,1,tracm,1)
+    !
+    call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
+                    pmb,cmb,tmb,esmb,psmb,tracmb, &
+                    itrspec,ntrspec,ilev,levspec,la)
+  end if
 #if defined (dynrhs)
-c
-c     * store prognostic fields into work arrays before dynamics.
-c
-      DO MNK=1,ILEV*LA
-        PX(MNK) = P(MNK)
-        CX(MNK) = C(MNK)
-        TX(MNK) = T(MNK)
-      ENDDO
-C
-      DO MNK=1,LEVS*LA
-        ESX(MNK) = ES(MNK)
-      ENDDO
+!
+!     * store prognostic fields into work arrays before dynamics.
+!
+      do mnk=1,ilev*la
+        px(mnk) = p(mnk)
+        cx(mnk) = c(mnk)
+        tx(mnk) = t(mnk)
+      end do
+!
+      do mnk=1,levs*la
+        esx(mnk) = es(mnk)
+      end do
 #endif
 
-C
-C        * PERMUTE TIME LEVEL INDICES OF TRACNA.
-C
-         INX=INM
-         INM=INP
-         INP=INX
-C
-C     * SAVE INPUT SPECTRAL/GRID FIELDS.
-C
+  !
+  !        * permute time level indices of tracna.
+  !
+  inx=inm
+  inm=inp
+  inp=inx
+  !
+  !     * save input spectral/grid fields.
+  !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_bndforc = timer(date_time)
       w1_saveinp = w2_bndforc
       wc_bndforc = wc_bndforc + (w2_bndforc - w1_bndforc)
 #endif
-C
-C     * BEFORE SAVING, CALCULATE LAND SURFACE FIELDS AVERAGED OVER
-C     * MOSAIC.
-C
-      IF(KOUNT.LE.KSTART)                                      THEN
-C
-C       * INITIALIZE PAK OUTPUT ARRAYS BEFORE SUM OVER MOSAIC.
-C
-        TGPAK=0.   ; WGLPAK=0.  ; WGFPAK=0.
-        ZPNDPAK=0. ; TBASPAK=0. ;
-        TVPAK=0.   ; WVLPAK=0.  ; WVFPAK=0.
-        TTPAK=0.   ; MVPAK=0.   ; WSNOPAK=0.
-        DPTHPAK=0.
+  !
+  !     * before saving, calculate land surface fields averaged over
+  !     * mosaic.
+  !
+  if (kount<=kstart) then
+    !
+    !       * initialize pak output arrays before sum over mosaic.
+    !
+    tgpak=0.   ; wglpak=0.  ; wgfpak=0.
+    zpndpak=0. ; tbaspak=0.
+    tvpak=0.   ; wvlpak=0.  ; wvfpak=0.
+    ttpak=0.   ; mvpak=0.   ; wsnopak=0.
+    dpthpak=0.
 
-        DO I=1,LONSL*ILAT
-          IF(FLNDPAK(I).GT.0.) THEN
-            DO M=1,NTLD
-              FACG=FAREPAT(I,M)/FLNDPAK(I)
-              DPTHPAK(I) = DPTHPAK(I) + DPTHPAT(I,M)*FACG
-              ZPNDPAK(I) = ZPNDPAK(I) + ZPNDPAT(I,M)*FACG
-              TBASPAK(I) = TBASPAK(I) + TBASPAT(I,M)*FACG
-              TVPAK  (I) = TVPAK  (I) + TVPAT  (I,M)*FACG
-              WVLPAK (I) = WVLPAK (I) + WVLPAT (I,M)*FACG
-              WVFPAK (I) = WVFPAK (I) + WVFPAT (I,M)*FACG
-              TTPAK  (I) = TTPAK  (I) + TTPAT  (I,M)*FACG
-              MVPAK  (I) = MVPAK  (I) + MVPAT  (I,M)*FACG
-              WSNOPAK(I) = WSNOPAK(I) + WSNOPAT(I,M)*FACG
-C
-              DO L=1,IGND
-                TGPAK (I,L)=TGPAK (I,L)+TGPAT(I,M,L)*FACG
-C
-C               * Convert {THLQ,THIC}->{WGL,WGF} using temporary DZG.
-C
-                IF(SANDPAT(I,M,1).EQ.-4.) THEN
-                  DZG=DELZ(L)
-                ELSEIF(SANDPAT(I,M,L).EQ.-3) THEN
-                  DZG=0.0
-                ELSEIF(DPTHPAT(I,M).GE.ZBOT(L)) THEN
-                  DZG=DELZ(L)
-                ELSEIF(DPTHPAT(I,M).LT.(ZBOT(L)-DELZ(L)+RLIM)) THEN
-                  DZG=0.0
-                ELSE
-                  DZG=MAX(0.05,(DPTHPAT(I,M)-(ZBOT(L)-DELZ(L))))
-                ENDIF
-                WGLPAK(I,L)=WGLPAK(I,L)+THLQPAT(I,M,L)*DZG*RHOW*FACG
-                WGFPAK(I,L)=WGFPAK(I,L)+THICPAT(I,M,L)*DZG*RHOICE*FACG
-              ENDDO
-            ENDDO
-          ENDIF
-        ENDDO
-      ENDIF
+    do i=1,lonsl*ilat
+      if (flndpak(i)>0.) then
+        do m=1,ntld
+          facg=farepat(i,m)/flndpak(i)
+          dpthpak(i) = dpthpak(i) + dpthpat(i,m)*facg
+          zpndpak(i) = zpndpak(i) + zpndpat(i,m)*facg
+          tbaspak(i) = tbaspak(i) + tbaspat(i,m)*facg
+          tvpak  (i) = tvpak  (i) + tvpat  (i,m)*facg
+          wvlpak (i) = wvlpak (i) + wvlpat (i,m)*facg
+          wvfpak (i) = wvfpak (i) + wvfpat (i,m)*facg
+          ttpak  (i) = ttpak  (i) + ttpat  (i,m)*facg
+          mvpak  (i) = mvpak  (i) + mvpat  (i,m)*facg
+          wsnopak(i) = wsnopak(i) + wsnopat(i,m)*facg
+          !
+          do l=1,ignd
+            tgpak (i,l)=tgpak (i,l)+tgpat(i,m,l)*facg
+            !
+            !               * convert {thlq,thic}->{wgl,wgf} using temporary dzg.
+            !
+            if (sandpat(i,m,1)==-4.) then
+              dzg=delz(l)
+            else if (sandpat(i,m,l)==-3) then
+              dzg=0.0
+            else if (dpthpat(i,m)>=zbot(l)) then
+              dzg=delz(l)
+            else if (dpthpat(i,m)<(zbot(l)-delz(l)+rlim)) then
+              dzg=0.0
+            else
+              dzg=max(0.05,(dpthpat(i,m)-(zbot(l)-delz(l))))
+            end if
+            wglpak(i,l)=wglpak(i,l)+thlqpat(i,m,l)*dzg*rhow*facg
+            wgfpak(i,l)=wgfpak(i,l)+thicpat(i,m,l)*dzg*rhoice*facg
+          end do
+        end do
+      end if
+    end do
+  end if
 
 #include "saveinp5.h"
 #if defined timers
@@ -3696,230 +3877,230 @@ C
       wc_saveinp = wc_saveinp + (w2_saveinp - w1_saveinp)
 #endif
 
-      IF(KOUNT.LE.KSTART .OR. KOUNT.EQ.1)                           THEN
+  if (kount<=kstart .or. kount==1) then
 
-C        * CALCULATE ALP/DALP/DELALP FOR ALL LATITUDES FOR BOTH PHYSICS
-C        * AND DYNAMICS TRANSFORM GRIDS (FORWARD TRANSFORM).
-C        * ALSO CALCULATE THE VERSIONS USED FOR THE TRANSFORM BACK TO
-C        * SPECTRAL SPACE ("X" VALUES).
-C        *** THESE NEED TO BE CALCULATED FOR ALL NODES IN THE USUAL  ***
-C        *** TRIANGULAR ORDER FOR EACH NODE, DUE TO THE INCREMENTING ***
-C        *** OF "A" AND "B" IN ALPST3X. THE PROPER STARTING ADDRESS  ***
-C        *** INTO THESE ARRAYS IS PASSED IN THE LEGENDRE TRANSFORM   ***
-C        *** LOOPS.                                                  ***
+    !        * calculate alp/dalp/delalp for all latitudes for both physics
+    !        * and dynamics transform grids (forward transform).
+    !        * also calculate the versions used for the transform back to
+    !        * spectral space ("X" values).
+    !        *** these need to be calculated for all nodes in the usual  ***
+    !        *** triangular order for each node, due to the incrementing ***
+    !        *** of "A" and "B" in alpst3x. the proper starting address  ***
+    !        *** into these arrays is passed in the legendre transform   ***
+    !        *** loops.                                                  ***
 
-         CALL ALPST3X (ALPD,LSRTOTAL,LMTOTAL,SLDA,EPSI,NLATD,IRAM)
-         CALL ALPDY3X (DALPD,ALPD,LSRTOTAL,LMTOTAL,EPSI,NLATD,IRAM)
-         CALL ALPDL3X (DELALPD,ALPD,LSRTOTAL,LMTOTAL,NLATD,IRAM)
-         CALL ALPWEI3X(ALPDX,DALPDX,DELALPDX,ALPD,DALPD,DELALPD,
-     1                 WLDA,WOCSLDA,LSRTOTAL,LMTOTAL,NLATD,IRAM)
+    call alpst3x (alpd,lsrtotal,lmtotal,slda,epsi,nlatd,iram)
+    call alpdy3x (dalpd,alpd,lsrtotal,lmtotal,epsi,nlatd,iram)
+    call alpdl3x (delalpd,alpd,lsrtotal,lmtotal,nlatd,iram)
+    call alpwei3x(alpdx,dalpdx,delalpdx,alpd,dalpd,delalpd, &
+                      wlda,wocslda,lsrtotal,lmtotal,nlatd,iram)
 
-         CALL ALPST3X (ALP,LSRTOTAL,LMTOTAL,SLA,EPSI,NLAT,IRAM)
-         CALL ALPDY3X (DALP,ALP,LSRTOTAL,LMTOTAL,EPSI,NLAT,IRAM)
-         CALL ALPDL3X (DELALP,ALP,LSRTOTAL,LMTOTAL,NLAT,IRAM)
-         CALL ALPWEI3X(ALPX,DALPX,DELALPX,ALP,DALP,DELALP,
-     1                 WLA,WOCSLA,LSRTOTAL,LMTOTAL,NLAT,IRAM)
+    call alpst3x (alp,lsrtotal,lmtotal,sla,epsi,nlat,iram)
+    call alpdy3x (dalp,alp,lsrtotal,lmtotal,epsi,nlat,iram)
+    call alpdl3x (delalp,alp,lsrtotal,lmtotal,nlat,iram)
+    call alpwei3x(alpx,dalpx,delalpx,alp,dalp,delalp, &
+                      wla,wocsla,lsrtotal,lmtotal,nlat,iram)
 
-C        * CALCULATE INVARIANT MATRICES TO BE USED IN SPECTRAL LINEAR
-C        * TERMS AND IN TIMESTEPPING.
+    !        * calculate invariant matrices to be used in spectral linear
+    !        * terms and in timestepping.
 
-         ALLOCATE(SC(LEN_MAXD))
+    allocate(sc(len_maxd))
 
-         CALL MATCAL3(
-     1                OSIILA,DEL2LA,OSII,DEL2,AM,BM,CMM,ILEV,
-     2                LMTOTAL,LM,LA,
-     3                AG,BG,AH,BH,LSR,MINDEX,PTOIT,
-     4                SC(ID(6)),SC(ID(7)),
-     5                SC(ID(8)),SC(ID(9)),SC(ID(10)),
-     6                SC(ID(11)),SC(ID(12)),
-     7                A,TREF,PSREF,RGAS,RGOCP,DT,ALFMOD
-     8                )
+    call matcal3( &
+                     osiila,del2la,osii,del2,am,bm,cmm,ilev, &
+                     lmtotal,lm,la, &
+                     ag,bg,ah,bh,lsr,mindex,ptoit, &
+                     sc(id(6)),sc(id(7)), &
+                     sc(id(8)),sc(id(9)),sc(id(10)), &
+                     sc(id(11)),sc(id(12)), &
+                     a,tref,psref,rgas,rgocp,dt,alfmod &
+                     )
 
-         DEALLOCATE(SC)
+    deallocate(sc)
 
-      ENDIF
+  end if
 
-C     * ADD LINEAR TERMS TO T-1 VALUES.
-C     * "SEMI-IMPLICIT" TRICK USED TO ADD L(X0) TERMS TO BOTH THIS
-C     * ROUTINE AND TO DYNCALH.
-C     * CALCULATE COMPLEX RHS'S FOR T,PS FROM RESULTING REAL WORK
-C     * ARRAYS CALCULATED IN LINCAL.
+  !     * add linear terms to t-1 values.
+  !     * "SEMI-IMPLICIT" trick used to add l(x0) terms to both this
+  !     * routine and to dyncalh.
+  !     * CALCULATE COMPLEX RHS'S FOR T,PS FROM RESULTING REAL WORK
+  !     * arrays calculated in lincal.
 
-      ALLOCATE(SC(LEN_MAXD))
+  allocate(sc(len_maxd))
 
-      CALL LINCAL3    (
-     1                 PM , CM , SC(ID(13)), ESM , SC(ID(14)), TRACM,
-     2                 LA, LM, LSR, ILEV, LEVS, LMTOTAL,
-     3                 PM , CM , TM , ESM , PSM , TRACM ,
-     4                 P, C, T, ES, PS, TRAC, ITRSPEC, NTRSPEC,
-     5                 SC(ID(15)), SC(ID(15)),
-     6                 DEL2LA, AM, BM, CMM,
-     7                 RGAS, TREF, 1./(2.*DT)
-     8                )
+  call lincal3    ( &
+                       pm , cm , sc(id(13)), esm , sc(id(14)), tracm, &
+                       la, lm, lsr, ilev, levs, lmtotal, &
+                       pm , cm , tm , esm , psm , tracm , &
+                       p, c, t, es, ps, trac, itrspec, ntrspec, &
+                       sc(id(15)), sc(id(15)), &
+                       del2la, am, bm, cmm, &
+                       rgas, tref, 1./(2.*dt) &
+                       )
 
-      DO 227 MNK=1,ILEV*LA
-        TM (MNK) =CMPLX(SC( ID(13)+(2*MNK-2) ) ,
-     1                  SC( ID(13)+(2*MNK-1) ) )
-  227 CONTINUE
+  do mnk=1,ilev*la
+    tm (mnk) =cmplx(sc( id(13)+(2*mnk-2) ) , &
+                   sc(id(13)+(2*mnk-1) ) )
+  end do ! loop 227
 
-      DO 228 MN=1,LA
-        PSM (MN) =CMPLX(SC( ID(14)+(2*MN-2) ) ,
-     1                  SC( ID(14)+(2*MN-1) ) )
-  228 CONTINUE
+  do mn=1,la
+    psm (mn) =cmplx(sc( id(14)+(2*mn-2) ) , &
+                   sc(id(14)+(2*mn-1) ) )
+  end do ! loop 228
 
-      DEALLOCATE(SC)
+  deallocate(sc)
 
-C     * CALCULATE PSI,CHI FROM,VORT,DIV.
+  !     * calculate psi,chi from,vort,div.
 
-      CALL QDTFPC3 (P,C,P,C,RNS2LA,LA,ILEV,-1)
-      CALL SCOF2  (PRESS,LA,1,0)
+  call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
+  call scof2  (press,la,1,0)
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_linspec = timer(date_time)
       w1_postlin = w2_linspec
       wc_linspec = wc_linspec + (w2_linspec - w1_linspec)
 #endif
-C---------------------------------------------------------------------
-C     * SECTION 3 - LATITUDE LOOP(S) (FROM SOUTH TO NORTH).
-C
-C     * LOOP 295 DOES NON-LINEAR DYNAMICS PART.
-C     * LOOP 395 DOES PHYSICS PART.
-C
-C     * INITIALIZE CONVECTIVE COUNTERS, GLOBAL AMOUNT OF FIXER AND
-C     * THE SO-CALLED ENERGETICS. THIS IS DONE IN 2 STEPS.
-C
-C     * INITIALIZATION OF THE PRIVATE (FOR EACH LATITUDE
-C     * SET (TASK)) ACCUMULATORS.
-C
-      DO 237 J=1,NTASK_P
-         BWGK(J)  = 0.
-         QFSO(J)  = 0.
-C
-         DO 234 L=1,ILEV
-            TFICQJ  (L,J)  =0.
-            TOTENERJ(L,1,J)=0.
-            TOTENERJ(L,2,J)=0.
-            TOTENERJ(L,3,J)=0.
-            TOTENERJ(L,4,J)=0.
-            TOTENERJ(L,5,J)=0.
-            TOTENERJ(L,6,J)=0.
-            TOTENERJ(L,7,J)=0.
-            QMOMJ(L,J)     =0.
-            SCALJ(L,J)     =0.
-  234    CONTINUE
-C
-         DO 236 N=1,NTRAC
-            DO 235 L=1,ILEV
-               TFICXJ (L,N,J)=0.
-               TPHSXJ (L,N,J)=0.
-               TRACOLJ(L,N,J)=0.
-               TMOMJ  (L,N,J)=0.
-               TSCALJ (L,N,J)=0.
-  235       CONTINUE
-            XSFX(N,J)=0.
-            XTVI(N,J)=0.
-  236    CONTINUE
-C
-  237 CONTINUE
-C
-C     * INITIALIZATION OF THE TOTAL ACCUMULATORS IN WHICH
-C     * EACH LATITUDE SET (TASK) WILL PARTICIPATE THROUGH
-C     * THEIR PRIVATE CONTRIBUTION.
-C
-      BWGKT=0.
-      QFSOT=0.
-      TFICQ=0.
-C
-      DO 238 L=1,ILEV
-         TOTENER(L,1) =0.
-         TOTENER(L,2) =0.
-         TOTENER(L,3) =0.
-         TOTENER(L,4) =0.
-         TOTENER(L,5) =0.
-         TOTENER(L,6) =0.
-         TOTENER(L,7) =0.
-         TFICQL(L)    =0.
-         QMOM(L)      =0.
-         SCAL(L)      =0.
-  238 CONTINUE
-C
-      DO 240 N=1,NTRAC
-         TFICX(N)=0.
-         XSFXT(N)=0.
-         XTVIT(N)=0.
-         DO 239 L=1,ILEV
-            TRACOL(L,N) = 0.
-            TMOM  (L,N) = 0.
-            TSCAL (L,N) = 0.
-            TFICXL(L,N) = 0.
-            TPHSXL(L,N)= 0.
-  239    CONTINUE
-  240 CONTINUE
-C
-C     * SWAP PROGNOSTIC SPECTRAL DATA TO FORMAT MORE SUITABLE FOR
-C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2".
-C
-      CALL SWAPF(SPEC1,SPEC2,
-     1           PS,P,C,T,ES,TRAC,FVORT,
-     2           LA,ILEV,LEVS,NTRSPEC,WRKT,UNITF)
+  !---------------------------------------------------------------------
+  !     * section 3 - latitude loop(s) (from south to north).
+  !
+  !     * loop 295 does non-linear dynamics part.
+  !     * loop 395 does physics part.
+  !
+  !     * initialize convective counters, global amount of fixer and
+  !     * the so-called energetics. this is done in 2 steps.
+  !
+  !     * initialization of the private (for each latitude
+  !     * set (task)) accumulators.
+  !
+  do j=1,ntask_p
+    bwgk(j)  = 0.
+    qfso(j)  = 0.
+    !
+    do l=1,ilev
+      tficqj  (l,j)  =0.
+      totenerj(l,1,j)=0.
+      totenerj(l,2,j)=0.
+      totenerj(l,3,j)=0.
+      totenerj(l,4,j)=0.
+      totenerj(l,5,j)=0.
+      totenerj(l,6,j)=0.
+      totenerj(l,7,j)=0.
+      qmomj(l,j)     =0.
+      scalj(l,j)     =0.
+    end do ! loop 234
+    !
+    do n=1,ntrac
+      do l=1,ilev
+        tficxj (l,n,j)=0.
+        tphsxj (l,n,j)=0.
+        tracolj(l,n,j)=0.
+        tmomj  (l,n,j)=0.
+        tscalj (l,n,j)=0.
+      end do ! loop 235
+      xsfx(n,j)=0.
+      xtvi(n,j)=0.
+    end do ! loop 236
+    !
+  end do ! loop 237
+  !
+  !     * initialization of the total accumulators in which
+  !     * each latitude set (task) will participate through
+  !     * their private contribution.
+  !
+  bwgkt=0.
+  qfsot=0.
+  tficq=0.
+  !
+  do l=1,ilev
+    totener(l,1) =0.
+    totener(l,2) =0.
+    totener(l,3) =0.
+    totener(l,4) =0.
+    totener(l,5) =0.
+    totener(l,6) =0.
+    totener(l,7) =0.
+    tficql(l)    =0.
+    qmom(l)      =0.
+    scal(l)      =0.
+  end do ! loop 238
+  !
+  do n=1,ntrac
+    tficx(n)=0.
+    xsfxt(n)=0.
+    xtvit(n)=0.
+    do l=1,ilev
+      tracol(l,n) = 0.
+      tmom  (l,n) = 0.
+      tscal (l,n) = 0.
+      tficxl(l,n) = 0.
+      tphsxl(l,n)= 0.
+    end do ! loop 239
+  end do ! loop 240
+  !
+  !     * swap prognostic spectral data to format more suitable for
+  !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
+  !
+  call swapf(spec1,spec2, &
+                 ps,p,c,t,es,trac,fvort, &
+                 la,ilev,levs,ntrspec,wrkt,unitf)
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_postlin = timer(date_time)
       w1_legfd   = w2_postlin
       wc_postlin = wc_postlin + (w2_postlin - w1_postlin)
 #endif
-C======================================================================
-C     * LEGENDRE TRANSFORM FROM SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
-C     * OVER M-SPACE.
-C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
-C     * EQUALLY AMONG THE OPENMP PROCESSORS.
-C
-!$OMP PARALLEL DO SCHEDULE(STATIC),PRIVATE(MM,M,NA,NL,NR,NTOT)
-      DO MM= 1, LM
-        M   = MINDEX(MM)
-        NA  = LSRTOTAL(2,M)
-        NL  = LSR(1,MM)
-        NR  = LSR(1,MM+1)-1
-        NTOT= NR-NL+1
+  !======================================================================
+  !     * legendre transform from spectral space, distributed in parallel
+  !     * over m-space.
+  !     * note that "STATIC" scheduling is used to ensure work is divided
+  !     * equally among the openmp processors.
+  !
+  !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
+  do mm= 1, lm
+    m   = mindex(mm)
+    na  = lsrtotal(2,m)
+    nl  = lsr(1,mm)
+    nr  = lsr(1,mm+1)-1
+    ntot= nr-nl+1
 #ifdef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
-C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
-C
-        CALL LEGF2(FOUR1DM(1,1,1,MM),SPEC1(1,NL),SPEC2(1,NL),
-     1             ILEV,LEVS,
-     2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
-     3             NLATD,ITRSPEC,NTRSPEC,
-     4             M,NTOT)
+!
+!       * fourier output array should be local to each node and in
+!       * 1,lm,2,lm-1,... order, for spec_xfer routine.
+!
+        call legf2(four1dm(1,1,1,mm),spec1(1,nl),spec2(1,nl), &
+              ilev,levs, &
+              alpd(1,na),dalpd(1,na),delalpd(1,na), &
+              nlatd,itrspec,ntrspec, &
+              m,ntot)
 #endif
 #ifndef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
-C       * USUAL 1,2,,,,LM ORDER.
-C
-        CALL LEGF2(FOUR1D(1,1,1,M),SPEC1(1,NL),SPEC2(1,NL),
-     1             ILEV,LEVS,
-     2             ALPD(1,NA),DALPD(1,NA),DELALPD(1,NA),
-     3             NLATD,ITRSPEC,NTRSPEC,
-     4             M,NTOT)
+!
+!       * fourier output array should be over whole triangle in
+!       * usual 1,2,,,,lm order.
+!
+        call legf2(four1d(1,1,1,m),spec1(1,nl),spec2(1,nl), &
+              ilev,levs, &
+              alpd(1,na),dalpd(1,na),delalpd(1,na), &
+              nlatd,itrspec,ntrspec, &
+              m,ntot)
 #endif
 
-      ENDDO
-!$OMP END PARALLEL DO
+  end do
+  !$omp end parallel do
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_legfd   = timer(date_time)
       w1_specfxd = w2_legfd
-      wc_legfd   = wc_legfd   + (w2_legfd - w1_legfd  )
+      wc_legfd   = wc_legfd   + (w2_legfd - w1_legfd)
 #endif
-C
+  !
 #ifdef with_MPI_
-C
-C     * convert from all latitudes, some m => some latitudes, all m.
-C
-      NL2 = 2*NLEVI
-      call spec_fwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOUR1DM,FOUR1DJ,
-     1                    SBUF,SZ,SOFFSET,ROFFSET)
+!
+!     * convert from all latitudes, some m => some latitudes, all m.
+!
+      nl2 = 2*nlevi
+      call spec_fwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,four1dm,four1dj, &
+                     sbuf,sz,soffset,roffset)
 #endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3927,41 +4108,41 @@ C
       w1_cored   = w2_specfxd
       wc_specfxd = wc_specfxd + (w2_specfxd - w1_specfxd)
 #endif
-C
-C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE M-SPACE
-C     * INFORMATION FOR THE SUBSET OF LATITUDES (ILATD) ON EACH NODE.
-C     * WE CAN THEN PROCEED WITH THE GRID CALCULATIONS IN THE ENSUING
-C     * "CORE" DYNAMICS LOOP.
-C
-C     * ABORT IF RUNNING WITH SUBLATITUDES.
-C
-      IF(LOND.LT.LONSLD)   CALL XIT('GCM',-25)
+  !
+  !     * at this point, the fourier arrays contain all the m-space
+  !     * information for the subset of latitudes (ilatd) on each node.
+  !     * we can then proceed with the grid calculations in the ensuing
+  !     * "CORE" dynamics loop.
+  !
+  !     * abort if running with sublatitudes.
+  !
+  if (lond<lonsld)   call xit('GCM',-25)
 
-!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF)
-      DO J = 1, NTASK_D
-        IOFF=(J-1)*LOND
-        JOFF=(J-1)*NLATJD
-
-        CALL CORE15DI (J,   JOFF,
+  !$omp parallel do schedule(dynamic,1),private(j,ioff,joff)
+  do j = 1, ntask_d
+    ioff=(j-1)*lond
+    joff=(j-1)*nlatjd
+    !ignoreLint(20)
+    call core15di (j,   joff, &
 #ifdef with_MPI_
-     1  FOUR1DJ,   NLEVI,
+                  four1dj,   nlevi, &
 
 #endif
 #ifndef with_MPI_
-     1  FOUR1D,    NLEVI,
+                  four1d,    nlevi, &
 #endif
-     2 ITRSPEC,  NTRSPEC,
-     3  ALFMOD,     SREF,    SPOW,    SMIN,    QMIN,
+                  itrspec,  ntrspec, &
+                  alfmod,     sref,    spow,    smin,    qmin, &
 #ifdef with_MPI_
-     4 FOURD1J,  FOURD2J, FOURD3J,  NLEVO1,  NLEVO2,  NLEVO3      )
+                  fourd1j,  fourd2j, fourd3j,  nlevo1,  nlevo2,  nlevo3)
 #endif
 #ifndef with_MPI_
-     4 FOURD1,   FOURD2,  FOURD3,   NLEVO1,  NLEVO2,  NLEVO3      )
+                  fourd1,   fourd2,  fourd3,   nlevo1,  nlevo2,  nlevo3)
 #endif
 
-      ENDDO
-!$OMP END PARALLEL DO
-C
+                       end do
+    !$omp end parallel do
+    !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_cored   = timer(date_time)
@@ -3969,18 +4150,18 @@ C
       wc_cored   = wc_cored   + (w2_cored - w1_cored)
 #endif
 #ifdef with_MPI_
-C
-C     * convert from some latitudes, all m => all latitudes, some m.
-C
-      NL2 = 2*NLEVO1
-      call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD1J,FOURD1M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET)
-      NL2 = 2*NLEVO2
-      call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD2J,FOURD2M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET)
-      NL2 = 2*NLEVO3
-      call spec_bwd_xfer2(NL2,ILATD,NLATD,LM,LMTOTAL,FOURD3J,FOURD3M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET)
+!
+!     * convert from some latitudes, all m => all latitudes, some m.
+!
+      nl2 = 2*nlevo1
+      call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd1j,fourd1m, &
+                     sbuf,sz,soffset,roffset)
+      nl2 = 2*nlevo2
+      call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd2j,fourd2m, &
+                     sbuf,sz,soffset,roffset)
+      nl2 = 2*nlevo3
+      call spec_bwd_xfer2(nl2,ilatd,nlatd,lm,lmtotal,fourd3j,fourd3m, &
+                     sbuf,sz,soffset,roffset)
 #endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -3988,248 +4169,249 @@ C
       w1_legbd   = w2_specbxd
       wc_specbxd = wc_specbxd + (w2_specbxd - w1_specbxd)
 #endif
-C
-C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE LATITUDE
-C     * INFORMATION FOR THE SUBSET OF M-SPACE (LM) ON EACH NODE.
-C     * WE CAN THEN PROCEED WITH THE LEGENDRE TRANSFORMATION BACK TO
-C     * SPECTRAL SPACE.
-C
-C     * GET THE MEMORY DYNAMICALLY FOR THE LOCAL ARRAY SPTP.
-C     * THE RELEASE OF THE MEMORY WILL BE DONE AFTER THE SWAPPING.
-C
-      NLEV=3*ILEV+LEVS+NTRSPEC*ILEV+2
-      ALLOCATE(SPTP(NLEV,LA))
-C
-C     * LEGENDRE TRANSFORM TO SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
-C     * OVER M-SPACE.
-C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
-C     * EQUALLY AMONG THE OPENMP PROCESSORS.
-C
-!$OMP PARALLEL DO SCHEDULE(STATIC),PRIVATE(MM,M,NA,NL,NR,NTOT)
-      DO MM= 1, LM
-        M   = MINDEX(MM)
-        NA  = LSRTOTAL(2,M)
-        NL  = LSR(1,MM)
-        NR  = LSR(1,MM+1)-1
-        NTOT= NR-NL+1
+    !
+    !     * at this point, the fourier arrays contain all the latitude
+    !     * information for the subset of m-space (lm) on each node.
+    !     * we can then proceed with the legendre transformation back to
+    !     * spectral space.
+    !
+    !     * get the memory dynamically for the local array sptp.
+    !     * the release of the memory will be done after the swapping.
+    !
+    nlev=3*ilev+levs+ntrspec*ilev+2
+    allocate(sptp(nlev,la))
+    !
+    !     * legendre transform to spectral space, distributed in parallel
+    !     * over m-space.
+    !     * note that "STATIC" scheduling is used to ensure work is divided
+    !     * equally among the openmp processors.
+    !
+    !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
+    do mm= 1, lm
+      m   = mindex(mm)
+      na  = lsrtotal(2,m)
+      nl  = lsr(1,mm)
+      nr  = lsr(1,mm+1)-1
+      ntot= nr-nl+1
 #ifdef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
-C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
-C
-        CALL LEGBD2(SPTP(1,NL),
-     1            FOURD1M(1,1,1,MM),FOURD2M(1,1,1,MM),FOURD3M(1,1,1,MM),
-     2            ALPDX(1,NA),DALPDX(1,NA),DELALPDX(1,NA),
-     3            WLDA,WOCSLDA,ILEV,LEVS,NLATD,
-     4            ITRSPEC,NTRSPEC,
-     5            M,NTOT)
+!
+!       * fourier output array should be local to each node and in
+!       * 1,lm,2,lm-1,... order, for spec_xfer routine.
+!
+        call legbd2(sptp(1,nl), &
+             fourd1m(1,1,1,mm),fourd2m(1,1,1,mm),fourd3m(1,1,1,mm), &
+             alpdx(1,na),dalpdx(1,na),delalpdx(1,na), &
+             wlda,wocslda,ilev,levs,nlatd, &
+             itrspec,ntrspec, &
+             m,ntot)
 #endif
 #ifndef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
-C       * USUAL 1,2,,,,LM ORDER.
-C
-        CALL LEGBD2(SPTP(1,NL),
-     1             FOURD1(1,1,1,M),FOURD2(1,1,1,M),FOURD3(1,1,1,M),
-     2             ALPDX(1,NA),DALPDX(1,NA),DELALPDX(1,NA),
-     3             WLDA,WOCSLDA,ILEV,LEVS,NLATD,
-     4             ITRSPEC,NTRSPEC,
-     5             M,NTOT)
+!
+!       * fourier output array should be over whole triangle in
+!       * usual 1,2,,,,lm order.
+!
+        call legbd2(sptp(1,nl), &
+              fourd1(1,1,1,m),fourd2(1,1,1,m),fourd3(1,1,1,m), &
+              alpdx(1,na),dalpdx(1,na),delalpdx(1,na), &
+              wlda,wocslda,ilev,levs,nlatd, &
+              itrspec,ntrspec, &
+              m,ntot)
 #endif
 
-      ENDDO
-!$OMP END PARALLEL DO
+    end do
+    !$omp end parallel do
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_legbd   = timer(date_time)
       w1_postdyn = w2_legbd
       wc_legbd   = wc_legbd + (w2_legbd - w1_legbd)
 #endif
-C
-      CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,UNITF)
-      DEALLOCATE(SPTP)
-C=====================================================================
-C     * PERFORM AN IMPLICIT TIMESTEP MINUS THE PHYSICS
-C     * TENDENCIES. THESE WILL BE ADDED EXPLICITLY LATER JUST
-C     * BEFORE THE HORIZONTAL DIFFUSION.
+    !
+    call swaptf(tt,sptp,wrkt,la,nlev,unitf)
+    deallocate(sptp)
+    !=====================================================================
+    !     * perform an implicit timestep minus the physics
+    !     * tendencies. these will be added explicitly later just
+    !     * before the horizontal diffusion.
 
-      ALLOCATE(SC(LEN_MAXD))
+    allocate(sc(len_maxd))
 
-      CALL NOUVAL3(
-     1             P, C, T, ES, PS, TRAC, ITRSPEC, NTRSPEC,
-     2             LR, LA, LM, LSR, ILEV, LEVSPEC, LMTOTAL,
-     3             PT, CT, TT, EST, PST, TRACT,
-     4             SC(ID(15)), SC(ID(15)),
-     5             OSIILA, DEL2LA,
-     6             AM, BM, CMM,
-     7             PHIS,TREF,RGAS,DT
-     8                                                           )
+    call nouval3( &
+                     p, c, t, es, ps, trac, itrspec, ntrspec, &
+                     lr, la, lm, lsr, ilev, levspec, lmtotal, &
+                     pt, ct, tt, est, pst, tract, &
+                     sc(id(15)), sc(id(15)), &
+                     osiila, del2la, &
+                     am, bm, cmm, &
+                     phis,tref,rgas,dt &
+                     )
 
-      DEALLOCATE(SC)
+    deallocate(sc)
 
-C     * INITIALIZED TENDENCIES BASED ON ABOVE NEW VALUES SO THAT
-C     * THESE ADDED TO PHYSICS TENDENCIES AND MULTIPLIED BY
-C     * 2.*DELT WILL GIVE NEW PREDICTED VALUES.
+    !     * initialized tendencies based on above new values so that
+    !     * these added to physics tendencies and multiplied by
+    !     * 2.*delt will give new predicted values.
 
-      TWODTI=1./(2.*DT)
-      DO 296 MNK=1,ILEV*LA
-          TT(MNK)=T(MNK)*TWODTI
-          PT(MNK)=P(MNK)*TWODTI
-          CT(MNK)=C(MNK)*TWODTI
-  296 CONTINUE
+    twodti=1./(2.*dt)
+    do mnk=1,ilev*la
+      tt(mnk)=t(mnk)*twodti
+      pt(mnk)=p(mnk)*twodti
+      ct(mnk)=c(mnk)*twodti
+    end do ! loop 296
 
-      DO 297 MNK=1,LEVS*LA
-          EST(MNK)=ES(MNK)*TWODTI
-  297 CONTINUE
+    do mnk=1,levs*la
+      est(mnk)=es(mnk)*twodti
+    end do ! loop 297
 
-      DO 298 N=1,NTRSPEC
-      DO 298 MNK=1,ILEV*LA
-          TRACT(MNK,N)=TRAC(MNK,N)*TWODTI
-  298 CONTINUE
+    do n=1,ntrspec
+      do mnk=1,ilev*la
+        tract(mnk,n)=trac(mnk,n)*twodti
+      end do
+    end do ! loop 298
 
 #if defined (dynrhs)
-c
-c     * calculate dynamics tendencies.
-c
-      DO MNK=1,ILEV*LA
-        PTD(MNK) = (P(MNK)-PX(MNK))*TWODTI
-        CTD(MNK) = (C(MNK)-CX(MNK))*TWODTI
-        TTD(MNK) = (T(MNK)-TX(MNK))*TWODTI
-      ENDDO
-C
-      DO MNK=1,LEVS*LA
-        ESTD(MNK) = (ES(MNK)-ESX(MNK))*TWODTI
-      ENDDO
-C
+!
+!     * calculate dynamics tendencies.
+!
+      do mnk=1,ilev*la
+        ptd(mnk) = (p(mnk)-px(mnk))*twodti
+        ctd(mnk) = (c(mnk)-cx(mnk))*twodti
+        ttd(mnk) = (t(mnk)-tx(mnk))*twodti
+      end do
+!
+      do mnk=1,levs*la
+        estd(mnk) = (es(mnk)-esx(mnk))*twodti
+      end do
+!
 #endif
 #if defined relax
-      if(kount.eq.kount_re) then
-         if(mynode.eq.0) then
-         write(6,*) "@@@ kount,kount_rs,kount_re,irx1,irx2 ",
-     1               kount,kount_rs,kount_re,irx1,irx2
+      if (kount==kount_re) then
+         if (mynode==0) then
+         write(6,*) "@@@ kount,kount_rs,kount_re,irx1,irx2 ", &
+                kount,kount_rs,kount_re,irx1,irx2
          call flush(6)
-         endif
-c     permute indices
+         end if
+!     permute indices
          irx3=irx1
          irx1=irx2
          irx2=irx3
          kount_rs=kount_rs+kchunk
          kount_re=kount_re+kchunk
-	 if(mynode.eq.0)print *,'kount_re=',kount_re
+    if (mynode==0)print *,'kount_re=',kount_re
          call tstamp(kount_re,delt,iyr0,imn0,idy0,ihr0,iymdh0)
-	 if(mynode.eq.0)print *,'iymdh0_spc=',iymdh0
+    if (mynode==0)print *,'iymdh0_spc=',iymdh0
 
-         if(relax_spc.eq.1)then
-c     get the reanalysis data at this time.
-          CALL GETSPN(IORELAX_SPC,ANL_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
-     1                LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
-     2                NC4TO8("LNSP"),-1,OK)
-          IF (.NOT.OK)  CALL XIT('GETANAL',-10)
-          DO L=1,ILEV
-           CALL GETSPN(IORELAX_SPC,ANL_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
-     2            NC4TO8("TEMP"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETANAL',-11)
-          enddo
-          DO L=1,ILEV
-           CALL GETSPN(IORELAX_SPC,ANL_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
-     2            NC4TO8("VORT"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETANAL',-12)
-           CALL GETSPN(IORELAX_SPC,ANL_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
-     2            NC4TO8(" DIV"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETANAL',-13)
-          enddo
-          DO L=1,ILEV
-          CALL GETSPN(IORELAX_SPC,ANL_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0,
-     2            NC4TO8("  ES"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETANAL',-14)
-          enddo
-        endif ! relax_spc
+         if (relax_spc==1) then
+!     get the reanalysis data at this time.
+          call getspn(iorelax_spc,anl_ps(1,irx2),gll,latotal,lmtotal, &
+                 la,lm,lsrtotal,nc4to8("SPEC"),iymdh0, &
+                 nc4to8("LNSP"),-1,ok)
+          if (.not.ok)  call xit('GETANAL',-10)
+          do l=1,ilev
+           call getspn(iorelax_spc,anl_t(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0, &
+             nc4to8("TEMP"),-1,ok)
+             if (.not.ok)  call xit('GETANAL',-11)
+          end do
+          do l=1,ilev
+           call getspn(iorelax_spc,anl_p(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0, &
+             nc4to8("VORT"),-1,ok)
+             if (.not.ok)  call xit('GETANAL',-12)
+           call getspn(iorelax_spc,anl_c(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0, &
+             nc4to8(" DIV"),-1,ok)
+             if (.not.ok)  call xit('GETANAL',-13)
+          end do
+          do l=1,ilev
+          call getspn(iorelax_spc,anl_es(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0, &
+             nc4to8("  ES"),-1,ok)
+             if (.not.ok)  call xit('GETANAL',-14)
+          end do
+        end if ! relax_spc
 
-        if(relax_spc_bc.eq.1)then
-c     get tendency climatologies at this time
+        if (relax_spc_bc==1) then
+!     get tendency climatologies at this time
           iymdh0_clm=mod(iymdh0,1000000)+1971000000
-          if(mynode.eq.0)print *,'iymdh0_clm=',iymdh0_clm
-          CALL GETSPN(IORELAX_TSPC,ANC_PS(1,irx2),GLL,LATOTAL,LMTOTAL,
-     1                LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
-     2                NC4TO8("LNSP"),-1,OK)
-          IF (.NOT.OK)  CALL XIT('GETCLIM',-10)
-          DO L=1,ILEV
-           CALL GETSPN(IORELAX_TSPC,ANC_T(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
-     2            NC4TO8("TEMP"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETCLIM',-11)
-          enddo
-          DO L=1,ILEV
-           CALL GETSPN(IORELAX_TSPC,ANC_P(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
-     2            NC4TO8("VORT"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETCLIM',-12)
-           CALL GETSPN(IORELAX_TSPC,ANC_C(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
-     2            NC4TO8(" DIV"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETCLIM',-13)
-          enddo
-          DO L=1,ILEV
-          CALL GETSPN(IORELAX_TSPC,ANC_ES(1,L,irx2),GLL,LATOTAL,LMTOTAL,
-     1            LA,LM,LSRTOTAL,NC4TO8("SPEC"),iymdh0_clm,
-     2            NC4TO8("  ES"),-1,OK)
-             IF (.NOT.OK)  CALL XIT('GETCLIM',-14)
-          enddo
-        endif ! relax_spc_bc
-      endif
-c
+          if (mynode==0)print *,'iymdh0_clm=',iymdh0_clm
+          call getspn(iorelax_tspc,anc_ps(1,irx2),gll,latotal,lmtotal, &
+                 la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_clm, &
+                 nc4to8("LNSP"),-1,ok)
+          if (.not.ok)  call xit('GETCLIM',-10)
+          do l=1,ilev
+           call getspn(iorelax_tspc,anc_t(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_clm, &
+             nc4to8("TEMP"),-1,ok)
+             if (.not.ok)  call xit('GETCLIM',-11)
+          end do
+          do l=1,ilev
+           call getspn(iorelax_tspc,anc_p(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_clm, &
+             nc4to8("VORT"),-1,ok)
+             if (.not.ok)  call xit('GETCLIM',-12)
+           call getspn(iorelax_tspc,anc_c(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_clm, &
+             nc4to8(" DIV"),-1,ok)
+             if (.not.ok)  call xit('GETCLIM',-13)
+          end do
+          do l=1,ilev
+          call getspn(iorelax_tspc,anc_es(1,l,irx2),gll,latotal,lmtotal, &
+             la,lm,lsrtotal,nc4to8("SPEC"),iymdh0_clm, &
+             nc4to8("  ES"),-1,ok)
+             if (.not.ok)  call xit('GETCLIM',-14)
+          end do
+        end if ! relax_spc_bc
+      end if
+!
       rlx1=float(kount_re-kount)/rkchunk
       rlx2=float(kount-kount_rs)/rkchunk
-      if(mynode.eq.0)print *,'rlx1,2=',rlx1,rlx2
+      if (mynode==0)print *,'rlx1,2=',rlx1,rlx2
 
-      if(relax_spc.eq.1)then
+      if (relax_spc==1) then
        do l=1,la
-          TND_PS(l)=rlx1*ANL_PS(l,irx1)+rlx2*ANL_PS(l,irx2)
-       enddo
+          tnd_ps(l)=rlx1*anl_ps(l,irx1)+rlx2*anl_ps(l,irx2)
+       end do
        do i=1,ilev
           do l=1,la
              li=(i-1)*la+l
-             TND_T(li) =rlx1*ANL_T(l,i,irx1)+rlx2*ANL_T(l,i,irx2)
-             TND_P(li) =rlx1*ANL_P(l,i,irx1)+rlx2*ANL_P(l,i,irx2)
-             TND_C(li) =rlx1*ANL_C(l,i,irx1)+rlx2*ANL_C(l,i,irx2)
-          enddo
-       enddo
+             tnd_t(li) =rlx1*anl_t(l,i,irx1)+rlx2*anl_t(l,i,irx2)
+             tnd_p(li) =rlx1*anl_p(l,i,irx1)+rlx2*anl_p(l,i,irx2)
+             tnd_c(li) =rlx1*anl_c(l,i,irx1)+rlx2*anl_c(l,i,irx2)
+          end do
+       end do
        do i=1,levs
           do l=1,la
              li=(i-1)*la+l
-             TND_ES(li)=rlx1*ANL_ES(l,i,irx1)+rlx2*ANL_ES(l,i,irx2)
-          enddo
-       enddo
-      endif ! relax_spc
+             tnd_es(li)=rlx1*anl_es(l,i,irx1)+rlx2*anl_es(l,i,irx2)
+          end do
+       end do
+      end if ! relax_spc
 
-      if(relax_spc_bc.eq.1)then
+      if (relax_spc_bc==1) then
        do l=1,la
-          TNC_PS(l)=rlx1*ANC_PS(l,irx1)+rlx2*ANC_PS(l,irx2)
-       enddo
+          tnc_ps(l)=rlx1*anc_ps(l,irx1)+rlx2*anc_ps(l,irx2)
+       end do
        do i=1,ilev
           do l=1,la
              li=(i-1)*la+l
-             TNC_T(li) =rlx1*ANC_T(l,i,irx1)+rlx2*ANC_T(l,i,irx2)
-             TNC_P(li) =rlx1*ANC_P(l,i,irx1)+rlx2*ANC_P(l,i,irx2)
-             TNC_C(li) =rlx1*ANC_C(l,i,irx1)+rlx2*ANC_C(l,i,irx2)
-          enddo
-       enddo
+             tnc_t(li) =rlx1*anc_t(l,i,irx1)+rlx2*anc_t(l,i,irx2)
+             tnc_p(li) =rlx1*anc_p(l,i,irx1)+rlx2*anc_p(l,i,irx2)
+             tnc_c(li) =rlx1*anc_c(l,i,irx1)+rlx2*anc_c(l,i,irx2)
+          end do
+       end do
        do i=1,levs
           do l=1,la
              li=(i-1)*la+l
-             TNC_ES(li)=rlx1*ANC_ES(l,i,irx1)+rlx2*ANC_ES(l,i,irx2)
-          enddo
-       enddo
-      endif ! relax_spc_bc
+             tnc_es(li)=rlx1*anc_es(l,i,irx1)+rlx2*anc_es(l,i,irx2)
+          end do
+       end do
+      end if ! relax_spc_bc
 
-c     work out nudging increments
+!     work out nudging increments
        do i=1,ilev
           do l=1,la
-             if(itrunc_tnd.eq.1) then
+             if (itrunc_tnd==1) then
                 fct_t_p=real(truncf_p(l))
                 fct_t_c=real(truncf_c(l))
                 fct_t_t=real(truncf_t(l))
@@ -4237,8 +4419,8 @@ c     work out nudging increments
                 fct_t_p=1.
                 fct_t_c=1.
                 fct_t_t=1.
-             endif
-             if(itrunc_anl.eq.1) then
+             end if
+             if (itrunc_anl==1) then
                 fct_a_p=real(truncf_p(l))
                 fct_a_c=real(truncf_c(l))
                 fct_a_t=real(truncf_t(l))
@@ -4246,250 +4428,250 @@ c     work out nudging increments
                 fct_a_p=1.
                 fct_a_c=1.
                 fct_a_t=1.
-             endif
+             end if
              li=(i-1)*la+l
 
-             if(relax_spc.eq.1)then
-c apply vertical profile here
-             TND_T(li)=taui_t*fct_t_t*fhprof_t(i)*
-     +            (fct_a_t*TND_T(li)-T(li))
-             TND_P(li)=taui_p*fct_t_p*fgprof_p(i)*
-     +            (fct_a_p*TND_P(li)-P(li))
-             TND_C(li)=taui_c*fct_t_c*fgprof_c(i)*
-     +            (fct_a_c*TND_C(li)-C(li))
+             if (relax_spc==1) then
+! apply vertical profile here
+             tnd_t(li)=taui_t*fct_t_t*fhprof_t(i)* &
+             (fct_a_t*tnd_t(li)-t(li))
+             tnd_p(li)=taui_p*fct_t_p*fgprof_p(i)* &
+             (fct_a_p*tnd_p(li)-p(li))
+             tnd_c(li)=taui_c*fct_t_c*fgprof_c(i)* &
+             (fct_a_c*tnd_c(li)-c(li))
            else
-c set tenndencies to zero if no relaxation
-             TND_T(li) =0.
-             TND_P(li) =0.
-             TND_C(li) =0.
-           endif ! relax_spc
+! set tenndencies to zero if no relaxation
+             tnd_t(li) =0.
+             tnd_p(li) =0.
+             tnd_c(li) =0.
+           end if ! relax_spc
 
-           if(relax_spc_bc.eq.1)then
-c add climatological tendencies T/P/C
-             TND_T(li)=TND_T(li)+fct_t_t*(TNC_T(li))
-             TND_P(li)=TND_P(li)+fct_t_p*(TNC_P(li))
-             TND_C(li)=TND_C(li)+fct_t_c*(TNC_C(li))
-           endif ! relax_spc_bc
-          enddo
-       enddo
+           if (relax_spc_bc==1) then
+! add climatological :: tendencies t/p/c
+             tnd_t(li)=tnd_t(li)+fct_t_t*(tnc_t(li))
+             tnd_p(li)=tnd_p(li)+fct_t_p*(tnc_p(li))
+             tnd_c(li)=tnd_c(li)+fct_t_c*(tnc_c(li))
+           end if ! relax_spc_bc
+          end do
+       end do
        do i=1,levs
           do l=1,la
-             if(itrunc_tnd.eq.1) then
+             if (itrunc_tnd==1) then
                 fct_t_es=real(truncf_es(l))
              else
                 fct_t_es=1.
-             endif
-             if(itrunc_anl.eq.1) then
+             end if
+             if (itrunc_anl==1) then
                 fct_a_es=real(truncf_es(l))
              else
                 fct_a_es=1.
-             endif
+             end if
              li=(i-1)*la+l
 
-             if(relax_spc.eq.1)then
-c     apply vertical profile here
-               TND_ES(li)=taui_es*fct_t_es*fhprof_e(i)*
-     +            (fct_a_es*TND_ES(li)-ES(li))
+             if (relax_spc==1) then
+!     apply vertical profile here
+               tnd_es(li)=taui_es*fct_t_es*fhprof_e(i)* &
+             (fct_a_es*tnd_es(li)-es(li))
              else
-c     set tendencies to zero if no relaxation
-               TND_ES(li)=0.
-             endif ! relax_spc
+!     set tendencies to zero if no relaxation
+               tnd_es(li)=0.
+             end if ! relax_spc
 
-             if(relax_spc_bc.eq.1)then
-c     add climatological tendencies ES
-               TND_ES(li)=TND_ES(li)+fct_t_es*(TNC_ES(li))
-             endif ! relax_spc_bc
-          enddo
-       enddo
-c
+             if (relax_spc_bc==1) then
+!     add climatological :: tendencies es
+               tnd_es(li)=tnd_es(li)+fct_t_es*(tnc_es(li))
+             end if ! relax_spc_bc
+          end do
+       end do
+!
        do l=1,la
-          if(itrunc_tnd.eq.1) then
+          if (itrunc_tnd==1) then
              fct_t_ps=real(truncf_ps(l))
           else
              fct_t_ps=1.
-          endif
-          if(itrunc_anl.eq.1) then
+          end if
+          if (itrunc_anl==1) then
              fct_a_ps=real(truncf_ps(l))
           else
              fct_a_ps=1.
-          endif
+          end if
 
-          if(relax_spc.eq.1)then
-            TND_PS(l)=taui_ps*fct_t_ps*
-     +         (fct_a_ps*TND_PS(l)-PS(l))
+          if (relax_spc==1) then
+            tnd_ps(l)=taui_ps*fct_t_ps* &
+          (fct_a_ps*tnd_ps(l)-ps(l))
           else
-            TND_PS(l)=0.
-          endif ! relax_spc
+            tnd_ps(l)=0.
+          end if ! relax_spc
 
-          if(relax_spc_bc.eq.1)then
-c     add climatological tendencies PS
-            TND_PS(l)=TND_PS(l)+fct_t_ps*(TNC_PS(l))
-          endif ! relax_spc_bc
-       enddo
-c
-      if(LSSP) then
-c     save the nudging increments every time they are calculated
-         call PUTSPTND(NUPR,TND_PS,TND_P,TND_C,TND_T,TND_ES,
-     1        ANL_PS,ANL_P,ANL_C,ANL_T,ANL_ES,
-     1        KOUNT,LA,LRLMT,ILEV,LEVSPEC,LS,LH,
-     2        LSRTOTAL,LATOTAL,LMTOTAL,GLL)
-      endif
-c
-c     adjust surface pressure here (no zero component) since not updated
-c     after this point.
-c
-      IF(MYNODE.EQ.0) then
-         do mnk=2,LA
-            ps(mnk)=ps(mnk)+relax_ps*TND_PS(MNK)
-         enddo
+          if (relax_spc_bc==1) then
+!     add climatological :: tendencies ps
+            tnd_ps(l)=tnd_ps(l)+fct_t_ps*(tnc_ps(l))
+          end if ! relax_spc_bc
+       end do
+!
+      if (lssp) then
+!     save the nudging increments every time they are calculated
+         call putsptnd(nupr,tnd_ps,tnd_p,tnd_c,tnd_t,tnd_es, &
+         anl_ps,anl_p,anl_c,anl_t,anl_es, &
+         kount,la,lrlmt,ilev,levspec,ls,lh, &
+         lsrtotal,latotal,lmtotal,gll)
+      end if
+!
+!     adjust surface pressure here (no zero component) since not updated
+!     after this point.
+!
+      if (mynode==0) then
+         do mnk=2,la
+            ps(mnk)=ps(mnk)+relax_ps*tnd_ps(mnk)
+         end do
       else
-         do mnk=1,LA
-            ps(mnk)=ps(mnk)+relax_ps*TND_PS(MNK)
-         enddo
-      endif
-c
-c     add nudging tendencies to TT,PT,CT,EST so that they come in
-c     later with physics tendencies in swapt
-c
+         do mnk=1,la
+            ps(mnk)=ps(mnk)+relax_ps*tnd_ps(mnk)
+         end do
+      end if
+!
+!     add nudging tendencies to tt,pt,ct,est so that they come in
+!     later with physics tendencies in swapt
+!
       do i=1,ilev
          do l=1,la
             mnk=(i-1)*la+l
-            TT(MNK)=TT(MNK)+relax_t*TND_T(MNK)
-            PT(MNK)=PT(MNK)+relax_p*TND_P(MNK)
-            CT(MNK)=CT(MNK)+relax_c*TND_C(MNK)
-         ENDDO
-      ENDDO
-c
+            tt(mnk)=tt(mnk)+relax_t*tnd_t(mnk)
+            pt(mnk)=pt(mnk)+relax_p*tnd_p(mnk)
+            ct(mnk)=ct(mnk)+relax_c*tnd_c(mnk)
+         end do
+      end do
+!
       do i=1,levs
          do l=1,la
             mnk=(i-1)*la+l
-            EST(MNK)=EST(MNK)+relax_es*TND_ES(MNK)
-         ENDDO
-      enddo
+            est(mnk)=est(mnk)+relax_es*tnd_es(mnk)
+         end do
+      end do
 
-c     read next time step (ocean)
-      if(kount.eq.kount_re_ocn) then
-        if(mynode.eq.0)print *,
-     1       "kount,kount_rs_ocn,kount_re_ocn,irx1_ocn,irx2_ocn ",
-     2        kount,kount_rs_ocn,kount_re_ocn,irx1_ocn,irx2_ocn
-c     permute indices
+!     read next time step (ocean)
+      if (kount==kount_re_ocn) then
+        if (mynode==0)print *, &
+        "kount,kount_rs_ocn,kount_re_ocn,irx1_ocn,irx2_ocn ", &
+         kount,kount_rs_ocn,kount_re_ocn,irx1_ocn,irx2_ocn
+!     permute indices
         irx3_ocn=irx1_ocn
         irx1_ocn=irx2_ocn
         irx2_ocn=irx3_ocn
         kount_rs_ocn=kount_rs_ocn+kchunk_ocn
         kount_re_ocn=kount_re_ocn+kchunk_ocn
-        call tstamp(kount_re_ocn,delt,
-     1       iyr0,imn0,idy0,ihr0,iymdh0_ocn)
+        call tstamp(kount_re_ocn,delt, &
+        iyr0,imn0,idy0,ihr0,iymdh0_ocn)
 
-        if(relax_ocn.eq.1)then
-c     get the reference data at this time.
-          if(mynode.eq.0)print *,'read SST',iymdh0_ocn
-          CALL GETGGBX(REF_SST(1,irx2_ocn),NC4TO8(" SST"),
-     1         -IORELAX_SST,LONSL+1,NLAT,iymdh0_ocn,-1,GLL)
-c     Use 1958-1962 climatology for years before 1958 (labeled as year 1957)
-          if(iyr0.lt.1958)then
+        if (relax_ocn==1) then
+!     get the reference data at this time.
+          if (mynode==0)print *,'read SST',iymdh0_ocn
+          call getggbx(ref_sst(1,irx2_ocn),nc4to8(" SST"), &
+          -iorelax_sst,lonsl+1,nlat,iymdh0_ocn,-1,gll)
+!     use 1958-1962 climatology for years before 1958 (labeled as year 1957)
+          if (iyr0<1958) then
             iymdh0_ocn_sicn=1957*1000000+imn0*10000+idy0*100+ihr0
           else
             iymdh0_ocn_sicn=iymdh0_ocn
-          endif
-          if(mynode.eq.0)print *,'read SICN',iymdh0_ocn_sicn
-          CALL GETGGBX(REF_SICN(1,irx2_ocn),NC4TO8("SICN"),
-     1         -IORELAX_SICN,LONSL+1,NLAT,iymdh0_ocn_sicn,-1,GLL)
-c     Re-use year 1948 for earlier years
-          if(iyr0.lt.1948)then
+          end if
+          if (mynode==0)print *,'read SICN',iymdh0_ocn_sicn
+          call getggbx(ref_sicn(1,irx2_ocn),nc4to8("SICN"), &
+          -iorelax_sicn,lonsl+1,nlat,iymdh0_ocn_sicn,-1,gll)
+!     re-use year 1948 for earlier years
+          if (iyr0<1948) then
             iymdh0_ocn_sic=mod(iymdh0_ocn,1000000)/100+19480000
           else
             iymdh0_ocn_sic=iymdh0_ocn/100
-          endif
-          if(mynode.eq.0)print *,'read SIC',iymdh0_ocn_sic
-          CALL GETGGBX(REF_SIC(1,irx2_ocn),NC4TO8(" SIC"),
-     1         -IORELAX_SIC,LONSL+1,NLAT,iymdh0_ocn_sic,-1,GLL)
-        endif ! relax_ocn
-      endif
+          end if
+          if (mynode==0)print *,'read SIC',iymdh0_ocn_sic
+          call getggbx(ref_sic(1,irx2_ocn),nc4to8(" SIC"), &
+          -iorelax_sic,lonsl+1,nlat,iymdh0_ocn_sic,-1,gll)
+        end if ! relax_ocn
+      end if
       rlx1_ocn=float(kount_re_ocn-kount)/rkchunk_ocn
       rlx2_ocn=float(kount-kount_rs_ocn)/rkchunk_ocn
-      if(mynode.eq.0)print *,'rlx1,2_ocn=',rlx1_ocn,rlx2_ocn
+      if (mynode==0)print *,'rlx1,2_ocn=',rlx1_ocn,rlx2_ocn
 
       fct_sst =taui_sst*rlx_sst
       fct_sic =taui_sic*rlx_sic
       fct_edge=taui_edge*rlx_sic
 
-      rho_ref=1025.             !  Reference density of salt water (kg/m^3)
-      cp=3990.                  !  Heat capacity of water at constant pressure (J/Kg/K)
-      depth=10.                 !  Depth of the upper ocean layer (m)
-      hv=2.501E6                !  Latent heat of vaporization (J kg-1)
-      hs=2.834E6                !  Latent heat of sublimation (J kg-1)
-      hf_fct= hs-hv             !  Latent heat of fusion (=HS-HV) (J kg-1)
+      rho_ref=1025.             !  reference density of salt water (kg/m^3)
+      cp=3990.                  !  heat capacity of water at constant pressure (j/kg/k)
+      depth=10.                 !  depth of the upper ocean layer (m)
+      hv=2.501e6                !  latent heat of vaporization (j kg-1)
+      hs=2.834e6                !  latent heat of sublimation (j kg-1)
+      hf_fct= hs-hv             !  latent heat of fusion (=hs-hv) (j kg-1)
 
-      cp_ua=depth*cp*rho_ref    !  Heat capacity per unit area of upper ocean layer
+      cp_ua=depth*cp*rho_ref    !  heat capacity per unit area of upper ocean layer
 
-      T_frz=271.2
+      t_frz=271.2
 
-C     determine the temperature change of upper ocean layer required to create sea ice
-c     dT_frz=45*hf_fct/cp_ua ! ~0.362 degree for 45 kg/m2
-c     dT_frz=1.0 ! set overshoot directly
+!     determine the temperature change of upper ocean layer required to create sea ice
+!     dt_frz=45*hf_fct/cp_ua ! ~0.362 degree for 45 kg/m2
+!     dt_frz=1.0 ! set overshoot directly
 
-      if(relax_ocn.eq.1)then
-c     interpolate to get obs_sst, obs_sicn, obs_sic
+      if (relax_ocn==1) then
+!     interpolate to get obs_sst, obs_sicn, obs_sic
       do i=1,ip0j
-c       obs_sst
-        if(abs(ref_sst(i,irx1_ocn)-1e38).gt.1e32.and.
-     1     abs(ref_sst(i,irx2_ocn)-1e38).gt.1e32)then
-          obs_sst(i)=rlx1_ocn*ref_sst(i,irx1_ocn)+
-     1               rlx2_ocn*ref_sst(i,irx2_ocn) ! obs sst
-c         do not allow sst values below the model freezing point
-c         (in case observations use a different T_frz value)
-          obs_sst(i)=max(T_frz,obs_sst(i))
+!       obs_sst
+        if (abs(ref_sst(i,irx1_ocn)-1e38)>1e32.and. &
+      abs(ref_sst(i,irx2_ocn)-1e38)>1e32) then
+          obs_sst(i)=rlx1_ocn*ref_sst(i,irx1_ocn)+ &
+                rlx2_ocn*ref_sst(i,irx2_ocn) ! obs sst
+!         do not allow sst values below the model freezing point
+!         (in case observations use a different t_frz value)
+          obs_sst(i)=max(t_frz,obs_sst(i))
         else
           obs_sst(i)=gtpat(i,iowat) ! set obs=mod if undefined (tendencies will be zero)
-        endif
+        end if
 
-c       obs_sicn
-        if(abs(ref_sicn(i,irx1_ocn)-1e38).gt.1e32.and.
-     1     abs(ref_sicn(i,irx2_ocn)-1e38).gt.1e32)then
-          obs_sicn(i)=rlx1_ocn*ref_sicn(i,irx1_ocn)+
-     1                rlx2_ocn*ref_sicn(i,irx2_ocn) ! obs sicn
+!       obs_sicn
+        if (abs(ref_sicn(i,irx1_ocn)-1e38)>1e32.and. &
+      abs(ref_sicn(i,irx2_ocn)-1e38)>1e32) then
+          obs_sicn(i)=rlx1_ocn*ref_sicn(i,irx1_ocn)+ &
+                 rlx2_ocn*ref_sicn(i,irx2_ocn) ! obs sicn
         else
           obs_sicn(i)=sicnpak(i) ! set obs=mod if undefined (tendencies will be zero)
-        endif
+        end if
 
-c       obs_sic
-        if(abs(ref_sic(i,irx1_ocn)-1e38).gt.1e32.and.
-     1     abs(ref_sic(i,irx2_ocn)-1e38).gt.1e32)then
-          obs_sic(i)=rlx1_ocn*ref_sic(i,irx1_ocn)+
-     1               rlx2_ocn*ref_sic(i,irx2_ocn) ! obs sic
+!       obs_sic
+        if (abs(ref_sic(i,irx1_ocn)-1e38)>1e32.and. &
+      abs(ref_sic(i,irx2_ocn)-1e38)>1e32) then
+          obs_sic(i)=rlx1_ocn*ref_sic(i,irx1_ocn)+ &
+                rlx2_ocn*ref_sic(i,irx2_ocn) ! obs sic
 
-c         consistency checks for observed SST and SIC/SICN
+!         consistency checks for observed sst and sic/sicn
 
-          if(obs_sicn(i).ge.0.15)then
-c           obs_sicn>15% - grid cell is considered ice-covered
-c           obs_sst(i)=T_frz    ! set SST to freezing point
+          if (obs_sicn(i)>=0.15) then
+!           obs_sicn>15% - grid cell is considered ice-covered
+!           obs_sst(i)=t_frz    ! set sst to freezing point
 
-c           minimum SIC
-            SIC_015=45.         ! minimum sea ice mass when SICN=0.15
-            SIC_100=90.         ! minimum sea ice mass when SICN=1.00 (interpolate linearly in 15%-100%)
-            SIC_MIN=SIC_015+(SIC_100-SIC_015)/0.85*(obs_sicn(i)-0.15)
+!           minimum sic
+            sic_015=45.         ! minimum sea ice mass when sicn=0.15
+            sic_100=90.         ! minimum sea ice mass when sicn=1.00 (interpolate linearly in 15%-100%)
+            sic_min=sic_015+(sic_100-sic_015)/0.85*(obs_sicn(i)-0.15)
 
-c           make SIC consistent with SICN (since SICN is better observed than SIC)
-            obs_sic(i)=max(SIC_MIN,obs_sic(i))
+!           make sic consistent with sicn (since sicn is better observed than sic)
+            obs_sic(i)=max(sic_min,obs_sic(i))
           else
-c           obs_sicn<15% - grid cell is considered open-water. set obs_sic=0.
-c           obs_sic(i)=0.
-c           obs_sicn<15% - grid cell is considered open-water. reduce smoothly obs_sic from 45. at 15% to 0.
-            SIC_015=45.         ! minimum sea ice mass when SICN=0.15
-            obs_sic(i)=SIC_015/0.15*obs_sicn(i)
-c            obs_sic(i)=max(SIC_015,obs_sic(i))/0.15*obs_sicn(i)
-          endif
+!           obs_sicn<15% - grid cell is considered open-water. set obs_sic=0.
+!           obs_sic(i)=0.
+!           obs_sicn<15% - grid cell is considered open-water. reduce smoothly obs_sic from 45. at 15% to 0.
+            sic_015=45.         ! minimum sea ice mass when sicn=0.15
+            obs_sic(i)=sic_015/0.15*obs_sicn(i)
+!            obs_sic(i)=max(sic_015,obs_sic(i))/0.15*obs_sicn(i)
+          end if
         else
           obs_sic(i)=sicpak(i) ! set obs=mod if undefined (tendencies will be zero)
-        endif
-      enddo
+        end if
+      end do
 
-c     compute heat tendencies
+!     compute heat tendencies
 
       do i=1,ip0j
-        fmw=FAREPAT(i,iowat)    ! model water fraction
-        fmi=FAREPAT(i,iosic)    ! model ice fraction
+        fmw=farepat(i,iowat)    ! model water fraction
+        fmi=farepat(i,iosic)    ! model ice fraction
         fmo=fmw+fmi             ! model ocean fraction
         fow=fmo*(1.-obs_sicn(i)) ! observed water fraction
         foi=fmo*obs_sicn(i)     ! observed ice fraction
@@ -4497,420 +4679,420 @@ c     compute heat tendencies
         fii=min(fmi,foi)        ! ice/ice fraction
         fwi=fmo-fww-fii         ! water/ice fraction
 
-        if (fmo.gt.0.5)then
-c       compute heat tendencies in grid cells well in the ocean
+        if (fmo>0.5) then
+!       compute heat tendencies in grid cells well in the ocean
 
-C       TBE? = heat fluxes due to SST difference
-          if(fww.gt.1.e-3)then
-c         model is open water, obs is open water
-            tnd_tbeg(i)=tnd_tbeg(i)
-     1           -fct_sst*cp_ua*(gtpat(i,iowat)-obs_sst(i))*fww/fmw
-          endif
-          if(fmw-fow.gt.1.e-3)then
-c         model is open water, obs is ice covered
-            tnd_tbei(i)=tnd_tbei(i)
-     1           -fct_sst*cp_ua*(gtpat(i,iowat)-T_frz)*fwi/fmw
-          endif
-          if(fow-fmw.gt.1.e-3)then
-c         model is ice covered, obs is open water
-C          tnd_tbes(i)=tnd_tbes(i)
-C     1         -fct_sst*cp_ua*(T_frz-obs_sst(i))*fwi/fmi
-            tnd_tbes(i)=tnd_tbes(i)
-     1           -fct_sst*cp_ua*(T_frz-obs_sst(i))*fwi/fmw
-          endif
+!       tbe? = heat fluxes due to sst difference
+          if (fww>1.e-3) then
+!         model is open water, obs is open water
+            tnd_tbeg(i)=tnd_tbeg(i) &
+            -fct_sst*cp_ua*(gtpat(i,iowat)-obs_sst(i))*fww/fmw
+          end if
+          if (fmw-fow>1.e-3) then
+!         model is open water, obs is ice covered
+            tnd_tbei(i)=tnd_tbei(i) &
+            -fct_sst*cp_ua*(gtpat(i,iowat)-t_frz)*fwi/fmw
+          end if
+          if (fow-fmw>1.e-3) then
+!         model is ice covered, obs is open water
+!          tnd_tbes(i)=tnd_tbes(i)
+!     1         -fct_sst*cp_ua*(t_frz-obs_sst(i))*fwi/fmi
+            tnd_tbes(i)=tnd_tbes(i) &
+            -fct_sst*cp_ua*(t_frz-obs_sst(i))*fwi/fmw
+          end if
 
-C       SBE? = heat fluxes due to sea ice difference
-          if(fii.gt.1.e-3)then
-c         model is ice covered, obs is ice covered (use fct_sic - weaker nudging)
-C          tnd_sbeg(i)=tnd_sbeg(i)
-C     1         +fct_sic*hf_fct*(sicpak(i)-obs_sic(i))*fii/fmi
-            tnd_sbeg(i)=tnd_sbeg(i)
-     1           +fct_sic*hf_fct*(sicpak(i)-obs_sic(i))*fii/fmw
-          endif
-          if(fmi-foi.gt.1.e-3)then
-c         model is ice covered, obs is open water (use fct_edge - stronger nudging)
-C          tnd_sbes(i)=tnd_sbes(i)
-C     1         +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmi
-            tnd_sbes(i)=tnd_sbes(i)
-     1           +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmw
-          endif
-          if(foi-fmi.gt.1.e-3)then
-c         model is open water, obs is ice covered (use fct_edge - stronger nudging)
-            tnd_sbei(i)=tnd_sbei(i)
-     1           +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmw
-          endif
-        endif
-      enddo
-      endif ! relax_ocn
+!       sbe? = heat fluxes due to sea ice difference
+          if (fii>1.e-3) then
+!         model is ice covered, obs is ice covered (use fct_sic - weaker nudging)
+!          tnd_sbeg(i)=tnd_sbeg(i)
+!     1         +fct_sic*hf_fct*(sicpak(i)-obs_sic(i))*fii/fmi
+            tnd_sbeg(i)=tnd_sbeg(i) &
+            +fct_sic*hf_fct*(sicpak(i)-obs_sic(i))*fii/fmw
+          end if
+          if (fmi-foi>1.e-3) then
+!         model is ice covered, obs is open water (use fct_edge - stronger nudging)
+!          tnd_sbes(i)=tnd_sbes(i)
+!     1         +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmi
+            tnd_sbes(i)=tnd_sbes(i) &
+            +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmw
+          end if
+          if (foi-fmi>1.e-3) then
+!         model is open water, obs is ice covered (use fct_edge - stronger nudging)
+            tnd_sbei(i)=tnd_sbei(i) &
+            +fct_edge*hf_fct*(sicpak(i)-obs_sic(i))*fwi/fmw
+          end if
+        end if
+      end do
+      end if ! relax_ocn
 
-      if(relax_ocn_bc.eq.1)then
-c     read next time step (ocean clim)
-      if(kount.eq.kount_re_ocn_clm) then
-         if(mynode.eq.0)print *,
-     1"kount,kount_rs_ocn_c,kount_re_ocn_c,irx1_ocn_c,irx2_ocn_c ",
-     2kount,kount_rs_ocn_clm,kount_re_ocn_clm,irx1_ocn_clm,irx2_ocn_clm
-c     permute indices
+      if (relax_ocn_bc==1) then
+!     read next time step (ocean clim)
+      if (kount==kount_re_ocn_clm) then
+         if (mynode==0)print *, &
+ "kount,kount_rs_ocn_c,kount_re_ocn_c,irx1_ocn_c,irx2_ocn_c ", &
+ kount,kount_rs_ocn_clm,kount_re_ocn_clm,irx1_ocn_clm,irx2_ocn_clm
+!     permute indices
          irx3_ocn_clm=irx1_ocn_clm
          irx1_ocn_clm=irx2_ocn_clm
          irx2_ocn_clm=irx3_ocn_clm
          kount_rs_ocn_clm=kount_rs_ocn_clm+kchunk_ocn_clm
          kount_re_ocn_clm=kount_re_ocn_clm+kchunk_ocn_clm
-         call tstamp(kount_rs_ocn_clm,delt,
-     1               iyr0,imn0,idy0,ihr0,iymdh0_ocn_clm)
+         call tstamp(kount_rs_ocn_clm,delt, &
+                iyr0,imn0,idy0,ihr0,iymdh0_ocn_clm)
          iymdh0_ocn_clm=mod(iymdh0_ocn_clm,1000000)+1971000000
-         if(mynode.eq.0)print *,'iymdh0_ocn_clm=',iymdh0_ocn_clm
+         if (mynode==0)print *,'iymdh0_ocn_clm=',iymdh0_ocn_clm
 
-c     read climatological tendencies
-         if(mynode.eq.0)print *,'read TBEG',iymdh0_ocn_clm
-         CALL GETGGBX(TNC_TBEG,NC4TO8("TBEG"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-         CALL GETGGBX(TNC_TBEI,NC4TO8("TBEI"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-         CALL GETGGBX(TNC_TBES,NC4TO8("TBES"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-         CALL GETGGBX(TNC_SBEG,NC4TO8("SBEG"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-         CALL GETGGBX(TNC_SBEI,NC4TO8("SBEI"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-         CALL GETGGBX(TNC_SBES,NC4TO8("SBES"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_ocn_clm,-1,GLL)
-      endif
-      endif ! relax_ocn_bc
+!     read climatological :: tendencies
+         if (mynode==0)print *,'read TBEG',iymdh0_ocn_clm
+         call getggbx(tnc_tbeg,nc4to8("TBEG"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+         call getggbx(tnc_tbei,nc4to8("TBEI"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+         call getggbx(tnc_tbes,nc4to8("TBES"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+         call getggbx(tnc_sbeg,nc4to8("SBEG"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+         call getggbx(tnc_sbei,nc4to8("SBEI"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+         call getggbx(tnc_sbes,nc4to8("SBES"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_ocn_clm,-1,gll)
+      end if
+      end if ! relax_ocn_bc
 
-c     read next time step (land)
-      if(kount.eq.kount_re_lnd) then
-         if(mynode.eq.0)print *,
-     1       "kount,kount_rs_lnd,kount_re_lnd,irx1_lnd,irx2_lnd ",
-     2        kount,kount_rs_lnd,kount_re_lnd,irx1_lnd,irx2_lnd
-c     permute indices
+!     read next time step (land)
+      if (kount==kount_re_lnd) then
+         if (mynode==0)print *, &
+        "kount,kount_rs_lnd,kount_re_lnd,irx1_lnd,irx2_lnd ", &
+         kount,kount_rs_lnd,kount_re_lnd,irx1_lnd,irx2_lnd
+!     permute indices
          irx3_lnd=irx1_lnd
          irx1_lnd=irx2_lnd
          irx2_lnd=irx3_lnd
          kount_rs_lnd=kount_rs_lnd+kchunk_lnd
          kount_re_lnd=kount_re_lnd+kchunk_lnd
-         call tstamp(kount_re_lnd,delt,
-     1               iyr0,imn0,idy0,ihr0,iymdh0_lnd)
+         call tstamp(kount_re_lnd,delt, &
+                iyr0,imn0,idy0,ihr0,iymdh0_lnd)
          iymdh0_lnd=iyr0*10000+imn0*100+idy0
-         if(mynode.eq.0)print *,'iymdh0_lnd=',iymdh0_lnd
+         if (mynode==0)print *,'iymdh0_lnd=',iymdh0_lnd
 
-         if(relax_tg1.eq.1)then
-           if(iyr0.ge.1958)then
-c          SOIT data are available only from 1958...
-             if(mynode.eq.0)print *,'read SOIT',iymdh0_lnd
-             CALL GETGGBX(REF_TG1(1,irx2_lnd),NC4TO8("SOIT"),
-     1            -IORELAX_TG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
+         if (relax_tg1==1) then
+           if (iyr0>=1958) then
+!          soit data are available only from 1958...
+             if (mynode==0)print *,'read SOIT',iymdh0_lnd
+             call getggbx(ref_tg1(1,irx2_lnd),nc4to8("SOIT"), &
+             -iorelax_tg1,lonsl+1,nlat,iymdh0_lnd,0,gll)
            else
-             if(mynode.eq.0)print *,'set SOIT=1e38'
+             if (mynode==0)print *,'set SOIT=1e38'
              do i=1,ip0j
-               REF_TG1(i,irx2_lnd)=1e38
-             enddo
-           endif
-         endif ! relax_tg1
+               ref_tg1(i,irx2_lnd)=1e38
+             end do
+           end if
+         end if ! relax_tg1
 
-         if(relax_wg1.eq.1)then
-           if(iyr0.ge.1958)then
-c          SOIM data are available only from 1958...
-             if(mynode.eq.0)print *,'read SOIM',iymdh0_lnd
-             CALL GETGGBX(REF_WG1(1,irx2_lnd),NC4TO8("SOIM"),
-     1            -IORELAX_WG1,LONSL+1,NLAT,iymdh0_lnd,0,GLL)
+         if (relax_wg1==1) then
+           if (iyr0>=1958) then
+!          soim data are available only from 1958...
+             if (mynode==0)print *,'read SOIM',iymdh0_lnd
+             call getggbx(ref_wg1(1,irx2_lnd),nc4to8("SOIM"), &
+             -iorelax_wg1,lonsl+1,nlat,iymdh0_lnd,0,gll)
            else
-             if(mynode.eq.0)print *,'set SOIM=1e38'
+             if (mynode==0)print *,'set SOIM=1e38'
              do i=1,ip0j
-               REF_WG1(i,irx2_lnd)=1e38
-             enddo
-           endif
-         endif ! relax_wg1
-      endif
+               ref_wg1(i,irx2_lnd)=1e38
+             end do
+           end if
+         end if ! relax_wg1
+      end if
       rlx1_lnd=float(kount_re_lnd-kount)/rkchunk_lnd
       rlx2_lnd=float(kount-kount_rs_lnd)/rkchunk_lnd
-      if(mynode.eq.0)print *,'rlx1,2_lnd=',rlx1_lnd,rlx2_lnd
+      if (mynode==0)print *,'rlx1,2_lnd=',rlx1_lnd,rlx2_lnd
 
-c     read next time step (land clim)
-      if(kount.eq.kount_re_lnd_clm) then
-         if(mynode.eq.0)print *,
-     1"kount,kount_rs_lnd_c,kount_re_lnd_c,irx1_lnd_c,irx2_lnd_c ",
-     2 kount,kount_rs_lnd_clm,kount_re_lnd_clm,irx1_lnd_clm,irx2_lnd_clm
-c     permute indices
+!     read next time step (land clim)
+      if (kount==kount_re_lnd_clm) then
+         if (mynode==0)print *, &
+ "kount,kount_rs_lnd_c,kount_re_lnd_c,irx1_lnd_c,irx2_lnd_c ", &
+  kount,kount_rs_lnd_clm,kount_re_lnd_clm,irx1_lnd_clm,irx2_lnd_clm
+!     permute indices
          irx3_lnd_clm=irx1_lnd_clm
          irx1_lnd_clm=irx2_lnd_clm
          irx2_lnd_clm=irx3_lnd_clm
          kount_rs_lnd_clm=kount_rs_lnd_clm+kchunk_lnd_clm
          kount_re_lnd_clm=kount_re_lnd_clm+kchunk_lnd_clm
-         call tstamp(kount_re_lnd_clm,delt,
-     1               iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
+         call tstamp(kount_re_lnd_clm,delt, &
+                iyr0,imn0,idy0,ihr0,iymdh0_lnd_clm)
          iymdh0_lnd_clm=mod(iymdh0_lnd_clm,1000000)+1971000000
-         if(mynode.eq.0)print *,'iymdh0_lnd_clm3=',iymdh0_lnd_clm
+         if (mynode==0)print *,'iymdh0_lnd_clm3=',iymdh0_lnd_clm
 
-         if(relax_tg1_bc.eq.1)then
-         if(mynode.eq.0)print *,'iymdh0_lnd_clm3 TTG1=',iymdh0_lnd_clm
-         CALL GETGGBX(REC_TG1(1,irx2_lnd_clm),NC4TO8("TTG1"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
-         endif ! relax_tg1_bc
+         if (relax_tg1_bc==1) then
+         if (mynode==0)print *,'iymdh0_lnd_clm3 TTG1=',iymdh0_lnd_clm
+         call getggbx(rec_tg1(1,irx2_lnd_clm),nc4to8("TTG1"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_lnd_clm,-1,gll)
+         end if ! relax_tg1_bc
 
-         if(relax_wg1_bc.eq.1)then
-         if(mynode.eq.0)print *,'iymdh0_lnd_clm3 TWG1=',iymdh0_lnd_clm
-         CALL GETGGBX(REC_WG1(1,irx2_lnd_clm),NC4TO8("TWG1"),
-     1        -IORELAX_TGRD,LONSL+1,NLAT,iymdh0_lnd_clm,-1,GLL)
-         endif ! relax_wg1_bc
-      endif
+         if (relax_wg1_bc==1) then
+         if (mynode==0)print *,'iymdh0_lnd_clm3 TWG1=',iymdh0_lnd_clm
+         call getggbx(rec_wg1(1,irx2_lnd_clm),nc4to8("TWG1"), &
+         -iorelax_tgrd,lonsl+1,nlat,iymdh0_lnd_clm,-1,gll)
+         end if ! relax_wg1_bc
+      end if
       rlx1_lnd_clm=float(kount_re_lnd_clm-kount)/rkchunk_lnd_clm
       rlx2_lnd_clm=float(kount-kount_rs_lnd_clm)/rkchunk_lnd_clm
-      if(mynode.eq.0)print *,'rlx1,2_lnd_clm=',rlx1_lnd_clm,rlx2_lnd_clm
+      if (mynode==0)print *,'rlx1,2_lnd_clm=',rlx1_lnd_clm,rlx2_lnd_clm
 
-C     Soil temperature
+!     soil temperature
 
-      if(relax_tg1.eq.1)then
-c     interpolate to get obs_tg1
+      if (relax_tg1==1) then
+!     interpolate to get obs_tg1
       do i=1,ip0j
-c       upper soil level
-        if(DPTHPAK(i).gt.0.) then
-          if(abs(ref_tg1(i,irx1_lnd)-1e38).gt.1e32.and.
-     1       abs(ref_tg1(i,irx2_lnd)-1e38).gt.1e32)then
-            obs_tg1(i)=rlx1_lnd*ref_tg1(i,irx1_lnd)+
-     1                 rlx2_lnd*ref_tg1(i,irx2_lnd) ! obs tg1
+!       upper soil level
+        if (dpthpak(i)>0.) then
+          if (abs(ref_tg1(i,irx1_lnd)-1e38)>1e32.and. &
+        abs(ref_tg1(i,irx2_lnd)-1e38)>1e32) then
+            obs_tg1(i)=rlx1_lnd*ref_tg1(i,irx1_lnd)+ &
+                  rlx2_lnd*ref_tg1(i,irx2_lnd) ! obs tg1
           else
             obs_tg1(i)=1e38
-          endif
+          end if
         else
           obs_tg1(i)=1e38
-        endif
-      enddo
-      endif ! relax_tg1
+        end if
+      end do
+      end if ! relax_tg1
 
-      if(relax_tg1_bc.eq.1)then
-c     interpolate to get climatological tnc_tg1
+      if (relax_tg1_bc==1) then
+!     interpolate to get climatological :: tnc_tg1
       do i=1,ip0j
-c       upper soil level
-        if(DPTHPAK(i).gt.0.) then
-          if(abs(rec_tg1(i,irx1_lnd_clm)-1e38).gt.1e32.and.
-     1       abs(rec_tg1(i,irx2_lnd_clm)-1e38).gt.1e32)then
-            tnc_tg1(i)=rlx1_lnd_clm*rec_tg1(i,irx1_lnd_clm)+
-     1                 rlx2_lnd_clm*rec_tg1(i,irx2_lnd_clm) ! tnc tg1
+!       upper soil level
+        if (dpthpak(i)>0.) then
+          if (abs(rec_tg1(i,irx1_lnd_clm)-1e38)>1e32.and. &
+        abs(rec_tg1(i,irx2_lnd_clm)-1e38)>1e32) then
+            tnc_tg1(i)=rlx1_lnd_clm*rec_tg1(i,irx1_lnd_clm)+ &
+                  rlx2_lnd_clm*rec_tg1(i,irx2_lnd_clm) ! tnc tg1
           else
             tnc_tg1(i)=1e38
-          endif
+          end if
         else
           tnc_tg1(i)=1e38
-        endif
-      enddo
-      endif ! relax_tg1_bc
+        end if
+      end do
+      end if ! relax_tg1_bc
 
-      if(relax_tg1.eq.1.or.relax_tg1_bc.eq.1)then
+      if (relax_tg1==1.or.relax_tg1_bc==1) then
         fct_tg1=delt*taui_tg1
         do i=1,ip0j
-c     upper soil level
-          if(DPTHPAK(i).gt.0.) then
-            if(relax_tg1.eq.1)then
-C     TG1 = upper soil layer temperature tendency
-              if(abs(obs_tg1(i)-1e38).gt.1e32)then
+!     upper soil level
+          if (dpthpak(i)>0.) then
+            if (relax_tg1==1) then
+!     tg1 = upper soil layer temperature tendency
+              if (abs(obs_tg1(i)-1e38)>1e32) then
                 tnd_tg1(i)=-fct_tg1*(tgpak(i,1)-obs_tg1(i))
               else
                 tnd_tg1(i)=0.
-              endif
+              end if
             else
               tnd_tg1(i)=0.
-            endif ! relax_tg1
+            end if ! relax_tg1
 
-            if(relax_tg1_bc.eq.1)then
-c     add climatological tendency
-              if(abs(tnc_tg1(i)-1e38).gt.1e32) then
+            if (relax_tg1_bc==1) then
+!     add climatological :: tendency
+              if (abs(tnc_tg1(i)-1e38)>1e32) then
                 tnd_tg1(i)=tnd_tg1(i)+tnc_tg1(i)
-              endif
-            endif ! relax_tg1_bc
+              end if
+            end if ! relax_tg1_bc
 
-c     apply TG1 tendency
-            do k=1,NTLD
+!     apply tg1 tendency
+            do k=1,ntld
               tgpat(i,k,1)=tgpat(i,k,1)+tnd_tg1(i)
-            enddo
-          endif
-        enddo
+            end do
+          end if
+        end do
 
-c     save TTG1 nudging tendencies (6-hourly instanteneous values)
-        if(LSGG) then
-          CALL PUTGG(OBS_TG1,LONSL+1,ILAT,KHEM,NUPR,
-     1         KOUNT,NUPR,NC4TO8("OTG1"),LG(1),GLL,WRKS)
-          CALL PUTGG(TND_TG1,LONSL+1,ILAT,KHEM,NUPR,
-     1         KOUNT,NUPR,NC4TO8("TTG1"),LG(1),GLL,WRKS)
-        endif
-      endif ! relax_tg1 || relax_tg1_bc
+!     save ttg1 nudging tendencies (6-hourly instanteneous values)
+        if (lsgg) then
+          call putgg(obs_tg1,lonsl+1,ilat,khem,nupr, &
+          kount,nupr,nc4to8("OTG1"),lg(1),gll,wrks)
+          call putgg(tnd_tg1,lonsl+1,ilat,khem,nupr, &
+          kount,nupr,nc4to8("TTG1"),lg(1),gll,wrks)
+        end if
+      end if ! relax_tg1 || relax_tg1_bc
 
-C     Soil moisture
+!     soil moisture
 
-      if(relax_wg1.eq.1)then
-c     interpolate to get obs_wg1
+      if (relax_wg1==1) then
+!     interpolate to get obs_wg1
       do i=1,ip0j
-c       upper soil level
-        if(DPTHPAK(i).gt.0.) then
-          if(abs(ref_wg1(i,irx1_lnd)-1e38).gt.1e32.and.
-     1       abs(ref_wg1(i,irx2_lnd)-1e38).gt.1e32)then
-            obs_wg1(i)=rlx1_lnd*ref_wg1(i,irx1_lnd)+
-     1                 rlx2_lnd*ref_wg1(i,irx2_lnd) ! obs wg1 (volumetric fraction)
+!       upper soil level
+        if (dpthpak(i)>0.) then
+          if (abs(ref_wg1(i,irx1_lnd)-1e38)>1e32.and. &
+        abs(ref_wg1(i,irx2_lnd)-1e38)>1e32) then
+            obs_wg1(i)=rlx1_lnd*ref_wg1(i,irx1_lnd)+ &
+                  rlx2_lnd*ref_wg1(i,irx2_lnd) ! obs wg1 (volumetric fraction)
           else
             obs_wg1(i)=1e38
-          endif
+          end if
         else
           obs_wg1(i)=1e38
-        endif
-      enddo
-      endif ! relax_wg1
+        end if
+      end do
+      end if ! relax_wg1
 
-      if(relax_wg1_bc.eq.1)then
-c     interpolate to get climatological tnc_wg1
+      if (relax_wg1_bc==1) then
+!     interpolate to get climatological :: tnc_wg1
       do i=1,ip0j
-c       upper soil level
-        if(DPTHPAK(i).gt.0.) then
-          if(abs(rec_wg1(i,irx1_lnd_clm)-1e38).gt.1e32 .and.
-     1       abs(rec_wg1(i,irx2_lnd_clm)-1e38).gt.1e32)then
-            tnc_wg1(i)=rlx1_lnd_clm*rec_wg1(i,irx1_lnd_clm)+
-     1                 rlx2_lnd_clm*rec_wg1(i,irx2_lnd_clm) ! tnc wg1
+!       upper soil level
+        if (dpthpak(i)>0.) then
+          if (abs(rec_wg1(i,irx1_lnd_clm)-1e38)>1e32 .and. &
+        abs(rec_wg1(i,irx2_lnd_clm)-1e38)>1e32) then
+            tnc_wg1(i)=rlx1_lnd_clm*rec_wg1(i,irx1_lnd_clm)+ &
+                  rlx2_lnd_clm*rec_wg1(i,irx2_lnd_clm) ! tnc wg1
           else
             tnc_wg1(i)=1e38
-          endif
+          end if
         else
           tnc_wg1(i)=1e38
-        endif
-      enddo
-      endif ! relax_wg1_bc
+        end if
+      end do
+      end if ! relax_wg1_bc
 
-      if(relax_wg1.eq.1.or.relax_wg1_bc.eq.1)then
+      if (relax_wg1==1.or.relax_wg1_bc==1) then
         fct_wg1=delt*taui_wg1
         do i=1,ip0j
-c     upper soil level
-          if(DPTHPAK(i).gt.0.) then
-C         total soil moisture (liquid + frozen)
+!     upper soil level
+          if (dpthpak(i)>0.) then
+!         total soil moisture (liquid + frozen)
             wglf=wglpak(i,1)+wgfpak(i,1)
 
-C         liquid and frozen soil moisture fractions (preserved when applying volumetric fraction tendency)
-            if(wglf.gt.0.)then
+!         liquid and frozen soil moisture fractions (preserved when applying volumetric fraction tendency)
+            if (wglf>0.) then
               rwgl=wglpak(i,1)/wglf
               rwgf=1.-rwgl
             else
               rwgl=1.           ! use all liquid if no moisture at all
               rwgf=0.
-            endif
-C         factor to convert total moisture to volumetric fraction
-            wglf2vfsm=(rwgl/RHOW+rwgf/RHOICE)/DZGPAK(i,1)
-C         compute model volumetric fraction of soil moisture
+            end if
+!         factor to convert total moisture to volumetric fraction
+            wglf2vfsm=(rwgl/rhow+rwgf/rhoice)/dzgpak(i,1)
+!         compute model volumetric fraction of soil moisture
             vfsm=wglf*wglf2vfsm
 
-            if(relax_wg1.eq.1)then
-C     WG1 = upper soil layer volumetric fraction of soil moisture tendency
-              if(abs(obs_wg1(i)-1e38).gt.1e32)then
+            if (relax_wg1==1) then
+!     wg1 = upper soil layer volumetric fraction of soil moisture tendency
+              if (abs(obs_wg1(i)-1e38)>1e32) then
                 tnd_wg1(i)=-fct_wg1*(vfsm-obs_wg1(i))
               else
                 tnd_wg1(i)=0.
-              endif
+              end if
             else
               tnd_wg1(i)=0.
-            endif ! relax_wg1
+            end if ! relax_wg1
 
-            if(relax_wg1_bc.eq.1)then
-c         add climatological tendency
-              if(abs(tnc_wg1(i)-1e38).gt.1e32) then
+            if (relax_wg1_bc==1) then
+!         add climatological :: tendency
+              if (abs(tnc_wg1(i)-1e38)>1e32) then
                 tnd_wg1(i)=tnd_wg1(i)+tnc_wg1(i)
-              endif
-            endif ! relax_wg1_bc
+              end if
+            end if ! relax_wg1_bc
 
-c     apply WG1 tendency
-C          if(mynode.eq.0)print *,'i,vfsm old=',i,vfsm
+!     apply wg1 tendency
+!          if (mynode==0)print *,'i,vfsm old=',i,vfsm
             vfsm=vfsm+tnd_wg1(i)
-C          if(mynode.eq.0)print *,'i,vfsm new=',i,vfsm
+!          if (mynode==0)print *,'i,vfsm new=',i,vfsm
 
-c         convert new vfsm to total WGL+WGF
-C          if(mynode.eq.0)print *,'i,wglf old=',i,wglf
+!         convert new vfsm to total wgl+wgf
+!          if (mynode==0)print *,'i,wglf old=',i,wglf
             wglf=vfsm/wglf2vfsm
-C          if(mynode.eq.0)print *,'i,wglf new=',i,wglf
+!          if (mynode==0)print *,'i,wglf new=',i,wglf
 
-c         split WGLF into WGL/WGF (keep the same ratio between WGL and WGF)
-C          if(mynode.eq.0)print *,'i,wgl,wgf old=',
-C     1         i,wglpak(i,1),wgfpak(i,1)
+!         split wglf into wgl/wgf (keep the same ratio between wgl and wgf)
+!          if (mynode==0)print *,'i,wgl,wgf old=',
+!     1         i,wglpak(i,1),wgfpak(i,1)
             wglpak(i,1)=wglf*rwgl
             wgfpak(i,1)=wglf*rwgf
-C          if(mynode.eq.0)print *,'i,wgl,wgf new=',
-C     1         i,wglpak(i,1),wgfpak(i,1)
-          endif
-        enddo
+!          if (mynode==0)print *,'i,wgl,wgf new=',
+!     1         i,wglpak(i,1),wgfpak(i,1)
+          end if
+        end do
 
-c     save TWG1 nudging tendencies (6-hourly instanteneous values)
-        if(LSGG) then
-          CALL PUTGG(OBS_WG1,LONSL+1,ILAT,KHEM,NUPR,
-     1         KOUNT,NUPR,NC4TO8("OWG1"),LG(1),GLL,WRKS)
-          CALL PUTGG(TND_WG1,LONSL+1,ILAT,KHEM,NUPR,
-     1         KOUNT,NUPR,NC4TO8("TWG1"),LG(1),GLL,WRKS)
-        endif
-      endif ! relax_wg1 || relax_wg1_bc
+!     save twg1 nudging tendencies (6-hourly instanteneous values)
+        if (lsgg) then
+          call putgg(obs_wg1,lonsl+1,ilat,khem,nupr, &
+          kount,nupr,nc4to8("OWG1"),lg(1),gll,wrks)
+          call putgg(tnd_wg1,lonsl+1,ilat,khem,nupr, &
+          kount,nupr,nc4to8("TWG1"),lg(1),gll,wrks)
+        end if
+      end if ! relax_wg1 || relax_wg1_bc
 #endif
 
-C     * CALCULATE PSI,CHI FROM,VORT,DIV FOR UPCOMING PHYSICS
-C     * LOOP.
+    !     * calculate psi,chi from,vort,div for upcoming physics
+    !     * loop.
 
-      CALL QDTFPC3 (P,C,P,C,RNS2LA,LA,ILEV,-1)
-C
-C     * SWAP PROGNOSTIC SPECTRAL DATA TO FORMAT MORE SUITABLE FOR
-C     * TRANSFORMS. THE RESULT IS STORED IN WORK ARRAYS "SPEC1"/"SPEC2".
-C
-      CALL SWAPF(SPEC1,SPEC2,
-     1           PS,P,C,T,ES,TRAC,FVORT,
-     2           LA,ILEV,LEVS,NTRSPEC,WRKT,HOSKF)
-C==================================================================
+    call qdtfpc3 (p,c,p,c,rns2la,la,ilev,-1)
+    !
+    !     * swap prognostic spectral data to format more suitable for
+    !     * transforms. the result is stored in work arrays "SPEC1"/"SPEC2".
+    !
+    call swapf(spec1,spec2, &
+                   ps,p,c,t,es,trac,fvort, &
+                   la,ilev,levs,ntrspec,wrkt,hoskf)
+    !==================================================================
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_postdyn = timer(date_time)
       w1_legfp   = w2_postdyn
       wc_postdyn = wc_postdyn + (w2_postdyn - w1_postdyn)
 #endif
-C
-C     * LEGENDRE TRANSFORM FROM SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
-C     * OVER M-SPACE.
-C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
-C     * EQUALLY AMONG THE OPENMP PROCESSORS.
-C
-!$OMP PARALLEL DO SCHEDULE(STATIC),PRIVATE(MM,M,NA,NL,NR,NTOT)
-      DO MM= 1, LM
-        M   = MINDEX(MM)
-        NA  = LSRTOTAL(2,M)
-        NL  = LSR(1,MM)
-        NR  = LSR(1,MM+1)-1
-        NTOT= NR-NL+1
+    !
+    !     * legendre transform from spectral space, distributed in parallel
+    !     * over m-space.
+    !     * note that "STATIC" scheduling is used to ensure work is divided
+    !     * equally among the openmp processors.
+    !
+    !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
+    do mm= 1, lm
+      m   = mindex(mm)
+      na  = lsrtotal(2,m)
+      nl  = lsr(1,mm)
+      nr  = lsr(1,mm+1)-1
+      ntot= nr-nl+1
 #ifdef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
-C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
-C
-        CALL LEGF2(FOUR1PM(1,1,1,MM),SPEC1(1,NL),SPEC2(1,NL),
-     1             ILEV,LEVS,
-     2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
-     3             NLAT,ITRSPEC,NTRSPEC,
-     4             M,NTOT)
+!
+!       * fourier output array should be local to each node and in
+!       * 1,lm,2,lm-1,... order, for spec_xfer routine.
+!
+        call legf2(four1pm(1,1,1,mm),spec1(1,nl),spec2(1,nl), &
+              ilev,levs, &
+              alp(1,na),dalp(1,na),delalp(1,na), &
+              nlat,itrspec,ntrspec, &
+              m,ntot)
 #endif
 #ifndef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
-C       * USUAL 1,2,,,,LM ORDER.
-C
-        CALL LEGF2(FOUR1P(1,1,1,M),SPEC1(1,NL),SPEC2(1,NL),
-     1             ILEV,LEVS,
-     2             ALP(1,NA),DALP(1,NA),DELALP(1,NA),
-     3             NLAT,ITRSPEC,NTRSPEC,
-     4             M,NTOT)
+!
+!       * fourier output array should be over whole triangle in
+!       * usual 1,2,,,,lm order.
+!
+        call legf2(four1p(1,1,1,m),spec1(1,nl),spec2(1,nl), &
+              ilev,levs, &
+              alp(1,na),dalp(1,na),delalp(1,na), &
+              nlat,itrspec,ntrspec, &
+              m,ntot)
 #endif
 
-      ENDDO
-!$OMP END PARALLEL DO
+    end do
+    !$omp end parallel do
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_legfp   = timer(date_time)
       w1_specfxp = w2_legfp
       wc_legfp   = wc_legfp + (w2_legfp - w1_legfp)
 #endif
-C
+    !
 #ifdef with_MPI_
-C
-c     * convert from all latitudes, some m => some latitudes, all m.
-C
-      NL2 = 2*NLEVI
-      call spec_fwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOUR1PM,FOUR1PJ,
-     1                    SBUF,SZ,SOFFSET,ROFFSET)
+!
+!     * convert from all latitudes, some m => some latitudes, all m.
+!
+      nl2 = 2*nlevi
+      call spec_fwd_xfer2(nl2,ilat,nlat,lm,lmtotal,four1pm,four1pj, &
+                     sbuf,sz,soffset,roffset)
 #endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -4918,82 +5100,81 @@ C
       w1_corep   = w2_specfxp
       wc_specfxp = wc_specfxp + (w2_specfxp - w1_specfxp)
 #endif
-C
-C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE M-SPACE
-C     * INFORMATION FOR THE SUBSET OF LATITUDES (ILAT) ON EACH NODE.
-C     * WE CAN THEN PROCEED WITH THE GRID CALCULATIONS IN THE ENSUING
-C     * "CORE" PHYSICS LOOP.
-C
-C     * ABORT IF RUNNING WITH SUBLATITUDES.
-C
-      IF(LONP.LT.LONSL)   CALL XIT('GCM',-27)
-C
-!$OMP PARALLEL DO SCHEDULE(DYNAMIC,1),PRIVATE(J,IOFF,JOFF,IOFFZ,JOFFZ)
-      DO J = 1, NTASK_P
-        IOFF=(J-1)*LONP
-        JOFF=(J-1)*NLATJ
-        IL1=1
-        IL2=LONP
-        IOFFZ=(J-1)*LONSZ
-        JOFFZ=(J-1)*NLATJ
-        IL1Z=1
-        IL2Z=LONSZ
+    !
+    !     * at this point, the fourier arrays contain all the m-space
+    !     * information for the subset of latitudes (ilat) on each node.
+    !     * we can then proceed with the grid calculations in the ensuing
+    !     * "CORE" physics loop.
+    !
+    !     * abort if running with sublatitudes.
+    !
+    if (lonp<lonsl)   call xit('GCM',-27)
+    !
+    !$omp parallel do schedule(dynamic,1),private(j,ioff,joff,ioffz,joffz)
+    do j = 1, ntask_p
+      ioff=(j-1)*lonp
+      joff=(j-1)*nlatj
+      il1=1
+      il2=lonp
+      ioffz=(j-1)*lonsz
+      joffz=(j-1)*nlatj
+      il1z=1
+      il2z=lonsz
 #if defined use_cosp
-      CALL ALLOCATE_COSP_ACC_ARRAYS(ILG,ILEV,NXLOC,
-     1                              NCERES,MISR_N_CTH,
-     2                              a_numModisTauBins,
-     3                         a_numModisPressureBins,
-     4                           a_numModisReffLiqBins,
-     5                            a_numModisReffIceBins)
-      CALL ALLOCATE_COSP_SWATH_ACC_ARRAYS(ILG,ILEV,NXLOC,NCERES)
+      call allocate_cosp_acc_arrays(ilg,ilev,nxloc, &
+                               nceres,misr_n_cth, &
+                               a_nummodistaubins, &
+                          a_nummodispressurebins, &
+                            a_nummodisreffliqbins, &
+                             a_nummodisrefficebins)
+      call allocate_cosp_swath_acc_arrays(ilg,ilev,nxloc,nceres)
 #endif
 
-        CALL CORE18P (J, IOFF,     JOFF, IOFFZ, JOFFZ,
+      call core18p (j, ioff,     joff, ioffz, joffz, &
 #ifdef with_MPI_
-     1 FOUR1PJ,   NLEVI,
+                    four1pj,   nlevi, &
 #endif
 #ifndef with_MPI_
-     1 FOUR1P,    NLEVI,
+                    four1p,    nlevi, &
 #endif
-     2 ENVELOP, GSPONG, GNOGWDS, GNOGWDH, GNOGWDM, NCDIM, NADIM, LMAM,
-     3    LCSW,   LCLW,  LSCOSP, ALFMOD,
-
-     4     IL1,    IL2,     IL1Z, IL2Z, LEV,
-     5  ITRVAR,ITRAFLX, NTRSPEC,     INP,  ISULF,  IEXPLVOL, IVTAU,
-     X  NTRACP, IAIND,
-     6    IGWD, NAZMTH,    NHAR,
-     7   KOUNT,    GMT,     DAY,     DT,
-     8   QREFL,  QREFU,    SREF,    SPOW,   SMIN,   QMIN,
-     9 TOTENERJ,  QMOMJ,  TFICQJ, TRACOLJ,  TMOMJ, TFICXJ, TPHSXJ,
-     + TSCALJ, SCALJ,
+                    envelop, gspong, gnogwds, gnogwdh, gnogwdm, ncdim, nadim, lmam, &
+                    lcsw,   lclw,  lscosp, alfmod, &
+                    il1,    il2,     il1z, il2z, lev, &
+                    itrvar,itraflx, ntrspec,     inp,  isulf,  iexplvol, ivtau, &
+                    ntracp, iaind, &
+                    igwd, nazmth,    nhar, &
+                    kount,    gmt,     day,     dt, &
+                    qrefl,  qrefu,    sref,    spow,   smin,   qmin, &
+                    totenerj,  qmomj,  tficqj, tracolj,  tmomj, tficxj, tphsxj, &
+                    tscalj, scalj, &
 #ifdef with_MPI_
-     A FOURP1J,  NLEVOP                                          )
+                    fourp1j,  nlevop)
 #endif
 #ifndef with_MPI_
-     A FOURP1,   NLEVOP                                          )
+                    fourp1,   nlevop)
 #endif
 
 #if defined use_cosp
-      CALL DEALLOCATE_COSP_ACC_ARRAYS()
-      CALL DEALLOCATE_COSP_SWATH_ACC_ARRAYS()
+      call deallocate_cosp_acc_arrays()
+      call deallocate_cosp_swath_acc_arrays()
 #endif
-      ENDDO
-!$OMP END PARALLEL DO
-C
+      end do
+      !$omp end parallel do
+      !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_corep   = timer(date_time)
       w1_specbxp = w2_corep
       wc_corep   = wc_corep   + (w2_corep - w1_corep)
 #endif
-C
+      !
 #ifdef with_MPI_
-C
-C     * convert from all latitudes, some m => some latitudes, all m.
-C
-      NL2 = 2*NLEVOP
-      call spec_bwd_xfer2(NL2,ILAT,NLAT,LM,LMTOTAL,FOURP1J,FOURP1M,
-     1                    SBUF,SZ,SOFFSET,ROFFSET)
+!
+!     * convert from all latitudes, some m => some latitudes, all m.
+!
+      nl2 = 2*nlevop
+      call spec_bwd_xfer2(nl2,ilat,nlat,lm,lmtotal,fourp1j,fourp1m, &
+                     sbuf,sz,soffset,roffset)
 #endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
@@ -5001,472 +5182,472 @@ C
       w1_legbp   = w2_specbxp
       wc_specbxp = wc_specbxp + (w2_specbxp - w1_specbxp)
 #endif
-C
-C     * AT THIS POINT, THE FOURIER ARRAYS CONTAIN ALL THE LATITUDE
-C     * INFORMATION FOR THE SUBSET OF M-SPACE (LM) ON EACH NODE.
-C     * WE CAN THEN PROCEED WITH THE LEGENDRE TRANSFORMATION BACK TO
-C     * SPECTRAL SPACE.
-C
-C     * GET THE MEMORY DYNAMICALLY FOR THE LOCAL ARRAY SPTP.
-C     * THE RELEASE OF THE MEMORY WILL BE DONE AFTER THE SWAPPING.
-C
-      NLEV=3*ILEV+LEVS+NTRSPEC*ILEV
-      ALLOCATE(SPTP(NLEV,LA))
-C
-C     * LEGENDRE TRANSFORM TO SPECTRAL SPACE, DISTRIBUTED IN PARALLEL
-C     * OVER M-SPACE.
-C     * NOTE THAT "STATIC" SCHEDULING IS USED TO ENSURE WORK IS DIVIDED
-C     * EQUALLY AMONG THE OPENMP PROCESSORS.
-C
-!$OMP PARALLEL DO SCHEDULE(STATIC),PRIVATE(MM,M,NA,NL,NR,NTOT)
-      DO MM= 1, LM
-        M   = MINDEX(MM)
-        NA  = LSRTOTAL(2,M)
-        NL  = LSR(1,MM)
-        NR  = LSR(1,MM+1)-1
-        NTOT= NR-NL+1
+      !
+      !     * at this point, the fourier arrays contain all the latitude
+      !     * information for the subset of m-space (lm) on each node.
+      !     * we can then proceed with the legendre transformation back to
+      !     * spectral space.
+      !
+      !     * get the memory dynamically for the local array sptp.
+      !     * the release of the memory will be done after the swapping.
+      !
+      nlev=3*ilev+levs+ntrspec*ilev
+      allocate(sptp(nlev,la))
+      !
+      !     * legendre transform to spectral space, distributed in parallel
+      !     * over m-space.
+      !     * note that "STATIC" scheduling is used to ensure work is divided
+      !     * equally among the openmp processors.
+      !
+      !$omp parallel do schedule(static),private(mm,m,na,nl,nr,ntot)
+      do mm= 1, lm
+        m   = mindex(mm)
+        na  = lsrtotal(2,m)
+        nl  = lsr(1,mm)
+        nr  = lsr(1,mm+1)-1
+        ntot= nr-nl+1
 #ifdef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE LOCAL TO EACH NODE AND IN
-C       * 1,LM,2,LM-1,... ORDER, FOR SPEC_XFER ROUTINE.
-C
-        CALL LEGBP2(SPTP(1,NL),
-     1              FOURP1M(1,1,1,MM),
-     2              ALPX(1,NA),DALPX(1,NA),
-     3              WLA,WOCSLA,ILEV,LEVS,NLAT,
-     4              ITRSPEC,NTRSPEC,
-     5              M,NTOT)
+!
+!       * fourier output array should be local to each node and in
+!       * 1,lm,2,lm-1,... order, for spec_xfer routine.
+!
+        call legbp2(sptp(1,nl), &
+               fourp1m(1,1,1,mm), &
+               alpx(1,na),dalpx(1,na), &
+               wla,wocsla,ilev,levs,nlat, &
+               itrspec,ntrspec, &
+               m,ntot)
 #endif
 #ifndef with_MPI_
-C
-C       * FOURIER OUTPUT ARRAY SHOULD BE OVER WHOLE TRIANGLE IN
-C       * USUAL 1,2,,,,LM ORDER.
-C
-        CALL LEGBP2(SPTP(1,NL),
-     1              FOURP1(1,1,1,M),
-     2              ALPX(1,NA),DALPX(1,NA),
-     3              WLA,WOCSLA,ILEV,LEVS,NLAT,
-     4              ITRSPEC,NTRSPEC,
-     5              M,NTOT)
+!
+!       * fourier output array should be over whole triangle in
+!       * usual 1,2,,,,lm order.
+!
+        call legbp2(sptp(1,nl), &
+               fourp1(1,1,1,m), &
+               alpx(1,na),dalpx(1,na), &
+               wla,wocsla,ilev,levs,nlat, &
+               itrspec,ntrspec, &
+               m,ntot)
 #endif
 
-      ENDDO
-!$OMP END PARALLEL DO
-C
-      CALL SWAPTF(TT,SPTP,WRKT,LA,NLEV,HOSKF)
-      DEALLOCATE(SPTP)
+      end do
+      !$omp end parallel do
+      !
+      call swaptf(tt,sptp,wrkt,la,nlev,hoskf)
+      deallocate(sptp)
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_legbp   = timer(date_time)
       w1_postphs = w2_legbp
       wc_legbp   = wc_legbp   + (w2_legbp - w1_legbp)
 #endif
-C
-C     * FINALIZATION OF THE CONTRIBUTION OF EACH LATITUDE SET (TASK)
-C     * TO THE TOTAL ACCUMULATORS FOR ENERGETICS, FIXERS ECT..
-C     * THEY WERE ALL INITIALIZED TO ZERO AT THE BEGIN OF SECTION 3
-C     * JUST BEFORE THE S-L LATITUDE LOOP.
-C
-C     * USING MPI_ALLGATHER TO PERFORM THE SAME CALCULATION ON ALL NODES
-C     * IN THE SAME ORDER.
-C
-      DO J = 1, NTASK_P
-        XFER % BWGK(J)  = BWGK(J)
-        XFER % QFSO(J)  = QFSO(J)
-C
-        DO L=1,ILEV
-           XFER % TOTENERJ(L,1,J) = TOTENERJ(L,1,J)
-           XFER % TOTENERJ(L,2,J) = TOTENERJ(L,2,J)
-           XFER % TOTENERJ(L,3,J) = TOTENERJ(L,3,J)
-           XFER % TOTENERJ(L,4,J) = TOTENERJ(L,4,J)
-           XFER % TOTENERJ(L,5,J) = TOTENERJ(L,5,J)
-           XFER % TOTENERJ(L,6,J) = TOTENERJ(L,6,J)
-           XFER % TOTENERJ(L,7,J) = TOTENERJ(L,7,J)
-           XFER % TFICQJ  (L,J)   = TFICQJ  (L,J)
-           XFER % QMOMJ   (L,J)   = QMOMJ   (L,J)
-           XFER % SCALJ   (L,J)   = SCALJ   (L,J)
-        ENDDO
-C
-        DO N=1,NTRAC
-           DO L=1,ILEV
-              XFER % TRACOLJ(L,N,J) = TRACOLJ(L,N,J)
-              XFER % TMOMJ  (L,N,J) = TMOMJ  (L,N,J)
-              XFER % TSCALJ (L,N,J) = TSCALJ (L,N,J)
-              XFER % TFICXJ (L,N,J) = TFICXJ (L,N,J)
-              XFER % TPHSXJ (L,N,J) = TPHSXJ (L,N,J)
-           ENDDO
-           XFER % XSFX(N,J)  = XSFX(N,J)
-           XFER % XTVI(N,J)  = XTVI(N,J)
-        ENDDO
-      ENDDO
+      !
+      !     * finalization of the contribution of each latitude set (task)
+      !     * to the total accumulators for energetics, fixers ect..
+      !     * they were all initialized to zero at the begin of section 3
+      !     * just before the s-l latitude loop.
+      !
+      !     * using mpi_allgather to perform the same calculation on all nodes
+      !     * in the same order.
+      !
+      do j = 1, ntask_p
+        xfer % bwgk(j)  = bwgk(j)
+        xfer % qfso(j)  = qfso(j)
+        !
+        do l=1,ilev
+          xfer % totenerj(l,1,j) = totenerj(l,1,j)
+          xfer % totenerj(l,2,j) = totenerj(l,2,j)
+          xfer % totenerj(l,3,j) = totenerj(l,3,j)
+          xfer % totenerj(l,4,j) = totenerj(l,4,j)
+          xfer % totenerj(l,5,j) = totenerj(l,5,j)
+          xfer % totenerj(l,6,j) = totenerj(l,6,j)
+          xfer % totenerj(l,7,j) = totenerj(l,7,j)
+          xfer % tficqj  (l,j)   = tficqj  (l,j)
+          xfer % qmomj   (l,j)   = qmomj   (l,j)
+          xfer % scalj   (l,j)   = scalj   (l,j)
+        end do
+        !
+        do n=1,ntrac
+          do l=1,ilev
+            xfer % tracolj(l,n,j) = tracolj(l,n,j)
+            xfer % tmomj  (l,n,j) = tmomj  (l,n,j)
+            xfer % tscalj (l,n,j) = tscalj (l,n,j)
+            xfer % tficxj (l,n,j) = tficxj (l,n,j)
+            xfer % tphsxj (l,n,j) = tphsxj (l,n,j)
+          end do
+          xfer % xsfx(n,j)  = xsfx(n,j)
+          xfer % xtvi(n,j)  = xtvi(n,j)
+        end do
+      end do
 
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w1_savener = timer(date_time)
 #endif
 #ifdef with_MPI_
-      CALL MPI_ALLGATHER(XFER,    ONE_4, XFERTYPE,
-     1                   TOTXFER, ONE_4, XFERTYPE,
-     2                   AGCM_COMMWRLD, IERR)
+      call mpi_allgather(xfer,    one_4, xfertype, &
+                    totxfer, one_4, xfertype, &
+                    agcm_commwrld, ierr)
 #endif
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_savener = timer(date_time)
       wc_savener = wc_savener + (w2_savener - w1_savener)
 #endif
-C
-      DO INODE = 1, NNODE
-        XF_PTR       => TOTXFER(INODE)
-C
-        DO J=1,NTASK_P
-          BWGKT = BWGKT + XF_PTR % BWGK(J)
-          QFSOT = QFSOT + XF_PTR % QFSO(J)
-C
-          DO  L=1,ILEV
-            TOTENER(L,1) = XF_PTR % TOTENERJ(L,1,J) + TOTENER(L,1)
-            TOTENER(L,2) = XF_PTR % TOTENERJ(L,2,J) + TOTENER(L,2)
-            TOTENER(L,3) = XF_PTR % TOTENERJ(L,3,J) + TOTENER(L,3)
-            IF( MOIST.NE.NC4TO8("SL3D") .AND.
-     1          MOIST.NE.NC4TO8("SLQB") )           THEN
-              TOTENER(L,4) = XF_PTR % TOTENERJ(L,4,J) + TOTENER(L,4)
-              QMOM   (L)   = XF_PTR % QMOMJ   (L,J)   + QMOM   (L)
-              SCAL   (L)   = XF_PTR % SCALJ   (L,J)   + SCAL   (L)
-            ENDIF
-            TOTENER(L,5) = XF_PTR % TOTENERJ(L,5,J) + TOTENER(L,5)
-            TOTENER(L,6) = XF_PTR % TOTENERJ(L,6,J) + TOTENER(L,6)
-            TOTENER(L,7) = XF_PTR % TOTENERJ(L,7,J) + TOTENER(L,7)
-            TFICQL(L) = XF_PTR % TFICQJ(L,J) + TFICQL(L)
-          ENDDO
-C
-          DO  N=1,NTRAC
-            IF( ITRVAR.NE.NC4TO8("SL3D") .AND.
-     1          ITRVAR.NE.NC4TO8("SLQB") )           THEN
-              DO L=1,ILEV
-                TRACOL(L,N) = XF_PTR % TRACOLJ(L,N,J) + TRACOL(L,N)
-                TMOM  (L,N) = XF_PTR % TMOMJ  (L,N,J) + TMOM  (L,N)
-                TSCAL (L,N) = XF_PTR % TSCALJ (L,N,J) + TSCAL (L,N)
-              ENDDO
-            ENDIF
-            DO L=1,ILEV
-              TFICXL(L,N) = TFICXL(L,N)  + XF_PTR % TFICXJ(L,N,J)
-              TPHSXL(L,N) = TPHSXL(L,N)  + XF_PTR % TPHSXJ(L,N,J)
-            ENDDO
-            XSFXT(N) = XSFXT(N) + XF_PTR % XSFX(N,J)
-            XTVIT(N) = XTVIT(N) + XF_PTR % XTVI(N,J)
-          ENDDO
-C
-        ENDDO
-      ENDDO
-C
-C     * ACCUMULATE XSFXT
-C
-      DO N=1,NTRAC
-        XSFXTC(N) = XSFXTC(N) + XSFXT(N)
-      ENDDO
-C
-C     * ASSIGN INITIAL BURDEN IF THE INITIAL VALUE OF CO2 BURDEN IS 0.
-C     * THIS IS NEEDED ONLY WHEN INITIAL BURDEN DOES NOT EXIST IN RS FILE.
-C
-      IF (XTVIT0(ICO2).EQ.0..OR.
-     &    RESET_XSFX_CORR.EQ.1.AND.KOUNT.EQ.RESET_TRACER_AT_KOUNT) THEN
-        IF(MYNODE.EQ.0)THEN
-          WRITE(6,*)'IN GCM18.DK: RESET XSFXT,XSFXTC,XSFXCORR,XTVIT.'
-        ENDIF
-        DO N=1,NTRAC
-          XTVIT0(N) = XTVIT(N)
-        ENDDO
-        DO N=1,NTRAC
-          XSFXT(N)=0.
-          XSFXTC(N)=0.
-          XSFXCORR(N)=0.
-        ENDDO
-      ELSE
-        DO N=1,NTRAC
-          XSFXCORR(N)=XSFXTC(N)-(XTVIT(N)-XTVIT0(N))/DELT
-        ENDDO
-      ENDIF
+      !
+      do inode = 1, nnode
+        xf_ptr       => totxfer(inode)
+        !
+        do j=1,ntask_p
+          bwgkt = bwgkt + xf_ptr % bwgk(j)
+          qfsot = qfsot + xf_ptr % qfso(j)
+          !
+          do  l=1,ilev
+            totener(l,1) = xf_ptr % totenerj(l,1,j) + totener(l,1)
+            totener(l,2) = xf_ptr % totenerj(l,2,j) + totener(l,2)
+            totener(l,3) = xf_ptr % totenerj(l,3,j) + totener(l,3)
+            if (moist/=nc4to8("SL3D") .and. &
+                moist/=nc4to8("SLQB") ) then
+              totener(l,4) = xf_ptr % totenerj(l,4,j) + totener(l,4)
+              qmom   (l)   = xf_ptr % qmomj   (l,j)   + qmom   (l)
+              scal   (l)   = xf_ptr % scalj   (l,j)   + scal   (l)
+            end if
+            totener(l,5) = xf_ptr % totenerj(l,5,j) + totener(l,5)
+            totener(l,6) = xf_ptr % totenerj(l,6,j) + totener(l,6)
+            totener(l,7) = xf_ptr % totenerj(l,7,j) + totener(l,7)
+            tficql(l) = xf_ptr % tficqj(l,j) + tficql(l)
+          end do
+          !
+          do  n=1,ntrac
+            if (itrvar/=nc4to8("SL3D") .and. &
+                itrvar/=nc4to8("SLQB") ) then
+              do l=1,ilev
+                tracol(l,n) = xf_ptr % tracolj(l,n,j) + tracol(l,n)
+                tmom  (l,n) = xf_ptr % tmomj  (l,n,j) + tmom  (l,n)
+                tscal (l,n) = xf_ptr % tscalj (l,n,j) + tscal (l,n)
+              end do
+            end if
+            do l=1,ilev
+              tficxl(l,n) = tficxl(l,n)  + xf_ptr % tficxj(l,n,j)
+              tphsxl(l,n) = tphsxl(l,n)  + xf_ptr % tphsxj(l,n,j)
+            end do
+            xsfxt(n) = xsfxt(n) + xf_ptr % xsfx(n,j)
+            xtvit(n) = xtvit(n) + xf_ptr % xtvi(n,j)
+          end do
+          !
+        end do
+      end do
+      !
+      !     * accumulate xsfxt
+      !
+      do n=1,ntrac
+        xsfxtc(n) = xsfxtc(n) + xsfxt(n)
+      end do
+      !
+      !     * assign initial burden if the initial value of co2 burden is 0.
+      !     * this is needed only when initial burden does not exist in rs file.
+      !
+      if (xtvit0(ico2)==0..or. &
+          reset_xsfx_corr==1.and.kount==reset_tracer_at_kount) then
+        if (mynode==0) then
+          write(6,*)'IN GCM18.DK: RESET XSFXT,XSFXTC,XSFXCORR,XTVIT.'
+        end if
+        do n=1,ntrac
+          xtvit0(n) = xtvit(n)
+        end do
+        do n=1,ntrac
+          xsfxt(n)=0.
+          xsfxtc(n)=0.
+          xsfxcorr(n)=0.
+        end do
+      else
+        do n=1,ntrac
+          xsfxcorr(n)=xsfxtc(n)-(xtvit(n)-xtvit0(n))/delt
+        end do
+      end if
 #if defined carbon
 #ifndef specified_co2
 #ifndef specified_anncycle_co2_lowlev
-      IF(MYNODE.EQ.0.AND.MOD(KOUNT,ISBEG).EQ.0)THEN
-        write(6,*)'XTVIT0=',XTVIT0(ICO2)
-        write(6,*)'XTVIT =',XTVIT(ICO2)
-        write(6,*)'XSFXT =',XSFXT (ICO2)
-        write(6,*)'XSFXTacc=',XSFXTC(ICO2)
-        write(6,*)'XTVITdif=',XTVIT(ICO2)-XTVIT0(ICO2)
-        write(6,*)'XSFXTscl=',XSFXTC(ICO2)*DELT
-        write(6,*)'XSFXCORR=',XSFXCORR(ICO2)
-      ENDIF
+      if (mynode==0.and.mod(kount,isbeg)==0) then
+        write(6,*)'XTVIT0=',xtvit0(ico2)
+        write(6,*)'XTVIT =',xtvit(ico2)
+        write(6,*)'XSFXT =',xsfxt (ico2)
+        write(6,*)'XSFXTacc=',xsfxtc(ico2)
+        write(6,*)'XTVITdif=',xtvit(ico2)-xtvit0(ico2)
+        write(6,*)'XSFXTscl=',xsfxtc(ico2)*delt
+        write(6,*)'XSFXCORR=',xsfxcorr(ico2)
+      end if
 #endif
 #endif
 #endif
 
-C--------------------------------------------------------------------
-C     * SECTION 4- END OF LATITUDE LOOPS.
+      !--------------------------------------------------------------------
+      !     * section 4- end of latitude loops.
 
-C     * CALCULATION OF TOTAL ENERGY DIAGNOSTICS.
+      !     * calculation of total energy diagnostics.
 
-      ALLOCATE(SC(LEN_IE))
+      allocate(sc(len_ie))
 
-      IF (RESET_TRACER_CORR.EQ.1.AND.
-     &    RESET_TRACER_AT_KOUNT.EQ.KOUNT) THEN
-        KOUNT=0
-        WRITE(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',KOUNT
-      ENDIF
-      CALL ENERSVB (TOTENER,TRACOL,T,ES,TRAC,PHIS,PS,PRESS,
-     1              SC(IE(1)),SC(IE(2)),SC(IE(3)),SC(IE(4)),
-     2              QSRCRATL,TFICQL,TFICQ,
-     3              XSRCRATL,TFICXL,TFICX,TFICXM,TPHSXL,
-     4              XSRCRAT,XSRCRM1,ITRADV,XREF,XPP,XP0,XPM,
-     5              QMOM,SCAL,TMOM,TSCAL,TTOT,TSCM,
-     6              XSRC0,XSRCM,XSCL0,XSCLM,
-     7              DELT,MOIST,ITRVAR,LA,ILEV,LEVS,
-     8              IEPR,KOUNT,FS,FX,
-     9              NTRAC,NTRACA,DOFILTR)
-      IF (RESET_TRACER_CORR.EQ.1.AND.
-     &    KOUNT.EQ.0) THEN
-        KOUNT=RESET_TRACER_AT_KOUNT
-        WRITE(6,*)'IN GCM18: RESET BACK KOUNT=',KOUNT
-      ENDIF
+      if (reset_tracer_corr==1.and. &
+          reset_tracer_at_kount==kount) then
+        kount=0
+        write(6,*)'IN GCM18: RESET TRACER CORRECTIONS: KOUNT=',kount
+      end if
+      call enersvb (totener,tracol,t,es,trac,phis,ps,press, &
+                        sc(ie(1)),sc(ie(2)),sc(ie(3)),sc(ie(4)), &
+                        qsrcratl,tficql,tficq, &
+                        xsrcratl,tficxl,tficx,tficxm,tphsxl, &
+                        xsrcrat,xsrcrm1,itradv,xref,xpp,xp0,xpm, &
+                        qmom,scal,tmom,tscal,ttot,tscm, &
+                        xsrc0,xsrcm,xscl0,xsclm, &
+                        delt,moist,itrvar,la,ilev,levs, &
+                        iepr,kount,fs,fx, &
+                        ntrac,ntraca,dofiltr)
+      if (reset_tracer_corr==1.and. &
+          kount==0) then
+        kount=reset_tracer_at_kount
+        write(6,*)'IN GCM18: RESET BACK KOUNT=',kount
+      end if
 
-      DEALLOCATE(SC)
-C--------------------------------------------------------------------
-C     * SECTION 5 - REMAINING SPECTRAL CALCULATIONS, INCLUDING
-C     *             HORIZONTAL DIFFUSION AND TIMEFILTER.
-C     *             ALSO MASS CONSERVATION FOR S/L.
-C
-C     * PERFORM AN EXPLICIT TIMESTEP FROM THE CURRENT TIMESTEP
-C     * PHYSICS TENDENCIES.
-C
-      CALL NOUVALP(
-     1             P, C, T, ES, TRAC,
-     2             LA, ILEV, LEVSPEC, DT, ITRSPEC, NTRSPEC,
-     3             PT, CT, TT, EST, TRACT)
+      deallocate(sc)
+      !--------------------------------------------------------------------
+      !     * section 5 - remaining spectral calculations, including
+      !     *             horizontal diffusion and timefilter.
+      !     *             also mass conservation for s/l.
+      !
+      !     * perform an explicit timestep from the current timestep
+      !     * physics tendencies.
+      !
+      call nouvalp( &
+                       p, c, t, es, trac, &
+                       la, ilev, levspec, dt, itrspec, ntrspec, &
+                       pt, ct, tt, est, tract)
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
-C
-C         * CALCULATE GLOBAL MEAN OF LOWEST-LEVEL CO2 AFTER
-C         * APPLICATION OF PHYSICS TENDENCIES.
-C         * NOTE!! "TXLCO2" MUST BE COMMUNICATED VIA MPI TO
-C         *        OTHER NODES!!!!!!!
-C
-          IF(MYNODE.EQ.0)                                           THEN
-            DO NA=1,NTRSPEC
-              N=INDXA(NA)
-              IF(N.EQ.ICO2)                                       THEN
-                MNK    = (ILEV-1)*LA+1
-                TXLCO2 = REAL(TRAC(MNK,NA))/SQRT(2.)
-              ENDIF
-            ENDDO
-          ENDIF
-C
-          IF (NNODE  > 1) THEN
-            CALL MPI_BCAST(TXLCO2, 1_4, MY_REAL_TYPE, 0_4,
-     +                     AGCM_COMMWRLD, ierr)
-          END IF
+!
+!         * calculate global mean of lowest-level co2 after
+!         * application of physics tendencies.
+!         * note !! "TXLCO2" MUST BE COMMUNICATED VIA MPI TO
+!         *        other nodes !! !! ! !!
+!
+          if (mynode==0) then
+            do na=1,ntrspec
+              n=indxa(na)
+              if (n==ico2) then
+                mnk    = (ilev-1)*la+1
+                txlco2 = real(trac(mnk,na))/sqrt(2.)
+              end if
+            end do
+          end if
+!
+          if (nnode  > 1) then
+            call mpi_bcast(txlco2, 1_4, my_real_type, 0_4, &
+                      agcm_commwrld, ierr)
+          end if
 #endif
 #endif
 
-      CALL HDIFUS6 (P,C,T,ES,TRAC,LA,ILEV,LEVSPEC,
-     1              LM,MINDEX,LMTOTAL,LSR,
-     2              DT,KTR,SG,SH,ITRSPEC,NTRSPEC,
-     3              DISP,DISC,DIST,DISES,DISX,SCRIT,
-     4              KFIRST,KLAST,NFIRST)
+      call hdifus6 (p,c,t,es,trac,la,ilev,levspec, &
+                        lm,mindex,lmtotal,lsr, &
+                        dt,ktr,sg,sh,itrspec,ntrspec, &
+                        disp,disc,dist,dises,disx,scrit, &
+                        kfirst,klast,nfirst)
 
-C SAVE THE TEMPERATURE AND SPECIFIC HUMIDITY FOR THE LAST TIMESTEP
+      ! save the temperature and specific humidity for the last timestep
 
-      IF (LSEMON) THEN
-         CALL PUTSTG9LAST(NUPR,PS,P,C,T,ES,PHIS,
-     1                    KOUNT,LA,LRLMT,ILEV,LEVSPEC,LS,LH,
-     2                    LSRTOTAL,LATOTAL,LMTOTAL,GLL)
-      END IF
-C
-C     * READ-BACK X'(T), I.E. VALUES BEFORE NOUVAL.
-C
-      CALL SPTEMP(-1,PM, CM, TM, ESM, PSM, TRACM,
-     1            PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2            ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
-C
-C     * FOR THE FOLLOWING SECTION, THE CONSERVATION ON THE (0.0)
-C     * COEFFICIENT ONLY APPLIES IN A MULTI-MODE WORLD WHEN MYNODE=0,
-C     * IE THE FIRST ROW OF THE SPECTRAL TRIANGLE.
-C
-      IF(MYNODE.EQ.0)                                      THEN
-C
-C      * ADJUST LNPS AS TO CONSERVE MASS EXACTLY.
-C      * CORRECTION MUST BE DONE HERE, SINCE MUST APPLY ON "TIME T" PS
-C      * FOR CONSISTENCY WITH "TIME T" PRESS, YET PREVIOUS PS IS
-C      * OVERWRITTEN IN NOUVAL IN MEMORY. IN ADDITION, DON'T WANT TO DO
-C      * CORRECTION BETWEEN FILTERING AND UNFILTERING.
+      if (lsemon) then
+        call putstg9last(nupr,ps,p,c,t,es,phis, &
+                             kount,la,lrlmt,ilev,levspec,ls,lh, &
+                             lsrtotal,latotal,lmtotal,gll)
+      end if
+      !
+      !     * READ-BACK X'(T), I.E. VALUES BEFORE NOUVAL.
+      !
+      call sptemp(-1,pm, cm, tm, esm, psm, tracm, &
+                      pmb,cmb,tmb,esmb,psmb,tracmb, &
+                      itrspec,ntrspec,ilev,levspec,la)
+      !
+      !     * for the following section, the conservation on the (0.0)
+      !     * coefficient only applies in a multi-mode world when mynode=0,
+      !     * ie the first row of the spectral triangle.
+      !
+      if (mynode==0) then
+        !
+        !      * adjust lnps as to conserve mass exactly.
+        !      * correction must be done here, since must apply on "TIME T" ps
+        !      * for consistency with "TIME T" press, yet previous ps is
+        !      * OVERWRITTEN IN NOUVAL IN MEMORY. IN ADDITION, DON'T WANT TO DO
+        !      * correction between filtering and unfiltering.
 
-       RATIO = LOG(REAL(PRESS(1))*(1./(SQRT(2.)*AVGPS)))
+        ratio = log(real(press(1))*(1./(sqrt(2.)*avgps)))
 
-       PSM(1) = PSM(1) - CMPLX(SQRT(2.)*RATIO,0.)
-      ENDIF
+        psm(1) = psm(1) - cmplx(sqrt(2.)*ratio,0.)
+      end if
 
-      IF(MOIST.EQ.NC4TO8("   Q")) THEN
-C
-C        * ADJUST MOISTURE AS TO ELIMINATE ARTIFICIAL SOURCE CREATED IN
-C        * "HOLE-FILLING".
-C
-         DO 515 L=1,LEVS
-           DO I=1,LA
-            MNK = (L-1)*LA+I
-            ESM(MNK) = ESM(MNK) * (1.-QSRCRATL(L))
-           ENDDO
-  515    CONTINUE
-      ENDIF
+      if (moist==nc4to8("   Q")) then
+        !
+        !        * adjust moisture as to eliminate artificial source created in
+        !        * "HOLE-FILLING".
+        !
+        do l=1,levs
+          do i=1,la
+            mnk = (l-1)*la+i
+            esm(mnk) = esm(mnk) * (1.-qsrcratl(l))
+          end do
+        end do ! loop 515
+      end if
 
-      IF(ITRVAR.NE.NC4TO8("SL3D") .AND. ITRVAR.NE.NC4TO8("SLQB"))   THEN
-C
-C        * ADJUST TRACER AS TO ELIMINATE ARTIFICIAL SOURCE CREATED IN
-C        * "HOLE-FILLING".
-C
-         DO NA=1,NTRSPEC
-            N=INDXA(NA)
-            IF( ITRVAR.EQ.NC4TO8("   Q") .OR.
-     1         (ITRVAR.EQ.NC4TO8("QHYB") .AND. XREF(N).EQ.0.) )     THEN
-              DO L=1,ILEV
-                DO I=1,LA
-                  MNK = (L-1)*LA+I
-                  TRACM(MNK,NA) = TRACM(MNK,NA) * (1.-XSRCRATL(L,N))
-                ENDDO
-              ENDDO
+      if (itrvar/=nc4to8("SL3D") .and. itrvar/=nc4to8("SLQB")) then
+        !
+        !        * adjust tracer as to eliminate artificial source created in
+        !        * "HOLE-FILLING".
+        !
+        do na=1,ntrspec
+          n=indxa(na)
+          if (itrvar==nc4to8("   Q") .or. &
+              (itrvar==nc4to8("QHYB") .and. xref(n)==0.) ) then
+            do l=1,ilev
+              do i=1,la
+                mnk = (l-1)*la+i
+                tracm(mnk,na) = tracm(mnk,na) * (1.-xsrcratl(l,n))
+              end do
+            end do
 
-            ENDIF
-         ENDDO
-      ENDIF
+          end if
+        end do
+      end if
 
-C     * APPLY TIME FILTER IN TWO PARTS:
-C     * X (T+1) BECOMES X' (T+1) IN ARRAYS X AND
-C     * X'(T  ) BECOMES X''(T  ) IN ARRAYS XMA.
+      !     * apply time filter in two parts:
+      !     * X (T+1) BECOMES X' (T+1) IN ARRAYS X AND
+      !     * X'(T) BECOMES X''(T) IN ARRAYS XMA.
 
-      IF(IFDIFF.NE.1)THEN
-         CALL TFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
-     1                 FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA, LTF2)
-         IF(LTF2)   CALL TF2(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-         CALL TF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-         LTF2=.TRUE.
-      ENDIF
-C
-C     * WRITE-OUT PARTLY FILTERED NEW FIELDS, X'.
-C
-      CALL SPTEMP(+1,P,  C,  T,  ES,  PS,  TRAC,
-     1            PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2            ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
+      if (ifdiff/=1) then
+        call tfiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
+                          fp,fc,ft,fs,fps, ilev,levspec,la, ltf2)
+        if (ltf2)   call tf2(trac,tracm,fx,la*ilev*ntrspec)
+        call tf1(trac,tracm,fx,la*ilev*ntrspec)
+        ltf2=.true.
+      end if
+      !
+      !     * WRITE-OUT PARTLY FILTERED NEW FIELDS, X'.
+      !
+      call sptemp(+1,p,  c,  t,  es,  ps,  trac, &
+                      pmb,cmb,tmb,esmb,psmb,tracmb, &
+                      itrspec,ntrspec,ilev,levspec,la)
 
-C     * RESTORE X FROM PARTLY FILTERED FIELD X' IN ARRAYS X.
+      !     * RESTORE X FROM PARTLY FILTERED FIELD X' IN ARRAYS X.
 
-      IF(IFDIFF.NE.1)THEN
-         CALL UFILTRE (P,C,T,ES,PS, PM ,CM ,TM ,ESM ,PSM ,
-     1                 FP,FC,FT,FS,FPS, ILEV,LEVSPEC,LA)
-         CALL UNDOTF1(TRAC,TRACM,FX,LA*ILEV*NTRSPEC)
-      ENDIF
+      if (ifdiff/=1) then
+        call ufiltre (p,c,t,es,ps, pm ,cm ,tm ,esm ,psm , &
+                          fp,fc,ft,fs,fps, ilev,levspec,la)
+        call undotf1(trac,tracm,fx,la*ilev*ntrspec)
+      end if
 
-C     * SAVE INVARIANT FIELDS AT FIRST TIMESTEP.
-C
-      IF(KOUNT.EQ.KSTART)                                        THEN
-          K=0
-          DO L=1,IGND
-              CALL PUTGG( DZGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                                NC4TO8(" DZG"),LG(L),GLL,WRKS)
-          ENDDO
-C
-          DO L=1,IGND
-              CALL PUTGG(PORGPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                                NC4TO8("PORG"),LG(L),GLL,WRKS)
-          ENDDO
-C
-          DO L=1,IGND
-              CALL PUTGG(FCAPPAK(1,L),LON1,ILAT,KHEM,NPGG,K,NUINV,
-     1                                NC4TO8("FCAP"),LG(L),GLL,WRKS)
-          ENDDO
-      ENDIF
-C
-C     * INCREMENT KOUNT,NDAYS AND NSECS.
-C
-      DT     = DELT
-      IFDIFF = 0
-      K      = KOUNT
-C
-C     * SET FLAG BEFORE KOUNT IS INCREMENTED SO THAT THE EXTRA GWD QTS
-C     * ARE SAVED AT SAME TIMESTEPS AS SPECTRAL FIELDS.
-C
-      KOUNT_INST_EXTRAGWD = KOUNT
-      LSINST_EXTRAGWD = LSGG
-C
-C
-C     * SAVE PREVIOUS VALUE OF "IYMDH" FOR USE IN SAVING
-C     * ACCUMULATED FIELDS AT END OF A DAY IN "YYMMDD24"
-C     * FORMAT IF RUNNING WITH "ISAVDTS".
-C     * THIS IS ALSO USED GENERALLY FOR CTEM OUTPUT AND RESTART DATA.
-C
-      IYEARO=IYEAR
-      IMDHO=IMDH
-      CALL GCMTYM2X(IDAY,KOUNT,NDAYS,NSECS,KFINAL,KTOTAL,
-     1              DELT,INCD,LDAY,SEC2)
-C
-C     * SAVE ACCUMULATED FIELDS IF REQUESTED.
-C     * FIRST CALL SAVING SETTINGS ROUTINE AGAIN TO ENSURE PROPER
-C     * LOGICAL SWITCHES SET FOR THESE FIELDS.
-C
-      CALL SAVING9 (LSSP,LSGG,LSRAD,LSBEG,LSTR,LSHF,LCSW,LCLW,LSCOSP,
-     1              ISSP,ISGG,ISRAD,ISBEG,ISTR,ISHF,ICSW,ICLW,ISCOSP,
-     2              ISST,
-     2              LSDAY,LS3HR,LSST,DELT,NDAYS,NSECS)
-C
+      !     * save invariant fields at first timestep.
+      !
+      if (kount==kstart) then
+        k=0
+        do l=1,ignd
+          call putgg(dzgpak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
+                         nc4to8(" DZG"),lg(l),gll,wrks)
+        end do
+        !
+        do l=1,ignd
+          call putgg(porgpak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
+                         nc4to8("PORG"),lg(l),gll,wrks)
+        end do
+        !
+        do l=1,ignd
+          call putgg(fcappak(1,l),lon1,ilat,khem,npgg,k,nuinv, &
+                         nc4to8("FCAP"),lg(l),gll,wrks)
+        end do
+      end if
+      !
+      !     * increment kount,ndays and nsecs.
+      !
+      dt     = delt
+      ifdiff = 0
+      k      = kount
+      !
+      !     * set flag before kount is incremented so that the extra gwd qts
+      !     * are saved at same timesteps as spectral fields.
+      !
+      kount_inst_extragwd = kount
+      lsinst_extragwd = lsgg
+      !
+      !
+      !     * save previous value of "IYMDH" for use in saving
+      !     * accumulated fields at end of a day in "YYMMDD24"
+      !     * format if running with "ISAVDTS".
+      !     * this is also used generally for ctem output and restart data.
+      !
+      iyearo=iyear
+      imdho=imdh
+      call gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
+                        delt,incd,lday,sec2)
+      !
+      !     * save accumulated fields if requested.
+      !     * first call saving settings routine again to ensure proper
+      !     * logical :: switches set for these fields.
+      !
+      call saving9 (lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw,lscosp, &
+                        issp,isgg,israd,isbeg,istr,ishf,icsw,iclw,iscosp, &
+                        isst, &
+                        lsday,ls3hr,lsst,delt,ndays,nsecs)
+      !
 #if defined timers
       call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
       w2_postphs = timer(date_time)
       w1_saveacc = w2_postphs
       wc_postphs = wc_postphs + (w2_postphs - w1_postphs)
 #endif
-      IF (LSDAY .AND. MYNODE == 0) THEN
-C
-C       * WRITE GHG CONSTANTS TO HISTORY FILE.
-C       * USE GLL TEMPORARY WORKSPACE.
-C
-        CALL SETLAB(IBUF,nc4to8("GRID"),KOUNT,nc4to8("XXXX"),0,1,1,10,1)
+      if (lsday .and. mynode == 0) then
+        !
+        !       * write ghg constants to history file.
+        !       * use gll temporary workspace.
+        !
+        call setlab(ibuf,nc4to8("GRID"),kount,nc4to8("XXXX"),0,1,1,10,1)
 #ifndef carbon
-        IBUF(3)=NC4TO8(" CO2")
-        GLL(1)=CO2_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
+        ibuf(3)=nc4to8(" CO2")
+        gll(1)=co2_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
 #endif
-C
-        IBUF(3)=NC4TO8(" CH4")
-        GLL(1)=CH4_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C
-        IBUF(3)=NC4TO8(" N2O")
-        GLL(1)=N2O_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C
-        IBUF(3)=NC4TO8(" F11")
-        GLL(1)=F11_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C
-        IBUF(3)=NC4TO8(" F12")
-        GLL(1)=F12_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C
-        IBUF(3)=NC4TO8("F113")
-        GLL(1)=F113_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-C
-        IBUF(3)=NC4TO8("F114")
-        GLL(1)=F114_PPM
-        CALL PUTFLD2(NUPR,GLL,IBUF,NGLL)
-      ENDIF
+        !
+        ibuf(3)=nc4to8(" CH4")
+        gll(1)=ch4_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
+        !
+        ibuf(3)=nc4to8(" N2O")
+        gll(1)=n2o_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
+        !
+        ibuf(3)=nc4to8(" F11")
+        gll(1)=f11_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
+        !
+        ibuf(3)=nc4to8(" F12")
+        gll(1)=f12_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
+        !
+        ibuf(3)=nc4to8("F113")
+        gll(1)=f113_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
+        !
+        ibuf(3)=nc4to8("F114")
+        gll(1)=f114_ppm
+        call putfld2(nupr,gll,ibuf,ngll)
+      end if
 
 #if defined (dynrhs)
-      IF (LSSP)                                                 THEN
-c
-c     * save dynamics tendencies.
-c
-      CALL PUTDTND(NUPR,PTD,CTD,TTD,ESTD,
-     1             KOUNT,LA,LRLMT,ILEV,LEVS,LS,LH,
-     2             LSRTOTAL,LATOTAL,LMTOTAL,GLL)
-      ENDIF
+      if (lssp) then
+!
+!     * save dynamics tendencies.
+!
+      call putdtnd(nupr,ptd,ctd,ttd,estd, &
+              kount,la,lrlmt,ilev,levs,ls,lh, &
+              lsrtotal,latotal,lmtotal,gll)
+      end if
 #endif
 #include "saveacc6.h"
 #if defined timers
@@ -5476,378 +5657,378 @@ c
 #endif
 #if defined carbon
 #if defined (specified_anncycle_co2_lowlev)
-C
-C     * CALCULATE CORRECTION TO LOWEST LEVEL CO2 BASED ON
-C     * GLOBAL MEAN (FROM SPECTRAL (0,0) COEFFICIENT, RELATIVE
-C     * TO SPECIFIED LOWEST LEVEL INPUT (BOTH HAVING BEEN
-C     * ACCUMULATED OVER COUPLING FREQUENCY).
-C     * FIRST STORE PREVIOUS TIMESTEP VALUE INTO "__P" VARIABLE.
-C     * (THIS WILL BE USED IN THE NEXT TIMESTEP).
-C
-      OFFSET_CO2_MMR_LOWLEVP = OFFSET_CO2_MMR_LOWLEV
-      OFFSET_CO2_MMR_LOWLEV  = CO2_MMR_LOWLEV - TXLCO2
+!
+!     * calculate correction to lowest level co2 based on
+!     * global mean (from spectral (0,0) coefficient, relative
+!     * to specified lowest level input (both having been
+!     * accumulated over coupling frequency).
+!     * first store previous timestep value into "__P" variable.
+!     * (this will be used in the next timestep).
+!
+      offset_co2_mmr_lowlevp = offset_co2_mmr_lowlev
+      offset_co2_mmr_lowlev  = co2_mmr_lowlev - txlco2
 #endif
 #endif
-C
-C     * CHECK IF THIS IS THE LAST JOB STEP.
-C
-      IF (KOUNT.LT.KTOTAL) GOTO 200
-C----------------------------------------------------------------------
-C     * SECTION 6 - SAVE RESTART INFORMATION.
-C                   END OF TIME STEP LOOP.
-C
-C
+      !
+      !     * check if this is the last job step.
+      !
+      if (kount<ktotal) goto 200
+      !----------------------------------------------------------------------
+      !     * section 6 - save restart information.
+      !                   end of time step loop.
+      !
+      !
 #ifdef with_COUPLED_
 #if defined agcm_river_routing
-C
-C     * GET MODEL WATER BUDGET FIELDS REQUIRED FOR INPUT ON FULL GRID.
-C
-      CALL CTEM_MPI_PUTFLD(ROF, ROFPAL, LON1,ILAT,NLAT,GLL)
-      CALL CTEM_MPI_PUTFLD(ROFO,ROFOPAL,LON1,ILAT,NLAT,GLL)
-      CALL CTEM_MPI_PUTFLD(FLND,FLNDPAK,LON1,ILAT,NLAT,GLL)
-      CALL CTEM_MPI_PUTFLD(FLKU,FLKUPAK,LON1,ILAT,NLAT,GLL)
-C-----------------------------------------------------------------------
-C     * River Routing Scheme.
-C     * NOTE: Although LON1 is passed in, calculations only
-C     *       go from 1->LONSL, so must add cyclic longitude
-C     *       explicitly afterward on output files!
-C
-      IF(MYNODE.EQ.0) THEN
-        CALL RIVER_ROUTING(RIVOGRD,FOULGRD,RVELGRD,
-     1                     YGWSGRD,YSWSGRD,YSWOGRD,
-     2                     YSWIGRD,YDEPGRD,YGWOGRD,
-     3                     ROF,ROFO,FLND,FLKU,
-     4                     SLOPE,WIDTH,LENGTH,DIRECTION,GW_DELAY,
-     5                     LAT1X,LON1X,LAT2X,LON2X,LAT3X,LON3X,
-     6                     LAT4X,LON4X,LAT5X,LON5X,LAT6X,LON6X,
-     7                     LAT7X,LON7X,GC,
-     8                     DELT,ISBEG,LONSL,LON1,NLAT)
-C
-C       * Enforce cyclic conditions on river_routing variables.
-C
-        DO J = 1, NLAT
-          RIVOGRD(LON1,J) = RIVOGRD(1,J)
-          FOULGRD(LON1,J) = FOULGRD(1,J)
-          RVELGRD(LON1,J) = RVELGRD(1,J)
-          YGWOGRD(LON1,J) = YGWOGRD(1,J)
-          YGWSGRD(LON1,J) = YGWSGRD(1,J)
-          YSWOGRD(LON1,J) = YSWOGRD(1,J)
-          YSWSGRD(LON1,J) = YSWSGRD(1,J)
-          YSWIGRD(LON1,J) = YSWIGRD(1,J)
-          YDEPGRD(LON1,J) = YDEPGRD(1,J)
-        END DO
-C
-C       * Save to model output and zero out.
-C
-        CALL SETLAB(IBUF,NC4TO8("GRID"),KOUNT,-1,1,LONSL+1,NLAT,10,0)
+!
+!     * get model water budget fields required for input on full grid.
+!
+      call ctem_mpi_putfld(rof, rofpal, lon1,ilat,nlat,gll)
+      call ctem_mpi_putfld(rofo,rofopal,lon1,ilat,nlat,gll)
+      call ctem_mpi_putfld(flnd,flndpak,lon1,ilat,nlat,gll)
+      call ctem_mpi_putfld(flku,flkupak,lon1,ilat,nlat,gll)
+!-----------------------------------------------------------------------
+!     * river routing scheme.
+!     * note: although lon1 is passed in, calculations only
+!     *       go from 1->lonsl, so must add cyclic longitude
+!     *       explicitly afterward on output files !
+!
+      if (mynode==0) then
+        call river_routing(rivogrd,foulgrd,rvelgrd, &
+                      ygwsgrd,yswsgrd,yswogrd, &
+                      yswigrd,ydepgrd,ygwogrd, &
+                      rof,rofo,flnd,flku, &
+                      slope,width,length,direction,gw_delay, &
+                      lat1x,lon1x,lat2x,lon2x,lat3x,lon3x, &
+                      lat4x,lon4x,lat5x,lon5x,lat6x,lon6x, &
+                      lat7x,lon7x,gc, &
+                      delt,isbeg,lonsl,lon1,nlat)
+!
+!       * enforce cyclic conditions on river_routing variables.
+!
+        do j = 1, nlat
+          rivogrd(lon1,j) = rivogrd(1,j)
+          foulgrd(lon1,j) = foulgrd(1,j)
+          rvelgrd(lon1,j) = rvelgrd(1,j)
+          ygwogrd(lon1,j) = ygwogrd(1,j)
+          ygwsgrd(lon1,j) = ygwsgrd(1,j)
+          yswogrd(lon1,j) = yswogrd(1,j)
+          yswsgrd(lon1,j) = yswsgrd(1,j)
+          yswigrd(lon1,j) = yswigrd(1,j)
+          ydepgrd(lon1,j) = ydepgrd(1,j)
+        end do
+!
+!       * save to model output and zero out.
+!
+        call setlab(ibuf,nc4to8("GRID"),kount,-1,1,lonsl+1,nlat,10,0)
 
-        IBUF(3) = NC4TO8("RIVO")
-        CALL PUTFLD2(NUPR,RIVOGRD,IBUF,IP0F)
+        ibuf(3) = nc4to8("RIVO")
+        call putfld2(nupr,rivogrd,ibuf,ip0f)
 
-        IBUF(3) = NC4TO8("FOUL")
-        CALL PUTFLD2(NUPR,FOULGRD,IBUF,IP0F)
+        ibuf(3) = nc4to8("FOUL")
+        call putfld2(nupr,foulgrd,ibuf,ip0f)
 
-        IBUF(3) = NC4TO8("RVEL")
-        CALL PUTFLD2(NUPR,RVELGRD,IBUF,IP0F)
-C
-        FOULGRD=0.
-        RVELGRD=0.
-      ENDIF
+        ibuf(3) = nc4to8("RVEL")
+        call putfld2(nupr,rvelgrd,ibuf,ip0f)
+!
+        foulgrd=0.
+        rvelgrd=0.
+      end if
 #endif
-C
-C     * SCALE BWGOPAL TO CONSERVE TOTAL WATER WITH LAKES.
-C     * PRODUCE TOTAL BWG FROM THE VARIOUS COMPONENTS.
-C
-      DO IJ=1,LONSL*ILAT
-        BWGOPAL(IJ) = BWGOPAL(IJ)-(BWGKT/QFSOT)*QFSOPAL(IJ)
-        BWGPAL (IJ) = FLNDPAK(IJ)      *BWGLPAL(IJ) +
-     1                FAREPAT(IJ,IULAK)*BWGKPAL(IJ) +
-     2                FAREPAT(IJ,IOWAT)*BWGOPAL(IJ) +
-     3                FAREPAT(IJ,IOSIC)*BWGIPAL(IJ)
-      ENDDO
+!
+!     * scale bwgopal to conserve total water with lakes.
+!     * produce total bwg from the various components.
+!
+      do ij=1,lonsl*ilat
+        bwgopal(ij) = bwgopal(ij)-(bwgkt/qfsot)*qfsopal(ij)
+        bwgpal (ij) = flndpak(ij)      *bwglpal(ij) + &
+                 farepat(ij,iulak)*bwgkpal(ij) + &
+                 farepat(ij,iowat)*bwgopal(ij) + &
+                 farepat(ij,iosic)*bwgipal(ij)
+      end do
 
-      BWGKPAL=0.
-      BWGLPAL=0.
-      QFSOPAL=0.
-C
-C     * IF A COUPLED OCEAN IS INCLUDED, SAVE REQUIRED FIELDS TO
-C     * COUPLER. RESET ACCUMULATED FLUX FIELDS TO ZERO.
-C     * ALSO SAVE FLUX FIELDS ON HISTORY FILES.
-C
-      K=KOUNT
-      CALL PUTGG( BWGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8(" BWG"),1,GLL,WRKS)
-      CALL PUTGG( UFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("OUFS"),1,GLL,WRKS)
-      CALL PUTGG( VFSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("OVFS"),1,GLL,WRKS)
-      CALL PUTGG(UFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("UFSI"),1,GLL,WRKS)
-      CALL PUTGG(VFSIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("VFSI"),1,GLL,WRKS)
-      CALL PUTGG(UFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("UFSO"),1,GLL,WRKS)
-      CALL PUTGG(VFSOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("VFSO"),1,GLL,WRKS)
-      CALL PUTGG(BEGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("BEGI"),1,GLL,WRKS)
-      CALL PUTGG(BEGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("BEGO"),1,GLL,WRKS)
-      CALL PUTGG(BWGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("BWGI"),1,GLL,WRKS)
-      CALL PUTGG(BWGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("BWGO"),1,GLL,WRKS)
-      CALL PUTGG(ROFPAL, LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8(" RFL"),1,GLL,WRKS)
-      CALL PUTGG(ROFOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("RFOL"),1,GLL,WRKS)
-      CALL PUTGG(FSGIPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("FSGI"),1,GLL,WRKS)
-      CALL PUTGG(FSGOPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("FSGO"),1,GLL,WRKS)
-      CALL PUTGG(OFSGPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("OFSG"),1,GLL,WRKS)
-      CALL PUTGG(HSEAPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("HSEA"),1,GLL,WRKS)
-      CALL PUTGG(RAINSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("ORAI"),1,GLL,WRKS)
-      CALL PUTGG(SNOWSPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("OSNO"),1,GLL,WRKS)
-      CALL PUTGG(PMSLPAL,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("PSLL"),1,GLL,WRKS)
-      CALL PUTGG(SWAPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("SWAL"),1,GLL,WRKS)
-      CALL PUTGG(SLIMPAL ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("SLIM"),1,GLL,WRKS)
-      CALL PUTGG(SLIMPLW ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("SPLW"),1,GLL,WRKS)
-      CALL PUTGG(SLIMPLH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("SPLH"),1,GLL,WRKS)
-      CALL PUTGG(SLIMPSH ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1             NC4TO8("SPSH"),1,GLL,WRKS)
-      DO M=1,IM
-        CALL PUTGG(GTPAX(1,M) ,LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1               NC4TO8(" GTX"),LSWT(M),GLL,WRKS)
-      ENDDO
-      !--- Done in coupler_out --- GTPAX=0.
-C
-      DO N=1,NTRAC
-         CALL NAME2(NAM,'XL',N)
-         CALL PUTGG(XSRFPAL(1,N),LON1,ILAT,KHEM,NPGG,K,NUPR,
-     1                NAM,1,GLL,WRKS)
-      ENDDO
-C
-C     * ZERO OUT ROFPAL. IT IS THE ONLY FIELD ACCUMULATED OVER ISBEG
-C     * THAT IS NOT PASSED INTO COUPLER_OUT AND ZEROED THERE. THAT IS
-C     * BECAUSE IT IS USED FOR RIVER_ROUTING ONLY.
-C
-      ROFPAL=0.
-C
-C     * OCEAN NUDGING TENDENCIES
-C
+      bwgkpal=0.
+      bwglpal=0.
+      qfsopal=0.
+!
+!     * if a coupled ocean is included, save required fields to
+!     * coupler. reset accumulated flux fields to zero.
+!     * also save flux fields on history files.
+!
+      k=kount
+      call putgg(bwgpal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8(" BWG"),1,gll,wrks)
+      call putgg(ufspal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("OUFS"),1,gll,wrks)
+      call putgg(vfspal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("OVFS"),1,gll,wrks)
+      call putgg(ufsipal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("UFSI"),1,gll,wrks)
+      call putgg(vfsipal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("VFSI"),1,gll,wrks)
+      call putgg(ufsopal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("UFSO"),1,gll,wrks)
+      call putgg(vfsopal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("VFSO"),1,gll,wrks)
+      call putgg(begipal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("BEGI"),1,gll,wrks)
+      call putgg(begopal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("BEGO"),1,gll,wrks)
+      call putgg(bwgipal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("BWGI"),1,gll,wrks)
+      call putgg(bwgopal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("BWGO"),1,gll,wrks)
+      call putgg(rofpal, lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8(" RFL"),1,gll,wrks)
+      call putgg(rofopal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("RFOL"),1,gll,wrks)
+      call putgg(fsgipal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("FSGI"),1,gll,wrks)
+      call putgg(fsgopal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("FSGO"),1,gll,wrks)
+      call putgg(ofsgpal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("OFSG"),1,gll,wrks)
+      call putgg(hseapal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("HSEA"),1,gll,wrks)
+      call putgg(rainspal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("ORAI"),1,gll,wrks)
+      call putgg(snowspal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("OSNO"),1,gll,wrks)
+      call putgg(pmslpal,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("PSLL"),1,gll,wrks)
+      call putgg(swapal ,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("SWAL"),1,gll,wrks)
+      call putgg(slimpal ,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("SLIM"),1,gll,wrks)
+      call putgg(slimplw ,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("SPLW"),1,gll,wrks)
+      call putgg(slimplh ,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("SPLH"),1,gll,wrks)
+      call putgg(slimpsh ,lon1,ilat,khem,npgg,k,nupr, &
+              nc4to8("SPSH"),1,gll,wrks)
+      do m=1,im
+        call putgg(gtpax(1,m) ,lon1,ilat,khem,npgg,k,nupr, &
+                nc4to8(" GTX"),lswt(m),gll,wrks)
+      end do
+      !--- done in coupler_out --- gtpax=0.
+!
+      do n=1,ntrac
+         call name2(nam,'XL',n)
+         call putgg(xsrfpal(1,n),lon1,ilat,khem,npgg,k,nupr, &
+                 nam,1,gll,wrks)
+      end do
+!
+!     * zero out rofpal. it is the only field accumulated over isbeg
+!     * that is not passed into coupler_out and zeroed there. that is
+!     * because it is used for river_routing only.
+!
+      rofpal=0.
+!
+!     * ocean nudging tendencies
+!
 #if defined relax
-      if(relax_ocn.eq.1)then
-c     average heat tendencies over ISBEG
-        TND_TBEG=TND_TBEG/FLOAT(ISBEG)
-        TND_TBEI=TND_TBEI/FLOAT(ISBEG)
-        TND_TBES=TND_TBES/FLOAT(ISBEG)
+      if (relax_ocn==1) then
+!     average heat tendencies over isbeg
+        tnd_tbeg=tnd_tbeg/float(isbeg)
+        tnd_tbei=tnd_tbei/float(isbeg)
+        tnd_tbes=tnd_tbes/float(isbeg)
 
-        TND_SBEG=TND_SBEG/FLOAT(ISBEG)
-        TND_SBEI=TND_SBEI/FLOAT(ISBEG)
-        TND_SBES=TND_SBES/FLOAT(ISBEG)
-      endif ! relax_ocn
+        tnd_sbeg=tnd_sbeg/float(isbeg)
+        tnd_sbei=tnd_sbei/float(isbeg)
+        tnd_sbes=tnd_sbes/float(isbeg)
+      end if ! relax_ocn
 
-      if(relax_ocn_bc.eq.1)then
-c     add climatological heat tendencies
-        TND_TBEG=rlx_tbeg*TND_TBEG+rlc_tbeg*TNC_TBEG ! model water/obs water
-        TND_TBEI=rlx_tbei*TND_TBEI+rlc_tbei*TNC_TBEI ! model water/obs ice
-        TND_TBES=rlx_tbes*TND_TBES+rlc_tbes*TNC_TBES ! model ice  /obs water
+      if (relax_ocn_bc==1) then
+!     add climatological :: heat tendencies
+        tnd_tbeg=rlx_tbeg*tnd_tbeg+rlc_tbeg*tnc_tbeg ! model water/obs water
+        tnd_tbei=rlx_tbei*tnd_tbei+rlc_tbei*tnc_tbei ! model water/obs ice
+        tnd_tbes=rlx_tbes*tnd_tbes+rlc_tbes*tnc_tbes ! model ice  /obs water
 
-        TND_SBEG=rlx_sbeg*TND_SBEG+rlc_sbeg*TNC_SBEG ! model ice  /obs ice
-        TND_SBEI=rlx_sbei*TND_SBEI+rlc_sbei*TNC_SBEI ! model water/obs ice
-        TND_SBES=rlx_sbes*TND_SBES+rlc_sbes*TNC_SBES ! model ice  /obs water
-      endif ! relax_ocn_bc
+        tnd_sbeg=rlx_sbeg*tnd_sbeg+rlc_sbeg*tnc_sbeg ! model ice  /obs ice
+        tnd_sbei=rlx_sbei*tnd_sbei+rlc_sbei*tnc_sbei ! model water/obs ice
+        tnd_sbes=rlx_sbes*tnd_sbes+rlc_sbes*tnc_sbes ! model ice  /obs water
+      end if ! relax_ocn_bc
 
-      if(relax_ocn.eq.1 .or. ocn_relax_bc.eq.1)then
-c     add all components to begpal just before pass to ocean
+      if (relax_ocn==1 .or. ocn_relax_bc==1) then
+!     add all components to begpal just before pass to ocean
         do i=1,ip0j
-          if(FAREPAT(I,1).lt.1.) then
-            BEGOPAL(i)=BEGOPAL(i)+
-     1           TND_TBEG(i)+TND_TBEI(i)+TND_SBEI(i)+
-     2           TND_SBEG(i)+TND_SBES(i)+TND_TBES(i)
-          endif
-        enddo
+          if (farepat(i,1)<1.) then
+            begopal(i)=begopal(i)+ &
+            tnd_tbeg(i)+tnd_tbei(i)+tnd_sbei(i)+ &
+            tnd_sbeg(i)+tnd_sbes(i)+tnd_tbes(i)
+          end if
+        end do
 
-c     output every coupling
-c     save the reference target
-        CALL PUTGG(OBS_SICN,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSCN"),1,GLL,WRKS)
-        CALL PUTGG(OBS_SIC,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSIC"),1,GLL,WRKS)
-        CALL PUTGG(OBS_SST,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("RSST"),1,GLL,WRKS)
-c     save the nudging increments every time they are calculated
-        CALL PUTGG(TND_TBEG,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBEG"),1,GLL,WRKS)
-        CALL PUTGG(TND_TBEI,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBEI"),1,GLL,WRKS)
-        CALL PUTGG(TND_TBES,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("TBES"),1,GLL,WRKS)
-        CALL PUTGG(TND_SBEG,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBEG"),1,GLL,WRKS)
-        CALL PUTGG(TND_SBEI,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBEI"),1,GLL,WRKS)
-        CALL PUTGG(TND_SBES,LONSL+1,ILAT,KHEM,NUPR,
-     1       KOUNT,NUPR,NC4TO8("SBES"),1,GLL,WRKS)
+!     output every coupling
+!     save the reference target
+        call putgg(obs_sicn,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("RSCN"),1,gll,wrks)
+        call putgg(obs_sic,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("RSIC"),1,gll,wrks)
+        call putgg(obs_sst,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("RSST"),1,gll,wrks)
+!     save the nudging increments every time they are calculated
+        call putgg(tnd_tbeg,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("TBEG"),1,gll,wrks)
+        call putgg(tnd_tbei,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("TBEI"),1,gll,wrks)
+        call putgg(tnd_tbes,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("TBES"),1,gll,wrks)
+        call putgg(tnd_sbeg,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("SBEG"),1,gll,wrks)
+        call putgg(tnd_sbei,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("SBEI"),1,gll,wrks)
+        call putgg(tnd_sbes,lonsl+1,ilat,khem,nupr, &
+        kount,nupr,nc4to8("SBES"),1,gll,wrks)
 
-c     reset tnd_tbeg to zero
-        CALL PKZEROS2(TND_TBEG, IJPAK,   1)
-        CALL PKZEROS2(TND_TBEI, IJPAK,   1)
-        CALL PKZEROS2(TND_TBES, IJPAK,   1)
-        CALL PKZEROS2(TND_SBEG, IJPAK,   1)
-        CALL PKZEROS2(TND_SBEI, IJPAK,   1)
-        CALL PKZEROS2(TND_SBES, IJPAK,   1)
-      endif ! relax_ocn || relax_ocn_bc
+!     reset tnd_tbeg to zero
+        call pkzeros2(tnd_tbeg, ijpak,   1)
+        call pkzeros2(tnd_tbei, ijpak,   1)
+        call pkzeros2(tnd_tbes, ijpak,   1)
+        call pkzeros2(tnd_sbeg, ijpak,   1)
+        call pkzeros2(tnd_sbei, ijpak,   1)
+        call pkzeros2(tnd_sbes, ijpak,   1)
+      end if ! relax_ocn || relax_ocn_bc
 #endif
-C
+!
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
         w1_wcoup   = timer(date_time)
-      endif
+      end if
 #endif
-C
-      CALL CPU_TIME(SECM3)
-      IF(MYNODE.EQ.0)THEN
-        WRITE(6,6013) KOUNT,(SECM3-SECM2)*1000.
-      ENDIF
+!
+      call cpu_time(secm3)
+      if (mynode==0) then
+        write(6,6013) kount,(secm3-secm2)*1000.
+      end if
 #if defined use_canam_32bit
-      CALL COUPLER_OUT(
-     1 real(UFSPAL,kind=8),real(VFSPAL,kind=8),real(ufsopal,kind=8),
-     + real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8),
-     2 real(ROFOPAL,kind=8),
-     + real(RIVOGRD,kind=8),
-     3 real(GTPAT(:,IOWAT),kind=8),real(SICPAK,kind=8),
-     + real(SICNPAK,kind=8),real(SNOPAT(:,IOSIC),kind=8),
-     + real(OFSGPAL,kind=8),
-     4 real(FSGOPAL,kind=8),real(FSGIPAL,kind=8),real(PMSLPAL,kind=8),
-     + real(SWAPAL,kind=8),real(XSRFPAL,kind=8),real(SLIMPAL,kind=8),
-     X real(SLIMPlw,kind=8),real(SLIMPsh,kind=8),real(SLIMPlh,kind=8),
-     + real(GTPAX(:,IOSIC),kind=8),
-     5 real(HSEAPAL,kind=8),real(BEGOPAL,kind=8),real(BEGIPAL,kind=8),
-     + real(RAINSPAL,kind=8),real(SNOWSPAL,kind=8),real(BWGOPAL,kind=8),
-     + real(BWGIPAL,kind=8),
-     6 int(NTRAC,kind=8),int(IJPAK,kind=8),
-     + int(LON1,kind=8),int(ILAT,kind=8),int(nlat,kind=8),mynode,
-     7 int(LUIA,kind=8),int(KHEM,kind=8),int(NPGG,kind=8),
-     + int(K,kind=8),int(NGLL,kind=8),int(ICO2,kind=8))
+      call coupler_out( &
+  real(ufspal,kind=8),real(vfspal,kind=8),real(ufsopal,kind=8), &
+  real(vfsopal,kind=8),real(ufsipal,kind=8),real(vfsipal,kind=8), &
+  real(rofopal,kind=8), &
+  real(rivogrd,kind=8), &
+  real(gtpat(:,iowat),kind=8),real(sicpak,kind=8), &
+  real(sicnpak,kind=8),real(snopat(:,iosic),kind=8), &
+  real(ofsgpal,kind=8), &
+  real(fsgopal,kind=8),real(fsgipal,kind=8),real(pmslpal,kind=8), &
+  real(swapal,kind=8),real(xsrfpal,kind=8),real(slimpal,kind=8), &
+  real(slimplw,kind=8),real(slimpsh,kind=8),real(slimplh,kind=8), &
+  real(gtpax(:,iosic),kind=8), &
+  real(hseapal,kind=8),real(begopal,kind=8),real(begipal,kind=8), &
+  real(rainspal,kind=8),real(snowspal,kind=8),real(bwgopal,kind=8), &
+  real(bwgipal,kind=8), &
+  int(ntrac,kind=8),int(ijpak,kind=8), &
+  int(lon1,kind=8),int(ilat,kind=8),int(nlat,kind=8),mynode, &
+  int(luia,kind=8),int(khem,kind=8),int(npgg,kind=8), &
+  int(k,kind=8),int(ngll,kind=8),int(ico2,kind=8))
 #else
-      CALL COUPLER_OUT(
-     1 UFSPAL,VFSPAL,ufsopal,vfsopal,ufsipal,vfsipal,
-     2 ROFOPAL,RIVOGRD,
-     3 GTPAT(1,IOWAT),SICPAK,SICNPAK,SNOPAT(1,IOSIC),OFSGPAL,
-     4 FSGOPAL,FSGIPAL,PMSLPAL,SWAPAL,XSRFPAL,SLIMPAL,
-     X SLIMPlw,SLIMPsh,SLIMPlh,GTPAX(1,IOSIC),
-     5 HSEAPAL,BEGOPAL,BEGIPAL,RAINSPAL,SNOWSPAL,BWGOPAL,BWGIPAL,
-     6 NTRAC,IJPAK,LON1,ILAT,nlat,mynode,
-     7 LUIA,KHEM,NPGG,K,NGLL,ICO2)
+      call coupler_out( &
+  ufspal,vfspal,ufsopal,vfsopal,ufsipal,vfsipal, &
+  rofopal,rivogrd, &
+  gtpat(1,iowat),sicpak,sicnpak,snopat(1,iosic),ofsgpal, &
+  fsgopal,fsgipal,pmslpal,swapal,xsrfpal,slimpal, &
+  slimplw,slimpsh,slimplh,gtpax(1,iosic), &
+  hseapal,begopal,begipal,rainspal,snowspal,bwgopal,bwgipal, &
+  ntrac,ijpak,lon1,ilat,nlat,mynode, &
+  luia,khem,npgg,k,ngll,ico2)
 #endif
-      CALL CPU_TIME(SECM4)
-      IF(MYNODE.EQ.0)THEN
-        WRITE(6,6014) KOUNT,(SECM4-SECM3)*1000
-      ENDIF
+      call cpu_time(secm4)
+      if (mynode==0) then
+        write(6,6014) kount,(secm4-secm3)*1000
+      end if
 
-      KSTARTC = KSTARTC + KSTEPS
-      KTOTAL  = KTOTAL  + KSTEPS
-C
-      IF (KSTARTC .NE. KFINAL) THEN
-         ! KSTARTC = KFINAL occurs at the end of a coupled loop, so we want to
-         ! preserve the KTOTAL and KSTEPS; the next loop should exit this module
-         IF (KTOTAL .GT. KFINAL) THEN
-            ! KFINAL is not an even multiple of KSTEPS
-            KTOTAL = KFINAL
-            KSTEPS = KTOTAL - KSTART
-         END IF
-      ELSE
-         ! KSTARTC = KFINAL  therefore we are at month end
-         LAST_LOOP = .TRUE.
-      END IF
+      kstartc = kstartc + ksteps
+      ktotal  = ktotal  + ksteps
+!
+      if (kstartc /= kfinal) then
+         ! kstartc = kfinal occurs at the end of a coupled loop, so we want to
+         ! preserve the ktotal and ksteps; the next loop should exit this module
+         if (ktotal > kfinal) then
+            ! kfinal is not an even multiple of ksteps
+            ktotal = kfinal
+            ksteps = ktotal - kstart
+         end if
+      else
+         ! kstartc = kfinal  therefore we are at month end
+         last_loop = .true.
+      end if
 
-      IF (MYNODE == 0) THEN
-C
-C       * SEND TIME INFO BACK TO COUPLER AT THE END OF THE LOOP.
-C
-        MSG(1) = IDAY
-        MSG(2) = NDAYS
-        MSG(3) = MONTH
-        IF (LAST_LOOP) MSG(4) = nc4to8("DONE")
-        MSG(5) = KSTARTC
-        MSG(6) = nint(DELT)
-        MSG(7) = KOUNT
-        CALL SETLAB(JBUF,nc4to8("DATA"),1,nc4to8(" MSG"),1,8,1,0,1)
+      if (mynode == 0) then
+!
+!       * send time info back to coupler at the end of the loop.
+!
+        msg(1) = iday
+        msg(2) = ndays
+        msg(3) = month
+        if (last_loop) msg(4) = nc4to8("DONE")
+        msg(5) = kstartc
+        msg(6) = nint(delt)
+        msg(7) = kount
+        call setlab(jbuf,nc4to8("DATA"),1,nc4to8(" MSG"),1,8,1,0,1)
 #ifdef use_cancpl
         call send_data_rec(msg, cpl_master, "MSG")
 #else
-        call Send_fld (MSG, JBUF, coupler, d_msg)
+        call send_fld (msg, jbuf, coupler, d_msg)
 #endif
-      ENDIF
+      end if
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
         w2_wcoup   = timer(date_time)
         wc_wcoup   = wc_wcoup + (w2_wcoup - w1_wcoup)
-      endif
+      end if
 #endif
 
-      END DO ! ICOUNT
- 999  CONTINUE
+      end do ! icount
+999  continue
 #endif
 
-C     * READ-BACK X'(T) INTO ARRAYS X BEFORE WRITING RESTART FILE.
+      !     * READ-BACK X'(T) INTO ARRAYS X BEFORE WRITING RESTART FILE.
 
 #if defined timers
       if (mynode == 0) then
         call date_and_time (big_ben(1),big_ben(2),big_ben(3),date_time)
         w1_wrstart = timer(date_time)
-      endif
+      end if
 #endif
 
-      CALL SPTEMP(-1,P, C, T, ES, PS, TRAC,
-     1            PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2               ITRSPEC,NTRSPEC,ILEV,LEVSPEC,LA)
-C
+      call sptemp(-1,p, c, t, es, ps, trac, &
+                      pmb,cmb,tmb,esmb,psmb,tracmb, &
+                      itrspec,ntrspec,ilev,levspec,la)
+      !
 #if defined (agcm_ctem)
-C
-C     * WRITE OUT CTEM RESTART.
-C
-      CALL RESTART_CTEM(-1, NUTS,
-     1                  LCT, LGT, LCTEM, LCTG, LCTEMG,
-     2                  LEV, IBUF, IDAT, IYMD, KHEM, GLL)
+!
+!     * write out ctem restart.
+!
+      call restart_ctem(-1, nuts, &
+                   lct, lgt, lctem, lctg, lctemg, &
+                   lev, ibuf, idat, iymd, khem, gll)
 #endif
 
-C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
+      !     * restart data is saved on file nurs before ending job.
 
-      CALL RSTARTH(
-     1       -1,   NUSP,
-     2       LC,     LG,     LO,    LF, LAIR,    LS,    LH,
-     3      LSW,    LLW,    LCT,    LGT,  LCTEM,   LSWT,   LLWT, LSA,
-     4      LEV,   IBUF,   IDAT,  IJPAK,
-     5    KOUNT,  LRLMT,   KHEM,     SG,     SH,
-     6     DELT,   IDAY,   LDAY,   MDAY,  MDAYT,  NDAYS,  NSECS,  AVGPS,
-     7      LAY, ICOORD,  PTOIT,  MOIST, ITRVAR,
-     8    INDXA,
-     9   INDXNA, TRACNA(1,INP), TRACNA(1,INM),
-     A   ITRLVS, ITRLVF, IVTAU,
-     B        P,      C,      T,     ES,
-     C       PM,     CM,     TM,    ESM,
-     D       PS,    PSM,   PHIS,   TRAC,   TRACM,
-     E      GLL,LSRTOTAL,
-     F  XSRCRAT,XSRCRM1,    XPP,    XP0,    XPM, TFICXM,
-     G    XSRC0,  XSRCM,  XSCL0,  XSCLM,   TMIN,   XREF, XPOW, XMIN)
+      call rstarth( &
+                       -1,   nusp, &
+                       lc,     lg,     lo,    lf, lair,    ls,    lh, &
+                       lsw,    llw,    lct,    lgt,  lctem,   lswt,   llwt, lsa, &
+                       lev,   ibuf,   idat,  ijpak, &
+                       kount,  lrlmt,   khem,     sg,     sh, &
+                       delt,   iday,   lday,   mday,  mdayt,  ndays,  nsecs,  avgps, &
+                       lay, icoord,  ptoit,  moist, itrvar, &
+                       indxa, &
+                       indxna, tracna(1,inp), tracna(1,inm), &
+                       itrlvs, itrlvf, ivtau, &
+                       p,      c,      t,     es, &
+                       pm,     cm,     tm,    esm, &
+                       ps,    psm,   phis,   trac,   tracm, &
+                       gll,lsrtotal, &
+                       xsrcrat,xsrcrm1,    xpp,    xp0,    xpm, tficxm, &
+                       xsrc0,  xsrcm,  xscl0,  xsclm,   tmin,   xref, xpow, xmin)
 
       open(newunit=chksum_file_unit, file='agcm.final.state')
-      call checksum_dynamic_state(P, C, T, ES, PS,
-     1                            out_unit = chksum_file_unit)
+      call checksum_dynamic_state(p, c, t, es, ps, &
+                                      out_unit = chksum_file_unit)
       close(chksum_file_unit)
 
 #if defined timers
@@ -5857,87 +6038,87 @@ C     * RESTART DATA IS SAVED ON FILE NURS BEFORE ENDING JOB.
         w2_agcm    = w2_wrstart
         wc_wrstart = w2_wrstart - w1_wrstart
         wc_agcm    = w2_agcm    - w1_agcm
-      endif
-c
-c     * print out timings.
-c
-      if (mynode == 0)   then
-       write(6,'(1x,''Wall Time in total AGCM timeloop:'',f7.1)')
-     &                     wc_agcm
-       write(6,'(1x,''Wall Time in AGCM energetics:    '',f7.1)')
-     &                     wc_savener
-       write(6,'(1x,''Wall Time in AGCM saveinp:       '',f7.1)')
-     &                     wc_saveinp
-       write(6,'(1x,''Wall Time in AGCM saveacc:       '',f7.1)')
-     &                     wc_saveacc
-       write(6,'(1x,''Wall Time in AGCM restart read:  '',f7.1)')
-     &                     wc_rrstart
-       write(6,'(1x,''Wall Time in AGCM restart write: '',f7.1)')
-     &                     wc_wrstart
-       write(6,'(1x,''Wall Time in AGCM coupler read:  '',f7.1)')
-     &                     wc_rcoup
-       write(6,'(1x,''Wall Time in AGCM coupler write: '',f7.1)')
-     &                     wc_wcoup
+      end if
+!
+!     * print out timings.
+!
+      if (mynode == 0) then
+       write(6,'(1x,''Wall Time in total AGCM timeloop:'',f7.1)') &
+                      wc_agcm
+       write(6,'(1x,''Wall Time in AGCM energetics:    '',f7.1)') &
+                      wc_savener
+       write(6,'(1x,''Wall Time in AGCM saveinp:       '',f7.1)') &
+                      wc_saveinp
+       write(6,'(1x,''Wall Time in AGCM saveacc:       '',f7.1)') &
+                      wc_saveacc
+       write(6,'(1x,''Wall Time in AGCM restart read:  '',f7.1)') &
+                      wc_rrstart
+       write(6,'(1x,''Wall Time in AGCM restart write: '',f7.1)') &
+                      wc_wrstart
+       write(6,'(1x,''Wall Time in AGCM coupler read:  '',f7.1)') &
+                      wc_rcoup
+       write(6,'(1x,''Wall Time in AGCM coupler write: '',f7.1)') &
+                      wc_wcoup
        print *, '0In the following node-specific output, the order is:'
-       print *, '0wc_legfd, wc_specfxd, wc_cored, wc_specbxd, wc_legbd,
-     &wc_legfp, wc_specfxp, wc_corep, wc_specbxp, wc_legbp, wc_bndforc,
-     &wc_linspec, wc_postlin, wc_postdyn, wc_postphs'
-      endif
-c
-c     * redefine pst_phs to remove contribution from energetics.
-c
+       print *, '0wc_legfd, wc_specfxd, wc_cored, wc_specbxd, wc_legbd, &
+ wc_legfp, wc_specfxp, wc_corep, wc_specbxp, wc_legbp, wc_bndforc, &
+ wc_linspec, wc_postlin, wc_postdyn, wc_postphs'
+      end if
+!
+!     * redefine pst_phs to remove contribution from energetics.
+!
       wc_postphs = wc_postphs - wc_savener
-c
-      write(6,'(1x,''mynode,Wall Time:'',i3,15f7.1)') mynode,
-     &        wc_legfd,  wc_specfxd,wc_cored,  wc_specbxd,wc_legbd,
-     &        wc_legfp,  wc_specfxp,wc_corep,  wc_specbxp,wc_legbp,
-     &        wc_bndforc,wc_linspec,wc_postlin,wc_postdyn,wc_postphs
+!
+      write(6,'(1x,''mynode,Wall Time:'',i3,15f7.1)') mynode, &
+         wc_legfd,  wc_specfxd,wc_cored,  wc_specbxd,wc_legbd, &
+         wc_legfp,  wc_specfxp,wc_corep,  wc_specbxp,wc_legbp, &
+         wc_bndforc,wc_linspec,wc_postlin,wc_postdyn,wc_postphs
 #endif
 #ifdef with_COUPLED_
-        IF(MYNODE.EQ.0)                         THEN
-C
-C         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
-C         * SUCCESSFUL COMPLETION OF MODEL RUN (USED AT THE SCRIPT LEVEL)
-C         * AND CLOSE OUTPUT FILES.
-C
-          WRITE(6,6008)
- 6008     FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
-          CALL OFAPPND(98,'Switches','FORMATTED',IOS)
-          WRITE(98,9000) 'g0 0'
- 9000     FORMAT(A4)
-          CLOSE (98)
-          CLOSE (NUPR)
-          CLOSE (NUTD)
-          CLOSE (NUINV)
-          CLOSE (NUTM)
-          CLOSE (NU3HR)
-          CLOSE (NUSITE)
-        ENDIF
+        if (mynode==0) then
+!
+!         * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
+!         * successful completion of model run (used at the script level)
+!         * and close output files.
+!
+          write(6,6008)
+ 6008     format('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
+          call ofappnd(98,'Switches','FORMATTED',ios)
+          write(98,9000) 'g0 0'
+ 9000     format(a4)
+          close (98)
+          close (nupr)
+          close (nutd)
+          close (nuinv)
+          close (nutm)
+          close (nu3hr)
+          close (nusite)
+        end if
 #endif
-      CALL XIT ('GCM', 0)
-C-----------------------------------------------------------------------
+      call xit ('GCM', 0)
+      !-----------------------------------------------------------------------
 
- 6005 FORMAT ('NTRAC,NTRACA = ',2I5)
- 6010 FORMAT(' ---KOUNT =',I9,' START->COUPLER_IN  SEC= ',F12.4)
- 6011 FORMAT(' ---KOUNT =',I9,' COUPLER_OUT->IN   MSEC= ',F12.4)
- 6012 FORMAT(' ---KOUNT =',I9,' IN COUPLER_IN     MSEC= ',F12.4)
- 6013 FORMAT(' ---KOUNT =',I9,' COUPLER_IN->OUT   MSEC= ',F12.4)
- 6014 FORMAT(' ---KOUNT =',I9,' IN COUPLER_OUT    MSEC= ',F12.4)
- 6015 FORMAT (' LA,LR,LM,KTR,LRLMT=',5I6)
- 6020 FORMAT (' TIM.FILT.(Z,D,T,PS,ES,X)=',1P,6E12.3)
- 6021 FORMAT (' HOR.DIFU.(Z,D,T,ES,X)=',1P,5E12.3,' S CRIT=',E12.3)
- 6026 FORMAT (' ',60X,A4,I10,2X,A4,5I6)
-C
-      END
-!> \file
-!> This is an example of adding text at the end of the routine.
-!! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.
-!! Doxygen should be able to translate LaTeX and it is possible to include
-!! references using "\cite", for example, \cite vonSalzen2013.
-!! Equations can be included as well, as inline equations \f$ F=ma \f$,
-!! or in the equation environment \n
-!! (NOTE that HTML will not number the equation but it will in LaTeX),
-!! \f{equation}{
-!!  F_1=ma_1
-!! \f}
+      6005 format ('NTRAC,NTRACA = ',2i5)
+      6010 format(' ---KOUNT =',i9,' START->COUPLER_IN  SEC= ',f12.4)
+      6011 format(' ---KOUNT =',i9,' COUPLER_OUT->IN   MSEC= ',f12.4)
+      6012 format(' ---KOUNT =',i9,' IN COUPLER_IN     MSEC= ',f12.4)
+      6013 format(' ---KOUNT =',i9,' COUPLER_IN->OUT   MSEC= ',f12.4)
+      6014 format(' ---KOUNT =',i9,' IN COUPLER_OUT    MSEC= ',f12.4)
+      6015 format (' LA,LR,LM,KTR,LRLMT=',5i6)
+      6020 format (' TIM.FILT.(Z,D,T,PS,ES,X)=',1p,6e12.3)
+      6021 format (' HOR.DIFU.(Z,D,T,ES,X)=',1p,5e12.3,' S CRIT=',e12.3)
+      6026 format (' ',60x,a4,i10,2x,a4,5i6)
+      !
+    end
+    !> \file
+    !> This is an example of adding text at the end of the routine.
+    !! Your detailed description of the routine can be put here, including scientific
+    !! numerics, and another other important information.
+    !! Doxygen should be able to translate LaTeX and it is possible to include
+    !! references using "\cite", for example, \cite vonSalzen2013.
+    !! Equations can be included as well, as inline equations \f$ F=ma \f$,
+    !! or in the equation environment \n
+    !! (NOTE that HTML will not number the equation but it will in LaTeX),
+    !! \f{equation}{
+    !!  F_1=ma_1
+    !! \f}

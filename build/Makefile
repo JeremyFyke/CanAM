@@ -1,10 +1,11 @@
 # Makefile that calls mkmf generates all the makefiles and orchestrates compilation of the AGCM
-CPP_CONFIG_FILE ?= $(abspath include/.defaults/cppdef_config.h)
-CPP_SIZES_FILE  ?= $(abspath include/.defaults/cppdef_sizes.h )
-JOBS            ?= 16
-AGCM_EXE        ?= AGCM
-MKMF_TEMPLATE   ?= mkmf.intel.xc50
-AGCM_32BIT      ?= 1
+CPP_CONFIG_FILE ?=
+CPP_SIZES_FILE ?=
+COMPONENT_TEMPLATE ?= agcm.template
+MKMF_TEMPLATE ?= mkmf.template
+AGCM_32BIT ?= 1
+AGCM_EXE ?= AGCM
+JOBS ?= 16
 
 .PHONY = folders clean
 .DEFAULT_GOAL = bin/$(AGCM_EXE)
@@ -12,6 +13,14 @@ AGCM_32BIT      ?= 1
 MKMFDIR = $(abspath ../../CCCma_tools/mkmf/)
 MKMF = $(MKMFDIR)/bin/mkmf -v
 AGCM_INCLUDE_DIR = $(abspath ./include)
+
+# bail if no cpp files were given
+ifndef CPP_CONFIG_FILE
+$(error CPP_CONFIG_FILE must be given at the make call)
+endif
+ifndef CPP_SIZES_FILE
+$(error CPP_CONFIG_FILE must be given at the make call)
+endif
 
 # handle 32bit/64bit option
 ifeq ($(agcm32bit),off)
@@ -42,12 +51,12 @@ include/cppdef_sizes.h:  $(CPP_SIZES_FILE) folders
 deps/CanDIAG/libCanDIAG.a: $(TARGET_DEPS) $(CANDIAG_SOURCE)
 	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \
 			-m $(@D)/Makefile.CanDIAG -o "-I$(AGCM_INCLUDE_DIR)" $(CANDIAG_SOURCE)
-	cd $(@D); make -j$(JOBS) -f Makefile.CanDIAG COMPILE_32BIT=$(AGCM_32BIT)
+	cd $(@D); make -j$(JOBS) -f Makefile.CanDIAG COMPILE_32BIT=$(AGCM_32BIT) COMPONENT_TEMPLATE=$(COMPONENT_TEMPLATE)
 
 # Routines that MUST be compiled with 64bit
 deps/64bit/lib64bit.a: $(TARGET_DEPS) $(ALWAYS64_SOURCE)
 	$(MKMF) -t $(abspath $(MKMF_TEMPLATE)) -p $(notdir $(@)) \-m $(@D)/Makefile.64bit -o "-I$(AGCM_INCLUDE_DIR)" $(ALWAYS64_SOURCE)
-	cd $(@D); make -j$(JOBS) -f Makefile.64bit COMPILE_32BIT=0
+	cd $(@D); make -j$(JOBS) -f Makefile.64bit COMPILE_32BIT=0 COMPONENT_TEMPLATE=$(COMPONENT_TEMPLATE)
 
 # AGCM
 bin/path_names_agcm: folders
@@ -59,7 +68,7 @@ bin/$(AGCM_EXE):  deps/CanDIAG/libCanDIAG.a deps/64bit/lib64bit.a bin/path_names
 		-l "-L../deps/CanDIAG/ -L../deps/64bit/ -lCanDIAG -l64bit"												\
 		-o "-I$(AGCM_INCLUDE_DIR) -I../deps/64bit/ -I../deps/CanDIAG" 										\
 		path_names_agcm
-	cd $(@D); make -j$(JOBS) -f Makefile.AGCM COMPILE_32BIT=$(AGCM_32BIT)
+	cd $(@D); make -j$(JOBS) -f Makefile.AGCM COMPILE_32BIT=$(AGCM_32BIT) COMPONENT_TEMPLATE=$(COMPONENT_TEMPLATE)
 
 # Clean all compiled objects
 clean:

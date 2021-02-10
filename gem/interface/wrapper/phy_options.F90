@@ -142,9 +142,6 @@ module phy_options
       integer, save, public           :: igwd = 1
       namelist /physics_cfgs/ igwd
       namelist /physics_cfgs_p/ igwd
-      integer, save, public           :: jlatpr = 0
-      namelist /physics_cfgs/ jlatpr
-      namelist /physics_cfgs_p/ jlatpr
       integer, save, public           :: nadim = 4
       namelist /physics_cfgs/ nadim
       namelist /physics_cfgs_p/ nadim

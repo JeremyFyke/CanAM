@@ -1,7 +1,7 @@
 # Makefile that calls mkmf generates all the makefiles and orchestrates compilation of the AGCM
 CPP_CONFIG_FILE ?=
 CPP_SIZES_FILE ?=
-COMPONENT_TEMPLATE ?= agcm.template
+COMPONENT_TEMPLATE ?= mkmf.agcm.template
 MKMF_TEMPLATE ?= mkmf.template
 AGCM_32BIT ?= 1
 AGCM_EXE ?= AGCM

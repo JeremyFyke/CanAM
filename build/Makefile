@@ -14,18 +14,18 @@ MKMFDIR = $(abspath ../../CCCma_tools/mkmf/)
 MKMF = $(MKMFDIR)/bin/mkmf -v
 AGCM_INCLUDE_DIR = $(abspath ./include)
 
-# bail if no cpp files were given
+# warn if no cpp/template files were given
 ifndef CPP_CONFIG_FILE
-$(error CPP_CONFIG_FILE must be given at the make call)
+$(warning For all targets but 'clean' CPP_CONFIG_FILE must be given to the make call)
 endif
 ifndef CPP_SIZES_FILE
-$(error CPP_CONFIG_FILE must be given at the make call)
+$(warning For all targets but 'clean' CPP_CONFIG_FILE must be given at the make call)
 endif
 ifndef COMPONENT_TEMPLATE
-$(error COMPONENT_TEMPLATE must be given at the make call)
+$(warning For all targets but 'clean' COMPONENT_TEMPLATE must be given at the make call)
 endif
 ifndef MKMF_TEMPLATE
-$(error MKMF_TEMPLATE must be given at the make call)
+$(warning For all targets but 'clean' MKMF_TEMPLATE must be given at the make call)
 endif
 
 # handle 32bit/64bit option

@@ -467,12 +467,6 @@ CONTAINS
                PARROT(d1,d2),&
                CSDROT(d1,d2),&
                CSFROT(d1,d2),&
-               FSDBROT(d1,d2),&
-               FSFBROT(d1,d2),&
-               CSDBROT(d1,d2),&
-               CSFBROT(d1,d2),&
-               FSSBROT(d1,d2),&
-               FSSCBROT(d1,d2),&
                GTROT(d1,d2),&
                FAREROT(d1,d2),&
                STAT=status)
@@ -490,12 +484,6 @@ CONTAINS
                  PARROT,&
                  CSDROT,&
                  CSFROT,&
-                 FSDBROT,&
-                 FSFBROT,&
-                 CSDBROT,&
-                 CSFBROT,&
-                 FSSBROT,&
-                 FSSCBROT,&
                  GTROT,&
                  FAREROT,&      
                  STAT=status)
@@ -547,8 +535,7 @@ CONTAINS
     USE read_config_file_mod, only : cfg_values
     USE arrays_mod
     USE parameters_mod, only : nbs, &
-                               nbl, &
-                               levsa
+                               nbl
     IMPLICIT NONE
     
     ! INPUT
@@ -571,18 +558,45 @@ CONTAINS
     IF (allocate_arrays) THEN
       ALLOCATE(AERIN(d1,d2,d3), &
                STAT=status)
-   ELSE
-     DEALLOCATE(AERIN, &
-                STAT=status)
-   END IF ! allocate_arrays
+    ELSE
+      DEALLOCATE(AERIN, &
+                 STAT=status)
+    END IF ! allocate_arrays
+
+    CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
+                                    status)
+   
+    ! Handle arrays with size (ILG,IM,NBS)
+    
+    d1 = cfg%ilg
+    d2 = cfg%im
+    d3 = nbs
+    
+    IF (allocate_arrays) THEN
+      ALLOCATE(FSDBROT(d1,d2,d3),&
+               FSFBROT(d1,d2,d3),&
+               CSDBROT(d1,d2,d3),&
+               CSFBROT(d1,d2,d3),&
+               FSSBROT(d1,d2,d3),&
+               FSSCBROT(d1,d2,d3),&
+               STAT=status)
+    ELSE
+      DEALLOCATE(FSDBROT,&
+                 FSFBROT,&
+                 CSDBROT,&
+                 CSFBROT,&
+                 FSSBROT,&
+                 FSSCBROT,&
+                 STAT=status)
+    END IF ! allocate_arrays
    
    CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
                                    status)
                
-    ! Handle arrays with size (ILG,LEVSA,NBS)
+    ! Handle arrays with size (ILG,ILEV,NBS)
     
     d1 = cfg%ilg
-    d2 = levsa
+    d2 = cfg%ilev
     d3 = nbs
     
     IF (allocate_arrays) THEN
@@ -600,10 +614,10 @@ CONTAINS
    CALL CHECK_STATUS_ALLOC_DEALLOC(allocate_arrays, & ! INPUT
                                    status)
 
-    ! Handle arrays with size (ILG,LEVSA,NBL)
+    ! Handle arrays with size (ILG,ILEV,NBL)
     
     d1 = cfg%ilg
-    d2 = levsa
+    d2 = cfg%ilev
     d3 = nbl
     
     IF (allocate_arrays) THEN

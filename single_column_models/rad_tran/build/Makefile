@@ -11,9 +11,9 @@ debug := true
 
 ifdef debug
 # COMPILE_FLGS := -o "-g -O0 -fbacktrace -ffpe-trap=invalid,zero,overflow,underflow,denormal -fcheck=all"
- COMPILE_FLGS := -o "-g -O0 -fbacktrace -ffpe-trap=invalid,zero,overflow -fcheck=all -fno-automatic -Wall -Wextra"
+ COMPILE_FLGS := -o "-g -O0 -cpp -fbacktrace -ffpe-trap=invalid,zero,overflow -fcheck=all -fno-automatic -Wall -Wextra"
 else
- COMPILE_FLGS := -o "-O2"
+ COMPILE_FLGS := -o "-O2 -cpp"
 endif
 
 scm_rt: $(FILES)

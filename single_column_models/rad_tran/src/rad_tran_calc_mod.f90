@@ -22,10 +22,11 @@ CONTAINS
     ! INPUT
     type(cfg_values), INTENT(IN) :: cfg !< Configuration
 
-
     IF (cfg%input_type == 1) THEN ! RFMIP type input
       ! Read in the data from the netCDF file
       CALL rt_rfmip(cfg) ! INPUT
+    ELSEIF(cfg%input_type == 2) THEN ! GCM input from right before raddriv
+      CALL rt_full_gcm(cfg)
     ENDIF ! input_type
 
     RETURN
@@ -49,7 +50,6 @@ CONTAINS
     USE parameters_mod, only : MAXLEN_CHAR, &
                                nbs,         &
                                nbl,         &
-                               levsa,       &
                                CLDWATMIN,   &
                                R_ZERO,      &
                                R_ONE
@@ -163,13 +163,13 @@ CONTAINS
     ! These are dimensioned (ILG,ILEV,IDIMR)
     REAL, DIMENSION(ilg_loc,cfg%ilev,cfg%idimr) :: AERINL
 
-    ! These are dimensioned (ILGZ,LEVSA,NBS)
-    REAL, DIMENSION(ilg_loc,levsa,nbs) :: SW_EXT_SAL
-    REAL, DIMENSION(ilg_loc,levsa,nbs) :: SW_SSA_SAL
-    REAL, DIMENSION(ilg_loc,levsa,nbs) :: SW_G_SAL
+    ! These are dimensioned (ILGZ,ILEV,NBS)
+    REAL, DIMENSION(ilg_loc,cfg%ilev,nbs) :: SW_EXT_SAL
+    REAL, DIMENSION(ilg_loc,cfg%ilev,nbs) :: SW_SSA_SAL
+    REAL, DIMENSION(ilg_loc,cfg%ilev,nbs) :: SW_G_SAL
     
-    ! These are dimensioned (ILGZ,LEVSA,NBL)
-    REAL, DIMENSION(ilg_loc,levsa,nbl) :: LW_ABS_SAL
+    ! These are dimensioned (ILGZ,ILEV,NBL)
+    REAL, DIMENSION(ilg_loc,cfg%ilev,nbl) :: LW_ABS_SAL
     
     ! These are dimensioned (ILG, ILEV,NXLOC)
     REAL, DIMENSION(ilg_loc,cfg%ilev,cfg%nxloc) :: REL_SUBL
@@ -532,5 +532,101 @@ CONTAINS
     RETURN
   END SUBROUTINE rt_rfmip
 
+  SUBROUTINE rt_full_gcm(cfg) ! INPUT
+
+    ! Call radiative transfer calculations nearly identical to how it is done
+    ! in  CanAM.  This is a more realistic way to testt the code.
+    
+    USE parameters_mod, only : MAXLEN_CHAR, &
+                               nbs,         &
+                               nbl,         &
+                               CLDWATMIN,   &
+                               R_ZERO,      &
+                               R_ONE
+
+    USE arrays_mod
+    
+    USE read_config_file_mod, only : cfg_values
+    
+    IMPLICIT NONE
+    
+    ! INPUT
+    type(cfg_values), INTENT(IN) :: cfg !< Configuration
+    
+    ! LOCAL
+    LOGICAL :: lcsw ! Switch to perform solar radiative transfer calculation
+    LOGICAL :: lclw ! Switch to perform thermal radiative transfer calculation
+    LOGICAL :: lrefract ! Switch to account for refraction of the solar beam (.true. is yes, .false. is no)
+    LOGICAL :: l_zero_lwsrc ! Switch to zero out thermal sources (.true. is yes, .false. is no).  Used for offline calculations.
+
+    REAL :: SOLAR_C ! "Solar constant", aka the total solar irradiance
+
+    REAL :: PTOIT ! Uppermost pressure in domain [Pa]
+    
+    INTEGER :: lev1  
+    COMMON /ITOPLW/ lev1
+
+    ! Determine if solar and thermal radiative transfer should be done
+    IF (any(CSZROW > R_ZERO)) THEN
+      lcsw       = .true.
+    ELSE
+      lcsw       = .false.
+    END IF
+    lclw         = .true.
+    lrefract     = .true.
+    l_zero_lwsrc = .false.
+    
+    ! Determine lev1 (upper level for RT calculations)
+    PTOIT = PRESSG(1)*SHTJ(1,1)
+    CALL TOPLW(SHJ(1,:),PTOIT,CFG%ilev)
+    
+    ! Set the solar constant in W/m^2
+    SOLAR_C = 1360.747
+
+    CALL RADDRIV10(HRSROW, HRLROW, HRSCROW, HRLCROW,                                    & ! OUTPUT
+                   HRSH2OROW, HRSO3ROW, HRSCO2ROW, HRSO2ROW, HRSCH4ROW,                 &
+                   HRLH2OROW, HRLO3ROW, HRLCO2ROW, HRLCH4ROW,HRLN2OROW,                 &
+                   FSAUROL,FSADROL,FLAUROL,FLADROL,                                     &
+                   FSCUROL,FSCDROL,FLCUROL,FLCDROL,                                     &
+                   FSGROL, FSDROL, FSFROL, FSVROL, FSIROL,                              &
+                   FDLROL, FLGROL, FDLCROL, CSBROL, CLBROL,                             &
+                   FSRROL, FSRCROL, OLRROL, OLRCROL,                                    &
+                   PARROL, CSDROL, CSFROL, FSLOROL,                                     &
+                   FSAMROL, FLAMROL, FSOROL,                                            &
+                   FSDBROL, FSFBROL, CSDBROL, CSFBROL, FSSBROL,                         &
+                   FSSCBROL,WRKAROL,WRKBROL,                                            &
+                   FSGROT, FSDROT, FSFROT, FSVROT, FSIROT,                              &
+                   FDLROT, FLGROT, FDLCROT, CSBROT, CLBROT,                             &
+                   PARROT, CSDROT, CSFROT,                                              &
+                   FSDBROT, FSFBROT, CSDBROT, CSFBROT, FSSBROT,                         &
+                   FSSCBROT,TBNDROL,EA55ROL,                                            &
+                   SHTJ, TFROW, SHJ, DSHJ, DZ, UNOTND, OZPHS,                           & ! INPUT
+                   QC, CO2ROX, CH4ROX, N2OROX,                                          &
+                   F11ROX, F12ROX, F113ROX, F114ROX,                                    &
+                   CCLD, RHC, ANU, ETA, AERIN, CFG%IDIMR, CFG%IPAM,                     &
+                   EXB1ROL,EXB2ROL,EXB3ROL,EXB4ROL,EXB5ROL,EXBTROL,                     & ! DIAGNOSTIC OUTPUT
+                   ODB1ROL,ODB2ROL,ODB3ROL,ODB4ROL,ODB5ROL,ODBTROL,ODBVROL,             &
+                   OFB1ROL,OFB2ROL,OFB3ROL,OFB4ROL,OFB5ROL,OFBTROL,                     &
+                   ABB1ROL,ABB2ROL,ABB3ROL,ABB4ROL,ABB5ROL,ABBTROL,                     &
+                   EXS1ROL,EXS2ROL,EXS3ROL,EXS4ROL,EXS5ROL,EXSTROL,                     &
+                   ODS1ROL,ODS2ROL,ODS3ROL,ODS4ROL,ODS5ROL,ODSTROL,ODSVROL,             &
+                   OFS1ROL,OFS2ROL,OFS3ROL,OFS4ROL,OFS5ROL,OFSTROL,                     &
+                   ABS1ROL,ABS2ROL,ABS3ROL,ABS4ROL,ABS5ROL,ABSTROL,                     &
+                   CFG%ISVAOD,CFG%IMAM,                                                 &  ! BACK TO INPUT
+                   SALBROL, CSALROL, PRESSG, GTROW, OZTOP, CSZROW,                      &
+                   SOLV, CFG%IEXPLVOL, CFG%IVTAU, VTAUROW, TROPROW,                     &
+                   SW_EXT_SA, SW_SSA_SA, SW_G_SA, LW_ABS_SA,                            &
+                   EMISROW, CLDTROL, RADJ, WCDW,                                        &
+                   REL_SUB, REI_SUB, CLW_SUB, CIC_SUB, NCLDY,                           &
+                   SALBROT, CSALROT, EMISROT, GTROT, FAREROT,                           &
+                   COLNUM_SW, COLNUM_LW, CFG%MAX_SAM, ISEEDROW,                         &
+           LCSW, LCLW, CFG%IL1, CFG%IL2, CFG%ILG, CFG%ILEV, CFG%LEV, CFG%NXLOC, CFG%IM, &
+                   SOLAR_C, CLDWATMIN, CFG%IVERS, JLAT, KOUNT,                          &
+                   CFG%MCICA, CFG%IRADFORCE, CFG%IRAD_FLUX_PROFS, CFG%IACTIVE_RT,       &
+                   CFG%ITILERAD, LREFRACT, L_ZERO_LWSRC                                 )    
+
+       RETURN
+     END SUBROUTINE rt_full_gcm
+     
 END MODULE rad_tran_calc_mod
   

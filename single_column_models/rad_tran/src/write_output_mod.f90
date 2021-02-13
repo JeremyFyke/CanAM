@@ -7,9 +7,12 @@
 
 MODULE write_output_mod
 
+#if defined (use_netcdf)
   PRIVATE :: write_rfmip_output
   PRIVATE :: write_canam_output
   PRIVATE :: check
+#endif
+  PRIVATE :: write_full_gcm_output
   
 CONTAINS
   
@@ -30,23 +33,31 @@ CONTAINS
 
     ! LOCAL
     
-    IF (cfg%output_type == 1) THEN ! RFMIP type input
+    IF (cfg%output_type == 1) THEN ! RFMIP type output
       ! Write the flux data needed for RFMIP
-      
+#if defined (use_netcdf)      
       CALL write_rfmip_output(outdir,      &
                               outfilename, &
                               cfg          )
-    ELSEIF (cfg%output_type == 2) THEN ! CanAM type input
+#endif                              
+    ELSEIF (cfg%output_type == 2) THEN ! CanAM output using ASCII files
       ! Write all radiative data to file
-      
+      CALL write_full_gcm_output(outdir,      &
+                                 outfilename, &
+                                 cfg          )
+    ELSEIF (cfg%output_type == 3) THEN ! CanAM type output
+      ! Write all radiative data to file
+#if defined (use_netcdf)      
       CALL write_canam_output(outdir,      &
                               outfilename, &
                               cfg          )
+#endif
     ENDIF ! output_type
     
     RETURN
   END SUBROUTINE write_output
-  
+
+#if defined (use_netcdf)   
   SUBROUTINE write_rfmip_output(outdir,      & ! INPUT
                                 outfilename, &
                                 cfg          )
@@ -154,7 +165,110 @@ CONTAINS
 
     RETURN
   END SUBROUTINE write_rfmip_output
+#endif
 
+  SUBROUTINE write_full_gcm_output(outdir,      & ! INPUT
+                                   outfilename, &
+                                   cfg          )
+    !>\file
+    !>\brief Create and write the output typically used in CanAM.  Use an ASCII
+    !        file to avoid dealing with netCDF.
+    
+    USE parameters_mod, only : MAXLEN_CHAR
+    USE read_config_file_mod, only : cfg_values
+    USE arrays_mod, only : fladrol, &
+                           flaurol, &
+                           fsadrol, &
+                           fsaurol, &
+                           hrlrow,  &
+                           pressg,  &
+                           shj,     &
+                           shtj
+    USE netcdf
+    
+    IMPLICIT NONE
+
+    ! INPUT
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: outdir !< Output directory
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: outfilename !< Output filename
+        
+    type(cfg_values), INTENT(IN) :: cfg !< Configuration
+    
+    ! Local
+    CHARACTER(LEN=MAXLEN_CHAR) :: ofilename ! Output filename
+    
+    INTEGER :: ix   
+    INTEGER :: iz
+    
+    REAL, DIMENSION(cfg%ilg,cfg%ilev) :: p_layer
+    REAL, DIMENSION(cfg%ilg,cfg%lev)  :: p_level
+    
+    ! Compute the pressure profiles for the output
+    DO iz = 1, cfg%ilev
+      DO ix = cfg%il1,cfg%il2
+        p_layer(ix,iz) = pressg(ix)*shj(ix,iz)
+      END DO
+    END DO
+
+    DO iz = 1, cfg%lev
+      DO ix = cfg%il1,cfg%il2
+        p_level(ix,iz) = pressg(ix)*shtj(ix,iz)
+      END DO
+    END DO
+    
+    ! Construct the output file name and open it up
+    WRITE(ofilename,'(A,A,A)') TRIM(outdir),'/',TRIM(outfilename)
+    OPEN(UNIT=15,FILE=TRIM(ofilename))
+    
+    ! Write out the size information
+    WRITE(15,*) 'Number layers, Number levels, Number columns'
+    WRITE(15,*) cfg%ilev, cfg%lev,cfg%il2-cfg%il1+1
+    
+    ! Write out the profiles.  Do it one variable at a time to the same file.
+    WRITE(15,*) "Pressure on model levels (layer interfaces)"
+    DO iz = 1, cfg%lev
+      WRITE(15,'(I4,150E14.4)') iz,(p_level(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+    
+    WRITE(15,*)
+    WRITE(15,*) "All-sky downward thermal fluxes on model levels"
+    DO iz = 2, cfg%lev
+      WRITE(15,'(I4,150E14.4)') iz,(fladrol(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+
+    WRITE(15,*)
+    WRITE(15,*) "All-sky upward thermal fluxes on model levels"
+    DO iz = 2, cfg%lev
+      WRITE(15,'(I4,150E14.4)') iz,(flaurol(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+
+    WRITE(15,*)
+    WRITE(15,*) "All-sky downward solar fluxes on model levels"
+    DO iz = 2, cfg%lev
+      WRITE(15,'(I4,150E14.4)') iz,(fsadrol(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+
+    WRITE(15,*)
+    WRITE(15,*) "All-sky upward solar fluxes on model levels"
+    DO iz = 2, cfg%lev
+      WRITE(15,'(I4,150E14.4)') iz,(fsadrol(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+
+    WRITE(15,*) "Pressure on model layers (layer mid-points)"
+    DO iz = 1, cfg%ilev
+      WRITE(15,'(I4,150E14.4)') iz,(p_layer(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+
+    WRITE(15,*)
+    WRITE(15,*) "All-sky thermal heating rates for model layers"
+    DO iz = 1, cfg%ilev
+      WRITE(15,'(I4,150E14.4)') iz,(hrlrow(ix,iz),ix=cfg%il1,cfg%il2)
+    END DO
+            
+    RETURN
+  END SUBROUTINE write_full_gcm_output
+  
+#if defined (use_netcdf) 
   SUBROUTINE write_canam_output(outdir,      & ! INPUT
                                 outfilename, &
                                 cfg          )
@@ -285,7 +399,9 @@ CONTAINS
 
     RETURN
   END SUBROUTINE write_canam_output
-  
+#endif
+
+#if defined (use_netcdf)   
   SUBROUTINE check(status)
 
     USE netcdf
@@ -303,6 +419,7 @@ CONTAINS
     RETURN
     
   END SUBROUTINE check
+#endif
 
 END MODULE write_output_mod
 

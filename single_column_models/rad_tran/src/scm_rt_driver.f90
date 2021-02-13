@@ -119,8 +119,11 @@ PROGRAM SCM_RT_DRIVER
 !===============================================================================
 ! Set up for the radiative transfer calculations.
 !===============================================================================
-  
-  CALL subgrid_clouds(cfg_settings)
+  if (cfg_settings%compute_subgrid_clouds) then
+
+    CALL subgrid_clouds(cfg_settings)
+
+  end if 
   
 !===============================================================================
 ! Perform the radiative transfer calculations.

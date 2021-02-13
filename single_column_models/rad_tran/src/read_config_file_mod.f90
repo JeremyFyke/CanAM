@@ -39,6 +39,8 @@ MODULE read_config_file_mod
       ! These are configuration parameters that are derived from those read in
       INTEGER :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=0) or PAM (ipam=1)
 
+      ! Control if certain things are done in the simulation
+      LOGICAL :: compute_subgrid_clouds !< If we should simulate subgrid-scale clouds (.true.) or use directly fields read in (.false.)
     end type cfg_values
     
 CONTAINS
@@ -94,6 +96,9 @@ CONTAINS
     ! These are configuration parameters that are derived from those read in
     INTEGER :: idimr           !< Set the number of aerosols passed into radiation, depends on bulk (ipam=0) or PAM (ipam=1)
 
+    ! Control if certain things are done in the simulation
+    LOGICAL :: compute_subgrid_clouds !< If we should simulate subgrid-scale clouds (.true.) or use directly fields read in (.false.)
+
     INTEGER :: iu
     LOGICAL :: ok
     
@@ -125,7 +130,11 @@ CONTAINS
                              input_type,      &
                              output_type,     &
                              num_profile,     &
-                             num_experiment
+                             num_experiment,  &
+                             compute_subgrid_clouds
+
+    ! Some defaults, just in case values are not defined in the namelist
+    compute_subgrid_clouds = .true.
                              
     ! Read in the configuration file namelist.
     
@@ -140,7 +149,7 @@ CONTAINS
       WRITE(6,*) 'Error opening configuration file ',TRIM(cfg_filename)
       STOP EXIT_CODE_CONFIG
     ENDIF ! ok
-    
+        
     ! Copy the information into cfg_settings
 
     cfg_settings%isvaod          = isvaod
@@ -171,6 +180,7 @@ CONTAINS
     cfg_settings%output_type     = output_type
     cfg_settings%num_profile     = num_profile
     cfg_settings%num_experiment  = num_experiment
+    cfg_settings%compute_subgrid_clouds = compute_subgrid_clouds
     
     ! Based on the value of ipam set idimr (follow approach in p_sizes)
     IF (ipam == 0) THEN ! Bulk
@@ -178,7 +188,7 @@ CONTAINS
     ELSE ! PAM
       cfg_settings%idimr = 17
     END IF ! ipam
-    
+        
     ! Should call a routine here to check that the configuration parameters
     ! are consistent and make sense.
     

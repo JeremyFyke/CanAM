@@ -1,3 +1,4 @@
+!#define use_netcdf 
 !>\file
 !>\brief Routines to read in the inputs needed for the radiative transfer 
 !! calculations.
@@ -7,10 +8,13 @@
 
 MODULE read_input_mod
 
+#if defined (use_netcdf)
   PRIVATE :: read_rfmip_input
   PRIVATE :: read_rfmip_ghg
   PRIVATE :: prep_rfmip_data
   PRIVATE :: check
+#endif  
+  PRIVATE :: read_full_gcm_input
   PUBLIC  :: rfmip_number_expt
   PUBLIC  :: rfmip_number_site
   
@@ -32,17 +36,24 @@ CONTAINS
     
     IF (cfg%input_type == 1) THEN ! RFMIP type input
       ! Read in the data from the netCDF file
+#if defined (use_netcdf)
       CALL read_rfmip_input(infilename, & ! INPUT
                             cfg         )
 
       ! As needed adjust and derive fields from that read in.
       CALL prep_rfmip_data(cfg) ! INPUT
+#endif
+    ELSEIF(cfg%input_type == 2) THEN ! GCM input from right before raddriv
+      ! Read in the data from the ASCII
+      CALL read_full_gcm_input(infilename, & ! INPUT
+                               cfg         )
     ENDIF ! input_type
     
     RETURN
     
   END SUBROUTINE read_input_data
 
+#if defined (use_netcdf)
   SUBROUTINE read_rfmip_input(infilename, &
                               cfg)
     
@@ -396,6 +407,149 @@ CONTAINS
     RETURN
     
   END SUBROUTINE read_rfmip_input
+#endif
+
+  SUBROUTINE read_full_gcm_input(infilename, &
+                                 cfg)
+    
+    ! Read in the ASCII data print out right before raddriv in CanAM.
+    ! These were written with a formatted write which we will use here exactly.
+    ! It should be possible to read most, if not all, of the data directly into
+    ! the various arrays.
+    
+    USE arrays_mod
+    USE parameters_mod, only : MAXLEN_CHAR, &
+                               EXIT_CODE_READ_INPUT, &
+                               DEG2RAD, &
+                               R_ZERO, &
+                               nbs,    &
+                               nbl
+                               
+    USE read_config_file_mod, only : cfg_values
+    
+    IMPLICIT NONE
+    
+    ! INPUT
+    type(cfg_values), INTENT(IN) :: cfg
+
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: infilename
+
+    ! LOCAL
+    INTEGER :: ix
+    INTEGER :: iz
+    INTEGER :: icol
+    INTEGER :: iband
+    INTEGER :: itile
+    INTEGER :: ijunk
+    
+    ! Open the ASCII file
+    OPEN(UNIT=15,FILE=TRIM(infilename))
+    
+    ! Read the data on levels
+    READ(15,*)
+    DO iz = 1, cfg%lev
+      DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,*) ijunk, ijunk, shtj(ix,iz),tfrow(ix,iz)
+      END DO
+    END DO
+    
+    ! Read the data on layers
+    READ(15,*)
+    READ(15,*)    
+    DO iz = 1, cfg%ilev
+      DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,'(2I4,2E14.7,2F10.3,11E14.7,2F10.3)') ijunk, ijunk, &
+                shj(ix,iz), dshj(ix,iz), dz(ix,iz), unotnd(ix,iz),  &
+                ozphs(ix,iz), qc(ix,iz),                            &
+                co2rox(ix,iz), ch4rox(ix,iz), n2orox(ix,iz),        &
+                f11rox(ix,iz), f12rox(ix,iz), f113rox(ix,iz), f114rox(ix,iz), &
+                ccld(ix,iz), rhc(ix,iz), anu(ix,iz), eta(ix,iz)
+      END DO 
+    END DO
+    
+    ! Read in the random number seeds
+    READ(15,*)
+    DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+      READ(15,'(I4,4I14)') ijunk, (iseedrow(ix,iz),iz=1,4)
+    END DO
+        
+    ! Read in the aerosol information
+    READ(15,*)
+    DO iz = 1, cfg%ilev
+      DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,'(2I4,9E14.7)') ijunk,ijunk,(aerin(ix,iz,icol),icol=1,9)
+      END DO
+    END DO
+    
+    ! Read in the stratospheric aerosols
+    READ(15,*)
+    DO iz = 1, cfg%ilev
+      DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,'(2I4,12E14.7)') ijunk,ijunk,                          &
+                                 (sw_ext_sa(ix,iz,iband),iband=1,nbs), &
+                                 (sw_ssa_sa(ix,iz,iband),iband=1,nbs), &
+                                 (sw_g_sa(ix,iz,iband),iband=1,nbs)
+       END DO
+     END DO
+
+    READ(15,*)     
+    DO iz = 1, cfg%ilev
+      DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,'(2I4,9E14.7)') ijunk,ijunk,&
+                                (lw_abs_sa(ix,iz,iband),iband=1, nbl)
+      END DO
+    END DO
+    
+    ! Read surface data that is not on tiles
+    READ(15,*)
+    DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+       READ(15,'(I4,2F10.2,E14.7,5E14.7,I4)') ijunk,           &
+           pressg(ix), gtrow(ix), oztop(ix), cszrow(ix),       &
+           vtaurow(ix), troprow(ix), emisrow(ix), cldtrol(ix), &
+           ncldy(ix)
+    END DO
+    
+    READ(15,*)    
+    DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+       READ(15,'(I4,8E14.7)') ijunk,                           &
+                             (salbrol(ix,iband),iband=1, nbs), &
+                             (csalrol(ix,iband),iband=1, nbs)
+    END DO
+    
+    ! Read surface data that is on tiles
+    READ(15,*)
+    DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,'(I4,18E14.7)') ijunk,                             &
+                               (emisrot(ix,itile),itile=1,cfg%im), &
+                               (gtrot(ix,itile),itile=1,cfg%im),   &
+                               (farerot(ix,itile),itile=1,cfg%im)
+    END DO
+    
+    READ(15,*)
+    DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+      DO itile = 1, cfg%im
+        READ(15,'(2I4,8E14.7)') ijunk, ijunk,                          &
+                               (salbrot(ix,itile,iband),iband=1, nbs), &
+                               (csalrot(ix,itile,iband),iband=1, nbs)
+      END DO
+    END DO
+
+    ! Read in the subcolumn data
+    READ(15,*)
+    DO iz = 1, cfg%ilev
+      DO ix = 1, cfg%ilg !cfg%il1, cfg%il2
+        READ(15,'(2I4,300F10.3,300E14.7)') ijunk, ijunk,                  &
+                                  (rel_sub(ix,iz,icol),icol=1,cfg%nxloc), &
+                                  (rei_sub(ix,iz,icol),icol=1,cfg%nxloc), &
+                                  (clw_sub(ix,iz,icol),icol=1,cfg%nxloc), &
+                                  (cic_sub(ix,iz,icol),icol=1,cfg%nxloc)
+      END DO
+    END DO
+    
+    CLOSE(15)
+    
+    RETURN
+  END SUBROUTINE read_full_gcm_input
   
   SUBROUTINE prep_rfmip_data(cfg) ! INPUT
     
@@ -475,7 +629,8 @@ CONTAINS
     
     RETURN
   END SUBROUTINE prep_rfmip_data
-  
+
+#if defined (use_netcdf)
   SUBROUTINE read_rfmip_ghg(ghg_data, & ! OUTPUT
                             varname,  & ! INPUT
                             ncid,     &
@@ -542,8 +697,9 @@ CONTAINS
     
     RETURN
   END SUBROUTINE read_rfmip_ghg
-  
-  
+#endif
+
+#if defined (use_netcdf)  
   SUBROUTINE check(status)
 
     USE netcdf
@@ -561,6 +717,7 @@ CONTAINS
     RETURN
     
   END SUBROUTINE check
+#endif
   
 END MODULE read_input_mod
 

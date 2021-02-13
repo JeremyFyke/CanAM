@@ -441,6 +441,10 @@ CONTAINS
     INTEGER :: iband
     INTEGER :: itile
     INTEGER :: ijunk
+
+    REAL :: rrsq, cosd, sind
+
+    COMMON /ECCENT/ rrsq,cosd,sind   
     
     ! Open the ASCII file
     OPEN(UNIT=15,FILE=TRIM(infilename))
@@ -545,7 +549,15 @@ CONTAINS
                                   (cic_sub(ix,iz,icol),icol=1,cfg%nxloc)
       END DO
     END DO
-    
+
+    ! There are a few scalars needed for the radiative transfer but we should set
+    ! them to appropriate default values here.
+
+    KOUNT = 0
+    JLAT  = 0
+    SOLV  = 0.0
+    RRSQ  = 1.0
+        
     CLOSE(15)
     
     RETURN

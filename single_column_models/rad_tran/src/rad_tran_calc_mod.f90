@@ -582,7 +582,7 @@ CONTAINS
     
     ! Set the solar constant in W/m^2
     SOLAR_C = 1360.747
-
+    
     CALL RADDRIV10(HRSROW, HRLROW, HRSCROW, HRLCROW,                                    & ! OUTPUT
                    HRSH2OROW, HRSO3ROW, HRSCO2ROW, HRSO2ROW, HRSCH4ROW,                 &
                    HRLH2OROW, HRLO3ROW, HRLCO2ROW, HRLCH4ROW,HRLN2OROW,                 &

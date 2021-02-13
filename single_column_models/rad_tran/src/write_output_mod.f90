@@ -251,7 +251,7 @@ CONTAINS
     WRITE(15,*)
     WRITE(15,*) "All-sky upward solar fluxes on model levels"
     DO iz = 2, cfg%lev
-      WRITE(15,'(I4,150E14.4)') iz,(fsadrol(ix,iz),ix=cfg%il1,cfg%il2)
+      WRITE(15,'(I4,150E14.4)') iz,(fsaurol(ix,iz),ix=cfg%il1,cfg%il2)
     END DO
 
     WRITE(15,*) "Pressure on model layers (layer mid-points)"

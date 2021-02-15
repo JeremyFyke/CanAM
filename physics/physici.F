@@ -1136,6 +1136,21 @@ C SAVE INSTANTANEOUS SURFACE PRESSURE FOR OUTPUT
         PSROL(IL)     = PRESSG(IL)
       END DO ! IL
 
+!
+! Initilize to zero "right-hand side" terms that are sampled instantaneously.
+! It is possible that they will not be computed unless the correct cpp keys
+! are used which will cause problems for accumulation of these variables.
+      DO L = 1, ILEV
+        DO IL=IL1,IL2
+          TXROW(IL,L) = 0.0
+          TPROW(IL,L) = 0.0
+          TCROW(IL,L) = 0.0
+          QXROW(IL,L) = 0.0
+          QPROW(IL,L) = 0.0
+          QCROW(IL,L) = 0.0
+        END DO ! IL
+      END DO ! L
+
 C=======================================================================
 #if defined (mam)
 C
@@ -1916,7 +1931,7 @@ C
      1           RAINSC,PRESSG,TCVROW,PBLTROW,DSHJ,SHJ,
      2           SGJ,SHTJ(1,2),SGBJ,TFROW(1,2),WSTROL,
      3           UTENDCV,VTENDCV,SHTJ,XROW,
-     4           DQLDT,ZXQL,RGASV,HNO3ROW,NH3ROW,NH4ROW,
+     4           DQLDT,ZXQL,RGASV,HNO3PHS,NH3PHS,NH4PHS,
      5           CO2CHM,OZCHM,SSO3ROW,SSHPROW,
      6           SDO3ROW,SDHPROW, PHSROW, PHDROW,
      7           CAPEROW, BCDROW, BCSROW, TCDROW, TCSROW,CDCBROW,
@@ -3698,7 +3713,7 @@ C
      3               ST17ROW,SUZ0ROW,BSFRAC,PDSFROW,ATAU,ZFSH,PRESSG,
      4               SGPP,OGPP,DOCEM1,DOCEM2,DOCEM3,DOCEM4,DBCEM1,
      5               DBCEM2,DBCEM3,DBCEM4,DSUEM1,DSUEM2,DSUEM3,
-     6               DSUEM4,O3ROW,HNO3ROW,NH3ROW,NH4ROW,DTADV,
+     6               DSUEM4,O3PHS,HNO3PHS,NH3PHS,NH4PHS,DTADV,
      7               CO2_PPM,KOUNT,TMIN,ZCDNROW,BCICROW,DEPBROL,
      8               CORNROW,CORMROW,RSN1ROW,RSM1ROW,
      9               VRN1ROW,VRM1ROW,RSN2ROW,RSM2ROW,VRN2ROW,

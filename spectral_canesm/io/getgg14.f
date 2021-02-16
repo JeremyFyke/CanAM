@@ -7,7 +7,7 @@
      1                   SICNPAK,SICPAK,GTPAK,SNOPAK,
      1                   LUINPAK,LUIMPAK,LRINPAK,LRIMPAK,
      2                   ENVPAK,GAMPAK,PSIPAK,ALPHPAK,DELTPAK,SIGXPAK,
-     3                   ALSWPAK,ALLWPAK,PHISPAK,
+     3                   PHISPAK,
      4                   SANDPAT,CLAYPAT,ORGMPAT,
      5                   DPTHPAT,DRNPAT,SOCIPAT,
      6                   FCANPAT,ALVCPAT,ALICPAT,LNZ0PAT,                   
@@ -84,8 +84,6 @@ C
       REAL DRNPAT (IJPAK,NTLD)      !<Variable description\f$[units]\f$
       REAL SOCIPAT(IJPAK,NTLD)      !<Variable description\f$[units]\f$
 
-      REAL ALSWPAK(IJPAK)           !<Variable description\f$[units]\f$
-      REAL ALLWPAK(IJPAK)           !<Variable description\f$[units]\f$
       REAL ENVPAK (IJPAK)           !<Variable description\f$[units]\f$
       REAL GAMPAK (IJPAK)           !<Variable description\f$[units]\f$
       REAL PSIPAK (IJPAK)           !<Variable description\f$[units]\f$
@@ -258,8 +256,6 @@ C
      1               LCT(ML),GG)
       ENDDO
 C
-      CALL GETGGBX(ALSWPAK,NC4TO8("ALSW"),NF,NLON,NLAT,0,1,GG)          
-      CALL GETGGBX(ALLWPAK,NC4TO8("ALLW"),NF,NLON,NLAT,0,1,GG)
       CALL GETGGBX(GICNPAK,NC4TO8("GICN"),NF,NLON,NLAT,0,1,GG)
       CALL GETGGBX(FLNDPAK,NC4TO8("FLND"),NF,NLON,NLAT,0,1,GG)
       CALL GETGGBX(FLKUPAK,NC4TO8("FLKU"),NF,NLON,NLAT,0,1,GG)

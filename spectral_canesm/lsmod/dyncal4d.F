@@ -236,38 +236,8 @@ C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
 C==================================================================
 
       COMMON /EPS/ AA,BB,EPS1,EPS2
-      COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW,
-     1                JLATPR
+      COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW
 C-----------------------------------------------------------------------
-C     * PRINT OUT INPUT VALUES FOR DEBUGGING, IF DESIRED.
-C
-      IF(JLAT.EQ.JLATPR) WRITE(6,6000)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW( TJ,'TJ     ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(HSJ,'HSJ    ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW( UJ,'UJ     ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW( VJ,'VJ     ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RTJ,'RTJ    ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RQJ,'RQJ    ','AT START      ',
-     1                                NM,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RUJ,'RUJ    ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RVJ,'RVJ    ','AT START      ',
-     1                                NK,1,NI2,1,NI,JLAT)
-
-      IF(JLAT.EQ.JLATPR.AND.ITRAC.NE.0)THEN
-          DO 1000 N=1,NTRAC
-              CALL PRNTROW(RXJ(1,1,N),'RXJ    ','AT START      ',
-     1                     NK,1,NI2,1,NI,JLAT)
-              CALL PRNTROW(XJ (1,1,N),'XJ     ','AT START      ',
-     1                     NK,1,NI2,1,NI,JLAT)
- 1000     CONTINUE
-      ENDIF
-
       MSG = NK - NM
 C
 C-----------------------------------------------------------------------
@@ -381,21 +351,6 @@ C     ------------------------------------------------------------------
 
       ENDIF
 
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RTJ,'RTJ    ','AFTER SIGMADOT',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RQJ,'RQJ    ','AFTER SIGMADOT',
-     1                                NM,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RUJ,'RUJ    ','AFTER SIGMADOT',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RVJ,'RVJ    ','AFTER SIGMADOT',
-     1                                NK,1,NI2,1,NI,JLAT)
-
-      IF(JLAT.EQ.JLATPR.AND.ITRAC.NE.0)THEN
-          DO 3305 N=1,NTRAC
-              CALL PRNTROW(RXJ(1,1,N),'RXJ    ','AFTER SIGMADOT',
-     1                     NK,1,NI2,1,NI,JLAT)
- 3305     CONTINUE
-      ENDIF
 C     -----------------------------------------------------------------
 C      ETAPE 4 :    CALCUL DE OMSPJ (OMEGA SUR P) AND DIAGNOSTIC W
 C     -----------------------------------------------------------------
@@ -467,15 +422,6 @@ C     -----------------------------------------------------------------
             RTJ(I,K)   = RTJ(I,K) + RSCPV*TJ(I,K)*OMSPJ(I,K)
 
  5002 CONTINUE
-C     -----------------------------------------------------------------
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RTJ,'RTJ    ','AFTER STEP 5  ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RQJ,'RQJ    ','AFTER STEP 5  ',
-     1                                NM,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RUJ,'RUJ    ','AFTER STEP 5  ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RVJ,'RVJ    ','AFTER STEP 5  ',
-     1                                NK,1,NI2,1,NI,JLAT)
 C     -----------------------------------------------------------------
 C            ETAPE 6 :    CONTRIBUTION DE TD ET QD DANS RT ET RQ
 C                         ET DE XD DANS RX.
@@ -560,22 +506,6 @@ C     ------------------------------------------------------------------
 
       ENDIF
 
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RTJ,'RTJ    ','AT END        ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RQJ,'RQJ    ','AT END        ',
-     1                                NM,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RUJ,'RUJ    ','AT END        ',
-     1                                NK,1,NI2,1,NI,JLAT)
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(RVJ,'RVJ    ','AT END        ',
-     1                                NK,1,NI2,1,NI,JLAT)
-
-      IF(JLAT.EQ.JLATPR.AND.ITRAC.NE.0)THEN
-          DO 6010 N=1,NTRAC
-              CALL PRNTROW(RXJ(1,1,N),'RXJ    ','AT END        ',
-     1                     NK,1,NI2,1,NI,JLAT)
- 6010     CONTINUE
-      ENDIF
-
 C     -----------------------------------------------------------------
 C            ETAPE 7 :    CALCUL DE E (ENERGIE CINETIQUE + POTENTIELLE)
 C     -----------------------------------------------------------------
@@ -608,9 +538,6 @@ C     -----------------------------------------------------------------
      1                +PHIJK(I) +RA1KV*TJ(I,K)
 
  7002       CONTINUE
-
-      IF(JLAT.EQ.JLATPR) CALL PRNTROW(EJ,'EJ     ','ENERGY AT END ',
-     1                                NK,1,NI2,1,NI,JLAT)
 
       RETURN
 C-----------------------------------------------------------------------

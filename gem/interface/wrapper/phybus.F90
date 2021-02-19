@@ -1532,19 +1532,7 @@ module phybus
       integer :: seed2    =0
       integer :: seed3    =0
       integer :: seed4    =0
-      integer :: seedt    =0
 !
-      integer :: allwen       =0
-      integer :: alswen       =0
-
-      integer :: hno3en       =0
-      integer :: h2o2en       =0
-      integer :: nh3en        =0
-      integer :: nh4en        =0
-      integer :: no3en        =0
-      integer :: ohen         =0
-      integer :: o3en         =0
-
       integer :: gz_plus      =0
       integer :: gz_moins     =0
       integer :: sigm         =0

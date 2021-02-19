@@ -3,16 +3,17 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NLCLMX8(XROW,QH,TH,P,Z,ZF,DSHJ,SHXKJ,SQFLX,TQFLX,SHFLX,
-     1                   THFLX,CDM,CVSG,SIGMA,PRESSG,X,
+      SUBROUTINE NLCLMX8(XROW,QH,TH,P,Z,ZF,DSHJ,SHXKJ,SQFLX1,TQFLX,SHFLX
+     1                   ,THFLX,CDM,CVSG,SIGMA,PRESSG,X,
      2                   ITRPHS,DT,GRAV,RGAS,TVFA,TFREZ,
      2                   TICE,HV,HS,IIWC,ILWC,MSG,IL1,IL2,ILG,ILEV,
-     3                   LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX,HINT,
-     4                   QINT,TVPPBL,TAU,XINT,SXFLX,
+     3                   LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX1,HINT,
+     4                   QINT1,TVPPBL,TAU,XINT,SXFLX,
      5                   BCR,ZER,QTN,HMNN,
      6                   QCW,ZCLF,ZCRAUT,SSH,ALMX,ALMC,VMODL,
      7                   ALMIX,  DHLDZ,   DRWDZ,   HMNMIN,    QTMIN, 
-     8                   IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS       )     
+     8                   IMXL,CNDROL,DEPROL,XLWROL,XICROL,ISAVLS)
+
 C
 C     * MAY 03/2018 - N.MCFARLANE. Added code to prevent statcld crashes.
 C     *                            Removed unused {ESW,ESI} statement functions.
@@ -104,7 +105,7 @@ C
       REAL   SIGMA(ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL   ALMX (ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL   ALMC (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   SQFLX  (ILG)       !<Variable description\f$[units]\f$
+      REAL*8 SQFLX  (ILG)       !<Variable description\f$[units]\f$
       REAL   TQFLX  (ILG)       !<Variable description\f$[units]\f$
       REAL   SHFLX  (ILG)       !<Variable description\f$[units]\f$
       REAL   THFLX  (ILG)       !<Variable description\f$[units]\f$
@@ -134,15 +135,25 @@ C
       REAL  DEPROL(ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL  XLWROL(ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL  XICROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL   DSMIX  (ILG)       !<Variable description\f$[units]\f$
+      REAL*8 DSMIX  (ILG)       !<Variable description\f$[units]\f$
       REAL   HINT   (ILG)       !<Variable description\f$[units]\f$
-      REAL   QINT   (ILG)       !<Variable description\f$[units]\f$
+      REAL*8 QINT   (ILG)       !<Variable description\f$[units]\f$
       REAL   TVPPBL (ILG)       !<Variable description\f$[units]\f$
       REAL   TAU    (ILG)       !<Variable description\f$[units]\f$
       REAL   BCR    (ILG)       !<Variable description\f$[units]\f$
       REAL   XINT(ILG,NTRAC)    !<Variable description\f$[units]\f$
       REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
       REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
+
+c>>> The following code is targeted for model abnormal stop in STATCLD5.
+c    QINT1,DSMIX1 and SQFLX1 are copy of QINT,DSMIX and SQFLX,
+c    which are in real*8.
+c    This is a temporally change by Minwei  
+      real QINT1(ILG)
+      real DSMIX1(ILG)
+      real SQFLX1(ILG)
+      real*8 ACOR1,ACORT,DQSUM,DQ1,DQ2,TQFLXT,FAC,WEIGH,QTNADJ
+c<<<
 
       INTEGER IMXL(ILG)         !<Variable description\f$[units]\f$
       INTEGER ITRPHS(NTRAC)     !<Variable description\f$[units]\f$
@@ -173,9 +184,17 @@ C
 C
       DATA ZERO,ONE /0., 1./
       DATA PZ3  /0.03/
+      integer JLAT,KOUNT
 C=======================================================================
 C     * CONSTANTS.
 C
+c>>>   Pass real*4 input to real*8 variables. 
+c      Minwei coded it temporally.
+        SQFLX=SQFLX1
+        DSMIX=DSMIX1
+        QINT=QINT1
+c<<<
+
       EXPM1=EXP(-1.)
       CSIGMA=0.2
       ICVSG=0

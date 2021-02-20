@@ -23,6 +23,7 @@
  sortie_p([LWC,IWC,HPO,H2O]                                              , grid, 1, levels, 1, steps, 3)
  sortie_p([CLD,TACN,RH,CLW,CIC,CVAR,OMET,ALMC,ALMX]                      , grid, 1, levels, 1, steps, 3)
  sortie_p([STMX,STMN,SRHN,SRHX,SWX,SWXU,SWXV]                            , grid, 1, levels, 1, steps, 3)
+ sortie_p([CVEG,CDEB,CHUM,CLAI,CVGL,CVGS,CVGR,CURF]                      , grid, 1, levels, 1, steps, 3)
 
  sortie_p([SRH,SWA,PWAT,QTPH,QTPF]                  , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([DR,FSO,FSG,FSD,FSV,FSS,FSSC,FDLC]                    , grid, 1, levels, 1, steps, 2, accum)
@@ -35,7 +36,7 @@
  sortie_p([FSGN,FLGN,ROF,ROFV,ROFN,ROFO,ROVG,WTRV]                       , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([WTRN,WTRG,HFLV,HFLN,HFLG,ZN,PSA,FVN]                          , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([FVG,SKYG,SKYN,HFCG,QFVG,HMFG]                                 , grid, 1, levels, 1, steps, 2, accum)
- sortie_p([RFOL,SWAL,PSLL]             , grid, 1, levels, 1, steps, 2, accum)
+ sortie_p([RFOL,SWAL,PSLL,BEGL,BEGK,BEGO,BEGI]             , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([BCD,BCS,CAPE,CDCB,CINH,CSCB,TCD,TCS]                          , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([DD4,DD6,DDB,DDD,DDO,DDS,DOX4,DOXD,EAIB]                       , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([EAIO,EAIS,EDSL,EDSO ,ESD,ESFB,ESFO,ESFS,ESTB,ESTO,ESTS,ESVC]  , grid, 1, levels, 1, steps, 2, accum)
@@ -44,6 +45,10 @@
  sortie_p([WDS4,WDS6,WDSB,WDSD,WDSO,WDSS]                                , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([FSR,FSRC,OLR,OLRC,FSAM,FLAM,FSAN,FLAN]                        , grid, 1, levels, 1, steps, 2, accum)
  sortie_p([OFSG,HSEA,WSNO,ZPND,GA,GFLX,HBL,ILMO,PET,ROFB,ROFS,UE,WTAB]   , grid, 1, levels, 1, steps, 2, accum)
+ sortie_p([CFNP,CFNE,CFRV,CFGP,CFNB,CFFV,CFFD,CFLV,CFLD,CFLH,CBRN,CFRH]   , grid, 1, levels, 1, steps, 2, accum)
+ sortie_p([CFHT,CFLF,CFRD,CFRG,CFRM,CFNL,CFNS,CFNR,CH4H,CH4N,WFRA,CW1D]   , grid, 1, levels, 1, steps, 2, accum)
+ sortie_p([CW2D,FCOL,BRFR,C3CR,C4CR,CRPF,C3GR,C4GR,GRSF,BDTF,BETF,NDTF]   , grid, 1, levels, 1, steps, 2, accum)
+ sortie_p([NETF,TREE,VEGF,C3PF,C4PF,CLND]                                 , grid, 1, levels, 1, steps, 2, accum)
 
  sortie_p([DMC,DMCD,DMCU,SMC]                                            , grid, 1, levels, 1, steps, 3, accum)
 

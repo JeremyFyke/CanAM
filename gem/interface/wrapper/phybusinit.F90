@@ -2981,7 +2981,6 @@
 
         call gesdict (n, nk, seed4      , 'VN=RSEED4          ;ON=SED4   ;VD=random seed number 4                                                ;VS=row               ;VB=d1')
 
-        call gesdict (n, nk, seedt      , 'VN=RSEEDT          ;ON=SEDT   ;VD=random seed number total                                                ;VS=row*4               ;VB=p1' )
                               
         return
 

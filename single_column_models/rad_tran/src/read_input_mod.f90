@@ -8,13 +8,12 @@
 
 MODULE read_input_mod
 
-#if defined (use_netcdf)
   PRIVATE :: read_rfmip_input
   PRIVATE :: read_rfmip_ghg
   PRIVATE :: prep_rfmip_data
   PRIVATE :: check
-#endif  
   PRIVATE :: read_full_gcm_input
+  PRIVATE :: read_full_global_gcm_input
   PUBLIC  :: rfmip_number_expt
   PUBLIC  :: rfmip_number_site
   
@@ -36,24 +35,25 @@ CONTAINS
     
     IF (cfg%input_type == 1) THEN ! RFMIP type input
       ! Read in the data from the netCDF file
-#if defined (use_netcdf)
       CALL read_rfmip_input(infilename, & ! INPUT
                             cfg         )
 
       ! As needed adjust and derive fields from that read in.
       CALL prep_rfmip_data(cfg) ! INPUT
-#endif
     ELSEIF(cfg%input_type == 2) THEN ! GCM input from right before raddriv
-      ! Read in the data from the ASCII
+      ! Read in the data from the ASCII file
       CALL read_full_gcm_input(infilename, & ! INPUT
                                cfg         )
+    ELSEIF(cfg%input_type == 3) THEN ! Global GCM input from right before raddriv
+      ! Read in the data from the netCDF file
+      CALL read_full_global_gcm_input(infilename, & ! INPUT
+                                      cfg         )                               
     ENDIF ! input_type
     
     RETURN
     
   END SUBROUTINE read_input_data
 
-#if defined (use_netcdf)
   SUBROUTINE read_rfmip_input(infilename, &
                               cfg)
     
@@ -407,7 +407,6 @@ CONTAINS
     RETURN
     
   END SUBROUTINE read_rfmip_input
-#endif
 
   SUBROUTINE read_full_gcm_input(infilename, &
                                  cfg)
@@ -563,6 +562,236 @@ CONTAINS
     RETURN
   END SUBROUTINE read_full_gcm_input
   
+  SUBROUTINE read_full_global_gcm_input(infilename, &
+                                        cfg)
+    
+    ! Read in the data print out right before raddriv in CanAM.
+    ! This information is all in a netCDF file with all of the
+    ! data for the globe.
+    ! The data is lat/lon but will be "unravelled" so it is just over
+    ! GCM columns.
+    
+    USE arrays_mod
+    USE parameters_mod, only : MAXLEN_CHAR, &
+                               EXIT_CODE_READ_INPUT, &
+                               DEG2RAD, &
+                               R_ZERO, &
+                               nbs,    &
+                               nbl
+                               
+    USE read_config_file_mod, only : cfg_values
+    USE netcdf
+    
+    IMPLICIT NONE
+    
+    ! INPUT
+    type(cfg_values), INTENT(IN) :: cfg
+
+    CHARACTER(LEN=MAXLEN_CHAR), INTENT(IN) :: infilename
+
+    ! LOCAL
+    INTEGER :: ix
+    INTEGER :: iz
+    INTEGER :: ilat
+    INTEGER :: ilon
+    INTEGER :: icol
+    INTEGER :: iband
+    INTEGER :: itile
+    INTEGER :: ijunk
+
+    INTEGER :: ncid ! NetCDF file ID
+    INTEGER :: varid ! NetCDF file ID
+
+    REAL, ALLOCATABLE, DIMENSION(:,:)   :: data_2d
+    INTEGER, ALLOCATABLE, DIMENSION(:,:,:) :: idata_3d
+    
+    CHARACTER(LEN=MAXLEN_CHAR) :: varname
+
+    REAL :: rrsq, cosd, sind
+
+    COMMON /ECCENT/ rrsq,cosd,sind
+    
+    ! Open the input file.
+    
+    CALL CHECK(nf90_open(TRIM(infilename), nf90_nowrite, ncid))
+    
+    ! Read in the 2D data
+    ALLOCATE(data_2d(cfg%nlat,cfg%il2))
+    
+    CALL CHECK(nf90_inq_varid(ncid, "pressg",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    PRESSG = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "gtrow",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    GTROW = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+        
+    CALL CHECK(nf90_inq_varid(ncid, "oztop",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    OZTOP = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "cszrow",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    CSZROW = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "vtaurow",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    VTAUROW = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "troprow",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    TROPROW = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "emisrow",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    EMISROW = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "cldtrol",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    CLDTROL = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    CALL CHECK(nf90_inq_varid(ncid, "ncldy",  varid))
+    CALL CHECK(nf90_get_var(ncid, varid, data_2d))
+    NCLDY = RESHAPE(data_2d,(/cfg%nlat*cfg%il2/))
+
+    DEALLOCATE(data_2d)
+    
+    ! Now the 3D data
+    varname="shtj"
+    CALL unravel_3d(SHTJ,ncid,varname,cfg%nlat,cfg%il2,cfg%lev)
+
+    varname="tfrow"
+    CALL unravel_3d(TFROW,ncid,varname,cfg%nlat,cfg%il2,cfg%lev)
+    
+    varname="shj"
+    CALL unravel_3d(SHJ,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="dshj"
+    CALL unravel_3d(DSHJ,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="dz"
+    CALL unravel_3d(DZ,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="tlayer"
+    CALL unravel_3d(UNOTND,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="ozphs"
+    CALL unravel_3d(OZPHS,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="qc"
+    CALL unravel_3d(QC,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="co2rox"
+    CALL unravel_3d(CO2ROX,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+    
+    varname="ch4rox"
+    CALL unravel_3d(CH4ROX,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="n2orox"
+    CALL unravel_3d(N2OROX,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="f11rox"
+    CALL unravel_3d(F11ROX,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="f113rox"
+    CALL unravel_3d(F113ROX,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="f114rox"
+    CALL unravel_3d(F114ROX,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="ccld"
+    CALL unravel_3d(CCLD,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+    varname="rhc"
+    CALL unravel_3d(RHC,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+    
+    varname="anu"
+    CALL unravel_3d(ANU,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+
+!    varname="eta"
+!    CALL unravel_3d(ETA,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev)
+    ETA = 0.0
+    
+    varname="salbrol"
+    CALL unravel_3d(SALBROL,ncid,varname,cfg%nlat,cfg%il2,nbs)
+
+    varname="csalrol"
+    CALL unravel_3d(CSALROL,ncid,varname,cfg%nlat,cfg%il2,nbs)
+    
+    varname="emisrot"
+    CALL unravel_3d(EMISROT,ncid,varname,cfg%nlat,cfg%il2,cfg%im)
+
+    varname="gtrot"
+    CALL unravel_3d(GTROT,ncid,varname,cfg%nlat,cfg%il2,cfg%im)
+
+    varname="farerot"
+    CALL unravel_3d(FAREROT,ncid,varname,cfg%nlat,cfg%il2,cfg%im)
+        
+    ! ISEED
+    allocate(idata_3d(cfg%nlat,cfg%il2,4))
+    
+    varname="iseed"
+    CALL CHECK(nf90_inq_varid(ncid, TRIM(varname), varid))
+    CALL CHECK(nf90_get_var(ncid, varid, idata_3d))
+  
+    DO icol = 1, 4
+      ix = 1
+      DO ilon = 1, cfg%il2
+        DO ilat = 1, cfg%nlat
+          iseedrow(ix,icol) = idata_3d(ilat,ilon,icol)
+          ix = ix + 1
+        END DO
+      END DO
+    END DO
+    
+    ! Read in the 4D data
+    varname="aerin"
+    CALL unravel_4d(AERIN,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,cfg%idimr)
+
+    varname="sw_ext_sa"
+    CALL unravel_4d(SW_EXT_SA,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,nbs)
+
+    varname="sw_ssa_sa"
+    CALL unravel_4d(SW_SSA_SA,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,nbs)
+
+    varname="sw_g_sa"
+    CALL unravel_4d(SW_G_SA,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,nbs)
+
+    varname="lw_abs_sa"
+    CALL unravel_4d(LW_ABS_SA,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,nbl)
+
+    varname="salbrot"
+    CALL unravel_4d(SALBROT,ncid,varname,cfg%nlat,cfg%il2,cfg%im,nbs)
+
+    varname="csalrot"
+    CALL unravel_4d(CSALROT,ncid,varname,cfg%nlat,cfg%il2,cfg%im,nbs)
+
+    varname="rel_sub"
+    CALL unravel_4d(REL_SUB,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,cfg%nxloc)
+
+    varname="rei_sub"
+    CALL unravel_4d(REI_SUB,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,cfg%nxloc)
+
+    varname="clw_sub"
+    CALL unravel_4d(CLW_SUB,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,cfg%nxloc)
+
+    varname="cic_sub"
+    CALL unravel_4d(CIC_SUB,ncid,varname,cfg%nlat,cfg%il2,cfg%ilev,cfg%nxloc)
+
+    ! There are a few scalars needed for the radiative transfer but we should set
+    ! them to appropriate default values here.
+
+    KOUNT = 0
+    JLAT  = 0
+    SOLV  = 0.0
+    RRSQ  = 1.0
+    
+    ! Close the input file
+    CALL CHECK(nf90_close(ncid))
+    
+    RETURN
+  END SUBROUTINE read_full_global_gcm_input
+  
   SUBROUTINE prep_rfmip_data(cfg) ! INPUT
     
     ! Prepare the various inputs needed for the radiative transfer.
@@ -642,7 +871,6 @@ CONTAINS
     RETURN
   END SUBROUTINE prep_rfmip_data
 
-#if defined (use_netcdf)
   SUBROUTINE read_rfmip_ghg(ghg_data, & ! OUTPUT
                             varname,  & ! INPUT
                             ncid,     &
@@ -709,9 +937,7 @@ CONTAINS
     
     RETURN
   END SUBROUTINE read_rfmip_ghg
-#endif
 
-#if defined (use_netcdf)  
   SUBROUTINE check(status)
 
     USE netcdf
@@ -729,7 +955,106 @@ CONTAINS
     RETURN
     
   END SUBROUTINE check
-#endif
+
+  SUBROUTINE unravel_3d(data_out, &
+                        ncid,     &
+                        varname,  &
+                        d1_in,    &
+                        d2_in,    &
+                        d3_in     )
+                        
+  ! Take 3Darrays that are lat,lon,dimension and unroll them to be
+  ! 2D arrays that are lat*lon,dimension
+  
+  USE NETCDF
+  IMPLICIT NONE
+  
+  ! INPUT
+  INTEGER, INTENT(IN) :: ncid,  &
+                         d1_in, &
+                         d2_in, &
+                         d3_in
+
+  CHARACTER(LEN=*), INTENT(IN) :: varname
+
+  ! OUTPUT
+  REAL, DIMENSION(:,:), INTENT(OUT) :: data_out
+  
+  ! LOCAL
+  INTEGER :: varid
+  INTEGER :: ix
+  INTEGER :: id1, id2, id3
+  
+  REAL, DIMENSION(d1_in,d2_in,d3_in) :: data_3d
+
+  CALL CHECK(nf90_inq_varid(ncid, TRIM(varname), varid))
+  CALL CHECK(nf90_get_var(ncid, varid, data_3d))
+    
+  DO id3 = 1, d3_in
+    ix = 1
+    DO id2 = 1, d2_in
+      DO id1 = 1, d1_in
+        data_out(ix,id3) = data_3d(id1,id2,id3)
+        ix = ix + 1
+      END DO
+    END DO
+  END DO
+  
+  RETURN
+  
+  END SUBROUTINE unravel_3d
+
+  SUBROUTINE unravel_4d(data_out, &
+                        ncid,     &
+                        varname,  &
+                        d1_in,    &
+                        d2_in,    &
+                        d3_in,    &
+                        d4_in     )
+                        
+  ! Take 4D arrays that are lat,lon,dimension3,dimension4 and unroll them to be
+  ! 3D arrays that are lat*lon,dimension3,dimension4
+  
+  USE NETCDF
+  IMPLICIT NONE
+  
+  ! INPUT
+  INTEGER, INTENT(IN) :: ncid,  &
+                         d1_in, &
+                         d2_in, &
+                         d3_in, &
+                         d4_in
+
+  CHARACTER(LEN=*), INTENT(IN) :: varname
+
+  ! OUTPUT
+  REAL, DIMENSION(:,:,:), INTENT(OUT) :: data_out
+  
+  ! LOCAL
+  INTEGER :: varid
+  INTEGER :: ix
+  INTEGER :: id1, id2, id3, id4
+  
+  REAL, DIMENSION(d1_in,d2_in,d3_in,d4_in) :: data_4d
+
+  CALL CHECK(nf90_inq_varid(ncid, TRIM(varname), varid))
+  CALL CHECK(nf90_get_var(ncid, varid, data_4d))
+  
+  DO id4 = 1, d4_in
+    DO id3 = 1, d3_in
+      ix = 1
+      DO id2 = 1, d2_in
+        DO id1 = 1, d1_in
+          data_out(ix,id3,id4) = data_4d(id1,id2,id3,id4)
+          ix = ix + 1
+        END DO
+      END DO
+    END DO
+  END DO
+  
+  RETURN
+  
+END SUBROUTINE unravel_4d
   
 END MODULE read_input_mod
 

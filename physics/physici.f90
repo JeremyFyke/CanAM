@@ -597,10 +597,10 @@ subroutine physici(jlat, &
   real :: const
   real :: cpograv
   real :: csdf
-  real :: delt
+  real, intent(in) :: delt
   real :: deprol
   real :: dqodt
-  real :: dtadv
+  real, intent(in) :: dtadv
   real :: dtodt
   real :: evprol
   real :: fac
@@ -613,7 +613,7 @@ subroutine physici(jlat, &
   real :: fsgcfact
   real :: fsgfact
   real :: fssfact
-  real :: gmt
+  real, intent(in) :: gmt
   real :: gust1
   real :: gust2
   real :: gustfac
@@ -623,31 +623,31 @@ subroutine physici(jlat, &
   integer :: ibcy
   integer :: ico2
   integer :: icosp
-  integer :: icsw
+  integer, intent(in) :: icsw
   integer :: ictemmod
   integer :: idamp
-  integer :: iday
+  integer, intent(in) :: iday
   integer :: idms
   integer :: idua
   integer :: iduc
-  integer :: iexplvol
+  integer, intent(in) :: iexplvol
   integer :: ifizcon
   integer :: ifizgwd
-  integer :: igwd
+  integer, intent(in) :: igwd
   integer :: ih2o
   integer :: ihpo
   integer :: ii
   integer :: iiwc
   integer :: il
-  integer :: il1
-  integer :: il1z
-  integer :: il2
-  integer :: il2z
+  integer, intent(in) :: il1
+  integer, intent(in) :: il1z
+  integer, intent(in) :: il2
+  integer, intent(in) :: il2z
   integer :: ilaun
   integer :: ilbad
   integer :: ilwc
   integer :: imam
-  integer :: incd
+  integer, intent(in) :: incd
   integer :: ioco
   integer :: iocy
   integer :: iosic
@@ -661,57 +661,57 @@ subroutine physici(jlat, &
   integer :: irlic
   integer :: irlwt
   integer :: isavls
-  integer :: isbeg
-  integer :: isgg
-  integer :: ishf
-  integer :: ismon
+  integer, intent(in) :: isbeg
+  integer, intent(in) :: isgg
+  integer, intent(in) :: ishf
+  integer, intent(in) :: ismon
   integer :: iso2
   integer :: iso4
-  integer :: israd
+  integer, intent(in) :: israd
   integer :: issa
   integer :: issc
   integer :: istagg
-  integer :: isulf
+  integer, intent(in) :: isulf
   integer :: isvaod
   integer :: isvchem
   integer :: isvconv
   integer :: isvdust
   integer :: itilerad
-  integer :: itrac
-  integer :: itraflx
+  integer, intent(in) :: itrac
+  integer, intent(in) :: itraflx
   integer :: itune
   integer :: iulak
   integer :: iunstagg
-  integer :: ivtau
+  integer, intent(in) :: ivtau
   integer :: jk
-  integer :: jlat
-  integer :: jlatpr
+  integer, intent(in) :: jlat
+  integer, intent(in) :: jlatpr
   integer :: jlatt
   integer :: jptbad
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: kountt
   integer :: ksalb
-  integer :: kstart
+  integer, intent(in) :: kstart
   integer :: l
-  integer :: lday
+  integer, intent(in) :: lday
   integer :: len
-  integer :: lev
+  integer, intent(in) :: lev
   integer :: lev1
   integer :: lptbad
   integer :: m
-  integer :: mday
-  integer :: mdayt
+  integer, intent(in) :: mday
+  integer, intent(in) :: mdayt
   integer :: mltirol
   integer :: mltsrol
-  integer :: moist
+  integer, intent(in) :: moist
   integer :: msg
   integer :: mtop
   integer :: n
-  integer :: nadim
-  integer :: nazmth
-  integer :: ncdim
-  integer :: nhar
-  integer :: ntracp
+  integer, intent(in) :: nadim
+  integer, intent(in) :: nazmth
+  integer, intent(in) :: ncdim
+  integer, intent(in) :: nhar
+  integer, intent(in) :: ntracp
   real :: p
   real :: pbot1
   real :: pbot2
@@ -768,39 +768,39 @@ subroutine physici(jlat, &
   !
   !     * i/o arrays transformed from spectral domain.
   !
-  real,   dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev,ntrac)   :: xtg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev,ntrac)   :: xorow !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: ug !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: utg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: vg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: vtg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: ttg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: wg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: qtg !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: qorow !< Variable description\f$[units]\f$
-  real,   dimension(ilg)              :: pressg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev,ntrac)   :: xg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xtg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev,ntrac)   :: xorow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: ug !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: utg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: vg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: vtg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: tg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: ttg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: wg !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: qg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: qtg !< Variable description\f$[units]\f$
+  real, intent(inout),   dimension(ilg,ilev)         :: qorow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: pressg !< Variable description\f$[units]\f$
   !
   !     * vertical levelling information.
   !
-  real,   dimension(ilg,lev)          :: shtj !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: sgj !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: shj !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: sgbj !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: dsgj !< Variable description\f$[units]\f$
-  real,   dimension(ilg,ilev)         :: dshj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,lev)          :: shtj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: sgj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: shj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: sgbj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: dsgj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg,ilev)         :: dshj !< Variable description\f$[units]\f$
   !
   !     * other i/o arrays/variables passed through call.
   !
-  real,   dimension(ilg)              :: radj !< Variable description\f$[units]\f$
-  real,   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
-  real,   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
-  integer,dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
-  integer,dimension(ilg)              :: jl !<
-  integer, dimension(ntracp)          :: iaind !< Variable description\f$[units]\f$
-  real,   dimension(ntrac)            :: tmin !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: radj !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: arearow !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ilg)              :: dlonrow !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)              :: ilsl !< Variable description\f$[units]\f$
+  integer, intent(in),dimension(ilg)              :: jl !<
+  integer, intent(in), dimension(ntracp)          :: iaind !< Variable description\f$[units]\f$
+  real, intent(in),   dimension(ntrac)            :: tmin !< Variable description\f$[units]\f$
   !
   !     * general internal work space.
   !
@@ -1352,16 +1352,16 @@ integer :: iswath !<
 #endif
 #endif
 
-  integer, dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrcch !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrdry !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrsrf !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: contrac !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: mw !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrphs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrwet !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrcch !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrdry !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrsrf !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: contrac !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: mw !< Variable description\f$[units]\f$
   !
   real, dimension(ilg,ilev,ntrac) :: xemis !<
   !
@@ -1431,16 +1431,16 @@ integer :: iswath !<
   !
   common /salbcom/ ksalb
   !
-  logical :: lcsw !< Variable description\f$[units]\f$
-  logical :: lclw !< Variable description\f$[units]\f$
-  logical :: envelop !< Variable description\f$[units]\f$
-  logical :: lscosp !< Variable description\f$[units]\f$
+  logical, intent(in) :: lcsw !< Variable description\f$[units]\f$
+  logical, intent(in) :: lclw !< Variable description\f$[units]\f$
+  logical, intent(in) :: envelop !< Variable description\f$[units]\f$
+  logical, intent(in) :: lscosp !< Variable description\f$[units]\f$
   logical :: lstag !< Variable description\f$[units]\f$
-  logical :: gspong !< Variable description\f$[units]\f$
-  logical :: gnogwds !< Variable description\f$[units]\f$
-  logical :: gnogwdh !< Variable description\f$[units]\f$
-  logical :: gnogwdm !< Variable description\f$[units]\f$
-  logical :: lmam !< Variable description\f$[units]\f$
+  logical, intent(in) :: gspong !< Variable description\f$[units]\f$
+  logical, intent(in) :: gnogwds !< Variable description\f$[units]\f$
+  logical, intent(in) :: gnogwdh !< Variable description\f$[units]\f$
+  logical, intent(in) :: gnogwdm !< Variable description\f$[units]\f$
+  logical, intent(in) :: lmam !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

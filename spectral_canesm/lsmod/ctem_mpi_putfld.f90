@@ -17,12 +17,12 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   implicit none
   integer :: i
   integer :: ij
-  integer :: ilat
+  integer, intent(in) :: ilat
   integer :: ilg
-  integer :: ilg1
+  integer, intent(in) :: ilg1
   integer :: ioff
   integer :: j
-  integer :: nlat
+  integer, intent(in) :: nlat
   include 'mpif.h'
 
 #include "coupling_h.h"
@@ -39,10 +39,10 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
                   my_int_type
 
-  real :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
-  real :: ggfld(ilg1*nlat) !< Variable description\f$[units]\f$
+  real, intent(inout) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
+  real, intent(in) :: ggfld(ilg1*nlat) !< Variable description\f$[units]\f$
 
-  real, target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
+  real, intent(inout), target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
   !     real, target  :: xpak(nlat*ilg1)
 
   !==================================================================

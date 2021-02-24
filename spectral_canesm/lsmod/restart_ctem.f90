@@ -30,15 +30,15 @@ subroutine restart_ctem(in, lu, &
   !
   implicit none
   integer :: ibufbad
-  integer :: in
+  integer, intent(in) :: in
   integer :: itime
-  integer :: khem
+  integer, intent(in) :: khem
   integer :: kk
   integer :: klen
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: lctemx
-  integer :: lev
-  integer :: lu
+  integer, intent(in) :: lev
+  integer, intent(in) :: lu
   integer :: nc4to8
   integer :: ntlc
   integer :: ntlc1
@@ -52,20 +52,20 @@ subroutine restart_ctem(in, lu, &
   common /mpinfo/ mynode
 
   integer, dimension(8) :: jbuf !<
-  integer :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
-  integer :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
-  integer :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
-  integer :: lctg(ntld*ignd*ican) !< Variable description\f$[units]\f$
-  integer :: lctemg(ntld*ignd*ictem) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lctg(ntld*ignd*ican) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lctemg(ntld*ignd*ictem) !< Variable description\f$[units]\f$
   !
   !     * work field for i/o.
   !
-  real :: gll(*) !< Variable description\f$[units]\f$
+  real, intent(in) :: gll(*) !< Variable description\f$[units]\f$
   !
   !     * input/output work arrays (must be contiguous).
   !
-  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, dimension(1) :: idat !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

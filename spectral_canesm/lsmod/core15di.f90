@@ -86,7 +86,7 @@ subroutine core15di(j, joff, &
   real :: ach
   real :: ag
   real :: ah
-  real :: alfmod
+  real, intent(in) :: alfmod
   real :: asq
   real :: b1sgj
   real :: b2sgj
@@ -155,13 +155,13 @@ subroutine core15di(j, joff, &
   integer :: itrac
   integer :: itrlvf
   integer :: itrlvs
-  integer :: itrspec
+  integer, intent(in) :: itrspec
   integer :: ixd
   integer :: ixp
   integer :: iyear
-  integer :: j
+  integer, intent(in) :: j
   integer :: jlatpr
-  integer :: joff
+  integer, intent(in) :: joff
   integer :: kstart
   integer :: ktotal
   integer :: l
@@ -189,12 +189,12 @@ subroutine core15di(j, joff, &
   integer :: ni
   integer :: nj
   integer :: nlatx
-  integer :: nlevi
-  integer :: nlevo1
-  integer :: nlevo2
-  integer :: nlevo3
+  integer, intent(in) :: nlevi
+  integer, intent(in) :: nlevo1
+  integer, intent(in) :: nlevo2
+  integer, intent(in) :: nlevo3
   integer :: nsecs
-  integer :: ntrspec
+  integer, intent(in) :: ntrspec
   real :: pgd
   real :: pi
   real :: pressgd
@@ -203,7 +203,7 @@ subroutine core15di(j, joff, &
   real :: pstgd
   real :: ptoit
   real :: qfso
-  real :: qmin
+  real, intent(in) :: qmin
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -220,9 +220,9 @@ subroutine core15di(j, joff, &
   real :: sgb
   real :: sh
   real :: shb
-  real :: smin
-  real :: spow
-  real :: sref
+  real, intent(in) :: smin
+  real, intent(in) :: spow
+  real, intent(in) :: sref
   real :: sutg
   real :: svtg
   real :: tficqm
@@ -268,13 +268,13 @@ subroutine core15di(j, joff, &
   !
   !     * output fourier arrays (passed and used as real).
   !
-  real, dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
-  real, dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
-  real, dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
+  real, intent(in), dimension(2,nlevo1,ilatd,ilhd) :: fourd1 !<
+  real, intent(in), dimension(2,nlevo2,ilatd,ilhd) :: fourd2 !<
+  real, intent(in), dimension(2,nlevo3,ilatd,ilhd) :: fourd3 !<
   !
   !     * input fourier array (passed and used as real).
   !
-  real, dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,nlevi, ilatd,ilhd) :: four1d !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

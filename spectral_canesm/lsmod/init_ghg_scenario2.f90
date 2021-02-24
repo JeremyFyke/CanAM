@@ -31,10 +31,10 @@ subroutine init_ghg_scenario2(interp_ghgts,mynode)
 
   !--- input
   integer :: init_mode !<
-  integer*4 :: mynode !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
   !--- output
-  logical :: interp_ghgts !< Variable description\f$[units]\f$
+  logical, intent(inout) :: interp_ghgts !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -236,7 +236,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: afact
   real :: ag
   real :: ah
-  real :: alfmod
+  real, intent(in) :: alfmod
   real :: asq
   real :: b1sgj
   real :: b2sgj
@@ -252,7 +252,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: d1sgj
   real :: d2b
   real :: d2sgj
-  real :: day
+  real, intent(in) :: day
   real :: daylnt
   real :: db
   real :: delt
@@ -265,7 +265,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: dq
   real :: dsgj
   real :: dshj
-  real :: dt
+  real, intent(in) :: dt
   real :: dtadv
   real :: dx
   real :: esg
@@ -277,7 +277,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: fs
   real :: ft
   real :: fx
-  real :: gmt
+  real, intent(in) :: gmt
   real :: grav
   real :: hs
   real :: hv
@@ -293,23 +293,23 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: idiv
   integer :: ie
   integer :: iepr
-  integer :: iexplvol
+  integer, intent(in) :: iexplvol
   integer :: ifax
   integer :: ifaxd
   integer :: ifdiff
-  integer :: igwd
+  integer, intent(in) :: igwd
   integer :: il
-  integer :: il1
-  integer :: il1z
-  integer :: il2
-  integer :: il2z
+  integer, intent(in) :: il1
+  integer, intent(in) :: il1z
+  integer, intent(in) :: il2
+  integer, intent(in) :: il2z
   integer :: ilevx
   integer :: imdh
   integer :: incd
-  integer :: inp
+  integer, intent(in) :: inp
   integer :: iocean
-  integer :: ioff
-  integer :: ioffz
+  integer, intent(in) :: ioff
+  integer, intent(in) :: ioffz
   integer :: iosic
   integer :: iowat
   integer :: iqen
@@ -326,24 +326,24 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: issp
   integer :: isst
   integer :: istr
-  integer :: isulf
+  integer, intent(in) :: isulf
   integer :: iten
   integer :: itrac
-  integer :: itraflx
+  integer, intent(in) :: itraflx
   integer :: itrick
   integer :: itrlvf
   integer :: itrlvs
-  integer :: itrvar
+  integer, intent(in) :: itrvar
   integer :: iulak
-  integer :: ivtau
+  integer, intent(in) :: ivtau
   integer :: ixd
   integer :: ixp
   integer :: iyear
-  integer :: j
+  integer, intent(in) :: j
   integer :: jlatpr
-  integer :: joff
-  integer :: joffz
-  integer :: kount
+  integer, intent(in) :: joff
+  integer, intent(in) :: joffz
+  integer, intent(in) :: kount
   integer :: kstart
   integer :: ktotal
   integer :: l
@@ -353,7 +353,7 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: len_ir
   integer :: len_maxd
   integer :: len_maxp
-  integer :: lev
+  integer, intent(in) :: lev
   integer :: levsx
   integer :: lh
   integer :: lonslx
@@ -369,19 +369,19 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   integer :: msg
   integer :: myrssti
   integer :: n
-  integer :: nadim
-  integer :: nazmth
+  integer, intent(in) :: nadim
+  integer, intent(in) :: nazmth
   integer :: nc4to8
-  integer :: ncdim
+  integer, intent(in) :: ncdim
   integer :: ndays
   integer :: newrun
-  integer :: nhar
+  integer, intent(in) :: nhar
   integer :: nlatx
-  integer :: nlevi
-  integer :: nlevo
+  integer, intent(in) :: nlevi
+  integer, intent(in) :: nlevo
   integer :: nsecs
-  integer :: ntracp
-  integer :: ntrspec
+  integer, intent(in) :: ntracp
+  integer, intent(in) :: ntrspec
   real :: pg
   real :: pi
   real :: pressg
@@ -390,10 +390,10 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: pstg
   real :: ptoit
   real :: qfso
-  real :: qmin
+  real, intent(in) :: qmin
   real :: qold
-  real :: qrefl
-  real :: qrefu
+  real, intent(in) :: qrefl
+  real, intent(in) :: qrefu
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -417,9 +417,9 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   real :: shb
   real :: shj
   real :: shtj
-  real :: smin
-  real :: spow
-  real :: sref
+  real, intent(in) :: smin
+  real, intent(in) :: spow
+  real, intent(in) :: sref
   real :: tctoff
   real :: tendfac
   real :: tficqm
@@ -461,11 +461,11 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * output fourier arrays (passed and used as real).
   !
-  real, dimension(2,nlevo,ilat,ilh) :: fourp1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,nlevo,ilat,ilh) :: fourp1 !< Variable description\f$[units]\f$
   !
   !     * input fourier array (passed and used as real).
   !
-  real, dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,nlevi,ilat,ilh) :: four1p !< Variable description\f$[units]\f$
   !
   !     * dynamic memory pointer for scratch array "SC".
   !
@@ -478,20 +478,20 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * i/o accumulation arrays.
   !
-  real, dimension(ilev,ntask_p) :: qmomj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac,ntask_p) :: tmomj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntask_p) :: scalj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac,ntask_p) :: tscalj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntask_p) :: qmomj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tmomj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntask_p) :: scalj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tscalj !< Variable description\f$[units]\f$
 
-  real, dimension(ilev,7,ntask_p) :: totenerj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac,ntask_p) :: tracolj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntask_p) :: tficqj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac,ntask_p) :: tficxj !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac,ntask_p) :: tphsxj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,7,ntask_p) :: totenerj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tracolj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntask_p) :: tficqj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tficxj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac,ntask_p) :: tphsxj !< Variable description\f$[units]\f$
   !
   !     * additional i/o arrays.
   !
-  integer, dimension(ntracp) :: iaind !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntracp) :: iaind !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -537,15 +537,15 @@ subroutine core18p (j, ioff,  joff, ioffz, joffz, &
   !
   !     * logical :: switches.
   !
-  logical :: envelop !<
-  logical :: gspong !<
-  logical :: gnogwds !<
-  logical :: gnogwdh !<
-  logical :: gnogwdm !<
-  logical :: lmam !<
-  logical :: lcsw !<
-  logical :: lclw !<
-  logical :: lscosp !<
+  logical, intent(in) :: envelop !<
+  logical, intent(in) :: gspong !<
+  logical, intent(in) :: gnogwds !<
+  logical, intent(in) :: gnogwdh !<
+  logical, intent(in) :: gnogwdm !<
+  logical, intent(in) :: lmam !<
+  logical, intent(in) :: lcsw !<
+  logical, intent(in) :: lclw !<
+  logical, intent(in) :: lscosp !<
   !
   !     * there are two options for running with "Q" for moisture and/or tracers.
   !     * the default is to borrow around a latitude circle first if possible

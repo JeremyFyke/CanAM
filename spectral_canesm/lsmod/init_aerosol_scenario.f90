@@ -22,10 +22,10 @@ subroutine init_aerosol_scenario(irefyra,mynode)
   implicit none
 
   !--- input
-  integer*4 :: mynode !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
   !--- output
-  integer :: irefyra !< Variable description\f$[units]\f$
+  integer, intent(inout) :: irefyra !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

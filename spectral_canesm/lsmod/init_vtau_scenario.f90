@@ -29,13 +29,13 @@ subroutine init_vtau_scenario(irefyrv,irefmnv,mynode,ivtau, &
   implicit none
 
   !--- input
-  integer*4 :: mynode !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
   !--- output
-  integer :: irefyrv !< Variable description\f$[units]\f$
-  integer :: irefmnv !< Variable description\f$[units]\f$
-  integer :: ivtau !< Variable description\f$[units]\f$
-  integer :: ioffyrv !< Variable description\f$[units]\f$
+  integer, intent(inout) :: irefyrv !< Variable description\f$[units]\f$
+  integer, intent(inout) :: irefmnv !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ivtau !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ioffyrv !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -22,10 +22,10 @@ subroutine init_ozone_scenario(irefyro,mynode)
   implicit none
 
   !--- input
-  integer*4 :: mynode !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
 
   !--- output
-  integer :: irefyro !< Variable description\f$[units]\f$
+  integer, intent(inout) :: irefyro !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

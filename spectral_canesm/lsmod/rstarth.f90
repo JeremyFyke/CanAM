@@ -231,10 +231,10 @@ subroutine rstarth( &
 #endif
   !
   implicit none
-  real :: avgps
+  real, intent(in) :: avgps
   real :: ch4_ppm
   real :: co2_ppm
-  real :: delt
+  real, intent(in) :: delt
   real :: f113_ppm
   real :: f114_ppm
   real :: f11_ppm
@@ -245,19 +245,19 @@ subroutine rstarth( &
   integer :: ibcy
   integer :: ibufbad
   integer :: ico2
-  integer :: icoord
-  integer :: iday
+  integer, intent(in) :: icoord
+  integer, intent(in) :: iday
   integer :: idms
   integer :: idua
   integer :: iduc
   integer :: ih2o
   integer :: ihpo
   integer :: iiwc
-  integer :: ijpak
+  integer, intent(in) :: ijpak
   integer :: ilwc
   integer :: imdh
   integer :: imx
-  integer :: in
+  integer, intent(in) :: in
   integer :: intsize
   integer :: ioco
   integer :: iocy
@@ -267,24 +267,24 @@ subroutine rstarth( &
   integer :: iso4
   integer :: issa
   integer :: issc
-  integer :: itrvar
-  integer :: ivtau
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: ivtau
   integer :: iyear
-  integer :: khem
+  integer, intent(in) :: khem
   integer :: kk
   integer :: klen
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: lay
-  integer :: lday
-  integer :: lev
-  integer :: lrlmt
-  integer :: lu
+  integer, intent(in) :: lay
+  integer, intent(in) :: lday
+  integer, intent(in) :: lev
+  integer, intent(in) :: lrlmt
+  integer, intent(in) :: lu
   integer :: m
   integer :: machine
-  integer :: mday
-  integer :: mdayt
-  integer :: moist
+  integer, intent(in) :: mday
+  integer, intent(in) :: mdayt
+  integer, intent(in) :: moist
   integer :: msg
   integer :: mx
   integer :: myrssti
@@ -293,16 +293,16 @@ subroutine rstarth( &
   integer :: nalev
   integer :: nam
   integer :: nc4to8
-  integer :: ndays
+  integer, intent(in) :: ndays
   integer :: nn
-  integer :: nsecs
+  integer, intent(in) :: nsecs
   integer :: ntbs
   integer :: ntl4
   integer :: ntlc
   integer :: ntlcp1
   integer :: ntlg
   real :: pinv
-  real :: ptoit
+  real, intent(in) :: ptoit
   real :: qscl0
   real :: qsclm
   real :: qsrc0
@@ -341,38 +341,38 @@ subroutine rstarth( &
   complex  :: trac(la,ilev,ntraca) !< Variable description\f$[units]\f$
   complex  :: tracm(la,ilev,ntraca) !< Variable description\f$[units]\f$
 
-  real, dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tmin !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: tmin !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xpow !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xmin !< Variable description\f$[units]\f$
 
   complex :: ps(la) !< Variable description\f$[units]\f$
   complex :: psm(la) !< Variable description\f$[units]\f$
   complex :: phis(la) !< Variable description\f$[units]\f$
 
-  real :: sg(ilev) !<
-  real :: sh(ilev) !<
+  real, intent(in) :: sg(ilev) !<
+  real, intent(in) :: sh(ilev) !<
   !
   !     * work field for spectral i/o.
   !
-  real :: gll(*) !< Variable description\f$[units]\f$
+  real, intent(in) :: gll(*) !< Variable description\f$[units]\f$
 
-  integer, dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
-  real, dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
-  real, dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
-  integer, dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntraca) :: indxa !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnap !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ip0j,ilev,ntracn) :: tnam !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntracn) :: indxna !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itrlvf !< Variable description\f$[units]\f$
 
   !     * common block to hold information pertinent to mpi.
   !     * in particular, this is shared with the i/o routines (for input).
@@ -382,21 +382,21 @@ subroutine rstarth( &
   common /mpinfo/ mynode
 
   integer, dimension(8) :: jbuf !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
-  integer, dimension(icanp1) :: lc !< Variable description\f$[units]\f$
-  integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$
-  integer, dimension(levoz) :: lo !< Variable description\f$[units]\f$
-  integer, dimension(levwf) :: lf !< Variable description\f$[units]\f$
-  integer, dimension(levair) :: lair !< Variable description\f$[units]\f$
-  integer, dimension(nbs) :: lsw !< Variable description\f$[units]\f$
-  integer, dimension(nbl) :: llw !< Variable description\f$[units]\f$
-  integer, dimension(levsa) :: lsa !< Variable description\f$[units]\f$
-  integer :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
-  integer :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
-  integer :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
-  integer :: lswt(im*nbs) !< Variable description\f$[units]\f$
-  integer :: llwt(im*nbl) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ignd) :: lg !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levoz) :: lo !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levwf) :: lf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levair) :: lair !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nbs) :: lsw !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(nbl) :: llw !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(levsa) :: lsa !< Variable description\f$[units]\f$
+  integer, intent(in) :: lct(ntld*icanp1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lgt(ntld*ignd) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lctem(ntld*ictemp1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lswt(im*nbs) !< Variable description\f$[units]\f$
+  integer, intent(in) :: llwt(im*nbl) !< Variable description\f$[units]\f$
 
 #if defined (cslm)
 !
@@ -411,12 +411,12 @@ integer, dimension(nlklm) :: llake !<
   !
   !     * input/output work arrays (must be contiguous).
   !
-  integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
-  integer, dimension(1) :: idat !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(8) :: ibuf !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(1) :: idat !< Variable description\f$[units]\f$
   !
   !     * spectral triangle information.
   !
-  integer :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

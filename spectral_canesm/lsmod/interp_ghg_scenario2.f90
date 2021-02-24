@@ -30,9 +30,9 @@ subroutine interp_ghg_scenario2(at_time, kount, mynode)
   implicit none
 
   !--- input
-  real*8 :: at_time !< Variable description\f$[units]\f$
-  integer :: kount !< Variable description\f$[units]\f$
-  integer*4 :: mynode !< Variable description\f$[units]\f$
+  real*8, intent(in) :: at_time !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: mynode !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -233,13 +233,13 @@ contains
     implicit none
 
     !--- input
-    real*8 :: at_time !--- time in years at which to interpolate
-    integer :: scn_mode !--- mode flag
+    real*8, intent(in) :: at_time !--- time in years at which to interpolate
+    integer, intent(in) :: scn_mode !--- mode flag
     character*(*) :: gname !--- name of ghg (e.g. co2,ch4,...)
-    integer*4 :: mynode !--- mpi node (used to restrict i/o)
+    integer*4, intent(in) :: mynode !--- mpi node (used to restrict i/o)
 
     !--- output
-    real :: val !--- ghg value
+    real, intent(inout) :: val !--- ghg value
 
     !--- local
     integer :: year !<

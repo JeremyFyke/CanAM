@@ -16,15 +16,15 @@ subroutine wrap_gather(a_in,   sz_in,  type_in, &
   !     * common fortran code for mpi calls in crb output routines.
   !
   implicit none
-  integer*4 :: sz_in !< Variable description\f$[units]\f$
-  integer*4 :: type_in !< Variable description\f$[units]\f$
-  integer*4 :: sz_out !< Variable description\f$[units]\f$
-  integer*4 :: type_out !< Variable description\f$[units]\f$
-  integer*4 :: comm !< Variable description\f$[units]\f$
-  integer*4 :: ierr !< Variable description\f$[units]\f$
-  integer*4 :: master !< Variable description\f$[units]\f$
-  real, dimension(sz_in) :: a_in !< Variable description\f$[units]\f$
-  real, dimension(sz_out) :: a_out !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: sz_in !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: type_in !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: sz_out !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: type_out !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: comm !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: ierr !< Variable description\f$[units]\f$
+  integer*4, intent(in) :: master !< Variable description\f$[units]\f$
+  real, intent(in), dimension(sz_in) :: a_in !< Variable description\f$[units]\f$
+  real, intent(in), dimension(sz_out) :: a_out !< Variable description\f$[units]\f$
 
   !==================================================================
   ! physical (adjustable) parameters

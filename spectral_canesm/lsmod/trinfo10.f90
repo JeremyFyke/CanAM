@@ -60,7 +60,7 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
 
   implicit none
   integer :: i
-  integer :: iaindt
+  integer, intent(inout) :: iaindt
   integer :: iktric
   integer :: iktrwt
   integer :: iktulk
@@ -84,9 +84,9 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: itlwc
   integer :: itoco
   integer :: itocy
-  integer :: itraflx
-  integer :: itrinit
-  integer :: itrvar
+  integer, intent(inout) :: itraflx
+  integer, intent(inout) :: itrinit
+  integer, intent(in) :: itrvar
   integer :: itso2
   integer :: itso4
   integer :: itssa
@@ -98,11 +98,11 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   integer :: n
   integer :: nc4to8
   integer :: nlinfo_dum
-  integer :: ntracp
+  integer, intent(inout) :: ntracp
   real :: pinv
-  real :: qmin
-  real :: spow
-  real :: sref
+  real, intent(inout) :: qmin
+  real, intent(inout) :: spow
+  real, intent(inout) :: sref
   real :: tficxm
   real :: tmin
   real :: xmin

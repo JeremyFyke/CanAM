@@ -166,14 +166,14 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   implicit none
   real :: aa
   real :: bb
-  real :: cpd
-  real :: cpv
+  real, intent(in) :: cpd
+  real, intent(in) :: cpv
   real :: drjki
   real :: drjkpi
   real :: eps1
   real :: eps2
-  real :: fj
-  real :: grav
+  real, intent(in) :: fj
+  real, intent(in) :: grav
   integer :: i
   integer :: iclw
   integer :: icsw
@@ -184,83 +184,83 @@ subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
   integer :: israd
   integer :: issp
   integer :: istr
-  integer :: itrac
-  integer :: jlat
+  integer, intent(in) :: itrac
+  integer, intent(in) :: jlat
   integer :: jlatpr
   integer :: k
   integer :: km
   integer :: msg
   integer :: n
-  integer :: ni
-  integer :: ni2
-  integer :: nk
-  integer :: nm
-  integer :: ntrac
+  integer, intent(in) :: ni
+  integer, intent(in) :: ni2
+  integer, intent(in) :: nk
+  integer, intent(in) :: nm
+  integer, intent(in) :: ntrac
   real :: qijk
   real :: qijkm1
-  real :: r
+  real, intent(in) :: r
   real :: ra1kv
   real :: ra2kv
   real :: rb1ki
   real :: rb2ki
   real :: rdlnk
   real :: rscpv
-  real :: rv
+  real, intent(in) :: rv
   real :: shdtjki
   !     * sorties:
 
-  real, dimension(ni2,nk) :: ruj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: rvj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: rtj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nm) :: rqj !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: rpsj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk,ntrac) :: rxj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: ej !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: tuj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: tvj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nm) :: quj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nm) :: qvj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk,ntrac) :: xuj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk,ntrac) :: xvj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: omspj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: ruj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: rvj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: rtj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nm) :: rqj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2) :: rpsj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk,ntrac) :: rxj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: ej !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: tuj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: tvj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nm) :: quj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nm) :: qvj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk,ntrac) :: xuj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk,ntrac) :: xvj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: omspj !< Variable description\f$[units]\f$
 
   !     * entrees:
 
-  real, dimension(ni2,nk) :: zj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: dj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: uj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: vj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: tj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nm) :: qj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: hsj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk,ntrac) :: xj !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: psj !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: pslmj !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: psthj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: zj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: dj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: uj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: vj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: tj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nm) :: qj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: hsj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk,ntrac) :: xj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2) :: psj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2) :: pslmj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2) :: psthj !< Variable description\f$[units]\f$
 
   !     * champs de travail:
 
-  real, dimension(ni2,nk) :: vgrpsj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: dbar !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: ubar !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: vbar !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: sgdtjk !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: ssdrjk !< Variable description\f$[units]\f$
-  real, dimension(ni2) :: phijk !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: vgrpsj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: dbar !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: ubar !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2,nk) :: vbar !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2) :: sgdtjk !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2) :: ssdrjk !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ni2) :: phijk !< Variable description\f$[units]\f$
 
   !     * parametres de la discretisation verticale:
 
-  real, dimension(ni2,nk) :: dsgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: dlnsgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: d1sgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: a1sgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: b1sgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: d2sgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: a2sgj !< Variable description\f$[units]\f$
-  real, dimension(ni2,nk) :: b2sgj !< Variable description\f$[units]\f$
-  real, dimension(nk) :: db !< Variable description\f$[units]\f$
-  real, dimension(nk) :: d2b !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: dsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: dlnsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: d1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: a1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: b1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: d2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: a2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ni2,nk) :: b2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: db !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: d2b !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

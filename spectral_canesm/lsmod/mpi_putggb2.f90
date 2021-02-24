@@ -30,26 +30,26 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
   integer :: igrid
   integer :: ij
   integer :: ilg
-  integer :: ilg1
+  integer, intent(in) :: ilg1
   integer :: ioff
   integer :: j
   integer :: kfld
-  integer :: khem
-  integer :: kount
-  integer :: lev
-  integer :: name
-  integer :: nf
+  integer, intent(in) :: khem
+  integer, intent(in) :: kount
+  integer, intent(in) :: lev
+  integer, intent(in) :: name
+  integer, intent(in) :: nf
   integer :: nlatx
   integer :: npack
-  integer :: npgg
+  integer, intent(in) :: npgg
   integer :: nc4to8
 
   include 'mpif.h'
-  integer, dimension(3) :: tag !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
 
 #include "coupling_h.h"
 #if defined use_canam_32bit
-integer*4 :: ilat !<
+integer*4, intent(in) :: ilat !<
 integer*4 :: lonsl !<
 integer*4 :: nlat !<
 integer*4 :: ilev !<
@@ -75,11 +75,11 @@ real*4 :: ptoit !<
   common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
                   my_int_type
 
-  real :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
-  real, dimension(1) :: wrks !< Variable description\f$[units]\f$
+  real, intent(in) :: ggpak(ilat*(ilg1-1)) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: wrks !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf !<
 
-  real, target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
+  real, intent(inout), target  :: gll(ilg1*ilat) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -165,7 +165,7 @@ subroutine cgtorg_cpl(pako,paki,lon1,ilat)
   !
   implicit none
   integer :: i
-  integer :: ilat
+  integer, intent(in) :: ilat
   integer :: ilath
   integer :: ilatq
   integer :: j
@@ -173,11 +173,11 @@ subroutine cgtorg_cpl(pako,paki,lon1,ilat)
   integer :: jnp
   integer :: jse
   integer :: jsp
-  integer :: lon1
+  integer, intent(in) :: lon1
   integer :: ni
   !
-  real :: pako(lon1,ilat) !<
-  real :: paki(lon1*ilat) !<
+  real, intent(inout) :: pako(lon1,ilat) !<
+  real, intent(in) :: paki(lon1*ilat) !<
   !==================================================================
   ni=0
   if (mod(ilat,4)/=0) call                    xit('CGTORG_CPL',-1)

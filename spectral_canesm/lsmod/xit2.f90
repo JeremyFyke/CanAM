@@ -37,7 +37,7 @@ subroutine xit(name,n)
 #endif
   implicit none
   integer :: lename
-  integer :: n
+  integer, intent(in) :: n
 
   character*( * ) :: name !< Variable description\f$[units]\f$
   character*80  :: dash !<

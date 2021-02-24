@@ -18,18 +18,18 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
 #endif
   implicit none
   integer :: iday
-  integer :: ilat
-  integer :: nlat
-  integer :: nlon
+  integer:: ilat
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlon
 
   !
   include 'mpif.h'
   !
-  integer, dimension(3) :: tag !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(3) :: tag !< Variable description\f$[units]\f$
   integer :: ibuf(8) !<
   integer :: k !<
 
-  real, dimension(1) :: ggpak !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: ggpak !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -43,7 +43,7 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   !           !! It is compute differently when using bulk or PAM aerosols.
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
-  integer :: nl !<
+  integer, intent(in) :: nl !<
 
   real, allocatable , dimension(:) :: gg !<
 
@@ -140,15 +140,15 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   integer :: jse
   integer :: jsp
   integer :: jstart
-  integer :: lon
+  integer, intent(in) :: lon
   integer :: ni
   integer :: nl
-  integer :: nlat
+  integer, intent(in) :: nlat
   integer :: nlath
   integer :: nlatq
   !
-  real :: pako(lon*ilat) !<
-  real :: paki(lon+1,nlat) !<
+  real, intent(inout) :: pako(lon*ilat) !<
+  real, intent(in) :: paki(lon+1,nlat) !<
   integer*4 :: mynode !<
   logical :: lrcm !<
   !

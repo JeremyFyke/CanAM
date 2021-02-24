@@ -35,22 +35,22 @@ subroutine spec_bwd_xfer2(nl2, ilat, nlat, lm, lmtotal, yy, xx, &
   integer(4) :: ierr !<
   integer(4) :: offset !<
   integer(4) :: inode !<
-  integer(4) :: sz(0:nnode-1) !<
-  integer(4) :: soffset(0:nnode-1) !<
-  integer(4) :: roffset(0:nnode-1) !<
-  integer    :: nl2 !< Variable description\f$[units]\f$
-  integer    :: ilat !< Variable description\f$[units]\f$
-  integer    :: nlat !< Variable description\f$[units]\f$
-  integer    :: lm !< Variable description\f$[units]\f$
-  integer    :: lmtotal !< Variable description\f$[units]\f$
+  integer(4), intent(inout) :: sz(0:nnode-1) !<
+  integer(4), intent(inout) :: soffset(0:nnode-1) !<
+  integer(4), intent(inout) :: roffset(0:nnode-1) !<
+  integer, intent(in)    :: nl2 !< Variable description\f$[units]\f$
+  integer, intent(in)    :: ilat !< Variable description\f$[units]\f$
+  integer, intent(in)    :: nlat !< Variable description\f$[units]\f$
+  integer, intent(in)    :: lm !< Variable description\f$[units]\f$
+  integer, intent(in)    :: lmtotal !< Variable description\f$[units]\f$
   integer    :: lmhalf !<
   integer    :: m !<
   integer    :: mm !<
   integer    :: jj !<
   integer    :: j !<
-  real, dimension(nl2, nlat, lm) :: xx !< Variable description\f$[units]\f$
-  real       :: yy(nl2, ilat, lm,   0:nnode-1) !< Variable description\f$[units]\f$
-  real       :: sbuf(nl2, ilat, lm/2, 0:nnode-1) !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nl2, nlat, lm) :: xx !< Variable description\f$[units]\f$
+  real, intent(in)       :: yy(nl2, ilat, lm,   0:nnode-1) !< Variable description\f$[units]\f$
+  real, intent(in)       :: sbuf(nl2, ilat, lm/2, 0:nnode-1) !< Variable description\f$[units]\f$
   !===============================================================
 
   !==================================================================

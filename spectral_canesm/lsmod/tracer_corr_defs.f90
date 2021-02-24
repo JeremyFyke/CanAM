@@ -16,7 +16,7 @@ module tracer_corr_defs
   !--- used in the agcm.
 
   !--- define defaults.
-
+  implicit none
   integer :: reset_tracer_at_kount !<
   integer :: reset_tracer_corr !<
   integer :: reset_xsfx_corr !<

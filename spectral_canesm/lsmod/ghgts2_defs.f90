@@ -17,7 +17,7 @@ module ghgts2_defs
   !--- these values may be set to zero, initialized from a file
   !--- or initialized from data in this module
   !-------------------------------------------------------------
-
+  implicit none
   !--- counters to indicate the number of values in each array
   integer :: n_co2_scn !<
   integer :: n_ch4_scn !<

@@ -16,7 +16,7 @@ module relax_parm_defs
   !--- used in the agcm.
 
   !--- define defaults.
-
+  implicit none
   integer :: relax_spc !<
   integer :: relax_spc_bc !<
   integer :: relax_tg1 !<

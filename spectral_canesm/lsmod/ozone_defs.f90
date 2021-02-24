@@ -11,7 +11,7 @@ module ozone_defs
   !-------------------------------------------------------------
   !--- set up namelists for ozone run-time options
   !-------------------------------------------------------------
-
+  implicit none
   !--- flag to indicate how values are to be interpolated
   !--- this corresponds to parmsub parameter "conc_ozone"
   !--- which has the following meaning:

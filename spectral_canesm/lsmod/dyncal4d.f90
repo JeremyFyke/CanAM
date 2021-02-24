@@ -4,8 +4,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine dyncal4d &
-                  (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
+subroutine dyncal4d (ruj, rvj, rtj, rqj, rpsj, rxj, xuj, xvj, &
                     ej, tuj, tvj, quj, qvj, &
                     ni2, ni, nk, nm, itrac, ntrac, &
                     zj, dj, uj, vj, tj, qj, psj, pslmj, psthj, xj, &
@@ -164,8 +163,50 @@ subroutine dyncal4d &
   !     *                     ------------------ k+3/2
   !     *
 
-  implicit real (a-h,o-z),  integer (i-n)
-
+  implicit none
+  real :: aa
+  real :: bb
+  real :: cpd
+  real :: cpv
+  real :: drjki
+  real :: drjkpi
+  real :: eps1
+  real :: eps2
+  real :: fj
+  real :: grav
+  integer :: i
+  integer :: iclw
+  integer :: icsw
+  integer :: iepr
+  integer :: isbeg
+  integer :: isen
+  integer :: isgg
+  integer :: israd
+  integer :: issp
+  integer :: istr
+  integer :: itrac
+  integer :: jlat
+  integer :: jlatpr
+  integer :: k
+  integer :: km
+  integer :: msg
+  integer :: n
+  integer :: ni
+  integer :: ni2
+  integer :: nk
+  integer :: nm
+  integer :: ntrac
+  real :: qijk
+  real :: qijkm1
+  real :: r
+  real :: ra1kv
+  real :: ra2kv
+  real :: rb1ki
+  real :: rb2ki
+  real :: rdlnk
+  real :: rscpv
+  real :: rv
+  real :: shdtjki
   !     * sorties:
 
   real, dimension(ni2,nk) :: ruj !< Variable description\f$[units]\f$

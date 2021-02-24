@@ -6,8 +6,7 @@
 !! @author Routine author name(s)
 !
 
-subroutine sfcproc2( &
-                          hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
+subroutine sfcproc2( hfsrol, hflrol, qfsrol, tfxrow, qfxrow, &
                           hfsrot, cdmrot, qgrot,  qfsrot, &
                           qgrow,  cdhrow, cdmrow,  efrow, gsnorow, &
                           rof3hrol, pcpn3hrow, &
@@ -449,7 +448,103 @@ subroutine sfcproc2( &
   !
   use psizes_19
   !
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: barefrac
+  real :: bsf
+  real :: conf
+  real :: coni
+  real :: const
+  real :: delmax
+  real :: delmin
+  real :: delskin
+  real :: delt
+  real :: delzlk
+  real :: deni
+  real :: dfsic
+  real :: dhmax
+  real :: dumax
+  real :: ea
+  real :: emsw
+  real :: facg
+  real :: factadd
+  real :: fare
+  real :: farea
+  real :: fareaden
+  real :: fareat
+  real :: gmt
+  real :: hdpthmin
+  integer :: i
+  integer :: ialc
+  integer :: ialg
+  integer :: ials
+  integer :: ib
+  integer :: iday
+  integer :: idisp
+  integer :: ihgt
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilw
+  integer :: incd
+  integer :: iosic
+  integer :: iowat
+  integer :: ipai
+  integer :: ipcp
+  integer :: irlic
+  integer :: irlwt
+  integer :: islfd
+  integer :: ISNOALB
+  integer :: itc
+  integer :: itcg
+  integer :: itg
+  integer :: iulak
+  integer :: iwf
+  integer :: izref
+  integer :: j
+  integer :: jlat
+  integer :: jlatpr
+  integer :: k
+  integer :: kount
+  integer :: ksalb
+  integer :: kstart
+  integer :: l
+  integer :: lnz0rot
+  integer :: m
+  integer :: mday
+  integer :: n
+  integer :: nice
+  integer :: nlandc
+  integer :: nlandcs
+  integer :: nlandg
+  integer :: nlandgs
+  integer :: nlandi
+  integer :: nmk
+  integer :: nml
+  integer :: nmw
+  integer :: ntend
+  integer :: ntstart
+  integer :: nwat
+  real :: padry
+  real :: pme
+  real :: reff0
+  real :: save3hr
+  real :: savebeg
+  real :: savectm
+  real :: saverad
+  real :: sicmin
+  real :: sicn_crt
+  real :: slimfac
+  real :: slimlhfac
+  real :: slimshfac
+  real :: smf
+  real :: tkece
+  real :: tkecf
+  real :: tkecl
+  real :: tkecn
+  real :: tkecs
+  real :: tkemin
+  real :: vmodsbsk
+  real :: x
   !*************************************************************************
   !     * driver routine for "CLASS" (canadian land surface scheme) (gcm15j).
   !*************************************************************************

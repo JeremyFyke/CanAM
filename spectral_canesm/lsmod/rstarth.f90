@@ -230,8 +230,96 @@ subroutine rstarth( &
       use sdparm
 #endif
   !
-  implicit real (a-h,o-z),  integer (i-n)
-
+  implicit none
+  real :: avgps
+  real :: ch4_ppm
+  real :: co2_ppm
+  real :: delt
+  real :: f113_ppm
+  real :: f114_ppm
+  real :: f11_ppm
+  real :: f12_ppm
+  integer :: i
+  integer :: ib
+  integer :: ibco
+  integer :: ibcy
+  integer :: ibufbad
+  integer :: ico2
+  integer :: icoord
+  integer :: iday
+  integer :: idms
+  integer :: idua
+  integer :: iduc
+  integer :: ih2o
+  integer :: ihpo
+  integer :: iiwc
+  integer :: ijpak
+  integer :: ilwc
+  integer :: imdh
+  integer :: imx
+  integer :: in
+  integer :: intsize
+  integer :: ioco
+  integer :: iocy
+  integer :: ipios
+  integer :: isavdts
+  integer :: iso2
+  integer :: iso4
+  integer :: issa
+  integer :: issc
+  integer :: itrvar
+  integer :: ivtau
+  integer :: iyear
+  integer :: khem
+  integer :: kk
+  integer :: klen
+  integer :: kount
+  integer :: l
+  integer :: lay
+  integer :: lday
+  integer :: lev
+  integer :: lrlmt
+  integer :: lu
+  integer :: m
+  integer :: machine
+  integer :: mday
+  integer :: mdayt
+  integer :: moist
+  integer :: msg
+  integer :: mx
+  integer :: myrssti
+  integer :: n
+  integer :: na
+  integer :: nalev
+  integer :: nam
+  integer :: nc4to8
+  integer :: ndays
+  integer :: nn
+  integer :: nsecs
+  integer :: ntbs
+  integer :: ntl4
+  integer :: ntlc
+  integer :: ntlcp1
+  integer :: ntlg
+  real :: pinv
+  real :: ptoit
+  real :: qscl0
+  real :: qsclm
+  real :: qsrc0
+  real :: qsrcm
+  real :: qsrcrat
+  real :: qsrcrm1
+  real :: real_rest
+  real :: real_zero
+  real :: rmco2
+  real :: solar_c
+  real :: tficqm
+  real :: wp0
+  real :: wpm
+  real :: wpp
+  real :: xppcon
+  real :: xxref
+  real :: ygswgrd
   parameter (imx=2000)
 
   real, dimension(imx) :: f !<

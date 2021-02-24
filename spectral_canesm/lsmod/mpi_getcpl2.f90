@@ -16,7 +16,12 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
 #ifdef use_cancpl
       use com_cpl, only: recv_fld
 #endif
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: iday
+  integer :: ilat
+  integer :: nlat
+  integer :: nlon
+
   !
   include 'mpif.h'
   !
@@ -125,7 +130,22 @@ subroutine rgtocg2_cpl(pako,paki,lon,nlat,ilat)
   !     * fields from the "AN" file.
   !     * "RGTOCG" should ** not ** be used.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: ilat
+  integer :: j
+  integer :: jend
+  integer :: jne
+  integer :: jnp
+  integer :: jse
+  integer :: jsp
+  integer :: jstart
+  integer :: lon
+  integer :: ni
+  integer :: nl
+  integer :: nlat
+  integer :: nlath
+  integer :: nlatq
   !
   real :: pako(lon*ilat) !<
   real :: paki(lon+1,nlat) !<

@@ -58,7 +58,65 @@ subroutine trinfo10(sref,spow,itrvar,itraflx,itrinit,qmin, &
   !
   use psizes_19
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: iaindt
+  integer :: iktric
+  integer :: iktrwt
+  integer :: iktulk
+  integer :: ilaun
+  integer :: iltgen
+  integer :: intsize
+  integer :: iosic
+  integer :: iowat
+  integer :: irlic
+  integer :: irlwt
+  integer :: itbco
+  integer :: itbcy
+  integer :: itco2
+  integer :: itdms
+  integer :: itdua
+  integer :: itduc
+  integer :: itdum
+  integer :: ith2o
+  integer :: ithpo
+  integer :: itiwc
+  integer :: itlwc
+  integer :: itoco
+  integer :: itocy
+  integer :: itraflx
+  integer :: itrinit
+  integer :: itrvar
+  integer :: itso2
+  integer :: itso4
+  integer :: itssa
+  integer :: itssc
+  integer :: iulak
+  integer :: iwtsic
+  integer :: iwtwat
+  integer :: machine
+  integer :: n
+  integer :: nc4to8
+  integer :: nlinfo_dum
+  integer :: ntracp
+  real :: pinv
+  real :: qmin
+  real :: spow
+  real :: sref
+  real :: tficxm
+  real :: tmin
+  real :: xmin
+  real :: xp0
+  real :: xpm
+  real :: xpow
+  real :: xpp
+  real :: xref
+  real :: xscl0
+  real :: xsclm
+  real :: xsrc0
+  real :: xsrcm
+  real :: xsrcrat
+  real :: xsrcrm1
 
   integer*4 :: mynode !<
   common /mpinfo/ mynode

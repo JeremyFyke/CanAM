@@ -25,7 +25,24 @@ subroutine mpi_putggb2(ggpak,ilg1,ilat,khem,npgg,kount, &
       use com_cpl, only: send_fld
 #endif
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: igrid
+  integer :: ij
+  integer :: ilg
+  integer :: ilg1
+  integer :: ioff
+  integer :: j
+  integer :: kfld
+  integer :: khem
+  integer :: kount
+  integer :: lev
+  integer :: name
+  integer :: nf
+  integer :: nlatx
+  integer :: npack
+  integer :: npgg
+  integer :: nc4to8
 
   include 'mpif.h'
   integer, dimension(3) :: tag !< Variable description\f$[units]\f$
@@ -146,7 +163,18 @@ subroutine cgtorg_cpl(pako,paki,lon1,ilat)
   !     * which is subsequently written to output.
   !     * this routine is the opposite operation of "RGTOCG".
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: ilat
+  integer :: ilath
+  integer :: ilatq
+  integer :: j
+  integer :: jne
+  integer :: jnp
+  integer :: jse
+  integer :: jsp
+  integer :: lon1
+  integer :: ni
   !
   real :: pako(lon1,ilat) !<
   real :: paki(lon1*ilat) !<

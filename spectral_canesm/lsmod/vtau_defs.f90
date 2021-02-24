@@ -19,7 +19,7 @@ module vtau_defs
   !---         =   -1     continuously update stratospheric aerosols form data in the file "vtau"
   !---         =  yyyymm  use a constant value from yyyy/mm in the file "vtau"
   !---         = -yyyymm  use an annual cycle from year abs(yyyymm)/100 in the file "vtau"
-
+  implicit none
   integer :: vtau_scn_mode=-1 !<
 
   ! the vtaufile_type parameter defines the "type" of the stratospheric aerosol forcing file.

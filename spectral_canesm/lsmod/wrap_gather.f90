@@ -15,6 +15,7 @@ subroutine wrap_gather(a_in,   sz_in,  type_in, &
   !
   !     * common fortran code for mpi calls in crb output routines.
   !
+  implicit none
   integer*4 :: sz_in !< Variable description\f$[units]\f$
   integer*4 :: type_in !< Variable description\f$[units]\f$
   integer*4 :: sz_out !< Variable description\f$[units]\f$

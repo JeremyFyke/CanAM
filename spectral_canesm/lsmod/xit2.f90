@@ -35,7 +35,10 @@ subroutine xit(name,n)
 #if defined with_MPI_ || defined with_COUPLED_
       use mpi
 #endif
-  implicit real (a - h,o - z),  integer (i - n)
+  implicit none
+  integer :: lename
+  integer :: n
+
   character*( * ) :: name !< Variable description\f$[units]\f$
   character*80  :: dash !<
   character*80  :: star !<

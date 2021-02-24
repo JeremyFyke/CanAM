@@ -18,7 +18,7 @@ module em_defs
   !---         =   -1     continuously update stratospheric aerosols form data in the file "em"
   !---         =  yyyymm  use a constant value from yyyy/mm in the file "em"
   !---         = -yyyymm  use an annual cycle from year abs(yyyymm)/100 in the file "em"
-
+  implicit none
   integer :: em_scn_mode=-1 !<
 
   !--- namelist used to read in parmsub parameters

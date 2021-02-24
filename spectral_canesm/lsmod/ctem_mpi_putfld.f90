@@ -14,8 +14,15 @@ subroutine ctem_mpi_putfld(ggfld,ggpak,ilg1,ilat,nlat,gll)
   !
   !     * puts individual node fields ggpak into full grid of ggfld.
   !
-  implicit real (a-h,o-z),  integer (i-n)
-
+  implicit none
+  integer :: i
+  integer :: ij
+  integer :: ilat
+  integer :: ilg
+  integer :: ilg1
+  integer :: ioff
+  integer :: j
+  integer :: nlat
   include 'mpif.h'
 
 #include "coupling_h.h"

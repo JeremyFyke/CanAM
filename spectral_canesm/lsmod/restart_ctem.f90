@@ -28,7 +28,20 @@ subroutine restart_ctem(in, lu, &
       use compar
 #endif
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ibufbad
+  integer :: in
+  integer :: itime
+  integer :: khem
+  integer :: kk
+  integer :: klen
+  integer :: kount
+  integer :: lctemx
+  integer :: lev
+  integer :: lu
+  integer :: nc4to8
+  integer :: ntlc
+  integer :: ntlc1
   !
 #include "compak12.h"
   !     * common block to hold information pertinent to mpi.

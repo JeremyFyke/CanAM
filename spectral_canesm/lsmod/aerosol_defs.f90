@@ -18,6 +18,7 @@ module aerosol_defs
   !---         =   -1     continuously update from time series
   !---         = -yyyymm  use the data from year "YYYY" (timeslice)
   !---         =    0     use climatology (non-transient)
+  implicit none
   integer ::  aerosol_scn_mode = 0
   !==================================================================
   ! physical (adjustable) parameters

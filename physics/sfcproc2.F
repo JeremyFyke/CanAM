@@ -75,7 +75,7 @@
      +                MVROW,WSNOROW,FAREROT,FSDBROT,FSFBROT,FSSBROT,
      +              CSDBROT,CSFBROT,WRKAROL,WRKBROL,
      +                 RADJ,   AREAROW, ILSL,     JL,
-     +                 JLAT,    IL1,    IL2, JLATPR,
+     +                 JLAT,    IL1,    IL2,
      +                 DELT,   IDAY,   MDAY,   INCD, KSTART,
      +                KOUNT,   GMT,
      +                SAVEBEG,SAVERAD,SAVE3HR,ICTEMMOD,SICN_CRT,KSALB,
@@ -1050,7 +1050,7 @@ C
       INTEGER    ICTEMMOD	!<Variable description\f$[units]\f$
       INTEGER SPINFAST,PHTSYNON,DYNVEGON,LNDUSEON
       REAL CTMDELTAT
-      LOGICAL DOFIRE
+      LOGICAL DOFIRE,BALCHECK
       REAL GCMIN, GCMAX                                        
 C==================================================================
 C PHYSICAL (ADJUSTABLE) PARAMETERS
@@ -1390,6 +1390,8 @@ C
       DATA ASVDROT /ILGIM*  1.0/
       DATA ASIDROT /ILGIM*  1.0/
 C=======================================================================
+      BALCHECK=.FALSE.
+C      
 C     * Zero out fields corresponding to ROT variables which are used
 C     * over BOTH land and water.
 C
@@ -2020,7 +2022,7 @@ C
          ENDDO
 #endif
 C-----------------------------------------------------------------------
-         IF (JLAT.EQ.JLATPR) THEN
+         IF (BALCHECK) THEN
 C
 C        * SET BALANCE CHECK VARIABLES FOR START OF CURRENT TIME STEP.
 C          
@@ -2452,8 +2454,7 @@ C
       ENDIF
 #endif
 C-----------------------------------------------------------------------
-C
-         IF (JLAT.EQ.JLATPR)                                        THEN
+         IF (BALCHECK)                                        THEN
 C
 C          * CHECK ENERGY AND WATER BALANCES OVER THE CURRENT TIME STEP.
 C

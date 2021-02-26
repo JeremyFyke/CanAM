@@ -20,7 +20,7 @@
      D                 TTPM,TTPC,QTPM,QTPC,XTPM,XTPC,
      +                 CSCBROL, CDCBROL, DMCROL,
      E                 ILEV,ILEVM,LEV,ILG,IL1,IL2,
-     F                 RGAS,GRAV,CPRES,DELT,ZTMST,JLAT,JLATPR,KOUNT,
+     F                 RGAS,GRAV,CPRES,DELT,ZTMST,JLAT,KOUNT,
      G                 ISVCHEM,ISVCONV,SAVERAD,IFIZCON,
      H                 NTRAC,ITRAC,ITRPHS,ITRCCH,
      I                 ISO2,ISO4,IHPO,ISSA,ISSC,IDUA,IDUC,IBCO,IBCY,
@@ -183,7 +183,6 @@ C IC  * ISVCONV  SWITCH TO SAVE EXTRA CONVECTION FIELDS (=1) OR NOT (=0).
 C  WG * J0       DETRAINMENT INITIATION LEVEL INDEX.
 C  WG * JD       DOWNDRAFT   INITIATION LEVEL INDEX.
 C IC  * JLAT     GAUSSIAN LATITUDE INDEX.
-C IC  * JLATPR   GAUSSIAN LATITUDE INDEX FOR PRINTING GRIDS (IF NEEDED).
 C  WG * JT       TOP  LEVEL INDEX OF DEEP CUMULUS CONVECTION.
 C IC  * KOUNT    CURRENT MODEL TIMESTEP NUMBER.
 C  W  * LCL      BASE LEVEL INDEX OF DEEP CUMULUS CONVECTION.
@@ -382,6 +381,7 @@ C
       COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
 
       LOGICAL MOMENTM
+      LOGICAL BALCHECK
 c*
       LOGICAL LSTAG
 c*      
@@ -392,6 +392,7 @@ C
 
       DATA CAPELMT / 0.    /
       DATA MOMENTM /.FALSE./
+      DATA BALCHECK/.FALSE./
       DATA ZERO    / 0.    /
       DATA CLDCVM  / 0.35  /
       DATA C0FAC   / 2.E-02/
@@ -834,110 +835,6 @@ C
      3              MSG,ZTMST,GRAV,CPRES,RGAS,ILEV,1,LENGATH,ILG,JLAT)
       ENDIF
 C
-C     * PRINT OUT QUANTITIES.
-C
-      IF(JLAT.EQ.JLATPR)                                       THEN
-           CALL IPNTROW(IDEEP,'IDEEP','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(CAPEG,'CAPE','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MB,'MB','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(LONG,'LON','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(MAXG,'MAX','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(LCLG,'LCL','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(LELG,'LEL','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(JT,'JT','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(J0,'J0','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL IPNTROW(JD,'JD','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QG,'Q','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(TG,'T','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(PG,'P','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(ZG,'Z','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(ZFG,'ZF','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(UG,'U','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(VG,'V','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(TPG,'TP','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QSTPG,'QSTP','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MU,'MU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(EU,'EU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DU,'DU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MD,'MD','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(ED,'ED','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SD,'SD','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QD,'QD','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QU,'QU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SU,'SU','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SG,'S','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QL,'QL','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QS,'QS','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(HMN,'HMN','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(HSAT,'HSAT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(MC,'MC','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QHAT,'QHAT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SHAT,'SHAT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DP,'DP','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DSUBCLD,'DSUBCLD','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(QDB,'QDB','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(SDB,'SDB','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(BETAU,'BETAU','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(BETAD,'BETAD','INSIDE CONV9',1,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DQDT,'DQDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DSDT,'DSDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DUDT,'DUDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           CALL PRNTROW(DVDT,'DVDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,1,LENGATH,JLAT)
-           IF(ITRAC.NE.0) THEN
-              DO 440 N=1,NTRAC
-                 PRINT *,'DXDT FOR TRACER NO.: ',N
-                 CALL PRNTROW(DXDT(1,1,N),'DXDT','INSIDE CONV9',ILEV,1,
-     1                        ILG,1,LENGATH,JLAT)
- 440          CONTINUE
-           ENDIF
-      ENDIF
-C
       DO 450 L=MSG+1,ILEV
       DO 450 K=1,LENGATH
         U(IDEEP(K),L) = U(IDEEP(K),L) + ZTMST*DUDT(K,L)
@@ -1096,22 +993,6 @@ C
 C       *****************************************************************
 C       * PERFORM SHALLOW CONVECTIVE ADJUSTMENT.
 C       *****************************************************************
-C
-        IF(JLAT.EQ.JLATPR) THEN
-         PRINT*,'ILG = ',ILG,' ILGG = ',ILGG
-         CALL IPNTROW(ISHALL,'ISHALL','INSIDE CONV9',1,1,
-     1                 ILG,1,ILGG,JLAT)
-         CALL IPNTROW(LPTMP,'LPTMP','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(QFXROW,'QFXROW','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(TFXROW,'TFXROW','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(PBLT,'PBLT','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(MB,'MB','INSIDE CONV9',1,1,
-     1                  ILG,IL1,IL2,JLAT)
-        ENDIF
 C
 C       *** ADDITIONAL TRACERS.
 C
@@ -1278,13 +1159,6 @@ C
           ENDDO
         ENDIF
 C
-        IF(JLAT.EQ.JLATPR) THEN
-         CALL PRNTROW(DSFDT,'DSFDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,IL1,IL2,JLAT)
-         CALL PRNTROW(DQFDT,'DQFDT','INSIDE CONV9',ILEV,1,
-     1                  ILG,IL1,IL2,JLAT)
-        ENDIF
-C
 C       * UPDATE TENDENCIES IF IN "FIZ" MODE.
 C
            DO 547 L=MSG+1,ILEV
@@ -1334,7 +1208,7 @@ C
 C
 C     * CALCULATE CONSERVATION OF QUANTITIES.
 C
-      IF(JLAT.EQ.JLATPR)                                       THEN
+      IF(BALCHECK)                                       THEN
         DO 800 L=MSG+1,ILEV
         DO 800 IL=IL1,IL2
           RL (IL)   = 2.501E6

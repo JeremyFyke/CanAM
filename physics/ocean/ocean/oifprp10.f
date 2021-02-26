@@ -3,10 +3,12 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE OIFPRP10(SNO,EVAPF,QG,ALBS,                        !output
+      SUBROUTINE OIFPRP10(SNO,EVAPF,QG,ALBS,DENS,                   !output
      1                    SNOW,GT,GC,PS,                            !input
      2                    DELT,ILG,IS,IF)
 C
+C     * Feb 13/21 - M.Lazare. Pass in snow density and define to LIM2
+C     *                       value when new snow falls. 
 C     * May 06/14 - M.Lazare. New version for gcm18+:
 C     *                       Based on oifprp9 but only calculations
 C     *                       left are for EVAPF,QG, updating
@@ -28,6 +30,7 @@ C
       REAL   EVAPF  (ILG)       !<Variable description\f$[units]\f$
       REAL   QG     (ILG)       !<Variable description\f$[units]\f$
       REAL   ALBS   (ILG)       !<Variable description\f$[units]\f$
+      REAL   DENS   (ILG)       !<Variable description\f$[units]\f$      
 C
 C     * INPUT FIELDS:
 C
@@ -95,13 +98,18 @@ C
         EST=ESTEFF(GT(I),FRACW)
         QG(I)=Q(EST, .01*PS(I), EPS1, EPS2)                                
 C
-C       * UPDATE SNOW AMOUNT AND POSSIBLY SNOW ALBEDO.
+C       * UPDATE SNOW AMOUNT AND POSSIBLY SNOW ALBEDO AND SNOW DENSITY.
 C       * SNOW ACCUMULATES OVER PACK ICE.
-C 
+C       * Set density of snow to 330 kg/m^3 to match that in LIM2.
+C     
         IF(GC(I).EQ.1.)                                          THEN
+          DENS(I)=0.
           IF(SNOW(I).GT.0.)                                  THEN
             SNO(I)=SNO(I)+SNOW(I)*DELT
-            ALBS(I)=0.84   
+            ALBS(I)=0.84
+          ENDIF
+          IF(SNO(I).GT.0.)                                   THEN
+            DENS(I)=330. 
           ENDIF
         ENDIF
   100 CONTINUE

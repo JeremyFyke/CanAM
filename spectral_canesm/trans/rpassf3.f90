@@ -37,7 +37,70 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   !              2 - ifac not catered for
   !              3 - ifac only catered for if la=n/ifac
   !-----------------------------------------------------------------------
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: c1
+  real :: c2
+  real :: c3
+  real :: c4
+  real :: c5
+  integer :: i
+  integer :: ia
+  integer :: ib
+  integer :: ibad
+  integer :: ibase
+  integer :: ic
+  integer :: id
+  integer :: ie
+  integer :: ierr
+  integer :: if
+  integer :: ifac
+  integer :: igo
+  integer :: iink
+  integer :: ijk
+  integer :: inc1
+  integer :: inc2
+  integer :: inc3
+  integer :: inc4
+  integer :: j
+  integer :: ja
+  integer :: jb
+  integer :: jbase
+  integer :: jc
+  integer :: jd
+  integer :: je
+  integer :: jf
+  integer :: jg
+  integer :: jh
+  integer :: jink
+  integer :: jump
+  integer :: k
+  integer :: kb
+  integer :: kc
+  integer :: kd
+  integer :: ke
+  integer :: kf
+  integer :: kstop
+  integer :: l
+  integer :: la
+  integer :: lot
+  integer :: m
+  integer :: maxlot
+  integer :: n
+  real :: qqrt5
+  real :: qrt5
+  real :: s1
+  real :: s2
+  real :: s3
+  real :: s4
+  real :: s5
+  real :: sin36
+  real :: sin45
+  real :: sin60
+  real :: sin72
+  real :: ssin36
+  real :: ssin45
+  real :: ssin60
+  real :: ssin72
   !
   real, dimension(n) :: a !< Variable description\f$[units]\f$
   real, dimension(n) :: b !< Variable description\f$[units]\f$

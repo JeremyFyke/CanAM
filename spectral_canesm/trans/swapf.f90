@@ -68,7 +68,16 @@ subroutine swapf(spec1,spec2, &
   !     * NOTE ALSO THE INCLUSION OF THE EARTH'S ROTATION TO CONVERT TO
   !     * absolute vorticity.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: fpsi
+  real :: fvort
+  integer :: ilev
+  integer :: la
+  integer :: lev
+  integer :: levs
+  integer :: nlev1
+  integer :: nlev2
+  integer :: ntrac
   !
   !     * output arrays:
   !

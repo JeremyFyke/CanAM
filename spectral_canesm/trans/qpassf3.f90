@@ -33,7 +33,93 @@ subroutine qpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   !              2 - ifac not catered for
   !              3 - ifac only catered for if la=n/ifac
   !-----------------------------------------------------------------------
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a0
+  real :: a1
+  real :: a10
+  real :: a11
+  real :: a2
+  real :: a20
+  real :: a21
+  real :: a3
+  real :: a4
+  real :: a5
+  real :: a6
+  real :: b0
+  real :: b1
+  real :: b10
+  real :: b11
+  real :: b2
+  real :: b20
+  real :: b21
+  real :: b3
+  real :: b4
+  real :: b5
+  real :: b6
+  real :: c1
+  real :: c2
+  real :: c3
+  real :: c4
+  real :: c5
+  integer :: i
+  integer :: ia
+  integer :: ib
+  integer :: ibad
+  integer :: ibase
+  integer :: ic
+  integer :: id
+  integer :: ie
+  integer :: ierr
+  integer :: if
+  integer :: ifac
+  integer :: ig
+  integer :: igo
+  integer :: ih
+  integer :: iink
+  integer :: ijk
+  integer :: ijump
+  integer :: inc1
+  integer :: inc2
+  integer :: inc3
+  integer :: inc4
+  integer :: j
+  integer :: ja
+  integer :: jb
+  integer :: jbase
+  integer :: jc
+  integer :: jd
+  integer :: je
+  integer :: jf
+  integer :: jink
+  integer :: k
+  integer :: kb
+  integer :: kc
+  integer :: kd
+  integer :: ke
+  integer :: kf
+  integer :: kstop
+  integer :: l
+  integer :: la
+  integer :: lot
+  integer :: m
+  integer :: maxlot
+  integer :: n
+  real :: qrt5
+  real :: s1
+  real :: s2
+  real :: s3
+  real :: s4
+  real :: s5
+  real :: sin36
+  real :: sin45
+  real :: sin60
+  real :: sin72
+  real :: z
+  real :: zqrt5
+  real :: zsin36
+  real :: zsin45
+  real :: zsin60
+  real :: zsin72
   !
   real, dimension(n) :: a !< Variable description\f$[units]\f$
   real, dimension(n) :: b !< Variable description\f$[units]\f$

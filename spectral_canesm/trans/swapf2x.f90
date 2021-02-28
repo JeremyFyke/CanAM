@@ -20,7 +20,15 @@ subroutine swapf2x(f,ilev,nlat,ilh,lon,g)
   !     * maintained. to avoid memory bank conflicts, the inner dimension of
   !     * "g" is augmented by one over what is used.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilev
+  integer :: ilh
+  integer :: j
+  integer :: k
+  integer :: lat
+  integer :: lev
+  integer :: lon
+  integer :: nlat
   !
   real :: f(2*ilh,nlat,ilev) !< Variable description\f$[units]\f$
   real :: g(2*ilh*nlat+1,ilev) !< Variable description\f$[units]\f$

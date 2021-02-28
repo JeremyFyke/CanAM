@@ -42,7 +42,12 @@ subroutine legbs2(spec,four1,alp, &
   !     *           spec(2,levs,ntot)
   !     *
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: beta
+  integer :: levs
+  integer :: m
+  integer :: nlat
+  integer :: ntot
   !
   !     * input fourier coefficients.
   !

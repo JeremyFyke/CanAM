@@ -9,7 +9,11 @@ subroutine trspose(a,m,n,b)
 
   !     * transposte the order of array "A" into new array "B".
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: j
+  integer :: m
+  integer :: n
 
   real, dimension(m,n) :: a !< Variable description\f$[units]\f$
   real, dimension(n,m) :: b !< Variable description\f$[units]\f$

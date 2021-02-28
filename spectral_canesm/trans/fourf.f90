@@ -63,7 +63,17 @@ subroutine fourf(pressf,four1j,nlev, &
   !     * swapf1x- internal data re-ordering routines.
   !     * swapf2x-
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilat
+  integer :: ilg
+  integer :: ilh
+  integer :: ir
+  integer :: joff
+  integer :: lm
+  integer :: lon
+  integer :: nlat
+  integer :: nlev
+  integer :: nlevn
   !
   !     * output array (contiguous at this starting address).
   !

@@ -19,6 +19,12 @@ subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
   !
   !     * update s(2,la,ilev) with transpose from wrks(2,ilev,la)
   !
+  implicit none
+  real :: flt
+  integer :: i
+  integer :: ilev
+  integer :: j
+  integer :: la
   real, dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
   real, dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
   real :: wrks1(2,ilev,la+1) !< Variable description\f$[units]\f$

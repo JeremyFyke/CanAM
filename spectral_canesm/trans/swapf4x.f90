@@ -14,7 +14,15 @@ subroutine swapf4x(fout,fin,ilev,nlat,ilat,joff,ilh)
   !
   !     * transpose fin(2,ilh,nlat,ilev) to fout(2,ilev,ilat,ilh).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: ilat
+  integer :: ilev
+  integer :: ilh
+  integer :: j
+  integer :: joff
+  integer :: l
+  integer :: nlat
 
   real, dimension(2,ilh,nlat,ilev) :: fin !< Variable description\f$[units]\f$
   real, dimension(2,ilev,ilat,ilh) :: fout !< Variable description\f$[units]\f$

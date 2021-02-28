@@ -44,7 +44,33 @@ subroutine legbp2(spec,four1, &
   !     *           spec(2,nlev1,ntot)
   !     *
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: beta
+  real :: bi
+  real :: f1tmp
+  real :: fms
+  real :: fsq
+  integer :: i
+  integer :: iestf
+  integer :: ilev
+  integer :: itrac
+  integer :: itractf
+  integer :: ittf
+  integer :: iutf
+  integer :: iutmp
+  integer :: ivtf
+  integer :: ivtmp
+  integer :: lat
+  integer :: lev
+  integer :: levs
+  integer :: m
+  integer :: n
+  integer :: nilev
+  integer :: nlat
+  integer :: nlev1
+  integer :: nlev2
+  integer :: ntot
+  integer :: ntrac
   !
   !     * input fourier coefficients.
   !

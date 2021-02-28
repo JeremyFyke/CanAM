@@ -15,7 +15,9 @@ subroutine sumsptp (s, sptp,nel)
   !     * spectral tendencies (vector s). all the spectral tendencies variables
   !     * through all levels are lined-up in s and sptp.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: nel
 
   real, dimension(nel) :: s !< Variable description\f$[units]\f$
   real, dimension(nel) :: sptp !< Variable description\f$[units]\f$

@@ -86,7 +86,37 @@ subroutine legf2(four1,spec1,spec2, &
   !     * these two work fields are merged into "FOUR1" before exiting this
   !     * routine.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: f1tmp
+  real :: f2tmp
+  real :: fms
+  integer :: i
+  integer :: idf
+  integer :: iesf
+  integer :: ilev
+  integer :: ipressf
+  integer :: ipsdlf
+  integer :: ipsdpf
+  integer :: iqf
+  integer :: itf
+  integer :: itrac
+  integer :: itracf
+  integer :: iuf
+  integer :: iuf2
+  integer :: ivf
+  integer :: ivf2
+  integer :: lat
+  integer :: lev
+  integer :: levs
+  integer :: m
+  integer :: nilev
+  integer :: nlat
+  integer :: nlev
+  integer :: nlev1
+  integer :: nlev2
+  integer :: nlev2p1
+  integer :: ntot
+  integer :: ntrac
   !
   !     * input spectral arrays.
   !

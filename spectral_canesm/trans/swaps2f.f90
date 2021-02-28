@@ -17,7 +17,12 @@ subroutine swaps2f(s,wrks,s1,la,ilev,hoskf)
   !
   !     * transpose s(2,la,ilev) to wrks(2,ilev,la)
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: flt
+  integer :: i
+  integer :: ilev
+  integer :: j
+  integer :: la
 
   real, dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
   real, dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$

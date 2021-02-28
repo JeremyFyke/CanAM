@@ -55,7 +55,33 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
   !     * isign=-1: a(k)=(1/n)*sum(j=0,...,n-1)(x(j)*cos(2*j*k*pi/n))
   !     *           b(k)=-(1/n)*sum(j=0,...,n-1)(x(j)*sin(2*j*k*pi/n))
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: ia
+  integer :: ibase
+  integer :: ierr
+  integer :: ifac
+  integer :: igo
+  integer :: ii
+  integer :: inc
+  integer :: isign
+  integer :: istart
+  integer :: ix
+  integer :: iz
+  integer :: j
+  integer :: jbase
+  integer :: jj
+  integer :: jump
+  integer :: k
+  integer :: la
+  integer :: lot
+  integer :: maxlot
+  integer :: n
+  integer :: nb
+  integer :: nblox
+  integer :: nfax
+  integer :: nvex
+  integer :: nx
 
   real, dimension(n) :: a !< Variable description\f$[units]\f$
   real, dimension(n) :: work !< Variable description\f$[units]\f$

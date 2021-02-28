@@ -14,7 +14,18 @@ subroutine alpdy3x(dalp,alp,lsr,lm,epsi,nlat,iram)
   !     * epsi contains precomputed constants.
   !     * lsr contains row length onfo.
   !
-  implicit real*8 (a-h,o-z),  integer (i-n)
+  implicit none
+  real*8 :: alpilm
+  real*8 :: fns
+  integer :: iram
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: lm
+  integer :: m
+  integer :: ms
+  integer :: nj
+  integer :: nlat
   real*8 , dimension(nlat,iram) :: dalp !< Variable description\f$[units]\f$
   real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
   real*8 , dimension(iram) :: epsi !< Variable description\f$[units]\f$

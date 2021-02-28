@@ -70,7 +70,17 @@ subroutine fourb(fourj1,grid,nlev, &
   !     * swapf3x- internal data reorganization routines.
   !     * swapf4x-
   !     *
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilat
+  integer :: ilg
+  integer :: ilh
+  integer :: ir
+  integer :: joff
+  integer :: lm
+  integer :: lon
+  integer :: nlat
+  integer :: nlev
+  integer :: nlevn
   !
   !     * fourier output arrays.
   !

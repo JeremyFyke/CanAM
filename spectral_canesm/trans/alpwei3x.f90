@@ -18,7 +18,13 @@ subroutine alpwei3x(alpx,dalpx,delalpx, &
   !     * delalp also includes the factor -0.5 required for the
   !     * divergence tendency term involving the kinetic energy.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: iram
+  integer :: lm
+  integer :: nj
+  integer :: nlat
+  integer :: nr
 
   !     * output fields:
   !

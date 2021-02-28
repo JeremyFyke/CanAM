@@ -15,7 +15,21 @@ subroutine alpst3x(alp,lsr,lm,sinlat,epsi,nlat,iram)
   !     * epsi is a field of precomputed constants.
   !     * lsr contains row length info for alp,epsi.
   !
-  implicit real*8 (a-h,o-z),  integer (i-n)
+  implicit none
+  real*8 :: a
+  real*8 :: b
+  real*8 :: cos2
+  real*8 :: fm
+  integer :: iram
+  integer :: k
+  integer :: kl
+  integer :: kl2
+  integer :: kr
+  integer :: lm
+  integer :: m
+  integer :: nj
+  integer :: nlat
+  real*8 :: prod
   integer :: lsr (2,lm+1) !<
   real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
   real*8 , dimension(iram) :: epsi !< Variable description\f$[units]\f$

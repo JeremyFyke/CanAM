@@ -7,7 +7,9 @@ subroutine rzero(a,n)
 
   !     * nov 12/92. -  a.j.stacey.
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: n
 
   !     * zero out array "A".
 

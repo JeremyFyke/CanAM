@@ -27,7 +27,21 @@ subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
   !     * wrk   = work space, of size (lon+2)*length.
   !     * ilev  = number of levels.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilev
+  integer :: ilg
+  integer :: ilh
+  integer :: inc
+  integer :: ir
+  integer :: isign
+  integer :: length
+  integer :: lon
+  integer :: lon1
+  integer :: maxlot
+  integer :: n
+  integer :: nrest
+  integer :: nstart
+  integer :: ntimes
 
   real, dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$

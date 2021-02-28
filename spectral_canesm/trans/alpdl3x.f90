@@ -13,7 +13,17 @@ subroutine alpdl3x(delalp,alp,lsr,lm,nlat,iram)
   !     * computes laplacian of legendre polynomials.
   !     * lsr contains row length info.
   !
-  implicit real*8 (a-h,o-z),  integer (i-n)
+  implicit none
+  real*8 :: fns
+  integer :: iram
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: lm
+  integer :: m
+  integer :: nj
+  integer :: nlat
+  integer :: ns
   real*8 , dimension(nlat,iram) :: delalp !< Variable description\f$[units]\f$
   real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
   integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$

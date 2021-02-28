@@ -9,11 +9,11 @@ subroutine rzero(a,n)
 
   implicit none
   integer :: i
-  integer :: n
+  integer, intent(in) :: n
 
   !     * zero out array "A".
 
-  real, dimension(n) :: a !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(n) :: a !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

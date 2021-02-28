@@ -51,16 +51,16 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   integer :: ic
   integer :: id
   integer :: ie
-  integer :: ierr
+  integer, intent(inout) :: ierr
   integer :: if
-  integer :: ifac
+  integer, intent(in) :: ifac
   integer :: igo
   integer :: iink
   integer :: ijk
-  integer :: inc1
-  integer :: inc2
-  integer :: inc3
-  integer :: inc4
+  integer, intent(in) :: inc1
+  integer, intent(in) :: inc2
+  integer, intent(in) :: inc3
+  integer, intent(in) :: inc4
   integer :: j
   integer :: ja
   integer :: jb
@@ -81,11 +81,11 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   integer :: kf
   integer :: kstop
   integer :: l
-  integer :: la
-  integer :: lot
+  integer, intent(in) :: la
+  integer, intent(in) :: lot
   integer :: m
   integer :: maxlot
-  integer :: n
+  integer, intent(in) :: n
   real :: qqrt5
   real :: qrt5
   real :: s1
@@ -102,11 +102,11 @@ subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
   real :: ssin60
   real :: ssin72
   !
-  real, dimension(n) :: a !< Variable description\f$[units]\f$
-  real, dimension(n) :: b !< Variable description\f$[units]\f$
-  real, dimension(n) :: c !< Variable description\f$[units]\f$
-  real, dimension(n) :: d !< Variable description\f$[units]\f$
-  real, dimension(n) :: trigs !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: a !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: b !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(n) :: c !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(n) :: d !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: trigs !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

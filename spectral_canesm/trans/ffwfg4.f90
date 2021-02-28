@@ -28,14 +28,14 @@ subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
   !     * ilev  = number of levels.
   !
   implicit none
-  integer :: ilev
-  integer :: ilg
-  integer :: ilh
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ilh
   integer :: inc
-  integer :: ir
+  integer, intent(in) :: ir
   integer :: isign
   integer :: length
-  integer :: lon
+  integer, intent(in) :: lon
   integer :: lon1
   integer :: maxlot
   integer :: n
@@ -43,11 +43,11 @@ subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
   integer :: nstart
   integer :: ntimes
 
-  real, dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$
-  real :: wrk(ilg*maxlot) !< Variable description\f$[units]\f$
-  real, dimension(lon) :: trigs !< Variable description\f$[units]\f$
-  integer :: ifax(*) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$
+  real, intent(in) :: wrk(ilg*maxlot) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon) :: trigs !< Variable description\f$[units]\f$
+  integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

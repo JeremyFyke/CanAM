@@ -26,9 +26,9 @@ subroutine vstafx2(f,s,alp, &
   !     * sizes referring to level are passed as "2*...".
   !
   implicit none
-  real :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
-  real :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
-  real*8  :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real, intent(in) :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
+  real, intent(in) :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
+  real*8, intent(in)  :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
   real :: alpha !<
   real :: beta !< Variable description\f$[units]\f$
   !==================================================================
@@ -54,9 +54,9 @@ subroutine vstafx2(f,s,alp, &
   integer*4 :: ntot4 !<
   integer*4 :: nlat4 !<
   integer*4 :: nlev4 !<
-  integer :: nlev !<
-  integer :: nlat !<
-  integer :: ntot !<
+  integer, intent(in) :: nlev !<
+  integer, intent(in) :: nlat !<
+  integer, intent(in) :: ntot !<
   integer :: machine !<
   integer :: intsize !<
   !

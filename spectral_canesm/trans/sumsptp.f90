@@ -17,10 +17,10 @@ subroutine sumsptp (s, sptp,nel)
   !
   implicit none
   integer :: i
-  integer :: nel
+  integer, intent(in) :: nel
 
-  real, dimension(nel) :: s !< Variable description\f$[units]\f$
-  real, dimension(nel) :: sptp !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nel) :: s !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nel) :: sptp !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

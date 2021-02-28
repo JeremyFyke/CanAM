@@ -44,24 +44,24 @@ subroutine legbs2(spec,four1,alp, &
   !
   implicit none
   real :: beta
-  integer :: levs
-  integer :: m
-  integer :: nlat
-  integer :: ntot
+  integer, intent(in) :: levs
+  integer, intent(in) :: m
+  integer, intent(in) :: nlat
+  integer, intent(in) :: ntot
   !
   !     * input fourier coefficients.
   !
-  real, dimension(2,levs,nlat) :: four1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,levs,nlat) :: four1 !< Variable description\f$[units]\f$
   !
   !     * output spectral tendencies.
   !
-  real, dimension(2,levs,ntot) :: spec !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,levs,ntot) :: spec !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
-  real*8 :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: wl !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: wocsl !< Variable description\f$[units]\f$
+  real*8, intent(in) :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wocsl !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

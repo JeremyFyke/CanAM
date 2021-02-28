@@ -70,19 +70,19 @@ subroutine swapf(spec1,spec2, &
   !
   implicit none
   real :: fpsi
-  real :: fvort
-  integer :: ilev
-  integer :: la
+  real, intent(in) :: fvort
+  integer, intent(in) :: ilev
+  integer, intent(in) :: la
   integer :: lev
-  integer :: levs
+  integer, intent(in) :: levs
   integer :: nlev1
   integer :: nlev2
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   !
   !     * output arrays:
   !
-  real :: spec1(2, 1+3*ilev+levs+ntrac*ilev, la) !< Variable description\f$[units]\f$
-  real :: spec2(2, 2*ilev,                   la) !< Variable description\f$[units]\f$
+  real, intent(in) :: spec1(2, 1+3*ilev+levs+ntrac*ilev, la) !< Variable description\f$[units]\f$
+  real, intent(inout) :: spec2(2, 2*ilev,                   la) !< Variable description\f$[units]\f$
   !
   !     * input spectral arrays:
   !
@@ -97,7 +97,7 @@ subroutine swapf(spec1,spec2, &
   !     * wrkt is work space for calls to swaps2, which is used only
   !     * if la is a multiple of 32 to avoid bank conflicts.
   !
-  real, dimension(1) :: wrkt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: wrkt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

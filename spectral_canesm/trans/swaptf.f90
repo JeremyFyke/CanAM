@@ -22,13 +22,13 @@ subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
   implicit none
   real :: flt
   integer :: i
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: j
-  integer :: la
-  real, dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
-  real, dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
-  real :: wrks1(2,ilev,la+1) !< Variable description\f$[units]\f$
-  real, dimension(2,la) :: hoskf !< Variable description\f$[units]\f$
+  integer, intent(in) :: la
+  real, intent(inout), dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
+  real, intent(inout) :: wrks1(2,ilev,la+1) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,la) :: hoskf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

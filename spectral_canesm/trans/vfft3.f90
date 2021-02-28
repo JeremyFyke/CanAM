@@ -63,30 +63,30 @@ subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
   integer :: ifac
   integer :: igo
   integer :: ii
-  integer :: inc
-  integer :: isign
+  integer, intent(in) :: inc
+  integer, intent(in) :: isign
   integer :: istart
   integer :: ix
   integer :: iz
   integer :: j
   integer :: jbase
   integer :: jj
-  integer :: jump
+  integer, intent(in) :: jump
   integer :: k
   integer :: la
-  integer :: lot
+  integer, intent(in) :: lot
   integer :: maxlot
-  integer :: n
+  integer, intent(in) :: n
   integer :: nb
   integer :: nblox
   integer :: nfax
   integer :: nvex
   integer :: nx
 
-  real, dimension(n) :: a !< Variable description\f$[units]\f$
-  real, dimension(n) :: work !< Variable description\f$[units]\f$
-  real, dimension(n) :: trigs !< Variable description\f$[units]\f$
-  integer :: ifax(*) !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(n) :: a !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: work !< Variable description\f$[units]\f$
+  real, intent(in), dimension(n) :: trigs !< Variable description\f$[units]\f$
+  integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

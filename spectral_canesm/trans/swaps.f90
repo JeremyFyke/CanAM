@@ -11,12 +11,12 @@ subroutine swaps(s,wrks,la,ilev)
   !
   implicit none
   integer :: i
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: j
-  integer :: la
+  integer, intent(in) :: la
 
-  real, dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
-  real, dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

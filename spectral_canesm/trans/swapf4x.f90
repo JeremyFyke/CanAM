@@ -16,16 +16,16 @@ subroutine swapf4x(fout,fin,ilev,nlat,ilat,joff,ilh)
   !
   implicit none
   integer :: i
-  integer :: ilat
-  integer :: ilev
-  integer :: ilh
+  integer, intent(in) :: ilat
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilh
   integer :: j
-  integer :: joff
+  integer, intent(in) :: joff
   integer :: l
-  integer :: nlat
+  integer, intent(in) :: nlat
 
-  real, dimension(2,ilh,nlat,ilev) :: fin !< Variable description\f$[units]\f$
-  real, dimension(2,ilev,ilat,ilh) :: fout !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,ilh,nlat,ilev) :: fin !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(2,ilev,ilat,ilh) :: fout !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

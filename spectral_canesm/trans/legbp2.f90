@@ -52,8 +52,8 @@ subroutine legbp2(spec,four1, &
   real :: fsq
   integer :: i
   integer :: iestf
-  integer :: ilev
-  integer :: itrac
+  integer, intent(in) :: ilev
+  integer, intent(in) :: itrac
   integer :: itractf
   integer :: ittf
   integer :: iutf
@@ -62,30 +62,30 @@ subroutine legbp2(spec,four1, &
   integer :: ivtmp
   integer :: lat
   integer :: lev
-  integer :: levs
-  integer :: m
+  integer, intent(in) :: levs
+  integer, intent(in) :: m
   integer :: n
   integer :: nilev
-  integer :: nlat
+  integer, intent(in) :: nlat
   integer :: nlev1
   integer :: nlev2
-  integer :: ntot
-  integer :: ntrac
+  integer, intent(in) :: ntot
+  integer, intent(in) :: ntrac
   !
   !     * input fourier coefficients.
   !
-  real :: four1(2,3*ilev+levs+itrac*ntrac*ilev,nlat) !< Variable description\f$[units]\f$
+  real, intent(inout) :: four1(2,3*ilev+levs+itrac*ntrac*ilev,nlat) !< Variable description\f$[units]\f$
   !
   !     * output spectral tendencies.
   !
-  real, target :: spec(2,3*ilev+levs+itrac*ntrac*ilev,ntot) !< Variable description\f$[units]\f$
+  real, intent(inout), target :: spec(2,3*ilev+levs+itrac*ntrac*ilev,ntot) !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
-  real*8 :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real*8 :: dalp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: wl !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: wocsl !< Variable description\f$[units]\f$
+  real*8, intent(in) :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8, intent(in) :: dalp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wocsl !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

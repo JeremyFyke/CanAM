@@ -26,11 +26,11 @@ subroutine vfastx2(f,s,wlp, &
   !     * sizes referring to level are passed as "2*...".
   !
   implicit none
-  real :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
-  real :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
-  real*8  :: wlp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real, intent(in) :: s(2*nlev,ntot) !< Variable description\f$[units]\f$
+  real, intent(in) :: f(2*nlev,nlat) !< Variable description\f$[units]\f$
+  real*8, intent(in)  :: wlp(nlat,ntot+1) !< Variable description\f$[units]\f$
   real :: alpha !<
-  real :: beta !< Variable description\f$[units]\f$
+  real, intent(in) :: beta !< Variable description\f$[units]\f$
 
   !
   !     * internal work array for 32-bit case.
@@ -42,9 +42,9 @@ subroutine vfastx2(f,s,wlp, &
   integer*4 :: ntot4 !<
   integer*4 :: nlat4 !<
   integer*4 :: nlev4 !<
-  integer :: nlev !< Variable description\f$[units]\f$
-  integer :: nlat !< Variable description\f$[units]\f$
-  integer :: ntot !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlev !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlat !< Variable description\f$[units]\f$
+  integer, intent(in) :: ntot !< Variable description\f$[units]\f$
   integer :: machine !<
   integer :: intsize !<
   !==================================================================

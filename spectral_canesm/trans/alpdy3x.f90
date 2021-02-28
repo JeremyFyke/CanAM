@@ -17,19 +17,19 @@ subroutine alpdy3x(dalp,alp,lsr,lm,epsi,nlat,iram)
   implicit none
   real*8 :: alpilm
   real*8 :: fns
-  integer :: iram
+  integer, intent(in) :: iram
   integer :: k
   integer :: kl
   integer :: kr
-  integer :: lm
+  integer, intent(in) :: lm
   integer :: m
   integer :: ms
   integer :: nj
-  integer :: nlat
-  real*8 , dimension(nlat,iram) :: dalp !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
-  real*8 , dimension(iram) :: epsi !< Variable description\f$[units]\f$
-  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: nlat
+  real*8, intent(inout) , dimension(nlat,iram) :: dalp !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(iram) :: epsi !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

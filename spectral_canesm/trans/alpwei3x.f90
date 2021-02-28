@@ -20,26 +20,26 @@ subroutine alpwei3x(alpx,dalpx,delalpx, &
   !
   implicit none
   integer :: i
-  integer :: iram
-  integer :: lm
+  integer, intent(in) :: iram
+  integer, intent(in) :: lm
   integer :: nj
-  integer :: nlat
+  integer, intent(in) :: nlat
   integer :: nr
 
   !     * output fields:
   !
-  real*8 , dimension(nlat,iram) :: alpx !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat,iram) :: dalpx !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat,iram) :: delalpx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nlat,iram) :: alpx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nlat,iram) :: dalpx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nlat,iram) :: delalpx !< Variable description\f$[units]\f$
   !
   !     * input fields:
   !
-  real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat,iram) :: dalp !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat,iram) :: delalp !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: wl !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: wosl !< Variable description\f$[units]\f$
-  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat,iram) :: dalp !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat,iram) :: delalp !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: wosl !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -93,13 +93,13 @@ subroutine legf2(four1,spec1,spec2, &
   integer :: i
   integer :: idf
   integer :: iesf
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: ipressf
   integer :: ipsdlf
   integer :: ipsdpf
   integer :: iqf
   integer :: itf
-  integer :: itrac
+  integer, intent(in) :: itrac
   integer :: itracf
   integer :: iuf
   integer :: iuf2
@@ -107,35 +107,35 @@ subroutine legf2(four1,spec1,spec2, &
   integer :: ivf2
   integer :: lat
   integer :: lev
-  integer :: levs
-  integer :: m
+  integer, intent(in) :: levs
+  integer, intent(in) :: m
   integer :: nilev
-  integer :: nlat
+  integer, intent(in) :: nlat
   integer :: nlev
   integer :: nlev1
   integer :: nlev2
   integer :: nlev2p1
-  integer :: ntot
-  integer :: ntrac
+  integer, intent(in) :: ntot
+  integer, intent(in) :: ntrac
   !
   !     * input spectral arrays.
   !
-  real, target :: spec1(2, 1+3*ilev+levs+ntrac*ilev, ntot) !< Variable description\f$[units]\f$
-  real :: spec2(2, 2*ilev, ntot) !< Variable description\f$[units]\f$
+  real, intent(in), target :: spec1(2, 1+3*ilev+levs+ntrac*ilev, ntot) !< Variable description\f$[units]\f$
+  real, intent(in) :: spec2(2, 2*ilev, ntot) !< Variable description\f$[units]\f$
   !
   !     * output fourier array.  the four1 array is big enough to contain all
   !     * the data for the ffts.
   !
-  real, target :: four1 (2,3+5*ilev+levs+ntrac*ilev,nlat) !< Variable description\f$[units]\f$
+  real, intent(inout), target :: four1 (2,3+5*ilev+levs+ntrac*ilev,nlat) !< Variable description\f$[units]\f$
   !
   real, pointer , dimension(:,:,:) :: four0 !<
   real, pointer , dimension(:,:,:) :: spec0 !<
   !
   !     * other arrays.
   !
-  real*8  :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real*8  :: dalp(nlat,ntot+1) !< Variable description\f$[units]\f$
-  real*8  :: delalp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8, intent(in)  :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8, intent(in)  :: dalp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8, intent(in)  :: delalp(nlat,ntot+1) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

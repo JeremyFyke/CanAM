@@ -20,20 +20,20 @@ subroutine alpst3x(alp,lsr,lm,sinlat,epsi,nlat,iram)
   real*8 :: b
   real*8 :: cos2
   real*8 :: fm
-  integer :: iram
+  integer, intent(in) :: iram
   integer :: k
   integer :: kl
   integer :: kl2
   integer :: kr
-  integer :: lm
+  integer, intent(in) :: lm
   integer :: m
   integer :: nj
-  integer :: nlat
+  integer, intent(in) :: nlat
   real*8 :: prod
-  integer :: lsr (2,lm+1) !<
-  real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
-  real*8 , dimension(iram) :: epsi !< Variable description\f$[units]\f$
-  real*8 , dimension(nlat) :: sinlat !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsr (2,lm+1) !<
+  real*8, intent(inout) , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(iram) :: epsi !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(nlat) :: sinlat !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

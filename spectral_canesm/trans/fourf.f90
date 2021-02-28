@@ -64,34 +64,34 @@ subroutine fourf(pressf,four1j,nlev, &
   !     * swapf2x-
   !
   implicit none
-  integer :: ilat
+  integer, intent(in) :: ilat
   integer :: ilg
-  integer :: ilh
+  integer, intent(in) :: ilh
   integer :: ir
-  integer :: joff
-  integer :: lm
-  integer :: lon
-  integer :: nlat
-  integer :: nlev
+  integer, intent(in) :: joff
+  integer, intent(in) :: lm
+  integer, intent(in) :: lon
+  integer, intent(in) :: nlat
+  integer, intent(in) :: nlev
   integer :: nlevn
   !
   !     * output array (contiguous at this starting address).
   !
-  real :: pressf(*) !< Variable description\f$[units]\f$
+  real, intent(in) :: pressf(*) !< Variable description\f$[units]\f$
   !
   !     * input array.
   !
-  real, dimension(2, nlev, ilat, ilh) :: four1j !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2, nlev, ilat, ilh) :: four1j !< Variable description\f$[units]\f$
   !
   !     * work arrays.
   !
-  real, dimension(2,  ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
-  real, dimension(2,  ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,  ilh, nlat, nlev) :: four1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(2,  ilh, nlat, nlev) :: wrks !< Variable description\f$[units]\f$
   !
   !     * other arrays.
   !
-  real, dimension(lon) :: trigs !< Variable description\f$[units]\f$
-  integer :: ifax(*) !< Variable description\f$[units]\f$
+  real, intent(in), dimension(lon) :: trigs !< Variable description\f$[units]\f$
+  integer, intent(in) :: ifax(*) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

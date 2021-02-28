@@ -12,11 +12,11 @@ subroutine trspose(a,m,n,b)
   implicit none
   integer :: i
   integer :: j
-  integer :: m
-  integer :: n
+  integer, intent(in) :: m
+  integer, intent(in) :: n
 
-  real, dimension(m,n) :: a !< Variable description\f$[units]\f$
-  real, dimension(n,m) :: b !< Variable description\f$[units]\f$
+  real, intent(in), dimension(m,n) :: a !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(n,m) :: b !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -21,17 +21,17 @@ subroutine swapf2x(f,ilev,nlat,ilh,lon,g)
   !     * "g" is augmented by one over what is used.
   !
   implicit none
-  integer :: ilev
-  integer :: ilh
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilh
   integer :: j
   integer :: k
   integer :: lat
   integer :: lev
-  integer :: lon
-  integer :: nlat
+  integer, intent(in) :: lon
+  integer, intent(in) :: nlat
   !
-  real :: f(2*ilh,nlat,ilev) !< Variable description\f$[units]\f$
-  real :: g(2*ilh*nlat+1,ilev) !< Variable description\f$[units]\f$
+  real, intent(in) :: f(2*ilh,nlat,ilev) !< Variable description\f$[units]\f$
+  real, intent(inout) :: g(2*ilh*nlat+1,ilev) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

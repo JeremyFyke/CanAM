@@ -20,12 +20,12 @@ subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
   integer :: k
   integer :: kl
   integer :: kr
-  integer :: la
+  integer, intent(in) :: la
   integer :: lac
-  integer :: latotal
-  integer :: lm
+  integer, intent(in) :: latotal
+  integer, intent(in) :: lm
   integer :: lmh
-  integer :: lmtotal
+  integer, intent(in) :: lmtotal
   integer :: m
   integer :: machine
   integer :: mc
@@ -36,11 +36,11 @@ subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
   integer :: nl
   integer :: nr
   integer :: ns
-  integer :: ntrunc
+  integer, intent(in) :: ntrunc
   !     * level 2,g
   complex :: g(la) !< Variable description\f$[units]\f$
   complex :: wrk(latotal) !< Variable description\f$[units]\f$
-  integer :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
   integer*4 :: mynode !<
   common /mpinfo/ mynode
   !==================================================================

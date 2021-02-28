@@ -5,13 +5,13 @@
 !
 subroutine tstamp(kount,delt,iyr,imn,idy,ihr,iymdh)
 
-  integer :: iymdh !< Variable description\f$[units]\f$
-  integer :: kount !< Variable description\f$[units]\f$
+  integer, intent(inout) :: iymdh !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount !< Variable description\f$[units]\f$
   integer :: iyearst !<
-  integer :: iyr !< Variable description\f$[units]\f$
-  integer :: imn !< Variable description\f$[units]\f$
-  integer :: idy !< Variable description\f$[units]\f$
-  integer :: ihr !< Variable description\f$[units]\f$
+  integer, intent(inout) :: iyr !< Variable description\f$[units]\f$
+  integer, intent(inout) :: imn !< Variable description\f$[units]\f$
+  integer, intent(inout) :: idy !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ihr !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -22,7 +22,7 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   integer :: idivr
   integer :: ies
   integer :: iesr
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: ilnsp
   integer :: ilnspr
   integer :: imdh
@@ -33,18 +33,18 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   integer :: ivort
   integer :: ivortr
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: la
-  integer :: latotal
-  integer :: levs
-  integer :: lmtotal
-  integer :: lrlmt
+  integer, intent(in) :: la
+  integer, intent(in) :: latotal
+  integer, intent(in) :: levs
+  integer, intent(in) :: lmtotal
+  integer, intent(in) :: lrlmt
   integer :: max
   integer :: myrssti
   integer :: n
   integer :: nc4to8
-  integer :: nf
+  integer, intent(in) :: nf
 
   complex :: ps(la) !< Variable description\f$[units]\f$
   complex :: t(la,ilev) !< Variable description\f$[units]\f$
@@ -58,9 +58,9 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   complex :: ref_es(la,levs) !< Variable description\f$[units]\f$
   complex :: gll(latotal) !< Variable description\f$[units]\f$
 
-  integer :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: ls !< Variable description\f$[units]\f$
-  integer, dimension(ilev) :: lh !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: ls !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ilev) :: lh !< Variable description\f$[units]\f$
   integer, dimension(8) :: ibuf !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

@@ -16,7 +16,35 @@ subroutine putsptnd(nf ,ps,p,c,t,es, &
   !     * all fields are written unpacked.
   !     * ls,lh = output label values for full,half levels.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ibuf2
+  integer :: idiv
+  integer :: idivr
+  integer :: ies
+  integer :: iesr
+  integer :: ilev
+  integer :: ilnsp
+  integer :: ilnspr
+  integer :: imdh
+  integer :: ipio
+  integer :: isavdts
+  integer :: itmp
+  integer :: itmpr
+  integer :: ivort
+  integer :: ivortr
+  integer :: iyear
+  integer :: kount
+  integer :: l
+  integer :: la
+  integer :: latotal
+  integer :: levs
+  integer :: lmtotal
+  integer :: lrlmt
+  integer :: max
+  integer :: myrssti
+  integer :: n
+  integer :: nc4to8
+  integer :: nf
 
   complex :: ps(la) !< Variable description\f$[units]\f$
   complex :: t(la,ilev) !< Variable description\f$[units]\f$

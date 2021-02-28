@@ -10,7 +10,33 @@ subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
   !     1 < ntrunc
   !     0 > ntrunc
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: eh
+  real :: gi
+  real :: gr
+  integer :: ibuf
+  integer :: idat
+  integer :: intsize
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: la
+  integer :: lac
+  integer :: latotal
+  integer :: lm
+  integer :: lmh
+  integer :: lmtotal
+  integer :: m
+  integer :: machine
+  integer :: mc
+  integer :: mend
+  integer :: mstart
+  integer :: mval
+  integer :: n
+  integer :: nl
+  integer :: nr
+  integer :: ns
+  integer :: ntrunc
   !     * level 2,g
   complex :: g(la) !< Variable description\f$[units]\f$
   complex :: wrk(latotal) !< Variable description\f$[units]\f$

@@ -1,69 +1,69 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE ALPWEI3X(ALPX,DALPX,DELALPX,
-     1                    ALP,DALP,DELALP,
-     2                    WL,WOSL,LSR,LM,NLAT,IRAM) 
+subroutine alpwei3x(alpx,dalpx,delalpx, &
+                          alp,dalp,delalp, &
+                          wl,wosl,lsr,lm,nlat,iram)
 
-C     * SEP 02/03 - M.LAZARE. REVERSE ORDER OF ALPX,DALPX,DELALPX.
-C     * FEB 02/94 - M.LAZARE. PREVIOUS VERSION ALPWEI3.
-C     * OCT 15/92 - M.LAZARE. PREVIOUS VERSION ALPWEI2.
-C     * JUL 14/92 - R.LAPRISE.PREVIOUS VERSION ALPWEI.
-C  
-C     * NORMALIZE THE LEGENDRE POLYNOMIALS AND THEIR DERIVATIVES
-C     * BY THE GAUSSIAN WEIGTHS AS REQUIRED FOR THE DIRECT
-C     * TRANSFORM FROM FOURIER TO SPECTRAL. 
-C     * DELALP ALSO INCLUDES THE FACTOR -0.5 REQUIRED FOR THE 
-C     * DIVERGENCE TENDENCY TERM INVOLVING THE KINETIC ENERGY.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * sep 02/03 - m.lazare. reverse order of alpx,dalpx,delalpx.
+  !     * feb 02/94 - m.lazare. previous version alpwei3.
+  !     * oct 15/92 - m.lazare. previous version alpwei2.
+  !     * jul 14/92 - r.laprise.previous version alpwei.
+  !
+  !     * normalize the legendre polynomials and their derivatives
+  !     * by the gaussian weigths as required for the direct
+  !     * transform from fourier to spectral.
+  !     * delalp also includes the factor -0.5 required for the
+  !     * divergence tendency term involving the kinetic energy.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-C     * OUTPUT FIELDS:
-C
-      REAL*8 ALPX(NLAT,IRAM)    !<Variable description\f$[units]\f$
-      REAL*8 DALPX(NLAT,IRAM)   !<Variable description\f$[units]\f$
-      REAL*8 DELALPX(NLAT,IRAM) !<Variable description\f$[units]\f$
-C
-C     * INPUT FIELDS:
-C
-      REAL*8 ALP (NLAT,IRAM)    !<Variable description\f$[units]\f$
-      REAL*8 DALP (NLAT,IRAM)   !<Variable description\f$[units]\f$
-      REAL*8 DELALP (NLAT,IRAM) !<Variable description\f$[units]\f$
-      REAL*8 WL(NLAT)           !<Variable description\f$[units]\f$
-      REAL*8 WOSL(NLAT)         !<Variable description\f$[units]\f$
-      INTEGER LSR(2,LM+1)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-      NR=LSR(2,LM+1)-1
-      DO 100 I=1,NR 
-      DO 100 NJ=1,NLAT
-          ALPX(NJ,I)=   ALP(NJ,I)*WL(NJ)
-         DALPX(NJ,I)=  DALP(NJ,I)*WOSL(NJ)
-       DELALPX(NJ,I)=DELALP(NJ,I)*WOSL(NJ)*(-0.5) 
-  100 CONTINUE
-C     
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+  !     * output fields:
+  !
+  real*8 , dimension(nlat,iram) :: alpx !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat,iram) :: dalpx !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat,iram) :: delalpx !< Variable description\f$[units]\f$
+  !
+  !     * input fields:
+  !
+  real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat,iram) :: dalp !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat,iram) :: delalp !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat) :: wl !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat) :: wosl !< Variable description\f$[units]\f$
+  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  nr=lsr(2,lm+1)-1
+  do i=1,nr
+    do nj=1,nlat
+      alpx(nj,i)=   alp(nj,i)*wl(nj)
+      dalpx(nj,i)=  dalp(nj,i)*wosl(nj)
+      delalpx(nj,i)=delalp(nj,i)*wosl(nj)*(-0.5)
+    end do
+  end do ! loop 100
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

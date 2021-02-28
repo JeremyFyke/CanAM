@@ -1,93 +1,92 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE FFWFG4 (FC,ILH, GD,ILG, IR,LON,WRK,ILEV,IFAX,TRIGS) 
-C   
-C     * AUG 01/03 - M.LAZARE. - GENERALIZED USING "MAXLOT" PASSED IN
-C     *                         COMMON BLOCK, INSTEAD OF HARD-CODED
-C     *                         VALUE OF 256 ONLY VALID FOR THE NEC.
-C     *                         THIS IS CONSISTENT WITH WHAT IS DONE IN VFFT3.
-C     *                       - CALLS NEW VFFT3 INSTEAD OF VFFT2.
-C     * NOV 01/92 - J.STACEY. PREVIOUS VERSION FFWFG3.
-C
-C     * DRIVING ROUTINE FOR THE FOURIER TRANSFORM,   
-C     * GRID TO COEFFICIENTS.      
-C     * ====================      
-C     * FC    = FOURIER COEFFICIENTS,     
-C     * ILH   = FIRST DIMENSION OF COMPLEX FC,    
-C     * GD    = GRID DATA,      
-C     * ILG   = FIRST DIMENSION OF REAL GD, NOTE THAT IT IS  
-C     *         ASSUMED THAT GD AND FC ARE EQUIVALENCED IN MAIN, 
-C     *         OBVIOUSLY THEN ILG MUST EQUAL 2*ILH.   
-C     *         ACTUALLY FC IS DECLARED REAL FOR CONVENIENCE.  
-C     * IR    = MAXIMUM EAST-WEST WAVE NUMBER (M=0,IR),   
-C     * LON   = NUMBER OF DISTINCT LONGITUDES,    
-C     * WRK   = WORK SPACE, OF SIZE (LON+2)*LENGTH.   
-C     * ILEV  = NUMBER OF LEVELS.     
-C         
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine ffwfg4 (fc,ilh, gd,ilg, ir,lon,wrk,ilev,ifax,trigs)
+  !
+  !     * aug 01/03 - m.lazare. - generalized using "MAXLOT" passed in
+  !     *                         common block, instead of hard-coded
+  !     *                         value of 256 only valid for the nec.
+  !     *                         this is consistent with what is done in vfft3.
+  !     *                       - calls new vfft3 instead of vfft2.
+  !     * nov 01/92 - j.stacey. previous version ffwfg3.
+  !
+  !     * driving routine for the fourier transform,
+  !     * grid to coefficients.
+  !     * ====================
+  !     * fc    = fourier coefficients,
+  !     * ilh   = first dimension of complex :: fc,
+  !     * gd    = grid data,
+  !     * ilg   = first dimension of real :: gd, note that it is
+  !     *         assumed that gd and fc are equivalenced in main,
+  !     *         obviously then ilg must equal 2*ilh.
+  !     *         actually fc is declared real :: for convenience.
+  !     * ir    = maximum east-west wave number (m=0,ir),
+  !     * lon   = number of distinct longitudes,
+  !     * wrk   = work space, of size (lon+2)*length.
+  !     * ilev  = number of levels.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      REAL FC(ILG,ILEV)         !<Variable description\f$[units]\f$
-      REAL GD(ILG,ILEV)         !<Variable description\f$[units]\f$
-      REAL WRK(ILG*MAXLOT)      !<Variable description\f$[units]\f$
-      REAL TRIGS(LON)           !<Variable description\f$[units]\f$
-      INTEGER IFAX(*)           !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(ilg,ilev) :: fc !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: gd !< Variable description\f$[units]\f$
+  real :: wrk(ilg*maxlot) !< Variable description\f$[units]\f$
+  real, dimension(lon) :: trigs !< Variable description\f$[units]\f$
+  integer :: ifax(*) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      COMMON /ITRANS/ MAXLOT
-C----------------------------------------------------------------- 
-      ISIGN=-1        
-      INC  = 1        
-      LON1 = LON+1       
-      IF(ILG.LT.LON+2) CALL XIT('FFWFG4',-1)    
-C  
-C     * ABORT IF WORKSPACE SIZE OF "WRK" INSUFFICIENT.
-C
-      IF(MAXLOT.GT.ILEV) CALL XIT('FFWFG4',-2) 
-C         
-C     * DO AS MANY AS MAXLOT AT ONCE FOR VECTORIZATION.   
-C         
-      NTIMES=ILEV/MAXLOT       
-      NREST =ILEV-NTIMES*MAXLOT      
-      NSTART=1        
-C         
-      IF(NREST.NE.0) THEN      
-         LENGTH=NREST       
-         NTIMES=NTIMES+1      
-      ELSE        
-         LENGTH=MAXLOT       
-      ENDIF        
-C         
-C     * DO THE FOURIER TRANSFORMS.     
-C         
-      DO 300 N=1,NTIMES       
-       CALL VFFT3(GD(1,NSTART),WRK,TRIGS,IFAX,INC,ILG,LON,LENGTH,ISIGN)
-       NSTART=NSTART+LENGTH      
-       LENGTH=MAXLOT
-  300 CONTINUE        
-C         
-      RETURN        
-C-----------------------------------------------------------------------
-      END        
+  common /itrans/ maxlot
+  !-----------------------------------------------------------------
+  isign=-1
+  inc  = 1
+  lon1 = lon+1
+  if (ilg<lon+2) call xit('FFWFG4',-1)
+  !
+  !     * abort if workspace size of "WRK" insufficient.
+  !
+  if (maxlot>ilev) call xit('FFWFG4',-2)
+  !
+  !     * do as many as maxlot at once for vectorization.
+  !
+  ntimes=ilev/maxlot
+  nrest =ilev-ntimes*maxlot
+  nstart=1
+  !
+  if (nrest/=0) then
+    length=nrest
+    ntimes=ntimes+1
+  else
+    length=maxlot
+  end if
+  !
+  !     * do the fourier transforms.
+  !
+  do n=1,ntimes
+    call vfft3(gd(1,nstart),wrk,trigs,ifax,inc,ilg,lon,length,isign)
+    nstart=nstart+length
+    length=maxlot
+  end do ! loop 300
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

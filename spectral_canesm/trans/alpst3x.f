@@ -1,80 +1,79 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE ALPST3X(ALP,LSR,LM,SINLAT,EPSI,NLAT,IRAM) 
-C 
-C     * OCT 29/03 - M. LAZARE. REVERSE ORDER OF POLYNOMIALS
-C     *                        AND DO OVER ALL LATITUDES.
-C     * OCT 15/92 - PREVIOUS VERSION ALPST3.
-C     * JUL 14/92 - PREVIOUS VERSION ALPST2.
-C 
-C     * PUTS LEGENDRE POLYNOMIALS IN ALP FOR ONE LATITUDE.
-C     * SINLAT IS THE SINE OF THE LATITUDE(S). 
-C     * EPSI IS A FIELD OF PRECOMPUTED CONSTANTS. 
-C     * LSR CONTAINS ROW LENGTH INFO FOR ALP,EPSI.
-C 
-      IMPLICIT REAL*8 (A-H,O-Z),
-     +INTEGER (I-N)
-      INTEGER LSR (2,LM+1) 
-      REAL*8 ALP(NLAT,IRAM)     !<Variable description\f$[units]\f$
-      REAL*8 EPSI(IRAM)         !<Variable description\f$[units]\f$
-      REAL*8 SINLAT(NLAT)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-      DO 300 NJ=1,NLAT
-        COS2=1.-SINLAT(NJ)**2 
-        PROD=1. 
-        A=1.
-        B=0.
-C 
-C       * LOOP OVER LONGITUDINAL WAVE NUMBERS.
-C 
-        DO 230 M=1,LM 
-          FM=FLOAT(M-1) 
-          IF(M.EQ.1) GO TO 210
-          A=A+2.
-          B=B+2.
-          PROD=PROD*COS2*A/B
-C 
-C         * COMPUTE THE FIRST VALUE IN THE ROW. 
-C         * COMPUTE THE SECOND ELEMENT ONLY IF NEEDED.
-C 
-  210     KL=LSR(2,M) 
-          KR=LSR(2,M+1)-1 
-          ALP(NJ,KL)=SQRT(.5*PROD) 
-          IF(KR.GT.KL) ALP(NJ,KL+1)=SQRT(2.*FM+3.)*SINLAT(NJ)*ALP(NJ,KL)
-C 
-C         * COMPUTE THE REST OF THE VALUES IN THE ROW IF NEEDED.
-C 
-          KL2=KL+2
-          IF(KL2.GT.KR) GO TO 230 
-          DO 220 K=KL2,KR 
-            ALP(NJ,K)=(SINLAT(NJ)*ALP(NJ,K-1)-EPSI(K-1)*ALP(NJ,K-2))/
-     1                EPSI(K) 
-  220     CONTINUE
-  230   CONTINUE
-  300 CONTINUE
-C    
-      RETURN
-      END 
+subroutine alpst3x(alp,lsr,lm,sinlat,epsi,nlat,iram)
+  !
+  !     * oct 29/03 - m. lazare. reverse order of polynomials
+  !     *                        and do over all latitudes.
+  !     * oct 15/92 - previous version alpst3.
+  !     * jul 14/92 - previous version alpst2.
+  !
+  !     * puts legendre polynomials in alp for one latitude.
+  !     * sinlat is the sine of the latitude(s).
+  !     * epsi is a field of precomputed constants.
+  !     * lsr contains row length info for alp,epsi.
+  !
+  implicit real*8 (a-h,o-z),  integer (i-n)
+  integer :: lsr (2,lm+1) !<
+  real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
+  real*8 , dimension(iram) :: epsi !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat) :: sinlat !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  do nj=1,nlat
+    cos2=1.-sinlat(nj)**2
+    prod=1.
+    a=1.
+    b=0.
+    !
+    !       * loop over longitudinal wave numbers.
+    !
+    do m=1,lm
+      fm=float(m-1)
+      if (m/=1) then
+        a=a+2.
+        b=b+2.
+        prod=prod*cos2*a/b
+      end if
+      !         * compute the first value in the row.
+      !         * compute the second element only if needed.
+      !
+      kl=lsr(2,m)
+      kr=lsr(2,m+1)-1
+      alp(nj,kl)=sqrt(.5*prod)
+      if (kr>kl) alp(nj,kl+1)=sqrt(2.*fm+3.)*sinlat(nj)*alp(nj,kl)
+      !
+      !         * compute the rest of the values in the row if needed.
+      !
+      kl2=kl+2
+      if (kl2>kr) cycle
+      do k=kl2,kr
+        alp(nj,k)=(sinlat(nj)*alp(nj,k-1)-epsi(k-1)*alp(nj,k-2))/ &
+                 epsi(k)
+      end do ! loop 220
+    end do ! loop 230
+  end do ! loop 300
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,781 +1,786 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RPASSF3(A,B,C,D,TRIGS,INC1,INC2,INC3,INC4,LOT,N,IFAC, 
-     1                   LA,IERR)     
-C
-C     * DEC 20/03 - M.LAZARE. CHANGE DIMENSION OF WORK ARRAYS TO 256
-C     *                       INSTEAD OF MAXLOT TO AVOID COMPILER
-C     *                       INTITIALIZATION PROBLEMS, AND ABORT
-C     *                       IF MAXLOT>256.
-C     * AUG 01/03 - M.LAZARE. GENERALIZED USING "MAXLOT" PASSED IN
-C     *                       COMMON BLOCK, INSTEAD OF HARD-CODED
-C     *                       VALUE OF 256 ONLY VALID FOR THE NEC.
-C     * NOV 01/92 - J.STACEY. PREVIOUS VERSION RPASSF2.
-C         
-C     SUBROUTINE 'RPASSF3' - PERFORMS ONE PASS THROUGH DATA AS PART 
-C     OF MULTIPLE REAL FFT (FOURIER SYNTHESIS) ROUTINE   
-C         
-C     A IS FIRST REAL INPUT VECTOR     
-C         EQUIVALENCE B(1) WITH A (LA*INC1+1)    
-C     C IS FIRST REAL OUTPUT VECTOR     
-C         EQUIVALENCE D(1) WITH C(IFAC*LA*INC2+1)   
-C     TRIGS IS A PRECALCULATED LIST OF SINES & COSINES   
-C     INC1 IS THE ADDRESSING INCREMENT FOR A    
-C     INC2 IS THE ADDRESSING INCREMENT FOR C    
-C     INC3 IS THE INCREMENT BETWEEN INPUT VECTORS A   
-C     INC4 IS THE INCREMENT BETWEEN OUTPUT VECTORS C   
-C     LOT IS THE NUMBER OF VECTORS     
-C     N IS THE LENGTH OF THE VECTORS     
-C     IFAC IS THE CURRENT FACTOR OF N     
-C     LA IS THE PRODUCT OF PREVIOUS FACTORS    
-C     IERR IS AN ERROR INDICATOR:     
-C              0 - PASS COMPLETED WITHOUT ERROR    
-C              1 - LOT GREATER THAN MAXLOT     
-C              2 - IFAC NOT CATERED FOR     
-C              3 - IFAC ONLY CATERED FOR IF LA=N/IFAC   
-C-----------------------------------------------------------------------
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL A(N)         !<Variable description\f$[units]\f$
-      REAL B(N)         !<Variable description\f$[units]\f$
-      REAL C(N)         !<Variable description\f$[units]\f$
-      REAL D(N)         !<Variable description\f$[units]\f$
-      REAL TRIGS(N)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      REAL A10(256),A11(256),A20(256),A21(256),   
-     1     B10(256),B11(256),B20(256),B21(256)    
-C
-      COMMON /ITRANS/ MAXLOT
-C
-      DATA SIN36/0.587785252292473/,SIN72/0.951056516295154/,  
-     *    QRT5/0.559016994374947/,SIN60/0.866025403784437/  
-C========================================================================     
-      M=N/IFAC        
-      IINK=LA*INC1       
-      JINK=LA*INC2       
-      JUMP=(IFAC-1)*JINK      
-      KSTOP=(N-IFAC)/(2*IFAC)      
-C         
-      IBAD=1        
-      IF (LOT .GT. MAXLOT) GO TO 910     
-      IF (MAXLOT.GT.256)   GO TO 910
-      IBASE=0        
-      JBASE=0        
-      IGO=IFAC-1       
-      IF (IGO.EQ.7) IGO=6      
-      IBAD=2        
-      IF (IGO.LT.1.OR.IGO.GT.6) GO TO 910    
-      GO TO (200,300,400,500,600,800),IGO    
-C         
-C     CODING FOR FACTOR 2      
-C     -------------------      
-  200 CONTINUE        
-      IA=1        
-      IB=IA+(2*M-LA)*INC1      
-      JA=1        
-      JB=JA+JINK       
-C         
-      IF (LA.EQ.M) GO TO 290      
-C         
-      DO 220 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 210 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+A(IB+I)      
-      C(JB+J)=A(IA+I)-A(IB+I)      
-      I=I+INC3        
-      J=J+INC4        
-  210 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  220 CONTINUE        
-      IA=IA+IINK       
-      IINK=2*IINK       
-      IB=IB-IINK       
-      IBASE=0        
-      JBASE=JBASE+JUMP       
-      JUMP=2*JUMP+JINK       
-      IF (IA.EQ.IB) GO TO 260      
-      DO 250 K=LA,KSTOP,LA      
-      KB=K+K        
-      C1=TRIGS(KB+1)       
-      S1=TRIGS(KB+2)       
-      IBASE=0        
-      DO 240 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 230 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+A(IB+I)      
-      D(JA+J)=B(IA+I)-B(IB+I)      
-      C(JB+J)=C1*(A(IA+I)-A(IB+I))-S1*(B(IA+I)+B(IB+I))   
-      D(JB+J)=S1*(A(IA+I)-A(IB+I))+C1*(B(IA+I)+B(IB+I))   
-      I=I+INC3        
-      J=J+INC4        
-  230 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  240 CONTINUE        
-      IA=IA+IINK       
-      IB=IB-IINK       
-      JBASE=JBASE+JUMP       
-  250 CONTINUE        
-      IF (IA.GT.IB) GO TO 900      
-  260 CONTINUE        
-      IBASE=0        
-      DO 280 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 270 IJK=1,LOT       
-      C(JA+J)=A(IA+I)       
-      C(JB+J)=-B(IA+I)       
-      I=I+INC3        
-      J=J+INC4        
-  270 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  280 CONTINUE        
-      GO TO 900        
-C         
-  290 CONTINUE        
-      DO 294 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 292 IJK=1,LOT       
-      C(JA+J)=2.0*(A(IA+I)+A(IB+I))     
-      C(JB+J)=2.0*(A(IA+I)-A(IB+I))     
-      I=I+INC3        
-      J=J+INC4        
-  292 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  294 CONTINUE        
-      GO TO 900        
-C         
-C     CODING FOR FACTOR 3      
-C     -------------------      
-  300 CONTINUE        
-      IA=1        
-      IB=IA+(2*M-LA)*INC1      
-      IC=IB        
-      JA=1        
-      JB=JA+JINK       
-      JC=JB+JINK       
-C         
-      IF (LA.EQ.M) GO TO 390      
-C         
-      DO 320 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 310 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+A(IB+I)      
-      C(JB+J)=(A(IA+I)-0.5*A(IB+I))-(SIN60*(B(IB+I)))   
-      C(JC+J)=(A(IA+I)-0.5*A(IB+I))+(SIN60*(B(IB+I)))   
-      I=I+INC3        
-      J=J+INC4        
-  310 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  320 CONTINUE        
-      IA=IA+IINK       
-      IINK=2*IINK       
-      IB=IB+IINK       
-      IC=IC-IINK       
-      JBASE=JBASE+JUMP       
-      JUMP=2*JUMP+JINK       
-      IF (IA.EQ.IC) GO TO 360      
-      DO 350 K=LA,KSTOP,LA      
-      KB=K+K        
-      KC=KB+KB        
-      C1=TRIGS(KB+1)       
-      S1=TRIGS(KB+2)       
-      C2=TRIGS(KC+1)       
-      S2=TRIGS(KC+2)       
-      IBASE=0        
-      DO 340 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 330 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+(A(IB+I)+A(IC+I))     
-      D(JA+J)=B(IA+I)+(B(IB+I)-B(IC+I))     
-      C(JB+J)=        
-     *    C1*((A(IA+I)-0.5*(A(IB+I)+A(IC+I)))-(SIN60*(B(IB+I)+B(IC+I))))
-     *   -S1*((B(IA+I)-0.5*(B(IB+I)-B(IC+I)))+(SIN60*(A(IB+I)-A(IC+I))))
-      D(JB+J)=        
-     *    S1*((A(IA+I)-0.5*(A(IB+I)+A(IC+I)))-(SIN60*(B(IB+I)+B(IC+I))))
-     *   +C1*((B(IA+I)-0.5*(B(IB+I)-B(IC+I)))+(SIN60*(A(IB+I)-A(IC+I))))
-      C(JC+J)=        
-     *    C2*((A(IA+I)-0.5*(A(IB+I)+A(IC+I)))+(SIN60*(B(IB+I)+B(IC+I))))
-     *   -S2*((B(IA+I)-0.5*(B(IB+I)-B(IC+I)))-(SIN60*(A(IB+I)-A(IC+I))))
-      D(JC+J)=        
-     *    S2*((A(IA+I)-0.5*(A(IB+I)+A(IC+I)))+(SIN60*(B(IB+I)+B(IC+I))))
-     *   +C2*((B(IA+I)-0.5*(B(IB+I)-B(IC+I)))-(SIN60*(A(IB+I)-A(IC+I))))
-      I=I+INC3        
-      J=J+INC4        
-  330 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  340 CONTINUE        
-      IA=IA+IINK       
-      IB=IB+IINK       
-      IC=IC-IINK       
-      JBASE=JBASE+JUMP       
-  350 CONTINUE        
-      IF (IA.GT.IC) GO TO 900      
-  360 CONTINUE        
-      IBASE=0        
-      DO 380 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 370 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+A(IB+I)      
-      C(JB+J)=(0.5*A(IA+I)-A(IB+I))-(SIN60*B(IA+I))   
-      C(JC+J)=-(0.5*A(IA+I)-A(IB+I))-(SIN60*B(IA+I))   
-      I=I+INC3        
-      J=J+INC4        
-  370 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  380 CONTINUE        
-      GO TO 900        
-C         
-  390 CONTINUE        
-      SSIN60=2.0*SIN60       
-      DO 394 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 392 IJK=1,LOT       
-      C(JA+J)=2.0*(A(IA+I)+A(IB+I))     
-      C(JB+J)=(2.0*A(IA+I)-A(IB+I))-(SSIN60*B(IB+I))   
-      C(JC+J)=(2.0*A(IA+I)-A(IB+I))+(SSIN60*B(IB+I))   
-      I=I+INC3        
-      J=J+INC4        
-  392 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  394 CONTINUE        
-      GO TO 900        
-C         
-C     CODING FOR FACTOR 4      
-C     -------------------      
-  400 CONTINUE        
-      IA=1        
-      IB=IA+(2*M-LA)*INC1      
-      IC=IB+2*M*INC1       
-      ID=IB        
-      JA=1        
-      JB=JA+JINK       
-      JC=JB+JINK       
-      JD=JC+JINK       
-C         
-      IF (LA.EQ.M) GO TO 490      
-C         
-      DO 420 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 410 IJK=1,LOT       
-      C(JA+J)=(A(IA+I)+A(IC+I))+A(IB+I)     
-      C(JB+J)=(A(IA+I)-A(IC+I))-B(IB+I)     
-      C(JC+J)=(A(IA+I)+A(IC+I))-A(IB+I)     
-      C(JD+J)=(A(IA+I)-A(IC+I))+B(IB+I)     
-      I=I+INC3        
-      J=J+INC4        
-  410 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  420 CONTINUE        
-      IA=IA+IINK       
-      IINK=2*IINK       
-      IB=IB+IINK       
-      IC=IC-IINK       
-      ID=ID-IINK       
-      JBASE=JBASE+JUMP       
-      JUMP=2*JUMP+JINK       
-      IF (IB.EQ.IC) GO TO 460      
-      DO 450 K=LA,KSTOP,LA      
-      KB=K+K        
-      KC=KB+KB        
-      KD=KC+KB        
-      C1=TRIGS(KB+1)       
-      S1=TRIGS(KB+2)       
-      C2=TRIGS(KC+1)       
-      S2=TRIGS(KC+2)       
-      C3=TRIGS(KD+1)       
-      S3=TRIGS(KD+2)       
-      IBASE=0        
-      DO 440 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 430 IJK=1,LOT       
-      C(JA+J)=(A(IA+I)+A(IC+I))+(A(IB+I)+A(ID+I))   
-      D(JA+J)=(B(IA+I)-B(IC+I))+(B(IB+I)-B(ID+I))   
-      C(JC+J)=        
-     *    C2*((A(IA+I)+A(IC+I))-(A(IB+I)+A(ID+I)))   
-     *   -S2*((B(IA+I)-B(IC+I))-(B(IB+I)-B(ID+I)))   
-      D(JC+J)=        
-     *    S2*((A(IA+I)+A(IC+I))-(A(IB+I)+A(ID+I)))   
-     *   +C2*((B(IA+I)-B(IC+I))-(B(IB+I)-B(ID+I)))   
-      C(JB+J)=        
-     *    C1*((A(IA+I)-A(IC+I))-(B(IB+I)+B(ID+I)))   
-     *   -S1*((B(IA+I)+B(IC+I))+(A(IB+I)-A(ID+I)))   
-      D(JB+J)=        
-     *    S1*((A(IA+I)-A(IC+I))-(B(IB+I)+B(ID+I)))   
-     *   +C1*((B(IA+I)+B(IC+I))+(A(IB+I)-A(ID+I)))   
-      C(JD+J)=        
-     *    C3*((A(IA+I)-A(IC+I))+(B(IB+I)+B(ID+I)))   
-     *   -S3*((B(IA+I)+B(IC+I))-(A(IB+I)-A(ID+I)))   
-      D(JD+J)=        
-     *    S3*((A(IA+I)-A(IC+I))+(B(IB+I)+B(ID+I)))   
-     *   +C3*((B(IA+I)+B(IC+I))-(A(IB+I)-A(ID+I)))   
-      I=I+INC3        
-      J=J+INC4        
-  430 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  440 CONTINUE        
-      IA=IA+IINK       
-      IB=IB+IINK       
-      IC=IC-IINK       
-      ID=ID-IINK       
-      JBASE=JBASE+JUMP       
-  450 CONTINUE        
-      IF (IB.GT.IC) GO TO 900      
-  460 CONTINUE        
-      IBASE=0        
-      SIN45=SQRT(0.5)       
-      DO 480 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 470 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+A(IB+I)      
-      C(JB+J)=SIN45*((A(IA+I)-A(IB+I))-(B(IA+I)+B(IB+I)))  
-      C(JC+J)=B(IB+I)-B(IA+I)      
-      C(JD+J)=-SIN45*((A(IA+I)-A(IB+I))+(B(IA+I)+B(IB+I)))  
-      I=I+INC3        
-      J=J+INC4        
-  470 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  480 CONTINUE        
-      GO TO 900        
-C         
-  490 CONTINUE        
-      DO 494 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 492 IJK=1,LOT       
-      C(JA+J)=2.0*((A(IA+I)+A(IC+I))+A(IB+I))    
-      C(JB+J)=2.0*((A(IA+I)-A(IC+I))-B(IB+I))    
-      C(JC+J)=2.0*((A(IA+I)+A(IC+I))-A(IB+I))    
-      C(JD+J)=2.0*((A(IA+I)-A(IC+I))+B(IB+I))    
-      I=I+INC3        
-      J=J+INC4        
-  492 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  494 CONTINUE        
-      GO TO 900        
-C         
-C     CODING FOR FACTOR 5      
-C     -------------------      
-  500 CONTINUE        
-      IA=1        
-      IB=IA+(2*M-LA)*INC1      
-      IC=IB+2*M*INC1       
-      ID=IC        
-      IE=IB        
-      JA=1        
-      JB=JA+JINK       
-      JC=JB+JINK       
-      JD=JC+JINK       
-      JE=JD+JINK       
-C         
-      IF (LA.EQ.M) GO TO 590      
-C         
-      DO 520 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 510 IJK=1,LOT       
-      C(JA+J)=A(IA+I)+(A(IB+I)+A(IC+I))     
-      C(JB+J)=((A(IA+I)-0.25*(A(IB+I)+A(IC+I)))+QRT5*(A(IB+I)-A(IC+I))) 
-     *    -(SIN72*B(IB+I)+SIN36*B(IC+I))    
-      C(JC+J)=((A(IA+I)-0.25*(A(IB+I)+A(IC+I)))-QRT5*(A(IB+I)-A(IC+I))) 
-     *    -(SIN36*B(IB+I)-SIN72*B(IC+I))    
-      C(JD+J)=((A(IA+I)-0.25*(A(IB+I)+A(IC+I)))-QRT5*(A(IB+I)-A(IC+I))) 
-     *    +(SIN36*B(IB+I)-SIN72*B(IC+I))    
-      C(JE+J)=((A(IA+I)-0.25*(A(IB+I)+A(IC+I)))+QRT5*(A(IB+I)-A(IC+I))) 
-     *    +(SIN72*B(IB+I)+SIN36*B(IC+I))    
-      I=I+INC3        
-      J=J+INC4        
-  510 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  520 CONTINUE        
-      IA=IA+IINK       
-      IINK=2*IINK       
-      IB=IB+IINK       
-      IC=IC+IINK       
-      ID=ID-IINK       
-      IE=IE-IINK       
-      JBASE=JBASE+JUMP       
-      JUMP=2*JUMP+JINK       
-      IF (IB.EQ.ID) GO TO 560      
-      DO 550 K=LA,KSTOP,LA      
-      KB=K+K        
-      KC=KB+KB        
-      KD=KC+KB        
-      KE=KD+KB        
-      C1=TRIGS(KB+1)       
-      S1=TRIGS(KB+2)       
-      C2=TRIGS(KC+1)       
-      S2=TRIGS(KC+2)       
-      C3=TRIGS(KD+1)       
-      S3=TRIGS(KD+2)       
-      C4=TRIGS(KE+1)       
-      S4=TRIGS(KE+2)       
-      IBASE=0        
-      DO 540 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 530 IJK=1,LOT       
-C         
-      A10(IJK)=(A(IA+I)-0.25*((A(IB+I)+A(IE+I))+(A(IC+I)+A(ID+I)))) 
-     *    +QRT5*((A(IB+I)+A(IE+I))-(A(IC+I)+A(ID+I)))   
-      A20(IJK)=(A(IA+I)-0.25*((A(IB+I)+A(IE+I))+(A(IC+I)+A(ID+I)))) 
-     *    -QRT5*((A(IB+I)+A(IE+I))-(A(IC+I)+A(ID+I)))   
-      B10(IJK)=(B(IA+I)-0.25*((B(IB+I)-B(IE+I))+(B(IC+I)-B(ID+I)))) 
-     *    +QRT5*((B(IB+I)-B(IE+I))-(B(IC+I)-B(ID+I)))   
-      B20(IJK)=(B(IA+I)-0.25*((B(IB+I)-B(IE+I))+(B(IC+I)-B(ID+I)))) 
-     *    -QRT5*((B(IB+I)-B(IE+I))-(B(IC+I)-B(ID+I)))   
-      A11(IJK)=SIN72*(B(IB+I)+B(IE+I))+SIN36*(B(IC+I)+B(ID+I))  
-      A21(IJK)=SIN36*(B(IB+I)+B(IE+I))-SIN72*(B(IC+I)+B(ID+I))  
-      B11(IJK)=SIN72*(A(IB+I)-A(IE+I))+SIN36*(A(IC+I)-A(ID+I))  
-      B21(IJK)=SIN36*(A(IB+I)-A(IE+I))-SIN72*(A(IC+I)-A(ID+I))  
-C         
-      C(JA+J)=A(IA+I)+((A(IB+I)+A(IE+I))+(A(IC+I)+A(ID+I)))  
-      D(JA+J)=B(IA+I)+((B(IB+I)-B(IE+I))+(B(IC+I)-B(ID+I)))  
-      C(JB+J)=C1*(A10(IJK)-A11(IJK))-S1*(B10(IJK)+B11(IJK))  
-      D(JB+J)=S1*(A10(IJK)-A11(IJK))+C1*(B10(IJK)+B11(IJK))  
-      C(JE+J)=C4*(A10(IJK)+A11(IJK))-S4*(B10(IJK)-B11(IJK))  
-      D(JE+J)=S4*(A10(IJK)+A11(IJK))+C4*(B10(IJK)-B11(IJK))  
-      C(JC+J)=C2*(A20(IJK)-A21(IJK))-S2*(B20(IJK)+B21(IJK))  
-      D(JC+J)=S2*(A20(IJK)-A21(IJK))+C2*(B20(IJK)+B21(IJK))  
-      C(JD+J)=C3*(A20(IJK)+A21(IJK))-S3*(B20(IJK)-B21(IJK))  
-      D(JD+J)=S3*(A20(IJK)+A21(IJK))+C3*(B20(IJK)-B21(IJK))  
-C         
-      I=I+INC3        
-      J=J+INC4        
-  530 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  540 CONTINUE        
-      IA=IA+IINK       
-      IB=IB+IINK       
-      IC=IC+IINK       
-      ID=ID-IINK       
-      IE=IE-IINK       
-      JBASE=JBASE+JUMP       
-  550 CONTINUE        
-      IF (IB.GT.ID) GO TO 900      
-  560 CONTINUE        
-      IBASE=0        
-      DO 580 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 570 IJK=1,LOT       
-      C(JA+J)=(A(IA+I)+A(IB+I))+A(IC+I)     
-      C(JB+J)=(QRT5*(A(IA+I)-A(IB+I))+(0.25*(A(IA+I)+A(IB+I))-A(IC+I))) 
-     *    -(SIN36*B(IA+I)+SIN72*B(IB+I))    
-      C(JE+J)=-(QRT5*(A(IA+I)-A(IB+I))+(0.25*(A(IA+I)+A(IB+I))-A(IC+I)))
-     *    -(SIN36*B(IA+I)+SIN72*B(IB+I))    
-      C(JC+J)=(QRT5*(A(IA+I)-A(IB+I))-(0.25*(A(IA+I)+A(IB+I))-A(IC+I))) 
-     *    -(SIN72*B(IA+I)-SIN36*B(IB+I))    
-      C(JD+J)=-(QRT5*(A(IA+I)-A(IB+I))-(0.25*(A(IA+I)+A(IB+I))-A(IC+I)))
-     *    -(SIN72*B(IA+I)-SIN36*B(IB+I))    
-      I=I+INC3        
-      J=J+INC4        
-  570 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  580 CONTINUE        
-      GO TO 900        
-C         
-  590 CONTINUE        
-      QQRT5=2.0*QRT5       
-      SSIN36=2.0*SIN36       
-      SSIN72=2.0*SIN72       
-      DO 594 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 592 IJK=1,LOT       
-      C(JA+J)=2.0*(A(IA+I)+(A(IB+I)+A(IC+I)))    
-      C(JB+J)=(2.0*(A(IA+I)-0.25*(A(IB+I)+A(IC+I)))   
-     *    +QQRT5*(A(IB+I)-A(IC+I)))-(SSIN72*B(IB+I)+SSIN36*B(IC+I)) 
-      C(JC+J)=(2.0*(A(IA+I)-0.25*(A(IB+I)+A(IC+I)))   
-     *    -QQRT5*(A(IB+I)-A(IC+I)))-(SSIN36*B(IB+I)-SSIN72*B(IC+I)) 
-      C(JD+J)=(2.0*(A(IA+I)-0.25*(A(IB+I)+A(IC+I)))   
-     *    -QQRT5*(A(IB+I)-A(IC+I)))+(SSIN36*B(IB+I)-SSIN72*B(IC+I)) 
-      C(JE+J)=(2.0*(A(IA+I)-0.25*(A(IB+I)+A(IC+I)))   
-     *    +QQRT5*(A(IB+I)-A(IC+I)))+(SSIN72*B(IB+I)+SSIN36*B(IC+I)) 
-      I=I+INC3        
-      J=J+INC4        
-  592 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  594 CONTINUE        
-      GO TO 900        
-C         
-C     CODING FOR FACTOR 6      
-C     -------------------      
-  600 CONTINUE        
-      IA=1        
-      IB=IA+(2*M-LA)*INC1      
-      IC=IB+2*M*INC1       
-      ID=IC+2*M*INC1       
-      IE=IC        
-      IF=IB        
-      JA=1        
-      JB=JA+JINK       
-      JC=JB+JINK       
-      JD=JC+JINK       
-      JE=JD+JINK       
-      JF=JE+JINK       
-C         
-      IF (LA.EQ.M) GO TO 690      
-C         
-      DO 620 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 610 IJK=1,LOT       
-      C(JA+J)=(A(IA+I)+A(ID+I))+(A(IB+I)+A(IC+I))   
-      C(JD+J)=(A(IA+I)-A(ID+I))-(A(IB+I)-A(IC+I))   
-      C(JB+J)=((A(IA+I)-A(ID+I))+0.5*(A(IB+I)-A(IC+I)))   
-     *    -(SIN60*(B(IB+I)+B(IC+I)))     
-      C(JF+J)=((A(IA+I)-A(ID+I))+0.5*(A(IB+I)-A(IC+I)))   
-     *    +(SIN60*(B(IB+I)+B(IC+I)))     
-      C(JC+J)=((A(IA+I)+A(ID+I))-0.5*(A(IB+I)+A(IC+I)))   
-     *    -(SIN60*(B(IB+I)-B(IC+I)))     
-      C(JE+J)=((A(IA+I)+A(ID+I))-0.5*(A(IB+I)+A(IC+I)))   
-     *    +(SIN60*(B(IB+I)-B(IC+I)))     
-      I=I+INC3        
-      J=J+INC4        
-  610 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  620 CONTINUE        
-      IA=IA+IINK       
-      IINK=2*IINK       
-      IB=IB+IINK       
-      IC=IC+IINK       
-      ID=ID-IINK       
-      IE=IE-IINK       
-      IF=IF-IINK       
-      JBASE=JBASE+JUMP       
-      JUMP=2*JUMP+JINK       
-      IF (IC.EQ.ID) GO TO 660      
-      DO 650 K=LA,KSTOP,LA      
-      KB=K+K        
-      KC=KB+KB        
-      KD=KC+KB        
-      KE=KD+KB        
-      KF=KE+KB        
-      C1=TRIGS(KB+1)       
-      S1=TRIGS(KB+2)       
-      C2=TRIGS(KC+1)       
-      S2=TRIGS(KC+2)       
-      C3=TRIGS(KD+1)       
-      S3=TRIGS(KD+2)       
-      C4=TRIGS(KE+1)       
-      S4=TRIGS(KE+2)       
-      C5=TRIGS(KF+1)       
-      S5=TRIGS(KF+2)       
-      IBASE=0        
-      DO 640 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 630 IJK=1,LOT       
-C         
-      A11(IJK)= (A(IE+I)+A(IB+I))+(A(IC+I)+A(IF+I))   
-      A20(IJK)=(A(IA+I)+A(ID+I))-0.5*A11(IJK)    
-      A21(IJK)=SIN60*((A(IE+I)+A(IB+I))-(A(IC+I)+A(IF+I)))  
-      B11(IJK)= (B(IB+I)-B(IE+I))+(B(IC+I)-B(IF+I))   
-      B20(IJK)=(B(IA+I)-B(ID+I))-0.5*B11(IJK)    
-      B21(IJK)=SIN60*((B(IB+I)-B(IE+I))-(B(IC+I)-B(IF+I)))  
-C         
-      C(JA+J)=(A(IA+I)+A(ID+I))+A11(IJK)    
-      D(JA+J)=(B(IA+I)-B(ID+I))+B11(IJK)    
-      C(JC+J)=C2*(A20(IJK)-B21(IJK))-S2*(B20(IJK)+A21(IJK))  
-      D(JC+J)=S2*(A20(IJK)-B21(IJK))+C2*(B20(IJK)+A21(IJK))  
-      C(JE+J)=C4*(A20(IJK)+B21(IJK))-S4*(B20(IJK)-A21(IJK))  
-      D(JE+J)=S4*(A20(IJK)+B21(IJK))+C4*(B20(IJK)-A21(IJK))  
-C         
-      A11(IJK)=(A(IE+I)-A(IB+I))+(A(IC+I)-A(IF+I))   
-      B11(IJK)=(B(IE+I)+B(IB+I))-(B(IC+I)+B(IF+I))   
-      A20(IJK)=(A(IA+I)-A(ID+I))-0.5*A11(IJK)    
-      A21(IJK)=SIN60*((A(IE+I)-A(IB+I))-(A(IC+I)-A(IF+I)))  
-      B20(IJK)=(B(IA+I)+B(ID+I))+0.5*B11(IJK)    
-      B21(IJK)=SIN60*((B(IE+I)+B(IB+I))+(B(IC+I)+B(IF+I)))  
-C         
-      C(JD+J)=        
-     *  C3*((A(IA+I)-A(ID+I))+A11(IJK))-S3*((B(IA+I)+B(ID+I))-B11(IJK)) 
-      D(JD+J)=        
-     *  S3*((A(IA+I)-A(ID+I))+A11(IJK))+C3*((B(IA+I)+B(ID+I))-B11(IJK)) 
-      C(JB+J)=C1*(A20(IJK)-B21(IJK))-S1*(B20(IJK)-A21(IJK))  
-      D(JB+J)=S1*(A20(IJK)-B21(IJK))+C1*(B20(IJK)-A21(IJK))  
-      C(JF+J)=C5*(A20(IJK)+B21(IJK))-S5*(B20(IJK)+A21(IJK))  
-      D(JF+J)=S5*(A20(IJK)+B21(IJK))+C5*(B20(IJK)+A21(IJK))  
-C         
-      I=I+INC3        
-      J=J+INC4        
-  630 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  640 CONTINUE        
-      IA=IA+IINK       
-      IB=IB+IINK       
-      IC=IC+IINK       
-      ID=ID-IINK       
-      IE=IE-IINK       
-      IF=IF-IINK       
-      JBASE=JBASE+JUMP       
-  650 CONTINUE        
-      IF (IC.GT.ID) GO TO 900      
-  660 CONTINUE        
-      IBASE=0        
-      DO 680 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 670 IJK=1,LOT       
-      C(JA+J)=A(IB+I)+(A(IA+I)+A(IC+I))     
-      C(JD+J)=B(IB+I)-(B(IA+I)+B(IC+I))     
-      C(JB+J)=(SIN60*(A(IA+I)-A(IC+I)))-(0.5*(B(IA+I)+B(IC+I))+B(IB+I)) 
-      C(JF+J)=-(SIN60*(A(IA+I)-A(IC+I)))-(0.5*(B(IA+I)+B(IC+I))+B(IB+I))
-      C(JC+J)=SIN60*(B(IC+I)-B(IA+I))+(0.5*(A(IA+I)+A(IC+I))-A(IB+I)) 
-      C(JE+J)=SIN60*(B(IC+I)-B(IA+I))-(0.5*(A(IA+I)+A(IC+I))-A(IB+I)) 
-      I=I+INC3        
-      J=J+INC4        
-  670 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  680 CONTINUE        
-      GO TO 900        
-C         
-  690 CONTINUE        
-      SSIN60=2.0*SIN60       
-      DO 694 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 692 IJK=1,LOT       
-      C(JA+J)=(2.0*(A(IA+I)+A(ID+I)))+(2.0*(A(IB+I)+A(IC+I)))  
-      C(JD+J)=(2.0*(A(IA+I)-A(ID+I)))-(2.0*(A(IB+I)-A(IC+I)))  
-      C(JB+J)=(2.0*(A(IA+I)-A(ID+I))+(A(IB+I)-A(IC+I)))   
-     *    -(SSIN60*(B(IB+I)+B(IC+I)))     
-      C(JF+J)=(2.0*(A(IA+I)-A(ID+I))+(A(IB+I)-A(IC+I)))   
-     *    +(SSIN60*(B(IB+I)+B(IC+I)))     
-      C(JC+J)=(2.0*(A(IA+I)+A(ID+I))-(A(IB+I)+A(IC+I)))   
-     *    -(SSIN60*(B(IB+I)-B(IC+I)))     
-      C(JE+J)=(2.0*(A(IA+I)+A(ID+I))-(A(IB+I)+A(IC+I)))   
-     *    +(SSIN60*(B(IB+I)-B(IC+I)))     
-      I=I+INC3        
-      J=J+INC4        
-  692 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  694 CONTINUE        
-      GO TO 900        
-C         
-C     CODING FOR FACTOR 8      
-C     -------------------      
-  800 CONTINUE        
-      IBAD=3        
-      IF (LA.NE.M) GO TO 910      
-      IA=1        
-      IB=IA+LA*INC1       
-      IC=IB+2*LA*INC1       
-      ID=IC+2*LA*INC1       
-      IE=ID+2*LA*INC1       
-      JA=1        
-      JB=JA+JINK       
-      JC=JB+JINK       
-      JD=JC+JINK       
-      JE=JD+JINK       
-      JF=JE+JINK       
-      JG=JF+JINK       
-      JH=JG+JINK       
-      SSIN45=SQRT(2.0)       
-C         
-      DO 820 L=1,LA       
-      I=IBASE        
-      J=JBASE        
-*vdir nodep        
-      DO 810 IJK=1,LOT       
-      C(JA+J)=2.0*(((A(IA+I)+A(IE+I))+A(IC+I))+(A(IB+I)+A(ID+I))) 
-      C(JE+J)=2.0*(((A(IA+I)+A(IE+I))+A(IC+I))-(A(IB+I)+A(ID+I))) 
-      C(JC+J)=2.0*(((A(IA+I)+A(IE+I))-A(IC+I))-(B(IB+I)-B(ID+I))) 
-      C(JG+J)=2.0*(((A(IA+I)+A(IE+I))-A(IC+I))+(B(IB+I)-B(ID+I))) 
-      C(JB+J)=2.0*((A(IA+I)-A(IE+I))-B(IC+I))    
-     *    +SSIN45*((A(IB+I)-A(ID+I))-(B(IB+I)+B(ID+I)))   
-      C(JF+J)=2.0*((A(IA+I)-A(IE+I))-B(IC+I))    
-     *    -SSIN45*((A(IB+I)-A(ID+I))-(B(IB+I)+B(ID+I)))   
-      C(JD+J)=2.0*((A(IA+I)-A(IE+I))+B(IC+I))    
-     *    -SSIN45*((A(IB+I)-A(ID+I))+(B(IB+I)+B(ID+I)))   
-      C(JH+J)=2.0*((A(IA+I)-A(IE+I))+B(IC+I))    
-     *    +SSIN45*((A(IB+I)-A(ID+I))+(B(IB+I)+B(ID+I)))   
-      I=I+INC3        
-      J=J+INC4        
-  810 CONTINUE        
-      IBASE=IBASE+INC1       
-      JBASE=JBASE+INC2       
-  820 CONTINUE        
-C         
-C     RETURN        
-C     ------        
-  900 CONTINUE        
-      IBAD=0        
-  910 CONTINUE        
-      IERR=IBAD        
-      RETURN        
-      END        
+subroutine rpassf3(a,b,c,d,trigs,inc1,inc2,inc3,inc4,lot,n,ifac, &
+                         la,ierr)
+  !
+  !     * dec 20/03 - m.lazare. change dimension of work arrays to 256
+  !     *                       instead of maxlot to avoid compiler
+  !     *                       intitialization problems, and abort
+  !     *                       if maxlot>256.
+  !     * aug 01/03 - m.lazare. generalized using "MAXLOT" passed in
+  !     *                       common block, instead of hard-coded
+  !     *                       value of 256 only valid for the nec.
+  !     * nov 01/92 - j.stacey. previous version rpassf2.
+  !
+  !     SUBROUTINE 'RPASSF3' - PERFORMS ONE PASS THROUGH DATA AS PART
+  !     of multiple real :: fft (fourier synthesis) routine
+  !
+  !     a is first real :: input vector
+  !         equivalence b(1) with a (la*inc1+1)
+  !     c is first real :: output vector
+  !         equivalence d(1) with c(ifac*la*inc2+1)
+  !     trigs is a precalculated list of sines & cosines
+  !     inc1 is the addressing increment for a
+  !     inc2 is the addressing increment for c
+  !     inc3 is the increment between input vectors a
+  !     inc4 is the increment between output vectors c
+  !     lot is the number of vectors
+  !     n is the length of the vectors
+  !     ifac is the current factor of n
+  !     la is the product of previous factors
+  !     ierr is an error indicator:
+  !              0 - pass completed without error
+  !              1 - lot greater than maxlot
+  !              2 - ifac not catered for
+  !              3 - ifac only catered for if la=n/ifac
+  !-----------------------------------------------------------------------
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real, dimension(n) :: a !< Variable description\f$[units]\f$
+  real, dimension(n) :: b !< Variable description\f$[units]\f$
+  real, dimension(n) :: c !< Variable description\f$[units]\f$
+  real, dimension(n) :: d !< Variable description\f$[units]\f$
+  real, dimension(n) :: trigs !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  real :: a10(256) !<
+  real :: a11(256) !<
+  real :: a20(256) !<
+  real :: a21(256) !<
+  real :: b10(256) !<
+  real :: b11(256) !<
+  real :: b20(256) !<
+  real :: b21(256) !<
+  !
+  common /itrans/ maxlot
+  !
+  data sin36/0.587785252292473/,sin72/0.951056516295154/, &
+     qrt5/0.559016994374947/,sin60/0.866025403784437/
+  !========================================================================
+  m=n/ifac
+  iink=la*inc1
+  jink=la*inc2
+  jump=(ifac-1)*jink
+  kstop=(n-ifac)/(2*ifac)
+  !
+  ibad=1
+  if (lot > maxlot) go to 910
+  if (maxlot>256)   go to 910
+  ibase=0
+  jbase=0
+  igo=ifac-1
+  if (igo==7) igo=6
+  ibad=2
+  if (igo<1.or.igo>6) go to 910
+  go to (200,300,400,500,600,800),igo
+  !
+  !     coding for factor 2
+  !     -------------------
+200 continue
+  ia=1
+  ib=ia+(2*m-la)*inc1
+  ja=1
+  jb=ja+jink
+  !
+  if (la==m) go to 290
+  !
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ia+i)+a(ib+i)
+      c(jb+j)=a(ia+i)-a(ib+i)
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 210
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 220
+  ia=ia+iink
+  iink=2*iink
+  ib=ib-iink
+  ibase=0
+  jbase=jbase+jump
+  jump=2*jump+jink
+  if (ia==ib) go to 260
+  do k=la,kstop,la
+    kb=k+k
+    c1=trigs(kb+1)
+    s1=trigs(kb+2)
+    ibase=0
+    do l=1,la
+      i=ibase
+      j=jbase
+      ! vdir nodep
+      do ijk=1,lot
+        c(ja+j)=a(ia+i)+a(ib+i)
+        d(ja+j)=b(ia+i)-b(ib+i)
+        c(jb+j)=c1*(a(ia+i)-a(ib+i))-s1*(b(ia+i)+b(ib+i))
+        d(jb+j)=s1*(a(ia+i)-a(ib+i))+c1*(b(ia+i)+b(ib+i))
+        i=i+inc3
+        j=j+inc4
+      end do ! loop 230
+      ibase=ibase+inc1
+      jbase=jbase+inc2
+    end do ! loop 240
+    ia=ia+iink
+    ib=ib-iink
+    jbase=jbase+jump
+  end do ! loop 250
+  if (ia>ib) go to 900
+260 continue
+  ibase=0
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ia+i)
+      c(jb+j)=-b(ia+i)
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 270
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 280
+  go to 900
+  !
+290 continue
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=2.0*(a(ia+i)+a(ib+i))
+      c(jb+j)=2.0*(a(ia+i)-a(ib+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 292
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 294
+  go to 900
+  !
+  !     coding for factor 3
+  !     -------------------
+300 continue
+  ia=1
+  ib=ia+(2*m-la)*inc1
+  ic=ib
+  ja=1
+  jb=ja+jink
+  jc=jb+jink
+  !
+  if (la==m) go to 390
+  !
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ia+i)+a(ib+i)
+      c(jb+j)=(a(ia+i)-0.5*a(ib+i))-(sin60*(b(ib+i)))
+      c(jc+j)=(a(ia+i)-0.5*a(ib+i))+(sin60*(b(ib+i)))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 310
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 320
+  ia=ia+iink
+  iink=2*iink
+  ib=ib+iink
+  ic=ic-iink
+  jbase=jbase+jump
+  jump=2*jump+jink
+  if (ia==ic) go to 360
+  do k=la,kstop,la
+    kb=k+k
+    kc=kb+kb
+    c1=trigs(kb+1)
+    s1=trigs(kb+2)
+    c2=trigs(kc+1)
+    s2=trigs(kc+2)
+    ibase=0
+    do l=1,la
+      i=ibase
+      j=jbase
+      ! vdir nodep
+      do ijk=1,lot
+        c(ja+j)=a(ia+i)+(a(ib+i)+a(ic+i))
+        d(ja+j)=b(ia+i)+(b(ib+i)-b(ic+i))
+        c(jb+j)= &
+               c1*((a(ia+i)-0.5*(a(ib+i)+a(ic+i)))-(sin60*(b(ib+i)+b(ic+i)))) &
+               -s1*((b(ia+i)-0.5*(b(ib+i)-b(ic+i)))+(sin60*(a(ib+i)-a(ic+i))))
+        d(jb+j)= &
+               s1*((a(ia+i)-0.5*(a(ib+i)+a(ic+i)))-(sin60*(b(ib+i)+b(ic+i)))) &
+               +c1*((b(ia+i)-0.5*(b(ib+i)-b(ic+i)))+(sin60*(a(ib+i)-a(ic+i))))
+        c(jc+j)= &
+               c2*((a(ia+i)-0.5*(a(ib+i)+a(ic+i)))+(sin60*(b(ib+i)+b(ic+i)))) &
+               -s2*((b(ia+i)-0.5*(b(ib+i)-b(ic+i)))-(sin60*(a(ib+i)-a(ic+i))))
+        d(jc+j)= &
+               s2*((a(ia+i)-0.5*(a(ib+i)+a(ic+i)))+(sin60*(b(ib+i)+b(ic+i)))) &
+               +c2*((b(ia+i)-0.5*(b(ib+i)-b(ic+i)))-(sin60*(a(ib+i)-a(ic+i))))
+        i=i+inc3
+        j=j+inc4
+      end do ! loop 330
+      ibase=ibase+inc1
+      jbase=jbase+inc2
+    end do ! loop 340
+    ia=ia+iink
+    ib=ib+iink
+    ic=ic-iink
+    jbase=jbase+jump
+  end do ! loop 350
+  if (ia>ic) go to 900
+360 continue
+  ibase=0
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ia+i)+a(ib+i)
+      c(jb+j)=(0.5*a(ia+i)-a(ib+i))-(sin60*b(ia+i))
+      c(jc+j)=-(0.5*a(ia+i)-a(ib+i))-(sin60*b(ia+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 370
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 380
+  go to 900
+  !
+390 continue
+  ssin60=2.0*sin60
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=2.0*(a(ia+i)+a(ib+i))
+      c(jb+j)=(2.0*a(ia+i)-a(ib+i))-(ssin60*b(ib+i))
+      c(jc+j)=(2.0*a(ia+i)-a(ib+i))+(ssin60*b(ib+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 392
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 394
+  go to 900
+  !
+  !     coding for factor 4
+  !     -------------------
+400 continue
+  ia=1
+  ib=ia+(2*m-la)*inc1
+  ic=ib+2*m*inc1
+  id=ib
+  ja=1
+  jb=ja+jink
+  jc=jb+jink
+  jd=jc+jink
+  !
+  if (la==m) go to 490
+  !
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=(a(ia+i)+a(ic+i))+a(ib+i)
+      c(jb+j)=(a(ia+i)-a(ic+i))-b(ib+i)
+      c(jc+j)=(a(ia+i)+a(ic+i))-a(ib+i)
+      c(jd+j)=(a(ia+i)-a(ic+i))+b(ib+i)
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 410
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 420
+  ia=ia+iink
+  iink=2*iink
+  ib=ib+iink
+  ic=ic-iink
+  id=id-iink
+  jbase=jbase+jump
+  jump=2*jump+jink
+  if (ib==ic) go to 460
+  do k=la,kstop,la
+    kb=k+k
+    kc=kb+kb
+    kd=kc+kb
+    c1=trigs(kb+1)
+    s1=trigs(kb+2)
+    c2=trigs(kc+1)
+    s2=trigs(kc+2)
+    c3=trigs(kd+1)
+    s3=trigs(kd+2)
+    ibase=0
+    do l=1,la
+      i=ibase
+      j=jbase
+      ! vdir nodep
+      do ijk=1,lot
+        c(ja+j)=(a(ia+i)+a(ic+i))+(a(ib+i)+a(id+i))
+        d(ja+j)=(b(ia+i)-b(ic+i))+(b(ib+i)-b(id+i))
+        c(jc+j)= &
+               c2*((a(ia+i)+a(ic+i))-(a(ib+i)+a(id+i))) &
+               -s2*((b(ia+i)-b(ic+i))-(b(ib+i)-b(id+i)))
+        d(jc+j)= &
+               s2*((a(ia+i)+a(ic+i))-(a(ib+i)+a(id+i))) &
+               +c2*((b(ia+i)-b(ic+i))-(b(ib+i)-b(id+i)))
+        c(jb+j)= &
+               c1*((a(ia+i)-a(ic+i))-(b(ib+i)+b(id+i))) &
+               -s1*((b(ia+i)+b(ic+i))+(a(ib+i)-a(id+i)))
+        d(jb+j)= &
+               s1*((a(ia+i)-a(ic+i))-(b(ib+i)+b(id+i))) &
+               +c1*((b(ia+i)+b(ic+i))+(a(ib+i)-a(id+i)))
+        c(jd+j)= &
+               c3*((a(ia+i)-a(ic+i))+(b(ib+i)+b(id+i))) &
+               -s3*((b(ia+i)+b(ic+i))-(a(ib+i)-a(id+i)))
+        d(jd+j)= &
+               s3*((a(ia+i)-a(ic+i))+(b(ib+i)+b(id+i))) &
+               +c3*((b(ia+i)+b(ic+i))-(a(ib+i)-a(id+i)))
+        i=i+inc3
+        j=j+inc4
+      end do ! loop 430
+      ibase=ibase+inc1
+      jbase=jbase+inc2
+    end do ! loop 440
+    ia=ia+iink
+    ib=ib+iink
+    ic=ic-iink
+    id=id-iink
+    jbase=jbase+jump
+  end do ! loop 450
+  if (ib>ic) go to 900
+460 continue
+  ibase=0
+  sin45=sqrt(0.5)
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ia+i)+a(ib+i)
+      c(jb+j)=sin45*((a(ia+i)-a(ib+i))-(b(ia+i)+b(ib+i)))
+      c(jc+j)=b(ib+i)-b(ia+i)
+      c(jd+j)=-sin45*((a(ia+i)-a(ib+i))+(b(ia+i)+b(ib+i)))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 470
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 480
+  go to 900
+  !
+490 continue
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=2.0*((a(ia+i)+a(ic+i))+a(ib+i))
+      c(jb+j)=2.0*((a(ia+i)-a(ic+i))-b(ib+i))
+      c(jc+j)=2.0*((a(ia+i)+a(ic+i))-a(ib+i))
+      c(jd+j)=2.0*((a(ia+i)-a(ic+i))+b(ib+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 492
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 494
+  go to 900
+  !
+  !     coding for factor 5
+  !     -------------------
+500 continue
+  ia=1
+  ib=ia+(2*m-la)*inc1
+  ic=ib+2*m*inc1
+  id=ic
+  ie=ib
+  ja=1
+  jb=ja+jink
+  jc=jb+jink
+  jd=jc+jink
+  je=jd+jink
+  !
+  if (la==m) go to 590
+  !
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ia+i)+(a(ib+i)+a(ic+i))
+      c(jb+j)=((a(ia+i)-0.25*(a(ib+i)+a(ic+i)))+qrt5*(a(ib+i)-a(ic+i))) &
+     -(sin72*b(ib+i)+sin36*b(ic+i))
+      c(jc+j)=((a(ia+i)-0.25*(a(ib+i)+a(ic+i)))-qrt5*(a(ib+i)-a(ic+i))) &
+     -(sin36*b(ib+i)-sin72*b(ic+i))
+      c(jd+j)=((a(ia+i)-0.25*(a(ib+i)+a(ic+i)))-qrt5*(a(ib+i)-a(ic+i))) &
+     +(sin36*b(ib+i)-sin72*b(ic+i))
+      c(je+j)=((a(ia+i)-0.25*(a(ib+i)+a(ic+i)))+qrt5*(a(ib+i)-a(ic+i))) &
+     +(sin72*b(ib+i)+sin36*b(ic+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 510
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 520
+  ia=ia+iink
+  iink=2*iink
+  ib=ib+iink
+  ic=ic+iink
+  id=id-iink
+  ie=ie-iink
+  jbase=jbase+jump
+  jump=2*jump+jink
+  if (ib==id) go to 560
+  do k=la,kstop,la
+    kb=k+k
+    kc=kb+kb
+    kd=kc+kb
+    ke=kd+kb
+    c1=trigs(kb+1)
+    s1=trigs(kb+2)
+    c2=trigs(kc+1)
+    s2=trigs(kc+2)
+    c3=trigs(kd+1)
+    s3=trigs(kd+2)
+    c4=trigs(ke+1)
+    s4=trigs(ke+2)
+    ibase=0
+    do l=1,la
+      i=ibase
+      j=jbase
+      ! vdir nodep
+      do ijk=1,lot
+        !
+        a10(ijk)=(a(ia+i)-0.25*((a(ib+i)+a(ie+i))+(a(ic+i)+a(id+i)))) &
+     +qrt5*((a(ib+i)+a(ie+i))-(a(ic+i)+a(id+i)))
+        a20(ijk)=(a(ia+i)-0.25*((a(ib+i)+a(ie+i))+(a(ic+i)+a(id+i)))) &
+     -qrt5*((a(ib+i)+a(ie+i))-(a(ic+i)+a(id+i)))
+        b10(ijk)=(b(ia+i)-0.25*((b(ib+i)-b(ie+i))+(b(ic+i)-b(id+i)))) &
+     +qrt5*((b(ib+i)-b(ie+i))-(b(ic+i)-b(id+i)))
+        b20(ijk)=(b(ia+i)-0.25*((b(ib+i)-b(ie+i))+(b(ic+i)-b(id+i)))) &
+     -qrt5*((b(ib+i)-b(ie+i))-(b(ic+i)-b(id+i)))
+        a11(ijk)=sin72*(b(ib+i)+b(ie+i))+sin36*(b(ic+i)+b(id+i))
+        a21(ijk)=sin36*(b(ib+i)+b(ie+i))-sin72*(b(ic+i)+b(id+i))
+        b11(ijk)=sin72*(a(ib+i)-a(ie+i))+sin36*(a(ic+i)-a(id+i))
+        b21(ijk)=sin36*(a(ib+i)-a(ie+i))-sin72*(a(ic+i)-a(id+i))
+        !
+        c(ja+j)=a(ia+i)+((a(ib+i)+a(ie+i))+(a(ic+i)+a(id+i)))
+        d(ja+j)=b(ia+i)+((b(ib+i)-b(ie+i))+(b(ic+i)-b(id+i)))
+        c(jb+j)=c1*(a10(ijk)-a11(ijk))-s1*(b10(ijk)+b11(ijk))
+        d(jb+j)=s1*(a10(ijk)-a11(ijk))+c1*(b10(ijk)+b11(ijk))
+        c(je+j)=c4*(a10(ijk)+a11(ijk))-s4*(b10(ijk)-b11(ijk))
+        d(je+j)=s4*(a10(ijk)+a11(ijk))+c4*(b10(ijk)-b11(ijk))
+        c(jc+j)=c2*(a20(ijk)-a21(ijk))-s2*(b20(ijk)+b21(ijk))
+        d(jc+j)=s2*(a20(ijk)-a21(ijk))+c2*(b20(ijk)+b21(ijk))
+        c(jd+j)=c3*(a20(ijk)+a21(ijk))-s3*(b20(ijk)-b21(ijk))
+        d(jd+j)=s3*(a20(ijk)+a21(ijk))+c3*(b20(ijk)-b21(ijk))
+        !
+        i=i+inc3
+        j=j+inc4
+      end do ! loop 530
+      ibase=ibase+inc1
+      jbase=jbase+inc2
+    end do ! loop 540
+    ia=ia+iink
+    ib=ib+iink
+    ic=ic+iink
+    id=id-iink
+    ie=ie-iink
+    jbase=jbase+jump
+  end do ! loop 550
+  if (ib>id) go to 900
+560 continue
+  ibase=0
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=(a(ia+i)+a(ib+i))+a(ic+i)
+      c(jb+j)=(qrt5*(a(ia+i)-a(ib+i))+(0.25*(a(ia+i)+a(ib+i))-a(ic+i))) &
+     -(sin36*b(ia+i)+sin72*b(ib+i))
+      c(je+j)=-(qrt5*(a(ia+i)-a(ib+i))+(0.25*(a(ia+i)+a(ib+i))-a(ic+i))) &
+     -(sin36*b(ia+i)+sin72*b(ib+i))
+      c(jc+j)=(qrt5*(a(ia+i)-a(ib+i))-(0.25*(a(ia+i)+a(ib+i))-a(ic+i))) &
+     -(sin72*b(ia+i)-sin36*b(ib+i))
+      c(jd+j)=-(qrt5*(a(ia+i)-a(ib+i))-(0.25*(a(ia+i)+a(ib+i))-a(ic+i))) &
+     -(sin72*b(ia+i)-sin36*b(ib+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 570
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 580
+  go to 900
+  !
+590 continue
+  qqrt5=2.0*qrt5
+  ssin36=2.0*sin36
+  ssin72=2.0*sin72
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=2.0*(a(ia+i)+(a(ib+i)+a(ic+i)))
+      c(jb+j)=(2.0*(a(ia+i)-0.25*(a(ib+i)+a(ic+i))) &
+     +qqrt5*(a(ib+i)-a(ic+i)))-(ssin72*b(ib+i)+ssin36*b(ic+i))
+      c(jc+j)=(2.0*(a(ia+i)-0.25*(a(ib+i)+a(ic+i))) &
+     -qqrt5*(a(ib+i)-a(ic+i)))-(ssin36*b(ib+i)-ssin72*b(ic+i))
+      c(jd+j)=(2.0*(a(ia+i)-0.25*(a(ib+i)+a(ic+i))) &
+     -qqrt5*(a(ib+i)-a(ic+i)))+(ssin36*b(ib+i)-ssin72*b(ic+i))
+      c(je+j)=(2.0*(a(ia+i)-0.25*(a(ib+i)+a(ic+i))) &
+     +qqrt5*(a(ib+i)-a(ic+i)))+(ssin72*b(ib+i)+ssin36*b(ic+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 592
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 594
+  go to 900
+  !
+  !     coding for factor 6
+  !     -------------------
+600 continue
+  ia=1
+  ib=ia+(2*m-la)*inc1
+  ic=ib+2*m*inc1
+  id=ic+2*m*inc1
+  ie=ic
+  if=ib
+  ja=1
+  jb=ja+jink
+  jc=jb+jink
+  jd=jc+jink
+  je=jd+jink
+  jf=je+jink
+  !
+  if (la==m) go to 690
+  !
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=(a(ia+i)+a(id+i))+(a(ib+i)+a(ic+i))
+      c(jd+j)=(a(ia+i)-a(id+i))-(a(ib+i)-a(ic+i))
+      c(jb+j)=((a(ia+i)-a(id+i))+0.5*(a(ib+i)-a(ic+i))) &
+     -(sin60*(b(ib+i)+b(ic+i)))
+      c(jf+j)=((a(ia+i)-a(id+i))+0.5*(a(ib+i)-a(ic+i))) &
+     +(sin60*(b(ib+i)+b(ic+i)))
+      c(jc+j)=((a(ia+i)+a(id+i))-0.5*(a(ib+i)+a(ic+i))) &
+     -(sin60*(b(ib+i)-b(ic+i)))
+      c(je+j)=((a(ia+i)+a(id+i))-0.5*(a(ib+i)+a(ic+i))) &
+     +(sin60*(b(ib+i)-b(ic+i)))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 610
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 620
+  ia=ia+iink
+  iink=2*iink
+  ib=ib+iink
+  ic=ic+iink
+  id=id-iink
+  ie=ie-iink
+  if=if-iink
+  jbase=jbase+jump
+  jump=2*jump+jink
+  if (ic==id) go to 660
+  do k=la,kstop,la
+    kb=k+k
+    kc=kb+kb
+    kd=kc+kb
+    ke=kd+kb
+    kf=ke+kb
+    c1=trigs(kb+1)
+    s1=trigs(kb+2)
+    c2=trigs(kc+1)
+    s2=trigs(kc+2)
+    c3=trigs(kd+1)
+    s3=trigs(kd+2)
+    c4=trigs(ke+1)
+    s4=trigs(ke+2)
+    c5=trigs(kf+1)
+    s5=trigs(kf+2)
+    ibase=0
+    do l=1,la
+      i=ibase
+      j=jbase
+      ! vdir nodep
+      do ijk=1,lot
+        !
+        a11(ijk)= (a(ie+i)+a(ib+i))+(a(ic+i)+a(if+i))
+        a20(ijk)=(a(ia+i)+a(id+i))-0.5*a11(ijk)
+        a21(ijk)=sin60*((a(ie+i)+a(ib+i))-(a(ic+i)+a(if+i)))
+        b11(ijk)= (b(ib+i)-b(ie+i))+(b(ic+i)-b(if+i))
+        b20(ijk)=(b(ia+i)-b(id+i))-0.5*b11(ijk)
+        b21(ijk)=sin60*((b(ib+i)-b(ie+i))-(b(ic+i)-b(if+i)))
+        !
+        c(ja+j)=(a(ia+i)+a(id+i))+a11(ijk)
+        d(ja+j)=(b(ia+i)-b(id+i))+b11(ijk)
+        c(jc+j)=c2*(a20(ijk)-b21(ijk))-s2*(b20(ijk)+a21(ijk))
+        d(jc+j)=s2*(a20(ijk)-b21(ijk))+c2*(b20(ijk)+a21(ijk))
+        c(je+j)=c4*(a20(ijk)+b21(ijk))-s4*(b20(ijk)-a21(ijk))
+        d(je+j)=s4*(a20(ijk)+b21(ijk))+c4*(b20(ijk)-a21(ijk))
+        !
+        a11(ijk)=(a(ie+i)-a(ib+i))+(a(ic+i)-a(if+i))
+        b11(ijk)=(b(ie+i)+b(ib+i))-(b(ic+i)+b(if+i))
+        a20(ijk)=(a(ia+i)-a(id+i))-0.5*a11(ijk)
+        a21(ijk)=sin60*((a(ie+i)-a(ib+i))-(a(ic+i)-a(if+i)))
+        b20(ijk)=(b(ia+i)+b(id+i))+0.5*b11(ijk)
+        b21(ijk)=sin60*((b(ie+i)+b(ib+i))+(b(ic+i)+b(if+i)))
+        !
+        c(jd+j)= &
+               c3*((a(ia+i)-a(id+i))+a11(ijk))-s3*((b(ia+i)+b(id+i))-b11(ijk))
+        d(jd+j)= &
+               s3*((a(ia+i)-a(id+i))+a11(ijk))+c3*((b(ia+i)+b(id+i))-b11(ijk))
+        c(jb+j)=c1*(a20(ijk)-b21(ijk))-s1*(b20(ijk)-a21(ijk))
+        d(jb+j)=s1*(a20(ijk)-b21(ijk))+c1*(b20(ijk)-a21(ijk))
+        c(jf+j)=c5*(a20(ijk)+b21(ijk))-s5*(b20(ijk)+a21(ijk))
+        d(jf+j)=s5*(a20(ijk)+b21(ijk))+c5*(b20(ijk)+a21(ijk))
+        !
+        i=i+inc3
+        j=j+inc4
+      end do ! loop 630
+      ibase=ibase+inc1
+      jbase=jbase+inc2
+    end do ! loop 640
+    ia=ia+iink
+    ib=ib+iink
+    ic=ic+iink
+    id=id-iink
+    ie=ie-iink
+    if=if-iink
+    jbase=jbase+jump
+  end do ! loop 650
+  if (ic>id) go to 900
+660 continue
+  ibase=0
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=a(ib+i)+(a(ia+i)+a(ic+i))
+      c(jd+j)=b(ib+i)-(b(ia+i)+b(ic+i))
+      c(jb+j)=(sin60*(a(ia+i)-a(ic+i)))-(0.5*(b(ia+i)+b(ic+i))+b(ib+i))
+      c(jf+j)=-(sin60*(a(ia+i)-a(ic+i)))-(0.5*(b(ia+i)+b(ic+i))+b(ib+i))
+      c(jc+j)=sin60*(b(ic+i)-b(ia+i))+(0.5*(a(ia+i)+a(ic+i))-a(ib+i))
+      c(je+j)=sin60*(b(ic+i)-b(ia+i))-(0.5*(a(ia+i)+a(ic+i))-a(ib+i))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 670
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 680
+  go to 900
+  !
+690 continue
+  ssin60=2.0*sin60
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=(2.0*(a(ia+i)+a(id+i)))+(2.0*(a(ib+i)+a(ic+i)))
+      c(jd+j)=(2.0*(a(ia+i)-a(id+i)))-(2.0*(a(ib+i)-a(ic+i)))
+      c(jb+j)=(2.0*(a(ia+i)-a(id+i))+(a(ib+i)-a(ic+i))) &
+     -(ssin60*(b(ib+i)+b(ic+i)))
+      c(jf+j)=(2.0*(a(ia+i)-a(id+i))+(a(ib+i)-a(ic+i))) &
+     +(ssin60*(b(ib+i)+b(ic+i)))
+      c(jc+j)=(2.0*(a(ia+i)+a(id+i))-(a(ib+i)+a(ic+i))) &
+     -(ssin60*(b(ib+i)-b(ic+i)))
+      c(je+j)=(2.0*(a(ia+i)+a(id+i))-(a(ib+i)+a(ic+i))) &
+     +(ssin60*(b(ib+i)-b(ic+i)))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 692
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 694
+  go to 900
+  !
+  !     coding for factor 8
+  !     -------------------
+800 continue
+  ibad=3
+  if (la/=m) go to 910
+  ia=1
+  ib=ia+la*inc1
+  ic=ib+2*la*inc1
+  id=ic+2*la*inc1
+  ie=id+2*la*inc1
+  ja=1
+  jb=ja+jink
+  jc=jb+jink
+  jd=jc+jink
+  je=jd+jink
+  jf=je+jink
+  jg=jf+jink
+  jh=jg+jink
+  ssin45=sqrt(2.0)
+  !
+  do l=1,la
+    i=ibase
+    j=jbase
+    ! vdir nodep
+    do ijk=1,lot
+      c(ja+j)=2.0*(((a(ia+i)+a(ie+i))+a(ic+i))+(a(ib+i)+a(id+i)))
+      c(je+j)=2.0*(((a(ia+i)+a(ie+i))+a(ic+i))-(a(ib+i)+a(id+i)))
+      c(jc+j)=2.0*(((a(ia+i)+a(ie+i))-a(ic+i))-(b(ib+i)-b(id+i)))
+      c(jg+j)=2.0*(((a(ia+i)+a(ie+i))-a(ic+i))+(b(ib+i)-b(id+i)))
+      c(jb+j)=2.0*((a(ia+i)-a(ie+i))-b(ic+i)) &
+     +ssin45*((a(ib+i)-a(id+i))-(b(ib+i)+b(id+i)))
+      c(jf+j)=2.0*((a(ia+i)-a(ie+i))-b(ic+i)) &
+     -ssin45*((a(ib+i)-a(id+i))-(b(ib+i)+b(id+i)))
+      c(jd+j)=2.0*((a(ia+i)-a(ie+i))+b(ic+i)) &
+     -ssin45*((a(ib+i)-a(id+i))+(b(ib+i)+b(id+i)))
+      c(jh+j)=2.0*((a(ia+i)-a(ie+i))+b(ic+i)) &
+     +ssin45*((a(ib+i)-a(id+i))+(b(ib+i)+b(id+i)))
+      i=i+inc3
+      j=j+inc4
+    end do ! loop 810
+    ibase=ibase+inc1
+    jbase=jbase+inc2
+  end do ! loop 820
+  !
+  !     return
+  !     ------
+900 continue
+  ibad=0
+910 continue
+  ierr=ibad
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -783,4 +788,4 @@ C     ------
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

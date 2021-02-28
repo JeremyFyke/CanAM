@@ -1,246 +1,245 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE VFFT3(A, WORK,TRIGS,IFAX,INC,JUMP,N,LOT,ISIGN)         
-C       
-C     * AUG 01/03 - M.LAZARE. - GENERALIZED USING "MAXLOT" PASSED IN
-C     *                         COMMON BLOCK, INSTEAD OF HARD-CODED
-C     *                         VALUE OF 256 ONLY VALID FOR THE NEC.
-C     *                         THIS IS CONSISTENT WITH WHAT IS DONE IN
-C     *                         THE ROUTINES CALLED BY THIS SUBROUTINE, AS
-C     *                         WELL AS THE SUBROUTINES WHICH CALL THIS 
-C     *                         ROUTINE.
-C     *                       - CALLS NEW QPASSF3/RPASSF3 INSTEAD OF
-C     *                         QPASSF2/RPASSF2, FOR CONSISTENT USE OF
-C     *                         "MAXLOT".
-C     *                       - ELIMINATE COMPUTED "GOTO" AT END.
-C     * NOV 01/92 - J.STACEY. PREVIOUS VERSION VFFT2.
-C       
-C     * MULTIPLE FAST REAL PERIODIC TRANSFORM.    
-C     * REAL TRANSFORM OF LENGTH N PERFORMED BY REMOVING REDUNDANT 
-C     * OPERATIONS FROM COMPLEX TRANSFORM OF LENGTH N   
-C     *         
-C     * A IS THE ARRAY CONTAINING INPUT & OUTPUT DATA   
-C     * WORK IS AN AREA OF SIZE (N+1)*MIN(LOT,MAXLOT)   
-C     * TRIGS IS A PREVIOUSLY PREPARED LIST OF TRIG FUNCTION VALUES 
-C     * IFAX IS A PREVIOUSLY PREPARED LIST OF FACTORS OF N  
-C     * INC IS THE INCREMENT WITHIN EACH DATA 'VECTOR'   
-C     *     (E.G. INC=1 FOR CONSECUTIVELY STORED DATA)   
-C     * JUMP IS THE INCREMENT BETWEEN THE START OF EACH DATA VECTOR 
-C     * N IS THE LENGTH OF THE DATA VECTORS    
-C     * LOT IS THE NUMBER OF DATA VECTORS    
-C     * ISIGN = +1 FOR TRANSFORM FROM SPECTRAL TO GRIDPOINT  
-C     *       = -1 FOR TRANSFORM FROM GRIDPOINT TO SPECTRAL  
-C     *         
-C     * ORDERING OF COEFFICIENTS:     
-C     *     A(0),B(0),A(1),B(1),A(2),B(2),...,A(N/2),B(N/2)  
-C     *     WHERE B(0)=B(N/2)=0; (N+2) LOCATIONS REQUIRED  
-C     *         
-C     * ORDERING OF DATA:      
-C     *     X(0),X(1),X(2),...,X(N-1), 0 , 0 ; (N+2) LOCATIONS REQUIRED 
-C     *         
-C     * VECTORIZATION IS ACHIEVED ON CRAY BY DOING THE TEANSFORMS 
-C     * IN PARALLEL       
-C     *         
-C     * N MUST BE COMPOSED OF FACTORS 2,3 & 5 BUT DOES NOT HAVE TO BE EV
-C     *         
-C     * DEFINITION OF TRANSFORMS:     
-C     * -------------------------     
-C     *         
-C     * ISIGN=+1: X(J)=SUM(K=0,...,N-1)(C(K)*EXP(2*I*J*K*PI/N))  
-C     *     WHERE C(K)=A(K)+I*B(K) AND C(N-K)=A(K)-I*B(K)  
-C     *         
-C     * ISIGN=-1: A(K)=(1/N)*SUM(J=0,...,N-1)(X(J)*COS(2*J*K*PI/N)) 
-C     *           B(K)=-(1/N)*SUM(J=0,...,N-1)(X(J)*SIN(2*J*K*PI/N)) 
-C         
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine vfft3(a, work,trigs,ifax,inc,jump,n,lot,isign)
+  !
+  !     * aug 01/03 - m.lazare. - generalized using "MAXLOT" passed in
+  !     *                         common block, instead of hard-coded
+  !     *                         value of 256 only valid for the nec.
+  !     *                         this is consistent with what is done in
+  !     *                         the routines called by this subroutine, as
+  !     *                         well as the subroutines which call this
+  !     *                         routine.
+  !     *                       - calls new qpassf3/rpassf3 instead of
+  !     *                         qpassf2/rpassf2, for consistent use of
+  !     *                         "MAXLOT".
+  !     *                       - eliminate computed "GOTO" at end.
+  !     * nov 01/92 - j.stacey. previous version vfft2.
+  !
+  !     * multiple fast real :: periodic transform.
+  !     * real :: transform of length n performed by removing redundant
+  !     * operations from complex :: transform of length n
+  !     *
+  !     * a is the array containing input & output data
+  !     * work is an area of size (n+1)*min(lot,maxlot)
+  !     * trigs is a previously prepared list of trig function values
+  !     * ifax is a previously prepared list of factors of n
+  !     * INC IS THE INCREMENT WITHIN EACH DATA 'VECTOR'
+  !     *     (e.g. inc=1 for consecutively stored data)
+  !     * jump is the increment between the start of each data vector
+  !     * n is the length of the data vectors
+  !     * lot is the number of data vectors
+  !     * isign = +1 for transform from spectral to gridpoint
+  !     *       = -1 for transform from gridpoint to spectral
+  !     *
+  !     * ordering of coefficients:
+  !     *     a(0),b(0),a(1),b(1),a(2),b(2),...,a(n/2),b(n/2)
+  !     *     where b(0)=b(n/2)=0; (n+2) locations required
+  !     *
+  !     * ordering of data:
+  !     *     x(0),x(1),x(2),...,x(n-1), 0 , 0 ; (n+2) locations required
+  !     *
+  !     * vectorization is achieved on cray by doing the teansforms
+  !     * in parallel
+  !     *
+  !     * n must be composed of factors 2,3 & 5 but does not have to be ev
+  !     *
+  !     * definition of transforms:
+  !     * -------------------------
+  !     *
+  !     * isign=+1: x(j)=sum(k=0,...,n-1)(c(k)*exp(2*i*j*k*pi/n))
+  !     *     where c(k)=a(k)+i*b(k) and c(n-k)=a(k)-i*b(k)
+  !     *
+  !     * isign=-1: a(k)=(1/n)*sum(j=0,...,n-1)(x(j)*cos(2*j*k*pi/n))
+  !     *           b(k)=-(1/n)*sum(j=0,...,n-1)(x(j)*sin(2*j*k*pi/n))
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      REAL A(N)         !<Variable description\f$[units]\f$
-      REAL WORK(N)      !<Variable description\f$[units]\f$
-      REAL TRIGS(N)     !<Variable description\f$[units]\f$
-      INTEGER IFAX(*)   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(n) :: a !< Variable description\f$[units]\f$
+  real, dimension(n) :: work !< Variable description\f$[units]\f$
+  real, dimension(n) :: trigs !< Variable description\f$[units]\f$
+  integer :: ifax(*) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      COMMON /ITRANS/ MAXLOT
-C===================================================================
-      NFAX=IFAX(1)       
-      NX=N+1        
-      IF (MOD(N,2).EQ.1) NX=N      
-      NBLOX = 1 + (LOT - 1)/MAXLOT      
-      NVEX  = LOT - (NBLOX - 1)*MAXLOT     
-      IF (ISIGN.EQ.-1) GO TO 300     
-C-------------------------------------------------------------------- 
-C     * ISIGN=+1, SPECTRAL TO GRIDPOINT TRANSFORM   
-C       -----------------------------------------   
-  100 CONTINUE        
-      ISTART=1        
-      DO 220 NB=1,NBLOX       
-      IA=ISTART        
-      I=ISTART        
-      DO 110 J=1,NVEX       
-      A(I+INC)=0.5*A(I)       
-      I=I+JUMP        
-  110 CONTINUE        
-      IF (MOD(N,2).EQ.1) GO TO 130     
-      I=ISTART+N*INC       
-      DO 120 J=1,NVEX       
-      A(I)=0.5*A(I)       
-      I=I+JUMP        
-  120 CONTINUE        
-  130 CONTINUE        
-      IA=ISTART+INC       
-      LA=1        
-      IGO=+1        
-C         
-      DO 160 K=1,NFAX       
-      IFAC=IFAX(K+1)       
-      IERR=-1        
-      IF (IGO.EQ.-1) GO TO 140      
-      CALL RPASSF3(A(IA),A(IA+LA*INC),WORK(1),WORK(IFAC*LA+1),TRIGS, 
-     *    INC,1,JUMP,NX,NVEX,N,IFAC,LA,IERR)    
-      GO TO 150        
-  140 CONTINUE        
-      CALL RPASSF3(WORK(1),WORK(LA+1),A(IA),A(IA+IFAC*LA*INC),TRIGS, 
-     *    1,INC,NX,JUMP,NVEX,N,IFAC,LA,IERR)    
-  150 CONTINUE        
-      IF (IERR.NE.0) GO TO 500      
-      LA=IFAC*LA       
-      IGO=-IGO        
-      IA=ISTART        
-  160 CONTINUE        
-C     IF NECESSARY, COPY RESULTS BACK TO A    
-C     ------------------------------------    
-      IF (MOD(NFAX,2).EQ.0) GO TO 190     
-      IBASE=1        
-      JBASE=IA        
-      DO 180 JJ=1,NVEX       
-      I=IBASE        
-      J=JBASE        
-      DO 170 II=1,N       
-      A(J)=WORK(I)       
-      I=I+1        
-      J=J+INC        
-  170 CONTINUE        
-      IBASE=IBASE+NX       
-      JBASE=JBASE+JUMP       
-  180 CONTINUE        
-  190 CONTINUE        
-C         
-C     * FILL IN ZEROS AT END      
-C       --------------------      
-      IX=ISTART+N*INC       
-      DO 210 J=1,NVEX       
-      A(IX)=0.0        
-      A(IX+INC)=0.0       
-      IX=IX+JUMP       
-  210 CONTINUE        
-C         
-      ISTART=ISTART+NVEX*JUMP      
-      NVEX=MAXLOT        
-  220 CONTINUE        
-      RETURN        
-C---------------------------------------------------------------------- 
-C     * ISIGN=-1, GRIDPOINT TO SPECTRAL TRANSFORM   
-C       -----------------------------------------   
-  300 CONTINUE        
-      ISTART=1        
-      DO 410 NB=1,NBLOX       
-      IA=ISTART        
-      LA=N        
-      IGO=+1        
-C         
-      DO 340 K=1,NFAX       
-      IFAC=IFAX(NFAX+2-K)      
-      LA=LA/IFAC       
-      IERR=-1        
-      IF (IGO.EQ.-1) GO TO 320      
-      CALL QPASSF3(A(IA),A(IA+IFAC*LA*INC),WORK(1),WORK(LA+1),TRIGS, 
-     *    INC,1,JUMP,NX,NVEX,N,IFAC,LA,IERR)    
-      GO TO 330        
-  320 CONTINUE        
-      CALL QPASSF3(WORK(1),WORK(IFAC*LA+1),A(IA),A(IA+LA*INC),TRIGS, 
-     *    1,INC,NX,JUMP,NVEX,N,IFAC,LA,IERR)    
-  330 CONTINUE        
-      IF (IERR.NE.0) GO TO 500      
-      IGO=-IGO        
-      IA=ISTART+INC       
-  340 CONTINUE        
-C         
-C     IF NECESSARY, COPY RESULTS BACK TO A    
-C     ------------------------------------    
-      IF (MOD(NFAX,2).EQ.0) GO TO 370     
-      IBASE=1        
-      JBASE=IA        
-      DO 360 JJ=1,NVEX       
-      I=IBASE        
-      J=JBASE        
-      DO 350 II=1,N       
-      A(J)=WORK(I)       
-      I=I+1        
-      J=J+INC        
-  350 CONTINUE        
-      IBASE=IBASE+NX       
-      JBASE=JBASE+JUMP       
-  360 CONTINUE        
-  370 CONTINUE        
-C         
-C     SHIFT A(0) & FILL IN ZERO IMAG PARTS    
-C     ------------------------------------    
-      IX=ISTART        
-      DO 380 J=1,NVEX       
-      A(IX)=A(IX+INC)       
-      A(IX+INC)=0.0       
-      IX=IX+JUMP       
-  380 CONTINUE        
-      IF (MOD(N,2).EQ.1) GO TO 400     
-      IZ=ISTART+(N+1)*INC      
-      DO 390 J=1,NVEX       
-      A(IZ)=0.0        
-      IZ=IZ+JUMP       
-  390 CONTINUE        
-  400 CONTINUE        
-C         
-      ISTART=ISTART+NVEX*JUMP      
-      NVEX=MAXLOT        
-  410 CONTINUE        
-      RETURN        
-C------------------------------------------------------------------- 
-C     * ERROR MESSAGES       
-C       --------------       
-  500 CONTINUE        
-      IF(IERR.EQ.1)                                            THEN
-        WRITE(6,520) NVEX       
-  520   FORMAT('0VECTOR LENGTH =',I4,', GREATER THAN MAXLOT')  
-      ELSE IF(IERR.EQ.2)                                       THEN
-        WRITE(6,540) IFAC       
-  540   FORMAT('0FACTOR =',I3,', NOT CATERED FOR')   
-      ELSE IF(IERR.EQ.3)                                       THEN
-        WRITE(6,560) IFAC       
-  560   FORMAT('0FACTOR =',I3,', ONLY CATERED FOR IF LA*IFAC=N')  
-      ENDIF
-      CALL XIT('VFFT3',-1)      
+  common /itrans/ maxlot
+  !===================================================================
+  nfax=ifax(1)
+  nx=n+1
+  if (mod(n,2)==1) nx=n
+  nblox = 1 + (lot - 1)/maxlot
+  nvex  = lot - (nblox - 1)*maxlot
+  if (isign==-1) go to 300
+  !--------------------------------------------------------------------
+  !     * isign=+1, spectral to gridpoint transform
+  !       -----------------------------------------
+100 continue
+  istart=1
+  do nb=1,nblox
+    ia=istart
+    i=istart
+    do j=1,nvex
+      a(i+inc)=0.5*a(i)
+      i=i+jump
+    end do ! loop 110
+    if (mod(n,2)==1) go to 130
+    i=istart+n*inc
+    do j=1,nvex
+      a(i)=0.5*a(i)
+      i=i+jump
+    end do ! loop 120
+130 continue
+    ia=istart+inc
+    la=1
+    igo=+1
+    !
+    do k=1,nfax
+      ifac=ifax(k+1)
+      ierr=-1
+      if (igo==-1) go to 140
+      call rpassf3(a(ia),a(ia+la*inc),work(1),work(ifac*la+1),trigs, &
+                   inc,1,jump,nx,nvex,n,ifac,la,ierr)
+      go to 150
+140   continue
+      call rpassf3(work(1),work(la+1),a(ia),a(ia+ifac*la*inc),trigs, &
+                   1,inc,nx,jump,nvex,n,ifac,la,ierr)
+150   continue
+      if (ierr/=0) go to 500
+      la=ifac*la
+      igo=-igo
+      ia=istart
+    end do ! loop 160
+    !     if necessary, copy results back to a
+    !     ------------------------------------
+    if (mod(nfax,2)==0) go to 190
+    ibase=1
+    jbase=ia
+    do jj=1,nvex
+      i=ibase
+      j=jbase
+      do ii=1,n
+        a(j)=work(i)
+        i=i+1
+        j=j+inc
+      end do ! loop 170
+      ibase=ibase+nx
+      jbase=jbase+jump
+    end do ! loop 180
+190 continue
+    !
+    !     * fill in zeros at end
+    !       --------------------
+    ix=istart+n*inc
+    do j=1,nvex
+      a(ix)=0.0
+      a(ix+inc)=0.0
+      ix=ix+jump
+    end do ! loop 210
+    !
+    istart=istart+nvex*jump
+    nvex=maxlot
+  end do ! loop 220
+  return
+  !----------------------------------------------------------------------
+  !     * isign=-1, gridpoint to spectral transform
+  !       -----------------------------------------
+300 continue
+  istart=1
+  do nb=1,nblox
+    ia=istart
+    la=n
+    igo=+1
+    !
+    do k=1,nfax
+      ifac=ifax(nfax+2-k)
+      la=la/ifac
+      ierr=-1
+      if (igo==-1) go to 320
+      call qpassf3(a(ia),a(ia+ifac*la*inc),work(1),work(la+1),trigs, &
+                   inc,1,jump,nx,nvex,n,ifac,la,ierr)
+      go to 330
+320   continue
+      call qpassf3(work(1),work(ifac*la+1),a(ia),a(ia+la*inc),trigs, &
+                   1,inc,nx,jump,nvex,n,ifac,la,ierr)
+330   continue
+      if (ierr/=0) go to 500
+      igo=-igo
+      ia=istart+inc
+    end do ! loop 340
+    !
+    !     if necessary, copy results back to a
+    !     ------------------------------------
+    if (mod(nfax,2)==0) go to 370
+    ibase=1
+    jbase=ia
+    do jj=1,nvex
+      i=ibase
+      j=jbase
+      do ii=1,n
+        a(j)=work(i)
+        i=i+1
+        j=j+inc
+      end do ! loop 350
+      ibase=ibase+nx
+      jbase=jbase+jump
+    end do ! loop 360
+370 continue
+    !
+    !     shift a(0) & fill in zero imag parts
+    !     ------------------------------------
+    ix=istart
+    do j=1,nvex
+      a(ix)=a(ix+inc)
+      a(ix+inc)=0.0
+      ix=ix+jump
+    end do ! loop 380
+    if (mod(n,2)==1) go to 400
+    iz=istart+(n+1)*inc
+    do j=1,nvex
+      a(iz)=0.0
+      iz=iz+jump
+    end do ! loop 390
+400 continue
+    !
+    istart=istart+nvex*jump
+    nvex=maxlot
+  end do ! loop 410
+  return
+  !-------------------------------------------------------------------
+  !     * error messages
+  !       --------------
+500 continue
+  if (ierr==1) then
+    write(6,520) nvex
+    520   format('0VECTOR LENGTH =',i4,', GREATER THAN MAXLOT')
+  else if (ierr==2) then
+    write(6,540) ifac
+    540   format('0FACTOR =',i3,', NOT CATERED FOR')
+  else if (ierr==3) then
+    write(6,560) ifac
+    560   format('0FACTOR =',i3,', ONLY CATERED FOR IF LA*IFAC=N')
+  end if
+  call xit('VFFT3',-1)
 
-      RETURN        
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

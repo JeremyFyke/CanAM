@@ -1,87 +1,86 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LEGBS2(SPEC,FOUR1,ALP,
-     1                  WL,WOCSL,LEVS,NLAT,
-     2                  M,NTOT)
-C
-C     * SEP 11/06 - M. LAZARE. NEW VERSION FOR GCM15F:
-C     *                        - CALLS NEW VFASTX2 TO SUPPORT 32-BIT DRIVER.
-C     * OCT 29/03 - M. LAZARE. PREVIOUS VERSION LEGBS2 FROM IBM CONVERSION:
-C     * OCT 29/03 - M. LAZARE. NEW ROUTINE TO DO EXCLUSIVELY THE BACKWARD
-C     *                        LEGENDRE TRANSFORM FOR MOISTURE, BASED ON
-C     *                        OLD CODE IN MHANLQ_ AND USING DGEMM.
-C     *                        THIS IS USED ONLY IN SEMI-LAG INITIALIZTION
-C     *                        LOOP.  
-C     *  
-C     * TRANSFORM FOURIER COEFFICIENTS FOR MOISTURE TO SPECTRAL TENDENCIES
-C     * FOR THIS (POSSIBLY CHAINED) GAUSSIAN LATITUDE.
-C
-C     * THIS IS CALLED FOR A GIVEN ZONAL WAVENUMBER INDEX "M", IE INSIDE
-C     * A LOOP OVER M.
-C     *
-C     *    ALP = LEGENDRE POLYNOMIALS *GAUSSIAN WEIGHT
-C     *
-C     * INPUT FIELDS
-C     * ------------
-C     *
-C     * THIS ROUTINE IS CALLED WITHIN A LOOP OVER ZONAL INDEX "M" AND
-C     * THUS ACCESSES THE INPUT FOR THAT PARTICULAR ZONAL INDEX FROM
-C     * THE CALLING ARRAY.
-C     *
-C     *    ESG --> FOUR1(2,LEVS,NLAT)
-C     *
-C     * OUTPUT FIELDS
-C     * -------------
-C     *
-C     * THE OUTPUT DATA FIELDS ARE THE SPECTRAL MOISTURE WORK FIELD,
-C     * ACCUMULATED INTO THE FOLLOWING DATA STRUCTURE:
-C     *
-C     *           SPEC(2,LEVS,NTOT)
-C     *
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
-C
-C     * Input Fourier Coefficients.
-C
-      real four1(2,levs,nlat)   !<Variable description\f$[units]\f$
-C
-C     * Output spectral tendencies.
-C
-      real spec(2,levs,ntot)    !<Variable description\f$[units]\f$
-C
-C     * Other arrays.   
-C
-      REAL*8 ALP(nlat,ntot+1)   !<Variable description\f$[units]\f$
-      REAL*8 WL(nlat)           !<Variable description\f$[units]\f$
-      REAL*8 WOCSL(nlat)        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-      beta=0.
-      call vfastx2(four1,spec,alp,
-     1             beta,levs,nlat,ntot)
-C
-      RETURN
-      END
+subroutine legbs2(spec,four1,alp, &
+                        wl,wocsl,levs,nlat, &
+                        m,ntot)
+  !
+  !     * sep 11/06 - m. lazare. new version for gcm15f:
+  !     *                        - calls new vfastx2 to support 32-bit driver.
+  !     * oct 29/03 - m. lazare. previous version legbs2 from ibm conversion:
+  !     * oct 29/03 - m. lazare. new routine to do exclusively the backward
+  !     *                        legendre transform for moisture, based on
+  !     *                        old code in mhanlq_ and using dgemm.
+  !     *                        this is used only in semi-lag initializtion
+  !     *                        loop.
+  !     *
+  !     * transform fourier coefficients for moisture to spectral tendencies
+  !     * for this (possibly chained) gaussian latitude.
+  !
+  !     * this is called for a given zonal wavenumber index "M", ie inside
+  !     * a loop over m.
+  !     *
+  !     *    alp = legendre polynomials *gaussian weight
+  !     *
+  !     * input fields
+  !     * ------------
+  !     *
+  !     * this routine is called within a loop over zonal index "M" and
+  !     * thus accesses the input for that particular zonal index from
+  !     * the calling array.
+  !     *
+  !     *    esg --> four1(2,levs,nlat)
+  !     *
+  !     * output fields
+  !     * -------------
+  !     *
+  !     * the output data fields are the spectral moisture work field,
+  !     * accumulated into the following data structure:
+  !     *
+  !     *           spec(2,levs,ntot)
+  !     *
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  !     * input fourier coefficients.
+  !
+  real, dimension(2,levs,nlat) :: four1 !< Variable description\f$[units]\f$
+  !
+  !     * output spectral tendencies.
+  !
+  real, dimension(2,levs,ntot) :: spec !< Variable description\f$[units]\f$
+  !
+  !     * other arrays.
+  !
+  real*8 :: alp(nlat,ntot+1) !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat) :: wl !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat) :: wocsl !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  beta=0.
+  call vfastx2(four1,spec,alp, &
+                   beta,levs,nlat,ntot)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,
@@ -89,4 +88,4 @@ C
 !! (NOTE that HTML will not number the equation but it will in LaTeX),
 !! \f{equation}{
 !!  F_1=ma_1
-!! \f}      
+!! \f}

@@ -1,73 +1,76 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SWAPTF(S,WRKS,WRKS1,LA,ILEV,HOSKF)
+subroutine swaptf(s,wrks,wrks1,la,ilev,hoskf)
 
-C     * DEC 10/2004 - J.SCINOCCA. ADD HOSKINS SPECTRAL FILTER OF
-C     *                           TENDENCIES.  
-C     * JUN 25/2003 - M.LAZARE. PREVIOUS VERSION SWAPT. 
-C     *                         LIKE ROUTINE SWAPS1 EXCEPT
-C     *                         ADDS "WRKS" INTO "S" INSTEAD
-C     *                         OF OVERWRITING "S". THIS IS
-C     *                         NOW USED IN THE POST-NEC
-C     *                         CODE WHERE THE CONVERSION
-C     *                         FROM "SPEC3" TO THE /SP/ COMMON
-C     *                         BLOCK IS DONE FOLLOWING THE GLOBAL
-C     *                         SUMS.  
-C
-C     * Update S(2,LA,ILEV) with transpose from WRKS(2,ILEV,LA)
-C
-      real s(2,la,ilev)         !<Variable description\f$[units]\f$
-      real wrks(2,ilev,la)      !<Variable description\f$[units]\f$
-      real wrks1(2,ilev,la+1)   !<Variable description\f$[units]\f$
-      real hoskf(2,la)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-C     * first determine if LA is an exact multiple of 32 to
-C     * see if bank conflicts may be a problem.
-C
-      if(mod(la,32).ne.0) then
-        do 10 j=1,ilev
-        do 10 i=1,la
-          flt=HOSKF(1,i)
-          s(1,i,j) = s(1,i,j) + wrks(1,j,i)*flt
-          s(2,i,j) = s(2,i,j) + wrks(2,j,i)*flt
-   10 continue
-      else
-        do 20 i=1,la
-        do 20 j=1,ilev
-          wrks1(1,j,i) = wrks(1,j,i)
-          wrks1(2,j,i) = wrks(2,j,i)
-   20   continue
-C
-        do 30 j=1,ilev
-        do 30 i=1,la
-          flt=HOSKF(1,i)
-          s(1,i,j) = s(1,i,j) + wrks1(1,j,i)*flt
-          s(2,i,j) = s(2,i,j) + wrks1(2,j,i)*flt
-   30   continue 
-      endif
-C
-      return
-      end
+  !     * dec 10/2004 - j.scinocca. add hoskins spectral filter of
+  !     *                           tendencies.
+  !     * jun 25/2003 - m.lazare. previous version swapt.
+  !     *                         like routine swaps1 except
+  !     *                         adds "WRKS" into "S" instead
+  !     *                         of overwriting "S". this is
+  !     *                         now used in the post-nec
+  !     *                         code where the conversion
+  !     *                         from "SPEC3" to the /sp/ common
+  !     *                         block is done following the global
+  !     *                         sums.
+  !
+  !     * update s(2,la,ilev) with transpose from wrks(2,ilev,la)
+  !
+  real, dimension(2,la,ilev) :: s !< Variable description\f$[units]\f$
+  real, dimension(2,ilev,la) :: wrks !< Variable description\f$[units]\f$
+  real :: wrks1(2,ilev,la+1) !< Variable description\f$[units]\f$
+  real, dimension(2,la) :: hoskf !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  !     * first determine if la is an exact multiple of 32 to
+  !     * see if bank conflicts may be a problem.
+  !
+  if (mod(la,32)/=0) then
+    do j=1,ilev
+      do i=1,la
+        flt=hoskf(1,i)
+        s(1,i,j) = s(1,i,j) + wrks(1,j,i)*flt
+        s(2,i,j) = s(2,i,j) + wrks(2,j,i)*flt
+      end do
+    end do ! loop 10
+  else
+    do i=1,la
+      do j=1,ilev
+        wrks1(1,j,i) = wrks(1,j,i)
+        wrks1(2,j,i) = wrks(2,j,i)
+      end do
+    end do ! loop 20
+    !
+    do j=1,ilev
+      do i=1,la
+        flt=hoskf(1,i)
+        s(1,i,j) = s(1,i,j) + wrks1(1,j,i)*flt
+        s(2,i,j) = s(2,i,j) + wrks1(2,j,i)*flt
+      end do
+    end do ! loop 30
+  end if
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

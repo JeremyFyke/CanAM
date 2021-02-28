@@ -1,55 +1,54 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE ALPDL3X(DELALP,ALP,LSR,LM,NLAT,IRAM)
-C 
-C     * OCT 29/03 - M. LAZARE. REVERSE ORDER OF POLYNOMIALS
-C     *                        AND DO OVER ALL LATITUDES.
-C     * OCT 15/92 - PREVIOUS VERSION ALPDL3.
-C     * JUL 14/92 - PREVIOUS VERSION ALPDL2.
-C 
-C     * COMPUTES LAPLACIAN OF LEGENDRE POLYNOMIALS. 
-C     * LSR CONTAINS ROW LENGTH INFO. 
-C 
-      IMPLICIT REAL*8 (A-H,O-Z),
-     +INTEGER (I-N)
-      REAL*8 DELALP(NLAT,IRAM)  !<Variable description\f$[units]\f$
-      REAL*8 ALP(NLAT,IRAM)     !<Variable description\f$[units]\f$
-      INTEGER LSR(2,LM+1)       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-      DO 300 M=1,LM 
-        KL=LSR(2,M) 
-        KR=LSR(2,M+1)-1 
-        DO 220 K=KL,KR
-          NS=(M-1)+(K-KL) 
-          FNS=FLOAT(NS) 
-          DO 210 NJ=1,NLAT
-            DELALP(NJ,K)=-FNS*(FNS+1.)*ALP(NJ,K)
-  210     CONTINUE
-  220   CONTINUE   
-  300 CONTINUE    
-C 
-      RETURN
-      END 
+subroutine alpdl3x(delalp,alp,lsr,lm,nlat,iram)
+  !
+  !     * oct 29/03 - m. lazare. reverse order of polynomials
+  !     *                        and do over all latitudes.
+  !     * oct 15/92 - previous version alpdl3.
+  !     * jul 14/92 - previous version alpdl2.
+  !
+  !     * computes laplacian of legendre polynomials.
+  !     * lsr contains row length info.
+  !
+  implicit real*8 (a-h,o-z),  integer (i-n)
+  real*8 , dimension(nlat,iram) :: delalp !< Variable description\f$[units]\f$
+  real*8 , dimension(nlat,iram) :: alp !< Variable description\f$[units]\f$
+  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  do m=1,lm
+    kl=lsr(2,m)
+    kr=lsr(2,m+1)-1
+    do k=kl,kr
+      ns=(m-1)+(k-kl)
+      fns=float(ns)
+      do nj=1,nlat
+        delalp(nj,k)=-fns*(fns+1.)*alp(nj,k)
+      end do ! loop 210
+    end do ! loop 220
+  end do ! loop 300
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,114 +1,115 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE truncfilt(G,WRK,LM,LA,LATOTAL,LMTOTAL,
-     1                     LSRTOTAL,ntrunc)
-C
-C     sunrountine returns G filter
-c     1 < ntrunc
-c     0 > ntrunc
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C     * LEVEL 2,G
-      COMPLEX G(LA)             !<Variable description\f$[units]\f$
-      COMPLEX WRK(LATOTAL)      !<Variable description\f$[units]\f$
-      INTEGER LSRTOTAL(2,LMTOTAL+1)     !<Variable description\f$[units]\f$
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
-C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
-C
-      COMMON /ICOM/ IBUF(8),IDAT(1)
-      COMMON /MACHTYP/ MACHINE, INTSIZE
+subroutine truncfilt(g,wrk,lm,la,latotal,lmtotal, &
+                           lsrtotal,ntrunc)
+  !
+  !     sunrountine returns g filter
+  !     1 < ntrunc
+  !     0 > ntrunc
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !     * level 2,g
+  complex :: g(la) !< Variable description\f$[units]\f$
+  complex :: wrk(latotal) !< Variable description\f$[units]\f$
+  integer :: lsrtotal(2,lmtotal+1) !< Variable description\f$[units]\f$
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  !     * icom is a shared i/o area. it must be large enough
+  !     * for an 8 word label followed by a packed gaussian grid.
+  !
+  common /icom/ ibuf(8),idat(1)
+  common /machtyp/ machine, intsize
 
-C-----------------------------------------------------------------------
-      DO 100 M=1,LMTOTAL
-      KL=LSRTOTAL(1,M)
-      KR=LSRTOTAL(1,M+1)-1
-      DO 100 K=KL,KR
-      NS=(M-1)+(K-KL)
-C
-C     * EH=11.   (T35=06h -> T47=24h  -> T63=162days)
-C     * EH=15.96 (T21=24h -> T35=2.4d -> T47=17d -> T63=1000d)
-C
-      EH=15.96
-      IF(NS.gt.ntrunc) then
-C use this line for smooth reduction of filter strength
-C         GR=EXP(-(FLOAT(NS-ntrunc))**2/(EH**2))
-C use this line for step-wise filter strength
-         GR=0.
-      ELSE
-         GR=1.0
-      ENDIF
-cccc      GR=FLOAT(NS*(NS+1))
-      GI=0.E0
-cccc      write(6,*) "ns, GR ",ns, GR
-  100 WRK(K)=CMPLX(GR,GI)
-
-
-      LMH=LMTOTAL/2
-      MC=0
-      LAC=0
-C
-C     * MPI HOOK.
-C
-      MSTART=MYNODE*LM+1
-      MEND  =MYNODE*LM+LM
-C
-C     * CONSTRUCT "RECTANGLE" FROM PAIRS OF LOW/HIGH ZONAL WAVENUMBERS.
-C
-      DO M=1,LMH
-C
-        MVAL=M
-        MC=MC+1
-
-        IF(MC.GE.MSTART .AND. MC. LE. MEND)           THEN
-          NL=LSRTOTAL(1,MVAL)
-          NR=LSRTOTAL(1,MVAL+1)-1
-          DO N=NL,NR
-            LAC=LAC+1
-            G(LAC)=WRK(N)
-          ENDDO
-        ENDIF
-C
-        MVAL=LMTOTAL-M+1
-        MC=MC+1
-
-        IF(MC.GE.MSTART .AND. MC. LE. MEND)           THEN
-          NL=LSRTOTAL(1,MVAL)
-          NR=LSRTOTAL(1,MVAL+1)-1
-          DO N=NL,NR
-            LAC=LAC+1
-            G(LAC)=WRK(N)
-          ENDDO
-        ENDIF
-C
-      ENDDO
+  !-----------------------------------------------------------------------
+  do m=1,lmtotal
+    kl=lsrtotal(1,m)
+    kr=lsrtotal(1,m+1)-1
+    do k=kl,kr
+      ns=(m-1)+(k-kl)
+      !
+      !     * eh=11.   (t35=06h -> t47=24h  -> t63=162days)
+      !     * eh=15.96 (t21=24h -> t35=2.4d -> t47=17d -> t63=1000d)
+      !
+      eh=15.96
+      if (ns>ntrunc) then
+        ! use this line for smooth reduction of filter strength
+        !         gr=exp(-(float(ns-ntrunc))**2/(eh**2))
+        ! use this line for step-wise filter strength
+        gr=0.
+      else
+        gr=1.0
+      end if
+      !         gr=float(ns*(ns+1))
+      gi=0.e0
+      !         write(6,*) "ns, GR ",ns, gr
+      wrk(k)=cmplx(gr,gi)
+    end do
+  end do ! loop 100
 
 
-      RETURN
-      END
+  lmh=lmtotal/2
+  mc=0
+  lac=0
+  !
+  !     * mpi hook.
+  !
+  mstart=mynode*lm+1
+  mend  =mynode*lm+lm
+  !
+  !     * construct "RECTANGLE" from pairs of low/high zonal wavenumbers.
+  !
+  do m=1,lmh
+    !
+    mval=m
+    mc=mc+1
+
+    if (mc>=mstart .and. mc .le. mend) then
+      nl=lsrtotal(1,mval)
+      nr=lsrtotal(1,mval+1)-1
+      do n=nl,nr
+        lac=lac+1
+        g(lac)=wrk(n)
+      end do
+    end if
+    !
+    mval=lmtotal-m+1
+    mc=mc+1
+
+    if (mc>=mstart .and. mc .le. mend) then
+      nl=lsrtotal(1,mval)
+      nr=lsrtotal(1,mval+1)-1
+      do n=nl,nr
+        lac=lac+1
+        g(lac)=wrk(n)
+      end do
+    end if
+    !
+  end do
+
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

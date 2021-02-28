@@ -446,9 +446,9 @@
 ../spectral_canesm/trans/ffgfw4.f
 ../spectral_canesm/trans/alpdy3x.f
 ../spectral_canesm/trans/alpwei3x.f
-../spectral_canesm/relax/putsptnd.f
-../spectral_canesm/relax/tstamp.f
-../spectral_canesm/relax/truncfilt.f
+../spectral_canesm/relax/putsptnd.f90
+../spectral_canesm/relax/tstamp.f90
+../spectral_canesm/relax/truncfilt.f90
 ../spectral_canesm/io/getco2e.f90
 ../spectral_canesm/io/putnatr3.f90
 ../spectral_canesm/io/getwfh2.f90

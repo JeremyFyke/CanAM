@@ -80,7 +80,7 @@
 #define biogeochem
 
 !   ---- Flag for using the ctem code
-#define agcm_ctem
+#undef agcm_ctem
 
 !   ---- Flag for using river routing scheme in AGCM
 #define agcm_river_routing

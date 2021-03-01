@@ -78,6 +78,8 @@
       305,335/
 
 #include "ctem_time.h"
+#else
+      integer month
 #endif      
 
       data mmd/ 0, 16, 46, 75,106,136,167,197,228,259,289,320,350,365/
@@ -140,22 +142,22 @@
 #if defined (agcm_ctem)
 !     * get land cover for first step of each job (current and next month).
 
-!QMW      if(ctem_done_L) then
+      if(ctem_done_L) then
         lndcvryr2 = year + lndcvr_offset ! year for which we want to get the land cover
         call ctem_init_gem(c_clim_time,lndcvryr2,  &
                            month,year,iday,       &
                            lndcvrmod,lndcvr_offset)
 
-!QMW      ctem_done_L=.false.
-!QMW      endif  
+      ctem_done_L=.false.
+      endif  
 !     * update ctem interpolation variables if have reach new
 !     * mid-month on final coupling step of day.
       
-!QMW      if(gmt.eq.0. .and.                              &
-!QMW        iday.eq.start_days_of_months(month)+14 .and. &
-!QMW        lndcvrmod.eq.12345) then      
-!QMW       call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
-!QMW     endif
+      if(gmt.eq.0. .and.                              &
+        iday.eq.start_days_of_months(month)+14 .and. &
+        lndcvrmod.eq.12345) then      
+       call getctemf_gem (c_clim_time,lndcvryr1,month,iday,lndcvryr2)
+      endif
 #endif      
 
 #if defined (with_solvar)

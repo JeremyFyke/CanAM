@@ -90,6 +90,8 @@
         write(C_LEVSA_NBL,'(i4)') LEVSA*NBL
         write(C_LEVSA,'(i4)') LEVSA
 #endif
+
+
 !
         call gesdict (n, nk,              N_ALMCROW , 'VN=             N_ALMCROW ;ON=ALMC ;VD=                    ALMCROW  Clear-sky  variance mixing length for statistical cloud scheme. [m] ;VS=sls                                ;VB=p1' )
 !
@@ -1274,7 +1276,7 @@
 !
         call gesdict (n, nk,                N_TNROT , 'VN=               N_TNROT ;ON= TNT ;VD=                                                               TNROT  Tiled snow temperature [K] ;VS=row*'//                    C_IM//' ;VB=p1' )
 !
-        call gesdict (n, nk,                N_TTROW , 'VN=               N_TTROW ;ON=  TT ;VD=      TTROW  Instantaneous growth index for trees aggregated over all land tiles [dimensionless] ;VS=row                                ;VB=p1' )
+        call gesdict (n, nk,                N_TTROW , 'VN=               N_TTROW ;ON=  GR ;VD=      TTROW  Instantaneous growth index for trees aggregated over all land tiles [dimensionless] ;VS=row                                ;VB=p1' )
 !
         call gesdict (n, nk,                N_TTROT , 'VN=               N_TTROT ;ON= TTT ;VD=                                           TTROT  Tiled (land only) growth Index [dimensionless] ;VS=row*'//                  C_NTLD//' ;VB=p1' )
 !
@@ -1417,41 +1419,41 @@
 !C     * TIME VARYING. READ FROM CTEM RESTART FILE. THE 4-LETTER VARIABLES NAMES ARE THE SAME AS THOSE IN CTEM RESTART FILE
 !C
 !
-        call gesdict (n, nk,             N_SOILCROT , 'VN=            N_SOILCROT ;ON=CSOC ;VD=                                      SOILCROT  Soil carbon for CTEM PFTs + bare ground [KgC/m2] ;VS=row*'//          C_NTLD_ICTEMP1//' ;VB=p1' )
+        call gesdict (n, nk,             N_SOILCROT , 'VN=            N_SOILCROT ;ON=CSOC ;VD=                                     SOILCROT  Soil carbon for CTEM PFTs + bare ground [KgC/m2]  ;VS=row*'//          C_NTLD_ICTEMP1//'  ;VB=p1 ;IN= CSOC ') 
 !
-        call gesdict (n, nk,             N_LITRCROT , 'VN=            N_LITRCROT ;ON=CLTR ;VD=                                    LITRCROT  Litter carbon for CTEM PFTs + bare ground [KgC/m2] ;VS=row*'//          C_NTLD_ICTEMP1//' ;VB=p1' )
+        call gesdict (n, nk,             N_LITRCROT , 'VN=            N_LITRCROT ;ON=CLTR ;VD=                                   LITRCROT  Litter carbon for CTEM PFTs + bare ground [KgC/m2]  ;VS=row*'//          C_NTLD_ICTEMP1//'  ;VB=p1 ;IN= CLTR ') 
 !
-        call gesdict (n, nk,             N_ROOTCROT , 'VN=            N_ROOTCROT ;ON=CRTM ;VD=                                                    ROOTCROT  Root carbon for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_ROOTCROT , 'VN=            N_ROOTCROT ;ON=CRTM ;VD=                                                   ROOTCROT  Root carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CRTM ') 
 !
-        call gesdict (n, nk,             N_STEMCROT , 'VN=            N_STEMCROT ;ON=CSTM ;VD=                                                    STEMCROT  Stem carbon for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_STEMCROT , 'VN=            N_STEMCROT ;ON=CSTM ;VD=                                                   STEMCROT  Stem carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CSTM ') 
 !
-        call gesdict (n, nk,            N_GLEAFCROT , 'VN=           N_GLEAFCROT ;ON=CGLF ;VD=                                             GLEAFCROT  Green leaf carbon for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,            N_GLEAFCROT , 'VN=           N_GLEAFCROT ;ON=CGLF ;VD=                                            GLEAFCROT  Green leaf carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CGLF ') 
 !
-        call gesdict (n, nk,            N_BLEAFCROT , 'VN=           N_BLEAFCROT ;ON=CBLF ;VD=                                             BLEAFCROT  Brown leaf carbon for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,            N_BLEAFCROT , 'VN=           N_BLEAFCROT ;ON=CBLF ;VD=                                            BLEAFCROT  Brown leaf carbon for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= CBLF ') 
 !
-        call gesdict (n, nk,             N_FALLHROT , 'VN=            N_FALLHROT ;ON=HFHL ;VD=                   FALLHROT  Leaf fall or harvest loss for deciduous and crop CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_FALLHROT , 'VN=            N_FALLHROT ;ON=HFHL ;VD=                  FALLHROT  Leaf fall or harvest loss for deciduous and crop CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HFHL ') 
 !
-        call gesdict (n, nk,             N_POSPHROT , 'VN=            N_POSPHROT ;ON=HPAD ;VD= POSPHROT  Days with positive net photosynthesis rate for use in CTEM phenology subroutine [days ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_POSPHROT , 'VN=            N_POSPHROT ;ON=HPAD ;VD= POSPHROT  Days with positive net photosynthesis rate for use in CTEM phenology subroutine [days ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HPAD ') 
 !
-        call gesdict (n, nk,             N_LEAFSROT , 'VN=            N_LEAFSROT ;ON=HLST ;VD=                                   LEAFSROT  Leaf status of CTEM PFTs for phenology purposes [-] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_LEAFSROT , 'VN=            N_LEAFSROT ;ON=HLST ;VD=                                  LEAFSROT  Leaf status of CTEM PFTs for phenology purposes [-]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HLST ') 
 !
-        call gesdict (n, nk,             N_GROWTROT , 'VN=            N_GROWTROT ;ON=HGEF ;VD=                         GROWTROT  Growth efficiency of CTEM PFTs for mortality [KgC/m2)/(m2/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_GROWTROT , 'VN=            N_GROWTROT ;ON=HGEF ;VD=                        GROWTROT  Growth efficiency of CTEM PFTs for mortality [KgC/m2)/(m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HGEF ') 
 !
-        call gesdict (n, nk,             N_LASTRROT , 'VN=            N_LASTRROT ;ON=HCRT ;VD=                          LASTRROT  Root mass at the end of the last year for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_LASTRROT , 'VN=            N_LASTRROT ;ON=HCRT ;VD=                         LASTRROT  Root mass at the end of the last year for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HCRT ') 
 !
-        call gesdict (n, nk,             N_LASTSROT , 'VN=            N_LASTSROT ;ON=HCST ;VD=                          LASTSROT  Stem mass at the end of the last year for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_LASTSROT , 'VN=            N_LASTSROT ;ON=HCST ;VD=                         LASTSROT  Stem mass at the end of the last year for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HCST ') 
 !
-        call gesdict (n, nk,            N_THISYLROT , 'VN=           N_THISYLROT ;ON=HLAI ;VD=                                                      THISYLROT  This year_s maximum LAI [m2/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,            N_THISYLROT , 'VN=           N_THISYLROT ;ON=HLAI ;VD=                                                     THISYLROT  This year_s maximum LAI [m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HLAI ') 
 !
-        call gesdict (n, nk,             N_STEMHROT , 'VN=            N_STEMHROT ;ON=HSHL ;VD=                                              STEMHROT  Stem harvest loss for crop PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_STEMHROT , 'VN=            N_STEMHROT ;ON=HSHL ;VD=                                             STEMHROT  Stem harvest loss for crop PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HSHL ') 
 !
-        call gesdict (n, nk,             N_ROOTHROT , 'VN=            N_ROOTHROT ;ON=HRHL ;VD=                                             ROOTHROT  Root harvest loss for crops PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_ROOTHROT , 'VN=            N_ROOTHROT ;ON=HRHL ;VD=                                            ROOTHROT  Root harvest loss for crops PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= HRHL ') 
 !
-        call gesdict (n, nk,             N_TEMPCROT , 'VN=            N_TEMPCROT ;ON=HTMP ;VD= TEMPCROT  Cold days counter for tracking days below a certain temperature threshold for NDL DCD ;VS=row*'//                C_NTLD_2//' ;VB=p1' )
+        call gesdict (n, nk,             N_TEMPCROT , 'VN=            N_TEMPCROT ;ON=HTMP ;VD= TEMPCROT  Cold days counter for tracking days below a certain temperature threshold for NDL DCD ;VS=row*'//                C_NTLD_2//'  ;VB=p1 ;IN= HTMP ') 
 !
-        call gesdict (n, nk,             N_AILCBROT , 'VN=            N_AILCBROT ;ON=AILB ;VD=                                                       AILCBROT  Brown LAI for CTEM PFTs [m2/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_AILCBROT , 'VN=            N_AILCBROT ;ON=AILB ;VD=                                                      AILCBROT  Brown LAI for CTEM PFTs [m2/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= AILB ') 
 !
-        call gesdict (n, nk,             N_BMASVROT , 'VN=            N_BMASVROT ;ON=BMSV ;VD=                                           BMASVROT  Above-ground biomass for CTEM PFTs [KgC/m2] ;VS=row*'//            C_NTLD_ICTEM//' ;VB=p1' )
+        call gesdict (n, nk,             N_BMASVROT , 'VN=            N_BMASVROT ;ON=BMSV ;VD=                                          BMASVROT  Above-ground biomass for CTEM PFTs [KgC/m2]  ;VS=row*'//            C_NTLD_ICTEM//'  ;VB=p1 ;IN= BMSV ') 
 !
 !C     Vivek's comment
 !C     Vegetation height is an output variable but not currently outputted
@@ -1652,7 +1654,7 @@
 !
         call gesdict (n, nk,       N_PRESURE_SA_ROW , 'VN=      N_PRESURE_SA_ROW ;ON=PRSP ;VD=               PRESSURE_SA_ROW  Pressure levels for the stratospheric aerosol forcing data [hPa] ;VS=row*'//                 C_LEVSA//' ;VB=p1' )
 !
-        call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRES ') 
+        call gesdict (n, nk,       N_PRESURE_SA_ROL , 'VN=      N_PRESURE_SA_ROL ;ON=PRSL ;VD=              PRESSURE_SA_ROL  Pressure levels for the stratospheric aerosol forcing data [hPa]  ;VS=row*'//                 C_LEVSA//'  ;VB=p1 ;IN= PRSL ') 
 !
         call gesdict (n, nk,              N_TROPROW , 'VN=             N_TROPROW ;ON=TROP ;VD=                                                                  TROPROW  Tropopause height [m] ;VS=row                                ;VB=p1' )
 !
@@ -2883,7 +2885,6 @@
 #endif
 
 ! BUS ENT
-
 
 ! BUS DYN
         call gesdict (n, nk, gz_plus , 'VN=PW_GZ:P     ;ON=GZT  ;VD=geopotential at t+dt on momentum levels                      ;VS=slb               ;VB=d1;IN=GZ')

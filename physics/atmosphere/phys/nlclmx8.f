@@ -190,9 +190,9 @@ C     * CONSTANTS.
 C
 c>>>   Pass real*4 input to real*8 variables. 
 c      Minwei coded it temporally.
-        SQFLX=SQFLX1
-        DSMIX=DSMIX1
-        QINT=QINT1
+        SQFLX=DBLE(SQFLX1)
+        DSMIX=DBLE(DSMIX1)
+        QINT=DBLE(QINT1)
 c<<<
 
       EXPM1=EXP(-1.)

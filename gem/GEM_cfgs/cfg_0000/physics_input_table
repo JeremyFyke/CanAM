@@ -53,7 +53,24 @@ in=ST14; freq=0; search=GEOP;      hinterp=near;
 in=ST15; freq=0; search=GEOP;      hinterp=near;
 in=ST16; freq=0; search=GEOP;      hinterp=near;
 in=ST17; freq=0; search=GEOP;      hinterp=near;
+
 in=WETS; freq=0; search=GEOP;      hinterp=near;
+in=CSOC; freq=0; search=GEOP;      hinterp=near; levels= 1,10; 
+in=CLTR; freq=0; search=GEOP;      hinterp=near; levels= 1,10; 
+in=CRTM; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=CSTM; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=CGLF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=CBLF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HFHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HPAD; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HLST; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HGEF; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HCRT; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HCST; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HLAI; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HSHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HRHL; freq=0; search=GEOP;      hinterp=near; levels= 1,9;
+in=HTMP; freq=0; search=GEOP;      hinterp=near; levels= 1,2;
 
 in=GT  ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;
 in=SIC ; freq=hour,0,24; search=ANAL;      hinterp=linear; tinterp=linear;

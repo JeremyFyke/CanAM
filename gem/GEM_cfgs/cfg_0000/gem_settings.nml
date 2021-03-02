@@ -89,7 +89,7 @@
 
   Cstv_tstr_8     = 240.0
 
-  Hzd_pwr         = 4          , Hzd_lnr       = 0.1
+  Hzd_pwr         = 4          , Hzd_lnr       = 0.10
 
   Init_balgm_L    = .false.    , Init_dftr_L     = .false.
   Init_dfwin_L    = .true.     , Init_dflength_S = '6h'

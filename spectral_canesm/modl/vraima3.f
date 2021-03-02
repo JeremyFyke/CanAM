@@ -59,10 +59,12 @@ C-------------------------------------------------------------------
   200 CONTINUE
       IF(ITRAC.NE.0) THEN 
          DO 210 N=1,NTRAC 
-         DO 210 L=1,ILEV
-         DO 210 I=1,LON 
+         DO L=1,ILEV
+         DO I=1,LON 
             XUTG(I,L,N)=XUTG(I,L,N)*(COSJ(I)/A)
             XVTG(I,L,N)=XVTG(I,L,N)*(COSJ(I)/A)
+         END DO
+        END DO
   210    CONTINUE 
       ENDIF 
 C 

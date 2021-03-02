@@ -94,13 +94,14 @@ C     * ACCUMULATE THE ENERGETICS.
 C 
       IF(IMOIST.EQ.1) THEN
         DO 200 L=1,ILEV 
-        DO 200 IL=IL1,IL2 
+        DO IL=IL1,IL2 
           TWV  (L)=TWV  (L) + DSHJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)*
      1                          QG(IL,L)
           TWVX (L)=TWVX (L) + DSHJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)*
      1                        QWF0(IL,L)*QG(IL,L)
           QWF0TMP =QWF0(IL,L)
           QSCAL(L)=MAX(QSCAL(L),QWF0TMP)
+        END DO
   200   CONTINUE
       ENDIF  
 C
@@ -109,14 +110,16 @@ C
 C        * ACCUMULATE THE MASS ASSOCIATED WITH EACH TRACER.
 C 
          DO 210 N=1,NTRAC
-         DO 210 L=1,ILEV 
-         DO 210 IL=IL1,IL2
+         DO L=1,ILEV 
+         DO IL=IL1,IL2
            TTRAC (L,N)=TTRAC (L,N)+DSHJ(IL,L)*PRESSG(IL)*(WX(IL)/GRAV)*
      1                 TRACG(IL,L,N) 
            TTRACX(L,N)=TTRACX(L,N)+DSHJ(IL,L)*PRESSG(IL)*(WX(IL)/GRAV)*
      1                 XWF0(IL,L,N)*TRACG(IL,L,N) 
            XWF0TMP    =XWF0(IL,L,N)
            XSCAL(L,N) =MAX(XSCAL(L,N),XWF0TMP)
+         END DO
+         END DO
   210    CONTINUE
       ENDIF
 C 

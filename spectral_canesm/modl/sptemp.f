@@ -53,22 +53,26 @@ C
   100   CONTINUE
 C
         DO 120 L=1,ILEV
-        DO 120 MN=1,LA
+        DO MN=1,LA
           PMB(MN,L)=P  (MN,L)
           CMB(MN,L)=C  (MN,L)
           TMB(MN,L)=T  (MN,L)
+        END DO
   120   CONTINUE
 C
         DO 140 L=1,LEVS
-        DO 140 MN=1,LA
+        DO MN=1,LA
           ESMB(MN,L)=ES  (MN,L)
+        END DO
   140   CONTINUE
 C
         IF(ITRAC.NE.0)                                 THEN
           DO 160 N=1,NTRAC 
-          DO 160 L=1,ILEV
-          DO 160 MN=1,LA
+          DO L=1,ILEV
+          DO MN=1,LA
             TRACMB(MN,L,N)=TRAC  (MN,L,N)
+          END DO
+          END DO
   160     CONTINUE
         ENDIF
 
@@ -81,22 +85,26 @@ C
   200   CONTINUE
 C
         DO 220 L=1,ILEV
-        DO 220 MN=1,LA
+        DO MN=1,LA
           P  (MN,L)=PMB(MN,L)
           C  (MN,L)=CMB(MN,L)
           T  (MN,L)=TMB(MN,L)
+        END DO
   220   CONTINUE
 C
         DO 240 L=1,LEVS
-        DO 240 MN=1,LA
+        DO MN=1,LA
           ES  (MN,L)=ESMB(MN,L)
+        END DO
   240   CONTINUE
 C
         IF(ITRAC.NE.0)                                 THEN
           DO 260 N=1,NTRAC 
-          DO 260 L=1,ILEV
-          DO 260 MN=1,LA
+          DO L=1,ILEV
+          DO MN=1,LA
             TRAC  (MN,L,N)=TRACMB(MN,L,N)
+          END DO
+          END DO
   260     CONTINUE
         ENDIF
 

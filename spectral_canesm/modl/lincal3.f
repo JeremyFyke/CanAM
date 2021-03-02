@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LINCAL3
-     1                 ( RZ, RD, RT, RQ, RPS, RX, 
+      SUBROUTINE LINCAL3( RZ, RD, RT, RQ, RPS, RX, 
      3                   LA, LM, LSR, NK, NM, NMAX, 
      4                   ZM, DM, TM, QM, LPSM, XM,
      5                   Z, D, T, Q, LPS, X, ITRAC, 

@@ -40,7 +40,7 @@ C==================================================================
 
 C---------------------------------------------------------------------
       LSAV=.FALSE.
-      IF(ISAV.LE.0) GO TO 100 
+      IF(ISAV.GT.0) THEN 
 C 
       INTSAV=ISAV*IDT
       NUMSECI=NUMSEC+IDT 
@@ -50,7 +50,7 @@ C
      1 .OR. MODNOW.LE.0 
      2 .OR.(MODNXT-MODNOW.LT.IDT .AND. MODNXT.NE.0)) LSAV=.TRUE.
 C 
-  100 CONTINUE
+      END IF
       RETURN
       END 
 !> \file

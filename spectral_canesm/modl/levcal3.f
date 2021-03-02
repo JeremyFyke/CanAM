@@ -74,11 +74,12 @@ C     * DEFINITION DES MILIEUX ET BASES DE COUCHES.
 C
 *vdir novector  
       DO 100 K=1,NK 
-      DO 100 I=IL1,IL2 
+      DO I=IL1,IL2 
           SGJ (I  ,K)   = ACG(K)/PSJ(I)+BCG(K)
           SHJ (I  ,K)   = ACH(K)/PSJ(I)+BCH(K)
           SGBJ(I  ,K)   = AG (K)/PSJ(I)+BG (K) 
-          SHTJ(I  ,K+1) = AH (K)/PSJ(I)+BH (K) 
+          SHTJ(I  ,K+1) = AH (K)/PSJ(I)+BH (K)
+      END DO
   100 CONTINUE
   
 C     * CALCUL DES EPAISSEURS DES COUCHES.
@@ -92,9 +93,10 @@ C     * STOIT IS THE LID OF THE MODEL.
  250  CONTINUE  
   
       DO 300 K=2,NK 
-      DO 300 I=IL1,IL2
+      DO I=IL1,IL2
           DSGJ(I,K) = SGBJ(I,K)  - SGBJ(I,K-1)
           DSHJ(I,K) = SHTJ(I,K+1)- SHTJ(I,K)
+      END DO
   300   CONTINUE
   
       RETURN

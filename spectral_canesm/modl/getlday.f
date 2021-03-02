@@ -40,8 +40,9 @@ C---------------------------------------------------------------------
 C     * RESET LDAY TO FIRST DAY OF THE NEXT MONTH.
 C 
       L=0 
-      DO 150 N=1,12 
-  150 IF(IDAY.GE.NFDM(N)) L=N+1 
+      DO N=1,12 
+      IF(IDAY.GE.NFDM(N)) L=N+1 
+      END DO
       IF(L.EQ.13) L=1 
       LDAY=NFDM(L)
       IF(MYNODE.EQ.0) WRITE(6,6020) LDAY

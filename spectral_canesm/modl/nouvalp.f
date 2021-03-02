@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NOUVALP
-     1                 ( ZP, DP, TP, QP, XP, 
+      SUBROUTINE NOUVALP( ZP, DP, TP, QP, XP, 
      2                   LA, NK, NM, DT, ITRAC, NTRAC,
      3                   RZ, RD, RT, RQ, RX) 
 C 
@@ -71,29 +70,33 @@ C     * (T-1) TENDENCIES HAVE ALREADY BEEN INCLUDED IN R.H.S.'S.
 C     ------------------------------------------------------------------
 C 
       DO 4001 K=1,NK                                                    
-           DO 4001 MN=1,LA
+           DO MN=1,LA
 C 
-                ZP(MN,K) = RZ(MN,K)*2.*DT 
-                DP(MN,K) = RD(MN,K)*2.*DT 
-                TP(MN,K) = RT(MN,K)*2.*DT 
+                ZP(MN,K) = RZ(MN,K)*2.*DT
+                DP(MN,K) = RD(MN,K)*2.*DT
+                TP(MN,K) = RT(MN,K)*2.*DT
+           END DO
 C 
  4001 CONTINUE
 C 
-      DO 4002 K=1,NM                                                    
-           DO 4002 MN=1,LA
+      DO 4002 K=1,NM
+           DO MN=1,LA
 C 
-                QP(MN,K) = RQ(MN,K)*2.*DT 
+                QP(MN,K) = RQ(MN,K)*2.*DT
+           END DO
 C 
  4002 CONTINUE
 C 
 C 
       IF(ITRAC.NE.0) THEN 
   
-      DO 4003 N=1,NTRAC 
-      DO 4003 K=1,NK
-           DO 4003 MN=1,LA
+      DO 4003 N=1,NTRAC
+      DO K=1,NK
+           DO MN=1,LA
 C 
-                XP(MN,K,N)=RX(MN,K,N)*2.*DT 
+                XP(MN,K,N)=RX(MN,K,N)*2.*DT
+           END DO
+      END DO
 C 
  4003 CONTINUE
   

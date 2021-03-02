@@ -49,14 +49,15 @@ C==================================================================
 C-------------------------------------------------------------------
 C     * KASE = +1 CONVERTS P,C TO Q,D.
 C 
-      IF(KASE.LT.0) GO TO 310 
+      IF(KASE.GE.0) THEN 
       DO 290 L=1,ILEV 
-      DO 290 K=1,LA
+      DO K=1,LA
         Q(K,L)=-1.*RNS2LA(K)*P(K,L) 
-        D(K,L)=-1.*RNS2LA(K)*C(K,L) 
+        D(K,L)=-1.*RNS2LA(K)*C(K,L)
+      END DO
   290 CONTINUE
       RETURN
-C 
+      END IF
 C     * KASE = -1 CONVERTS Q,D TO P,C.
 C 
   310 CONTINUE

@@ -74,8 +74,9 @@ C-----------------------------------------------------------------------
       SSDRJK=0.
 C
       DO 150 K = 1,ILEV
-      DO 150 I = IL1,IL2
+      DO I = IL1,IL2
          VGRPSJ(I,K) =  UJ(I,K)*PSLMJ(I) + VJ(I,K)*PSTHJ(I)
+      END DO
   150 CONTINUE
 
 C     ----------------------------------------------------------------- 
@@ -83,7 +84,7 @@ C     CALCULATE OMSPJ (OMEGA SUR P) AND DIAGNOSTIC W
 C     ----------------------------------------------------------------- 
   
       DO 200 K=1,ILEV-1
-      DO 200 I = IL1,IL2
+      DO I = IL1,IL2
          DRJKI      =  DJ(I,K) + VGRPSJ(I,K)*DB(K)/DSGJ(I,K) 
          DRJKPI     =  DJ(I,K+1) + VGRPSJ(I,K+1)*DB(K+1)/DSGJ(I,K+1) 
   
@@ -93,7 +94,8 @@ C     -----------------------------------------------------------------
      3                  + VGRPSJ(I,K+1)*B2SGJ(I,K+1) )/DSHJ(I,K) 
          OMEGJ(I,K) = OMSPJ * PSJ(I) * SGJ(I,K)
          WJ(I,K)    = -1. * (RGAS*TJ(I,K)/GRAV) * OMSPJ
-         SSDRJK(I)  = SSDRJK(I) +DRJKI*DSGJ(I,K) 
+         SSDRJK(I)  = SSDRJK(I) +DRJKI*DSGJ(I,K)
+      END DO
   200 CONTINUE
   
 C     ----------------------------------------------------------------- 

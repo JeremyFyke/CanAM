@@ -3,8 +3,7 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NOUVAL3
-     1                 ( ZP, DP, TP, QP, LPSP, XP, ITRAC, NTRAC,
+      SUBROUTINE NOUVAL3( ZP, DP, TP, QP, LPSP, XP, ITRAC, NTRAC,
      2                   IR1, LA, LM, LSR, NK, NM, NMAX,
      3                   RZ, RD, RT, RQ, RPS, RX, 
      4                   SSDPK, SSRTK,
@@ -134,11 +133,12 @@ C
  1001 CONTINUE
 C
       DO 1002 K=NK-1,2,-1 
-      DO 1002 MN=1,LA
+      DO MN=1,LA
           SSRTK(MN)  = SSRTK(MN) + AM(K+1,K)*RT(MN,K+1)
           RD(MN,K)   = RD(MN,K) 
      1                -DT*DEL2LA(MN)*( SSRTK(MN) + AM(K,K)*RT(MN,K)
      2                               + AM(K-1,K)*RT(MN,K-1) )
+      END DO
  1002 CONTINUE
 C
       K=1 
@@ -154,19 +154,23 @@ C                      D)  ON OBTIENT LES VALEURS DE D+
 C     ------------------------------------------------------------------
 C 
       DO 2001 K=1,NK
-          DO 2001 MN=1,LA 
+          DO MN=1,LA 
               DP(MN,K)=(0.,0.)
+          END DO
  2001 CONTINUE
 C 
       DO 2002 K=1,NK
-      DO 2002 L=1,NK
-      DO 2002 MN=1,LA
-          DP(MN,K) = DP(MN,K) + OSIILA(MN,L,K)*RD(MN,L) 
+      DO L=1,NK
+      DO MN=1,LA
+          DP(MN,K) = DP(MN,K) + OSIILA(MN,L,K)*RD(MN,L)
+      END DO
+      END DO
  2002 CONTINUE
 C
       DO 2003 K=1,NK
-          DO 2003 MN=1,LA 
-              DP(MN,K)=DP(MN,K)*2.*DT 
+          DO MN=1,LA 
+              DP(MN,K)=DP(MN,K)*2.*DT
+          END DO
  2003 CONTINUE
 C 
 C     ------------------------------------------------------------------
@@ -183,11 +187,12 @@ C
  3001 CONTINUE
 C 
       DO 3002 K=2,NK-1
-          DO 3002 MN=1,LA 
+          DO MN=1,LA 
                SSDPK(MN)  = SSDPK(MN) + DP(MN,K-1)*CM(K-1,K)
                TP(MN,K) = ( 2.*RT(MN,K) 
      1                   - (BM(K-1,K)/CM(K-1,K))*SSDPK(MN)
-     1                    -BM(K,K)*DP(MN,K)-BM(K+1,K)*DP(MN,K+1) )*DT 
+     1                    -BM(K,K)*DP(MN,K)-BM(K+1,K)*DP(MN,K+1) )*DT
+          END DO
  3002 CONTINUE
 C 
       K=NK
@@ -206,20 +211,24 @@ C                          AINSI QUE RX.
 C     ------------------------------------------------------------------
 C 
       DO 4001 K=1,NK                                    
-           DO 4001 MN=1,LA
-                ZP(MN,K) = RZ(MN,K)*2.*DT 
+           DO MN=1,LA
+                ZP(MN,K) = RZ(MN,K)*2.*DT
+           END DO
  4001 CONTINUE
 C 
       DO 4002 K=1,NM                                      
-           DO 4002 MN=1,LA
-                QP(MN,K) = RQ(MN,K)*2.*DT 
+           DO MN=1,LA
+                QP(MN,K) = RQ(MN,K)*2.*DT
+           END DO
  4002 CONTINUE
 C 
       IF(ITRAC.NE.0) THEN 
         DO 4003 N=1,NTRAC 
-        DO 4003 K=1,NK
-           DO 4003 MN=1,LA
-                XP(MN,K,N)=RX(MN,K,N)*2.*DT 
+        DO K=1,NK
+           DO MN=1,LA
+                XP(MN,K,N)=RX(MN,K,N)*2.*DT
+           END DO
+          END DO
  4003   CONTINUE
       ENDIF 
 

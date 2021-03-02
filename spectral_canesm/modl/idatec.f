@@ -46,7 +46,7 @@ C
       IF(IDAY.LT.1) RETURN
 C 
       DO 210 I=1,12 
-      IF(IDAY.GE.NFDM(I+1)) GO TO 210 
+      IF(IDAY.GE.NFDM(I+1)) CYCLE 
       MDAY=IDAY-NFDM(I)+1 
       MONTH=MON(I)
       RETURN

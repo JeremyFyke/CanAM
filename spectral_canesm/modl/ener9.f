@@ -96,7 +96,7 @@ C
 C     * ACCUMULATE THE ENERGETICS.
 C 
       DO 200 L=1,ILEV 
-      DO 200 IL=1,LON 
+      DO IL=1,LON 
          TKINE(L)=TKINE(L) + DSGJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)* 
      1                        (UG(IL,L)**2+VG(IL,L)**2)*0.5 
          TCPT (L)=TCPT (L) + DSHJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)* 
@@ -104,7 +104,8 @@ C
          TVOR2(L)=TVOR2(L) + DSGJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)* 
      1                        (PG(IL,L)**2)*0.5 
          TDIV2(L)=TDIV2(L) + DSGJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)* 
-     1                        (CG(IL,L)**2)*0.5 
+     1                        (CG(IL,L)**2)*0.5
+      END DO
   200 CONTINUE
 C 
 C     * OBTAIN GLOBAL AVERAGE OF TFICQ (FOR EACH LEVEL).
@@ -113,21 +114,24 @@ C     * REQUIRED TO FILL HOLES. OTHERWISE, IT REPRESENTS PHYSICS
 C     * SOURCES/SINKS.
 C 
       DO 330 L=1,ILEV
-      DO 330 IL=1,LON 
+      DO IL=1,LON 
           TFICQ(L) = TFICQ(L) + DSHJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)*
      1                          QADD(IL,L)
+      END DO
   330 CONTINUE
 C 
 C     * OBTAIN GLOBAL AVERAGE OF TFICX AND TPHSX (FOR EACH LEVEL).
 C  
       IF(ITRAC.NE.0)THEN
        DO 350 N=1,NTRAC 
-       DO 350 L=1,ILEV
-       DO 350 IL=1,LON
+       DO L=1,ILEV
+       DO IL=1,LON
          TFICX(L,N) = TFICX(L,N) + DSHJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)*
      1                             XADD(IL,L,N)
          TPHSX(L,N) = TPHSX(L,N) + DSHJ(IL,L)* PRESSG(IL)*(WX(IL)/GRAV)*
      1                             XTG (IL,L,N)
+       END DO
+       END DO
   350  CONTINUE 
       ENDIF
 C 

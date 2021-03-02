@@ -87,22 +87,24 @@ C     * PARTIE TRIANGULAIRE SUPERIEURE DE AM, BM, CM
   
       DO 11 K=1,NK-1
         KP=K+1
-        DO 11 L=KP,NK 
+        DO L=KP,NK 
           AM(L,K) =R*DLNSG(L) 
           BM(L,K) =0. 
           BM(KP,K)=RSCP*TREF*A2SG(KP)/DSH(K)
           CM(L,K) =DSG(L) 
+        END DO
    11 CONTINUE
   
 C     * PARTIE TRIANGULAIRE INFERIEURE DE AM, BM, CM
   
       DO 12 K=2,NK
         KM=K-1
-        DO 12 L=1,KM
+        DO L=1,KM
           AM(L,K) =0. 
           AM(KM,K)=R*A2SG(K)/DSG(K) 
           BM(L,K) =RSCP*DLNSG(K)/DSH(K)*TREF*DSG(L) 
-          CM(L,K) =DSG(L) 
+          CM(L,K) =DSG(L)
+        END DO
    12 CONTINUE
   
 C     * PARTIE DIAGONALE AM, BM, CM 
@@ -127,20 +129,25 @@ C
   
 C       LA MATRICE UNITAIRE 
   
-        DO 14 K=1,NK
-        DO 14 L=1,NK
-   14   CI(L,K)=0.
-        DO 15 K=1,NK
-   15   CI(K,K)=1.
+        DO K=1,NK
+        DO L=1,NK
+        CI(L,K)=0.
+        END DO
+        END DO ! loop 14
+        DO K=1,NK
+        CI(K,K)=1.
+        END DO ! loop 15
   
 C     * A MATRICE DU SCHEME SEMI-IMPLICITE
   
-      DO 16 K=1,NK
-      DO 16 L=1,NK
+      DO K=1,NK
+      DO L=1,NK
       CI(L,K)=CI(L,K)-DT*DT*DEL2(N)*R*TREF*CM(L,K)
-      DO 16 M=1,NK
-      CI(L,K)=CI(L,K)-DT*DT*DEL2(N)*AM(M,K)*BM(L,M) 
-   16 CONTINUE
+      DO M=1,NK
+      CI(L,K)=CI(L,K)-DT*DT*DEL2(N)*AM(M,K)*BM(L,M)
+      END DO
+      END DO
+      END DO ! loop 16
 C 
 C      PRINT*," NOMBRE D'ONDE= ",N-1
 C      DO 104 K=1,NK
@@ -160,8 +167,9 @@ C     CALL MINV(CI,NK,NK,TRAV,DET,EPS,0,1)
       IF (DET.LT.1.E-15) PRINT*,' MATRIX CI, DETERMINANT = ',DET
 C 
       DO 17 L=1,NK
-      DO 17 K=1,NK
-      OSII(N,L,K)=CI(L,K) 
+      DO K=1,NK
+      OSII(N,L,K)=CI(L,K)
+      END DO
    17 CONTINUE
 C 
    20 CONTINUE
@@ -177,8 +185,9 @@ C
           NS = MS + (MN-MNL)
           DEL2LA(MN) = DEL2(NS)
           DO 30 L=1,NK
-          DO 30 K=1,NK
+          DO K=1,NK
             OSIILA(MN,L,K) = OSII(NS,L,K)
+          END DO
    30     CONTINUE
    40   CONTINUE 
    50 CONTINUE

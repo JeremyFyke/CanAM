@@ -159,8 +159,9 @@ C
   250 CONTINUE
 C
       DO 300 I=1,7
-      DO 300 L=1,ILEV
-         TENER(I)=TENER(I) + ENER(L,I)             
+      DO L=1,ILEV
+         TENER(I)=TENER(I) + ENER(L,I)
+      END DO
   300 CONTINUE
 C
       QTOT=0.
@@ -170,10 +171,11 @@ C
          SCL=MAX(SCL,SCAL(L))
   322 CONTINUE
 C
-      IF(NTRAC.GT.0)                                            THEN 
+      IF(NTRAC.GT.0) THEN 
          DO 330 I=8,NREC
-         DO 330 L=1,ILEV 
+         DO L=1,ILEV 
             TENER(I)=TENER(I) + TTRAC(L,I-7)
+         END DO
   330    CONTINUE 
 C
          DO 335 N=1,NTRAC 
@@ -192,7 +194,7 @@ C
   335    CONTINUE
       ENDIF
 C 
-      IF(MOIST.NE.NC4TO8("   Q"))            THEN 
+      IF(MOIST.NE.NC4TO8("   Q")) THEN 
 C 
 C        * CALCULATE "TIME-STEPPED" PRECIPITABLE WATER.
 C        * THIS IS LATER USED AT NEXT STEP TO CONSERVE MOISTURE, 

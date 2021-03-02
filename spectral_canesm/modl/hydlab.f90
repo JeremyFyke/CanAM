@@ -13,7 +13,10 @@ subroutine hydlab(lc,lg,icanp1,ignd)
   !     * surface scheme (ihyd=2) arrays.
   !     * canopy array is extended to include "URBAN" class.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: icanp1
+  integer :: ignd
+  integer :: l
 
   integer, dimension(icanp1) :: lc !< Variable description\f$[units]\f$
   integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$

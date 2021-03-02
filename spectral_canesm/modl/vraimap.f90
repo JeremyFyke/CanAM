@@ -17,7 +17,13 @@ subroutine vraimap (vtg,utg,ilg,lon,ilev,cosj,a)
   !     * formulation of the aes/ccc multi-level spectral general
   !     * circulation model" FOR REFERENCE).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  integer :: i
+  integer :: ilev
+  integer :: ilg
+  integer :: l
+  integer :: lon
 
   real, dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$

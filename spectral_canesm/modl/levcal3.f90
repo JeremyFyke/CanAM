@@ -38,7 +38,17 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
   !     * jlat       : numero de cette latitude (utilise pour debug)
   !     * ptoit      : pressure where lid of model applied.
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: il1
+  integer :: il2
+  integer :: ilg
+  integer :: jlat
+  integer :: k
+  integer :: nk
+  integer :: nk1
+  real :: ptoit
+  real :: stoit
 
   real, dimension(ilg) :: psj !< Variable description\f$[units]\f$
   real, dimension(ilg,nk) :: sgbj !< Variable description\f$[units]\f$

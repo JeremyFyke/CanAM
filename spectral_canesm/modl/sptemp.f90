@@ -13,7 +13,16 @@ subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
   !     *                       in = +1 => write (store).
   !     *                       in = -1 => read  (fetch).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilev
+  integer :: in
+  integer :: itrac
+  integer :: l
+  integer :: la
+  integer :: levs
+  integer :: mn
+  integer :: n
+  integer :: ntrac
 
   complex :: p  (la,ilev) !< Variable description\f$[units]\f$
   complex :: c  (la,ilev) !< Variable description\f$[units]\f$

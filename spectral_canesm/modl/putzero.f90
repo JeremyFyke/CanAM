@@ -8,7 +8,9 @@ subroutine putzero(f,ifinal)
   !     * andre plante march 1993
   !     * put zero in nt vectors f
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: ifinal
 
   real, dimension(ifinal) :: f !< Variable description\f$[units]\f$
   !==================================================================

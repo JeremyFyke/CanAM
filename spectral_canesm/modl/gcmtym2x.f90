@@ -25,7 +25,32 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   !     * lday = date of next available physics grids.
   !     * sec2 = current c.p. clock time
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: cpsec
+  real :: delt
+  real :: hour
+  integer :: iday
+  integer :: idd
+  integer :: ihh
+  integer :: ihhold
+  integer :: imdh
+  integer :: imo
+  integer :: imoprev
+  integer :: incd
+  integer :: isavdts
+  integer :: iyear
+  integer :: jumpd
+  integer :: kfinal
+  integer :: kount
+  integer :: ktotal
+  integer :: lday
+  integer :: mday
+  integer :: myrssti
+  integer :: ndays
+  integer :: nsecs
+  integer :: nusecs
+  real :: sec1
+  real :: sec2
 
   real*4 , dimension(4) :: tarray !<
   integer*4 :: mynode !<

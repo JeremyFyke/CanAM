@@ -42,7 +42,29 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   !     * jlat   = index of current latitude(s).
   !     * moist  = moisture variable.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: asq
+  real :: cpres
+  real :: cpresv
+  real :: grav
+  integer :: il
+  integer :: ilev
+  integer :: ilg
+  integer :: itrac
+  integer :: itrvar
+  integer :: l
+  integer :: lon
+  integer :: lonsl
+  integer :: moist
+  integer :: n
+  integer :: ntrac
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: tw
+  real :: ww
   !
   real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$

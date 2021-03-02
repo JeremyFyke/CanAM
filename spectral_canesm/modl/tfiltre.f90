@@ -19,7 +19,15 @@ subroutine tfiltre(p,c,t,q,ps, pm,cm,tm,qm,psm, &
   !     * tf2 should be activated 2 steps following a forward timestep,
   !     * tf1 should be activated 1 step  after     a forward timestep.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: fc
+  real :: fp
+  real :: fps
+  real :: fq
+  real :: ft
+  integer :: ilev
+  integer :: la
+  integer :: levs
 
   logical :: ltf2 !< Variable description\f$[units]\f$
   complex :: p (la,ilev) !< Variable description\f$[units]\f$

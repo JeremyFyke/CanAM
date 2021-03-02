@@ -12,7 +12,15 @@ subroutine tracd2 (trac,la,ilev,s,grav,kount,iepr,itrac,tracol)
   !     * compute and print layer and global averages of tracer
   !     * when itrac/=0.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: grav
+  integer :: iepr
+  integer :: ilev
+  integer :: itrac
+  integer :: kount
+  integer :: l
+  integer :: la
+  real :: tractot
 
   complex :: trac(la,ilev) !< Variable description\f$[units]\f$
   !

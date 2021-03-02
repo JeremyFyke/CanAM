@@ -73,7 +73,21 @@ subroutine lincal3(rz, rd, rt, rq, rps, rx, &
   ! e          r2dt        : reciproque de 2*dt.
   !
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: itrac
+  integer :: k
+  integer :: la
+  integer :: lm
+  integer :: mn
+  integer :: n
+  integer :: nk
+  integer :: nm
+  integer :: nmax
+  integer :: ntrac
+  real :: r
+  real :: r2dt
+  real :: rt0
+  real :: tref
 
   !     * sorties
 

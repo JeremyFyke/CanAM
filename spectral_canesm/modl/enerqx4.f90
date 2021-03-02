@@ -38,7 +38,30 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   !     *          being activated in this routine usage (=1) or not.
   !     * itrvar = same as above except for tracers.
   !
-  implicit real   (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: asq
+  real :: cpres
+  real :: cpresv
+  real :: grav
+  integer :: il
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: imoist
+  integer :: itrac
+  integer :: itrvar
+  integer :: l
+  integer :: lonsl
+  integer :: n
+  integer :: ntrac
+  real :: rgas
+  real :: rgasv
+  real :: rgoasq
+  real :: rgocp
+  real :: tw
+  real :: ww
   !
   !     * native temporary variables for max intrinsic.
   !

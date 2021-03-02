@@ -11,7 +11,10 @@ subroutine undotf1(x,xm,f,isiz)
   !     * X  IS X' (K) ON INPUT AND X (K) ON OUTPUT,
   !     * XM IS X''(K-1).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: f
+  integer :: i
+  integer :: isiz
 
   complex :: x(isiz) !< Variable description\f$[units]\f$
   complex :: xm(isiz) !< Variable description\f$[units]\f$

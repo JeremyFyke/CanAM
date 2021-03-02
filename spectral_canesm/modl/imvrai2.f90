@@ -11,7 +11,13 @@ subroutine imvrai2 (ug,vg,psdlg,psdpg, cosj,ilg,lon,ilev,a)
   !
   !     * convert wind images and d(ps)/dx and /dy to real :: values.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  integer :: i
+  integer :: ilev
+  integer :: ilg
+  integer :: l
+  integer :: lon
 
   real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$

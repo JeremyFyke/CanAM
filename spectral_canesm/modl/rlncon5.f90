@@ -35,7 +35,29 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   !     * qsrcrat    correction apportee a la masse globale au temps t
   !     * qsrcrm1    correction apportee a la masse globale au temps t-1
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: delt
+  real :: fs
+  integer :: itradv
+  integer :: itrvar
+  integer :: kount
+  integer :: nc4to8
+  real :: qscl0
+  real :: qsclm
+  real :: qsrc0
+  real :: qsrcm
+  real :: qsrcrat
+  real :: qsrcrm1
+  real :: qtot
+  real :: scal
+  real :: smin
+  real :: temp
+  real :: tener
+  real :: tficq
+  real :: tficqm
+  real :: wp0
+  real :: wpm
+  real :: wpp
   !
   logical :: dofiltr !< Variable description\f$[units]\f$
   logical :: pnt !< Variable description\f$[units]\f$

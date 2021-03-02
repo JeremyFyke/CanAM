@@ -15,7 +15,15 @@ subroutine calcns3(rns2la,lsr,mindex,lm,la)
   !     * of a model simulation, it is pre-computed only once at the
   !     * beginning of a job.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: la
+  integer :: lm
+  integer :: m
+  integer :: ms
+  integer :: ns
   !
   integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$

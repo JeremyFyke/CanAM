@@ -37,7 +37,10 @@ subroutine bascalx(sgb,shb, sg,sh, nk,lay)
   !     * les milieux de couches ne sont pas definis de facon
   !     * appropries.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: k
+  integer :: lay
+  integer :: nk
   !
   real, dimension(nk) :: sgb !< Variable description\f$[units]\f$
   real, dimension(nk) :: shb !< Variable description\f$[units]\f$

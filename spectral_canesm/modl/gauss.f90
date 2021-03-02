@@ -35,7 +35,60 @@ subroutine gauss(nracp,racp,pg,sia,rad,pgssin2)
   !     sin2(i)      : sia(i)**2      **** removed for ccrd use ****
   !     *****************************************************************
   !
-  implicit real*8 (a-h,o-z),  integer (i-n)
+  implicit none
+  real*8 :: a
+  real*8 :: ac
+  real*8 :: ac0
+  real*8 :: ac1
+  real*8 :: ang
+  real*8 :: c1
+  real*8 :: c2
+  real*8 :: cm1
+  real*8 :: cm2
+  real*8 :: dp
+  real*8 :: dp1
+  real*8 :: dpn
+  real*8 :: dx
+  real*8 :: f1
+  real*8 :: f2
+  real*8 :: f22
+  real*8 :: f2k
+  real*8 :: f2ksq
+  real*8 :: f2n
+  real*8 :: f3
+  real*8 :: f4
+  real*8 :: f5
+  real*8 :: fk
+  real*8 :: fkm
+  real*8 :: fkp
+  real*8 :: fm
+  real*8 :: fn
+  real*8 :: fn4
+  real*8 :: fnn
+  real*8 :: fnn2
+  real*8 :: fnn3
+  real*8 :: fnn4
+  real*8 :: fp
+  real*8 :: gp
+  integer :: i
+  integer :: k
+  integer :: m
+  integer :: n
+  integer :: nracp
+  real*8 :: p
+  real*8 :: pgs
+  real*8 :: pm
+  real*8 :: pn
+  real*8 :: pp
+  real*8 :: s1
+  real*8 :: s2
+  real*8 :: sn2
+  real*8 :: t
+  real*8 :: t1
+  real*8 :: theta
+  real*8 :: x1
+  real*8 :: x2
+  real*8 :: xo
   real*8 , dimension(nracp) :: racp !< Variable description\f$[units]\f$
   real*8 , dimension(nracp) :: pg !< Variable description\f$[units]\f$
   real*8 , dimension(nracp) :: sia !< Variable description\f$[units]\f$

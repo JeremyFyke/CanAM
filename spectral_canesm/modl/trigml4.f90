@@ -35,7 +35,19 @@ subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   !     *      sr=sin(lat),  cr=cos(lat),  radr=latitude in radians.
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilat
+  integer :: j
+  integer :: j0
+  integer :: jend
+  integer :: jq
+  integer :: jstart
+  integer :: nj
+  integer :: nlat
+  integer :: nlath
+  integer :: nlatq
+  real :: pi
+  real :: pih
   !
   real*8 , dimension(1) :: srx !< Variable description\f$[units]\f$
   real*8 , dimension(1) :: wrx !< Variable description\f$[units]\f$

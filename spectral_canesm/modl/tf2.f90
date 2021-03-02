@@ -11,7 +11,10 @@ subroutine tf2 (x,xm,f,isiz)
   !     * XM IS X'(K-1) ON INPUT AND X''(K-1) ON OUTPUT.
   !     * x  is x (k).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: f
+  integer :: i
+  integer :: isiz
 
   complex :: x(isiz) !< Variable description\f$[units]\f$
   complex :: xm(isiz) !< Variable description\f$[units]\f$

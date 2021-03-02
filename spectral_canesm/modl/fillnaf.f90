@@ -15,7 +15,21 @@ subroutine fillnaf(wtr,tranche,tracna,ioff, &
   !     * tracers. otherwise, "TRANCHE" is filled with "WTR".
   !     * "IOFF" is offset into tracna for the particular task.
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: ijpak
+  integer :: il1
+  integer :: il2
+  integer :: ilev
+  integer :: ilg
+  integer :: ioff
+  integer :: l
+  integer :: n
+  integer :: na
+  integer :: nna
+  integer :: ntrac
+  integer :: ntracn
+  integer :: ntrspec
   !
   real, dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev,ntrac) :: tranche !< Variable description\f$[units]\f$

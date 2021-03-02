@@ -21,7 +21,45 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !     * and moisture variable (es).
   !     * also tracer (x), when itrac>0.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: amp
+  real :: des
+  real :: disc
+  real :: dises
+  real :: disp
+  real :: dist
+  real :: disx
+  real :: dsc
+  real :: dsp
+  real :: dst
+  real :: dsx
+  real :: dt
+  real :: fact
+  real :: fns
+  real :: fnstar
+  real :: fr
+  integer :: icount
+  integer :: idel4
+  integer :: ilev
+  integer :: itrac
+  integer :: k
+  integer :: kl
+  integer :: kr
+  integer :: ktr
+  integer :: l
+  integer :: la
+  integer :: levs
+  integer :: lm
+  integer :: lmtotal
+  integer :: m
+  integer :: ms
+  integer :: n
+  integer :: nsmin
+  integer :: ntrac
+  real :: sc
+  real :: scrit
+  real :: sss
 
   integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
   integer, dimension(lm) :: kfirst !< Variable description\f$[units]\f$
@@ -51,6 +89,7 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
+  real :: fs
   fs(sss,a,sc)=max(1., 1.+(a-1.)*(sc-sss)/sc) **2
   !
   !     * "IDEL4" controls whether laplacian (idel4=0) or "DEL4"

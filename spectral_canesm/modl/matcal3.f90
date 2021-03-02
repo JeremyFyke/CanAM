@@ -20,7 +20,46 @@ subroutine matcal3 ( &
   !     * de la matrice  osii et de del2
   !     * utilisation faite par lincal et nouval
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  real :: alfmod
+  real :: am2
+  real :: d1sg1
+  real :: d1sgk
+  real :: d2sg1
+  real :: d2sgk
+  real :: det
+  real :: det1
+  real :: det2
+  real :: dt
+  integer :: ier
+  integer :: k
+  integer :: km
+  integer :: kp
+  integer :: l
+  integer :: la
+  integer :: lm
+  integer :: m
+  integer :: mn
+  integer :: mnl
+  integer :: mnr
+  integer :: ms
+  integer :: n
+  integer :: nk
+  integer :: nmax
+  integer :: ns
+  real :: psref
+  real :: ptoit
+  real :: r
+  real :: rscp
+  real :: sgb1
+  real :: sgbk
+  real :: sgbkm
+  real :: shb1
+  real :: shbk
+  real :: shbkm
+  real :: stoit
+  real :: tref
 
   real, dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
   real, dimension(la) :: del2la !< Variable description\f$[units]\f$

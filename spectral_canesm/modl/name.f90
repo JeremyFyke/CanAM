@@ -12,7 +12,10 @@ subroutine name(nam,ic,int)
   !     * subroutine qui definie le nom des champs associe aux differents
   !     * traceurs en fonction du nombre de traceurs.
 
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: int
+  integer :: n1
+  integer :: n2
 
   character*8 :: nam !<
   character*1 :: ic(2) !< Variable description\f$[units]\f$

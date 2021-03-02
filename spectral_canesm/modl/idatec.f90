@@ -14,7 +14,10 @@ subroutine idatec(month,mday,iday)
   !     *  mday = day of the month (1 to 31)
   !     *  iday = day of the year (1 to 365)
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: iday
+  integer :: mday
 
   integer, dimension(13) :: nfdm !<
   character*3 :: mon(12) !<

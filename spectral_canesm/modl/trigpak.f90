@@ -13,7 +13,31 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !
   !     * gets pak fields of selected trig fields from zonal values.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: i
+  integer :: icoord
+  integer :: ijpak
+  integer :: ilat
+  integer :: ilev
+  integer :: ilg
+  integer :: j
+  integer :: jend
+  integer :: jne
+  integer :: jnp
+  integer :: jq
+  integer :: jse
+  integer :: jsp
+  integer :: jstart
+  integer :: lay
+  integer :: levs
+  integer :: lonsl
+  integer :: lrlmt
+  integer :: moist
+  integer :: ni
+  integer :: nlat
+  integer :: nlath
+  integer :: nlatq
+  real :: ptoit
   !
   !     * output pak fields.
   !

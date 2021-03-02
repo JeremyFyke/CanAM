@@ -9,7 +9,9 @@ subroutine airlab(la,levair)
   !
   !     * defines level index values for input emissions from aircraft.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: l
+  integer :: levair
   !
   integer, dimension(levair) :: la !< Variable description\f$[units]\f$
   !==================================================================

@@ -19,7 +19,17 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   !     * similarily, (tutg,tvtg) are multiplied by (-1) because the
   !     * old model version used "BIG PEE" which acted like "-T".
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: a
+  integer :: i
+  integer :: ilev
+  integer :: ilg
+  integer :: itrac
+  integer :: l
+  integer :: levs
+  integer :: lon
+  integer :: n
+  integer :: ntrac
 
   real, dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
   real, dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$

@@ -21,7 +21,17 @@ subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
   !     *      sr=sin(lat),  cr=cos(lat),  radr=latitude in radians.
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  integer :: ilat
+  integer :: j
+  integer :: jend
+  integer :: jstart
+  integer :: k
+  integer :: nl
+  integer :: nlat
+  integer :: nlath
+  real :: pi
+  real :: pih
   !
   real*8 , dimension(1) :: sr !< Variable description\f$[units]\f$
   real*8 , dimension(1) :: wr !< Variable description\f$[units]\f$

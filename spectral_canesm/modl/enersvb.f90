@@ -42,7 +42,52 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !     *
   !     * energy/mass conservation calculation routine.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: avlnps
+  real :: avps
+  real :: delt
+  real :: fs
+  real :: fx
+  integer :: i
+  integer :: ibuf
+  integer :: ibuf2
+  integer :: idat
+  integer :: iepr
+  integer :: ilev
+  integer :: imdh
+  integer :: isavdts
+  integer :: itrvar
+  integer :: iyear
+  integer :: kount
+  integer :: l
+  integer :: la
+  integer :: levs
+  integer :: m
+  integer :: moist
+  integer :: myrssti
+  integer :: n
+  integer :: na
+  integer :: nc4to8
+  integer :: nrec
+  integer :: ntrac
+  integer :: ntraca
+  real :: qctoff
+  real :: qscl0
+  real :: qsclm
+  real :: qsrc0
+  real :: qsrcm
+  real :: qsrcrat
+  real :: qsrcrm1
+  real :: qtot
+  real :: scl
+  real :: smin
+  real :: temp
+  real :: tficq
+  real :: tficqm
+  real :: wp0
+  real :: wpm
+  real :: wpp
+  real :: xtrdef
   !
   complex :: t(la,ilev) !< Variable description\f$[units]\f$
   complex :: es(la,levs) !< Variable description\f$[units]\f$

@@ -73,7 +73,22 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   ! e          r               : constante des gaz parfaits.
   ! e          dt              : longeur du pas de temps en seconde.
   !
-  implicit real (a-h,o-z),  integer (i-n)
+  implicit none
+  real :: dt
+  integer :: ir1
+  integer :: itrac
+  integer :: k
+  integer :: l
+  integer :: la
+  integer :: lm
+  integer :: mn
+  integer :: n
+  integer :: nk
+  integer :: nm
+  integer :: nmax
+  integer :: ntrac
+  real :: r
+  real :: tref
 
   complex :: zp (la,nk) !< Variable description\f$[units]\f$
   complex :: dp (la,nk) !< Variable description\f$[units]\f$

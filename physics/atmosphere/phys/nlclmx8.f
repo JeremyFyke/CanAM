@@ -3,11 +3,11 @@
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NLCLMX8(XROW,QH,TH,P,Z,ZF,DSHJ,SHXKJ,SQFLX1,TQFLX,SHFLX
-     1                   ,THFLX,CDM,CVSG,SIGMA,PRESSG,X,
+      SUBROUTINE NLCLMX8(XROW,QH,TH,P,Z,ZF,DSHJ,SHXKJ,SQFLX1,TQFLX1,
+     1                   SHFLX1,THFLX1,CDM,CVSG,SIGMA,PRESSG,X,
      2                   ITRPHS,DT,GRAV,RGAS,TVFA,TFREZ,
      2                   TICE,HV,HS,IIWC,ILWC,MSG,IL1,IL2,ILG,ILEV,
-     3                   LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX1,HINT,
+     3                   LEV,NTRAC,QT,HMN,DSR,CHI,RRL,CPM,DSMIX1,HINT1,
      4                   QINT1,TVPPBL,TAU,XINT,SXFLX,
      5                   BCR,ZER,QTN,HMNN,
      6                   QCW,ZCLF,ZCRAUT,SSH,ALMX,ALMC,VMODL,
@@ -105,10 +105,10 @@ C
       REAL   SIGMA(ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL   ALMX (ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL   ALMC (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL*8 SQFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   TQFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   SHFLX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   THFLX  (ILG)       !<Variable description\f$[units]\f$
+      REAL   SQFLX1 (ILG)       !<Variable description\f$[units]\f$
+      REAL   TQFLX1 (ILG)       !<Variable description\f$[units]\f$
+      REAL   SHFLX1 (ILG)       !<Variable description\f$[units]\f$
+      REAL   THFLX1 (ILG)       !<Variable description\f$[units]\f$
       REAL   CDM    (ILG)       !<Variable description\f$[units]\f$
       REAL   PRESSG (ILG)       !<Variable description\f$[units]\f$
       REAL   X      (ILG)       !<Variable description\f$[units]\f$
@@ -131,27 +131,29 @@ C
       REAL   RRL  (ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL   QT   (ILG,ILEV)    !<Variable description\f$[units]\f$
       REAL   HMN  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  CNDROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  DEPROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  XLWROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  XICROL(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL*8 DSMIX  (ILG)       !<Variable description\f$[units]\f$
-      REAL   HINT   (ILG)       !<Variable description\f$[units]\f$
-      REAL*8 QINT   (ILG)       !<Variable description\f$[units]\f$
+      REAL   CNDROL(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL   DEPROL(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL   XLWROL(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL   XICROL(ILG,ILEV)   !<Variable description\f$[units]\f$
+      REAL   DSMIX1 (ILG)       !<Variable description\f$[units]\f$
+      REAL   HINT1  (ILG)       !<Variable description\f$[units]\f$
+      REAL   QINT1  (ILG)       !<Variable description\f$[units]\f$
       REAL   TVPPBL (ILG)       !<Variable description\f$[units]\f$
       REAL   TAU    (ILG)       !<Variable description\f$[units]\f$
       REAL   BCR    (ILG)       !<Variable description\f$[units]\f$
       REAL   XINT(ILG,NTRAC)    !<Variable description\f$[units]\f$
-      REAL  SXFLX(ILG,NTRAC)    !<Variable description\f$[units]\f$
+      REAL   SXFLX(ILG,NTRAC)   !<Variable description\f$[units]\f$
       REAL   ACOR   (ILG)       !<Variable description\f$[units]\f$
 
 c>>> The following code is targeted for model abnormal stop in STATCLD5.
-c    QINT1,DSMIX1 and SQFLX1 are copy of QINT,DSMIX and SQFLX,
-c    which are in real*8.
 c    This is a temporally change by Minwei  
-      real QINT1(ILG)
-      real DSMIX1(ILG)
-      real SQFLX1(ILG)
+      real*8 QINT (ILG)
+      real*8 HINT (ILG)
+      real*8 DSMIX(ILG)
+      real*8 SQFLX(ILG)
+      real*8 TQFLX(ILG)
+      real*8 SHFLX(ILG)
+      real*8 THFLX(ILG)
       real*8 ACOR1,ACORT,DQSUM,DQ1,DQ2,TQFLXT,FAC,WEIGH,QTNADJ
 c<<<
 
@@ -190,9 +192,13 @@ C     * CONSTANTS.
 C
 c>>>   Pass real*4 input to real*8 variables. 
 c      Minwei coded it temporally.
-        SQFLX=DBLE(SQFLX1)
-        DSMIX=DBLE(DSMIX1)
-        QINT=DBLE(QINT1)
+      SQFLX=SQFLX1
+      SHFLX=SHFLX1
+      TQFLX=TQFLX1
+      THFLX=THFLX1
+      DSMIX=DSMIX1
+      QINT =QINT1
+      HINT =HINT1
 c<<<
 
       EXPM1=EXP(-1.)

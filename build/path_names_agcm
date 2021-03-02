@@ -13,7 +13,7 @@
 ../physics/ocean/ocean/oceang.f
 ../physics/ocean/ocean/ocnalb.f
 ../physics/insemip3.h
-../physics/kissvec.f
+../physics/kissvec.f90
 ../physics/diagnostics/calc_gph.f90
 ../physics/diagnostics/layer_rh_diag.f90
 ../physics/sfcproc2.f90

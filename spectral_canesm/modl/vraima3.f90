@@ -20,28 +20,28 @@ subroutine vraima3 (vtg,utg,tutg,tvtg,eg,ttg,sutg,svtg,xutg,xvtg, &
   !     * old model version used "BIG PEE" which acted like "-T".
   !
   implicit none
-  real :: a
+  real, intent(in) :: a
   integer :: i
-  integer :: ilev
-  integer :: ilg
-  integer :: itrac
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: itrac
   integer :: l
-  integer :: levs
-  integer :: lon
+  integer, intent(in) :: levs
+  integer, intent(in) :: lon
   integer :: n
-  integer :: ntrac
+  integer, intent(in) :: ntrac
 
-  real, dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tutg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tvtg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: eg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ttg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xutg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xvtg !< Variable description\f$[units]\f$
-  real, dimension(ilg,levs) :: sutg !< Variable description\f$[units]\f$
-  real, dimension(ilg,levs) :: svtg !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tutg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: tvtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: eg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ttg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xutg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrac) :: xvtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levs) :: sutg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,levs) :: svtg !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

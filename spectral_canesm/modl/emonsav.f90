@@ -15,10 +15,10 @@ subroutine emonsav(lsemon,iday,nsecs,delt)
   !
   implicit none
 
-  logical :: lsemon !< Variable description\f$[units]\f$
-  integer :: iday !< Variable description\f$[units]\f$
-  integer :: nsecs !< Variable description\f$[units]\f$
-  real :: delt !< Variable description\f$[units]\f$
+  logical, intent(inout) :: lsemon !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(in) :: nsecs !< Variable description\f$[units]\f$
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

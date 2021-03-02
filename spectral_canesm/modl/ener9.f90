@@ -49,16 +49,16 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   real :: cpresv
   real :: grav
   integer :: il
-  integer :: ilev
-  integer :: ilg
-  integer :: itrac
-  integer :: itrvar
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: itrac
+  integer, intent(in) :: itrvar
   integer :: l
-  integer :: lon
-  integer :: lonsl
-  integer :: moist
+  integer, intent(in) :: lon
+  integer, intent(in) :: lonsl
+  integer, intent(in) :: moist
   integer :: n
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -66,31 +66,31 @@ subroutine ener9 (tkine,tcpt,ttote,tvor2,tdiv2,tficx, &
   real :: tw
   real :: ww
   !
-  real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qadd !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xadd !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tficq !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: tficx !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: tphsx !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: cg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg) :: wj !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tkine !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tcpt !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: ttote !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tvor2 !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tdiv2 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qadd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xadd !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xtg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tficq !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: tficx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: tphsx !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: pg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: cg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg) :: wj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tkine !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tcpt !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: ttote !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tvor2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tdiv2 !< Variable description\f$[units]\f$
   !
   !     * work array:
   !
-  real, dimension(ilg) :: wx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: wx !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

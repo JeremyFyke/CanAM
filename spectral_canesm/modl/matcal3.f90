@@ -21,8 +21,8 @@ subroutine matcal3 ( &
   !     * utilisation faite par lincal et nouval
 
   implicit none
-  real :: a
-  real :: alfmod
+  real, intent(in) :: a
+  real, intent(in) :: alfmod
   real :: am2
   real :: d1sg1
   real :: d1sgk
@@ -31,27 +31,27 @@ subroutine matcal3 ( &
   real :: det
   real :: det1
   real :: det2
-  real :: dt
+  real, intent(in) :: dt
   integer :: ier
   integer :: k
   integer :: km
   integer :: kp
   integer :: l
-  integer :: la
-  integer :: lm
+  integer, intent(in) :: la
+  integer, intent(in) :: lm
   integer :: m
   integer :: mn
   integer :: mnl
   integer :: mnr
   integer :: ms
   integer :: n
-  integer :: nk
-  integer :: nmax
+  integer, intent(in) :: nk
+  integer, intent(in) :: nmax
   integer :: ns
-  real :: psref
-  real :: ptoit
-  real :: r
-  real :: rscp
+  real, intent(in) :: psref
+  real, intent(in) :: ptoit
+  real, intent(in) :: r
+  real, intent(in) :: rscp
   real :: sgb1
   real :: sgbk
   real :: sgbkm
@@ -59,29 +59,29 @@ subroutine matcal3 ( &
   real :: shbk
   real :: shbkm
   real :: stoit
-  real :: tref
+  real, intent(in) :: tref
 
-  real, dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
-  real, dimension(la) :: del2la !< Variable description\f$[units]\f$
-  real, dimension(nmax,nk,nk) :: osii !< Variable description\f$[units]\f$
-  real, dimension(nmax) :: del2 !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: ci !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: trav !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: am !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
-  real, dimension(nk) :: ag !< Variable description\f$[units]\f$
-  real, dimension(nk) :: bg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: ah !< Variable description\f$[units]\f$
-  real, dimension(nk) :: bh !< Variable description\f$[units]\f$
-  real, dimension(nk) :: dsg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: dsh !< Variable description\f$[units]\f$
-  real, dimension(nk) :: dlnsg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: a1sg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: a2sg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(la) :: del2la !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nmax,nk,nk) :: osii !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nmax) :: del2 !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk,nk) :: ci !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk,nk) :: trav !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk,nk) :: am !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: ag !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: bg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: ah !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: bh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: dsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: dsh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: dlnsg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: a1sg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: a2sg !< Variable description\f$[units]\f$
 
-  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(lm) :: mindex !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

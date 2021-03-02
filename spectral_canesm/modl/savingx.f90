@@ -19,14 +19,14 @@ subroutine savingx (lsav,isav,idt,numsec)
   !
   implicit none
 
-  integer*8 :: numsec !< Variable description\f$[units]\f$
+  integer*8, intent(in) :: numsec !< Variable description\f$[units]\f$
   integer*8 :: numseci !<
   integer*8 :: intsav !<
   integer*8 :: modnow !<
   integer*8 :: modnxt !<
-  integer   :: isav !< Variable description\f$[units]\f$
-  integer   :: idt !< Variable description\f$[units]\f$
-  logical   :: lsav !< Variable description\f$[units]\f$
+  integer, intent(in)   :: isav !< Variable description\f$[units]\f$
+  integer, intent(in)   :: idt !< Variable description\f$[units]\f$
+  logical, intent(inout)   :: lsav !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

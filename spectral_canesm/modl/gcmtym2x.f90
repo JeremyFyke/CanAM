@@ -27,30 +27,30 @@ subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
   !
   implicit none
   real :: cpsec
-  real :: delt
+  real, intent(in) :: delt
   real :: hour
-  integer :: iday
+  integer, intent(inout) :: iday
   integer :: idd
   integer :: ihh
   integer :: ihhold
   integer :: imdh
   integer :: imo
   integer :: imoprev
-  integer :: incd
+  integer, intent(in) :: incd
   integer :: isavdts
   integer :: iyear
   integer :: jumpd
-  integer :: kfinal
-  integer :: kount
-  integer :: ktotal
-  integer :: lday
+  integer, intent(in) :: kfinal
+  integer, intent(inout) :: kount
+  integer, intent(in) :: ktotal
+  integer, intent(in) :: lday
   integer :: mday
   integer :: myrssti
-  integer :: ndays
-  integer :: nsecs
+  integer, intent(inout) :: ndays
+  integer, intent(inout) :: nsecs
   integer :: nusecs
   real :: sec1
-  real :: sec2
+  real, intent(inout) :: sec2
 
   real*4 , dimension(4) :: tarray !<
   integer*4 :: mynode !<

@@ -17,7 +17,7 @@ subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
   ! input data
   !
 
-  real :: ggpak(ilat*(ilg1-1)) !<
+  real, intent(in) :: ggpak(ilat*(ilg1-1)) !<
 
   integer, intent(in) :: ilg1 !< Variable description\f$[units]\f$
   integer, intent(in) :: ilat !< Variable description\f$[units]\f$

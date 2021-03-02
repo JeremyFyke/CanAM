@@ -26,37 +26,37 @@ subroutine saving9(lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw, &
   !
   implicit none
   !
-  real      :: delt !< Variable description\f$[units]\f$
+  real, intent(in)      :: delt !< Variable description\f$[units]\f$
   integer*8 :: numsec !< Variable description\f$[units]\f$
   integer*8 :: ndays8 !< Variable description\f$[units]\f$
   integer*8 :: nsecs8 !< Variable description\f$[units]\f$
-  integer   :: ndays !< Variable description\f$[units]\f$
-  integer   :: nsecs !< Variable description\f$[units]\f$
+  integer, intent(in)   :: ndays !< Variable description\f$[units]\f$
+  integer, intent(in)   :: nsecs !< Variable description\f$[units]\f$
   integer   :: idt !< Variable description\f$[units]\f$
-  integer   :: issp !< Variable description\f$[units]\f$
-  integer   :: isgg !< Variable description\f$[units]\f$
-  integer   :: israd !< Variable description\f$[units]\f$
-  integer   :: isbeg !< Variable description\f$[units]\f$
+  integer, intent(in)   :: issp !< Variable description\f$[units]\f$
+  integer, intent(in)   :: isgg !< Variable description\f$[units]\f$
+  integer, intent(in)   :: israd !< Variable description\f$[units]\f$
+  integer, intent(in)   :: isbeg !< Variable description\f$[units]\f$
   integer   :: isday !< Variable description\f$[units]\f$
-  integer   :: istr !< Variable description\f$[units]\f$
-  integer   :: ishf !< Variable description\f$[units]\f$
-  integer   :: icsw !< Variable description\f$[units]\f$
-  integer   :: iclw !< Variable description\f$[units]\f$
+  integer, intent(in)   :: istr !< Variable description\f$[units]\f$
+  integer, intent(in)   :: ishf !< Variable description\f$[units]\f$
+  integer, intent(in)   :: icsw !< Variable description\f$[units]\f$
+  integer, intent(in)   :: iclw !< Variable description\f$[units]\f$
   integer   :: is3hr !< Variable description\f$[units]\f$
-  integer   :: iscosp !< Variable description\f$[units]\f$
-  integer   :: isst !< Variable description\f$[units]\f$
-  logical   :: lssp !< Variable description\f$[units]\f$
-  logical   :: lsgg !< Variable description\f$[units]\f$
-  logical   :: lsrad !< Variable description\f$[units]\f$
-  logical   :: lsbeg !< Variable description\f$[units]\f$
-  logical   :: lsday !< Variable description\f$[units]\f$
-  logical   :: lstr !< Variable description\f$[units]\f$
-  logical   :: lshf !< Variable description\f$[units]\f$
-  logical   :: lcsw !< Variable description\f$[units]\f$
-  logical   :: lclw !< Variable description\f$[units]\f$
-  logical   :: ls3hr !< Variable description\f$[units]\f$
-  logical   :: lscosp !< Variable description\f$[units]\f$
-  logical   :: lsst !< Variable description\f$[units]\f$
+  integer, intent(in)   :: iscosp !< Variable description\f$[units]\f$
+  integer, intent(in)   :: isst !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lssp !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lsgg !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lsrad !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lsbeg !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lsday !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lstr !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lshf !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lcsw !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lclw !< Variable description\f$[units]\f$
+  logical, intent(in)   :: ls3hr !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lscosp !< Variable description\f$[units]\f$
+  logical, intent(in)   :: lsst !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

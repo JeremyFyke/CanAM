@@ -32,7 +32,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   !     * runs with surface tracer flux input.
 
   implicit none
-  real :: avgps
+  real, intent(inout) :: avgps
   real :: delt
   real :: disc
   real :: dises
@@ -78,11 +78,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: isst
   integer :: istr
   integer :: itrac
-  integer :: itrvar
+  integer, intent(inout) :: itrvar
   integer :: iyear
   integer :: jlatpr
   integer :: k
-  integer :: kfinal
+  integer, intent(inout) :: kfinal
   integer :: kstart
   integer :: ksteps
   integer :: ktotal
@@ -90,7 +90,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: lay
   integer :: lday
   integer :: len
-  integer :: levoz
+  integer, intent(in) :: levoz
   integer :: levs
   integer :: levs1
   integer :: lrlmt
@@ -104,11 +104,11 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   integer :: nc4to8
   integer :: ndays
   integer :: newrun
-  integer :: nilev
-  integer :: nlevs
+  integer, intent(in) :: nilev
+  integer, intent(in) :: nlevs
   integer :: nsecs
-  integer :: ntrac
-  integer :: nusp
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: nusp
   real :: ptoit
   real :: qctoff
   real :: qscl0
@@ -118,7 +118,7 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   real :: qsrcrat
   real :: qsrcrm1
   real :: scrit
-  real :: secpu
+  real, intent(inout) :: secpu
   real :: tficqm
   real :: wp0
   real :: wpm
@@ -132,19 +132,19 @@ subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
   real*4 , dimension(4) :: tarray !<
   real, dimension(imx) :: f !<
 
-  real, dimension(nilev) :: sg !< Variable description\f$[units]\f$
-  real, dimension(nilev) :: sh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nilev) :: sg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nilev) :: sh !< Variable description\f$[units]\f$
 
-  real :: xsrcrat(*) !< Variable description\f$[units]\f$
-  real :: xsrcrm1(*) !< Variable description\f$[units]\f$
-  real     :: xpp(*) !< Variable description\f$[units]\f$
-  real     :: xp0(*) !< Variable description\f$[units]\f$
-  real     :: xpm(*) !< Variable description\f$[units]\f$
-  real  :: tficxm(*) !< Variable description\f$[units]\f$
-  real   :: xsrc0(*) !< Variable description\f$[units]\f$
-  real   :: xsrcm(*) !< Variable description\f$[units]\f$
-  real   :: xscl0(*) !< Variable description\f$[units]\f$
-  real   :: xsclm(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xsrcrat(*) !< Variable description\f$[units]\f$
+  real, intent(inout) :: xsrcrm1(*) !< Variable description\f$[units]\f$
+  real, intent(inout)     :: xpp(*) !< Variable description\f$[units]\f$
+  real, intent(inout)     :: xp0(*) !< Variable description\f$[units]\f$
+  real, intent(inout)     :: xpm(*) !< Variable description\f$[units]\f$
+  real, intent(inout)  :: tficxm(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xsrc0(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xsrcm(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xscl0(*) !< Variable description\f$[units]\f$
+  real, intent(inout)   :: xsclm(*) !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

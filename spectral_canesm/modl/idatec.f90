@@ -16,8 +16,8 @@ subroutine idatec(month,mday,iday)
   !
   implicit none
   integer :: i
-  integer :: iday
-  integer :: mday
+  integer, intent(in) :: iday
+  integer, intent(inout) :: mday
 
   integer, dimension(13) :: nfdm !<
   character*3 :: mon(12) !<

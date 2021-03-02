@@ -10,9 +10,9 @@ subroutine putzero(f,ifinal)
 
   implicit none
   integer :: i
-  integer :: ifinal
+  integer, intent(in) :: ifinal
 
-  real, dimension(ifinal) :: f !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ifinal) :: f !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

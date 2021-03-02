@@ -28,11 +28,11 @@ subroutine getmdayt(mdayt,mdayt1,iday,mon,mon1)
   integer :: l !<
   integer :: m !<
   integer :: n !<
-  integer :: iday !< Variable description\f$[units]\f$
-  integer :: mdayt !< Variable description\f$[units]\f$
-  integer :: mdayt1 !< Variable description\f$[units]\f$
-  integer :: mon !< Variable description\f$[units]\f$
-  integer :: mon1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(inout) :: mdayt !< Variable description\f$[units]\f$
+  integer, intent(inout) :: mdayt1 !< Variable description\f$[units]\f$
+  integer, intent(inout) :: mon !< Variable description\f$[units]\f$
+  integer, intent(inout) :: mon1 !< Variable description\f$[units]\f$
   logical :: ok !<
   !==================================================================
   ! physical (adjustable) parameters

@@ -22,10 +22,10 @@ subroutine name2(nam,ic,integ)
   !     * traceurs en fonction du nombre de traceurs.
 
   implicit none
-  integer :: integ
+  integer, intent(in) :: integ
   integer :: n1
   integer :: n2
-  integer :: nam
+  integer, intent(inout) :: nam
   integer :: nc4to8
 
   character*4 :: cnam !<

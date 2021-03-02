@@ -16,8 +16,8 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   implicit none
   integer :: i
   integer :: icoord
-  integer :: ijpak
-  integer :: ilat
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: ilat
   integer :: ilev
   integer :: ilg
   integer :: j
@@ -30,7 +30,7 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   integer :: jstart
   integer :: lay
   integer :: levs
-  integer :: lonsl
+  integer, intent(in) :: lonsl
   integer :: lrlmt
   integer :: moist
   integer :: ni
@@ -41,20 +41,20 @@ subroutine trigpak(ilslpak,jlpak,wjpak,radjpak,dlonpak,latupak, &
   !
   !     * output pak fields.
   !
-  real*8 , dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
-  real*8 , dimension(ijpak) :: radjpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: latupak !< Variable description\f$[units]\f$
-  real, dimension(ijpak) :: latdpak !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(ijpak) :: wjpak !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(ijpak) :: radjpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: dlonpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: ilslpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: jlpak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: latupak !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak) :: latdpak !< Variable description\f$[units]\f$
   !
   !     * input zonal arrays.
   !
-  real*8 , dimension(ilat) :: wl !< Variable description\f$[units]\f$
-  real*8 , dimension(ilat) :: radl !< Variable description\f$[units]\f$
-  real*8 , dimension(ilat) :: radbu !< Variable description\f$[units]\f$
-  real*8 , dimension(ilat) :: radbd !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: wl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radl !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radbu !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilat) :: radbd !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

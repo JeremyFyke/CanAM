@@ -18,30 +18,30 @@ subroutine calcw (wj, omegj, &
   !
   !     * output fields:
   !
-  real, dimension(ilg,ilev) :: wj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: omegj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: wj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: omegj !< Variable description\f$[units]\f$
   !
   !     * primary input fields:
   !
-  real, dimension(ilg,ilev) :: dj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: tj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: uj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pslmj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: psthj !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: psj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: tj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: uj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: vj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pslmj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: psthj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: psj !< Variable description\f$[units]\f$
   !
   !     * vertical discretization input fields:
   !
-  real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: dlnsgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: a1sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: b1sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: a2sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: b2sgj !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: db !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dlnsgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: a1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: b1sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: a2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: b2sgj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: db !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -80,10 +80,10 @@ subroutine calcw (wj, omegj, &
   real :: cpresv !<
   integer :: k !<
   integer :: i !<
-  integer :: ilev !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilev !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   !
   common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
                  rgasv,cpresv

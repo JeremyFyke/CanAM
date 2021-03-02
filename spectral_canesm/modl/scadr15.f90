@@ -38,16 +38,16 @@ subroutine scadr15 (ir,ie,ixd,ixp,id, &
   !     * to vectorize the hybrid model. it also returns lengths (size)
   !     * used for the scratch array at different point in the code.
   !
-  integer :: ir (*) !< Variable description\f$[units]\f$
-  integer :: ie (*) !< Variable description\f$[units]\f$
-  integer :: id (*) !< Variable description\f$[units]\f$
-  integer :: ixd(*) !< Variable description\f$[units]\f$
-  integer :: ixp(*) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ir (*) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ie (*) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: id (*) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ixd(*) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ixp(*) !< Variable description\f$[units]\f$
   !
-  integer :: len_ir !< Variable description\f$[units]\f$
-  integer :: len_ie !< Variable description\f$[units]\f$
-  integer :: len_maxd !< Variable description\f$[units]\f$
-  integer :: len_maxp !< Variable description\f$[units]\f$
+  integer, intent(inout) :: len_ir !< Variable description\f$[units]\f$
+  integer, intent(inout) :: len_ie !< Variable description\f$[units]\f$
+  integer, intent(inout) :: len_maxd !< Variable description\f$[units]\f$
+  integer, intent(inout) :: len_maxp !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

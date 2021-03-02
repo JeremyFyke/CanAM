@@ -36,7 +36,7 @@ subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   !     *      wr = gaussian weights,  wosq = wr/(sr**2).
   !
   implicit none
-  integer :: ilat
+  integer, intent(in) :: ilat
   integer :: j
   integer :: j0
   integer :: jend
@@ -44,25 +44,25 @@ subroutine trigml4(nlath,ilat,sr,wr,cr,radr,wosq,radbu,radbd, &
   integer :: jstart
   integer :: nj
   integer :: nlat
-  integer :: nlath
+  integer, intent(in) :: nlath
   integer :: nlatq
-  real :: pi
+  real, intent(in) :: pi
   real :: pih
   !
-  real*8 , dimension(1) :: srx !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: wrx !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: crx !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: radrx !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: wosqx !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: sr !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: wr !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: cr !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: radr !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: wosq !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: radbu !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: radbd !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: radbxu !< Variable description\f$[units]\f$
-  real*8 , dimension(1) :: radbxd !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: srx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: wrx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: crx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: radrx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: wosqx !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: sr !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: wr !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: cr !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: radr !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: wosq !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: radbu !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(1) :: radbd !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(1) :: radbxu !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(1) :: radbxd !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -74,21 +74,21 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   ! e          dt              : longeur du pas de temps en seconde.
   !
   implicit none
-  real :: dt
-  integer :: ir1
-  integer :: itrac
+  real, intent(in) :: dt
+  integer, intent(in) :: ir1
+  integer, intent(in) :: itrac
   integer :: k
   integer :: l
-  integer :: la
-  integer :: lm
+  integer, intent(in) :: la
+  integer, intent(in) :: lm
   integer :: mn
   integer :: n
-  integer :: nk
-  integer :: nm
-  integer :: nmax
-  integer :: ntrac
-  real :: r
-  real :: tref
+  integer, intent(in) :: nk
+  integer, intent(in) :: nm
+  integer, intent(in) :: nmax
+  integer, intent(in) :: ntrac
+  real, intent(in) :: r
+  real, intent(in) :: tref
 
   complex :: zp (la,nk) !< Variable description\f$[units]\f$
   complex :: dp (la,nk) !< Variable description\f$[units]\f$
@@ -110,13 +110,13 @@ subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
   complex  :: ssdpk(la) !< Variable description\f$[units]\f$
   complex  :: ssrtk(la) !< Variable description\f$[units]\f$
   !
-  real, dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
-  real, dimension(la) :: del2la !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: am !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
-  real, dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
+  real, intent(in), dimension(la) :: del2la !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk,nk) :: am !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
   !
-  integer, dimension(2,lm) :: lsr !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(2,lm) :: lsr !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

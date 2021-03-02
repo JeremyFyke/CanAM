@@ -38,15 +38,15 @@ subroutine nouvalp(zp, dp, tp, qp, xp, &
   ! e          dt              : longeur du pas de temps en seconde.
   !
   implicit none
-  real :: dt
-  integer :: itrac
+  real, intent(in) :: dt
+  integer, intent(in) :: itrac
   integer :: k
-  integer :: la
+  integer, intent(in) :: la
   integer :: mn
   integer :: n
-  integer :: nk
-  integer :: nm
-  integer :: ntrac
+  integer, intent(in) :: nk
+  integer, intent(in) :: nm
+  integer, intent(in) :: ntrac
 
   complex :: zp (la,nk) !< Variable description\f$[units]\f$
   complex :: dp (la,nk) !< Variable description\f$[units]\f$

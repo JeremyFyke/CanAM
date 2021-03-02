@@ -16,11 +16,11 @@ subroutine monsav(ismon,iday,delt)
   !
   implicit none
 
-  integer :: ismon !< Variable description\f$[units]\f$
-  integer :: iday !< Variable description\f$[units]\f$
+  integer, intent(inout) :: ismon !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday !< Variable description\f$[units]\f$
   integer :: mdum !<
   integer :: daysinmon !<
-  real :: delt !< Variable description\f$[units]\f$
+  real, intent(in) :: delt !< Variable description\f$[units]\f$
   character*3 :: month !<
   !==================================================================
   ! physical (adjustable) parameters

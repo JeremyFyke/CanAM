@@ -25,50 +25,50 @@ subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
   real :: a
   real :: amp
   real :: des
-  real :: disc
-  real :: dises
-  real :: disp
-  real :: dist
-  real :: disx
+  real, intent(in) :: disc
+  real, intent(in) :: dises
+  real, intent(in) :: disp
+  real, intent(in) :: dist
+  real, intent(in) :: disx
   real :: dsc
   real :: dsp
   real :: dst
   real :: dsx
-  real :: dt
+  real, intent(in) :: dt
   real :: fact
   real :: fns
   real :: fnstar
   real :: fr
   integer :: icount
   integer :: idel4
-  integer :: ilev
-  integer :: itrac
+  integer, intent(in) :: ilev
+  integer, intent(in) :: itrac
   integer :: k
   integer :: kl
   integer :: kr
-  integer :: ktr
+  integer, intent(in) :: ktr
   integer :: l
-  integer :: la
-  integer :: levs
-  integer :: lm
-  integer :: lmtotal
+  integer, intent(in) :: la
+  integer, intent(in) :: levs
+  integer, intent(in) :: lm
+  integer, intent(in) :: lmtotal
   integer :: m
   integer :: ms
   integer :: n
   integer :: nsmin
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   real :: sc
-  real :: scrit
+  real, intent(in) :: scrit
   real :: sss
 
-  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: kfirst !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: klast !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: nfirst !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lm) :: kfirst !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lm) :: klast !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lm) :: nfirst !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(lm) :: mindex !< Variable description\f$[units]\f$
   !
-  real, dimension(ilev) :: s !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: sh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: s !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: sh !< Variable description\f$[units]\f$
   !
   complex :: p(la,ilev) !< Variable description\f$[units]\f$
   complex :: c(la,ilev) !< Variable description\f$[units]\f$

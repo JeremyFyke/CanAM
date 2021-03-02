@@ -36,30 +36,30 @@ subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
   !     * qsrcrm1    correction apportee a la masse globale au temps t-1
   !
   implicit none
-  real :: delt
-  real :: fs
-  integer :: itradv
-  integer :: itrvar
-  integer :: kount
+  real, intent(in) :: delt
+  real, intent(in) :: fs
+  integer, intent(in) :: itradv
+  integer, intent(in) :: itrvar
+  integer, intent(in) :: kount
   integer :: nc4to8
-  real :: qscl0
-  real :: qsclm
-  real :: qsrc0
-  real :: qsrcm
-  real :: qsrcrat
-  real :: qsrcrm1
-  real :: qtot
-  real :: scal
-  real :: smin
+  real, intent(inout) :: qscl0
+  real, intent(inout) :: qsclm
+  real, intent(inout) :: qsrc0
+  real, intent(inout) :: qsrcm
+  real, intent(inout) :: qsrcrat
+  real, intent(inout) :: qsrcrm1
+  real, intent(in) :: qtot
+  real, intent(in) :: scal
+  real, intent(in) :: smin
   real :: temp
-  real :: tener
-  real :: tficq
-  real :: tficqm
-  real :: wp0
-  real :: wpm
-  real :: wpp
+  real, intent(in) :: tener
+  real, intent(in) :: tficq
+  real, intent(inout) :: tficqm
+  real, intent(inout) :: wp0
+  real, intent(inout) :: wpm
+  real, intent(inout) :: wpp
   !
-  logical :: dofiltr !< Variable description\f$[units]\f$
+  logical, intent(inout) :: dofiltr !< Variable description\f$[units]\f$
   logical :: pnt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters

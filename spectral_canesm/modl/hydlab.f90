@@ -14,12 +14,12 @@ subroutine hydlab(lc,lg,icanp1,ignd)
   !     * canopy array is extended to include "URBAN" class.
   !
   implicit none
-  integer :: icanp1
-  integer :: ignd
+  integer, intent(in) :: icanp1
+  integer, intent(in) :: ignd
   integer :: l
 
-  integer, dimension(icanp1) :: lc !< Variable description\f$[units]\f$
-  integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(icanp1) :: lc !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(ignd) :: lg !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

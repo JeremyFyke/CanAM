@@ -45,32 +45,32 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   implicit none
   real :: avlnps
   real :: avps
-  real :: delt
-  real :: fs
-  real :: fx
+  real, intent(in) :: delt
+  real, intent(in) :: fs
+  real, intent(in) :: fx
   integer :: i
   integer :: ibuf
   integer :: ibuf2
   integer :: idat
-  integer :: iepr
-  integer :: ilev
+  integer, intent(in) :: iepr
+  integer, intent(in) :: ilev
   integer :: imdh
   integer :: isavdts
-  integer :: itrvar
+  integer, intent(in) :: itrvar
   integer :: iyear
-  integer :: kount
+  integer, intent(in) :: kount
   integer :: l
-  integer :: la
-  integer :: levs
+  integer, intent(in) :: la
+  integer, intent(in) :: levs
   integer :: m
-  integer :: moist
+  integer, intent(in) :: moist
   integer :: myrssti
   integer :: n
   integer :: na
   integer :: nc4to8
   integer :: nrec
-  integer :: ntrac
-  integer :: ntraca
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntraca
   real :: qctoff
   real :: qscl0
   real :: qsclm
@@ -82,7 +82,7 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   real :: scl
   real :: smin
   real :: temp
-  real :: tficq
+  real, intent(inout) :: tficq
   real :: tficqm
   real :: wp0
   real :: wpm
@@ -96,37 +96,37 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   complex :: phis(la) !< Variable description\f$[units]\f$
   complex :: press(la) !< Variable description\f$[units]\f$
   !
-  real, dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
-  real, dimension(ilev,7) :: ener !< Variable description\f$[units]\f$
-  real :: tener(7+ntrac) !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tcol !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: escol !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tracol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,7) :: ener !< Variable description\f$[units]\f$
+  real, intent(inout) :: tener(7+ntrac) !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tcol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: escol !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tracol !< Variable description\f$[units]\f$
   !
-  real, dimension(ntrac) :: xref !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xref !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xpp !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xp0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xpm !< Variable description\f$[units]\f$
   !
-  real, dimension(ilev) :: qmom !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: scal !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: tmom !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: tscal !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: ttot !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tscm !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: qsrcratl !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: xsrcratl !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: tficql !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: tficxl !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: tphsxl !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tficx !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
-  real, dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: qmom !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev) :: scal !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac) :: tmom !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac) :: tscal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: ttot !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: tscm !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: qsrcratl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: xsrcratl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tficql !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: tficxl !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilev,ntrac) :: tphsxl !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: tficx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ntrac) :: tficxm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsrcrat !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsrcrm1 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsrc0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsrcm !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xscl0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ntrac) :: xsclm !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !
@@ -141,11 +141,11 @@ subroutine enersvb (ener,ttrac,t,es,trac,phis,ps,press, &
   !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
   !==================================================================
   !
-  integer, dimension(ntrac) :: itradv !<
+  integer, intent(in), dimension(ntrac) :: itradv !<
   integer*4 :: mynode !<
   !
   logical :: pnt !<
-  logical :: dofiltr !<
+  logical, intent(in) :: dofiltr !<
   !
   common /consq/ qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
                 qscl0,qsclm,qctoff

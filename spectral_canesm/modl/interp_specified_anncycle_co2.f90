@@ -27,11 +27,11 @@ subroutine interp_specified_anncycle_co2(result, & ! output
   !
   implicit none
 
-  real    :: result !< Variable description\f$[units]\f$
-  real    :: delt !< Variable description\f$[units]\f$
-  real    :: gmt !< Variable description\f$[units]\f$
-  integer :: iday !< Variable description\f$[units]\f$
-  integer :: mdayt !< Variable description\f$[units]\f$
+  real, intent(inout)    :: result !< Variable description\f$[units]\f$
+  real, intent(in)    :: delt !< Variable description\f$[units]\f$
+  real, intent(in)    :: gmt !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(in) :: mdayt !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

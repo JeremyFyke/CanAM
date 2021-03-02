@@ -39,13 +39,13 @@ subroutine bascalx(sgb,shb, sg,sh, nk,lay)
   !
   implicit none
   integer :: k
-  integer :: lay
-  integer :: nk
+  integer, intent(in) :: lay
+  integer, intent(in) :: nk
   !
-  real, dimension(nk) :: sgb !< Variable description\f$[units]\f$
-  real, dimension(nk) :: shb !< Variable description\f$[units]\f$
-  real, dimension(nk) :: sg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: sh !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: sgb !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(nk) :: shb !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: sg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: sh !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

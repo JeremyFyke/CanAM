@@ -74,7 +74,7 @@ subroutine gauss(nracp,racp,pg,sia,rad,pgssin2)
   integer :: k
   integer :: m
   integer :: n
-  integer :: nracp
+  integer, intent(in) :: nracp
   real*8 :: p
   real*8 :: pgs
   real*8 :: pm
@@ -89,11 +89,11 @@ subroutine gauss(nracp,racp,pg,sia,rad,pgssin2)
   real*8 :: x1
   real*8 :: x2
   real*8 :: xo
-  real*8 , dimension(nracp) :: racp !< Variable description\f$[units]\f$
-  real*8 , dimension(nracp) :: pg !< Variable description\f$[units]\f$
-  real*8 , dimension(nracp) :: sia !< Variable description\f$[units]\f$
-  real*8 , dimension(nracp) :: rad !< Variable description\f$[units]\f$
-  real*8 , dimension(nracp) :: pgssin2 !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nracp) :: racp !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nracp) :: pg !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nracp) :: sia !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nracp) :: rad !< Variable description\f$[units]\f$
+  real*8, intent(inout) , dimension(nracp) :: pgssin2 !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -11,9 +11,9 @@ subroutine airlab(la,levair)
   !
   implicit none
   integer :: l
-  integer :: levair
+  integer, intent(in) :: levair
   !
-  integer, dimension(levair) :: la !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(levair) :: la !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -40,31 +40,31 @@ subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
 
   implicit none
   integer :: i
-  integer :: il1
-  integer :: il2
-  integer :: ilg
-  integer :: jlat
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilg
+  integer, intent(in) :: jlat
   integer :: k
-  integer :: nk
-  integer :: nk1
-  real :: ptoit
+  integer, intent(in) :: nk
+  integer, intent(in) :: nk1
+  real, intent(in) :: ptoit
   real :: stoit
 
-  real, dimension(ilg) :: psj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: sgbj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: sgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: dsgj !< Variable description\f$[units]\f$
-  real, dimension(ilg,nk) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(nk) :: ag !< Variable description\f$[units]\f$
-  real, dimension(nk) :: bg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: ah !< Variable description\f$[units]\f$
-  real, dimension(nk) :: bh !< Variable description\f$[units]\f$
-  real, dimension(nk) :: acg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: bcg !< Variable description\f$[units]\f$
-  real, dimension(nk) :: ach !< Variable description\f$[units]\f$
-  real, dimension(nk) :: bch !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: psj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: sgbj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: sgj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: dsgj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,nk) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: ag !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: bg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: ah !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: bh !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: acg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: bcg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: ach !< Variable description\f$[units]\f$
+  real, intent(in), dimension(nk) :: bch !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

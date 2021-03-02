@@ -12,18 +12,18 @@ subroutine imvrai2 (ug,vg,psdlg,psdpg, cosj,ilg,lon,ilev,a)
   !     * convert wind images and d(ps)/dx and /dy to real :: values.
   !
   implicit none
-  real :: a
+  real, intent(in) :: a
   integer :: i
-  integer :: ilev
-  integer :: ilg
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
   integer :: l
-  integer :: lon
+  integer, intent(in) :: lon
 
-  real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: psdlg !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: psdpg !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: psdlg !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg) :: psdpg !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

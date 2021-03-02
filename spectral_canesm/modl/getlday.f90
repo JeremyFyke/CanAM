@@ -16,8 +16,8 @@ subroutine getlday(lday,iday)
   integer, dimension(12) :: nfdm !<
   integer :: l !<
   integer :: n !<
-  integer :: iday !< Variable description\f$[units]\f$
-  integer :: lday !< Variable description\f$[units]\f$
+  integer, intent(in) :: iday !< Variable description\f$[units]\f$
+  integer, intent(inout) :: lday !< Variable description\f$[units]\f$
   logical :: ok !<
   !==================================================================
   ! physical (adjustable) parameters

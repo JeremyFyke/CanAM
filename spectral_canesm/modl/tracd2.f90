@@ -13,19 +13,19 @@ subroutine tracd2 (trac,la,ilev,s,grav,kount,iepr,itrac,tracol)
   !     * when itrac/=0.
   !
   implicit none
-  real :: grav
-  integer :: iepr
-  integer :: ilev
-  integer :: itrac
-  integer :: kount
+  real, intent(in) :: grav
+  integer, intent(in) :: iepr
+  integer, intent(in) :: ilev
+  integer, intent(in) :: itrac
+  integer, intent(in) :: kount
   integer :: l
-  integer :: la
+  integer, intent(in) :: la
   real :: tractot
 
   complex :: trac(la,ilev) !< Variable description\f$[units]\f$
   !
-  real, dimension(ilev) :: tracol !< Variable description\f$[units]\f$
-  real, dimension(1) :: s !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: tracol !< Variable description\f$[units]\f$
+  real, intent(in), dimension(1) :: s !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

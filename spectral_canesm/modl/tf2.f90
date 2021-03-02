@@ -12,9 +12,9 @@ subroutine tf2 (x,xm,f,isiz)
   !     * x  is x (k).
   !
   implicit none
-  real :: f
+  real, intent(in) :: f
   integer :: i
-  integer :: isiz
+  integer, intent(in) :: isiz
 
   complex :: x(isiz) !< Variable description\f$[units]\f$
   complex :: xm(isiz) !< Variable description\f$[units]\f$

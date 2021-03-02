@@ -12,7 +12,7 @@ function timer(date_time)
   implicit none
 
   real*8 :: timer !<
-  integer, dimension(8) :: date_time !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(8) :: date_time !< Variable description\f$[units]\f$
   real*8 :: dp001 !<
   real*8 :: done !<
   real*8 :: dsim !<

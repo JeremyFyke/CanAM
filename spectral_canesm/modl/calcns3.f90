@@ -19,15 +19,15 @@ subroutine calcns3(rns2la,lsr,mindex,lm,la)
   integer :: k
   integer :: kl
   integer :: kr
-  integer :: la
-  integer :: lm
+  integer, intent(in) :: la
+  integer, intent(in) :: lm
   integer :: m
   integer :: ms
   integer :: ns
   !
-  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
-  real, dimension(la) :: rns2la !< Variable description\f$[units]\f$
+  integer, intent(in) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(la) :: rns2la !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

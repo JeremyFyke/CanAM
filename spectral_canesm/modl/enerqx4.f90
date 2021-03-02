@@ -45,17 +45,17 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   real :: cpresv
   real :: grav
   integer :: il
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: imoist
-  integer :: itrac
-  integer :: itrvar
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: imoist
+  integer, intent(in) :: itrac
+  integer, intent(in) :: itrvar
   integer :: l
-  integer :: lonsl
+  integer, intent(in) :: lonsl
   integer :: n
-  integer :: ntrac
+  integer, intent(in) :: ntrac
   real :: rgas
   real :: rgasv
   real :: rgoasq
@@ -68,23 +68,23 @@ subroutine enerqx4(twv,twvx,qwf0,qscal,ttrac,ttracx,xwf0, &
   real   :: qwf0tmp !<
   real   :: xwf0tmp !<
   !
-  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev) :: qwf0 !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: tracg !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: xwf0 !< Variable description\f$[units]\f$
-  real, dimension(ilg) :: pressg !< Variable description\f$[units]\f$
-  real*8 , dimension(ilg) :: wj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev) :: qwf0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: tracg !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: xwf0 !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg) :: pressg !< Variable description\f$[units]\f$
+  real*8, intent(in) , dimension(ilg) :: wj !< Variable description\f$[units]\f$
   !
   !     * the following are passed through the physics call from the
   !     * core routines and thus always must be native real !
   !
-  real, dimension(ilev) :: twv !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: twvx !< Variable description\f$[units]\f$
-  real, dimension(ilev) :: qscal !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: ttracx !< Variable description\f$[units]\f$
-  real, dimension(ilev,ntrac) :: xscal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: twv !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: twvx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev) :: qscal !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: ttrac !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: ttracx !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilev,ntrac) :: xscal !< Variable description\f$[units]\f$
   !
   !     * internal work array:
   !

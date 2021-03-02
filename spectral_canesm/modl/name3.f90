@@ -17,11 +17,11 @@ subroutine name3(nam,ic,integ)
   !     * traceurs en fonction du nombre de traceurs.
 
   implicit none
-  integer :: integ
+  integer, intent(in) :: integ
   integer :: n1
   integer :: n2
   integer :: n3
-  integer :: nam
+  integer, intent(inout) :: nam
   integer :: nc4to8
   integer :: nn
 

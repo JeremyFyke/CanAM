@@ -16,27 +16,27 @@ subroutine fillnab(tracna,fslice,wfs,fac,ioff, &
   !     * "IOFF" is offset into tracna for the particular task.
 
   implicit none
-  real :: fac
+  real, intent(in) :: fac
   integer :: i
-  integer :: ijpak
-  integer :: il1
-  integer :: il2
-  integer :: ilev
-  integer :: ilg
-  integer :: ioff
+  integer, intent(in) :: ijpak
+  integer, intent(in) :: il1
+  integer, intent(in) :: il2
+  integer, intent(in) :: ilev
+  integer, intent(in) :: ilg
+  integer, intent(in) :: ioff
   integer :: l
   integer :: n
   integer :: na
   integer :: nna
-  integer :: ntrac
-  integer :: ntracn
-  integer :: ntrspec
+  integer, intent(in) :: ntrac
+  integer, intent(in) :: ntracn
+  integer, intent(in) :: ntrspec
   real :: tracnao
   !
-  real, dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrac) :: fslice !< Variable description\f$[units]\f$
-  real, dimension(ilg,ilev,ntrspec) :: wfs !< Variable description\f$[units]\f$
-  integer, dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
+  real, intent(in), dimension(ilg,ilev,ntrac) :: fslice !< Variable description\f$[units]\f$
+  real, intent(inout), dimension(ilg,ilev,ntrspec) :: wfs !< Variable description\f$[units]\f$
+  integer, intent(in), dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

@@ -25,14 +25,14 @@ subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
   !     * level 2,q,d,p,c
 
   implicit none
-  integer :: ilev
+  integer, intent(in) :: ilev
   integer :: k
-  integer :: kase
+  integer, intent(in) :: kase
   integer :: l
-  integer :: la
+  integer, intent(in) :: la
   real :: rfns1
 
-  real, dimension(la) :: rns2la !< Variable description\f$[units]\f$
+  real, intent(in), dimension(la) :: rns2la !< Variable description\f$[units]\f$
   complex :: q(la,ilev) !< Variable description\f$[units]\f$
   complex :: d(la,ilev) !< Variable description\f$[units]\f$
   complex :: p(la,ilev) !< Variable description\f$[units]\f$

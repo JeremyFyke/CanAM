@@ -23,9 +23,9 @@ subroutine dimgt2(lsrtot,lmtot,lsr,la,lm,mindex)
   !     * in addition, the "TRUE" values of "M" for the local node
   !     * arrays are calculated and stored respectively in "MINDEX".
   !
-  integer :: lsrtot(2,lmtot+1) !< Variable description\f$[units]\f$
-  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
-  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  integer, intent(inout) :: lsrtot(2,lmtot+1) !< Variable description\f$[units]\f$
+  integer, intent(inout) :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, intent(inout), dimension(lm) :: mindex !< Variable description\f$[units]\f$
   !==================================================================
   ! physical (adjustable) parameters
   !

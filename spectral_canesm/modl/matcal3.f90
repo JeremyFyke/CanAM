@@ -1,204 +1,203 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE MATCAL3 (
-     1                   OSIILA,DEL2LA,OSII,DEL2,AM,BM,CM,NK,NMAX,LM,LA,
-     2                   AG,BG,AH,BH,LSR,MINDEX,PTOIT, 
-     3                   CI,TRAV, 
-     4                   DSG,DSH,DLNSG,A1SG,A2SG, 
-     5                   A,TREF,PSREF,R,RSCP,DT,ALFMOD) 
+subroutine matcal3 ( &
+                          osiila,del2la,osii,del2,am,bm,cm,nk,nmax,lm,la, &
+                          ag,bg,ah,bh,lsr,mindex,ptoit, &
+                          ci,trav, &
+                          dsg,dsh,dlnsg,a1sg,a2sg, &
+                          a,tref,psref,r,rscp,dt,alfmod)
 
-C     * NOV 06/03 - M.LAZARE. PASS IN MINDEX AND USE TO DETERMINE
-C     *                       CORRECT N-VALUE FOR LOCAL OSIILA AND DEL2LA. 
-C     * FEB 02/94 - M.LAZARE. PREVIOUS VERSION MATCAL3.
-C     * APR 10/89 - F.MAJAESS. PREVIOUS VERSION MATCALH.
-C
-C     * MODELE SPECTRAL,SEMI-IMPLICITE,ELEMENTS FINIS CONSTANT
-C     * CALCUL DES MATRICES AM, BM, CM, 
-C     * DE LA MATRICE  OSII ET DE DEL2
-C     * UTILISATION FAITE PAR LINCAL ET NOUVAL
-  
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * nov 06/03 - m.lazare. pass in mindex and use to determine
+  !     *                       correct n-value for local osiila and del2la.
+  !     * feb 02/94 - m.lazare. previous version matcal3.
+  !     * apr 10/89 - f.majaess. previous version matcalh.
+  !
+  !     * modele spectral,semi-implicite,elements finis constant
+  !     * calcul des matrices am, bm, cm,
+  !     * de la matrice  osii et de del2
+  !     * utilisation faite par lincal et nouval
 
-      REAL OSIILA(LA,NK,NK)     !<Variable description\f$[units]\f$
-      REAL DEL2LA(LA)           !<Variable description\f$[units]\f$
-      REAL OSII(NMAX,NK,NK)     !<Variable description\f$[units]\f$
-      REAL DEL2(NMAX)           !<Variable description\f$[units]\f$
-      REAL CI  (NK,NK)          !<Variable description\f$[units]\f$
-      REAL TRAV(NK,NK)          !<Variable description\f$[units]\f$
-      REAL AM  (NK,NK)          !<Variable description\f$[units]\f$
-      REAL BM  (NK,NK)          !<Variable description\f$[units]\f$
-      REAL CM  (NK,NK)          !<Variable description\f$[units]\f$
-      REAL AG  (NK)             !<Variable description\f$[units]\f$
-      REAL BG  (NK)             !<Variable description\f$[units]\f$
-      REAL AH  (NK)             !<Variable description\f$[units]\f$
-      REAL   BH(NK)             !<Variable description\f$[units]\f$
-      REAL DSG (NK)             !<Variable description\f$[units]\f$
-      REAL DSH (NK)             !<Variable description\f$[units]\f$
-      REAL DLNSG(NK)            !<Variable description\f$[units]\f$
-      REAL A1SG(NK)             !<Variable description\f$[units]\f$
-      REAL A2SG(NK)             !<Variable description\f$[units]\f$
+  implicit real (a-h,o-z),  integer (i-n)
 
-      INTEGER LSR(2,LM+1)       !<Variable description\f$[units]\f$
-      INTEGER MINDEX(LM)        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-      STOIT    =PTOIT/PSREF 
-      SGB1     =AG(1)/PSREF+BG(1) 
-      SHB1     =AH(1)/PSREF+BH(1) 
-      DSG(1)   =SGB1-STOIT
-      DSH(1)   =SHB1-STOIT
-      DLNSG(1) =LOG(SHB1/STOIT)
-      D1SG1    =SGB1-STOIT
-      D2SG1    =0.
-      A1SG(1)  =ALFMOD*D1SG1+SGB1*LOG(SHB1/SGB1)-STOIT*DLNSG(1)
-      A2SG(1)  =0.
-  
-      DO 10 K=2,NK
-          SGBK    =AG(K)  /PSREF+BG(K)
-          SGBKM   =AG(K-1)/PSREF+BG(K-1)
-          SHBK    =AH(K)  /PSREF+BH(K)
-          SHBKM   =AH(K-1)/PSREF+BH(K-1)
-          DSG(K)  =SGBK -SGBKM
-          DSH(K)  =SHBK -SHBKM
-          D1SGK   =SGBK -SHBKM
-          D2SGK   =SHBKM-SGBKM
-          DLNSG(K)=LOG(SHBK/SHBKM) 
-          A1SG(K) =D1SGK +SGBK *LOG(SHBK /SGBK) -SGBKM*DLNSG(K)
-          A2SG(K) =D2SGK -SGBKM*LOG(SHBKM/SGBKM) 
-   10 CONTINUE
-  
-C     * PARTIE TRIANGULAIRE SUPERIEURE DE AM, BM, CM
-  
-      DO 11 K=1,NK-1
-        KP=K+1
-        DO L=KP,NK 
-          AM(L,K) =R*DLNSG(L) 
-          BM(L,K) =0. 
-          BM(KP,K)=RSCP*TREF*A2SG(KP)/DSH(K)
-          CM(L,K) =DSG(L) 
-        END DO
-   11 CONTINUE
-  
-C     * PARTIE TRIANGULAIRE INFERIEURE DE AM, BM, CM
-  
-      DO 12 K=2,NK
-        KM=K-1
-        DO L=1,KM
-          AM(L,K) =0. 
-          AM(KM,K)=R*A2SG(K)/DSG(K) 
-          BM(L,K) =RSCP*DLNSG(K)/DSH(K)*TREF*DSG(L) 
-          CM(L,K) =DSG(L)
-        END DO
-   12 CONTINUE
-  
-C     * PARTIE DIAGONALE AM, BM, CM 
-  
-      DO 13 K=1,NK
-        AM(K,K)=R*A1SG(K)/DSG(K)
-        BM(K,K)=RSCP*TREF*A1SG(K)/DSH(K)
-        CM(K,K)=DSG(K)
-   13 CONTINUE
-C 
-C      DO 101 K=1,NK
-C  101 PRINT*," AM(L,",K,")= ",(AM(L,K),L=1,NK) 
-C      DO 102 K=1,NK
-C  102 PRINT*," BM(L,",K,")= ",(BM(L,K),L=1,NK) 
-C      DO 103 K=1,NK
-C  103 PRINT*," CM(L,",K,")= ",(CM(L,K),L=1,NK) 
-C 
-      AM2=1./(A*A)
-      DO 20 N=1,NMAX
-C 
-        DEL2(N)=-FLOAT(N*(N-1))*AM2 
-  
-C       LA MATRICE UNITAIRE 
-  
-        DO K=1,NK
-        DO L=1,NK
-        CI(L,K)=0.
-        END DO
-        END DO ! loop 14
-        DO K=1,NK
-        CI(K,K)=1.
-        END DO ! loop 15
-  
-C     * A MATRICE DU SCHEME SEMI-IMPLICITE
-  
-      DO K=1,NK
-      DO L=1,NK
-      CI(L,K)=CI(L,K)-DT*DT*DEL2(N)*R*TREF*CM(L,K)
-      DO M=1,NK
-      CI(L,K)=CI(L,K)-DT*DT*DEL2(N)*AM(M,K)*BM(L,M)
-      END DO
-      END DO
-      END DO ! loop 16
-C 
-C      PRINT*," NOMBRE D'ONDE= ",N-1
-C      DO 104 K=1,NK
-C  104 PRINT*," CI(L,",K,")= ",(CI(L,K),L=1,NK) 
-  
-C     * LA MATRICE INVERSE DU SCHEME SEMI-IMPLICITE 
-  
-C     EPS = SMACH(2)
-C     CALL MINV(CI,NK,NK,TRAV,DET,EPS,0,1)
-      DET1=0.0
-      CALL LINV3F(CI,TRAV,1,NK,NK,DET1,DET2,TRAV,IER) 
-      IF(IER.EQ.130)THEN
-        PRINT *,' MATRIX CI IS ALGORITHMICALLY SINGULAR ' 
-        CALL XIT('MATCALH',-1)
-      ENDIF 
-      DET=DET1*(2**DET2)
-      IF (DET.LT.1.E-15) PRINT*,' MATRIX CI, DETERMINANT = ',DET
-C 
-      DO 17 L=1,NK
-      DO K=1,NK
-      OSII(N,L,K)=CI(L,K)
-      END DO
-   17 CONTINUE
-C 
-   20 CONTINUE
-C
-C     * FILL IN FULL-TRIANGLE ARRAY EQUIVILENT FOR FUTURE US IN LINCAL3/
-C     * NOUVAL3.
-C
-      DO 50 M=1,LM
-        MS=MINDEX(M)
-        MNL=LSR(1,M)
-        MNR=LSR(1,M+1)-1
-        DO 40 MN=MNL,MNR
-          NS = MS + (MN-MNL)
-          DEL2LA(MN) = DEL2(NS)
-          DO 30 L=1,NK
-          DO K=1,NK
-            OSIILA(MN,L,K) = OSII(NS,L,K)
-          END DO
-   30     CONTINUE
-   40   CONTINUE 
-   50 CONTINUE
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+  real, dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
+  real, dimension(la) :: del2la !< Variable description\f$[units]\f$
+  real, dimension(nmax,nk,nk) :: osii !< Variable description\f$[units]\f$
+  real, dimension(nmax) :: del2 !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: ci !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: trav !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: am !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
+  real, dimension(nk) :: ag !< Variable description\f$[units]\f$
+  real, dimension(nk) :: bg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: ah !< Variable description\f$[units]\f$
+  real, dimension(nk) :: bh !< Variable description\f$[units]\f$
+  real, dimension(nk) :: dsg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: dsh !< Variable description\f$[units]\f$
+  real, dimension(nk) :: dlnsg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: a1sg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: a2sg !< Variable description\f$[units]\f$
+
+  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  stoit    =ptoit/psref
+  sgb1     =ag(1)/psref+bg(1)
+  shb1     =ah(1)/psref+bh(1)
+  dsg(1)   =sgb1-stoit
+  dsh(1)   =shb1-stoit
+  dlnsg(1) =log(shb1/stoit)
+  d1sg1    =sgb1-stoit
+  d2sg1    =0.
+  a1sg(1)  =alfmod*d1sg1+sgb1*log(shb1/sgb1)-stoit*dlnsg(1)
+  a2sg(1)  =0.
+
+  do k=2,nk
+    sgbk    =ag(k)  /psref+bg(k)
+    sgbkm   =ag(k-1)/psref+bg(k-1)
+    shbk    =ah(k)  /psref+bh(k)
+    shbkm   =ah(k-1)/psref+bh(k-1)
+    dsg(k)  =sgbk -sgbkm
+    dsh(k)  =shbk -shbkm
+    d1sgk   =sgbk -shbkm
+    d2sgk   =shbkm-sgbkm
+    dlnsg(k)=log(shbk/shbkm)
+    a1sg(k) =d1sgk +sgbk *log(shbk /sgbk) -sgbkm*dlnsg(k)
+    a2sg(k) =d2sgk -sgbkm*log(shbkm/sgbkm)
+  end do ! loop 10
+
+  !     * partie triangulaire superieure de am, bm, cm
+
+  do k=1,nk-1
+    kp=k+1
+    do l=kp,nk
+      am(l,k) =r*dlnsg(l)
+      bm(l,k) =0.
+      bm(kp,k)=rscp*tref*a2sg(kp)/dsh(k)
+      cm(l,k) =dsg(l)
+    end do
+  end do ! loop 11
+
+  !     * partie triangulaire inferieure de am, bm, cm
+
+  do k=2,nk
+    km=k-1
+    do l=1,km
+      am(l,k) =0.
+      am(km,k)=r*a2sg(k)/dsg(k)
+      bm(l,k) =rscp*dlnsg(k)/dsh(k)*tref*dsg(l)
+      cm(l,k) =dsg(l)
+    end do
+  end do ! loop 12
+
+  !     * partie diagonale am, bm, cm
+
+  do k=1,nk
+    am(k,k)=r*a1sg(k)/dsg(k)
+    bm(k,k)=rscp*tref*a1sg(k)/dsh(k)
+    cm(k,k)=dsg(k)
+  end do ! loop 13
+  !
+  !      do 101 k=1,nk
+  !  101 print*," AM(L,",k,")= ",(am(l,k),l=1,nk)
+  !      do 102 k=1,nk
+  !  102 print*," BM(L,",k,")= ",(bm(l,k),l=1,nk)
+  !      do 103 k=1,nk
+  !  103 print*," CM(L,",k,")= ",(cm(l,k),l=1,nk)
+  !
+  am2=1./(a*a)
+  do n=1,nmax
+    !
+    del2(n)=-float(n*(n-1))*am2
+
+    !       la matrice unitaire
+
+    do k=1,nk
+      do l=1,nk
+        ci(l,k)=0.
+      end do
+    end do ! loop 14
+    do k=1,nk
+      ci(k,k)=1.
+    end do ! loop 15
+
+    !     * a matrice du scheme semi-implicite
+
+    do k=1,nk
+      do l=1,nk
+        ci(l,k)=ci(l,k)-dt*dt*del2(n)*r*tref*cm(l,k)
+        do m=1,nk
+          ci(l,k)=ci(l,k)-dt*dt*del2(n)*am(m,k)*bm(l,m)
+        end do
+      end do
+    end do ! loop 16
+    !
+    !      PRINT*," NOMBRE D'ONDE= ",N-1
+    !      do 104 k=1,nk
+    !  104 print*," CI(L,",k,")= ",(ci(l,k),l=1,nk)
+
+    !     * la matrice inverse du scheme semi-implicite
+
+    !     eps = smach(2)
+    !     call minv(ci,nk,nk,trav,det,eps,0,1)
+    det1=0.0
+    call linv3f(ci,trav,1,nk,nk,det1,det2,trav,ier)
+    if (ier==130) then
+      print *,' MATRIX CI IS ALGORITHMICALLY SINGULAR '
+      call xit('MATCALH',-1)
+    end if
+    det=det1*(2**det2)
+    if (det<1.e-15) print*,' MATRIX CI, DETERMINANT = ',det
+    !
+    do l=1,nk
+      do k=1,nk
+        osii(n,l,k)=ci(l,k)
+      end do
+    end do ! loop 17
+    !
+  end do ! loop 20
+  !
+  !     * fill in full-triangle array equivilent for future us in lincal3/
+  !     * nouval3.
+  !
+  do m=1,lm
+    ms=mindex(m)
+    mnl=lsr(1,m)
+    mnr=lsr(1,m+1)-1
+    do mn=mnl,mnr
+      ns = ms + (mn-mnl)
+      del2la(mn) = del2(ns)
+      do l=1,nk
+        do k=1,nk
+          osiila(mn,l,k) = osii(ns,l,k)
+        end do
+      end do ! loop 30
+    end do ! loop 40
+  end do ! loop 50
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

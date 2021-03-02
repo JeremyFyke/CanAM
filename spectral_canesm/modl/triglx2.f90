@@ -1,99 +1,98 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TRIGLX2(NLATH,ILAT,SR,WR,CR,RADR,WOSQ,
-     1                   SRX,WRX,CRX,RADRX,WOSQX,PI) 
-C
-C     * JUN 12/06 - M. LAZARE. NEW VERSION FOR GCM15F:
-C     *                        - PASSES IN PI AND REMOVES
-C     *                          "PARAMS" COMMON BLOCK.
-C     * JUN 30/03 - M. LAZARE. PREVIOUS VERSION TRIGLX:
-C     *                        LIKE PREVIOUS VERSION TRIGL, EXCEPT
-C     *                        ONLY GENERATES FIELDS FOR A GIVEN
-C     *                        NODE, BASED ON "MPINFO".
-C     * JUL 14/92 - E. CHAN. PREVIOUS VERSION TRIGL.
-C
-C     * THE ARGUMENT LIST IS THE SAME AS FOR GAUSSG.
-C     * GAUSSG FILLS ONLY THE N HEM ORDERED N TO S. 
-C     * THIS ROUTINE MAKES THE ARRAYS GLOBAL AND ORDERED FROM S TO N. 
-C     *      SR=SIN(LAT),  CR=COS(LAT),  RADR=LATITUDE IN RADIANS.
-C     *      WR = GAUSSIAN WEIGHTS,  WOSQ = WR/(SR**2). 
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
-C
-      REAL*8 SR(1)      !<Variable description\f$[units]\f$
-      REAL*8 WR(1)      !<Variable description\f$[units]\f$
-      REAL*8 CR(1)      !<Variable description\f$[units]\f$
-      REAL*8 RADR(1)    !<Variable description\f$[units]\f$
-      REAL*8 WOSQ(1)    !<Variable description\f$[units]\f$
-      REAL*8 SRX(1)     !<Variable description\f$[units]\f$
-      REAL*8 WRX(1)     !<Variable description\f$[units]\f$
-      REAL*8 CRX(1)     !<Variable description\f$[units]\f$
-      REAL*8 RADRX(1)   !<Variable description\f$[units]\f$
-      REAL*8 WOSQX(1)   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      INTEGER*4 MYNODE 
-C
-      COMMON /MPINFO/ MYNODE
-C-------------------------------------------------------------------- 
-C     * FIRST MAKE S-N COMPLETE GRID.
-C     * CRX,WRX,WOSQX ARE SYMMETRIC ABOUT THE EQUATOR. 
-C     * SRX AND RADRX ARE ANTISYMMETRIC. 
-C 
-      PIH=3.14159265/2. 
-      NLAT=NLATH*2
-C
-      DO 150 J=1,NLATH
-        K=NLAT+1-J
-        CRX(K)   = CRX(J) 
-        WRX(K)   = WRX(J) 
-        WOSQX(K) = WOSQX(J) 
-        SRX(K)   = SRX(J) 
-        SRX(J)   =-SRX(J)
-        RADRX(K) = PIH-RADRX(J) 
-        RADRX(J) =-RADRX(K)
-  150 CONTINUE
-C
-C     * NOTE THAT ONLY THE VALUES RELEVANT TO THE NODE ARE OBTAINED!
-C     * MPI HOOK.
-C
-      JSTART=MYNODE*ILAT+1
-      JEND  =MYNODE*ILAT+ILAT
-      NL=0       
-C
-      DO 200 J=1,NLAT
-        IF(J.GE.JSTART .AND. J.LE.JEND) THEN  
-          NL       = NL+1
-          CR(NL)   = CRX(J) 
-          WR(NL)   = WRX(J) 
-          WOSQ(NL) = WOSQX(J) 
-          SR(NL)   = SRX(J) 
-          RADR(NL) = RADRX(J) 
-        ENDIF
-  200 CONTINUE
-C
-      RETURN
-      END 
+subroutine triglx2(nlath,ilat,sr,wr,cr,radr,wosq, &
+                         srx,wrx,crx,radrx,wosqx,pi)
+  !
+  !     * jun 12/06 - m. lazare. new version for gcm15f:
+  !     *                        - passes in pi and removes
+  !     *                          "PARAMS" common block.
+  !     * jun 30/03 - m. lazare. previous version triglx:
+  !     *                        like previous version trigl, except
+  !     *                        only generates fields for a given
+  !     *                        node, based on "MPINFO".
+  !     * jul 14/92 - e. chan. previous version trigl.
+  !
+  !     * the argument list is the same as for gaussg.
+  !     * gaussg fills only the n hem ordered n to s.
+  !     * this routine makes the arrays global and ordered from s to n.
+  !     *      sr=sin(lat),  cr=cos(lat),  radr=latitude in radians.
+  !     *      wr = gaussian weights,  wosq = wr/(sr**2).
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real*8 , dimension(1) :: sr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: cr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: radr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wosq !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: srx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wrx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: crx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: radrx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wosqx !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  integer*4 :: mynode !<
+  !
+  common /mpinfo/ mynode
+  !--------------------------------------------------------------------
+  !     * first make s-n complete grid.
+  !     * crx,wrx,wosqx are symmetric about the equator.
+  !     * srx and radrx are antisymmetric.
+  !
+  pih=3.14159265/2.
+  nlat=nlath*2
+  !
+  do j=1,nlath
+    k=nlat+1-j
+    crx(k)   = crx(j)
+    wrx(k)   = wrx(j)
+    wosqx(k) = wosqx(j)
+    srx(k)   = srx(j)
+    srx(j)   =-srx(j)
+    radrx(k) = pih-radrx(j)
+    radrx(j) =-radrx(k)
+  end do ! loop 150
+  !
+  !     * note that only the values relevant to the node are obtained !
+  !     * mpi hook.
+  !
+  jstart=mynode*ilat+1
+  jend  =mynode*ilat+ilat
+  nl=0
+  !
+  do j=1,nlat
+    if (j>=jstart .and. j<=jend) then
+      nl       = nl+1
+      cr(nl)   = crx(j)
+      wr(nl)   = wrx(j)
+      wosq(nl) = wosqx(j)
+      sr(nl)   = srx(j)
+      radr(nl) = radrx(j)
+    end if
+  end do ! loop 200
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

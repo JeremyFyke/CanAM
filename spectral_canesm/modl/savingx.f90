@@ -1,62 +1,65 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!        
-      SUBROUTINE SAVINGX (LSAV,ISAV,IDT,NUMSEC) 
-C 
-C     * DEC 03/2007 - L.SOLHEIM/M.LAZARE. NEW VERSION WITH "IMPLICT NONE"
-C     *                                   AND MOST VARIABLES PROMOTED
-C     *                                   TO INTEGER*8 TO PREVENT OVERFLOW
-C     *                                   IN 32-BIT MODE
-C     * NOV 18/82 - R.LAPRISE. PREVIOUS VERSION SAVING.
-C
-C     * SET LOGICAL SWITCH ON THE BASIS OF
-C     * ISAV, THE SAVING INTERVAL IN NUMBER OF TIMESTEP,
-C     * IDT, THE LENGTH OF THE TIMESTEP, AND
-C     * NUMSEC, THE ELAPSED TIME FROM THE BEGINNING OF THE SIMULATION.
-C     * AT THE BEGINNING OF A NEW RUN, NO FIELD IS SAVED 
-C 
-      IMPLICIT NONE
+!
+subroutine savingx (lsav,isav,idt,numsec)
+  !
+  !     * dec 03/2007 - l.solheim/m.lazare. new version with "IMPLICT NONE"
+  !     *                                   and most variables promoted
+  !     *                                   to integer*8 :: to prevent overflow
+  !     *                                   in 32-bit mode
+  !     * nov 18/82 - r.laprise. previous version saving.
+  !
+  !     * set logical :: switch on the basis of
+  !     * isav, the saving interval in number of timestep,
+  !     * idt, the length of the timestep, and
+  !     * numsec, the elapsed time from the beginning of the simulation.
+  !     * at the beginning of a new run, no field is saved
+  !
+  implicit none
 
-      INTEGER*8 :: NUMSEC       !<Variable description\f$[units]\f$
-      INTEGER*8 :: NUMSECI,INTSAV,MODNOW,MODNXT
-      INTEGER   :: ISAV         !<Variable description\f$[units]\f$
-      INTEGER   :: IDT          !<Variable description\f$[units]\f$
-      LOGICAL   :: LSAV         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  integer*8 :: numsec !< Variable description\f$[units]\f$
+  integer*8 :: numseci !<
+  integer*8 :: intsav !<
+  integer*8 :: modnow !<
+  integer*8 :: modnxt !<
+  integer   :: isav !< Variable description\f$[units]\f$
+  integer   :: idt !< Variable description\f$[units]\f$
+  logical   :: lsav !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C---------------------------------------------------------------------
-      LSAV=.FALSE.
-      IF(ISAV.GT.0) THEN 
-C 
-      INTSAV=ISAV*IDT
-      NUMSECI=NUMSEC+IDT 
-      MODNOW=MOD(NUMSEC ,INTSAV) 
-      MODNXT=MOD(NUMSECI,INTSAV) 
-      IF  ( ISAV  .EQ.1 
-     1 .OR. MODNOW.LE.0 
-     2 .OR.(MODNXT-MODNOW.LT.IDT .AND. MODNXT.NE.0)) LSAV=.TRUE.
-C 
-      END IF
-      RETURN
-      END 
+  !---------------------------------------------------------------------
+  lsav=.false.
+  if (isav>0) then
+    !
+    intsav=isav*idt
+    numseci=numsec+idt
+    modnow=mod(numsec ,intsav)
+    modnxt=mod(numseci,intsav)
+    if  (isav  ==1 &
+        .or. modnow<=0 &
+        .or.(modnxt-modnow<idt .and. modnxt/=0)) lsav=.true.
+    !
+  end if
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

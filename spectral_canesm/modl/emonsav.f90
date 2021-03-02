@@ -1,56 +1,58 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!    
-      SUBROUTINE EMONSAV(LSEMON,IDAY,NSECS,DELT)
-C
-C     * DEC 12/2018 - S.KHARIN. NEW ROUTINE TO CALCULATE LOGICAL
-C     *                         SWITCH FOR END OF MONTH.
-C
-C     * LSEMON = LOGICAL SWITCH FOR END OF A MONTH.
-C     * IDAY   = DAY OF THE YEAR.
-C     * NSECS  = NUMBER OF SECONDS ELAPSED IN THE CURRENT DAY. 
-C     * DELT   = MODEL TIMESTEP LENGTH (SECONDS). 
-C
-      IMPLICIT NONE
+!
+subroutine emonsav(lsemon,iday,nsecs,delt)
+  !
+  !     * dec 12/2018 - s.kharin. new routine to calculate logical
+  !     *                         switch for end of month.
+  !
+  !     * lsemon = logical :: switch for end of a month.
+  !     * iday   = day of the year.
+  !     * nsecs  = number of seconds elapsed in the current day.
+  !     * delt   = model timestep length (seconds).
+  !
+  implicit none
 
-      LOGICAL LSEMON    !<Variable description\f$[units]\f$
-      INTEGER IDAY      !<Variable description\f$[units]\f$
-      INTEGER NSECS     !<Variable description\f$[units]\f$
-      REAL DELT         !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  logical :: lsemon !< Variable description\f$[units]\f$
+  integer :: iday !< Variable description\f$[units]\f$
+  integer :: nsecs !< Variable description\f$[units]\f$
+  real :: delt !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      INTEGER MONTHEND(12),IDT,I
-      DATA MONTHEND/31,59,90,120,151,181,212,243,273,304,334,365/
-C-------------------------------------------------------------------- 
-      LSEMON=.FALSE.
-      IDT=NINT(DELT)
-      DO I=1,12
-        IF((IDAY-1)*86400+NSECS.EQ.MONTHEND(I)*86400-IDT)THEN
-          LSEMON=.TRUE.
-          EXIT
-        ENDIF
-      ENDDO
-      RETURN
-C-------------------------------------------------------------------- 
-      END 
+  integer :: monthend(12) !<
+  integer :: idt !<
+  integer :: i !<
+  data monthend/31,59,90,120,151,181,212,243,273,304,334,365/
+  !--------------------------------------------------------------------
+  lsemon=.false.
+  idt=nint(delt)
+  do i=1,12
+    if ((iday-1)*86400+nsecs==monthend(i)*86400-idt) then
+      lsemon=.true.
+      exit
+    end if
+  end do
+  return
+  !--------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

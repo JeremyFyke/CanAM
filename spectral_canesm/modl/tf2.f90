@@ -1,46 +1,45 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TF2 (X,XM,F,ISIZ)
-C 
-C     * OCT 26/87 - R.LAPRISE.
-C     * APPLY SECOND PART OF TIME FILTER TO SPECTRAL VARIABLE X(ISIZ).
-C     * F  IS THE TIME FILTER COEFFICIENT.
-C     * XM IS X'(K-1) ON INPUT AND X''(K-1) ON OUTPUT.
-C     * X  IS X (K).
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine tf2 (x,xm,f,isiz)
+  !
+  !     * oct 26/87 - r.laprise.
+  !     * apply second part of time filter to spectral variable x(isiz).
+  !     * f  is the time filter coefficient.
+  !     * XM IS X'(K-1) ON INPUT AND X''(K-1) ON OUTPUT.
+  !     * x  is x (k).
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      COMPLEX X(ISIZ)   !<Variable description\f$[units]\f$
-      COMPLEX XM(ISIZ)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  complex :: x(isiz) !< Variable description\f$[units]\f$
+  complex :: xm(isiz) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-----------------------------------------------------------------------
-      DO 100 I=1,ISIZ 
-         XM(I) = XM(I) + F*X(I) 
-  100 CONTINUE
-C 
-      RETURN
-      END 
+  !-----------------------------------------------------------------------
+  do i=1,isiz
+    xm(i) = xm(i) + f*x(i)
+  end do ! loop 100
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

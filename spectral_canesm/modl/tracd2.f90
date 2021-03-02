@@ -1,57 +1,56 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TRACD2 (TRAC,LA,ILEV,S,GRAV,KOUNT,IEPR,ITRAC,TRACOL) 
-C 
-C     * SEP 03/88 - M.LAZARE.  TRACOL IS NOW WORK ARRAY INSTEAD OF
-C     *                        HARD-COATED DIMENSION. 
-C     * MAR 03/85 - R.LAPRISE. ORIGINAL ROUTINE TRACDIA.
-C 
-C     * COMPUTE AND PRINT LAYER AND GLOBAL AVERAGES OF TRACER 
-C     * WHEN ITRAC.NE.0.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine tracd2 (trac,la,ilev,s,grav,kount,iepr,itrac,tracol)
+  !
+  !     * sep 03/88 - m.lazare.  tracol is now work array instead of
+  !     *                        hard-coated dimension.
+  !     * mar 03/85 - r.laprise. original routine tracdia.
+  !
+  !     * compute and print layer and global averages of tracer
+  !     * when itrac/=0.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      COMPLEX TRAC(LA,ILEV)     !<Variable description\f$[units]\f$
-C      
-      REAL TRACOL(ILEV)         !<Variable description\f$[units]\f$
-      REAL S(1)                 !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  complex :: trac(la,ilev) !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilev) :: tracol !< Variable description\f$[units]\f$
+  real, dimension(1) :: s !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-------------------------------------------------------------------------
-      IF(ITRAC.EQ.0 .OR. IEPR.EQ.0)RETURN 
-      IF(MOD(KOUNT,IEPR).NE.0)     RETURN 
-C 
-      TRACTOT=0.
-      DO 200 L=1,ILEV 
-      TRACOL(L)=REAL(TRAC(1,L))/(SQRT(2.)*GRAV) 
-      TRACTOT=TRACTOT+TRACOL(L)*(S(L+1)-S(L)) 
-  200 CONTINUE
-C 
-      WRITE(6,6000)TRACTOT,(L,TRACOL(L),L=1,ILEV) 
-      RETURN
-C-------------------------------------------------------------------------
- 6000 FORMAT('0TOTAL TRACER=',7X,E15.7,/,(I6,2X,E15.7))
-      END 
+  !-------------------------------------------------------------------------
+  if (itrac==0 .or. iepr==0)return
+  if (mod(kount,iepr)/=0)     return
+  !
+  tractot=0.
+  do l=1,ilev
+    tracol(l)=real(trac(1,l))/(sqrt(2.)*grav)
+    tractot=tractot+tracol(l)*(s(l+1)-s(l))
+  end do ! loop 200
+  !
+  write(6,6000)tractot,(l,tracol(l),l=1,ilev)
+  return
+  !-------------------------------------------------------------------------
+  6000 format('0TOTAL TRACER=',7x,e15.7,/,(i6,2x,e15.7))
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

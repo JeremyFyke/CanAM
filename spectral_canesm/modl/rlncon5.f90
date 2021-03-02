@@ -1,143 +1,142 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE RLNCON5(TENER,TFICQ,QSRCRAT,QSRCRM1,WPP,WP0,WPM,   
-     1                   TFICQM,ITRADV,ITRVAR,DELT,FS,KOUNT,DOFILTR,
-     2                   QSRC0,QSRCM,QSCL0,QSCLM,
-     3                   QTOT,SCAL,SMIN) 
-C
-C     * APR 25/10 - M.LAZARE.    NEW VERSION FOR GCM15I:
-C     *                          - CALCULATION OF QSRCRAT AND QSRC0
-C     *                            ONLY DONE IF QTOT>0.
-C     * MAY 05/03 - K.VONSALZEN. PREVIOUS VERSION RLNCON4 FROM GCM14
-C     *                          THROUGH GCM15H:
-C     *                          - CORRECT PROBLEMS WITH MASS FIXER.
-C     *                          - ADD CALCULATION OF QSRC0.
-C     *                          - "ITRADV" AND "ITRVAR" PASSED IN AND
-C     *                            USED TO DEFINE PROPER DEFAULT
-C     *                            (NON-ADVECTING) FOR QSRCRAT, DEPENDING
-C     *                            ON WHETHER ITRVAR=SL3D OR ITRVAR=SLQB.
-C     * SEP 30/99 - M.LAZARE. PREVIOUS VERSION RLNCON3 FOR GCM13.
-C     * NOV. 18/97  - R. HARVEY/ PREVIOUS VERSION RLNCON2 FOR GCM12.
-C     *               M. HOLZER. 
-C
-C     * SUBROUTINE QUI CALCULE L'EXCES OU LE DEFICIT DE MASSE DE CHACUN DES 
-C     * TRACEURS A CHAQUE PAS DE TEMPS
-  
-C     *   TENER    MASSE GLOBALE DE LA QUANTITE X AU TEMPS T AVANT CORRECTION 
-C     *   TFICQ    MASSE Y AJOUTEE AU SYSTEME DANS L'INTERVALLE DE TEMPS DT 
-C     *            PRECEDENT, DUE A LA PRESENCE DES TERMES DE SOURCE. 
-C     *     WP0    MASSE GLOBALE DE LA QUANTITE X AU TEMPS T TELLE QUE PREDIT 
-C     *            AU TEMPS T-DT. 
-C     *     WPP    ESTIMATION DE LA MASSE DE X AU TEMPS T+DT
-C     * QSRCRAT    CORRECTION APPORTEE A LA MASSE GLOBALE AU TEMPS T
-C     * QSRCRM1    CORRECTION APPORTEE A LA MASSE GLOBALE AU TEMPS T-1
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      LOGICAL DOFILTR   !<Variable description\f$[units]\f$
-      LOGICAL PNT       !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine rlncon5(tener,tficq,qsrcrat,qsrcrm1,wpp,wp0,wpm, &
+                         tficqm,itradv,itrvar,delt,fs,kount,dofiltr, &
+                         qsrc0,qsrcm,qscl0,qsclm, &
+                         qtot,scal,smin)
+  !
+  !     * apr 25/10 - m.lazare.    new version for gcm15i:
+  !     *                          - calculation of qsrcrat and qsrc0
+  !     *                            only done if qtot>0.
+  !     * may 05/03 - k.vonsalzen. previous version rlncon4 from gcm14
+  !     *                          through gcm15h:
+  !     *                          - correct problems with mass fixer.
+  !     *                          - add calculation of qsrc0.
+  !     *                          - "ITRADV" and "ITRVAR" passed in and
+  !     *                            used to define proper default
+  !     *                            (non-advecting) for qsrcrat, depending
+  !     *                            on whether itrvar=sl3d or itrvar=slqb.
+  !     * sep 30/99 - m.lazare. previous version rlncon3 for gcm13.
+  !     * nov. 18/97  - r. harvey/ previous version rlncon2 for gcm12.
+  !     *               m. holzer.
+  !
+  !     * SUBROUTINE QUI CALCULE L'EXCES OU LE DEFICIT DE MASSE DE CHACUN DES
+  !     * traceurs a chaque pas de temps
 
-      DATA PNT /.FALSE./    
-C---------------------------------------------------------------------- 
-C     * QSRCRAT=0 FROM "INIT" COMMON DECK AT KOUNT=0,
-C     * FOR GENERAL CONSERVATION DONE ON PHYSICS GRID.
-C
-      IF(KOUNT.EQ.0) THEN 
-         WP0=TENER
-         WPM=TENER
-         TFICQM=TFICQ 
-         IF(ITRVAR.EQ.NC4TO8("SL3D") .OR. ITRVAR.EQ.NC4TO8("SLQB"))
-     1      QSRCRAT=1.
-         QSRCRM1=QSRCRAT
-         QSRCM=QSRC0
-         QSCLM=QSCL0
-         WPP=WP0 + DELT*TFICQ
-      ELSE
-         DOFILTR=.TRUE.                    
-         TEMP=WPP 
-         WPM=WP0
-         WP0=TEMP 
-         WPP=WPM + 2.*DELT*TFICQ 
-         IF(PNT) WRITE(*,*) ' 2.*DELT*TFICQ',2.*DELT*TFICQ
-C
-         IF(TFICQM.EQ.0.0 .AND. TFICQ.NE.0.0) THEN
-             IF(PNT) PRINT *,' INJECTION OF TRACER AT NEXT TIME STEP.'
-             IF(PNT) PRINT *,' TIME FILTER NOT DONE FOR XP0.'
-             DOFILTR=.FALSE.
-         ENDIF
-         TFICQM=TFICQ 
-         QSRCRM1=QSRCRAT
-         QSRCM=QSRC0
-         QSCLM=QSCL0
-C
-         IF(PNT) WRITE(*,*) ' ****KOUNT=', KOUNT
-         IF(PNT) WRITE(*,*) ' TENER=',TENER
-         IF(PNT) WRITE(*,*) ' WPM,WP0,WPP = ', WPM,WP0,WPP
+  !     *   tener    masse globale de la quantite x au temps t avant correction
+  !     *   TFICQ    MASSE Y AJOUTEE AU SYSTEME DANS L'INTERVALLE DE TEMPS DT
+  !     *            precedent, due a la presence des termes de source.
+  !     *     wp0    masse globale de la quantite x au temps t telle que predit
+  !     *            au temps t-dt.
+  !     *     wpp    estimation de la masse de x au temps t+dt
+  !     * qsrcrat    correction apportee a la masse globale au temps t
+  !     * qsrcrm1    correction apportee a la masse globale au temps t-1
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  logical :: dofiltr !< Variable description\f$[units]\f$
+  logical :: pnt !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C===     INFLAG = 0
-         IF((WP0.EQ. 0.0).AND.(TENER.GT.0.0)) THEN
-             IF(PNT) WRITE(*,*) ' INJECTION AT KOUNT=', KOUNT
-             WP0=WPP
-             IF(PNT) WRITE(*,*) ' TIME FILTER NOT DONE FOR XP0.'
-C===         INFLAG = 1
-             DOFILTR=.FALSE.
-         ENDIF
-C
-         IF(TENER .GT. 0. .AND. ITRADV.NE.0 .AND. QTOT .GT. 0.) THEN
-           QSRCRAT=WPP/TENER
-           QSRCRAT=MAX(QSRCRAT,0.01)
-           QSRCRAT=MIN(QSRCRAT,100.)
-           QSRC0=TENER/QTOT
-         ELSE
-           IF(PNT) WRITE(*,*) ' IN RLNCONS TENER=',TENER
-           IF(PNT) WRITE(*,*) ' QSRCRAT SET TO UNITY'
-           QSRCRAT=1.
-           QSRC0=1.  
-         ENDIF
-         QSCL0=0.
-         IF (QSRCRAT.LT.1.) THEN
-           QSCL0=((1.-SMIN)/(1.-QSRCRAT)-QSRC0*SCAL)/(1.-QSRC0*SCAL)
-           QSCL0=MAX(MIN(QSCL0,1.),0.)
-         END IF
-C
-         IF(PNT) WRITE(*,*) ' QSRCRAT=', QSRCRAT
-C 
-C        * FOLLOWING LINE IS TO BE INCLUDED IF DESIRE TIME
-C        * FILTER.
-C 
-         IF(PNT)                      THEN
-           IF(DOFILTR) PRINT *,' TIME FILTER DONE FOR XP0.'
-           IF(.NOT.DOFILTR) PRINT *,' TIME FILTER NOT DONE FOR XP0.'
-         ENDIF
-         IF(DOFILTR) THEN
-             WP0=FS*WPP + (1.-2.*FS)*WP0 + FS*WPM
-         ENDIF
-C 
-      ENDIF 
-  
-      RETURN
-      END 
+  data pnt /.false./
+  !----------------------------------------------------------------------
+  !     * qsrcrat=0 from "INIT" common deck at kount=0,
+  !     * for general conservation done on physics grid.
+  !
+  if (kount==0) then
+    wp0=tener
+    wpm=tener
+    tficqm=tficq
+    if (itrvar==nc4to8("SL3D") .or. itrvar==nc4to8("SLQB")) &
+        qsrcrat=1.
+    qsrcrm1=qsrcrat
+    qsrcm=qsrc0
+    qsclm=qscl0
+    wpp=wp0 + delt*tficq
+  else
+    dofiltr=.true.
+    temp=wpp
+    wpm=wp0
+    wp0=temp
+    wpp=wpm + 2.*delt*tficq
+    if (pnt) write(*,*) ' 2.*DELT*TFICQ',2.*delt*tficq
+    !
+    if (tficqm==0.0 .and. tficq/=0.0) then
+      if (pnt) print *,' INJECTION OF TRACER AT NEXT TIME STEP.'
+      if (pnt) print *,' TIME FILTER NOT DONE FOR XP0.'
+      dofiltr=.false.
+    end if
+    tficqm=tficq
+    qsrcrm1=qsrcrat
+    qsrcm=qsrc0
+    qsclm=qscl0
+    !
+    if (pnt) write(*,*) ' ****KOUNT=', kount
+    if (pnt) write(*,*) ' TENER=',tener
+    if (pnt) write(*,*) ' WPM,WP0,WPP = ', wpm,wp0,wpp
+
+    !===     inflag = 0
+    if ((wp0== 0.0).and.(tener>0.0)) then
+      if (pnt) write(*,*) ' INJECTION AT KOUNT=', kount
+      wp0=wpp
+      if (pnt) write(*,*) ' TIME FILTER NOT DONE FOR XP0.'
+      !===         inflag = 1
+      dofiltr=.false.
+    end if
+    !
+    if (tener > 0. .and. itradv/=0 .and. qtot > 0.) then
+      qsrcrat=wpp/tener
+      qsrcrat=max(qsrcrat,0.01)
+      qsrcrat=min(qsrcrat,100.)
+      qsrc0=tener/qtot
+    else
+      if (pnt) write(*,*) ' IN RLNCONS TENER=',tener
+      if (pnt) write(*,*) ' QSRCRAT SET TO UNITY'
+      qsrcrat=1.
+      qsrc0=1.
+    end if
+    qscl0=0.
+    if (qsrcrat<1.) then
+      qscl0=((1.-smin)/(1.-qsrcrat)-qsrc0*scal)/(1.-qsrc0*scal)
+      qscl0=max(min(qscl0,1.),0.)
+    end if
+    !
+    if (pnt) write(*,*) ' QSRCRAT=', qsrcrat
+    !
+    !        * following line is to be included if desire time
+    !        * filter.
+    !
+    if (pnt) then
+      if (dofiltr) print *,' TIME FILTER DONE FOR XP0.'
+      if (.not.dofiltr) print *,' TIME FILTER NOT DONE FOR XP0.'
+    end if
+    if (dofiltr) then
+      wp0=fs*wpp + (1.-2.*fs)*wp0 + fs*wpm
+    end if
+    !
+  end if
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

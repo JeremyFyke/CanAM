@@ -1,244 +1,243 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NOUVAL3( ZP, DP, TP, QP, LPSP, XP, ITRAC, NTRAC,
-     2                   IR1, LA, LM, LSR, NK, NM, NMAX,
-     3                   RZ, RD, RT, RQ, RPS, RX, 
-     4                   SSDPK, SSRTK,
-     5                   OSIILA, DEL2LA,
-     6                   AM, BM, CM,
-     7                   PHIS,TREF,R,DT)
+subroutine nouval3(zp, dp, tp, qp, lpsp, xp, itrac, ntrac, &
+                         ir1, la, lm, lsr, nk, nm, nmax, &
+                         rz, rd, rt, rq, rps, rx, &
+                         ssdpk, ssrtk, &
+                         osiila, del2la, &
+                         am, bm, cm, &
+                         phis,tref,r,dt)
 
-C     * FEB 02/94 - M.LAZARE. USE TRIANGULAR-FILLED "DEL2LA"/"OSIILA" 
-C     *                       INSTEAD OF "DEL2"/"OSII" TO OPTIMIZE LOOPS
-C     *                       1001-1003 AND 2002.. 
-C     * AUG 14/90 - J-D.GRANDPRE. - PREVIOUS VERSION NOUVAL2.
-C 
-C     * MODELE SPECTRAL,SEMI-IMPLICITE,ELEMENTS FINIS CONSTANTS NOUVAL
-C     * SOLUTION DU SCHEME SEMI-IMPLICITE 
-C     * ON COMBINE LES COTES DROITS RD, RT ET RPS ET
-C     * ON MULTIPLIE LE RESULTAT PAR OSII (CALCULE PAR MATCAL)
-C     * POUR OBTENIR D+, ON SUBSTITUE ENSUITE D+ DANS L'EQN 
-C     * THERMODYNAMIQUE POUR OBTENIR T+ ET DANS L'EQN DE
-C     * CONTINUITE POUR OBTENIR LPS+. 
-C 
-C     ON CALCULE LES QUANTITES
-C 
-C S          ZP(MN,K)        : Z+, TOURBILLON A T+DT. 
-C S          DP(MN,K)        : D+, DIVERGENCE A T+DT. 
-C S          TP(MN,K)        : T+, TEMPERATURE A T+DT.
-C S          QP(MN,KM)       : Q+, VARIABLE HUMIDITE A T+DT.
-C S          XP(MN,K)        : X+, F(TRACEUR) A T+DT. 
-C S          LPSP(MN)        : LPS+, LOG DE LA PRESSION DE SURFACE A T
-C 
-C    POUR CHAQUE COMPOSANTE SPECTRALE MN ET CHAQUE COUCHE K 
-C 
-C E          IR1             : IR1=LRS(1), LONGUEUR MAX. DE LA COLONNE M
-C E          KHEM            :  0 (GLOBAL), 1 (HEMIS. N.), 2 (HEMIS. S.)
-C E          LA              : NOMBRE TOTAL DE COMPOSANTES SPECTRALES 
-C E          LM              : (NOMBRE D'ONDE EST-OUEST MAXIMUM+1)
-C E          LRA(M)          : NOMBRE DE COMP. SPECT. ANTIS. D'ORDRE M. 
-C E          LRS(M)          : NOMBRE DE COMP. SPECT. SYM. D'ORDRE M. 
-C E          NK              : NOMBRE DE COUCHES. 
-C E          NM              : NOMBRE DE COUCHES D'HUMIDITIE. 
-C E          NMAX            : (VALEUR  MAXIMUM DE N)+1 
-C 
-C     A PARTIR DES DONNEES D'ENTREE 
-C 
-C E          RZ(MN,K)        : COTE DROIT, EQUATION DU TOURBILLON.
-C E          RD(MN,K)        : COTE DROIT, EQUATION DE LA DIVERGENCE. 
-C E          RT(MN,K)        : COTE DROIT, EQUATION THERMODYNAMIQUE.
-C E          RQ(MN,KM)       : COTE DROIT, EQUATION D'HUMIDITE. 
-C E          RX(MN,K)        : COTE DROIT, EQUATION DU TRACEUR. 
-C E          RPS(MN)         : COTE DROIT, EQUATION DE CONTINUITE.
-C E          PHIS(MN)        : GEOPOTENTIEL DE SURFACE
-C 
-C     ON SE SERT DES CHAMPS DE TRAVAIL SUIVANTS 
-C     SSDPK ET SSRTK PEUVENT ETRE EQUIVALENCES DANS L'APPEL.
-C 
-C E          SSDPK(MN)       : SOMME DES COUCHES 1 A K DE D+*DSIGMA.
-C E          SSRTK(MN)       : SOMME DE K+1 A NK DE R*DLNSIGMA*RT.
-C 
-C     ON SE SERT AUSSI DES PARAMETRES SUIVANTS
-C 
-C E          OSII(N,K,K)     : MATRICE INVERSE DANS L'EQUATION DE DIVERG
-C E          FDIF(N)         : CONSTANTE DE DIFFUSION HORIZ.
-C E          DEL2(N+1)         : -N(N+1)/A**2.
-C E          ALFA1(K)        : ( 1.-SIGMAM*DLNSIGMA/DSIGMA).
-C E          ALFA2(K)        : ( 1.-SIGMAM*DLNSIGMA/DSIGMA).
-C E          DSG(K)          : DSIGMA, EPAISSEUR DE LA COUCHE K.
-C E          TREF            : TREF,UNE CONSTANTE.
-C E          R               : CONSTANTE DES GAZ PARFAITS.
-C E          DT              : LONGEUR DU PAS DE TEMPS EN SECONDE.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * feb 02/94 - m.lazare. use triangular-filled "DEL2LA"/"OSIILA"
+  !     *                       instead of "DEL2"/"OSII" to optimize loops
+  !     *                       1001-1003 and 2002..
+  !     * aug 14/90 - j-d.grandpre. - previous version nouval2.
+  !
+  !     * modele spectral,semi-implicite,elements finis constants nouval
+  !     * solution du scheme semi-implicite
+  !     * on combine les cotes droits rd, rt et rps et
+  !     * on multiplie le resultat par osii (calcule par matcal)
+  !     * POUR OBTENIR D+, ON SUBSTITUE ENSUITE D+ DANS L'EQN
+  !     * THERMODYNAMIQUE POUR OBTENIR T+ ET DANS L'EQN DE
+  !     * continuite pour obtenir lps+.
+  !
+  !     on calcule les quantites
+  !
+  ! s          zp(mn,k)        : z+, tourbillon a t+dt.
+  ! s          dp(mn,k)        : d+, divergence a t+dt.
+  ! s          tp(mn,k)        : t+, temperature a t+dt.
+  ! s          qp(mn,km)       : q+, variable humidite a t+dt.
+  ! s          xp(mn,k)        : x+, f(traceur) a t+dt.
+  ! s          lpsp(mn)        : lps+, log de la pression de surface a t
+  !
+  !    pour chaque composante spectrale mn et chaque couche k
+  !
+  ! e          ir1             : ir1=lrs(1), longueur max. de la colonne m
+  ! e          khem            :  0 (global), 1 (hemis. n.), 2 (hemis. s.)
+  ! e          la              : nombre total de composantes spectrales
+  ! E          LM              : (NOMBRE D'ONDE EST-OUEST MAXIMUM+1)
+  ! E          LRA(M)          : NOMBRE DE COMP. SPECT. ANTIS. D'ORDRE M.
+  ! E          LRS(M)          : NOMBRE DE COMP. SPECT. SYM. D'ORDRE M.
+  ! e          nk              : nombre de couches.
+  ! E          NM              : NOMBRE DE COUCHES D'HUMIDITIE.
+  ! e          nmax            : (valeur  maximum de n)+1
+  !
+  !     A PARTIR DES DONNEES D'ENTREE
+  !
+  ! e          rz(mn,k)        : cote droit, equation du tourbillon.
+  ! e          rd(mn,k)        : cote droit, equation de la divergence.
+  ! e          rt(mn,k)        : cote droit, equation thermodynamique.
+  ! E          RQ(MN,KM)       : COTE DROIT, EQUATION D'HUMIDITE.
+  ! e          rx(mn,k)        : cote droit, equation du traceur.
+  ! e          rps(mn)         : cote droit, equation de continuite.
+  ! e          phis(mn)        : geopotentiel de surface
+  !
+  !     on se sert des champs de travail suivants
+  !     SSDPK ET SSRTK PEUVENT ETRE EQUIVALENCES DANS L'APPEL.
+  !
+  ! e          ssdpk(mn)       : somme des couches 1 a k de d+*dsigma.
+  ! e          ssrtk(mn)       : somme de k+1 a nk de r*dlnsigma*rt.
+  !
+  !     on se sert aussi des parametres suivants
+  !
+  ! E          OSII(N,K,K)     : MATRICE INVERSE DANS L'EQUATION DE DIVERG
+  ! e          fdif (n)         : constante de diffusion horiz.
+  ! e          del2(n+1)         : -n(n+1)/a**2.
+  ! e          alfa1(k)        : ( 1.-sigmam*dlnsigma/dsigma).
+  ! e          alfa2(k)        : ( 1.-sigmam*dlnsigma/dsigma).
+  ! e          dsg(k)          : dsigma, epaisseur de la couche k.
+  ! e          tref            : tref,une constante.
+  ! e          r               : constante des gaz parfaits.
+  ! e          dt              : longeur du pas de temps en seconde.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      COMPLEX ZP (LA,NK)        !<Variable description\f$[units]\f$
-      COMPLEX DP (LA,NK)        !<Variable description\f$[units]\f$
-      COMPLEX LPSP(LA)          !<Variable description\f$[units]\f$
-      COMPLEX TP (LA,NK)        !<Variable description\f$[units]\f$
-      COMPLEX QP (LA,NM)        !<Variable description\f$[units]\f$
-      COMPLEX RT (LA,NK)        !<Variable description\f$[units]\f$
-      COMPLEX RQ (LA,NM)        !<Variable description\f$[units]\f$
-      COMPLEX RPS (LA)          !<Variable description\f$[units]\f$
-      COMPLEX RD (LA,NK)        !<Variable description\f$[units]\f$
-      COMPLEX RZ (LA,NK)        !<Variable description\f$[units]\f$
-      COMPLEX XP(LA,NK,NTRAC)   !<Variable description\f$[units]\f$
-      COMPLEX RX(LA,NK,NTRAC)   !<Variable description\f$[units]\f$
-      COMPLEX PHIS(LA)          !<Variable description\f$[units]\f$
-C 
-C 
-C            CHAMPS DE TRAVAIL. 
-C 
-      COMPLEX  SSDPK(LA)        !<Variable description\f$[units]\f$
-      COMPLEX  SSRTK(LA)        !<Variable description\f$[units]\f$
-C 
-      REAL OSIILA(LA,NK,NK)     !<Variable description\f$[units]\f$
-      REAL DEL2LA(LA)           !<Variable description\f$[units]\f$
-      REAL AM(NK,NK)            !<Variable description\f$[units]\f$
-      REAL BM(NK,NK)            !<Variable description\f$[units]\f$
-      REAL CM(NK,NK)            !<Variable description\f$[units]\f$
-C 
-      INTEGER  LSR(2,LM)        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  complex :: zp (la,nk) !< Variable description\f$[units]\f$
+  complex :: dp (la,nk) !< Variable description\f$[units]\f$
+  complex :: lpsp(la) !< Variable description\f$[units]\f$
+  complex :: tp (la,nk) !< Variable description\f$[units]\f$
+  complex :: qp (la,nm) !< Variable description\f$[units]\f$
+  complex :: rt (la,nk) !< Variable description\f$[units]\f$
+  complex :: rq (la,nm) !< Variable description\f$[units]\f$
+  complex :: rps (la) !< Variable description\f$[units]\f$
+  complex :: rd (la,nk) !< Variable description\f$[units]\f$
+  complex :: rz (la,nk) !< Variable description\f$[units]\f$
+  complex :: xp(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex :: rx(la,nk,ntrac) !< Variable description\f$[units]\f$
+  complex :: phis(la) !< Variable description\f$[units]\f$
+  !
+  !
+  !            champs de travail.
+  !
+  complex  :: ssdpk(la) !< Variable description\f$[units]\f$
+  complex  :: ssrtk(la) !< Variable description\f$[units]\f$
+  !
+  real, dimension(la,nk,nk) :: osiila !< Variable description\f$[units]\f$
+  real, dimension(la) :: del2la !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: am !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: bm !< Variable description\f$[units]\f$
+  real, dimension(nk,nk) :: cm !< Variable description\f$[units]\f$
+  !
+  integer, dimension(2,lm) :: lsr !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C 
-C-----------------------------------------------------------------------
-C            ETAPE 1 :     SOLUTION DU SCHEME SEMI-IMPLICITE
-C                      C)  ON FINALISE LE CALCUL DE RD EN Y AJOUTANT
-C                          LES CONTRIBUTIONS DE RT ET RPS.
-C     ------------------------------------------------------------------
-C
-      K=NK
-      DO 1001 MN=1,LA
-          SSRTK(MN)  = R*TREF*RPS(MN) + PHIS(MN)/DT
-          RD(MN,K)   = RD(MN,K) 
-     1                -DT*DEL2LA(MN)*( SSRTK(MN) + AM(K,K)*RT(MN,K)
-     2                                 + AM(K-1,K)*RT(MN,K-1) )
- 1001 CONTINUE
-C
-      DO 1002 K=NK-1,2,-1 
-      DO MN=1,LA
-          SSRTK(MN)  = SSRTK(MN) + AM(K+1,K)*RT(MN,K+1)
-          RD(MN,K)   = RD(MN,K) 
-     1                -DT*DEL2LA(MN)*( SSRTK(MN) + AM(K,K)*RT(MN,K)
-     2                               + AM(K-1,K)*RT(MN,K-1) )
-      END DO
- 1002 CONTINUE
-C
-      K=1 
-      DO 1003 MN=1,LA
-          SSRTK(MN)  = SSRTK(MN) + AM(K+1,K)*RT(MN,K+1)
-          RD(MN,K)   = RD(MN,K) 
-     1                -DT*DEL2LA(MN)*( SSRTK(MN) + AM(K,K)*RT(MN,K) )
- 1003 CONTINUE
-C
-C     ------------------------------------------------------------------
-C            ETAPE 2 :     SOLUTION DU SCHEME SEMI-IMPLICITE
-C                      D)  ON OBTIENT LES VALEURS DE D+ 
-C     ------------------------------------------------------------------
-C 
-      DO 2001 K=1,NK
-          DO MN=1,LA 
-              DP(MN,K)=(0.,0.)
-          END DO
- 2001 CONTINUE
-C 
-      DO 2002 K=1,NK
-      DO L=1,NK
-      DO MN=1,LA
-          DP(MN,K) = DP(MN,K) + OSIILA(MN,L,K)*RD(MN,L)
-      END DO
-      END DO
- 2002 CONTINUE
-C
-      DO 2003 K=1,NK
-          DO MN=1,LA 
-              DP(MN,K)=DP(MN,K)*2.*DT
-          END DO
- 2003 CONTINUE
-C 
-C     ------------------------------------------------------------------
-C            ETAPE 3 :     SOLUTION DU SCHEME SEMI-IMPLICITE
-C                      E)  ON SUBTITUE LES VALEURS DE RT ET RPS 
-C                          POUR OBTENIR T+ ET LPS+. 
-C     ------------------------------------------------------------------
-C 
-      K=1 
-          DO 3001 MN=1,LA 
-               SSDPK(MN) = (0.,0.)
-               TP(MN,K) = ( 2.*RT(MN,K) 
-     1                    -BM(K,K)*DP(MN,K)-BM(K+1,K)*DP(MN,K+1) )*DT 
- 3001 CONTINUE
-C 
-      DO 3002 K=2,NK-1
-          DO MN=1,LA 
-               SSDPK(MN)  = SSDPK(MN) + DP(MN,K-1)*CM(K-1,K)
-               TP(MN,K) = ( 2.*RT(MN,K) 
-     1                   - (BM(K-1,K)/CM(K-1,K))*SSDPK(MN)
-     1                    -BM(K,K)*DP(MN,K)-BM(K+1,K)*DP(MN,K+1) )*DT
-          END DO
- 3002 CONTINUE
-C 
-      K=NK
-          DO 3003 MN=1,LA 
-               SSDPK(MN)  = SSDPK(MN) + DP(MN,K-1)*CM(K-1,K)
-               TP(MN,K) = ( 2.*RT(MN,K) 
-     1                   - (BM(K-1,K)/CM(K-1,K))*SSDPK(MN)
-     1                    -BM(K,K)*DP(MN,K) )*DT
-                SSDPK(MN) = SSDPK(MN) +DP(MN,K)*CM(K,K) 
-                LPSP(MN) = ( 2.*RPS(MN) - SSDPK(MN) )*DT
- 3003 CONTINUE
-C 
-C     ------------------------------------------------------------------
-C            ETAPE 4 :     ON MULTIPLIE RZ ET RQ PAR 2DT
-C                          AINSI QUE RX.
-C     ------------------------------------------------------------------
-C 
-      DO 4001 K=1,NK                                    
-           DO MN=1,LA
-                ZP(MN,K) = RZ(MN,K)*2.*DT
-           END DO
- 4001 CONTINUE
-C 
-      DO 4002 K=1,NM                                      
-           DO MN=1,LA
-                QP(MN,K) = RQ(MN,K)*2.*DT
-           END DO
- 4002 CONTINUE
-C 
-      IF(ITRAC.NE.0) THEN 
-        DO 4003 N=1,NTRAC 
-        DO K=1,NK
-           DO MN=1,LA
-                XP(MN,K,N)=RX(MN,K,N)*2.*DT
-           END DO
-          END DO
- 4003   CONTINUE
-      ENDIF 
+  !
+  !-----------------------------------------------------------------------
+  !            etape 1 :     solution du scheme semi-implicite
+  !                      c)  on finalise le calcul de rd en y ajoutant
+  !                          les contributions de rt et rps.
+  !     ------------------------------------------------------------------
+  !
+  k=nk
+  do mn=1,la
+    ssrtk(mn)  = r*tref*rps(mn) + phis(mn)/dt
+    rd(mn,k)   = rd(mn,k) &
+                       -dt*del2la(mn)*(ssrtk(mn) + am(k,k)*rt(mn,k) &
+                       + am(k-1,k)*rt(mn,k-1) )
+  end do ! loop 1001
+  !
+  do k=nk-1,2,-1
+    do mn=1,la
+      ssrtk(mn)  = ssrtk(mn) + am(k+1,k)*rt(mn,k+1)
+      rd(mn,k)   = rd(mn,k) &
+                       -dt*del2la(mn)*(ssrtk(mn) + am(k,k)*rt(mn,k) &
+                       + am(k-1,k)*rt(mn,k-1) )
+    end do
+  end do ! loop 1002
+  !
+  k=1
+  do mn=1,la
+    ssrtk(mn)  = ssrtk(mn) + am(k+1,k)*rt(mn,k+1)
+    rd(mn,k)   = rd(mn,k) &
+                       -dt*del2la(mn)*(ssrtk(mn) + am(k,k)*rt(mn,k) )
+  end do ! loop 1003
+  !
+  !     ------------------------------------------------------------------
+  !            etape 2 :     solution du scheme semi-implicite
+  !                      d)  on obtient les valeurs de d+
+  !     ------------------------------------------------------------------
+  !
+  do k=1,nk
+    do mn=1,la
+      dp(mn,k)=(0.,0.)
+    end do
+  end do ! loop 2001
+  !
+  do k=1,nk
+    do l=1,nk
+      do mn=1,la
+        dp(mn,k) = dp(mn,k) + osiila(mn,l,k)*rd(mn,l)
+      end do
+    end do
+  end do ! loop 2002
+  !
+  do k=1,nk
+    do mn=1,la
+      dp(mn,k)=dp(mn,k)*2.*dt
+    end do
+  end do ! loop 2003
+  !
+  !     ------------------------------------------------------------------
+  !            etape 3 :     solution du scheme semi-implicite
+  !                      e)  on subtitue les valeurs de rt et rps
+  !                          pour obtenir t+ et lps+.
+  !     ------------------------------------------------------------------
+  !
+  k=1
+  do mn=1,la
+    ssdpk(mn) = (0.,0.)
+    tp(mn,k) = ( 2.*rt(mn,k) &
+                          -bm(k,k)*dp(mn,k)-bm(k+1,k)*dp(mn,k+1) )*dt
+  end do ! loop 3001
+  !
+  do k=2,nk-1
+    do mn=1,la
+      ssdpk(mn)  = ssdpk(mn) + dp(mn,k-1)*cm(k-1,k)
+      tp(mn,k) = ( 2.*rt(mn,k) &
+                          - (bm(k-1,k)/cm(k-1,k))*ssdpk(mn) &
+                          -bm(k,k)*dp(mn,k)-bm(k+1,k)*dp(mn,k+1) )*dt
+    end do
+  end do ! loop 3002
+  !
+  k=nk
+  do mn=1,la
+    ssdpk(mn)  = ssdpk(mn) + dp(mn,k-1)*cm(k-1,k)
+    tp(mn,k) = ( 2.*rt(mn,k) &
+                          - (bm(k-1,k)/cm(k-1,k))*ssdpk(mn) &
+                          -bm(k,k)*dp(mn,k) )*dt
+    ssdpk(mn) = ssdpk(mn) +dp(mn,k)*cm(k,k)
+    lpsp(mn) = ( 2.*rps(mn) - ssdpk(mn) )*dt
+  end do ! loop 3003
+  !
+  !     ------------------------------------------------------------------
+  !            etape 4 :     on multiplie rz et rq par 2dt
+  !                          ainsi que rx.
+  !     ------------------------------------------------------------------
+  !
+  do k=1,nk
+    do mn=1,la
+      zp(mn,k) = rz(mn,k)*2.*dt
+    end do
+  end do ! loop 4001
+  !
+  do k=1,nm
+    do mn=1,la
+      qp(mn,k) = rq(mn,k)*2.*dt
+    end do
+  end do ! loop 4002
+  !
+  if (itrac/=0) then
+    do n=1,ntrac
+      do k=1,nk
+        do mn=1,la
+          xp(mn,k,n)=rx(mn,k,n)*2.*dt
+        end do
+      end do
+    end do ! loop 4003
+  end if
 
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

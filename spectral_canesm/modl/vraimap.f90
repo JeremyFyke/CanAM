@@ -1,57 +1,56 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE VRAIMAP (VTG,UTG,ILG,LON,ILEV,COSJ,A) 
-C
-C     * AUG 20/2003 - M.LAZARE. CONVERT WIND TENDENCIES FROM REAL TO
-C     *                         "IMAGINARY" PRIOR TO CONVERSION TO
-C     *                         SPECTRAL SPACE. SIMPLIFIED VERSION OF
-C     *                         VRAIMA3 APPLICABLE FOR PHYSICS.
-C 
-C     * CONVERT REAL TENDENCIES TO IMAGES ONE (IN THE OLD TRADITION). 
-C     * NOTE THAT IN LOOP 100, THE L.H.S.'S OF (VTG,UTG) ARE MEANT TO 
-C     * CORRESPOND TO OLD MODEL VERSION (PUTG,PVTG) TO ALLOW OLD MODEL
-C     * VERSION MHANLP4 TO BE USED. (SEE APPENDIX III-1 OF "ADIABATIC
-C     * FORMULATION OF THE AES/CCC MULTI-LEVEL SPECTRAL GENERAL 
-C     * CIRCULATION MODEL" FOR REFERENCE).
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine vraimap (vtg,utg,ilg,lon,ilev,cosj,a)
+  !
+  !     * aug 20/2003 - m.lazare. convert wind tendencies from real :: to
+  !     *                         "IMAGINARY" prior to conversion to
+  !     *                         spectral space. simplified version of
+  !     *                         vraima3 applicable for physics.
+  !
+  !     * convert real :: tendencies to images one (in the old tradition).
+  !     * NOTE THAT IN LOOP 100, THE L.H.S.'S OF (VTG,UTG) ARE MEANT TO
+  !     * correspond to old model version (putg,pvtg) to allow old model
+  !     * version mhanlp4 to be used. (see appendix iii-1 of "ADIABATIC
+  !     * formulation of the aes/ccc multi-level spectral general
+  !     * circulation model" FOR REFERENCE).
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      REAL VTG(ILG,ILEV)        !<Variable description\f$[units]\f$
-      REAL UTG(ILG,ILEV)        !<Variable description\f$[units]\f$
-      REAL*8 COSJ(ILG)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(ilg,ilev) :: vtg !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: utg !< Variable description\f$[units]\f$
+  real*8 , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-------------------------------------------------------------------
-      DO 100 L=1,ILEV 
-      DO I=1,LON 
-         VTG (I,L) =-VTG (I,L) * (COSJ(I)/A)
-         UTG (I,L) = UTG (I,L) * (COSJ(I)/A)
-      END DO
-  100 CONTINUE 
-C
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  !-------------------------------------------------------------------
+  do l=1,ilev
+    do i=1,lon
+      vtg (i,l) =-vtg (i,l) * (cosj(i)/a)
+      utg (i,l) = utg (i,l) * (cosj(i)/a)
+    end do
+  end do ! loop 100
+  !
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

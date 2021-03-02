@@ -1,63 +1,62 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE IDATEC(MONTH,MDAY,IDAY) 
-C 
-C     * OCT 05/93 - M.LAZARE. NEW NAME FOR IDATE TO AVOID CONFLICT
-C     *                       WITH SYSTEM ROUTINE OF SAME NAME.
-C     * FEB 20/81 - J.D.HENDERSON. PREVIOUS NAME IDATE.
-C
-C     * DETERMINES THE DATE FROM THE DAY OF THE YEAR. 
-C     * MONTH = MONTH (JAN,FEB,...,ETC.)
-C     *  MDAY = DAY OF THE MONTH (1 TO 31)
-C     *  IDAY = DAY OF THE YEAR (1 TO 365)
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine idatec(month,mday,iday)
+  !
+  !     * oct 05/93 - m.lazare. new name for idate to avoid conflict
+  !     *                       with system routine of same name.
+  !     * feb 20/81 - j.d.henderson. previous name idate.
+  !
+  !     * determines the date from the day of the year.
+  !     * month = month (jan,feb,...,etc.)
+  !     *  mday = day of the month (1 to 31)
+  !     *  iday = day of the year (1 to 365)
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      INTEGER NFDM(13)
-      CHARACTER*3 MON(12)
-      CHARACTER*3 MONTH !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  integer, dimension(13) :: nfdm !<
+  character*3 :: mon(12) !<
+  character*3 :: month !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      DATA MON/'JAN','FEB','MAR','APR','MAY','JUN',
-     1         'JUL','AUG','SEP','OCT','NOV','DEC'/ 
-      DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,366/ 
-C-------------------------------------------------------------------- 
-C     * IF IDAY IS NOT BETWEEN 1 AND 365 (INCLUSIVE)
-C     * THE MONTH RETURNS AS XXX AND MDAY IS SET TO IDAY. 
-C 
-      MONTH='XXX' 
-      MDAY=IDAY 
-      IF(IDAY.LT.1) RETURN
-C 
-      DO 210 I=1,12 
-      IF(IDAY.GE.NFDM(I+1)) CYCLE 
-      MDAY=IDAY-NFDM(I)+1 
-      MONTH=MON(I)
-      RETURN
-  210 CONTINUE
-C 
-      RETURN
-      END 
+  data mon/'JAN','FEB','MAR','APR','MAY','JUN', &
+          'JUL','AUG','SEP','OCT','NOV','DEC'/
+  data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
+  !--------------------------------------------------------------------
+  !     * if iday is not between 1 and 365 (inclusive)
+  !     * the month returns as xxx and mday is set to iday.
+  !
+  month='XXX'
+  mday=iday
+  if (iday<1) return
+  !
+  do i=1,12
+    if (iday>=nfdm(i+1)) cycle
+    mday=iday-nfdm(i)+1
+    month=mon(i)
+    return
+  end do ! loop 210
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

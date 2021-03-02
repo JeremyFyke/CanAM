@@ -1,73 +1,74 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
-!      
-        SUBROUTINE MONSAV(ISMON,IDAY,DELT)
-C
-C     * APR 01/2005 - M.LAZARE. NEW ROUTINE TO CALCULATE NUMBER OF
-C     *                         TIMESTEPS IN A MONTH.
-C
-C     * DAYSINMON = NUMBER OF DAYS IN THE CURRENT MONTH.
-C     * DELT      = MODEL TIMESTEP LENGTH (SECONDS). 
-C     * IDAY      = DAY OF THE YEAR
-C     * ISMON     = NUMBER OF TIMESTEPS IN A MONTH.
-C     * MONTH     = CURRENT MONTH (3-CHARACTER NAME).
-C
-      IMPLICIT NONE
+!
+subroutine monsav(ismon,iday,delt)
+  !
+  !     * apr 01/2005 - m.lazare. new routine to calculate number of
+  !     *                         timesteps in a month.
+  !
+  !     * daysinmon = number of days in the current month.
+  !     * delt      = model timestep length (seconds).
+  !     * iday      = day of the year
+  !     * ismon     = number of timesteps in a month.
+  !     * month     = current month (3-character name).
+  !
+  implicit none
 
-      INTEGER ISMON     !<Variable description\f$[units]\f$
-      INTEGER IDAY      !<Variable description\f$[units]\f$
-      INTEGER MDUM,DAYSINMON
-      REAL DELT         !<Variable description\f$[units]\f$
-      CHARACTER*3 MONTH
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-C     * GET CURRENT MONTH. MDUM IS A DUMMY RETURNED ARGUMENT NOT USED.
-C     * ABORT IF MONTH.EQ.'XXX'.
-C 
-      CALL IDATEC(MONTH,MDUM,IDAY) 
-      IF(MONTH.EQ.'XXX')   CALL XIT('MONSAV',-1)
-C 
-C     * DETERMINE THE NUMBER OF DAYS IN THE MONTH.
-C 
-      IF(MONTH.EQ.'JAN' .OR. MONTH.EQ.'MAR' .OR. MONTH.EQ.'MAY' .OR.
-     1   MONTH.EQ.'JUL' .OR. MONTH.EQ.'AUG' .OR. MONTH.EQ.'OCT' .OR.            
-     2   MONTH.EQ.'DEC')                               THEN
-        DAYSINMON=31
-      ELSE IF(MONTH.EQ.'APR' .OR. MONTH.EQ.'JUN' .OR. 
-     1        MONTH.EQ.'SEP' .OR. MONTH.EQ.'NOV')      THEN
-        DAYSINMON=30
-      ELSE IF(MONTH.EQ.'FEB')                          THEN
-        DAYSINMON=28
-      ELSE
-        CALL XIT('MONSAV',-2)
-      ENDIF 
-C
-C     * FINALLY, DETERMINE NUMBER OF TIMESTEPS IN MONTH, FOR NORMALIZTION
-C     * FACTOR OF MONTHLY ACCUMULATED OUTPUT FIELDS.
-C
-      ISMON=DAYSINMON*NINT(86400./DELT)
-    
-      RETURN
-C-------------------------------------------------------------------- 
-      END 
+  integer :: ismon !< Variable description\f$[units]\f$
+  integer :: iday !< Variable description\f$[units]\f$
+  integer :: mdum !<
+  integer :: daysinmon !<
+  real :: delt !< Variable description\f$[units]\f$
+  character*3 :: month !<
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * get current month. mdum is a dummy returned argument not used.
+  !     * ABORT IF MONTH=='XXX'.
+  !
+  call idatec(month,mdum,iday)
+  if (month=='XXX')   call xit('MONSAV',-1)
+  !
+  !     * determine the number of days in the month.
+  !
+  if (month=='JAN' .or. month=='MAR' .or. month=='MAY' .or. &
+      month=='JUL' .or. month=='AUG' .or. month=='OCT' .or. &
+      month=='DEC') then
+    daysinmon=31
+  else if (month=='APR' .or. month=='JUN' .or. &
+         month=='SEP' .or. month=='NOV') then
+    daysinmon=30
+  else if (month=='FEB') then
+    daysinmon=28
+  else
+    call xit('MONSAV',-2)
+  end if
+  !
+  !     * finally, determine number of timesteps in month, for normaliztion
+  !     * factor of monthly accumulated output fields.
+  !
+  ismon=daysinmon*nint(86400./delt)
+
+  return
+  !--------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

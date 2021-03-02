@@ -1,160 +1,159 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HDIFUS6 (P,C,T,ES,X,LA,ILEV,LEVS,
-     1                    LM,MINDEX,LMTOTAL,LSR,
-     2                    DT,KTR,S,SH,ITRAC,NTRAC,
-     3                    DISP,DISC,DIST,DISES,DISX,SCRIT,
-     4                    KFIRST,KLAST,NFIRST)
+subroutine hdifus6 (p,c,t,es,x,la,ilev,levs, &
+                          lm,mindex,lmtotal,lsr, &
+                          dt,ktr,s,sh,itrac,ntrac, &
+                          disp,disc,dist,dises,disx,scrit, &
+                          kfirst,klast,nfirst)
 
-C     * JAN 12/07 - M.LAZARE/     NEW VERSION FOR GCM15F:
-C     *             C.MCLANDRESS. CORRECT LAPLACIAN DIFFUSION
-C     *                           WITH ADDITIONAL OPTION FOR
-C     *                           "DEL4" LAPLACIAN.       
-C     * DEC 15/03 - M.LAZARE. PREVIOUS VERSION HDIFUS5X FOR
-C     *                       GCM15C/D/E.
-C     *
-C     * PERFORMS DISSIPATION ON GLOBAL SPECTRAL FIELDS IN THE GCM.
-C     * ON VORTICITY (P), DIVERGENCE (C), TEMPERATURE (T),
-C     * AND MOISTURE VARIABLE (ES).
-C     * ALSO TRACER (X), WHEN ITRAC.GT.0.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * jan 12/07 - m.lazare/     new version for gcm15f:
+  !     *             c.mclandress. correct laplacian diffusion
+  !     *                           with additional option for
+  !     *                           "DEL4" laplacian.
+  !     * dec 15/03 - m.lazare. previous version hdifus5x for
+  !     *                       gcm15c/d/e.
+  !     *
+  !     * performs dissipation on global spectral fields in the gcm.
+  !     * on vorticity (p), divergence (c), temperature (t),
+  !     * and moisture variable (es).
+  !     * also tracer (x), when itrac>0.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      INTEGER LSR(2,LM+1)       !<Variable description\f$[units]\f$
-      INTEGER KFIRST(LM)        !<Variable description\f$[units]\f$
-      INTEGER KLAST(LM)         !<Variable description\f$[units]\f$
-      INTEGER NFIRST(LM)        !<Variable description\f$[units]\f$
-      INTEGER MINDEX(LM)        !<Variable description\f$[units]\f$
-C
-      REAL S(ILEV)              !<Variable description\f$[units]\f$
-      REAL SH(ILEV)             !<Variable description\f$[units]\f$
-C
-      COMPLEX P(LA,ILEV)        !<Variable description\f$[units]\f$
-      COMPLEX C(LA,ILEV)        !<Variable description\f$[units]\f$
-      COMPLEX T(LA,ILEV)        !<Variable description\f$[units]\f$
-      COMPLEX ES(LA,LEVS)       !<Variable description\f$[units]\f$
-      COMPLEX X(LA,ILEV,NTRAC)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      FS(SSS,A,SC)=MAX(1., 1.+(A-1.)*(SC-SSS)/SC) **2
-C
-C     * "IDEL4" CONTROLS WHETHER LAPLACIAN (IDEL4=0) OR "DEL4"
-C     * DIFFUSION IS APPLIED.
-C
-      DATA IDEL4 /0/
-C---------------------------------------------------------------------
-      AMP=SQRT(3.)
-      FR=REAL(LMTOTAL-1)
-      IF(KTR.EQ.2) FR=FR/SQRT(2.)
-      FNSTAR=SQRT(2.)*FR
-      NSMIN=INT(.55*FNSTAR+.5)
-C
-C     * COMPUTATION OF THE VECTOR INDICES OF THE COEF. TO BE DISSIPATED.
-C     * KFIRST(M) CONTAINS THE INDICE OF FIRST (OR  LEFT) COEF. FOR A M.
-C     * KLAST(M)  CONTAINS THE INDICE OF LAST  (OR RIGHT) COEF. FOR A M.
-C
-      DO 100 M=1,LM
-         KL=LSR(1,M)
-         KR=LSR(1,M+1)-1
-         MS=MINDEX(M)-1
-         KLAST(M)=KR
-         DO 50 K=KL,KR
-            NFIRST(M)=MS+(K-KL)
-            KFIRST(M)=K
-C
-C           * WHEN .TRUE. NFIRST(M) WILL LEAVE THE LOOP WITH THE
-C           * WAVENUMBER N OF THE FIRST COEF. TO BE DISSIPATED.
-C           * KFIRST(M) IS THE VECTOR INDEX OF THAT COEF.
-C
-            IF(NFIRST(M).GE.NSMIN) EXIT
-   50    CONTINUE
-  100 CONTINUE
-C
-C     ***  DISSIPATION ON P,C, AND T.
-C
-      DO 220 L=1,ILEV
-         DSP=DISP*FS(S(L),AMP,SCRIT)
-         DSC=DISC*FS(S(L),AMP,SCRIT)
-         DST=DIST*FS(SH(L),AMP,SCRIT)
-         DO 210 M=1,LM
-            ICOUNT=0
-            DO 200 K=KFIRST(M),KLAST(M)
-               FNS=REAL(NFIRST(M) + ICOUNT)
-               FACT=2.*DT*4*(FNS/FNSTAR-.55)**2
-               ICOUNT=ICOUNT+1
-               P(K,L)=P(K,L)/(1.+DSP*FACT)
-               C(K,L)=C(K,L)/(1.+DSC*FACT)
-               T(K,L)=T(K,L)/(1.+DST*FACT)
-  200       CONTINUE
-  210   CONTINUE
-  220 CONTINUE
-C
-C     ***  DISSIPATION ON TRACERS
-C
-      IF(ITRAC.GT.0) THEN
-         DO 330 N=1,NTRAC
-            DO 320 L=1,ILEV
-               DSX=DISX*FS(SH(L),AMP,SCRIT)
-               DO 310 M=1,LM
-                  ICOUNT=0
-                  DO 300 K=KFIRST(M),KLAST(M)
-                     FNS=REAL(NFIRST(M) + ICOUNT)
-                     IF (IDEL4.EQ.1) THEN 
-                        FACT=2.*DT*(FNS*(FNS+1.))**2
-                     ELSE
-                        FACT=2.*DT*FNS*(FNS+1.)
-                     ENDIF
-                     ICOUNT=ICOUNT+1
-                     X(K,L,N)=X(K,L,N)/(1.+DSX*FACT)
-  300             CONTINUE  
-  310          CONTINUE
-  320       CONTINUE
-  330    CONTINUE
-      ENDIF
-C
-C     ***  DISSIPATION ON MOISTURE.
-C
-      IF(LEVS.GT.0) THEN
-          DO 420 L=1,LEVS
-             DES=DISES*FS(SH(L+ILEV-LEVS),AMP,SCRIT)
-             DO 410 M=1,LM
-                ICOUNT=0
-                DO 400 K=KFIRST(M),KLAST(M)
-                   FNS=REAL(NFIRST(M) + ICOUNT)
-                   IF (IDEL4.EQ.1) THEN 
-                     FACT=2.*DT*(FNS*(FNS+1.))**2
-                   ELSE
-                     FACT=2.*DT*FNS*(FNS+1.)
-                   ENDIF
-                   ICOUNT=ICOUNT+1
-                   ES(K,L)=ES(K,L)/(1.+DES*FACT)
-  400           CONTINUE
-  410        CONTINUE
-  420     CONTINUE
-      ENDIF 
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, dimension(lm) :: kfirst !< Variable description\f$[units]\f$
+  integer, dimension(lm) :: klast !< Variable description\f$[units]\f$
+  integer, dimension(lm) :: nfirst !< Variable description\f$[units]\f$
+  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  !
+  real, dimension(ilev) :: s !< Variable description\f$[units]\f$
+  real, dimension(ilev) :: sh !< Variable description\f$[units]\f$
+  !
+  complex :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex :: c(la,ilev) !< Variable description\f$[units]\f$
+  complex :: t(la,ilev) !< Variable description\f$[units]\f$
+  complex :: es(la,levs) !< Variable description\f$[units]\f$
+  complex :: x(la,ilev,ntrac) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  fs(sss,a,sc)=max(1., 1.+(a-1.)*(sc-sss)/sc) **2
+  !
+  !     * "IDEL4" controls whether laplacian (idel4=0) or "DEL4"
+  !     * diffusion is applied.
+  !
+  data idel4 /0/
+  !---------------------------------------------------------------------
+  amp=sqrt(3.)
+  fr=real(lmtotal-1)
+  if (ktr==2) fr=fr/sqrt(2.)
+  fnstar=sqrt(2.)*fr
+  nsmin=int(.55*fnstar+.5)
+  !
+  !     * computation of the vector indices of the coef. to be dissipated.
+  !     * kfirst(m) contains the indice of first (or  left) coef. for a m.
+  !     * klast(m)  contains the indice of last  (or right) coef. for a m.
+  !
+  do m=1,lm
+    kl=lsr(1,m)
+    kr=lsr(1,m+1)-1
+    ms=mindex(m)-1
+    klast(m)=kr
+    do k=kl,kr
+      nfirst(m)=ms+(k-kl)
+      kfirst(m)=k
+      !
+      !           * when .true. nfirst(m) will leave the loop with the
+      !           * wavenumber n of the first coef. to be dissipated.
+      !           * kfirst(m) is the vector index of that coef.
+      !
+      if (nfirst(m)>=nsmin) exit
+    end do ! loop 50
+  end do ! loop 100
+  !
+  !     ***  dissipation on p,c, and t.
+  !
+  do l=1,ilev
+    dsp=disp*fs(s(l),amp,scrit)
+    dsc=disc*fs(s(l),amp,scrit)
+    dst=dist*fs(sh(l),amp,scrit)
+    do m=1,lm
+      icount=0
+      do k=kfirst(m),klast(m)
+        fns=real(nfirst(m) + icount)
+        fact=2.*dt*4*(fns/fnstar-.55)**2
+        icount=icount+1
+        p(k,l)=p(k,l)/(1.+dsp*fact)
+        c(k,l)=c(k,l)/(1.+dsc*fact)
+        t(k,l)=t(k,l)/(1.+dst*fact)
+      end do ! loop 200
+    end do ! loop 210
+  end do ! loop 220
+  !
+  !     ***  dissipation on tracers
+  !
+  if (itrac>0) then
+    do n=1,ntrac
+      do l=1,ilev
+        dsx=disx*fs(sh(l),amp,scrit)
+        do m=1,lm
+          icount=0
+          do k=kfirst(m),klast(m)
+            fns=real(nfirst(m) + icount)
+            if (idel4==1) then
+              fact=2.*dt*(fns*(fns+1.))**2
+            else
+              fact=2.*dt*fns*(fns+1.)
+            end if
+            icount=icount+1
+            x(k,l,n)=x(k,l,n)/(1.+dsx*fact)
+          end do ! loop 300
+        end do ! loop 310
+      end do ! loop 320
+    end do ! loop 330
+  end if
+  !
+  !     ***  dissipation on moisture.
+  !
+  if (levs>0) then
+    do l=1,levs
+      des=dises*fs(sh(l+ilev-levs),amp,scrit)
+      do m=1,lm
+        icount=0
+        do k=kfirst(m),klast(m)
+          fns=real(nfirst(m) + icount)
+          if (idel4==1) then
+            fact=2.*dt*(fns*(fns+1.))**2
+          else
+            fact=2.*dt*fns*(fns+1.)
+          end if
+          icount=icount+1
+          es(k,l)=es(k,l)/(1.+des*fact)
+        end do ! loop 400
+      end do ! loop 410
+    end do ! loop 420
+  end if
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

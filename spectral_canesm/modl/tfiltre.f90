@@ -1,76 +1,75 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TFILTRE(P,C,T,Q,PS, PM,CM,TM,QM,PSM, 
-     1                   FP,FC,FT,FQ,FPS, ILEV,LEVS,LA, 
-     2                   LTF2)
-C
-C     * FEB 26/96 - M.LAZARE. BRACKET CALLS FOR MOISTURE SO NOT
-C     *                       CALLED IF LEVS PASSED IN AS ZERO (TO
-C     *                       SUPPORT SEMILAGRANGIAN CODE). 
-C     * OCT 26/87 - R.LAPRISE.
-C
-C     * APPLY A ROBERT TIME FILTER ON MODEL VARIABLES IN TWO STEPS AS...
-C     * TF1: X' (K  ) = (1-2F) X (K  ) + F X''(K-1),
-C     * TF2: X''(K-1) =        X'(K-1) + F X  (K  ).
-C     * 
-C     * TF2 SHOULD BE ACTIVATED 2 STEPS FOLLOWING A FORWARD TIMESTEP, 
-C     * TF1 SHOULD BE ACTIVATED 1 STEP  AFTER     A FORWARD TIMESTEP. 
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine tfiltre(p,c,t,q,ps, pm,cm,tm,qm,psm, &
+                         fp,fc,ft,fq,fps, ilev,levs,la, &
+                         ltf2)
+  !
+  !     * feb 26/96 - m.lazare. bracket calls for moisture so not
+  !     *                       called if levs passed in as zero (to
+  !     *                       support semilagrangian code).
+  !     * oct 26/87 - r.laprise.
+  !
+  !     * apply a robert time filter on model variables in two steps as...
+  !     * TF1: X' (K) = (1-2F) X (K) + F X''(K-1),
+  !     * TF2: X''(K-1) =        X'(K-1) + F X  (K).
+  !     *
+  !     * tf2 should be activated 2 steps following a forward timestep,
+  !     * tf1 should be activated 1 step  after     a forward timestep.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      LOGICAL LTF2              !<Variable description\f$[units]\f$
-      COMPLEX P (LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX C (LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX T (LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX Q (LA,LEVS)       !<Variable description\f$[units]\f$
-      COMPLEX PS (LA)           !<Variable description\f$[units]\f$
-      COMPLEX PM(LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX CM(LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX TM(LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX QM(LA,LEVS)       !<Variable description\f$[units]\f$
-      COMPLEX PSM(LA)           !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-----------------------------------------------------------------------
-      IF(LTF2)THEN
-         CALL TF2 (  P,  PM,  FP, LA*ILEV ) 
-         CALL TF2 (  C,  CM,  FC, LA*ILEV ) 
-         CALL TF2 (  T,  TM,  FT, LA*ILEV ) 
-         IF(LEVS.GT.0)                  THEN
-            CALL TF2 (  Q,  QM,  FQ, LA*LEVS ) 
-         ENDIF
-         CALL TF2 ( PS, PSM, FPS, LA      ) 
-      ENDIF 
-C 
-      CALL TF1 (  P,  PM,  FP, LA*ILEV )
-      CALL TF1 (  C,  CM,  FC, LA*ILEV )
-      CALL TF1 (  T,  TM,  FT, LA*ILEV )
-      IF(LEVS.GT.0)                  THEN
-         CALL TF1 (  Q,  QM,  FQ, LA*LEVS )
-      ENDIF
-      CALL TF1 ( PS, PSM, FPS, LA      )
-C 
-      RETURN
-      END 
+  logical :: ltf2 !< Variable description\f$[units]\f$
+  complex :: p (la,ilev) !< Variable description\f$[units]\f$
+  complex :: c (la,ilev) !< Variable description\f$[units]\f$
+  complex :: t (la,ilev) !< Variable description\f$[units]\f$
+  complex :: q (la,levs) !< Variable description\f$[units]\f$
+  complex :: ps (la) !< Variable description\f$[units]\f$
+  complex :: pm(la,ilev) !< Variable description\f$[units]\f$
+  complex :: cm(la,ilev) !< Variable description\f$[units]\f$
+  complex :: tm(la,ilev) !< Variable description\f$[units]\f$
+  complex :: qm(la,levs) !< Variable description\f$[units]\f$
+  complex :: psm(la) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-----------------------------------------------------------------------
+  if (ltf2) then
+    call tf2 (p,  pm,  fp, la*ilev)
+    call tf2 (c,  cm,  fc, la*ilev)
+    call tf2 (t,  tm,  ft, la*ilev)
+    if (levs>0) then
+      call tf2 (q,  qm,  fq, la*levs)
+    end if
+    call tf2 (ps, psm, fps, la)
+  end if
+  !
+  call tf1 (p,  pm,  fp, la*ilev)
+  call tf1 (c,  cm,  fc, la*ilev)
+  call tf1 (t,  tm,  ft, la*ilev)
+  if (levs>0) then
+    call tf1 (q,  qm,  fq, la*levs)
+  end if
+  call tf1 (ps, psm, fps, la)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

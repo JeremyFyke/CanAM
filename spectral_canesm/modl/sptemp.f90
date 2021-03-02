@@ -1,121 +1,120 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SPTEMP(IN,P,  C,  T,  ES,  PS,  TRAC,
-     1                     PMB,CMB,TMB,ESMB,PSMB,TRACMB,
-     2                     ITRAC,NTRAC,ILEV,LEVS,LA)
-C
-C     * NOV 25/94 - M.LAZARE. MEMORY STORAGE REPLACEMENT FOR INTERNAL
-C     *                       SPECTRAL I/O DONE IN GCM.
-C
-C     *                       IN = +1 => WRITE (STORE).  
-C     *                       IN = -1 => READ  (FETCH).
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine sptemp(in,p,  c,  t,  es,  ps,  trac, &
+                        pmb,cmb,tmb,esmb,psmb,tracmb, &
+                        itrac,ntrac,ilev,levs,la)
+  !
+  !     * nov 25/94 - m.lazare. memory storage replacement for internal
+  !     *                       spectral i/o done in gcm.
+  !
+  !     *                       in = +1 => write (store).
+  !     *                       in = -1 => read  (fetch).
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      COMPLEX P  (LA,ILEV)      !<Variable description\f$[units]\f$
-      COMPLEX C  (LA,ILEV)      !<Variable description\f$[units]\f$
-      COMPLEX T  (LA,ILEV)      !<Variable description\f$[units]\f$
-      COMPLEX ES (LA,LEVS)      !<Variable description\f$[units]\f$
-      COMPLEX PS (LA)           !<Variable description\f$[units]\f$
-      COMPLEX TRAC  (LA,ILEV,NTRAC)     !<Variable description\f$[units]\f$
-C
-      COMPLEX PMB(LA,ILEV)      !<Variable description\f$[units]\f$
-      COMPLEX CMB(LA,ILEV)      !<Variable description\f$[units]\f$
-      COMPLEX TMB(LA,ILEV)      !<Variable description\f$[units]\f$
-      COMPLEX ESMB(LA,LEVS)     !<Variable description\f$[units]\f$
-      COMPLEX PSMB(LA)          !<Variable description\f$[units]\f$
-      COMPLEX TRACMB(LA,ILEV,NTRAC)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  complex :: p  (la,ilev) !< Variable description\f$[units]\f$
+  complex :: c  (la,ilev) !< Variable description\f$[units]\f$
+  complex :: t  (la,ilev) !< Variable description\f$[units]\f$
+  complex :: es (la,levs) !< Variable description\f$[units]\f$
+  complex :: ps (la) !< Variable description\f$[units]\f$
+  complex :: trac  (la,ilev,ntrac) !< Variable description\f$[units]\f$
+  !
+  complex :: pmb(la,ilev) !< Variable description\f$[units]\f$
+  complex :: cmb(la,ilev) !< Variable description\f$[units]\f$
+  complex :: tmb(la,ilev) !< Variable description\f$[units]\f$
+  complex :: esmb(la,levs) !< Variable description\f$[units]\f$
+  complex :: psmb(la) !< Variable description\f$[units]\f$
+  complex :: tracmb(la,ilev,ntrac) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C=====================================================================
-      IF(IN.EQ.+1)                                THEN
-C
-C       * WRITE INTO HOLDING ARRAYS.
-C
-        DO 100 MN=1,LA
-          PSMB(MN)=PS  (MN)
-  100   CONTINUE
-C
-        DO 120 L=1,ILEV
-        DO MN=1,LA
-          PMB(MN,L)=P  (MN,L)
-          CMB(MN,L)=C  (MN,L)
-          TMB(MN,L)=T  (MN,L)
-        END DO
-  120   CONTINUE
-C
-        DO 140 L=1,LEVS
-        DO MN=1,LA
-          ESMB(MN,L)=ES  (MN,L)
-        END DO
-  140   CONTINUE
-C
-        IF(ITRAC.NE.0)                                 THEN
-          DO 160 N=1,NTRAC 
-          DO L=1,ILEV
-          DO MN=1,LA
-            TRACMB(MN,L,N)=TRAC  (MN,L,N)
-          END DO
-          END DO
-  160     CONTINUE
-        ENDIF
+  !=====================================================================
+  if (in==+1) then
+    !
+    !       * write into holding arrays.
+    !
+    do mn=1,la
+      psmb(mn)=ps  (mn)
+    end do ! loop 100
+    !
+    do l=1,ilev
+      do mn=1,la
+        pmb(mn,l)=p  (mn,l)
+        cmb(mn,l)=c  (mn,l)
+        tmb(mn,l)=t  (mn,l)
+      end do
+    end do ! loop 120
+    !
+    do l=1,levs
+      do mn=1,la
+        esmb(mn,l)=es  (mn,l)
+      end do
+    end do ! loop 140
+    !
+    if (itrac/=0) then
+      do n=1,ntrac
+        do l=1,ilev
+          do mn=1,la
+            tracmb(mn,l,n)=trac  (mn,l,n)
+          end do
+        end do
+      end do ! loop 160
+    end if
 
-      ELSE
-C
-C       * READ FROM HOLDING ARRAYS.
-C
-        DO 200 MN=1,LA
-          PS(MN)=PSMB(MN)
-  200   CONTINUE
-C
-        DO 220 L=1,ILEV
-        DO MN=1,LA
-          P  (MN,L)=PMB(MN,L)
-          C  (MN,L)=CMB(MN,L)
-          T  (MN,L)=TMB(MN,L)
-        END DO
-  220   CONTINUE
-C
-        DO 240 L=1,LEVS
-        DO MN=1,LA
-          ES  (MN,L)=ESMB(MN,L)
-        END DO
-  240   CONTINUE
-C
-        IF(ITRAC.NE.0)                                 THEN
-          DO 260 N=1,NTRAC 
-          DO L=1,ILEV
-          DO MN=1,LA
-            TRAC  (MN,L,N)=TRACMB(MN,L,N)
-          END DO
-          END DO
-  260     CONTINUE
-        ENDIF
+  else
+    !
+    !       * read from holding arrays.
+    !
+    do mn=1,la
+      ps(mn)=psmb(mn)
+    end do ! loop 200
+    !
+    do l=1,ilev
+      do mn=1,la
+        p  (mn,l)=pmb(mn,l)
+        c  (mn,l)=cmb(mn,l)
+        t  (mn,l)=tmb(mn,l)
+      end do
+    end do ! loop 220
+    !
+    do l=1,levs
+      do mn=1,la
+        es  (mn,l)=esmb(mn,l)
+      end do
+    end do ! loop 240
+    !
+    if (itrac/=0) then
+      do n=1,ntrac
+        do l=1,ilev
+          do mn=1,la
+            trac  (mn,l,n)=tracmb(mn,l,n)
+          end do
+        end do
+      end do ! loop 260
+    end if
 
-      ENDIF
-C==================================================================
-      RETURN
-      END
+  end if
+  !==================================================================
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

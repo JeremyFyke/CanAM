@@ -1,121 +1,138 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE CALCW (WJ, OMEGJ,
-     1                  DJ, UJ, VJ, TJ, PSLMJ, PSTHJ, PSJ,
-     2                  SGJ, DSGJ, DSHJ, DLNSGJ, 
-     3                  A1SGJ, B1SGJ, A2SGJ, B2SGJ, DB,
-     4                  ILEV, ILG, IL1, IL2)
-C
-C     * SEP 07/2009 - M.LAZARE. NEW ROUTINE FOR GCM15I.
-C  
-C     * CALCULATES VERTICAL VELOCITY ON PHYSICS GRID (M/SEC).
-C     * CODE PARALLELS CALCULATION ON DYNAMICS GRID IN DYNCAL4D. 
-C
-      IMPLICIT NONE
-C
-C     * OUTPUT FIELDS:
-C
-      REAL WJ(ILG,ILEV)         !<Variable description\f$[units]\f$
-      REAL OMEGJ(ILG,ILEV)      !<Variable description\f$[units]\f$
-C  
-C     * PRIMARY INPUT FIELDS:
-C  
-      REAL  DJ (ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL  TJ (ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL  UJ (ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL  VJ (ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL  PSLMJ(ILG)          !<Variable description\f$[units]\f$
-      REAL  PSTHJ(ILG)          !<Variable description\f$[units]\f$
-      REAL  PSJ(ILG)            !<Variable description\f$[units]\f$
-C  
-C     * VERTICAL DISCRETIZATION INPUT FIELDS:
-C  
-      REAL  DSGJ  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  DSHJ  (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  SGJ   (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  DLNSGJ(ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  A1SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  B1SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  A2SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  B2SGJ (ILG,ILEV)    !<Variable description\f$[units]\f$
-      REAL  DB (ILEV)           !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine calcw (wj, omegj, &
+                        dj, uj, vj, tj, pslmj, psthj, psj, &
+                        sgj, dsgj, dshj, dlnsgj, &
+                        a1sgj, b1sgj, a2sgj, b2sgj, db, &
+                        ilev, ilg, il1, il2)
+  !
+  !     * sep 07/2009 - m.lazare. new routine for gcm15i.
+  !
+  !     * calculates vertical velocity on physics grid (m/sec).
+  !     * code parallels calculation on dynamics grid in dyncal4d.
+  !
+  implicit none
+  !
+  !     * output fields:
+  !
+  real, dimension(ilg,ilev) :: wj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: omegj !< Variable description\f$[units]\f$
+  !
+  !     * primary input fields:
+  !
+  real, dimension(ilg,ilev) :: dj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: tj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: uj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: pslmj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: psthj !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: psj !< Variable description\f$[units]\f$
+  !
+  !     * vertical discretization input fields:
+  !
+  real, dimension(ilg,ilev) :: dsgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: dlnsgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: a1sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: b1sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: a2sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: b2sgj !< Variable description\f$[units]\f$
+  real, dimension(ilev) :: db !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C
-C     * WORK FIELDS:
-C  
-      REAL VGRPSJ(ILG,ILEV)
-      REAL SSDRJK(ILG)
-C
-C     * SCALARS:
-C
-      REAL OMSPJ,DRJKI,DRJKPI
-      REAL WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,RGASV,CPRESV
-      INTEGER K,I,ILEV,ILG,IL1,IL2
-C
-      COMMON /PARAMS/ WW,TW,A,ASQ,GRAV,RGAS,RGOCP,RGOASQ,CPRES,
-     1                RGASV,CPRESV
-C-----------------------------------------------------------------------
-      SSDRJK=0.
-C
-      DO 150 K = 1,ILEV
-      DO I = IL1,IL2
-         VGRPSJ(I,K) =  UJ(I,K)*PSLMJ(I) + VJ(I,K)*PSTHJ(I)
-      END DO
-  150 CONTINUE
+  !
+  !     * work fields:
+  !
+  real, dimension(ilg,ilev) :: vgrpsj !<
+  real, dimension(ilg) :: ssdrjk !<
+  !
+  !     * scalars:
+  !
+  real :: omspj !<
+  real :: drjki !<
+  real :: drjkpi !<
+  real :: ww !<
+  real :: tw !<
+  real :: a !<
+  real :: asq !<
+  real :: grav !<
+  real :: rgas !<
+  real :: rgocp !<
+  real :: rgoasq !<
+  real :: cpres !<
+  real :: rgasv !<
+  real :: cpresv !<
+  integer :: k !<
+  integer :: i !<
+  integer :: ilev !<
+  integer :: ilg !<
+  integer :: il1 !<
+  integer :: il2 !<
+  !
+  common /params/ ww,tw,a,asq,grav,rgas,rgocp,rgoasq,cpres, &
+                 rgasv,cpresv
+  !-----------------------------------------------------------------------
+  ssdrjk=0.
+  !
+  do k = 1,ilev
+    do i = il1,il2
+      vgrpsj(i,k) =  uj(i,k)*pslmj(i) + vj(i,k)*psthj(i)
+    end do
+  end do ! loop 150
 
-C     ----------------------------------------------------------------- 
-C     CALCULATE OMSPJ (OMEGA SUR P) AND DIAGNOSTIC W
-C     ----------------------------------------------------------------- 
-  
-      DO 200 K=1,ILEV-1
-      DO I = IL1,IL2
-         DRJKI      =  DJ(I,K) + VGRPSJ(I,K)*DB(K)/DSGJ(I,K) 
-         DRJKPI     =  DJ(I,K+1) + VGRPSJ(I,K+1)*DB(K+1)/DSGJ(I,K+1) 
-  
-         OMSPJ      = ( - SSDRJK(I)*DLNSGJ(I,K)
-     1                  - DRJKI*A1SGJ(I,K) - DRJKPI*A2SGJ(I,K+1) 
-     2                  + VGRPSJ(I,K)*B1SGJ(I,K) 
-     3                  + VGRPSJ(I,K+1)*B2SGJ(I,K+1) )/DSHJ(I,K) 
-         OMEGJ(I,K) = OMSPJ * PSJ(I) * SGJ(I,K)
-         WJ(I,K)    = -1. * (RGAS*TJ(I,K)/GRAV) * OMSPJ
-         SSDRJK(I)  = SSDRJK(I) +DRJKI*DSGJ(I,K)
-      END DO
-  200 CONTINUE
-  
-C     ----------------------------------------------------------------- 
-  
-      K=ILEV
-      DO 250 I = IL1,IL2
-         DRJKI      =  DJ(I,K) + VGRPSJ(I,K)*DB(K)/DSGJ(I,K) 
-         OMSPJ      = ( - SSDRJK(I)*DLNSGJ(I,K) - DRJKI*A1SGJ(I,K) 
-     1                  + VGRPSJ(I,K)*B1SGJ(I,K) )/DSHJ(I,K) 
-         OMEGJ(I,K) = OMSPJ * PSJ(I) * SGJ(I,K)
-         WJ   (I,K) = -1. * (RGAS*TJ(I,K)/GRAV) * OMSPJ
-  250 CONTINUE
-  
-      RETURN
-C-----------------------------------------------------------------------
-      END 
+  !     -----------------------------------------------------------------
+  !     calculate omspj (omega sur p) and diagnostic w
+  !     -----------------------------------------------------------------
+
+  do k=1,ilev-1
+    do i = il1,il2
+      drjki      =  dj(i,k) + vgrpsj(i,k)*db(k)/dsgj(i,k)
+      drjkpi     =  dj(i,k+1) + vgrpsj(i,k+1)*db(k+1)/dsgj(i,k+1)
+
+      omspj      = ( - ssdrjk(i)*dlnsgj(i,k) &
+                      - drjki*a1sgj(i,k) - drjkpi*a2sgj(i,k+1) &
+                      + vgrpsj(i,k)*b1sgj(i,k) &
+                      + vgrpsj(i,k+1)*b2sgj(i,k+1) )/dshj(i,k)
+      omegj(i,k) = omspj * psj(i) * sgj(i,k)
+      wj(i,k)    = -1. * (rgas*tj(i,k)/grav) * omspj
+      ssdrjk(i)  = ssdrjk(i) +drjki*dsgj(i,k)
+    end do
+  end do ! loop 200
+
+  !     -----------------------------------------------------------------
+
+  k=ilev
+  do i = il1,il2
+    drjki      =  dj(i,k) + vgrpsj(i,k)*db(k)/dsgj(i,k)
+    omspj      = ( - ssdrjk(i)*dlnsgj(i,k) - drjki*a1sgj(i,k) &
+                      + vgrpsj(i,k)*b1sgj(i,k) )/dshj(i,k)
+    omegj(i,k) = omspj * psj(i) * sgj(i,k)
+    wj   (i,k) = -1. * (rgas*tj(i,k)/grav) * omspj
+  end do ! loop 250
+
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

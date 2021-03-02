@@ -1,89 +1,88 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE QDTFPC3(Q,D,P,C,RNS2LA,LA,ILEV,KASE)
-C
-C     * NOV 12/03 - M.LAZARE. ACCOUNT FOR FACT THAT RNS2LA(1) MAY NOT
-C     *                       BE ZERO IN A MULTI-NODE ENVIRONMENT, IE
-C     *                       IT IS ONLY ZERO ON NODE 0.
-C     * DEC 10/97 - B.DENIS.  PREVIOUS VERSION QDTFPC2.
-C 
-C     * APR 11/79 - J.D.HENDERSON. ORIGINAL VERSION QDTFPC.
-C
-C     * CONVERTS BETWEEN (P,C) AND (Q,D) BASED ON VALUE OF KASE.
-C 
-C     * Q(LA,ILEV) = SPECTRAL VORTICITY 
-C     * D(LA,ILEV) = SPECTRAL DIVERGENCE
-C     * P(LA,ILEV) = SPECTRAL STREAMFUNCTION
-C     * C(LA,ILEV) = SPECTRAL VELOCITY POTENTIAL
-C 
-C     * KASE = +1 CONVERTS P,C TO Q,D.
-C     * KASE = -1 CONVERTS Q,D TO P,C.
-C 
-C     * LEVEL 2,Q,D,P,C 
+subroutine qdtfpc3(q,d,p,c,rns2la,la,ilev,kase)
+  !
+  !     * nov 12/03 - m.lazare. account for fact that rns2la(1) may not
+  !     *                       be zero in a multi-node environment, ie
+  !     *                       it is only zero on node 0.
+  !     * dec 10/97 - b.denis.  previous version qdtfpc2.
+  !
+  !     * apr 11/79 - j.d.henderson. original version qdtfpc.
+  !
+  !     * converts between (p,c) and (q,d) based on value of kase.
+  !
+  !     * q(la,ilev) = spectral vorticity
+  !     * d(la,ilev) = spectral divergence
+  !     * p(la,ilev) = spectral streamfunction
+  !     * c(la,ilev) = spectral velocity potential
+  !
+  !     * kase = +1 converts p,c to q,d.
+  !     * kase = -1 converts q,d to p,c.
+  !
+  !     * level 2,q,d,p,c
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real (a-h,o-z),  integer (i-n)
 
-      REAL RNS2LA(LA)           !<Variable description\f$[units]\f$
-      COMPLEX Q(LA,ILEV)        !<Variable description\f$[units]\f$
-      COMPLEX D(LA,ILEV)        !<Variable description\f$[units]\f$
-      COMPLEX P(LA,ILEV)        !<Variable description\f$[units]\f$
-      COMPLEX C(LA,ILEV)        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, dimension(la) :: rns2la !< Variable description\f$[units]\f$
+  complex :: q(la,ilev) !< Variable description\f$[units]\f$
+  complex :: d(la,ilev) !< Variable description\f$[units]\f$
+  complex :: p(la,ilev) !< Variable description\f$[units]\f$
+  complex :: c(la,ilev) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-------------------------------------------------------------------
-C     * KASE = +1 CONVERTS P,C TO Q,D.
-C 
-      IF(KASE.GE.0) THEN 
-      DO 290 L=1,ILEV 
-      DO K=1,LA
-        Q(K,L)=-1.*RNS2LA(K)*P(K,L) 
-        D(K,L)=-1.*RNS2LA(K)*C(K,L)
-      END DO
-  290 CONTINUE
-      RETURN
-      END IF
-C     * KASE = -1 CONVERTS Q,D TO P,C.
-C 
-  310 CONTINUE
-      DO 390 L=1,ILEV 
-        IF(RNS2LA(1).EQ.0.) THEN
-          P(1,L)=0.
-          C(1,L)=0.
-        ELSE
-          RFNS1 =1./RNS2LA(1)
-          P(1,L)=-RFNS1*Q(1,L)
-          C(1,L)=-RFNS1*D(1,L)
-        ENDIF
-C 
-        DO 380 K=2,LA
-          RFNS1 =1./RNS2LA(K)
-          P(K,L)=-RFNS1*Q(K,L)
-          C(K,L)=-RFNS1*D(K,L)
-  380   CONTINUE
-  390 CONTINUE
-C 
-      RETURN
-      END
+  !-------------------------------------------------------------------
+  !     * kase = +1 converts p,c to q,d.
+  !
+  if (kase>=0) then
+    do l=1,ilev
+      do k=1,la
+        q(k,l)=-1.*rns2la(k)*p(k,l)
+        d(k,l)=-1.*rns2la(k)*c(k,l)
+      end do
+    end do ! loop 290
+    return
+  end if
+  !     * kase = -1 converts q,d to p,c.
+  !
+310 continue
+  do l=1,ilev
+    if (rns2la(1)==0.) then
+      p(1,l)=0.
+      c(1,l)=0.
+    else
+      rfns1 =1./rns2la(1)
+      p(1,l)=-rfns1*q(1,l)
+      c(1,l)=-rfns1*d(1,l)
+    end if
+    !
+    do k=2,la
+      rfns1 =1./rns2la(k)
+      p(k,l)=-rfns1*q(k,l)
+      c(k,l)=-rfns1*d(k,l)
+    end do ! loop 380
+  end do ! loop 390
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

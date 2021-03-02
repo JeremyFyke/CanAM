@@ -1,52 +1,51 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NAME(NAM,IC,INT)
+subroutine name(nam,ic,int)
 
-C     * NOV 04/97 - M.HOLZER,R.HARVEY. LIKE "NOM" EXCEPT WRITES OUT IN
-C     *                                FORMAT "XM01". 
-C     * APRIL 26/90 - J. DE GRANDPRE (U.Q.A.M.)
-C
-C     * SUBROUTINE QUI DEFINIE LE NOM DES CHAMPS ASSOCIE AUX DIFFERENTS
-C     * TRACEURS EN FONCTION DU NOMBRE DE TRACEURS.
+  !     * nov 04/97 - m.holzer,r.harvey. like "NOM" except writes out in
+  !     *                                format "XM01".
+  !     * april 26/90 - j. de grandpre (u.q.a.m.)
+  !
+  !     * subroutine qui definie le nom des champs associe aux differents
+  !     * traceurs en fonction du nombre de traceurs.
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real (a-h,o-z),  integer (i-n)
 
-      CHARACTER NAM*8
-      CHARACTER*1 IC(2) !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  character*8 :: nam !<
+  character*1 :: ic(2) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C----------------------------------------------------------------------
-C===  N3=INT/100
-C===  NN=INT-N3*100
-      N2=INT/10
-      N1=INT-N2*10
-      IF(INT.GT.99) CALL                           XIT('NAME',-1)
-      IF(IC(2).EQ.' ') IC(2)='0'
-      WRITE(NAM,1000) IC,N2,N1
+  !----------------------------------------------------------------------
+  !===  n3=int/100
+  !===  nn=int-n3*100
+  n2=int/10
+  n1=int-n2*10
+  if (int>99) call                           xit('NAME',-1)
+  if (ic(2)==' ') ic(2)='0'
+  write(nam,1000) ic,n2,n1
 
- 1000 FORMAT(2A1,2I1,'    ')
-      RETURN
-      END
+  1000 format(2a1,2i1,'    ')
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

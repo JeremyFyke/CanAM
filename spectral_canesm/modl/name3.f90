@@ -1,56 +1,55 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NAME3(NAM,IC,INTEG)
+subroutine name3(nam,ic,integ)
 
-C     * APR 17/15 - M.LAZARE/   NEW VERSION FOR GCM18+:
-C     *             J.COLE/     - RENAME "INT" AS "INTEG"
-C     *             F.MAJAESS.    TO AVOID CONFLICT WITH INTRINSIC
-C     *                           OF SAME NAME. THIS IS A PURELY
-C     *                           COSMETIC MODIFICATION SO THE SAME
-C     *                           NAME IS KEPT.    
-C     * DEC 30/09 - K.VONSALZEN - NEW, BASED ON "NAME2", SIMILAR TO "NOM".
-C
-C     * SUBROUTINE QUI DEFINIE LE NOM DES CHAMPS ASSOCIE AUX DIFFERENTS
-C     * TRACEURS EN FONCTION DU NOMBRE DE TRACEURS.
+  !     * apr 17/15 - m.lazare/   new version for gcm18+:
+  !     *             j.cole/     - rename "INT" as "INTEG"
+  !     *             f.majaess.    to avoid conflict with intrinsic
+  !     *                           of same name. this is a purely
+  !     *                           cosmetic modification so the same
+  !     *                           name is kept.
+  !     * dec 30/09 - k.vonsalzen - new, based on "NAME2", similar to "NOM".
+  !
+  !     * subroutine qui definie le nom des champs associe aux differents
+  !     * traceurs en fonction du nombre de traceurs.
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real (a-h,o-z),  integer (i-n)
 
-      CHARACTER CNAM*4
-      CHARACTER*1 IC(1) !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  character*4 :: cnam !<
+  character*1 :: ic(1) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C----------------------------------------------------------------------
-      N3=INTEG/100
-      NN=INTEG-N3*100
-      N2=NN/10
-      N1=NN-N2*10
-      IF(INTEG.GT.999) CALL                          XIT('NAME3',-1)
-      WRITE(CNAM,1000) IC,N3,N2,N1
-      NAM=NC4TO8(CNAM)
+  !----------------------------------------------------------------------
+  n3=integ/100
+  nn=integ-n3*100
+  n2=nn/10
+  n1=nn-n2*10
+  if (integ>999) call                          xit('NAME3',-1)
+  write(cnam,1000) ic,n3,n2,n1
+  nam=nc4to8(cnam)
 
- 1000 FORMAT(1A1,3I1)
-      RETURN
-      END
+  1000 format(1a1,3i1)
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

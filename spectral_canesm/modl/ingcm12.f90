@@ -1,407 +1,407 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INGCM12(NUSP,SG,SH,SECPU,KFINAL,AVGPS,LEVOZ,
-     1                   NILEV,NLEVS,NTRAC,ITRVAR,XSRCRAT,XSRCRM1,
-     2                   XPP,XP0,XPM,TFICXM,XSRC0,XSRCM,XSCL0,XSCLM)
+subroutine ingcm12(nusp,sg,sh,secpu,kfinal,avgps,levoz, &
+                         nilev,nlevs,ntrac,itrvar,xsrcrat,xsrcrm1, &
+                         xpp,xp0,xpm,tficxm,xsrc0,xsrcm,xscl0,xsclm)
 
-C     * JUN 28/2018 - S.KHARIN.  KEEP KSTART FROM IBUF(2) INSTEAD OF F(1)
-C     *                          REPLACE INT(*) WITH NINT(*).
-C     * MAY 24/2017 - M.LAZARE.  FOR CONVERSION TO XC40:
-C     *                          - REPLACE "DTIME" BY "CPU_TIME".
-C     *                          - XIT IF LEVOZ.NE.INT(F(12)) AND ADJUST
-C     *                            FOLLOWING XIT NUMBERS ACCORDINGLY.
-C     * SEP 28/2006 - F.MAJAESS. NEW VERSION FOR GCM15F, BASED ON INGCM11:
-C     *                          - REPLACE DIRECT BINARY "DATA" RECORD
-C     *                            READS BY "GETFLD2" CALLS.
-C     * APR 05/2006 - F.MAJAESS. PREVIOUS VERSION INGCM11 FOR GCM15C/D/E:
-C     *                          - MODIFIED FOR EXIT PROCESSING ON RIGEL.
-C     * FEB 15/2005 - M.LAZARE.NEW VERSION FOR GCM15C:
-C     *                        INCLUDE READING OF HIGH-FREQUENCY SAVE
-C     *                        SWITCH.
-C     * DEC 15/2003 - M.LAZARE.NEW VERSION FOR GCM15B:
-C     *                        INCLUDE QSRC0,QSRCM,XSRC0,XSRCM IN
-C     *                        VARIABLES READ IN FROM DATA RESTART FILE.
-C     * DEC 10/2003 - M.LAZARE.PREVIOUS VERSION INGCM9X FOR GCM13B.
-C
-C     * READS CONTROLS FOR HYBRID GCM FROM CARDS AND THE START FILE NUSP.
-C     * PRINTS MODEL CONTROLS AND PARAMETERS.
-C     * FOR USE WITH MODEL VERSIONS GCM13 OR LATER WHICH SUPPORT
-C     * RUNS WITH SURFACE TRACER FLUX INPUT.
+  !     * jun 28/2018 - s.kharin.  keep kstart from ibuf(2) instead of f(1)
+  !     *                          replace int(*) with nint(*).
+  !     * may 24/2017 - m.lazare.  for conversion to xc40:
+  !     *                          - replace "DTIME" by "CPU_TIME".
+  !     *                          - xit if levoz/=int(f(12)) and adjust
+  !     *                            following xit numbers accordingly.
+  !     * sep 28/2006 - f.majaess. new version for gcm15f, based on ingcm11:
+  !     *                          - replace direct binary "DATA" record
+  !     *                            reads by "GETFLD2" calls.
+  !     * apr 05/2006 - f.majaess. previous version ingcm11 for gcm15c/d/e:
+  !     *                          - modified for exit processing on rigel.
+  !     * feb 15/2005 - m.lazare.new version for gcm15c:
+  !     *                        include reading of high-frequency save
+  !     *                        switch.
+  !     * dec 15/2003 - m.lazare.new version for gcm15b:
+  !     *                        include qsrc0,qsrcm,xsrc0,xsrcm in
+  !     *                        variables read in from data restart file.
+  !     * dec 10/2003 - m.lazare.previous version ingcm9x for gcm13b.
+  !
+  !     * reads controls for hybrid gcm from cards and the start file nusp.
+  !     * prints model controls and parameters.
+  !     * for use with model versions gcm13 or later which support
+  !     * runs with surface tracer flux input.
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real (a-h,o-z),  integer (i-n)
 
-      PARAMETER (IMX=2000)
+  parameter (imx=2000)
 
-      LOGICAL IDIV, OK
-      REAL*4 TARRAY(4)
-      REAL F(IMX)
+  logical :: idiv !<
+  logical :: ok !<
+  real*4 , dimension(4) :: tarray !<
+  real, dimension(imx) :: f !<
 
-      REAL SG(NILEV)    !<Variable description\f$[units]\f$
-      REAL SH(NILEV)    !<Variable description\f$[units]\f$
+  real, dimension(nilev) :: sg !< Variable description\f$[units]\f$
+  real, dimension(nilev) :: sh !< Variable description\f$[units]\f$
 
-      REAL XSRCRAT(*)   !<Variable description\f$[units]\f$
-      REAL XSRCRM1(*)   !<Variable description\f$[units]\f$
-      REAL     XPP(*)   !<Variable description\f$[units]\f$
-      REAL     XP0(*)   !<Variable description\f$[units]\f$
-      REAL     XPM(*)   !<Variable description\f$[units]\f$
-      REAL  TFICXM(*)   !<Variable description\f$[units]\f$
-      REAL   XSRC0(*)   !<Variable description\f$[units]\f$
-      REAL   XSRCM(*)   !<Variable description\f$[units]\f$
-      REAL   XSCL0(*)   !<Variable description\f$[units]\f$
-      REAL   XSCLM(*)   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real :: xsrcrat(*) !< Variable description\f$[units]\f$
+  real :: xsrcrm1(*) !< Variable description\f$[units]\f$
+  real     :: xpp(*) !< Variable description\f$[units]\f$
+  real     :: xp0(*) !< Variable description\f$[units]\f$
+  real     :: xpm(*) !< Variable description\f$[units]\f$
+  real  :: tficxm(*) !< Variable description\f$[units]\f$
+  real   :: xsrc0(*) !< Variable description\f$[units]\f$
+  real   :: xsrcm(*) !< Variable description\f$[units]\f$
+  real   :: xscl0(*) !< Variable description\f$[units]\f$
+  real   :: xsclm(*) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      INTEGER NFDM(13)
-      INTEGER*4 MYNODE
+  integer, dimension(13) :: nfdm !<
+  integer*4 :: mynode !<
 
-      COMMON /PROCES/ IDIV
-      COMMON /INTVLS/ ISSP,ISGG,ISRAD,ISBEG,ISEN,ISTR,IEPR,ICSW,ICLW,
-     1                JLATPR
-      COMMON /IHFSAVE/ISHF,ISMON,ISST
-      COMMON /IOPTION/IOCEAN,ICEMOD,ITRAC
-      COMMON /SIZES/  ILG,ILAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
-      COMMON /TIMES/  DELT,IFDIFF,KSTART,KTOTAL,NEWRUN,
-     1                NDAYS,NSECS,IDAY,LDAY,MDAY,MDAYT,INCD
-      COMMON /PARAM2/ FP,FC,FT,FS,FX,FPS
-      COMMON /PARAHD/ DISP,DISC,DIST,DISES,DISX, SCRIT
-      COMMON /CONSQ/  QSRCRAT,QSRCRM1,WPP,WP0,WPM,TFICQM,QSRC0,QSRCM,
-     1                QSCL0,QSCLM,QCTOFF
-      COMMON /KEEPTIM/IYEAR,IMDH,MYRSSTI,ISAVDTS
-      COMMON /MPINFO/ MYNODE
+  common /proces/ idiv
+  common /intvls/ issp,isgg,israd,isbeg,isen,istr,iepr,icsw,iclw, &
+                 jlatpr
+  common /ihfsave/ishf,ismon,isst
+  common /ioption/iocean,icemod,itrac
+  common /sizes/  ilg,ilat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
+  common /times/  delt,ifdiff,kstart,ktotal,newrun, &
+                 ndays,nsecs,iday,lday,mday,mdayt,incd
+  common /param2/ fp,fc,ft,fs,fx,fps
+  common /parahd/ disp,disc,dist,dises,disx, scrit
+  common /consq/  qsrcrat,qsrcrm1,wpp,wp0,wpm,tficqm,qsrc0,qsrcm, &
+                 qscl0,qsclm,qctoff
+  common /keeptim/iyear,imdh,myrssti,isavdts
+  common /mpinfo/ mynode
 
-      COMMON /ICOM/ IBUF(8), IDAT(IMX)
-C
-      DATA MX/IMX/
-      DATA NFDM/1,32,60,91,121,152,182,213,244,274,305,335,366/
-C---------------------------------------------------------------------
-C     CALL CLOCK (SECPU)
-C     SECPU=DTIME(TARRAY)
-      F=0.0
-      SECPU=0.0
-C
-      IF(MYNODE.EQ.0)      WRITE(6,6005)
+  common /icom/ ibuf(8), idat(imx)
+  !
+  data mx/imx/
+  data nfdm/1,32,60,91,121,152,182,213,244,274,305,335,366/
+  !---------------------------------------------------------------------
+  !     call clock (secpu)
+  !     secpu=dtime(tarray)
+  f=0.0
+  secpu=0.0
+  !
+  if (mynode==0)      write(6,6005)
 
-C     * READ MODEL PARAMETERS FROM CONTROL CARDS.
+  !     * read model parameters from control cards.
 
-C     * KSTEPS  = NUMBER OF TIMESTEPS IN ONE JOB
-C     * KFINAL  = FINAL TIMESTEP TO END A RUN
-C     * NEWRUN  = 1 AT THE START OF A NEW RUN
-C     *         = 0 FOR RESTART INSIDE A RUN
-C     * LEVS1   = NUMBER OF MOISTURE LEVELS IN THE MODEL
-C     *           (CANNOT BE CHANGED AFTER THE INITIAL START-UP AT STEP 0)
-C     * INCD    = 0 TO KEEP IDAY FIXED, 1 TO INCREMENT IDAY NORMALLY.
+  !     * ksteps  = number of timesteps in one job
+  !     * kfinal  = final timestep to end a run
+  !     * newrun  = 1 at the start of a new run
+  !     *         = 0 for restart inside a run
+  !     * levs1   = number of moisture levels in the model
+  !     *           (cannot be changed after the initial start-up at step 0)
+  !     * incd    = 0 to keep iday fixed, 1 to increment iday normally.
 
-C     * ISSP    = INTERVAL AT WHICH SPECTRAL FORECAST IS SAVED.
-C     * ISGG    = INTERVAL AT WHICH GAUSSIAN GRIDS ARE SAVED.
-C     * ISRAD   = INTERVAL AT WHICH RADIATIVE HEATING RATES AND/OR PHYSICS
-C     *           TENDENCIES ARE SAVED.
-C     * ISEN    = INTERVAL AT WHICH ENERGIES ARE SAVED.
-C     * ISTR    = INTERVAL AT WHICH TRACERS ARE SAVED.
-C     * ISHF    = INTERVAL AT WHICH HIGH-FREQUENCY SAVE FIELDS ARE SAVED.
-C     * IEPR    = INTERVAL AT WHICH ENERGIES ARE PRINTED.
-C     * ICSW    = INTERVAL AT WHICH SHORTWAVE RADIATION IS RECALCULATED.
-C     * ICLW    = INTERVAL AT WHICH LONGWAVE RADIATION IS RECALCULATED.
-C     * ISBEG   = INTERVAL AT WHICH BEG,UFS,VFS ARE SAVED.
-C     * ISST    = INTERVAL AT WHICH SITE LEVEL DATA SHOULD BE SAVED.
-C     * JLATPR  = LATITUDE ROW NUMBER TO PRINT OUT SELECTED ARRAYS IN PHYSICS
-C     *           AND DYNAMICS (IF JLATPR=0 NO PRINTOUT IS DONE).
+  !     * issp    = interval at which spectral forecast is saved.
+  !     * isgg    = interval at which gaussian grids are saved.
+  !     * israd   = interval at which radiative heating rates and/or physics
+  !     *           tendencies are saved.
+  !     * isen    = interval at which energies are saved.
+  !     * istr    = interval at which tracers are saved.
+  !     * ishf    = interval at which high-frequency save fields are saved.
+  !     * iepr    = interval at which energies are printed.
+  !     * icsw    = interval at which shortwave radiation is recalculated.
+  !     * iclw    = interval at which longwave radiation is recalculated.
+  !     * isbeg   = interval at which beg,ufs,vfs are saved.
+  !     * isst    = interval at which site level data should be saved.
+  !     * jlatpr  = latitude row number to print out selected arrays in physics
+  !     *           and dynamics (if jlatpr=0 no printout is done).
 
-C     * IOCEAN  = 0 WHEN NOT RUNNING WITH INTERACTIVE OCEAN.
-C     * ICEMOD  = 0 WHEN NOT RUNNING WITH INTERACTIVE SEA-ICE MODEL.
-C     * ITRVAR  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
+  !     * iocean  = 0 when not running with interactive ocean.
+  !     * icemod  = 0 when not running with interactive sea-ice model.
+  !     * ITRVAR  = FUNCTIONAL FORM OF TRACER (I.E. '   Q' FOR MIXING RATIO).
 
-C     * DELT    = MODEL TIMESTEP IN SECONDS.
-C     * IFDIFF  = 1 FOR FORWARD STEP, 0 FOR LEAPFROG STEP.
-C     * ICOORD  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
-C     * MOIST   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
-C     *           'SL3D','SLQB).
-C     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
+  !     * delt    = model timestep in seconds.
+  !     * ifdiff  = 1 for forward step, 0 for leapfrog step.
+  !     * ICOORD  = HYBRID VERTICAL COORDINATE (' ET15',' ETA',' SIG).
+  !     * MOIST   = FUNCTIONAL FORM OF MOISTURE VARIABLE ('QHYB','   Q',
+  !     *           'SL3D','SLQB).
+  !     * IYEAR   = YEAR WHICH MODEL STARTS FROM (I.E. '1979').
 
-C     * EXAMPLE...
+  !     * example...
 
-C     *  GCM15      72     15264    0   18    1
-C     *             36   36   72    1   18    9   18   72    0   72    0
-C     *              0    0 QHYB
-C     *    1200.0    0 ET15 QHYB 1979
+  !     *  gcm15      72     15264    0   18    1
+  !     *             36   36   72    1   18    9   18   72    0   72    0
+  !     *              0    0 qhyb
+  !     *    1200.0    0 et15 qhyb 1979
 
-      READ(5,5005,END=901) KSTEPS,KFINAL,NEWRUN,LEVS1,INCD
-      READ(5,5010,END=902) ISSP,ISGG,ISRAD,ISEN,IEPR,ICSW,ICLW,ISBEG,
-     1                     JLATPR,ISTR,ISHF,ISST
-      READ(5,5015,END=903) IOCEAN,ICEMOD,ITRVAR
-      READ(5,5020,END=904) DELT,IFDIFF,ICOORD,MOIST,IYEAR
+  read(5,5005,end=901) ksteps,kfinal,newrun,levs1,incd
+  read(5,5010,end=902) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg, &
+                      jlatpr,istr,ishf,isst
+  read(5,5015,end=903) iocean,icemod,itrvar
+  read(5,5020,end=904) delt,ifdiff,icoord,moist,iyear
 
-C     * ENSURE THAT AN OCEAN MODEL IS BEING USED IF AN ICE MODEL
-C     * IS TO BE USED.
+  !     * ensure that an ocean model is being used if an ice model
+  !     * is to be used.
 
-      IF (ICEMOD.NE.0 .AND. IOCEAN.EQ.0) CALL     XIT('INGCM12',-1)
+  if (icemod/=0 .and. iocean==0) call     xit('INGCM12',-1)
 
-C     * ENSURE THAT ISBEG=KSTEPS IF AN OCEAN MODEL IS BEING USED.
+  !     * ensure that isbeg=ksteps if an ocean model is being used.
 
-      IF (IOCEAN.NE.0 .AND. ISBEG.NE.KSTEPS) CALL XIT('INGCM12',-2)
+  if (iocean/=0 .and. isbeg/=ksteps) call xit('INGCM12',-2)
 
-C     * READ TIMESTEP NUMBER FROM FILE NUSP.
-C     * MODEL RUNS KSTEPS TIMESTEPS FROM KSTART TO KTOTAL.
-C     * RUN CUTOFF OCCURS AT TIMESTEP KFINAL.
+  !     * read timestep number from file nusp.
+  !     * model runs ksteps timesteps from kstart to ktotal.
+  !     * run cutoff occurs at timestep kfinal.
 
-      REWIND NUSP
-      CALL FBUFFIN(NUSP,IBUF,-8,K,LEN)
-      KSTART=IBUF(2)
+  rewind nusp
+  call fbuffin(nusp,ibuf,-8,k,len)
+  kstart=ibuf(2)
 
-      IF (KSTART.GE.KFINAL ) THEN
-       IF (MYNODE.EQ.0) THEN
+  if (kstart>=kfinal) then
+    if (mynode==0) then
 
-C       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
-C       * SUCCESSFUL COMPLETION OF MODEL RUN (USED AT THE SCRIPT LEVEL).
+      !       * SET THE SWITCH 'G0' IN THE FILE 'Switches' USED TO INDICATE
+      !       * successful completion of model run (used at the script level).
 
-        WRITE(6,6008)
-        CALL OFAPPND(98,'Switches','FORMATTED',IOS)
-        WRITE(98,9000) 'g0 0'
-        CLOSE (98)
-        CALL                                      XIT('INGCM12',-3)
-       ELSE
-        CALL                                      XIT('INGCM12',0)
-       ENDIF
-      ENDIF
+      write(6,6008)
+      call ofappnd(98,'Switches','FORMATTED',ios)
+      write(98,9000) 'g0 0'
+      close (98)
+      call                                      xit('INGCM12',-3)
+    else
+      call                                      xit('INGCM12',0)
+    end if
+  end if
 
-      REWIND NUSP
-C
-      KTOTAL=KSTART+KSTEPS
-      IF (KTOTAL.GT.KFINAL) KTOTAL=KFINAL
-C--------------------------------------------------------------------
-C     * FOR AN INITIAL STARTUP, NUSP IS THE OUTPUT FILE FROM
-C     * THE SPECTRAL INITIALIZATION PROGRAM WITH KSTART=0.
-C     * MOISTURE LEVELS (LEVS) IS SET AT INITIAL START-UP ONLY.
-C     * THE FIRST STEP MUST BE A FORWARD TIMESTEP.
+  rewind nusp
+  !
+  ktotal=kstart+ksteps
+  if (ktotal>kfinal) ktotal=kfinal
+  !--------------------------------------------------------------------
+  !     * for an initial startup, nusp is the output file from
+  !     * the spectral initialization program with kstart=0.
+  !     * moisture levels (levs) is set at initial start-up only.
+  !     * the first step must be a forward timestep.
 
-      IF (KSTART.LE.0)                             THEN
+  if (kstart<=0) then
 
-          IF(2*NILEV+5.GT.MX)  CALL               XIT('INGCM12',-4)
-C
-C         * INPUT DATA RECORD #1.
-C
-          CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
-          IF (.NOT. OK)        CALL               XIT('INGCM12',-5)
+    if (2*nilev+5>mx)  call               xit('INGCM12',-4)
+    !
+    !         * input data record #1.
+    !
+    call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
+    if (.not. ok)        call               xit('INGCM12',-5)
 
-C         ALABL=F(1)
-          KSTART=NINT(F(2))
-          ILEV=NINT(F(3))
-          DO L=1,ILEV
-           SG(L)=F(3+L)
-           SH(L)=F(3+ILEV+L)
-          ENDDO
-          LAY=NINT(F(3+2*ILEV+1))
-          PTOIT=F(3+2*ILEV+2)
+    !         alabl=f(1)
+    kstart=nint(f(2))
+    ilev=nint(f(3))
+    do l=1,ilev
+      sg(l)=f(3+l)
+      sh(l)=f(3+ilev+l)
+    end do
+    lay=nint(f(3+2*ilev+1))
+    ptoit=f(3+2*ilev+2)
 
-C
-C         * INPUT DATA RECORD #2.
-C
-          CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
-          IF (.NOT. OK)         CALL              XIT('INGCM12',-6)
-C
-C         LABL=NINT(F(1))
-          LRLMT=NINT(F(2))
-          ILG=NINT(F(3))
-          ILAT=NINT(F(4))
-          IDAY=NINT(F(5))
-          GMT=F(6)
+    !
+    !         * input data record #2.
+    !
+    call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
+    if (.not. ok)         call              xit('INGCM12',-6)
+    !
+    !         labl=nint(f(1))
+    lrlmt=nint(f(2))
+    ilg=nint(f(3))
+    ilat=nint(f(4))
+    iday=nint(f(5))
+    gmt=f(6)
 
-C
-C         * INPUT DATA RECORD #3.
-C
-          CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
-          IF (.NOT. OK) CALL                      XIT('INGCM12',-7)
+    !
+    !         * input data record #3.
+    !
+    call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
+    if (.not. ok) call                      xit('INGCM12',-7)
 
-C         ALABL=F(1)
-          AVGPS=F(2)
-C
-          IFDIFF=1
-          NEWRUN=1
-          LEVS  =LEVS1
-          IF (LEVS.GT.ILEV) LEVS=ILEV
-          LDAY  =IDAY
-          MDAY  =IDAY
-          MDAYT =IDAY
-          NSECS =NINT(GMT*3600.)
-          NDAYS =0
-C
-C         * INITIALIZE YEAR-MONTH (USED FOR AMIP-LIKE RUNS).
-C
-          MM=0
-          DO 50 N=1,12
-            IF(IDAY.GE.NFDM(N).AND.IDAY.LT.NFDM(N+1) .AND. MM.EQ.0) THEN
-              MM=N
-              IDD=IDAY-NFDM(N)+1
-            ENDIF
-   50     CONTINUE
-          IF(MM.EQ.0) CALL                        XIT('INGCM12',-8)
-          IHH=NINT(GMT)
-          IMDH = 10000*MM + 100*IDD + IHH
-C--------------------------------------------------------------------
-      ELSE
-C         * FOR A RESTART, NUSP IS A FILE PRODUCED BY A PREVIOUS RUN
-C         * OF THE MODEL, AND KSTART IS GREATER THAN ZERO.
+    !         alabl=f(1)
+    avgps=f(2)
+    !
+    ifdiff=1
+    newrun=1
+    levs  =levs1
+    if (levs>ilev) levs=ilev
+    lday  =iday
+    mday  =iday
+    mdayt =iday
+    nsecs =nint(gmt*3600.)
+    ndays =0
+    !
+    !         * initialize year-month (used for amip-like runs).
+    !
+    mm=0
+    do n=1,12
+      if (iday>=nfdm(n).and.iday<nfdm(n+1) .and. mm==0) then
+        mm=n
+        idd=iday-nfdm(n)+1
+      end if
+    end do ! loop 50
+    if (mm==0) call                        xit('INGCM12',-8)
+    ihh=nint(gmt)
+    imdh = 10000*mm + 100*idd + ihh
+    !--------------------------------------------------------------------
+  else
+    !         * for a restart, nusp is a file produced by a previous run
+    !         * of the model, and kstart is greater than zero.
 
-          IF(2*NILEV+6.GT.MX)  CALL               XIT('INGCM12',-9)
-C
-C         * INPUT DATA RECORD #1.
-C
-          CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
-          IF (.NOT. OK) CALL                      XIT('INGCM12',-10)
-C
-C         * KEEP KSTART VALUE FROM IBUF(2)
-C         KSTART =NINT(F(1))
-          LRLMT  =NINT(F(2))
-          XXXX   =F(3)
-          ILEV   =NINT(F(4))
-          LAY    =NINT(F(4+2*ILEV+1))
-          PTOIT  =F(4+2*ILEV+2)
-C
-          DO 100 I=1,ILEV
-              SG(I)   =F(4+I)
-              SH(I)   =F(4+I+ILEV)
- 100      CONTINUE
-C
-          IF(10*NTRAC+22.GT.MX) CALL              XIT('INGCM12',-11)
-C
-C         * INPUT DATA RECORD #2.
-C
-          CALL GETFLD2(NUSP,F,-1,0,0,0,IBUF,MX,OK)
-          IF (.NOT. OK) CALL                      XIT('INGCM12',-12)
-C
-          ILG    =NINT(F(1))
-          ILAT   =NINT(F(2))
-          LEVS   =NINT(F(3))
-          DT     =F(4)
-          IDAY   =NINT(F(5))
-          LDAY   =NINT(F(6))
-          MDAY   =NINT(F(7))
-          MDAYT  =NINT(F(8))
-          NDAYS  =NINT(F(9))
-          NSECS  =NINT(F(10))
-          AVGPS  =F(11)
-          IF(LEVOZ.NE.NINT(F(12))) CALL XIT('INGCM12',-13)
-          QSRCRAT=F(13)
-          QSRCRM1=F(14)
-          QSRC0  =F(15)
-          QSRCM  =F(16)
-          QSCL0  =F(17)
-          QSCLM  =F(18)
-          WPP    =F(19)
-          WP0    =F(20)
-          WPM    =F(21)
-          TFICQM =F(22)
-          IF(NTRAC.GT.0)                                  THEN
-              DO 200 N=1,NTRAC
-                  XSRCRAT(N)=F(22+N)
-                  XSRCRM1(N)=F(22+NTRAC+N)
-                  XPP    (N)=F(22+2*NTRAC+N)
-                  XP0    (N)=F(22+3*NTRAC+N)
-                  XPM    (N)=F(22+4*NTRAC+N)
-                  TFICXM (N)=F(22+5*NTRAC+N)
-                  XSRC0  (N)=F(22+6*NTRAC+N)
-                  XSRCM  (N)=F(22+7*NTRAC+N)
-                  XSCL0  (N)=F(22+8*NTRAC+N)
-                  XSCLM  (N)=F(22+9*NTRAC+N)
-  200         CONTINUE
-          ENDIF
-C
-C         * READ-IN ADDITIONAL DATA RECORD FOR MULTI-YEAR SST/ICE RUNS.
-C         * INPUT DATA RECORD #3.
-C         * THIS WILL ONLY NOT BE FOUND IF RUNNING FROM AN OLD RESTART
-C         * FILE WHICH WAS GENERATED BEFORE THE "MYRSSTI" OPTION WAS
-C         * ADDED. IN THAT CASE, REWIND THE FILE SO THAT THE SPECTRAL
-C         * DATA CAN BE SUCCESSFULLY FOUND IN THE RESTART SUBROUTINE.
-C
-          CALL GETFLD2(NUSP,F,NC4TO8("DATA"),-1,-1,-1,IBUF,MX,OK)
-          IF (.NOT. OK)                              THEN
-             IF(MYNODE.EQ.0)  WRITE(6,6070)
-             IYEAR=0
-             IMDH=0
-             REWIND NUSP
-          ELSE
-             IYEAR = NINT(F(1))
-             IMDH  = NINT(F(2))
-          ENDIF
-      ENDIF
+    if (2*nilev+6>mx)  call               xit('INGCM12',-9)
+    !
+    !         * input data record #1.
+    !
+    call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
+    if (.not. ok) call                      xit('INGCM12',-10)
+    !
+    !         * keep kstart value from ibuf(2)
+    !         kstart =nint(f(1))
+    lrlmt  =nint(f(2))
+    xxxx   =f(3)
+    ilev   =nint(f(4))
+    lay    =nint(f(4+2*ilev+1))
+    ptoit  =f(4+2*ilev+2)
+    !
+    do i=1,ilev
+      sg(i)   =f(4+i)
+      sh(i)   =f(4+i+ilev)
+    end do ! loop 100
+    !
+    if (10*ntrac+22>mx) call              xit('INGCM12',-11)
+    !
+    !         * input data record #2.
+    !
+    call getfld2(nusp,f,-1,0,0,0,ibuf,mx,ok)
+    if (.not. ok) call                      xit('INGCM12',-12)
+    !
+    ilg    =nint(f(1))
+    ilat   =nint(f(2))
+    levs   =nint(f(3))
+    dt     =f(4)
+    iday   =nint(f(5))
+    lday   =nint(f(6))
+    mday   =nint(f(7))
+    mdayt  =nint(f(8))
+    ndays  =nint(f(9))
+    nsecs  =nint(f(10))
+    avgps  =f(11)
+    if (levoz/=nint(f(12))) call xit('INGCM12',-13)
+    qsrcrat=f(13)
+    qsrcrm1=f(14)
+    qsrc0  =f(15)
+    qsrcm  =f(16)
+    qscl0  =f(17)
+    qsclm  =f(18)
+    wpp    =f(19)
+    wp0    =f(20)
+    wpm    =f(21)
+    tficqm =f(22)
+    if (ntrac>0) then
+      do n=1,ntrac
+        xsrcrat(n)=f(22+n)
+        xsrcrm1(n)=f(22+ntrac+n)
+        xpp    (n)=f(22+2*ntrac+n)
+        xp0    (n)=f(22+3*ntrac+n)
+        xpm    (n)=f(22+4*ntrac+n)
+        tficxm (n)=f(22+5*ntrac+n)
+        xsrc0  (n)=f(22+6*ntrac+n)
+        xsrcm  (n)=f(22+7*ntrac+n)
+        xscl0  (n)=f(22+8*ntrac+n)
+        xsclm  (n)=f(22+9*ntrac+n)
+      end do ! loop 200
+    end if
+    !
+    !         * read-in additional data record for multi-year sst/ice runs.
+    !         * input data record #3.
+    !         * this will only not be found if running from an old restart
+    !         * file which was generated before the "MYRSSTI" option was
+    !         * added. in that case, rewind the file so that the spectral
+    !         * data can be successfully found in the restart subroutine.
+    !
+    call getfld2(nusp,f,nc4to8("DATA"),-1,-1,-1,ibuf,mx,ok)
+    if (.not. ok) then
+      if (mynode==0)  write(6,6070)
+      iyear=0
+      imdh=0
+      rewind nusp
+    else
+      iyear = nint(f(1))
+      imdh  = nint(f(2))
+    end if
+  end if
 
-      IF(ILEV.NE.NILEV) CALL                      XIT('INGCM12',-14)
-      IF(LEVS.NE.NLEVS) CALL                      XIT('INGCM12',-15)
-      IF(JLATPR.GT.ILAT.OR.JLATPR.LT.0) CALL      XIT('INGCM12',-16)
-C---------------------------------------------------------------------
-      IF(MYNODE.EQ.0)                                          THEN
-C
-C     * PRINT OUT MODEL PARAMETERS.
-C
-      WRITE(6,6010) KSTART,KSTEPS,KTOTAL,KFINAL,IFDIFF,NEWRUN
-      WRITE(6,6015) ISSP,ISGG,ISRAD,ISEN,IEPR,ICSW,ICLW,ISBEG,ISTR,ISHF
-      WRITE(6,6018) IOCEAN,ICEMOD
-      WRITE(6,6020) ILG,ILAT,ILEV,LEVS,LRLMT
-      WRITE(6,6022) NDAYS,NSECS,IDAY,LDAY,MDAY,MDAYT,INCD
-      CALL WRITLEV  (SG,ILEV,' SG ')
-      CALL WRITLEV  (SH,ILEV,' SH ')
-      WRITE(6,6025) LAY,ICOORD,PTOIT,MOIST,ITRVAR
-      WRITE(6,6026) DELT
-      WRITE(6,6030) IDIV
-      WRITE(6,6050) AVGPS
-      WRITE(6,6060) IYEAR,IMDH
-      ENDIF
+  if (ilev/=nilev) call                      xit('INGCM12',-14)
+  if (levs/=nlevs) call                      xit('INGCM12',-15)
+  if (jlatpr>ilat.or.jlatpr<0) call      xit('INGCM12',-16)
+  !---------------------------------------------------------------------
+  if (mynode==0) then
+    !
+    !     * print out model parameters.
+    !
+    write(6,6010) kstart,ksteps,ktotal,kfinal,ifdiff,newrun
+    write(6,6015) issp,isgg,israd,isen,iepr,icsw,iclw,isbeg,istr,ishf
+    write(6,6018) iocean,icemod
+    write(6,6020) ilg,ilat,ilev,levs,lrlmt
+    write(6,6022) ndays,nsecs,iday,lday,mday,mdayt,incd
+    call writlev  (sg,ilev,' SG ')
+    call writlev  (sh,ilev,' SH ')
+    write(6,6025) lay,icoord,ptoit,moist,itrvar
+    write(6,6026) delt
+    write(6,6030) idiv
+    write(6,6050) avgps
+    write(6,6060) iyear,imdh
+  end if
 
-      RETURN
+  return
 
-  901 CALL                                        XIT('INGCM12',-17)
-  902 CALL                                        XIT('INGCM12',-18)
-  903 CALL                                        XIT('INGCM12',-19)
-  904 CALL                                        XIT('INGCM12',-20)
-  905 CALL                                        XIT('INGCM12',-21)
-  906 CALL                                        XIT('INGCM12',-22)
-  907 CALL                                        XIT('INGCM12',-23)
-  908 CALL                                        XIT('INGCM12',-24)
-  909 CALL                                        XIT('INGCM12',-25)
-  910 CALL                                        XIT('INGCM12',-26)
-C-----------------------------------------------------------------------
- 5005 FORMAT(10X,I5,I10,3I5)
- 5010 FORMAT(10X,12I5)
- 5015 FORMAT(10X,2I5,A4)
- 5020 FORMAT(F10.0,I5,1X,A4,1X,A4,I5)
- 6005 FORMAT('1C.C.R.N. GENERAL CIRCULATION MODEL')
- 6008 FORMAT('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
- 6010 FORMAT('0KSTART,KSTEPS,KTOTAL,KFINAL,IFDIFF,NEWRUN',8X,4I10,2I5)
- 6015 FORMAT('0ISSP,ISGG,ISRAD,ISEN,IEPR,ICSW,ICLW,ISBEG,ISTR,ISHF',3X,
-     1         10I5)
- 6018 FORMAT('0IOCEAN,ICEMOD,',3X,2I5)
- 6020 FORMAT('0LON,ILAT,ILEV,LEVS,LRLMT',29X,4I5,I10)
- 6022 FORMAT('0NDAYS,NSECS,IDAY,LDAY,MDAY,MDAYT,INCD', 22X,2I10,5I5/)
- 6025 FORMAT('0LAY=',I5,', ICOORD=',A4,', P.LID (PA)=',F10.3,
-     1       ', MOIST=',A4,', ITRVAR=',A4)
- 6026 FORMAT('0TIMESTEP (SEC) =',F8.1)
- 6030 FORMAT('0IDIV = ',L6)
- 6050 FORMAT('0AVGPS = ',F10.3)
- 6060 FORMAT('0IYEAR,IMDH = ',I5,5X,I6/)
- 6070 FORMAT('0RESTART FILE DOES NOT CONTAIN IYEAR/IMDH DATA,',
-     1       ' SO THESE INITIALIZED TO ZERO')
- 9000 FORMAT(A4)
-      END
+  901 call                                        xit('INGCM12',-17)
+  902 call                                        xit('INGCM12',-18)
+  903 call                                        xit('INGCM12',-19)
+  904 call                                        xit('INGCM12',-20)
+  905 call                                        xit('INGCM12',-21)
+  906 call                                        xit('INGCM12',-22)
+  907 call                                        xit('INGCM12',-23)
+  908 call                                        xit('INGCM12',-24)
+  909 call                                        xit('INGCM12',-25)
+  910 call                                        xit('INGCM12',-26)
+  !-----------------------------------------------------------------------
+  5005 format(10x,i5,i10,3i5)
+  5010 format(10x,12i5)
+  5015 format(10x,2i5,a4)
+  5020 format(f10.0,i5,1x,a4,1x,a4,i5)
+  6005 format('1C.C.R.N. GENERAL CIRCULATION MODEL')
+  6008 format('0*** GCM RUN HAS COMPLETED SUCCESSFULLY ***')
+  6010 format('0KSTART,KSTEPS,KTOTAL,KFINAL,IFDIFF,NEWRUN',8x,4i10,2i5)
+  6015 format('0ISSP,ISGG,ISRAD,ISEN,IEPR,ICSW,ICLW,ISBEG,ISTR,ISHF',3x, &
+          10i5)
+  6018 format('0IOCEAN,ICEMOD,',3x,2i5)
+  6020 format('0LON,ILAT,ILEV,LEVS,LRLMT',29x,4i5,i10)
+  6022 format('0NDAYS,NSECS,IDAY,LDAY,MDAY,MDAYT,INCD', 22x,2i10,5i5/)
+  6025 format('0LAY=',i5,', ICOORD=',a4,', P.LID (PA)=',f10.3, &
+        ', MOIST=',a4,', ITRVAR=',a4)
+  6026 format('0TIMESTEP (SEC) =',f8.1)
+  6030 format('0IDIV = ',l6)
+  6050 format('0AVGPS = ',f10.3)
+  6060 format('0IYEAR,IMDH = ',i5,5x,i6/)
+  6070 format('0RESTART FILE DOES NOT CONTAIN IYEAR/IMDH DATA,', &
+        ' SO THESE INITIALIZED TO ZERO')
+  9000 format(a4)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

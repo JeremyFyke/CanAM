@@ -1,111 +1,110 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE LEVCAL3(SGBJ,SHTJ, SGJ,SHJ, DSGJ,DSHJ,
-     1                   AG,BG,AH,BH, ACG,BCG,ACH,BCH, PSJ, 
-     2                   NK,NK1,ILG,IL1,IL2,JLAT,PTOIT)
+subroutine levcal3(sgbj,shtj, sgj,shj, dsgj,dshj, &
+                         ag,bg,ah,bh, acg,bcg,ach,bch, psj, &
+                         nk,nk1,ilg,il1,il2,jlat,ptoit)
 
-C     * JUN 10/03 - M.LAZARE. USE FULL SHTJ INSTEAD OF SPLITTING CALL
-C     *                       TO ISOLATE MOON LAYER, SO THAT "SHTJ"
-C     *                       CAN BE DECLARED AS 1-D IN COM13PA.    
-C     * APR 29/03 - M.LAZARE. 1,LON -> IL1,IL2.
-C     * DEC 15/92 - M.LAZARE. - PREVIOUS VERSION LEVCAL2.
-C
-C     * CALCUL LA POSITION DES BASES ET CENTRES DE COUCHES POUR 
-C     * LA PHYSIQUE DE LA VERSION HYBRIDE A ELEMENTS FINIS CONSTANTS
-C     * DU GCM, A VARIABLES INTERCALEES OU NON. 
-C     * 
-C     * PARAMETRES DE SORTIE: 
-C     * 
-C     * SGJ (I,K)    : MILIEU DES COUCHES DU VENT.
-C     * SHJ (I,K)    : MILIEU DES COUCHES DE TEMPERATURE. 
-C     * SGBJ(I,K)    : BASES DES COUCHES DU VENT. 
-C     * SHTJ(I,K)    : BASES DES COUCHES DE TEMPERATURE.
-C     * DSGJ(I,K)    : EPAISSEURS SIGMA DES COUCHES DU VENT.
-C     * DSHJ(I,K)    : EPAISSEURS SIGMA DES COUCHES DE TEMPERATURE. 
-C     * 
-C     * PARAMETRES D'ENTREE:  
-C     * 
-C     * AG ,BG ,AH ,BH (K): INFO. SUR POSITION DES BASES DE COUCHES.
-C     * ACG,BCG,ACH,BCH(K): INFO. SUR POSITION DES MILIEUX DE COUCHES.
-C     * NK         : NOMBRE DE COUCHES. 
-C     * NK1        : SIMPLEMENT  NK + 1.
-C     * ILG        : DIMENSION EN LONGITUDE.
-C     * LON        : NOMBRE DE LONGITUDES DISTINCTES. 
-C     * ALFMOD     : POIDS AU SOMMET. 
-C     * JLAT       : NUMERO DE CETTE LATITUDE (UTILISE POUR DEBUG)
-C     * PTOIT      : PRESSURE WHERE LID OF MODEL APPLIED. 
+  !     * jun 10/03 - m.lazare. use full shtj instead of splitting call
+  !     *                       to isolate moon layer, so that "SHTJ"
+  !     *                       can be declared as 1-d in com13pa.
+  !     * apr 29/03 - m.lazare. 1,lon -> il1,il2.
+  !     * dec 15/92 - m.lazare. - previous version levcal2.
+  !
+  !     * calcul la position des bases et centres de couches pour
+  !     * la physique de la version hybride a elements finis constants
+  !     * du gcm, a variables intercalees ou non.
+  !     *
+  !     * parametres de sortie:
+  !     *
+  !     * sgj (i,k)    : milieu des couches du vent.
+  !     * shj (i,k)    : milieu des couches de temperature.
+  !     * sgbj(i,k)    : bases des couches du vent.
+  !     * shtj(i,k)    : bases des couches de temperature.
+  !     * dsgj(i,k)    : epaisseurs sigma des couches du vent.
+  !     * dshj(i,k)    : epaisseurs sigma des couches de temperature.
+  !     *
+  !     * PARAMETRES D'ENTREE:
+  !     *
+  !     * ag ,bg ,ah ,bh (k): info. sur position des bases de couches.
+  !     * acg,bcg,ach,bch(k): info. sur position des milieux de couches.
+  !     * nk         : nombre de couches.
+  !     * nk1        : simplement  nk + 1.
+  !     * ilg        : dimension en longitude.
+  !     * lon        : nombre de longitudes distinctes.
+  !     * alfmod     : poids au sommet.
+  !     * jlat       : numero de cette latitude (utilise pour debug)
+  !     * ptoit      : pressure where lid of model applied.
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
-  
-      REAL PSJ (   ILG) !<Variable description\f$[units]\f$
-      REAL SGBJ(ILG,NK) !<Variable description\f$[units]\f$
-      REAL SHTJ(ILG,NK1)!<Variable description\f$[units]\f$
-      REAL SGJ (ILG,NK) !<Variable description\f$[units]\f$
-      REAL SHJ (ILG,NK) !<Variable description\f$[units]\f$
-      REAL DSGJ(ILG,NK) !<Variable description\f$[units]\f$
-      REAL DSHJ(ILG,NK) !<Variable description\f$[units]\f$
-      REAL AG  (NK)     !<Variable description\f$[units]\f$
-      REAL BG  (NK)     !<Variable description\f$[units]\f$
-      REAL AH  (NK)     !<Variable description\f$[units]\f$
-      REAL BH  (NK)     !<Variable description\f$[units]\f$
-      REAL ACG (NK)     !<Variable description\f$[units]\f$
-      REAL BCG (NK)     !<Variable description\f$[units]\f$
-      REAL ACH (NK)     !<Variable description\f$[units]\f$
-      REAL BCH (NK)     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------- 
-C     * DEFINITION DES MILIEUX ET BASES DE COUCHES.
-C
-*vdir novector  
-      DO 100 K=1,NK 
-      DO I=IL1,IL2 
-          SGJ (I  ,K)   = ACG(K)/PSJ(I)+BCG(K)
-          SHJ (I  ,K)   = ACH(K)/PSJ(I)+BCH(K)
-          SGBJ(I  ,K)   = AG (K)/PSJ(I)+BG (K) 
-          SHTJ(I  ,K+1) = AH (K)/PSJ(I)+BH (K)
-      END DO
-  100 CONTINUE
-  
-C     * CALCUL DES EPAISSEURS DES COUCHES.
-C     * STOIT IS THE LID OF THE MODEL. 
+  implicit real (a-h,o-z),  integer (i-n)
 
-      DO 250 I=IL1,IL2
-          STOIT     = PTOIT/PSJ(I)  
-          DSGJ(I,1) = SGBJ(I,1) - STOIT 
-          DSHJ(I,1) = SHTJ(I,2) - STOIT 
-          SHTJ(I,1) = STOIT 
- 250  CONTINUE  
-  
-      DO 300 K=2,NK 
-      DO I=IL1,IL2
-          DSGJ(I,K) = SGBJ(I,K)  - SGBJ(I,K-1)
-          DSHJ(I,K) = SHTJ(I,K+1)- SHTJ(I,K)
-      END DO
-  300   CONTINUE
-  
-      RETURN
-C-------------------------------------------------------------- 
-      END
+  real, dimension(ilg) :: psj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: sgbj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk1) :: shtj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: sgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: shj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: dsgj !< Variable description\f$[units]\f$
+  real, dimension(ilg,nk) :: dshj !< Variable description\f$[units]\f$
+  real, dimension(nk) :: ag !< Variable description\f$[units]\f$
+  real, dimension(nk) :: bg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: ah !< Variable description\f$[units]\f$
+  real, dimension(nk) :: bh !< Variable description\f$[units]\f$
+  real, dimension(nk) :: acg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: bcg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: ach !< Variable description\f$[units]\f$
+  real, dimension(nk) :: bch !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !--------------------------------------------------------------------
+  !     * definition des milieux et bases de couches.
+  !
+  ! vdir novector
+  do k=1,nk
+    do i=il1,il2
+      sgj (i  ,k)   = acg(k)/psj(i)+bcg(k)
+      shj (i  ,k)   = ach(k)/psj(i)+bch(k)
+      sgbj(i  ,k)   = ag (k)/psj(i)+bg (k)
+      shtj(i  ,k+1) = ah (k)/psj(i)+bh (k)
+    end do
+  end do ! loop 100
+
+  !     * calcul des epaisseurs des couches.
+  !     * stoit is the lid of the model.
+
+  do i=il1,il2
+    stoit     = ptoit/psj(i)
+    dsgj(i,1) = sgbj(i,1) - stoit
+    dshj(i,1) = shtj(i,2) - stoit
+    shtj(i,1) = stoit
+  end do ! loop 250
+
+  do k=2,nk
+    do i=il1,il2
+      dsgj(i,k) = sgbj(i,k)  - sgbj(i,k-1)
+      dshj(i,k) = shtj(i,k+1)- shtj(i,k)
+    end do
+  end do ! loop 300
+
+  return
+  !--------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

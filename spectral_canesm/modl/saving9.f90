@@ -1,109 +1,109 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SAVING9(LSSP,LSGG,LSRAD,LSBEG,LSTR,LSHF,LCSW,LCLW,
-     1                   LSCOSP,
-     2                   ISSP,ISGG,ISRAD,ISBEG,ISTR,ISHF,ICSW,ICLW,
-     3                   ISCOSP,ISST,
-     4                   LSDAY,LS3HR,LSST,DELT,NDAYS,NSECS)
-C
-C     * MAR 22/19 - J. COLE    ADD "LSST/ISST" TO SAVE SITE DATA
-C     * NOV 03/18 - M.LAZARE.  ADD "LS3HR" FOR CMIP6 DATA OUTPUT.
-C     * APR 25/10 - J.COLE.    NEW VERSION FOR GCM15I:
-C     *                        - ADD ISCOSP/LSCOSP FOR COSP SIMULATOR.
-C     * DEC 03/07 - L.SOLHEIM/ PREVIOUS VERSION SAVING8 FOR GCM15G/H:
-C     *             M.LAZARE.  - CALLS REVISED SAVINGX INSTEAD OF SAVING.
-C     *                        - IMPLICIT NONE IMPOSED WITH PROMOTION
-C     *                          AS NECESSARY.
-C     * FEB 15/05 - M.LAZARE.  PREVIOUS VERSION SAVING7 BEFORE GCM15G.
-C
-C     * SET LOGICAL SWITCHES FOR SAVING OR NOT THE SP,GG,BEG AND RAD FIELDS
-C     * ALSO TO SAVE CERTAIN FIELDS EVERY DAY AND POSSIBLY AT HIGHER
-C     * FREQUENCY, SAVE THE TRACERS AT DIFFERENT FREQUENCIES
-C     * AND COMPUTE OR NOT THE LONGWAVE AND SHORTWAVE RADIATION.
-C
-      IMPLICIT NONE
-C
-      REAL      :: DELT         !<Variable description\f$[units]\f$	
-      INTEGER*8 :: NUMSEC       !<Variable description\f$[units]\f$	
-      INTEGER*8 :: NDAYS8       !<Variable description\f$[units]\f$	
-      INTEGER*8 :: NSECS8       !<Variable description\f$[units]\f$	
-      INTEGER   :: NDAYS        !<Variable description\f$[units]\f$	
-      INTEGER   :: NSECS        !<Variable description\f$[units]\f$	
-      INTEGER   :: IDT          !<Variable description\f$[units]\f$	
-      INTEGER   :: ISSP         !<Variable description\f$[units]\f$	
-      INTEGER   :: ISGG         !<Variable description\f$[units]\f$	
-      INTEGER   :: ISRAD        !<Variable description\f$[units]\f$	
-      INTEGER   :: ISBEG        !<Variable description\f$[units]\f$	
-      INTEGER   :: ISDAY        !<Variable description\f$[units]\f$	
-      INTEGER   :: ISTR         !<Variable description\f$[units]\f$	
-      INTEGER   :: ISHF         !<Variable description\f$[units]\f$	
-      INTEGER   :: ICSW         !<Variable description\f$[units]\f$	
-      INTEGER   :: ICLW         !<Variable description\f$[units]\f$	
-      INTEGER   :: IS3HR        !<Variable description\f$[units]\f$	
-      INTEGER   :: ISCOSP       !<Variable description\f$[units]\f$	
-      INTEGER   :: ISST         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSSP         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSGG         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSRAD        !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSBEG        !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSDAY        !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSTR         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSHF         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LCSW         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LCLW         !<Variable description\f$[units]\f$	
-      LOGICAL   :: LS3HR        !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSCOSP       !<Variable description\f$[units]\f$	
-      LOGICAL   :: LSST         !<Variable description\f$[units]\f$	
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine saving9(lssp,lsgg,lsrad,lsbeg,lstr,lshf,lcsw,lclw, &
+                         lscosp, &
+                         issp,isgg,israd,isbeg,istr,ishf,icsw,iclw, &
+                         iscosp,isst, &
+                         lsday,ls3hr,lsst,delt,ndays,nsecs)
+  !
+  !     * mar 22/19 - j. cole    add "LSST/ISST" to save site data
+  !     * nov 03/18 - m.lazare.  add "LS3HR" for cmip6 data output.
+  !     * apr 25/10 - j.cole.    new version for gcm15i:
+  !     *                        - add iscosp/lscosp for cosp simulator.
+  !     * dec 03/07 - l.solheim/ previous version saving8 for gcm15g/h:
+  !     *             m.lazare.  - calls revised savingx instead of saving.
+  !     *                        - implicit none imposed with promotion
+  !     *                          as necessary.
+  !     * feb 15/05 - m.lazare.  previous version saving7 before gcm15g.
+  !
+  !     * set logical :: switches for saving or not the sp,gg,beg and rad fields
+  !     * also to save certain fields every day and possibly at higher
+  !     * frequency, save the tracers at different frequencies
+  !     * and compute or not the longwave and shortwave radiation.
+  !
+  implicit none
+  !
+  real      :: delt !< Variable description\f$[units]\f$
+  integer*8 :: numsec !< Variable description\f$[units]\f$
+  integer*8 :: ndays8 !< Variable description\f$[units]\f$
+  integer*8 :: nsecs8 !< Variable description\f$[units]\f$
+  integer   :: ndays !< Variable description\f$[units]\f$
+  integer   :: nsecs !< Variable description\f$[units]\f$
+  integer   :: idt !< Variable description\f$[units]\f$
+  integer   :: issp !< Variable description\f$[units]\f$
+  integer   :: isgg !< Variable description\f$[units]\f$
+  integer   :: israd !< Variable description\f$[units]\f$
+  integer   :: isbeg !< Variable description\f$[units]\f$
+  integer   :: isday !< Variable description\f$[units]\f$
+  integer   :: istr !< Variable description\f$[units]\f$
+  integer   :: ishf !< Variable description\f$[units]\f$
+  integer   :: icsw !< Variable description\f$[units]\f$
+  integer   :: iclw !< Variable description\f$[units]\f$
+  integer   :: is3hr !< Variable description\f$[units]\f$
+  integer   :: iscosp !< Variable description\f$[units]\f$
+  integer   :: isst !< Variable description\f$[units]\f$
+  logical   :: lssp !< Variable description\f$[units]\f$
+  logical   :: lsgg !< Variable description\f$[units]\f$
+  logical   :: lsrad !< Variable description\f$[units]\f$
+  logical   :: lsbeg !< Variable description\f$[units]\f$
+  logical   :: lsday !< Variable description\f$[units]\f$
+  logical   :: lstr !< Variable description\f$[units]\f$
+  logical   :: lshf !< Variable description\f$[units]\f$
+  logical   :: lcsw !< Variable description\f$[units]\f$
+  logical   :: lclw !< Variable description\f$[units]\f$
+  logical   :: ls3hr !< Variable description\f$[units]\f$
+  logical   :: lscosp !< Variable description\f$[units]\f$
+  logical   :: lsst !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-      NDAYS8=NDAYS
-      NSECS8=NSECS
-      NUMSEC=NDAYS8*86400_8+NSECS8
-      IF(NUMSEC.LT.0)            CALL XIT('SAVING9',-1)  !trap overflow
-      IDT   =INT(DELT)
-      ISDAY =24*INT(3600./DELT)
-      IS3HR = 3*INT(3600./DELT)
-C
-      CALL SAVINGX(LSSP ,ISSP ,IDT,NUMSEC)
-      CALL SAVINGX(LSGG ,ISGG ,IDT,NUMSEC)
-      CALL SAVINGX(LSRAD,ISRAD,IDT,NUMSEC)
-      CALL SAVINGX(LSDAY,ISDAY,IDT,NUMSEC)
-      CALL SAVINGX(LCSW, ICSW, IDT,NUMSEC)
-      CALL SAVINGX(LCLW, ICLW, IDT,NUMSEC)
-      CALL SAVINGX(LSBEG,ISBEG,IDT,NUMSEC)
-      CALL SAVINGX(LSTR, ISTR, IDT,NUMSEC)
-      CALL SAVINGX(LSHF, ISHF, IDT,NUMSEC)
-      CALL SAVINGX(LS3HR,IS3HR,IDT,NUMSEC)
-      CALL SAVINGX(LSCOSP, ISCOSP, IDT,NUMSEC)
-      CALL SAVINGX(LSST, ISST, IDT,NUMSEC)
-C
-C     * TRACER SAVING FREQUENCY MUST BE A MULTIPLE OF GENERAL
-C     * SPECTRAL SAVING SO THAT DIAGNOSTIC OPERATIONS SUCH AS
-C     * INTERPOLATION TO PRESSURE (THROUGH THE USE OF LNSP) WILL
-C     * FUNCTION.
-C
-      IF(MOD(ISTR,ISSP).NE.0)            CALL XIT('SAVING9',-2)
-      RETURN
-      END
+  ndays8=ndays
+  nsecs8=nsecs
+  numsec=ndays8*86400_8+nsecs8
+  if (numsec<0)            call xit('SAVING9',-1)  ! trap overflow
+  idt   =int(delt)
+  isday =24*int(3600./delt)
+  is3hr = 3*int(3600./delt)
+  !
+  call savingx(lssp ,issp ,idt,numsec)
+  call savingx(lsgg ,isgg ,idt,numsec)
+  call savingx(lsrad,israd,idt,numsec)
+  call savingx(lsday,isday,idt,numsec)
+  call savingx(lcsw, icsw, idt,numsec)
+  call savingx(lclw, iclw, idt,numsec)
+  call savingx(lsbeg,isbeg,idt,numsec)
+  call savingx(lstr, istr, idt,numsec)
+  call savingx(lshf, ishf, idt,numsec)
+  call savingx(ls3hr,is3hr,idt,numsec)
+  call savingx(lscosp, iscosp, idt,numsec)
+  call savingx(lsst, isst, idt,numsec)
+  !
+  !     * tracer saving frequency must be a multiple of general
+  !     * spectral saving so that diagnostic operations such as
+  !     * interpolation to pressure (through the use of lnsp) will
+  !     * function.
+  !
+  if (mod(istr,issp)/=0)            call xit('SAVING9',-2)
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,68 +1,67 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE FILLNAF(WTR,TRANCHE,TRACNA,IOFF,
-     1                   NTRAC,NTRACN,NTRSPEC,ITRADV,
-     2                   ILEV,IJPAK,ILG,IL1,IL2)
+subroutine fillnaf(wtr,tranche,tracna,ioff, &
+                         ntrac,ntracn,ntrspec,itradv, &
+                         ilev,ijpak,ilg,il1,il2)
 
-C     * DEC 10/03 - M.LAZARE.   CONSISTENT WITH NEW METHODOLOGY FOR
-C     *                         IBM PORT.
-C     * OCT 29/02 - J.SCINOCCA. PREVIOUS VERSION FILNAF.
+  !     * dec 10/03 - m.lazare.   consistent with new methodology for
+  !     *                         ibm port.
+  !     * oct 29/02 - j.scinocca. previous version filnaf.
 
-C     * FILLS "TRANCHE" WITH "TRACNA" FOR NON-ADVECTED
-C     * TRACERS. OTHERWISE, "TRANCHE" IS FILLED WITH "WTR".
-C     * "IOFF" IS OFFSET INTO TRACNA FOR THE PARTICULAR TASK.
+  !     * fills "TRANCHE" with "TRACNA" for non-advected
+  !     * tracers. otherwise, "TRANCHE" is filled with "WTR".
+  !     * "IOFF" is offset into tracna for the particular task.
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL TRACNA (IJPAK,ILEV,NTRACN)   !<Variable description\f$[units]\f$
-      REAL TRANCHE (ILG,ILEV,NTRAC)     !<Variable description\f$[units]\f$
-      REAL WTR(ILG,ILEV,NTRSPEC)        !<Variable description\f$[units]\f$
-      INTEGER ITRADV(NTRAC)             !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real, dimension(ijpak,ilev,ntracn) :: tracna !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrac) :: tranche !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev,ntrspec) :: wtr !< Variable description\f$[units]\f$
+  integer, dimension(ntrac) :: itradv !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C--------------------------------------------------------------------
-      NA=0
-      NNA=0
-      DO 300 N=1,NTRAC
-         IF(ITRADV(N).EQ.1) THEN
-            NA=NA+1
-            DO L=1,ILEV
-               DO I=IL1,IL2
-                  TRANCHE(I,L,N)=WTR(I,L,NA)
-               ENDDO
-            ENDDO
-         ELSE
-            NNA=NNA+1
-            DO L=1,ILEV
-               DO I=IL1,IL2
-                  TRANCHE(I,L,N) = TRACNA(IOFF+I,L,NNA)
-               ENDDO
-            ENDDO
-         ENDIF
- 300     CONTINUE
+  !--------------------------------------------------------------------
+  na=0
+  nna=0
+  do n=1,ntrac
+    if (itradv(n)==1) then
+      na=na+1
+      do l=1,ilev
+        do i=il1,il2
+          tranche(i,l,n)=wtr(i,l,na)
+        end do
+      end do
+    else
+      nna=nna+1
+      do l=1,ilev
+        do i=il1,il2
+          tranche(i,l,n) = tracna(ioff+i,l,nna)
+        end do
+      end do
+    end if
+  end do ! loop 300
 
-      RETURN
-      END
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

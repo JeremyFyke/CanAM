@@ -1,61 +1,60 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE UFILTRE(P,C,T,Q,PS,PM,CM,TM,QM,PSM,
-     1                   FP,FC,FT,FQ,FPS, ILEV,LEVS,LA) 
-C
-C     * FEB 26/96 - M.LAZARE. BRACKET CALLS FOR MOISTURE SO NOT
-C     *                       CALLED IF LEVS PASSED IN AS ZERO (TO
-C     *                       SUPPORT SEMILAGRANGIAN CODE).  
-C     * SEP 26/88 - M.LAZARE. CORRECT DIMENSIONING OF Q AND QM. 
-C     * OCT 26/87 - R.LAPRISE.
-C
-C     * UNDO THE EFFECT OF TIME FILTER TF1, AS TO RESTORE X VARIABLES.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine ufiltre(p,c,t,q,ps,pm,cm,tm,qm,psm, &
+                         fp,fc,ft,fq,fps, ilev,levs,la)
+  !
+  !     * feb 26/96 - m.lazare. bracket calls for moisture so not
+  !     *                       called if levs passed in as zero (to
+  !     *                       support semilagrangian code).
+  !     * sep 26/88 - m.lazare. correct dimensioning of q and qm.
+  !     * oct 26/87 - r.laprise.
+  !
+  !     * undo the effect of time filter tf1, as to restore x variables.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      COMPLEX P (LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX C (LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX T (LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX Q (LA,LEVS)       !<Variable description\f$[units]\f$
-      COMPLEX PS (LA)           !<Variable description\f$[units]\f$
-      COMPLEX PM(LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX CM(LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX TM(LA,ILEV)       !<Variable description\f$[units]\f$
-      COMPLEX QM(LA,LEVS)       !<Variable description\f$[units]\f$
-      COMPLEX PSM(LA)           !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  complex :: p (la,ilev) !< Variable description\f$[units]\f$
+  complex :: c (la,ilev) !< Variable description\f$[units]\f$
+  complex :: t (la,ilev) !< Variable description\f$[units]\f$
+  complex :: q (la,levs) !< Variable description\f$[units]\f$
+  complex :: ps (la) !< Variable description\f$[units]\f$
+  complex :: pm(la,ilev) !< Variable description\f$[units]\f$
+  complex :: cm(la,ilev) !< Variable description\f$[units]\f$
+  complex :: tm(la,ilev) !< Variable description\f$[units]\f$
+  complex :: qm(la,levs) !< Variable description\f$[units]\f$
+  complex :: psm(la) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-----------------------------------------------------------------------
-      CALL UNDOTF1( P, PM, FP, LA*ILEV) 
-      CALL UNDOTF1( C, CM, FC, LA*ILEV) 
-      CALL UNDOTF1( T, TM, FT, LA*ILEV) 
-      IF(LEVS.GT.0)                  THEN
-         CALL UNDOTF1( Q, QM, FQ, LA*LEVS) 
-      ENDIF
-      CALL UNDOTF1(PS,PSM,FPS, LA)
-C 
-      RETURN
-      END 
+  !-----------------------------------------------------------------------
+  call undotf1(p, pm, fp, la*ilev)
+  call undotf1(c, cm, fc, la*ilev)
+  call undotf1(t, tm, ft, la*ilev)
+  if (levs>0) then
+    call undotf1(q, qm, fq, la*levs)
+  end if
+  call undotf1(ps,psm,fps, la)
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

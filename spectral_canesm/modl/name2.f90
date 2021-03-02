@@ -1,60 +1,59 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE NAME2(NAM,IC,INTEG)
+subroutine name2(nam,ic,integ)
 
-C     * APR 17/15 - M.LAZARE/   NEW VERSION FOR GCM18+:
-C     *             J.COLE/     - RENAME "INT" AS "INTEG"
-C     *             F.MAJAESS.    TO AVOID CONFLICT WITH INTRINSIC
-C     *                           OF SAME NAME. THIS IS A PURELY
-C     *                           COSMETIC MODIFICATION SO THE SAME
-C     *                           NAME IS KEPT.    
-C     * AUG 25/06 - F.MAJAESS - NEW VERSION FOR GCM15F: 
-C     *                         MAKE IT WORK IN 32-BITS MODE AS WELL.
-C     * NOV 04/97 - M.HOLZER,R.HARVEY. PREVIOUS VERSION NAME.
-C     *                                LIKE "NOM" EXCEPT WRITES OUT IN
-C     *                                FORMAT "XM01". 
-C     * APRIL 26/90 - J. DE GRANDPRE (U.Q.A.M.)
-C
-C     * SUBROUTINE QUI DEFINIE LE NOM DES CHAMPS ASSOCIE AUX DIFFERENTS
-C     * TRACEURS EN FONCTION DU NOMBRE DE TRACEURS.
+  !     * apr 17/15 - m.lazare/   new version for gcm18+:
+  !     *             j.cole/     - rename "INT" as "INTEG"
+  !     *             f.majaess.    to avoid conflict with intrinsic
+  !     *                           of same name. this is a purely
+  !     *                           cosmetic modification so the same
+  !     *                           name is kept.
+  !     * aug 25/06 - f.majaess - new version for gcm15f:
+  !     *                         make it work in 32-bits mode as well.
+  !     * nov 04/97 - m.holzer,r.harvey. previous version name.
+  !     *                                like "NOM" except writes out in
+  !     *                                format "XM01".
+  !     * april 26/90 - j. de grandpre (u.q.a.m.)
+  !
+  !     * subroutine qui definie le nom des champs associe aux differents
+  !     * traceurs en fonction du nombre de traceurs.
 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  implicit real (a-h,o-z),  integer (i-n)
 
-      CHARACTER CNAM*4
-      CHARACTER*1 IC(2) !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  character*4 :: cnam !<
+  character*1 :: ic(2) !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C----------------------------------------------------------------------
-      N2=INTEG/10
-      N1=INTEG-N2*10
-      IF(INTEG.GT.99) CALL                           XIT('NAME2',-1)
-      IF(IC(2).EQ.' ') IC(2)='0'
-      WRITE(CNAM,1000) IC,N2,N1
-      NAM=NC4TO8(CNAM)
+  !----------------------------------------------------------------------
+  n2=integ/10
+  n1=integ-n2*10
+  if (integ>99) call                           xit('NAME2',-1)
+  if (ic(2)==' ') ic(2)='0'
+  write(cnam,1000) ic,n2,n1
+  nam=nc4to8(cnam)
 
- 1000 FORMAT(2A1,2I1)
-      RETURN
-      END
+  1000 format(2a1,2i1)
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,104 +1,117 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE INTERP_SPECIFIED_ANNCYCLE_CO2(RESULT,      ! OUTPUT
-     1           DELT,GMT,IDAY,MDAYT)                       ! INPUT  
-C
-C     * AUG 10/2013 - M.LAZARE.
-C
-C     * INTERPOLATES BETWEEN TWELVE MID-MONTH VALUES REPRESENTING
-C     * DEPARTURE FROM ANNUAL MEAN OF CO2_PPM, TO BE ADDED
-C     * TO CO2_PPM (CONSERVING ANNUAL MEAN) TO GET SPECIFIED
-C     * CO2 FOR LOWEST LEVEL UNDER THAT CPP OPTION.
-C
-C     * RESULT = INTERPOLATED VALUE TO ADD TO ANNUAL MEAN.
-C
-C     * DELT   = MODEL TIMESTEP IN SECONDS. 
-C     * GMT    = NUMBER OF SECONDS IN CURRENT DAY.
-C     * IDAY   = CURRENT JULIAN DAY.  
-C     * MDAYT  = DATE OF NEXT MID-MONTH.
-C
-C     * INTERNAL:
-C     * MDAYT1 = DATE OF PREVIOUS MID-MONTH.
-C     * MON    = INTEGER NUMBER OF NEXT MID-MONTH (IE MAY=5).
-C     * MON1   = INTEGER NUMBER OF PREVIOUS MID-MONTH.
-C
-      IMPLICIT NONE
- 
-      REAL    RESULT    !<Variable description\f$[units]\f$
-      REAL    DELT      !<Variable description\f$[units]\f$
-      REAL    GMT       !<Variable description\f$[units]\f$
-      INTEGER IDAY      !<Variable description\f$[units]\f$
-      INTEGER MDAYT     !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C
-      REAL DAY,FMDAY,FLDAY,DAYSM,DAYSL,STEPSM,STEPSL,CO2M,CO2P
-      INTEGER L,M,MM,MON,MON1,MDAYT1
-C
-C     * MID-MONTH SPECIFIED CO2 DEPARTURE FROM ANNUAL MEAN.
-C
-      REAL CO2T(12)
-      DATA CO2T /0.725193, 1.12429,        1.22137,   0.950729,
-     1           0.504833, 5.2302983E-04, -0.434364, -0.958304,   
-     2          -1.55863, -1.24994,       -0.469586,  0.217938 /
-C
-C     * MID-MONTH JULIAN DAY VALUES AS PER USUAL.
-C
-      INTEGER MMD(12)
-      DATA  MMD/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
-C-------------------------------------------------------------------- 
-C     * COMPUTE THE NUMBER OF TIMESTEPS FROM HERE TO MDAYT AND
-C     * FROM MDAYT1 TO HERE. 
-C
-      DAY=REAL(IDAY)+GMT/86400. 
-C
-C     * GET PREVIOUS MID-MONTH TARGET FOR INITIALIZATION AT KOUNT=0.
-C
-      M=0
-      DO MM=1,12
-        IF(MMD(MM).EQ.MDAYT) M=MM
-      ENDDO 
-      MON=M
-      L=M-1
-      IF(L.EQ.0) L=12
-      MDAYT1=MMD(L)
-      MON1=L
-C
-      FMDAY=REAL(MDAYT) 
-      FLDAY=REAL(MDAYT1)
-      IF(FMDAY.LT.DAY) FMDAY=FMDAY+365. 
-      IF(FLDAY.GT.DAY) FLDAY=FLDAY-365.
-      DAYSM=FMDAY-DAY 
-      DAYSL=DAY-FLDAY
-      STEPSM=DAYSM*86400./DELT
-      STEPSL=DAYSL*86400./DELT
-      CO2P=CO2T(MON)
-      CO2M=CO2T(MON1)
-C 
-C     * NOW INTERPOLATE.
-C 
-      RESULT = (STEPSM*CO2M + STEPSL*CO2P) / (STEPSL+STEPSM)
+subroutine interp_specified_anncycle_co2(result, & ! output
+                                               delt,gmt,iday,mdayt)                       ! input
+  !
+  !     * aug 10/2013 - m.lazare.
+  !
+  !     * interpolates between twelve mid-month values representing
+  !     * departure from annual mean of co2_ppm, to be added
+  !     * to co2_ppm (conserving annual mean) to get specified
+  !     * co2 for lowest level under that cpp option.
+  !
+  !     * result = interpolated value to add to annual mean.
+  !
+  !     * delt   = model timestep in seconds.
+  !     * gmt    = number of seconds in current day.
+  !     * iday   = current julian day.
+  !     * mdayt  = date of next mid-month.
+  !
+  !     * internal:
+  !     * mdayt1 = date of previous mid-month.
+  !     * mon    = integer :: number of next mid-month (ie may=5).
+  !     * mon1   = integer :: number of previous mid-month.
+  !
+  implicit none
 
-      RETURN
-      END 
+  real    :: result !< Variable description\f$[units]\f$
+  real    :: delt !< Variable description\f$[units]\f$
+  real    :: gmt !< Variable description\f$[units]\f$
+  integer :: iday !< Variable description\f$[units]\f$
+  integer :: mdayt !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !
+  real :: day !<
+  real :: fmday !<
+  real :: flday !<
+  real :: daysm !<
+  real :: daysl !<
+  real :: stepsm !<
+  real :: stepsl !<
+  real :: co2m !<
+  real :: co2p !<
+  integer :: l !<
+  integer :: m !<
+  integer :: mm !<
+  integer :: mon !<
+  integer :: mon1 !<
+  integer :: mdayt1 !<
+  !
+  !     * mid-month specified co2 departure from annual mean.
+  !
+  real, dimension(12) :: co2t !<
+  data co2t /0.725193, 1.12429,        1.22137,   0.950729, &
+            0.504833, 5.2302983e-04, -0.434364, -0.958304, &
+           -1.55863, -1.24994,       -0.469586,  0.217938 /
+  !
+  !     * mid-month julian day values as per usual.
+  !
+  integer, dimension(12) :: mmd !<
+  data  mmd/ 16, 46, 75,106,136,167,197,228,259,289,320,350/
+  !--------------------------------------------------------------------
+  !     * compute the number of timesteps from here to mdayt and
+  !     * from mdayt1 to here.
+  !
+  day=real(iday)+gmt/86400.
+  !
+  !     * get previous mid-month target for initialization at kount=0.
+  !
+  m=0
+  do mm=1,12
+    if (mmd(mm)==mdayt) m=mm
+  end do
+  mon=m
+  l=m-1
+  if (l==0) l=12
+  mdayt1=mmd(l)
+  mon1=l
+  !
+  fmday=real(mdayt)
+  flday=real(mdayt1)
+  if (fmday<day) fmday=fmday+365.
+  if (flday>day) flday=flday-365.
+  daysm=fmday-day
+  daysl=day-flday
+  stepsm=daysm*86400./delt
+  stepsl=daysl*86400./delt
+  co2p=co2t(mon)
+  co2m=co2t(mon1)
+  !
+  !     * now interpolate.
+  !
+  result = (stepsm*co2m + stepsl*co2p) / (stepsl+stepsm)
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

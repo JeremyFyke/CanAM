@@ -1,122 +1,121 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE TRIGML4A(NLATH,ILAT,SR,WR,CR,RADR,WOSQ,
-     1                    SRX,WRX,CRX,RADRX,WOSQX,PI)
-C
-C     * JUN 12/06 - M. LAZARE. NEW VERSION FOR GCM15F:
-C     *                        - PASSES IN PI AND REMOVES
-C     *                          "PARAMS" COMMON BLOCK.
-C     * JUN 30/03 - M. LAZARE. PREVIOUS VERSION TRIGML3A:
-C     *                        LIKE PREVIOUS VERSION TRIGML2, EXCEPT
-C     *                        RE-ORDERED CHAINING TO ENSURE OPTIMAL
-C     *                        LOAD-BALANCING FOR ALL PHYSICS 
-C     *                        PROCESSES.
-C
-C     * THIS ROUTINE IS BASED ON TRIGL, EXCEPT THAT THE TRIGNOMETRIC
-C     * ARRAYS ARE RE-ORDERED IN CHAINED S-N PAIRS, BASED ON THE SYMMETRY
-C     * PROPERTIES OF THE PARTICULAR TRIGNOMETRIC FUNCTION, FOR USE
-C     * IN A MULTIPLE-LATITUDE MODEL SIMULATION. LATITUDES ARE ALTERNATED
-C     * BETWEEN POLES AND EQUATOR TO ENSURE AVERAGE OPTIMAL LOAD-BALANCING
-C     * FOR ALL PHYSICS PROCESSES.
-C
-C     * THE ORDERING IS THUS: (1,ILAT,ILATH,ILATH+1,2,ILAT-1,...).
+subroutine trigml4a(nlath,ilat,sr,wr,cr,radr,wosq, &
+                          srx,wrx,crx,radrx,wosqx,pi)
+  !
+  !     * jun 12/06 - m. lazare. new version for gcm15f:
+  !     *                        - passes in pi and removes
+  !     *                          "PARAMS" common block.
+  !     * jun 30/03 - m. lazare. previous version trigml3a:
+  !     *                        like previous version trigml2, except
+  !     *                        re-ordered chaining to ensure optimal
+  !     *                        load-balancing for all physics
+  !     *                        processes.
+  !
+  !     * this routine is based on trigl, except that the trignometric
+  !     * arrays are re-ordered in chained s-n pairs, based on the symmetry
+  !     * properties of the particular trignometric function, for use
+  !     * in a multiple-latitude model simulation. latitudes are alternated
+  !     * between poles and equator to ensure average optimal load-balancing
+  !     * for all physics processes.
+  !
+  !     * the ordering is thus: (1,ilat,ilath,ilath+1,2,ilat-1,...).
 
-C     * THE ROUTINE GAUSSG FILLS ONLY THE N HEM ORDERED N TO S AND IS
-C     * CALLED IMMEDIATELY PRIOR TO THIS ROUTINE. BE AWARE THAT ITS
-C     * OUTPUT FOR "RADR" DEFINES CO-LATITUDE; THIS ROUTINE CONVERTS
-C     * THAT TO LATITUDE.
-C
-C     *      SR=SIN(LAT),  CR=COS(LAT),  RADR=LATITUDE IN RADIANS.
-C     *      WR = GAUSSIAN WEIGHTS,  WOSQ = WR/(SR**2). 
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)                                         
-C
-      REAL*8 SRX(1)     !<Variable description\f$[units]\f$
-      REAL*8 WRX(1)     !<Variable description\f$[units]\f$
-      REAL*8 CRX(1)     !<Variable description\f$[units]\f$
-      REAL*8 RADRX(1)   !<Variable description\f$[units]\f$
-      REAL*8 WOSQX(1)   !<Variable description\f$[units]\f$
-      REAL*8 SR (1)     !<Variable description\f$[units]\f$
-      REAL*8 WR (1)     !<Variable description\f$[units]\f$
-      REAL*8 CR (1)     !<Variable description\f$[units]\f$
-      REAL*8 RADR (1)   !<Variable description\f$[units]\f$
-      REAL*8 WOSQ (1)   !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     * the routine gaussg fills only the n hem ordered n to s and is
+  !     * called immediately prior to this routine. be aware that its
+  !     * output for "RADR" defines co-latitude; this routine converts
+  !     * that to latitude.
+  !
+  !     *      sr=sin(lat),  cr=cos(lat),  radr=latitude in radians.
+  !     *      wr = gaussian weights,  wosq = wr/(sr**2).
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real*8 , dimension(1) :: srx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wrx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: crx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: radrx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wosqx !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: sr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: cr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: radr !< Variable description\f$[units]\f$
+  real*8 , dimension(1) :: wosq !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-------------------------------------------------------------------- 
-      PIH=PI/2. 
-      NLAT=NLATH*2
-      IF(MOD(NLATH,2).NE.0)       CALL XIT('TRIGML4A',-1)
-      NLATQ=NLATH/2
-C
-C     * FILL OUPUT ARRAYS BASED ON SYMMETRY ARGUEMENTS.
-C     * CR,WR,WOSQ ARE SYMMETRIC ABOUT THE EQUATOR. 
-C     * SR AND RADR ARE ANTISYMMETRIC. 
-C     * NOTE THAT RADR IS CONVERTED FROM CO-LATITUDE TO LATITUDE HERE!
-C     * NOTE ALSO THAT ONLY THE VALUES RELEVANT TO THE NODE ARE OBTAINED!
-C     * "J" IS THE COUNTER INDEX FOR THE WHOLE SET OF GAUSSIAN LATITUDES
-C     * WHILE "NJ" IS FOR THE PARTICULAR NODE ONLY.
-C
-      NJ=0
-      J=0
-      DO 150 JQ=1,NLATQ
-        J0      = NLATH-JQ+1
-C
-        J=J+1
-        NJ      = NJ+1
-        SR(NJ)  =-SRX(JQ) 
-        CR(NJ)  = CRX(JQ)
-        WR(NJ)  = WRX(JQ)
-        WOSQ(NJ)= WOSQX(JQ)
-        RADR(NJ)= RADRX(JQ)-PIH
-C
-        J=J+1
-        NJ      = NJ+1
-        SR(NJ)  = SRX(JQ)
-        CR(NJ)  = CRX(JQ) 
-        WR(NJ)  = WRX(JQ)
-        WOSQ(NJ)= WOSQX(JQ)
-        RADR(NJ)= PIH-RADRX(JQ)
-C
-        J=J+1
-        NJ      = NJ+1
-        SR(NJ)  =-SRX(J0) 
-        CR(NJ)  = CRX(J0)
-        WR(NJ)  = WRX(J0)
-        WOSQ(NJ)= WOSQX(J0)
-        RADR(NJ)= RADRX(J0)-PIH
-C
-        J=J+1
-        NJ      = NJ+1
-        SR(NJ)  = SRX(J0)
-        CR(NJ)  = CRX(J0) 
-        WR(NJ)  = WRX(J0)
-        WOSQ(NJ)= WOSQX(J0)
-        RADR(NJ)= PIH-RADRX(J0)
-  150 CONTINUE
-C 
-      RETURN
-      END 
+  !--------------------------------------------------------------------
+  pih=pi/2.
+  nlat=nlath*2
+  if (mod(nlath,2)/=0)       call xit('TRIGML4A',-1)
+  nlatq=nlath/2
+  !
+  !     * fill ouput arrays based on symmetry arguements.
+  !     * cr,wr,wosq are symmetric about the equator.
+  !     * sr and radr are antisymmetric.
+  !     * note that radr is converted from co-latitude to latitude here !
+  !     * note also that only the values relevant to the node are obtained !
+  !     * "J" is the counter index for the whole set of gaussian latitudes
+  !     * while "NJ" is for the particular node only.
+  !
+  nj=0
+  j=0
+  do jq=1,nlatq
+    j0      = nlath-jq+1
+    !
+    j=j+1
+    nj      = nj+1
+    sr(nj)  =-srx(jq)
+    cr(nj)  = crx(jq)
+    wr(nj)  = wrx(jq)
+    wosq(nj)= wosqx(jq)
+    radr(nj)= radrx(jq)-pih
+    !
+    j=j+1
+    nj      = nj+1
+    sr(nj)  = srx(jq)
+    cr(nj)  = crx(jq)
+    wr(nj)  = wrx(jq)
+    wosq(nj)= wosqx(jq)
+    radr(nj)= pih-radrx(jq)
+    !
+    j=j+1
+    nj      = nj+1
+    sr(nj)  =-srx(j0)
+    cr(nj)  = crx(j0)
+    wr(nj)  = wrx(j0)
+    wosq(nj)= wosqx(j0)
+    radr(nj)= radrx(j0)-pih
+    !
+    j=j+1
+    nj      = nj+1
+    sr(nj)  = srx(j0)
+    cr(nj)  = crx(j0)
+    wr(nj)  = wrx(j0)
+    wosq(nj)= wosqx(j0)
+    radr(nj)= pih-radrx(j0)
+  end do ! loop 150
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

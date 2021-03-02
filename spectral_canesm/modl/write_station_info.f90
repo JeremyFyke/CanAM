@@ -1,222 +1,243 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE WRITE_STATION_INFO(GGPAK,STN_LOC,NAME,KOUNT,        ! INPUT
-     1                              ILG1,ILAT,L,NSTATIONS,
-     2                              NUSITE)
+subroutine write_station_info(ggpak,stn_loc,name,kount, & ! input
+                                    ilg1,ilat,l,nstations, &
+                                    nusite)
 
-! SUBROUTINE BASED ON PUTGGB3 TO GATHER UP THE VARIABLE STNIDPAK
-! AND SAVE IT IN STNPAK
-! WILL BE USED TO EXTRACT STATIONS FROM THE GATHERED FIELDS
+  ! subroutine based on putggb3 to gather up the variable stnidpak
+  ! and save it in stnpak
+  ! will be used to extract stations from the gathered fields
 
-      IMPLICIT NONE
+  implicit none
 
-!
-! INPUT DATA
-!
+  !
+  ! input data
+  !
 
-      REAL ::GGPAK(ILAT*(ILG1-1))
+  real :: ggpak(ilat*(ilg1-1)) !<
 
-      INTEGER, INTENT(IN) ::ILG1        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::ILAT        !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::L           !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::KOUNT       !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::STN_LOC(NSTATIONS)!<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::NSTATIONS   !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::NUSITE      !<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) ::NAME        !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  integer, intent(in) :: ilg1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilat !< Variable description\f$[units]\f$
+  integer, intent(in) :: l !< Variable description\f$[units]\f$
+  integer, intent(in) :: kount !< Variable description\f$[units]\f$
+  integer, intent(in) , dimension(nstations) :: stn_loc !< Variable description\f$[units]\f$
+  integer, intent(in) :: nstations !< Variable description\f$[units]\f$
+  integer, intent(in) :: nusite !< Variable description\f$[units]\f$
+  integer, intent(in) :: name !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-!
-! LOCAL DATA
-!
+  !
+  ! local data
+  !
 
-      INTEGER :: I, IOFF, ILG, J, IJ, MAXX, ISTAT
+  integer :: i !<
+  integer :: ioff !<
+  integer :: ilg !<
+  integer :: j !<
+  integer :: ij !<
+  integer :: maxx !<
+  integer :: istat !<
 
-      REAL :: PTOIT,MOIST
-      INTEGER :: LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,IPIO_LOC
+  real :: ptoit !<
+  real :: moist !<
+  integer :: lonsl !<
+  integer :: nlat !<
+  integer :: ilev !<
+  integer :: levs !<
+  integer :: lrlmt !<
+  integer :: icoord !<
+  integer :: lay !<
+  integer :: ipio_loc !<
 
-      COMMON /SIZES/  LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
 
-      INTEGER*4 MYNODE
-      COMMON /MPINFO/ MYNODE
+  integer*4 :: mynode !<
+  common /mpinfo/ mynode
 
-C     * COMMON BLOCK to hold the number of nodes and communicator.
+  !     * common block to hold the number of nodes and communicator.
 
-      INTEGER*4 NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE, MY_REAL_TYPE
-      INTEGER*4 MY_INT_TYPE
-      COMMON /MPICOMM/ NNODE, AGCM_COMMWRLD, MY_CMPLX_TYPE,MY_REAL_TYPE,
-     1                 MY_INT_TYPE
+  integer*4 :: nnode !<
+  integer*4 :: agcm_commwrld !<
+  integer*4 :: my_cmplx_type !<
+  integer*4 :: my_real_type !<
+  integer*4 :: my_int_type !<
+  common /mpicomm/ nnode, agcm_commwrld, my_cmplx_type,my_real_type, &
+                  my_int_type
 
-      REAL, TARGET  :: GLL(ILG1*ILAT)
+  real, target  :: gll(ilg1*ilat) !<
 
-C     * HARD CODE "XPAK" DIMENSION DUE TO PROBLEM WITH "NANS" INITIALIZATION
-C     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
+  !     * hard code "XPAK" dimension due to problem with "NANS" initialization
+  !     * UNDER AIX. IT'S SET TO HANDLE UP TO 641X320 (T213 GRID).
 
-      REAL, TARGET  :: XPAK(205120)
-      REAL, POINTER :: GBUF(:)
+  real, target  , dimension(205120) :: xpak !<
+  real, pointer , dimension(:) :: gbuf !<
 
-      INTEGER*4 SZ, MASTER, IERR
-C
-C     * COMMON BLOCK TO HOLD SWITCH FOR DOING PARALLEL I/O OR NOT.
-C
-      INTEGER :: IPIO
-      COMMON /IPARIO/ IPIO
-C
-C     * COMMON BLOCK TO HOLD LOGICAL SWITCH FOR RCM.
-C
-      LOGICAL LRCM
-      COMMON /MODEL/  LRCM
+  integer*4 :: sz !<
+  integer*4 :: master !<
+  integer*4 :: ierr !<
+  !
+  !     * common block to hold switch for doing parallel i/o or not.
+  !
+  integer :: ipio !<
+  common /ipario/ ipio
+  !
+  !     * common block to hold logical :: switch for rcm.
+  !
+  logical :: lrcm !<
+  common /model/  lrcm
 
-C     * ICOM IS A SHARED I/O AREA. IT MUST BE LARGE ENOUGH
-C     * FOR AN 8 WORD LABEL FOLLOWED BY A PACKED GAUSSIAN GRID.
-C
-      INTEGER :: IBUF, IDAT
-      COMMON /ICOM/ IBUF(8),IDAT(1)
+  !     * icom is a shared i/o area. it must be large enough
+  !     * for an 8 word label followed by a packed gaussian grid.
+  !
+  integer :: ibuf !<
+  integer :: idat !<
+  common /icom/ ibuf(8),idat(1)
 
-      INTEGER :: IYEAR,IYMDH,MYRSSTI,ISAVDTS
-      COMMON /KEEPTIM/ IYEAR,IYMDH,MYRSSTI,ISAVDTS
+  integer :: iyear !<
+  integer :: iymdh !<
+  integer :: myrssti !<
+  integer :: isavdts !<
+  common /keeptim/ iyear,iymdh,myrssti,isavdts
 
-      REAL ::
-     1 STN_BUFF(NSTATIONS)
+  real :: stn_buff(nstations) !<
 
-      INTEGER ::
-     1 IP,
-     2 I_STAT,
-     3 IBUF2,
-     4 IGRID,
-     5 NPACK,
-     6 NROW,
-     7 KHEM,
-     8 NC4TO8
+  integer :: ip !<
+  integer :: i_stat !<
+  integer :: ibuf2 !<
+  integer :: igrid !<
+  integer :: npack !<
+  integer :: nrow !<
+  integer :: khem !<
+  integer :: nc4to8 !<
 
-C---------------------------------------------------------------------
-      IF(ILG1*NLAT.GT.205120)            CALL XIT('WRITE_STN',-1)
+  !---------------------------------------------------------------------
+  if (ilg1*nlat>205120)            call xit('WRITE_STN',-1)
 
-      IGRID=NC4TO8("GRID")
-      NPACK=2
-      NROW =1
-      KHEM =0
+  igrid=nc4to8("GRID")
+  npack=2
+  nrow =1
+  khem =0
 
-C     * DETERMINE PROPER IBUF(2) TO USE FOR SAVED FIELDS, BASED ON
-C     * VALUE OF OPTION SWITCH "ISAVDTS".
-C     * NOTE THAT THE VALUE OF "NF" IS CHECKED TO SEE IF WE ARE
-C     * WRITING TO THE INTERACTIVE FILE; IF SO KOUNT IS USED IN
-C     * IBUF(2) REGARDLESS OF WHETHER WE ARE RUNNING WITH THE
-C     * DATE-TIME STAMP OR NOT.
-C     * THIS ENABLES US TO JUST USE PUTGGB3 AND NOT REQUIRE A SEPARATE
-C     * SUBROUTINE PUTGGBX TO WRITE TO THE INTERACTIVE FILE.
+  !     * determine proper ibuf(2) to use for saved fields, based on
+  !     * value of option switch "ISAVDTS".
+  !     * note that the value of "NF" is checked to see if we are
+  !     * writing to the interactive file; if so kount is used in
+  !     * ibuf(2) regardless of whether we are running with the
+  !     * date-time stamp or not.
+  !     * this enables us to just use putggb3 and not require a separate
+  !     * subroutine putggbx to write to the interactive file.
 
-      IF(ISAVDTS.NE.0 .AND. NUSITE.NE.18)                   THEN
-         IBUF2=IYMDH
-      ELSE
-         IBUF2=KOUNT
-      ENDIF
-
-
-      DO IP = 1, NSTATIONS
-         STN_BUFF(IP) = -999.0 ! Set to missing flag
-      END DO
+  if (isavdts/=0 .and. nusite/=18) then
+    ibuf2=iymdh
+  else
+    ibuf2=kount
+  end if
 
 
-C     * STORE VALUES OF GGPAK INTO GLL, ADDING CYCLIC LONGITUDE.
-C     * NOTE THAT THIS IS NOT DONE FOR THE RCM!
-C
-      ILG=ILG1-1
-      IF(.NOT.LRCM)                       THEN
-        DO 210 J=1,ILAT
-          IJ   = (J-1)*ILG1
-          IOFF = (J-1)*ILG
-          DO 200 I=1,ILG
-            GLL(IJ+I)=GGPAK(IOFF+I)
- 200     CONTINUE
-          GLL(IJ+ILG1)=GLL(IJ+1)
- 210   CONTINUE
-      ENDIF
+  do ip = 1, nstations
+    stn_buff(ip) = -999.0 ! set to missing flag
+  end do
 
-C     * THIS ROUTINE ALWAYS NEEDS THE PARALLEL I/O TURNED OFF.
 
-      IPIO_LOC = 0
+  !     * store values of ggpak into gll, adding cyclic longitude.
+  !     * note that this is not done for the rcm !
+  !
+  ilg=ilg1-1
+  if (.not.lrcm) then
+    do j=1,ilat
+      ij   = (j-1)*ilg1
+      ioff = (j-1)*ilg
+      do i=1,ilg
+        gll(ij+i)=ggpak(ioff+i)
+      end do ! loop 200
+      gll(ij+ilg1)=gll(ij+1)
+    end do ! loop 210
+  end if
 
-      IF (NNODE.GT.1 .AND. IPIO_LOC.EQ.0) THEN
-C
-C       * ABORT IF TRYING TO RUN THE RCM WITH MPI - NOT SUPPORTED.
-C
-        IF(LRCM)      CALL XIT('WRITE_STN',-2)
-C
-C       * GATHER GLL into GBUF (=>XBUF) FROM ALL NBR NODES.
-C
-        MASTER = 0
-        SZ     = ILAT*ILG1
-        GBUF => XPAK(1:ILG1*NLAT)
-        CALL WRAP_GATHER(GLL   , SZ,            MY_REAL_TYPE,
-     1                   GBUF  , SZ,            MY_REAL_TYPE,
-     2                   MASTER, AGCM_COMMWRLD, IERR)
+  !     * this routine always needs the parallel i/o turned off.
 
-        IF (MYNODE .EQ. 0) THEN
-! EXTRACT THE FIELDS TO OUTPUT
-           DO I_STAT = 1, NSTATIONS
-              IP = STN_LOC(I_STAT)
-              STN_BUFF(I_STAT) = GBUF(IP)
-           END DO
+  ipio_loc = 0
 
-! SET THE LABELS
-         CALL SETLAB(IBUF,IGRID,IBUF2,NAME,L,NSTATIONS,NROW,KHEM,NPACK)
-         MAXX=2*NSTATIONS
-! WRITE TO FILE
-         CALL PUTFLD2(NUSITE,STN_BUFF,IBUF,MAXX)
-        END IF
-      ELSE
+  if (nnode>1 .and. ipio_loc==0) then
+    !
+    !       * abort if trying to run the rcm with mpi - not supported.
+    !
+    if (lrcm)      call xit('WRITE_STN',-2)
+    !
+    !       * gather gll into gbuf (=>xbuf) from all nbr nodes.
+    !
+    master = 0
+    sz     = ilat*ilg1
+    gbuf => xpak(1:ilg1*nlat)
+    call wrap_gather(gll   , sz,            my_real_type, &
+                         gbuf  , sz,            my_real_type, &
+                         master, agcm_commwrld, ierr)
 
-        IF(LRCM)                                                   THEN
-            DO I_STAT = 1, NSTATIONS
-               IP = STN_LOC(I_STAT)
-               STN_BUFF(I_STAT) = GBUF(IP)
-            END DO
-! SET THE LABELS
-            CALL SETLAB(IBUF,IGRID,IBUF2,NAME,L,NSTATIONS,NROW,KHEM,
-     1                  NPACK)
-            MAXX=2*NSTATIONS
-! WRITE TO FILE
-            CALL PUTFLD2(NUSITE,STN_BUFF,IBUF,MAXX)
-         ELSE
-            DO I_STAT = 1, NSTATIONS
-               IP = STN_LOC(I_STAT)
-               STN_BUFF(I_STAT) = GLL(IP)
-            END DO
-! SET THE LABELS
-            CALL SETLAB(IBUF,IGRID,IBUF2,NAME,L,NSTATIONS,NROW,KHEM,
-     1                  NPACK)
-            MAXX=2*NSTATIONS
-! WRITE TO FILE
-            CALL PUTFLD2(NUSITE,STN_BUFF,IBUF,MAXX)
-         ENDIF
+    if (mynode == 0) then
+      ! extract the fields to output
+      do i_stat = 1, nstations
+        ip = stn_loc(i_stat)
+        stn_buff(i_stat) = gbuf(ip)
+      end do
 
-      END IF
+      ! set the labels
+      call setlab(ibuf,igrid,ibuf2,name,l,nstations,nrow,khem,npack)
+      maxx=2*nstations
+      ! write to file
+      call putfld2(nusite,stn_buff,ibuf,maxx)
+    end if
+  else
 
-      RETURN
+    if (lrcm) then
+      do i_stat = 1, nstations
+        ip = stn_loc(i_stat)
+        stn_buff(i_stat) = gbuf(ip)
+      end do
+      ! set the labels
+      call setlab(ibuf,igrid,ibuf2,name,l,nstations,nrow,khem, &
+                        npack)
+      maxx=2*nstations
+      ! write to file
+      call putfld2(nusite,stn_buff,ibuf,maxx)
+    else
+      do i_stat = 1, nstations
+        ip = stn_loc(i_stat)
+        stn_buff(i_stat) = gll(ip)
+      end do
+      ! set the labels
+      call setlab(ibuf,igrid,ibuf2,name,l,nstations,nrow,khem, &
+                        npack)
+      maxx=2*nstations
+      ! write to file
+      call putfld2(nusite,stn_buff,ibuf,maxx)
+    end if
 
- 4011 FORMAT(A12,I12,I12,150(E12.3))
+  end if
 
-      END SUBROUTINE WRITE_STATION_INFO
+  return
+
+  4011 format(a12,i12,i12,150(e12.3))
+
+end subroutine write_station_info
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,56 +1,55 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE IMVRAI2 (UG,VG,PSDLG,PSDPG, COSJ,ILG,LON,ILEV,A) 
-C
-C     * OCT 15/92 - M.LAZARE. COSJ NOW A PASSED ARRAY FOR MULTI-
-C     *                       LATITUDE FORMULATION.   
-C     * JUL 14/92 - PREVIOUS VERSION IMAVRAI.
-C
-C     * CONVERT WIND IMAGES AND D(PS)/DX AND /DY TO REAL VALUES.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine imvrai2 (ug,vg,psdlg,psdpg, cosj,ilg,lon,ilev,a)
+  !
+  !     * oct 15/92 - m.lazare. cosj now a passed array for multi-
+  !     *                       latitude formulation.
+  !     * jul 14/92 - previous version imavrai.
+  !
+  !     * convert wind images and d(ps)/dx and /dy to real :: values.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      REAL   UG(ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL   VG(ILG,ILEV)       !<Variable description\f$[units]\f$
-      REAL   PSDLG(ILG)         !<Variable description\f$[units]\f$
-      REAL   PSDPG(ILG)         !<Variable description\f$[units]\f$
-      REAL*8 COSJ(ILG)          !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C---------------------------------------------------------------- 
-      DO 200 L=1,ILEV 
-         DO 100 I=1,LON 
-            UG(I,L)   = UG(I,L)     *(A/COSJ(I)) 
-            VG(I,L)   = VG(I,L)     *(A/COSJ(I)) 
-  100    CONTINUE 
-  200 CONTINUE
-C 
-      DO 300 I=1,LON
-            PSDLG(I)  = PSDLG(I)*(1./(A*COSJ(I)))
-            PSDPG(I)  = PSDPG(I)*(1./(A*COSJ(I)))
-  300 CONTINUE
-      RETURN
-C-----------------------------------------------------------------------
-      END
+  real, dimension(ilg,ilev) :: ug !< Variable description\f$[units]\f$
+  real, dimension(ilg,ilev) :: vg !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: psdlg !< Variable description\f$[units]\f$
+  real, dimension(ilg) :: psdpg !< Variable description\f$[units]\f$
+  real*8 , dimension(ilg) :: cosj !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !----------------------------------------------------------------
+  do l=1,ilev
+    do i=1,lon
+      ug(i,l)   = ug(i,l)     *(a/cosj(i))
+      vg(i,l)   = vg(i,l)     *(a/cosj(i))
+    end do ! loop 100
+  end do ! loop 200
+  !
+  do i=1,lon
+    psdlg(i)  = psdlg(i)*(1./(a*cosj(i)))
+    psdpg(i)  = psdpg(i)*(1./(a*cosj(i)))
+  end do ! loop 300
+  return
+  !-----------------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

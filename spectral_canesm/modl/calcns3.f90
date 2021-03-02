@@ -1,56 +1,55 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE CALCNS3(RNS2LA,LSR,MINDEX,LM,LA)
-C 
-C     * NOV 03/03 - M.LAZARE. NEW VERSION WHICH USES "MINDEX" (LOCAL
-C     *                       TO EACH NODE), TO DETERMINE THE LOCAL NODE
-C     *                       VALUES FOR "RNS2LA".  
-C     * JUL 14/92 - E.CHAN.   PREVIOUS VERSION CALCNS2.
-C
-C     * CALCULATES ARRAY (LENGTH LA) OF N*N+1 VALUES FOR SUBSEQUENT
-C     * USE IN MODEL. SINCE THIS ARRAY IS INVARIANT DURING THE COURSE
-C     * OF A MODEL SIMULATION, IT IS PRE-COMPUTED ONLY ONCE AT THE 
-C     * BEGINNING OF A JOB.
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      INTEGER LSR(2,LM+1)       !<Variable description\f$[units]\f$
-      INTEGER MINDEX(LM)        !<Variable description\f$[units]\f$
-      REAL RNS2LA(LA)           !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
-C-------------------------------------------------------------------
-      DO 300 M=1,LM 
-        MS=MINDEX(M)-1
-        KL=LSR(1,M) 
-        KR=LSR(1,M+1)-1 
-        DO 290 K=KL,KR
-          NS=MS+(K-KL) 
-          RNS2LA(K)=REAL(NS*(NS+1)) 
-  290   CONTINUE
-  300 CONTINUE
-C
-      RETURN
-      END
+subroutine calcns3(rns2la,lsr,mindex,lm,la)
+  !
+  !     * nov 03/03 - m.lazare. new version which uses "MINDEX" (local
+  !     *                       to each node), to determine the local node
+  !     *                       values for "RNS2LA".
+  !     * jul 14/92 - e.chan.   previous version calcns2.
+  !
+  !     * calculates array (length la) of n*n+1 values for subsequent
+  !     * use in model. since this array is invariant during the course
+  !     * of a model simulation, it is pre-computed only once at the
+  !     * beginning of a job.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  integer :: lsr(2,lm+1) !< Variable description\f$[units]\f$
+  integer, dimension(lm) :: mindex !< Variable description\f$[units]\f$
+  real, dimension(la) :: rns2la !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+  !-------------------------------------------------------------------
+  do m=1,lm
+    ms=mindex(m)-1
+    kl=lsr(1,m)
+    kr=lsr(1,m+1)-1
+    do k=kl,kr
+      ns=ms+(k-kl)
+      rns2la(k)=real(ns*(ns+1))
+    end do ! loop 290
+  end do ! loop 300
+  !
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

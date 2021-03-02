@@ -1,52 +1,51 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE HYDLAB(LC,LG,ICANP1,IGND)
-  
-C     * AUG 13/91 - M.LAZARE. NEW VERSION FOR GCM7 IHYD=2 (ICAN=4). 
-  
-C     * JAN 20/91 - M.LAZARE. PREVIOUS VERSION GETGG7U FOR GCM7U. 
-C 
-C     * DEFINES LEVEL INDEX VALUES FOR CANOPY AND SUB-SURFACE LAND- 
-C     * SURFACE SCHEME (IHYD=2) ARRAYS. 
-C     * CANOPY ARRAY IS EXTENDED TO INCLUDE "URBAN" CLASS.
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+subroutine hydlab(lc,lg,icanp1,ignd)
 
-      INTEGER LC(ICANP1)!<Variable description\f$[units]\f$
-      INTEGER LG(IGND)  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  !     * aug 13/91 - m.lazare. new version for gcm7 ihyd=2 (ican=4).
 
-C-----------------------------------------------------------------------
-      DO 100 L=1,ICANP1 
-        LC(L)=L 
-  100 CONTINUE
-  
-      DO 200 L=1,IGND 
-        LG(L)=L 
-  200 CONTINUE
-  
-      RETURN
-      END 
+  !     * jan 20/91 - m.lazare. previous version getgg7u for gcm7u.
+  !
+  !     * defines level index values for canopy and sub-surface land-
+  !     * surface scheme (ihyd=2) arrays.
+  !     * canopy array is extended to include "URBAN" class.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+
+  integer, dimension(icanp1) :: lc !< Variable description\f$[units]\f$
+  integer, dimension(ignd) :: lg !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+
+  !-----------------------------------------------------------------------
+  do l=1,icanp1
+    lc(l)=l
+  end do ! loop 100
+
+  do l=1,ignd
+    lg(l)=l
+  end do ! loop 200
+
+  return
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,142 +1,141 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE GCMTYM2X(IDAY,KOUNT,NDAYS,NSECS,KFINAL,KTOTAL, 
-     1                    DELT,INCD,LDAY,SEC2)
-C
-C     * MAY 24/17 - M.LAZARE.  FOR CONVERSION TO XC40:
-C     *                        - REPLACE "DTIME" BY "CPU_TIME".
-C     * JUN 28/04 - L.SOLHEIM. EXPAND NUMBER OF DIGITS FOR PRINTOUT OF
-C     *                        KOUNT.
-C     * SEP 23/03 - M.LAZARE. ADD "MPINFO" COMMON BLOCK TO CONTROL ONLY
-C     *                       WRITING TO STANDARD OUTPUT ON NODE 0. 
-C     * JUN 16/95 - M.LAZARE.  - PREVIOUS VERSION GCMTYMC2.
-C     * NOV 22/94 - F.MAJAESS. - PREVIOUS VERSION GCMTYMC.
+subroutine gcmtym2x(iday,kount,ndays,nsecs,kfinal,ktotal, &
+                          delt,incd,lday,sec2)
+  !
+  !     * may 24/17 - m.lazare.  for conversion to xc40:
+  !     *                        - replace "DTIME" by "CPU_TIME".
+  !     * jun 28/04 - l.solheim. expand number of digits for printout of
+  !     *                        kount.
+  !     * sep 23/03 - m.lazare. add "MPINFO" common block to control only
+  !     *                       writing to standard output on node 0.
+  !     * jun 16/95 - m.lazare.  - previous version gcmtymc2.
+  !     * nov 22/94 - f.majaess. - previous version gcmtymc.
 
-C     * IDAY = DAY OF THE YEAR
-C     * KOUNT = CURRENT TIMESTEP NUMBER 
-C     * NDAYS = NUMBER OF DAYS ELAPSED SINCE THE START (KOUNT=0). 
-C     * NSECS = NUMBER OF SECONDS ELAPSED IN THE CURRENT DAY. 
-C     * KFINAL,KTOTAL = LAST STEP NUMBER OF THIS JOB,RUN. 
-C     * DELT = MODEL TIMESTEP LENGTH (SECONDS). 
-C     * INCD = IDAY PROGRESS SWITCH.
-C     * LDAY = DATE OF NEXT AVAILABLE PHYSICS GRIDS.
-C     * SEC2 = CURRENT C.P. CLOCK TIME
-C
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
+  !     * iday = day of the year
+  !     * kount = current timestep number
+  !     * ndays = number of days elapsed since the start (kount=0).
+  !     * nsecs = number of seconds elapsed in the current day.
+  !     * kfinal,ktotal = last step number of this job,run.
+  !     * delt = model timestep length (seconds).
+  !     * incd = iday progress switch.
+  !     * lday = date of next available physics grids.
+  !     * sec2 = current c.p. clock time
+  !
+  implicit real (a-h,o-z),  integer (i-n)
 
-      REAL*4 TARRAY(4)
-      INTEGER*4 MYNODE 
-      CHARACTER*3 MONTH
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real*4 , dimension(4) :: tarray !<
+  integer*4 :: mynode !<
+  character*3 :: month !<
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-      COMMON /MPINFO/ MYNODE
-      COMMON /KEEPTIM/ IYEAR,IMDH,MYRSSTI,ISAVDTS
-C-------------------------------------------------------------------- 
-C     * CALCULATE "OLD" VALUE OF HOUR.
-C     * INCREMEMT KOUNT BY 1 AND NSECS BY DELT. 
-C
-      IHHOLD=NSECS/3600 
-      JUMPD=0
-      KOUNT=KOUNT+1 
-      NSECS=NSECS+INT(DELT) 
-C 
-C     * IF THE DAY CHANGES, INCREMENT NDAYS AND RESET NSECS.
-C     * IDAY AND IMDH ARE THEN INCREMENTED IF INCD IS NOT ZERO.
-C     * THERE ARE 86400 SECONDS IN ONE DAY. 
-C
-      IMOPREV=IMDH/10000
-      IF(NSECS.GE.86400) THEN
-      NUSECS=MOD(NSECS,86400) 
-      JUMPD=(NSECS-NUSECS)/86400
-      NSECS=NUSECS
-      NDAYS=NDAYS+JUMPD 
-      IF(INCD.NE.0)                                        THEN
-          IDAY  = IDAY+JUMPD 
-      ENDIF
-C
-C     * HANDLE END-OF-YEAR CASE, BASED ON "MYRSSTI".
-C
-      IF(IDAY.GT.365)                                      THEN      
-          IDAY=MOD(IDAY,365)
-          IMO=1
-          IYEAR=IYEAR+1
-          IHH=NSECS/3600
-          IMDH=10000*IMO + 100*IDAY + IHH
-          IHHOLD=IHH
-          JUMPD=0
-          IF(MYNODE.EQ.0) WRITE(6,6030) IYEAR,IMDH
-      ENDIF
-C
-C     * INCREMENT IMDH FOR POSSIBLE CHANGE IN HOUR.
-C     * PRINT THE CURRENT TIME INFORMATION. 
-      END IF
-      HOUR=FLOAT(NSECS)/3600. 
-      IHH=NSECS/3600
-      IMDH=IMDH + 100*JUMPD + (IHH-IHHOLD)
-C     SEC1=SEC2 
-C     CALL CLOCK(SEC2) 
-C     CPSEC=SEC2-SEC1 
-C     SEC2=DTIME(TARRAY)
-C     CPSEC=TARRAY(1)
-C     SYSEC=TARRAY(2)
-C     SEC2=CPSEC+SYSEC
-      call flush(6)
-      SEC1=SEC2
-      call cpu_time(sec2)
-      CPSEC=SEC2-SEC1
-C     write(6,*) 'gcmtym2x-aftr- MYNODE,SEC1,SEC2,CPSEC=',
-C    +    MYNODE,SEC1,SEC2,CPSEC
-      call flush(6)
-      CALL IDATEC(MONTH,MDAY,IDAY) 
-      IF(MYNODE.EQ.0)                                      THEN  
-          WRITE(6,6010) KOUNT,NDAYS,CPSEC,IDAY,MONTH,MDAY,HOUR
-      ENDIF
-C 
-C     * IF IDAY INCREMENTS TO LDAY THE MODEL MUST GET 
-C     * NEW PHYSICS FIELDS BEFORE IT CAN PROCEED. 
-C 
-      IF(INCD.EQ.0) RETURN
-      IF(IDAY.NE.LDAY) RETURN 
-      IF(MYNODE.EQ.0) WRITE(6,6020) IDAY
-      IF(IDAY.NE.1)                  THEN
-C
-C        * NEW MONTH BOUNDARY SO IMDH MUST BE INCREMENTED BY 1.
-C        * DON'T DO IF JAN 1, SINCE ALREADY DONE IN RE-SETTING ABOVE.
-C
-         IMO=IMOPREV+1
-         IDD=1
-         IHH=NSECS/3600   
-         IMDH=10000*IMO + 100*IDD + IHH
-         IF(MYNODE.EQ.0) WRITE(6,6030) IYEAR,IMDH
-      ENDIF
-      RETURN
-C-------------------------------------------------------------------- 
- 6010 FORMAT(' ---KOUNT =',I9,'  NDAYS =',I9,'  CP SEC= ',F7.2,
-     1       3X,'IDAY =',I4,49X,A3,I3,F8.2,' HRS')
- 6020 FORMAT('0*** NEW PHYSICS FIELDS REQUIRED FOR DAY',I6)
- 6030 FORMAT('0NEW IYEAR,IMDH = ',I5,5X,I6)
-      END 
+  common /mpinfo/ mynode
+  common /keeptim/ iyear,imdh,myrssti,isavdts
+  !--------------------------------------------------------------------
+  !     * calculate "OLD" value of hour.
+  !     * incrememt kount by 1 and nsecs by delt.
+  !
+  ihhold=nsecs/3600
+  jumpd=0
+  kount=kount+1
+  nsecs=nsecs+int(delt)
+  !
+  !     * if the day changes, increment ndays and reset nsecs.
+  !     * iday and imdh are then incremented if incd is not zero.
+  !     * there are 86400 seconds in one day.
+  !
+  imoprev=imdh/10000
+  if (nsecs>=86400) then
+    nusecs=mod(nsecs,86400)
+    jumpd=(nsecs-nusecs)/86400
+    nsecs=nusecs
+    ndays=ndays+jumpd
+    if (incd/=0) then
+      iday  = iday+jumpd
+    end if
+    !
+    !     * handle end-of-year case, based on "MYRSSTI".
+    !
+    if (iday>365) then
+      iday=mod(iday,365)
+      imo=1
+      iyear=iyear+1
+      ihh=nsecs/3600
+      imdh=10000*imo + 100*iday + ihh
+      ihhold=ihh
+      jumpd=0
+      if (mynode==0) write(6,6030) iyear,imdh
+    end if
+    !
+    !     * increment imdh for possible change in hour.
+    !     * print the current time information.
+  end if
+  hour=float(nsecs)/3600.
+  ihh=nsecs/3600
+  imdh=imdh + 100*jumpd + (ihh-ihhold)
+  !     sec1=sec2
+  !     call clock(sec2)
+  !     cpsec=sec2-sec1
+  !     sec2=dtime(tarray)
+  !     cpsec=tarray(1)
+  !     sysec=tarray(2)
+  !     sec2=cpsec+sysec
+  call flush(6)
+  sec1=sec2
+  call cpu_time(sec2)
+  cpsec=sec2-sec1
+  !     write(6,*) 'gcmtym2x-aftr- MYNODE,SEC1,SEC2,CPSEC=',
+  !    +    mynode,sec1,sec2,cpsec
+  call flush(6)
+  call idatec(month,mday,iday)
+  if (mynode==0) then
+    write(6,6010) kount,ndays,cpsec,iday,month,mday,hour
+  end if
+  !
+  !     * if iday increments to lday the model must get
+  !     * new physics fields before it can proceed.
+  !
+  if (incd==0) return
+  if (iday/=lday) return
+  if (mynode==0) write(6,6020) iday
+  if (iday/=1) then
+    !
+    !        * new month boundary so imdh must be incremented by 1.
+    !        * DON'T DO IF JAN 1, SINCE ALREADY DONE IN RE-SETTING ABOVE.
+    !
+    imo=imoprev+1
+    idd=1
+    ihh=nsecs/3600
+    imdh=10000*imo + 100*idd + ihh
+    if (mynode==0) write(6,6030) iyear,imdh
+  end if
+  return
+  !--------------------------------------------------------------------
+  6010 format(' ---KOUNT =',i9,'  NDAYS =',i9,'  CP SEC= ',f7.2, &
+        3x,'IDAY =',i4,49x,a3,i3,f8.2,' HRS')
+  6020 format('0*** NEW PHYSICS FIELDS REQUIRED FOR DAY',i6)
+  6030 format('0NEW IYEAR,IMDH = ',i5,5x,i6)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

@@ -1,128 +1,127 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE BASCALX(SGB,SHB, SG,SH, NK,LAY)
-  
-C     * SEP 23/03 - M.LAZARE. ADD "MPINFO" COMMON BLOCK TO CONTROL ONLY
-C     *                       WRITING TO STANDARD OUTPUT ON NODE 0. 
-C     *********************** THIS MEANS THAT THIS ROUTINE MUST NOW
-C     *********************** BE IN THE "MODEL" ARCHIVE LIBRARY INSTEAD
-C     *********************** OF "COMM", WHERE "BASCAL" WILL CONTINUE TO
-C     *********************** BE USED.
-C     * JAN 25/93 - E.CHAN.   PREVIOUS VERSION BASCAL.
-C
-C     * CALCUL DES BASES DES COUCHES A PARTIR DE
-C     * LA POSITION DES "MILIEUX".
-C     * 
-C     * SGB(K)    : BASES DES COUCHES DU VENT.
-C     * SHB(K)    : BASES DES COUCHES DE TEMPERATURE. 
-C     * SG(K)     : MILIEU DES COUCHES DU VENT. 
-C     * SH(K)     : MILIEU DES COUCHES DE TEMPERATURE.
-C     * NK        : NOMBRE DE COUCHES.
-C     * 
-C     * LAY = TYPE D'ARRANGEMENT DES INTERFACES PAR RAPPORT 
-C     *       AUX MILIEUX DE COUCHES. 
-C     *     = 0, COMME LAY=2 POUR V ET LAY=4 POUR T,
-C     *          POUR COMPATIBILITE AVEC VERSION ANTERIEURE DU GCM. 
-C     *     = 1 / 2, INTERFACES DES COUCHES PLACEES A DISTANCE EGALE
-C     *              SIGMA / GEOMETRIQUE DU MILIEU DES COUCHES
-C     *              ADJACENTES.
-C     *     = 3 / 4, BASES DES COUCHES EXTRAPOLEES EN MONTANT 
-C     *              DE SORTE QUE LES MILIEUX DES COUCHES SOIENT
-C     *              AU CENTRE SIGMA / GEOMETRIQUE DES COUCHES. 
-C     * DECOUPLAGE DE L'EPAISSEUR DES COUCHES PEUT RESULTER 
-C     * DE L'APPLICATION DE LAY=3 OU 4 (AUSSI =0 POUR T) SI 
-C     * LES MILIEUX DE COUCHES NE SONT PAS DEFINIS DE FACON 
-C     * APPROPRIES. 
-C 
-      IMPLICIT REAL (A-H,O-Z),
-     +INTEGER (I-N)
-C
-      REAL SGB(NK)      !<Variable description\f$[units]\f$
-      REAL SHB(NK)      !<Variable description\f$[units]\f$
-      REAL  SG(NK)      !<Variable description\f$[units]\f$
-      REAL SH (NK)      !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine bascalx(sgb,shb, sg,sh, nk,lay)
 
-C
-      INTEGER*4 MYNODE 
-C
-      COMMON /MPINFO/ MYNODE
-C-------------------------------------------------------------------- 
-C     * DEFINITION DES BASES DES COUCHES. 
-C 
-      IF(LAY.EQ.0) THEN 
-         SGB(NK)=1.E0 
-         SHB(NK)=1.E0 
-         DO 1 K=NK-1,1,-1 
-            SGB(K) = SQRT(SG(K)*SG(K+1))
-            SHB(K) = SH(K+1)**2/SHB(K+1)
-    1    CONTINUE 
-C 
-      ELSEIF(LAY.EQ.1) THEN 
-         DO 3 K=1,NK-1
-            SGB(K)=0.5E0*(SG(K)+SG(K+1))
-            SHB(K)=0.5E0*(SH(K)+SH(K+1))
-    3    CONTINUE 
-         SGB(NK)=1.0E0
-         SHB(NK)=1.0E0
-C 
-      ELSEIF(LAY.EQ.2) THEN 
-         DO 4 K=1,NK-1
-            SGB(K)=SQRT(SG(K)*SG(K+1))
-            SHB(K)=SQRT(SH(K)*SH(K+1))
-    4    CONTINUE 
-         SGB(NK)=1.0E0
-         SHB(NK)=1.0E0
-C 
-      ELSEIF(LAY.EQ.3) THEN 
-         SGB(NK)=1.0E0
-         SHB(NK)=1.0E0
-         DO 5 K=NK-1,1,-1 
-            SGB(K)=2.E0*SG(K+1)-SGB(K+1)
-            SHB(K)=2.E0*SH(K+1)-SHB(K+1)
-    5    CONTINUE 
-C 
-      ELSEIF(LAY.EQ.4) THEN 
-         SGB(NK)=1.0E0
-         SHB(NK)=1.0E0
-         DO 6 K=NK-1,1,-1 
-            SGB(K)=SG(K+1)**2/SGB(K+1)
-            SHB(K)=SH(K+1)**2/SHB(K+1)
-    6    CONTINUE 
-C 
-      ELSE
-         CALL XIT('BASCALX',-1) 
-      ENDIF 
-C
-      IF(MYNODE.EQ.0)                                THEN
-         CALL WRITLEV(SG,NK,' SG ')
-         CALL WRITLEV(SGB,NK,' SGB')
-         CALL WRITLEV(SH,NK,' SH ')
-         CALL WRITLEV(SHB,NK,' SHB')
-      ENDIF
-C
-      RETURN
-C-------------------------------------------------------------- 
-      END
+  !     * sep 23/03 - m.lazare. add "MPINFO" common block to control only
+  !     *                       writing to standard output on node 0.
+  !     *********************** this means that this routine must now
+  !     *********************** be in the "MODEL" archive library instead
+  !     *********************** of "COMM", where "BASCAL" will continue to
+  !     *********************** be used.
+  !     * jan 25/93 - e.chan.   previous version bascal.
+  !
+  !     * calcul des bases des couches a partir de
+  !     * la position des "MILIEUX".
+  !     *
+  !     * sgb(k)    : bases des couches du vent.
+  !     * shb(k)    : bases des couches de temperature.
+  !     * sg(k)     : milieu des couches du vent.
+  !     * sh(k)     : milieu des couches de temperature.
+  !     * nk        : nombre de couches.
+  !     *
+  !     * LAY = TYPE D'ARRANGEMENT DES INTERFACES PAR RAPPORT
+  !     *       aux milieux de couches.
+  !     *     = 0, comme lay=2 pour v et lay=4 pour t,
+  !     *          pour compatibilite avec version anterieure du gcm.
+  !     *     = 1 / 2, interfaces des couches placees a distance egale
+  !     *              sigma / geometrique du milieu des couches
+  !     *              adjacentes.
+  !     *     = 3 / 4, bases des couches extrapolees en montant
+  !     *              de sorte que les milieux des couches soient
+  !     *              au centre sigma / geometrique des couches.
+  !     * DECOUPLAGE DE L'EPAISSEUR DES COUCHES PEUT RESULTER
+  !     * DE L'APPLICATION DE LAY=3 OU 4 (AUSSI =0 POUR T) SI
+  !     * les milieux de couches ne sont pas definis de facon
+  !     * appropries.
+  !
+  implicit real (a-h,o-z),  integer (i-n)
+  !
+  real, dimension(nk) :: sgb !< Variable description\f$[units]\f$
+  real, dimension(nk) :: shb !< Variable description\f$[units]\f$
+  real, dimension(nk) :: sg !< Variable description\f$[units]\f$
+  real, dimension(nk) :: sh !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
+
+  !
+  integer*4 :: mynode !<
+  !
+  common /mpinfo/ mynode
+  !--------------------------------------------------------------------
+  !     * definition des bases des couches.
+  !
+  if (lay==0) then
+    sgb(nk)=1.e0
+    shb(nk)=1.e0
+    do k=nk-1,1,-1
+      sgb(k) = sqrt(sg(k)*sg(k+1))
+      shb(k) = sh(k+1)**2/shb(k+1)
+    end do ! loop 1
+    !
+  else if (lay==1) then
+    do k=1,nk-1
+      sgb(k)=0.5e0*(sg(k)+sg(k+1))
+      shb(k)=0.5e0*(sh(k)+sh(k+1))
+    end do ! loop 3
+    sgb(nk)=1.0e0
+    shb(nk)=1.0e0
+    !
+  else if (lay==2) then
+    do k=1,nk-1
+      sgb(k)=sqrt(sg(k)*sg(k+1))
+      shb(k)=sqrt(sh(k)*sh(k+1))
+    end do ! loop 4
+    sgb(nk)=1.0e0
+    shb(nk)=1.0e0
+    !
+  else if (lay==3) then
+    sgb(nk)=1.0e0
+    shb(nk)=1.0e0
+    do k=nk-1,1,-1
+      sgb(k)=2.e0*sg(k+1)-sgb(k+1)
+      shb(k)=2.e0*sh(k+1)-shb(k+1)
+    end do ! loop 5
+    !
+  else if (lay==4) then
+    sgb(nk)=1.0e0
+    shb(nk)=1.0e0
+    do k=nk-1,1,-1
+      sgb(k)=sg(k+1)**2/sgb(k+1)
+      shb(k)=sh(k+1)**2/shb(k+1)
+    end do ! loop 6
+    !
+  else
+    call xit('BASCALX',-1)
+  end if
+  !
+  if (mynode==0) then
+    call writlev(sg,nk,' SG ')
+    call writlev(sgb,nk,' SGB')
+    call writlev(sh,nk,' SH ')
+    call writlev(shb,nk,' SHB')
+  end if
+  !
+  return
+  !--------------------------------------------------------------
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

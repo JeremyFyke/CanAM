@@ -1,182 +1,182 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE SCADR15 (IR,IE,IXD,IXP,ID,
-     1                    LEN_IR, LEN_IE, LEN_MAXD, LEN_MAXP,
-     2                    NLATJD,ILGSLD,ILGD,ILEV,LEVS,LA,NTRSPEC,
-     3                    NLATJP,ILGSLP,ILATP,ILGP,NTRAC,LENGTH)
-C
-C     * DEC 21/2007 - M.LAZARE. NEW VERSION FOR GCM15G WITH ONLY
-C     *                         USED POINTERS KEPT (CLEANUP).
-C     * FEB 04/2004 - M.LAZARE. PREVIOUS VERSION FOR GCM13D ONWARD (SCADR15)
-C     *                         WHICH HAS THREE ADDITIONAL 2-D SLICE  
-C     *                         WORKSPACE DEFINED FOR "DBAR", "UBAR"
-C     *                         AND "VBAR" WORKFIELDS PASSED AND USED
-C     *                         IN NEW DYNCAL4D.
-C     * DEC 11/2003 - M.LAZARE. NEW VERSION FOR GCM13C (SCADR13):
-C     *                         POINTERS REVISED FOR NEW TRANSFORM
-C     *                         STRATEGY FOR IBM-CONVERTED MODEL:
-C     *                         - UNUSED "IT" POINTER SET REMOVED.
-C     *                         - ONLY POINTERS FOR "WRKS" LEFT FOR
-C     *                           FORWARD/BACKWARD FOURIER TRANSFORMS
-C     *                           ALLOCATED AS PART OF "SC" WITHIN
-C     *                           CORE ROUTINES, SINCE LEGENDRE
-C     *                           TRANSFORMS MOVED OUT TO SEPARATE
-C     *                           PARALLEL LOOP OVER M-SPACE.
-C     *                         - NADVSL,ILATD,IP,NTOTSL,LEV ALL
-C     *                           REMOVED (NOT USED).
-C     * DEC 20/2002 J.SCINOCCA. PREVIOUS VERSION (SCADR12) FOR GCM15.
-C     * NOV  9/99 - J.SCINOCCA. PREVIOUS VERSION (SCADR11) FOR GCM13.
-C     * NOV 23/98 - M.LAZARE. - PREVIOUS VERSION (SCADR10) FOR GCM12.
-C     * FEB 29/96 - M.LAZARE. - PREVIOUS VERSION (SCADDR9) FOR GCM11.
-C     * DEC 31/93 - M.LAZARE. - PREVIOUS VERSION (SCADDR8) FOR GCM9/GCM10.
-C     * DEC 11/92 - M.LAZARE. - PREVIOUS VERSION (SCADDR7) FOR GCM8.
-C 
-C     * RETURNS THE STARTING ADDRESSES OF SCRATCH ARRAYS USED 
-C     * TO VECTORIZE THE HYBRID MODEL. IT ALSO RETURNS LENGTHS (SIZE)
-C     * USED FOR THE SCRATCH ARRAY AT DIFFERENT POINT IN THE CODE.
-C 
-      INTEGER IR (*)    !<Variable description\f$[units]\f$
-      INTEGER IE (*)    !<Variable description\f$[units]\f$
-      INTEGER ID (*)    !<Variable description\f$[units]\f$
-      INTEGER IXD(*)    !<Variable description\f$[units]\f$
-      INTEGER IXP(*)    !<Variable description\f$[units]\f$
-C
-      INTEGER LEN_IR    !<Variable description\f$[units]\f$
-      INTEGER LEN_IE    !<Variable description\f$[units]\f$
-      INTEGER LEN_MAXD  !<Variable description\f$[units]\f$
-      INTEGER LEN_MAXP  !<Variable description\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+subroutine scadr15 (ir,ie,ixd,ixp,id, &
+                          len_ir, len_ie, len_maxd, len_maxp, &
+                          nlatjd,ilgsld,ilgd,ilev,levs,la,ntrspec, &
+                          nlatjp,ilgslp,ilatp,ilgp,ntrac,length)
+  !
+  !     * dec 21/2007 - m.lazare. new version for gcm15g with only
+  !     *                         used pointers kept (cleanup).
+  !     * feb 04/2004 - m.lazare. previous version for gcm13d onward (scadr15)
+  !     *                         which has three additional 2-d slice
+  !     *                         workspace defined for "DBAR", "UBAR"
+  !     *                         and "VBAR" workfields passed and used
+  !     *                         in new dyncal4d.
+  !     * dec 11/2003 - m.lazare. new version for gcm13c (scadr13):
+  !     *                         pointers revised for new transform
+  !     *                         strategy for ibm-converted model:
+  !     *                         - unused "IT" pointer set removed.
+  !     *                         - only pointers for "WRKS" left for
+  !     *                           forward/backward fourier transforms
+  !     *                           allocated as part of "SC" within
+  !     *                           core routines, since legendre
+  !     *                           transforms moved out to separate
+  !     *                           parallel loop over m-space.
+  !     *                         - nadvsl,ilatd,ip,ntotsl,lev all
+  !     *                           removed (not used).
+  !     * dec 20/2002 j.scinocca. previous version (scadr12) for gcm15.
+  !     * nov  9/99 - j.scinocca. previous version (scadr11) for gcm13.
+  !     * nov 23/98 - m.lazare. - previous version (scadr10) for gcm12.
+  !     * feb 29/96 - m.lazare. - previous version (scaddr9) for gcm11.
+  !     * dec 31/93 - m.lazare. - previous version (scaddr8) for gcm9/gcm10.
+  !     * dec 11/92 - m.lazare. - previous version (scaddr7) for gcm8.
+  !
+  !     * returns the starting addresses of scratch arrays used
+  !     * to vectorize the hybrid model. it also returns lengths (size)
+  !     * used for the scratch array at different point in the code.
+  !
+  integer :: ir (*) !< Variable description\f$[units]\f$
+  integer :: ie (*) !< Variable description\f$[units]\f$
+  integer :: id (*) !< Variable description\f$[units]\f$
+  integer :: ixd(*) !< Variable description\f$[units]\f$
+  integer :: ixp(*) !< Variable description\f$[units]\f$
+  !
+  integer :: len_ir !< Variable description\f$[units]\f$
+  integer :: len_ie !< Variable description\f$[units]\f$
+  integer :: len_maxd !< Variable description\f$[units]\f$
+  integer :: len_maxp !< Variable description\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
-C-------------------------------------------------------------------- 
-C     * ADDRESSES FOR RESTART WORK SPACE. 
-C     * --------------------------------
-C 
-      IR(1 )= 1 
-      IR(2 )=IR(1 ) + ILEV
-      LAST  =IR(2 ) + ILEV
-      LEN_IR=LAST
-C
-      IF(LAST  .GT.LENGTH) THEN 
-         WRITE(6,6000)LAST,LENGTH 
-         CALL XIT('SCADR15',-1) 
-      ENDIF 
-C 
-C     * ADDRESSES FOR ENERSV_ WORK SPACE. 
-C     * --------------------------------
-C 
-      IE(1 )= 1 
-      IE(2 )=IE(1 ) + ILEV
-      IE(3 )=IE(2 ) + ILEV
-      IE(4 )=IE(3 ) + (7+NTRAC) 
-      LAST  =IE(4 ) + ILEV
-      LEN_IE=LAST
+  !--------------------------------------------------------------------
+  !     * addresses for restart work space.
+  !     * --------------------------------
+  !
+  ir(1)= 1
+  ir(2)=ir(1) + ilev
+  last  =ir(2) + ilev
+  len_ir=last
+  !
+  if (last  >length) then
+    write(6,6000)last,length
+    call xit('SCADR15',-1)
+  end if
+  !
+  !     * addresses for enersv_ work space.
+  !     * --------------------------------
+  !
+  ie(1)= 1
+  ie(2)=ie(1) + ilev
+  ie(3)=ie(2) + ilev
+  ie(4)=ie(3) + (7+ntrac)
+  last  =ie(4) + ilev
+  len_ie=last
 
-      IF(LAST  .GT.LENGTH) THEN 
-         WRITE(6,6000)LAST,LENGTH 
-         CALL XIT('SCADR15',-2) 
-      ENDIF 
-C
-C     * THE FOLLOWING ARE REQUIRED FOR MULTIPLE-LATITUDES METHODOLOGY.
-C
-      NLEV1E = 3*ILEV+LEVS+NTRSPEC*ILEV+1
-      NLEV2E = 2*ILEV+1                   
-      NLEV3E = 2*ILEV                     
-      NLEVE  = NLEV1E+NLEV2E+1             
-C
-C     * SPACE INTERNAL TO THE DYNAMICS "CORE" ROUTINE.
-C     * ---------------------------------------------
+  if (last  >length) then
+    write(6,6000)last,length
+    call xit('SCADR15',-2)
+  end if
+  !
+  !     * the following are required for multiple-latitudes methodology.
+  !
+  nlev1e = 3*ilev+levs+ntrspec*ilev+1
+  nlev2e = 2*ilev+1
+  nlev3e = 2*ilev
+  nleve  = nlev1e+nlev2e+1
+  !
+  !     * space internal to the dynamics "CORE" routine.
+  !     * ---------------------------------------------
 
-      NILHD=ILGSLD/2
-C
-C     * INITIALIZE THE MAX LENGTH FOR THE SC ARRAY IN THE DYNAMICS
-C
-      LEN_MAXD=0
-C 
-C     * ADDRESSES FOR NON FFT-RELATED WORK SPACE.
-C 
-      ID(1 )= 1 
-      ID(2 )=ID(1 )+ ILGD*ILEV 
-      ID(3 )=ID(2 )+ ILGD
-      ID(4 )=ID(3 )+ ILGD
-      ID(5 )=ID(4 )+ ILGD
-      ID(6 )=ID(5 )+ ILGD*ILEV 
-      ID(7 )=ID(6 )+ ILEV**2
-      ID(8 )=ID(7 )+ ILEV**2
-      ID(9 )=ID(8 )+ ILEV 
-      ID(10)=ID(9 )+ ILEV 
-      ID(11)=ID(10)+ ILEV 
-      ID(12)=ID(11)+ ILEV 
-      ID(13)=ID(12)+ ILEV 
-      ID(14)=ID(13)+ 2*LA*ILEV
-      ID(15)=ID(14)+ 2*LA*ILEV
-      ID(16)=ID(15)+ 2*LA 
-      ID(17)=ID(16)+ ILGD*ILEV
-      ID(18)=ID(17)+ ILGD*ILEV
-      ID(19)=ID(18)+ ILGD*ILEV
-      LAST  =ID(19)+ ILGD*ILEV
-      LEN_MAXD=MAX(LAST,LEN_MAXD)
- 
-      IF(LAST  .GT.LENGTH) THEN 
-         WRITE(6,6000)LAST,LENGTH 
-         CALL XIT('SCADR15',-3) 
-      ENDIF 
-C
-C     * ADDRESSES FOR DYNAMICS FFT WORK SPACE (WRKS).
-C
-      IXD(1 )= 1 
-      IXD(2) =IXD(1 ) + 2*NLEVE*NLATJD*NILHD
-      LAST   =IXD(2 ) + 2*NLEVE*NLATJD*NILHD
-      LEN_MAXD=MAX(LAST,LEN_MAXD)
- 
-      IF(LAST  .GT.LENGTH) THEN 
-         WRITE(6,6000)LAST,LENGTH 
-         CALL XIT('SCADR15',-4) 
-      ENDIF 
-C
-C     * SPACE INTERNAL TO THE PHYSICS "CORE" ROUTINE.
-C     * ---------------------------------------------
-C
-      NILHP=ILGSLP/2
-C
-C     * INITIALIZE THE MAX LENGTH FOR THE SC ARRAY IN THE PHYSICS.
-C
-      LEN_MAXP=0
-C
-C     * ADDRESSES FOR PHYSICS FFT WORK SPACE (WRKS).
-C
-      IXP(1 )= 1 
-      IXP(2 )=IXP(1 ) + 2*NLEVE*NLATJP*NILHP
-      LAST   =IXP(2 ) + 2*NLEVE*NLATJP*NILHP
-      LEN_MAXP=MAX(LAST,LEN_MAXP)
- 
-      IF(LAST  .GT.LENGTH) THEN 
-         WRITE(6,6000)LAST,LENGTH 
-         CALL XIT('SCADR15',-5) 
-      ENDIF 
-C 
-      RETURN
-C-----------------------------------------------------------------------
- 6000 FORMAT('0SIZE NEEDED=',I10,' DIMENSION=',I10) 
-      END
+  nilhd=ilgsld/2
+  !
+  !     * initialize the max length for the sc array in the dynamics
+  !
+  len_maxd=0
+  !
+  !     * addresses for non fft-related work space.
+  !
+  id(1)= 1
+  id(2)=id(1)+ ilgd*ilev
+  id(3)=id(2)+ ilgd
+  id(4)=id(3)+ ilgd
+  id(5)=id(4)+ ilgd
+  id(6)=id(5)+ ilgd*ilev
+  id(7)=id(6)+ ilev**2
+  id(8)=id(7)+ ilev**2
+  id(9)=id(8)+ ilev
+  id(10)=id(9)+ ilev
+  id(11)=id(10)+ ilev
+  id(12)=id(11)+ ilev
+  id(13)=id(12)+ ilev
+  id(14)=id(13)+ 2*la*ilev
+  id(15)=id(14)+ 2*la*ilev
+  id(16)=id(15)+ 2*la
+  id(17)=id(16)+ ilgd*ilev
+  id(18)=id(17)+ ilgd*ilev
+  id(19)=id(18)+ ilgd*ilev
+  last  =id(19)+ ilgd*ilev
+  len_maxd=max(last,len_maxd)
+
+  if (last  >length) then
+    write(6,6000)last,length
+    call xit('SCADR15',-3)
+  end if
+  !
+  !     * addresses for dynamics fft work space (wrks).
+  !
+  ixd(1)= 1
+  ixd(2) =ixd(1) + 2*nleve*nlatjd*nilhd
+  last   =ixd(2) + 2*nleve*nlatjd*nilhd
+  len_maxd=max(last,len_maxd)
+
+  if (last  >length) then
+    write(6,6000)last,length
+    call xit('SCADR15',-4)
+  end if
+  !
+  !     * space internal to the physics "CORE" routine.
+  !     * ---------------------------------------------
+  !
+  nilhp=ilgslp/2
+  !
+  !     * initialize the max length for the sc array in the physics.
+  !
+  len_maxp=0
+  !
+  !     * addresses for physics fft work space (wrks).
+  !
+  ixp(1)= 1
+  ixp(2)=ixp(1) + 2*nleve*nlatjp*nilhp
+  last   =ixp(2) + 2*nleve*nlatjp*nilhp
+  len_maxp=max(last,len_maxp)
+
+  if (last  >length) then
+    write(6,6000)last,length
+    call xit('SCADR15',-5)
+  end if
+  !
+  return
+  !-----------------------------------------------------------------------
+  6000 format('0SIZE NEEDED=',i10,' DIMENSION=',i10)
+end
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

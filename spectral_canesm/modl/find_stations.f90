@@ -1,122 +1,127 @@
-!>\file
-!>\brief Brief description of the routine purpose.
+!> \file
+!> \brief Brief description of the routine purpose.
 !!
 !! @author Routine author name(s)
 !
-      SUBROUTINE FIND_STATIONS(LOND, LONU, LATD, LATU, ! INPUT
-     1                         INVAR, ILG1,ILAT,
-     2                         NSTATIONS, LON_STAT, LAT_STAT,
-     3                         STN_LOC ) ! OUTPUT
+subroutine find_stations(lond, lonu, latd, latu, & ! input
+                               invar, ilg1,ilat, &
+                               nstations, lon_stat, lat_stat, &
+                               stn_loc) ! output
 
-        IMPLICIT NONE
+  implicit none
 
-!
-! LOCATE THE POSITION OF THE STATIONS ON THE GAUSSIAN GRID
-! THIS SUBROUTINE CAN BE CALLED IN DIFFERENT WAYS
-! IF THE POINTS ARE NOT MOVING WITH TIME (FIXED OBSERVING STATIONS)
-! CALL ONCE AT THE BEGINNING OF THE RUN BUT IF THE POINTS ARE MOVING
-! (SATELLITE GROUND TRACK OR MAYBE A SHIP) CALL AS FREQUENTLY AS NEEDED
-!
+  !
+  ! locate the position of the stations on the gaussian grid
+  ! this subroutine can be called in different ways
+  ! if the points are not moving with time (fixed observing stations)
+  ! call once at the beginning of the run but if the points are moving
+  ! (satellite ground track or maybe a ship) call as frequently as needed
+  !
 
-!
-! PARAMETERS
-!
-      INTEGER, PARAMETER :: NG = 205120 ! NUMBER OF GRID POINTS IN A T213 GRID
+  !
+  ! parameters
+  !
+  integer, parameter :: ng = 205120 ! number of grid points in a t213 grid
 
-!
-! INPUT DATA
-!
+  !
+  ! input data
+  !
 
-      INTEGER, INTENT(IN) :: INVAR !< FLAG IF THE POINTS ARE NOT CHANGING (GROUND SITES)
-                                   !INVAR=0 OR THEY ARE MOVING (SATELLITE PATH) INVAR=1\f$[units]\f$
-      INTEGER, INTENT(IN) :: NSTATIONS !< NUMBER OF STATIONS\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILG1!<Variable description\f$[units]\f$
-      INTEGER, INTENT(IN) :: ILAT!<Variable description\f$[units]\f$
+  integer, intent(in) :: invar !< FLAG IF THE POINTS ARE NOT CHANGING (GROUND SITES)
+  ! invar=0 or they are moving (satellite path) invar=1\f$[units]\f$
+  integer, intent(in) :: nstations !< NUMBER OF STATIONS\f$[units]\f$
+  integer, intent(in) :: ilg1 !< Variable description\f$[units]\f$
+  integer, intent(in) :: ilat !< Variable description\f$[units]\f$
 
-      REAL, INTENT(IN) :: LATD(NG) !<LOWER LATITUDE IN DEGREES\f$[units]\f$
-      REAL, INTENT(IN) :: LATU(NG)  !<UPPER LATITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ng) :: latd !< LOWER LATITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ng) :: latu !< UPPER LATITUDE IN DEGREES\f$[units]\f$
 
-      REAL, INTENT(IN) :: LOND(NG) !<LOWER LONGITUDE IN DEGREES\f$[units]\f$
-      REAL, INTENT(IN) :: LONU(NG)  !<UPPER LONGITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ng) :: lond !< LOWER LONGITUDE IN DEGREES\f$[units]\f$
+  real, intent(in) , dimension(ng) :: lonu !< UPPER LONGITUDE IN DEGREES\f$[units]\f$
 
-      REAL, INTENT(IN) :: LON_STAT(NSTATIONS) !<STATION LONGITUDES (DEGREES)\f$[units]\f$
-      REAL, INTENT(IN) :: LAT_STAT(NSTATIONS)  !<STATION LATITUDES (DEGREES)\f$[units]\f$
-C==================================================================
-C PHYSICAL (ADJUSTABLE) PARAMETERS
-C
-C Define and document here any adjustable parameters.
-C This should be variable described using the Doxygen format above as
-C well as a description of its minimum/default/maximum.
-C
-C Here is an example,
-C
-C REAL BETA !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
-C           !! It is compute differently when using bulk or PAM aerosols.
-C           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
-C==================================================================
+  real, intent(in) , dimension(nstations) :: lon_stat !< STATION LONGITUDES (DEGREES)\f$[units]\f$
+  real, intent(in) , dimension(nstations) :: lat_stat !< STATION LATITUDES (DEGREES)\f$[units]\f$
+  !==================================================================
+  ! physical (adjustable) parameters
+  !
+  ! define and document here any adjustable parameters.
+  ! this should be variable described using the doxygen format above as
+  ! well as a description of its minimum/default/maximum.
+  !
+  ! here is an example,
+  !
+  ! real :: beta !< This is the adjustable factor for computing liquid cloud effective radius \f$[]\f$
+  !           !! It is compute differently when using bulk or PAM aerosols.
+  !           !! For bulk aerosols its minimum/default/maximum is (1.0/1.3/1.5).
+  !==================================================================
 
 
-!
-! OUTPUT DATA
-!
+  !
+  ! output data
+  !
 
-      INTEGER, INTENT(OUT) ::STN_LOC(NSTATIONS) !<INDEX OF STATION, BASED ON LIST\f$[units]\f$
+  integer, intent(out) , dimension(nstations) :: stn_loc !< INDEX OF STATION, BASED ON LIST\f$[units]\f$
 
-!
-! LOCAL DATA
-!
+  !
+  ! local data
+  !
 
-      INTEGER ::
-     1 ISTAT,
-     2 IJ,
-     3 MAXX
+  integer :: istat !<
+  integer :: ij !<
+  integer :: maxx !<
 
-      REAL ::
-     1 LOND_MAX,
-     2 LONU_MIN
+  real :: lond_max !<
+  real :: lonu_min !<
 
-! COMMON BLOCK DATA
+  ! common block data
 
-      REAL :: PTOIT,MOIST
-      INTEGER :: LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY
+  real :: ptoit !<
+  real :: moist !<
+  integer :: lonsl !<
+  integer :: nlat !<
+  integer :: ilev !<
+  integer :: levs !<
+  integer :: lrlmt !<
+  integer :: icoord !<
+  integer :: lay !<
 
-      COMMON /SIZES/  LONSL,NLAT,ILEV,LEVS,LRLMT,ICOORD,LAY,PTOIT,MOIST
+  common /sizes/  lonsl,nlat,ilev,levs,lrlmt,icoord,lay,ptoit,moist
 
-      MAXX = ILG1*NLAT
+  maxx = ilg1*nlat
 
-! Find the maximum and minimum points
-      LOND_MAX = MAXVAL(LOND(1:MAXX))
-      LONU_MIN = MINVAL(LONU(1:MAXX))
+  ! find the maximum and minimum points
+  lond_max = maxval(lond(1:maxx))
+  lonu_min = minval(lonu(1:maxx))
 
-!
-! Try to find the stations in the section of the earth on the local processor
-      DO ISTAT = 1, NSTATIONS
-         DO IJ = 1, MAXX
-            IF (LAT_STAT(ISTAT) .LE. LATU(IJ) .AND.
-     1           LAT_STAT(ISTAT) .GT. LATD(IJ)) THEN
-! Works for most points
-               IF (LON_STAT(ISTAT) .GE. LOND(IJ) .AND.
-     1              LON_STAT(ISTAT) .LT. LONU(IJ)) THEN
-                  STN_LOC(ISTAT) = IJ
-               END IF
-! Special cases for a longitude straddling zero longitude
-               IF (LON_STAT(ISTAT) .LE. LOND_MAX .AND.
-     1             LON_STAT(ISTAT) .LT. LONU_MIN) THEN
-                  STN_LOC(ISTAT) = IJ
-               END IF
-               IF (LON_STAT(ISTAT) .GE. LOND_MAX) THEN
-                  STN_LOC(ISTAT) = IJ
-               END IF
-            END IF
-         END DO! IJ
-      END DO ! ISTAT
+  !
+  ! try to find the stations in the section of the earth on the local processor
+  do istat = 1, nstations
+    do ij = 1, maxx
+      if (lat_stat(istat) <= latu(ij) .and. &
+          lat_stat(istat) > latd(ij)) then
+        ! works for most points
+        if (lon_stat(istat) >= lond(ij) .and. &
+            lon_stat(istat) < lonu(ij)) then
+          stn_loc(istat) = ij
+        end if
+        ! special cases for a longitude straddling zero longitude
+        if (lon_stat(istat) <= lond_max .and. &
+            lon_stat(istat) < lonu_min) then
+          stn_loc(istat) = ij
+        end if
+        if (lon_stat(istat) >= lond_max) then
+          stn_loc(istat) = ij
+        end if
+      end if
+    end do ! ij
+  end do ! istat
 
-      RETURN
-      END SUBROUTINE FIND_STATIONS
+  return
+end subroutine find_stations
 !> \file
 !> This is an example of adding text at the end of the routine.
 !! Your detailed description of the routine can be put here, including scientific
-!! numerics, and another other important information.  
+!! numerics, and another other important information.
 !! Doxygen should be able to translate LaTeX and it is possible to include
 !! references using "\cite", for example, \cite vonSalzen2013.
 !! Equations can be included as well, as inline equations \f$ F=ma \f$,

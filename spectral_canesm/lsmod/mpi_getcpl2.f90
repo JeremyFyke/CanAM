@@ -77,8 +77,13 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   if (mynode == 0) then
     call recv_fld (gg, ibuf, coupler, tag)
 
-    if (ibuf(5)/=nlon) go to 900
-    if (ibuf(6)/=nlat) go to 900
+    if (ibuf(5)/=nlon .or. ibuf(6)/=nlat) then
+      !
+      !     * error exit - stop if grid is the wrong size.
+      !
+      900 write(6,6020) iday,tag(2),nlon,nlat
+      call xit('MPI_GETCPL2',-1)
+    end if
 
   end if
 
@@ -104,11 +109,6 @@ subroutine mpi_getcpl2(ggpak,nlon,nlat,nl,tag)
   deallocate(gg)
 
   return
-  !
-  !     * error exit - stop if grid is the wrong size.
-  !
-  900 write(6,6020) iday,tag(2),nlon,nlat
-  call xit('MPI_GETCPL2',-1)
   !-----------------------------------------------------------------------
   6020 format('0GRID',i10,1x,i6,5x,'SIZE',2i6,5x,'NOT FOUND')
 end

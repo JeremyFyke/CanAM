@@ -188,10 +188,6 @@ c-----------------------------------------------------------------------
 
       !--- Put the data just read into the appropriate array
 
-          if (mynode.eq.0) then
-            write(6,*)'INIT_GHG_SCENARIO: Using SRES A1B scenario.'
-          endif
-          
           co2_scn(1:n_co2_scn)      = ghgts_co2(1:n_co2_scn)
           co2_scn_time(1:n_co2_scn) = ghgts_time(1:n_co2_scn) 
      &                              + co2_scn_offset

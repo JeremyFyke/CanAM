@@ -145,7 +145,7 @@ C
       REAL  ,  DIMENSION(ILG,ILEV)  :: THETV_he,Fm_he 
       REAL  ,  DIMENSION(ILG,ILEV)  :: DVDZ_he,DTDZ_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: entfcn_he
-      REAL  ,  DIMENSION(ILG,ILEV)  :: zol_he, gsl_he, fim_he, fih_he
+      REAL  ,  DIMENSION(ILG,ILEV)  :: zol_he, gsl_he, fim_he
       REAL  ,  DIMENSION(ILG,ILEV)  :: QCWX1_he
 c
       REAL  ,  DIMENSION(ILG)       :: AFAMAX
@@ -216,9 +216,9 @@ C
       REAL      Chs1d_he,Chu1d_he,Cqs1d_he,Cqu1d_he
       REAL      ALDEN,ALDEN1,ALFC1,BNF,DBAR,DFAC,DFFAC,DFRES,
      1          DISC,DPBL,DRSSDT,DRSST,FRES,OMEGA1,OMEST,PRDEN,
-     2          PRDFIN,PRFAC,PRNFIN,PRNUM,QCWX2,QQY,RFX,RHO,TAUMAX,
-     3          TKEADJ,TKEFC,TKEFMIN,TKESCAL,TPOT,TVPOT,TX,WGT,XINF,
-     4          ZBLR,ZBMAX,ZETAEST,ZETFAC,ZETFIN
+     2          PRDFIN,PRFAC,PRNFIN,PRNUM,PSCLF,QCWX2,QQY,RFX,RHO,
+     3          TAUMAX,TKEADJ,TKEFC,TKEFMIN,TKESCAL,TPOT,TVPOT,TX,WGT,
+     4          XINF,ZBLR,ZBMAX,ZETAEST,ZETFAC,ZETFIN,ZTP
 C      
 C     * COMMON BLOCK SCALARS.
 C     
@@ -240,6 +240,10 @@ C
 
       REAL RW1,RW2,RW3,RI1,RI2,RI3
       COMMON /ESTWI/ RW1,RW2,RW3,RI1,RI2,RI3
+      
+C     * Monin-Obukov stability theory parameters.                                                                                                                           
+      REAL RMOS1,RMOS2
+      COMMON /RMOS/ RMOS1,RMOS2
 C
 C     * THERE MUST BE NO CLOUD WITHIN FIRST "LEV1" LAYERS FOR RADIATION
 C     * TO WORK PROPERLY. THIS IS DEFINED IN THE "TOPLW" SUBROUTINE
@@ -256,7 +260,7 @@ C
       DATA RAYON/6.37122E06/,  DVMINS/7.9/                              
       DATA TVFA / 0.608 /, TICE/253./, MSG/0/
       DATA AUNS, BETAM, BETAH
-     1    /5.  , 8.   , 2.38  / 
+     1    /5.  , 4.27   , 2.6  / 
 C
 C     * STATEMENT FUNCTION TO CALCULATE SATURATION VAPOUR PRESSURE
 C     * OVER WATER OR ICE.
@@ -539,7 +543,6 @@ c 0122Pv3
           zol_he(IL,L)=0.
           gsl_he(IL,L)=0.
           fim_he(IL,L)=0.
-          fih_he(IL,L)=0.
           QCWX1_he(IL,L)=0.
           estar_he(IL,L)=0.
           el_he(IL,L)=0.
@@ -738,20 +741,11 @@ c            afascalfac(I)=0.5 ! 09142017
        Do 108 L=1,ILEV
           zol_he(I,L) = ZF(I,L)*MOLENINV(I) 
          if(MOLENINV(I).ge.0.) then 
-          aa = 4. 
-          bb = 0.167 
-          cc = 5.
-          dd = 0.35
-          a1=aa 
+          a1=4.
           fim_he(I,L) = 1.+zol_he(I,L)*a1 
-          a2 = aa*(1.+aa*zol_he(I,L)*2./3.)**0.5
-          b2 = bb*(1.+cc-dd*zol_he(I,L))*exp(-dd*zol_he(I,L))
-          fih_he(I,L) = 1. + zol_he(I,L)*a2 
         else 
-          fim_he(I,L) = (1.-16.*zol_he(I,L))**(-0.25)
-          fih_he(I,L) = (1.-8.*zol_he(I,L))**(-0.5) 
+          fim_he(I,L) = (1.-rmos1*zol_he(I,L))**(-0.25)
         endif
-          risl=zol_he(I,L)*fih_he(I,L)/(fim_he(I,L)**2) 
           ribyprsl = zol_he(I,L)/fim_he(I,L)
 c 1205a
          zofc=1.
@@ -919,28 +913,7 @@ C
             else
               sfcfac=1.
             endif
-c*sep10     IF(RI(I,L).GT.0.) THEN
-c*sep10       OMEGA1=RI(I,L)/RIINF
-c*sep10       OMEST=OMEGA1*(1.+1.5*OMEGA1)
-c*may4
-c*sep10       PRFAC=OMEST*(sqrt(1.+2.*OMEST/3.)-1.)
-c*sep10       PRANDTL=1.+PRFAC/(1.+OMEST)
-c*sep10     ELSE
-c*sep10       PRNUM=1.+16.*abs(RI(I,L))
-c*sep10       PRDEN=1.+8.*abs(RI(I,L))
-c*sep10       ZETAEST=RI(I,L)*sqrt(PRDEN/PRNUM)
-c*sep10       ZETFAC=sqrt((1.-16.*ZETAEST)/(1.-8.*ZETAEST))
-c*sep10       FRES=ZETAEST*ZETFAC-RI(I,L)
-c*sep10       DFFAC=4.*ZETAEST/((1.-16.*ZETAEST)*(1.-8.*ZETAEST))
-c*sep10       DFRES=ZETFAC*(1.-DFFAC)
-c*sep10       ZETFIN=ZETAEST-FRES/DFRES
-c*sep10       PRNFIN=(1.-16.*ZETFIN)**.25
-c* sep10      PRDFIN=sqrt(1.-8.*ZETFIN)
-c itke2
-c             PRANDTL=PRNFIN/PRDFIN
-c*sep10       PRANDTL=max(PRANDTL_MIN,PRNFIN/PRDFIN)
-c*sep10     ENDIF
-c*sep10     RANDTL_HE(I,L)=PRANDTL
+
             IF(RI(I,L).GT.0.) THEN
               OMEGA1=RI(I,L)/RIINF
               OMEST=OMEGA1*(1.+1.5*OMEGA1)
@@ -959,6 +932,11 @@ c***          DENOM=1.+2.*a1/(1.-2.875*a1)
               PRANDTL_HE(I,L)=PRANDTL
               FM_he(I,L) = PRNUM
            end if
+c*pscal
+           ZTP=MIN(ZF(I,L)/ZF(IMIX_he(I),L),1.)
+           PSCLF=ZTP*(2.-ZTP)
+           PRANDTL_HE(I,L)=PRANDTL_HE(I,L)/PSCLF
+c*pscal           
   200  CONTINUE
   220  CONTINUE
  

@@ -687,6 +687,7 @@ program gcm18
   integer :: moist
   integer :: mon
   integer :: mon1
+  integer :: mon2
   integer :: mon_next
   integer :: monx
   integer :: monx1
@@ -742,6 +743,7 @@ program gcm18
   integer :: nusic
   integer :: nusite
   integer :: nusp
+  integer :: nusv
   integer :: nutd
   integer :: nutm
   integer :: nutp

@@ -54,40 +54,40 @@ subroutine mainres (fcan,      fct,     stemmass,   rootmass, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: sort(icc) !<
+  integer, intent(in) :: sort(icc) !<
   integer :: kk !<
-  integer :: nol2pfts(ic) !<
+  integer, intent(in) :: nol2pfts(ic) !<
   integer :: k1 !<
   integer :: k2 !<
-  integer :: ic !<
+  integer, intent(in) :: ic !<
   integer :: m !<
-  integer :: isand(ilg,ig) !<
+  integer, intent(in) :: isand(ilg,ig) !<
   !
   parameter(kk=12) ! product of class pfts and l2max (4 x 3 = 12)
   !
-  real  :: fcan(ilg,icc) !<
-  real  :: fct(ilg) !<
-  real  :: stemmass(ilg,icc) !<
-  real  :: tcan(ilg) !<
-  real  :: tbar(ilg,ig) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: rmsveg(ilg,icc) !<
-  real  :: rmrveg(ilg,icc) !<
-  real  :: rmatctem(ilg,icc,ig) !<
+  real, intent(in)  :: fcan(ilg,icc) !<
+  real, intent(in)  :: fct(ilg) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: tcan(ilg) !<
+  real, intent(in)  :: tbar(ilg,ig) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(inout)  :: rmsveg(ilg,icc) !<
+  real, intent(inout)  :: rmrveg(ilg,icc) !<
+  real, intent(in)  :: rmatctem(ilg,icc,ig) !<
   !
   real  :: bsrtstem(kk) !<
   real  :: bsrtroot(kk) !<
   real  :: tempq10r(ilg,icc) !<
   real  :: tempq10s(ilg) !<
-  real  :: roottemp(ilg,icc) !<
+  real, intent(inout)  :: roottemp(ilg,icc) !<
   real  :: q10 !<
   real  :: q10func !<
   real  :: zero !<

@@ -61,17 +61,17 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: lfstatus(ilg,icc) !<
+  integer, intent(in) :: lfstatus(ilg,icc) !<
   integer :: kk !<
-  integer :: ic !<
+  integer, intent(in) :: ic !<
   integer :: n !<
   integer :: k1 !<
   integer :: k2 !<
@@ -81,29 +81,29 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   !
   logical :: consallo !<
   !
-  integer       :: sort(icc) !<
-  integer       :: l2max !<
-  integer       :: nol2pfts(ic) !<
+  integer, intent(in)       :: sort(icc) !<
+  integer, intent(in)       :: l2max !<
+  integer, intent(in)       :: nol2pfts(ic) !<
   !
-  real     :: ailcg(ilg,icc) !<
-  real     :: thliq(ilg,ig) !<
-  real     :: wiltsm(ilg,ig) !<
-  real     :: fieldsm(ilg,ig) !<
-  real     :: rootmass(ilg,icc) !<
-  real     :: rmatctem(ilg,icc,ig) !<
-  real     :: gleafmas(ilg,icc) !<
-  real     :: stemmass(ilg,icc) !<
-  real     :: sand(ilg,ig) !<
-  real     :: clay(ilg,ig) !<
+  real, intent(in)     :: ailcg(ilg,icc) !<
+  real, intent(in)     :: thliq(ilg,ig) !<
+  real, intent(inout)     :: wiltsm(ilg,ig) !<
+  real, intent(inout)     :: fieldsm(ilg,ig) !<
+  real, intent(in)     :: rootmass(ilg,icc) !<
+  real, intent(in)     :: rmatctem(ilg,icc,ig) !<
+  real, intent(in)     :: gleafmas(ilg,icc) !<
+  real, intent(in)     :: stemmass(ilg,icc) !<
+  real, intent(in)     :: sand(ilg,ig) !<
+  real, intent(in)     :: clay(ilg,ig) !<
   real     :: thpor(ilg,ig) !<
   real     :: psisat(ilg,ig) !<
   real     :: b(ilg,ig) !<
   real     :: grksat(ilg,ig) !<
   !
-  real   :: afrleaf(ilg,icc) !<
-  real   :: afrstem(ilg,icc) !<
-  real   :: afrroot(ilg,icc) !<
-  real   :: fcancmx(ilg,icc) !<
+  real, intent(inout)   :: afrleaf(ilg,icc) !<
+  real, intent(inout)   :: afrstem(ilg,icc) !<
+  real, intent(inout)   :: afrroot(ilg,icc) !<
+  real, intent(in)   :: fcancmx(ilg,icc) !<
   !
   real          :: omega(kk) !<
   real          :: epsilonl(kk) !<
@@ -123,8 +123,8 @@ subroutine allcar(lfstatus,    thliq,    ailcg, &
   real  :: avwiltsm(ilg,icc) !<
   real  :: afieldsm(ilg,icc) !<
   real  :: avthliq(ilg,icc) !<
-  real  :: wtstatus(ilg,icc) !<
-  real  :: ltstatus(ilg,icc) !<
+  real, intent(inout)  :: wtstatus(ilg,icc) !<
+  real, intent(inout)  :: ltstatus(ilg,icc) !<
   real  :: nstatus(ilg,icc) !<
   real  :: wnstatus(ilg,icc) !<
   real  :: denom !<

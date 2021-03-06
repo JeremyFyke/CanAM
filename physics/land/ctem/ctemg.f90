@@ -47,189 +47,189 @@ subroutine ctemg ( &
   !
   !     * integer :: constants.
   !
-  integer  :: nml !<
-  integer  :: nl !<
-  integer  :: nt !<
-  integer  :: nm !<
-  integer  :: ilg !<
-  integer  :: ig !<
-  integer  :: ic !<
-  integer  :: icp1 !<
-  integer  :: ictem !<
-  integer  :: ictemp1 !<
+  integer, intent(in)  :: nml !<
+  integer, intent(in)  :: nl !<
+  integer, intent(in)  :: nt !<
+  integer, intent(in)  :: nm !<
+  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ig !<
+  integer, intent(in)  :: ic !<
+  integer, intent(in)  :: icp1 !<
+  integer, intent(in)  :: ictem !<
+  integer, intent(in)  :: ictemp1 !<
   integer  :: j !<
   integer  :: k !<
   integer  :: l !<
   integer  :: m !<
-  integer  :: kount !<
-  real     :: gmt !<
+  integer, intent(in)  :: kount !<
+  real, intent(in)     :: gmt !<
   !
   !     * ctem variables.
   !
-  real :: co2cg1rot(nl,nt,ictem) !<
-  real :: co2cg2rot(nl,nt,ictem) !<
-  real :: co2cs1rot(nl,nt,ictem) !<
-  real :: co2cs2rot(nl,nt,ictem) !<
+  real, intent(in) :: co2cg1rot(nl,nt,ictem) !<
+  real, intent(in) :: co2cg2rot(nl,nt,ictem) !<
+  real, intent(in) :: co2cs1rot(nl,nt,ictem) !<
+  real, intent(in) :: co2cs2rot(nl,nt,ictem) !<
 
-  real :: cfluxcsrot(nl,nt) !<
-  real :: cfluxcgrot(nl,nt) !<
+  real, intent(in) :: cfluxcsrot(nl,nt) !<
+  real, intent(in) :: cfluxcgrot(nl,nt) !<
   !
   !     * invariant ctem fields.
   !
-  real :: lghtrow (nl) !<
-  real :: wetfrow (nl) !<
-  real :: wetsrow (nl) !<
+  real, intent(in) :: lghtrow (nl) !<
+  real, intent(in) :: wetfrow (nl) !<
+  real, intent(in) :: wetsrow (nl) !<
   !
   !     * input fields to main ctem routine from average over
   !     * coupling period of previous coupling cycle.
   !     * these are not gathered at gmt=0. since the "ROT"
   !     * FIELDS DON'T EXIST AT THIS POINT UNTIL THEY ARE INITIALIZED.
   !
-  real :: tbarrtl  (nl,nt,ig) !<
-  real :: tbarcrtl (nl,nt,ig) !<
-  real :: tbarcsrtl(nl,nt,ig) !<
-  real :: tbargrtl (nl,nt,ig) !<
-  real :: tbargsrtl(nl,nt,ig) !<
-  real :: thliqcrtl(nl,nt,ig) !<
-  real :: thliqgrtl(nl,nt,ig) !<
-  real :: thicecrtl(nl,nt,ig) !<
+  real, intent(in) :: tbarrtl  (nl,nt,ig) !<
+  real, intent(in) :: tbarcrtl (nl,nt,ig) !<
+  real, intent(in) :: tbarcsrtl(nl,nt,ig) !<
+  real, intent(in) :: tbargrtl (nl,nt,ig) !<
+  real, intent(in) :: tbargsrtl(nl,nt,ig) !<
+  real, intent(in) :: thliqcrtl(nl,nt,ig) !<
+  real, intent(in) :: thliqgrtl(nl,nt,ig) !<
+  real, intent(in) :: thicecrtl(nl,nt,ig) !<
   !
-  real :: ancsrtl  (nl,nt,ictem) !<
-  real :: ancgrtl  (nl,nt,ictem) !<
-  real :: rmlcsrtl (nl,nt,ictem) !<
-  real :: rmlcgrtl (nl,nt,ictem) !<
+  real, intent(in) :: ancsrtl  (nl,nt,ictem) !<
+  real, intent(in) :: ancgrtl  (nl,nt,ictem) !<
+  real, intent(in) :: rmlcsrtl (nl,nt,ictem) !<
+  real, intent(in) :: rmlcgrtl (nl,nt,ictem) !<
   !
-  real :: tartl    (nl,nt) !<
-  real :: fsnowrtl (nl,nt) !<
-  real :: tcanortl (nl,nt) !<
-  real :: tcansrtl (nl,nt) !<
+  real, intent(in) :: tartl    (nl,nt) !<
+  real, intent(in) :: fsnowrtl (nl,nt) !<
+  real, intent(in) :: tcanortl (nl,nt) !<
+  real, intent(in) :: tcansrtl (nl,nt) !<
   !
   !     * input/output fields from main ctem routine.
   !
-  real :: soilcrot (nl,nt,ictemp1) !<
-  real :: litrcrot (nl,nt,ictemp1) !<
-  real :: rootcrot (nl,nt,ictem) !<
-  real :: stemcrot (nl,nt,ictem) !<
-  real :: gleafcrot(nl,nt,ictem) !<
-  real :: bleafcrot(nl,nt,ictem) !<
-  real :: fallhrot (nl,nt,ictem) !<
-  real :: posphrot (nl,nt,ictem) !<
-  real :: leafsrot (nl,nt,ictem) !<
-  real :: growtrot (nl,nt,ictem) !<
-  real :: lastrrot (nl,nt,ictem) !<
-  real :: lastsrot (nl,nt,ictem) !<
-  real :: thisylrot(nl,nt,ictem) !<
-  real :: stemhrot (nl,nt,ictem) !<
-  real :: roothrot (nl,nt,ictem) !<
-  real :: tempcrot (nl,nt,2) !<
+  real, intent(in) :: soilcrot (nl,nt,ictemp1) !<
+  real, intent(in) :: litrcrot (nl,nt,ictemp1) !<
+  real, intent(in) :: rootcrot (nl,nt,ictem) !<
+  real, intent(in) :: stemcrot (nl,nt,ictem) !<
+  real, intent(in) :: gleafcrot(nl,nt,ictem) !<
+  real, intent(in) :: bleafcrot(nl,nt,ictem) !<
+  real, intent(in) :: fallhrot (nl,nt,ictem) !<
+  real, intent(in) :: posphrot (nl,nt,ictem) !<
+  real, intent(in) :: leafsrot (nl,nt,ictem) !<
+  real, intent(in) :: growtrot (nl,nt,ictem) !<
+  real, intent(in) :: lastrrot (nl,nt,ictem) !<
+  real, intent(in) :: lastsrot (nl,nt,ictem) !<
+  real, intent(in) :: thisylrot(nl,nt,ictem) !<
+  real, intent(in) :: stemhrot (nl,nt,ictem) !<
+  real, intent(in) :: roothrot (nl,nt,ictem) !<
+  real, intent(in) :: tempcrot (nl,nt,2) !<
   !
   !     * ctem vegegation class fraction fields (3 time levels).
   !
-  real :: prefrot  (nl,nt,ictem) !<
-  real :: newfrot  (nl,nt,ictem) !<
+  real, intent(in) :: prefrot  (nl,nt,ictem) !<
+  real, intent(in) :: newfrot  (nl,nt,ictem) !<
   !
   !     * co2 land flux.
   !
-  real, dimension(nl,nt) :: fcolrot !<
+  real, intent(in), dimension(nl,nt) :: fcolrot !<
   !
   !     * fraction area of land.
   !
-  real, dimension(nl) :: arearow !<
+  real, intent(in), dimension(nl) :: arearow !<
   !
   !     * invariant class input fields.
   !
-  real :: sandrot (nl,nt,ig) !<
-  real :: clayrot (nl,nt,ig) !<
-  real, dimension(nl,nt) :: sdeprot !<
+  real, intent(in) :: sandrot (nl,nt,ig) !<
+  real, intent(in) :: clayrot (nl,nt,ig) !<
+  real, intent(in), dimension(nl,nt) :: sdeprot !<
   !-------------------------------------------------------------
-  real :: co2cg1gat(ilg,ictem) !<
-  real :: co2cg2gat(ilg,ictem) !<
-  real :: co2cs1gat(ilg,ictem) !<
-  real :: co2cs2gat(ilg,ictem) !<
+  real, intent(inout) :: co2cg1gat(ilg,ictem) !<
+  real, intent(inout) :: co2cg2gat(ilg,ictem) !<
+  real, intent(inout) :: co2cs1gat(ilg,ictem) !<
+  real, intent(inout) :: co2cs2gat(ilg,ictem) !<
 
-  real :: cfluxcsgat(ilg) !<
-  real :: cfluxcggat(ilg) !<
+  real, intent(inout) :: cfluxcsgat(ilg) !<
+  real, intent(inout) :: cfluxcggat(ilg) !<
   !
   !     * invariant ctem fields.
   !
-  real :: lghtgat  (ilg) !<
-  real :: wetfgat  (ilg) !<
-  real :: wetsgat  (ilg) !<
+  real, intent(inout) :: lghtgat  (ilg) !<
+  real, intent(inout) :: wetfgat  (ilg) !<
+  real, intent(inout) :: wetsgat  (ilg) !<
   !
   !     * input fields to main ctem routine from average over
   !     * coupling period of previous coupling cycle.
   !     * these are not gathered at gmt=0. since the "ROT"
   !     * FIELDS DON'T EXIST AT THIS POINT UNTIL THEY ARE INITIALIZED.
   !
-  real :: tbargtl  (ilg,ig) !<
-  real :: tbarcgtl (ilg,ig) !<
-  real :: tbarcsgtl(ilg,ig) !<
-  real :: tbarggtl (ilg,ig) !<
-  real :: tbargsgtl(ilg,ig) !<
-  real :: thliqcgtl(ilg,ig) !<
-  real :: thliqggtl(ilg,ig) !<
-  real :: thicecgtl(ilg,ig) !<
+  real, intent(inout) :: tbargtl  (ilg,ig) !<
+  real, intent(inout) :: tbarcgtl (ilg,ig) !<
+  real, intent(inout) :: tbarcsgtl(ilg,ig) !<
+  real, intent(inout) :: tbarggtl (ilg,ig) !<
+  real, intent(inout) :: tbargsgtl(ilg,ig) !<
+  real, intent(inout) :: thliqcgtl(ilg,ig) !<
+  real, intent(inout) :: thliqggtl(ilg,ig) !<
+  real, intent(inout) :: thicecgtl(ilg,ig) !<
   !
-  real :: ancsgtl  (ilg,ictem) !<
-  real :: ancggtl  (ilg,ictem) !<
-  real :: rmlcsgtl (ilg,ictem) !<
-  real :: rmlcggtl (ilg,ictem) !<
+  real, intent(inout) :: ancsgtl  (ilg,ictem) !<
+  real, intent(inout) :: ancggtl  (ilg,ictem) !<
+  real, intent(inout) :: rmlcsgtl (ilg,ictem) !<
+  real, intent(inout) :: rmlcggtl (ilg,ictem) !<
   !
-  real :: tagtl    (ilg) !<
-  real :: fsnowgtl (ilg) !<
-  real :: tcanogtl (ilg) !<
-  real :: tcansgtl (ilg) !<
+  real, intent(inout) :: tagtl    (ilg) !<
+  real, intent(inout) :: fsnowgtl (ilg) !<
+  real, intent(inout) :: tcanogtl (ilg) !<
+  real, intent(inout) :: tcansgtl (ilg) !<
   !
   !     * input/output fields from main ctem routine.
   !
-  real    :: soilcgat (ilg,ictemp1) !<
-  real    :: litrcgat (ilg,ictemp1) !<
-  real    :: rootcgat (ilg,ictem) !<
-  real    :: stemcgat (ilg,ictem) !<
-  real    :: gleafcgat(ilg,ictem) !<
-  real    :: bleafcgat(ilg,ictem) !<
-  real    :: fallhgat (ilg,ictem) !<
-  real    :: growtgat (ilg,ictem) !<
-  real    :: lastrgat (ilg,ictem) !<
-  real    :: lastsgat (ilg,ictem) !<
-  real    :: thisylgat(ilg,ictem) !<
-  real    :: stemhgat (ilg,ictem) !<
-  real    :: roothgat (ilg,ictem) !<
-  integer :: posphgat (ilg,ictem) !<
-  integer :: leafsgat (ilg,ictem) !<
-  integer :: tempcgat (ilg,2) !<
+  real, intent(inout)    :: soilcgat (ilg,ictemp1) !<
+  real, intent(inout)    :: litrcgat (ilg,ictemp1) !<
+  real, intent(inout)    :: rootcgat (ilg,ictem) !<
+  real, intent(inout)    :: stemcgat (ilg,ictem) !<
+  real, intent(inout)    :: gleafcgat(ilg,ictem) !<
+  real, intent(inout)    :: bleafcgat(ilg,ictem) !<
+  real, intent(inout)    :: fallhgat (ilg,ictem) !<
+  real, intent(inout)    :: growtgat (ilg,ictem) !<
+  real, intent(inout)    :: lastrgat (ilg,ictem) !<
+  real, intent(inout)    :: lastsgat (ilg,ictem) !<
+  real, intent(inout)    :: thisylgat(ilg,ictem) !<
+  real, intent(inout)    :: stemhgat (ilg,ictem) !<
+  real, intent(inout)    :: roothgat (ilg,ictem) !<
+  integer, intent(inout) :: posphgat (ilg,ictem) !<
+  integer, intent(inout) :: leafsgat (ilg,ictem) !<
+  integer, intent(inout) :: tempcgat (ilg,2) !<
   !
   !     * ctem vegegation class fraction fields (3 time levels).
   !
-  real    :: prefgat  (ilg,ictem) !<
-  real    :: newfgat  (ilg,ictem) !<
+  real, intent(inout)    :: prefgat  (ilg,ictem) !<
+  real, intent(inout)    :: newfgat  (ilg,ictem) !<
   !
   !     * co2 land flux.
   !
-  real, dimension(ilg) :: fcolgat !<
+  real, intent(inout), dimension(ilg) :: fcolgat !<
   !
   !     * fraction area of land.
   !
-  real, dimension(ilg) :: areagat !<
+  real, intent(inout), dimension(ilg) :: areagat !<
   !
   !     * invariant class input fields.
   !
-  real    :: sandgat  (ilg,ig) !<
-  real    :: claygat  (ilg,ig) !<
-  real, dimension(ilg) :: sdepgat !<
+  real, intent(inout)    :: sandgat  (ilg,ig) !<
+  real, intent(inout)    :: claygat  (ilg,ig) !<
+  real, intent(inout), dimension(ilg) :: sdepgat !<
   !
   !     * atmospheric and grid-constant input variables.
   !
-  real  :: co2row(nl) !<
-  real  :: fsfrot(nl,nm) !<
+  real, intent(in)  :: co2row(nl) !<
+  real, intent(in)  :: fsfrot(nl,nm) !<
   !
-  real  :: co2gat(ilg) !<
-  real  :: fsfgat(ilg) !<
+  real, intent(inout)  :: co2gat(ilg) !<
+  real, intent(inout)  :: fsfgat(ilg) !<
   !
   !     * gather-scatter index arrays.
   !
-  integer  :: ilmos (ilg) !<
-  integer  :: jlmos  (ilg) !<
+  integer, intent(in)  :: ilmos (ilg) !<
+  integer, intent(in)  :: jlmos  (ilg) !<
   !----------------------------------------------------------------------
 
   do k=1,nml

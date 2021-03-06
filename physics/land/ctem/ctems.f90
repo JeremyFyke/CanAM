@@ -46,15 +46,15 @@ subroutine ctems (rmatcrot,rtctmrot, &
   !
   !     * integer :: constants.
   !
-  integer  :: nml !<
-  integer  :: nl !<
-  integer  :: nm !<
-  integer  :: ilg !<
-  integer  :: ig !<
-  integer  :: ic !<
-  integer  :: icp1 !<
-  integer  :: ictem !<
-  integer  :: ictemp1 !<
+  integer, intent(in)  :: nml !<
+  integer, intent(in)  :: nl !<
+  integer, intent(in)  :: nm !<
+  integer, intent(in)  :: ilg !<
+  integer, intent(in)  :: ig !<
+  integer, intent(in)  :: ic !<
+  integer, intent(in)  :: icp1 !<
+  integer, intent(in)  :: ictem !<
+  integer, intent(in)  :: ictemp1 !<
   integer  :: j !<
   integer  :: k !<
   integer  :: l !<
@@ -62,160 +62,160 @@ subroutine ctems (rmatcrot,rtctmrot, &
   !
   !     * ctem variables.
   !
-  real, dimension(nl,nm,ic,ig) :: rmatcrot !<
-  real, dimension(nl,nm,ictem,ig) :: rtctmrot !<
+  real, intent(inout), dimension(nl,nm,ic,ig) :: rmatcrot !<
+  real, intent(inout), dimension(nl,nm,ictem,ig) :: rtctmrot !<
 
-  real :: cfcanrot(nl,nm,icp1) !<
-  real :: calvcrot (nl,nm,icp1) !<
-  real :: calicrot(nl,nm,icp1) !<
+  real, intent(inout) :: cfcanrot(nl,nm,icp1) !<
+  real, intent(inout) :: calvcrot (nl,nm,icp1) !<
+  real, intent(inout) :: calicrot(nl,nm,icp1) !<
 
-  real :: ailcrot  (nl,nm,ic) !<
-  real :: paicrot  (nl,nm,ic) !<
-  real :: slaicrot (nl,nm,ic) !<
-  real :: zolncrot (nl,nm,ic) !<
-  real :: cmascrot (nl,nm,ic) !<
+  real, intent(inout) :: ailcrot  (nl,nm,ic) !<
+  real, intent(inout) :: paicrot  (nl,nm,ic) !<
+  real, intent(inout) :: slaicrot (nl,nm,ic) !<
+  real, intent(inout) :: zolncrot (nl,nm,ic) !<
+  real, intent(inout) :: cmascrot (nl,nm,ic) !<
 
-  real :: fcancrot (nl,nm,ictem) !<
-  real :: todfcrot (nl,nm,ictem) !<
-  real :: ailcgrot (nl,nm,ictem) !<
-  real :: slairot  (nl,nm,ictem) !<
-  real :: co2cg1rot(nl,nm,ictem) !<
-  real :: co2cg2rot(nl,nm,ictem) !<
-  real :: co2cs1rot(nl,nm,ictem) !<
-  real :: co2cs2rot(nl,nm,ictem) !<
+  real, intent(inout) :: fcancrot (nl,nm,ictem) !<
+  real, intent(inout) :: todfcrot (nl,nm,ictem) !<
+  real, intent(inout) :: ailcgrot (nl,nm,ictem) !<
+  real, intent(inout) :: slairot  (nl,nm,ictem) !<
+  real, intent(inout) :: co2cg1rot(nl,nm,ictem) !<
+  real, intent(inout) :: co2cg2rot(nl,nm,ictem) !<
+  real, intent(inout) :: co2cs1rot(nl,nm,ictem) !<
+  real, intent(inout) :: co2cs2rot(nl,nm,ictem) !<
   !
-  real :: cfluxcsrot(nl,nm) !<
-  real :: cfluxcgrot(nl,nm) !<
+  real, intent(inout) :: cfluxcsrot(nl,nm) !<
+  real, intent(inout) :: cfluxcgrot(nl,nm) !<
 
-  real :: tbarrtl  (nl,nm,ig) !<
-  real :: tbarcrtl (nl,nm,ig) !<
-  real :: tbarcsrtl(nl,nm,ig) !<
-  real :: tbargrtl (nl,nm,ig) !<
-  real :: tbargsrtl(nl,nm,ig) !<
-  real :: thliqcrtl(nl,nm,ig) !<
-  real :: thliqgrtl(nl,nm,ig) !<
-  real :: thicecrtl(nl,nm,ig) !<
+  real, intent(inout) :: tbarrtl  (nl,nm,ig) !<
+  real, intent(inout) :: tbarcrtl (nl,nm,ig) !<
+  real, intent(inout) :: tbarcsrtl(nl,nm,ig) !<
+  real, intent(inout) :: tbargrtl (nl,nm,ig) !<
+  real, intent(inout) :: tbargsrtl(nl,nm,ig) !<
+  real, intent(inout) :: thliqcrtl(nl,nm,ig) !<
+  real, intent(inout) :: thliqgrtl(nl,nm,ig) !<
+  real, intent(inout) :: thicecrtl(nl,nm,ig) !<
   !
-  real :: ancsrtl  (nl,nm,ictem) !<
-  real :: ancgrtl  (nl,nm,ictem) !<
-  real :: rmlcsrtl (nl,nm,ictem) !<
-  real :: rmlcgrtl (nl,nm,ictem) !<
+  real, intent(inout) :: ancsrtl  (nl,nm,ictem) !<
+  real, intent(inout) :: ancgrtl  (nl,nm,ictem) !<
+  real, intent(inout) :: rmlcsrtl (nl,nm,ictem) !<
+  real, intent(inout) :: rmlcgrtl (nl,nm,ictem) !<
   !
-  real :: tartl    (nl,nm) !<
-  real :: fsnowrtl (nl,nm) !<
-  real :: tcanortl (nl,nm) !<
-  real :: tcansrtl (nl,nm) !<
+  real, intent(inout) :: tartl    (nl,nm) !<
+  real, intent(inout) :: fsnowrtl (nl,nm) !<
+  real, intent(inout) :: tcanortl (nl,nm) !<
+  real, intent(inout) :: tcansrtl (nl,nm) !<
 
-  real :: soilcrot (nl,nm,ictemp1) !<
-  real :: litrcrot (nl,nm,ictemp1) !<
-  real :: rootcrot (nl,nm,ictem) !<
-  real :: stemcrot (nl,nm,ictem) !<
-  real :: gleafcrot(nl,nm,ictem) !<
-  real :: bleafcrot(nl,nm,ictem) !<
-  real :: fallhrot (nl,nm,ictem) !<
-  real :: posphrot (nl,nm,ictem) !<
-  real :: leafsrot (nl,nm,ictem) !<
-  real :: growtrot (nl,nm,ictem) !<
-  real :: lastrrot (nl,nm,ictem) !<
-  real :: lastsrot (nl,nm,ictem) !<
-  real :: thisylrot(nl,nm,ictem) !<
-  real :: stemhrot (nl,nm,ictem) !<
-  real :: roothrot (nl,nm,ictem) !<
-  real :: tempcrot (nl,nm,2) !<
-  real :: ailcbrot (nl,nm,ictem) !<
-  real :: bmasvrot (nl,nm,ictem) !<
-  real :: veghrot  (nl,nm,ictem) !<
-  real :: rootdrot (nl,nm,ictem) !<
+  real, intent(inout) :: soilcrot (nl,nm,ictemp1) !<
+  real, intent(inout) :: litrcrot (nl,nm,ictemp1) !<
+  real, intent(inout) :: rootcrot (nl,nm,ictem) !<
+  real, intent(inout) :: stemcrot (nl,nm,ictem) !<
+  real, intent(inout) :: gleafcrot(nl,nm,ictem) !<
+  real, intent(inout) :: bleafcrot(nl,nm,ictem) !<
+  real, intent(inout) :: fallhrot (nl,nm,ictem) !<
+  real, intent(inout) :: posphrot (nl,nm,ictem) !<
+  real, intent(inout) :: leafsrot (nl,nm,ictem) !<
+  real, intent(inout) :: growtrot (nl,nm,ictem) !<
+  real, intent(inout) :: lastrrot (nl,nm,ictem) !<
+  real, intent(inout) :: lastsrot (nl,nm,ictem) !<
+  real, intent(inout) :: thisylrot(nl,nm,ictem) !<
+  real, intent(inout) :: stemhrot (nl,nm,ictem) !<
+  real, intent(inout) :: roothrot (nl,nm,ictem) !<
+  real, intent(inout) :: tempcrot (nl,nm,2) !<
+  real, intent(inout) :: ailcbrot (nl,nm,ictem) !<
+  real, intent(inout) :: bmasvrot (nl,nm,ictem) !<
+  real, intent(inout) :: veghrot  (nl,nm,ictem) !<
+  real, intent(inout) :: rootdrot (nl,nm,ictem) !<
 
-  real :: cvegrot(nl,nm) !<
-  real :: cdebrot(nl,nm) !<
-  real :: chumrot(nl,nm) !<
-  real :: fcolrot(nl,nm) !<
+  real, intent(inout) :: cvegrot(nl,nm) !<
+  real, intent(inout) :: cdebrot(nl,nm) !<
+  real, intent(inout) :: chumrot(nl,nm) !<
+  real, intent(inout) :: fcolrot(nl,nm) !<
   !
   !     * ctem vegegation class fraction fields (3 time levels).
   !
-  real :: prefrot  (nl,nm,ictem) !<
-  real :: newfrot  (nl,nm,ictem) !<
+  real, intent(inout) :: prefrot  (nl,nm,ictem) !<
+  real, intent(inout) :: newfrot  (nl,nm,ictem) !<
   !------------------------------------------------------------
-  real, dimension(ilg,ic,ig) :: rmatcgat !<
-  real, dimension(ilg,ictem,ig) :: rtctmgat !<
+  real, intent(in), dimension(ilg,ic,ig) :: rmatcgat !<
+  real, intent(in), dimension(ilg,ictem,ig) :: rtctmgat !<
 
-  real :: cfcangat(ilg,ic) !<
-  real :: calvcgat(ilg,ic) !<
-  real :: calicgat(ilg,ic) !<
+  real, intent(in) :: cfcangat(ilg,ic) !<
+  real, intent(in) :: calvcgat(ilg,ic) !<
+  real, intent(in) :: calicgat(ilg,ic) !<
 
-  real :: ailcgat (ilg,ic) !<
-  real :: paicgat (ilg,ic) !<
-  real :: slaicgat(ilg,ic) !<
-  real :: zolncgat(ilg,ic) !<
-  real :: cmascgat(ilg,ic) !<
+  real, intent(in) :: ailcgat (ilg,ic) !<
+  real, intent(in) :: paicgat (ilg,ic) !<
+  real, intent(in) :: slaicgat(ilg,ic) !<
+  real, intent(in) :: zolncgat(ilg,ic) !<
+  real, intent(in) :: cmascgat(ilg,ic) !<
 
-  real :: fcancgat (ilg,ictem) !<
-  real :: todfcgat (ilg,ictem) !<
-  real :: ailcggat (ilg,ictem) !<
-  real :: slaigat  (ilg,ictem) !<
-  real :: co2cg1gat(ilg,ictem) !<
-  real :: co2cg2gat(ilg,ictem) !<
-  real :: co2cs1gat(ilg,ictem) !<
-  real :: co2cs2gat(ilg,ictem) !<
+  real, intent(in) :: fcancgat (ilg,ictem) !<
+  real, intent(in) :: todfcgat (ilg,ictem) !<
+  real, intent(in) :: ailcggat (ilg,ictem) !<
+  real, intent(in) :: slaigat  (ilg,ictem) !<
+  real, intent(in) :: co2cg1gat(ilg,ictem) !<
+  real, intent(in) :: co2cg2gat(ilg,ictem) !<
+  real, intent(in) :: co2cs1gat(ilg,ictem) !<
+  real, intent(in) :: co2cs2gat(ilg,ictem) !<
   !
-  real :: cfluxcsgat(ilg) !<
-  real :: cfluxcggat(ilg) !<
+  real, intent(in) :: cfluxcsgat(ilg) !<
+  real, intent(in) :: cfluxcggat(ilg) !<
 
-  real :: tbargtl  (ilg,ig) !<
-  real :: tbarcgtl (ilg,ig) !<
-  real :: tbarcsgtl(ilg,ig) !<
-  real :: tbarggtl (ilg,ig) !<
-  real :: tbargsgtl(ilg,ig) !<
-  real :: thliqcgtl(ilg,ig) !<
-  real :: thliqggtl(ilg,ig) !<
-  real :: thicecgtl(ilg,ig) !<
+  real, intent(in) :: tbargtl  (ilg,ig) !<
+  real, intent(in) :: tbarcgtl (ilg,ig) !<
+  real, intent(in) :: tbarcsgtl(ilg,ig) !<
+  real, intent(in) :: tbarggtl (ilg,ig) !<
+  real, intent(in) :: tbargsgtl(ilg,ig) !<
+  real, intent(in) :: thliqcgtl(ilg,ig) !<
+  real, intent(in) :: thliqggtl(ilg,ig) !<
+  real, intent(in) :: thicecgtl(ilg,ig) !<
   !
-  real :: ancsgtl  (ilg,ictem) !<
-  real :: ancggtl  (ilg,ictem) !<
-  real :: rmlcsgtl (ilg,ictem) !<
-  real :: rmlcggtl (ilg,ictem) !<
+  real, intent(in) :: ancsgtl  (ilg,ictem) !<
+  real, intent(in) :: ancggtl  (ilg,ictem) !<
+  real, intent(in) :: rmlcsgtl (ilg,ictem) !<
+  real, intent(in) :: rmlcggtl (ilg,ictem) !<
   !
-  real :: tagtl    (ilg) !<
-  real :: fsnowgtl (ilg) !<
-  real :: tcanogtl (ilg) !<
-  real :: tcansgtl (ilg) !<
+  real, intent(in) :: tagtl    (ilg) !<
+  real, intent(in) :: fsnowgtl (ilg) !<
+  real, intent(in) :: tcanogtl (ilg) !<
+  real, intent(in) :: tcansgtl (ilg) !<
 
-  real    :: soilcgat (ilg,ictemp1) !<
-  real    :: litrcgat (ilg,ictemp1) !<
-  real    :: rootcgat (ilg,ictem) !<
-  real    :: stemcgat (ilg,ictem) !<
-  real    :: gleafcgat(ilg,ictem) !<
-  real    :: bleafcgat(ilg,ictem) !<
-  real    :: fallhgat (ilg,ictem) !<
-  real    :: growtgat (ilg,ictem) !<
-  real    :: lastrgat (ilg,ictem) !<
-  real    :: lastsgat (ilg,ictem) !<
-  real    :: thisylgat(ilg,ictem) !<
-  real    :: stemhgat (ilg,ictem) !<
-  real    :: roothgat (ilg,ictem) !<
-  real    :: ailcbgat (ilg,ictem) !<
-  real    :: bmasvgat (ilg,ictem) !<
-  real    :: veghgat  (ilg,ictem) !<
-  real    :: rootdgat (ilg,ictem) !<
-  integer :: posphgat (ilg,ictem) !<
-  integer :: leafsgat (ilg,ictem) !<
-  integer :: tempcgat (ilg,2) !<
+  real, intent(in)    :: soilcgat (ilg,ictemp1) !<
+  real, intent(in)    :: litrcgat (ilg,ictemp1) !<
+  real, intent(in)    :: rootcgat (ilg,ictem) !<
+  real, intent(in)    :: stemcgat (ilg,ictem) !<
+  real, intent(in)    :: gleafcgat(ilg,ictem) !<
+  real, intent(in)    :: bleafcgat(ilg,ictem) !<
+  real, intent(in)    :: fallhgat (ilg,ictem) !<
+  real, intent(in)    :: growtgat (ilg,ictem) !<
+  real, intent(in)    :: lastrgat (ilg,ictem) !<
+  real, intent(in)    :: lastsgat (ilg,ictem) !<
+  real, intent(in)    :: thisylgat(ilg,ictem) !<
+  real, intent(in)    :: stemhgat (ilg,ictem) !<
+  real, intent(in)    :: roothgat (ilg,ictem) !<
+  real, intent(in)    :: ailcbgat (ilg,ictem) !<
+  real, intent(in)    :: bmasvgat (ilg,ictem) !<
+  real, intent(in)    :: veghgat  (ilg,ictem) !<
+  real, intent(in)    :: rootdgat (ilg,ictem) !<
+  integer, intent(in) :: posphgat (ilg,ictem) !<
+  integer, intent(in) :: leafsgat (ilg,ictem) !<
+  integer, intent(in) :: tempcgat (ilg,2) !<
 
-  real :: cveggat(ilg) !<
-  real :: cdebgat(ilg) !<
-  real :: chumgat(ilg) !<
-  real :: fcolgat(ilg) !<
+  real, intent(in) :: cveggat(ilg) !<
+  real, intent(in) :: cdebgat(ilg) !<
+  real, intent(in) :: chumgat(ilg) !<
+  real, intent(in) :: fcolgat(ilg) !<
   !
   !     * ctem vegegation class fraction fields (3 time levels).
   !
-  real :: prefgat  (ilg,ictem) !<
-  real :: newfgat  (ilg,ictem) !<
+  real, intent(in) :: prefgat  (ilg,ictem) !<
+  real, intent(in) :: newfgat  (ilg,ictem) !<
   !
   !     * gather-scatter index arrays.
   !
-  integer  :: ilmos (ilg) !<
-  integer  :: jlmos  (ilg) !<
+  integer, intent(in)  :: ilmos (ilg) !<
+  integer, intent(in)  :: jlmos  (ilg) !<
   !----------------------------------------------------------------------
   do k=1,nml
     tartl     (ilmos(k),jlmos(k))=tagtl     (k)

@@ -51,27 +51,27 @@ subroutine hetresg (litrmass, soilcmas,      icc,       ig, &
   !     than 3.4 for coupling with ctem
   !
   !      integer :: ilg, icc,ig,il1,il2,i,j,k,isnow(ilg),isand(ilg,ig)
-  integer :: ilg ! jm test
-  integer :: icc !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg ! jm test
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: isnow !<
-  integer :: isand(ilg,ig) !<
+  integer, intent(in) :: isnow !<
+  integer, intent(in) :: isand(ilg,ig) !<
 
-  real                  :: litrmass(ilg,icc+1) !<
-  real                  :: soilcmas(ilg,icc+1) !<
-  real                  :: tbar(ilg,ig) !<
-  real                  :: thliq(ilg,ig) !<
-  real                  :: sand(ilg,ig) !<
-  real                  :: zbotw(ilg,ig) !<
-  real                  :: litres(ilg) !<
-  real                  :: socres(ilg) !<
-  real                  :: clay(ilg,ig) !<
-  real                  :: frac(ilg) !<
+  real, intent(in)                  :: litrmass(ilg,icc+1) !<
+  real, intent(in)                  :: soilcmas(ilg,icc+1) !<
+  real, intent(in)                  :: tbar(ilg,ig) !<
+  real, intent(in)                  :: thliq(ilg,ig) !<
+  real, intent(in)                  :: sand(ilg,ig) !<
+  real, intent(in)                  :: zbotw(ilg,ig) !<
+  real, intent(inout)                  :: litres(ilg) !<
+  real, intent(inout)                  :: socres(ilg) !<
+  real, intent(in)                  :: clay(ilg,ig) !<
+  real, intent(in)                  :: frac(ilg) !<
 
   real      :: bsratelt(1) !<
   real      :: bsratesc(1) !<

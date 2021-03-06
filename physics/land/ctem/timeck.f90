@@ -19,10 +19,10 @@ subroutine timeck(year,day,sec,itest)
   !     -------------------------------------------------------------
   implicit none
 
-  integer  :: itest !<
-  real     :: year !<
-  real     :: day !<
-  real     :: sec !<
+  integer, intent(in)  :: itest !<
+  real, intent(inout)     :: year !<
+  real, intent(inout)     :: day !<
+  real, intent(inout)     :: sec !<
   real     :: test !<
 
   !     -------------------------------------------------------------

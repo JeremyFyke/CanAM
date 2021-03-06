@@ -37,15 +37,15 @@ subroutine ctmintr(datain, ctmin,  ntin, &
   integer  :: ij !<
   integer  :: nin !<
   integer  :: n !<
-  integer  :: imcjmc !<
-  integer  :: ntin !<
-  integer  :: ntout !<
-  integer  :: noption !<
+  integer, intent(in)  :: imcjmc !<
+  integer, intent(in)  :: ntin !<
+  integer, intent(in)  :: ntout !<
+  integer, intent(in)  :: noption !<
 
-  real     :: datain(imcjmc,ntin) !<
-  real     :: ctmin(3,ntin) !<
-  real     :: datout(imcjmc,ntout) !<
-  real     :: ctmout(3,ntout) !<
+  real, intent(in)     :: datain(imcjmc,ntin) !<
+  real, intent(in)     :: ctmin(3,ntin) !<
+  real, intent(inout)     :: datout(imcjmc,ntout) !<
+  real, intent(in)     :: ctmout(3,ntout) !<
 
   real     :: tin(1000) !<
   real     :: tout(1000) !<

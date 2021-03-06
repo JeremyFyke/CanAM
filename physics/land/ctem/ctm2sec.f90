@@ -13,10 +13,10 @@ subroutine ctm2sec(cyear,cday,csec,sec)
 
   integer  :: m !<
 
-  real     :: cyear !<
-  real     :: cday !<
-  real     :: csec !<
-  real     :: sec !<
+  real, intent(in)     :: cyear !<
+  real, intent(in)     :: cday !<
+  real, intent(in)     :: csec !<
+  real, intent(inout)     :: sec !<
 
   call timeck(cyear,cday,csec,1)
 

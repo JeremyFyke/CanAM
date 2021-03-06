@@ -106,61 +106,61 @@ subroutine  balcar (gleafmas, stemmass, rootmass, bleafmas, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
   !
-  real :: stemmass(ilg,icc) !<
-  real :: rootmass(ilg,icc) !<
-  real :: gleafmas(ilg,icc) !<
-  real :: bleafmas(ilg,icc) !<
-  real :: litrmass(ilg,icc+1) !<
-  real :: soilcmas(ilg,icc+1) !<
-  real :: ntchlveg(ilg,icc) !<
-  real :: ntchsveg(ilg,icc) !<
-  real :: ntchrveg(ilg,icc) !<
-  real :: tltrleaf(ilg,icc) !<
-  real :: tltrstem(ilg,icc) !<
-  real :: tltrroot(ilg,icc) !<
-  real :: glcaemls(ilg,icc) !<
-  real :: blcaemls(ilg,icc) !<
-  real :: stcaemls(ilg,icc) !<
-  real :: rtcaemls(ilg,icc) !<
-  real :: ltrcemls(ilg,icc) !<
-  real :: ltresveg(ilg,icc+1) !<
-  real :: scresveg(ilg,icc+1) !<
-  real :: humtrsvg(ilg,icc+1) !<
-  real :: pglfmass(ilg,icc) !<
-  real :: pblfmass(ilg,icc) !<
-  real :: pstemass(ilg,icc) !<
-  real :: protmass(ilg,icc) !<
-  real :: plitmass(ilg,icc+1) !<
-  real :: psocmass(ilg,icc+1) !<
-  real :: npp(ilg) !<
-  real :: vgbiomas(ilg) !<
-  real :: pvgbioms(ilg) !<
-  real :: gavgltms(ilg) !<
-  real :: pgavltms(ilg) !<
-  real :: gavgscms(ilg) !<
-  real :: pgavscms(ilg) !<
-  real :: autores(ilg) !<
-  real :: hetrores(ilg) !<
-  real :: gpp(ilg) !<
-  real :: nep(ilg) !<
-  real :: litres(ilg) !<
-  real :: socres(ilg) !<
-  real :: dstcemls(ilg) !<
-  real :: nbp(ilg) !<
-  real :: litrfall(ilg) !<
-  real :: humiftrs(ilg) !<
+  real, intent(in) :: stemmass(ilg,icc) !<
+  real, intent(in) :: rootmass(ilg,icc) !<
+  real, intent(in) :: gleafmas(ilg,icc) !<
+  real, intent(in) :: bleafmas(ilg,icc) !<
+  real, intent(in) :: litrmass(ilg,icc+1) !<
+  real, intent(in) :: soilcmas(ilg,icc+1) !<
+  real, intent(in) :: ntchlveg(ilg,icc) !<
+  real, intent(in) :: ntchsveg(ilg,icc) !<
+  real, intent(in) :: ntchrveg(ilg,icc) !<
+  real, intent(in) :: tltrleaf(ilg,icc) !<
+  real, intent(in) :: tltrstem(ilg,icc) !<
+  real, intent(in) :: tltrroot(ilg,icc) !<
+  real, intent(in) :: glcaemls(ilg,icc) !<
+  real, intent(in) :: blcaemls(ilg,icc) !<
+  real, intent(in) :: stcaemls(ilg,icc) !<
+  real, intent(in) :: rtcaemls(ilg,icc) !<
+  real, intent(in) :: ltrcemls(ilg,icc) !<
+  real, intent(in) :: ltresveg(ilg,icc+1) !<
+  real, intent(in) :: scresveg(ilg,icc+1) !<
+  real, intent(in) :: humtrsvg(ilg,icc+1) !<
+  real, intent(in) :: pglfmass(ilg,icc) !<
+  real, intent(in) :: pblfmass(ilg,icc) !<
+  real, intent(in) :: pstemass(ilg,icc) !<
+  real, intent(in) :: protmass(ilg,icc) !<
+  real, intent(in) :: plitmass(ilg,icc+1) !<
+  real, intent(in) :: psocmass(ilg,icc+1) !<
+  real, intent(in) :: npp(ilg) !<
+  real, intent(in) :: vgbiomas(ilg) !<
+  real, intent(in) :: pvgbioms(ilg) !<
+  real, intent(in) :: gavgltms(ilg) !<
+  real, intent(in) :: pgavltms(ilg) !<
+  real, intent(in) :: gavgscms(ilg) !<
+  real, intent(in) :: pgavscms(ilg) !<
+  real, intent(in) :: autores(ilg) !<
+  real, intent(in) :: hetrores(ilg) !<
+  real, intent(in) :: gpp(ilg) !<
+  real, intent(in) :: nep(ilg) !<
+  real, intent(in) :: litres(ilg) !<
+  real, intent(in) :: socres(ilg) !<
+  real, intent(in) :: dstcemls(ilg) !<
+  real, intent(in) :: nbp(ilg) !<
+  real, intent(in) :: litrfall(ilg) !<
+  real, intent(in) :: humiftrs(ilg) !<
   real :: zero !<
   real :: tolrance !<
-  real :: deltat !<
-  real :: galtcels(ilg) !<
+  real, intent(in) :: deltat !<
+  real, intent(in) :: galtcels(ilg) !<
   !
   real             :: diff1 !<
   real             :: diff2 !<

@@ -11,38 +11,38 @@ subroutine intctemf (curfrac,todfrac,fcanmx, &
   !
   !     * output fields:
   !
-  real :: curfrac(ilg,icc) !<
-  real :: todfrac(ilg,icc) !<
-  real, dimension(ilg,ic) :: fcanmx !<
+  real, intent(inout) :: curfrac(ilg,icc) !<
+  real, intent(inout) :: todfrac(ilg,icc) !<
+  real, intent(inout), dimension(ilg,ic) :: fcanmx !<
   !
   !     * i/o fields:
   !
-  real :: newfrac(ilg,icc) !<
-  real :: prefrac(ilg,icc) !<
-  real, dimension(ilg,ig) :: sandarry !<
-  real, dimension(ilg) :: soildpth !<
-  integer, dimension(4) :: nol2pfts !<
+  real, intent(inout) :: newfrac(ilg,icc) !<
+  real, intent(inout) :: prefrac(ilg,icc) !<
+  real, intent(in), dimension(ilg,ig) :: sandarry !<
+  real, intent(in), dimension(ilg) :: soildpth !<
+  integer, intent(in), dimension(4) :: nol2pfts !<
   !
-  integer :: ilg !<
+  integer, intent(in) :: ilg !<
   integer :: il !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: m !<
   integer :: k !<
   integer :: k1 !<
   integer :: k2 !<
-  integer :: ic !<
-  integer :: ig !<
-  integer :: icc !<
-  integer :: iday !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: iday !<
 
-  integer :: month ! extended time month     (1, 2, 3...  12)
-  real :: gmt !<
+  integer, intent(in) :: month ! extended time month     (1, 2, 3...  12)
+  real, intent(in) :: gmt !<
   !
-  integer :: lndcvryr2 !<
-  real, dimension(3,2) :: c_clim_time !<
+  integer, intent(in) :: lndcvryr2 !<
+  real, intent(in), dimension(3,2) :: c_clim_time !<
   !
   !     * local work arrays.
   !     * these are dimensioned only with the size of the actual size of

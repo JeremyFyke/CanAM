@@ -21,15 +21,15 @@ subroutine ctm2etm(cyear,cday,csec, &
 
   integer  :: m !<
 
-  real     :: cyear !<
-  real     :: cday !<
-  real     :: csec !<
-  real     :: eyear !<
-  real     :: emon !<
-  real     :: eday !<
-  real     :: ehour !<
-  real     :: emin !<
-  real     :: esec !<
+  real, intent(in)     :: cyear !<
+  real, intent(in)     :: cday !<
+  real, intent(in)     :: csec !<
+  real, intent(inout)     :: eyear !<
+  real, intent(inout)     :: emon !<
+  real, intent(inout)     :: eday !<
+  real, intent(inout)     :: ehour !<
+  real, intent(inout)     :: emin !<
+  real, intent(inout)     :: esec !<
   real     :: resid !<
   real     :: day(12) !<
 

@@ -50,39 +50,39 @@ subroutine mortalty (stemmass, rootmass,    ailcg, gleafmas, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: iday !<
+  integer, intent(in) :: iday !<
   integer :: kk !<
   integer :: n !<
   !
   parameter (kk=12)  ! product of class pfts and l2max
   !
-  integer, dimension(icc) :: sort !<
+  integer, intent(in), dimension(icc) :: sort !<
   !
-  logical      :: do_age_mort !<
+  logical, intent(in)      :: do_age_mort !<
   !
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: gleafmas(ilg,icc) !<
-  real  :: ailcg(ilg,icc) !<
-  real  :: grwtheff(ilg,icc) !<
-  real  :: lystmmas(ilg,icc) !<
-  real  :: lyrotmas(ilg,icc) !<
-  real  :: tymaxlai(ilg,icc) !<
-  real  :: bleafmas(ilg,icc) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(in)  :: gleafmas(ilg,icc) !<
+  real, intent(in)  :: ailcg(ilg,icc) !<
+  real, intent(inout)  :: grwtheff(ilg,icc) !<
+  real, intent(inout)  :: lystmmas(ilg,icc) !<
+  real, intent(inout)  :: lyrotmas(ilg,icc) !<
+  real, intent(inout)  :: tymaxlai(ilg,icc) !<
+  real, intent(in)  :: bleafmas(ilg,icc) !<
   !
-  real  :: stemltrm(ilg,icc) !<
-  real  :: rootltrm(ilg,icc) !<
-  real  :: glealtrm(ilg,icc) !<
-  real  :: geremort(ilg,icc) !<
-  real  :: intrmort(ilg,icc) !<
-  real  :: fcancmx(ilg,icc) !<
+  real, intent(inout)  :: stemltrm(ilg,icc) !<
+  real, intent(inout)  :: rootltrm(ilg,icc) !<
+  real, intent(inout)  :: glealtrm(ilg,icc) !<
+  real, intent(inout)  :: geremort(ilg,icc) !<
+  real, intent(inout)  :: intrmort(ilg,icc) !<
+  real, intent(in)  :: fcancmx(ilg,icc) !<
   !
   real       :: mxmortge(kk) !<
   real       :: kmort1 !<

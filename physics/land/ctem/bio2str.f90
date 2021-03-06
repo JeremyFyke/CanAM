@@ -114,12 +114,12 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   !
   implicit none
 
-  integer :: ic !<
-  integer :: icc !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: ig !<
+  integer, intent(in) :: ic !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ig !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -128,8 +128,8 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
   integer :: kk !<
   integer :: k1c !<
   integer :: k2c !<
-  integer :: nol2pfts(ic) !<
-  integer :: l2max !<
+  integer, intent(in) :: nol2pfts(ic) !<
+  integer, intent(in) :: l2max !<
   integer :: icount !<
   integer :: sort(icc) !<
   integer :: kend !<
@@ -138,46 +138,46 @@ subroutine    bio2str(gleafmas, bleafmas, stemmass, rootmass, &
 
   parameter (kk=12) ! PRODUCT OF L2MAX AND CLASS' PFTs
 
-  real  :: gleafmas(ilg,icc) !<
-  real  :: bleafmas(ilg,icc) !<
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: ailcg(ilg,icc) !<
-  real  :: ailcb(ilg,icc) !<
-  real  :: ailc(ilg,ic) !<
-  real  :: zolnc(ilg,ic) !<
-  real  :: paic(ilg, ic) !<
-  real  :: rmatc(ilg,ic,ig) !<
-  real  :: fcancmx(ilg,icc) !<
-  real  :: delzw(ilg,ig) !<
-  real  :: zbotw(ilg,ig) !<
-  real  :: rmatctem(ilg,icc,ig) !<
-  real  :: slai(ilg,icc) !<
-  real  :: bmasveg(ilg,icc) !<
-  real  :: cmasvegc(ilg,ic) !<
+  real, intent(in)  :: gleafmas(ilg,icc) !<
+  real, intent(in)  :: bleafmas(ilg,icc) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(inout)  :: ailcg(ilg,icc) !<
+  real, intent(inout)  :: ailcb(ilg,icc) !<
+  real, intent(inout)  :: ailc(ilg,ic) !<
+  real, intent(inout)  :: zolnc(ilg,ic) !<
+  real, intent(inout)  :: paic(ilg, ic) !<
+  real, intent(inout)  :: rmatc(ilg,ic,ig) !<
+  real, intent(in)  :: fcancmx(ilg,icc) !<
+  real, intent(in)  :: delzw(ilg,ig) !<
+  real, intent(in)  :: zbotw(ilg,ig) !<
+  real, intent(inout)  :: rmatctem(ilg,icc,ig) !<
+  real, intent(inout)  :: slai(ilg,icc) !<
+  real, intent(inout)  :: bmasveg(ilg,icc) !<
+  real, intent(inout)  :: cmasvegc(ilg,ic) !<
   real  :: sai(ilg,icc) !<
   real  :: saic(ilg,ic) !<
   real  :: sfcancmx(ilg,ic) !<
-  real  :: alvisc(ilg,ic) !<
-  real  :: alnirc(ilg,ic) !<
+  real, intent(inout)  :: alvisc(ilg,ic) !<
+  real, intent(inout)  :: alnirc(ilg,ic) !<
   real  :: pai(ilg,icc) !<
-  real  :: slaic(ilg,ic) !<
+  real, intent(inout)  :: slaic(ilg,ic) !<
 
   real       :: lfespany(kk) !<
   real       :: sla(icc) !<
-  real       :: veghght(ilg,icc) !<
+  real, intent(inout)       :: veghght(ilg,icc) !<
   real       :: lnrghlth(ilg,icc) !<
   real       :: averough(ilg,ic) !<
   real       :: abar(kk) !<
   real       :: avertmas(kk) !<
   real       :: alpha(kk) !<
   real       :: b(icc) !<
-  real       :: rootdpth(ilg,icc) !<
+  real, intent(inout)       :: rootdpth(ilg,icc) !<
   real       :: usealpha(ilg,icc) !<
   real       :: a(ilg,icc) !<
   real       :: useb(ilg,icc) !<
   real       :: zroot !<
-  real       :: soildpth(ilg) !<
+  real, intent(in)       :: soildpth(ilg) !<
   real       :: prcnslai(kk) !<
   real       :: eta(kk) !<
   real       :: kappa(kk) !<

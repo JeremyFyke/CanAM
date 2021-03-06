@@ -51,37 +51,37 @@ subroutine turnover (stemmass, rootmass,  lfstatus,    ailcg, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: lfstatus(ilg,icc) !<
+  integer, intent(in) :: lfstatus(ilg,icc) !<
   integer :: kk !<
   integer :: n !<
   integer :: m !<
   integer :: k1 !<
   integer :: k2 !<
-  integer :: ic !<
+  integer, intent(in) :: ic !<
   !
   parameter (kk=12)  ! product of class pfts and l2max
   !
-  integer       :: sort(icc) !<
-  integer       :: nol2pfts(ic) !<
+  integer, intent(in)       :: sort(icc) !<
+  integer, intent(in)       :: nol2pfts(ic) !<
   !
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: ailcg(ilg,icc) !<
-  real  :: fcancmx(ilg,icc) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(in)  :: ailcg(ilg,icc) !<
+  real, intent(in)  :: fcancmx(ilg,icc) !<
   !
-  real  :: stemlitr(ilg,icc) !<
-  real  :: rootlitr(ilg,icc) !<
+  real, intent(inout)  :: stemlitr(ilg,icc) !<
+  real, intent(inout)  :: rootlitr(ilg,icc) !<
   real  :: nrmlsmlr(ilg,icc) !<
   real  :: nrmlrtlr(ilg,icc) !<
-  real  :: rothrlos(ilg,icc) !<
-  real  :: stmhrlos(ilg,icc) !<
+  real, intent(inout)  :: rothrlos(ilg,icc) !<
+  real, intent(inout)  :: stmhrlos(ilg,icc) !<
   !
   real       :: stemlife(kk) !<
   real       :: rootlife(kk) !<

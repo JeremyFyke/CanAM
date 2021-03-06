@@ -240,16 +240,16 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
 
   parameter(kk=12)  ! product of class pfts and l2max (4 x 3 = 12)
   !
-  logical   :: dofire !<
+  logical, intent(in)   :: dofire !<
   logical   :: do_mortality !<
 
-  integer      :: ic !<
-  integer      :: icc !<
-  integer      :: ilg !<
-  integer      :: il1 !<
-  integer      :: il2 !<
-  integer      :: ig !<
-  integer      :: iday !<
+  integer, intent(in)      :: ic !<
+  integer, intent(in)      :: icc !<
+  integer, intent(in)      :: ilg !<
+  integer, intent(in)      :: il1 !<
+  integer, intent(in)      :: il2 !<
+  integer, intent(in)      :: ig !<
+  integer, intent(in)      :: iday !<
   integer      :: i !<
   integer      :: j !<
   integer      :: k !<
@@ -258,96 +258,96 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   integer      :: n !<
   integer      :: m !<
   integer      :: sort(icc) !<
-  integer      :: l2max !<
-  integer      :: nol2pfts(ic) !<
+  integer, intent(in)      :: l2max !<
+  integer, intent(in)      :: nol2pfts(ic) !<
   integer      :: k1 !<
   integer      :: k2 !<
-  integer      :: lnduseon !<
-  integer      :: spinfast !<
+  integer, intent(in)      :: lnduseon !<
+  integer, intent(in)      :: spinfast !<
   !
-  integer       :: pandays(ilg,icc) !<
-  integer       :: colddays(ilg,2) !<
-  integer       :: lfstatus(ilg,icc) !<
-  integer       :: isand(ilg,ig) !<
+  integer, intent(in)       :: pandays(ilg,icc) !<
+  integer, intent(in)       :: colddays(ilg,2) !<
+  integer, intent(in)       :: lfstatus(ilg,icc) !<
+  integer, intent(in)       :: isand(ilg,ig) !<
   !
-  real :: fsnow(ilg) !<
-  real :: sand(ilg,ig) !<
-  real :: clay(ilg,ig) !<
-  real :: thliqc(ilg,ig) !<
-  real :: tcano(ilg) !<
-  real :: tcans(ilg) !<
-  real :: tbarc(ilg,ig) !<
-  real :: rmatc(ilg,ic,ig) !<
-  real :: zbotw(ilg,ig) !<
-  real :: rml(ilg) !<
-  real :: gpp(ilg) !<
-  real :: fcancmx(ilg,icc) !<
-  real :: tbarcs(ilg,ig) !<
-  real :: tbarg(ilg,ig) !<
-  real :: tbargs(ilg,ig) !<
-  real :: thliqg(ilg,ig) !<
-  real :: radj(ilg) !<
-  real :: ta(ilg) !<
-  real :: deltat !<
-  real :: delzw(ilg,ig) !<
-  real :: tbar(ilg,ig) !<
-  real :: thicec(ilg,ig) !<
-  real :: soildpth(ilg) !<
-  real :: todfrac(ilg,icc) !<
+  real, intent(in) :: fsnow(ilg) !<
+  real, intent(in) :: sand(ilg,ig) !<
+  real, intent(in) :: clay(ilg,ig) !<
+  real, intent(in) :: thliqc(ilg,ig) !<
+  real, intent(in) :: tcano(ilg) !<
+  real, intent(in) :: tcans(ilg) !<
+  real, intent(in) :: tbarc(ilg,ig) !<
+  real, intent(inout) :: rmatc(ilg,ic,ig) !<
+  real, intent(in) :: zbotw(ilg,ig) !<
+  real, intent(inout) :: rml(ilg) !<
+  real, intent(inout) :: gpp(ilg) !<
+  real, intent(in) :: fcancmx(ilg,icc) !<
+  real, intent(in) :: tbarcs(ilg,ig) !<
+  real, intent(in) :: tbarg(ilg,ig) !<
+  real, intent(in) :: tbargs(ilg,ig) !<
+  real, intent(in) :: thliqg(ilg,ig) !<
+  real, intent(in) :: radj(ilg) !<
+  real, intent(in) :: ta(ilg) !<
+  real, intent(in) :: deltat !<
+  real, intent(in) :: delzw(ilg,ig) !<
+  real, intent(in) :: tbar(ilg,ig) !<
+  real, intent(in) :: thicec(ilg,ig) !<
+  real, intent(in) :: soildpth(ilg) !<
+  real, intent(in) :: todfrac(ilg,icc) !<
   real :: yesfrac(ilg,icc) !<
   !
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: litrmass(ilg,icc+1) !<
-  real  :: gleafmas(ilg,icc) !<
-  real  :: bleafmas(ilg,icc) !<
-  real  :: soilcmas(ilg,icc+1) !<
-  real  :: ancsveg(ilg,icc) !<
-  real  :: ancgveg(ilg,icc) !<
-  real  :: rmlcsveg(ilg,icc) !<
-  real  :: rmlcgveg(ilg,icc) !<
-  real  :: ailcg(ilg,icc) !<
-  real  :: ailc(ilg,ic) !<
-  real  :: rmatctem(ilg,icc,ig) !<
-  real  :: zolnc(ilg,ic) !<
-  real  :: ailcb(ilg,icc) !<
-  real  :: vgbiomas(ilg) !<
-  real  :: gavgltms(ilg) !<
-  real  :: gavgscms(ilg) !<
-  real  :: slai(ilg,icc) !<
-  real  :: bmasveg(ilg,icc) !<
-  real  :: cmasvegc(ilg,ic) !<
-  real  :: veghght(ilg,icc) !<
-  real  :: rootdpth(ilg,icc) !<
+  real, intent(inout)  :: stemmass(ilg,icc) !<
+  real, intent(inout)  :: rootmass(ilg,icc) !<
+  real, intent(inout)  :: litrmass(ilg,icc+1) !<
+  real, intent(inout)  :: gleafmas(ilg,icc) !<
+  real, intent(inout)  :: bleafmas(ilg,icc) !<
+  real, intent(inout)  :: soilcmas(ilg,icc+1) !<
+  real, intent(inout)  :: ancsveg(ilg,icc) !<
+  real, intent(inout)  :: ancgveg(ilg,icc) !<
+  real, intent(inout)  :: rmlcsveg(ilg,icc) !<
+  real, intent(inout)  :: rmlcgveg(ilg,icc) !<
+  real, intent(in)  :: ailcg(ilg,icc) !<
+  real, intent(in)  :: ailc(ilg,ic) !<
+  real, intent(inout)  :: rmatctem(ilg,icc,ig) !<
+  real, intent(in)  :: zolnc(ilg,ic) !<
+  real, intent(in)  :: ailcb(ilg,icc) !<
+  real, intent(inout)  :: vgbiomas(ilg) !<
+  real, intent(inout)  :: gavgltms(ilg) !<
+  real, intent(inout)  :: gavgscms(ilg) !<
+  real, intent(in)  :: slai(ilg,icc) !<
+  real, intent(in)  :: bmasveg(ilg,icc) !<
+  real, intent(in)  :: cmasvegc(ilg,ic) !<
+  real, intent(in)  :: veghght(ilg,icc) !<
+  real, intent(in)  :: rootdpth(ilg,icc) !<
   real  :: gppcsveg(ilg,icc) !<
   real  :: gppcgveg(ilg,icc) !<
-  real  :: pfcancmx(ilg,icc) !<
-  real  :: fcanmx(ilg,ic) !<
-  real  :: nfcancmx(ilg,icc) !<
-  real  :: alvisc(ilg,ic) !<
-  real  :: alnirc(ilg,ic) !<
-  real  :: gavglai(ilg) !<
-  real  :: gavglfms(ilg) !<
-  real  :: gavgstms(ilg) !<
-  real  :: gavgrtms(ilg) !<
+  real, intent(in)  :: pfcancmx(ilg,icc) !<
+  real, intent(in)  :: fcanmx(ilg,ic) !<
+  real, intent(in)  :: nfcancmx(ilg,icc) !<
+  real, intent(in)  :: alvisc(ilg,ic) !<
+  real, intent(in)  :: alnirc(ilg,ic) !<
+  real, intent(inout)  :: gavglai(ilg) !<
+  real, intent(inout)  :: gavglfms(ilg) !<
+  real, intent(inout)  :: gavgstms(ilg) !<
+  real, intent(inout)  :: gavgrtms(ilg) !<
   !
-  real   :: npp(ilg) !<
-  real   :: nep(ilg) !<
-  real   :: hetrores(ilg) !<
-  real   :: autores(ilg) !<
-  real   :: soilresp(ilg) !<
-  real   :: rm(ilg) !<
-  real   :: rg(ilg) !<
-  real   :: nbp(ilg) !<
-  real   :: dstcemls1(ilg) !<
-  real   :: litrfall(ilg) !<
-  real   :: humiftrs(ilg) !<
+  real, intent(inout)   :: npp(ilg) !<
+  real, intent(inout)   :: nep(ilg) !<
+  real, intent(inout)   :: hetrores(ilg) !<
+  real, intent(inout)   :: autores(ilg) !<
+  real, intent(inout)   :: soilresp(ilg) !<
+  real, intent(inout)   :: rm(ilg) !<
+  real, intent(inout)   :: rg(ilg) !<
+  real, intent(inout)   :: nbp(ilg) !<
+  real, intent(inout)   :: dstcemls1(ilg) !<
+  real, intent(inout)   :: litrfall(ilg) !<
+  real, intent(inout)   :: humiftrs(ilg) !<
   real   :: galtcels(ilg) !<
   real   :: dstcemls2(ilg) !<
-  real   :: lucemcom(ilg) !<
-  real   :: lucltrin(ilg) !<
-  real   :: lucsocin(ilg) !<
-  real   :: dstcemls3(ilg) !<
+  real, intent(in)   :: lucemcom(ilg) !<
+  real, intent(in)   :: lucltrin(ilg) !<
+  real, intent(in)   :: lucsocin(ilg) !<
+  real, intent(inout)   :: dstcemls3(ilg) !<
   !
   real    :: fc(ilg) !<
   real    :: fg(ilg) !<
@@ -356,11 +356,11 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real    :: fcans(ilg,ic) !<
   real    :: fcan(ilg,ic) !<
   real    :: zero !<
-  real    :: rms(ilg) !<
-  real    :: rmr(ilg) !<
+  real, intent(inout)    :: rms(ilg) !<
+  real, intent(inout)    :: rmr(ilg) !<
   real    :: grescoef(kk) !<
-  real    :: litres(ilg) !<
-  real    :: socres(ilg) !<
+  real, intent(inout)    :: litres(ilg) !<
+  real, intent(inout)    :: socres(ilg) !<
   real    :: humicfac(kk) !<
   real    :: kn(kk) !<
   real    :: term !<
@@ -420,17 +420,17 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real :: screstep(ilg,icc+1) !<
   real :: hutrstep(ilg,icc+1) !<
   !
-  real :: roottemp(ilg,icc) !<
+  real, intent(inout) :: roottemp(ilg,icc) !<
   real :: tbarccs(ilg,ig) !<
-  real :: leaflitr(ilg,icc) !<
+  real, intent(inout) :: leaflitr(ilg,icc) !<
   real :: fieldsm(ilg,ig) !<
-  real :: flhrloss(ilg,icc) !<
+  real, intent(in) :: flhrloss(ilg,icc) !<
   real :: wiltsm(ilg,ig) !<
   !
   real :: rootlitr(ilg,icc) !<
   real :: stemlitr(ilg,icc) !<
-  real :: stmhrlos(ilg,icc) !<
-  real :: rothrlos(ilg,icc) !<
+  real, intent(in) :: stmhrlos(ilg,icc) !<
+  real, intent(in) :: rothrlos(ilg,icc) !<
   !
   real  :: afrleaf(ilg,icc) !<
   real  :: afrstem(ilg,icc) !<
@@ -450,14 +450,14 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real  :: nppleaf(ilg,icc) !<
   real  :: nppstem(ilg,icc) !<
   real  :: npproot(ilg,icc) !<
-  real     :: gavgnplf(ilg) !<
-  real     :: gavgnpst(ilg) !<
-  real     :: gavgnprt(ilg) !<
+  real, intent(inout)     :: gavgnplf(ilg) !<
+  real, intent(inout)     :: gavgnpst(ilg) !<
+  real, intent(inout)     :: gavgnprt(ilg) !<
   !
-  real :: grwtheff(ilg,icc) !<
-  real :: lystmmas(ilg,icc) !<
-  real :: lyrotmas(ilg,icc) !<
-  real :: tymaxlai(ilg,icc) !<
+  real, intent(in) :: grwtheff(ilg,icc) !<
+  real, intent(in) :: lystmmas(ilg,icc) !<
+  real, intent(in) :: lyrotmas(ilg,icc) !<
+  real, intent(in) :: tymaxlai(ilg,icc) !<
   real :: stemltrm(ilg,icc) !<
   real :: rootltrm(ilg,icc) !<
   real :: glealtrm(ilg,icc) !<
@@ -465,11 +465,11 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real :: intrmort(ilg,icc) !<
   !
   real      :: currlat(ilg) !<
-  real      :: area(ilg) !<
+  real, intent(in)      :: area(ilg) !<
   real      :: grclarea(ilg) !<
   !
-  real         :: vmod(ilg) !<
-  real         :: lightng(ilg) !<
+  real, intent(in)         :: vmod(ilg) !<
+  real, intent(in)         :: lightng(ilg) !<
   real         :: prbfrhuc(ilg) !<
   real         :: extnprob(ilg) !<
   real         :: pftareab(ilg,icc) !<
@@ -483,10 +483,10 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real         :: stcaemls(ilg,icc) !<
   real         :: ltrcemls(ilg,icc) !<
   real         :: pftareaa(ilg,icc) !<
-  real         :: burnfrac(ilg) !<
+  real, intent(in)         :: burnfrac(ilg) !<
   real         :: dscemlv1(ilg,icc) !<
   real         :: dscemlv2(ilg,icc) !<
-  real         :: probfire(ilg) !<
+  real, intent(in)         :: probfire(ilg) !<
   real         :: burnveg(ilg,icc) !<
   !
   real     :: emit_co2(ilg) !<
@@ -502,21 +502,21 @@ subroutine     ctem(fcancmx,    fsnow,     sand,      clay, &
   real     :: emit_oc(ilg) !<
   real     :: emit_bc(ilg) !<
   !
-  real :: tltrleaf(ilg,icc) !<
-  real :: tltrstem(ilg,icc) !<
-  real :: tltrroot(ilg,icc) !<
+  real, intent(inout) :: tltrleaf(ilg,icc) !<
+  real, intent(inout) :: tltrstem(ilg,icc) !<
+  real, intent(inout) :: tltrroot(ilg,icc) !<
   !
-  real  :: paicgat(ilg,ic) !<
-  real  :: slaicgat(ilg,ic) !<
-  real  :: popdin(ilg) !<
+  real, intent(in)  :: paicgat(ilg,ic) !<
+  real, intent(in)  :: slaicgat(ilg,ic) !<
+  real, intent(in)  :: popdin(ilg) !<
   !
-  real      :: wetfrac(ilg) !<
-  real      :: ch4wet1(ilg) !<
-  real      :: ch4wet2(ilg) !<
-  real    :: wetfrac_s(ilg) !<
-  real    :: wetfdyn(ilg) !<
-  real      :: ch4dyn1(ilg) !<
-  real      :: ch4dyn2(ilg) !<
+  real, intent(in)      :: wetfrac(ilg) !<
+  real, intent(in)      :: ch4wet1(ilg) !<
+  real, intent(in)      :: ch4wet2(ilg) !<
+  real, intent(in)    :: wetfrac_s(ilg) !<
+  real, intent(in)    :: wetfdyn(ilg) !<
+  real, intent(in)      :: ch4dyn1(ilg) !<
+  real, intent(in)      :: ch4dyn2(ilg) !<
   !
   common /ctem1/ eta, kappa, kn
   common /ctem2/ lfespany, fracbofg, specsla

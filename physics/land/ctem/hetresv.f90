@@ -51,32 +51,32 @@ subroutine hetresv (fcan,      fct, litrmass, soilcmas, &
   !
   implicit none
 
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
   integer :: kk !<
-  integer :: sort(icc) !<
-  integer :: isand(ilg,ig) !<
+  integer, intent(in) :: sort(icc) !<
+  integer, intent(in) :: isand(ilg,ig) !<
   !
   parameter(kk=12) ! product of class pfts and l2max ( 4 x 3 = 12)
 
-  real    :: fcan(ilg,icc) !<
-  real    :: fct(ilg) !<
-  real    :: litrmass(ilg,icc+1) !<
-  real    :: tbar(ilg,ig) !<
-  real    :: soilcmas(ilg,icc+1) !<
-  real    :: thliq(ilg,ig) !<
-  real    :: sand(ilg,ig) !<
-  real    :: clay(ilg,ig) !<
-  real    :: roottemp(ilg,icc) !<
-  real    :: zbotw(ilg,ig) !<
-  real    :: ltresveg(ilg,icc) !<
-  real    :: scresveg(ilg,icc) !<
+  real, intent(in)    :: fcan(ilg,icc) !<
+  real, intent(in)    :: fct(ilg) !<
+  real, intent(in)    :: litrmass(ilg,icc+1) !<
+  real, intent(in)    :: tbar(ilg,ig) !<
+  real, intent(in)    :: soilcmas(ilg,icc+1) !<
+  real, intent(in)    :: thliq(ilg,ig) !<
+  real, intent(in)    :: sand(ilg,ig) !<
+  real, intent(in)    :: clay(ilg,ig) !<
+  real, intent(in)    :: roottemp(ilg,icc) !<
+  real, intent(in)    :: zbotw(ilg,ig) !<
+  real, intent(inout)    :: ltresveg(ilg,icc) !<
+  real, intent(inout)    :: scresveg(ilg,icc) !<
 
   real     :: bsratelt(kk) !<
   real     :: bsratesc(kk) !<

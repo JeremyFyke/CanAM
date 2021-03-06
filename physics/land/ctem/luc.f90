@@ -75,11 +75,11 @@ subroutine    luc(icc,      ilg,      il1,       il2, &
   !
   implicit none
 
-  integer :: icc !<
-  integer :: ilg !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: ic !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: ic !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
@@ -88,41 +88,41 @@ subroutine    luc(icc,      ilg,      il1,       il2, &
   integer :: kk !<
   integer :: k1 !<
   integer :: k2 !<
-  integer :: iday !<
-  integer    :: nol2pfts(ic) !<
-  integer    :: l2max !<
+  integer, intent(in) :: iday !<
+  integer, intent(in)    :: nol2pfts(ic) !<
+  integer, intent(in)    :: l2max !<
   integer    :: luctkplc(ilg) !<
   integer    :: fraciord(ilg,icc) !<
   integer    :: treatind(ilg,icc) !<
   integer    :: bareiord(ilg) !<
 
-  logical  :: interpol !<
+  logical, intent(in)  :: interpol !<
   !
-  real  :: gleafmas(ilg,icc) !<
-  real  :: bleafmas(ilg,icc) !<
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: fcancmx(ilg,icc) !<
-  real  :: pfcancmx(ilg,icc) !<
-  real  :: vgbiomas(ilg) !<
+  real, intent(inout)  :: gleafmas(ilg,icc) !<
+  real, intent(inout)  :: bleafmas(ilg,icc) !<
+  real, intent(inout)  :: stemmass(ilg,icc) !<
+  real, intent(inout)  :: rootmass(ilg,icc) !<
+  real, intent(inout)  :: fcancmx(ilg,icc) !<
+  real, intent(inout)  :: pfcancmx(ilg,icc) !<
+  real, intent(inout)  :: vgbiomas(ilg) !<
   real  :: zero !<
-  real  :: soilcmas(ilg,icc+1) !<
-  real  :: litrmass(ilg,icc+1) !<
-  real  :: gavgltms(ilg) !<
-  real  :: gavgscms(ilg) !<
-  real  :: nfcancmx(ilg,icc) !<
+  real, intent(inout)  :: soilcmas(ilg,icc+1) !<
+  real, intent(inout)  :: litrmass(ilg,icc+1) !<
+  real, intent(inout)  :: gavgltms(ilg) !<
+  real, intent(inout)  :: gavgscms(ilg) !<
+  real, intent(in)  :: nfcancmx(ilg,icc) !<
   real  :: fcancmy(ilg,icc) !<
-  real  :: todfrac(ilg,icc) !<
-  real  :: yesfrac(ilg,icc) !<
+  real, intent(in)  :: todfrac(ilg,icc) !<
+  real, intent(in)  :: yesfrac(ilg,icc) !<
   !
-  real     :: fcanmx(ilg,ic) !<
+  real, intent(inout)     :: fcanmx(ilg,ic) !<
   real     :: delfrac(ilg,icc) !<
   real     :: combust(3) !<
   real     :: paper(3) !<
   real     :: furniture(3) !<
   real     :: abvgmass(ilg,icc) !<
   real     :: bmasthrs(2) !<
-  real     :: grclarea(ilg) !<
+  real, intent(in)     :: grclarea(ilg) !<
   real     :: combustc(ilg,icc) !<
   real     :: paperc(ilg,icc) !<
   real     :: furnturc(ilg,icc) !<
@@ -157,13 +157,13 @@ subroutine    luc(icc,      ilg,      il1,       il2, &
   real          :: ntotcmas(ilg) !<
   real          :: ntotlmas(ilg) !<
   real          :: ntotdms1(ilg) !<
-  real          :: lucemcom(ilg) !<
+  real, intent(inout)          :: lucemcom(ilg) !<
   real          :: pvgbioms(ilg) !<
   real          :: pgavltms(ilg) !<
   real          :: pgavscms(ilg) !<
   real          :: redubmas2 !<
-  real          :: lucltrin(ilg) !<
-  real          :: lucsocin(ilg) !<
+  real, intent(inout)          :: lucltrin(ilg) !<
+  real, intent(inout)          :: lucsocin(ilg) !<
   real          :: totdmas2(ilg) !<
   real          :: ntotdms2(ilg) !<
 

@@ -14,25 +14,25 @@ subroutine ctemb(fieldsm,wiltsm, &
   real    :: grksat !<
   real    :: thpor !<
   real    :: b !<
-  integer :: nl !<
-  integer :: nm !<
-  integer :: il1 !<
-  integer :: il2 !<
-  integer :: im !<
-  integer :: ig !<
+  integer, intent(in) :: nl !<
+  integer, intent(in) :: nm !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
+  integer, intent(in) :: im !<
+  integer, intent(in) :: ig !<
   integer :: i !<
   integer :: j !<
   integer :: m !<
   !
   !     * output arrays.
   !
-  real :: fieldsm(nl,nm,ig) !<
-  real :: wiltsm(nl,nm,ig) !<
+  real, intent(inout) :: fieldsm(nl,nm,ig) !<
+  real, intent(inout) :: wiltsm(nl,nm,ig) !<
   !
   !     * input arrays.
   !
-  real :: sand  (nl,nm,ig) !<
-  real :: clay  (nl,nm,ig) !<
+  real, intent(in) :: sand  (nl,nm,ig) !<
+  real, intent(in) :: clay  (nl,nm,ig) !<
   !
   !     * internal arrays.
   !

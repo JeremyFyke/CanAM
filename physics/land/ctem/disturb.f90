@@ -127,14 +127,14 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   !
   implicit none
   !
-  integer    :: ilg !<
-  integer    :: icc !<
-  integer    :: il1 !<
-  integer    :: il2 !<
+  integer, intent(in)    :: ilg !<
+  integer, intent(in)    :: icc !<
+  integer, intent(in)    :: il1 !<
+  integer, intent(in)    :: il2 !<
   integer    :: i !<
   integer    :: j !<
   integer    :: k !<
-  integer    :: ig !<
+  integer, intent(in)    :: ig !<
   integer    :: iseed !<
   integer    :: fire(ilg) !<
   integer    :: kk !<
@@ -142,58 +142,58 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   integer    :: k1 !<
   integer    :: k2 !<
   integer    :: n !<
-  integer    :: ic !<
+  integer, intent(in)    :: ic !<
   !
   parameter (kk=12)  ! product of class pfts and l2max
   !
-  integer       :: sort(icc) !<
-  integer       :: nol2pfts(ic) !<
+  integer, intent(in)       :: sort(icc) !<
+  integer, intent(in)       :: nol2pfts(ic) !<
 
-  logical :: dofire !<
+  logical, intent(in) :: dofire !<
   !
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: gleafmas(ilg,icc) !<
-  real  :: bleafmas(ilg,icc) !<
-  real  :: thliq(ilg,ig) !<
-  real  :: wiltsm(ilg,ig) !<
-  real  :: fieldsm(ilg,ig) !<
-  real  :: vmod(ilg) !<
-  real  :: fcancmx(ilg,icc) !<
-  real  :: lightng(ilg) !<
-  real  :: litrmass(ilg,icc+1) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(in)  :: gleafmas(ilg,icc) !<
+  real, intent(in)  :: bleafmas(ilg,icc) !<
+  real, intent(in)  :: thliq(ilg,ig) !<
+  real, intent(in)  :: wiltsm(ilg,ig) !<
+  real, intent(in)  :: fieldsm(ilg,ig) !<
+  real, intent(in)  :: vmod(ilg) !<
+  real, intent(in)  :: fcancmx(ilg,icc) !<
+  real, intent(in)  :: lightng(ilg) !<
+  real, intent(in)  :: litrmass(ilg,icc+1) !<
   real  :: prbfrhuc(ilg) !<
   real  :: extnprob(ilg) !<
-  real  :: pftareab(ilg,icc) !<
-  real  :: rmatctem(ilg,icc,ig) !<
-  real  :: thice(ilg,ig) !<
-  real  :: popdin(ilg) !<
-  real  :: lucemcom(ilg) !<
+  real, intent(in)  :: pftareab(ilg,icc) !<
+  real, intent(in)  :: rmatctem(ilg,icc,ig) !<
+  real, intent(in)  :: thice(ilg,ig) !<
+  real, intent(in)  :: popdin(ilg) !<
+  real, intent(in)  :: lucemcom(ilg) !<
   !
-  real  :: stemltdt(ilg,icc) !<
-  real  :: rootltdt(ilg,icc) !<
-  real  :: glfltrdt(ilg,icc) !<
+  real, intent(inout)  :: stemltdt(ilg,icc) !<
+  real, intent(inout)  :: rootltdt(ilg,icc) !<
+  real, intent(inout)  :: glfltrdt(ilg,icc) !<
   real  :: burnarea(ilg) !<
-  real  :: pftareaa(ilg,icc) !<
-  real  :: glcaemls(ilg,icc) !<
-  real  :: rtcaemls(ilg,icc) !<
-  real  :: stcaemls(ilg,icc) !<
-  real  :: ltrcemls(ilg,icc) !<
-  real  :: blfltrdt(ilg,icc) !<
-  real  :: blcaemls(ilg,icc) !<
-  real  :: burnfrac(ilg) !<
-  real  :: emit_co2(ilg) !<
-  real  :: emit_co(ilg) !<
-  real  :: emit_ch4(ilg) !<
-  real  :: emit_nmhc(ilg) !<
-  real  :: emit_h2(ilg) !<
-  real  :: emit_nox(ilg) !<
-  real  :: emit_n2o(ilg) !<
-  real  :: emit_pm25(ilg) !<
-  real  :: emit_tpm(ilg) !<
-  real  :: emit_tc(ilg) !<
-  real  :: emit_oc(ilg) !<
-  real  :: emit_bc(ilg) !<
+  real, intent(inout)  :: pftareaa(ilg,icc) !<
+  real, intent(inout)  :: glcaemls(ilg,icc) !<
+  real, intent(inout)  :: rtcaemls(ilg,icc) !<
+  real, intent(inout)  :: stcaemls(ilg,icc) !<
+  real, intent(inout)  :: ltrcemls(ilg,icc) !<
+  real, intent(inout)  :: blfltrdt(ilg,icc) !<
+  real, intent(inout)  :: blcaemls(ilg,icc) !<
+  real, intent(inout)  :: burnfrac(ilg) !<
+  real, intent(inout)  :: emit_co2(ilg) !<
+  real, intent(inout)  :: emit_co(ilg) !<
+  real, intent(inout)  :: emit_ch4(ilg) !<
+  real, intent(inout)  :: emit_nmhc(ilg) !<
+  real, intent(inout)  :: emit_h2(ilg) !<
+  real, intent(inout)  :: emit_nox(ilg) !<
+  real, intent(inout)  :: emit_n2o(ilg) !<
+  real, intent(inout)  :: emit_pm25(ilg) !<
+  real, intent(inout)  :: emit_tpm(ilg) !<
+  real, intent(inout)  :: emit_tc(ilg) !<
+  real, intent(inout)  :: emit_oc(ilg) !<
+  real, intent(inout)  :: emit_bc(ilg) !<
   !
   real        :: bmasthrs(2) !<
   real        :: zero !<
@@ -241,7 +241,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real   :: ymax !<
   real   :: slope !<
   real   :: lterm(ilg) !<
-  real   :: probfire(ilg) !<
+  real, intent(inout)   :: probfire(ilg) !<
   real   :: ctime !<
   real   :: random !<
   real   :: temp !<
@@ -255,7 +255,7 @@ subroutine disturb (stemmass, rootmass, gleafmas, bleafmas, &
   real   :: areamult(ilg) !<
   real   :: burnveg(ilg,icc) !<
   real   :: vegarea(ilg) !<
-  real   :: grclarea(ilg) !<
+  real, intent(in)   :: grclarea(ilg) !<
   real   :: reparea !<
   real   :: tot_emit !<
   real   :: tot_emit_dom !<

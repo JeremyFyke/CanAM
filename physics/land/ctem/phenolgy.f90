@@ -78,42 +78,42 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   !
   implicit none
   !
-  integer :: ilg !<
-  integer :: icc !<
-  integer :: ig !<
-  integer :: il1 !<
-  integer :: il2 !<
+  integer, intent(in) :: ilg !<
+  integer, intent(in) :: icc !<
+  integer, intent(in) :: ig !<
+  integer, intent(in) :: il1 !<
+  integer, intent(in) :: il2 !<
   integer :: i !<
   integer :: j !<
   integer :: k !<
-  integer :: iday !<
+  integer, intent(in) :: iday !<
   integer :: kk !<
   integer :: n !<
   integer :: m !<
-  integer :: ic !<
+  integer, intent(in) :: ic !<
   integer :: k1 !<
   integer :: k2 !<
   !
   parameter (kk=12)  ! product of class pfts and l2max
   !
-  integer        :: sort(icc) !<
-  integer        :: nol2pfts(ic) !<
-  integer        :: l2max !<
+  integer, intent(in)        :: sort(icc) !<
+  integer, intent(in)        :: nol2pfts(ic) !<
+  integer, intent(in)        :: l2max !<
   !
-  real  :: gleafmas(ilg,icc) !<
-  real  :: bleafmas(ilg,icc) !<
-  real  :: ta(ilg) !<
-  real  :: tbar(ilg,ig) !<
-  real  :: thliq(ilg,ig) !<
+  real, intent(inout)  :: gleafmas(ilg,icc) !<
+  real, intent(inout)  :: bleafmas(ilg,icc) !<
+  real, intent(in)  :: ta(ilg) !<
+  real, intent(in)  :: tbar(ilg,ig) !<
+  real, intent(in)  :: thliq(ilg,ig) !<
   real  :: sand(ilg,ig) !<
   real  :: clay(ilg,ig) !<
-  real  :: anveg(ilg,icc) !<
-  real  :: leaflitr(ilg,icc) !<
-  real  :: roottemp(ilg,icc) !<
-  real  :: rmatctem(ilg,icc,ig) !<
-  real  :: stemmass(ilg,icc) !<
-  real  :: rootmass(ilg,icc) !<
-  real  :: fcancmx(ilg,icc) !<
+  real, intent(in)  :: anveg(ilg,icc) !<
+  real, intent(inout)  :: leaflitr(ilg,icc) !<
+  real, intent(in)  :: roottemp(ilg,icc) !<
+  real, intent(in)  :: rmatctem(ilg,icc,ig) !<
+  real, intent(in)  :: stemmass(ilg,icc) !<
+  real, intent(in)  :: rootmass(ilg,icc) !<
+  real, intent(in)  :: fcancmx(ilg,icc) !<
   !
   !
   real     :: lfespany(kk) !<
@@ -134,10 +134,10 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real     :: roothrsh !<
 
   integer  :: dayschk(kk) !<
-  integer  :: pandays(ilg,icc) !<
-  integer  :: lfstatus(ilg,icc) !<
+  integer, intent(inout)  :: pandays(ilg,icc) !<
+  integer, intent(inout)  :: lfstatus(ilg,icc) !<
   integer  :: chkmode(ilg,icc) !<
-  integer  :: colddays(ilg,2) !<
+  integer, intent(inout)  :: colddays(ilg,2) !<
   integer  :: coldlmt(2) !<
   !
   real        :: sla(icc) !<
@@ -145,10 +145,10 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real        :: ailcb(ilg,icc) !<
 
   !
-  real                      :: fieldsm(ilg,ig) !<
-  real                      :: wiltsm(ilg,ig) !<
+  real, intent(in)                      :: fieldsm(ilg,ig) !<
+  real, intent(in)                      :: wiltsm(ilg,ig) !<
   real                      :: day !<
-  real                      :: radl(ilg) !<
+  real, intent(in)                      :: radl(ilg) !<
   real                      :: theta !<
   real                      :: decli !<
   real                      :: term !<
@@ -161,7 +161,7 @@ subroutine phenolgy(gleafmas, bleafmas,      icc,       ig, &
   real                      :: coldloss(ilg,icc) !<
   real                      :: coldstrs(ilg,icc) !<
   real                      :: coldlsrt(ilg,icc) !<
-  real                      :: flhrloss(ilg,icc) !<
+  real, intent(inout)                      :: flhrloss(ilg,icc) !<
   real                      :: lfthrs(ilg,icc) !<
   real                      :: fracbofg !<
   !
